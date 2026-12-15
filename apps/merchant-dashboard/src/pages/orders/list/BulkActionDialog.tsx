@@ -50,9 +50,6 @@ const STRINGS = {
     applying: "Working…",
     resultTitle: "Result",
     resultOk: "{orders} updated.",
-    refusedMove: "It is “{from}” now, and can only go to: {allowed}.",
-    listSep: ", ",
-    refusedNoMove: "It is “{from}” now, and its status can't be changed by hand from there.",
     failed_one: "1 order could not be updated:",
     failed_other: "{n} orders could not be updated:",
     close: "Close",
@@ -85,9 +82,6 @@ const STRINGS = {
     applying: "جارٍ التنفيذ…",
     resultTitle: "النتيجة",
     resultOk: "تم تحديث {orders}.",
-    refusedMove: "حالته الآن «{from}»، ويمكن نقله فقط إلى: {allowed}.",
-    listSep: "، ",
-    refusedNoMove: "حالته الآن «{from}»، ولا يمكن تغيير حالته يدويًا من هنا.",
     failed_one: "تعذّر تحديث طلب واحد:",
     failed_two: "تعذّر تحديث طلبين:",
     failed_few: "تعذّر تحديث {n} طلبات:",
@@ -321,7 +315,6 @@ function BulkActionForm({
 export function BulkResultDialog({ result, onClose }: { result: OrderBulkResponse | null; onClose: () => void }) {
   const t = useT(STRINGS);
   const errorMessage = useOrderErrorMessage();
-  const labels = useOrderLabels();
   // Kept while the dialog closes.
   const [shown, setShown] = useState<OrderBulkResponse | null>(result);
   if (result && result !== shown) setShown(result);
@@ -350,14 +343,7 @@ export function BulkResultDialog({ result, onClose }: { result: OrderBulkRespons
                     <bdi dir="ltr" className="font-medium text-ink">
                       {f.orderNumber ?? f.orderId}
                     </bdi>
-                    <span className="text-ink-soft">
-                      {errorMessage({ code: f.code, message: f.message })}
-                      {f.from &&
-                        " " +
-                          (f.allowed && f.allowed.length > 0
-                            ? fmt(t.refusedMove, { from: labels.stage(f.from), allowed: f.allowed.map((s) => labels.stage(s)).join(t.listSep) })
-                            : fmt(t.refusedNoMove, { from: labels.stage(f.from) }))}
-                    </span>
+                    <span className="text-ink-soft">{errorMessage({ code: f.code, message: f.message })}</span>
                   </li>
                 ))}
               </ul>

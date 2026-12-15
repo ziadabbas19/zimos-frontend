@@ -293,9 +293,6 @@ export interface OrderBulkResult {
   /** Set when `ok` is false: the code the single-order endpoint would have answered. */
   code?: string;
   message?: string;
-  /** INVALID_STATUS_TRANSITION: the order's stage now, and the stages it may be moved to from there. */
-  from?: OrderStage;
-  allowed?: OrderStage[];
 }
 
 export interface OrderBulkResponse {
