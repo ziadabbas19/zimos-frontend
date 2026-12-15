@@ -35,6 +35,7 @@ import { useOrdersData } from "./list/useOrdersData";
 import { useOrdersQuery } from "./list/useOrdersQuery";
 import { useSelectMatching } from "./list/useSelectMatching";
 import { useOrderLabels } from "./orderLabels";
+import { OrderStatusDialog } from "./components/StatusChanger";
 import { LockedOrdersBanner } from "@/components/OrdersLock";
 
 const STRINGS = {
@@ -183,10 +184,12 @@ export function OrdersListPage() {
   };
 
   // ---- bulk actions, and the same actions for one order from its row's menu ----
+  const [statusFor, setStatusFor] = useState<{ id: string; orderNumber: string } | null>(null);
   const bulk = useOrderBulk({ rows, onChanged: data.afterChange, onClearSelection: clearSelection });
   const menuFor = useOrderMenu({
     onOpen: openOrder,
-    onChangeStatus: (view) => bulk.open("set_status", [view.order.id], { selection: false, orderNumber: view.order.orderNumber }),
+    // One order: only the moves allowed from its stage (the bulk dialog lists every stage).
+    onChangeStatus: (view) => setStatusFor({ id: view.order.id, orderNumber: view.order.orderNumber }),
     onArchive: (view) => void bulk.archiveOne(view.order),
   });
   const selectMore = useSelectMatching({
@@ -424,6 +427,15 @@ export function OrdersListPage() {
 
       {/* Outside the list's own states: a result dialog must survive the list reloading. */}
       {bulk.dialogs}
+      {statusFor && (
+        <OrderStatusDialog
+          key={statusFor.id}
+          orderId={statusFor.id}
+          orderNumber={statusFor.orderNumber}
+          onClose={() => setStatusFor(null)}
+          onChanged={data.afterChange}
+        />
+      )}
     </div>
   );
 }
