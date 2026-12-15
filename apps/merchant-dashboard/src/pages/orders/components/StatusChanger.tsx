@@ -121,6 +121,88 @@ export function StatusChanger({ order, onChanged }: Props) {
   );
 }
 
+const LOADER_STRINGS = {
+  en: {
+    loading: "Loading the order…",
+    loadFailed: "Couldn't load this order. Try again.",
+    noMoves: "This order's status can't be changed by hand from where it is now ({stage}).",
+    close: "Close",
+  },
+  ar: {
+    loading: "جارٍ تحميل الأوردر…",
+    loadFailed: "تعذّر تحميل الأوردر. حاول مرة أخرى.",
+    noMoves: "لا يمكن تغيير حالة هذا الأوردر يدويًا من حالته الحالية ({stage}).",
+    close: "إغلاق",
+  },
+} satisfies Messages;
+
+/**
+ * "Change status" for one order from the orders list (its row or card menu).
+ * The list's rows carry no `nextStages`, so the order is read first and the
+ * order page's own dialog opens with only the moves the server allows from
+ * its current stage — the bulk dialog offers every stage and most of them
+ * were refused (409 INVALID_STATUS_TRANSITION).
+ */
+export function OrderStatusDialog({
+  orderId,
+  orderNumber,
+  onClose,
+  onChanged,
+}: {
+  orderId: string;
+  orderNumber: string;
+  onClose: () => void;
+  onChanged: () => void;
+}) {
+  const workspaceId = useWorkspaceId();
+  const t = useT(LOADER_STRINGS);
+  const st = useT(STRINGS);
+  const labels = useOrderLabels();
+  const order = useAsync(() => apiClient.getOrder(workspaceId, orderId), [workspaceId, orderId]);
+  const next = order.data ? ordersNextStages(order.data) : [];
+
+  if (order.data && order.data.stage && next.length > 0) {
+    return (
+      <StatusDialog
+        order={order.data}
+        next={next}
+        onClose={onClose}
+        onDone={() => {
+          onClose();
+          onChanged();
+        }}
+      />
+    );
+  }
+
+  const message = order.loading
+    ? t.loading
+    : order.error || !order.data
+      ? t.loadFailed
+      : fmt(t.noMoves, { stage: order.data.stage ? labels.stage(order.data.stage) : "—" });
+
+  return (
+    <Modal open onClose={onClose} title={fmt(st.title, { number: orderNumber })}>
+      <div className="space-y-4">
+        {!order.loading && (order.error || !order.data) ? (
+          <Alert variant="danger" role="alert">
+            {message}
+          </Alert>
+        ) : (
+          <p className="text-sm text-ink-soft" role="status">
+            {message}
+          </p>
+        )}
+        <div className="flex justify-end">
+          <Button type="button" variant="outline" className="min-h-11" onClick={onClose}>
+            {t.close}
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 function StatusDialog({
   order,
   next,
