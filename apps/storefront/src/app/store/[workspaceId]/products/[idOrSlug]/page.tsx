@@ -257,7 +257,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               pictures (five or more) would push the buy box and its total off a phone's screen. */}
           <div className="zt-pdp-media min-w-0 md:sticky md:top-24 md:self-start">
             <TestedProductGallery workspaceId={workspaceId} product={product} />
-            <ProductVideos product={product} label={product.name} />
+            <ProductVideos product={product} label={product.name} cover={firstImage(product)} words={t.renderer} />
           </div>
           <ProductLanding
             workspaceId={workspaceId}

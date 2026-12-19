@@ -1170,6 +1170,8 @@ export interface ProductMedia {
   path: string;
   mimeType: string;
   size: number;
+  /** A pasted video's cover (mimeType VIDEO_EMBED_MIME, endpoints/videoLink.ts). */
+  posterUrl?: string | null;
 }
 
 /** Response of POST /workspaces/:workspaceId/media (same shape as one media entry). */

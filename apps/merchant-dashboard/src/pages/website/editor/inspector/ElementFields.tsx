@@ -581,7 +581,7 @@ export function ElementField({
       return <ImageField label={label} labelHidden={labelHidden} hint={hint} value={asString(raw)} onChange={(url) => onChange(spec.key, url)} />;
 
     case "videoSource":
-      return <VideoSourceField label={label} value={asString(raw)} autoplay={props.autoplay === true} onChange={onChange} />;
+      return <VideoSourceField label={label} value={asString(raw)} autoplay={spec.key === "url" && elementType === "video" ? props.autoplay === true : undefined} onChange={(key, next) => onChange(key === "url" ? spec.key : key, next)} />;
 
     case "imageList":
       return <ImageListField label={label} hint={hint} value={asStringList(raw)} onChange={(urls) => onChange(spec.key, urls)} />;

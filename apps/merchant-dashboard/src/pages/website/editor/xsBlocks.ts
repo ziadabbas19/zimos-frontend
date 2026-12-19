@@ -394,7 +394,8 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
     fields: [
       { key: "heading", label: "Heading", kind: "text" },
       { key: "text", label: "Line under it", kind: "textarea" },
-      { key: "url", label: "Video address", kind: "text", placeholder: "https://www.youtube.com/watch?v=…", hint: "A YouTube or Vimeo link, or the address of a video file." },
+      { key: "url", label: "Video link or embed code", kind: "videoSource" },
+      { key: "image", label: "Picture before it plays", kind: "image" },
     ],
   },
   xs_posts: {
@@ -498,7 +499,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
         titleKey: "product",
         max: 12,
         fields: [
-          { key: "video", label: "Video address (an .mp4 file)", labelAr: "رابط الفيديو (ملف mp4)", kind: "text", ltr: true },
+          { key: "video", label: "Video: an Instagram or Facebook link, or an uploaded file", labelAr: "الفيديو: رابط إنستجرام أو فيسبوك، أو ملف مرفوع", kind: "videoSource" },
           { key: "image", label: "Picture before it plays (empty: the product's)", labelAr: "صورة قبل التشغيل (الفارغة: صورة المنتج)", kind: "image" },
           { key: "product", label: "The product in it (its address name, slug)", labelAr: "المنتج اللي فيه (اسمه في الرابط)", kind: "text", ltr: true },
         ],
@@ -740,6 +741,7 @@ export const XS_CONTENT_AR: Record<string, string> = {
   emptyText: "الجملة التي تظهر عند عدم وجود نتائج",
   image: "الصورة",
   "xs_title.image": "الصورة خلف العنوان",
+  "xs_video.image": "الصورة قبل التشغيل",
   "xs_newsletter.image": "الصورة خلف النص",
   "xs_hero.image": "الصورة (الأفضل صورة مفرغة بخلفية شفافة)",
   contactPlaceholder: "النص المساعد داخل خانة البريد أو الهاتف",

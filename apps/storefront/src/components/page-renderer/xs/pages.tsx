@@ -199,7 +199,7 @@ export function XsVideoElement({ props, look, locale, editable }: XsPageProps): 
         </div>
       ) : null}
       <div className="xs-video__frame">
-        <VideoElement props={{ url: str(props, "url") }} t={getDictionary(locale)} />
+        <VideoElement props={{ url: str(props, "url"), image: str(props, "image") }} t={getDictionary(locale)} />
       </div>
     </div>
   );

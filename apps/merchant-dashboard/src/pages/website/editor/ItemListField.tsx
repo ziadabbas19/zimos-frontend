@@ -8,6 +8,7 @@ import { ImageField } from "./ImageField";
 import { useEditorLocale } from "./editorLocale";
 import { plainText } from "./plainText";
 import { ProductPickerField } from "./ProductPickerField";
+import { VideoSourceField } from "./VideoSourceField";
 import { VideoField } from "./VideoField";
 import { ChoiceField, NumberField } from "./inspector/controls";
 import { BilingualField, LinkTargetNote, isLinkKey, pairByLanguage, type LanguageSlot } from "./inspector/fields";
@@ -59,6 +60,8 @@ export type ItemSubField =
     }
   // A background video from the media library (VideoField.tsx). Its size in bytes is kept under `sizeKey`;
   // `posterKey` names the entry's picture that stands in for the video.
+  // A pasted link (Facebook, Instagram, YouTube…) or an uploaded file; only the clean address is stored (VideoSourceField.tsx).
+  | { key: string; label: string; labelAr: string; kind: "videoSource" }
   | { key: string; label: string; labelAr: string; kind: "video"; sizeKey: string; posterKey: string; hint?: string; hintAr?: string };
 
 type Item = Record<string, unknown>;
@@ -190,6 +193,9 @@ export function ItemListField({
     }
     if (field.kind === "image") {
       return <ImageField key={field.key} label={name} labelHidden={hidden} value={str(item[field.key])} onChange={(url) => patch(i, field.key, url)} />;
+    }
+    if (field.kind === "videoSource") {
+      return <VideoSourceField key={field.key} label={name} value={str(item[field.key])} onChange={(_, url) => patch(i, field.key, url)} />;
     }
     if (field.kind === "video") {
       const size = item[field.sizeKey];

@@ -56,6 +56,7 @@ export * from "./endpoints/combos";
 export * from "./endpoints/cartRewards";
 // How every store's cart opens: the taps, bottom sheet / side drawer / popup, the speed (storefront/cartSheet.js).
 export * from "./endpoints/cartSheet";
+export * from "./endpoints/videoLink";
 // Email campaigns: a store emails its customers who agreed to marketing (emailCampaigns/, EMAIL_CAMPAIGNS_ENABLED).
 export * from "./endpoints/emailCampaigns";
 // Where shoppers sign up for those emails: the merchant's places, and the footer and popup signup.

@@ -17,4 +17,5 @@ export const XsNewsletterForm = dynamic(() => import("./xs/XsNewsletterForm").th
 export const XsContactForm = dynamic(() => import("./xs/XsContactForm").then((m) => m.XsContactForm));
 export const XsStack = dynamic(() => import("./xs/XsStack").then((m) => m.XsStack));
 export const XsJourney = dynamic(() => import("./xs/XsJourney").then((m) => m.XsJourney));
+export const VideoSection = dynamic(() => import("./VideoSection").then((m) => m.VideoSection));
 export const XsReels = dynamic(() => import("./xs/XsReels").then((m) => m.XsReels));
