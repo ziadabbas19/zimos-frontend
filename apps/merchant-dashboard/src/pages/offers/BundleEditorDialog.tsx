@@ -6,6 +6,7 @@ import {
   BUNDLE_DISPLAY_STYLES,
   BUNDLE_MAX_TIERS,
   bundlesCreate,
+  bundlesGet,
   bundlesPreview,
   bundlesUpdate,
   type BundleDiscountType,
@@ -15,6 +16,7 @@ import {
   type BundleTierInput,
 } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
@@ -37,6 +39,9 @@ const STRINGS = {
   en: {
     createTitle: "New bundle",
     editTitle: "Edit bundle",
+    products: "Its products",
+    noProducts: "Not on any product yet.",
+    chooseProducts: "Choose its products",
     description: "Shoppers pay less per piece when they buy more. One bundle can be used on many products.",
     name: "Bundle name",
     namePlaceholder: "Buy more, save more",
@@ -87,6 +92,9 @@ const STRINGS = {
   ar: {
     createTitle: "باقة جديدة",
     editTitle: "تعديل الباقة",
+    products: "منتجاتها",
+    noProducts: "غير مستخدمة على أي منتج بعد.",
+    chooseProducts: "اختيار منتجاتها",
     description: "العميل يدفع أقل للقطعة كلما اشترى أكثر. الباقة الواحدة تُستخدم على منتجات كثيرة.",
     name: "اسم الباقة",
     namePlaceholder: "اشترِ أكثر ووفّر أكثر",
@@ -220,8 +228,11 @@ export function BundleEditorDialog({
   bundle,
   onClose,
   onSaved,
+  onProducts,
 }: {
   bundle?: BundleDto;
+  /** Opens the list its products are chosen from. */
+  onProducts?: () => void;
   onClose: () => void;
   onSaved: (bundle: BundleDto) => void;
 }) {
@@ -304,6 +315,9 @@ export function BundleEditorDialog({
     }
   }
 
+  // Which products it is on, by name: the list only counts them.
+  const products = useAsync(async () => (bundle ? ((await bundlesGet(apiClient, workspaceId, bundle.id)).products ?? []) : []), [workspaceId, bundle?.id]);
+
   const tierBox = "h-11 text-base tabular-nums md:h-10 md:text-sm";
 
   return (
@@ -352,6 +366,27 @@ export function BundleEditorDialog({
             <SettingsSwitch checked={isActive} onChange={setIsActive} label={t.active} disabled={busy} />
           </SettingsGroup>
         </div>
+
+        {bundle && products.data && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-ink">{t.products}</p>
+            <p className="max-h-28 overflow-y-auto text-sm leading-6 text-ink-soft">
+              {products.data.length === 0
+                ? t.noProducts
+                : products.data.map((product, i) => (
+                    <span key={product.id}>
+                      {i > 0 && " · "}
+                      <bdi>{product.name}</bdi>
+                    </span>
+                  ))}
+            </p>
+            {onProducts && (
+              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onProducts}>
+                {t.chooseProducts}
+              </Button>
+            )}
+          </div>
+        )}
 
         {!bundle && (
           <div className="space-y-2">
