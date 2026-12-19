@@ -143,11 +143,16 @@ const inkTo = (value, fill) =>
 /** What a selector paints, without its states: `[data-xs-look="24"] .a:hover` is `.a`. */
 const paintedPart = (selector) => selector.trim().split(/[\s>+~]+/).pop().replace(/::?[a-z-]+(\([^)]*\))?/g, "");
 
+/** The state a selector waits for (":hover"), "" for none. */
+const stateOf = (selector) => (selector.trim().split(/[\s>+~]+/).pop().match(/:(hover|focus-visible|focus-within|focus|active)\b/) ?? [""])[0];
+
 const isButton = (selector) => BUTTON.test(selector) && (!NOT_MAIN_BUTTON.test(selector) || selector.includes('data-tone="solid"'));
 
 /**
  * The parts drawn on the accent, across a stylesheet: a look often colours a
- * button's words in a rule of its own, away from the rule that fills it.
+ * button's words in a rule of its own, away from the rule that fills it. A part
+ * filled only under the pointer is on the accent only then ("part:hover"): at
+ * rest its words are still on the page's ground.
  */
 export function accentPartsOf(css, accents) {
   const parts = new Set();
@@ -155,7 +160,7 @@ export function accentPartsOf(css, accents) {
     const decls = rule.nodes.filter((node) => node.type === "decl");
     for (const selector of rule.selectors) {
       const filled = isButton(selector) && decls.some((d) => /^background(-color)?$/.test(d.prop) && inkOf(d.value));
-      if (filled || isAccentGround(decls, accents)) parts.add(paintedPart(selector));
+      if (filled || isAccentGround(decls, accents)) parts.add(paintedPart(selector) + stateOf(selector));
     }
   });
   return parts;
@@ -239,7 +244,7 @@ export function ownRulesOf(css, accents, { scope = OWN_LIGHT, dark = false, hued
       const selectors = group.map((s) => scoped(scope, s)).filter(Boolean);
       if (selectors.length === 0) continue;
       const button = isButton(group[0]);
-      const onPart = group.every((s) => parts.has(paintedPart(s)));
+      const onPart = group.every((s) => parts.has(paintedPart(s)) || parts.has(paintedPart(s) + stateOf(s)));
       const own = ownDeclarations(decls, accents, { dark, hued, button, onPart, hover: button && group.every((s) => /:(hover|focus|active)/.test(s)) });
       for (const [list, target] of [
         [own.filter((d) => !needsHue(d)), plain],
