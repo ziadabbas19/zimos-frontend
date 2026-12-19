@@ -63,6 +63,7 @@ describe("the checks the form makes before saving (the server's own)", () => {
     expect(payloadOf(draftOf(SAVED))).toEqual({
       enabled: true,
       allowCouponStacking: false,
+      allowFreeShippingStacking: false,
       tiers: [
         { thresholdAmount: 50000, type: "free_shipping", label: null, icon: null },
         { thresholdAmount: 100000, type: "percent", value: 5, label: null, icon: null },
@@ -104,6 +105,7 @@ describe("the page", () => {
     expect(callsTo(calls, "PUT", URL)[0].body).toEqual({
       enabled: true,
       allowCouponStacking: false,
+      allowFreeShippingStacking: false,
       tiers: [
         { thresholdAmount: 50000, type: "free_shipping", label: null, icon: null },
         { thresholdAmount: 100000, type: "percent", value: 5, label: null, icon: null },
@@ -125,6 +127,21 @@ describe("the page", () => {
     const arabic = await screen.findByRole("progressbar", { name: "التقدم نحو المكافآت" });
     expect(arabic.closest("[dir]")).toHaveAttribute("dir", "rtl");
     expect(arabic.getAttribute("aria-valuetext")).toContain("شحن مجاني اتطبّق تلقائيًا");
+  });
+
+  it("warns that a discount can cost the cart its free shipping, until both are given together", async () => {
+    const calls = fakeBackend({
+      "GET /plan-features": { planFeatures: { features: [], enforced: false } },
+      [`GET ${URL}`]: { cartRewards: SAVED },
+      [`PUT ${URL}`]: { cartRewards: { ...SAVED, allowFreeShippingStacking: true } },
+    });
+    renderWithProviders(<CartRewardsPage />, { route: "/offers/cart-rewards" });
+    expect(await screen.findByText(/may lose the free shipping it already had/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("switch", { name: /Keep free shipping with a discount/ }));
+    expect(screen.queryByText(/may lose the free shipping it already had/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Save/ }));
+    await waitFor(() => expect(callsTo(calls, "PUT", URL)).toHaveLength(1));
+    expect(callsTo(calls, "PUT", URL)[0].body).toMatchObject({ allowFreeShippingStacking: true });
   });
 
   it("names the plan when the store's plan lacks cart rewards", async () => {

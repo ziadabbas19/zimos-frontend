@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useParams, usePathname } from "next/navigation";
 import type { Cart, CartLine, StorefrontCartRewards, StorefrontCartSheet } from "@store-builder/api-client";
-import { CART_EASE, CartRewardsBar, reducedMotion, useTweenedNumber } from "@store-builder/ui/cart-rewards";
+import { CART_EASE, CartRewardsBar, appliedTogether, reducedMotion, useTweenedNumber } from "@store-builder/ui/cart-rewards";
 import { useCart } from "@/lib/CartProvider";
 import { variantLabel } from "@/lib/product";
 import { lineImage } from "@/lib/variantImage";
@@ -463,7 +463,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
                         <CartRewardsBar
                           tiers={tiers}
                           subtotal={Number(cart?.subtotal ?? 0)}
-                          applied={rewards?.applied ?? null}
+                          applied={appliedTogether(rewards?.applied, rewards?.appliedShipping)}
                           notes={rewards?.notes ?? []}
                           locale={lang}
                           formatMoney={moneyOf}

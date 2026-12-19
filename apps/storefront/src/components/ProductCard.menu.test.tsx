@@ -69,6 +69,7 @@ describe("self delivery and menu refusals in the shopper's language", () => {
     ["MIN_ORDER_NOT_MET", "minOrder"],
     ["AREA_NOT_SERVED", "areaNotServed"],
     ["DELIVERY_ZONE_REQUIRED", "zone"],
+    ["INSUFFICIENT_STOCK", "notEnoughStock"],
   ];
 
   it.each(["ar", "en", "fr"] as const)("maps every code on orders and on the cart (%s), never the server's English", (locale) => {
@@ -82,7 +83,7 @@ describe("self delivery and menu refusals in the shopper's language", () => {
 
   it("leaves other cart errors as before", () => {
     const copy = getDictionary("en").form.errors;
-    expect(cartErrorMessage(new ApiError("Not enough stock", 409, "INSUFFICIENT_STOCK"), copy, "fallback")).toBe("Not enough stock");
+    expect(cartErrorMessage(new ApiError("This product is gone", 404, "NOT_FOUND"), copy, "fallback")).toBe("This product is gone");
     expect(cartErrorMessage("boom", copy, "fallback")).toBe("fallback");
   });
 });

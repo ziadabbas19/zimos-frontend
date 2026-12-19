@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type MouseEvent } from "react";
+import { isApiErrorCode } from "@store-builder/api-client";
 import { useCart } from "@/lib/CartProvider";
 import { useCartSheet } from "@/lib/cartSheet";
 import { useStore } from "@/lib/StoreContext";
@@ -29,6 +30,7 @@ export function QuickAddButton({
   const { afterAdd } = useCartSheet(openDrawer);
   const { t } = useStore();
   const [status, setStatus] = useState<"idle" | "loading" | "added" | "error">("idle");
+  const [soldOut, setSoldOut] = useState(false);
 
   async function handleClick(e: MouseEvent) {
     // The card behind is one big link; this tap is the button's alone.
@@ -41,7 +43,9 @@ export function QuickAddButton({
       setStatus("added");
       afterAdd();
       setTimeout(() => setStatus((s) => (s === "added" ? "idle" : s)), 1500);
-    } catch {
+    } catch (err) {
+      // The cart already holds all there is.
+      setSoldOut(isApiErrorCode(err, "INSUFFICIENT_STOCK"));
       setStatus("error");
       setTimeout(() => setStatus((s) => (s === "error" ? "idle" : s)), 3000);
     }
@@ -62,7 +66,7 @@ export function QuickAddButton({
           : status === "added"
             ? t.product.added
             : status === "error"
-              ? t.product.addFailed
+              ? (soldOut ? t.form.errors.notEnoughStock : t.product.addFailed)
               : label}
       </span>
     </button>

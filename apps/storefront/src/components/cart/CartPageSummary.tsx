@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { Cart } from "@store-builder/api-client";
-import { CartRewardsBar } from "@store-builder/ui/cart-rewards";
+import { CartRewardsBar, appliedTogether } from "@store-builder/ui/cart-rewards";
 import { barTiers, rewardsLocale, useCartRewardsConfig } from "@/lib/cartRewards";
 import { cartSheetOf } from "@/lib/cartSheet";
 import { useStore } from "@/lib/StoreContext";
@@ -26,7 +26,7 @@ export function CartPageMoney({ workspaceId, cart, children }: { workspaceId: st
       <CartRewardsBar
         tiers={barTiers(config, rewards)}
         subtotal={Number(cart.subtotal)}
-        applied={rewards?.applied ?? null}
+        applied={appliedTogether(rewards?.applied, rewards?.appliedShipping)}
         notes={rewards?.notes ?? []}
         locale={rewardsLocale(locale)}
         formatMoney={(n) => money(n, cart.currency)}
