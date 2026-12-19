@@ -27,6 +27,7 @@ const STRINGS = {
     uploadingMany: "Uploading {n} images…",
     imageAlt: "Image {n}",
     primary: "Primary",
+    makePrimary: "Make it the primary image",
     moveEarlier: "Move image earlier",
     moveLater: "Move image later",
     remove: "Remove image",
@@ -48,6 +49,7 @@ const STRINGS = {
     uploadingMany: "جارٍ رفع {n} صور…",
     imageAlt: "صورة {n}",
     primary: "رئيسية",
+    makePrimary: "اجعلها الصورة الرئيسية",
     moveEarlier: "نقل الصورة للأمام",
     moveLater: "نقل الصورة للخلف",
     remove: "إزالة الصورة",
@@ -174,6 +176,10 @@ export function ProductImagesSection(props: Props) {
     commit(next);
   }
 
+  function makePrimary(index: number) {
+    commit([items[index], ...items.filter((_, i) => i !== index)]);
+  }
+
   function remove(index: number) {
     commit(items.filter((_, i) => i !== index));
   }
@@ -290,8 +296,19 @@ export function ProductImagesSection(props: Props) {
                     <Star className="size-3" aria-hidden /> {t.primary}
                   </span>
                 )}
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-black/60 px-1.5 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-black/60 px-1.5 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
                   <div className="flex gap-1">
+                    {i > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => makePrimary(i)}
+                        aria-label={t.makePrimary}
+                        title={t.makePrimary}
+                        className="cursor-pointer rounded p-1 text-white hover:bg-white/20"
+                      >
+                        <Star className="size-4" aria-hidden />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => move(i, -1)}

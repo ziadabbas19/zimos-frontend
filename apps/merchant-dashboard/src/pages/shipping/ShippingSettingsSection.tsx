@@ -29,7 +29,7 @@ const STRINGS = {
     carrierManual: "Manual (I book the courier myself)",
     carrierNotConnected: "{name} (not connected)",
     governorates: "Price per governorate",
-    governoratesHint: "Leave a governorate blank to use the default price. Enter 0 to ship there free.",
+    governoratesHint: "One price everywhere? Write it in the default price above and leave these blank; fill in only the governorates that cost something else. 0 ships there free.",
     tierModeNote:
       "This store prices shipping by weight tier, so the prices per governorate below are not used until you switch back to rate pricing. The default price and free-shipping threshold still apply.",
     invalidAmount: "Enter an amount of 0 or more, or leave it blank.",
@@ -64,7 +64,7 @@ const STRINGS = {
     carrierManual: "يدوي (أحجز مع شركة الشحن بنفسي)",
     carrierNotConnected: "{name} (غير متصلة)",
     governorates: "السعر حسب المحافظة",
-    governoratesHint: "اترك المحافظة فارغة لاستخدام السعر الافتراضي، أو أدخل 0 لشحن مجاني إليها.",
+    governoratesHint: "سعر واحد لكل المحافظات؟ اكتبه في السعر الافتراضي بالأعلى واترك هذه الخانات فارغة، واملأ فقط المحافظات التي يختلف سعرها. أدخل 0 لشحن مجاني إليها.",
     tierModeNote:
       "يحتسب هذا المتجر الشحن حسب شرائح الوزن، لذلك لا تُستخدم أسعار المحافظات أدناه حتى تعود إلى التسعير بالأسعار. يظل السعر الافتراضي وحد الشحن المجاني مطبقين.",
     invalidAmount: "أدخل مبلغًا يساوي 0 أو أكثر، أو اتركه فارغًا.",
