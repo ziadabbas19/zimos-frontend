@@ -21,9 +21,15 @@ export interface SiteFacts {
   home: PageTree | null;
 }
 
-/** The store's website: the published one, or the first while none is live (as Store settings → Pages reads it). */
+/**
+ * The store's website: the one shoppers are served, or the first while none
+ * is live. With several published it is the last one touched, as the server
+ * picks it (Backend pagesService.getPublishedPageForStore) — keep them in step.
+ */
 export function currentSiteOf(sites: ReadonlyArray<Website>): Website | null {
-  return sites.find((site) => site.status === "published") ?? sites[0] ?? null;
+  const live = sites.filter((site) => site.status === "published" && site.publishedRevisionId);
+  const latest = live.reduce<Website | null>((best, site) => (!best || Date.parse(site.updatedAt) > Date.parse(best.updatedAt) ? site : best), null);
+  return latest ?? sites.find((site) => site.status === "published") ?? sites[0] ?? null;
 }
 
 function sameTree(a: PageTree | null, b: PageTree | null): boolean {

@@ -18,6 +18,7 @@ import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
 import { Section } from "@/components/Section";
 import { useToast } from "@/components/Toast";
+import { currentSiteOf } from "@/pages/website/gallery/siteFacts";
 
 const STRINGS = {
   en: {
@@ -70,7 +71,7 @@ export function PagesTab() {
   // The store's website: the published one, or the first while none is live.
   const state = useAsync(async () => {
     const websites = await apiClient.listWebsites(workspaceId);
-    const website = websites.find((w) => w.status === "published") ?? websites[0] ?? null;
+    const website = currentSiteOf(websites);
     if (!website) return { website: null, pages: [] as StoreDesignPageRow[] };
     return { website, pages: await storeDesignListPages(apiClient, workspaceId, website.id) };
   }, [workspaceId]);
