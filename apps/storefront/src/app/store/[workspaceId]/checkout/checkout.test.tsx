@@ -114,8 +114,8 @@ describe("checkout on a phone", () => {
     expect(document.getElementById("checkout-phone-error")?.textContent).toBe(t.form.errors.phone);
     expect(document.activeElement).toBe(name);
     expect(placeCodOrder).not.toHaveBeenCalled();
-    // The summary for screen readers is announced at once.
-    expect(screen.getByRole("alert").textContent).toContain(t.form.errors.summary(5));
+    // The summary for screen readers is announced at once. The governorate is asked for, not demanded, until the merchant says so (the server's own default).
+    expect(screen.getByRole("alert").textContent).toContain(t.form.errors.summary(4));
   });
 
   it("keeps the phone field Latin and left-to-right in an Arabic store, with the right keyboard and autofill", () => {

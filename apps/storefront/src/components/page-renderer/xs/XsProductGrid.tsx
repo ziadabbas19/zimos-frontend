@@ -51,6 +51,7 @@ export function XsProductGrid({
   linkLabel,
   linkHref,
   tabs,
+  onOffer = false,
   showSearch,
   showDiscount,
   discountLabel = "",
@@ -72,6 +73,8 @@ export function XsProductGrid({
   linkLabel: string;
   linkHref: string | null;
   tabs: XsGridTab[];
+  /** Only the products on a running offer (the band's "On an offer now"). */
+  onOffer?: boolean;
   showSearch: boolean;
   showDiscount: boolean;
   /** The badge's wording: "{percent}" and "{amount}" (what it saves, in whole units) are filled in. Empty: "-{percent}%". */
@@ -115,6 +118,7 @@ export function XsProductGrid({
       const listing = await createStorefrontApiClient().searchStorefrontProducts(workspaceId, {
         ...(collection ? { collection, sort: "position" as const } : { sort: "newest" as const }),
         ...(search ? { search } : {}),
+        ...(onOffer ? { onOffer: true } : {}),
         page: nextPage,
         limit: pageSize,
       });
@@ -222,20 +226,26 @@ export function XsProductGrid({
             // The second picture (the back, by the clothing rail's convention): a look
             // that wants it shows it on hover; the rest leave it undrawn, and unfetched.
             const [image, second] = productImages(product);
+            // A product on an offer shows what its best quantity saves; the rest, their own old price.
             const price = priceOf(product);
             const compareAt = compareAtOf(product);
+            const saving = onOffer ? product.bundleSaving : null;
             const percent = price !== undefined ? discountPercent(price, compareAt) : null;
             const href = `/products/${product.slug}`;
             // "Choose {option}": the product's first option by name ("Colour"), else the plain label without it.
             const option = Object.keys(product.variants[0]?.optionValues ?? {})[0] ?? "";
-            const view = copy.view.includes("{option}") ? (option ? copy.view.replace("{option}", option) : copy.view.replace(/\s*\{option\}\s*/, " ").trim()) : copy.view;
+            const view = viewLabel(copy.view, option, locale);
             return (
               <article key={product.id} className="xs-products__card">
                 <div className="xs-products__media">
                   <StoreLink href={href} className="xs-products__shot" tabIndex={-1} aria-hidden>
                     {image ? <XsPicture src={image} alt={product.name} className="xs-products__img" /> : null}
                     {image && second ? <XsPicture src={second} alt="" className="xs-products__img xs-products__img--alt" /> : null}
-                    {showDiscount && percent ? (
+                    {showDiscount && saving ? (
+                      <span className="xs-products__badge">
+                        {badgeText(discountLabel, discountPercent(saving.totalAmount, saving.fullAmount) ?? 0, saving.totalAmount, saving.fullAmount, locale)} {piecesText(saving.quantity, locale)}
+                      </span>
+                    ) : showDiscount && percent ? (
                       <span className="xs-products__badge">{badgeText(discountLabel, percent, price, compareAt, locale)}</span>
                     ) : null}
                   </StoreLink>
@@ -286,6 +296,24 @@ export function XsProductGrid({
 }
 
 /** A discount badge in the band's own words ("{percent}", "{amount}"), "-{percent}%" by default. */
+/**
+ * "Choose {option}" with the product's own option. An option named in the
+ * other language ("Choose الخيار") reads as neither: the page's own plain
+ * words take its place.
+ */
+export function viewLabel(label: string, option: string, locale: Locale): string {
+  if (!label.includes("{option}")) return label;
+  const arabic = (text: string) => /[\u0621-\u064A]/.test(text);
+  const words = label.replace(/\s*\{option\}\s*/, " ").trim();
+  if (!option) return words;
+  if (words && arabic(words) !== arabic(option)) return locale === "ar" ? "اختار" : locale === "fr" ? "Choisir" : "Choose options";
+  return label.replace("{option}", option);
+}
+
+/** The quantity an offer's saving is for. */
+const piecesText = (n: number, locale: Locale) =>
+  locale === "ar" ? (n === 2 ? "على قطعتين" : `على ${formatNumber(n, locale)} ${n <= 10 ? "قطع" : "قطعة"}`) : locale === "fr" ? `pour ${n}` : `on ${n}`;
+
 function badgeText(label: string, percent: number, price: number | undefined, compareAt: number | null, locale: Locale): string {
   if (!label.trim()) return `-${percent}%`;
   const amount = price !== undefined && compareAt ? formatNumber(Math.round((compareAt - price) / 100), locale) : "";

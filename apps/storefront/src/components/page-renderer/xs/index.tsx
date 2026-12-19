@@ -176,12 +176,13 @@ function XsBannersElement({ props, locale, editable, eager }: ElementProps) {
 }
 
 /** One page of a collection (or of the whole catalogue), and whether more follow. Null when the call failed. */
-async function firstPage(workspaceId: string, collection: string, limit: number) {
+async function firstPage(workspaceId: string, collection: string, limit: number, onOffer = false) {
   try {
     const client = await createServerStorefrontApiClient();
     const ref = collection.trim();
     const listing = await client.searchStorefrontProducts(workspaceId, {
       ...(ref ? { collection: ref, sort: "position" as const } : { sort: "newest" as const }),
+      ...(onOffer ? { onOffer: true } : {}),
       limit,
     });
     return { products: listing.products, hasMore: listing.hasMore };
@@ -210,9 +211,14 @@ async function XsProductsElement({ props, workspaceId, currency, locale, editabl
   const base = str(props, "collection");
   const showTabs = bool(props, "showTabs", true);
   const allLabel = str(props, "allLabel") || t.all;
+  // "On an offer now": what is on a running bundle or combo, whatever its collection. A store
+  // with no offer running shows the band's collection as before.
+  const offers = str(props, "source") === "offers" ? await firstPage(workspaceId, "", limit, true) : null;
+  const onOffer = (offers?.products.length ?? 0) > 0;
+  const own: XsGridTab[] = [{ key: "all", label: allLabel, collection: onOffer ? "" : base }];
   const [page, tabs] = await Promise.all([
-    firstPage(workspaceId, base, limit),
-    showTabs ? collectionTabs(workspaceId, base, allLabel) : Promise.resolve<XsGridTab[]>([{ key: "all", label: allLabel, collection: base }]),
+    onOffer ? offers : firstPage(workspaceId, base, limit),
+    showTabs && !onOffer ? collectionTabs(workspaceId, base, allLabel) : Promise.resolve(own),
   ]);
   if (!page || page.products.length === 0) return <Empty editable={editable} message={noProductsYet(locale)} />;
   return (
@@ -226,6 +232,7 @@ async function XsProductsElement({ props, workspaceId, currency, locale, editabl
       linkLabel={str(props, "linkLabel")}
       linkHref={linkOf(props, "linkHref")}
       tabs={tabs}
+      onOffer={onOffer}
       showSearch={bool(props, "showSearch", true)}
       showDiscount={bool(props, "showDiscount", true)}
       discountLabel={str(props, "discountLabel")}
