@@ -49,6 +49,11 @@ describe("what the page works out about a site", () => {
     const draft = site("a", "Draft", "draft");
     const live = site("b", "Live", "published");
     expect(currentSiteOf([draft, live])).toBe(live);
+    // Several published: the last one touched, the one the server serves.
+    const at = (site: Website, updatedAt: string): Website => ({ ...site, publishedRevisionId: "rev", updatedAt });
+    const [older, newer] = [at(live, "2026-01-01T00:00:00Z"), at(live, "2026-03-01T00:00:00Z")];
+    expect(currentSiteOf([older, newer])).toBe(newer);
+    expect(currentSiteOf([newer, older])).toBe(newer);
     expect(currentSiteOf([draft])).toBe(draft);
     expect(currentSiteOf([])).toBeNull();
   });

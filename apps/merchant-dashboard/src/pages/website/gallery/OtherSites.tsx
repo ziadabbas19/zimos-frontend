@@ -13,6 +13,7 @@ const STRINGS = {
     title: "Your other sites",
     sites_one: "1 more site",
     sites_other: "{n} more sites",
+    notShown: "Published before, not what shoppers see",
     edit: "Edit",
     editSite: "Edit {name}",
     deleteSite: "Delete {name}",
@@ -23,6 +24,7 @@ const STRINGS = {
     sites_two: "موقعان آخران",
     sites_few: "{n} مواقع أخرى",
     sites_other: "{n} موقعًا آخر",
+    notShown: "منشور من قبل، وليس ما يراه العملاء",
     edit: "تعديل",
     editSite: "تعديل {name}",
     deleteSite: "حذف {name}",
@@ -60,7 +62,12 @@ export function OtherSites({ sites, onDelete }: { sites: ReadonlyArray<Website>;
             <div className="min-w-0 flex-1 basis-44">
               <p className="truncate text-sm font-semibold text-ink">{site.name}</p>
               <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
-                <StatusBadge value={site.status} tone={STATUS_TONE[site.status]} text={codeLabel("status", site.status)} />
+                {/* A store shows one site, the hero's: a published one here is not it. */}
+                {site.status === "published" ? (
+                  <StatusBadge value={site.status} tone="neutral" text={t.notShown} />
+                ) : (
+                  <StatusBadge value={site.status} tone={STATUS_TONE[site.status]} text={codeLabel("status", site.status)} />
+                )}
                 <bdi dir="ltr" className="min-w-0 truncate">
                   {site.subdomain}
                 </bdi>
