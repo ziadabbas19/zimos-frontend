@@ -66,6 +66,8 @@ const STRINGS = {
     search: "Search products",
     noMatch: "No products match.",
     picked: "{count} picked",
+    all: "Select all shown",
+    none: "Clear all shown",
     productsSaved: "Products saved.",
   },
   ar: {
@@ -99,6 +101,8 @@ const STRINGS = {
     search: "ابحث في المنتجات",
     noMatch: "لا توجد منتجات مطابقة.",
     picked: "تم اختيار {count}",
+    all: "اختيار كل الظاهر",
+    none: "إلغاء كل الظاهر",
     productsSaved: "تم حفظ المنتجات.",
   },
 } satisfies Messages;
@@ -201,6 +205,14 @@ export function BundlesPage() {
       {editing && (
         <BundleEditorDialog
           bundle={editing === "new" ? undefined : editing}
+          onProducts={
+            editing === "new"
+              ? undefined
+              : () => {
+                  setAssigning(editing);
+                  setEditing(null);
+                }
+          }
           onClose={() => setEditing(null)}
           onSaved={(saved) => {
             const wasNew = editing === "new";
@@ -261,6 +273,7 @@ function BundleProductsDialog({ bundle, onClose, onSaved }: { bundle: BundleDto;
 
   const q = search.trim().toLowerCase();
   const shown = (data.data ?? []).filter((p) => !q || p.name.toLowerCase().includes(q));
+  const allShown = selected !== null && shown.length > 0 && shown.every((p) => selected.has(p.id));
 
   async function save() {
     if (!selected) return;
@@ -301,6 +314,18 @@ function BundleProductsDialog({ bundle, onClose, onSaved }: { bundle: BundleDto;
           />
           {selected && selected.size > 0 && <span className="shrink-0 text-xs text-ink-soft tabular-nums">{fmt(t.picked, { count: selected.size })}</span>}
         </div>
+        {selected && shown.length > 1 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className={TOUCH_BUTTON}
+            disabled={busy}
+            onClick={() => setSelected(new Set(allShown ? [...selected].filter((id) => !shown.some((p) => p.id === id)) : [...selected, ...shown.map((p) => p.id)]))}
+          >
+            {allShown ? t.none : t.all}
+          </Button>
+        )}
         <DataState loading={data.loading} error={data.error} onRetry={() => data.refresh()} empty={shown.length === 0} emptyMessage={t.noMatch}>
           <ul className="zimos-offer-checklist max-h-80 divide-y divide-line overflow-y-auto overscroll-contain rounded-[0.875rem] bg-paper-raised ring-1 ring-line">
             {shown.map((product) => (
