@@ -770,6 +770,8 @@ export interface StorefrontListingParams {
   /** A collection id or slug; its sub-collections are included. */
   collection?: string;
   tags?: string[];
+  /** Only products on a running bundle or combo. */
+  onOffer?: boolean;
   /** Minor units. */
   minPrice?: number;
   maxPrice?: number;
@@ -863,6 +865,8 @@ export interface StorefrontProduct {
   optionGroups?: import("./endpoints/menuOptions").StorefrontOptionGroup[];
   /** Whether it has menu options to pick (lists carry this, not the groups); absent on older responses. */
   hasOptionGroups?: boolean;
+  /** On an `onOffer` list: the most its quantity bundle saves, for how many pieces (minor units). */
+  bundleSaving?: { quantity: number; fullAmount: number; totalAmount: number } | null;
 }
 
 export interface StorefrontProductDetail extends StorefrontProduct {
@@ -6945,6 +6949,8 @@ export interface MediaAsset {
   id: string;
   /** Absolute URL. */
   url: string;
+  /** A small copy for a grid of tiles; null while there is none (draw `url`). Absent from older APIs. */
+  thumbnailUrl?: string | null;
   mimeType: string;
   /** Bytes. */
   size: number;

@@ -31,8 +31,13 @@ export function OptionPicker({
 
   const legend = (
     <legend className="zt-option-legend mb-2 text-sm font-semibold text-ink">
-      {group.name}
-      {selected && <span className="ms-2 font-normal text-ink-soft">{selected}</span>}
+      <bdi>{group.name}</bdi>
+      {selected && ": "}
+      {selected && (
+        <span className="font-normal text-ink-soft">
+          <bdi>{selected}</bdi>
+        </span>
+      )}
     </legend>
   );
 

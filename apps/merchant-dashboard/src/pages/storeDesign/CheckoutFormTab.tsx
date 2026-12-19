@@ -71,6 +71,8 @@ const STRINGS = {
     autoRegionHint: "Start the form on the region the shopper chose earlier.",
     autoVariant: "Pre-select a product variant",
     autoVariantHint: "Open product pages with the first available variant chosen.",
+    feminine: "Speak to a woman in Arabic",
+    feminineHint: "The order form, cart and checkout say «اكتبي» and «اختاري» instead of «اكتب» and «اختار».",
     thankYouMessage: "Short thank-you message",
     thankYouMessageHint: "One line shown right after the order is placed. Leave empty for none.",
     saved: "Purchase form saved.",
@@ -123,6 +125,8 @@ const STRINGS = {
     autoRegionHint: "يبدأ النموذج بالمنطقة التي اختارها المشتري من قبل.",
     autoVariant: "اختيار نوع المنتج تلقائيًا",
     autoVariantHint: "تفتح صفحة المنتج وأول نوع متاح مختار.",
+    feminine: "مخاطبة العميلة بالمؤنث",
+    feminineHint: "نموذج الطلب والسلة وإتمام الطلب تقول «اكتبي» و«اختاري» بدل «اكتب» و«اختار».",
     thankYouMessage: "رسالة شكر قصيرة",
     thankYouMessageHint: "سطر واحد يظهر بعد تسجيل الطلب مباشرة. اتركه فارغًا لعدم الإظهار.",
     saved: "تم حفظ نموذج الشراء.",
@@ -412,6 +416,13 @@ export function CheckoutFormTab() {
                 checked={draft.auto_select_variant}
                 disabled={locked}
                 onChange={(v) => setDraft((prev) => ({ ...prev, auto_select_variant: v }))}
+              />
+              <ToggleRow
+                label={t.feminine}
+                hint={t.feminineHint}
+                checked={draft.address_feminine}
+                disabled={locked}
+                onChange={(v) => setDraft((prev) => ({ ...prev, address_feminine: v }))}
               />
             </div>
 

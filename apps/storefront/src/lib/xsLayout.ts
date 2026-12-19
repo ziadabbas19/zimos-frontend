@@ -138,7 +138,11 @@ export function headerZonesByDevice(saved: unknown, fallback: HeaderZones): Reco
   const isSplit = perScreen && ["base", "tablet", "mobile"].some((device) => device in perScreen) && !HEADER_ZONES.some((zone) => zone in perScreen);
   const base = (isSplit ? readHeaderZones(perScreen.base) : readHeaderZones(saved)) ?? fallback;
   const tablet = (isSplit ? readHeaderZones(perScreen.tablet) : null) ?? base;
-  const mobile = (isSplit ? readHeaderZones(perScreen.mobile) : null) ?? tablet;
+  const ownMobile = isSplit ? readHeaderZones(perScreen.mobile) : null;
+  // A phone's links are behind its menu button: the computer's row of links left in a phone's own
+  // arrangement pushed the cart and the search off the screen.
+  if (ownMobile) for (const zone of HEADER_ZONES) ownMobile[zone] = ownMobile[zone].filter((part) => part.type !== "menu");
+  const mobile = ownMobile ?? tablet;
   return { base, tablet, mobile };
 }
 

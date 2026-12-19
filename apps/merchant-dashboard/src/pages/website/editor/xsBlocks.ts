@@ -140,6 +140,16 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
       { key: "heading", label: "Heading", kind: "text" },
       { key: "text", label: "Line under the heading", kind: "textarea" },
       {
+        key: "source",
+        label: "Which products",
+        kind: "select",
+        options: [
+          { value: "collection", label: "A collection" },
+          { value: "offers", label: "On an offer now" },
+        ],
+        hint: "On an offer now: the products of your running bundles and combos, with what they save. While none runs, the collection below shows.",
+      },
+      {
         key: "collection",
         label: "Collection",
         kind: "text",
@@ -746,6 +756,7 @@ export const XS_CONTENT_AR: Record<string, string> = {
   "xs_quotes.items": "آراء العملاء",
   "xs_team.items": "أعضاء الفريق",
   "xs_posts.items": "المقالات",
+  source: "أي منتجات",
   collection: "القسم الذي تظهر منتجاته",
   showDiscount: "إظهار الخصم",
   showTabs: "إظهار أقسامك كتبويبات",
@@ -806,6 +817,7 @@ export const XS_HINT_AR: Record<string, string> = {
   imageWidth: "الصورة الموجودة بجانب النص.",
   buttonRadius: "صفر يعني حواف مربعة، و٣٠ أو أكثر يعني زرا على شكل كبسولة.",
   headingColor: "الحقل الفارغ يبقي لون القالب.",
+  source: "عليها عرض الآن: منتجات الباقات والمجموعات الشغالة عندك، ومقدار التوفير. إذا لم يوجد عرض شغال يظهر القسم المكتوب تحت.",
   arrange: "بعض القوالب ترسم الشريحة الواحدة بشكل مختلف عن عدة شرائح. اختر شكلا ليبقى ثابتا مهما كان عدد الشرائح.",
   phoneText: "الحقل الفارغ يبقي مكان القالب.",
   backgroundColor: "لون واحد بدلا من لون القالب أو صورته.",
@@ -820,6 +832,8 @@ export const XS_HINT_AR: Record<string, string> = {
 
 /** Arabic for those fields' choices (`key.value`), merged into the editor's option labels. */
 export const XS_OPTION_AR: Record<string, string> = {
+  "source.collection": "قسم من المتجر",
+  "source.offers": "عليها عرض الآن",
   "arrange.hero": "صور الواجهة، حتى مع شريحة واحدة",
   "arrange.banner": "بانر واحد عريض",
   "phoneText.top": "فوق",
@@ -4230,11 +4244,12 @@ const XS_TEMPLATES: XsTemplate[] = [
         type: "xs_products",
         label: "Savings offers 24",
         labelAr: "عروض التوفير ٢٤",
-        description: "Your bundles in rounded cards, each with what it saves and a full-width button to choose its colour.",
-        descriptionAr: "مجموعاتك في كروت بحواف دائرية، على كل واحدة المبلغ اللي بتوفره وزر بعرضها لاختيار اللون.",
+        description: "The products of your running bundles and combos in rounded cards, each with what it saves and a full-width button to choose its colour.",
+        descriptionAr: "منتجات الباقات والكومبو الشغالة عندك في كروت بحواف دائرية، على كل واحدة المبلغ اللي بتوفره وزر بعرضها لاختيار اللون.",
         content: {
           heading: "Savings offers",
-          text: "Save more with a bundle made for your baby's stage",
+          text: "Pay less for each piece when you buy more",
+          source: "offers",
           collection: "bundles",
           limit: 4,
           showTabs: false,

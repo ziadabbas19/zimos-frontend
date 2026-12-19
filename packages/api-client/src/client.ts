@@ -3698,6 +3698,7 @@ export class ApiClient {
     query.set("page", String(params.page ?? 1));
     if (params.limit) query.set("limit", String(params.limit));
     if (params.facets) query.set("facets", "true");
+    if (params.onOffer) query.set("onOffer", "true");
     return this.request<StorefrontListing>(`/store/${workspaceId}/products?${query.toString()}`, { auth: false });
   }
 

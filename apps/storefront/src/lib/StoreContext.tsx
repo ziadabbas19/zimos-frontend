@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import type { MoneyFormat } from "./moneyFormat";
 import type { XsStorePages } from "./xsStorePages";
+import { feminine } from "./feminine";
 import { withStoreWords, type StoreWords } from "./storeWords";
 import type {
   CheckoutSettings,
@@ -117,12 +118,18 @@ export interface StoreContextValue {
   money: (amountMinor: number | string | null | undefined, currency?: string) => string;
 }
 
+/** The language's words; spoken to a woman when the store asks for it. The store's own words go over either. */
+const dictionaryOf = (locale: Locale, store: StoreInfo | null): Dictionary => {
+  const form = (store?.checkout as { form?: { address_feminine?: boolean } } | undefined)?.form;
+  return locale === "ar" && form?.address_feminine === true ? feminine(getDictionary(locale)) : getDictionary(locale);
+};
+
 function build(locale: Locale, store: StoreInfo | null): StoreContextValue {
   return {
     locale,
     dir: dirFor(locale),
     intlLocale: intlLocaleFor(locale),
-    t: withStoreWords(getDictionary(locale), store?.words?.[locale]),
+    t: withStoreWords(dictionaryOf(locale, store), store?.words?.[locale]),
     store,
     money: (amount, currency) => formatPrice(amount, currency ?? store?.currency ?? "EGP", locale, store?.currencyFormat ?? null),
   };

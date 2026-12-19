@@ -704,6 +704,11 @@ function FooterFields({ look, onChange, pages }: { look: StoreLook; onChange: On
               </button>
             </>
           ))}
+        <p className="text-sm leading-6 text-ink-soft">
+          {locale === "ar"
+            ? "سياسات المتجر المكتوبة، والصفحات المعلّم عليها «تظهر في الفوتر»، بتتضاف في أعمدة لوحدها. مش محتاج تضيف روابطها هنا."
+            : "The policies you have written, and pages marked “show in footer”, get columns of their own by themselves. Don't add their links here."}
+        </p>
       </LookBlock>
 
       <LookBlock>
@@ -952,14 +957,15 @@ function LinkTargetField({
       )}
     >
       <KindIcon className="size-4 shrink-0 text-ink-soft" aria-hidden />
-      <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 py-1">
+        {/* The place takes a line of its own when the panel is narrow, instead of a letter a line. */}
         <span className={cn("shrink-0", place ? "text-ink-soft" : "font-medium text-ink")}>{kindName}</span>
         {place ? (
-          <bdi dir={placeIsAddress ? "ltr" : undefined} className="min-w-0 break-all font-medium text-ink">
+          <bdi dir={placeIsAddress ? "ltr" : undefined} className={cn("max-w-full font-medium text-ink", placeIsAddress ? "break-all" : "break-words")}>
             {place}
           </bdi>
         ) : (
-          missing && <span className="min-w-0 break-words text-danger">{t.linkTargetEmpty}</span>
+          missing && <span className="max-w-full break-words text-danger">{t.linkTargetEmpty}</span>
         )}
       </span>
       <IconCaretDown className="size-3.5 shrink-0 text-ink-soft" aria-hidden />

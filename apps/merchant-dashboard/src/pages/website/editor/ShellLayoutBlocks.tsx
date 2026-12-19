@@ -228,6 +228,12 @@ export function HeaderLayoutBlock({ saved, onChange }: { saved: unknown; onChang
           </Button>
         )}
       </div>
+      {!Object.values(zones).flat().some((part) => part.type === "cart") && (
+        <p className="text-sm text-danger">{isAr ? `السلة مش موجودة في هيدر ${screenName}، والعميل مش هيلاقي طلبه.` : `There is no cart button on the ${screenName}: shoppers can't get back to their order.`}</p>
+      )}
+      {screen === "mobile" && Object.values(zones).flat().some((part) => part.type === "menu") && (
+        <p className="text-sm text-ink-soft">{isAr ? "على الموبايل القائمة بتفتح من زر القائمة، فصف الروابط مش بيظهر." : "On a phone the links open from the phone menu button, so the row of links is not shown."}</p>
+      )}
       <div ref={listRef} className="contents">
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         {HEADER_ZONES.map((zone) => (
