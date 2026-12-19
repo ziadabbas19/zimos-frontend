@@ -17,6 +17,8 @@ const STRINGS = {
     description: "How this product appears on Google and when its link is shared. Empty fields use the product's name, description and first image.",
     seoTitle: "Page title",
     seoDescription: "Description",
+    slug: "Product address",
+    slugHint: "Small English letters, numbers and dashes. The old address keeps working and leads here.",
     image: "Sharing image (link)",
     imageHint: "Shown when the link is shared on WhatsApp or Facebook. 1200×630 works best.",
     noindex: "Hide from search engines",
@@ -32,6 +34,8 @@ const STRINGS = {
     description: "إزاي المنتج يظهر في جوجل ولما حد يشارك اللينك. الحقول الفاضية بتستخدم اسم المنتج ووصفه وأول صورة.",
     seoTitle: "عنوان الصفحة",
     seoDescription: "الوصف",
+    slug: "عنوان المنتج في اللينك",
+    slugHint: "حروف إنجليزي صغيرة وأرقام وشرطات. العنوان القديم هيفضل شغال ويوصّل هنا.",
     image: "صورة المشاركة (رابط)",
     imageHint: "بتظهر لما اللينك يتشارك على واتساب أو فيسبوك. الأفضل 1200×630.",
     noindex: "إخفاء من محركات البحث",
@@ -63,23 +67,26 @@ export function ProductSeoSection({ product, onChanged }: { product: Product; on
     imageUrl: str(stored.imageUrl),
     noindex: stored.noindex === true,
   });
+  const [slug, setSlug] = useState(product.slug);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const set = (patch: Partial<Seo>) => setSeo((prev) => ({ ...prev, ...patch }));
   const shownTitle = seo.title.trim() || product.name;
   const shownDescription = seo.description.trim() || (product.description ?? "").replace(/\s+/g, " ").slice(0, DESCRIPTION_MAX);
-  const url = `${currentWorkspace?.slug ? storeHost(currentWorkspace.slug) : ""}/products/${product.slug}`;
+  const url = `${currentWorkspace?.slug ? storeHost(currentWorkspace.slug) : ""}/products/${slug || product.slug}`;
 
   async function save(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      await apiClient.updateProduct(workspaceId, product.id, {
+      const saved = await apiClient.updateProduct(workspaceId, product.id, {
+        ...(slug && slug !== product.slug ? { slug } : {}),
         // Keys this form doesn't edit stay as they were.
         seo: { ...stored, title: seo.title.trim(), description: seo.description.trim(), imageUrl: seo.imageUrl.trim(), noindex: seo.noindex },
       });
+      setSlug(saved.slug);
       toast.success(t.saved);
       onChanged();
     } catch (err) {
@@ -120,6 +127,14 @@ export function ProductSeoSection({ product, onChanged }: { product: Product; on
           <Field label={t.seoDescription} hint={fmt(t.count, { n: seo.description.length, max: DESCRIPTION_MAX })}>
             {({ id }) => <Textarea id={id} rows={3} maxLength={320} value={seo.description} onChange={(e) => set({ description: e.target.value })} />}
           </Field>
+          <TextField
+            label={t.slug}
+            hint={t.slugHint}
+            dir="ltr"
+            maxLength={180}
+            value={slug}
+            onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, ""))}
+          />
           <TextField label={t.image} hint={t.imageHint} dir="ltr" type="url" value={seo.imageUrl} onChange={(e) => set({ imageUrl: e.target.value })} />
           <label className="flex min-h-11 items-start gap-2 text-sm text-ink">
             <input type="checkbox" className="mt-1" checked={seo.noindex} onChange={(e) => set({ noindex: e.target.checked })} />
