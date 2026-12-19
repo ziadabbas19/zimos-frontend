@@ -414,6 +414,8 @@ export function StorefrontPreview({
     []
   );
 
+  // When a refused session was last renewed by itself.
+  const lastRenewal = useRef(0);
   const post = useCallback(async (treeJson: string) => {
     const form = formRef.current;
     if (!form) return;
@@ -781,6 +783,14 @@ export function StorefrontPreview({
           if (sent) recordLatency(sent.kind, performance.now() - sent.at);
           break;
         }
+        case "zimos:preview-session": {
+          // Once in a while only: a session that really ended shows the page's own words, not a loop.
+          if (Date.now() - lastRenewal.current < 15_000) break;
+          lastRenewal.current = Date.now();
+          lastSessionCheck.current = 0;
+          void post(serializedRef.current);
+          break;
+        }
         case "zimos:preview-ready": {
           const source = event.source as Window | null;
           if (!source || !STOREFRONT_ORIGIN) break;
@@ -893,7 +903,7 @@ export function StorefrontPreview({
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [editing, frames, canvasDrag, patchFrame]);
+  }, [editing, frames, canvasDrag, patchFrame, post]);
 
   const deviceButton = (value: PreviewDevice, label: string, Icon: typeof IconDesktop) => (
     <Button

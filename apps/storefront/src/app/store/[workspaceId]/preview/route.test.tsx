@@ -19,19 +19,20 @@ const answer = (status: number, body: unknown = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const refused = () => Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("getaddrinfo ENOTFOUND"), { code: "ENOTFOUND" }) });
 
-function previewPost() {
+function previewPost(extra: Record<string, string> = {}) {
   const form = new FormData();
+  for (const [key, value] of Object.entries(extra)) form.set(key, value);
   form.set("token", TOKEN);
   form.set("accessToken", "staff-access-token");
   form.set("tree", JSON.stringify({ sections: [] }));
   return new NextRequest(`http://localhost:3000/store/${WS}/preview`, { method: "POST", body: form });
 }
 
-async function post(internal: string | undefined) {
+async function post(internal: string | undefined, extra?: Record<string, string>) {
   vi.stubEnv("INTERNAL_API_BASE_URL", internal);
   vi.resetModules();
   const { POST } = await import("./route");
-  return POST(previewPost(), { params: Promise.resolve({ workspaceId: WS }) });
+  return POST(previewPost(extra), { params: Promise.resolve({ workspaceId: WS }) });
 }
 
 const urls = () => fetchMock.mock.calls.map((call) => String(call[0]));
@@ -84,6 +85,14 @@ describe("POST /store/:workspaceId/preview", () => {
       `${PRIVATE}/workspaces/${WS}/store-preview-token`,
     ]);
     expect(fetchMock.mock.calls[1][1].headers).toEqual({ Authorization: "Bearer staff-access-token" });
+  });
+
+  it("tells the dashboard its session was refused, and nobody else", async () => {
+    fetchMock.mockResolvedValue(answer(401, { error: { code: "UNAUTHORIZED" } }));
+    const told = await (await post(undefined, { parentOrigin: "https://app.example.test" })).text();
+    expect(told).toContain('parent.postMessage({type:"zimos:preview-session"},"https://app.example.test")');
+    expect(await (await post(undefined, { parentOrigin: "https://app.example.test/</script><script>x" })).text()).not.toContain("<script>");
+    expect(await (await post(undefined)).text()).not.toContain("<script>");
   });
 
   it("does not try again after a 401: the session is refused", async () => {

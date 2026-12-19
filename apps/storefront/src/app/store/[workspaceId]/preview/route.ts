@@ -33,8 +33,10 @@ function escapeHtml(value: string): string {
 }
 
 /** A bare notice shown inside the preview frame. The storefront speaks Arabic, the dashboard may not. */
-function notice(status: number, arabic: string, english: string) {
-  const body = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Preview</title></head><body style="margin:0;padding:3rem 1.5rem;font-family:system-ui,sans-serif;text-align:center;color:#3c4a46"><p>${escapeHtml(arabic)}</p><p dir="ltr" style="font-size:.875rem">${escapeHtml(english)}</p></body></html>`;
+function notice(status: number, arabic: string, english: string, tell?: { origin: string; type: string }) {
+  // Built from a parsed origin and a fixed word, never from what was posted as text.
+  const script = tell ? `<script>parent.postMessage({type:${JSON.stringify(tell.type)}},${JSON.stringify(tell.origin)})</script>` : "";
+  const body = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Preview</title></head><body style="margin:0;padding:3rem 1.5rem;font-family:system-ui,sans-serif;text-align:center;color:#3c4a46"><p>${escapeHtml(arabic)}</p><p dir="ltr" style="font-size:.875rem">${escapeHtml(english)}</p>${script}</body></html>`;
   return new NextResponse(body, {
     status,
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
@@ -179,10 +181,13 @@ export async function POST(
   if (owner && owner !== workspaceId) return invalid();
 
   if (!(await canEditWorkspace(workspaceId, accessToken))) {
+    // The dashboard renews its session and posts again (StorefrontPreview); the words are for when it can't.
+    const origin = readOrigin(form.get("parentOrigin"));
     return notice(
       403,
       "مقدرناش نتأكد من الجلسة. حدّث المعاينة من لوحة التحكم.",
-      "Your session couldn't be verified. Refresh the preview from the dashboard."
+      "Your session couldn't be verified. Refresh the preview from the dashboard.",
+      origin ? { origin, type: "zimos:preview-session" } : undefined
     );
   }
 
