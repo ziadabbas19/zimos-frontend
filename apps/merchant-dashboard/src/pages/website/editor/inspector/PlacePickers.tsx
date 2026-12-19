@@ -1,0 +1,80 @@
+import { useAsync } from "@/lib/useAsync";
+import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { Field } from "@/components/Field";
+import { Select } from "@/components/Select";
+import { useEditorLocale } from "../editorLocale";
+import { collectionHref } from "../storeShell";
+import { emptyCollections, loadCollections } from "../storePlaces";
+import { useInspectorEnv } from "./env";
+import { inspectorUi } from "./strings";
+
+/**
+ * Picking a page or a collection by its name, where a merchant used to write
+ * an address (a slide's button, a banner) or a collection's slug (a product
+ * band). What is stored stays what it was. While the collections are not
+ * there — still loading, or the API refused — the typed field does the job.
+ */
+
+function useCollections() {
+  const workspaceId = useWorkspaceId();
+  const { data } = useAsync(() => loadCollections(workspaceId), [workspaceId]);
+  return { collections: data ?? [], empty: emptyCollections(data ?? []), ready: Boolean(data) };
+}
+
+/** Beside a link's address: the site's pages and the store's collections, one choice fills it in. */
+export function LinkPlaceSelect({ href, onPick }: { href: string; onPick: (href: string) => void }) {
+  const t = inspectorUi(useEditorLocale());
+  const { pages = [] } = useInspectorEnv();
+  const { collections, empty } = useCollections();
+  if (pages.length + collections.length === 0) return null;
+  const places = [...pages.map((page) => page.path), ...collections.map((c) => collectionHref(c.id))];
+  return (
+    <Select aria-label={t.placePick} value={places.includes(href.trim()) ? href.trim() : ""} onChange={(e) => e.target.value && onPick(e.target.value)}>
+      <option value="">{t.placePick}</option>
+      {pages.length > 0 && (
+        <optgroup label={t.placePages}>
+          {pages.map((page) => (
+            <option key={page.path} value={page.path}>
+              {page.title}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      {collections.length > 0 && (
+        <optgroup label={t.placeCollections}>
+          {collections.map((c) => (
+            <option key={c.id} value={collectionHref(c.id)}>
+              {empty.has(c.id) ? t.placeEmpty(c.name) : c.name}
+            </option>
+          ))}
+        </optgroup>
+      )}
+    </Select>
+  );
+}
+
+/** Whether a field holds a collection's address name, written by hand until now. */
+export const isCollectionSlugKey = (key: string, kind: string) => key === "collection" && kind === "text";
+
+/** A product band's collection, by name; stores the slug. */
+export function CollectionSlugField({ label, value, onChange }: { label: string; value: string; onChange: (slug: string) => void }) {
+  const t = inspectorUi(useEditorLocale());
+  const { collections, empty, ready } = useCollections();
+  // A template's collection the store does not have: kept, and said.
+  const known = !value || collections.some((c) => c.slug === value || c.id === value);
+  return (
+    <Field label={label} hint={ready && !known ? t.placeMissing : undefined}>
+      {({ id }) => (
+        <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">{t.placeNewest}</option>
+          {!known && <option value={value}>{value}</option>}
+          {collections.map((c) => (
+            <option key={c.id} value={c.id === value ? c.id : c.slug}>
+              {empty.has(c.id) ? t.placeEmpty(c.name) : c.name}
+            </option>
+          ))}
+        </Select>
+      )}
+    </Field>
+  );
+}

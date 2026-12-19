@@ -6,8 +6,13 @@ import { IconHome, IconPage } from "@/components/icons";
 import { Sheet } from "@/components/Sheet";
 import { StatusBadge } from "@/components/StatusBadge";
 import { pluralOf } from "@/lib/plural";
-import { useT } from "@/i18n/LocaleContext";
+import { useAsync } from "@/lib/useAsync";
+import { fmt, useT } from "@/i18n/LocaleContext";
 import { SHELL_STRINGS } from "./shellStrings";
+import { loadCollections } from "../storePlaces";
+import type { StoreLook } from "../storeLook";
+import { publishWarnings } from "./publishChecks";
+import { loadRunningOffers } from "./runningOffers";
 import { localPublishProblems, pageChange } from "./treeTools";
 
 /**
@@ -60,6 +65,7 @@ export function PublishSheet({
   error,
   problems,
   lookDirty,
+  look = null,
   onPublish,
   onOpenPage,
 }: {
@@ -77,6 +83,8 @@ export function PublishSheet({
   problems: PublishProblem[];
   /** The look has changes: they are saved by the publish itself (usePublishFlow). */
   lookDirty: boolean;
+  /** The store look as it will go live: its menu, footer and announcement are checked with the pages. */
+  look?: StoreLook | null;
   onPublish: () => void;
   onOpenPage: (pageId: string) => void;
 }) {
@@ -87,6 +95,19 @@ export function PublishSheet({
   const changes = useMemo(
     () => (open ? pages.map((page) => ({ page, change: pageChange(page) })).filter((row) => row.change !== "same") : []),
     [open, pages]
+  );
+  // What a shopper would trip over (publishChecks): said here, never a refusal. The lists it needs are
+  // asked for when the sheet opens; until they come, or if they don't, only what needs none is said.
+  const lists = useAsync(
+    async () =>
+      open
+        ? Promise.all([loadCollections(workspaceId).catch(() => null), look?.announcement.enabled ? loadRunningOffers(workspaceId) : null])
+        : ([null, null] as const),
+    [open, workspaceId, look?.announcement.enabled]
+  );
+  const warnings = useMemo(
+    () => (open && !checking ? publishWarnings({ pages, look, collections: lists.data?.[0] ?? null, offers: lists.data?.[1] ?? null }) : []),
+    [open, checking, pages, look, lists.data]
   );
   const firstPublish = !website?.publishedRevisionId;
   const removed =
@@ -107,7 +128,7 @@ export function PublishSheet({
             {t.cancel}
           </Button>
           <Button type="button" className="rounded-full px-5" disabled={blocked} onClick={onPublish}>
-            {publishing ? t.publishing : t.publishNow}
+            {publishing ? t.publishing : warnings.length > 0 ? t.publishAnyway : t.publishNow}
           </Button>
         </>
       }
@@ -181,6 +202,36 @@ export function PublishSheet({
                       className="rounded-full px-3"
                       onClick={() => problem.page && onOpenPage(problem.page.id)}
                     >
+                      {t.openPage}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {warnings.length > 0 && (
+          <section data-slot="publish-warnings" className="rounded-[0.875rem] bg-accent-soft px-3 py-2.5">
+            <h3 className="text-sm font-semibold text-ink">{t.warningsTitle}</h3>
+            <ul className="mt-1.5 space-y-1.5">
+              {warnings.map((warning) => (
+                <li key={`${warning.kind}-${warning.page?.id ?? ""}-${warning.detail}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm leading-6 text-ink">
+                  <span className="min-w-0 flex-1 basis-48 break-words">
+                    <span className="font-medium">
+                      {warning.page?.title ?? t.warningShell}
+                      {": "}
+                    </span>
+                    {fmt(t[`warning_${warning.kind}`], { n: warning.count })}
+                    {warning.detail && (
+                      <>
+                        {" "}
+                        <bdi className="text-ink-soft">{warning.detail}</bdi>
+                      </>
+                    )}
+                  </span>
+                  {warning.page && (
+                    <Button type="button" variant="outline" size="sm" className="rounded-full px-3" onClick={() => warning.page && onOpenPage(warning.page.id)}>
                       {t.openPage}
                     </Button>
                   )}

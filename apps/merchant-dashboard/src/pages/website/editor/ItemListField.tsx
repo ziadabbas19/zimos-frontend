@@ -12,6 +12,7 @@ import { VideoSourceField } from "./VideoSourceField";
 import { VideoField } from "./VideoField";
 import { ChoiceField, NumberField } from "./inspector/controls";
 import { BilingualField, LinkTargetNote, isLinkKey, pairByLanguage, type LanguageSlot } from "./inspector/fields";
+import { CollectionSlugField, isCollectionSlugKey } from "./inspector/PlacePickers";
 import { useInspectorEnv } from "./inspector/env";
 import { inspectorNumber, inspectorUi } from "./inspector/strings";
 
@@ -290,6 +291,9 @@ export function ItemListField({
           />
         </div>
       );
+    }
+    if (isCollectionSlugKey(field.key, field.kind)) {
+      return <CollectionSlugField key={field.key} label={name} value={str(item[field.key])} onChange={(slug) => patch(i, field.key, slug)} />;
     }
     const link = isLinkKey(field.key);
     return (

@@ -691,6 +691,7 @@ function WebsiteEditor() {
       tab={inspectorTab}
       onTabChange={setInspectorTab}
       onRequestImage={(apply) => requestImage({ kind: "apply", apply })}
+      pages={pages}
       onFocusElementChange={pickElement}
       variant={wide ? "panel" : "sheet"}
     />
@@ -1007,6 +1008,7 @@ function WebsiteEditor() {
         error={publish.error}
         problems={publish.problems}
         lookDirty={doc.lookDirty}
+        look={doc.look}
         onPublish={() => void publish.publishNow()}
         onOpenPage={(pageId) => {
           publish.setOpen(false);

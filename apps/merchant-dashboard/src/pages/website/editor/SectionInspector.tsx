@@ -325,6 +325,7 @@ export function SectionInspector({
   tab: tabProp,
   onTabChange,
   onRequestImage,
+  pages,
   onFocusElementChange,
   variant,
 }: {
@@ -348,6 +349,8 @@ export function SectionInspector({
   onTabChange?: (tab: InspectorTab) => void;
   /** Fields that take a picture ask the shell for its media picker. Absent: they only upload, as before. */
   onRequestImage?: RequestImage;
+  /** The site's pages, for a link to pick one by name. */
+  pages?: InspectorEnv["pages"];
   /** Told when the panel itself moves to an element (tapped in the list) or back to the section (null). */
   onFocusElementChange?: (elementId: string | null) => void;
   /** Says outright where the panel sits. Left out, it is a sheet under 1024px and a panel above. */
@@ -372,8 +375,8 @@ export function SectionInspector({
   const pairImages = !compact && width !== null && width >= PAIR_IMAGES_FROM_PX;
   const [contentLanguage, setContentLanguage] = useState<ContentLanguage>("ar");
   const env = useMemo<InspectorEnv>(
-    () => ({ compact, pairImages, requestImage: onRequestImage ?? null, contentLanguage, setContentLanguage, focusItem }),
-    [compact, pairImages, onRequestImage, contentLanguage, focusItem]
+    () => ({ compact, pairImages, requestImage: onRequestImage ?? null, pages, contentLanguage, setContentLanguage, focusItem }),
+    [compact, pairImages, onRequestImage, pages, contentLanguage, focusItem]
   );
 
   // --- which page ------------------------------------------------------------
