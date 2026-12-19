@@ -253,7 +253,9 @@ export default async function ProductPage({ params }: { params: Params }) {
         )}
 
         <div className="zt-pdp mt-2 grid gap-8 md:grid-cols-2 lg:gap-12">
-          <div className="zt-pdp-media md:sticky md:top-24 md:self-start">
+          {/* min-w-0: a grid column is as wide as its content otherwise, and the row of small
+              pictures (five or more) would push the buy box and its total off a phone's screen. */}
+          <div className="zt-pdp-media min-w-0 md:sticky md:top-24 md:self-start">
             <TestedProductGallery workspaceId={workspaceId} product={product} />
             <ProductVideos product={product} label={product.name} />
           </div>
