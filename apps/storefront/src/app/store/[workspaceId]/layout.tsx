@@ -50,6 +50,7 @@ import { XsFooter } from "@/components/xs/XsFooter";
 import { XsHeader } from "@/components/xs/XsHeader";
 import { XsDarkStyles, XsLookStyles, XsPhoneStyles } from "@/components/xs/XsLookStyles";
 import { getStoreColorMode, storeColorModeOptions } from "@/lib/storeColorMode";
+import { pageColorModeScript } from "@/lib/pageColorMode";
 import { lightenToRead } from "@/lib/xsDarkPalette.mjs";
 import { XsTokenStyles } from "@/components/xs/XsTokenStyles";
 import { StoreUnavailable } from "@/components/StoreUnavailable";
@@ -222,6 +223,8 @@ export default async function StoreLayout({
   const colorOptions = storeColorModeOptions(store.themeSettings);
   const colorMode = await getStoreColorMode(store);
   const dark = Boolean(xsShell) && colorMode === "dark";
+  // A store that does not follow the shopper's device never takes its dark mode (lib/pageColorMode).
+  const colorModeScript = pageColorModeScript(store.themeSettings, dark ? "dark" : "light");
   // The store's own brand colour as words on the dark ground (scripts/xs-dark.mjs reads it).
   const darkAccent = dark ? xsDarkAccentOf(store.themeSettings) : null;
   const ownAccentText = darkAccent ? lightenToRead(darkAccent) : null;
@@ -268,6 +271,7 @@ export default async function StoreLayout({
               data-color-mode={dark ? "dark" : undefined}
               suppressHydrationWarning
             >
+              {colorModeScript && <script dangerouslySetInnerHTML={{ __html: colorModeScript }} />}
               {theme && <style dangerouslySetInnerHTML={{ __html: THEME_FONT_CSS }} />}
               {storeFonts.css && (
                 <>
