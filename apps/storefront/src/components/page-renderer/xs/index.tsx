@@ -15,7 +15,7 @@ import { XsJourneyElement, XsReelsElement } from "./picked";
 import { XsContactElement, XsStoryElement, XsTeamElement, XsTitleElement, XsVideoElement, type XsPageProps } from "./pages";
 import { XsOwn } from "./own";
 import type { XsGridTab } from "./XsProductGrid";
-import { xsCopy } from "./copy";
+import { noProductsYet, xsCopy } from "./copy";
 import type { XsSlide } from "./XsSlider";
 import { XsProductGrid, XsSlider } from "../lazy";
 import { xsFocal } from "@/lib/xsPicture";
@@ -85,6 +85,8 @@ function XsSliderElement({ props, locale, editable, eager }: ElementProps) {
     .filter((slide) => slide.image);
   if (!look || slides.length === 0) return <Empty editable={editable} message={t.noSlides} />;
   const seconds = num(props, "seconds", 6, 2, 30);
+  const arrange = str(props, "arrange");
+  const phoneText = str(props, "phoneText");
   return (
     <>
       {/* The first slide is what a shopper sees first: asked for before anything else on the page. */}
@@ -92,6 +94,8 @@ function XsSliderElement({ props, locale, editable, eager }: ElementProps) {
       <XsSlider
         look={look}
         slides={slides}
+        hero={arrange === "hero" || (arrange !== "banner" && slides.length > 1)}
+        phoneText={phoneText === "top" || phoneText === "middle" || phoneText === "bottom" ? phoneText : undefined}
         autoplay={bool(props, "autoplay", true)}
         seconds={seconds}
         prevLabel={t.prev}
@@ -210,7 +214,7 @@ async function XsProductsElement({ props, workspaceId, currency, locale, editabl
     firstPage(workspaceId, base, limit),
     showTabs ? collectionTabs(workspaceId, base, allLabel) : Promise.resolve<XsGridTab[]>([{ key: "all", label: allLabel, collection: base }]),
   ]);
-  if (!page || page.products.length === 0) return <Empty editable={editable} message={t.noProducts} />;
+  if (!page || page.products.length === 0) return <Empty editable={editable} message={noProductsYet(locale)} />;
   return (
     <XsProductGrid
       look={look}

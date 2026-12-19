@@ -109,6 +109,19 @@
   .brand-theme[data-xs-shell="24"] .xs-header__bar {
     position: absolute;
   }
+  .brand-theme[data-xs-shell="24"] .xs-header__strip[data-long] {
+    height: 44px;
+    line-height: 20px;
+  }
+  .brand-theme[data-xs-shell="24"] .xs-header__strip[data-long] :is(.xs-header__notice, .xs-notice__text) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+  .brand-theme[data-xs-shell="24"] .xs-header:not([data-scrolled]) .xs-header__strip[data-long] + .xs-header__bar {
+    top: 44px;
+  }
   .brand-theme[data-xs-shell="24"] .xs-header[data-scrolled] .xs-header__bar {
     position: fixed;
   }
@@ -214,7 +227,7 @@
   background-position: center;
 }
 /* The hero: as tall as its pictures are (2020 × 779), the words are in them. */
-.xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) {
+.xs-slider[data-xs-look="24"][data-hero] {
   aspect-ratio: 2020 / 779;
   background: #fff7f3;
 }
@@ -269,7 +282,7 @@
   background: var(--uo-pink);
 }
 /* The banner: a fixed height, its words on the start side over the picture. */
-.xs-slider[data-xs-look="24"]:not(:has(> .xs-slider__slide + .xs-slider__slide)) {
+.xs-slider[data-xs-look="24"]:not([data-hero]) {
   height: 490px;
   margin-block: 40px;
 }
@@ -318,7 +331,7 @@
 /* The hero's own words, where its pictures leave room for them: the left part on a computer
    (the template's pictures keep a light, empty ground there), the top on a phone. The pictures
    are never mirrored for Arabic: what is printed on the products would read backwards. */
-.xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__inner {
+.xs-slider[data-xs-look="24"][data-hero] .xs-slider__inner {
   position: absolute;
   top: 0;
   bottom: 9%;
@@ -331,7 +344,7 @@
   align-items: center;
   text-align: center;
 }
-.xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__heading {
+.xs-slider[data-xs-look="24"][data-hero] .xs-slider__heading {
   max-width: none;
   margin: 0 0 0.25em;
   color: var(--uo-sky);
@@ -341,7 +354,7 @@
   line-height: 1.08;
   text-shadow: none;
 }
-.xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__line {
+.xs-slider[data-xs-look="24"][data-hero] .xs-slider__line {
   max-width: none;
   margin: 0 0 1.2em;
   color: var(--uo-ink-deep);
@@ -754,10 +767,10 @@
   .xs-slider[data-xs-look="24"]::after {
     height: 36px;
   }
-  .xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) {
+  .xs-slider[data-xs-look="24"][data-hero] {
     aspect-ratio: 1100 / 1430;
   }
-  .xs-slider[data-xs-look="24"]:not(:has(> .xs-slider__slide + .xs-slider__slide)) {
+  .xs-slider[data-xs-look="24"]:not([data-hero]) {
     height: 390px;
   }
   .xs-slider[data-xs-look="24"] .xs-slider__arrow {
@@ -769,7 +782,7 @@
   .xs-slider[data-xs-look="24"] .xs-slider__inner {
     padding-inline: 20px;
   }
-  .xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__inner {
+  .xs-slider[data-xs-look="24"][data-hero] .xs-slider__inner {
     top: 4%;
     bottom: auto;
     left: 8%;
@@ -777,14 +790,14 @@
     height: 23%;
     padding: 0;
   }
-  .xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__heading {
+  .xs-slider[data-xs-look="24"][data-hero] .xs-slider__heading {
     font-size: clamp(24px, 7.4vw, 44px);
   }
-  .xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__line {
+  .xs-slider[data-xs-look="24"][data-hero] .xs-slider__line {
     margin-bottom: 0.7em;
     font-size: clamp(14px, 3.9vw, 22px);
   }
-  .xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__button {
+  .xs-slider[data-xs-look="24"][data-hero] .xs-slider__button {
     height: 36px;
     padding: 0 20px;
     font-size: 13px;
