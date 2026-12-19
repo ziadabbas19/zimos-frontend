@@ -3,6 +3,7 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { container } from "@/components/ui";
 import { ZimosLogo } from "@/components/ZimosLogo";
+import { pageColorModeSource } from "@/lib/pageColorMode";
 import { brandingRemoved } from "@/components/PoweredByZimos";
 import { StoreImage } from "@/components/StoreImage";
 
@@ -11,7 +12,8 @@ import { StoreImage } from "@/components/StoreImage";
  * store's own header (StoreHeader), and deliberately nothing else. No cart, no
  * tracking link, and the logo isn't a link — a funnel keeps the shopper on one
  * path. The language and theme switches stay, since they re-render the same
- * step in place.
+ * step in place; the theme one only on a store that follows the shopper's
+ * device (lib/pageColorMode).
  */
 export function FunnelHeader({ store }: { store: StorefrontMeta }) {
   return (
@@ -42,7 +44,7 @@ export function FunnelHeader({ store }: { store: StorefrontMeta }) {
         </div>
         <div className="flex items-center gap-2">
           <LanguageSwitch />
-          <ThemeToggle />
+          {pageColorModeSource(store.themeSettings) === "device" && <ThemeToggle />}
         </div>
       </div>
     </header>
