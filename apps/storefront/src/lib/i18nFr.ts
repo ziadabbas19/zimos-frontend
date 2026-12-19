@@ -471,6 +471,7 @@ export const fr: Dictionary = {
     embedded: "Contenu intégré",
     noVideo: "Votre navigateur ne peut pas lire cette vidéo.",
     playVideo: "Lire la vidéo",
+    watchOn: (site) => `Voir sur ${site}`,
     link: "Lien",
     rating: (n: number) => `${n} sur 5`,
     yes: "Oui",

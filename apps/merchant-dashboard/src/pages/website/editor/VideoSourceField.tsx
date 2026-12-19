@@ -1,10 +1,13 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@store-builder/ui";
-import { parseVideoSource, type VideoProblem, type VideoProvider } from "@store-builder/api-client/video-embed";
+import { videoLinkFollow } from "@store-builder/api-client";
+import { isVideoShareLink, parseVideoSource, type VideoProblem, type VideoProvider } from "@store-builder/api-client/video-embed";
 import { Field } from "@/components/Field";
 import { IconCheck, IconUpload, IconWarning } from "@/components/icons";
 import { MediaPicker } from "@/components/MediaPicker";
 import { Textarea } from "@/components/Textarea";
+import { apiClient } from "@/lib/apiClient";
+import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useEditorLocale, type EditorLocale } from "./editorLocale";
 import { SwitchRow } from "./inspector/controls";
 
@@ -19,6 +22,9 @@ const STRINGS = {
     replace: "Upload another video",
     pickerTitle: "Choose a video",
     ready: (name: string) => `${name} is ready.`,
+    following: "Opening the link…",
+    followFailed: "We couldn't open this link. The video may be private or deleted. Open it yourself and copy its full address.",
+    limits: "It must be public. Its player belongs to the site it is on, and it disappears from the store if it is deleted or made private there. Add a cover picture. An uploaded MP4 stays the fastest.",
     autoplay: "Play by itself, muted, on a loop",
     autoplayHint: "For uploaded videos and MP4 links.",
     problems: {
@@ -47,6 +53,9 @@ const STRINGS = {
     replace: "رفع فيديو آخر",
     pickerTitle: "اختيار فيديو",
     ready: (name: string) => `${name} جاهز.`,
+    following: "جارٍ فتح الرابط…",
+    followFailed: "لم نتمكن من فتح هذا الرابط. قد يكون الفيديو خاصا أو محذوفا. افتحه بنفسك وانسخ رابطه الكامل.",
+    limits: "يجب أن يكون الفيديو عاما. شكل المشغّل يتبع الموقع الموجود عليه، ويختفي من المتجر إذا حُذف هناك أو أصبح خاصا. أضف صورة غلاف. ملف MP4 المرفوع يبقى الأسرع.",
     autoplay: "تشغيل تلقائي بدون صوت وبشكل متكرر",
     autoplayHint: "للفيديوهات المرفوعة وروابط MP4.",
     problems: {
@@ -73,22 +82,33 @@ const STRINGS = {
 /**
  * Where a Video section's video comes from: a pasted link, pasted embed code or an
  * uploaded file. Only the clean address is stored; what was pasted stays in this box
- * until it is replaced, and something the store can't play is never stored.
+ * until it is replaced, and something the store can't play is never stored. A link
+ * from a phone app's Share button is followed by the server to the video it leads to.
+ * `autoplay` left out: the section has no such setting, so it is not offered.
  */
 export function VideoSourceField({
   label,
   value,
   autoplay,
+  hint,
+  upload = true,
   onChange,
 }: {
   label: string;
   /** The stored address; "" when there is none. */
   value: string;
-  autoplay: boolean;
+  autoplay?: boolean;
+  hint?: string;
+  /** false where the page has its own way to upload a file. */
+  upload?: boolean;
   onChange: (key: "url" | "autoplay", value: string | boolean) => void;
 }) {
   const t = STRINGS[useEditorLocale()];
   const noteId = useId();
+  const workspaceId = useWorkspaceId();
+  const [follow, setFollow] = useState<"idle" | "busy" | "failed">("idle");
+  // The last paste: an answer for an older one is dropped.
+  const turn = useRef(0);
   const [picking, setPicking] = useState(false);
   const [draft, setDraft] = useState(value);
   const [seen, setSeen] = useState(value);
@@ -100,10 +120,24 @@ export function VideoSourceField({
   }
 
   const parsed = parseVideoSource(draft);
-  const problem = !parsed.ok && parsed.problem !== "empty" ? t.problems[parsed.problem] : "";
+  const problem = follow === "failed" ? t.followFailed : follow === "idle" && !parsed.ok && parsed.problem !== "empty" ? t.problems[parsed.problem] : "";
+  const ready = follow === "idle" && parsed.ok ? parsed : null;
 
   function paste(text: string) {
     setDraft(text);
+    const mine = (turn.current += 1);
+    if (isVideoShareLink(text)) {
+      setFollow("busy");
+      videoLinkFollow(apiClient, workspaceId, text.trim())
+        .then((video) => {
+          if (turn.current === mine) paste(video.url);
+        })
+        .catch(() => {
+          if (turn.current === mine) setFollow("failed");
+        });
+      return;
+    }
+    setFollow("idle");
     const next = parseVideoSource(text);
     if (next.ok) {
       setSent(next.src);
@@ -116,7 +150,7 @@ export function VideoSourceField({
 
   return (
     <div data-slot="video-source" className="space-y-3">
-      <Field label={label} hint={t.hint}>
+      <Field label={label} hint={hint ?? t.hint}>
         {({ id }) => (
           <Textarea
             id={id}
@@ -132,30 +166,34 @@ export function VideoSourceField({
       </Field>
 
       <div id={noteId} aria-live="polite">
+        {follow === "busy" && <p className="text-sm leading-6 text-ink-soft">{t.following}</p>}
         {problem && (
           <p role="alert" data-slot="video-source-problem" className="flex items-start gap-2 text-sm leading-6 text-danger">
             <IconWarning className="mt-1 size-4 shrink-0" aria-hidden />
             <span className="min-w-0">{problem}</span>
           </p>
         )}
-        {parsed.ok && (
+        {ready && (
           <p data-slot="video-source-ready" className="flex items-start gap-2 text-sm leading-6 text-ink">
             <IconCheck className="mt-1 size-4 shrink-0" aria-hidden />
-            <span className="min-w-0">{t.ready(t.names[parsed.provider])}</span>
+            <span className="min-w-0">{t.ready(t.names[ready.provider])}</span>
           </p>
         )}
+        {ready && (ready.provider === "facebook" || ready.provider === "instagram") && <p className="text-xs leading-5 text-ink-soft">{t.limits}</p>}
       </div>
 
-      <Button type="button" variant="outline" className="min-h-11 w-full" onClick={() => setPicking(true)}>
-        <IconUpload className="size-4" aria-hidden />
-        {parsed.ok && parsed.kind === "file" ? t.replace : t.upload}
-      </Button>
+      {upload && (
+        <Button type="button" variant="outline" className="min-h-11 w-full" onClick={() => setPicking(true)}>
+          <IconUpload className="size-4" aria-hidden />
+          {ready?.kind === "file" ? t.replace : t.upload}
+        </Button>
+      )}
 
-      {parsed.ok && parsed.kind === "file" && (
+      {ready?.kind === "file" && autoplay !== undefined && (
         <SwitchRow label={t.autoplay} hint={t.autoplayHint} checked={autoplay} onChange={(checked) => onChange("autoplay", checked)} />
       )}
 
-      <MediaPicker open={picking} onOpenChange={setPicking} accept="video" title={t.pickerTitle} onPick={(file) => paste(file.url)} />
+      {upload && <MediaPicker open={picking} onOpenChange={setPicking} accept="video" title={t.pickerTitle} onPick={(file) => paste(file.url)} />}
     </div>
   );
 }

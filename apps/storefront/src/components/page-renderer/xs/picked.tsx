@@ -1,13 +1,15 @@
 import type { StorefrontProduct } from "@store-builder/api-client";
+import { parseVideoSource, videoAutoplaySrc, videoPage, videoSandbox } from "@store-builder/api-client/video-embed";
 import type { ReactNode } from "react";
 import { StoreLink } from "@/components/StoreRoute";
 import { XsPicture } from "@/components/xs/XsPicture";
-import { formatNumber } from "@/lib/i18n";
+import { formatNumber, getDictionary } from "@/lib/i18n";
 import { firstImage } from "@/lib/product";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { ProductAction, type Props, linkOf, pricing, safeUrl, str } from "../showcase/shared";
 import { XsJourney, XsReels } from "../lazy";
 import type { XsHomeProps } from "./home";
+import type { XsReelEmbed } from "./XsReels";
 import { listed } from "./listed";
 
 /**
@@ -178,16 +180,25 @@ function CartIcon() {
   );
 }
 
+/** A reel's video: a file plays in the card itself; a Facebook, Instagram, TikTok… link brings that site's player. */
+function reelVideo(source: string): { file: string | null; embed: XsReelEmbed | null } {
+  const video = parseVideoSource(source);
+  if (!video.ok) return { file: safeUrl(source), embed: null };
+  if (video.kind === "file") return { file: video.src, embed: null };
+  return { file: null, embed: { src: videoAutoplaySrc(video), sandbox: videoSandbox(video.provider), page: videoPage(video), site: video.provider === "facebook" ? "Facebook" : "Instagram" } };
+}
+
 /**
  * `xs_reels` — a row of upright videos of products in use (a picture where
  * there is no video). Each card carries its product: a small picture, the
  * name, the price, and a cart button (one tap when there is nothing to choose,
  * else the product page). The row scrolls sideways; only one video plays.
+ * A video kept on another site shows its picture until it is pressed.
  */
 export async function XsReelsElement({ props, look, workspaceId, currency, locale }: XsHomeProps): Promise<ReactNode> {
   const items = listed(props, "items", 12).map(({ item, at }) => ({
     key: `${at}`,
-    video: safeUrl(str(item, "video")),
+    video: reelVideo(str(item, "video")),
     poster: safeUrl(str(item, "image")),
     product: slugsIn(str(item, "product"))[0] ?? "",
   }));
@@ -199,12 +210,13 @@ export async function XsReelsElement({ props, look, workspaceId, currency, local
     .map((item) => {
       const product = products.get(item.product) ?? null;
       const poster = item.poster ?? (product ? firstImage(product) : null);
-      if (!item.video && !poster) return null;
+      if (!item.video.file && !item.video.embed && !poster) return null;
       const price = product ? pricing(product, currency, locale) : null;
       const thumb = product ? firstImage(product) : null;
       return {
         key: item.key,
-        video: item.video,
+        video: item.video.file,
+        embed: item.video.embed,
         poster,
         label: product?.name ?? str(props, "heading"),
         href: product ? `/products/${product.slug}` : null,
@@ -245,6 +257,8 @@ export async function XsReelsElement({ props, look, workspaceId, currency, local
           next: ar ? "التالي" : "Next",
           sound: ar ? "تشغيل الصوت" : "Turn the sound on",
           open: ar ? "افتح المنتج" : "Open the product",
+          play: getDictionary(locale).renderer.playVideo,
+          watchOn: ar ? "شوفه على {site}" : "Watch it on {site}",
         }}
       />
     </div>

@@ -214,6 +214,8 @@ export function VideoElement({ props, t }: { props: Props; t: Dictionary }) {
       autoplay={props.autoplay === true}
       maxWidth={str(props, "maxWidth")}
       rounded={props.rounded !== false}
+      cover={safeUrl(str(props, "image"))}
+      watchOnSites={{ facebook: t.renderer.watchOn("Facebook"), instagram: t.renderer.watchOn("Instagram") }}
       playLabel={t.renderer.playVideo}
       videoLabel={t.renderer.video}
       noVideoLabel={t.renderer.noVideo}
