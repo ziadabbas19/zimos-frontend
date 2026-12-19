@@ -4,6 +4,7 @@ import { IconLink, IconWarning, type Icon, type IconProps } from "@/components/i
 import { Segmented } from "@/components/Segmented";
 import { useEditorLocale } from "../editorLocale";
 import { useInspectorEnv, type ContentLanguage } from "./env";
+import { LinkPlaceSelect } from "./PlacePickers";
 import { inspectorUi, type InspectorUi } from "./strings";
 
 /**
@@ -189,16 +190,20 @@ export function describeLink(raw: string, t: InspectorUi): { words: string; uncl
 export function LinkTargetNote({ href, onPick }: { href: string; onPick?: (href: string) => void }) {
   const t = inspectorUi(useEditorLocale());
   const described = describeLink(href, t);
+  const places = onPick && <LinkPlaceSelect href={href} onPick={onPick} />;
 
   if (described) {
     const Glyph = described.unclear ? IconWarning : IconLink;
     return (
-      <p className={cn("flex items-start gap-1.5 text-sm leading-5", described.unclear ? "text-accent-dark" : "text-ink-soft")}>
-        <Glyph className="mt-[3px] size-3.5 shrink-0" aria-hidden />
-        <span className="min-w-0 break-words" dir="auto">
-          {described.words}
-        </span>
-      </p>
+      <>
+        <p className={cn("flex items-start gap-1.5 text-sm leading-5", described.unclear ? "text-accent-dark" : "text-ink-soft")}>
+          <Glyph className="mt-[3px] size-3.5 shrink-0" aria-hidden />
+          <span className="min-w-0 break-words" dir="auto">
+            {described.words}
+          </span>
+        </p>
+        {places}
+      </>
     );
   }
   if (!onPick) return null;
@@ -209,17 +214,20 @@ export function LinkTargetNote({ href, onPick }: { href: string; onPick?: (href:
     ["/cart", t.linkQuickCart],
   ];
   return (
-    <div role="group" aria-label={t.linkQuick} className="flex flex-wrap gap-1.5">
-      {quick.map(([target, words]) => (
-        <button
-          key={target}
-          type="button"
-          onClick={() => onPick(target)}
-          className="inline-flex min-h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-ink-soft ring-1 ring-line-strong transition-colors duration-[var(--dur-fade)] ease-[var(--ease-out)] ring-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
-        >
-          {words}
-        </button>
-      ))}
-    </div>
+    <>
+      <div role="group" aria-label={t.linkQuick} className="flex flex-wrap gap-1.5">
+        {quick.map(([target, words]) => (
+          <button
+            key={target}
+            type="button"
+            onClick={() => onPick(target)}
+            className="inline-flex min-h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-ink-soft ring-1 ring-line-strong transition-colors duration-[var(--dur-fade)] ease-[var(--ease-out)] ring-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+          >
+            {words}
+          </button>
+        ))}
+      </div>
+      {places}
+    </>
   );
 }

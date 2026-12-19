@@ -30,6 +30,8 @@ export interface InspectorEnv {
   /** Room for two picture wells side by side (a panel of 26rem or more). */
   pairImages: boolean;
   requestImage: RequestImage | null;
+  /** The site's pages, for a link to pick one by name. */
+  pages?: ReadonlyArray<{ title: string; path: string }>;
   /**
    * The language the one-input fields show, shared across the panel so the
    * switch on one field turns them all. Absent outside the inspector, where

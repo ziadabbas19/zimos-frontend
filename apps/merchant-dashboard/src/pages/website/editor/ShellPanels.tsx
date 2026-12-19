@@ -84,6 +84,7 @@ import {
   type ShellSizes,
   withShellSize,
 } from "./storeShell";
+import { loadCollections } from "./storePlaces";
 import { valueOnDevice } from "@/lib/deviceValue";
 import { storePictureSrc } from "@/lib/media";
 import { FooterLayoutBlock, HeaderLayoutBlock } from "./ShellLayoutBlocks";
@@ -1283,9 +1284,7 @@ function loadCatalog(workspaceId: string, kind: "product" | "collection"): Promi
             .then(({ products }) =>
               products.map((p) => ({ value: p.slug || p.id, name: p.name, href: productHref(p.slug || p.id) }))
             )
-        : apiClient
-            .listCollections(workspaceId)
-            .then((collections) => collections.map((c) => ({ value: c.id, name: c.name, href: collectionHref(c.id) })));
+        : loadCollections(workspaceId).then((collections) => collections.map((c) => ({ value: c.id, name: c.name, href: collectionHref(c.id) })));
     pending.catch(() => catalogCache.delete(key));
     catalogCache.set(key, pending);
   }
