@@ -15,6 +15,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { getErrorMessage, getFieldErrors } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { hasPermission } from "@/lib/permissions";
 import { ACCEPTED_IMAGE_ACCEPT, compressImageIfNeeded, validateImageFile } from "@/lib/media";
 import { ColorField } from "@/components/ColorField";
 import {
@@ -233,7 +234,17 @@ function SettingsScreen() {
       canLeave={confirmLeave}
       searchPlaceholder={t.searchPlaceholder}
       searchScope="settings"
-      listHeader={<StoreCard t={t} />}
+      listHeader={
+        <>
+          <StoreCard t={t} />
+          {/* Its own page (under "Money & shipping"), and looked for here. */}
+          {hasPermission(currentWorkspace?.permissions, "shipping.manage") && (
+            <Link to="/shipping" className="mt-2 flex min-h-11 items-center px-3 text-sm font-medium text-primary hover:underline">
+              {t.shippingLink}
+            </Link>
+          )}
+        </>
+      }
     >
       {/* A store switch, like a section switch, starts the section afresh. */}
       <SectionFrame key={`${shownId}-${workspaceId}`} id={shownId} title={t[`s_${shown.key}`]} description={t[`d_${shown.key}`]} icon={shown.icon} tone={shown.tone} />
