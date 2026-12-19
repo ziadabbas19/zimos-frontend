@@ -100,7 +100,7 @@ function Thumb({
           </span>
         ) : (
           <img
-            src={imageSrc(asset.url) ?? asset.url}
+            src={imageSrc(asset.thumbnailUrl ?? asset.url) ?? asset.url}
             alt={t.preview}
             loading="lazy"
             className="size-full object-cover"

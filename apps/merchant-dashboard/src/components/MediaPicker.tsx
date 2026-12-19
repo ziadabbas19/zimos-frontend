@@ -126,6 +126,8 @@ export interface MediaPickerProps {
 /** One thing that can be picked, from the library or from a product's own photos. */
 interface Tile {
   key: string;
+  /** Its small copy, when the library has one. */
+  thumbnail?: string | null;
   url: string;
   id?: string;
   mimeType: string;
@@ -195,7 +197,7 @@ function useProductSearch(workspaceId: string, query: string) {
 function TileButton({ tile, picked, onPick, t }: { tile: Tile; picked: boolean; onPick: () => void; t: Strings }) {
   const [broken, setBroken] = useState(false);
   const video = tile.mimeType.startsWith("video/");
-  const src = imageSrc(tile.url) ?? tile.url;
+  const src = imageSrc(tile.thumbnail ?? tile.url) ?? tile.url;
   return (
     <li>
       <button
@@ -376,6 +378,7 @@ function PickerBody({ accept, onPick, onDone }: { accept: Accept; onPick: MediaP
   const libraryTiles: Tile[] = wanted.map((asset) => ({
     key: `m:${asset.id}`,
     url: asset.url,
+    thumbnail: asset.thumbnailUrl,
     id: asset.id,
     mimeType: asset.mimeType,
     label: fmt(accept === "video" ? t.pickVideo : t.pickImage, { when: formatDateTime(asset.createdAt) }),
