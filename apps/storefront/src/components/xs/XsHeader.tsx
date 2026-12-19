@@ -271,7 +271,8 @@ export function XsHeader({
     <header className="xs-header" data-xs-look={look} data-logo-size={header.logoSize === "md" ? undefined : header.logoSize} data-zimos-shell="header" data-zf-part="header" data-scrolled={scrolled ? "" : undefined} style={own as CSSProperties}>
       {/* Whole numbers only, clamped by lib/storeShell (./shellSizes). */}
       {sizeCss ? <style dangerouslySetInnerHTML={{ __html: sizeCss }} /> : null}
-      <div className="xs-header__strip" data-zimos-shell={announcement ? "announcement" : undefined}>
+      {/* More than a phone's one line holds: the strip is two lines tall there for every message, so the page never moves as they take turns. */}
+      <div className="xs-header__strip" data-long={messages.some((message) => message.trim().length > 33) ? "" : undefined} data-zimos-shell={announcement ? "announcement" : undefined}>
         <div className="xs-header__strip-inner">
           <div className="xs-header__notice" data-xs-zone="notice">
             {zone("notice")}

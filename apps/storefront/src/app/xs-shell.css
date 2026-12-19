@@ -519,6 +519,13 @@
 .xs-own[data-own-heading] > [data-xs-look] :is(h1, h2, h3, h4, h5) {
   color: var(--xs-own-heading);
 }
+/* A slider's, which a look may draw in a colour of its own for one of its layouts. */
+.xs-own[data-own-heading] > .xs-slider .xs-slider__heading {
+  color: var(--xs-own-heading) !important;
+}
+.xs-own[data-own-text] > .xs-slider .xs-slider__line {
+  color: var(--xs-own-text) !important;
+}
 /* Running text. */
 .xs-own[data-own-text] > [data-xs-look] {
   --xs-ink-soft: var(--xs-own-text);
@@ -608,6 +615,13 @@
 }
 .xs-own[data-own-padbottom] > [data-xs-look] {
   padding-bottom: var(--xs-own-pad-bottom) !important;
+}
+/* The space a look keeps outside its slider is replaced by the one the merchant named, not added to it. */
+.xs-own[data-own-padtop] > .xs-slider {
+  margin-top: 0 !important;
+}
+.xs-own[data-own-padbottom] > .xs-slider {
+  margin-bottom: 0 !important;
 }
 .xs-own[data-own-gap] > [data-xs-look] :is(.xs-banners__grid, .xs-products__grid, .xs-features__list, .xs-team__grid, .xs-gallery__row, .xs-minis__inner, .xs-posts__grid, .xs-hero__inner, .xs-split__inner, .xs-features__inner) {
   gap: var(--xs-own-gap) !important;

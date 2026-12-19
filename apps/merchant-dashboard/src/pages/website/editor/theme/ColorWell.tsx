@@ -25,6 +25,7 @@ export function ColorWell({
   onChange,
   swatches,
   swatchesOpen = false,
+  unset,
   children,
 }: {
   label: string;
@@ -38,6 +39,8 @@ export function ColorWell({
   swatches?: readonly string[];
   /** Start with the ready colours showing. */
   swatchesOpen?: boolean;
+  /** What the box says while no colour is chosen ("Template's colour"); without it the fallback's code shows. */
+  unset?: string;
   /** Under the hint: a link to reset, a contrast note. */
   children?: ReactNode;
 }) {
@@ -47,6 +50,7 @@ export function ColorWell({
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(swatchesOpen);
 
+  const blank = unset !== undefined && draft === null && value === null;
   const shown = draft ?? value ?? fallback;
   const valid = normalizeHex(shown);
   // The native picker cannot show a half-typed code: it stays on the last whole colour.
@@ -76,7 +80,8 @@ export function ColorWell({
       </label>
       <div className="flex items-center gap-2">
         <Input
-          value={shown}
+          value={blank ? "" : shown}
+          placeholder={unset}
           onChange={(e) => type(e.target.value)}
           onBlur={() => {
             // Leaving the box settles it: a whole colour (a short "#abc" too) is taken, anything else is dropped.
@@ -86,14 +91,16 @@ export function ColorWell({
             if (hex) onChange(hex);
           }}
           spellCheck={false}
-          dir="ltr"
+          dir={blank ? undefined : "ltr"}
           aria-label={t.colorCode(label)}
           aria-invalid={valid ? undefined : true}
-          className="h-9 w-auto min-w-0 flex-1 px-2 font-mono text-sm uppercase pointer-coarse:h-11"
+          className={cn("h-9 w-auto min-w-0 flex-1 px-2 text-sm pointer-coarse:h-11", !blank && "font-mono uppercase")}
         />
         <span
-          className="zimos-look-well relative block size-9 shrink-0 overflow-hidden rounded-full ring-1 ring-line-strong has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary pointer-coarse:size-11"
-          style={{ backgroundColor: well }}
+          // No colour of its own: the same hatching an unset colour has in the inspector.
+          data-unset={blank ? "" : undefined}
+          className="zimos-look-well relative data-[unset]:bg-[image:repeating-linear-gradient(135deg,var(--color-paper-sunken)_0_4px,var(--color-paper-raised)_4px_8px)] block size-9 shrink-0 overflow-hidden rounded-full ring-1 ring-line-strong has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary pointer-coarse:size-11"
+          style={blank ? undefined : { backgroundColor: well }}
         >
           <input
             id={id}

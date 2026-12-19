@@ -605,6 +605,9 @@ export function AnnouncementSection({
  * buttons are a thumb wide on touch; with a single message there is nothing to
  * reorder, so the arrows are not drawn.
  */
+/** About what two lines of the bar hold on a small phone; a longer message is cut there. */
+const ANNOUNCEMENT_PHONE_CHARS = 70;
+
 function AnnouncementMessages({
   messages,
   ui,
@@ -686,6 +689,9 @@ function AnnouncementMessages({
           </li>
         ))}
       </ul>
+      {list.some((message) => message.trim().length > ANNOUNCEMENT_PHONE_CHARS) && (
+        <p className="text-sm leading-6 text-ink-soft">{ui.announcementLong(Math.max(...list.map((message) => message.trim().length)), ANNOUNCEMENT_PHONE_CHARS)}</p>
+      )}
       <Button
         type="button"
         size="sm"

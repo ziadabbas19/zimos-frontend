@@ -72,6 +72,27 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
       },
       { key: "autoplay", label: "Change slides by itself", kind: "boolean" },
       { key: "seconds", label: "Seconds per slide", kind: "number", min: 2, max: 30 },
+      {
+        key: "arrange",
+        label: "Layout of the slides",
+        kind: "select",
+        options: [
+          { value: "hero", label: "Opening pictures, even with one slide" },
+          { value: "banner", label: "One wide banner" },
+        ],
+        hint: "Some templates draw a single slide differently from several. Choose one to keep it the same however many slides there are.",
+      },
+      {
+        key: "phoneText",
+        label: "Where the words stand on a phone",
+        kind: "select",
+        options: [
+          { value: "top", label: "Top" },
+          { value: "middle", label: "Middle" },
+          { value: "bottom", label: "Bottom" },
+        ],
+        hint: "Empty keeps the template's place.",
+      },
     ],
   },
   xs_banners: {
@@ -539,7 +560,7 @@ const SIDED_TYPES: readonly XsType[] = ["xs_hero", "xs_split"];
 const HEIGHT_TYPES: readonly XsType[] = ["xs_slider", "xs_title", "xs_hero", "xs_newsletter"];
 const PICTURE_TYPES: readonly XsType[] = ["xs_banners", "xs_products", "xs_showcase", "xs_features", "xs_split", "xs_minis", "xs_gallery", "xs_posts", "xs_story", "xs_team"];
 const LONE_PICTURE_TYPES: readonly XsType[] = ["xs_hero", "xs_split", "xs_features", "xs_story"];
-const BUTTON_TYPES: readonly XsType[] = ["xs_slider", "xs_banners", "xs_products", "xs_hero", "xs_showcase", "xs_split", "xs_minis", "xs_contact", "xs_newsletter", "xs_posts"];
+export const BUTTON_TYPES: readonly XsType[] = ["xs_slider", "xs_banners", "xs_products", "xs_hero", "xs_showcase", "xs_split", "xs_minis", "xs_contact", "xs_newsletter", "xs_posts"];
 const ITEM_TITLE_TYPES: readonly XsType[] = ["xs_banners", "xs_products", "xs_story", "xs_contact", "xs_showcase", "xs_features", "xs_minis", "xs_quotes", "xs_team", "xs_posts"];
 
 const KEEPS = "Empty keeps the template's own.";
@@ -661,7 +682,7 @@ export const XS_FIELD_GROUPS: ReadonlyArray<{ id: XsFieldGroup; title: string; t
 ];
 const GROUP_OF_KEY: Record<string, XsFieldGroup> = {
   columns: "layout", height: "layout", flip: "layout", width: "layout", paddingTop: "layout", paddingBottom: "layout", gap: "layout", align: "layout",
-  wide: "layout", layout: "layout", variant: "layout",
+  wide: "layout", arrange: "layout", phoneText: "layout", layout: "layout", variant: "layout",
   headingSize: "type", headingWeight: "type", titleSize: "type", textSize: "type",
   imageRatio: "pictures", imageHeight: "pictures", imageFit: "pictures", imageRadius: "pictures", imageWidth: "pictures",
   buttonSize: "buttons", buttonRadius: "buttons",
@@ -714,6 +735,8 @@ export const XS_CONTENT_AR: Record<string, string> = {
   slides: "الشرائح",
   autoplay: "تغيير الشرائح تلقائيا",
   seconds: "عدد الثواني لكل شريحة",
+  arrange: "شكل الشرائح",
+  phoneText: "مكان الكلام على الهاتف",
   heading: "العنوان",
   "xs_banners.heading": "العنوان فوق الصور",
   "xs_contact.heading": "العنوان فوق النموذج",
@@ -783,12 +806,13 @@ export const XS_HINT_AR: Record<string, string> = {
   imageWidth: "الصورة الموجودة بجانب النص.",
   buttonRadius: "صفر يعني حواف مربعة، و٣٠ أو أكثر يعني زرا على شكل كبسولة.",
   headingColor: "الحقل الفارغ يبقي لون القالب.",
+  arrange: "بعض القوالب ترسم الشريحة الواحدة بشكل مختلف عن عدة شرائح. اختر شكلا ليبقى ثابتا مهما كان عدد الشرائح.",
+  phoneText: "الحقل الفارغ يبقي مكان القالب.",
   backgroundColor: "لون واحد بدلا من لون القالب أو صورته.",
   collection: "اسم القسم كما يظهر في الرابط (slug). اتركه فارغا لعرض أحدث المنتجات.",
   limit: "زر «تحميل المزيد» يعرض المنتجات التالية.",
   quickView: "عند إيقافه، يفتح النص الموجود على البطاقة صفحة المنتج.",
   endsAt: "يظهر العداد حتى هذا الموعد. اتركه فارغا إذا لم ترد عدادا.",
-  url: "رابط يوتيوب أو فيميو، أو رابط ملف فيديو.",
   discountLabel: "{percent} هي نسبة الخصم، و{amount} هو المبلغ اللي بيوفره.",
   viewLabel: "{option} هو أول اختيار للمنتج (اللون، المقاس).",
   saveLabel: "[amount] هو المبلغ اللي بيوفره المنتج عن سعره القديم.",
@@ -796,6 +820,11 @@ export const XS_HINT_AR: Record<string, string> = {
 
 /** Arabic for those fields' choices (`key.value`), merged into the editor's option labels. */
 export const XS_OPTION_AR: Record<string, string> = {
+  "arrange.hero": "صور الواجهة، حتى مع شريحة واحدة",
+  "arrange.banner": "بانر واحد عريض",
+  "phoneText.top": "فوق",
+  "phoneText.middle": "في المنتصف",
+  "phoneText.bottom": "تحت",
   "align.start": "من البداية",
   "align.center": "في المنتصف",
   "align.end": "من النهاية",

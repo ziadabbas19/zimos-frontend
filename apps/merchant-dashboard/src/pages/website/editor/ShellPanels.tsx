@@ -415,7 +415,7 @@ function ShellColours({
   return (
     <LookBlock title={ar ? "الألوان" : "Colours"} hint={ar ? "اللون غير المختار يبقى على لون القالب." : "A colour you leave unset keeps the template's."}>
       {wells.map(([key, label, labelAr]) => (
-        <ColorWell key={key} label={ar ? labelAr : label} value={colors?.[key] ?? null} fallback="#ffffff" onChange={(hex) => setColour(key, hex)}>
+        <ColorWell key={key} label={ar ? labelAr : label} value={colors?.[key] ?? null} fallback="#ffffff" unset={ar ? "لون القالب" : "Template's colour"} onChange={(hex) => setColour(key, hex)}>
           {colors?.[key] ? (
             <button type="button" className="text-sm text-ink-soft underline underline-offset-2 hover:text-ink" onClick={() => setColour(key, undefined)}>
               {ar ? "رجع لون القالب" : "Back to the template's colour"}

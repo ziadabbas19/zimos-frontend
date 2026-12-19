@@ -98,18 +98,29 @@ function declarations(style: Style | undefined): string[] {
 }
 
 /**
+ * The template bands' buttons. Their words stand on the button's own colour, not
+ * on the page, so the text colour leaves them alone and `buttonColor` is theirs.
+ */
+const BUTTONS = ".xs-btn,.xs-slider__button,.xs-contact__submit,.xs-products__more-btn,.xs-products__view,.xs-banners__link,.xs-quick__go,[class^=\"xs-\"] button[type=submit]";
+
+/**
  * Colour, size and weight have to reach the text inside the element, whose
  * own classes set them; the rest styles the wrapper box.
  */
-const INHERITED = ["color:", "font-size:", "font-weight:", "line-height:", "text-align:"];
+const INHERITED = ["font-size:", "font-weight:", "line-height:", "text-align:"];
 
 function rules(selector: string, styles: DeviceStyles): string {
   const block = (style: Style | undefined) => {
     const all = declarations(style);
-    if (all.length === 0) return "";
+    if (all.length === 0 && !colour(style?.buttonColor)) return "";
     const inherited = all.filter((d) => INHERITED.some((p) => d.startsWith(p)));
+    const text = colour(style?.color);
+    const onButtons = colour(style?.buttonColor);
     return (
       `${selector}{${all.join(";")}}` +
+      // :where() keeps the exception from outweighing the element's other rules.
+      (text ? `${selector} :where(h1,h2,h3,h4,h5,h6,p,span,a,li,button,label):where(:not(${BUTTONS},:is(${BUTTONS}) *)){color:${text}!important}` : "") +
+      (onButtons ? `${selector} :is(${BUTTONS}){color:${onButtons}!important}` : "") +
       (inherited.length > 0 ? `${selector} :where(h1,h2,h3,h4,h5,h6,p,span,a,li,button,label){${inherited.map((d) => `${d}!important`).join(";")}}` : "")
     );
   };

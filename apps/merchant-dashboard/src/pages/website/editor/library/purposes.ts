@@ -3,10 +3,10 @@ import { XS_ONLY } from "../xsBlocks";
 
 /**
  * The basic elements a store wearing a template still gets: a plain heading, text, button,
- * picture, line and space. In such a store they take the look's faces and colours (storefront
+ * picture, line and space, and the questions and the countdown no template has a band for. In such a store they take the look's faces and colours (storefront
  * app/xs-shell.css maps the storefront's tokens to the look's; xs-store.css its buttons).
  */
-export const XS_BASICS: readonly string[] = ["heading", "text", "button", "image", "video", "divider", "spacer"];
+export const XS_BASICS: readonly string[] = ["heading", "text", "button", "image", "video", "divider", "spacer", "faq", "countdown"];
 
 /** What the side library offers: every block, or the imported templates' bands and the basics (XS_ONLY). */
 export const LIBRARY_PRESETS: readonly BlockPreset[] = XS_ONLY
@@ -124,6 +124,8 @@ const BY_KEY: Record<string, Purpose | readonly Purpose[]> = {
 
 export function purposesOf(preset: BlockPreset): readonly Purpose[] {
   const own = BY_KEY[preset.key];
+  // A template's offers are filed by their group like any band of products or banners; their name says what they are for.
+  if (isXsPreset(preset) && /\b(offers?|deals?|sale|savings?)\b/i.test(preset.label)) return ["offers", BY_GROUP[preset.group] ?? "content"];
   if (own === undefined) return [BY_GROUP[preset.group] ?? "content"];
   return typeof own === "string" ? [own] : own;
 }
