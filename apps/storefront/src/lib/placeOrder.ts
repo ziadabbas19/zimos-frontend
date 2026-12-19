@@ -149,6 +149,8 @@ function knownRefusal(err: unknown, copy: OrderErrorCopy): string | null {
   if (isApiErrorCode(err, "PICKUP_NOT_AVAILABLE")) return copy.pickupUnavailable;
   // The store's Zimos balance reached its plan's limit: new orders wait, the store stays open.
   if (isApiErrorCode(err, "WALLET_LIMIT_REACHED")) return copy.ordersPaused;
+  // More pieces than the store has: in the cart as they are added, or sold while the order was being filled in.
+  if (isApiErrorCode(err, "INSUFFICIENT_STOCK")) return copy.notEnoughStock;
   // Menu options missing, changed or no longer offered.
   if (isApiErrorCode(err, "OPTIONS_INVALID")) return copy.optionsInvalid;
   // Combos (lib/combos): a product of it gone or not for sale, a pick missing, or a funnel's checkout (combos are bought from the cart).

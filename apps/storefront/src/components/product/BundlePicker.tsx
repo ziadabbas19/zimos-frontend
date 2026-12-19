@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { storefrontShippingQuoteFor, type ApiClient, type StorefrontBundle, type StorefrontBundleTier, type StorefrontProduct, type StorefrontVariant } from "@store-builder/api-client";
+import { isApiErrorCode, storefrontShippingQuoteFor, type ApiClient, type StorefrontBundle, type StorefrontBundleTier, type StorefrontProduct, type StorefrontVariant } from "@store-builder/api-client";
 import { useCart } from "@/lib/CartProvider";
 import { useCartSheet } from "@/lib/cartSheet";
 import { useStore } from "@/lib/StoreContext";
@@ -9,7 +9,7 @@ import { useStoreCountry } from "@/lib/storeCountry";
 import { useOfferView } from "@/lib/offerViews";
 import { variantLabel } from "@/lib/product";
 import { getVisitorId } from "@/lib/visitorId";
-import type { OrderLine } from "@/lib/placeOrder";
+import { cartErrorMessage, type OrderLine } from "@/lib/placeOrder";
 import { CartGlyph, CheckIcon } from "../Icons";
 import { btnSecondary, input } from "../ui";
 import { pickText } from "@/lib/i18n";
@@ -293,11 +293,12 @@ export function BundlePicker({
 
 /** Adds every line of the bundle to the cart, one after the other, without clearing what is in it. */
 export function BundleAddToCartButton({ selection, disabled }: { selection: BundleSelection; disabled: boolean }) {
-  const { locale } = useStore();
+  const { locale, t } = useStore();
   const text = pickText(TEXT, locale);
   const { addItem, openDrawer } = useCart();
   const { afterAdd } = useCartSheet(openDrawer);
   const [status, setStatus] = useState<"idle" | "loading" | "added" | "error">("idle");
+  const [problem, setProblem] = useState("");
 
   async function add() {
     if (disabled || status === "loading") return;
@@ -307,7 +308,9 @@ export function BundleAddToCartButton({ selection, disabled }: { selection: Bund
       setStatus("added");
       afterAdd();
       setTimeout(() => setStatus((s) => (s === "added" ? "idle" : s)), 2000);
-    } catch {
+    } catch (err) {
+      // Why, when the server said (more than the stock); else that it failed.
+      setProblem(isApiErrorCode(err, "INSUFFICIENT_STOCK") ? cartErrorMessage(err, t.form.errors, text.addFailed) : text.addFailed);
       setStatus("error");
     }
   }
@@ -319,7 +322,7 @@ export function BundleAddToCartButton({ selection, disabled }: { selection: Bund
         {status === "loading" ? text.adding : status === "added" ? text.added : text.addToCart}
       </button>
       <p aria-live="polite" className="mt-2 text-sm text-danger empty:hidden">
-        {status === "error" ? text.addFailed : ""}
+        {status === "error" ? problem : ""}
       </p>
     </div>
   );

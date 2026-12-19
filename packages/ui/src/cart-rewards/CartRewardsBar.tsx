@@ -73,6 +73,9 @@ const TEXT = {
   },
 };
 
+/** One of the server's notes, in words; null for one this bar does not know. */
+export const cartRewardsNoteText = (note: string, locale: CartRewardsLocale): string | null => (TEXT[locale].notes as Record<string, string>)[note] ?? null;
+
 export interface CartRewardsStatusInput {
   tiers: readonly RewardTier[];
   subtotal: number;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type MouseEvent, type ReactNode } from "react";
+import { isApiErrorCode } from "@store-builder/api-client";
 import { useCart } from "@/lib/CartProvider";
 import { useCartSheet } from "@/lib/cartSheet";
 import { useStore } from "@/lib/StoreContext";
@@ -28,6 +29,7 @@ export function CartButton({
   const { afterAdd } = useCartSheet(openDrawer);
   const { t } = useStore();
   const [status, setStatus] = useState<"idle" | "loading" | "added" | "error">("idle");
+  const [soldOut, setSoldOut] = useState(false);
 
   async function handleClick(e: MouseEvent) {
     // Some of these sit inside a tappable card (a video, a sliding rail).
@@ -40,7 +42,9 @@ export function CartButton({
       setStatus("added");
       afterAdd();
       setTimeout(() => setStatus((s) => (s === "added" ? "idle" : s)), 1500);
-    } catch {
+    } catch (err) {
+      // The cart already holds all there is.
+      setSoldOut(isApiErrorCode(err, "INSUFFICIENT_STOCK"));
       setStatus("error");
       setTimeout(() => setStatus((s) => (s === "error" ? "idle" : s)), 3000);
     }
@@ -52,7 +56,7 @@ export function CartButton({
       : status === "added"
         ? t.product.added
         : status === "error"
-          ? t.product.addFailed
+          ? (soldOut ? t.form.errors.notEnoughStock : t.product.addFailed)
           : label;
 
   return (

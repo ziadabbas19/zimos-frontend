@@ -31,6 +31,7 @@ export interface TierDraft {
 export interface Draft {
   enabled: boolean;
   allowCouponStacking: boolean;
+  allowFreeShippingStacking: boolean;
   tiers: TierDraft[];
   /**
    * The bar's look: the store's theme (`inherit`) or the merchant's (`custom`).
@@ -47,6 +48,7 @@ export function draftOf(settings: CartRewardsSettings): Draft {
   return {
     enabled: settings.enabled,
     allowCouponStacking: settings.allowCouponStacking,
+    allowFreeShippingStacking: settings.allowFreeShippingStacking ?? false,
     tiers: settings.tiers.map((tier) => ({
       key: newKey(),
       type: tier.type,
@@ -70,6 +72,7 @@ export function payloadOf(draft: Draft): CartRewardsSettingsPayload {
   return {
     enabled: draft.enabled,
     allowCouponStacking: draft.allowCouponStacking,
+    allowFreeShippingStacking: draft.allowFreeShippingStacking,
     tiers: draft.tiers.map((tier) => ({
       thresholdAmount: majorToMinor(tier.threshold),
       type: tier.type,
@@ -81,6 +84,19 @@ export function payloadOf(draft: Draft): CartRewardsSettingsPayload {
     // No trustItems: the lines under the checkout button are the store's cart behavior now (Store settings → Cart behavior).
     appearance: { mode: draft.appearance.mode, custom: draft.appearance.custom },
   };
+}
+
+/**
+ * Whether a bigger cart can lose the free shipping a smaller one had: a
+ * discount is listed at or past a free-shipping threshold and the two are not
+ * given together.
+ */
+export function dropsFreeShipping(draft: Draft): boolean {
+  if (draft.allowFreeShippingStacking) return false;
+  const at = (types: CartRewardType[]) => draft.tiers.filter((tier) => types.includes(tier.type)).map((tier) => majorToMinor(tier.threshold)).filter((n) => Number.isFinite(n) && n > 0);
+  const free = at(["free_shipping"]);
+  const discounts = at(["percent", "fixed"]);
+  return free.length > 0 && discounts.length > 0 && Math.max(...discounts) >= Math.min(...free);
 }
 
 /** What the bar calls a reward when the merchant names it nothing (the server's own names, cartRewards/cartRewardRules.autoLabel). */
