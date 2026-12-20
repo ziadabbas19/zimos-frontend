@@ -18,7 +18,7 @@ const collections = [
   fake<CollectionSummary>({ id: "c3", slug: "new", name: "New", parentId: null, productCount: 0 }),
 ];
 const kinds = (props: Record<string, unknown>, over = {}) =>
-  publishWarnings({ pages: [page(props, over), about], look: null, collections, offers: null }).map((w) => [w.kind, w.detail]);
+  publishWarnings({ pages: [page(props, over), about], look: null, collections, offers: null }).map((w) => [w.kind, ...w.details]);
 
 describe("the check before publishing", () => {
   it("finds the links that lead nowhere, and leaves the ones that lead somewhere", () => {
@@ -39,11 +39,14 @@ describe("the check before publishing", () => {
   it("finds the template's words and pictures, not a form's own hints, and nothing in a hidden section", () => {
     const props = { text: "Write your phone number here", body: "اكتبي رقم تليفونك هنا", messagePlaceholder: "Write your message here", image: "/xs/24/a.jpg", image2: "/xs/24/b.jpg" };
     expect(publishWarnings({ pages: [page(props)], look: null, collections, offers: null }).map((w) => [w.kind, w.count])).toEqual([
-      ["sample-text", 1],
-      ["sample-text", 1],
+      ["sample-text", 2],
       ["template-pictures", 2],
     ]);
     expect(kinds(props, { settings: { hidden: true } })).toEqual([]);
+  });
+
+  it("says each kind once for a page, however many there are", () => {
+    expect(kinds({ items: [{ href: "/?collection=gone" }, { href: "/?collection=lost" }, { href: "/?collection=gone" }] })).toEqual([["missing-collection", "gone", "lost"]]);
   });
 
   it("holds the announcement and the menu to what the store gives", () => {

@@ -22,8 +22,8 @@ export interface PublishWarning {
   kind: WarningKind;
   /** Where it is; null for the header, the footer and the announcement bar. */
   page: WebsitePage | null;
-  /** The link, the collection or the words. */
-  detail: string;
+  /** The links, the collections or the words, each once. */
+  details: string[];
   count: number;
 }
 
@@ -64,11 +64,12 @@ export function publishWarnings({
 }): PublishWarning[] {
   const found = new Map<string, PublishWarning>();
   const add = (kind: WarningKind, page: WebsitePage | null, detail: string) => {
-    // One line for the pictures of a page, and for the same link used twice on it.
-    const key = `${kind}|${page?.id ?? ""}|${kind === "template-pictures" ? "" : detail}`;
-    const known = found.get(key);
-    if (known) known.count += 1;
-    else found.set(key, { kind, page, detail, count: 1 });
+    // One line a page for each kind: a fresh template has dozens of these.
+    const key = `${kind}|${page?.id ?? ""}`;
+    const known = found.get(key) ?? { kind, page, details: [], count: 0 };
+    known.count += 1;
+    if (detail && !known.details.includes(detail)) known.details.push(detail);
+    found.set(key, known);
   };
 
   const paths = new Set(pages.map((page) => page.path.toLowerCase()));
@@ -99,7 +100,7 @@ export function publishWarnings({
     if (typeof value === "string") {
       if (/href$/i.test(key) || key === "url") checkLink(value, page);
       else if (TEMPLATE_PICTURE.test(value)) add("template-pictures", page, "");
-      else if (!/placeholder/i.test(key) && SAMPLE.test(value)) add("sample-text", page, value.trim().slice(0, 80));
+      else if (!/placeholder/i.test(key) && SAMPLE.test(value)) add("sample-text", page, value.trim().slice(0, 50));
     } else if (Array.isArray(value)) value.forEach((item) => walk(item, key, page));
     else if (value && typeof value === "object") Object.entries(value).forEach(([k, inner]) => walk(inner, k, page));
   };

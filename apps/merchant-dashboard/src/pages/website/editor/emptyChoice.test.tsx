@@ -30,7 +30,7 @@ const isNumbers = (options: Array<{ value: string }>) => options.every((option) 
 
 /** Every list of words that is an element's own field: a band's background, a rail's speed, what a button does. */
 const ON_ELEMENTS = Object.entries(ELEMENT_SPECS).flatMap(([type, spec]) =>
-  spec.fields.flatMap((field) => (field.kind === "select" && !isNumbers(field.options) ? [{ name: `${type}.${field.key}`, type: type as PageElementType, field }] : []))
+  spec.fields.flatMap((field) => (field.kind === "select" && !field.unset && !isNumbers(field.options) ? [{ name: `${type}.${field.key}`, type: type as PageElementType, field }] : []))
 );
 
 /** The list as the inspector holds it: what it reports is what it is given back. */
@@ -117,6 +117,14 @@ describe("«—» in a list of choices", () => {
     // A value, an empty text included, is stored as it always was.
     const typed = setElementProp(section, element, "heading", "");
     expect(typed.rows?.[0]?.columns?.[0]?.elements?.[0]?.props).toEqual({ heading: "", tone: "cool", speed: "fast" });
+  });
+
+  it("names what an unset list already does, where the block has an answer", () => {
+    const source = ELEMENT_SPECS.xs_products.fields.find((field) => field.key === "source");
+    if (source?.kind !== "select") throw new Error("the product grid has no list of sources");
+    renderWithProviders(<ElementField elementType="xs_products" spec={source} props={{}} onChange={vi.fn()} />);
+    expect(screen.getByRole("combobox")).toHaveValue("collection");
+    expect(screen.queryByRole("option", { name: "—" })).toBeNull();
   });
 
   it("leaves a list of numbers as it was: a heading's level", async () => {

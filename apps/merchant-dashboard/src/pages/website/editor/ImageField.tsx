@@ -40,8 +40,8 @@ function useLibraryRequest(explicit: RequestImage | undefined, onUrl: (url: stri
 function LibraryButton({ onClick }: { onClick: () => void }) {
   const t = inspectorUi(useEditorLocale());
   return (
-    <Button type="button" size="sm" variant="outline" onClick={onClick}>
-      <IconMedia className="size-4" aria-hidden />
+    <Button type="button" size="sm" variant="outline" className="h-auto min-h-8 max-w-full whitespace-normal py-1.5 text-start" onClick={onClick}>
+      <IconMedia className="size-4 shrink-0" aria-hidden />
       {t.fromLibrary}
     </Button>
   );

@@ -147,6 +147,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
           { value: "collection", label: "A collection" },
           { value: "offers", label: "On an offer now" },
         ],
+        unset: "collection",
         hint: "On an offer now: the products of your running bundles and combos, with what they save. While none runs, the collection below shows.",
       },
       {

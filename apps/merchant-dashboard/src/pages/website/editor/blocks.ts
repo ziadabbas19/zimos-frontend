@@ -56,6 +56,8 @@ export type FieldSpec = (
       label: string;
       kind: "select";
       options: Array<{ value: string; label: string }>;
+      /** The option a block with nothing chosen already behaves as: shown for it, in place of "—". */
+      unset?: string;
       hint?: string;
     }
   | { key: string; label: string; kind: "image"; hint?: string }
