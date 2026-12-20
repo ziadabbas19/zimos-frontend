@@ -554,7 +554,7 @@ export function ElementField({
           {({ id }) => (
             <Select
               id={id}
-              value={asString(raw)}
+              value={asString(raw) || (spec.unset ?? "")}
               onChange={(e) => {
                 const v = e.target.value;
                 // "level" on a heading is an int in the seeded trees; keep it one.
@@ -564,7 +564,7 @@ export function ElementField({
                 onChange(spec.key, numeric ? Number(v) : v === "" ? undefined : v);
               }}
             >
-              <option value="">—</option>
+              {!spec.unset && <option value="">—</option>}
               {spec.options.map((o) => (
                 <option key={o.value} value={o.value}>
                   {optionLabel(spec.key, o.value, o.label, locale)}

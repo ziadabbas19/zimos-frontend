@@ -216,19 +216,19 @@ export function PublishSheet({
             <h3 className="text-sm font-semibold text-ink">{t.warningsTitle}</h3>
             <ul className="mt-1.5 space-y-1.5">
               {warnings.map((warning) => (
-                <li key={`${warning.kind}-${warning.page?.id ?? ""}-${warning.detail}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm leading-6 text-ink">
+                <li key={`${warning.kind}-${warning.page?.id ?? ""}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm leading-6 text-ink">
                   <span className="min-w-0 flex-1 basis-48 break-words">
                     <span className="font-medium">
                       {warning.page?.title ?? t.warningShell}
                       {": "}
                     </span>
                     {fmt(t[`warning_${warning.kind}`], { n: warning.count })}
-                    {warning.detail && (
-                      <>
-                        {" "}
-                        <bdi className="text-ink-soft">{warning.detail}</bdi>
-                      </>
-                    )}
+                    {warning.details.map((detail, i) => (
+                      <span key={detail} className="text-ink-soft">
+                        {i === 0 ? " " : " · "}
+                        <bdi>{detail}</bdi>
+                      </span>
+                    ))}
                   </span>
                   {warning.page && (
                     <Button type="button" variant="outline" size="sm" className="rounded-full px-3" onClick={() => warning.page && onOpenPage(warning.page.id)}>
