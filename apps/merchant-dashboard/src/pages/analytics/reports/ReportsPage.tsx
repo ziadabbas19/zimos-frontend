@@ -1,4 +1,4 @@
-import { STORE_REPORTS_ENABLED } from "@/lib/features";
+import { ANALYTICS_BOARD_ENABLED, STORE_REPORTS_ENABLED } from "@/lib/features";
 import { StoreReportsMenu } from "@/pages/analytics/storeReports/StoreReportsMenu";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertTriangle, Info, Lightbulb, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
@@ -16,6 +16,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { CustomersTab, DeliveryTab, ProductsTab } from "./DetailTabs";
 import { BoardTab } from "../board/BoardTab";
 import { DateRangeControl } from "./DateRangeControl";
+import { OverviewTab } from "./OverviewTab";
 import { ExportButton, formatRate } from "./parts";
 
 const STRINGS = {
@@ -126,7 +127,7 @@ function Insights({ workspaceId, range }: { workspaceId: string; range: ReportRa
   }
 
   return (
-    <section aria-label={t.insights} className="mt-5 rounded-xl border border-line bg-paper-raised p-4 shadow-[var(--shadow-card)]">
+    <section aria-label={t.insights} className="rounded-xl border border-line bg-paper-raised p-4 shadow-[var(--shadow-card)]">
       <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
         <Lightbulb className="size-4 text-accent-dark" aria-hidden />
         {t.insights}
@@ -211,10 +212,11 @@ export function ReportsPage() {
       </div>
 
       {tab === "overview" && (
-        <>
-          <BoardTab workspaceId={workspaceId} range={range} onRefresh={refresh} />
+        <div className="space-y-5">
+          {ANALYTICS_BOARD_ENABLED && <BoardTab workspaceId={workspaceId} range={range} onRefresh={refresh} />}
           <Insights workspaceId={workspaceId} range={range} />
-        </>
+          {!ANALYTICS_BOARD_ENABLED && <OverviewTab workspaceId={workspaceId} range={range} />}
+        </div>
       )}
       {tab === "products" && <ProductsTab workspaceId={workspaceId} range={range} onError={toast.error} />}
       {tab === "delivery" && <DeliveryTab workspaceId={workspaceId} range={range} onError={toast.error} />}

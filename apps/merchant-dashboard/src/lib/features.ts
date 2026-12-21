@@ -120,6 +120,15 @@ export const CART_REWARDS_ENABLED = import.meta.env.VITE_CART_REWARDS_ENABLED ==
 export const ORDER_PRODUCT_REPORTS_ENABLED = import.meta.env.VITE_ORDER_PRODUCT_REPORTS_ENABLED === "true";
 
 /**
+ * The Analytics page as a board of cards (pages/analytics/board): the numbers
+ * and charts a member arranges, "All reports" with its explorer, and the
+ * store's monthly targets. Off: the page keeps its six figures and their
+ * chart, no search entry, and /analytics/explore goes to /analytics. Turn on
+ * once the API runs with STORE_FEATURES analytics_board.
+ */
+export const ANALYTICS_BOARD_ENABLED = import.meta.env.VITE_ANALYTICS_BOARD_ENABLED === "true";
+
+/**
  * Email campaigns (Marketing → Email campaigns): emails to the store's own
  * customers who agreed to marketing — the audience, a block editor with a
  * desktop and phone preview, a test to yourself, send now or later, the

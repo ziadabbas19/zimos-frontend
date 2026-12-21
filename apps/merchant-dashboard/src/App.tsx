@@ -20,6 +20,7 @@ import {
   EMAIL_CAMPAIGNS_ENABLED,
   GIFT_CARDS_ENABLED,
   LOYALTY_ENABLED,
+  ANALYTICS_BOARD_ENABLED,
   ORDER_PRODUCT_REPORTS_ENABLED,
   PRODUCT_COMBOS_ENABLED,
   PRODUCT_QUESTIONS_ENABLED,
@@ -266,7 +267,7 @@ export default function App() {
                       <Route path="/website" element={<LazyRoute><WebsitePage /></LazyRoute>} />
                       <Route path="/funnels" element={<LazyRoute><FunnelsPage /></LazyRoute>} />
                       <Route path="/analytics" element={<LazyRoute><ReportsPage /></LazyRoute>} />
-                      <Route path="/analytics/explore" element={<LazyRoute><ExplorePage /></LazyRoute>} />
+                      <Route path="/analytics/explore" element={ANALYTICS_BOARD_ENABLED ? <LazyRoute><ExplorePage /></LazyRoute> : <Navigate to="/analytics" replace />} />
                       {/* The store reports (tax, stock value, slow stock, order times…): only while switched on (lib/features). */}
                       <Route
                         path="/analytics/reports/:report?"
