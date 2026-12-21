@@ -109,6 +109,8 @@ export interface CartRewardsSettings {
   allowCouponStacking: boolean;
   /** The discount and free shipping both given once both are reached; off, the bigger one. Absent from an API older than it (= off). */
   allowFreeShippingStacking?: boolean;
+  /** A reward's discount also comes off items a bundle or combo already made cheaper (on unless switched off). Absent from an API older than it (= on). */
+  allowBundleStacking?: boolean;
   /** The store's currency, which thresholds and fixed amounts are in. */
   currency: string;
   /** Lowest threshold first. */
@@ -125,6 +127,8 @@ export interface CartRewardsSettingsPayload {
   allowCouponStacking: boolean;
   /** Left out, what is saved is kept. */
   allowFreeShippingStacking?: boolean;
+  /** Left out, what is saved is kept. */
+  allowBundleStacking?: boolean;
   tiers: CartRewardTierInput[];
   /**
    * Moved to the store's cart behavior (endpoints/cartSheet.ts); the server
@@ -159,7 +163,7 @@ export interface StorefrontCartRewards {
 }
 
 /** Why the shopper got what they got. */
-export type CartRewardNote = "discount_over_free_shipping" | "reward_over_coupon" | "coupon_over_reward";
+export type CartRewardNote = "discount_over_free_shipping" | "reward_over_coupon" | "coupon_over_reward" | "offer_over_reward";
 
 export interface CartRewardApplied {
   type: CartRewardType;

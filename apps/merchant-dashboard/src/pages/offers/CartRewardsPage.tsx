@@ -64,6 +64,8 @@ const STRINGS = {
     stacking: "Combine with coupon codes",
     stackingHint: "Off: the shopper gets whichever saves more, the reward or their code. On: both, the code on the amount after the reward.",
     freeShippingStacking: "Keep free shipping with a discount",
+    bundleStacking: "Discount bundle items too",
+    bundleStackingHint: "Off, a reward's discount leaves out items already cheaper in a bundle or combo. They still count toward the reward.",
     freeShippingStackingHint: "Off: a cart that reached both gets whichever saves more. On: both, so a bigger cart keeps the free shipping it unlocked.",
     dropsFreeShipping: "A cart that reaches a discount may lose the free shipping it already had, because only the bigger reward is given. To give both, turn on “Keep free shipping with a discount”.",
     tiersGroup: "Rewards",
@@ -110,6 +112,8 @@ const STRINGS = {
     stacking: "الجمع مع أكواد الخصم",
     stackingHint: "مغلق: يحصل العميل على الأوفر بين المكافأة والكود. مفعّل: الاثنان معًا، والكود على المبلغ بعد المكافأة.",
     freeShippingStacking: "إبقاء الشحن المجاني مع الخصم",
+    bundleStacking: "خصم منتجات الباقات أيضا",
+    bundleStackingHint: "عند الإيقاف، لا ينزل خصم المكافأة على المنتجات المخفضة بالفعل في باقة أو مجموعة. وتظل محسوبة في الوصول إلى المكافأة.",
     freeShippingStackingHint: "مغلق: السلة التي وصلت إلى الاثنين تحصل على الأوفر منهما. مفعّل: الاثنان معًا، فتحتفظ السلة الأكبر بالشحن المجاني الذي وصلت إليه.",
     dropsFreeShipping: "السلة التي تصل إلى الخصم قد تفقد الشحن المجاني الذي حصلت عليه، لأن المكافأة الأكبر وحدها تُمنح. لمنح الاثنين، فعّل «إبقاء الشحن المجاني مع الخصم».",
     tiersGroup: "المكافآت",
@@ -271,6 +275,13 @@ function CartRewardsScreen() {
                 onChange={(allowFreeShippingStacking) => update((d) => ({ ...d, allowFreeShippingStacking }))}
                 label={t.freeShippingStacking}
                 hint={t.freeShippingStackingHint}
+                disabled={busy}
+              />
+              <SettingsSwitch
+                checked={draft.allowBundleStacking}
+                onChange={(allowBundleStacking) => update((d) => ({ ...d, allowBundleStacking }))}
+                label={t.bundleStacking}
+                hint={t.bundleStackingHint}
                 disabled={busy}
               />
             </SettingsGroup>

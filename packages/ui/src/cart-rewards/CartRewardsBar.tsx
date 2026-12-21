@@ -38,7 +38,7 @@ import { nextTier, reached, rewardsFill, sortedTiers, type RewardText, type Rewa
 
 export type CartRewardsLocale = "ar" | "en";
 
-export type CartRewardsNote = "discount_over_free_shipping" | "reward_over_coupon" | "coupon_over_reward";
+export type CartRewardsNote = "discount_over_free_shipping" | "reward_over_coupon" | "coupon_over_reward" | "offer_over_reward";
 
 const TEXT = {
   en: {
@@ -53,6 +53,7 @@ const TEXT = {
       discount_over_free_shipping: "Discount applied instead of free shipping, it saves you more",
       reward_over_coupon: "Your code was not applied: this reward saves you more",
       coupon_over_reward: "Your code saves you more, so it is applied instead of the reward",
+      offer_over_reward: "Your offer's price is already the saving here, so the discount is not added to it",
     } satisfies Record<CartRewardsNote, string>,
     loading: "Loading your rewards",
   },
@@ -68,6 +69,7 @@ const TEXT = {
       discount_over_free_shipping: "طبّقنا الخصم بدل الشحن المجاني لأنه بيوفّر لك أكتر",
       reward_over_coupon: "الكود ما اتطبّقش: المكافأة دي بتوفّر لك أكتر",
       coupon_over_reward: "الكود بيوفّر لك أكتر، فاتطبّق بدل المكافأة",
+      offer_over_reward: "سعر العرض هو التوفير هنا، فخصم المكافأة ما بيتجمعش عليه",
     } satisfies Record<CartRewardsNote, string>,
     loading: "بنحمّل مكافآتك",
   },
