@@ -71,21 +71,27 @@ export type ShortcutBadge = "awaiting" | "reviews" | "unread";
 /** The side menu's groups, and "more" for what sits under no heading there. */
 export type ShortcutCategory = NavGroupKey | "more";
 
-export interface ShortcutEntry {
-  id: ShortcutId;
-  to: string;
+/** What a row's editor lists: a page of the Home row, or a card of the Analytics board. */
+export interface RowEntry {
+  id: string;
   icon: LucideIcon;
   title: Record<Locale, string>;
-  category: ShortcutCategory;
+  category: string;
   /** The role must hold one of these (lib/permissions). None: any member. */
   requires?: readonly Permission[];
   /** Out while the store's plan lacks it and the server refuses it. */
   plan?: PlanFeatureKey;
+  /** What the editor's search looks through. */
+  search: Searchable;
+}
+
+export interface ShortcutEntry extends RowEntry {
+  id: ShortcutId;
+  to: string;
+  category: ShortcutCategory;
   badge?: ShortcutBadge;
   /** Drawn as the row's main action. */
   primary?: boolean;
-  /** What the editor's search looks through. */
-  search: Searchable;
 }
 
 /** The row's own words where they differ from the side menu's. */
@@ -229,7 +235,7 @@ export const DEFAULT_SHORTCUT_IDS: readonly ShortcutId[] = [
 ];
 
 /** The categories in the menu's order, without those nothing in `entries` sits in. */
-export function categoriesOf(entries: readonly ShortcutEntry[]): ShortcutCategory[] {
+export function categoriesOf(entries: readonly RowEntry[]): ShortcutCategory[] {
   const order: ShortcutCategory[] = [...NAV_GROUPS.flatMap((group) => (group.labelKey ? [group.labelKey] : [])), "more"];
   return order.filter((category) => entries.some((entry) => entry.category === category));
 }
@@ -243,15 +249,17 @@ export interface ShortcutAccess {
   gated?: (feature: PlanFeatureKey) => boolean;
 }
 
-export function shortcutAllowed(entry: ShortcutEntry, { permissions, available, gated }: ShortcutAccess): boolean {
+export function shortcutAllowed(entry: RowEntry, { permissions, available, gated }: ShortcutAccess): boolean {
   if (!hasAnyPermission(permissions, entry.requires)) return false;
   if (available && !available.includes(entry.id)) return false;
   return !(entry.plan && gated?.(entry.plan));
 }
 
 /** The entries of `ids` this member may open, in that order, each once. An id `catalog` does not know is left out. */
-export function shortcutsOf(ids: readonly string[], access: ShortcutAccess, catalog: readonly ShortcutEntry[] = SHORTCUT_CATALOG): ShortcutEntry[] {
-  const byId = catalog === SHORTCUT_CATALOG ? BY_ID : new Map<string, ShortcutEntry>(catalog.map((entry) => [entry.id, entry]));
+export function shortcutsOf(ids: readonly string[], access: ShortcutAccess): ShortcutEntry[];
+export function shortcutsOf<E extends RowEntry>(ids: readonly string[], access: ShortcutAccess, catalog: readonly E[]): E[];
+export function shortcutsOf(ids: readonly string[], access: ShortcutAccess, catalog: readonly RowEntry[] = SHORTCUT_CATALOG): RowEntry[] {
+  const byId: ReadonlyMap<string, RowEntry> = catalog === SHORTCUT_CATALOG ? BY_ID : new Map(catalog.map((entry) => [entry.id, entry]));
   return [...new Set(ids)].flatMap((id) => {
     const entry = byId.get(id);
     return entry && shortcutAllowed(entry, access) ? [entry] : [];

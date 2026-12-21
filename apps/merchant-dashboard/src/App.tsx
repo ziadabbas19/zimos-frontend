@@ -135,6 +135,7 @@ const AnalyticsPage = lazy(() => import("@/pages/analytics/AnalyticsPage").then(
 const ReportsPage = lazy(() =>
   import("@/pages/analytics/reports/ReportsPage").then((m) => ({ default: m.ReportsPage }))
 );
+const ExplorePage = lazy(() => import("@/pages/analytics/board/ExplorePage").then((m) => ({ default: m.ExplorePage })));
 const VisitorsPage = lazy(() => import("@/pages/analytics/visitors/VisitorsPage").then((m) => ({ default: m.VisitorsPage })));
 const WebAnalyticsPage = lazy(() =>
   import("@/pages/analytics/WebAnalyticsPage").then((m) => ({ default: m.WebAnalyticsPage }))
@@ -265,6 +266,7 @@ export default function App() {
                       <Route path="/website" element={<LazyRoute><WebsitePage /></LazyRoute>} />
                       <Route path="/funnels" element={<LazyRoute><FunnelsPage /></LazyRoute>} />
                       <Route path="/analytics" element={<LazyRoute><ReportsPage /></LazyRoute>} />
+                      <Route path="/analytics/explore" element={<LazyRoute><ExplorePage /></LazyRoute>} />
                       {/* The store reports (tax, stock value, slow stock, order times…): only while switched on (lib/features). */}
                       <Route
                         path="/analytics/reports/:report?"

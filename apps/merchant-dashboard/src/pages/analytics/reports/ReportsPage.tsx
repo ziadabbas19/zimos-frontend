@@ -14,8 +14,9 @@ import { useReport, useReportRange, type ReportRange } from "@/lib/reportRange";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { CustomersTab, DeliveryTab, ProductsTab } from "./DetailTabs";
-import { OverviewTab } from "./OverviewTab";
-import { DateRangeControl, ExportButton, formatRate } from "./parts";
+import { BoardTab } from "../board/BoardTab";
+import { DateRangeControl } from "./DateRangeControl";
+import { ExportButton, formatRate } from "./parts";
 
 const STRINGS = {
   en: {
@@ -125,7 +126,7 @@ function Insights({ workspaceId, range }: { workspaceId: string; range: ReportRa
   }
 
   return (
-    <section aria-label={t.insights} className="mb-5 rounded-xl border border-line bg-paper-raised p-4 shadow-[var(--shadow-card)]">
+    <section aria-label={t.insights} className="mt-5 rounded-xl border border-line bg-paper-raised p-4 shadow-[var(--shadow-card)]">
       <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
         <Lightbulb className="size-4 text-accent-dark" aria-hidden />
         {t.insights}
@@ -165,7 +166,7 @@ export function ReportsPage() {
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const { range, setPreset, setDays, setCompare } = useReportRange();
+  const { range, setPreset, setDays, setCompare, refresh } = useReportRange();
   const requested = params.get("tab") as Tab | null;
   const tab: Tab = requested && TABS.includes(requested) ? requested : "overview";
 
@@ -211,8 +212,8 @@ export function ReportsPage() {
 
       {tab === "overview" && (
         <>
+          <BoardTab workspaceId={workspaceId} range={range} onRefresh={refresh} />
           <Insights workspaceId={workspaceId} range={range} />
-          <OverviewTab workspaceId={workspaceId} range={range} />
         </>
       )}
       {tab === "products" && <ProductsTab workspaceId={workspaceId} range={range} onError={toast.error} />}

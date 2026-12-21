@@ -69,6 +69,7 @@ export * from "./endpoints/protection";
 export * from "./endpoints/insights";
 // Analytics reports: sales, products, delivery, customers, insights, CSV export.
 export * from "./endpoints/reports";
+export * from "./endpoints/reportsBoard";
 export * from "./endpoints/profit";
 export * from "./endpoints/settlementStatements";
 export * from "./endpoints/live";

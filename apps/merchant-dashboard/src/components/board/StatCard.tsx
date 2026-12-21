@@ -1,0 +1,72 @@
+import type { ReactNode } from "react";
+import { Card, cn } from "@store-builder/ui";
+import { ViewLink } from "@/components/ViewLink";
+import { Change } from "./Change";
+import { smoothPath } from "./plot";
+import "./board.css";
+
+export interface StatCardProps {
+  label: string;
+  value: ReactNode;
+  change?: number | null;
+  inverted?: boolean;
+  /** The period's values in order, and the same of the comparison period. Decoration: the figure and its change say it in words. */
+  spark?: number[];
+  sparkPrevious?: number[] | null;
+  /** The report behind the number: the whole card opens it. */
+  to?: string;
+  className?: string;
+}
+
+const W = 96;
+const H = 32;
+
+function Spark({ values, previous }: { values: number[]; previous?: number[] | null }) {
+  const max = Math.max(0, ...values, ...(previous ?? []));
+  if (values.length < 2 || max === 0) return null;
+  const line = (row: number[]) =>
+    smoothPath(row.map((v, i) => [(i * W) / Math.max(1, row.length - 1), H - 2 - (Math.max(0, v) / max) * (H - 4)] as const));
+  const stroke = { fill: "none", vectorEffect: "non-scaling-stroke", strokeLinecap: "round", strokeLinejoin: "round" } as const;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden data-slot="spark" className="board-plot h-8 w-20 shrink-0">
+      {previous && previous.length > 1 && <path d={line(previous)} {...stroke} stroke="var(--color-line-strong)" strokeOpacity={0.55} strokeWidth={1.5} />}
+      <path d={line(values)} {...stroke} stroke="var(--plot-line)" strokeWidth={2} />
+    </svg>
+  );
+}
+
+/** One number of the strip on top of the board: what it is, the figure, its change and its shape. */
+export function StatCard({ label, value, change, inverted, spark, sparkPrevious, to, className }: StatCardProps) {
+  const body = (
+    <Card
+      data-slot="stat-card"
+      className={cn("board-card h-full min-w-0 gap-0 p-4", to && "transition-colors group-hover:border-primary/40 motion-reduce:transition-none", className)}
+    >
+      <p className="text-[13px] leading-5 font-medium text-ink-soft">{label}</p>
+      <div className="mt-1 flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xl leading-8 font-semibold tracking-tight [overflow-wrap:anywhere] text-ink">
+            <bdi>{value}</bdi>
+          </p>
+          {change !== undefined && <Change percent={change} inverted={inverted} />}
+        </div>
+        {/* Two to a row on a phone: the figure takes the width there. */}
+        {spark && (
+          <span className="max-sm:hidden">
+            <Spark values={spark} previous={sparkPrevious} />
+          </span>
+        )}
+      </div>
+    </Card>
+  );
+  return to ? (
+    <ViewLink
+      to={to}
+      className="group block h-full min-w-0 rounded-[var(--radius-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      {body}
+    </ViewLink>
+  ) : (
+    body
+  );
+}

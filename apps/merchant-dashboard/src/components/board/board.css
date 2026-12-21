@@ -1,0 +1,95 @@
+/* The Analytics board's drawings (components/board). Everything is a shade of
+   the brand or a theme token, so dark mode and a changed brand follow. */
+
+/* A card a breath off flat white: the brand at 3% at the foot. */
+.board-card {
+  background-image: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--brand) 3.5%, transparent));
+}
+
+.board-plot {
+  --plot-line: var(--color-primary);
+  --plot-previous: color-mix(in srgb, var(--color-primary) 45%, var(--color-ink-soft));
+  --plot-grid: var(--color-line);
+  --plot-ink: var(--color-ink-soft);
+  --plot-surface: var(--color-paper-raised);
+}
+
+/* The cohort cells, by --depth (0 to 1): pale blue up to the brand, then past
+   it into night blue. On the dark cards the scale rises to the brand instead. */
+.board-heat {
+  background-color: color-mix(in srgb, var(--brand) calc(6% + var(--depth) * 90%), var(--color-paper-raised));
+}
+.board-heat-deep {
+  background-color: color-mix(in srgb, #050a1c calc((var(--depth) - 0.6) * 90%), var(--brand));
+}
+.dark .board-heat,
+.dark .board-heat-deep {
+  background-color: color-mix(in srgb, var(--brand) calc(10% + var(--depth) * 90%), var(--color-paper-raised));
+}
+
+/* The lit card: night blue rising into the brand. */
+.board-peak {
+  color: #fff;
+  background-color: color-mix(in srgb, var(--brand) 45%, #050a1c);
+  background-image:
+    radial-gradient(90% 60% at 50% 115%, var(--brand) 0%, transparent 70%),
+    radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--brand) 62%, #050a1c) 0%, transparent 75%),
+    linear-gradient(160deg, color-mix(in srgb, var(--brand) 22%, #050a1c), color-mix(in srgb, var(--brand) 58%, #050a1c));
+}
+.board-peak .board-plot {
+  --plot-line: #fff;
+  --plot-previous: rgb(255 255 255 / 0.62);
+  --plot-grid: rgb(255 255 255 / 0.13);
+  --plot-ink: rgb(255 255 255 / 0.86);
+  --plot-surface: color-mix(in srgb, var(--brand) 45%, #050a1c);
+}
+
+@keyframes board-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes board-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes board-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.board-draw {
+  stroke-dasharray: 1;
+  animation: board-draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+.board-fade {
+  animation: board-fade 0.5s ease-out 0.55s both;
+}
+.board-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: board-pulse 2.4s ease-out 1.2s infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-draw,
+  .board-fade {
+    animation: none;
+  }
+  .board-draw {
+    stroke-dasharray: none;
+  }
+  .board-pulse {
+    display: none;
+  }
+}
