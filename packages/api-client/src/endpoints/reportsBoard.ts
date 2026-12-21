@@ -69,12 +69,56 @@ export interface ReportsBoardExplore extends Described {
   rows: Array<ReportsBoardVisitRow | ReportsBoardOrderRow>;
 }
 
-/** The member's own board: card ids in order (backend: board/boardCards.js). */
+/** One, two or all three columns of the board. */
+export type ReportsBoardCardSize = "small" | "wide" | "full";
+/** The currency a member reads the amounts in; `rate` is how much of the store's one unit of it is worth. */
+export interface ReportsBoardMoney {
+  currency: string;
+  rate: number;
+}
+
+/**
+ * The member's own board (backend: board/boardCards.js): ids in order. Beside
+ * the catalogue's cards, "report:<number>:<split>" and "list:<name>" are
+ * reports kept as cards, and "section:<id>" a heading over the cards after it.
+ * Everything from `max` on is missing on an API older than migration 759.
+ */
 export interface ReportsBoardLayout {
   customized: boolean;
   cards: string[];
   defaults: string[];
+  /** The catalogue's cards. */
   available: string[];
+  max?: number;
+  /** Only the cards whose width was changed. */
+  sizes?: Record<string, ReportsBoardCardSize>;
+  /** The headings' names, by id. */
+  sections?: Record<string, string>;
+  money?: ReportsBoardMoney | null;
+  insights?: boolean;
+}
+
+export type ReportsBoardAnnotationCategory = "marketing" | "discounts" | "products" | "website" | "fulfillment" | "operations" | "other";
+
+export interface ReportsBoardAnnotationInput {
+  title: string;
+  description?: string | null;
+  category: ReportsBoardAnnotationCategory;
+  /** "2026-12-04", in the store's time. */
+  startsOn: string;
+  endsOn?: string | null;
+}
+/** A note on the store's timeline: everyone who reads the analytics sees it, and may change it. */
+export interface ReportsBoardAnnotation extends ReportsBoardAnnotationInput {
+  id: string;
+}
+
+export type ReportsBoardEventKind = "product_added" | "product_removed" | "site_published" | "theme_changed" | "discount_added" | "offer_added";
+export interface ReportsBoardAnnotations {
+  categories: ReportsBoardAnnotationCategory[];
+  annotations: ReportsBoardAnnotation[];
+  /** What the store itself did, by day: how many of each, never who or which. */
+  events: Array<{ day: string; kind: ReportsBoardEventKind; count: number }>;
 }
 
 export type ReportsBoardTargetMetric = "totalSales" | "deliveredSales" | "orders" | "sessions";
@@ -120,10 +164,38 @@ export async function reportsBoardGetLayout(client: ApiClient, workspaceId: stri
   return layout;
 }
 
-/** Replaces the board. 422 for an unknown id or a repeat. */
-export async function reportsBoardSetLayout(client: ApiClient, workspaceId: string, cards: string[]): Promise<ReportsBoardLayout> {
-  const { layout } = await client.request<{ layout: ReportsBoardLayout }>(`${base(workspaceId)}/board-layout`, { method: "PUT", body: { cards } });
+/** Replaces the board. 422 for an unknown id or a repeat. Widths and headings left out stay as they are. */
+export async function reportsBoardSetLayout(
+  client: ApiClient,
+  workspaceId: string,
+  body: Pick<ReportsBoardLayout, "cards" | "sizes" | "sections">
+): Promise<ReportsBoardLayout> {
+  const { layout } = await client.request<{ layout: ReportsBoardLayout }>(`${base(workspaceId)}/board-layout`, { method: "PUT", body });
   return layout;
+}
+
+/** How the board is read, apart from its cards. A key left out stays; `money: null` goes back to the store's currency. */
+export async function reportsBoardSetLook(client: ApiClient, workspaceId: string, body: Pick<ReportsBoardLayout, "money" | "insights">): Promise<ReportsBoardLayout> {
+  const { layout } = await client.request<{ layout: ReportsBoardLayout }>(`${base(workspaceId)}/board-look`, { method: "PUT", body });
+  return layout;
+}
+
+/** The notes that touch these dates, and what changed in the store on them. */
+export async function reportsBoardGetAnnotations(client: ApiClient, workspaceId: string, params: { from: string; to: string }): Promise<ReportsBoardAnnotations> {
+  return client.request<ReportsBoardAnnotations>(`${base(workspaceId)}/annotations${query(params)}`);
+}
+
+export async function reportsBoardAddAnnotation(client: ApiClient, workspaceId: string, body: ReportsBoardAnnotationInput): Promise<ReportsBoardAnnotation> {
+  return (await client.request<{ annotation: ReportsBoardAnnotation }>(`${base(workspaceId)}/annotations`, { method: "POST", body })).annotation;
+}
+
+/** Replaces the whole note. */
+export async function reportsBoardUpdateAnnotation(client: ApiClient, workspaceId: string, id: string, body: ReportsBoardAnnotationInput): Promise<ReportsBoardAnnotation> {
+  return (await client.request<{ annotation: ReportsBoardAnnotation }>(`${base(workspaceId)}/annotations/${id}`, { method: "PUT", body })).annotation;
+}
+
+export async function reportsBoardDeleteAnnotation(client: ApiClient, workspaceId: string, id: string): Promise<void> {
+  await client.request<void>(`${base(workspaceId)}/annotations/${id}`, { method: "DELETE" });
 }
 
 /** Back to the default board. */

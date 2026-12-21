@@ -12,6 +12,7 @@
   --plot-grid: var(--color-line);
   --plot-ink: var(--color-ink-soft);
   --plot-surface: var(--color-paper-raised);
+  --plot-mark: var(--color-accent);
 }
 
 /* The cohort cells, by --depth (0 to 1): pale blue up to the brand, then past

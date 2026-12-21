@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Input } from "@store-builder/ui";
-import { IconChart, IconSearch } from "@/components/icons";
+import { IconChart, IconCustomers, IconSearch } from "@/components/icons";
 import { ReportLinks, type ReportLinkItem } from "@/components/report";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { STORE_REPORTS_ENABLED } from "@/lib/features";
@@ -19,8 +19,8 @@ import { LIST_PATH, LIST_REPORTS, type ListCategory } from "./listReports";
 import { PinButton } from "./PinButton";
 
 const STRINGS = {
-  en: { search: "Search reports", none: "No report matches your search.", pages: "Report pages", accounts: "Accounts and stock", finance: "Money", pinned: "Pinned" },
-  ar: { search: "ابحث في التقارير", none: "لا يوجد تقرير يطابق بحثك.", pages: "صفحات التقارير", accounts: "الحسابات والمخزون", finance: "الأموال", pinned: "المثبتة" },
+  en: { search: "Search reports", none: "No report matches your search.", pages: "Report pages", accounts: "Accounts and stock", finance: "Money", pinned: "Pinned", rfm: "Customer groups (RFM)" },
+  ar: { search: "ابحث في التقارير", none: "لا يوجد تقرير يطابق بحثك.", pages: "صفحات التقارير", accounts: "الحسابات والمخزون", finance: "الأموال", pinned: "المثبتة", rfm: "مجموعات العملاء (RFM)" },
 } satisfies Messages;
 
 interface Listed extends ReportLinkItem {
@@ -70,7 +70,7 @@ export function ReportLibrary() {
       titles: [def.title.en, def.title.ar],
     }));
   const groups: Array<{ title: string; items: Listed[] }> = BOARD_CATEGORIES.order
-    .filter((category) => category !== "numbers")
+    .filter((category) => category !== "numbers" && category !== "reports")
     .map((category) => {
       const cards = BOARD_CATALOG.filter((def) => !isNumber(def) && def.category === category && def.to);
       return {
@@ -96,6 +96,12 @@ export function ReportLibrary() {
       .map((item) => ({ id: item.to, to: item.to, icon: item.icon, title: NAV_LABELS[locale][item.key], titles: [NAV_LABELS.en[item.key], NAV_LABELS.ar[item.key]] })),
   });
   if (STORE_REPORTS_ENABLED) {
+    // A tab of the Customers page, looked for here all the same.
+    if (hasPermission(currentWorkspace?.permissions, "customers.view")) {
+      groups
+        .find((group) => group.title === BOARD_CATEGORIES.labels[locale].customers)
+        ?.items.push({ id: "rfm_groups", to: "/customers?tab=groups", icon: IconCustomers, title: t.rfm, titles: [STRINGS.en.rfm, STRINGS.ar.rfm] });
+    }
     groups.push({
       title: t.accounts,
       items: STORE_REPORT_ROUTES.map(({ slug, key }) => ({

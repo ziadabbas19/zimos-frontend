@@ -21,6 +21,8 @@ export interface LinePlotProps {
 
 const TOP = 14;
 const BOTTOM = 24;
+/** Of what happened at one point, how many are read out before the rest is a number. */
+const MARKS = 4;
 
 /**
  * This period against the one before it: a solid line over a wash, and the
@@ -125,6 +127,13 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
           strokeLinejoin="round"
           className="board-draw"
         />
+        {points.map(
+          (p, i) =>
+            p.marks && (
+              // Larger where more happened, on the floor of the plot so that it hides no figure.
+              <circle key={i} data-slot="mark" cx={x(i)} cy={floor} r={Math.min(6.5, 3.5 + p.marks.length * 0.75)} fill="var(--plot-mark)" stroke="var(--plot-surface)" strokeWidth={1.5} />
+            )
+        )}
         {point && active !== null && (
           <>
             <line x1={x(active)} x2={x(active)} y1={TOP} y2={floor} stroke="var(--plot-ink)" strokeOpacity={0.6} />
@@ -156,6 +165,17 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
         >
           <TipRow name={point.label} value={format(point.value)} />
           {point.previous !== null && <TipRow dashed name={point.previousLabel ?? previousLabel} value={format(point.previous)} />}
+          {point.marks && (
+            <ul className="mt-1.5 space-y-0.5 border-t border-line pt-1.5">
+              {point.marks.slice(0, MARKS).map((mark, i) => (
+                <li key={i} className="flex items-start gap-1.5 leading-5">
+                  <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-accent" />
+                  <bdi className="min-w-0">{mark}</bdi>
+                </li>
+              ))}
+              {point.marks.length > MARKS && <li className="ps-3.5 text-ink-soft">+{point.marks.length - MARKS}</li>}
+            </ul>
+          )}
         </div>
       )}
 
@@ -173,7 +193,7 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
           <tbody>
             {points.map((p, i) => (
               <tr key={i}>
-                <th scope="row">{p.label}</th>
+                <th scope="row">{p.marks ? `${p.label}: ${p.marks.join(", ")}` : p.label}</th>
                 <td>{format(p.value)}</td>
                 {before.length > 0 && <td>{p.previous === null ? "—" : format(p.previous)}</td>}
               </tr>
