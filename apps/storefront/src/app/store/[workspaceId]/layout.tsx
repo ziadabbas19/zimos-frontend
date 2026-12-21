@@ -58,6 +58,7 @@ import { THEME_FONT_CSS } from "@/app/themeFonts";
 import { StoreFontFaces } from "@/components/fonts/StoreFontFaces";
 import { LiveStoreFonts } from "@/components/fonts/LiveStoreFonts";
 import { storeFontRules } from "@/lib/storeFonts";
+import { EARLY_TAPS_SCRIPT, EarlyTapsReady } from "@/lib/earlyTaps";
 import { ThemeChrome } from "@/components/shell/ThemeChrome";
 import { StoreNavFrame } from "@/components/shell/StoreNavFrame";
 
@@ -272,6 +273,9 @@ export default async function StoreLayout({
               suppressHydrationWarning
             >
               {colorModeScript && <script dangerouslySetInnerHTML={{ __html: colorModeScript }} />}
+              {/* A press before the page can answer is kept and given back once it can (lib/earlyTaps). */}
+              <script dangerouslySetInnerHTML={{ __html: EARLY_TAPS_SCRIPT }} />
+              <EarlyTapsReady />
               {theme && <style dangerouslySetInnerHTML={{ __html: THEME_FONT_CSS }} />}
               {storeFonts.css && (
                 <>
