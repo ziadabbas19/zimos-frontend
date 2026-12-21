@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { reportsBoardGet, reportsBoardGetTargets, reportsGetSales, type ReportsBoardTargets } from "@store-builder/api-client";
 import { Button, cn } from "@store-builder/ui";
@@ -6,6 +7,7 @@ import { DataState } from "@/components/DataState";
 import { IconExpand, IconRefresh, IconSearch, IconSliders, IconMilestone } from "@/components/icons";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { overlayTarget } from "@/components/overlayRoot";
 import { readAnalyticsBoard, resetAnalyticsBoard, saveAnalyticsBoard, seedAnalyticsBoard, useAnalyticsBoard } from "@/lib/analyticsBoard";
 import { apiClient } from "@/lib/apiClient";
 import { hasPermission } from "@/lib/permissions";
@@ -24,6 +26,7 @@ const STRINGS = {
     refresh: "Refresh the numbers",
     auto: "Auto-refresh",
     fullscreen: "Full screen",
+    leaveFullscreen: "Leave full screen",
     customize: "Customize",
     targets: "Targets",
     explore: "All reports",
@@ -35,6 +38,7 @@ const STRINGS = {
     refresh: "تحديث الأرقام",
     auto: "تحديث تلقائي",
     fullscreen: "ملء الشاشة",
+    leaveFullscreen: "الخروج من ملء الشاشة",
     customize: "تخصيص",
     targets: "الأهداف",
     explore: "كل التقارير",
@@ -88,6 +92,37 @@ function readAuto(): boolean {
 }
 
 /**
+ * The board over the whole window, and the browser's own full screen where it
+ * grants one. Drawn in the overlay root, not made the full screen element
+ * itself: a dialog opened from it would be left behind it, unseen.
+ */
+function useFullView() {
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const page = document.documentElement;
+    const overflow = page.style.overflow;
+    page.style.overflow = "hidden";
+    // Refused in some windows and embedded browsers: the board still fills the window.
+    page.requestFullscreen?.()?.catch(() => undefined);
+    const onChange = () => !document.fullscreenElement && setFull(false);
+    // The browser's full screen takes Escape for itself; without it Escape comes here.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.querySelector("[role=dialog]")) setFull(false);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      window.removeEventListener("keydown", onKey);
+      page.style.overflow = overflow;
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    };
+  }, [full]);
+  return [full, setFull] as const;
+}
+
+/**
  * The Analytics overview: the numbers on top, then the cards, all as this
  * member arranged them, each against the comparison period. Two requests feed
  * every card, so the figures on the page are of one moment.
@@ -98,7 +133,7 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
   const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
   const mayEditTargets = hasPermission(currentWorkspace?.permissions, "workspace.manage");
-  const boardRef = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useFullView();
   const [customizing, setCustomizing] = useState(false);
   const [editingTargets, setEditingTargets] = useState(false);
   const [auto, setAuto] = useState(readAuto);
@@ -142,11 +177,6 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
     }
   }
 
-  function toggleFullscreen() {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void boardRef.current?.requestFullscreen?.();
-  }
-
   const link = useCallback((to: string) => withRange(to, params), [params]);
   const refreshRow = useCallback(() => void readAnalyticsBoard(workspaceId), [workspaceId]);
 
@@ -154,8 +184,8 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
   const numbers = cards.filter(isNumber);
   const others = cards.filter((def) => !isNumber(def));
 
-  return (
-    <div ref={boardRef} data-slot="analytics-board" className="space-y-[var(--bento-gap,1rem)] [&:fullscreen]:overflow-y-auto [&:fullscreen]:bg-paper [&:fullscreen]:p-6">
+  const view = (
+    <div data-slot="analytics-board" className={cn("space-y-[var(--bento-gap,1rem)]", full && "fixed inset-0 z-40 overflow-y-auto bg-paper p-6")}>
       <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5">
         <Button variant="ghost" size="sm" onClick={onRefresh} aria-label={t.refresh} title={t.refresh} className="-ms-2 font-normal text-ink-soft">
           <IconRefresh className={cn("size-4", loading && "opacity-40")} aria-hidden />
@@ -165,9 +195,9 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
           <input type="checkbox" checked={auto} onChange={toggleAuto} className="size-4 accent-primary" />
           {t.auto}
         </label>
-        <Button variant="ghost" size="sm" onClick={toggleFullscreen} className="max-sm:hidden">
+        <Button variant="ghost" size="sm" aria-pressed={full} onClick={() => setFull(!full)} className="max-sm:hidden">
           <IconExpand className="size-4" aria-hidden />
-          {t.fullscreen}
+          {full ? t.leaveFullscreen : t.fullscreen}
         </Button>
         {targets && mayEditTargets && (
           <Button variant="ghost" size="sm" onClick={() => setEditingTargets(true)}>
@@ -239,4 +269,5 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
       )}
     </div>
   );
+  return full ? createPortal(view, overlayTarget()) : view;
 }
