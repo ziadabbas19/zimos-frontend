@@ -10,6 +10,8 @@ import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useVisibleInterval } from "@/lib/useVisibleInterval";
 import { LivePanel, useLiveView } from "./LiveView";
+import { LiveWorld } from "./LiveWorld";
+import { ANALYTICS_BOARD_ENABLED } from "@/lib/features";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatCount } from "@/lib/analytics";
 import { countryName, flagOf } from "@/lib/webAnalytics";
@@ -157,7 +159,9 @@ export function RealtimePage() {
           funnelId={funnelId}
           onFunnelChange={setFunnelId}
           fullscreenTarget={frame}
-        />
+        >
+          {ANALYTICS_BOARD_ENABLED && live.snapshot && <LiveWorld live={live.snapshot.live} />}
+        </LivePanel>
       </div>
 
       <DataState loading={data.loading && !d} error={data.error} onRetry={() => data.refresh()}>

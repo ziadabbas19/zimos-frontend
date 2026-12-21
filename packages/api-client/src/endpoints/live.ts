@@ -33,6 +33,16 @@ export interface LivePurchase {
   createdAt: string;
 }
 
+/** Where today's visits and orders are: a country and, inside Egypt, the governorate's shipping code. */
+export interface LivePlace {
+  country: string;
+  governorate: string | null;
+  visitors: number;
+  /** Seen in the last five minutes. */
+  now: number;
+  orders: number;
+}
+
 export interface LiveBlock {
   currency: string;
   /** Since midnight in the store's time zone. */
@@ -41,6 +51,14 @@ export interface LiveBlock {
   checkingOut: LiveCheckout[];
   /** The latest orders of the last 24 hours. */
   purchases: LivePurchase[];
+  /** The rest is absent on a server from before it. */
+  places?: LivePlace[];
+  /** Visits of the last ten minutes, each at the furthest step it reached. */
+  steps?: { carts: number; checkouts: number; purchases: number };
+  /** Customers who ordered today. */
+  customers?: { new: number; returning: number };
+  /** Today's best sellers; `sales` in minor units. */
+  products?: Array<{ id: string; name: string; units: number; sales: number }>;
 }
 
 export interface LiveSnapshot {
