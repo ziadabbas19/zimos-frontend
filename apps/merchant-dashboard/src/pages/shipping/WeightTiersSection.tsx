@@ -8,11 +8,12 @@ import type {
   WeightTierSettings,
   Workspace,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { majorToMinor, minorToMajorInput } from "@/lib/format";
+import { currencyLabel, majorToMinor, minorToMajorInput } from "@/lib/format";
 import { formatKg, gramsToKgInput, kgInputToGrams } from "@/lib/weight";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
@@ -191,8 +192,10 @@ export function WeightTiersSection({ zones, workspace, currency, onWorkspaceChan
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{t.intro}</p>
+        <div className="flex items-center gap-1.5">
+          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <HelpMark>{t.intro}</HelpMark>
+        </div>
       </div>
       <DataState loading={settings.loading} error={settings.error} onRetry={() => settings.refresh()}>
         {settings.data && (
@@ -429,8 +432,10 @@ function TierEditor({ data, t, onSaved }: { data: WeightTierSettings; t: Strings
   }, []);
   return (
     <div className="rounded-[var(--radius-card)] border border-line p-4">
-      <h3 className="font-medium text-ink">{t.tiersHeading}</h3>
-      <p className="mt-1 text-sm text-ink-soft">{t.tiersHint}</p>
+      <div className="flex items-center gap-1.5">
+        <h3 className="font-medium text-ink">{t.tiersHeading}</h3>
+        <HelpMark>{t.tiersHint}</HelpMark>
+      </div>
       {formError && (
         <Alert variant="danger" className="mt-3">
           {formError}
@@ -549,7 +554,7 @@ function PriceGridTable({
                         className={cn("w-28 pe-11", invalid.has(key) && "border-danger")}
                       />
                       <span className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2 text-xs text-ink-soft">
-                        {currency}
+                        {currencyLabel(currency)}
                       </span>
                     </div>
                     {badges?.[key] && <span className="mt-0.5 block text-[11px] text-ink-soft">{badges[key]}</span>}
@@ -646,8 +651,10 @@ function TierPriceGrid({
 
   return (
     <div className="rounded-[var(--radius-card)] border border-line p-4">
-      <h3 className="font-medium text-ink">{t.gridHeading}</h3>
-      <p className="mt-1 text-sm text-ink-soft">{t.gridHint}</p>
+      <div className="flex items-center gap-1.5">
+        <h3 className="font-medium text-ink">{t.gridHeading}</h3>
+        <HelpMark>{t.gridHint}</HelpMark>
+      </div>
       {formError && (
         <Alert variant="danger" className="mt-3">
           {formError}

@@ -164,7 +164,7 @@ describe("AnalyticsPage", () => {
     // 40 of 200 sessions added to cart.
     expect(screen.getByText("20.0% of sessions")).toBeInTheDocument();
     expect(screen.getByText("Mobile")).toBeInTheDocument();
-    expect(screen.getByText("facebook")).toBeInTheDocument();
+    expect(screen.getByText("Facebook")).toBeInTheDocument();
     expect(screen.getByText("/products/linen-shirt")).toBeInTheDocument();
   });
 

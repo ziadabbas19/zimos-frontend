@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link2 } from "lucide-react";
 import { Card } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
@@ -33,7 +34,7 @@ const STRINGS = {
     description: "اربط البيكسلات والأكواد واعمل لينكات متتبعة لحملاتك.",
     utmTitle: "عمل لينك متتبع",
     utmDesc:
-      "ضيف علامات UTM على لينك متجرك عشان منصة الإعلانات تقولك أنهي إعلان جاب كل زيارة. مفيش حاجة بتتحفظ — انسخ اللينك واستخدمه في الإعلان.",
+      "أضف علامات UTM إلى رابط متجرك لتعرف أي إعلان جاء بكل زيارة. لا يُحفظ شيء هنا: انسخ الرابط واستخدمه في الإعلان.",
     path: "صفحة المتجر",
     pathHint: "مثلاً / أو /products/اسم-المنتج",
     source: "المصدر (utm_source)",
@@ -93,11 +94,13 @@ export function MarketingPage() {
       <PixelEventLogSection key={`log-${workspaceId}`} reloadKey={logVersion} />
 
       <Card className="gap-0 p-4">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <Link2 className="size-4 text-primary" aria-hidden />
-          {t.utmTitle}
-        </h2>
-        <p className="mt-0.5 text-xs text-ink-soft">{t.utmDesc}</p>
+        <div className="flex items-center gap-1.5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <Link2 className="size-4 text-primary" aria-hidden />
+            {t.utmTitle}
+          </h2>
+          <HelpMark>{t.utmDesc}</HelpMark>
+        </div>
         <div className="mt-3 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField

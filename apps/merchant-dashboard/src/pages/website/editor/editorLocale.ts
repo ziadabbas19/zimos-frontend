@@ -927,7 +927,7 @@ const UI_EN = {
   logoPlacementName: (align: string): string => (align === "center" ? "Centre" : "Start"),
   showInHeader: "Show in the header",
   showCart: "Cart",
-  showLanguage: "Language switch (ع / EN)",
+  showLanguage: "زر اللغة (ع / EN)",
   showTheme: "Dark mode switch",
   showTrackOrder: "Track order link",
   stickyHeader: "Keep the header in view while scrolling",

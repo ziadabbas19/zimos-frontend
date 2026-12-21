@@ -87,7 +87,7 @@ const STRINGS = {
     customers: "العملاء",
     discounts: "أكواد الخصم",
     shipping: "مناطق وأسعار الشحن",
-    webhooks: "الـ Webhooks",
+    webhooks: "روابط الربط (Webhooks)",
     analytics: "تقارير المبيعات",
   },
 };

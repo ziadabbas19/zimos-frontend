@@ -114,7 +114,7 @@ export const SETTINGS_SECTION_STRINGS = {
     s_security: "الأمان",
     d_security: "الدخول بخطوتين وكلمة المرور والأجهزة المسجَّل دخولها",
     d_security_basic: "كلمة المرور والأجهزة المسجَّل دخولها",
-    s_developers: "مفاتيح API والـ webhooks",
+    s_developers: "مفاتيح API وروابط الربط (webhooks)",
     d_developers: "اربط أنظمة أخرى بهذا المتجر",
   },
 } satisfies Messages;

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { HelpMark } from "@/components/HelpMark";
 
 interface PageHeaderProps {
   title: string;
@@ -7,7 +8,10 @@ interface PageHeaderProps {
   titleMeta?: string;
   /** Rendered on the title line, after the title and any `titleMeta`. */
   titleBadge?: ReactNode;
+  /** What the page is for; behind the question mark beside the title. */
   description?: string;
+  /** A line that stays in view under the title: the dates, a count, when it was placed. */
+  detail?: string;
   /** Renders a "← label" link above the title. */
   back?: { to: string; label: string };
   actions?: ReactNode;
@@ -31,7 +35,7 @@ export function PageActionBar({ children }: { children: ReactNode }) {
   );
 }
 
-export function PageHeader({ title, titleMeta, titleBadge, description, back, actions, primaryAction }: PageHeaderProps) {
+export function PageHeader({ title, titleMeta, titleBadge, description, detail, back, actions, primaryAction }: PageHeaderProps) {
   return (
     <div className="mb-6">
       {back && (
@@ -44,16 +48,19 @@ export function PageHeader({ title, titleMeta, titleBadge, description, back, ac
       )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-medium text-ink">
-            {title}
-            {titleMeta && (
-              <span className="ms-2 align-middle text-base font-normal text-ink-soft">
-                · {titleMeta}
-              </span>
-            )}
-            {titleBadge && <span className="ms-2 align-middle">{titleBadge}</span>}
-          </h1>
-          {description && <p className="mt-1 text-sm text-ink-soft">{description}</p>}
+          <div className="flex items-center gap-2">
+            <h1 className="min-w-0 font-display text-2xl font-medium text-ink">
+              {title}
+              {titleMeta && (
+                <span className="ms-2 align-middle text-base font-normal text-ink-soft">
+                  · {titleMeta}
+                </span>
+              )}
+              {titleBadge && <span className="ms-2 align-middle">{titleBadge}</span>}
+            </h1>
+            {description && <HelpMark>{description}</HelpMark>}
+          </div>
+          {detail && <p className="mt-1 text-sm text-ink-soft">{detail}</p>}
         </div>
         {(actions || primaryAction) && (
           <div className="flex items-center gap-2">

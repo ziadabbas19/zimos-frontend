@@ -147,6 +147,11 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
     return { sales, board };
   }, [workspaceId, rangeKey(range)]);
 
+  // Asking again moves the range's end to now. A range that ended before today has no
+  // later end, so it is read again as it is: its orders still get delivered and returned.
+  const ended = new Date(range.to).getTime() < new Date().setHours(0, 0, 0, 0) + 1;
+  const refresh = ended ? reload : onRefresh;
+
   // Beside the numbers, never in their way: a board without its targets is still a board.
   const refreshedAt = data?.board.refreshedAt;
   const [targets, setTargets] = useState<ReportsBoardTargets | null>(null);
@@ -163,10 +168,10 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
   useEffect(() => {
     if (!auto) return;
     const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") onRefresh();
+      if (document.visibilityState === "visible") refresh();
     }, AUTO_EVERY);
     return () => window.clearInterval(timer);
-  }, [auto, onRefresh]);
+  }, [auto, refresh]);
 
   function toggleAuto() {
     setAuto(!auto);
@@ -187,7 +192,7 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
   const view = (
     <div data-slot="analytics-board" className={cn("space-y-[var(--bento-gap,1rem)]", full && "fixed inset-0 z-40 overflow-y-auto bg-paper p-6")}>
       <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5">
-        <Button variant="ghost" size="sm" onClick={onRefresh} aria-label={t.refresh} title={t.refresh} className="-ms-2 font-normal text-ink-soft">
+        <Button variant="ghost" size="sm" onClick={refresh} aria-label={t.refresh} title={t.refresh} className="-ms-2 font-normal text-ink-soft">
           <IconRefresh className={cn("size-4", loading && "opacity-40")} aria-hidden />
           {refreshedAt && fmt(t.refreshed, { time: new Intl.DateTimeFormat(getIntlLocale(), { timeStyle: "short" }).format(new Date(refreshedAt)) })}
         </Button>

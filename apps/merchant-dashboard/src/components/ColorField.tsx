@@ -1,7 +1,13 @@
 import { useId, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Input, Label, cn } from "@store-builder/ui";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { BRAND_COLOR_PRESETS, normalizeHex } from "@/lib/brandColors";
+
+const STRINGS = {
+  en: { picker: "{label} colour picker", use: "Use {colour}", invalid: "Enter a hex colour like #1F5D5B." },
+  ar: { picker: "منتقي اللون: {label}", use: "استخدام {colour}", invalid: "اكتب لونًا مثل \u200e#1F5D5B." },
+} satisfies Messages;
 
 /**
  * A colour swatch + native picker + hex text box + preset row, all bound to one
@@ -23,6 +29,7 @@ export function ColorField({
   value: string;
   onChange: (hex: string) => void;
 }) {
+  const t = useT(STRINGS);
   const id = useId();
   const valid = normalizeHex(value);
   // Keep the native picker on the last valid colour — it cannot show a partial hex.
@@ -38,7 +45,7 @@ export function ColorField({
         <input
           id={id}
           type="color"
-          aria-label={`${label} colour picker`}
+          aria-label={fmt(t.picker, { label })}
           value={swatch}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
           className="size-10 shrink-0 cursor-pointer rounded-[0.5rem] border border-line-strong bg-paper-raised p-1"
@@ -64,7 +71,7 @@ export function ColorField({
               type="button"
               onClick={() => onChange(preset)}
               title={preset}
-              aria-label={`Use ${preset}`}
+              aria-label={fmt(t.use, { colour: preset })}
               aria-pressed={active}
               className={cn(
                 "cursor-pointer flex size-7 items-center justify-center rounded-full border transition-transform hover:scale-110",
@@ -81,7 +88,7 @@ export function ColorField({
       {valid ? (
         hint && <p className="text-xs text-ink-soft">{hint}</p>
       ) : (
-        <p className="text-xs font-medium text-danger">Enter a hex colour like #1F5D5B.</p>
+        <p className="text-xs font-medium text-danger">{t.invalid}</p>
       )}
     </div>
   );

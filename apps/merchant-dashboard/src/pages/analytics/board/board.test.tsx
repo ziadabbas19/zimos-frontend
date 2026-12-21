@@ -148,6 +148,15 @@ describe("the board", () => {
     expect(within(cardNamed("sessions_by_landing")).getByText("Home page")).toBeInTheDocument();
   });
 
+  it("reads the numbers again from the refresh button, on a range that has already ended too", async () => {
+    const calls = serve();
+    const { user } = renderWithProviders(<ReportsPage />, { route: "/analytics?range=custom&from=2026-11-01&to=2026-11-10" });
+    await screen.findByRole("link", { name: /Gross sales.+/ });
+    const before = callsTo(calls, "GET", "/analytics/reports/board").length;
+    await user.click(screen.getByRole("button", { name: /Refresh the numbers/ }));
+    await waitFor(() => expect(callsTo(calls, "GET", "/analytics/reports/board").length).toBeGreaterThan(before));
+  });
+
   it("shows a charge no line explains only when there is one", async () => {
     serve();
     renderWithProviders(<ReportsPage />, { route: "/analytics" });

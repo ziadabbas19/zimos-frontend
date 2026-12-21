@@ -8,6 +8,7 @@ import {
   type ProductOptionDisplayType,
   type Variant,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -150,8 +151,10 @@ export function ProductOptionsDisplaySection({
     <Card>
       <CardContent className="space-y-4 py-5">
         <div>
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
         </div>
 
         {options.map((option, index) => (

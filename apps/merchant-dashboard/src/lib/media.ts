@@ -1,6 +1,7 @@
 import type { Product, ProductMedia } from "@store-builder/api-client";
 import { compressImageIfNeeded as compressImage, humanSize } from "@store-builder/image-tools";
 import { shrinkForUpload, type ShrinkResult } from "@/lib/imageResize";
+import { fmt, getLocale } from "@/i18n/LocaleContext";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 
 /** Matches the backend's multer limit (5 MB) in modules/media/mediaService.js. */
@@ -10,24 +11,38 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const ACCEPTED_IMAGE_MIMES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 export const ACCEPTED_IMAGE_ACCEPT = "image/png,image/jpeg,image/gif,image/webp";
 
+const FILE_PROBLEMS = {
+  en: {
+    type: "\"{name}\" isn't a PNG, JPEG, GIF or WEBP image.",
+    size: "\"{name}\" is {size} — the limit is 5 MB. Try a smaller or lower-resolution image.",
+    empty: "\"{name}\" is empty.",
+  },
+  ar: {
+    type: "الملف «{name}» ليس صورة PNG أو JPEG أو GIF أو WEBP.",
+    size: "حجم «{name}» هو {size}، والحد الأقصى 5 ميجابايت. جرّب صورة أصغر أو أقل دقة.",
+    empty: "الملف «{name}» فارغ.",
+  },
+};
+
 /**
  * Client-side check before upload. Returns an error message, or null if the
  * file is acceptable. Type check tolerates a blank `file.type` (some browsers
  * leave it empty) and falls back to the extension.
  */
 export function validateImageFile(file: File): string | null {
+  const t = FILE_PROBLEMS[getLocale()];
   const byExt = /\.(png|jpe?g|gif|webp)$/i.test(file.name);
   const byMime = file.type ? ACCEPTED_IMAGE_MIMES.includes(file.type) : false;
   if (!byMime && !byExt) {
-    return `"${file.name}" isn't a PNG, JPEG, GIF or WEBP image.`;
+    return fmt(t.type, { name: file.name });
   }
   if (file.size > MAX_IMAGE_BYTES) {
     // Oversized files run through compressImageIfNeeded() first, so reaching
     // here means shrinking was either unsafe (animated GIF) or not enough.
-    return `"${file.name}" is ${humanSize(file.size)} — the limit is 5 MB. Try a smaller or lower-resolution image.`;
+    return fmt(t.size, { name: file.name, size: humanSize(file.size) });
   }
   if (file.size === 0) {
-    return `"${file.name}" is empty.`;
+    return fmt(t.empty, { name: file.name });
   }
   return null;
 }

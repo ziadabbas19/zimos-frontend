@@ -14,6 +14,7 @@ import {
   type ProductTestMetric,
   type Variant,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -98,7 +99,7 @@ const STRINGS = {
   },
   ar: {
     title: "اختبار A/B",
-    help: "اعرض على نص زوارك سعر تاني أو صور تانية، وخلّي اللي بيبيع أكتر. كل زائر بيشوف نفس النسخة دايمًا وبيدفع سعرها.",
+    help: "اعرض على نصف زوارك سعرًا آخر أو صورًا أخرى، واحتفظ بما يبيع أكثر. كل زائر يرى النسخة نفسها دائمًا ويدفع سعرها.",
     loading: "جارٍ تحميل الاختبار…",
     loadFailed: "مقدرناش نحمّل الاختبار.",
     retry: "حاول تاني",
@@ -202,8 +203,10 @@ export function ProductTestSection({
         <div className="flex items-start gap-3">
           <FlaskConical className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
           <div>
-            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-            <p className="mt-1 text-sm text-ink-soft">{t.help}</p>
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+              <HelpMark>{t.help}</HelpMark>
+            </div>
           </div>
         </div>
 

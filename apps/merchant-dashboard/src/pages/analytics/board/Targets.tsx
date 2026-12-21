@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { reportsBoardSetTargets, type ReportsBoardTargetMetric, type ReportsBoardTargets } from "@store-builder/api-client";
 import { Button, Card, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { TextField } from "@/components/Field";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Sheet } from "@/components/Sheet";
@@ -58,7 +59,10 @@ export function TargetsCard({ targets, onEdit }: { targets: ReportsBoardTargets;
   return (
     <Card className="min-w-0 gap-0 p-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[13px] leading-5 font-semibold text-ink">{fmt(t.title, { month: monthName })}</h2>
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-[13px] leading-5 font-semibold text-ink">{fmt(t.title, { month: monthName })}</h2>
+          <HelpMark>{fmt(t.ahead, { day: formatCount(targets.day), days: formatCount(targets.days) })}</HelpMark>
+        </div>
         {onEdit && (
           <Button variant="ghost" size="sm" onClick={onEdit}>
             {t.edit}
@@ -91,7 +95,6 @@ export function TargetsCard({ targets, onEdit }: { targets: ReportsBoardTargets;
           );
         })}
       </ul>
-      <p className="mt-3 text-xs text-ink-soft">{fmt(t.ahead, { day: formatCount(targets.day), days: formatCount(targets.days) })}</p>
     </Card>
   );
 }

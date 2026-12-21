@@ -8,8 +8,9 @@ import {
   type PlanFeatureRequiredDetails,
 } from "@store-builder/api-client";
 import { fmt } from "@/i18n/LocaleContext";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
 import { providerName } from "@/lib/providers";
+import { serverErrorAr } from "@/lib/serverErrorsAr";
 import { formatDate } from "@/lib/format";
 
 /**
@@ -118,6 +119,7 @@ const STRINGS = {
     REFUND_PAYMENT_INVALID: "That payment can't be refunded through the gateway.",
     ORDER_TEST_PAYMENT: "This order was paid in test mode, so it can't be shipped.",
     PLAN_LIMIT_REACHED: "Your plan's limit has been reached. Upgrade your plan to add more.",
+    FEATURE_UNAVAILABLE: "This feature isn't available yet.",
     PLAN_FEATURE_REQUIRED: "Your plan doesn't include this feature. Upgrade your plan from My Plan to use it.",
     EMAIL_QUOTA_EXCEEDED: "This campaign needs more emails than your plan has left this month.",
     NO_RECIPIENTS: "Nobody in this audience can receive marketing emails.",
@@ -253,6 +255,7 @@ const STRINGS = {
     REFUND_PAYMENT_INVALID: "لا يمكن استرداد هذه الدفعة عبر البوابة.",
     ORDER_TEST_PAYMENT: "هذا الأوردر دُفع في وضع التجربة، لذلك لا يمكن شحنه.",
     PLAN_LIMIT_REACHED: "بلغت الحد المسموح في خطتك. رقِّ خطتك لإضافة المزيد.",
+    FEATURE_UNAVAILABLE: "هذه الميزة غير متاحة حاليًا.",
     PLAN_FEATURE_REQUIRED: "خطتك الحالية لا تشمل هذه الميزة. رقِّ خطتك من قسم خطتي لاستخدامها.",
     EMAIL_QUOTA_EXCEEDED: "هذه الحملة تحتاج رسائل أكثر من المتبقي في خطتك هذا الشهر.",
     NO_RECIPIENTS: "لا أحد في هذا الجمهور يمكنه استلام رسائل تسويقية.",
@@ -341,60 +344,60 @@ function isNetworkError(err: unknown): boolean {
  * translated by whoever threw it) passes through unchanged.
  */
 export function useErrorMessage() {
-  const t = useT(STRINGS);
   const { locale } = useLocale();
-  return useCallback(
-    (err: unknown, overrides?: ErrorOverrides): string => {
-      if (isNetworkError(err)) return t.network;
-      const code = apiErrorCode(err);
-      if (code) {
-        const override = overrides?.[code];
-        if (override) return override;
-        if (VERBATIM_CODES.has(code) && err instanceof ApiError && err.message) return err.message;
-        // A draft store (not subscribed yet) is not an expired one.
-        if (code === "SUBSCRIPTION_REQUIRED" && apiErrorDetails<{ draft?: boolean }>(err)?.draft) return t.draftRequired;
-        // Locked orders: renewing opens it, or topping up (the code's own sentence).
-        if (code === "ORDER_LOCKED" && apiErrorDetails<{ reason?: string }>(err)?.reason === "subscription") return t.orderLockedSubscription;
-        if (code === "PLAN_LIMIT_REACHED") {
-          const limit = apiErrorDetails<{ limit?: string; max?: number; used?: number; resetsAt?: string }>(err);
-          const counts = { max: limit?.max ?? "", used: limit?.used ?? "" };
-          if (limit?.limit === "funnels_per_month") return fmt(t.limitFunnels, { ...counts, date: formatDate(limit.resetsAt ?? null) });
-          if (limit?.limit === "stores") return fmt(t.limitStores, counts);
-          if (limit?.limit === "draft_stores") return t.limitDrafts;
-        }
-        // PLAN_FEATURE_ENFORCEMENT: the server names the feature in both languages.
-        if (code === "PLAN_FEATURE_REQUIRED") {
-          const feature = apiErrorDetails<PlanFeatureRequiredDetails>(err)?.label?.[locale];
-          if (feature) return fmt(t.featureRequired, { feature });
-        }
-        if (code === "CARRIER_CANCEL_FAILED") {
-          // Only order cancellation raises it. The courier-side cause decides
-          // what the merchant can do next; the courier's own words come along
-          // for anything we can't name.
-          const details = apiErrorDetails<CarrierCancelFailedDetails>(err);
-          const cause = details?.carrierErrorCode;
-          if (cause === "CARRIER_PERMISSION_DENIED") {
-            const carrierCode = details?.carrierCode;
-            return carrierCode && !KEY_SCOPE_CARRIERS.has(carrierCode)
-              ? fmt(t.cancelFailedApiAccess, { name: providerName(carrierCode) })
-              : t.cancelFailedPermission;
-          }
-          if (cause === "CARRIER_AUTH_FAILED") return t.cancelFailedAuth;
-          const reply = err instanceof ApiError ? err.message : "";
-          return reply ? `${t.CARRIER_CANCEL_FAILED} ${fmt(t.courierReply, { message: reply })}` : t.CARRIER_CANCEL_FAILED;
-        }
-        if (code in t && !OWN_KEYS.has(code)) return t[code as CodeKey];
+  return useCallback((err: unknown, overrides?: ErrorOverrides) => errorMessageIn(locale, err, overrides), [locale]);
+}
+
+/** The same sentence for code outside a component (lib/errors.ts). */
+export function errorMessageIn(locale: Locale, err: unknown, overrides?: ErrorOverrides): string {
+  const t: Record<keyof typeof STRINGS.en, string> = STRINGS[locale];
+  if (isNetworkError(err)) return t.network;
+  const code = apiErrorCode(err);
+  if (code) {
+    const override = overrides?.[code];
+    if (override) return override;
+    if (VERBATIM_CODES.has(code) && err instanceof ApiError && err.message) return err.message;
+    // A draft store (not subscribed yet) is not an expired one.
+    if (code === "SUBSCRIPTION_REQUIRED" && apiErrorDetails<{ draft?: boolean }>(err)?.draft) return t.draftRequired;
+    // Locked orders: renewing opens it, or topping up (the code's own sentence).
+    if (code === "ORDER_LOCKED" && apiErrorDetails<{ reason?: string }>(err)?.reason === "subscription") return t.orderLockedSubscription;
+    if (code === "PLAN_LIMIT_REACHED") {
+      const limit = apiErrorDetails<{ limit?: string; max?: number; used?: number; resetsAt?: string }>(err);
+      const counts = { max: limit?.max ?? "", used: limit?.used ?? "" };
+      if (limit?.limit === "funnels_per_month") return fmt(t.limitFunnels, { ...counts, date: formatDate(limit.resetsAt ?? null) });
+      if (limit?.limit === "stores") return fmt(t.limitStores, counts);
+      if (limit?.limit === "draft_stores") return t.limitDrafts;
+    }
+    // PLAN_FEATURE_ENFORCEMENT: the server names the feature in both languages.
+    if (code === "PLAN_FEATURE_REQUIRED") {
+      const feature = apiErrorDetails<PlanFeatureRequiredDetails>(err)?.label?.[locale];
+      if (feature) return fmt(t.featureRequired, { feature });
+    }
+    if (code === "CARRIER_CANCEL_FAILED") {
+      // Only order cancellation raises it. The courier-side cause decides
+      // what the merchant can do next; the courier's own words come along
+      // for anything we can't name.
+      const details = apiErrorDetails<CarrierCancelFailedDetails>(err);
+      const cause = details?.carrierErrorCode;
+      if (cause === "CARRIER_PERMISSION_DENIED") {
+        const carrierCode = details?.carrierCode;
+        return carrierCode && !KEY_SCOPE_CARRIERS.has(carrierCode)
+          ? fmt(t.cancelFailedApiAccess, { name: providerName(carrierCode) })
+          : t.cancelFailedPermission;
       }
-      if (err instanceof ApiError) {
-        if (err.status === 403) return t.FORBIDDEN;
-        // An unknown code: the server's sentence beats saying nothing useful.
-        return err.message || t.generic;
-      }
-      if (err instanceof Error && err.message) return err.message;
-      return t.generic;
-    },
-    [t, locale]
-  );
+      if (cause === "CARRIER_AUTH_FAILED") return t.cancelFailedAuth;
+      const reply = err instanceof ApiError ? err.message : "";
+      return reply ? `${t.CARRIER_CANCEL_FAILED} ${fmt(t.courierReply, { message: reply })}` : t.CARRIER_CANCEL_FAILED;
+    }
+    if (code in t && !OWN_KEYS.has(code)) return t[code as CodeKey];
+  }
+  if (err instanceof ApiError) {
+    if (err.status === 403) return t.FORBIDDEN;
+    // An unknown code: the server's sentence beats saying nothing useful.
+    return (locale === "ar" && serverErrorAr(code, err.message)) || err.message || t.generic;
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return t.generic;
 }
 
 /**

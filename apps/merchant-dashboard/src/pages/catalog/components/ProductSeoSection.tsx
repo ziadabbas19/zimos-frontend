@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Card, CardContent } from "@store-builder/ui";
 import type { Product } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -31,7 +32,7 @@ const STRINGS = {
   },
   ar: {
     title: "محركات البحث والمشاركة",
-    description: "إزاي المنتج يظهر في جوجل ولما حد يشارك اللينك. الحقول الفاضية بتستخدم اسم المنتج ووصفه وأول صورة.",
+    description: "كيف يظهر المنتج في جوجل وعند مشاركة رابطه. الحقول الفارغة تستخدم اسم المنتج ووصفه وأول صورة.",
     seoTitle: "عنوان الصفحة",
     seoDescription: "الوصف",
     slug: "عنوان المنتج في اللينك",
@@ -100,8 +101,10 @@ export function ProductSeoSection({ product, onChanged }: { product: Product; on
     <Card>
       <CardContent className="space-y-4 p-5">
         <div>
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
         </div>
         <div className="rounded-lg border border-line bg-paper p-3" aria-label={t.preview}>
           <p className="text-xs text-ink-soft">{t.preview}</p>

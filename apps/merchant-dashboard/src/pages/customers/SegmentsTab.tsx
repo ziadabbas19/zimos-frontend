@@ -12,6 +12,7 @@ import {
   type SegmentPreview,
   type SegmentRules,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -473,8 +474,10 @@ function SegmentEditor({
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-ink">{t.rules}</h3>
-          <p className="mt-0.5 text-xs text-ink-soft">{t.rulesHint}</p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-sm font-semibold text-ink">{t.rules}</h3>
+            <HelpMark>{t.rulesHint}</HelpMark>
+          </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t.type}>

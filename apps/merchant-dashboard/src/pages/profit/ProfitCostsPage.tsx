@@ -8,6 +8,7 @@ import {
   type ProfitEconomics,
   type ProfitEconomicsProduct,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { CardSkeleton, DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
@@ -324,10 +325,12 @@ function ProductsList({
   return (
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3 pt-2">
       <div className="px-1">
-        <h2 id={headingId} className="text-[15px] leading-6 font-semibold text-ink">
-          {t.productsTitle}
-        </h2>
-        <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{t.productsDesc}</p>
+        <div className="flex items-center gap-1.5">
+          <h2 id={headingId} className="text-[15px] leading-6 font-semibold text-ink">
+            {t.productsTitle}
+          </h2>
+          <HelpMark>{t.productsDesc}</HelpMark>
+        </div>
       </div>
 
       {products.length === 0 ? (

@@ -63,7 +63,7 @@ const STRINGS = {
     stock: "المخزون المبدئي",
     stockHint: "يُحدد مرة واحدة هنا. أي تغيير لاحق يتم من المخزون.",
     options: "قيم الخيارات",
-    optionsHint: "مثال: Size=M, Color=Red",
+    optionsHint: "مثال: المقاس=M، اللون=أحمر",
     stockLine: "المخزون: {onHand} متاح",
     reserved: "، {reserved} محجوز",
     managedInInventory: " — يُدار من المخزون.",

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Card, CardContent } from "@store-builder/ui";
 import type { Variant } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMoney, formatOptions } from "@/lib/format";
@@ -103,8 +104,10 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
       <CardContent className="pt-6">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-            <p className="text-sm text-ink-soft">{t.description}</p>
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+              <HelpMark>{t.description}</HelpMark>
+            </div>
           </div>
           <Button size="sm" onClick={() => setAdding(true)}>
             {t.add}

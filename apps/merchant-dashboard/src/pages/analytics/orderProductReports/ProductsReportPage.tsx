@@ -30,7 +30,7 @@ import { CsvButton, RangeBar, ReportSkeleton } from "./reportKit";
 const STRINGS = {
   en: {
     title: "Products report",
-    description: "What sold, what didn't and what is running out — {window}.",
+    description: "What sold, what didn't and what is running out.",
     back: "Analytics",
     revenue: "Product revenue",
     units: "Units sold",
@@ -69,7 +69,7 @@ const STRINGS = {
   },
   ar: {
     title: "تقرير المنتجات",
-    description: "ما الذي بِيع، وما الذي لم يُبَع، وما الذي سينفد — {window}.",
+    description: "ما الذي بِيع، وما الذي لم يُبَع، وما الذي سينفد.",
     back: "التحليلات",
     revenue: "إيرادات المنتجات",
     units: "القطع المبيعة",
@@ -219,7 +219,8 @@ export function ProductsReportPage() {
     <div className="min-w-0">
       <PageHeader
         title={t.title}
-        description={fmt(t.description, { window: formatWindow(range.from, range.to) })}
+        description={t.description}
+        detail={formatWindow(range.from, range.to)}
         back={{ to: "/analytics", label: t.back }}
         actions={
           <CsvButton

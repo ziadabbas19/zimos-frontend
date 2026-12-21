@@ -8,6 +8,7 @@ import { formatMinorMoney } from "@/lib/format";
 import { fmt, getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { OrdersHeatmap, SplitBar, changePercent, formatRate } from "../reports/parts";
 import { changeOf, exploreLink, formatMetric, formatMetricAxis, isInverted, numberOf, seriesPoints, type BoardMetric } from "./boardMetrics";
+import { useMediumName } from "../mediumName";
 import { BOARD_WORDS, useRowName } from "./boardWords";
 import type { BoardCardDef } from "./cardCatalog";
 
@@ -194,6 +195,7 @@ export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, li
   const t = useT(STRINGS);
   const words = useT(BOARD_WORDS);
   const rowName = useRowName();
+  const mediumName = useMediumName();
   const { locale } = useLocale();
   const title = def.title[locale];
   const to = def.to && link(def.to);
@@ -315,7 +317,7 @@ export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, li
                 cell: (row) => (
                   <span className="font-medium text-ink">
                     <bdi>{rowName("source", { key: row.source })}</bdi>
-                    {row.medium && <span className="ms-1.5 text-xs font-normal text-ink-soft">{row.medium}</span>}
+                    {row.medium && <span className="ms-1.5 text-xs font-normal text-ink-soft">{mediumName(row.medium)}</span>}
                   </span>
                 ),
               },

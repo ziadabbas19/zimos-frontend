@@ -492,7 +492,7 @@ function TicketView({ ticketId }: { ticketId: string }) {
         titleBadge={
           ticket ? <StatusBadge value={ticket.status} tone={SUPPORT_STATUS_TONE[ticket.status]} text={labels.status(ticket.status)} /> : undefined
         }
-        description={
+        detail={
           ticket
             ? `${labels.category(ticket.category)} · ${fmt(t.opened, {
                 date: formatDateTime(ticket.createdAt),

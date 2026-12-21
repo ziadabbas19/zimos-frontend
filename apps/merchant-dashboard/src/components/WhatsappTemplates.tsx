@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
 import { whatsappTemplatesList, whatsappTemplatesSync, type WhatsappTemplateRow } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -160,8 +161,10 @@ export function WhatsappTemplatesPanel() {
     <div className="mt-6 space-y-3 border-t border-line pt-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold text-ink">{t.title}</h3>
-          <p className="text-sm text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-base font-semibold text-ink">{t.title}</h3>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
           <p className="mt-1 text-xs text-ink-soft">{syncedAt ? fmt(t.synced, { at: formatDateTime(syncedAt) }) : t.neverSynced}</p>
         </div>
         <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void sync()}>
