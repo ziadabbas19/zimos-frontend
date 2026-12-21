@@ -2,6 +2,12 @@ import { useState, type ReactNode } from "react";
 import { Button, Alert, ZLoaderHold } from "@store-builder/ui";
 import { Modal } from "./Modal";
 import { getErrorMessage } from "@/lib/errors";
+import { useT, type Messages } from "@/i18n/LocaleContext";
+
+const STRINGS = {
+  en: { confirm: "Confirm", cancel: "Cancel", busy: "Working…" },
+  ar: { confirm: "تأكيد", cancel: "إلغاء", busy: "جارٍ التنفيذ…" },
+} satisfies Messages;
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -22,14 +28,18 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
-  busyLabel = "Working…",
+  confirmLabel: givenConfirm,
+  cancelLabel: givenCancel,
+  busyLabel: givenBusy,
   destructive = false,
   onCancel,
   onConfirm,
   children,
 }: ConfirmDialogProps) {
+  const t = useT(STRINGS);
+  const confirmLabel = givenConfirm ?? t.confirm;
+  const cancelLabel = givenCancel ?? t.cancel;
+  const busyLabel = givenBusy ?? t.busy;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

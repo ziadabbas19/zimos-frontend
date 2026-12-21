@@ -112,7 +112,7 @@ export function CampaignResult({ campaign, overview, onChange }: { campaign: Ema
       <PageHeader
         title={campaign.name}
         titleBadge={<CampaignStatusBadge status={campaign.status} />}
-        description={campaign.subject}
+        detail={campaign.subject}
         back={{ to: "/marketing/email-campaigns", label: t.back }}
         actions={
           campaign.status === "sending" ? (

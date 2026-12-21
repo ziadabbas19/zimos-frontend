@@ -184,7 +184,7 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
               <Section title={t.funnel} description={t.funnelHint}>
                 <Funnel t={t} steps={data.funnel} />
               </Section>
-              <Section title={t.daily} description={data.timeZone}>
+              <Section title={t.daily} detail={data.timeZone}>
                 <BarChart
                   points={data.daily.map((d) => ({ label: d.day.slice(5), value: d.visits }))}
                   height={160}

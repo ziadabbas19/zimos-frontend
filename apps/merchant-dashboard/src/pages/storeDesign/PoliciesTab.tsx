@@ -173,7 +173,7 @@ export function PoliciesTab() {
           <Section
             key={key}
             title={t[key]}
-            description={key === "terms_of_service" ? t.termsNote : undefined}
+            detail={key === "terms_of_service" ? t.termsNote : undefined}
             actions={
               editable ? (
                 <>

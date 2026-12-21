@@ -1,6 +1,7 @@
 import type { ReportsBoardDimension } from "@store-builder/api-client";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { placeName } from "@/lib/format";
+import { providerName } from "@/lib/providers";
 import { governorateName } from "../visitors/visitorsStrings";
 
 /** The numbers, the ways to split them and the names of their rows, shared by the board and the explorer. */
@@ -181,7 +182,8 @@ export function useRowName() {
       return governorateName(key, locale, key);
     }
     if (by === "landing" && key === "/") return t.home;
-    if (by === "landing" || by === "carrier") return key;
+    if (by === "carrier") return providerName(key);
+    if (by === "landing") return key;
     const word = SAME[key.toLowerCase()] ?? key;
     return Object.prototype.hasOwnProperty.call(t, word) ? t[word as Word] : key;
   };

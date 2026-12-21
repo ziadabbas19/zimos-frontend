@@ -47,9 +47,18 @@ function SunIcon() {
  * (lib/appearance.ts), so the two never disagree. The new look grows over the
  * old one as a circle from the press (../theme-reveal).
  */
-export function ThemeToggle({ className = "" }: { className?: string }) {
+export function ThemeToggle({
+  className = "",
+  toLight = "Switch to light mode",
+  toDark = "Switch to dark mode",
+}: {
+  className?: string;
+  /** What the button does, in the app's own language. */
+  toLight?: string;
+  toDark?: string;
+}) {
   const dark = useAppearance().look !== "light";
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  const label = dark ? toLight : toDark;
 
   return (
     <button

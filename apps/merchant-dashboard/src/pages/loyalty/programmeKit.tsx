@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Alert, Input, cn } from "@store-builder/ui";
+import { currencyLabel } from "@/lib/format";
 import { SkeletonBar } from "@/components/DataState";
 import type { IconComponent } from "@/components/icons";
 import { ViewLink } from "@/components/ViewLink";
@@ -75,7 +76,7 @@ interface MoneyControlProps {
 export function MoneyControl({ id, value, onChange, currency, invalid, disabled, placeholder = "0.00" }: MoneyControlProps) {
   return (
     <div className="relative w-40 max-w-full">
-      <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-sm text-ink-soft">{currency}</span>
+      <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-sm text-ink-soft">{currencyLabel(currency)}</span>
       <Input
         id={id}
         type="text"

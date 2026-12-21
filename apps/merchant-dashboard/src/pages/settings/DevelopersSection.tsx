@@ -21,6 +21,7 @@ import {
   webhooksCreateEndpoint,
   webhooksCreateFiltered,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient, apiBaseUrl } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -164,7 +165,7 @@ const STRINGS = {
   ar: {
     title: "المطوّرين",
     description:
-      "اربط متجرك بسيستم تاني — شركة فولفيلمنت، مخزن، كول سنتر. بيوصله أوردراتك أول ما تتغير، وبيرجّع حالتها.",
+      "اربط متجرك بنظام آخر: شركة تجهيز طلبات، أو مخزن، أو مركز اتصال. تصله طلباتك فور تغيّرها، ويعيد إليك حالتها.",
     readOnly: "صاحب المتجر أو مدير المتجر بس هو اللي يقدر يدير مفاتيح الـ API والويب هوكس.",
     keysTitle: "مفاتيح الـ API",
     keysHint: "المفتاح بيخلّي سيستم تاني يقرأ أوردراتك ويحدّث حالتها. وبيشتغل بصلاحيات الشخص اللي عمله.",
@@ -271,8 +272,10 @@ export function DevelopersSection() {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
       <div className="mt-3">
       </div>
       {canManage ? (

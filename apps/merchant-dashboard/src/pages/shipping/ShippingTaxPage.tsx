@@ -6,6 +6,7 @@ import type {
   ShippingZone,
   TaxRate,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -1391,10 +1392,10 @@ function StoreShippingTaxSettings({
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{tr.taxSettingTitle}</h2>
-      <p className="mt-1 text-sm text-ink-soft">
-        {tr.taxSettingDescription}
-      </p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-lg font-medium text-ink">{tr.taxSettingTitle}</h2>
+        <HelpMark>{tr.taxSettingDescription}</HelpMark>
+      </div>
 
       <form onSubmit={submit} className="mt-4 space-y-4">
         {formError && <Alert variant="danger">{formError}</Alert>}

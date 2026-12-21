@@ -161,7 +161,7 @@ export function SalesByCollectionReport() {
 
         return (
           <>
-            <StoreReportCard title={t.chart} note={data.collections.length > CHART_ROWS ? fmt(t.chartHint, { n: CHART_ROWS }) : undefined}>
+            <StoreReportCard title={t.chart} detail={data.collections.length > CHART_ROWS ? fmt(t.chartHint, { n: CHART_ROWS }) : undefined}>
               <HBarList rows={bars} format={money} />
             </StoreReportCard>
 

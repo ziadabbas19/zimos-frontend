@@ -8,6 +8,7 @@ import {
   deliveryZonesReorder,
   type DeliveryZone,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -161,8 +162,10 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-search-anchor="delivery-zones">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
       {error && (
         <Alert variant="danger" className="mt-3">
           {error}

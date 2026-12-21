@@ -3,6 +3,7 @@ import { Alert, Button } from "@store-builder/ui";
 import { FontPicker, loadSampleFont, sampleStack } from "@store-builder/ui/font-picker";
 import { readStoreFonts, storeFontsValue, storeLevel, type ResolvedFontPair, type StoreFonts } from "@store-builder/ui/fonts";
 import { ApiError } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useFontCatalog } from "@/lib/fontCatalog";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -148,8 +149,10 @@ export function FontsSection() {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-slot="store-fonts">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
 
       <div className="mt-4 space-y-6">
         {!editable && <Alert>{t.readOnly}</Alert>}

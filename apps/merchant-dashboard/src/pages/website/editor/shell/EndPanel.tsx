@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import { IconTheme } from "@/components/icons";
 import { useT } from "@/i18n/LocaleContext";
 import { SHELL_STRINGS } from "./shellStrings";
@@ -31,8 +32,10 @@ export function LookIntro() {
         <IconTheme className="size-5" aria-hidden />
       </span>
       <div className="min-w-0">
-        <h2 className="font-display text-sm font-semibold text-ink">{t.lookTitle}</h2>
-        <p className="text-sm leading-5 text-ink-soft">{t.lookHint}</p>
+        <div className="flex items-center gap-1.5">
+          <h2 className="font-display text-sm font-semibold text-ink">{t.lookTitle}</h2>
+          <HelpMark>{t.lookHint}</HelpMark>
+        </div>
       </div>
     </div>
   );

@@ -273,7 +273,7 @@ export function SlowStockReport() {
               exportName="slow-stock"
               onExport={exportCsv}
               caption={fmt(t.table, { n: data.days })}
-              note={data.variants.length >= LIST_LIMIT ? fmt(t.capped, { n: LIST_LIMIT }) : undefined}
+              detail={data.variants.length >= LIST_LIMIT ? fmt(t.capped, { n: LIST_LIMIT }) : undefined}
             />
           </>
         );

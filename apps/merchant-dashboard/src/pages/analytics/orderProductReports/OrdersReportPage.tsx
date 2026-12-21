@@ -36,7 +36,7 @@ import { CsvButton, FilterRow, RangeBar, ReportSkeleton } from "./reportKit";
 const STRINGS = {
   en: {
     title: "Orders report",
-    description: "How many orders came in, what they brought and how they ended — {window}.",
+    description: "How many orders came in, what they brought and how they ended.",
     back: "Analytics",
     orders: "Orders",
     revenue: "Revenue",
@@ -83,7 +83,7 @@ const STRINGS = {
   },
   ar: {
     title: "تقرير الطلبات",
-    description: "كم طلبًا وصلك، وكم جلب، وكيف انتهى — {window}.",
+    description: "كم طلبًا وصلك، وكم جلب، وكيف انتهى.",
     back: "التحليلات",
     orders: "الطلبات",
     revenue: "الإيرادات",
@@ -307,7 +307,8 @@ export function OrdersReportPage() {
     <div className="min-w-0">
       <PageHeader
         title={t.title}
-        description={fmt(t.description, { window: formatWindow(range.from, range.to) })}
+        description={t.description}
+        detail={formatWindow(range.from, range.to)}
         back={{ to: "/analytics", label: t.back }}
         actions={
           <CsvButton

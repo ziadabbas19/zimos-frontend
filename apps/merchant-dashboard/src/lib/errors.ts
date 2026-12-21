@@ -1,4 +1,6 @@
 import { ApiError } from "@store-builder/api-client";
+import { getLocale } from "@/i18n/LocaleContext";
+import { errorMessageIn } from "@/lib/errorMessages";
 
 export { ApiError };
 
@@ -7,8 +9,9 @@ interface FieldDetail {
   message: string;
 }
 
-/** A human message for any thrown value. */
+/** A human message for any thrown value: the server's own words in English, the sentence for its code in Arabic. */
 export function getErrorMessage(err: unknown, fallback = "Something went wrong. Please try again."): string {
+  if (getLocale() === "ar") return errorMessageIn("ar", err);
   if (err instanceof ApiError) {
     if (err.status === 403) {
       return err.message || "You don't have permission to do that.";

@@ -82,7 +82,7 @@ export function OrderDetailPage() {
       <PageHeader
         title={data ? data.orderNumber : t.order}
         back={{ to: "/orders", label: t.back }}
-        description={data ? [fmt(t.placed, { date: formatDateTime(data.createdAt) }), lastAction].filter(Boolean).join(" · ") : undefined}
+        detail={data ? [fmt(t.placed, { date: formatDateTime(data.createdAt) }), lastAction].filter(Boolean).join(" · ") : undefined}
         titleBadge={
           data?.stage ? (
             <StatusBadge value={data.stage} tone={STAGE_TONE[data.stage]} text={labels.stage(data.stage)} />

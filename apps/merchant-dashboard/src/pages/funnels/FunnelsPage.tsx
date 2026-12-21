@@ -78,7 +78,7 @@ const FORM_STRINGS = {
   ar: {
     name: "الاسم",
     nameRequired: "اكتب اسمًا لمسار البيع.",
-    namePlaceholder: "عرض السماعة Pro — رمضان",
+    namePlaceholder: "عرض السماعة — رمضان",
     startFrom: "ابدأ من",
     toastCreated: "تم إنشاء «{name}».",
     toastCreatedPartial: "تم إنشاء مسار البيع لكن تعذّرت إضافة كل الخطوات المبدئية: {message}",

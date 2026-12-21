@@ -6,6 +6,7 @@ import {
   type ShippingOptionExtra,
   type ShippingOptionsSettings,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -119,8 +120,10 @@ export function ShippingOptionsSection({ currency = "EGP" }: { currency?: string
   return (
     <section>
       <div className="max-w-2xl">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+        <div className="flex items-center gap-1.5">
+          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <HelpMark>{t.description}</HelpMark>
+        </div>
       </div>
       <div className="mt-4">
         <DataState loading={loaded.loading && !standard} error={loaded.error} onRetry={() => void loaded.refresh()}>

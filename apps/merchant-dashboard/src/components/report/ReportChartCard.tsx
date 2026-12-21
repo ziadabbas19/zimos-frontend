@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { ChartBones } from "./bones";
 import { PHONE_QUERY, useMediaQuery } from "./useMediaQuery";
@@ -15,8 +16,10 @@ const PHONE_HEIGHT = 220;
 export interface ReportChartCardProps {
   /** What is plotted («المبيعات يوم بيوم»). */
   title: string;
-  /** A quiet line under the title: the unit, the source, what the dashed line is. */
+  /** Behind the question mark beside the title: the unit, the source, what the dashed line is. */
   note?: ReactNode;
+  /** A line that stays in view under the title: a unit, a count. */
+  detail?: ReactNode;
   /** At the end of the title line: `ReportLegend`, or a small switch. */
   legend?: ReactNode;
   /** Height of the body in px from sm up. Default 280; on a phone it is 220 at most. */
@@ -40,7 +43,7 @@ export interface ReportChartCardProps {
  * phone — so the page does not move when the chart arrives, is empty, or
  * changes with the range. A body taller than its box scrolls inside it.
  */
-export function ReportChartCard({ title, note, legend, height = 280, loading = false, empty, children, className }: ReportChartCardProps) {
+export function ReportChartCard({ title, note, detail, legend, height = 280, loading = false, empty, children, className }: ReportChartCardProps) {
   const t = useT(STRINGS);
   const phone = useMediaQuery(PHONE_QUERY);
   const bodyHeight = phone ? Math.min(height, PHONE_HEIGHT) : height;
@@ -49,10 +52,11 @@ export function ReportChartCard({ title, note, legend, height = 280, loading = f
     <Card data-report-chart="" className={cn("min-w-0 gap-0 p-4", className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h3 className="text-[15px] leading-6 font-semibold text-ink">
-            {title}
-          </h3>
-          {note && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{note}</p>}
+          <div className="flex items-center gap-1.5">
+            <h3 className="min-w-0 text-[15px] leading-6 font-semibold text-ink">{title}</h3>
+            {note && <HelpMark>{note}</HelpMark>}
+          </div>
+          {detail && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{detail}</p>}
         </div>
         {legend && <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-x-3 gap-y-1">{legend}</div>}
       </div>
