@@ -84,6 +84,18 @@ describe("visible time per page", () => {
     expect(second.pageViewId).not.toBe(first?.pageViewId);
   });
 
+  it("leaves by a fetch that outlives the page: a beacon to the API's own host is dropped by the browser", async () => {
+    const beacon = vi.fn(() => true);
+    Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
+    vi.stubGlobal("Request", class { get keepalive() { return true; } });
+    const a = await load(undefined);
+    a.sendEvent("ws-1", { name: "add_to_cart" });
+    a.flush(true);
+    expect(beacon).not.toHaveBeenCalled();
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: "POST", keepalive: true });
+    Reflect.deleteProperty(navigator, "sendBeacon");
+  });
+
   it("on: leaving the page sends its reading, and a browser driven by automation says so", async () => {
     Object.defineProperty(navigator, "webdriver", { value: true, configurable: true });
     const a = await load("true");
