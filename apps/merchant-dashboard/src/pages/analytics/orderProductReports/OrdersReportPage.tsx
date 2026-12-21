@@ -26,7 +26,7 @@ import { useToast } from "@/components/Toast";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount, formatWindow } from "@/lib/analytics";
 import { formatDateTime, formatMinorMoney, placeName } from "@/lib/format";
-import { formatBucket, formatCompactMoney, useReport, useReportRange } from "@/lib/reportRange";
+import { formatBucket, formatCompactMoney, rangeKey, reportQuery, useReport, useReportRange } from "@/lib/reportRange";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { STAGE_TONE, useOrderLabels } from "@/pages/orders/orderLabels";
@@ -159,8 +159,8 @@ export function OrdersReportPage() {
   const [filter, setFilter] = useState<Filter | null>(null);
 
   const report = useReport(
-    () => ordersReportGet(apiClient, workspaceId, { from: range.from, to: range.to, compare: range.compare }),
-    [workspaceId, range.from, range.to, range.compare]
+    () => ordersReportGet(apiClient, workspaceId, reportQuery(range)),
+    [workspaceId, rangeKey(range)]
   );
   const data = report.data;
 

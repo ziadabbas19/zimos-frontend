@@ -12,7 +12,7 @@
  * null without a denominator.
  */
 import type { ApiClient } from "../client";
-import type { ReportsCompare, ReportsRange, ReportsRangeParams, ReportsUnit } from "./reports";
+import type { ReportsCompare, ReportsCompareParams, ReportsRange, ReportsRangeParams, ReportsUnit } from "./reports";
 import type { OrderStage } from "../types";
 
 export type OrdersReportKpiKey = "orders" | "revenue" | "averageOrderValue" | "cancellationRate" | "returnRate" | "deliveryRate";
@@ -65,8 +65,7 @@ export interface OrdersReport {
   byCarrier: OrdersReportGroup[];
 }
 
-export interface OrdersReportParams extends ReportsRangeParams {
-  compare?: ReportsCompare;
+export interface OrdersReportParams extends ReportsCompareParams {
   unit?: ReportsUnit;
 }
 

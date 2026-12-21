@@ -377,6 +377,7 @@ const DECLARED: EntryDef[] = [
   { id: pageId("/offers/newsletter"), kind: "page", title: text("newsletter"), keywords: ["subscribe", "email list", "نشرة بريدية"], to: "/offers/newsletter", icon: IconEmail, parent: pageId("/offers") },
   { id: pageId("/offers/referrals"), kind: "page", title: text("referralLinks"), keywords: ["referral", "affiliate link", "إحالة"], to: "/offers/referrals", icon: IconLink, parent: pageId("/offers") },
   { id: pageId("/offers/feed"), kind: "page", title: text("productFeed"), keywords: ["facebook catalog", "google merchant", "xml", "feed", "كتالوج فيسبوك"], to: "/offers/feed", icon: IconRss, parent: pageId("/offers") },
+  { id: pageId("/analytics/explore"), kind: "page", title: text("allReports"), keywords: ["explore", "report", "compare", "استكشاف", "تقرير", "مقارنة"], to: "/analytics/explore", icon: IconMoreReports, parent: pageId("/analytics") },
   { id: pageId("/analytics/summary"), kind: "page", title: text("analyticsSummary"), keywords: ["summary", "ملخص"], to: "/analytics/summary", icon: IconChart, parent: pageId("/analytics") },
   { id: pageId("/profit/costs"), kind: "page", title: both(COSTS_STRINGS, "title"), keywords: ["product cost", "fees", "تكلفة المنتج", "مصاريف"], to: "/profit/costs", icon: IconReceipt, parent: pageId("/profit") },
   { id: pageId("/inbox/bot"), kind: "page", title: text("waBot"), keywords: ["auto reply", "chatbot", "رد تلقائي"], to: "/inbox/bot", icon: IconRobot, parent: pageId("/inbox"), when: AI_ENABLED },

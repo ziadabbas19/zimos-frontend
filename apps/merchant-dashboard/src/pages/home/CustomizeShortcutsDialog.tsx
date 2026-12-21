@@ -29,8 +29,7 @@ import {
   categoriesOf,
   shortcutAllowed,
   shortcutsOf,
-  type ShortcutCategory,
-  type ShortcutEntry,
+  type RowEntry,
 } from "@/pages/home/shortcutCatalog";
 
 const STRINGS = {
@@ -102,7 +101,7 @@ const ICON_BUTTON =
 const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, i) => id === b[i]);
 
 interface RowProps {
-  entry: ShortcutEntry;
+  entry: RowEntry;
   index: number;
   total: number;
   onMove: (id: string, delta: -1 | 1) => void;
@@ -171,7 +170,7 @@ function ShortcutRow({ entry, index, total, onMove, onHide, t }: RowProps) {
   );
 }
 
-function CatalogRow({ entry, on, full, onToggle }: { entry: ShortcutEntry; on: boolean; full: boolean; onToggle: (id: string) => void }) {
+function CatalogRow({ entry, on, full, onToggle }: { entry: RowEntry; on: boolean; full: boolean; onToggle: (id: string) => void }) {
   const { locale } = useLocale();
   const Icon = entry.icon;
   const locked = full && !on;
@@ -203,20 +202,26 @@ function AddSection({
   max,
   onToggle,
   idPrefix,
+  groups,
   t,
 }: {
-  entries: readonly ShortcutEntry[];
+  entries: readonly RowEntry[];
   chosen: ReadonlySet<string>;
   full: boolean;
   max: number;
   onToggle: (id: string) => void;
   idPrefix: string;
+  groups?: RowGroups;
   t: EditorStrings;
 }) {
-  const labels = useT(SHORTCUT_CATEGORY_LABELS);
+  const { locale } = useLocale();
+  const labels: Record<string, string> = (groups?.labels ?? SHORTCUT_CATEGORY_LABELS)[locale];
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<ShortcutCategory | null>(null);
-  const categories = useMemo(() => categoriesOf(entries), [entries]);
+  const [category, setCategory] = useState<string | null>(null);
+  const categories = useMemo<string[]>(
+    () => (groups ? groups.order.filter((value) => entries.some((entry) => entry.category === value)) : categoriesOf(entries)),
+    [entries, groups]
+  );
 
   const searching = query.trim() !== "";
   const shown = entries.filter((entry) => (!category || entry.category === category) && (!searching || matchScore(query, entry.search) > 0));
@@ -310,13 +315,19 @@ export function CustomizeShortcutsDialog({ workspaceId, ...props }: CustomizeSho
 
 export type EditorStrings = (typeof STRINGS)["en"];
 
+/** The headings the catalogue is listed under, in order. Left out: the side menu's groups. */
+export interface RowGroups {
+  order: readonly string[];
+  labels: Record<Locale, Record<string, string>>;
+}
+
 export interface ShortcutRowEditorProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   answer: HomeShortcuts;
   permissions?: readonly string[] | null;
   /** Every entry the row can hold in this build (the server's `available` narrows it). */
-  catalog: readonly ShortcutEntry[];
+  catalog: readonly RowEntry[];
   /** The ids of the two lists' headings start with it. */
   idPrefix: string;
   /** Reads the row again: when the editor opens, and after a refused save. */
@@ -326,16 +337,17 @@ export interface ShortcutRowEditorProps {
   onSaved: (answer: HomeShortcuts) => void;
   /** The words that differ from the Home row's. */
   words?: Partial<Record<Locale, Partial<EditorStrings>>>;
+  groups?: RowGroups;
 }
 
 /**
- * A row's editor (the Home shortcuts, the phone's bottom bar): the entries
+ * A row's editor (the Home shortcuts, the phone's bottom bar, the Analytics board): the entries
  * this member has, in order, to reorder (drag by the grip, or the up and down
  * buttons on a phone or with a keyboard) and hide, and the catalogue to add
  * from. Nothing is saved until Done, as one replacement of the whole row;
  * closing any other way leaves the row as it was.
  */
-export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, catalog, idPrefix, refresh, save, reset, onSaved, words }: ShortcutRowEditorProps) {
+export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, catalog, idPrefix, refresh, save, reset, onSaved, words, groups }: ShortcutRowEditorProps) {
   const base = useT(STRINGS);
   const common = useCommon();
   const { locale } = useLocale();
@@ -521,7 +533,7 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
               </DndContext>
             )}
           </section>
-          <AddSection entries={entries} chosen={chosen} full={full} max={answer.max} onToggle={toggle} idPrefix={idPrefix} t={t} />
+          <AddSection entries={entries} chosen={chosen} full={full} max={answer.max} onToggle={toggle} idPrefix={idPrefix} groups={groups} t={t} />
         </div>
         <p role="status" className="sr-only">
           {status}
