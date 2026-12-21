@@ -45,8 +45,13 @@
   --plot-surface: color-mix(in srgb, var(--brand) 45%, #050a1c);
 }
 
-/* The live globe on that card: visits in the brand's cyan, orders in a colour nothing else on it has. */
+/* The live globe's card, lit from behind the ball. Its two dots are Globe.tsx's own (LOOKS): visits cyan, orders amber. */
 .board-globe {
+  --globe-visit: #0d9ee6;
+  --globe-order: #f59914;
+  background: radial-gradient(60% 65% at 50% 50%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 75%), var(--color-paper-raised);
+}
+.dark .board-globe {
   --globe-visit: #5ce1ff;
   --globe-order: #ffc24b;
 }

@@ -175,7 +175,7 @@ export function DashboardLayout() {
             {/* The pay-per-order balance and the orders it still covers, on every page (locked orders on). */}
             <BalanceWidget />
             <CommandPalette />
-            {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} className="hidden lg:flex" />}
+            {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} className="hidden xl:flex" />}
             {/* The page over the whole width: the side menu steps aside. */}
             <button
               type="button"
