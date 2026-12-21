@@ -142,6 +142,7 @@ export function DashboardHomePage() {
   );
   const analytics = summary.data;
   const withAnalytics = Boolean(analytics);
+  const starting = analytics?.current.orders.placed === 0;
 
   // Awaiting = not finished yet: waiting for a call, or someone on it.
   const queue = useAsync(
@@ -197,6 +198,8 @@ export function DashboardHomePage() {
       <h1 className="font-display text-2xl font-medium text-ink">
         {currentWorkspace ? fmt(t.welcomeNamed, { name: currentWorkspace.name }) : t.welcome}
       </h1>
+      {/* A store with no orders yet has steps to take before work that waits or numbers to read. */}
+      {starting && <SetupGuideCard className="mt-4" />}
       {/* The work first, then the numbers, then the shortcuts: what waits costs orders. */}
       <NeedsYou className="mt-4" />
       {/* Orders whose customer details are hidden until the store renews or tops up. */}
@@ -275,12 +278,10 @@ function AnalyticsOverview({
 
   return (
     <>
-      {/* A store with no orders yet has steps to take before numbers to read. */}
-      {current.orders.placed === 0 && <SetupGuideCard />}
       <div className="mb-6">
         <StoreOverview />
       </div>
-      {current.orders.placed > 0 && <SetupGuideCard />}
+      {current.orders.placed > 0 && <SetupGuideCard className="mb-8" />}
 
       <div className="grid grid-cols-1 gap-6">
         <div>

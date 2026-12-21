@@ -1,20 +1,23 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button, cn } from "@store-builder/ui";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
+import { Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@store-builder/ui";
 import { ordersInvoicePdf, ordersMeta, ordersNeighbors, ordersUpdateMeta, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
-import { useT, type Messages } from "@/i18n/LocaleContext";
+import { useWorkspace } from "@/context/WorkspaceContext";
+import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
+import { IconArchive, IconExperiment, IconMoreActions, IconPrint } from "@/components/icons";
 import { CopyButton } from "@/components/CopyButton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useOrderErrorMessage } from "../orderErrors";
 import { lastOrdersListQuery } from "../orderListQuery";
-import { KitchenTicketButton } from "./KitchenTicket";
+import { KitchenTicketButton, useKitchenTicket } from "./KitchenTicket";
 
 const STRINGS = {
   en: {
@@ -24,6 +27,7 @@ const STRINGS = {
     invoice: "Invoice",
     invoicePreparing: "Preparing…",
     invoiceNone: "This order has no invoice yet: it is issued once the order is paid or placed as cash on delivery.",
+    tools: "Tools",
     archive: "Archive",
     unarchive: "Restore from archive",
     archiveTitle: "Archive this order?",
@@ -56,6 +60,7 @@ const STRINGS = {
     invoice: "الفاتورة",
     invoicePreparing: "جارٍ التجهيز…",
     invoiceNone: "لا توجد فاتورة لهذا الأوردر بعد: تصدر عند الدفع أو عند طلبه بالدفع عند الاستلام.",
+    tools: "أدوات",
     archive: "أرشفة",
     unarchive: "استرجاع من الأرشيف",
     archiveTitle: "أرشفة هذا الأوردر؟",
@@ -138,7 +143,15 @@ export function OrderNeighborArrows({ order }: { order: Order }) {
   );
 }
 
-/** Copy the customer's tracking link, mark as test, archive / restore. */
+/** A menu line: 36px with a mouse, 44px under a finger; rounded to sit inside the menu's own corners. */
+const ITEM = "min-h-9 cursor-pointer gap-2.5 rounded-[0.625rem] px-2.5 pointer-coarse:min-h-11";
+const GLYPH = "size-[18px] text-ink-soft";
+
+/**
+ * Copy the customer's tracking link and the invoice, in the open; what is done
+ * to an order once in a while — the kitchen ticket, mark as test, archive /
+ * restore — behind "Tools", as on the orders list.
+ */
 export function OrderMetaActions({ order, onChanged }: { order: Order; onChanged: () => void }) {
   const workspaceId = useWorkspaceId();
   const t = useT(STRINGS);
@@ -147,6 +160,10 @@ export function OrderMetaActions({ order, onChanged }: { order: Order; onChanged
   const meta = ordersMeta(order);
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { dir } = useLocale();
+  const { currentWorkspace } = useWorkspace();
+  const kitchen = currentWorkspace?.businessType === "food";
+  const ticket = useKitchenTicket(order);
 
   const trackingLink = `${STOREFRONT_URL}/store/${workspaceId}/track?number=${encodeURIComponent(order.orderNumber)}`;
 
@@ -196,24 +213,39 @@ export function OrderMetaActions({ order, onChanged }: { order: Order; onChanged
       <Button variant="outline" size="sm" className="min-h-11" onClick={openInvoice} disabled={invoiceBusy}>
         {invoiceBusy ? t.invoicePreparing : t.invoice}
       </Button>
-      <KitchenTicketButton order={order} />
-      <Button variant="outline" size="sm" className="min-h-11" onClick={toggleTest} disabled={busy}>
-        {meta.isTest ? t.unmarkTest : t.markTest}
-      </Button>
-      {meta.archivedAt ? (
-        <Button
-          variant="outline"
-          size="sm"
-          className="min-h-11"
-          onClick={() => setArchived(false).catch((err) => toast.error(errorMessage(err)))}
-        >
-          {t.unarchive}
-        </Button>
-      ) : (
-        <Button variant="outline" size="sm" className="min-h-11" onClick={() => setConfirmArchive(true)}>
-          {t.archive}
-        </Button>
-      )}
+      {/* A kitchen prints a ticket for every order: there it stays one press away. */}
+      {kitchen && <KitchenTicketButton order={order} />}
+      <DirectionProvider direction={dir}>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button type="button" variant="outline" size="sm" className="min-h-11 gap-2" aria-busy={busy || undefined} />}>
+            <IconMoreActions className="size-[18px]" aria-hidden />
+            {t.tools}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="bottom" align="end" sideOffset={8} className="w-auto min-w-60 rounded-[1.125rem] p-1.5">
+            {!kitchen && (
+              <DropdownMenuItem onClick={ticket.print} disabled={ticket.disabled} title={ticket.title} className={ITEM}>
+                <IconPrint className={GLYPH} aria-hidden />
+                {ticket.label}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onClick={() => void toggleTest()} disabled={busy} className={ITEM}>
+              <IconExperiment className={GLYPH} aria-hidden />
+              {meta.isTest ? t.unmarkTest : t.markTest}
+            </DropdownMenuItem>
+            {meta.archivedAt ? (
+              <DropdownMenuItem onClick={() => void setArchived(false).catch((err) => toast.error(errorMessage(err)))} className={ITEM}>
+                <IconArchive className={GLYPH} aria-hidden />
+                {t.unarchive}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={() => setConfirmArchive(true)} className={ITEM}>
+                <IconArchive className={GLYPH} aria-hidden />
+                {t.archive}
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </DirectionProvider>
       <ConfirmDialog
         open={confirmArchive}
         title={t.archiveTitle}
