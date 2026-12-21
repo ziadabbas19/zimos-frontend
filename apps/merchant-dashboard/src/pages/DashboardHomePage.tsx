@@ -15,7 +15,8 @@ import { warm } from "@/lib/requestCache";
 import { fetchAnalyticsPair, takePrefetchedAnalyticsSummary } from "@/lib/analyticsPrefetch";
 import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { StatusBadge } from "@/components/StatusBadge";
-import { StoreOverview } from "@/pages/home/StoreOverview";
+import { NeedsYou } from "@/pages/home/NeedsYou";
+import { HOME_RANGE, StoreOverview } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SiteAnalytics } from "@/pages/home/SiteAnalytics";
 import { QuickActions } from "@/pages/home/QuickActions";
@@ -114,9 +115,9 @@ const TONES = {
 } as const;
 
 /**
- * The store at a glance. With analytics.view it shows the last 30 days against
- * the 30 before (from /analytics/summary), recent orders, quick rates, top
- * products and funnels. Without it — a role that can't read analytics, or a
+ * The store at a glance: what waits for the merchant (NeedsYou), then, with
+ * analytics.view, the chart and the numbers that matter most to any store
+ * (StoreOverview), recent orders and the visits. Without it — a role that can't read analytics, or a
  * custom role the server refuses — it falls back to the order roll-up this
  * page always showed. The confirmation queue count comes from the queue itself
  * in both cases.
@@ -179,7 +180,7 @@ export function DashboardHomePage() {
       void dashboardSetupGuide(apiClient, workspaceId).catch(() => undefined);
       void funnelsList(apiClient, workspaceId).catch(() => undefined);
       void insightsGetOverview(apiClient, workspaceId, {
-        ...rangeWindows("7d").current,
+        ...rangeWindows(HOME_RANGE).current,
         compare: "previous",
         funnelId: undefined,
       }).catch(() => undefined);
@@ -196,11 +197,12 @@ export function DashboardHomePage() {
       <h1 className="font-display text-2xl font-medium text-ink">
         {currentWorkspace ? fmt(t.welcomeNamed, { name: currentWorkspace.name }) : t.welcome}
       </h1>
-      <QuickActions awaiting={queue.data ?? null} />
+      {/* The work first, then the numbers, then the shortcuts: what waits costs orders. */}
+      <NeedsYou className="mt-4" />
       {/* Orders whose customer details are hidden until the store renews or tops up. */}
       <LockedOrdersBanner className="mt-6" />
 
-      <div className="mt-8">
+      <div className="mt-6">
         {loading ? (
           <div className="flex min-h-[7rem] items-center justify-center text-ink-soft">
             <ZLoader />
@@ -245,6 +247,8 @@ export function DashboardHomePage() {
         ) : null}
       </div>
 
+      <QuickActions awaiting={queue.data ?? null} />
+
       {analyticsAllowed && (
         <div className="mt-8">
           <SiteAnalytics />
@@ -271,10 +275,12 @@ function AnalyticsOverview({
 
   return (
     <>
-      <SetupGuideCard />
-      <div className="mb-8">
+      {/* A store with no orders yet has steps to take before numbers to read. */}
+      {current.orders.placed === 0 && <SetupGuideCard />}
+      <div className="mb-6">
         <StoreOverview />
       </div>
+      {current.orders.placed > 0 && <SetupGuideCard />}
 
       <div className="grid grid-cols-1 gap-6">
         <div>

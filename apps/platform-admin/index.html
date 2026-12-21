@@ -30,13 +30,8 @@
             s = get("theme");
             if (s !== "light" && s !== "dark") s = null;
           }
-          // Nothing chosen: follow the device, into the dark look that was chosen last.
-          if (!s)
-            s = window.matchMedia("(prefers-color-scheme: dark)").matches
-              ? get("zimos.darkLook") === "black"
-                ? "black"
-                : "dark"
-              : "light";
+          // Nothing chosen: Light, whatever the device is in.
+          if (!s) s = "light";
           var d = s !== "light";
           e.classList.toggle("dark", d);
           e.style.colorScheme = d ? "dark" : "light";

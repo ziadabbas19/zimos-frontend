@@ -9,8 +9,8 @@ import { preferScheme } from "@store-builder/ui/appearance";
  * What opens, on those screens:
  *   1. a look chosen in this dashboard on this device (lib/appearance.ts);
  *   2. else the site's theme, from the cookie;
- *   3. else the device's scheme; 4. light.
- * Everywhere else the dashboard is as it was: 1, 3, 4.
+ *   3. else Light.
+ * Everywhere else the dashboard is as it was: 1, 3.
  *
  * The pre-paint script in index.html does the same before the first frame,
  * with the same paths and the same cookie; a test compares the two.

@@ -1,23 +1,29 @@
-import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { Card, cn } from "@store-builder/ui";
+import { useId, useState } from "react";
+import { cn } from "@store-builder/ui";
 import {
   funnelsList,
   insightsGetOverview,
   type InsightsDay,
   type InsightsMetricKey,
   type InsightsOverview,
+  type OrderPipeline,
+  type OrderSearchParams,
 } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { formatMoney, formatPercentValue } from "@/lib/format";
-import { deltaBasisPoints, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { formatMinorMoney, formatPercentValue } from "@/lib/format";
+import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { formatCompactMoney } from "@/lib/reportRange";
+import { BoardCard, PeakCard, RankBars, StatCard, StepsChart, type PeakMetric } from "@/components/board";
+import { IconCaretDown } from "@/components/icons";
 import { DataState } from "@/components/DataState";
 import { RangeSwitch } from "@/components/RangeSwitch";
 import { Section } from "@/components/Section";
 import { Select } from "@/components/Select";
-import { HBarList, Sparkline } from "@/components/charts";
+import { HBarList } from "@/components/charts";
+import { ViewLink } from "@/components/ViewLink";
+import { OpenNow, OutOfHundred, OutcomeTiles } from "@/pages/home/OrderOutcomes";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useRowName } from "@/pages/analytics/board/boardWords";
 import { useMediumName } from "@/pages/analytics/mediumName";
@@ -27,7 +33,9 @@ const STRINGS = {
     allStore: "Whole store",
     funnelFilter: "Store or funnel",
     currencyFilter: "Currency",
-    vsPrevious: "vs previous period",
+    allReports: "All reports",
+    moreNumbers: "More numbers",
+    delivered: "Delivered orders",
     visits: "Visits",
     orders: "Orders",
     sales: "Total sales",
@@ -45,20 +53,11 @@ const STRINGS = {
     leads: "Leads",
     confirmationRate: "Confirmation rate",
     deliveryRate: "Delivery rate",
-    hintOrders: "Test and unpaid online orders are left out",
-    hintNewOrders: "Still waiting for someone to open them",
-    hintLost: "Checkouts started and never finished",
-    hintProfit: "Delivered orders, after product cost and refunds",
-    hintConfirmation: "Confirmed ÷ cash-on-delivery orders",
-    hintDelivery: "Delivered ÷ handed to the courier",
-    hintLeads: "From sign-up and newsletter forms",
     funnelTitle: "Conversion funnel",
-    funnelDesc: "Sessions that reached each step in {window}.",
     stepVisits: "Visits",
     stepCart: "Added to cart",
     stepCheckout: "Started checkout",
     stepPurchase: "Purchased",
-    ofVisits: "{rate} of visits",
     noVisits: "No store visits in this period yet.",
     offersTitle: "Upsells and offers",
     offersDesc: "What your offers added to orders.",
@@ -76,7 +75,6 @@ const STRINGS = {
     funnelsTitle: "Top funnels",
     nothing: "Nothing in this period yet.",
     ordersCaption: "{orders} orders · {sales}",
-    visitsCaption: "{visits} visits · {orders} orders",
     unitsCaption: "{n} sold",
     direct: "Direct",
     mobile: "Mobile",
@@ -88,7 +86,9 @@ const STRINGS = {
     allStore: "المتجر كله",
     funnelFilter: "المتجر أو مسار البيع",
     currencyFilter: "العملة",
-    vsPrevious: "مقارنة بالفترة السابقة",
+    allReports: "كل التقارير",
+    moreNumbers: "أرقام أكثر",
+    delivered: "طلبات مسلَّمة",
     visits: "الزيارات",
     orders: "الطلبات",
     sales: "إجمالي المبيعات",
@@ -106,20 +106,11 @@ const STRINGS = {
     leads: "عملاء محتملون",
     confirmationRate: "نسبة التأكيد",
     deliveryRate: "نسبة التسليم",
-    hintOrders: "بدون الطلبات التجريبية وطلبات الدفع الإلكتروني غير المدفوعة",
-    hintNewOrders: "لم يفتحها أحد بعد",
-    hintLost: "بدأ العميل إتمام الطلب ولم يكمله",
-    hintProfit: "الطلبات المسلَّمة بعد تكلفة المنتج والمرتجعات المالية",
-    hintConfirmation: "المؤكَّد ÷ طلبات الدفع عند الاستلام",
-    hintDelivery: "المسلَّم ÷ ما خرج مع شركة الشحن",
-    hintLeads: "من نماذج الاشتراك والنشرة البريدية",
     funnelTitle: "قمع التحويل",
-    funnelDesc: "الجلسات التي وصلت لكل خطوة خلال {window}.",
     stepVisits: "الزيارات",
     stepCart: "أضاف للسلة",
     stepCheckout: "بدأ إتمام الطلب",
     stepPurchase: "اشترى",
-    ofVisits: "{rate} من الزيارات",
     noVisits: "لا توجد زيارات للمتجر في هذه الفترة بعد.",
     offersTitle: "العروض والبيع الإضافي",
     offersDesc: "ما أضافته عروضك إلى الطلبات.",
@@ -137,7 +128,6 @@ const STRINGS = {
     funnelsTitle: "أفضل مسارات البيع",
     nothing: "لا يوجد شيء في هذه الفترة بعد.",
     ordersCaption: "{orders} طلب · {sales}",
-    visitsCaption: "{visits} زيارة · {orders} طلب",
     unitsCaption: "بيع منه {n}",
     direct: "مباشر",
     mobile: "موبايل",
@@ -152,42 +142,68 @@ type Kind = "count" | "money" | "rate";
 interface Tile {
   key: InsightsMetricKey;
   kind: Kind;
-  hint?: "hintOrders" | "hintNewOrders" | "hintLost" | "hintProfit" | "hintConfirmation" | "hintDelivery" | "hintLeads";
   spark?: keyof Omit<InsightsDay, "date">;
   to?: string;
   /** Lower is better: a rise is shown in red. */
   inverse?: boolean;
 }
 
-const TILES: Tile[] = [
+/** What says how the store is doing whatever it sells, beside the chart. */
+const KEY_TILES: Tile[] = [
   { key: "sales", kind: "money", spark: "sales", to: "/analytics" },
-  { key: "orders", kind: "count", spark: "orders", hint: "hintOrders", to: "/orders" },
-  { key: "netProfit", kind: "money", hint: "hintProfit", to: "/profit" },
+  { key: "orders", kind: "count", spark: "orders", to: "/orders" },
+  { key: "confirmationRate", kind: "rate", to: "/confirmation-queue" },
+  { key: "deliveryRate", kind: "rate" },
+  { key: "netProfit", kind: "money", to: "/profit" },
   { key: "averageOrderValue", kind: "money" },
-  { key: "confirmationRate", kind: "rate", hint: "hintConfirmation", to: "/confirmation-queue" },
-  { key: "deliveryRate", kind: "rate", hint: "hintDelivery" },
+];
+
+/** The rest, one press away. */
+const MORE_TILES: Tile[] = [
   { key: "visits", kind: "count", spark: "visits", to: "/analytics/web" },
   { key: "conversionRate", kind: "rate" },
   { key: "addToCart", kind: "count", spark: "addToCart" },
   { key: "checkouts", kind: "count", spark: "checkouts" },
-  { key: "crossSellAdds", kind: "count", spark: "crossSell" },
-  { key: "newOrders", kind: "count", hint: "hintNewOrders", to: "/orders" },
-  { key: "lostOrders", kind: "count", spark: "lost", hint: "hintLost", to: "/abandoned", inverse: true },
+  { key: "lostOrders", kind: "count", spark: "lost", to: "/abandoned-carts", inverse: true },
   { key: "lostRate", kind: "rate", inverse: true },
+  { key: "newOrders", kind: "count", to: "/orders" },
+  { key: "crossSellAdds", kind: "count", spark: "crossSell" },
   { key: "newCustomers", kind: "count", to: "/customers" },
   { key: "returningCustomers", kind: "count", to: "/customers" },
-  { key: "leads", kind: "count", spark: "leads", hint: "hintLeads" },
+  { key: "leads", kind: "count", spark: "leads" },
 ];
 
+/** The metrics the large card can draw: the ones with a value for every day. */
+const PEAKS: { key: Exclude<keyof InsightsDay, "date">; kind: Kind; metric?: InsightsMetricKey; to?: string; inverse?: boolean }[] = [
+  { key: "sales", kind: "money", metric: "sales", to: "/analytics" },
+  { key: "orders", kind: "count", metric: "orders", to: "/orders" },
+  { key: "delivered", kind: "count" },
+  { key: "visits", kind: "count", metric: "visits", to: "/analytics/web" },
+  { key: "lost", kind: "count", metric: "lostOrders", to: "/abandoned-carts", inverse: true },
+];
+
+const changeOf = (value: number | null, previous: number | null) =>
+  value === null || previous === null || previous === 0 ? null : ((value - previous) / Math.abs(previous)) * 100;
+
+/** "2026-12-21" where the merchant is: the orders list and its counts take whole days. */
+const localDay = (at: number) => {
+  const d = new Date(at);
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+};
+
+/** The range the page opens with: delivery takes days, so a week of orders has hardly ended yet. */
+export const HOME_RANGE: AnalyticsRange = "30d";
+
 /**
- * The store at a glance (SPEC §15.1): every KPI for the chosen period against
- * the one before, the conversion funnel, what the offers added, and the top
- * sources, governorates, devices, products and funnels — one request.
+ * The store at a glance (SPEC §15.1), whatever it sells: the chart and the
+ * numbers that matter most against the period before, how the orders ended and
+ * what is open now, then where the sales came from. The other numbers of the
+ * same answer are behind "More numbers".
  */
-export function StoreOverview({ actions }: { actions?: ReactNode }) {
+export function StoreOverview() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("7d");
+  const [range, setRange] = useState<AnalyticsRange>(HOME_RANGE);
   const [funnelId, setFunnelId] = useState("");
 
   const funnels = useAsync(() => funnelsList(apiClient, workspaceId).catch(() => []), [workspaceId]);
@@ -200,6 +216,23 @@ export function StoreOverview({ actions }: { actions?: ReactNode }) {
       }),
     [workspaceId, range, funnelId]
   );
+  // The days before, for the chart's second line. The numbers do not wait for it, and stand without it.
+  const before = useAsync<InsightsDay[] | null>(
+    () =>
+      insightsGetOverview(apiClient, workspaceId, { ...rangeWindows(range).previous, compare: "none", funnelId: funnelId || undefined })
+        .then((answer) => answer.series)
+        .catch(() => null),
+    [workspaceId, range, funnelId]
+  );
+  // How the orders of the period ended, and what is open whatever its day. A role without the orders has neither.
+  const stages = (window: OrderSearchParams) => {
+    const search = { ...window, funnelId: funnelId || undefined };
+    return apiClient.getOrderPipeline(workspaceId, search).catch(() => null);
+  };
+  const ended = useAsync(() => stages(rangeWindows(range).current), [workspaceId, range, funnelId]);
+  const open = useAsync(() => stages({}), [workspaceId, funnelId]);
+  const { from, to } = rangeWindows(range).current;
+  const days = { from: localDay(Date.parse(from)), to: localDay(Date.parse(to)), funnelId };
   const data = overview.data;
 
   return (
@@ -221,222 +254,217 @@ export function StoreOverview({ actions }: { actions?: ReactNode }) {
             ))}
           </Select>
         )}
-        {actions && <div className="ms-auto flex items-center gap-2">{actions}</div>}
+        <ViewLink
+          to="/analytics"
+          className="ms-auto rounded text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:py-3"
+        >
+          {t.allReports}
+        </ViewLink>
       </div>
 
       <DataState loading={overview.loading && !data} error={overview.error} onRetry={() => void overview.refresh()}>
-        {data && <OverviewBody data={data} busy={overview.loading} />}
+        {data && (
+          <OverviewBody
+            data={data}
+            before={before.loading ? null : before.data}
+            ended={ended.data}
+            open={open.data}
+            days={days}
+            busy={overview.loading}
+          />
+        )}
       </DataState>
     </div>
   );
 }
 
-function OverviewBody({ data, busy }: { data: InsightsOverview; busy: boolean }) {
+function OverviewBody({
+  data,
+  before,
+  ended,
+  open,
+  days,
+  busy,
+}: {
+  data: InsightsOverview;
+  before: InsightsDay[] | null;
+  ended: OrderPipeline | null;
+  open: OrderPipeline | null;
+  days: { from: string; to: string; funnelId: string };
+  busy: boolean;
+}) {
   const t = useT(STRINGS);
+  const [more, setMore] = useState(false);
+  const moreId = useId();
   const rowName = useRowName();
   const mediumName = useMediumName();
-  const money = (v: number | null) => (v === null ? "—" : formatMoney(v, data.currency));
+  const money = (v: number | null) => (v === null ? "—" : formatMinorMoney(v, data.currency));
   const show = (kind: Kind, v: number | null) =>
     kind === "money" ? money(v) : kind === "rate" ? formatPercentValue(percentToRatio(v)) : formatCount(v);
-  const window = formatWindow(data.range.from, data.range.to);
+  const currentLabel = formatWindow(data.range.from, data.range.to);
+  const previousLabel = data.previousRange ? formatWindow(data.previousRange.from, data.previousRange.to) : "";
   const visits = data.metrics.visits.value ?? 0;
   const stepLabel = { visits: t.stepVisits, cart: t.stepCart, checkout: t.stepCheckout, purchase: t.stepPurchase };
   const deviceLabel: Record<string, string> = { mobile: t.mobile, desktop: t.desktop, tablet: t.tablet, unknown: t.unknown };
   const empty = <p className="text-sm text-ink-soft">{t.nothing}</p>;
 
+  const peaks: PeakMetric[] = PEAKS.map(({ key, kind, metric, to, inverse }) => {
+    const known = metric && data.metrics[metric];
+    const total = (rows: InsightsDay[]) => rows.reduce((sum, day) => sum + day[key], 0);
+    return {
+      key,
+      label: key === "lost" ? t.lostOrders : t[key as "sales" | "orders" | "delivered" | "visits"],
+      value: known ? (known.value ?? 0) : total(data.series),
+      change: known ? changeOf(known.value, known.previous) : before ? changeOf(total(data.series), total(before)) : null,
+      inverted: inverse,
+      format: (value) => show(kind, value),
+      formatAxis: kind === "money" ? formatCompactMoney : undefined,
+      to,
+      points: data.series.map((day, index) => ({
+        label: formatAxisDate(day.date),
+        value: day[key],
+        previous: before?.[index]?.[key] ?? null,
+        previousLabel: before?.[index] ? formatAxisDate(before[index].date) : undefined,
+      })),
+    };
+  });
+
+  const tiles = (list: Tile[]) =>
+    list.map((tile) => {
+      const metric = data.metrics[tile.key];
+      return (
+        <StatCard
+          key={tile.key}
+          label={t[tile.key]}
+          value={show(tile.kind, metric.value)}
+          change={changeOf(metric.value, metric.previous)}
+          inverted={tile.inverse}
+          spark={tile.spark ? data.series.map((day) => day[tile.spark!]) : undefined}
+          sparkPrevious={tile.spark && before ? before.map((day) => day[tile.spark!]) : null}
+          to={tile.to}
+        />
+      );
+    });
+  const rank = (rows: { key: string; label: string; value: number; display: string; note?: string }[]) => (
+    <RankBars rows={rows} empty={t.nothing} currentLabel={currentLabel} previousLabel={previousLabel} />
+  );
+
   return (
-    <div className={cn("space-y-6 transition-opacity", busy && "opacity-60")}>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
-        {TILES.map((tile) => {
-          const metric = data.metrics[tile.key];
-          const delta = deltaBasisPoints(metric.value, metric.previous);
-          return (
-            <MetricTile
-              key={tile.key}
-              label={t[tile.key]}
-              hint={tile.hint ? t[tile.hint] : undefined}
-              value={show(tile.kind, metric.value)}
-              delta={delta}
-              inverse={tile.inverse}
-              vsLabel={t.vsPrevious}
-              spark={tile.spark ? data.series.map((d) => d[tile.spark!]) : undefined}
-              to={tile.to}
-            />
-          );
-        })}
+    <div className={cn("space-y-5 transition-opacity", busy && "opacity-60")}>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(20rem,27rem)_minmax(0,1fr)]">
+        <PeakCard metrics={peaks} currentLabel={currentLabel} previousLabel={previousLabel} height={230} />
+        <div className="flex min-w-0 flex-col gap-5">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{tiles(KEY_TILES)}</div>
+          {ended && <OutcomeTiles pipeline={ended} days={days} />}
+          {open && <OpenNow pipeline={open} funnelId={days.funnelId} />}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Section title={t.funnelTitle} description={fmt(t.funnelDesc, { window })}>
+      {ended && <OutOfHundred pipeline={ended} />}
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <BoardCard title={t.funnelTitle} to="/analytics/web">
           {visits === 0 ? (
             <p className="text-sm text-ink-soft">{t.noVisits}</p>
           ) : (
-            <ol className="space-y-3">
-              {data.funnel.map((step) => (
-                <li key={step.step}>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-sm text-ink">{stepLabel[step.step]}</span>
-                    <span className="text-sm text-ink-soft">
-                      <bdi dir="ltr" className="tabular-nums font-medium text-ink">
-                        {formatCount(step.sessions)}
-                      </bdi>
-                      {step.step !== "visits" && (
-                        <span className="ms-2 text-xs">
-                          {fmt(t.ofVisits, { rate: formatPercentValue(percentToRatio(step.rateOfVisits)) })}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                  <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-paper">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${Math.min(100, Math.max(0, step.rateOfVisits ?? 0))}%` }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <StepsChart
+              steps={data.funnel.map((step) => ({ key: step.step, label: stepLabel[step.step], sessions: step.sessions, rate: step.rateOfVisits }))}
+              formatCount={formatCount}
+              formatRate={(value) => formatPercentValue(percentToRatio(value))}
+            />
           )}
-        </Section>
-
-        <Section title={t.offersTitle} description={t.offersDesc} flush>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-y border-line text-xs text-ink-soft">
-                <th className="px-4 py-2 text-start font-medium">{t.offerType}</th>
-                <th className="px-4 py-2 text-end font-medium">{t.offerOrders}</th>
-                <th className="px-4 py-2 text-end font-medium">{t.offerQuantity}</th>
-                <th className="px-4 py-2 text-end font-medium">{t.offerTotal}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.offers.map((row) => (
-                <tr key={row.type} className="border-b border-line last:border-b-0">
-                  <td className="px-4 py-2.5 text-ink">{t[row.type]}</td>
-                  <td className="tabular-nums px-4 py-2.5 text-end text-ink">{formatCount(row.orders)}</td>
-                  <td className="tabular-nums px-4 py-2.5 text-end text-ink">{formatCount(row.quantity)}</td>
-                  <td className="tabular-nums px-4 py-2.5 text-end font-medium text-ink">
-                    <bdi dir="ltr">{money(row.total)}</bdi>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Section>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Section title={t.sourcesTitle}>
-          <HBarList
-            rows={data.topSources.map((s) => ({
+        </BoardCard>
+        <BoardCard title={t.productsTitle} to="/catalog">
+          {rank(
+            data.topProducts.map((p, i) => ({
+              key: p.productId ?? `${i}`,
+              label: p.name ?? `#${i + 1}`,
+              // Ranked by pieces, as the answer is: a dear product with fewer sold must not look out of order.
+              value: p.quantity,
+              display: fmt(t.unitsCaption, { n: formatCount(p.quantity) }),
+              note: money(p.sales),
+            }))
+          )}
+        </BoardCard>
+        <BoardCard title={t.governoratesTitle}>
+          {rank(data.topGovernorates.map((g) => ({ key: g.name, label: g.name, value: g.orders, display: formatCount(g.orders), note: money(g.sales) })))}
+        </BoardCard>
+        <BoardCard title={t.sourcesTitle} to="/analytics/attribution">
+          {rank(
+            data.topSources.map((s) => ({
+              key: `${s.source}/${s.medium ?? ""}`,
               label: (s.source === "direct" ? t.direct : rowName("source", { key: s.source })) + (s.medium ? ` / ${mediumName(s.medium)}` : ""),
               value: s.visits,
-              caption: fmt(t.visitsCaption, { visits: formatCount(s.visits), orders: formatCount(s.orders) }),
-            }))}
-            format={formatCount}
-            emptyLabel={empty}
-          />
-        </Section>
-        <Section title={t.governoratesTitle}>
-          <HBarList
-            rows={data.topGovernorates.map((g) => ({
-              label: g.name,
-              value: g.orders,
-              caption: fmt(t.ordersCaption, { orders: formatCount(g.orders), sales: money(g.sales) }),
-            }))}
-            format={formatCount}
-            emptyLabel={empty}
-          />
-        </Section>
-        <Section title={t.devicesTitle}>
-          <HBarList
-            rows={data.devices.map((d) => ({ label: deviceLabel[d.device] ?? rowName("device", { key: d.device }), value: d.visits }))}
-            format={formatCount}
-            emptyLabel={empty}
-          />
-        </Section>
-        <Section title={t.productsTitle}>
-          <HBarList
-            rows={data.topProducts.map((p, i) => ({
-              label: p.name ?? `#${i + 1}`,
-              value: p.sales,
-              caption: fmt(t.unitsCaption, { n: formatCount(p.quantity) }),
-            }))}
-            format={(v) => money(v)}
-            emptyLabel={empty}
-          />
-        </Section>
-        <Section title={t.funnelsTitle}>
-          <HBarList
-            rows={data.topFunnels.map((f) => ({
-              label: f.name,
-              value: f.sales,
-              caption: fmt(t.ordersCaption, { orders: formatCount(f.orders), sales: money(f.sales) }),
-            }))}
-            format={(v) => money(v)}
-            emptyLabel={empty}
-          />
-        </Section>
+              display: formatCount(s.visits),
+              note: fmt(t.ordersCaption, { orders: formatCount(s.orders), sales: money(s.sales) }),
+            }))
+          )}
+        </BoardCard>
+      </div>
+
+      <div>
+        <button
+          type="button"
+          aria-expanded={more}
+          aria-controls={moreId}
+          onClick={() => setMore((shown) => !shown)}
+          className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-semibold text-ink hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-11"
+        >
+          {t.moreNumbers}
+          <IconCaretDown className={cn("size-4 transition-transform motion-reduce:transition-none", more && "rotate-180")} aria-hidden />
+        </button>
+        <div id={moreId} hidden={!more} className="mt-3 space-y-4">
+          {more && (
+            <>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">{tiles(MORE_TILES)}</div>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <Section title={t.offersTitle} description={t.offersDesc} flush>
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-y border-line text-xs text-ink-soft">
+                        <th className="px-4 py-2 text-start font-medium">{t.offerType}</th>
+                        <th className="px-4 py-2 text-end font-medium">{t.offerOrders}</th>
+                        <th className="px-4 py-2 text-end font-medium">{t.offerQuantity}</th>
+                        <th className="px-4 py-2 text-end font-medium">{t.offerTotal}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.offers.map((row) => (
+                        <tr key={row.type} className="border-b border-line last:border-b-0">
+                          <td className="px-4 py-2.5 text-ink">{t[row.type]}</td>
+                          <td className="tabular-nums px-4 py-2.5 text-end text-ink">{formatCount(row.orders)}</td>
+                          <td className="tabular-nums px-4 py-2.5 text-end text-ink">{formatCount(row.quantity)}</td>
+                          <td className="tabular-nums px-4 py-2.5 text-end font-medium text-ink">
+                            <bdi dir="ltr">{money(row.total)}</bdi>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </Section>
+                <Section title={t.funnelsTitle}>
+                  <HBarList
+                    rows={data.topFunnels.map((f) => ({
+                      label: f.name,
+                      value: f.sales,
+                      caption: fmt(t.ordersCaption, { orders: formatCount(f.orders), sales: money(f.sales) }),
+                    }))}
+                    format={(v) => money(v)}
+                    emptyLabel={empty}
+                  />
+                </Section>
+                <Section title={t.devicesTitle}>
+                  <HBarList
+                    rows={data.devices.map((d) => ({ label: deviceLabel[d.device] ?? rowName("device", { key: d.device }), value: d.visits }))}
+                    format={formatCount}
+                    emptyLabel={empty}
+                  />
+                </Section>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
-  );
-}
-
-function MetricTile({
-  label,
-  hint,
-  value,
-  delta,
-  inverse,
-  vsLabel,
-  spark,
-  to,
-}: {
-  label: string;
-  hint?: string;
-  value: string;
-  delta: number | null;
-  inverse?: boolean;
-  vsLabel: string;
-  spark?: number[];
-  to?: string;
-}) {
-  const up = delta !== null && delta > 0;
-  const down = delta !== null && delta < 0;
-  const good = inverse ? down : up;
-  const bad = inverse ? up : down;
-  const body = (
-    <Card className={cn("h-full gap-0 p-4", to && "transition-colors hover:border-primary/40")} title={hint}>
-      <p className="text-xs font-medium text-ink-soft">{label}</p>
-      <div className="mt-1 flex items-end justify-between gap-3">
-        <p className="tabular-nums text-2xl font-semibold tracking-tight text-ink">
-          <bdi dir="ltr">{value}</bdi>
-        </p>
-        {spark && spark.length > 1 && (
-          <div className="w-20 shrink-0" dir="ltr">
-            <Sparkline current={spark} />
-          </div>
-        )}
-      </div>
-      {delta !== null ? (
-        <p className="mt-1 flex flex-wrap items-center gap-1 text-xs">
-          <span className={cn("font-medium", good && "text-success", bad && "text-danger", !up && !down && "text-ink-soft")}>
-            <bdi dir="ltr">
-              {up ? "▲" : down ? "▼" : "•"} {formatPercentValue(Math.abs(delta) / 10000)}
-            </bdi>
-          </span>
-          <span className="text-ink-soft">{vsLabel}</span>
-        </p>
-      ) : hint ? (
-        <p className="mt-1 truncate text-xs text-ink-soft">{hint}</p>
-      ) : null}
-    </Card>
-  );
-  return to ? (
-    <Link to={to} className="block rounded-2xl">
-      {body}
-    </Link>
-  ) : (
-    body
   );
 }

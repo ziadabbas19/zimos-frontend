@@ -149,8 +149,10 @@ export interface NavItem {
    */
   requires?: readonly Permission[];
   /**
-   * The entry this one sits under: it is left out of the side menu and its
-   * pages light the parent's row. No entry uses it today.
+   * The entry this one sits under. Screens of one kind share one row of the
+   * side menu and open from each other as tabs over the page
+   * (components/shell/SectionTabs.tsx). For a member who cannot open the
+   * parent, the row is the first of them they can (`sidebarRow`).
    */
   under?: string;
   /** A count of waiting work shown on the row (see NavBadge). */
@@ -171,10 +173,11 @@ export interface NavGroup {
 }
 
 /**
- * Sidebar structure, in the order a merchant thinks about the business: the
- * orders that came in and what each one needs, what is being sold, who bought
- * it, how more people are brought in, the store they land on, the numbers, and
- * the money (getting paid, shipping). Admin and help sit at the bottom.
+ * Sidebar structure: Home and the numbers first, then the work in the order a
+ * merchant thinks about it — the orders that came in and what each one needs,
+ * what is being sold, who bought it, how more people are brought in, the store
+ * they land on, and the money (getting paid, shipping). Admin and help sit at
+ * the bottom. An entry `under` another is a tab of it, not a row of its own.
  *
  * Every entry here must map to a route in App.tsx — the sidebar is not a
  * roadmap. Features the backend does not serve yet stay out until they do.
@@ -184,6 +187,29 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "main",
     labelKey: null,
     items: [{ key: "overview", to: "/", icon: House }],
+  },
+  {
+    id: "analytics",
+    labelKey: "analytics",
+    items: [
+      { key: "analytics", to: "/analytics", icon: BarChart3, requires: ["analytics.view"] },
+      // The orders and products reports only while switched on (lib/features).
+      ...(ORDER_PRODUCT_REPORTS_ENABLED
+        ? [
+            { key: "ordersReport" as const, to: "/analytics/orders", under: "/analytics", icon: ClipboardList, requires: ["analytics.view"] as Permission[] },
+            { key: "productsReport" as const, to: "/analytics/products", under: "/analytics", icon: PackageSearch, requires: ["analytics.view"] as Permission[] },
+          ]
+        : []),
+      { key: "realtime", to: "/analytics/realtime", under: "/analytics", icon: Activity, requires: ["analytics.view"] },
+      { key: "webAnalytics", to: "/analytics/web", under: "/analytics", icon: LineChart, requires: ["analytics.view"] },
+      // The store's visitors, only while the feature is switched on (lib/features).
+      ...(VISITORS_ENABLED
+        ? [{ key: "visitors" as const, to: "/analytics/visitors", under: "/analytics", icon: Footprints, requires: ["analytics.view"] as Permission[] }]
+        : []),
+      { key: "attribution", to: "/analytics/attribution", under: "/analytics", icon: Target, requires: ["analytics.view"] },
+      { key: "profit", to: "/profit", icon: PiggyBank, requires: ["financial_reports.view"] },
+      { key: "ads", to: "/ads", under: "/profit", icon: CircleDollarSign, requires: ["financial_reports.view"] },
+    ],
   },
   {
     id: "orders",
@@ -203,10 +229,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "catalog", to: "/catalog", icon: Package, requires: ["products.view"] },
       { key: "reviews", to: "/reviews", icon: Star, badge: "reviews", requires: ["products.manage"], plan: "reviews" },
       // Shoppers' questions and size charts, each only while its feature is switched on (lib/features).
-      ...(PRODUCT_QUESTIONS_ENABLED ? [{ key: "productQuestions" as const, to: "/questions", icon: CircleQuestionMark, requires: ["products.view"] as Permission[] }] : []),
-      ...(SIZE_CHARTS_ENABLED ? [{ key: "sizeCharts" as const, to: "/size-charts", icon: Ruler, requires: ["products.view"] as Permission[] }] : []),
-      { key: "digital", to: "/digital", icon: Download, requires: ["products.view"] },
-      { key: "courses", to: "/courses", icon: GraduationCap, requires: ["products.view"] },
+      ...(PRODUCT_QUESTIONS_ENABLED ? [{ key: "productQuestions" as const, to: "/questions", under: "/reviews", icon: CircleQuestionMark, requires: ["products.view"] as Permission[] }] : []),
+      ...(SIZE_CHARTS_ENABLED ? [{ key: "sizeCharts" as const, to: "/size-charts", under: "/catalog", icon: Ruler, requires: ["products.view"] as Permission[] }] : []),
+      { key: "digital", to: "/digital", under: "/catalog", icon: Download, requires: ["products.view"] },
+      { key: "courses", to: "/courses", under: "/catalog", icon: GraduationCap, requires: ["products.view"] },
       { key: "media", to: "/media", icon: Images, requires: ["products.manage"] },
     ],
   },
@@ -226,13 +252,13 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: "marketing", to: "/marketing", icon: Megaphone, requires: ["workspace.manage"] },
       { key: "offers", to: "/offers", icon: Gift, requires: ["products.view"] },
-      { key: "discounts", to: "/discounts", icon: Tag, requires: ["discounts.manage"] },
+      { key: "discounts", to: "/discounts", under: "/offers", icon: Tag, requires: ["discounts.manage"] },
       // Email campaigns only while the feature is switched on (lib/features); hidden while the plan lacks them.
       ...(EMAIL_CAMPAIGNS_ENABLED
         ? [{ key: "emailCampaigns" as const, to: "/marketing/email-campaigns", icon: Mail, requires: ["discounts.manage"] as Permission[], plan: "email_campaigns" as const }]
         : []),
       // Gift cards only while the feature is switched on (lib/features).
-      ...(GIFT_CARDS_ENABLED ? [{ key: "giftCards" as const, to: "/gift-cards", icon: Ticket, requires: ["discounts.manage"] as Permission[] }] : []),
+      ...(GIFT_CARDS_ENABLED ? [{ key: "giftCards" as const, to: "/gift-cards", under: "/offers", icon: Ticket, requires: ["discounts.manage"] as Permission[] }] : []),
       { key: "automations", to: "/automations", icon: Bot, requires: ["automations.manage"] },
       // AI studio only while the AI features are switched on (lib/features).
       ...(AI_ENABLED ? [{ key: "ai" as const, to: "/ai", icon: Sparkles, requires: ["products.manage", "website.edit", "funnels.manage", "orders.confirm"] as Permission[] }] : []),
@@ -244,33 +270,10 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: "website", to: "/website", icon: Globe, requires: ["website.edit"] },
       // The store blog only while the feature is switched on (lib/features).
-      ...(BLOG_ENABLED ? [{ key: "blog" as const, to: "/blog", icon: Newspaper, requires: ["website.edit"] as Permission[] }] : []),
+      ...(BLOG_ENABLED ? [{ key: "blog" as const, to: "/blog", under: "/website", icon: Newspaper, requires: ["website.edit"] as Permission[] }] : []),
       { key: "funnels", to: "/funnels", icon: Route, requires: ["funnels.manage"] },
       { key: "shoppableImages", to: "/shoppable-images", icon: MousePointerClick, requires: ["products.view"] },
       { key: "storeSettings", to: "/store-settings", icon: Store, requires: ["website.edit"] },
-    ],
-  },
-  {
-    id: "analytics",
-    labelKey: "analytics",
-    items: [
-      { key: "analytics", to: "/analytics", icon: BarChart3, requires: ["analytics.view"] },
-      // The orders and products reports only while switched on (lib/features).
-      ...(ORDER_PRODUCT_REPORTS_ENABLED
-        ? [
-            { key: "ordersReport" as const, to: "/analytics/orders", icon: ClipboardList, requires: ["analytics.view"] as Permission[] },
-            { key: "productsReport" as const, to: "/analytics/products", icon: PackageSearch, requires: ["analytics.view"] as Permission[] },
-          ]
-        : []),
-      { key: "realtime", to: "/analytics/realtime", icon: Activity, requires: ["analytics.view"] },
-      { key: "webAnalytics", to: "/analytics/web", icon: LineChart, requires: ["analytics.view"] },
-      // The store's visitors, only while the feature is switched on (lib/features).
-      ...(VISITORS_ENABLED
-        ? [{ key: "visitors" as const, to: "/analytics/visitors", icon: Footprints, requires: ["analytics.view"] as Permission[] }]
-        : []),
-      { key: "attribution", to: "/analytics/attribution", icon: Target, requires: ["analytics.view"] },
-      { key: "profit", to: "/profit", icon: PiggyBank, requires: ["financial_reports.view"] },
-      { key: "ads", to: "/ads", icon: CircleDollarSign, requires: ["financial_reports.view"] },
     ],
   },
   {
@@ -288,25 +291,23 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { key: "subscription", to: "/subscription", icon: CreditCard, requires: ["billing.manage"] },
       { key: "settings", to: "/settings", icon: Settings },
-      { key: "activity", to: "/activity", icon: History, requires: ["audit_log.view"] },
+      { key: "activity", to: "/activity", under: "/settings", icon: History, requires: ["audit_log.view"] },
       { key: "services", to: "/services", icon: Handshake },
       { key: "support", to: "/support", icon: LifeBuoy, requires: ["workspace.manage"] },
-      { key: "suggestions", to: "/suggestions", icon: Lightbulb },
+      { key: "suggestions", to: "/suggestions", under: "/support", icon: Lightbulb },
     ],
   },
 ];
 
-/** Groups that start open. The rest start closed and still show the page you are on. */
-export const NAV_OPEN_BY_DEFAULT: ReadonlySet<string> = new Set(["main", "orders", "products"]);
-
-/** Whether an entry has a row of its own in the side menu (an entry `under` another does not). */
-export function isSidebarItem(item: NavItem): boolean {
-  return !item.under;
+/** An entry and the ones that share its row: the parent first, then its tabs, in the order of NAV_GROUPS. */
+export function navFamily(item: NavItem): NavItem[] {
+  const home = item.under ?? item.to;
+  return NAV_ITEMS.filter((entry) => entry.to === home || entry.under === home);
 }
 
-/** The row that lights up for an entry: its own, or the one it sits under. */
-export function sidebarHome(item: NavItem | undefined): string | undefined {
-  return item ? (item.under ?? item.to) : undefined;
+/** The row of the side menu an entry is reached from: the first of its family the member can open. */
+export function sidebarRow(item: NavItem, canSee: (item: NavItem) => boolean): NavItem | undefined {
+  return navFamily(item).find(canSee);
 }
 
 /** The group an item sits in — the first crumb of the page's breadcrumb. */

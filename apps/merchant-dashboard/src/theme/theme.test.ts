@@ -64,7 +64,7 @@ describe("the dashboard's theme", () => {
   it("keeps our logo in the side menu, on the frame the theme styles", () => {
     const layout = read("components/DashboardLayout.tsx");
     const menu = read("components/shell/SidebarNav.tsx");
-    expect(menu).toContain('import { ZimosLogo } from "@/components/ZimosLogo";');
+    expect(menu).toContain('import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";');
     expect(menu).toContain("<ZimosLogo height={22} />");
     expect(layout).toContain('data-slot="side-menu"');
     expect(layout).toContain('data-slot="toolbar"');
@@ -285,13 +285,11 @@ describe("the glow colours of the glass backdrop", () => {
   const lightGlass = glass.slice(0, darkAt);
   const darkGlass = glass.slice(darkAt, glass.indexOf(".glass-app {", darkAt));
 
-  it("draws the pools in the colours they always had while nothing is chosen", () => {
-    expect(lightGlass).toContain("--lg-own-brand: color-mix(in srgb, var(--brand) 40%, white);");
-    expect(lightGlass).toContain("--lg-own-violet: #b9a5ff;");
-    expect(lightGlass).toContain("--lg-own-pink: #ffa8d4;");
-    expect(lightGlass).toContain("--lg-own-peach: #ffc594;");
-    expect(lightGlass).toContain("--lg-own-sky: #8fdcff;");
-    expect(lightGlass).toContain("--lg-bg-base: #d5defc;");
+  it("draws the pools white in Light and in the dark colours they always had while nothing is chosen", () => {
+    // The page is white until a merchant picks a palette.
+    for (const pool of POOLS) expect(lightGlass, pool).toContain(`--lg-own-${pool}: #ffffff;`);
+    expect(lightGlass).toContain("--lg-bg-base: #ffffff;");
+    expect(tokens.slice(0, tokens.indexOf("\n.dark {"))).toContain("--page-ground: #ffffff;");
     expect(darkGlass).toContain("--lg-own-brand: color-mix(in srgb, var(--brand) 60%, black);");
     expect(darkGlass).toContain("--lg-own-violet: #43259a;");
     expect(darkGlass).toContain("--lg-own-pink: #7a1d5c;");
@@ -410,32 +408,29 @@ describe("the side menu's group headings", () => {
   const tokens = read("ui/theme/tokens.css");
   const menuCss = read("ui/theme/glass/menu.css");
 
-  it("are drawn in the brand, in the side menu, the pinned group and the phone menu", () => {
+  it("are drawn in the muted ink, in the side menu and the phone menu: the brand is the open page's", () => {
     const heading = /className="zimos-menu-heading [^"]*"/.exec(read("components/shell/SidebarNav.tsx"))?.[0] ?? "";
-    expect(heading).toContain("text-[12px] font-semibold text-primary");
-    expect(heading).not.toContain("text-ink-soft");
-    expect(read("components/SidebarShortcuts.tsx")).toContain('"min-w-0 flex-1 truncate font-semibold text-primary", sheet ? "text-[13px]" : "text-[12px]"');
-    expect(read("components/shell/PhoneMenu.tsx")).toMatch(/<h3 id=\{headingId\} className="[^"]*text-\[13px\] font-semibold tracking-normal text-primary"/);
+    expect(heading).toContain("text-[12px] font-semibold");
+    expect(heading).toContain("text-ink-soft");
+    expect(heading).not.toContain("text-primary");
+    expect(read("components/shell/PhoneMenu.tsx")).toMatch(/<h3 id=\{headingId\} className="[^"]*text-\[13px\] font-semibold tracking-normal text-ink-soft"/);
   });
 
-  it("take the brand's pane shade with glass on, and full ink when pointed at", () => {
-    const brandRule = menuCss.indexOf(".glass-app .zimos-menu-heading.text-primary {");
-    const hoverRule = menuCss.indexOf(".glass-app .zimos-menu-heading:is(:hover, :focus-visible) {");
-    expect(brandRule).toBeGreaterThan(0);
-    expect(menuCss.slice(brandRule, menuCss.indexOf("}", brandRule))).toContain("color: var(--lg-text-primary);");
-    // Same weight of selector: the pointed-at rule comes after, so it still wins.
-    expect(hoverRule).toBeGreaterThan(brandRule);
+  it("take the pane's muted ink with glass on", () => {
+    const at = menuCss.indexOf(".glass-app .zimos-menu-heading {");
+    expect(at).toBeGreaterThan(0);
+    expect(menuCss.slice(at, menuCss.indexOf("}", at))).toContain("color: var(--lg-ink-soft);");
   });
 
   it("hold 4.5:1 on the light side menu and phone menu without glass; Dark, Black, the tone and the glass panes are held above", () => {
-    // Without glass both menus are the raised surface. The dark looks and every tone hold `primary`
+    // Without glass both menus are the raised surface. The dark looks and every tone hold the muted ink
     // in "keeps text and the accents at 4.5:1 or better on every surface", and the glass pane holds
-    // --lg-text-primary in "keeps text at 4.5:1 over the brightest palette".
+    // --lg-ink-soft in "keeps text at 4.5:1 over the brightest palette".
     const light = tokens.slice(0, tokens.indexOf("\n.dark {"));
-    const brand = colour(tokens, "--brand");
-    expect(contrast(brand, colour(light, "--color-paper-raised"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(brand, colour(light, "--color-paper"))).toBeGreaterThanOrEqual(4.5);
+    const muted = colour(light, "--color-ink-soft");
+    expect(contrast(muted, colour(light, "--color-paper-raised"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(muted, colour(light, "--color-paper"))).toBeGreaterThanOrEqual(4.5);
     const dark = rule(tokens, "\n.dark");
-    expect(contrast(mix(brand, share(dark, "--color-primary"), WHITE), colour(dark, "--color-paper-raised"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colour(dark, "--color-ink-soft"), colour(dark, "--color-paper-raised"))).toBeGreaterThanOrEqual(4.5);
   });
 });

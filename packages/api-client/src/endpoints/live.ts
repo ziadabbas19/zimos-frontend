@@ -41,6 +41,8 @@ export interface LivePlace {
   /** Seen in the last five minutes. */
   now: number;
   orders: number;
+  /** Visits by this hour yesterday; absent on a server from before it. */
+  before?: number;
 }
 
 export interface LiveBlock {

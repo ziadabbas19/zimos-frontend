@@ -2,12 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import type { Workspace } from "@store-builder/api-client";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { NAV_GROUPS, NAV_LABELS, isNavItemVisible } from "@/lib/navigation";
+import { NAV_GROUPS, NAV_LABELS, isNavItemVisible, sidebarRow, type NavItem } from "@/lib/navigation";
 import { api, authMock, fake, workspaceMock } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { SYSTEM_ROLE_PERMISSIONS } from "@/test/systemRoles";
-
-const GROUPS_KEY = "zimos.nav.groups.collapsed.v2";
 
 function store(role: string) {
   workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", slug: "nile", role, permissions: SYSTEM_ROLE_PERMISSIONS[role] });
@@ -39,16 +37,15 @@ function rowNames(menu: HTMLElement): string[] {
     .map((row) => row.querySelector("span.min-w-0")?.textContent ?? "");
 }
 
-/** What lib/navigation.ts says this role sees, in its order, the last group at the foot. */
+/** What lib/navigation.ts says this role sees, in its order: one row for the screens that share one. */
 function expectedRows(role: string): string[] {
-  const groups = [...NAV_GROUPS.filter((group) => group.id !== "config"), ...NAV_GROUPS.filter((group) => group.id === "config")];
-  return groups.flatMap((group) => group.items.filter((item) => isNavItemVisible(item, SYSTEM_ROLE_PERMISSIONS[role])).map((item) => NAV_LABELS.en[item.key]));
+  const canSee = (item: NavItem) => isNavItemVisible(item, SYSTEM_ROLE_PERMISSIONS[role]);
+  return NAV_GROUPS.flatMap((group) => group.items.filter((item) => canSee(item) && sidebarRow(item, canSee) === item)).map((item) => NAV_LABELS.en[item.key]);
 }
 
 describe("the side menu", () => {
-  it("lists every entry of our navigation, in its order, for the owner", () => {
+  it("lists every row of our navigation, in its order, for the owner", () => {
     store("owner");
-    localStorage.setItem(GROUPS_KEY, "{}");
     renderWithProviders(<DashboardLayout />, { route: "/" });
     expect(rowNames(sideMenu())).toEqual(expectedRows("owner"));
     expect(rowNames(sideMenu())).toContain("My Plan");
@@ -57,7 +54,6 @@ describe("the side menu", () => {
 
   it("leaves out what a role cannot open", () => {
     store("order_operator");
-    localStorage.setItem(GROUPS_KEY, "{}");
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const rows = rowNames(sideMenu());
     expect(rows).toEqual(expectedRows("order_operator"));
@@ -68,7 +64,6 @@ describe("the side menu", () => {
 
   it("shows no entry of a feature whose switch is off", () => {
     store("owner");
-    localStorage.setItem(GROUPS_KEY, "{}");
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const rows = rowNames(sideMenu());
     for (const name of ["Gift cards", "Blog", "Questions", "Size charts", "Loyalty & rewards", "AI studio"]) expect(rows).not.toContain(name);
@@ -85,19 +80,68 @@ describe("the side menu", () => {
     expect(current[0]).toHaveAttribute("href", "/orders");
   });
 
-  it("keeps a group folded as it was left, and still shows the page you are on inside it", async () => {
+  it("shows every group open under its heading, with nothing to unfold", () => {
     store("owner");
-    const { user } = renderWithProviders(<DashboardLayout />, { route: "/marketing" });
-    // Marketing starts folded: only the row of the open page is there.
-    expect(rowNames(sideMenu())).toContain("Marketing");
-    expect(rowNames(sideMenu())).not.toContain("Offers");
+    renderWithProviders(<DashboardLayout />, { route: "/marketing" });
+    expect(within(sideMenu()).getByRole("heading", { name: "Marketing" })).toBeInTheDocument();
+    expect(within(sideMenu()).queryByRole("button", { name: /Expand|Collapse/ })).not.toBeInTheDocument();
+    expect(rowNames(sideMenu())).toEqual(expect.arrayContaining(["Marketing", "Offers", "Automations"]));
+  });
 
-    await user.click(within(sideMenu()).getByRole("button", { name: "Expand Marketing" }));
-    expect(rowNames(sideMenu())).toContain("Offers");
-    expect(JSON.parse(localStorage.getItem(GROUPS_KEY) ?? "{}")).toMatchObject({ marketing: false });
+  it("gives screens of one kind one row, lit on each of them", () => {
+    store("owner");
+    renderWithProviders(<DashboardLayout />, { route: "/discounts" });
+    expect(rowNames(sideMenu())).not.toContain("Discounts");
+    expect(within(sideMenu()).getByRole("link", { name: "Offers" })).toHaveClass("bg-primary");
+    // These pages draw their own tabs (OffersHub): not a second row.
+    expect(screen.queryByRole("navigation", { name: "Offers: pages" })).not.toBeInTheDocument();
+  });
 
-    await user.click(within(sideMenu()).getByRole("button", { name: "Collapse Marketing" }));
-    expect(rowNames(sideMenu())).not.toContain("Offers");
+  it("puts the screens of one row a tab apart over the page", () => {
+    store("owner");
+    renderWithProviders(<DashboardLayout />, { route: "/digital" });
+    const tabs = screen.getByRole("navigation", { name: "Products: pages" });
+    expect(within(tabs).getAllByRole("link").map((tab) => tab.getAttribute("href"))).toEqual(["/catalog", "/digital", "/courses"]);
+    expect(within(tabs).getByRole("link", { current: "page" })).toHaveAttribute("href", "/digital");
+  });
+
+  it("draws no tabs over what is opened from a screen", () => {
+    store("owner");
+    renderWithProviders(<DashboardLayout />, { route: "/catalog/prd_1" });
+    expect(document.querySelector('[data-slot="section-tabs"]')).toBeNull();
+  });
+
+  it("gives a role that cannot open the row's page the first of its tabs it can", () => {
+    store("order_operator");
+    renderWithProviders(<DashboardLayout />, { route: "/" });
+    const support = within(sideMenu()).getAllByRole("link").map((row) => row.getAttribute("href"));
+    expect(support).not.toContain("/support");
+    expect(support).toContain("/suggestions");
+  });
+
+  it("folds to a rail of icons that still say their names, and remembers it", async () => {
+    store("owner");
+    const { user } = renderWithProviders(<DashboardLayout />, { route: "/" });
+    const aside = sideMenu().closest("aside")!;
+    expect(aside).not.toHaveAttribute("data-rail");
+
+    await user.click(screen.getByRole("button", { name: "Fold the side menu" }));
+    expect(aside).toHaveAttribute("data-rail");
+    expect(localStorage.getItem("zimos.menu.rail")).toBe("on");
+    expect(rowNames(sideMenu())).toEqual(expectedRows("owner"));
+
+    await user.click(screen.getByRole("button", { name: "Unfold the side menu" }));
+    expect(aside).not.toHaveAttribute("data-rail");
+  });
+
+  it("keeps the account at its foot, and asks before signing out from there", async () => {
+    store("owner");
+    const { user } = renderWithProviders(<DashboardLayout />, { route: "/" });
+    const card = document.querySelector<HTMLElement>('aside [data-slot="menu-account"]')!;
+    expect(card).toHaveTextContent("Owner");
+    await user.click(within(card).getByRole("button", { name: "Sign out" }));
+    expect(await screen.findByRole("alertdialog", { name: "Sign out?" })).toBeInTheDocument();
+    expect(authMock.logout).not.toHaveBeenCalled();
   });
 
   it("counts the work waiting on its rows, and says it in words", async () => {

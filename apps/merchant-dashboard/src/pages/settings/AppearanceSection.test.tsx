@@ -84,12 +84,12 @@ describe("Language and look: the three looks", () => {
     expect(kept()).toEqual({});
   });
 
-  it("follows the device while nothing was chosen here", () => {
+  it("opens in Light while nothing was chosen here, on a dark device too", () => {
     device({ dark: true });
     renderWithProviders(<AppearanceSection />);
-    expect(look("Dark")).toHaveAttribute("aria-checked", "true");
-    expect(html).toHaveClass("dark");
-    expect(html).toHaveAttribute("data-look", "dark");
+    expect(look("Light")).toHaveAttribute("aria-checked", "true");
+    expect(html).not.toHaveClass("dark");
+    expect(html).toHaveAttribute("data-look", "light");
     expect(html).not.toHaveAttribute("data-tone");
     expect(kept()).toEqual({});
   });
@@ -152,11 +152,11 @@ describe("Language and look: the three looks", () => {
     expect(html).toHaveAttribute("data-look", "light");
   });
 
-  it("has nothing to carry over for a merchant who never chose: the device is still followed", () => {
+  it("has nothing to carry over for a merchant who never chose: the page is light", () => {
     device({ dark: true });
     restoreAppearance();
     expect(kept()).toEqual({});
-    expect(html).toHaveAttribute("data-look", "dark");
+    expect(html).toHaveAttribute("data-look", "light");
   });
 });
 
@@ -350,7 +350,7 @@ describe("Language and look: glow colours", () => {
   const reset = () => screen.getByRole("button", { name: "Reset" });
   const pick = (picker: HTMLElement, colour: string) => fireEvent.change(picker, { target: { value: colour } });
   const pressed = () =>
-    ["Original", "Ocean", "Emerald", "Violet", "Sunset", "Grey", "No glows"].filter((name) => palette(name).getAttribute("aria-pressed") === "true");
+    ["Default", "Aurora", "Ocean", "Emerald", "Violet", "Sunset", "Grey", "No glows"].filter((name) => palette(name).getAttribute("aria-pressed") === "true");
 
   it("is there while glass is on, in Light and in Dark", async () => {
     const { user } = renderWithProviders(<AppearanceSection />);
@@ -379,11 +379,11 @@ describe("Language and look: glow colours", () => {
     expect(glow()).not.toBeInTheDocument();
   });
 
-  it("starts on the glows the backdrop always had: nothing written, nothing kept, nothing to reset", () => {
+  it("starts on the white page: nothing written, nothing kept, nothing to reset", () => {
     renderWithProviders(<AppearanceSection />);
-    expect(pressed()).toEqual(["Original"]);
-    expect(leftPicker()).toHaveValue("#ff7c30");
-    expect(rightPicker()).toHaveValue("#f03ab8");
+    expect(pressed()).toEqual(["Default"]);
+    expect(leftPicker()).toHaveValue("#ffffff");
+    expect(rightPicker()).toHaveValue("#ffffff");
     expect(intensity()).toHaveValue("100");
     expect(reset()).toBeDisabled();
     expect(variable("--zimos-glow-left")).toBe("");
@@ -392,12 +392,12 @@ describe("Language and look: glow colours", () => {
     expect(kept()).toEqual({});
   });
 
-  it("offers seven ready palettes, the original one first", () => {
+  it("offers eight ready palettes, the default one first and the first glows beside it", () => {
     renderWithProviders(<AppearanceSection />);
     const names = Array.from(screen.getByRole("group", { name: "Ready palettes" }).querySelectorAll("button")).map((button) =>
       button.getAttribute("aria-label")
     );
-    expect(names).toEqual(["Original", "Ocean", "Emerald", "Violet", "Sunset", "Grey", "No glows"]);
+    expect(names).toEqual(["Default", "Aurora", "Ocean", "Emerald", "Violet", "Sunset", "Grey", "No glows"]);
   });
 
   it("paints both sides from a palette, and remembers it", async () => {
@@ -412,9 +412,9 @@ describe("Language and look: glow colours", () => {
     expect(rightPicker()).toHaveValue("#14b8a6");
     expect(reset()).toBeEnabled();
 
-    // The original palette is the absence of a choice.
-    await user.click(palette("Original"));
-    expect(pressed()).toEqual(["Original"]);
+    // The default palette is the absence of a choice.
+    await user.click(palette("Default"));
+    expect(pressed()).toEqual(["Default"]);
     expect(variable("--zimos-glow-left")).toBe("");
     expect(variable("--zimos-glow-right")).toBe("");
     expect(kept()).toEqual({});
@@ -458,7 +458,7 @@ describe("Language and look: glow colours", () => {
     expect(variable("--zimos-glow-strength")).toBe("40%");
     expect(localStorage.getItem("zimos.glowIntensity")).toBe("40");
     expect(intensity()).toHaveAttribute("aria-valuetext", "40%");
-    expect(pressed()).toEqual(["Original"]);
+    expect(pressed()).toEqual(["Default"]);
 
     slide(intensity(), 0);
     expect(variable("--zimos-glow-strength")).toBe("0%");
@@ -498,7 +498,7 @@ describe("Language and look: glow colours", () => {
     expect(kept()).toEqual({ "zimos.glowLeft": "#10b981", "zimos.glowRight": "#a3e635", "zimos.glowIntensity": "60" });
   });
 
-  it("goes back to the original glows with Reset", async () => {
+  it("goes back to the white page with Reset", async () => {
     const { user } = renderWithProviders(<AppearanceSection />);
     await user.click(palette("Grey"));
     slide(intensity(), 30);
@@ -510,8 +510,8 @@ describe("Language and look: glow colours", () => {
     expect(variable("--zimos-glow-left")).toBe("");
     expect(variable("--zimos-glow-right")).toBe("");
     expect(variable("--zimos-glow-strength")).toBe("");
-    expect(pressed()).toEqual(["Original"]);
-    expect(leftPicker()).toHaveValue("#ff7c30");
+    expect(pressed()).toEqual(["Default"]);
+    expect(leftPicker()).toHaveValue("#ffffff");
     expect(intensity()).toHaveValue("100");
     expect(reset()).toBeDisabled();
   });

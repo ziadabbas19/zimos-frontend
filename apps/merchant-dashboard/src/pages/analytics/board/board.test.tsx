@@ -174,7 +174,7 @@ describe("the board", () => {
     const dialog = await screen.findByRole("dialog");
     await user.click(dialog.querySelector<HTMLElement>("[data-shortcut-hide=kpi_gross_sales]")!);
     await user.click(within(dialog).getByRole("button", { name: "Done" }));
-    await waitFor(() => expect(callsTo(calls, "PUT", "/analytics/reports/board-layout")[0]?.body).toEqual({ cards: CARDS.slice(1) }));
+    await waitFor(() => expect(callsTo(calls, "PUT", "/analytics/reports/board-layout")[0]?.body).toEqual({ cards: CARDS.slice(1), sizes: {}, sections: {} }));
     await waitFor(() => expect(screen.queryByRole("link", { name: /Gross sales.+/ })).not.toBeInTheDocument());
   });
 

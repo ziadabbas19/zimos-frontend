@@ -3,7 +3,7 @@ import { useEffect } from "react";
 /**
  * The store themes' heading faces, for the type specimen in each theme's
  * thumbnail (pages/website/editor/ThemeSketch.tsx). Bundled from @fontsource
- * — served from the dashboard's own origin like the Inter it already ships —
+ * — served from the dashboard's own origin like the Plex it already ships —
  * so a thumbnail never depends on a font CDN, the same rule the storefront
  * follows for the themes themselves (apps/storefront/src/app/themeFonts.ts).
  *

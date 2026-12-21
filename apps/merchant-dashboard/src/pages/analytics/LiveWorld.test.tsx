@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
 import type { LiveBlock } from "@store-builder/api-client";
-import { COUNTRY_AT, GOVERNORATE_AT, landDots, type LonLat } from "@/components/board/globeData";
+import { COUNTRY_AT, GOVERNORATE_AT } from "@/components/board/globeData";
+import { clearOf, project } from "@/components/board/globeView";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { LiveWorld } from "./LiveWorld";
 import { GOVERNORATE_CODES } from "./visitors/visitorsStrings";
@@ -48,11 +49,43 @@ describe("the live map", () => {
   });
 });
 
-describe("the globe's land", () => {
-  const near = ([lon, lat]: LonLat) => landDots(2).some(([x, y]) => Math.abs(x - lon) < 3 && Math.abs(y - lat) < 2.1);
-  it("has land where there is land and sea where there is sea", () => {
-    for (const code of ["EG", "SA", "US", "BR", "FR", "IN", "AU", "ZA", "JP", "GB"]) expect([code, near(COUNTRY_AT[code])]).toEqual([code, true]);
-    for (const sea of [[-35, 30], [-140, 10], [75, -25], [51, 41]] as LonLat[]) expect([sea, landDots(2).some(([x, y]) => Math.hypot(x - sea[0], y - sea[1]) < 1.5)]).toEqual([sea, false]);
+describe("the globe", () => {
+  it("puts what it looks at in the middle, the east to the right and the far side behind", () => {
+    const cairo = GOVERNORATE_AT.cairo;
+    const middle = project(cairo, { lon: cairo[0], lat: cairo[1] });
+    expect(middle.x).toBeCloseTo(0);
+    expect(middle.y).toBeCloseTo(0);
+    expect(middle.depth).toBeCloseTo(1);
+    expect(project(COUNTRY_AT.IN, { lon: 31, lat: 24 }).x).toBeGreaterThan(0.4);
+    expect(project([31 + 180, -24], { lon: 31, lat: 24 }).depth).toBeCloseTo(-1);
+  });
+
+  it("keeps the larger of two labels that would cover each other", () => {
+    const box = { left: 0, right: 50, top: 0, bottom: 20 };
+    expect(clearOf({ left: 40, right: 90, top: 10, bottom: 30 }, [box])).toBe(false);
+    expect(clearOf({ left: 50, right: 90, top: 10, bottom: 30 }, [box])).toBe(true);
+  });
+
+  it("labels a place with its visits and the change since yesterday", () => {
+    const places = [
+      { country: "EG", governorate: "cairo", visitors: 6, now: 2, orders: 2, before: 4 },
+      { country: "SA", governorate: null, visitors: 1, now: 0, orders: 0, before: 0 },
+    ];
+    renderWithProviders(<LiveWorld live={live({ places })} />);
+    const [cairo, saudi] = document.querySelectorAll("[data-slot=globe-label]");
+    expect(cairo).toHaveTextContent(/Cairo.*6.*50/);
+    expect(saudi).toHaveTextContent(/Saudi Arabia.*1$/);
+  });
+
+  it("turns until it is stopped, and stops for a place someone picks", async () => {
+    const { user } = renderWithProviders(<LiveWorld live={live()} />);
+    await user.click(screen.getByRole("button", { name: "Stop turning" }));
+    await user.click(screen.getByRole("button", { name: "Turn the globe" }));
+    await user.click(screen.getByRole("button", { name: /Cairo/ }));
+    expect(screen.getByRole("button", { name: "Turn the globe" })).toBeInTheDocument();
+    // The place asked for is named first, however many are larger.
+    await user.click(screen.getByRole("button", { name: /Saudi Arabia/ }));
+    expect(document.querySelector("[data-slot=globe-label]")).toHaveTextContent(/Saudi Arabia/);
   });
 
   it("knows where every governorate is", () => {

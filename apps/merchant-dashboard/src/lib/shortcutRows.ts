@@ -13,27 +13,27 @@ import { onSessionEnd } from "@/lib/requestCache";
  * no network) — the row is the one this device last saw this member arrange,
  * or the default one, and it cannot be edited.
  */
-export interface RowState {
+export interface RowState<A extends HomeShortcuts = HomeShortcuts> {
   /** The server's answer, once there is one. */
-  answer: HomeShortcuts | null;
+  answer: A | null;
   /** What this device last saw this member arrange, while there is no answer. */
   hint: string[] | null;
 }
 
-export interface RowStore {
+export interface RowStore<A extends HomeShortcuts = HomeShortcuts> {
   /** Keeps `answer` as this member's row in this store: from the bootstrap, or after a save. */
-  seed: (workspaceId: string, answer: HomeShortcuts) => void;
+  seed: (workspaceId: string, answer: A) => void;
   /** Asks the server. A failed read keeps what was already known; with nothing known, the next visit asks again. */
   read: (workspaceId: string) => Promise<void>;
   /** Forgets every row: the session ended. Also the test seam. */
   forget: () => void;
-  useRow: (workspaceId: string | null | undefined, userId: string | null | undefined) => RowState;
+  useRow: (workspaceId: string | null | undefined, userId: string | null | undefined) => RowState<A>;
 }
 
 /** `load` reads the row from the server; `hintName` names this device's copy ("homeShortcuts": zimos.homeShortcuts.<user>.<store>). */
-export function createRowStore(load: (workspaceId: string) => Promise<HomeShortcuts>, hintName: string): RowStore {
+export function createRowStore<A extends HomeShortcuts = HomeShortcuts>(load: (workspaceId: string) => Promise<A>, hintName: string): RowStore<A> {
   /** Null: asked, no answer yet (or none came). */
-  const kept = new Map<string, HomeShortcuts | null>();
+  const kept = new Map<string, A | null>();
   const listeners = new Set<() => void>();
   // A read that comes back after the session ended belongs to nobody.
   let session = 0;
@@ -46,7 +46,7 @@ export function createRowStore(load: (workspaceId: string) => Promise<HomeShortc
     };
   };
 
-  function seed(workspaceId: string, answer: HomeShortcuts) {
+  function seed(workspaceId: string, answer: A) {
     kept.set(workspaceId, answer);
     emit();
   }
@@ -87,7 +87,7 @@ export function createRowStore(load: (workspaceId: string) => Promise<HomeShortc
     }
   }
 
-  function useRow(workspaceId: string | null | undefined, userId: string | null | undefined): RowState {
+  function useRow(workspaceId: string | null | undefined, userId: string | null | undefined): RowState<A> {
     const answer = useSyncExternalStore(subscribe, () => (workspaceId ? kept.get(workspaceId) : null)) ?? null;
     const key = workspaceId && userId ? hintKey(userId, workspaceId) : null;
 

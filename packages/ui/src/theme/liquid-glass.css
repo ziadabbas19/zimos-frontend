@@ -1,6 +1,7 @@
 /* ------------------------------------------------------------------ *
  * Liquid glass in the merchant dashboard. One removable layer over the calm surfaces of index.css:
- * the page gets a soft backdrop in the brand colours, and every sheet on
+ * the page lies on a plain white ground (soft pools of colour in Dark, or in
+ * any look once the merchant picked glow colours), and every sheet on
  * it — cards, tables, tiles, the frame — becomes a translucent pane that
  * catches light along its rim. Same tokens, same markup.
  *
@@ -48,17 +49,17 @@
   --lg-hairline: color-mix(in srgb, var(--color-primary-dark) 10%, transparent);
   --lg-row-lit: color-mix(in srgb, var(--color-paper-raised) 78%, transparent);
 
-  /* The aurora behind everything: the store's own colour, then violet, pink,
-     peach and sky. Nothing is written straight on it — the side menu, the top
-     bar and the page pane each sit over it — so it can be real colour. The
-     pane fills and these five are tuned together: change one only with the
-     contrast check. */
-  --lg-bg-base: #d5defc;
-  --lg-own-brand: color-mix(in srgb, var(--brand) 40%, white);
-  --lg-own-violet: #b9a5ff;
-  --lg-own-pink: #ffa8d4;
-  --lg-own-peach: #ffc594;
-  --lg-own-sky: #8fdcff;
+  /* The ground behind everything. In Light it is white and so are its five
+     pools: the page is plain until the merchant picks glow colours. Dark keeps
+     its own soft pools (below). Nothing is written straight on the ground — the
+     side menu, the top bar and the page pane each sit over it. The pane fills
+     and the pools are tuned together: change one only with the contrast check. */
+  --lg-bg-base: #ffffff;
+  --lg-own-brand: #ffffff;
+  --lg-own-violet: #ffffff;
+  --lg-own-pink: #ffffff;
+  --lg-own-peach: #ffffff;
+  --lg-own-sky: #ffffff;
 
   /* Glow colours (Settings → Language and look). The five above are what the
      pools are by themselves. <html> carries --zimos-glow-left,
@@ -172,8 +173,9 @@
     --radius-card: 1.5rem;
     --color-ink-soft: var(--lg-ink-soft);
     --muted-foreground: var(--lg-ink-soft);
-    --shadow-card: 0 1px 1px rgb(18 44 110 / 0.04), 0 18px 40px -20px rgb(18 44 110 / 0.26);
-    --shadow-raised: 0 2px 4px rgb(18 44 110 / 0.05), 0 28px 52px -22px rgb(18 44 110 / 0.36);
+    /* On white a sheet is lifted by a short neutral shadow; a wide blue one would tint the page. */
+    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05), 0 10px 26px -22px rgb(15 23 42 / 0.4);
+    --shadow-raised: 0 2px 4px rgb(15 23 42 / 0.05), 0 18px 34px -24px rgb(15 23 42 / 0.45);
   }
   &.dark .glass-app {
     --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.02), 0 20px 44px -22px rgb(0 0 0 / 0.8);
@@ -191,7 +193,7 @@
   .glass-app .stroke-card {
     stroke: var(--color-paper-raised);
   }
-  /* Five pools of colour over a periwinkle ground, pinned to the screen: the
+  /* Five pools of colour over the ground, pinned to the screen: the
      page scrolls across them, they never repaint. Gradients only, so there is
      nothing to blur and nothing to download. */
   .glass-app::before {
@@ -209,16 +211,20 @@
       var(--lg-bg-base);
   }
 
-  /* The page pane. From md up it floats like the side menu and the top bar:
-     three panes of one glass over the aurora. On a phone it runs edge to edge. */
+  /* The page pane. In Light it has no edge of its own: the page lies on the
+     white ground and its cards are what is lifted off it. In Dark, from md up,
+     it floats like the side menu and the top bar. On a phone it runs edge to edge. */
   .glass-app main {
     background-color: var(--lg-panel);
   }
   @media (min-width: 48rem) {
     .glass-app main {
       margin: 0.75rem;
-      border: 1px solid var(--lg-edge);
-      border-radius: 1.75rem;
+      border: 1px solid transparent;
+      border-radius: 1.5rem;
+    }
+    &.dark .glass-app main {
+      border-color: var(--lg-edge);
       background-image: var(--lg-sheen);
       box-shadow: var(--lg-rim), var(--shadow-card);
     }
@@ -266,9 +272,9 @@
       backdrop-filter: none;
     }
   }
-  /* Where you are: a filled pill in the store's colour, white on it. */
+  /* Where you are: a row filled with the store's colour, white on it. */
   .glass-app .glass-nav nav a {
-    border-radius: 9999px;
+    border-radius: 0.6875rem;
   }
   .glass-app .glass-nav nav a[aria-current="page"] {
     background-color: var(--lg-brand-solid);
@@ -619,7 +625,7 @@
     --lg-thead: var(--color-paper-sunken);
     --lg-hairline: var(--color-line);
     --lg-row-lit: var(--color-paper-sunken);
-    --lg-bg-base: var(--color-paper);
+    --lg-bg-base: var(--page-ground);
     --lg-bg-brand: transparent;
     --lg-bg-violet: transparent;
     --lg-bg-pink: transparent;
@@ -639,7 +645,7 @@
     --lg-thead: var(--color-paper-sunken);
     --lg-hairline: var(--color-line);
     --lg-row-lit: var(--color-paper-sunken);
-    --lg-bg-base: var(--color-paper);
+    --lg-bg-base: var(--page-ground);
     --lg-bg-brand: transparent;
     --lg-bg-violet: transparent;
     --lg-bg-pink: transparent;

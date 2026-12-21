@@ -28,11 +28,20 @@ const STRINGS = {
  * the link when it closes. Rendered on document.body, so a drawer it is
  * opened from can't clip it.
  */
-export function SignOutButton({ className, children }: { className?: string; children: ReactNode }) {
+export function SignOutButton({
+  className,
+  label,
+  children,
+}: {
+  className?: string;
+  /** The button's name where it is only an icon. */
+  label?: string;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={className}>
+      <button type="button" aria-haspopup="dialog" aria-label={label} title={label} onClick={() => setOpen(true)} className={className}>
         {children}
       </button>
       {open && createPortal(<SignOutDialog onClose={() => setOpen(false)} />, document.body)}
