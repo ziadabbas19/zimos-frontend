@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router-dom";
 import { reportsBoardList, type ReportsBoardColumnType, type ReportsBoardList, type ReportsBoardListRow } from "@store-builder/api-client";
 import { Card } from "@store-builder/ui";
-import { PeakCard, RankBars } from "@/components/board";
+import { BoardCard, BoardEmpty, PeakCard, RankBars, TrendChart } from "@/components/board";
 import { DataState } from "@/components/DataState";
 import { PageHeader } from "@/components/PageHeader";
 import { ReportTable, type ReportColumn } from "@/components/report";
@@ -19,7 +19,14 @@ import { EXPLORE_PATH, withRange } from "./boardMetrics";
 import { useRowName } from "./boardWords";
 import { listReport, type ListReportDef } from "./listReports";
 import { LIST_WORDS, type ListWord } from "./listWords";
+import { BoardButton } from "./BoardButton";
+import { listCardId } from "./boardLayout";
+import { listInCurrency } from "./boardMoney";
+import { NotesButton } from "./NotesButton";
 import { PinButton } from "./PinButton";
+import { useTimeline, withMarks, type TimelineEntry } from "./timeline";
+import { useAuth } from "@/context/AuthContext";
+import { useBoardMoney } from "@/lib/analyticsBoard";
 
 const STRINGS = {
   en: {
@@ -39,6 +46,7 @@ const STRINGS = {
 } satisfies Messages;
 
 const BARS = 10;
+const CARD_ROWS = 5;
 const NUMBERS = new Set<ReportsBoardColumnType>(["count", "money", "rate", "decimal", "hours", "days"]);
 const OPENS: Partial<Record<ReportsBoardColumnType, [idKey: string, path: string]>> = {
   order: ["orderId", "/orders"],
@@ -87,14 +95,20 @@ function useCellText(report: ReportsBoardList | null) {
   };
 }
 
-function ListReport({ def, workspaceId, range }: { def: ListReportDef; workspaceId: string; range: ReportRange }) {
-  const t = useT(STRINGS);
+interface ListReportProps {
+  def: ListReportDef;
+  workspaceId: string;
+  range: ReportRange;
+}
+
+/** One report read and put into words: its columns, its rows and what of it can be drawn. */
+function useListReport({ def, workspaceId, range, bars }: ListReportProps & { bars: number }) {
   const words = useT(LIST_WORDS);
-  const { locale } = useLocale();
-  const title = def.title[locale];
+  const { user } = useAuth();
+  const money = useBoardMoney(workspaceId, user?.id);
   const { data, loading, error, reload } = useReport(
-    () => reportsBoardList(apiClient, workspaceId, def.id, { from: range.from, to: range.to }),
-    [workspaceId, def.id, range.from, range.to]
+    () => reportsBoardList(apiClient, workspaceId, def.id, { from: range.from, to: range.to }).then((report) => listInCurrency(report, money)),
+    [workspaceId, def.id, range.from, range.to, money]
   );
   // The rows on screen may still be another report's, while this one loads.
   const shown = data?.name === def.id ? data : null;
@@ -138,13 +152,55 @@ function ListReport({ def, workspaceId, range }: { def: ListReportDef; workspace
     ? [...(shown?.rows ?? [])]
         .filter((row) => amount(row, main.key) > 0)
         .sort((a, b) => (lead?.type === "hour" || main.type === "days" ? 0 : amount(b, main.key) - amount(a, main.key)))
-        .slice(0, lead?.type === "hour" ? 24 : BARS)
+        .slice(0, lead?.type === "hour" ? 24 : bars)
     : [];
+  const rankRows = ranked.map((row) => ({
+    key: rowKeys.get(row)!,
+    label: names
+      .slice(0, 2)
+      .filter((c) => c.type !== "date" && c.key !== "grade")
+      .map((c) => text(c.key, c.type, row[c.key]))
+      .join(" + "),
+    value: amount(row, main.key),
+    display: text(main.key, main.type, row[main.key]),
+    to: rowTo(row) ?? undefined,
+  }));
+  /** A figure of a report over time. A day with nothing to measure has no rate and no time: it is left out, not drawn as zero. */
+  const line = (key: string, notes?: TimelineEntry[]) => {
+    const rows = (shown?.rows ?? []).filter((row) => row[key] !== null);
+    return withMarks(
+      rows.map((row) => ({ label: text("bucket", "bucket", row.bucket), value: amount(row, key), previous: null })),
+      rows.map((row) => String(row.bucket)),
+      shown?.unit ?? "day",
+      notes
+    );
+  };
+  const nameOf = (key: string) => words[key as ListWord] ?? key;
+
+  return { shown, loading, error, reload, text, columns, figures, lead, main, rowTo, rowKeys, axis, amount, rankRows, line, nameOf, money };
+}
+
+function ListReport({ def, workspaceId, range }: ListReportProps) {
+  const t = useT(STRINGS);
+  const { locale } = useLocale();
+  const title = def.title[locale];
+  const { shown, loading, error, reload, text, columns, figures, lead, main, rowTo, rowKeys, axis, amount, rankRows, line, nameOf, money } = useListReport({
+    def,
+    workspaceId,
+    range,
+    bars: BARS,
+  });
+  const timeline = useTimeline(workspaceId, range, Boolean(shown?.totals));
 
   return (
     <DataState loading={loading && !shown} error={error} onRetry={reload}>
       {shown && (
         <div aria-busy={loading} className="space-y-4">
+          {shown.totals && (
+            <div className="-mb-2 flex justify-end">
+              <NotesButton workspaceId={workspaceId} timeline={timeline} />
+            </div>
+          )}
           {shown.totals ? (
             <PeakCard
               key={def.id}
@@ -153,48 +209,37 @@ function ListReport({ def, workspaceId, range }: { def: ListReportDef; workspace
               height={300}
               metrics={figures.map(({ key, type }) => ({
                 key,
-                label: words[key as ListWord] ?? key,
+                label: nameOf(key),
                 value: amount(shown.totals!, key),
                 format: (value) => text(key, type, value),
                 formatAxis: (value) => axis(type, value),
-                // A day with nothing to measure has no rate and no time: it is left out, not drawn as zero.
-                points: shown.rows.filter((row) => row[key] !== null).map((row) => ({ label: text("bucket", "bucket", row.bucket), value: amount(row, key), previous: null })),
+                points: line(key, timeline.entries),
               }))}
             />
           ) : (
             // One order beside another is no ranking: those lists are their table.
-            main && lead?.type !== "order" && ranked.length > 0 && (
+            main && lead?.type !== "order" && rankRows.length > 0 && (
               <Card className="gap-0 p-4 sm:p-5">
-                <h2 className="mb-4 text-sm font-semibold text-ink">{words[main.key as ListWord] ?? main.key}</h2>
+                <h2 className="mb-4 text-sm font-semibold text-ink">{nameOf(main.key)}</h2>
                 <RankBars
                   empty={t.empty}
                   currentLabel=""
                   previousLabel=""
                   max={main.type === "rate" ? 100 : undefined}
-                  rows={ranked.map((row) => ({
-                    key: rowKeys.get(row)!,
-                    label: names
-                      .slice(0, 2)
-                      .filter((c) => c.type !== "date" && c.key !== "grade")
-                      .map((c) => text(c.key, c.type, row[c.key]))
-                      .join(" + "),
-                    value: amount(row, main.key),
-                    display: text(main.key, main.type, row[main.key]),
-                    to: rowTo(row) ?? undefined,
-                  }))}
+                  rows={rankRows}
                 />
               </Card>
             )
           )}
           <ReportTable
-            key={def.id}
+            key={`${def.id}-table`}
             caption={title}
             detail={shown.rows.length >= shown.limit ? fmt(t.first, { n: formatCount(shown.limit) }) : undefined}
             columns={columns}
             rows={shown.rows}
             rowKey={(row) => rowKeys.get(row) ?? ""}
             rowTo={rowTo}
-            exportName={`zimos-${def.id.replaceAll("_", "-")}`}
+            exportName={`zimos-${def.id.replaceAll("_", "-")}${money ? `-${shown.currency.toLowerCase()}` : ""}`}
             range={shown.now ? undefined : range}
             pageSize={20}
             empty={shown.now ? t.emptyNow : t.empty}
@@ -202,6 +247,34 @@ function ListReport({ def, workspaceId, range }: { def: ListReportDef; workspace
         </div>
       )}
     </DataState>
+  );
+}
+
+/** The same report as a card of the board: the line of its first figure, or its first rows. */
+export function ListReportCard({ title, to, notes, ...props }: ListReportProps & { title: string; to?: string; notes?: TimelineEntry[] }) {
+  const t = useT(STRINGS);
+  const { shown, loading, error, reload, text, main, axis, amount, rankRows, line, nameOf } = useListReport({ ...props, bars: CARD_ROWS });
+  const total = shown?.totals && main ? text(main.key, main.type, shown.totals[main.key]) : undefined;
+  return (
+    <BoardCard title={title} to={to} value={total}>
+      <DataState loading={loading && !shown} error={error} onRetry={reload}>
+        {shown &&
+          (!main || (!shown.totals && rankRows.length === 0) || (shown.totals && !amount(shown.totals, main.key)) ? (
+            <BoardEmpty>{shown.now ? t.emptyNow : t.empty}</BoardEmpty>
+          ) : shown.totals ? (
+            <TrendChart
+              points={line(main.key, notes)}
+              format={(value) => text(main.key, main.type, value)}
+              formatAxis={(value) => axis(main.type, value)}
+              summary={title}
+              currentLabel={nameOf(main.key)}
+              previousLabel=""
+            />
+          ) : (
+            <RankBars empty={t.empty} currentLabel="" previousLabel="" max={main.type === "rate" ? 100 : undefined} rows={rankRows} />
+          ))}
+      </DataState>
+    </BoardCard>
   );
 }
 
@@ -225,7 +298,12 @@ export function ListReportPage() {
         description={def.note?.[locale]}
         detail={today ? t.today : formatWindow(range.from, range.to)}
         back={{ to: withRange(EXPLORE_PATH, params), label: t.library }}
-        actions={<PinButton id={def.id} title={def.title[locale]} />}
+        actions={
+          <>
+            <BoardButton id={listCardId(def.id)} />
+            <PinButton id={def.id} title={def.title[locale]} />
+          </>
+        }
       />
       {!today && (
         <div className="mb-5">

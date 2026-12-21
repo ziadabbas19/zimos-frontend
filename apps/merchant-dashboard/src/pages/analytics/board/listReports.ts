@@ -27,7 +27,7 @@ import type { BoardCategory } from "./cardCatalog";
  * which names the same ids). Every one is drawn by ListReportPage from the
  * columns the server answers with; here is what it is called and what explains it.
  */
-export type ListCategory = Exclude<BoardCategory, "numbers"> | "finance";
+export type ListCategory = Exclude<BoardCategory, "numbers" | "reports"> | "finance";
 
 export interface ListReportDef {
   id: string;
@@ -60,6 +60,7 @@ const BUYERS: [string, string] = [
 
 export const LIST_REPORTS: readonly ListReportDef[] = [
   report("sales_by_order", "sales", IconReceipt, "Sales by order", "المبيعات حسب الطلب", { needs: "orders.view" }),
+  report("sales_by_customer", "sales", IconCustomers, "Sales by customer", "المبيعات حسب العميل", { needs: "customers.view" }),
   report("discount_codes", "sales", IconPercent, "Sales by discount code", "المبيعات حسب كود الخصم"),
 
   report("visits_over_time", "behaviour", IconActivity, "Visitors and bounce rate over time", "الزوار ومعدل الارتداد على مدار الفترة", {
@@ -69,7 +70,7 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
     note: ["Of the visits that began a checkout, how many placed an order.", "من الزيارات التي بدأت إتمام الطلب، كم زيارة انتهت بطلب."],
   }),
   report("searches", "behaviour", IconSearch, "What shoppers search for", "كلمات البحث داخل المتجر", {
-    note: ["Each visit counts once for each thing it searched.", "تُحسب كل زيارة مرة واحدة لكل كلمة بحثت عنها."],
+    note: ["Each visit counts once for each thing it searched. A low open rate: shoppers looked for it and found nothing to open.", "تُحسب كل زيارة مرة واحدة لكل كلمة بحثت عنها. إذا كانت نسبة فتح المنتجات منخفضة، فالزوار يبحثون ولا يجدون ما يفتحونه."],
   }),
 
   report("path_to_purchase", "acquisition", IconMilestone, "Visits and days before an order", "الزيارات والأيام قبل الشراء", {
@@ -92,6 +93,7 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
     needs: "financial_reports.view",
     note: ["On the day the money went back, whenever the order was placed.", "في يوم رد المبلغ، أيًا كان تاريخ الطلب."],
   }),
+  report("gift_cards_over_time", "finance", IconWallet, "Gift cards issued over time", "بطاقات الهدايا الصادرة على مدار الفترة", { needs: "financial_reports.view" }),
   report("gift_card_balance", "finance", IconWallet, "Outstanding gift card balance", "أرصدة بطاقات الهدايا", { needs: "financial_reports.view" }),
   report("store_credit_balance", "finance", IconWallet, "Outstanding store credit", "أرصدة المتجر لدى العملاء", { needs: "customers.view" }),
 
@@ -125,6 +127,13 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
   }),
   report("stock_cover", "stock", IconBoxes, "Days of stock left", "أيام المخزون المتبقية", {
     note: ["If each product keeps selling at the pace of these dates.", "إذا استمر بيع كل منتج بنفس معدل هذه الفترة."],
+  }),
+  report("stock_over_time", "stock", IconChart, "Stock and its value over time", "المخزون وقيمته على مدار الفترة", {
+    needs: "financial_reports.view",
+    note: [
+      "What was on the shelf as each day, week or month ended. Its value is at the cost entered today.",
+      "ما كان في المخزون عند نهاية كل يوم أو أسبوع أو شهر. القيمة محسوبة بالتكلفة المسجلة اليوم.",
+    ],
   }),
   report("stock_changes", "stock", IconBoxes, "Stock changes", "حركات المخزون"),
 ];

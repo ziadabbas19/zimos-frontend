@@ -38,7 +38,8 @@ import { exploreLink } from "./boardMetrics";
  * changes; the server's own list (backend analytics/board/boardCards.js) names
  * the same ids and refuses any other, and board.test.tsx keeps the two in step.
  */
-export type BoardCategory = "numbers" | "sales" | "acquisition" | "behaviour" | "customers" | "orders" | "stock";
+/** "reports": any other report kept as a card (boardLayout.ts), none of them in this list. */
+export type BoardCategory = "numbers" | "sales" | "acquisition" | "behaviour" | "customers" | "orders" | "stock" | "reports";
 
 export interface BoardCardDef {
   id: string;
@@ -113,10 +114,10 @@ const BY_ID = new Map<string, BoardCardDef>(BOARD_CATALOG.map((def) => [def.id, 
 export const cardsOf = (ids: readonly string[]): BoardCardDef[] => ids.flatMap((id) => BY_ID.get(id) ?? []);
 export const isNumber = (def: BoardCardDef) => def.category === "numbers";
 
-const CATEGORY_ORDER: BoardCategory[] = ["numbers", "sales", "behaviour", "acquisition", "customers", "orders", "stock"];
+const CATEGORY_ORDER: BoardCategory[] = ["numbers", "sales", "behaviour", "acquisition", "customers", "orders", "stock", "reports"];
 const CATEGORY_LABELS: Record<Locale, Record<BoardCategory, string>> = {
-  en: { numbers: "Numbers on top", sales: "Sales", behaviour: "Behaviour", acquisition: "Where visitors come from", customers: "Customers", orders: "Orders", stock: "Stock" },
-  ar: { numbers: "الأرقام العلوية", sales: "المبيعات", behaviour: "سلوك الزوار", acquisition: "مصادر الزيارات", customers: "العملاء", orders: "الطلبات", stock: "المخزون" },
+  en: { numbers: "Numbers on top", sales: "Sales", behaviour: "Behaviour", acquisition: "Where visitors come from", customers: "Customers", orders: "Orders", stock: "Stock", reports: "All other reports" },
+  ar: { numbers: "الأرقام العلوية", sales: "المبيعات", behaviour: "سلوك الزوار", acquisition: "مصادر الزيارات", customers: "العملاء", orders: "الطلبات", stock: "المخزون", reports: "باقي التقارير" },
 };
 export const BOARD_CATEGORIES = { order: CATEGORY_ORDER, labels: CATEGORY_LABELS };
 

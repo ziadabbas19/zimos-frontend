@@ -1,23 +1,41 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
-import { reportsBoardGet, reportsBoardGetTargets, reportsGetSales, type ReportsBoardTargets } from "@store-builder/api-client";
+import {
+  reportsBoardExplore,
+  reportsBoardGet,
+  reportsBoardGetTargets,
+  reportsGetSales,
+  type ReportsBoardCardSize,
+  type ReportsBoardDimension,
+  type ReportsBoardExplore,
+  type ReportsBoardTargets,
+} from "@store-builder/api-client";
 import { Button, cn } from "@store-builder/ui";
 import { DataState } from "@/components/DataState";
-import { IconExpand, IconRefresh, IconSearch, IconSliders, IconMilestone } from "@/components/icons";
+import { IconCaretDown, IconExpand, IconRefresh, IconSearch, IconSliders, IconMilestone, IconTip } from "@/components/icons";
+import { useToast } from "@/components/Toast";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { overlayTarget } from "@/components/overlayRoot";
-import { readAnalyticsBoard, resetAnalyticsBoard, saveAnalyticsBoard, seedAnalyticsBoard, useAnalyticsBoard } from "@/lib/analyticsBoard";
+import { saveBoardLook, useAnalyticsBoard, useBoardMoney } from "@/lib/analyticsBoard";
 import { apiClient } from "@/lib/apiClient";
+import { useErrorMessage } from "@/lib/errorMessages";
 import { hasPermission } from "@/lib/permissions";
 import { rangeKey, reportQuery, useReport, type ReportRange } from "@/lib/reportRange";
 import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
-import { ShortcutRowEditor, type ShortcutRowEditorProps } from "@/pages/home/CustomizeShortcutsDialog";
+import { Insights } from "../reports/Insights";
+import { BoardEditor } from "./BoardEditor";
 import { BoardCardOf, BoardNumber } from "./boardCards";
 import { EXPLORE_PATH, withRange } from "./boardMetrics";
-import { BOARD_CATALOG, BOARD_CATEGORIES, BOARD_ENTRIES, cardsOf, isNumber } from "./cardCatalog";
+import { boardParts, sizeOf, type BoardPart } from "./boardLayout";
+import { inCurrency, targetsInCurrency } from "./boardMoney";
+import { BOARD_CATALOG, isNumber } from "./cardCatalog";
+import { MoneyButton } from "./MoneyButton";
+import { NotesButton } from "./NotesButton";
+import { SavedCard } from "./SavedCard";
 import { TargetsCard, TargetsDialog } from "./Targets";
+import { useTimeline } from "./timeline";
 import { ViewLink } from "@/components/ViewLink";
 
 const STRINGS = {
@@ -31,6 +49,8 @@ const STRINGS = {
     targets: "Targets",
     explore: "All reports",
     comparison: "Comparison",
+    insights: "Insights",
+    nothing: "No cards in this section yet.",
     empty: "Your board is empty. Press Customize to add cards.",
   },
   ar: {
@@ -43,39 +63,18 @@ const STRINGS = {
     targets: "الأهداف",
     explore: "كل التقارير",
     comparison: "المقارنة",
+    insights: "قراءة الأرقام",
+    nothing: "لا توجد كروت في هذا القسم بعد.",
     empty: "لوحتك فارغة. اضغط «تخصيص» لإضافة كروت.",
   },
 } satisfies Messages;
-
-const EDITOR_WORDS: ShortcutRowEditorProps["words"] = {
-  en: {
-    title: "Customize your board",
-    description: "Choose the cards of your Analytics page and their order. This is yours alone, in this store.",
-    current: "On your board",
-    none: "Nothing here yet. Add a card from the list.",
-    add: "Add a card",
-    search: "Search cards",
-    noMatch: "No card matches your search.",
-    saved: "Your board is updated.",
-    restored: "Default board restored. Press Done to save.",
-  },
-  ar: {
-    title: "تخصيص لوحتك",
-    description: "اختر كروت صفحة التحليلات وترتيبها. هذا الترتيب لك وحدك في هذا المتجر.",
-    current: "على لوحتك",
-    none: "لا يوجد شيء هنا بعد. أضف كارتًا من القائمة.",
-    add: "إضافة كارت",
-    search: "ابحث في الكروت",
-    noMatch: "لا يوجد كارت يطابق بحثك.",
-    saved: "تم تحديث لوحتك.",
-    restored: "استُعيدت اللوحة الافتراضية. اضغط «تم» للحفظ.",
-  },
-};
 
 const AUTO_KEY = "zimos.analytics.autoRefresh";
 const AUTO_EVERY = 60_000;
 /** Before the server has answered (or if it never does): its default board, the eight numbers and every card. */
 const DEFAULT_IDS = BOARD_CATALOG.filter((def, index) => !isNumber(def) || index < 8).map((def) => def.id);
+
+const COLUMNS: Record<ReportsBoardCardSize, string> = { small: "", wide: "md:col-span-2", full: "md:col-span-2 lg:col-span-3" };
 
 /** "1 – 21 Dec", with the year where the two periods are not of the same one. */
 function periodLabel(range: { from: string; to: string }, withYear: boolean): string {
@@ -139,13 +138,35 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
   const [auto, setAuto] = useState(readAuto);
 
   const { answer, hint } = useAnalyticsBoard(workspaceId, user?.id);
-  const cards = cardsOf(answer?.shortcuts ?? hint ?? DEFAULT_IDS);
+  const permissions = currentWorkspace?.permissions;
+  const parts = boardParts(answer?.shortcuts ?? hint ?? DEFAULT_IDS, answer?.sections ?? {}, permissions);
+  const sizes = answer?.sizes ?? {};
+  const money = useBoardMoney(workspaceId, user?.id);
+  const toast = useToast();
+  const errorMessage = useErrorMessage();
 
-  const { data, loading, error, reload } = useReport(async () => {
+  const { data: loaded, loading, error, reload } = useReport(async () => {
     const query = reportQuery(range);
     const [sales, board] = await Promise.all([reportsGetSales(apiClient, workspaceId, query), reportsBoardGet(apiClient, workspaceId, query)]);
     return { sales, board };
   }, [workspaceId, rangeKey(range)]);
+
+  const data = useMemo(() => loaded && { sales: inCurrency(loaded.sales, money), board: inCurrency(loaded.board, money) }, [loaded, money]);
+
+  // The splits only a saved report shows, each asked for once per reading of the board.
+  const asked = JSON.stringify([rangeKey(range), loaded?.board.refreshedAt]);
+  const explore = useMemo(() => {
+    const kept = new Map<ReportsBoardDimension, Promise<ReportsBoardExplore>>();
+    const [key] = JSON.parse(asked) as [string];
+    return (by: ReportsBoardDimension) => {
+      const running = kept.get(by) ?? reportsBoardExplore(apiClient, workspaceId, { ...(JSON.parse(key) as ReturnType<typeof reportQuery>), by, limit: 200 });
+      kept.set(by, running);
+      // A failed one is asked again when its card is.
+      running.catch(() => kept.delete(by));
+      return running.then((report) => inCurrency(report, money));
+    };
+  }, [asked, workspaceId, money]);
+  const timeline = useTimeline(workspaceId, range);
 
   // Asking again moves the range's end to now. A range that ended before today has no
   // later end, so it is read again as it is: its orders still get delivered and returned.
@@ -183,11 +204,11 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
   }
 
   const link = useCallback((to: string) => withRange(to, params), [params]);
-  const refreshRow = useCallback(() => void readAnalyticsBoard(workspaceId), [workspaceId]);
+  const setInsights = (on: boolean) => saveBoardLook(workspaceId, { insights: on }).catch((err: unknown) => toast.error(errorMessage(err)));
 
   const years = data && new Set([data.sales.range, data.sales.previousRange].flatMap((r) => (r ? [new Date(r.from).getFullYear(), new Date(r.to).getFullYear()] : []))).size > 1;
-  const numbers = cards.filter(isNumber);
-  const others = cards.filter((def) => !isNumber(def));
+
+  const targetsCard = targets && <TargetsCard targets={targetsInCurrency(targets, money)} onEdit={mayEditTargets ? () => setEditingTargets(true) : undefined} />;
 
   const view = (
     <div data-slot="analytics-board" className={cn("space-y-[var(--bento-gap,1rem)]", full && "fixed inset-0 z-40 overflow-y-auto bg-paper p-6")}>
@@ -210,6 +231,14 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
             {t.targets}
           </Button>
         )}
+        <NotesButton workspaceId={workspaceId} timeline={timeline} />
+        {answer && loaded && <MoneyButton workspaceId={workspaceId} money={money} base={loaded.sales.currency} />}
+        {answer && !answer.insights && (
+          <Button variant="ghost" size="sm" onClick={() => void setInsights(true)}>
+            <IconTip className="size-4" aria-hidden />
+            {t.insights}
+          </Button>
+        )}
         <Button asChild variant="ghost" size="sm">
           <ViewLink to={link(EXPLORE_PATH)}>
             <IconSearch className="size-4" aria-hidden />
@@ -222,52 +251,53 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
         </Button>
       </div>
 
+      {(answer?.insights ?? true) && <Insights workspaceId={workspaceId} range={range} money={money} onHide={answer ? () => void setInsights(false) : undefined} />}
+
       <DataState loading={loading && !data} error={error} onRetry={reload}>
         {data && (
           <div aria-busy={loading} className={cn("space-y-[var(--bento-gap,1rem)] transition-opacity", loading && "opacity-60")}>
-            {cards.length === 0 && <p className="rounded-xl border border-dashed border-line px-4 py-10 text-center text-sm text-ink-soft">{t.empty}</p>}
-            {numbers.length > 0 && (
-              <div className="grid grid-cols-2 gap-[var(--bento-gap,1rem)] lg:grid-cols-4">
-                {numbers.map((def) => (
-                  <BoardNumber key={def.id} def={def} sales={data.sales} link={link} />
-                ))}
-              </div>
-            )}
-            {targets && <TargetsCard targets={targets} onEdit={mayEditTargets ? () => setEditingTargets(true) : undefined} />}
-            {others.length > 0 && (
-              <div className="grid grid-flow-dense gap-[var(--bento-gap,1rem)] md:grid-cols-2 lg:grid-cols-3">
-                {others.map((def) => (
-                  <div key={def.id} data-card={def.id} className={cn("min-w-0", def.wide && "md:col-span-2")}>
-                    <BoardCardOf
-                      def={def}
-                      sales={data.sales}
-                      board={data.board}
-                      currentLabel={periodLabel(data.sales.range, Boolean(years))}
-                      previousLabel={data.sales.previousRange ? periodLabel(data.sales.previousRange, Boolean(years)) : t.comparison}
-                      link={link}
-                    />
+            {parts.length === 0 && <p className="rounded-xl border border-dashed border-line px-4 py-10 text-center text-sm text-ink-soft">{t.empty}</p>}
+            {parts.map((part, index) => (
+              <Part key={part.id ?? "top"} part={part} empty={t.nothing}>
+                {part.numbers.length > 0 && (
+                  <div className="grid grid-cols-2 gap-[var(--bento-gap,1rem)] lg:grid-cols-4">
+                    {part.numbers.map((def) => (
+                      <BoardNumber key={def.id} def={def} sales={data.sales} link={link} />
+                    ))}
                   </div>
-                ))}
-              </div>
-            )}
+                )}
+                {index === 0 && targetsCard}
+                {part.cards.length > 0 && (
+                  <div className="grid grid-flow-dense gap-[var(--bento-gap,1rem)] md:grid-cols-2 lg:grid-cols-3">
+                    {part.cards.map((def) => {
+                      const props = {
+                        sales: data.sales,
+                        currentLabel: periodLabel(data.sales.range, Boolean(years)),
+                        previousLabel: data.sales.previousRange ? periodLabel(data.sales.previousRange, Boolean(years)) : t.comparison,
+                        link,
+                        notes: timeline.entries,
+                      };
+                      return (
+                        <div key={def.id} data-card={def.id} className={cn("min-w-0", COLUMNS[sizeOf(def, sizes)])}>
+                          {def.report || def.list ? (
+                            <SavedCard def={def} workspaceId={workspaceId} range={range} explore={explore} {...props} />
+                          ) : (
+                            <BoardCardOf def={def} board={data.board} {...props} />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </Part>
+            ))}
+            {parts.length === 0 && targetsCard}
           </div>
         )}
       </DataState>
 
       {customizing && answer && (
-        <ShortcutRowEditor
-          open
-          onOpenChange={setCustomizing}
-          answer={answer}
-          catalog={BOARD_ENTRIES}
-          groups={BOARD_CATEGORIES}
-          idPrefix="analytics-board"
-          words={EDITOR_WORDS}
-          refresh={refreshRow}
-          save={(ids) => saveAnalyticsBoard(workspaceId, ids)}
-          reset={() => resetAnalyticsBoard(workspaceId)}
-          onSaved={(saved) => seedAnalyticsBoard(workspaceId, saved)}
-        />
+        <BoardEditor workspaceId={workspaceId} answer={answer} permissions={permissions} onClose={() => setCustomizing(false)} />
       )}
       {editingTargets && targets && (
         <TargetsDialog workspaceId={workspaceId} targets={targets} onClose={() => setEditingTargets(false)} onSaved={setTargets} />
@@ -275,4 +305,54 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
     </div>
   );
   return full ? createPortal(view, overlayTarget()) : view;
+}
+
+const CLOSED_KEY = "zimos.analytics.closedSections";
+function readClosed(): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? "[]");
+    return Array.isArray(value) ? value.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The cards under one heading, which folds them away on this device. Those before the first heading have none. */
+function Part({ part, empty, children }: { part: BoardPart; empty: string; children: ReactNode }) {
+  const id = useId();
+  const [closed, setClosed] = useState(() => part.id !== null && readClosed().includes(part.id));
+  if (part.id === null) return <>{children}</>;
+
+  function toggle() {
+    setClosed(!closed);
+    try {
+      const others = readClosed().filter((other) => other !== part.id);
+      localStorage.setItem(CLOSED_KEY, JSON.stringify(closed ? others : [...others, part.id]));
+    } catch {
+      // Private mode: for this visit only.
+    }
+  }
+
+  return (
+    <section aria-labelledby={id} className="space-y-[var(--bento-gap,1rem)] pt-2">
+      <h2>
+        <button
+          id={id}
+          type="button"
+          aria-expanded={!closed}
+          onClick={toggle}
+          className="-ms-1 flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-1 text-base font-semibold text-ink hover:text-primary focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11"
+        >
+          <IconCaretDown className={cn("size-4 text-ink-soft transition-transform motion-reduce:transition-none", closed && "-rotate-90 rtl:rotate-90")} aria-hidden />
+          <bdi>{part.name}</bdi>
+        </button>
+      </h2>
+      {!closed &&
+        (part.numbers.length + part.cards.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-line px-4 py-6 text-center text-sm text-ink-soft">{empty}</p>
+        ) : (
+          children
+        ))}
+    </section>
+  );
 }
