@@ -178,10 +178,10 @@ describe("the board's sections, widths and saved reports", () => {
   });
 });
 
-describe("the insights over the board", () => {
+describe("the insights under the board", () => {
   const INSIGHTS = { range: RANGE, currency: "EGP", insights: [{ key: "abandoned_uncontacted", tone: "warn", params: { count: 3, value: 50_000 } }] };
 
-  it("stand before the numbers, and leave when hidden", async () => {
+  it("stand after the numbers, and leave when hidden", async () => {
     const calls = serve({ money: { currency: "USD", rate: 50 } }, {
       "GET /analytics/reports/insights": { insights: INSIGHTS },
       "PUT /analytics/reports/board-look": { layout: layout({ insights: false }) },
@@ -189,7 +189,7 @@ describe("the insights over the board", () => {
     const { user } = renderWithProviders(<ReportsPage />, { route: "/analytics" });
     const insights = await screen.findByRole("region", { name: "What the numbers say" });
     const number = await screen.findByRole("link", { name: /Gross sales.+/ });
-    expect(insights.compareDocumentPosition(number) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(insights.compareDocumentPosition(number) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     // 500 pounds at 50 the dollar, in the words too.
     await waitFor(() => expect(insights).toHaveTextContent("$10"));
     await user.click(within(insights).getByRole("button", { name: "Hide" }));
