@@ -778,10 +778,10 @@ html {
   }
   /* A button drawn at a finger's 44px is the same 38px as the others under a mouse.
      The wide ones (one action across a card) stay big. */
-  .glass-app main :where([data-slot="button"], a[class*="px-"], button[class*="px-"]):where([class~="h-11"], [class~="h-10"]):not([class~="w-full"], [class~="flex-1"]) {
+  .glass-app main :where([data-slot="button"], [class~="group/button"], a[class*="px-"], button[class*="px-"]):where([class~="h-11"], [class~="h-10"]):not([class~="w-full"], [class~="flex-1"]) {
     height: 2.375rem;
   }
-  .glass-app main :where([data-slot="button"], a[class~="inline-flex"][class*="px-"], button[class~="inline-flex"][class*="px-"]):where([class~="min-h-11"]):not([class~="w-full"], [class~="flex-1"]) {
+  .glass-app main :where([data-slot="button"], [class~="group/button"], a[class~="inline-flex"][class*="px-"], button[class~="inline-flex"][class*="px-"]):where([class~="min-h-11"]):not([class~="w-full"], [class~="flex-1"]) {
     min-height: 2.375rem;
   }
   .glass-app main [data-slot="button"]:not([class*="text-"]:not([class~="text-sm"])) {
