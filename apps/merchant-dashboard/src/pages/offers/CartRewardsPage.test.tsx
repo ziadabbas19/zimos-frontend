@@ -64,6 +64,7 @@ describe("the checks the form makes before saving (the server's own)", () => {
       enabled: true,
       allowCouponStacking: false,
       allowFreeShippingStacking: false,
+      allowBundleStacking: true,
       tiers: [
         { thresholdAmount: 50000, type: "free_shipping", label: null, icon: null },
         { thresholdAmount: 100000, type: "percent", value: 5, label: null, icon: null },
@@ -106,6 +107,7 @@ describe("the page", () => {
       enabled: true,
       allowCouponStacking: false,
       allowFreeShippingStacking: false,
+      allowBundleStacking: true,
       tiers: [
         { thresholdAmount: 50000, type: "free_shipping", label: null, icon: null },
         { thresholdAmount: 100000, type: "percent", value: 5, label: null, icon: null },

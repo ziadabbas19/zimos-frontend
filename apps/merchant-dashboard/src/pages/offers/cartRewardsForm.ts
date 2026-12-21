@@ -32,6 +32,7 @@ export interface Draft {
   enabled: boolean;
   allowCouponStacking: boolean;
   allowFreeShippingStacking: boolean;
+  allowBundleStacking: boolean;
   tiers: TierDraft[];
   /**
    * The bar's look: the store's theme (`inherit`) or the merchant's (`custom`).
@@ -49,6 +50,7 @@ export function draftOf(settings: CartRewardsSettings): Draft {
     enabled: settings.enabled,
     allowCouponStacking: settings.allowCouponStacking,
     allowFreeShippingStacking: settings.allowFreeShippingStacking ?? false,
+    allowBundleStacking: settings.allowBundleStacking ?? true,
     tiers: settings.tiers.map((tier) => ({
       key: newKey(),
       type: tier.type,
@@ -73,6 +75,7 @@ export function payloadOf(draft: Draft): CartRewardsSettingsPayload {
     enabled: draft.enabled,
     allowCouponStacking: draft.allowCouponStacking,
     allowFreeShippingStacking: draft.allowFreeShippingStacking,
+    allowBundleStacking: draft.allowBundleStacking,
     tiers: draft.tiers.map((tier) => ({
       thresholdAmount: majorToMinor(tier.threshold),
       type: tier.type,
