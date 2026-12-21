@@ -71,7 +71,7 @@ const hiddenKey = (workspaceId: string) => `zimos.setupGuide.hidden.${workspaceI
  * what the store really has. It leaves on its own once every required step is
  * done, and can be hidden before that.
  */
-export function SetupGuideCard() {
+export function SetupGuideCard({ className }: { className?: string }) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const guide = useAsync(() => dashboardSetupGuide(apiClient, workspaceId), [workspaceId]);
@@ -89,6 +89,8 @@ export function SetupGuideCard() {
   const { completed, total, percent } = guide.data;
   // The own-domain step (optional) only while merchant domains are switched on.
   const steps = guide.data.steps.filter((step) => CUSTOM_DOMAINS_ENABLED || step.key !== "domain");
+  // The one to do now: the first required step still open. It is the lit one.
+  const next = steps.find((step) => !step.done && !step.optional)?.key;
 
   function hide() {
     setHidden(true);
@@ -100,7 +102,7 @@ export function SetupGuideCard() {
   }
 
   return (
-    <Card className="mb-8 gap-0 p-5">
+    <Card className={cn("gap-0 p-5", className)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold text-ink">{t.title}</h2>
@@ -129,7 +131,8 @@ export function SetupGuideCard() {
               to={STEP_LINK[step.key]}
               className={cn(
                 "flex h-full items-start gap-3 rounded-[0.5rem] border border-line p-3 transition-colors hover:border-primary/40",
-                step.done && "bg-paper"
+                step.done && "bg-paper",
+                step.key === next && "border-primary/40 bg-primary-soft"
               )}
             >
               {step.done ? (
@@ -137,13 +140,16 @@ export function SetupGuideCard() {
               ) : (
                 <Circle className="mt-0.5 size-5 shrink-0 text-ink-soft" aria-hidden />
               )}
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className={cn("block text-sm font-medium text-ink", step.done && "text-ink-soft line-through")}>
                   {t[step.key]}
                   {step.optional && <span className="ms-2 text-xs font-normal text-ink-soft no-underline">({t.optional})</span>}
                 </span>
                 {!step.done && <span className="mt-0.5 block text-xs text-ink-soft">{t[`${step.key}Hint`]}</span>}
               </span>
+              {step.key === next && (
+                <span className="shrink-0 self-center rounded-[var(--radius)] bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t.go}</span>
+              )}
             </Link>
           </li>
         ))}

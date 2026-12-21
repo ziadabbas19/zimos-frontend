@@ -210,4 +210,21 @@ describe("DashboardHomePage", () => {
     // The overview itself still waits for the summary.
     expect(screen.queryByText("Get your store ready")).not.toBeInTheDocument();
   });
+
+  it("opens a store with no orders yet on its next step, above the work that waits", async () => {
+    const quiet = summary(0);
+    quiet.orders.placed = 0;
+    api.getAnalyticsSummary.mockResolvedValue(quiet);
+    api.getConfirmationQueueCounts.mockResolvedValue(queue);
+    api.listOrders.mockResolvedValue({ orders: [], nextCursor: null });
+    serveRequests();
+
+    renderWithProviders(<DashboardHomePage />, { route: "/" });
+
+    expect(await screen.findByText("Get your store ready")).toBeInTheDocument();
+    // Only the first step still open is lit.
+    expect(screen.getAllByText("Set up")).toHaveLength(1);
+    expect(screen.getByText("Set up").closest("a")).toHaveAttribute("href", "/website");
+    expect(screen.getAllByText("Get your store ready")).toHaveLength(1);
+  });
 });

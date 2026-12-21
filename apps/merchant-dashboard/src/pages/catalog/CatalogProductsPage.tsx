@@ -14,6 +14,8 @@ import { primaryImage } from "@/lib/media";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
+import { EmptyState } from "@/components/EmptyState";
+import { IconProducts } from "@/components/icons";
 import { DataTable, type Column } from "@/components/DataTable";
 import { ListSkeleton } from "@/components/list";
 import { FilterTabs } from "@/components/FilterTabs";
@@ -51,7 +53,9 @@ const STRINGS = {
     gridView: "Grid view",
     manageCollections: "Manage collections →",
     insights: "What your shoppers are telling you",
-    emptyAll: "No products yet. Create your first one.",
+    emptyAll: "No products yet",
+    emptyAllHint: "A name, a price and a photo are enough to start. Moving from another store? Import them from a file.",
+    addFirst: "Add your first product",
     emptyActive: "No active products.",
     emptyDraft: "No draft products.",
     emptyArchived: "No archived products. Products you archive show up here.",
@@ -91,7 +95,9 @@ const STRINGS = {
     gridView: "عرض الشبكة",
     manageCollections: "إدارة المجموعات ←",
     insights: "ما يخبرك به عملاؤك",
-    emptyAll: "لا توجد منتجات بعد. أنشئ أول منتج.",
+    emptyAll: "لا توجد منتجات بعد",
+    emptyAllHint: "اسم وسعر وصورة يكفون للبداية. تنتقل من متجر آخر؟ استوردها من ملف.",
+    addFirst: "أضف أول منتج",
     emptyActive: "لا توجد منتجات نشطة.",
     emptyDraft: "لا توجد منتجات في المسودة.",
     emptyArchived: "لا توجد منتجات مؤرشفة. المنتجات التي تؤرشفها تظهر هنا.",
@@ -206,6 +212,9 @@ export function CatalogProductsPage() {
   );
 
   const filtered = list.items;
+  const narrowedByFilter = Object.keys(filters.params).length > 0;
+  // Nothing in the store at all, not a tab or a filter that holds nothing.
+  const firstProduct = tab === "all" && !narrowedByFilter && !list.loading && !list.error && filtered.length === 0;
 
   async function restore(product: Product) {
     if (restoring.has(product.id)) return;
@@ -363,7 +372,7 @@ export function CatalogProductsPage() {
         hasMore={list.hasMore}
         filters={listFilters}
         filtersKey={listKey}
-        narrowed={tab !== "all" || Object.keys(filters.params).length > 0}
+        narrowed={tab !== "all" || narrowedByFilter}
         archivedTab={tab === "archived"}
       />
 
@@ -371,11 +380,26 @@ export function CatalogProductsPage() {
         skeleton={view === "list" ? <ListSkeleton /> : undefined}
         loading={list.loading}
         error={list.items.length ? null : list.error}
-        empty={filtered.length === 0}
-        emptyMessage={list.items.length === 0 ? emptyByTab[tab] : t.emptyFilter}
+        empty={filtered.length === 0 && !firstProduct}
+        emptyMessage={narrowedByFilter ? t.emptyFilter : emptyByTab[tab]}
         onRetry={list.reload}
       >
-        {view === "list" ? <ProductTable {...rowProps} /> : <ProductGrid {...rowProps} />}
+        {firstProduct ? (
+          <EmptyState
+            icon={<IconProducts aria-hidden />}
+            title={t.emptyAll}
+            description={t.emptyAllHint}
+            action={
+              <Button asChild>
+                <Link to="/catalog/new">{t.addFirst}</Link>
+              </Button>
+            }
+          />
+        ) : view === "list" ? (
+          <ProductTable {...rowProps} />
+        ) : (
+          <ProductGrid {...rowProps} />
+        )}
         <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
       </DataState>
 
