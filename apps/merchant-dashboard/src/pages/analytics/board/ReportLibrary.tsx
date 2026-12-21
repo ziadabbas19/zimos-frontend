@@ -1,25 +1,56 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Input } from "@store-builder/ui";
-import { IconSearch } from "@/components/icons";
+import { IconChart, IconSearch } from "@/components/icons";
 import { ReportLinks, type ReportLinkItem } from "@/components/report";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { STORE_REPORTS_ENABLED } from "@/lib/features";
+import { hasPermission } from "@/lib/permissions";
+import { useReportPins } from "@/lib/reportPins";
+import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { NAV_GROUPS, NAV_LABELS, isNavItemVisible } from "@/lib/navigation";
 import { matchScore } from "@/lib/search/match";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { STORE_REPORT_ROUTES, STORE_REPORT_STRINGS, storeReportPath } from "../storeReports/storeReportStrings";
-import { EXPLORE_PATH, withRange } from "./boardMetrics";
+import { EXPLORE_PATH, exploreLink, withRange, type BoardMetric, type ExploreBy } from "./boardMetrics";
+import { exploreTitle } from "./boardWords";
 import { BOARD_CATALOG, BOARD_CATEGORIES, isNumber } from "./cardCatalog";
+import { LIST_PATH, LIST_REPORTS, type ListCategory } from "./listReports";
+import { PinButton } from "./PinButton";
 
 const STRINGS = {
-  en: { search: "Search reports", none: "No report matches your search.", pages: "Report pages", accounts: "Accounts and stock" },
-  ar: { search: "ابحث في التقارير", none: "لا يوجد تقرير يطابق بحثك.", pages: "صفحات التقارير", accounts: "الحسابات والمخزون" },
+  en: { search: "Search reports", none: "No report matches your search.", pages: "Report pages", accounts: "Accounts and stock", finance: "Money", pinned: "Pinned" },
+  ar: { search: "ابحث في التقارير", none: "لا يوجد تقرير يطابق بحثك.", pages: "صفحات التقارير", accounts: "الحسابات والمخزون", finance: "الأموال", pinned: "المثبتة" },
 } satisfies Messages;
 
 interface Listed extends ReportLinkItem {
+  /** What a pin keeps. */
+  id: string;
   titles: string[];
 }
+
+/** Reports of the explorer worth their own name in the list, beside those the board's cards open. */
+const EXPLORED: Array<[ListCategory, BoardMetric, ExploreBy]> = [
+  ["sales", "grossSales", "time"],
+  ["sales", "deliveredSales", "time"],
+  ["sales", "discounts", "product"],
+  ["sales", "units", "product"],
+  ["sales", "averageOrderValue", "channel"],
+  ["behaviour", "conversionRate", "device"],
+  ["behaviour", "conversionRate", "landing"],
+  ["acquisition", "conversionRate", "source"],
+  ["acquisition", "sessions", "source"],
+  ["customers", "returningCustomerRate", "time"],
+  ["orders", "orders", "time"],
+  ["orders", "ordersFulfilled", "time"],
+  ["orders", "orders", "stage"],
+  ["orders", "orders", "governorate"],
+  ["orders", "orders", "payment"],
+  ["orders", "deliveryRate", "carrier"],
+  ["orders", "deliveryRate", "governorate"],
+  ["orders", "returnRate", "product"],
+  ["orders", "returnRate", "governorate"],
+];
 
 /** Every report by subject, with one search over all of them: the board's own, the analytics pages and the store reports. */
 export function ReportLibrary() {
@@ -28,26 +59,47 @@ export function ReportLibrary() {
   const { currentWorkspace } = useWorkspace();
   const [params] = useSearchParams();
   const [query, setQuery] = useState("");
+  const pins = useReportPins(useWorkspaceId());
 
-  const groups: Array<{ title: string; items: Listed[] }> = BOARD_CATEGORIES.order.map((category) => ({
-    title: BOARD_CATEGORIES.labels[locale][category],
-    items: BOARD_CATALOG.filter((def) => !isNumber(def) && def.category === category && def.to).map((def) => ({
-      to: withRange(def.to!, params),
+  const listsOf = (category: ListCategory): Listed[] =>
+    LIST_REPORTS.filter((def) => def.category === category && (!def.needs || hasPermission(currentWorkspace?.permissions, def.needs))).map((def) => ({
+      id: def.id,
+      to: withRange(`${LIST_PATH}/${def.id}`, params),
       icon: def.icon,
       title: def.title[locale],
       titles: [def.title.en, def.title.ar],
-    })),
-  }));
+    }));
+  const groups: Array<{ title: string; items: Listed[] }> = BOARD_CATEGORIES.order
+    .filter((category) => category !== "numbers")
+    .map((category) => {
+      const cards = BOARD_CATALOG.filter((def) => !isNumber(def) && def.category === category && def.to);
+      return {
+        title: BOARD_CATEGORIES.labels[locale][category],
+        items: [
+          ...cards.map((def) => ({ id: def.id, to: withRange(def.to!, params), icon: def.icon, title: def.title[locale], titles: [def.title.en, def.title.ar] })),
+          ...EXPLORED.filter(([group, metric, by]) => group === category && !cards.some((def) => def.to === exploreLink(metric, by))).map(([, metric, by]) => ({
+            id: `${metric}:${by}`,
+            to: withRange(exploreLink(metric, by), params),
+            icon: IconChart,
+            title: exploreTitle(locale, metric, by),
+            titles: [exploreTitle("en", metric, by), exploreTitle("ar", metric, by)],
+          })),
+          ...listsOf(category),
+        ],
+      };
+    });
+  groups.splice(1, 0, { title: t.finance, items: listsOf("finance") });
   groups.push({
     title: t.pages,
     items: (NAV_GROUPS.find((group) => group.id === "analytics")?.items ?? [])
       .filter((item) => item.to !== EXPLORE_PATH && isNavItemVisible(item, currentWorkspace?.permissions))
-      .map((item) => ({ to: item.to, icon: item.icon, title: NAV_LABELS[locale][item.key], titles: [NAV_LABELS.en[item.key], NAV_LABELS.ar[item.key]] })),
+      .map((item) => ({ id: item.to, to: item.to, icon: item.icon, title: NAV_LABELS[locale][item.key], titles: [NAV_LABELS.en[item.key], NAV_LABELS.ar[item.key]] })),
   });
   if (STORE_REPORTS_ENABLED) {
     groups.push({
       title: t.accounts,
       items: STORE_REPORT_ROUTES.map(({ slug, key }) => ({
+        id: storeReportPath(slug),
         to: storeReportPath(slug),
         title: STORE_REPORT_STRINGS[locale][key],
         titles: [STORE_REPORT_STRINGS.en[key], STORE_REPORT_STRINGS.ar[key]],
@@ -56,7 +108,11 @@ export function ReportLibrary() {
   }
 
   const searching = query.trim() !== "";
-  const shown = groups
+  // A pinned report keeps its place below as well: that is where it is looked for by subject.
+  const all = new Map(groups.flatMap((group) => group.items).map((item) => [item.id, item]));
+  const pinned = { title: t.pinned, items: (pins ?? []).flatMap((id) => all.get(id) ?? []) };
+  const pin = (item: Listed): Listed & { action: ReactNode } => ({ ...item, action: <PinButton id={item.id} title={item.title} /> });
+  const shown = [...(searching ? [] : [pinned]), ...groups]
     .map((group) => ({ ...group, items: searching ? group.items.filter((item) => matchScore(query, { titles: item.titles }) > 0) : group.items }))
     .filter((group) => group.items.length > 0);
 
@@ -73,7 +129,7 @@ export function ReportLibrary() {
       ) : (
         <div className="grid min-w-0 items-start gap-x-4 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((group) => (
-            <ReportLinks key={group.title} title={group.title} items={group.items} />
+            <ReportLinks key={group.title} title={group.title} items={group.items.map(pin)} />
           ))}
         </div>
       )}
