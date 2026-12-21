@@ -67,6 +67,11 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
   report("sales_by_variant", "sales", IconProducts, "Sales by product and its variant", "المبيعات حسب المنتج ومقاسه ولونه"),
   report("sales_by_city", "sales", IconMap, "Sales by city", "المبيعات حسب المدينة"),
   report("sales_by_weekday", "sales", IconClock, "Sales by day of the week", "المبيعات حسب يوم الأسبوع"),
+  report("sales_by_kind", "sales", IconPercent, "Sales in bundles, offers and on their own", "المبيعات ضمن باقات وعروض أو بدونها"),
+  report("sales_by_bundle", "sales", IconBoxes, "Sales by bundle and offer", "المبيعات حسب الباقة والعرض"),
+  report("reversals_over_time", "sales", IconReturns, "Returned sales over time", "المبيعات المرتجعة على مدار الفترة", {
+    note: ["On the day the order was placed. The rate is of the orders that were shipped.", "في يوم تقديم الطلب. النسبة من الطلبات التي شُحنت."],
+  }),
   report("discount_codes", "sales", IconPercent, "Sales by discount code", "المبيعات حسب كود الخصم"),
 
   report("visits_over_time", "behaviour", IconActivity, "Visitors and bounce rate over time", "الزوار ومعدل الارتداد على مدار الفترة", {
@@ -78,6 +83,7 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
   report("searches", "behaviour", IconSearch, "What shoppers search for", "كلمات البحث داخل المتجر", {
     note: ["Each visit counts once for each thing it searched.", "تُحسب كل زيارة مرة واحدة لكل كلمة بحثت عنها."],
   }),
+  report("searches_over_time", "behaviour", IconSearch, "Searches and their orders over time", "البحث والطلبات الناتجة عنه على مدار الفترة"),
   report("empty_searches", "behaviour", IconSearch, "Searches that found nothing", "عمليات بحث بلا نتائج", {
     note: [
       "What shoppers asked for and your store does not show. A search that found products the last time is left out.",
@@ -87,9 +93,17 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
   report("visits_by_browser", "behaviour", IconActivity, "Visits by browser", "الزيارات حسب المتصفح"),
   report("speed_over_time", "behaviour", IconClock, "Store speed over time", "سرعة المتجر على مدار الفترة", { note: SPEED }),
   report("speed_by_page", "behaviour", IconClock, "Store speed by page", "سرعة المتجر حسب الصفحة", { note: SPEED }),
+  report("speed_by_page_type", "behaviour", IconClock, "Store speed by kind of page", "سرعة المتجر حسب نوع الصفحة", { note: SPEED }),
   report("speed_by_device", "behaviour", IconClock, "Store speed by device", "سرعة المتجر حسب الجهاز", { note: SPEED }),
 
   report("visits_by_campaign", "acquisition", IconChart, "Visits and sales by campaign", "الزيارات والمبيعات حسب الحملة"),
+  report("items_by_source", "acquisition", IconProducts, "Products sold by source", "المنتجات المباعة حسب المصدر"),
+  report("channel_paths", "acquisition", IconMilestone, "The way buyers came, visit by visit", "مسار العملاء قبل الشراء", {
+    note: [
+      "Every source a buyer came from in the 90 days before the order, first to last.",
+      "كل مصدر جاء منه العميل خلال 90 يومًا قبل الطلب، من الأول إلى الأخير.",
+    ],
+  }),
   report("path_to_purchase", "acquisition", IconMilestone, "Visits and days before an order", "الزيارات والأيام قبل الشراء", {
     note: [
       "By where the buyer first came from, in the 90 days before the order. Half of the orders took less, half took more.",
@@ -100,17 +114,24 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
   report("new_customers_over_time", "customers", IconUserAdd, "New and returning customers over time", "العملاء الجدد والعائدون على مدار الفترة"),
   report("customers_by_place", "customers", IconMap, "Customers by governorate", "العملاء حسب المحافظة"),
   report("one_time_customers", "customers", IconCustomers, "Customers who bought once", "عملاء اشتروا مرة واحدة", { needs: "customers.view", note: BUYERS }),
+  report("referrals", "customers", IconUserAdd, "Sales from customer referrals", "المبيعات من ترشيحات العملاء", { needs: "customers.view" }),
   report("returning_customers", "customers", IconCustomers, "Customers who came back", "عملاء عادوا للشراء", { needs: "customers.view", note: BUYERS }),
 
   report("profit_by_product", "finance", IconCash, "Gross profit by product", "مجمل الربح حسب المنتج", { needs: "financial_reports.view", note: COST }),
   report("profit_by_variant", "finance", IconCash, "Gross profit by size and colour", "مجمل الربح حسب المقاس واللون", { needs: "financial_reports.view", note: COST }),
   report("profit_by_order", "finance", IconCash, "Gross profit by order", "مجمل الربح حسب الطلب", { needs: "financial_reports.view", note: COST }),
   report("payments_by_provider", "finance", IconWallet, "Online payments by provider", "المدفوعات الإلكترونية حسب بوابة الدفع", { needs: "financial_reports.view" }),
+  report("payments_over_time", "finance", IconWallet, "Online payments over time", "المدفوعات الإلكترونية على مدار الفترة", {
+    needs: "financial_reports.view",
+    note: ["Net is what was paid, less what was refunded in the same dates.", "الصافي هو المدفوع ناقص ما رُدّ للعملاء في الفترة نفسها."],
+  }),
+  report("payments_by_order", "finance", IconReceipt, "Online payments by order", "المدفوعات الإلكترونية حسب الطلب", { needs: "financial_reports.view" }),
   report("refunds_over_time", "finance", IconReturns, "Refunds over time", "المبالغ المستردة على مدار الفترة", {
     needs: "financial_reports.view",
     note: ["On the day the money went back, whenever the order was placed.", "في يوم رد المبلغ، أيًا كان تاريخ الطلب."],
   }),
   report("gift_card_balance", "finance", IconWallet, "Outstanding gift card balance", "أرصدة بطاقات الهدايا", { needs: "financial_reports.view" }),
+  report("store_credit_changes", "finance", IconWallet, "Store credit changes", "حركات رصيد المتجر", { needs: "customers.view" }),
   report("store_credit_balance", "finance", IconWallet, "Outstanding store credit", "أرصدة المتجر لدى العملاء", { needs: "customers.view" }),
 
   report("items_over_time", "orders", IconProducts, "Items ordered over time", "القطع المطلوبة على مدار الفترة"),
@@ -132,6 +153,10 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
       "من استلام شركة الشحن حتى العميل. نصف الشحنات أسرع من المدة الأولى، وتسع من كل عشر لم تتجاوز الثانية.",
     ],
   }),
+  report("waybills_over_time", "orders", IconShipping, "Shipments with a waybill number", "الشحنات التي لها رقم بوليصة"),
+  report("risk_over_time", "orders", IconOrders, "High-risk orders over time", "الطلبات عالية الخطورة على مدار الفترة", {
+    note: ["Accepted: orders that were not cancelled or rejected, whatever their risk.", "المقبولة: الطلبات التي لم تُلغَ ولم تُرفض، أيًا كانت خطورتها."],
+  }),
   report("risk_levels", "orders", IconOrders, "Orders by risk level", "الطلبات حسب درجة الخطورة"),
   report("cancel_reasons", "orders", IconReturns, "Why orders are cancelled", "أسباب إلغاء الطلبات"),
 
@@ -141,6 +166,7 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
       "أ (A): المنتجات التي تصنع أول 80% من مبيعاتك. ب (B): الـ15% التالية. ج (C): الباقي.",
     ],
   }),
+  report("units_by_day", "stock", IconBoxes, "Units sold each day by product", "القطع المباعة يوميًا حسب المنتج"),
   report("stock_cover", "stock", IconBoxes, "Days of stock left", "أيام المخزون المتبقية", {
     note: ["If each product keeps selling at the pace of these dates.", "إذا استمر بيع كل منتج بنفس معدل هذه الفترة."],
   }),
