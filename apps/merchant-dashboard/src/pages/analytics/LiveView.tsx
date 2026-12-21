@@ -5,7 +5,7 @@ import { Button, Card, cn } from "@store-builder/ui";
 import { funnelsList, liveStreamUrl, type LiveBlock, type LiveSnapshot, type LiveStreamEvent } from "@store-builder/api-client";
 import { apiBaseUrl, apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, placeName } from "@/lib/format";
 import { formatCount } from "@/lib/analytics";
 import { Select } from "@/components/Select";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -122,6 +122,7 @@ export function LivePanel({
   funnelId,
   onFunnelChange,
   fullscreenTarget,
+  children,
 }: {
   workspaceId: string;
   live: LiveBlock | null;
@@ -130,6 +131,8 @@ export function LivePanel({
   onFunnelChange: (funnelId: string) => void;
   /** The element the full-screen button expands. */
   fullscreenTarget: React.RefObject<HTMLElement | null>;
+  /** Drawn between today's numbers and the lists. */
+  children?: React.ReactNode;
 }) {
   const t = useT(STRINGS);
   const funnels = useAsync(() => funnelsList(apiClient, workspaceId).catch(() => []), [workspaceId]);
@@ -199,6 +202,8 @@ export function LivePanel({
             <Today icon={<Wallet />} label={t.salesToday} value={formatMoney(live.today.sales, live.currency)} />
           </div>
 
+          {children}
+
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="gap-0 p-4">
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
@@ -216,7 +221,7 @@ export function LivePanel({
                     <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                       <span className="min-w-0 truncate text-ink" dir="auto">
                         {fmt(t.checkout, { items: c.items, amount: formatMoney(c.subtotalAmount, c.currency) })}
-                        {c.governorate ? ` · ${c.governorate}` : ""}
+                        {c.governorate ? ` · ${placeName(c.governorate)}` : ""}
                         {c.source === "funnel" ? ` · ${t.funnel}` : ""}
                       </span>
                       <span className="tabular-nums shrink-0 text-xs text-ink-soft">{ago(c.lastActivityAt)}</span>
@@ -241,7 +246,7 @@ export function LivePanel({
                         <bdi dir="ltr" className="font-medium">
                           {p.orderNumber}
                         </bdi>
-                        {p.governorate ? ` · ${p.governorate}` : ""}
+                        {p.governorate ? ` · ${placeName(p.governorate)}` : ""}
                         {p.inFunnel ? ` · ${t.funnel}` : ""}
                       </Link>
                       <span className="shrink-0 text-end">

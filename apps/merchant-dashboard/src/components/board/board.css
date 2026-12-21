@@ -44,6 +44,12 @@
   --plot-surface: color-mix(in srgb, var(--brand) 45%, #050a1c);
 }
 
+/* The live globe on that card: visits in the brand's cyan, orders in a colour nothing else on it has. */
+.board-globe {
+  --globe-visit: #5ce1ff;
+  --globe-order: #ffc24b;
+}
+
 @keyframes board-draw {
   from {
     stroke-dashoffset: 1;
