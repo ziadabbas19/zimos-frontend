@@ -251,8 +251,6 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
         </Button>
       </div>
 
-      {(answer?.insights ?? true) && <Insights workspaceId={workspaceId} range={range} money={money} onHide={answer ? () => void setInsights(false) : undefined} />}
-
       <DataState loading={loading && !data} error={error} onRetry={reload}>
         {data && (
           <div aria-busy={loading} className={cn("space-y-[var(--bento-gap,1rem)] transition-opacity", loading && "opacity-60")}>
@@ -295,6 +293,9 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
           </div>
         )}
       </DataState>
+
+      {/* After the cards: the page opens on the numbers themselves. */}
+      {(answer?.insights ?? true) && <Insights workspaceId={workspaceId} range={range} money={money} onHide={answer ? () => void setInsights(false) : undefined} />}
 
       {customizing && answer && (
         <BoardEditor workspaceId={workspaceId} answer={answer} permissions={permissions} onClose={() => setCustomizing(false)} />
