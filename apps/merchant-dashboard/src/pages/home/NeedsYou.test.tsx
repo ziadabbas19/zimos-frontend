@@ -37,6 +37,15 @@ describe("NeedsYou", () => {
     expect(within(panel).queryByText("Unread messages")).not.toBeInTheDocument();
   });
 
+  it("says in one line that nothing waits, rather than four zeros", async () => {
+    api.getConfirmationQueueCounts.mockResolvedValue(fake({ pendingDue: 0 }));
+    api.getOrderPipeline.mockResolvedValue(fake({ stages: { ready_to_ship: 0 } }));
+    api.request.mockResolvedValue({ counts: { unread: 0, pending: 0 } } as never);
+    open("ws_needs_3");
+    expect(await screen.findByText(/All caught up/)).toBeInTheDocument();
+    expect(screen.queryByText("Orders to confirm")).not.toBeInTheDocument();
+  });
+
   it("is not there for a role that may read none of the counts", async () => {
     const refused = new Error("403");
     api.getConfirmationQueueCounts.mockRejectedValue(refused);

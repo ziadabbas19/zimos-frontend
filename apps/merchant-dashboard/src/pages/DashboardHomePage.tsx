@@ -19,6 +19,9 @@ import { NeedsYou } from "@/pages/home/NeedsYou";
 import { HOME_RANGE, StoreOverview } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SiteAnalytics } from "@/pages/home/SiteAnalytics";
+import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
+import { StoreHealth } from "@/pages/home/StoreHealth";
+import { Today } from "@/pages/home/today/Today";
 import { QuickActions } from "@/pages/home/QuickActions";
 import { LockedOrdersBanner } from "@/components/OrdersLock";
 import { PushPrompt } from "@/components/push/PushPrompt";
@@ -115,8 +118,9 @@ const TONES = {
 } as const;
 
 /**
- * The store at a glance: what waits for the merchant (NeedsYou), then, with
- * analytics.view, the chart and the numbers that matter most to any store
+ * The store at a glance, in the order a merchant asks: can shoppers buy
+ * (StoreHealth), what waits (NeedsYou, SoldOutSellers), is today an ordinary
+ * day (Today), the shortcuts, then, with analytics.view, the period
  * (StoreOverview), recent orders and the visits. Without it — a role that can't read analytics, or a
  * custom role the server refuses — it falls back to the order roll-up this
  * page always showed. The confirmation queue count comes from the queue itself
@@ -200,10 +204,14 @@ export function DashboardHomePage() {
       </h1>
       {/* A store with no orders yet has steps to take before work that waits or numbers to read. */}
       {starting && <SetupGuideCard className="mt-4" />}
-      {/* The work first, then the numbers, then the shortcuts: what waits costs orders. */}
+      {/* In the order a merchant asks: can shoppers buy, what is lost by waiting, is today ordinary, and only then the period. */}
+      {analytics && <StoreHealth className="mt-2" />}
       <NeedsYou className="mt-4" />
+      {analytics && !starting && <SoldOutSellers className="mt-3" />}
       {/* Orders whose customer details are hidden until the store renews or tops up. */}
       <LockedOrdersBanner className="mt-6" />
+      {analytics && !starting && <Today className="mt-6" />}
+      <QuickActions awaiting={queue.data ?? null} />
 
       <div className="mt-6">
         {loading ? (
@@ -249,8 +257,6 @@ export function DashboardHomePage() {
           </>
         ) : null}
       </div>
-
-      <QuickActions awaiting={queue.data ?? null} />
 
       {analyticsAllowed && (
         <div className="mt-8">
