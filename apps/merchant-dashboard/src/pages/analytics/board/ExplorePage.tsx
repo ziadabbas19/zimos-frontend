@@ -11,19 +11,19 @@ import { apiClient } from "@/lib/apiClient";
 import { formatWindow } from "@/lib/analytics";
 import { formatBucket, rangeKey, reportQuery, useReport, useReportRange, type ReportRange } from "@/lib/reportRange";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { DateRangeControl } from "../reports/DateRangeControl";
 import { changePercent } from "../reports/parts";
-import { EXPLORE_BY, METRICS_BY, changeOf, formatMetric, formatMetricAxis, isInverted, numberOf, seriesPoints, withRange, type BoardMetric, type ExploreBy } from "./boardMetrics";
-import { BOARD_WORDS, useRowName } from "./boardWords";
+import { EXPLORE_BY, METRICS_BY, changeOf, exploreLink, formatMetric, formatMetricAxis, isInverted, numberOf, seriesPoints, withRange, type BoardMetric, type ExploreBy } from "./boardMetrics";
+import { BOARD_WORDS, exploreTitle, useRowName } from "./boardWords";
+import { BOARD_CATALOG, isNumber } from "./cardCatalog";
+import { PinButton } from "./PinButton";
 import { ReportLibrary } from "./ReportLibrary";
 
 const STRINGS = {
   en: {
     library: "All reports",
     libraryHint: "Open a report, then change its number, what it is split by, and its dates.",
-    report: "{metric} by {by}",
-    overTime: "{metric} over time",
     backToBoard: "Analytics",
     metric: "Number",
     by: "Split by",
@@ -37,8 +37,6 @@ const STRINGS = {
   ar: {
     library: "كل التقارير",
     libraryHint: "افتح أي تقرير، ثم غيّر الرقم وطريقة التقسيم والفترة.",
-    report: "{metric} حسب {by}",
-    overTime: "{metric} على مدار الفترة",
     backToBoard: "التحليلات",
     metric: "الرقم",
     by: "التقسيم حسب",
@@ -228,6 +226,7 @@ function csvNumber(metric: BoardMetric, value: number | null): number | null {
 export function ExplorePage() {
   const t = useT(STRINGS);
   const words = useT(BOARD_WORDS);
+  const { locale } = useLocale();
   const workspaceId = useWorkspaceId();
   const [params, setParams] = useSearchParams();
   const { range, setPreset, setDays, setCompare } = useReportRange();
@@ -246,7 +245,9 @@ export function ExplorePage() {
   const known = METRICS_BY[by];
   const askedMetric = params.get("metric") as BoardMetric | null;
   const metric = askedMetric && known.includes(askedMetric) ? askedMetric : known[0];
-  const title = by === "time" ? fmt(t.overTime, { metric: words[metric] }) : fmt(t.report, { metric: words[metric], by: words[`by_${by}`] });
+  const title = exploreTitle(locale, metric, by);
+  // A report the board has a card for is pinned under the card's name, as the list names it.
+  const pin = BOARD_CATALOG.find((def) => !isNumber(def) && def.to === exploreLink(metric, by))?.id ?? `${metric}:${by}`;
 
   const set = (key: "metric" | "by", value: string) =>
     setParams(
@@ -260,7 +261,7 @@ export function ExplorePage() {
 
   return (
     <div>
-      <PageHeader title={title} detail={formatWindow(range.from, range.to)} back={{ to: withRange("/analytics/explore", params), label: t.library }} />
+      <PageHeader title={title} detail={formatWindow(range.from, range.to)} back={{ to: withRange("/analytics/explore", params), label: t.library }} actions={<PinButton key={pin} id={pin} title={title} />} />
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <label className="min-w-0 max-sm:flex-1">
           <span className="mb-1 block text-xs font-medium text-ink-soft">{t.metric}</span>

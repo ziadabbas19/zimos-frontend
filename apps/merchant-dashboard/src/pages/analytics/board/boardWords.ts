@@ -1,5 +1,6 @@
+import type { BoardMetric, ExploreBy } from "./boardMetrics";
 import type { ReportsBoardDimension } from "@store-builder/api-client";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
 import { placeName } from "@/lib/format";
 import { providerName } from "@/lib/providers";
 import { governorateName } from "../visitors/visitorsStrings";
@@ -164,6 +165,17 @@ export const BOARD_WORDS = {
 
 // How the ads tag the two biggest: utm_source=ig, utm_source=fb.
 const SAME: Record<string, string> = { ig: "instagram", fb: "facebook" };
+
+const TITLES = {
+  en: { by: "{metric} by {by}", time: "{metric} over time" },
+  ar: { by: "{metric} حسب {by}", time: "{metric} على مدار الفترة" },
+};
+
+/** An explorer report's name: «نسبة التسليم حسب شركة الشحن». */
+export function exploreTitle(locale: Locale, metric: BoardMetric, by: ExploreBy): string {
+  const words = BOARD_WORDS[locale];
+  return fmt(by === "time" ? TITLES[locale].time : TITLES[locale].by, { metric: words[metric], by: words[`by_${by}`] });
+}
 
 type Word = keyof (typeof BOARD_WORDS)["en"];
 
