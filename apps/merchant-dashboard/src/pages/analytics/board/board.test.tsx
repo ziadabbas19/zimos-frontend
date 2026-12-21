@@ -26,7 +26,7 @@ const SERVER_IDS = [
 ];
 
 const point = (bucket: string, sales: number): ReportsSeriesPoint =>
-  fake({ bucket, sales, grossSales: sales, deliveredSales: 0, orders: 1, ordersFulfilled: 0, sessions: 10, averageOrderValue: sales, conversionRate: 10 });
+  fake({ bucket, sales, grossSales: sales, deliveredSales: 0, orders: 1, ordersFulfilled: 0, sessions: 10, averageOrderValue: sales, conversionRate: 10, returningCustomerRate: null });
 
 const KPIS: Record<string, [number | null, number | null]> = {
   grossSales: [100_000, 50_000],
@@ -133,7 +133,7 @@ describe("the board", () => {
   it("draws the member's own cards, each against the period before", async () => {
     const calls = serve();
     renderWithProviders(<ReportsPage />, { route: "/analytics?compare=year" });
-    const gross = await screen.findByRole("link", { name: /Gross sales/ });
+    const gross = await screen.findByRole("link", { name: /Gross sales.+/ });
     expect(gross).toHaveTextContent("1,000");
     expect(gross).toHaveTextContent(/100/); // twice the period before
     expect(gross).toHaveAttribute("href", "/analytics/explore?metric=grossSales&by=time&compare=year");
@@ -146,34 +146,35 @@ describe("the board", () => {
   it("shows a charge no line explains only when there is one", async () => {
     serve();
     renderWithProviders(<ReportsPage />, { route: "/analytics" });
-    await screen.findByRole("link", { name: /Gross sales/ });
+    await screen.findByRole("link", { name: /Gross sales.+/ });
     const lines = within(cardNamed("sales_breakdown")).getAllByRole("term").map((term) => term.textContent);
     expect(lines).toHaveLength(7);
+    expect(within(cardNamed("sales_breakdown")).getByRole("link", { name: "Discounts" })).toHaveAttribute("href", "/analytics/explore?metric=discounts&by=product");
   });
 
   it("saves a rearranged board for this member", async () => {
     const calls = serve({ "PUT /analytics/reports/board-layout": { layout: layoutOf(CARDS.slice(1)) } });
     const { user } = renderWithProviders(<ReportsPage />, { route: "/analytics" });
-    await screen.findByRole("link", { name: /Gross sales/ });
+    await screen.findByRole("link", { name: /Gross sales.+/ });
     await user.click(screen.getByRole("button", { name: "Customize" }));
     const dialog = await screen.findByRole("dialog");
     await user.click(dialog.querySelector<HTMLElement>("[data-shortcut-hide=kpi_gross_sales]")!);
     await user.click(within(dialog).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(callsTo(calls, "PUT", "/analytics/reports/board-layout")[0]?.body).toEqual({ cards: CARDS.slice(1) }));
-    await waitFor(() => expect(screen.queryByRole("link", { name: /Gross sales/ })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("link", { name: /Gross sales.+/ })).not.toBeInTheDocument());
   });
 
   it("still opens when the targets cannot be read", async () => {
     serve({ "GET /analytics/reports/targets": new Error("down") });
     renderWithProviders(<ReportsPage />, { route: "/analytics" });
-    expect(await screen.findByRole("link", { name: /Gross sales/ })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /Gross sales.+/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Targets" })).not.toBeInTheDocument();
   });
 
   it("is in Arabic too", async () => {
     serve();
     renderWithProviders(<ReportsPage />, { route: "/analytics", locale: "ar" });
-    expect(await screen.findByRole("link", { name: /المبيعات قبل الخصم/ })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /المبيعات قبل الخصم.+/ })).toBeInTheDocument();
     expect(screen.getByText("الصفحة الرئيسية")).toBeInTheDocument();
   });
 });

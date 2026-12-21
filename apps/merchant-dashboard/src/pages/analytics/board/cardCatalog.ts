@@ -66,7 +66,7 @@ const LOST = "/abandoned-carts";
 
 export const BOARD_CATALOG: readonly BoardCardDef[] = [
   card("kpi_gross_sales", "numbers", IconCash, "Gross sales", "المبيعات قبل الخصم", exploreLink("grossSales", "time")),
-  card("kpi_returning_rate", "numbers", IconCustomers, "Returning customer rate", "نسبة العملاء العائدين", CUSTOMERS),
+  card("kpi_returning_rate", "numbers", IconCustomers, "Returning customer rate", "نسبة العملاء العائدين", exploreLink("returningCustomerRate", "time")),
   card("kpi_orders_fulfilled", "numbers", IconShipping, "Orders shipped", "الطلبات المشحونة", exploreLink("ordersFulfilled", "time")),
   card("kpi_orders", "numbers", IconOrders, "Orders", "الطلبات", exploreLink("orders", "time")),
   card("kpi_delivered_sales", "numbers", IconWallet, "Delivered sales", "المبيعات المُسلَّمة", exploreLink("deliveredSales", "time")),
