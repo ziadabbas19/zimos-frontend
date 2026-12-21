@@ -9,7 +9,8 @@ import { fill, type AppearanceLocale } from "./strings";
 const STRINGS = {
   en: {
     palettes: "Ready palettes",
-    original: "Original",
+    original: "Default",
+    aurora: "Aurora",
     ocean: "Ocean",
     emerald: "Emerald",
     violet: "Violet",
@@ -25,7 +26,8 @@ const STRINGS = {
   },
   ar: {
     palettes: "لوحات جاهزة",
-    original: "الأصلي",
+    original: "الافتراضي",
+    aurora: "الشفق",
     ocean: "المحيط",
     emerald: "الزمرّد",
     violet: "البنفسجي",
@@ -41,9 +43,10 @@ const STRINGS = {
   },
 };
 
-/** The swatch of a palette: its two colours side by side, as they fall on the screen. */
-function swatchOf(preset: GlowPreset): string {
-  return `linear-gradient(to right, ${preset.left ?? ORIGINAL_GLOW_LEFT}, ${preset.right ?? ORIGINAL_GLOW_RIGHT})`;
+/** The swatch of a palette: its two colours side by side, as they fall on the screen. None for the default: it is the ground itself. */
+function swatchOf(preset: GlowPreset): { backgroundImage: string } | undefined {
+  if (preset.left === null || preset.right === null) return undefined;
+  return { backgroundImage: `linear-gradient(to right, ${preset.left}, ${preset.right})` };
 }
 
 const PICKER =
@@ -51,13 +54,15 @@ const PICKER =
 
 /**
  * The colours the glass backdrop glows in: ready palettes, a colour of your
- * own for each side, how strong the glows are, and a way back to the ones
- * the backdrop always had. Shown while glass is on; each change is drawn and
+ * own for each side, how strong the glows are, and a way back to the plain
+ * ground. Shown while glass is on; each change is drawn and
  * kept at once (lib/appearance.ts).
  */
 export function GlowColours({ locale }: { /** The language the dashboard is in. */ locale: AppearanceLocale }) {
   const t = STRINGS[locale];
-  const { glowLeft, glowRight, glowIntensity } = useAppearance();
+  const { look, glowLeft, glowRight, glowIntensity } = useAppearance();
+  // A side with nothing chosen is white in Light; in Dark it still has its own pools.
+  const [ownLeft, ownRight] = look === "light" ? ["#ffffff", "#ffffff"] : [ORIGINAL_GLOW_LEFT, ORIGINAL_GLOW_RIGHT];
   const intensityId = useId();
 
   const off = glowIntensity === 0;
@@ -91,9 +96,10 @@ export function GlowColours({ locale }: { /** The language the dashboard is in. 
             >
               <span
                 aria-hidden
-                style={preset.intensity === 0 ? undefined : { backgroundImage: swatchOf(preset) }}
+                style={swatchOf(preset)}
                 className={cn(
                   "relative block size-7 overflow-hidden rounded-full ring-1 ring-line-strong",
+                  preset.id === "original" && "bg-paper-raised",
                   preset.intensity === 0 && "bg-paper-sunken",
                   // The chosen palette is told by a second ring, not by colour alone.
                   pressed && "outline-2 outline-offset-2 outline-primary"
@@ -110,7 +116,7 @@ export function GlowColours({ locale }: { /** The language the dashboard is in. 
         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
           <input
             type="color"
-            value={glowLeft ?? ORIGINAL_GLOW_LEFT}
+            value={glowLeft ?? ownLeft}
             onChange={(event) => setGlow({ left: event.target.value })}
             className={PICKER}
           />
@@ -119,7 +125,7 @@ export function GlowColours({ locale }: { /** The language the dashboard is in. 
         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
           <input
             type="color"
-            value={glowRight ?? ORIGINAL_GLOW_RIGHT}
+            value={glowRight ?? ownRight}
             onChange={(event) => setGlow({ right: event.target.value })}
             className={PICKER}
           />

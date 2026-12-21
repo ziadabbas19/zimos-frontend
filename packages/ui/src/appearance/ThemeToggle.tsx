@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { cn } from "cn";
 import { animateThemeChange } from "../theme-reveal";
 import { toggleScheme, useAppearance } from "./store";
 
@@ -57,7 +58,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={(event: MouseEvent<HTMLButtonElement>) => animateThemeChange(event, toggleScheme)}
       aria-label={label}
       title={label}
-      className={`cursor-pointer inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-paper-raised text-ink-soft transition-colors hover:border-ink-soft hover:text-ink ${className}`}
+      className={cn(
+        "cursor-pointer inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-paper-raised text-ink-soft transition-colors hover:border-ink-soft hover:text-ink",
+        className
+      )}
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>

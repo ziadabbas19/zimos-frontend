@@ -46,11 +46,13 @@
   --color-success: #357150;
   --color-success-soft: #e5f0e9;
 
-  /* Tajawal follows each Latin family so Arabic copy (the funnel builder's
-     Arabic mode) draws in it; Latin text is unaffected. Same approach as the
-     storefront — see packages/ui/DESIGN_SYSTEM.md §2. */
-  --font-display: "Fraunces", "Tajawal", ui-serif, Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  /* The one typeface of both apps, text, headings and numbers alike: Plex for
+     Latin, and its own Arabic for the letters it has none of, so a line that
+     mixes the two keeps one rhythm. To change it, change this line (and the
+     files in fonts.css) — see packages/ui/DESIGN_SYSTEM.md §2. */
+  --font-app: "IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-app);
+  --font-sans: var(--font-app);
 
   --radius-card: 0.625rem;
 
@@ -226,7 +228,7 @@ html.dark {
   --color-paper-sunken: var(--muted);
 
   --font-display: var(--font-display);
-  --font-sans: 'Inter Variable', sans-serif;
+  --font-sans: var(--font-app);
 
   --radius-card: var(--radius-card);
 
@@ -311,14 +313,26 @@ html.dark {
     @apply border-border outline-ring/50;
   }
   body {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
     font-family: var(--font-sans);
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    /* White in Light, the look's own page colour in Dark and Black (tokens.css). */
+    background-color: var(--page-ground);
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     letter-spacing: -0.01em;
+  }
+  /* Arabic letters join: tracking, tight or wide, breaks the line they sit on.
+     The utilities (tracking-tight…) read these variables. */
+  :root[dir="rtl"] {
+    --tracking-tighter: 0em;
+    --tracking-tight: 0em;
+    --tracking-wide: 0em;
+    --tracking-wider: 0em;
+    --tracking-widest: 0em;
+  }
+  :root[dir="rtl"] :is(h1, h2, h3, h4) {
+    letter-spacing: 0;
   }
   :focus-visible {
     outline: 2px solid var(--color-primary);
@@ -569,7 +583,7 @@ html.dark {
 }
 [data-glass="off"] .glass-app {
   --card: var(--color-paper-raised);
-  background: var(--color-paper);
+  background: var(--page-ground);
 }
 [data-glass="off"] .glass-app [data-slot="button"][data-variant="outline"]:not(.zimos-glass),
 [data-glass="off"] [data-slot="dropdown-menu-content"],
@@ -643,6 +657,9 @@ html {
   line-height: 2.25rem;
   font-weight: 600;
   letter-spacing: -0.015em;
+}
+:root[dir="rtl"] .glass-app main h1 {
+  letter-spacing: 0;
 }
 
 /* Tables: taller rows, and the row under the pointer is easy to follow. */
@@ -770,7 +787,7 @@ html {
    which the source shares, so only the light ones are overridden. */
 .auth-glass {
   --color-cyan: #12c8da;
-  --font-display: "Inter Variable", "Plus Jakarta Sans", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-app);
 }
 html:not(.dark) .auth-glass {
   --color-ink: #081f5c;

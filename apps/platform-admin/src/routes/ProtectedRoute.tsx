@@ -10,7 +10,7 @@ export function ProtectedRoute() {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-paper">
+      <div className="min-h-screen">
         <PageLoader />
       </div>
     );
@@ -41,7 +41,7 @@ function AccountUnavailable() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-paper p-4">
+    <div className="flex min-h-screen items-center justify-center p-4">
       <div role="alert" className="w-full max-w-sm rounded-[var(--radius-card)] border border-line bg-paper-raised p-6 text-center shadow-sm">
         <h1 className="font-display text-lg font-medium text-ink">We couldn't load your account</h1>
         <p className="mt-2 text-sm text-ink-soft">

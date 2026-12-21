@@ -165,9 +165,9 @@ export function NotificationsBell() {
         aria-haspopup="dialog"
         aria-expanded={open}
         data-slot="notifications-bell"
-        className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-primary-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-primary-soft aria-expanded:text-primary-dark motion-reduce:transition-none dark:aria-expanded:text-primary pointer-coarse:size-11"
+        className="relative flex size-9.5 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-primary-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-primary-soft aria-expanded:text-primary-dark motion-reduce:transition-none dark:aria-expanded:text-primary pointer-coarse:size-11"
       >
-        <Glyph className="size-5" aria-hidden />
+        <Glyph className="size-[18px]" aria-hidden />
         {unreadCount > 0 && (
           <span
             data-testid="notifications-badge"

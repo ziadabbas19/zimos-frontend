@@ -141,14 +141,12 @@ describe("what a sign-in screen opens in", () => {
     expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
   });
 
-  it("the device's, with no cookie or one that holds anything else", () => {
+  it("light, with no cookie or one that holds anything else, whatever the device", () => {
     expect(open("/login")).toMatchObject({ dark: false, look: "light" });
     device(true);
-    expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
+    expect(open("/login")).toMatchObject({ dark: false, look: "light" });
 
     document.cookie = "zimos-theme=sepia; Path=/";
-    expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
-    device(false);
     expect(open("/login")).toMatchObject({ dark: false, look: "light" });
   });
 

@@ -1,16 +1,20 @@
 /*
- * The three families the merchant dashboard's and the platform console's
- * index.html used to fetch from Google Fonts, served with each app instead:
- * the same font files (fontsource takes them from Google Fonts), the same
- * weights, the same family names the themes ask for, and font-display: swap
- * as before. A file is only downloaded once text uses it. Both main.tsx
+ * The families the merchant dashboard and the platform console draw in,
+ * served with each app and never fetched from Google Fonts: the same font
+ * files (fontsource takes them from there), the family names the themes ask
+ * for, and font-display: swap. A file is only downloaded once text uses it. Both main.tsx
  * import this one file, right after their index.css (the console's
  * theme.test.mjs holds the two lists of layers together). It is not one of
  * the theme/ layers: those are colours and shapes only, with no font file
  * (the dashboard's src/theme/theme.test.ts).
  *
- *   Tajawal            every Arabic word of both apps (after Inter, which
- *                      has no Arabic), 400 / 500 / 700
+ *   IBM Plex Sans      every word, number and heading of both apps, 400 to
+ *                      700. One file for Latin, declared here under the plain
+ *                      name (fontsource calls it "IBM Plex Sans Variable")
+ *   IBM Plex Sans Arabic  the same family's Arabic, after it in the stack
+ *                      (`--font-app` in theme/app.css), 400 / 500 / 600 / 700
+ *   Tajawal            the store looks' Arabic in the website editor,
+ *                      400 / 500 / 700
  *   Plus Jakarta Sans  the store looks' Latin text in the website editor,
  *                      400 to 700
  *   Fraunces           the classic look's headings in the website editor,
@@ -22,6 +26,10 @@
  * The packages are dependencies of @store-builder/ui, so the imports below
  * resolve from here whichever app is built.
  */
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
 @import "@fontsource/tajawal/400.css";
 @import "@fontsource/tajawal/500.css";
 @import "@fontsource/tajawal/700.css";
@@ -29,6 +37,24 @@
 @import "@fontsource/plus-jakarta-sans/500.css";
 @import "@fontsource/plus-jakarta-sans/600.css";
 @import "@fontsource/plus-jakarta-sans/700.css";
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @font-face {
   font-family: "Fraunces";
