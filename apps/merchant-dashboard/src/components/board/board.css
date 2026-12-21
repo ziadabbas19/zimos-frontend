@@ -1,9 +1,12 @@
 /* The Analytics board's drawings (components/board). Everything is a shade of
    the brand or a theme token, so dark mode and a changed brand follow. */
 
-/* A card a breath off flat white: the brand at 3% at the foot. */
+/* The shared card names itself data-slot="card" and takes the glass there; the board's cards have names of their own, so they ask for it. */
 .board-card {
-  background-image: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--brand) 3.5%, transparent));
+  --tw-ring-color: var(--lg-edge, var(--color-line));
+  --tw-shadow: var(--shadow-card);
+  border-radius: var(--radius-card);
+  background-image: var(--lg-sheen, none);
 }
 
 .board-plot {

@@ -36,7 +36,7 @@ export interface SegmentedProps<T extends string> {
 }
 
 /**
- * The Mac segmented control: a pill track of equal segments and ONE thumb that
+ * The Mac segmented control: a rounded track of equal segments and ONE thumb that
  * slides to the chosen one. The thumb is a single element one column wide,
  * moved by `translate` alone (`--i` columns along the reading direction, so it
  * runs right-to-left in Arabic) on the house spring; nothing changes size.
@@ -47,7 +47,7 @@ export interface SegmentedProps<T extends string> {
  * The track hugs its labels; give it `w-full` to fill a row — the segments
  * stay equal and long labels are cut with an ellipsis, never wrapped.
  * Material (glass track, brand thumb, glow) is in glass/controls.css; without
- * the glass layer it is a sunken track with a solid brand pill.
+ * the glass layer it is a sunken track with a solid brand thumb.
  */
 export function Segmented<T extends string>({
   value,
@@ -100,7 +100,7 @@ export function Segmented<T extends string>({
 
   // One geometry for the thumb and for the glow under it: a column wide, `--i` columns along.
   const column =
-    "absolute inset-y-1 start-1 w-[calc((100%-0.5rem)/var(--n))] rounded-full translate-x-[calc(var(--i)*100%)] rtl:translate-x-[calc(var(--i)*-100%)] transition-[translate,scale,opacity] duration-[var(--dur-move)] ease-[var(--ease-spring)] motion-reduce:transition-none";
+    "absolute inset-y-1 start-1 w-[calc((100%-0.5rem)/var(--n))] rounded-[0.5625rem] translate-x-[calc(var(--i)*100%)] rtl:translate-x-[calc(var(--i)*-100%)] transition-[translate,scale,opacity] duration-[var(--dur-move)] ease-[var(--ease-spring)] motion-reduce:transition-none";
 
   return (
     <div
@@ -110,7 +110,7 @@ export function Segmented<T extends string>({
       data-size={size}
       style={{ "--i": Math.max(chosen, 0), "--n": Math.max(options.length, 1) } as CSSProperties}
       className={cn(
-        "zimos-segmented relative isolate inline-grid max-w-full grid-flow-col auto-cols-fr rounded-full bg-paper-sunken p-1 align-middle ring-1 ring-line ring-inset",
+        "zimos-segmented relative isolate inline-grid max-w-full grid-flow-col auto-cols-fr rounded-xl bg-paper-sunken p-1 align-middle ring-1 ring-line ring-inset",
         size === "sm" ? "h-9 pointer-coarse:h-11" : "h-11",
         className
       )}
@@ -121,7 +121,7 @@ export function Segmented<T extends string>({
         className={cn("zimos-segmented-glow pointer-events-none shadow-[var(--shadow-card)]", column, chosen < 0 && "opacity-0")}
       />
       {/* The rail clips the thumb to the track: at the end of a long slide the spring presses it into the wall, never past it. */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+      <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl">
         <span
           className={cn(
             "zimos-segmented-thumb bg-primary forced-colors:bg-[color:Highlight]",
@@ -151,10 +151,10 @@ export function Segmented<T extends string>({
             }}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              "relative z-[1] inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full text-sm font-medium whitespace-nowrap select-none",
+              "relative z-[1] inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[0.5625rem] text-sm font-medium whitespace-nowrap select-none",
               size === "sm" ? "px-3.5" : "px-4",
               "transition-[color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
-              // The whole height of the track is the target, not only the pill inside its padding.
+              // The whole height of the track is the target, not only the thumb inside its padding.
               "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
               "focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97]",
               checked ? "text-primary-foreground forced-colors:text-[color:HighlightText]" : "text-ink-soft hover:text-ink"

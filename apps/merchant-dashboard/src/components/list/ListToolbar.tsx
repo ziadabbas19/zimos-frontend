@@ -78,8 +78,8 @@ export function ListToolbar({ search, filters, children, className }: ListToolba
           <label
             data-slot="list-search"
             className={cn(
-              "zimos-list-search flex h-11 cursor-text items-center rounded-full bg-paper-raised text-ink ring-1 ring-line",
-              "transition-[background-color,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
+              "zimos-list-search flex h-10 cursor-text items-center rounded-[var(--radius)] bg-paper-raised text-ink ring-1 ring-line",
+              "pointer-coarse:h-11 transition-[background-color,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
               "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-primary"
             )}
           >
@@ -100,7 +100,7 @@ export function ListToolbar({ search, filters, children, className }: ListToolba
               aria-describedby={search.hint ? hintId : undefined}
               className={cn(
                 // The native clear cross is hidden: the round button after the field is the one way to clear.
-                "h-full min-w-0 flex-1 appearance-none bg-transparent ps-2.5 text-sm text-ink outline-none placeholder:text-ink-soft pointer-coarse:text-base [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+                "h-full min-w-0 flex-1 appearance-none bg-transparent ps-2.5 text-[13px] text-ink outline-none placeholder:text-ink-soft pointer-coarse:text-base [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
                 hasText ? "pe-1" : "pe-4"
               )}
             />
@@ -143,8 +143,8 @@ export function ListToolbar({ search, filters, children, className }: ListToolba
               data-slot="list-filters"
               data-active={filterCount > 0 ? "" : undefined}
               className={cn(
-                "zimos-list-filters inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-paper-raised ps-4 text-sm font-medium whitespace-nowrap text-ink ring-1 ring-line select-none",
-                "transition-[scale,background-color,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
+                "zimos-list-filters inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[var(--radius)] bg-paper-raised ps-4 text-[13px] font-medium whitespace-nowrap text-ink ring-1 ring-line select-none",
+                "pointer-coarse:h-11 transition-[scale,background-color,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
                 "hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:active:scale-100",
                 filterCount > 0 ? "pe-2.5" : "pe-4"
               )}

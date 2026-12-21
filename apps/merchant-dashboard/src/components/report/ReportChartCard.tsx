@@ -53,7 +53,7 @@ export function ReportChartCard({ title, note, detail, legend, height = 280, loa
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <h3 className="min-w-0 text-[15px] leading-6 font-semibold text-ink">{title}</h3>
+            <h3 className="min-w-0 text-[15px] leading-6 font-bold text-ink">{title}</h3>
             {note && <HelpMark>{note}</HelpMark>}
           </div>
           {detail && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{detail}</p>}

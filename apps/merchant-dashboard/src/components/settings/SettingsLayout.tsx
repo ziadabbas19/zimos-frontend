@@ -433,7 +433,7 @@ export function SettingsLayout({
           <label
             data-slot="settings-search"
             className={cn(
-              "zimos-settings-search mt-3 flex h-11 cursor-text items-center rounded-full bg-paper-raised text-ink ring-1 ring-line lg:h-10 lg:bg-paper-sunken lg:pointer-coarse:h-11",
+              "zimos-settings-search mt-3 flex h-11 cursor-text items-center rounded-[var(--radius)] bg-paper-raised text-ink ring-1 ring-line lg:h-10 lg:bg-paper-sunken lg:pointer-coarse:h-11",
               "transition-[background-color,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
               "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-primary"
             )}
@@ -502,7 +502,7 @@ export function SettingsLayout({
                 <ul
                   role="list"
                   aria-labelledby={group.heading !== null ? headingId : undefined}
-                  className="zimos-settings-list-group max-lg:rounded-[1.25rem] max-lg:bg-card max-lg:shadow-[var(--shadow-card)] max-lg:ring-1 max-lg:ring-line lg:flex lg:flex-col lg:gap-0.5"
+                  className="zimos-settings-list-group max-lg:rounded-[var(--radius-card)] max-lg:bg-card max-lg:shadow-[var(--shadow-card)] max-lg:ring-1 max-lg:ring-line lg:flex lg:flex-col lg:gap-0.5"
                 >
                   {group.items.map((section) => {
                     const selected = section.id === shownId;
@@ -531,9 +531,9 @@ export function SettingsLayout({
                           className={cn(
                             "zimos-settings-item group/item relative flex w-full cursor-pointer items-center gap-3 text-start select-none",
                             // Phone: a 52px row of the card.
-                            "min-h-13 px-4 py-2 max-lg:group-first/li:rounded-t-[1.25rem] max-lg:group-last/li:rounded-b-[1.25rem]",
+                            "min-h-13 px-4 py-2 max-lg:group-first/li:rounded-t-[var(--radius-card)] max-lg:group-last/li:rounded-b-[var(--radius-card)]",
                             // From lg: a 40px pill, the tile tucked into its start.
-                            "lg:h-10 lg:min-h-0 lg:gap-2.5 lg:rounded-full lg:py-0 lg:pe-3 lg:pointer-coarse:h-11",
+                            "lg:h-10 lg:min-h-0 lg:gap-2.5 lg:rounded-[var(--radius)] lg:py-0 lg:pe-3 lg:pointer-coarse:h-11",
                             section.icon ? "lg:ps-1.5" : "lg:ps-3.5",
                             "transition-[background-color,color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
                             "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:focus-visible:outline-offset-2",

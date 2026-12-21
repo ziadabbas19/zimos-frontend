@@ -120,7 +120,7 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
+            <table data-phone="cards" className="w-full min-w-[560px] text-sm">
               <thead>
                 <tr className="border-b border-line text-start text-xs uppercase tracking-wide text-ink-soft">
                   <th className="py-2 pe-3 text-start font-medium">{t.colVariant}</th>
@@ -139,13 +139,13 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
                     <td className="py-2 pe-3 text-ink">
                       {formatOptions(v.optionValues) || <span className="text-ink-soft">—</span>}
                     </td>
-                    <td className="py-2 pe-3 text-ink-soft">{v.sku || "—"}</td>
-                    <td className="py-2 pe-3 text-ink-soft">{formatMoney(v.priceAmount, v.currency)}</td>
-                    <td className="py-2 pe-3 text-ink-soft">
+                    <td data-label={t.colSku} className="py-2 pe-3 text-ink-soft">{v.sku || "—"}</td>
+                    <td data-label={t.colPrice} className="py-2 pe-3 text-ink-soft">{formatMoney(v.priceAmount, v.currency)}</td>
+                    <td data-label={t.colStock} className="py-2 pe-3 text-ink-soft">
                       {v.stockOnHand}
                       {v.reservedStock ? ` (−${v.reservedStock})` : ""}
                     </td>
-                    <td className="py-2 pe-3">
+                    <td data-label={t.colStatus} className="py-2 pe-3">
                       <StatusBadge
                         value={v.status}
                         text={v.archivedWithProduct ? t.archivedWithProduct : labels.status(v.status)}

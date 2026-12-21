@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { LayoutGrid, List } from "lucide-react";
-import { Button, cn } from "@store-builder/ui";
+import { Button, Card, cn } from "@store-builder/ui";
 import type { CatalogProductFilters, Product, ProductStatus } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -14,6 +14,7 @@ import { primaryImage } from "@/lib/media";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
+import { DataTable, type Column } from "@/components/DataTable";
 import { ListSkeleton } from "@/components/list";
 import { FilterTabs } from "@/components/FilterTabs";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -307,18 +308,21 @@ export function CatalogProductsPage() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <FilterTabs tabs={tabs} value={tab} onChange={setTab} label={t.filterLabel} />
-        {filters.bar}
-
-        <div className="ms-auto flex items-center gap-3">
-          <div className="flex gap-1 rounded-[0.5rem] border border-line bg-paper-raised p-1">
+      <div className="mb-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <FilterTabs tabs={tabs} value={tab} onChange={setTab} label={t.filterLabel} />
+          <Link to="/catalog/collections" className="text-sm text-primary hover:underline">
+            {t.manageCollections}
+          </Link>
+        </div>
+        {filters.bar(
+          <div className="flex h-11 items-center gap-1 rounded-[var(--radius)] pointer-fine:h-10 border border-line bg-paper-raised p-1">
             <button
               onClick={() => setView("list")}
               aria-label={t.listView}
               aria-pressed={view === "list"}
               className={cn(
-                "cursor-pointer rounded-[0.375rem] p-1.5 transition-colors",
+                "cursor-pointer rounded-[0.5625rem] p-2 transition-colors",
                 view === "list" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
               )}
             >
@@ -329,17 +333,14 @@ export function CatalogProductsPage() {
               aria-label={t.gridView}
               aria-pressed={view === "grid"}
               className={cn(
-                "cursor-pointer rounded-[0.375rem] p-1.5 transition-colors",
+                "cursor-pointer rounded-[0.5625rem] p-2 transition-colors",
                 view === "grid" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
               )}
             >
               <LayoutGrid className="size-4" aria-hidden />
             </button>
           </div>
-          <Link to="/catalog/collections" className="text-sm text-primary hover:underline">
-            {t.manageCollections}
-          </Link>
-        </div>
+        )}
       </div>
 
       {/* What shoppers are waiting for and wishing for (lib/features): one slim row, gone when neither has anything to say. */}
@@ -406,69 +407,65 @@ interface RowsProps {
 }
 
 function ProductTable({ products, t, statusLabel, renderActions, selection }: RowsProps) {
+  const columns: Column<Product>[] = [
+    {
+      key: "tick",
+      header: <SelectAllCheckbox selection={selection} products={products} />,
+      tick: true,
+      headerClassName: "w-10 ps-4",
+      className: "ps-4",
+      cell: (product) => <SelectRowCheckbox selection={selection} product={product} />,
+    },
+    {
+      key: "product",
+      header: t.colProduct,
+      cell: (product) => (
+        <div className="flex items-center gap-3">
+          <ProductImage media={primaryImage(product)} alt={product.name} className="size-10 shrink-0 rounded-[0.5625rem]" size={40} />
+          <div className="min-w-0">
+            <Link to={`/catalog/${product.id}`} className="font-medium text-ink hover:text-primary">
+              {product.name}
+            </Link>
+            <div className="text-xs text-ink-soft">
+              {formatProductCode(product.productCode) && <>{formatProductCode(product.productCode)} · </>}
+              {product.slug}
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      header: t.colStatus,
+      cell: (product) => (
+        <span className="inline-flex flex-wrap items-center gap-y-1" title={missingWeight(product) ? t.noWeightHint : undefined}>
+          <StatusBadge value={product.status} text={statusLabel(product.status)} />
+          <NoWeightBadge product={product} t={t} />
+          {PREORDERS_ENABLED && <PreorderBadge product={product} className="ms-1.5" />}
+        </span>
+      ),
+    },
+    { key: "price", header: t.colPrice, className: "text-ink-soft", cell: (product) => priceRange(product) },
+    { key: "stock", header: t.colStock, className: "whitespace-nowrap text-ink-soft", cell: (product) => stockSummary(product, t) },
+    {
+      key: "created",
+      header: t.colCreated,
+      className: "whitespace-nowrap text-ink-soft",
+      phoneHidden: true,
+      cell: (product) => formatDate(product.createdAt),
+    },
+    {
+      key: "actions",
+      header: <span className="sr-only">{t.colActions}</span>,
+      align: "end",
+      className: "whitespace-nowrap",
+      cell: renderActions,
+    },
+  ];
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line">
-      <table className="w-full min-w-[820px] text-sm">
-        <thead>
-          <tr className="border-b border-line bg-paper-raised text-start text-xs uppercase tracking-wide text-ink-soft">
-            <th className="w-10 py-3 ps-4">
-              <SelectAllCheckbox selection={selection} products={products} />
-            </th>
-            <th className="w-14 px-4 py-3 font-medium" />
-            <th className="px-4 py-3 text-start font-medium">{t.colProduct}</th>
-            <th className="px-4 py-3 text-start font-medium">{t.colStatus}</th>
-            <th className="px-4 py-3 text-start font-medium">{t.colPrice}</th>
-            <th className="px-4 py-3 text-start font-medium">{t.colStock}</th>
-            <th className="px-4 py-3 text-start font-medium">{t.colCreated}</th>
-            <th className="px-4 py-3 font-medium">
-              <span className="sr-only">{t.colActions}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((product) => (
-            <tr key={product.id} className="border-b border-line last:border-0 hover:bg-paper-raised">
-              <td className="py-2 ps-4">
-                <SelectRowCheckbox selection={selection} product={product} />
-              </td>
-              <td className="py-2 ps-4">
-                <ProductImage
-                  media={primaryImage(product)}
-                  alt={product.name}
-                  className="size-10"
-                  size={40}
-                />
-              </td>
-              <td className="px-4 py-3">
-                <Link
-                  to={`/catalog/${product.id}`}
-                  className="font-medium text-ink hover:text-primary"
-                >
-                  {product.name}
-                </Link>
-                {formatProductCode(product.productCode) && (
-                  <span className="ms-1.5 text-xs text-ink-soft">
-                    · {formatProductCode(product.productCode)}
-                  </span>
-                )}
-                <div className="text-xs text-ink-soft">{product.slug}</div>
-              </td>
-              <td className="px-4 py-3">
-                <span className="inline-flex flex-wrap items-center gap-y-1" title={missingWeight(product) ? t.noWeightHint : undefined}>
-                  <StatusBadge value={product.status} text={statusLabel(product.status)} />
-                  <NoWeightBadge product={product} t={t} />
-                {PREORDERS_ENABLED && <PreorderBadge product={product} className="ms-1.5" />}
-                </span>
-              </td>
-              <td className="px-4 py-3 text-ink-soft">{priceRange(product)}</td>
-              <td className="px-4 py-3 text-ink-soft">{stockSummary(product, t)}</td>
-              <td className="px-4 py-3 whitespace-nowrap text-ink-soft">{formatDate(product.createdAt)}</td>
-              <td className="px-4 py-3 text-end whitespace-nowrap">{renderActions(product)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Card className="p-0">
+      <DataTable columns={columns} rows={products} rowKey={(product) => product.id} minWidth="820px" />
+    </Card>
   );
 }
 

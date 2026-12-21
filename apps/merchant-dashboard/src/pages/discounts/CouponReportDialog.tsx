@@ -234,7 +234,7 @@ function UsesTable({ uses }: { uses: Use[] }) {
   const head = "px-3 py-2.5 text-start font-medium whitespace-nowrap";
   return (
     <div className="overflow-x-auto rounded-[1rem] ring-1 ring-line">
-      <table className="w-full text-sm">
+      <table data-phone="cards" className="w-full text-sm">
         <thead>
           <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
             <th scope="col" className={head}>{t.order}</th>
@@ -252,20 +252,20 @@ function UsesTable({ uses }: { uses: Use[] }) {
               <td className="px-3 py-2">
                 <OrderLink use={use} />
               </td>
-              <td className="px-3 py-2 whitespace-nowrap text-ink-soft">{formatDateTime(use.usedAt)}</td>
-              <td className="max-w-48 px-3 py-2 text-ink">
+              <td data-label={t.date} className="px-3 py-2 whitespace-nowrap text-ink-soft">{formatDateTime(use.usedAt)}</td>
+              <td data-label={t.customer} className="max-w-48 px-3 py-2 text-ink">
                 <Customer use={use} />
               </td>
-              <td className="px-3 py-2 whitespace-nowrap text-ink-soft">
+              <td data-label={t.phone} className="px-3 py-2 whitespace-nowrap text-ink-soft">
                 <bdi dir="ltr">{use.customerPhone || "—"}</bdi>
               </td>
-              <td className="px-3 py-2 text-end whitespace-nowrap text-ink tabular-nums">
+              <td data-label={t.discount} className="px-3 py-2 text-end whitespace-nowrap text-ink tabular-nums">
                 <bdi>{formatMinorMoney(use.discountAmount, use.currency)}</bdi>
               </td>
-              <td className="px-3 py-2 text-end whitespace-nowrap text-ink tabular-nums">
+              <td data-label={t.total} className="px-3 py-2 text-end whitespace-nowrap text-ink tabular-nums">
                 <bdi>{formatMinorMoney(use.orderTotal, use.currency)}</bdi>
               </td>
-              <td className="px-3 py-2">
+              <td data-label={t.state} className="px-3 py-2">
                 <StateBadge use={use} />
               </td>
             </tr>

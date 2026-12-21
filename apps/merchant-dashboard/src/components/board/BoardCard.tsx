@@ -24,7 +24,7 @@ export function BoardCard({ title, to, value, change, inverted, actions, childre
   return (
     <Card data-slot="board-card" className={cn("board-card h-full min-w-0 gap-0 p-4", className)}>
       <div className="flex min-w-0 items-start justify-between gap-2">
-        <h3 className="min-w-0 text-[13px] leading-5 font-semibold text-ink">
+        <h3 className="min-w-0 text-[15px] leading-6 font-bold text-ink">
           {to ? (
             <ViewLink
               to={to}
@@ -40,7 +40,7 @@ export function BoardCard({ title, to, value, change, inverted, actions, childre
       </div>
       {value !== undefined && (
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <p className="text-xl leading-8 font-semibold tracking-tight text-ink">
+          <p className="text-2xl leading-8 font-semibold tracking-tight text-ink">
             <bdi>{value}</bdi>
           </p>
           {change !== undefined && <Change percent={change} inverted={inverted} />}

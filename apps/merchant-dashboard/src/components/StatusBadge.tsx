@@ -70,7 +70,7 @@ export function StatusBadge({ value, tone, label, text, className }: StatusBadge
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-[7px] border px-[9px] py-0.5 text-[13px] leading-5 font-semibold whitespace-nowrap max-sm:px-2 max-sm:text-xs max-sm:leading-5 before:size-1.5 before:shrink-0 before:rounded-full before:bg-current before:content-['']",
         TONE_CLASS[resolved],
         className
       )}

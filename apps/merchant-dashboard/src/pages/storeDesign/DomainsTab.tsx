@@ -378,7 +378,7 @@ export function DomainsTab() {
                       <p className="text-sm font-medium text-ink">{t.stepsTitle}</p>
                       <p className="mt-0.5 text-xs text-ink-soft">{t.stepsHint}</p>
                       <div className="mt-3 overflow-x-auto">
-                        <table className="w-full min-w-[36rem] text-start text-sm">
+                        <table data-phone="cards" className="w-full min-w-[36rem] text-start text-sm">
                           <thead className="text-xs text-ink-soft">
                             <tr>
                               <th className="pb-2 pe-3 text-start font-medium">{t.type}</th>
@@ -394,7 +394,7 @@ export function DomainsTab() {
                               return (
                                 <tr key={record.type}>
                                   <td className="py-2 pe-3 font-medium text-ink">{record.type}</td>
-                                  <td className="py-2 pe-3">
+                                  <td data-label={t.name} className="py-2 pe-3">
                                     <span className="inline-flex items-center gap-1">
                                       <bdi dir="ltr" className="font-mono text-xs">
                                         {short}
@@ -407,7 +407,7 @@ export function DomainsTab() {
                                       </bdi>
                                     )}
                                   </td>
-                                  <td className="py-2 pe-3">
+                                  <td data-label={t.value} className="py-2 pe-3">
                                     <span className="inline-flex items-center gap-1">
                                       <bdi dir="ltr" className="break-all font-mono text-xs">
                                         {record.value}
@@ -420,7 +420,7 @@ export function DomainsTab() {
                                       </span>
                                     )}
                                   </td>
-                                  <td className="py-2 pe-3 text-ink-soft">{record.ttl}</td>
+                                  <td data-label={t.ttl} className="py-2 pe-3 text-ink-soft">{record.ttl}</td>
                                 </tr>
                               );
                             })}

@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Input } from "@store-builder/ui";
 import type { ProductListParams } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { FilterChoice, FilterGroup, FilterSheet, ListToolbar } from "@/components/list";
 import { Select } from "@/components/Select";
 
 const STRINGS = {
@@ -22,7 +23,7 @@ const STRINGS = {
     anyStock: "Any stock",
     inStock: "Can be sold",
     outOfStock: "Out of stock",
-    clear: "Clear filters",
+    show: "Show products",
   },
   ar: {
     search: "ابحث في كل المنتجات بالاسم",
@@ -38,7 +39,7 @@ const STRINGS = {
     anyStock: "أي مخزون",
     inStock: "متاح للبيع",
     outOfStock: "نفد من المخزون",
-    clear: "مسح الفلاتر",
+    show: "عرض المنتجات",
   },
 } satisfies Messages;
 
@@ -52,6 +53,7 @@ const DEBOUNCE_MS = 350;
  * The product list's filters, answered by the server (GET /catalog/products:
  * q, sku, collectionId, productType, stock) so they search the whole catalog,
  * not only the page that is loaded. `key` changes when the list must reload.
+ * The search is always in sight; the rest is behind the one Filters button.
  */
 export function useProductFilters() {
   const t = useT(STRINGS);
@@ -59,6 +61,7 @@ export function useProductFilters() {
   const collections = useAsync(() => apiClient.listCollections(workspaceId).catch(() => []), [workspaceId]);
   const [draft, setDraft] = useState<Filters>(EMPTY);
   const [applied, setApplied] = useState<Filters>(EMPTY);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setApplied(draft), DEBOUNCE_MS);
@@ -66,7 +69,8 @@ export function useProductFilters() {
   }, [draft]);
 
   const set = (patch: Partial<Filters>) => setDraft((prev) => ({ ...prev, ...patch }));
-  const active = Object.values(draft).some(Boolean);
+  // The search has its own field in the row, so it is not one of the filters the button counts.
+  const count = [draft.sku.trim(), draft.collectionId, draft.productType, draft.stock].filter(Boolean).length;
 
   const params = useMemo(() => {
     const out: Record<string, string> = {};
@@ -76,38 +80,65 @@ export function useProductFilters() {
 
   const list = Array.isArray(collections.data) ? (collections.data as { id: string; name: string }[]) : [];
 
-  const bar = (
-    <div className="flex flex-wrap items-center gap-2">
-      <Input type="search" aria-label={t.search} placeholder={t.search} value={draft.q} onChange={(e) => set({ q: e.target.value })} className="min-h-11 w-56" />
-      <Input aria-label={t.sku} placeholder={t.sku} dir="ltr" value={draft.sku} onChange={(e) => set({ sku: e.target.value })} className="min-h-11 w-28" />
-      {list.length > 0 && (
-        <Select aria-label={t.collection} value={draft.collectionId} onChange={(e) => set({ collectionId: e.target.value })} className="min-h-11 w-auto">
-          <option value="">{t.allCollections}</option>
-          {list.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </Select>
-      )}
-      <Select aria-label={t.type} value={draft.productType} onChange={(e) => set({ productType: e.target.value })} className="min-h-11 w-auto">
-        <option value="">{t.allTypes}</option>
-        <option value="physical">{t.physical}</option>
-        <option value="digital">{t.digital}</option>
-        <option value="service">{t.service}</option>
-      </Select>
-      <Select aria-label={t.stock} value={draft.stock} onChange={(e) => set({ stock: e.target.value })} className="min-h-11 w-auto">
-        <option value="">{t.anyStock}</option>
-        <option value="in">{t.inStock}</option>
-        <option value="out">{t.outOfStock}</option>
-      </Select>
-      {active && (
-        <button type="button" className="min-h-11 px-2 text-sm text-primary hover:underline" onClick={() => setDraft(EMPTY)}>
-          {t.clear}
-        </button>
-      )}
-    </div>
+  /** The row over the list; the page adds its own controls (the view switch) at the end of it. */
+  const bar = (children?: ReactNode) => (
+    <>
+      <ListToolbar
+        search={{ value: draft.q, onChange: (q) => set({ q }), placeholder: t.search, label: t.search }}
+        filters={{ count, onOpen: () => setOpen(true) }}
+      >
+        {children}
+      </ListToolbar>
+      <FilterSheet
+        open={open}
+        onOpenChange={setOpen}
+        activeCount={count}
+        onReset={() => setDraft((prev) => ({ ...EMPTY, q: prev.q }))}
+        applyLabel={t.show}
+      >
+        <FilterGroup label={t.type}>
+          <FilterChoice
+            label={t.type}
+            value={draft.productType}
+            onChange={(next) => set({ productType: next ?? "" })}
+            options={[
+              { value: "", label: t.allTypes },
+              { value: "physical", label: t.physical },
+              { value: "digital", label: t.digital },
+              { value: "service", label: t.service },
+            ]}
+          />
+        </FilterGroup>
+        <FilterGroup label={t.stock}>
+          <FilterChoice
+            label={t.stock}
+            value={draft.stock}
+            onChange={(next) => set({ stock: next ?? "" })}
+            options={[
+              { value: "", label: t.anyStock },
+              { value: "in", label: t.inStock },
+              { value: "out", label: t.outOfStock },
+            ]}
+          />
+        </FilterGroup>
+        {list.length > 0 && (
+          <FilterGroup label={t.collection}>
+            <Select aria-label={t.collection} value={draft.collectionId} onChange={(e) => set({ collectionId: e.target.value })} className="min-h-11">
+              <option value="">{t.allCollections}</option>
+              {list.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </Select>
+          </FilterGroup>
+        )}
+        <FilterGroup label={t.sku}>
+          <Input aria-label={t.sku} dir="ltr" value={draft.sku} onChange={(e) => set({ sku: e.target.value })} className="min-h-11" />
+        </FilterGroup>
+      </FilterSheet>
+    </>
   );
 
-  return { params, key: JSON.stringify(params), bar, active };
+  return { params, key: JSON.stringify(params), bar };
 }

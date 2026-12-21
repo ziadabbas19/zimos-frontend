@@ -37,7 +37,7 @@ export function PageActionBar({ children }: { children: ReactNode }) {
 
 export function PageHeader({ title, titleMeta, titleBadge, description, detail, back, actions, primaryAction }: PageHeaderProps) {
   return (
-    <div className="mb-6">
+    <div className="mb-4">
       {back && (
         <Link
           to={back.to}

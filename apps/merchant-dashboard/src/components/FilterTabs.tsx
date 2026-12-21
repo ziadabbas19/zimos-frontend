@@ -36,7 +36,7 @@ export function FilterTabs<T extends string>({
       role="group"
       aria-label={label}
       className={cn(
-        "inline-flex flex-wrap gap-1 rounded-[0.5rem] border border-line bg-paper-raised p-1",
+        "inline-flex flex-wrap gap-1.5 rounded-xl border border-line bg-paper-raised p-1",
         className
       )}
     >
@@ -47,7 +47,7 @@ export function FilterTabs<T extends string>({
           aria-pressed={value === tab.value}
           onClick={() => onChange(tab.value)}
           className={cn(
-            "cursor-pointer rounded-[0.375rem] px-3 py-1.5 text-sm font-medium transition-colors",
+            "cursor-pointer rounded-[0.5625rem] px-3.5 py-[7px] text-[13.5px] leading-5 font-semibold transition-colors",
             value === tab.value
               ? "bg-primary-soft text-primary-dark dark:text-primary"
               : "text-ink-soft hover:text-ink",

@@ -537,7 +537,7 @@ function OpenTest({
         <Alert variant="destructive">{forbidden(detail.error) ? t.noManage : t.loadFailed}</Alert>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-sm">
+          <table data-phone="cards" className="w-full min-w-[40rem] text-sm">
             <thead className="text-xs text-ink-soft">
               <tr>
                 <th className="pb-2 text-start font-medium">{t.version}</th>
@@ -559,12 +559,12 @@ function OpenTest({
                       {v.key === "A" ? t.control : v.key} <span className="text-xs font-normal text-ink-soft">({v.weight}%)</span>
                       {results?.leaderKey === v.key && <Badge className="ms-2" variant="secondary">{t.leading}</Badge>}
                     </td>
-                    <td className="py-2 text-ink-soft">{changesOf(v.key)}</td>
-                    <td className="py-2 text-end tabular-nums text-ink-soft">{detail.loading ? <ZLoader size="sm" className="ms-auto" aria-hidden /> : (r?.visits ?? 0)}</td>
-                    <td className="py-2 text-end tabular-nums text-ink-soft">{detail.loading ? <ZLoader size="sm" className="ms-auto" aria-hidden /> : (r?.orders ?? 0)}</td>
-                    <td className="py-2 text-end tabular-nums text-ink-soft">{r ? `${(r.conversionRateBp / 100).toFixed(2)}%` : "—"}</td>
-                    <td className="py-2 text-end tabular-nums text-ink-soft">{r ? formatMoney(r.revenueAmount, currency) : "—"}</td>
-                    <td className="py-2 text-end tabular-nums text-ink-soft">{r ? formatMoney(r.revenuePerVisitAmount, currency) : "—"}</td>
+                    <td data-label={t.changes} className="py-2 text-ink-soft">{changesOf(v.key)}</td>
+                    <td data-label={t.visits} className="py-2 text-end tabular-nums text-ink-soft">{detail.loading ? <ZLoader size="sm" className="ms-auto" aria-hidden /> : (r?.visits ?? 0)}</td>
+                    <td data-label={t.orders} className="py-2 text-end tabular-nums text-ink-soft">{detail.loading ? <ZLoader size="sm" className="ms-auto" aria-hidden /> : (r?.orders ?? 0)}</td>
+                    <td data-label={t.rate} className="py-2 text-end tabular-nums text-ink-soft">{r ? `${(r.conversionRateBp / 100).toFixed(2)}%` : "—"}</td>
+                    <td data-label={t.revenue} className="py-2 text-end tabular-nums text-ink-soft">{r ? formatMoney(r.revenueAmount, currency) : "—"}</td>
+                    <td data-label={t.rpv} className="py-2 text-end tabular-nums text-ink-soft">{r ? formatMoney(r.revenuePerVisitAmount, currency) : "—"}</td>
                     <td className="py-2 text-end">
                       <Button size="sm" variant="ghost" disabled={busy} onClick={() => setWinner(v.key)}>
                         {t.makeWinner}

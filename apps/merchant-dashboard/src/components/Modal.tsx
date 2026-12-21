@@ -96,18 +96,18 @@ export function Modal({ open, onClose, title, description, children, footer, cla
         tabIndex={-1}
         onKeyDown={keepFocusInside}
         className={cn(
-          "zimos-glass glass-dialog w-full max-w-lg rounded-[var(--radius-card)] outline-none",
+          "zimos-glass glass-dialog w-full max-w-lg rounded-[1.25rem] outline-none",
           className
         )}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="border-b border-line px-5 py-4">
-          <h2 className="font-display text-lg font-medium text-ink">{title}</h2>
+        <div className="border-b border-line px-4 py-3">
+          <h2 className="font-display text-[17px] leading-6 font-bold text-ink">{title}</h2>
           {description && <p className="mt-1 text-sm text-ink-soft">{description}</p>}
         </div>
-        <div className="px-5 py-4">{children}</div>
+        <div className="p-4">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-line px-5 py-4">
+          <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
             {footer}
           </div>
         )}

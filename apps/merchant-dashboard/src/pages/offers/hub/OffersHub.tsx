@@ -60,7 +60,7 @@ export function OffersHub({ tab, actions, primaryAction, children }: OffersHubPr
       <nav
         aria-label={t.tabs}
         data-slot="hub-tabs"
-        className="zimos-hub-tabs -mt-2 mb-4 grid w-full grid-cols-3 gap-1 rounded-full bg-paper-sunken p-1 ring-1 ring-line sm:inline-grid sm:w-auto"
+        className="zimos-hub-tabs -mt-2 mb-4 grid w-full grid-cols-3 gap-1 rounded-xl bg-paper-sunken p-1 ring-1 ring-line sm:inline-grid sm:w-auto"
       >
         {TABS.map(({ key, to, icon: TabIcon }) => {
           const current = key === tab;
@@ -70,11 +70,11 @@ export function OffersHub({ tab, actions, primaryAction, children }: OffersHubPr
               to={to}
               aria-current={current ? "page" : undefined}
               className={cn(
-                "zimos-hub-tab inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium whitespace-nowrap select-none sm:h-10 sm:px-5 pointer-coarse:h-11",
+                "zimos-hub-tab inline-flex h-11 min-w-0 items-center justify-center gap-2 rounded-[0.5625rem] px-3 text-[13.5px] font-semibold whitespace-nowrap select-none sm:h-9.5 sm:px-5 pointer-coarse:h-11",
                 "transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:active:scale-100",
                 current
-                  ? "bg-primary font-semibold text-primary-foreground forced-colors:bg-[color:Highlight] forced-colors:text-[color:HighlightText]"
+                  ? "bg-primary text-primary-foreground forced-colors:bg-[color:Highlight] forced-colors:text-[color:HighlightText]"
                   : "text-ink-soft hover:bg-paper-raised hover:text-ink"
               )}
             >

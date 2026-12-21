@@ -511,7 +511,7 @@ function ShippingTaxBody() {
           onRetry={() => taxRates.refresh()}
         >
           <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line">
-            <table className="w-full min-w-[640px] text-sm">
+            <table data-phone="cards" className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-line bg-paper-raised text-start text-xs uppercase tracking-wide text-ink-soft">
                   <th className="px-4 py-3 font-medium">{tr.name}</th>
@@ -526,10 +526,10 @@ function ShippingTaxBody() {
                 {taxList.map((t) => (
                   <tr key={t.id} className="border-b border-line last:border-0 hover:bg-paper-raised">
                     <td className="px-4 py-3 font-medium text-ink">{t.name}</td>
-                    <td className="px-4 py-3 text-ink-soft">{t.country || "—"}</td>
-                    <td className="px-4 py-3 text-ink-soft">{formatPercent(t.rateBasisPoints)}</td>
-                    <td className="px-4 py-3 text-ink-soft">{t.appliesToShipping ? "✓" : "—"}</td>
-                    <td className="px-4 py-3 text-ink-soft">{t.pricesIncludeTax ? "✓" : "—"}</td>
+                    <td data-label={tr.country} className="px-4 py-3 text-ink-soft">{t.country || "—"}</td>
+                    <td data-label={tr.taxRate} className="px-4 py-3 text-ink-soft">{formatPercent(t.rateBasisPoints)}</td>
+                    <td data-label={tr.appliesToShipping} className="px-4 py-3 text-ink-soft">{t.appliesToShipping ? "✓" : "—"}</td>
+                    <td data-label={tr.colPricesIncludeTax} className="px-4 py-3 text-ink-soft">{t.pricesIncludeTax ? "✓" : "—"}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-end">
                       <Button size="sm" variant="ghost" onClick={() => setTaxForm(t)}>
                         {tr.edit}
@@ -712,7 +712,7 @@ function ZoneCard({
           <p className="text-sm text-ink-soft">{tr.ratesEmpty}</p>
         ) : (
           <div className="overflow-x-auto rounded-[0.5rem] border border-line">
-            <table className="w-full min-w-[640px] text-sm">
+            <table data-phone="cards" className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-line bg-paper-raised text-start text-xs uppercase tracking-wide text-ink-soft">
                   <th className="px-3 py-2 font-medium">{tr.colRate}</th>
@@ -734,11 +734,11 @@ function ZoneCard({
                     )}
                   >
                     <td className="px-3 py-2 text-ink">{rate.name}</td>
-                    <td className="px-3 py-2 text-ink-soft">{tr[RATE_TYPE_LABEL[rate.rateType]]}</td>
-                    <td className="px-3 py-2 text-ink-soft">{rateSummary(rate, tr)}</td>
-                    <td className="px-3 py-2 text-ink-soft">{rateDeliveryLabel(rate, tr)}</td>
-                    <td className="px-3 py-2 text-ink-soft">{rate.carrierCode || "—"}</td>
-                    <td className="px-3 py-2">
+                    <td data-label={tr.colType} className="px-3 py-2 text-ink-soft">{tr[RATE_TYPE_LABEL[rate.rateType]]}</td>
+                    <td data-label={tr.colDetail} className="px-3 py-2 text-ink-soft">{rateSummary(rate, tr)}</td>
+                    <td data-label={tr.colDelivery} className="px-3 py-2 text-ink-soft">{rateDeliveryLabel(rate, tr)}</td>
+                    <td data-label={tr.colCarrier} className="px-3 py-2 text-ink-soft">{rate.carrierCode || "—"}</td>
+                    <td data-label={tr.colStatus} className="px-3 py-2">
                       <StatusBadge
                         value={rate.isActive ? "active" : "inactive"}
                         text={rate.isActive ? tr.rateActive : tr.rateInactive}

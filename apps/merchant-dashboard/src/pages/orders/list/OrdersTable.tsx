@@ -107,7 +107,7 @@ export function OrdersTable({ rows, columns, selected, onToggle, allSelected, on
       <table className="zimos-orders-grid w-full min-w-[46rem] text-sm [&>tbody>tr>td]:py-2">
         <caption className="sr-only">{t.caption}</caption>
         <thead>
-          <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
+          <tr className="border-b border-line bg-paper-sunken/60 text-[13px] text-ink-soft">
             <th scope="col" className="w-11 py-1 ps-2 pe-0">
               <label className="flex size-11 cursor-pointer items-center justify-center">
                 <input
