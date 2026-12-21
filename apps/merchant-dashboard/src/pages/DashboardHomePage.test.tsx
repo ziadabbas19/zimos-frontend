@@ -58,7 +58,10 @@ const overview = fake<InsightsOverview>({
     sales: { value: 250000, previous: 200000 },
     confirmationRate: { value: 75, previous: null },
   },
-  series: [],
+  series: [
+    { date: "2026-09-19", visits: 60, orders: 4, sales: 90000, addToCart: 9, checkouts: 6, crossSell: 0, lost: 1, leads: 0, confirmed: 3, delivered: 2 },
+    { date: "2026-09-20", visits: 80, orders: 6, sales: 160000, addToCart: 12, checkouts: 8, crossSell: 0, lost: 2, leads: 0, confirmed: 4, delivered: 3 },
+  ],
   funnel: [],
   offers: [],
   topSources: [],
@@ -144,14 +147,17 @@ describe("DashboardHomePage", () => {
     // element's styles and its ancestors') on every poll and DOM change, on the
     // thread the page renders on: waited on, it held back the render it waited
     // for and, with the full suite running, ran past findBy's one second.
-    await screen.findByText("Total sales");
+    await screen.findByText("Average order value");
     // 250,000 against 200,000 the period before: +25%.
-    const sales = screen.getByRole("link", { name: /Total sales/ });
+    const sales = screen.getByRole("link", { name: /^Total sales.*25\.0%/ });
     expect(sales).toHaveAttribute("href", "/analytics");
-    expect(sales).toHaveTextContent("25.0%");
     expect(screen.getByRole("link", { name: /Confirmation rate/ })).toHaveTextContent("75.0%");
     expect(screen.getByText("Linen shirt")).toBeInTheDocument();
     expect(api.request).toHaveBeenCalledWith(expect.stringMatching(/^\/workspaces\/ws_1\/analytics\/overview\?.*compare=previous/));
+
+    // The rest of the numbers are one press away.
+    expect(screen.queryByText("Lost rate")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "More numbers" })).toHaveAttribute("aria-expanded", "false");
 
     expect(await screen.findByText("Get your store ready")).toBeInTheDocument();
     expect(screen.getByText("1 of 2 steps done")).toBeInTheDocument();
