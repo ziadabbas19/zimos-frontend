@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@store-builder/ui";
 import { menuOptionsLabel, type Order, type OrderItem, type ShippingRule } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { formatMoney, formatOptions } from "@/lib/format";
 import { providerName } from "@/lib/providers";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -295,10 +296,12 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
 
           {order.linkedOrders && order.linkedOrders.length > 0 && (
             <section className="mt-4 space-y-2 border-t border-line pt-3" aria-labelledby={`linked-${order.id}`}>
-              <h3 id={`linked-${order.id}`} className="text-sm font-medium text-ink">
-                {t.linkedOrders}
-              </h3>
-              <p className="text-xs text-ink-soft">{t.linkedOrdersHint}</p>
+              <div className="flex items-center gap-1.5">
+                <h3 id={`linked-${order.id}`} className="text-sm font-medium text-ink">
+                  {t.linkedOrders}
+                </h3>
+                <HelpMark>{t.linkedOrdersHint}</HelpMark>
+              </div>
               <ul className="space-y-1">
                 {order.linkedOrders.map((linked) => (
                   <li key={linked.id} className="flex items-center justify-between gap-3 text-sm">

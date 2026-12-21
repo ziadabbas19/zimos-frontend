@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
 import { CUSTOM_FIELD_LIMITS, customFieldPrice, type CustomField, type CustomFieldType, type PricedCustomField } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -156,8 +157,10 @@ export function CustomFieldsSection({
     <Card>
       <CardContent className="space-y-4 py-5">
         <div>
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
         </div>
 
         {fields.length === 0 && <p className="text-sm text-ink-soft">{t.empty}</p>}

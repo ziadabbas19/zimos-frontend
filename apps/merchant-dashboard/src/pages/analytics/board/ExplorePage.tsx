@@ -260,7 +260,7 @@ export function ExplorePage() {
 
   return (
     <div>
-      <PageHeader title={title} description={formatWindow(range.from, range.to)} back={{ to: withRange("/analytics/explore", params), label: t.library }} />
+      <PageHeader title={title} detail={formatWindow(range.from, range.to)} back={{ to: withRange("/analytics/explore", params), label: t.library }} />
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <label className="min-w-0 max-sm:flex-1">
           <span className="mb-1 block text-xs font-medium text-ink-soft">{t.metric}</span>

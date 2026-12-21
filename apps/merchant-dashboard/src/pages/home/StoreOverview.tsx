@@ -19,6 +19,8 @@ import { Section } from "@/components/Section";
 import { Select } from "@/components/Select";
 import { HBarList, Sparkline } from "@/components/charts";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { useRowName } from "@/pages/analytics/board/boardWords";
+import { useMediumName } from "@/pages/analytics/mediumName";
 
 const STRINGS = {
   en: {
@@ -231,6 +233,8 @@ export function StoreOverview({ actions }: { actions?: ReactNode }) {
 
 function OverviewBody({ data, busy }: { data: InsightsOverview; busy: boolean }) {
   const t = useT(STRINGS);
+  const rowName = useRowName();
+  const mediumName = useMediumName();
   const money = (v: number | null) => (v === null ? "—" : formatMoney(v, data.currency));
   const show = (kind: Kind, v: number | null) =>
     kind === "money" ? money(v) : kind === "rate" ? formatPercentValue(percentToRatio(v)) : formatCount(v);
@@ -325,7 +329,7 @@ function OverviewBody({ data, busy }: { data: InsightsOverview; busy: boolean })
         <Section title={t.sourcesTitle}>
           <HBarList
             rows={data.topSources.map((s) => ({
-              label: (s.source === "direct" ? t.direct : s.source) + (s.medium ? ` / ${s.medium}` : ""),
+              label: (s.source === "direct" ? t.direct : rowName("source", { key: s.source })) + (s.medium ? ` / ${mediumName(s.medium)}` : ""),
               value: s.visits,
               caption: fmt(t.visitsCaption, { visits: formatCount(s.visits), orders: formatCount(s.orders) }),
             }))}
@@ -346,7 +350,7 @@ function OverviewBody({ data, busy }: { data: InsightsOverview; busy: boolean })
         </Section>
         <Section title={t.devicesTitle}>
           <HBarList
-            rows={data.devices.map((d) => ({ label: deviceLabel[d.device] ?? d.device, value: d.visits }))}
+            rows={data.devices.map((d) => ({ label: deviceLabel[d.device] ?? rowName("device", { key: d.device }), value: d.visits }))}
             format={formatCount}
             emptyLabel={empty}
           />

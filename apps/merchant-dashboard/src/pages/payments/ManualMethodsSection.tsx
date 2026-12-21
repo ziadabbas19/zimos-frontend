@@ -11,6 +11,7 @@ import {
   type ManualMethodKind,
   type StoreManualPaymentMethod,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -135,8 +136,10 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{t.hint}</p>
+        <div className="flex items-center gap-1.5">
+          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <HelpMark>{t.hint}</HelpMark>
+        </div>
       </div>
       <DataState loading={methods.loading} error={methods.error} onRetry={() => methods.refresh()}>
         {list.length === 0 && editing === null && <p className="text-sm text-ink-soft">{t.empty}</p>}

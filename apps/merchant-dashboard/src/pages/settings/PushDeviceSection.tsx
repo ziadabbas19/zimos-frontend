@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BellRing, Download, Monitor, Send, Smartphone, Trash2 } from "lucide-react";
 import { Button, cn } from "@store-builder/ui";
 import { ApiError, pushRemoveDevice, pushSendTest, pushSetDeviceEnabled, type PushConfig, type PushDevice, type PushTestResult } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
@@ -155,11 +156,13 @@ function PushDeviceView({ config }: { config: PushConfig }) {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-testid="push-device-section">
-      <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
-        <BellRing aria-hidden className="size-5 text-primary" />
-        {t.title}
-      </h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
+          <BellRing aria-hidden className="size-5 text-primary" />
+          {t.title}
+        </h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
 
       <div className="mt-4 space-y-4">
         {here.support === "ios-old" && <p className="text-sm text-ink">{t.iosOld}</p>}
@@ -202,8 +205,10 @@ function PushDeviceView({ config }: { config: PushConfig }) {
 
         {here.devices && (
           <div>
-            <h3 className="text-sm font-medium text-ink">{t.devices}</h3>
-            <p className="text-xs text-ink-soft">{t.devicesHint}</p>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-medium text-ink">{t.devices}</h3>
+              <HelpMark>{t.devicesHint}</HelpMark>
+            </div>
             {here.devices.length === 0 ? (
               <p className="mt-2 text-sm text-ink-soft">{t.noDevices}</p>
             ) : (

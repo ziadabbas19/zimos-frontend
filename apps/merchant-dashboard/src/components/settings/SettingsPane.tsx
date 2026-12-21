@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import type { IconComponent } from "@/components/icons";
 
 /** The colour of an icon tile, like System Settings. "blue" is the store's own colour. */
@@ -81,10 +82,12 @@ export function SettingsPane({ title, description, icon, tone = "blue", actions,
         {icon && <SettingsIconTile icon={icon} tone={tone} size="md" />}
         {/* 12rem is the least the title is worth: below that the actions take their own line. */}
         <div className="min-w-0 flex-[1_1_12rem]">
-          <h2 id={headingId} className="font-display text-xl leading-7 font-semibold text-ink">
-            {title}
-          </h2>
-          {description && <p className="mt-0.5 text-sm leading-5 text-ink-soft">{description}</p>}
+          <div className="flex items-center gap-2">
+            <h2 id={headingId} className="min-w-0 font-display text-xl leading-7 font-semibold text-ink">
+              {title}
+            </h2>
+            {description && <HelpMark>{description}</HelpMark>}
+          </div>
         </div>
         {actions && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </header>

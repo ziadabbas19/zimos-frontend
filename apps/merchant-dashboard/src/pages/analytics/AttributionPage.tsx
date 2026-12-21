@@ -24,6 +24,8 @@ import { Section } from "@/components/Section";
 import { Select } from "@/components/Select";
 import { BarChart, LineAreaChart } from "@/components/charts";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { useRowName } from "./board/boardWords";
+import { useMediumName } from "./mediumName";
 
 const STRINGS = {
   en: {
@@ -142,6 +144,8 @@ export function AttributionPage() {
   const hasSpend = Boolean(data && data.totals.spend !== null);
   const filtered = Boolean(filters.source || filters.campaign);
 
+  const mediumName = useMediumName();
+  const rowName = useRowName();
   const columns = useMemo<Column<InsightsAttributionRow>[]>(() => {
     const num = (v: number) => <bdi dir="ltr">{formatCount(v)}</bdi>;
     const cols: Column<InsightsAttributionRow>[] = [
@@ -150,7 +154,7 @@ export function AttributionPage() {
         header: t[groupBy],
         cell: (r) => (
           <span className={cn("font-medium text-ink", !r.key && "font-normal text-ink-soft")} dir="auto">
-            {r.key || t.untracked}
+            {r.key ? (groupBy === "medium" ? mediumName(r.key) : groupBy === "source" ? rowName("source", { key: r.key }) : r.key) : t.untracked}
           </span>
         ),
       },
@@ -190,7 +194,7 @@ export function AttributionPage() {
     }
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, groupBy, hasSpend, currency]);
+  }, [t, groupBy, hasSpend, currency, mediumName, rowName]);
 
   const window = data ? formatWindow(data.range.from, data.range.to) : "";
   const isEmpty = Boolean(data && data.totals.visitors === 0 && data.totals.orders === 0);
@@ -282,7 +286,7 @@ export function AttributionPage() {
         ) : data ? (
           <div className={cn("space-y-4 transition-opacity", report.loading && "opacity-60")}>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <Section title={t.visitorsChart} description={formatCount(data.totals.visitors)}>
+              <Section title={t.visitorsChart} detail={formatCount(data.totals.visitors)}>
                 <div dir="ltr">
                   <BarChart
                     points={data.series.map((d) => ({ label: formatAxisDate(d.date), value: d.visitors }))}
@@ -291,7 +295,7 @@ export function AttributionPage() {
                   />
                 </div>
               </Section>
-              <Section title={t.salesChart} description={money(data.totals.sales)}>
+              <Section title={t.salesChart} detail={money(data.totals.sales)}>
                 <div dir="ltr">
                   <LineAreaChart
                     points={data.series.map((d) => ({ label: formatAxisDate(d.date), value: d.sales }))}

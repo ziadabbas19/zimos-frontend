@@ -97,11 +97,15 @@ describe("SettingsPage team invitations", () => {
     api.listPendingInvites.mockResolvedValue([]);
     api.listWorkspaceRoles.mockResolvedValue([fake({ id: "role_1", key: "order_operator", name: "Order operator" })]);
     api.inviteMember.mockRejectedValue(refusal);
+    const words =
+      locale === "ar"
+        ? { invite: "دعوة عضو", email: /البريد الإلكتروني/, send: "إرسال الدعوة" }
+        : { invite: "Invite member", email: /Email/, send: "Send invite" };
     const { user } = renderWithProviders(<SettingsPage />, { locale, route: "/settings?tab=members" });
-    await user.click(await screen.findByRole("button", { name: "Invite member" }));
-    const dialog = screen.getByRole("dialog", { name: "Invite member" });
-    await user.type(within(dialog).getByLabelText(/Email/), "new.person@example.com");
-    await user.click(within(dialog).getByRole("button", { name: "Send invite" }));
+    await user.click(await screen.findByRole("button", { name: words.invite }));
+    const dialog = screen.getByRole("dialog", { name: words.invite });
+    await user.type(within(dialog).getByLabelText(words.email), "new.person@example.com");
+    await user.click(within(dialog).getByRole("button", { name: words.send }));
   }
 
   it("tells the inviter that an unconfirmed account must confirm its email first", async () => {

@@ -9,6 +9,7 @@ import {
   type ProductStatus,
   type ProductType,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { getFieldErrors } from "@/lib/errors";
@@ -380,8 +381,10 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
           <CardContent className="pt-6">
             <div className="space-y-4">
               <div>
-                <h2 className="font-display text-lg font-medium text-ink">{t.pricing}</h2>
-                <p className="text-sm text-ink-soft">{t.pricingHint}</p>
+                <div className="flex items-center gap-1.5">
+                  <h2 className="font-display text-lg font-medium text-ink">{t.pricing}</h2>
+                  <HelpMark>{t.pricingHint}</HelpMark>
+                </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">

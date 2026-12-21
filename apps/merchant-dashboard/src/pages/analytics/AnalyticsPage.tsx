@@ -12,7 +12,10 @@ import {
   cn,
 } from "@store-builder/ui";
 import type { AnalyticsSummary } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { PageHeader } from "@/components/PageHeader";
+import { useRowName } from "./board/boardWords";
+import { useMediumName } from "./mediumName";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { ComparisonLineChart, HBarList, Sparkline } from "@/components/charts";
@@ -318,7 +321,7 @@ function MetricTile({
           </div>
         </div>
         {spark && spark.length > 1 && (
-          <div className="w-24 shrink-0" dir="ltr">
+          <div className="w-24 shrink-0 max-sm:hidden" dir="ltr">
             <Sparkline current={spark} previous={sparkPrevious} />
           </div>
         )}
@@ -348,8 +351,10 @@ function Panel({
 }) {
   return (
     <Card className={cn("min-w-0 gap-0 p-4", className)}>
-      <h2 className="text-sm font-semibold text-ink">{title}</h2>
-      {description && <p className="mb-3 text-xs text-ink-soft">{description}</p>}
+      <div className="mb-3 flex items-center gap-1.5">
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
+        {description && <HelpMark>{description}</HelpMark>}
+      </div>
       {children}
     </Card>
   );
@@ -377,6 +382,8 @@ function seriesOf(summary: AnalyticsSummary | null, pick: (d: AnalyticsSummary["
 
 export function AnalyticsPage() {
   const t = useT(STRINGS);
+  const mediumName = useMediumName();
+  const rowName = useRowName();
   const workspaceId = useWorkspaceId();
   const [range, setRange] = useState<AnalyticsRange>("30d");
   const summary = useAnalyticsSummary(workspaceId, range);
@@ -624,11 +631,11 @@ export function AnalyticsPage() {
                           <TableRow key={`${s.source}-${s.medium}-${i}`}>
                             <TableCell>
                               <span className="block text-ink" dir="ltr">
-                                {s.source === "direct" ? t.direct : s.source}
+                                {s.source === "direct" ? t.direct : rowName("source", { key: s.source })}
                               </span>
                               {s.medium && (
-                                <span className="block text-xs text-ink-soft" dir="ltr">
-                                  {s.medium}
+                                <span className="block text-xs text-ink-soft" dir="auto">
+                                  {mediumName(s.medium)}
                                 </span>
                               )}
                             </TableCell>

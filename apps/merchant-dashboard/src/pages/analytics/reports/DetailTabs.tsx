@@ -14,6 +14,7 @@ import { Section } from "@/components/Section";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
 import { formatMinorMoney } from "@/lib/format";
+import { providerName } from "@/lib/providers";
 import { useReport, type ReportRange } from "@/lib/reportRange";
 import { getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { ExportButton, formatRate, KpiGrid, RateBar, SplitBar } from "./parts";
@@ -287,7 +288,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
     { key: "sales", header: t.sales, align: "end", cell: (row) => <span className="font-medium text-ink">{money(row.deliveredSales)}</span> },
   ];
   const carrierColumns: Column<CarrierRow>[] = [
-    { key: "name", header: t.courier, cell: (row) => <span className="font-medium text-ink capitalize">{row.name}</span> },
+    { key: "name", header: t.courier, cell: (row) => <span className="font-medium text-ink capitalize">{providerName(row.name)}</span> },
     ...shared<CarrierRow>(),
     {
       key: "speed",

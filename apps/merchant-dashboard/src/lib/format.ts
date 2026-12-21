@@ -38,6 +38,14 @@ function minorUnitDigits(currency: string): number {
  * amount) for display, divided by that currency's own unit rather than by a
  * fixed 100: "799 ج.م." / "EGP 799". Whole amounts show no decimals.
  */
+/** A currency's short name beside an amount box: "EGP", «ج.م.» on an Arabic page. */
+export function currencyLabel(currency: string): string {
+  if (getLocale() !== "ar") return currency;
+  const part = new Intl.NumberFormat(getIntlLocale(), { style: "currency", currency }).formatToParts(0).find((p) => p.type === "currency");
+  // Intl wraps the Arabic sign in a direction mark, of no use on its own.
+  return part ? part.value.replace(/\p{Cf}/gu, "") : currency;
+}
+
 export function formatMinorMoney(minor: number | string | null | undefined, currency: string): string {
   const value = parseMoney(minor) / 10 ** minorUnitDigits(currency);
   const locale = getLocale() === "ar" ? "ar-EG" : "en-EG";
@@ -110,7 +118,7 @@ export function placeName(name: string | null | undefined): string {
 }
 
 export function formatAddress(address: OrderAddressSnapshot | null | undefined): string {
-  if (!address) return "No shipping address";
+  if (!address) return getLocale() === "ar" ? "لا يوجد عنوان شحن" : "No shipping address";
   return [address.addressLine, address.city, address.province, address.postalCode, address.country]
     .filter(Boolean)
     .join(", ");

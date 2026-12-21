@@ -8,6 +8,7 @@ import {
   type ProductExternalRef,
   type ProductPageSettings,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -247,8 +248,10 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
     <Card>
       <CardContent className="space-y-5 py-5">
         <div>
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -322,8 +325,10 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
 
         <div className="space-y-2 border-t border-line pt-4" data-slot="product-font">
           <div>
-            <h3 className="text-sm font-semibold text-ink">{t.font}</h3>
-            <p className="text-xs text-ink-soft">{t.fontHint}</p>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-ink">{t.font}</h3>
+              <HelpMark>{t.fontHint}</HelpMark>
+            </div>
           </div>
           <div className="max-w-xl">
             <FontPairField
@@ -343,8 +348,10 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
 
         <div className="space-y-2 border-t border-line pt-4">
           <div>
-            <h3 className="text-sm font-semibold text-ink">{t.external}</h3>
-            <p className="text-xs text-ink-soft">{t.externalHint}</p>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-ink">{t.external}</h3>
+              <HelpMark>{t.externalHint}</HelpMark>
+            </div>
           </div>
           {draft.refs.map((ref, index) => (
             <div key={index} className="flex flex-wrap items-center gap-2">

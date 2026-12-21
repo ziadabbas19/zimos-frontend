@@ -136,7 +136,7 @@ export const WIZARD_STRINGS = {
     productOffers: "عروض المنتج",
     mainOffer: "الأساسي",
     manageOffers: "تعديل عروض المنتج",
-    upsell: "عرض بعد الشراء (upsell)",
+    upsell: "عرض بعد الشراء",
     upsellHint: "فور إتمام الطلب، عرض آخر يقبله العميل بضغطة واحدة. يضيف خطوة عرض إلى مسار البيع.",
     upsellWhich: "ماذا ستعرض عليه؟",
     upsellLater: "سأختاره من المحرر",

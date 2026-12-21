@@ -22,6 +22,7 @@ import { QuickActions } from "@/pages/home/QuickActions";
 import { LockedOrdersBanner } from "@/components/OrdersLock";
 import { PushPrompt } from "@/components/push/PushPrompt";
 import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
+import { useOrderLabels } from "@/pages/orders/orderLabels";
 
 const STRINGS = {
   en: {
@@ -263,6 +264,7 @@ function AnalyticsOverview({
   extraLoading: boolean;
 }) {
   const t = useT(STRINGS);
+  const orderLabels = useOrderLabels();
   const { current } = pair;
   const currency = current.currency ?? "EGP";
   const money = (v: number | string) => <bdi dir="ltr">{formatMoney(v, currency)}</bdi>;
@@ -316,7 +318,7 @@ function AnalyticsOverview({
                         {order.funnelId ? t.channelFunnel : t.channelStore} · {formatDateTime(order.createdAt)}
                       </p>
                     </div>
-                    <StatusBadge value={order.confirmationState} />
+                    <StatusBadge value={order.confirmationState} text={orderLabels.confirmation(order.confirmationState)} />
                     <span className="tabular-nums text-sm font-medium text-ink">{money(order.totalAmount)}</span>
                   </Link>
                 ))}

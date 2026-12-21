@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowDownRight, ArrowUpRight, Globe, X } from "lucide-react";
 import { Card, cn } from "@store-builder/ui";
 import type { WebAnalyticsCompare, WebAnalyticsFilterKey, WebAnalyticsRangeParams, WebAnalyticsUnit } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
@@ -15,7 +16,23 @@ import { formatCount, formatAxisDate, deltaBasisPoints } from "@/lib/analytics";
 import { formatPercentValue } from "@/lib/format";
 import { WEB_RANGES, countryName, defaultUnit, filtersFromSearch, flagOf, formatDuration, webRangeWindow, type WebRange } from "@/lib/webAnalytics";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useRowName } from "./board/boardWords";
 import { MetricsPanel, type MetricTab } from "./web/MetricsPanel";
+
+/** The storefront's own events (analytics/storefrontEventsValidation.js) in words; one a merchant added keeps its name. */
+const EVENT_NAMES = {
+  en: {},
+  ar: {
+    page_view: "مشاهدة صفحة",
+    view_content: "مشاهدة منتج",
+    offer_view: "مشاهدة عرض",
+    add_to_cart: "إضافة إلى السلة",
+    begin_checkout: "بدء إتمام الطلب",
+    add_payment_info: "اختيار طريقة الدفع",
+    purchase: "طلب",
+    lead: "تسجيل بيانات",
+  },
+};
 
 const STRINGS = {
   en: {
@@ -135,8 +152,8 @@ const STRINGS = {
     sources: "المصادر",
     referrers: "المواقع المُحيلة",
     channels: "القنوات",
-    utmSource: "UTM source",
-    utmCampaign: "UTM campaign",
+    utmSource: "مصدر UTM",
+    utmCampaign: "حملة UTM",
     environment: "البيئة",
     browsers: "المتصفحات",
     os: "نظام التشغيل",
@@ -203,7 +220,8 @@ function Metric({ label, value, delta }: { label: string; value: ReactNode; delt
 
 export function WebAnalyticsPage() {
   const t = useT(STRINGS);
-  const { intlLocale } = useLocale();
+  const { locale, intlLocale } = useLocale();
+  const rowName = useRowName();
   const workspaceId = useWorkspaceId();
   const [search, setSearch] = useSearchParams();
 
@@ -280,6 +298,7 @@ export function WebAnalyticsPage() {
       {countryName(x, intlLocale)}
     </span>
   );
+  const eventName = (x: string) => (EVENT_NAMES[locale] as Record<string, string>)[x] ?? x;
   const referrer = (x: string) => (x === "" || x === "direct" ? t.direct : x);
 
   const bucketLabel = (iso: string) => {
@@ -300,13 +319,13 @@ export function WebAnalyticsPage() {
   const sourcesTabs: MetricTab[] = [
     { type: "referrer", label: t.referrers, filterKey: "referrer", render: referrer },
     { type: "channel", label: t.channels },
-    { type: "utm_source", label: t.utmSource, filterKey: "utm_source" },
+    { type: "utm_source", label: t.utmSource, filterKey: "utm_source", render: (x) => rowName("source", { key: x }) },
     { type: "utm_campaign", label: t.utmCampaign, filterKey: "utm_campaign" },
   ];
   const envTabs: MetricTab[] = [
     { type: "browser", label: t.browsers, filterKey: "browser" },
     { type: "os", label: t.os, filterKey: "os" },
-    { type: "device", label: t.devices, filterKey: "device" },
+    { type: "device", label: t.devices, filterKey: "device", render: (x) => rowName("device", { key: x }) },
     { type: "screen", label: t.screens, filterKey: "screen" },
     { type: "language", label: t.languages, filterKey: "language" },
   ];
@@ -315,7 +334,7 @@ export function WebAnalyticsPage() {
     { type: "region", label: t.regions, filterKey: "region" },
     { type: "city", label: t.cities, filterKey: "city" },
   ];
-  const eventTabs: MetricTab[] = [{ type: "event", label: t.events, filterKey: "event" }];
+  const eventTabs: MetricTab[] = [{ type: "event", label: t.events, filterKey: "event", render: eventName }];
 
   const days = t.days as unknown as string[];
   // The rows run Saturday first (the Egyptian week, like `days`), but the API's
@@ -383,8 +402,8 @@ export function WebAnalyticsPage() {
                 <Metric label={t.visitors} value={<bdi dir="ltr">{formatCount(s.visitors)}</bdi>} delta={<Delta now={s.visitors} before={c?.visitors} />} />
                 <Metric label={t.visits} value={<bdi dir="ltr">{formatCount(s.visits)}</bdi>} delta={<Delta now={s.visits} before={c?.visits} />} />
                 <Metric label={t.views} value={<bdi dir="ltr">{formatCount(s.pageviews)}</bdi>} delta={<Delta now={s.pageviews} before={c?.pageviews} />} />
-                <Metric label={t.bounceRate} value={<bdi dir="ltr">{s.bounceRate === null ? "—" : `${s.bounceRate}%`}</bdi>} delta={<Delta now={s.bounceRate} before={c?.bounceRate} />} />
-                <Metric label={t.visitDuration} value={<bdi dir="ltr">{formatDuration(s.avgVisitTime)}</bdi>} delta={<Delta now={s.avgVisitTime} before={c?.avgVisitTime} />} />
+                <Metric label={t.bounceRate} value={<bdi>{s.bounceRate === null ? "—" : formatPercentValue(s.bounceRate / 100)}</bdi>} delta={<Delta now={s.bounceRate} before={c?.bounceRate} />} />
+                <Metric label={t.visitDuration} value={<bdi>{formatDuration(s.avgVisitTime)}</bdi>} delta={<Delta now={s.avgVisitTime} before={c?.avgVisitTime} />} />
               </div>
               <div className="mt-4" dir="ltr">
                 <StackedBarsChart
@@ -415,8 +434,10 @@ export function WebAnalyticsPage() {
                   <MetricsPanel workspaceId={workspaceId} params={params} tabs={locationTabs} total={visitors} onFilter={addFilter} />
                   <MetricsPanel workspaceId={workspaceId} params={params} tabs={eventTabs} total={visitors} onFilter={addFilter} />
                   <Card className="gap-0 p-4">
-                    <h2 className="text-sm font-semibold text-ink">{t.weekly}</h2>
-                    <p className="mb-3 text-xs text-ink-soft">{t.weeklyDesc}</p>
+                    <div className="flex items-center gap-1.5">
+                      <h2 className="text-sm font-semibold text-ink">{t.weekly}</h2>
+                      <HelpMark>{t.weeklyDesc}</HelpMark>
+                    </div>
                     <div className="grid gap-px" style={{ gridTemplateColumns: "2.5rem repeat(24, minmax(0, 1fr))" }} dir="ltr">
                       {days.map((day, row) => {
                         const dow = WEEK_ORDER[row];

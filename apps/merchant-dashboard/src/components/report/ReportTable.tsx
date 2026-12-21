@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button, Card, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { SkeletonBar } from "@/components/DataState";
 import { IconCaretDown, IconCaretUp, IconCaretUpDown, IconDownload } from "@/components/icons";
 import { useToast } from "@/components/Toast";
@@ -44,8 +45,10 @@ export interface ReportTableProps<T> {
   caption: string;
   /** The card's visible title, when it should differ from the caption. */
   title?: string;
-  /** A quiet line under the title: which orders are counted, how a rate is worked out. */
+  /** Behind the question mark beside the title: which orders are counted, how a rate is worked out. */
   note?: ReactNode;
+  /** A line that stays in view under the title: a unit, a count. */
+  detail?: ReactNode;
   /** On the title line, before the export button: a `Segmented` that switches what the table breaks down by. */
   toolbar?: ReactNode;
   /** The sentence shown in place of the table when there are no rows. */
@@ -157,6 +160,7 @@ export function ReportTable<T>({
   caption,
   title,
   note,
+  detail,
   toolbar,
   empty,
   rowTo,
@@ -253,10 +257,13 @@ export function ReportTable<T>({
     <>
       <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pt-4 pb-3">
         <div className="min-w-0">
-          <h3 id={titleId} className={embedded ? "sr-only" : "text-[15px] leading-6 font-semibold text-ink"}>
-            {title ?? caption}
-          </h3>
-          {note && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{note}</p>}
+          <div className="flex items-center gap-1.5">
+            <h3 id={titleId} className={embedded ? "sr-only" : "min-w-0 text-[15px] leading-6 font-semibold text-ink"}>
+              {title ?? caption}
+            </h3>
+            {note && <HelpMark>{note}</HelpMark>}
+          </div>
+          {detail && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{detail}</p>}
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {toolbar}

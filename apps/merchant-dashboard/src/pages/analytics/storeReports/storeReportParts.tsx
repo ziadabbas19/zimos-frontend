@@ -1,5 +1,6 @@
 import { useCallback, useId, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { HelpMark } from "@/components/HelpMark";
 import { IconCalendar, IconDownload, IconMoreReports, IconWarning } from "@/components/icons";
 import { Button, Card, cn, ZLoader } from "@store-builder/ui";
 import { storeReportCsv, storeReportRangeRefused, type StoreReportName, type StoreReportQuery } from "@store-builder/api-client";
@@ -469,12 +470,16 @@ export function StoreReportShell<T>({
 export function StoreReportCard({
   title,
   note,
+  detail,
   aside,
   children,
   className,
 }: {
   title: string;
+  /** Behind the question mark beside the title. */
   note?: ReactNode;
+  /** A line that stays in view under the title: a unit, a count. */
+  detail?: ReactNode;
   /** At the end of the title line: a figure, a small switch. */
   aside?: ReactNode;
   children: ReactNode;
@@ -484,8 +489,11 @@ export function StoreReportCard({
     <Card data-report-chart="" className={cn("min-w-0 gap-0 p-4", className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h3 className="text-[15px] leading-6 font-semibold text-ink">{title}</h3>
-          {note && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{note}</p>}
+          <div className="flex items-center gap-1.5">
+            <h3 className="min-w-0 text-[15px] leading-6 font-semibold text-ink">{title}</h3>
+            {note && <HelpMark>{note}</HelpMark>}
+          </div>
+          {detail && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{detail}</p>}
         </div>
         {aside && <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-2">{aside}</div>}
       </div>

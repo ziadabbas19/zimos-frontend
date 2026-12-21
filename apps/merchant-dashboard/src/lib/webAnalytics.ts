@@ -1,3 +1,4 @@
+import { getIntlLocale, getLocale } from "@/i18n/LocaleContext";
 import type { WebAnalyticsFilterKey, WebAnalyticsFilters, WebAnalyticsUnit } from "@store-builder/api-client";
 import { rangeNow } from "@/lib/timeWindow";
 
@@ -117,15 +118,17 @@ export function filtersFromSearch(search: URLSearchParams): WebAnalyticsFilters 
   return out;
 }
 
-/** "1m 32s" / "45s" for a duration in seconds. */
+/** "1m 32s" / "45s" for a duration in seconds; «١د ٣٢ث» on an Arabic page. */
 export function formatDuration(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return "—";
   const s = Math.round(seconds);
   const m = Math.floor(s / 60);
   const h = Math.floor(m / 60);
-  if (h > 0) return `${h}h ${m % 60}m`;
-  if (m > 0) return `${m}m ${s % 60}s`;
-  return `${s}s`;
+  const u = getLocale() === "ar" ? { h: "س", m: "د", s: "ث" } : { h: "h", m: "m", s: "s" };
+  const n = (value: number) => new Intl.NumberFormat(getIntlLocale(), { useGrouping: false }).format(value);
+  if (h > 0) return `${n(h)}${u.h} ${n(m % 60)}${u.m}`;
+  if (m > 0) return `${n(m)}${u.m} ${n(s % 60)}${u.s}`;
+  return `${n(s)}${u.s}`;
 }
 
 /** The ISO country code as a flag emoji, for the location panels. */

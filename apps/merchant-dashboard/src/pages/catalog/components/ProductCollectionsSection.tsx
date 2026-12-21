@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import type { CollectionSummary } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -87,8 +88,10 @@ export function ProductCollectionsSection({ productId, memberships, onChanged }:
   return (
     <Card>
       <CardContent className="pt-6">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-        <p className="text-sm text-ink-soft">{t.description}</p>
+        <div className="flex items-center gap-1.5">
+          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <HelpMark>{t.description}</HelpMark>
+        </div>
 
         <div className="mt-4 flex flex-wrap gap-2">
           {memberships.length === 0 && (
