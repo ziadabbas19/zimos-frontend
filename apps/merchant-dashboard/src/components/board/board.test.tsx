@@ -163,6 +163,15 @@ describe("the other cards", () => {
     expect(screen.getByRole("link", { name: /Orders/ })).toHaveAttribute("href", "/orders");
   });
 
+  it("keeps a long figure whole beside its shape: the shape gives way to it", () => {
+    const { container } = renderWithProviders(<StatCard label="Gross sales" value="EGP 108,360" spark={[1, 2, 3]} />);
+    const figure = screen.getByText("EGP 108,360").closest("div");
+    expect(figure).toHaveClass("max-w-full");
+    expect(figure).not.toHaveClass("min-w-0");
+    expect(figure?.parentElement).toHaveClass("flex-wrap");
+    expect(figure?.parentElement).toContainElement(container.querySelector<HTMLElement>("[data-slot=spark]"));
+  });
+
   it("draws the steps of a store nobody visited, and leaves blank only the cohort months still ahead", () => {
     const { container } = renderWithProviders(
       <>

@@ -43,8 +43,9 @@ export function StatCard({ label, value, change, inverted, spark, sparkPrevious,
       className={cn("board-card h-full min-w-0 gap-0 p-4", to && "transition-colors group-hover:border-primary/40 motion-reduce:transition-none", className)}
     >
       <p className="text-[13px] leading-5 font-medium text-ink-soft">{label}</p>
-      <div className="mt-1 flex items-end justify-between gap-2">
-        <div className="min-w-0">
+      {/* A card too narrow for both puts the shape under the figure: the figure is never cut in the middle. */}
+      <div className="mt-1 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
+        <div className="max-w-full">
           <p className="text-xl leading-8 font-semibold tracking-tight [overflow-wrap:anywhere] text-ink">
             <bdi>{value}</bdi>
           </p>
@@ -52,7 +53,7 @@ export function StatCard({ label, value, change, inverted, spark, sparkPrevious,
         </div>
         {/* Two to a row on a phone: the figure takes the width there. */}
         {spark && (
-          <span className="max-sm:hidden">
+          <span className="ms-auto max-sm:hidden">
             <Spark values={spark} previous={sparkPrevious} />
           </span>
         )}
