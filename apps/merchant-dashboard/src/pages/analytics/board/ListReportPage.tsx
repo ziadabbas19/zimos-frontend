@@ -81,6 +81,9 @@ function useCellText(report: ReportsBoardList | null) {
         return placeName(String(value));
       case "provider":
         return providerName(String(value));
+      // Where a buyer came from, in turn; the arrow points the way the line is read.
+      case "path":
+        return String(value).split(">").map((source) => rowName("source", { key: source })).join(words.then);
       case "word": {
         const word = `${key}_${value}`;
         return Object.prototype.hasOwnProperty.call(words, word) ? words[word as ListWord] : rowName(key === "method" ? "payment" : key === "device" ? "device" : "source", { key: String(value) });
@@ -166,8 +169,8 @@ function ListReport({ def, workspaceId, range }: { def: ListReportDef; workspace
               }))}
             />
           ) : (
-            // One order beside another is no ranking: those lists are their table.
-            main && lead?.type !== "order" && ranked.length > 0 && (
+            // One order beside another, or one day's line, is no ranking: those lists are their table.
+            main && lead?.type !== "order" && lead?.type !== "date" && ranked.length > 0 && (
               <Card className="gap-0 p-4 sm:p-5">
                 <h2 className="mb-4 text-sm font-semibold text-ink">{words[main.key as ListWord] ?? main.key}</h2>
                 <RankBars
