@@ -176,6 +176,21 @@ describe("the board", () => {
     expect(screen.queryByRole("button", { name: "Targets" })).not.toBeInTheDocument();
   });
 
+  it("fills the window even where the browser refuses full screen, dialogs over it, and Escape leaves", async () => {
+    serve();
+    const { user } = renderWithProviders(<ReportsPage />, { route: "/analytics" });
+    await user.click(await screen.findByRole("button", { name: "Full screen" }));
+    const view = document.querySelector("[data-slot=analytics-board]")!;
+    expect(view).toHaveClass("fixed");
+    await user.click(await screen.findByRole("button", { name: "Customize" }));
+    expect(view.contains(await screen.findByRole("dialog"))).toBe(false);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Leave full screen" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("button", { name: "Full screen" })).toBeInTheDocument();
+  });
+
   it("is in Arabic too", async () => {
     serve();
     renderWithProviders(<ReportsPage />, { route: "/analytics", locale: "ar" });
