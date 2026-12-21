@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import type { ReportsBoard, ReportsBoardLayout, ReportsBoardTargets, ReportsSales, ReportsSeriesPoint } from "@store-builder/api-client";
 import { forgetAnalyticsBoard } from "@/lib/analyticsBoard";
@@ -9,6 +9,11 @@ import { ReportsPage } from "../reports/ReportsPage";
 import { METRICS_BY, seriesPoints, withRange } from "./boardMetrics";
 import { BOARD_CATALOG, cardsOf } from "./cardCatalog";
 import { ExplorePage } from "./ExplorePage";
+
+vi.mock("@/lib/features", async (original) => ({
+  ...(await original<typeof import("@/lib/features")>()),
+  ANALYTICS_BOARD_ENABLED: true,
+}));
 
 /**
  * The backend's list (analytics/board/boardCards.js), in its order. The two

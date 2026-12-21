@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { cn } from "@store-builder/ui";
 import { BoardEmpty } from "./BoardCard";
 import "./board.css";
@@ -23,10 +23,12 @@ export interface CohortTableProps {
   formatRate: (value: number | null) => string;
 }
 
-const ROW_HEAD = "sticky start-0 z-[1] bg-paper-raised pe-3 text-start text-xs whitespace-nowrap";
+// Solid only once cells slide under it: at rest the glass of the card shows through.
+const ROW_HEAD = "sticky start-0 z-[1] group-data-[scrolled=true]/cohorts:bg-paper-raised pe-3 text-start text-xs whitespace-nowrap";
 
 /** Monthly cohorts by first order against the months after it: the deeper the blue, the more came back. */
 export function CohortTable({ rows, all, labels, describe, formatCount, formatRate }: CohortTableProps) {
+  const [scrolled, setScrolled] = useState(false);
   const months = Math.max(0, ...rows.map((row) => row.retention.length));
   if (rows.length === 0 || months === 0) return <BoardEmpty>{labels.empty}</BoardEmpty>;
   // One scale for every cell: a store whose best month is 4% still sees its shape.
@@ -65,7 +67,14 @@ export function CohortTable({ rows, all, labels, describe, formatCount, formatRa
   return (
     // Wider than a phone: it scrolls inside its card, the months' names staying put.
     // `relative` keeps the hidden words of the header inside it; without it they widen the page.
-    <div className="relative overflow-x-auto focus-visible:outline-2 focus-visible:outline-primary" tabIndex={0} role="region" aria-label={labels.caption}>
+    <div
+      className="group/cohorts relative overflow-x-auto focus-visible:outline-2 focus-visible:outline-primary"
+      data-scrolled={scrolled}
+      onScroll={(e) => setScrolled(e.currentTarget.scrollLeft !== 0)}
+      tabIndex={0}
+      role="region"
+      aria-label={labels.caption}
+    >
       <table className="w-full border-separate border-spacing-0.5">
         <caption className="sr-only">{labels.caption}</caption>
         <thead>
