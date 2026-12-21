@@ -100,6 +100,14 @@ export const STORE_SIDEBAR_ENABLED = process.env.NEXT_PUBLIC_STORE_SIDEBAR_ENABL
 export const DWELL_TRACKING_ENABLED = process.env.NEXT_PUBLIC_DWELL_TRACKING_ENABLED === "true";
 
 /**
+ * How fast the store's pages load and what a search found, for the Analytics
+ * reports (lib/pageSpeed.ts, components/SearchResultsReport.tsx). Off, neither
+ * is sent. Turn on after the API that keeps them (migration 760): an older one
+ * would store them as something the visitor did.
+ */
+export const STORE_MEASURES_ENABLED = process.env.NEXT_PUBLIC_STORE_MEASURES_ENABLED === "true";
+
+/**
  * Loading shapes while the store moves between its main pages: a click on a
  * link to the front page, all products, a product or the cart shows that
  * page's skeleton (components/Skeleton) in place of the page being left, until

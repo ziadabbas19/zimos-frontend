@@ -39,7 +39,7 @@ const STRINGS = {
 } satisfies Messages;
 
 const BARS = 10;
-const NUMBERS = new Set<ReportsBoardColumnType>(["count", "money", "rate", "decimal", "hours", "days"]);
+const NUMBERS = new Set<ReportsBoardColumnType>(["count", "money", "rate", "decimal", "hours", "days", "ms", "score"]);
 const OPENS: Partial<Record<ReportsBoardColumnType, [idKey: string, path: string]>> = {
   order: ["orderId", "/orders"],
   customer: ["customerId", "/customers"],
@@ -63,6 +63,10 @@ function useCellText(report: ReportsBoardList | null) {
         return formatCount(Number(value));
       case "decimal":
         return number(Number(value));
+      case "ms":
+        return Number(value) < 1000 ? fmt(words.msShort, { n: number(Math.round(Number(value))) }) : fmt(words.secondsShort, { n: number(Number(value) / 1000) });
+      case "score":
+        return new Intl.NumberFormat(getIntlLocale(), { maximumFractionDigits: 3 }).format(Number(value));
       case "hours":
         return fmt(words.hoursShort, { n: number(Number(value)) });
       case "days":
@@ -79,7 +83,7 @@ function useCellText(report: ReportsBoardList | null) {
         return providerName(String(value));
       case "word": {
         const word = `${key}_${value}`;
-        return Object.prototype.hasOwnProperty.call(words, word) ? words[word as ListWord] : rowName(key === "method" ? "payment" : "source", { key: String(value) });
+        return Object.prototype.hasOwnProperty.call(words, word) ? words[word as ListWord] : rowName(key === "method" ? "payment" : key === "device" ? "device" : "source", { key: String(value) });
       }
       default:
         return String(value);
@@ -132,7 +136,7 @@ function ListReport({ def, workspaceId, range }: { def: ListReportDef; workspace
   // Two rows may share their names (two orders of one product); the place in the list tells them apart.
   const rowKeys = useMemo(() => new Map(shown?.rows.map((row, index) => [row, String(index)])), [shown]);
 
-  const axis = (type: ReportsBoardColumnType, value: number) => (type === "money" ? formatCompactMoney(value) : type === "rate" ? formatRate(value) : number(value));
+  const axis = (type: ReportsBoardColumnType, value: number) => (type === "money" ? formatCompactMoney(value) : type === "rate" ? formatRate(value) : type === "score" ? value.toFixed(2) : number(value));
   const amount = (row: ReportsBoardListRow, key: string) => (typeof row[key] === "number" ? (row[key] as number) : 0);
   const ranked = main
     ? [...(shown?.rows ?? [])]
@@ -177,7 +181,7 @@ function ListReport({ def, workspaceId, range }: { def: ListReportDef; workspace
                       .slice(0, 2)
                       .filter((c) => c.type !== "date" && c.key !== "grade")
                       .map((c) => text(c.key, c.type, row[c.key]))
-                      .join(" + "),
+                      .join(names.filter((c) => c.type === "product").length > 1 ? " + " : " / "),
                     value: amount(row, main.key),
                     display: text(main.key, main.type, row[main.key]),
                     to: rowTo(row) ?? undefined,

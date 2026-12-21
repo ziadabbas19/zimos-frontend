@@ -149,8 +149,8 @@ export async function reportsBoardSetTargets(
 
 /** How to read a column of a list report: money in minor units, `rate` a percentage, `hours` and `days` with a fraction. */
 export type ReportsBoardColumnType =
-  | "bucket" | "count" | "customer" | "date" | "days" | "decimal" | "hour" | "hours" | "money"
-  | "order" | "place" | "product" | "provider" | "rate" | "text" | "word";
+  | "bucket" | "count" | "customer" | "date" | "days" | "decimal" | "hour" | "hours" | "money" | "ms"
+  | "order" | "place" | "product" | "provider" | "rate" | "score" | "text" | "word";
 /** A cell by its column's key; `orderId`, `customerId` and `productId` are what a name opens. */
 export type ReportsBoardListRow = Record<string, string | number | null>;
 
