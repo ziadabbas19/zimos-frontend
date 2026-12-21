@@ -15,6 +15,8 @@ import {
   type EventData,
   type TrackerOptions,
 } from "@/lib/analyticsEvents";
+import { STORE_MEASURES_ENABLED } from "@/lib/features";
+import { watchPageSpeed } from "@/lib/pageSpeed";
 import { EVENT_ATTRIBUTE, collectEventData, isExternalClick } from "@/lib/trackerCore";
 
 /**
@@ -30,7 +32,9 @@ import { EVENT_ATTRIBUTE, collectEventData, isExternalClick } from "@/lib/tracke
  *    attribute becomes event data);
  *  - a flush of whatever is still queued when the page goes away;
  *  - with DWELL_TRACKING_ENABLED, the page view's visible time when the tab
- *    is hidden and when the page goes away (lib/analyticsEvents.ts).
+ *    is hidden and when the page goes away (lib/analyticsEvents.ts);
+ *  - with STORE_MEASURES_ENABLED, how fast this load was, once, at the same
+ *    moment (lib/pageSpeed.ts).
  *
  * Reads the search params, so the layout wraps it in <Suspense>. Mounted
  * once, by the store layout (app/store/[workspaceId]/layout.tsx). The funnel
@@ -167,11 +171,25 @@ export function StoreAnalytics({
       if (recordNavigation(url)) sendPageView(workspaceId);
     });
     document.addEventListener("click", onDocumentClick, true);
+    // The page that loaded, whichever is on screen when its reading is sent.
+    const loaded = window.location.pathname;
+    const readSpeed = STORE_MEASURES_ENABLED && !preview ? (speedReader ??= watchPageSpeed()) : null;
+    const sendSpeed = () => {
+      const speed = readSpeed?.();
+      if (speed) sendContextEvent({ name: "page_speed", path: loaded, data: { ...speed } });
+    };
     const onHide = () => {
+      sendSpeed();
       reportLeave(workspaceId);
       flush(true);
     };
-    const onVisibility = () => trackVisibility(workspaceId);
+    const onVisibility = () => {
+      if (readSpeed && document.visibilityState === "hidden") {
+        sendSpeed();
+        flush(true);
+      }
+      trackVisibility(workspaceId);
+    };
     window.addEventListener("pagehide", onHide);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -180,6 +198,8 @@ export function StoreAnalytics({
       document.removeEventListener("visibilitychange", onVisibility);
       flush(false);
     };
+    // A preview is known from the first render and does not change under it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspaceId]);
 
   return null;
@@ -188,3 +208,5 @@ export function StoreAnalytics({
 // Module-level so React strict mode's double effect run does not send two
 // first-page views.
 let seeded = false;
+// One load, one meter: strict mode's second run must not start another.
+let speedReader: ReturnType<typeof watchPageSpeed> | null = null;

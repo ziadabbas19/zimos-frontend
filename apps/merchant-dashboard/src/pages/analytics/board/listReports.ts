@@ -53,6 +53,10 @@ const COST: [string, string] = [
   "Sales less what the pieces cost you. Pieces sold before their cost was entered are in a column of their own, never counted as free.",
   "المبيعات ناقص تكلفة القطع. القطع التي بيعت قبل إدخال تكلفتها لها عمود مستقل، ولا تُحسب كأنها بلا تكلفة.",
 ];
+const SPEED: [string, string] = [
+  "Three loads in four were at least this good. Google calls a page good when its content shows within 2.5 seconds, it answers a press within 200 milliseconds and its shift is 0.1 or less.",
+  "ثلاث مرات فتح من كل أربع كانت بهذه السرعة أو أفضل. تعتبر جوجل الصفحة جيدة إذا ظهر محتواها خلال 2.5 ثانية، واستجابت للضغط خلال 200 مللي ثانية، وكان تحرك محتواها 0.1 أو أقل.",
+];
 const BUYERS: [string, string] = [
   "Customers who ordered in these dates. Their orders and sales are all they ever bought from you.",
   "عملاء طلبوا في هذه الفترة. الطلبات والمبيعات هي كل ما اشتروه منك منذ البداية.",
@@ -60,6 +64,9 @@ const BUYERS: [string, string] = [
 
 export const LIST_REPORTS: readonly ListReportDef[] = [
   report("sales_by_order", "sales", IconReceipt, "Sales by order", "المبيعات حسب الطلب", { needs: "orders.view" }),
+  report("sales_by_variant", "sales", IconProducts, "Sales by size and colour", "المبيعات حسب المقاس واللون"),
+  report("sales_by_city", "sales", IconMap, "Sales by city", "المبيعات حسب المدينة"),
+  report("sales_by_weekday", "sales", IconClock, "Sales by day of the week", "المبيعات حسب يوم الأسبوع"),
   report("discount_codes", "sales", IconPercent, "Sales by discount code", "المبيعات حسب كود الخصم"),
 
   report("visits_over_time", "behaviour", IconActivity, "Visitors and bounce rate over time", "الزوار ومعدل الارتداد على مدار الفترة", {
@@ -71,7 +78,18 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
   report("searches", "behaviour", IconSearch, "What shoppers search for", "كلمات البحث داخل المتجر", {
     note: ["Each visit counts once for each thing it searched.", "تُحسب كل زيارة مرة واحدة لكل كلمة بحثت عنها."],
   }),
+  report("empty_searches", "behaviour", IconSearch, "Searches that found nothing", "عمليات بحث بلا نتائج", {
+    note: [
+      "What shoppers asked for and your store does not show. A search that found products the last time is left out.",
+      "ما بحث عنه الزوار ولم يجدوه في متجرك. لا تظهر الكلمة هنا إذا وجد آخر بحث عنها منتجات.",
+    ],
+  }),
+  report("visits_by_browser", "behaviour", IconActivity, "Visits by browser", "الزيارات حسب المتصفح"),
+  report("speed_over_time", "behaviour", IconClock, "Store speed over time", "سرعة المتجر على مدار الفترة", { note: SPEED }),
+  report("speed_by_page", "behaviour", IconClock, "Store speed by page", "سرعة المتجر حسب الصفحة", { note: SPEED }),
+  report("speed_by_device", "behaviour", IconClock, "Store speed by device", "سرعة المتجر حسب الجهاز", { note: SPEED }),
 
+  report("visits_by_campaign", "acquisition", IconChart, "Visits and sales by campaign", "الزيارات والمبيعات حسب الحملة"),
   report("path_to_purchase", "acquisition", IconMilestone, "Visits and days before an order", "الزيارات والأيام قبل الشراء", {
     note: [
       "By where the buyer first came from, in the 90 days before the order. Half of the orders took less, half took more.",

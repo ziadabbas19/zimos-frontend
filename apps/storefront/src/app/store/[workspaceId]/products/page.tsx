@@ -12,7 +12,8 @@ import { FilterDrawer } from "@/components/catalog/FilterDrawer";
 import { FilterSheet } from "@/components/catalog/FilterSheet";
 import { SortSelect } from "@/components/catalog/SortSelect";
 import { SpecFilteredResults } from "@/components/specs/SpecFilteredResults";
-import { PRODUCT_SPECS_ENABLED, STORE_SIDEBAR_ENABLED } from "@/lib/features";
+import { SearchResultsReport } from "@/components/SearchResultsReport";
+import { PRODUCT_SPECS_ENABLED, STORE_MEASURES_ENABLED, STORE_SIDEBAR_ENABLED } from "@/lib/features";
 import { ChevronIcon } from "@/components/Icons";
 import { ProductCard } from "@/components/ProductCard";
 import { StoreImage } from "@/components/StoreImage";
@@ -159,6 +160,7 @@ export default async function ProductsPage({ params, searchParams }: { params: P
 
   return (
     <main className="flex-1" {...storePageAttrs("catalog", xsPages)}>
+      {STORE_MEASURES_ENABLED && state.q && filterCount === 0 && !state.collection && <SearchResultsReport query={state.q} results={listing.total} />}
       {xsPages && <XsPageStrip pages={xsPages} title={stripped ? stripTitle : undefined} label={t.catalog.breadcrumbs} crumbs={catalogCrumbs(t, listing, Boolean(state.q))} />}
       <div className={`${container} py-8 sm:py-10`}>
         {!xsPages && <Breadcrumbs t={t} listing={listing} searching={Boolean(state.q)} />}
