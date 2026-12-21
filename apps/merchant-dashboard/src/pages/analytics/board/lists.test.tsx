@@ -21,11 +21,11 @@ const SERVER_REPORTS = [
   "deliveries_over_time", "discount_codes", "empty_searches", "gift_card_balance", "gift_cards_over_time", "items_by_source",
   "items_over_time", "new_customers_over_time", "one_time_customers", "order_times_over_time", "path_to_purchase", "payments_by_order",
   "payments_by_provider", "payments_over_time", "profit_by_order", "profit_by_product", "profit_by_variant", "referrals",
-  "refunds_over_time", "returning_customers", "reversals_over_time", "risk_levels", "risk_over_time", "sales_by_bundle", "sales_by_city",
-  "sales_by_customer", "sales_by_kind", "sales_by_order", "sales_by_variant", "sales_by_weekday", "searches", "searches_over_time",
-  "ship_time_by_hour", "speed_by_device", "speed_by_page", "speed_by_page_type", "speed_over_time", "stock_changes", "stock_cover",
-  "stock_over_time", "store_credit_balance", "store_credit_changes", "units_by_day", "visits_by_browser", "visits_by_campaign",
-  "visits_over_time", "waybills_over_time",
+  "refunds_over_time", "returned_products", "returning_customers", "reversals_over_time", "risk_levels", "risk_over_time",
+  "sales_by_bundle", "sales_by_city", "sales_by_customer", "sales_by_kind", "sales_by_order", "sales_by_variant", "sales_by_weekday",
+  "searches", "searches_over_time", "ship_time_by_hour", "speed_by_device", "speed_by_page", "speed_by_page_type", "speed_over_time",
+  "stock_changes", "stock_cover", "stock_over_time", "store_credit_balance", "store_credit_changes", "units_by_day", "visits_by_browser",
+  "visits_by_campaign", "visits_over_time", "waybills_over_time",
 ];
 
 const report = (part: Partial<ReportsBoardList>): ReportsBoardList => ({
