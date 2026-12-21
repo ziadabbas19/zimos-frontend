@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 
 const STRINGS = {
@@ -14,7 +15,7 @@ const STRINGS = {
   },
   ar: {
     title: "أداء الصفحات",
-    description: "زيارات كل صفحة، وكام واحد كمّل بعدها (نسبة النقر)، وكام واحد عمل اللي الصفحة معمولة له (نسبة التحويل): طلب في صفحة الدفع أو البيع، قبل العرض في الـ upsell، سجّل في صفحة جمع البيانات.",
+    description: "زيارات كل صفحة، ونسبة من انتقل منها إلى الخطوة التالية (نسبة النقر)، ونسبة من أتمّ هدف الصفحة (نسبة التحويل): الطلب في صفحة الدفع أو البيع، وقبول العرض في صفحة العرض الإضافي، والتسجيل في صفحة جمع البيانات.",
     page: "الصفحة",
     visits: "الزيارات",
     views: "مشاهدات الصفحة",
@@ -49,8 +50,10 @@ export function FunnelPagePerformance({
   const dash = <span className="text-ink-soft">—</span>;
   return (
     <section className="rounded-2xl border border-line bg-paper-raised p-5 lg:col-span-2">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[32rem] text-sm">
           <thead>

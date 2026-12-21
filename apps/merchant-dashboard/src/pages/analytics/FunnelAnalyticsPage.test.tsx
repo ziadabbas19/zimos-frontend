@@ -51,7 +51,7 @@ describe("FunnelAnalyticsPage", () => {
     expect(screen.getByText("COD checkout")).toBeInTheDocument();
     // 20 of 40 sessions reached the checkout.
     expect(screen.getByText("50% of sessions")).toBeInTheDocument();
-    expect(screen.getByText("facebook")).toBeInTheDocument();
+    expect(screen.getByText("Facebook")).toBeInTheDocument();
     expect(screen.getByText("cpc · launch")).toBeInTheDocument();
     expect(screen.getByText("Direct / untagged")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Edit funnel" })).toHaveAttribute("href", "/funnels/f1");

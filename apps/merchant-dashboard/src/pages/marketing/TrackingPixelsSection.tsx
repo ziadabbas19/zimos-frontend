@@ -9,6 +9,7 @@ import {
   xPixelConfig,
   type XPixelEvent,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { AD_PIXELS_ENABLED } from "@/lib/features";
 import { AdPlatformCapiFields, BrowserOnlyPixelNote, XEventIdsField, isServerAdPlatform, useAdPlatformIdField } from "./AdPlatformPixelFields";
 import { PinterestCapiFields } from "./PinterestCapiFields";
@@ -156,12 +157,12 @@ const STRINGS = {
     capiEnabled: "إرسال الطلبات من السيرفر أيضًا (Conversions API)",
     capiToken: "رمز الوصول (Access token)",
     capiTokenKeep: "يوجد رمز محفوظ ({mask}). اتركه فارغًا للإبقاء عليه.",
-    capiTokenGa4: "في GA4 هذا هو الـ API secret الخاص بـ Measurement Protocol.",
+    capiTokenGa4: "في GA4 هذا هو المفتاح السري (API secret) الخاص بـ Measurement Protocol.",
     capiTokenRequired: "الصق الرمز لتفعيل أحداث السيرفر.",
     testCode: "كود الأحداث التجريبية",
     testCodeHint: "اختياري. طالما هو موجود تظهر أحداث السيرفر في Test events ولا تُحسب كأحداث حقيقية.",
-    adsLabel: "Conversion label للإعلانات",
-    adsLabelHint: "لمعرّف Google Ads (AW-…): الـ label الخاص بتحويل الشراء.",
+    adsLabel: "وسم التحويل للإعلانات (Conversion label)",
+    adsLabelHint: "لمعرّف Google Ads (AW-…): وسم (label) تحويل الشراء.",
     scope: "يعمل على",
     chooseFunnels: "اختر القموع",
     chooseProducts: "اختر المنتجات",
@@ -351,11 +352,13 @@ export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: (
     <Card className="mb-6 gap-0 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <Radio className="size-4 text-primary" aria-hidden />
-            {t.title}
-          </h2>
-          <p className="mt-0.5 text-xs text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <Radio className="size-4 text-primary" aria-hidden />
+              {t.title}
+            </h2>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
         </div>
         <Button size="sm" onClick={() => setEditing("new")} disabled={!data || atLimit}>
           <Plus className="size-4" aria-hidden />

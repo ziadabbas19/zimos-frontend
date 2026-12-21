@@ -146,3 +146,39 @@ export async function reportsBoardSetTargets(
   const { targets } = await client.request<{ targets: ReportsBoardTargets }>(`${base(workspaceId)}/targets`, { method: "PUT", body: change });
   return targets;
 }
+
+/** How to read a column of a list report: money in minor units, `rate` a percentage, `hours` and `days` with a fraction. */
+export type ReportsBoardColumnType =
+  | "bucket" | "count" | "customer" | "date" | "days" | "decimal" | "hour" | "hours" | "money"
+  | "order" | "place" | "product" | "provider" | "rate" | "text" | "word";
+/** A cell by its column's key; `orderId`, `customerId` and `productId` are what a name opens. */
+export type ReportsBoardListRow = Record<string, string | number | null>;
+
+export interface ReportsBoardList {
+  name: string;
+  /** A balance of today, whatever dates are asked for. */
+  now: boolean;
+  range: ReportsRange;
+  unit: ReportsUnit;
+  currency: string;
+  columns: Array<{ key: string; type: ReportsBoardColumnType }>;
+  rows: ReportsBoardListRow[];
+  /** The whole period of a report over time; null for the others. */
+  totals: ReportsBoardListRow | null;
+  limit: number;
+}
+
+/** One of the reports that are a list of their own. 403 without the permission it asks for beside analytics.view. */
+export async function reportsBoardList(client: ApiClient, workspaceId: string, name: string, params: { from: string; to: string }): Promise<ReportsBoardList> {
+  const { report } = await client.request<{ report: ReportsBoardList }>(`${base(workspaceId)}/list/${name}${query(params)}`);
+  return report;
+}
+
+/** The reports the caller pinned, in order. The ids are the dashboard's own. */
+export async function reportsBoardGetPins(client: ApiClient, workspaceId: string): Promise<string[]> {
+  return (await client.request<{ pins: string[] }>(`${base(workspaceId)}/pins`)).pins;
+}
+
+export async function reportsBoardSetPins(client: ApiClient, workspaceId: string, pins: string[]): Promise<string[]> {
+  return (await client.request<{ pins: string[] }>(`${base(workspaceId)}/pins`, { method: "PUT", body: { pins } })).pins;
+}

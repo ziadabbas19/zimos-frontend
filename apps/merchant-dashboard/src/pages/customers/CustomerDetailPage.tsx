@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import {
   CUSTOMER_REFERRALS_ENABLED,
   EMAIL_SUPPRESSIONS_ENABLED,
@@ -185,7 +186,7 @@ export function CustomerDetailPage() {
         back={{ to: "/customers", label: t.back }}
         // The order count only: customers.reliability_score is never
         // computed by the server (always 100), so it is not shown.
-        description={customer ? fmt(t.summary, { orders: customer.totalOrders }) : undefined}
+        detail={customer ? fmt(t.summary, { orders: customer.totalOrders }) : undefined}
       />
 
       <DataState loading={detail.loading} error={detail.error} onRetry={() => detail.refresh()}>
@@ -259,8 +260,10 @@ function OrderHistorySection({ customer }: { customer: Customer }) {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.ordersTitle}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.ordersDescription}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-lg font-medium text-ink">{t.ordersTitle}</h2>
+        <HelpMark>{t.ordersDescription}</HelpMark>
+      </div>
 
       <div className="mt-4">
         <DataState

@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/LocaleContext";
+
 /** The six system roles by key (core/security/permissions.js); a custom role keeps its own name. */
 const ROLE_LABELS = {
   en: {
@@ -18,9 +20,7 @@ const ROLE_LABELS = {
   },
 } as const;
 
-/** A system role in the viewer's language; undefined for a custom one, which has a name of its own. */
-export function systemRoleLabel(key: string | null | undefined, locale: string): string | undefined {
-  if (!key) return undefined;
-  const labels: Record<string, string> = ROLE_LABELS[locale === "ar" ? "ar" : "en"];
-  return labels[key];
+/** A role's name in the dashboard's language. */
+export function roleName(role: { key?: string | null; name: string }, locale: Locale): string {
+  return (ROLE_LABELS[locale] as Record<string, string>)[role.key ?? ""] ?? role.name;
 }

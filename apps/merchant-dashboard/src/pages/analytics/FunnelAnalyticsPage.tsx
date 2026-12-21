@@ -13,6 +13,8 @@ import {
   cn,
 } from "@store-builder/ui";
 import { PageHeader } from "@/components/PageHeader";
+import { useRowName } from "./board/boardWords";
+import { useMediumName } from "./mediumName";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { ComparisonLineChart } from "@/components/charts";
@@ -131,6 +133,8 @@ function Panel({ title, description, children, className }: { title: string; des
 
 export function FunnelAnalyticsPage() {
   const t = useT(STRINGS);
+  const mediumName = useMediumName();
+  const rowName = useRowName();
   // The funnel editor's own names for step types, so both screens agree.
   const stepTypes: Record<string, string | undefined> = STEP_TYPE_LABELS[useLocale().locale];
   const workspaceId = useWorkspaceId();
@@ -268,11 +272,11 @@ export function FunnelAnalyticsPage() {
                           <TableRow key={`${s.source}-${s.medium}-${s.campaign}-${i}`}>
                             <TableCell>
                               <span className="block text-ink" dir="ltr">
-                                {s.source === "direct" ? t.direct : s.source}
+                                {s.source === "direct" ? t.direct : rowName("source", { key: s.source })}
                               </span>
                               {(s.medium || s.campaign) && (
                                 <span className="block text-xs text-ink-soft" dir="ltr">
-                                  {[s.medium, s.campaign].filter(Boolean).join(" · ")}
+                                  {[s.medium && mediumName(s.medium), s.campaign].filter(Boolean).join(" · ")}
                                 </span>
                               )}
                             </TableCell>

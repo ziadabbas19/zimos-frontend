@@ -13,6 +13,7 @@ import {
   type CarrierPickupLocation,
   type ConnectCarrierPayload,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -204,18 +205,18 @@ const STRINGS = {
     notSet: "غير محدد",
     connectConflict:
       "تم ربط {name} من تبويب آخر أو بواسطة زميل في نفس اللحظة، لذلك لم يُحفظ هذا الطلب. البطاقة تعرض الآن ذلك الربط. راجعه، ثم احفظ مرة أخرى إذا احتجت.",
-    webhookAccount: "لتصلك تحديثات الحالة تلقائيًا، الصق هذا العنوان في إعدادات الـ webhook في لوحة تحكم {name}:",
+    webhookAccount: "لتصلك تحديثات الحالة تلقائيًا، الصق هذا العنوان في إعدادات الإشعارات (webhook) في لوحة تحكم {name}:",
     webhookPolling: "نراجع حالة الشحنات مع {name} بانتظام. ويمكنك أيضًا الضغط على مزامنة في أي شحنة.",
     webhookNone: "{name} لا ترسل تحديثات الحالة. اضغط مزامنة في الشحنة لجلب آخر حالة لها.",
     copyWebhook: "نسخ العنوان",
     manualCancelNote:
       "لا يمكن إلغاء شحنات {name} من هنا. لإلغاء شحنة، ألغِها من لوحة تحكم {name} أولًا، ثم أكّد ذلك هنا عند إلغاء الأوردر أو الشحنة.",
-    sandbox: "تجريبي (Sandbox)",
+    sandbox: "تجريبي",
     sandboxNote:
       "هذا الربط يستخدم بيئة التجربة (Sandbox) الخاصة بـ {name}. هي تنشئ شحنات تجريبية فقط ولا يتم توصيل أي شيء. غيّر المفتاح إلى حساب إنتاج (Production) لدى {name} لحجز أوردرات حقيقية.",
     environment: "البيئة",
-    envProduction: "الإنتاج Production (شحنات حقيقية)",
-    envSandbox: "التجربة Sandbox (شحنات تجريبية فقط)",
+    envProduction: "الإنتاج (شحنات حقيقية)",
+    envSandbox: "التجربة (شحنات تجريبية فقط)",
     environmentHint: "بيئة التجربة تنشئ شحنات تجريبية فقط ولا توصّلها أبدًا. استخدم الإنتاج للأوردرات الحقيقية.",
     sandboxNotAllowed:
       "بيئة التجربة (Sandbox) لدى {name} تنشئ شحنات تجريبية فقط، لذلك هي متاحة لمتاجر الاختبار فقط. يلزم حساب إنتاج (Production) لدى {name}: اختر الإنتاج وأدخل بيانات حسابك الفعلي لدى {name}.",
@@ -311,8 +312,10 @@ export function CarrierConnectionsSection() {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
 
       <div className="mt-4 space-y-4">
         {!roleAllows ? (

@@ -6,6 +6,7 @@ import {
   type PaymentGatewayInfo,
   type PaymentMethodEntry,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -119,9 +120,9 @@ const STRINGS = {
     previewOpening: "جارٍ فتح المعاينة…",
     connectedSince: "مربوطة منذ {date}",
     lastWebhook: "آخر تحديث دفع وصل {date}",
-    noWebhookYet: "لم يصل أي تحديث دفع بعد. تأكد أن رابط الـ webhook بالأسفل ملصوق في كل تكامل.",
-    noWebhookYetAutomatic: "لم يصل أي تحديث دفع بعد. {name} يستلم رابط الـ webhook مع كل عملية دفع، فأول تحديث سيصل مع أول عملية دفع.",
-    webhookTitle: "رابط الـ Webhook",
+    noWebhookYet: "لم يصل أي تحديث دفع بعد. تأكد أن رابط الإشعارات (webhook) بالأسفل ملصوق في كل تكامل.",
+    noWebhookYetAutomatic: "لم يصل أي تحديث دفع بعد. {name} يستلم رابط الإشعارات (webhook) مع كل عملية دفع، فأول تحديث سيصل مع أول عملية دفع.",
+    webhookTitle: "رابط الإشعارات (Webhook)",
     webhookHint: "الصق هذا الرابط في خانة \"{field}\" لكل تكامل من تكاملات {name} التي أدخلتها بالأسفل.",
     webhookHintAutomatic:
       "لا حاجة للصق أي شيء للمدفوعات: {name} يستلم هذا الرابط مع كل عملية دفع. لو تريد أن تظهر هنا الاستردادات التي تعملها من لوحة {name} نفسها، أضفه هناك في \"{field}\" (الأحداث: refund و partial_refund و void).",
@@ -129,7 +130,7 @@ const STRINGS = {
     refundsInDashboard: "استرداد مدفوعات {name} يتم من لوحة تحكم {name}، وليس من هنا.",
     notice_customer_pays_fees:
       "حساب {name} يضيف رسومه على ما يدفعه العميل. إذا اختلف المبلغ المدفوع عن إجمالي الأوردر، يُعلَّم الأوردر لتراجعه. لتجنّب ذلك، اضبط {name} بحيث تتحمّل أنت الرسوم.",
-    copyWebhook: "نسخ رابط الـ webhook",
+    copyWebhook: "نسخ رابط الإشعارات (webhook)",
     setupTitle: "طريقة ربط {name}",
     helpLinks: "مساعدة",
     connect: "ربط {name}",
@@ -752,8 +753,10 @@ function MethodList({
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="font-display text-lg font-medium text-ink">{t.methodListTitle}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{t.methodListHint}</p>
+        <div className="flex items-center gap-1.5">
+          <h2 className="font-display text-lg font-medium text-ink">{t.methodListTitle}</h2>
+          <HelpMark>{t.methodListHint}</HelpMark>
+        </div>
       </div>
       <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line">
         {draft.map((m, index) => (

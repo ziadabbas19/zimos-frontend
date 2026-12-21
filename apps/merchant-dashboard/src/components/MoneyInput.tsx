@@ -1,4 +1,5 @@
 import { Input, cn } from "@store-builder/ui";
+import { currencyLabel } from "@/lib/format";
 import { Field } from "./Field";
 
 interface MoneyInputProps {
@@ -33,7 +34,7 @@ export function MoneyInput({
       {({ id, ...aria }) => (
         <div className="relative">
           <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-sm text-ink-soft">
-            {currency}
+            {currencyLabel(currency)}
           </span>
           <Input
             id={id}

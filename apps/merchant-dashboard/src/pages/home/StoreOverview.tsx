@@ -25,6 +25,8 @@ import { HBarList } from "@/components/charts";
 import { ViewLink } from "@/components/ViewLink";
 import { OpenNow, OutOfHundred, OutcomeTiles } from "@/pages/home/OrderOutcomes";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { useRowName } from "@/pages/analytics/board/boardWords";
+import { useMediumName } from "@/pages/analytics/mediumName";
 
 const STRINGS = {
   en: {
@@ -294,6 +296,8 @@ function OverviewBody({
   const t = useT(STRINGS);
   const [more, setMore] = useState(false);
   const moreId = useId();
+  const rowName = useRowName();
+  const mediumName = useMediumName();
   const money = (v: number | null) => (v === null ? "—" : formatMinorMoney(v, data.currency));
   const show = (kind: Kind, v: number | null) =>
     kind === "money" ? money(v) : kind === "rate" ? formatPercentValue(percentToRatio(v)) : formatCount(v);
@@ -389,7 +393,7 @@ function OverviewBody({
           {rank(
             data.topSources.map((s) => ({
               key: `${s.source}/${s.medium ?? ""}`,
-              label: (s.source === "direct" ? t.direct : s.source) + (s.medium ? ` / ${s.medium}` : ""),
+              label: (s.source === "direct" ? t.direct : rowName("source", { key: s.source })) + (s.medium ? ` / ${mediumName(s.medium)}` : ""),
               value: s.visits,
               display: formatCount(s.visits),
               note: fmt(t.ordersCaption, { orders: formatCount(s.orders), sales: money(s.sales) }),
@@ -451,7 +455,7 @@ function OverviewBody({
                 </Section>
                 <Section title={t.devicesTitle}>
                   <HBarList
-                    rows={data.devices.map((d) => ({ label: deviceLabel[d.device] ?? d.device, value: d.visits }))}
+                    rows={data.devices.map((d) => ({ label: deviceLabel[d.device] ?? rowName("device", { key: d.device }), value: d.visits }))}
                     format={formatCount}
                     emptyLabel={empty}
                   />

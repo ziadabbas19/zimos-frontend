@@ -74,8 +74,8 @@ export const AD_PLATFORM_PIXEL_STRINGS = {
     idLabel_reddit: "رقم البيكسل (Pixel ID)",
     // ‎ after each underscore keeps it on the right of "a2" / "t2" inside the Arabic sentence.
     idHint_reddit: "رقم البيكسل من Reddit Ads، يبدأ بـ a2_‎ أو t2_‎",
-    idLabel_microsoft: "رقم UET tag",
-    idHint_microsoft: "رقم UET tag من Microsoft Advertising",
+    idLabel_microsoft: "رقم وسم التتبع (UET tag)",
+    idHint_microsoft: "رقم وسم التتبع (UET tag) من Microsoft Advertising",
     browserOnly: "هذا البيكسل يعمل من المتصفح فقط",
     eventIds: "رموز الأحداث",
     eventIdsHint: "أنشئ كل حدث في X Ads Manager والصق رمزه هنا. الحدث الذي ليس له رمز لا يُرسل إلى X.",

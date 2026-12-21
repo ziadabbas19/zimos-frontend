@@ -178,14 +178,13 @@ export function SettlementsPage() {
     <div className="min-w-0 max-w-6xl">
       <PageHeader
         title={t.title}
-        description={
-          phone
+        description={t.description}
+        detail={
+          phone || !s
             ? undefined
-            : s
-              ? s.dueFromCouriers > 0
-                ? fmt(t.answerDue, { amount: money(s.dueFromCouriers), orders: countOf("order", s.unsettledOrders) })
-                : t.answerClear
-              : t.description
+            : s.dueFromCouriers > 0
+              ? fmt(t.answerDue, { amount: money(s.dueFromCouriers), orders: countOf("order", s.unsettledOrders) })
+              : t.answerClear
         }
         actions={
           <HeaderMenu

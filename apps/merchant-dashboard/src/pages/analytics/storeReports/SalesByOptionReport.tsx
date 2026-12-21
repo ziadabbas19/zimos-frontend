@@ -134,7 +134,7 @@ export function SalesByOptionReport() {
           const open = expanded.has(group.option);
           const values = open ? group.values : group.values.slice(0, VALUES_SHOWN);
           return (
-            <StoreReportCard key={group.option} title={group.option} note={countOf("piece", group.units)}>
+            <StoreReportCard key={group.option} title={group.option} detail={countOf("piece", group.units)}>
               <ul className="space-y-3">
                 {values.map((value) => (
                   <li key={value.value}>

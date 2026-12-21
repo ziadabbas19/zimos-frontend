@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { Alert, Button, Input, Label } from "@store-builder/ui";
 import { apiErrorDetails, isApiErrorCode } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useAuth } from "@/context/AuthContext";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -148,8 +149,10 @@ export function AccountSection() {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
 
       <div className="mt-4 max-w-md space-y-1.5">
         <Label htmlFor={nameId}>{t.name}</Label>

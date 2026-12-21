@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@store-builder/ui";
+import { useT, type Messages } from "@/i18n/LocaleContext";
+
+const STRINGS = {
+  en: { copy: "Copy link", copied: "Copied" },
+  ar: { copy: "نسخ الرابط", copied: "تم النسخ" },
+} satisfies Messages;
 
 /**
  * Copies `value`, and says so for a moment afterwards.
@@ -11,7 +17,7 @@ import { cn } from "@store-builder/ui";
  */
 export function CopyButton({
   value,
-  label = "Copy link",
+  label: givenLabel,
   className,
   labelClassName,
   iconOnly = false,
@@ -25,6 +31,8 @@ export function CopyButton({
   /** A round icon button; the words stay for screen readers. */
   iconOnly?: boolean;
 }) {
+  const t = useT(STRINGS);
+  const label = givenLabel ?? t.copy;
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
@@ -77,7 +85,7 @@ export function CopyButton({
       )}
       {/* Announced rather than only drawn, so the confirmation isn't visual-only. */}
       <span aria-live="polite" className={iconOnly ? "sr-only" : labelClassName}>
-        {copied ? "Copied" : label}
+        {copied ? t.copied : label}
       </span>
     </button>
   );

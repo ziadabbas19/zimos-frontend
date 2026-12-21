@@ -9,10 +9,10 @@ import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount, formatWindow } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMinorMoney, placeName } from "@/lib/format";
 import { useReport, useReportRange, type ReportRange } from "@/lib/reportRange";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { CustomersTab, DeliveryTab, ProductsTab } from "./DetailTabs";
 import { BoardTab } from "../board/BoardTab";
 import { DateRangeControl } from "./DateRangeControl";
@@ -22,7 +22,7 @@ import { ExportButton, formatRate } from "./parts";
 const STRINGS = {
   en: {
     title: "Analytics",
-    description: "Sales, products, delivery and customers — for {window}.",
+    description: "Sales, products, delivery and customers for the dates you pick.",
     tabs: "Report",
     overview: "Overview",
     products: "Products",
@@ -34,10 +34,10 @@ const STRINGS = {
     step_cart: "add to cart",
     step_checkout: "checkout",
     step_purchase: "order",
-    sales_up: "Sales are up {percent}% on the comparison period: {value} against {previous}.",
-    sales_down: "Sales are down {percent}% on the comparison period: {value} against {previous}.",
-    conversion_up: "Conversion rose {percent}% — {rate} of sessions now order.",
-    conversion_down: "Conversion fell {percent}% — only {rate} of sessions order now.",
+    sales_up: "Sales are up {percent} on the comparison period: {value} against {previous}.",
+    sales_down: "Sales are down {percent} on the comparison period: {value} against {previous}.",
+    conversion_up: "Conversion rose {percent} — {rate} of sessions now order.",
+    conversion_down: "Conversion fell {percent} — only {rate} of sessions order now.",
     funnel_leak: "The biggest drop is at the {step} step: only {rate} of the sessions before it continue.",
     low_confirmation: "Only {rate} of {orders} cash-on-delivery orders were confirmed. Call sooner or ask for a deposit.",
     weak_governorate: "{name} delivers {rate} of its orders, against {average} overall ({orders} shipped). Consider prepayment there.",
@@ -46,14 +46,14 @@ const STRINGS = {
     low_converting_product: "{name} was viewed {views} times but converts at {rate} (average {average}). Check its price, photos and offer.",
     high_return_product: "{name} comes back {rate} of the time. Check the description and the packaging.",
     abandoned_uncontacted: "{count} lost orders worth {value} have not been contacted yet.",
-    peak_time: "Orders peak on {day} around {hour}:00 — schedule campaigns and confirmation calls for then.",
+    peak_time: "Orders peak on {day} around {hour}. Schedule campaigns and confirmation calls for then.",
     returning_share: "{rate} of buyers were returning customers, and they brought {sales}.",
     openLost: "Open lost orders",
     openProduct: "Open the product",
   },
   ar: {
     title: "التحليلات",
-    description: "المبيعات والمنتجات والتوصيل والعملاء — عن {window}.",
+    description: "المبيعات والمنتجات والتوصيل والعملاء للفترة التي تختارها.",
     tabs: "التقرير",
     overview: "نظرة عامة",
     products: "المنتجات",
@@ -65,10 +65,10 @@ const STRINGS = {
     step_cart: "الإضافة للسلة",
     step_checkout: "إتمام الطلب",
     step_purchase: "الطلب",
-    sales_up: "المبيعات زادت {percent}% عن فترة المقارنة: {value} مقابل {previous}.",
-    sales_down: "المبيعات قلّت {percent}% عن فترة المقارنة: {value} مقابل {previous}.",
-    conversion_up: "معدل التحويل زاد {percent}% — {rate} من الزيارات تطلب الآن.",
-    conversion_down: "معدل التحويل قلّ {percent}% — {rate} فقط من الزيارات تطلب الآن.",
+    sales_up: "المبيعات زادت {percent} عن فترة المقارنة: {value} مقابل {previous}.",
+    sales_down: "المبيعات قلّت {percent} عن فترة المقارنة: {value} مقابل {previous}.",
+    conversion_up: "معدل التحويل زاد {percent}: {rate} من الزيارات تطلب الآن.",
+    conversion_down: "معدل التحويل قلّ {percent}: {rate} فقط من الزيارات تطلب الآن.",
     funnel_leak: "أكبر تسرّب عند خطوة {step}: {rate} فقط من الزيارات السابقة لها تكمل.",
     low_confirmation: "{rate} فقط من {orders} طلب دفع عند الاستلام تم تأكيدها. اتصل أسرع أو اطلب عربونًا.",
     weak_governorate: "{name} يُسلَّم فيها {rate} من الطلبات مقابل {average} في المتوسط ({orders} طلب مشحون). فكّر في الدفع المسبق هناك.",
@@ -77,7 +77,7 @@ const STRINGS = {
     low_converting_product: "{name} شوهد {views} مرة لكن تحويله {rate} (المتوسط {average}). راجع السعر والصور والعرض.",
     high_return_product: "{name} يرجع بنسبة {rate}. راجع الوصف والتغليف.",
     abandoned_uncontacted: "{count} طلب مفقود بقيمة {value} لم يتم التواصل معهم بعد.",
-    peak_time: "ذروة الطلبات يوم {day} حوالي الساعة {hour}:00 — جدول الحملات ومكالمات التأكيد في هذا الوقت.",
+    peak_time: "ذروة الطلبات يوم {day} حوالي الساعة {hour}. اجعل الحملات ومكالمات التأكيد في هذا الوقت.",
     returning_share: "{rate} من المشترين عملاء عائدون، وجلبوا {sales}.",
     openLost: "افتح الطلبات المفقودة",
     openProduct: "افتح المنتج",
@@ -93,6 +93,9 @@ const TONE: Record<ReportsInsight["tone"], { icon: LucideIcon; className: string
   warn: { icon: AlertTriangle, className: "bg-accent-soft text-accent-dark" },
   info: { icon: Info, className: "bg-primary-soft text-primary" },
 };
+
+/** "9 AM", in the words of the page. */
+const hourName = (hour: number) => new Intl.DateTimeFormat(getIntlLocale(), { hour: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 1, hour)));
 
 /** Plain sentences drawn from the reports: what moved, where it leaks, what to do. */
 function Insights({ workspaceId, range }: { workspaceId: string; range: ReportRange }) {
@@ -118,12 +121,14 @@ function Insights({ workspaceId, range }: { workspaceId: string; range: ReportRa
     if (insight.key === "funnel_leak") values.step = t[`step_${String(p.step)}` as keyof typeof t] ?? String(p.step);
     if (insight.key === "peak_time") {
       values.day = t.days.split(",")[Number(p.dow)] ?? "";
-      values.hour = String(p.hour);
+      values.hour = hourName(Number(p.hour));
     }
     if (insight.key === "sales_up" || insight.key === "sales_down" || insight.key.startsWith("conversion")) {
-      values.percent = String(p.percent);
+      values.percent = rate(p.percent);
     }
-    return fmt(t[insight.key], values);
+    if (values.name) values.name = placeName(String(values.name));
+    // Arabic money ends in a dot of its own ("ج.م."): one is enough to close the sentence.
+    return fmt(t[insight.key], values).replace(/\.(\p{Cf}*)\.$/u, ".$1");
   }
 
   return (
@@ -187,7 +192,8 @@ export function ReportsPage() {
     <div>
       <PageHeader
         title={t.title}
-        description={fmt(t.description, { window: formatWindow(range.from, range.to) })}
+        description={t.description}
+        detail={formatWindow(range.from, range.to)}
         actions={
           tab === "overview" ? (
             <ExportButton workspaceId={workspaceId} report="sales" range={range} onError={toast.error} />

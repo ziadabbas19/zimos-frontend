@@ -7,8 +7,8 @@ import { useAuth, ApiError } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { apiBaseUrl, apiClient } from "@/lib/apiClient";
 import { clearPendingInvite, isInviteToken, readPendingInvite, rememberPendingInvite } from "@/lib/pendingInvite";
-import { systemRoleLabel } from "@/lib/roleLabels";
 import { useLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
+import { roleName } from "@/lib/roleName";
 import { AUTH_SUBMIT, AuthBusy, AuthDivider, AuthHeading, AuthLink, AuthShell, GoogleMark } from "./AuthShell";
 
 const STRINGS = {
@@ -223,7 +223,7 @@ export function InviteAcceptPage() {
     );
   }
 
-  const roleLabel = systemRoleLabel(ready.role.key, locale) ?? ready.role.name;
+  const roleLabel = roleName(ready.role, locale);
   const email = ready.email ?? "";
 
   return (
