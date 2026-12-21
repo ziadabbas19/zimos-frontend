@@ -4,7 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@store-builder/ui/styles.css'
 import './index.css'
-// Tajawal, Plus Jakarta Sans and Fraunces, served with the app (they came from Google Fonts);
+// IBM Plex Sans, and the families the website editor's looks draw in, served with the app;
 // the console loads the same file.
 import '@store-builder/ui/fonts.css'
 // The theme: token values first, then the glass material of the shell and of the shared parts.

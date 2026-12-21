@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
 /* Everything after Tailwind itself is shared with the platform console:
    packages/ui/src/theme/app.css. */
 @import "../../../packages/ui/src/theme/app.css";

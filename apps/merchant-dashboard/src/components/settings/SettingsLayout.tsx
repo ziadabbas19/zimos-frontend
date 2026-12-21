@@ -421,7 +421,7 @@ export function SettingsLayout({
           entrance === "list" &&
             "max-lg:motion-safe:animate-[settings-list-in_var(--dur-move)_var(--ease-spring)_backwards]",
           // From lg: a pane that stays under the toolbar; its header is fixed and the sections scroll inside it.
-          "lg:sticky lg:top-22 lg:flex lg:max-h-[calc(100dvh-7.5rem)] lg:flex-col lg:rounded-3xl lg:bg-paper-raised lg:shadow-[var(--shadow-card)] lg:ring-1 lg:ring-line"
+          "lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-8rem)] lg:flex-col lg:rounded-3xl lg:bg-paper-raised lg:shadow-[var(--shadow-card)] lg:ring-1 lg:ring-line"
         )}
       >
         <div className="lg:px-3 lg:pt-4">

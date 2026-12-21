@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { PanelLeft } from "lucide-react";
+import { Maximize2, Minimize2, PanelLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -21,6 +21,8 @@ import { P } from "@/lib/permissions";
 import { useLandingPath } from "@/lib/nav";
 
 const SIDE_MENU_ID = "zimos-side-menu";
+/** Whether the side menu is folded to a rail of icons, kept on this device. */
+const RAIL_KEY = "zimos.menu.rail";
 /** Whether the side menu is hidden, kept on this device (the merchant dashboard's key). */
 const FOCUS_KEY = "zimos.focus";
 
@@ -30,8 +32,8 @@ const FOCUS_KEY = "zimos.focus";
  * shared theme in packages/ui/src/theme):
  *
  *   - the side menu (components/shell/SidebarNav.tsx), from `md` up;
- *   - the toolbar: hide/show the side menu, where you are, then the workspace
- *     search, the language, light or dark, alerts and the account;
+ *   - the toolbar: fold the side menu, where you are, then the workspace
+ *     search, the full width, the language, light or dark, alerts and the account;
  *   - the page.
  *
  * On a phone the side menu is the dock (components/shell/Dock.tsx) and, behind
@@ -58,6 +60,23 @@ export function AdminLayout() {
     }
   }, [focus]);
   const toggleFocus = useCallback(() => setFocus((on) => !on), []);
+
+  // The side menu folded to a rail of icons.
+  const [rail, setRail] = useState(() => {
+    try {
+      return localStorage.getItem(RAIL_KEY) === "on";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(RAIL_KEY, rail ? "on" : "off");
+    } catch {
+      /* private mode — non-fatal */
+    }
+  }, [rail]);
+  const toggleRail = useCallback(() => setRail((on) => !on), []);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const openMobile = useCallback(() => setMobileOpen(true), []);
@@ -89,7 +108,8 @@ export function AdminLayout() {
       <aside
         id={SIDE_MENU_ID}
         data-slot="side-menu"
-        className="zimos-glass zimos-glass-panel glass-nav zimos-menu sticky top-3 my-3 ms-3 hidden h-[calc(100dvh-1.5rem)] w-[248px] shrink-0 md:flex md:flex-col"
+        data-rail={rail ? "" : undefined}
+        className="group/menu zimos-glass zimos-glass-panel glass-nav zimos-menu sticky top-3 my-3 ms-3 hidden h-[calc(100dvh-1.5rem)] w-[248px] shrink-0 data-rail:w-16 md:flex md:flex-col"
       >
         <SidebarNav />
       </aside>
@@ -104,22 +124,24 @@ export function AdminLayout() {
         <header
           data-slot="toolbar"
           aria-label={t.toolbar}
-          className="zimos-glass glass-nav glass-topbar zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-2 ps-4 pe-1.5 md:top-3 md:mx-3 md:mt-3 md:gap-3 md:px-[9px]"
+          className="zimos-glass glass-nav glass-topbar zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-2 ps-4 pe-1.5 md:top-3 md:mx-3 md:mt-3 md:h-16 md:gap-3 md:px-3"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {/* Phones open the menu from "More" in the dock; one way in, not two. */}
-            <button
-              type="button"
-              onClick={toggleFocus}
-              aria-expanded={!focus}
-              aria-controls={SIDE_MENU_ID}
-              aria-label={focus ? t.showMenu : t.hideMenu}
-              title={focus ? t.showMenu : t.hideMenu}
-              className="zimos-tool hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:inline-flex pointer-coarse:size-11"
-            >
-              {/* The glyph's panel is on the side the menu is on: mirrored in Arabic. */}
-              <PanelLeft className="size-5 rtl:-scale-x-100" aria-hidden />
-            </button>
+            {!focus && (
+              <button
+                type="button"
+                onClick={toggleRail}
+                aria-expanded={!rail}
+                aria-controls={SIDE_MENU_ID}
+                aria-label={rail ? t.unfoldMenu : t.foldMenu}
+                title={rail ? t.unfoldMenu : t.foldMenu}
+                className="zimos-tool hidden size-9.5 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:inline-flex pointer-coarse:size-11"
+              >
+                {/* The glyph's panel is on the side the menu is on: mirrored in Arabic. */}
+                <PanelLeft className="size-[18px] rtl:-scale-x-100" aria-hidden />
+              </button>
+            )}
             <Breadcrumbs />
           </div>
 
@@ -135,12 +157,24 @@ export function AdminLayout() {
                 {envLabel}
               </span>
             )}
+            {/* The page over the whole width: the side menu steps aside. */}
+            <button
+              type="button"
+              onClick={toggleFocus}
+              aria-expanded={!focus}
+              aria-controls={SIDE_MENU_ID}
+              aria-label={focus ? t.showMenu : t.hideMenu}
+              title={focus ? t.showMenu : t.hideMenu}
+              className="zimos-tool hidden size-9.5 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:inline-flex pointer-coarse:size-11"
+            >
+              {focus ? <Minimize2 className="size-[18px]" aria-hidden /> : <Maximize2 className="size-[18px]" aria-hidden />}
+            </button>
             {/* Arabic / English, flipping the whole console between RTL and LTR.
                 On a phone the language and the theme are in the menu sheet and in the account menu. */}
-            <LanguageToggle compact className="hidden md:inline-flex" />
+            <LanguageToggle segmented className="hidden md:inline-flex" />
             {/* The toggle sets its own display, so the wrapper is what hides it on a phone. */}
             <span className="hidden md:contents">
-              <ThemeToggle />
+              <ThemeToggle className="size-9.5 rounded-xl border-transparent bg-transparent hover:border-transparent hover:bg-paper-sunken" />
             </span>
             {/* Any console account's: the API tells each only what its permissions open. */}
             <NotificationBell />

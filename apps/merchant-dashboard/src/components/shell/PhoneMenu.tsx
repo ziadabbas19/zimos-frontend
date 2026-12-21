@@ -13,7 +13,7 @@ import { StoreSwitcher } from "@/components/shell/StoreSwitcher";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
-import { NAV_GROUPS, NAV_GROUP_LABELS, NAV_LABELS, findNavItem, sidebarHome } from "@/lib/navigation";
+import { NAV_GROUPS, NAV_GROUP_LABELS, NAV_LABELS, findNavItem } from "@/lib/navigation";
 import { useMobileNav } from "@/lib/mobileNav";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkCounts } from "@/lib/workCounts";
@@ -99,8 +99,9 @@ interface PhoneMenuProps {
  * It is drawn on <body>, under the overlay root's own layer: the store
  * switcher's list and any dialog opened from here lie over it.
  *
- * The dock's own pages are not listed a second time, and the groups are
- * always open here: a sheet is opened to see everything at once.
+ * The dock's own pages are not listed a second time. Every other page has a
+ * tile, also the ones the side menu keeps as tabs of another (lib/navigation.ts
+ * `under`): a sheet is opened to see everything at once.
  */
 export function PhoneMenu({ open, onClose, onCustomizeDock }: PhoneMenuProps) {
   // Rotated or resized onto the desktop layout while open: step aside for the side menu.
@@ -159,7 +160,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
   }, [onClose]);
 
   const onDock = new Set(dockRoutes);
-  const activeTo = sidebarHome(findNavItem(location.pathname));
+  const activeTo = findNavItem(location.pathname)?.to;
   const groups = NAV_GROUPS.map((group) => ({ group, items: visibleNavItems(group, permissions, onDock, plan.gated) })).filter(({ items }) => items.length > 0);
 
   return (
@@ -241,7 +242,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
                 className={cn("mt-5 first:mt-0", !heading && index > 0 && "border-t border-line pt-5")}
               >
                 {heading && (
-                  <h3 id={headingId} className="flex h-8 items-center ps-1 pb-1 font-sans text-[13px] font-semibold tracking-normal text-primary">
+                  <h3 id={headingId} className="flex h-8 items-center ps-1 pb-1 font-sans text-[13px] font-semibold tracking-normal text-ink-soft">
                     {heading}
                   </h3>
                 )}

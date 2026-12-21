@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
 /* The console is drawn from the merchant dashboard's own base: the palette, the
    map of it Tailwind's utilities read, the glass frame, the comfort layer, the
    sign-in frame and the logo rules. One copy for both apps:

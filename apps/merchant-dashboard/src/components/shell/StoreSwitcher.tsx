@@ -58,6 +58,8 @@ export function StoreSwitcher({ onNavigate, size = "md", className }: StoreSwitc
   const t = useT(STRINGS);
   const c = useCommon();
   const [open, setOpen] = useState(false);
+  // In the folded side menu the button is only the tile: the list keeps a width of its own.
+  const [narrow, setNarrow] = useState(false);
   const anchor = useRef<HTMLDivElement>(null);
   const name = currentWorkspace?.name ?? t.selectStore;
   const large = size === "lg";
@@ -72,27 +74,32 @@ export function StoreSwitcher({ onNavigate, size = "md", className }: StoreSwitc
     <div ref={anchor} className={className}>
       <button
         type="button"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          setNarrow((anchor.current?.offsetWidth ?? 0) < 120);
+          setOpen((value) => !value);
+        }}
         aria-label={t.switchStore}
         title={t.switchStore}
         aria-expanded={open}
         className={cn(
           "zimos-store-switch flex w-full cursor-pointer items-center text-start transition-[background-color,scale] duration-150 hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] aria-expanded:bg-paper-sunken motion-reduce:transition-none motion-reduce:active:scale-100",
-          large ? "h-14 gap-3 rounded-[1.25rem] bg-paper-sunken ps-2 pe-3.5" : "h-11 gap-2.5 rounded-[1rem] bg-paper ps-1.5 pe-2.5 ring-1 ring-line"
+          large ? "h-14 gap-3 rounded-[1.25rem] bg-paper-sunken ps-2 pe-3.5" : "h-11 gap-2.5 rounded-[0.875rem] bg-paper ps-1.5 pe-2.5 ring-1 ring-line group-data-rail/menu:justify-center group-data-rail/menu:px-0"
         )}
       >
         <span aria-hidden className={cn(TILE, large ? "size-10 rounded-[0.75rem] text-base" : "size-8 rounded-[0.625rem] text-sm")}>
           {initialOf(name)}
         </span>
-        <span className={cn("min-w-0 flex-1 truncate font-semibold text-ink", large ? "text-[15px]" : "text-sm")}>{name}</span>
-        <IconCaretUpDown className="size-4 shrink-0 text-ink-soft" aria-hidden />
+        <span className={cn("min-w-0 flex-1 truncate font-semibold text-ink group-data-rail/menu:sr-only", large ? "text-[15px]" : "text-sm")}>{name}</span>
+        <IconCaretUpDown className="size-4 shrink-0 text-ink-soft group-data-rail/menu:hidden" aria-hidden />
       </button>
       <Popover
         open={open}
         onClose={() => setOpen(false)}
         anchorRef={anchor}
         closeLabel={c.close}
-        matchWidth
+        matchWidth={!narrow}
+        align="start"
+        className={narrow ? "w-60" : undefined}
         layerClassName="z-[60]"
         surfaceClassName="zimos-glass rounded-xl shadow-xl"
       >

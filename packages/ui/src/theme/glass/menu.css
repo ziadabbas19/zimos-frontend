@@ -52,18 +52,14 @@
   }
 
   /* A group's heading (and the pinned group's): secondary ink, one step deeper
-     on the tinted pane; full ink while it is pointed at or focused. A heading
-     drawn in the brand (text-primary: the dashboard's and the console's side
-     menus) takes the brand's text shade for a pane instead, which holds 4.5:1
-     over the backdrop like the other coloured text (theme.test.ts). */
+     on the pane, so the eye lands on the rows and on the one that is lit. A
+     hairline stands over each group; folded to a rail it is all that is left
+     of the heading. */
   .glass-app .zimos-menu-heading {
     color: var(--lg-ink-soft);
   }
-  .glass-app .zimos-menu-heading.text-primary {
-    color: var(--lg-text-primary);
-  }
-  .glass-app .zimos-menu-heading:is(:hover, :focus-visible) {
-    color: var(--color-ink);
+  .glass-app .zimos-menu-group {
+    border-color: var(--lg-hairline);
   }
 
   /* A row under the pointer becomes a small lit pane; pressed, a brighter one. */
@@ -112,7 +108,7 @@
     border-color: color-mix(in srgb, var(--lg-ink-soft) 36%, transparent);
   }
 
-  /* The pinned group (apps, settings, support) under the list. */
+  /* The account, standing under the list. */
   .zimos-menu-foot {
     border-top-color: var(--lg-hairline);
     box-shadow: var(--menu-etch);
@@ -162,12 +158,12 @@
   }
 
   /* ---------------------------------------------------------------- *
-   * The toolbar: a capsule from md up, with the same corner as the page
-   * pane under it. Its round buttons light up like the menu's rows.
+   * The toolbar: from md up a bar with the corner of the panes around it.
+   * Its buttons light up like the menu's rows.
    * ---------------------------------------------------------------- */
   @media (min-width: 48rem) {
     .zimos-glass.glass-topbar.zimos-toolbar {
-      border-radius: 9999px;
+      border-radius: 1.25rem;
     }
   }
   @media (hover: hover) {
@@ -225,9 +221,8 @@
 
   /* ---------------------------------------------------------------- *
    * Motion: the pane settles in from its own edge when it appears (on
-   * load, and when it is shown again from the toolbar), a count pops when
-   * it arrives or changes, and the rows of a group that was just unfolded
-   * settle in. Transform and opacity only.
+   * load, and when it is shown again from the toolbar) and a count pops
+   * when it arrives or changes. Transform and opacity only.
    * ---------------------------------------------------------------- */
   &[dir="rtl"] .glass-app > aside.zimos-menu {
     --menu-pane-from: 14px;
@@ -238,9 +233,6 @@
     }
     .zimos-nav-badge {
       animation: menu-badge-pop var(--dur-pop) var(--ease-pop) backwards;
-    }
-    [data-reveal] > [data-slot="menu-row"] {
-      animation: menu-rows-in var(--dur-fade) var(--ease-out) backwards;
     }
   }
 
@@ -266,11 +258,5 @@
   from {
     opacity: 0;
     transform: scale(0.6);
-  }
-}
-@keyframes menu-rows-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
   }
 }

@@ -24,7 +24,7 @@ function RouteLoader() {
 
 function ScreenLoader() {
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen">
       <PageLoader />
     </div>
   );
