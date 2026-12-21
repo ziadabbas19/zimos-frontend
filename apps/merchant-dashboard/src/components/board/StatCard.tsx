@@ -10,6 +10,8 @@ export interface StatCardProps {
   value: ReactNode;
   change?: number | null;
   inverted?: boolean;
+  /** A line under the figure, in words: what is usual, say. */
+  note?: string;
   /** The period's values in order, and the same of the comparison period. Decoration: the figure and its change say it in words. */
   spark?: number[];
   sparkPrevious?: number[] | null;
@@ -36,7 +38,7 @@ function Spark({ values, previous }: { values: number[]; previous?: number[] | n
 }
 
 /** One number of the strip on top of the board: what it is, the figure, its change and its shape. */
-export function StatCard({ label, value, change, inverted, spark, sparkPrevious, to, className }: StatCardProps) {
+export function StatCard({ label, value, change, inverted, note, spark, sparkPrevious, to, className }: StatCardProps) {
   const body = (
     <Card
       data-slot="stat-card"
@@ -50,6 +52,7 @@ export function StatCard({ label, value, change, inverted, spark, sparkPrevious,
             <bdi>{value}</bdi>
           </p>
           {change !== undefined && <Change percent={change} inverted={inverted} />}
+          {note && <p className="text-xs leading-5 text-ink-soft">{note}</p>}
         </div>
         {/* Two to a row on a phone: the figure takes the width there. */}
         {spark && (

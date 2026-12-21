@@ -1,5 +1,5 @@
-import { cn } from "@store-builder/ui";
-import { IconChat, IconConfirm, IconCourier, IconReviews, type Icon } from "@/components/icons";
+import { Card, cn } from "@store-builder/ui";
+import { IconChat, IconCheck, IconConfirm, IconCourier, IconReviews, type Icon } from "@/components/icons";
 import { ViewLink } from "@/components/ViewLink";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -18,6 +18,7 @@ const STRINGS = {
     reviews: "Reviews to approve",
     reviewsHint: "Not shown in your store yet",
     clear: "Nothing waiting",
+    allClear: "All caught up: no orders are waiting for you.",
   },
   ar: {
     title: "بانتظارك الآن",
@@ -30,6 +31,7 @@ const STRINGS = {
     reviews: "تقييمات للموافقة",
     reviewsHint: "لا تظهر في متجرك بعد",
     clear: "لا شيء في الانتظار",
+    allClear: "كل شيء منجز: لا توجد طلبات بانتظارك.",
   },
 } satisfies Messages;
 
@@ -57,6 +59,15 @@ export function NeedsYou({ className }: { className?: string }) {
     return count === null ? [] : [{ ...tile, count }];
   });
   if (tiles.length === 0) return null;
+  // A row of zeros says less than a sentence. It speaks of orders alone: the inbox and the reviews may be closed to this plan or role.
+  if (counts.toConfirm === 0 && counts.toShip === 0 && tiles.every(({ count }) => count === 0)) {
+    return (
+      <Card data-slot="needs-you" className={cn("flex-row items-center gap-2.5 px-4 py-3 text-sm font-medium text-ink", className)}>
+        <IconCheck className="size-5 shrink-0 text-success" aria-hidden />
+        {t.allClear}
+      </Card>
+    );
+  }
 
   return (
     <section

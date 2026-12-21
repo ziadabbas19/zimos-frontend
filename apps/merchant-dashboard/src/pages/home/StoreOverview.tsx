@@ -154,14 +154,14 @@ const KEY_TILES: Tile[] = [
   { key: "orders", kind: "count", spark: "orders", to: "/orders" },
   { key: "confirmationRate", kind: "rate", to: "/confirmation-queue" },
   { key: "deliveryRate", kind: "rate" },
-  { key: "netProfit", kind: "money", to: "/profit" },
+  { key: "conversionRate", kind: "rate", to: "/analytics/web" },
   { key: "averageOrderValue", kind: "money" },
 ];
 
 /** The rest, one press away. */
 const MORE_TILES: Tile[] = [
   { key: "visits", kind: "count", spark: "visits", to: "/analytics/web" },
-  { key: "conversionRate", kind: "rate" },
+  { key: "netProfit", kind: "money", to: "/profit" },
   { key: "addToCart", kind: "count", spark: "addToCart" },
   { key: "checkouts", kind: "count", spark: "checkouts" },
   { key: "lostOrders", kind: "count", spark: "lost", to: "/abandoned-carts", inverse: true },
@@ -195,10 +195,11 @@ const localDay = (at: number) => {
 export const HOME_RANGE: AnalyticsRange = "30d";
 
 /**
- * The store at a glance (SPEC §15.1), whatever it sells: the chart and the
- * numbers that matter most against the period before, how the orders ended and
- * what is open now, then where the sales came from. The other numbers of the
- * same answer are behind "More numbers".
+ * The period behind today (SPEC §15.1), whatever the store sells: the chart
+ * and the numbers that matter most against the period before, then what sells
+ * and where buyers come from, then how the orders ended. The other numbers of
+ * the same answer are behind "More numbers", net profit with them: it moves
+ * long after the day, and has a page of its own.
  */
 export function StoreOverview() {
   const t = useT(STRINGS);
@@ -360,20 +361,8 @@ function OverviewBody({
         </div>
       </div>
 
-      {ended && <OutOfHundred pipeline={ended} />}
-
+      {/* What sells and where buyers come from: the two to do more of. */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <BoardCard title={t.funnelTitle} to="/analytics/web">
-          {visits === 0 ? (
-            <p className="text-sm text-ink-soft">{t.noVisits}</p>
-          ) : (
-            <StepsChart
-              steps={data.funnel.map((step) => ({ key: step.step, label: stepLabel[step.step], sessions: step.sessions, rate: step.rateOfVisits }))}
-              formatCount={formatCount}
-              formatRate={(value) => formatPercentValue(percentToRatio(value))}
-            />
-          )}
-        </BoardCard>
         <BoardCard title={t.productsTitle} to="/catalog">
           {rank(
             data.topProducts.map((p, i) => ({
@@ -386,9 +375,6 @@ function OverviewBody({
             }))
           )}
         </BoardCard>
-        <BoardCard title={t.governoratesTitle}>
-          {rank(data.topGovernorates.map((g) => ({ key: g.name, label: g.name, value: g.orders, display: formatCount(g.orders), note: money(g.sales) })))}
-        </BoardCard>
         <BoardCard title={t.sourcesTitle} to="/analytics/attribution">
           {rank(
             data.topSources.map((s) => ({
@@ -400,7 +386,23 @@ function OverviewBody({
             }))
           )}
         </BoardCard>
+        <BoardCard title={t.funnelTitle} to="/analytics/web">
+          {visits === 0 ? (
+            <p className="text-sm text-ink-soft">{t.noVisits}</p>
+          ) : (
+            <StepsChart
+              steps={data.funnel.map((step) => ({ key: step.step, label: stepLabel[step.step], sessions: step.sessions, rate: step.rateOfVisits }))}
+              formatCount={formatCount}
+              formatRate={(value) => formatPercentValue(percentToRatio(value))}
+            />
+          )}
+        </BoardCard>
+        <BoardCard title={t.governoratesTitle}>
+          {rank(data.topGovernorates.map((g) => ({ key: g.name, label: g.name, value: g.orders, display: formatCount(g.orders), note: money(g.sales) })))}
+        </BoardCard>
       </div>
+
+      {ended && <OutOfHundred pipeline={ended} />}
 
       <div>
         <button
