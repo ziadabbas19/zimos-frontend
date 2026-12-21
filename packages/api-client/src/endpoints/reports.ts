@@ -85,6 +85,8 @@ export interface ReportsSeriesPoint {
   sessions: number;
   averageOrderValue: number;
   conversionRate: number | null;
+  /** Of the bucket's buyers, those who had ordered before it. Null without a buyer. */
+  returningCustomerRate: number | null;
 }
 
 export type ReportsFunnelStepKey = "sessions" | "product" | "cart" | "checkout" | "purchase";

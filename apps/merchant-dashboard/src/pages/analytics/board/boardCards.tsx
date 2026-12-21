@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import type { ReportsBoard, ReportsBoardDimension, ReportsKpiKey, ReportsSales } from "@store-builder/api-client";
 import { BoardCard, BoardEmpty, Change, CohortTable, PeakCard, RankBars, StatCard, StepsChart, TrendChart } from "@/components/board";
 import { DataTable } from "@/components/DataTable";
+import { ViewLink } from "@/components/ViewLink";
 import { formatCount } from "@/lib/analytics";
 import { formatMinorMoney } from "@/lib/format";
 import { fmt, getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { OrdersHeatmap, SplitBar, changePercent, formatRate } from "../reports/parts";
-import { changeOf, formatMetric, formatMetricAxis, isInverted, numberOf, seriesPoints, type BoardMetric } from "./boardMetrics";
+import { changeOf, exploreLink, formatMetric, formatMetricAxis, isInverted, numberOf, seriesPoints, type BoardMetric } from "./boardMetrics";
 import { BOARD_WORDS, useRowName } from "./boardWords";
 import type { BoardCardDef } from "./cardCatalog";
 
@@ -58,7 +59,7 @@ const STRINGS = {
 /** The numbers on top: the KPI each reads and, where the series has it, the line beside it. */
 const NUMBERS: Record<string, { kpi: ReportsKpiKey; spark?: BoardMetric }> = {
   kpi_gross_sales: { kpi: "grossSales", spark: "grossSales" },
-  kpi_returning_rate: { kpi: "returningCustomerRate" },
+  kpi_returning_rate: { kpi: "returningCustomerRate", spark: "returningCustomerRate" },
   kpi_orders_fulfilled: { kpi: "ordersFulfilled", spark: "ordersFulfilled" },
   kpi_orders: { kpi: "orders", spark: "orders" },
   kpi_delivered_sales: { kpi: "deliveredSales", spark: "deliveredSales" },
@@ -137,8 +138,15 @@ export function BoardNumber({ def, sales, link }: Pick<BoardCardProps, "def" | "
 
 type Line = "grossSales" | "discounts" | "shipping" | "taxes" | "otherCharges" | "totalSales" | "refunds" | "netSales";
 
+/** The report behind a line, for the lines that have one. */
+const LINE_REPORTS: Partial<Record<Line, string>> = {
+  grossSales: exploreLink("grossSales", "time"),
+  discounts: exploreLink("discounts", "product"),
+  totalSales: exploreLink("totalSales", "time"),
+};
+
 /** How total sales is built up: the lines over it add up to it; refunds come after, being paid back later. */
-function Breakdown({ sales }: { sales: ReportsSales }) {
+function Breakdown({ sales, link }: Pick<BoardCardProps, "sales" | "link">) {
   const t = useT(BOARD_WORDS);
   const lines: Line[] = ["grossSales", "discounts", "shipping", "taxes", "otherCharges", "totalSales", "refunds", "netSales"];
   return (
@@ -149,10 +157,19 @@ function Breakdown({ sales }: { sales: ReportsSales }) {
           const value = sales.kpis[key].value ?? 0;
           const change = kpiChange(sales, key);
           const less = (key === "discounts" || key === "refunds") && value > 0;
+          const report = LINE_REPORTS[key];
           const strong = key === "totalSales" || key === "netSales";
           return (
             <div key={key} className="flex items-center justify-between gap-3 py-2.5">
-              <dt className={strong ? "min-w-0 font-semibold text-ink" : "min-w-0 text-ink-soft"}>{t[key]}</dt>
+              <dt className={strong ? "min-w-0 font-semibold text-ink" : "min-w-0 text-ink-soft"}>
+                {report ? (
+                  <ViewLink to={link(report)} className="underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">
+                    {t[key]}
+                  </ViewLink>
+                ) : (
+                  t[key]
+                )}
+              </dt>
               <dd className="flex shrink-0 items-center gap-2 text-ink tabular-nums">
                 <bdi className={strong ? "font-semibold" : undefined}>
                   {less ? "−" : ""}
@@ -253,7 +270,7 @@ export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, li
         />
       );
     case "sales_breakdown":
-      return frame(<Breakdown sales={sales} />);
+      return frame(<Breakdown sales={sales} link={link} />);
     case "conversion_breakdown":
       return (
         <BoardCard title={title} value={formatRate(sales.kpis.conversionRate.value)} change={kpiChange(sales, "conversionRate")}>

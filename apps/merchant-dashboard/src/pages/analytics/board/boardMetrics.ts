@@ -19,7 +19,8 @@ export type BoardMetric =
   | "conversionRate"
   | "units"
   | "deliveryRate"
-  | "returnRate";
+  | "returnRate"
+  | "returningCustomerRate";
 
 const MONEY = new Set(["totalSales", "grossSales", "netSales", "discounts", "deliveredSales", "averageOrderValue"]);
 const isRate = (metric: string) => metric.endsWith("Rate");
@@ -43,7 +44,7 @@ const ORDER: BoardMetric[] = ["totalSales", "orders", "averageOrderValue", "gros
 
 /** The numbers each split knows (backend: board/dimensions.js); the first is the one it opens with. */
 export const METRICS_BY: Record<ExploreBy, BoardMetric[]> = {
-  time: ["totalSales", "orders", "averageOrderValue", "sessions", "conversionRate", "grossSales", "deliveredSales", "ordersFulfilled"],
+  time: ["totalSales", "orders", "averageOrderValue", "sessions", "conversionRate", "grossSales", "deliveredSales", "ordersFulfilled", "returningCustomerRate"],
   channel: ORDER,
   product: ORDER,
   governorate: ORDER,
