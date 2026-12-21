@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@store-builder/ui";
-import { IconKeyboard, IconSettings, IconSignOut } from "@/components/icons";
+import { IconCaretDown, IconKeyboard, IconSettings, IconSignOut } from "@/components/icons";
 import { SHORTCUTS_HELP_EVENT } from "@/components/KeyboardShortcuts";
 import { SignOutConfirmDialog } from "@/components/SignOutButton";
+import { Avatar } from "@/components/shell/Avatar";
+import { useAccountCard } from "@/components/shell/useAccountCard";
 import { useAuth } from "@/context/AuthContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useViewNavigate } from "@/lib/viewTransition";
@@ -26,22 +28,10 @@ const STRINGS = {
 /** A menu line: 36px with a mouse, 44px under a finger; rounded to sit inside the menu's own corners. */
 const ITEM = "min-h-9 cursor-pointer gap-2.5 rounded-[0.625rem] px-2.5 pointer-coarse:min-h-11";
 
-/** The account's letter on the brand colour (an account has no picture here). */
-function Avatar({ letter, className }: { letter: string; className: string }) {
-  return (
-    <span
-      aria-hidden
-      className={`${className} zimos-store-tile flex shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground!`}
-    >
-      {letter}
-    </span>
-  );
-}
-
 /**
  * Who is signed in, at the end of the toolbar. The avatar opens the account
- * menu: settings, the keyboard shortcuts and sign out — which is why there is
- * no sign-out button on show anywhere.
+ * menu: settings, the keyboard shortcuts and sign out. From `xl` up it is a
+ * capsule with the name and the role in the open store beside the avatar.
  */
 export function AccountMenu() {
   const { user } = useAuth();
@@ -52,8 +42,7 @@ export function AccountMenu() {
   // returns to this trigger when the dialog closes.
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
-  const userLabel = user?.fullName ?? user?.email ?? "";
-  const letter = (Array.from(userLabel.trim())[0] ?? "?").toLocaleUpperCase();
+  const { name: userLabel, letter, role } = useAccountCard();
 
   return (
     <>
@@ -65,11 +54,19 @@ export function AccountMenu() {
               type="button"
               aria-label={t.accountMenu}
               title={t.accountMenu}
-              className="zimos-tool flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,scale] duration-150 hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-paper-sunken motion-reduce:transition-none motion-reduce:active:scale-100 max-md:size-11 pointer-coarse:size-11"
+              className="zimos-tool flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-[0.875rem] px-1.5 transition-[background-color,scale] duration-150 hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-paper-sunken motion-reduce:transition-none motion-reduce:active:scale-100 xl:pe-2.5"
             />
           }
         >
           <Avatar letter={letter} className="size-8 text-sm" />
+          {/* On a wide screen the capsule says whose account this is without being opened. */}
+          <span className="hidden max-w-36 min-w-0 text-start xl:block">
+            <span className="block truncate text-[13px] leading-4 font-semibold text-ink" dir="auto">
+              {userLabel}
+            </span>
+            {role && <span className="mt-0.5 block truncate text-[11.5px] leading-4 text-ink-soft">{role}</span>}
+          </span>
+          <IconCaretDown className="hidden size-3.5 shrink-0 text-ink-soft xl:block" aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent side="bottom" align="end" sideOffset={10} className="min-w-64 rounded-[1.125rem] p-1.5">
           <div className="flex items-center gap-2.5 px-2.5 py-2">

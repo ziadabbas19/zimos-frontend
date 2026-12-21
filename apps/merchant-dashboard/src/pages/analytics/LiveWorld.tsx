@@ -4,7 +4,7 @@ import { Card, cn } from "@store-builder/ui";
 import { BoardEmpty, RankBars } from "@/components/board";
 import { Globe, type GlobePoint } from "@/components/board/Globe";
 import { COUNTRY_AT, GOVERNORATE_AT } from "@/components/board/globeData";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
 import { formatCount } from "@/lib/analytics";
 import { formatMinorMoney } from "@/lib/format";
 import { countryName, flagOf } from "@/lib/webAnalytics";
@@ -15,6 +15,7 @@ const STRINGS = {
   en: {
     title: "Today on the map",
     globe: "{n} places visited or ordered today. They are listed beside the globe.",
+    against: "The change is against this hour yesterday",
     visits: "Visits",
     orders: "Orders",
     here: "Here now",
@@ -39,6 +40,7 @@ const STRINGS = {
   ar: {
     title: "اليوم على الخريطة",
     globe: "{n} مكان جاءت منه زيارات أو طلبات اليوم، وكلها في القائمة بجانب الكرة الأرضية.",
+    against: "التغيير مقارنة بنفس الوقت أمس",
     visits: "زيارات",
     orders: "طلبات",
     here: "موجودون الآن",
@@ -65,6 +67,9 @@ const STRINGS = {
 const keyOf = (place: LivePlace) => `${place.country}:${place.governorate ?? ""}`;
 const whereIs = (place: LivePlace) => (place.governorate ? GOVERNORATE_AT[place.governorate] : undefined) ?? COUNTRY_AT[place.country];
 
+const shortName = (place: LivePlace, locale: Locale, intlLocale: string) =>
+  place.governorate ? governorateName(place.governorate, locale) : countryName(place.country, intlLocale);
+
 function Places({ places }: { places: LivePlace[] }) {
   const t = useT(STRINGS);
   const { locale, intlLocale } = useLocale();
@@ -75,9 +80,11 @@ function Places({ places }: { places: LivePlace[] }) {
     () =>
       places.flatMap((place) => {
         const at = whereIs(place);
-        return at ? [{ key: keyOf(place), at, value: place.visitors + place.orders, live: place.now > 0, ordered: place.orders > 0 }] : [];
+        if (!at) return [];
+        const change = place.before ? ((place.visitors - place.before) / place.before) * 100 : null;
+        return [{ key: keyOf(place), at, name: shortName(place, locale, intlLocale), value: place.visitors, change, live: place.now > 0, ordered: place.orders > 0 }];
       }),
-    [places]
+    [places, locale, intlLocale]
   );
   // A country with governorates of its own beside it: this row is the visits nobody could place closer.
   const split = new Set(places.filter((p) => p.governorate).map((p) => p.country));
@@ -94,14 +101,17 @@ function Places({ places }: { places: LivePlace[] }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <section aria-labelledby="live-map" className="board-peak board-globe flex min-w-0 flex-col rounded-[var(--radius-card)] p-4 sm:p-5">
-        <h2 id="live-map" className="text-sm font-medium text-white/90">
-          {t.title}
-        </h2>
-        <div className="mt-2 h-80 sm:h-[26rem]">
+      <section aria-labelledby="live-map" className="board-globe flex min-w-0 flex-col rounded-[var(--radius-card)] border border-line p-4 sm:p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="live-map" className="text-sm font-semibold text-ink">
+            {t.title}
+          </h2>
+          <p className="text-xs text-ink-soft">{t.against}</p>
+        </div>
+        <div className="mt-2 h-80 sm:h-[30rem]">
           <Globe points={points} label={fmt(t.globe, { n: formatCount(points.length) })} focus={focus} />
         </div>
-        <ul className="mt-3 flex flex-wrap gap-4 text-xs text-white/85">
+        <ul className="mt-3 flex flex-wrap gap-4 text-xs text-ink-soft">
           <li className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-[var(--globe-visit)]" aria-hidden />
             {t.visits}

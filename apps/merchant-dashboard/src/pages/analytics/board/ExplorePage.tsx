@@ -16,9 +16,16 @@ import { DateRangeControl } from "../reports/DateRangeControl";
 import { changePercent } from "../reports/parts";
 import { EXPLORE_BY, METRICS_BY, changeOf, exploreLink, formatMetric, formatMetricAxis, isInverted, numberOf, seriesPoints, withRange, type BoardMetric, type ExploreBy } from "./boardMetrics";
 import { BOARD_WORDS, exploreTitle, useRowName } from "./boardWords";
+import { BoardButton } from "./BoardButton";
+import { reportCardId } from "./boardLayout";
+import { inCurrency } from "./boardMoney";
 import { BOARD_CATALOG, isNumber } from "./cardCatalog";
+import { NotesButton } from "./NotesButton";
 import { PinButton } from "./PinButton";
 import { ReportLibrary } from "./ReportLibrary";
+import { useTimeline, withMarks } from "./timeline";
+import { useAuth } from "@/context/AuthContext";
+import { useBoardMoney } from "@/lib/analyticsBoard";
 
 const STRINGS = {
   en: {
@@ -75,11 +82,14 @@ function Exploration({ workspaceId, range, metric, by, title }: { workspaceId: s
   const t = useT(STRINGS);
   const words = useT(BOARD_WORDS);
   const rowName = useRowName();
+  const { user } = useAuth();
+  const money = useBoardMoney(workspaceId, user?.id);
+  const timeline = useTimeline(workspaceId, range, by === "time");
 
   const { data, loading, error, reload } = useReport<Explored & { by: ExploreBy }>(async () => {
     const query = reportQuery(range);
     if (by === "time") {
-      const report = await reportsGetSales(apiClient, workspaceId, query);
+      const report = inCurrency(await reportsGetSales(apiClient, workspaceId, query), money);
       return {
         ...report,
         by,
@@ -96,9 +106,9 @@ function Exploration({ workspaceId, range, metric, by, title }: { workspaceId: s
         }),
       };
     }
-    const report = await reportsBoardExplore(apiClient, workspaceId, { ...query, by, limit: 200 });
+    const report = inCurrency(await reportsBoardExplore(apiClient, workspaceId, { ...query, by, limit: 200 }), money);
     return { ...report, by, overTime: null, rows: report.rows.map((row) => ({ key: row.key ?? "-", label: rowName(by, row), numbers: row, previous: row.previous })) };
-  }, [workspaceId, rangeKey(range), by, rowName("source", { key: "direct" })]);
+  }, [workspaceId, rangeKey(range), by, rowName("source", { key: "direct" }), money]);
 
   // The rows on screen may still be those of the split before, while the next one loads.
   const shown = data && METRICS_BY[data.by].includes(metric) ? data : null;
@@ -151,6 +161,11 @@ function Exploration({ workspaceId, range, metric, by, title }: { workspaceId: s
     <DataState loading={loading && !shown} error={error} onRetry={reload}>
       {shown && (
         <div aria-busy={loading} className="space-y-4">
+          {shown.overTime && (
+            <div className="-mb-2 flex justify-end">
+              <NotesButton workspaceId={workspaceId} timeline={timeline} />
+            </div>
+          )}
           {shown.overTime ? (
             <PeakCard
               currentLabel={label(shown.range)}
@@ -164,7 +179,7 @@ function Exploration({ workspaceId, range, metric, by, title }: { workspaceId: s
                   change: compared ? changePercent(total?.value, total?.previous) : undefined,
                   format: (value) => formatMetric(metric, value, shown.currency),
                   formatAxis: (value) => formatMetricAxis(metric, value),
-                  points: seriesPoints(shown.overTime, metric),
+                  points: withMarks(seriesPoints(shown.overTime, metric), shown.rows.map((row) => row.key), shown.overTime.unit, timeline.entries),
                 },
               ]}
             />
@@ -201,7 +216,7 @@ function Exploration({ workspaceId, range, metric, by, title }: { workspaceId: s
             rows={shown.rows}
             rowKey={(row) => row.key}
             defaultSort={shown.by === "time" ? undefined : { key: metric, dir: "desc" }}
-            exportName={`zimos-${metric}-${shown.by}`}
+            exportName={`zimos-${metric}-${shown.by}${money ? `-${shown.currency.toLowerCase()}` : ""}`}
             range={range}
             pageSize={20}
             empty={t.empty}
@@ -261,7 +276,12 @@ export function ExplorePage() {
 
   return (
     <div>
-      <PageHeader title={title} detail={formatWindow(range.from, range.to)} back={{ to: withRange("/analytics/explore", params), label: t.library }} actions={<PinButton key={pin} id={pin} title={title} />} />
+      <PageHeader title={title} detail={formatWindow(range.from, range.to)} back={{ to: withRange("/analytics/explore", params), label: t.library }} actions={
+          <>
+            <BoardButton id={reportCardId(metric, by)} />
+            <PinButton key={pin} id={pin} title={title} />
+          </>
+        } />
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <label className="min-w-0 max-sm:flex-1">
           <span className="mb-1 block text-xs font-medium text-ink-soft">{t.metric}</span>

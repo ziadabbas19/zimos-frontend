@@ -102,10 +102,6 @@ function clampPercent(value: number): number {
   return Number.isFinite(value) ? Math.min(100, Math.max(0, Math.round(value))) : 0;
 }
 
-function systemDark(): boolean {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-
 /** The device asked for less transparency or forced colours: the panes stay solid whatever was chosen. */
 function systemWantsSolid(): boolean {
   return (
@@ -114,7 +110,7 @@ function systemWantsSolid(): boolean {
   );
 }
 
-/** The look that was chosen here, or null while the dashboard follows the device. */
+/** The look that was chosen here, or null while nothing was: the dashboard opens in Light then, whatever the device is in. */
 function chosenLook(): Look | null {
   const look = read(LOOK_KEY);
   if (look === "light" || look === "black" || look === "dark") return look;
@@ -127,14 +123,13 @@ function chosenDarkLook(): DarkLook {
 }
 
 /**
- * Light or dark to open in while nothing was chosen here, in place of the
- * device's scheme: the merchant dashboard's sign-in screens take the one
+ * Light or dark to open in while nothing was chosen here, in place of Light: the merchant dashboard's sign-in screens take the one
  * chosen on the marketing site (apps/merchant-dashboard/src/lib/siteTheme.ts).
  * Never kept, never sent to the account; a look chosen here wins over it.
  */
 let preferred: "light" | "dark" | null = null;
 
-/** Sets that scheme, or lets go of it (null) and follows the device again. */
+/** Sets that scheme, or lets go of it (null) and goes back to Light. */
 export function preferScheme(scheme: "light" | "dark" | null) {
   if (preferred === scheme) return;
   preferred = scheme;
@@ -143,8 +138,7 @@ export function preferScheme(scheme: "light" | "dark" | null) {
 
 function current(): Appearance {
   const darkLook = chosenDarkLook();
-  const dark = preferred === null ? systemDark() : preferred === "dark";
-  const look = chosenLook() ?? (dark ? darkLook : "light");
+  const look = chosenLook() ?? (preferred === "dark" ? darkLook : "light");
   const glassOff = read(GLASS_KEY) === "off";
   return {
     look,
@@ -224,11 +218,9 @@ function changed() {
   listeners.forEach((fn) => fn());
 }
 
-/** Follows the other tabs and the device's settings while anything on the page reads the look. */
+/** Follows the other tabs, and the device's wish for solid surfaces, while anything on the page reads the look. */
 function watch(): () => void {
-  // The device's scheme counts only while nothing was chosen here; `current` already reads it that way.
   const queries = [
-    window.matchMedia("(prefers-color-scheme: dark)"),
     window.matchMedia("(prefers-reduced-transparency: reduce)"),
     window.matchMedia("(forced-colors: active)"),
   ];

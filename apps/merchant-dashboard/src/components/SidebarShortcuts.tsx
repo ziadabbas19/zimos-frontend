@@ -103,13 +103,13 @@ export function SidebarShortcuts({ onNavigate, variant = "rail" }: SidebarShortc
   // Nothing pinned yet: no heading over an empty group — one quiet line that is the invitation itself.
   if (pinned.length === 0) {
     return (
-      <div data-slot="menu-shortcuts">
+      <div data-slot="menu-shortcuts" className={cn(!sheet && "mb-2 group-data-rail/menu:hidden")}>
         <button
           type="button"
           onClick={toggle}
           aria-pressed={isPinned}
           className={cn(
-            "zimos-menu-pin-slot flex w-full cursor-pointer items-center gap-2.5 rounded-full border border-dashed border-line-strong/60 text-start text-[13px] font-medium text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+            "zimos-menu-pin-slot flex w-full cursor-pointer items-center gap-2.5 rounded-[0.6875rem] border border-dashed border-line-strong/60 text-start text-[13px] font-medium text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
             sheet ? "min-h-12 ps-3.5 pe-3" : "h-9 px-3 pointer-coarse:h-11"
           )}
         >
@@ -121,9 +121,9 @@ export function SidebarShortcuts({ onNavigate, variant = "rail" }: SidebarShortc
   }
 
   return (
-    <div data-slot="menu-shortcuts">
-      <div className={cn("flex items-center gap-1", sheet ? "min-h-8 ps-1 pb-1" : "h-7 ps-3 pe-0.5 pointer-coarse:h-11")}>
-        <span className={cn("min-w-0 flex-1 truncate font-semibold text-primary", sheet ? "text-[13px]" : "text-[12px]")}>{t.heading}</span>
+    <div data-slot="menu-shortcuts" className={cn(!sheet && "zimos-menu-group mb-2 border-b border-line pb-2")}>
+      <div className={cn("flex items-center gap-1", sheet ? "min-h-8 ps-1 pb-1" : "h-7 ps-3 pe-0.5 pointer-coarse:h-11 group-data-rail/menu:hidden")}>
+        <span className={cn("min-w-0 flex-1 truncate font-semibold text-ink-soft", sheet ? "text-[13px]" : "text-[12px]")}>{t.heading}</span>
         {current && current.to !== "/" && (
           <button
             type="button"

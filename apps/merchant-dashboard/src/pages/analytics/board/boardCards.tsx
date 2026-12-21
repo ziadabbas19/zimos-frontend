@@ -11,6 +11,7 @@ import { changeOf, exploreLink, formatMetric, formatMetricAxis, isInverted, numb
 import { useMediumName } from "../mediumName";
 import { BOARD_WORDS, useRowName } from "./boardWords";
 import type { BoardCardDef } from "./cardCatalog";
+import { withMarks, type TimelineEntry } from "./timeline";
 
 const STRINGS = {
   en: {
@@ -100,7 +101,7 @@ const RANKS: Record<string, { by: ReportsBoardDimension; metric: BoardMetric }> 
 
 const PEAK: Array<BoardMetric & ReportsKpiKey> = ["totalSales", "orders", "averageOrderValue", "sessions", "conversionRate", "deliveredSales"];
 const TONES = ["bg-primary", "bg-[var(--color-cyan)]", "bg-primary-dark dark:bg-primary/50", "bg-accent", "bg-success"];
-const ROWS = 5;
+export const ROWS = 5;
 // The newest months: as many as fit without scrolling sideways.
 const COHORTS = 8;
 
@@ -114,9 +115,15 @@ export interface BoardCardProps {
   previousLabel: string;
   /** Keeps the dates in a card's link. */
   link: (to: string) => string;
+  /** What stands on the days of the charts over time. */
+  notes?: TimelineEntry[];
 }
 
-const kpiChange = (sales: ReportsSales, key: ReportsKpiKey) =>
+/** A number of the period over time, with what happened on its days. */
+export const markedPoints = (sales: ReportsSales, metric: BoardMetric, notes?: TimelineEntry[]) =>
+  withMarks(seriesPoints(sales, metric), sales.series.map((row) => row.bucket), sales.unit, notes);
+
+export const kpiChange = (sales: ReportsSales, key: ReportsKpiKey) =>
   sales.compare === "none" ? undefined : changePercent(sales.kpis[key].value, sales.kpis[key].previous);
 
 export function BoardNumber({ def, sales, link }: Pick<BoardCardProps, "def" | "sales" | "link">) {
@@ -191,7 +198,7 @@ function monthName(month: string): string {
 }
 
 /** One card of the board by its id. */
-export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, link }: BoardCardProps) {
+export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, link, notes }: BoardCardProps) {
   const t = useT(STRINGS);
   const words = useT(BOARD_WORDS);
   const rowName = useRowName();
@@ -212,7 +219,7 @@ export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, li
     return (
       <BoardCard title={title} to={to} value={formatMetric(trend, sales.kpis[trend].value, sales.currency)} change={kpiChange(sales, trend)}>
         <TrendChart
-          points={seriesPoints(sales, trend)}
+          points={markedPoints(sales, trend, notes)}
           format={(value) => formatMetric(trend, value, sales.currency)}
           formatAxis={(value) => formatMetricAxis(trend, value)}
           summary={title}
@@ -267,7 +274,7 @@ export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, li
             change: kpiChange(sales, metric),
             format: (value) => formatMetric(metric, value, sales.currency),
             formatAxis: (value) => formatMetricAxis(metric, value),
-            points: seriesPoints(sales, metric),
+            points: markedPoints(sales, metric, notes),
           }))}
         />
       );

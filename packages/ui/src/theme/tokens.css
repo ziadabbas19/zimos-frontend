@@ -17,7 +17,8 @@
   color-scheme: light;
 
   /* Neutrals — cool grey, no brand tint, so every product sits on the same ground. */
-  --color-paper: #f5f6f8; /* page */
+  --page-ground: #ffffff; /* behind everything: the page is white */
+  --color-paper: #f5f6f8; /* wells and tracks on a card */
   --color-paper-raised: #ffffff; /* cards, sheets, the side menu */
   --color-paper-sunken: #eef0f3; /* wells, table heads, skeletons */
   --color-ink: #14161a; /* 17.6:1 on white */
@@ -42,10 +43,9 @@
   --color-accent-dark: #8a5300;
   --color-accent-soft: #fff3dc;
 
-  /* Type — Readex Pro draws Arabic and Latin from one family, so a mixed
-     Arabic/English line has one rhythm. Bundled via @fontsource/readex-pro. */
-  --font-sans: "Inter Variable", "Tajawal", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Inter Variable", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  /* Type — one family for both scripts (`--font-app` in app.css). */
+  --font-sans: var(--font-app);
+  --font-display: var(--font-app);
 
   /* Shape — big soft cards, comfortable controls. */
   --radius: 0.75rem; /* controls: 12px */
@@ -105,6 +105,7 @@
 .dark {
   color-scheme: dark;
 
+  --page-ground: var(--color-paper);
   --color-paper: #0e1014;
   --color-paper-raised: #171a20;
   --color-paper-sunken: #1e2229;
