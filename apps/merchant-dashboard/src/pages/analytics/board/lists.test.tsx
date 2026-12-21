@@ -20,7 +20,7 @@ const SERVER_REPORTS = [
   "abc_products", "bought_together", "cancel_reasons", "carrier_speed", "checkout_over_time", "customers_by_place", "deliveries_over_time",
   "discount_codes", "gift_card_balance", "gift_cards_over_time", "items_over_time", "new_customers_over_time", "one_time_customers",
   "order_times_over_time", "path_to_purchase", "payments_by_provider", "profit_by_order", "profit_by_product", "profit_by_variant",
-  "refunds_over_time", "returning_customers", "risk_levels", "sales_by_customer", "sales_by_order", "searches",
+  "refunds_over_time", "returned_products", "returning_customers", "risk_levels", "sales_by_customer", "sales_by_order", "searches",
   "ship_time_by_hour", "stock_changes", "stock_cover", "stock_over_time", "store_credit_balance", "visits_over_time",
 ];
 

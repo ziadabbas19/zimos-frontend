@@ -117,6 +117,12 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
     ],
   }),
   report("risk_levels", "orders", IconOrders, "Orders by risk level", "الطلبات حسب درجة الخطورة"),
+  report("returned_products", "orders", IconReturns, "Returned products and why", "المنتجات المرتجعة وأسباب إرجاعها", {
+    note: [
+      "From the return requests opened in these dates, except those you refused. The share is of the product's own returns.",
+      "من طلبات الإرجاع المفتوحة في هذه الفترة، ما عدا المرفوضة. النسبة من مرتجعات المنتج نفسه.",
+    ],
+  }),
   report("cancel_reasons", "orders", IconReturns, "Why orders are cancelled", "أسباب إلغاء الطلبات"),
 
   report("abc_products", "stock", IconBoxes, "ABC product analysis", "تصنيف المنتجات ABC", {
