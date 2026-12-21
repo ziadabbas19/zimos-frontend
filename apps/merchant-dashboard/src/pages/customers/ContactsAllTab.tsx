@@ -19,10 +19,10 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useT, fmt, useCommon, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
-import { ListSkeleton } from "@/components/list";
+import { FilterChoice, FilterGroup, FilterSheet, ListSkeleton, ListToolbar } from "@/components/list";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
-import { Field, TextField } from "@/components/Field";
+import { TextField } from "@/components/Field";
 import { KpiCard } from "@/components/KpiCard";
 import { LoadMore } from "@/components/LoadMore";
 import { Modal } from "@/components/Modal";
@@ -48,6 +48,7 @@ const STRINGS = {
     anyTag: "Any tag",
     segmentFilter: "Segment",
     anySegment: "No segment",
+    showContacts: "Show contacts",
     colContact: "Contact",
     colType: "Type",
     colTags: "Tags",
@@ -86,6 +87,7 @@ const STRINGS = {
     anyTag: "أي وسم",
     segmentFilter: "الشريحة",
     anySegment: "بدون شريحة",
+    showContacts: "عرض جهات الاتصال",
     colContact: "جهة الاتصال",
     colType: "النوع",
     colTags: "الوسوم",
@@ -167,8 +169,10 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
   const contacts = list.data?.contacts ?? [];
   const [loadingMore, setLoadingMore] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const filtered = Boolean(q || type || tag || segmentId);
+  const filterCount = [type, tag, segmentId].filter(Boolean).length;
 
   async function loadMore() {
     const cursor = list.data?.nextCursor;
@@ -228,7 +232,7 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
         </div>
       ),
     },
-    { key: "tags", header: t.colTags, cell: (contact) => <TagChips tags={contact.tags} /> },
+    { key: "tags", header: t.colTags, phoneSkip: (contact) => contact.tags.length === 0, cell: (contact) => <TagChips tags={contact.tags} /> },
     { key: "orders", header: t.colOrders, align: "end", cell: (contact) => <span className="tabular-nums">{contact.ordersCount}</span> },
     {
       key: "spent",
@@ -253,66 +257,64 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
         <KpiCard label={t.kpiConsent} value={String(list.data?.consenting ?? "—")} />
       </div>
 
-      <div className="flex flex-wrap items-end gap-3">
-        <TextField
-          label={common.search}
-          labelHidden
-          type="search"
-          className="min-w-56 flex-1"
-          placeholder={t.searchPlaceholder}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <Field label={t.typeFilter} labelHidden className="w-40">
-          {(props) => (
-            <Select {...props} value={type} onChange={(e) => setType(e.target.value as "" | ContactType)}>
-              <option value="">
-                {t.typeFilter}: {t.anyType}
+      <ListToolbar
+        search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: common.search }}
+        filters={{ count: filterCount, onOpen: () => setFiltersOpen(true) }}
+      >
+        <Button variant="outline" className="h-11" disabled={exporting} onClick={() => void exportCsv()}>
+          <Download className="size-4" aria-hidden />
+          {exporting ? t.exporting : common.exportCsv}
+        </Button>
+        <Button className="h-11" onClick={() => setAdding(true)}>
+          <UserPlus className="size-4" aria-hidden />
+          {t.add}
+        </Button>
+      </ListToolbar>
+
+      <FilterSheet
+        open={filtersOpen}
+        onOpenChange={setFiltersOpen}
+        activeCount={filterCount}
+        onReset={() => {
+          setType("");
+          setTag("");
+          onSegmentChange("");
+        }}
+        applyLabel={t.showContacts}
+      >
+        <FilterGroup label={t.typeFilter}>
+          <FilterChoice<"" | ContactType>
+            label={t.typeFilter}
+            value={type}
+            onChange={(next) => setType(next ?? "")}
+            options={[
+              { value: "", label: t.anyType },
+              { value: "customer", label: c.type_customer },
+              { value: "lead", label: c.type_lead },
+            ]}
+          />
+        </FilterGroup>
+        <FilterGroup label={t.tagFilter}>
+          <Select aria-label={t.tagFilter} value={tag} onChange={(e) => setTag(e.target.value)} className="min-h-11">
+            <option value="">{t.anyTag}</option>
+            {tagOptions.map((option) => (
+              <option key={option.tag} value={option.tag}>
+                {option.tag} ({option.count})
               </option>
-              <option value="customer">{c.type_customer}</option>
-              <option value="lead">{c.type_lead}</option>
-            </Select>
-          )}
-        </Field>
-        <Field label={t.tagFilter} labelHidden className="w-40">
-          {(props) => (
-            <Select {...props} value={tag} onChange={(e) => setTag(e.target.value)}>
-              <option value="">
-                {t.tagFilter}: {t.anyTag}
+            ))}
+          </Select>
+        </FilterGroup>
+        <FilterGroup label={t.segmentFilter}>
+          <Select aria-label={t.segmentFilter} value={segmentId} onChange={(e) => onSegmentChange(e.target.value)} className="min-h-11">
+            <option value="">{t.anySegment}</option>
+            {segmentOptions.map((segment) => (
+              <option key={segment.id} value={segment.id}>
+                {segment.name}
               </option>
-              {tagOptions.map((option) => (
-                <option key={option.tag} value={option.tag}>
-                  {option.tag} ({option.count})
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label={t.segmentFilter} labelHidden className="w-44">
-          {(props) => (
-            <Select {...props} value={segmentId} onChange={(e) => onSegmentChange(e.target.value)}>
-              <option value="">
-                {t.segmentFilter}: {t.anySegment}
-              </option>
-              {segmentOptions.map((segment) => (
-                <option key={segment.id} value={segment.id}>
-                  {segment.name}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <div className="ms-auto flex flex-wrap gap-2">
-          <Button variant="outline" className="min-h-10" disabled={exporting} onClick={() => void exportCsv()}>
-            <Download className="size-4" aria-hidden />
-            {exporting ? t.exporting : common.exportCsv}
-          </Button>
-          <Button className="min-h-10" onClick={() => setAdding(true)}>
-            <UserPlus className="size-4" aria-hidden />
-            {t.add}
-          </Button>
-        </div>
-      </div>
+            ))}
+          </Select>
+        </FilterGroup>
+      </FilterSheet>
 
       <DataState skeleton={<ListSkeleton />} loading={list.loading} error={list.error} onRetry={() => void list.refresh()}>
         <Card className="p-0">

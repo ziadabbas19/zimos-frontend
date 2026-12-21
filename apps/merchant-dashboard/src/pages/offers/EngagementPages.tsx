@@ -651,7 +651,7 @@ export function ReferralLinksPage() {
                 data-slot="offers-table"
                 className="zimos-offers-table hidden overflow-x-auto rounded-[var(--radius-card)] bg-paper-raised shadow-[var(--shadow-card)] ring-1 ring-line md:block"
               >
-                <table className="w-full min-w-[520px] text-sm">
+                <table data-phone="cards" className="w-full min-w-[520px] text-sm">
                   <caption className="sr-only">{t.rfListLabel}</caption>
                   <thead>
                     <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
@@ -678,12 +678,12 @@ export function ReferralLinksPage() {
                         <td className="ps-5 pe-3 text-[15px] font-semibold text-ink">
                           <bdi dir="ltr">{row.ref}</bdi>
                         </td>
-                        <td className="px-3 text-ink tabular-nums">{fmt("{n}", { n: row.orders })}</td>
-                        <td className="px-3 text-ink tabular-nums">{fmt("{n}", { n: row.confirmedOrders })}</td>
-                        <td className="px-3 font-semibold whitespace-nowrap text-ink tabular-nums">
+                        <td data-label={t.rfColOrders} className="px-3 text-ink tabular-nums">{fmt("{n}", { n: row.orders })}</td>
+                        <td data-label={t.rfColConfirmed} className="px-3 text-ink tabular-nums">{fmt("{n}", { n: row.confirmedOrders })}</td>
+                        <td data-label={t.rfColRevenue} className="px-3 font-semibold whitespace-nowrap text-ink tabular-nums">
                           <bdi>{formatMoney(row.revenue)}</bdi>
                         </td>
-                        <td className="ps-3 pe-5 whitespace-nowrap text-ink-soft">{formatDate(row.lastOrderAt)}</td>
+                        <td data-label={t.rfColLast} className="ps-3 pe-5 whitespace-nowrap text-ink-soft">{formatDate(row.lastOrderAt)}</td>
                       </tr>
                     ))}
                   </tbody>

@@ -85,11 +85,11 @@
   /* ---------------------------------------------------------------- *
    * What sits inside a sheet. A dialog is portalled out of .glass-app,
    * so the page's control rules never reach it: the same shapes are
-   * given here — pill buttons, the secondary one a small lit pane,
-   * fields with the 0.875rem corner.
+   * given here — the secondary button a small lit pane, buttons
+   * and fields with the one corner.
    * ---------------------------------------------------------------- */
   [data-slot="sheet"] [data-slot="button"] {
-    border-radius: 9999px;
+    border-radius: var(--radius);
   }
   [data-slot="sheet"] [data-slot="button"][data-variant="outline"]:not(.zimos-glass) {
     background-color: var(--lg-control);
@@ -112,7 +112,7 @@
     --tw-shadow: 0 0 #0000;
   }
   [data-slot="sheet"] :where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], select) {
-    border-radius: 0.875rem;
+    border-radius: var(--radius);
   }
   /* The comfortable field height of the pages, where a pointer is fine
      (index.css already gives every control 44px on a touch screen). */

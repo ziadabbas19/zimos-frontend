@@ -40,13 +40,13 @@ export function StatCard({ label, value, change, inverted, spark, sparkPrevious,
   const body = (
     <Card
       data-slot="stat-card"
-      className={cn("board-card h-full min-w-0 gap-0 p-4", to && "transition-colors group-hover:border-primary/40 motion-reduce:transition-none", className)}
+      className={cn("board-card h-full min-w-0 min-h-24.5 gap-0 p-4 max-sm:p-3", to && "transition-colors group-hover:border-primary/40 motion-reduce:transition-none", className)}
     >
       <p className="text-[13px] leading-5 font-medium text-ink-soft">{label}</p>
       {/* A card too narrow for both puts the shape under the figure: the figure is never cut in the middle. */}
       <div className="mt-1 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
         <div className="max-w-full">
-          <p className="text-xl leading-8 font-semibold tracking-tight [overflow-wrap:anywhere] text-ink">
+          <p className="text-2xl leading-8 font-semibold tracking-tight max-sm:text-xl [overflow-wrap:anywhere] text-ink">
             <bdi>{value}</bdi>
           </p>
           {change !== undefined && <Change percent={change} inverted={inverted} />}

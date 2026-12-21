@@ -77,7 +77,7 @@ export interface ReportTableProps<T> {
 
 // The head's tint as a solid colour, so the cell that stays put while the table scrolls matches the rest of the head.
 const HEAD_FILL = "bg-[color-mix(in_srgb,var(--color-paper-sunken)_60%,var(--color-paper-raised))]";
-const TH = `border-b border-line px-3 py-3 text-xs leading-4 font-medium whitespace-nowrap first:ps-4 last:pe-4 ${HEAD_FILL}`;
+const TH = `border-b border-line px-3 py-[11px] text-[13px] leading-4 font-bold whitespace-nowrap first:ps-4 last:pe-4 ${HEAD_FILL}`;
 const TD = "border-b border-line px-3 py-3 whitespace-nowrap text-ink tabular-nums first:ps-4 last:pe-4";
 /**
  * The first column stays at the start edge while the rest scrolls sideways. A
@@ -258,7 +258,7 @@ export function ReportTable<T>({
       <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pt-4 pb-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <h3 id={titleId} className={embedded ? "sr-only" : "min-w-0 text-[15px] leading-6 font-semibold text-ink"}>
+            <h3 id={titleId} className={embedded ? "sr-only" : "min-w-0 text-[15px] leading-6 font-bold text-ink"}>
               {title ?? caption}
             </h3>
             {note && <HelpMark>{note}</HelpMark>}
@@ -274,7 +274,7 @@ export function ReportTable<T>({
             onClick={() => void exportNow()}
             disabled={!canExport}
             aria-busy={exporting || undefined}
-            className="h-10 rounded-full px-3.5 pointer-coarse:h-11"
+            className="h-9.5 px-3.5 pointer-coarse:h-11"
           >
             <IconDownload className="size-4" aria-hidden />
             {t.export}
@@ -336,7 +336,7 @@ export function ReportTable<T>({
                             title={column.hint}
                             onClick={() => toggleSort(column)}
                             className={cn(
-                              "relative inline-flex cursor-pointer items-center gap-1 rounded-sm font-medium select-none hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary",
+                              "relative inline-flex cursor-pointer items-center gap-1 rounded-sm font-bold select-none hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary",
                               // The whole heading cell is the target, 44px tall.
                               "before:absolute before:-inset-x-3 before:-inset-y-3.5 before:content-['']",
                               // The caret goes on the inner side of a figure column, so the heading stays in line with its digits.

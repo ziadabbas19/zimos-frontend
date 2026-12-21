@@ -55,7 +55,7 @@ export function FunnelPagePerformance({
         <HelpMark>{t.description}</HelpMark>
       </div>
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[32rem] text-sm">
+        <table data-phone="cards" className="w-full min-w-[32rem] text-sm">
           <thead>
             <tr className="border-b border-line text-start text-xs text-ink-soft">
               <th scope="col" className="py-2 pe-3 text-start font-medium">{t.page}</th>
@@ -72,11 +72,11 @@ export function FunnelPagePerformance({
                 <th scope="row" className="py-2 pe-3 text-start font-normal text-ink" dir="auto">
                   {s.name}
                 </th>
-                <td className="py-2 pe-3 text-end tabular-nums">{count(s.visits ?? 0)}</td>
-                <td className="py-2 pe-3 text-end tabular-nums">{count(s.views ?? 0)}</td>
-                <td className="py-2 pe-3 text-end tabular-nums">{s.ctr == null ? dash : percent(s.ctr)}</td>
-                <td className="py-2 pe-3 text-end tabular-nums">{s.cr == null ? dash : percent(s.cr)}</td>
-                <td className="py-2 text-end tabular-nums">{s.optIns == null ? dash : count(s.optIns)}</td>
+                <td data-label={t.visits} className="py-2 pe-3 text-end tabular-nums">{count(s.visits ?? 0)}</td>
+                <td data-label={t.views} className="py-2 pe-3 text-end tabular-nums">{count(s.views ?? 0)}</td>
+                <td data-label={t.ctr} className="py-2 pe-3 text-end tabular-nums">{s.ctr == null ? dash : percent(s.ctr)}</td>
+                <td data-label={t.cr} className="py-2 pe-3 text-end tabular-nums">{s.cr == null ? dash : percent(s.cr)}</td>
+                <td data-label={t.optIns} className="py-2 text-end tabular-nums">{s.optIns == null ? dash : count(s.optIns)}</td>
               </tr>
             ))}
           </tbody>

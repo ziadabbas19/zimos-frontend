@@ -18,7 +18,7 @@ const STRINGS = {
  * switch's glow must not be cut.)
  */
 const ROW =
-  "zimos-settings-row relative min-h-13 px-4 py-3 first:rounded-t-[1.25rem] last:rounded-b-[1.25rem] " +
+  "zimos-settings-row relative min-h-13 px-4 py-3 first:rounded-t-[var(--radius-card)] last:rounded-b-[var(--radius-card)] " +
   "before:pointer-events-none before:absolute before:end-0 before:top-0 before:h-px before:bg-line before:content-[''] first:before:hidden";
 
 /** A row that is pressed as a whole (a link, a switch). The focus ring is drawn inside it, so the card never cuts it. */
@@ -50,7 +50,7 @@ export interface SettingsGroupProps {
  * heading over it and a quiet line under it.
  *
  * The card is a pane like every other (`data-slot="card"`: the glass layer
- * gives it its material) with a 1.25rem corner, and it is the container the
+ * gives it its material) with the corner of every card, and it is the container the
  * rows measure themselves against: in a narrow card a row with a text field
  * puts the field under its label by itself.
  */
@@ -77,7 +77,7 @@ export function SettingsGroup({ title, description, footer, children, className,
       <div
         data-slot="card"
         // --radius-card is set on the card itself: the dashboard rounds every card to that variable.
-        className="zimos-settings-card @container flex flex-col rounded-[var(--radius-card)] bg-card text-card-foreground shadow-[var(--shadow-card)] ring-1 ring-line [--radius-card:1.25rem]"
+        className="zimos-settings-card @container flex flex-col rounded-[var(--radius-card)] bg-card text-card-foreground shadow-[var(--shadow-card)] ring-1 ring-line "
       >
         {children}
       </div>

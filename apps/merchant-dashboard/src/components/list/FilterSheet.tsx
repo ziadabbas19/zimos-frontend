@@ -166,7 +166,7 @@ export interface FilterChoiceProps<T extends string> {
 // The same pill as a chip of the row over the list (ChipRow), so one filter looks the same in both places:
 // glass/list.css styles `.zimos-chip` once.
 const CHOICE =
-  "zimos-chip inline-flex h-10 max-w-full cursor-pointer items-center rounded-full px-3.5 text-sm font-medium select-none pointer-coarse:h-11 " +
+  "zimos-chip inline-flex h-9.5 max-w-full cursor-pointer items-center rounded-[var(--radius)] px-3.5 text-[13.5px] font-semibold select-none pointer-coarse:h-11 " +
   "transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:active:scale-100";
 const CHOICE_ON = "bg-primary text-primary-foreground forced-colors:bg-[color:Highlight] forced-colors:text-[color:HighlightText]";

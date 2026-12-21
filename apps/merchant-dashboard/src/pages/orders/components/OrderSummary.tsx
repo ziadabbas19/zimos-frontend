@@ -202,9 +202,9 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
         {/* Sold beyond stock as a pre-order: when it ships (lib/features). */}
         {PREORDERS_ENABLED && <PreorderLineNote item={item} />}
       </td>
-      <td className="py-2 pe-3 text-ink-soft">{item.quantity}</td>
-      <td className="py-2 pe-3 text-ink-soft">{formatMoney(item.unitPriceAmount, c)}</td>
-      <td className="py-2 text-end text-ink-soft">{formatMoney(item.lineTotalAmount, c)}</td>
+      <td data-label={t.qty} className="py-2 pe-3 text-ink-soft">{item.quantity}</td>
+      <td data-label={t.unitPrice} className="py-2 pe-3 text-ink-soft">{formatMoney(item.unitPriceAmount, c)}</td>
+      <td data-label={t.lineTotal} className="py-2 text-end text-ink-soft">{formatMoney(item.lineTotalAmount, c)}</td>
     </tr>
   );
 
@@ -215,7 +215,7 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
         <CardContent className="pt-6">
           <h2 className="mb-3 font-display text-lg font-medium text-ink">{t.items}</h2>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px] text-sm">
+            <table data-phone="cards" className="w-full min-w-[480px] text-sm">
               <thead>
                 <tr className="border-b border-line text-start text-xs uppercase tracking-wide text-ink-soft">
                   <th scope="col" className="py-2 pe-3 text-start font-medium">

@@ -47,9 +47,9 @@
   --font-sans: var(--font-app);
   --font-display: var(--font-app);
 
-  /* Shape — big soft cards, comfortable controls. */
-  --radius: 0.75rem; /* controls: 12px */
-  --radius-card: 1.25rem; /* cards / bento tiles: 20px */
+  /* Shape — soft cards, comfortable controls. */
+  --radius: 0.6875rem; /* controls: 11px */
+  --radius-card: 1rem; /* cards / bento tiles: 16px */
   --radius-pill: 999px;
 
   /* Very soft elevation: a hairline plus a wide, faint shadow. */
@@ -58,7 +58,7 @@
   --shadow-pop: 0 24px 48px -16px rgb(20 22 26 / 0.22);
 
   /* Bento grid rhythm. */
-  --bento-gap: 0.75rem;
+  --bento-gap: 0.625rem;
   --page-gutter: 1rem;
 
   /* shadcn/Base UI tokens used by @store-builder/ui, pointed at the palette above. */
@@ -97,7 +97,7 @@
 
 @media (min-width: 40rem) {
   :root {
-    --bento-gap: 1rem;
+    --bento-gap: 0.875rem;
     --page-gutter: 1.5rem;
   }
 }

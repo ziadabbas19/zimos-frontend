@@ -40,11 +40,11 @@ export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, 
   const good = goodWhen === "down" ? down : up;
   const bad = goodWhen === "down" ? up : down;
   const body = (
-    <Card aria-busy={loading || undefined} className={cn("h-full gap-0 p-4", to && "transition-colors hover:border-primary/40", className)}>
+    <Card aria-busy={loading || undefined} className={cn("h-full min-h-24.5 gap-0 p-4 max-sm:p-3", to && "transition-colors hover:border-primary/40", className)}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium text-ink-soft">{label}</p>
+        <p className="text-[13px] leading-5 font-medium text-ink-soft">{label}</p>
         {icon && (
-          <span className="flex size-8 items-center justify-center rounded-[10px] bg-primary-soft text-primary [&>svg]:size-4">
+          <span className="flex size-9.5 shrink-0 items-center justify-center rounded-[10px] bg-primary-soft text-primary -mb-4.5 max-sm:-mb-2.5 max-sm:size-7.5 [&>svg]:size-5 max-sm:[&>svg]:size-4">
             {icon}
           </span>
         )}
@@ -58,7 +58,7 @@ export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, 
           <span className="sr-only">{t.loading}</span>
         </>
       ) : (
-        <p className="tabular-nums mt-1 text-2xl font-semibold tracking-tight text-ink">{value}</p>
+        <p className="tabular-nums mt-1 text-2xl font-semibold tracking-tight text-ink max-sm:text-xl">{value}</p>
       )}
       {loading ? null : delta !== null ? (
         <p className="mt-1 flex flex-wrap items-center gap-1 text-xs">

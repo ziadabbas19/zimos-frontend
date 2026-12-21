@@ -28,7 +28,7 @@ function telHref(phone: string): string {
 // scale and colour move (Tailwind 4 writes scale-* as the `scale` property, so
 // that is the one named in the transition).
 const PILL =
-  "inline-flex shrink-0 items-center justify-center rounded-full font-semibold transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:active:scale-100";
+  "inline-flex shrink-0 items-center justify-center rounded-[var(--radius)] font-semibold transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none motion-reduce:active:scale-100";
 
 // A thumb gets the full 44px wherever it is; a mouse gets the compact size
 // (36px in rows and cards, 40px in a page header).
@@ -53,7 +53,7 @@ const WHATSAPP = "bg-success-soft text-success hover:bg-success hover:text-paper
  * button only when the number can be placed in a country.
  *
  * `size="sm"` for cards and table rows, `"md"` for the order page header.
- * `variant="icon"` draws the same two actions as round icon-only buttons, for
+ * `variant="icon"` draws the same two actions as icon-only buttons, for
  * rows too dense for words; they keep the same accessible names.
  */
 export function ContactActions({
@@ -67,7 +67,7 @@ export function ContactActions({
   phone: string | null | undefined;
   name?: string | null;
   size?: "sm" | "md";
-  /** With the words (the default), or two round icon buttons. */
+  /** With the words (the default), or two icon buttons. */
   variant?: "labelled" | "icon";
   className?: string;
   /** Called when the call link is followed (e.g. claim the confirmation task first). */

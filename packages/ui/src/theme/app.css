@@ -542,6 +542,14 @@ html.dark {
   background: color-mix(in srgb, var(--color-paper-raised) 60%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
+/* The quieter fill beside it is the same white button with a hairline: one look for every action that is not the main one. */
+:root:not(.dark) .glass-app main :is([data-slot="button"], [class~="group/button"]):is([class~="bg-secondary"], [class~="bg-background"]) {
+  border-color: var(--lg-edge, var(--color-line));
+  background-color: var(--color-paper-raised);
+}
+:root:not(.dark) .glass-app main :is([data-slot="button"], [class~="group/button"]):is([class~="bg-secondary"], [class~="bg-background"]):hover:not(:disabled) {
+  background-color: var(--color-primary-soft);
+}
 /* The main action catches a little light along its top edge. */
 .glass-app [data-slot="button"][data-variant="default"],
 .glass-app [data-slot="button"][data-variant="primary"] {
@@ -653,21 +661,23 @@ html {
   max-width: min(100%, 100rem);
 }
 .glass-app main h1 {
-  font-size: 1.75rem;
-  line-height: 2.25rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
   letter-spacing: -0.015em;
 }
 :root[dir="rtl"] .glass-app main h1 {
   letter-spacing: 0;
 }
 
-/* Tables: taller rows, and the row under the pointer is easy to follow. */
+/* Tables: one height of row, a head that reads as a head, and the row under the pointer is easy to follow. */
 .glass-app main table th {
-  padding-block: 0.75rem;
+  padding-block: 0.6875rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 .glass-app main table td {
-  padding-block: 0.9375rem;
+  padding-block: 0.6875rem;
 }
 .glass-app main tbody tr {
   transition: background-color 140ms ease;
@@ -676,31 +686,142 @@ html {
   background: color-mix(in srgb, var(--color-primary-soft) 55%, transparent);
 }
 
-/* Fields, selects, filter tabs and default buttons share one comfortable height. */
+/* On a phone each row of a table is a card: the first cell its title, the others a label
+   (data-label) and its value. For the tables a page draws itself; <DataTable> does it on its own. */
+@media (max-width: 47.99rem) {
+  /* A card that only holds the table steps back: the rows are the cards. */
+  .glass-app main [data-slot="card"]:has(> [data-slot="phone-cards"]) {
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  table[data-phone="cards"] {
+    display: block;
+    min-width: 0;
+  }
+  table[data-phone="cards"] > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table[data-phone="cards"] > tbody {
+    display: grid;
+    gap: var(--bento-gap);
+    border: 0;
+  }
+  table[data-phone="cards"] > tbody + tbody {
+    margin-top: var(--bento-gap);
+  }
+  table[data-phone="cards"] > tbody > tr {
+    display: block;
+    height: auto;
+    padding: 0.875rem;
+    border: 1px solid var(--lg-edge, var(--color-line));
+    border-radius: 0.875rem;
+  }
+  table[data-phone="cards"] > tbody > tr > :is(td, th) {
+    display: block;
+    max-width: none;
+    padding: 0.25rem 0;
+    text-align: start;
+    white-space: normal;
+  }
+  table[data-phone="cards"] > tbody > tr > :is(td, th)[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  table[data-phone="cards"] > tbody > tr > [data-label]::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    color: var(--color-ink-soft);
+  }
+}
+
+/* Fields are 40px and buttons 38px with a mouse, 44px and 42px on a phone. On a
+   phone a field also keeps its 16px text: under that, iOS zooms the page into it. */
 .glass-app main [data-slot="input"],
 .glass-app main [data-slot="select-trigger"],
 .glass-app main select {
-  min-height: 2.5rem;
-  border-radius: 0.625rem;
+  min-height: 2.75rem;
+  border-radius: var(--radius);
 }
 .glass-app main [data-slot="button"].h-9 {
-  height: 2.5rem;
+  height: 2.625rem;
   padding-inline: 0.875rem;
 }
 .glass-app main [role="group"] > button {
   min-height: 2.25rem;
   padding-inline: 0.875rem;
 }
+.glass-app [data-slot="label"] {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+@media (min-width: 48rem) {
+  .glass-app main [data-slot="input"],
+  .glass-app main [data-slot="select-trigger"],
+  .glass-app main select {
+    min-height: 2.5rem;
+  }
+  .glass-app main [data-slot="button"].h-9 {
+    height: 2.375rem;
+  }
+}
+@media (min-width: 48rem) and (pointer: fine) {
+  .glass-app main :where([data-slot="input"], [data-slot="select-trigger"], select) {
+    font-size: 0.8125rem;
+  }
+  /* A button drawn at a finger's 44px is the same 38px as the others under a mouse.
+     The wide ones (one action across a card) stay big. */
+  .glass-app main :where([data-slot="button"], a[class*="px-"], button[class*="px-"]):where([class~="h-11"], [class~="h-10"]):not([class~="w-full"], [class~="flex-1"]) {
+    height: 2.375rem;
+  }
+  .glass-app main :where([data-slot="button"], a[class~="inline-flex"][class*="px-"], button[class~="inline-flex"][class*="px-"]):where([class~="min-h-11"]):not([class~="w-full"], [class~="flex-1"]) {
+    min-height: 2.375rem;
+  }
+  .glass-app main [data-slot="button"]:not([class*="text-"]:not([class~="text-sm"])) {
+    font-size: 0.8125rem;
+  }
+}
 
-/* Cards are a little rounder; a card that is a link lifts when pointed at. */
+/* Every card has the one corner, the ones that name a wider corner too; a card that is a link lifts when pointed at. */
+.glass-app main :where([class~="rounded-[1.25rem]"], [class~="rounded-2xl"]):where([class*="bg-paper-raised"], [class~="bg-card"], [class*="ring-1"]):not([role="dialog"], [class*="rounded-es-"], [class*="rounded-ee-"]) {
+  border-radius: var(--radius-card);
+}
 .glass-app main [data-slot="card"] {
-  border-radius: 1rem;
+  --card-spacing: 1rem;
+  border-radius: var(--radius-card);
   transition:
     box-shadow 160ms ease,
     transform 160ms ease;
 }
 .glass-app main a > [data-slot="card"]:hover {
   transform: translateY(-2px);
+}
+/* A card's title line is one strip, 52px at least, closed by a hairline: the same in <Section> and in <CardHeader>. */
+.glass-app main [data-slot="card"]:has(> [data-slot="card-header"]:first-child) {
+  padding-top: 0;
+}
+.glass-app main [data-slot="card-header"]:first-child {
+  min-height: 3.25rem;
+  align-content: center;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--lg-edge, var(--color-line));
+}
+/* A card that writes its own title: the same title, and no second padding over it. */
+.glass-app main [data-slot="card-content"].pt-6:first-child {
+  padding-top: 0;
+}
+.glass-app main [data-slot="card-content"] h2,
+.glass-app main [data-slot="card-title"] {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {
