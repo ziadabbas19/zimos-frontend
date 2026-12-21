@@ -64,7 +64,7 @@ const BUYERS: [string, string] = [
 
 export const LIST_REPORTS: readonly ListReportDef[] = [
   report("sales_by_order", "sales", IconReceipt, "Sales by order", "المبيعات حسب الطلب", { needs: "orders.view" }),
-  report("sales_by_variant", "sales", IconProducts, "Sales by size and colour", "المبيعات حسب المقاس واللون"),
+  report("sales_by_variant", "sales", IconProducts, "Sales by product and its variant", "المبيعات حسب المنتج ومقاسه ولونه"),
   report("sales_by_city", "sales", IconMap, "Sales by city", "المبيعات حسب المدينة"),
   report("sales_by_weekday", "sales", IconClock, "Sales by day of the week", "المبيعات حسب يوم الأسبوع"),
   report("discount_codes", "sales", IconPercent, "Sales by discount code", "المبيعات حسب كود الخصم"),
