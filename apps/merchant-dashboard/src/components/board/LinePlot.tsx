@@ -14,8 +14,6 @@ export interface LinePlotProps {
   currentLabel: string;
   previousLabel: string;
   height?: number;
-  /** The dark card: a glow along the line and a beacon on the highest point. */
-  lit?: boolean;
   className?: string;
 }
 
@@ -26,11 +24,12 @@ const MARKS = 4;
 
 /**
  * This period against the one before it: a solid line over a wash, and the
- * comparison dashed. Drawn in real pixels; its colours are the `--plot-*`
+ * comparison dashed. A last day that is not over yet is dotted, so that a
+ * morning's figure is not read as a fall. Drawn in real pixels; its colours are the `--plot-*`
  * properties of board.css. A finger or the mouse reads any point, and so do
  * the arrow keys; the same figures are in a table for a screen reader.
  */
-export function LinePlot({ points, format, formatAxis = format, summary, currentLabel, previousLabel, height = 220, lit = false, className }: LinePlotProps) {
+export function LinePlot({ points, format, formatAxis = format, summary, currentLabel, previousLabel, height = 220, className }: LinePlotProps) {
   const id = useId();
   const [ref, width] = useWidth<HTMLDivElement>();
   const [picked, setPicked] = useState<number | null>(null);
@@ -47,7 +46,10 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
   const x = (i: number) => start + (last > 0 ? (i * plotW) / last : plotW / 2);
   const y = (v: number) => floor - (Math.max(0, v) / top) * plotH;
 
-  const line = smoothPath(points.map((p, i) => [x(i), y(p.value)] as const));
+  // Up to the last day that is over; the one still running follows it, dotted.
+  const running = last > 1 && points[last].partial === true;
+  const end = running ? last - 1 : last;
+  const line = smoothPath(points.slice(0, end + 1).map((p, i) => [x(i), y(p.value)] as const));
   const before = points.flatMap((p, i) => (p.previous === null ? [] : [[x(i), y(p.previous)] as const]));
   const labels = labelIndexes(points.length, plotW);
   const drawn = last > 0 && max > 0;
@@ -55,9 +57,8 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
   // A shorter range may arrive while a point is picked.
   const active = picked !== null && picked <= last ? picked : null;
   const point = active === null ? null : points[active];
-  const peak = points.reduce((best, p, i) => (p.value > points[best].value ? i : best), 0);
-  // The dot: under the finger; else on the peak of the lit card; else on a day that stands alone.
-  const dot = active ?? (max > 0 && (lit || last === 0) ? peak : null);
+  // The dot: under the finger; else on a day that stands alone.
+  const dot = active ?? (max > 0 && last === 0 ? 0 : null);
 
   const pick = (event: PointerEvent<SVGSVGElement>) => {
     const px = event.clientX - event.currentTarget.getBoundingClientRect().left - start;
@@ -91,7 +92,7 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
       >
         <defs>
           <linearGradient id={`${id}-wash`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--plot-line)" stopOpacity={lit ? 0.3 : 0.16} />
+            <stop offset="0%" stopColor="var(--plot-line)" stopOpacity={0.2} />
             <stop offset="100%" stopColor="var(--plot-line)" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -103,17 +104,10 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
             </text>
           </g>
         ))}
-        {/* The lit card's grid has uprights too, where the dates are. */}
-        {lit && labels.map((i) => <line key={i} x1={x(i)} x2={x(i)} y1={TOP} y2={floor} stroke="var(--plot-grid)" />)}
-        {drawn && <path d={`${line} L${x(last).toFixed(1)},${floor} L${x(0).toFixed(1)},${floor} Z`} fill={`url(#${id}-wash)`} className="board-fade" />}
+        {drawn && <path d={`${line} L${x(end).toFixed(1)},${floor} L${x(0).toFixed(1)},${floor} Z`} fill={`url(#${id}-wash)`} className="board-fade" />}
         {before.length > 1 && (
-          <path data-slot="previous" d={smoothPath(before)} fill="none" stroke="var(--plot-previous)" strokeWidth={1.75} strokeDasharray="5 5" strokeLinecap="round" className="board-fade" />
+          <path data-slot="previous" d={smoothPath(before)} fill="none" stroke="var(--plot-previous)" strokeWidth={1.5} strokeDasharray="4 5" strokeLinecap="round" className="board-fade" />
         )}
-        {lit &&
-          drawn &&
-          [16, 7].map((size) => (
-            <path key={size} d={line} fill="none" stroke="var(--plot-line)" strokeOpacity={size > 10 ? 0.1 : 0.2} strokeWidth={size} strokeLinecap="round" strokeLinejoin="round" className="board-fade" />
-          ))}
         <path
           // Drawn again when the figures change.
           key={line}
@@ -122,11 +116,25 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
           pathLength={1}
           fill="none"
           stroke="var(--plot-line)"
-          strokeWidth={lit ? 3 : 2}
+          strokeWidth={2.25}
           strokeLinecap="round"
           strokeLinejoin="round"
           className="board-draw"
         />
+        {running && (
+          <line
+            data-slot="running"
+            x1={x(end)}
+            y1={y(points[end].value)}
+            x2={x(last)}
+            y2={y(points[last].value)}
+            stroke="var(--plot-line)"
+            strokeWidth={2.25}
+            strokeDasharray="0.1 5"
+            strokeLinecap="round"
+            className="board-fade"
+          />
+        )}
         {points.map(
           (p, i) =>
             p.marks && (
@@ -142,8 +150,7 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
         )}
         {dot !== null && points[dot] && (
           <g className={active === null ? "board-fade" : undefined}>
-            {lit && active === null && <circle cx={x(dot)} cy={y(points[dot].value)} r={7} fill="var(--plot-line)" className="board-pulse" />}
-            <circle cx={x(dot)} cy={y(points[dot].value)} r={lit ? 6 : 4.5} fill="var(--plot-line)" stroke="var(--plot-surface)" strokeWidth={2} />
+            <circle cx={x(dot)} cy={y(points[dot].value)} r={5} fill="var(--plot-line)" stroke="var(--plot-surface)" strokeWidth={2} />
           </g>
         )}
         {labels.map((i) => (
@@ -218,26 +225,26 @@ function TipRow({ name, value, dashed }: { name: string; value: string; dashed?:
 }
 
 /** The stroke of a series beside its name. */
-function LineKey({ dashed, lit }: { dashed?: boolean; lit?: boolean }) {
+function LineKey({ dashed }: { dashed?: boolean }) {
   return (
     <span
       aria-hidden
-      className={cn("inline-block w-4 shrink-0 border-t-2", dashed ? "border-dashed" : "", lit ? (dashed ? "border-white/60" : "border-white") : dashed ? "border-line-strong" : "border-primary")}
+      className={cn("inline-block w-4 shrink-0 border-t-2", dashed ? "border-dashed" : "", dashed ? "border-line-strong" : "border-primary")}
     />
   );
 }
 
 /** The names of the two lines, under a plot. */
-export function PlotLegend({ currentLabel, previousLabel, lit }: { currentLabel: string; previousLabel?: string | null; lit?: boolean }) {
+export function PlotLegend({ currentLabel, previousLabel }: { currentLabel: string; previousLabel?: string | null }) {
   return (
-    <ul className={cn("mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs leading-5", lit ? "text-white/90" : "text-ink-soft")}>
+    <ul className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs leading-5 text-ink-soft">
       <li className="inline-flex items-center gap-1.5">
-        <LineKey lit={lit} />
+        <LineKey />
         {currentLabel}
       </li>
       {previousLabel && (
         <li className="inline-flex items-center gap-1.5">
-          <LineKey dashed lit={lit} />
+          <LineKey dashed />
           {previousLabel}
         </li>
       )}

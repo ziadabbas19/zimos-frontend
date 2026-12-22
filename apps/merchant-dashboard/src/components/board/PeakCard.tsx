@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { cn } from "@store-builder/ui";
+import { Card, cn } from "@store-builder/ui";
 import type { ComparePoint } from "@/components/charts";
+import { TitleMenu } from "@/components/TitleMenu";
 import { ViewLink } from "@/components/ViewLink";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { Change } from "./Change";
@@ -10,8 +10,8 @@ import { useCountUp } from "./useCountUp";
 import "./board.css";
 
 const STRINGS = {
-  en: { metric: "What the chart shows" },
-  ar: { metric: "الرقم المعروض في الرسم" },
+  en: { metric: "What the chart shows", report: "View report" },
+  ar: { metric: "الرقم المعروض في الرسم", report: "عرض التقرير" },
 } satisfies Messages;
 
 export interface PeakMetric {
@@ -41,7 +41,7 @@ export interface PeakCardProps {
 function Figure({ metric }: { metric: PeakMetric }) {
   const shown = useCountUp(metric.value);
   return (
-    <p className="mt-1 text-4xl leading-tight font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-5xl">
+    <p className="mt-1 text-[2rem] leading-10 font-semibold tracking-tight [overflow-wrap:anywhere] text-ink sm:text-4xl sm:leading-11">
       {/* The figure itself is read out, not the digits it runs through. */}
       <span className="sr-only">{metric.format(metric.value)}</span>
       <bdi aria-hidden>{metric.format(shown === metric.value ? shown : Math.round(shown))}</bdi>
@@ -50,10 +50,9 @@ function Figure({ metric }: { metric: PeakMetric }) {
 }
 
 /**
- * The board's one loud card: a number in large type over its line, lit on a
- * dark ground, with a beacon on the highest point and a menu that puts
- * another metric on the same chart. Everything else on the page is quiet so
- * that this is read first.
+ * The board's lead card: a number in large type over its line, and a title
+ * that is the menu of what the chart shows. It is read first for its size,
+ * on the same white as the cards around it.
  */
 export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, className }: PeakCardProps) {
   const t = useT(STRINGS);
@@ -64,40 +63,27 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, c
   const compared = metric.points.some((p) => p.previous !== null);
 
   return (
-    <section
+    <Card
+      role="region"
       aria-labelledby={id}
       data-slot="peak-card"
-      className={cn("board-peak flex h-full min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] p-4 shadow-[var(--shadow-raised)] sm:p-5", className)}
+      className={cn("board-card h-full min-w-0 gap-0 overflow-hidden p-4 sm:p-5", className)}
     >
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <h3 id={id} className="min-w-0 text-sm font-medium text-white/90">
-          {metric.to ? (
-            <ViewLink
-              to={metric.to}
-              className="rounded underline decoration-white/40 decoration-dotted underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white pointer-coarse:inline-block pointer-coarse:py-3"
-            >
-              {metric.label}
-            </ViewLink>
-          ) : (
-            metric.label
-          )}
-        </h3>
-        {metrics.length > 1 && (
-          <span className="relative">
-            <select
-              aria-label={t.metric}
-              value={metric.key}
-              onChange={(event) => setKey(event.target.value)}
-              className="h-9 max-w-52 cursor-pointer appearance-none truncate rounded-full border border-white/20 bg-white/12 ps-3.5 pe-8 text-[13px] font-medium text-white hover:bg-white/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white pointer-coarse:h-11 [&>option]:bg-paper-raised [&>option]:text-ink"
-            >
-              {metrics.map((m) => (
-                <option key={m.key} value={m.key}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-white/80" />
-          </span>
+      <div className="flex min-h-9 min-w-0 items-center justify-between gap-2">
+        {metrics.length > 1 ? (
+          <TitleMenu id={id} label={t.metric} value={metric.key} options={metrics.map((m) => ({ value: m.key, label: m.label }))} onChange={setKey} />
+        ) : (
+          <h3 id={id} className="min-w-0 truncate text-[15px] leading-6 font-bold text-ink">
+            {metric.label}
+          </h3>
+        )}
+        {metric.to && (
+          <ViewLink
+            to={metric.to}
+            className="shrink-0 rounded text-[13px] font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:py-3"
+          >
+            {t.report}
+          </ViewLink>
         )}
       </div>
 
@@ -105,13 +91,12 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, c
       <Figure key={metric.key} metric={metric} />
       {metric.change !== undefined && (
         <p className="mt-1.5">
-          <Change percent={metric.change} inverted={metric.inverted} lit />
+          <Change percent={metric.change} inverted={metric.inverted} />
         </p>
       )}
 
       <div className="mt-auto pt-4">
         <LinePlot
-          lit
           points={metric.points}
           format={metric.format}
           formatAxis={metric.formatAxis}
@@ -120,8 +105,8 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, c
           previousLabel={previousLabel}
           height={height}
         />
-        <PlotLegend lit currentLabel={currentLabel} previousLabel={compared ? previousLabel : null} />
+        <PlotLegend currentLabel={currentLabel} previousLabel={compared ? previousLabel : null} />
       </div>
-    </section>
+    </Card>
   );
 }

@@ -138,6 +138,27 @@ export async function dashboardResetMobileNav(client: ApiClient, workspaceId: st
 }
 
 /**
+ * The tables this member put on the Home page (backend: dashboard/homePanels.js),
+ * in order. Same shape as the Home row, with the tables' own ids; `max` is 8.
+ */
+export async function dashboardGetHomePanels(client: ApiClient, workspaceId: string): Promise<HomeShortcuts> {
+  const { homePanels } = await client.request<{ homePanels: HomeShortcuts }>(`${base(workspaceId)}/home-panels`);
+  return homePanels;
+}
+
+/** Replaces the tables. 422 for an id outside the catalogue, a repeat or too many; 403 HOME_PANEL_NOT_ALLOWED for one this member may not read. */
+export async function dashboardSetHomePanels(client: ApiClient, workspaceId: string, shortcuts: string[]): Promise<HomeShortcuts> {
+  const { homePanels } = await client.request<{ homePanels: HomeShortcuts }>(`${base(workspaceId)}/home-panels`, { method: "PUT", body: { shortcuts } });
+  return homePanels;
+}
+
+/** Back to the default tables. */
+export async function dashboardResetHomePanels(client: ApiClient, workspaceId: string): Promise<HomeShortcuts> {
+  const { homePanels } = await client.request<{ homePanels: HomeShortcuts }>(`${base(workspaceId)}/home-panels`, { method: "DELETE" });
+  return homePanels;
+}
+
+/**
  * `GET /workspaces/:id/bootstrap` — what the dashboard's frame reads on every
  * page load, in one answer. Each part is the body (or the named part of the
  * body) of the endpoint beside it, built by the same code on the server; a
@@ -164,6 +185,8 @@ export interface DashboardBootstrap {
   homeShortcuts?: HomeShortcuts;
   /** `GET /workspaces/:id/mobile-nav` → `mobileNav`. Absent from an API that does not have it yet. */
   mobileNav?: HomeShortcuts;
+  /** `GET /workspaces/:id/home-panels` → `homePanels`. Absent from an API that does not have them yet. */
+  homePanels?: HomeShortcuts;
   /** `GET /workspaces/:id/confirmation-tasks/counts` → `counts`. */
   confirmationCounts: unknown | null;
   /** `GET /workspaces/:id/inbox/conversations?status=open&unread=true&limit=1`, the whole body. */

@@ -1,6 +1,5 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ShoppingCart, Workflow } from "lucide-react";
 import { Button, Card, cn, ZLoader } from "@store-builder/ui";
 import { dashboardSetupGuide, funnelsList, insightsGetOverview, type Order } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -9,14 +8,15 @@ import { useAsync } from "@/lib/useAsync";
 import { apiClient } from "@/lib/apiClient";
 import { fetchOrderStats } from "@/lib/orderStats";
 import { isPermissionError } from "@/lib/errors";
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { rangeWindows, type AnalyticsPair } from "@/lib/analytics";
 import { warm } from "@/lib/requestCache";
 import { fetchAnalyticsPair, takePrefetchedAnalyticsSummary } from "@/lib/analyticsPrefetch";
 import { canViewAnalytics } from "@/lib/analyticsAccess";
-import { StatusBadge } from "@/components/StatusBadge";
+import { HomePanels, useHomePanelIds } from "@/pages/home/HomePanels";
 import { NeedsYou } from "@/pages/home/NeedsYou";
-import { HOME_RANGE, StoreChart, StoreDetails, useStorePeriod, type StorePeriod } from "@/pages/home/StoreOverview";
+import { PANEL_ROWS } from "@/pages/home/PanelBody";
+import { HOME_RANGE, StoreChart, StoreDetails, useStorePeriod } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
 import { StoreHealth } from "@/pages/home/StoreHealth";
@@ -25,7 +25,6 @@ import { QuickActions } from "@/pages/home/QuickActions";
 import { LockedOrdersBanner } from "@/components/OrdersLock";
 import { PushPrompt } from "@/components/push/PushPrompt";
 import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
-import { useOrderLabels } from "@/pages/orders/orderLabels";
 
 const STRINGS = {
   en: {
@@ -35,35 +34,8 @@ const STRINGS = {
     totalOrders: "Total orders",
     totalRevenue: "Total revenue",
     awaitingConfirmation: "Awaiting confirmation",
-    awaitingHint: "Call them from the queue",
     unfulfilled: "Unfulfilled",
     basedOnRecent: "Based on the most recent {count} orders",
-    grossSales: "Gross sales",
-    orders: "Orders",
-    collected: "Cash collected",
-    vsPrevious: "vs previous 30 days",
-    recentTitle: "Recent orders",
-    viewAll: "View all",
-    noOrders: "No orders yet — the first one shows up here the moment it comes in.",
-    quickTitle: "Quick stats",
-    confirmationRate: "Confirmation rate",
-    deliveryRate: "Delivery rate",
-    conversionRate: "Store conversion rate",
-    noSessions: "Turns on with the first store visit",
-    topProducts: "Top products",
-    noProducts: "Nothing sold in the last 30 days.",
-    units: "{n} sold",
-    funnelsTitle: "Funnels",
-    noFunnels: "No funnel sessions in the last 30 days.",
-    funnelSessions: "{n} sessions",
-    channelStore: "Store",
-    channelFunnel: "Funnel",
-    ordersTitle: "Orders",
-    ordersDesc: "Track and fulfill customer orders.",
-    catalogTitle: "Catalog",
-    catalogDesc: "Manage products, variants, and offers.",
-    customersTitle: "Customers",
-    customersDesc: "See who's buying and manage their details.",
   },
   ar: {
     home: "الرئيسية",
@@ -72,54 +44,19 @@ const STRINGS = {
     totalOrders: "إجمالي الطلبات",
     totalRevenue: "إجمالي الإيرادات",
     awaitingConfirmation: "بانتظار التأكيد",
-    awaitingHint: "اتصل بهم من قائمة التأكيد",
     unfulfilled: "غير مُنفّذة",
     basedOnRecent: "بناءً على أحدث {count} طلب",
-    grossSales: "إجمالي المبيعات",
-    orders: "الطلبات",
-    collected: "المبالغ المحصَّلة",
-    vsPrevious: "مقارنةً بالثلاثين يومًا السابقة",
-    recentTitle: "أحدث الطلبات",
-    viewAll: "عرض الكل",
-    noOrders: "لا توجد طلبات بعد — سيظهر أول طلب هنا لحظة وصوله.",
-    quickTitle: "أرقام سريعة",
-    confirmationRate: "نسبة التأكيد",
-    deliveryRate: "نسبة التسليم",
-    conversionRate: "معدل تحويل المتجر",
-    noSessions: "يبدأ مع أول زيارة للمتجر",
-    topProducts: "المنتجات الأكثر مبيعًا",
-    noProducts: "لم يُبَع شيء خلال آخر 30 يومًا.",
-    units: "بيع منه {n}",
-    funnelsTitle: "مسارات البيع",
-    noFunnels: "لا توجد جلسات في مسارات البيع خلال آخر 30 يومًا.",
-    funnelSessions: "{n} جلسة",
-    channelStore: "المتجر",
-    channelFunnel: "مسار بيع",
-    ordersTitle: "الطلبات",
-    ordersDesc: "تابع طلبات العملاء ونفّذها.",
-    catalogTitle: "الكتالوج",
-    catalogDesc: "أدِر المنتجات والأنواع والعروض.",
-    customersTitle: "العملاء",
-    customersDesc: "اعرف من يشتري وأدِر بياناته.",
   },
 } satisfies Messages;
-
-// Icon chips, from the dashboard's own tokens.
-const TONES = {
-  primary: "bg-primary-soft text-primary-dark dark:text-primary",
-  success: "bg-success-soft text-success",
-  accent: "bg-accent-soft text-accent-dark dark:text-accent",
-  neutral: "bg-paper text-ink",
-} as const;
 
 /**
  * The store at a glance. With analytics.view the sales chart comes first
  * (StoreChart), under nothing but what stops shoppers buying (StoreHealth);
- * then what waits (NeedsYou, SoldOutSellers), today, the shortcuts, the recent
- * orders and the rest of the period (StoreDetails). Without it — a role that
+ * then what waits (NeedsYou, SoldOutSellers), today, the tables this member
+ * chose (HomePanels), the shortcuts and the other numbers (StoreDetails). Without it — a role that
  * can't read analytics, or a custom role the server refuses — the work comes
- * first and the order roll-up this page always showed after it. The confirmation queue count comes from the queue itself
- * in both cases.
+ * first and the order roll-up this page always showed after it. The confirmation
+ * queue count comes from the queue itself in both cases.
  */
 export function DashboardHomePage() {
   const { currentWorkspace } = useWorkspace();
@@ -160,16 +97,13 @@ export function DashboardHomePage() {
     [workspaceId, summary.loading, withAnalytics]
   );
 
-  // With the summary, not after it: the panel only shows once the summary is here.
-  const extra = useAsync(
-    () =>
-      analyticsAllowed
-        ? apiClient
-            .listOrders(workspaceId, { limit: 6 })
-            .then((page) => ({ recent: page.orders as Order[] }))
-            .catch(() => ({ recent: null }))
-        : Promise.resolve(null),
-    [workspaceId, analyticsAllowed]
+  // With the summary, not after it: the tables only show once the summary is
+  // here. Not at all for a member who took the recent orders off the page.
+  const { ids: panelIds } = useHomePanelIds();
+  const withRecent = analyticsAllowed && panelIds.includes("recent_orders");
+  const recent = useAsync<Order[] | null>(
+    () => (withRecent ? apiClient.listOrders(workspaceId, { limit: PANEL_ROWS }).then((page) => page.orders, () => null) : Promise.resolve(null)),
+    [workspaceId, withRecent]
   );
 
   // What the overview's parts (SetupGuideCard, useStorePeriod on its first
@@ -225,21 +159,17 @@ export function DashboardHomePage() {
       {analyticsAllowed && (status || analytics) && <div className="mt-4">{status ?? <StoreChart period={period} />}</div>}
       <NeedsYou className="mt-6" />
       {analytics && !starting && <SoldOutSellers className="mt-3" />}
-      {analytics && !starting && <Today className="mt-6" />}
       {/* Orders whose customer details are hidden until the store renews or tops up. */}
       <LockedOrdersBanner className="mt-6" />
+      {analytics && !starting && <Today className="mt-6" />}
+      {analytics && <HomePanels period={period} recent={recent.loading ? undefined : recent.data} className="mt-6" />}
       <QuickActions awaiting={queue.data ?? null} />
 
       <div className="mt-6">
         {!analyticsAllowed && status ? (
           status
         ) : analytics ? (
-          <AnalyticsOverview
-            pair={analytics}
-            period={period}
-            recent={extra.data?.recent ?? null}
-            extraLoading={extra.loading}
-          />
+          <StoreDetails period={period} />
         ) : legacy.data && legacy.data.totalOrders === 0 ? (
           <div className="rounded-[var(--radius-card)] border border-dashed border-line px-6 py-10 text-center text-sm text-ink-soft">
             {t.empty}
@@ -259,94 +189,6 @@ export function DashboardHomePage() {
         ) : null}
       </div>
     </div>
-  );
-}
-
-function AnalyticsOverview({
-  pair,
-  period,
-  recent,
-  extraLoading,
-}: {
-  pair: AnalyticsPair;
-  period: StorePeriod;
-  recent: Order[] | null;
-  extraLoading: boolean;
-}) {
-  const t = useT(STRINGS);
-  const orderLabels = useOrderLabels();
-  const { current } = pair;
-  const currency = current.currency ?? "EGP";
-  const money = (v: number | string) => <bdi dir="ltr">{formatMoney(v, currency)}</bdi>;
-
-  return (
-    <>
-      <div className="grid grid-cols-1 gap-6">
-        <div>
-          <Panel
-            title={t.recentTitle}
-            action={
-              <Link to="/orders" className="text-sm font-medium text-primary hover:underline">
-                {t.viewAll}
-              </Link>
-            }
-          >
-            {recent === null ? (
-              extraLoading ? (
-                <div className="flex h-24 items-center justify-center text-ink-soft">
-                  <ZLoader />
-                </div>
-              ) : (
-                <p className="text-sm text-ink-soft">—</p>
-              )
-            ) : recent.length === 0 ? (
-              <p className="text-sm text-ink-soft">{t.noOrders}</p>
-            ) : (
-              <div className="space-y-1">
-                {recent.map((order) => (
-                  <Link
-                    key={order.id}
-                    to={`/orders/${order.id}`}
-                    className="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-paper"
-                  >
-                    <div className={cn("rounded-lg p-2 [&>svg]:size-4", order.funnelId ? TONES.accent : TONES.primary)}>
-                      {order.funnelId ? <Workflow aria-hidden /> : <ShoppingCart aria-hidden />}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-ink">
-                        <bdi dir="ltr">{order.orderNumber}</bdi>
-                        <span className="ms-2 font-normal text-ink-soft" dir="auto">
-                          {order.contactSnapshot?.fullName || "—"}
-                        </span>
-                      </p>
-                      <p className="truncate text-xs text-ink-soft">
-                        {order.funnelId ? t.channelFunnel : t.channelStore} · {formatDateTime(order.createdAt)}
-                      </p>
-                    </div>
-                    <StatusBadge value={order.confirmationState} text={orderLabels.confirmation(order.confirmationState)} />
-                    <span className="tabular-nums text-sm font-medium text-ink">{money(order.totalAmount)}</span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </Panel>
-        </div>
-        <StoreDetails period={period} />
-        {current.orders.placed > 0 && <SetupGuideCard />}
-      </div>
-    </>
-  );
-}
-
-function Panel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <Card className="gap-0 p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-ink">{title}</h2>
-        {action}
-      </div>
-      {children}
-    </Card>
   );
 }
 
