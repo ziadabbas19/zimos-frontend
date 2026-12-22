@@ -90,7 +90,8 @@ export function seriesPoints(
 
 export const changeOf = (row: { previous: object | null }, metric: BoardMetric) => changePercent(numberOf(row, metric), numberOf(row.previous, metric));
 
-const RANGE_KEYS = ["range", "from", "to", "compare", "compareFrom", "compareTo"];
+// The currency too (lib/reportCurrencies): a report opened from another reads in the same one.
+const RANGE_KEYS = ["range", "from", "to", "compare", "compareFrom", "compareTo", "currency"];
 
 /** A link to another report that keeps the dates on screen. */
 export function withRange(to: string, params: URLSearchParams): string {

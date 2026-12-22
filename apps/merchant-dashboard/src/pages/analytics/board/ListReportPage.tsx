@@ -26,7 +26,9 @@ import { NotesButton } from "./NotesButton";
 import { PinButton } from "./PinButton";
 import { useTimeline, withMarks, type TimelineEntry } from "./timeline";
 import { useAuth } from "@/context/AuthContext";
-import { useBoardMoney } from "@/lib/analyticsBoard";
+import { REPORT_CURRENCIES_ENABLED } from "@/lib/features";
+import { useReportMoney } from "@/lib/reportCurrencies";
+import { CurrencySwitch } from "./CurrencySwitch";
 
 const STRINGS = {
   en: {
@@ -112,7 +114,7 @@ interface ListReportProps {
 function useListReport({ def, workspaceId, range, bars }: ListReportProps & { bars: number }) {
   const words = useT(LIST_WORDS);
   const { user } = useAuth();
-  const money = useBoardMoney(workspaceId, user?.id);
+  const money = useReportMoney(workspaceId, user?.id);
   // Another currency is a different reading of the same rows, not another request.
   const { data: read, loading, error, reload } = useReport(
     () => reportsBoardList(apiClient, workspaceId, def.id, { from: range.from, to: range.to }),
@@ -317,6 +319,12 @@ export function ListReportPage() {
       {!today && (
         <div className="mb-5">
           <DateRangeControl range={range} onPreset={setPreset} onDays={setDays} onCompare={setCompare} showCompare={false} />
+        </div>
+      )}
+      {REPORT_CURRENCIES_ENABLED && (
+        // Hidden while there is nothing to choose (no rate, and not a manager).
+        <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 empty:hidden">
+          <CurrencySwitch workspaceId={workspaceId} />
         </div>
       )}
       <ListReport def={def} workspaceId={workspaceId} range={range} />

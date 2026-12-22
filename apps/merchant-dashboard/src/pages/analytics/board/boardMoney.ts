@@ -3,7 +3,9 @@ import type { ReportsBoardList, ReportsBoardMoney, ReportsBoardTargets } from "@
 /**
  * The amounts of a report read in another currency. An order holds no exchange
  * rate, so nothing here is what was charged: every amount of the page is
- * divided by the one rate this member wrote (the store's currency per unit).
+ * divided by one rate (the store's currency per unit): the store's own for the
+ * currency the address names (lib/reportCurrencies), or the one this member
+ * wrote while the store keeps no rates. Counts and percentages never are.
  */
 const MONEY_KEYS = new Set([
   "sales", "totalSales", "grossSales", "netSales", "deliveredSales", "discounts", "refunds", "shipping", "taxes", "otherCharges",
