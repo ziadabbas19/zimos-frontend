@@ -541,8 +541,10 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
         </section>
       </div>
 
-      {/* On a phone the total and Charge stay under the thumb. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+      {/* On a phone the total and Charge stay under the thumb, just above the dock (components/MobileTabBar:
+          h-16 at max(0.75rem, the safe area) from the bottom), which would otherwise cover them and take the press.
+          From md up there is no dock, so the bar sits on the bottom edge. */}
+      <div className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.5rem)] z-30 mx-auto max-w-md md:inset-x-0 md:bottom-0 md:max-w-none md:border-t md:border-line md:bg-paper md:px-3 md:pt-3 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden [&>*]:shadow-[var(--shadow-card)] md:[&>*]:shadow-none">
         <Button
           type="button"
           className="min-h-12 w-full text-base"
