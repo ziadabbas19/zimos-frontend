@@ -683,7 +683,7 @@ export function CollectionsPage() {
   };
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-6xl">
       <PageHeader
         title={t.title}
         back={{ to: "/catalog", label: t.products }}

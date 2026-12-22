@@ -176,7 +176,7 @@ export function CustomerDetailPage() {
   const reload = () => detail.refresh({ silent: true });
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-6xl space-y-6">
       <PageHeader
         title={
           customer
@@ -191,28 +191,33 @@ export function CustomerDetailPage() {
 
       <DataState loading={detail.loading} error={detail.error} onRetry={() => detail.refresh()}>
         {customer && (
-          <div className="space-y-6">
-            <ContactInsights customerId={customer.id} />
-            {/* No email reaches this address: it bounced, or the customer marked one as spam (lib/features). */}
-            {EMAIL_SUPPRESSIONS_ENABLED && <CustomerSuppressionBanner email={customer.email} />}
-            {/* The customer's credit, points, level and invites, each only while its programme is switched on (lib/features). */}
-            {STORE_CREDIT_ENABLED && <CustomerStoreCreditCard customerId={customer.id} />}
-            {LOYALTY_ENABLED && <CustomerLoyaltyCard customerId={customer.id} />}
-            {VIP_TIERS_ENABLED && <CustomerVipCard customerId={customer.id} />}
-            {CUSTOMER_REFERRALS_ENABLED && <CustomerInvitesCard customerId={customer.id} />}
-            {/* The customer's RFM group: how recently, how often and how much they buy (lib/features). */}
-            {STORE_REPORTS_ENABLED && <CustomerRfmCard customerId={customer.id} />}
-            {/* A hidden customer (locked orders): no form that would write "••••" over their details. */}
-            {customer.contactLocked === true ? (
-              <p role="note" className="rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-4 text-sm text-ink">
-                {t.lockedNote}
-              </p>
-            ) : (
-              <ContactForm customer={customer} onSaved={reload} />
-            )}
-            <OrderHistorySection customer={customer} />
-            {customer.contactLocked !== true && <BlacklistSection customer={customer} onChanged={reload} />}
-            <AddressesSection customer={customer} onChanged={reload} />
+          // Two columns on a wide screen: who the customer is and what they bought, and beside it what they hold with the store.
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
+            <div className="min-w-0 space-y-6">
+              <ContactInsights customerId={customer.id} />
+              {/* No email reaches this address: it bounced, or the customer marked one as spam (lib/features). */}
+              {EMAIL_SUPPRESSIONS_ENABLED && <CustomerSuppressionBanner email={customer.email} />}
+              {/* A hidden customer (locked orders): no form that would write "••••" over their details. */}
+              {customer.contactLocked === true ? (
+                <p role="note" className="rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-4 text-sm text-ink">
+                  {t.lockedNote}
+                </p>
+              ) : (
+                <ContactForm customer={customer} onSaved={reload} />
+              )}
+              <OrderHistorySection customer={customer} />
+              <AddressesSection customer={customer} onChanged={reload} />
+            </div>
+            <div className="min-w-0 space-y-6">
+              {/* The customer's credit, points, level and invites, each only while its programme is switched on (lib/features). */}
+              {STORE_CREDIT_ENABLED && <CustomerStoreCreditCard customerId={customer.id} />}
+              {LOYALTY_ENABLED && <CustomerLoyaltyCard customerId={customer.id} />}
+              {VIP_TIERS_ENABLED && <CustomerVipCard customerId={customer.id} />}
+              {CUSTOMER_REFERRALS_ENABLED && <CustomerInvitesCard customerId={customer.id} />}
+              {/* The customer's RFM group: how recently, how often and how much they buy (lib/features). */}
+              {STORE_REPORTS_ENABLED && <CustomerRfmCard customerId={customer.id} />}
+              {customer.contactLocked !== true && <BlacklistSection customer={customer} onChanged={reload} />}
+            </div>
           </div>
         )}
       </DataState>
