@@ -274,7 +274,7 @@ export function LostOrdersActiveFilters({
   if (chips.length === 0) return null;
 
   return (
-    <div role="group" aria-label={t.active} data-slot="lost-active-filters" className="mb-3 flex flex-wrap items-center gap-2">
+    <div role="group" aria-label={t.active} data-slot="lost-active-filters" className="flex flex-wrap items-center gap-2">
       {chips.map((chip) => (
         <button
           key={chip.id}

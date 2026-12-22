@@ -13,7 +13,7 @@ import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { CardSkeleton, DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconEdit, IconProduct, IconProducts, IconRotateBack, IconSearch } from "@/components/icons";
-import { ChipRow, ListRowCard, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListRowCard, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { PageHeader } from "@/components/PageHeader";
 import type { QuickLookRowProps } from "@/components/QuickLook";
 import { SaveBar } from "@/components/SaveBar";
@@ -346,45 +346,47 @@ function ProductsList({
         />
       ) : (
         <>
-          <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />
           <ChipRow items={chips} value={chip} onChange={setChip} label={t.chipsLabel} collapseEmpty={false} />
-          {visible.length === 0 ? (
-            <EmptyState
-              icon={<IconSearch aria-hidden />}
-              title={t.noMatch}
-              action={
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11 rounded-full px-5"
-                  onClick={() => {
-                    setSearch("");
-                    setChip("all");
-                  }}
-                >
-                  {t.clearAll}
-                </Button>
-              }
-            />
-          ) : compact ? (
-            <ul aria-label={t.productsTitle} className="flex flex-col gap-2.5">
-              {rows}
-            </ul>
-          ) : (
-            <DeskList
-              columns={PRODUCT_COLUMNS}
-              label={t.productsTitle}
-              head={[
-                { label: t.colProduct },
-                { label: t.colUnitCost },
-                { label: t.colPrice },
-                { label: t.colCosts },
-                { label: t.colAction, end: true },
-              ]}
-            >
-              {rows}
-            </DeskList>
-          )}
+          {/* The search and its rows in one card, as on every list. */}
+          <ListSheet tools={<ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />}>
+            {visible.length === 0 ? (
+              <EmptyState
+                icon={<IconSearch aria-hidden />}
+                title={t.noMatch}
+                action={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 rounded-full px-5"
+                    onClick={() => {
+                      setSearch("");
+                      setChip("all");
+                    }}
+                  >
+                    {t.clearAll}
+                  </Button>
+                }
+              />
+            ) : compact ? (
+              <ul aria-label={t.productsTitle} className="flex flex-col gap-2.5">
+                {rows}
+              </ul>
+            ) : (
+              <DeskList
+                columns={PRODUCT_COLUMNS}
+                label={t.productsTitle}
+                head={[
+                  { label: t.colProduct },
+                  { label: t.colUnitCost },
+                  { label: t.colPrice },
+                  { label: t.colCosts },
+                  { label: t.colAction, end: true },
+                ]}
+              >
+                {rows}
+              </DeskList>
+            )}
+          </ListSheet>
         </>
       )}
     </section>

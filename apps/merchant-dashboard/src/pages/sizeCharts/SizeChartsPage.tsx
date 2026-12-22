@@ -20,7 +20,7 @@ import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { QuickLook, quickLookRowProps } from "@/components/QuickLook";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ViewLink } from "@/components/ViewLink";
-import { ListRowCard, ListSkeleton, ListToolbar } from "@/components/list";
+import { ListRowCard, ListSheet, ListSkeleton, ListToolbar } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { ItemMenu } from "@/pages/catalog/media/ItemMenu";
 import { SIZE_CHART_STRINGS, sizeNames } from "./sizeChartStrings";
@@ -131,55 +131,62 @@ export function SizeChartsPage() {
   // Without products.view the page says so and offers nothing it would refuse.
   const denied = isPermissionError(list.error);
 
+  const body = (
+    <DataState loading={list.loading} error={list.error} onRetry={() => void list.refresh()} skeleton={<ListSkeleton rows={4} />}>
+      {charts.length === 0 ? (
+        <EmptyState icon={<IconRuler aria-hidden />} title={t.emptyTitle} description={t.emptyHint} action={newButton} />
+      ) : shown.length === 0 ? (
+        <EmptyState
+          icon={<IconSearch aria-hidden />}
+          title={t.noMatch}
+          action={
+            <Button type="button" variant="outline" className="min-h-11 rounded-full px-5" onClick={() => setSearch("")}>
+              {t.clearSearch}
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <ul aria-label={t.title} className="flex flex-col gap-2.5 md:hidden">
+            {shown.map((chart) => (
+              <li key={chart.id}>
+                <ContextMenu items={menuOf(chart)} label={fmt(t.rowMenu, { name: chart.name })}>
+                  <ListRowCard
+                    title={<bdi>{chart.name}</bdi>}
+                    amount={<span className="text-sm font-normal text-ink-soft">{pluralOf(t, "rows", chart.rows.length)}</span>}
+                    status={<AttachedChip chart={chart} />}
+                    meta={<bdi dir="auto">{sizeNames(chart, 4)}</bdi>}
+                    action={<ItemMenu items={menuOf(chart)} label={fmt(t.rowMenu, { name: chart.name })} />}
+                    onOpen={() => look(chart)}
+                    openLabel={fmt(t.peekNamed, { name: chart.name })}
+                    aria-haspopup="dialog"
+                    {...quickLookRowProps(() => look(chart))}
+                  />
+                </ContextMenu>
+              </li>
+            ))}
+          </ul>
+          <div className="zimos-list-sheet overflow-hidden rounded-[var(--radius-card)] bg-paper-raised shadow-[var(--shadow-card)] ring-1 ring-line max-md:hidden">
+            <DataTable columns={columns} rows={shown} rowKey={(chart) => chart.id} onRowClick={look} minWidth="44rem" phoneCards={false} />
+          </div>
+        </>
+      )}
+    </DataState>
+  );
+
   return (
     <div className="max-w-5xl">
       <PageHeader title={t.title} description={t.description} primaryAction={denied || charts.length === 0 ? undefined : newButton} />
 
       <div className="flex flex-col gap-3">
-        {charts.length > 0 && (
-          <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />
+        {/* The search and its rows in one card, as on every list; no search over nothing. */}
+        {charts.length > 0 ? (
+          <ListSheet tools={<ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />}>
+            {body}
+          </ListSheet>
+        ) : (
+          body
         )}
-
-        <DataState loading={list.loading} error={list.error} onRetry={() => void list.refresh()} skeleton={<ListSkeleton rows={4} />}>
-          {charts.length === 0 ? (
-            <EmptyState icon={<IconRuler aria-hidden />} title={t.emptyTitle} description={t.emptyHint} action={newButton} />
-          ) : shown.length === 0 ? (
-            <EmptyState
-              icon={<IconSearch aria-hidden />}
-              title={t.noMatch}
-              action={
-                <Button type="button" variant="outline" className="min-h-11 rounded-full px-5" onClick={() => setSearch("")}>
-                  {t.clearSearch}
-                </Button>
-              }
-            />
-          ) : (
-            <>
-              <ul aria-label={t.title} className="flex flex-col gap-2.5 md:hidden">
-                {shown.map((chart) => (
-                  <li key={chart.id}>
-                    <ContextMenu items={menuOf(chart)} label={fmt(t.rowMenu, { name: chart.name })}>
-                      <ListRowCard
-                        title={<bdi>{chart.name}</bdi>}
-                        amount={<span className="text-sm font-normal text-ink-soft">{pluralOf(t, "rows", chart.rows.length)}</span>}
-                        status={<AttachedChip chart={chart} />}
-                        meta={<bdi dir="auto">{sizeNames(chart, 4)}</bdi>}
-                        action={<ItemMenu items={menuOf(chart)} label={fmt(t.rowMenu, { name: chart.name })} />}
-                        onOpen={() => look(chart)}
-                        openLabel={fmt(t.peekNamed, { name: chart.name })}
-                        aria-haspopup="dialog"
-                        {...quickLookRowProps(() => look(chart))}
-                      />
-                    </ContextMenu>
-                  </li>
-                ))}
-              </ul>
-              <div className="zimos-list-sheet overflow-hidden rounded-[var(--radius-card)] bg-paper-raised shadow-[var(--shadow-card)] ring-1 ring-line max-md:hidden">
-                <DataTable columns={columns} rows={shown} rowKey={(chart) => chart.id} onRowClick={look} minWidth="44rem" phoneCards={false} />
-              </div>
-            </>
-          )}
-        </DataState>
       </div>
 
       <ChartQuickLook
