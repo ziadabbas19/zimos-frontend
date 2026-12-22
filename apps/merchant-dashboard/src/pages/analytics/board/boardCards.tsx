@@ -102,8 +102,9 @@ const RANKS: Record<string, { by: ReportsBoardDimension; metric: BoardMetric }> 
 const PEAK: Array<BoardMetric & ReportsKpiKey> = ["totalSales", "orders", "averageOrderValue", "sessions", "conversionRate", "deliveredSales"];
 const TONES = ["bg-primary", "bg-[var(--color-cyan)]", "bg-primary-dark dark:bg-primary/50", "bg-accent", "bg-success"];
 export const ROWS = 5;
-// The newest months: as many as fit without scrolling sideways.
-const COHORTS = 8;
+// A year of first orders, as Shopify shows and the server sends; the table scrolls sideways
+// with the month column held in place.
+const COHORTS = 12;
 
 type AnyRow = { key: string | null; name?: string; previous: object | null };
 
