@@ -18,7 +18,7 @@ const STRINGS = {
     reviews: "Reviews to approve",
     reviewsHint: "Not shown in your store yet",
     clear: "Nothing waiting",
-    allClear: "All caught up: no orders are waiting for you.",
+    allClear: "No orders are waiting for you.",
   },
   ar: {
     title: "بانتظارك الآن",
@@ -31,7 +31,7 @@ const STRINGS = {
     reviews: "تقييمات للموافقة",
     reviewsHint: "لا تظهر في متجرك بعد",
     clear: "لا شيء في الانتظار",
-    allClear: "كل شيء منجز: لا توجد طلبات بانتظارك.",
+    allClear: "لا توجد طلبات بانتظارك.",
   },
 } satisfies Messages;
 

@@ -49,7 +49,7 @@ const STRINGS = {
     refreshFailed: "Couldn't refresh the list, so this is what was loaded last.",
     loadMoreFailed: "Couldn't load more orders.",
     emptyAllTitle: "No orders yet",
-    emptyAllBody: "The moment a customer orders from your store, the order shows up here — and on your home screen. Share your store's link to get the first one.",
+    emptyAllBody: "Share your store's link to get the first one.",
     emptyShare: "Share your store link",
     emptyCreate: "Create an order by hand",
     linkCopied: "Your store's link is copied. Send it to your customers.",
@@ -59,7 +59,6 @@ const STRINGS = {
     emptyFilteredBody: "Try another word, or take off one of the filters in effect.",
     clearFilters: "Clear search and filters",
     emptyStageTitle: "No orders under “{stage}” right now",
-    emptyStageBody: "An order shows up here the moment it reaches this stage.",
     showAll: "See all orders",
     emptyUnknownBody: "Refresh the list and look again.",
     refresh: "Refresh",
@@ -76,7 +75,7 @@ const STRINGS = {
     refreshFailed: "تعذّر تحديث القائمة، وهذا آخر ما تم تحميله.",
     loadMoreFailed: "تعذّر تحميل المزيد من الطلبات.",
     emptyAllTitle: "لا توجد طلبات بعد",
-    emptyAllBody: "عندما يطلب عميل من متجرك يظهر طلبه هنا وفي الصفحة الرئيسية. شارك رابط متجرك لتستقبل أول طلب.",
+    emptyAllBody: "شارك رابط متجرك لتستقبل أول طلب.",
     emptyShare: "مشاركة رابط المتجر",
     emptyCreate: "إنشاء طلب يدويًا",
     linkCopied: "تم نسخ رابط متجرك. أرسله إلى عملائك.",
@@ -86,7 +85,6 @@ const STRINGS = {
     emptyFilteredBody: "جرّب كلمة أخرى، أو أزل أحد عوامل التصفية المفعّلة.",
     clearFilters: "مسح البحث وعوامل التصفية",
     emptyStageTitle: "لا توجد طلبات في «{stage}» الآن",
-    emptyStageBody: "يظهر الطلب هنا فور وصوله إلى هذه المرحلة.",
     showAll: "عرض كل الطلبات",
     emptyUnknownBody: "حدّث القائمة وحاول مرة أخرى.",
     refresh: "تحديث",
@@ -285,7 +283,6 @@ export function OrdersListPage() {
       <EmptyState
         icon={<IconOrders aria-hidden />}
         title={fmt(t.emptyStageTitle, { stage: labels.stage(stage) })}
-        description={t.emptyStageBody}
         action={
           <Button variant="outline" className={pill} onClick={() => query.setStage(null)}>
             {t.showAll}

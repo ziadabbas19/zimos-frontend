@@ -29,7 +29,7 @@ export const RFM_STRINGS = {
     help_need_attention: "In the middle — worth a nudge",
     // groups tab
     intro: "Customers with at least one delivered order, grouped by how recently they bought, how often and how much they spent — compared with your own customers.",
-    introNote: "These groups are for looking and for your own work — a call, a VIP tier. Nothing here sends messages.",
+    introNote: "Nothing here sends messages.",
     scored_one: "1 customer scored",
     scored_other: "{n} customers scored",
     updated: "Worked out {when}",
@@ -87,7 +87,7 @@ export const RFM_STRINGS = {
     help_hibernating: "طلباتهم قليلة ولم يشتروا منذ فترة",
     help_need_attention: "في الوسط، ويحتاجون إلى تذكير",
     intro: "العملاء الذين استلموا طلبًا واحدًا على الأقل، مقسّمون بحسب حداثة شرائهم وعدد مراته وما أنفقوه، مقارنةً بعملائك أنت.",
-    introNote: "هذه المجموعات للاطلاع والعمل عليها بنفسك، كمكالمة أو مستوى VIP. لا شيء هنا يرسل رسائل.",
+    introNote: "لا شيء هنا يرسل رسائل.",
     scored_one: "عميل واحد مقيَّم",
     scored_two: "عميلان مقيَّمان",
     scored_few: "{n} عملاء مقيَّمين",

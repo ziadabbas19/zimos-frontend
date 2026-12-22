@@ -35,7 +35,7 @@ const STRINGS = {
     intro: "A segment is a saved filter. It is worked out again every time you use it, so it always reflects today's orders.",
     add: "New segment",
     emptyTitle: "No segments yet",
-    emptyDescription: "Group contacts by what they bought, how much they spent or the tags they carry — then message the right people.",
+    emptyDescription: "Group contacts by what they bought, how much they spent or their tags.",
     contacts: "{count} contacts",
     consenting: "{count} accept marketing",
     view: "View contacts",
@@ -94,7 +94,7 @@ const STRINGS = {
     intro: "الشريحة فلتر محفوظ. تُحسب من جديد في كل مرة تستخدمها، فتعكس دائمًا طلبات اليوم.",
     add: "شريحة جديدة",
     emptyTitle: "لا توجد شرائح بعد",
-    emptyDescription: "قسّم جهات الاتصال حسب ما اشتروه أو ما دفعوه أو الوسوم التي يحملونها، ثم راسل الأشخاص المناسبين.",
+    emptyDescription: "قسّم جهات الاتصال حسب ما اشتروه أو ما دفعوه أو وسومهم.",
     contacts: "{count} جهة اتصال",
     consenting: "{count} موافق على التسويق",
     view: "عرض جهات الاتصال",
@@ -203,12 +203,12 @@ export function SegmentsTab({ onView }: { onView: (segmentId: string) => void })
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-sm text-ink-soft">{t.intro}</p>
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
         <Button className="min-h-10" onClick={() => setEditing("new")}>
           <Plus className="size-4" aria-hidden />
           {t.add}
         </Button>
+        <HelpMark>{t.intro}</HelpMark>
       </div>
 
       <DataState skeleton={<ListSkeleton rows={4} />} loading={list.loading} error={list.error} onRetry={() => void list.refresh()}>

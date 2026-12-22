@@ -17,6 +17,7 @@ import {
   IconWhatsApp,
 } from "@/components/icons";
 import { FilterChoice } from "@/components/list";
+import { HelpMark } from "@/components/HelpMark";
 import { SheetBody, SheetFooter, SheetFrame, SheetHeader } from "@/components/Sheet";
 import { fmt, getLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatDateTime, formatMoney, humanize, placeName } from "@/lib/format";
@@ -497,9 +498,11 @@ export function LostOrderQuickLook({ session, open, onOpenChange, actions }: Los
             <>
               <Rule />
               <section>
-                <BlockLabel>{t.link}</BlockLabel>
+                <div className="mb-2 flex items-center gap-1.5 [&>h3]:mb-0">
+                  <BlockLabel>{t.link}</BlockLabel>
+                  <HelpMark>{t.linkHint}</HelpMark>
+                </div>
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                  <p className="min-w-0 flex-1 basis-40 text-[13px] leading-5 text-ink-soft">{t.linkHint}</p>
                   <button type="button" onClick={() => actions.copy(link, t.linkCopied)} className={cn(PILL, PILL_LABELLED, PILL_QUIET)}>
                     <IconLink className="size-4" aria-hidden />
                     {t.copyLink}

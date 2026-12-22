@@ -42,7 +42,7 @@ describe("NeedsYou", () => {
     api.getOrderPipeline.mockResolvedValue(fake({ stages: { ready_to_ship: 0 } }));
     api.request.mockResolvedValue({ counts: { unread: 0, pending: 0 } } as never);
     open("ws_needs_3");
-    expect(await screen.findByText(/All caught up/)).toBeInTheDocument();
+    expect(await screen.findByText("No orders are waiting for you.")).toBeInTheDocument();
     expect(screen.queryByText("Orders to confirm")).not.toBeInTheDocument();
   });
 

@@ -61,7 +61,6 @@ const STRINGS = {
     high: "High",
     noProducts: "Nothing was delivered or asked back in this period.",
     emptyTitle: "No returns in this period",
-    emptyHint: "Return requests and refunds appear here as they come in.",
   },
   ar: {
     question: "لماذا تُرجَع الطلبات؟",
@@ -102,7 +101,6 @@ const STRINGS = {
     high: "مرتفعة",
     noProducts: "لم يُسلَّم شيء أو يُطلب إرجاعه في هذه الفترة.",
     emptyTitle: "لا توجد مرتجعات في هذه الفترة",
-    emptyHint: "تظهر هنا طلبات الإرجاع والمبالغ المستردّة فور حدوثها.",
   },
 } satisfies Messages;
 
@@ -139,7 +137,7 @@ export function ReturnsReport() {
     >
       {(data) => {
         if (data.reasons.length === 0 && data.products.length === 0 && data.totals.refunds === 0) {
-          return <EmptyState icon={<IconReturns aria-hidden />} title={t.emptyTitle} description={t.emptyHint} action={<LongerPeriodButton range={range} />} />;
+          return <EmptyState icon={<IconReturns aria-hidden />} title={t.emptyTitle} action={<LongerPeriodButton range={range} />} />;
         }
 
         const reasonsOf = (row: StoreReportReturnProduct) => row.reasons.map(reasonLabel).join(listJoin);

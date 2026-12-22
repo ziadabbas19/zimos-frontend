@@ -96,7 +96,6 @@ const STRINGS = {
     colUnits: "Units",
     colSales: "Sales",
     noProducts: "Nothing sold yet in this period",
-    noProductsDesc: "Once orders come in, your best sellers are listed here.",
     unnamedProduct: "Unnamed product",
     statusTitle: "Orders by status",
     statusDesc: "This period's orders, by where they are now.",
@@ -109,7 +108,6 @@ const STRINGS = {
     statusDelivered: "Delivered",
     statusReturned: "Returned",
     noActivity: "No orders in this period",
-    noActivityDesc: "The charts fill in as soon as orders start coming in.",
     sessions: "Sessions",
     sessionsHint: "Visits to your store and funnels, counted by the store itself.",
     visitors: "Visitors",
@@ -143,7 +141,6 @@ const STRINGS = {
     colPage: "Page",
     colViews: "Views",
     noTraffic: "No visits recorded yet",
-    noTrafficDesc: "The store sends a visit the moment someone opens it — sessions, devices and sources appear here then.",
   },
   ar: {
     title: "التحليلات",
@@ -207,7 +204,6 @@ const STRINGS = {
     colUnits: "الوحدات",
     colSales: "المبيعات",
     noProducts: "لم يُبَع شيء في هذه الفترة",
-    noProductsDesc: "عند وصول الطلبات، ستظهر هنا منتجاتك الأكثر مبيعًا.",
     unnamedProduct: "منتج بلا اسم",
     statusTitle: "الطلبات حسب الحالة",
     statusDesc: "طلبات هذه الفترة حسب حالتها الحالية.",
@@ -220,7 +216,6 @@ const STRINGS = {
     statusDelivered: "مُسلَّمة",
     statusReturned: "مرتجعة",
     noActivity: "لا توجد طلبات في هذه الفترة",
-    noActivityDesc: "ستمتلئ الرسوم البيانية بمجرد أن تبدأ الطلبات بالوصول.",
     sessions: "الجلسات",
     sessionsHint: "زيارات متجرك ومسارات البيع، يحسبها المتجر نفسه.",
     visitors: "الزوار",
@@ -254,7 +249,6 @@ const STRINGS = {
     colPage: "الصفحة",
     colViews: "المشاهدات",
     noTraffic: "لم تُسجَّل أي زيارات بعد",
-    noTrafficDesc: "يرسل المتجر الزيارة لحظة فتحه — وستظهر هنا الجلسات والأجهزة والمصادر حينها.",
   },
 } satisfies Messages;
 
@@ -669,7 +663,7 @@ export function AnalyticsPage() {
                   </Panel>
                 </div>
               ) : (
-                <EmptyState icon={<Users />} title={t.noTraffic} description={t.noTrafficDesc} />
+                <EmptyState icon={<Users />} title={t.noTraffic} />
               ))}
 
             {hasOrders ? (
@@ -768,7 +762,7 @@ export function AnalyticsPage() {
 
                 <Panel title={t.productsTitle} description={t.productsDesc}>
                   {current.topProducts.length === 0 ? (
-                    <EmptyState icon={<BarChart3 />} title={t.noProducts} description={t.noProductsDesc} />
+                    <EmptyState icon={<BarChart3 />} title={t.noProducts} />
                   ) : (
                     <Table>
                       <TableHeader>
@@ -810,7 +804,7 @@ export function AnalyticsPage() {
                 </Panel>
               </div>
             ) : (
-              <EmptyState icon={<BarChart3 />} title={t.noActivity} description={t.noActivityDesc} />
+              <EmptyState icon={<BarChart3 />} title={t.noActivity} />
             )}
           </div>
         )}

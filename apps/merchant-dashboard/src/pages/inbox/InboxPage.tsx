@@ -53,14 +53,13 @@ const STRINGS = {
     description: "Reply to your customers on WhatsApp.",
     notConnectedTitle: "WhatsApp isn't connected yet",
     notConnectedHint:
-      "Connect your WhatsApp Business number in Settings to start chatting with customers here.",
+      "Connect your WhatsApp Business number in Settings.",
     goConnect: "Connect WhatsApp",
     newMessage: "New message",
     search: "Search name or phone",
     open: "Open",
     closed: "Closed",
     noConversations: "No conversations here",
-    noConversationsHint: "New customer messages will show up here automatically.",
     noResults: "No conversations match your search.",
     selectConversation: "Pick a conversation to read it.",
     unread: "{count} unread",
@@ -109,14 +108,13 @@ const STRINGS = {
     title: "صندوق واتساب",
     description: "رد على عملاءك على واتساب.",
     notConnectedTitle: "واتساب لسه مش مربوط",
-    notConnectedHint: "اربط رقم واتساب بيزنس بتاعك من الإعدادات، وابدأ تكلّم عملاءك من هنا.",
+    notConnectedHint: "اربط رقم واتساب بيزنس بتاعك من الإعدادات.",
     goConnect: "اربط واتساب",
     newMessage: "رسالة جديدة",
     search: "دوّر بالاسم أو الرقم",
     open: "مفتوحة",
     closed: "مقفولة",
     noConversations: "مفيش محادثات هنا",
-    noConversationsHint: "رسايل العملاء الجديدة هتظهر هنا لوحدها.",
     noResults: "مفيش محادثات بالبحث ده.",
     selectConversation: "اختار محادثة عشان تقراها.",
     unread: "{count} مش مقروءة",
@@ -406,7 +404,6 @@ function InboxView() {
             ) : conversations.length === 0 ? (
               <div className="p-6 text-center">
                 <p className="text-sm font-medium text-ink">{search ? t.noResults : t.noConversations}</p>
-                {!search && <p className="mt-1 text-xs text-ink-soft">{t.noConversationsHint}</p>}
               </div>
             ) : (
               <ul>

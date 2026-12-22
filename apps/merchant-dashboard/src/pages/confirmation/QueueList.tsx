@@ -186,7 +186,6 @@ export function QueueList({
           tone="success"
           icon={<IconCelebrate aria-hidden />}
           title={t.emptyPending}
-          description={t.answerNone}
           action={
             <Button variant="outline" asChild className="min-h-11 rounded-full px-5">
               <Link to="/orders">{t.emptyAction}</Link>

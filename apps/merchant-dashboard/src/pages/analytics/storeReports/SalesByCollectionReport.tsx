@@ -37,7 +37,6 @@ const STRINGS = {
     uncollected: "Not in any collection",
     note: "A product in several collections counts in each, so the rows don't add up to the store's total.",
     emptyTitle: "No sales in this period",
-    emptyHint: "Collections appear here once their products are ordered.",
   },
   ar: {
     question: "أي مجموعة تبيع أكثر؟",
@@ -54,7 +53,6 @@ const STRINGS = {
     uncollected: "منتجات بدون مجموعة",
     note: "المنتج الموجود في أكثر من مجموعة يُحتسب في كل منها، فمجموع الصفوف ليس إجمالي المتجر.",
     emptyTitle: "لا توجد مبيعات في هذه الفترة",
-    emptyHint: "تظهر المجموعات هنا فور طلب منتجاتها.",
   },
 } satisfies Messages;
 
@@ -103,7 +101,7 @@ export function SalesByCollectionReport() {
       {(data) => {
         const hasRest = data.uncollected.units > 0 || Number(data.uncollected.revenue) > 0;
         if (data.collections.length === 0 && !hasRest) {
-          return <EmptyState icon={<IconTree aria-hidden />} title={t.emptyTitle} description={t.emptyHint} action={<LongerPeriodButton range={range} />} />;
+          return <EmptyState icon={<IconTree aria-hidden />} title={t.emptyTitle} action={<LongerPeriodButton range={range} />} />;
         }
 
         const money = (minor: string | number) => reportMoney(minor, data.currency);

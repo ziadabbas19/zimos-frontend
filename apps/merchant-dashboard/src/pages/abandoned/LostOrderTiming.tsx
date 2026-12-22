@@ -26,7 +26,7 @@ const STRINGS = {
   en: {
     title: "When does a checkout count as lost?",
     description:
-      "After this long with nothing typed, the checkout moves to Lost orders and your recovery automations start. A shorter time reaches the shopper sooner; a longer one leaves slow typists alone.",
+      "After this long with nothing typed, the checkout moves to Lost orders and your recovery automations start.",
     now: "Right now: after {span} without activity.",
     minutes: "Minutes without activity",
     hint: "Between {min} and {max} minutes. The default is {def}.",
@@ -43,7 +43,7 @@ const STRINGS = {
   ar: {
     title: "متى يُعدّ الطلب مفقودًا؟",
     description:
-      "بعد هذه المدة دون أن يكتب العميل شيئًا، ينتقل الطلب إلى الطلبات المفقودة وتبدأ أتمتة الاسترجاع. المدة الأقصر توصلك إلى العميل أسرع، والأطول تترك من يكتب على مهله دون إزعاج.",
+      "بعد هذه المدة دون أن يكتب العميل شيئًا، ينتقل الطلب إلى الطلبات المفقودة وتبدأ أتمتة الاسترجاع.",
     now: "الآن: بعد {span} بدون نشاط.",
     minutes: "دقائق بدون نشاط",
     hint: "من {min} إلى {max} دقيقة. الافتراضي {def}.",

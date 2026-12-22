@@ -34,7 +34,7 @@ const STRINGS = {
     direct: "Direct or unknown",
     none: "Nothing yet",
     emptyTitle: "No visits in this period",
-    emptyBody: "Share your store link. Visits show up here as soon as someone opens it.",
+    emptyBody: "Share your store link.",
   },
   ar: {
     title: "تحليلات الموقع",
@@ -56,7 +56,7 @@ const STRINGS = {
     direct: "مباشر أو غير معروف",
     none: "لا يوجد بعد",
     emptyTitle: "لا توجد زيارات في هذه الفترة",
-    emptyBody: "شارك رابط متجرك. الزيارات تظهر هنا فور أن يفتحه أحد.",
+    emptyBody: "شارك رابط متجرك.",
   },
 } satisfies Messages;
 

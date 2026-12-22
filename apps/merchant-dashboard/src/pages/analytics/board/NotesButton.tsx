@@ -22,7 +22,7 @@ const STRINGS = {
   en: {
     button: "Notes",
     title: "Notes on the charts",
-    hint: "Write what happened on a day, so a rise or a drop explains itself later. Everyone who opens the analytics sees them.",
+    hint: "What happened on a day. Everyone who opens the analytics sees them.",
     showNotes: "Show the store's notes on the charts",
     showEvents: "Show what changed in the store on the charts",
     what: "What happened",
@@ -53,7 +53,7 @@ const STRINGS = {
   ar: {
     button: "ملاحظات",
     title: "ملاحظات على الرسوم",
-    hint: "اكتب ما حدث في يوم معين، حتى تعرف لاحقًا سبب أي ارتفاع أو انخفاض. يراها كل من يفتح التحليلات.",
+    hint: "ما حدث في يوم معين. يراها كل من يفتح التحليلات.",
     showNotes: "إظهار ملاحظات المتجر على الرسوم",
     showEvents: "إظهار ما تغيّر في المتجر على الرسوم",
     what: "ماذا حدث",
