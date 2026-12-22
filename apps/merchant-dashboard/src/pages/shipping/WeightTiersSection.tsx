@@ -22,6 +22,7 @@ import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { WeightInput } from "@/components/WeightInput";
 import { useToast } from "@/components/Toast";
+import { TABLE_HEAD } from "@/components/tableHead";
 import { useTierLabel } from "./weightTiers";
 
 const MAX_TIERS = 20;
@@ -525,10 +526,10 @@ function PriceGridTable({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[32rem] text-sm">
         <thead>
-          <tr className="text-start text-ink-soft">
-            <th className="px-2 py-2 text-start font-medium">{t.zone}</th>
+          <tr className={TABLE_HEAD}>
+            <th className="px-3 text-start">{t.zone}</th>
             {tiers.map((tier) => (
-              <th key={tier.id} className="px-2 py-2 text-start font-medium whitespace-nowrap">
+              <th key={tier.id} className="px-3 text-start">
                 {tierLabel(tier)}
               </th>
             ))}
@@ -536,15 +537,15 @@ function PriceGridTable({
         </thead>
         <tbody>
           {zones.map((zone) => (
-            <tr key={zone.id} className="border-t border-line">
-              <td className="px-2 py-2 text-ink">
+            <tr key={zone.id} className="border-t border-line hover:bg-primary-soft/35">
+              <td className="px-3 py-2 text-ink">
                 {zone.name}
                 {!zone.isActive && <span className="ms-1 text-xs text-ink-soft">({t.inactive})</span>}
               </td>
               {tiers.map((tier) => {
                 const key = cellKey(zone.id, tier.id);
                 return (
-                  <td key={tier.id} className="px-2 py-2 align-top">
+                  <td key={tier.id} className="px-3 py-2 align-top">
                     <div className="relative">
                       <Input
                         aria-label={`${zone.name} — ${tierLabel(tier)}`}
