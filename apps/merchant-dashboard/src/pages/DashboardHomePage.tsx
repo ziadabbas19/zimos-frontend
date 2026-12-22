@@ -204,13 +204,13 @@ export function DashboardHomePage() {
       </h1>
       {/* A store with no orders yet has steps to take before work that waits or numbers to read. */}
       {starting && <SetupGuideCard className="mt-4" />}
-      {/* In the order a merchant asks: can shoppers buy, what is lost by waiting, is today ordinary, and only then the period. */}
+      {/* In the order a merchant asks: can shoppers buy, how much has sold today, what is lost by waiting, and only then the period. */}
       {analytics && <StoreHealth className="mt-2" />}
-      <NeedsYou className="mt-4" />
+      {analytics && !starting && <Today className="mt-4" />}
+      <NeedsYou className="mt-6" />
       {analytics && !starting && <SoldOutSellers className="mt-3" />}
       {/* Orders whose customer details are hidden until the store renews or tops up. */}
       <LockedOrdersBanner className="mt-6" />
-      {analytics && !starting && <Today className="mt-6" />}
       <QuickActions awaiting={queue.data ?? null} />
 
       <div className="mt-6">

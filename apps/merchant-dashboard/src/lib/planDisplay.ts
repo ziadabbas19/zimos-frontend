@@ -1,5 +1,5 @@
 import type { PlanFeatureKey } from "@store-builder/api-client";
-import type { Messages } from "@/i18n/LocaleContext";
+import { ARABIC_INTL, type Messages } from "@/i18n/LocaleContext";
 
 /**
  * How a plan reads in the dashboard: its feature keys (the backend's
@@ -85,10 +85,10 @@ export function featureLabel(key: PlanFeatureKey, t: PlanText): string {
   return key === "funnels" ? t.funnelsFeature : (t[key as keyof PlanText] ?? key);
 }
 
-/** "14 days" / "١٤ يومًا", with the Arabic number agreeing with its count. */
+/** "14 days" / "14 يومًا", with the Arabic number agreeing with its count. */
 export function formatDays(days: number, locale: "ar" | "en"): string {
   if (locale === "en") return days === 1 ? "1 day" : `${days} days`;
-  const n = new Intl.NumberFormat("ar-EG").format(days);
+  const n = new Intl.NumberFormat(ARABIC_INTL).format(days);
   if (days === 1) return "يوم واحد";
   if (days === 2) return "يومان";
   if (days >= 3 && days <= 10) return `${n} أيام`;

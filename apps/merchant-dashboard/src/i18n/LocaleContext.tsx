@@ -54,8 +54,11 @@ function applyToDocument(locale: Locale) {
   el.dir = dirOf(locale);
 }
 
+/** Arabic words with the digits a merchant reads on prices, receipts and ads: 1,250, not ١٬٢٥٠. */
+export const ARABIC_INTL = "ar-EG-u-nu-latn";
+
 export function intlLocaleOf(locale: Locale): string {
-  return locale === "ar" ? "ar-EG" : "en-US";
+  return locale === "ar" ? ARABIC_INTL : "en-US";
 }
 
 /**

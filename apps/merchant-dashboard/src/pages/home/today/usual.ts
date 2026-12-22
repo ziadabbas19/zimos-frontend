@@ -55,6 +55,12 @@ export type Verdict = "few" | "usual" | "above" | "fewerVisits" | "fewerCheckout
  * A difference inside the ordinary swing of a count (twice its square root) or
  * under a quarter is not news.
  */
+/** Today's change against the usual, in percent, once the usual is a habit worth a figure: null under it. */
+export function againstUsual(today: number, usual: DayNumbers | null, key: keyof DayNumbers): number | null {
+  if (!usual || usual.orders < ENOUGH_ORDERS || usual[key] <= 0) return null;
+  return ((today - usual[key]) / usual[key]) * 100;
+}
+
 export function verdictOf(today: DayNumbers, usual: DayNumbers | null): Verdict {
   if (!usual || usual.orders < ENOUGH_ORDERS) return "few";
   const gap = today.orders - usual.orders;

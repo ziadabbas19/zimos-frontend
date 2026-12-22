@@ -1,5 +1,4 @@
 import { insightsGetOverview } from "@store-builder/api-client";
-import { Card } from "@store-builder/ui";
 import { StatCard } from "@/components/board";
 import { ViewLink } from "@/components/ViewLink";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -8,7 +7,7 @@ import { apiClient } from "@/lib/apiClient";
 import { formatMinorMoney } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { dayNumbers, usualDay, usualWindows, verdictOf, type Verdict } from "./usual";
+import { againstUsual, dayNumbers, usualDay, usualWindows, verdictOf, type Verdict } from "./usual";
 
 const STRINGS = {
   en: {
@@ -76,10 +75,11 @@ export function Today({ className }: { className?: string }) {
   const verdict = verdictOf(today, usual);
   const to = NEXT[verdict];
   const money = (value: number) => formatMinorMoney(value, now.data!.currency);
+  // The sales first and widest: the figure a merchant opens the page for.
   const cells = [
+    { key: "sales", to: "/analytics", show: money },
     { key: "orders", to: "/orders", show: formatCount },
     { key: "visits", to: "/analytics/web", show: formatCount },
-    { key: "sales", to: "/analytics", show: money },
   ] as const;
 
   return (
@@ -88,13 +88,15 @@ export function Today({ className }: { className?: string }) {
         {t.title}
       </h2>
       <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">{t.hint}</p>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cells.map(({ key, to: page, show }) => (
-          // Two to a row on a phone: the sales, the longest figure, take the second.
-          <div key={key} className={key === "sales" ? "max-sm:col-span-2" : undefined}>
+          <div key={key} className={key === "sales" ? "col-span-2" : undefined}>
             <StatCard
+              lead={key === "sales"}
               label={t[key]}
               value={show(today[key])}
+              // No usual worth a figure, no dash either: the sentence under the row says why.
+              change={againstUsual(today[key], usual, key) ?? undefined}
               note={usual ? fmt(t.usually, { value: show(Math.round(usual[key])) }) : undefined}
               to={page}
             />
@@ -102,14 +104,15 @@ export function Today({ className }: { className?: string }) {
         ))}
       </div>
       {!before.loading && (
-        <Card className="mt-3 flex-row flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3" data-verdict={verdict}>
-          <p className="min-w-0 flex-1 text-sm text-ink">{t[verdict]}</p>
+        // A note under the figures, not one more card: it reads them, it is not one.
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-primary-soft px-3.5 py-2.5" data-verdict={verdict}>
+          <p className="min-w-0 flex-1 text-[13px] leading-5 font-medium text-ink">{t[verdict]}</p>
           {to && (
             <ViewLink to={to} className="shrink-0 rounded text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:py-3">
               {t.see}
             </ViewLink>
           )}
-        </Card>
+        </div>
       )}
     </section>
   );
