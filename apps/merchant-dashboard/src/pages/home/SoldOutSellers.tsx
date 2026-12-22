@@ -23,12 +23,11 @@ export function SoldOutSellers({ className }: { className?: string }) {
   const workspaceId = useWorkspaceId();
   const out = useAsync(async () => {
     const filters = { status: "active", stock: "out", limit: 100 } as CatalogProductFilters;
-    // The overview is StoreOverview's own first read: one request for both.
-    const [overview, page] = await Promise.all([
-      insightsGetOverview(apiClient, workspaceId, { ...rangeWindows(HOME_RANGE).current, compare: "previous", funnelId: undefined }),
-      apiClient.listProducts(workspaceId, filters),
-    ]);
+    // The overview is StoreOverview's own first read: one request for both. The stock only for a store that has best sellers.
+    const overview = await insightsGetOverview(apiClient, workspaceId, { ...rangeWindows(HOME_RANGE).current, compare: "previous", funnelId: undefined });
     const best = new Set(overview.topProducts.map((product) => product.productId));
+    if (best.size === 0) return [];
+    const page = await apiClient.listProducts(workspaceId, filters);
     return page.products.filter((product) => best.has(product.id));
   }, [workspaceId]);
   if (!out.data?.length) return null;
