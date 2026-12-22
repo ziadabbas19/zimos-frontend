@@ -24,6 +24,7 @@ import { ProductImage } from "@/components/ProductImage";
 import { LoadMore } from "@/components/LoadMore";
 import { useToast } from "@/components/Toast";
 import { useCatalogLabels } from "./catalogLabels";
+import { ProductKpis } from "./components/ProductKpis";
 import { ProductRemoveDialog } from "./components/ProductRemoveDialog";
 import {
   DuplicateProductButton,
@@ -320,6 +321,8 @@ export function CatalogProductsPage() {
           {t.manageCollections}
         </Link>
       </div>
+
+      <ProductKpis workspaceId={workspaceId} filters={filters.params as CatalogProductFilters} filtersKey={filters.key} />
 
       {/* What shoppers are waiting for and wishing for (lib/features): one slim row, gone when neither has anything to say. */}
       {(STOCK_ALERTS_ENABLED || SHOPPER_ACCOUNTS_ENABLED) && (

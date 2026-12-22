@@ -520,6 +520,25 @@ export async function catalogCountProducts(
   return client.request<{ count: number; asOf: string }>(`${base(workspaceId)}/products/count${filterQuery(filters)}`);
 }
 
+/** The numbers over the product list (GET /catalog/products/summary). `total` is active plus draft. */
+export interface CatalogProductSummary {
+  total: number;
+  active: number;
+  draft: number;
+  archived: number;
+  /** On sale with no variant that can still be sold. */
+  outOfStock: number;
+}
+
+/** The list's search and filters, counted across every status: the status itself is ignored. */
+export async function catalogProductSummary(
+  client: ApiClient,
+  workspaceId: string,
+  filters: CatalogProductFilters = {}
+): Promise<CatalogProductSummary> {
+  return client.request<CatalogProductSummary>(`${base(workspaceId)}/products/summary${filterQuery(filters)}`);
+}
+
 export type CatalogBulkDeleteMode = "archive" | "permanent";
 export type CatalogBulkDeleteSkipReason = "has_orders" | "in_funnel" | "not_found" | "already_archived";
 
