@@ -95,7 +95,7 @@ export function ProductEditPage() {
   const hasActiveVariant = (data?.variants ?? []).some((v) => v.status === "active");
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-6xl space-y-6">
       <PageHeader
         title={data?.name ?? t.product}
         titleMeta={formatProductCode(data?.productCode) ?? undefined}
@@ -105,62 +105,67 @@ export function ProductEditPage() {
 
       <DataState loading={product.loading} error={product.error} onRetry={() => product.refresh()}>
         {data && (
-          <div className="space-y-6">
-            {!hasActiveVariant && (
-              <p
-                role="status"
-                className="rounded-[0.5rem] border border-accent/40 bg-accent-soft px-4 py-3 text-sm font-medium text-accent-dark"
-              >
-                {data.status === "archived" ? t.noActiveVariantArchived : t.noActiveVariant}
-              </p>
-            )}
-            <ProductDetailsForm mode="edit" product={data} onSaved={reload} />
-            <ProductImagesSection
-              mode="edit"
-              productId={data.id}
-              media={(data.media ?? []).filter((m) => !isVideoMedia(m))}
-              keep={(data.media ?? []).filter(isVideoMedia)}
-              onChanged={reload}
-            />
-            <ProductVideoSection productId={data.id} media={data.media ?? []} onChanged={reload} />
-            <VariantsSection
-              productId={data.id}
-              variants={data.variants ?? []}
-              onChanged={reload}
-            />
-            <VariantBulkEditor productId={data.id} variants={data.variants ?? []} onChanged={reload} />
-            {STOCK_LOCATIONS_ENABLED && (
-              <LocationStockSection productId={data.id} stockKey={(data.variants ?? []).map((v) => `${v.id}:${v.stockOnHand}`).join(",")} />
-            )}
-            <OffersSection
-              productId={data.id}
-              offers={data.offers ?? []}
-              variants={data.variants ?? []}
-              onChanged={reload}
-            />
-            <ProductCollectionsSection
-              productId={data.id}
-              memberships={data.collections ?? []}
-              onChanged={reload}
-            />
-            <MenuOptionsSection productId={data.id} />
-            <CustomFieldsSection productId={data.id} fields={data.customFields ?? []} onChanged={reload} />
-            {/* Store features, each only while its switch is on (lib/features). */}
-            {SIZE_CHARTS_ENABLED && <ProductSizeChartNote productId={data.id} collections={data.collections ?? []} />}
-            {PREORDERS_ENABLED && <PreorderSection productId={data.id} />}
-            {PURCHASE_LIMITS_ENABLED && <PurchaseLimitsSection productId={data.id} />}
-            {PRODUCT_SPECS_ENABLED && <ProductSpecsSection productId={data.id} />}
-            {PRODUCT_QUESTIONS_ENABLED && <ProductQuestionsSection productId={data.id} />}
-            <ProductTestSection productId={data.id} variants={data.variants ?? []} media={data.media ?? []} onProductChanged={reload} />
-            {/* The same product, read with the page fields added. */}
-            <ProductOptionsDisplaySection
-              product={data as unknown as CatalogProduct}
-              variants={data.variants ?? []}
-              onChanged={reload}
-            />
-            <ProductPageSettingsSection product={data as unknown as CatalogProduct} onChanged={reload} />
-            <ProductSeoSection product={data} onChanged={reload} />
-            <ProductCmsSection product={data as unknown as CatalogProduct} onChanged={reload} />
+          // Two columns on a wide screen, as a customer's page: the product and how it sells, and beside it where it is listed and the small switches.
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
+            <div className="min-w-0 space-y-6">
+              {!hasActiveVariant && (
+                <p
+                  role="status"
+                  className="rounded-[0.5rem] border border-accent/40 bg-accent-soft px-4 py-3 text-sm font-medium text-accent-dark"
+                >
+                  {data.status === "archived" ? t.noActiveVariantArchived : t.noActiveVariant}
+                </p>
+              )}
+              <ProductDetailsForm mode="edit" product={data} onSaved={reload} />
+              <ProductImagesSection
+                mode="edit"
+                productId={data.id}
+                media={(data.media ?? []).filter((m) => !isVideoMedia(m))}
+                keep={(data.media ?? []).filter(isVideoMedia)}
+                onChanged={reload}
+              />
+              <ProductVideoSection productId={data.id} media={data.media ?? []} onChanged={reload} />
+              <VariantsSection
+                productId={data.id}
+                variants={data.variants ?? []}
+                onChanged={reload}
+              />
+              <VariantBulkEditor productId={data.id} variants={data.variants ?? []} onChanged={reload} />
+              {STOCK_LOCATIONS_ENABLED && (
+                <LocationStockSection productId={data.id} stockKey={(data.variants ?? []).map((v) => `${v.id}:${v.stockOnHand}`).join(",")} />
+              )}
+              <OffersSection
+                productId={data.id}
+                offers={data.offers ?? []}
+                variants={data.variants ?? []}
+                onChanged={reload}
+              />
+              <CustomFieldsSection productId={data.id} fields={data.customFields ?? []} onChanged={reload} />
+              {PRODUCT_SPECS_ENABLED && <ProductSpecsSection productId={data.id} />}
+              {PRODUCT_QUESTIONS_ENABLED && <ProductQuestionsSection productId={data.id} />}
+              <ProductTestSection productId={data.id} variants={data.variants ?? []} media={data.media ?? []} onProductChanged={reload} />
+              {/* The same product, read with the page fields added. */}
+              <ProductOptionsDisplaySection
+                product={data as unknown as CatalogProduct}
+                variants={data.variants ?? []}
+                onChanged={reload}
+              />
+              <ProductPageSettingsSection product={data as unknown as CatalogProduct} onChanged={reload} />
+              <ProductSeoSection product={data} onChanged={reload} />
+              <ProductCmsSection product={data as unknown as CatalogProduct} onChanged={reload} />
+            </div>
+            <div className="min-w-0 space-y-6">
+              <ProductCollectionsSection
+                productId={data.id}
+                memberships={data.collections ?? []}
+                onChanged={reload}
+              />
+              <MenuOptionsSection productId={data.id} />
+              {/* Store features, each only while its switch is on (lib/features). */}
+              {SIZE_CHARTS_ENABLED && <ProductSizeChartNote productId={data.id} collections={data.collections ?? []} />}
+              {PREORDERS_ENABLED && <PreorderSection productId={data.id} />}
+              {PURCHASE_LIMITS_ENABLED && <PurchaseLimitsSection productId={data.id} />}
+            </div>
           </div>
         )}
       </DataState>
