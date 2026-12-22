@@ -9,6 +9,7 @@ import type {
   WebsitePage,
   WebsiteRevision,
 } from "@store-builder/api-client";
+import { websiteLookDraftSave } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
@@ -28,7 +29,8 @@ import {
   type StoreLook,
 } from "../storeLook";
 import { THEME_SETTINGS_MAX_CHARS } from "../storeShell";
-import { useAutosave } from "./useAutosave";
+import { lookDraftOf, withLookDraft } from "./lookDraft";
+import { useAutosave, type SaveState } from "./useAutosave";
 
 /**
  * The editor's document: the website and its pages, the open page's tree with
@@ -41,9 +43,11 @@ import { useAutosave } from "./useAutosave";
  *    through the same PATCH the old Save button made — `draftData` and nothing
  *    else. The rest of the tree (`version`, `globalStyles`) is carried through
  *    verbatim: dropping keys this editor can't edit would destroy template data.
- *  - the LOOK (theme, colours, logo, header, footer, announcement bar) is not
- *    drafted: the workspace PATCH puts it live at once. So it never saves by
- *    itself — `saveLook` runs only when the merchant asks.
+ *  - the LOOK (theme, colours, logo, header, footer, announcement bar) is
+ *    live the moment the workspace PATCH takes it. So it waits as a draft of
+ *    its own on the website (lookDraft.ts), saved by itself like the page, and
+ *    `saveLook` puts it live with the publish. An API without that draft
+ *    (`draftsLook` false) keeps the old way: the merchant saves the look.
  *
  * Undo / redo steps through `{ sections, look }` exactly as before; named
  * styles and the page product stay outside it.
@@ -66,6 +70,12 @@ export type PublishResult =
   | { ok: false; reason: "refused"; problems: PublishProblem[]; error: string | null };
 
 const NO_PAGES: WebsitePage[] = [];
+
+/** The page's draft and the look's, said as one: the worse of the two. */
+function bothStates(page: SaveState, look: SaveState): SaveState {
+  for (const state of ["failed", "saving", "saved"] as const) if (page === state || look === state) return state;
+  return "idle";
+}
 
 /**
  * The pre-publish check's 422 body. Its `details[]` is page-scoped
@@ -95,6 +105,7 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   const site = useAsync(() => apiClient.getWebsite(workspaceId, websiteId), [workspaceId, websiteId]);
   const pages = site.data?.pages ?? NO_PAGES;
   const website = site.data?.website ?? null;
+  const draftsLook = website !== null && website.lookDraft !== undefined;
 
   // Which page is open. Adjusted during render (below) whenever it no longer
   // names a real page — on first load, and after the open page is deleted.
@@ -118,6 +129,8 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [lookError, setLookError] = useState<string | null>(null);
   const [savingLook, setSavingLook] = useState(false);
+  /** The look as its draft was last stored (or opened), as JSON. */
+  const [lookStored, setLookStored] = useState<string>("");
   /** How many times the look was saved in this visit (the first-run steps tick "brand it" on the first). */
   const [lookSaves, setLookSaves] = useState(0);
 
@@ -131,15 +144,18 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   // current selection (and undo history) every time the draft saves.
   const [seededPageId, setSeededPageId] = useState<string | null>(null);
   const [seededLookFor, setSeededLookFor] = useState<string | null>(null);
-  const needLook = currentWorkspace !== null && currentWorkspace.id !== seededLookFor;
+  // Seeded again once the site arrives: its look draft goes over what is live.
+  const lookFor = currentWorkspace ? `${currentWorkspace.id}:${website?.id ?? ""}` : null;
+  const needLook = lookFor !== null && lookFor !== seededLookFor;
   const needPage = page !== null && page.id !== seededPageId;
   if (needLook || needPage) {
     let nextSections = sections;
     let nextLook = look;
     if (needLook) {
-      nextLook = readStoreLook(currentWorkspace);
-      setSeededLookFor(currentWorkspace.id);
-      setLookBaseline(nextLook);
+      nextLook = withLookDraft(currentWorkspace, website?.lookDraft);
+      setSeededLookFor(lookFor);
+      setLookBaseline(readStoreLook(currentWorkspace));
+      setLookStored(JSON.stringify(nextLook));
     }
     if (needPage) {
       const { sections: loaded, ...meta } = normalizeTree(page.draftData);
@@ -156,7 +172,10 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   const sectionsJson = useMemo(() => JSON.stringify(sections), [sections]);
   const metaJson = useMemo(() => JSON.stringify(treeMeta), [treeMeta]);
   const pageDirty = sectionsJson !== baseline || metaJson !== metaBaseline;
+  /** The look differs from the live one. */
   const lookDirty = !sameLook(look, lookBaseline);
+  const lookJson = useMemo(() => JSON.stringify(look), [look]);
+  const lookUnstored = draftsLook && lookJson !== lookStored;
   /** Only the Store look panel's own fields. */
   const appearanceDirty = !sameAppearance(look, lookBaseline);
   /** The announcement bar, header or footer have unsaved changes the preview should show. */
@@ -175,6 +194,9 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     sections,
     treeMeta,
     look,
+    lookJson,
+    lookBaseline,
+    draftsLook,
     sectionsJson,
     metaJson,
     detail: site.data,
@@ -186,12 +208,16 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   // very next "is there anything left to save?" is right without waiting for a render.
   const baselineRef = useRef(baseline);
   const metaBaselineRef = useRef(metaBaseline);
+  const lookStoredRef = useRef(lookStored);
   useEffect(() => {
     live.current = {
       page,
       sections,
       treeMeta,
       look,
+      lookJson,
+      lookBaseline,
+      draftsLook,
       sectionsJson,
       metaJson,
       detail: site.data,
@@ -201,6 +227,7 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     };
     baselineRef.current = baseline;
     metaBaselineRef.current = metaBaseline;
+    lookStoredRef.current = lookStored;
   });
 
   const setSiteData = site.setData;
@@ -262,11 +289,44 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     save: savePage,
     scope: seededPageId,
   });
-  const flush = autosave.flush;
+
+  const isLookUnstored = useCallback(() => live.current.draftsLook && live.current.lookJson !== lookStoredRef.current, []);
+
+  /** Keeps the look as it is now with the site; back to the live look, the draft is emptied. */
+  const storeLookDraft = useCallback(async (): Promise<boolean> => {
+    const { look: storing, lookJson: json, lookBaseline: base } = live.current;
+    try {
+      const saved = await websiteLookDraftSave(apiClient, workspaceId, websiteId, sameLook(storing, base) ? null : lookDraftOf(storing, base));
+      patchSite((detail) => ({ ...detail, website: { ...detail.website, lookDraft: saved.lookDraft ?? null } }));
+      lookStoredRef.current = json;
+      setLookStored(json);
+      setLookError(null);
+      return true;
+    } catch (err) {
+      setLookError(getErrorMessage(err));
+      return false;
+    }
+  }, [workspaceId, websiteId, patchSite]);
+
+  const lookAutosave = useAutosave({
+    signature: lookJson,
+    dirty: lookUnstored,
+    isDirty: isLookUnstored,
+    save: storeLookDraft,
+    scope: draftsLook ? websiteId : null,
+  });
+
+  const flushPage = autosave.flush;
+  const flushLook = lookAutosave.flush;
+  const flush = useCallback(async (): Promise<boolean> => {
+    const [page, look] = await Promise.all([flushPage(), flushLook()]);
+    return page && look;
+  }, [flushPage, flushLook]);
 
   /**
    * Saves the look to the workspace. It goes LIVE with this call — which is
-   * why nothing calls it but the merchant's own "save the look".
+   * why nothing calls it but the publish and, on an API that keeps no look
+   * draft, the merchant's own "save the look".
    */
   const saveLook = useCallback(async (): Promise<boolean> => {
     const now = live.current;
@@ -283,6 +343,12 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
       await now.saveThemeSettings((current) => lookToWorkspacePatch(current, saving));
       setLookBaseline(saving);
       setLookSaves((n) => n + 1);
+      if (now.draftsLook) {
+        // Live now, so nothing waits. A draft left behind by a failure here says the same as the store.
+        await websiteLookDraftSave(apiClient, workspaceId, websiteId, null).catch(() => undefined);
+        patchSite((detail) => ({ ...detail, website: { ...detail.website, lookDraft: null } }));
+        setLookStored(now.lookJson);
+      }
       return true;
     } catch (err) {
       setLookError(getErrorMessage(err));
@@ -290,7 +356,7 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     } finally {
       setSavingLook(false);
     }
-  }, []);
+  }, [workspaceId, websiteId, patchSite]);
 
   /** One tree edit; pass a `key` to fold a burst (typing in one section) into one undo step. */
   const setSections = useCallback(
@@ -419,7 +485,8 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
       // "what changed since the last publish" is right without a reload.
       patchSite((detail) => ({
         ...detail,
-        website: published,
+        // Not every API sends the look's draft back with the publish: what is known of it stays.
+        website: { ...detail.website, ...published },
         publishedRevision: revision,
         pages: detail.pages.map((p) => ({ ...p, publishedData: p.draftData, isLive: true })),
       }));
@@ -461,12 +528,16 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
 
     pageDirty,
     lookDirty,
+    /** The look waits as a draft and goes live with the publish; false: the merchant saves it. */
+    draftsLook,
+    /** Something would be lost by leaving now. */
+    unsaved: pageDirty || (draftsLook ? lookUnstored : lookDirty),
     appearanceDirty,
     shellDirty,
     settingsUsage,
 
-    saveState: autosave.state,
-    saveError,
+    saveState: draftsLook ? bothStates(autosave.state, lookAutosave.state) : autosave.state,
+    saveError: saveError ?? (draftsLook ? lookError : null),
     flush,
     saveLook,
     savingLook,

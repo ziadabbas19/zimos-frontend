@@ -26,17 +26,27 @@ function setup(over: Partial<EditorDocument>) {
 }
 
 describe("publishing from the editor", () => {
-  it("saves the look first, so the store matches the preview", async () => {
+  it("puts the look live after the pages, so a refused publish changes nothing", async () => {
     const { calls, result } = setup({});
     await act(() => result.current.publishNow());
-    expect(calls).toEqual(["look", "publish"]);
+    expect(calls).toEqual(["publish", "look"]);
+    const refused = setup({ publish: vi.fn().mockResolvedValue({ ok: false, reason: "refused", problems: [], error: "No" }) });
+    await act(() => refused.result.current.publishNow());
+    expect(refused.doc.saveLook).not.toHaveBeenCalled();
   });
 
-  it("publishes nothing when the look can't be saved, and says so", async () => {
+  it("says so when the pages went live and the look did not", async () => {
     const { doc, result } = setup({ saveLook: vi.fn().mockResolvedValue(false) });
     await act(() => result.current.publishNow());
-    expect(doc.publish).not.toHaveBeenCalled();
-    expect(result.current.error).toMatch(/couldn't save your look/);
+    expect(doc.publish).toHaveBeenCalledTimes(1);
+    expect(result.current.error).toMatch(/look changes aren't yet/);
+  });
+
+  it("publishes nothing when the look is too large to be saved", async () => {
+    const { calls, result } = setup({ settingsUsage: 1.2 });
+    await act(() => result.current.publishNow());
+    expect(calls).toEqual([]);
+    expect(result.current.error).toBeTruthy();
   });
 
   it("does not touch a look that has not changed", async () => {
