@@ -22,7 +22,7 @@ import { usePushConfig } from "@/lib/push/usePush";
 const STRINGS = {
   en: {
     title: "My notifications",
-    description: "Choose what you are told about in this store and where. These choices are yours alone — each teammate sets their own.",
+    description: "What you are told about in this store, and where. Each teammate sets their own.",
     type: "Notify me about",
     inApp: "In the dashboard",
     email: "By email",
@@ -37,7 +37,7 @@ const STRINGS = {
   },
   ar: {
     title: "إشعاراتي",
-    description: "اختر ما تريد أن يصلك في هذا المتجر وأين. هذه الاختيارات تخصك وحدك، ولكل عضو في الفريق اختياراته.",
+    description: "ما يصلك من هذا المتجر، وأين. لكل عضو في الفريق اختياراته.",
     type: "أبلغني عن",
     inApp: "داخل لوحة التحكم",
     email: "بالبريد الإلكتروني",

@@ -1,4 +1,3 @@
-import { Alert } from "@store-builder/ui";
 import { resolveStoreSeo, storeDesignSaveSeo, type StoreSeoSettings } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -14,7 +13,6 @@ import { useSettingsEditor } from "./useSettingsEditor";
 const STRINGS = {
   en: {
     title: "Search engines",
-    description: "How your store appears in Google and when a link to it is shared.",
     titleTemplate: "Page title template",
     titleTemplateHint: "%s is replaced by each page's own title, for example: %s | My store. Leave empty for the default.",
     titleTemplateError: "The template must contain %s.",
@@ -26,12 +24,11 @@ const STRINGS = {
     verificationHint: "Only the code inside content=\"…\" of the meta tag Google gives you.",
     preview: "Search result preview",
     samplePage: "Product name",
-    auto: "sitemap.xml and robots.txt are generated for your store automatically, and each product page carries Product data for Google.",
+    auto: "sitemap.xml and robots.txt are made for your store automatically, and each product page carries Product data for Google.",
     saved: "SEO settings saved.",
   },
   ar: {
     title: "محركات البحث",
-    description: "كيف يظهر متجرك في جوجل وعند مشاركة رابط له.",
     titleTemplate: "قالب عنوان الصفحة",
     titleTemplateHint: "يُستبدل %s بعنوان كل صفحة، مثال: %s | متجري. اتركه فارغًا للقالب الافتراضي.",
     titleTemplateError: "يجب أن يحتوي القالب على %s.",
@@ -68,9 +65,7 @@ export function SeoTab() {
     <DataState loading={!editor.ready} error={null}>
       <div className="space-y-5">
         <ReadOnlyNotice editable={editable} />
-        <Alert>{t.auto}</Alert>
-
-        <Section title={t.title} description={t.description} searchAnchor="seo-meta">
+        <Section title={t.title} description={t.auto} searchAnchor="seo-meta">
           <div className="space-y-4">
             <TextField
               label={t.titleTemplate}

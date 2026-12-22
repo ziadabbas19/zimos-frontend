@@ -112,7 +112,7 @@ const STRINGS = {
     summaryValue: "{label}: {value}",
     notSet: "not set",
     connectConflict:
-      "{name} was connected from another tab or by a teammate at the same moment, so this save didn't go through. The card now shows that connection. Check it, then save again if you need to.",
+      "{name} was connected from another tab or by a teammate, so this save didn't go through. Check the connection shown, then save again if needed.",
     webhookAccount:
       "For automatic status updates, paste this address into the webhook settings of your {name} dashboard:",
     webhookPolling: "We check {name} for status updates regularly. You can also press Sync on a shipment at any time.",
@@ -128,10 +128,10 @@ const STRINGS = {
     envSandbox: "Sandbox (test shipments only)",
     environmentHint: "The sandbox only creates test shipments and never delivers them. Use Production for real orders.",
     sandboxNotAllowed:
-      "The {name} sandbox only creates test shipments, so it's available to test stores only. A production {name} account is required: choose Production and enter your production {name} details.",
+      "The {name} sandbox is for test stores only. Choose Production and enter your production {name} details.",
     unverifiedTitle: "Customer code and password not checked yet",
     unverifiedNote:
-      "The {name} connection is saved, but {name} didn't let us check the customer code and password yet. They'll be checked on your first booking; if that booking is refused, replace them here.",
+      "The connection is saved. They'll be checked on your first booking; if that booking is refused, replace them here.",
     locationListTitle: "Addresses are typed by hand",
     locationListNote:
       "{name} hasn't enabled the location list for this account, so the governorate, city and area are typed by hand when booking. The pickup address was saved without being checked against {name}'s names.",
@@ -204,7 +204,7 @@ const STRINGS = {
     summaryValue: "{label}: {value}",
     notSet: "غير محدد",
     connectConflict:
-      "تم ربط {name} من تبويب آخر أو بواسطة زميل في نفس اللحظة، لذلك لم يُحفظ هذا الطلب. البطاقة تعرض الآن ذلك الربط. راجعه، ثم احفظ مرة أخرى إذا احتجت.",
+      "تم ربط {name} من تبويب آخر أو بواسطة زميل، لذلك لم يُحفظ هذا الطلب. راجع الربط المعروض، ثم احفظ مرة أخرى إذا احتجت.",
     webhookAccount: "لتصلك تحديثات الحالة تلقائيًا، الصق هذا العنوان في إعدادات الإشعارات (webhook) في لوحة تحكم {name}:",
     webhookPolling: "نراجع حالة الشحنات مع {name} بانتظام. ويمكنك أيضًا الضغط على مزامنة في أي شحنة.",
     webhookNone: "{name} لا ترسل تحديثات الحالة. اضغط مزامنة في الشحنة لجلب آخر حالة لها.",
@@ -219,10 +219,10 @@ const STRINGS = {
     envSandbox: "التجربة (شحنات تجريبية فقط)",
     environmentHint: "بيئة التجربة تنشئ شحنات تجريبية فقط ولا توصّلها أبدًا. استخدم الإنتاج للأوردرات الحقيقية.",
     sandboxNotAllowed:
-      "بيئة التجربة (Sandbox) لدى {name} تنشئ شحنات تجريبية فقط، لذلك هي متاحة لمتاجر الاختبار فقط. يلزم حساب إنتاج (Production) لدى {name}: اختر الإنتاج وأدخل بيانات حسابك الفعلي لدى {name}.",
+      "بيئة التجربة (Sandbox) لدى {name} لمتاجر الاختبار فقط. اختر الإنتاج (Production) وأدخل بيانات حسابك الفعلي لدى {name}.",
     unverifiedTitle: "لم يتم التحقق من كود العميل وكلمة المرور بعد",
     unverifiedNote:
-      "تم حفظ ربط {name}، لكن {name} لم تسمح لنا بالتحقق من كود العميل وكلمة المرور بعد. سيتم التحقق منهما عند حجز أول شحنة؛ وإذا رُفض الحجز، غيّرهما من هنا.",
+      "تم حفظ الربط. سيتم التحقق منهما عند حجز أول شحنة؛ وإذا رُفض الحجز، غيّرهما من هنا.",
     locationListTitle: "العناوين تُكتب يدويًا",
     locationListNote:
       "لم تفعّل {name} قائمة المواقع لهذا الحساب، لذلك تُكتب المحافظة والمدينة والمنطقة يدويًا عند الحجز. وحُفظ عنوان الاستلام دون مراجعته على أسماء {name}.",

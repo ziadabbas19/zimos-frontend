@@ -30,8 +30,7 @@ import { PaneSkeleton, SettingsCard } from "./sections/SettingsCard";
 const STRINGS = {
   en: {
     title: "Holiday mode",
-    description:
-      "Closing for a few days? Pause orders, or keep taking them and tell customers when they ship. Orders you enter yourself in the dashboard are never stopped.",
+    description: "Orders you enter yourself in the dashboard are never stopped.",
     toggle: "Turn on holiday mode",
     hintOff: "Off: the store takes orders as usual.",
     hintOn: "The store shows a holiday banner on every page.",
@@ -66,7 +65,7 @@ const STRINGS = {
   },
   ar: {
     title: "وضع الإجازة",
-    description: "ستغلق لبضعة أيام؟ أوقف الطلبات، أو واصل استقبالها وأخبر العميل بموعد شحنها. الطلبات التي تسجّلها بنفسك من لوحة التحكم لا تتوقف.",
+    description: "الطلبات التي تسجّلها بنفسك من لوحة التحكم لا تتوقف.",
     toggle: "تفعيل وضع الإجازة",
     hintOff: "متوقف: يستقبل المتجر الطلبات كالمعتاد.",
     hintOn: "يعرض المتجر شريط الإجازة في كل الصفحات.",

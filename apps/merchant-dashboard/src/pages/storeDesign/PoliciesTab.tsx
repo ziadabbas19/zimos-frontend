@@ -25,8 +25,7 @@ import { useSettingsEditor } from "./useSettingsEditor";
 
 const STRINGS = {
   en: {
-    intro:
-      "Written once, linked from the store footer, every funnel and the checkout. Shipping, returns and privacy policies are required for TikTok ads.",
+    intro: "Shipping, returns and privacy policies are required for TikTok ads.",
     variables: "You can use {{store.name}}, {{store.address}}, {{store.email}} and {{store.phone}} — they are filled in from Store information.",
     disclaimer: "Templates are general, not legal advice; review them before publishing.",
     basedOn: "Templates follow your payment options:",
@@ -57,8 +56,7 @@ const STRINGS = {
     saved: "Policies saved.",
   },
   ar: {
-    intro:
-      "تُكتب مرة واحدة وتظهر في فوتر المتجر وكل مسارات البيع وصفحة إتمام الطلب. سياسات الشحن والاسترجاع والخصوصية مطلوبة لإعلانات تيك توك.",
+    intro: "سياسات الشحن والاسترجاع والخصوصية مطلوبة لإعلانات تيك توك.",
     variables: "يمكنك استخدام {{store.name}} و {{store.address}} و {{store.email}} و {{store.phone}} — تُملأ من بيانات المتجر.",
     disclaimer: "القوالب عامة وليست استشارة قانونية؛ راجعها قبل النشر.",
     basedOn: "تتبع القوالب طرق الدفع في متجرك:",

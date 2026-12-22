@@ -15,7 +15,7 @@ import { SUPPORT_CATEGORIES, useSupportLabels } from "./supportLabels";
 const STRINGS = {
   en: {
     title: "New ticket",
-    description: "Tell the Zimos team what you need. We reply here, in the ticket.",
+    description: "We reply here, in the ticket.",
     subject: "Subject",
     subjectPlaceholder: "What do you need help with?",
     category: "Topic",
@@ -24,12 +24,12 @@ const STRINGS = {
     send: "Send",
     sending: "Sending…",
     cancel: "Cancel",
-    subjectTooShort: "Write a subject of at least {n} letters, so we know what it is about.",
+    subjectTooShort: "Write a subject of at least {n} letters.",
     messageRequired: "Write what you need help with.",
   },
   ar: {
     title: "تذكرة جديدة",
-    description: "أخبر فريق زيموس بما تحتاجه. سنرد عليك هنا في التذكرة.",
+    description: "سنرد عليك هنا في التذكرة.",
     subject: "الموضوع",
     subjectPlaceholder: "بماذا تحتاج المساعدة؟",
     category: "النوع",
@@ -38,7 +38,7 @@ const STRINGS = {
     send: "إرسال",
     sending: "جارٍ الإرسال…",
     cancel: "إلغاء",
-    subjectTooShort: "اكتب موضوعًا من {n} أحرف على الأقل، لنعرف ما يدور حوله.",
+    subjectTooShort: "اكتب موضوعًا من {n} أحرف على الأقل.",
     messageRequired: "اكتب ما تحتاج المساعدة فيه.",
   },
 } satisfies Messages;

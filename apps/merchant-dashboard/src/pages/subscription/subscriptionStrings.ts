@@ -4,7 +4,6 @@ import type { Messages } from "@/i18n/LocaleContext";
 export const SUBSCRIPTION_STRINGS = {
   en: {
     title: "My Plan",
-    description: "Your Zimos plan, how much of it you use, and its invoices.",
     tabsLabel: "My Plan sections",
     plansTab: "Plans",
     usageTab: "Usage",
@@ -105,7 +104,6 @@ export const SUBSCRIPTION_STRINGS = {
   },
   ar: {
     title: "خطتي",
-    description: "خطتك في Zimos، ومقدار استخدامك لها، وفواتيرها.",
     tabsLabel: "أقسام خطتي",
     plansTab: "الخطط",
     usageTab: "الاستخدام",

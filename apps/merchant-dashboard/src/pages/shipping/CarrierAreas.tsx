@@ -17,13 +17,14 @@ import { FilterTabs } from "@/components/FilterTabs";
 import { Modal } from "@/components/Modal";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
+import { HelpMark } from "@/components/HelpMark";
 import { placeName } from "./carriers";
 import { CourierPlacePicker } from "./CourierPlacePicker";
 
 const STRINGS = {
   en: {
     title: "Delivery areas",
-    hint: "Where each governorate and city is on {name}'s own list. Orders from a matched area are booked without asking you.",
+    hint: "Each governorate and city matched to a place on {name}'s list. Orders from a matched area are booked without asking you.",
     review: "Review areas",
     dialogTitle: "{name} delivery areas",
     dialogHint:
@@ -50,7 +51,7 @@ const STRINGS = {
   },
   ar: {
     title: "مناطق التوصيل",
-    hint: "مكان كل محافظة ومدينة في قائمة {name}. الأوردرات من منطقة مربوطة تُحجز بدون أن نسألك.",
+    hint: "كل محافظة ومدينة مربوطة بمكان في قائمة {name}. الأوردرات من منطقة مربوطة تُحجز بدون أن نسألك.",
     review: "مراجعة المناطق",
     dialogTitle: "مناطق التوصيل مع {name}",
     dialogHint:
@@ -96,8 +97,10 @@ export function CarrierAreas({
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-ink">{t.title}</p>
-        <p className="text-sm text-ink-soft">{fmt(t.hint, { name })}</p>
+        <div className="flex items-center gap-1.5">
+          <p className="min-w-0 text-sm font-semibold text-ink">{t.title}</p>
+          <HelpMark>{fmt(t.hint, { name })}</HelpMark>
+        </div>
       </div>
       <Button
         type="button"

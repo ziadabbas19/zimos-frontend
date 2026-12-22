@@ -16,7 +16,7 @@ const STRINGS = {
   en: {
     title: "Store app",
     description:
-      "Let shoppers add your store to their phone's home screen and open it like an app. Your store shows an “Install the app” button where the phone allows it.",
+      "Shoppers can add your store to their phone's home screen and open it like an app. The store shows an “Install the app” button where the phone allows it.",
     enabled: "Offer the store as an app",
     name: "App name",
     namePlaceholder: "Your store's name",
@@ -32,7 +32,7 @@ const STRINGS = {
   },
   ar: {
     title: "تطبيق المتجر",
-    description: "خلّي عملاءك يضيفوا متجرك للشاشة الرئيسية في موبايلهم ويفتحوه زي التطبيق. متجرك يعرض زر «ثبّت التطبيق» لما الموبايل يسمح.",
+    description: "عملاءك يقدروا يضيفوا متجرك للشاشة الرئيسية في موبايلهم ويفتحوه زي التطبيق. المتجر يعرض زر «ثبّت التطبيق» لما الموبايل يسمح.",
     enabled: "اعرض المتجر كتطبيق",
     name: "اسم التطبيق",
     namePlaceholder: "اسم متجرك",

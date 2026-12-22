@@ -19,13 +19,11 @@ import { useSettingsEditor } from "./useSettingsEditor";
 const STRINGS = {
   en: {
     title: "Thank-you page",
-    description: "What the shopper sees right after placing an order.",
     enabled: "Use my own thank-you content",
     enabledHint: "When off, the store shows its built-in thank-you page.",
     content: "Message",
     contentHint: "Plain text, one paragraph per line. {{order_number}} and {{customer_name}} are filled in for each order.",
     backHome: "Back-to-store button",
-    backHomeHint: "Let the shopper return to the store from the thank-you page.",
     collection: "Show products from a collection",
     collectionHint: "Up to four products shown under the order summary.",
     none: "Don't show products",
@@ -36,13 +34,11 @@ const STRINGS = {
   },
   ar: {
     title: "صفحة الشكر",
-    description: "ما يراه المشتري بعد تسجيل الطلب مباشرة.",
     enabled: "استخدام محتوى شكر خاص بي",
     enabledHint: "عند الإيقاف يعرض المتجر صفحة الشكر الافتراضية.",
     content: "الرسالة",
     contentHint: "نص عادي، فقرة في كل سطر. يتم استبدال {{order_number}} و {{customer_name}} لكل طلب.",
     backHome: "زر العودة للمتجر",
-    backHomeHint: "يسمح للمشتري بالعودة للمتجر من صفحة الشكر.",
     collection: "عرض منتجات من تصنيف",
     collectionHint: "حتى أربعة منتجات تظهر تحت ملخص الطلب.",
     none: "بدون منتجات",
@@ -74,7 +70,7 @@ export function ThankYouTab() {
       <div className="space-y-5">
         <ReadOnlyNotice editable={editable} />
 
-        <Section title={t.title} description={t.description}>
+        <Section title={t.title}>
           <div className="space-y-4">
             <ToggleRow
               label={t.enabled}
@@ -99,7 +95,6 @@ export function ThankYouTab() {
 
             <ToggleRow
               label={t.backHome}
-              hint={t.backHomeHint}
               checked={draft.show_back_home_button}
               disabled={locked || !draft.enabled}
               onChange={(v) => setDraft((prev) => ({ ...prev, show_back_home_button: v }))}

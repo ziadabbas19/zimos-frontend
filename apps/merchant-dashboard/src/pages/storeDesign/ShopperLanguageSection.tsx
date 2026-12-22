@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Section } from "@/components/Section";
 import { Segmented } from "@/components/Segmented";
 import { useToast } from "@/components/Toast";
@@ -16,14 +17,14 @@ const STRINGS = {
     ar: "Arabic",
     en: "English",
     button: "Show the language button",
-    buttonHint: "A button in your store's header and phone menu that switches between Arabic and English.",
+    buttonHint: "In your store's header and phone menu.",
     ownHeader: "Your store's current header has its own switch: website editor → Header.",
     looksIn: "Store looks",
-    looksInHint: "Light or dark. A shopper's own choice wins while the button shows.",
+    looksInHint: "A shopper's own choice wins while the button shows.",
     light: "Light",
     dark: "Dark",
     modeButton: "Show the light/dark button",
-    modeButtonHint: "A button beside the language one that switches your store between light and dark.",
+    modeButtonHint: "Beside the language button.",
     ownMode: "Your store's current header has its own light/dark switch.",
     darkAlready: "Your store's template is dark already, so it has no light look to switch to.",
     saved: "Saved.",
@@ -36,14 +37,14 @@ const STRINGS = {
     ar: "العربية",
     en: "الإنجليزية",
     button: "إظهار زر اللغة",
-    buttonHint: "زر في رأس متجرك وقائمة الجوال للتبديل بين العربية والإنجليزية.",
+    buttonHint: "في رأس متجرك وقائمة الجوال.",
     ownHeader: "رأس متجرك الحالي له زر خاص به: محرر الموقع ← الرأس.",
     looksIn: "مظهر المتجر",
-    looksInHint: "فاتح أو داكن. اختيار المشتري نفسه يتقدّم على هذا ما دام الزر ظاهرًا.",
+    looksInHint: "اختيار المشتري نفسه يتقدّم على هذا ما دام الزر ظاهرًا.",
     light: "فاتح",
     dark: "داكن",
     modeButton: "إظهار زر الفاتح/الداكن",
-    modeButtonHint: "زر بجانب زر اللغة يبدّل متجرك بين الفاتح والداكن.",
+    modeButtonHint: "بجانب زر اللغة.",
     ownMode: "رأس متجرك الحالي له زر فاتح/داكن خاص به.",
     darkAlready: "قالب متجرك داكن أصلًا، فليس له مظهر فاتح يُبدَّل إليه.",
     saved: "تم الحفظ.",
@@ -137,8 +138,10 @@ export function ShopperLanguageSection() {
       <div className="divide-y divide-line" data-slot="shopper-language">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-ink">{t.opensIn}</p>
-            <p className="mt-0.5 text-xs text-ink-soft">{t.opensInHint}</p>
+            <div className="flex items-center gap-1.5">
+              <p className="text-sm font-medium text-ink">{t.opensIn}</p>
+              <HelpMark>{t.opensInHint}</HelpMark>
+            </div>
           </div>
           <Segmented
             size="sm"
@@ -168,8 +171,11 @@ export function ShopperLanguageSection() {
         </label>
         <div className="flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-ink">{t.looksIn}</p>
-            <p className="mt-0.5 text-xs text-ink-soft">{darkAlready ? t.darkAlready : t.looksInHint}</p>
+            <div className="flex items-center gap-1.5">
+              <p className="text-sm font-medium text-ink">{t.looksIn}</p>
+              {!darkAlready && <HelpMark>{t.looksInHint}</HelpMark>}
+            </div>
+            {darkAlready && <p className="mt-0.5 text-xs text-ink-soft">{t.darkAlready}</p>}
           </div>
           {!darkAlready && (
             <Segmented

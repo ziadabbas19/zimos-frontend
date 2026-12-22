@@ -33,7 +33,7 @@ const STRINGS = {
   en: {
     title: "Summary reports by email",
     description:
-      "An email with your store's numbers against the period before — sales, orders, average order, confirmation and delivery rates, new customers, lost orders, net profit — and the top 5 products.",
+      "Your store's numbers against the period before: sales, orders, average order, confirmation and delivery rates, new customers, lost orders, net profit, and the top 5 products.",
     daily: "Daily report",
     dailyHint: "Covers yesterday.",
     weekly: "Weekly report",
@@ -69,7 +69,7 @@ const STRINGS = {
   ar: {
     title: "تقارير ملخّصة بالبريد الإلكتروني",
     description:
-      "بريد إلكتروني بأرقام متجرك مقارنةً بالفترة السابقة: المبيعات، الطلبات، متوسط الطلب، نسبة التأكيد والتسليم، العملاء الجدد، الطلبات الضائعة، صافي الربح، وأعلى ٥ منتجات.",
+      "أرقام متجرك مقارنةً بالفترة السابقة: المبيعات، الطلبات، متوسط الطلب، نسبة التأكيد والتسليم، العملاء الجدد، الطلبات الضائعة، صافي الربح، وأعلى ٥ منتجات.",
     daily: "تقرير يومي",
     dailyHint: "يغطي يوم أمس.",
     weekly: "تقرير أسبوعي",

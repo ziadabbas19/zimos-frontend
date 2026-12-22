@@ -7,7 +7,7 @@ import { useT, type Messages } from "@/i18n/LocaleContext";
 const STRINGS = {
   en: {
     title: "Live preview",
-    hint: "Your store as shoppers see it. Save, then refresh to see the change.",
+    hint: "Save, then refresh to see a change.",
     phone: "Phone",
     desktop: "Desktop",
     refresh: "Refresh the preview",
@@ -16,7 +16,7 @@ const STRINGS = {
   },
   ar: {
     title: "معاينة حيّة",
-    hint: "متجرك كما يراه المشتري. احفظ ثم اضغط تحديث لترى التغيير.",
+    hint: "احفظ ثم اضغط تحديث لترى التغيير.",
     phone: "موبايل",
     desktop: "ديسكتوب",
     refresh: "تحديث المعاينة",

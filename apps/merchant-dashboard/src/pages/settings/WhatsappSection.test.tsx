@@ -46,7 +46,7 @@ describe("WhatsappSection: the App Secret", () => {
     await fillRequired(user);
     const connect = screen.getByRole("button", { name: "Connect" });
     expect(connect).toBeDisabled();
-    expect(screen.getByText(/without it we refuse them all — no customer reply or Confirm \/ Cancel tap would reach you/)).toBeInTheDocument();
+    expect(screen.getByText(/without it no customer reply or Confirm \/ Cancel tap reaches you/)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/^App Secret/), "meta-app-secret-for-tests");
     expect(connect).toBeEnabled();

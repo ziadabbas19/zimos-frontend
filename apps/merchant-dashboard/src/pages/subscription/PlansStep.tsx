@@ -11,12 +11,12 @@ import { PlansTab } from "./PlansTab";
 const STRINGS = {
   en: {
     title: "Choose your plan",
-    body: "This is what each plan includes. Pick one now, or explore your dashboard first and subscribe any time from My Plan.",
+    body: "Pick one now, or subscribe any time later from My Plan.",
     explore: "Explore first, decide later",
   },
   ar: {
     title: "اختر خطتك",
-    body: "هذا ما تشمله كل خطة. اختر خطة الآن، أو استكشف لوحة التحكم أولا واشترك في أي وقت من صفحة خطتي.",
+    body: "اختر خطة الآن، أو اشترك في أي وقت لاحقا من صفحة خطتي.",
     explore: "استكشف أولا وقرر لاحقا",
   },
 } satisfies Messages;

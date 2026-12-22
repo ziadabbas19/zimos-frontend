@@ -13,7 +13,7 @@ export const SETTLEMENT_STRINGS = {
     importStatement: "Import a courier statement",
     importHint: "Match the courier's CSV file to your orders",
     refresh: "Refresh",
-    refreshHint: "Ask again for what couriers hold and the settlements",
+    refreshHint: "Reload what couriers hold and the settlements",
 
     kpiDue: "Due from couriers",
     kpiDueHint: "For {orders} delivered and not settled",

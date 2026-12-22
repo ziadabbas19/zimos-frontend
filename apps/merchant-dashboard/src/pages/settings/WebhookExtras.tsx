@@ -19,6 +19,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Select } from "@/components/Select";
 import { FilterTabs } from "@/components/FilterTabs";
+import { HelpMark } from "@/components/HelpMark";
 import { DataState } from "@/components/DataState";
 import { LoadMore } from "@/components/LoadMore";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -242,8 +243,10 @@ export function WebhookDeliveryLog() {
     <div className="mt-8" data-search-anchor="webhook-deliveries">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-medium text-ink">{t.logTitle}</h3>
-          <p className="text-sm text-ink-soft">{t.logHint}</p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-medium text-ink">{t.logTitle}</h3>
+            <HelpMark>{t.logHint}</HelpMark>
+          </div>
         </div>
         <FilterTabs
           label={t.filterLabel}

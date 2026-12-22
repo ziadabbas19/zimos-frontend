@@ -21,8 +21,6 @@ import { STACK, SettingsSkeleton } from "./sections/parts";
 const STRINGS = {
   en: {
     title: "Customer accounts",
-    description:
-      "Customers sign in to your store with a code we send them, with no password, to see their orders, keep their addresses and order again in one tap.",
     enabled: "Let customers sign in to see their orders",
     enabledHint: "Off: the store shows no “Sign in” link and nobody can sign in.",
     channels: "How customers sign in",
@@ -39,8 +37,6 @@ const STRINGS = {
   },
   ar: {
     title: "حسابات العملاء",
-    description:
-      "يسجّل العميل الدخول إلى متجرك برمز نرسله إليه، دون كلمة مرور، ليرى طلباته ويحفظ عناوينه ويعيد الطلب بضغطة واحدة.",
     enabled: "السماح للعملاء بتسجيل الدخول لرؤية طلباتهم",
     enabledHint: "عند الإيقاف: لا يظهر في المتجر رابط «تسجيل الدخول» ولا يستطيع أحد الدخول.",
     channels: "طريقة تسجيل دخول العميل",
@@ -113,7 +109,7 @@ export function CustomerAccountsTab() {
     <DataState loading={loaded.loading && !loaded.data} error={loaded.error} onRetry={() => void loaded.refresh()} skeleton={<SettingsSkeleton />}>
       {/* Its own column: the save bar stays with this form. */}
       <div className={STACK}>
-        <SettingsGroup description={t.description}>
+        <SettingsGroup>
           <SettingsSwitch
             label={t.enabled}
             hint={t.enabledHint}

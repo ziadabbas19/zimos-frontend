@@ -13,13 +13,13 @@ const STRINGS = {
   en: {
     fill: "Fill the English from the template",
     filling: "Filling the English…",
-    hint: "Fills the English of every text your template wrote that is still empty here — pages, header and footer, products and collections. Nothing you translated is changed.",
+    hint: "Fills only the English still empty here. Nothing you translated is changed.",
     done: "{filled} texts filled from the template. {left} have no English in the template.",
   },
   ar: {
     fill: "املأ الإنجليزية من القالب",
     filling: "جارٍ ملء الإنجليزية…",
-    hint: "يملأ الإنجليزية لكل نص كتبه قالبك وما زال فارغًا هنا: الصفحات والرأس والتذييل والمنتجات والتصنيفات. لا يُغيَّر شيء ترجمته أنت.",
+    hint: "يملأ الإنجليزية الفارغة هنا فقط. لا يُغيَّر شيء ترجمته أنت.",
     done: "تم ملء {filled} نصًا من القالب. {left} نصًا ليس له إنجليزية في القالب.",
   },
 } satisfies Messages;

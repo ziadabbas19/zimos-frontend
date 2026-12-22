@@ -111,7 +111,6 @@ export function RedirectDialog({
       open={open}
       onClose={onClose}
       title={redirect ? t.editTitle : t.newTitle}
-      description={t.dialogHint}
       footer={
         <>
           <Button type="button" variant="outline" className="min-h-11" disabled={saving} onClick={onClose}>

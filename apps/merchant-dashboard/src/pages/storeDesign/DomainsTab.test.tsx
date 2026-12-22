@@ -148,7 +148,7 @@ describe("DomainsTab while the API keeps its domains routes closed", () => {
     fakeBackend({ "GET /overview": closed });
     renderWithProviders(<DomainsTab />);
     expect(await screen.findByText("Custom domains are not available right now")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("This feature is not switched on yet");
+    expect(screen.getByRole("status")).toHaveTextContent("Your store keeps working on its free address");
     expect(screen.queryByText(/Cannot GET/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
     expect(screen.queryByPlaceholderText("www.example.com")).toBeNull();

@@ -31,8 +31,7 @@ const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager",
 const STRINGS = {
   en: {
     title: "Store fonts",
-    description:
-      "Pick one font for Arabic text and one for English text. Mixed lines use both: English words in the English font, Arabic words in the Arabic font.",
+    description: "One font for Arabic text and one for English. A mixed line uses each for its own words.",
     primaryAr: "Arabic font",
     primaryEn: "English font",
     primaryHint: "Store default keeps your theme's own fonts.",
@@ -48,7 +47,7 @@ const STRINGS = {
     products: "Products",
     productsHint: "Product pages and product cards. A product can also have its own font, on its page settings.",
     template:
-      "Your store wears an imported template: the fonts you pick here are used on its bands, header and footer too. A script left on store default keeps the template's font (Website → Store look → Template look).",
+      "Your store uses an imported template: these fonts apply to its bands, header and footer too. A script left on store default keeps the template's font (Website → Store look → Template look).",
     readOnly: "Only the store owner, a workspace manager or an editor can change the store fonts.",
     save: "Save fonts",
     saving: "Saving…",
@@ -57,7 +56,7 @@ const STRINGS = {
   },
   ar: {
     title: "خطوط المتجر",
-    description: "اختر خطًا للنص العربي وخطًا للنص الإنجليزي. السطر المختلط يستخدم الاثنين: الكلمات الإنجليزية بالخط الإنجليزي والعربية بالخط العربي.",
+    description: "خط للنص العربي وخط للنص الإنجليزي. السطر المختلط يستخدم كل خط لكلماته.",
     primaryAr: "الخط العربي",
     primaryEn: "الخط الإنجليزي",
     primaryHint: "الخط الافتراضي يُبقي خطوط الثيم كما هي.",

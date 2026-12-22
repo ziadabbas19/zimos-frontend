@@ -7,6 +7,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { formatDate, formatDateTime, formatMinorMoney } from "@/lib/format";
 import { useLocale, useT, fmt } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -56,10 +57,13 @@ export function WalletSection() {
     <section aria-labelledby="wallet-title" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="wallet-title" className="font-display text-lg font-medium text-ink">
-            {t.walletTitle}
-          </h2>
-          <p className="text-sm text-ink-soft">{w.onFeePlan ? t.walletBody : t.notOnFeePlan}</p>
+          <div className="flex items-center gap-2">
+            <h2 id="wallet-title" className="min-w-0 font-display text-lg font-medium text-ink">
+              {t.walletTitle}
+            </h2>
+            {w.onFeePlan && <HelpMark>{t.walletBody}</HelpMark>}
+          </div>
+          {!w.onFeePlan && <p className="text-sm text-ink-soft">{t.notOnFeePlan}</p>}
         </div>
         {(w.onFeePlan || w.balance < 0) && (
           <Button type="button" onClick={() => setTopping(true)} className="min-h-11">

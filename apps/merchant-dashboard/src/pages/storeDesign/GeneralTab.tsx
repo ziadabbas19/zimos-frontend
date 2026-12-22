@@ -63,7 +63,7 @@ const STRINGS = {
       "The small “Powered by ZIMOS” line in your store's footer, and the ZIMOS mark shown where your store has no logo.",
     hideBranding: "Hide ZIMOS branding",
     hideBrandingHint:
-      "Your emails to shoppers are then sent under your store's name too. In effect only while your plan includes it: if your plan changes, the branding shows again until it does.",
+      "Your emails to shoppers then go out under your store's name too. Only while your plan includes it: if it stops, the branding shows again.",
     saved: "General settings saved.",
   },
   ar: {
@@ -105,7 +105,7 @@ const STRINGS = {
     brandingDescription: "سطر «مدعوم من ZIMOS» الصغير في فوتر متجرك، وعلامة ZIMOS التي تظهر حيث لا يوجد شعار لمتجرك.",
     hideBranding: "إخفاء شعار ZIMOS",
     hideBrandingHint:
-      "تُرسل رسائلك الإلكترونية إلى المشترين باسم متجرك أيضًا. يسري فقط ما دامت خطتك تشمله: إذا تغيّرت خطتك يظهر الشعار من جديد حتى تشمله.",
+      "تُرسل رسائلك الإلكترونية إلى المشترين باسم متجرك أيضًا. يسري فقط ما دامت خطتك تشمله: إذا توقف يظهر الشعار من جديد.",
     saved: "تم حفظ الإعدادات العامة.",
   },
 } satisfies Messages;

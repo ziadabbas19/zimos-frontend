@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, Lock, Plus, Trash2 } from "lucide-react";
-import { Alert, Badge, Button, Input, cn } from "@store-builder/ui";
+import { Badge, Button, Input, cn } from "@store-builder/ui";
 import {
   CHECKOUT_FORM_CUSTOM_KEYS,
   CHECKOUT_FORM_LOCKED_KEYS,
@@ -23,10 +23,9 @@ import { useSettingsEditor } from "./useSettingsEditor";
 
 const STRINGS = {
   en: {
-    tip: "The fewer the fields, the higher the sales.",
     fieldsTitle: "Form fields",
     fieldsDescription:
-      "Choose what shoppers fill in, in which order, and what they must not skip. Name and mobile number are always asked.",
+      "What shoppers fill in, in which order, and what is required. Name and mobile number are always asked.",
     full_name: "Full name",
     phone: "Mobile number",
     phone_alt: "Alternative number",
@@ -78,9 +77,8 @@ const STRINGS = {
     saved: "Purchase form saved.",
   },
   ar: {
-    tip: "كلما قلّت الحقول، زادت المبيعات.",
     fieldsTitle: "حقول النموذج",
-    fieldsDescription: "اختر ما يملؤه المشتري وترتيبه وما لا يمكن تخطيه. الاسم ورقم الموبايل يُطلبان دائمًا.",
+    fieldsDescription: "ما يملؤه المشتري وترتيبه وما هو مطلوب. الاسم ورقم الموبايل يُطلبان دائمًا.",
     full_name: "الاسم بالكامل",
     phone: "رقم الموبايل",
     phone_alt: "رقم بديل",
@@ -193,7 +191,6 @@ export function CheckoutFormTab() {
     <DataState loading={!editor.ready} error={null}>
       <div className="space-y-5">
         <ReadOnlyNotice editable={editable} />
-        <Alert>{t.tip}</Alert>
 
         <Section title={t.fieldsTitle} description={t.fieldsDescription} searchAnchor="checkout-fields">
           <ul className="divide-y divide-line">
