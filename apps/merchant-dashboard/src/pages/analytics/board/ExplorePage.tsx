@@ -25,7 +25,9 @@ import { PinButton } from "./PinButton";
 import { ReportLibrary } from "./ReportLibrary";
 import { useTimeline, withMarks } from "./timeline";
 import { useAuth } from "@/context/AuthContext";
-import { useBoardMoney } from "@/lib/analyticsBoard";
+import { REPORT_CURRENCIES_ENABLED } from "@/lib/features";
+import { useReportMoney } from "@/lib/reportCurrencies";
+import { CurrencySwitch } from "./CurrencySwitch";
 
 const STRINGS = {
   en: {
@@ -83,7 +85,7 @@ function Exploration({ workspaceId, range, metric, by, title }: { workspaceId: s
   const words = useT(BOARD_WORDS);
   const rowName = useRowName();
   const { user } = useAuth();
-  const money = useBoardMoney(workspaceId, user?.id);
+  const money = useReportMoney(workspaceId, user?.id);
   const timeline = useTimeline(workspaceId, range, by === "time");
 
   // What was read, as it came: the currency and the language only change how it reads, never ask again.
@@ -312,6 +314,7 @@ export function ExplorePage() {
             ))}
           </Select>
         </label>
+        {REPORT_CURRENCIES_ENABLED && <CurrencySwitch workspaceId={workspaceId} layout="field" />}
         <div className="max-sm:w-full sm:ms-auto">
           <DateRangeControl range={range} onPreset={setPreset} onDays={setDays} onCompare={setCompare} />
         </div>

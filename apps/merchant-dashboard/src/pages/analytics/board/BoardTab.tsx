@@ -18,7 +18,9 @@ import { useToast } from "@/components/Toast";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { overlayTarget } from "@/components/overlayRoot";
-import { saveBoardLook, useAnalyticsBoard, useBoardMoney } from "@/lib/analyticsBoard";
+import { saveBoardLook, useAnalyticsBoard } from "@/lib/analyticsBoard";
+import { REPORT_CURRENCIES_ENABLED } from "@/lib/features";
+import { useReportMoney } from "@/lib/reportCurrencies";
 import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useVisibleInterval } from "@/lib/useVisibleInterval";
@@ -32,6 +34,7 @@ import { EXPLORE_PATH, withRange } from "./boardMetrics";
 import { boardParts, sizeOf, type BoardPart } from "./boardLayout";
 import { inCurrency, targetsInCurrency } from "./boardMoney";
 import { BOARD_CATALOG, isNumber } from "./cardCatalog";
+import { CurrencySwitch } from "./CurrencySwitch";
 import { MoneyButton } from "./MoneyButton";
 import { NotesButton } from "./NotesButton";
 import { SavedCard } from "./SavedCard";
@@ -142,7 +145,7 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
   const permissions = currentWorkspace?.permissions;
   const parts = boardParts(answer?.shortcuts ?? hint ?? DEFAULT_IDS, answer?.sections ?? {}, permissions);
   const sizes = answer?.sizes ?? {};
-  const money = useBoardMoney(workspaceId, user?.id);
+  const money = useReportMoney(workspaceId, user?.id);
   const toast = useToast();
   const errorMessage = useErrorMessage();
 
@@ -229,7 +232,8 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
           </Button>
         )}
         <NotesButton workspaceId={workspaceId} timeline={timeline} />
-        {answer && loaded && <MoneyButton workspaceId={workspaceId} money={money} base={loaded.sales.currency} />}
+        {/* With the store's rates, the currency is the address's and every member's; without, each member keeps their own. */}
+        {REPORT_CURRENCIES_ENABLED ? <CurrencySwitch workspaceId={workspaceId} /> : answer && loaded && <MoneyButton workspaceId={workspaceId} money={money} base={loaded.sales.currency} />}
         {answer && !answer.insights && (
           <Button variant="ghost" size="sm" onClick={() => void setInsights(true)}>
             <IconTip className="size-4" aria-hidden />

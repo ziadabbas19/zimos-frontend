@@ -130,7 +130,7 @@ export const SETTINGS_SECTION_STRINGS = {
 export const SETTINGS_SECTIONS = [
   { id: "identity", key: "identity", group: "store", icon: IconStore, tone: "blue", words: ["store identity", "store profile", "name", "logo", "tagline", "colours", "colors", "brand", "هوية", "الاسم", "الشعار", "اللوجو", "ألوان"] },
   { id: "fonts", key: "fonts", group: "store", icon: IconText, tone: "purple", words: ["fonts", "font", "typeface", "typography", "arabic font", "english font", "خط", "خطوط", "الخط العربي", "الخط الإنجليزي", "الطباعة"] },
-  { id: "account-settings", key: "account_settings", group: "store", icon: IconClock, tone: "gray", words: ["account settings", "time zone", "timezone", "invoice", "legal", "contact email", "country", "التوقيت", "فاتورة", "الفواتير", "البلد", "العملة"] },
+  { id: "account-settings", key: "account_settings", group: "store", icon: IconClock, tone: "gray", words: ["account settings", "time zone", "timezone", "invoice", "legal", "contact email", "country", "التوقيت", "فاتورة", "الفواتير", "البلد", "العملة", "currency", "exchange rate", "سعر الصرف"] },
   { id: "catalog", key: "catalog", group: "store", icon: IconFilter, tone: "purple", words: ["catalog", "listing", "filters", "sort", "products", "الكتالوج", "فلاتر", "ترتيب", "المنتجات"] },
   { id: "order-bump", key: "order_bump", group: "store", icon: IconGift, tone: "pink", words: ["order bump", "add-on", "upsell", "offer", "checkout", "عرض", "إضافي", "الدفع"] },
   { id: "holiday", key: "holiday", group: "orders", icon: IconHoliday, tone: "orange", words: ["holiday", "vacation", "pause", "away", "إجازة", "أجازة", "إيقاف"], when: () => HOLIDAY_MODE_ENABLED },
