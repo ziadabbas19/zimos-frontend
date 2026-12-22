@@ -148,9 +148,10 @@ describe("DashboardHomePage", () => {
     // thread the page renders on: waited on, it held back the render it waited
     // for and, with the full suite running, ran past findBy's one second.
     await screen.findByText("Average order value");
-    // 250,000 against 200,000 the period before: +25%.
-    const sales = screen.getByRole("link", { name: /^Total sales.*25\.0%/ });
-    expect(sales).toHaveAttribute("href", "/analytics");
+    // 250,000 against 200,000 the period before: +25%, on the chart the period opens with, and once.
+    const peak = document.querySelector<HTMLElement>("[data-slot=peak-card]")!;
+    expect(peak).toHaveTextContent(/Total sales.*25\.0%/);
+    expect(screen.queryByRole("link", { name: /^Total sales.*25\.0%/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Confirmation rate/ })).toHaveTextContent("75.0%");
     expect(screen.getByText("Linen shirt")).toBeInTheDocument();
     expect(api.request).toHaveBeenCalledWith(expect.stringMatching(/^\/workspaces\/ws_1\/analytics\/overview\?.*compare=previous/));

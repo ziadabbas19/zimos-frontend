@@ -59,11 +59,21 @@ describe("Today", () => {
     expect(screen.getByRole("link", { name: "See more" })).toHaveAttribute("href", "/analytics/attribution");
   });
 
+  it("leads with the sales, and says how far they are from the usual", async () => {
+    serve({}, (query) => (isToday(query) ? numbers(400, 32, 16) : numbers(1000, 80, 40)));
+    renderWithProviders(<Today />);
+    await screen.findByText(/because fewer people came/);
+    const cards = screen.getAllByRole("link").filter((link) => link.querySelector("[data-slot=stat-card]"));
+    expect(cards.map((card) => card.getAttribute("href"))).toEqual(["/analytics", "/orders", "/analytics/web"]);
+    expect(cards[0]).toHaveTextContent("down60.0%");
+  });
+
   it("claims nothing for a store with few orders", async () => {
     serve({}, (query) => (isToday(query) ? numbers(10, 1, 0) : numbers(40, 4, 2)));
     renderWithProviders(<Today />);
     expect(await screen.findByText(/Too few orders/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "See more" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 });
 

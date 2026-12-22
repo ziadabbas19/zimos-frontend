@@ -15,6 +15,8 @@ export interface StatCardProps {
   /** The period's values in order, and the same of the comparison period. Decoration: the figure and its change say it in words. */
   spark?: number[];
   sparkPrevious?: number[] | null;
+  /** The figure the row is read for: twice the width and a larger figure. */
+  lead?: boolean;
   /** The report behind the number: the whole card opens it. */
   to?: string;
   className?: string;
@@ -38,7 +40,7 @@ function Spark({ values, previous }: { values: number[]; previous?: number[] | n
 }
 
 /** One number of the strip on top of the board: what it is, the figure, its change and its shape. */
-export function StatCard({ label, value, change, inverted, note, spark, sparkPrevious, to, className }: StatCardProps) {
+export function StatCard({ label, value, change, inverted, note, lead, spark, sparkPrevious, to, className }: StatCardProps) {
   const body = (
     <Card
       data-slot="stat-card"
@@ -48,7 +50,12 @@ export function StatCard({ label, value, change, inverted, note, spark, sparkPre
       {/* A card too narrow for both puts the shape under the figure: the figure is never cut in the middle. */}
       <div className="mt-1 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
         <div className="max-w-full">
-          <p className="text-2xl leading-8 font-semibold tracking-tight max-sm:text-xl [overflow-wrap:anywhere] text-ink">
+          <p
+            className={cn(
+              "font-semibold tracking-tight [overflow-wrap:anywhere] text-ink",
+              lead ? "text-[2rem] leading-10 max-sm:text-[1.75rem] max-sm:leading-9" : "text-2xl leading-8 max-sm:text-xl"
+            )}
+          >
             <bdi>{value}</bdi>
           </p>
           {change !== undefined && <Change percent={change} inverted={inverted} />}

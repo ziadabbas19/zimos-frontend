@@ -148,19 +148,22 @@ interface Tile {
   inverse?: boolean;
 }
 
-/** What says how the store is doing whatever it sells, beside the chart. */
+/**
+ * What says how the store is doing whatever it sells, beside the chart. The
+ * sales are not among them: the chart opens on them, and the same figure twice
+ * side by side reads as a mistake. What makes the sales comes first.
+ */
 const KEY_TILES: Tile[] = [
-  { key: "sales", kind: "money", spark: "sales", to: "/analytics" },
   { key: "orders", kind: "count", spark: "orders", to: "/orders" },
+  { key: "averageOrderValue", kind: "money" },
+  { key: "visits", kind: "count", spark: "visits", to: "/analytics/web" },
+  { key: "conversionRate", kind: "rate", to: "/analytics/web" },
   { key: "confirmationRate", kind: "rate", to: "/confirmation-queue" },
   { key: "deliveryRate", kind: "rate" },
-  { key: "conversionRate", kind: "rate", to: "/analytics/web" },
-  { key: "averageOrderValue", kind: "money" },
 ];
 
 /** The rest, one press away. */
 const MORE_TILES: Tile[] = [
-  { key: "visits", kind: "count", spark: "visits", to: "/analytics/web" },
   { key: "netProfit", kind: "money", to: "/profit" },
   { key: "addToCart", kind: "count", spark: "addToCart" },
   { key: "checkouts", kind: "count", spark: "checkouts" },

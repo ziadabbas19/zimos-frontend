@@ -1,20 +1,27 @@
 import { formatMoney as formatMoneyIn, formatMoneyRange, parseMoney } from "@store-builder/api-client";
 import type { OrderAddressSnapshot, Variant } from "@store-builder/api-client";
-import { getIntlLocale, getLocale } from "@/i18n/LocaleContext";
+import { ARABIC_INTL, getIntlLocale, getLocale } from "@/i18n/LocaleContext";
 
 export { formatMoneyRange, parseMoney };
 
 /**
  * Integer minor units -> display string, in the app's language: Arabic
- * digits under "ar", Latin digits under "en". Both use the Egyptian region
- * (ar-EG / en-EG). An explicit `locale` still wins.
+ * words with Latin digits under "ar", as under "en". Both use the Egyptian
+ * region. An explicit `locale` still wins. A whole amount shows no ".00", as
+ * every figure of the analytics does: 510 ج.م., and 510.50 ج.م. when it is not.
  */
 export function formatMoney(
   amountMinorUnits: number | string | null | undefined,
   currency = "EGP",
-  locale: string = getLocale() === "ar" ? "ar-EG" : "en-EG"
+  locale: string = getLocale() === "ar" ? ARABIC_INTL : "en-EG"
 ): string {
-  return formatMoneyIn(amountMinorUnits, currency, locale);
+  const minor = parseMoney(amountMinorUnits);
+  if (minor % 100 !== 0) return formatMoneyIn(minor, currency, locale);
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(minor / 100);
+  } catch {
+    return formatMoneyIn(minor, currency, locale);
+  }
 }
 
 const minorDigits = new Map<string, number>();
@@ -48,7 +55,7 @@ export function currencyLabel(currency: string): string {
 
 export function formatMinorMoney(minor: number | string | null | undefined, currency: string): string {
   const value = parseMoney(minor) / 10 ** minorUnitDigits(currency);
-  const locale = getLocale() === "ar" ? "ar-EG" : "en-EG";
+  const locale = getLocale() === "ar" ? ARABIC_INTL : "en-EG";
   try {
     return new Intl.NumberFormat(locale, {
       style: "currency",
