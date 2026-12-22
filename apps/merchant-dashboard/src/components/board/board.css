@@ -1,12 +1,15 @@
 /* The Analytics board's drawings (components/board). Everything is a shade of
    the brand or a theme token, so dark mode and a changed brand follow. */
 
-/* The shared card names itself data-slot="card" and takes the glass there; the board's cards have names of their own, so they ask for it. */
+/* Flat, a hairline and the least of a shadow: the figures are what is looked at. Their own names (data-slot) keep the glass of the shared card off them. */
 .board-card {
-  --tw-ring-color: var(--lg-edge, var(--color-line));
-  --tw-shadow: var(--shadow-card);
+  --tw-ring-color: var(--color-line);
+  --tw-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
   border-radius: var(--radius-card);
-  background-image: var(--lg-sheen, none);
+  background-color: #fff;
+}
+.dark .board-card {
+  background-color: var(--card);
 }
 
 .board-plot {

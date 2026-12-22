@@ -28,10 +28,13 @@ const STRINGS = {
 export function RangeSwitch({
   value,
   onChange,
+  compare = true,
   className,
 }: {
   value: AnalyticsRange;
   onChange: (value: AnalyticsRange) => void;
+  /** The chip that names the comparison; off where the chart's legend does. */
+  compare?: boolean;
   className?: string;
 }) {
   const t = useT(STRINGS);
@@ -64,9 +67,11 @@ export function RangeSwitch({
           ))}
         </Select>
       </div>
-      <span className="inline-flex h-9 items-center rounded-[0.5rem] border border-line bg-paper-raised px-3 text-sm font-medium text-ink-soft">
-        {t.compare}
-      </span>
+      {compare && (
+        <span className="inline-flex h-9 items-center rounded-[0.5rem] border border-line bg-paper-raised px-3 text-sm font-medium text-ink-soft">
+          {t.compare}
+        </span>
+      )}
     </div>
   );
 }

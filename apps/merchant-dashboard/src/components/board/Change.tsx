@@ -8,6 +8,12 @@ const STRINGS = {
   ar: { up: "زيادة", down: "نقص", same: "بدون تغيير", none: "لا يوجد ما يُقارن به" },
 } satisfies Messages;
 
+// On its own ground: a figure among others in one card.
+const PILL = {
+  good: "rounded-md bg-success-soft px-1.5 py-0.5 text-success",
+  bad: "rounded-md bg-danger-soft px-1.5 py-0.5 text-danger",
+  same: "rounded-md bg-paper-sunken px-1.5 py-0.5 text-ink-soft",
+};
 const INK = { good: "text-success", bad: "text-danger", same: "text-ink-soft" };
 // The status greens and reds do not hold their contrast on the globe's dark label.
 const LIT = {
@@ -20,9 +26,9 @@ const LIT = {
  * The change against the comparison period, in percent. The arrow says the
  * direction and the colour whether it is good news: `inverted` flips the
  * colour for a figure that should fall (returns, refunds). `lit` is for the
- * dark card.
+ * dark card, `pill` for a figure among others.
  */
-export function Change({ percent, inverted, lit, className }: { percent: number | null | undefined; inverted?: boolean; lit?: boolean; className?: string }) {
+export function Change({ percent, inverted, lit, pill, className }: { percent: number | null | undefined; inverted?: boolean; lit?: boolean; pill?: boolean; className?: string }) {
   const t = useT(STRINGS);
   if (percent === null || percent === undefined) {
     return (
@@ -39,7 +45,7 @@ export function Change({ percent, inverted, lit, className }: { percent: number 
   return (
     <span
       data-tone={tone}
-      className={cn("inline-flex items-center gap-0.5 text-xs font-medium whitespace-nowrap tabular-nums", (lit ? LIT : INK)[tone], className)}
+      className={cn("inline-flex items-center gap-0.5 text-xs font-medium whitespace-nowrap tabular-nums", (lit ? LIT : pill ? PILL : INK)[tone], className)}
     >
       {tone !== "same" && <Icon className="size-3.5" aria-hidden />}
       <span className="sr-only">{up ? t.up : down ? t.down : t.same}</span>

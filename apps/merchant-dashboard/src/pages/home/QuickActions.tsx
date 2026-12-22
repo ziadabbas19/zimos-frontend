@@ -73,7 +73,7 @@ export function QuickActions({ awaiting }: { awaiting: number | null }) {
         {actions.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-sm text-ink-soft">{t.empty}</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-8">
+          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {actions.map(({ id, to, icon: Icon, primary, badge, title }) => {
               const count = countOf(badge);
               return (
@@ -82,19 +82,17 @@ export function QuickActions({ awaiting }: { awaiting: number | null }) {
                     to={to}
                     className={
                       primary
-                        ? "quick-action flex h-full min-h-[4.5rem] flex-col justify-between gap-2 rounded-xl bg-primary p-3 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
-                        : "quick-action flex h-full min-h-[4.5rem] flex-col justify-between gap-2 rounded-xl border border-line bg-paper-raised/75 p-3 text-sm font-medium text-ink transition-transform hover:-translate-y-0.5 hover:border-primary/50"
+                        ? "quick-action flex h-full min-h-12 items-center gap-2.5 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                        : "quick-action flex h-full min-h-12 items-center gap-2.5 rounded-xl border border-line bg-paper-raised px-3.5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-primary/50"
                     }
                   >
-                    <span className="flex items-center justify-between gap-2">
-                      <Icon className={primary ? "size-[18px]" : "size-[18px] text-primary"} strokeWidth={1.75} aria-hidden />
+                    <Icon className={primary ? "size-[18px] shrink-0" : "size-[18px] shrink-0 text-ink-soft"} strokeWidth={1.75} aria-hidden />
+                    <span className="min-w-0 flex-1 leading-tight">{title[locale]}</span>
                       {count !== null && count > 0 && (
                         <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-accent-dark" title={fmt(t.waiting, { count })}>
                           {count}
                         </span>
                       )}
-                    </span>
-                    <span className="leading-tight">{title[locale]}</span>
                   </Link>
                 </li>
               );

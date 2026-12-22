@@ -1,5 +1,6 @@
 import { Card, cn } from "@store-builder/ui";
-import { IconChat, IconCheck, IconConfirm, IconCourier, IconReviews, type Icon } from "@/components/icons";
+import { IconCaretRight, IconChat, IconCheck, IconConfirm, IconCourier, IconReviews, type Icon } from "@/components/icons";
+import "@/components/board/board.css";
 import { ViewLink } from "@/components/ViewLink";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -38,7 +39,7 @@ const TILES: { work: Work; to: string; icon: Icon }[] = [
  * The work waiting in the store, before any number about it: calls due,
  * parcels to book, messages, reviews. The same counts as the side menu's
  * badges (lib/workCounts.ts), so a queue this role may not read has no tile.
- * Calls due are the one that costs an order by waiting: that tile is lit.
+ * Calls due are the one that costs an order by waiting: that tile takes the accent.
  */
 export function NeedsYou({ className }: { className?: string }) {
   const t = useT(STRINGS);
@@ -60,51 +61,43 @@ export function NeedsYou({ className }: { className?: string }) {
   }
 
   return (
-    <section
-      aria-labelledby="home-needs-you"
-      data-slot="needs-you"
-      className={cn(
-        "rounded-[1.25rem] bg-linear-to-br from-primary to-[color-mix(in_srgb,var(--brand)_66%,#5b21b6)] p-4 dark:from-[color-mix(in_srgb,var(--brand)_45%,#0b1020)] dark:to-[color-mix(in_srgb,var(--brand)_30%,#1b1440)] text-white sm:p-5",
-        className
-      )}
-    >
-      <h2 id="home-needs-you" className="text-base font-semibold text-white">
+    <Card role="region" aria-labelledby="home-needs-you" data-slot="needs-you" className={cn("board-card gap-0 overflow-hidden p-0", className)}>
+      <h2 id="home-needs-you" className="border-b border-line px-4 py-3 text-[15px] leading-6 font-bold text-ink">
         {t.title}
       </h2>
-      <ul className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+      {/* Hairlines between the queues: each cell draws the one after it and under it, and the outer ones fall outside the card. */}
+      <ul className="-me-px -mb-px grid grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         {tiles.map(({ work, to, icon: Glyph, count }) => {
           const waiting = count > 0;
           const hot = waiting && work === "toConfirm";
           return (
-            <li key={work}>
+            <li key={work} className="border-e border-b border-line max-lg:last:odd:col-span-2">
               <ViewLink
                 to={to}
                 data-hot={hot ? "" : undefined}
-                className={cn(
-                  "flex h-full flex-col rounded-[0.875rem] p-3.5 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-                  hot ? "bg-accent-soft ring-2 ring-accent" : waiting ? "bg-paper-raised" : "bg-paper-raised/85"
-                )}
+                className="group flex h-full items-center gap-3 px-4 py-3.5 transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none max-sm:gap-2.5 max-sm:px-3"
               >
-                <span className="flex items-center justify-between gap-2">
-                  <span className={cn("text-[26px] leading-8 font-bold tabular-nums", waiting ? "text-ink" : "text-ink-soft")}>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "grid size-10 shrink-0 place-items-center rounded-lg",
+                    hot ? "bg-accent-soft text-accent-dark dark:text-accent" : waiting ? "bg-primary-soft text-primary" : "border border-line text-ink-soft"
+                  )}
+                >
+                  <Glyph strokeWidth={1.75} className="size-[18px]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block text-xl leading-7 font-semibold tabular-nums", waiting ? "text-ink" : "text-ink-soft")}>
                     <bdi>{formatCount(count)}</bdi>
                   </span>
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "flex size-[38px] shrink-0 items-center justify-center rounded-xl",
-                      hot ? "bg-accent/20 text-accent-dark" : waiting ? "bg-primary-soft text-primary" : "bg-paper-sunken text-ink-soft"
-                    )}
-                  >
-                    <Glyph className="size-[18px]" />
-                  </span>
+                  <span className="block text-[13px] leading-5 text-ink-soft">{t[work]}</span>
                 </span>
-                <span className="mt-1.5 text-sm leading-5 font-semibold text-ink">{t[work]}</span>
+                <IconCaretRight aria-hidden className="size-4 shrink-0 text-ink-soft opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none max-sm:hidden rtl:rotate-180" />
               </ViewLink>
             </li>
           );
         })}
       </ul>
-    </section>
+    </Card>
   );
 }

@@ -1,6 +1,8 @@
 import { insightsGetOverview } from "@store-builder/api-client";
-import { StatCard } from "@/components/board";
+import { Card, cn } from "@store-builder/ui";
+import { Change } from "@/components/board";
 import { HelpMark } from "@/components/HelpMark";
+import { IconCash, IconOrders, IconPeople } from "@/components/icons";
 import { ViewLink } from "@/components/ViewLink";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatCount } from "@/lib/analytics";
@@ -77,39 +79,48 @@ export function Today({ className }: { className?: string }) {
   const verdict = verdictOf(today, usual);
   const to = NEXT[verdict];
   const money = (value: number) => formatMinorMoney(value, now.data!.currency);
-  // The sales first and widest: the figure a merchant opens the page for.
+  // The sales first: the figure a merchant opens the page for.
   const cells = [
-    { key: "sales", to: "/analytics", show: money },
-    { key: "orders", to: "/orders", show: formatCount },
-    { key: "visits", to: "/analytics/web", show: formatCount },
+    { key: "sales", to: "/analytics", icon: IconCash, show: money },
+    { key: "orders", to: "/orders", icon: IconOrders, show: formatCount },
+    { key: "visits", to: "/analytics/web", icon: IconPeople, show: formatCount },
   ] as const;
 
   return (
-    <section aria-labelledby="home-today" className={className}>
-      <div className="flex items-center gap-1.5">
-        <h2 id="home-today" className="text-base font-semibold text-ink">
+    <Card role="region" aria-labelledby="home-today" data-slot="today" className={cn("board-card gap-0 overflow-hidden p-0", className)}>
+      <div className="flex items-center gap-1.5 border-b border-line px-4 py-3">
+        <h2 id="home-today" className="text-[15px] leading-6 font-bold text-ink">
           {t.title}
         </h2>
         <HelpMark>{t.hint}</HelpMark>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {cells.map(({ key, to: page, show }) => (
-          <div key={key} className={key === "sales" ? "col-span-2" : undefined}>
-            <StatCard
-              lead={key === "sales"}
-              label={t[key]}
-              value={show(today[key])}
-              // No usual worth a figure, no dash either.
-              change={againstUsual(today[key], usual, key) ?? undefined}
-              note={usual ? fmt(t.usually, { value: show(Math.round(usual[key])) }) : undefined}
-              to={page}
-            />
-          </div>
-        ))}
-      </div>
+      <ul className="-me-px -mb-px grid grid-cols-2 sm:grid-cols-3">
+        {cells.map(({ key, to: page, icon: Glyph, show }) => {
+          // No usual worth a figure, no dash either.
+          const change = againstUsual(today[key], usual, key) ?? undefined;
+          return (
+            <li key={key} className={cn("border-e border-b border-line", key === "sales" && "max-sm:col-span-2")}>
+              <ViewLink
+                to={page}
+                className="block h-full px-4 py-3.5 transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+              >
+                <span className="flex items-center gap-1.5 text-[13px] leading-5 font-medium text-ink-soft">
+                  <Glyph aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
+                  {t[key]}
+                </span>
+                <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <bdi className="text-xl leading-8 font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">{show(today[key])}</bdi>
+                  {change !== undefined && <Change pill percent={change} />}
+                </span>
+                {usual && <span className="block text-xs leading-5 text-ink-soft">{fmt(t.usually, { value: show(Math.round(usual[key])) })}</span>}
+              </ViewLink>
+            </li>
+          );
+        })}
+      </ul>
       {!before.loading && verdict !== "few" && verdict !== "usual" && (
         // A note under the figures, not one more card: it reads them, it is not one.
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-primary-soft px-3.5 py-2.5" data-verdict={verdict}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line bg-primary-soft/60 px-4 py-2.5" data-verdict={verdict}>
           <p className="min-w-0 flex-1 text-[13px] leading-5 font-medium text-ink">{t[verdict]}</p>
           {to && (
             <ViewLink to={to} className="shrink-0 rounded text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:py-3">
@@ -118,6 +129,6 @@ export function Today({ className }: { className?: string }) {
           )}
         </div>
       )}
-    </section>
+    </Card>
   );
 }

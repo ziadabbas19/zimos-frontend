@@ -111,6 +111,17 @@ describe("PeakCard", () => {
     expect(screen.getByRole("img", { name: "Orders" })).toBeInTheDocument();
   });
 
+  it("shows every metric as a tab, and draws the one pressed", () => {
+    renderWithProviders(<PeakCard tabs metrics={metrics} {...lines} />);
+    const orders = screen.getByRole("button", { name: /^Orders/ });
+    expect(orders).toHaveTextContent("7");
+    expect(orders).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(orders);
+    expect(orders).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("img", { name: "Orders" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+
   it("lands on the exact number of the next period even if no frame is ever drawn", () => {
     vi.useFakeTimers();
     vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));

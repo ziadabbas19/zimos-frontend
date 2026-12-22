@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { Card, cn } from "@store-builder/ui";
 import type { ComparePoint } from "@/components/charts";
+import type { IconComponent } from "@/components/icons";
 import { TitleMenu } from "@/components/TitleMenu";
 import { ViewLink } from "@/components/ViewLink";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -26,6 +27,8 @@ export interface PeakMetric {
   points: ComparePoint[];
   /** The report behind this metric. */
   to?: string;
+  /** Beside its name in the tabs. */
+  icon?: IconComponent;
 }
 
 export interface PeakCardProps {
@@ -35,6 +38,8 @@ export interface PeakCardProps {
   currentLabel: string;
   previousLabel: string;
   height?: number;
+  /** Every metric with its figure over the chart, instead of a menu that hides them: for the page's opening card, four at most. */
+  tabs?: boolean;
   className?: string;
 }
 
@@ -54,13 +59,76 @@ function Figure({ metric }: { metric: PeakMetric }) {
  * that is the menu of what the chart shows. It is read first for its size,
  * on the same white as the cards around it.
  */
-export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, className }: PeakCardProps) {
+export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, tabs, className }: PeakCardProps) {
   const t = useT(STRINGS);
   const id = useId();
   const [key, setKey] = useState(metrics[0]?.key);
   const metric = metrics.find((m) => m.key === key) ?? metrics[0];
   if (!metric) return null;
   const compared = metric.points.some((p) => p.previous !== null);
+
+  const report = metric.to && (
+    <ViewLink
+      to={metric.to}
+      className="shrink-0 rounded text-[13px] font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:py-3"
+    >
+      {t.report}
+    </ViewLink>
+  );
+  const plot = (
+    <LinePlot
+      points={metric.points}
+      format={metric.format}
+      formatAxis={metric.formatAxis}
+      summary={metric.label}
+      currentLabel={currentLabel}
+      previousLabel={previousLabel}
+      height={height}
+    />
+  );
+  const legend = <PlotLegend currentLabel={currentLabel} previousLabel={compared ? previousLabel : null} />;
+
+  if (tabs) {
+    return (
+      <Card data-slot="peak-card" className={cn("board-card h-full min-w-0 gap-0 overflow-hidden p-0", className)}>
+        <h3 id={id} className="sr-only">
+          {metric.label}
+        </h3>
+        {/* Hairlines between the tabs: each cell draws the one after it and under it, and the outer ones fall outside the card. */}
+        <div role="group" aria-label={t.metric} className="-me-px grid grid-cols-2 sm:grid-cols-4">
+          {metrics.map(({ key: name, label, icon: Glyph, value, change, inverted, format }) => {
+            const on = name === metric.key;
+            return (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setKey(name)}
+                className={cn(
+                  "relative flex min-w-0 cursor-pointer flex-col items-start gap-1 border-e border-b border-line px-4 py-3.5 text-start transition-colors hover:bg-paper-sunken focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none",
+                  on && "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary"
+                )}
+              >
+                <span className={cn("flex items-center gap-1.5 text-[13px] leading-5 font-medium", on ? "text-ink" : "text-ink-soft")}>
+                  {Glyph && <Glyph aria-hidden strokeWidth={1.75} className={cn("size-4 shrink-0", on && "text-primary")} />}
+                  {label}
+                </span>
+                <bdi className="max-w-full text-xl leading-8 font-semibold tracking-tight [overflow-wrap:anywhere] text-ink tabular-nums sm:text-2xl">{format(value)}</bdi>
+                {change !== undefined && <Change pill percent={change} inverted={inverted} />}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-auto p-4 pt-5 sm:p-5">
+          {plot}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            {legend}
+            {report}
+          </div>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card
@@ -77,14 +145,7 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, c
             {metric.label}
           </h3>
         )}
-        {metric.to && (
-          <ViewLink
-            to={metric.to}
-            className="shrink-0 rounded text-[13px] font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:py-3"
-          >
-            {t.report}
-          </ViewLink>
-        )}
+        {report}
       </div>
 
       {/* A figure of its own per metric: it counts between periods, never from pounds to orders. */}
@@ -96,16 +157,8 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, c
       )}
 
       <div className="mt-auto pt-4">
-        <LinePlot
-          points={metric.points}
-          format={metric.format}
-          formatAxis={metric.formatAxis}
-          summary={metric.label}
-          currentLabel={currentLabel}
-          previousLabel={previousLabel}
-          height={height}
-        />
-        <PlotLegend currentLabel={currentLabel} previousLabel={compared ? previousLabel : null} />
+        {plot}
+        {legend}
       </div>
     </Card>
   );

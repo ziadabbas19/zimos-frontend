@@ -85,11 +85,13 @@ export function HomePanels({ period, recent, className }: { period: StorePeriod;
       <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {panels.map((panel, index) => {
           const title = panel.title[locale];
+          const Glyph = panel.icon;
           return (
             // One left over takes the whole row.
             <li key={panel.id} className="min-w-0 lg:last:odd:col-span-2">
               <Card data-slot="home-panel" className="board-card h-full min-w-0 gap-0 overflow-hidden p-0">
                 <div className="flex min-w-0 items-center gap-2 py-2.5 ps-4 pe-2">
+                  <Glyph aria-hidden strokeWidth={1.75} className="size-[18px] shrink-0 text-primary" />
                   {answer ? (
                     <TitleMenu
                       as="h2"
