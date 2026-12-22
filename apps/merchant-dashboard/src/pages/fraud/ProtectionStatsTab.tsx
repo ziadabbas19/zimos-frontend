@@ -106,10 +106,11 @@ export function ProtectionStatsTab() {
       <DataState loading={false} error={stats.error} onRetry={() => void stats.refresh()}>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            <KpiCard loading={loading} icon={<IconShield />} label={t.prevented} value={count(data?.prevented)} hint={t.preventedHint} />
+            <KpiCard loading={loading} icon={<IconShield />} tone="teal" label={t.prevented} value={count(data?.prevented)} hint={t.preventedHint} />
             <KpiCard
               loading={loading}
               icon={<IconBlock />}
+              tone="red"
               label={t.blockedCancelled}
               value={count(data?.blockedCancelled)}
               hint={t.blockedCancelledHint}
@@ -117,6 +118,7 @@ export function ProtectionStatsTab() {
             <KpiCard
               loading={loading}
               icon={<IconCoins />}
+              tone="green"
               label={t.saved}
               value={data ? formatMinorMoney(data.estimatedSavedAmount, data.currency) : ""}
               hint={
@@ -131,6 +133,7 @@ export function ProtectionStatsTab() {
             <KpiCard
               loading={loading}
               icon={<IconProtection />}
+              tone="teal"
               label={t.flagged}
               value={count(data?.flagged)}
               hint={t.flaggedHint}
@@ -139,6 +142,7 @@ export function ProtectionStatsTab() {
             <KpiCard
               loading={loading}
               icon={<IconHot />}
+              tone="amber"
               label={t.highRisk}
               value={count(data?.highRisk)}
               hint={fmt(t.highRiskHint, { orders: data?.orders ?? 0 })}
@@ -146,6 +150,7 @@ export function ProtectionStatsTab() {
             <KpiCard
               loading={loading}
               icon={<IconUserBlocked />}
+              tone="red"
               label={t.entries}
               value={count(data?.blockedEntries)}
               hint={t.entriesHint}

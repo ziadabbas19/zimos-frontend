@@ -228,7 +228,7 @@ function PeriodPanel({ id, title, data }: { id: PanelId; title: string; data: In
 function ProductPicture({ url }: { url?: string | null }) {
   return (
     <span aria-hidden>
-      <ProductImage media={url ? { url } : null} alt="" size={36} className="size-9" iconClassName="size-4" />
+      <ProductImage media={url ? { url } : null} alt="" size={40} className="size-10" iconClassName="size-4.5" />
     </span>
   );
 }
@@ -237,7 +237,7 @@ function ProductPicture({ url }: { url?: string | null }) {
 function Initial({ name }: { name?: string | null }) {
   const letter = Array.from(name?.trim() ?? "")[0];
   return (
-    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-[13px] font-semibold text-primary">
+    <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-[13px] font-semibold text-primary">
       {letter ? letter.toUpperCase() : <IconUser strokeWidth={1.75} className="size-4" />}
     </span>
   );

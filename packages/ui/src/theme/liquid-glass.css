@@ -28,6 +28,8 @@
      so it stays near solid: below this its labels lose 4.5:1 over a white or a
      black image. The overlay (menus, dialogs) is plain white: what is read or
      filled in there has nothing showing through it. */
+  /* The brand a third of the way to ink: what the panes' lines, heads and shade are mixed from. */
+  --lg-tint: color-mix(in srgb, var(--brand) 68%, #0b2054);
   --lg-fill: color-mix(in srgb, var(--color-paper-raised) 96%, transparent);
   --lg-control: color-mix(in srgb, var(--color-paper-raised) 92%, transparent);
   --lg-control-lit: color-mix(in srgb, var(--color-ink) 4%, var(--color-paper-raised));
@@ -36,18 +38,19 @@
   --lg-blur: blur(22px) saturate(180%);
   --lg-blur-overlay: none;
 
-  /* In Light a pane is flat white with a neutral hairline: the figures on it are
-     what is looked at. The rim and the sheen (Dark, below) are nothing here —
-     an empty shadow and not `none`, since both sit inside longer lists. */
-  --lg-edge: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  /* In Light a pane is white with a breath of the brand toward its far corner,
+     a hairline of the brand around it and a soft shade of it underneath. The
+     rim (Dark, below) is nothing here — an empty shadow and not `none`, since
+     it sits inside longer lists. */
+  --lg-edge: color-mix(in srgb, var(--lg-tint) 15%, transparent);
   --lg-rim-line: inset 0 0 #0000;
   --lg-rim: var(--lg-rim-line);
-  --lg-sheen: none;
+  --lg-sheen: linear-gradient(155deg, transparent 38%, color-mix(in srgb, var(--lg-tint) 5%, transparent) 100%);
 
   /* Tables: one sheet, a tinted head, hairlines that take the pane's colour. */
-  --lg-thead: color-mix(in srgb, var(--color-ink) 2.5%, transparent);
-  --lg-hairline: color-mix(in srgb, var(--color-ink) 8%, transparent);
-  --lg-row-lit: color-mix(in srgb, var(--color-ink) 2.5%, transparent);
+  --lg-thead: color-mix(in srgb, var(--lg-tint) 7%, transparent);
+  --lg-hairline: color-mix(in srgb, var(--lg-tint) 12%, transparent);
+  --lg-row-lit: color-mix(in srgb, var(--lg-tint) 4%, transparent);
 
   /* The ground behind everything. In Light it is near white and its five
      pools a breath of the brand, enough for a white card to stand off it. Dark keeps
@@ -178,8 +181,7 @@
     --card: var(--lg-fill);
     --color-ink-soft: var(--lg-ink-soft);
     --muted-foreground: var(--lg-ink-soft);
-    /* A sheet is told from the ground by its white and its hairline; the shadow only sets it down. */
-    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 24px -20px rgb(15 23 42 / 0.18);
+    --shadow-card: 0 1px 2px color-mix(in srgb, var(--lg-tint) 6%, transparent), 0 14px 30px -18px color-mix(in srgb, var(--lg-tint) 34%, transparent);
     --shadow-raised: 0 2px 4px rgb(15 23 42 / 0.05), 0 18px 34px -24px rgb(15 23 42 / 0.45);
   }
   &.dark .glass-app {

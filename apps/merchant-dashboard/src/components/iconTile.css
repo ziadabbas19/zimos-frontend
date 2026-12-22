@@ -1,0 +1,34 @@
+/* The square an icon sits in beside a figure. The colour says what kind of
+   figure it is (IconTile.tsx has the list) and is on the icon alone: the
+   figure keeps the ink, and the words beside it say the same thing. */
+.icon-tile {
+  --tile: var(--color-primary);
+  color: var(--tile);
+  background-color: color-mix(in srgb, var(--tile) 13%, var(--color-paper-raised));
+}
+.icon-tile[data-tone="green"] {
+  --tile: #12854a;
+}
+.icon-tile[data-tone="cyan"] {
+  --tile: #0780a8;
+}
+.icon-tile[data-tone="violet"] {
+  --tile: #6a43e0;
+}
+.icon-tile[data-tone="amber"] {
+  --tile: #b26a00;
+}
+.icon-tile[data-tone="orange"] {
+  --tile: #c2560c;
+}
+.icon-tile[data-tone="teal"] {
+  --tile: #0d7f72;
+}
+.icon-tile[data-tone="red"] {
+  --tile: #cf2f38;
+}
+/* On the dark cards each is lifted toward white, as the brand is (tokens.css). */
+.dark .icon-tile {
+  color: color-mix(in srgb, var(--tile) 55%, white);
+  background-color: color-mix(in srgb, var(--tile) 26%, var(--color-paper-raised));
+}

@@ -38,15 +38,16 @@ export function OrdersKpis({ pipeline, loading }: { pipeline: OrderPipeline | nu
   const rate = pipeline ? deliveryRate(pipeline) : null;
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <KpiCard loading={loading} label={t.orders} value={formatCount(pipeline?.total ?? null)} icon={<ShoppingBag aria-hidden />} />
+      <KpiCard loading={loading} label={t.orders} value={formatCount(pipeline?.total ?? null)} icon={<ShoppingBag aria-hidden />} tone="orange" />
       <KpiCard
         loading={loading}
         label={t.toCall}
         value={formatCount(stages ? (stages.pending_confirmation ?? 0) + (stages.needs_follow_up ?? 0) : null)}
         icon={<PhoneCall aria-hidden />}
+        tone="amber"
       />
-      <KpiCard loading={loading} label={t.deliveryRate} value={formatPercentValue(rate)} icon={<Truck aria-hidden />} />
-      <KpiCard loading={loading} label={t.returned} value={formatCount(stages ? (stages.returned ?? 0) : null)} icon={<Undo2 aria-hidden />} />
+      <KpiCard loading={loading} label={t.deliveryRate} value={formatPercentValue(rate)} icon={<Truck aria-hidden />} tone="teal" />
+      <KpiCard loading={loading} label={t.returned} value={formatCount(stages ? (stages.returned ?? 0) : null)} icon={<Undo2 aria-hidden />} tone="red" />
     </div>
   );
 }

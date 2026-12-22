@@ -223,11 +223,12 @@ export function StoreCreditPage() {
         {data && (
           <div className="max-w-4xl space-y-4">
             <ReportKpiStrip sparkline={false}>
-              <KpiCard label={t.statOutstanding} value={formatMoney(data.outstanding, currency)} icon={<IconCoins aria-hidden />} />
+              <KpiCard label={t.statOutstanding} value={formatMoney(data.outstanding, currency)} icon={<IconCoins aria-hidden />} tone="green" />
               <KpiCard
                 label={t.statCustomers}
                 value={`${new Intl.NumberFormat(getIntlLocale()).format(data.customers.length)}${data.customers.length >= LIST_CAP ? "+" : ""}`}
                 icon={<IconPeople aria-hidden />}
+                tone="cyan"
               />
             </ReportKpiStrip>
 

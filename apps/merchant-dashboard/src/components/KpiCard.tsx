@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Card, cn } from "@store-builder/ui";
 import { useT } from "@/i18n/LocaleContext";
 import { Change } from "@/components/board";
+import { IconTile, type TileTone } from "@/components/IconTile";
 
 const STRINGS = {
   en: { vsPrevious: "vs previous period", loading: "Loading…" },
@@ -18,6 +19,8 @@ interface KpiCardProps {
   hint?: string;
   to?: string;
   icon?: ReactNode;
+  /** The icon's colour, by what the figure is about (IconTile). */
+  tone?: TileTone;
   className?: string;
   /** The card as a skeleton of its own shape while the figure loads, so nothing moves when the number arrives. */
   loading?: boolean;
@@ -32,7 +35,7 @@ function Bone({ className }: { className?: string }) {
   return <span aria-hidden data-slot="kpi-bone" className={cn("block max-w-full animate-pulse rounded-full bg-paper-sunken motion-reduce:animate-none", className)} />;
 }
 
-export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, icon, className, loading = false, goodWhen = "up" }: KpiCardProps) {
+export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, icon, tone, className, loading = false, goodWhen = "up" }: KpiCardProps) {
   const t = useT(STRINGS);
   const delta = deltaBasisPoints ?? null;
   const body = (
@@ -40,9 +43,9 @@ export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, 
       <div className="flex items-start justify-between gap-2">
         <p className="text-[13px] leading-5 font-medium text-ink-soft">{label}</p>
         {icon && (
-          <span className="flex size-9.5 shrink-0 items-center justify-center rounded-[10px] bg-primary-soft text-primary -mb-4.5 max-sm:-mb-2.5 max-sm:size-7.5 [&>svg]:size-5 max-sm:[&>svg]:size-4">
+          <IconTile tone={tone} className="-mb-4.5 max-sm:-mb-2.5 max-sm:size-7.5 max-sm:[&>svg]:size-4">
             {icon}
-          </span>
+          </IconTile>
         )}
       </div>
       {loading ? (

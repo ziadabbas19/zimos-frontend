@@ -253,10 +253,10 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {/* Each with its sign, as on every row of cards, and its count grouped: 1,250. */}
-        <KpiCard label={t.kpiAll} value={formatCount(list.data?.total ?? null)} icon={<Users aria-hidden />} />
-        <KpiCard label={t.kpiCustomers} value={formatCount(list.data?.customers ?? null)} icon={<UserCheck aria-hidden />} />
-        <KpiCard label={t.kpiLeads} value={formatCount(list.data?.leads ?? null)} icon={<Sprout aria-hidden />} />
-        <KpiCard label={t.kpiConsent} value={formatCount(list.data?.consenting ?? null)} icon={<MailCheck aria-hidden />} />
+        <KpiCard label={t.kpiAll} value={formatCount(list.data?.total ?? null)} icon={<Users aria-hidden />} tone="cyan" />
+        <KpiCard label={t.kpiCustomers} value={formatCount(list.data?.customers ?? null)} icon={<UserCheck aria-hidden />} tone="cyan" />
+        <KpiCard label={t.kpiLeads} value={formatCount(list.data?.leads ?? null)} icon={<Sprout aria-hidden />} tone="teal" />
+        <KpiCard label={t.kpiConsent} value={formatCount(list.data?.consenting ?? null)} icon={<MailCheck aria-hidden />} tone="cyan" />
       </div>
 
       <FilterSheet

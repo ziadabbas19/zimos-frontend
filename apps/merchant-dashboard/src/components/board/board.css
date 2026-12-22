@@ -1,11 +1,17 @@
 /* The Analytics board's drawings (components/board). Everything is a shade of
    the brand or a theme token, so dark mode and a changed brand follow. */
 
-/* Flat, a hairline and the least of a shadow: the figures are what is looked at. Their own names (data-slot) keep the glass of the shared card off them. */
+/* The pane of every other card. Their own names (data-slot) keep the shared card's rules off them, so it is said again here. */
 .board-card {
   --tw-ring-color: var(--lg-edge, var(--color-line));
   --tw-shadow: var(--shadow-card);
+  background-image: var(--lg-sheen, none);
   border-radius: var(--radius-card);
+}
+
+/* What waits for the merchant (pages/home/NeedsYou): the brand, from its night shade up. White on either end is over 4.5:1. */
+.needs-you {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--brand) 40%, #0b2054), var(--brand));
 }
 
 .board-plot {

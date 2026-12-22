@@ -239,13 +239,14 @@ export function LoyaltyProgramPage() {
             <section aria-label={t.holdersTitle}>
               <h2 className="mb-2 px-4 text-[13px] leading-5 font-semibold text-ink-soft">{t.holdersTitle}</h2>
               <ReportKpiStrip sparkline={false}>
-                <KpiCard label={t.statCustomers} value={count(data.customersWithPoints)} icon={<IconPeople aria-hidden />} />
-                <KpiCard label={t.statPoints} value={count(data.outstandingPoints)} icon={<IconAward aria-hidden />} />
+                <KpiCard label={t.statCustomers} value={count(data.customersWithPoints)} icon={<IconPeople aria-hidden />} tone="cyan" />
+                <KpiCard label={t.statPoints} value={count(data.outstandingPoints)} icon={<IconAward aria-hidden />} tone="violet" />
                 <KpiCard
                   label={t.statWorth}
                   value={data.outstandingWorth === null ? "—" : formatMoney(data.outstandingWorth, currency)}
                   hint={data.outstandingWorth === null ? t.statWorthNone : undefined}
                   icon={<IconCoins aria-hidden />}
+                  tone="green"
                 />
               </ReportKpiStrip>
             </section>

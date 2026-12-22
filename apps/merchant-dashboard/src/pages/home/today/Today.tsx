@@ -3,6 +3,7 @@ import { Card, cn } from "@store-builder/ui";
 import { Change } from "@/components/board";
 import { HelpMark } from "@/components/HelpMark";
 import { IconCash, IconOrders, IconPeople } from "@/components/icons";
+import { IconTile } from "@/components/IconTile";
 import { ViewLink } from "@/components/ViewLink";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatCount } from "@/lib/analytics";
@@ -81,9 +82,9 @@ export function Today({ className }: { className?: string }) {
   const money = (value: number) => formatMinorMoney(value, now.data!.currency);
   // The sales first: the figure a merchant opens the page for.
   const cells = [
-    { key: "sales", to: "/analytics", icon: IconCash, show: money },
-    { key: "orders", to: "/orders", icon: IconOrders, show: formatCount },
-    { key: "visits", to: "/analytics/web", icon: IconPeople, show: formatCount },
+    { key: "sales", to: "/analytics", icon: IconCash, tone: "green", show: money },
+    { key: "orders", to: "/orders", icon: IconOrders, tone: "orange", show: formatCount },
+    { key: "visits", to: "/analytics/web", icon: IconPeople, tone: "cyan", show: formatCount },
   ] as const;
 
   return (
@@ -95,7 +96,7 @@ export function Today({ className }: { className?: string }) {
         <HelpMark>{t.hint}</HelpMark>
       </div>
       <ul className="-me-px -mb-px grid grid-cols-2 sm:grid-cols-3">
-        {cells.map(({ key, to: page, icon: Glyph, show }) => {
+        {cells.map(({ key, to: page, icon: Glyph, tone, show }) => {
           // No usual worth a figure, no dash either.
           const change = againstUsual(today[key], usual, key) ?? undefined;
           return (
@@ -104,9 +105,11 @@ export function Today({ className }: { className?: string }) {
                 to={page}
                 className="block h-full px-4 py-3.5 transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
               >
-                <span className="flex items-center gap-1.5 text-[13px] leading-5 font-medium text-ink-soft">
-                  <Glyph aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
+                <span className="flex items-start justify-between gap-1.5 text-[13px] leading-5 font-medium text-ink-soft">
                   {t[key]}
+                  <IconTile tone={tone} className="-mb-3 size-8 [&>svg]:size-[18px]">
+                    <Glyph strokeWidth={1.75} />
+                  </IconTile>
                 </span>
                 <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <bdi className="text-xl leading-8 font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">{show(today[key])}</bdi>

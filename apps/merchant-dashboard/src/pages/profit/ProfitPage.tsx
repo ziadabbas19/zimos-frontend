@@ -147,18 +147,21 @@ export function ProfitPage() {
                   previous?.profit.grossProfit
                 )}
                 icon={<TrendingUp />}
+                tone="green"
               />
               <KpiCard
                 label={t.margin}
                 value={<bdi dir="ltr">{formatPercentValue(margin)}</bdi>}
                 hint={t.marginHint}
                 icon={<Percent />}
+                tone="violet"
               />
               <KpiCard
                 label={t.productCost}
                 value={money(profit.productCost)}
                 hint={t.productCostHint}
                 icon={<Coins />}
+                tone="green"
               />
               <KpiCard
                 label={t.itemsRevenue}
@@ -169,13 +172,15 @@ export function ProfitPage() {
                   previous?.profit.deliveredItemsRevenue
                 )}
                 icon={<Banknote />}
+                tone="green"
               />
-              <KpiCard label={t.discounts} value={money(profit.discounts)} icon={<TicketPercent />} />
+              <KpiCard label={t.discounts} value={money(profit.discounts)} icon={<TicketPercent />} tone="violet" />
               <KpiCard
                 label={t.shippingCharged}
                 value={money(current.revenue.shippingCharged)}
                 hint={t.shippingHint}
                 icon={<Receipt />}
+                tone="orange"
               />
             </div>
 

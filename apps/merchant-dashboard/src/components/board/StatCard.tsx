@@ -31,10 +31,12 @@ function Spark({ values, previous }: { values: number[]; previous?: number[] | n
   const line = (row: number[]) =>
     smoothPath(row.map((v, i) => [(i * W) / Math.max(1, row.length - 1), H - 2 - (Math.max(0, v) / max) * (H - 4)] as const));
   const stroke = { fill: "none", vectorEffect: "non-scaling-stroke", strokeLinecap: "round", strokeLinejoin: "round" } as const;
+  const shape = line(values);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden data-slot="spark" className="board-plot h-8 w-20 shrink-0">
       {previous && previous.length > 1 && <path d={line(previous)} {...stroke} stroke="var(--color-line-strong)" strokeOpacity={0.55} strokeWidth={1.5} />}
-      <path d={line(values)} {...stroke} stroke="var(--plot-line)" strokeWidth={2} />
+      <path d={`${shape}L${W} ${H}L0 ${H}Z`} fill="var(--plot-line)" fillOpacity={0.1} />
+      <path d={shape} {...stroke} stroke="var(--plot-line)" strokeWidth={2} />
     </svg>
   );
 }
