@@ -17,7 +17,7 @@ import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconProducts } from "@/components/icons";
 import { DataTable, type Column } from "@/components/DataTable";
-import { ListSkeleton } from "@/components/list";
+import { ListSheet, ListSkeleton } from "@/components/list";
 import { FilterTabs } from "@/components/FilterTabs";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ProductImage } from "@/components/ProductImage";
@@ -314,39 +314,11 @@ export function CatalogProductsPage() {
         }
       />
 
-      <div className="mb-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <FilterTabs tabs={tabs} value={tab} onChange={setTab} label={t.filterLabel} />
-          <Link to="/catalog/collections" className="text-sm text-primary hover:underline">
-            {t.manageCollections}
-          </Link>
-        </div>
-        {filters.bar(
-          <div className="flex h-11 items-center gap-1 rounded-[var(--radius)] pointer-fine:h-10 border border-line bg-paper-raised p-1">
-            <button
-              onClick={() => setView("list")}
-              aria-label={t.listView}
-              aria-pressed={view === "list"}
-              className={cn(
-                "cursor-pointer rounded-[0.5625rem] p-2 transition-colors",
-                view === "list" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
-              )}
-            >
-              <List className="size-4" aria-hidden />
-            </button>
-            <button
-              onClick={() => setView("grid")}
-              aria-label={t.gridView}
-              aria-pressed={view === "grid"}
-              className={cn(
-                "cursor-pointer rounded-[0.5625rem] p-2 transition-colors",
-                view === "grid" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
-              )}
-            >
-              <LayoutGrid className="size-4" aria-hidden />
-            </button>
-          </div>
-        )}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <FilterTabs tabs={tabs} value={tab} onChange={setTab} label={t.filterLabel} />
+        <Link to="/catalog/collections" className="text-sm text-primary hover:underline">
+          {t.manageCollections}
+        </Link>
       </div>
 
       {/* What shoppers are waiting for and wishing for (lib/features): one slim row, gone when neither has anything to say. */}
@@ -373,32 +345,68 @@ export function CatalogProductsPage() {
         archivedTab={tab === "archived"}
       />
 
-      <DataState
-        skeleton={view === "list" ? <ListSkeleton /> : undefined}
-        loading={list.loading}
-        error={list.items.length ? null : list.error}
-        empty={filtered.length === 0 && !firstProduct}
-        emptyMessage={narrowedByFilter ? t.emptyFilter : emptyByTab[tab]}
-        onRetry={list.reload}
+      {/* The search and its rows in one card, as on every list. */}
+      <ListSheet
+        tools={
+          filters.bar(
+            <div className="flex h-11 items-center gap-1 rounded-[var(--radius)] pointer-fine:h-10 border border-line bg-paper-raised p-1">
+              <button
+                onClick={() => setView("list")}
+                aria-label={t.listView}
+                aria-pressed={view === "list"}
+                className={cn(
+                  "cursor-pointer rounded-[0.5625rem] p-2 transition-colors",
+                  view === "list" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
+                )}
+              >
+                <List className="size-4" aria-hidden />
+              </button>
+              <button
+                onClick={() => setView("grid")}
+                aria-label={t.gridView}
+                aria-pressed={view === "grid"}
+                className={cn(
+                  "cursor-pointer rounded-[0.5625rem] p-2 transition-colors",
+                  view === "grid" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
+                )}
+              >
+                <LayoutGrid className="size-4" aria-hidden />
+              </button>
+            </div>
+          )
+        }
       >
-        {firstProduct ? (
-          <EmptyState
-            icon={<IconProducts aria-hidden />}
-            title={t.emptyAll}
-            description={t.emptyAllHint}
-            action={
-              <Button asChild>
-                <Link to="/catalog/new">{t.addFirst}</Link>
-              </Button>
-            }
-          />
-        ) : view === "list" ? (
-          <ProductTable {...rowProps} />
-        ) : (
-          <ProductGrid {...rowProps} />
-        )}
-        <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
-      </DataState>
+        <DataState
+          skeleton={view === "list" ? <ListSkeleton /> : undefined}
+          loading={list.loading}
+          error={list.items.length ? null : list.error}
+          empty={filtered.length === 0 && !firstProduct}
+          emptyMessage={narrowedByFilter ? t.emptyFilter : emptyByTab[tab]}
+          onRetry={list.reload}
+        >
+          {firstProduct ? (
+            <EmptyState
+              icon={<IconProducts aria-hidden />}
+              title={t.emptyAll}
+              description={t.emptyAllHint}
+              action={
+                <Button asChild>
+                  <Link to="/catalog/new">{t.addFirst}</Link>
+                </Button>
+              }
+            />
+          ) : view === "list" ? (
+            <ProductTable {...rowProps} />
+          ) : (
+            <div className="p-3">
+              <ProductGrid {...rowProps} />
+            </div>
+          )}
+          <div className="pb-3 empty:hidden">
+            <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
+          </div>
+        </DataState>
+      </ListSheet>
 
       {toRemove && (
         <ProductRemoveDialog
