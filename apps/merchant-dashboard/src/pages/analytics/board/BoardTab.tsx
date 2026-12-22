@@ -21,6 +21,7 @@ import { overlayTarget } from "@/components/overlayRoot";
 import { saveBoardLook, useAnalyticsBoard, useBoardMoney } from "@/lib/analyticsBoard";
 import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { useVisibleInterval } from "@/lib/useVisibleInterval";
 import { hasPermission } from "@/lib/permissions";
 import { rangeKey, reportQuery, useReport, type ReportRange } from "@/lib/reportRange";
 import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
@@ -154,8 +155,9 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
   const data = useMemo(() => loaded && { sales: inCurrency(loaded.sales, money), board: inCurrency(loaded.board, money) }, [loaded, money]);
 
   // The splits only a saved report shows, each asked for once per reading of the board.
+  // Another currency is a different reading of the same rows, not another request.
   const asked = JSON.stringify([rangeKey(range), loaded?.board.refreshedAt]);
-  const explore = useMemo(() => {
+  const read = useMemo(() => {
     const kept = new Map<ReportsBoardDimension, Promise<ReportsBoardExplore>>();
     const [key] = JSON.parse(asked) as [string];
     return (by: ReportsBoardDimension) => {
@@ -163,9 +165,10 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
       kept.set(by, running);
       // A failed one is asked again when its card is.
       running.catch(() => kept.delete(by));
-      return running.then((report) => inCurrency(report, money));
+      return running;
     };
-  }, [asked, workspaceId, money]);
+  }, [asked, workspaceId]);
+  const explore = useMemo(() => (by: ReportsBoardDimension) => read(by).then((report) => inCurrency(report, money)), [read, money]);
   const timeline = useTimeline(workspaceId, range);
 
   // Asking again moves the range's end to now. A range that ended before today has no
@@ -186,13 +189,7 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
     };
   }, [workspaceId, refreshedAt]);
 
-  useEffect(() => {
-    if (!auto) return;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") refresh();
-    }, AUTO_EVERY);
-    return () => window.clearInterval(timer);
-  }, [auto, refresh]);
+  useVisibleInterval(refresh, AUTO_EVERY, auto);
 
   function toggleAuto() {
     setAuto(!auto);

@@ -86,13 +86,20 @@ function Exploration({ workspaceId, range, metric, by, title }: { workspaceId: s
   const money = useBoardMoney(workspaceId, user?.id);
   const timeline = useTimeline(workspaceId, range, by === "time");
 
-  const { data, loading, error, reload } = useReport<Explored & { by: ExploreBy }>(async () => {
+  // What was read, as it came: the currency and the language only change how it reads, never ask again.
+  const { data: read, loading, error, reload } = useReport(async () => {
     const query = reportQuery(range);
-    if (by === "time") {
-      const report = inCurrency(await reportsGetSales(apiClient, workspaceId, query), money);
+    if (by === "time") return { by, sales: await reportsGetSales(apiClient, workspaceId, query), split: null };
+    return { by, sales: null, split: await reportsBoardExplore(apiClient, workspaceId, { ...query, by, limit: 200 }) };
+  }, [workspaceId, rangeKey(range), by]);
+
+  const data = useMemo<(Explored & { by: ExploreBy }) | null>(() => {
+    if (!read) return null;
+    if (read.sales) {
+      const report = inCurrency(read.sales, money);
       return {
         ...report,
-        by,
+        by: read.by,
         overTime: report,
         rows: report.series.map((row, i) => {
           const before = report.previousSeries?.[i] ?? null;
@@ -106,9 +113,11 @@ function Exploration({ workspaceId, range, metric, by, title }: { workspaceId: s
         }),
       };
     }
-    const report = inCurrency(await reportsBoardExplore(apiClient, workspaceId, { ...query, by, limit: 200 }), money);
-    return { ...report, by, overTime: null, rows: report.rows.map((row) => ({ key: row.key ?? "-", label: rowName(by, row), numbers: row, previous: row.previous })) };
-  }, [workspaceId, rangeKey(range), by, rowName("source", { key: "direct" }), money]);
+    const report = inCurrency(read.split!, money);
+    return { ...report, by: read.by, overTime: null, rows: report.rows.map((row) => ({ key: row.key ?? "-", label: rowName(read.by, row), numbers: row, previous: row.previous })) };
+    // rowName is new each render; the name it gives a row changes with the language only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [read, money, rowName("source", { key: "direct" })]);
 
   // The rows on screen may still be those of the split before, while the next one loads.
   const shown = data && METRICS_BY[data.by].includes(metric) ? data : null;

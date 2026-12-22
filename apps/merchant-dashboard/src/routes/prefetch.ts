@@ -15,6 +15,7 @@
 import { apiClient } from "@/lib/apiClient";
 import {
   AI_ENABLED,
+  ANALYTICS_BOARD_ENABLED,
   BLOG_ENABLED,
   CUSTOMER_REFERRALS_ENABLED,
   EMAIL_CAMPAIGNS_ENABLED,
@@ -117,6 +118,9 @@ if (STORE_REPORTS_ENABLED) registerPrefetch("/analytics/reports", () => import("
 if (VIP_TIERS_ENABLED) registerPrefetch("/loyalty/vip", () => import("@/pages/vipTiers/VipTiersPage"));
 if (ORDER_PRODUCT_REPORTS_ENABLED) registerPrefetch("/analytics/orders", () => import("@/pages/analytics/orderProductReports/OrdersReportPage"));
 if (ORDER_PRODUCT_REPORTS_ENABLED) registerPrefetch("/analytics/products", () => import("@/pages/analytics/orderProductReports/ProductsReportPage"));
+// Without these a list or an exploration matched /analytics and fetched the reports page instead.
+if (ANALYTICS_BOARD_ENABLED) registerPrefetch("/analytics/list", () => import("@/pages/analytics/board/ListReportPage"));
+if (ANALYTICS_BOARD_ENABLED) registerPrefetch("/analytics/explore", () => import("@/pages/analytics/board/ExplorePage"));
 if (EMAIL_CAMPAIGNS_ENABLED) registerPrefetch("/marketing/email-campaigns", () => import("@/pages/marketing/emailCampaigns/EmailCampaignsPage"));
 
 /**

@@ -113,10 +113,12 @@ function useListReport({ def, workspaceId, range, bars }: ListReportProps & { ba
   const words = useT(LIST_WORDS);
   const { user } = useAuth();
   const money = useBoardMoney(workspaceId, user?.id);
-  const { data, loading, error, reload } = useReport(
-    () => reportsBoardList(apiClient, workspaceId, def.id, { from: range.from, to: range.to }).then((report) => listInCurrency(report, money)),
-    [workspaceId, def.id, range.from, range.to, money]
+  // Another currency is a different reading of the same rows, not another request.
+  const { data: read, loading, error, reload } = useReport(
+    () => reportsBoardList(apiClient, workspaceId, def.id, { from: range.from, to: range.to }),
+    [workspaceId, def.id, range.from, range.to]
   );
+  const data = useMemo(() => read && listInCurrency(read, money), [read, money]);
   // The rows on screen may still be another report's, while this one loads.
   const shown = data?.name === def.id ? data : null;
   const text = useCellText(shown);
