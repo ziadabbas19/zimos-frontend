@@ -13,7 +13,7 @@ import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconCopy, IconDelete, IconEmail, IconEmailOpen, IconEye, IconPhone, IconSearch, IconTray, IconUser, IconWhatsApp } from "@/components/icons";
-import { ChipRow, ListRowCard, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListRowCard, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
 import { PageHeader } from "@/components/PageHeader";
 import { Select } from "@/components/Select";
@@ -396,75 +396,83 @@ export function FormSubmissionsPage() {
       />
 
       <div className="flex flex-col gap-3">
-        <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }}>
-          {/* One form: nothing to choose between. */}
-          {(forms.length > 1 || formName) && (
-            <div className="w-full sm:w-56">
-              <label htmlFor={formSelectId} className="sr-only">
-                {t.formFilter}
-              </label>
-              <Select id={formSelectId} value={formName} onChange={(e) => setFormName(e.target.value)} className="h-11 rounded-full px-4 text-base md:text-sm">
-                <option value="">{t.anyForm}</option>
-                {forms.map((form) => (
-                  <option key={form.formName} value={form.formName}>
-                    {fmt(t.formOption, { form: form.formName, count: form.count })}
-                  </option>
-                ))}
-                {formName && !forms.some((form) => form.formName === formName) && <option value={formName}>{formName}</option>}
-              </Select>
-            </div>
-          )}
-        </ListToolbar>
         <ChipRow items={chips} value={read} onChange={setRead} label={t.chipsLabel} collapseEmpty={false} countsLoading={firstLoad} />
 
-        <DataState
-          // A new search keeps the rows on screen until its answer lands: only the first load is a skeleton.
-          loading={firstLoad}
-          error={list.data ? null : list.error}
-          onRetry={() => void list.refresh()}
-          skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+        {/* The search and its rows in one card, as on every list. */}
+        <ListSheet
+          tools={
+            <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }}>
+              {/* One form: nothing to choose between. */}
+              {(forms.length > 1 || formName) && (
+                <div className="w-full sm:w-56">
+                  <label htmlFor={formSelectId} className="sr-only">
+                    {t.formFilter}
+                  </label>
+                  <Select id={formSelectId} value={formName} onChange={(e) => setFormName(e.target.value)} className="h-11 rounded-full px-4 text-base md:text-sm">
+                    <option value="">{t.anyForm}</option>
+                    {forms.map((form) => (
+                      <option key={form.formName} value={form.formName}>
+                        {fmt(t.formOption, { form: form.formName, count: form.count })}
+                      </option>
+                    ))}
+                    {formName && !forms.some((form) => form.formName === formName) && <option value={formName}>{formName}</option>}
+                  </Select>
+                </div>
+              )}
+            </ListToolbar>
+          }
         >
-          <div aria-busy={list.loading || undefined} className={cn("transition-opacity duration-[var(--dur-fade)] motion-reduce:transition-none", list.loading && "opacity-60")}>
-            {submissions.length === 0 ? (
-              filtered ? (
-                <EmptyState
-                  icon={<IconSearch aria-hidden />}
-                  title={t.emptyFiltered}
-                  description={t.emptyFilteredHint}
-                  action={
-                    <Button type="button" variant="outline" className={PILL} onClick={clearFilters}>
-                      {t.clearFilters}
-                    </Button>
-                  }
-                />
+          <DataState
+            // A new search keeps the rows on screen until its answer lands: only the first load is a skeleton.
+            loading={firstLoad}
+            error={list.data ? null : list.error}
+            onRetry={() => void list.refresh()}
+            skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+          >
+            <div aria-busy={list.loading || undefined} className={cn("transition-opacity duration-[var(--dur-fade)] motion-reduce:transition-none", list.loading && "opacity-60")}>
+              {submissions.length === 0 ? (
+                filtered ? (
+                  <EmptyState
+                    icon={<IconSearch aria-hidden />}
+                    title={t.emptyFiltered}
+                    description={t.emptyFilteredHint}
+                    action={
+                      <Button type="button" variant="outline" className={PILL} onClick={clearFilters}>
+                        {t.clearFilters}
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <EmptyState
+                    icon={<IconTray aria-hidden />}
+                    title={t.emptyTitle}
+                    description={t.emptyDescription}
+                    action={
+                      <Button asChild className={PILL}>
+                        <ViewLink to="/website">{t.emptyAction}</ViewLink>
+                      </Button>
+                    }
+                  />
+                )
+              ) : compact ? (
+                <ul aria-label={t.title} className="flex flex-col gap-2.5">
+                  {rows}
+                </ul>
               ) : (
-                <EmptyState
-                  icon={<IconTray aria-hidden />}
-                  title={t.emptyTitle}
-                  description={t.emptyDescription}
-                  action={
-                    <Button asChild className={PILL}>
-                      <ViewLink to="/website">{t.emptyAction}</ViewLink>
-                    </Button>
-                  }
-                />
-              )
-            ) : compact ? (
-              <ul aria-label={t.title} className="flex flex-col gap-2.5">
-                {rows}
-              </ul>
-            ) : (
-              <DeskList
-                columns={COLUMNS}
-                label={t.title}
-                head={[{ label: t.colSender }, { label: t.colMessage }, { label: t.colForm }, { label: t.colWhen }, { label: t.colActions, end: true }]}
-              >
-                {rows}
-              </DeskList>
-            )}
-          </div>
-          <LoadMore hasMore={Boolean(list.data?.nextCursor)} loading={loadingMore} onClick={() => void loadMore()} />
-        </DataState>
+                <DeskList
+                  columns={COLUMNS}
+                  label={t.title}
+                  head={[{ label: t.colSender }, { label: t.colMessage }, { label: t.colForm }, { label: t.colWhen }, { label: t.colActions, end: true }]}
+                >
+                  {rows}
+                </DeskList>
+              )}
+            </div>
+            <div className="pb-3 empty:hidden">
+              <LoadMore hasMore={Boolean(list.data?.nextCursor)} loading={loadingMore} onClick={() => void loadMore()} />
+            </div>
+          </DataState>
+        </ListSheet>
       </div>
 
       <MessageSheet

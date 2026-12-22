@@ -6,7 +6,7 @@ import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconEye, IconLock, IconPlus, IconSearch, IconSend, IconSuccess, IconSupport, IconTicket } from "@/components/icons";
-import { ChipRow, ListRowCard, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListRowCard, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { PageHeader } from "@/components/PageHeader";
 import { useMediaQuery } from "@/components/report/useMediaQuery";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -273,39 +273,37 @@ export function SupportPage() {
       />
 
       <div className="flex flex-col gap-3">
-        {!noAccess && (
-          <>
-            <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />
-            <ChipRow items={chips} value={tab} onChange={selectTab} label={t.chipsLabel} countsLoading={list.loading} />
-          </>
-        )}
+        {!noAccess && <ChipRow items={chips} value={tab} onChange={selectTab} label={t.chipsLabel} countsLoading={list.loading} />}
 
         {noAccess ? (
           <EmptyState icon={<IconLock aria-hidden />} tone="attention" title={t.noAccessTitle} description={t.noAccess} />
         ) : (
-          <DataState
-            loading={list.loading}
-            // A refresh that failed behind tickets already on screen leaves them there.
-            error={list.data ? null : list.error}
-            onRetry={() => void list.refresh()}
-            skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={4} />}
-          >
-            {visible.length === 0 ? (
-              empty
-            ) : compact ? (
-              <ul aria-label={t.listLabel} className="flex flex-col gap-2.5">
-                {rows}
-              </ul>
-            ) : (
-              <DeskList
-                columns={TICKET_COLUMNS}
-                label={t.listLabel}
-                head={[{ label: t.colSubject }, { label: t.colStatus }, { label: t.colMessages, end: true }, { label: t.colUpdated, end: true }]}
-              >
-                {rows}
-              </DeskList>
-            )}
-          </DataState>
+          /* The search and its rows in one card, as on every list. */
+          <ListSheet tools={<ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />}>
+            <DataState
+              loading={list.loading}
+              // A refresh that failed behind tickets already on screen leaves them there.
+              error={list.data ? null : list.error}
+              onRetry={() => void list.refresh()}
+              skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={4} />}
+            >
+              {visible.length === 0 ? (
+                empty
+              ) : compact ? (
+                <ul aria-label={t.listLabel} className="flex flex-col gap-2.5">
+                  {rows}
+                </ul>
+              ) : (
+                <DeskList
+                  columns={TICKET_COLUMNS}
+                  label={t.listLabel}
+                  head={[{ label: t.colSubject }, { label: t.colStatus }, { label: t.colMessages, end: true }, { label: t.colUpdated, end: true }]}
+                >
+                  {rows}
+                </DeskList>
+              )}
+            </DataState>
+          </ListSheet>
         )}
       </div>
 
