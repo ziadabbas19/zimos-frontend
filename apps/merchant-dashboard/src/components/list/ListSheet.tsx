@@ -8,12 +8,13 @@ import { cn } from "@store-builder/ui";
  *
  * A table that brings its own card (OrdersTable, a <Card> around a
  * <DataTable>) is drawn flat in here; the rule is in packages/ui's app.css,
- * under "A list's one card". On a phone the card steps back: the rows are
- * the cards there, as they are everywhere else.
+ * under "A list's one card". The card is drawn from md up only (the glass
+ * layer's md:bg-paper-raised sheet), so on a phone it steps back and the rows
+ * are the cards, as they are everywhere else.
  */
 export function ListSheet({ tools, children, className }: { tools: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div data-slot="list-sheet" className={cn("min-w-0 rounded-[var(--radius-card)] bg-paper-raised ring-1 ring-line", className)}>
+    <div data-slot="list-sheet" className={cn("min-w-0 md:rounded-[var(--radius-card)] md:bg-paper-raised md:ring-1 md:ring-line", className)}>
       <div data-slot="list-sheet-tools" className="flex flex-col gap-3 p-3">
         {tools}
       </div>
