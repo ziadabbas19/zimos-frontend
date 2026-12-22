@@ -47,6 +47,29 @@ export function usualDay(days: DayNumbers[]): DayNumbers | null {
   return { visits: mean("visits"), checkouts: mean("checkouts"), orders: mean("orders"), sales: mean("sales") };
 }
 
+/**
+ * The usual day, read once an hour per store and tab: the four weeks before do
+ * not change while the page is opened again and again, and minutes inside the
+ * hour do not change the verdict.
+ */
+export async function rememberedUsual(workspaceId: string, read: () => Promise<DayNumbers | null>, at = Date.now()): Promise<DayNumbers | null> {
+  const hour = new Date(at);
+  const key = `zimos.usual.${workspaceId}.${hour.getFullYear()}-${hour.getMonth() + 1}-${hour.getDate()}.${hour.getHours()}`;
+  try {
+    const kept = sessionStorage.getItem(key);
+    if (kept !== null) return JSON.parse(kept) as DayNumbers | null;
+  } catch {
+    // No storage (private mode, tests): read it.
+  }
+  const usual = await read();
+  try {
+    sessionStorage.setItem(key, JSON.stringify(usual));
+  } catch {
+    // Full or closed: the next opening reads it again.
+  }
+  return usual;
+}
+
 export type Verdict = "few" | "usual" | "above" | "fewerVisits" | "fewerCheckouts" | "fewerPurchases" | "below";
 
 /**

@@ -7,7 +7,7 @@ import { apiClient } from "@/lib/apiClient";
 import { formatMinorMoney } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { againstUsual, dayNumbers, usualDay, usualWindows, verdictOf, type Verdict } from "./usual";
+import { againstUsual, dayNumbers, rememberedUsual, usualDay, usualWindows, verdictOf, type Verdict } from "./usual";
 
 const STRINGS = {
   en: {
@@ -64,9 +64,14 @@ export function Today({ className }: { className?: string }) {
   const workspaceId = useWorkspaceId();
   const read = (window: { from: string; to: string }) => insightsGetOverview(apiClient, workspaceId, { ...window, compare: "none" });
   const now = useAsync(() => read(usualWindows().today), [workspaceId]);
+  // The weeks before only once today has answered, and once an hour: four reads a visit would be the page's heaviest part.
+  const ready = Boolean(now.data);
   const before = useAsync(
-    () => Promise.all(usualWindows().before.map((window) => read(window).then(dayNumbers))).then(usualDay).catch(() => null),
-    [workspaceId]
+    () =>
+      ready
+        ? rememberedUsual(workspaceId, () => Promise.all(usualWindows().before.map((window) => read(window).then(dayNumbers))).then(usualDay)).catch(() => null)
+        : Promise.resolve(null),
+    [workspaceId, ready]
   );
   if (!now.data) return null;
 
