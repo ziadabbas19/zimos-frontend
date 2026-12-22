@@ -237,6 +237,7 @@ export * from "./endpoints/productQuestions";
 export * from "./endpoints/productSpecs";
 export * from "./endpoints/stockAlerts";
 export * from "./endpoints/stockLocations";
+export * from "./endpoints/pos";
 export * from "./endpoints/preorders";
 export * from "./endpoints/holidayMode";
 // Store fonts: the catalog and where a picked font is saved.

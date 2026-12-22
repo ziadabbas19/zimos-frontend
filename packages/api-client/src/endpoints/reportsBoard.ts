@@ -66,6 +66,17 @@ export interface ReportsBoard extends Described {
    * older API): open today, and the disputed amount of the dates ÷ what was paid online in them.
    */
   disputes?: ReportsBoardDisputes | null;
+  /** The till's card (STORE_FEATURES pos; null while it is off, missing on an older API): sales rung up at the till in the dates. */
+  pos?: ReportsBoardPos | null;
+}
+
+export interface ReportsBoardPos {
+  sales: number;
+  orders: number;
+  units: number;
+  /** Null with no sale. */
+  averageSale: number | null;
+  previous: { sales: number; orders: number; units: number } | null;
 }
 
 export interface ReportsBoardDisputes {
