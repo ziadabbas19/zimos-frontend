@@ -13,6 +13,7 @@ import { pluralOf } from "@/lib/plural";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { PageHeader } from "@/components/PageHeader";
+import { ListSheet } from "@/components/list";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
@@ -109,7 +110,8 @@ export function DisputesPage() {
         }
       />
       <DataState loading={false} error={list.error && list.items.length === 0 ? list.error : null} onRetry={list.reload}>
-        <div className="flex flex-col gap-3">
+        <ListSheet
+          tools={
           <div className="flex flex-wrap items-center gap-3">
             <ChipRow items={chips} value={filter} onChange={setFilter} label={t.filterLabel} />
             <label className="flex items-center gap-2 text-sm text-ink-soft">
@@ -123,7 +125,13 @@ export function DisputesPage() {
               </Select>
             </label>
           </div>
-          {list.error != null && list.items.length > 0 && <Alert variant="danger">{errorMessage(list.error)}</Alert>}
+          }
+        >
+          {list.error != null && list.items.length > 0 && (
+            <Alert variant="danger" className="m-3">
+              {errorMessage(list.error)}
+            </Alert>
+          )}
           <DataTable
             columns={columns}
             rows={list.items}
@@ -156,8 +164,10 @@ export function DisputesPage() {
               )
             }
           />
-          <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
-        </div>
+          <div className="pb-3 empty:hidden">
+            <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
+          </div>
+        </ListSheet>
       </DataState>
       {editing && (
         <EditDisputeDialog
