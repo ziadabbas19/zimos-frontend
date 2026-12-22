@@ -13,6 +13,7 @@ import { ExplorePage } from "./ExplorePage";
 vi.mock("@/lib/features", async (original) => ({
   ...(await original<typeof import("@/lib/features")>()),
   ANALYTICS_BOARD_ENABLED: true,
+  PAYMENT_DISPUTES_ENABLED: true,
 }));
 
 /**
@@ -28,6 +29,7 @@ const SERVER_IDS = [
   "conversion_breakdown", "sessions_by_device", "sessions_by_location", "sales_by_social", "customer_cohorts", "sessions_by_landing",
   "sessions_by_social", "sales_by_referrer", "sessions_by_referrer", "marketing_channels", "sales_by_governorate", "sell_through",
   "sales_by_payment", "new_and_returning", "orders_heatmap", "lost_orders",
+  "payment_disputes",
 ];
 
 const point = (bucket: string, sales: number): ReportsSeriesPoint =>

@@ -74,7 +74,8 @@ export function ReportLibrary() {
       titles: [def.title.en, def.title.ar],
     }));
   const groups: Array<{ title: string; items: Listed[] }> = BOARD_CATEGORIES.order
-    .filter((category) => category !== "numbers" && category !== "reports")
+    // Money is its own group below, made of its lists only.
+    .filter((category) => category !== "numbers" && category !== "reports" && category !== "finance")
     .map((category) => {
       const cards = BOARD_CATALOG.filter((def) => !isNumber(def) && def.category === category && def.to);
       return {

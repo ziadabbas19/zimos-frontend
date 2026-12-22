@@ -61,6 +61,22 @@ export interface ReportsBoard extends Described {
   cohorts: ReportsBoardCohorts;
   /** Units sold ÷ (sold + still in stock), only for products whose stock is counted. */
   sellThrough: Array<{ productId: string; name: string; units: number; available: number; rate: number | null }>;
+  /**
+   * The disputes card (STORE_FEATURES payment_disputes; null while it is off, missing on an
+   * older API): open today, and the disputed amount of the dates ÷ what was paid online in them.
+   */
+  disputes?: ReportsBoardDisputes | null;
+}
+
+export interface ReportsBoardDisputes {
+  open: number;
+  openAmount: number;
+  opened: number;
+  disputedAmount: number;
+  paidOnline: number;
+  /** A percentage; null with nothing paid online. */
+  disputeRate: number | null;
+  previous: { opened: number; disputedAmount: number; disputeRate: number | null } | null;
 }
 
 export interface ReportsBoardExplore extends Described {

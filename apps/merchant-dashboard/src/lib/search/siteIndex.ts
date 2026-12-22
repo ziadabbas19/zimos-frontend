@@ -194,6 +194,7 @@ const PAGE_WORDS: Partial<Record<NavKey, readonly string[]>> = {
   confirmationQueue: ["confirm", "calls", "call center", "تأكيد", "مكالمات", "كول سنتر"],
   abandonedCarts: ["abandoned carts", "abandoned checkout", "سلات متروكة", "طلبات ناقصة"],
   returns: ["refund", "exchange", "مرتجع", "استرجاع", "استبدال"],
+  disputes: ["chargeback", "dispute", "اعتراض", "استرداد بنكي", "نزاع"],
   fraud: ["block", "blacklist", "fake orders", "احتيال", "حظر", "بلاك ليست"],
   catalog: ["catalog", "inventory", "stock", "مخزون", "كتالوج"],
   reviews: ["ratings", "مراجعات", "آراء"],
