@@ -14,6 +14,7 @@ vi.mock("@/lib/features", async (original) => ({
   ...(await original<typeof import("@/lib/features")>()),
   ANALYTICS_BOARD_ENABLED: true,
   STOCK_LOCATIONS_ENABLED: true,
+  POS_ENABLED: true,
 }));
 
 /** The backend's reports (analytics/board/listReports.js): one named on one side only fails here. */
@@ -21,7 +22,7 @@ const SERVER_REPORTS = [
   "abc_products", "bought_together", "cancel_reasons", "carrier_speed", "channel_paths", "checkout_over_time", "customers_by_place",
   "deliveries_over_time", "discount_codes", "empty_searches", "gift_card_balance", "gift_cards_over_time", "items_by_source",
   "items_over_time", "new_customers_over_time", "one_time_customers", "order_times_over_time", "path_to_purchase", "payments_by_order",
-  "payments_by_provider", "payments_over_time", "profit_by_order", "profit_by_product", "profit_by_variant", "referrals",
+  "payments_by_provider", "payments_over_time", "pos_sales_by_location", "pos_sales_by_staff", "profit_by_order", "profit_by_product", "profit_by_variant", "referrals",
   "refunds_over_time", "returned_products", "returning_customers", "reversals_over_time", "risk_levels", "risk_over_time",
   "sales_by_bundle", "sales_by_city", "sales_by_customer", "sales_by_kind", "sales_by_order", "sales_by_variant", "sales_by_weekday",
   "searches", "searches_over_time", "ship_time_by_hour", "speed_by_device", "speed_by_page", "speed_by_page_type", "speed_over_time",

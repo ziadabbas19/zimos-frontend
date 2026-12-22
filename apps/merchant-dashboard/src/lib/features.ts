@@ -213,6 +213,16 @@ export const CONFIRMATION_STATION_ENABLED = import.meta.env.VITE_CONFIRMATION_ST
  */
 export const PAYMENT_DISPUTES_ENABLED = import.meta.env.VITE_PAYMENT_DISPUTES_ENABLED === "true";
 
+/**
+ * Point of sale (Orders → Point of sale): a till in the dashboard. A member picks
+ * the location they sell from, rings up the products, takes cash or records a
+ * card taken on the shop's own machine, and prints the receipt. The sale is an
+ * order (source "pos"), paid and handed over, its units taken from that location.
+ * Analytics gains till sales by location and by member, and a board card. Off: no
+ * entry, no route, no report. Turn on once the API runs with STORE_FEATURES pos.
+ */
+export const POS_ENABLED = import.meta.env.VITE_POS_ENABLED === "true";
+
 /*
  * Our own additions to the website builder. No API switch pairs with this one:
  * what it writes goes into the page's own props, which the API keeps as they are.

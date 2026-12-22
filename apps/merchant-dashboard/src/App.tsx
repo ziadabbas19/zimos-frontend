@@ -23,6 +23,7 @@ import {
   ANALYTICS_BOARD_ENABLED,
   ORDER_PRODUCT_REPORTS_ENABLED,
   PAYMENT_DISPUTES_ENABLED,
+  POS_ENABLED,
   PRODUCT_COMBOS_ENABLED,
   PRODUCT_QUESTIONS_ENABLED,
   PRODUCT_SPECS_ENABLED,
@@ -67,6 +68,7 @@ const ExportFilePage = lazy(() => import("@/pages/exports/ExportFilePage").then(
 const OrderBoardPage = lazy(() => import("@/pages/orders/OrderBoardPage").then((m) => ({ default: m.OrderBoardPage })));
 const ConfirmationQueuePage = lazy(() => import("@/pages/confirmation/ConfirmationQueuePage").then((m) => ({ default: m.ConfirmationQueuePage })));
 const ReturnsPage = lazy(() => import("@/pages/returns/ReturnsPage").then((m) => ({ default: m.ReturnsPage })));
+const PosPage = lazy(() => import("@/pages/pos/PosPage").then((m) => ({ default: m.PosPage })));
 const DisputesPage = lazy(() => import("@/pages/disputes/DisputesPage").then((m) => ({ default: m.DisputesPage })));
 const LostOrdersPage = lazy(() => import("@/pages/abandoned/LostOrdersPage").then((m) => ({ default: m.LostOrdersPage })));
 const FraudPage = lazy(() => import("@/pages/fraud/FraudPage").then((m) => ({ default: m.FraudPage })));
@@ -221,6 +223,8 @@ export default function App() {
                       <Route path="/fraud" element={<LazyRoute><FraudPage /></LazyRoute>} />
                       <Route path="/returns" element={<LazyRoute><ReturnsPage /></LazyRoute>} />
                       {/* Chargebacks only while the feature is switched on (lib/features). */}
+                      {/* The till only while the feature is switched on (lib/features). */}
+                      <Route path="/pos" element={POS_ENABLED ? <LazyRoute><PosPage /></LazyRoute> : <Navigate to="/" replace />} />
                       <Route path="/disputes" element={PAYMENT_DISPUTES_ENABLED ? <LazyRoute><DisputesPage /></LazyRoute> : <Navigate to="/orders" replace />} />
                       <Route path="/abandoned-carts" element={<LazyRoute><LostOrdersPage /></LazyRoute>} />
 

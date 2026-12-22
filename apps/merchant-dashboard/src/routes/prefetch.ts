@@ -26,6 +26,7 @@ import {
   PRODUCT_QUESTIONS_ENABLED,
   PRODUCT_SPECS_ENABLED,
   SIZE_CHARTS_ENABLED,
+  POS_ENABLED,
   STOCK_LOCATIONS_ENABLED,
   STORE_CREDIT_ENABLED,
   STORE_REPORTS_ENABLED,
@@ -116,6 +117,7 @@ if (PRODUCT_SPECS_ENABLED) registerPrefetch("/catalog/specifications", () => imp
 if (SIZE_CHARTS_ENABLED) registerPrefetch("/size-charts", () => import("@/pages/sizeCharts/SizeChartsPage"));
 if (STOCK_LOCATIONS_ENABLED) registerPrefetch("/stock-locations", () => import("@/pages/stockLocations/StockLocationsPage"));
 if (STOCK_LOCATIONS_ENABLED) registerPrefetch("/stock-transfers", () => import("@/pages/stockLocations/StockTransfersPage"));
+if (POS_ENABLED) registerPrefetch("/pos", () => import("@/pages/pos/PosPage"));
 if (STORE_CREDIT_ENABLED) registerPrefetch("/store-credit", () => import("@/pages/storeCredit/StoreCreditPage"));
 if (STORE_REPORTS_ENABLED) registerPrefetch("/analytics/reports", () => import("@/pages/analytics/storeReports/StoreReportPage"));
 if (VIP_TIERS_ENABLED) registerPrefetch("/loyalty/vip", () => import("@/pages/vipTiers/VipTiersPage"));

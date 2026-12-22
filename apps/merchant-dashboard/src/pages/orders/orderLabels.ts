@@ -64,6 +64,7 @@ const LABELS = {
     pay_valu: "valU installments",
     pay_kiosk: "Kiosk (Aman / Masary)",
     pay_bank_transfer: "Bank transfer",
+    pay_cash: "Cash",
     // risk flags
     risk_blacklisted_customer: "Blocked customer",
     risk_duplicate_order: "Possible duplicate order",
@@ -125,6 +126,7 @@ const LABELS = {
     pay_valu: "تقسيط valU",
     pay_kiosk: "الدفع في الكشك (أمان / مصاري)",
     pay_bank_transfer: "تحويل بنكي",
+    pay_cash: "نقدًا",
     risk_blacklisted_customer: "عميل محظور",
     risk_duplicate_order: "أوردر مكرر محتمل",
     risk_phone_daily_limit: "أوردرات كثيرة اليوم",

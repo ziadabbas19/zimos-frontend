@@ -39,6 +39,7 @@ import {
   ShieldAlert,
   ShoppingBag,
   ShoppingCart,
+  Calculator,
   Star,
   Store,
   Tag,
@@ -62,6 +63,7 @@ import {
   LOYALTY_ENABLED,
   ORDER_PRODUCT_REPORTS_ENABLED,
   PAYMENT_DISPUTES_ENABLED,
+  POS_ENABLED,
   PRODUCT_QUESTIONS_ENABLED,
   SIZE_CHARTS_ENABLED,
   STOCK_LOCATIONS_ENABLED,
@@ -88,6 +90,7 @@ export type NavKey =
   | "fraud"
   | "returns"
   | "disputes"
+  | "pos"
   | "abandonedCarts"
   | "catalog"
   | "reviews"
@@ -224,6 +227,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "returns", to: "/returns", under: "/orders", icon: Undo2, requires: ["orders.view"] },
       // Chargebacks on online payments only while the feature is switched on (lib/features).
       ...(PAYMENT_DISPUTES_ENABLED ? [{ key: "disputes" as const, to: "/disputes", under: "/orders", icon: Scale, requires: ["orders.view"] as Permission[] }] : []),
+      // The till only while the feature is switched on (lib/features); ringing up a sale makes an order.
+      ...(POS_ENABLED ? [{ key: "pos" as const, to: "/pos", under: "/orders", icon: Calculator, requires: ["orders.manage"] as Permission[] }] : []),
       { key: "fraud", to: "/fraud", under: "/orders", icon: ShieldAlert },
       { key: "confirmationQueue", to: "/confirmation-queue", icon: PhoneCall, badge: "toConfirm", requires: ["orders.confirm", "orders.manage"] },
     ],
@@ -389,6 +394,7 @@ export const NAV_LABELS = {
     fraud: "Fraud protection",
     returns: "Returns",
     disputes: "Disputes",
+    pos: "Point of sale",
     abandonedCarts: "Lost orders",
     catalog: "Products",
     reviews: "Reviews",
@@ -443,6 +449,7 @@ export const NAV_LABELS = {
     fraud: "الحماية من الاحتيال",
     returns: "المرتجعات",
     disputes: "النزاعات",
+    pos: "نقطة البيع",
     abandonedCarts: "الطلبات المفقودة",
     catalog: "المنتجات",
     reviews: "التقييمات",

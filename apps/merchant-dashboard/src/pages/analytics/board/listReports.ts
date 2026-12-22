@@ -15,12 +15,13 @@ import {
   IconReturns,
   IconSearch,
   IconShipping,
+  IconStore,
   IconUserAdd,
   IconWallet,
   type IconComponent,
 } from "@/components/icons";
 import type { Locale } from "@/i18n/LocaleContext";
-import { PAYMENT_DISPUTES_ENABLED, STOCK_LOCATIONS_ENABLED } from "@/lib/features";
+import { PAYMENT_DISPUTES_ENABLED, POS_ENABLED, STOCK_LOCATIONS_ENABLED } from "@/lib/features";
 import type { BoardCategory } from "./cardCatalog";
 
 /**
@@ -75,6 +76,23 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
   }),
   report("sales_by_customer", "sales", IconCustomers, "Sales by customer", "المبيعات حسب العميل", { needs: "customers.view" }),
   report("discount_codes", "sales", IconPercent, "Sales by discount code", "المبيعات حسب كود الخصم"),
+  // The till's sales only while its switch is on (lib/features).
+  ...(POS_ENABLED
+    ? [
+        report("pos_sales_by_location", "sales", IconStore, "Point of sale sales by location", "مبيعات نقطة البيع حسب المكان", {
+          note: [
+            "Sales rung up at the till in these dates, by the location they were sold at. Cancelled sales are left out; a refund does not take a sale out.",
+            "المبيعات المسجلة في نقطة البيع في هذه الفترة، حسب المكان الذي بيعت فيه. المبيعات الملغاة غير محسوبة، والاسترداد لا يُخرج البيعة.",
+          ],
+        }),
+        report("pos_sales_by_staff", "sales", IconCustomers, "Point of sale sales by staff member", "مبيعات نقطة البيع حسب عضو الفريق", {
+          note: [
+            "Sales rung up at the till in these dates, by the team member who rang each one up.",
+            "المبيعات المسجلة في نقطة البيع في هذه الفترة، حسب عضو الفريق الذي سجّل كل بيعة.",
+          ],
+        }),
+      ]
+    : []),
 
   report("visits_over_time", "behaviour", IconActivity, "Visitors and bounce rate over time", "الزوار ومعدل الارتداد على مدار الفترة", {
     note: ["A bounce is a visit that saw one page and did nothing else.", "الارتداد زيارة شاهدت صفحة واحدة ولم تفعل شيئًا آخر."],
