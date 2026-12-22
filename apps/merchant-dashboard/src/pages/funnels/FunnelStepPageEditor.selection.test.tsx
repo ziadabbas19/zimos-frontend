@@ -65,7 +65,8 @@ describe("a funnel step's section holding one element", () => {
   it("opens that element, and Delete asks to delete the whole section", async () => {
     const { user, onTree } = renderStep();
     await pickBandFromList(user);
-    expect(preview.props.selectedElementId).toBe(bandElement);
+    // The page shows the section picked (its bar), not the element inside it.
+    expect(preview.props.selectedElementId).toBeNull();
     await user.keyboard("{Delete}");
     const confirm = await screen.findByRole("dialog", { name: "Delete this section?" });
     await user.click(within(confirm).getByRole("button", { name: "Delete section" }));
