@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import type { PosLocation, PosPreview, PosProductSearch, PosSale, PosSaleInput, Workspace } from "@store-builder/api-client";
 import { api, fake } from "@/test/mocks";
 import { callsTo, fakeBackend } from "@/test/fakeBackend";
@@ -172,6 +172,32 @@ describe("PosPage", () => {
     await user.click(screen.getByTestId("pos-charge-bar"));
     await waitFor(() => expect(callsTo(calls, "POST", "/pos/sales")).toHaveLength(1));
     expect(callsTo(calls, "POST", "/pos/sales")[0].body).toEqual({ locationId: "loc_shop", items: [{ variantId: "v1", quantity: 1 }], paymentMethod: "card" });
+  });
+
+  it("prices the sale again for a whole phone, not for its first digits or the name, and charges with both", async () => {
+    rememberLocation("ws_1", "loc_shop");
+    const calls = backend();
+    const { user } = renderWithProviders(<PosPage />, { workspace: owner });
+    await user.click(await screen.findByRole("button", { name: "Add Linen shirt Size: M" }));
+    const previews = () => callsTo(calls, "POST", "/pos/sales/preview");
+    await waitFor(() => expect(previews()).toHaveLength(1));
+
+    const settle = () => act(() => new Promise((done) => setTimeout(done, 400)));
+    await user.type(screen.getByLabelText(/^Phone/), "0101");
+    await settle();
+    await user.type(screen.getByLabelText(/^Name/), "Mona Ali");
+    await settle();
+    expect(previews()).toHaveLength(1);
+
+    await user.type(screen.getByLabelText(/^Phone/), "2345678");
+    await waitFor(() => expect(previews()).toHaveLength(2));
+    expect((previews()[1].body as PosSaleInput).customer).toEqual({ phone: "01012345678" });
+
+    await user.click(screen.getByRole("radio", { name: "Card" }));
+    await waitFor(() => expect(screen.getByTestId("pos-charge-bar")).toHaveTextContent("Charge"));
+    await user.click(screen.getByTestId("pos-charge-bar"));
+    await waitFor(() => expect(callsTo(calls, "POST", "/pos/sales")).toHaveLength(1));
+    expect((callsTo(calls, "POST", "/pos/sales")[0].body as PosSaleInput).customer).toEqual({ phone: "01012345678", fullName: "Mona Ali" });
   });
 
   it("offers a price change and a typed discount only with discounts.manage", async () => {

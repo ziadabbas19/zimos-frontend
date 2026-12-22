@@ -222,9 +222,9 @@ export default function App() {
                       <Route path="/confirmation-queue" element={<LazyRoute><ConfirmationQueuePage /></LazyRoute>} />
                       <Route path="/fraud" element={<LazyRoute><FraudPage /></LazyRoute>} />
                       <Route path="/returns" element={<LazyRoute><ReturnsPage /></LazyRoute>} />
-                      {/* Chargebacks only while the feature is switched on (lib/features). */}
                       {/* The till only while the feature is switched on (lib/features). */}
                       <Route path="/pos" element={POS_ENABLED ? <LazyRoute><PosPage /></LazyRoute> : <Navigate to="/" replace />} />
+                      {/* Chargebacks only while the feature is switched on (lib/features). */}
                       <Route path="/disputes" element={PAYMENT_DISPUTES_ENABLED ? <LazyRoute><DisputesPage /></LazyRoute> : <Navigate to="/orders" replace />} />
                       <Route path="/abandoned-carts" element={<LazyRoute><LostOrdersPage /></LazyRoute>} />
 

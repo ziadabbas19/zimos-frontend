@@ -23,6 +23,7 @@ import {
   LOYALTY_ENABLED,
   ORDER_PRODUCT_REPORTS_ENABLED,
   PRODUCT_COMBOS_ENABLED,
+  PAYMENT_DISPUTES_ENABLED,
   PRODUCT_QUESTIONS_ENABLED,
   PRODUCT_SPECS_ENABLED,
   SIZE_CHARTS_ENABLED,
@@ -115,6 +116,7 @@ if (PRODUCT_COMBOS_ENABLED) registerPrefetch("/offers/combos", () => import("@/p
 if (PRODUCT_QUESTIONS_ENABLED) registerPrefetch("/questions", () => import("@/pages/questions/QuestionsPage"));
 if (PRODUCT_SPECS_ENABLED) registerPrefetch("/catalog/specifications", () => import("@/pages/productSpecs/SpecKeysPage"));
 if (SIZE_CHARTS_ENABLED) registerPrefetch("/size-charts", () => import("@/pages/sizeCharts/SizeChartsPage"));
+if (PAYMENT_DISPUTES_ENABLED) registerPrefetch("/disputes", () => import("@/pages/disputes/DisputesPage"));
 if (STOCK_LOCATIONS_ENABLED) registerPrefetch("/stock-locations", () => import("@/pages/stockLocations/StockLocationsPage"));
 if (STOCK_LOCATIONS_ENABLED) registerPrefetch("/stock-transfers", () => import("@/pages/stockLocations/StockTransfersPage"));
 if (POS_ENABLED) registerPrefetch("/pos", () => import("@/pages/pos/PosPage"));

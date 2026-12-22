@@ -47,3 +47,6 @@ export function quickAmounts(total: number, minorPerMajor = 100): number[] {
   }
   return out.sort((a, b) => a - b).slice(0, 4);
 }
+
+/** Enough digits for the server to take it as a phone (core/utils/phone.js MIN_PHONE_DIGITS). */
+export const isWholePhone = (phone: string | undefined): boolean => (phone ?? "").replace(/\D/g, "").length >= 8;

@@ -32,7 +32,7 @@ import { MoneyInput } from "@/components/MoneyInput";
 import { useToast } from "@/components/Toast";
 import { PosReceipt } from "./PosReceipt";
 import { POS_STRINGS, posErrorOverrides } from "./posStrings";
-import { changeDue, quickAmounts, rememberLocation, rememberedLocation } from "./posTill";
+import { changeDue, isWholePhone, quickAmounts, rememberLocation, rememberedLocation } from "./posTill";
 
 /**
  * Orders → Point of sale (/pos, orders.manage, VITE_POS_ENABLED): the till.
@@ -233,10 +233,14 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
       ...(Number.isFinite(discountMinor) && discountMinor > 0 ? { discountAmount: discountMinor } : {}),
     };
   }, [cart, canDiscount, discount, location.id, phone, fullName, discountCode]);
-  const draftKey = draft ? JSON.stringify(draft) : "";
+  // Pricing holds the sale's stock on the server for a moment, so it is asked only for what moves the
+  // total: never for the name, nor for a phone still being typed.
+  const { customer: buyer, ...unnamed } = draft ?? {};
+  const toPrice = draft && ({ ...unnamed, ...(buyer && isWholePhone(buyer.phone) ? { customer: { phone: buyer.phone } } : {}) } as PosSaleInput);
+  const draftKey = toPrice ? JSON.stringify(toPrice) : "";
 
   useEffect(() => {
-    if (!draft) {
+    if (!toPrice) {
       setPreview(null);
       setPreviewError(null);
       return;
@@ -244,7 +248,7 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
     const controller = new AbortController();
     setPricing(true);
     const timer = window.setTimeout(() => {
-      posPreview(apiClient, workspaceId, draft, controller.signal)
+      posPreview(apiClient, workspaceId, toPrice, controller.signal)
         .then((answer) => {
           setPreview(answer.preview);
           setPreviewError(null);
@@ -262,7 +266,7 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
       window.clearTimeout(timer);
       controller.abort();
     };
-    // draftKey stands for draft: a new object with the same content prices nothing again.
+    // draftKey stands for toPrice: a new object with the same content prices nothing again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey, workspaceId]);
 
