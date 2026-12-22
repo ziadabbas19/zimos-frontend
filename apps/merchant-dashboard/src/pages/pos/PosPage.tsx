@@ -102,7 +102,7 @@ export function PosPage() {
                   type="button"
                   onClick={() => choose(l)}
                   className={cn(
-                    "min-h-16 rounded-[var(--radius-card)] border border-line bg-paper px-4 py-3 text-start transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary",
+                    "min-h-16 rounded-[var(--radius-card)] border border-line bg-paper-raised px-4 py-3 text-start transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary",
                     location?.id === l.id && "border-primary"
                   )}
                 >
@@ -330,7 +330,7 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
         {products && products.length === 0 && !searching && <p className="text-sm text-ink-soft">{t.noProducts}</p>}
         <ul className="grid gap-2 sm:grid-cols-2" aria-busy={searching}>
           {(products ?? []).map((product) => (
-            <li key={product.productId} className="rounded-[var(--radius-card)] border border-line bg-paper p-3">
+            <li key={product.productId} className="rounded-[var(--radius-card)] border border-line bg-paper-raised p-3">
               <div className="mb-2 flex items-center gap-3">
                 {product.imageUrl && <img src={product.imageUrl} alt="" className="size-12 shrink-0 rounded-md object-cover" />}
                 <p className="min-w-0 font-semibold text-ink">{product.name}</p>
@@ -368,7 +368,7 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
 
       {/* ------------------------------------------------------------ the sale */}
       <div className="space-y-4 lg:sticky lg:top-4">
-        <section aria-labelledby="pos-cart" className="rounded-[var(--radius-card)] border border-line bg-paper p-4">
+        <section aria-labelledby="pos-cart" className="rounded-[var(--radius-card)] border border-line bg-paper-raised p-4">
           <h2 id="pos-cart" className="mb-3 text-base font-semibold text-ink">
             {t.cart}
           </h2>
@@ -441,7 +441,7 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
           )}
         </section>
 
-        <section aria-labelledby="pos-customer" className="space-y-3 rounded-[var(--radius-card)] border border-line bg-paper p-4">
+        <section aria-labelledby="pos-customer" className="space-y-3 rounded-[var(--radius-card)] border border-line bg-paper-raised p-4">
           <h2 id="pos-customer" className="flex items-center gap-1.5 text-base font-semibold text-ink">
             {t.customer}
             <HelpMark>{t.customerHint}</HelpMark>
@@ -456,7 +456,7 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
           </div>
         </section>
 
-        <section ref={paymentRef} aria-labelledby="pos-payment" className="space-y-3 rounded-[var(--radius-card)] border border-line bg-paper p-4">
+        <section ref={paymentRef} aria-labelledby="pos-payment" className="space-y-3 rounded-[var(--radius-card)] border border-line bg-paper-raised p-4">
           <h2 id="pos-payment" className="text-base font-semibold text-ink">
             {t.payment}
           </h2>
