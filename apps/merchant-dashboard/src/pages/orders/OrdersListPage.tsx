@@ -5,7 +5,7 @@ import { Alert, Button } from "@store-builder/ui";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconOrders, IconPlus, IconRefresh, IconSearch, IconShare } from "@/components/icons";
-import { BulkBar, ListSkeleton } from "@/components/list";
+import { BulkBar, ListSheet, ListSkeleton } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
 import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
@@ -23,6 +23,7 @@ import { OrdersHeaderTools } from "./components/OrdersHeaderTools";
 import { useSavedOrderViews } from "./components/useSavedOrderViews";
 import { ActiveFilters } from "./list/ActiveFilters";
 import { OrderCards } from "./list/OrderCards";
+import { OrdersKpis } from "./list/OrdersKpis";
 import { copyText, orderRowElement, useOrderRowViews, type OrderRowView } from "./list/orderRow";
 import { OrdersFilterSheet, useActiveFilterChips } from "./list/OrdersFilterSheet";
 import { OrdersStageChips } from "./list/OrdersStageChips";
@@ -309,7 +310,7 @@ export function OrdersListPage() {
     body = (
       <>
         {data.error != null && (
-          <Alert variant="danger" className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <Alert variant="danger" className="m-3 flex flex-wrap items-center justify-between gap-3">
             <span>{t.refreshFailed}</span>
             <Button size="sm" variant="outline" className="min-h-11 rounded-full px-4" onClick={data.reload}>
               {t.retry}
@@ -332,7 +333,7 @@ export function OrdersListPage() {
           <OrderCards rows={views} selected={selected} onToggle={toggleSelected} menuFor={menuFor} onPeek={peekOrder} onOpen={openOrder} />
         )}
         {data.loadMoreError != null && (
-          <Alert variant="danger" className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <Alert variant="danger" className="m-3 flex flex-wrap items-center justify-between gap-3">
             <span>
               {t.loadMoreFailed} {errorMessage(data.loadMoreError)}
             </span>
@@ -341,7 +342,9 @@ export function OrdersListPage() {
             </Button>
           </Alert>
         )}
-        <LoadMore hasMore={data.hasMore} loading={data.loadingMore} onClick={data.loadMore} />
+        <div className="pb-3 empty:hidden">
+          <LoadMore hasMore={data.hasMore} loading={data.loadingMore} onClick={data.loadMore} />
+        </div>
       </>
     );
   }
@@ -364,21 +367,12 @@ export function OrdersListPage() {
       {/* Orders whose customer details are hidden; paying their fees reloads the list. */}
       <LockedOrdersBanner onChanged={data.afterChange} />
 
+      {/* Sharks' list page: the stages, the numbers, then one card with the search over the rows. */}
       <div className="flex flex-col gap-3">
-        <OrdersToolbar
-          q={query.q}
-          onSearch={(next) => query.patch({ q: next })}
-          filterCount={query.activeCount}
-          onOpenFilters={() => {
-            setOptionsWanted(true);
-            setFiltersOpen(true);
-          }}
-        />
-
         {/* The stage: what a merchant switches most. */}
         <OrdersStageChips value={stage} onChange={query.setStage} pipeline={data.pipeline} countsLoading={data.countsLoading} />
 
-        <ActiveFilters chips={chips} onClearAll={query.clearFilters} />
+        <OrdersKpis pipeline={data.pipeline} loading={data.countsLoading} />
 
         {data.countsError != null && (
           <p className="flex flex-wrap items-center gap-2 text-sm text-danger" role="alert">
@@ -400,9 +394,26 @@ export function OrdersListPage() {
           busy={bulk.busy}
         />
 
-        <div aria-busy={data.refreshing || undefined} className="min-w-0">
-          {body}
-        </div>
+        <ListSheet
+          tools={
+            <>
+              <OrdersToolbar
+                q={query.q}
+                onSearch={(next) => query.patch({ q: next })}
+                filterCount={query.activeCount}
+                onOpenFilters={() => {
+                  setOptionsWanted(true);
+                  setFiltersOpen(true);
+                }}
+              />
+              <ActiveFilters chips={chips} onClearAll={query.clearFilters} />
+            </>
+          }
+        >
+          <div aria-busy={data.refreshing || undefined} className="min-w-0">
+            {body}
+          </div>
+        </ListSheet>
       </div>
 
       <OrdersFilterSheet
