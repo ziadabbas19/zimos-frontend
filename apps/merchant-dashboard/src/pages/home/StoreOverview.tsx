@@ -406,8 +406,6 @@ function OverviewBody({
         </BoardCard>
       </div>
 
-      {ended && <OutOfHundred pipeline={ended} />}
-
       <div>
         <button
           type="button"
@@ -422,6 +420,8 @@ function OverviewBody({
         <div id={moreId} hidden={!more} className="mt-3 space-y-4">
           {more && (
             <>
+              {/* The outcome tiles above say the same in counts: the bar waits here for whoever wants it as shares. */}
+              {ended && <OutOfHundred pipeline={ended} />}
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">{tiles(MORE_TILES)}</div>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <Section title={t.offersTitle} description={t.offersDesc} flush>
