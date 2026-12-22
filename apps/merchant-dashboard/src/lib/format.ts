@@ -1,8 +1,8 @@
-import { formatMoney as formatMoneyIn, formatMoneyRange, parseMoney } from "@store-builder/api-client";
+import { formatMoney as formatMoneyIn, parseMoney } from "@store-builder/api-client";
 import type { OrderAddressSnapshot, Variant } from "@store-builder/api-client";
 import { ARABIC_INTL, getIntlLocale, getLocale } from "@/i18n/LocaleContext";
 
-export { formatMoneyRange, parseMoney };
+export { parseMoney };
 
 /**
  * Integer minor units -> display string, in the app's language: Arabic
@@ -15,7 +15,8 @@ export function formatMoney(
   currency = "EGP",
   locale: string = getLocale() === "ar" ? ARABIC_INTL : "en-EG"
 ): string {
-  const minor = parseMoney(amountMinorUnits);
+  // A cost of nothing is 0, not "-0".
+  const minor = parseMoney(amountMinorUnits) || 0;
   if (minor % 100 !== 0) return formatMoneyIn(minor, currency, locale);
   try {
     return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(minor / 100);
@@ -53,8 +54,14 @@ export function currencyLabel(currency: string): string {
   return part ? part.value.replace(/\p{Cf}/gu, "") : currency;
 }
 
+/** A product's price across its variants, one figure when they are all the same, in the page's digits. */
+export function formatMoneyRange(low: number | string | null | undefined, high: number | string | null | undefined, currency = "EGP"): string {
+  const [from, to] = [parseMoney(low), parseMoney(high)];
+  return from === to ? formatMoney(from, currency) : `${formatMoney(from, currency)} – ${formatMoney(to, currency)}`;
+}
+
 export function formatMinorMoney(minor: number | string | null | undefined, currency: string): string {
-  const value = parseMoney(minor) / 10 ** minorUnitDigits(currency);
+  const value = (parseMoney(minor) || 0) / 10 ** minorUnitDigits(currency);
   const locale = getLocale() === "ar" ? ARABIC_INTL : "en-EG";
   try {
     return new Intl.NumberFormat(locale, {
