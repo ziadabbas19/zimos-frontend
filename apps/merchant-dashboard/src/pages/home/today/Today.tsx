@@ -1,5 +1,6 @@
 import { insightsGetOverview } from "@store-builder/api-client";
 import { StatCard } from "@/components/board";
+import { HelpMark } from "@/components/HelpMark";
 import { ViewLink } from "@/components/ViewLink";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatCount } from "@/lib/analytics";
@@ -17,8 +18,6 @@ const STRINGS = {
     sales: "Total sales",
     visits: "Visits",
     usually: "Usually {value}",
-    few: "Too few orders by this hour to tell an ordinary day from another.",
-    usual: "An ordinary day for your store.",
     above: "More orders than usual. See what is selling, and check its stock.",
     fewerVisits: "Fewer orders than usual, because fewer people came. Check your ads and links.",
     fewerCheckouts: "Fewer orders than usual: people come, but fewer start an order. Look at your prices, offers and product pages.",
@@ -33,8 +32,6 @@ const STRINGS = {
     sales: "إجمالي المبيعات",
     visits: "الزيارات",
     usually: "المعتاد {value}",
-    few: "الطلبات حتى هذه الساعة أقل من أن تُقارن بيوم معتاد.",
-    usual: "يوم معتاد لمتجرك.",
     above: "طلبات أكثر من المعتاد. اعرف ما الذي يُباع وتأكد من مخزونه.",
     fewerVisits: "طلبات أقل من المعتاد لأن الزيارات أقل. راجع إعلاناتك وروابطك.",
     fewerCheckouts: "طلبات أقل من المعتاد: الزوار يدخلون، لكن من يبدأ الطلب أقل. راجع الأسعار والعروض وصفحات المنتجات.",
@@ -55,7 +52,7 @@ const NEXT: Partial<Record<Verdict, string>> = {
 
 /**
  * Is today an ordinary day, and if not, where did it differ? The day's three
- * numbers beside what is usual by this hour, and one sentence. An extra on the
+ * numbers beside what is usual by this hour, and one sentence only when it is not. An extra on the
  * page: when today cannot be read, it is not there; when the weeks before
  * cannot, the numbers stand alone.
  */
@@ -89,10 +86,12 @@ export function Today({ className }: { className?: string }) {
 
   return (
     <section aria-labelledby="home-today" className={className}>
-      <h2 id="home-today" className="text-base font-semibold text-ink">
-        {t.title}
-      </h2>
-      <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">{t.hint}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 id="home-today" className="text-base font-semibold text-ink">
+          {t.title}
+        </h2>
+        <HelpMark>{t.hint}</HelpMark>
+      </div>
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cells.map(({ key, to: page, show }) => (
           <div key={key} className={key === "sales" ? "col-span-2" : undefined}>
@@ -100,7 +99,7 @@ export function Today({ className }: { className?: string }) {
               lead={key === "sales"}
               label={t[key]}
               value={show(today[key])}
-              // No usual worth a figure, no dash either: the sentence under the row says why.
+              // No usual worth a figure, no dash either.
               change={againstUsual(today[key], usual, key) ?? undefined}
               note={usual ? fmt(t.usually, { value: show(Math.round(usual[key])) }) : undefined}
               to={page}
@@ -108,7 +107,7 @@ export function Today({ className }: { className?: string }) {
           </div>
         ))}
       </div>
-      {!before.loading && (
+      {!before.loading && verdict !== "few" && verdict !== "usual" && (
         // A note under the figures, not one more card: it reads them, it is not one.
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-primary-soft px-3.5 py-2.5" data-verdict={verdict}>
           <p className="min-w-0 flex-1 text-[13px] leading-5 font-medium text-ink">{t[verdict]}</p>

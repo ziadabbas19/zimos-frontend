@@ -16,9 +16,8 @@ import { fetchAnalyticsPair, takePrefetchedAnalyticsSummary } from "@/lib/analyt
 import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { StatusBadge } from "@/components/StatusBadge";
 import { NeedsYou } from "@/pages/home/NeedsYou";
-import { HOME_RANGE, StoreOverview } from "@/pages/home/StoreOverview";
+import { HOME_RANGE, StoreChart, StoreDetails, useStorePeriod, type StorePeriod } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
-import { SiteAnalytics } from "@/pages/home/SiteAnalytics";
 import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
 import { StoreHealth } from "@/pages/home/StoreHealth";
 import { Today } from "@/pages/home/today/Today";
@@ -114,12 +113,12 @@ const TONES = {
 } as const;
 
 /**
- * The store at a glance, in the order a merchant asks: can shoppers buy
- * (StoreHealth), what waits (NeedsYou, SoldOutSellers), is today an ordinary
- * day (Today), the shortcuts, then, with analytics.view, the period
- * (StoreOverview), recent orders and the visits. Without it — a role that can't read analytics, or a
- * custom role the server refuses — it falls back to the order roll-up this
- * page always showed. The confirmation queue count comes from the queue itself
+ * The store at a glance. With analytics.view the sales chart comes first
+ * (StoreChart), under nothing but what stops shoppers buying (StoreHealth);
+ * then what waits (NeedsYou, SoldOutSellers), today, the shortcuts, the recent
+ * orders and the rest of the period (StoreDetails). Without it — a role that
+ * can't read analytics, or a custom role the server refuses — the work comes
+ * first and the order roll-up this page always showed after it. The confirmation queue count comes from the queue itself
  * in both cases.
  */
 export function DashboardHomePage() {
@@ -143,6 +142,7 @@ export function DashboardHomePage() {
   const analytics = summary.data;
   const withAnalytics = Boolean(analytics);
   const starting = analytics?.current.orders.placed === 0;
+  const period = useStorePeriod(withAnalytics);
 
   // Awaiting = not finished yet: waiting for a call, or someone on it.
   const queue = useAsync(
@@ -172,7 +172,7 @@ export function DashboardHomePage() {
     [workspaceId, analyticsAllowed]
   );
 
-  // What the overview's parts (SetupGuideCard, StoreOverview on its first
+  // What the overview's parts (SetupGuideCard, useStorePeriod on its first
   // range) read once the summary is here, read with it: the same paths, so
   // each part's own read finds the answer kept (lib/requestCache `warm`).
   useEffect(() => {
@@ -190,6 +190,27 @@ export function DashboardHomePage() {
 
   const loading = summary.loading || (!withAnalytics && legacy.loading);
   const error = summary.error ?? (!withAnalytics ? legacy.error : null);
+  // The chart's place is kept while it loads, so the work under it does not jump.
+  const status = loading ? (
+    <div className={cn("flex items-center justify-center text-ink-soft", analyticsAllowed ? "min-h-[22rem]" : "min-h-[7rem]")}>
+      <ZLoader />
+    </div>
+  ) : error ? (
+    <div className="flex flex-wrap items-center gap-3">
+      <p className="text-sm text-ink-soft">{t.loadError}</p>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          void summary.refresh();
+          void queue.refresh();
+          if (!withAnalytics) void legacy.refresh();
+        }}
+      >
+        {common.retry}
+      </Button>
+    </div>
+  ) : null;
 
   return (
     <div className="min-w-0 max-w-6xl">
@@ -200,38 +221,22 @@ export function DashboardHomePage() {
       </h1>
       {/* A store with no orders yet has steps to take before work that waits or numbers to read. */}
       {starting && <SetupGuideCard className="mt-4" />}
-      {/* In the order a merchant asks: can shoppers buy, how much has sold today, what is lost by waiting, and only then the period. */}
-      {analytics && <StoreHealth className="mt-2" />}
-      {analytics && !starting && <Today className="mt-4" />}
+      {analytics && <StoreHealth className="mt-3" />}
+      {analyticsAllowed && (status || analytics) && <div className="mt-4">{status ?? <StoreChart period={period} />}</div>}
       <NeedsYou className="mt-6" />
       {analytics && !starting && <SoldOutSellers className="mt-3" />}
+      {analytics && !starting && <Today className="mt-6" />}
       {/* Orders whose customer details are hidden until the store renews or tops up. */}
       <LockedOrdersBanner className="mt-6" />
       <QuickActions awaiting={queue.data ?? null} />
 
       <div className="mt-6">
-        {loading ? (
-          <div className="flex min-h-[7rem] items-center justify-center text-ink-soft">
-            <ZLoader />
-          </div>
-        ) : error ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-ink-soft">{t.loadError}</p>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                void summary.refresh();
-                void queue.refresh();
-                if (!withAnalytics) void legacy.refresh();
-              }}
-            >
-              {common.retry}
-            </Button>
-          </div>
+        {!analyticsAllowed && status ? (
+          status
         ) : analytics ? (
           <AnalyticsOverview
             pair={analytics}
+            period={period}
             recent={extra.data?.recent ?? null}
             extraLoading={extra.loading}
           />
@@ -253,22 +258,18 @@ export function DashboardHomePage() {
           </>
         ) : null}
       </div>
-
-      {analyticsAllowed && (
-        <div className="mt-8">
-          <SiteAnalytics />
-        </div>
-      )}
     </div>
   );
 }
 
 function AnalyticsOverview({
   pair,
+  period,
   recent,
   extraLoading,
 }: {
   pair: AnalyticsPair;
+  period: StorePeriod;
   recent: Order[] | null;
   extraLoading: boolean;
 }) {
@@ -280,11 +281,6 @@ function AnalyticsOverview({
 
   return (
     <>
-      <div className="mb-6">
-        <StoreOverview />
-      </div>
-      {current.orders.placed > 0 && <SetupGuideCard className="mb-8" />}
-
       <div className="grid grid-cols-1 gap-6">
         <div>
           <Panel
@@ -335,7 +331,8 @@ function AnalyticsOverview({
             )}
           </Panel>
         </div>
-
+        <StoreDetails period={period} />
+        {current.orders.placed > 0 && <SetupGuideCard />}
       </div>
     </>
   );

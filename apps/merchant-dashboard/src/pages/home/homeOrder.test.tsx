@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import type { InsightsOverview, SetupStepKey } from "@store-builder/api-client";
 import { api, fake } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
@@ -28,11 +28,12 @@ const numbers = (visits: number, checkouts: number, orders: number, topProducts:
 const isToday = (query: URLSearchParams) => Date.now() - Date.parse(query.get("from")!) < 26 * 60 * 60 * 1000;
 
 describe("StoreHealth", () => {
-  it("says in one line that shoppers can buy", async () => {
+  it("takes no room while shoppers can buy", async () => {
     serve({ done: ["product", "website", "payment", "order"] });
-    renderWithProviders(<StoreHealth />);
-    expect(await screen.findByText(/Your store is published/)).toBeInTheDocument();
+    const { container } = renderWithProviders(<StoreHealth />);
+    await waitFor(() => expect(api.request).toHaveBeenCalledTimes(2));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(container.querySelector("p, ul")).toBeNull();
   });
 
   it("raises what stops a store that has sold before", async () => {
@@ -71,7 +72,8 @@ describe("Today", () => {
   it("claims nothing for a store with few orders", async () => {
     serve({}, (query) => (isToday(query) ? numbers(10, 1, 0) : numbers(40, 4, 2)));
     renderWithProviders(<Today />);
-    expect(await screen.findByText(/Too few orders/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Usually 2$/)).toBeInTheDocument();
+    expect(document.querySelector("[data-verdict]")).toBeNull();
     expect(screen.queryByRole("link", { name: "See more" })).not.toBeInTheDocument();
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });

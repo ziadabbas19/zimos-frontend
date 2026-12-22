@@ -16,7 +16,6 @@ import { FilterTabs } from "@/components/FilterTabs";
 const STRINGS = {
   en: {
     title: "Website analytics",
-    description: "Who visited your store, what they opened and where they came from.",
     range: "Period",
     r7: "7 days",
     r30: "30 days",
@@ -38,7 +37,6 @@ const STRINGS = {
   },
   ar: {
     title: "تحليلات الموقع",
-    description: "من زار متجرك، وماذا فتح، ومن أين جاء.",
     range: "الفترة",
     r7: "7 أيام",
     r30: "30 يومًا",
@@ -100,7 +98,6 @@ export function SiteAnalytics() {
   return (
     <Section
       title={t.title}
-      description={t.description}
       actions={
         <>
           <FilterTabs

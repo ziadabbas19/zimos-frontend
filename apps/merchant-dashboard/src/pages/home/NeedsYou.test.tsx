@@ -28,10 +28,10 @@ describe("NeedsYou", () => {
     expect(confirm).toHaveTextContent("4");
     expect(confirm).toHaveAttribute("href", "/confirmation-queue");
     expect(confirm).toHaveAttribute("data-hot");
-    // Nothing to ship is said in words, and not lit.
+    // Nothing to ship is a zero, and not lit.
     const ship = within(panel).getByRole("link", { name: /Orders to ship/ });
     expect(ship).toHaveAttribute("href", "/orders?stage=ready_to_ship");
-    expect(ship).toHaveTextContent("Nothing waiting");
+    expect(ship).toHaveTextContent("0");
     expect(ship).not.toHaveAttribute("data-hot");
     // The inbox and the reviews were refused: no tile, rather than a zero.
     expect(within(panel).queryByText("Unread messages")).not.toBeInTheDocument();

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import type {
   AnalyticsSummary,
   ConfirmationQueueCounts,
@@ -128,7 +128,7 @@ const order = fake<Order>({
 });
 
 describe("DashboardHomePage", () => {
-  it("shows the store overview with deltas, the setup guide, the queue's count, recent orders and site analytics", async () => {
+  it("shows the store overview with deltas, the setup guide, the queue's count and recent orders, the visits one press away", async () => {
     api.getAnalyticsSummary.mockResolvedValue(summary(250000));
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
     api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
@@ -156,6 +156,11 @@ describe("DashboardHomePage", () => {
     expect(screen.getByText("Linen shirt")).toBeInTheDocument();
     expect(api.request).toHaveBeenCalledWith(expect.stringMatching(/^\/workspaces\/ws_1\/analytics\/overview\?.*compare=previous/));
 
+    // The chart is what the page opens with: the work, the shortcuts and the rest come after it.
+    const after = (el: Element) => Boolean(peak.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(after(screen.getByRole("link", { name: /Confirm orders/ }))).toBe(true);
+    expect(after(screen.getByText("Linen shirt"))).toBe(true);
+
     // The rest of the numbers are one press away.
     expect(screen.queryByText("Lost rate")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "More numbers" })).toHaveAttribute("aria-expanded", "false");
@@ -172,6 +177,9 @@ describe("DashboardHomePage", () => {
     expect(api.listOrders).toHaveBeenCalledTimes(1);
     expect(api.listOrders.mock.calls[0][1]).toEqual({ limit: 6 });
 
+    // The visits' report is read only once it is opened.
+    expect(api.getWebAnalyticsStats).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "More numbers" }));
     expect(await screen.findByText("/products/linen-shirt")).toBeInTheDocument();
     expect(screen.getByText("Website analytics")).toBeInTheDocument();
   });

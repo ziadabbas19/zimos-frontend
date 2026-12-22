@@ -10,27 +10,17 @@ const STRINGS = {
   en: {
     title: "Needs you now",
     toConfirm: "Orders to confirm",
-    toConfirmHint: "Waiting for a call",
     toShip: "Orders to ship",
-    toShipHint: "Confirmed, no courier yet",
     unread: "Unread messages",
-    unreadHint: "In your WhatsApp inbox",
     reviews: "Reviews to approve",
-    reviewsHint: "Not shown in your store yet",
-    clear: "Nothing waiting",
     allClear: "No orders are waiting for you.",
   },
   ar: {
     title: "بانتظارك الآن",
     toConfirm: "طلبات للتأكيد",
-    toConfirmHint: "تنتظر مكالمة",
     toShip: "طلبات للشحن",
-    toShipHint: "مؤكدة ولم تُسلَّم لشركة شحن",
     unread: "رسائل غير مقروءة",
-    unreadHint: "في صندوق واتساب",
     reviews: "تقييمات للموافقة",
-    reviewsHint: "لا تظهر في متجرك بعد",
-    clear: "لا شيء في الانتظار",
     allClear: "لا توجد طلبات بانتظارك.",
   },
 } satisfies Messages;
@@ -110,7 +100,6 @@ export function NeedsYou({ className }: { className?: string }) {
                   </span>
                 </span>
                 <span className="mt-1.5 text-sm leading-5 font-semibold text-ink">{t[work]}</span>
-                <span className="text-xs leading-5 text-ink-soft">{waiting ? t[`${work}Hint`] : t.clear}</span>
               </ViewLink>
             </li>
           );
