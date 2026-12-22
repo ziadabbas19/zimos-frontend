@@ -16,10 +16,9 @@ import { PurchaseTimingSection } from "./PurchaseTimingSection";
 const STRINGS = {
   en: {
     title: "Tracking tools",
-    description: "Connect your pixels and tags, and build tracked links for your campaigns.",
+    description: "Your pixels and tags, and tracked links for your ads.",
     utmTitle: "Tracked link builder",
-    utmDesc:
-      "Add UTM tags to a store link so your ad platform can tell you which ad brought each visit. Nothing is saved — copy the link and use it in your ad.",
+    utmDesc: "UTM tags on a store link show which ad brought each visit. Nothing is saved: copy the link into your ad.",
     path: "Store page",
     pathHint: "e.g. / or /products/your-product",
     source: "Source (utm_source)",
@@ -31,10 +30,9 @@ const STRINGS = {
   },
   ar: {
     title: "أدوات التتبع",
-    description: "اربط البيكسلات والأكواد واعمل لينكات متتبعة لحملاتك.",
+    description: "البيكسلات والأكواد، واللينكات المتتبعة لإعلاناتك.",
     utmTitle: "عمل لينك متتبع",
-    utmDesc:
-      "أضف علامات UTM إلى رابط متجرك لتعرف أي إعلان جاء بكل زيارة. لا يُحفظ شيء هنا: انسخ الرابط واستخدمه في الإعلان.",
+    utmDesc: "علامات UTM على رابط المتجر تبيّن أي إعلان جاء بكل زيارة. لا يُحفظ شيء: انسخ الرابط إلى إعلانك.",
     path: "صفحة المتجر",
     pathHint: "مثلاً / أو /products/اسم-المنتج",
     source: "المصدر (utm_source)",

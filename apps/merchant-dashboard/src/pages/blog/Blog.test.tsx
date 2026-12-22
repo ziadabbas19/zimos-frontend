@@ -46,7 +46,7 @@ describe("BlogPostsPage", () => {
   it("reads in formal Arabic", async () => {
     fakeBackend({ "GET /blog/posts": { posts: [], total: 0, page: 1, limit: 20 }, "GET /blog/categories": { categories: [] } });
     renderWithProviders(<BlogPostsPage />, { workspace: store, locale: "ar" });
-    expect(await screen.findByText("اكتب مقالات تجلب عملاء من جوجل وتجيب عن أسئلتهم قبل أن يطلبوا.")).toBeInTheDocument();
+    expect(await screen.findByText("تظهر المقالات في صفحة المدونة في متجرك، حيث يجدها جوجل.")).toBeInTheDocument();
   });
 });
 

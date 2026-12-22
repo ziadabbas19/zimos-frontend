@@ -86,7 +86,7 @@ export const PANE_STRINGS = {
     addNextTitle: "Which step comes next?",
     deleteStep: "Delete step",
     emptyTitle: "Pick a step on the map",
-    emptyBody: "Here you name it, choose its offer, open its page and decide where the shopper goes next.",
+    emptyBody: "Name the step, choose its offer, open its page and set where the shopper goes next.",
 
     // Generic pages.
     pagesTitle: "Other pages",
@@ -192,7 +192,7 @@ export const PANE_STRINGS = {
     addNextTitle: "أي خطوة تأتي بعدها؟",
     deleteStep: "حذف الخطوة",
     emptyTitle: "اختر خطوة من الخريطة",
-    emptyBody: "هنا تسمّيها، وتختار عرضها، وتفتح صفحتها، وتحدد إلى أين ينتقل العميل بعدها.",
+    emptyBody: "سمِّ الخطوة، واختر عرضها، وافتح صفحتها، وحدّد إلى أين ينتقل العميل بعدها.",
 
     pagesTitle: "صفحات أخرى",
     pagesHint: "تواصل معنا، من نحن، السياسات — خارج الخريطة. اربطها من أي صفحة.",

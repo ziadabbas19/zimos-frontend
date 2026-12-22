@@ -40,7 +40,6 @@ export const SHEET_STRINGS = {
     // tests — list
     testsIntro: "Show one step in two or more versions and keep the one that sells more. A is the page as it is now; each other version starts as a copy you then change.",
     noTests: "No test on this funnel yet",
-    noTestsDesc: "Try another headline or another price on one step and let the visitors decide.",
     noSteps: "Add a step to the funnel first, then test it.",
     newTest: "New test",
     onStep: "On step: {page}",
@@ -171,7 +170,6 @@ export const SHEET_STRINGS = {
 
     testsIntro: "اعرض خطوة واحدة بنسختين أو أكثر وأبقِ الأكثر بيعًا. A هي الصفحة كما هي الآن؛ وكل نسخة أخرى تبدأ نسخةً منها ثم تعدّلها.",
     noTests: "لا يوجد اختبار على هذا المسار بعد",
-    noTestsDesc: "جرّب عنوانًا آخر أو سعرًا آخر على خطوة واحدة، ودع الزوار يحكمون.",
     noSteps: "أضف خطوة إلى مسار البيع أولًا، ثم اختبرها.",
     newTest: "اختبار جديد",
     onStep: "على خطوة: {page}",

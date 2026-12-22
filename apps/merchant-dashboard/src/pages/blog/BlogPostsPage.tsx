@@ -38,7 +38,7 @@ import { BLOG_WORDS } from "./blogStrings";
 
 const STRINGS = {
   en: {
-    description: "Write posts that bring shoppers from Google and answer their questions before they order.",
+    description: "Posts show on your store's blog page, where Google can find them.",
     tools: "Tools",
     openBlog: "Open the blog in your store",
     all: "All",
@@ -58,7 +58,7 @@ const STRINGS = {
     deleteConfirm: "Delete post",
     deleted: "Post deleted",
     firstTitle: "Write your first post",
-    firstBody: "Tips, how-tos and news bring shoppers from Google and keep them coming back. Your posts show on your store's blog page.",
+    firstBody: "No posts yet.",
     noMatch: "No posts match",
     noMatchHint: "Try another word, another category or another tab.",
     noDrafts: "No drafts",
@@ -73,7 +73,7 @@ const STRINGS = {
     show_other: "Show {n} posts",
   },
   ar: {
-    description: "اكتب مقالات تجلب عملاء من جوجل وتجيب عن أسئلتهم قبل أن يطلبوا.",
+    description: "تظهر المقالات في صفحة المدونة في متجرك، حيث يجدها جوجل.",
     tools: "أدوات",
     openBlog: "فتح المدونة في متجرك",
     all: "الكل",
@@ -93,7 +93,7 @@ const STRINGS = {
     deleteConfirm: "حذف المقال",
     deleted: "تم حذف المقال",
     firstTitle: "اكتب أول مقال",
-    firstBody: "النصائح وطرق الاستخدام والأخبار تجلب عملاء من جوجل وتعيدهم إليك. تظهر مقالاتك في صفحة المدونة في متجرك.",
+    firstBody: "لا توجد مقالات بعد.",
     noMatch: "لا توجد مقالات مطابقة",
     noMatchHint: "جرّب كلمة أخرى أو تصنيفًا آخر أو تبويبًا آخر.",
     noDrafts: "لا توجد مسودات",

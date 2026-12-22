@@ -18,6 +18,7 @@ import { useCachedAsync } from "@/lib/useCachedAsync";
 import { formatMoney } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
 import { CopyButton } from "@/components/CopyButton";
+import { HelpMark } from "@/components/HelpMark";
 import { OfferPicker } from "@/components/OfferPicker";
 import { Select } from "@/components/Select";
 import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
@@ -80,14 +81,16 @@ export function StepInspector({ step, ...rest }: StepInspectorProps) {
   return <StepInspectorBody step={step} {...rest} />;
 }
 
-/** Nothing selected: what this pane is for, in two lines. */
+/** Nothing selected: pick a step, and what this pane is for behind the question mark. */
 export function StepInspectorEmpty({ className }: { className?: string }) {
   const t = useT(PANE_STRINGS);
   return (
     <div data-slot="funnel-inspector-empty" className={cn("flex flex-col items-center gap-2 px-6 py-10 text-center", className)}>
       <IconFlow className="size-10 text-ink-soft rtl:-scale-x-100" aria-hidden />
-      <p className="text-sm font-semibold text-ink">{t.emptyTitle}</p>
-      <p className="max-w-64 text-sm leading-6 text-ink-soft">{t.emptyBody}</p>
+      <div className="flex items-center gap-1">
+        <p className="text-sm font-semibold text-ink">{t.emptyTitle}</p>
+        <HelpMark>{t.emptyBody}</HelpMark>
+      </div>
     </div>
   );
 }

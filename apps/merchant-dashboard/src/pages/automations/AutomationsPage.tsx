@@ -47,12 +47,12 @@ import { RuleEditorDialog } from "./RuleEditorDialog";
 const STRINGS = {
   en: {
     title: "Automations",
-    description: "Run a sequence of steps by itself when something happens to an order: messages, waits, tags, status changes.",
+    description: "Steps that run by themselves when something happens to an order: messages, waits, tags, status changes.",
     newRule: "New automation",
     notConnected: "WhatsApp isn't connected, so WhatsApp steps will fail until it is.",
     connect: "Connect WhatsApp",
     templatesTitle: "Ready-made automations",
-    templatesDesc: "Switch one on with a click, then adjust it like any other automation.",
+    templatesDesc: "Switch one on, then adjust it like any other automation.",
     enable: "Switch on",
     enabled: "Switched on",
     planLocked: "Not in your current plan",
@@ -68,7 +68,7 @@ const STRINGS = {
     templateCoupon: "Coupon for the last reminder (optional)",
     rulesTitle: "Your automations",
     noRules: "No automations yet",
-    noRulesDesc: "Switch on a ready-made one above, or build your own sequence.",
+    noRulesDesc: "Switch on a ready-made one above, or build your own.",
     active: "Active",
     whenTrigger: "When",
     stats: "{sent} done · {skipped} skipped · {failed} failed",
@@ -91,7 +91,7 @@ const STRINGS = {
     skipped: "Skipped",
     failed: "Failed",
     noRuns: "Nothing has run yet",
-    noRunsDesc: "Each step an automation runs, skips or fails on shows up here.",
+    runsDesc: "Each step an automation ran, skipped or failed on.",
     colTime: "Time",
     colRule: "Automation",
     colStep: "Step",
@@ -103,12 +103,12 @@ const STRINGS = {
   },
   ar: {
     title: "الأتمتة",
-    description: "نفّذ سلسلة خطوات تلقائيًا عندما يحدث شيء للطلب: رسائل، انتظار، وسوم، تغيير حالة.",
+    description: "خطوات تعمل تلقائيًا عندما يحدث شيء للطلب: رسائل، انتظار، وسوم، تغيير حالة.",
     newRule: "أتمتة جديدة",
     notConnected: "واتساب غير مربوط، لذلك ستفشل خطوات واتساب حتى يتم ربطه.",
     connect: "ربط واتساب",
     templatesTitle: "أتمتة جاهزة",
-    templatesDesc: "فعّل أيًّا منها بضغطة، ثم عدّلها مثل أي أتمتة أخرى.",
+    templatesDesc: "فعّل أيًّا منها، ثم عدّلها مثل أي أتمتة أخرى.",
     enable: "تفعيل",
     enabled: "مفعّلة",
     planLocked: "غير متاحة في خطتك الحالية",
@@ -124,7 +124,7 @@ const STRINGS = {
     templateCoupon: "كود خصم للتذكير الأخير (اختياري)",
     rulesTitle: "الأتمتة الخاصة بك",
     noRules: "لا توجد أتمتة بعد",
-    noRulesDesc: "فعّل واحدة جاهزة من الأعلى، أو ابنِ سلسلتك الخاصة.",
+    noRulesDesc: "فعّل واحدة جاهزة من الأعلى، أو ابنِ أتمتتك.",
     active: "مفعّلة",
     whenTrigger: "عند",
     stats: "{sent} تمت · {skipped} تخطّت · {failed} فشلت",
@@ -147,7 +147,7 @@ const STRINGS = {
     skipped: "تخطّت",
     failed: "فشلت",
     noRuns: "لم يعمل شيء بعد",
-    noRunsDesc: "كل خطوة تنفّذها الأتمتة أو تتخطاها أو تفشل فيها تظهر هنا.",
+    runsDesc: "كل خطوة نفّذتها الأتمتة أو تخطّتها أو فشلت فيها.",
     colTime: "الوقت",
     colRule: "الأتمتة",
     colStep: "الخطوة",
@@ -418,6 +418,7 @@ export function AutomationsPage() {
 
       <Section
         title={t.runsTitle}
+        description={t.runsDesc}
         flush
         actions={
           <Select aria-label={t.colRule} value={runRule} onChange={(e) => setRunRule(e.target.value)} className="h-9 max-w-52">
@@ -446,7 +447,7 @@ export function AutomationsPage() {
         <DataState skeleton={<ListSkeleton rows={4} />} loading={runsLoading} error={runsError} onRetry={() => void loadRuns(null)}>
           {runs.length === 0 ? (
             <div className="px-4 pb-4">
-              <EmptyState icon={<ListChecks aria-hidden />} title={t.noRuns} description={t.noRunsDesc} />
+              <EmptyState icon={<ListChecks aria-hidden />} title={t.noRuns} />
             </div>
           ) : (
             <DataTable

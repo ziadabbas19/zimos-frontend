@@ -6,6 +6,7 @@ import { apiErrorDetails, isApiErrorCode, type BusinessType, type PublicPlan, ty
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAuth } from "@/context/AuthContext";
 import { useSlugCheck } from "@/lib/useSlugCheck";
+import { HelpMark } from "@/components/HelpMark";
 import { suggestSlug, storeHost, storeUrl } from "@/lib/storeAddress";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { apiClient } from "@/lib/apiClient";
@@ -21,7 +22,7 @@ import { PlansStep } from "./subscription/PlansStep";
 const STRINGS = {
   en: {
     choose: "Choose a store",
-    setUp: "Let's set up your store",
+    setUp: "Set up your store",
     signedInAs: "Signed in as {email}.",
     signOut: "Sign out",
     open: "Open",
@@ -36,19 +37,18 @@ const STRINGS = {
     planGone: "That plan is no longer available. Choose another one.",
     planRequired: "Choose a plan for this store.",
     liveTitle: "{name} is live",
-    liveBody: "Your store has its own address. This is the link to share with customers.",
+    liveBody: "Share this link with customers.",
     draftTitle: "{name} is ready to build",
-    draftBody:
-      "Your store is in draft mode: add your products and design your website as you like. When you're ready, subscribe to publish it at this address.",
+    draftBody: "Your store is a draft. Subscribe when you're ready to publish it at this address.",
     addressError: "We couldn't give your store the address you picked — {error} It was created at the address below instead.",
     linkLabel: "Your store link",
-    linkHint: "You can always find this link at the top of your dashboard.",
+    linkHint: "It's also at the top of your dashboard.",
     visit: "Visit store",
     copyLink: "Copy link",
   },
   ar: {
     choose: "اختر متجرًا",
-    setUp: "لنُعدّ متجرك",
+    setUp: "إعداد متجرك",
     signedInAs: "مسجّل الدخول باسم {email}.",
     signOut: "تسجيل الخروج",
     open: "فتح",
@@ -63,13 +63,12 @@ const STRINGS = {
     planGone: "هذه الخطة لم تعد متاحة. اختر خطة أخرى.",
     planRequired: "اختر خطة لهذا المتجر.",
     liveTitle: "{name} يعمل الآن",
-    liveBody: "أصبح لمتجرك عنوانه الخاص. هذا هو الرابط الذي تشاركه مع عملائك.",
+    liveBody: "شارك هذا الرابط مع عملائك.",
     draftTitle: "{name} جاهز للبناء",
-    draftBody:
-      "متجرك في وضع المسودة: أضف منتجاتك وصمّم موقعك كما تشاء. وعندما تكون جاهزًا، اشترك لنشره على هذا العنوان.",
+    draftBody: "متجرك مسودة. اشترك عندما تكون جاهزًا لنشره على هذا العنوان.",
     addressError: "تعذّر منح متجرك العنوان الذي اخترته — {error} وأُنشئ على العنوان أدناه بدلًا منه.",
     linkLabel: "رابط متجرك",
-    linkHint: "تجد هذا الرابط دائمًا أعلى لوحة التحكم.",
+    linkHint: "تجده أيضًا أعلى لوحة التحكم.",
     visit: "زيارة المتجر",
     copyLink: "نسخ الرابط",
   },
@@ -303,7 +302,10 @@ function StoreCreated({
         )}
 
         <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-paper-raised p-5">
-          <Label>{t.linkLabel}</Label>
+          <div className="flex items-center gap-1.5">
+            <Label>{t.linkLabel}</Label>
+            <HelpMark>{t.linkHint}</HelpMark>
+          </div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             {draft ? (
               <span className="font-display text-lg font-medium break-all text-ink" dir="ltr">
@@ -324,7 +326,6 @@ function StoreCreated({
               </Button>
             )}
           </div>
-          <p className="mt-3 text-xs text-ink-soft">{t.linkHint}</p>
         </div>
       </div>
 

@@ -14,6 +14,7 @@ import { DataState } from "@/components/DataState";
 import { ListSkeleton } from "@/components/list";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
+import { HelpMark } from "@/components/HelpMark";
 import { FilterTabs } from "@/components/FilterTabs";
 import { LoadMore } from "@/components/LoadMore";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -23,14 +24,14 @@ import { platformName } from "./pixelPlatforms";
 const STRINGS = {
   en: {
     title: "Server event log",
-    description: "The last {n} events your store sent to the ad platforms from the server, and whether each was accepted.",
+    description: "The last {n} events sent from the server to your ad platforms, and whether each was accepted.",
     refresh: "Refresh",
     filter: "Filter events by result",
     all: "All",
     sent: "Accepted",
     failed: "Failed",
     emptyTitle: "No server events yet",
-    emptyBody: "Events appear here once a pixel has the Conversions API turned on and the store gets visits or orders.",
+    emptyBody: "Turn on the Conversions API on a pixel; events show here with the next visits and orders.",
     emptyFiltered: "No events with this result.",
     colEvent: "Event",
     colPixel: "Pixel",
@@ -47,14 +48,14 @@ const STRINGS = {
   },
   ar: {
     title: "سجل أحداث السيرفر",
-    description: "آخر {n} حدث أرسله متجرك لمنصات الإعلانات من السيرفر، وهل قُبل كل منها.",
+    description: "آخر {n} حدث أُرسل من السيرفر لمنصات الإعلانات، وهل قُبل كل منها.",
     refresh: "تحديث",
     filter: "تصفية الأحداث حسب النتيجة",
     all: "الكل",
     sent: "مقبول",
     failed: "فشل",
     emptyTitle: "لا توجد أحداث من السيرفر بعد",
-    emptyBody: "تظهر الأحداث هنا بعد تفعيل الـ Conversions API على أحد البيكسلات ووصول زيارات أو طلبات للمتجر.",
+    emptyBody: "فعّل الـ Conversions API على أحد البيكسلات، وتظهر الأحداث هنا مع الزيارات والطلبات التالية.",
     emptyFiltered: "لا توجد أحداث بهذه النتيجة.",
     colEvent: "الحدث",
     colPixel: "البيكسل",
@@ -176,12 +177,12 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
   return (
     <Card className="mb-6 gap-0 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-center gap-1.5">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
             <ListChecks className="size-4 text-primary" aria-hidden />
             {t.title}
           </h2>
-          <p className="mt-0.5 text-xs text-ink-soft">{fmt(t.description, { n: keep })}</p>
+          <HelpMark>{fmt(t.description, { n: keep })}</HelpMark>
         </div>
         <Button size="sm" variant="outline" onClick={() => void load(null)} disabled={loading}>
           <RefreshCw className="size-4" aria-hidden />
