@@ -16,7 +16,7 @@ import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { HomePanels, useHomePanelIds } from "@/pages/home/HomePanels";
 import { NeedsYou } from "@/pages/home/NeedsYou";
 import { PANEL_ROWS } from "@/pages/home/PanelBody";
-import { HOME_RANGE, PeriodControls, StoreChart, StoreDetails, useStorePeriod } from "@/pages/home/StoreOverview";
+import { HOME_RANGE, PeriodControls, StoreChart, StoreDetails, useStorePeriod, windowOf } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
 import { StoreHealth } from "@/pages/home/StoreHealth";
@@ -151,7 +151,11 @@ export function DashboardHomePage() {
       {/* Device notifications in one press (VITE_PUSH_ENABLED); here only, never on other pages. */}
       <PushPrompt className="mb-6" />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h1 className="font-display text-2xl font-medium text-ink">{currentWorkspace?.name ?? t.home}</h1>
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-medium text-ink">{currentWorkspace?.name ?? t.home}</h1>
+          {/* Its line is held while the period is on its way, so nothing under it moves. */}
+          {analytics && <p className="mt-0.5 min-h-5 text-[13px] leading-5 text-ink-soft">{windowOf(period)}</p>}
+        </div>
         {analytics && <PeriodControls period={period} />}
       </div>
       {/* A store with no orders yet has steps to take before work that waits or numbers to read. */}

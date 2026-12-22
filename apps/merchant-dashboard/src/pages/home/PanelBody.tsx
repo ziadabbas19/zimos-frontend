@@ -1,6 +1,9 @@
 import { lostOrdersList, type InsightsOverview, type Order, type OrderSearchParams, type OrderStage } from "@store-builder/api-client";
 import { StepsChart } from "@/components/board";
 import { DataState } from "@/components/DataState";
+import { IconUser } from "@/components/icons";
+import { ProductImage } from "@/components/ProductImage";
+import { SourceMark } from "@/components/SourceMark";
 import { StatusBadge } from "@/components/StatusBadge";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatCount, percentToRatio, rangeWindows } from "@/lib/analytics";
@@ -174,6 +177,7 @@ function PeriodPanel({ id, title, data }: { id: PanelId; title: string; data: In
         ranked(
           data.topProducts.map((row, i) => ({
             key: row.productId ?? `${i}`,
+            lead: <ProductPicture url={row.imageUrl} />,
             label: <bdi>{row.name ?? `#${i + 1}`}</bdi>,
             cells: [formatCount(row.quantity), money(row.sales)],
             by: row.quantity,
@@ -187,6 +191,7 @@ function PeriodPanel({ id, title, data }: { id: PanelId; title: string; data: In
         ranked(
           data.topSources.map((row) => ({
             key: `${row.source}/${row.medium ?? ""}`,
+            lead: <SourceMark source={row.source} />,
             label: <bdi>{row.source === "direct" ? t.direct : rowName("source", { key: row.source })}</bdi>,
             note: row.medium ? mediumName(row.medium) : undefined,
             cells: [formatCount(row.visits), formatCount(row.orders), money(row.sales)],
@@ -219,6 +224,25 @@ function PeriodPanel({ id, title, data }: { id: PanelId; title: string; data: In
   }
 }
 
+/** The product's first picture; its name is beside it, so it says nothing of its own. */
+function ProductPicture({ url }: { url?: string | null }) {
+  return (
+    <span aria-hidden>
+      <ProductImage media={url ? { url } : null} alt="" size={36} className="size-9" iconClassName="size-4" />
+    </span>
+  );
+}
+
+/** The first letter of the customer's name; a person where there is none. */
+function Initial({ name }: { name?: string | null }) {
+  const letter = Array.from(name?.trim() ?? "")[0];
+  return (
+    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-[13px] font-semibold text-primary">
+      {letter ? letter.toUpperCase() : <IconUser strokeWidth={1.75} className="size-4" />}
+    </span>
+  );
+}
+
 function RecentOrders({ title, recent }: PanelBodyProps) {
   const t = useT(STRINGS);
   const labels = useOrderLabels();
@@ -230,6 +254,7 @@ function RecentOrders({ title, recent }: PanelBodyProps) {
         empty={t.noOrders}
         rows={(recent ?? []).map((order) => ({
           key: order.id,
+          lead: <Initial name={order.contactSnapshot?.fullName} />,
           label: <bdi dir="ltr">{order.orderNumber}</bdi>,
           note: (
             <>
@@ -327,6 +352,7 @@ function LostOrders({ title }: PanelBodyProps) {
         empty={t.noLost}
         rows={(lost.data?.sessions ?? []).map((row) => ({
           key: row.id,
+          lead: <Initial name={row.customerName} />,
           label: <bdi>{row.customerName || row.phone}</bdi>,
           note: `${fmt(t.items, { n: formatCount(row.items.reduce((sum, line) => sum + line.quantity, 0)) })} · ${formatDateTime(row.lastActivityAt)}`,
           cells: [<bdi key="value">{formatMinorMoney(row.subtotalAmount, row.currency)}</bdi>],

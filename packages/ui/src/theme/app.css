@@ -502,18 +502,13 @@ html.dark {
   --glass-opacity: 60%;
   border-color: var(--color-line);
 }
-.glass-nav.zimos-glass-panel {
-  border-radius: 1rem;
+/* The frame is two hairlines: one after the side menu, one under the top bar. */
+.zimos-glass.glass-nav {
+  border-width: 0;
+  border-inline-end-width: 1px;
 }
-/* The top bar spans the screen on a phone and floats, rounded, from md up. */
-.glass-topbar {
+.zimos-glass.glass-nav.glass-topbar {
   border-width: 0 0 1px;
-}
-@media (min-width: 48rem) {
-  .glass-topbar {
-    border-width: 1px;
-    border-radius: 1rem;
-  }
 }
 
 .glass-app [data-slot="card"] {

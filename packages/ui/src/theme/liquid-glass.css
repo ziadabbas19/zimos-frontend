@@ -216,23 +216,10 @@
       var(--lg-bg-base);
   }
 
-  /* The page pane. In Light it has no edge of its own: the page lies on the
-     white ground and its cards are what is lifted off it. In Dark, from md up,
-     it floats like the side menu and the top bar. On a phone it runs edge to edge. */
+  /* The page pane runs edge to edge: the frame around it is two hairlines, and
+     the cards are what is lifted off it. */
   .glass-app main {
     background-color: var(--lg-panel);
-  }
-  @media (min-width: 48rem) {
-    .glass-app main {
-      margin: 0.75rem;
-      border: 1px solid transparent;
-      border-radius: 1.5rem;
-    }
-    &.dark .glass-app main {
-      border-color: var(--lg-edge);
-      background-image: var(--lg-sheen);
-      box-shadow: var(--lg-rim), var(--shadow-card);
-    }
   }
 
   /* Coloured text in the shell takes the deeper shade. An element that names
@@ -251,16 +238,16 @@
   }
 
   /* ---------------------------------------------------------------- *
-   * The frame. The side menu has only the backdrop behind it, so it is
+   * The frame: one surface with the page, told from it by a hairline on the
+   * page's side. The side menu has only the backdrop behind it, so it is
    * translucent without blur — its store switcher keeps a full-screen
    * click-catcher that a backdrop-filter would trap inside the menu.
    * The top bar has the page passing beneath it: that one is frosted.
    * ---------------------------------------------------------------- */
   .zimos-glass.glass-nav {
     background-color: var(--lg-nav);
-    background-image: var(--lg-sheen);
     border-color: var(--lg-edge);
-    box-shadow: var(--lg-rim), var(--shadow-card);
+    box-shadow: none;
   }
   .zimos-glass.glass-nav.glass-topbar {
     background-color: var(--lg-frost);

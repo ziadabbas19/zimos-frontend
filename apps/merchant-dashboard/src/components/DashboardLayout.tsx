@@ -133,7 +133,7 @@ export function DashboardLayout() {
         id={SIDE_MENU_ID}
         data-slot="side-menu"
         data-rail={rail ? "" : undefined}
-        className="group/menu zimos-glass zimos-glass-panel glass-nav zimos-menu sticky top-3 my-3 ms-3 hidden h-[calc(100dvh-1.5rem)] w-[248px] shrink-0 data-rail:w-16 md:flex md:flex-col"
+        className="group/menu zimos-glass glass-nav zimos-menu sticky top-0 hidden h-dvh w-[248px] shrink-0 data-rail:w-16 md:flex md:flex-col"
       >
         <SidebarNav shortcuts={<SidebarShortcuts />} />
       </aside>
@@ -146,7 +146,7 @@ export function DashboardLayout() {
         <header
           data-slot="toolbar"
           aria-label={t.toolbar}
-          className="zimos-glass glass-nav glass-topbar zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-2 ps-4 pe-1.5 md:top-3 md:mx-3 md:mt-3 md:h-15 md:gap-3 md:px-3"
+          className="zimos-glass glass-nav glass-topbar zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-2 ps-4 pe-1.5 md:h-15 md:gap-3 md:px-6"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {/* Phones open the menu from "More" in the dock; one way in, not two. */}

@@ -92,7 +92,8 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
       >
         <defs>
           <linearGradient id={`${id}-wash`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--plot-line)" stopOpacity={0.2} />
+            <stop offset="0%" stopColor="var(--plot-line)" stopOpacity={0.26} />
+            <stop offset="55%" stopColor="var(--plot-line)" stopOpacity={0.08} />
             <stop offset="100%" stopColor="var(--plot-line)" stopOpacity="0" />
           </linearGradient>
         </defs>
