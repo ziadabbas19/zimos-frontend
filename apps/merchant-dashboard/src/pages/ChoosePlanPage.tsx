@@ -14,7 +14,7 @@ import { AUTH_SUBMIT, AuthHeading, AuthShell } from "./AuthShell";
 const STRINGS = {
   en: {
     title: "Choose your plan",
-    body: "Pick the plan for your first store. You subscribe when you're ready to publish it.",
+    body: "You subscribe when you're ready to publish.",
     save: "Continue",
     saving: "Saving…",
     choose: "Choose a plan to continue.",
@@ -25,7 +25,7 @@ const STRINGS = {
   },
   ar: {
     title: "اختر خطتك",
-    body: "اختر خطة متجرك الأول. ستشترك عندما تكون جاهزًا لنشره.",
+    body: "ستشترك عندما تكون جاهزًا للنشر.",
     save: "متابعة",
     saving: "جارٍ الحفظ…",
     choose: "اختر خطة للمتابعة.",

@@ -32,7 +32,7 @@ describe("the frame of the sign-in screens", () => {
   it("frames sign in, with the form it always had", () => {
     const { container } = renderWithProviders(<LoginPage />, { route: "/login", auth: { status: "guest", user: null } });
     expectShell(container);
-    expect(screen.getByRole("heading", { level: 1, name: "Welcome back" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Sign in" })).toBeInTheDocument();
     expect(screen.getByLabelText("Email or username")).toHaveAttribute("autocomplete", "username");
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
     expect(screen.getByRole("button", { name: /Google/ })).toBeInTheDocument();

@@ -28,7 +28,6 @@ const SITE_SESSION_PATTERN = /^[A-Za-z0-9-]{8,64}$/;
 const STRINGS = {
   en: {
     title: "Create your account",
-    subtitle: "Start building your store in a few minutes.",
     google: "Continue with Google",
     or: "or",
     fullName: "Full name",
@@ -66,7 +65,6 @@ const STRINGS = {
   },
   ar: {
     title: "أنشئ حسابك",
-    subtitle: "ابدأ بناء متجرك في دقائق.",
     google: "المتابعة بحساب جوجل",
     or: "أو",
     fullName: "الاسم الكامل",
@@ -327,9 +325,7 @@ export function RegisterPage() {
   function accountForm() {
     return (
       <>
-        <AuthHeading title={t.title} center>
-          {t.subtitle}
-        </AuthHeading>
+        <AuthHeading title={t.title} center />
 
         {planStep && selectedPlan && (
           <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-paper-raised p-4">

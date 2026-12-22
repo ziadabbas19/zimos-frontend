@@ -75,7 +75,6 @@ export const FUNNEL_LIST_STRINGS = {
     deleteConfirm: "Delete funnel",
     // Empty
     emptyTitle: "No funnels yet",
-    emptyDescription: "A funnel takes a shopper from your ad to an order on one short path, and offers them something more after they order.",
     emptyAction: "Make your first funnel",
     noMatchTitle: "No funnel matches",
     noMatchBody: "Try another name or another status.",
@@ -150,7 +149,6 @@ export const FUNNEL_LIST_STRINGS = {
     deleteDescription: "سيتوقف مسار البيع وخطواته ورابط المشاركة عن العمل فورًا. الطلبات السابقة تبقى محفوظة.",
     deleteConfirm: "حذف مسار البيع",
     emptyTitle: "لا توجد مسارات بيع بعد",
-    emptyDescription: "مسار البيع يأخذ العميل من إعلانك إلى الطلب في طريق واحد قصير، ويعرض عليه إضافة بعد أن يطلب.",
     emptyAction: "إنشاء أول مسار بيع",
     noMatchTitle: "لا يوجد مسار بيع مطابق",
     noMatchBody: "جرّب اسمًا آخر أو حالة أخرى.",

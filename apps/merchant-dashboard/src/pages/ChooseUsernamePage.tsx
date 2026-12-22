@@ -13,7 +13,7 @@ import { AUTH_SUBMIT, AuthHeading, AuthShell } from "./AuthShell";
 const STRINGS = {
   en: {
     title: "Choose your username",
-    body: "Your account needs one before you go on. We suggested a name — keep it or write your own.",
+    body: "We suggested one — keep it or write your own.",
     save: "Continue",
     saving: "Saving…",
     chooseAvailable: "Choose a username that is free first.",
@@ -21,7 +21,7 @@ const STRINGS = {
   },
   ar: {
     title: "اختر اسم المستخدم",
-    body: "يحتاج حسابك إلى اسم مستخدم قبل المتابعة. اقترحنا اسمًا — احتفظ به أو اختر اسمك.",
+    body: "اقترحنا اسمًا — احتفظ به أو اختر اسمك.",
     save: "متابعة",
     saving: "جارٍ الحفظ…",
     chooseAvailable: "اختر اسم مستخدم متاحًا أولًا.",

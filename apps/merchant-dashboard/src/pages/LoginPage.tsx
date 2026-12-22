@@ -12,8 +12,7 @@ import { AUTH_SUBMIT, AuthDivider, AuthField, AuthFooter, AuthHeading, AuthLink,
 
 const STRINGS = {
   en: {
-    title: "Welcome back",
-    subtitle: "Sign in to manage your store.",
+    title: "Sign in",
     google: "Continue with Google",
     or: "or",
     identifier: "Email or username",
@@ -35,8 +34,7 @@ const STRINGS = {
     resendFailed: "The email couldn't be sent. Try again.",
   },
   ar: {
-    title: "مرحبًا بعودتك",
-    subtitle: "سجّل الدخول لإدارة متجرك.",
+    title: "تسجيل الدخول",
     google: "المتابعة بحساب جوجل",
     or: "أو",
     identifier: "البريد الإلكتروني أو اسم المستخدم",
@@ -175,9 +173,7 @@ export function LoginPage() {
 
   return (
     <AuthShell side>
-      <AuthHeading title={t.title} center>
-        {t.subtitle}
-      </AuthHeading>
+      <AuthHeading title={t.title} center />
 
       <div className="mt-6">
         <Button type="button" variant="outline" className="min-h-12 w-full text-base" onClick={handleGoogleLogin}>

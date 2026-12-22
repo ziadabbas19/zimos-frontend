@@ -127,8 +127,6 @@ export function GeoPart({ funnelId, nav }: { funnelId: string; nav: ReactNode })
       <SheetBody>
         <DataState loading={rules.loading} error={rules.error} onRetry={() => void rules.refresh()}>
           <div className="space-y-5">
-            <p className="text-sm leading-6 text-ink-soft">{t.geoIntro}</p>
-
             {list.length === 0 ? (
               <EmptyState className="px-4 py-8" icon={<IconGlobe />} title={t.noRules} description={t.noRulesDesc} />
             ) : (

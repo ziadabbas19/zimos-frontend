@@ -342,7 +342,6 @@ export function FunnelsPage() {
           <EmptyState
             icon={<IconFunnels aria-hidden />}
             title={t.emptyTitle}
-            description={t.emptyDescription}
             action={
               <Button className="min-h-11 rounded-full px-5" onClick={() => setCreating(true)}>
                 <IconPlus className="size-4" aria-hidden />

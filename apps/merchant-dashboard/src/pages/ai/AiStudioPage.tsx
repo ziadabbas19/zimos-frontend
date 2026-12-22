@@ -40,7 +40,7 @@ import { AdCreativesTool, PageReviewTool, StoreBuilderTool } from "./AiStudioP2"
 const STRINGS = {
   en: {
     title: "AI studio",
-    description: "Draft product listings, landing pages, translations, policies, ads and a whole store, and review your pages. Everything it writes is a draft until you publish it.",
+    description: "Drafts product listings, landing pages, translations, policies, ads and a whole store, and reviews your pages. Nothing goes live until you publish it.",
     tabs: "AI tool",
     tab_product: "Product",
     tab_page: "Landing page",
@@ -50,7 +50,7 @@ const STRINGS = {
     tab_ad_creatives: "Ad creatives",
     tab_store_builder: "Build a store",
     testProvider: "Test provider",
-    testProviderHint: "The test provider returns sample text so you can try the flow. Real generation starts when an AI provider is connected.",
+    testProviderHint: "You get sample text for now. Real generation starts once an AI provider is connected.",
     unavailable: "AI is not available on this store yet.",
     usage: "{used} requests this month",
     usageOf: "{used} of {limit} requests this month",
@@ -116,7 +116,7 @@ const STRINGS = {
   },
   ar: {
     title: "استوديو الذكاء الاصطناعي",
-    description: "جهّز مسودات للمنتجات وصفحات الهبوط والترجمة والسياسات والإعلانات ومتجر كامل، وقيّم صفحاتك. كل ما يكتبه يبقى مسودة حتى تنشره أنت.",
+    description: "مسودات للمنتجات وصفحات الهبوط والترجمة والسياسات والإعلانات ومتجر كامل، وتقييم لصفحاتك. لا يظهر شيء في المتجر حتى تنشره أنت.",
     tabs: "أداة الذكاء الاصطناعي",
     tab_product: "منتج",
     tab_page: "صفحة هبوط",
@@ -126,7 +126,7 @@ const STRINGS = {
     tab_ad_creatives: "إعلانات",
     tab_store_builder: "بناء متجر",
     testProvider: "مزوّد تجريبي",
-    testProviderHint: "المزوّد التجريبي يرجّع نصًا نموذجيًا لتجربة الخطوات. التوليد الحقيقي يبدأ عند ربط مزوّد ذكاء اصطناعي.",
+    testProviderHint: "النتيجة الآن نص نموذجي. التوليد الحقيقي يبدأ عند ربط مزوّد ذكاء اصطناعي.",
     unavailable: "الذكاء الاصطناعي غير متاح على هذا المتجر بعد.",
     usage: "{used} طلب هذا الشهر",
     usageOf: "{used} من {limit} طلب هذا الشهر",

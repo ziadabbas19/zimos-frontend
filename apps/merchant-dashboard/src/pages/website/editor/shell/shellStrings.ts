@@ -153,7 +153,6 @@ export const SHELL_STRINGS = {
 
     // --- published versions ---
     historyTitle: "Published versions",
-    historyHint: "Every publish keeps a version. You can put any of them back in front of your customers.",
     revision: "Version {n}",
     liveNow: "Live now",
     byYou: "You published it",
@@ -181,7 +180,7 @@ export const SHELL_STRINGS = {
     tipPicture: "Click a picture of the selected section to replace it",
     tipHandles: "Drag the handles to resize or move",
     tipsDismiss: "Hide the tips",
-    brandHint: "Pick a ready style and watch your store change. You can fine-tune the colours after.",
+    brandHint: "Pick a ready style, then fine-tune the colours.",
     brandMore: "All look settings",
   },
   ar: {
@@ -326,7 +325,6 @@ export const SHELL_STRINGS = {
 
     // --- published versions ---
     historyTitle: "النسخ المنشورة",
-    historyHint: "كل نشر يحتفظ بنسخة. يمكنك إعادة أي نسخة منها لتظهر لعملائك.",
     revision: "النسخة {n}",
     liveNow: "تظهر للعملاء الآن",
     byYou: "نشرتها أنت",
@@ -353,7 +351,7 @@ export const SHELL_STRINGS = {
     tipPicture: "انقر على صورة في القسم المحدد لتغييرها",
     tipHandles: "اسحب المقابض لتغيير الحجم أو المكان",
     tipsDismiss: "إخفاء النصائح",
-    brandHint: "اختر مظهرا جاهزا وشاهد متجرك يتغير، ثم اضبط الألوان كما تريد.",
+    brandHint: "اختر مظهرا جاهزا، ثم اضبط الألوان كما تريد.",
     brandMore: "كل إعدادات المظهر",
   },
 } satisfies Messages;

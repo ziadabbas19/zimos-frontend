@@ -56,14 +56,12 @@ const STRINGS = {
   en: {
     title: "Pixels and tags",
     description:
-      "Add as many pixels as you need per platform. Each one can cover the whole store, or only some funnels or products.",
+      "Any number of pixels per platform, each on the whole store or only some funnels or products. The store sends page view, product view, add to cart, checkout started and purchase (with the real order total) by itself.",
     add: "Add pixel",
     emptyTitle: "No pixels yet",
-    emptyBody: "Add your first pixel so your ad platforms can see visits and orders from this store.",
+    emptyBody: "Add a pixel so your ad platforms see this store's visits and orders.",
     capiWarning:
-      "If you are not sure what the Conversions API is, leave it off. Turning it on while the same pixel is also connected somewhere else can count every order twice.",
-    eventsNote:
-      "Your store sends the standard events on its own: page view, product view, add to cart, checkout started, and purchase with the real order total.",
+      "Not sure what the Conversions API is? Leave it off. If the same pixel is also connected somewhere else, turning it on can count every order twice.",
     colPlatform: "Platform",
     colId: "ID",
     colCapi: "Server events",
@@ -120,14 +118,13 @@ const STRINGS = {
   },
   ar: {
     title: "البيكسلات والأكواد",
-    description: "أضف أي عدد من البيكسلات لكل منصة. كل بيكسل يمكن أن يعمل على المتجر كله أو على قموع أو منتجات محددة فقط.",
+    description:
+      "أي عدد من البيكسلات لكل منصة، كل واحد على المتجر كله أو على قموع أو منتجات محددة فقط. يرسل المتجر وحده: فتح صفحة، مشاهدة منتج، إضافة للسلة، بدء الطلب، والشراء بقيمة الطلب الحقيقية.",
     add: "إضافة بيكسل",
     emptyTitle: "لا توجد بيكسلات بعد",
-    emptyBody: "أضف أول بيكسل لتتمكن منصات الإعلانات من رؤية زيارات وطلبات متجرك.",
+    emptyBody: "أضف بيكسل لترى منصات الإعلانات زيارات وطلبات متجرك.",
     capiWarning:
-      "إذا لم تكن تعرف ما هو الـ Conversions API فاتركه مغلقًا. تشغيله والبيكسل نفسه مربوط في مكان آخر قد يحسب كل طلب مرتين.",
-    eventsNote:
-      "متجرك يرسل الأحداث المعروفة تلقائيًا: فتح صفحة، مشاهدة منتج، إضافة للسلة، بدء الطلب، والشراء بقيمة الطلب الحقيقية.",
+      "لا تعرف ما هو الـ Conversions API؟ اتركه مغلقًا. لو البيكسل نفسه مربوط في مكان آخر، تشغيله قد يحسب كل طلب مرتين.",
     colPlatform: "المنصة",
     colId: "المعرّف",
     colCapi: "أحداث السيرفر",
@@ -382,7 +379,6 @@ export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: (
           )}
         </DataState>
       </div>
-      <p className="mt-3 text-xs text-ink-soft">{t.eventsNote}</p>
 
       {editing && data && (
         <PixelDialog

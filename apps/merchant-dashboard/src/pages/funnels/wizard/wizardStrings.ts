@@ -58,7 +58,7 @@ export const WIZARD_STRINGS = {
     offerOf: "{offer} — {product}",
     // 3. Template
     q3: "Which look?",
-    q3Hint: "A ready funnel to start from. Everything in it can be changed after.",
+    q3Hint: "Everything in it can be changed later.",
     q3LeadsHint: "A form that collects names and numbers, then a thank-you page.",
     name: "Funnel name",
     nameRequired: "Give the funnel a name.",
@@ -147,7 +147,7 @@ export const WIZARD_STRINGS = {
     offersFailed: "تعذّر تحميل العروض. يمكنك اختيار العرض من المحرر.",
     offerOf: "{offer} — {product}",
     q3: "أي شكل؟",
-    q3Hint: "مسار بيع جاهز تبدأ منه. كل ما فيه يمكن تغييره لاحقًا.",
+    q3Hint: "كل ما فيه يمكن تغييره لاحقًا.",
     q3LeadsHint: "نموذج يجمع الأسماء والأرقام، ثم صفحة شكر.",
     name: "اسم مسار البيع",
     nameRequired: "اكتب اسمًا لمسار البيع.",

@@ -15,7 +15,7 @@ import { useLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
 const STRINGS = {
   en: {
     title: "Subscribe to publish your store",
-    intro: "Your store is in draft mode: build as much as you like, and subscribe to publish it.",
+    intro: "Your store is a draft. Subscribe to publish it.",
     held: "Publishing needs an active subscription. Start it here and we'll finish what you were doing.",
     yourPlan: "Your plan",
     startTrial: "Start the free trial ({days})",
@@ -48,7 +48,7 @@ const STRINGS = {
   },
   ar: {
     title: "اشترك لنشر متجرك",
-    intro: "متجرك في وضع المسودة: ابنِ كما تشاء، واشترك لتنشره.",
+    intro: "متجرك مسودة. اشترك لتنشره.",
     held: "يتطلب النشر اشتراكًا فعّالًا. فعّله من هنا وسنكمل ما كنت تفعله.",
     yourPlan: "خطتك",
     startTrial: "ابدأ التجربة المجانية ({days})",

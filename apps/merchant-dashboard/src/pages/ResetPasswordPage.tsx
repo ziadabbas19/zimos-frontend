@@ -10,7 +10,7 @@ import { MIN_PASSWORD_LENGTH, isPasswordStrong, passwordRuleLabel, unmetPassword
 const STRINGS = {
   en: {
     title: "Set a new password",
-    intro: "Choose a new password for your account. You'll be signed out everywhere else.",
+    intro: "You'll be signed out everywhere else.",
     password: "New password",
     passwordPlaceholder: "At least 8 characters",
     confirm: "Confirm password",
@@ -30,7 +30,7 @@ const STRINGS = {
   },
   ar: {
     title: "تعيين كلمة مرور جديدة",
-    intro: "اختر كلمة مرور جديدة لحسابك. سيُسجَّل خروجك من كل الأجهزة الأخرى.",
+    intro: "سيُسجَّل خروجك من كل الأجهزة الأخرى.",
     password: "كلمة المرور الجديدة",
     passwordPlaceholder: "8 أحرف على الأقل",
     confirm: "تأكيد كلمة المرور",

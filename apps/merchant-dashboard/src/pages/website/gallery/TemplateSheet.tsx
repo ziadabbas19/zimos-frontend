@@ -4,6 +4,7 @@ import type { CreateWebsitePayload, Website, WebsiteTemplateSummary } from "@sto
 import { Alert, Button, cn, ZLoader } from "@store-builder/ui";
 import { IconCheck, IconFileAdd, IconStyle, IconWarning, type IconComponent } from "@/components/icons";
 import { TextField } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { Sheet } from "@/components/Sheet";
 import { useToast } from "@/components/Toast";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -27,8 +28,7 @@ const STRINGS = {
     use: "Use this template",
     livePreview: "Live preview of {name}",
     noPreview: "No preview yet",
-    catalogueNote:
-      "This is your store in this template, with your own products. Product sections say “coming soon” until you add some.",
+    catalogueNote: "The preview uses your own products. Product sections say “coming soon” until you add some.",
     inUseNote: "Your current site started from this template.",
     ownThemeNote: "The preview shows this template in its own theme. Your store keeps the look it has.",
     loadingDetails: "Loading the template's pages…",
@@ -58,7 +58,7 @@ const STRINGS = {
     back: "Back",
     create: "Start with this template",
     creating: "Setting up your site…",
-    created: "“{name}” is ready. Make it yours.",
+    created: "“{name}” is ready.",
     withProducts: "Add the template's products",
     withProductsHint: "{n} products in {k} groups, with their pictures and prices — the store opens exactly like the template. Edit or delete them any time.",
     bringsProducts: "We add the template's {n} products to your catalogue. Products you already have stay as they are.",
@@ -70,7 +70,7 @@ const STRINGS = {
     use: "استخدام هذا القالب",
     livePreview: "معاينة حيّة لقالب {name}",
     noPreview: "لا توجد معاينة بعد",
-    catalogueNote: "هذا متجرك بهذا القالب وبمنتجاتك أنت. أقسام المنتجات تقول «قريبًا» إلى أن تضيف منتجات.",
+    catalogueNote: "المعاينة بمنتجاتك أنت. أقسام المنتجات تقول «قريبًا» إلى أن تضيف منتجات.",
     inUseNote: "موقعك الحالي بدأ من هذا القالب.",
     ownThemeNote: "المعاينة تعرض القالب بمظهره الخاص. متجرك سيحتفظ بمظهره الحالي.",
     loadingDetails: "جارٍ تحميل صفحات القالب…",
@@ -101,7 +101,7 @@ const STRINGS = {
     back: "رجوع",
     create: "البدء بهذا القالب",
     creating: "جارٍ تجهيز موقعك…",
-    created: "موقع «{name}» جاهز. اجعله بهويتك.",
+    created: "موقع «{name}» جاهز.",
     withProducts: "أضف منتجات القالب",
     withProductsHint: "{n} منتج في {k} أقسام، بصورها وأسعارها، عشان المتجر يفتح زي القالب بالظبط. تقدر تعدّلها أو تمسحها في أي وقت.",
     bringsProducts: "هنضيف منتجات القالب ({n} منتج) لكتالوجك. منتجاتك الموجودة هتفضل زي ما هي.",
@@ -314,7 +314,14 @@ export function TemplateSheet({
         onOpenChange(next);
       }}
       title={step === "preview" ? template.name : fmt(t.confirmTitle, { name: template.name })}
-      description={step === "preview" ? (kind ? `${kind} · ${goodFor}` : goodFor) : undefined}
+      description={
+        step === "preview" ? (
+          <>
+            {kind ? `${kind} · ${goodFor}` : goodFor}
+            <HelpMark className="ms-1 align-middle">{t.catalogueNote}</HelpMark>
+          </>
+        ) : undefined
+      }
       size="lg"
       // The whole height on a phone; a tall dialog from 640px, so the store has room.
       className="max-sm:h-[92dvh] sm:h-[min(85dvh,46rem)]"
@@ -359,7 +366,6 @@ export function TemplateSheet({
               {t.ownThemeNote}
             </p>
           )}
-          <p className="text-xs leading-5 text-ink-soft">{t.catalogueNote}</p>
           <div className="text-sm">
             {detail.loading ? (
               <ZLoader size="sm" label={t.loadingDetails} />

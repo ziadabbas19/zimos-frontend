@@ -1,11 +1,12 @@
 import { Lock, Plus, Share, SquarePlus } from "lucide-react";
+import { HelpMark } from "@/components/HelpMark";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import type { Platform } from "@/lib/push/environment";
 
 const STRINGS = {
   en: {
     iosTitle: "Add Zimos to your Home Screen first",
-    iosWhy: "On an iPhone or iPad, Apple sends notifications only to apps on the Home Screen, not to a page open in the browser.",
+    iosWhy: "On an iPhone or iPad, Apple sends notifications only to apps on the Home Screen, not to a browser page.",
     iosStep1: "Tap Share in the browser's toolbar.",
     iosStep2: "Choose “Add to Home Screen”, then Add.",
     iosStep3: "Open Zimos from the Home Screen, sign in, and turn notifications on there.",
@@ -21,7 +22,7 @@ const STRINGS = {
   },
   ar: {
     iosTitle: "أضف Zimos إلى الشاشة الرئيسية أولًا",
-    iosWhy: "على iPhone وiPad لا ترسل Apple الإشعارات إلا للتطبيقات المضافة إلى الشاشة الرئيسية، لا لصفحة مفتوحة في المتصفح.",
+    iosWhy: "على iPhone وiPad لا ترسل Apple الإشعارات إلا للتطبيقات المضافة إلى الشاشة الرئيسية، لا لصفحة في المتصفح.",
     iosStep1: "اضغط زر المشاركة في شريط أدوات المتصفح.",
     iosStep2: "اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen)، ثم «إضافة».",
     iosStep3: "افتح Zimos من الشاشة الرئيسية، وسجّل الدخول، وفعّل الإشعارات من هناك.",
@@ -71,8 +72,14 @@ export function IosInstallSteps({ compact = false }: { compact?: boolean }) {
   const t = useT(STRINGS);
   return (
     <div className="space-y-3" data-testid="push-ios-steps">
-      {!compact && <p className="text-sm font-medium text-ink">{t.iosTitle}</p>}
-      <p className="text-xs text-ink-soft">{t.iosWhy}</p>
+      {compact ? (
+        <p className="text-xs text-ink-soft">{t.iosWhy}</p>
+      ) : (
+        <div className="flex items-center gap-1.5">
+          <p className="text-sm font-medium text-ink">{t.iosTitle}</p>
+          <HelpMark>{t.iosWhy}</HelpMark>
+        </div>
+      )}
       <AddToHomeIllustration />
       <ol className="list-decimal space-y-1 ps-5 text-sm text-ink">
         <li>

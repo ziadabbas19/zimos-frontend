@@ -258,13 +258,12 @@ export function TestsPart({
       <SheetBody>
         <DataState loading={list.loading} error={list.error} onRetry={() => void list.refresh()}>
           <div className="space-y-4">
-            <p className="text-sm leading-6 text-ink-soft">{t.testsIntro}</p>
             {tests.length === 0 ? (
               <EmptyState
                 className="px-4 py-8"
                 icon={<IconExperiment />}
                 title={t.noTests}
-                description={steps.length === 0 ? t.noSteps : t.noTestsDesc}
+                description={steps.length === 0 ? t.noSteps : undefined}
                 action={
                   <Button type="button" className="rounded-full px-5" disabled={steps.length === 0} onClick={() => setView({ kind: "create" })}>
                     <IconPlus className="size-4" aria-hidden />

@@ -45,7 +45,7 @@ export function VersionHistorySheet({
 }) {
   const t = useT(SHELL_STRINGS);
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t.historyTitle} description={t.historyHint} size="md">
+    <Sheet open={open} onOpenChange={onOpenChange} title={t.historyTitle} size="md">
       {open && (
         <VersionList workspaceId={workspaceId} websiteId={websiteId} liveRevisionId={liveRevisionId} onRestored={onRestored} />
       )}
