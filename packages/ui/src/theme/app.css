@@ -742,6 +742,35 @@ html {
   }
 }
 
+/* A list's one card (components/list/ListSheet): the search over the rows, closed off by a hairline.
+   A table inside that brings its own card is drawn flat, so the two read as one sheet. */
+.glass-app main [data-slot="list-sheet"] {
+  overflow: hidden;
+}
+.glass-app main [data-slot="list-sheet-tools"] {
+  border-bottom: 1px solid var(--lg-edge, var(--color-line));
+}
+.glass-app main [data-slot="list-body"] :is([data-slot="card"], [class*="rounded-[var(--radius-card)]"]):has(table) {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+}
+/* On a phone the card steps back: the rows are the cards. */
+@media (max-width: 47.99rem) {
+  .glass-app main [data-slot="list-sheet"] {
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .glass-app main [data-slot="list-sheet-tools"] {
+    padding: 0 0 0.75rem;
+    border-bottom: 0;
+  }
+}
+
 /* Fields are 40px and buttons 38px with a mouse, 44px and 42px on a phone. On a
    phone a field also keeps its 16px text: under that, iOS zooms the page into it. */
 .glass-app main [data-slot="input"],
