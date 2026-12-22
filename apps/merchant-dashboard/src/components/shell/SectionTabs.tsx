@@ -17,7 +17,8 @@ const OWN_TABS = "/offers";
 /**
  * Screens of one kind, one press apart, over the page: products, digital
  * products and courses; profit and ad spend; the reports. They share one row
- * of the side menu (lib/navigation.ts `under`). Shown on the screens
+ * of the side menu (lib/navigation.ts `under`). A line under the names, so they
+ * do not read as one more filter of the page. Shown on the screens
  * themselves, not on what is opened from them (one product, one order).
  */
 export function SectionTabs() {
@@ -34,7 +35,7 @@ export function SectionTabs() {
   return (
     <nav aria-label={fmt(t.label, { name: labels[tabs[0].key] })} data-slot="section-tabs" className="mb-5 w-full max-w-7xl">
       {/* One line that slides under a finger on a phone; it wraps where there is room. */}
-      <ul className="flex w-max max-w-full gap-1 overflow-x-auto rounded-xl bg-paper-sunken p-1 [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden">
+      <ul className="flex max-w-full gap-5 overflow-x-auto border-b border-line [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden">
         {tabs.map((item) => {
           const current = item === here;
           return (
@@ -43,8 +44,8 @@ export function SectionTabs() {
                 to={item.to}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "flex h-8 items-center rounded-[0.5625rem] px-3.5 text-[13.5px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:h-11",
-                  current ? "bg-paper-raised text-ink shadow-[0_1px_3px_rgb(15_23_42/0.12)]" : "text-ink-soft hover:text-ink"
+                  "relative flex h-10 items-center text-[13.5px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:h-11",
+                  current ? "font-semibold text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary" : "text-ink-soft hover:text-ink"
                 )}
               >
                 {labels[item.key]}

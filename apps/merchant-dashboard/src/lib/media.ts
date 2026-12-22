@@ -76,7 +76,7 @@ export async function compressImageIfNeeded(file: File): Promise<File> {
  * host-relative `path` is only a last resort — on R2 it is the bare object key
  * ("/<workspaceId>/<file>"), which no server answers on the dashboard origin.
  */
-export function mediaSrc(media: ProductMedia): string {
+export function mediaSrc(media: Pick<ProductMedia, "url"> & Partial<ProductMedia>): string {
   return imageSrc(media.url) ?? media.path ?? "";
 }
 

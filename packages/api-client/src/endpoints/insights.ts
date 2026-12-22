@@ -73,7 +73,7 @@ export interface InsightsOverview {
   topSources: { source: string; medium: string | null; visits: number; orders: number; sales: number }[];
   topGovernorates: { name: string; orders: number; sales: number }[];
   devices: { device: string; visits: number }[];
-  topProducts: { productId: string | null; name: string | null; quantity: number; sales: number }[];
+  topProducts: { productId: string | null; name: string | null; imageUrl?: string | null; quantity: number; sales: number }[];
   topFunnels: { funnelId: string; name: string; orders: number; sales: number }[];
 }
 

@@ -133,14 +133,8 @@
   }
 
   /* ---------------------------------------------------------------- *
-   * The toolbar: from md up a bar with the corner of the panes around it.
-   * Its buttons light up like the menu's rows.
+   * The toolbar. Its buttons light up like the menu's rows.
    * ---------------------------------------------------------------- */
-  @media (min-width: 48rem) {
-    .zimos-glass.glass-topbar.zimos-toolbar {
-      border-radius: 1.25rem;
-    }
-  }
   @media (hover: hover) {
     .zimos-toolbar .zimos-tool:hover {
       background-color: var(--lg-control-lit);

@@ -179,6 +179,11 @@ export function useStorePeriod(enabled: boolean) {
 
 export type StorePeriod = ReturnType<typeof useStorePeriod>;
 
+/** The days the page speaks of. */
+export function windowOf({ overview: { data } }: StorePeriod): string | null {
+  return data && formatWindow(data.range.from, data.range.to);
+}
+
 /** The period and the store or funnel it is read for, beside the page's title. */
 export function PeriodControls({ period }: { period: StorePeriod }) {
   const t = useT(STRINGS);
@@ -274,7 +279,7 @@ function ChartBody({ data, before, busy }: { data: InsightsOverview; before: Ins
         metrics={peaks}
         currentLabel={formatWindow(data.range.from, data.range.to)}
         previousLabel={data.previousRange ? formatWindow(data.previousRange.from, data.previousRange.to) : ""}
-        height={260}
+        height={300}
       />
       <Rates data={data} />
     </div>

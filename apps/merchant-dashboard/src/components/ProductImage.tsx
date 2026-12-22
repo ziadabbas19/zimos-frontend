@@ -8,7 +8,8 @@ import { mediaSrc } from "@/lib/media";
 const STRINGS = { en: { none: "no image" }, ar: { none: "بدون صورة" } } satisfies Messages;
 
 interface ProductImageProps {
-  media: ProductMedia | null | undefined;
+  /** The picture; its address is enough where that is all the API sends. */
+  media: (Pick<ProductMedia, "url"> & Partial<ProductMedia>) | null | undefined;
   alt: string;
   /** Sizing / shape classes for the square container. */
   className?: string;
