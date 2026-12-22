@@ -70,7 +70,7 @@ export function writeTemplateTokens(tokens: TemplateTokens): Blob | undefined {
 const WORDS = {
   en: {
     title: "Template look",
-    hint: "Changes every section, the header and the footer at once. Anything a section sets for itself still wins. The colour is the brand colour above.",
+    hint: "Changes every section, the header and the footer at once. Anything a section sets for itself still wins. The colour is the one under Brand colour.",
     heading: "Heading font",
     body: "Text font",
     template: "The template's own",
@@ -84,7 +84,7 @@ const WORDS = {
   },
   ar: {
     title: "شكل القالب",
-    hint: "يغير كل الأقسام والهيدر والفوتر مرة واحدة. أي حاجة القسم مظبطها لنفسه بتفضل زي ما هي. اللون هو لون البراند اللي فوق.",
+    hint: "يغير كل الأقسام والهيدر والفوتر مرة واحدة. أي حاجة القسم مظبطها لنفسه بتفضل زي ما هي. اللون هو اللي في «لون العلامة».",
     heading: "خط العناوين",
     body: "خط الكلام",
     template: "خط القالب الأصلي",

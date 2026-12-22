@@ -1,6 +1,7 @@
-import { useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useState, type ComponentType, type ReactNode } from "react";
 import { cn } from "@store-builder/ui";
-import { IconCaretDown, IconCheck } from "@/components/icons";
+import { HelpMark } from "@/components/HelpMark";
+import { IconCaretDown, IconCaretRight, IconCheck } from "@/components/icons";
 
 /**
  * The small pieces the theme panel and the header / footer / announcement
@@ -33,6 +34,52 @@ export const lookTextButtonClass =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-11";
 
 /**
+ * The page of the look panel a block sits on, by its title; null anywhere else.
+ * On a page a block no longer folds, its explanation waits behind a question
+ * mark, and one that says the page's own title again leaves it out.
+ */
+export const LookPageContext = createContext<string | null>(null);
+
+/** One entry of the look panel's menu: it opens a page. `end` shows what is chosen now. */
+export function LookRow({
+  icon: Icon,
+  label,
+  end,
+  autoFocus,
+  onClick,
+}: {
+  icon: ComponentType<{ className?: string }>;
+  label: string;
+  end?: ReactNode;
+  autoFocus?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      autoFocus={autoFocus}
+      onClick={onClick}
+      className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[0.75rem] px-2 text-start text-sm font-medium text-ink transition-colors duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+    >
+      <Icon className="size-5 shrink-0 text-ink-soft" aria-hidden />
+      <span className="min-w-0 flex-1 break-words">{label}</span>
+      {end}
+      <IconCaretRight className="size-4 shrink-0 text-ink-soft rtl:-scale-x-100" aria-hidden />
+    </button>
+  );
+}
+
+/** Rows of the look panel's menu under one name. */
+export function LookGroup({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <section className="border-b border-line px-[calc(var(--look-gutter,1rem)-0.5rem)] py-2 last:border-b-0">
+      {title && <h3 className="px-2 pt-1 pb-0.5 text-[13px] font-medium text-ink-soft">{title}</h3>}
+      {children}
+    </section>
+  );
+}
+
+/**
  * One block of a panel: a title, an optional action at the end of the title's
  * line, an optional hint, then the controls. A titled block folds away under
  * its title, so a long panel can be read group by group; `defaultOpen` says how
@@ -56,6 +103,7 @@ export function LookBlock({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const page = useContext(LookPageContext);
   const shell = cn("border-b border-line px-[var(--look-gutter,1rem)] py-3 last:border-b-0", className);
   const body = (
     <>
@@ -63,6 +111,20 @@ export function LookBlock({
       {children}
     </>
   );
+  if (page !== null) {
+    return (
+      <section data-slot="look-block" className={cn(shell, "space-y-3 py-4")}>
+        {title && title !== page && (
+          <div className="flex items-center gap-1.5">
+            <h4 className="min-w-0 text-sm font-semibold break-words text-ink">{title}</h4>
+            {hint && <HelpMark>{hint}</HelpMark>}
+            {action && <span className="ms-auto">{action}</span>}
+          </div>
+        )}
+        {children}
+      </section>
+    );
+  }
   if (!title) {
     return (
       <section data-slot="look-block" className={cn(shell, "space-y-3 py-4")}>

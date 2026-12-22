@@ -23,6 +23,11 @@ const EN = {
   presetsNext: "More styles",
 
   brandColor: "Brand colour",
+  fonts: "Fonts",
+  shapes: "Corners and spacing",
+  shopTitle: "Shop pages",
+  shopPages: "Catalogue, product and cart",
+  shopWords: "Words on the shop pages",
   useColor: (hex: string) => `Use ${hex}`,
   colorPicker: (label: string) => `${label} colour picker`,
   colorCode: (label: string) => `${label}: colour code`,
@@ -67,6 +72,11 @@ const AR: ThemeUi = {
   presetsNext: "أنماط أخرى",
 
   brandColor: "لون العلامة",
+  fonts: "الخطوط",
+  shapes: "الحواف والمسافات",
+  shopTitle: "صفحات المتجر",
+  shopPages: "المنتجات والمنتج والسلة",
+  shopWords: "كلام صفحات المتجر",
   useColor: (hex) => `استخدام ${hex}`,
   colorPicker: (label) => `${label}: اختيار لون`,
   colorCode: (label) => `${label}: رمز اللون`,
