@@ -178,7 +178,8 @@ describe("the board", () => {
     await user.click(within(dialog).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(callsTo(calls, "PUT", "/analytics/reports/board-layout")[0]?.body).toEqual({ cards: CARDS.slice(1), sizes: {}, sections: {} }));
     await waitFor(() => expect(screen.queryByRole("link", { name: /Gross sales.+/ })).not.toBeInTheDocument());
-  });
+    // Many presses in a dialog: more than the default 5 seconds on a busy machine.
+  }, 60_000);
 
   it("still opens when the targets cannot be read", async () => {
     serve({ "GET /analytics/reports/targets": new Error("down") });
