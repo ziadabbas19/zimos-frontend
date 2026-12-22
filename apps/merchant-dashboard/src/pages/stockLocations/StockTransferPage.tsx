@@ -19,6 +19,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatDateTime } from "@/lib/format";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
+import { TABLE_HEAD } from "@/components/tableHead";
 import { DataState } from "@/components/DataState";
 import { Section } from "@/components/Section";
 import { Select } from "@/components/Select";
@@ -316,17 +317,17 @@ export function StockTransferPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-line text-ink-soft">
-                        <th scope="col" className="px-4 py-2 text-start font-medium">
+                      <tr className={TABLE_HEAD}>
+                        <th scope="col" className="px-4 text-start">
                           {t.product}
                         </th>
-                        <th scope="col" className="px-4 py-2 text-end font-medium">
+                        <th scope="col" className="px-4 text-end">
                           {t.sent}
                         </th>
-                        <th scope="col" className="px-4 py-2 text-end font-medium">
+                        <th scope="col" className="px-4 text-end">
                           {t.received}
                         </th>
-                        <th scope="col" className="px-4 py-2 text-end font-medium">
+                        <th scope="col" className="px-4 text-end">
                           {t.lost}
                         </th>
                       </tr>
