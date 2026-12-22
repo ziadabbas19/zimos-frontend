@@ -90,12 +90,13 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, t
 
   if (tabs) {
     return (
-      <Card data-slot="peak-card" className={cn("board-card h-full min-w-0 gap-0 overflow-hidden p-0", className)}>
+      <Card data-slot="peak-card" className={cn("board-card @container h-full min-w-0 gap-0 overflow-hidden p-0", className)}>
         <h3 id={id} className="sr-only">
           {metric.label}
         </h3>
-        {/* Hairlines between the tabs: each cell draws the one after it and under it, and the outer ones fall outside the card. */}
-        <div role="group" aria-label={t.metric} className="-me-px grid grid-cols-2 sm:grid-cols-4">
+        {/* Hairlines between the tabs: each cell draws the one after it and under it, and the outer ones fall outside the card.
+            Sized by the card, not the screen: beside the side menu the card is much narrower, and an amount must stay on one line. */}
+        <div role="group" aria-label={t.metric} className="-me-px grid grid-cols-2 @2xl:grid-cols-4">
           {metrics.map(({ key: name, label, icon: Glyph, value, change, inverted, format }) => {
             const on = name === metric.key;
             return (
@@ -105,7 +106,7 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, t
                 aria-pressed={on}
                 onClick={() => setKey(name)}
                 className={cn(
-                  "relative flex min-w-0 cursor-pointer flex-col items-start gap-1 border-e border-b border-line px-4 py-3.5 text-start transition-colors hover:bg-paper-sunken focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none",
+                  "relative flex min-w-0 cursor-pointer flex-col items-start gap-1 border-e border-b border-line px-3.5 py-3.5 text-start @3xl:px-4 transition-colors hover:bg-paper-sunken focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none",
                   on && "bg-primary-soft/40 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary"
                 )}
               >
@@ -113,7 +114,7 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, t
                   {Glyph && <Glyph aria-hidden strokeWidth={1.75} className={cn("size-4 shrink-0", on && "text-primary")} />}
                   {label}
                 </span>
-                <bdi className="max-w-full text-xl leading-8 font-semibold tracking-tight [overflow-wrap:anywhere] text-ink tabular-nums sm:text-2xl">{format(value)}</bdi>
+                <bdi className="max-w-full text-xl leading-8 font-semibold tracking-tight [overflow-wrap:anywhere] text-ink tabular-nums @2xl:text-lg @2xl:leading-8 @3xl:text-xl @3xl:leading-8 @5xl:text-2xl">{format(value)}</bdi>
                 {change !== undefined && <Change pill percent={change} inverted={inverted} />}
               </button>
             );
