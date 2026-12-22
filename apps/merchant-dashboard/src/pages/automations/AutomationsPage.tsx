@@ -288,7 +288,7 @@ export function AutomationsPage() {
         <DataState loading={templates.loading && !templates.data} error={templates.error} onRetry={() => templates.refresh()}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {(templates.data ?? []).map((template) => (
-              <div key={template.key} className="flex flex-col rounded-[0.5rem] border border-line p-3">
+              <div key={template.key} className="flex flex-col rounded-[var(--radius)] border border-line p-3">
                 <div className="flex items-start gap-2">
                   <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                   <div className="min-w-0">

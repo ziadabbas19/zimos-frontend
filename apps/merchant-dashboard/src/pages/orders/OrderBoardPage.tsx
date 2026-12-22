@@ -711,7 +711,7 @@ function BoardColumn({
       }}
       onDrop={onDrop}
       className={cn(
-        "zimos-board-col flex w-[min(20rem,calc(100vw_-_3.5rem))] shrink-0 snap-start flex-col rounded-[1.5rem] bg-paper-sunken ring-1 ring-line",
+        "zimos-board-col flex w-[min(20rem,calc(100vw_-_3.5rem))] shrink-0 snap-start flex-col rounded-[var(--radius-card)] bg-paper-sunken ring-1 ring-line",
         "transition-[background-color,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
         over && "bg-primary-soft ring-2 ring-primary"
       )}
