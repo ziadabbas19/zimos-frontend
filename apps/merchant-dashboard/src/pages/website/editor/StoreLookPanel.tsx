@@ -496,11 +496,7 @@ function ContrastNote({
         <IconWarning className="mt-1 size-4 shrink-0 text-accent-dark" aria-hidden />
         <span className="min-w-0">{ui.contrastLow(mode)}</span>
       </p>
-      <ul className="list-disc space-y-1 ps-5">
-        {check.failing.includes("label") && <li>{ui.contrastLabel(ratio(check.label, locale))}</li>}
-        {check.failing.includes("text") && <li>{ui.contrastText(ratio(Math.min(check.onPage, check.onCard), locale))}</li>}
-      </ul>
-      <p>{ui.contrastTarget}</p>
+      {/* The fix first; the measures behind the warning open for whoever asks why. */}
       {suggestion ? (
         <button
           type="button"
@@ -518,6 +514,14 @@ function ContrastNote({
       ) : (
         <p>{ui.contrastNoSuggestion}</p>
       )}
+      <details className="group">
+        <summary className="cursor-pointer text-ink-soft hover:text-ink">{ui.contrastWhy}</summary>
+        <ul className="mt-1 list-disc space-y-1 ps-5">
+          {check.failing.includes("label") && <li>{ui.contrastLabel(ratio(check.label, locale))}</li>}
+          {check.failing.includes("text") && <li>{ui.contrastText(ratio(Math.min(check.onPage, check.onCard), locale))}</li>}
+        </ul>
+        <p className="mt-1">{ui.contrastTarget}</p>
+      </details>
     </div>
   );
 }
