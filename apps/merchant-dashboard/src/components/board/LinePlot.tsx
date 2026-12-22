@@ -57,8 +57,8 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
   // A shorter range may arrive while a point is picked.
   const active = picked !== null && picked <= last ? picked : null;
   const point = active === null ? null : points[active];
-  // The dot: under the finger; else on a day that stands alone.
-  const dot = active ?? (max > 0 && last === 0 ? 0 : null);
+  // The dot: under the finger; else on the last whole day, where the line is read to.
+  const dot = active ?? (max > 0 ? end : null);
 
   const pick = (event: PointerEvent<SVGSVGElement>) => {
     const px = event.clientX - event.currentTarget.getBoundingClientRect().left - start;
@@ -98,7 +98,7 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
         </defs>
         {ticks.map((tick, i) => (
           <g key={tick}>
-            <line x1={start} x2={start + plotW} y1={y(tick)} y2={y(tick)} stroke="var(--plot-grid)" />
+            <line x1={start} x2={start + plotW} y1={y(tick)} y2={y(tick)} stroke="var(--plot-grid)" strokeDasharray={i === 0 ? undefined : "2 5"} />
             <text x={start - 8} y={y(tick) + 4} textAnchor="end" fontSize={11} fill="var(--plot-ink)" className="tabular-nums">
               {axis[i]}
             </text>

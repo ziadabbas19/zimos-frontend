@@ -18,10 +18,8 @@
   --settings-row-hover: color-mix(in srgb, var(--color-paper-raised) 62%, transparent);
   --settings-row-press: color-mix(in srgb, var(--color-paper-raised) 84%, transparent);
   --settings-chip: var(--lg-rim-line), 0 0 0 1px var(--lg-edge), 0 1px 2px rgb(18 44 110 / 0.06);
-  /* The bead at a row's end (a count, «جديد»), and the same on the selection fill. */
+  /* The bead at a row's end (a count, «جديد»). */
   --settings-badge: color-mix(in srgb, var(--color-ink) 8%, transparent);
-  --settings-badge-on-brand: rgb(8 16 48 / 0.24);
-  --settings-badge-on-brand-rim: inset 0 0 0 1px rgb(255 255 255 / 0.24);
   /* An icon tile: light caught on its top edge, a shade along the bottom, a short shadow under it. */
   --settings-tile-rim: inset 0 1px 0 0 rgb(255 255 255 / 0.34), inset 0 -1px 0 0 rgb(0 0 0 / 0.1), 0 1px 2px rgb(18 44 110 / 0.2);
   /* The switch: the grey well when off, the glow under it when on, the thumb's shadow. */
@@ -35,9 +33,6 @@
     --settings-row-press: rgb(255 255 255 / 0.11);
     --settings-chip: var(--lg-rim-line), 0 0 0 1px var(--lg-edge);
     --settings-badge: rgb(255 255 255 / 0.1);
-    /* The selection fill is light in the dark theme and its text dark: the bead lifts instead of sinking. */
-    --settings-badge-on-brand: rgb(255 255 255 / 0.34);
-    --settings-badge-on-brand-rim: inset 0 0 0 1px rgb(255 255 255 / 0.3);
     --settings-tile-rim: inset 0 1px 0 0 rgb(255 255 255 / 0.26), inset 0 -1px 0 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.4);
     --settings-track-well: inset 0 1px 2px 0 rgb(0 0 0 / 0.4), inset 0 0 0 1px var(--lg-edge);
     --settings-thumb-shadow: 0 1px 1px rgb(0 0 0 / 0.3), 0 2px 5px rgb(0 0 0 / 0.45);
@@ -140,22 +135,16 @@
       box-shadow: var(--settings-chip);
     }
 
-    /* Where you are: the shared selection fill — the one the main button, the
-       current side-menu row and the chosen segment have. */
+    /* Where you are: the shared selection tint — the one the current side-menu
+       row and the chosen segment have. */
     .zimos-settings-item[aria-current] {
-      background-color: var(--lg-brand-solid);
-      background-image: var(--lg-brand-grad);
-      color: var(--lg-on-brand);
-      box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.28), var(--lg-brand-glow);
-    }
-    /* Its tile keeps its own colour; a light rim sets it off the fill (a blue tile on the blue pill). */
-    .zimos-settings-item[aria-current] .zimos-settings-tile {
-      box-shadow: var(--settings-tile-rim), 0 0 0 1px rgb(255 255 255 / 0.42);
+      background-color: var(--lg-on-fill);
+      color: var(--lg-on-ink);
     }
     .zimos-settings-item[aria-current] .zimos-settings-badge {
-      background-color: var(--settings-badge-on-brand);
-      color: var(--lg-on-brand);
-      box-shadow: var(--settings-badge-on-brand-rim);
+      background-color: var(--color-paper-raised);
+      color: var(--lg-on-ink);
+      box-shadow: none;
     }
   }
 

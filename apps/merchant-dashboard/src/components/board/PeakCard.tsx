@@ -106,7 +106,7 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, t
                 onClick={() => setKey(name)}
                 className={cn(
                   "relative flex min-w-0 cursor-pointer flex-col items-start gap-1 border-e border-b border-line px-4 py-3.5 text-start transition-colors hover:bg-paper-sunken focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none",
-                  on && "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary"
+                  on && "bg-primary-soft/40 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary"
                 )}
               >
                 <span className={cn("flex items-center gap-1.5 text-[13px] leading-5 font-medium", on ? "text-ink" : "text-ink-soft")}>

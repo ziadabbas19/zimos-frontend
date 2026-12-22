@@ -167,12 +167,11 @@
   [data-slot="contact-whatsapp"] {
     --st-tone: var(--color-primary);
     --st-ink: var(--lg-text-primary);
-    --st-mix: 14%;
+    /* White until pointed at: two on every row of a list, so at rest only the icon has the colour. */
+    --st-mix: 0%;
     color: var(--st-ink);
     background-color: color-mix(in srgb, color-mix(in srgb, var(--st-tone) var(--st-mix), var(--color-paper-raised)) var(--st-pill-alpha), transparent);
-    box-shadow:
-      inset 0 1px 0 0 rgb(255 255 255 / 0.72),
-      inset 0 0 0 1px color-mix(in srgb, var(--st-tone) 16%, transparent);
+    box-shadow: inset 0 0 0 1px var(--lg-edge);
   }
   [data-slot="contact-whatsapp"] {
     --st-tone: var(--color-success);
@@ -188,7 +187,7 @@
   @media (hover: hover) {
     [data-slot="contact-call"]:hover,
     [data-slot="contact-whatsapp"]:hover {
-      --st-mix: 20%;
+      --st-mix: 12%;
       color: var(--st-ink);
     }
     &.dark [data-slot="contact-call"]:hover,

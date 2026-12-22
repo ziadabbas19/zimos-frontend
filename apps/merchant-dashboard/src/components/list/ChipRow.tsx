@@ -65,7 +65,7 @@ const CHIP =
   "zimos-chip inline-flex h-9.5 shrink-0 cursor-pointer items-center gap-2 rounded-[var(--radius)] text-[13.5px] font-semibold whitespace-nowrap select-none pointer-coarse:h-11 " +
   "transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:active:scale-100";
-// The solid look, used when the glass layer is off; glass/list.css gives the pane and the brand gradient.
+// The solid look, used when the glass layer is off; glass/list.css gives the pane and the brand tint.
 const CHIP_ON = "bg-primary text-primary-foreground forced-colors:bg-[color:Highlight] forced-colors:text-[color:HighlightText]";
 const CHIP_OFF = "bg-paper-raised text-ink ring-1 ring-line hover:bg-paper-sunken";
 
