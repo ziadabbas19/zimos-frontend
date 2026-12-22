@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Coins, Receipt, TrendingUp } from "lucide-react";
+import { Banknote, Coins, Percent, Receipt, TicketPercent, TrendingUp } from "lucide-react";
 import { Alert } from "@store-builder/ui";
 import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
@@ -152,6 +152,7 @@ export function ProfitPage() {
                 label={t.margin}
                 value={<bdi dir="ltr">{formatPercentValue(margin)}</bdi>}
                 hint={t.marginHint}
+                icon={<Percent />}
               />
               <KpiCard
                 label={t.productCost}
@@ -167,8 +168,9 @@ export function ProfitPage() {
                   profit.deliveredItemsRevenue,
                   previous?.profit.deliveredItemsRevenue
                 )}
+                icon={<Banknote />}
               />
-              <KpiCard label={t.discounts} value={money(profit.discounts)} />
+              <KpiCard label={t.discounts} value={money(profit.discounts)} icon={<TicketPercent />} />
               <KpiCard
                 label={t.shippingCharged}
                 value={money(current.revenue.shippingCharged)}
