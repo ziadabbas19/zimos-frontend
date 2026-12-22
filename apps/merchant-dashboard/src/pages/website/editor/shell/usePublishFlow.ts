@@ -47,13 +47,20 @@ export function usePublishFlow(doc: EditorDocument, slug: string) {
     setPublishing(true);
     setError(null);
     setProblems([]);
-    // What the merchant sees in the preview is what goes live: the look goes with the pages.
-    if (doc.lookDirty && !(await doc.saveLook())) {
+    // What the merchant sees in the preview is what goes live: the look goes with the pages. The
+    // pages go first, because they are what the server can refuse: a look put live before a refused
+    // publish would leave the store half changed. The one thing that refuses a look is asked before.
+    if (doc.lookDirty && doc.settingsUsage > 1) {
+      setPublishing(false);
+      setError(ui.shellTooLarge);
+      return;
+    }
+    const result = await doc.publish();
+    if (result.ok && doc.lookDirty && !(await doc.saveLook())) {
       setPublishing(false);
       setError(t.publishLookFailed);
       return;
     }
-    const result = await doc.publish();
     setPublishing(false);
     if (result.ok) {
       setOpen(false);

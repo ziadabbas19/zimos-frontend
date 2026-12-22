@@ -24,7 +24,7 @@ export function EndPanel({ children }: { children: ReactNode }) {
 }
 
 /** What heads the end panel while nothing is selected: the look's name and the one-line way in. */
-export function LookIntro() {
+export function LookIntro({ onRevert }: { /** The look differs from the live one: puts the live one back. */ onRevert?: () => void }) {
   const t = useT(SHELL_STRINGS);
   return (
     <div className="flex shrink-0 items-start gap-2.5 border-b border-line px-4 py-3">
@@ -36,6 +36,14 @@ export function LookIntro() {
           <h2 className="font-display text-sm font-semibold text-ink">{t.lookTitle}</h2>
           <HelpMark>{t.lookHint}</HelpMark>
         </div>
+        {onRevert && (
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-ink-soft">
+            {t.lookWaiting}
+            <button type="button" onClick={onRevert} className="cursor-pointer font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11">
+              {t.lookBack}
+            </button>
+          </p>
+        )}
       </div>
     </div>
   );

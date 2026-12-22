@@ -1,0 +1,27 @@
+import { describe, expect, it } from "vitest";
+import { sameLook, readStoreLook } from "../storeLook";
+import { lookDraftOf, withLookDraft } from "./lookDraft";
+
+const live = { logoUrl: null, themeSettings: { primaryColor: "#e8415b", tracking: { ga: "G-1" } } };
+
+describe("the store look's draft", () => {
+  it("opens on the live look when nothing waits", () => {
+    expect(sameLook(withLookDraft(live, null), readStoreLook(live))).toBe(true);
+    expect(sameLook(withLookDraft(live, undefined), readStoreLook(live))).toBe(true);
+  });
+
+  it("opens on what was being edited", () => {
+    const base = readStoreLook(live);
+    const edited = { ...base, logoUrl: "https://cdn.test/logo.png" };
+    expect(sameLook(withLookDraft(live, lookDraftOf(edited, base)), edited)).toBe(true);
+  });
+
+  it("keeps what changed live since, where the draft never touched it", () => {
+    const base = readStoreLook(live);
+    const draft = lookDraftOf({ ...base, logoUrl: "https://cdn.test/logo.png" }, base);
+    const since = { ...live, themeSettings: { ...live.themeSettings, primaryColor: "#112233" } };
+    const opened = withLookDraft(since, draft);
+    expect(opened.logoUrl).toBe("https://cdn.test/logo.png");
+    expect(sameLook({ ...opened, logoUrl: base.logoUrl }, readStoreLook(since))).toBe(true);
+  });
+});

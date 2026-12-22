@@ -1,3 +1,5 @@
+import type { WebsiteLookDraft } from "./endpoints/websiteLook";
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -442,6 +444,8 @@ export interface Website {
   globalStyles: Record<string, unknown>;
   seo: Record<string, unknown>;
   publishedRevisionId: string | null;
+  /** The store look still being edited; null when nothing waits, absent from the list and from an API without it. */
+  lookDraft?: WebsiteLookDraft | null;
   createdAt: string;
   updatedAt: string;
 }

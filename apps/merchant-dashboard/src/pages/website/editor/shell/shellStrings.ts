@@ -83,6 +83,9 @@ export const SHELL_STRINGS = {
     lookSave: "Save the look",
     lookSaving: "Saving the look…",
     lookRevert: "Undo them",
+    lookWaiting: "Not published yet",
+    lookBack: "Back to the live look",
+    draftSaved: "Draft saved.",
 
     // --- saving ---
     saveErrorTitle: "Your last changes aren't saved yet.",
@@ -131,7 +134,7 @@ export const SHELL_STRINGS = {
     problemEmpty: "This page is empty. Add a section with something in it.",
     openPage: "Open the page",
     lookPending: "Your look changes (colors, logo, menu) go live with this publish.",
-    publishLookFailed: "We couldn't save your look changes, so nothing was published. Try again.",
+    publishLookFailed: "Your pages are live, but the look changes aren't yet. Try again.",
     checking: "Saving your last changes…",
     publishNow: "Publish now",
     publishAnyway: "Publish anyway",
@@ -255,6 +258,9 @@ export const SHELL_STRINGS = {
     lookSave: "حفظ المظهر",
     lookSaving: "جار حفظ المظهر…",
     lookRevert: "تراجع",
+    lookWaiting: "لم ينشر بعد",
+    lookBack: "العودة إلى المظهر المنشور",
+    draftSaved: "حفظت المسودة.",
 
     // --- saving ---
     saveErrorTitle: "آخر تعديلاتك لم تحفظ بعد.",
@@ -303,7 +309,7 @@ export const SHELL_STRINGS = {
     problemEmpty: "هذه الصفحة فارغة. أضف قسما فيه محتوى.",
     openPage: "فتح الصفحة",
     lookPending: "تغييرات الشكل (الألوان والشعار والقائمة) ستظهر في متجرك مع هذا النشر.",
-    publishLookFailed: "تعذر حفظ تغييرات الشكل، فلم ينشر شيء. أعد المحاولة.",
+    publishLookFailed: "نشرت صفحاتك، لكن تغييرات المظهر لم تنشر بعد. أعد المحاولة.",
     checking: "جار حفظ آخر تعديلاتك…",
     publishNow: "انشر الآن",
     publishAnyway: "انشر على أي حال",

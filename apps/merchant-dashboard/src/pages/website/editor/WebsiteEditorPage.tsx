@@ -402,6 +402,12 @@ function WebsiteEditor() {
   async function saveNow() {
     const hadPage = doc.pageDirty;
     const hadLook = doc.lookDirty;
+    if (doc.draftsLook) {
+      if (!doc.unsaved) return;
+      if (await doc.flush()) toast.success(t.draftSaved);
+      else toast.error(ui.saveFailed);
+      return;
+    }
     if (!hadPage && !hadLook) return;
     const pageOk = await doc.flush();
     const lookOk = hadLook ? await doc.saveLook() : true;
@@ -526,10 +532,10 @@ function WebsiteEditor() {
   async function leaveTo(to: string) {
     const stored = await doc.flush();
     if (!stored) setPendingLeave({ to, reason: "page" });
-    else if (doc.lookDirty) setPendingLeave({ to, reason: "look" });
+    else if (!doc.draftsLook && doc.lookDirty) setPendingLeave({ to, reason: "look" });
     else navigate(to);
   }
-  useLeaveGuard(doc.pageDirty || doc.lookDirty, (to) => void leaveTo(to));
+  useLeaveGuard(doc.unsaved, (to) => void leaveTo(to));
 
   useEditorShortcuts({
     save: () => void saveNow(),
@@ -561,7 +567,7 @@ function WebsiteEditor() {
       ? "suspended"
       : website.status !== "published"
         ? "draft"
-        : hasUnpublished || doc.pageDirty
+        : hasUnpublished || doc.pageDirty || (doc.draftsLook && doc.lookDirty)
           ? "changed"
           : "published";
 
@@ -755,7 +761,7 @@ function WebsiteEditor() {
       />
 
       {firstRun && (
-        <GuideStrip brandDone={doc.lookSaves > 0} onBrand={openBrand} onPublish={publish.start} onDismiss={dismissGuide} />
+        <GuideStrip brandDone={doc.lookSaves > 0 || (doc.draftsLook && doc.lookDirty)} onBrand={openBrand} onPublish={publish.start} onDismiss={dismissGuide} />
       )}
 
       {/* The template's sample words in the other language than the store's: one press puts them right. */}
@@ -810,7 +816,7 @@ function WebsiteEditor() {
               onClear={clearSelection}
               tips={tipsShown && (selectedSectionId || selectedShell) ? <CanvasTips onDismiss={() => setTipsShown(false)} /> : null}
               bar={
-                doc.lookDirty ? (
+                doc.lookDirty && !doc.draftsLook ? (
                   <LookBar
                     saving={doc.savingLook}
                     error={doc.lookError}
@@ -919,7 +925,7 @@ function WebsiteEditor() {
               <EndPanel>
                 {inspector ?? (
                   <>
-                    <LookIntro />
+                    <LookIntro onRevert={doc.draftsLook && doc.lookDirty ? doc.revertLook : undefined} />
                     {lookPanel("panel")}
                   </>
                 )}
@@ -962,7 +968,8 @@ function WebsiteEditor() {
             }
             lookDirty={doc.lookDirty}
             savingLook={doc.savingLook}
-            onSaveLook={() => void saveLookNow()}
+            // A look that waits as a draft has nothing to save here: it goes live with the publish.
+            onSaveLook={doc.draftsLook ? undefined : () => void saveLookNow()}
             onRevertLook={doc.revertLook}
           />
           {/* Not a dialog: the store above it stays alive (see PhoneInspectorSheet). */}
