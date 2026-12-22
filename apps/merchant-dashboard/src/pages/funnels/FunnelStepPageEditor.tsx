@@ -306,7 +306,7 @@ function StepPageEditor({
 
   /** Escape: the element, then its section, then nothing. True when there was something to let go of. */
   function stepSelectionUp(): boolean {
-    if (elementId) {
+    if (keyElementId) {
       setSelectedElementId(null);
       return true;
     }
@@ -643,7 +643,8 @@ function StepPageEditor({
               device={shownDevice}
               onDeviceChange={setDevice}
               fit
-              selectedElementId={elementId}
+              // An element that only opened with its section is not picked on the page: the section keeps its bar.
+              selectedElementId={keyElementId}
               onSelectElement={selectElement}
               onSectionAction={edits.act}
               onPickFont={pickFont}

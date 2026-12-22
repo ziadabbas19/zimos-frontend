@@ -49,6 +49,9 @@ function ghost(device: string, media: string): string {
 const EASE = "cubic-bezier(.2,.7,.2,1)";
 
 export const CHROME_CSS = [
+  // No scrollbar in the frame: a phone has none, and on a right-to-left store it stands on the left, where it
+  // pushes everything drawn at a measured place (outlines, tags, handles) off by its own width.
+  "html{scrollbar-width:none}html::-webkit-scrollbar{display:none}",
   // The overlay's own type and resets: nothing inherits from the store theme.
   '[data-zimos-overlay]{font:500 12px/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;letter-spacing:0;-webkit-font-smoothing:antialiased}',
   "[data-zimos-overlay] *,[data-zimos-overlay] *::before,[data-zimos-overlay] *::after{box-sizing:border-box}",

@@ -853,9 +853,9 @@ export function PreviewBridge({
       const id = section.getAttribute(SECTION_ATTR) ?? "";
       const can = abilitiesRef.current;
 
-      // One click picks the element under the pointer, whichever section it is in (its section comes with it):
-      // the merchant edits what they pressed, without first selecting the section around it.
-      const marker = can.selectElement ? target.closest<HTMLElement>(`[${EL_ATTR}]`) : null;
+      // The first click picks the section, with its bar (move, duplicate, hide, delete); a click inside the
+      // section that is already picked goes in to the element under the pointer.
+      const marker = can.selectElement && selectedRef.current === id ? target.closest<HTMLElement>(`[${EL_ATTR}]`) : null;
       const elementId = marker?.getAttribute(EL_ATTR) ?? "";
       if (marker && elementId) {
         // The picture of the element that is already picked: replace it.
