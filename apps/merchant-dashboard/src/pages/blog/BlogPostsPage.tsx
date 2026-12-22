@@ -15,7 +15,7 @@ import type { ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconBlog, IconDelete, IconEdit, IconExternal, IconPlus, IconSearch, IconTree } from "@/components/icons";
-import { ChipRow, FilterChoice, FilterGroup, FilterSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, FilterChoice, FilterGroup, FilterSheet, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
 import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
@@ -286,6 +286,56 @@ export function BlogPostsPage() {
   })();
 
   const lines = rows.map((post) => <BlogPostRow key={post.id} post={post} compact={compact} menu={menuFor(post)} />);
+  // No filters over nothing: a store without posts yet, or a first load that failed (error / no permission).
+  const withTools = !nothingYet && !(list.error && !list.data);
+
+  const body = (
+    <DataState
+      loading={list.loading && !list.data}
+      error={list.data ? null : list.error}
+      onRetry={() => void list.refresh()}
+      skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+    >
+      {rows.length === 0 ? (
+        waiting ? (
+          <ListSkeleton variant={compact ? "card" : "table"} rows={3} />
+        ) : filtered ? (
+          <EmptyState
+            icon={<IconSearch aria-hidden />}
+            title={emptyFiltered.title}
+            description={emptyFiltered.hint}
+            action={
+              <Button variant="outline" className="rounded-full px-5" onClick={clearFilters}>
+                {t.showAll}
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState icon={<IconBlog aria-hidden />} title={t.firstTitle} description={t.firstBody} action={newPost} />
+        )
+      ) : (
+        <div aria-busy={waiting || undefined} className={cn("transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none", waiting && "opacity-60")}>
+          {compact ? (
+            <ul aria-label={words.blog} className="flex flex-col gap-2.5">
+              {lines}
+            </ul>
+          ) : (
+            <DeskList columns={POST_COLUMNS} label={words.blog} head={[{ label: t.post }, { label: t.state }, { label: t.category }, { label: t.date }, { label: "" }]}>
+              {lines}
+            </DeskList>
+          )}
+          <div className="pb-3 empty:hidden">
+            <LoadMore hasMore={current !== null && rows.length < total} loading={loadingMore} onClick={() => void loadMore()} />
+          </div>
+          {current !== null && (
+            <p className="py-3 text-center text-xs text-ink-soft tabular-nums" role="status">
+              {pluralOf(words, "posts", total)}
+            </p>
+          )}
+        </div>
+      )}
+    </DataState>
+  );
 
   return (
     <div className="max-w-5xl">
@@ -298,64 +348,29 @@ export function BlogPostsPage() {
       />
 
       <div className="flex flex-col gap-3">
-        {/* No filters over nothing: a store without posts yet, or a first load that failed (error / no permission). */}
-        {!nothingYet && !(list.error && !list.data) && (
-          <>
-            <ListToolbar
-              search={{ value: query, onChange: setQuery, placeholder: t.searchPlaceholder, label: t.search }}
-              filters={categoryList.length > 0 ? { count: categoryId ? 1 : 0, onOpen: () => setFiltersOpen(true) } : undefined}
-            />
-            <ChipRow items={chips} value={tab} onChange={selectTab} label={t.tabs} />
-            <ActiveFilters
-              filters={chosenCategory ? [{ id: "category", label: fmt(t.chipCategory, { name: chosenCategory.name }), onRemove: () => setCategoryId("") }] : []}
-              onClearAll={() => setCategoryId("")}
-            />
-          </>
-        )}
+        {withTools && <ChipRow items={chips} value={tab} onChange={selectTab} label={t.tabs} />}
 
-        <DataState
-          loading={list.loading && !list.data}
-          error={list.data ? null : list.error}
-          onRetry={() => void list.refresh()}
-          skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
-        >
-          {rows.length === 0 ? (
-            waiting ? (
-              <ListSkeleton variant={compact ? "card" : "table"} rows={3} />
-            ) : filtered ? (
-              <EmptyState
-                icon={<IconSearch aria-hidden />}
-                title={emptyFiltered.title}
-                description={emptyFiltered.hint}
-                action={
-                  <Button variant="outline" className="rounded-full px-5" onClick={clearFilters}>
-                    {t.showAll}
-                  </Button>
-                }
-              />
-            ) : (
-              <EmptyState icon={<IconBlog aria-hidden />} title={t.firstTitle} description={t.firstBody} action={newPost} />
-            )
-          ) : (
-            <div aria-busy={waiting || undefined} className={cn("transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none", waiting && "opacity-60")}>
-              {compact ? (
-                <ul aria-label={words.blog} className="flex flex-col gap-2.5">
-                  {lines}
-                </ul>
-              ) : (
-                <DeskList columns={POST_COLUMNS} label={words.blog} head={[{ label: t.post }, { label: t.state }, { label: t.category }, { label: t.date }, { label: "" }]}>
-                  {lines}
-                </DeskList>
-              )}
-              <LoadMore hasMore={current !== null && rows.length < total} loading={loadingMore} onClick={() => void loadMore()} />
-              {current !== null && (
-                <p className="pt-3 text-center text-xs text-ink-soft tabular-nums" role="status">
-                  {pluralOf(words, "posts", total)}
-                </p>
-              )}
-            </div>
-          )}
-        </DataState>
+        {/* The search and its rows in one card, as on every list. */}
+        {withTools ? (
+          <ListSheet
+            tools={
+              <>
+                <ListToolbar
+                  search={{ value: query, onChange: setQuery, placeholder: t.searchPlaceholder, label: t.search }}
+                  filters={categoryList.length > 0 ? { count: categoryId ? 1 : 0, onOpen: () => setFiltersOpen(true) } : undefined}
+                />
+                <ActiveFilters
+                  filters={chosenCategory ? [{ id: "category", label: fmt(t.chipCategory, { name: chosenCategory.name }), onRemove: () => setCategoryId("") }] : []}
+                  onClearAll={() => setCategoryId("")}
+                />
+              </>
+            }
+          >
+            {body}
+          </ListSheet>
+        ) : (
+          body
+        )}
       </div>
 
       <FilterSheet

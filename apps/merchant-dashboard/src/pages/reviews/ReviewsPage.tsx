@@ -7,7 +7,7 @@ import type { ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconPlus, IconRefresh, IconReviews, IconSearch } from "@/components/icons";
-import { ChipRow, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { PageHeader } from "@/components/PageHeader";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { useToast } from "@/components/Toast";
@@ -436,42 +436,51 @@ function ReviewsScreen() {
       />
 
       <div className="flex flex-col gap-3">
-        <ListToolbar
-          search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }}
-          filters={{ count: activeFilters, onOpen: () => setFiltersOpen(true) }}
-        />
         <ChipRow items={chips} value={tab} onChange={selectTab} label={t.chipsLabel} collapseEmpty={false} countsLoading={list.loading} />
-        <ActiveFilters filters={filterChips} onClearAll={() => setFilters(NO_REVIEW_FILTERS)} />
-        {/* About the reviews added by hand before reviews had a source; one from another site says its own. */}
-        {reviews.some(isLegacyAdded) && (
-          <p data-slot="reviews-legacy-note" className="rounded-2xl bg-paper-sunken px-4 py-3 text-[13px] leading-5 text-ink-soft">
-            {t.legacyNote}
-          </p>
-        )}
 
-        <DataState
-          loading={list.loading}
-          // A refresh that failed behind rows already on screen leaves them there.
-          error={reviews.length === 0 ? list.error : null}
-          onRetry={() => void list.refresh()}
-          skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+        {/* The search and its rows in one card, as on every list. */}
+        <ListSheet
+          tools={
+            <>
+              <ListToolbar
+                search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }}
+                filters={{ count: activeFilters, onOpen: () => setFiltersOpen(true) }}
+              />
+              <ActiveFilters filters={filterChips} onClearAll={() => setFilters(NO_REVIEW_FILTERS)} />
+            </>
+          }
         >
-          {visible.length === 0 ? (
-            empty
-          ) : compact ? (
-            <ul aria-label={t.title} className="flex flex-col gap-2.5">
-              {rows}
-            </ul>
-          ) : (
-            <DeskList
-              columns={REVIEW_COLUMNS}
-              label={t.title}
-              head={[{ label: t.colProduct }, { label: t.colReview }, { label: t.colStatus }, { label: t.colAge }, { label: t.colAction, end: true }]}
-            >
-              {rows}
-            </DeskList>
+          {/* About the reviews added by hand before reviews had a source; one from another site says its own. */}
+          {reviews.some(isLegacyAdded) && (
+            <p data-slot="reviews-legacy-note" className="m-3 rounded-2xl bg-paper-sunken px-4 py-3 text-[13px] leading-5 text-ink-soft">
+              {t.legacyNote}
+            </p>
           )}
-        </DataState>
+
+          <DataState
+            loading={list.loading}
+            // A refresh that failed behind rows already on screen leaves them there.
+            error={reviews.length === 0 ? list.error : null}
+            onRetry={() => void list.refresh()}
+            skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+          >
+            {visible.length === 0 ? (
+              empty
+            ) : compact ? (
+              <ul aria-label={t.title} className="flex flex-col gap-2.5">
+                {rows}
+              </ul>
+            ) : (
+              <DeskList
+                columns={REVIEW_COLUMNS}
+                label={t.title}
+                head={[{ label: t.colProduct }, { label: t.colReview }, { label: t.colStatus }, { label: t.colAge }, { label: t.colAction, end: true }]}
+              >
+                {rows}
+              </DeskList>
+            )}
+          </DataState>
+        </ListSheet>
       </div>
 
       <ReviewFilterSheet
