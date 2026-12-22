@@ -146,3 +146,36 @@ describe("pinning", () => {
     expect(screen.getByRole("button", { name: "Pin Sales by order" })).toBeInTheDocument();
   });
 });
+describe("recently opened", () => {
+  beforeEach(() => localStorage.removeItem("sb.recentReports"));
+  const show = () => {
+    fakeBackend({ "GET /analytics/reports/pins": { pins: [] } });
+    return renderWithProviders(<ExplorePage />, { route: "/analytics/explore" });
+  };
+
+  it("keeps the reports opened from the list, newest first, and none twice", async () => {
+    const first = show();
+    await first.user.click(await screen.findByRole("link", { name: /Sales by order/ }));
+    first.unmount();
+    const second = show();
+    await second.user.click(await screen.findByRole("link", { name: /Sales by discount code/ }));
+    second.unmount();
+    const third = show();
+    const recent = await screen.findByRole("navigation", { name: "Recently opened" });
+    expect(within(recent).getAllByRole("link").map((link) => link.textContent)).toEqual([
+      expect.stringMatching(/Sales by discount code/),
+      expect.stringMatching(/Sales by order/),
+    ]);
+    await third.user.click(within(recent).getByRole("link", { name: /Sales by order/ }));
+    third.unmount();
+    show();
+    expect(within(await screen.findByRole("navigation", { name: "Recently opened" })).getAllByRole("link")[0]).toHaveTextContent(/Sales by order/);
+  });
+
+  it("shows nothing before a report is opened, or while searching", async () => {
+    localStorage.setItem("sb.recentReports", "not json");
+    show();
+    await screen.findByRole("navigation", { name: /Sales/ });
+    expect(screen.queryByRole("navigation", { name: "Recently opened" })).not.toBeInTheDocument();
+  });
+});

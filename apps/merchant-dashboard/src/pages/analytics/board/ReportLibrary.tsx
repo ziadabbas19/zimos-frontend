@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Input } from "@store-builder/ui";
 import { IconChart, IconCustomers, IconSearch } from "@/components/icons";
@@ -6,6 +6,7 @@ import { ReportLinks, type ReportLinkItem } from "@/components/report";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { STORE_REPORTS_ENABLED } from "@/lib/features";
 import { hasPermission } from "@/lib/permissions";
+import { noteReportOpened, recentReports } from "@/lib/recentReports";
 import { useReportPins } from "@/lib/reportPins";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { NAV_GROUPS, NAV_LABELS, isNavItemVisible } from "@/lib/navigation";
@@ -19,8 +20,8 @@ import { LIST_PATH, LIST_REPORTS, type ListCategory } from "./listReports";
 import { PinButton } from "./PinButton";
 
 const STRINGS = {
-  en: { search: "Search reports", none: "No report matches your search.", pages: "Report pages", accounts: "Accounts and stock", finance: "Money", pinned: "Pinned", rfm: "Customer groups (RFM)" },
-  ar: { search: "ابحث في التقارير", none: "لا يوجد تقرير يطابق بحثك.", pages: "صفحات التقارير", accounts: "الحسابات والمخزون", finance: "الأموال", pinned: "المثبتة", rfm: "مجموعات العملاء (RFM)" },
+  en: { search: "Search reports", none: "No report matches your search.", pages: "Report pages", accounts: "Accounts and stock", finance: "Money", pinned: "Pinned", recent: "Recently opened", rfm: "Customer groups (RFM)" },
+  ar: { search: "ابحث في التقارير", none: "لا يوجد تقرير يطابق بحثك.", pages: "صفحات التقارير", accounts: "الحسابات والمخزون", finance: "الأموال", pinned: "المثبتة", recent: "فتحتها مؤخرًا", rfm: "مجموعات العملاء (RFM)" },
 } satisfies Messages;
 
 interface Listed extends ReportLinkItem {
@@ -59,7 +60,10 @@ export function ReportLibrary() {
   const { currentWorkspace } = useWorkspace();
   const [params] = useSearchParams();
   const [query, setQuery] = useState("");
-  const pins = useReportPins(useWorkspaceId());
+  const workspaceId = useWorkspaceId();
+  const pins = useReportPins(workspaceId);
+  // Read once: the list is left the moment a report opens, so nothing here changes under it.
+  const [recent] = useState(() => recentReports(workspaceId));
 
   const listsOf = (category: ListCategory): Listed[] =>
     LIST_REPORTS.filter((def) => def.category === category && (!def.needs || hasPermission(currentWorkspace?.permissions, def.needs))).map((def) => ({
@@ -117,8 +121,17 @@ export function ReportLibrary() {
   // A pinned report keeps its place below as well: that is where it is looked for by subject.
   const all = new Map(groups.flatMap((group) => group.items).map((item) => [item.id, item]));
   const pinned = { title: t.pinned, items: (pins ?? []).flatMap((id) => all.get(id) ?? []) };
+  // What was opened lately, less what is pinned: that already sits at the top.
+  const lately = { title: t.recent, items: recent.filter((id) => !pins?.includes(id)).flatMap((id) => all.get(id) ?? []) };
+  const byLink = new Map([...all.values()].map((item) => [item.to, item.id]));
+  // Every link of the list, whichever group it is drawn in, leaves its report on the trail.
+  const noteOpened = (event: MouseEvent) => {
+    const href = (event.target as HTMLElement).closest("a")?.getAttribute("href");
+    const id = href ? byLink.get(href) : undefined;
+    if (id) noteReportOpened(workspaceId, id);
+  };
   const pin = (item: Listed): Listed & { action: ReactNode } => ({ ...item, action: <PinButton id={item.id} title={item.title} /> });
-  const shown = [...(searching ? [] : [pinned]), ...groups]
+  const shown = [...(searching ? [] : [pinned, lately]), ...groups]
     .map((group) => ({ ...group, items: searching ? group.items.filter((item) => matchScore(query, { titles: item.titles }) > 0) : group.items }))
     .filter((group) => group.items.length > 0);
 
@@ -133,7 +146,7 @@ export function ReportLibrary() {
           {t.none}
         </p>
       ) : (
-        <div className="grid min-w-0 items-start gap-x-4 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+        <div onClickCapture={noteOpened} className="grid min-w-0 items-start gap-x-4 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((group) => (
             <ReportLinks key={group.title} title={group.title} items={group.items.map(pin)} />
           ))}
