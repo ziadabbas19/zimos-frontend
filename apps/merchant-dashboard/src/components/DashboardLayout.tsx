@@ -1,9 +1,7 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { useCallback, useEffect, useState } from "react";
-import { IconCollapse, IconExpand, IconSidebar } from "@/components/icons";
+import { IconCollapse, IconSidebar } from "@/components/icons";
 import { FOCUS_TOGGLE_EVENT, KeyboardShortcuts } from "@/components/KeyboardShortcuts";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { AccessBanner } from "@/components/AccessBanner";
 import { BalanceWidget } from "@/components/OrdersLock";
 import { EmailConfirmBanner } from "@/components/EmailConfirmBanner";
@@ -28,14 +26,12 @@ import { useScrollRestoration } from "@/lib/scrollRestore";
 
 const STRINGS = {
   en: {
-    hideMenu: "Hide the side menu",
     showMenu: "Show the side menu",
     foldMenu: "Fold the side menu",
     unfoldMenu: "Unfold the side menu",
     toolbar: "Toolbar",
   },
   ar: {
-    hideMenu: "إخفاء القائمة الجانبية",
     showMenu: "إظهار القائمة الجانبية",
     foldMenu: "طي القائمة الجانبية",
     unfoldMenu: "توسيع القائمة الجانبية",
@@ -52,8 +48,10 @@ const RAIL_KEY = "zimos.menu.rail";
  * the material is in theme/liquid-glass.css and theme/glass/menu.css):
  *
  *   - the side menu (components/shell/SidebarNav.tsx), from `md` up;
- *   - the toolbar: fold the side menu, where you are, then search, the store's
- *     link, the full width, the language, light or dark, alerts and the account;
+ *   - the toolbar: fold the side menu, where you are, then only what is used
+ *     all day — search, the store's link, alerts and the account. The full
+ *     width, the language and light or dark are set once: they are in the
+ *     account menu (components/shell/AccountMenu.tsx);
  *   - the page.
  *
  * On a phone the side menu is the dock (components/MobileTabBar.tsx) and,
@@ -170,30 +168,26 @@ export function DashboardLayout() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1 md:gap-1.5">
-            {/* Search, the store's link, the language, light or dark, alerts and the account.
-                On a phone the language and the theme are in the menu sheet and in Settings. */}
+            {/* Search, the store's link, alerts and the account. The language, light or dark
+                and the full width are in the account menu; on a phone also in the menu sheet. */}
             {/* The pay-per-order balance and the orders it still covers, on every page (locked orders on). */}
             <BalanceWidget />
             <CommandPalette />
             {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} className="hidden xl:flex" />}
-            {/* The page over the whole width: the side menu steps aside. */}
-            <button
-              type="button"
-              onClick={toggleFocus}
-              aria-expanded={!focus}
-              aria-controls={SIDE_MENU_ID}
-              aria-label={focus ? t.showMenu : t.hideMenu}
-              title={focus ? t.showMenu : t.hideMenu}
-              className="zimos-tool hidden size-9.5 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:inline-flex pointer-coarse:size-11"
-            >
-              {focus ? <IconCollapse className="size-[18px]" aria-hidden /> : <IconExpand className="size-[18px]" aria-hidden />}
-            </button>
-            {/* Arabic / English, flipping the whole dashboard between RTL and LTR. */}
-            <LanguageSwitch segmented className="hidden md:inline-flex" />
-            {/* The toggle sets its own display, so the wrapper is what hides it on a phone. */}
-            <span className="hidden md:contents">
-              <ThemeToggle className="size-9.5 rounded-xl border-transparent bg-transparent hover:border-transparent hover:bg-paper-sunken" />
-            </span>
+            {/* Full screen is turned on from the account menu (or F); while it is on, this brings the side menu back. */}
+            {focus && (
+              <button
+                type="button"
+                onClick={toggleFocus}
+                aria-expanded={false}
+                aria-controls={SIDE_MENU_ID}
+                aria-label={t.showMenu}
+                title={t.showMenu}
+                className="zimos-tool hidden size-9.5 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:inline-flex pointer-coarse:size-11"
+              >
+                <IconCollapse className="size-[18px]" aria-hidden />
+              </button>
+            )}
             <NotificationsBell />
             {/* The live updates' connection, toasts and sound (VITE_REALTIME_ENABLED); renders nothing. */}
             <LiveUpdates />

@@ -124,7 +124,7 @@ export function NavRow({ item, label, counts, current = false, variant = "rail",
 /**
  * The side menu's contents: the ZIMOS logo, the store being worked on, the
  * list — pinned shortcuts first, then the groups, each always open under its
- * heading and a hairline — and, in reach at the foot wherever the list is
+ * heading and a hairline, the daily work as one block without either — and, in reach at the foot wherever the list is
  * scrolled to, the account. The entries, their order and who sees each one
  * come from lib/navigation.ts.
  *
@@ -193,14 +193,15 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
             // Entries this role cannot use are left out; a group left empty goes too.
             const items = group.items.filter((item) => canSee(item) && sidebarRow(item, canSee) === item);
             if (items.length === 0) return null;
-            const heading = group.labelKey ? groupLabels[group.labelKey] : null;
+            // A flat group goes on from the one before it: no heading, no hairline (lib/navigation.ts).
+            const heading = group.labelKey && !group.flat ? groupLabels[group.labelKey] : null;
             const headingId = `zimos-nav-${group.id}`;
             return (
               <div
                 key={group.id}
                 role="group"
                 aria-labelledby={heading ? headingId : undefined}
-                className={cn(index > 0 && "zimos-menu-group mt-2 border-t border-line pt-2")}
+                className={cn(index > 0 && (group.flat ? "mt-0.5" : "zimos-menu-group mt-2 border-t border-line pt-2"))}
               >
                 {heading && (
                   <h3

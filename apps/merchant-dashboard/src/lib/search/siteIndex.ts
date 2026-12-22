@@ -242,13 +242,14 @@ const PAGE_PLAN: Partial<Record<NavKey, SearchPlanRule>> = {
   emailCampaigns: { feature: "email_campaigns" },
 };
 
-/** The heading of each menu page: its group's name, or its own for a page in a group without one. */
+/** The heading of each menu page: its group's name; in a group without one, the name of its row (a tab is under its row's). */
 const MENU_HEADING = new Map<string, Bilingual>();
 
 const MENU: EntryDef[] = NAV_GROUPS.flatMap((group) =>
   group.items.map((item) => {
     const title = both(NAV_LABELS, item.key);
-    MENU_HEADING.set(pageId(item.to), group.labelKey ? both(NAV_GROUP_LABELS, group.labelKey) : title);
+    const row = item.under ? NAV_ITEMS.find((entry) => entry.to === item.under) : undefined;
+    MENU_HEADING.set(pageId(item.to), group.labelKey ? both(NAV_GROUP_LABELS, group.labelKey) : row ? both(NAV_LABELS, row.key) : title);
     return {
       id: pageId(item.to),
       kind: "page" as const,

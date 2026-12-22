@@ -1,12 +1,14 @@
 import { useRef, useState } from "react";
+import { Languages, Maximize2, Moon, Sun } from "lucide-react";
+import { toggleScheme, useAppearance } from "@store-builder/ui/appearance";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@store-builder/ui";
 import { IconCaretDown, IconKeyboard, IconSettings, IconSignOut } from "@/components/icons";
-import { SHORTCUTS_HELP_EVENT } from "@/components/KeyboardShortcuts";
+import { FOCUS_TOGGLE_EVENT, SHORTCUTS_HELP_EVENT } from "@/components/KeyboardShortcuts";
 import { SignOutConfirmDialog } from "@/components/SignOutButton";
 import { Avatar } from "@/components/shell/Avatar";
 import { useAccountCard } from "@/components/shell/useAccountCard";
 import { useAuth } from "@/context/AuthContext";
-import { useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { useGuardedLeave } from "@/lib/useUnsavedGuard";
 
@@ -14,12 +16,20 @@ const STRINGS = {
   en: {
     accountMenu: "Account menu",
     settings: "Settings",
+    fullScreen: "Hide the side menu",
+    otherLanguage: "العربية",
+    toDark: "Dark mode",
+    toLight: "Light mode",
     shortcuts: "Keyboard shortcuts",
     signOut: "Sign out",
   },
   ar: {
     accountMenu: "قائمة الحساب",
     settings: "الإعدادات",
+    fullScreen: "إخفاء القائمة الجانبية",
+    otherLanguage: "English",
+    toDark: "الوضع الداكن",
+    toLight: "الوضع الفاتح",
     shortcuts: "اختصارات لوحة المفاتيح",
     signOut: "تسجيل الخروج",
   },
@@ -30,7 +40,9 @@ const ITEM = "min-h-9 cursor-pointer gap-2.5 rounded-[0.625rem] px-2.5 pointer-c
 
 /**
  * Who is signed in, at the end of the toolbar. The avatar opens the account
- * menu: settings, the keyboard shortcuts and sign out. From `xl` up it is a
+ * menu: settings, then what is set once and left — full screen, the language,
+ * light or dark (the toolbar keeps only what is used all day) — the keyboard
+ * shortcuts and sign out. From `xl` up it is a
  * capsule with the name and the role in the open store beside the avatar.
  */
 export function AccountMenu() {
@@ -43,6 +55,8 @@ export function AccountMenu() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const { name: userLabel, letter, role } = useAccountCard();
+  const { locale, toggleLocale } = useLocale();
+  const dark = useAppearance().look !== "light";
 
   return (
     <>
@@ -84,6 +98,19 @@ export function AccountMenu() {
           <DropdownMenuItem onClick={() => leave(() => navigate("/settings"))} className={ITEM}>
             <IconSettings className="size-[18px] text-ink-soft" aria-hidden />
             {t.settings}
+          </DropdownMenuItem>
+          {/* The page over the whole width; the side menu comes back from the toolbar (DashboardLayout). */}
+          <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(FOCUS_TOGGLE_EVENT))} className={`${ITEM} hidden md:flex`}>
+            <Maximize2 className="size-[18px] text-ink-soft" aria-hidden />
+            {t.fullScreen}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={toggleLocale} className={ITEM}>
+            <Languages className="size-[18px] text-ink-soft" aria-hidden />
+            <span lang={locale === "ar" ? "en" : "ar"}>{t.otherLanguage}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={toggleScheme} className={ITEM}>
+            {dark ? <Sun className="size-[18px] text-ink-soft" aria-hidden /> : <Moon className="size-[18px] text-ink-soft" aria-hidden />}
+            {dark ? t.toLight : t.toDark}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(SHORTCUTS_HELP_EVENT))} className={ITEM}>
             <IconKeyboard className="size-[18px] text-ink-soft" aria-hidden />

@@ -61,7 +61,7 @@ describe("Spotlight finds every place in the dashboard", () => {
     await open();
     const list = await type("whatsapp");
     const headings = Array.from(list.querySelectorAll("p")).map((heading) => heading.textContent);
-    expect(headings).toEqual(expect.arrayContaining(["Customers", "Settings", "Online store"]));
+    expect(headings).toEqual(expect.arrayContaining(["Customers", "Settings"]));
     // Each heading once: a group is together.
     expect(new Set(headings).size).toBe(headings.length);
   });
