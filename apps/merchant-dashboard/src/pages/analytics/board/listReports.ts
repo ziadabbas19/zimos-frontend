@@ -20,6 +20,7 @@ import {
   type IconComponent,
 } from "@/components/icons";
 import type { Locale } from "@/i18n/LocaleContext";
+import { PAYMENT_DISPUTES_ENABLED, STOCK_LOCATIONS_ENABLED } from "@/lib/features";
 import type { BoardCategory } from "./cardCatalog";
 
 /**
@@ -131,6 +132,22 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
     needs: "financial_reports.view",
     note: ["On the day the money went back, whenever the order was placed.", "في يوم رد المبلغ، أيًا كان تاريخ الطلب."],
   }),
+  // Chargebacks only while their switch is on (lib/features).
+  ...(PAYMENT_DISPUTES_ENABLED
+    ? [
+        report("disputes_over_time", "finance", IconReturns, "Payment disputes over time", "نزاعات الدفع على مدار الفترة", {
+          needs: "financial_reports.view",
+          note: [
+            "Opened on the day the bank opened it; won and lost on the day it closed, whenever it opened. Accepted counts as lost: the money stays taken.",
+            "المفتوحة في يوم فتح البنك للنزاع، والمكسوبة والمخسورة في يوم إغلاقه أيًا كان يوم فتحه. المقبول يُحسب خسارة: يبقى المبلغ مسحوبًا.",
+          ],
+        }),
+        report("disputes_by_reason", "finance", IconReturns, "Payment disputes by reason", "نزاعات الدفع حسب السبب", {
+          needs: "financial_reports.view",
+          note: ["The disputes opened in these dates, as each stands today.", "النزاعات المفتوحة في هذه الفترة، بحالة كل منها اليوم."],
+        }),
+      ]
+    : []),
   report("gift_cards_over_time", "finance", IconWallet, "Gift cards issued over time", "بطاقات الهدايا الصادرة على مدار الفترة", { needs: "financial_reports.view" }),
   report("gift_card_balance", "finance", IconWallet, "Outstanding gift card balance", "أرصدة بطاقات الهدايا", { needs: "financial_reports.view" }),
   report("store_credit_changes", "finance", IconWallet, "Store credit changes", "حركات رصيد المتجر", { needs: "customers.view" }),
@@ -186,6 +203,24 @@ export const LIST_REPORTS: readonly ListReportDef[] = [
     ],
   }),
   report("stock_changes", "stock", IconBoxes, "Stock changes", "حركات المخزون"),
+  // Stock locations and transfers only while their switch is on (lib/features).
+  ...(STOCK_LOCATIONS_ENABLED
+    ? [
+        report("stock_by_location", "stock", IconMap, "Stock by location", "المخزون حسب المكان", {
+          needs: "financial_reports.view",
+          note: [
+            "Units at each location as of now, and their value at the cost entered today. The main location holds what is not placed elsewhere or on its way.",
+            "القطع في كل مكان الآن، وقيمتها بالتكلفة المسجلة اليوم. المكان الرئيسي يحتوي ما ليس في مكان آخر أو في الطريق.",
+          ],
+        }),
+        report("transfers_over_time", "stock", IconShipping, "Transfers over time", "نقل المخزون على مدار الفترة", {
+          note: [
+            "Units sent on the day they left, received and lost on the day they were received. Lost: sent and never arrived.",
+            "القطع المرسلة في يوم خروجها، والمستلمة والمفقودة في يوم استلامها. المفقود: ما أُرسل ولم يصل.",
+          ],
+        }),
+      ]
+    : []),
 ];
 
 export const LIST_PATH = "/analytics/list";

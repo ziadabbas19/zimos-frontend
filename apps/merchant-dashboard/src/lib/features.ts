@@ -44,6 +44,13 @@ export const PRODUCT_SPECS_ENABLED = import.meta.env.VITE_PRODUCT_SPECS_ENABLED 
 /** "Tell me when it is back" sign-ups on sold-out products (email only, no push). */
 export const STOCK_ALERTS_ENABLED = import.meta.env.VITE_STOCK_ALERTS_ENABLED === "true";
 
+/**
+ * Stock locations and transfers between them (Products → Locations, Transfers, and
+ * "Stock by location" on a product). Turn on with the API's STORE_FEATURES
+ * stock_locations; off, none of it shows and the API answers 404.
+ */
+export const STOCK_LOCATIONS_ENABLED = import.meta.env.VITE_STOCK_LOCATIONS_ENABLED === "true";
+
 /** Taking orders for products not in stock yet. */
 export const PREORDERS_ENABLED = import.meta.env.VITE_PREORDERS_ENABLED === "true";
 
@@ -129,6 +136,16 @@ export const ORDER_PRODUCT_REPORTS_ENABLED = import.meta.env.VITE_ORDER_PRODUCT_
 export const ANALYTICS_BOARD_ENABLED = import.meta.env.VITE_ANALYTICS_BOARD_ENABLED === "true";
 
 /**
+ * Reading the analytics in another currency at the store's own rates: the
+ * rates under Settings → Time zone and invoices, and a currency switch on the
+ * board, "All reports" and each list report, kept in the address (?currency=)
+ * as the dates are. It takes the place of each member's own rate on the board.
+ * Off: the board keeps that member's rate and Settings shows no rates. Turn on
+ * once the API runs with STORE_FEATURES report_currencies.
+ */
+export const REPORT_CURRENCIES_ENABLED = import.meta.env.VITE_REPORT_CURRENCIES_ENABLED === "true";
+
+/**
  * Email campaigns (Marketing → Email campaigns): emails to the store's own
  * customers who agreed to marketing — the audience, a block editor with a
  * desktop and phone preview, a test to yourself, send now or later, the
@@ -185,6 +202,16 @@ export const LOST_ORDER_TIMING_ENABLED = import.meta.env.VITE_LOST_ORDER_TIMING_
  * result is pressed.
  */
 export const CONFIRMATION_STATION_ENABLED = import.meta.env.VITE_CONFIRMATION_STATION_ENABLED === "true";
+
+/**
+ * Payment disputes (Orders → Disputes): chargebacks on online payments as the
+ * merchant records them from the gateway's dashboard — the list with each
+ * deadline, recording one from the order page, its status until it is won or
+ * lost, and the disputes reports and board card in Analytics. Off: no tab, no
+ * route, nothing on the order page, no report. Turn on once the API runs with
+ * STORE_FEATURES payment_disputes.
+ */
+export const PAYMENT_DISPUTES_ENABLED = import.meta.env.VITE_PAYMENT_DISPUTES_ENABLED === "true";
 
 /*
  * Our own additions to the website builder. No API switch pairs with this one:
