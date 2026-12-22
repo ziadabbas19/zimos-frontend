@@ -36,7 +36,7 @@ const STRINGS = {
     listLabel: "Your combos",
     emptyTitle: "No combos yet",
     emptyDescription:
-      "A combo puts different products together at one price — a phone with its case and charger, or a meal with its drink. The customer adds the whole combo in one tap, and each product leaves its own stock.",
+      "For example, a phone with its case and charger. Each product leaves its own stock.",
     status_draft: "Draft",
     status_active: "Active",
     status_archived: "Archived",
@@ -63,7 +63,7 @@ const STRINGS = {
     listLabel: "باقاتك",
     emptyTitle: "لا توجد باقات منتجات بعد",
     emptyDescription:
-      "الباقة تجمع منتجات مختلفة بسعر واحد — هاتف مع غطائه وشاحنه، أو وجبة مع مشروبها. يضيف العميل الباقة كاملة بضغطة واحدة، ويُخصم كل منتج من مخزونه.",
+      "مثلًا: هاتف مع غطائه وشاحنه. يُخصم كل منتج من مخزونه.",
     status_draft: "مسودة",
     status_active: "مفعّلة",
     status_archived: "مؤرشفة",

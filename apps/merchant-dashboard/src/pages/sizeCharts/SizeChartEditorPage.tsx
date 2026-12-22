@@ -24,6 +24,7 @@ import { fmt, useT } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { Section } from "@/components/Section";
+import { HelpMark } from "@/components/HelpMark";
 import { AccordionSection } from "@/components/Accordion";
 import { Field, TextField } from "@/components/Field";
 import { Segmented } from "@/components/Segmented";
@@ -294,7 +295,10 @@ function SizeChartForm({ chart, onSaved }: { chart: SizeChart | null; onSaved?: 
               />
             </div>
             <div className="space-y-1.5">
-              <p className="text-sm font-medium text-ink">{t.unit}</p>
+              <div className="flex items-center gap-1.5">
+                <p className="text-sm font-medium text-ink">{t.unit}</p>
+                <HelpMark>{t.unitHint}</HelpMark>
+              </div>
               <Segmented
                 label={t.unit}
                 value={draft.unit}
@@ -305,7 +309,6 @@ function SizeChartForm({ chart, onSaved }: { chart: SizeChart | null; onSaved?: 
                 ]}
                 className="max-sm:w-full"
               />
-              <p className="text-xs text-ink-soft">{t.unitHint}</p>
             </div>
           </div>
         </Section>

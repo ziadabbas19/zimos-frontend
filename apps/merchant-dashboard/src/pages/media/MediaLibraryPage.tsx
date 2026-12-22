@@ -25,7 +25,7 @@ const STRINGS = {
   en: {
     title: "Media library",
     description:
-      "Every image you've uploaded to this store, newest first. Product photos and website images all land here.",
+      "Every image uploaded to this store, from products and website pages, newest first.",
     upload: "Upload images",
     uploading: "Uploading…",
     preparing: "Resizing… {done}/{total}",
@@ -35,12 +35,12 @@ const STRINGS = {
     uploadedMany: "{n} images uploaded.",
     empty: "No images yet",
     emptyDesc:
-      "Upload an image here, or add one to a product or a website page — they all end up in this library.",
+      "Upload one here, or add one to a product or a website page.",
     copyUrl: "Copy image link",
     delete: "Remove",
     deleteTitle: "Remove this image from the library?",
     deleteDesc:
-      "The file itself stays on the server, so a product or page already using it keeps working. It just stops being listed here.",
+      "The file stays on the server, so a product or page already using it keeps working. It just stops being listed here.",
     deleted: "Image removed from the library.",
     size: "{kb} KB",
     sizeMb: "{mb} MB",
@@ -50,7 +50,7 @@ const STRINGS = {
   ar: {
     title: "مكتبة الصور",
     description:
-      "كل الصور اللي رفعتها للمتجر ده، الأحدث الأول. صور المنتجات وصور الموقع كلها بتنزل هنا.",
+      "كل الصور اللي اترفعت للمتجر، من المنتجات وصفحات الموقع، الأحدث الأول.",
     upload: "ارفع صور",
     uploading: "بنرفع…",
     preparing: "بنصغّر الصور… {done}/{total}",
@@ -59,12 +59,12 @@ const STRINGS = {
     uploaded: "اترفعت {n} صورة.",
     uploadedMany: "اترفعت {n} صورة.",
     empty: "مفيش صور لسه",
-    emptyDesc: "ارفع صورة من هنا، أو ضيف واحدة لمنتج أو صفحة في الموقع — كلهم بينزلوا في المكتبة دي.",
+    emptyDesc: "ارفع صورة من هنا، أو ضيف واحدة لمنتج أو صفحة في الموقع.",
     copyUrl: "انسخ لينك الصورة",
     delete: "شيل",
     deleteTitle: "تشيل الصورة دي من المكتبة؟",
     deleteDesc:
-      "الملف نفسه هيفضل على السيرفر، يعني أي منتج أو صفحة شغالة بيها هتفضل شغالة. هي بس مش هتتعرض هنا تاني.",
+      "الملف هيفضل على السيرفر، فأي منتج أو صفحة بتستخدمه هتفضل شغالة. بس مش هيتعرض هنا تاني.",
     deleted: "الصورة اتشالت من المكتبة.",
     size: "{kb} كيلوبايت",
     sizeMb: "{mb} ميجابايت",

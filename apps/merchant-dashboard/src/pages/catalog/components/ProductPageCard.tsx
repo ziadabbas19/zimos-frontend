@@ -1,5 +1,6 @@
 import { createContext, useContext, useId, useState, type ReactNode } from "react";
 import { Card, CardContent, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { IconCaretDown, type IconComponent } from "@/components/icons";
 
 /**
@@ -73,13 +74,17 @@ export function ProductPageCard({ title, description, children, icon: Icon, badg
         {head && (
           <div className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
             <div className="min-w-0 flex-1 basis-56">
-              {frame === "part" && (
-                <h3 id={headingId} className="text-[15px] leading-6 font-semibold text-ink">
-                  {title}
-                  {badge && <span className="ms-2 align-middle">{badge}</span>}
-                </h3>
+              {frame === "part" ? (
+                <div className="flex items-center gap-1.5">
+                  <h3 id={headingId} className="text-[15px] leading-6 font-semibold text-ink">
+                    {title}
+                    {badge && <span className="ms-2 align-middle">{badge}</span>}
+                  </h3>
+                  {description && <HelpMark>{description}</HelpMark>}
+                </div>
+              ) : (
+                description && <p className="text-[13px] leading-5 text-ink-soft">{description}</p>
               )}
-              {description && <p className="text-[13px] leading-5 text-ink-soft">{description}</p>}
             </div>
             {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
           </div>
@@ -94,11 +99,13 @@ export function ProductPageCard({ title, description, children, icon: Icon, badg
       <CardContent className="pt-6">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
           <div className="min-w-0 flex-1 basis-56">
-            <h2 className="font-display text-lg font-medium text-ink">
-              {title}
-              {badge && <span className="ms-2 align-middle">{badge}</span>}
-            </h2>
-            {description && <p className="text-sm text-ink-soft">{description}</p>}
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-display text-lg font-medium text-ink">
+                {title}
+                {badge && <span className="ms-2 align-middle">{badge}</span>}
+              </h2>
+              {description && <HelpMark>{description}</HelpMark>}
+            </div>
           </div>
           {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
         </div>

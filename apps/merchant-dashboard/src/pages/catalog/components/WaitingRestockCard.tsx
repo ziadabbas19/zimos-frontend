@@ -20,7 +20,7 @@ const STRINGS = {
     title: "Waiting for restock",
     chip_one: "1 product shoppers are waiting for",
     chip_other: "{n} products shoppers are waiting for",
-    answer: "{waiting} for “{name}” to come back. Add stock and each one gets one message — nothing else to do.",
+    answer: "{waiting} for “{name}” to come back. Add stock and each one gets one message.",
     waiting_one: "1 waiting",
     waiting_other: "{n} waiting",
     listHint:
@@ -37,7 +37,7 @@ const STRINGS = {
     chip_two: "منتجان ينتظر العملاء عودتهما",
     chip_few: "{n} منتجات ينتظر العملاء عودتها",
     chip_other: "{n} منتجًا ينتظر العملاء عودته",
-    answer: "{waiting} عودة «{name}». زِد المخزون وسنرسل إلى كل منهم رسالة واحدة دون أي إجراء منك.",
+    answer: "{waiting} عودة «{name}». زِد المخزون وسنرسل إلى كل منهم رسالة واحدة.",
     waiting_one: "عميل واحد ينتظر",
     waiting_two: "عميلان ينتظران",
     waiting_few: "{n} عملاء ينتظرون",

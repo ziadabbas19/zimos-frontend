@@ -51,7 +51,6 @@ const STRINGS = {
   en: {
     createTitle: "New combo",
     editTitle: "Edit combo",
-    description: "Different products sold together at one price. The customer adds the whole combo in one tap.",
     name: "Combo name",
     namePlaceholder: "Breakfast for two",
     nameRequired: "Write a name for the combo.",
@@ -110,7 +109,6 @@ const STRINGS = {
   ar: {
     createTitle: "باقة منتجات جديدة",
     editTitle: "تعديل الباقة",
-    description: "منتجات مختلفة تُباع معًا بسعر واحد. يضيف العميل الباقة كاملة بضغطة واحدة.",
     name: "اسم الباقة",
     namePlaceholder: "فطور لشخصين",
     nameRequired: "اكتب اسمًا للباقة.",
@@ -415,7 +413,6 @@ export function ComboEditorDialog({ combo, onClose, onSaved }: { combo?: ComboDt
       open
       onClose={busy ? () => {} : onClose}
       title={combo ? t.editTitle : t.createTitle}
-      description={t.description}
       className="max-w-[46rem]"
       footer={<SheetActions busy={busy} onCancel={onClose} onSave={() => void save()} saveLabel={t.save} />}
     >

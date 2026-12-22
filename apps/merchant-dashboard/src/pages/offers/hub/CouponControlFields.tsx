@@ -55,7 +55,6 @@ export const CONTROL_STRINGS = {
     excludeOn: "Leave some products out",
     excludedRequired: "Select the products to leave out, or turn this off.",
     appliesToShipping: "Take it off the shipping fee too",
-    appliesToShippingHint: "The discount also covers the delivery fee.",
     appliesToDiscounted: "Apply to items already on sale",
     appliesToDiscountedHint: "Items with a sale price or a quantity discount.",
     combinesWithOffers: "Apply to offers, bumps, upsells and bundles",
@@ -115,7 +114,6 @@ export const CONTROL_STRINGS = {
     excludeOn: "استثناء بعض المنتجات",
     excludedRequired: "اختر المنتجات المستثناة، أو أوقف هذا الخيار.",
     appliesToShipping: "يشمل رسوم الشحن أيضًا",
-    appliesToShippingHint: "يُخصم من رسوم التوصيل كذلك.",
     appliesToDiscounted: "يشمل المنتجات المخفّضة بالفعل",
     appliesToDiscountedHint: "المنتجات التي لها سعر تخفيض أو خصم على الكمية.",
     combinesWithOffers: "يشمل العروض والإضافات والباقات",
@@ -439,7 +437,7 @@ export function CoverageSwitches({ controls, type }: { controls: CouponControls;
   return (
     <div className="space-y-1">
       {takesShipping(type) && (
-        <SwitchRow checked={draft.appliesToShipping} onChange={(on) => set("appliesToShipping", on)} label={t.appliesToShipping} hint={t.appliesToShippingHint} />
+        <SwitchRow checked={draft.appliesToShipping} onChange={(on) => set("appliesToShipping", on)} label={t.appliesToShipping} />
       )}
       <SwitchRow
         checked={draft.appliesToDiscounted}

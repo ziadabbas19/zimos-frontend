@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import type { CollectionSummary } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -13,7 +12,6 @@ import { Select } from "@/components/Select";
 const STRINGS = {
   en: {
     title: "Collections",
-    description: "Storefront groupings this product appears in.",
     none: "Not in any collection yet.",
     removeFrom: "Remove from {name}",
     noCollections: "No collections exist yet — create one on the Collections page.",
@@ -25,7 +23,6 @@ const STRINGS = {
   },
   ar: {
     title: "المجموعات",
-    description: "مجموعات المتجر التي يظهر فيها هذا المنتج.",
     none: "ليس ضمن أي مجموعة بعد.",
     removeFrom: "إزالة من {name}",
     noCollections: "لا توجد مجموعات بعد — أنشئ واحدة من صفحة المجموعات.",
@@ -88,10 +85,7 @@ export function ProductCollectionsSection({ productId, memberships, onChanged }:
   return (
     <Card>
       <CardContent className="pt-6">
-        <div className="flex items-center gap-1.5">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <HelpMark>{t.description}</HelpMark>
-        </div>
+        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
 
         <div className="mt-4 flex flex-wrap gap-2">
           {memberships.length === 0 && (

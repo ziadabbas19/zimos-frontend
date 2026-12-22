@@ -27,7 +27,7 @@ const STRINGS = {
   en: {
     open: "Edit all variants in a table",
     title: "Variant control",
-    description: "Edit every variant at once. Tick rows to fill a column for all of them.",
+    description: "Tick rows to fill a column for all of them.",
     variant: "Variant",
     price: "Price",
     compareAt: "Compare-at",
@@ -55,7 +55,7 @@ const STRINGS = {
   ar: {
     open: "تعديل كل المتغيرات في جدول",
     title: "التحكم في المتغيرات",
-    description: "عدّل كل المتغيرات مرة واحدة. حدّد صفوفًا لملء عمود لها كلها.",
+    description: "حدّد صفوفًا لملء عمود لها كلها.",
     variant: "المتغير",
     price: "السعر",
     compareAt: "قبل الخصم",

@@ -23,7 +23,7 @@ const STRINGS = {
   en: {
     title: "Edit {count} products",
     titleOne: "Edit 1 product",
-    description: "Only what you change here is applied. Everything else stays as it is.",
+    description: "Only what you change here is applied.",
     status: "Status",
     keep: "Don't change",
     status_draft: "Draft",
@@ -54,7 +54,7 @@ const STRINGS = {
   ar: {
     title: "تعديل {count} منتج",
     titleOne: "تعديل منتج واحد",
-    description: "يُطبَّق فقط ما تغيّره هنا. كل شيء آخر يبقى كما هو.",
+    description: "يُطبَّق فقط ما تغيّره هنا.",
     status: "الحالة",
     keep: "بدون تغيير",
     status_draft: "مسودة",

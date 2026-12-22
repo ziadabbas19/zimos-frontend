@@ -98,7 +98,7 @@ const STRINGS = {
     editTitle: "Edit collection",
     deleteTitle: "Delete “{name}”?",
     deleteDescription:
-      "A collection is only a storefront grouping — deleting it is permanent, but the products in it are not affected. Collections inside it move up to the top level.",
+      "Deleting it is permanent. The products in it are not affected; collections inside it move up to the top level.",
     deleteConfirm: "Delete collection",
     deleting: "Deleting…",
     deletedToast: "“{name}” deleted. Products themselves are untouched.",
@@ -157,7 +157,7 @@ const STRINGS = {
     editTitle: "تعديل المجموعة",
     deleteTitle: "حذف “{name}”؟",
     deleteDescription:
-      "المجموعة مجرد تجميع في المتجر — حذفها نهائي، لكن المنتجات التي بداخلها لن تتأثر. وتنتقل المجموعات التي بداخلها إلى المستوى الأعلى.",
+      "الحذف نهائي. المنتجات التي بداخلها لن تتأثر، والمجموعات التي بداخلها تنتقل إلى المستوى الأعلى.",
     deleteConfirm: "حذف المجموعة",
     deleting: "جارٍ الحذف…",
     deletedToast: "تم حذف “{name}”. المنتجات نفسها لم تتغير.",

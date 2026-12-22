@@ -28,7 +28,6 @@ import { useEditorFonts } from "@/lib/editorFonts";
 const STRINGS = {
   en: {
     title: "Product page",
-    description: "How this product's page looks and sells in your store.",
     priority: "Display priority",
     priorityHint: "Higher numbers come first in listings. 0 is the default.",
     specialOffer: "Special offer line",
@@ -78,7 +77,6 @@ const STRINGS = {
   },
   ar: {
     title: "صفحة المنتج",
-    description: "شكل صفحة المنتج في متجرك وطريقة البيع منها.",
     priority: "أولوية الظهور",
     priorityHint: "الرقم الأعلى يظهر أولًا في القوائم. الافتراضي 0.",
     specialOffer: "سطر العرض الخاص",
@@ -247,12 +245,7 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
   return (
     <Card>
       <CardContent className="space-y-5 py-5">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-            <HelpMark>{t.description}</HelpMark>
-          </div>
-        </div>
+        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField

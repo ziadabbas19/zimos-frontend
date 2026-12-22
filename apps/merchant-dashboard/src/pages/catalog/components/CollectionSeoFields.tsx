@@ -7,7 +7,7 @@ import type { FlatNode } from "../collectionTree";
 const STRINGS = {
   en: {
     title: "Search engines and sharing",
-    hint: "How this category's page appears on Google and when its link is shared. Empty fields use its name, description and picture.",
+    hint: "Empty fields use the collection's name, description and picture.",
     seoTitle: "Page title",
     seoDescription: "Description",
     image: "Sharing image (link)",
@@ -18,7 +18,7 @@ const STRINGS = {
   },
   ar: {
     title: "محركات البحث والمشاركة",
-    hint: "إزاي صفحة التصنيف تظهر في جوجل ولما حد يشارك اللينك. الحقول الفاضية بتستخدم الاسم والوصف والصورة.",
+    hint: "الحقول الفاضية بتستخدم الاسم والوصف والصورة.",
     seoTitle: "عنوان الصفحة",
     seoDescription: "الوصف",
     image: "صورة المشاركة (رابط)",

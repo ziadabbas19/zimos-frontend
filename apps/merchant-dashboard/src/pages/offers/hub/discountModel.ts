@@ -65,7 +65,7 @@ export const DISCOUNT_STRINGS = {
     archiveTitle: "Archive this discount?",
     archiveTitleCode: "Archive “{code}”?",
     archiveDescription:
-      "A discount that has been redeemed is financial history, so it's archived rather than deleted — it stops applying at checkout and drops off active reporting.",
+      "A used discount is archived, not deleted: it stops applying at checkout and drops off active reporting.",
     archiveConfirm: "Archive discount",
     working: "Archiving…",
     cancel: "Cancel",
@@ -196,7 +196,7 @@ export const DISCOUNT_STRINGS = {
     archiveTitle: "أرشفة هذا الخصم؟",
     archiveTitleCode: "أرشفة «{code}»؟",
     archiveDescription:
-      "الخصم الذي استخدمه العملاء جزء من السجل المالي، لذلك تتم أرشفته وليس حذفه — يتوقف تطبيقه عند إتمام الطلب ولا يظهر بعدها في التقارير النشطة.",
+      "الخصم المستخدم يُؤرشف ولا يُحذف: يتوقف تطبيقه عند إتمام الطلب ولا يظهر بعدها في التقارير النشطة.",
     archiveConfirm: "أرشفة الخصم",
     working: "جارٍ الأرشفة…",
     cancel: "إلغاء",
