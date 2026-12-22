@@ -48,8 +48,10 @@ describe("the side menu", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/" });
     expect(rowNames(sideMenu())).toEqual(expectedRows("owner"));
-    expect(rowNames(sideMenu())).toContain("My Plan");
     expect(rowNames(sideMenu())).toContain("Analytics");
+    // The daily work first; pages set up once are tabs of Settings, not rows.
+    expect(rowNames(sideMenu()).slice(0, 4)).toEqual(["Home", "Orders", "Confirmation queue", "Products"]);
+    for (const name of ["My Plan", "Payments", "Shipping & Tax", "Returns", "Lost orders"]) expect(rowNames(sideMenu())).not.toContain(name);
   });
 
   it("leaves out what a role cannot open", () => {
@@ -57,7 +59,6 @@ describe("the side menu", () => {
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const rows = rowNames(sideMenu());
     expect(rows).toEqual(expectedRows("order_operator"));
-    expect(rows).not.toContain("My Plan");
     expect(rows).not.toContain("Analytics");
     expect(rows).not.toContain("Profit");
   });
@@ -83,9 +84,9 @@ describe("the side menu", () => {
   it("shows every group open under its heading, with nothing to unfold", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/marketing" });
-    expect(within(sideMenu()).getByRole("heading", { name: "Marketing" })).toBeInTheDocument();
+    expect(within(sideMenu()).getByRole("heading", { name: "Marketing & store" })).toBeInTheDocument();
     expect(within(sideMenu()).queryByRole("button", { name: /Expand|Collapse/ })).not.toBeInTheDocument();
-    expect(rowNames(sideMenu())).toEqual(expect.arrayContaining(["Marketing", "Offers", "Automations"]));
+    expect(rowNames(sideMenu())).toEqual(expect.arrayContaining(["Marketing", "Offers", "Website"]));
   });
 
   it("gives screens of one kind one row, lit on each of them", () => {
@@ -101,7 +102,7 @@ describe("the side menu", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/digital" });
     const tabs = screen.getByRole("navigation", { name: "Products: pages" });
-    expect(within(tabs).getAllByRole("link").map((tab) => tab.getAttribute("href"))).toEqual(["/catalog", "/digital", "/courses"]);
+    expect(within(tabs).getAllByRole("link").map((tab) => tab.getAttribute("href"))).toEqual(["/catalog", "/digital", "/courses", "/media", "/shoppable-images"]);
     expect(within(tabs).getByRole("link", { current: "page" })).toHaveAttribute("href", "/digital");
   });
 
@@ -116,7 +117,7 @@ describe("the side menu", () => {
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const support = within(sideMenu()).getAllByRole("link").map((row) => row.getAttribute("href"));
     expect(support).not.toContain("/support");
-    expect(support).toContain("/suggestions");
+    expect(support).toContain("/services");
   });
 
   it("folds to a rail of icons that still say their names, and remembers it", async () => {
@@ -165,15 +166,24 @@ describe("the side menu", () => {
 });
 
 describe("the toolbar", () => {
-  it("has search, the store's link with copy, the language, light or dark, alerts and the account", () => {
+  it("keeps the language and light or dark in the account menu", async () => {
+    store("owner");
+    const { user } = renderWithProviders(<DashboardLayout />, { route: "/orders" });
+    await user.click(screen.getByRole("button", { name: "Account menu" }));
+    expect(await screen.findByRole("menuitem", { name: "العربية" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /Dark mode|Light mode/ })).toBeInTheDocument();
+  });
+
+  it("has search, the store's link with copy, alerts and the account, and nothing set only once", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/orders" });
     const toolbar = screen.getByRole("banner", { name: "Toolbar" });
     expect(within(toolbar).getByRole("button", { name: "Search" })).toBeInTheDocument();
     expect(within(toolbar).getByRole("link", { name: /nile/ })).toHaveAttribute("target", "_blank");
     expect(within(toolbar).getByRole("button", { name: "Copy link" })).toBeInTheDocument();
-    expect(within(toolbar).getByRole("button", { name: /Arabic|العربية|عربي/ })).toBeInTheDocument();
-    expect(within(toolbar).getByRole("button", { name: /dark|light/i })).toBeInTheDocument();
+    // The language and light or dark are set once: in the account menu, not here.
+    expect(within(toolbar).queryByRole("button", { name: /Arabic|العربية|عربي/ })).not.toBeInTheDocument();
+    expect(within(toolbar).queryByRole("button", { name: /dark|light/i })).not.toBeInTheDocument();
     expect(within(toolbar).getByRole("button", { name: /notification/i })).toBeInTheDocument();
     expect(within(toolbar).getByRole("button", { name: "Account menu" })).toBeInTheDocument();
     // Where you are: the group, then the page.
@@ -195,7 +205,10 @@ describe("the toolbar", () => {
     const frame = container.querySelector(".glass-app")!;
     expect(frame).not.toHaveAttribute("data-focus");
 
-    await user.click(screen.getByRole("button", { name: "Hide the side menu" }));
+    // Set once, so it is in the account menu, not on the toolbar.
+    expect(screen.queryByRole("button", { name: "Hide the side menu" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Account menu" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Hide the side menu" }));
     expect(frame).toHaveAttribute("data-focus", "on");
     expect(localStorage.getItem("zimos.focus")).toBe("on");
 
@@ -241,10 +254,12 @@ describe("the phone dock and menu", () => {
     await user.click(within(dock()).getByRole("button", { name: "More" }));
     const sheet = screen.getByRole("dialog", { name: "Menu" });
     const tiles = rowNames(within(sheet).getByRole("navigation", { name: "Main navigation" }));
+    // The side menu's rows less the dock's; a tab (`under`) opens from its row's page.
     const expected = NAV_GROUPS.flatMap((group) => group.items)
-      .filter((item) => !["/", "/orders", "/confirmation-queue", "/catalog"].includes(item.to))
+      .filter((item) => !item.under && !["/", "/orders", "/confirmation-queue", "/catalog"].includes(item.to))
       .map((item) => NAV_LABELS.en[item.key]);
     expect(tiles).toEqual(expected);
+    expect(tiles).not.toContain("Returns");
     // The store, its link, the language and light or dark are in the sheet too.
     expect(within(sheet).getByRole("button", { name: "Switch store" })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: /dark|light/i })).toBeInTheDocument();

@@ -157,8 +157,8 @@ describe("the catalogue", () => {
 
   it("sorts every entry into a section, the menu's order first", () => {
     const sections = categoriesOf(SHORTCUT_CATALOG);
-    expect(sections[0]).toBe("analytics");
-    expect(sections[1]).toBe("orders");
+    expect(sections[0]).toBe("orders");
+    expect(sections[1]).toBe("products");
     expect(sections.at(-1)).toBe("more");
     expect(entry("new_order").category).toBe("orders");
     expect(entry("add_product").category).toBe("products");
