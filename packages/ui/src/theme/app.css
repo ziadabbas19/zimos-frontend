@@ -670,11 +670,12 @@ html {
   letter-spacing: 0;
 }
 
-/* Tables: one height of row, a head that reads as a head, and the row under the pointer is easy to follow. */
-.glass-app main table th {
-  padding-block: 0.6875rem;
-  font-size: 0.8125rem;
-  font-weight: 700;
+/* Tables: one height of row, a small quiet head, and the row under the pointer is easy to follow. */
+.glass-app main table thead th {
+  padding-block: 0.5625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-ink-soft);
 }
 .glass-app main table td {
   padding-block: 0.6875rem;

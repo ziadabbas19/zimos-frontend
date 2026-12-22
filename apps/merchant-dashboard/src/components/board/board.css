@@ -3,13 +3,9 @@
 
 /* Flat, a hairline and the least of a shadow: the figures are what is looked at. Their own names (data-slot) keep the glass of the shared card off them. */
 .board-card {
-  --tw-ring-color: var(--color-line);
-  --tw-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+  --tw-ring-color: var(--lg-edge, var(--color-line));
+  --tw-shadow: var(--shadow-card);
   border-radius: var(--radius-card);
-  background-color: #fff;
-}
-.dark .board-card {
-  background-color: var(--card);
 }
 
 .board-plot {

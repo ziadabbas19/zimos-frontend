@@ -285,10 +285,10 @@ describe("the glow colours of the glass backdrop", () => {
   const lightGlass = glass.slice(0, darkAt);
   const darkGlass = glass.slice(darkAt, glass.indexOf(".glass-app {", darkAt));
 
-  it("draws the pools white in Light and in the dark colours they always had while nothing is chosen", () => {
-    // The page is white until a merchant picks a palette.
-    for (const pool of POOLS) expect(lightGlass, pool).toContain(`--lg-own-${pool}: #ffffff;`);
-    expect(lightGlass).toContain("--lg-bg-base: #ffffff;");
+  it("draws the pools a breath of the brand in Light and in the dark colours they always had while nothing is chosen", () => {
+    // The page is near white until a merchant picks a palette: enough for a white card to stand off it.
+    for (const pool of POOLS) expect(Math.min(...colour(lightGlass, `--lg-own-${pool}`)), pool).toBeGreaterThanOrEqual(0xe6);
+    expect(lightGlass).toContain("--lg-bg-base: #f8fafd;");
     expect(tokens.slice(0, tokens.indexOf("\n.dark {"))).toContain("--page-ground: #ffffff;");
     expect(darkGlass).toContain("--lg-own-brand: color-mix(in srgb, var(--brand) 60%, black);");
     expect(darkGlass).toContain("--lg-own-violet: #43259a;");

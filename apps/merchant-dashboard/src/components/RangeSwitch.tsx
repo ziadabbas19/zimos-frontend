@@ -58,7 +58,7 @@ export function RangeSwitch({
           aria-label={t.label}
           value={value}
           onChange={(e) => onChange(e.target.value as AnalyticsRange)}
-          className="h-9 w-auto ps-9 font-medium"
+          className="h-9 w-auto border-line ps-9 font-medium"
         >
           {ANALYTICS_RANGES.map((range) => (
             <option key={range} value={range}>

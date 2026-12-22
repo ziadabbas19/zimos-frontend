@@ -59,7 +59,7 @@ export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, 
       {loading ? null : delta !== null ? (
         <p className="mt-1 flex flex-wrap items-center gap-1 text-xs">
           {/* The same arrow and colours as every other figure's change, the board's and the home's. */}
-          <Change percent={delta / 100} inverted={goodWhen === "down"} />
+          <Change pill percent={delta / 100} inverted={goodWhen === "down"} />
           <span className="text-ink-soft">{deltaLabel ?? t.vsPrevious}</span>
         </p>
       ) : hint ? (
