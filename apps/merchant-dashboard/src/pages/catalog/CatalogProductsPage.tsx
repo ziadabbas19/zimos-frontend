@@ -42,7 +42,6 @@ import { MostWishedCard } from "./components/MostWishedCard";
 const STRINGS = {
   en: {
     title: "Products",
-    description: "Everything you sell — with variants, offers, and stock.",
     newProduct: "New product",
     filterLabel: "Filter products by status",
     tabAll: "All",
@@ -54,11 +53,11 @@ const STRINGS = {
     manageCollections: "Manage collections →",
     insights: "What your shoppers are telling you",
     emptyAll: "No products yet",
-    emptyAllHint: "A name, a price and a photo are enough to start. Moving from another store? Import them from a file.",
+    emptyAllHint: "Add one, or import them from a file.",
     addFirst: "Add your first product",
     emptyActive: "No active products.",
     emptyDraft: "No draft products.",
-    emptyArchived: "No archived products. Products you archive show up here.",
+    emptyArchived: "No archived products.",
     emptyFilter: "No products match your filter.",
     colProduct: "Product",
     colStatus: "Status",
@@ -84,7 +83,6 @@ const STRINGS = {
   },
   ar: {
     title: "المنتجات",
-    description: "كل ما تبيعه — مع المتغيرات والعروض والمخزون.",
     newProduct: "منتج جديد",
     filterLabel: "تصفية المنتجات حسب الحالة",
     tabAll: "الكل",
@@ -96,11 +94,11 @@ const STRINGS = {
     manageCollections: "إدارة المجموعات ←",
     insights: "ما يخبرك به عملاؤك",
     emptyAll: "لا توجد منتجات بعد",
-    emptyAllHint: "اسم وسعر وصورة يكفون للبداية. تنتقل من متجر آخر؟ استوردها من ملف.",
+    emptyAllHint: "أضف منتجًا، أو استوردها من ملف.",
     addFirst: "أضف أول منتج",
     emptyActive: "لا توجد منتجات نشطة.",
     emptyDraft: "لا توجد منتجات في المسودة.",
-    emptyArchived: "لا توجد منتجات مؤرشفة. المنتجات التي تؤرشفها تظهر هنا.",
+    emptyArchived: "لا توجد منتجات مؤرشفة.",
     emptyFilter: "لا توجد منتجات مطابقة للبحث.",
     colProduct: "المنتج",
     colStatus: "الحالة",
@@ -306,7 +304,6 @@ export function CatalogProductsPage() {
     <div className="max-w-6xl">
       <PageHeader
         title={t.title}
-        description={t.description}
         actions={
           <>
             <ProductTransferButton onImported={list.reload} />

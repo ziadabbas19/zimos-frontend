@@ -42,7 +42,6 @@ const STRINGS = {
     products: "Its products",
     noProducts: "Not on any product yet.",
     chooseProducts: "Choose its products",
-    description: "Shoppers pay less per piece when they buy more. One bundle can be used on many products.",
     name: "Bundle name",
     namePlaceholder: "Buy more, save more",
     display: "Shown in the store as",
@@ -95,7 +94,6 @@ const STRINGS = {
     products: "منتجاتها",
     noProducts: "غير مستخدمة على أي منتج بعد.",
     chooseProducts: "اختيار منتجاتها",
-    description: "العميل يدفع أقل للقطعة كلما اشترى أكثر. الباقة الواحدة تُستخدم على منتجات كثيرة.",
     name: "اسم الباقة",
     namePlaceholder: "اشترِ أكثر ووفّر أكثر",
     display: "شكلها في المتجر",
@@ -325,7 +323,6 @@ export function BundleEditorDialog({
       open
       onClose={busy ? () => {} : onClose}
       title={bundle ? t.editTitle : t.createTitle}
-      description={t.description}
       className="max-w-[46rem]"
       footer={<SheetActions busy={busy} onCancel={onClose} onSave={() => void save()} saveLabel={t.save} />}
     >

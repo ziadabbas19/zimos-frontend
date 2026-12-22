@@ -13,14 +13,14 @@ const STRINGS = {
     writing: "Writing…",
     language: "AI language",
     needName: "Type the product name first.",
-    hint: "The AI fills the description from the name; nothing is saved until you save the product.",
+    hint: "Written from the name. Nothing is saved until you save the product.",
   },
   ar: {
     write: "اكتب بالذكاء الاصطناعي",
     writing: "جارٍ الكتابة…",
     language: "لغة الذكاء الاصطناعي",
     needName: "اكتب اسم المنتج أولًا.",
-    hint: "الذكاء الاصطناعي يملأ الوصف من الاسم؛ لا يُحفظ شيء حتى تحفظ المنتج.",
+    hint: "يُكتب من الاسم. لا يُحفظ شيء حتى تحفظ المنتج.",
   },
 } satisfies Messages;
 
