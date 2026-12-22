@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Download, UserPlus, Users } from "lucide-react";
+import { Download, MailCheck, Sprout, UserCheck, UserPlus, Users } from "lucide-react";
+import { formatCount } from "@/lib/analytics";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   contactsCreate,
@@ -251,10 +252,11 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label={t.kpiAll} value={String(list.data?.total ?? "—")} icon={<Users aria-hidden />} />
-        <KpiCard label={t.kpiCustomers} value={String(list.data?.customers ?? "—")} />
-        <KpiCard label={t.kpiLeads} value={String(list.data?.leads ?? "—")} />
-        <KpiCard label={t.kpiConsent} value={String(list.data?.consenting ?? "—")} />
+        {/* Each with its sign, as on every row of cards, and its count grouped: 1,250. */}
+        <KpiCard label={t.kpiAll} value={formatCount(list.data?.total ?? null)} icon={<Users aria-hidden />} />
+        <KpiCard label={t.kpiCustomers} value={formatCount(list.data?.customers ?? null)} icon={<UserCheck aria-hidden />} />
+        <KpiCard label={t.kpiLeads} value={formatCount(list.data?.leads ?? null)} icon={<Sprout aria-hidden />} />
+        <KpiCard label={t.kpiConsent} value={formatCount(list.data?.consenting ?? null)} icon={<MailCheck aria-hidden />} />
       </div>
 
       <ListToolbar
