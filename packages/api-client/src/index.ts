@@ -70,6 +70,8 @@ export * from "./endpoints/insights";
 // Analytics reports: sales, products, delivery, customers, insights, CSV export.
 export * from "./endpoints/reports";
 export * from "./endpoints/reportsBoard";
+// The store's own exchange rates, for reading the analytics in another currency (STORE_FEATURES report_currencies).
+export * from "./endpoints/exchangeRates";
 export * from "./endpoints/profit";
 export * from "./endpoints/settlementStatements";
 export * from "./endpoints/live";
@@ -176,6 +178,8 @@ export * from "./endpoints/productTests";
 // The payment methods a funnel's checkout offers (payments/paymentRulesService.js).
 export * from "./endpoints/funnelPayments";
 export * from "./endpoints/manualPayments";
+// Chargebacks on online payments, recorded by the merchant (STORE_FEATURES payment_disputes).
+export * from "./endpoints/paymentDisputes";
 // The order page's session details, customer history and last action (orders/orderSessionDetails.js).
 export * from "./endpoints/orderSession";
 // The shipping card's "Save as draft" (orders/shipmentDraft.js).
@@ -232,6 +236,7 @@ export * from "./endpoints/sizeCharts";
 export * from "./endpoints/productQuestions";
 export * from "./endpoints/productSpecs";
 export * from "./endpoints/stockAlerts";
+export * from "./endpoints/stockLocations";
 export * from "./endpoints/preorders";
 export * from "./endpoints/holidayMode";
 // Store fonts: the catalog and where a picked font is saved.

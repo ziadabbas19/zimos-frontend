@@ -22,10 +22,12 @@ import {
   LOYALTY_ENABLED,
   ANALYTICS_BOARD_ENABLED,
   ORDER_PRODUCT_REPORTS_ENABLED,
+  PAYMENT_DISPUTES_ENABLED,
   PRODUCT_COMBOS_ENABLED,
   PRODUCT_QUESTIONS_ENABLED,
   PRODUCT_SPECS_ENABLED,
   SIZE_CHARTS_ENABLED,
+  STOCK_LOCATIONS_ENABLED,
   STORE_CREDIT_ENABLED,
   STORE_REPORTS_ENABLED,
   VIP_TIERS_ENABLED,
@@ -65,6 +67,7 @@ const ExportFilePage = lazy(() => import("@/pages/exports/ExportFilePage").then(
 const OrderBoardPage = lazy(() => import("@/pages/orders/OrderBoardPage").then((m) => ({ default: m.OrderBoardPage })));
 const ConfirmationQueuePage = lazy(() => import("@/pages/confirmation/ConfirmationQueuePage").then((m) => ({ default: m.ConfirmationQueuePage })));
 const ReturnsPage = lazy(() => import("@/pages/returns/ReturnsPage").then((m) => ({ default: m.ReturnsPage })));
+const DisputesPage = lazy(() => import("@/pages/disputes/DisputesPage").then((m) => ({ default: m.DisputesPage })));
 const LostOrdersPage = lazy(() => import("@/pages/abandoned/LostOrdersPage").then((m) => ({ default: m.LostOrdersPage })));
 const FraudPage = lazy(() => import("@/pages/fraud/FraudPage").then((m) => ({ default: m.FraudPage })));
 const ReviewsPage = lazy(() => import("@/pages/reviews/ReviewsPage").then((m) => ({ default: m.ReviewsPage })));
@@ -110,6 +113,10 @@ const ReferAFriendPage = lazy(() => import("@/pages/customerReferrals/ReferAFrie
 const StoreCreditPage = lazy(() => import("@/pages/storeCredit/StoreCreditPage").then((m) => ({ default: m.StoreCreditPage })));
 const GiftCardsPage = lazy(() => import("@/pages/giftCards/GiftCardsPage").then((m) => ({ default: m.GiftCardsPage })));
 const GiftCardDetailPage = lazy(() => import("@/pages/giftCards/GiftCardDetailPage").then((m) => ({ default: m.GiftCardDetailPage })));
+const StockLocationsPage = lazy(() => import("@/pages/stockLocations/StockLocationsPage").then((m) => ({ default: m.StockLocationsPage })));
+const StockLocationPage = lazy(() => import("@/pages/stockLocations/StockLocationPage").then((m) => ({ default: m.StockLocationPage })));
+const StockTransfersPage = lazy(() => import("@/pages/stockLocations/StockTransfersPage").then((m) => ({ default: m.StockTransfersPage })));
+const StockTransferPage = lazy(() => import("@/pages/stockLocations/StockTransferPage").then((m) => ({ default: m.StockTransferPage })));
 const CombosPage = lazy(() => import("@/pages/offers/CombosPage").then((m) => ({ default: m.CombosPage })));
 const CartRewardsPage = lazy(() => import("@/pages/offers/CartRewardsPage").then((m) => ({ default: m.CartRewardsPage })));
 const OrdersReportPage = lazy(() => import("@/pages/analytics/orderProductReports/OrdersReportPage").then((m) => ({ default: m.OrdersReportPage })));
@@ -213,6 +220,8 @@ export default function App() {
                       <Route path="/confirmation-queue" element={<LazyRoute><ConfirmationQueuePage /></LazyRoute>} />
                       <Route path="/fraud" element={<LazyRoute><FraudPage /></LazyRoute>} />
                       <Route path="/returns" element={<LazyRoute><ReturnsPage /></LazyRoute>} />
+                      {/* Chargebacks only while the feature is switched on (lib/features). */}
+                      <Route path="/disputes" element={PAYMENT_DISPUTES_ENABLED ? <LazyRoute><DisputesPage /></LazyRoute> : <Navigate to="/orders" replace />} />
                       <Route path="/abandoned-carts" element={<LazyRoute><LostOrdersPage /></LazyRoute>} />
 
                       <Route path="/catalog" element={<LazyRoute><CatalogProductsPage /></LazyRoute>} />
@@ -244,6 +253,11 @@ export default function App() {
                       <Route path="/store-credit" element={STORE_CREDIT_ENABLED ? <LazyRoute><StoreCreditPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
                       <Route path="/gift-cards" element={GIFT_CARDS_ENABLED ? <LazyRoute><GiftCardsPage /></LazyRoute> : <Navigate to="/" replace />} />
                       <Route path="/gift-cards/:giftCardId" element={GIFT_CARDS_ENABLED ? <LazyRoute><GiftCardDetailPage /></LazyRoute> : <Navigate to="/" replace />} />
+                      {/* Stock locations and transfers only while the feature is switched on (lib/features). */}
+                      <Route path="/stock-locations" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockLocationsPage /></LazyRoute> : <Navigate to="/" replace />} />
+                      <Route path="/stock-locations/:locationId" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockLocationPage /></LazyRoute> : <Navigate to="/" replace />} />
+                      <Route path="/stock-transfers" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockTransfersPage /></LazyRoute> : <Navigate to="/" replace />} />
+                      <Route path="/stock-transfers/:transferId" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockTransferPage /></LazyRoute> : <Navigate to="/" replace />} />
                       <Route path="/blog" element={BLOG_ENABLED ? <LazyRoute><BlogPostsPage /></LazyRoute> : <Navigate to="/" replace />} />
                       <Route path="/blog/new" element={BLOG_ENABLED ? <LazyRoute><BlogPostEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
                       <Route path="/blog/categories" element={BLOG_ENABLED ? <LazyRoute><BlogCategoriesPage /></LazyRoute> : <Navigate to="/" replace />} />

@@ -13,6 +13,7 @@ import { LIST_WORDS } from "./listWords";
 vi.mock("@/lib/features", async (original) => ({
   ...(await original<typeof import("@/lib/features")>()),
   ANALYTICS_BOARD_ENABLED: true,
+  STOCK_LOCATIONS_ENABLED: true,
 }));
 
 /** The backend's reports (analytics/board/listReports.js): one named on one side only fails here. */
@@ -24,7 +25,7 @@ const SERVER_REPORTS = [
   "refunds_over_time", "returned_products", "returning_customers", "reversals_over_time", "risk_levels", "risk_over_time",
   "sales_by_bundle", "sales_by_city", "sales_by_customer", "sales_by_kind", "sales_by_order", "sales_by_variant", "sales_by_weekday",
   "searches", "searches_over_time", "ship_time_by_hour", "speed_by_device", "speed_by_page", "speed_by_page_type", "speed_over_time",
-  "stock_changes", "stock_cover", "stock_over_time", "store_credit_balance", "store_credit_changes", "units_by_day", "visits_by_browser",
+  "stock_by_location", "stock_changes", "stock_cover", "stock_over_time", "store_credit_balance", "store_credit_changes", "transfers_over_time", "units_by_day", "visits_by_browser",
   "visits_by_campaign", "visits_over_time", "waybills_over_time",
 ];
 

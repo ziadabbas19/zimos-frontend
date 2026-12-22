@@ -32,6 +32,9 @@ import {
   Package,
   PiggyBank,
   Ruler,
+  Scale,
+  ArrowLeftRight,
+  Warehouse,
   Settings,
   ShieldAlert,
   ShoppingBag,
@@ -58,8 +61,10 @@ import {
   GIFT_CARDS_ENABLED,
   LOYALTY_ENABLED,
   ORDER_PRODUCT_REPORTS_ENABLED,
+  PAYMENT_DISPUTES_ENABLED,
   PRODUCT_QUESTIONS_ENABLED,
   SIZE_CHARTS_ENABLED,
+  STOCK_LOCATIONS_ENABLED,
   STORE_CREDIT_ENABLED,
   VIP_TIERS_ENABLED,
   VISITORS_ENABLED,
@@ -82,11 +87,14 @@ export type NavKey =
   | "confirmationQueue"
   | "fraud"
   | "returns"
+  | "disputes"
   | "abandonedCarts"
   | "catalog"
   | "reviews"
   | "productQuestions"
   | "sizeCharts"
+  | "stockLocations"
+  | "stockTransfers"
   | "customers"
   | "discounts"
   | "giftCards"
@@ -214,6 +222,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "orders", to: "/orders", icon: ShoppingBag, badge: "toShip", requires: ["orders.view"] },
       { key: "abandonedCarts", to: "/abandoned-carts", under: "/orders", icon: ShoppingCart, requires: ["orders.view"] },
       { key: "returns", to: "/returns", under: "/orders", icon: Undo2, requires: ["orders.view"] },
+      // Chargebacks on online payments only while the feature is switched on (lib/features).
+      ...(PAYMENT_DISPUTES_ENABLED ? [{ key: "disputes" as const, to: "/disputes", under: "/orders", icon: Scale, requires: ["orders.view"] as Permission[] }] : []),
       { key: "fraud", to: "/fraud", under: "/orders", icon: ShieldAlert },
       { key: "confirmationQueue", to: "/confirmation-queue", icon: PhoneCall, badge: "toConfirm", requires: ["orders.confirm", "orders.manage"] },
     ],
@@ -226,6 +236,13 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "catalog", to: "/catalog", icon: Package, requires: ["products.view"] },
       // Size charts only while the feature is switched on (lib/features).
       ...(SIZE_CHARTS_ENABLED ? [{ key: "sizeCharts" as const, to: "/size-charts", under: "/catalog", icon: Ruler, requires: ["products.view"] as Permission[] }] : []),
+      // Stock locations and transfers only while the feature is switched on (lib/features).
+      ...(STOCK_LOCATIONS_ENABLED
+        ? [
+            { key: "stockLocations" as const, to: "/stock-locations", under: "/catalog", icon: Warehouse, requires: ["inventory.view"] as Permission[] },
+            { key: "stockTransfers" as const, to: "/stock-transfers", under: "/catalog", icon: ArrowLeftRight, requires: ["inventory.view"] as Permission[] },
+          ]
+        : []),
       { key: "digital", to: "/digital", under: "/catalog", icon: Download, requires: ["products.view"] },
       { key: "courses", to: "/courses", under: "/catalog", icon: GraduationCap, requires: ["products.view"] },
       { key: "media", to: "/media", under: "/catalog", icon: Images, requires: ["products.manage"] },
@@ -371,11 +388,14 @@ export const NAV_LABELS = {
     confirmationQueue: "Confirmation queue",
     fraud: "Fraud protection",
     returns: "Returns",
+    disputes: "Disputes",
     abandonedCarts: "Lost orders",
     catalog: "Products",
     reviews: "Reviews",
     productQuestions: "Questions",
     sizeCharts: "Size charts",
+    stockLocations: "Locations",
+    stockTransfers: "Transfers",
     customers: "Customers",
     discounts: "Discounts",
     giftCards: "Gift cards",
@@ -422,11 +442,14 @@ export const NAV_LABELS = {
     confirmationQueue: "قائمة التأكيد",
     fraud: "الحماية من الاحتيال",
     returns: "المرتجعات",
+    disputes: "النزاعات",
     abandonedCarts: "الطلبات المفقودة",
     catalog: "المنتجات",
     reviews: "التقييمات",
     productQuestions: "الأسئلة",
     sizeCharts: "جداول المقاسات",
+    stockLocations: "أماكن التخزين",
+    stockTransfers: "نقل المخزون",
     customers: "العملاء",
     discounts: "الخصومات",
     giftCards: "بطاقات الهدايا",
