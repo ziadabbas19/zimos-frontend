@@ -14,7 +14,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconBlock, IconPlus, IconSearch, IconUpload } from "@/components/icons";
-import { ChipRow, FilterChoice, FilterGroup, FilterSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, FilterChoice, FilterGroup, FilterSheet, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
 import { PageActionBar } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
@@ -136,75 +136,84 @@ export function BlockedEntriesTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      <ListToolbar
-        search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.search }}
-        filters={{ count: scope ? 1 : 0, onOpen: () => setFiltersOpen(true) }}
-      >
-        <Button variant="outline" className="h-11 gap-2 rounded-full px-3.5 sm:px-4" onClick={() => setImporting(true)}>
-          <IconUpload className="size-4" aria-hidden />
-          <span className="max-sm:sr-only">{t.importCsv}</span>
-        </Button>
-        {/* On a phone the one creation action is the bar above the dock (below); from md it closes the toolbar. */}
-        <Button className="h-11 gap-2 rounded-full px-4 max-md:hidden" onClick={() => setAdding(true)}>
-          <IconPlus className="size-4" aria-hidden />
-          {t.add}
-        </Button>
-      </ListToolbar>
-
       <ChipRow items={chips} value={type} onChange={setType} label={t.typeFilter} countsLoading={!counts} />
-      <ActiveFilters filters={scopeChips} onClearAll={() => setScope(null)} />
 
-      <DataState
-        loading={list.loading}
-        // A refresh that failed behind rows already on screen leaves them there.
-        error={entries.length === 0 ? list.error : null}
-        onRetry={() => void list.refresh()}
-        skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+      {/* The search and its rows in one card, as on every list. */}
+      <ListSheet
+        tools={
+          <>
+            <ListToolbar
+              search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.search }}
+              filters={{ count: scope ? 1 : 0, onOpen: () => setFiltersOpen(true) }}
+            >
+              <Button variant="outline" className="h-11 gap-2 rounded-full px-3.5 sm:px-4" onClick={() => setImporting(true)}>
+                <IconUpload className="size-4" aria-hidden />
+                <span className="max-sm:sr-only">{t.importCsv}</span>
+              </Button>
+              {/* On a phone the one creation action is the bar above the dock (below); from md it closes the toolbar. */}
+              <Button className="h-11 gap-2 rounded-full px-4 max-md:hidden" onClick={() => setAdding(true)}>
+                <IconPlus className="size-4" aria-hidden />
+                {t.add}
+              </Button>
+            </ListToolbar>
+            <ActiveFilters filters={scopeChips} onClearAll={() => setScope(null)} />
+          </>
+        }
       >
-        {entries.length === 0 ? (
-          filtered ? (
-            <EmptyState
-              icon={<IconSearch aria-hidden />}
-              title={t.emptyFiltered}
-              action={
-                <Button variant="outline" className="rounded-full px-5" onClick={clearAll}>
-                  {t.clearAll}
-                </Button>
-              }
-            />
+        <DataState
+          loading={list.loading}
+          // A refresh that failed behind rows already on screen leaves them there.
+          error={entries.length === 0 ? list.error : null}
+          onRetry={() => void list.refresh()}
+          skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+        >
+          {entries.length === 0 ? (
+            filtered ? (
+              <EmptyState
+                icon={<IconSearch aria-hidden />}
+                title={t.emptyFiltered}
+                action={
+                  <Button variant="outline" className="rounded-full px-5" onClick={clearAll}>
+                    {t.clearAll}
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={<IconBlock aria-hidden />}
+                title={t.emptyTitle}
+                description={t.emptyDescription}
+                action={
+                  <Button className="rounded-full px-5" onClick={() => setAdding(true)}>
+                    {t.addLong}
+                  </Button>
+                }
+              />
+            )
+          ) : compact ? (
+            <ul aria-label={t.listLabel} className="flex flex-col gap-2.5">
+              {rows}
+            </ul>
           ) : (
-            <EmptyState
-              icon={<IconBlock aria-hidden />}
-              title={t.emptyTitle}
-              description={t.emptyDescription}
-              action={
-                <Button className="rounded-full px-5" onClick={() => setAdding(true)}>
-                  {t.addLong}
-                </Button>
-              }
-            />
-          )
-        ) : compact ? (
-          <ul aria-label={t.listLabel} className="flex flex-col gap-2.5">
-            {rows}
-          </ul>
-        ) : (
-          <DeskList
-            columns={BLOCKED_COLUMNS}
-            label={t.listLabel}
-            head={[
-              { label: t.colValue },
-              { label: t.colScope },
-              { label: t.colReason },
-              { label: t.colAdded },
-              { label: t.remove, end: true },
-            ]}
-          >
-            {rows}
-          </DeskList>
-        )}
-        <LoadMore hasMore={Boolean(list.data?.nextCursor)} loading={loadingMore} onClick={() => void loadMore()} />
-      </DataState>
+            <DeskList
+              columns={BLOCKED_COLUMNS}
+              label={t.listLabel}
+              head={[
+                { label: t.colValue },
+                { label: t.colScope },
+                { label: t.colReason },
+                { label: t.colAdded },
+                { label: t.remove, end: true },
+              ]}
+            >
+              {rows}
+            </DeskList>
+          )}
+          <div className="pb-3 empty:hidden">
+            <LoadMore hasMore={Boolean(list.data?.nextCursor)} loading={loadingMore} onClick={() => void loadMore()} />
+          </div>
+        </DataState>
+      </ListSheet>
 
       <PageActionBar>
         <Button onClick={() => setAdding(true)}>
