@@ -31,13 +31,13 @@ const STRINGS = {
   en: {
     ...PAYMENT_SECTION_STRINGS.en,
     title: "Payments",
-    description: "Connect your own payment gateway so shoppers can pay by card or wallet. The money goes straight to your gateway account.",
+    description: "Your own gateway for card and wallet payments. The money goes straight to your gateway account.",
     viewOnly: "Only the store owner or a workspace manager can manage payments.",
     viewOnlyForbidden: "Your role can't manage payments, so this is shown read-only.",
     notAvailableTitle: "Not available yet",
     notAvailable: "Online payments aren't switched on for this server yet. Your store keeps taking cash on delivery.",
     offlineNotice:
-      "Online checkout isn't live on the platform yet, so shoppers only see cash on delivery for now. You can connect and test your gateway already; nothing changes for shoppers until it goes live.",
+      "Online checkout isn't live on the platform yet: shoppers see cash on delivery only. You can connect and test your gateway now.",
     search: "Search the payment settings…",
     notConnected: "Not connected",
     connected: "Connected",
@@ -52,7 +52,7 @@ const STRINGS = {
     connectedSince: "Connected {date}",
     lastWebhook: "Last payment update received {date}",
     noWebhookYet: "No payment update received yet. Check that the webhook URL below is pasted into each integration.",
-    noWebhookYetAutomatic: "No payment update received yet. {name} is sent the webhook URL with every payment, so the first one arrives with the first payment.",
+    noWebhookYetAutomatic: "No payment update received yet. The first arrives with the first payment.",
     webhookTitle: "Webhook URL",
     webhookHint: "Paste this into \"{field}\" of each {name} integration you entered below.",
     webhookHintAutomatic:
@@ -100,13 +100,13 @@ const STRINGS = {
   ar: {
     ...PAYMENT_SECTION_STRINGS.ar,
     title: "المدفوعات",
-    description: "اربط بوابة الدفع الخاصة بك لكي يدفع العملاء بالكارت أو المحفظة. الفلوس بتروح مباشرة لحساب البوابة بتاعك.",
+    description: "بوابة الدفع الخاصة بك للدفع بالكارت أو المحفظة. الفلوس بتروح مباشرة لحساب البوابة بتاعك.",
     viewOnly: "مالك المتجر أو مدير مساحة العمل فقط يمكنه إدارة المدفوعات.",
     viewOnlyForbidden: "دورك لا يسمح بإدارة المدفوعات، لذلك تظهر للعرض فقط.",
     notAvailableTitle: "غير متاح بعد",
     notAvailable: "الدفع الإلكتروني غير مفعّل على هذا الخادم بعد. متجرك مستمر في الدفع عند الاستلام.",
     offlineNotice:
-      "الدفع الإلكتروني لم يُفعَّل على المنصة بعد، لذلك يرى العملاء الدفع عند الاستلام فقط حاليًا. يمكنك ربط البوابة وتجربتها من الآن، ولن يتغير شيء للعملاء قبل التفعيل.",
+      "الدفع الإلكتروني لم يُفعَّل على المنصة بعد: يرى العملاء الدفع عند الاستلام فقط. يمكنك ربط البوابة وتجربتها من الآن.",
     search: "ابحث في إعدادات الدفع…",
     notConnected: "غير مربوطة",
     connected: "مربوطة",
@@ -121,7 +121,7 @@ const STRINGS = {
     connectedSince: "مربوطة منذ {date}",
     lastWebhook: "آخر تحديث دفع وصل {date}",
     noWebhookYet: "لم يصل أي تحديث دفع بعد. تأكد أن رابط الإشعارات (webhook) بالأسفل ملصوق في كل تكامل.",
-    noWebhookYetAutomatic: "لم يصل أي تحديث دفع بعد. {name} يستلم رابط الإشعارات (webhook) مع كل عملية دفع، فأول تحديث سيصل مع أول عملية دفع.",
+    noWebhookYetAutomatic: "لم يصل أي تحديث دفع بعد. أول تحديث يصل مع أول عملية دفع.",
     webhookTitle: "رابط الإشعارات (Webhook)",
     webhookHint: "الصق هذا الرابط في خانة \"{field}\" لكل تكامل من تكاملات {name} التي أدخلتها بالأسفل.",
     webhookHintAutomatic:
@@ -461,7 +461,7 @@ function GatewayCard({
             {connection.lastWebhookAt
               ? fmt(t.lastWebhook, { date: formatDateTime(connection.lastWebhookAt) })
               : gateway.webhookSetup.automatic
-                ? fmt(t.noWebhookYetAutomatic, { name })
+                ? t.noWebhookYetAutomatic
                 : t.noWebhookYet}
           </p>
           {(connection.notices ?? []).includes("customer_pays_fees") && (

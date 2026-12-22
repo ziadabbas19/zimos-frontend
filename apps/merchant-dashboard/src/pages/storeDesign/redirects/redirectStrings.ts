@@ -10,7 +10,7 @@ export const REDIRECT_STRINGS = {
   en: {
     title: "URL redirects",
     description:
-      "When a page or product address changes — or you move from another platform — send the old address to the new one, so shoppers and search engines land in the right place.",
+      "When a page or product address changes, or you move from another platform, the old address sends shoppers and search engines to the new one.",
     add: "Add redirect",
     importCsv: "Import CSV",
     searchLabel: "Search redirects",
@@ -37,7 +37,7 @@ export const REDIRECT_STRINGS = {
     count_other: "{n} redirects",
     emptyTitle: "No redirects yet",
     emptyHint:
-      "When a product's or collection's address changes, its redirect is added here by itself. You can also add one yourself, or import a file from your old platform.",
+      "When a product's or collection's address changes, its redirect is added here by itself.",
     noMatchTitle: "No redirect matches",
     noMatchHint: "Try another address, or show them all.",
     showAll: "Show all",
@@ -45,7 +45,6 @@ export const REDIRECT_STRINGS = {
 
     newTitle: "New redirect",
     editTitle: "Edit redirect",
-    dialogHint: "Shoppers who open the old address are sent to the new one.",
     fromLabel: "Old address",
     fromHint: "The path after your store's address, starting with / — for example /old-page",
     toLabel: "Goes to",
@@ -105,7 +104,7 @@ export const REDIRECT_STRINGS = {
   ar: {
     title: "تحويل الروابط",
     description:
-      "إذا تغيّر عنوان صفحة أو منتج — أو نقلت متجرك من منصة أخرى — حوّل العنوان القديم إلى الجديد، ليصل العميل وجوجل إلى المكان الصحيح.",
+      "إذا تغيّر عنوان صفحة أو منتج، أو نقلت متجرك من منصة أخرى، يُحوِّل العنوان القديم العميل وجوجل إلى الجديد.",
     add: "إضافة تحويل",
     importCsv: "استيراد CSV",
     searchLabel: "ابحث في التحويلات",
@@ -134,7 +133,7 @@ export const REDIRECT_STRINGS = {
     count_other: "{n} تحويلًا",
     emptyTitle: "لا توجد تحويلات بعد",
     emptyHint:
-      "عندما تغيّر عنوان منتج أو تصنيف، يُضاف تحويله هنا تلقائيًا. ويمكنك إضافة تحويل بنفسك، أو استيراد ملف من منصتك القديمة.",
+      "عندما تغيّر عنوان منتج أو تصنيف، يُضاف تحويله هنا تلقائيًا.",
     noMatchTitle: "لا يوجد تحويل مطابق",
     noMatchHint: "جرّب عنوانًا آخر، أو اعرضها كلها.",
     showAll: "عرض الكل",
@@ -142,7 +141,6 @@ export const REDIRECT_STRINGS = {
 
     newTitle: "تحويل جديد",
     editTitle: "تعديل التحويل",
-    dialogHint: "من يفتح العنوان القديم يُحوَّل إلى الجديد.",
     fromLabel: "العنوان القديم",
     fromHint: "المسار الذي يلي عنوان متجرك، ويبدأ بـ / — مثلًا ‎/old-page",
     toLabel: "يُحوَّل إلى",

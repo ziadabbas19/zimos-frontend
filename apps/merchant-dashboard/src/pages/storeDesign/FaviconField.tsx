@@ -16,7 +16,7 @@ const LIBRARY_LIMIT = 60;
 const STRINGS = {
   en: {
     favicon: "Icon link (favicon)",
-    faviconHint: "A square PNG or ICO, at least 32×32. Upload one, pick one from your media library, or paste a link.",
+    faviconHint: "A square PNG or ICO, at least 32×32.",
     upload: "Upload icon",
     preparing: "Preparing…",
     uploading: "Uploading…",
@@ -24,7 +24,6 @@ const STRINGS = {
     remove: "Remove",
     preview: "Icon preview",
     libraryTitle: "Choose an icon",
-    libraryDescription: "Pick one of the images you've uploaded to this store.",
     libraryEmpty: "No images in the library yet.",
     libraryError: "The library could not be loaded.",
     use: "Use this image",
@@ -34,7 +33,7 @@ const STRINGS = {
   },
   ar: {
     favicon: "رابط الأيقونة (favicon)",
-    faviconHint: "صورة مربعة PNG أو ICO بحجم 32×32 على الأقل. ارفع صورة أو اخترها من مكتبة الصور أو الصق رابطًا.",
+    faviconHint: "صورة مربعة PNG أو ICO بحجم 32×32 على الأقل.",
     upload: "رفع أيقونة",
     preparing: "جارٍ التجهيز…",
     uploading: "جارٍ الرفع…",
@@ -42,7 +41,6 @@ const STRINGS = {
     remove: "إزالة",
     preview: "معاينة الأيقونة",
     libraryTitle: "اختر أيقونة",
-    libraryDescription: "اختر إحدى الصور التي رفعتها لهذا المتجر.",
     libraryEmpty: "لا توجد صور في المكتبة بعد.",
     libraryError: "تعذّر تحميل المكتبة.",
     use: "استخدام هذه الصورة",
@@ -206,7 +204,7 @@ function LibraryPicker({
   }, [open, workspaceId]);
 
   return (
-    <Modal open={open} onClose={onClose} title={t.libraryTitle} description={t.libraryDescription}>
+    <Modal open={open} onClose={onClose} title={t.libraryTitle}>
       {failed ? (
         <Alert variant="danger">{t.libraryError}</Alert>
       ) : images === null ? (

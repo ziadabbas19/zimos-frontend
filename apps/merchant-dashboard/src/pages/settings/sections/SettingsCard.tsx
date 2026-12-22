@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { cn } from "@store-builder/ui";
 import { SkeletonBar } from "@/components/DataState";
+import { HelpMark } from "@/components/HelpMark";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 
 const STRINGS = {
@@ -15,6 +16,7 @@ const CARD =
 export interface SettingsCardProps {
   /** A small heading inside the card, over its content. */
   title?: string;
+  /** What the card is for; behind the question mark beside the title. */
   description?: string;
   /** At the end of the heading line: a button, a status chip. */
   actions?: ReactNode;
@@ -48,12 +50,14 @@ export function SettingsCard({ title, description, actions, tone = "default", fl
       {headed && (
         <div className={cn("flex flex-wrap items-start justify-between gap-x-3 gap-y-2", flush ? "px-4 pt-4 sm:px-5" : "", "mb-3")}>
           <div className="min-w-0 flex-[1_1_12rem]">
-            {title && (
-              <h3 id={headingId} className="text-[15px] leading-5 font-semibold text-ink">
-                {title}
-              </h3>
-            )}
-            {description && <p className="mt-1 text-[13px] leading-5 text-ink-soft">{description}</p>}
+            <div className="flex items-center gap-1.5">
+              {title && (
+                <h3 id={headingId} className="min-w-0 text-[15px] leading-5 font-semibold text-ink">
+                  {title}
+                </h3>
+              )}
+              {description && <HelpMark>{description}</HelpMark>}
+            </div>
           </div>
           {actions && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>}
         </div>

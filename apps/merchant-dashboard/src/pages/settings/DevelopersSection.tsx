@@ -71,7 +71,7 @@ const STRINGS = {
     readOnly: "Only the store owner or a workspace manager can manage API keys and webhooks.",
     // API keys
     keysTitle: "API keys",
-    keysHint: "A key lets another system read your orders and update their status. It acts with the role of the teammate who creates it.",
+    keysHint: "Lets another system read your orders and update their status, with the role of the teammate who creates it.",
     newKey: "New API key",
     noKeys: "No API keys yet.",
     keyName: "Name",
@@ -88,7 +88,7 @@ const STRINGS = {
     cancel: "Cancel",
     done: "Done",
     keyCreatedTitle: "Copy your API key",
-    keyCreatedBody: "This is the only time the key is shown. Store it somewhere safe and give it to the developer — if it's lost, revoke it and create another.",
+    keyCreatedBody: "The key is shown only this once. Store it safely and give it to the developer. If it's lost, revoke it and create another.",
     copy: "Copy",
     copied: "Copied",
     revoke: "Revoke",
@@ -106,7 +106,7 @@ const STRINGS = {
     apiDocs: "API reference",
     // Webhooks
     hooksTitle: "Webhooks",
-    hooksHint: "We send a signed request to your URL within seconds of a new order or any status change — confirmation, payment, shipping, delivery.",
+    hooksHint: "We send a signed request to your URL within seconds of a new order or a status change.",
     addEndpoint: "Add endpoint",
     noEndpoints: "No webhook endpoints yet.",
     url: "Endpoint URL",
@@ -202,7 +202,7 @@ const STRINGS = {
     scopeMore: "+{count} أنواع بيانات",
     apiDocs: "توثيق الـ API",
     hooksTitle: "الويب هوكس",
-    hooksHint: "بنبعت طلب موقّع للرابط بتاعك في خلال ثواني من أي أوردر جديد أو أي تغيير في حالته — تأكيد، دفع، شحن، تسليم.",
+    hooksHint: "بنبعت طلب موقّع للرابط بتاعك في خلال ثواني من أي أوردر جديد أو أي تغيير في حالته.",
     addEndpoint: "إضافة رابط",
     noEndpoints: "مفيش روابط ويب هوك لسه.",
     url: "الرابط",
@@ -340,9 +340,11 @@ function ApiKeysPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
       {/* The search's "kitchen status key" lands here: the new-key form offers orders:pos_status. */}
       <div className="flex flex-wrap items-start justify-between gap-3" data-search-anchor="api-key-pos-status">
         <div className="min-w-0">
-          <h3 className="font-medium text-ink">{t.keysTitle}</h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-medium text-ink">{t.keysTitle}</h3>
+            <HelpMark>{t.keysHint}</HelpMark>
+          </div>
           <p className="text-sm text-ink-soft">
-            {t.keysHint}{" "}
             <a
               href={`${apiBaseUrl.replace(/\/api\/v\d+\/?$/, "")}/public-docs`}
               target="_blank"
@@ -599,8 +601,10 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
       {/* The search's "order.accepted" lands here: the add-endpoint form offers it beside "All events". */}
       <div className="flex flex-wrap items-start justify-between gap-3" data-search-anchor="webhook-accepted-event">
         <div className="min-w-0">
-          <h3 className="font-medium text-ink">{t.hooksTitle}</h3>
-          <p className="text-sm text-ink-soft">{t.hooksHint}</p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-medium text-ink">{t.hooksTitle}</h3>
+            <HelpMark>{t.hooksHint}</HelpMark>
+          </div>
         </div>
         <Button onClick={() => setAdding(true)}>{t.addEndpoint}</Button>
       </div>

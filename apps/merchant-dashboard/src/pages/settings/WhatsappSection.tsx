@@ -8,6 +8,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { ApiError, getErrorMessage, getFieldErrors } from "@/lib/errors";
 import { formatRelativeTime } from "@/lib/relativeTime";
 import { DataState } from "@/components/DataState";
+import { HelpMark } from "@/components/HelpMark";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TextField } from "@/components/Field";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
@@ -18,8 +19,7 @@ import { WhatsappTemplatesPanel } from "@/components/WhatsappTemplates";
 const STRINGS = {
   en: {
     waTitle: "WhatsApp Cloud API",
-    waHint:
-      "Chat with your customers on WhatsApp from the Inbox page, using your own WhatsApp Business number.",
+    waHint: "Chat with customers on WhatsApp from the Inbox, on your own WhatsApp Business number.",
     notConnected: "Not connected",
     connected: "Connected",
     errorStatus: "Needs attention",
@@ -30,8 +30,7 @@ const STRINGS = {
       "Open WhatsApp → API Setup. Copy the “Phone number ID” (and the “WhatsApp Business Account ID” if you want).",
     step4:
       "Create a permanent access token: Business Settings → System users → add a system user → Generate token with the whatsapp_business_messaging and whatsapp_business_management permissions.",
-    step5:
-      "Open App settings → Basic and copy the “App Secret”. We use it to make sure webhook messages really come from Meta.",
+    step5: "Open App settings → Basic and copy the “App Secret”.",
     step6: "Paste everything below and press Connect. We check it with Meta right away.",
     phoneNumberId: "Phone number ID",
     phoneNumberIdHint: "Digits only, from WhatsApp → API Setup.",
@@ -40,7 +39,7 @@ const STRINGS = {
     wabaId: "WhatsApp Business Account ID (optional)",
     appSecret: "App Secret",
     appSecretHint:
-      "From App settings → Basic, at least 16 characters. Required: Meta signs every message with it, and without it we refuse them all — no customer reply or Confirm / Cancel tap would reach you.",
+      "From App settings → Basic, at least 16 characters. Required: without it no customer reply or Confirm / Cancel tap reaches you.",
     appSecretKeepHint: "Leave it empty to keep the saved App Secret.",
     appSecretRequired: "The App Secret is required: without it no customer reply reaches you.",
     connect: "Connect",
@@ -96,7 +95,7 @@ const STRINGS = {
     step3: "افتح WhatsApp ← API Setup وانسخ “Phone number ID” (و“WhatsApp Business Account ID” إن أردت).",
     step4:
       "أنشئ رمز وصول دائمًا (Access token): Business Settings ← System users ← أضف System user ← Generate token بصلاحيات whatsapp_business_messaging و whatsapp_business_management.",
-    step5: "افتح App settings ← Basic وانسخ “App Secret”. نستخدمه لنتأكد أن الرسائل قادمة فعلًا من Meta.",
+    step5: "افتح App settings ← Basic وانسخ “App Secret”.",
     step6: "الصق كل ده تحت ودوس «اربط». هنتأكد من البيانات مع Meta على طول.",
     phoneNumberId: "رقم الهاتف التعريفي (Phone number ID)",
     phoneNumberIdHint: "أرقام فقط، من WhatsApp ← API Setup.",
@@ -105,7 +104,7 @@ const STRINGS = {
     wabaId: "رقم حساب واتساب للأعمال (WhatsApp Business Account ID)، اختياري",
     appSecret: "المفتاح السري (App Secret)",
     appSecretHint:
-      "من App settings ← Basic، و١٦ حرفًا على الأقل. مطلوب: تُوقّع Meta به كل رسالة، وبدونه نرفض الرسائل كلها، فلن تصلك ردود العملاء ولا ضغطاتهم على «تأكيد» أو «إلغاء».",
+      "من App settings ← Basic، و١٦ حرفًا على الأقل. مطلوب: بدونه لن تصلك ردود العملاء ولا ضغطاتهم على «تأكيد» أو «إلغاء».",
     appSecretKeepHint: "اتركه فارغًا للإبقاء على المفتاح السري (App Secret) المحفوظ.",
     appSecretRequired: "المفتاح السري (App Secret) مطلوب: بدونه لن يصلك أي رد من العملاء.",
     connect: "اربط",
@@ -184,9 +183,9 @@ export function WhatsappSection() {
           <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
             <MessageCircle className="size-5" />
           </div>
-          <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-1.5">
             <h2 className="text-sm font-semibold text-ink">{t.waTitle}</h2>
-            <p className="mt-0.5 text-xs text-ink-soft">{t.waHint}</p>
+            <HelpMark>{t.waHint}</HelpMark>
           </div>
         </div>
         {data && <StatusPill integration={data.connected ? data : null} />}

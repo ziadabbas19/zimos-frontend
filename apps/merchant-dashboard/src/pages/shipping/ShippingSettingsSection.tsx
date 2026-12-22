@@ -19,7 +19,7 @@ const STRINGS = {
   en: {
     title: "Shipping prices",
     description:
-      "What customers pay for shipping. The checkout shows this exact amount as soon as the customer picks their governorate, and the order is charged the same.",
+      "What customers pay for shipping. The checkout shows it once the customer picks a governorate, and the order is charged the same.",
     defaultRate: "Default shipping price",
     defaultRateHint: "Charged for any governorate without its own price. Leave blank to charge nothing.",
     threshold: "Free shipping from",
@@ -30,7 +30,7 @@ const STRINGS = {
     carrierManual: "Manual (I book the courier myself)",
     carrierNotConnected: "{name} (not connected)",
     governorates: "Price per governorate",
-    governoratesHint: "One price everywhere? Write it in the default price above and leave these blank; fill in only the governorates that cost something else. 0 ships there free.",
+    governoratesHint: "Leave blank to use the default price. 0 ships there free.",
     tierModeNote:
       "This store prices shipping by weight tier, so the prices per governorate below are not used until you switch back to rate pricing. The default price and free-shipping threshold still apply.",
     invalidAmount: "Enter an amount of 0 or more, or leave it blank.",
@@ -40,7 +40,7 @@ const STRINGS = {
     productNote: "Individual products can also ship free or add an extra fee — set it in each product's details.",
     areas: "Where you deliver",
     areasHint:
-      "For stores that deliver with their own couriers. Orders from any other governorate are refused at checkout with a clear message. Keep the governorate field on in the checkout form.",
+      "Orders from any other governorate are refused at checkout. Keep the governorate field on in the checkout form.",
     areasOnly: "Only deliver to the governorates I tick",
     areasNone: "Tick at least one governorate, or switch this off.",
     minimumNote: "A minimum order amount is set in Offers → Order rules.",
@@ -54,7 +54,7 @@ const STRINGS = {
   ar: {
     title: "أسعار الشحن",
     description:
-      "ما يدفعه العميل مقابل الشحن. تعرض صفحة الدفع هذا المبلغ نفسه بمجرد أن يختار العميل محافظته، ويُحاسَب الطلب عليه دون تغيير.",
+      "ما يدفعه العميل مقابل الشحن. تعرضه صفحة الدفع بمجرد اختيار المحافظة، ويُحاسَب الطلب عليه نفسه.",
     defaultRate: "سعر الشحن الافتراضي",
     defaultRateHint: "يُطبَّق على أي محافظة ليس لها سعر خاص. اتركه فارغًا لعدم احتساب أي مبلغ.",
     threshold: "الشحن مجاني ابتداءً من",
@@ -65,7 +65,7 @@ const STRINGS = {
     carrierManual: "يدوي (أحجز مع شركة الشحن بنفسي)",
     carrierNotConnected: "{name} (غير متصلة)",
     governorates: "السعر حسب المحافظة",
-    governoratesHint: "سعر واحد لكل المحافظات؟ اكتبه في السعر الافتراضي بالأعلى واترك هذه الخانات فارغة، واملأ فقط المحافظات التي يختلف سعرها. أدخل 0 لشحن مجاني إليها.",
+    governoratesHint: "اتركه فارغًا لاستخدام السعر الافتراضي. أدخل 0 لشحن مجاني إليها.",
     tierModeNote:
       "يحتسب هذا المتجر الشحن حسب شرائح الوزن، لذلك لا تُستخدم أسعار المحافظات أدناه حتى تعود إلى التسعير بالأسعار. يظل السعر الافتراضي وحد الشحن المجاني مطبقين.",
     invalidAmount: "أدخل مبلغًا يساوي 0 أو أكثر، أو اتركه فارغًا.",
@@ -75,7 +75,7 @@ const STRINGS = {
     productNote: "يمكن أيضًا جعل شحن منتج بعينه مجانيًا أو إضافة رسوم إضافية عليه — من بيانات كل منتج.",
     areas: "مناطق التوصيل",
     areasHint:
-      "للمتاجر التي توصّل بمندوبيها. تُرفض الطلبات من أي محافظة أخرى عند الدفع برسالة واضحة. أبقِ حقل المحافظة ظاهرًا في نموذج الدفع.",
+      "تُرفض الطلبات من أي محافظة أخرى عند الدفع. أبقِ حقل المحافظة ظاهرًا في نموذج الدفع.",
     areasOnly: "التوصيل إلى المحافظات التي أحددها فقط",
     areasNone: "حدّد محافظة واحدة على الأقل، أو أوقف هذا الخيار.",
     minimumNote: "يُضبط الحد الأدنى للطلب من العروض ← قواعد الطلب.",

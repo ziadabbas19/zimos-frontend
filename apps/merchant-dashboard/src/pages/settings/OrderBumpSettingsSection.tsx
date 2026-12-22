@@ -20,7 +20,7 @@ const STRINGS = {
   en: {
     title: "Checkout add-on offer",
     description:
-      "One of your offers, shown as an “Add to your order” tick box above the order button on product pages and at checkout. Ticked, it joins the same order: one confirmation, one shipment, and its price, weight and shipping counted with the rest.",
+      "An “Add to your order” tick box above the order button, on product pages and at checkout. Ticked, the offer joins the same order and shipment, its price, weight and shipping counted with the rest.",
     enabled: "Offer an add-on at checkout",
     enabledHint: "It is hidden while its offer is out of stock, and not shown on its own product's page or when that product is already in the cart.",
     offer: "The offer",
@@ -41,7 +41,7 @@ const STRINGS = {
   ar: {
     title: "العرض الإضافي عند الدفع",
     description:
-      "أحد عروضك يظهر كخانة «أضف لطلبك» فوق زر الطلب في صفحات المنتجات وصفحة إتمام الطلب. عند اختياره يُضاف إلى الطلب نفسه: تأكيد واحد وشحنة واحدة، ويُحسب سعره ووزنه وشحنه مع باقي الطلب.",
+      "خانة «أضف لطلبك» فوق زر الطلب في صفحات المنتجات وصفحة إتمام الطلب. عند اختيارها يُضاف العرض إلى الطلب والشحنة نفسيهما، ويُحسب سعره ووزنه وشحنه مع باقي الطلب.",
     enabled: "عرض إضافة عند الدفع",
     enabledHint: "يُخفى إذا نفد مخزون العرض، ولا يظهر في صفحة منتجه نفسه أو إذا كان المنتج في السلة بالفعل.",
     offer: "العرض",

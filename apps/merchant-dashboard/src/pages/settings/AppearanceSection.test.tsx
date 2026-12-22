@@ -303,7 +303,7 @@ describe("Language and look: glass", () => {
     await user.click(look("Black"));
     expect(glassSwitch()).toBeDisabled();
     expect(glassSwitch()).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByText("The Black look is plain: no glass and no glows. Choose Light or Dark to turn glass on.")).toBeInTheDocument();
+    expect(screen.getByText("No glass or glows in the Black look. Choose Light or Dark to turn glass on.")).toBeInTheDocument();
     expect(html).toHaveAttribute("data-glass", "off");
     // Held off by the look, not turned off by the merchant.
     expect(localStorage.getItem("zimos.glass")).toBeNull();

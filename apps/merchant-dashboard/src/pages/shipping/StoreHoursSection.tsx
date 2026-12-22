@@ -11,12 +11,13 @@ import { DataState } from "@/components/DataState";
 import { Field, TextField } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
+import { HelpMark } from "@/components/HelpMark";
 
 const STRINGS = {
   en: {
     title: "Opening hours and delivery time",
-    description:
-      "In Cairo time. While the store is closed, the checkout refuses orders and the store shows your message. Orders you type in yourself are never refused.",
+    description: "Cairo time. While the store is closed, the checkout refuses orders.",
+    descriptionMore: "The store shows your message while closed. Orders you add yourself are never refused.",
     enabled: "Take orders only during opening hours",
     override: "Accepting orders",
     override_auto: "Follow the opening hours",
@@ -48,8 +49,8 @@ const STRINGS = {
   },
   ar: {
     title: "مواعيد العمل ووقت التوصيل",
-    description:
-      "بتوقيت القاهرة. أثناء إغلاق المتجر ترفض صفحة الدفع الطلبات ويعرض المتجر رسالتك. الطلبات التي تضيفها بنفسك لا تُرفض أبدًا.",
+    description: "بتوقيت القاهرة. أثناء إغلاق المتجر ترفض صفحة الدفع الطلبات.",
+    descriptionMore: "يعرض المتجر رسالتك أثناء الإغلاق. الطلبات التي تضيفها بنفسك لا تُرفض أبدًا.",
     enabled: "استقبال الطلبات في مواعيد العمل فقط",
     override: "استقبال الطلبات",
     override_auto: "حسب مواعيد العمل",
@@ -99,7 +100,10 @@ export function StoreHoursSection() {
   const data = useAsync(() => apiClient.getShippingSettings(workspaceId), [workspaceId]);
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-search-anchor="store-hours">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+      <div className="flex items-center gap-2">
+        <h2 className="min-w-0 font-display text-lg font-medium text-ink">{t.title}</h2>
+        <HelpMark>{t.descriptionMore}</HelpMark>
+      </div>
       <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
       <DataState loading={data.loading} error={data.error} empty={false} onRetry={() => data.refresh()}>
         {data.data && (

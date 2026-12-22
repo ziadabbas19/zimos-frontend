@@ -51,14 +51,14 @@ const STRINGS = {
     search: "Search store settings…",
     seeStore: "See the store",
     previewTitle: "Your published store",
-    previewDescription: "What shoppers see right now — not the changes you have not saved yet.",
+    previewDescription: "Without the changes you have not saved.",
   },
   ar: {
     ...STORE_SETTINGS_SECTION_STRINGS.ar,
     search: "ابحث في إعدادات المتجر…",
     seeStore: "عرض المتجر",
     previewTitle: "متجرك المنشور",
-    previewDescription: "ما يراه العميل الآن — لا التعديلات التي لم تُحفظ بعد.",
+    previewDescription: "بدون التعديلات التي لم تُحفظ بعد.",
   },
 } satisfies Messages;
 

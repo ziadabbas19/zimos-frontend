@@ -25,7 +25,7 @@ import { formatDate } from "@/lib/format";
 const STRINGS = {
   en: {
     title: "Backup codes",
-    none: "No backup codes yet. Make some and keep them somewhere safe: each one signs you in once if you can't get your code.",
+    none: "No backup codes yet. Each one signs you in once if you can't get your code.",
     left: "{count} of 10 backup codes left, made on {date}.",
     low: "Few codes left. Make new ones.",
     make: "Make backup codes",
@@ -43,7 +43,7 @@ const STRINGS = {
   },
   ar: {
     title: "الرموز الاحتياطية",
-    none: "لا توجد رموز احتياطية بعد. أنشئ رموزًا واحفظها في مكان آمن: كل رمز يسجّل دخولك مرة واحدة إذا لم يصلك رمز تسجيل الدخول.",
+    none: "لا توجد رموز احتياطية بعد. كل رمز يسجّل دخولك مرة واحدة إذا لم يصلك رمز الدخول.",
     left: "بقي {count} من 10 رموز احتياطية، أُنشئت في {date}.",
     low: "الرموز أوشكت على النفاد. أنشئ رموزًا جديدة.",
     make: "إنشاء رموز احتياطية",

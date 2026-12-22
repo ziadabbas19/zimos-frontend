@@ -29,8 +29,7 @@ const SORTS: readonly CatalogDefaultSort[] = ["newest", "price_asc", "price_desc
 const STRINGS = {
   en: {
     title: "Product listing in the store",
-    description:
-      "How shoppers browse your products on the storefront's product and collection pages: the filter sidebar, which filters it shows and in what order, and how products are sorted at first.",
+    description: "How shoppers filter and sort products on the store's product and collection pages.",
     sidebar: "Show the filter sidebar",
     sidebarHint: "On phones it opens as a panel from the “Filter” button.",
     defaultSort: "Sort products by default by",
@@ -58,8 +57,7 @@ const STRINGS = {
   },
   ar: {
     title: "عرض المنتجات في المتجر",
-    description:
-      "طريقة تصفّح العملاء لمنتجاتك في صفحات المنتجات والمجموعات بالمتجر: الشريط الجانبي للتصفية، والمرشحات التي يعرضها وترتيبها، وترتيب المنتجات عند الفتح.",
+    description: "كيف يصفّي العملاء المنتجات ويرتّبونها في صفحات المنتجات والمجموعات بالمتجر.",
     sidebar: "إظهار الشريط الجانبي للتصفية",
     sidebarHint: "على الهاتف يُفتح كلوحة من زر «تصفية».",
     defaultSort: "ترتيب المنتجات افتراضيًا حسب",
@@ -252,8 +250,10 @@ export function CatalogSettingsSection() {
         </div>
 
         <fieldset className={cn("space-y-2", !sidebar && "opacity-70")} disabled={!editable || saving}>
-          <legend className="text-sm font-medium text-ink">{t.filters}</legend>
-          <p className="text-sm text-ink-soft">{t.filtersHint}</p>
+          <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            {t.filters}
+            <HelpMark>{t.filtersHint}</HelpMark>
+          </legend>
           <ul className="divide-y divide-line rounded-[0.5rem] border border-line">
             {rows.map((row, index) => {
               const name = label(row.filter);

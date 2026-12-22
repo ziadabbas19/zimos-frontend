@@ -20,7 +20,7 @@ const CHANGE_INTERVAL_DAYS = 30;
 const STRINGS = {
   en: {
     title: "Your account",
-    description: "Your sign-in details. These belong to you, not to the store.",
+    description: "Your sign-in details. They belong to you, not to the store.",
     name: "Name",
     email: "Email",
     id: "Account ID",
@@ -29,7 +29,7 @@ const STRINGS = {
     save: "Save username",
     saving: "Saving…",
     rule: "You can change your username once every 30 days.",
-    nextChange: "You changed your username recently. You can change it again on {date}.",
+    nextChange: "You can change your username again on {date}.",
     saved: "Username saved.",
     taken: "Someone just took this username. Choose another one.",
     chooseAvailable: "Choose an available username first.",
@@ -55,7 +55,7 @@ const STRINGS = {
     save: "حفظ اسم المستخدم",
     saving: "جارٍ الحفظ…",
     rule: "يمكنك تغيير اسم المستخدم مرة واحدة كل 30 يومًا.",
-    nextChange: "غيّرت اسم المستخدم مؤخرًا. يمكنك تغييره مرة أخرى في {date}.",
+    nextChange: "يمكنك تغيير اسم المستخدم مرة أخرى في {date}.",
     saved: "تم حفظ اسم المستخدم.",
     taken: "استخدم شخص آخر هذا الاسم للتو. اختر اسمًا آخر.",
     chooseAvailable: "اختر اسم مستخدم متاحًا أولًا.",
@@ -194,14 +194,16 @@ export function AccountSection() {
           </dd>
         </div>
         <div className="sm:col-span-2">
-          <dt className="text-ink-soft">{t.id}</dt>
+          <dt className="flex items-center gap-1 text-ink-soft">
+            {t.id}
+            <HelpMark>{t.idHint}</HelpMark>
+          </dt>
           <dd className="mt-0.5 flex flex-wrap items-center gap-2">
             <code dir="ltr" className="break-all rounded bg-paper px-2 py-1 font-mono text-xs text-ink">
               {user.id}
             </code>
             <CopyButton value={user.id} label={t.copyId} />
           </dd>
-          <p className="mt-1 text-xs text-ink-soft">{t.idHint}</p>
         </div>
       </dl>
 
