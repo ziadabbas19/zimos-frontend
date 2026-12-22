@@ -8,6 +8,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
+import { TABLE_HEAD } from "@/components/tableHead";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { Section } from "@/components/Section";
@@ -104,15 +105,15 @@ export function StockLocationPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-line text-start text-ink-soft">
-                      <th scope="col" className="px-4 py-2 text-start font-medium">
+                    <tr className={TABLE_HEAD}>
+                      <th scope="col" className="px-4 text-start">
                         {t.product}
                       </th>
-                      <th scope="col" className="px-4 py-2 text-end font-medium">
+                      <th scope="col" className="px-4 text-end">
                         {t.quantity}
                       </th>
                       {location?.isDefault && (
-                        <th scope="col" className="px-4 py-2 text-end font-medium" title={t.freeHint}>
+                        <th scope="col" className="px-4 text-end" title={t.freeHint}>
                           {t.free}
                         </th>
                       )}

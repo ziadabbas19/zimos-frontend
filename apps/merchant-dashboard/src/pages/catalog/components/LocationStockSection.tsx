@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ZLoader } from "@store-builder/ui";
 import { stockLocationsForProduct } from "@store-builder/api-client";
 import { IconLock, IconMapPinned } from "@/components/icons";
+import { TABLE_HEAD } from "@/components/tableHead";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -45,12 +46,12 @@ export function LocationStockSection({ productId, stockKey }: { productId: strin
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-line text-ink-soft">
-                  <th scope="col" className="py-2 pe-3 text-start font-medium">
+                <tr className={TABLE_HEAD}>
+                  <th scope="col" className="pe-3 text-start">
                     {t.product}
                   </th>
                   {data.locations.map((l) => (
-                    <th key={l.id} scope="col" className="px-3 py-2 text-end font-medium">
+                    <th key={l.id} scope="col" className="px-3 text-end">
                       <Link to={`/stock-locations/${l.id}`} className="hover:text-primary">
                         {l.name}
                       </Link>
@@ -58,11 +59,11 @@ export function LocationStockSection({ productId, stockKey }: { productId: strin
                     </th>
                   ))}
                   {anyInTransit && (
-                    <th scope="col" className="px-3 py-2 text-end font-medium">
+                    <th scope="col" className="px-3 text-end">
                       {t.inTransit}
                     </th>
                   )}
-                  <th scope="col" className="ps-3 py-2 text-end font-medium">
+                  <th scope="col" className="ps-3 text-end">
                     {t.total}
                   </th>
                 </tr>
