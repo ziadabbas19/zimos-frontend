@@ -90,6 +90,8 @@ export interface ComparePoint {
   /** Same position in the period before; null when that window wasn't loaded. */
   previous: number | null;
   previousLabel?: string;
+  /** Its day is not over: a figure still growing, not a fall. Read on the last point. */
+  partial?: boolean;
   /** What happened at this point, a line each: a mark under it, read with its figures. */
   marks?: string[];
 }

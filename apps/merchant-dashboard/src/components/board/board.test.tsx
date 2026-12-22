@@ -75,6 +75,12 @@ describe("the line charts", () => {
     expect(rows[3]).toHaveTextContent("3 DecEGP 0EGP 12");
   });
 
+  it("dots the day that is not over, and keeps it out of the line", () => {
+    const { container } = renderWithProviders(<TrendChart points={points.map((p, i) => ({ ...p, partial: i === 2 }))} format={money} summary="Orders" {...lines} />);
+    expect(container.querySelector('[data-slot="running"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="current"]')!.getAttribute("d")!.match(/C/g)).toHaveLength(1);
+  });
+
   it("draws no second line and names none without a comparison", () => {
     const { container } = renderWithProviders(<TrendChart points={points.map((p) => ({ ...p, previous: null }))} format={money} summary="Orders" {...lines} />);
     expect(container.querySelector('[data-slot="previous"]')).toBeNull();

@@ -9,7 +9,7 @@ const STRINGS = {
 } satisfies Messages;
 
 const INK = { good: "text-success", bad: "text-danger", same: "text-ink-soft" };
-// The status greens and reds do not hold their contrast on the lit card.
+// The status greens and reds do not hold their contrast on the globe's dark label.
 const LIT = {
   good: "rounded-full bg-black/25 px-2 py-0.5 text-[#a9f7cb]",
   bad: "rounded-full bg-black/25 px-2 py-0.5 text-[#ffc9c2]",

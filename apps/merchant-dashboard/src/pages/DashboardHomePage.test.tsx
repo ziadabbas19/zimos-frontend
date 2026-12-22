@@ -128,7 +128,7 @@ const order = fake<Order>({
 });
 
 describe("DashboardHomePage", () => {
-  it("shows the store overview with deltas, the setup guide, the queue's count and recent orders, the visits one press away", async () => {
+  it("shows the store overview with deltas, the queue's count and recent orders, the visits one press away", async () => {
     api.getAnalyticsSummary.mockResolvedValue(summary(250000));
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
     api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
@@ -164,9 +164,8 @@ describe("DashboardHomePage", () => {
     // The rest of the numbers are one press away.
     expect(screen.queryByText("Lost rate")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "More numbers" })).toHaveAttribute("aria-expanded", "false");
-
-    expect(await screen.findByText("Get your store ready")).toBeInTheDocument();
-    expect(screen.getByText("1 of 2 steps done")).toBeInTheDocument();
+    // A store that sells is past its first steps: what still stops it is StoreHealth's to say.
+    expect(screen.queryByText("Get your store ready")).not.toBeInTheDocument();
 
     const confirm = screen.getByRole("link", { name: /Confirm orders/ });
     expect(confirm).toHaveAttribute("href", "/confirmation-queue");
