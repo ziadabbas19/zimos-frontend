@@ -82,6 +82,7 @@ export function LostOrdersKpis({ stats, loading }: { stats: LostOrderStats | nul
           hint={t.lostHint}
           loading={busy}
           icon={<IconLostOrders />}
+          tone="amber"
         />
       </Slot>
       <Slot stat="recovered" width="w-48">
@@ -91,6 +92,7 @@ export function LostOrdersKpis({ stats, loading }: { stats: LostOrderStats | nul
           hint={stats ? (stats.recovered === 0 ? t.back_zero : pluralOf(t, "back", stats.recovered)) : t.back_zero}
           loading={busy}
           icon={<IconCoins />}
+          tone="green"
         />
       </Slot>
       <Slot stat="rate" width="w-40">
@@ -100,6 +102,7 @@ export function LostOrdersKpis({ stats, loading }: { stats: LostOrderStats | nul
           hint={stats && stats.lostRate === null ? t.rateNone : fmt(t.rateHint, { n: 100 })}
           loading={busy}
           icon={<IconTrendDown />}
+          tone="red"
         />
       </Slot>
     </section>

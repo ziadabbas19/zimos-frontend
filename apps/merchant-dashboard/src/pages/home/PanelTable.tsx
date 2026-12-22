@@ -7,7 +7,7 @@ import { ViewLink } from "@/components/ViewLink";
 export interface PanelRow {
   key: string;
   label: ReactNode;
-  /** A 36px tile before the label: a picture, a mark, initials. */
+  /** A 40px tile before the label: a picture, a mark, initials. */
   lead?: ReactNode;
   /** A quieter line under the label. */
   note?: ReactNode;
@@ -62,7 +62,7 @@ export function PanelTable({ caption, head, rows, empty }: { caption: string; he
             {row.cells.map((cell, i) => (
               <td
                 key={i}
-                className={cn("px-2 py-2.5 text-end whitespace-nowrap tabular-nums last:pe-4", i === row.cells.length - 1 ? "font-semibold text-ink" : "text-ink-soft")}
+                className={cn("px-2 py-2.5 text-end whitespace-nowrap tabular-nums last:pe-4", i === row.cells.length - 1 ? "text-[15px] font-semibold text-ink" : "text-ink-soft")}
               >
                 {cell}
               </td>

@@ -1,6 +1,6 @@
 /**
- * The head row of every table in the dashboard: a shade of the ground, small
- * and quiet, so the rows are read first. 9 px above and below. Each heading keeps its
+ * The head row of every table in the dashboard: a tinted band with its
+ * headings in ink, so a column is found from its name. 11 px above and below. Each heading keeps its
  * own side padding, so a checkbox column stays narrow.
  */
-export const TABLE_HEAD = "border-b border-line bg-paper-sunken/60 text-xs text-ink-soft [&>th]:py-[9px] [&>th]:font-medium [&>th]:whitespace-nowrap";
+export const TABLE_HEAD = "border-b border-line bg-paper-sunken/60 text-[13px] leading-5 text-ink [&>th]:py-[11px] [&>th]:font-bold [&>th]:whitespace-nowrap";

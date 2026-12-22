@@ -208,14 +208,16 @@ export function SettlementsPage() {
               value={money(s.dueFromCouriers)}
               hint={s.unsettledOrders > 0 ? fmt(t.kpiDueHint, { orders: countOf("order", s.unsettledOrders) }) : t.kpiDueNone}
               icon={<IconWallet />}
+              tone="green"
             />
-            <KpiCard label={t.kpiReceived} value={money(s.received)} hint={t.kpiReceivedHint} icon={<IconCash />} />
-            <KpiCard label={t.kpiFees} value={money(s.courierFees)} hint={t.kpiFeesHint} icon={<IconReceipt />} />
+            <KpiCard label={t.kpiReceived} value={money(s.received)} hint={t.kpiReceivedHint} icon={<IconCash />} tone="green" />
+            <KpiCard label={t.kpiFees} value={money(s.courierFees)} hint={t.kpiFeesHint} icon={<IconReceipt />} tone="orange" />
             <KpiCard
               label={t.kpiDrafts}
               value={formatCount(s.draftSettlements)}
               hint={s.draftSettlements > 0 ? t.kpiDraftsHint : t.kpiDraftsNone}
               icon={<IconDocument />}
+              tone="orange"
               to={s.draftSettlements > 0 ? "/settlements?tab=settlements&status=draft" : undefined}
             />
           </ReportKpiStrip>

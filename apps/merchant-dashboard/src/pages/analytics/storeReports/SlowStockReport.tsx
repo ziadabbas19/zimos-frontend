@@ -253,8 +253,9 @@ export function SlowStockReport() {
                   products: pluralOf(c, "productsCount", data.totals.variants),
                 })}
                 icon={<IconCoins />}
+                tone="green"
               />
-              <KpiCard label={t.neverSold} value={formatCount(data.totals.neverSold)} hint={t.neverSoldHint} icon={<IconPackageSearch />} />
+              <KpiCard label={t.neverSold} value={formatCount(data.totals.neverSold)} hint={t.neverSoldHint} icon={<IconPackageSearch />} tone="teal" />
             </ReportKpiStrip>
 
             {data.totals.withoutCost > 0 && (

@@ -268,9 +268,10 @@ export function RealProfitPage() {
                   </bdi>
                 }
                 icon={<PiggyBank aria-hidden />}
+                tone="green"
               />
-              <KpiCard label={t.margin} value={<bdi dir="ltr">{pct(statement.margin)}</bdi>} icon={<Percent aria-hidden />} />
-              <KpiCard label={t.maxCpa} value={<bdi dir="ltr">{money(totals.maxCpa)}</bdi>} hint={t.maxCpaHint} icon={<Target aria-hidden />} />
+              <KpiCard label={t.margin} value={<bdi dir="ltr">{pct(statement.margin)}</bdi>} icon={<Percent aria-hidden />} tone="violet" />
+              <KpiCard label={t.maxCpa} value={<bdi dir="ltr">{money(totals.maxCpa)}</bdi>} hint={t.maxCpaHint} icon={<Target aria-hidden />} tone="violet" />
               <KpiCard
                 label={t.deliveryRate}
                 value={<bdi dir="ltr">{pct(totals.deliveryRate)}</bdi>}
@@ -280,6 +281,7 @@ export function RealProfitPage() {
                   open: formatCount(totals.orders.open),
                 })}
                 icon={<BadgeCheck aria-hidden />}
+                tone="green"
               />
             </div>
 

@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Card, cn } from "@store-builder/ui";
 import type { ComparePoint } from "@/components/charts";
 import type { IconComponent } from "@/components/icons";
+import { IconTile, type TileTone } from "@/components/IconTile";
 import { TitleMenu } from "@/components/TitleMenu";
 import { ViewLink } from "@/components/ViewLink";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -29,6 +30,8 @@ export interface PeakMetric {
   to?: string;
   /** Beside its name in the tabs. */
   icon?: IconComponent;
+  /** The icon's colour, by what the figure is about (IconTile). */
+  tone?: TileTone;
 }
 
 export interface PeakCardProps {
@@ -97,7 +100,7 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, t
         {/* Hairlines between the tabs: each cell draws the one after it and under it, and the outer ones fall outside the card.
             Sized by the card, not the screen: beside the side menu the card is much narrower, and an amount must stay on one line. */}
         <div role="group" aria-label={t.metric} className="-me-px grid grid-cols-2 @2xl:grid-cols-4">
-          {metrics.map(({ key: name, label, icon: Glyph, value, change, inverted, format }) => {
+          {metrics.map(({ key: name, label, icon: Glyph, tone, value, change, inverted, format }) => {
             const on = name === metric.key;
             return (
               <button
@@ -110,9 +113,13 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, t
                   on && "bg-primary-soft/40 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary"
                 )}
               >
-                <span className={cn("flex items-center gap-1.5 text-[13px] leading-5 font-medium", on ? "text-ink" : "text-ink-soft")}>
-                  {Glyph && <Glyph aria-hidden strokeWidth={1.75} className={cn("size-4 shrink-0", on && "text-primary")} />}
+                <span className={cn("flex w-full items-start justify-between gap-1.5 text-[13px] leading-5 font-medium", on ? "text-ink" : "text-ink-soft")}>
                   {label}
+                  {Glyph && (
+                    <IconTile tone={tone} className="-mb-3 size-8 [&>svg]:size-[18px]">
+                      <Glyph strokeWidth={1.75} />
+                    </IconTile>
+                  )}
                 </span>
                 <bdi className="max-w-full text-xl leading-8 font-semibold tracking-tight [overflow-wrap:anywhere] text-ink tabular-nums @2xl:text-lg @2xl:leading-8 @3xl:text-xl @3xl:leading-8 @5xl:text-2xl">{format(value)}</bdi>
                 {change !== undefined && <Change pill percent={change} inverted={inverted} />}

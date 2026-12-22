@@ -170,12 +170,13 @@ export function ReturnsReport() {
         return (
           <>
             <ReportKpiStrip sparkline={false}>
-              <KpiCard label={t.rate} value={formatRate(data.totals.returnRate)} hint={t.rateHint} icon={<IconPercent />} goodWhen="down" />
+              <KpiCard label={t.rate} value={formatRate(data.totals.returnRate)} hint={t.rateHint} icon={<IconPercent />} tone="violet" goodWhen="down" />
               <KpiCard
                 label={t.requests}
                 value={formatCount(data.totals.requests)}
                 hint={data.totals.units > 0 ? fmt(t.requestsHint, { units: countOf("piece", data.totals.units) }) : t.requestsNone}
                 icon={<IconReturns />}
+                tone="red"
                 to="/returns"
               />
               <KpiCard
@@ -183,6 +184,7 @@ export function ReturnsReport() {
                 value={reportMoney(data.totals.refunded, data.currency)}
                 hint={data.totals.refunds > 0 ? pluralOf(t, "refunds", data.totals.refunds) : t.refundsNone}
                 icon={<IconCash />}
+                tone="green"
               />
             </ReportKpiStrip>
 

@@ -291,10 +291,10 @@ export function AdsPage() {
           <div className="space-y-4">
             {data.campaigns.length > 0 && (
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <KpiCard label={t.spend} value={<bdi dir="ltr">{money(data.totals.spendAmount)}</bdi>} icon={<Megaphone />} />
-                <KpiCard label={t.delivered} value={num(data.totals.delivered)} hint={`${formatCount(data.totals.orders)} ${t.orders}`} icon={<PackageCheck />} />
-                <KpiCard label={t.realCpa} value={<bdi dir="ltr">{money(data.totals.realCpa)}</bdi>} hint={t.realCpaHint} icon={<Target />} />
-                <KpiCard label={t.realRoas} value={<bdi dir="ltr">{roas(data.totals.realRoas)}</bdi>} hint={t.realRoasHint} icon={<TrendingUp />} />
+                <KpiCard label={t.spend} value={<bdi dir="ltr">{money(data.totals.spendAmount)}</bdi>} icon={<Megaphone />} tone="violet" />
+                <KpiCard label={t.delivered} value={num(data.totals.delivered)} hint={`${formatCount(data.totals.orders)} ${t.orders}`} icon={<PackageCheck />} tone="green" />
+                <KpiCard label={t.realCpa} value={<bdi dir="ltr">{money(data.totals.realCpa)}</bdi>} hint={t.realCpaHint} icon={<Target />} tone="violet" />
+                <KpiCard label={t.realRoas} value={<bdi dir="ltr">{roas(data.totals.realRoas)}</bdi>} hint={t.realRoasHint} icon={<TrendingUp />} tone="green" />
               </div>
             )}
 

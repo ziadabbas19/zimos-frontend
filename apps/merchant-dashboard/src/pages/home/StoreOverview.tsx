@@ -28,6 +28,7 @@ import {
   type IconComponent,
 } from "@/components/icons";
 import { DataState } from "@/components/DataState";
+import { IconTile, type TileTone } from "@/components/IconTile";
 import { RangeSwitch } from "@/components/RangeSwitch";
 import { Select } from "@/components/Select";
 import { ViewLink } from "@/components/ViewLink";
@@ -99,11 +100,11 @@ interface Tile {
 }
 
 /** How well the period's numbers were made, whatever the store sells: beside the chart, which has the numbers themselves. */
-const RATES: (Tile & { icon: IconComponent })[] = [
-  { key: "averageOrderValue", kind: "money", icon: IconReceipt },
-  { key: "conversionRate", kind: "rate", icon: IconClick, to: "/analytics/web" },
-  { key: "confirmationRate", kind: "rate", icon: IconConfirm, to: "/confirmation-queue" },
-  { key: "deliveryRate", kind: "rate", icon: IconPacked },
+const RATES: (Tile & { icon: IconComponent; tone: TileTone })[] = [
+  { key: "averageOrderValue", kind: "money", icon: IconReceipt, tone: "green" },
+  { key: "conversionRate", kind: "rate", icon: IconClick, tone: "violet", to: "/analytics/web" },
+  { key: "confirmationRate", kind: "rate", icon: IconConfirm, tone: "cyan", to: "/confirmation-queue" },
+  { key: "deliveryRate", kind: "rate", icon: IconPacked, tone: "teal" },
 ];
 
 /** The rest, one press away. */
@@ -121,11 +122,11 @@ const MORE_TILES: Tile[] = [
 ];
 
 /** The numbers over the chart: the ones with a value for every day, so each can be drawn. */
-const PEAKS: { key: "sales" | "orders" | "visits" | "lost"; kind: Kind; metric: InsightsMetricKey; icon: IconComponent; to: string; inverse?: boolean }[] = [
-  { key: "sales", kind: "money", metric: "sales", icon: IconCash, to: "/analytics" },
-  { key: "orders", kind: "count", metric: "orders", icon: IconOrders, to: "/orders" },
-  { key: "visits", kind: "count", metric: "visits", icon: IconPeople, to: "/analytics/web" },
-  { key: "lost", kind: "count", metric: "lostOrders", icon: IconLostOrders, to: "/abandoned-carts", inverse: true },
+const PEAKS: { key: "sales" | "orders" | "visits" | "lost"; kind: Kind; metric: InsightsMetricKey; icon: IconComponent; tone: TileTone; to: string; inverse?: boolean }[] = [
+  { key: "sales", kind: "money", metric: "sales", icon: IconCash, tone: "green", to: "/analytics" },
+  { key: "orders", kind: "count", metric: "orders", icon: IconOrders, tone: "orange", to: "/orders" },
+  { key: "visits", kind: "count", metric: "visits", icon: IconPeople, tone: "cyan", to: "/analytics/web" },
+  { key: "lost", kind: "count", metric: "lostOrders", icon: IconLostOrders, tone: "red", to: "/abandoned-carts", inverse: true },
 ];
 
 const changeOf = (value: number | null, previous: number | null) =>
@@ -253,10 +254,11 @@ function Tiles({ list, data, before }: { list: Tile[]; data: InsightsOverview; b
 function ChartBody({ data, before, busy }: { data: InsightsOverview; before: InsightsDay[] | null; busy: boolean }) {
   const t = useT(STRINGS);
   const today = localDay(Date.now());
-  const peaks: PeakMetric[] = PEAKS.map(({ key, kind, metric, icon, to, inverse }) => ({
+  const peaks: PeakMetric[] = PEAKS.map(({ key, kind, metric, icon, tone, to, inverse }) => ({
     key,
     label: t[metric as "sales" | "orders" | "visits" | "lostOrders"],
     icon,
+    tone,
     value: data.metrics[metric].value ?? 0,
     change: changeOf(data.metrics[metric].value, data.metrics[metric].previous),
     inverted: inverse,
@@ -292,13 +294,13 @@ function Rates({ data }: { data: InsightsOverview }) {
     <Card data-slot="rates" className="board-card h-full min-w-0 gap-0 p-0">
       <h2 className="border-b border-line px-4 py-3 text-[15px] leading-6 font-bold text-ink">{t.rates}</h2>
       <ul className="grid flex-1 grid-cols-1 divide-y divide-line sm:max-xl:grid-cols-2 sm:max-xl:divide-y-0">
-        {RATES.map(({ key, kind, icon: Glyph, to }) => {
+        {RATES.map(({ key, kind, icon: Glyph, tone, to }) => {
           const { value, previous } = data.metrics[key];
           const row = (
             <>
-              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft">
-                <Glyph strokeWidth={1.75} className="size-[18px]" />
-              </span>
+              <IconTile tone={tone}>
+                <Glyph strokeWidth={1.75} />
+              </IconTile>
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] leading-5 text-ink-soft">{t[key as "averageOrderValue"]}</span>
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

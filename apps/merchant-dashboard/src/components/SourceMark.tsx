@@ -24,7 +24,7 @@ export function SourceMark({ source, className }: { source: string; className?: 
   const known = MARKS.find(([match]) => match.test(source.toLowerCase()))?.[1];
   const Other = source === "direct" ? IconLink : IconGlobe;
   return (
-    <span aria-hidden data-slot="source-mark" className={cn("grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-paper-raised text-ink", className)}>
+    <span aria-hidden data-slot="source-mark" className={cn("grid size-10 shrink-0 place-items-center rounded-lg border border-line bg-paper-raised text-ink", className)}>
       {known ?? <Other strokeWidth={1.75} className="size-4 text-ink-soft" />}
     </span>
   );
