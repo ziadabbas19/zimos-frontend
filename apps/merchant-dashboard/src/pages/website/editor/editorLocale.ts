@@ -822,6 +822,7 @@ const UI_EN = {
   contrastLabel: (ratio: string) => `Text on buttons: ${ratio}. It needs 4.5 : 1.`,
   contrastText: (ratio: string) => `Links and prices on your page: ${ratio}. They need 4.5 : 1.`,
   contrastTarget: "You can keep this colour, but some shoppers may not be able to read it.",
+  contrastWhy: "Why?",
   contrastUse: "Use the suggested colour",
   contrastUseAria: (hex: string, mode: "light" | "dark") =>
     `Use the suggested colour ${hex} in ${mode === "dark" ? "dark" : "light"} mode`,
@@ -854,7 +855,7 @@ const UI_EN = {
   radiusName: (key: string) =>
     (({ sharp: "Sharp", soft: "Soft", round: "Round" }) as Record<string, string>)[key] ?? key,
   logo: "Logo",
-  logoHint: "PNG, JPG or WEBP, up to 2 MB. Best: a transparent background, at least 400 px wide, or a square of 192×192 or more. It is also your browser tab icon.",
+  logoHint: "PNG, JPG or WEBP, up to 2 MB, best on a transparent background. It is also your browser tab icon.",
   logoBadType: "Use a PNG, JPG or WEBP picture for your logo.",
   logoTooHeavy: "This logo is over 2 MB. Save it smaller and try again.",
   logoTooSmall: (width: number, height: number) => `This logo is ${width}×${height} px and would look blurry. Use one at least 64 px on each side.`,
@@ -1124,6 +1125,7 @@ const UI_AR: EditorUi = {
   contrastLabel: (ratio) => `نص الأزرار: ${ratio}. المطلوب 4.5 : 1.`,
   contrastText: (ratio) => `الروابط والأسعار على صفحتك: ${ratio}. المطلوب 4.5 : 1.`,
   contrastTarget: "تقدر تحتفظ باللون ده، بس ممكن بعض العملاء ما يقدروش يقروه.",
+  contrastWhy: "ليه؟",
   contrastUse: "استخدم اللون المقترح",
   contrastUseAria: (hex, mode) => `استخدم اللون المقترح ${hex} في ${mode === "dark" ? "الوضع الداكن" : "الوضع الفاتح"}`,
   contrastNoSuggestion: "جرب لونا أغمق للوضع الفاتح، أو أفتح للوضع الداكن.",
@@ -1153,7 +1155,7 @@ const UI_AR: EditorUi = {
   corners: "الحواف",
   radiusName: (key) => (({ sharp: "حادة", soft: "ناعمة", round: "مدورة" }) as Record<string, string>)[key] ?? key,
   logo: "الشعار",
-  logoHint: "PNG أو JPG أو WEBP، حتى 2 ميجابايت. الأفضل: خلفية شفافة، وعرض 400 بكسل على الأقل، أو صورة مربعة 192×192 أو أكبر. يظهر كمان كأيقونة متجرك في تبويب المتصفح.",
+  logoHint: "PNG أو JPG أو WEBP حتى 2 ميجابايت، والأحسن بخلفية شفافة. بيظهر كمان كأيقونة متجرك في المتصفح.",
   logoBadType: "استخدم صورة PNG أو JPG أو WEBP للشعار.",
   logoTooHeavy: "الشعار ده أكبر من 2 ميجابايت. احفظه بحجم أصغر وجرب تاني.",
   logoTooSmall: (width, height) => `الشعار ده ${width}×${height} بكسل وهيظهر مش واضح. استخدم شعار 64 بكسل على الأقل من كل ناحية.`,
