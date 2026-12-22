@@ -28,6 +28,7 @@ import {
   type IconComponent,
 } from "@/components/icons";
 import type { Locale } from "@/i18n/LocaleContext";
+import { PAYMENT_DISPUTES_ENABLED } from "@/lib/features";
 import type { RowEntry } from "@/pages/home/shortcutCatalog";
 import { exploreLink } from "./boardMetrics";
 
@@ -39,7 +40,7 @@ import { exploreLink } from "./boardMetrics";
  * the same ids and refuses any other, and board.test.tsx keeps the two in step.
  */
 /** "reports": any other report kept as a card (boardLayout.ts), none of them in this list. */
-export type BoardCategory = "numbers" | "sales" | "acquisition" | "behaviour" | "customers" | "orders" | "stock" | "reports";
+export type BoardCategory = "numbers" | "sales" | "finance" | "acquisition" | "behaviour" | "customers" | "orders" | "stock" | "reports";
 
 export interface BoardCardDef {
   id: string;
@@ -106,7 +107,8 @@ export const BOARD_CATALOG: readonly BoardCardDef[] = [
   card("new_and_returning", "customers", IconUserAdd, "New and returning customer sales", "مبيعات العملاء الجدد والعائدين", CUSTOMERS),
   card("orders_heatmap", "orders", IconClock, "When orders come in", "متى تأتي الطلبات", undefined, true),
   card("lost_orders", "orders", IconCart, "Lost orders", "الطلبات المفقودة", LOST),
-];
+  card("payment_disputes", "finance", IconReturns, "Payment disputes", "نزاعات الدفع", "/disputes"),
+].filter((def) => def.id !== "payment_disputes" || PAYMENT_DISPUTES_ENABLED); // Chargebacks only while their switch is on (lib/features).
 
 const BY_ID = new Map<string, BoardCardDef>(BOARD_CATALOG.map((def) => [def.id, def]));
 
@@ -114,10 +116,10 @@ const BY_ID = new Map<string, BoardCardDef>(BOARD_CATALOG.map((def) => [def.id, 
 export const cardsOf = (ids: readonly string[]): BoardCardDef[] => ids.flatMap((id) => BY_ID.get(id) ?? []);
 export const isNumber = (def: BoardCardDef) => def.category === "numbers";
 
-const CATEGORY_ORDER: BoardCategory[] = ["numbers", "sales", "behaviour", "acquisition", "customers", "orders", "stock", "reports"];
+const CATEGORY_ORDER: BoardCategory[] = ["numbers", "sales", "finance", "behaviour", "acquisition", "customers", "orders", "stock", "reports"];
 const CATEGORY_LABELS: Record<Locale, Record<BoardCategory, string>> = {
-  en: { numbers: "Numbers on top", sales: "Sales", behaviour: "Behaviour", acquisition: "Where visitors come from", customers: "Customers", orders: "Orders", stock: "Stock", reports: "All other reports" },
-  ar: { numbers: "الأرقام العلوية", sales: "المبيعات", behaviour: "سلوك الزوار", acquisition: "مصادر الزيارات", customers: "العملاء", orders: "الطلبات", stock: "المخزون", reports: "باقي التقارير" },
+  en: { numbers: "Numbers on top", sales: "Sales", finance: "Money", behaviour: "Behaviour", acquisition: "Where visitors come from", customers: "Customers", orders: "Orders", stock: "Stock", reports: "All other reports" },
+  ar: { numbers: "الأرقام العلوية", sales: "المبيعات", finance: "الأموال", behaviour: "سلوك الزوار", acquisition: "مصادر الزيارات", customers: "العملاء", orders: "الطلبات", stock: "المخزون", reports: "باقي التقارير" },
 };
 export const BOARD_CATEGORIES = { order: CATEGORY_ORDER, labels: CATEGORY_LABELS };
 

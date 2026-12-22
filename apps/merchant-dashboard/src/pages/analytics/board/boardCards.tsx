@@ -33,6 +33,10 @@ const STRINGS = {
     abandonedValue: "Value left behind",
     recovered: "Recovered",
     recoveryRate: "Recovery rate",
+    openDisputes: "Open disputes",
+    openDisputedAmount: "Still disputed",
+    disputedAmount: "Disputed in these dates",
+    disputeRate: "Dispute rate",
     days: "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
   },
   ar: {
@@ -54,6 +58,10 @@ const STRINGS = {
     abandonedValue: "قيمة ما تُرك",
     recovered: "تم استرجاعها",
     recoveryRate: "معدل الاسترجاع",
+    openDisputes: "النزاعات المفتوحة",
+    openDisputedAmount: "ما زال متنازعًا عليه",
+    disputedAmount: "المتنازع عليه في هذه الفترة",
+    disputeRate: "نسبة النزاعات",
     days: "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت",
   },
 } satisfies Messages;
@@ -407,6 +415,37 @@ export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, li
           ))}
         </dl>
       );
+    case "payment_disputes": {
+      // Open today, whatever the dates; the rate is the disputed amount of the dates ÷ what was paid online in them.
+      const disputes = board.disputes;
+      if (!disputes) return frame(empty);
+      return (
+        <BoardCard
+          title={title}
+          to={to}
+          value={formatRate(disputes.disputeRate)}
+          change={disputes.previous ? changePercent(disputes.disputeRate, disputes.previous.disputeRate) : undefined}
+          inverted
+        >
+          <dl className="divide-y divide-line text-[13px]">
+            {(
+              [
+                [t.openDisputes, formatCount(disputes.open)],
+                [t.openDisputedAmount, money(disputes.openAmount)],
+                [t.disputedAmount, money(disputes.disputedAmount)],
+              ] as const
+            ).map(([name, value]) => (
+              <div key={name} className="flex items-center justify-between gap-3 py-2.5">
+                <dt className="text-ink-soft">{name}</dt>
+                <dd className="font-medium text-ink tabular-nums">
+                  <bdi>{value}</bdi>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </BoardCard>
+      );
+    }
     default:
       return null;
   }
