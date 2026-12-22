@@ -80,6 +80,7 @@ export function StockLocationPage() {
     <div>
       <PageHeader
         title={location?.name ?? t.locationStock}
+        description={location?.isDefault ? t.defaultRule : undefined}
         titleBadge={location?.isDefault ? <StatusBadge value="default" tone="info" text={t.defaultBadge} /> : undefined}
         detail={location?.address ?? undefined}
         back={{ to: "/stock-locations", label: t.back }}
@@ -87,7 +88,8 @@ export function StockLocationPage() {
 
       <DataState loading={stock.loading && !stock.data} error={stock.data ? null : stock.error} onRetry={() => stock.refresh()}>
         <div className="space-y-4">
-          {location?.isDefault && <p className="rounded-[0.5rem] bg-paper-sunken px-4 py-3 text-sm text-ink">{t.defaultRule} {t.defaultReadOnly}</p>}
+          {/* Where to change it stays in view: the numbers below can't be edited here. */}
+          {location?.isDefault && <p className="rounded-[0.5rem] bg-paper-sunken px-4 py-3 text-sm text-ink">{t.defaultReadOnly}</p>}
           {location && !location.isDefault && !canManage && <p className="text-sm text-ink-soft">{t.noManage}</p>}
           {error && (
             <Alert variant="danger" role="alert">

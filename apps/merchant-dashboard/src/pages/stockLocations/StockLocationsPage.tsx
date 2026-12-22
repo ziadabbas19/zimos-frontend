@@ -13,6 +13,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
@@ -76,11 +77,11 @@ export function StockLocationsPage() {
                       {location.name}
                     </Link>
                     {location.isDefault && <StatusBadge value="default" tone="info" text={t.defaultBadge} />}
+                    {/* What the main location's number means, for whoever asks: the number itself stays in the row. */}
+                    {location.isDefault && <HelpMark>{t.defaultRule}</HelpMark>}
                     {location.archivedAt && <StatusBadge value="archived" text={t.archivedBadge} />}
                   </div>
                   {location.address && <p className="text-sm text-ink-soft">{location.address}</p>}
-                  {/* The default's rule is what the number means, so it stays in view. */}
-                  {location.isDefault && <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">{t.defaultRule}</p>}
                 </div>
                 <span className="text-sm font-semibold text-ink tabular-nums">
                   {unitsText(location.units)}
