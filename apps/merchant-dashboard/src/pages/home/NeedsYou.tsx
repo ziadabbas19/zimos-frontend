@@ -86,7 +86,7 @@ export function NeedsYou({ className }: { className?: string }) {
                 )}
               >
                 <span className="flex items-center justify-between gap-2">
-                  <span className={cn("text-3xl leading-9 font-bold tabular-nums", waiting ? "text-ink" : "text-ink-soft")}>
+                  <span className={cn("text-[26px] leading-8 font-bold tabular-nums", waiting ? "text-ink" : "text-ink-soft")}>
                     <bdi>{formatCount(count)}</bdi>
                   </span>
                   <span
