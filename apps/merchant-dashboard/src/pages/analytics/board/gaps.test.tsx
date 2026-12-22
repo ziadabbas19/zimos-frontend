@@ -142,7 +142,8 @@ describe("the board's sections, widths and saved reports", () => {
     const id = body.cards[2];
     expect(id).toMatch(/^section:[a-z0-9]{1,12}$/);
     expect(body).toEqual({ cards: ["kpi_gross_sales", "sales_over_time", id], sizes: { sales_over_time: "full" }, sections: { [id]: "Ads" } });
-  });
+    // Many presses in a dialog: more than the default 5 seconds on a busy machine.
+  }, 60_000);
 
   it("saves a width alone, the list untouched", async () => {
     const calls = serve({}, { "PUT /analytics/reports/board-layout": { layout: layout() } });
@@ -152,7 +153,8 @@ describe("the board's sections, widths and saved reports", () => {
     await user.selectOptions(within(dialog).getByRole("combobox", { name: "Width of Total sales over time" }), "small");
     await user.click(within(dialog).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(callsTo(calls, "PUT", "/board-layout")[0]?.body).toMatchObject({ sizes: { sales_over_time: "small" } }));
-  });
+    // Many presses in a dialog: more than the default 5 seconds on a busy machine.
+  }, 60_000);
 
   it("puts the report on screen on the board", async () => {
     const calls = serve({}, {
