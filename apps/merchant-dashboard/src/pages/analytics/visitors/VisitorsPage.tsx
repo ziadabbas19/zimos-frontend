@@ -151,7 +151,7 @@ function Governorate({ code, geoSource, t, locale }: { code: string | null; geoS
     <span className="inline-flex items-center gap-1.5">
       {governorateName(code, locale)}
       {geoSource === "ip_approx" && (
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-[11px]">
           {t.approx}
         </Badge>
       )}

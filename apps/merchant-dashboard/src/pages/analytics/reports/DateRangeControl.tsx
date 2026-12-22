@@ -115,7 +115,7 @@ function Month({ month, days, onPick }: { month: Date; days: { from: string; to:
   return (
     <div className="w-[17.5rem]">
       <p className="mb-2 text-center text-sm font-semibold text-ink">{new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month)}</p>
-      <div className="grid grid-cols-7 gap-y-0.5 text-center text-[10px] text-ink-soft" aria-hidden>
+      <div className="grid grid-cols-7 gap-y-0.5 text-center text-[11px] text-ink-soft" aria-hidden>
         {names.map((name) => (
           <span key={name} className="truncate px-0.5 pb-1">
             {name}

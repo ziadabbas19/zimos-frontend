@@ -187,7 +187,7 @@ function Figures({ title, figures, empty }: { title: string; figures: Array<{ la
           {figures.map(({ label, value, share }) => (
             <div key={label} className="flex min-w-20 flex-col">
               <dt className="order-2 text-xs text-ink-soft">{label}</dt>
-              <dd className="text-3xl font-semibold tracking-tight text-ink">
+              <dd className="text-2xl font-semibold tracking-tight text-ink tabular-nums">
                 <bdi>{formatCount(value)}</bdi>
                 {share !== undefined && <span className="ms-2 text-sm font-medium text-ink-soft">{formatRate(share)}</span>}
               </dd>

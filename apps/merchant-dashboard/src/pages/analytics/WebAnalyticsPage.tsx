@@ -443,7 +443,7 @@ export function WebAnalyticsPage() {
                         const dow = WEEK_ORDER[row];
                         return (
                         <div key={day} className="contents">
-                          <span className="pe-1 text-[10px] leading-4 text-ink-soft">{day}</span>
+                          <span className="pe-1 text-[11px] leading-4 text-ink-soft">{day}</span>
                           {Array.from({ length: 24 }, (_, hour) => {
                             const v = weeklyGrid.get(`${dow}:${hour}`) ?? 0;
                             return (

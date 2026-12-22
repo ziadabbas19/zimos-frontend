@@ -305,7 +305,7 @@ function PeekBasket({ session }: { session: LostOrder }) {
             <p className="mt-1 text-[13px] leading-5 text-ink">{fmt(t.payment, { method: humanize(session.paymentMethod) })}</p>
           )}
         </div>
-        <p className="shrink-0 text-[22px] leading-7 font-semibold tracking-tight whitespace-nowrap text-ink tabular-nums">
+        <p className="shrink-0 text-xl leading-7 font-bold tracking-tight whitespace-nowrap text-ink tabular-nums">
           <bdi>{formatMoney(session.subtotalAmount, session.currency)}</bdi>
         </p>
       </div>

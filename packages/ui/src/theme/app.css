@@ -823,6 +823,16 @@ html {
   line-height: 1.5rem;
   font-weight: 700;
 }
+/* The title of a part of a page (a settings pane, a block of the order) is 20px bold; inside a card it is the card's 15px title. */
+.glass-app main h2:where([class~="font-display"][class~="text-lg"]) {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+}
+.glass-app main :where([data-slot="card"], [class~="bg-paper-raised"]) h2:where([class~="font-display"][class~="text-lg"]) {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
