@@ -37,6 +37,9 @@ const STRINGS = {
     openDisputedAmount: "Still disputed",
     disputedAmount: "Disputed in these dates",
     disputeRate: "Dispute rate",
+    posOrders: "Sales at the till",
+    posUnits: "Pieces sold",
+    posAverage: "Average sale",
     days: "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
   },
   ar: {
@@ -62,6 +65,9 @@ const STRINGS = {
     openDisputedAmount: "ما زال متنازعًا عليه",
     disputedAmount: "المتنازع عليه في هذه الفترة",
     disputeRate: "نسبة النزاعات",
+    posOrders: "البيعات في نقطة البيع",
+    posUnits: "القطع المبيعة",
+    posAverage: "متوسط البيعة",
     days: "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت",
   },
 } satisfies Messages;
@@ -439,6 +445,32 @@ export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, li
                 <dt className="text-ink-soft">{name}</dt>
                 <dd className="font-medium text-ink tabular-nums">
                   <bdi>{value}</bdi>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </BoardCard>
+      );
+    }
+    case "pos_sales": {
+      // Sales rung up at the till in the dates, against the comparison period.
+      const pos = board.pos;
+      if (!pos) return frame(empty);
+      return (
+        <BoardCard title={title} to={to} value={money(pos.sales)} change={pos.previous ? changePercent(pos.sales, pos.previous.sales) : undefined}>
+          <dl className="divide-y divide-line text-[13px]">
+            {(
+              [
+                [t.posOrders, formatCount(pos.orders), pos.previous ? changePercent(pos.orders, pos.previous.orders) : undefined],
+                [t.posUnits, formatCount(pos.units), pos.previous ? changePercent(pos.units, pos.previous.units) : undefined],
+                [t.posAverage, pos.averageSale === null ? "—" : money(pos.averageSale), undefined],
+              ] as const
+            ).map(([name, value, change]) => (
+              <div key={name} className="flex items-center justify-between gap-3 py-2.5">
+                <dt className="text-ink-soft">{name}</dt>
+                <dd className="flex items-center gap-2 font-medium text-ink tabular-nums">
+                  <bdi>{value}</bdi>
+                  {change !== undefined && <Change percent={change} />}
                 </dd>
               </div>
             ))}

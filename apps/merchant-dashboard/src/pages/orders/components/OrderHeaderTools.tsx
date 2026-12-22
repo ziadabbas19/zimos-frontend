@@ -52,6 +52,7 @@ const STRINGS = {
     source_api: "API",
     source_import: "Import",
     source_upsell: "Upsell",
+    source_pos: "Point of sale",
   },
   ar: {
     previous: "الأوردر السابق",
@@ -85,6 +86,7 @@ const STRINGS = {
     source_api: "API",
     source_import: "استيراد",
     source_upsell: "عرض إضافي",
+    source_pos: "نقطة البيع",
   },
 } satisfies Messages;
 

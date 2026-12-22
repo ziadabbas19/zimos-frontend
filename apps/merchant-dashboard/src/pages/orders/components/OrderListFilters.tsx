@@ -48,6 +48,7 @@ const STRINGS = {
     source_api: "API",
     source_import: "Import",
     source_upsell: "Upsell",
+    source_pos: "Point of sale",
     columnsHint: "Tick the columns to show after the fixed ones and put them in your order. Kept on this device.",
     col_customer: "Customer",
     col_products: "Products",
@@ -115,6 +116,7 @@ const STRINGS = {
     source_api: "API",
     source_import: "استيراد",
     source_upsell: "عرض إضافي",
+    source_pos: "نقطة البيع",
     columnsHint: "اختر الأعمدة التي تظهر بعد الأعمدة الثابتة ورتّبها كما تريد. تُحفظ على هذا الجهاز.",
     col_customer: "العميل",
     col_products: "المنتجات",
@@ -178,7 +180,7 @@ export const ORDER_FILTER_KEYS = [
   "utmCampaign",
 ] as const;
 export type OrderFilterKey = (typeof ORDER_FILTER_KEYS)[number];
-const PAYMENT_METHODS = ["cod", "card", "wallet", "valu", "kiosk", "bank_transfer"] as const;
+const PAYMENT_METHODS = ["cod", "card", "wallet", "valu", "kiosk", "bank_transfer", "cash"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
