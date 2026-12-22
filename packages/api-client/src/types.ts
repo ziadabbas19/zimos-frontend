@@ -1501,7 +1501,8 @@ export type FinancialState =
 export type FulfillmentState = "unfulfilled" | "partially_fulfilled" | "fulfilled" | "returned";
 /** Paid through the store's gateway: valU installments and kiosk (Aman / Masary cash) besides card and wallet. */
 export type OnlineMethod = "card" | "wallet" | "valu" | "kiosk";
-export type PaymentMethod = "cod" | OnlineMethod | "bank_transfer";
+/** "cash": paid in cash at the store's till (POST /pos/sales); "card" there is the shop's own card machine. */
+export type PaymentMethod = "cod" | OnlineMethod | "bank_transfer" | "cash";
 
 export interface OrderContactSnapshot {
   fullName?: string;
