@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Card, cn } from "@store-builder/ui";
 import { useT } from "@/i18n/LocaleContext";
-import { formatPercentValue } from "@/lib/format";
+import { Change } from "@/components/board";
 
 const STRINGS = {
   en: { vsPrevious: "vs previous period", loading: "Loading…" },
@@ -35,10 +35,6 @@ function Bone({ className }: { className?: string }) {
 export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, icon, className, loading = false, goodWhen = "up" }: KpiCardProps) {
   const t = useT(STRINGS);
   const delta = deltaBasisPoints ?? null;
-  const up = delta !== null && delta > 0;
-  const down = delta !== null && delta < 0;
-  const good = goodWhen === "down" ? down : up;
-  const bad = goodWhen === "down" ? up : down;
   const body = (
     <Card aria-busy={loading || undefined} className={cn("h-full min-h-24.5 gap-0 p-4 max-sm:p-3", to && "transition-colors hover:border-primary/40", className)}>
       <div className="flex items-start justify-between gap-2">
@@ -62,9 +58,8 @@ export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, 
       )}
       {loading ? null : delta !== null ? (
         <p className="mt-1 flex flex-wrap items-center gap-1 text-xs">
-          <span className={cn("font-medium", good && "text-success", bad && "text-danger", !up && !down && "text-ink-soft")}>
-            {up ? "▲" : down ? "▼" : "•"} {formatPercentValue(Math.abs(delta) / 10000)}
-          </span>
+          {/* The same arrow and colours as every other figure's change, the board's and the home's. */}
+          <Change percent={delta / 100} inverted={goodWhen === "down"} />
           <span className="text-ink-soft">{deltaLabel ?? t.vsPrevious}</span>
         </p>
       ) : hint ? (
