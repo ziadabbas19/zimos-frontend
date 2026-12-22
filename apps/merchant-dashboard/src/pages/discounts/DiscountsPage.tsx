@@ -14,7 +14,7 @@ import type { ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { useToast } from "@/components/Toast";
-import { ChipRow, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { ActiveFilters, type ActiveFilterChip } from "@/pages/orders/list/ActiveFilters";
 import { useIsDesktop } from "@/pages/orders/list/useIsDesktop";
 import { OffersHub } from "@/pages/offers/hub/OffersHub";
@@ -259,7 +259,7 @@ export function DiscountsPage() {
     body = (
       <>
         {list.error != null && (
-          <Alert variant="danger" className="mb-3">
+          <Alert variant="danger" className="m-3">
             {getErrorMessage(list.error)}
           </Alert>
         )}
@@ -270,7 +270,7 @@ export function DiscountsPage() {
         )}
         {/* Which days the result figures cover, and the way to change them (the Filters sheet). */}
         {!results.denied && (
-          <p className="mt-3 flex flex-wrap items-center gap-x-1 px-1 text-xs leading-5 text-ink-soft">
+          <p className="m-3 flex flex-wrap items-center gap-x-1 px-1 text-xs leading-5 text-ink-soft">
             <span>{fmt(t.resultsFor, { window: windowLabel })}</span>
             <button
               type="button"
@@ -290,22 +290,37 @@ export function DiscountsPage() {
     );
   }
 
+  // No search over nothing: a store without discounts yet.
+  const withTools = list.loading || discounts.length > 0;
+
   return (
     <OffersHub tab="discounts" actions={<BulkCodesButton onGenerated={() => void reload()} />} primaryAction={createButton}>
       <div className="flex flex-col gap-3">
-        {(list.loading || discounts.length > 0) && (
-          <>
-            <ListToolbar
-              search={{ value: q, onChange: setQ, placeholder: t.searchPlaceholder, label: t.searchLabel }}
-              filters={{ count: filterChips.length, onOpen: () => setFiltersOpen(true) }}
-            />
-            <ChipRow items={chipItems} value={status} onChange={(next) => setParam("status", next === "all" ? null : next)} label={t.statusLabel} countsLoading={list.loading} />
-            <ActiveFilters chips={filterChips} onClearAll={clearFilters} />
-          </>
+        {withTools && (
+          <ChipRow items={chipItems} value={status} onChange={(next) => setParam("status", next === "all" ? null : next)} label={t.statusLabel} countsLoading={list.loading} />
         )}
-        <div aria-busy={list.stale || undefined} className="min-w-0">
-          {body}
-        </div>
+        {/* The search and its rows in one card, as on every list. */}
+        {withTools ? (
+          <ListSheet
+            tools={
+              <>
+                <ListToolbar
+                  search={{ value: q, onChange: setQ, placeholder: t.searchPlaceholder, label: t.searchLabel }}
+                  filters={{ count: filterChips.length, onOpen: () => setFiltersOpen(true) }}
+                />
+                <ActiveFilters chips={filterChips} onClearAll={clearFilters} />
+              </>
+            }
+          >
+            <div aria-busy={list.stale || undefined} className="min-w-0">
+              {body}
+            </div>
+          </ListSheet>
+        ) : (
+          <div aria-busy={list.stale || undefined} className="min-w-0">
+            {body}
+          </div>
+        )}
       </div>
 
       <DiscountsFilterSheet

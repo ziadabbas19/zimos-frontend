@@ -43,7 +43,7 @@ import { DataState } from "@/components/DataState";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 import { EmptyState } from "@/components/EmptyState";
-import { ChipRow, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { useIsCompact, useIsPhone } from "@/pages/returns/rowkit/useScreen";
 import { fmt, getIntlLocale, useCommon, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
@@ -351,38 +351,39 @@ export function FunnelsPage() {
           />
         ) : (
           <div className="flex min-w-0 flex-col gap-3">
+            <ChipRow items={chips} value={status} onChange={setStatus} label={t.statuses} />
             <FunnelStats stats={statCards} label={t.stats} loading={analyticsAllowed && stats.loading && !stats.data} reason={noStatReason} />
 
-            <ListToolbar search={{ value: query, onChange: setQuery, placeholder: t.searchPlaceholder, label: t.search }} />
-            <ChipRow items={chips} value={status} onChange={setStatus} label={t.statuses} />
-
-            {shown.length === 0 ? (
-              <EmptyState
-                icon={<IconSearch aria-hidden />}
-                title={t.noMatchTitle}
-                description={filtered ? t.noMatchBody : undefined}
-                action={
-                  <Button
-                    variant="outline"
-                    className="min-h-11 rounded-full px-5"
-                    onClick={() => {
-                      setQuery("");
-                      setStatus("all");
-                    }}
-                  >
-                    {t.showAll}
-                  </Button>
-                }
-              />
-            ) : compact ? (
-              <ul aria-label={t.list} className="flex flex-col gap-2.5">
-                {lines}
-              </ul>
-            ) : (
-              <FunnelDesk t={t} showStats={analyticsAllowed}>
-                {lines}
-              </FunnelDesk>
-            )}
+            {/* The search and its rows in one card, as on every list. */}
+            <ListSheet tools={<ListToolbar search={{ value: query, onChange: setQuery, placeholder: t.searchPlaceholder, label: t.search }} />}>
+              {shown.length === 0 ? (
+                <EmptyState
+                  icon={<IconSearch aria-hidden />}
+                  title={t.noMatchTitle}
+                  description={filtered ? t.noMatchBody : undefined}
+                  action={
+                    <Button
+                      variant="outline"
+                      className="min-h-11 rounded-full px-5"
+                      onClick={() => {
+                        setQuery("");
+                        setStatus("all");
+                      }}
+                    >
+                      {t.showAll}
+                    </Button>
+                  }
+                />
+              ) : compact ? (
+                <ul aria-label={t.list} className="flex flex-col gap-2.5">
+                  {lines}
+                </ul>
+              ) : (
+                <FunnelDesk t={t} showStats={analyticsAllowed}>
+                  {lines}
+                </FunnelDesk>
+              )}
+            </ListSheet>
           </div>
         )}
       </DataState>

@@ -14,7 +14,7 @@ import { DataState, SkeletonBar } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconCoins, IconCopy, IconPeople, IconPhone, IconSearch, IconUser, IconWhatsApp } from "@/components/icons";
 import { KpiCard } from "@/components/KpiCard";
-import { ListRowCard, ListSkeleton, ListToolbar } from "@/components/list";
+import { ListRowCard, ListSheet, ListSkeleton, ListToolbar } from "@/components/list";
 import { PageHeader } from "@/components/PageHeader";
 import { QuickLook } from "@/components/QuickLook";
 import { ReportKpiStrip } from "@/components/report/ReportKpiStrip";
@@ -260,9 +260,8 @@ export function StoreCreditPage() {
                 }
               />
             ) : (
-              <>
-                <ListToolbar search={{ value: q, onChange: setQ, placeholder: t.searchPlaceholder, label: t.searchLabel }} />
-
+              /* The search and its rows in one card, as on every list. */
+              <ListSheet tools={<ListToolbar search={{ value: q, onChange: setQ, placeholder: t.searchPlaceholder, label: t.searchLabel }} />}>
                 {shown.length === 0 ? (
                   <EmptyState
                     icon={<IconSearch aria-hidden />}
@@ -283,8 +282,8 @@ export function StoreCreditPage() {
                     {rows}
                   </DeskList>
                 )}
-                {data.customers.length >= LIST_CAP && <p className="px-1 text-[13px] leading-5 text-ink-soft">{fmt(t.capped, { n: LIST_CAP })}</p>}
-              </>
+                {data.customers.length >= LIST_CAP && <p className="m-3 px-1 text-[13px] leading-5 text-ink-soft">{fmt(t.capped, { n: LIST_CAP })}</p>}
+              </ListSheet>
             )}
           </div>
         )}
