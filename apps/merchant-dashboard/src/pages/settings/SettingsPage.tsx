@@ -57,6 +57,7 @@ import { STORE_REPORTS_ENABLED, TWO_FACTOR_ENABLED } from "@/lib/features";
 import { SummaryReportsSection } from "./SummaryReportsSection";
 import { HolidayModeSection } from "./HolidayModeSection";
 import { SETTINGS_SECTIONS, SETTINGS_SECTION_STRINGS, isSettingsSectionShown, type SettingsSectionId } from "./settingsSections";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -764,7 +765,7 @@ function TeamSection() {
           <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line">
             <table className="w-full min-w-[560px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-paper-raised text-start text-xs uppercase tracking-wide text-ink-soft">
+                <tr className={TABLE_HEAD}>
                   <th className="px-4 py-3 font-medium">{t.member}</th>
                   <th className="px-4 py-3 font-medium">{t.role}</th>
                   <th className="px-4 py-3 font-medium" />
@@ -836,7 +837,7 @@ function TeamSection() {
               <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line">
                 <table className="w-full min-w-[560px] text-sm">
                   <thead>
-                    <tr className="border-b border-line bg-paper-raised text-start text-xs uppercase tracking-wide text-ink-soft">
+                    <tr className={TABLE_HEAD}>
                       <th className="px-4 py-3 font-medium">{t.email}</th>
                       <th className="px-4 py-3 font-medium">{t.role}</th>
                       <th className="px-4 py-3 font-medium" />

@@ -15,6 +15,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 /**
  * "Variant control" (SPEC §7.2): every variant of the product in one table —
@@ -327,7 +328,7 @@ function EditorDialog({
         <div className="overflow-x-auto rounded-[0.5rem] border border-line">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="border-b border-line bg-paper text-xs uppercase tracking-wide text-ink-soft">
+              <tr className={TABLE_HEAD}>
                 <th className="w-10 px-3 py-2">
                   <input
                     type="checkbox"

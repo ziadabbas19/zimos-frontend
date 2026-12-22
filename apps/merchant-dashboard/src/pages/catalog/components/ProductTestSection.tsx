@@ -26,6 +26,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MoneyInput } from "@/components/MoneyInput";
 import { TextField } from "@/components/Field";
 import { Select } from "@/components/Select";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -538,8 +539,8 @@ function OpenTest({
       ) : (
         <div className="overflow-x-auto">
           <table data-phone="cards" className="w-full min-w-[40rem] text-sm">
-            <thead className="text-xs text-ink-soft">
-              <tr>
+            <thead>
+              <tr className={TABLE_HEAD}>
                 <th className="pb-2 text-start font-medium">{t.version}</th>
                 <th className="pb-2 text-start font-medium">{t.changes}</th>
                 <th className="pb-2 text-end font-medium">{t.visits}</th>

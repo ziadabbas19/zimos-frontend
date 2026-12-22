@@ -13,6 +13,7 @@ import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useCatalogLabels } from "../catalogLabels";
 import { VariantForm } from "./VariantForm";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -122,7 +123,7 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
           <div className="overflow-x-auto">
             <table data-phone="cards" className="w-full min-w-[560px] text-sm">
               <thead>
-                <tr className="border-b border-line text-start text-xs uppercase tracking-wide text-ink-soft">
+                <tr className={TABLE_HEAD}>
                   <th className="py-2 pe-3 text-start font-medium">{t.colVariant}</th>
                   <th className="py-2 pe-3 text-start font-medium">{t.colSku}</th>
                   <th className="py-2 pe-3 text-start font-medium">{t.colPrice}</th>

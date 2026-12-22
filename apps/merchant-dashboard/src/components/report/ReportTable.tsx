@@ -76,7 +76,8 @@ export interface ReportTableProps<T> {
 }
 
 // The head's tint as a solid colour, so the cell that stays put while the table scrolls matches the rest of the head.
-const HEAD_FILL = "bg-[color-mix(in_srgb,var(--color-paper-sunken)_60%,var(--color-paper-raised))]";
+// Solid, for the sticky column, and the same tint as every table head (components/tableHead).
+const HEAD_FILL = "bg-[color-mix(in_srgb,var(--color-primary-soft)_70%,var(--color-paper-raised))]";
 const TH = `border-b border-line px-3 py-[11px] text-[13px] leading-4 font-bold whitespace-nowrap first:ps-4 last:pe-4 ${HEAD_FILL}`;
 const TD = "border-b border-line px-3 py-3 whitespace-nowrap text-ink tabular-nums first:ps-4 last:pe-4";
 /**

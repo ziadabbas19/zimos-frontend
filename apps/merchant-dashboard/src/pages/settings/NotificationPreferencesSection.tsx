@@ -18,6 +18,7 @@ import { DataState } from "@/components/DataState";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/context/AuthContext";
 import { usePushConfig } from "@/lib/push/usePush";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -119,7 +120,7 @@ export function NotificationPreferencesSection() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-line text-ink-soft">
+                    <tr className={TABLE_HEAD}>
                       <th scope="col" className="py-2 pe-3 text-start font-medium">
                         {t.type}
                       </th>

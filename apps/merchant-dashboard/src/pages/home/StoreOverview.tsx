@@ -27,6 +27,7 @@ import { OpenNow, OutOfHundred, OutcomeTiles } from "@/pages/home/OrderOutcomes"
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useRowName } from "@/pages/analytics/board/boardWords";
 import { useMediumName } from "@/pages/analytics/mediumName";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -426,7 +427,7 @@ function OverviewBody({
                 <Section title={t.offersTitle} description={t.offersDesc} flush>
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-y border-line text-xs text-ink-soft">
+                      <tr className={TABLE_HEAD}>
                         <th className="px-4 py-2 text-start font-medium">{t.offerType}</th>
                         <th className="px-4 py-2 text-end font-medium">{t.offerOrders}</th>
                         <th className="px-4 py-2 text-end font-medium">{t.offerQuantity}</th>
