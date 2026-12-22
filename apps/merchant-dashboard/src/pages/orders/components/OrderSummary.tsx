@@ -12,6 +12,7 @@ import { ShippingOptionNote } from "./ShippingOptionNote";
 import { PreorderLineNote } from "./PreorderLineNote";
 import { PREORDERS_ENABLED } from "@/lib/features";
 import { HiddenValue, LockedOrderNotice, isHidden, isLockedOrder } from "@/components/OrdersLock";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -217,7 +218,7 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
           <div className="overflow-x-auto">
             <table data-phone="cards" className="w-full min-w-[480px] text-sm">
               <thead>
-                <tr className="border-b border-line text-start text-xs uppercase tracking-wide text-ink-soft">
+                <tr className={TABLE_HEAD}>
                   <th scope="col" className="py-2 pe-3 text-start font-medium">
                     {t.product}
                   </th>

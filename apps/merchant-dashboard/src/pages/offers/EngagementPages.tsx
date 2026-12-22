@@ -33,6 +33,7 @@ import { ListRowCard, ListSkeleton } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { ProductSelect, useStoreProducts } from "./OfferRuleParts";
 import { FormProblem, OfferPage, OfferPreview, TOUCH_FIELD } from "./OfferKit";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 /**
  * Three small screens of the offers hub (SPEC §10.7–10.9): sales
@@ -654,7 +655,7 @@ export function ReferralLinksPage() {
                 <table data-phone="cards" className="w-full min-w-[520px] text-sm">
                   <caption className="sr-only">{t.rfListLabel}</caption>
                   <thead>
-                    <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
+                    <tr className={TABLE_HEAD}>
                       <th scope="col" className={cn(head, "ps-5")}>
                         {t.rfColCode}
                       </th>

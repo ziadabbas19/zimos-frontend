@@ -11,6 +11,7 @@ import type { LostOrderSelection } from "./LostOrdersBulk";
 import { LostOrderAction, RecoveryChip, RowCheck } from "./LostOrderParts";
 import { useLostOrderLabels } from "./lostOrderLabels";
 import { needsAttention, type LostOrderRowActions } from "./lostOrderModel";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -93,7 +94,7 @@ export function LostOrdersTable({
             <col className="w-[11.5rem]" />
           </colgroup>
           <thead>
-            <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
+            <tr className={TABLE_HEAD}>
               <th scope="col" className="ps-2 pe-0 text-start font-medium">
                 {/* The tick box keeps its full target; the margins keep the head from growing around it. */}
                 <div className="-my-2">

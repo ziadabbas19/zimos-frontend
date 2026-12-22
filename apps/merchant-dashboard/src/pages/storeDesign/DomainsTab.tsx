@@ -33,6 +33,7 @@ import { DOMAIN_REDIRECT_ENABLED } from "@/lib/features";
 import { DomainGuides } from "./DomainGuides";
 import { DomainRedirectSwitch } from "./DomainRedirectSwitch";
 import { cleanHostname, isApex, registrableDomain, relativeName } from "./domainNames";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -379,8 +380,8 @@ export function DomainsTab() {
                       <p className="mt-0.5 text-xs text-ink-soft">{t.stepsHint}</p>
                       <div className="mt-3 overflow-x-auto">
                         <table data-phone="cards" className="w-full min-w-[36rem] text-start text-sm">
-                          <thead className="text-xs text-ink-soft">
-                            <tr>
+                          <thead>
+                            <tr className={TABLE_HEAD}>
                               <th className="pb-2 pe-3 text-start font-medium">{t.type}</th>
                               <th className="pb-2 pe-3 text-start font-medium">{t.name}</th>
                               <th className="pb-2 pe-3 text-start font-medium">{t.value}</th>

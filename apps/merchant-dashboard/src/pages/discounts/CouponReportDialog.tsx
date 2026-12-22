@@ -16,6 +16,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { saveBlob } from "@/pages/analytics/storeReports/storeReportParts";
 import { useIsDesktop } from "@/pages/orders/list/useIsDesktop";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 /**
  * One coupon's report (GET /discounts/:id/report): how many orders used it,
@@ -236,7 +237,7 @@ function UsesTable({ uses }: { uses: Use[] }) {
     <div className="overflow-x-auto rounded-[1rem] ring-1 ring-line">
       <table data-phone="cards" className="w-full text-sm">
         <thead>
-          <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
+          <tr className={TABLE_HEAD}>
             <th scope="col" className={head}>{t.order}</th>
             <th scope="col" className={head}>{t.date}</th>
             <th scope="col" className={head}>{t.customer}</th>

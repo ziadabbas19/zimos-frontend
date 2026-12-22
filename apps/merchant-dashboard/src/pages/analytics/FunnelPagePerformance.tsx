@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { HelpMark } from "@/components/HelpMark";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -57,7 +58,7 @@ export function FunnelPagePerformance({
       <div className="mt-4 overflow-x-auto">
         <table data-phone="cards" className="w-full min-w-[32rem] text-sm">
           <thead>
-            <tr className="border-b border-line text-start text-xs text-ink-soft">
+            <tr className={TABLE_HEAD}>
               <th scope="col" className="py-2 pe-3 text-start font-medium">{t.page}</th>
               <th scope="col" className="py-2 pe-3 text-end font-medium">{t.visits}</th>
               <th scope="col" className="py-2 pe-3 text-end font-medium">{t.views}</th>

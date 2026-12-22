@@ -15,6 +15,7 @@ import type { DiscountResults } from "@/pages/discounts/DiscountResults";
 import { DISCOUNT_STRINGS, STATUS_LABEL, TYPE_LABEL, dateRangeLabel, displayStatus, type DiscountStrings } from "./discountModel";
 // «اشترِ 2 واحصل على 1 مجانًا» for a buy-X-get-Y discount, the usual value otherwise.
 import { DiscountValueLabel } from "./BuyXGetYFields";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 interface ListProps {
   rows: readonly Discount[];
@@ -114,7 +115,7 @@ export function DiscountsTable({ rows, results, menuFor, onOpen }: ListProps) {
       <table className="w-full text-sm [&>tbody>tr>td]:py-2" style={{ minWidth: results.minWidth }}>
         <caption className="sr-only">{t.caption}</caption>
         <thead>
-          <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
+          <tr className={TABLE_HEAD}>
             <th scope="col" className={cn(head, "ps-5")}>
               {t.code}
             </th>

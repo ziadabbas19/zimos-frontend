@@ -42,6 +42,7 @@ import { shippingTabOf, useShippingSections } from "./ShippingTabs";
 import { WeightTiersSection } from "./WeightTiersSection";
 import { TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
 import { ManualTrackingCard } from "./ManualTrackingCard";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 // Read as `tr` (not `t`) in this file: the tax-rate and tier loops below
 // already use `t` for their item.
@@ -513,7 +514,7 @@ function ShippingTaxBody() {
           <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line">
             <table data-phone="cards" className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-paper-raised text-start text-xs uppercase tracking-wide text-ink-soft">
+                <tr className={TABLE_HEAD}>
                   <th className="px-4 py-3 font-medium">{tr.name}</th>
                   <th className="px-4 py-3 font-medium">{tr.country}</th>
                   <th className="px-4 py-3 font-medium">{tr.taxRate}</th>
@@ -714,7 +715,7 @@ function ZoneCard({
           <div className="overflow-x-auto rounded-[0.5rem] border border-line">
             <table data-phone="cards" className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-paper-raised text-start text-xs uppercase tracking-wide text-ink-soft">
+                <tr className={TABLE_HEAD}>
                   <th className="px-3 py-2 font-medium">{tr.colRate}</th>
                   <th className="px-3 py-2 font-medium">{tr.colType}</th>
                   <th className="px-3 py-2 font-medium">{tr.colDetail}</th>

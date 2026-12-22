@@ -2,6 +2,7 @@ import { isValidElement, useEffect, useState, type ReactNode } from "react";
 import { cn } from "@store-builder/ui";
 import { SkeletonBar } from "@/components/DataState";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: { loading: "Loading…", selectAll: "Select all" },
@@ -211,13 +212,13 @@ export function DataTable<T>({
       <div className="relative overflow-x-auto">
         <table className="w-full text-sm" style={{ minWidth }} aria-hidden={skeleton || undefined}>
           <thead>
-            <tr className="border-b border-line bg-paper-sunken/60 text-[13px] text-ink-soft">
+            <tr className={TABLE_HEAD}>
               {columns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
                   className={cn(
-                    "px-3 py-2.5 font-bold",
+                    "px-3",
                     col.align === "end" ? "text-end" : "text-start",
                     col.headerClassName
                   )}
@@ -246,14 +247,14 @@ export function DataTable<T>({
                     key={rowKey(row, i)}
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
                     className={cn(
-                      "border-b border-line last:border-0",
-                      onRowClick && "cursor-pointer hover:bg-paper-sunken"
+                      "border-b border-line transition-colors last:border-0 hover:bg-primary-soft/35 motion-reduce:transition-none",
+                      onRowClick && "cursor-pointer"
                     )}
                   >
                     {columns.map((col) => (
                       <td
                         key={col.key}
-                        className={cn("px-3 py-2.5", col.align === "end" && "text-end", col.className)}
+                        className={cn("px-3 py-[11px] tabular-nums", col.align === "end" && "text-end", col.className)}
                       >
                         {col.cell(row, i)}
                       </td>

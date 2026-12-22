@@ -14,6 +14,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { formatMoney } from "@/lib/format";
 import { countOf } from "@/lib/plural";
 import { providerName } from "@/lib/providers";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -310,7 +311,7 @@ export function StatementImportSheet({
                 <div className="max-h-64 overflow-auto rounded-2xl ring-1 ring-line">
                   <table data-phone="cards" className="w-full min-w-[36rem] text-[13px]">
                     <thead>
-                      <tr className="border-b border-line text-xs text-ink-soft">
+                      <tr className={TABLE_HEAD}>
                         <th className="px-3 py-2 text-start font-medium">{t.line}</th>
                         <th className="px-3 py-2 text-start font-medium">{t.waybill}</th>
                         <th className="px-3 py-2 text-start font-medium">{t.order}</th>
