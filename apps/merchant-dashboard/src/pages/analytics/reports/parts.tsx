@@ -241,7 +241,7 @@ export function OrdersHeatmap({
         ))}
         <div className="mt-1 flex items-center gap-1">
           <span className="w-14 shrink-0" />
-          <div className="grid flex-1 text-[10px] text-ink-soft" style={{ gridTemplateColumns: "repeat(8, minmax(0, 1fr))" }}>
+          <div className="grid flex-1 text-[11px] text-ink-soft" style={{ gridTemplateColumns: "repeat(8, minmax(0, 1fr))" }}>
             {[0, 3, 6, 9, 12, 15, 18, 21].map((h) => (
               <span key={h}>{h}:00</span>
             ))}

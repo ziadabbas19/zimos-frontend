@@ -270,11 +270,11 @@ export function LivePanel({
 function Today({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <Card className="gap-0 p-4">
-      <div className="flex items-center gap-2 text-xs font-medium text-ink-soft [&>svg]:size-4">
+      <div className="flex items-center gap-2 text-[13px] font-medium text-ink-soft [&>svg]:size-4">
         {icon}
         {label}
       </div>
-      <p className="tabular-nums mt-1 text-3xl font-semibold tracking-tight text-ink">
+      <p className="tabular-nums mt-1 text-2xl font-semibold tracking-tight text-ink max-sm:text-xl">
         <bdi dir="ltr">{value}</bdi>
       </p>
     </Card>

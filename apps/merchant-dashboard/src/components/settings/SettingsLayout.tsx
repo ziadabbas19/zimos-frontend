@@ -425,8 +425,8 @@ export function SettingsLayout({
         )}
       >
         <div className="lg:px-3 lg:pt-4">
-          {/* The dashboard sizes every h1 in a page at 1.75rem; in the 17rem pane it is one step smaller. */}
-          <h1 className="px-1 font-display text-2xl font-semibold text-balance text-ink lg:px-2 lg:text-[1.375rem]! lg:leading-7!">
+          {/* The one page title of the dashboard, 24px bold, here as on every other page. */}
+          <h1 className="px-1 font-display text-2xl font-bold text-balance text-ink lg:px-2">
             {title}
           </h1>
           {/* A label, so a press anywhere on the pill lands in the field. */}
