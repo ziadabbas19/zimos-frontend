@@ -24,6 +24,7 @@ import { Select } from "@/components/Select";
 import { HBarList } from "@/components/charts";
 import { ViewLink } from "@/components/ViewLink";
 import { OpenNow, OutOfHundred, OutcomeTiles } from "@/pages/home/OrderOutcomes";
+import { SiteAnalytics } from "@/pages/home/SiteAnalytics";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useRowName } from "@/pages/analytics/board/boardWords";
 import { useMediumName } from "@/pages/analytics/mediumName";
@@ -199,52 +200,63 @@ const localDay = (at: number) => {
 export const HOME_RANGE: AnalyticsRange = "30d";
 
 /**
- * The period behind today (SPEC §15.1), whatever the store sells: the chart
- * and the numbers that matter most against the period before, then what sells
- * and where buyers come from, then how the orders ended. The other numbers of
- * the same answer are behind "More numbers", net profit with them: it moves
- * long after the day, and has a page of its own.
+ * The period the page is read over (SPEC §15.1) and what it answered, shared by
+ * the chart the page opens with (StoreChart) and the detail at its foot
+ * (StoreDetails): one read for both. Nothing is asked until `enabled`.
  */
-export function StoreOverview() {
-  const t = useT(STRINGS);
+export function useStorePeriod(enabled: boolean) {
   const workspaceId = useWorkspaceId();
   const [range, setRange] = useState<AnalyticsRange>(HOME_RANGE);
   const [funnelId, setFunnelId] = useState("");
 
-  const funnels = useAsync(() => funnelsList(apiClient, workspaceId).catch(() => []), [workspaceId]);
-  const overview = useAsync<InsightsOverview>(
+  const funnels = useAsync(() => (enabled ? funnelsList(apiClient, workspaceId).catch(() => []) : Promise.resolve([])), [workspaceId, enabled]);
+  const overview = useAsync<InsightsOverview | null>(
     () =>
-      insightsGetOverview(apiClient, workspaceId, {
-        ...rangeWindows(range).current,
-        compare: "previous",
-        funnelId: funnelId || undefined,
-      }),
-    [workspaceId, range, funnelId]
+      enabled
+        ? insightsGetOverview(apiClient, workspaceId, {
+            ...rangeWindows(range).current,
+            compare: "previous",
+            funnelId: funnelId || undefined,
+          })
+        : Promise.resolve(null),
+    [workspaceId, range, funnelId, enabled]
   );
   // The days before, for the chart's second line. The numbers do not wait for it, and stand without it.
   const before = useAsync<InsightsDay[] | null>(
     () =>
-      insightsGetOverview(apiClient, workspaceId, { ...rangeWindows(range).previous, compare: "none", funnelId: funnelId || undefined })
-        .then((answer) => answer.series)
-        .catch(() => null),
-    [workspaceId, range, funnelId]
+      enabled
+        ? insightsGetOverview(apiClient, workspaceId, { ...rangeWindows(range).previous, compare: "none", funnelId: funnelId || undefined })
+            .then((answer) => answer.series)
+            .catch(() => null)
+        : Promise.resolve(null),
+    [workspaceId, range, funnelId, enabled]
   );
   // How the orders of the period ended, and what is open whatever its day. A role without the orders has neither.
   const stages = (window: OrderSearchParams) => {
+    if (!enabled) return Promise.resolve(null);
     const search = { ...window, funnelId: funnelId || undefined };
     return apiClient.getOrderPipeline(workspaceId, search).catch(() => null);
   };
-  const ended = useAsync(() => stages(rangeWindows(range).current), [workspaceId, range, funnelId]);
-  const open = useAsync(() => stages({}), [workspaceId, funnelId]);
+  const ended = useAsync(() => stages(rangeWindows(range).current), [workspaceId, range, funnelId, enabled]);
+  const open = useAsync(() => stages({}), [workspaceId, funnelId, enabled]);
   const { from, to } = rangeWindows(range).current;
   const days = { from: localDay(Date.parse(from)), to: localDay(Date.parse(to)), funnelId };
+  return { range, setRange, funnelId, setFunnelId, funnels: funnels.data ?? [], overview, before: before.loading ? null : before.data, ended: ended.data, open: open.data, days };
+}
+
+export type StorePeriod = ReturnType<typeof useStorePeriod>;
+
+/** What the page opens with: the period's chart, and the numbers that matter most against the period before. */
+export function StoreChart({ period }: { period: StorePeriod }) {
+  const t = useT(STRINGS);
+  const { range, setRange, funnelId, setFunnelId, funnels, overview, before } = period;
   const data = overview.data;
 
   return (
     <div className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         <RangeSwitch value={range} onChange={setRange} />
-        {(funnels.data?.length ?? 0) > 0 && (
+        {funnels.length > 0 && (
           <Select
             aria-label={t.funnelFilter}
             value={funnelId}
@@ -252,7 +264,7 @@ export function StoreOverview() {
             className="h-9 w-auto max-w-[14rem] font-medium"
           >
             <option value="">{t.allStore}</option>
-            {funnels.data?.map((f) => (
+            {funnels.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.name}
               </option>
@@ -267,23 +279,86 @@ export function StoreOverview() {
         </ViewLink>
       </div>
 
-      <DataState loading={overview.loading && !data} error={overview.error} onRetry={() => void overview.refresh()}>
-        {data && (
-          <OverviewBody
-            data={data}
-            before={before.loading ? null : before.data}
-            ended={ended.data}
-            open={open.data}
-            days={days}
-            busy={overview.loading}
-          />
-        )}
+      <DataState loading={!data && !overview.error} error={overview.error} onRetry={() => void overview.refresh()}>
+        {data && <ChartBody data={data} before={before} busy={overview.loading} />}
       </DataState>
     </div>
   );
 }
 
-function OverviewBody({
+const show = (data: InsightsOverview, kind: Kind, v: number | null) =>
+  kind === "money" ? (v === null ? "—" : formatMinorMoney(v, data.currency)) : kind === "rate" ? formatPercentValue(percentToRatio(v)) : formatCount(v);
+
+function Tiles({ list, data, before }: { list: Tile[]; data: InsightsOverview; before: InsightsDay[] | null }) {
+  const t = useT(STRINGS);
+  return list.map((tile) => {
+    const metric = data.metrics[tile.key];
+    return (
+      <StatCard
+        key={tile.key}
+        label={t[tile.key]}
+        value={show(data, tile.kind, metric.value)}
+        change={changeOf(metric.value, metric.previous)}
+        inverted={tile.inverse}
+        spark={tile.spark ? data.series.map((day) => day[tile.spark!]) : undefined}
+        sparkPrevious={tile.spark && before ? before.map((day) => day[tile.spark!]) : null}
+        to={tile.to}
+      />
+    );
+  });
+}
+
+function ChartBody({ data, before, busy }: { data: InsightsOverview; before: InsightsDay[] | null; busy: boolean }) {
+  const t = useT(STRINGS);
+  const peaks: PeakMetric[] = PEAKS.map(({ key, kind, metric, to, inverse }) => {
+    const known = metric && data.metrics[metric];
+    const total = (rows: InsightsDay[]) => rows.reduce((sum, day) => sum + day[key], 0);
+    return {
+      key,
+      label: key === "lost" ? t.lostOrders : t[key as "sales" | "orders" | "delivered" | "visits"],
+      value: known ? (known.value ?? 0) : total(data.series),
+      change: known ? changeOf(known.value, known.previous) : before ? changeOf(total(data.series), total(before)) : null,
+      inverted: inverse,
+      format: (value) => show(data, kind, value),
+      formatAxis: kind === "money" ? formatCompactMoney : undefined,
+      to,
+      points: data.series.map((day, index) => ({
+        label: formatAxisDate(day.date),
+        value: day[key],
+        previous: before?.[index]?.[key] ?? null,
+        previousLabel: before?.[index] ? formatAxisDate(before[index].date) : undefined,
+      })),
+    };
+  });
+
+  return (
+    <div className={cn("grid grid-cols-1 gap-4 transition-opacity xl:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]", busy && "opacity-60")}>
+      <PeakCard
+        metrics={peaks}
+        currentLabel={formatWindow(data.range.from, data.range.to)}
+        previousLabel={data.previousRange ? formatWindow(data.previousRange.from, data.previousRange.to) : ""}
+        height={230}
+      />
+      <div className="grid grid-cols-2 content-start gap-3">
+        <Tiles list={KEY_TILES} data={data} before={before} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The rest of the period, for whoever reads on: how its orders ended, what
+ * sells and where buyers come from. The other numbers of the same answer, and
+ * the visits' own report, are behind "More numbers": the visits are read from
+ * the server only once it is opened.
+ */
+export function StoreDetails({ period }: { period: StorePeriod }) {
+  const { data, loading } = period.overview;
+  if (!data) return null;
+  return <DetailsBody data={data} before={period.before} ended={period.ended} open={period.open} days={period.days} busy={loading} />;
+}
+
+function DetailsBody({
   data,
   before,
   ended,
@@ -304,8 +379,6 @@ function OverviewBody({
   const rowName = useRowName();
   const mediumName = useMediumName();
   const money = (v: number | null) => (v === null ? "—" : formatMinorMoney(v, data.currency));
-  const show = (kind: Kind, v: number | null) =>
-    kind === "money" ? money(v) : kind === "rate" ? formatPercentValue(percentToRatio(v)) : formatCount(v);
   const currentLabel = formatWindow(data.range.from, data.range.to);
   const previousLabel = data.previousRange ? formatWindow(data.previousRange.from, data.previousRange.to) : "";
   const visits = data.metrics.visits.value ?? 0;
@@ -313,57 +386,14 @@ function OverviewBody({
   const deviceLabel: Record<string, string> = { mobile: t.mobile, desktop: t.desktop, tablet: t.tablet, unknown: t.unknown };
   const empty = <p className="text-sm text-ink-soft">{t.nothing}</p>;
 
-  const peaks: PeakMetric[] = PEAKS.map(({ key, kind, metric, to, inverse }) => {
-    const known = metric && data.metrics[metric];
-    const total = (rows: InsightsDay[]) => rows.reduce((sum, day) => sum + day[key], 0);
-    return {
-      key,
-      label: key === "lost" ? t.lostOrders : t[key as "sales" | "orders" | "delivered" | "visits"],
-      value: known ? (known.value ?? 0) : total(data.series),
-      change: known ? changeOf(known.value, known.previous) : before ? changeOf(total(data.series), total(before)) : null,
-      inverted: inverse,
-      format: (value) => show(kind, value),
-      formatAxis: kind === "money" ? formatCompactMoney : undefined,
-      to,
-      points: data.series.map((day, index) => ({
-        label: formatAxisDate(day.date),
-        value: day[key],
-        previous: before?.[index]?.[key] ?? null,
-        previousLabel: before?.[index] ? formatAxisDate(before[index].date) : undefined,
-      })),
-    };
-  });
-
-  const tiles = (list: Tile[]) =>
-    list.map((tile) => {
-      const metric = data.metrics[tile.key];
-      return (
-        <StatCard
-          key={tile.key}
-          label={t[tile.key]}
-          value={show(tile.kind, metric.value)}
-          change={changeOf(metric.value, metric.previous)}
-          inverted={tile.inverse}
-          spark={tile.spark ? data.series.map((day) => day[tile.spark!]) : undefined}
-          sparkPrevious={tile.spark && before ? before.map((day) => day[tile.spark!]) : null}
-          to={tile.to}
-        />
-      );
-    });
   const rank = (rows: { key: string; label: string; value: number; display: string; note?: string }[]) => (
     <RankBars rows={rows} empty={t.nothing} currentLabel={currentLabel} previousLabel={previousLabel} />
   );
 
   return (
     <div className={cn("space-y-5 transition-opacity", busy && "opacity-60")}>
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(20rem,27rem)_minmax(0,1fr)]">
-        <PeakCard metrics={peaks} currentLabel={currentLabel} previousLabel={previousLabel} height={230} />
-        <div className="flex min-w-0 flex-col gap-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{tiles(KEY_TILES)}</div>
-          {ended && <OutcomeTiles pipeline={ended} days={days} />}
-          {open && <OpenNow pipeline={open} funnelId={days.funnelId} />}
-        </div>
-      </div>
+      {ended && <OutcomeTiles pipeline={ended} days={days} />}
+      {open && <OpenNow pipeline={open} funnelId={days.funnelId} />}
 
       {/* What sells and where buyers come from: the two to do more of. */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -422,7 +452,7 @@ function OverviewBody({
             <>
               {/* The outcome tiles above say the same in counts: the bar waits here for whoever wants it as shares. */}
               {ended && <OutOfHundred pipeline={ended} />}
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">{tiles(MORE_TILES)}</div>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4"><Tiles list={MORE_TILES} data={data} before={before} /></div>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <Section title={t.offersTitle} description={t.offersDesc} flush>
                   <table className="w-full text-sm">
@@ -467,6 +497,7 @@ function OverviewBody({
                   />
                 </Section>
               </div>
+              <SiteAnalytics />
             </>
           )}
         </div>
