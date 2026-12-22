@@ -13,6 +13,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
+import { HelpMark } from "@/components/HelpMark";
 import { FilterTabs, type FilterTab } from "@/components/FilterTabs";
 import { ListToolbar, type ChipItem } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
@@ -123,11 +124,12 @@ export function EmailSuppressionsTab() {
 
   return (
     <div className="space-y-4">
-      <p className="max-w-3xl text-sm text-ink-soft">{t.help}</p>
-
       <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.search }}>
-        <div className="max-w-full overflow-x-auto">
-          <FilterTabs tabs={reasonTabs} value={reason} onChange={setReason} label={t.reasonFilter} buttonClassName="min-h-11 whitespace-nowrap md:min-h-0" />
+        <div className="flex max-w-full items-center gap-1.5">
+          <div className="max-w-full overflow-x-auto">
+            <FilterTabs tabs={reasonTabs} value={reason} onChange={setReason} label={t.reasonFilter} buttonClassName="min-h-11 whitespace-nowrap md:min-h-0" />
+          </div>
+          <HelpMark>{t.help}</HelpMark>
         </div>
       </ListToolbar>
 

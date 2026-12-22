@@ -61,9 +61,8 @@ const STRINGS = {
     colAge: "Written",
     colAction: "Next step",
     firstTitle: "No reviews yet",
-    firstBody: "A review arrives when a shopper writes one on a product or your store. You can also add real reviews your customers left you on other sites.",
+    firstBody: "Shoppers write them on a product or your store. You can also add real reviews from other sites.",
     emptyPending: "No reviews are waiting for you",
-    emptyPendingBody: "A new review lands here first, and shows in your store once you approve it.",
     emptyApproved: "No review shows in your store yet",
     emptyRejected: "No hidden reviews",
     seeAll: "See all reviews",
@@ -104,9 +103,8 @@ const STRINGS = {
     colAge: "كُتب",
     colAction: "الخطوة التالية",
     firstTitle: "لا توجد تقييمات بعد",
-    firstBody: "يصل التقييم عندما يكتبه عميل على منتج أو على متجرك. ويمكنك أيضًا إضافة تقييمات حقيقية تركها لك عملاؤك على مواقع أخرى.",
+    firstBody: "يكتبها العملاء على منتج أو على متجرك. ويمكنك أيضًا إضافة تقييمات حقيقية من مواقع أخرى.",
     emptyPending: "لا توجد تقييمات تنتظر موافقتك",
-    emptyPendingBody: "أي تقييم جديد يصل هنا أولًا، ويظهر في متجرك بعد موافقتك عليه.",
     emptyApproved: "لا يظهر أي تقييم في متجرك بعد",
     emptyRejected: "لا توجد تقييمات مخفية",
     seeAll: "عرض كل التقييمات",
@@ -395,7 +393,6 @@ function ReviewsScreen() {
       icon={<IconReviews aria-hidden />}
       tone="success"
       title={t.emptyPending}
-      description={t.emptyPendingBody}
       action={
         <Button variant="outline" className="rounded-full px-5" onClick={() => selectTab("all")}>
           {t.seeAll}

@@ -49,7 +49,7 @@ const STRINGS = {
     move: "Move",
     moveOrder: "Move order {number} to another stage",
     moveTitle: "Move order {number} to…",
-    moveHint: "Pick the stage it goes to. If a move isn't allowed, we'll tell you why.",
+    moveHint: "Pick the stage it goes to.",
     moveGroup: "Stages",
     moved: "{order} moved to “{stage}”.",
     menuLabel: "Actions for order {number}",
@@ -64,9 +64,8 @@ const STRINGS = {
     copyFailed: "We couldn't copy that. Try again.",
     openOrder: "Open order {number}",
     emptyTitle: "No orders on the board",
-    emptyBody: "Orders waiting for confirmation, shipping or delivery show up here, each in its stage.",
+    emptyBody: "Orders waiting for confirmation, shipping or delivery show up here.",
     emptyNoneTitle: "No orders yet",
-    emptyNoneBody: "The board fills up as orders come in: each one in its stage, from confirmation to delivery.",
     newOrder: "New order",
     seeAll: "See all orders",
   },
@@ -84,7 +83,7 @@ const STRINGS = {
     move: "نقل",
     moveOrder: "نقل الطلب {number} إلى مرحلة أخرى",
     moveTitle: "نقل الطلب {number} إلى…",
-    moveHint: "اختر المرحلة التي ينتقل إليها. إذا لم تكن النقلة مسموحة فسنوضح السبب.",
+    moveHint: "اختر المرحلة التي ينتقل إليها.",
     moveGroup: "المراحل",
     moved: "تم نقل {order} إلى «{stage}».",
     menuLabel: "إجراءات الطلب {number}",
@@ -99,9 +98,8 @@ const STRINGS = {
     copyFailed: "تعذّر النسخ. حاول مرة أخرى.",
     openOrder: "فتح الطلب {number}",
     emptyTitle: "لا توجد طلبات على اللوحة",
-    emptyBody: "الطلبات التي تنتظر التأكيد أو الشحن أو التوصيل تظهر هنا، كل طلب في مرحلته.",
+    emptyBody: "الطلبات التي تنتظر التأكيد أو الشحن أو التوصيل تظهر هنا.",
     emptyNoneTitle: "لا توجد طلبات بعد",
-    emptyNoneBody: "عند وصول الطلبات ستجدها هنا، كل طلب في مرحلته من التأكيد حتى التسليم.",
     newOrder: "طلب جديد",
     seeAll: "عرض كل الطلبات",
   },
@@ -555,7 +553,7 @@ export function OrderBoardPage() {
           <EmptyState
             icon={<IconColumns aria-hidden />}
             title={counts.data?.total === 0 ? t.emptyNoneTitle : t.emptyTitle}
-            description={counts.data?.total === 0 ? t.emptyNoneBody : t.emptyBody}
+            description={counts.data?.total === 0 ? undefined : t.emptyBody}
             action={
               counts.data?.total === 0 ? (
                 <Button asChild className={pill}>

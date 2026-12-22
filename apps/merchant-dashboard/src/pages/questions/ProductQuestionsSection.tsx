@@ -59,7 +59,7 @@ export function ProductQuestionsSection({ productId }: { productId: string }) {
           context="product"
           compact
           label={t.productTitle}
-          empty={<EmptyState icon={<IconQuestions aria-hidden />} title={t.productEmpty} description={t.productEmptyBody} className="py-8" />}
+          empty={<EmptyState icon={<IconQuestions aria-hidden />} title={t.productEmpty} className="py-8" />}
         />
       </ProductPageCard>
     );
@@ -93,7 +93,7 @@ export function ProductQuestionsSection({ productId }: { productId: string }) {
           context="product"
           compact
           label={t.productTitle}
-          empty={<EmptyState icon={<IconQuestions aria-hidden />} title={t.productEmpty} description={t.productEmptyBody} className="py-8" />}
+          empty={<EmptyState icon={<IconQuestions aria-hidden />} title={t.productEmpty} className="py-8" />}
         />
       </div>
     </section>

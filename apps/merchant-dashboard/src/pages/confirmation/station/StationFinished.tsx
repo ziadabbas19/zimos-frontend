@@ -64,9 +64,7 @@ export function StationFinished({
       ? confirmed > 0
         ? fmt(t.doneConfirmed, { orders: countOf("order", confirmed) })
         : fmt(t.doneLogged, { calls: countOf("call", done) })
-      : notEmpty
-        ? undefined
-        : q.answerNone;
+      : undefined;
 
   return (
     <EmptyState

@@ -13,7 +13,7 @@ const STRINGS = {
   en: {
     title: "Export accepted orders",
     description:
-      "Accepted orders: cash-on-delivery orders once confirmed, online orders once paid. Cancelled orders are left out. The columns are always the same, ready for your accountant or a sheet.",
+      "Accepted orders: cash-on-delivery orders once confirmed, online orders once paid. Cancelled orders are left out. The columns are always the same.",
     columns:
       "Order number, date, customer, phone, address, products with quantities, options and prices, delivery, discount, total, currency, payment method, payment state.",
     from: "From",
@@ -35,7 +35,7 @@ const STRINGS = {
   ar: {
     title: "تصدير الطلبات المؤكدة",
     description:
-      "الطلبات المؤكدة: طلبات الدفع عند الاستلام بعد تأكيدها، والطلبات المدفوعة أونلاين بعد الدفع. الطلبات الملغاة لا تدخل. الأعمدة ثابتة دائمًا، جاهزة للمحاسب أو لجدول بيانات.",
+      "الطلبات المؤكدة: طلبات الدفع عند الاستلام بعد تأكيدها، والطلبات المدفوعة أونلاين بعد الدفع. الطلبات الملغاة لا تدخل. الأعمدة ثابتة دائمًا.",
     columns:
       "رقم الطلب، التاريخ، العميل، الموبايل، العنوان، المنتجات بالكميات والإضافات والأسعار، الشحن، الخصم، الإجمالي، العملة، طريقة الدفع، حالة الدفع.",
     from: "من",

@@ -30,11 +30,9 @@ import { useOrderLabels } from "@/pages/orders/orderLabels";
 
 const STRINGS = {
   en: {
-    welcome: "Welcome back",
-    welcomeNamed: "Welcome back, {name}",
-    subtitle: "The last 30 days, compared to the 30 before.",
+    home: "Home",
     loadError: "Couldn't load your store stats right now.",
-    empty: "No orders yet — once your first order comes in, your stats will show up here.",
+    empty: "No orders yet.",
     totalOrders: "Total orders",
     totalRevenue: "Total revenue",
     awaitingConfirmation: "Awaiting confirmation",
@@ -69,11 +67,9 @@ const STRINGS = {
     customersDesc: "See who's buying and manage their details.",
   },
   ar: {
-    welcome: "مرحبًا بعودتك",
-    welcomeNamed: "مرحبًا بعودتك، {name}",
-    subtitle: "آخر 30 يومًا، مقارنةً بالثلاثين يومًا التي قبلها.",
+    home: "الرئيسية",
     loadError: "تعذّر تحميل إحصائيات متجرك الآن.",
-    empty: "لا توجد طلبات بعد — ستظهر إحصائياتك هنا بمجرد وصول أول طلب.",
+    empty: "لا توجد طلبات بعد.",
     totalOrders: "إجمالي الطلبات",
     totalRevenue: "إجمالي الإيرادات",
     awaitingConfirmation: "بانتظار التأكيد",
@@ -200,7 +196,7 @@ export function DashboardHomePage() {
       {/* Device notifications in one press (VITE_PUSH_ENABLED); here only, never on other pages. */}
       <PushPrompt className="mb-6" />
       <h1 className="font-display text-2xl font-medium text-ink">
-        {currentWorkspace ? fmt(t.welcomeNamed, { name: currentWorkspace.name }) : t.welcome}
+        {currentWorkspace?.name ?? t.home}
       </h1>
       {/* A store with no orders yet has steps to take before work that waits or numbers to read. */}
       {starting && <SetupGuideCard className="mt-4" />}

@@ -13,6 +13,7 @@ import {
   cn,
 } from "@store-builder/ui";
 import { PageHeader } from "@/components/PageHeader";
+import { HelpMark } from "@/components/HelpMark";
 import { useRowName } from "./board/boardWords";
 import { useMediumName } from "./mediumName";
 import { DataState } from "@/components/DataState";
@@ -63,7 +64,7 @@ const STRINGS = {
     sessionsCount: "{n} sessions",
     ordersCount: "{n} orders",
     noSessions: "No sessions in this period",
-    noSessionsDesc: "Share the funnel link — the numbers start with the first visitor.",
+    noSessionsDesc: "Share the funnel link.",
   },
   ar: {
     back: "مسارات البيع",
@@ -100,7 +101,7 @@ const STRINGS = {
     sessionsCount: "{n} جلسة",
     ordersCount: "{n} طلب",
     noSessions: "لا توجد جلسات في هذه الفترة",
-    noSessionsDesc: "شارك رابط المسار — تبدأ الأرقام بالظهور مع أول زائر.",
+    noSessionsDesc: "شارك رابط المسار.",
   },
 } satisfies Messages;
 
@@ -124,8 +125,10 @@ function Tile({ label, hint, value }: { label: string; hint?: string; value: Rea
 function Panel({ title, description, children, className }: { title: string; description?: string; children: ReactNode; className?: string }) {
   return (
     <Card className={cn("min-w-0 gap-0 p-4", className)}>
-      <h2 className="text-sm font-semibold text-ink">{title}</h2>
-      {description && <p className="mb-3 text-xs text-ink-soft">{description}</p>}
+      <div className="mb-3 flex items-center gap-1.5">
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
+        {description && <HelpMark>{description}</HelpMark>}
+      </div>
       {children}
     </Card>
   );
