@@ -9,6 +9,9 @@ import { useRiskLevelLabel, useRiskReasonLabel, type OrderRiskFields } from "@/p
 import { dialablePhone, orderPlace } from "@/pages/home/today/OrderQuickLook";
 import { useOrderLabels } from "../orderLabels";
 
+/** The stages where a merchant can still stop an order: a risk chip is something to act on only here. */
+const BEFORE_SHIPPING: ReadonlySet<string> = new Set(["awaiting_payment", "pending_confirmation", "needs_follow_up", "ready_to_ship"]);
+
 const STRINGS = {
   en: {
     noName: "Customer without a name",
@@ -128,13 +131,18 @@ export function useOrderRowViews(orders: readonly Order[]): OrderRowView[] {
             title: order.riskFlags.map((flag) => labels.riskFlag(flag)).join(" · "),
           });
         }
-        // As pages/fraud/RiskBadge.tsx: low risk says nothing in a list; poor data is said at any level.
+        // As pages/fraud/RiskBadge.tsx: low risk says nothing in a list. Risk is a question
+        // before the parcel leaves (call, confirm, or cancel); on an order already on its
+        // way or ended, it is history, and the row keeps quiet about it (the order page
+        // still has it). Poor data rides in the risk chip's hover when both are there: one chip.
         const level = risk.riskLevel;
+        const beforeShipping = !order.stage || BEFORE_SHIPPING.has(order.stage);
+        const poorData = (level === "low" || level === "moderate" || level === "high") && risk.dataQuality === "low";
         const reasons = (risk.riskReasons ?? []).map(riskReasonLabel).join(" · ") || undefined;
-        if (level === "high" || level === "moderate") {
-          flags.push({ id: "risk", tone: level === "high" ? "danger" : "attention", label: riskLevelLabel(level), title: reasons });
-        }
-        if ((level === "low" || level === "moderate" || level === "high") && risk.dataQuality === "low") {
+        if (beforeShipping && (level === "high" || level === "moderate")) {
+          const title = [reasons, poorData ? t.poorData : undefined].filter(Boolean).join(" · ") || undefined;
+          flags.push({ id: "risk", tone: level === "high" ? "danger" : "attention", label: riskLevelLabel(level), title });
+        } else if (beforeShipping && poorData) {
           flags.push({ id: "data", tone: "attention", label: t.poorData, title: reasons });
         }
         if (meta.isTest) flags.push({ id: "test", tone: "attention", label: t.test });
