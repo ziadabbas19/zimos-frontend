@@ -20,7 +20,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useT, fmt, useCommon, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
-import { FilterChoice, FilterGroup, FilterSheet, ListSkeleton, ListToolbar } from "@/components/list";
+import { FilterChoice, FilterGroup, FilterSheet, ListSheet, ListSkeleton, ListToolbar } from "@/components/list";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
 import { TextField } from "@/components/Field";
@@ -259,20 +259,6 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
         <KpiCard label={t.kpiConsent} value={formatCount(list.data?.consenting ?? null)} icon={<MailCheck aria-hidden />} />
       </div>
 
-      <ListToolbar
-        search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: common.search }}
-        filters={{ count: filterCount, onOpen: () => setFiltersOpen(true) }}
-      >
-        <Button variant="outline" className="h-11" disabled={exporting} onClick={() => void exportCsv()}>
-          <Download className="size-4" aria-hidden />
-          {exporting ? t.exporting : common.exportCsv}
-        </Button>
-        <Button className="h-11" onClick={() => setAdding(true)}>
-          <UserPlus className="size-4" aria-hidden />
-          {t.add}
-        </Button>
-      </ListToolbar>
-
       <FilterSheet
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
@@ -318,29 +304,50 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
         </FilterGroup>
       </FilterSheet>
 
-      <DataState skeleton={<ListSkeleton />} loading={list.loading} error={list.error} onRetry={() => void list.refresh()}>
-        <Card className="p-0">
-          <DataTable
-            columns={columns}
-            rows={contacts}
-            rowKey={(contact) => contact.id}
-            minWidth="56rem"
-            empty={
-              filtered ? (
-                <EmptyState title={t.emptyFiltered} />
-              ) : (
-                <EmptyState
-                  icon={<Users className="size-6" aria-hidden />}
-                  title={t.emptyTitle}
-                  description={t.emptyDescription}
-                  action={<Button onClick={() => setAdding(true)}>{t.add}</Button>}
-                />
-              )
-            }
-          />
-        </Card>
-        <LoadMore hasMore={Boolean(list.data?.nextCursor)} loading={loadingMore} onClick={() => void loadMore()} />
-      </DataState>
+      {/* The search and its rows in one card, as on every list. */}
+      <ListSheet
+        tools={
+          <ListToolbar
+            search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: common.search }}
+            filters={{ count: filterCount, onOpen: () => setFiltersOpen(true) }}
+          >
+            <Button variant="outline" className="h-11" disabled={exporting} onClick={() => void exportCsv()}>
+              <Download className="size-4" aria-hidden />
+              {exporting ? t.exporting : common.exportCsv}
+            </Button>
+            <Button className="h-11" onClick={() => setAdding(true)}>
+              <UserPlus className="size-4" aria-hidden />
+              {t.add}
+            </Button>
+          </ListToolbar>
+        }
+      >
+        <DataState skeleton={<ListSkeleton />} loading={list.loading} error={list.error} onRetry={() => void list.refresh()}>
+          <Card className="p-0">
+            <DataTable
+              columns={columns}
+              rows={contacts}
+              rowKey={(contact) => contact.id}
+              minWidth="56rem"
+              empty={
+                filtered ? (
+                  <EmptyState title={t.emptyFiltered} />
+                ) : (
+                  <EmptyState
+                    icon={<Users className="size-6" aria-hidden />}
+                    title={t.emptyTitle}
+                    description={t.emptyDescription}
+                    action={<Button onClick={() => setAdding(true)}>{t.add}</Button>}
+                  />
+                )
+              }
+            />
+          </Card>
+          <div className="pb-3 empty:hidden">
+            <LoadMore hasMore={Boolean(list.data?.nextCursor)} loading={loadingMore} onClick={() => void loadMore()} />
+          </div>
+        </DataState>
+      </ListSheet>
 
       <AddContactModal
         open={adding}
