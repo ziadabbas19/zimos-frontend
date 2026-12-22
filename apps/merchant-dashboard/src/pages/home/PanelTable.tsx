@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@store-builder/ui";
 import { BoardEmpty } from "@/components/board";
-import { TABLE_HEAD } from "@/components/tableHead";
 import { ViewLink } from "@/components/ViewLink";
 
 export interface PanelRow {
@@ -23,9 +22,9 @@ export function PanelTable({ caption, head, rows, empty }: { caption: string; he
     <table className="w-full text-sm">
       <caption className="sr-only">{caption}</caption>
       <thead>
-        <tr className={TABLE_HEAD}>
+        <tr className="border-y border-line bg-paper-sunken/50 text-xs text-ink-soft">
           {head.map((name, i) => (
-            <th key={name} scope="col" className={cn("px-2 first:ps-4 last:pe-4", i === 0 ? "text-start" : "text-end")}>
+            <th key={name} scope="col" className={cn("px-2 py-2 font-medium whitespace-nowrap first:ps-4 last:pe-4", i === 0 ? "text-start" : "text-end")}>
               {name}
             </th>
           ))}

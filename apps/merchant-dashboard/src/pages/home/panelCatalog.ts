@@ -1,3 +1,17 @@
+import {
+  IconAnnounce,
+  IconClock,
+  IconDevices,
+  IconFilter,
+  IconFunnels,
+  IconLostOrders,
+  IconOffers,
+  IconOrders,
+  IconPacked,
+  IconPlace,
+  IconProducts,
+  type IconComponent,
+} from "@/components/icons";
 import type { Locale } from "@/i18n/LocaleContext";
 
 /**
@@ -20,23 +34,24 @@ export type PanelId =
 
 export interface PanelEntry {
   id: PanelId;
+  icon: IconComponent;
   title: Record<Locale, string>;
   /** The page with all of it. */
   to: string;
 }
 
 export const PANEL_CATALOG: PanelEntry[] = [
-  { id: "recent_orders", title: { en: "Recent orders", ar: "أحدث الطلبات" }, to: "/orders" },
-  { id: "open_orders", title: { en: "Orders still open", ar: "الطلبات المفتوحة الآن" }, to: "/orders" },
-  { id: "order_outcomes", title: { en: "How orders ended", ar: "ما انتهت إليه الطلبات" }, to: "/orders" },
-  { id: "lost_orders", title: { en: "Lost orders", ar: "الطلبات الضائعة" }, to: "/abandoned-carts" },
-  { id: "top_products", title: { en: "Top products", ar: "المنتجات الأكثر مبيعًا" }, to: "/catalog" },
-  { id: "sources", title: { en: "Top traffic sources", ar: "أهم مصادر الزيارات" }, to: "/analytics/attribution" },
-  { id: "governorates", title: { en: "Top governorates", ar: "أكثر المحافظات شراءً" }, to: "/analytics" },
-  { id: "conversion", title: { en: "Conversion funnel", ar: "قمع التحويل" }, to: "/analytics/web" },
-  { id: "offers", title: { en: "Offers and upsells", ar: "العروض والبيع الإضافي" }, to: "/offers" },
-  { id: "funnels", title: { en: "Top funnels", ar: "أفضل مسارات البيع" }, to: "/funnels" },
-  { id: "devices", title: { en: "Devices", ar: "الأجهزة" }, to: "/analytics/web" },
+  { id: "recent_orders", icon: IconOrders, title: { en: "Recent orders", ar: "أحدث الطلبات" }, to: "/orders" },
+  { id: "open_orders", icon: IconClock, title: { en: "Orders still open", ar: "الطلبات المفتوحة الآن" }, to: "/orders" },
+  { id: "order_outcomes", icon: IconPacked, title: { en: "How orders ended", ar: "ما انتهت إليه الطلبات" }, to: "/orders" },
+  { id: "lost_orders", icon: IconLostOrders, title: { en: "Lost orders", ar: "الطلبات الضائعة" }, to: "/abandoned-carts" },
+  { id: "top_products", icon: IconProducts, title: { en: "Top products", ar: "المنتجات الأكثر مبيعًا" }, to: "/catalog" },
+  { id: "sources", icon: IconAnnounce, title: { en: "Top traffic sources", ar: "أهم مصادر الزيارات" }, to: "/analytics/attribution" },
+  { id: "governorates", icon: IconPlace, title: { en: "Top governorates", ar: "أكثر المحافظات شراءً" }, to: "/analytics" },
+  { id: "conversion", icon: IconFilter, title: { en: "Conversion funnel", ar: "قمع التحويل" }, to: "/analytics/web" },
+  { id: "offers", icon: IconOffers, title: { en: "Offers and upsells", ar: "العروض والبيع الإضافي" }, to: "/offers" },
+  { id: "funnels", icon: IconFunnels, title: { en: "Top funnels", ar: "أفضل مسارات البيع" }, to: "/funnels" },
+  { id: "devices", icon: IconDevices, title: { en: "Devices", ar: "الأجهزة" }, to: "/analytics/web" },
 ];
 
 /** What a member who never chose sees: the server's default, for the moment before its answer is in. */

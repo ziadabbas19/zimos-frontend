@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { cn } from "@store-builder/ui";
+import { Card, cn } from "@store-builder/ui";
 import {
   funnelsList,
   insightsGetOverview,
@@ -13,8 +13,20 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMinorMoney, formatPercentValue } from "@/lib/format";
 import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
 import { formatCompactMoney } from "@/lib/reportRange";
-import { PeakCard, StatCard, type PeakMetric } from "@/components/board";
-import { IconCaretDown } from "@/components/icons";
+import { Change, PeakCard, StatCard, type PeakMetric } from "@/components/board";
+import {
+  IconCaretDown,
+  IconCash,
+  IconClick,
+  IconConfirm,
+  IconLostOrders,
+  IconOrders,
+  IconPacked,
+  IconPeople,
+  IconReceipt,
+  IconReports,
+  type IconComponent,
+} from "@/components/icons";
 import { DataState } from "@/components/DataState";
 import { RangeSwitch } from "@/components/RangeSwitch";
 import { Select } from "@/components/Select";
@@ -25,11 +37,11 @@ import { useT, type Messages } from "@/i18n/LocaleContext";
 const STRINGS = {
   en: {
     allStore: "Whole store",
+    rates: "Store performance",
     funnelFilter: "Store or funnel",
     currencyFilter: "Currency",
     allReports: "All reports",
     moreNumbers: "More numbers",
-    delivered: "Delivered orders",
     visits: "Visits",
     orders: "Orders",
     sales: "Total sales",
@@ -50,11 +62,11 @@ const STRINGS = {
   },
   ar: {
     allStore: "المتجر كله",
+    rates: "أداء المتجر",
     funnelFilter: "المتجر أو مسار البيع",
     currencyFilter: "العملة",
     allReports: "كل التقارير",
     moreNumbers: "أرقام أكثر",
-    delivered: "طلبات مسلَّمة",
     visits: "الزيارات",
     orders: "الطلبات",
     sales: "إجمالي المبيعات",
@@ -86,18 +98,12 @@ interface Tile {
   inverse?: boolean;
 }
 
-/**
- * What says how the store is doing whatever it sells, beside the chart. The
- * sales are not among them: the chart opens on them, and the same figure twice
- * side by side reads as a mistake. What makes the sales comes first.
- */
-const KEY_TILES: Tile[] = [
-  { key: "orders", kind: "count", spark: "orders", to: "/orders" },
-  { key: "averageOrderValue", kind: "money" },
-  { key: "visits", kind: "count", spark: "visits", to: "/analytics/web" },
-  { key: "conversionRate", kind: "rate", to: "/analytics/web" },
-  { key: "confirmationRate", kind: "rate", to: "/confirmation-queue" },
-  { key: "deliveryRate", kind: "rate" },
+/** How well the period's numbers were made, whatever the store sells: beside the chart, which has the numbers themselves. */
+const RATES: (Tile & { icon: IconComponent })[] = [
+  { key: "averageOrderValue", kind: "money", icon: IconReceipt },
+  { key: "conversionRate", kind: "rate", icon: IconClick, to: "/analytics/web" },
+  { key: "confirmationRate", kind: "rate", icon: IconConfirm, to: "/confirmation-queue" },
+  { key: "deliveryRate", kind: "rate", icon: IconPacked },
 ];
 
 /** The rest, one press away. */
@@ -114,13 +120,12 @@ const MORE_TILES: Tile[] = [
   { key: "leads", kind: "count", spark: "leads" },
 ];
 
-/** The metrics the large card can draw: the ones with a value for every day. */
-const PEAKS: { key: Exclude<keyof InsightsDay, "date">; kind: Kind; metric?: InsightsMetricKey; to?: string; inverse?: boolean }[] = [
-  { key: "sales", kind: "money", metric: "sales", to: "/analytics" },
-  { key: "orders", kind: "count", metric: "orders", to: "/orders" },
-  { key: "delivered", kind: "count" },
-  { key: "visits", kind: "count", metric: "visits", to: "/analytics/web" },
-  { key: "lost", kind: "count", metric: "lostOrders", to: "/abandoned-carts", inverse: true },
+/** The numbers over the chart: the ones with a value for every day, so each can be drawn. */
+const PEAKS: { key: "sales" | "orders" | "visits" | "lost"; kind: Kind; metric: InsightsMetricKey; icon: IconComponent; to: string; inverse?: boolean }[] = [
+  { key: "sales", kind: "money", metric: "sales", icon: IconCash, to: "/analytics" },
+  { key: "orders", kind: "count", metric: "orders", icon: IconOrders, to: "/orders" },
+  { key: "visits", kind: "count", metric: "visits", icon: IconPeople, to: "/analytics/web" },
+  { key: "lost", kind: "count", metric: "lostOrders", icon: IconLostOrders, to: "/abandoned-carts", inverse: true },
 ];
 
 const changeOf = (value: number | null, previous: number | null) =>
@@ -174,43 +179,47 @@ export function useStorePeriod(enabled: boolean) {
 
 export type StorePeriod = ReturnType<typeof useStorePeriod>;
 
-/** What the page opens with: the period's chart, and the numbers that matter most against the period before. */
-export function StoreChart({ period }: { period: StorePeriod }) {
+/** The period and the store or funnel it is read for, beside the page's title. */
+export function PeriodControls({ period }: { period: StorePeriod }) {
   const t = useT(STRINGS);
-  const { range, setRange, funnelId, setFunnelId, funnels, overview, before } = period;
-  const data = overview.data;
-
+  const { range, setRange, funnelId, setFunnelId, funnels } = period;
   return (
-    <div className="min-w-0">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <RangeSwitch value={range} onChange={setRange} />
-        {funnels.length > 0 && (
-          <Select
-            aria-label={t.funnelFilter}
-            value={funnelId}
-            onChange={(e) => setFunnelId(e.target.value)}
-            className="h-9 w-auto max-w-[14rem] font-medium"
-          >
-            <option value="">{t.allStore}</option>
-            {funnels.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </Select>
-        )}
-        <ViewLink
-          to="/analytics"
-          className="ms-auto rounded text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:py-3"
+    <div className="flex flex-wrap items-center gap-2">
+      <RangeSwitch value={range} onChange={setRange} compare={false} />
+      {funnels.length > 0 && (
+        <Select
+          aria-label={t.funnelFilter}
+          value={funnelId}
+          onChange={(e) => setFunnelId(e.target.value)}
+          className="h-9 w-auto max-w-[14rem] font-medium"
         >
-          {t.allReports}
-        </ViewLink>
-      </div>
-
-      <DataState loading={!data && !overview.error} error={overview.error} onRetry={() => void overview.refresh()}>
-        {data && <ChartBody data={data} before={before} busy={overview.loading} />}
-      </DataState>
+          <option value="">{t.allStore}</option>
+          {funnels.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.name}
+            </option>
+          ))}
+        </Select>
+      )}
+      <ViewLink
+        to="/analytics"
+        className="inline-flex h-9 items-center gap-1.5 rounded-[0.5rem] border border-line bg-paper-raised px-3 text-sm font-medium text-ink hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:h-11"
+      >
+        <IconReports aria-hidden strokeWidth={1.75} className="size-4 text-ink-soft" />
+        {t.allReports}
+      </ViewLink>
     </div>
+  );
+}
+
+/** What the page opens with: the period's chart under its four numbers, and the rates that say how well they were made. */
+export function StoreChart({ period }: { period: StorePeriod }) {
+  const { overview, before } = period;
+  const data = overview.data;
+  return (
+    <DataState loading={!data && !overview.error} error={overview.error} onRetry={() => void overview.refresh()}>
+      {data && <ChartBody data={data} before={before} busy={overview.loading} />}
+    </DataState>
   );
 }
 
@@ -238,40 +247,82 @@ function Tiles({ list, data, before }: { list: Tile[]; data: InsightsOverview; b
 
 function ChartBody({ data, before, busy }: { data: InsightsOverview; before: InsightsDay[] | null; busy: boolean }) {
   const t = useT(STRINGS);
-  const peaks: PeakMetric[] = PEAKS.map(({ key, kind, metric, to, inverse }) => {
-    const known = metric && data.metrics[metric];
-    const total = (rows: InsightsDay[]) => rows.reduce((sum, day) => sum + day[key], 0);
-    return {
-      key,
-      label: key === "lost" ? t.lostOrders : t[key as "sales" | "orders" | "delivered" | "visits"],
-      value: known ? (known.value ?? 0) : total(data.series),
-      change: known ? changeOf(known.value, known.previous) : before ? changeOf(total(data.series), total(before)) : null,
-      inverted: inverse,
-      format: (value) => show(data, kind, value),
-      formatAxis: kind === "money" ? formatCompactMoney : undefined,
-      to,
-      points: data.series.map((day, index) => ({
-        label: formatAxisDate(day.date),
-        value: day[key],
-        previous: before?.[index]?.[key] ?? null,
-        previousLabel: before?.[index] ? formatAxisDate(before[index].date) : undefined,
-        partial: day.date === localDay(Date.now()),
-      })),
-    };
-  });
+  const today = localDay(Date.now());
+  const peaks: PeakMetric[] = PEAKS.map(({ key, kind, metric, icon, to, inverse }) => ({
+    key,
+    label: t[metric as "sales" | "orders" | "visits" | "lostOrders"],
+    icon,
+    value: data.metrics[metric].value ?? 0,
+    change: changeOf(data.metrics[metric].value, data.metrics[metric].previous),
+    inverted: inverse,
+    format: (value) => show(data, kind, value),
+    formatAxis: kind === "money" ? formatCompactMoney : undefined,
+    to,
+    points: data.series.map((day, index) => ({
+      label: formatAxisDate(day.date),
+      value: day[key],
+      previous: before?.[index]?.[key] ?? null,
+      previousLabel: before?.[index] ? formatAxisDate(before[index].date) : undefined,
+      partial: day.date === today,
+    })),
+  }));
 
   return (
-    <div className={cn("grid grid-cols-1 gap-4 transition-opacity xl:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]", busy && "opacity-60")}>
+    <div className={cn("grid grid-cols-1 gap-4 transition-opacity xl:grid-cols-[minmax(0,1fr)_19rem]", busy && "opacity-60")}>
       <PeakCard
+        tabs
         metrics={peaks}
         currentLabel={formatWindow(data.range.from, data.range.to)}
         previousLabel={data.previousRange ? formatWindow(data.previousRange.from, data.previousRange.to) : ""}
-        height={250}
+        height={260}
       />
-      <div className="grid auto-rows-fr grid-cols-2 gap-3">
-        <Tiles list={KEY_TILES} data={data} before={before} />
-      </div>
+      <Rates data={data} />
     </div>
+  );
+}
+
+function Rates({ data }: { data: InsightsOverview }) {
+  const t = useT(STRINGS);
+  return (
+    <Card data-slot="rates" className="board-card h-full min-w-0 gap-0 p-0">
+      <h2 className="border-b border-line px-4 py-3 text-[15px] leading-6 font-bold text-ink">{t.rates}</h2>
+      <ul className="grid flex-1 grid-cols-1 divide-y divide-line sm:max-xl:grid-cols-2 sm:max-xl:divide-y-0">
+        {RATES.map(({ key, kind, icon: Glyph, to }) => {
+          const { value, previous } = data.metrics[key];
+          const row = (
+            <>
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg border border-line text-ink-soft">
+                <Glyph strokeWidth={1.75} className="size-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] leading-5 text-ink-soft">{t[key as "averageOrderValue"]}</span>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <bdi className="text-lg leading-7 font-semibold tracking-tight text-ink tabular-nums">{show(data, kind, value)}</bdi>
+                  <Change pill percent={changeOf(value, previous)} />
+                </span>
+                {kind === "rate" && (
+                  <span aria-hidden className="mt-1.5 block h-1 rounded-full bg-primary/10">
+                    <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.max(0, value ?? 0))}%` }} />
+                  </span>
+                )}
+              </span>
+            </>
+          );
+          const shape = "flex h-full items-center gap-3 px-4 py-3";
+          return (
+            <li key={key}>
+              {to ? (
+                <ViewLink to={to} className={cn(shape, "transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none")}>
+                  {row}
+                </ViewLink>
+              ) : (
+                <div className={shape}>{row}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
 

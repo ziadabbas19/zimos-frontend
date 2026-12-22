@@ -16,7 +16,7 @@ import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { HomePanels, useHomePanelIds } from "@/pages/home/HomePanels";
 import { NeedsYou } from "@/pages/home/NeedsYou";
 import { PANEL_ROWS } from "@/pages/home/PanelBody";
-import { HOME_RANGE, StoreChart, StoreDetails, useStorePeriod } from "@/pages/home/StoreOverview";
+import { HOME_RANGE, PeriodControls, StoreChart, StoreDetails, useStorePeriod } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
 import { StoreHealth } from "@/pages/home/StoreHealth";
@@ -150,19 +150,20 @@ export function DashboardHomePage() {
     <div className="min-w-0 max-w-6xl">
       {/* Device notifications in one press (VITE_PUSH_ENABLED); here only, never on other pages. */}
       <PushPrompt className="mb-6" />
-      <h1 className="font-display text-2xl font-medium text-ink">
-        {currentWorkspace?.name ?? t.home}
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h1 className="font-display text-2xl font-medium text-ink">{currentWorkspace?.name ?? t.home}</h1>
+        {analytics && <PeriodControls period={period} />}
+      </div>
       {/* A store with no orders yet has steps to take before work that waits or numbers to read. */}
       {starting && <SetupGuideCard className="mt-4" />}
       {analytics && <StoreHealth className="mt-3" />}
       {analyticsAllowed && (status || analytics) && <div className="mt-4">{status ?? <StoreChart period={period} />}</div>}
-      <NeedsYou className="mt-6" />
+      <NeedsYou className="mt-4" />
       {analytics && !starting && <SoldOutSellers className="mt-3" />}
       {/* Orders whose customer details are hidden until the store renews or tops up. */}
       <LockedOrdersBanner className="mt-6" />
-      {analytics && !starting && <Today className="mt-6" />}
-      {analytics && <HomePanels period={period} recent={recent.loading ? undefined : recent.data} className="mt-6" />}
+      {analytics && !starting && <Today className="mt-4" />}
+      {analytics && <HomePanels period={period} recent={recent.loading ? undefined : recent.data} className="mt-4" />}
       <QuickActions awaiting={queue.data ?? null} />
 
       <div className="mt-6">
