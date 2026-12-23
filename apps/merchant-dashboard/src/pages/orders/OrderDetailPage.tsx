@@ -30,7 +30,7 @@ import { EditItemsButton } from "./components/EditItemsDialog";
 import { FulfillButton } from "./components/FulfillAndRefundLines";
 import { OrderTagsCard } from "./components/OrderTagsCard";
 import { OrderMetaActions, OrderMetaBadges, OrderNeighborArrows, useMarkSeen } from "./components/OrderHeaderTools";
-import { STAGE_TONE, useOrderLabels } from "./orderLabels";
+import { STAGE_TONE, hasConfirmation, useOrderLabels } from "./orderLabels";
 import { OrderProtectionSection } from "@/pages/fraud/OrderProtectionSection";
 import { OrderAttributionSection } from "@/pages/marketing/OrderAttributionSection";
 import { CustomerHistoryBadge, OrderSessionCard, useLastActionText, useOrderSessionDetails } from "./components/OrderSessionDetails";
@@ -106,11 +106,13 @@ export function OrderDetailPage() {
         {data && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge
-                label={t.confirmation}
-                value={data.confirmationState}
-                text={labels.confirmation(data.confirmationState)}
-              />
+              {hasConfirmation(data) && (
+                <StatusBadge
+                  label={t.confirmation}
+                  value={data.confirmationState}
+                  text={labels.confirmation(data.confirmationState)}
+                />
+              )}
               <StatusBadge label={t.payment} value={data.financialState} text={labels.financial(data.financialState)} />
               <StatusBadge
                 label={t.fulfillment}

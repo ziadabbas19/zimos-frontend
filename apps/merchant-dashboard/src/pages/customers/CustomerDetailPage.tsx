@@ -33,6 +33,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { useT, fmt, useCommon, type Messages } from "@/i18n/LocaleContext";
 import { ContactInsights } from "./ContactInsights";
 import { formValue } from "@/components/OrdersLock";
+import { hasConfirmation } from "@/pages/orders/orderLabels";
 
 const STRINGS = {
   en: {
@@ -288,7 +289,9 @@ function OrderHistorySection({ customer }: { customer: Customer }) {
                   <p className="text-xs text-ink-soft">{formatDate(order.createdAt)}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <StatusBadge label={t.confLabel} value={order.confirmationState} text={t[`conf_${order.confirmationState}`]} />
+                  {hasConfirmation(order) && (
+                    <StatusBadge label={t.confLabel} value={order.confirmationState} text={t[`conf_${order.confirmationState}`]} />
+                  )}
                   <StatusBadge label={t.shipLabel} value={order.fulfillmentState} text={t[`ful_${order.fulfillmentState}`]} />
                   <span className="text-sm font-medium text-ink">
                     {formatMoney(order.totalAmount, order.currency)}

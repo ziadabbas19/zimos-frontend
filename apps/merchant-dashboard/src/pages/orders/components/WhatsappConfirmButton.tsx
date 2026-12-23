@@ -8,6 +8,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { useOrderErrorMessage } from "../orderErrors";
+import { hasConfirmation } from "../orderLabels";
 
 const STRINGS = {
   en: {
@@ -41,7 +42,7 @@ export function WhatsappConfirmButton({ order, onChanged }: { order: Order; onCh
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState<string | null>(null);
 
-  if (order.cancelledAt || order.confirmationState === "confirmed" || order.confirmationState === "rejected") return null;
+  if (!hasConfirmation(order) || order.cancelledAt || order.confirmationState === "confirmed" || order.confirmationState === "rejected") return null;
 
   async function send() {
     setBusy(true);
