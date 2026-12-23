@@ -20,7 +20,8 @@ export interface PanelRow {
 
 /** A table of the Home page: names on one side, figures on the other, the last figure the one to read. */
 export function PanelTable({ caption, head, rows, empty }: { caption: string; head: string[]; rows: PanelRow[]; empty: string }) {
-  if (rows.length === 0) return <BoardEmpty>{empty}</BoardEmpty>;
+  // Home shows several tables at once: an empty one is a line, not a block.
+  if (rows.length === 0) return <BoardEmpty height={72}>{empty}</BoardEmpty>;
   return (
     <table className="w-full text-sm">
       <caption className="sr-only">{caption}</caption>
