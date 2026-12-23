@@ -3,6 +3,7 @@ import type {
   ConfirmationState,
   FinancialState,
   FulfillmentState,
+  Order,
   OrderStage,
   PaymentMethod,
   RiskFlag,
@@ -166,6 +167,15 @@ export const STAGE_TONE: Record<OrderStage, BadgeTone> = {
   returned: "danger",
   cancelled: "neutral",
 };
+
+/**
+ * Whether the confirmation call is part of this order's story: cash on
+ * delivery, a hand transfer, or an order somebody already answered for. One
+ * paid online or at the till waits for no call.
+ */
+export function hasConfirmation(order: Pick<Order, "paymentMethod" | "confirmationState" | "manualPayment">): boolean {
+  return order.paymentMethod === "cod" || Boolean(order.manualPayment) || order.confirmationState !== "pending";
+}
 
 function pick(t: Record<LabelKey, string>, prefix: string, value: string | null | undefined): string {
   if (!value) return "—";

@@ -13,7 +13,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useRowName } from "@/pages/analytics/board/boardWords";
 import { useMediumName } from "@/pages/analytics/mediumName";
-import { useOrderLabels } from "@/pages/orders/orderLabels";
+import { STAGE_TONE, useOrderLabels } from "@/pages/orders/orderLabels";
 import { OPEN_STAGES, OUTCOMES, outOfHundred, outcomesOf } from "./outcomes";
 import type { PanelId } from "./panelCatalog";
 import { PanelTable, type PanelRow } from "./PanelTable";
@@ -262,7 +262,12 @@ function RecentOrders({ title, recent }: PanelBodyProps) {
             </>
           ),
           cells: [
-            <StatusBadge key="status" value={order.confirmationState} text={labels.confirmation(order.confirmationState)} />,
+            // Where the order stands now, as the Orders page says it: a delivered one is not still "confirmed".
+            order.stage ? (
+              <StatusBadge key="status" value={order.stage} tone={STAGE_TONE[order.stage]} text={labels.stage(order.stage)} />
+            ) : (
+              <StatusBadge key="status" value={order.confirmationState} text={labels.confirmation(order.confirmationState)} />
+            ),
             <bdi key="total">{formatMoney(order.totalAmount, order.currency)}</bdi>,
           ],
           to: `/orders/${order.id}`,
