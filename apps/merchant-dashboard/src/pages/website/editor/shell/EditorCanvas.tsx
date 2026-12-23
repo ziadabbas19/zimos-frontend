@@ -57,6 +57,7 @@ export function EditorCanvas({
   onTextEdit,
   onCanvasKey,
   storePath = null,
+  pageKey = null,
   templateTools = false,
   onPickLogo,
 }: {
@@ -64,6 +65,8 @@ export function EditorCanvas({
   onPickLogo?: (part: "header" | "footer") => void;
   /** One of the store's own pages to show instead of the page (StorePageList.tsx). */
   storePath?: string | null;
+  /** The page the tree is (StorefrontPreview `pageKey`). */
+  pageKey?: string | null;
   /** An imported template's tools on the page (StorefrontPreview PreviewCanvas `templateTools`). */
   templateTools?: boolean;
   workspaceId: string;
@@ -109,6 +112,7 @@ export function EditorCanvas({
     <StorefrontPreview
       className="bg-transparent"
       storePath={storePath}
+      pageKey={pageKey}
       workspaceId={workspaceId}
       tree={tree}
       labels={{

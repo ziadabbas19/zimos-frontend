@@ -188,6 +188,9 @@ function fitFrame(device: PreviewDevice, stage: { width: number; height: number 
 /** The canvas's words this component supplies itself when the editor passes none. */
 const CANVAS_STRINGS = {
   en: {
+    failed: "The preview didn't open",
+    failedKept: "The preview didn't update",
+    retry: "Try again",
     addSection: "Add a section",
     duplicate: "Duplicate section",
     hide: "Hide section",
@@ -198,6 +201,9 @@ const CANVAS_STRINGS = {
     font: "Font",
   },
   ar: {
+    failed: "تعذر فتح المعاينة",
+    failedKept: "تعذر تحديث المعاينة",
+    retry: "حاول مرة أخرى",
     addSection: "إضافة قسم",
     duplicate: "تكرار القسم",
     hide: "إخفاء القسم",
@@ -208,6 +214,10 @@ const CANVAS_STRINGS = {
     font: "الخط",
   },
 };
+
+/** How long a render may take to arrive, and then to say it is ready, before the preview says it failed. */
+const RENDER_WAIT_MS = 30_000;
+const READY_WAIT_MS = 10_000;
 
 const ALL_SECTION_ACTIONS: SectionAction[] = ["up", "down", "duplicate", "hide", "delete"];
 
@@ -265,6 +275,7 @@ export function StorefrontPreview({
   canvas,
   theme = null,
   storePath = null,
+  pageKey = null,
   colorMode: controlledMode,
   onColorModeChange,
   onSelectElement,
@@ -294,6 +305,8 @@ export function StorefrontPreview({
    * the unsaved look (storefront lib/editorView.ts). Null shows the tree.
    */
   storePath?: string | null;
+  /** Which page the tree is. Given, each page keeps its own place in the scroll; another one opens at its top. */
+  pageKey?: string | null;
   /**
    * The preview's own light/dark mode, separate from the dashboard's. Null
    * (or leaving it out) shows the page in whatever mode it opens in — the
@@ -339,6 +352,10 @@ export function StorefrontPreview({
   const lastPosted = useRef<string | null>(null);
   const lastSessionCheck = useRef(0);
   const [token] = useState(() => crypto.randomUUID());
+  // The frame's page remembers its scroll by the token, so each page shown gets one of its own.
+  const tokens = useRef(new Map<string, string>());
+  const viewRef = useRef("");
+  viewRef.current = storePath ? `store:${storePath}` : (pageKey ?? "");
   const [ownDevice, setOwnDevice] = useState<PreviewDevice>(defaultDevice);
   const device = controlledDevice ?? ownDevice;
   const pickDevice = (next: PreviewDevice) => {
@@ -348,6 +365,13 @@ export function StorefrontPreview({
   // The canvas's X-ray: every section, row, column and element outlined (item 95).
   const [xray, setXray] = useState(false);
   const [loading, setLoading] = useState(true);
+  /** The last render never arrived, or what arrived is not the page (the storefront's error page). */
+  const [failed, setFailed] = useState(false);
+  /** A page of the store has shown at least once. */
+  const [everShown, setEverShown] = useState(false);
+  const watch = useRef<number | undefined>(undefined);
+  /** Per frame: its page said it is ready. */
+  const readyFrames = useRef<[boolean, boolean]>([false, false]);
   const [visible, setVisible] = useState<0 | 1>(0);
   const visibleRef = useRef<0 | 1>(0);
   /** The frame a render is loading into, until it has loaded. */
@@ -422,6 +446,14 @@ export function StorefrontPreview({
   const post = useCallback(async (treeJson: string) => {
     const form = formRef.current;
     if (!form) return;
+    // Counted from here, so a call below that hangs is a failure too.
+    setLoading(true);
+    setFailed(false);
+    window.clearTimeout(watch.current);
+    watch.current = window.setTimeout(() => {
+      setLoading(false);
+      setFailed(true);
+    }, RENDER_WAIT_MS);
     // The storefront verifies the session with the access token; a cheap
     // authenticated call first lets the client refresh an expired one.
     if (Date.now() - lastSessionCheck.current > 60_000) {
@@ -443,6 +475,10 @@ export function StorefrontPreview({
     // That frame's page is on its way out: nothing can be patched into it until the new one is ready.
     posted.current[target] = treeJson;
     shown.current[target] = null;
+    readyFrames.current[target] = false;
+    const view = viewRef.current;
+    if (!tokens.current.has(view)) tokens.current.set(view, tokens.current.size === 0 ? token : crypto.randomUUID());
+    (form.elements.namedItem("token") as HTMLInputElement).value = tokens.current.get(view) ?? token;
     const theme = form.elements.namedItem("theme") as HTMLInputElement | null;
     if (theme) theme.value = themeRef.current;
     const shell = form.elements.namedItem("shell") as HTMLInputElement | null;
@@ -450,9 +486,9 @@ export function StorefrontPreview({
     const path = form.elements.namedItem("path") as HTMLInputElement | null;
     if (path) path.value = storePathRef.current;
     (form.elements.namedItem("colorMode") as HTMLInputElement).value = chosenRef.current ?? "";
-    setLoading(true);
     form.submit();
-  }, [baseName]);
+  }, [baseName, token]);
+  useEffect(() => () => window.clearTimeout(watch.current), []);
 
   // The store's own pages are drawn by the storefront from the look (storePath): another page, or a
   // change to the unsaved look while one shows, renders the frame again — a page at once, a look after a pause.
@@ -604,6 +640,18 @@ export function StorefrontPreview({
     visibleRef.current = index;
     setVisible(index);
     setLoading(false);
+    setFailed(false);
+    window.clearTimeout(watch.current);
+    // An editor's page says it is ready; an error page (cross-origin: it can't be read) says nothing.
+    if (!editing || !STOREFRONT_ORIGIN || readyFrames.current[index]) return;
+    watch.current = window.setTimeout(() => {
+      setFailed(true);
+      // The page that was showing before is still in the other frame: better than an error page.
+      const other = index === 0 ? 1 : 0;
+      if (!shown.current[other] || pendingRef.current !== null) return;
+      visibleRef.current = other;
+      setVisible(other);
+    }, READY_WAIT_MS);
   }
 
   // Editor → frame: the selection, section names and unsaved look, re-sent
@@ -804,6 +852,18 @@ export function StorefrontPreview({
           }
           if (message.colorMode) setFrameMode(message.colorMode);
           const index = source === frameA.current?.contentWindow ? 0 : 1;
+          readyFrames.current[index] = true;
+          setEverShown(true);
+          setFailed(false);
+          // Still on its way in: its load ends the wait.
+          if (pendingRef.current === null) {
+            window.clearTimeout(watch.current);
+            // It was given up on and the page before it put back: this one is newer.
+            if (visibleRef.current !== index) {
+              visibleRef.current = index;
+              setVisible(index);
+            }
+          }
           frameSections.current[index] = message.sectionIds;
           if (stateRef.current) source.postMessage(JSON.parse(stateRef.current), STOREFRONT_ORIGIN);
           // Its page shows the tree it was posted; anything typed while it was
@@ -1033,8 +1093,26 @@ export function StorefrontPreview({
         )}
       >
         {loading && (
-          <div className="pointer-events-none absolute inset-x-0 top-4 z-10 flex justify-center">
+          <div className={cn("pointer-events-none absolute inset-x-0 z-10 flex justify-center", editing && !everShown ? "inset-y-0 items-center" : "top-4")}>
             <ZLoader />
+          </div>
+        )}
+        {failed && (
+          <div
+            role="alert"
+            data-slot="preview-failed"
+            className={cn(
+              "absolute inset-x-0 z-10 flex justify-center p-4",
+              // Nothing of the store to keep in view: the error page behind is not for the merchant to read.
+              everShown ? "pointer-events-none top-0" : "inset-y-0 items-center bg-paper-sunken"
+            )}
+          >
+            <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-3 rounded-[1.25rem] bg-paper-raised py-2 ps-4 pe-2 text-sm font-medium text-ink shadow-[var(--shadow-raised)] ring-1 ring-line">
+              {everShown ? ownStrings.failedKept : ownStrings.failed}
+              <Button type="button" size="sm" variant="secondary" onClick={() => void post(serializedRef.current)}>
+                {ownStrings.retry}
+              </Button>
+            </div>
           </div>
         )}
         {fit ? (
@@ -1097,7 +1175,7 @@ export function StorefrontPreview({
       >
         <input type="hidden" name="tree" />
         <input type="hidden" name="accessToken" />
-        <input type="hidden" name="token" value={token} />
+        <input type="hidden" name="token" />
         <input type="hidden" name="colorMode" />
         {!editing && theme && <input type="hidden" name="theme" />}
         {editing && (
