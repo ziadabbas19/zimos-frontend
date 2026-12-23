@@ -261,7 +261,7 @@ function WebsiteEditor() {
   // What every font field falls back to: the unsaved Store look's fonts and the open page's own (lib/editorFonts).
   const editorFonts = useMemo(() => editorFontsValue(look.fonts, treeMeta.font, xsLook !== null), [look.fonts, treeMeta.font, xsLook]);
   // What the library draws its sections in: the store's template, colour and look as the editor has them now.
-  const libraryStore = useMemo(() => ({ look: xsLook, accent: accentOf(look) ?? undefined, theme: lookToPreview(look) }), [xsLook, look]);
+  const libraryStore = useMemo(() => ({ look: xsLook, accent: accentOf(look) ?? undefined, theme: lookToPreview(look), language: storeLanguage } as const), [xsLook, look, storeLanguage]);
   const inlineText = useMemo(() => inlineTextIds(sections), [sections]);
   // The words of each band with many (an imported template's), which a double-click edits where they stand.
   const deepText = useMemo(() => deepTextOf(sections), [sections]);
@@ -383,6 +383,7 @@ function WebsiteEditor() {
   const edits = useSectionEdits({
     doc,
     selectedSectionId,
+    storeLanguage,
     // A section an edit made or landed in. On a phone it is shown first; its
     // inspector stays one tap away on the bottom bar instead of covering it.
     onSelect: (sectionId, how) => selectSection(sectionId, { scroll: how.scroll, reveal: wide }),
@@ -397,7 +398,7 @@ function WebsiteEditor() {
   }
 
   function addBlock(preset: BlockPreset) {
-    edits.addPreset(preset, insertIndex ?? sections.length);
+    void edits.addPreset(preset, insertIndex ?? sections.length);
     setInsertIndex(null);
     setLibraryOpen(false);
   }

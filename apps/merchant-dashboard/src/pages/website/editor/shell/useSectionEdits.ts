@@ -2,10 +2,11 @@ import type { PageElement, PageSection } from "@store-builder/api-client";
 import { stepEdit, type CanvasEdit, type CanvasStep } from "@/lib/canvasDrag";
 import { useToast } from "@/components/Toast";
 import { fmt, useT } from "@/i18n/LocaleContext";
-import { createSection, insertSection, moveSection, sectionLabel, type BlockPreset } from "../blocks";
+import { insertSection, moveSection, sectionLabel, type BlockPreset } from "../blocks";
 import { applyCanvasEdit, nudgeElement } from "../canvasEdits";
 import { cloneElement, duplicateElement, duplicateSection, replaceDeepAddress, sectionHidden, setElementText, setSectionHidden } from "../canvasTools";
 import { useEditorLocale } from "../editorLocale";
+import { createStoreSection } from "../library/storeSection";
 import { SHELL_STRINGS } from "./shellStrings";
 import { setElementField } from "./treeTools";
 import type { EditorDocument } from "./useEditorDocument";
@@ -29,11 +30,14 @@ const CLIPBOARD_KEY = "zimos:editor-clipboard";
 export function useSectionEdits({
   doc,
   selectedSectionId,
+  storeLanguage,
   onSelect,
   onDeselect,
 }: {
   doc: EditorDocument;
   selectedSectionId: string | null;
+  /** What shoppers read the store in: the sample words of a new section are written in it. The editor's own language when not given. */
+  storeLanguage?: "ar" | "en";
   onSelect: (sectionId: string, how: { scroll: boolean }) => void;
   onDeselect: () => void;
 }) {
@@ -157,8 +161,8 @@ export function useSectionEdits({
   }
 
   /** Creates a section from `preset` and drops it at `index`, then selects and scrolls to it. */
-  function addPreset(preset: BlockPreset, index: number) {
-    const section = createSection(preset, locale);
+  async function addPreset(preset: BlockPreset, index: number) {
+    const section = await createStoreSection(preset, storeLanguage ?? locale);
     setSections((prev) => insertSection(prev, section, index));
     onSelect(section.id, { scroll: true });
   }

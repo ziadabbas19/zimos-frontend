@@ -72,6 +72,8 @@ export const CHROME_CSS = [
   '[data-zc="act"][data-grip][data-grabbing]{cursor:grabbing}',
   '[data-zc="rule"]{flex:none;width:1px;height:18px;margin-inline:2px;background:rgb(255 255 255/.2)}',
   '@media (pointer:coarse){[data-zc="bar"]{gap:8px}}',
+  // On a phone the bar takes the whole line: a name cut to a letter beside it says nothing, and the panel under it has it.
+  '@media (max-width:479px) and (pointer:coarse){[data-zc="chip"]:has(~[data-zc="bar"]){visibility:hidden}}',
 
   // Name chips.
   `[data-zc="chip"]{display:block;min-width:0;max-width:100%;height:24px;padding:0 10px;border-radius:9999px;background:${INK};color:#fff;font-weight:600;font-size:11px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 0 1px rgb(255 255 255/.16),0 2px 8px rgb(0 0 0/.2)}`,
