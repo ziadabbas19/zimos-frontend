@@ -4,6 +4,7 @@ import { IconCaretUpDown, IconCheck, IconPlus } from "@/components/icons";
 import { Popover } from "@/components/Popover";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useCommon, useT, type Messages } from "@/i18n/LocaleContext";
+import { storeLogoOf } from "@/lib/storeIcon";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { useGuardedLeave } from "@/lib/useUnsavedGuard";
 
@@ -34,6 +35,26 @@ const ITEM =
   "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-[0.625rem] px-2.5 text-start text-sm text-ink transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:min-h-11";
 /** The letter stays white on the brand tile. */
 const TILE = "zimos-store-tile flex shrink-0 items-center justify-center bg-primary font-semibold text-primary-foreground!";
+
+/**
+ * A store's tile: its logo on white when it has one (lib/storeIcon.ts), else
+ * its letter on the brand colour. A logo that fails to load falls back to the letter.
+ */
+function StoreTile({ name, logo, className }: { name: string; logo: string | null; className: string }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  if (logo && broken !== logo) {
+    return (
+      <span aria-hidden className={cn("flex shrink-0 items-center justify-center overflow-hidden bg-white ring-1 ring-line", className)}>
+        <img src={logo} alt="" className="size-full object-contain p-0.5" onError={() => setBroken(logo)} />
+      </span>
+    );
+  }
+  return (
+    <span aria-hidden className={cn(TILE, className)}>
+      {initialOf(name)}
+    </span>
+  );
+}
 
 interface StoreSwitcherProps {
   /** Called before the switcher leaves for another page (the phone menu closes itself). */
@@ -86,9 +107,11 @@ export function StoreSwitcher({ onNavigate, size = "md", className }: StoreSwitc
           large ? "h-14 gap-3 rounded-[1.25rem] bg-paper-sunken ps-2 pe-3.5" : "h-11 gap-2.5 rounded-[0.875rem] bg-paper ps-1.5 pe-2.5 ring-1 ring-line group-data-rail/menu:justify-center group-data-rail/menu:px-0"
         )}
       >
-        <span aria-hidden className={cn(TILE, large ? "size-10 rounded-[0.75rem] text-base" : "size-8 rounded-[0.625rem] text-sm")}>
-          {initialOf(name)}
-        </span>
+        <StoreTile
+          name={name}
+          logo={storeLogoOf(currentWorkspace)}
+          className={large ? "size-10 rounded-[0.75rem] text-base" : "size-8 rounded-[0.625rem] text-sm"}
+        />
         <span className={cn("min-w-0 flex-1 truncate font-semibold text-ink group-data-rail/menu:sr-only", large ? "text-[15px]" : "text-sm")}>{name}</span>
         <IconCaretUpDown className="size-4 shrink-0 text-ink-soft group-data-rail/menu:hidden" aria-hidden />
       </button>
@@ -121,9 +144,7 @@ export function StoreSwitcher({ onNavigate, size = "md", className }: StoreSwitc
                     }}
                     className={ITEM}
                   >
-                    <span aria-hidden className={cn(TILE, "size-6 rounded-[0.4375rem] text-[11px]")}>
-                      {initialOf(workspace.name)}
-                    </span>
+                    <StoreTile name={workspace.name} logo={storeLogoOf(workspace)} className="size-6 rounded-[0.4375rem] text-[11px]" />
                     <span className={cn("min-w-0 flex-1 truncate", isCurrent && "font-semibold")}>{workspace.name}</span>
                     {isCurrent && (
                       <>
