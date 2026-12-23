@@ -140,10 +140,10 @@ export function HtmlCodeField({ blockId, copyOf, onChange }: { blockId: string; 
     if (!same) timer.current = setTimeout(() => void send.current(), SAVE_AFTER_MS);
   };
 
-  if (status === "loading") return <p className="text-sm text-muted">{t.loading}</p>;
+  if (status === "loading") return <p className="text-sm text-ink-soft">{t.loading}</p>;
   if (status === "loadFailed") {
     return (
-      <div className="flex items-center gap-3 text-sm text-muted">
+      <div className="flex items-center gap-3 text-sm text-ink-soft">
         <span>{t.loadFailed}</span>
         <Button
           type="button"
@@ -196,7 +196,7 @@ export function HtmlCodeField({ blockId, copyOf, onChange }: { blockId: string; 
       </Field>
       {note && (
         <div className="flex items-center gap-3">
-          <span role="status" className={`text-xs ${status === "failed" ? "text-danger" : "text-muted"}`}>
+          <span role="status" className={`text-xs ${status === "failed" ? "text-danger" : "text-ink-soft"}`}>
             {note}
           </span>
           {status === "failed" && (
