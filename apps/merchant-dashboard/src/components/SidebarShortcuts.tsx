@@ -59,7 +59,7 @@ interface SidebarShortcutsProps {
 
 /**
  * Sidebar shortcuts (SPEC §18.6): the pages this member pinned, as the first
- * group of the menu, and the pin/unpin control for the page they are on.
+ * group of the menu once there is one, and the pin/unpin control for the page they are on.
  *
  * A pinned row is a way to a page, not the page's place in the menu: the row
  * in its own group is the one that lights up, so there is only ever one
@@ -94,31 +94,13 @@ export function SidebarShortcuts({ onNavigate, variant = "rail" }: SidebarShortc
     save(workspaceId, isPinned ? shortcuts.filter((to) => to !== current.to) : [...shortcuts, current.to]);
   }
 
-  // Nothing pinned and nothing to pin (the home page): take no space at all.
-  if (pinned.length === 0 && !canPin) return null;
+  // Nothing pinned: the group takes no space. The "Pin this page" line that sat
+  // under the store switcher on every page is gone (the merchant asked): pages
+  // already pinned keep their group, and its button pins or unpins the page open.
+  if (pinned.length === 0) return null;
 
   const PinIcon = isPinned ? IconUnpin : IconPin;
   const pinLabel = isPinned ? t.unpin : t.pin;
-
-  // Nothing pinned yet: no heading over an empty group — one quiet line that is the invitation itself.
-  if (pinned.length === 0) {
-    return (
-      <div data-slot="menu-shortcuts" className={cn(!sheet && "mb-2 group-data-rail/menu:hidden")}>
-        <button
-          type="button"
-          onClick={toggle}
-          aria-pressed={isPinned}
-          className={cn(
-            "zimos-menu-pin-slot flex w-full cursor-pointer items-center gap-2.5 rounded-[0.6875rem] border border-dashed border-line-strong/60 text-start text-[13px] font-medium text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
-            sheet ? "min-h-12 ps-3.5 pe-3" : "h-9 px-3 pointer-coarse:h-11"
-          )}
-        >
-          <PinIcon className={cn("shrink-0", sheet ? "size-5" : "size-[18px]")} aria-hidden />
-          <span className="min-w-0 flex-1 truncate">{pinLabel}</span>
-        </button>
-      </div>
-    );
-  }
 
   return (
     <div data-slot="menu-shortcuts" className={cn(!sheet && "zimos-menu-group mb-2 border-b border-line pb-2")}>
