@@ -81,6 +81,19 @@ export function linkPointsOf(step: UiStep, labels: { order: string; yes: string;
   return points.slice(0, MAX_POINTS);
 }
 
+/**
+ * Where a button with no path of its own takes the shopper: the step's
+ * general path ("always", or any button), as funnels/funnelRouting.js
+ * follows it. Only a button's dot inherits; an order or an offer's answer
+ * has its own outcome.
+ */
+export function inheritedEdge(points: LinkPoint[], point: LinkPoint, edges: UiEdge[], stepKey: string): UiEdge | undefined {
+  if (point.condition !== "clicked_through") return undefined;
+  return edges.find(
+    (e) => e.fromStepKey === stepKey && !e.sourceElementId && (e.condition === "always" || e.condition === "clicked_through") && pointOfEdge(points, e) < 0
+  );
+}
+
 /** Which point an edge leaves from, if any. */
 export function pointOfEdge(points: LinkPoint[], edge: UiEdge): number {
   return points.findIndex((p) =>
@@ -188,7 +201,10 @@ export function LinkPoints({
   return (
     <>
       {points.map((point, index) => {
-        const edge = edges.find((e) => e.fromStepKey === step.key && pointOfEdge([point], e) === 0);
+        const own = edges.find((e) => e.fromStepKey === step.key && pointOfEdge([point], e) === 0);
+        // A button with no arrow of its own follows the card's general one: it leads somewhere, so it
+        // is not named over the arrows (its dot stays hollow — drawing its own arrow is still one drag away).
+        const edge = own ?? inheritedEdge(points, point, edges, step.key);
         const target = edge ? steps.find((s) => s.key === edge.toStepKey) : undefined;
         const label = fmt(t.link, { label: point.label });
         const tone = DOT_TONE[point.condition];
@@ -228,7 +244,7 @@ export function LinkPoints({
               className={cn(
                 "zimos-flow-dot relative block size-3.5 cursor-crosshair touch-none rounded-full border-2 before:absolute before:-inset-x-4 before:-inset-y-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                 tone.dot,
-                target ? "bg-current" : "bg-paper-raised"
+                own && target ? "bg-current" : "bg-paper-raised"
               )}
             />
             {named && (
