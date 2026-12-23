@@ -122,9 +122,9 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
         options: [
           { value: "grid", label: "A grid that wraps" },
           { value: "slider", label: "One row to slide along" },
+          { value: "moving", label: "One row that moves by itself" },
         ],
       },
-      { key: "autoplay", label: "Move along by itself", kind: "boolean", hint: "Only as one row. It stops once a shopper touches it." },
       {
         key: "items",
         label: "Banners",
@@ -770,7 +770,6 @@ export const XS_CONTENT_AR: Record<string, string> = {
   "xs_quotes.items": "آراء العملاء",
   "xs_quotes.text": "السطر تحت العنوان",
   "xs_quotes.stars": "النجوم بجانب السطر (من 5)",
-  "xs_banners.autoplay": "التحرك من تلقاء نفسه",
   "xs_team.items": "أعضاء الفريق",
   "xs_posts.items": "المقالات",
   source: "أي منتجات",
@@ -883,6 +882,7 @@ export const XS_OPTION_AR: Record<string, string> = {
   "variant.logos": "شعارات تظهر كاملة",
   "layout.grid": "شبكة على عدة صفوف",
   "layout.slider": "صف واحد يمرر جانبيا",
+  "layout.moving": "صف واحد يتحرك من تلقاء نفسه",
 };
 
 export const XS_LABEL_AR: Record<XsType, string> = {
