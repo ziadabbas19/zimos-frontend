@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Button, ZLoader } from "@store-builder/ui";
+import { Alert, Button, ZLoader, cn } from "@store-builder/ui";
 import { websiteRevisionsList, type PublishProblem, type Website, type WebsitePage } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
-import { IconHome, IconPage } from "@/components/icons";
+import { IconCaretDown, IconCaretRight, IconHome, IconPage } from "@/components/icons";
+import { HelpMark } from "@/components/HelpMark";
 import { Sheet } from "@/components/Sheet";
 import { StatusBadge } from "@/components/StatusBadge";
 import { pluralOf } from "@/lib/plural";
 import { useAsync } from "@/lib/useAsync";
-import { fmt, useT } from "@/i18n/LocaleContext";
+import { intlLocaleOf, useLocale, useT } from "@/i18n/LocaleContext";
 import { SHELL_STRINGS } from "./shellStrings";
 import { loadCollections } from "../storePlaces";
 import type { StoreLook } from "../storeLook";
-import { publishWarnings } from "./publishChecks";
+import { publishWarnings, type PublishWarning } from "./publishChecks";
 import { loadRunningOffers } from "./runningOffers";
 import { localPublishProblems, pageChange } from "./treeTools";
 
@@ -41,6 +42,63 @@ function useLivePageCount(active: boolean, workspaceId: string, website: Website
   return known && known.revisionId === revisionId ? known.pages : null;
 }
 
+/** The changed pages named one by one; the rest are counted. */
+const SHOWN_PAGES = 4;
+
+/**
+ * What is worth checking before customers see it: one line that says how many,
+ * and behind it each with the way to its place. None of it stops the publish.
+ */
+function Warnings({ warnings, onOpen }: { warnings: PublishWarning[]; onOpen: (warning: PublishWarning) => void }) {
+  const t = useT(SHELL_STRINGS);
+  const { locale } = useLocale();
+  const [shown, setShown] = useState(false);
+  return (
+    <section data-slot="publish-warnings" className="rounded-[0.875rem] ring-1 ring-line">
+      <button
+        type="button"
+        aria-expanded={shown}
+        onClick={() => setShown(!shown)}
+        className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-[0.875rem] px-3 text-start text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <span className="min-w-0 flex-1">{pluralOf(t, "warningsTitle", warnings.length)}</span>
+        <span className="text-primary">{shown ? t.warningsHide : t.warningsShow}</span>
+        <IconCaretDown className={cn("size-4 text-ink-soft transition-transform motion-reduce:transition-none", shown && "rotate-180")} aria-hidden />
+      </button>
+      {shown && (
+        <ul className="border-t border-line p-1">
+          {warnings.map((warning) => (
+            <li key={`${warning.kind}-${warning.page?.id ?? warning.part ?? ""}`}>
+              <button
+                type="button"
+                onClick={() => onOpen(warning)}
+                className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-[0.625rem] px-2 py-1.5 text-start hover:bg-paper-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm text-ink">
+                    {t[`warning_${warning.kind}`]}
+                    {warning.count > 1 && <span className="text-ink-soft"> ({new Intl.NumberFormat(intlLocaleOf(locale)).format(warning.count)})</span>}
+                  </span>
+                  <span className="block truncate text-sm text-ink-soft">
+                    <bdi>{warning.page?.title ?? t[`warningPart_${warning.part ?? "header"}`]}</bdi>
+                    {warning.details.map((detail) => (
+                      <span key={detail}>
+                        {" · "}
+                        <bdi>{detail}</bdi>
+                      </span>
+                    ))}
+                  </span>
+                </span>
+                <IconCaretRight className="size-4 shrink-0 text-ink-soft rtl:-scale-x-100" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /**
  * "Publish" opens this instead of publishing at once: it says what will change,
  * what stands in the way, and holds the one button that does it.
@@ -68,6 +126,7 @@ export function PublishSheet({
   look = null,
   onPublish,
   onOpenPage,
+  onOpenWarning,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -87,6 +146,8 @@ export function PublishSheet({
   look?: StoreLook | null;
   onPublish: () => void;
   onOpenPage: (pageId: string) => void;
+  /** «Show me»: closes the sheet and opens the very place a warning is about. */
+  onOpenWarning: (warning: PublishWarning) => void;
 }) {
   const t = useT(SHELL_STRINGS);
   const livePageCount = useLivePageCount(open, workspaceId, website);
@@ -128,7 +189,7 @@ export function PublishSheet({
             {t.cancel}
           </Button>
           <Button type="button" className="rounded-full px-5" disabled={blocked} onClick={onPublish}>
-            {publishing ? t.publishing : warnings.length > 0 ? t.publishAnyway : t.publishNow}
+            {publishing ? t.publishing : t.publishNow}
           </Button>
         </>
       }
@@ -144,12 +205,18 @@ export function PublishSheet({
             {t.publishFirst} <span className="text-ink-soft">({pluralOf(t, "pages", pages.length)})</span>
           </p>
         ) : changes.length === 0 && removed === 0 ? (
-          <p className="text-sm leading-6 text-ink">{t.publishNothing}</p>
+          // With only the look waiting, the line about it says all there is.
+          !lookDirty && <p className="text-sm leading-6 text-ink">{t.publishNothing}</p>
         ) : (
           <section>
-            <h3 className="text-sm font-semibold text-ink-soft">{t.publishWhat}</h3>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-ink-soft">{t.publishWhat}</h3>
+              <HelpMark>
+                {t.publishAll} {t.publishSeoNote}
+              </HelpMark>
+            </div>
             <ul className="mt-2 space-y-1">
-              {changes.map(({ page, change }) => {
+              {changes.slice(0, SHOWN_PAGES).map(({ page, change }) => {
                 const PageIcon = page.pageType === "home" ? IconHome : IconPage;
                 return (
                   <li key={page.id} className="flex min-h-11 items-center gap-2.5 rounded-[0.875rem] bg-paper-sunken px-2.5 py-1.5">
@@ -169,6 +236,7 @@ export function PublishSheet({
                 );
               })}
             </ul>
+            {changes.length > SHOWN_PAGES && <p className="mt-1.5 text-sm text-ink-soft">{pluralOf(t, "morePages", changes.length - SHOWN_PAGES)}</p>}
             {removed > 0 && <p className="mt-2 text-sm text-ink">{pluralOf(t, "removedPages", removed)}</p>}
           </section>
         )}
@@ -211,35 +279,7 @@ export function PublishSheet({
           </section>
         )}
 
-        {warnings.length > 0 && (
-          <section data-slot="publish-warnings" className="rounded-[0.875rem] bg-accent-soft px-3 py-2.5">
-            <h3 className="text-sm font-semibold text-ink">{t.warningsTitle}</h3>
-            <ul className="mt-1.5 space-y-1.5">
-              {warnings.map((warning) => (
-                <li key={`${warning.kind}-${warning.page?.id ?? ""}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm leading-6 text-ink">
-                  <span className="min-w-0 flex-1 basis-48 break-words">
-                    <span className="font-medium">
-                      {warning.page?.title ?? t.warningShell}
-                      {": "}
-                    </span>
-                    {fmt(t[`warning_${warning.kind}`], { n: warning.count })}
-                    {warning.details.map((detail, i) => (
-                      <span key={detail} className="text-ink-soft">
-                        {i === 0 ? " " : " · "}
-                        <bdi>{detail}</bdi>
-                      </span>
-                    ))}
-                  </span>
-                  {warning.page && (
-                    <Button type="button" variant="outline" size="sm" className="rounded-full px-3" onClick={() => warning.page && onOpenPage(warning.page.id)}>
-                      {t.openPage}
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {warnings.length > 0 && <Warnings warnings={warnings} onOpen={onOpenWarning} />}
 
         {problems.length > 0 && (
           <Alert variant="danger">
@@ -261,10 +301,6 @@ export function PublishSheet({
         )}
 
         {error && <Alert variant="danger">{error}</Alert>}
-
-        <p className="text-sm leading-5 text-ink-soft">
-          {t.publishAll} {t.publishSeoNote}
-        </p>
       </div>
     </Sheet>
   );
