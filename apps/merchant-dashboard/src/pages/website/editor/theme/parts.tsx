@@ -136,11 +136,15 @@ export function LookBlock({
   return (
     <details data-slot="look-block" open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className={cn(shell, "group/block")}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[0.5rem] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
-        <h3 className="min-w-0 flex-1 text-base leading-6 font-semibold break-words text-ink">{title}</h3>
+        <h3 className="min-w-0 text-base leading-6 font-semibold break-words text-ink">{title}</h3>
+        {/* Pressing the mark explains the block; it does not open or close it. */}
+        <span className="flex min-w-0 flex-1 items-center" onClick={(e) => hint && (e.target as Element).closest("button") && e.preventDefault()}>
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </span>
         {action}
         <IconCaretDown className="size-4 shrink-0 text-ink-soft transition-transform duration-[var(--dur-fade)] group-open/block:rotate-180 motion-reduce:transition-none" aria-hidden />
       </summary>
-      <div className="space-y-3 pt-2 pb-1">{body}</div>
+      <div className="space-y-3 pt-2 pb-1">{children}</div>
     </details>
   );
 }

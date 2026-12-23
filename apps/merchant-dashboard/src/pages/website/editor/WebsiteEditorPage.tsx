@@ -20,6 +20,7 @@ import { DataState } from "@/components/DataState";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MediaPicker } from "@/components/MediaPicker";
 import { useToast } from "@/components/Toast";
+import { FieldHelpContext } from "@/components/fieldHelp";
 import { BlockLibrarySheet } from "./BlockLibrary";
 import { accentOf, lookToPreview } from "./storeLook";
 import { LayerList } from "./LayerList";
@@ -75,6 +76,9 @@ import { openGroup } from "./inspector/groupState";
 import { fontTarget, requestFontFocus } from "@/components/fonts/fontFocus";
 import { EditorFontsContext, editorFontsValue } from "@/lib/editorFonts";
 
+/** How long a selection on the page waits before the end panel takes its room. */
+const DOUBLE_CLICK_MS = 350;
+
 /**
  * The website editor — the real storefront, live, with the tools around it.
  *
@@ -88,8 +92,8 @@ import { EditorFontsContext, editorFontsValue } from "@/lib/editorFonts";
  *  - centre (EditorStage + EditorCanvas): the storefront itself, where a click
  *    selects, a double-click types, an image opens the media library and a
  *    selected section carries its own small bar;
- *  - end (EndPanel): the inspector of whatever is selected — or, with nothing
- *    selected, the store look.
+ *  - end (EndPanel): the inspector of whatever is selected, or the store look
+ *    when it was opened; closed otherwise, so the store has that room.
  *
  * Below lg the stage fills the screen: the side panels become sheets opened
  * from a bottom bar (PhoneDock), and the inspector rises as a bottom sheet
@@ -112,7 +116,10 @@ export function WebsiteEditorPage() {
   const { locale } = useLocale();
   return (
     <EditorLocaleContext.Provider value={locale}>
-      <WebsiteEditor />
+      {/* Every field of the editor keeps its explanation behind a question mark. */}
+      <FieldHelpContext value={true}>
+        <WebsiteEditor />
+      </FieldHelpContext>
     </EditorLocaleContext.Provider>
   );
 }
@@ -172,7 +179,11 @@ function WebsiteEditor() {
   // Remembered in this browser: the device the stage shows (phone first), and each side panel shown or hidden.
   const [device, setDevice] = useStoredChoice<EditorDevice>("zimos:website-editor:device", "phone", EDITOR_DEVICES);
   const [startShown, setStartShown] = useStoredFlag("zimos:website-editor:start-panel", true);
-  const [endShown, setEndShown] = useStoredFlag("zimos:website-editor:end-panel", true);
+  /** The store look, opened in the end panel. Nothing selected and no look open: the store has that room. */
+  const [lookShown, setLookShown] = useState(false);
+  /** A click on the page opened the inspector: it waits out a possible second click, so the store does not move under it. */
+  const [inspectorHeld, setInspectorHeld] = useState(false);
+  const heldTimer = useRef<number | undefined>(undefined);
   const [tipsShown, setTipsShown] = useStoredFlag("zimos:website-editor:canvas-tips", true);
   const [startTab, setStartTab] = useState<StartTab>("sections");
 
@@ -258,8 +269,17 @@ function WebsiteEditor() {
   const slug = currentWorkspace?.slug ?? "";
 
   function revealInspector() {
-    if (wide) setEndShown(true);
-    else setInspectorOpen(true);
+    window.clearTimeout(heldTimer.current);
+    setInspectorHeld(false);
+    if (!wide) setInspectorOpen(true);
+  }
+
+  /** For a selection made on the page itself: with the end panel closed, it opens once a double-click had its time. */
+  function holdInspector() {
+    if (!wide || selected || selectedShell || lookShown) return;
+    window.clearTimeout(heldTimer.current);
+    setInspectorHeld(true);
+    heldTimer.current = window.setTimeout(() => setInspectorHeld(false), DOUBLE_CLICK_MS);
   }
 
   /** Selecting from the editor side also brings the section into view in the preview. */
@@ -331,6 +351,8 @@ function WebsiteEditor() {
   }
 
   function clearSelection() {
+    // The tips are for the first time something is selected; after it they are known.
+    if (tipsShown && (selected || selectedShell)) setTipsShown(false);
     setSelectedSectionId(null);
     setSelectedElementId(null);
     setSelectedShell(null);
@@ -353,7 +375,7 @@ function WebsiteEditor() {
   /** The store look: the end panel shows it when nothing is selected; on a phone it is a sheet. */
   function showStoreLook() {
     clearSelection();
-    if (wide) setEndShown(true);
+    if (wide) setLookShown(true);
     else setLookOpen(true);
   }
 
@@ -769,8 +791,8 @@ function WebsiteEditor() {
             ? {
                 start: startShown,
                 onStart: () => setStartShown(!startShown),
-                end: endShown,
-                onEnd: () => setEndShown(!endShown),
+                look: lookShown && !inspector,
+                onLook: () => (lookShown && !inspector ? setLookShown(false) : showStoreLook()),
               }
             : null
         }
@@ -891,9 +913,18 @@ function WebsiteEditor() {
                   deepText={deepText}
                   scrollRequest={scrollRequest}
                   shellScrollRequest={shellScrollRequest}
-                  onSelectSection={(id) => selectSection(id, { scroll: false })}
-                  onSelectElement={selectElement}
-                  onSelectShell={(part, xsPart) => selectShell(part, { scroll: false, xsPart })}
+                  onSelectSection={(id) => {
+                    selectSection(id, { scroll: false });
+                    holdInspector();
+                  }}
+                  onSelectElement={(target) => {
+                    selectElement(target);
+                    holdInspector();
+                  }}
+                  onSelectShell={(part, xsPart) => {
+                    selectShell(part, { scroll: false, xsPart });
+                    holdInspector();
+                  }}
                   onInsert={requestInsert}
                   onMoveSection={edits.moveBy}
                   onSectionAction={edits.act}
@@ -937,11 +968,11 @@ function WebsiteEditor() {
               )}
             </EditorStage>
 
-            {wide && endShown && (
+            {wide && (inspector ? !inspectorHeld : lookShown) && (
               <EndPanel>
                 {inspector ?? (
                   <>
-                    <LookIntro onRevert={doc.draftsLook && doc.lookDirty ? doc.revertLook : undefined} />
+                    <LookIntro onRevert={doc.draftsLook && doc.lookDirty ? doc.revertLook : undefined} onClose={() => setLookShown(false)} />
                     {lookPanel("panel")}
                   </>
                 )}

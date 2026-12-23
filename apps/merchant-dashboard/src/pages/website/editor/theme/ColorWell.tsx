@@ -1,3 +1,4 @@
+import { HelpMark } from "@/components/HelpMark";
 import { useId, useState, type ReactNode } from "react";
 import { Input, cn } from "@store-builder/ui";
 import { IconCheck, IconTheme } from "@/components/icons";
@@ -74,10 +75,13 @@ export function ColorWell({
   return (
     <div data-slot="color-well" className="space-y-1.5">
       {/* The name has a line of its own, so it is never cut short beside the controls. */}
-      <label htmlFor={id} className="flex min-w-0 items-start gap-1.5 text-sm leading-6 font-medium text-ink">
-        {icon && <span className="mt-1 shrink-0">{icon}</span>}
-        <span className="min-w-0 break-words">{label}</span>
-      </label>
+      <div className="flex items-center gap-1.5">
+        <label htmlFor={id} className="flex min-w-0 items-start gap-1.5 text-sm leading-6 font-medium text-ink">
+          {icon && <span className="mt-1 shrink-0">{icon}</span>}
+          <span className="min-w-0 break-words">{label}</span>
+        </label>
+        {hint && <HelpMark>{hint}</HelpMark>}
+      </div>
       <div className="flex items-center gap-2">
         <Input
           value={blank ? "" : shown}
@@ -130,9 +134,7 @@ export function ColorWell({
         <SwatchRow id={swatchesId} colors={swatches} value={valid} label={t.colorSwatches(label)} onPick={pick} />
       )}
 
-      {valid ? (
-        hint && <p className="text-sm leading-6 text-ink-soft">{hint}</p>
-      ) : (
+      {!valid && (
         <p className="text-sm leading-6 font-medium text-danger">
           {t.colorInvalid}{" "}
           <bdi dir="ltr" className="font-mono">
