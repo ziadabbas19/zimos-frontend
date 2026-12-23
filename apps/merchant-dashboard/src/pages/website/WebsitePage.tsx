@@ -113,8 +113,8 @@ function HeroSkeleton({ label }: { label: string }) {
         data-slot="skeleton-card"
         className="rounded-[var(--radius-card)] bg-paper-raised p-4 shadow-[var(--shadow-card)] ring-1 ring-line sm:p-5"
       >
-        <div className="flex gap-3.5 sm:gap-5">
-          <div className="aspect-[3/4] w-24 shrink-0 animate-pulse rounded-2xl bg-paper-sunken motion-reduce:animate-none sm:w-36" />
+        <div className="flex flex-col gap-3.5 sm:flex-row sm:gap-5">
+          <div className="aspect-[16/10] w-full shrink-0 animate-pulse rounded-2xl bg-paper-sunken motion-reduce:animate-none sm:w-64 lg:w-96" />
           <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1">
             <SkeletonBar className="h-5 w-2/3" />
             <SkeletonBar className="h-4 w-20" />

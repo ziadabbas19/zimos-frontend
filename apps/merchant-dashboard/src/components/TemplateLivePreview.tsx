@@ -85,8 +85,8 @@ type Outcome = "ready" | "failed";
  * itself, and the page is posted once, with the answer.
  *
  * A card is a 4:3 window onto the desktop layout unless told otherwise:
- * `aspect="3/4"` makes it a portrait box (the templates grid, the site's
- * thumbnail) and `cardLayout="mobile"` lays the page out at a phone's width
+ * `aspect="3/4"` makes it a portrait box (the templates
+ * grid) and `cardLayout="mobile"` lays the page out at a phone's width
  * inside it, so what shows is the top of the store as a shopper's phone has it.
  */
 export function TemplateLivePreview({
