@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import type { DeliveryOdds } from "@store-builder/api-client";
 import { ContactActions } from "@/components/ContactActions";
 import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { ListRowCard } from "@/components/list";
@@ -8,7 +9,9 @@ import { formatDateTime } from "@/lib/format";
 import { formatRelative } from "@/lib/orderTimeline";
 import { useNow } from "@/pages/confirmation/confirmationRoles";
 import { STAGE_TONE } from "../orderLabels";
+import { DeliveryOddsPill } from "./DeliveryOddsPill";
 import { OrderFlag, type OrderRowView } from "./orderRow";
+import type { RowExtras } from "./useRowExtras";
 
 const STRINGS = {
   en: {
@@ -41,18 +44,21 @@ export interface OrderCardsProps {
   onPeek: (view: OrderRowView) => void;
   /** The order's own page. */
   onOpen: (view: OrderRowView) => void;
+  /** Each order's delivery odds, as they arrive (useRowExtras). */
+  extras: RowExtras;
 }
 
 /**
  * The orders on a phone: one card each (ListRowCard). Who and how much on the
  * first line; where it stands, where it goes and how long ago on the second,
- * with call and WhatsApp one tap away; then at most two chips — what to be
- * careful about first (flagged, risk), then its tags — and "+n" for the rest.
+ * with call and WhatsApp one tap away; then how likely it is to be delivered
+ * (as the Sharks panel's cards), and at most two chips — what to be careful
+ * about first (flagged, risk), then its tags — and "+n" for the rest.
  *
  * A tap opens Quick Look; a long press, the order's menu; Enter on a focused
  * card, the order's page. The tick box selects it for the bulk bar.
  */
-export function OrderCards({ rows, selected, onToggle, menuFor, onPeek, onOpen }: OrderCardsProps) {
+export function OrderCards({ rows, selected, onToggle, menuFor, onPeek, onOpen, extras }: OrderCardsProps) {
   const t = useT(STRINGS);
   // One clock for the whole list, so every card's "3 hours ago" moves together.
   const now = useNow(60_000);
@@ -69,6 +75,7 @@ export function OrderCards({ rows, selected, onToggle, menuFor, onPeek, onOpen }
           onOpen={onOpen}
           now={now}
           t={t}
+          odds={extras.odds.get(view.order.id)}
         />
       ))}
     </ul>
@@ -84,6 +91,7 @@ function OrderCard({
   onOpen,
   now,
   t,
+  odds,
 }: {
   view: OrderRowView;
   selected: boolean;
@@ -93,12 +101,15 @@ function OrderCard({
   onOpen: (view: OrderRowView) => void;
   now: number;
   t: Strings;
+  odds: DeliveryOdds | undefined;
 }) {
   const { order, name, phone, place, money, stageLabel, meta, flags } = view;
   // "+n" opens the card's own chips in place: everything a row can say is one tap away.
   const [allChips, setAllChips] = useState(false);
 
+  const closed = order.stage === "delivered" || order.stage === "returned" || order.stage === "cancelled";
   const chips: ReactNode[] = [
+    ...(odds ? [<DeliveryOddsPill key="odds" odds={odds} muted={closed} />] : []),
     ...flags.map((flag) => <OrderFlag key={flag.id} flag={flag} />),
     ...meta.tags.map((tag) => <StatusBadge key={`tag:${tag}`} value={tag} tone="info" text={tag} />),
   ];

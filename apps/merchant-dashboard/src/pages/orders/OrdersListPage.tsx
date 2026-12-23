@@ -28,6 +28,7 @@ import { copyText, orderRowElement, useOrderRowViews, type OrderRowView } from "
 import { OrdersFilterSheet, useActiveFilterChips } from "./list/OrdersFilterSheet";
 import { OrdersStageChips } from "./list/OrdersStageChips";
 import { OrdersTable } from "./list/OrdersTable";
+import { useRowExtras } from "./list/useRowExtras";
 import { OrdersToolbar } from "./list/OrdersToolbar";
 import { useIsDesktop } from "./list/useIsDesktop";
 import { useOrderBulk } from "./list/useOrderBulk";
@@ -127,6 +128,8 @@ export function OrdersListPage() {
   const { rows } = data;
 
   const views = useOrderRowViews(rows);
+  // Each order's delivery odds and each product's picture, asked for the orders on screen.
+  const extras = useRowExtras(query.workspaceId, rows);
   const shownIds = useMemo(() => rows.map((order) => order.id), [rows]);
 
   // ---- selection: orders ticked for a bulk action; a different list starts a fresh one ----
@@ -328,9 +331,10 @@ export function OrdersListPage() {
             menuFor={menuFor}
             onPeek={peekOrder}
             onOpen={openOrder}
+            extras={extras}
           />
         ) : (
-          <OrderCards rows={views} selected={selected} onToggle={toggleSelected} menuFor={menuFor} onPeek={peekOrder} onOpen={openOrder} />
+          <OrderCards rows={views} selected={selected} onToggle={toggleSelected} menuFor={menuFor} onPeek={peekOrder} onOpen={openOrder} extras={extras} />
         )}
         {data.loadMoreError != null && (
           <Alert variant="danger" className="m-3 flex flex-wrap items-center justify-between gap-3">
