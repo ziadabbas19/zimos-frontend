@@ -14,15 +14,19 @@ import { useColumnLabel, type OrderColumn } from "../components/OrderListFilters
 import { STAGE_TONE } from "../orderLabels";
 import { OrderFlag, type OrderRowView } from "./orderRow";
 import { TABLE_HEAD } from "@/components/tableHead";
+import { DELIVERY_ODDS_ENABLED } from "@/lib/features";
+import { DeliveryOddsPill, DeliveryRecord } from "./DeliveryOddsPill";
+import type { RowExtras } from "./useRowExtras";
 
 const STRINGS = {
   en: {
     caption: "Orders",
+    colOrder: "Order",
     colCustomer: "Customer",
+    colProducts: "Products",
+    colOdds: "Delivery chance",
     colAmount: "Amount",
     colStatus: "Status",
-    colPlace: "Place",
-    colAge: "Placed",
     colContact: "Call or WhatsApp",
     selectAll: "Select all orders shown",
     selectOrder: "Select order {number}",
@@ -31,14 +35,16 @@ const STRINGS = {
     openOrder: "Open order {number}",
     menuLabel: "Actions for order {number}",
     none: "—",
+    moreItems: "+{n} more",
   },
   ar: {
     caption: "الطلبات",
+    colOrder: "الطلب",
     colCustomer: "العميل",
+    colProducts: "المنتجات",
+    colOdds: "فرصة التوصيل",
     colAmount: "المبلغ",
     colStatus: "الحالة",
-    colPlace: "المكان",
-    colAge: "وقت الطلب",
     colContact: "اتصال أو واتساب",
     selectAll: "تحديد كل الطلبات المعروضة",
     selectOrder: "تحديد الطلب {number}",
@@ -47,6 +53,7 @@ const STRINGS = {
     openOrder: "فتح الطلب {number}",
     menuLabel: "إجراءات الطلب {number}",
     none: "—",
+    moreItems: "+{n} أخرى",
   },
 } satisfies Messages;
 
@@ -65,6 +72,8 @@ export interface OrdersTableProps {
   onPeek: (view: OrderRowView) => void;
   /** The order's own page. */
   onOpen: (view: OrderRowView) => void;
+  /** Each order's delivery odds and each product's picture, as they arrive (useRowExtras). */
+  extras: RowExtras;
 }
 
 /** Things in a row that are pressed for themselves: a press on one is not a press on the row. */
@@ -79,10 +88,12 @@ function isRowPress(target: EventTarget, row: HTMLElement): boolean {
 }
 
 /**
- * The orders as one table on a sheet of glass, from md up. Fixed leading
- * columns — who (the name; under it the order number, which opens the order,
- * and the phone), how much, where it stands, where it goes, how long ago —
- * then the merchant's own columns, and call / WhatsApp at the row's end.
+ * The orders as one table on a sheet of glass, from md up, in the Sharks
+ * panel's order: the order (its number, which opens it, and when it was
+ * placed), the customer (name, phone and place, and the record behind the
+ * odds), what was ordered as it looks, how likely it is to be delivered (with
+ * DELIVERY_ODDS_ENABLED), how much and where it stands — then the merchant's
+ * own columns, and call / WhatsApp at the row's end.
  *
  * A row opens Quick Look (a click anywhere on it, or Space while it has
  * focus); Enter on it, or its order number, opens the order's page, the name,
@@ -92,7 +103,7 @@ function isRowPress(target: EventTarget, row: HTMLElement): boolean {
  * Material (the row under the pointer, the selected tint, the small chips) is
  * in glass/orders.css; without the glass layer it is a solid raised sheet.
  */
-export function OrdersTable({ rows, columns, selected, onToggle, allSelected, onToggleAll, menuFor, onPeek, onOpen }: OrdersTableProps) {
+export function OrdersTable({ rows, columns, selected, onToggle, allSelected, onToggleAll, menuFor, onPeek, onOpen, extras }: OrdersTableProps) {
   const t = useT(STRINGS);
   const columnLabel = useColumnLabel();
   // One clock for the whole list, so every row's "3 hours ago" moves together.
@@ -125,19 +136,24 @@ export function OrdersTable({ rows, columns, selected, onToggle, allSelected, on
               </label>
             </th>
             <th scope="col" className={head}>
+              {t.colOrder}
+            </th>
+            <th scope="col" className={head}>
               {t.colCustomer}
             </th>
+            <th scope="col" className={head}>
+              {t.colProducts}
+            </th>
+            {DELIVERY_ODDS_ENABLED && (
+              <th scope="col" className={head}>
+                {t.colOdds}
+              </th>
+            )}
             <th scope="col" className={head}>
               {t.colAmount}
             </th>
             <th scope="col" className={head}>
               {t.colStatus}
-            </th>
-            <th scope="col" className={head}>
-              {t.colPlace}
-            </th>
-            <th scope="col" className={head}>
-              {t.colAge}
             </th>
             {columns.map((column) => (
               <th key={column} scope="col" className="px-4 py-3 text-start font-medium whitespace-nowrap">
@@ -162,6 +178,7 @@ export function OrdersTable({ rows, columns, selected, onToggle, allSelected, on
               onOpen={onOpen}
               now={now}
               t={t}
+              extras={extras}
             />
           ))}
         </tbody>
@@ -180,6 +197,7 @@ function OrderTableRow({
   onOpen,
   now,
   t,
+  extras,
 }: {
   view: OrderRowView;
   columns: readonly OrderColumn[];
@@ -190,10 +208,16 @@ function OrderTableRow({
   onOpen: (view: OrderRowView) => void;
   now: number;
   t: Strings;
+  extras: RowExtras;
 }) {
   const { order, to, name, rawPhone, phone, place, money, stageLabel, meta, flags } = view;
   // Space on the focused row peeks; a key pressed on one of its controls is that control's.
   const peekProps = useQuickLookRow(() => onPeek(view));
+  const odds = extras.odds.get(order.id);
+  // A delivered, returned or cancelled order: its odds are history.
+  const closed = order.stage === "delivered" || order.stage === "returned" || order.stage === "cancelled";
+  const items = order.items ?? [];
+  const shownItems = items.slice(0, 2);
 
   return (
     <ContextMenu items={menu} label={fmt(t.menuLabel, { number: order.orderNumber })}>
@@ -235,12 +259,32 @@ function OrderTableRow({
           </label>
         </td>
 
-        <td className="max-w-72 px-3">
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+        <td className="px-3 whitespace-nowrap">
+          <div className="flex items-center gap-1.5">
             {!meta.isSeen && (
               <span className="zimos-row-dot size-2 shrink-0 rounded-full bg-primary" role="img" aria-label={t.unseen} title={t.unseen} />
             )}
-            <span data-vt-part="title" className={cn("min-w-0 truncate text-[15px] leading-6 text-ink", meta.isSeen ? "font-medium" : "font-semibold")}>
+            <ViewLink
+              to={to}
+              aria-label={fmt(t.openOrder, { number: order.orderNumber })}
+              // The row is the source of the journey into the order's page.
+              onClick={(e) => markViewSource(e.currentTarget.closest("tr"))}
+              className={cn(
+                "zimos-order-number relative rounded-sm text-[15px] leading-6 text-ink underline-offset-2 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-3",
+                meta.isSeen ? "font-medium" : "font-semibold"
+              )}
+            >
+              <bdi dir="ltr">{order.orderNumber}</bdi>
+            </ViewLink>
+          </div>
+          <time dateTime={order.createdAt} title={formatRelative(order.createdAt, now, getIntlLocale())} className="block text-xs leading-5 text-ink-soft tabular-nums">
+            {formatDateTime(order.createdAt)}
+          </time>
+        </td>
+
+        <td className="max-w-72 px-3">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            <span data-vt-part="title" className="min-w-0 truncate text-[15px] leading-6 font-medium text-ink">
               <bdi>{name}</bdi>
             </span>
             {flags.map((flag) => (
@@ -248,26 +292,69 @@ function OrderTableRow({
             ))}
           </div>
           <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-5 text-ink-soft">
-            <ViewLink
-              to={to}
-              aria-label={fmt(t.openOrder, { number: order.orderNumber })}
-              // The row is the source of the journey into the order's page.
-              onClick={(e) => markViewSource(e.currentTarget.closest("tr"))}
-              className="zimos-order-number relative shrink-0 rounded-sm font-medium text-ink underline-offset-2 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-3"
-            >
-              <bdi dir="ltr">{order.orderNumber}</bdi>
-            </ViewLink>
             {rawPhone && (
-              <>
-                <span aria-hidden>·</span>
-                <span className="min-w-0 truncate tabular-nums">
-                  <span className="sr-only">{t.phone}: </span>
-                  <bdi dir="ltr">{rawPhone}</bdi>
-                </span>
-              </>
+              <span className="shrink-0 tabular-nums">
+                <span className="sr-only">{t.phone}: </span>
+                <bdi dir="ltr">{rawPhone}</bdi>
+              </span>
             )}
+            {rawPhone && place && <span aria-hidden>·</span>}
+            {place && <span className="min-w-0 truncate">{place}</span>}
           </div>
+          {odds && <DeliveryRecord odds={odds} className="block" />}
         </td>
+
+        <td className="max-w-64 px-3">
+          {items.length === 0 ? (
+            <span className="text-ink-soft">{t.none}</span>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {shownItems.map((item) => {
+                const picture = item.productId ? extras.pictures.get(item.productId) : undefined;
+                const variant = Object.values(item.variantOptionsSnapshot ?? {}).join(" / ");
+                return (
+                  <li key={item.id} className="flex min-w-0 items-center gap-2">
+                    {/* The frame stays when a picture is missing or will not load: the names keep one line-up. */}
+                    <span aria-hidden className="size-9 shrink-0 overflow-hidden rounded-md bg-paper-sunken ring-1 ring-line">
+                      {picture && (
+                        <img
+                          src={picture}
+                          alt=""
+                          width={36}
+                          height={36}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.hidden = true;
+                          }}
+                          className="size-full object-cover"
+                        />
+                      )}
+                    </span>
+                    <span className="min-w-0 text-xs leading-4">
+                      <bdi className="line-clamp-1 text-ink" title={item.productNameSnapshot}>
+                        {item.productNameSnapshot}
+                      </bdi>
+                      <span className="text-ink-soft">
+                        <b dir="ltr" className="font-semibold tabular-nums">
+                          ×{item.quantity}
+                        </b>
+                        {variant && (
+                          <>
+                            {" · "}
+                            <bdi>{variant}</bdi>
+                          </>
+                        )}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+              {items.length > shownItems.length && <li className="text-xs text-ink-soft">{fmt(t.moreItems, { n: items.length - shownItems.length })}</li>}
+            </ul>
+          )}
+        </td>
+
+        {DELIVERY_ODDS_ENABLED && <td className="px-3">{odds ? <DeliveryOddsPill odds={odds} muted={closed} /> : null}</td>}
 
         <td className="px-3 whitespace-nowrap">
           <span data-vt-part="amount" className="inline-block text-[15px] font-semibold text-ink tabular-nums">
@@ -283,16 +370,6 @@ function OrderTableRow({
           ) : (
             <span className="text-ink-soft">{t.none}</span>
           )}
-        </td>
-
-        <td className="max-w-44 px-3 text-[13px] leading-5 text-ink-soft">
-          <span className="line-clamp-2">{place || t.none}</span>
-        </td>
-
-        <td className="px-3 text-[13px] whitespace-nowrap text-ink-soft">
-          <time dateTime={order.createdAt} title={formatDateTime(order.createdAt)}>
-            {formatRelative(order.createdAt, now, getIntlLocale())}
-          </time>
         </td>
 
         {columns.map((column) => (

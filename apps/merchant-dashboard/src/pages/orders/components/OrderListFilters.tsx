@@ -288,14 +288,15 @@ export const OPTIONAL_COLUMNS = [
 ] as const;
 export type OrderColumn = (typeof OPTIONAL_COLUMNS)[number];
 /**
- * What the table always shows now, in its fixed leading columns (customer,
- * amount, status, place): choosing one of these again would only print it
- * twice, so the chooser no longer offers them and the table skips them.
+ * What the table always shows now, in its fixed leading columns (customer
+ * and place, products, amount, status): choosing one of these again would
+ * only print it twice, so the chooser no longer offers them and the table
+ * skips them.
  */
-const ALWAYS_SHOWN: readonly OrderColumn[] = ["customer", "total", "stage", "governorate"];
+const ALWAYS_SHOWN: readonly OrderColumn[] = ["customer", "products", "total", "stage", "governorate"];
 /** The columns a merchant can add after the fixed ones, in the chooser's order. */
 export const CHOOSABLE_COLUMNS: readonly OrderColumn[] = OPTIONAL_COLUMNS.filter((c) => !ALWAYS_SHOWN.includes(c));
-const DEFAULT_COLUMNS: OrderColumn[] = ["products"];
+const DEFAULT_COLUMNS: OrderColumn[] = [];
 export const PAGE_SIZES = [25, 50, 100] as const;
 
 /** The merchant's optional columns as the table draws them: theirs, in their order, without the fixed ones. */

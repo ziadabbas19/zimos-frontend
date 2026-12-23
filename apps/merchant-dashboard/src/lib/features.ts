@@ -330,3 +330,10 @@ export const PUSH_ENABLED = import.meta.env.VITE_PUSH_ENABLED === "true";
  * the console's Site visits. Turn on with the API's SITE_VISITOR_DETAILS_ENABLED.
  */
 export const SITE_VISITOR_DETAILS_ENABLED = import.meta.env.VITE_SITE_VISITOR_DETAILS_ENABLED === "true";
+
+/**
+ * Orders list: how likely each order is to be delivered, from its phone's
+ * record on every store and in the orders kept from before Zimos. Turn on
+ * with the API's STORE_FEATURES delivery_odds. Off: the list as before.
+ */
+export const DELIVERY_ODDS_ENABLED = import.meta.env.VITE_DELIVERY_ODDS_ENABLED === "true";
