@@ -364,7 +364,7 @@ export function LineAreaChart({ points, format, height = 200, className, summary
       {/* Hit areas: wider than the line, so hovering anywhere near works. */}
       {points.map((p, i) => (
         <rect
-          key={p.label}
+          key={i}
           x={Math.max(0, x(i) - step / 2)}
           y={padTop}
           width={Math.max(step, 6)}
@@ -431,8 +431,9 @@ export function BarChart({
           barHeight <= 0
             ? ""
             : `M${x},${padTop + plot} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + barWidth - r},${y} Q${x + barWidth},${y} ${x + barWidth},${y + r} L${x + barWidth},${padTop + plot} Z`;
+        // Keyed by place, not label: over 24 hours, two bars a day apart read "9 PM".
         return (
-          <g key={p.label}>
+          <g key={i}>
             {d && <path d={d} fill={color} />}
             <rect x={x} y={padTop} width={barWidth} height={plot} fill="transparent">
               <title>{`${p.label}: ${format(p.value)}`}</title>
@@ -540,7 +541,7 @@ export function StackedBarsChart({
           </g>
         ))}
         {points.map((p, i) => (
-          <g key={p.label}>
+          <g key={i}>
             <rect x={x(i)} y={y(p.primary)} width={barW} height={Math.max(0, padTop + plotH - y(p.primary))} rx="2" fill="var(--color-primary)" fillOpacity={hover === i ? 0.35 : 0.25} />
             <rect x={x(i)} y={y(p.secondary)} width={barW} height={Math.max(0, padTop + plotH - y(p.secondary))} rx="2" fill="var(--color-primary)" fillOpacity={hover === i ? 1 : 0.85} />
           </g>
