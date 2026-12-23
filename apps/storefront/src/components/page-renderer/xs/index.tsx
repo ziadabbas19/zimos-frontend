@@ -169,7 +169,7 @@ function XsBannersElement({ props, locale, editable, eager }: ElementProps) {
           {intro ? <p>{intro}</p> : null}
         </div>
       ) : null}
-      {props.layout === "slider" ? <XsBannerRow autoplay={props.autoplay === true}>{items}</XsBannerRow> : <div className="xs-banners__grid">{items}</div>}
+      {props.layout === "slider" || props.layout === "moving" ? <XsBannerRow autoplay={props.layout === "moving"}>{items}</XsBannerRow> : <div className="xs-banners__grid">{items}</div>}
     </div>
   );
 }
