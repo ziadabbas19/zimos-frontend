@@ -5,7 +5,7 @@ import { yearlyBreakdown, yearlySaves } from "@store-builder/ui/plan-pricing";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { formatDays, formatNumber, formatOrderCount, formatPrice, priceParts } from "@/lib/format";
-import type { PublicOffer } from "@/lib/plan-offer";
+import { feeTiming, type PublicOffer } from "@/lib/plan-offer";
 import type { PublicPlan } from "@/lib/plans";
 import { REGISTER_URL, registerUrlFor, registerUrlForPayPerOrder } from "@/lib/urls";
 import { Arrow, Check } from "./duo-icons";
@@ -123,7 +123,7 @@ export function HomePlans({ initial, copy, locale }: { initial: PublicOffer | nu
               <h3 className="zp-ppo-name">{copy.payPerOrder.title}</h3>
               <p>
                 {payPerOrder.freeOrders > 0 ? `${copy.payPerOrder.freeOrders.replace("{orders}", formatOrderCount(payPerOrder.freeOrders, locale))} · ` : ""}
-                {payPerOrder.feeChargedAt === "confirmation" ? copy.payPerOrder.feeAtConfirmation : copy.payPerOrder.feeAtPlacement}. {copy.payPerOrder.noExpiry}.
+                {copy.payPerOrder.feeTaken[feeTiming(payPerOrder)]}. {copy.payPerOrder.noExpiry}.
               </p>
               <small>{copy.payPerOrder.howToChoose}</small>
             </div>

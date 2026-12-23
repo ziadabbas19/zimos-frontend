@@ -3948,7 +3948,7 @@ export interface LockedOrdersSummary {
   canPay: boolean;
   /** Open orders whose customer details are hidden now. */
   count: number;
-  /** Of them, paid online with their fee still owed: POST /orders/locked/settle takes it once the balance can. */
+  /** Of them, come in (or paid online) with their fee still owed: POST /orders/locked/settle takes it once the balance can. */
   due: number;
   totals: Array<{ currency: string; amount: number; count: number }>;
   fee?: number;

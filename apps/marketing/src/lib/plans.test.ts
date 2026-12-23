@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { feeTiming } from "./plan-offer";
 import { getPublicOffer, getPublicPlans } from "./plans";
 
 /**
@@ -10,7 +11,7 @@ import { getPublicOffer, getPublicPlans } from "./plans";
  */
 
 const PLAN = { id: "p1", name: "Basic", currency: "EGP", monthlyPrice: 10000, yearlyPrice: 100000, trialDays: 14, maxStores: 1, maxFunnelsPerMonth: null, softOrderQuota: null, features: [] };
-const PPO = { id: "ppo", name: "Pay per order", currency: "EGP", feePerOrder: 500, freeOrders: 10, feeChargedAt: "confirmation" };
+const PPO = { id: "ppo", name: "Pay per order", currency: "EGP", feePerOrder: 500, freeOrders: 10, feeChargedAt: "confirmation", feeGivenBack: false };
 
 let fetchMock: ReturnType<typeof vi.fn>;
 const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -52,6 +53,16 @@ describe("getPublicOffer", () => {
   ])("drops a pay-per-order plan with %s", async (_label, payPerOrder) => {
     fetchMock.mockResolvedValueOnce(answer({ plans: [PLAN], payPerOrder }));
     expect((await getPublicOffer())?.payPerOrder).toBeNull();
+  });
+
+  it.each([
+    ["taken as the order comes in and kept", { feeChargedAt: "placement", feeGivenBack: false }, "arrival"],
+    ["taken as it comes in and given back", { feeChargedAt: "placement", feeGivenBack: true }, "placement"],
+    ["an API from before the field", { feeChargedAt: "placement", feeGivenBack: undefined }, "placement"],
+    ["taken at confirmation", { feeChargedAt: "confirmation" }, "confirmation"],
+  ])("reads when the fee is taken: %s", async (_label, terms, timing) => {
+    fetchMock.mockResolvedValueOnce(answer({ plans: [], payPerOrder: { ...PPO, ...terms } }));
+    expect(feeTiming((await getPublicOffer())!.payPerOrder!)).toBe(timing);
   });
 
   it("keeps only the fields the card shows", async () => {
