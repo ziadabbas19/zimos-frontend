@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@store-builder/ui";
-import { ApiError, HTML_BLOCK_MAX_CSS, HTML_BLOCK_MAX_HTML, getHtmlBlock, saveHtmlBlock } from "@store-builder/api-client";
+import { HTML_BLOCK_MAX_CSS, HTML_BLOCK_MAX_HTML, getHtmlBlock, saveHtmlBlock } from "@store-builder/api-client";
 import { Field } from "@/components/Field";
 import { Textarea } from "@/components/Textarea";
 import { apiClient } from "@/lib/apiClient";
@@ -12,57 +12,69 @@ import { useEditorLocale, type EditorLocale } from "./editorLocale";
  * The HTML and CSS of an `html_block` element (backend customCode/htmlBlocks.js).
  *
  * The code is not a prop: the page tree only names the block (props.blockId)
- * and never holds markup. This field reads the block's code when it opens
- * and saves it with its own button, and what is saved is live at once, on
- * every page and funnel step that names the block (a copied element names
- * the same one). A save also writes the time it was saved into
- * props.savedAt, so the preview draws the page again with the new code.
+ * and never holds markup. This field reads the block's code when it opens and
+ * saves it by itself a moment after the merchant stops typing, as the editor
+ * saves the page: a draft the preview draws, which goes live with Publish
+ * like the rest of the page. A save also writes the time it was saved into
+ * props.savedAt, so the page has something new to publish and the preview
+ * draws it again.
  *
- * An element that names no block yet (one made before blocks had ids) is
- * given one here. The inspector draws it keyed by the block, so another
- * block starts from its own code.
+ * A copied element names a block of its own and the one it came from
+ * (props.copyOf, canvasTools.cloneElement): until it has code of its own it
+ * opens with that block's. An element that names no block yet (one made
+ * before blocks had ids) is given one here. The inspector draws the field
+ * keyed by the block, so another block starts from its own code.
  */
 const STRINGS = {
   en: {
     html: "HTML",
     css: "CSS",
-    hint: "Saved code is live on your store right away, on every page that has this section. It runs in a frame of its own.",
-    save: "Save code",
+    hint: "Saved as you type. Shoppers see it when you publish. It runs in a frame of its own.",
+    cssHint: "The section doesn't take your store's font or colours: set them here.",
     saving: "Saving…",
-    saved: "Saved — live on the store",
-    unsaved: "Not saved yet",
+    saved: "Saved — shoppers see it when you publish",
+    live: "This is what shoppers see now",
     loading: "Loading the code…",
     loadFailed: "The code could not be loaded.",
+    failed: "The code was not saved.",
     retry: "Try again",
-    forbidden: "Saving code needs the permission to publish the website.",
-    failed: "The code was not saved. Try again.",
   },
   ar: {
     html: "HTML",
     css: "CSS",
-    hint: "الكود بيظهر في متجرك أول ما تحفظه، في كل صفحة فيها القسم ده. وبيشتغل في إطار لوحده.",
-    save: "احفظ الكود",
+    hint: "بيتحفظ لوحده وإنت بتكتب، والعملاء يشوفوه لما تنشر. وبيشتغل في إطار لوحده.",
+    cssHint: "القسم مش بياخد خط متجرك ولا ألوانه: اكتبهم هنا.",
     saving: "بيتحفظ…",
-    saved: "اتحفظ — ظاهر في المتجر",
-    unsaved: "لسه ما اتحفظش",
+    saved: "اتحفظ — العملاء يشوفوه لما تنشر",
+    live: "ده اللي العملاء شايفينه دلوقتي",
     loading: "بنحمّل الكود…",
     loadFailed: "الكود ما اتحمّلش.",
+    failed: "الكود ما اتحفظش.",
     retry: "جرّب تاني",
-    forbidden: "حفظ الكود محتاج صلاحية نشر الموقع.",
-    failed: "الكود ما اتحفظش. جرّب تاني.",
   },
 } satisfies Record<EditorLocale, Record<string, string>>;
 
-type Status = "loading" | "loadFailed" | "idle" | "saving" | "saved" | "failed" | "forbidden";
+type Status = "loading" | "loadFailed" | "idle" | "saving" | "saved" | "failed";
 
-export function HtmlCodeField({ blockId, onChange }: { blockId: string; onChange: (key: string, value: unknown) => void }) {
+// How long after the last key the code is saved.
+const SAVE_AFTER_MS = 800;
+
+export function HtmlCodeField({ blockId, copyOf, onChange }: { blockId: string; copyOf?: string; onChange: (key: string, value: unknown) => void }) {
   const t = STRINGS[useEditorLocale()];
   const workspaceId = useWorkspaceId();
   const [html, setHtml] = useState("");
   const [css, setCss] = useState("");
-  const [saved, setSaved] = useState({ html: "", css: "" });
   const [status, setStatus] = useState<Status>("loading");
+  const [live, setLive] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // What the server has, and what is waiting to be sent: read by the timer and on leaving.
+  const saved = useRef({ html: "", css: "" });
+  const pending = useRef<{ html: string; css: string } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const changed = useRef(onChange);
+  useEffect(() => {
+    changed.current = onChange;
+  }, [onChange]);
 
   // An element without a block of its own gets one; the code is read once it has it.
   useEffect(() => {
@@ -71,35 +83,61 @@ export function HtmlCodeField({ blockId, onChange }: { blockId: string; onChange
 
   useEffect(() => {
     if (!blockId || !workspaceId) return;
-    let live = true;
-    getHtmlBlock(apiClient, workspaceId, blockId).then(
+    let open = true;
+    getHtmlBlock(apiClient, workspaceId, blockId, copyOf).then(
       (block) => {
-        if (!live) return;
+        if (!open) return;
         setHtml(block.html);
         setCss(block.css);
-        setSaved({ html: block.html, css: block.css });
+        saved.current = { html: block.html, css: block.css };
+        setLive(block.live);
         setStatus("idle");
       },
-      () => live && setStatus("loadFailed")
+      () => open && setStatus("loadFailed")
     );
     return () => {
-      live = false;
+      open = false;
     };
-  }, [workspaceId, blockId, attempt]);
+  }, [workspaceId, blockId, copyOf, attempt]);
 
-  const dirty = html !== saved.html || css !== saved.css;
+  // The save, kept fresh after each render for the timer and the leaving flush.
+  const send = useRef(async () => {});
+  useEffect(() => {
+    send.current = async () => {
+      const next = pending.current;
+      if (!next || !workspaceId || !blockId) return;
+      pending.current = null;
+      setStatus("saving");
+      try {
+        const block = await saveHtmlBlock(apiClient, workspaceId, blockId, next);
+        saved.current = { html: block.html, css: block.css };
+        setLive(block.live);
+        setStatus("saved");
+        changed.current("savedAt", block.updatedAt ?? new Date().toISOString());
+      } catch {
+        // Kept, so "Try again" or the next key sends it.
+        pending.current = pending.current ?? next;
+        setStatus("failed");
+      }
+    };
+  });
 
-  const save = async () => {
-    if (!workspaceId || !blockId) return;
-    setStatus("saving");
-    try {
-      const block = await saveHtmlBlock(apiClient, workspaceId, blockId, { html, css });
-      setSaved({ html: block.html, css: block.css });
-      setStatus("saved");
-      onChange("savedAt", block.updatedAt ?? new Date().toISOString());
-    } catch (err) {
-      setStatus(err instanceof ApiError && err.status === 403 ? "forbidden" : "failed");
-    }
+  // Leaving the field (another element, another page) sends what is still waiting.
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      void send.current();
+    },
+    []
+  );
+
+  const edit = (next: { html: string; css: string }) => {
+    setHtml(next.html);
+    setCss(next.css);
+    const same = next.html === saved.current.html && next.css === saved.current.css;
+    pending.current = same ? null : next;
+    if (timer.current) clearTimeout(timer.current);
+    if (!same) timer.current = setTimeout(() => void send.current(), SAVE_AFTER_MS);
   };
 
   if (status === "loading") return <p className="text-sm text-muted">{t.loading}</p>;
@@ -122,8 +160,7 @@ export function HtmlCodeField({ blockId, onChange }: { blockId: string; onChange
     );
   }
 
-  const note =
-    status === "saving" ? t.saving : status === "forbidden" ? t.forbidden : status === "failed" ? t.failed : dirty ? t.unsaved : status === "saved" ? t.saved : "";
+  const note = status === "saving" ? t.saving : status === "failed" ? t.failed : status === "saved" ? (live ? t.live : t.saved) : live ? t.live : "";
 
   return (
     <div className="space-y-3">
@@ -138,11 +175,11 @@ export function HtmlCodeField({ blockId, onChange }: { blockId: string; onChange
             className="font-mono text-xs"
             placeholder={'<div class="promo">…</div>'}
             value={html}
-            onChange={(e) => setHtml(e.target.value)}
+            onChange={(e) => edit({ html: e.target.value, css })}
           />
         )}
       </Field>
-      <Field label={t.css}>
+      <Field label={t.css} hint={t.cssHint}>
         {({ id }) => (
           <Textarea
             id={id}
@@ -153,20 +190,22 @@ export function HtmlCodeField({ blockId, onChange }: { blockId: string; onChange
             className="font-mono text-xs"
             placeholder={".promo { padding: 24px; }"}
             value={css}
-            onChange={(e) => setCss(e.target.value)}
+            onChange={(e) => edit({ html, css: e.target.value })}
           />
         )}
       </Field>
-      <div className="flex items-center gap-3">
-        <Button type="button" disabled={!dirty || status === "saving"} onClick={save}>
-          {status === "saving" ? t.saving : t.save}
-        </Button>
-        {note && (
-          <span role="status" className={`text-xs ${status === "forbidden" || status === "failed" ? "text-danger" : "text-muted"}`}>
+      {note && (
+        <div className="flex items-center gap-3">
+          <span role="status" className={`text-xs ${status === "failed" ? "text-danger" : "text-muted"}`}>
             {note}
           </span>
-        )}
-      </div>
+          {status === "failed" && (
+            <Button type="button" variant="outline" size="sm" onClick={() => void send.current()}>
+              {t.retry}
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

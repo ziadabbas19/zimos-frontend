@@ -63,7 +63,7 @@ export type FieldSpec = (
   | { key: string; label: string; kind: "image"; hint?: string }
   // A pasted video link or embed code, or an uploaded file; only the clean address is stored (VideoSourceField.tsx).
   | { key: string; label: string; kind: "videoSource"; hint?: string }
-  // The HTML and CSS of an html_block, kept outside the tree and saved with their own button (HtmlCodeField.tsx).
+  // The HTML and CSS of an html_block, kept outside the tree and saved by themselves as a draft (HtmlCodeField.tsx).
   | { key: string; label: string; kind: "htmlCode"; hint?: string }
   // Picked from the store's catalogue, stored as its id (ProductPickerField.tsx).
   | { key: string; label: string; kind: "product"; hint?: string }
@@ -3267,7 +3267,7 @@ function createElement(type: PageElementType, content: Record<string, unknown> |
   const props = localizePresetContent({ ...ELEMENT_SPECS[type].defaultProps, ...content }, locale);
   // While the switch is on, a new full-width picture starts with a box of its own (lib/features).
   if (type === "image" && PICTURE_SHAPE_DEFAULT_ENABLED && takesDefaultShape(props)) props.ratio = DEFAULT_PICTURE_SHAPE;
-  // Each new HTML block names a block of code of its own; a copy keeps the name (canvasTools.duplicateElement).
+  // Each new HTML block names a block of code of its own, and so does a copy (canvasTools.cloneElement).
   if (type === "html_block") props.blockId = newHtmlBlockId();
   return { id: uid(type), type, props };
 }

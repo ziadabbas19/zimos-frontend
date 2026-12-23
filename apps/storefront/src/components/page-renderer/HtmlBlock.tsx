@@ -9,7 +9,9 @@ import { str, type Props } from "./props";
  * §8.4). The page tree only names the block (props.blockId); its code is
  * read from the API (customCode/htmlBlocks.js) and drawn in a sandboxed
  * frame of its own (HtmlBlockFrame), never in this page. On a store page and
- * a funnel step alike.
+ * a funnel step alike. A published page names the version of the code it
+ * went live with (props.version); the editor's preview draws the code as it
+ * is being edited.
  *
  * A block with no code yet draws nothing for a shopper; in the editor's
  * preview it shows where it stands.
@@ -20,7 +22,15 @@ export async function HtmlBlockElement({ props, workspaceId, t, dir, editable }:
   if (/^[a-z0-9]{8,24}$/.test(blockId)) {
     try {
       const client = await createServerStorefrontApiClient();
-      block = await storeGetHtmlBlock(client, workspaceId, blockId);
+      // The editor's preview draws the code being edited; a published page, the version it went live with.
+      const copyOf = str(props, "copyOf").trim();
+      const version = str(props, "version").trim();
+      block = await storeGetHtmlBlock(
+        client,
+        workspaceId,
+        blockId,
+        editable ? { draft: true, copyOf: /^[a-z0-9]{8,24}$/.test(copyOf) ? copyOf : undefined } : { version: /^[0-9a-f]{16}$/.test(version) ? version : undefined }
+      );
     } catch (err) {
       if (!(err instanceof ApiError && err.status === 404)) throw err;
     }

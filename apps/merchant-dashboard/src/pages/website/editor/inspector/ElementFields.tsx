@@ -588,7 +588,7 @@ export function ElementField({
       return <ImageField label={label} labelHidden={labelHidden} hint={hint} value={asString(raw)} onChange={(url) => onChange(spec.key, url)} />;
 
     case "htmlCode":
-      return <HtmlCodeField key={asString(raw)} blockId={asString(raw)} onChange={onChange} />;
+      return <HtmlCodeField key={asString(raw)} blockId={asString(raw)} copyOf={asString(props.copyOf) || undefined} onChange={onChange} />;
 
     case "videoSource":
       return <VideoSourceField label={label} value={asString(raw)} autoplay={spec.key === "url" && elementType === "video" ? props.autoplay === true : undefined} onChange={(key, next) => onChange(key === "url" ? spec.key : key, next)} />;

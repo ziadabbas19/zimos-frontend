@@ -1,4 +1,5 @@
 import type { PageElement, PageSection } from "@store-builder/api-client";
+import { newHtmlBlockId } from "./blocks";
 
 /**
  * Item 95, shared by the website and funnel page editors:
@@ -17,8 +18,28 @@ function copyId(id: string): string {
   return `${base}-c${rand}`;
 }
 
+/**
+ * Every HTML block in a copy names a block of code of its own, and the one it
+ * was copied from (props.copyOf): saving the page gives it a copy of that code
+ * (backend customCode/htmlBlocks.js), so editing one never changes the other.
+ */
+function freshHtmlBlocks(value: unknown): void {
+  if (Array.isArray(value)) {
+    value.forEach(freshHtmlBlocks);
+  } else if (value && typeof value === "object") {
+    const node = value as { type?: unknown; props?: Record<string, unknown> };
+    if (node.type === "html_block" && node.props && typeof node.props.blockId === "string" && node.props.blockId) {
+      node.props.copyOf = node.props.blockId;
+      node.props.blockId = newHtmlBlockId();
+      delete node.props.version;
+    }
+    Object.values(value).forEach(freshHtmlBlocks);
+  }
+}
+
 export function cloneElement(element: PageElement): PageElement {
   const copy = JSON.parse(JSON.stringify(element)) as PageElement;
+  freshHtmlBlocks(copy);
   return { ...copy, id: copyId(element.id) };
 }
 
@@ -40,10 +61,7 @@ export function duplicateSection(section: PageSection): PageSection {
   };
 }
 
-/**
- * A copy of one element, right after it in its column. An HTML block's copy
- * names the same code (customCode/htmlBlocks.js): editing either changes both.
- */
+/** A copy of one element, right after it in its column. An HTML block's copy gets its own code (freshHtmlBlocks). */
 export function duplicateElement(section: PageSection, elementId: string): PageSection {
   let done = false;
   const rows = (section.rows ?? []).map((row) => ({
