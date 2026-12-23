@@ -358,3 +358,10 @@ export const FEWER_PRODUCT_TABS_ENABLED = import.meta.env.VITE_FEWER_PRODUCT_TAB
  * Dashboard only, no API switch. Off: the glass with its pools and shades.
  */
 export const PLAIN_LOOK_ENABLED = import.meta.env.VITE_PLAIN_LOOK_ENABLED === "true";
+
+/**
+ * The help assistant (components/help/HelpChat.tsx): a button in the corner of
+ * every page that answers the merchant's common questions with the steps, a
+ * picture of the page and the page itself. Dashboard only, no API switch.
+ */
+export const HELP_CHAT_ENABLED = import.meta.env.VITE_HELP_CHAT_ENABLED === "true";
