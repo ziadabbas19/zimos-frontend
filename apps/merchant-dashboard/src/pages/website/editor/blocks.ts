@@ -3494,6 +3494,25 @@ export function sectionLabel(section: PageSection, locale: EditorLocale = "en"):
   return types.length === 1 ? first : ui.andMore(first, types.length - 1);
 }
 
+/** The words a section's one element says of itself (its heading, else its title), short enough for a row. */
+export function sectionOwnWords(section: PageSection): string {
+  const elements = sectionElements(section);
+  if (elements.length !== 1) return "";
+  const props = (elements[0].props ?? {}) as Record<string, unknown>;
+  const words = [props.heading, props.title].find((value): value is string => typeof value === "string" && value.trim() !== "");
+  if (!words) return "";
+  const clean = words.replace(/\s+/g, " ").trim();
+  return clean.length > 60 ? `${clean.slice(0, 59).trimEnd()}…` : clean;
+}
+
+/**
+ * What a section is called everywhere in the editor — its row, its outline on the
+ * page, the head of its settings, the messages about it: its own heading, else its kind.
+ */
+export function sectionName(section: PageSection, locale: EditorLocale = "en"): string {
+  return sectionOwnWords(section) || sectionLabel(section, locale);
+}
+
 export function sectionIcon(section: PageSection): IconComponent {
   const match = matchPreset(section);
   if (match) return match.icon;

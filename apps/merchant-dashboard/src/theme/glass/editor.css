@@ -293,6 +293,13 @@
     border-color: var(--lg-edge);
     box-shadow: var(--lg-rim-line);
   }
+  /* A quiet scrollbar: the system's own, on Windows, is wider than the space between the rows. */
+  [data-slot="editor-panel"] *,
+  [data-slot="inspector-body"],
+  [data-slot="editor-library"] * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
+  }
   /* Hairlines inside a panel take the pane's colour. */
   [data-slot="editor-panel"] > .border-t {
     border-color: var(--lg-hairline);
@@ -348,7 +355,7 @@
   [data-slot="editor-pages"] li[data-active] {
     background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
   }
-  [data-slot="editor-pages"] li[data-active] button > span:first-child {
+  [data-slot="editor-pages"] li[data-active]:not([data-slot="page-row"]) button > span:first-child {
     background-color: var(--lg-brand-solid);
     background-image: var(--lg-brand-grad);
     color: var(--lg-on-brand);

@@ -663,7 +663,7 @@ export function BlockLibrarySheet({ open, onOpenChange, onPick, insertIndex = nu
         className="max-sm:ps-4"
       />
       <StoreGoodsContext.Provider value={goods}>
-        <div className="flex min-h-0 flex-1">
+        <div data-slot="editor-library" className="flex min-h-0 flex-1">
           <div className="flex min-w-0 flex-1 flex-col">
             <LibraryBrowser
               inSheet

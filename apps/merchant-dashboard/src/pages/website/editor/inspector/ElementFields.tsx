@@ -454,7 +454,7 @@ export function ElementField({
 
   switch (spec.kind) {
     case "text":
-      if (isCollectionSlugKey(spec.key, spec.kind)) return <CollectionSlugField label={label} value={asString(raw)} onChange={(slug) => onChange(spec.key, slug)} />;
+      if (isCollectionSlugKey(spec.key, spec.kind)) return <CollectionSlugField label={label} value={asString(raw)} standIn={props.source === "offers"} onChange={(slug) => onChange(spec.key, slug)} />;
       if (link) {
         // The address, then where it goes in words.
         return (
