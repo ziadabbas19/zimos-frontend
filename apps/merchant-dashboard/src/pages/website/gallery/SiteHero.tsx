@@ -82,7 +82,7 @@ function QuietLink({ to, icon: LinkIcon, children }: { to: string; icon: IconCom
 }
 
 /**
- * The site, small: the top of its home page as a shopper's phone has it — one
+ * The site, small: the top of its home page as a computer has it — one
  * storefront render, asked for once the page's facts are in — over a drawing
  * of the store's theme, which stays if there is no page to draw yet.
  */
@@ -105,9 +105,9 @@ function SiteThumb({ site, facts }: { site: Website; facts: SiteFacts | null }) 
   );
 
   return (
-    <div className="relative aspect-[3/4] w-full overflow-hidden bg-paper-sunken">
+    <div className="relative aspect-[16/10] w-full overflow-hidden bg-paper-sunken">
       {facts === null ? (
-        // In its own box: the drawing fills the portrait, whatever shape it would take by itself.
+        // In its own box: the drawing fills the picture, whatever shape it would take by itself.
         <div className="absolute inset-0">{sketch}</div>
       ) : (
         <TemplateLivePreview
@@ -115,8 +115,7 @@ function SiteThumb({ site, facts }: { site: Website; facts: SiteFacts | null }) 
           templateId={`site:${site.id}`}
           page={home}
           title={site.name}
-          aspect="3/4"
-          cardLayout="mobile"
+          aspect="16/10"
           fallback={sketch}
         />
       )}
@@ -127,8 +126,8 @@ function SiteThumb({ site, facts }: { site: Website; facts: SiteFacts | null }) 
 /**
  * The first thing on the website page: where the store is and how to edit it.
  * The site's name, whether shoppers see it («منشور» / «مسودة» / «فيه تغييرات
- * ما اتنشرتش»), its address with open and copy, a small picture of it, and ONE
- * main button — «عدّل المتجر». On a phone that button is the bar above the
+ * ما اتنشرتش»), its address with open and copy, a wide picture of it (over the
+ * words on a phone, beside them from sm up), and ONE main button — «عدّل المتجر». On a phone that button is the bar above the
  * dock (PageActionBar, as PageHeader's primaryAction would place it); from md
  * up it sits in the card.
  *
@@ -170,14 +169,14 @@ export function SiteHero({
       aria-labelledby={nameId}
       className="zimos-site-hero relative min-w-0 rounded-[var(--radius-card)] bg-paper-raised p-4 shadow-[var(--shadow-card)] ring-1 ring-line sm:p-5"
     >
-      <div className="flex min-w-0 gap-3.5 sm:gap-5">
+      <div className="flex min-w-0 flex-col gap-3.5 sm:flex-row sm:gap-5">
         {/* A second way to the same place for a finger that goes for the picture; the button is the one that is named. */}
         <Link
           to={editTo}
           tabIndex={-1}
           aria-hidden="true"
           data-slot="site-thumb"
-          className="zimos-site-thumb block w-24 shrink-0 self-start overflow-hidden rounded-2xl ring-1 ring-line transition-[translate,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:w-36"
+          className="zimos-site-thumb block w-full shrink-0 self-start overflow-hidden rounded-2xl ring-1 ring-line transition-[translate,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:w-64 lg:w-96"
         >
           <SiteThumb site={site} facts={facts} />
         </Link>
