@@ -1,0 +1,84 @@
+import { useId } from "react";
+import type { Website } from "@store-builder/api-client";
+import { IconEdit, IconHome, IconPage } from "@/components/icons";
+import { StatusBadge } from "@/components/StatusBadge";
+import { ViewLink } from "@/components/ViewLink";
+import { useT, type Messages } from "@/i18n/LocaleContext";
+import { pluralOf } from "@/lib/plural";
+import { useCodeLabel } from "./codes";
+import type { SiteFacts, SitePageState } from "./siteFacts";
+
+const STRINGS = {
+  en: {
+    title: "Pages",
+    pages_one: "1 page",
+    pages_other: "{n} pages",
+  },
+  ar: {
+    title: "الصفحات",
+    pages_one: "صفحة واحدة",
+    pages_two: "صفحتان",
+    pages_few: "{n} صفحات",
+    pages_other: "{n} صفحة",
+  },
+} satisfies Messages;
+
+const TONE: Record<SitePageState, "neutral" | "success" | "warning"> = {
+  published: "success",
+  changes: "warning",
+  draft: "neutral",
+};
+
+/**
+ * The store's pages, each one tap from the editor open on it (`?page=`): its
+ * name, its address, and a chip only when shoppers do not have it as it is —
+ * never published, or with edits waiting. Drawn from the one call the hero
+ * already makes, so the list costs nothing more; without that call there is
+ * no list, and the hero's own ways in stay.
+ */
+export function SitePages({ site, facts }: { site: Website; facts: SiteFacts | null }) {
+  const t = useT(STRINGS);
+  const codeLabel = useCodeLabel();
+  const titleId = useId();
+  if (!facts || facts.pages.length === 0) return null;
+
+  return (
+    <section data-slot="site-pages" aria-labelledby={titleId} className="mt-3 min-w-0">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 id={titleId} className="font-display text-lg font-semibold text-ink">
+          {t.title}
+        </h2>
+        <span className="text-[13px] text-ink-soft">{pluralOf(t, "pages", facts.pageCount)}</span>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {facts.pages.map((page) => {
+          const PageIcon = page.home ? IconHome : IconPage;
+          return (
+            <li key={page.id} className="min-w-0">
+              <ViewLink
+                to={`/website/${site.id}/edit?page=${page.id}`}
+                className="group flex h-full min-h-16 items-center gap-3 rounded-2xl bg-paper-raised px-3.5 py-3 shadow-[var(--shadow-card)] ring-1 ring-line transition-[translate,box-shadow,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:-translate-y-0.5 hover:ring-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+              >
+                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                  <PageIcon className="size-[18px]" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-ink">{page.title}</span>
+                  <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft">
+                    <bdi dir="ltr" className="truncate">
+                      {page.path}
+                    </bdi>
+                    {page.state !== "published" && (
+                      <StatusBadge value={page.state} tone={TONE[page.state]} text={codeLabel("status", page.state)} />
+                    )}
+                  </span>
+                </span>
+                <IconEdit className="size-4 shrink-0 text-ink-soft transition-colors group-hover:text-primary" aria-hidden />
+              </ViewLink>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

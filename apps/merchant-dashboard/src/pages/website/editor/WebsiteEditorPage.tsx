@@ -142,7 +142,7 @@ function WebsiteEditor() {
   const ui = editorUi(locale);
   const t = useT(SHELL_STRINGS);
 
-  const doc = useEditorDocument(workspaceId, websiteId);
+  const doc = useEditorDocument(workspaceId, websiteId, searchParams.get("page"));
 
   /**
    * A template logo resized on the canvas (lib/canvasDrag.ts): its height on
