@@ -216,6 +216,8 @@ function OrderTableRow({
   const odds = extras.odds.get(order.id);
   // A delivered, returned or cancelled order: its odds are history.
   const closed = order.stage === "delivered" || order.stage === "returned" || order.stage === "cancelled";
+  // An open order unlikely to arrive: the row the merchant should call first, marked on its edge.
+  const atRisk = !closed && odds?.level === "low";
   const items = order.items ?? [];
   const shownItems = items.slice(0, 2);
 
@@ -224,6 +226,7 @@ function OrderTableRow({
       <tr
         data-order-row={order.id}
         data-selected={selected ? "" : undefined}
+        data-at-risk={atRisk ? "" : undefined}
         tabIndex={peekProps.tabIndex}
         onKeyDown={(e) => {
           peekProps.onKeyDown(e);
@@ -243,11 +246,12 @@ function OrderTableRow({
         }}
         className={cn(
           "zimos-orders-row group/row cursor-pointer border-b border-line outline-none last:border-b-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
-          selected && "bg-primary-soft/50"
+          selected ? "bg-primary-soft/50" : atRisk && "bg-danger-soft/30"
         )}
       >
-        {/* The start edge of a selected row carries the brand colour; the edge is always there, so nothing shifts when it lights. */}
-        <td className="w-11 border-s-[3px] border-s-transparent ps-1.5 pe-0 group-data-[selected]/row:border-s-primary">
+        {/* The start edge of a selected row carries the brand colour, of an open order with a low chance the danger colour;
+            the edge is always there, so nothing shifts when it lights. */}
+        <td className={cn("w-11 border-s-[3px] ps-1.5 pe-0 group-data-[selected]/row:border-s-primary", atRisk ? "border-s-danger" : "border-s-transparent")}>
           <label className="flex size-11 cursor-pointer items-center justify-center">
             <input
               type="checkbox"
