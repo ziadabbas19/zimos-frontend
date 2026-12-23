@@ -23,6 +23,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { DeleteSiteDialog } from "./gallery/DeleteSiteDialog";
 import { OtherSites } from "./gallery/OtherSites";
 import { SiteHero } from "./gallery/SiteHero";
+import { SitePages } from "./gallery/SitePages";
 import { currentSiteOf, loadSiteFacts, type SiteFacts } from "./gallery/siteFacts";
 import { StartSteps } from "./gallery/StartSteps";
 import { StoreThemeRow, StoreThemeSheet } from "./gallery/StoreThemeRow";
@@ -114,7 +115,7 @@ function HeroSkeleton({ label }: { label: string }) {
         className="rounded-[var(--radius-card)] bg-paper-raised p-4 shadow-[var(--shadow-card)] ring-1 ring-line sm:p-5"
       >
         <div className="flex flex-col gap-3.5 sm:flex-row sm:gap-5">
-          <div className="aspect-[16/10] w-full shrink-0 animate-pulse rounded-2xl bg-paper-sunken motion-reduce:animate-none sm:w-64 lg:w-96" />
+          <div className="aspect-[16/10] w-full shrink-0 animate-pulse rounded-2xl bg-paper-sunken motion-reduce:animate-none sm:w-64 lg:w-[30rem] lg:me-14" />
           <div className="flex min-w-0 flex-1 flex-col gap-3 pt-1">
             <SkeletonBar className="h-5 w-2/3" />
             <SkeletonBar className="h-4 w-20" />
@@ -135,7 +136,7 @@ function HeroSkeleton({ label }: { label: string }) {
  * /website answers one question first: where is my store, and how do I edit
  * it? For a store with a site the first screen is the hero (SiteHero) — its
  * name, whether shoppers see it, its address, a picture of it and the one main
- * button, «عدّل المتجر» — then the store's look as one row, any other sites
+ * button, «عدّل المتجر» — then its pages, each one tap from the editor, the store's look as one row, any other sites
  * folded into one row, and the templates as a short grid.
  *
  * A store with no site yet gets only the way in: three steps and the
@@ -189,7 +190,7 @@ export function WebsitePage() {
   }
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-6xl">
       <PageHeader
         title={t.title}
         actions={bare ? <HeaderTools onLook={() => setLookOpen(true)} /> : undefined}
@@ -223,6 +224,7 @@ export function WebsitePage() {
           ) : current ? (
             <>
               <SiteHero site={current} facts={facts} onDelete={() => setPendingDelete(current)} />
+              <SitePages site={current} facts={facts} />
               {/* Zimos's own store looks: not offered while only the imported templates are (XS_ONLY). */}
               {!XS_ONLY && <StoreThemeRow />}
               <OtherSites sites={others} onDelete={setPendingDelete} />

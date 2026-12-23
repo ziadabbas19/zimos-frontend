@@ -86,13 +86,30 @@ describe("the store's site", () => {
     expect(await screen.findByText("1 page")).toBeTruthy();
   });
 
+  it("lists the pages, each one tap from the editor open on it", async () => {
+    const live = site("w1", "Nile Store", "published");
+    api.listWebsites.mockResolvedValue([live]);
+    const same = tree("a");
+    api.getWebsite.mockResolvedValue(
+      fake<WebsiteDetail>({ website: live, pages: [page("offers", tree("x"), null), page("about", tree("new"), tree("old")), page("home", same, same)], publishedRevision: null })
+    );
+    renderWithProviders(<WebsitePage />, { route: "/website" });
+
+    const pages = await screen.findByRole("region", { name: "Pages" });
+    const links = within(pages).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["home", "about", "offers"].map((id) => `/website/w1/edit?page=${id}`));
+    // Only a page shoppers do not have as it is wears a chip.
+    expect(links.map((a) => /Unpublished changes|Draft/.exec(a.textContent ?? "")?.[0] ?? null)).toEqual([null, "Unpublished changes", "Draft"]);
+  });
+
   it("says when saved edits are not published yet", async () => {
     const live = site("w1", "Nile Store", "published");
     api.listWebsites.mockResolvedValue([live]);
     api.getWebsite.mockResolvedValue(fake<WebsiteDetail>({ website: live, pages: [page("home", tree("new"), tree("old"))], publishedRevision: null }));
     renderWithProviders(<WebsitePage />, { route: "/website" });
 
-    expect(await screen.findByText("Unpublished changes")).toBeTruthy();
+    // On the site, and on the page that has the edits.
+    expect(await screen.findAllByText("Unpublished changes")).toHaveLength(2);
     expect(screen.getByText(/You saved changes that are not published yet/)).toBeTruthy();
   });
 

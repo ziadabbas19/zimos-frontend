@@ -2,7 +2,7 @@ import { useId, useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import type { PageTree, Website } from "@store-builder/api-client";
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@store-builder/ui";
+import { Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@store-builder/ui";
 import {
   IconDelete,
   IconEdit,
@@ -17,8 +17,8 @@ import { StoreLinkBar } from "@/components/StoreLinkBar";
 import { TemplateLivePreview } from "@/components/TemplateLivePreview";
 import { ViewLink } from "@/components/ViewLink";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
-import { pluralOf } from "@/lib/plural";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { formatDateTime } from "@/lib/format";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { accentOf, readStoreLook } from "../editor/storeLook";
 import { ThemeSketch } from "../editor/ThemeSketch";
@@ -29,12 +29,11 @@ const STRINGS = {
   en: {
     edit: "Edit the store",
     settings: "Store settings",
-    pages: "Pages",
+    pages: "Pages in the menus",
     more: "More for your store",
     tools: "Site tools",
     delete: "Delete this site…",
-    pages_one: "1 page",
-    pages_other: "{n} pages",
+    edited: "Last saved {when}",
     hintDraft: "Not published yet — shoppers can't see it.",
     hintChanges: "You saved changes that are not published yet. Publish them from the editor.",
     hintSuspended: "This site is suspended — shoppers can't see it.",
@@ -42,14 +41,11 @@ const STRINGS = {
   ar: {
     edit: "تعديل المتجر",
     settings: "إعدادات المتجر",
-    pages: "الصفحات",
+    pages: "الصفحات في القوائم",
     more: "روابط أخرى لمتجرك",
     tools: "أدوات الموقع",
     delete: "حذف هذا الموقع…",
-    pages_one: "صفحة واحدة",
-    pages_two: "صفحتان",
-    pages_few: "{n} صفحات",
-    pages_other: "{n} صفحة",
+    edited: "آخر حفظ {when}",
     hintDraft: "لم يُنشر بعد — لا يراه العملاء.",
     hintChanges: "توجد تعديلات محفوظة لم تُنشر بعد. انشرها من المحرر.",
     hintSuspended: "هذا الموقع موقوف — لا يراه العملاء.",
@@ -82,11 +78,13 @@ function QuietLink({ to, icon: LinkIcon, children }: { to: string; icon: IconCom
 }
 
 /**
- * The site, small: the top of its home page as a computer has it — one
- * storefront render, asked for once the page's facts are in — over a drawing
- * of the store's theme, which stays if there is no page to draw yet.
+ * The site, small: the top of its home page as a computer has it, or as a
+ * phone has it — a storefront render, asked for once the page's facts are in —
+ * over a drawing of the store's theme, which stays if there is no page to draw
+ * yet. A picture that is not displayed is never asked for (TemplateLivePreview
+ * waits to be on the screen), so a phone costs one render, not two.
  */
-function SiteThumb({ site, facts }: { site: Website; facts: SiteFacts | null }) {
+function SiteThumb({ site, facts, phone = false }: { site: Website; facts: SiteFacts | null; phone?: boolean }) {
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
   const look = useMemo(() => readStoreLook(currentWorkspace), [currentWorkspace]);
@@ -105,17 +103,18 @@ function SiteThumb({ site, facts }: { site: Website; facts: SiteFacts | null }) 
   );
 
   return (
-    <div className="relative aspect-[16/10] w-full overflow-hidden bg-paper-sunken">
+    <div className={cn("relative w-full overflow-hidden bg-paper-sunken", phone ? "aspect-[9/16]" : "aspect-[16/10]")}>
       {facts === null ? (
         // In its own box: the drawing fills the picture, whatever shape it would take by itself.
         <div className="absolute inset-0">{sketch}</div>
       ) : (
         <TemplateLivePreview
           workspaceId={workspaceId}
-          templateId={`site:${site.id}`}
+          templateId={phone ? `site:${site.id}:phone` : `site:${site.id}`}
           page={home}
           title={site.name}
-          aspect="16/10"
+          aspect={phone ? "9/16" : "16/10"}
+          cardLayout={phone ? "mobile" : "desktop"}
           fallback={sketch}
         />
       )}
@@ -127,11 +126,12 @@ function SiteThumb({ site, facts }: { site: Website; facts: SiteFacts | null }) 
  * The first thing on the website page: where the store is and how to edit it.
  * The site's name, whether shoppers see it («منشور» / «مسودة» / «فيه تغييرات
  * ما اتنشرتش»), its address with open and copy, a wide picture of it (over the
- * words on a phone, beside them from sm up), and ONE main button — «عدّل المتجر». On a phone that button is the bar above the
+ * words on a phone, beside them from sm up, with a phone over its corner on a
+ * wide screen), when it was last saved, and ONE main button — «عدّل المتجر». On a phone that button is the bar above the
  * dock (PageActionBar, as PageHeader's primaryAction would place it); from md
  * up it sits in the card.
  *
- * Under a hairline, as a quiet row: store settings and the pages.
+ * Under a hairline, as a quiet row: store settings, and which pages the menus list.
  * Deleting is one tap away in «…», behind its confirmation.
  */
 export function SiteHero({
@@ -176,9 +176,15 @@ export function SiteHero({
           tabIndex={-1}
           aria-hidden="true"
           data-slot="site-thumb"
-          className="zimos-site-thumb block w-full shrink-0 self-start overflow-hidden rounded-2xl ring-1 ring-line transition-[translate,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:w-64 lg:w-96"
+          className="relative block w-full shrink-0 self-start transition-[translate,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:-translate-y-0.5 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:w-64 lg:w-[33.5rem] lg:pe-14"
         >
-          <SiteThumb site={site} facts={facts} />
+          <div className="zimos-site-thumb overflow-hidden rounded-2xl ring-1 ring-line">
+            <SiteThumb site={site} facts={facts} />
+          </div>
+          {/* The same page in a shopper's hand, over the picture's corner, where there is room for both. */}
+          <div className="zimos-site-thumb absolute end-0 bottom-0 hidden w-32 overflow-hidden rounded-[1.25rem] border-4 border-[#11131c] ring-1 ring-line lg:block">
+            <SiteThumb site={site} facts={facts} phone />
+          </div>
         </Link>
 
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
@@ -189,8 +195,8 @@ export function SiteHero({
               </h2>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <StatusBadge value={state} tone={STATE_TONE[state]} text={codeLabel("status", state)} />
-                {facts !== null && facts.pageCount > 0 && (
-                  <span className="text-xs text-ink-soft">{pluralOf(t, "pages", facts.pageCount)}</span>
+                {facts?.editedAt && (
+                  <span className="text-xs text-ink-soft">{fmt(t.edited, { when: formatDateTime(facts.editedAt) })}</span>
                 )}
               </div>
             </div>
@@ -220,7 +226,7 @@ export function SiteHero({
 
           {hint && <p className="text-[13px] leading-5 text-ink-soft">{hint}</p>}
 
-          {slug && <StoreLinkBar slug={slug} className="w-full sm:max-w-sm lg:max-w-sm" />}
+          {slug && <StoreLinkBar slug={slug} className="w-full sm:max-w-sm lg:max-w-md" />}
 
           <div className="mt-auto hidden pt-1 md:block">
             <Button asChild size="lg" className="rounded-full px-5">

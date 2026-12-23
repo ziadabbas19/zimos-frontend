@@ -86,7 +86,7 @@ type Outcome = "ready" | "failed";
  *
  * A card is a 4:3 window onto the desktop layout unless told otherwise:
  * `aspect="3/4"` makes it a portrait box (the templates
- * grid) and `cardLayout="mobile"` lays the page out at a phone's width
+ * grid), "9/16" a whole phone (the site's picture), and `cardLayout="mobile"` lays the page out at a phone's width
  * inside it, so what shows is the top of the store as a shopper's phone has it.
  */
 export function TemplateLivePreview({
@@ -120,7 +120,7 @@ export function TemplateLivePreview({
   variant?: "card" | "full";
   device?: "desktop" | "mobile";
   /** The card's box (card variant only): landscape as before, portrait, or the wider landscape of the website gallery's desktop cards. */
-  aspect?: "4/3" | "3/4" | "16/10";
+  aspect?: "4/3" | "3/4" | "16/10" | "9/16";
   /** The viewport a card lays the page out at (card variant only). The full variant follows `device`. */
   cardLayout?: "desktop" | "mobile";
   className?: string;
@@ -256,7 +256,8 @@ export function TemplateLivePreview({
   const scale = card && cardLayout === "mobile" ? fit : Math.min(1, fit);
   const portrait = aspect === "3/4";
   const wide = aspect === "16/10";
-  const cardHeight = portrait ? (layoutWidth * 4) / 3 : wide ? (layoutWidth * 10) / 16 : (layoutWidth * 3) / 4;
+  const phone = aspect === "9/16";
+  const cardHeight = phone ? (layoutWidth * 16) / 9 : portrait ? (layoutWidth * 4) / 3 : wide ? (layoutWidth * 10) / 16 : (layoutWidth * 3) / 4;
   const layoutHeight = card ? cardHeight : height > 0 ? height / scale : 800;
   const showFrame = slot && phase !== "failed";
 
@@ -265,7 +266,7 @@ export function TemplateLivePreview({
       ref={rootRef}
       className={cn(
         "relative w-full overflow-hidden bg-paper",
-        card ? (portrait ? "aspect-[3/4]" : wide ? "aspect-[16/10]" : "aspect-[4/3]") : "h-full",
+        card ? (phone ? "aspect-[9/16]" : portrait ? "aspect-[3/4]" : wide ? "aspect-[16/10]" : "aspect-[4/3]") : "h-full",
         className
       )}
     >

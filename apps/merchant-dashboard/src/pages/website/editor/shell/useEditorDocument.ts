@@ -96,7 +96,8 @@ export function pickEditablePage(pages: WebsitePage[]): WebsitePage | null {
   return pages.find((p) => p.pageType === "home") ?? pages.find((p) => p.path === "/") ?? pages[0];
 }
 
-export function useEditorDocument(workspaceId: string, websiteId: string) {
+/** `startPageId`: the page to open on, when the address names one; else the home page. */
+export function useEditorDocument(workspaceId: string, websiteId: string, startPageId: string | null = null) {
   const { currentWorkspace } = useWorkspace();
   const saveThemeSettings = useSaveThemeSettings();
   const locale = useEditorLocale();
@@ -111,7 +112,8 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   // names a real page — on first load, and after the open page is deleted.
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   if (pages.length > 0 && !pages.some((p) => p.id === selectedPageId)) {
-    setSelectedPageId(pickEditablePage(pages)!.id);
+    const asked = selectedPageId === null ? pages.find((p) => p.id === startPageId) : undefined;
+    setSelectedPageId((asked ?? pickEditablePage(pages)!).id);
   }
   const page = pages.find((p) => p.id === selectedPageId) ?? null;
 

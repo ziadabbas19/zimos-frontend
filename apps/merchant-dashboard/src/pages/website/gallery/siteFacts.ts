@@ -1,5 +1,17 @@
 import type { PageTree, Website, WebsiteDetail } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { orderPages } from "../editor/pageAddress";
+
+/** A page as shoppers have it: as it was last published, with edits waiting, or not there yet. */
+export type SitePageState = "published" | "changes" | "draft";
+
+export interface SitePageRow {
+  id: string;
+  title: string;
+  path: string;
+  home: boolean;
+  state: SitePageState;
+}
 
 /**
  * What the website page says about a site beyond its list row — how many
@@ -15,6 +27,10 @@ import { apiClient } from "@/lib/apiClient";
  */
 export interface SiteFacts {
   pageCount: number;
+  /** The pages in the menus' order, home first: what the page list needs of each, and no trees. */
+  pages: SitePageRow[];
+  /** When the site or one of its pages was last saved. */
+  editedAt: string | null;
   /** Pages whose draft is not what was last published (a page never published counts). */
   changedPages: number;
   /** The home page as it is being edited, else as published; null when it has nothing to draw. */
@@ -43,12 +59,22 @@ function drawable(tree: PageTree | null | undefined): PageTree | null {
   return tree;
 }
 
-export function siteFactsOf(detail: Pick<WebsiteDetail, "pages">): SiteFacts {
+export function siteFactsOf(detail: Pick<WebsiteDetail, "pages"> & { website?: Website }): SiteFacts {
   const pages = detail.pages ?? [];
+  const rows = orderPages(pages).map((page): SitePageRow => ({
+    id: page.id,
+    title: page.title,
+    path: page.path,
+    home: page.pageType === "home" || page.path === "/",
+    state: !page.publishedData ? "draft" : sameTree(page.draftData, page.publishedData) ? "published" : "changes",
+  }));
+  const saves = [detail.website?.updatedAt, ...pages.map((page) => page.updatedAt)].filter((at): at is string => Boolean(at));
   const home = pages.find((page) => page.pageType === "home" || page.path === "/") ?? pages[0];
   return {
     pageCount: pages.length,
-    changedPages: pages.filter((page) => !sameTree(page.draftData, page.publishedData)).length,
+    pages: rows,
+    editedAt: saves.reduce<string | null>((last, at) => (!last || Date.parse(at) > Date.parse(last) ? at : last), null),
+    changedPages: rows.filter((row) => row.state !== "published").length,
     home: drawable(home?.draftData) ?? drawable(home?.publishedData),
   };
 }
