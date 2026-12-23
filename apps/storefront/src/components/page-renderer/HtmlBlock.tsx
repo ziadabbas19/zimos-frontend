@@ -38,7 +38,7 @@ export async function HtmlBlockElement({ props, workspaceId, t, dir, editable }:
   if (!block) {
     if (!editable) return null;
     return (
-      <div className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
+      <div className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-ink-soft">
         <p className="font-semibold text-ink">{t.renderer.htmlBlock}</p>
         <p className="mt-1">{t.renderer.htmlBlockEmpty}</p>
       </div>
