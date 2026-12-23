@@ -191,7 +191,7 @@ export interface NavGroup {
  *   - What the store brings in: the orders and the customers.
  *   - Growing it: marketing and the numbers, profit among them.
  *   - Last: Settings and Support. Pages set up once and seldom opened again —
- *     payments, shipping, the plan — are tabs of Settings.
+ *     the store's own settings, payments, shipping, the plan — are tabs of Settings.
  *   - Everything else is a tab of the row it belongs to (`under`), never a row:
  *     the calls to confirm, lost orders, returns and settlements open from
  *     Orders, messages from Customers, reviews from Products. The work waiting
@@ -217,7 +217,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "website", to: "/website", icon: LayoutTemplate, requires: ["website.edit"] },
       // The store blog only while the feature is switched on (lib/features).
       ...(BLOG_ENABLED ? [{ key: "blog" as const, to: "/blog", under: "/website", icon: Newspaper, requires: ["website.edit"] as Permission[] }] : []),
-      { key: "storeSettings", to: "/store-settings", under: "/website", icon: Store, requires: ["website.edit"] },
       { key: "funnels", to: "/funnels", icon: Route, requires: ["funnels.manage"] },
       { key: "catalog", to: "/catalog", icon: Package, requires: ["products.view"] },
       { key: "reviews", to: "/reviews", under: "/catalog", icon: Star, badge: "reviews", requires: ["products.manage"], plan: "reviews" },
@@ -298,6 +297,7 @@ export const NAV_GROUPS: NavGroup[] = [
     labelKey: null,
     items: [
       { key: "settings", to: "/settings", icon: Settings },
+      { key: "storeSettings", to: "/store-settings", under: "/settings", icon: Store, requires: ["website.edit"] },
       { key: "payments", to: "/payments", under: "/settings", icon: Wallet, requires: ["workspace.manage"] },
       { key: "shipping", to: "/shipping", under: "/settings", icon: Truck, requires: ["shipping.manage", "tax.manage"] },
       { key: "subscription", to: "/subscription", under: "/settings", icon: CreditCard, requires: ["billing.manage"] },

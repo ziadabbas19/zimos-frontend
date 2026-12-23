@@ -32,3 +32,12 @@ describe("the products' row with fewer tabs", () => {
     expect(within(screen.getByRole("navigation", { name: "Products: pages" })).getByRole("link", { current: "page" })).toHaveAttribute("href", "/courses");
   });
 });
+
+describe("the Settings row", () => {
+  it("has Store settings beside Payments, and stays while one of its sections is open", () => {
+    renderWithProviders(<DashboardLayout />, { route: "/store-settings/seo" });
+    const row = screen.getByRole("navigation", { name: "Settings: pages" });
+    expect(within(row).getAllByRole("link").map((tab) => tab.getAttribute("href")).slice(0, 3)).toEqual(["/settings", "/store-settings", "/payments"]);
+    expect(within(row).getByRole("link", { current: "page" })).toHaveAttribute("href", "/store-settings");
+  });
+});

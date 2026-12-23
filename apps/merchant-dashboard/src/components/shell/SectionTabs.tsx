@@ -17,6 +17,9 @@ const STRINGS = {
 /** Offers, discount codes and gift cards draw their own row of tabs under their title (pages/offers/hub/OffersHub.tsx). */
 const OWN_TABS = "/offers";
 
+/** Its address names the section open (/store-settings/seo): every one of them is still the page itself. */
+const SECTIONED = "/store-settings";
+
 /**
  * Pages few stores sell from, kept off the products' row when
  * FEWER_PRODUCT_TABS_ENABLED is on: a shop of clothes or toys read ten tabs
@@ -39,7 +42,7 @@ export function SectionTabs() {
   const plan = usePlanFeatures();
   const counts = useKnownWorkCounts(currentWorkspace?.id);
   const here = findNavItem(pathname);
-  if (!here || here.to !== pathname || (here.under ?? here.to) === OWN_TABS) return null;
+  if (!here || (here.to !== pathname && here.to !== SECTIONED) || (here.under ?? here.to) === OWN_TABS) return null;
   const tabs = navFamily(here).filter((item) => isNavItemVisible(item, currentWorkspace?.permissions) && !(item.plan && plan.gated(item.plan)))
     .filter((item) => !FEWER_PRODUCT_TABS_ENABLED || item === here || !QUIET_TABS.has(item.to));
   if (tabs.length < 2) return null;
