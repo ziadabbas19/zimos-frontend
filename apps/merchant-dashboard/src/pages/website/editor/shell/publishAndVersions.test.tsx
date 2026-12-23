@@ -53,6 +53,7 @@ function renderSheet(over: Partial<Parameters<typeof PublishSheet>[0]> = {}, loc
     lookDirty: false,
     onPublish: vi.fn(),
     onOpenPage: vi.fn(),
+    onOpenWarning: vi.fn(),
     ...over,
   };
   const view = renderWithProviders(<PublishSheet {...props} />, { locale });
@@ -109,6 +110,21 @@ describe("the publish sheet", () => {
     expect(props.onPublish).not.toHaveBeenCalled();
     await user.click(await screen.findByRole("button", { name: "Publish now" }));
     expect(props.onPublish).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts what is worth checking in one line, and opens the place of the one pressed", async () => {
+    serveRevisions();
+    const sample: PageTree = {
+      version: 1,
+      sections: [{ id: "s", type: "section", rows: [{ id: "r", type: "row", columns: [{ id: "c", type: "column", span: 12, elements: [{ id: "e", type: "text", props: { body: "Write your phone number here" } }] }] }] }],
+    };
+    const { user, props } = renderSheet({ pages: [home, { ...about, draftData: sample }] });
+    const line = await screen.findByRole("button", { name: /1 thing to check/ });
+    expect(screen.queryByText("Sample words still there")).toBeNull();
+    expect(screen.getByRole("button", { name: "Publish now" })).toHaveProperty("disabled", false);
+    await user.click(line);
+    await user.click(screen.getByRole("button", { name: /Sample words still there/ }));
+    expect(props.onOpenWarning).toHaveBeenCalledWith(expect.objectContaining({ page: expect.objectContaining({ id: "p_about" }), place: { sectionId: "s", elementId: "e" } }));
   });
 
   it("waits while the last changes are being stored", async () => {

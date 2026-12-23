@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@store-builder/ui";
 import type { CreateWebsitePagePayload, PageSection, WebsitePage } from "@store-builder/api-client";
@@ -67,6 +67,7 @@ import {
   type EditorDevice,
   type PreviewControls,
 } from "./shell/useEditorLayout";
+import type { WarningPlace } from "./shell/publishChecks";
 import { usePublishFlow } from "./shell/usePublishFlow";
 import { useSectionEdits } from "./shell/useSectionEdits";
 import type { PageSettingsTab } from "./PageSettingsDialog";
@@ -195,6 +196,7 @@ function WebsiteEditor() {
 
   // A freshly opened page starts with nothing selected (adjusted during render, like the seeding it follows).
   const [selectionFor, setSelectionFor] = useState<string | null>(null);
+  const [pendingPlace, setPendingPlace] = useState<({ pageId: string } & WarningPlace) | null>(null);
   if (doc.seededPageId !== selectionFor) {
     setSelectionFor(doc.seededPageId);
     setSelectedSectionId(null);
@@ -444,6 +446,17 @@ function WebsiteEditor() {
     setSelectedSectionId(null);
     setSelectedElementId(null);
   }
+
+  // A place the publish sheet pointed at: opened once its page is the one on the canvas.
+  useEffect(() => {
+    if (!pendingPlace || doc.seededPageId !== pendingPlace.pageId) return;
+    const { sectionId, elementId: placeElement, item } = pendingPlace;
+    setPendingPlace(null);
+    setStoreView(null);
+    selectElement({ sectionId, elementId: placeElement, item });
+    setScrollRequest((prev) => ({ sectionId, nonce: (prev?.nonce ?? 0) + 1 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectElement is the page's own, new each render
+  }, [pendingPlace, doc.seededPageId]);
 
   async function requestPageSwitch(pageId: string) {
     if (pageId === doc.selectedPageId) return;
@@ -1025,6 +1038,12 @@ function WebsiteEditor() {
         onOpenPage={(pageId) => {
           publish.setOpen(false);
           void requestPageSwitch(pageId);
+        }}
+        onOpenWarning={(warning) => {
+          publish.setOpen(false);
+          if (!warning.page) return selectShell(warning.part ?? "header", { scroll: true });
+          if (warning.place) setPendingPlace({ pageId: warning.page.id, ...warning.place });
+          void requestPageSwitch(warning.page.id);
         }}
       />
 

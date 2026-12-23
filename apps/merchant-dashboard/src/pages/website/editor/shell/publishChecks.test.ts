@@ -49,6 +49,13 @@ describe("the check before publishing", () => {
     expect(kinds({ items: [{ href: "/?collection=gone" }, { href: "/?collection=lost" }, { href: "/?collection=gone" }] })).toEqual([["missing-collection", "gone", "lost"]]);
   });
 
+  it("says where the first one is: the element, and the entry of its list", () => {
+    const [warning] = publishWarnings({ pages: [page({ items: [{ href: "/about" }, { href: "/gone" }] }), about], look: null, collections, offers: null });
+    expect(warning.place).toEqual({ sectionId: "s", elementId: "e", item: "items.1" });
+    const look = readStoreLook({ logoUrl: null, themeSettings: { header: { menu: [{ label: "Old", href: "/old", kind: "url" }] } } });
+    expect(publishWarnings({ pages: [about], look, collections, offers: null })[0]).toMatchObject({ page: null, part: "header" });
+  });
+
   it("holds the announcement and the menu to what the store gives", () => {
     const look = readStoreLook({ logoUrl: null, themeSettings: { header: { announcement: { enabled: true, messages: ["شحن مجاني وخصم 10%", "Easy returns"] }, menu: [{ label: "Old", href: "/old", kind: "url" }] } } });
     const check = (offers: { freeShipping: boolean | null; discount: boolean | null } | null) => publishWarnings({ pages: [about], look, collections, offers }).map((w) => w.kind);

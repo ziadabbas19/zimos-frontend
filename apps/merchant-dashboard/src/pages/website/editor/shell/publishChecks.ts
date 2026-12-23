@@ -18,8 +18,19 @@ import type { StoreLook } from "../storeLook";
 
 export type WarningKind = "broken-link" | "empty-collection" | "missing-collection" | "sample-text" | "template-pictures" | "whatsapp" | "free-shipping" | "discount";
 
+/** Where on the page a warning is, so the sheet can open it: the element, and the entry of its list ("items.2"). */
+export interface WarningPlace {
+  sectionId: string;
+  elementId: string;
+  item?: string;
+}
+
 export interface PublishWarning {
   kind: WarningKind;
+  /** The first place it was found on `page`. */
+  place?: WarningPlace;
+  /** With no page: which part of the store it is in. */
+  part?: "header" | "footer" | "announcement";
   /** Where it is; null for the header, the footer and the announcement bar. */
   page: WebsitePage | null;
   /** The links, the collections or the words, each once. */
@@ -63,10 +74,13 @@ export function publishWarnings({
   offers: RunningOffers | null;
 }): PublishWarning[] {
   const found = new Map<string, PublishWarning>();
+  // Where the walk is now: every warning is found while reading one place.
+  let place: WarningPlace | undefined;
+  let part: PublishWarning["part"];
   const add = (kind: WarningKind, page: WebsitePage | null, detail: string) => {
-    // One line a page for each kind: a fresh template has dozens of these.
-    const key = `${kind}|${page?.id ?? ""}`;
-    const known = found.get(key) ?? { kind, page, details: [], count: 0 };
+    // One line a page (or a part of the store) for each kind: a fresh template has dozens of these.
+    const key = `${kind}|${page?.id ?? part ?? ""}`;
+    const known = found.get(key) ?? { kind, page, ...(page ? { place } : { part }), details: [], count: 0 };
     known.count += 1;
     if (detail && !known.details.includes(detail)) known.details.push(detail);
     found.set(key, known);
@@ -110,7 +124,18 @@ export function publishWarnings({
       if (isSectionHidden(section) || sectionHidden(section)) continue;
       for (const element of sectionElements(section)) {
         const props = (element.props ?? {}) as Record<string, unknown>;
-        walk(props, "", page);
+        for (const [key, value] of Object.entries(props)) {
+          if (Array.isArray(value)) {
+            value.forEach((entry, i) => {
+              place = { sectionId: section.id, elementId: element.id, item: `${key}.${i}` };
+              walk(entry, key, page);
+            });
+            continue;
+          }
+          place = { sectionId: section.id, elementId: element.id };
+          walk(value, key, page);
+        }
+        place = { sectionId: section.id, elementId: element.id };
         // A band of "what is on offer now" uses its collection only when nothing is.
         if (typeof props.collection === "string" && props.source !== "offers") checkCollection(props.collection.trim(), page);
       }
@@ -118,7 +143,11 @@ export function publishWarnings({
   }
 
   if (look) {
-    for (const link of [...(look.header.menu ?? []), ...(look.footer.groups ?? []).flatMap((group) => group.links)]) checkLink(link.href, null);
+    part = "header";
+    for (const link of look.header.menu ?? []) checkLink(link.href, null);
+    part = "footer";
+    for (const link of (look.footer.groups ?? []).flatMap((group) => group.links)) checkLink(link.href, null);
+    part = "announcement";
     const { announcement } = look;
     if (announcement.enabled) {
       for (const message of announcement.messages) {
