@@ -4,6 +4,7 @@ import { ViewLink } from "@/components/ViewLink";
 import { NavBadge } from "@/components/shell/NavBadge";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { FEWER_PRODUCT_TABS_ENABLED } from "@/lib/features";
 import { NAV_LABELS, findNavItem, isNavItemVisible, navFamily } from "@/lib/navigation";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useKnownWorkCounts } from "@/lib/workCounts";
@@ -15,6 +16,13 @@ const STRINGS = {
 
 /** Offers, discount codes and gift cards draw their own row of tabs under their title (pages/offers/hub/OffersHub.tsx). */
 const OWN_TABS = "/offers";
+
+/**
+ * Pages few stores sell from, kept off the products' row when
+ * FEWER_PRODUCT_TABS_ENABLED is on: a shop of clothes or toys read ten tabs
+ * to find its sizes. Still a tab while it is the page open, so no one is lost.
+ */
+const QUIET_TABS = new Set(["/digital", "/courses", "/shoppable-images"]);
 
 /**
  * Screens of one kind, one press apart, over the page: products, digital
@@ -32,7 +40,8 @@ export function SectionTabs() {
   const counts = useKnownWorkCounts(currentWorkspace?.id);
   const here = findNavItem(pathname);
   if (!here || here.to !== pathname || (here.under ?? here.to) === OWN_TABS) return null;
-  const tabs = navFamily(here).filter((item) => isNavItemVisible(item, currentWorkspace?.permissions) && !(item.plan && plan.gated(item.plan)));
+  const tabs = navFamily(here).filter((item) => isNavItemVisible(item, currentWorkspace?.permissions) && !(item.plan && plan.gated(item.plan)))
+    .filter((item) => !FEWER_PRODUCT_TABS_ENABLED || item === here || !QUIET_TABS.has(item.to));
   if (tabs.length < 2) return null;
 
   return (
