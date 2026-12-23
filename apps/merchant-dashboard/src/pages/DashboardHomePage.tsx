@@ -19,7 +19,6 @@ import { PANEL_ROWS } from "@/pages/home/PanelBody";
 import { HOME_RANGE, PeriodControls, StoreChart, useStorePeriod, windowOf } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
-import { StoreCard } from "@/pages/home/StoreCard";
 import { StoreHealth } from "@/pages/home/StoreHealth";
 import { QuickActions } from "@/pages/home/QuickActions";
 import { LockedOrdersBanner } from "@/components/OrdersLock";
@@ -50,11 +49,11 @@ const STRINGS = {
 } satisfies Messages;
 
 /**
- * The store at a glance: the store itself first (StoreCard), its look and the
- * way into its editor. With analytics.view the sales chart comes next
- * (StoreChart), under nothing but what stops shoppers buying (StoreHealth);
- * then what waits (NeedsYou, SoldOutSellers), the tables this member chose
- * (HomePanels) and the shortcuts. Every other number is Analytics' to show. Without it — a role that
+ * The store at a glance, sales first: with analytics.view the period's chart
+ * opens the page (StoreChart), then what stops shoppers buying (StoreHealth),
+ * the setup guide while the store has no order, what waits (NeedsYou,
+ * SoldOutSellers), the tables this member chose (HomePanels) and the
+ * shortcuts. The store's own look and editor are the menu's (Store editor). Every other number is Analytics' to show. Without it — a role that
  * can't read analytics, or a custom role the server refuses — the work comes
  * first and the order roll-up this page always showed after it. The confirmation
  * queue count comes from the queue itself in both cases.
@@ -159,11 +158,11 @@ export function DashboardHomePage() {
         </div>
         {analytics && <PeriodControls period={period} />}
       </div>
-      {/* A store with no orders yet has steps to take before work that waits or numbers to read. */}
-      {starting && <SetupGuideCard className="mt-4" />}
-      <StoreCard className="mt-4" />
-      {analytics && <StoreHealth className="mt-3" />}
+      {/* Sales first: the period's chart opens the page, whatever else waits under it. */}
       {analyticsAllowed && (status || analytics) && <div className="mt-4">{status ?? <StoreChart period={period} />}</div>}
+      {analytics && <StoreHealth className="mt-3" />}
+      {/* A store with no orders yet still has its steps, under the numbers they will move. */}
+      {starting && <SetupGuideCard className="mt-4" />}
       <NeedsYou className="mt-4" />
       {analytics && !starting && <SoldOutSellers className="mt-3" />}
       {/* Orders whose customer details are hidden until the store renews or tops up. */}

@@ -57,7 +57,7 @@ const STRINGS = {
 } satisfies Messages;
 
 /** The chip's tone per state: the word says it, the colour only helps. */
-export const SITE_STATE_TONE: Record<SiteState, "neutral" | "success" | "warning" | "danger"> = {
+const STATE_TONE: Record<SiteState, "neutral" | "success" | "warning" | "danger"> = {
   draft: "neutral",
   published: "success",
   changes: "warning",
@@ -86,7 +86,7 @@ function QuietLink({ to, icon: LinkIcon, children }: { to: string; icon: IconCom
  * storefront render, asked for once the page's facts are in — over a drawing
  * of the store's theme, which stays if there is no page to draw yet.
  */
-export function SiteThumb({ site, facts }: { site: Website; facts: SiteFacts | null }) {
+function SiteThumb({ site, facts }: { site: Website; facts: SiteFacts | null }) {
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
   const look = useMemo(() => readStoreLook(currentWorkspace), [currentWorkspace]);
@@ -189,7 +189,7 @@ export function SiteHero({
                 {site.name}
               </h2>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <StatusBadge value={state} tone={SITE_STATE_TONE[state]} text={codeLabel("status", state)} />
+                <StatusBadge value={state} tone={STATE_TONE[state]} text={codeLabel("status", state)} />
                 {facts !== null && facts.pageCount > 0 && (
                   <span className="text-xs text-ink-soft">{pluralOf(t, "pages", facts.pageCount)}</span>
                 )}

@@ -196,7 +196,7 @@ describe("DashboardHomePage", () => {
     expect(screen.queryByText("Get your store ready")).not.toBeInTheDocument();
   });
 
-  it("opens a store with no orders yet on its next step, above the work that waits", async () => {
+  it("shows a store with no orders yet its sales first, and its next step under them", async () => {
     const quiet = summary(0);
     quiet.orders.placed = 0;
     api.getAnalyticsSummary.mockResolvedValue(quiet);
@@ -211,5 +211,8 @@ describe("DashboardHomePage", () => {
     expect(screen.getAllByText("Set up")).toHaveLength(1);
     expect(screen.getByText("Set up").closest("a")).toHaveAttribute("href", "/website");
     expect(screen.getAllByText("Get your store ready")).toHaveLength(1);
+    // Sales open the page even here: the guide comes after the chart.
+    const chart = document.querySelector("[data-slot=peak-card]") ?? screen.getAllByText(/Total sales/)[0];
+    expect(chart.compareDocumentPosition(screen.getByText("Get your store ready")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
