@@ -64,6 +64,7 @@ import { btnPrimary } from "@/components/ui";
 import { pageStyleSheet, styleKey } from "./elementStyle";
 import { applyBindings, loadBindingData, pageProductId, type BindingData } from "./bindings";
 import { RepeaterElement } from "./repeater";
+import { HtmlBlockElement } from "./HtmlBlock";
 import { MasonryGridElement, ProductActionElement, productAction } from "./builderMore";
 import { StoryGalleryElement } from "./StoryGallery";
 import { StoreFontFaces } from "@/components/fonts/StoreFontFaces";
@@ -220,6 +221,8 @@ function ElementNode({ element, ctx }: { element: PageElement; ctx: Ctx }) {
       return <VideoElement props={props} t={t} />;
     case "embed":
       return <EmbedElement props={props} t={t} />;
+    case "html_block":
+      return <HtmlBlockElement props={props} workspaceId={ctx.workspaceId} t={t} dir={dirFor(ctx.locale)} editable={ctx.editable === true} />;
     case "spacer":
       return <SpacerElement props={props} />;
     case "divider":

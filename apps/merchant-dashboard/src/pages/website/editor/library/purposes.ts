@@ -1,12 +1,14 @@
 import { BLOCK_PRESETS, ELEMENT_SPECS, type BlockPreset } from "../blocks";
 import { XS_ONLY } from "../xsBlocks";
+import { HTML_BLOCKS_ENABLED } from "@/lib/features";
 
 /**
  * The basic elements a store wearing a template still gets: a plain heading, text, button,
- * picture, line and space, and the questions and the countdown no template has a band for. In such a store they take the look's faces and colours (storefront
+ * picture, line and space, the questions and the countdown no template has a band for, and the
+ * merchant's own HTML code while that switch is on (lib/features HTML_BLOCKS_ENABLED). In such a store they take the look's faces and colours (storefront
  * app/xs-shell.css maps the storefront's tokens to the look's; xs-store.css its buttons).
  */
-export const XS_BASICS: readonly string[] = ["heading", "text", "button", "image", "video", "divider", "spacer", "faq", "countdown"];
+export const XS_BASICS: readonly string[] = ["heading", "text", "button", "image", "video", "divider", "spacer", "faq", "countdown", ...(HTML_BLOCKS_ENABLED ? ["html"] : [])];
 
 /** What the side library offers: every block, or the imported templates' bands and the basics (XS_ONLY). */
 export const LIBRARY_PRESETS: readonly BlockPreset[] = XS_ONLY

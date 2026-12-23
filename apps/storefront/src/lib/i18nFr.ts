@@ -469,6 +469,8 @@ export const fr: Dictionary = {
     browseAll: "Parcourir la boutique",
     video: "Vidéo",
     embedded: "Contenu intégré",
+    htmlBlock: "Code HTML",
+    htmlBlockEmpty: "Écrivez le HTML et le CSS de cette section dans l'éditeur.",
     noVideo: "Votre navigateur ne peut pas lire cette vidéo.",
     playVideo: "Lire la vidéo",
     watchOn: (site) => `Voir sur ${site}`,

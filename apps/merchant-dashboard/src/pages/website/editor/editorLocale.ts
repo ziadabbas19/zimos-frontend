@@ -67,6 +67,7 @@ const ELEMENT_LABEL_AR: Record<PageElementType, string> = {
   upsell_accept_button: "زر قبول العرض",
   upsell_decline_link: "رابط رفض العرض",
   repeater: "مكرر",
+  html_block: "كود HTML",
   ...SHOWCASE_LABEL_AR,
   ...XS_LABEL_AR,
 };
@@ -296,6 +297,7 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   map: { label: "خريطة", description: "اعرض عنوانك على الخريطة." },
   icon: { label: "أيقونة", description: "أيقونة زخرفية واحدة." },
   social: { label: "روابط التواصل", description: "روابط حساباتك على السوشيال ميديا." },
+  html: { label: "كود HTML", description: "كود HTML و CSS بتاعك، في إطار لوحده." },
   products: { label: "شبكة منتجات", description: "شبكة منتجات من الكتالوج." },
   offer: { label: "منتج واحد", description: "ركز على منتج واحد بزر شراء." },
   collections: { label: "المجموعات", description: "خلي العميل يتصفح بالمجموعة." },
