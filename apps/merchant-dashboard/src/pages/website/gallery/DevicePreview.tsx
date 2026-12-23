@@ -6,6 +6,7 @@ import { Segmented } from "@/components/Segmented";
 import { TemplateLivePreview } from "@/components/TemplateLivePreview";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import type { ColorMode, PreviewTheme } from "@/lib/previewBridge";
+import { deviceOfThisScreen } from "../editor/shell/useEditorLayout";
 
 const STRINGS = {
   en: { device: "Preview size", mobile: "Phone", desktop: "Computer" },
@@ -15,8 +16,8 @@ const STRINGS = {
 export type PreviewDeviceChoice = "mobile" | "desktop";
 
 /**
- * The live store in a device, for a sheet: a switch (phone first — that is how
- * shoppers arrive), then the storefront itself (TemplateLivePreview, the large
+ * The live store in a device, for a sheet: a switch (it opens on the screen the
+ * merchant is using — a computer's on a computer, a phone's on a phone), then the storefront itself (TemplateLivePreview, the large
  * variant: it scrolls and can be pressed) inside a dark bezel on a flat, quiet
  * ground. The ground and the bezel are not glass and neither is the store: it
  * looks the way its theme says.
@@ -34,7 +35,7 @@ export function DevicePreview({
   colorMode = null,
   title,
   fallback,
-  defaultDevice = "mobile",
+  defaultDevice,
   controls,
   stageClassName,
   className,
@@ -57,7 +58,7 @@ export function DevicePreview({
   className?: string;
 }) {
   const t = useT(STRINGS);
-  const [device, setDevice] = useState<PreviewDeviceChoice>(defaultDevice);
+  const [device, setDevice] = useState<PreviewDeviceChoice>(() => defaultDevice ?? (deviceOfThisScreen() === "phone" ? "mobile" : "desktop"));
   const phone = device === "mobile";
 
   return (

@@ -59,11 +59,10 @@ import { pageChange } from "./shell/treeTools";
 import { useEditorDocument } from "./shell/useEditorDocument";
 import { useEditorShortcuts, useLeaveGuard } from "./shell/useEditorGuards";
 import {
-  EDITOR_DEVICES,
   ROOMY_QUERY,
   WIDE_QUERY,
   useMediaQuery,
-  useStoredChoice,
+  deviceOfThisScreen,
   useStoredFlag,
   type EditorDevice,
   type PreviewControls,
@@ -176,8 +175,8 @@ function WebsiteEditor() {
   const wide = useMediaQuery(WIDE_QUERY, true);
   /** From md the toolbar has the device switch; under it the phone IS the device. */
   const roomy = useMediaQuery(ROOMY_QUERY, true);
-  // Remembered in this browser: the device the stage shows (phone first), and each side panel shown or hidden.
-  const [device, setDevice] = useStoredChoice<EditorDevice>("zimos:website-editor:device", "phone", EDITOR_DEVICES);
+  // The stage opens on the screen the merchant is using (deviceOfThisScreen); each side panel shown or hidden is remembered in this browser.
+  const [device, setDevice] = useState<EditorDevice>(deviceOfThisScreen);
   const [startShown, setStartShown] = useStoredFlag("zimos:website-editor:start-panel", true);
   /** The store look, opened in the end panel. Nothing selected and no look open: the store has that room. */
   const [lookShown, setLookShown] = useState(false);
