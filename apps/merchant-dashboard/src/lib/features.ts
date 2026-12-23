@@ -343,3 +343,11 @@ export const DELIVERY_ODDS_ENABLED = import.meta.env.VITE_DELIVERY_ODDS_ENABLED 
  * was for, who did it). Turn on with the API's STORE_FEATURES stock_history.
  */
 export const STOCK_HISTORY_ENABLED = import.meta.env.VITE_STOCK_HISTORY_ENABLED === "true";
+
+/**
+ * Products: the row of tabs over the products shows what most stores sell
+ * from. Digital products, courses and shoppable images leave the row; their
+ * pages stay, opened from search or a link, and the row names one while it
+ * is the page open. Dashboard only, no API switch. Off: every tab as before.
+ */
+export const FEWER_PRODUCT_TABS_ENABLED = import.meta.env.VITE_FEWER_PRODUCT_TABS_ENABLED === "true";
