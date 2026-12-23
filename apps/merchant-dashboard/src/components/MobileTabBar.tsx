@@ -6,6 +6,7 @@ import { ViewLink } from "@/components/ViewLink";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { findNavItem } from "@/lib/navigation";
 import { DEFAULT_DOCK_IDS, dockEntriesOf, dockLabel, useMobileNav } from "@/lib/mobileNav";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkCounts } from "@/lib/workCounts";
@@ -144,13 +145,17 @@ export function MobileTabBar({
   const { pathname } = useLocation();
   const morePress = usePressSwell<HTMLButtonElement>();
   const tabs = useDockTabs();
-  const showsConfirm = tabs.some((tab) => tab.id === "confirmation_queue");
+  // The calls waiting are counted on their own slot, or on Orders', which opens them as its tab.
+  const confirmSlot = (tabs.find((tab) => tab.id === "confirmation_queue") ?? tabs.find((tab) => tab.id === "orders"))?.id;
   // Calls that are due now (not ones booked for later), from the shell's one shared poll.
-  // A role with no confirm slot asks for nothing; one that can't read the queue gets null: no badge.
-  const { toConfirm } = useWorkCounts(showsConfirm ? workspaceId : null);
+  // A role with neither slot asks for nothing; one that can't read the queue gets null: no badge.
+  const { toConfirm } = useWorkCounts(confirmSlot ? workspaceId : null);
   const waiting = toConfirm !== null && toConfirm > 0 ? toConfirm : 0;
   // On a page with no slot of its own, "More" is where you are.
-  const moreCurrent = moreOpen || !tabs.some((tab) => onTab(pathname, tab));
+  // A page opened as a tab of a slot's page (navigation.ts `under`) lights that slot.
+  const home = findNavItem(pathname)?.under;
+  const currentTab = tabs.find((tab) => onTab(pathname, tab)) ?? tabs.find((tab) => tab.to === home);
+  const moreCurrent = moreOpen || !currentTab;
 
   return (
     <nav
@@ -162,7 +167,7 @@ export function MobileTabBar({
       {/* Equal columns for however many slots the member has; a long label is cut short, never pushed into its neighbour. */}
       <div className="relative grid h-full auto-cols-[minmax(0,1fr)] grid-flow-col px-1">
         {tabs.map((tab) => {
-          const current = onTab(pathname, tab);
+          const current = tab === currentTab;
           return (
             <DockLink
               key={tab.id}
@@ -173,7 +178,7 @@ export function MobileTabBar({
               // One filled pill at a time: while the menu is open it sits on "More".
               lit={current && !moreOpen}
               badge={
-                tab.id === "confirmation_queue" && waiting > 0
+                tab.id === confirmSlot && waiting > 0
                   ? {
                       count: waiting,
                       text:

@@ -152,7 +152,7 @@ describe("the search index", () => {
     expect(token?.heading.en).toBe("Settings");
     const favicon = index.findEntry("setting:favicon");
     expect(favicon?.to).toBe("/store-settings/general");
-    expect(favicon?.heading).toEqual({ en: "Settings", ar: "الإعدادات" });
+    expect(favicon?.heading).toEqual({ en: "Your store", ar: "متجرك" });
   });
 
   it("finds order.accepted, the delivery log and — with its switch — the kitchen status key under Developers", async () => {

@@ -15,16 +15,18 @@ describe("the phone's bottom bar", () => {
     expect(new Set(ids([...DOCK_CATALOG])).size).toBe(DOCK_CATALOG.length);
   });
 
-  it("is the bar it always was for a member who never arranged it, in its words", () => {
+  it("leads with the store for a member who never arranged it, in its words", () => {
     const owner = dockEntriesOf(DEFAULT_DOCK_IDS, { permissions: ["*"] });
-    expect(ids(owner)).toEqual(["home", "orders", "confirmation_queue", "products"]);
-    expect(owner.map((entry) => dockLabel(entry, "en"))).toEqual(["Today", "Orders", "Confirm", "Products"]);
-    expect(owner.map((entry) => dockLabel(entry, "ar"))).toEqual(["اليوم", "الطلبات", "التأكيد", "المنتجات"]);
+    expect(ids(owner)).toEqual(["home", "website", "products", "orders"]);
+    expect(owner.map((entry) => dockLabel(entry, "en"))).toEqual(["Today", "Store", "Products", "Orders"]);
+    expect(owner.map((entry) => dockLabel(entry, "ar"))).toEqual(["اليوم", "المتجر", "المنتجات", "الطلبات"]);
   });
 
   it("leaves out a page the role cannot open, and what the server no longer allows; Home stays", () => {
     const editor = dockEntriesOf(DEFAULT_DOCK_IDS, { permissions: ["website.edit"] });
-    expect(ids(editor)).toEqual(["home"]);
+    expect(ids(editor)).toEqual(["home", "website"]);
+    // Who only calls customers keeps the calls on the bar.
+    expect(ids(dockEntriesOf(DEFAULT_DOCK_IDS, { permissions: ["orders.view", "orders.confirm"] }))).toEqual(["home", "orders", "confirmation_queue"]);
     const narrowed = dockEntriesOf(["home", "discounts", "orders"], { permissions: ["*"], available: ["orders"] });
     expect(ids(narrowed)).toEqual(["home", "orders"]);
   });
