@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { Website } from "@store-builder/api-client";
-import { IconEdit, IconHome, IconPage } from "@/components/icons";
+import { Button } from "@store-builder/ui";
+import { IconEdit, IconHome, IconPage, IconPlus } from "@/components/icons";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ViewLink } from "@/components/ViewLink";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -11,11 +12,15 @@ import type { SiteFacts, SitePageState } from "./siteFacts";
 const STRINGS = {
   en: {
     title: "Pages",
+    menus: "Show in menus",
+    add: "Add a page",
     pages_one: "1 page",
     pages_other: "{n} pages",
   },
   ar: {
     title: "الصفحات",
+    menus: "ظهورها في القوائم",
+    add: "إضافة صفحة",
     pages_one: "صفحة واحدة",
     pages_two: "صفحتان",
     pages_few: "{n} صفحات",
@@ -32,7 +37,8 @@ const TONE: Record<SitePageState, "neutral" | "success" | "warning"> = {
 /**
  * The store's pages, each one tap from the editor open on it (`?page=`): its
  * name, its address, and a chip only when shoppers do not have it as it is —
- * never published, or with edits waiting. Drawn from the one call the hero
+ * never published, or with edits waiting. Over them, which menus list them and
+ * a new page (`?new=page` opens the editor on that dialog). Drawn from the one call the hero
  * already makes, so the list costs nothing more; without that call there is
  * no list, and the hero's own ways in stay.
  */
@@ -40,15 +46,31 @@ export function SitePages({ site, facts }: { site: Website; facts: SiteFacts | n
   const t = useT(STRINGS);
   const codeLabel = useCodeLabel();
   const titleId = useId();
-  if (!facts || facts.pages.length === 0) return null;
+  if (!facts) return null;
 
   return (
     <section data-slot="site-pages" aria-labelledby={titleId} className="mt-3 min-w-0">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id={titleId} className="font-display text-lg font-semibold text-ink">
-          {t.title}
-        </h2>
-        <span className="text-[13px] text-ink-soft">{pluralOf(t, "pages", facts.pageCount)}</span>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex items-baseline gap-2">
+          <h2 id={titleId} className="font-display text-lg font-semibold text-ink">
+            {t.title}
+          </h2>
+          <span className="text-[13px] text-ink-soft">{pluralOf(t, "pages", facts.pageCount)}</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <ViewLink
+            to="/store-settings/pages"
+            className="zimos-site-link inline-flex h-11 items-center rounded-full px-3 text-sm font-medium text-ink-soft transition-colors hover:bg-primary-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {t.menus}
+          </ViewLink>
+          <Button asChild variant="outline" className="min-h-11 rounded-full px-4">
+            <ViewLink to={`/website/${site.id}/edit?new=page`}>
+              <IconPlus className="size-4" aria-hidden />
+              {t.add}
+            </ViewLink>
+          </Button>
+        </div>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {facts.pages.map((page) => {

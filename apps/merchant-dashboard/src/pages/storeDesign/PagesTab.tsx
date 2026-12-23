@@ -142,7 +142,7 @@ export function PagesTab() {
       align: "end",
       cell: (p) => (
         <Button asChild variant="outline" size="sm">
-          <Link to={`/website/${p.websiteId}/edit`}>{t.edit}</Link>
+          <Link to={`/website/${p.websiteId}/edit?page=${p.id}`}>{t.edit}</Link>
         </Button>
       ),
     },
