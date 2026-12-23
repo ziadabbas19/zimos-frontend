@@ -151,14 +151,14 @@ export function PeriodControls({ period }: { period: StorePeriod }) {
   const t = useT(STRINGS);
   const { range, setRange, funnelId, setFunnelId, funnels } = period;
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:flex-nowrap">
       <RangeSwitch value={range} onChange={setRange} compare={false} />
       {funnels.length > 0 && (
         <Select
           aria-label={t.funnelFilter}
           value={funnelId}
           onChange={(e) => setFunnelId(e.target.value)}
-          className="h-9 w-auto max-w-[14rem] font-medium"
+          className="h-9 w-auto max-w-[14rem] font-medium max-sm:min-w-0 max-sm:flex-1"
         >
           <option value="">{t.allStore}</option>
           {funnels.map((f) => (
@@ -170,10 +170,12 @@ export function PeriodControls({ period }: { period: StorePeriod }) {
       )}
       <ViewLink
         to="/analytics"
+        title={t.allReports}
         className="inline-flex h-9 items-center gap-1.5 rounded-[0.5rem] border border-line bg-paper-raised px-3 text-sm font-medium text-ink hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:h-11"
       >
         <IconReports aria-hidden strokeWidth={1.75} className="size-4 text-ink-soft" />
-        {t.allReports}
+        {/* On a phone the icon alone, so the period and the funnel keep one line. */}
+        <span className="max-sm:sr-only">{t.allReports}</span>
       </ViewLink>
     </div>
   );
@@ -216,16 +218,20 @@ function ChartBody({ data, before, busy }: { data: InsightsOverview; before: Ins
     })),
   }));
 
+  // A period without a sale or an order: a flat line needs no 300px, and the
+  // rates beside it would be dashes. The four numbers still say so.
+  const quiet = !data.metrics.sales.value && !data.metrics.orders.value && !data.metrics.sales.previous && !data.metrics.orders.previous;
+
   return (
-    <div className={cn("grid grid-cols-1 gap-4 transition-opacity xl:grid-cols-[minmax(0,1fr)_19rem]", busy && "opacity-60")}>
+    <div className={cn("grid grid-cols-1 gap-4 transition-opacity", !quiet && "xl:grid-cols-[minmax(0,1fr)_19rem]", busy && "opacity-60")}>
       <PeakCard
         tabs
         metrics={peaks}
         currentLabel={formatWindow(data.range.from, data.range.to)}
         previousLabel={data.previousRange ? formatWindow(data.previousRange.from, data.previousRange.to) : ""}
-        height={300}
+        height={quiet ? 120 : 300}
       />
-      <Rates data={data} />
+      {!quiet && <Rates data={data} />}
     </div>
   );
 }

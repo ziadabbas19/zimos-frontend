@@ -15,6 +15,7 @@ const STRINGS = {
     progress: "{completed} of {total} steps done",
     optional: "Optional",
     hide: "Hide the setup guide",
+    doneSteps: "Done",
     go: "Set up",
     product: "Add your first product",
     productHint: "A name, a price and a photo are enough to start.",
@@ -36,6 +37,7 @@ const STRINGS = {
     progress: "تم {completed} من {total} خطوات",
     optional: "اختياري",
     hide: "إخفاء دليل الإعداد",
+    doneSteps: "خطوات خلصت",
     go: "ابدأ",
     product: "أضف أول منتج",
     productHint: "اسم وسعر وصورة يكفون للبداية.",
@@ -91,6 +93,9 @@ export function SetupGuideCard({ className }: { className?: string }) {
   const steps = guide.data.steps.filter((step) => CUSTOM_DOMAINS_ENABLED || step.key !== "domain");
   // The one to do now: the first required step still open. It is the lit one.
   const next = steps.find((step) => !step.done && !step.optional)?.key;
+  const done = steps.filter((step) => step.done);
+  // What is still open, the required steps before the optional ones.
+  const open = steps.filter((step) => !step.done).sort((a, b) => Number(Boolean(a.optional)) - Number(Boolean(b.optional)));
 
   function hide() {
     setHidden(true);
@@ -124,28 +129,40 @@ export function SetupGuideCard({ className }: { className?: string }) {
         <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
       </div>
 
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-        {steps.map((step) => (
+      {/* What is done is a line of ticks: the room goes to the steps still open. */}
+      {done.length > 0 && (
+        <ul aria-label={t.doneSteps} className="mt-4 flex flex-wrap gap-1.5">
+          {done.map((step) => (
+            <li key={step.key}>
+              <Link
+                to={STEP_LINK[step.key]}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-success/10 px-3 text-[13px] text-ink-soft transition-colors hover:text-ink pointer-coarse:min-h-11"
+              >
+                <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
+                {t[step.key]}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        {open.map((step) => (
           <li key={step.key}>
             <Link
               to={STEP_LINK[step.key]}
               className={cn(
                 "flex h-full items-start gap-3 rounded-[0.5rem] border border-line p-3 transition-colors hover:border-primary/40",
-                step.done && "bg-paper",
                 step.key === next && "border-primary/40 bg-primary-soft"
               )}
             >
-              {step.done ? (
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
-              ) : (
-                <Circle className="mt-0.5 size-5 shrink-0 text-ink-soft" aria-hidden />
-              )}
+              <Circle className="mt-0.5 size-5 shrink-0 text-ink-soft" aria-hidden />
               <span className="min-w-0 flex-1">
-                <span className={cn("block text-sm font-medium text-ink", step.done && "text-ink-soft line-through")}>
+                <span className="block text-sm font-medium text-ink">
                   {t[step.key]}
-                  {step.optional && <span className="ms-2 text-xs font-normal text-ink-soft no-underline">({t.optional})</span>}
+                  {step.optional && <span className="ms-2 text-xs font-normal text-ink-soft">({t.optional})</span>}
                 </span>
-                {!step.done && <span className="mt-0.5 block text-xs text-ink-soft">{t[`${step.key}Hint`]}</span>}
+                <span className="mt-0.5 block text-xs text-ink-soft">{t[`${step.key}Hint`]}</span>
               </span>
               {step.key === next && (
                 <span className="shrink-0 self-center rounded-[var(--radius)] bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t.go}</span>
