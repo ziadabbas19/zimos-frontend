@@ -3457,10 +3457,7 @@ export function sectionLabel(section: PageSection, locale: EditorLocale = "en"):
   if (types.length === 0) return ui.emptySection;
   const match = matchPreset(section);
   if (match) {
-    const label = presetText(match.key, match, locale).label;
-    // An imported template's band is named after its template in the library ("Slider 01",
-    // «مقالات 03»); on the merchant's own page that number says nothing.
-    return match.key.startsWith("xs-") ? label.replace(/\s+(?:[0-9]{2}|[٠-٩]{2})$/u, "") : label;
+    return presetText(match.key, match, locale).label;
   }
   const first = elementName(types[0], ELEMENT_SPECS[types[0]].label, locale);
   return types.length === 1 ? first : ui.andMore(first, types.length - 1);

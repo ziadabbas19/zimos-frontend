@@ -1,6 +1,7 @@
 import { IconBlog, IconCarousel, IconChecklist, IconEmail, IconGridDense, IconGridView, IconHeadingOne, IconImage, IconLayoutSplit, IconPanelTop, IconPeople, IconQuote, IconShield, IconShirt, IconVideoBlock, type IconComponent } from "@/components/icons";
 import type { PageElementType } from "@store-builder/api-client";
 import { XS_ONLY_ENABLED } from "@/lib/features";
+import { bandName } from "./library/bandNames";
 import type { BlockPreset, FieldSpec } from "./blocks";
 import { RAIL_DEFAULTS, RAIL_FIELDS } from "./railFields";
 
@@ -4493,7 +4494,7 @@ export const XS_PRESETS: BlockPreset[] = VISIBLE.flatMap((template) =>
     .filter((band) => band.library !== false)
     .map((band) => ({
     key: presetKey(template.look, band.type),
-    label: band.label,
+    label: bandName(band.type, band.label, band.labelAr).label,
     description: band.description,
     icon: XS_ELEMENT_SPECS[band.type].icon,
     group: GROUP[band.type],
@@ -4506,7 +4507,7 @@ export const XS_PRESETS: BlockPreset[] = VISIBLE.flatMap((template) =>
 /** The blocks' names and descriptions in Arabic, keyed like PRESET_AR in editorLocale.ts. */
 export const XS_PRESET_AR: Record<string, { label: string; description: string }> = Object.fromEntries(
   VISIBLE.flatMap((template) =>
-    template.bands.filter((band) => band.library !== false).map((band) => [presetKey(template.look, band.type), { label: band.labelAr, description: band.descriptionAr }])
+    template.bands.filter((band) => band.library !== false).map((band) => [presetKey(template.look, band.type), { label: bandName(band.type, band.label, band.labelAr).labelAr, description: band.descriptionAr }])
   )
 );
 
