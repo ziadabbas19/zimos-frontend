@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { HELP_QUESTIONS, HELP_TOPICS, foldText, matchQuestions, questionsForPage } from "./helpTopics";
+import { ALL_HELP_QUESTIONS, HELP_QUESTIONS, HELP_TOPICS, foldText, matchQuestions, questionsForPage } from "./helpTopics";
 
 const root = resolve(__dirname, "../../..");
 // Every route the dashboard has, to hold "Open the page" to a real one (not "*", the page for no page).
@@ -13,7 +13,7 @@ const isRoute = (path: string) => routes.some((route) => route.test(path));
 describe("the help assistant's answers", () => {
   it("each has a topic, its steps in both languages, a page that exists, and its picture in both languages", () => {
     const ids = new Set<string>();
-    for (const q of HELP_QUESTIONS) {
+    for (const q of ALL_HELP_QUESTIONS) {
       expect(ids.has(q.id), q.id).toBe(false);
       ids.add(q.id);
       expect(HELP_TOPICS.some((topic) => topic.id === q.topic), q.id).toBe(true);
@@ -21,6 +21,14 @@ describe("the help assistant's answers", () => {
       expect(q.steps.ar.length, q.id).toBe(q.steps.en.length);
       expect(isRoute(q.to.split("?")[0]), q.id).toBe(true);
       for (const locale of ["en", "ar"]) expect(existsSync(resolve(root, `public/help/${locale}/${q.shot}.webp`)), `${locale}/${q.shot}`).toBe(true);
+    }
+  });
+
+  it("offers none whose page is switched off", () => {
+    // The tests run with every switch off: the pages behind one are not offered.
+    for (const id of ["pos", "blog", "loyalty", "gift-cards", "size-charts", "product-questions", "visitors"]) {
+      expect(ALL_HELP_QUESTIONS.some((q) => q.id === id), id).toBe(true);
+      expect(HELP_QUESTIONS.some((q) => q.id === id), id).toBe(false);
     }
   });
 
@@ -42,6 +50,11 @@ describe("matching a typed question", () => {
     expect(matchQuestions("اغير اللوجو", "ar")[0].question.id).toBe("logo");
     expect(matchQuestions("how do I invite my team", "en")[0].question.id).toBe("members");
     expect(matchQuestions("where are my invoices", "en")[0].question.id).toBe("plan");
+    expect(matchQuestions("عايز اربط بيكسل فيسبوك", "ar")[0].question.id).toBe("pixels");
+    expect(matchQuestions("اوقف الاوردرات الوهمية", "ar")[0].question.id).toBe("fraud");
+    expect(matchQuestions("اخلي الشكل دارك", "ar")[0].question.id).toBe("appearance");
+    expect(matchQuestions("فلوس شركة الشحن", "ar")[0].question.id).toBe("settlements");
+    expect(matchQuestions("how do I see my real profit", "en")[0].question.id).toBe("profit");
   });
 
   it("finds nothing in words that say nothing", () => {
