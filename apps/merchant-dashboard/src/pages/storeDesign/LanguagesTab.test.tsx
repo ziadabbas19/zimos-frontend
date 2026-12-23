@@ -120,3 +120,21 @@ describe("Languages: shoppers' look", () => {
     expect(screen.queryByRole("checkbox", { name: /Show the light\/dark button/ })).toBeNull();
   });
 });
+
+describe("Languages: numbers and the bottom bar", () => {
+  it.each([
+    [/1, 2, 3 in Arabic/, { shopperDisplay: { locale: "ar", localeSwitch: false, digits: "latin" } }],
+    [/Hide \.00 on whole prices/, { shopperDisplay: { locale: "ar", localeSwitch: false, wholePrices: true } }],
+    [/Bottom bar on phones/, { shopperDisplay: { locale: "ar", localeSwitch: false }, mobileToolbar: true }],
+  ])("is off until chosen, then saves only itself: %s", async (name, expected) => {
+    const { user } = setup({}, { shopperDisplay: { locale: "ar", localeSwitch: false }, productCountdownHours: 6 });
+    await opensIn();
+    const box = screen.getByRole("checkbox", { name });
+    expect(box).not.toBeChecked();
+
+    await user.click(box);
+
+    await waitFor(() => expect(api.updateWorkspace).toHaveBeenCalledTimes(1));
+    expect(api.updateWorkspace).toHaveBeenCalledWith("ws_1", { themeSettings: { productCountdownHours: 6, ...expected } });
+  });
+});

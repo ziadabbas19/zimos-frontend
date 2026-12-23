@@ -1,4 +1,5 @@
-import { formatWithFormat, isCustomFormat, requestMoneyFormat, type MoneyFormat } from "./moneyFormat";
+import { formatWithFormat, isCustomFormat, localeWithDigits, requestMoneyFormat, type MoneyFormat } from "./moneyFormat";
+import { withDigits } from "./digits";
 import { formatMoney } from "@store-builder/api-client";
 import { fr } from "./i18nFr";
 
@@ -81,8 +82,13 @@ export function formatPrice(
   return formatMoney(amountMinor, currency, intlLocaleFor(locale));
 }
 
-export function formatNumber(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(intlLocaleFor(locale)).format(value);
+/** The locale numbers and dates are written in: the page's language with the store's digits (lib/moneyFormat). */
+export function numberLocaleFor(locale: Locale, format: MoneyFormat | null = requestMoneyFormat()): string {
+  return localeWithDigits(intlLocaleFor(locale), format);
+}
+
+export function formatNumber(value: number, locale: Locale, format: MoneyFormat | null = requestMoneyFormat()): string {
+  return new Intl.NumberFormat(numberLocaleFor(locale, format)).format(value);
 }
 
 /** Arabic-Indic digits inside Arabic copy, matching Intl-formatted prices. */
@@ -1823,7 +1829,11 @@ const ar: Dictionary = {
 
 const DICTIONARIES: Record<Locale, Dictionary> = { ar, en, fr };
 
-/** Works anywhere — server components, client components, plain modules. */
+/**
+ * Works anywhere — server components, client components, plain modules. On
+ * the server it speaks in the store's digits (lib/digits); a client component
+ * takes its words from useStore(), which does the same.
+ */
 export function getDictionary(locale: Locale): Dictionary {
-  return DICTIONARIES[locale] ?? DICTIONARIES[DEFAULT_LOCALE];
+  return withDigits(DICTIONARIES[locale] ?? DICTIONARIES[DEFAULT_LOCALE], requestMoneyFormat());
 }

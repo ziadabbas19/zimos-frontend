@@ -6,7 +6,7 @@ import {
 import { ProductLanding } from "@/components/product/ProductLanding";
 import { StoreLink } from "@/components/StoreRoute";
 import { orderBumpOf } from "@/lib/commerce";
-import { formatPrice, type Dictionary, type Locale } from "@/lib/i18n";
+import { formatPrice, numberLocaleFor, type Dictionary, type Locale } from "@/lib/i18n";
 import { compareAtOf, priceOf } from "@/lib/product";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { getStoreMeta } from "@/lib/storeMeta";
@@ -164,7 +164,7 @@ export async function ReviewsListElement({
   if (reviews.length === 0) return null;
 
   const title = str(props, "title");
-  const date = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium" });
+  const date = new Intl.DateTimeFormat(locale === "ar" ? numberLocaleFor(locale) : "en-GB", { dateStyle: "medium" });
   return (
     <div>
       {title.trim() && <h3 className="mb-4 text-xl font-semibold text-ink">{title}</h3>}

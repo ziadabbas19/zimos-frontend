@@ -503,7 +503,7 @@ export function ProductLanding({
         focusField(fieldId(FORM_PREFIX, invalid[0]));
       } else {
         // A code the store refused says why (lib/couponRefusals).
-        setFormError(orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n) }));
+        setFormError(orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n), format: store?.currencyFormat }));
         setSubmitting(false);
       }
       autosave.resume();

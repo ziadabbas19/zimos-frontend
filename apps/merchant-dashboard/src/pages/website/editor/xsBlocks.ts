@@ -116,6 +116,16 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
       },
       { key: "wide", label: "Edge to edge, with no gap between the pictures", kind: "boolean" },
       {
+        key: "layout",
+        label: "Laid out as",
+        kind: "select",
+        options: [
+          { value: "grid", label: "A grid that wraps" },
+          { value: "slider", label: "One row to slide along" },
+        ],
+      },
+      { key: "autoplay", label: "Move along by itself", kind: "boolean", hint: "Only as one row. It stops once a shopper touches it." },
+      {
         key: "items",
         label: "Banners",
         kind: "itemList",
@@ -346,6 +356,8 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
     defaultProps: { look: "02", heading: "", items: [] },
     fields: [
       { key: "heading", label: "Heading", kind: "text" },
+      { key: "text", label: "Line under the heading", kind: "text", placeholder: "4.9 of 5, from 134 reviews" },
+      { key: "stars", label: "Stars beside that line (out of 5)", kind: "number", min: 0, max: 5, hint: "Your real rating. Empty shows no stars." },
       {
         key: "items",
         label: "Quotes",
@@ -756,6 +768,9 @@ export const XS_CONTENT_AR: Record<string, string> = {
   "xs_story.items": "الأجزاء",
   "xs_features.items": "المميزات",
   "xs_quotes.items": "آراء العملاء",
+  "xs_quotes.text": "السطر تحت العنوان",
+  "xs_quotes.stars": "النجوم بجانب السطر (من 5)",
+  "xs_banners.autoplay": "التحرك من تلقاء نفسه",
   "xs_team.items": "أعضاء الفريق",
   "xs_posts.items": "المقالات",
   source: "أي منتجات",

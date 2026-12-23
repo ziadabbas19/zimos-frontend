@@ -1,3 +1,5 @@
+import type { MoneyFormat } from "./moneyFormat";
+
 /**
  * What a shopper sees first and what they may switch, as the merchant sets it
  * (dashboard → store settings → Languages), saved in the store's
@@ -11,6 +13,8 @@
  *   colorMode         the light or dark look of an imported template for a shopper
  *                     who hasn't picked one: "light" | "dark" (lib/storeColorMode)
  *   colorModeSwitch   a light/dark button beside the language one
+ *   digits            "latin": the Arabic store writes 1, 2, 3 instead of ١، ٢، ٣
+ *   wholePrices       a price with no piastres drops its ".00"
  *
  * The shopper's own pick (the language cookie, the colour-mode cookie) wins
  * over `locale` and `colorMode` — the colour mode's only while the store shows
@@ -29,6 +33,16 @@ export interface ShopperDisplay {
   localeSwitch: boolean;
   colorMode: "light" | "dark";
   colorModeSwitch: boolean;
+}
+
+/** How the store writes its numbers, laid over the currency format the API sends (lib/moneyFormat); nothing for a store that never chose. */
+export function numberFormatOf(themeSettings: unknown): MoneyFormat {
+  const raw = (themeSettings as Blob | null | undefined)?.shopperDisplay;
+  const display = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Blob) : {};
+  return {
+    ...(display.digits === "latin" ? { digits: "latin" } : {}),
+    ...(display.wholePrices === true ? { decimals: "whole" } : {}),
+  };
 }
 
 type Blob = Record<string, unknown>;

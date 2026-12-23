@@ -25,6 +25,12 @@ const STRINGS = {
     dark: "Dark",
     modeButton: "Show the light/dark button",
     modeButtonHint: "Beside the language button.",
+    digits: "1, 2, 3 in Arabic",
+    digitsHint: "Prices and numbers in the Arabic store, instead of ١، ٢، ٣.",
+    whole: "Hide .00 on whole prices",
+    wholeHint: "A price with piastres keeps them.",
+    toolbar: "Bottom bar on phones",
+    toolbarHint: "Home, shop, cart and search, always in reach.",
     ownMode: "Your store's current header has its own light/dark switch.",
     darkAlready: "Your store's template is dark already, so it has no light look to switch to.",
     saved: "Saved.",
@@ -45,6 +51,12 @@ const STRINGS = {
     dark: "داكن",
     modeButton: "إظهار زر الفاتح/الداكن",
     modeButtonHint: "بجانب زر اللغة.",
+    digits: "أرقام 1، 2، 3 بالعربية",
+    digitsHint: "الأسعار والأعداد في المتجر العربي بدل ١، ٢، ٣.",
+    whole: "إخفاء 00. من الأسعار الصحيحة",
+    wholeHint: "السعر الذي به قروش يحتفظ بها.",
+    toolbar: "شريط سفلي على الجوال",
+    toolbarHint: "الرئيسية والتسوق والسلة والبحث في متناول اليد دائمًا.",
     ownMode: "رأس متجرك الحالي له زر فاتح/داكن خاص به.",
     darkAlready: "قالب متجرك داكن أصلًا، فليس له مظهر فاتح يُبدَّل إليه.",
     saved: "تم الحفظ.",
@@ -62,6 +74,11 @@ type Blob = Record<string, unknown>;
  *   localeSwitch      the language button in a template's header and phone menu
  *   colorMode         "light" | "dark": the look an imported template opens in (storefront lib/storeColorMode)
  *   colorModeSwitch   the light/dark button beside the language one
+ *   digits            "latin": 1, 2, 3 on the Arabic store
+ *   wholePrices       no ".00" on a price without piastres
+ *
+ * and, beside it, `mobileToolbar`: the bar along the bottom of a phone
+ * (storefront components/shell/ThemeChrome).
  *
  * A store that never saved it reads as Arabic, light and no buttons: exactly
  * how every store worked before.
@@ -71,6 +88,9 @@ interface ShopperDisplay {
   localeSwitch: boolean;
   colorMode: "light" | "dark";
   colorModeSwitch: boolean;
+  /** "auto" is the language's own digits, ١، ٢، ٣ in Arabic. */
+  digits: "auto" | "latin";
+  wholePrices: boolean;
 }
 
 /** Templates that are dark already (storefront lib/xsDarkPalette.mjs NATIVE_DARK_LOOKS): no light look to switch to. */
@@ -85,6 +105,8 @@ function readShopperDisplay(themeSettings: unknown): ShopperDisplay {
     localeSwitch: display.localeSwitch === true,
     colorMode: display.colorMode === "dark" ? "dark" : "light",
     colorModeSwitch: display.colorModeSwitch === true,
+    digits: display.digits === "latin" ? "latin" : "auto",
+    wholePrices: display.wholePrices === true,
   };
 }
 
@@ -116,14 +138,21 @@ export function ShopperLanguageSection() {
   const templateHeader = typeof xsLook === "string" && xsLook.trim() !== "";
   const darkAlready = templateHeader && DARK_ALREADY.has(String(xsLook));
 
-  async function change(next: Partial<ShopperDisplay>) {
+  function change(next: Partial<ShopperDisplay>) {
+    return write((current) => {
+      const was = readShopperDisplay(current);
+      if (Object.entries(next).every(([key, value]) => was[key as keyof ShopperDisplay] === value)) return null;
+      return withShopperDisplay(current, next);
+    });
+  }
+
+  async function write(next: (current: Blob) => Blob | null) {
     setBusy(true);
     try {
       // Built on the server's copy, so nothing another screen saved meanwhile is lost (lib/themeSettingsSave).
       await save((current) => {
-        const was = readShopperDisplay(current);
-        if (Object.entries(next).every(([key, value]) => was[key as keyof ShopperDisplay] === value)) return null;
-        return { themeSettings: withShopperDisplay(current, next) };
+        const themeSettings = next(current);
+        return themeSettings && { themeSettings };
       });
       toast.success(t.saved);
     } catch (err) {
@@ -193,7 +222,7 @@ export function ShopperLanguageSection() {
           )}
         </div>
         {!darkAlready && (
-          <label className="flex cursor-pointer items-start justify-between gap-3 pt-3">
+          <label className="flex cursor-pointer items-start justify-between gap-3 py-3">
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium text-ink">{t.modeButton}</span>
               <span className="mt-0.5 block text-xs text-ink-soft">{templateHeader ? t.modeButtonHint : `${t.modeButtonHint} ${t.ownMode}`}</span>
@@ -207,6 +236,21 @@ export function ShopperLanguageSection() {
             />
           </label>
         )}
+        {(
+          [
+            [t.digits, t.digitsHint, display.digits === "latin", (on) => change({ digits: on ? "latin" : "auto" })],
+            [t.whole, t.wholeHint, display.wholePrices, (on) => change({ wholePrices: on })],
+            [t.toolbar, t.toolbarHint, (themeSettings as Blob | undefined)?.mobileToolbar === true, (on) => write((current) => ({ ...current, mobileToolbar: on }))],
+          ] satisfies [string, string, boolean, (on: boolean) => Promise<void>][]
+        ).map(([label, hint, checked, set]) => (
+          <label key={label} className="flex cursor-pointer items-start justify-between gap-3 py-3 last:pb-0">
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium text-ink">{label}</span>
+              <span className="mt-0.5 block text-xs text-ink-soft">{hint}</span>
+            </span>
+            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={checked} disabled={busy} onChange={(e) => void set(e.target.checked)} />
+          </label>
+        ))}
       </div>
     </Section>
   );

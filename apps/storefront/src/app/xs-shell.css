@@ -265,6 +265,20 @@
   align-items: center;
   min-width: 0;
 }
+.xs-header .xs-header__menu[data-long] {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 2px;
+  /* What one line of links takes, so the bar stays as tall as it was. */
+  min-height: 76px;
+}
+.xs-header .xs-header__menu[data-long] + .xs-header__icons {
+  flex: 0 0 auto;
+}
+.xs-header .xs-header__menu[data-long] .xs-header__link {
+  padding-block: 5px;
+}
 .xs-header__link {
   display: inline-flex;
   align-items: center;

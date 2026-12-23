@@ -4,6 +4,7 @@
 
 export { SocialLinks, type SocialLinksProps } from "./social-links";
 export { SOCIAL_LINKS } from "./config";
+export { SOCIAL_ICONS } from "./icons";
 export {
   SOCIAL_PLATFORMS,
   isSocialPlatform,

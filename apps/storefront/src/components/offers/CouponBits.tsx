@@ -139,7 +139,7 @@ export function DiscountRows({
   coupon: StorefrontCouponPreview | null;
   currency?: string;
 }) {
-  const { locale, money } = useStore();
+  const { locale, money, store } = useStore();
   const text = pickText(TEXT, locale);
   if (coupon?.valid) {
     return (
@@ -156,7 +156,7 @@ export function DiscountRows({
           <dt className="sr-only">{text.coupon(coupon.code)}</dt>
           {/* Why, when the server said (lib/couponRefusals); the generic line for a reason this store does not know. */}
           <dd>
-            {couponRefusalMessage(coupon.reason, coupon.details, { locale, money: (n) => money(n, currency) }) ?? text.couponInvalid(coupon.code)}
+            {couponRefusalMessage(coupon.reason, coupon.details, { locale, money: (n) => money(n, currency), format: store?.currencyFormat }) ?? text.couponInvalid(coupon.code)}
           </dd>
         </div>
       )}

@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 import { useStore } from "@/lib/StoreContext";
+import { withDigits } from "@/lib/digits";
 
 /**
  * The shopper's words for what a signed-in customer gets: their own price
@@ -299,5 +300,6 @@ export function rewardsCopy(locale: Locale): RewardsCopy {
 
 /** The copy in the page's language. */
 export function useRewardsCopy(): RewardsCopy {
-  return rewardsCopy(useStore().locale);
+  const { locale, store } = useStore();
+  return withDigits(rewardsCopy(locale), store?.currencyFormat);
 }

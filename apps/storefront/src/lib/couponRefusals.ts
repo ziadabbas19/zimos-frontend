@@ -1,5 +1,7 @@
 import { ApiError, apiErrorDetails, type CouponRefusal } from "@store-builder/api-client";
+import { withDigits } from "./digits";
 import { pickText, type Locale } from "./i18n";
+import type { MoneyFormat } from "./moneyFormat";
 
 /**
  * Why a coupon was refused, in the shopper's words — one map for the coupon
@@ -75,6 +77,8 @@ export interface CouponMessageContext {
   locale: Locale;
   /** Minor units → the store's money, in the order's currency. */
   money: (amountMinor: number) => string;
+  /** The store's number format, for its digits (lib/digits). */
+  format?: MoneyFormat | null;
 }
 
 const positive = (value: unknown): number | null => {
@@ -90,7 +94,7 @@ const positive = (value: unknown): number | null => {
  */
 export function couponRefusalMessage(code: string | null | undefined, details: unknown, ctx: CouponMessageContext): string | null {
   if (!code) return null;
-  const lines = pickText(COUPON_REFUSAL_TEXT, ctx.locale) as Record<string, Line | undefined>;
+  const lines = withDigits(pickText(COUPON_REFUSAL_TEXT, ctx.locale), ctx.format) as Record<string, Line | undefined>;
   const line = Object.prototype.hasOwnProperty.call(lines, code) ? lines[code] : undefined;
   if (!line) return null;
   const first = (Array.isArray(details) ? details[0] : null) as Record<string, unknown> | null | undefined;

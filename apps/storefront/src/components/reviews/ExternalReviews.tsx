@@ -2,8 +2,7 @@
 
 import { useId } from "react";
 import type { StorefrontExternalReview } from "@store-builder/api-client";
-import { useStore } from "@/lib/StoreContext";
-import { pickText } from "@/lib/i18n";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { card } from "../ui";
 import { Stars } from "./ReviewBits";
 import { REVIEW_TEXT, type ReviewText } from "./reviewText";
@@ -55,8 +54,8 @@ export function ExternalReviews({
   headingLevel?: "h2" | "h3";
   className?: string;
 }) {
-  const { locale, intlLocale } = useStore();
-  const text = pickText(REVIEW_TEXT, locale);
+  const { intlLocale } = useStore();
+  const text = useCopy(REVIEW_TEXT);
   const uid = useId();
   const list = Array.isArray(reviews) ? reviews : [];
   if (list.length === 0) return null;

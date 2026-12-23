@@ -684,6 +684,59 @@ section:has(.xs-banners[data-xs-look="01"]) + section .xs-banners[data-xs-look="
   text-decoration: underline;
 }
 
+/* --- xs_banners as one row (XsBannerRow), over whatever columns a look gives its grid ---- */
+
+.xs-banners .xs-banners__grid.xs-banners__grid[data-layout="slider"] {
+  grid-template-columns: none !important;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 5 * 20px) / 6);
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Room for a picture that lifts under the pointer. */
+  padding-block: 4px;
+}
+.xs-banners__grid[data-layout="slider"]::-webkit-scrollbar {
+  display: none;
+}
+.xs-banners__grid[data-layout="slider"] > * {
+  scroll-snap-align: start;
+}
+.xs-banners__bar {
+  display: block;
+  width: 86px;
+  height: 5px;
+  margin: 22px auto 0;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--xs-ink) 12%, transparent);
+}
+.xs-banners__bar[hidden] {
+  display: none;
+}
+.xs-banners__bar::before {
+  content: "";
+  display: block;
+  width: var(--xs-share);
+  height: 100%;
+  margin-inline-start: var(--xs-at);
+  border-radius: inherit;
+  background: var(--xs-accent);
+}
+@media (max-width: 991px) {
+  .xs-banners .xs-banners__grid.xs-banners__grid[data-layout="slider"] {
+    grid-auto-columns: calc((100% - 3 * 16px) / 4);
+    gap: 16px;
+  }
+}
+@media (max-width: 639px) {
+  .xs-banners .xs-banners__grid.xs-banners__grid[data-layout="slider"] {
+    grid-auto-columns: 34%;
+    gap: 12px;
+  }
+}
+
 /* --- xs_products as a slider: one row, moved with the arrows or by swiping ---- */
 
 .xs-products__stage {

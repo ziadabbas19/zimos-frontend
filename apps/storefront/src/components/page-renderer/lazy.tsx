@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
  */
 export const XsSlider = dynamic(() => import("./xs/XsSlider").then((m) => m.XsSlider));
 export const XsProductGrid = dynamic(() => import("./xs/XsProductGrid").then((m) => m.XsProductGrid));
+export const XsBannerRow = dynamic(() => import("./xs/XsBannerRow").then((m) => m.XsBannerRow));
 export const XsQuotes = dynamic(() => import("./xs/XsQuotes").then((m) => m.XsQuotes));
 export const XsCountdown = dynamic(() => import("./xs/XsCountdown").then((m) => m.XsCountdown));
 export const XsNewsletterForm = dynamic(() => import("./xs/XsNewsletterForm").then((m) => m.XsNewsletterForm));

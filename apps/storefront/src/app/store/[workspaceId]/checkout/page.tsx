@@ -436,7 +436,7 @@ export default function CheckoutPage() {
           (TENDERS_ON ? tenders.onError(err) : null) ??
           (PERKS_ON ? perks.onError(err) : null);
         // A code the store refused says why (lib/couponRefusals).
-        setFormError(featureRefusal ?? orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n, currency) }));
+        setFormError(featureRefusal ?? orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n, currency), format: store?.currencyFormat }));
         setSubmitting(false);
       }
       autosave.resume();

@@ -287,7 +287,8 @@ export function XsHeader({
         <nav className="xs-header__bar-inner" aria-label={t.common.menu} data-xs-zone="brand">
           {zone("brand")}
 
-          <div className="xs-header__menu" data-xs-zone="menu">
+          {/* A long menu takes a second line rather than run under the icons (app/xs-shell.css). */}
+          <div className="xs-header__menu" data-xs-zone="menu" data-long={links.length > 7 ? "" : undefined}>
             {zone("menu")}
           </div>
 

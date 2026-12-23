@@ -7,6 +7,8 @@ import { XsPicture } from "@/components/xs/XsPicture";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { formatNumber, formatPrice, type Locale } from "@/lib/i18n";
 import { compareAtOf, discountPercent, priceOf, productImages } from "@/lib/product";
+import type { MoneyFormat } from "@/lib/moneyFormat";
+import { useStore } from "@/lib/StoreContext";
 import dynamic from "next/dynamic";
 
 export interface XsGridTab {
@@ -88,6 +90,8 @@ export function XsProductGrid({
   initialHasMore: boolean;
   copy: XsGridCopy;
 }) {
+  // How the store writes its numbers (lib/moneyFormat).
+  const format = useStore().store?.currencyFormat ?? null;
   const [tab, setTab] = useState(0);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -243,10 +247,10 @@ export function XsProductGrid({
                     {image && second ? <XsPicture src={second} alt="" className="xs-products__img xs-products__img--alt" /> : null}
                     {showDiscount && saving ? (
                       <span className="xs-products__badge">
-                        {badgeText(discountLabel, discountPercent(saving.totalAmount, saving.fullAmount) ?? 0, saving.totalAmount, saving.fullAmount, locale)} {piecesText(saving.quantity, locale)}
+                        {badgeText(discountLabel, discountPercent(saving.totalAmount, saving.fullAmount) ?? 0, saving.totalAmount, saving.fullAmount, locale, format)} {piecesText(saving.quantity, locale, format)}
                       </span>
                     ) : showDiscount && percent ? (
-                      <span className="xs-products__badge">{badgeText(discountLabel, percent, price, compareAt, locale)}</span>
+                      <span className="xs-products__badge">{badgeText(discountLabel, percent, price, compareAt, locale, format)}</span>
                     ) : null}
                   </StoreLink>
                   {quickView ? (
@@ -264,8 +268,8 @@ export function XsProductGrid({
                     {product.name}
                   </StoreLink>
                   <span className="xs-products__price">
-                    {compareAt ? <s>{formatPrice(compareAt, currency, locale)}</s> : null}
-                    <span>{price !== undefined ? formatPrice(price, currency, locale) : "—"}</span>
+                    {compareAt ? <s>{formatPrice(compareAt, currency, locale, format)}</s> : null}
+                    <span>{price !== undefined ? formatPrice(price, currency, locale, format) : "—"}</span>
                   </span>
                 </div>
               </article>
@@ -311,11 +315,11 @@ export function viewLabel(label: string, option: string, locale: Locale): string
 }
 
 /** The quantity an offer's saving is for. */
-const piecesText = (n: number, locale: Locale) =>
-  locale === "ar" ? (n === 2 ? "على قطعتين" : `على ${formatNumber(n, locale)} ${n <= 10 ? "قطع" : "قطعة"}`) : locale === "fr" ? `pour ${n}` : `on ${n}`;
+const piecesText = (n: number, locale: Locale, format: MoneyFormat | null) =>
+  locale === "ar" ? (n === 2 ? "على قطعتين" : `على ${formatNumber(n, locale, format)} ${n <= 10 ? "قطع" : "قطعة"}`) : locale === "fr" ? `pour ${n}` : `on ${n}`;
 
-function badgeText(label: string, percent: number, price: number | undefined, compareAt: number | null, locale: Locale): string {
+function badgeText(label: string, percent: number, price: number | undefined, compareAt: number | null, locale: Locale, format: MoneyFormat | null): string {
   if (!label.trim()) return `-${percent}%`;
-  const amount = price !== undefined && compareAt ? formatNumber(Math.round((compareAt - price) / 100), locale) : "";
-  return label.replace("{percent}", formatNumber(percent, locale)).replace("{amount}", amount);
+  const amount = price !== undefined && compareAt ? formatNumber(Math.round((compareAt - price) / 100), locale, format) : "";
+  return label.replace("{percent}", formatNumber(percent, locale, format)).replace("{amount}", amount);
 }

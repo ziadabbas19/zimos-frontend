@@ -591,7 +591,7 @@ export function FunnelCheckout({
         focusField(fieldId(FORM_PREFIX, invalidFromServer[0]));
       } else {
         // A code the store refused says why (lib/couponRefusals).
-        setFormError(orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n, currency) }));
+        setFormError(orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n, currency), format: store?.currencyFormat }));
         setSubmitting(false);
       }
       autosave.resume();
