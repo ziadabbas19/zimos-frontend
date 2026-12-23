@@ -7,7 +7,7 @@ import type {
   PageSection,
   PageTree,
 } from "@store-builder/api-client";
-import { PICTURE_SHAPE_DEFAULT_ENABLED } from "@/lib/features";
+import { HTML_BLOCKS_ENABLED, PICTURE_SHAPE_DEFAULT_ENABLED } from "@/lib/features";
 import { editorUi, elementName, presetText, type EditorLocale } from "./editorLocale";
 import { localizePresetContent } from "./presetCopy";
 import { SHOWCASE_ELEMENT_SPECS, SHOWCASE_PRESETS } from "./showcaseBlocks";
@@ -63,6 +63,8 @@ export type FieldSpec = (
   | { key: string; label: string; kind: "image"; hint?: string }
   // A pasted video link or embed code, or an uploaded file; only the clean address is stored (VideoSourceField.tsx).
   | { key: string; label: string; kind: "videoSource"; hint?: string }
+  // The HTML and CSS of an html_block, kept outside the tree and saved with their own button (HtmlCodeField.tsx).
+  | { key: string; label: string; kind: "htmlCode"; hint?: string }
   // Picked from the store's catalogue, stored as its id (ProductPickerField.tsx).
   | { key: string; label: string; kind: "product"; hint?: string }
   | { key: string; label: string; kind: "collection"; hint?: string }
@@ -439,6 +441,15 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
     icon: IconShare,
     defaultProps: { links: [] },
     fields: [{ key: "links", label: "Links", kind: "linkList" }],
+  },
+  // The merchant's own HTML and CSS. Only the block's id is a prop: the code is kept outside the tree
+  // (backend customCode/htmlBlocks.js) and drawn by the storefront in a sandboxed frame. A new element
+  // gets its id in createElement.
+  html_block: {
+    label: "HTML code",
+    icon: IconCode,
+    defaultProps: {},
+    fields: [{ key: "blockId", label: "HTML and CSS", kind: "htmlCode" }],
   },
   shoppable_image: {
     label: "Shoppable image",
@@ -2539,6 +2550,18 @@ const CORE_PRESETS: BlockPreset[] = [
     group: "basics",
     elements: ["social_icons"],
   },
+  ...(HTML_BLOCKS_ENABLED
+    ? [
+        {
+          key: "html",
+          label: "HTML code",
+          description: "Your own HTML and CSS, in a frame of its own.",
+          icon: IconCode,
+          group: "basics" as const,
+          elements: ["html_block" as const],
+        },
+      ]
+    : []),
   {
     key: "divider",
     label: "Divider",
@@ -3244,7 +3267,15 @@ function createElement(type: PageElementType, content: Record<string, unknown> |
   const props = localizePresetContent({ ...ELEMENT_SPECS[type].defaultProps, ...content }, locale);
   // While the switch is on, a new full-width picture starts with a box of its own (lib/features).
   if (type === "image" && PICTURE_SHAPE_DEFAULT_ENABLED && takesDefaultShape(props)) props.ratio = DEFAULT_PICTURE_SHAPE;
+  // Each new HTML block names a block of code of its own; a copy keeps the name (canvasTools.duplicateElement).
+  if (type === "html_block") props.blockId = newHtmlBlockId();
   return { id: uid(type), type, props };
+}
+
+/** The name of a new block of HTML and CSS: 12 lowercase letters or digits (the API takes 8–24). */
+export function newHtmlBlockId(): string {
+  const rand = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "") : Math.random().toString(36).slice(2) + Date.now().toString(36);
+  return rand.slice(0, 12).toLowerCase();
 }
 
 /** The shape a new full-width picture starts with while the switch is on: one of IMAGE_RATIOS. */

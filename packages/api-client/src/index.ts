@@ -93,6 +93,7 @@ export * from "./endpoints/digital";
 export * from "./endpoints/serviceListings";
 // Shoppable images: pictures with product hotspots.
 export * from "./endpoints/shoppableImages";
+export * from "./endpoints/htmlBlocks";
 // Courses: outline, students, and the student portal.
 export * from "./endpoints/courses";
 // Tracking pixels (Marketing → Tracking tools).

@@ -17,6 +17,8 @@ export const XsCountdown = dynamic(() => import("./xs/XsCountdown").then((m) => 
 export const XsNewsletterForm = dynamic(() => import("./xs/XsNewsletterForm").then((m) => m.XsNewsletterForm));
 export const XsContactForm = dynamic(() => import("./xs/XsContactForm").then((m) => m.XsContactForm));
 export const XsStack = dynamic(() => import("./xs/XsStack").then((m) => m.XsStack));
+// The frame of an HTML block (HtmlBlock.tsx): only a page that has one loads it.
+export const HtmlBlockFrame = dynamic(() => import("./HtmlBlockFrame").then((m) => m.HtmlBlockFrame));
 export const XsJourney = dynamic(() => import("./xs/XsJourney").then((m) => m.XsJourney));
 export const VideoSection = dynamic(() => import("./VideoSection").then((m) => m.VideoSection));
 export const XsReels = dynamic(() => import("./xs/XsReels").then((m) => m.XsReels));

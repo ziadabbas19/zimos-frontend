@@ -14,6 +14,7 @@ import { plainText } from "../plainText";
 import { ColorWell } from "../theme/ColorWell";
 import { ProductPickerField } from "../ProductPickerField";
 import { VideoSourceField } from "../VideoSourceField";
+import { HtmlCodeField } from "../HtmlCodeField";
 import { locateOnCanvas } from "@/lib/previewBridge";
 import { XS_FIELD_GROUPS, isXsType, xsFieldGroup, type XsFieldGroup } from "../xsBlocks";
 import { Group, NumberField, SwitchRow } from "./controls";
@@ -585,6 +586,9 @@ export function ElementField({
 
     case "image":
       return <ImageField label={label} labelHidden={labelHidden} hint={hint} value={asString(raw)} onChange={(url) => onChange(spec.key, url)} />;
+
+    case "htmlCode":
+      return <HtmlCodeField key={asString(raw)} blockId={asString(raw)} onChange={onChange} />;
 
     case "videoSource":
       return <VideoSourceField label={label} value={asString(raw)} autoplay={spec.key === "url" && elementType === "video" ? props.autoplay === true : undefined} onChange={(key, next) => onChange(key === "url" ? spec.key : key, next)} />;

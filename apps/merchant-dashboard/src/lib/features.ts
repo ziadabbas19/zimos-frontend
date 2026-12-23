@@ -51,6 +51,14 @@ export const STOCK_ALERTS_ENABLED = import.meta.env.VITE_STOCK_ALERTS_ENABLED ==
  */
 export const STOCK_LOCATIONS_ENABLED = import.meta.env.VITE_STOCK_LOCATIONS_ENABLED === "true";
 
+/**
+ * The "HTML code" section in the store and funnel editors: the merchant's own
+ * HTML and CSS, drawn in a frame of its own. Turn on with the API's
+ * STORE_FEATURES html_blocks; off, the library does not offer it and the API
+ * answers 404.
+ */
+export const HTML_BLOCKS_ENABLED = import.meta.env.VITE_HTML_BLOCKS_ENABLED === "true";
+
 /** Taking orders for products not in stock yet. */
 export const PREORDERS_ENABLED = import.meta.env.VITE_PREORDERS_ENABLED === "true";
 

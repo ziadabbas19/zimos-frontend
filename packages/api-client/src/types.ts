@@ -507,6 +507,8 @@ export const PAGE_ELEMENT_TYPES = [
   "upsell_decline_link",
   // SPEC §9.4: one block per item of a product list.
   "repeater",
+  // The merchant's own HTML and CSS, kept outside the tree and named by props.blockId (endpoints/htmlBlocks.ts).
+  "html_block",
   // Showcase sections — full-width storefront bands (backend showcaseElements.js).
   "hero_slider",
   "category_tiles",
