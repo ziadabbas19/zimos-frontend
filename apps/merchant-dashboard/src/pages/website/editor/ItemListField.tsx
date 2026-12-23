@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { IconArrowDown, IconArrowUp, IconCaretDown, IconCopy, IconDelete, IconDragHandle, IconPlus } from "@/components/icons";
 import { Button, Input, Label, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
 import { storePictureSrc } from "@/lib/media";
@@ -309,7 +310,10 @@ export function ItemListField({
 
   return (
     <div data-slot="inspector-items" className="space-y-2">
-      <Label>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label>{label}</Label>
+        {hint && <HelpMark>{hint}</HelpMark>}
+      </div>
       {items.length === 0 ? (
         <p className="text-sm leading-5 text-ink-soft">{t.itemsEmpty}</p>
       ) : (
@@ -473,7 +477,6 @@ export function ItemListField({
         {t.itemAdd(noun)}
       </Button>
       {items.length >= max && <p className="text-sm leading-5 text-ink-soft">{t.itemsFull(inspectorNumber(max, locale))}</p>}
-      {hint && <p className="text-sm leading-5 text-ink-soft">{hint}</p>}
     </div>
   );
 }
