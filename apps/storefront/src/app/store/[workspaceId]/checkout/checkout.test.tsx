@@ -23,8 +23,9 @@ vi.mock("@/components/StoreRoute", () => ({
   useStoreBasePath: () => "/store/ws1",
 }));
 
+const cartState = vi.hoisted(() => ({ override: null as null | { cart: null; isLoading: boolean } }));
 vi.mock("@/lib/CartProvider", () => ({
-  useCart: () => ({
+  useCart: () => cartState.override ?? ({
     cart: {
       currency: "EGP",
       subtotal: 64900,
@@ -198,5 +199,28 @@ describe("checkout on a phone", () => {
     expect(bar.className).toContain("env(safe-area-inset-bottom)");
     expect(within(bar).getByText(t.checkout.totalEstimate)).toBeTruthy();
     expect(sticky.textContent).toBe(t.checkout.place);
+  });
+});
+
+describe("the summary before there is a cart", () => {
+  afterEach(() => {
+    cartState.override = null;
+  });
+
+  it("does not call a cart that is still loading empty, nor price it at zero", () => {
+    cartState.override = { cart: null, isLoading: true };
+    renderPage("en");
+    const t = getDictionary("en");
+    expect(screen.getByText(t.cart.loading)).toBeTruthy();
+    expect(screen.queryByText(t.cart.empty)).toBeNull();
+    expect(screen.queryByText(/0\.00/)).toBeNull();
+  });
+
+  it("offers the products when the cart really is empty", () => {
+    cartState.override = { cart: null, isLoading: false };
+    renderPage("en");
+    const t = getDictionary("en");
+    expect(screen.getByText(t.cart.empty)).toBeTruthy();
+    expect(screen.getByRole("link", { name: t.common.continueShopping })).toBeTruthy();
   });
 });

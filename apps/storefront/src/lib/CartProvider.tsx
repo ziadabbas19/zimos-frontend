@@ -133,7 +133,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const [client] = useState(() => createStorefrontApiClient());
   const [cart, setCart] = useState<Cart | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  // Loading from the first paint of a store page: until the cart answers, no page may call it empty.
+  const [isLoading, setIsLoading] = useState(Boolean(workspaceId));
   const [adding, setAdding] = useState(0);
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const [sheetView, setSheetView] = useState<"cart" | "quick">("cart");

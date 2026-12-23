@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { DEFAULT_CATALOG_SETTINGS } from "@store-builder/api-client";
+import { ApiError, DEFAULT_CATALOG_SETTINGS } from "@store-builder/api-client";
 import { StoreContextProvider, type StoreInfo } from "@/lib/StoreContext";
 
 /*
@@ -17,6 +17,9 @@ vi.mock("next/navigation", () => ({
   useSelectedLayoutSegment: () => "products",
   notFound: () => {
     throw new Error("not found");
+  },
+  redirect: (to: string) => {
+    throw new Error(`redirect ${to}`);
   },
 }));
 
@@ -39,6 +42,7 @@ vi.mock("@/lib/storeMeta", () => ({
   getStoreMeta: async () => ({ id: "shop", name: "Shop", slug: "shop", currency: "EGP", themeSettings: {}, catalog: DEFAULT_CATALOG_SETTINGS }),
   getStoreCollections: async () => COLLECTIONS,
 }));
+vi.mock("@/lib/storeRoute", () => ({ getStoreBasePath: async () => "/store/shop" }));
 vi.mock("@/lib/storeLocale", () => ({ getStoreLocale: async () => "en" }));
 vi.mock("@/lib/serverApiClient", () => ({ createServerStorefrontApiClient: async () => ({ searchStorefrontProducts }) }));
 
@@ -106,5 +110,12 @@ describe("the products page with the side columns off", () => {
     expect(within(dialog).getByRole("button", { name: "Show 60 products" })).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /summer/ }));
     expect(push.mock.calls[0][0]).toBe("/products?collection=men&tag=summer");
+  });
+
+  it("sends a link to a collection the store does not have on to every product, with where the visit came from", async () => {
+    searchStorefrontProducts.mockRejectedValue(new ApiError("Collection not found", 404, "NOT_FOUND"));
+    await expect(openPage({ collection: "toys", utm_source: "facebook" })).rejects.toThrow("redirect /store/shop/products?utm_source=facebook");
+    // The list itself refused is not a missing collection.
+    await expect(openPage({})).rejects.toThrow("not found");
   });
 });
