@@ -137,3 +137,11 @@ export const CART_REWARDS_ENABLED = process.env.NEXT_PUBLIC_CART_REWARDS_ENABLED
  * dashboard's VITE_EMAIL_CAMPAIGNS_ENABLED.
  */
 export const EMAIL_CAMPAIGNS_ENABLED = process.env.NEXT_PUBLIC_EMAIL_CAMPAIGNS_ENABLED === "true";
+
+/**
+ * Every store light, whatever the shopper's phone is set to: no dark mode from
+ * the device, none from the merchant's default, and no light/dark button in
+ * a header or a phone menu. A template that is dark by its own design (XS 19,
+ * XS 22) stays as it is drawn. Off: light and dark as before.
+ */
+export const ALWAYS_LIGHT_ENABLED = process.env.NEXT_PUBLIC_ALWAYS_LIGHT_ENABLED === "true";

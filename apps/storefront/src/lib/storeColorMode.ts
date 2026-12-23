@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import type { StorefrontMeta } from "@store-builder/api-client";
 import { NATIVE_DARK_LOOKS } from "./xsDarkPalette.mjs";
+import { ALWAYS_LIGHT_ENABLED } from "./features";
 import { COLOR_MODE_COOKIE } from "./colorModeCookie";
 import { readShopperDisplay } from "./shopperDisplay";
 import { xsShellOf } from "./xsShell";
@@ -24,7 +25,8 @@ export type ColorMode = "light" | "dark";
 export function storeColorModeOptions(themeSettings: unknown): { capable: boolean; button: boolean; fallback: ColorMode } {
   const look = xsShellOf(themeSettings as Record<string, unknown> | null);
   const display = readShopperDisplay(themeSettings);
-  if (!look || NATIVE_DARK_LOOKS.includes(look)) return { capable: false, button: false, fallback: "light" };
+  // Where every store is light, none can be dark and none shows the button (lib/features).
+  if (!look || NATIVE_DARK_LOOKS.includes(look) || ALWAYS_LIGHT_ENABLED) return { capable: false, button: false, fallback: "light" };
   return {
     capable: display.colorMode === "dark" || display.colorModeSwitch,
     button: display.colorModeSwitch,
