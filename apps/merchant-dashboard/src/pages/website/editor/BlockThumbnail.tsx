@@ -1,9 +1,10 @@
-import { STOREFRONT_URL } from "@/lib/storefrontUrl";
+import { storePictureSrc } from "@/lib/media";
 import { memo, useMemo, type CSSProperties, type ReactNode } from "react";
 import type { PageElementType, PageSection } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
 import { IconCode, IconImage, IconPlace, IconPlay, IconStar } from "@/components/icons";
 import { BLOCK_PRESETS, type BlockPreset, type ColumnWithSettings, type PresetRow } from "./blocks";
+import { useStoreGoods } from "./library/storeGoods";
 
 /**
  * A schematic of a section, drawn from the element types it holds — no images
@@ -1061,46 +1062,195 @@ export const BlockThumbnail = memo(function BlockThumbnail({
   );
 });
 
-/** The first of a band's own pictures (`/xs/NN/…`), leaving out its small icons. */
-function xsPicture(value: unknown): string | null {
-  if (typeof value === "string") return /^\/xs\/\d\d\/(?!ico-|truck|bag|support|return)[\w.-]+\.(jpe?g|png|webp)$/i.test(value) ? value : null;
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      const found = xsPicture(item);
-      if (found) return found;
-    }
-    return null;
-  }
-  if (value && typeof value === "object") {
-    for (const item of Object.values(value)) {
-      const found = xsPicture(item);
-      if (found) return found;
-    }
-  }
-  return null;
+/** One of the store's own pictures, or the plain tile while it has none. */
+function Goods({ src, className }: { src: string | undefined; className?: string }) {
+  const shown = storePictureSrc(src);
+  return (
+    <span className={cn("flex min-w-0 items-center justify-center overflow-hidden rounded-[0.35em]", TILE, className)}>
+      {shown ? <img src={shown} alt="" loading="lazy" decoding="async" className="size-full object-cover" /> : PICTURE_SMALL}
+    </span>
+  );
 }
 
-/**
- * A band of an imported template ("xs"): its own first picture, as the
- * storefront serves it, with the template's number in the corner — or, for a
- * band that shows the store's own products or a form, the number alone on a
- * quiet ground. The sketches below know nothing of these bands' insides.
- */
-function XsThumb({ preset, className }: { preset: BlockPreset; className?: string }) {
-  const look = /^xs-(\d\d)-/.exec(preset.key)?.[1] ?? "";
-  const picture = xsPicture(preset.content);
+const HEADING = <span className="flex flex-col items-center gap-[0.35em]">{line("44%", STRONG, "h-[0.5em]")}</span>;
+
+/** `n` of the store's pictures side by side with their words under them. */
+function goodsRow(pictures: readonly string[], n: number, height: string, words: ReactNode): ReactNode {
   return (
-    <span aria-hidden className="block w-full">
+    <span className="flex w-full gap-[0.45em]">
+      {range(n).map((i) => (
+        <span key={i} className="flex min-w-0 flex-1 flex-col gap-[0.28em]">
+          <Goods src={pictures[i % Math.max(1, pictures.length)]} className={height} />
+          {words}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const NAME = line("80%");
+const NAME_AND_PRICE = (
+  <>
+    {NAME}
+    {line("45%", ACCENT)}
+  </>
+);
+const COPY = (
+  <span className="flex min-w-0 flex-1 flex-col gap-[0.4em]">
+    {line("78%", STRONG, "h-[0.5em]")}
+    {line("100%")}
+    {line("88%")}
+    <span className="mt-[0.2em] block">{BUTTON}</span>
+  </span>
+);
+/** Words over a wide ground: the opening of a page. */
+const OVER_A_PICTURE = (
+  <span className={cn("absolute inset-0 flex flex-col items-center justify-center gap-[0.55em]", TILE)}>
+    {line("52%", STRONG, "h-[0.7em]")}
+    {line("36%")}
+    {BUTTON}
+  </span>
+);
+
+/**
+ * A band of an imported template ("xs"), by its kind: drawn in the store's
+ * colour with the store's own products where the band shows goods. Which
+ * design of it this is shows in the live preview beside the list.
+ */
+function bandSketch(type: string, pictures: readonly string[]): ReactNode {
+  switch (type) {
+    case "xs_slider":
+      return (
+        <>
+          {OVER_A_PICTURE}
+          {DOTS}
+        </>
+      );
+    case "xs_hero":
+      return OVER_A_PICTURE;
+    case "xs_title":
+      return <span className={cn("absolute inset-0 flex items-center justify-center", TILE)}>{line("46%", STRONG, "h-[0.8em]")}</span>;
+    case "xs_products":
+    case "xs_showcase":
+    case "xs_rail":
+      return (
+        <>
+          {HEADING}
+          {goodsRow(pictures, 4, "h-[3em]", NAME_AND_PRICE)}
+        </>
+      );
+    case "xs_minis":
+      return (
+        <span className="grid w-full grid-cols-2 gap-[0.6em]">
+          {range(4).map((i) => (
+            <span key={i} className="flex items-center gap-[0.4em]">
+              <Goods src={pictures[i % Math.max(1, pictures.length)]} className="size-[2.2em] shrink-0" />
+              <span className="flex min-w-0 flex-1 flex-col gap-[0.28em]">{NAME_AND_PRICE}</span>
+            </span>
+          ))}
+        </span>
+      );
+    case "xs_banners":
+    case "xs_journey":
+    case "xs_posts":
+      return (
+        <>
+          {HEADING}
+          {goodsRow(pictures, 3, "h-[3.6em]", NAME)}
+        </>
+      );
+    case "xs_gallery":
+    case "xs_stack":
+    case "xs_reels":
+      return (
+        <>
+          {HEADING}
+          {goodsRow(pictures, 5, "h-[3.2em]", null)}
+        </>
+      );
+    case "xs_split":
+    case "xs_story":
+      return (
+        <span className="flex w-full items-center gap-[0.9em]">
+          <Goods src={pictures[0]} className="h-[5.6em] flex-1" />
+          {COPY}
+        </span>
+      );
+    case "xs_video":
+      return tile(PLAY, "h-[5.4em]");
+    case "xs_features":
+      return (
+        <span className="flex w-full gap-[0.45em]">
+          {range(4).map((i) => (
+            <span key={i} className={cn("flex min-w-0 flex-1 flex-col items-center gap-[0.4em] rounded-[0.4em] px-[0.3em] py-[0.7em]", LINE)}>
+              <span className={cn("block size-[1.1em] rounded-full", ACCENT)} />
+              {line("80%", STRONG)}
+              {line("60%")}
+            </span>
+          ))}
+        </span>
+      );
+    case "xs_quotes":
+      return (
+        <span className="flex w-full flex-col items-center gap-[0.45em]">
+          {STARS}
+          {line("76%", STRONG)}
+          {line("60%", STRONG)}
+          <span className={cn("mt-[0.2em] block size-[1.3em] rounded-full", FAINT)} />
+          {line("22%")}
+        </span>
+      );
+    case "xs_team":
+      return (
+        <span className="flex w-full gap-[0.45em]">
+          {range(4).map((i) => (
+            <span key={i} className="flex min-w-0 flex-1 flex-col items-center gap-[0.35em]">
+              <span className={cn("block size-[2.4em] rounded-full", FAINT)} />
+              {line("70%", STRONG)}
+              {line("50%")}
+            </span>
+          ))}
+        </span>
+      );
+    case "xs_newsletter":
+      return (
+        <span className="flex w-full flex-col items-center gap-[0.55em]">
+          {line("46%", STRONG, "h-[0.55em]")}
+          {line("60%")}
+          <span className="flex w-[76%] items-center gap-[0.35em]">
+            {FIELD}
+            {BUTTON}
+          </span>
+        </span>
+      );
+    default:
+      // The forms: contact, booking.
+      return (
+        <span className="mx-auto flex w-[70%] flex-col gap-[0.45em]">
+          {line("50%", STRONG, "h-[0.5em]")}
+          {FIELD}
+          {FIELD}
+          <span className={cn("block h-[1.6em] w-full rounded-[0.28em]", LINE)} />
+          {BUTTON}
+        </span>
+      );
+  }
+}
+
+function XsThumb({ preset, className }: { preset: BlockPreset; className?: string }) {
+  const { pictures, accent } = useStoreGoods();
+  const ground = accent ? palette("var(--color-paper)", INK, accent, ON_LIGHT) : PLAIN;
+  return (
+    <span aria-hidden className="@container block w-full">
       <span
         data-slot="block-thumb"
-        className={cn("relative block aspect-[16/10] w-full overflow-hidden rounded-[0.75rem] bg-paper-sunken ring-1 ring-line ring-inset", className)}
-      >
-        {picture ? (
-          <img src={`${STOREFRONT_URL}${picture}`} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
-        ) : (
-          <span className="absolute inset-0 grid place-items-center bg-gradient-to-br from-paper-raised to-paper-sunken text-[2.5em] font-semibold text-ink-soft/40">{look}</span>
+        className={cn(
+          "zimos-block-thumb relative flex aspect-[16/10] w-full flex-col justify-center gap-[0.7em] overflow-hidden rounded-[0.75rem] px-[1em] text-[10px] ring-1 ring-line ring-inset supports-[font-size:1cqw]:text-[length:6.25cqw]",
+          className
         )}
-        <span className="absolute start-1.5 top-1.5 rounded-full bg-ink/75 px-1.5 py-0.5 text-[10px] leading-none font-semibold text-paper">XS {look}</span>
+        style={ground}
+      >
+        {bandSketch(preset.elements[0], pictures)}
       </span>
     </span>
   );

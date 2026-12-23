@@ -21,6 +21,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MediaPicker } from "@/components/MediaPicker";
 import { useToast } from "@/components/Toast";
 import { BlockLibrarySheet } from "./BlockLibrary";
+import { accentOf, lookToPreview } from "./storeLook";
 import { LayerList } from "./LayerList";
 import { SectionInspector, type InspectorTab } from "./SectionInspector";
 import { namedStylesOf } from "./ElementStylePanel";
@@ -246,6 +247,8 @@ function WebsiteEditor() {
   const tree = useMemo(() => ({ ...treeMeta, sections }), [treeMeta, sections]);
   // What every font field falls back to: the unsaved Store look's fonts and the open page's own (lib/editorFonts).
   const editorFonts = useMemo(() => editorFontsValue(look.fonts, treeMeta.font, xsLook !== null), [look.fonts, treeMeta.font, xsLook]);
+  // What the library draws its sections in: the store's template, colour and look as the editor has them now.
+  const libraryStore = useMemo(() => ({ look: xsLook, accent: accentOf(look) ?? undefined, theme: lookToPreview(look) }), [xsLook, look]);
   const inlineText = useMemo(() => inlineTextIds(sections), [sections]);
   // The words of each band with many (an imported template's), which a double-click edits where they stand.
   const deepText = useMemo(() => deepTextOf(sections), [sections]);
@@ -993,6 +996,7 @@ function WebsiteEditor() {
         onInsertSaved={insertSaved}
         insertIndex={insertIndex}
         templateBands={xsEditor}
+        store={libraryStore}
       />
 
       <MediaPicker

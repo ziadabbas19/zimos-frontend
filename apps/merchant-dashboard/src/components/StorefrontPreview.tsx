@@ -263,6 +263,7 @@ export function StorefrontPreview({
   onClose,
   className,
   canvas,
+  theme = null,
   storePath = null,
   colorMode: controlledMode,
   onColorModeChange,
@@ -285,6 +286,8 @@ export function StorefrontPreview({
   onClose?: () => void;
   className?: string;
   canvas?: PreviewCanvas;
+  /** Without a canvas: the unsaved store look the page is drawn in. */
+  theme?: PreviewTheme | null;
   /**
    * One of the store's own pages to show in the frame instead of the tree
    * ("/products", "/product", "/cart", "/checkout"), drawn by the storefront in
@@ -382,7 +385,7 @@ export function StorefrontPreview({
     [controlledMode, onColorModeChange]
   );
   const pickModeRef = useRef(pickMode);
-  const themeJson = JSON.stringify(canvas?.theme ?? null);
+  const themeJson = JSON.stringify(canvas?.theme ?? theme);
   const shellJson = JSON.stringify(canvas?.shell ?? null);
 
   // The element outlined in the frame: the editor's, or — when it passes none —
@@ -1096,6 +1099,7 @@ export function StorefrontPreview({
         <input type="hidden" name="accessToken" />
         <input type="hidden" name="token" value={token} />
         <input type="hidden" name="colorMode" />
+        {!editing && theme && <input type="hidden" name="theme" />}
         {editing && (
           <>
             <input type="hidden" name="edit" value="1" />
