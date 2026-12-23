@@ -30,6 +30,7 @@
 
 // Type only: this file has no imports at run time, so node:test reads it as it is (storeShell.test.mjs).
 import type { PerDevice } from "./deviceValue";
+import { ALWAYS_LIGHT_ENABLED } from "./features";
 
 /** A link as the merchant wrote it. `href` is site-relative or absolute; see `shellHref`. */
 export interface ShellLink {
@@ -125,7 +126,8 @@ export const DEFAULT_HEADER: HeaderShell = {
   logoAlign: "start",
   showCart: true,
   showLanguage: true,
-  showTheme: true,
+  // No light/dark switch where every store is light (lib/features ALWAYS_LIGHT_ENABLED).
+  showTheme: !ALWAYS_LIGHT_ENABLED,
   showTrackOrder: true,
   sticky: true,
   layout: "top",
@@ -213,7 +215,7 @@ export function readHeaderShell(themeSettings: Blob | null | undefined): HeaderS
     logoAlign: logo?.align === "center" ? "center" : "start",
     showCart: shown(show, "cart"),
     showLanguage: shown(show, "language"),
-    showTheme: shown(show, "theme"),
+    showTheme: !ALWAYS_LIGHT_ENABLED && shown(show, "theme"),
     showTrackOrder: shown(show, "trackOrder"),
     sticky: header.sticky !== false,
     // Only the one known value moves the navigation; anything else is the top bar.
