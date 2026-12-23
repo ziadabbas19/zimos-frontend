@@ -17,7 +17,6 @@ export const SEARCH_ENTRY_STRINGS = {
     newSizeChart: "New size chart",
     // Pages reached from another page.
     orderBoard: "Orders board",
-    collections: "Collections",
     formSubmissions: "Form submissions",
     allReports: "All reports",
     analyticsSummary: "Analytics summary",
@@ -95,7 +94,6 @@ export const SEARCH_ENTRY_STRINGS = {
     newBlogPost: "مقال جديد",
     newSizeChart: "جدول مقاسات جديد",
     orderBoard: "لوحة الطلبات",
-    collections: "المجموعات",
     formSubmissions: "رسائل النماذج",
     allReports: "كل التقارير",
     analyticsSummary: "ملخص التحليلات",

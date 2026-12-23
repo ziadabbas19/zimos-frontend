@@ -52,7 +52,6 @@ const STRINGS = {
     tabArchived: "Archived",
     listView: "List view",
     gridView: "Grid view",
-    manageCollections: "Manage collections →",
     insights: "What your shoppers are telling you",
     emptyAll: "No products yet",
     emptyAllHint: "Add one, or import them from a file.",
@@ -93,7 +92,6 @@ const STRINGS = {
     tabArchived: "المؤرشف",
     listView: "عرض القائمة",
     gridView: "عرض الشبكة",
-    manageCollections: "إدارة المجموعات ←",
     insights: "ما يخبرك به عملاؤك",
     emptyAll: "لا توجد منتجات بعد",
     emptyAllHint: "أضف منتجًا، أو استوردها من ملف.",
@@ -303,11 +301,8 @@ export function CatalogProductsPage() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4">
         <FilterTabs tabs={tabs} value={tab} onChange={setTab} label={t.filterLabel} />
-        <Link to="/catalog/collections" className="text-sm text-primary hover:underline">
-          {t.manageCollections}
-        </Link>
       </div>
 
       <ProductKpis workspaceId={workspaceId} filters={filters.params as CatalogProductFilters} filtersKey={filters.key} />

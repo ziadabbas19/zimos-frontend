@@ -3,7 +3,6 @@ import {
   IconAccount,
   IconBlock,
   IconBlog,
-  IconBoxes,
   IconChart,
   IconCheck,
   IconClock,
@@ -216,6 +215,7 @@ const PAGE_WORDS: Partial<Record<NavKey, readonly string[]>> = {
   automations: ["workflows", "auto messages", "رسائل تلقائية"],
   ai: ["artificial intelligence", "generate", "ذكاء اصطناعي"],
   website: ["theme", "design", "editor", "home page", "التصميم", "الثيم", "المحرر"],
+  collections: ["categories", "collection", "أقسام", "تصنيفات"],
   blog: ["articles", "posts", "مقالات"],
   funnels: ["landing pages", "sales funnel", "صفحات هبوط", "فانل"],
   shoppableImages: ["lookbook", "tagged photos"],
@@ -367,7 +367,6 @@ const DECLARED: EntryDef[] = [
 
   // Pages reached from another page.
   { id: pageId("/orders/board"), kind: "page", title: text("orderBoard"), keywords: ["kanban", "board", "لوحة"], to: "/orders/board", icon: IconLayers, parent: pageId("/orders") },
-  { id: pageId("/catalog/collections"), kind: "page", title: text("collections"), keywords: ["categories", "collection", "أقسام", "تصنيفات"], to: "/catalog/collections", icon: IconBoxes, parent: pageId("/catalog") },
   { id: pageId("/catalog/specifications"), kind: "page", title: both(SPEC_STRINGS, "title"), keywords: ["specs", "attributes", "مواصفات"], to: "/catalog/specifications", icon: IconField, parent: pageId("/catalog"), when: PRODUCT_SPECS_ENABLED },
   { id: pageId("/form-submissions"), kind: "page", title: text("formSubmissions"), keywords: ["forms", "contact form", "leads", "نماذج", "رسائل"], to: "/form-submissions", icon: IconDocument, parent: pageId("/customers") },
   { id: pageId("/blog/categories"), kind: "page", title: both(BLOG_WORDS, "categories"), keywords: ["blog categories", "تصنيفات المدونة"], to: "/blog/categories", icon: IconBlog, parent: pageId("/blog"), when: BLOG_ENABLED },

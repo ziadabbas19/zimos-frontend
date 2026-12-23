@@ -73,7 +73,6 @@ const INDENT = 28;
 const STRINGS = {
   en: {
     title: "Collections",
-    products: "Products",
     description:
       "How your storefront groups products, up to three levels deep. Drag a collection to reorder it — pull it sideways to put it inside the one above — or use the arrows.",
     newCollection: "New collection",
@@ -132,7 +131,6 @@ const STRINGS = {
   },
   ar: {
     title: "المجموعات",
-    products: "المنتجات",
     description:
       "طريقة تجميع المنتجات في متجرك، حتى ثلاثة مستويات. اسحب المجموعة لإعادة ترتيبها — واسحبها جانبًا لوضعها داخل المجموعة التي فوقها — أو استخدم الأسهم.",
     newCollection: "مجموعة جديدة",
@@ -686,7 +684,6 @@ export function CollectionsPage() {
     <div className="max-w-6xl">
       <PageHeader
         title={t.title}
-        back={{ to: "/catalog", label: t.products }}
         description={t.description}
         actions={
           <>
