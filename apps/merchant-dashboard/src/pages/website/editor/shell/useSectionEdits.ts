@@ -2,7 +2,7 @@ import type { PageElement, PageSection } from "@store-builder/api-client";
 import { stepEdit, type CanvasEdit, type CanvasStep } from "@/lib/canvasDrag";
 import { useToast } from "@/components/Toast";
 import { fmt, useT } from "@/i18n/LocaleContext";
-import { insertSection, moveSection, sectionLabel, type BlockPreset } from "../blocks";
+import { insertSection, moveSection, sectionName, type BlockPreset } from "../blocks";
 import { applyCanvasEdit, nudgeElement } from "../canvasEdits";
 import { cloneElement, duplicateElement, duplicateSection, replaceDeepAddress, sectionHidden, setElementText, setSectionHidden } from "../canvasTools";
 import { useEditorLocale } from "../editorLocale";
@@ -209,7 +209,7 @@ export function useSectionEdits({
     if (index === -1) return;
     setSections((prev) => prev.filter((s) => s.id !== section.id));
     if (selectedSectionId === section.id) onDeselect();
-    toast.undo(fmt(t.sectionDeleted, { name: sectionLabel(section, locale) }), () => {
+    toast.undo(fmt(t.sectionDeleted, { name: sectionName(section, locale) }), () => {
       // Already back (an undo from the keyboard): nothing to do.
       setSections((prev) => (prev.some((s) => s.id === section.id) ? prev : insertSection(prev, section, index)));
     });
@@ -227,7 +227,7 @@ export function useSectionEdits({
     if (setSectionHidden(target, hide) === target) return;
     setSections((prev) => prev.map((s) => (s.id === sectionId ? setSectionHidden(s, hide) : s)));
     if (!hide) return;
-    toast.undo(fmt(t.sectionHidden, { name: sectionLabel(target, locale) }), () => {
+    toast.undo(fmt(t.sectionHidden, { name: sectionName(target, locale) }), () => {
       setSections((prev) => prev.map((s) => (s.id === sectionId && sectionHidden(s) ? target : s)));
     });
   }

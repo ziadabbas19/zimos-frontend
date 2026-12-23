@@ -5,7 +5,7 @@ import { IconDelete, IconDragHandle, IconEyeOff, type IconComponent } from "@/co
 import { cn } from "@store-builder/ui";
 import type { PageElement, PageSection } from "@store-builder/api-client";
 import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
-import { ELEMENT_SPECS, sectionElements, sectionIcon, sectionLabel } from "./blocks";
+import { ELEMENT_SPECS, sectionElements, sectionIcon, sectionLabel, sectionOwnWords } from "./blocks";
 import { editorUi, elementName, useEditorLocale, type EditorLocale } from "./editorLocale";
 import { RowMenu } from "./library/RowMenu";
 import { leftUi } from "./library/strings";
@@ -109,13 +109,13 @@ export function SectionCard({
   const elements = sectionElements(section);
   const icon = sectionIcon(section);
   // A merchant finds a band by what it says, not by what kind it is: three «شبكة منتجات»
-  // in a row read alike. So a section with a heading of its own is named by it, its kind
-  // under it; one without keeps its kind as the name and its gist under it, as before.
-  const own = elements.length === 1 ? ownWords(elements[0]) : "";
+  // in a row read alike. So a section with a heading of its own is named by it, its icon
+  // saying the kind; one without keeps its kind as the name and its gist under it.
+  const own = sectionOwnWords(section);
   const label = own || kind;
   const gist = elements.length === 1 ? elementSummary(elements[0], locale) : elements.length > 1 ? t.elements(elements.length) : "";
   // A line that only repeats the name above it is left out.
-  const detail = own ? (own === kind ? "" : kind) : gist === kind ? "" : gist;
+  const detail = own || gist === kind ? "" : gist;
   const touch = variant === "sheet";
   /** The row is drawn on the brand fill: what sits on it takes the fill's own text colour. */
   const onBrand = selected && !showSummary;
@@ -185,6 +185,7 @@ export function SectionCard({
               )}
             >
               <span
+                title={own && own !== kind ? kind : undefined}
                 className={cn(
                   "flex size-7 shrink-0 items-center justify-center rounded-[0.5rem]",
                   selected ? "bg-current/15" : "bg-primary-soft text-primary-dark dark:text-primary"
@@ -323,13 +324,4 @@ export function SectionCard({
       </button>
     </div>
   );
-}
-
-/** The words a section's one element says of itself (its heading, else its title), short enough for a row. */
-function ownWords(element: { props?: unknown }): string {
-  const props = (element.props ?? {}) as Record<string, unknown>;
-  const words = [props.heading, props.title].find((value): value is string => typeof value === "string" && value.trim() !== "");
-  if (!words) return "";
-  const clean = words.replace(/\s+/g, " ").trim();
-  return clean.length > 60 ? `${clean.slice(0, 59).trimEnd()}…` : clean;
 }

@@ -37,7 +37,7 @@ import type { PageSection } from "@store-builder/api-client";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 import { SectionCard } from "./SectionCard";
 import { SaveSectionSheet, linkedSavedSectionId } from "./SavedSections";
-import { sectionLabel } from "./blocks";
+import { sectionName } from "./blocks";
 import { useEditorLocale } from "./editorLocale";
 import { leftUi } from "./library/strings";
 import type { ShellPart } from "./storeShell";
@@ -88,6 +88,7 @@ export function LayerList({
   saveToLibrary = true,
   funnelId,
   onSelectElement,
+  pageTitle,
   selectedElementId = null,
 }: {
   sections: PageSection[];
@@ -106,6 +107,8 @@ export function LayerList({
   selectedShell?: ShellPart | null;
   /** Shows the fixed rows when given. */
   onSelectShell?: (part: ShellPart) => void;
+  /** Heads the page's sections by the page's name, while the canvas shows something else. */
+  pageTitle?: string;
   /** Whether the announcement bar is switched on — its row says so. */
   announcementOn?: boolean;
   /** `sheet`: inside a sheet on a phone. */
@@ -151,7 +154,7 @@ export function LayerList({
   // What a screen reader hears while a section is carried with the keyboard.
   const nameOf = (id: UniqueIdentifier) => {
     const section = sections.find((s) => s.id === id);
-    return section ? sectionLabel(section, locale) : String(id);
+    return section ? sectionName(section, locale) : String(id);
   };
   const placeOf = (id: UniqueIdentifier) => sections.findIndex((s) => s.id === id) + 1;
   const announcements: Announcements = {
@@ -309,7 +312,7 @@ export function LayerList({
               />
             </div>
           )}
-          {onSelectShell && <GroupTitle>{t.groupContent}</GroupTitle>}
+          {onSelectShell && <GroupTitle>{pageTitle ?? t.groupContent}</GroupTitle>}
           {sections.length === 0 ? (
             <div className="my-2 flex flex-col items-center gap-3 rounded-[1.25rem] border border-dashed border-line-strong/60 px-4 py-6 text-center">
               <p className="text-sm leading-6 text-ink-soft">{t.emptyPage}</p>

@@ -33,7 +33,7 @@ import { PageDetailsDialog } from "./PageDetailsDialog";
 import { PageTabs, type PageManagement } from "./PageTabs";
 import { deepTextOf, inlineTextIds, sectionHidden } from "./canvasTools";
 import { ShellPanel } from "./ShellPanels";
-import { sectionElements, sectionLabel, soleElementId, type BlockPreset } from "./blocks";
+import { sectionElements, sectionName, soleElementId, type BlockPreset } from "./blocks";
 import { EditorLocaleContext, editorUi, useEditorLocale } from "./editorLocale";
 import { MAX_MENU_LINKS, newLink, shellPartLabel, withShellSize, type ShellPart } from "./storeShell";
 import { stepEdit, type CanvasEdit } from "@/lib/canvasDrag";
@@ -253,7 +253,7 @@ function WebsiteEditor() {
   // What Delete, Ctrl/⌘+C and Ctrl/⌘+D act on: the element the merchant picked, else the section.
   const keyElementId = elementId !== autoElementId ? elementId : null;
   const labels = useMemo(
-    () => Object.fromEntries(sections.map((s) => [s.id, sectionLabel(s, locale)])),
+    () => Object.fromEntries(sections.map((s) => [s.id, sectionName(s, locale)])),
     [sections, locale]
   );
   const tree = useMemo(() => ({ ...treeMeta, sections }), [treeMeta, sections]);
@@ -284,6 +284,8 @@ function WebsiteEditor() {
   /** Selecting from the editor side also brings the section into view in the preview. */
   function selectSection(sectionId: string, { scroll, reveal = true }: { scroll: boolean; reveal?: boolean }) {
     setSelectedSectionId(sectionId);
+    // One of the store's own pages may be showing: a section of this page brings this page back.
+    setStoreView(null);
     setFocusItem(null);
     // A section holding one element opens that element at once: no second click to reach its settings.
     const sole = soleElementId(sections.find((s) => s.id === sectionId));
@@ -298,6 +300,7 @@ function WebsiteEditor() {
   /** A click on an element of the selected section — in the preview, or in the section list. */
   function selectElement(target: { sectionId: string; elementId: string; item?: string }) {
     setSelectedSectionId(target.sectionId);
+    setStoreView(null);
     pickElement(target.elementId);
     const [list, at] = target.item ? target.item.split(".") : [];
     setFocusItem((prev) =>
@@ -671,6 +674,7 @@ function WebsiteEditor() {
       selectedShell={selectedShell}
       onSelectShell={(part) => selectShell(part, { scroll: true })}
       announcementOn={announcementOn}
+      pageTitle={xsEditor && storeView ? page?.title : undefined}
     />
   );
 
@@ -877,6 +881,7 @@ function WebsiteEditor() {
               ) : (
                 <EditorCanvas
                   storePath={shownStoreView}
+                  pageKey={doc.seededPageId}
                   templateTools={xsEditor}
                   onPickLogo={(part) =>
                     // A click on the picked header's or footer's logo: the media library, then the store's logo
@@ -914,10 +919,13 @@ function WebsiteEditor() {
                   scrollRequest={scrollRequest}
                   shellScrollRequest={shellScrollRequest}
                   onSelectSection={(id) => {
+                    // A store page's own bands are not sections of this page.
+                    if (shownStoreView) return;
                     selectSection(id, { scroll: false });
                     holdInspector();
                   }}
                   onSelectElement={(target) => {
+                    if (shownStoreView) return;
                     selectElement(target);
                     holdInspector();
                   }}
@@ -1125,7 +1133,7 @@ function WebsiteEditor() {
       <ConfirmDialog
         open={pendingDelete !== null}
         title={ui.deleteSectionTitle}
-        description={pendingDelete ? ui.deleteSectionBody(sectionLabel(pendingDelete, locale)) : undefined}
+        description={pendingDelete ? ui.deleteSectionBody(sectionName(pendingDelete, locale)) : undefined}
         confirmLabel={ui.deleteSection}
         destructive
         onCancel={() => setPendingDelete(null)}

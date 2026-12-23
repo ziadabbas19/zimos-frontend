@@ -57,17 +57,28 @@ export function LinkPlaceSelect({ href, onPick }: { href: string; onPick: (href:
 export const isCollectionSlugKey = (key: string, kind: string) => key === "collection" && kind === "text";
 
 /** A product band's collection, by name; stores the slug. */
-export function CollectionSlugField({ label, value, onChange }: { label: string; value: string; onChange: (slug: string) => void }) {
+export function CollectionSlugField({
+  label,
+  value,
+  onChange,
+  standIn = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (slug: string) => void;
+  /** The band shows the products on offer, and this collection only when none runs: a missing one hides nothing yet. */
+  standIn?: boolean;
+}) {
   const t = inspectorUi(useEditorLocale());
   const { collections, empty, ready } = useCollections();
   // A template's collection the store does not have: kept, and said.
   const known = !value || collections.some((c) => c.slug === value || c.id === value);
   return (
-    <Field label={label} notice={ready && !known ? t.placeMissing : undefined}>
+    <Field label={label} notice={ready && !known && !standIn ? t.placeMissing : undefined}>
       {({ id }) => (
         <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
           <option value="">{t.placeNewest}</option>
-          {!known && <option value={value}>{value}</option>}
+          {!known && <option value={value}>{ready ? t.placeGone(value) : value}</option>}
           {collections.map((c) => (
             <option key={c.id} value={c.id === value ? c.id : c.slug}>
               {empty.has(c.id) ? t.placeEmpty(c.name) : c.name}

@@ -34,7 +34,7 @@ import {
   sectionColumnCount,
   sectionElements,
   sectionIcon,
-  sectionLabel,
+  sectionName as nameOfSection,
   sectionSetting,
   setColumnSetting,
   setElementProp,
@@ -439,7 +439,7 @@ export function SectionInspector({
   };
 
   // --- header ----------------------------------------------------------------
-  const sectionName = sectionLabel(section, locale);
+  const sectionName = nameOfSection(section, locale);
   const activeSpec = active ? ELEMENT_SPECS[active.type] : null;
   const activeName = active && activeSpec ? elementName(active.type, activeSpec.label, locale) : "";
   const position = active ? elementPosition(section, active.id) : null;
@@ -726,7 +726,7 @@ export function SectionInspector({
                 )}
               </button>
             ) : null}
-            <h2 className="break-words font-display text-sm leading-5 font-semibold text-ink">{active ? activeName : sectionName}</h2>
+            <h2 className="break-words font-display text-sm leading-5 font-semibold text-ink">{active && !alone ? activeName : sectionName}</h2>
             {!active && elements.length !== 1 && <p className="break-words text-sm leading-5 text-ink-soft">{ui.elementCount(elements.length)}</p>}
           </div>
           {menu}
