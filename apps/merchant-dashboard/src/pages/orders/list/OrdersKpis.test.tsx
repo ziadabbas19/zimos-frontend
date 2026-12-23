@@ -11,6 +11,12 @@ describe("deliveryRate", () => {
     expect(deliveryRate(pipeline({ delivered: 600, returned: 84, cancelled: 80, shipped: 39 }))).toBeCloseTo(600 / 684);
   });
 
+  it("counts a parcel that could not be delivered as an end too, as the reports do", () => {
+    const failed = pipeline({ delivered: 3, delivery_failed: 1 });
+    expect(deliveryRate(failed)).toBeCloseTo(0.75);
+    expect(kpiLines(failed)).toMatchObject({ open: 0, ended: 4 });
+  });
+
   it("has no rate while no order has reached either end", () => {
     expect(deliveryRate(pipeline({ pending_confirmation: 5 }))).toBeNull();
   });

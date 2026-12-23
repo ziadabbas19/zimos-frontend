@@ -28,14 +28,17 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-/** Delivered out of delivered and returned; null while there is neither. */
+/** The parcels that ended, as the reports count them: arrived, came back, or could not be delivered. */
+const ENDED_STAGES = ["delivered", "returned", "delivery_failed"] as const;
+
+/** Delivered out of the parcels that ended; null while there is none. */
 export function deliveryRate(pipeline: OrderPipeline): number | null {
   const delivered = pipeline.stages.delivered ?? 0;
-  const ended = delivered + (pipeline.stages.returned ?? 0);
+  const ended = sum(pipeline, ENDED_STAGES);
   return ended > 0 ? delivered / ended : null;
 }
 
-const OPEN_STAGES = ["awaiting_payment", "pending_confirmation", "needs_follow_up", "ready_to_ship", "shipped", "out_for_delivery", "delivery_failed"] as const;
+const OPEN_STAGES = ["awaiting_payment", "pending_confirmation", "needs_follow_up", "ready_to_ship", "shipped", "out_for_delivery"] as const;
 const CONFIRMED_STAGES = ["ready_to_ship", "shipped", "out_for_delivery", "delivery_failed", "delivered", "returned"] as const;
 const sum = (pipeline: OrderPipeline, stages: readonly (keyof OrderPipeline["stages"])[]) => stages.reduce((n, s) => n + (pipeline.stages[s] ?? 0), 0);
 
@@ -46,15 +49,15 @@ const sum = (pipeline: OrderPipeline, stages: readonly (keyof OrderPipeline["sta
  */
 export function kpiLines(pipeline: OrderPipeline) {
   const delivered = pipeline.stages.delivered ?? 0;
-  const returned = pipeline.stages.returned ?? 0;
+  const ended = sum(pipeline, ENDED_STAGES);
   const confirmed = sum(pipeline, CONFIRMED_STAGES);
   const decided = confirmed + (pipeline.stages.cancelled ?? 0);
   return {
     open: sum(pipeline, OPEN_STAGES),
     confirmRate: decided > 0 ? confirmed / decided : null,
     delivered,
-    ended: delivered + returned,
-    returnedShare: delivered + returned > 0 ? returned / (delivered + returned) : null,
+    ended,
+    returnedShare: ended > 0 ? (pipeline.stages.returned ?? 0) / ended : null,
   };
 }
 
