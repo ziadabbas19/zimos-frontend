@@ -33,6 +33,15 @@ describe("the products' row with fewer tabs", () => {
   });
 });
 
+describe("the Store editor's row", () => {
+  it("has Collections beside the editor, not in the products' row", () => {
+    renderWithProviders(<DashboardLayout />, { route: "/catalog/collections" });
+    const row = screen.getByRole("navigation", { name: "Store editor: pages" });
+    expect(within(row).getAllByRole("link").map((tab) => tab.getAttribute("href")).slice(0, 2)).toEqual(["/website", "/catalog/collections"]);
+    expect(within(row).getByRole("link", { current: "page" })).toHaveAttribute("href", "/catalog/collections");
+  });
+});
+
 describe("the Settings row", () => {
   it("has Store settings beside Payments, and stays while one of its sections is open", () => {
     renderWithProviders(<DashboardLayout />, { route: "/store-settings/seo" });

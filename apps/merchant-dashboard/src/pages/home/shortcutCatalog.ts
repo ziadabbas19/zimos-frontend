@@ -42,6 +42,7 @@ export type ShortcutId =
   | "automations"
   | "ai_studio"
   | "website"
+  | "collections"
   | "blog"
   | "funnels"
   | "shoppable_images"
@@ -148,6 +149,7 @@ const PAGES: PageDef[] = [
   { id: "automations", nav: "automations" },
   { id: "ai_studio", nav: "ai" },
   { id: "website", nav: "website" },
+  { id: "collections", nav: "collections" },
   { id: "blog", nav: "blog" },
   { id: "funnels", nav: "funnels" },
   { id: "shoppable_images", nav: "shoppableImages" },

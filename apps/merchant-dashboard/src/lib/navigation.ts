@@ -21,6 +21,7 @@ import {
   History,
   Images,
   House,
+  Boxes,
   LineChart,
   LifeBuoy,
   Lightbulb,
@@ -136,6 +137,7 @@ export type NavKey =
   | "shoppableImages"
   | "courses"
   | "storeSettings"
+  | "collections"
   | "activity";
 
 /** Group headings. Separate from NavKey so a group and an item may share a name. */
@@ -215,6 +217,8 @@ export const NAV_GROUPS: NavGroup[] = [
     labelKey: "store",
     items: [
       { key: "website", to: "/website", icon: LayoutTemplate, requires: ["website.edit"] },
+      // How the store groups its products: part of how it looks, so beside its editor. Its address stays under /catalog.
+      { key: "collections", to: "/catalog/collections", under: "/website", icon: Boxes, requires: ["products.manage"] },
       // The store blog only while the feature is switched on (lib/features).
       ...(BLOG_ENABLED ? [{ key: "blog" as const, to: "/blog", under: "/website", icon: Newspaper, requires: ["website.edit"] as Permission[] }] : []),
       { key: "funnels", to: "/funnels", icon: Route, requires: ["funnels.manage"] },
@@ -415,6 +419,7 @@ export const NAV_LABELS = {
     shoppableImages: "Shoppable images",
     courses: "Courses",
     storeSettings: "Store settings",
+    collections: "Collections",
   },
   ar: {
     overview: "الرئيسية",
@@ -470,6 +475,7 @@ export const NAV_LABELS = {
     shoppableImages: "الصور التفاعلية",
     courses: "الكورسات",
     storeSettings: "إعدادات المتجر",
+    collections: "المجموعات",
   },
 } satisfies Messages<NavKey>;
 
