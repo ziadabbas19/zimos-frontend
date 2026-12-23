@@ -24,6 +24,8 @@ import { SectionTabs } from "@/components/shell/SectionTabs";
 import { SidebarNav } from "@/components/shell/SidebarNav";
 import { useScrollRestoration } from "@/lib/scrollRestore";
 import { storeTabIconOf } from "@/lib/storeIcon";
+import { HELP_CHAT_ENABLED } from "@/lib/features";
+import { HelpChat } from "@/components/help/HelpChat";
 
 const STRINGS = {
   en: {
@@ -234,6 +236,8 @@ export function DashboardLayout() {
           <OverlayRoot />
         </main>
       </div>
+      {/* The help assistant: its button in the corner, its conversation on the side (off unless VITE_HELP_CHAT_ENABLED). */}
+      {HELP_CHAT_ENABLED && <HelpChat />}
       <MobileTabBar onMore={openMobile} moreOpen={mobileOpen} editor={dockEditor} onEditorOpenChange={setDockEditorOpen} />
     </div>
   );
