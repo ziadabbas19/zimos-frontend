@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
-import { IconChecklist, IconError, IconSuccess } from "@/components/icons";
+import { IconCopy, IconChecklist, IconError, IconSuccess } from "@/components/icons";
+import { BrandMark } from "@/components/BrandMark";
 import { Button, Input, cn } from "@store-builder/ui";
 import {
   FEED_CHANNELS,
@@ -262,7 +263,7 @@ export function ProductFeedPage() {
                 <SettingsRow
                   key={channel}
                   stacked
-                  label={t[`channel_${channel}`]}
+                  label={<BrandMark code={channel} label={t[`channel_${channel}`]} className="size-6" />}
                   htmlFor={`${ids}-link-${channel}`}
                   control={
                     <div className="flex flex-wrap gap-2">
@@ -274,8 +275,9 @@ export function ProductFeedPage() {
                         onFocus={(e) => e.target.select()}
                         className={cn(TOUCH_FIELD, "min-w-0 flex-1")}
                       />
-                      <Button type="button" variant="outline" className="min-h-11 shrink-0" disabled={!state.feed.enabled} onClick={() => void copy(state.links[channel].xml)}>
-                        {t.copyXml}
+                      <Button type="button" variant="outline" className="min-h-11 shrink-0" aria-label={t.copyXml} title={t.copyXml} disabled={!state.feed.enabled} onClick={() => void copy(state.links[channel].xml)}>
+                        <IconCopy aria-hidden />
+                        XML
                       </Button>
                       <Button type="button" variant="ghost" className="min-h-11 shrink-0" disabled={!state.feed.enabled} onClick={() => void copy(state.links[channel].csv)}>
                         {t.copyCsv}

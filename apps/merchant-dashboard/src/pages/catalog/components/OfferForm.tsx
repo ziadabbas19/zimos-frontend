@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import type {
   CreateOfferPayload,
@@ -278,15 +280,11 @@ export function OfferForm({ productId, variants, offer, onDone, onCancel }: Prop
               aria-label={t.quantity}
             />
             {lines.length > 1 && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
+              <IconButton
+                icon={IconDelete}
+                label={t.remove}
                 className="text-danger hover:bg-danger-soft"
-                onClick={() => setLines((prev) => prev.filter((_, idx) => idx !== i))}
-              >
-                {t.remove}
-              </Button>
+                onClick={() => setLines((prev) => prev.filter((_, idx) => idx !== i))} />
             )}
           </div>
         ))}

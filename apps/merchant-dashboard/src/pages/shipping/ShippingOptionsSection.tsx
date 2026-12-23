@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
   shippingOptionsGet,
@@ -160,9 +162,7 @@ export function ShippingOptionsSection({ currency = "EGP" }: { currency?: string
                     </label>
                   </div>
                   <div className="mt-2 text-end">
-                    <Button type="button" size="sm" variant="ghost" className="min-h-11 text-danger" onClick={() => setExtra((list) => list.filter((_, j) => j !== i))}>
-                      {t.remove}
-                    </Button>
+                    <IconButton icon={IconDelete} label={t.remove} className="text-danger" onClick={() => setExtra((list) => list.filter((_, j) => j !== i))} />
                   </div>
                 </fieldset>
               ))}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { IconButton } from "@/components/IconButton";
 import { Button, Label } from "@store-builder/ui";
 import { IconDelete, IconVideo, IconWarning } from "@/components/icons";
 import { MediaPicker } from "@/components/MediaPicker";
@@ -101,10 +102,7 @@ export function VideoField({
               {value ? t.change : t.choose}
             </Button>
             {value && (
-              <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}>
-                <IconDelete className="size-4" aria-hidden />
-                {t.remove}
-              </Button>
+              <IconButton icon={IconDelete} label={t.remove} onClick={() => onChange(null)} />
             )}
           </div>
           {hint && <p className="text-sm leading-5 text-ink-soft">{hint}</p>}

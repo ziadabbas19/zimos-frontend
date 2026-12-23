@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { Trash2, Upload } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { BrandMark } from "@/components/BrandMark";
+import { IconDelete } from "@/components/icons";
+import { Upload } from "lucide-react";
 import { Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import { VIDEO_EMBED_MIME, type ProductMedia } from "@store-builder/api-client";
 import { parseVideoSource, videoPage } from "@store-builder/api-client/video-embed";
@@ -144,9 +147,7 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
                 ) : (
                   <video src={v.url} controls preload="metadata" className="aspect-video w-full rounded-[0.5rem] border border-line bg-black" />
                 )}
-                <Button size="sm" variant="ghost" className="text-danger hover:bg-danger-soft" disabled={busy} onClick={() => void remove(i)}>
-                  <Trash2 className="size-4" aria-hidden /> {t.remove}
-                </Button>
+                <IconButton icon={IconDelete} label={t.remove} className="text-danger hover:bg-danger-soft" disabled={busy} onClick={() => void remove(i)} />
               </li>
             ))}
           </ul>
@@ -198,7 +199,7 @@ function LinkedVideo({ media, disabled, onCover }: { media: ProductMedia; disabl
   return (
     <div className="space-y-2">
       <div className="flex aspect-video w-full items-center justify-center overflow-hidden rounded-[0.5rem] border border-line bg-paper text-sm text-ink-soft">
-        {media.posterUrl ? <img src={media.posterUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" /> : fmt(t.linked, { site })}
+        {media.posterUrl ? <img src={media.posterUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" /> : <BrandMark code={video.ok ? video.provider : ""} label={fmt(t.linked, { site })} className="size-10" />}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" size="sm" variant="outline" className="min-h-11" disabled={disabled} onClick={onCover}>

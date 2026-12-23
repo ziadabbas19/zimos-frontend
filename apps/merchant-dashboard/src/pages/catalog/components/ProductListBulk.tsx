@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconCopy } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@store-builder/ui";
 import {
@@ -286,8 +288,6 @@ export function DuplicateProductButton({ product }: { product: Product }) {
   }
 
   return (
-    <Button size="sm" variant="ghost" disabled={busy} onClick={() => void duplicate()}>
-      {busy ? t.duplicating : t.duplicate}
-    </Button>
+    <IconButton icon={IconCopy} label={busy ? t.duplicating : t.duplicate} busy={busy} disabled={busy} onClick={() => void duplicate()} />
   );
 }

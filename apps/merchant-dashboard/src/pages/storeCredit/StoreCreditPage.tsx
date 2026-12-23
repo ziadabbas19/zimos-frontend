@@ -160,7 +160,7 @@ export function StoreCreditPage() {
               title={<bdi data-vt-part="title">{name}</bdi>}
               amount={balance}
               meta={contact ? <bdi dir="ltr">{contact}</bdi> : undefined}
-              action={number ? <ContactActions phone={number} name={c.fullName} variant="icon" /> : undefined}
+              action={number ? <ContactActions phone={number} name={c.fullName} /> : undefined}
               onOpen={onPeek}
               openLabel={peekLabel}
               aria-haspopup="dialog"
@@ -191,7 +191,7 @@ export function StoreCreditPage() {
           )}
         </div>
         <div className="text-end text-[15px] font-semibold whitespace-nowrap text-ink tabular-nums">{balance}</div>
-        <div className="flex min-w-20 items-center justify-end">{number && <ContactActions phone={number} name={c.fullName} variant="icon" />}</div>
+        <div className="flex min-w-20 items-center justify-end">{number && <ContactActions phone={number} name={c.fullName} />}</div>
       </DeskRow>
     );
   });

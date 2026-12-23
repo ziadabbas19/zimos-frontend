@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { IconButton } from "@/components/IconButton";
 import { Link, useLocation } from "react-router-dom";
 import type { Order } from "@store-builder/api-client";
 import { Alert, Button } from "@store-builder/ui";
@@ -302,10 +303,7 @@ export function OrdersListPage() {
         title={t.emptyAllTitle}
         description={t.emptyUnknownBody}
         action={
-          <Button variant="outline" className={pill} onClick={data.reload}>
-            <IconRefresh className="size-4" aria-hidden />
-            {t.refresh}
-          </Button>
+          <IconButton icon={IconRefresh} label={t.refresh} variant="outline" className="size-11 rounded-full" onClick={data.reload} />
         }
       />
     );

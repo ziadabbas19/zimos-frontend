@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconEdit } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
   courierCreate,
@@ -153,9 +155,7 @@ export function CouriersSection() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditing({ id: c.id, name: c.name, phone: c.phone ?? "" })}>
-            {t.edit}
-          </Button>
+          <IconButton icon={IconEdit} label={t.edit} variant="outline" disabled={busy} onClick={() => setEditing({ id: c.id, name: c.name, phone: c.phone ?? "" })} />
           <Button
             size="sm"
             variant="outline"
@@ -164,9 +164,7 @@ export function CouriersSection() {
           >
             {c.active ? t.switchOff : t.switchOn}
           </Button>
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => run(async () => (await courierDelete(apiClient, workspaceId, c.id), t.removed))}>
-            {t.remove}
-          </Button>
+          <IconButton icon={IconDelete} label={t.remove} variant="outline" disabled={busy} onClick={() => run(async () => (await courierDelete(apiClient, workspaceId, c.id), t.removed))} />
         </div>
       </li>
     );

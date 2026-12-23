@@ -1,8 +1,9 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Copy, MessageCircle, RefreshCw } from "lucide-react";
+import { Copy, RefreshCw } from "lucide-react";
 import { Alert, Button, Card, cn, ZLoader } from "@store-builder/ui";
 import type { WhatsappIntegrationConnected } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { BrandMark } from "@/components/BrandMark";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { ApiError, getErrorMessage, getFieldErrors } from "@/lib/errors";
@@ -180,8 +181,8 @@ export function WhatsappSection() {
     <Card id="whatsapp" className="gap-0 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-            <MessageCircle className="size-5" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-paper-sunken">
+            <BrandMark code="whatsapp" className="size-6" />
           </div>
           <div className="flex min-w-0 items-center gap-1.5">
             <h2 className="text-sm font-semibold text-ink">{t.waTitle}</h2>

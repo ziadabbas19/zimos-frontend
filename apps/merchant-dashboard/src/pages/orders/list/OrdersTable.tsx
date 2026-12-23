@@ -382,7 +382,7 @@ function OrderTableRow({
 
         <td className="w-px px-3">
           {/* One tap to call or message. A masked number offers neither: there is nothing to dial. */}
-          {phone && <ContactActions phone={phone} name={order.contactSnapshot?.fullName} variant="icon" className="justify-end" />}
+          {phone && <ContactActions phone={phone} name={order.contactSnapshot?.fullName} className="justify-end" />}
         </td>
       </tr>
     </ContextMenu>

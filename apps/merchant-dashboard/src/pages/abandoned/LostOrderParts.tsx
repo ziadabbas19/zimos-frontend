@@ -11,7 +11,7 @@ import { RECOVERY_TONE, isMasked, reachable, type LostOrderRowActions } from "./
 
 const STRINGS = {
   en: {
-    send: "Send WhatsApp",
+    sendWord: "Send",
     sendTo: "Send the store's recovery message to {name} on WhatsApp",
     sending: "Sending…",
     reveal: "Show number",
@@ -24,7 +24,7 @@ const STRINGS = {
     openOrder: "Open order {order}",
   },
   ar: {
-    send: "إرسال واتساب",
+    sendWord: "إرسال",
     sendTo: "إرسال رسالة الاسترجاع الخاصة بالمتجر إلى {name} عبر واتساب",
     sending: "جارٍ الإرسال…",
     reveal: "إظهار الرقم",
@@ -185,7 +185,7 @@ export function LostOrderAction({ session, actions }: { session: LostOrder; acti
         ) : (
           <IconWhatsApp className="size-4" aria-hidden />
         )}
-        <span aria-hidden>{t.send}</span>
+        <span aria-hidden>{t.sendWord}</span>
         {busy && <span className="sr-only">{t.sending}</span>}
       </button>
     );

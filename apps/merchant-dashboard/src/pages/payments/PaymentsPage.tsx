@@ -7,6 +7,7 @@ import {
   type PaymentMethodEntry,
 } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
+import { providerLogo } from "@/lib/providers";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -65,6 +66,7 @@ const STRINGS = {
     setupTitle: "How to connect {name}",
     helpLinks: "Help",
     connect: "Connect {name}",
+    connectWord: "Connect",
     credentialsTitle: "Keys",
     credentialsHint: "Stored encrypted and never shown again.",
     methodsTitle: "Payment methods",
@@ -134,6 +136,7 @@ const STRINGS = {
     setupTitle: "طريقة ربط {name}",
     helpLinks: "مساعدة",
     connect: "ربط {name}",
+    connectWord: "ربط",
     credentialsTitle: "المفاتيح",
     credentialsHint: "تُحفظ مشفّرة ولا تظهر مرة أخرى.",
     methodsTitle: "طرق الدفع",
@@ -410,7 +413,7 @@ function GatewayCard({
           <ProviderLogo code={gateway.code} name={name} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-medium text-ink">{name}</h3>
+              <h3 className={providerLogo(gateway.code) ? "sr-only" : "text-base font-medium text-ink"}>{name}</h3>
               {!connection ? (
                 <StatusBadge value="not_connected" tone="neutral" text={t.notConnected} />
               ) : connection.status === "invalid" ? (
@@ -434,8 +437,8 @@ function GatewayCard({
           </div>
         </div>
         {canManage && mode === "view" && !connection && (
-          <Button className="min-h-11" onClick={() => openForm("connect")}>
-            {fmt(t.connect, { name })}
+          <Button className="min-h-11" aria-label={fmt(t.connect, { name })} onClick={() => openForm("connect")}>
+            {t.connectWord}
           </Button>
         )}
       </div>

@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconEdit } from "@/components/icons";
 import { Link } from "react-router-dom";
-import { Ban, MapPin, Pencil, UserRound } from "lucide-react";
+import { Ban, MapPin, UserRound } from "lucide-react";
 import { Button } from "@store-builder/ui";
 import { ordersUpdateContact, protectionAddBlocked, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -89,10 +91,7 @@ export function OrderContactTools({ order, onChanged }: { order: Order; onChange
         </Link>
       )}
       {onChanged && (
-        <Button variant="outline" size="sm" className="min-h-11 gap-1.5" onClick={() => setEditing(true)}>
-          <Pencil className="size-4" aria-hidden />
-          {t.edit}
-        </Button>
+        <IconButton icon={IconEdit} label={t.edit} variant="outline" onClick={() => setEditing(true)} />
       )}
       {phone && (
         <Button variant="outline" size="sm" className="min-h-11 gap-1.5 text-danger" onClick={() => setBlocking(true)}>

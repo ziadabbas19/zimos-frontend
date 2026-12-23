@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconEdit } from "@/components/icons";
 import { reportsBoardSetTargets, type ReportsBoardTargetMetric, type ReportsBoardTargets } from "@store-builder/api-client";
 import { Button, Card, cn } from "@store-builder/ui";
 import { HelpMark } from "@/components/HelpMark";
@@ -64,9 +66,7 @@ export function TargetsCard({ targets, onEdit }: { targets: ReportsBoardTargets;
           <HelpMark>{fmt(t.ahead, { day: formatCount(targets.day), days: formatCount(targets.days) })}</HelpMark>
         </div>
         {onEdit && (
-          <Button variant="ghost" size="sm" onClick={onEdit}>
-            {t.edit}
-          </Button>
+          <IconButton icon={IconEdit} label={t.edit} onClick={onEdit} />
         )}
       </div>
       <ul className="mt-3 grid gap-x-8 gap-y-4 sm:grid-cols-2">

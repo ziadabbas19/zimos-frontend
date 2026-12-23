@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, Download } from "lucide-react";
-import { Button, cn } from "@store-builder/ui";
+import { IconButton } from "@/components/IconButton";
+import { IconDownload } from "@/components/icons";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { cn } from "@store-builder/ui";
 import type { ReportsExportName, ReportsFunnelStep } from "@store-builder/api-client";
 import { reportsExportCsv } from "@store-builder/api-client";
 import { Sparkline } from "@/components/charts";
@@ -50,10 +52,7 @@ export function ExportButton({
     }
   }
   return (
-    <Button variant="outline" size="sm" onClick={download}>
-      <Download className="size-4" aria-hidden />
-      {t.export}
-    </Button>
+    <IconButton icon={IconDownload} label={t.export} variant="outline" onClick={download} />
   );
 }
 

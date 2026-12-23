@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bot, Check, ListChecks, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconEdit } from "@/components/icons";
+import { Bot, Check, ListChecks, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Alert, Button, Card, Input, cn } from "@store-builder/ui";
 import {
   automationFlowsDelete,
@@ -421,10 +423,7 @@ export function AutomationsPage() {
                       {rule.stats.lastRunAt ? fmt(t.lastRun, { date: formatDateTime(rule.stats.lastRunAt) }) : t.never}
                     </p>
                     <div className="flex items-center gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => setEditing(rule)}>
-                        <Pencil className="size-4" />
-                        {t.edit}
-                      </Button>
+                      <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(rule)} />
                       <Button size="icon-sm" variant="ghost" onClick={() => setToDelete(rule)} aria-label={`${t.delete} ${rule.name}`}>
                         <Trash2 className="size-4" />
                       </Button>

@@ -49,6 +49,19 @@ describe("connecting an assistant", () => {
     expect(screen.getByRole("heading", { name: "Connected" })).toBeInTheDocument();
   });
 
+  it("shows the assistant's logo by the address it goes back to, never by the name it gives itself", async () => {
+    fakeBackend({ [CLIENT]: claude });
+    const real = render();
+    await screen.findByRole("heading", { name: "Connect Claude to your store" });
+    expect(real.container.querySelector('[data-slot="auth-tile"] svg')).not.toBeNull();
+    real.unmount();
+
+    fakeBackend({ [CLIENT]: { client: { name: "Claude", returnsTo: "claude.ai.example.com", local: false } } });
+    const fakeOne = render();
+    await screen.findByRole("heading", { name: "Connect Claude to your store" });
+    expect(fakeOne.container.querySelector('[data-slot="auth-tile"]')).toBeNull();
+  });
+
   it("publishing brings editing with it, and goes with it", async () => {
     fakeBackend({ [CLIENT]: claude });
     const { user } = render();

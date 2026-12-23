@@ -145,7 +145,7 @@ export function FlaggedRow({ order, compact, canDecide, passing, current, onPeek
               </>
             }
             // With no decision to take, the place of the button goes to calling the customer.
-            action={decision ?? (phone ? <ContactActions phone={phone} name={order.customerName} variant="icon" /> : null)}
+            action={decision ?? (phone ? <ContactActions phone={phone} name={order.customerName} /> : null)}
             footer={flags}
             onOpen={onPeek}
             openLabel={peekLabel}
@@ -186,7 +186,7 @@ export function FlaggedRow({ order, compact, canDecide, passing, current, onPeek
       <div className="flex items-center">{status}</div>
 
       <div className="flex items-center justify-end gap-2">
-        {phone && <ContactActions phone={phone} name={order.customerName} variant="icon" />}
+        {phone && <ContactActions phone={phone} name={order.customerName} />}
         {decision}
       </div>
     </DeskRow>

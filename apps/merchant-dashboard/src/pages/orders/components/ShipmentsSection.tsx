@@ -1,4 +1,6 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconRefresh } from "@/components/icons";
 import { Link } from "react-router-dom";
 import { Alert, Button, Input, cn } from "@store-builder/ui";
 import {
@@ -658,9 +660,7 @@ function ShipmentRow({
 
         {canManage && booked && (
           <>
-            <Button variant="outline" className="min-h-11" disabled={busy !== null} onClick={sync}>
-              {busy === "sync" ? t.syncing : t.sync}
-            </Button>
+            <IconButton icon={IconRefresh} label={busy === "sync" ? t.syncing : t.sync} busy={busy === "sync"} variant="outline" disabled={busy !== null} onClick={sync} />
             {carrier?.supportsLabel !== false && (
               <Button variant="outline" className="min-h-11" disabled={busy !== null} onClick={downloadLabel}>
                 {busy === "label" ? t.labelLoading : t.label}

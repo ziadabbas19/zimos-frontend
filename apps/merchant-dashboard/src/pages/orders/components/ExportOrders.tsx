@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Download } from "lucide-react";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
 import { exportFileStartOrders, type OrderExportCatalogue, type OrderExportParams } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { IconDownload } from "@/components/icons";
+import { IconButton } from "@/components/IconButton";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
@@ -98,10 +99,7 @@ export function ExportOrders({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="outline" size={size} className={size ? "min-h-11" : undefined} onClick={() => setOpen(true)}>
-        <Download className="size-4" aria-hidden />
-        {label ?? t.open}
-      </Button>
+      <IconButton icon={IconDownload} label={label ?? t.open} variant="outline" className={size ? undefined : "size-9"} onClick={() => setOpen(true)} />
       {open && <ExportOrdersDialog filters={filters} onClose={() => setOpen(false)} />}
     </>
   );

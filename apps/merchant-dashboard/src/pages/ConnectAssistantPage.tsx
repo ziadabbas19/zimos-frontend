@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { Alert, Button, Label, ZLoader } from "@store-builder/ui";
 import { assistantsAllow, assistantsDescribeClient, type ApiKeyScope } from "@store-builder/api-client";
 import { IconLinkOff, IconVerified } from "@/components/icons";
+import { brandOf } from "@/components/brandIcons";
+import { BrandLogo } from "@/components/BrandMark";
 import { Select } from "@/components/Select";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -87,6 +89,8 @@ const SCOPES: Record<Access, ApiKeyScope[]> = {
 };
 const ORDER: Access[] = ["products", "design", "publish", "numbers", "orders"];
 
+const TRUSTED_SITES = ["claude.ai", "claude.com", "chatgpt.com"];
+
 // The roles holding api_keys.manage (the backend's SYSTEM_ROLES).
 const MANAGER_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager"]);
 
@@ -140,6 +144,9 @@ export function ConnectAssistantPage() {
   if (client.error || !client.data) return <Problem title={t.badTitle} body={t.bad} />;
 
   const { name, returnsTo, local } = client.data;
+  // By the address it goes back to, never by the name it gives itself: a logo says "this is really them".
+  const site = local ? undefined : TRUSTED_SITES.find((host) => returnsTo === host || returnsTo.endsWith(`.${host}`));
+  const known = site ? brandOf(site) : undefined;
   const scopes = ORDER.filter((key) => access[key]).flatMap((key) => SCOPES[key]);
 
   function set(key: Access, on: boolean) {
@@ -186,7 +193,7 @@ export function ConnectAssistantPage() {
 
   return (
     <AuthShell side>
-      <AuthHeading title={fmt(t.title, { name })}>{local ? t.asksLocal : fmt(t.asks, { site: returnsTo })}</AuthHeading>
+      <AuthHeading title={fmt(t.title, { name })} icon={known && <BrandLogo brand={known} />}>{local ? t.asksLocal : fmt(t.asks, { site: returnsTo })}</AuthHeading>
       <p className="mt-2 text-sm text-ink-soft">{t.notYou}</p>
 
       <div className="mt-6 space-y-5">

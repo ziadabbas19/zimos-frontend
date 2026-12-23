@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Globe, Star, Trash2 } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete } from "@/components/icons";
+import { Globe, Star } from "lucide-react";
 import { Alert, Badge, Button, Input, cn } from "@store-builder/ui";
 import {
   apiErrorCode,
@@ -538,10 +540,7 @@ export function DomainsTab() {
                         {t.makePrimary}
                       </Button>
                     )}
-                    <Button variant="ghost" size="sm" onClick={() => setRemoving(domain)}>
-                      <Trash2 className="size-4 text-danger" />
-                      {t.remove}
-                    </Button>
+                    <IconButton icon={IconDelete} label={t.remove} onClick={() => setRemoving(domain)} />
                   </div>
                 </div>
               </Section>

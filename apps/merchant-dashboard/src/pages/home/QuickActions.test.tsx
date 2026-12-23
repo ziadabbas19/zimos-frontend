@@ -144,7 +144,7 @@ describe("no new request for Home", () => {
     const calls = fakeBackend({});
     seedHomeShortcuts("ws_1", answer({ customized: true, shortcuts: ["reviews", "inbox"] }));
     renderWithProviders(<QuickActions awaiting={null} />);
-    expect(shown()).toEqual(["Reviews", "WhatsApp inbox"]);
+    expect(shown()).toEqual(["Reviews", "Messages"]);
     expect(calls).toEqual([]);
   });
 });

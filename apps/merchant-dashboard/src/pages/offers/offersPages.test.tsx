@@ -153,9 +153,9 @@ describe("the product feed page", () => {
     });
     renderWithProviders(<ProductFeedPage />, { route: "/offers/feed" });
 
-    const meta = (await screen.findByLabelText("Meta (Facebook and Instagram)")) as HTMLInputElement;
+    const meta = (await screen.findByRole("textbox", { name: "Meta (Facebook and Instagram)" })) as HTMLInputElement;
     expect(meta.value.endsWith("/feeds/ws_1/meta.xml")).toBe(true);
-    expect(screen.getByLabelText("Snapchat")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Snapchat" })).toBeInTheDocument();
     for (const button of screen.getAllByRole("button", { name: "Copy XML link" })) expect(button).toBeDisabled();
     expect(screen.getByText("Switch the feed on and save to get working links.")).toBeInTheDocument();
   });

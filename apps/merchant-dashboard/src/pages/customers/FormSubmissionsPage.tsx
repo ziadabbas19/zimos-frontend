@@ -309,7 +309,7 @@ export function FormSubmissionsPage() {
         {formatRelativeTime(submission.createdAt)}
       </time>
     );
-    const contact = submission.phone ? <ContactActions phone={`+${submission.phone}`} name={submission.fullName} variant="icon" /> : null;
+    const contact = submission.phone ? <ContactActions phone={`+${submission.phone}`} name={submission.fullName} /> : null;
 
     if (compact) {
       return (

@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
 import { IconEye, IconSend } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
@@ -265,10 +266,7 @@ function ReportsForm({
 
   const actions = (kind: ScheduledReportKind) => (
     <div className="mt-3 flex flex-wrap gap-2">
-      <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-9" onClick={() => setPreviewing(kind)}>
-        <IconEye className="size-4" aria-hidden />
-        {t.preview}
-      </Button>
+      <IconButton icon={IconEye} label={t.preview} variant="outline" onClick={() => setPreviewing(kind)} />
       <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-9" disabled={sending !== null} onClick={() => void sendNow(kind)}>
         <IconSend className="size-4 rtl:-scale-x-100" aria-hidden />
         {sending === kind ? t.sending : t.sendNow}

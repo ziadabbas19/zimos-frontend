@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Download } from "lucide-react";
-import { Button, cn } from "@store-builder/ui";
+import { IconButton } from "@/components/IconButton";
+import { IconDownload } from "@/components/icons";
+import { cn } from "@store-builder/ui";
 import type { ReportsCompare } from "@store-builder/api-client";
 import { CardSkeleton, SkeletonBar, TableSkeleton } from "@/components/DataState";
 import type { ReportPreset, ReportRange } from "@/lib/reportRange";
@@ -68,10 +69,7 @@ export function CsvButton({ load, filename, onError }: { load: () => Promise<Blo
     }
   }
   return (
-    <Button variant="outline" size="sm" onClick={download} disabled={busy} aria-busy={busy || undefined}>
-      <Download className="size-4" aria-hidden />
-      {busy ? t.exporting : t.export}
-    </Button>
+    <IconButton icon={IconDownload} label={busy ? t.exporting : t.export} busy={busy} variant="outline" onClick={download} disabled={busy} />
   );
 }
 

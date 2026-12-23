@@ -87,7 +87,7 @@ export function SettingsGroup({ title, description, footer, children, className,
 }
 
 export interface SettingsRowProps {
-  label: string;
+  label: ReactNode;
   /** A quiet line under the label. */
   hint?: string;
   /** The id of the control, so the label is its `<label>`. Without it the row is a group named by the label. */

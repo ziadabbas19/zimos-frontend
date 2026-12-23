@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { MessageCircle } from "lucide-react";
 import { Button } from "@store-builder/ui";
 import { ordersWhatsappConfirm, ordersWhatsappFallbackLink, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { brandOf } from "@/components/brandIcons";
+import { BrandLogo } from "@/components/BrandMark";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
@@ -11,6 +12,7 @@ import { useOrderErrorMessage } from "../orderErrors";
 const STRINGS = {
   en: {
     confirm: "Confirm via WhatsApp",
+    confirmWord: "Confirm",
     sending: "Sending…",
     sent: "Confirmation sent on WhatsApp. The customer's tap confirms or cancels the order.",
     opened: "WhatsApp opened with the message ready. Send it from your phone.",
@@ -18,6 +20,7 @@ const STRINGS = {
   },
   ar: {
     confirm: "تأكيد عبر واتساب",
+    confirmWord: "تأكيد",
     sending: "جارٍ الإرسال…",
     sent: "أُرسلت رسالة التأكيد على واتساب. ضغط العميل يؤكد الطلب أو يلغيه.",
     opened: "فُتح واتساب والرسالة جاهزة. أرسلها من هاتفك.",
@@ -63,9 +66,9 @@ export function WhatsappConfirmButton({ order, onChanged }: { order: Order; onCh
 
   return (
     <>
-      <Button variant="outline" size="sm" className="min-h-11 gap-1.5" onClick={send} disabled={busy}>
-        <MessageCircle className="size-4" aria-hidden />
-        {busy ? t.sending : t.confirm}
+      <Button variant="outline" size="sm" className="min-h-11 gap-1.5" aria-label={busy ? t.sending : t.confirm} title={t.confirm} onClick={send} disabled={busy}>
+        <BrandLogo brand={brandOf("whatsapp")!} />
+        {busy ? t.sending : t.confirmWord}
       </Button>
       {link && (
         <a
