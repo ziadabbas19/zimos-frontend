@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { IconCode } from "@/components/icons";
 import { BLOCK_PRESETS, ELEMENT_SPECS, createSection, newHtmlBlockId, sectionElements, type BlockPreset } from "./blocks";
-import { duplicateElement } from "./canvasTools";
+import { duplicateElement, duplicateSection } from "./canvasTools";
 
 const HTML_PRESET: BlockPreset = { key: "html", label: "HTML code", description: "", icon: IconCode, group: "basics", elements: ["html_block"] };
 
@@ -21,12 +21,26 @@ describe("html_block", () => {
     expect(Object.keys(one.props ?? {})).toEqual(["blockId"]);
   });
 
-  it("a copy names the same block", () => {
+  it("a copy names a block of its own, and the one it came from", () => {
     const section = createSection(HTML_PRESET);
     const original = sectionElements(section)[0];
     const copied = sectionElements(duplicateElement(section, original.id));
     expect(copied).toHaveLength(2);
-    expect(copied[1].props?.blockId).toBe(original.props?.blockId);
+    expect(copied[1].props?.blockId).toMatch(/^[a-z0-9]{8,24}$/);
+    expect(copied[1].props?.blockId).not.toBe(original.props?.blockId);
+    expect(copied[1].props?.copyOf).toBe(original.props?.blockId);
+    // The original is left as it was.
+    expect(copied[0].props).toEqual(original.props);
+  });
+
+  it("a copied section, a copied step's sections included, does the same, and drops the published version", () => {
+    const section = createSection(HTML_PRESET);
+    const original = sectionElements(section)[0];
+    (original.props as Record<string, unknown>).version = "0123456789abcdef";
+    const copy = sectionElements(duplicateSection(section))[0];
+    expect(copy.props?.copyOf).toBe(original.props?.blockId);
+    expect(copy.props?.blockId).not.toBe(original.props?.blockId);
+    expect(copy.props?.version).toBeUndefined();
   });
 
   it("its code is edited in one field of its own", () => {
