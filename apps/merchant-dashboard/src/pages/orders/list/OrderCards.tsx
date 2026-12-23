@@ -109,7 +109,7 @@ function OrderCard({
 
   const closed = order.stage === "delivered" || order.stage === "returned" || order.stage === "cancelled";
   const chips: ReactNode[] = [
-    ...(odds ? [<DeliveryOddsPill key="odds" odds={odds} muted={closed} />] : []),
+    ...(odds ? [<DeliveryOddsPill key="odds" odds={odds} muted={closed} compact />] : []),
     ...flags.map((flag) => <OrderFlag key={flag.id} flag={flag} />),
     ...meta.tags.map((tag) => <StatusBadge key={`tag:${tag}`} value={tag} tone="info" text={tag} />),
   ];
