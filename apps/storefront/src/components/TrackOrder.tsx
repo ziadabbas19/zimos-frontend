@@ -11,6 +11,7 @@ import { createStorefrontApiClient } from "@/lib/apiClient";
 import { useStore } from "@/lib/StoreContext";
 import { useStoreCountry } from "@/lib/storeCountry";
 import { SearchIcon } from "./Icons";
+import { ShippingPaid } from "./ShippingPaid";
 import { TrackOrderProgress } from "./TrackOrderProgress";
 import { TrackOrderNotes } from "./TrackOrderNotes";
 import { TrackOrderDownloads } from "./TrackOrderDownloads";
@@ -224,7 +225,7 @@ export function TrackOrder() {
                 )}
                 <div className="flex justify-between">
                   <dt className="text-ink-soft">{t.track.shipping}</dt>
-                  <dd className="text-ink">{money(result.shippingAmount, currency)}</dd>
+                  <dd className="text-ink"><ShippingPaid amount={result.shippingAmount} pending={result.shippingPending} currency={currency} /></dd>
                 </div>
                 <div className="flex justify-between border-t border-line pt-3 text-base font-bold text-ink">
                   <dt>{t.track.total}</dt>
