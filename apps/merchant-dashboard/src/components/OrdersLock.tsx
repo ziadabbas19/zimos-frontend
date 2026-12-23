@@ -38,12 +38,12 @@ const STRINGS = {
     coversNone: "Balance used up",
     lowTitle: "Your balance covers fewer than {count} orders. Top it up so new orders keep their customer details.",
     emptyTitle: "Your balance can't pay the next order's fee: new orders' customer details are hidden until you top up.",
-    okTitle: "Your balance pays {fee} for each order you confirm; free orders go first.",
+    okTitle: "Your balance pays {fee} for every order that comes in; free orders go first.",
     topUp: "Top up",
     renew: "Renew",
     lockedBalance: "You have {orders} worth {amount} whose customer details are hidden. Top up your balance to see them.",
     lockedSubscription: "You have {orders} worth {amount} whose customer details are hidden. Renew your subscription to see them.",
-    dueReady: "Paid online and waiting for their fee: {orders}. Your balance can pay it now.",
+    dueReady: "Waiting for their fee: {orders}. Your balance can pay it now.",
     settle: "Pay the fees and open them",
     settling: "Opening…",
     settled: "Opened: {orders}.",
@@ -64,12 +64,12 @@ const STRINGS = {
     coversNone: "نفد الرصيد",
     lowTitle: "رصيدك يكفي أقل من {count} طلبات. اشحنه حتى تظهر بيانات العملاء في الطلبات الجديدة.",
     emptyTitle: "رصيدك لا يكفي لرسم الطلب التالي: بيانات العملاء في الطلبات الجديدة مخفية حتى تشحنه.",
-    okTitle: "يُخصم {fee} من رصيدك عن كل طلب تؤكده، وتُستخدم الطلبات المجانية أولًا.",
+    okTitle: "يُخصم {fee} من رصيدك عن كل طلب يصلك، وتُستخدم الطلبات المجانية أولًا.",
     topUp: "اشحن الرصيد",
     renew: "جدّد الاشتراك",
     lockedBalance: "لديك {orders} بقيمة {amount} بيانات عملائها مخفية. اشحن رصيدك لتظهر.",
     lockedSubscription: "لديك {orders} بقيمة {amount} بيانات عملائها مخفية. جدّد اشتراكك لتظهر.",
-    dueReady: "المدفوع منها إلكترونيًا وينتظر رسومه: {orders}، ورصيدك يكفي الآن.",
+    dueReady: "ينتظر رسومه: {orders}، ورصيدك يكفي الآن.",
     settle: "ادفع الرسوم وافتحها",
     settling: "جارٍ الفتح…",
     settled: "تم فتح {orders}.",
@@ -177,7 +177,7 @@ export function BalanceWidget({ className }: { className?: string }) {
 /**
  * The banner above home, the orders list and the confirmation queue while
  * some open orders are locked: how many and what they are worth, the way to
- * open them, and — when orders paid online wait for their fee and the
+ * open them, and — when orders wait for their fee and the
  * balance can pay it now — the button that takes it.
  */
 export function LockedOrdersBanner({ className, onChanged }: { className?: string; onChanged?: () => void }) {

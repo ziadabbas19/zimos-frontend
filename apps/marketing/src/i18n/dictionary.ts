@@ -275,9 +275,8 @@ export interface Dictionary {
       perOrder: string;
       /** "{orders}" (lib/format formatOrderCount). */
       freeOrders: string;
-      /** One of the two, as the API says the fee is taken. */
-      feeAtConfirmation: string;
-      feeAtPlacement: string;
+      /** One of the three, as the API says the fee is taken (lib/plan-offer feeTiming). */
+      feeTaken: Record<"confirmation" | "arrival" | "placement", string>;
       noExpiry: string;
       topUp: string;
       cta: string;
@@ -292,8 +291,7 @@ export interface Dictionary {
         /** "{orders}", "{fee}" */
         afterFreeAnswer: string;
         whenQuestion: string;
-        whenAtConfirmation: string;
-        whenAtPlacement: string;
+        whenTaken: Record<"confirmation" | "arrival" | "placement", string>;
         expiryQuestion: string;
         expiryAnswer: string;
         chooseQuestion: string;

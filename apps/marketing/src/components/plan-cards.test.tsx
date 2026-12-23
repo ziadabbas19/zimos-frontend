@@ -25,7 +25,7 @@ const plan = (id: string, monthlyPrice = 29900): PublicPlan => ({
   features: [],
 });
 
-const PPO: PayPerOrderPlan = { id: "ppo-1", name: "الدفع لكل طلب", currency: "EGP", feePerOrder: 500, freeOrders: 10, feeChargedAt: "confirmation" };
+const PPO: PayPerOrderPlan = { id: "ppo-1", name: "الدفع لكل طلب", currency: "EGP", feePerOrder: 500, freeOrders: 10, feeChargedAt: "confirmation", feeGivenBack: false };
 const THREE = [plan("a"), plan("b", 49900), plan("c", 99900)];
 
 function renderCards(locale: "ar" | "en", payPerOrder: PayPerOrderPlan | null, plans = THREE) {
@@ -73,7 +73,12 @@ describe("the pay-per-order card", () => {
     expect(within(card("الدفع لكل طلب")).getByText(/عند تأكيد الطلب/)).toBeTruthy();
     unmount();
 
-    renderCards("ar", { ...PPO, feeChargedAt: "placement" });
+    const arrival = renderCards("ar", { ...PPO, feeChargedAt: "placement", feeGivenBack: false });
+    expect(within(card("الدفع لكل طلب")).getByText(/عن كل طلب يصل إلى متجرك، سواء تم تأكيده أم لا/)).toBeTruthy();
+    expect(card("الدفع لكل طلب").textContent).not.toMatch(/ردها/);
+    arrival.unmount();
+
+    renderCards("ar", { ...PPO, feeChargedAt: "placement", feeGivenBack: true });
     const ppo = card("الدفع لكل طلب");
     expect(within(ppo).getByText(/عند استلامه، ويتم ردها إذا تم إلغاؤه قبل الشحن/)).toBeTruthy();
     expect(ppo.textContent).not.toMatch(/عند تأكيد الطلب/);
@@ -226,7 +231,9 @@ describe("the pay-per-order words", () => {
   ])("hold no number of their own, and nothing not built (%s)", (_, dict) => {
     const texts = [
       ...Object.values(dict.pricing.payPerOrder).filter((v): v is string => typeof v === "string"),
-      ...Object.values(dict.pricing.payPerOrder.faq),
+      ...Object.values(dict.pricing.payPerOrder.feeTaken),
+      ...Object.values(dict.pricing.payPerOrder.faq).filter((v): v is string => typeof v === "string"),
+      ...Object.values(dict.pricing.payPerOrder.faq.whenTaken),
       dict.service.bodyWithPayPerOrder,
       ...dict.service.points.flatMap((p) => (p.withPayPerOrder ? [p.withPayPerOrder] : [])),
     ];

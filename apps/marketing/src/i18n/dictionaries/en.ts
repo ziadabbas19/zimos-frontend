@@ -419,8 +419,11 @@ export const en: Dictionary = {
       title: "No subscription: pay only for each order",
       perOrder: "/ order",
       freeOrders: "Your first {orders} free",
-      feeAtConfirmation: "Each order's fee is taken from your prepaid balance when the order is confirmed",
-      feeAtPlacement: "Each order's fee is taken from your prepaid balance when the order comes in, and given back if it's cancelled before shipping",
+      feeTaken: {
+        confirmation: "Each order's fee is taken from your prepaid balance when the order is confirmed",
+        arrival: "The fee is taken from your prepaid balance for every order that comes in, confirmed or not",
+        placement: "Each order's fee is taken from your prepaid balance when the order comes in, and given back if it's cancelled before shipping",
+      },
       noExpiry: "Your balance never expires",
       topUp: "Top up your balance from your dashboard at any time",
       cta: "Get started",
@@ -433,9 +436,13 @@ export const en: Dictionary = {
         afterFreeQuestion: "What happens after the free orders?",
         afterFreeAnswer: "After your first {orders}, {fee} is taken from your prepaid balance for each order. Top up your balance from your dashboard at any time.",
         whenQuestion: "When is an order's fee taken?",
-        whenAtConfirmation:
-          "When the order is confirmed, or when its payment arrives if the customer paid online — not when it comes in. An order cancelled before it's confirmed costs nothing; once it's confirmed, the fee isn't given back if the order is cancelled or returned.",
-        whenAtPlacement: "When the order comes in. If it's cancelled or rejected before it ships, the fee goes back to your balance.",
+        whenTaken: {
+          confirmation:
+            "When the order is confirmed, or when its payment arrives if the customer paid online — not when it comes in. An order cancelled before it's confirmed costs nothing; once it's confirmed, the fee isn't given back if the order is cancelled or returned.",
+          arrival:
+            "When the order comes in, whether you confirm it or not. If the customer pays online, it's taken when the payment arrives. It isn't given back if the order is rejected, cancelled or returned.",
+          placement: "When the order comes in. If it's cancelled or rejected before it ships, the fee goes back to your balance.",
+        },
         expiryQuestion: "Does my balance expire?",
         expiryAnswer: "No. Your balance never expires and doesn't shrink over time.",
         chooseQuestion: "How do I choose pay per order?",
