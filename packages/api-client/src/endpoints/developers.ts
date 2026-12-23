@@ -45,7 +45,11 @@ export type ApiKeyScope =
   | "shipping_areas:read"
   | "shipping_areas:write"
   | "webhooks:write"
-  | "analytics:read";
+  | "analytics:read"
+  // An AI assistant's key, and what only one of those does (endpoints/assistants.ts).
+  | "mcp"
+  | "store:edit"
+  | "store:publish";
 
 export interface ApiKeyDto {
   id: string;

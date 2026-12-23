@@ -99,6 +99,12 @@ export const WEBHOOK_HEADERS_ENABLED = import.meta.env.VITE_WEBHOOK_HEADERS_ENAB
 export const PUBLIC_API_ACK_ENABLED = import.meta.env.VITE_PUBLIC_API_ACK_ENABLED === "true";
 
 /**
+ * AI assistants connected to the store (Settings → Developers, and the page
+ * they send the merchant to). Turn on with the API's MCP_ENABLED.
+ */
+export const MCP_ENABLED = import.meta.env.VITE_MCP_ENABLED === "true";
+
+/**
  * Each menu choice's code in the merchant's till, sent with the order's
  * options to integrations. Turn on with the API's ORDER_PAYLOAD_OPTIONS_ENABLED.
  */

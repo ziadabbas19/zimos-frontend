@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/Toast";
 import { AppearanceSync } from "@/components/AppearanceSync";
 import { SiteTheme } from "@/components/SiteTheme";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
+import { KeepAssistantLink } from "@/routes/KeepAssistantLink";
 import { RequireWorkspace } from "@/routes/RequireWorkspace";
 import { LazyRoute } from "@/routes/LazyRoute";
 import { loadDashboardLayout, loadEditorLayout } from "@/routes/prefetch";
@@ -33,7 +34,9 @@ import {
   STORE_REPORTS_ENABLED,
   VIP_TIERS_ENABLED,
   VISITORS_ENABLED,
+  MCP_ENABLED,
 } from "@/lib/features";
+import { CONNECT_ASSISTANT_PATH } from "@/lib/pendingAssistant";
 import { REWARDS_HOME } from "@/pages/loyalty/RewardsTabs";
 import { GoLiveDialog } from "@/components/GoLiveDialog";
 import { ConfirmEmailDialog } from "@/components/ConfirmEmailDialog";
@@ -52,6 +55,7 @@ const ChoosePlanPage = lazy(() => import("@/pages/ChoosePlanPage").then((m) => (
 const ForgotPasswordPage = lazy(() => import("@/pages/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage })));
 const VerifyEmailPage = lazy(() => import("@/pages/VerifyEmailPage").then((m) => ({ default: m.VerifyEmailPage })));
+const ConnectAssistantPage = lazy(() => import("@/pages/ConnectAssistantPage").then((m) => ({ default: m.ConnectAssistantPage })));
 const InviteAcceptPage = lazy(() => import("@/pages/InviteAcceptPage").then((m) => ({ default: m.InviteAcceptPage })));
 const WorkspacePickerPage = lazy(() => import("@/pages/WorkspacePickerPage").then((m) => ({ default: m.WorkspacePickerPage })));
 const DashboardLayout = lazy(() => loadDashboardLayout().then((m) => ({ default: m.DashboardLayout })));
@@ -202,6 +206,15 @@ export default function App() {
                 <Route path="/verify-email" element={<LazyRoute screen><VerifyEmailPage /></LazyRoute>} />
                 {/* The link in a team invite email; read signed out, accepted signed in. */}
                 <Route path="/invites" element={<LazyRoute screen><InviteAcceptPage /></LazyRoute>} />
+
+                {/* Where Claude or ChatGPT sends the merchant to be let into a store. */}
+                {MCP_ENABLED && (
+                  <Route element={<KeepAssistantLink />}>
+                    <Route element={<ProtectedRoute />}>
+                      <Route path={CONNECT_ASSISTANT_PATH} element={<LazyRoute screen><ConnectAssistantPage /></LazyRoute>} />
+                    </Route>
+                  </Route>
+                )}
 
                 <Route element={<ProtectedRoute />}>
                   <Route path="/choose-username" element={<LazyRoute screen><ChooseUsernamePage /></LazyRoute>} />

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { afterSignInPath, clearPendingInvite, invitePath, isInviteToken, readPendingInvite, rememberPendingInvite } from "./pendingInvite";
+import { clearPendingAssistant, rememberPendingAssistant } from "./pendingAssistant";
 
 const TOKEN = "0f".repeat(32);
 
@@ -23,6 +24,17 @@ describe("the invite being accepted", () => {
     expect(readPendingInvite()).toEqual({ token: TOKEN, email: "new@zimos.test" });
     expect(afterSignInPath()).toBe(`/invites?token=${TOKEN}`);
     clearPendingInvite();
+    expect(afterSignInPath()).toBe("/workspaces");
+  });
+
+  it("goes back to the assistant being connected, and never anywhere else", () => {
+    rememberPendingAssistant("?foo=1");
+    expect(afterSignInPath()).toBe("/workspaces");
+    rememberPendingAssistant("?client_id=c.1&state=s");
+    expect(afterSignInPath()).toBe("/connect/assistant?client_id=c.1&state=s");
+    clearPendingAssistant();
+    expect(afterSignInPath()).toBe("/workspaces");
+    store.set("zimos.pendingAssistant", "//evil.example");
     expect(afterSignInPath()).toBe("/workspaces");
   });
 
