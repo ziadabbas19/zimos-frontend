@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { HELP_QUESTIONS, HELP_TOPICS, foldText, matchQuestions, questionsForPage } from "./helpTopics";
 
 const root = resolve(__dirname, "../../..");
-// Every route the dashboard has, to hold "Open the page" to a real one.
-const routes = [...readFileSync(resolve(root, "src/App.tsx"), "utf8").matchAll(/path="([^"]+)"/g)].map(
+// Every route the dashboard has, to hold "Open the page" to a real one (not "*", the page for no page).
+const routes = [...readFileSync(resolve(root, "src/App.tsx"), "utf8").matchAll(/path="([^"*]+)"/g)].map(
   (m) => new RegExp("^" + m[1].replace(/\/:[^/]+\?$/, "(/[^/]+)?").replace(/:[^/]+/g, "[^/]+") + "$")
 );
 const isRoute = (path: string) => routes.some((route) => route.test(path));
