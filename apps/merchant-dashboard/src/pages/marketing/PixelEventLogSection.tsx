@@ -175,7 +175,7 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
   ];
 
   return (
-    <Card className="mb-6 gap-0 p-4">
+    <Card className="gap-0 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1.5">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">

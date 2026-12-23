@@ -77,22 +77,43 @@ describe("MarketingPage", () => {
     serve();
     render();
 
-    expect(await screen.findByText("Meta (Facebook & Instagram)")).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Meta (Facebook & Instagram)" })).toBeInTheDocument();
     expect(screen.getByText("123456789012345")).toBeInTheDocument();
     expect(screen.getByText("Main ad account")).toBeInTheDocument();
     expect(screen.getByText("Whole store")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add pixel" })).toBeEnabled();
     expect(await screen.findByText("When to report a purchase")).toBeInTheDocument();
+    // No pixel sends server events: there is no server log to show.
+    expect(screen.queryByText("Server event log")).not.toBeInTheDocument();
+  });
+
+  it("shows the server event log once a pixel sends server events", async () => {
+    serve({ "GET /workspaces/ws_1/tracking-pixels": { pixels: [{ ...pixel, capiEnabled: true }], platforms: PLATFORMS, limit: 20 } });
+    render();
+
     expect(await screen.findByText("No server events yet")).toBeInTheDocument();
+  });
+
+  it("starts a store with no pixel on its platforms: one press opens the form on that platform", async () => {
+    serve({ "GET /workspaces/ws_1/tracking-pixels": { pixels: [], platforms: PLATFORMS, limit: 20 } });
+    const { user } = render();
+
+    expect(await screen.findByText("Where do you advertise?")).toBeInTheDocument();
+    // Nothing to time or log before the first pixel.
+    expect(screen.queryByText("When to report a purchase")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Connect TikTok" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add a pixel" });
+    expect(within(dialog).getByRole("combobox", { name: "Platform" })).toHaveTextContent("TikTok");
   });
 
   it("draws each platform's icon in the table and in the Platform list", async () => {
     serve();
     const { user } = render();
 
-    const row = (await screen.findByText("Meta (Facebook & Instagram)")).closest("tr") as HTMLElement;
-    expect(row.querySelector('[data-platform-icon="meta"][data-mark="brand"]')).not.toBeNull();
+    const row = (await screen.findByRole("img", { name: "Meta (Facebook & Instagram)" })).closest("tr") as HTMLElement;
+    // The logo stands for the name.
+    expect(row).not.toHaveTextContent("Meta (Facebook & Instagram)");
 
     await user.click(screen.getByRole("button", { name: "Add pixel" }));
     const dialog = await screen.findByRole("dialog", { name: "Add a pixel" });
@@ -180,12 +201,19 @@ describe("MarketingPage", () => {
     serve();
     const { user } = render();
 
-    await user.type(await screen.findByRole("textbox", { name: "Campaign (utm_campaign)" }), "eid");
+    await user.type(await screen.findByRole("textbox", { name: "Campaign name" }), "eid");
 
     expect(
       screen.getByText(
         "http://localhost:3000/store/nile-store?utm_source=facebook&utm_medium=paid_social&utm_campaign=eid"
       )
     ).toBeInTheDocument();
+
+    // Where the ad runs fills the source and the medium; "Other" opens both fields.
+    await user.click(screen.getByRole("button", { name: /Google/ }));
+    expect(screen.getByText("http://localhost:3000/store/nile-store?utm_source=google&utm_medium=cpc&utm_campaign=eid")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Source (utm_source)" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Other" }));
+    expect(screen.getByRole("textbox", { name: "Source (utm_source)" })).toHaveValue("google");
   });
 });

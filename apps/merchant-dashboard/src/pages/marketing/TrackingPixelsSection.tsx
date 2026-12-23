@@ -15,7 +15,7 @@ import { AdPlatformCapiFields, BrowserOnlyPixelNote, XEventIdsField, isServerAdP
 import { PinterestCapiFields } from "./PinterestCapiFields";
 import { PlatformIcon } from "./PlatformIcon";
 import { PLATFORM_META, platformName } from "./pixelPlatforms";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Pencil, Plus, Radio, Send, Trash2 } from "lucide-react";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
@@ -40,7 +40,6 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { ListSkeleton } from "@/components/list";
 import { DataTable, type Column } from "@/components/DataTable";
-import { EmptyState } from "@/components/EmptyState";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field, TextField } from "@/components/Field";
@@ -58,8 +57,10 @@ const STRINGS = {
     description:
       "Any number of pixels per platform, each on the whole store or only some funnels or products. The store sends page view, product view, add to cart, checkout started and purchase (with the real order total) by itself.",
     add: "Add pixel",
-    emptyTitle: "No pixels yet",
-    emptyBody: "Add a pixel so your ad platforms see this store's visits and orders.",
+    pickTitle: "Where do you advertise?",
+    pickBody: "Pick the platform and paste its pixel ID. The store sends it every visit, add to cart and order by itself.",
+    connect: "Connect",
+    more: "More platforms",
     capiWarning:
       "Not sure what the Conversions API is? Leave it off. If the same pixel is also connected somewhere else, turning it on can count every order twice.",
     colPlatform: "Platform",
@@ -121,8 +122,10 @@ const STRINGS = {
     description:
       "أي عدد من البيكسلات لكل منصة، كل واحد على المتجر كله أو على قموع أو منتجات محددة فقط. يرسل المتجر وحده: فتح صفحة، مشاهدة منتج، إضافة للسلة، بدء الطلب، والشراء بقيمة الطلب الحقيقية.",
     add: "إضافة بيكسل",
-    emptyTitle: "لا توجد بيكسلات بعد",
-    emptyBody: "أضف بيكسل لترى منصات الإعلانات زيارات وطلبات متجرك.",
+    pickTitle: "بتعلن فين؟",
+    pickBody: "اختار المنصة والصق رقم البيكسل بتاعها. المتجر بيبعتلها كل زيارة وإضافة للسلة وطلب لوحده.",
+    connect: "ربط",
+    more: "منصات تانية",
     capiWarning:
       "لا تعرف ما هو الـ Conversions API؟ اتركه مغلقًا. لو البيكسل نفسه مربوط في مكان آخر، تشغيله قد يحسب كل طلب مرتين.",
     colPlatform: "المنصة",
@@ -228,13 +231,29 @@ const formOf = (p: TrackingPixelDto): FormState => ({
 });
 
 /** Marketing → Tracking tools: the store's pixels and tags. */
-export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: () => void } = {}) {
+export function TrackingPixelsSection({
+  onEventsChanged,
+  onCount,
+}: {
+  onEventsChanged?: () => void;
+  /**
+   * How many pixels the store has, and how many send server events, once
+   * known: the page shows the rest of its tools only where they say something.
+   */
+  onCount?: (count: number, serverCount: number) => void;
+} = {}) {
   const t = useT(STRINGS);
   const toast = useToast();
   const workspaceId = useWorkspaceId();
   const errorMessage = useErrorMessage();
   const { data, error, loading, refresh } = useAsync(() => trackingPixelsList(apiClient, workspaceId), [workspaceId]);
-  const [editing, setEditing] = useState<TrackingPixelDto | "new" | null>(null);
+  // "new" with the platform picked on the page, or a pixel to edit.
+  const [editing, setEditing] = useState<TrackingPixelDto | { platform: TrackingPixelPlatform } | null>(null);
+  const count = data?.pixels.length;
+  const serverCount = data?.pixels.filter((p) => p.capiEnabled && p.capiSupported).length ?? 0;
+  useEffect(() => {
+    if (count !== undefined) onCount?.(count, serverCount);
+  }, [count, serverCount, onCount]);
   const [deleting, setDeleting] = useState<TrackingPixelDto | null>(null);
 
   async function toggleActive(pixel: TrackingPixelDto) {
@@ -345,35 +364,55 @@ export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: (
 
   const atLimit = Boolean(data && data.pixels.length >= data.limit);
 
+  // The platforms a new pixel can go on: the extra ones only while their switch is on (lib/features).
+  const offered = (data?.platforms ?? []).filter((item) => AD_PIXELS_ENABLED || !isExtraPlatform(item.name));
+  const empty = Boolean(data && data.pixels.length === 0);
+
   return (
-    <Card className="mb-6 gap-0 p-4">
+    <Card className="gap-0 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
               <Radio className="size-4 text-primary" aria-hidden />
-              {t.title}
+              {empty ? t.pickTitle : t.title}
             </h2>
             <HelpMark>{t.description}</HelpMark>
           </div>
+          {empty && <p className="mt-1 text-sm text-ink-soft">{t.pickBody}</p>}
         </div>
-        <Button size="sm" onClick={() => setEditing("new")} disabled={!data || atLimit}>
-          <Plus className="size-4" aria-hidden />
-          {t.add}
-        </Button>
+        {!empty && (
+          <Button size="sm" onClick={() => setEditing({ platform: "meta" })} disabled={!data || atLimit}>
+            <Plus className="size-4" aria-hidden />
+            {t.add}
+          </Button>
+        )}
       </div>
 
-      <Alert className="mt-3">{t.capiWarning}</Alert>
-
-      <div className="mt-3">
+      <div className="mt-4">
         <DataState skeleton={<ListSkeleton rows={3} />} loading={loading} error={error} onRetry={() => void refresh()}>
-          {data && data.pixels.length === 0 ? (
-            <EmptyState
-              icon={<Radio className="size-6" aria-hidden />}
-              title={t.emptyTitle}
-              description={t.emptyBody}
-              action={<Button onClick={() => setEditing("new")}>{t.add}</Button>}
-            />
+          {empty ? (
+            // No pixel yet: the platforms themselves are the way in — one press opens the form on that platform.
+            <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+              {offered.map((item) => (
+                <li key={item.name}>
+                  <button
+                    type="button"
+                    onClick={() => setEditing({ platform: item.name })}
+                    aria-label={`${t.connect} ${platformName(item.name)}`}
+                    className="group flex h-full w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-paper-raised p-3 text-start transition-[border-color,background-color,scale] duration-150 hover:border-primary/40 hover:bg-primary-soft/40 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink">
+                      <PlatformIcon platform={item.name} className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-ink">{platformName(item.name)}</span>
+                      <span className="text-xs font-medium text-primary">{t.connect}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           ) : (
             <DataTable columns={columns} rows={data?.pixels ?? []} rowKey={(p) => p.id} minWidth="44rem" />
           )}
@@ -382,9 +421,10 @@ export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: (
 
       {editing && data && (
         <PixelDialog
-          key={editing === "new" ? "new" : editing.id}
+          key={"id" in editing ? editing.id : `new-${editing.platform}`}
           t={t}
-          pixel={editing === "new" ? null : editing}
+          pixel={"id" in editing ? editing : null}
+          startPlatform={"id" in editing ? undefined : editing.platform}
           platforms={data.platforms}
           onClose={() => setEditing(null)}
           onSaved={async (created) => {
@@ -419,19 +459,22 @@ export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: (
 function PixelDialog({
   t,
   pixel,
+  startPlatform,
   platforms,
   onClose,
   onSaved,
 }: {
   t: T;
   pixel: TrackingPixelDto | null;
+  /** A new pixel's platform, as picked on the page (still changeable in the form). */
+  startPlatform?: TrackingPixelPlatform;
   platforms: TrackingPixelPlatformInfo[];
   onClose: () => void;
   onSaved: (created: boolean) => Promise<void>;
 }) {
   const workspaceId = useWorkspaceId();
   const errorMessage = useErrorMessage();
-  const [form, setForm] = useState<FormState>(() => (pixel ? formOf(pixel) : emptyForm()));
+  const [form, setForm] = useState<FormState>(() => (pixel ? formOf(pixel) : { ...emptyForm(), platform: startPlatform ?? "meta" }));
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
