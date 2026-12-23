@@ -101,14 +101,14 @@ const OWN_TITLES = {
     add_product: "Add product",
     confirmation_queue: "Confirm orders",
     orders: "All orders",
-    website: "Edit website",
+    website: "Edit the store",
   },
   ar: {
     new_order: "طلب جديد",
     add_product: "إضافة منتج",
     confirmation_queue: "تأكيد الطلبات",
     orders: "كل الطلبات",
-    website: "تعديل الموقع",
+    website: "تعديل المتجر",
   },
 } satisfies Messages<"new_order" | "add_product" | "confirmation_queue" | "orders" | "website">;
 
@@ -215,8 +215,8 @@ function action(id: "new_order" | "add_product", to: string, icon: LucideIcon, p
 
 /** Every shortcut this build offers. */
 export const SHORTCUT_CATALOG: readonly ShortcutEntry[] = [
-  action("new_order", "/orders/new", Plus, true),
-  action("add_product", "/catalog/new", PackagePlus),
+  action("new_order", "/orders/new", Plus),
+  action("add_product", "/catalog/new", PackagePlus, true),
   ...PAGES.map(page).filter((entry): entry is ShortcutEntry => entry !== null),
 ];
 
@@ -224,14 +224,14 @@ const BY_ID = new Map<string, ShortcutEntry>(SHORTCUT_CATALOG.map((entry) => [en
 
 /** The row of a member who never arranged it: the row Home always had, in its order. */
 export const DEFAULT_SHORTCUT_IDS: readonly ShortcutId[] = [
-  "new_order",
   "add_product",
-  "confirmation_queue",
-  "orders",
-  "lost_orders",
+  "funnels",
   "discounts",
-  "website",
   "store_settings",
+  "new_order",
+  "orders",
+  "confirmation_queue",
+  "lost_orders",
 ];
 
 /** The categories in the menu's order, without those nothing in `entries` sits in. */

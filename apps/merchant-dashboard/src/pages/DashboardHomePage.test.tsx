@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import type {
   AnalyticsSummary,
   ConfirmationQueueCounts,
@@ -82,17 +82,6 @@ const guide: SetupGuide = {
   done: false,
 };
 
-const webStats = {
-  pageviews: 320,
-  visitors: 120,
-  visits: 150,
-  bounces: 60,
-  totaltime: 9000,
-  bounceRate: 40,
-  avgVisitTime: 60,
-  comparison: { pageviews: 160, visitors: 100, visits: 120, bounces: 60, totaltime: 6000, bounceRate: 50, avgVisitTime: 50 },
-};
-
 /** Answers the calls the home page makes through api.request, by path; anything else stays pending. */
 function serveRequests() {
   api.request.mockImplementation(((path: string) => {
@@ -128,17 +117,11 @@ const order = fake<Order>({
 });
 
 describe("DashboardHomePage", () => {
-  it("shows the store overview with deltas, the queue's count and recent orders, the visits one press away", async () => {
+  it("shows the store overview with deltas, the queue's count and recent orders", async () => {
     api.getAnalyticsSummary.mockResolvedValue(summary(250000));
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
     api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
     serveRequests();
-    api.getWebAnalyticsStats.mockResolvedValue(fake(webStats));
-    api.getWebAnalyticsSeries.mockResolvedValue(fake({ unit: "day", series: [] }));
-    api.getWebAnalyticsMetrics.mockImplementation(async (_ws, type) =>
-      fake({ type, rows: type === "path" ? [{ x: "/products/linen-shirt", y: 40 }] : [] })
-    );
-    api.getWebAnalyticsRealtime.mockResolvedValue(fake({ activeVisitors: 2 }));
 
     renderWithProviders(<DashboardHomePage />, { route: "/" });
 
@@ -161,9 +144,6 @@ describe("DashboardHomePage", () => {
     expect(after(screen.getByRole("link", { name: /Confirm orders/ }))).toBe(true);
     expect(after(screen.getByText("Linen shirt"))).toBe(true);
 
-    // The rest of the numbers are one press away.
-    expect(screen.queryByText("Lost rate")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "More numbers" })).toHaveAttribute("aria-expanded", "false");
     // A store that sells is past its first steps: what still stops it is StoreHealth's to say.
     expect(screen.queryByText("Get your store ready")).not.toBeInTheDocument();
 
@@ -176,11 +156,8 @@ describe("DashboardHomePage", () => {
     expect(api.listOrders).toHaveBeenCalledTimes(1);
     expect(api.listOrders.mock.calls[0][1]).toEqual({ limit: 6 });
 
-    // The visits' report is read only once it is opened.
+    // The visits' report is Analytics' to show.
     expect(api.getWebAnalyticsStats).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "More numbers" }));
-    expect(await screen.findByText("/products/linen-shirt")).toBeInTheDocument();
-    expect(screen.getByText("Website analytics")).toBeInTheDocument();
   });
 
   it("falls back to the order roll-up for a role without analytics, and asks for no analytics", async () => {

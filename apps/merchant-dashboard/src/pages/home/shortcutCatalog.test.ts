@@ -58,20 +58,20 @@ const SERVER_CATALOG: Record<string, { requires: string[]; plan?: string }> = {
   suggestions: { requires: [] },
 };
 
-/** The row as Home drew it before it could be arranged: its order, words, paths and rule. */
-const OLD_ROW = [
-  { id: "new_order", en: "New order", ar: "طلب جديد", to: "/orders/new", icon: "Plus" },
+/** The default row as it should read: its order, words, paths and icons. */
+const DEFAULT_ROW = [
   { id: "add_product", en: "Add product", ar: "إضافة منتج", to: "/catalog/new", icon: "PackagePlus" },
-  { id: "confirmation_queue", en: "Confirm orders", ar: "تأكيد الطلبات", to: "/confirmation-queue", icon: "PhoneCall" },
-  { id: "orders", en: "All orders", ar: "كل الطلبات", to: "/orders", icon: "ShoppingBag" },
-  { id: "lost_orders", en: "Lost orders", ar: "الطلبات المفقودة", to: "/abandoned-carts", icon: "ShoppingCart" },
+  { id: "funnels", en: "Funnels", ar: "مسارات البيع", to: "/funnels", icon: "Route" },
   { id: "discounts", en: "Discounts", ar: "الخصومات", to: "/discounts", icon: "Tag" },
-  { id: "website", en: "Edit website", ar: "تعديل الموقع", to: "/website", icon: "Globe" },
   { id: "store_settings", en: "Store settings", ar: "إعدادات المتجر", to: "/store-settings", icon: "Store" },
+  { id: "new_order", en: "New order", ar: "طلب جديد", to: "/orders/new", icon: "Plus" },
+  { id: "orders", en: "All orders", ar: "كل الطلبات", to: "/orders", icon: "ShoppingBag" },
+  { id: "confirmation_queue", en: "Confirm orders", ar: "تأكيد الطلبات", to: "/confirmation-queue", icon: "PhoneCall" },
+  { id: "lost_orders", en: "Lost orders", ar: "الطلبات المفقودة", to: "/abandoned-carts", icon: "ShoppingCart" },
 ];
 
-function oldRowFor(permissions: readonly string[] | undefined): string[] {
-  return OLD_ROW.filter((action) => {
+function rowFor(permissions: readonly string[] | undefined): string[] {
+  return DEFAULT_ROW.filter((action) => {
     const item = findNavItem(action.to);
     return !item || isNavItemVisible(item, permissions);
   }).map((action) => action.id);
@@ -157,12 +157,12 @@ describe("the catalogue", () => {
 
   it("sorts every entry into a section, the menu's order first", () => {
     const sections = categoriesOf(SHORTCUT_CATALOG);
-    expect(sections[0]).toBe("orders");
-    expect(sections[1]).toBe("products");
+    expect(sections[0]).toBe("store");
+    expect(sections[1]).toBe("sales");
     expect(sections.at(-1)).toBe("more");
-    expect(entry("new_order").category).toBe("orders");
-    expect(entry("add_product").category).toBe("products");
-    expect(entry("media").category).toBe("products");
+    expect(entry("new_order").category).toBe("sales");
+    expect(entry("add_product").category).toBe("store");
+    expect(entry("media").category).toBe("store");
     expect(entry("settings").category).toBe("more");
   });
 
@@ -177,26 +177,26 @@ describe("the catalogue", () => {
 });
 
 describe("the default row", () => {
-  it("is the old row, in its order, with its words, paths and icons", () => {
-    expect(DEFAULT_SHORTCUT_IDS).toEqual(OLD_ROW.map((action) => action.id));
-    for (const old of OLD_ROW) {
+  it("leads with what builds the store, with its words, paths and icons", () => {
+    expect(DEFAULT_SHORTCUT_IDS).toEqual(DEFAULT_ROW.map((action) => action.id));
+    for (const old of DEFAULT_ROW) {
       const item = entry(old.id);
       expect(item.title.en).toBe(old.en);
       expect(item.title.ar).toBe(old.ar);
       expect(item.to).toBe(old.to);
       expect((item.icon as { displayName?: string }).displayName).toBe(old.icon);
     }
-    expect(entry("new_order").primary).toBe(true);
-    expect(SHORTCUT_CATALOG.filter((item) => item.primary).map((item) => item.id)).toEqual(["new_order"]);
+    expect(entry("add_product").primary).toBe(true);
+    expect(SHORTCUT_CATALOG.filter((item) => item.primary).map((item) => item.id)).toEqual(["add_product"]);
   });
 
-  it.each(SYSTEM_ROLES)("leaves for %s exactly what the old row's rule did", (role) => {
+  it.each(SYSTEM_ROLES)("leaves for %s what the side menu's rule does", (role) => {
     const permissions = SYSTEM_ROLE_PERMISSIONS[role];
-    expect(shortcutsOf(DEFAULT_SHORTCUT_IDS, { permissions }).map((item) => item.id)).toEqual(oldRowFor(permissions));
+    expect(shortcutsOf(DEFAULT_SHORTCUT_IDS, { permissions }).map((item) => item.id)).toEqual(rowFor(permissions));
   });
 
-  it("with permissions not known yet, shows them all, as the old row did", () => {
-    expect(shortcutsOf(DEFAULT_SHORTCUT_IDS, { permissions: undefined }).map((item) => item.id)).toEqual(oldRowFor(undefined));
+  it("with permissions not known yet, shows them all", () => {
+    expect(shortcutsOf(DEFAULT_SHORTCUT_IDS, { permissions: undefined }).map((item) => item.id)).toEqual(rowFor(undefined));
     expect(shortcutsOf(DEFAULT_SHORTCUT_IDS, {})).toHaveLength(8);
   });
 

@@ -16,11 +16,11 @@ import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { HomePanels, useHomePanelIds } from "@/pages/home/HomePanels";
 import { NeedsYou } from "@/pages/home/NeedsYou";
 import { PANEL_ROWS } from "@/pages/home/PanelBody";
-import { HOME_RANGE, PeriodControls, StoreChart, StoreDetails, useStorePeriod, windowOf } from "@/pages/home/StoreOverview";
+import { HOME_RANGE, PeriodControls, StoreChart, useStorePeriod, windowOf } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
+import { StoreCard } from "@/pages/home/StoreCard";
 import { StoreHealth } from "@/pages/home/StoreHealth";
-import { Today } from "@/pages/home/today/Today";
 import { QuickActions } from "@/pages/home/QuickActions";
 import { LockedOrdersBanner } from "@/components/OrdersLock";
 import { PushPrompt } from "@/components/push/PushPrompt";
@@ -50,10 +50,11 @@ const STRINGS = {
 } satisfies Messages;
 
 /**
- * The store at a glance. With analytics.view the sales chart comes first
+ * The store at a glance: the store itself first (StoreCard), its look and the
+ * way into its editor. With analytics.view the sales chart comes next
  * (StoreChart), under nothing but what stops shoppers buying (StoreHealth);
- * then what waits (NeedsYou, SoldOutSellers), today, the tables this member
- * chose (HomePanels), the shortcuts and the other numbers (StoreDetails). Without it — a role that
+ * then what waits (NeedsYou, SoldOutSellers), the tables this member chose
+ * (HomePanels) and the shortcuts. Every other number is Analytics' to show. Without it — a role that
  * can't read analytics, or a custom role the server refuses — the work comes
  * first and the order roll-up this page always showed after it. The confirmation
  * queue count comes from the queue itself in both cases.
@@ -160,39 +161,39 @@ export function DashboardHomePage() {
       </div>
       {/* A store with no orders yet has steps to take before work that waits or numbers to read. */}
       {starting && <SetupGuideCard className="mt-4" />}
+      <StoreCard className="mt-4" />
       {analytics && <StoreHealth className="mt-3" />}
       {analyticsAllowed && (status || analytics) && <div className="mt-4">{status ?? <StoreChart period={period} />}</div>}
       <NeedsYou className="mt-4" />
       {analytics && !starting && <SoldOutSellers className="mt-3" />}
       {/* Orders whose customer details are hidden until the store renews or tops up. */}
       <LockedOrdersBanner className="mt-6" />
-      {analytics && !starting && <Today className="mt-4" />}
       {analytics && <HomePanels period={period} recent={recent.loading ? undefined : recent.data} className="mt-4" />}
       <QuickActions awaiting={queue.data ?? null} />
 
-      <div className="mt-6">
-        {!analyticsAllowed && status ? (
-          status
-        ) : analytics ? (
-          <StoreDetails period={period} />
-        ) : legacy.data && legacy.data.totalOrders === 0 ? (
-          <div className="rounded-[var(--radius-card)] border border-dashed border-line px-6 py-10 text-center text-sm text-ink-soft">
-            {t.empty}
-          </div>
-        ) : legacy.data ? (
-          <>
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              <LegacyStatCard label={t.totalOrders} value={legacy.data.totalOrders} />
-              <LegacyStatCard label={t.totalRevenue} value={formatMoney(legacy.data.totalRevenue, legacy.data.currency)} />
-              <LegacyStatCard label={t.awaitingConfirmation} value={queue.data ?? "—"} to="/confirmation-queue" />
-              <LegacyStatCard label={t.unfulfilled} value={legacy.data.unfulfilledCount} to="/orders" />
+      {!analytics && (
+        <div className="mt-6">
+          {!analyticsAllowed && status ? (
+            status
+          ) : legacy.data && legacy.data.totalOrders === 0 ? (
+            <div className="rounded-[var(--radius-card)] border border-dashed border-line px-6 py-10 text-center text-sm text-ink-soft">
+              {t.empty}
             </div>
-            {legacy.data.reachedCap && (
-              <p className="mt-2 text-xs text-ink-soft">{fmt(t.basedOnRecent, { count: legacy.data.cap })}</p>
-            )}
-          </>
-        ) : null}
-      </div>
+          ) : legacy.data ? (
+            <>
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <LegacyStatCard label={t.totalOrders} value={legacy.data.totalOrders} />
+                <LegacyStatCard label={t.totalRevenue} value={formatMoney(legacy.data.totalRevenue, legacy.data.currency)} />
+                <LegacyStatCard label={t.awaitingConfirmation} value={queue.data ?? "—"} to="/confirmation-queue" />
+                <LegacyStatCard label={t.unfulfilled} value={legacy.data.unfulfilledCount} to="/orders" />
+              </div>
+              {legacy.data.reachedCap && (
+                <p className="mt-2 text-xs text-ink-soft">{fmt(t.basedOnRecent, { count: legacy.data.cap })}</p>
+              )}
+            </>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

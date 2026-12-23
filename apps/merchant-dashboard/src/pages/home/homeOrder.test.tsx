@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import type { InsightsOverview, SetupStepKey } from "@store-builder/api-client";
 import { api, fake } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { SoldOutSellers } from "./SoldOutSellers";
 import { StoreHealth } from "./StoreHealth";
-import { Today } from "./today/Today";
 
 function serve({ done = [], funnels = [] }: { done?: SetupStepKey[]; funnels?: unknown[] } = {}, overview?: (query: URLSearchParams) => InsightsOverview) {
   const keys: SetupStepKey[] = ["product", "website", "payment", "shipping", "order"];
@@ -24,8 +23,6 @@ const numbers = (visits: number, checkouts: number, orders: number, topProducts:
     metrics: Object.fromEntries(Object.entries({ visits, checkouts, orders, sales: orders * 10000 }).map(([key, value]) => [key, { value, previous: null }])),
     topProducts,
   } as never);
-
-const isToday = (query: URLSearchParams) => Date.now() - Date.parse(query.get("from")!) < 26 * 60 * 60 * 1000;
 
 describe("StoreHealth", () => {
   it("takes no room while shoppers can buy", async () => {
@@ -48,34 +45,6 @@ describe("StoreHealth", () => {
     renderWithProviders(<StoreHealth />);
     expect(await screen.findByText(/No payment method/)).toBeInTheDocument();
     expect(screen.queryByText(/not published/)).not.toBeInTheDocument();
-  });
-});
-
-describe("Today", () => {
-  it("puts the day beside the usual one and names what fell short", async () => {
-    serve({}, (query) => (isToday(query) ? numbers(400, 32, 16) : numbers(1000, 80, 40)));
-    renderWithProviders(<Today />);
-    expect(await screen.findByText(/because fewer people came/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Orders/ })).toHaveTextContent("Usually 40");
-    expect(screen.getByRole("link", { name: "See more" })).toHaveAttribute("href", "/analytics/attribution");
-  });
-
-  it("leads with the sales, and says how far they are from the usual", async () => {
-    serve({}, (query) => (isToday(query) ? numbers(400, 32, 16) : numbers(1000, 80, 40)));
-    renderWithProviders(<Today />);
-    await screen.findByText(/because fewer people came/);
-    const cards = within(screen.getByRole("list")).getAllByRole("link");
-    expect(cards.map((card) => card.getAttribute("href"))).toEqual(["/analytics", "/orders", "/analytics/web"]);
-    expect(cards[0]).toHaveTextContent("down60.0%");
-  });
-
-  it("claims nothing for a store with few orders", async () => {
-    serve({}, (query) => (isToday(query) ? numbers(10, 1, 0) : numbers(40, 4, 2)));
-    renderWithProviders(<Today />);
-    expect(await screen.findByText(/^Usually 2$/)).toBeInTheDocument();
-    expect(document.querySelector("[data-verdict]")).toBeNull();
-    expect(screen.queryByRole("link", { name: "See more" })).not.toBeInTheDocument();
-    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 });
 
