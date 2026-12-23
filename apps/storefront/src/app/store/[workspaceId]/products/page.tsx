@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ApiError,
   DEFAULT_CATALOG_SETTINGS,
@@ -24,6 +24,9 @@ import { getDictionary, type Dictionary, type Locale } from "@/lib/i18n";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { getStoreLocale } from "@/lib/storeLocale";
 import { getStoreCollections, getStoreMeta } from "@/lib/storeMeta";
+import { getStoreBasePath } from "@/lib/storeRoute";
+import { addressOf, redirectTarget } from "@/lib/urlRedirects";
+import { redirectIfMoved } from "@/lib/urlRedirectsServer";
 import { XsPageStrip } from "@/components/xs/XsPageStrip";
 import { XsShopGrid } from "@/components/xs/XsShopGrid";
 import { readXsStorePages, storePageAttrs, stripHoldsTitle } from "@/lib/xsStorePages";
@@ -107,7 +110,12 @@ export default async function ProductsPage({ params, searchParams }: { params: P
       facets: catalog.sidebar_enabled,
     });
   } catch (err) {
-    // A collection that no longer exists.
+    // A collection the store does not have (deleted, or a template's link to one never made): where the
+    // merchant sent its address, or else every product, not a dead end behind a button of the home page.
+    if (err instanceof ApiError && err.status === 404 && state.collection) {
+      await redirectIfMoved(workspaceId, "/products", { collection: state.collection }, query);
+      redirect(redirectTarget({ to: "/products", statusCode: 302 }, await getStoreBasePath(workspaceId), addressOf("/products", { collection: state.collection }), query) ?? "/products");
+    }
     if (err instanceof ApiError && err.status === 404) notFound();
     throw err;
   }

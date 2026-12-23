@@ -17,6 +17,7 @@ import { FreeShippingHint, ShippingFee } from "@/components/checkout/ShippingFee
 import { ArrowIcon } from "@/components/Icons";
 import { StickyActionBar } from "@/components/StickyActionBar";
 import { StoreLink, useStoreBasePath } from "@/components/StoreRoute";
+import { Bone, SkeletonStatus } from "@/components/Skeleton";
 import { btnPrimary, btnPrimaryLg, btnSecondary, card, container, input } from "@/components/ui";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { useCart } from "@/lib/CartProvider";
@@ -98,7 +99,7 @@ export default function CheckoutPage() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const router = useRouter();
   const basePath = useStoreBasePath();
-  const { cart, clearCart, removeItem } = useCart();
+  const { cart, isLoading, clearCart, removeItem } = useCart();
   const { t, money, store, locale } = useStore();
   // On a store that wears a template, its shop's title strip (lib/xsStorePages).
   const xsPages = store?.xsPages ?? null;
@@ -559,8 +560,19 @@ export default function CheckoutPage() {
             <h2 id="summary-title" className="text-base font-semibold text-ink">
               {t.checkout.summary}
             </h2>
-            {items.length === 0 ? (
-              <p className="mt-3 text-sm text-ink-soft">{t.cart.empty}</p>
+            {isLoading && !cart ? (
+              // The cart is on its way: a line's own shape, not "your cart is empty".
+              <SkeletonStatus label={t.cart.loading} className="mt-4 flex justify-between gap-3">
+                <Bone className="h-4 w-1/2" />
+                <Bone className="h-4 w-16" />
+              </SkeletonStatus>
+            ) : items.length === 0 ? (
+              <div className="mt-3 text-sm text-ink-soft">
+                <p>{t.cart.empty}</p>
+                <StoreLink href="/products" className={`${btnSecondary} mt-3`}>
+                  {t.common.continueShopping}
+                </StoreLink>
+              </div>
             ) : (
               <ul className="mt-4 space-y-3">
                 {items.map((line) => {
@@ -648,7 +660,7 @@ export default function CheckoutPage() {
             <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">{t.checkout.subtotal}</dt>
-                <dd className="text-ink">{money(subtotal, currency)}</dd>
+                <dd className="text-ink">{cart ? money(subtotal, currency) : "—"}</dd>
               </div>
               {bumpOn && bump && (
                 <div className="flex justify-between gap-3">
@@ -673,7 +685,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between gap-3 border-t border-line pt-3 text-base font-bold text-ink">
                 <dt>{t.checkout.totalEstimate}</dt>
-                <dd>{money(total, currency)}</dd>
+                <dd>{cart ? money(total, currency) : "—"}</dd>
               </div>
             </dl>
             {/* "Have a gift card?": its code, what it takes off, and what the courier collects. */}
@@ -719,7 +731,7 @@ export default function CheckoutPage() {
           <div className="flex items-center gap-3">
             <div className="min-w-0">
               <p className="text-xs text-ink-soft">{t.checkout.totalEstimate}</p>
-              <p className="truncate text-base font-bold text-ink">{money(total, currency)}</p>
+              <p className="truncate text-base font-bold text-ink">{cart ? money(total, currency) : "—"}</p>
             </div>
             <button type="submit" disabled={submitDisabled} className={`${btnPrimary} flex-1`}>
               {submitLabel}
