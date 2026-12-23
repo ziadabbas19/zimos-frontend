@@ -606,7 +606,7 @@ export interface BlockLibrarySheetProps {
   /** BlockLibraryProps `templateBands`: the imported templates' bands too, on a store that wears one. */
   templateBands?: boolean;
   /** The template the store wears ("24"), its colour and its unsaved look, for the drawings and the live preview. */
-  store?: { look: string | null; accent?: string; theme?: PreviewTheme | null };
+  store?: { look: string | null; accent?: string; theme?: PreviewTheme | null; language?: "ar" | "en" };
 }
 
 /**
@@ -672,7 +672,7 @@ export function BlockLibrarySheet({ open, onOpenChange, onPick, insertIndex = nu
               templateBands={templateBands}
               ownLook={look}
               onConsider={wide ? setPointed : undefined}
-              preview={wide ? undefined : (preset) => <LibraryPreview preset={withStorePictures(preset, pictures)} theme={store?.theme} className="h-[38dvh]" />}
+              preview={wide ? undefined : (preset) => <LibraryPreview preset={withStorePictures(preset, pictures)} theme={store?.theme} language={store?.language} className="h-[38dvh]" />}
               onPick={(preset) => {
                 onPick(withStorePictures(preset, pictures));
                 onOpenChange(false);
@@ -690,7 +690,7 @@ export function BlockLibrarySheet({ open, onOpenChange, onPick, insertIndex = nu
           {wide && (
             <aside aria-label={t.livePreview} className="flex w-[21rem] shrink-0 flex-col border-s border-line bg-paper-sunken">
               <p className="px-4 pt-3 text-sm font-medium text-ink-soft">{t.livePreview}</p>
-              {dressed && open && <LibraryPreview preset={dressed} theme={store?.theme} className="min-h-0 flex-1" />}
+              {dressed && open && <LibraryPreview preset={dressed} theme={store?.theme} language={store?.language} className="min-h-0 flex-1" />}
             </aside>
           )}
         </div>
