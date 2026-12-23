@@ -1,4 +1,4 @@
-import { intlLocaleFor, type Locale } from "./i18n";
+import { numberLocaleFor, type Locale } from "./i18n";
 
 /**
  * Small helpers for the store's blog (app/store/[workspaceId]/blog,
@@ -23,7 +23,7 @@ export function blogHref({ category, tag, page }: { category?: string | null; ta
 export function postDate(iso: string, locale: Locale): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(intlLocaleFor(locale), { year: "numeric", month: "long", day: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(numberLocaleFor(locale), { year: "numeric", month: "long", day: "numeric" }).format(date);
 }
 
 /** A single query value: the first of a repeated one, trimmed; undefined when empty. */

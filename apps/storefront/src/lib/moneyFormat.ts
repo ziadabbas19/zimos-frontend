@@ -15,7 +15,10 @@ import { parseMoney } from "@store-builder/api-client";
  */
 export interface MoneyFormat {
   symbolPosition?: "auto" | "before" | "after" | string;
-  decimals?: "auto" | "always" | "never" | string;
+  /** "whole": a price with no piastres is written without ".00"; one that has them keeps them. */
+  decimals?: "auto" | "always" | "never" | "whole" | string;
+  /** "latin": 1, 2, 3 on the Arabic store too, in prices and in every other number (lib/digits). Else the language's own. */
+  digits?: "auto" | "latin" | string;
 }
 
 const requestSlot = cache((): { value: MoneyFormat | null } => ({ value: null }));
@@ -30,7 +33,12 @@ export function requestMoneyFormat(): MoneyFormat | null {
 
 /** Whether the format changes anything at all. */
 export function isCustomFormat(format: MoneyFormat | null | undefined): format is MoneyFormat {
-  return Boolean(format && ((format.symbolPosition && format.symbolPosition !== "auto") || (format.decimals && format.decimals !== "auto")));
+  return Boolean(format && ((format.symbolPosition && format.symbolPosition !== "auto") || (format.decimals && format.decimals !== "auto") || format.digits === "latin"));
+}
+
+/** The Intl locale with the store's digits: "ar-EG" → "ar-EG-u-nu-latn" when it writes 1, 2, 3. */
+export function localeWithDigits(intlLocale: string, format: MoneyFormat | null | undefined): string {
+  return format?.digits === "latin" && intlLocale.startsWith("ar") ? "ar-EG-u-nu-latn" : intlLocale;
 }
 
 /** An amount in minor units, written the store's way. */
@@ -43,8 +51,10 @@ export function formatWithFormat(amountMinor: number | string | null | undefined
         ? { minimumFractionDigits: 0, maximumFractionDigits: 0 }
         : format.decimals === "always"
           ? { minimumFractionDigits: digits, maximumFractionDigits: digits }
-          : {};
-    const nf = new Intl.NumberFormat(intlLocale, { style: "currency", currency, ...fraction });
+          : format.decimals === "whole" && Number.isInteger(major)
+            ? { minimumFractionDigits: 0, maximumFractionDigits: 0 }
+            : {};
+    const nf = new Intl.NumberFormat(localeWithDigits(intlLocale, format), { style: "currency", currency, ...fraction });
     if (format.symbolPosition !== "before" && format.symbolPosition !== "after") return nf.format(major);
     const parts = nf.formatToParts(major);
     const symbol = parts.filter((p) => p.type === "currency").map((p) => p.value).join("");

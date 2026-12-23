@@ -85,19 +85,19 @@ afterEach(cleanup);
 
 describe("the store's stars in the footer", () => {
   it("shows nothing before the first counted review", () => {
-    inStore(<StoreRatingBadge store={meta(NONE)} locale="en" />);
+    inStore(<StoreRatingBadge store={meta(NONE)} />);
     expect(ratingLink()).toBeNull();
   });
 
   it("links to the store reviews page, on the store's own address or under /store/<slug>", () => {
-    inStore(<StoreRatingBadge store={meta(STARS)} locale="en" />);
+    inStore(<StoreRatingBadge store={meta(STARS)} />);
     const link = ratingLink()!;
     expect(link.getAttribute("href")).toBe("/store-reviews");
     expect(link.getAttribute("aria-label")).toBe("Store rating: 4.3 out of 5 from 3 reviews. See the reviews");
     expect(link.textContent).toContain("4.3");
     cleanup();
 
-    inStore(<StoreRatingBadge store={meta(STARS)} locale="en" />, { basePath: "/store/shop" });
+    inStore(<StoreRatingBadge store={meta(STARS)} />, { basePath: "/store/shop" });
     expect(ratingLink()!.getAttribute("href")).toBe("/store/shop/store-reviews");
   });
 

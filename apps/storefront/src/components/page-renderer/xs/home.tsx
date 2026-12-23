@@ -262,7 +262,8 @@ export function XsQuotesElement({ props, look, locale }: XsHomeProps): ReactNode
     .map(({ item, at }) => ({ key: `${at}`, quote: str(item, "quote"), name: str(item, "name"), role: str(item, "role"), image: safeUrl(str(item, "image")), size: pictureSize(item, "image") }))
     .filter((item) => item.quote);
   if (quotes.length === 0) return null;
-  return <XsQuotes look={look} heading={str(props, "heading")} quotes={quotes} prevLabel={locale === "ar" ? "السابق" : "Previous"} nextLabel={locale === "ar" ? "التالي" : "Next"} />;
+  const stars = typeof props.stars === "number" && props.stars > 0 ? Math.min(5, props.stars) : null;
+  return <XsQuotes look={look} heading={str(props, "heading")} text={str(props, "text")} stars={stars} quotes={quotes} prevLabel={locale === "ar" ? "السابق" : "Previous"} nextLabel={locale === "ar" ? "التالي" : "Next"} />;
 }
 
 /** `xs_gallery` — a row of pictures under an optional heading and line; each opens the same link when one is set. */

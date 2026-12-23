@@ -149,7 +149,7 @@ function trustTexts(items: ReadonlyArray<{ text: { ar: string; en: string } }>, 
 export function CartSheet({ config, settings }: { config: StorefrontCartRewards | null; settings?: StorefrontCartSheet }) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { cart, isLoading, isAdding, itemCount, updateItem, removeItem, isDrawerOpen: drawerOpen, closeDrawer, sheetView } = useCart();
-  const { t, locale, money, store } = useStore();
+  const { t, locale, intlLocale, money, store } = useStore();
   const text = pickText(TEXT, locale);
   const lang = rewardsLocale(locale);
   const sheet = settings ?? cartSheetOf(store);
@@ -407,7 +407,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
                 <span className="truncate">{quick ? text.quickTitle : text.title}</span>
                 {!quick && itemCount > 0 && (
                   <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold tabular-nums text-primary">
-                    {new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en").format(itemCount)}
+                    {new Intl.NumberFormat(intlLocale).format(itemCount)}
                   </span>
                 )}
               </h2>

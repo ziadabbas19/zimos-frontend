@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 import { useStore } from "@/lib/StoreContext";
+import { withDigits } from "@/lib/digits";
 
 /**
  * The shopper's words for what pays an order beside its payment method:
@@ -226,5 +227,6 @@ export function tenderCopy(locale: Locale): TenderCopy {
 
 /** The copy in the page's language. */
 export function useTenderCopy(): TenderCopy {
-  return tenderCopy(useStore().locale);
+  const { locale, store } = useStore();
+  return withDigits(tenderCopy(locale), store?.currencyFormat);
 }

@@ -490,6 +490,26 @@
   font-size: 32px;
   font-weight: 500;
 }
+.xs-quotes__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  margin: -14px 0 30px;
+  color: var(--xs-ink-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.xs-quotes__stars {
+  background: linear-gradient(90deg, #f0a71f var(--xs-stars), color-mix(in srgb, currentColor 28%, transparent) var(--xs-stars));
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-size: 20px;
+  letter-spacing: 2px;
+  line-height: 1;
+}
 .xs-quotes__stage {
   position: relative;
   display: grid;

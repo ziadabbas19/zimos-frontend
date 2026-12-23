@@ -89,7 +89,7 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
   // footer's own colour (the look's or the merchant's), and nothing before the first counted review.
   const ratingPart = storeRatingOf(store) ? (
     <span className="xs-part" data-xs-part="rating">
-      <StoreRatingBadge store={store} locale={locale} />
+      <StoreRatingBadge store={store} />
     </span>
   ) : null;
 

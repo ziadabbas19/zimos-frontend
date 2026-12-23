@@ -47,7 +47,7 @@ function PaymentPage() {
   const search = useSearchParams();
   const router = useRouter();
   const basePath = useStoreBasePath();
-  const { t, money, locale } = useStore();
+  const { t, money, intlLocale } = useStore();
   const [client] = useState(() => createStorefrontApiClient());
 
   // undefined until hydrated; null when this browser holds no token for the order.
@@ -173,7 +173,7 @@ function PaymentPage() {
   const thankYou = storeHref(basePath, `/orders/${orderId}?number=${encodeURIComponent(status?.orderNumber ?? "")}`);
   const expiresAt =
     status?.expiresAt &&
-    new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-EG", { timeStyle: "short" }).format(new Date(status.expiresAt));
+    new Intl.DateTimeFormat(intlLocale, { timeStyle: "short" }).format(new Date(status.expiresAt));
 
   return (
     <main className={`${container} flex-1 py-10 sm:py-14`}>

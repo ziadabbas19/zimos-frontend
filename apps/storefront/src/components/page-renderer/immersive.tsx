@@ -8,7 +8,7 @@ import type { StoryStep } from "@/components/immersive/ScrollStory";
 import { ProductCard } from "@/components/ProductCard";
 import { StoreLink } from "@/components/StoreRoute";
 import { btnPrimary } from "@/components/ui";
-import { formatPrice, getDictionary, intlLocaleFor, type Locale } from "@/lib/i18n";
+import { formatPrice, getDictionary, numberLocaleFor, type Locale } from "@/lib/i18n";
 import {
   compareAtOf,
   defaultOfferOf,
@@ -220,7 +220,7 @@ function railGarment(product: StorefrontProduct, index: number, currency: string
   const description = plainDescription(product.description);
   const details = optionDetails(product);
   const badge: RailGarment["badge"] = percent
-    ? { text: new Intl.NumberFormat(intlLocaleFor(locale), { style: "percent" }).format(-percent / 100), tone: "sale" }
+    ? { text: new Intl.NumberFormat(numberLocaleFor(locale), { style: "percent" }).format(-percent / 100), tone: "sale" }
     : isNewProduct(product)
       ? { text: newLabel, tone: "new" }
       : undefined;

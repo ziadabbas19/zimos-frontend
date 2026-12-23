@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { StoreLink } from "@/components/StoreRoute";
 import { XsPicture } from "@/components/xs/XsPicture";
 import { formatPrice, type Locale } from "@/lib/i18n";
+import { useStore } from "@/lib/StoreContext";
 import { compareAtOf, discountPercent, priceOf, productImages } from "@/lib/product";
 
 /**
@@ -37,6 +38,7 @@ export function XsQuickView({
   labels: { close: string; open: string };
   onClose: () => void;
 }) {
+  const format = useStore().store?.currencyFormat ?? null;
   const pictures = productImages(product).slice(0, 5);
   const [shown, setShown] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
@@ -89,8 +91,8 @@ export function XsQuickView({
         <div className="xs-quick__body">
           <h2 className="xs-quick__name">{product.name}</h2>
           <p className="xs-quick__price">
-            {compareAt ? <s>{formatPrice(compareAt, currency, locale)}</s> : null}
-            <span>{price !== undefined ? formatPrice(price, currency, locale) : "—"}</span>
+            {compareAt ? <s>{formatPrice(compareAt, currency, locale, format)}</s> : null}
+            <span>{price !== undefined ? formatPrice(price, currency, locale, format) : "—"}</span>
             {showDiscount && percent ? <em>-{percent}%</em> : null}
           </p>
           {description ? <p className="xs-quick__text">{description.slice(0, 420)}</p> : null}
