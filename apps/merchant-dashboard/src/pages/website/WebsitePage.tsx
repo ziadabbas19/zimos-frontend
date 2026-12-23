@@ -122,11 +122,6 @@ function HeroSkeleton({ label }: { label: string }) {
             <SkeletonBar className="h-9 w-full sm:max-w-sm" />
           </div>
         </div>
-        <div className="mt-3.5 flex h-[3.375rem] items-center gap-4 border-t border-line pt-2.5 sm:mt-5">
-          <SkeletonBar className="w-20" />
-          <SkeletonBar className="w-24" />
-          <SkeletonBar className="w-16" />
-        </div>
       </div>
     </div>
   );

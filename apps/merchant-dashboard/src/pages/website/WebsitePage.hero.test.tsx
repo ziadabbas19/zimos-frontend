@@ -96,7 +96,7 @@ describe("the store's site", () => {
     renderWithProviders(<WebsitePage />, { route: "/website" });
 
     const pages = await screen.findByRole("region", { name: "Pages" });
-    const links = within(pages).getAllByRole("link");
+    const links = within(within(pages).getByRole("list")).getAllByRole("link");
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["home", "about", "offers"].map((id) => `/website/w1/edit?page=${id}`));
     // Only a page shoppers do not have as it is wears a chip.
     expect(links.map((a) => /Unpublished changes|Draft/.exec(a.textContent ?? "")?.[0] ?? null)).toEqual([null, "Unpublished changes", "Draft"]);
@@ -113,14 +113,15 @@ describe("the store's site", () => {
     expect(screen.getByText(/You saved changes that are not published yet/)).toBeTruthy();
   });
 
-  it("keeps its links to what exists here: settings and pages, no store texts, no emails, no trash", async () => {
+  it("keeps its links to what exists here: the menus and a new page, no store texts, no emails, no trash", async () => {
     const live = site("w1", "Nile Store", "published");
     api.listWebsites.mockResolvedValue([live, site("w2", "Winter", "draft")]);
     api.getWebsite.mockResolvedValue(fake<WebsiteDetail>({ website: live, pages: [], publishedRevision: null }));
     renderWithProviders(<WebsitePage />, { route: "/website" });
 
-    const more = await screen.findByRole("navigation", { name: "More for your store" });
-    expect(within(more).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/store-settings", "/store-settings/pages"]);
+    const pages = await screen.findByRole("region", { name: "Pages" });
+    expect(within(pages).getByRole("link", { name: "Show in menus" })).toHaveAttribute("href", "/store-settings/pages");
+    expect(within(pages).getByRole("button", { name: "Add a page" })).toHaveAttribute("href", "/website/w1/edit?new=page");
     expect(document.body.textContent).not.toMatch(/Store texts|trash|emails/i);
   });
 

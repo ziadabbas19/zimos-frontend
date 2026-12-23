@@ -493,7 +493,7 @@ function PageTool({ onDone }: { onDone: () => void }) {
               ))}
             </ol>
             {applied ? (
-              <Link to={`/website/${applied.websiteId}/edit`} className="inline-block text-sm font-medium text-primary hover:underline">
+              <Link to={`/website/${applied.websiteId}/edit?page=${applied.id}`} className="inline-block text-sm font-medium text-primary hover:underline">
                 {t.openEditor} (<bdi dir="ltr">{applied.path}</bdi>) →
               </Link>
             ) : (

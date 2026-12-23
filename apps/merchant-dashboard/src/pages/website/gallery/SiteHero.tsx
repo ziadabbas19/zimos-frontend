@@ -1,4 +1,4 @@
-import { useId, useMemo, type ReactNode } from "react";
+import { useId, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import type { PageTree, Website } from "@store-builder/api-client";
@@ -7,9 +7,6 @@ import {
   IconDelete,
   IconEdit,
   IconMoreActions,
-  IconPage,
-  IconStoreSettings,
-  type IconComponent,
 } from "@/components/icons";
 import { PageActionBar } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -28,9 +25,6 @@ import { siteStateOf, type SiteFacts, type SiteState } from "./siteFacts";
 const STRINGS = {
   en: {
     edit: "Edit the store",
-    settings: "Store settings",
-    pages: "Pages in the menus",
-    more: "More for your store",
     tools: "Site tools",
     delete: "Delete this site…",
     edited: "Last saved {when}",
@@ -40,9 +34,6 @@ const STRINGS = {
   },
   ar: {
     edit: "تعديل المتجر",
-    settings: "إعدادات المتجر",
-    pages: "الصفحات في القوائم",
-    more: "روابط أخرى لمتجرك",
     tools: "أدوات الموقع",
     delete: "حذف هذا الموقع…",
     edited: "آخر حفظ {when}",
@@ -62,20 +53,6 @@ const STATE_TONE: Record<SiteState, "neutral" | "success" | "warning" | "danger"
 
 // The row of the list kit's menus: 36px under a mouse, 44px under a thumb.
 const MENU_ITEM = "min-h-9 cursor-pointer items-center gap-3 rounded-[0.625rem] px-2.5 py-2 pointer-coarse:min-h-11 pointer-coarse:py-3";
-
-/** A quiet way out of the hero: words first, 44px to the thumb. */
-function QuietLink({ to, icon: LinkIcon, children }: { to: string; icon: IconComponent; children: ReactNode }) {
-  return (
-    <ViewLink
-      to={to}
-      className="zimos-site-link inline-flex h-11 min-w-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-ink-soft transition-[color,background-color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-primary-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
-    >
-      {/* On a phone the three links share one line: the words alone fit, the glyphs would not. */}
-      <LinkIcon className="size-4 shrink-0 max-sm:hidden" aria-hidden />
-      <span className="truncate">{children}</span>
-    </ViewLink>
-  );
-}
 
 /**
  * The site, small: the top of its home page as a computer has it, or as a
@@ -131,7 +108,7 @@ function SiteThumb({ site, facts, phone = false }: { site: Website; facts: SiteF
  * dock (PageActionBar, as PageHeader's primaryAction would place it); from md
  * up it sits in the card.
  *
- * Under a hairline, as a quiet row: store settings, and which pages the menus list.
+ * Its settings are the tab over the page, and its pages the list under it.
  * Deleting is one tap away in «…», behind its confirmation.
  */
 export function SiteHero({
@@ -235,15 +212,6 @@ export function SiteHero({
           </div>
         </div>
       </div>
-
-      <nav aria-label={t.more} className="mt-3.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-line pt-2.5 sm:mt-5">
-        <QuietLink to="/store-settings" icon={IconStoreSettings}>
-          {t.settings}
-        </QuietLink>
-        <QuietLink to="/store-settings/pages" icon={IconPage}>
-          {t.pages}
-        </QuietLink>
-      </nav>
 
       {/* The phone's home of the one main action: above the dock, within the thumb's reach. */}
       <PageActionBar>

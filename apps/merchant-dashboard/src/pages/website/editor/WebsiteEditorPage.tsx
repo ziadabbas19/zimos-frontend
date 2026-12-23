@@ -56,7 +56,7 @@ import { StartPanel, type StartTab } from "./shell/StartPanel";
 import { VersionHistorySheet } from "./shell/VersionHistorySheet";
 import { SHELL_STRINGS } from "./shell/shellStrings";
 import { pageChange } from "./shell/treeTools";
-import { useEditorDocument } from "./shell/useEditorDocument";
+import { pickEditablePage, useEditorDocument } from "./shell/useEditorDocument";
 import { useEditorShortcuts, useLeaveGuard } from "./shell/useEditorGuards";
 import {
   ROOMY_QUERY,
@@ -232,7 +232,8 @@ function WebsiteEditor() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<PageSettingsTab>("seo");
-  const [showNewPage, setShowNewPage] = useState(false);
+  // `?new=page` (the website page's «إضافة صفحة») opens on the dialog; the address forgets it at once, below.
+  const [showNewPage, setShowNewPage] = useState(searchParams.get("new") === "page");
   const [editingPageId, setEditingPageId] = useState<string | null>(null);
   /** Asked from the keyboard (Delete / Backspace): a stray key should not cost a section. */
   const [pendingDelete, setPendingDelete] = useState<PageSection | null>(null);
@@ -482,6 +483,25 @@ function WebsiteEditor() {
     setScrollRequest((prev) => ({ sectionId, nonce: (prev?.nonce ?? 0) + 1 }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- selectElement is the page's own, new each render
   }, [pendingPlace, doc.seededPageId]);
+
+  // The address names the open page (none for home), so a refresh or a copied link opens the same one.
+  const openPage = pages.find((p) => p.id === doc.selectedPageId) ?? null;
+  const addressPage = openPage && openPage.id !== pickEditablePage(pages)?.id ? openPage.id : null;
+  const openPageId = openPage?.id ?? null;
+  useEffect(() => {
+    if (openPageId === null) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (addressPage) next.set("page", addressPage);
+        else next.delete("page");
+        next.delete("new");
+        return next;
+      },
+      { replace: true }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setSearchParams is new each time the address changes
+  }, [openPageId, addressPage]);
 
   async function requestPageSwitch(pageId: string) {
     if (pageId === doc.selectedPageId) return;

@@ -547,7 +547,7 @@ export function StoreBuilderTool({ onDone }: { onDone: () => void }) {
             </section>
             {applied ? (
               <div className="flex flex-wrap gap-3 text-sm">
-                <Link to={`/website/${applied.websiteId}/edit`} className="font-medium text-primary hover:underline">
+                <Link to={`/website/${applied.websiteId}/edit?page=${applied.pageId}`} className="font-medium text-primary hover:underline">
                   {t.openPage} →
                 </Link>
                 <Link to="/catalog/collections" className="font-medium text-primary hover:underline">
