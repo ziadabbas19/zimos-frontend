@@ -19,6 +19,7 @@ import { MenuOptionsSection } from "./components/MenuOptionsSection";
 import { PreorderSection } from "./components/PreorderSection";
 import { PurchaseLimitsSection } from "./components/PurchaseLimitsSection";
 import { LocationStockSection } from "./components/LocationStockSection";
+import { StockHistorySection } from "./components/StockHistorySection";
 import { ProductSizeChartNote } from "@/pages/sizeCharts/ProductSizeChartNote";
 import { ProductSpecsSection } from "@/pages/productSpecs/ProductSpecsSection";
 import { ProductQuestionsSection } from "@/pages/questions/ProductQuestionsSection";
@@ -29,6 +30,7 @@ import {
   PURCHASE_LIMITS_ENABLED,
   SIZE_CHARTS_ENABLED,
   STOCK_LOCATIONS_ENABLED,
+  STOCK_HISTORY_ENABLED,
 } from "@/lib/features";
 import type { CatalogProduct } from "@store-builder/api-client";
 import { ProductPageSettingsSection } from "./components/ProductPageSettingsSection";
@@ -133,6 +135,9 @@ export function ProductEditPage() {
               <VariantBulkEditor productId={data.id} variants={data.variants ?? []} onChanged={reload} />
               {STOCK_LOCATIONS_ENABLED && (
                 <LocationStockSection productId={data.id} stockKey={(data.variants ?? []).map((v) => `${v.id}:${v.stockOnHand}`).join(",")} />
+              )}
+              {STOCK_HISTORY_ENABLED && (
+                <StockHistorySection productId={data.id} stockKey={(data.variants ?? []).map((v) => `${v.id}:${v.stockOnHand}:${v.reservedStock}`).join(",")} />
               )}
               <OffersSection
                 productId={data.id}

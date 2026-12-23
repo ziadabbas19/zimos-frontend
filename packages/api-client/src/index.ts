@@ -96,6 +96,7 @@ export * from "./endpoints/serviceListings";
 export * from "./endpoints/shoppableImages";
 export * from "./endpoints/htmlBlocks";
 export * from "./endpoints/orderRowExtras";
+export * from "./endpoints/stockHistory";
 // Courses: outline, students, and the student portal.
 export * from "./endpoints/courses";
 // Tracking pixels (Marketing → Tracking tools).
