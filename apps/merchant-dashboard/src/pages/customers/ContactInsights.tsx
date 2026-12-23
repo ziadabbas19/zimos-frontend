@@ -21,7 +21,7 @@ const STRINGS = {
   en: {
     title: "Contact",
     orders: "Orders",
-    spent: "Spent",
+    spent: "Order value",
     lastOrder: "Last order",
     never: "Never",
     source: "Came from",
@@ -39,7 +39,7 @@ const STRINGS = {
   ar: {
     title: "جهة الاتصال",
     orders: "الطلبات",
-    spent: "المدفوع",
+    spent: "قيمة الطلبات",
     lastOrder: "آخر طلب",
     never: "لم يطلب بعد",
     source: "المصدر",
