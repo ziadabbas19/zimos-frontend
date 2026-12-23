@@ -116,6 +116,12 @@ export interface ProductsReportRow {
   share: number | null;
   /** Units that can still be sold, over its active variants; null without any. */
   stock: number | null;
+  /** Units on the shelf, over its active variants (sold ones held for orders included); null without any. */
+  onHand?: number | null;
+  /** Units held for orders that have not shipped; null without any active variant. */
+  reserved?: number | null;
+  /** Orders of the range still on their way to an end (not delivered, returned or cancelled). */
+  openOrders?: number;
 }
 
 export interface ProductsReportStockRow {
