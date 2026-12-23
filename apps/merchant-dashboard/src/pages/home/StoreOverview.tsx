@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { Card, cn } from "@store-builder/ui";
 import {
   funnelsList,
@@ -13,9 +13,8 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMinorMoney, formatPercentValue } from "@/lib/format";
 import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
 import { formatCompactMoney } from "@/lib/reportRange";
-import { Change, PeakCard, StatCard, type PeakMetric } from "@/components/board";
+import { Change, PeakCard, type PeakMetric } from "@/components/board";
 import {
-  IconCaretDown,
   IconCash,
   IconClick,
   IconConfirm,
@@ -32,7 +31,6 @@ import { IconTile, type TileTone } from "@/components/IconTile";
 import { RangeSwitch } from "@/components/RangeSwitch";
 import { Select } from "@/components/Select";
 import { ViewLink } from "@/components/ViewLink";
-import { SiteAnalytics } from "@/pages/home/SiteAnalytics";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 
 const STRINGS = {
@@ -42,22 +40,12 @@ const STRINGS = {
     funnelFilter: "Store or funnel",
     currencyFilter: "Currency",
     allReports: "All reports",
-    moreNumbers: "More numbers",
     visits: "Visits",
     orders: "Orders",
     sales: "Total sales",
     averageOrderValue: "Average order value",
-    addToCart: "Added to cart",
-    checkouts: "Checkout starts",
-    crossSellAdds: "Cross-sell additions",
-    newOrders: "New orders",
     lostOrders: "Lost orders",
     conversionRate: "Conversion rate",
-    lostRate: "Lost rate",
-    netProfit: "Net profit",
-    newCustomers: "New customers",
-    returningCustomers: "Returning customers",
-    leads: "Leads",
     confirmationRate: "Confirmation rate",
     deliveryRate: "Delivery rate",
   },
@@ -67,22 +55,12 @@ const STRINGS = {
     funnelFilter: "المتجر أو مسار البيع",
     currencyFilter: "العملة",
     allReports: "كل التقارير",
-    moreNumbers: "أرقام أكثر",
     visits: "الزيارات",
     orders: "الطلبات",
     sales: "إجمالي المبيعات",
     averageOrderValue: "متوسط قيمة الطلب",
-    addToCart: "إضافات للسلة",
-    checkouts: "بدء إتمام الطلب",
-    crossSellAdds: "إضافات البيع المتقاطع",
-    newOrders: "طلبات جديدة",
     lostOrders: "طلبات ضائعة",
     conversionRate: "معدل التحويل",
-    lostRate: "نسبة الضياع",
-    netProfit: "صافي الربح",
-    newCustomers: "عملاء جدد",
-    returningCustomers: "عملاء عائدون",
-    leads: "عملاء محتملون",
     confirmationRate: "نسبة التأكيد",
     deliveryRate: "نسبة التسليم",
   },
@@ -93,10 +71,7 @@ type Kind = "count" | "money" | "rate";
 interface Tile {
   key: InsightsMetricKey;
   kind: Kind;
-  spark?: keyof Omit<InsightsDay, "date">;
   to?: string;
-  /** Lower is better: a rise is shown in red. */
-  inverse?: boolean;
 }
 
 /** How well the period's numbers were made, whatever the store sells: beside the chart, which has the numbers themselves. */
@@ -105,20 +80,6 @@ const RATES: (Tile & { icon: IconComponent; tone: TileTone })[] = [
   { key: "conversionRate", kind: "rate", icon: IconClick, tone: "violet", to: "/analytics/web" },
   { key: "confirmationRate", kind: "rate", icon: IconConfirm, tone: "cyan", to: "/confirmation-queue" },
   { key: "deliveryRate", kind: "rate", icon: IconPacked, tone: "teal" },
-];
-
-/** The rest, one press away. */
-const MORE_TILES: Tile[] = [
-  { key: "netProfit", kind: "money", to: "/profit" },
-  { key: "addToCart", kind: "count", spark: "addToCart" },
-  { key: "checkouts", kind: "count", spark: "checkouts" },
-  { key: "lostOrders", kind: "count", spark: "lost", to: "/abandoned-carts", inverse: true },
-  { key: "lostRate", kind: "rate", inverse: true },
-  { key: "newOrders", kind: "count", to: "/orders" },
-  { key: "crossSellAdds", kind: "count", spark: "crossSell" },
-  { key: "newCustomers", kind: "count", to: "/customers" },
-  { key: "returningCustomers", kind: "count", to: "/customers" },
-  { key: "leads", kind: "count", spark: "leads" },
 ];
 
 /** The numbers over the chart: the ones with a value for every day, so each can be drawn. */
@@ -232,25 +193,6 @@ export function StoreChart({ period }: { period: StorePeriod }) {
 const show = (data: InsightsOverview, kind: Kind, v: number | null) =>
   kind === "money" ? (v === null ? "—" : formatMinorMoney(v, data.currency)) : kind === "rate" ? formatPercentValue(percentToRatio(v)) : formatCount(v);
 
-function Tiles({ list, data, before }: { list: Tile[]; data: InsightsOverview; before: InsightsDay[] | null }) {
-  const t = useT(STRINGS);
-  return list.map((tile) => {
-    const metric = data.metrics[tile.key];
-    return (
-      <StatCard
-        key={tile.key}
-        label={t[tile.key]}
-        value={show(data, tile.kind, metric.value)}
-        change={changeOf(metric.value, metric.previous)}
-        inverted={tile.inverse}
-        spark={tile.spark ? data.series.map((day) => day[tile.spark!]) : undefined}
-        sparkPrevious={tile.spark && before ? before.map((day) => day[tile.spark!]) : null}
-        to={tile.to}
-      />
-    );
-  });
-}
-
 function ChartBody({ data, before, busy }: { data: InsightsOverview; before: InsightsDay[] | null; busy: boolean }) {
   const t = useT(STRINGS);
   const today = localDay(Date.now());
@@ -330,41 +272,5 @@ function Rates({ data }: { data: InsightsOverview }) {
         })}
       </ul>
     </Card>
-  );
-}
-
-/**
- * The other numbers of the same answer, and the visits' own report, one press
- * away: the visits are read from the server only once it is opened.
- */
-export function StoreDetails({ period }: { period: StorePeriod }) {
-  const t = useT(STRINGS);
-  const [more, setMore] = useState(false);
-  const moreId = useId();
-  const { data, loading } = period.overview;
-  if (!data) return null;
-  return (
-    <div className={cn("transition-opacity", loading && "opacity-60")}>
-      <button
-        type="button"
-        aria-expanded={more}
-        aria-controls={moreId}
-        onClick={() => setMore((shown) => !shown)}
-        className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg text-sm font-semibold text-ink hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-11"
-      >
-        {t.moreNumbers}
-        <IconCaretDown className={cn("size-4 transition-transform motion-reduce:transition-none", more && "rotate-180")} aria-hidden />
-      </button>
-      <div id={moreId} hidden={!more} className="mt-3 space-y-4">
-        {more && (
-          <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
-              <Tiles list={MORE_TILES} data={data} before={period.before} />
-            </div>
-            <SiteAnalytics />
-          </>
-        )}
-      </div>
-    </div>
   );
 }

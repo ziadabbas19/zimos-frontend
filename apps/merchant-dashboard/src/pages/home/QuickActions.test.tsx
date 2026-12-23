@@ -10,14 +10,14 @@ import { endSession, resetRequestCache } from "@/lib/requestCache";
 import { DEFAULT_SHORTCUT_IDS } from "./shortcutCatalog";
 import { QuickActions } from "./QuickActions";
 
-const DEFAULT_LABELS = ["New order", "Add product", "Confirm orders", "All orders", "Lost orders", "Discounts", "Edit website", "Store settings"];
-const DEFAULT_PATHS = ["/orders/new", "/catalog/new", "/confirmation-queue", "/orders", "/abandoned-carts", "/discounts", "/website", "/store-settings"];
+const DEFAULT_LABELS = ["Add product", "Funnels", "Discounts", "Store settings", "New order", "All orders", "Confirm orders", "Lost orders"];
+const DEFAULT_PATHS = ["/catalog/new", "/funnels", "/discounts", "/store-settings", "/orders/new", "/orders", "/confirmation-queue", "/abandoned-carts"];
 
 const answer = (over: Partial<HomeShortcuts> = {}): HomeShortcuts => ({
   customized: false,
   shortcuts: [...DEFAULT_SHORTCUT_IDS],
   defaults: [...DEFAULT_SHORTCUT_IDS],
-  available: [...DEFAULT_SHORTCUT_IDS, "customers", "media", "reviews", "inbox"],
+  available: [...DEFAULT_SHORTCUT_IDS, "website", "customers", "media", "reviews", "inbox"],
   max: 12,
   ...over,
 });
@@ -33,13 +33,13 @@ beforeEach(() => {
 afterEach(() => forgetHomeShortcuts());
 
 describe("the row of a member who never arranged it", () => {
-  it("is the row Home always had: words, order and paths, with the count on Confirm orders", async () => {
+  it("leads with what builds the store: words, order and paths, with the count on Confirm orders", async () => {
     seedHomeShortcuts("ws_1", answer());
     renderWithProviders(<QuickActions awaiting={5} />);
     expect(links().map((link) => link.querySelector("span.leading-tight")?.textContent)).toEqual(DEFAULT_LABELS);
     expect(paths()).toEqual(DEFAULT_PATHS);
     expect(screen.getByRole("link", { name: /Confirm orders/ })).toHaveTextContent("5");
-    expect(screen.getByRole("link", { name: "New order" }).className).toContain("bg-primary");
+    expect(screen.getByRole("link", { name: "Add product" }).className).toContain("bg-primary");
   });
 
   it("no count, no badge", () => {
@@ -55,7 +55,7 @@ describe("the row of a member who never arranged it", () => {
     seedHomeShortcuts("ws_1", answer());
     renderWithProviders(<QuickActions awaiting={null} />, { locale: "ar" });
     const nav = screen.getByRole("navigation", { name: "اختصارات" });
-    for (const word of ["طلب جديد", "إضافة منتج", "تأكيد الطلبات", "كل الطلبات", "الطلبات المفقودة", "الخصومات", "تعديل الموقع", "إعدادات المتجر"]) {
+    for (const word of ["طلب جديد", "إضافة منتج", "تأكيد الطلبات", "كل الطلبات", "الطلبات المفقودة", "الخصومات", "مسارات البيع", "إعدادات المتجر"]) {
       expect(within(nav).getByRole("link", { name: word })).toBeInTheDocument();
     }
     expect(screen.getByRole("button", { name: "تخصيص الاختصارات" })).toBeInTheDocument();
@@ -90,14 +90,14 @@ describe("the row of a member who never arranged it", () => {
     renderWithProviders(<QuickActions awaiting={null} />);
     const holds = (...any: string[]) => permissions.includes("*") || any.some((p) => permissions.includes(p));
     const expected = [
-      holds("orders.view") && "/orders/new",
       holds("products.view") && "/catalog/new",
-      holds("orders.confirm", "orders.manage") && "/confirmation-queue",
-      holds("orders.view") && "/orders",
-      holds("orders.view") && "/abandoned-carts",
+      holds("funnels.manage") && "/funnels",
       holds("discounts.manage") && "/discounts",
-      holds("website.edit") && "/website",
       holds("website.edit") && "/store-settings",
+      holds("orders.view") && "/orders/new",
+      holds("orders.view") && "/orders",
+      holds("orders.confirm", "orders.manage") && "/confirmation-queue",
+      holds("orders.view") && "/abandoned-carts",
     ].filter(Boolean);
     expect(paths()).toEqual(expected);
   });

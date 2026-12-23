@@ -77,11 +77,11 @@ describe("showing the row", () => {
   it("lists the shortcuts in order, and everything the member may add by section", async () => {
     setup();
     expect(await screen.findByRole("dialog", { name: "Customize shortcuts" })).toBeInTheDocument();
-    expect(rowTitles()).toEqual(["New order", "Add product", "Confirm orders", "All orders", "Lost orders", "Discounts", "Edit website", "Store settings"]);
+    expect(rowTitles()).toEqual(["Add product", "Funnels", "Discounts", "Store settings", "New order", "All orders", "Confirm orders", "Lost orders"]);
     expect(screen.getByText("8 of 12")).toBeInTheDocument();
     expect(offeredRow("Customers")).toHaveAttribute("aria-pressed", "false");
     expect(offeredRow("All orders")).toHaveAttribute("aria-pressed", "true");
-    expect(within(addSection()).getByRole("heading", { name: "Products" })).toBeInTheDocument();
+    expect(within(addSection()).getByRole("heading", { name: "Your store" })).toBeInTheDocument();
   });
 
   it("reads the newest row when it opens", async () => {
@@ -122,7 +122,7 @@ describe("hiding", () => {
 
     await user.click(screen.getByRole("button", { name: "Done" }));
     await waitFor(() => expect(puts(calls)).toHaveLength(1));
-    expect(puts(calls)[0].body).toEqual({ shortcuts: ["new_order", "add_product", "confirmation_queue", "orders", "lost_orders", "website", "store_settings"] });
+    expect(puts(calls)[0].body).toEqual({ shortcuts: ["add_product", "funnels", "store_settings", "new_order", "orders", "confirmation_queue", "lost_orders"] });
   });
 
   it("the keyboard goes on to the next row's button, and the last row's to the one before", async () => {
@@ -199,8 +199,8 @@ describe("adding", () => {
   it("filters by section", async () => {
     const { user } = setup();
     const filters = within(addSection()).getByRole("group", { name: "Filter by section" });
-    await user.click(within(filters).getByRole("button", { name: "Products" }));
-    expect(within(filters).getByRole("button", { name: "Products" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(filters).getByRole("button", { name: "Your store" }));
+    expect(within(filters).getByRole("button", { name: "Your store" })).toHaveAttribute("aria-pressed", "true");
     expect(offeredRow("Media library")).toBeInTheDocument();
     expect(offered("Customers")).not.toBeInTheDocument();
     await user.click(within(filters).getByRole("button", { name: "All" }));
@@ -340,7 +340,7 @@ describe("going back to the default", () => {
   it("draws the default row and forgets the list on Done", async () => {
     const { user, calls, onClose } = setup(answer({ customized: true, shortcuts: ["customers"] }));
     await user.click(await screen.findByRole("button", { name: "Restore defaults" }));
-    expect(rowTitles()).toEqual(["New order", "Add product", "Confirm orders", "All orders", "Lost orders", "Discounts", "Edit website", "Store settings"]);
+    expect(rowTitles()).toEqual(["Add product", "Funnels", "Discounts", "Store settings", "New order", "All orders", "Confirm orders", "Lost orders"]);
     expect(deletes(calls)).toHaveLength(0);
 
     await user.click(screen.getByRole("button", { name: "Done" }));
