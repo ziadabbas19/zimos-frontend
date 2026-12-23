@@ -1,4 +1,13 @@
 import type { Locale } from "@/i18n/LocaleContext";
+import {
+  BLOG_ENABLED,
+  GIFT_CARDS_ENABLED,
+  LOYALTY_ENABLED,
+  POS_ENABLED,
+  PRODUCT_QUESTIONS_ENABLED,
+  SIZE_CHARTS_ENABLED,
+  VISITORS_ENABLED,
+} from "@/lib/features";
 
 /**
  * What the help assistant (HelpChat.tsx) knows: the merchant's common
@@ -13,7 +22,7 @@ import type { Locale } from "@/i18n/LocaleContext";
 
 type Text = Record<Locale, string>;
 
-export type HelpTopicId = "products" | "orders" | "store" | "funnels" | "offers" | "shipping" | "customers" | "analytics" | "account";
+export type HelpTopicId = "products" | "orders" | "store" | "funnels" | "offers" | "shipping" | "customers" | "marketing" | "analytics" | "settings" | "account";
 
 export interface HelpTopic {
   id: HelpTopicId;
@@ -34,6 +43,8 @@ export interface HelpQuestion {
   words: string;
   /** Pages (path starts) on which it is offered first, beside `to`'s own. */
   pages?: string[];
+  /** False while its page is switched off (lib/features): it is not offered then. */
+  when?: boolean;
 }
 
 export const HELP_TOPICS: readonly HelpTopic[] = [
@@ -44,11 +55,14 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { id: "offers", label: { en: "Offers & discounts", ar: "العروض والخصومات" } },
   { id: "shipping", label: { en: "Shipping & payments", ar: "الشحن والدفع" } },
   { id: "customers", label: { en: "Customers", ar: "العملاء" } },
+  { id: "marketing", label: { en: "Marketing & WhatsApp", ar: "التسويق والواتساب" } },
   { id: "analytics", label: { en: "Sales & numbers", ar: "المبيعات والأرقام" } },
+  { id: "settings", label: { en: "My account & settings", ar: "حسابي والإعدادات" } },
   { id: "account", label: { en: "Team, plan & support", ar: "الفريق والخطة والدعم" } },
 ];
 
-export const HELP_QUESTIONS: readonly HelpQuestion[] = [
+/** Every answer, those of switched-off pages included (the tests check them all). */
+export const ALL_HELP_QUESTIONS: readonly HelpQuestion[] = [
   // --- products ---------------------------------------------------------------
   {
     id: "add-product",
@@ -100,12 +114,12 @@ export const HELP_QUESTIONS: readonly HelpQuestion[] = [
     question: { en: "How do I group my products into collections?", ar: "إزاي أقسّم منتجاتي لمجموعات؟" },
     steps: {
       en: [
-        "From «Products», press «Manage collections».",
+        "From «Store editor», open «Collections».",
         "Press «New collection», name it, and choose its products.",
         "Drag a collection to change its place; the store's menus show them in this order.",
       ],
       ar: [
-        "من «المنتجات» دوس «إدارة المجموعات».",
+        "من «محرر المتجر» افتح «المجموعات».",
         "دوس «مجموعة جديدة»، سمّيها واختار منتجاتها.",
         "اسحب المجموعة عشان تغيّر مكانها، والمتجر بيعرضها بنفس الترتيب.",
       ],
@@ -536,7 +550,622 @@ export const HELP_QUESTIONS: readonly HelpQuestion[] = [
     shot: "support",
     words: "support help contact ticket problem issue team human دعم مساعدة تواصل تذكرة مشكلة كلم حد",
   },
+  // --- more about products ----------------------------------------------------
+  {
+    id: "product-page",
+    topic: "products",
+    question: { en: "What can I change on a product's page?", ar: "إيه اللي أقدر أعدّله في صفحة المنتج؟" },
+    steps: {
+      en: [
+        "Open «Products» and press the product.",
+        "«Basics» holds its name, description, status and price; press «Save basics» after a change.",
+        "Below are «Images», «Video», «Variants», «Offers» and «Custom fields», each saved on its own.",
+      ],
+      ar: [
+        "افتح «المنتجات» ودوس على المنتج.",
+        "«البيانات الأساسية» فيها الاسم والوصف والحالة والسعر، ودوس «حفظ البيانات الأساسية» بعد أي تعديل.",
+        "تحتها «الصور» و«الفيديو» و«المتغيرات» و«العروض» و«حقول مخصصة»، وكل جزء بيتحفظ لوحده.",
+      ],
+    },
+    to: "/catalog",
+    shot: "edit-product",
+    words: "edit product price description status hide draft active change تعديل عدل منتج سعر وصف حالة اخفي مسودة نشط اغير",
+  },
+  {
+    id: "product-video",
+    topic: "products",
+    question: { en: "How do I add a video to a product?", ar: "إزاي أضيف فيديو للمنتج؟" },
+    steps: {
+      en: ["Open the product from «Products».", "In «Video», press «Upload a video», or paste a video link (YouTube, TikTok…).", "It shows beside the product's pictures in the store."],
+      ar: ["افتح المنتج من «المنتجات».", "في قسم «الفيديو» دوس «ارفع فيديو»، أو الصق رابط الفيديو (يوتيوب، تيك توك…).", "هيظهر جنب صور المنتج في المتجر."],
+    },
+    to: "/catalog",
+    shot: "edit-product",
+    words: "video youtube tiktok reel clip فيديو يوتيوب تيك توك ريل مقطع",
+  },
+  {
+    id: "reviews",
+    topic: "products",
+    question: { en: "How do I show my customers' reviews?", ar: "إزاي أعرض تقييمات العملاء؟" },
+    steps: {
+      en: [
+        "Open «Products», then «Reviews».",
+        "A new review waits in «Waiting for you»: show it in the store or hide it.",
+        "«Add a review from another site» adds one a customer left you elsewhere.",
+      ],
+      ar: [
+        "افتح «المنتجات» وبعدين «التقييمات».",
+        "التقييم الجديد بيستنى في «تنتظر موافقتك»: اظهره في المتجر أو اخفيه.",
+        "«إضافة تقييم من مصدر خارجي» بتضيف تقييم العميل كتبهولك في مكان تاني.",
+      ],
+    },
+    to: "/reviews",
+    shot: "reviews",
+    words: "review reviews rating stars feedback opinion تقييم تقييمات اراء رأي نجوم ريفيو ريفيوهات",
+  },
+  {
+    id: "product-questions",
+    topic: "products",
+    question: { en: "How do I answer customers' questions on a product?", ar: "إزاي أرد على أسئلة العملاء على المنتج؟" },
+    steps: {
+      en: ["Open «Products», then «Questions».", "A new question waits in «Waiting for an answer».", "Write your answer: it shows under the product in «Published»."],
+      ar: ["افتح «المنتجات» وبعدين «الأسئلة».", "السؤال الجديد بيستنى في «بانتظار الرد».", "اكتب ردك، وهيظهر تحت المنتج في «منشورة»."],
+    },
+    to: "/questions",
+    shot: "product-questions",
+    words: "question questions ask answer reply faq سؤال اسئلة استفسار رد ارد",
+    when: PRODUCT_QUESTIONS_ENABLED,
+  },
+  {
+    id: "size-charts",
+    topic: "products",
+    question: { en: "How do I add a size chart?", ar: "إزاي أضيف جدول مقاسات؟" },
+    steps: {
+      en: ["Open «Products», then «Size charts».", "Press «New size chart» and write the sizes and their measures.", "Choose the products it shows on, and save."],
+      ar: ["افتح «المنتجات» وبعدين «جداول المقاسات».", "دوس «جدول مقاسات جديد» واكتب المقاسات ومقاييسها.", "اختار المنتجات اللي يظهر عليها، واحفظ."],
+    },
+    to: "/size-charts",
+    shot: "size-charts",
+    words: "size chart guide measure measurements table جدول مقاسات مقاس دليل قياس قياسات",
+    when: SIZE_CHARTS_ENABLED,
+  },
+  {
+    id: "media",
+    topic: "products",
+    question: { en: "Where are all the pictures I uploaded?", ar: "فين كل الصور اللي رفعتها؟" },
+    steps: {
+      en: ["Open «Products», then «Media library».", "Every picture of the store is there; «Upload images» adds more.", "«Copy image link» gives its link, to use anywhere."],
+      ar: ["افتح «المنتجات» وبعدين «مكتبة الصور».", "كل صور المتجر هناك، و«ارفع صور» بتضيف غيرها.", "«انسخ لينك الصورة» بيديك رابطها تستخدمه في أي مكان."],
+    },
+    to: "/media",
+    shot: "media",
+    words: "media library images pictures photos gallery upload مكتبة صور صوره الصور ارفع جاليري لينك",
+  },
+  {
+    id: "digital",
+    topic: "products",
+    question: { en: "How do I sell a file, like an e-book or a template?", ar: "إزاي أبيع ملف، زي كتاب إلكتروني أو تمبلت؟" },
+    steps: {
+      en: [
+        "Open «Products», then «Digital products».",
+        "Press «New product», and add its file from «File library».",
+        "«Delivery» sets how the customer gets it once they pay.",
+      ],
+      ar: [
+        "افتح «المنتجات» وبعدين «المنتجات الرقمية».",
+        "دوس «منتج جديد»، وضيف الملف بتاعه من «مكتبة الملفات».",
+        "«التسليم» بيحدد العميل هيستلمه إزاي بعد ما يدفع.",
+      ],
+    },
+    to: "/digital",
+    shot: "digital",
+    words: "digital file ebook pdf download template رقمي رقمية ملف كتاب الكتروني تحميل تمبلت",
+  },
+  {
+    id: "courses",
+    topic: "products",
+    question: { en: "How do I sell a course?", ar: "إزاي أبيع كورس؟" },
+    steps: {
+      en: ["Open «Products», then «Courses».", "Press «New course», and add its lessons.", "Customers who buy it open its lessons from their account."],
+      ar: ["افتح «المنتجات» وبعدين «الكورسات».", "دوس «كورس جديد»، وضيف دروسه.", "العميل اللي يشتريه بيفتح الدروس من حسابه."],
+    },
+    to: "/courses",
+    shot: "courses",
+    words: "course courses lesson lessons class teach online كورس كورسات دورة درس دروس تعليم شرح",
+  },
+  {
+    id: "shoppable",
+    topic: "products",
+    question: { en: "What are shoppable images?", ar: "يعني إيه صور تفاعلية؟" },
+    steps: {
+      en: [
+        "A picture with your products marked on it: the customer taps one and goes to it.",
+        "Open «Products», then «Shoppable images», and press «New image».",
+        "Upload the picture, put your products on it, then add it to a page in the store editor.",
+      ],
+      ar: [
+        "صورة عليها منتجاتك متعلّم مكانها: العميل يدوس على المنتج يروحله.",
+        "افتح «المنتجات» وبعدين «الصور التفاعلية»، ودوس «صورة جديدة».",
+        "ارفع الصورة وحط منتجاتك عليها، وبعدين ضيفها في صفحة من محرر المتجر.",
+      ],
+    },
+    to: "/shoppable-images",
+    shot: "shoppable",
+    words: "shoppable image tag products lookbook shop the look صورة تفاعلية تفاعليه علم المنتجات لوك",
+  },
+  // --- more about orders ------------------------------------------------------
+  {
+    id: "orders-board",
+    topic: "orders",
+    question: { en: "Can I see my orders as a board by status?", ar: "أقدر أشوف الأوردرات كلوحة حسب الحالة؟" },
+    steps: {
+      en: ["Open «Orders» and press «Tools».", "Press «Board»: every status is a column, with its orders under it.", "«Refresh» brings the newest orders."],
+      ar: ["افتح «الطلبات» ودوس «أدوات».", "دوس «اللوحة»: كل حالة عمود، وتحتها الأوردرات بتاعتها.", "«تحديث» بيجيب أحدث الأوردرات."],
+    },
+    to: "/orders/board",
+    shot: "orders-board",
+    words: "board kanban columns status view لوحة اعمدة كانبان حالات عرض",
+    pages: ["/orders"],
+  },
+  {
+    id: "fraud",
+    topic: "orders",
+    question: { en: "How do I stop fake orders?", ar: "إزاي أوقف الأوردرات الوهمية؟" },
+    steps: {
+      en: [
+        "Open «Orders», then «Fraud protection».",
+        "In «Rules», turn on the checks you want, such as orders from a phone that never takes delivery.",
+        "Orders that fail them wait in «Flagged»; block a phone or an address in «Blocked».",
+      ],
+      ar: [
+        "افتح «الطلبات» وبعدين «الحماية من الاحتيال».",
+        "من «القواعد» شغّل الفحص اللي عايزه، زي الأوردرات من رقم مبيستلمش.",
+        "الأوردرات اللي بتقع فيه بتستنى في «المشتبه بها»، وتقدر تحظر رقم أو عنوان من «المحظورون».",
+      ],
+    },
+    to: "/fraud",
+    shot: "fraud",
+    words: "fraud fake spam block blocked scam phone ban وهمي وهمية فيك احتيال نصب حظر احظر بلوك رقم مزعج",
+  },
+  {
+    id: "settlements",
+    topic: "orders",
+    question: { en: "How do I follow the cash the couriers collected?", ar: "إزاي أتابع فلوس الشحن اللي مع شركات الشحن؟" },
+    steps: {
+      en: [
+        "Open «Orders», then «COD settlements».",
+        "«With couriers» shows the cash each courier collected and still owes you.",
+        "When a courier pays you, press «Record a transfer».",
+      ],
+      ar: [
+        "افتح «الطلبات» وبعدين «تحصيل الشحن».",
+        "«لدى شركات الشحن» بيوريك الفلوس اللي كل شركة حصّلتها ولسه ماحولتهاش.",
+        "لما الشركة تحوّلك، دوس «تسجيل تحويل».",
+      ],
+    },
+    to: "/settlements",
+    shot: "settlements",
+    words: "cod cash settlement settlements courier collected transfer money bosta aramex تحصيل تسوية تسويات فلوس شركة الشحن حولت تحويل كاش بوسطة",
+  },
+  {
+    id: "pos",
+    topic: "orders",
+    question: { en: "How do I record a sale in my shop?", ar: "إزاي أسجل بيعة في المحل؟" },
+    steps: {
+      en: [
+        "Open «Orders», then «Point of sale».",
+        "Search for the product by name, code or barcode, and add it.",
+        "Write the customer's phone if you like, choose «Cash» or «Card», and press «Pay».",
+      ],
+      ar: [
+        "افتح «الطلبات» وبعدين «نقطة البيع».",
+        "دوّر على المنتج بالاسم أو الكود أو الباركود، وضيفه.",
+        "اكتب موبايل العميل لو حابب، واختار «نقدًا» أو «بطاقة»، ودوس «الدفع».",
+      ],
+    },
+    to: "/pos",
+    shot: "pos",
+    words: "pos point of sale shop till cashier barcode in store offline محل كاشير نقطة البيع باركود فرع بيع",
+    when: POS_ENABLED,
+  },
+  // --- more about the store ---------------------------------------------------
+  {
+    id: "social-whatsapp",
+    topic: "store",
+    question: { en: "How do I add my social links and a WhatsApp button?", ar: "إزاي أضيف لينكات السوشيال وزرار واتساب في المتجر؟" },
+    steps: {
+      en: [
+        "Open «Store settings», then «General».",
+        "In «Social links», write your page links: they show at the bottom of the store.",
+        "In «Floating WhatsApp button», turn on «Show the button» and write your number, then save.",
+      ],
+      ar: [
+        "افتح «إعدادات المتجر» وبعدين «عام».",
+        "في «روابط التواصل» اكتب لينكات صفحاتك، وهتظهر تحت في المتجر.",
+        "في «زر واتساب العائم» شغّل «إظهار الزر» واكتب رقمك، واحفظ.",
+      ],
+    },
+    to: "/store-settings/general",
+    shot: "store-general",
+    words: "social facebook instagram tiktok links whatsapp button chat footer سوشيال فيسبوك انستجرام تيك توك لينكات روابط واتساب زرار زر شات",
+  },
+  {
+    id: "favicon",
+    topic: "store",
+    question: { en: "How do I change the icon on my store's browser tab?", ar: "إزاي أغيّر الأيقونة اللي بتظهر في تاب المتجر؟" },
+    steps: {
+      en: ["Open «Store settings», then «General».", "In «Store identity», press «Upload icon», or «Choose from library».", "Press «Save changes»."],
+      ar: ["افتح «إعدادات المتجر» وبعدين «عام».", "في «هوية المتجر» دوس «رفع أيقونة»، أو «اختيار من المكتبة».", "دوس «حفظ التغييرات»."],
+    },
+    to: "/store-settings/general",
+    shot: "store-general",
+    words: "favicon icon tab browser ايقونة ايقونه فافيكون تاب المتصفح",
+  },
+  {
+    id: "cart",
+    topic: "store",
+    question: { en: "How do I change how the cart opens in my store?", ar: "إزاي أغيّر طريقة فتح السلة في المتجر؟" },
+    steps: {
+      en: ["Open «Store settings», then «Cart behavior».", "Choose «When the cart opens» and «How it appears».", "«Play again» shows it, then press «Save changes»."],
+      ar: ["افتح «إعدادات المتجر» وبعدين «سلوك السلة».", "اختار «متى تفتح السلة» و«طريقة الظهور».", "«إعادة التشغيل» بتوريهولك، وبعدين دوس «حفظ التغييرات»."],
+    },
+    to: "/store-settings/cart",
+    shot: "store-cart",
+    words: "cart drawer basket add to cart popup open سلة السلة عربة الشراء اضف للسلة تفتح",
+  },
+  {
+    id: "customer-accounts",
+    topic: "store",
+    question: { en: "Can customers make an account in my store?", ar: "العملاء يقدروا يعملوا حساب في متجري؟" },
+    steps: {
+      en: ["Open «Store settings», then «Customer accounts».", "Choose «How customers sign in».", "Signed-in customers see their orders without asking you."],
+      ar: ["افتح «إعدادات المتجر» وبعدين «حسابات العملاء».", "اختار «طريقة تسجيل دخول العميل».", "العميل اللي يسجل دخول بيشوف أوردراته من غير ما يسألك."],
+    },
+    to: "/store-settings/customer-accounts",
+    shot: "customer-accounts",
+    words: "customer account accounts login sign in register حساب حسابات تسجيل دخول العميل ريجستر",
+  },
+  {
+    id: "fonts",
+    topic: "store",
+    question: { en: "How do I change my store's font?", ar: "إزاي أغيّر خط المتجر؟" },
+    steps: {
+      en: ["Open «Settings», then «Store fonts».", "Choose a font for each language.", "Press «Save fonts»."],
+      ar: ["افتح «الإعدادات» وبعدين «خطوط المتجر».", "اختار خط لكل لغة.", "دوس «حفظ الخطوط»."],
+    },
+    to: "/settings?tab=fonts",
+    shot: "fonts",
+    words: "font fonts typeface text writing خط خطوط الكتابة فونت",
+  },
+  {
+    id: "blog",
+    topic: "store",
+    question: { en: "How do I write articles on my store?", ar: "إزاي أكتب مقالات في متجري؟" },
+    steps: {
+      en: ["Open «Store editor», then «Blog».", "Press «New post», write it and add a picture.", "Publish it: it shows in your store's blog."],
+      ar: ["افتح «محرر المتجر» وبعدين «المدونة».", "دوس «مقال جديد»، واكتبه وحط صورة.", "انشره، وهيظهر في مدونة المتجر."],
+    },
+    to: "/blog",
+    shot: "blog",
+    words: "blog post posts article articles write مدونة بلوج مقال مقالات بوست اكتب",
+    when: BLOG_ENABLED,
+  },
+  // --- marketing --------------------------------------------------------------
+  {
+    id: "pixels",
+    topic: "marketing",
+    question: { en: "How do I connect the Facebook or TikTok pixel?", ar: "إزاي أربط بيكسل فيسبوك أو تيك توك؟" },
+    steps: {
+      en: [
+        "Open «Marketing».",
+        "In «Tracking tools», press «Connect Meta (Facebook & Instagram)», «Connect TikTok», or the one you advertise on.",
+        "Paste the pixel's ID from the ads account, and save: visits and orders reach your ads.",
+      ],
+      ar: [
+        "افتح «التسويق».",
+        "في «أدوات التتبع» دوس «ربط Meta (Facebook & Instagram)» أو «ربط TikTok» أو المنصة اللي بتعلن عليها.",
+        "الصق رقم البيكسل من حساب الإعلانات واحفظ، والزيارات والأوردرات هتوصل لإعلاناتك.",
+      ],
+    },
+    to: "/marketing",
+    shot: "marketing",
+    words: "pixel facebook meta tiktok snapchat google analytics gtm tag tracking conversion api بيكسل بكسل فيسبوك ميتا تيك توك سناب جوجل تتبع ربط",
+  },
+  {
+    id: "tracked-link",
+    topic: "marketing",
+    question: { en: "How do I know which ad brought each order?", ar: "إزاي أعرف أنهي إعلان جاب الأوردر؟" },
+    steps: {
+      en: [
+        "Open «Marketing», and in «Tracked link for an ad» choose where you advertise.",
+        "Write the campaign's name, choose the store page, and press «Copy link»; use that link in the ad.",
+        "Then «Analytics» → «Sales sources» shows the visits and sales each one brought.",
+      ],
+      ar: [
+        "افتح «التسويق»، وفي «لينك متتبع لإعلان» اختار بتعلن فين.",
+        "اكتب اسم الحملة، واختار صفحة المتجر، ودوس «انسخ اللينك»، واستخدم اللينك ده في الإعلان.",
+        "بعدها «التحليلات» ← «مصادر المبيعات» بتوريك الزيارات والمبيعات اللي جابها كل إعلان.",
+      ],
+    },
+    to: "/marketing",
+    shot: "marketing",
+    words: "utm link campaign which ad source track tracked لينك متتبع حملة انهي اعلان مصدر جاب منين",
+  },
+  {
+    id: "automations",
+    topic: "marketing",
+    question: { en: "How do I send WhatsApp messages automatically?", ar: "إزاي أبعت رسايل واتساب أوتوماتيك؟" },
+    steps: {
+      en: [
+        "Open «Marketing», then «Automations», and press «Connect WhatsApp» once.",
+        "In «Ready-made automations» choose one, like «Order confirmation on WhatsApp» or «Order shipped».",
+        "Press «Switch on»: it sends by itself each time.",
+      ],
+      ar: [
+        "افتح «التسويق» وبعدين «الأتمتة»، ودوس «ربط واتساب» أول مرة.",
+        "من «أتمتة جاهزة» اختار اللي عايزه، زي «تأكيد الطلب عبر واتساب» أو «تم شحن الطلب».",
+        "دوس «تفعيل»، وهتتبعت لوحدها كل مرة.",
+      ],
+    },
+    to: "/automations",
+    shot: "automations",
+    words: "automation automations automatic whatsapp message send flow abandoned shipped confirm اتمتة اوتوماتيك تلقائي رسايل رسالة واتساب ابعت فلو",
+  },
+  {
+    id: "whatsapp-message",
+    topic: "marketing",
+    question: { en: "How do I change the WhatsApp order confirmation message?", ar: "إزاي أغيّر نص رسالة تأكيد الأوردر على واتساب؟" },
+    steps: {
+      en: [
+        "Open «Settings», then «WhatsApp message».",
+        "Write your message; press «Customer name», «Order number» or «Total» to put them in it.",
+        "Press «Save message».",
+      ],
+      ar: [
+        "افتح «الإعدادات» وبعدين «رسالة واتساب».",
+        "اكتب رسالتك، ودوس «اسم العميل» أو «رقم الطلب» أو «الإجمالي» عشان تتحط فيها.",
+        "دوس «حفظ الرسالة».",
+      ],
+    },
+    to: "/settings?tab=whatsapp-message",
+    shot: "whatsapp-message",
+    words: "whatsapp message text template confirmation wording نص رسالة واتساب تاكيد تمبلت الكلام",
+  },
+  {
+    id: "inbox",
+    topic: "marketing",
+    question: { en: "Where do I read my customers' WhatsApp messages?", ar: "فين أقرا رسايل العملاء على واتساب؟" },
+    steps: {
+      en: ["Open «Customers», then «Messages».", "The first time, press «Connect WhatsApp».", "Every chat is there, and you reply from it."],
+      ar: ["افتح «العملاء» وبعدين «الرسائل».", "أول مرة دوس «اربط واتساب».", "كل المحادثات هناك، وبترد منها."],
+    },
+    to: "/inbox",
+    shot: "inbox",
+    words: "inbox messages chat chats whatsapp reply conversation رسائل رسايل شات محادثة محادثات واتساب ارد انبوكس",
+  },
+  // --- more offers and customers ---------------------------------------------
+  {
+    id: "gift-cards",
+    topic: "offers",
+    question: { en: "How do I make a gift card?", ar: "إزاي أعمل بطاقة هدية؟" },
+    steps: {
+      en: ["Open «Offers & discounts», then «Gift cards».", "Press «Issue gift card» and choose its value.", "«Copy link» gives it to send to the customer."],
+      ar: ["افتح «العروض والخصومات» وبعدين «بطاقات الهدايا».", "دوس «إنشاء بطاقة هدية» واختار قيمتها.", "«نسخ الرابط» بيديك لينكها تبعته للعميل."],
+    },
+    to: "/gift-cards",
+    shot: "gift-cards",
+    words: "gift card cards voucher present balance بطاقة هدية هدايا جيفت كارت قسيمة رصيد",
+    when: GIFT_CARDS_ENABLED,
+  },
+  {
+    id: "loyalty",
+    topic: "customers",
+    question: { en: "How do I reward customers with points?", ar: "إزاي أكافئ العملاء بنقاط؟" },
+    steps: {
+      en: [
+        "Open «Customers», then «Loyalty & rewards».",
+        "In «Earning points» write how many points each 1 EGP gives, and in «Spending points» what a point is worth.",
+        "Turn the programme on: customers earn points on each order and spend them on the next.",
+      ],
+      ar: [
+        "افتح «العملاء» وبعدين «الولاء والمكافآت».",
+        "في «كسب النقاط» اكتب كل جنيه بكام نقطة، وفي «استخدام النقاط» النقطة بكام.",
+        "شغّل البرنامج: العميل بياخد نقاط مع كل أوردر ويستخدمها في اللي بعده.",
+      ],
+    },
+    to: "/loyalty",
+    shot: "loyalty",
+    words: "loyalty points rewards reward cashback vip ولاء نقاط مكافأة مكافآت كاش باك",
+    when: LOYALTY_ENABLED,
+  },
+  // --- more numbers -----------------------------------------------------------
+  {
+    id: "realtime",
+    topic: "analytics",
+    question: { en: "Who is on my store right now?", ar: "مين داخل متجري دلوقتي؟" },
+    steps: {
+      en: [
+        "Open «Analytics», then «Realtime».",
+        "The map shows where today's visitors are, and «In the last 10 minutes» who is on the store now.",
+        "«Checking out now» and «Latest purchases» show who is buying.",
+      ],
+      ar: [
+        "افتح «التحليلات» وبعدين «مباشر الآن».",
+        "الخريطة بتوريك زوار النهارده منين، و«خلال آخر 10 دقائق» مين في المتجر دلوقتي.",
+        "«يُتمّون الطلب الآن» و«أحدث المشتريات» بيوروك مين بيشتري.",
+      ],
+    },
+    to: "/analytics/realtime",
+    shot: "realtime",
+    words: "realtime live now online visitors map right now مباشر لايف دلوقتي الان زوار خريطة داخل",
+  },
+  {
+    id: "visitors",
+    topic: "analytics",
+    question: { en: "Where do my visitors come from?", ar: "زوار متجري جايين منين؟" },
+    steps: {
+      en: ["Open «Analytics», then «Visitors».", "Choose the period: «Today», «7 days» or «30 days».", "«Campaigns» and «Governorates» show where they came from."],
+      ar: ["افتح «التحليلات» وبعدين «الزوار».", "اختار الفترة: «اليوم» أو «7 أيام» أو «30 يومًا».", "«الحملات» و«المحافظات» بيوروك جايين منين."],
+    },
+    to: "/analytics/visitors",
+    shot: "visitors",
+    words: "visitors visits traffic where from governorate campaign زوار زيارات ترافيك جايين منين محافظات",
+    when: VISITORS_ENABLED,
+  },
+  {
+    id: "attribution",
+    topic: "analytics",
+    question: { en: "Which source brings me the most sales?", ar: "أنهي مصدر بيجيبلي مبيعات أكتر؟" },
+    steps: {
+      en: ["Open «Analytics», then «Sales sources».", "«By Source» shows the visits and sales of each: Facebook, TikTok, Google…", "Choose «Campaign» or «Ad content» to compare your ads."],
+      ar: ["افتح «التحليلات» وبعدين «مصادر المبيعات».", "«حسب المصدر» بيوريك زيارات ومبيعات كل واحد: فيسبوك، تيك توك، جوجل…", "اختار «الحملة» أو «محتوى الإعلان» عشان تقارن إعلاناتك."],
+    },
+    to: "/analytics/attribution",
+    shot: "attribution",
+    words: "attribution source sources utm campaign best channel roas مصدر مصادر المبيعات حملة احسن قناة",
+  },
+  {
+    id: "profit",
+    topic: "analytics",
+    question: { en: "How do I see my real profit after costs?", ar: "إزاي أعرف مكسبي الحقيقي بعد التكاليف؟" },
+    steps: {
+      en: [
+        "Open «Analytics», then «Profit».",
+        "Add your costs in «Costs» (product cost, packing, salaries…).",
+        "The «Profit statement» then shows what is left after costs and ad spend, «By day», «By product» or «By campaign».",
+      ],
+      ar: [
+        "افتح «التحليلات» وبعدين «الأرباح».",
+        "ضيف تكاليفك من «التكاليف» (تكلفة المنتج، التغليف، المرتبات…).",
+        "«قائمة الأرباح» هتوريك اللي فاضل بعد التكاليف والإعلانات، «حسب اليوم» أو «حسب المنتج» أو «حسب الحملة».",
+      ],
+    },
+    to: "/profit",
+    shot: "profit",
+    words: "profit net cost costs margin real earn earnings مكسب ربح ارباح صافي تكلفة تكاليف هامش",
+  },
+  {
+    id: "ads",
+    topic: "analytics",
+    question: { en: "How do I record what I spend on ads?", ar: "إزاي أسجل مصاريف الإعلانات؟" },
+    steps: {
+      en: ["Open «Analytics», then «Ad spend».", "Press «Add spend» for each campaign, or «Import CSV» from the ads account.", "Profit and «Sales sources» then count it."],
+      ar: ["افتح «التحليلات» وبعدين «مصاريف الإعلانات».", "دوس «أضف إنفاقًا» لكل حملة، أو «استيراد CSV» من حساب الإعلانات.", "الأرباح و«مصادر المبيعات» بيحسبوه بعدها."],
+    },
+    to: "/ads",
+    shot: "ads",
+    words: "ad spend ads cost budget facebook ads spent مصاريف الاعلانات اعلانات صرف ميزانية دفعت",
+  },
+  // --- my account and settings ------------------------------------------------
+  {
+    id: "profile",
+    topic: "settings",
+    question: { en: "How do I change my name or email?", ar: "إزاي أغيّر اسمي أو إيميلي؟" },
+    steps: {
+      en: ["Open «Settings», then «Profile».", "Write your name and press «Save name».", "«Change email» changes the email you sign in with."],
+      ar: ["افتح «الإعدادات» وبعدين «الملف الشخصي».", "اكتب اسمك ودوس «حفظ الاسم».", "«تغيير البريد الإلكتروني» بيغيّر الإيميل اللي بتدخل بيه."],
+    },
+    to: "/settings?tab=profile",
+    shot: "profile",
+    words: "profile name email username account change اسم ايميل بريد حسابي اغير بروفايل",
+  },
+  {
+    id: "security",
+    topic: "settings",
+    question: { en: "How do I keep my account safe?", ar: "إزاي أأمّن حسابي؟" },
+    steps: {
+      en: [
+        "Open «Settings», then «Security».",
+        "In «Password», press «Change your password»: a link to set a new one reaches you.",
+        "If you think someone else signed in, press «Sign out of all devices».",
+      ],
+      ar: [
+        "افتح «الإعدادات» وبعدين «الأمان».",
+        "في «كلمة المرور» دوس «تغيير كلمة المرور»، وهيوصلك لينك تعمل بيه كلمة سر جديدة.",
+        "لو حاسس إن حد تاني دخل، دوس «تسجيل الخروج من كل الأجهزة».",
+      ],
+    },
+    to: "/settings?tab=security",
+    shot: "security",
+    words: "security safe password two step 2fa hacked sign out devices امان امن باسورد كلمة السر خطوتين اتهكر تسجيل خروج اجهزة",
+  },
+  {
+    id: "appearance",
+    topic: "settings",
+    question: { en: "How do I change the language or use dark mode?", ar: "إزاي أغيّر اللغة أو أخلي الشكل غامق؟" },
+    steps: {
+      en: ["Open «Settings», then «Language and look».", "Choose «عربي» or «English».", "Choose «Light», «Dark» or «Black»."],
+      ar: ["افتح «الإعدادات» وبعدين «اللغة والشكل».", "اختار «عربي» أو «English».", "اختار «فاتح» أو «داكن» أو «أسود»."],
+    },
+    to: "/settings?tab=appearance",
+    shot: "appearance",
+    words: "language arabic english dark mode light theme night لغة عربي انجليزي دارك غامق فاتح ليلي",
+  },
+  {
+    id: "notifications",
+    topic: "settings",
+    question: { en: "How do I choose which notifications I get?", ar: "إزاي أختار الإشعارات اللي توصلني؟" },
+    steps: {
+      en: ["Open «Settings», then «Notifications».", "In «My notifications», choose what reaches you, and where."],
+      ar: ["افتح «الإعدادات» وبعدين «الإشعارات».", "في «إشعاراتي» اختار إيه اللي يوصلك، وفين."],
+    },
+    to: "/settings?tab=notifications",
+    shot: "notifications",
+    words: "notification notifications alert alerts email sound new order اشعار اشعارات تنبيه تنبيهات صوت اوردر جديد",
+  },
+  {
+    id: "activity",
+    topic: "settings",
+    question: { en: "Who changed what in my store?", ar: "مين عدّل إيه في المتجر؟" },
+    steps: {
+      en: ["Open «Settings», then «Activity log».", "Every change is there, with who made it and when.", "«Filters» and «Last 7 days» narrow it; open one to see its details."],
+      ar: ["افتح «الإعدادات» وبعدين «سجل النشاط».", "كل تعديل موجود، مين عمله وإمتى.", "«الفلاتر» و«آخر ٧ أيام» بيضيقوا القايمة، وافتح أي واحد تشوف تفاصيله."],
+    },
+    to: "/activity",
+    shot: "activity",
+    words: "activity log history audit who changed deleted سجل النشاط مين عدل مين مسح تاريخ التعديلات",
+  },
+  {
+    id: "developers",
+    topic: "settings",
+    question: { en: "Where are the API keys and webhooks?", ar: "فين مفاتيح الـ API والـ webhooks؟" },
+    steps: {
+      en: ["Open «Settings», then «For developers».", "«New API key» makes a key; «Add endpoint» sends your store's events to a link.", "«API reference» explains every call."],
+      ar: ["افتح «الإعدادات» وبعدين «للمطوّرين».", "«مفتاح جديد» بيعمل مفتاح، و«إضافة رابط» بيبعت أحداث المتجر للينك.", "«توثيق الـ API» فيه شرح كل حاجة."],
+    },
+    to: "/settings?tab=developers",
+    shot: "developers",
+    words: "api key keys webhook webhooks developer integration token مفتاح مفاتيح ويب هوك مطور ربط برمجة",
+  },
+  // --- more account and support ----------------------------------------------
+  {
+    id: "suggestions",
+    topic: "account",
+    question: { en: "I want to suggest a feature", ar: "عايز أقترح ميزة" },
+    steps: {
+      en: ["Open «Contact support», then «Suggest a feature».", "Write its title and what it should do.", "Press «Send suggestion»: «Your suggestions» shows where it stands."],
+      ar: ["افتح «تواصل مع الدعم» وبعدين «اقترح ميزة».", "اكتب العنوان والميزة المفروض تعمل إيه.", "دوس «إرسال الاقتراح»، و«اقتراحاتك» بتوريك وصل لفين."],
+    },
+    to: "/suggestions",
+    shot: "suggestions",
+    words: "suggest suggestion feature idea request اقترح اقتراح ميزة فكرة طلب",
+  },
+  {
+    id: "services",
+    topic: "account",
+    question: { en: "Can someone do the work for me (design, photos, ads)?", ar: "فيه حد يعملّي الشغل (تصميم، تصوير، إعلانات)؟" },
+    steps: {
+      en: ["Open «Contact support», then «Services».", "The services the Zimos team and its partners offer are listed there, with their price.", "Choose one to ask for it."],
+      ar: ["افتح «تواصل مع الدعم» وبعدين «الخدمات».", "الخدمات اللي فريق زيموس وشركاه بيقدموها موجودة هناك بسعرها.", "اختار الخدمة واطلبها."],
+    },
+    to: "/services",
+    shot: "services",
+    words: "service services design photography ads agency hire done for me خدمة خدمات تصميم تصوير اعلانات وكالة حد يعملي",
+  },
 ];
+
+/** The answers offered: those of pages that are switched on. */
+export const HELP_QUESTIONS: readonly HelpQuestion[] = ALL_HELP_QUESTIONS.filter((q) => q.when !== false);
 
 /**
  * A question folded for matching: lower case, no Arabic marks or tatweel, and
