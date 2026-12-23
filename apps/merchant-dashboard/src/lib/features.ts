@@ -337,3 +337,9 @@ export const SITE_VISITOR_DETAILS_ENABLED = import.meta.env.VITE_SITE_VISITOR_DE
  * with the API's STORE_FEATURES delivery_odds. Off: the list as before.
  */
 export const DELIVERY_ODDS_ENABLED = import.meta.env.VITE_DELIVERY_ODDS_ENABLED === "true";
+
+/**
+ * A product's page: every change to its stock, newest first (the order it
+ * was for, who did it). Turn on with the API's STORE_FEATURES stock_history.
+ */
+export const STOCK_HISTORY_ENABLED = import.meta.env.VITE_STOCK_HISTORY_ENABLED === "true";
