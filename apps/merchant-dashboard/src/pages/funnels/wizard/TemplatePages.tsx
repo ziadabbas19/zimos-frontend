@@ -5,6 +5,7 @@ import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { IconDesktop, IconLayout, IconPhoneDevice } from "@/components/icons";
 import { Segmented } from "@/components/Segmented";
 import { TemplateLivePreview } from "@/components/TemplateLivePreview";
+import { deviceOfThisScreen } from "../../website/editor/shell/useEditorLayout";
 import { columnTitle, sectionIcon, sectionLabel } from "../../website/editor/blocks";
 
 const STRINGS = {
@@ -60,7 +61,7 @@ export function TemplatePages({
 }) {
   const t = useT(STRINGS);
   const [pageKey, setPageKey] = useState<string | null>(null);
-  const [device, setDevice] = useState<"mobile" | "desktop">("mobile");
+  const [device, setDevice] = useState<"mobile" | "desktop">(() => (deviceOfThisScreen() === "phone" ? "mobile" : "desktop"));
   const stripRef = useRef<HTMLOListElement>(null);
   const page = pages.find((p) => p.key === pageKey) ?? pages[0] ?? null;
 

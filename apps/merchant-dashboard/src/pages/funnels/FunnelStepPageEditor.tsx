@@ -38,8 +38,7 @@ import { SHELL_STRINGS } from "../website/editor/shell/shellStrings";
 import type { EditorDocument } from "../website/editor/shell/useEditorDocument";
 import { useEditorShortcuts } from "../website/editor/shell/useEditorGuards";
 import {
-  EDITOR_DEVICES,
-  useStoredChoice,
+  deviceOfThisScreen,
   useStoredFlag,
   type EditorDevice,
   type PreviewControls,
@@ -199,8 +198,9 @@ function StepPageEditor({
   const wide = width >= WIDE_BOX;
   /** Room for the device switch; under it the box IS the phone. */
   const roomy = width >= ROOMY_BOX;
-  // Remembered in this browser, apart from the store editor's own choices.
-  const [device, setDevice] = useStoredChoice<EditorDevice>("zimos:funnel-page-editor:device", "phone", EDITOR_DEVICES);
+  // The stage opens on the screen the merchant is using, like the store editor's;
+  // the panels are remembered in this browser, apart from the store editor's own choices.
+  const [device, setDevice] = useState<EditorDevice>(deviceOfThisScreen);
   const [startShown, setStartShown] = useStoredFlag("zimos:funnel-page-editor:start-panel", true);
   const [endShown, setEndShown] = useStoredFlag("zimos:funnel-page-editor:end-panel", true);
   const shownDevice: EditorDevice = roomy ? device : "phone";
