@@ -5,6 +5,7 @@ import { Segmented } from "@/components/Segmented";
 import { SettingsGroup, SettingsRow, SettingsSwitch } from "@/components/settings";
 import { setGlass, setLook, setTone, useAppearance } from "@/lib/appearance";
 import { useAppearanceSaved } from "@/lib/appearanceSync";
+import { PLAIN_LOOK_ENABLED } from "@/lib/features";
 import { GlowColours } from "./GlowColours";
 import { ToneSlider } from "./ToneSlider";
 
@@ -128,8 +129,9 @@ export function AppearanceSection() {
         disabled={glass === "system" || glass === "black"}
         onChange={setGlass}
       />
-      {/* The glows are part of the glass backdrop: without glass there is nothing to colour. */}
-      {glass === "on" && <SettingsRow label={t.glow} hint={t.glowHint} stacked control={<GlowColours />} />}
+      {/* The glows are part of the glass backdrop: without glass there is nothing to colour,
+          and the plain look keeps the page white (theme/plain.css). */}
+      {glass === "on" && !PLAIN_LOOK_ENABLED && <SettingsRow label={t.glow} hint={t.glowHint} stacked control={<GlowColours />} />}
     </SettingsGroup>
   );
 }

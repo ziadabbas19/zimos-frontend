@@ -38,11 +38,16 @@ import '@store-builder/ui/theme/glass/motion.css'
 import './theme/view-transitions.css'
 import '@store-builder/ui/theme/shell.css'
 import '@store-builder/ui/theme/auth.css'
+// The plain look, over every glass layer above: it only sets what they read (theme/plain.css).
+import './theme/plain.css'
+import { PLAIN_LOOK_ENABLED } from './lib/features'
 // The look kept on this device: a choice from before the three looks is carried over on any page, the sign-in ones too.
 import './lib/appearance'
 // Page chunks are fetched on hover / touch-start of a menu item (lib/prefetch.ts).
 import './routes/prefetch'
 import App from './App.tsx'
+
+if (PLAIN_LOOK_ENABLED) document.documentElement.setAttribute('data-plain', '')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
