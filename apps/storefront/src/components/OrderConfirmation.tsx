@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { OrderSnapshot } from "@/lib/commerce";
 import { useStore } from "@/lib/StoreContext";
 import { CheckIcon } from "./Icons";
+import { ShippingPaid } from "./ShippingPaid";
 import { card } from "./ui";
 import { comboText } from "./combos/comboText";
 
@@ -107,7 +108,7 @@ export function OrderSnapshotSummary({
         )}
         <div className="flex justify-between">
           <dt className="text-ink-soft">{t.thankYou.shipping}</dt>
-          <dd className="text-ink">{money(snapshot.shippingAmount, currency)}</dd>
+          <dd className="text-ink"><ShippingPaid amount={snapshot.shippingAmount} pending={snapshot.shippingPending} currency={currency} /></dd>
         </div>
         <div className="flex justify-between border-t border-line pt-3 text-base font-bold text-ink">
           <dt>{t.thankYou.total}</dt>

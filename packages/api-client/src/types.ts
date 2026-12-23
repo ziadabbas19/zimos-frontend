@@ -957,6 +957,8 @@ export interface TrackResult {
   subtotalAmount: string;
   discountAmount: string;
   shippingAmount: string;
+  /** The store had no price for the delivery and the confirmation call has not settled it yet. */
+  shippingPending?: boolean;
   totalAmount: string;
   currency: string;
 }

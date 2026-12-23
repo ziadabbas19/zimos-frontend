@@ -18,6 +18,7 @@ import { useStore } from "@/lib/StoreContext";
 import { Notice, useAccount } from "./AccountShell";
 import { StageBadge } from "./AccountOrders";
 import { RepeatIcon } from "./accountIcons";
+import { ShippingPaid } from "@/components/ShippingPaid";
 import { ShopperReturns } from "@/components/returns/ShopperReturns";
 import { SHOPPER_RETURNS_ENABLED } from "@/lib/features";
 
@@ -282,7 +283,7 @@ export function AccountOrder() {
               )}
               <div className="flex justify-between">
                 <dt className="text-ink-soft">{t.track.shipping}</dt>
-                <dd className="text-ink">{money(order.shippingAmount, currency)}</dd>
+                <dd className="text-ink"><ShippingPaid amount={order.shippingAmount} pending={order.shippingPending} currency={currency} /></dd>
               </div>
               <div className="flex justify-between border-t border-line pt-3 text-base font-bold text-ink">
                 <dt>{t.track.total}</dt>
