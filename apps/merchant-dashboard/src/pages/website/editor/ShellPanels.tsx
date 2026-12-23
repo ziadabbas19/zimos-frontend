@@ -1,3 +1,4 @@
+import { HelpMark } from "@/components/HelpMark";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { FontPairField } from "@/components/fonts/FontPairField";
 import { fontTarget } from "@/components/fonts/fontFocus";
@@ -192,7 +193,6 @@ export function ShellPanel({
   if (sheet) {
     return (
       <div data-slot="store-shell" data-variant="sheet" data-part={part} style={gutters} className="zimos-look">
-        <p className="pb-1 text-sm text-ink-soft">{hint}</p>
         {fields}
       </div>
     );
@@ -214,8 +214,10 @@ export function ShellPanel({
           <PartIcon className="size-[18px]" aria-hidden />
         </span>
         <div className="min-w-0 flex-1 py-0.5">
-          <h2 className="break-words text-sm font-semibold text-ink">{shellPartLabel(part, ui)}</h2>
-          <p className="mt-0.5 text-sm text-ink-soft">{hint}</p>
+          <div className="flex min-h-7 items-center gap-1.5">
+            <h2 className="break-words text-sm font-semibold text-ink">{shellPartLabel(part, ui)}</h2>
+            <HelpMark>{hint}</HelpMark>
+          </div>
         </div>
         <button
           type="button"

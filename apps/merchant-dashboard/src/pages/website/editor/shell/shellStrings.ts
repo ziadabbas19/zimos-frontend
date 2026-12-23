@@ -40,6 +40,7 @@ export const SHELL_STRINGS = {
     publish: "Publish",
     showSectionsPanel: "Show the sections panel",
     hideSectionsPanel: "Hide the sections panel",
+    closeLook: "Close the store look",
     showEditPanel: "Show the editing panel",
     hideEditPanel: "Hide the editing panel",
 
@@ -225,6 +226,7 @@ export const SHELL_STRINGS = {
     publish: "نشر",
     showSectionsPanel: "إظهار لوحة الأقسام",
     hideSectionsPanel: "إخفاء لوحة الأقسام",
+    closeLook: "إغلاق مظهر المتجر",
     showEditPanel: "إظهار لوحة التعديل",
     hideEditPanel: "إخفاء لوحة التعديل",
 

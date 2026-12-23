@@ -1,3 +1,4 @@
+import { HelpMark } from "@/components/HelpMark";
 import { useRef, useState } from "react";
 import { IconClose, IconDelete, IconImage, IconMedia, IconUpload } from "@/components/icons";
 import { Alert, Button, Label, ZLoader, cn } from "@store-builder/ui";
@@ -211,7 +212,10 @@ export function ImageField({
 
   return (
     <div className="space-y-1.5">
-      <Label className={labelHidden ? "sr-only" : undefined}>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label className={labelHidden ? "sr-only" : undefined}>{label}</Label>
+        {hint && <HelpMark>{hint}</HelpMark>}
+      </div>
       <div className="flex items-center gap-3">
         {filled ? <Thumb src={value} alt={label} onRemove={() => onChange("")} /> : <EmptyThumb />}
         <div className="min-w-0 space-y-1">
@@ -223,7 +227,6 @@ export function ImageField({
           ) : (
             uploadButton
           )}
-          {hint && <p className="text-sm leading-6 text-ink-soft">{hint}</p>}
         </div>
       </div>
       <input
@@ -270,7 +273,10 @@ export function ImageListField({
 
   return (
     <div className="space-y-1.5">
-      <Label>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label>{label}</Label>
+        {hint && <HelpMark>{hint}</HelpMark>}
+      </div>
       {value.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {value.map((src, i) => (
@@ -313,7 +319,6 @@ export function ImageListField({
           e.target.value = "";
         }}
       />
-      {hint && <p className="text-sm text-ink-soft">{hint}</p>}
       {error && <Alert variant="danger">{error}</Alert>}
     </div>
   );
