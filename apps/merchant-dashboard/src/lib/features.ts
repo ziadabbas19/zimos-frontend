@@ -351,3 +351,10 @@ export const STOCK_HISTORY_ENABLED = import.meta.env.VITE_STOCK_HISTORY_ENABLED 
  * is the page open. Dashboard only, no API switch. Off: every tab as before.
  */
 export const FEWER_PRODUCT_TABS_ENABLED = import.meta.env.VITE_FEWER_PRODUCT_TABS_ENABLED === "true";
+
+/**
+ * The plain look: a white page, cards in one colour with no shadow, and no
+ * glow colours to pick in Settings → Language and look (theme/plain.css).
+ * Dashboard only, no API switch. Off: the glass with its pools and shades.
+ */
+export const PLAIN_LOOK_ENABLED = import.meta.env.VITE_PLAIN_LOOK_ENABLED === "true";
