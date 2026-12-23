@@ -51,6 +51,7 @@ const STRINGS = {
     DUPLICATE_RESOURCE: "That already exists.",
     INVALID_REFERENCE: "Something this depends on no longer exists. Reload and try again.",
     INTERNAL_SERVER_ERROR: "The server hit an unexpected error. Please try again.",
+    serverAway: "The server is not answering right now. Try again in a moment.",
     ORDER_CANCELLED: "This order is cancelled, so it can't be changed.",
     ORDER_ALREADY_CANCELLED: "This order is already cancelled.",
     ORDER_ALREADY_SHIPPED: "This order has already shipped and can no longer be changed. Open a return instead.",
@@ -187,6 +188,7 @@ const STRINGS = {
     DUPLICATE_RESOURCE: "هذا العنصر موجود بالفعل.",
     INVALID_REFERENCE: "عنصر مرتبط بهذا لم يعد موجودًا. أعد التحميل وحاول مرة أخرى.",
     INTERNAL_SERVER_ERROR: "حدث خطأ غير متوقع في الخادم. حاول مرة أخرى.",
+    serverAway: "الخادم لا يستجيب الآن. حاول مرة أخرى بعد لحظات.",
     ORDER_CANCELLED: "هذا الأوردر ملغي، لذلك لا يمكن تعديله.",
     ORDER_ALREADY_CANCELLED: "هذا الأوردر ملغي بالفعل.",
     ORDER_ALREADY_SHIPPED: "تم شحن هذا الأوردر ولم يعد من الممكن تعديله. افتح مرتجعًا بدلًا من ذلك.",
@@ -305,6 +307,7 @@ const STRINGS = {
 const OWN_KEY_LIST = [
   "network",
   "generic",
+  "serverAway",
   "cancelFailedPermission",
   "cancelFailedAuth",
   "courierReply",
@@ -393,6 +396,8 @@ export function errorMessageIn(locale: Locale, err: unknown, overrides?: ErrorOv
   }
   if (err instanceof ApiError) {
     if (err.status === 403) return t.FORBIDDEN;
+    // The proxy's own page while the server restarts: a status number tells a merchant nothing.
+    if (!code && err.status >= 502 && err.status <= 504) return t.serverAway;
     // An unknown code: the server's sentence beats saying nothing useful.
     return (locale === "ar" && serverErrorAr(code, err.message)) || err.message || t.generic;
   }
