@@ -63,7 +63,7 @@ export function CollectionSlugField({ label, value, onChange }: { label: string;
   // A template's collection the store does not have: kept, and said.
   const known = !value || collections.some((c) => c.slug === value || c.id === value);
   return (
-    <Field label={label} hint={ready && !known ? t.placeMissing : undefined}>
+    <Field label={label} notice={ready && !known ? t.placeMissing : undefined}>
       {({ id }) => (
         <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
           <option value="">{t.placeNewest}</option>

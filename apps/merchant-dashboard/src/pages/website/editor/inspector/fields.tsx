@@ -1,6 +1,7 @@
 import { forwardRef, useId, useState, type ReactNode } from "react";
 import { cn } from "@store-builder/ui";
 import { IconLink, IconWarning, type Icon, type IconProps } from "@/components/icons";
+import { HelpMark } from "@/components/HelpMark";
 import { Segmented } from "@/components/Segmented";
 import { useEditorLocale } from "../editorLocale";
 import { useInspectorEnv, type ContentLanguage } from "./env";
@@ -75,9 +76,12 @@ export function BilingualField({
   if (!single) {
     return (
       <div role="group" aria-labelledby={groupId} data-slot="inspector-bilingual" className="space-y-1.5">
-        <p id={groupId} className="text-sm leading-5 font-medium text-ink">
-          {label}
-        </p>
+        <div className="flex items-center gap-1.5">
+          <p id={groupId} className="text-sm leading-5 font-medium text-ink">
+            {label}
+          </p>
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </div>
         <div className={cn("grid grid-cols-2 gap-2", images ? "items-start" : "items-end")}>
           {LANGUAGES.map((l) => (
             <div key={l} className="min-w-0">
@@ -85,7 +89,6 @@ export function BilingualField({
             </div>
           ))}
         </div>
-        {hint && <p className="text-sm leading-5 text-ink-soft">{hint}</p>}
       </div>
     );
   }
@@ -94,9 +97,12 @@ export function BilingualField({
   return (
     <div role="group" aria-labelledby={groupId} data-slot="inspector-bilingual" className="space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <p id={groupId} className="min-w-0 text-sm leading-5 font-medium text-ink">
-          {label}
-        </p>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <p id={groupId} className="min-w-0 text-sm leading-5 font-medium text-ink">
+            {label}
+          </p>
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </div>
         <Segmented
           size="sm"
           value={language}
@@ -107,7 +113,6 @@ export function BilingualField({
       </div>
       {children(language, { label: t.inLanguage(label, name(language)), labelHidden: true, dir: dirOf(language) })}
       {empty.length > 0 && <p className="sr-only">{empty.map((l) => t.stillEmpty(name(l))).join(t.joiner)}</p>}
-      {hint && <p className="text-sm leading-5 text-ink-soft">{hint}</p>}
     </div>
   );
 }

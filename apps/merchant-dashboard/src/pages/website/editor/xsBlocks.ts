@@ -682,14 +682,14 @@ for (const type of XS_TYPES) {
  * the group changes on the page.
  */
 export type XsFieldGroup = "content" | "layout" | "type" | "pictures" | "buttons" | "colours" | "wording";
-export const XS_FIELD_GROUPS: ReadonlyArray<{ id: XsFieldGroup; title: string; titleAr: string; hint: string; hintAr: string }> = [
-  { id: "content", title: "Content", titleAr: "المحتوى", hint: "The words, pictures and links inside this section.", hintAr: "النصوص والصور والروابط داخل هذا القسم." },
-  { id: "layout", title: "Layout and spacing", titleAr: "التخطيط والمسافات", hint: "Columns, height, width and the space around the section.", hintAr: "عدد الأعمدة والارتفاع والعرض والمسافة حول القسم." },
-  { id: "type", title: "Text sizes", titleAr: "أحجام الخطوط", hint: "How large the heading, the titles and the text are.", hintAr: "حجم العنوان الكبير وعناوين العناصر والنص." },
-  { id: "pictures", title: "Pictures", titleAr: "الصور", hint: "The shape, size and corners of the pictures.", hintAr: "شكل الصور ومقاسها واستدارة حوافها." },
-  { id: "buttons", title: "Buttons", titleAr: "الأزرار", hint: "The size and corners of the buttons.", hintAr: "حجم نص الأزرار واستدارة حوافها." },
+export const XS_FIELD_GROUPS: ReadonlyArray<{ id: XsFieldGroup; title: string; titleAr: string; hint?: string; hintAr?: string }> = [
+  { id: "content", title: "Content", titleAr: "المحتوى" },
+  { id: "layout", title: "Layout and spacing", titleAr: "التخطيط والمسافات" },
+  { id: "type", title: "Text sizes", titleAr: "أحجام الخطوط" },
+  { id: "pictures", title: "Pictures", titleAr: "الصور" },
+  { id: "buttons", title: "Buttons", titleAr: "الأزرار" },
   { id: "colours", title: "Colours", titleAr: "الألوان", hint: "Colours of this section only. Empty keeps the template's.", hintAr: "ألوان هذا القسم فقط. الحقل الفارغ يبقي لون القالب." },
-  { id: "wording", title: "Small wording", titleAr: "الكلمات الثابتة الصغيرة", hint: "Labels the section writes by itself: tabs, buttons, messages.", hintAr: "الكلمات التي يكتبها القسم تلقائيا: التبويبات والأزرار والرسائل." },
+  { id: "wording", title: "Small wording", titleAr: "الكلمات الثابتة الصغيرة" },
 ];
 const GROUP_OF_KEY: Record<string, XsFieldGroup> = {
   columns: "layout", height: "layout", flip: "layout", width: "layout", paddingTop: "layout", paddingBottom: "layout", gap: "layout", align: "layout",

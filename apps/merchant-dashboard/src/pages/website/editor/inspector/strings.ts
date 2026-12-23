@@ -82,7 +82,6 @@ const UI_EN = {
   content: "Content",
   style: "Style",
   visibility: "Visibility",
-  path: "Where this sits",
   backToSection: (name: string) => `Back to the section: ${name}`,
   sectionActions: "Section actions",
   elementActions: "Element actions",
@@ -96,6 +95,8 @@ const UI_EN = {
   // --- a section's content ---
   elementsTitle: "In this section",
   elementsHint: "Tap anything to edit it.",
+  more: "More",
+  sectionSettings: "Section settings",
   row: (n: string) => `Row ${n}`,
   emptyColumn: "Nothing in this column.",
   editElement: (name: string) => `Edit ${name}`,
@@ -209,7 +210,6 @@ const UI_AR: InspectorUi = {
   content: "المحتوى",
   style: "المظهر",
   visibility: "الظهور",
-  path: "موضعه في الصفحة",
   backToSection: (name) => `العودة إلى القسم: ${name}`,
   sectionActions: "إجراءات القسم",
   elementActions: "إجراءات العنصر",
@@ -222,6 +222,8 @@ const UI_AR: InspectorUi = {
 
   elementsTitle: "داخل هذا القسم",
   elementsHint: "اضغط على أي عنصر لتعديله.",
+  more: "المزيد",
+  sectionSettings: "إعدادات القسم",
   row: (n) => `الصف ${n}`,
   emptyColumn: "هذا العمود فارغ.",
   editElement: (name) => `تعديل ${name}`,
