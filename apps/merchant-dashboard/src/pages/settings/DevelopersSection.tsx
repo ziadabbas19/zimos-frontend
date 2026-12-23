@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconCheck, IconCopy, IconDelete, IconEdit } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import {
   ApiError,
@@ -308,9 +310,7 @@ function SecretBox({ t, value }: { t: T; value: string }) {
       <code dir="ltr" className="min-w-0 flex-1 select-all break-all font-mono text-xs text-ink" data-testid="secret-value">
         {value}
       </code>
-      <Button size="sm" variant="outline" onClick={copy}>
-        {copied ? t.copied : t.copy}
-      </Button>
+      <IconButton icon={copied ? IconCheck : IconCopy} label={copied ? t.copied : t.copy} onClick={() => void copy()} />
     </div>
   );
 }
@@ -651,9 +651,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
                     {t.deliveries}
                   </Button>
                   {WEBHOOK_HEADERS_ENABLED && (
-                    <Button size="sm" variant="outline" onClick={() => setEditing(endpoint)}>
-                      {t.editEndpoint}
-                    </Button>
+                    <IconButton icon={IconEdit} label={t.editEndpoint} variant="outline" onClick={() => setEditing(endpoint)} />
                   )}
                   <Button size="sm" variant="outline" onClick={() => setActive(endpoint, !endpoint.isActive)}>
                     {endpoint.isActive ? t.pause : t.resume}
@@ -661,9 +659,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
                   <Button size="sm" variant="ghost" onClick={() => setRotating(endpoint)}>
                     {t.rotate}
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setRemoving(endpoint)}>
-                    {t.remove}
-                  </Button>
+                  <IconButton icon={IconDelete} label={t.remove} onClick={() => setRemoving(endpoint)} />
                 </div>
               </li>
             ))}

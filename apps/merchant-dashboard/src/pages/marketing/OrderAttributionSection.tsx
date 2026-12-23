@@ -1,4 +1,6 @@
 import { formatDateTime } from "@/lib/format";
+import type { ReactNode } from "react";
+import { BrandMark } from "@/components/BrandMark";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Section } from "@/components/Section";
 
@@ -101,7 +103,7 @@ type T = Record<keyof (typeof STRINGS)["en"], string>;
 
 const isObject = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
-function Row({ label, value, ltr }: { label: string; value: string | undefined; ltr?: boolean }) {
+function Row({ label, value, ltr }: { label: string; value: ReactNode; ltr?: boolean }) {
   if (!value) return null;
   return (
     <div className="flex gap-2 text-sm">
@@ -114,18 +116,18 @@ function Row({ label, value, ltr }: { label: string; value: string | undefined; 
 }
 
 function TouchBlock({ t, title, touch }: { t: T; title: string; touch: Touch }) {
-  const click = touch.fbclid ? t.clickMeta : touch.ttclid ? t.clickTiktok : touch.gclid ? t.clickGoogle : touch.scCid ? t.clickSnap : undefined;
+  const click = touch.fbclid ? ["meta", t.clickMeta] : touch.ttclid ? ["tiktok", t.clickTiktok] : touch.gclid ? ["google", t.clickGoogle] : touch.scCid ? ["snapchat", t.clickSnap] : null;
   return (
     <div className="min-w-0">
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">{title}</h3>
       <dl className="space-y-1">
-        <Row label={t.source} value={touch.source ?? t.direct} />
+        <Row label={t.source} value={touch.source ? <BrandMark code={touch.source} label={touch.source} /> : t.direct} />
         <Row label={t.medium} value={touch.medium} />
         <Row label={t.campaign} value={touch.campaign} />
         <Row label={t.content} value={touch.content} />
         <Row label={t.term} value={touch.term} />
         <Row label={t.adId} value={touch.adId} />
-        <Row label={t.click} value={click} />
+        <Row label={t.click} value={click && <BrandMark code={click[0]} label={click[1]} />} />
         <Row label={t.ref} value={touch.ref} />
         <Row label={t.referrer} value={touch.referrer} ltr />
         <Row label={t.landingPage} value={touch.landingPage} ltr />

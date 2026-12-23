@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { IconButton } from "@/components/IconButton";
 import { Link } from "react-router-dom";
 import { LayoutGrid, List } from "lucide-react";
 import { Button, Card, cn } from "@store-builder/ui";
@@ -15,7 +16,7 @@ import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
-import { IconProducts } from "@/components/icons";
+import { IconDelete, IconEdit, IconEye, IconProducts } from "@/components/icons";
 import { DataTable, type Column } from "@/components/DataTable";
 import { ListSheet, ListSkeleton } from "@/components/list";
 import { FilterTabs } from "@/components/FilterTabs";
@@ -253,15 +254,9 @@ export function CatalogProductsPage() {
     const busy = restoring.has(product.id);
     return (
       <>
-        <Button asChild size="sm" variant="ghost">
-          <Link to={`/catalog/${product.id}`}>{t.edit}</Link>
-        </Button>
+        <IconButton icon={IconEdit} label={t.edit} to={`/catalog/${product.id}`} />
         {product.status !== "archived" && (
-          <Button asChild size="sm" variant="ghost" title={t.previewHint}>
-            <a href={`${STOREFRONT_URL}/store/${workspaceId}/products/${product.slug}`} target="_blank" rel="noreferrer">
-              {t.preview}
-            </a>
-          </Button>
+          <IconButton icon={IconEye} label={t.preview} href={`${STOREFRONT_URL}/store/${workspaceId}/products/${product.slug}`} title={t.previewHint} />
         )}
         <DuplicateProductButton product={product} />
         {product.status === "archived" ? (
@@ -286,14 +281,7 @@ export function CatalogProductsPage() {
             </Button>
           </>
         ) : (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-danger hover:bg-danger-soft"
-            onClick={() => setToRemove(product)}
-          >
-            {t.delete}
-          </Button>
+          <IconButton icon={IconDelete} label={t.delete} className="text-danger hover:bg-danger-soft" onClick={() => setToRemove(product)} />
         )}
       </>
     );

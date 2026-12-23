@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
-import { Alert, Button, ZLoader } from "@store-builder/ui";
+import { IconButton } from "@/components/IconButton";
+import { IconRefresh } from "@/components/icons";
+import { Alert, ZLoader } from "@store-builder/ui";
 import { whatsappTemplatesList, whatsappTemplatesSync, type WhatsappTemplateRow } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
@@ -167,10 +168,7 @@ export function WhatsappTemplatesPanel() {
           </div>
           <p className="mt-1 text-xs text-ink-soft">{syncedAt ? fmt(t.synced, { at: formatDateTime(syncedAt) }) : t.neverSynced}</p>
         </div>
-        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void sync()}>
-          {busy ? <ZLoader size="sm" /> : <RefreshCw className="size-4" aria-hidden />}
-          {busy ? t.syncing : t.sync}
-        </Button>
+        <IconButton icon={IconRefresh} label={busy ? t.syncing : t.sync} busy={busy} variant="outline" disabled={busy} onClick={() => void sync()} />
       </div>
       {syncError && <Alert variant="danger">{syncError}</Alert>}
       {templates === null ? (

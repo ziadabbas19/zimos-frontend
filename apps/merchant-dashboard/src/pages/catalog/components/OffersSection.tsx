@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconEdit } from "@/components/icons";
 import { Button, Card, CardContent } from "@store-builder/ui";
 import type { Offer, Variant } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
@@ -137,17 +139,8 @@ export function OffersSection({ productId, offers, variants, onChanged }: Props)
                   </div>
                 </div>
                 <div className="whitespace-nowrap">
-                  <Button size="sm" variant="ghost" onClick={() => setEditing(offer)}>
-                    {t.edit}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-danger hover:bg-danger-soft"
-                    onClick={() => setDeleting(offer)}
-                  >
-                    {t.delete}
-                  </Button>
+                  <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(offer)} />
+                  <IconButton icon={IconDelete} label={t.delete} className="text-danger hover:bg-danger-soft" onClick={() => setDeleting(offer)} />
                 </div>
               </li>
             ))}

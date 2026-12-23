@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Image as ImageIcon, Trash2, Upload } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete } from "@/components/icons";
+import { Image as ImageIcon, Upload } from "lucide-react";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
 import type { MediaAsset } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -134,10 +136,7 @@ export function FaviconField({
           {t.library}
         </Button>
         {value && (
-          <Button size="sm" variant="ghost" disabled={locked} onClick={() => onChange("")}>
-            <Trash2 aria-hidden />
-            {t.remove}
-          </Button>
+          <IconButton icon={IconDelete} label={t.remove} disabled={locked} onClick={() => onChange("")} />
         )}
       </div>
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Button } from "@store-builder/ui";
+import { IconButton } from "@/components/IconButton";
+import { IconRefresh } from "@/components/icons";
 import {
   shipmentTrackingOf,
   trackedShipmentSync,
@@ -134,9 +135,7 @@ export function ManualShipmentTracking({
   return (
     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
       {on && canManage && !TERMINAL_SHIPMENT_STATUSES.has(shipment.status) && (
-        <Button type="button" variant="outline" className="min-h-11" disabled={disabled || busy} onClick={() => void refresh()}>
-          {busy ? t.refreshing : t.refresh}
-        </Button>
+        <IconButton icon={IconRefresh} label={busy ? t.refreshing : t.refresh} busy={busy} variant="outline" disabled={disabled || busy} onClick={() => void refresh()} />
       )}
       {state?.lastCheckedAt && <span>{fmt(t.lastChecked, { provider: providerName, date: formatDateTime(state.lastCheckedAt) })}</span>}
       {failures > 0 && <span className="font-medium text-danger">{t.failed}</span>}

@@ -1,4 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconEdit } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
   shippingProfileCreate,
@@ -135,12 +137,8 @@ export function ShippingProfilesSection({ currency = "EGP" }: { currency?: strin
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="outline" className="min-h-11" onClick={() => setEditing(p)}>
-                    {t.edit}
-                  </Button>
-                  <Button size="sm" variant="ghost" className="min-h-11 text-danger" onClick={() => setRemoving(p)}>
-                    {t.remove}
-                  </Button>
+                  <IconButton icon={IconEdit} label={t.edit} variant="outline" onClick={() => setEditing(p)} />
+                  <IconButton icon={IconDelete} label={t.remove} className="text-danger" onClick={() => setRemoving(p)} />
                 </div>
               </li>
             ))}

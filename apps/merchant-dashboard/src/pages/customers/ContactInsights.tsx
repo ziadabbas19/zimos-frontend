@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { MessageCircle, X } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@store-builder/ui";
 import { contactsGet, contactsSetTags } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { BrandMark } from "@/components/BrandMark";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAsync } from "@/lib/useAsync";
@@ -34,7 +35,7 @@ const STRINGS = {
     forms: "Form submissions",
     noMessage: "No message",
     allForms: "All submissions",
-    inbox: "Open WhatsApp chat",
+    inbox: "Open chat",
   },
   ar: {
     title: "جهة الاتصال",
@@ -52,7 +53,7 @@ const STRINGS = {
     forms: "رسائل النماذج",
     noMessage: "بدون رسالة",
     allForms: "كل الرسائل",
-    inbox: "فتح محادثة واتساب",
+    inbox: "فتح المحادثة",
   },
 } satisfies Messages;
 
@@ -189,7 +190,7 @@ export function ContactInsights({ customerId }: { customerId: string }) {
       {conversationId && (
         <div className="mt-5 border-t border-line pt-4">
           <Link to={`/inbox?conversation=${conversationId}`} className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
-            <MessageCircle className="size-4" aria-hidden />
+            <BrandMark code="whatsapp" className="size-4" />
             {t.inbox}
           </Link>
         </div>

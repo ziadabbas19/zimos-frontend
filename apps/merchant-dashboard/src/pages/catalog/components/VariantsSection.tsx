@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconEdit } from "@/components/icons";
 import { Button, Card, CardContent } from "@store-builder/ui";
 import type { Variant } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
@@ -156,17 +158,8 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
                       )}
                     </td>
                     <td className="py-2 text-end whitespace-nowrap">
-                      <Button size="sm" variant="ghost" onClick={() => setEditing(v)}>
-                        {t.edit}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-danger hover:bg-danger-soft"
-                        onClick={() => setDeleting(v)}
-                      >
-                        {t.delete}
-                      </Button>
+                      <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(v)} />
+                      <IconButton icon={IconDelete} label={t.delete} className="text-danger hover:bg-danger-soft" onClick={() => setDeleting(v)} />
                     </td>
                   </tr>
                 ))}

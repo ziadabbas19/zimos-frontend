@@ -253,5 +253,7 @@ export {
   TriangleAlert as IconWarning,
   WavesHorizontal as IconWaves,
   Globe as IconWebsite,
-  MessageCircle as IconWhatsApp,
 } from "lucide-react";
+
+// Logos in the text colour, for buttons and lists (components/brandIcons.tsx).
+export { IconClaude, IconWhatsApp } from "./brandIcons";

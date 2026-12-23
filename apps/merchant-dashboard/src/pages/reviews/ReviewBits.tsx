@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { cn } from "@store-builder/ui";
 import type { Review } from "@store-builder/api-client";
 import { IconCalendar, IconExternal, IconStar } from "@/components/icons";
+import { brandOf } from "@/components/brandIcons";
+import { BrandMark } from "@/components/BrandMark";
 import { StatusBadge } from "@/components/StatusBadge";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatDate } from "@/lib/format";
@@ -69,7 +71,7 @@ export function FactChip({ children }: { children: ReactNode }) {
 }
 
 /**
- * Where a review the store added came from: «من فيسبوك», «من جوجل», «من <the
+ * Where a review the store added came from: the site's own logo, «من <the
  * name the merchant typed>» for one brought from another site, «أضفته أنت» /
  * «مستورد» for an older one added by hand. Nothing on a customer's own.
  */
@@ -77,6 +79,8 @@ export function ReviewSourceBadge({ review }: { review: Review }) {
   const words = useT(REVIEW_WORDS);
   const text = sourceText(review, words);
   if (!text) return null;
+  const site = isExternal(review) && review.externalSource !== "other" ? review.externalSource : null;
+  if (site && brandOf(site)) return <BrandMark code={site} label={text} />;
   return <StatusBadge value={sourceOf(review)} tone={isExternal(review) ? "info" : "neutral"} text={text} />;
 }
 

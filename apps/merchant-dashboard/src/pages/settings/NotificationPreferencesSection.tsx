@@ -8,6 +8,7 @@ import {
   type MerchantNotificationType,
 } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
+import { BrandMark } from "@/components/BrandMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -126,7 +127,7 @@ export function NotificationPreferencesSection() {
                       </th>
                       {channels.map((channel) => (
                         <th key={channel} scope="col" className="px-3 py-2 text-center font-medium">
-                          {channelLabel(channel)}
+                          {channel === "whatsapp" ? <BrandMark code="whatsapp" label={t.whatsapp} /> : channelLabel(channel)}
                         </th>
                       ))}
                     </tr>

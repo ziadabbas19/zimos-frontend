@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
-import { Image as ImageIcon, ImageOff, Trash2, Upload } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete } from "@/components/icons";
+import { Image as ImageIcon, ImageOff, Upload } from "lucide-react";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
 import type { MediaAsset } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -113,16 +115,10 @@ function Thumb({
         <p className="tabular-nums text-xs text-ink-soft">{humanSize(asset.size, t)}</p>
         <div className="mt-1 flex items-center justify-between gap-1">
           <CopyButton value={asset.url} label={t.copyUrl} labelClassName="sr-only" />
-          <Button
-            size="xs"
-            variant="ghost"
+          <IconButton icon={IconDelete} label={`${t.delete} — ${formatDateTime(asset.createdAt)}`}
             className="text-danger hover:bg-danger-soft"
             onClick={onDelete}
-            aria-label={`${t.delete} — ${formatDateTime(asset.createdAt)}`}
-          >
-            <Trash2 aria-hidden />
-            {t.delete}
-          </Button>
+          />
         </div>
       </div>
     </li>

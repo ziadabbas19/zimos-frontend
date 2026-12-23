@@ -14,6 +14,7 @@ import {
   type ConnectCarrierPayload,
 } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
+import { providerLogo } from "@/lib/providers";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -56,6 +57,7 @@ const STRINGS = {
     connectedSince: "Connected {date}",
     lastVerified: "Last checked {date}",
     connect: "Connect {name}",
+    connectWord: "Connect",
     step: "Step {n} of 2",
     keyStepTitle: "API key",
     keyLabel: "{name} API key",
@@ -150,6 +152,7 @@ const STRINGS = {
     connectedSince: "مربوط منذ {date}",
     lastVerified: "آخر تحقق {date}",
     connect: "ربط {name}",
+    connectWord: "ربط",
     step: "الخطوة {n} من 2",
     keyStepTitle: "مفتاح API",
     keyLabel: "مفتاح API الخاص بـ {name}",
@@ -613,7 +616,7 @@ function CarrierCard({
           <ProviderLogo code={carrier.code} name={name} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-medium text-ink">{name}</h3>
+              <h3 className={providerLogo(carrier.code) ? "sr-only" : "text-base font-medium text-ink"}>{name}</h3>
               {statusBadge}
               {environment === "sandbox" && <StatusBadge value="sandbox" tone="warning" text={t.sandbox} />}
             </div>
@@ -626,8 +629,8 @@ function CarrierCard({
           </div>
         </div>
         {canManage && mode === "view" && !connection && (
-          <Button className="min-h-11" onClick={() => setMode("key")}>
-            {fmt(t.connect, { name })}
+          <Button className="min-h-11" aria-label={fmt(t.connect, { name })} onClick={() => setMode("key")}>
+            {t.connectWord}
           </Button>
         )}
       </div>

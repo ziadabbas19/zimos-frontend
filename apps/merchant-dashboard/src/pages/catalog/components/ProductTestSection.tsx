@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { FlaskConical, Pause, Play, Trash2, Upload } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete } from "@/components/icons";
+import { FlaskConical, Pause, Play, Upload } from "lucide-react";
 import { Alert, Badge, Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import {
   ApiError,
@@ -527,9 +529,7 @@ function OpenTest({
               <Play className="size-4" aria-hidden /> {t.resume}
             </Button>
           )}
-          <Button size="sm" variant="ghost" className="text-danger hover:bg-danger-soft" disabled={busy} onClick={() => setDeleting(true)}>
-            <Trash2 className="size-4" aria-hidden /> {t.remove}
-          </Button>
+          <IconButton icon={IconDelete} label={t.remove} className="text-danger hover:bg-danger-soft" disabled={busy} onClick={() => setDeleting(true)} />
         </div>
       </div>
       {test.status === "paused" && <p className="text-sm text-ink-soft">{t.paused_}</p>}

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconRefresh } from "@/components/icons";
 import { RefundLinesPicker } from "./FulfillAndRefundLines";
-import { RefreshCw } from "lucide-react";
 import { Alert, Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import type { Order, Payment, PaymentTimeline, Refund } from "@store-builder/api-client";
 import { ordersRefundWithNotify } from "@store-builder/api-client";
@@ -226,10 +227,7 @@ export function PaymentsSection({ order, onChanged }: { order: Order; onChanged:
           <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
           <div className="flex flex-wrap gap-2">
             {hasGateway && (
-              <Button variant="outline" className="min-h-11" disabled={syncing} onClick={sync}>
-                <RefreshCw className="size-4" aria-hidden />
-                {syncing ? t.syncing : t.sync}
-              </Button>
+              <IconButton icon={IconRefresh} label={syncing ? t.syncing : t.sync} busy={syncing} variant="outline" disabled={syncing} onClick={sync} />
             )}
             {data && data.refundable > 0 && (
               <Button variant="outline" className="min-h-11" onClick={() => setDialog({})}>

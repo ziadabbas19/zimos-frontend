@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, Card, cn } from "@store-builder/ui";
+import { IconButton } from "@/components/IconButton";
+import { Card, cn } from "@store-builder/ui";
 import { HelpMark } from "@/components/HelpMark";
 import { SkeletonBar } from "@/components/DataState";
 import { IconCaretDown, IconCaretUp, IconCaretUpDown, IconDownload } from "@/components/icons";
@@ -268,18 +269,15 @@ export function ReportTable<T>({
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {toolbar}
-          <Button
-            type="button"
+          <IconButton
+            icon={IconDownload}
+            label={t.export}
             variant="outline"
-            size="sm"
             onClick={() => void exportNow()}
             disabled={!canExport}
             aria-busy={exporting || undefined}
-            className="h-9.5 px-3.5 pointer-coarse:h-11"
-          >
-            <IconDownload className="size-4" aria-hidden />
-            {t.export}
-          </Button>
+            className="size-9.5"
+          />
         </div>
       </div>
 

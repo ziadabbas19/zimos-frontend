@@ -153,7 +153,7 @@ function OrderCard({
             </span>
           }
           // A masked number offers neither: there is nothing to dial.
-          action={phone ? <ContactActions phone={phone} name={order.contactSnapshot?.fullName} variant="icon" /> : undefined}
+          action={phone ? <ContactActions phone={phone} name={order.contactSnapshot?.fullName} /> : undefined}
           footer={
             chips.length > 0 ? (
               <>

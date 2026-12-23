@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconEdit } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import {
   orderEmailsList,
@@ -168,9 +170,7 @@ export function OrderEmailsSection() {
                       <p className="text-xs text-ink-soft">{whenOf(t, template.key)}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Button size="sm" variant="ghost" onClick={() => setEditing(template)}>
-                        {t.edit}
-                      </Button>
+                      <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(template)} />
                       <button
                         type="button"
                         role="switch"

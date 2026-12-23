@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete } from "@/components/icons";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Label, cn } from "@store-builder/ui";
 import type {
@@ -558,9 +560,7 @@ function WorkspaceProfileSection() {
               />
             </label>
             {logoUrl && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => setLogoUrl(null)}>
-                {t.remove}
-              </Button>
+              <IconButton icon={IconDelete} label={t.remove} onClick={() => setLogoUrl(null)} />
             )}
           </div>
           <p className="text-xs text-ink-soft">{t.logoFiles}</p>
@@ -814,14 +814,7 @@ function TeamSection() {
                             —
                           </span>
                         ) : (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="text-danger hover:bg-danger-soft"
-                            onClick={() => setRemoving(member)}
-                          >
-                            {t.remove}
-                          </Button>
+                          <IconButton icon={IconDelete} label={t.remove} className="text-danger hover:bg-danger-soft" onClick={() => setRemoving(member)} />
                         )}
                       </td>
                     </tr>

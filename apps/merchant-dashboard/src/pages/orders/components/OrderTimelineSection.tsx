@@ -6,6 +6,7 @@ import {
   type ShipmentStatus,
 } from "@store-builder/api-client";
 import { providerName } from "@/lib/providers";
+import { BrandMark } from "@/components/BrandMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -253,7 +254,7 @@ export function OrderTimelineSection({ order, refreshKey }: { order: Order; refr
       return (
         <>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-ink">
-            {channel}
+            {d.channel === "whatsapp" ? <BrandMark code="whatsapp" label={channel} /> : channel}
             <MessageStatusChip status={shown} reason={typeof d.statusReason === "string" ? d.statusReason : null} />
           </p>
           {typeof d.subject === "string" && d.subject && (

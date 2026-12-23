@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconEdit } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Label } from "@store-builder/ui";
 import {
   PRODUCT_OPTION_DISPLAY_TYPES,
@@ -178,9 +180,7 @@ export function ProductOptionsDisplaySection({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm text-ink-soft">{(option.values ?? []).join(" · ")}</p>
                 {/* Changes to the display are saved first: the names they hang on are about to change. */}
-                <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={busy || dirty} onClick={() => setRenaming(option.name)}>
-                  {t.rename}
-                </Button>
+                <IconButton icon={IconEdit} label={t.rename} variant="outline" disabled={busy || dirty} onClick={() => setRenaming(option.name)} />
               </div>
             </div>
 

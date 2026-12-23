@@ -1,4 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconEdit } from "@/components/icons";
 import { ArrowDown, ArrowUp, ExternalLink } from "lucide-react";
 import { Alert, Button, Input, Label, Textarea } from "@store-builder/ui";
 import {
@@ -213,12 +215,8 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
                     >
                       {m.active ? t.disable : t.enable}
                     </Button>
-                    <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setEditing(m)}>
-                      {t.edit}
-                    </Button>
-                    <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setDeleting(m)}>
-                      {t.remove}
-                    </Button>
+                    <IconButton icon={IconEdit} label={t.edit} variant="outline" disabled={busy} onClick={() => setEditing(m)} />
+                    <IconButton icon={IconDelete} label={t.remove} disabled={busy} onClick={() => setDeleting(m)} />
                   </div>
                 </div>
               </li>

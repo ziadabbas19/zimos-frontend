@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconEdit } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
   deliveryZoneCreate,
@@ -235,8 +237,9 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
                         <Button size="sm" variant="outline" disabled={busy || index === zones.length - 1} aria-label={t.down} onClick={() => move(zones, index, 1)}>
                           ↓
                         </Button>
-                        <Button
-                          size="sm"
+                        <IconButton
+                          icon={IconEdit}
+                          label={t.edit}
                           variant="outline"
                           disabled={busy}
                           onClick={() =>
@@ -249,16 +252,11 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
                                 eta: z.etaMinutes ? String(z.etaMinutes) : "",
                               },
                             })
-                          }
-                        >
-                          {t.edit}
-                        </Button>
+                          } />
                         <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => deliveryZoneUpdate(apiClient, workspaceId, z.id, { active: !z.active }))}>
                           {z.active ? t.switchOff : t.switchOn}
                         </Button>
-                        <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => deliveryZoneDelete(apiClient, workspaceId, z.id))}>
-                          {t.remove}
-                        </Button>
+                        <IconButton icon={IconDelete} label={t.remove} variant="outline" disabled={busy} onClick={() => run(() => deliveryZoneDelete(apiClient, workspaceId, z.id))} />
                       </div>
                     </li>
                   )

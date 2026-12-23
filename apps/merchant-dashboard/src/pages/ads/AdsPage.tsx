@@ -14,6 +14,7 @@ import {
   type ProfitCampaign,
 } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { BrandMark } from "@/components/BrandMark";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { getErrorMessage } from "@/lib/errors";
@@ -198,11 +199,11 @@ export function AdsPage() {
       key: "name",
       header: t.campaign,
       cell: (c) => (
-        <span>
-          <span className="block font-medium text-ink" dir="auto">
+        <span className="inline-flex items-center gap-2">
+          <BrandMark code={c.platform} label={t[c.platform]} />
+          <span className="font-medium text-ink" dir="auto">
             {c.campaignName}
           </span>
-          <span className="text-xs text-ink-soft">{t[c.platform]}</span>
         </span>
       ),
     },
@@ -226,7 +227,7 @@ export function AdsPage() {
 
   const entryColumns: Column<ProfitAdSpendEntry>[] = [
     { key: "day", header: t.day, cell: (e) => formatDate(e.day) },
-    { key: "platform", header: t.platform, cell: (e) => t[e.platform] },
+    { key: "platform", header: t.platform, cell: (e) => <BrandMark code={e.platform} label={t[e.platform]} /> },
     { key: "campaign", header: t.campaign, cell: (e) => <span dir="auto">{e.campaignName}</span> },
     { key: "spend", header: t.spend, align: "end", cell: (e) => <bdi dir="ltr">{money(e.spendAmount)}</bdi> },
     { key: "impressions", header: t.impressions, align: "end", cell: (e) => num(e.impressions) },

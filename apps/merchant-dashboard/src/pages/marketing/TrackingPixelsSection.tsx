@@ -10,6 +10,7 @@ import {
   type XPixelEvent,
 } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
+import { BrandMark } from "@/components/BrandMark";
 import { AD_PIXELS_ENABLED } from "@/lib/features";
 import { AdPlatformCapiFields, BrowserOnlyPixelNote, XEventIdsField, isServerAdPlatform, useAdPlatformIdField } from "./AdPlatformPixelFields";
 import { PinterestCapiFields } from "./PinterestCapiFields";
@@ -289,9 +290,17 @@ export function TrackingPixelsSection({
       header: t.colPlatform,
       cell: (p) => (
         <div className="flex items-start gap-2.5">
-          <PlatformIcon platform={p.platform} className="mt-px text-ink" />
+          <BrandMark
+            code={p.platform}
+            label={platformName(p.platform)}
+            fallback={
+              <>
+                <PlatformIcon platform={p.platform} className="mt-px text-ink" />
+                <span className="font-medium text-ink">{platformName(p.platform)}</span>
+              </>
+            }
+          />
           <div className="min-w-0">
-            <div className="font-medium text-ink">{platformName(p.platform)}</div>
             {p.label && <div className="text-xs text-ink-soft">{p.label}</div>}
           </div>
         </div>

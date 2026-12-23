@@ -26,7 +26,6 @@ import {
   Lightbulb,
   Medal,
   Megaphone,
-  MessageCircleMore,
   Newspaper,
   CircleQuestionMark,
   Package,
@@ -53,6 +52,7 @@ import {
 } from "lucide-react";
 import type { Permission, PlanFeatureKey } from "@store-builder/api-client";
 import type { Messages } from "@/i18n/LocaleContext";
+import { IconWhatsApp } from "@/components/brandIcons";
 import { hasAnyPermission } from "@/lib/permissions";
 import {
   AI_ENABLED,
@@ -257,7 +257,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "fraud", to: "/fraud", under: "/orders", icon: ShieldAlert },
       { key: "settlements", to: "/settlements", under: "/orders", icon: Banknote, requires: ["financial_reports.view"] },
       { key: "customers", to: "/customers", icon: Users, requires: ["customers.view"] },
-      { key: "inbox", to: "/inbox", under: "/customers", icon: MessageCircleMore, badge: "unread", requires: ["orders.confirm"] },
+      { key: "inbox", to: "/inbox", under: "/customers", icon: IconWhatsApp, badge: "unread", requires: ["orders.confirm"] },
       // Points, levels, invites and store credit: one tab, only while one of them is switched on (lib/features).
       ...(REWARDS_HOME ? [{ key: "loyalty" as const, to: REWARDS_HOME, under: "/customers", icon: Medal, requires: ["customers.view"] as Permission[] }] : []),
     ],
@@ -400,7 +400,7 @@ export const NAV_LABELS = {
     support: "Contact support",
     suggestions: "Suggest a feature",
     settlements: "COD settlements",
-    inbox: "WhatsApp inbox",
+    inbox: "Messages",
     automations: "Automations",
     marketing: "Marketing",
     profit: "Profit",
@@ -455,7 +455,7 @@ export const NAV_LABELS = {
     support: "تواصل مع الدعم",
     suggestions: "اقترح ميزة",
     settlements: "تحصيل الشحن",
-    inbox: "صندوق واتساب",
+    inbox: "الرسائل",
     automations: "الأتمتة",
     marketing: "التسويق",
     profit: "الأرباح",

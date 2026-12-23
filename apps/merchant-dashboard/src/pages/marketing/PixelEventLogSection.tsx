@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ListChecks, RefreshCw } from "lucide-react";
-import { Button, Card } from "@store-builder/ui";
+import { IconButton } from "@/components/IconButton";
+import { BrandMark } from "@/components/BrandMark";
+import { IconRefresh } from "@/components/icons";
+import { ListChecks } from "lucide-react";
+import { Card } from "@store-builder/ui";
 import {
   trackingPixelsListEvents,
   type TrackingPixelEventDto,
@@ -151,9 +154,17 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
       header: t.colPixel,
       cell: (e) => (
         <div className="flex items-start gap-2">
-          <PlatformIcon platform={e.platform} className="mt-px text-ink" />
+          <BrandMark
+            code={e.platform}
+            label={PLATFORM_NAMES[e.platform] ?? platformName(e.platform)}
+            fallback={
+              <>
+                <PlatformIcon platform={e.platform} className="mt-px text-ink" />
+                <span className="text-ink">{PLATFORM_NAMES[e.platform] ?? platformName(e.platform)}</span>
+              </>
+            }
+          />
           <div className="min-w-0">
-            <div className="text-ink">{PLATFORM_NAMES[e.platform] ?? platformName(e.platform)}</div>
             <code dir="ltr" className="font-mono text-xs text-ink-soft">
               {e.pixelId}
             </code>
@@ -184,10 +195,7 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
           </h2>
           <HelpMark>{fmt(t.description, { n: keep })}</HelpMark>
         </div>
-        <Button size="sm" variant="outline" onClick={() => void load(null)} disabled={loading}>
-          <RefreshCw className="size-4" aria-hidden />
-          {t.refresh}
-        </Button>
+        <IconButton icon={IconRefresh} label={t.refresh} variant="outline" onClick={() => void load(null)} disabled={loading} />
       </div>
 
       <FilterTabs

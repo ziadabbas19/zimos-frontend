@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { BellRing, Download, Monitor, Send, Smartphone, Trash2 } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete } from "@/components/icons";
+import { BellRing, Download, Monitor, Send, Smartphone } from "lucide-react";
 import { Button, cn } from "@store-builder/ui";
 import { ApiError, pushRemoveDevice, pushSendTest, pushSetDeviceEnabled, type PushConfig, type PushDevice, type PushTestResult } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
@@ -292,10 +294,7 @@ function DeviceRow({
           />
         </span>
       </button>
-      <Button size="sm" variant="ghost" disabled={busy} aria-label={fill(t.removeLabel)} onClick={onRemove}>
-        <Trash2 aria-hidden />
-        <span className="sr-only sm:not-sr-only">{t.remove}</span>
-      </Button>
+      <IconButton icon={IconDelete} label={fill(t.removeLabel)} disabled={busy} onClick={onRemove} />
     </li>
   );
 }

@@ -6,7 +6,6 @@ import {
   Check,
   CheckCheck,
   Clock,
-  MessageCircle,
   Plus,
   Search,
   Trash2,
@@ -21,6 +20,7 @@ import type {
 } from "@store-builder/api-client";
 import { inboxListConversations, type InboxConversation, type InboxCounts } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { IconWhatsApp } from "@/components/icons";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { ApiError, getErrorMessage } from "@/lib/errors";
@@ -49,7 +49,7 @@ const MESSAGE_LIMIT = 50;
 
 const STRINGS = {
   en: {
-    title: "WhatsApp inbox",
+    title: "Messages",
     description: "Reply to your customers on WhatsApp.",
     notConnectedTitle: "WhatsApp isn't connected yet",
     notConnectedHint:
@@ -105,7 +105,7 @@ const STRINGS = {
     retry: "Try again",
   },
   ar: {
-    title: "صندوق واتساب",
+    title: "الرسائل",
     description: "رد على عملاءك على واتساب.",
     notConnectedTitle: "واتساب لسه مش مربوط",
     notConnectedHint: "اربط رقم واتساب بيزنس بتاعك من الإعدادات.",
@@ -207,7 +207,7 @@ export function InboxPage() {
       >
         {integration.data && !integration.data.connected ? (
           <EmptyState
-            icon={<MessageCircle />}
+            icon={<IconWhatsApp />}
             title={t.notConnectedTitle}
             description={t.notConnectedHint}
             action={<Button onClick={() => navigate("/settings#whatsapp")}>{t.goConnect}</Button>}

@@ -1,7 +1,9 @@
-import { Fragment, useState } from "react";
-import { Button } from "@store-builder/ui";
+import { useState } from "react";
 import { ApiError, assistantsServer, developersListApiKeys, developersRevokeApiKey, type ApiKeyDto } from "@store-builder/api-client";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { IconCheck, IconCopy, IconLinkOff, IconSparkle } from "@/components/icons";
+import { IconButton } from "@/components/IconButton";
+import { BrandMark } from "@/components/BrandMark";
 import { DataState } from "@/components/DataState";
 import { HelpMark } from "@/components/HelpMark";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
@@ -101,8 +103,12 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
   return (
     <div data-search-anchor="ai-assistants">
       <div className="flex items-center gap-1.5">
-        <h3 className="font-medium text-ink">{t.title}</h3>
-        <HelpMark>{t.hint}</HelpMark>
+        <h3 className="sr-only">{t.title}</h3>
+        <BrandMark code="claude" />
+        <BrandMark code="chatgpt" />
+        <HelpMark>
+          {t.hint} {t.how}
+        </HelpMark>
       </div>
 
       {!minting && <PlanFeatureNotice feature="api_access" className="mt-3" />}
@@ -117,22 +123,23 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
                   <code dir="ltr" className="min-w-0 flex-1 select-all break-all font-mono text-xs text-ink">
                     {url}
                   </code>
-                  <Button size="sm" variant="outline" onClick={() => void copy()}>
-                    {copied ? t.copied : t.copy}
-                  </Button>
+                  <IconButton icon={copied ? IconCheck : IconCopy} label={copied ? t.copied : t.copy} onClick={() => void copy()} />
                 </div>
               </div>
-              <p className="text-sm text-ink-soft">{t.how}</p>
-              <dl className="grid gap-x-4 gap-y-1 text-xs text-ink-soft sm:grid-cols-[auto_1fr]">
+              <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5 text-xs text-ink-soft">
                 {WHERE.map(([name, path]) => (
-                  <Fragment key={name}>
-                    <dt className="font-medium text-ink">{name}</dt>
+                  <div key={name} className="contents">
+                    <dt className="flex">
+                      <BrandMark code={name} />
+                    </dt>
                     <dd>
                       <bdi dir="ltr">{path}</bdi>
                     </dd>
-                  </Fragment>
+                  </div>
                 ))}
-                <dt className="font-medium text-ink">Claude Code</dt>
+                <dt className="flex">
+                  <BrandMark code="claude" label="Claude Code" />
+                </dt>
                 <dd>
                   <code dir="ltr" className="select-all break-all font-mono">
                     claude mcp add --transport http zimos {url}
@@ -148,6 +155,7 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
             <ul className="mt-3 divide-y divide-line rounded-md border border-line">
               {assistants.map((key) => (
                 <li key={key.id} className="flex flex-wrap items-center gap-3 p-3">
+                  <BrandMark code={key.name} fallback={<IconSparkle className="size-5 shrink-0 text-ink-soft" aria-hidden />} />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-ink">{key.name}</p>
                     <p className="text-xs text-ink-soft">
@@ -160,9 +168,7 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
                         .join(" · ")}
                     </p>
                   </div>
-                  <Button size="sm" variant="outline" onClick={() => setLeaving(key)}>
-                    {t.disconnect}
-                  </Button>
+                  <IconButton icon={IconLinkOff} label={t.disconnect} className="text-danger hover:bg-danger-soft" onClick={() => setLeaving(key)} />
                 </li>
               ))}
             </ul>
