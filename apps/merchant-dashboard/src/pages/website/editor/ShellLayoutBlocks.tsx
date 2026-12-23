@@ -17,9 +17,12 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { valueOnDevice, withDeviceValue } from "@/lib/deviceValue";
 import { useEditorLocale } from "./editorLocale";
 import { useEditorScreen, useShellPartFocus } from "./editorScreen";
+import { ImageField } from "./ImageField";
 import { LookBlock, lookIconButtonClass } from "./theme/parts";
 import {
   HEADER_ZONES,
+  FOOTER_FEATURE_ICONS,
+  MAX_FOOTER_FEATURES,
   TEMPLATE_BOTTOM,
   addPart,
   findPart,
@@ -29,6 +32,7 @@ import {
   partId,
   readBottom,
   readColumns,
+  readFeatures,
   removePart,
   templateColumns,
   withZonesOn,
@@ -36,6 +40,8 @@ import {
   type FooterBottomPart,
   type FooterColumn,
   type FooterColumnType,
+  type FooterFeature,
+  type FooterFeatureIcon,
   type HeaderPart,
   type HeaderPartType,
   type HeaderZone,
@@ -335,19 +341,45 @@ const COLUMN_NAMES: Record<FooterColumnType, [string, string]> = {
   payments: ["Payment methods", "طرق الدفع"],
 };
 
+const BOTTOM_NAMES: Record<FooterBottomPart["type"], [string, string]> = {
+  rights: ["Rights line", "سطر الحقوق"],
+  powered: ["Powered by Zimos", "مدعوم من زيموس"],
+  text: ["Words", "كلام"],
+  policies: ["Policies", "السياسات"],
+  social: ["Social accounts", "حسابات التواصل"],
+};
+
+const FEATURE_ICON_NAMES: Record<FooterFeatureIcon, [string, string]> = {
+  truck: ["Delivery", "شحن"],
+  eye: ["Look", "معاينة"],
+  swap: ["Exchange", "استبدال"],
+  chat: ["Chat", "محادثة"],
+  shield: ["Guarantee", "ضمان"],
+  gift: ["Gift", "هدية"],
+};
+
 export function FooterLayoutBlock({
   columns: savedColumns,
   bottom: savedBottom,
+  features: savedFeatures,
+  raised,
+  fold,
   groups,
   showBrand,
   onChange,
 }: {
   columns: unknown;
   bottom: unknown;
+  /** The strip of promises along its top, as saved. */
+  features: unknown;
+  /** Drawn as a panel, rounded at the top. */
+  raised: boolean;
+  /** Link groups fold under their titles on a phone. */
+  fold: boolean;
   /** The footer's link groups' titles, by place. */
   groups: string[];
   showBrand: boolean;
-  onChange: (patch: { columns?: unknown; bottom?: unknown }, historyKey?: string) => void;
+  onChange: (patch: { columns?: unknown; bottom?: unknown; features?: unknown; raised?: boolean; fold?: boolean }, historyKey?: string) => void;
 }) {
   const locale = useEditorLocale();
   const isAr = ar(locale);
@@ -360,6 +392,10 @@ export function FooterLayoutBlock({
   const bottom = readBottom(savedBottom) ?? TEMPLATE_BOTTOM;
   const setColumns = (next: FooterColumn[], key?: string) => onChange({ columns: next }, key);
   const setBottom = (next: FooterBottomPart[], key?: string) => onChange({ bottom: next }, key);
+  const features = readFeatures(savedFeatures);
+  const setFeatures = (next: FooterFeature[], key?: string) => onChange({ features: next.length > 0 ? next : undefined }, key);
+  const patchFeature = (at: number, next: Partial<FooterFeature>, key: string) =>
+    setFeatures(features.map((feature, i) => (i === at ? { ...feature, ...next } : feature)), `shell:footer:features:${at}:${key}`);
   const colName = (col: FooterColumn) =>
     col.type === "group" ? `${COLUMN_NAMES.group[isAr ? 1 : 0]}: ${groups[col.at ?? -1] || (isAr ? "بدون عنوان" : "untitled")}` : COLUMN_NAMES[col.type][isAr ? 1 : 0];
   const patch = (id: string, next: Partial<FooterColumn>, key: string) =>
@@ -392,6 +428,75 @@ export function FooterLayoutBlock({
           : `Drag the columns into order and set each one's width and alignment (widths are for the ${screenName}). The template's licence credit always stays.`
       }
     >
+      {(
+        [
+          [isAr ? "الفوتر لوحة بحواف دائرية من فوق" : "Footer as a panel, rounded at the top", raised, (on) => onChange({ raised: on })],
+          [isAr ? "مجموعات الروابط مطوية على الجوال" : "Fold the link groups on a phone", fold, (on) => onChange({ fold: on })],
+        ] satisfies [string, boolean, (on: boolean) => void][]
+      ).map(([label, checked, change]) => (
+        <label key={label} className="flex min-h-9 cursor-pointer items-center gap-2 text-sm text-ink pointer-coarse:min-h-11">
+          <input type="checkbox" className="size-4 accent-[var(--color-primary)]" checked={checked} onChange={(e) => change(e.target.checked)} />
+          {label}
+        </label>
+      ))}
+
+      <h4 className="pt-2 text-sm font-semibold text-ink-soft">{isAr ? "شريط المميزات فوق الفوتر" : "Promises along the top"}</h4>
+      {features.map((feature, i) => (
+        <div key={i} className="space-y-1.5 rounded-[0.75rem] p-2 ring-1 ring-line">
+          <div className="flex gap-1.5">
+            <select
+              aria-label={isAr ? `أيقونة الميزة ${i + 1}` : `Icon of promise ${i + 1}`}
+              className={selectClass}
+              value={feature.icon}
+              onChange={(e) => patchFeature(i, { icon: e.target.value as FooterFeatureIcon }, "icon")}
+            >
+              {FOOTER_FEATURE_ICONS.map((icon) => (
+                <option key={icon} value={icon}>
+                  {FEATURE_ICON_NAMES[icon][isAr ? 1 : 0]}
+                </option>
+              ))}
+            </select>
+            <Input
+              value={feature.label}
+              dir="auto"
+              maxLength={60}
+              aria-label={isAr ? `نص الميزة ${i + 1}` : `Words of promise ${i + 1}`}
+              className="h-9 min-w-0 flex-1 text-sm"
+              onChange={(e) => patchFeature(i, { label: e.target.value }, "label")}
+            />
+            <button
+              type="button"
+              className={lookIconButtonClass}
+              aria-label={isAr ? `احذف الميزة ${i + 1}` : `Remove promise ${i + 1}`}
+              onClick={() => setFeatures(features.filter((_, at) => at !== i))}
+            >
+              <IconClose className="size-4" aria-hidden />
+            </button>
+          </div>
+          <Input
+            value={feature.href ?? ""}
+            dir="ltr"
+            maxLength={300}
+            aria-label={isAr ? `رابط الميزة ${i + 1}` : `Link of promise ${i + 1}`}
+            placeholder={isAr ? "رابط (اختياري)" : "Link (optional)"}
+            className="h-9 text-sm"
+            onChange={(e) => patchFeature(i, { href: e.target.value || undefined }, "href")}
+          />
+        </div>
+      ))}
+      {features.length < MAX_FOOTER_FEATURES && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => setFeatures([...features, { icon: FOOTER_FEATURE_ICONS[features.length], label: isAr ? "ميزة جديدة" : "New promise" }])}
+        >
+          <IconPlus className="size-4" aria-hidden />
+          {isAr ? "ضيف ميزة" : "Add a promise"}
+        </Button>
+      )}
+
+      <h4 className="pt-2 text-sm font-semibold text-ink-soft">{isAr ? "الأعمدة" : "Columns"}</h4>
       {(savedColumns !== undefined || savedBottom !== undefined) && (
         <Button type="button" size="sm" variant="outline" onClick={() => onChange({ columns: undefined, bottom: undefined })}>
           {isAr ? "ترتيب القالب الأصلي" : "Back to the template's layout"}
@@ -400,7 +505,7 @@ export function FooterLayoutBlock({
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={sortEnd(columns, (next) => setColumns(next))}>
         <SortableContext items={columns.map((c) => c.id)} strategy={verticalListSortingStrategy}>
           <ul className="space-y-1.5">
-            {columns.map((col) => {
+            {columns.map((col, at) => {
               const width = valueOnDevice(col.width, screen);
               return (
                 <SortableRow
@@ -445,6 +550,43 @@ export function FooterLayoutBlock({
                       className="w-full rounded-[0.75rem] bg-paper-sunken p-2 text-sm ring-1 ring-line focus-visible:outline-2 focus-visible:outline-primary"
                       onChange={(e) => patch(col.id, { text: e.target.value || undefined }, "text")}
                     />
+                  )}
+                  {col.type === "newsletter" &&
+                    (
+                      [
+                        ["placeholder", isAr ? "كلام خانة الإيميل" : "Words in the email field"],
+                        ["button", isAr ? "كلام الزر" : "Words on the button"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <Input
+                        key={key}
+                        value={col[key] ?? ""}
+                        dir="auto"
+                        maxLength={40}
+                        aria-label={label}
+                        placeholder={label}
+                        className="h-9 text-sm"
+                        onChange={(e) => patch(col.id, { [key]: e.target.value || undefined }, key)}
+                      />
+                    ))}
+                  {col.type === "payments" && (
+                    <ImageField
+                      label={isAr ? "صورة لوسائل الدفع" : "A picture of the methods"}
+                      hint={isAr ? "تظهر بدل الأسماء، والأسماء تتقرأ لمن لا يرى الصورة." : "Shown instead of the names, which are read out to whoever can't see it."}
+                      value={col.image ?? ""}
+                      onChange={(url) => patch(col.id, { image: url.trim() || undefined }, "image")}
+                    />
+                  )}
+                  {at > 0 && (
+                    <label className="flex min-h-9 items-center gap-1.5 text-sm text-ink pointer-coarse:min-h-11">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-[var(--color-primary)]"
+                        checked={col.under === true}
+                        onChange={(e) => patch(col.id, { under: e.target.checked || undefined }, "under")}
+                      />
+                      {isAr ? "تحت العمود اللي قبله" : "Under the column before it"}
+                    </label>
                   )}
                   <div className="flex flex-wrap gap-1.5">
                     <select
@@ -521,7 +663,7 @@ export function FooterLayoutBlock({
         <SortableContext items={bottom.map((p) => p.id)} strategy={verticalListSortingStrategy}>
           <ul className="space-y-1.5">
             {bottom.map((part) => {
-              const label = part.type === "rights" ? (isAr ? "سطر الحقوق" : "Rights line") : part.type === "powered" ? (isAr ? "مدعوم من زيموس" : "Powered by Zimos") : isAr ? "كلام" : "Words";
+              const label = BOTTOM_NAMES[part.type][isAr ? 1 : 0];
               return (
                 <SortableRow
                   key={part.id}
@@ -531,14 +673,15 @@ export function FooterLayoutBlock({
                   // ZIMOS's line is hidden by the plan (Store design → Hide ZIMOS branding), not from here: the store puts it back.
                   onRemove={part.type === "powered" ? undefined : () => setBottom(bottom.filter((p) => p.id !== part.id))}
                 >
-                  {part.type === "text" ? (
+                  {part.type === "text" || part.type === "rights" || part.type === "policies" ? (
                     <Input
                       value={part.label ?? ""}
                       dir="auto"
                       maxLength={200}
                       aria-label={label}
+                      placeholder={part.type === "rights" ? (isAr ? "سطر الحقوق: الاسم بعد السنة" : "Rights line: the name after the year") : label}
                       className="h-9 text-sm"
-                      onChange={(e) => setBottom(bottom.map((p) => (p.id === part.id ? { ...p, label: e.target.value } : p)), `shell:footer:bottom:${part.id}`)}
+                      onChange={(e) => setBottom(bottom.map((p) => (p.id === part.id ? { ...p, label: e.target.value || (part.type === "text" ? "" : undefined) } : p)), `shell:footer:bottom:${part.id}`)}
                     />
                   ) : (
                     <p className="py-2 text-sm">{label}</p>
@@ -560,12 +703,12 @@ export function FooterLayoutBlock({
           <IconPlus className="size-4" aria-hidden />
           {isAr ? "ضيف كلام" : "Add words"}
         </Button>
-        {(["rights", "powered"] as const)
+        {(["rights", "powered", "policies", "social"] as const)
           .filter((type) => !bottom.some((p) => p.type === type))
           .map((type) => (
             <Button key={type} type="button" size="sm" variant="outline" onClick={() => setBottom([...bottom, { id: type, type }])}>
               <IconPlus className="size-4" aria-hidden />
-              {type === "rights" ? (isAr ? "سطر الحقوق" : "Rights line") : isAr ? "مدعوم من زيموس" : "Powered by Zimos"}
+              {BOTTOM_NAMES[type][isAr ? 1 : 0]}
             </Button>
           ))}
       </div>

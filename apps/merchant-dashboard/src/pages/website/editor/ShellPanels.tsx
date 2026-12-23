@@ -742,6 +742,9 @@ function FooterFields({ look, onChange, pages }: { look: StoreLook; onChange: On
       <FooterLayoutBlock
         columns={footer.columns}
         bottom={footer.bottom}
+        features={footer.features}
+        raised={footer.raised === true}
+        fold={footer.fold === true}
         groups={(footer.groups ?? []).map((group) => group.title)}
         showBrand={footer.showBrand}
         onChange={(patch, key) => set(patch, key)}

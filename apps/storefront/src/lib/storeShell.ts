@@ -103,6 +103,12 @@ export interface FooterShell {
   /** Such a footer's columns and bottom row, as saved; read and checked by lib/xsLayout. */
   columns?: unknown;
   bottom?: unknown;
+  /** The strip along such a footer's top, as saved; read and checked by lib/xsLayout. */
+  features?: unknown;
+  /** Such a footer as a panel of its own: rounded at the top, lifted off the page. */
+  raised?: boolean;
+  /** Its link groups fold under their titles on a phone. */
+  fold?: boolean;
 }
 
 /** Caps applied on read, so a hand-edited blob can't blow the header up. */
@@ -250,6 +256,9 @@ export function readFooterShell(themeSettings: Blob | null | undefined): FooterS
     logoAsName: objectOf(footer.logo)?.name === true,
     columns: footer.columns,
     bottom: footer.bottom,
+    features: footer.features,
+    raised: footer.raised === true,
+    fold: footer.fold === true,
   };
 }
 
