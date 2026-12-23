@@ -16,7 +16,9 @@ import {
   NAV_LABELS,
   findNavItem,
   isNavItemVisible,
+  rowBadges,
   sidebarRow,
+  type NavBadge as NavBadgeKind,
   type NavGroup,
   type NavItem,
 } from "@/lib/navigation";
@@ -62,8 +64,10 @@ const ROW_SHEET = "zimos-menu-tile min-h-12 py-1.5 ps-3.5 pe-3";
 export interface NavRowProps {
   item: NavItem;
   label: string;
-  /** The shell's shared counts of waiting work; the row picks its own by `item.badge`. */
+  /** The shell's shared counts of waiting work. */
   counts: WorkCounts;
+  /** The counts the row shows: its own (`item.badge`) unless it stands for its tabs too (`rowBadges`). */
+  badges?: readonly NavBadgeKind[];
   /** This row is where you are: the filled brand pill. */
   current?: boolean;
   /** `rail` — a line of the side menu. `sheet` — a tile of the phone menu. */
@@ -79,7 +83,7 @@ export interface NavRowProps {
  * phone menu it is a plain prefetching <Link>: there the sheet going away
  * is the transition, and a view transition would paint the page over it.
  */
-export function NavRow({ item, label, counts, current = false, variant = "rail", onNavigate }: NavRowProps) {
+export function NavRow({ item, label, counts, badges = item.badge ? [item.badge] : [], current = false, variant = "rail", onNavigate }: NavRowProps) {
   const sheet = variant === "sheet";
   const Icon = item.icon;
   const className = cn(
@@ -96,7 +100,12 @@ export function NavRow({ item, label, counts, current = false, variant = "rail",
         aria-hidden
       />
       <span className={cn("min-w-0 flex-1", sheet ? "line-clamp-2 leading-tight" : "truncate group-data-rail/menu:sr-only")}>{label}</span>
-      {item.badge && <NavBadge kind={item.badge} count={counts[item.badge]} onBrand={current} className={cn(!sheet && "group-data-rail/menu:absolute group-data-rail/menu:-end-1 group-data-rail/menu:-top-1")} />}
+      {badges
+        .filter((kind) => counts[kind])
+        .map((kind, index) => (
+          // Folded to icons there is room for one count: the most pressing.
+          <NavBadge key={kind} kind={kind} count={counts[kind]} onBrand={current} className={cn(!sheet && (index === 0 ? "group-data-rail/menu:absolute group-data-rail/menu:-end-1 group-data-rail/menu:-top-1" : "group-data-rail/menu:hidden"))} />
+        ))}
     </>
   );
 
@@ -124,7 +133,7 @@ export function NavRow({ item, label, counts, current = false, variant = "rail",
 /**
  * The side menu's contents: the ZIMOS logo, the store being worked on, the
  * list — pinned shortcuts first, then the groups, each always open under its
- * heading and a hairline, the daily work as one block without either — and, in reach at the foot wherever the list is
+ * heading and a hairline — and, in reach at the foot wherever the list is
  * scrolled to, the account. The entries, their order and who sees each one
  * come from lib/navigation.ts.
  *
@@ -193,15 +202,14 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
             // Entries this role cannot use are left out; a group left empty goes too.
             const items = group.items.filter((item) => canSee(item) && sidebarRow(item, canSee) === item);
             if (items.length === 0) return null;
-            // A flat group goes on from the one before it: no heading, no hairline (lib/navigation.ts).
-            const heading = group.labelKey && !group.flat ? groupLabels[group.labelKey] : null;
+            const heading = group.labelKey ? groupLabels[group.labelKey] : null;
             const headingId = `zimos-nav-${group.id}`;
             return (
               <div
                 key={group.id}
                 role="group"
                 aria-labelledby={heading ? headingId : undefined}
-                className={cn(index > 0 && (group.flat ? "mt-0.5" : "zimos-menu-group mt-2 border-t border-line pt-2"))}
+                className={cn(index > 0 && "zimos-menu-group mt-2 border-t border-line pt-2")}
               >
                 {heading && (
                   <h3
@@ -213,7 +221,7 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
                 )}
                 <div className="flex flex-col gap-0.5">
                   {items.map((item) => (
-                    <NavRow key={item.to} item={item} label={navLabels[item.key]} counts={counts} current={item.to === activeTo} />
+                    <NavRow key={item.to} item={item} label={navLabels[item.key]} counts={counts} badges={rowBadges(item, canSee)} current={item.to === activeTo} />
                   ))}
                 </div>
               </div>

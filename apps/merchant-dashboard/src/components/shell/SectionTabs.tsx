@@ -1,10 +1,12 @@
 import { useLocation } from "react-router-dom";
 import { cn } from "@store-builder/ui";
 import { ViewLink } from "@/components/ViewLink";
+import { NavBadge } from "@/components/shell/NavBadge";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { NAV_LABELS, findNavItem, isNavItemVisible, navFamily } from "@/lib/navigation";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
+import { useKnownWorkCounts } from "@/lib/workCounts";
 
 const STRINGS = {
   en: { label: "{name}: pages" },
@@ -27,6 +29,7 @@ export function SectionTabs() {
   const { pathname } = useLocation();
   const { currentWorkspace } = useWorkspace();
   const plan = usePlanFeatures();
+  const counts = useKnownWorkCounts(currentWorkspace?.id);
   const here = findNavItem(pathname);
   if (!here || here.to !== pathname || (here.under ?? here.to) === OWN_TABS) return null;
   const tabs = navFamily(here).filter((item) => isNavItemVisible(item, currentWorkspace?.permissions) && !(item.plan && plan.gated(item.plan)));
@@ -49,6 +52,7 @@ export function SectionTabs() {
                 )}
               >
                 {labels[item.key]}
+                {item.badge && <NavBadge kind={item.badge} count={counts[item.badge]} className="ms-1.5" />}
               </ViewLink>
             </li>
           );

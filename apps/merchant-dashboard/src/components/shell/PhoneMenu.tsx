@@ -13,7 +13,7 @@ import { StoreSwitcher } from "@/components/shell/StoreSwitcher";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
-import { NAV_GROUPS, NAV_GROUP_LABELS, NAV_LABELS, findNavItem, isNavItemVisible, sidebarRow, type NavGroup, type NavItem } from "@/lib/navigation";
+import { NAV_GROUPS, NAV_GROUP_LABELS, NAV_LABELS, findNavItem, isNavItemVisible, rowBadges, sidebarRow, type NavGroup, type NavItem } from "@/lib/navigation";
 import { useMobileNav } from "@/lib/mobileNav";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkCounts } from "@/lib/workCounts";
@@ -164,15 +164,12 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
   const canSee = (item: NavItem) => isNavItemVisible(item, permissions) && !(item.plan && plan.gated(item.plan));
   const here = findNavItem(location.pathname);
   const activeTo = here && sidebarRow(here, canSee)?.to;
-  // A tab's tile is its row's; a row on the dock takes its tabs with it. A
-  // flat group's tiles go on in the grid before them, so it leaves no holes.
+  // A tab's tile is its row's; a row on the dock takes its tabs with it.
   const groups: { group: NavGroup; items: NavItem[] }[] = [];
   for (const group of NAV_GROUPS) {
     const items = visibleNavItems(group, permissions, onDock, plan.gated).filter((item) => sidebarRow(item, canSee) === item);
     if (items.length === 0) continue;
-    const before = groups.at(-1);
-    if (group.flat && before) before.items.push(...items);
-    else groups.push({ group, items });
+    groups.push({ group, items });
   }
 
   return (
@@ -243,8 +240,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
         >
           <SidebarShortcuts variant="sheet" onNavigate={onClose} />
           {groups.map(({ group, items }, index) => {
-            // A flat group goes on from the one before it, in the same grid of tiles (lib/navigation.ts).
-            const heading = group.labelKey && !group.flat ? groupLabels[group.labelKey] : null;
+            const heading = group.labelKey ? groupLabels[group.labelKey] : null;
             const headingId = `zimos-phone-nav-${group.id}`;
             return (
               <div
@@ -252,7 +248,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
                 role="group"
                 aria-labelledby={heading ? headingId : undefined}
                 // The unheaded last group (My Plan, Settings, support) is set apart by a hairline.
-                className={cn(group.flat ? "mt-2 first:mt-0" : "mt-5 first:mt-0", !heading && !group.flat && index > 0 && "border-t border-line pt-5")}
+                className={cn("mt-5 first:mt-0", !heading && index > 0 && "border-t border-line pt-5")}
               >
                 {heading && (
                   <h3 id={headingId} className="flex h-8 items-center ps-1 pb-1 font-sans text-[13px] font-semibold tracking-normal text-ink-soft">
@@ -266,6 +262,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
                       item={item}
                       label={navLabels[item.key]}
                       counts={counts}
+                      badges={rowBadges(item, canSee)}
                       current={item.to === activeTo}
                       variant="sheet"
                       onNavigate={onClose}

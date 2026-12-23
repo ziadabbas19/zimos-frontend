@@ -8,6 +8,7 @@ import { dashboardSearch, type DashboardSearchResult } from "@store-builder/api-
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { formatMoney } from "@/lib/format";
+import { findNavItem } from "@/lib/navigation";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import {
   SEARCH_INDEX,
@@ -206,11 +207,11 @@ export function CommandPalette() {
         .slice(0, 5)
         .map((entry) => placeRow(entry, ui.recentPages));
       const actions = shown.filter((entry) => entry.kind === "action").map((entry) => placeRow(entry, ui.actions));
-      // Nothing recent yet: the window is a launcher, actions then the first pages of the menu.
+      // Nothing recent yet: the window is a launcher, actions then the menu's first rows, not their tabs.
       const pages =
         searches.length + places.length === 0
           ? shown
-              .filter((entry) => entry.kind === "page" && !entry.parent)
+              .filter((entry) => entry.kind === "page" && !entry.parent && !findNavItem(entry.to)?.under)
               .slice(0, 8)
               .map((entry) => placeRow(entry, t.pages))
           : [];

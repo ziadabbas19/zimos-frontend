@@ -205,6 +205,9 @@ export function TemplatesGallery({
     })),
   ];
 
+  // A store that has its site needs no word about templates there are none of; a new one is told.
+  if (!headingHidden && !templates.loading && !templates.error && list.length === 0) return null;
+
   function clearFilters() {
     setQuery("");
     setCategory(ALL_CATEGORIES);

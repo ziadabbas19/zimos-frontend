@@ -49,9 +49,9 @@ describe("the side menu", () => {
     renderWithProviders(<DashboardLayout />, { route: "/" });
     expect(rowNames(sideMenu())).toEqual(expectedRows("owner"));
     expect(rowNames(sideMenu())).toContain("Analytics");
-    // The daily work first; pages set up once are tabs of Settings, not rows.
-    expect(rowNames(sideMenu()).slice(0, 4)).toEqual(["Home", "Orders", "Confirmation queue", "Products"]);
-    for (const name of ["My Plan", "Payments", "Shipping & Tax", "Returns", "Lost orders"]) expect(rowNames(sideMenu())).not.toContain(name);
+    // The store first; what a row holds is a tab of it, not a row.
+    expect(rowNames(sideMenu()).slice(0, 4)).toEqual(["Home", "Store editor", "Funnels", "Products"]);
+    for (const name of ["My Plan", "Payments", "Shipping & Tax", "Returns", "Lost orders", "Confirmation queue", "Reviews", "Profit"]) expect(rowNames(sideMenu())).not.toContain(name);
   });
 
   it("leaves out what a role cannot open", () => {
@@ -84,9 +84,9 @@ describe("the side menu", () => {
   it("shows every group open under its heading, with nothing to unfold", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/marketing" });
-    expect(within(sideMenu()).getByRole("heading", { name: "Marketing & store" })).toBeInTheDocument();
+    expect(within(sideMenu()).getByRole("heading", { name: "Your store" })).toBeInTheDocument();
     expect(within(sideMenu()).queryByRole("button", { name: /Expand|Collapse/ })).not.toBeInTheDocument();
-    expect(rowNames(sideMenu())).toEqual(expect.arrayContaining(["Marketing", "Offers", "Website"]));
+    expect(rowNames(sideMenu())).toEqual(expect.arrayContaining(["Store editor", "Funnels", "Products", "Offers"]));
   });
 
   it("gives screens of one kind one row, lit on each of them", () => {
@@ -102,7 +102,7 @@ describe("the side menu", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/digital" });
     const tabs = screen.getByRole("navigation", { name: "Products: pages" });
-    expect(within(tabs).getAllByRole("link").map((tab) => tab.getAttribute("href"))).toEqual(["/catalog", "/digital", "/courses", "/media", "/shoppable-images"]);
+    expect(within(tabs).getAllByRole("link").map((tab) => tab.getAttribute("href"))).toEqual(["/catalog", "/reviews", "/digital", "/courses", "/media", "/shoppable-images"]);
     expect(within(tabs).getByRole("link", { current: "page" })).toHaveAttribute("href", "/digital");
   });
 
@@ -150,10 +150,11 @@ describe("the side menu", () => {
     waiting({ toConfirm: 4, toShip: 2, unread: 0 });
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const orders = within(sideMenu()).getByRole("link", { name: /^Orders/ });
-    await waitFor(() => expect(orders).toHaveTextContent("2"));
-    // The digits are for the eye; a screen reader hears the count in words.
-    expect(orders).toHaveAccessibleName(/^Orders\s*, 2 ready to ship$/);
-    expect(within(sideMenu()).getByRole("link", { name: /Confirmation queue/ })).toHaveTextContent("4");
+    // The calls are a tab of Orders: its row counts them too, first.
+    await waitFor(() => expect(orders).toHaveTextContent("4"));
+    // The digits are for the eye; a screen reader hears the counts in words.
+    expect(orders).toHaveAccessibleName(/^Orders\s*, 4 waiting for a call\s*, 2 ready to ship$/);
+    expect(within(sideMenu()).queryByRole("link", { name: /Confirmation queue/ })).not.toBeInTheDocument();
   });
 
   it("carries our logo and the store's name", () => {
@@ -228,22 +229,22 @@ describe("the phone dock and menu", () => {
   it("has the four everyday pages and More, each at our navigation's address", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/orders" });
-    expect(slots()).toEqual(["Today", "Orders", "Confirm", "Products", "More"]);
-    expect(within(dock()).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/", "/orders", "/confirmation-queue", "/catalog"]);
+    expect(slots()).toEqual(["Today", "Store", "Products", "Orders", "More"]);
+    expect(within(dock()).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/", "/website", "/catalog", "/orders"]);
     expect(within(dock()).getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
   });
 
   it("gives a role only the slots it has a use for", () => {
     store("editor");
     renderWithProviders(<DashboardLayout />, { route: "/" });
-    expect(slots()).toEqual(["Today", "Products", "More"]);
+    expect(slots()).toEqual(["Today", "Store", "Products", "More"]);
   });
 
-  it("shows the calls waiting on the Confirm slot", async () => {
+  it("shows the calls waiting on the Orders slot, which opens them", async () => {
     store("owner");
     waiting({ toConfirm: 3, toShip: 0, unread: 0 });
     renderWithProviders(<DashboardLayout />, { route: "/" });
-    await waitFor(() => expect(within(dock()).getByRole("link", { name: /Confirm/ })).toHaveTextContent("3 waiting for a call"));
+    await waitFor(() => expect(within(dock()).getByRole("link", { name: /Orders/ })).toHaveTextContent("3 waiting for a call"));
   });
 
   it("opens the whole menu from More, without the dock's own pages, and closes on Escape", async () => {
@@ -256,7 +257,7 @@ describe("the phone dock and menu", () => {
     const tiles = rowNames(within(sheet).getByRole("navigation", { name: "Main navigation" }));
     // The side menu's rows less the dock's; a tab (`under`) opens from its row's page.
     const expected = NAV_GROUPS.flatMap((group) => group.items)
-      .filter((item) => !item.under && !["/", "/orders", "/confirmation-queue", "/catalog"].includes(item.to))
+      .filter((item) => !item.under && !["/", "/website", "/catalog", "/orders"].includes(item.to))
       .map((item) => NAV_LABELS.en[item.key]);
     expect(tiles).toEqual(expected);
     expect(tiles).not.toContain("Returns");
@@ -274,6 +275,6 @@ describe("the phone dock and menu", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/", locale: "ar" });
     const names = [...screen.getByRole("navigation", { name: "التنقل السريع" }).querySelectorAll(".zimos-dock-label")].map((label) => label.textContent);
-    expect(names).toEqual(["اليوم", "الطلبات", "التأكيد", "المنتجات", "المزيد"]);
+    expect(names).toEqual(["اليوم", "المتجر", "المنتجات", "الطلبات", "المزيد"]);
   });
 });

@@ -39,7 +39,7 @@ const STRINGS = {
     look: "Store look",
   },
   ar: {
-    title: "الموقع",
+    title: "محرر المتجر",
     loading: "جارٍ التحميل…",
     sitesError: "تعذّر تحميل موقعك.",
     retry: "إعادة المحاولة",

@@ -17,7 +17,7 @@ import {
   PhoneCall,
   CreditCard,
   Gift,
-  Globe,
+  LayoutTemplate,
   History,
   Images,
   House,
@@ -139,7 +139,7 @@ export type NavKey =
   | "activity";
 
 /** Group headings. Separate from NavKey so a group and an item may share a name. */
-export type NavGroupKey = "orders" | "products" | "customers" | "marketing" | "store" | "analytics" | "money";
+export type NavGroupKey = "store" | "sales" | "growth";
 
 /**
  * A count of waiting work shown on a row (lib/workCounts.ts): calls due now,
@@ -180,33 +180,26 @@ export interface NavGroup {
   id: string;
   /** Key into NAV_GROUP_LABELS, or null for an unheaded group. */
   labelKey: NavGroupKey | null;
-  /** Drawn as part of the group before it: no heading and no hairline (see NAV_GROUPS). */
-  flat?: boolean;
   items: NavItem[];
 }
 
 /**
- * Sidebar structure, one rule for every row:
+ * Sidebar structure. Zimos is a store builder, so the menu is told from the
+ * store outwards, in three headed groups that are always open:
  *
- *   - Fixed, at the top, the same for everyone: the work of every day, in the
- *     order it comes — Home, the orders and the calls to confirm them, the
- *     products and their reviews, the customers and their messages, then the
- *     numbers. A row that counts waiting work (`badge`) is always a row of
- *     its own, so the count is seen without opening anything.
- *   - Below a hairline, under a heading: growing the store (marketing, offers,
- *     the website), then the money that comes in.
+ *   - Home, then the store itself: its editor, funnels, products and offers.
+ *   - What the store brings in: the orders and the customers.
+ *   - Growing it: marketing and the numbers, profit among them.
  *   - Last: Settings and Support. Pages set up once and seldom opened again —
- *     payments, shipping, the plan, store settings — are tabs of Settings.
+ *     payments, shipping, the plan — are tabs of Settings.
  *   - Everything else is a tab of the row it belongs to (`under`), never a row:
- *     lost orders, returns and fraud open from Orders, the reports from
- *     Analytics, discount codes from Offers.
+ *     the calls to confirm, lost orders, returns and settlements open from
+ *     Orders, messages from Customers, reviews from Products. The work waiting
+ *     in a tab is counted on its row (`rowBadges`), so it is seen without
+ *     opening anything.
  *   - What changes from member to member is their own pinned pages
  *     (SidebarShortcuts), drawn above all of this, and the switched-off
  *     features and pages their role cannot open, which are not drawn at all.
- *
- * A `flat` group is drawn as part of the one before it (no heading, no
- * hairline); its label still names it in the breadcrumb, the search and the
- * Home shortcuts.
  *
  * Every entry here must map to a route in App.tsx — the sidebar is not a
  * roadmap. Features the backend does not serve yet stay out until they do.
@@ -218,27 +211,18 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [{ key: "overview", to: "/", icon: House }],
   },
   {
-    id: "orders",
-    labelKey: "orders",
-    flat: true,
+    id: "store",
+    labelKey: "store",
     items: [
-      { key: "orders", to: "/orders", icon: ShoppingBag, badge: "toShip", requires: ["orders.view"] },
-      { key: "abandonedCarts", to: "/abandoned-carts", under: "/orders", icon: ShoppingCart, requires: ["orders.view"] },
-      { key: "returns", to: "/returns", under: "/orders", icon: Undo2, requires: ["orders.view"] },
-      // Chargebacks on online payments only while the feature is switched on (lib/features).
-      ...(PAYMENT_DISPUTES_ENABLED ? [{ key: "disputes" as const, to: "/disputes", under: "/orders", icon: Scale, requires: ["orders.view"] as Permission[] }] : []),
-      // The till only while the feature is switched on (lib/features); ringing up a sale makes an order.
-      ...(POS_ENABLED ? [{ key: "pos" as const, to: "/pos", under: "/orders", icon: Calculator, requires: ["orders.manage"] as Permission[] }] : []),
-      { key: "fraud", to: "/fraud", under: "/orders", icon: ShieldAlert },
-      { key: "confirmationQueue", to: "/confirmation-queue", icon: PhoneCall, badge: "toConfirm", requires: ["orders.confirm", "orders.manage"] },
-    ],
-  },
-  {
-    id: "products",
-    labelKey: "products",
-    flat: true,
-    items: [
+      { key: "website", to: "/website", icon: LayoutTemplate, requires: ["website.edit"] },
+      // The store blog only while the feature is switched on (lib/features).
+      ...(BLOG_ENABLED ? [{ key: "blog" as const, to: "/blog", under: "/website", icon: Newspaper, requires: ["website.edit"] as Permission[] }] : []),
+      { key: "storeSettings", to: "/store-settings", under: "/website", icon: Store, requires: ["website.edit"] },
+      { key: "funnels", to: "/funnels", icon: Route, requires: ["funnels.manage"] },
       { key: "catalog", to: "/catalog", icon: Package, requires: ["products.view"] },
+      { key: "reviews", to: "/reviews", under: "/catalog", icon: Star, badge: "reviews", requires: ["products.manage"], plan: "reviews" },
+      // Shoppers' questions only while the feature is switched on (lib/features).
+      ...(PRODUCT_QUESTIONS_ENABLED ? [{ key: "productQuestions" as const, to: "/questions", under: "/catalog", icon: CircleQuestionMark, requires: ["products.view"] as Permission[] }] : []),
       // Size charts only while the feature is switched on (lib/features).
       ...(SIZE_CHARTS_ENABLED ? [{ key: "sizeCharts" as const, to: "/size-charts", under: "/catalog", icon: Ruler, requires: ["products.view"] as Permission[] }] : []),
       // Stock locations and transfers only while the feature is switched on (lib/features).
@@ -252,27 +236,44 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "courses", to: "/courses", under: "/catalog", icon: GraduationCap, requires: ["products.view"] },
       { key: "media", to: "/media", under: "/catalog", icon: Images, requires: ["products.manage"] },
       { key: "shoppableImages", to: "/shoppable-images", under: "/catalog", icon: MousePointerClick, requires: ["products.view"] },
-      { key: "reviews", to: "/reviews", icon: Star, badge: "reviews", requires: ["products.manage"], plan: "reviews" },
-      // Shoppers' questions only while the feature is switched on (lib/features).
-      ...(PRODUCT_QUESTIONS_ENABLED ? [{ key: "productQuestions" as const, to: "/questions", under: "/reviews", icon: CircleQuestionMark, requires: ["products.view"] as Permission[] }] : []),
+      { key: "offers", to: "/offers", icon: Gift, requires: ["products.view"] },
+      { key: "discounts", to: "/discounts", under: "/offers", icon: Tag, requires: ["discounts.manage"] },
+      // Gift cards only while the feature is switched on (lib/features).
+      ...(GIFT_CARDS_ENABLED ? [{ key: "giftCards" as const, to: "/gift-cards", under: "/offers", icon: Ticket, requires: ["discounts.manage"] as Permission[] }] : []),
     ],
   },
   {
-    id: "customers",
-    labelKey: "customers",
-    flat: true,
+    id: "sales",
+    labelKey: "sales",
     items: [
+      { key: "orders", to: "/orders", icon: ShoppingBag, badge: "toShip", requires: ["orders.view"] },
+      { key: "confirmationQueue", to: "/confirmation-queue", under: "/orders", icon: PhoneCall, badge: "toConfirm", requires: ["orders.confirm", "orders.manage"] },
+      { key: "abandonedCarts", to: "/abandoned-carts", under: "/orders", icon: ShoppingCart, requires: ["orders.view"] },
+      { key: "returns", to: "/returns", under: "/orders", icon: Undo2, requires: ["orders.view"] },
+      // Chargebacks on online payments only while the feature is switched on (lib/features).
+      ...(PAYMENT_DISPUTES_ENABLED ? [{ key: "disputes" as const, to: "/disputes", under: "/orders", icon: Scale, requires: ["orders.view"] as Permission[] }] : []),
+      // The till only while the feature is switched on (lib/features); ringing up a sale makes an order.
+      ...(POS_ENABLED ? [{ key: "pos" as const, to: "/pos", under: "/orders", icon: Calculator, requires: ["orders.manage"] as Permission[] }] : []),
+      { key: "fraud", to: "/fraud", under: "/orders", icon: ShieldAlert },
+      { key: "settlements", to: "/settlements", under: "/orders", icon: Banknote, requires: ["financial_reports.view"] },
       { key: "customers", to: "/customers", icon: Users, requires: ["customers.view"] },
+      { key: "inbox", to: "/inbox", under: "/customers", icon: MessageCircleMore, badge: "unread", requires: ["orders.confirm"] },
       // Points, levels, invites and store credit: one tab, only while one of them is switched on (lib/features).
       ...(REWARDS_HOME ? [{ key: "loyalty" as const, to: REWARDS_HOME, under: "/customers", icon: Medal, requires: ["customers.view"] as Permission[] }] : []),
-      { key: "inbox", to: "/inbox", icon: MessageCircleMore, badge: "unread", requires: ["orders.confirm"] },
     ],
   },
   {
-    id: "analytics",
-    labelKey: "analytics",
-    flat: true,
+    id: "growth",
+    labelKey: "growth",
     items: [
+      { key: "marketing", to: "/marketing", icon: Megaphone, requires: ["workspace.manage"] },
+      // Email campaigns only while the feature is switched on (lib/features); hidden while the plan lacks them.
+      ...(EMAIL_CAMPAIGNS_ENABLED
+        ? [{ key: "emailCampaigns" as const, to: "/marketing/email-campaigns", under: "/marketing", icon: Mail, requires: ["discounts.manage"] as Permission[], plan: "email_campaigns" as const }]
+        : []),
+      { key: "automations", to: "/automations", under: "/marketing", icon: Bot, requires: ["automations.manage"] },
+      // AI studio only while the AI features are switched on (lib/features).
+      ...(AI_ENABLED ? [{ key: "ai" as const, to: "/ai", under: "/marketing", icon: Sparkles, requires: ["products.manage", "website.edit", "funnels.manage", "orders.confirm"] as Permission[] }] : []),
       { key: "analytics", to: "/analytics", icon: BarChart3, requires: ["analytics.view"] },
       // The orders and products reports only while switched on (lib/features).
       ...(ORDER_PRODUCT_REPORTS_ENABLED
@@ -288,44 +289,8 @@ export const NAV_GROUPS: NavGroup[] = [
         ? [{ key: "visitors" as const, to: "/analytics/visitors", under: "/analytics", icon: Footprints, requires: ["analytics.view"] as Permission[] }]
         : []),
       { key: "attribution", to: "/analytics/attribution", under: "/analytics", icon: Target, requires: ["analytics.view"] },
-    ],
-  },
-  {
-    id: "marketing",
-    labelKey: "marketing",
-    items: [
-      { key: "marketing", to: "/marketing", icon: Megaphone, requires: ["workspace.manage"] },
-      // Email campaigns only while the feature is switched on (lib/features); hidden while the plan lacks them.
-      ...(EMAIL_CAMPAIGNS_ENABLED
-        ? [{ key: "emailCampaigns" as const, to: "/marketing/email-campaigns", under: "/marketing", icon: Mail, requires: ["discounts.manage"] as Permission[], plan: "email_campaigns" as const }]
-        : []),
-      { key: "automations", to: "/automations", under: "/marketing", icon: Bot, requires: ["automations.manage"] },
-      // AI studio only while the AI features are switched on (lib/features).
-      ...(AI_ENABLED ? [{ key: "ai" as const, to: "/ai", under: "/marketing", icon: Sparkles, requires: ["products.manage", "website.edit", "funnels.manage", "orders.confirm"] as Permission[] }] : []),
-      { key: "offers", to: "/offers", icon: Gift, requires: ["products.view"] },
-      { key: "discounts", to: "/discounts", under: "/offers", icon: Tag, requires: ["discounts.manage"] },
-      // Gift cards only while the feature is switched on (lib/features).
-      ...(GIFT_CARDS_ENABLED ? [{ key: "giftCards" as const, to: "/gift-cards", under: "/offers", icon: Ticket, requires: ["discounts.manage"] as Permission[] }] : []),
-    ],
-  },
-  {
-    id: "store",
-    labelKey: "store",
-    flat: true,
-    items: [
-      { key: "website", to: "/website", icon: Globe, requires: ["website.edit"] },
-      // The store blog only while the feature is switched on (lib/features).
-      ...(BLOG_ENABLED ? [{ key: "blog" as const, to: "/blog", under: "/website", icon: Newspaper, requires: ["website.edit"] as Permission[] }] : []),
-      { key: "funnels", to: "/funnels", under: "/website", icon: Route, requires: ["funnels.manage"] },
-    ],
-  },
-  {
-    id: "money",
-    labelKey: "money",
-    items: [
-      { key: "profit", to: "/profit", icon: PiggyBank, requires: ["financial_reports.view"] },
-      { key: "ads", to: "/ads", under: "/profit", icon: CircleDollarSign, requires: ["financial_reports.view"] },
-      { key: "settlements", to: "/settlements", icon: Banknote, requires: ["financial_reports.view"] },
+      { key: "profit", to: "/profit", under: "/analytics", icon: PiggyBank, requires: ["financial_reports.view"] },
+      { key: "ads", to: "/ads", under: "/analytics", icon: CircleDollarSign, requires: ["financial_reports.view"] },
     ],
   },
   {
@@ -333,7 +298,6 @@ export const NAV_GROUPS: NavGroup[] = [
     labelKey: null,
     items: [
       { key: "settings", to: "/settings", icon: Settings },
-      { key: "storeSettings", to: "/store-settings", under: "/settings", icon: Store, requires: ["website.edit"] },
       { key: "payments", to: "/payments", under: "/settings", icon: Wallet, requires: ["workspace.manage"] },
       { key: "shipping", to: "/shipping", under: "/settings", icon: Truck, requires: ["shipping.manage", "tax.manage"] },
       { key: "subscription", to: "/subscription", under: "/settings", icon: CreditCard, requires: ["billing.manage"] },
@@ -344,6 +308,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
 /** An entry and the ones that share its row: the parent first, then its tabs, in the order of NAV_GROUPS. */
 export function navFamily(item: NavItem): NavItem[] {
   const home = item.under ?? item.to;
@@ -354,6 +319,15 @@ export function navFamily(item: NavItem): NavItem[] {
 export function sidebarRow(item: NavItem, canSee: (item: NavItem) => boolean): NavItem | undefined {
   return navFamily(item).find(canSee);
 }
+
+/** The counts drawn on a row: its own, and those of the tabs it holds, the most pressing first. */
+export function rowBadges(row: NavItem, canSee: (item: NavItem) => boolean): NavBadge[] {
+  const waiting = navFamily(row).filter(canSee).flatMap((item) => item.badge ?? []);
+  return BADGE_ORDER.filter((badge) => waiting.includes(badge));
+}
+
+/** Calls first: an order nobody confirmed cannot ship. */
+const BADGE_ORDER: readonly NavBadge[] = ["toConfirm", "toShip", "unread", "reviews"];
 
 /** The group an item sits in — the first crumb of the page's breadcrumb. */
 export function findNavGroup(item: NavItem): NavGroup | undefined {
@@ -410,7 +384,7 @@ export const NAV_LABELS = {
     offers: "Offers",
     shipping: "Shipping & Tax",
     payments: "Payments",
-    website: "Website",
+    website: "Store editor",
     funnels: "Funnels",
     analytics: "Analytics",
     ordersReport: "Orders report",
@@ -465,9 +439,9 @@ export const NAV_LABELS = {
     offers: "العروض",
     shipping: "الشحن والضرائب",
     payments: "المدفوعات",
-    website: "الموقع",
+    website: "محرر المتجر",
     funnels: "مسارات البيع",
-    analytics: "النظرة العامة والتقارير",
+    analytics: "التحليلات",
     ordersReport: "تقرير الطلبات",
     productsReport: "تقرير المنتجات",
     emailCampaigns: "حملات البريد",
@@ -501,22 +475,6 @@ export const NAV_LABELS = {
 
 /** Group headings. Read with `useT(NAV_GROUP_LABELS)`. */
 export const NAV_GROUP_LABELS = {
-  en: {
-    orders: "Orders",
-    products: "Products",
-    customers: "Customers",
-    marketing: "Marketing & store",
-    store: "Online store",
-    analytics: "Analytics",
-    money: "Money",
-  },
-  ar: {
-    orders: "الطلبات",
-    products: "المنتجات",
-    customers: "العملاء",
-    marketing: "التسويق والمتجر",
-    store: "المتجر",
-    analytics: "التحليلات",
-    money: "الفلوس",
-  },
+  en: { store: "Your store", sales: "Sales", growth: "Growth" },
+  ar: { store: "متجرك", sales: "المبيعات", growth: "النمو" },
 } satisfies Messages<NavGroupKey>;
