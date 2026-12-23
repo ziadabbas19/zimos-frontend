@@ -59,6 +59,8 @@ export interface StoreInfo {
   holiday?: StorefrontHoliday | null;
   /** On a store that wears an imported template, how its own pages are drawn (lib/xsStorePages.ts); null or absent otherwise. */
   xsPages?: XsStorePages | null;
+  /** The product page's buy bar as a card with the product on it (lib/phoneBar). */
+  buyBarCard?: boolean;
   /** The store's own words on its shop pages, by language (lib/storeWords.ts). */
   words?: Record<string, StoreWords>;
   /** Whether shoppers may send reviews now, and the store's own stars (GET /store/:ws `reviews`); absent from older APIs. */

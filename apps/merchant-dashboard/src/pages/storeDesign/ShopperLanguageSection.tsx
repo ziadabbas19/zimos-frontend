@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button, Input } from "@store-builder/ui";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { HelpMark } from "@/components/HelpMark";
 import { Section } from "@/components/Section";
@@ -31,6 +32,14 @@ const STRINGS = {
     wholeHint: "A price with piastres keeps them.",
     toolbar: "Bottom bar on phones",
     toolbarHint: "Home, shop, cart and search, always in reach.",
+    floating: "Floating bar",
+    floatingHint: "A rounded card with home, sections, your offers, search and WhatsApp. It steps aside while scrolling down.",
+    offerLabel: "Offers button: its name",
+    offerHref: "Offers button: its link",
+    offerEmpty: "Offers",
+    saveOffer: "Save the button",
+    buyBar: "Buy bar with the product on it",
+    buyBarHint: "On the product page: its picture, name and price beside “Add to cart”, on computers too.",
     ownMode: "Your store's current header has its own light/dark switch.",
     darkAlready: "Your store's template is dark already, so it has no light look to switch to.",
     saved: "Saved.",
@@ -57,6 +66,14 @@ const STRINGS = {
     wholeHint: "السعر الذي به قروش يحتفظ بها.",
     toolbar: "شريط سفلي على الجوال",
     toolbarHint: "الرئيسية والتسوق والسلة والبحث في متناول اليد دائمًا.",
+    floating: "شريط عائم",
+    floatingHint: "بطاقة بحواف دائرية فيها الرئيسية والأقسام وعروضك والبحث وواتساب. تختفي أثناء النزول في الصفحة.",
+    offerLabel: "زر العروض: اسمه",
+    offerHref: "زر العروض: رابطه",
+    offerEmpty: "العروض",
+    saveOffer: "حفظ الزر",
+    buyBar: "شريط شراء عليه المنتج",
+    buyBarHint: "في صفحة المنتج: صورته واسمه وسعره بجانب «أضف للسلة»، وعلى الكمبيوتر أيضًا.",
     ownMode: "رأس متجرك الحالي له زر فاتح/داكن خاص به.",
     darkAlready: "قالب متجرك داكن أصلًا، فليس له مظهر فاتح يُبدَّل إليه.",
     saved: "تم الحفظ.",
@@ -78,7 +95,9 @@ type Blob = Record<string, unknown>;
  *   wholePrices       no ".00" on a price without piastres
  *
  * and, beside it, `mobileToolbar`: the bar along the bottom of a phone
- * (storefront components/shell/ThemeChrome).
+ * (storefront components/shell/ThemeChrome). `toolbar` ({ style: "floating",
+ * offer }) draws it as a card, `buyBar` ({ style: "card" }) the product page's
+ * buy bar with the product on it (storefront lib/phoneBar).
  *
  * A store that never saved it reads as Arabic, light and no buttons: exactly
  * how every store worked before.
@@ -122,6 +141,35 @@ function withShopperDisplay(themeSettings: Blob, change: Partial<ShopperDisplay>
   return { ...themeSettings, shopperDisplay: { ...kept, locale: was.locale, localeSwitch: was.localeSwitch, ...change } };
 }
 
+const objectOf = (value: unknown): Blob => (value && typeof value === "object" && !Array.isArray(value) ? (value as Blob) : {});
+
+/** The floating bar's raised button: its name and link, saved together. */
+function OfferButtonFields({ saved, busy, t, onSave }: { saved: Blob; busy: boolean; t: { offerLabel: string; offerHref: string; offerEmpty: string; saveOffer: string }; onSave: (offer: { label: string; href: string } | null) => void }) {
+  const [label, setLabel] = useState(typeof saved.label === "string" ? saved.label : "");
+  const [href, setHref] = useState(typeof saved.href === "string" ? saved.href : "");
+  return (
+    <form
+      className="grid gap-2 py-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(label.trim() && href.trim() ? { label: label.trim(), href: href.trim() } : null);
+      }}
+    >
+      <label className="block text-xs text-ink-soft">
+        {t.offerLabel}
+        <Input className="mt-1" dir="auto" maxLength={20} placeholder={t.offerEmpty} value={label} onChange={(e) => setLabel(e.target.value)} />
+      </label>
+      <label className="block text-xs text-ink-soft">
+        {t.offerHref}
+        <Input className="mt-1" dir="ltr" maxLength={300} placeholder="/products?collection=offers" value={href} onChange={(e) => setHref(e.target.value)} />
+      </label>
+      <Button type="submit" variant="outline" disabled={busy}>
+        {t.saveOffer}
+      </Button>
+    </form>
+  );
+}
+
 /** Store settings → Languages: the language and the look the store opens in, and their buttons. Each change saves at once. */
 export function ShopperLanguageSection() {
   const t = useT(STRINGS);
@@ -137,6 +185,9 @@ export function ShopperLanguageSection() {
   const xsLook = (themeSettings as Blob | undefined)?.xsLook;
   const templateHeader = typeof xsLook === "string" && xsLook.trim() !== "";
   const darkAlready = templateHeader && DARK_ALREADY.has(String(xsLook));
+  const bar = (themeSettings as Blob | undefined)?.mobileToolbar === true;
+  const toolbar = objectOf((themeSettings as Blob | undefined)?.toolbar);
+  const floating = toolbar.style === "floating";
 
   function change(next: Partial<ShopperDisplay>) {
     return write((current) => {
@@ -240,7 +291,11 @@ export function ShopperLanguageSection() {
           [
             [t.digits, t.digitsHint, display.digits === "latin", (on) => change({ digits: on ? "latin" : "auto" })],
             [t.whole, t.wholeHint, display.wholePrices, (on) => change({ wholePrices: on })],
-            [t.toolbar, t.toolbarHint, (themeSettings as Blob | undefined)?.mobileToolbar === true, (on) => write((current) => ({ ...current, mobileToolbar: on }))],
+            [t.buyBar, t.buyBarHint, objectOf((themeSettings as Blob | undefined)?.buyBar).style === "card", (on) => write((current) => ({ ...current, buyBar: { ...objectOf(current.buyBar), style: on ? "card" : "plain" } }))],
+            [t.toolbar, t.toolbarHint, bar, (on) => write((current) => ({ ...current, mobileToolbar: on }))],
+            ...(bar
+              ? ([[t.floating, t.floatingHint, floating, (on) => write((current) => ({ ...current, toolbar: { ...objectOf(current.toolbar), style: on ? "floating" : "plain" } }))]] as [string, string, boolean, (on: boolean) => Promise<void>][])
+              : []),
           ] satisfies [string, string, boolean, (on: boolean) => Promise<void>][]
         ).map(([label, hint, checked, set]) => (
           <label key={label} className="flex cursor-pointer items-start justify-between gap-3 py-3 last:pb-0">
@@ -251,6 +306,19 @@ export function ShopperLanguageSection() {
             <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={checked} disabled={busy} onChange={(e) => void set(e.target.checked)} />
           </label>
         ))}
+        {bar && floating && (
+          <OfferButtonFields
+            saved={objectOf(toolbar.offer)}
+            busy={busy}
+            t={t}
+            onSave={(offer) =>
+              void write((current) => {
+                const { offer: _was, ...kept } = objectOf(current.toolbar);
+                return { ...current, toolbar: offer ? { ...kept, offer } : kept };
+              })
+            }
+          />
+        )}
       </div>
     </Section>
   );

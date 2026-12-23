@@ -33,6 +33,28 @@ function setup(loaded: Record<string, unknown>, onServer: Record<string, unknown
 const opensIn = () => screen.findByRole("radiogroup", { name: "Store opens in" });
 const button = () => screen.getByRole("checkbox", { name: /Show the language button/ });
 
+describe("Languages: the floating bar", () => {
+  it("is offered only with the bar on, and saves its offers button beside its look", async () => {
+    const { user } = setup({ mobileToolbar: true, toolbar: { style: "floating" } });
+    await opensIn();
+    expect(screen.getByRole("checkbox", { name: /Floating bar/ })).toBeChecked();
+    await user.type(screen.getByLabelText("Offers button: its name"), "Offers");
+    await user.type(screen.getByLabelText("Offers button: its link"), "/products");
+    await user.click(screen.getByRole("button", { name: "Save the button" }));
+    await waitFor(() =>
+      expect(api.updateWorkspace).toHaveBeenCalledWith("ws_1", {
+        themeSettings: { mobileToolbar: true, toolbar: { style: "floating", offer: { label: "Offers", href: "/products" } } },
+      })
+    );
+  });
+
+  it("is not there while the bar is off", async () => {
+    setup({});
+    await opensIn();
+    expect(screen.queryByRole("checkbox", { name: /Floating bar/ })).toBeNull();
+  });
+});
+
 describe("Languages: shoppers' language", () => {
   it("reads a store that never chose as Arabic, with no button", async () => {
     setup({});
@@ -125,6 +147,7 @@ describe("Languages: numbers and the bottom bar", () => {
   it.each([
     [/1, 2, 3 in Arabic/, { shopperDisplay: { locale: "ar", localeSwitch: false, digits: "latin" } }],
     [/Hide \.00 on whole prices/, { shopperDisplay: { locale: "ar", localeSwitch: false, wholePrices: true } }],
+    [/Buy bar with the product on it/, { shopperDisplay: { locale: "ar", localeSwitch: false }, buyBar: { style: "card" } }],
     [/Bottom bar on phones/, { shopperDisplay: { locale: "ar", localeSwitch: false }, mobileToolbar: true }],
   ])("is off until chosen, then saves only itself: %s", async (name, expected) => {
     const { user } = setup({}, { shopperDisplay: { locale: "ar", localeSwitch: false }, productCountdownHours: 6 });

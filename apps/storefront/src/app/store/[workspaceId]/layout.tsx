@@ -60,6 +60,7 @@ import { LiveStoreFonts } from "@/components/fonts/LiveStoreFonts";
 import { storeFontRules } from "@/lib/storeFonts";
 import { EARLY_TAPS_SCRIPT, EarlyTapsReady } from "@/lib/earlyTaps";
 import { ThemeChrome } from "@/components/shell/ThemeChrome";
+import { buyBarIsCard } from "@/lib/phoneBar";
 import { StoreNavFrame } from "@/components/shell/StoreNavFrame";
 
 /** An unavailable store has no themeSettings; its own default language still counts. */
@@ -206,6 +207,7 @@ export default async function StoreLayout({
     holiday: storefrontHolidayOf(store),
     // A template's shop pages: the title strip, the product's pictures and tabs (lib/xsStorePages).
     xsPages: readXsStorePages(store.themeSettings),
+    buyBarCard: buyBarIsCard(store.themeSettings),
     // The store's own words on its shop pages (lib/storeWords).
     words: readAllStoreWords(store.themeSettings),
     // Whether the review forms show, and the store's stars (components/reviews).

@@ -46,12 +46,14 @@ import { manualIdOf, placeManualOrder, useManualMethods, type ProofDraft } from 
 import { PaymentMethodPicker } from "@/components/checkout/PaymentMethodPicker";
 import { ProofFields, proofErrors, useManualText } from "@/components/checkout/ManualPayment";
 import type { CheckoutPayload } from "@store-builder/api-client";
+import dynamic from "next/dynamic";
 import { useCheckoutAutosave } from "@/lib/useCheckoutAutosave";
 import { useOrderFormFields } from "@/lib/useOrderFormFields";
 import {
   defaultOfferOf,
   discountPercent,
   findVariant,
+  firstImage,
   offerAppliesTo,
   optionGroups,
   variantUnitPrice,
@@ -93,6 +95,9 @@ import { productPageText } from "./productPageText";
 import { btnPrimary, btnPrimaryLg, card } from "../ui";
 import { MarketingConsentField } from "../checkout/MarketingConsentField";
 import { quickFormEmailMode, signupCopy, signupPlaces } from "@/lib/emailSignup";
+
+// Its code only reaches a store that chose the card.
+const BuyBarCard = dynamic(() => import("./BuyBarCard"));
 
 const FORM_PREFIX = "quick";
 
@@ -511,6 +516,8 @@ export function ProductLanding({
   }
 
   // --- sticky mobile bar ---------------------------------------------------
+  // The page's own buy buttons, which the buy bar's card (themeSettings.buyBar) stands in for once they are off screen.
+  const buyButtonsRef = useRef<HTMLDivElement | null>(null);
   // The form's element, watched wherever it is drawn (on the page, or in the cart sheet).
   const formRef = useRef<HTMLElement | null>(null);
   const [formEl, setFormEl] = useState<HTMLElement | null>(null);
@@ -745,6 +752,26 @@ export function ProductLanding({
     </>
   );
 
+  /** Add to cart with everything picked on the page: beside "Order now", and on the buy bar's card. */
+  const addButton = (look: "primary" | "secondary") =>
+    bundleChoice && custom.fields.length === 0 && !hasMenu ? (
+      <BundleAddToCartButton selection={bundleChoice} disabled={!available || !bundleChoice.available} />
+    ) : (
+    <AddToCartButton
+      variant={look}
+      variantId={mainLine?.variantId}
+      offerId={mainLine?.offerId}
+      defaultQuantity={mainLine?.quantity ?? 1}
+      disabled={!available}
+      customizations={custom.fields.length > 0 ? custom.toInput() : undefined}
+      options={hasMenu ? menu.toInput() : undefined}
+      beforeAdd={
+        custom.fields.length > 0 || hasMenu ? () => (custom.fields.length === 0 || custom.check()) && (!hasMenu || menu.check()) : undefined
+      }
+      onAddError={custom.fields.length > 0 ? custom.showServerProblems : undefined}
+    />
+    );
+
   return (
     <div className="zt-pdp-info flex min-w-0 flex-col gap-6">
       {/* Title + price */}
@@ -880,7 +907,7 @@ export function ProductLanding({
       )}
       {/* Sold out with no pre-order: the sign-up to hear when it is back takes the buttons' place (STOCK_ALERTS_ENABLED). */}
       <RestockOrButtons product={product} variant={variant}>
-      <div className="zt-pdp-buy grid gap-3 sm:grid-cols-2">
+      <div ref={buyButtonsRef} className="zt-pdp-buy grid gap-3 sm:grid-cols-2">
         <button
           type="button"
           onClick={orderNow}
@@ -889,23 +916,7 @@ export function ProductLanding({
         >
           {holiday.pausedLabel ?? (buying ? text.buying : preorder ? t.buyInfo.preorder : buyLabel)}
         </button>
-        {bundleChoice && custom.fields.length === 0 && !hasMenu ? (
-          <BundleAddToCartButton selection={bundleChoice} disabled={!available || !bundleChoice.available} />
-        ) : (
-        <AddToCartButton
-          variant="secondary"
-          variantId={mainLine?.variantId}
-          offerId={mainLine?.offerId}
-          defaultQuantity={mainLine?.quantity ?? 1}
-          disabled={!available}
-          customizations={custom.fields.length > 0 ? custom.toInput() : undefined}
-          options={hasMenu ? menu.toInput() : undefined}
-          beforeAdd={
-            custom.fields.length > 0 || hasMenu ? () => (custom.fields.length === 0 || custom.check()) && (!hasMenu || menu.check()) : undefined
-          }
-          onAddError={custom.fields.length > 0 ? custom.showServerProblems : undefined}
-        />
-        )}
+        {addButton("secondary")}
       </div>
       </RestockOrButtons>
 
@@ -921,7 +932,19 @@ export function ProductLanding({
       {orderForm && (formInSheet && quickSlot ? createPortal(quickSheetContent, quickSlot) : orderForm)}
 
       {/* Sticky mobile bar: clears the home indicator, and steps aside while the form is on screen. Off when the product page says so. */}
-      {ps.sticky_buy_button && (
+      {ps.sticky_buy_button && store?.buyBarCard && available && !holiday.paused ? (
+        <BuyBarCard
+          watch={buyButtonsRef}
+          hidden={formVisible}
+          image={chosenImage ?? firstImage(product)}
+          name={product.name}
+          choice={groups.map((g) => selection[g.name]).filter(Boolean).join(" / ")}
+          price={money(pricing.total)}
+          compareAt={compareAtUnit && pricing.total === unit ? money(compareAtUnit) : null}
+        >
+          {addButton("primary")}
+        </BuyBarCard>
+      ) : ps.sticky_buy_button && (
       <StickyActionBar hidden={formVisible}>
         <div className="flex items-center gap-3">
           <div className="min-w-0">

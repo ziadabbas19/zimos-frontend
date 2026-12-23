@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { StorefrontMeta } from "@store-builder/api-client";
@@ -55,7 +55,7 @@ function show(
     </StoreContextProvider>
   );
   const title = document.querySelector<HTMLElement>('[data-xs-col="brand"] .xs-footer__title')!;
-  return { title, img: title.querySelector<HTMLImageElement>("img"), powered: document.querySelector('a[href="https://zimos.co"]') };
+  return { title, img: title?.querySelector<HTMLImageElement>("img") ?? null, powered: document.querySelector('a[href="https://zimos.co"]') };
 }
 
 /** Whether the logo sits on the tile (xs-shell.css): its padding is the tile's. */
@@ -130,5 +130,52 @@ describe("ZIMOS's line at the foot of an imported template's footer", () => {
     expect(show("05", { footer: { bottom } }).powered).not.toBeNull();
     cleanup();
     expect(show("05", { footer: { bottom }, removeBranding: true }).powered).toBeNull();
+  });
+});
+
+describe("what a merchant may add to an imported template's footer", () => {
+  it("draws none of it until it is chosen", () => {
+    show("24");
+    const footer = document.querySelector(".xs-footer")!;
+    expect(footer.hasAttribute("data-raised")).toBe(false);
+    expect(footer.querySelector(".xs-footer__strip, .xs-footer__stack, .xs-footer__title--fold, .xs-footer__policies, [data-across]")).toBeNull();
+  });
+
+  it("shows the strip, the panel and the payment picture under the sign-up, with the methods' names for whoever cannot see it", () => {
+    show("24", {
+      footer: {
+        raised: true,
+        features: [{ icon: "eye", label: "Look first" }, { icon: "chat", label: "Chat", href: "https://wa.me/20100" }, { label: "Unsafe", href: "javascript:alert(1)" }, { icon: "gift" }],
+        columns: [
+          { id: "news", type: "newsletter", title: "Join us", placeholder: "Your mail", button: "Join" },
+          { id: "pay", type: "payments", text: "Visa\nCash", image: "https://media.example.com/pay.png", under: true },
+        ],
+      },
+    });
+    const footer = document.querySelector(".xs-footer")!;
+    expect(footer?.hasAttribute("data-raised")).toBe(true);
+    expect([...footer.querySelectorAll(".xs-footer__strip li")].map((li) => li.textContent)).toEqual(["Look first", "Chat", "Unsafe"]);
+    expect([...footer.querySelectorAll(".xs-footer__strip a")].map((a) => a.getAttribute("href"))).toEqual(["https://wa.me/20100"]);
+    const stack = footer.querySelector(".xs-footer__stack")!;
+    expect([...stack.children].map((el) => el.getAttribute("data-xs-col"))).toEqual(["news", "pay"]);
+    expect(stack.querySelector("img")?.getAttribute("alt")).toBe("Visa, Cash");
+    expect(stack.querySelector('input[type="email"]')?.getAttribute("placeholder")).toBe("Your mail");
+    expect(stack.querySelector('button[type="submit"]')?.textContent).toBe("Join");
+  });
+
+  it("folds a link group under its title, and opens it on a tap", () => {
+    show("24", { footer: { fold: true, groups: [{ title: "Help", links: [{ label: "FAQ", href: "/faq" }] }] } });
+    const button = document.querySelector<HTMLButtonElement>(".xs-footer__title--fold button")!;
+    expect(button?.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(button);
+    expect(button?.getAttribute("aria-expanded")).toBe("true");
+    expect(document.getElementById(button.getAttribute("aria-controls")!)?.hasAttribute("data-open")).toBe(true);
+  });
+
+  it("runs the bottom line across with the store's name after the year, and ZIMOS's line still there", () => {
+    const { powered } = show("24", { footer: { bottom: [{ id: "rights", type: "rights", label: "Nile" }, { id: "social", type: "social" }] } });
+    expect(document.querySelector('[data-xs-part="rights"]')?.textContent).toBe("© 2026 Nile");
+    expect(document.querySelector(".xs-footer__bottom")?.hasAttribute("data-across")).toBe(true);
+    expect(powered).not.toBeNull();
   });
 });

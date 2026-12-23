@@ -23,8 +23,10 @@ import { XS_STRIP_LINKS } from "./xsShell";
  *
  * The footer is an ordered row of columns — the link groups, the pages and
  * policies, the brand, contact details, a newsletter sign-up, social accounts,
- * payment methods — each with an optional width and alignment, and a bottom
- * row of parts (the rights line, "powered by", words of the merchant's). The
+ * payment methods — each with an optional width and alignment, or `under` the
+ * column before it, and a bottom row of parts (the rights line, "powered by",
+ * the policies, the social accounts, words of the merchant's). Along its top, a
+ * strip of what the store promises (footer.features). The
  * template's licence credit is not a part: it is always drawn.
  */
 
@@ -52,6 +54,8 @@ export type HeaderZones = Record<HeaderZone, HeaderPart[]>;
 const MAX_PARTS = 16;
 const MAX_LABEL = 80;
 const SAFE_ID = /^[A-Za-z0-9_-]{1,40}$/;
+/** An address a footer part may carry: on this site, or a full http(s) one. */
+const SAFE_LINK = /^(https?:\/\/|\/(?!\/))/i;
 
 type Blob = Record<string, unknown>;
 const objectOf = (value: unknown): Blob | null => (value && typeof value === "object" && !Array.isArray(value) ? (value as Blob) : null);
@@ -251,6 +255,13 @@ export interface FooterColumn {
   title?: string;
   /** A line under the heading (newsletter); the payment methods' names, one per line (payments). */
   text?: string;
+  /** One picture of the payment methods in place of their names (payments). */
+  image?: string;
+  /** The words in the field and on the button (newsletter). */
+  placeholder?: string;
+  button?: string;
+  /** Stands under the column before it instead of beside it. */
+  under?: boolean;
   /** Its share of the row, in parts (1–4), per screen. */
   width?: unknown;
   align?: "start" | "center" | "end";
@@ -258,12 +269,34 @@ export interface FooterColumn {
   hide?: Device[];
 }
 
-export const FOOTER_BOTTOM_TYPES = ["rights", "powered", "text"] as const;
+export const FOOTER_BOTTOM_TYPES = ["rights", "powered", "text", "policies", "social"] as const;
 export type FooterBottomType = (typeof FOOTER_BOTTOM_TYPES)[number];
 export interface FooterBottomPart {
   id: string;
   type: FooterBottomType;
+  /** The words (text), the store's name after the year (rights), the list's title (policies). */
   label?: string;
+}
+
+export const FOOTER_FEATURE_ICONS = ["truck", "eye", "swap", "chat", "shield", "gift"] as const;
+export type FooterFeatureIcon = (typeof FOOTER_FEATURE_ICONS)[number];
+export interface FooterFeature {
+  icon: FooterFeatureIcon;
+  label: string;
+  href?: string;
+}
+
+/** The strip along the footer's top (`footer.features`), each checked; empty when none were saved. */
+export function readFooterFeatures(raw: unknown): FooterFeature[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 4).flatMap((item): FooterFeature[] => {
+    const feature = objectOf(item);
+    const label = typeof feature?.label === "string" ? feature.label.trim().slice(0, 60) : "";
+    if (!feature || !label) return [];
+    const icon = FOOTER_FEATURE_ICONS.find((name) => name === feature.icon) ?? "truck";
+    const href = typeof feature.href === "string" ? feature.href.trim().slice(0, 300) : "";
+    return [{ icon, label, ...(SAFE_LINK.test(href) ? { href } : {}) }];
+  });
 }
 
 /** The template's footer as it always drew it: the link groups, the pages and policies, then the brand. */
@@ -297,6 +330,11 @@ export function readFooterColumns(raw: unknown): FooterColumn[] | null {
     }
     if (typeof column.title === "string" && column.title.trim()) read.title = column.title.trim().slice(0, MAX_LABEL);
     if (typeof column.text === "string" && column.text.trim()) read.text = column.text.trim().slice(0, 600);
+    if (typeof column.image === "string" && SAFE_LINK.test(column.image.trim())) read.image = column.image.trim().slice(0, 1000);
+    if (typeof column.placeholder === "string" && column.placeholder.trim()) read.placeholder = column.placeholder.trim().slice(0, MAX_LABEL);
+    if (typeof column.button === "string" && column.button.trim()) read.button = column.button.trim().slice(0, 40);
+    // The first column has nothing to stand under.
+    if (column.under === true && out.length > 0) read.under = true;
     if (column.width !== undefined) read.width = column.width;
     if (column.align === "start" || column.align === "center" || column.align === "end") read.align = column.align;
     if (Array.isArray(column.hide)) {
@@ -324,6 +362,8 @@ export function readFooterBottom(raw: unknown): FooterBottomPart[] | null {
       const label = typeof part.label === "string" ? part.label.trim().slice(0, 200) : "";
       if (!label) continue;
       read.label = label;
+    } else if ((type === "rights" || type === "policies") && typeof part.label === "string" && part.label.trim()) {
+      read.label = part.label.trim().slice(0, MAX_LABEL);
     }
     seen.add(id);
     out.push(read);
