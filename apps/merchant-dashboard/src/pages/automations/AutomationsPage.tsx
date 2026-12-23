@@ -288,7 +288,14 @@ export function AutomationsPage() {
         <DataState loading={templates.loading && !templates.data} error={templates.error} onRetry={() => templates.refresh()}>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {(templates.data ?? []).map((template) => (
-              <div key={template.key} className="flex flex-col rounded-[var(--radius)] border border-line p-3">
+              <div
+                key={template.key}
+                className={cn(
+                  "flex flex-col rounded-[var(--radius)] border p-3",
+                  // One already switched on reads as done at a glance.
+                  template.ruleId ? "border-success/30 bg-success-soft/40" : "border-line"
+                )}
+              >
                 <div className="flex items-start gap-2">
                   <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                   <div className="min-w-0">
@@ -307,7 +314,8 @@ export function AutomationsPage() {
                     onChange={(e) => setTemplateCoupons((prev) => ({ ...prev, [template.key]: e.target.value }))}
                   />
                 )}
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1">
+                {/* Pinned to the card's foot: the buttons of one row line up whatever each card says. */}
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
                   {template.whatsappTemplates.length > 0 ? (
                     <button type="button" onClick={() => setMessagesOf(template)} className="cursor-pointer text-xs text-primary hover:underline">
                       {t.viewMessages}
@@ -344,7 +352,20 @@ export function AutomationsPage() {
         <h2 className="mb-3 text-sm font-semibold text-ink">{t.rulesTitle}</h2>
         <DataState loading={rules.loading && !rules.data} error={rules.error} onRetry={() => rules.refresh()}>
           {list.length === 0 ? (
-            <EmptyState icon={<Bot />} title={t.noRules} description={t.noRulesDesc} action={<Button onClick={() => setEditing("new")}>{t.newRule}</Button>} />
+            // One quiet line, not a second page-sized box: the ready ones above are the way in.
+            <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-dashed border-line-strong/60 p-4">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <Bot className="size-4.5" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-ink">{t.noRules}</p>
+                <p className="text-xs text-ink-soft">{t.noRulesDesc}</p>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => setEditing("new")}>
+                <Plus className="size-4" aria-hidden />
+                {t.newRule}
+              </Button>
+            </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {list.map((rule) => (
@@ -416,6 +437,8 @@ export function AutomationsPage() {
         </DataState>
       </section>
 
+      {/* The log of runs: nothing to say while no automation exists and none ever ran. */}
+      {!(list.length === 0 && rules.data && !runsLoading && runs.length === 0 && runFilter === "all" && !runRule) && (
       <Section
         title={t.runsTitle}
         description={t.runsDesc}
@@ -508,6 +531,7 @@ export function AutomationsPage() {
           </div>
         </DataState>
       </Section>
+      )}
 
       {editing && rules.data && (
         <RuleEditorDialog

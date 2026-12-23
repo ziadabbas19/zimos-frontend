@@ -111,6 +111,15 @@ describe("AutomationsPage", () => {
     expect(screen.getAllByRole("button", { name: "Switch on" })).toHaveLength(1);
   });
 
+  it("keeps the run log out of the way while no automation exists and nothing ran", async () => {
+    api.getWhatsappIntegration.mockResolvedValue(fake({ connected: true, status: "connected" }));
+    serve(lists([], [], [template]));
+    renderWithProviders(<AutomationsPage />, { route: "/automations" });
+
+    expect(await screen.findByText("No automations yet")).toBeInTheDocument();
+    expect(screen.queryByText("Run log")).not.toBeInTheDocument();
+  });
+
   it("creates a rule with a token inserted into a template variable", async () => {
     api.getWhatsappIntegration.mockResolvedValue(fake({ connected: true, status: "connected" }));
     serve({
