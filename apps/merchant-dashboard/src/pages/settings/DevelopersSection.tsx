@@ -36,7 +36,8 @@ import { DataState } from "@/components/DataState";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { WebhookDeliveryLog, WebhookEndpointNotes, WebhookFilterField } from "./WebhookExtras";
 import { EditWebhookEndpointModal, WebhookHeadersField, WebhookHeadersNote, useWebhookHeaders } from "./WebhookEndpointFields";
-import { PUBLIC_API_ACK_ENABLED, WEBHOOK_HEADERS_ENABLED } from "@/lib/features";
+import { MCP_ENABLED, PUBLIC_API_ACK_ENABLED, WEBHOOK_HEADERS_ENABLED } from "@/lib/features";
+import { AssistantsPanel, isAssistantKey } from "./AssistantsPanel";
 import { ApiKeyAccessPicker, EMPTY_ACCESS, countExtraResources, scopesForAccess, type AccessMap } from "./ApiKeyAccessPicker";
 import { TextField } from "@/components/Field";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -280,6 +281,7 @@ export function DevelopersSection() {
       </div>
       {canManage ? (
         <div className="mt-6 space-y-8">
+          {MCP_ENABLED && <AssistantsPanel onForbidden={() => setForbidden(true)} />}
           <ApiKeysPanel t={t} onForbidden={() => setForbidden(true)} />
           <WebhooksPanel t={t} onForbidden={() => setForbidden(true)} />
         </div>
@@ -323,7 +325,9 @@ function ApiKeysPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
   const errorMessage = useErrorMessage();
   const keys = useAsync(async () => {
     try {
-      return (await developersListApiKeys(apiClient, workspaceId)).apiKeys;
+      const { apiKeys } = await developersListApiKeys(apiClient, workspaceId);
+      // A connected assistant is listed in its own panel above.
+      return MCP_ENABLED ? apiKeys.filter((key) => !isAssistantKey(key)) : apiKeys;
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) onForbidden();
       throw err;
