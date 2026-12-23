@@ -55,6 +55,9 @@ const STRINGS = {
     orders: "Orders",
     returned: "Returned",
     inStock: "In stock",
+    onHand: "On the shelf",
+    reserved: "Held",
+    openOrders: "Open orders",
     unitsOf: "{units} units · {revenue}",
     open: "Open",
     trendTitle: "{name} — trend",
@@ -94,6 +97,9 @@ const STRINGS = {
     orders: "الطلبات",
     returned: "مرتجع",
     inStock: "المخزون",
+    onHand: "الرصيد",
+    reserved: "المحجوز",
+    openOrders: "طلبات مفتوحة",
     unitsOf: "{units} قطعة · {revenue}",
     open: "فتح",
     trendTitle: "{name} — الاتجاه",
@@ -204,6 +210,10 @@ export function ProductsReportPage() {
     { key: "orders", header: t.orders, align: "end", cell: (p) => formatCount(p.orders) },
     { key: "returned", header: t.returned, align: "end", phoneSkip: (p) => p.returnedUnits === 0, cell: (p) => formatCount(p.returnedUnits) },
     { key: "stock", header: t.inStock, align: "end", phoneSkip: (p) => p.stock === null, cell: (p) => (p.stock === null ? "—" : formatCount(p.stock)) },
+    // As the Sharks stock report: what is on the shelf, what of it orders hold, and the orders still open.
+    { key: "onHand", header: t.onHand, align: "end", phoneSkip: (p) => p.onHand == null, cell: (p) => (p.onHand == null ? "—" : formatCount(p.onHand)) },
+    { key: "reserved", header: t.reserved, align: "end", phoneSkip: (p) => !p.reserved, cell: (p) => (p.reserved == null ? "—" : formatCount(p.reserved)) },
+    { key: "openOrders", header: t.openOrders, align: "end", phoneSkip: (p) => !p.openOrders, cell: (p) => formatCount(p.openOrders ?? 0) },
   ];
 
   const ranked = (rows: ProductsReportRow[], by: "revenue" | "units") =>
