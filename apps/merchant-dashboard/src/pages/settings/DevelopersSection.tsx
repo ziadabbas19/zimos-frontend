@@ -280,8 +280,6 @@ export function DevelopersSection() {
         <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
         <HelpMark>{t.description}</HelpMark>
       </div>
-      <div className="mt-3">
-      </div>
       {canManage ? (
         <div className="mt-6 space-y-8">
           {MCP_ENABLED && <AssistantsPanel onForbidden={() => setForbidden(true)} />}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ALL_HELP_QUESTIONS } from "./helpTopics";
 import { ALL_HELP_REPLIES, matchReplies } from "./helpReplies";
 
@@ -50,6 +50,15 @@ describe("helpReplies", () => {
     expect(best("hello", "en")).toBe("hello");
     expect(best("how is delivery rate calculated", "en")).toBe("delivery-rate");
     expect(best("الاوردر مش ظاهرر")).toBe("orders-missing");
+  });
+
+  it("knows where Claude and ChatGPT are connected while MCP is on", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/features", async (original) => ({ ...(await original<typeof import("@/lib/features")>()), MCP_ENABLED: true }));
+    const { matchReplies: withMcp } = await import("./helpReplies");
+    expect(withMcp("عايز اربط شات جي بي تي بالمتجر", "ar")[0].reply.id).toBe("ai-assistant");
+    expect(withMcp("connect claude to my store", "en")[0].reply.id).toBe("ai-assistant");
+    vi.doUnmock("@/lib/features");
   });
 
   it("answers nothing for words that say nothing", () => {

@@ -104,7 +104,7 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
   return (
     <div data-search-anchor="ai-assistants">
       <div className="flex items-center gap-1.5">
-        <h3 className="sr-only">{t.title}</h3>
+        <h3 className="font-medium text-ink">{t.title}</h3>
         <BrandMark code="claude" />
         <BrandMark code="chatgpt" />
         <HelpMark>

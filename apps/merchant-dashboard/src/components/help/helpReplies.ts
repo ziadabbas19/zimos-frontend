@@ -1,6 +1,6 @@
 import type { AssistantAnswer } from "@store-builder/api-client";
 import type { Locale } from "@/i18n/LocaleContext";
-import { ANALYTICS_BOARD_ENABLED, DELIVERY_ODDS_ENABLED, STOCK_HISTORY_ENABLED } from "@/lib/features";
+import { ANALYTICS_BOARD_ENABLED, DELIVERY_ODDS_ENABLED, MCP_ENABLED, STOCK_HISTORY_ENABLED } from "@/lib/features";
 import { foldText, type HelpTopicId } from "./helpTopics";
 
 /**
@@ -562,6 +562,19 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     to: "/fraud",
     guide: "fraud",
     words: "block customer ban phone blacklist احظر بلوك العميل امنع رقم بلاك ليست",
+  },
+
+  {
+    id: "ai-assistant",
+    topic: "settings",
+    question: { en: "Can I connect Claude or ChatGPT to my store?", ar: "هل أستطيع ربط Claude أو ChatGPT بمتجري؟" },
+    answer: {
+      en: "Yes. In Settings, open «API keys and webhooks»: copy the connection address under «AI assistants» into your assistant, press Connect, and choose what it may do. It never sees customers' details, and you can disconnect it there at any time.",
+      ar: "نعم. في الإعدادات افتح «مفاتيح API وروابط الربط»: انسخ رابط الاتصال تحت «مساعدات الذكاء الاصطناعي» إلى المساعد، واضغط ربط، واختر المسموح له. لا يرى بيانات العملاء، ويمكنك فصله من هناك في أي وقت.",
+    },
+    to: "/settings?tab=developers",
+    when: MCP_ENABLED,
+    words: "claude chatgpt gpt ai assistant connector mcp connect ai كلود شات جي بي تي شات جبت ذكاء اصطناعي مساعد اربط الذكاء الاصطناعي بالمتجر",
   },
 
   // ── Getting around ──────────────────────────────────────────────────────
