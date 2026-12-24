@@ -183,6 +183,8 @@ describe("the side navigation (StoreSideNav)", () => {
     const logo = aside.querySelector<HTMLAnchorElement>("[data-store-logo]")!;
     expect(logo.getAttribute("href")).toBe("/");
     expect(logo.textContent).toContain("Shop");
+    // A store with no logo shows its name, never the ZIMOS mark (that one is the footer's).
+    expect(document.querySelector("[data-store-logo] .zimos-logo")).toBeNull();
     expect(within(aside).getByRole("combobox", { name: "Search products" })).toBeTruthy();
 
     const menu = within(aside).getByRole("navigation", { name: "Menu" });
