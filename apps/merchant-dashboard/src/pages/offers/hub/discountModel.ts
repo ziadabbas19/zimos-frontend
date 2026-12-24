@@ -12,7 +12,6 @@ export const DISCOUNT_STRINGS = {
   en: {
     // header and list
     create: "New code",
-    createFirst: "Create a discount",
     emptyTitle: "No discounts yet",
     emptyHint: "Create a code customers type when they order, or an automatic discount that applies by itself.",
     searchLabel: "Search discounts",
@@ -95,6 +94,7 @@ export const DISCOUNT_STRINGS = {
     savedToast: "Discount saved.",
     createdCodeToast: "“{code}” created.",
     createdAutomaticToast: "Automatic discount created.",
+    codePlaceholder: "e.g. SUMMER25",
     codeHint: "Leave blank for an automatic discount with no code.",
     generate: "Generate",
     percentage: "Percentage",
@@ -144,7 +144,6 @@ export const DISCOUNT_STRINGS = {
   },
   ar: {
     create: "كود جديد",
-    createFirst: "إنشاء خصم",
     emptyTitle: "لا توجد خصومات بعد",
     emptyHint: "أنشئ كودًا يكتبه العميل عند الطلب، أو خصمًا تلقائيًا يُطبَّق من نفسه.",
     searchLabel: "البحث في الخصومات",
@@ -226,6 +225,7 @@ export const DISCOUNT_STRINGS = {
     savedToast: "تم حفظ الخصم.",
     createdCodeToast: "تم إنشاء «{code}».",
     createdAutomaticToast: "تم إنشاء خصم تلقائي.",
+    codePlaceholder: "مثلًا: SUMMER25",
     codeHint: "اتركه فارغًا لإنشاء خصم تلقائي بدون كود.",
     generate: "توليد",
     percentage: "النسبة",

@@ -4,6 +4,7 @@ import { IconDiscounts, IconGiftCards, IconOffers, type IconComponent } from "@/
 import { PageHeader } from "@/components/PageHeader";
 import { ViewLink } from "@/components/ViewLink";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { GIFT_CARDS_ENABLED } from "@/lib/features";
 
 const STRINGS = {
   en: {
@@ -27,7 +28,8 @@ export type HubTab = "offers" | "discounts" | "giftCards";
 const TABS: ReadonlyArray<{ key: HubTab; to: string; icon: IconComponent }> = [
   { key: "offers", to: "/offers", icon: IconOffers },
   { key: "discounts", to: "/discounts", icon: IconDiscounts },
-  { key: "giftCards", to: "/gift-cards", icon: IconGiftCards },
+  // Gift cards only while the feature is switched on (lib/features): off, the tab opened the home page.
+  ...(GIFT_CARDS_ENABLED ? [{ key: "giftCards" as const, to: "/gift-cards", icon: IconGiftCards }] : []),
 ];
 
 interface OffersHubProps {
@@ -41,13 +43,13 @@ interface OffersHubProps {
 }
 
 /**
- * The one frame of «العروض والخصومات»: the header and a row of three tabs —
- * offers, discount codes, gift cards. Each tab is a LINK to its own address
+ * The one frame of «العروض والخصومات»: the header and a row of tabs —
+ * offers, discount codes, and gift cards while they are switched on. Each tab is a LINK to its own address
  * (/offers, /discounts, /gift-cards), so every tab is a real page: it can be
  * bookmarked, opened in a new tab, and Back returns to the tab before it. The
- * three pages render this frame with their own content inside.
+ * pages render this frame with their own content inside.
  *
- * The row is a track of three equal segments on a phone (each 44px tall) and
+ * The row is a track of equal segments on a phone (each 44px tall) and
  * hugs its labels from sm up. Material — the track, the brand fill of the
  * current tab, its slide between pages — is in glass/offers.css; without the
  * glass layer it is a sunken track with a solid brand pill.
@@ -60,7 +62,7 @@ export function OffersHub({ tab, actions, primaryAction, children }: OffersHubPr
       <nav
         aria-label={t.tabs}
         data-slot="hub-tabs"
-        className="zimos-hub-tabs -mt-2 mb-4 grid w-full grid-cols-3 gap-1 rounded-xl bg-paper-sunken p-1 ring-1 ring-line sm:inline-grid sm:w-auto"
+        className="zimos-hub-tabs -mt-2 mb-4 grid w-full grid-flow-col auto-cols-fr gap-1 rounded-xl bg-paper-sunken p-1 ring-1 ring-line sm:inline-grid sm:w-auto"
       >
         {TABS.map(({ key, to, icon: TabIcon }) => {
           const current = key === tab;

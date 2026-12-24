@@ -1,16 +1,15 @@
 import {
   IconBellRinging,
+  IconChecklist,
   IconCourier,
   IconDoor,
   IconEmail,
   IconLayers,
   IconLink,
   IconPackage,
-  IconProductAdd,
   IconRss,
   IconShuffle,
   IconSparkle,
-  IconTicket,
   IconTrophy,
 } from "@/components/icons";
 import { offersSummaryGet } from "@store-builder/api-client";
@@ -40,7 +39,6 @@ const STRINGS = {
   en: {
     groupValue: "Raise the order's value",
     groupUrgency: "Give a reason to buy now",
-    groupRules: "Rules and prices",
     groupReach: "Bring customers",
     bundles: "Bundles",
     bundlesHint: "Buy more, pay less per piece: one bundle for many products.",
@@ -66,13 +64,10 @@ const STRINGS = {
     referralsHint: "A link per marketer, and the orders each one brought.",
     feed: "Product feed",
     feedHint: "A catalog link for Meta, Google, TikTok and Snapchat.",
-    discounts: "Discount codes",
-    discountsHint: "Coupons and automatic discounts.",
     period: "Numbers are for the last {days} days.",
     statBundles: "Orders: {orders} · customers saved {amount}",
     statBumps: "{count} sold · {amount}",
     statUpsells: "{count} accepted · {amount}",
-    statDiscounts: "{count} uses · {amount} off",
     statSubscribers: "{count} new subscribers",
     running_one: "1 running",
     running_other: "{n} running",
@@ -80,7 +75,6 @@ const STRINGS = {
   ar: {
     groupValue: "زيادة قيمة الطلب",
     groupUrgency: "تحفيز الشراء",
-    groupRules: "قواعد وأسعار",
     groupReach: "جذب العملاء",
     bundles: "الباقات",
     bundlesHint: "اشترِ أكثر وادفع أقل للقطعة: باقة واحدة لمنتجات كثيرة.",
@@ -106,13 +100,10 @@ const STRINGS = {
     referralsHint: "رابط لكل مسوّق، والطلبات التي جاءت منه.",
     feed: "ملف المنتجات",
     feedHint: "رابط كتالوج لـ Meta وGoogle وTikTok وSnapchat.",
-    discounts: "أكواد الخصم",
-    discountsHint: "الكوبونات والخصومات التلقائية.",
     period: "الأرقام لآخر {days} يوم.",
     statBundles: "{orders} طلب · وفّر العملاء {amount}",
     statBumps: "{count} مباعة · {amount}",
     statUpsells: "{count} مقبولة · {amount}",
-    statDiscounts: "{count} استخدام · خصم {amount}",
     statSubscribers: "{count} مشترك جديد",
     running_one: "واحد مفعّل",
     running_two: "اثنان مفعّلان",
@@ -136,6 +127,7 @@ export function OffersPage() {
     {
       id: "value",
       title: t.groupValue,
+      tone: "green",
       tools: [
         {
           to: "/offers/bundles",
@@ -151,7 +143,7 @@ export function OffersPage() {
         ...(CART_REWARDS_ENABLED && !plan.gated("cart_rewards") ? [{ to: "/offers/cart-rewards", icon: <IconTrophy />, title: t.cartRewards, hint: t.cartRewardsHint }] : []),
         {
           to: "/offers/order-bumps",
-          icon: <IconProductAdd />,
+          icon: <IconChecklist />,
           title: t.bumps,
           hint: t.bumpsHint,
           state: running(s?.bumps.active),
@@ -166,37 +158,22 @@ export function OffersPage() {
           stat: s && s.upsells.accepted > 0 ? fmt(t.statUpsells, { count: s.upsells.accepted, amount: formatMoney(s.upsells.revenue) }) : undefined,
         },
         { to: "/offers/cross-sell", icon: <IconShuffle />, title: t.crossSell, hint: t.crossSellHint, state: running(s?.crossSell.active) },
+        { to: "/offers/order-rules", icon: <IconCourier />, title: t.rules, hint: t.rulesHint },
       ],
     },
     {
       id: "urgency",
       title: t.groupUrgency,
+      tone: "amber",
       tools: [
         { to: "/offers/exit-popup", icon: <IconDoor />, title: t.exit, hint: t.exitHint },
         { to: "/offers/social-proof", icon: <IconBellRinging />, title: t.social, hint: t.socialHint },
       ],
     },
     {
-      id: "rules",
-      title: t.groupRules,
-      tools: [
-        { to: "/offers/order-rules", icon: <IconCourier />, title: t.rules, hint: t.rulesHint },
-        {
-          to: "/discounts",
-          icon: <IconTicket />,
-          title: t.discounts,
-          hint: t.discountsHint,
-          state: running(s?.discounts.active),
-          stat:
-            s && s.discounts.redemptions > 0
-              ? fmt(t.statDiscounts, { count: s.discounts.redemptions, amount: formatMoney(s.discounts.amount) })
-              : undefined,
-        },
-      ],
-    },
-    {
       id: "reach",
       title: t.groupReach,
+      tone: "cyan",
       tools: [
         {
           to: "/offers/newsletter",

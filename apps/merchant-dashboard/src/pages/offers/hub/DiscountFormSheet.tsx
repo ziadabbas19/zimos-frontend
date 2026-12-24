@@ -438,7 +438,7 @@ function DiscountFormBody({
                   autoCapitalize="characters"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="SUMMER25"
+                  placeholder={t.codePlaceholder}
                   className={`h-11 min-w-0 flex-1 uppercase placeholder:normal-case ${fieldErrors.code ? "border-danger focus-visible:ring-danger/30" : ""}`}
                 />
                 <Button type="button" variant="outline" className="min-h-11 shrink-0 rounded-full px-4" onClick={() => setCode(generateCode())}>
