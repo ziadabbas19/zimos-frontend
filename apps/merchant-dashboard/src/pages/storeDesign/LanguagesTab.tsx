@@ -187,18 +187,23 @@ export function LanguagesTab() {
             ) : (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  <Select
-                    aria-label={t.language}
-                    className="w-auto"
-                    value={active}
-                    onChange={(e) => setLocale(e.target.value as StoreLocale)}
-                  >
-                    {extra.map((l) => (
-                      <option key={l.locale} value={l.locale}>
-                        {t[l.locale]}
-                      </option>
-                    ))}
-                  </Select>
+                  {/* One extra language is not a choice: its name is enough. */}
+                  {extra.length === 1 ? (
+                    <span className="text-sm font-semibold text-ink">{t[active]}</span>
+                  ) : (
+                    <Select
+                      aria-label={t.language}
+                      className="w-auto"
+                      value={active}
+                      onChange={(e) => setLocale(e.target.value as StoreLocale)}
+                    >
+                      {extra.map((l) => (
+                        <option key={l.locale} value={l.locale}>
+                          {t[l.locale]}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
                   <FilterTabs
                     label={t.kind}
                     value={kind}

@@ -71,7 +71,7 @@ describe("DomainsTab", () => {
   it("turns a bare domain into www.<domain> with the reason, without sending it", async () => {
     const calls = fakeBackend({ "GET /overview": overview([]) });
     const { user } = renderWithProviders(<DomainsTab />);
-    const input = await screen.findByPlaceholderText("www.example.com");
+    const input = await screen.findByPlaceholderText("e.g. www.example.com");
     await user.type(input, "https://Example.com/");
     await user.click(screen.getByRole("button", { name: "Connect" }));
 
@@ -151,7 +151,7 @@ describe("DomainsTab while the API keeps its domains routes closed", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Your store keeps working on its free address");
     expect(screen.queryByText(/Cannot GET/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
-    expect(screen.queryByPlaceholderText("www.example.com")).toBeNull();
+    expect(screen.queryByPlaceholderText("e.g. www.example.com")).toBeNull();
   });
 
   it("says it in Arabic", async () => {

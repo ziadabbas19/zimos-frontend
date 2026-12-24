@@ -37,6 +37,8 @@ const STRINGS = {
     offerLabel: "Offers button: its name",
     offerHref: "Offers button: its link",
     offerEmpty: "Offers",
+    offerHrefExample: "e.g. /products?collection=offers",
+    offerBoth: "The button needs a name and a link. Empty both to remove it.",
     saveOffer: "Save the button",
     buyBar: "Buy bar with the product on it",
     buyBarHint: "On the product page: its picture, name and price beside “Add to cart”, on computers too.",
@@ -71,6 +73,8 @@ const STRINGS = {
     offerLabel: "زر العروض: اسمه",
     offerHref: "زر العروض: رابطه",
     offerEmpty: "العروض",
+    offerHrefExample: "مثلًا: /products?collection=offers",
+    offerBoth: "الزر يحتاج اسمًا ورابطًا. أفرغ الخانتين لإزالته.",
     saveOffer: "حفظ الزر",
     buyBar: "شريط شراء عليه المنتج",
     buyBarHint: "في صفحة المنتج: صورته واسمه وسعره بجانب «أضف للسلة»، وعلى الكمبيوتر أيضًا.",
@@ -144,28 +148,37 @@ function withShopperDisplay(themeSettings: Blob, change: Partial<ShopperDisplay>
 const objectOf = (value: unknown): Blob => (value && typeof value === "object" && !Array.isArray(value) ? (value as Blob) : {});
 
 /** The floating bar's raised button: its name and link, saved together. */
-function OfferButtonFields({ saved, busy, t, onSave }: { saved: Blob; busy: boolean; t: { offerLabel: string; offerHref: string; offerEmpty: string; saveOffer: string }; onSave: (offer: { label: string; href: string } | null) => void }) {
+function OfferButtonFields({ saved, busy, t, onSave }: { saved: Blob; busy: boolean; t: { offerLabel: string; offerHref: string; offerHrefExample: string; offerBoth: string; offerEmpty: string; saveOffer: string }; onSave: (offer: { label: string; href: string } | null) => void }) {
   const [label, setLabel] = useState(typeof saved.label === "string" ? saved.label : "");
   const [href, setHref] = useState(typeof saved.href === "string" ? saved.href : "");
+  // Half a button used to save as no button, without a word.
+  const [half, setHalf] = useState(false);
   return (
     <form
       className="grid gap-2 py-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave(label.trim() && href.trim() ? { label: label.trim(), href: href.trim() } : null);
+        const incomplete = Boolean(label.trim()) !== Boolean(href.trim());
+        setHalf(incomplete);
+        if (!incomplete) onSave(label.trim() ? { label: label.trim(), href: href.trim() } : null);
       }}
     >
       <label className="block text-xs text-ink-soft">
         {t.offerLabel}
-        <Input className="mt-1" dir="auto" maxLength={20} placeholder={t.offerEmpty} value={label} onChange={(e) => setLabel(e.target.value)} />
+        <Input className="mt-1" dir="auto" maxLength={20} aria-invalid={(half && !label.trim()) || undefined} placeholder={t.offerEmpty} value={label} onChange={(e) => setLabel(e.target.value)} />
       </label>
       <label className="block text-xs text-ink-soft">
         {t.offerHref}
-        <Input className="mt-1" dir="ltr" maxLength={300} placeholder="/products?collection=offers" value={href} onChange={(e) => setHref(e.target.value)} />
+        <Input className="mt-1" dir="ltr" maxLength={300} aria-invalid={(half && !href.trim()) || undefined} placeholder={t.offerHrefExample} value={href} onChange={(e) => setHref(e.target.value)} />
       </label>
       <Button type="submit" variant="outline" disabled={busy}>
         {t.saveOffer}
       </Button>
+      {half && (
+        <p role="alert" className="text-xs font-medium text-danger sm:col-span-3">
+          {t.offerBoth}
+        </p>
+      )}
     </form>
   );
 }

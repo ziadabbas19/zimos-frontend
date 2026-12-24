@@ -39,6 +39,8 @@ import { TABLE_HEAD } from "@/components/tableHead";
 const STRINGS = {
   en: {
     addTitle: "Connect a domain",
+    hostnameExample: "e.g. www.example.com",
+    hostnameMissing: "Type the address you want to connect.",
     addDescription: "Connect a subdomain of a domain you own, such as www.example.com or shop.example.com.",
     hostname: "Domain",
     add: "Connect",
@@ -95,6 +97,8 @@ const STRINGS = {
   },
   ar: {
     addTitle: "ربط دومين",
+    hostnameExample: "مثلًا: www.example.com",
+    hostnameMissing: "اكتب العنوان الذي تريد ربطه.",
     addDescription: "اربط دومينًا فرعيًا من دومين تملكه، مثل www.example.com أو shop.example.com.",
     hostname: "الدومين",
     add: "ربط",
@@ -215,7 +219,8 @@ export function DomainsTab() {
   async function add(e: FormEvent) {
     e.preventDefault();
     const host = cleanHostname(hostname);
-    if (!host || adding) return;
+    if (adding) return;
+    if (!host) return setAddError(t.hostnameMissing);
     setAddError(null);
     if (isApex(host)) {
       offerWww(host);
@@ -304,13 +309,13 @@ export function DomainsTab() {
 
         <Section title={t.addTitle} description={t.addDescription} searchAnchor="connect-domain">
           <form onSubmit={add} className="flex flex-wrap items-start gap-2">
-            <Field label={t.hostname} error={addError ?? undefined} labelHidden className="min-w-0 flex-1">
+            <Field label={t.hostname} error={addError ?? undefined} className="min-w-0 flex-1">
               {({ id, ...aria }) => (
                 <Input
                   id={id}
                   {...aria}
                   dir="ltr"
-                  placeholder="www.example.com"
+                  placeholder={t.hostnameExample}
                   value={hostname}
                   disabled={adding}
                   onChange={(e) => {
@@ -320,7 +325,7 @@ export function DomainsTab() {
                 />
               )}
             </Field>
-            <Button type="submit" disabled={adding || !hostname.trim()}>
+            <Button type="submit" className="mt-5.5" disabled={adding}>
               {adding ? t.adding : t.add}
             </Button>
           </form>
@@ -446,7 +451,8 @@ export function DomainsTab() {
                     />
                   )}
 
-                  {usable && (
+                  {/* With no funnel published there is one place the domain can open, so nothing to ask. */}
+                  {usable && (domain.homeFunnel || publishedFunnels.length > 0) && (
                     <Field label={t.homeFunnel} hint={t.homeFunnelHint}>
                       {({ id }) => (
                         <Select

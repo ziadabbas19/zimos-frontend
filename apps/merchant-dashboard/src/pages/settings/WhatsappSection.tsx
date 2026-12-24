@@ -216,6 +216,7 @@ export function WhatsappSection() {
               {!isConnected && <SetupGuide />}
               <ConnectForm
                 appSecretSaved={appSecretSaved}
+                connected={isConnected ? integration.data as WhatsappIntegrationConnected : undefined}
                 onCancel={reconnecting ? () => setReconnecting(false) : undefined}
                 onDone={() => {
                   setReconnecting(false);
@@ -288,15 +289,17 @@ function SetupGuide() {
 
 /**
  * The App Secret is required unless one is saved already (a reconnect may
- * leave it empty to keep it): without it every webhook is refused.
+ * leave it empty to keep it): without it every webhook is refused. A reconnect
+ * opens on the number that is connected; only the token is asked for again,
+ * because it is never sent back to the browser.
  */
-function ConnectForm({ appSecretSaved, onCancel, onDone }: { appSecretSaved: boolean; onCancel?: () => void; onDone: () => void }) {
+function ConnectForm({ appSecretSaved, connected, onCancel, onDone }: { appSecretSaved: boolean; connected?: WhatsappIntegrationConnected; onCancel?: () => void; onDone: () => void }) {
   const workspaceId = useWorkspaceId();
   const t = useT(STRINGS);
   const toast = useToast();
-  const [phoneNumberId, setPhoneNumberId] = useState("");
+  const [phoneNumberId, setPhoneNumberId] = useState(connected?.phoneNumberId ?? "");
   const [accessToken, setAccessToken] = useState("");
-  const [businessAccountId, setBusinessAccountId] = useState("");
+  const [businessAccountId, setBusinessAccountId] = useState(connected?.businessAccountId ?? "");
   const [appSecret, setAppSecret] = useState("");
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -401,10 +404,7 @@ function ConnectForm({ appSecretSaved, onCancel, onDone }: { appSecretSaved: boo
             {t.cancelReconnect}
           </Button>
         )}
-        <Button
-          type="submit"
-          disabled={saving || !phoneNumberId.trim() || !accessToken.trim() || (!appSecretSaved && !appSecret.trim())}
-        >
+        <Button type="submit" disabled={saving}>
           {saving ? (
             <>
               <ZLoader size="sm" aria-hidden /> {t.connecting}

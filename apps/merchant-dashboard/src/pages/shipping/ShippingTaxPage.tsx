@@ -76,7 +76,7 @@ const STRINGS = {
     zoneSaved: "Zone saved.",
     zoneActive: "Active",
     zoneInactive: "Inactive",
-    zoneNamePlaceholder: "Domestic",
+    zoneNamePlaceholder: "e.g. Domestic",
     countries: "Countries",
     countriesHint: "Two-letter codes separated by commas, e.g. EG, SA.",
     noCountries: "No countries",
@@ -86,6 +86,7 @@ const STRINGS = {
     // rates
     ratesEmpty: "No rates in this zone yet.",
     addRate: "Add rate",
+    addRateTo: "Add rate to {zone}",
     editRate: "Edit rate",
     saveRate: "Save rate",
     rateSaved: "Rate saved.",
@@ -114,7 +115,7 @@ const STRINGS = {
     daysFrom: "from {days}",
     daysUpTo: "up to {days}",
     // rate form
-    rateNamePlaceholder: "Standard",
+    rateNamePlaceholder: "e.g. Standard",
     rateType: "Rate type",
     freeRateNote: "A free rate has no extra settings.",
     tiers: "Tiers",
@@ -150,7 +151,7 @@ const STRINGS = {
     appliesToShipping: "Applies to shipping",
     colPricesIncludeTax: "Prices include tax",
     pricesAlreadyIncludeTax: "Prices already include tax",
-    taxNamePlaceholder: "VAT",
+    taxNamePlaceholder: "e.g. VAT",
     countryHint: "Optional, two-letter code.",
     region: "Region",
     taxRateHint: "Percentage, e.g. 14 for 14%.",
@@ -186,13 +187,13 @@ const STRINGS = {
     deleteTitle: "حذف «{name}»؟",
     zonesHeading: "مناطق الشحن",
     zonesEmpty: "لا توجد مناطق شحن بعد. أضف أول منطقة.",
-    addZone: "إضافة منطقة",
+    addZone: "إضافة نطاق شحن",
     editZone: "تعديل المنطقة",
     saveZone: "حفظ المنطقة",
     zoneSaved: "تم حفظ المنطقة.",
     zoneActive: "نشطة",
     zoneInactive: "غير نشطة",
-    zoneNamePlaceholder: "داخل مصر",
+    zoneNamePlaceholder: "مثلًا: داخل مصر",
     countries: "الدول",
     countriesHint: "أكواد من حرفين مفصولة بفواصل، مثل EG, SA.",
     noCountries: "بدون دول",
@@ -200,6 +201,7 @@ const STRINGS = {
     deleteZoneConfirm: "حذف المنطقة",
     ratesEmpty: "لا توجد أسعار في هذه المنطقة بعد.",
     addRate: "إضافة سعر",
+    addRateTo: "إضافة سعر إلى {zone}",
     editRate: "تعديل السعر",
     saveRate: "حفظ السعر",
     rateSaved: "تم حفظ السعر.",
@@ -227,7 +229,7 @@ const STRINGS = {
     dayRange: "من {min} إلى {max} أيام",
     daysFrom: "ابتداءً من {days}",
     daysUpTo: "حتى {days}",
-    rateNamePlaceholder: "شحن عادي",
+    rateNamePlaceholder: "مثلًا: شحن عادي",
     rateType: "نوع السعر",
     freeRateNote: "السعر المجاني ليس له إعدادات إضافية.",
     tiers: "الشرائح",
@@ -261,7 +263,7 @@ const STRINGS = {
     appliesToShipping: "تُطبَّق على الشحن",
     colPricesIncludeTax: "الأسعار شاملة الضريبة",
     pricesAlreadyIncludeTax: "الأسعار شاملة الضريبة بالفعل",
-    taxNamePlaceholder: "ضريبة القيمة المضافة",
+    taxNamePlaceholder: "مثلًا: ضريبة القيمة المضافة",
     countryHint: "اختياري، كود من حرفين.",
     region: "المحافظة",
     taxRateHint: "نسبة مئوية، مثل 14 لـ 14%.",
@@ -574,7 +576,7 @@ function ShippingTaxBody() {
       <Modal
         open={rateForm !== null}
         onClose={() => setRateForm(null)}
-        title={rateForm?.rate ? tr.editRate : tr.addRate}
+        title={rateForm?.rate ? tr.editRate : fmt(tr.addRateTo, { zone: zoneList.find((zone) => zone.id === rateForm?.zoneId)?.name ?? "" })}
       >
         {rateForm !== null && (
           <RateForm
