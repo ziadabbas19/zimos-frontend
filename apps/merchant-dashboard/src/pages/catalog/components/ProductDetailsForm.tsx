@@ -66,6 +66,7 @@ const STRINGS = {
     priceInvalid: "Enter a valid price (0 or more).",
     compareAtInvalid: "Enter a valid amount, or leave it blank.",
     stockInvalid: "Enter a whole number, 0 or more.",
+    stockRequired: "Enter how many you have. 0 shows it as sold out.",
     weight: "Weight",
     weightUnit: "kg",
     weightHint: "Used for shipping price and the courier's package. Leave blank if unknown.",
@@ -120,6 +121,7 @@ const STRINGS = {
     priceInvalid: "أدخل سعرًا صحيحًا (صفر أو أكثر).",
     compareAtInvalid: "أدخل مبلغًا صحيحًا، أو اتركه فارغًا.",
     stockInvalid: "أدخل رقمًا صحيحًا، صفر أو أكثر.",
+    stockRequired: "اكتب الكمية المتاحة. الرقم 0 يُظهره كنافد.",
     weight: "الوزن",
     weightUnit: "كجم",
     weightHint: "يُستخدم لحساب سعر الشحن ونوع الشحنة عند شركة الشحن. اتركه فارغًا إذا كان غير معروف.",
@@ -183,7 +185,8 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
   const [price, setPrice] = useState("");
   const [compareAt, setCompareAt] = useState("");
   const [sku, setSku] = useState("");
-  const [stock, setStock] = useState("0");
+  // Starts blank and is asked for: a 0 left there by us put the product in the store already sold out.
+  const [stock, setStock] = useState("");
   const [weight, setWeight] = useState("");
   const [allowOverselling, setAllowOverselling] = useState(false);
 
@@ -227,7 +230,8 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
       if (!Number.isFinite(priceMinor) || priceMinor < 0) errs.price = t.priceInvalid;
       if (compareMinor !== null && (!Number.isFinite(compareMinor) || compareMinor < 0))
         errs.compareAt = t.compareAtInvalid;
-      if (!Number.isInteger(stockValue) || stockValue < 0) errs.stock = t.stockInvalid;
+      if (stock.trim() === "" && !allowOverselling) errs.stock = t.stockRequired;
+      else if (!Number.isInteger(stockValue) || stockValue < 0) errs.stock = t.stockInvalid;
       if (Number.isNaN(kgInputToGrams(weight))) errs.weight = t.weightInvalid;
     }
     const weightGrams = kgInputToGrams(weight);
@@ -466,6 +470,7 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
                 />
                 <TextField
                   label={t.stock}
+                  required={!allowOverselling}
                   type="number"
                   min={0}
                   step={1}
