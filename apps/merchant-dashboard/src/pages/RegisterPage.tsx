@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { IconEye, IconEyeOff } from "@/components/icons";
 import { Button, Input, Label, Alert, ZLoader } from "@store-builder/ui";
 import {
   isApiErrorCode,
@@ -427,7 +427,7 @@ export function RegisterPage() {
                 aria-pressed={showPassword}
                 className="absolute inset-y-0 end-0 flex w-11 cursor-pointer items-center justify-center text-ink-soft transition-colors hover:text-ink"
               >
-                {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+                {showPassword ? <IconEyeOff className="size-4" aria-hidden /> : <IconEye className="size-4" aria-hidden />}
               </button>
             </div>
             {password.length > 0 && unmetRules.length > 0 && (
@@ -462,7 +462,7 @@ export function RegisterPage() {
                 aria-pressed={showConfirm}
                 className="absolute inset-y-0 end-0 flex w-11 cursor-pointer items-center justify-center text-ink-soft transition-colors hover:text-ink"
               >
-                {showConfirm ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+                {showConfirm ? <IconEyeOff className="size-4" aria-hidden /> : <IconEye className="size-4" aria-hidden />}
               </button>
             </div>
             {confirm.length > 0 && password !== confirm && <p className="mt-1 text-xs text-danger">{t.mismatch}</p>}

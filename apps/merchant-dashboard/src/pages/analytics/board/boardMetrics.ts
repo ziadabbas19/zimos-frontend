@@ -3,8 +3,8 @@ import type { ComparePoint } from "@/components/charts";
 import { formatCount } from "@/lib/analytics";
 import { formatMinorMoney } from "@/lib/format";
 import { formatBucket, formatCompactMoney } from "@/lib/reportRange";
-import { getIntlLocale } from "@/i18n/LocaleContext";
 import { changePercent, formatRate } from "../reports/parts";
+import { dateFormat } from "@/lib/dates";
 
 /** The numbers of the board and the explorer, and which ways of splitting know them. No drawing in this file. */
 export type BoardMetric =
@@ -67,7 +67,7 @@ export function numberOf(row: object | null | undefined, metric: BoardMetric): n
   return typeof value === "number" ? value : null;
 }
 
-const hourName = (bucket: string) => new Intl.DateTimeFormat(getIntlLocale(), { hour: "numeric", timeZone: "UTC" }).format(new Date(`${bucket}:00Z`));
+const hourName = (bucket: string) => dateFormat({ hour: "numeric", timeZone: "UTC" }).format(new Date(`${bucket}:00Z`));
 
 /** The series as a chart's points, each beside the same place of the comparison period. */
 export function seriesPoints(

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Mail, Plus } from "lucide-react";
+import { IconEmail, IconPlus } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import {
   emailCampaignList,
@@ -175,7 +175,7 @@ function CampaignList({ tabs }: { tabs: React.ReactNode }) {
   const create = (
     <Button asChild className="min-h-11">
       <Link to="/marketing/email-campaigns/new">
-        <Plus className="size-4" aria-hidden />
+        <IconPlus className="size-4" aria-hidden />
         {t.newCampaign}
       </Link>
     </Button>
@@ -200,7 +200,7 @@ function CampaignList({ tabs }: { tabs: React.ReactNode }) {
 
       <DataState loading={loading && rows.length === 0 && !error} error={error} onRetry={() => void load(null)} skeleton={<TableSkeleton />}>
         {rows.length === 0 ? (
-          <EmptyState icon={<Mail aria-hidden />} title={t.emptyTitle} description={t.emptyBody} action={tab === "all" ? create : undefined} />
+          <EmptyState icon={<IconEmail aria-hidden />} title={t.emptyTitle} description={t.emptyBody} action={tab === "all" ? create : undefined} />
         ) : (
           <>
             <DataTable columns={columns} rows={rows} rowKey={(c) => c.id} onRowClick={(c) => navigate(`/marketing/email-campaigns/${c.id}`)} minWidth="52rem" />

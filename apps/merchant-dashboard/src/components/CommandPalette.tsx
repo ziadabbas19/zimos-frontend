@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useGuardedLeave } from "@/lib/useUnsavedGuard";
-import { CornerDownLeft, History, Package, Route, Search, ShoppingBag, User, type LucideIcon } from "lucide-react";
+import { IconBag, IconEnter, IconFunnels, IconHistory, IconPackage, IconSearch, IconUser, type IconComponent } from "@/components/icons";
 import { cn, ZLoader } from "@store-builder/ui";
 import { dashboardSearch, type DashboardSearchResult } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -63,7 +63,7 @@ type Pick = { kind: "go"; to: string; anchor?: string } | { kind: "query"; query
 interface Row {
   id: string;
   group: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   title: ReactNode;
   detail?: ReactNode;
   /** «Not in your plan», at the row's end. */
@@ -196,7 +196,7 @@ export function CommandPalette() {
       const searches: Row[] = (recent?.queries ?? []).map((q, index) => ({
         id: `recent-query-${index}`,
         group: ui.recentSearches,
-        icon: History,
+        icon: IconHistory,
         title: <bdi>{q}</bdi>,
         pick: { kind: "query", query: q },
       }));
@@ -232,7 +232,7 @@ export function CommandPalette() {
       ...results.orders.map((o) => ({
         id: `order-${o.id}`,
         group: t.orders,
-        icon: ShoppingBag,
+        icon: IconBag,
         title: <bdi dir="ltr">{o.orderNumber}</bdi>,
         detail: (
           <>
@@ -244,7 +244,7 @@ export function CommandPalette() {
       ...results.products.map((p) => ({
         id: `product-${p.id}`,
         group: t.products,
-        icon: Package,
+        icon: IconPackage,
         title: <bdi>{p.name}</bdi>,
         detail: p.productCode ? <bdi dir="ltr">#{p.productCode}</bdi> : undefined,
         pick: { kind: "go" as const, to: `/catalog/${p.id}` },
@@ -252,7 +252,7 @@ export function CommandPalette() {
       ...results.customers.map((c) => ({
         id: `customer-${c.id}`,
         group: t.customers,
-        icon: User,
+        icon: IconUser,
         title: <bdi>{c.fullName || c.phone}</bdi>,
         detail: (
           <>
@@ -264,7 +264,7 @@ export function CommandPalette() {
       ...results.funnels.map((f) => ({
         id: `funnel-${f.id}`,
         group: t.funnels,
-        icon: Route,
+        icon: IconFunnels,
         title: <bdi>{f.name}</bdi>,
         pick: { kind: "go" as const, to: `/funnels/${f.id}` },
       })),
@@ -335,7 +335,7 @@ export function CommandPalette() {
           "lg:h-9 lg:w-[16.25rem] lg:justify-start lg:gap-2 lg:ps-3 lg:pe-1.5 motion-safe:lg:hover:-translate-y-0.5 lg:pointer-coarse:h-11"
         )}
       >
-        <Search className="size-5 shrink-0 lg:size-4" aria-hidden />
+        <IconSearch className="size-5 shrink-0 lg:size-4" aria-hidden />
         <span className="hidden min-w-0 flex-1 truncate text-start text-sm lg:block">{t.open}</span>
         <kbd
           dir="ltr"
@@ -358,7 +358,7 @@ export function CommandPalette() {
             className="flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper-raised shadow-xl"
           >
             <div className="flex items-center gap-3 border-b border-line px-4">
-              <Search className="size-4 shrink-0 text-ink-soft" aria-hidden />
+              <IconSearch className="size-4 shrink-0 text-ink-soft" aria-hidden />
               <input
                 ref={inputRef}
                 autoFocus
@@ -421,7 +421,7 @@ export function CommandPalette() {
                             {row.badge}
                           </span>
                         )}
-                        {index === active && <CornerDownLeft className="size-3.5 shrink-0 text-ink-soft rtl:-scale-x-100" aria-hidden />}
+                        {index === active && <IconEnter className="size-3.5 shrink-0 text-ink-soft rtl:-scale-x-100" aria-hidden />}
                       </button>
                     </div>
                   );

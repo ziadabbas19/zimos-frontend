@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Table2 } from "lucide-react";
+import { IconTable2 } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import {
   catalogBulkUpdateVariants,
@@ -165,7 +165,7 @@ export function VariantBulkEditor({
   return (
     <div className="-mt-3 flex justify-end">
       <Button type="button" variant="outline" className="min-h-10" onClick={() => setOpen(true)}>
-        <Table2 className="size-4" aria-hidden />
+        <IconTable2 className="size-4" aria-hidden />
         {t.open}
       </Button>
       {open && (

@@ -1,5 +1,5 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, ExternalLink } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconExternal } from "@/components/icons";
 import { Alert, Button, Input, Label, cn } from "@store-builder/ui";
 import {
   ApiError,
@@ -455,7 +455,7 @@ function GatewayCard({
             <div className="rounded-[0.5rem] border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent-dark">
               <p>{t.testNote}</p>
               <Button variant="outline" className="mt-2 min-h-11" disabled={openingPreview} onClick={openPreview}>
-                <ExternalLink className="size-4" aria-hidden />
+                <IconExternal className="size-4" aria-hidden />
                 {openingPreview ? t.previewOpening : t.previewButton}
               </Button>
             </div>
@@ -649,7 +649,7 @@ function SetupGuide({ gateway, webhookUrl }: { gateway: PaymentGatewayInfo; webh
             className="inline-flex items-center gap-1 text-primary hover:underline"
           >
             {link.label[locale]}
-            <ExternalLink className="size-3.5" aria-hidden />
+            <IconExternal className="size-3.5" aria-hidden />
           </a>
         ))}
       </div>
@@ -800,7 +800,7 @@ function MethodList({
                   disabled={busy || index === 0}
                   onClick={() => move(index, -1)}
                 >
-                  <ArrowUp className="size-4" aria-hidden />
+                  <IconArrowUp className="size-4" aria-hidden />
                 </Button>
                 <Button
                   variant="ghost"
@@ -809,7 +809,7 @@ function MethodList({
                   disabled={busy || index === draft.length - 1}
                   onClick={() => move(index, 1)}
                 >
-                  <ArrowDown className="size-4" aria-hidden />
+                  <IconArrowDown className="size-4" aria-hidden />
                 </Button>
               </div>
             )}

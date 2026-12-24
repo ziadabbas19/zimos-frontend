@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Trash2 } from "lucide-react";
+import { IconDelete } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import {
   ordersCustomerByPhone,
@@ -526,7 +526,7 @@ export function ManualOrderPage() {
                           aria-label={fmt(t.remove, { name: line.label })}
                           className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-ink-soft hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
                         >
-                          <Trash2 className="size-4" aria-hidden />
+                          <IconDelete className="size-4" aria-hidden />
                         </button>
                       </li>
                     );

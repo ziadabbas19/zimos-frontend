@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { Check, X } from "lucide-react";
+import { IconCheck, IconClose } from "@/components/icons";
 import { Input, Label, cn, ZLoader } from "@store-builder/ui";
 import { ApiError } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -135,8 +135,8 @@ export function UsernameField({
         />
         <span className="pointer-events-none absolute inset-y-0 end-0 flex items-center px-3" aria-hidden>
           {status === "checking" && <ZLoader size="sm" className="text-ink-soft" aria-hidden />}
-          {(status === "available" || status === "current") && <Check className="size-4 text-success" />}
-          {bad && <X className="size-4 text-danger" />}
+          {(status === "available" || status === "current") && <IconCheck className="size-4 text-success" />}
+          {bad && <IconClose className="size-4 text-danger" />}
         </span>
       </div>
       <p id={`${statusId}-hint`} className="text-xs text-ink-soft">

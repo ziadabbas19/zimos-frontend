@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { IconCheck, IconCopy } from "@/components/icons";
 import { cn } from "@store-builder/ui";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 
@@ -79,9 +79,9 @@ export function CopyButton({
       )}
     >
       {copied ? (
-        <Check className="size-3.5 text-success" aria-hidden />
+        <IconCheck className="size-3.5 text-success" aria-hidden />
       ) : (
-        <Copy className="size-3.5" aria-hidden />
+        <IconCopy className="size-3.5" aria-hidden />
       )}
       {/* Announced rather than only drawn, so the confirmation isn't visual-only. */}
       <span aria-live="polite" className={iconOnly ? "sr-only" : labelClassName}>

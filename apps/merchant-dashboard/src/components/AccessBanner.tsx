@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { AlertTriangle, Ban, PencilRuler, X } from "lucide-react";
+import { IconAlertTriangle, IconBlock, IconClose, IconDraft } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import type { WorkspaceAccess } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -235,11 +235,11 @@ export function AccessBanner() {
       )}
     >
       {notice.key === "suspended" ? (
-        <Ban className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <IconBlock className="mt-0.5 size-4 shrink-0" aria-hidden />
       ) : notice.key === "draft" ? (
-        <PencilRuler className="size-4 shrink-0 text-primary" aria-hidden />
+        <IconDraft className="size-4 shrink-0 text-primary" aria-hidden />
       ) : (
-        <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <IconAlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
       )}
       <p className="flex-1">
         {notice.text}
@@ -275,7 +275,7 @@ export function AccessBanner() {
           title={t.dismiss}
           className="cursor-pointer rounded p-0.5 opacity-70 hover:opacity-100"
         >
-          <X className="size-4" aria-hidden />
+          <IconClose className="size-4" aria-hidden />
         </button>
       )}
     </div>

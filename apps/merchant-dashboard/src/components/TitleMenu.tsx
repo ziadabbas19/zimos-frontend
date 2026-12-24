@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { IconCaretDown } from "@/components/icons";
 
 export interface TitleMenuProps {
   /** What the menu chooses, for a screen reader: «ما يعرضه الجدول 1». */
@@ -23,7 +23,7 @@ export function TitleMenu({ label, value, options, onChange, as: Title = "h3", i
       <Title id={id} className="min-w-0 truncate text-[15px] leading-6 font-bold text-ink">
         {options.find((option) => option.value === value)?.label}
       </Title>
-      <ChevronDown aria-hidden className="size-4 shrink-0 text-ink-soft" />
+      <IconCaretDown aria-hidden className="size-4 shrink-0 text-ink-soft" />
       <select
         aria-label={label}
         value={value}

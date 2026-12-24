@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Footprints } from "lucide-react";
+import { IconFootprints } from "@/components/icons";
 import { Alert, Badge, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@store-builder/ui";
 import {
   visitorsCampaigns,
@@ -169,7 +169,7 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
     <DataState loading={loading && !data} error={error} onRetry={() => void refresh()}>
       {data &&
         (data.visits === 0 ? (
-          <EmptyState icon={<Footprints className="size-6" aria-hidden />} title={t.noData} description={t.noDataHint} />
+          <EmptyState icon={<IconFootprints className="size-6" aria-hidden />} title={t.noData} description={t.noDataHint} />
         ) : (
           <div className="space-y-4">
             {data.overCap && data.overCap.events > 0 && <Alert>{fmt(t.overCap, { count: count(data.overCap.events) })}</Alert>}

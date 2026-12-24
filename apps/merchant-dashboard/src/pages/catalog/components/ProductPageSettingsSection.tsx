@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { IconDelete, IconPlus } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
 import {
   catalogUpdateProduct,
@@ -384,7 +384,7 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
                 onClick={() => setDraft((d) => ({ ...d, refs: d.refs.filter((_, i) => i !== index) }))}
                 className="inline-flex size-10 cursor-pointer items-center justify-center rounded-[0.5rem] text-ink-soft hover:bg-danger-soft hover:text-danger"
               >
-                <Trash2 className="size-4" aria-hidden />
+                <IconDelete className="size-4" aria-hidden />
               </button>
             </div>
           ))}
@@ -395,7 +395,7 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
             disabled={busy || draft.refs.length >= 10}
             onClick={() => setDraft((d) => ({ ...d, refs: [...d.refs, { platform: "", code: "" }] }))}
           >
-            <Plus className="size-4" aria-hidden />
+            <IconPlus className="size-4" aria-hidden />
             {t.addRef}
           </Button>
         </div>

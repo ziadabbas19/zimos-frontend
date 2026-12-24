@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownRight, ArrowUpRight, BarChart3, Info, Users } from "lucide-react";
+import { IconArrowDownRight, IconArrowOut, IconBarChart3, IconCustomers, IconInfo } from "@/components/icons";
 import {
   Card,
   Table,
@@ -267,8 +267,8 @@ function Delta({ basisPoints, vsLabel }: { basisPoints: number | null; vsLabel: 
           !up && !down && "text-ink-soft"
         )}
       >
-        {up && <ArrowUpRight className="size-3.5" aria-hidden />}
-        {down && <ArrowDownRight className="size-3.5" aria-hidden />}
+        {up && <IconArrowOut className="size-3.5" aria-hidden />}
+        {down && <IconArrowDownRight className="size-3.5" aria-hidden />}
         <bdi dir="ltr">{formatPercentValue(Math.abs(basisPoints) / 10000)}</bdi>
       </span>
     </span>
@@ -303,7 +303,7 @@ function MetricTile({
             native tooltip keeps the popup library out of the dashboard's
             shared bundle. */}
         <span title={hint} className="inline-flex cursor-help text-ink-soft/70 hover:text-ink">
-          <Info className="size-3.5" aria-hidden />
+          <IconInfo className="size-3.5" aria-hidden />
           <span className="sr-only">{hint}</span>
         </span>
       </div>
@@ -663,7 +663,7 @@ export function AnalyticsPage() {
                   </Panel>
                 </div>
               ) : (
-                <EmptyState icon={<Users />} title={t.noTraffic} />
+                <EmptyState icon={<IconCustomers />} title={t.noTraffic} />
               ))}
 
             {hasOrders ? (
@@ -762,7 +762,7 @@ export function AnalyticsPage() {
 
                 <Panel title={t.productsTitle} description={t.productsDesc}>
                   {current.topProducts.length === 0 ? (
-                    <EmptyState icon={<BarChart3 />} title={t.noProducts} />
+                    <EmptyState icon={<IconBarChart3 />} title={t.noProducts} />
                   ) : (
                     <Table>
                       <TableHeader>
@@ -804,7 +804,7 @@ export function AnalyticsPage() {
                 </Panel>
               </div>
             ) : (
-              <EmptyState icon={<BarChart3 />} title={t.noActivity} />
+              <EmptyState icon={<IconBarChart3 />} title={t.noActivity} />
             )}
           </div>
         )}

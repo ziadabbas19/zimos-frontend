@@ -3,6 +3,7 @@ import { useAsync } from "@/lib/useAsync";
 import { getIntlLocale } from "@/i18n/LocaleContext";
 import { fetchAnalyticsPair, takePrefetchedAnalyticsSummary } from "@/lib/analyticsPrefetch";
 import { rangeNow } from "@/lib/timeWindow";
+import { dateFormat } from "@/lib/dates";
 
 /** The ranges the analytics and profit screens offer. */
 export type AnalyticsRange = "today" | "yesterday" | "7d" | "30d" | "90d" | "365d";
@@ -112,7 +113,7 @@ export function formatWindow(from: string, to: string): string {
   const start = new Date(from);
   const end = new Date(new Date(to).getTime() - 1);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return "—";
-  const f = new Intl.DateTimeFormat(getIntlLocale(), { day: "numeric", month: "short" });
+  const f = dateFormat({ day: "numeric", month: "short" });
   const a = f.format(start);
   const b = f.format(end);
   return a === b ? a : `${a} – ${b}`;
@@ -122,7 +123,7 @@ export function formatWindow(from: string, to: string): string {
 export function formatAxisDate(day: string): string {
   const date = new Date(`${day}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return day;
-  return new Intl.DateTimeFormat(getIntlLocale(), {
+  return dateFormat({
     day: "numeric",
     month: "short",
     timeZone: "UTC",

@@ -1,4 +1,4 @@
-import { Truck } from "lucide-react";
+import { IconCourier } from "@/components/icons";
 import type { DeliveryOdds } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -65,7 +65,7 @@ export function DeliveryOddsPill({
         title={tip}
         className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs whitespace-nowrap", tone.box, tone.text, className)}
       >
-        <Truck aria-hidden className="size-3.5 shrink-0" />
+        <IconCourier aria-hidden className="size-3.5 shrink-0" />
         <b dir="ltr" className="font-bold tabular-nums">
           {odds.pct}%
         </b>
@@ -77,7 +77,7 @@ export function DeliveryOddsPill({
   return (
     <span data-level={odds.level} title={tip} className={cn("inline-flex w-[9.75rem] flex-col gap-1 rounded-xl px-2.5 py-1.5", tone.box, tone.text, className)}>
       <span className="flex items-center gap-1.5 whitespace-nowrap">
-        <Truck aria-hidden className="size-4 shrink-0" />
+        <IconCourier aria-hidden className="size-4 shrink-0" />
         <b dir="ltr" className="text-base leading-5 font-bold tabular-nums">
           {odds.pct}%
         </b>

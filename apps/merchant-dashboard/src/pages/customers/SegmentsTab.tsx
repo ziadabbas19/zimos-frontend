@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ListFilter, Pencil, Plus, Trash2 } from "lucide-react";
+import { IconDelete, IconEdit, IconFilter, IconPlus } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   segmentsCreate,
@@ -205,7 +205,7 @@ export function SegmentsTab({ onView }: { onView: (segmentId: string) => void })
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-end gap-1.5">
         <Button className="min-h-10" onClick={() => setEditing("new")}>
-          <Plus className="size-4" aria-hidden />
+          <IconPlus className="size-4" aria-hidden />
           {t.add}
         </Button>
         <HelpMark>{t.intro}</HelpMark>
@@ -214,7 +214,7 @@ export function SegmentsTab({ onView }: { onView: (segmentId: string) => void })
       <DataState skeleton={<ListSkeleton rows={4} />} loading={list.loading} error={list.error} onRetry={() => void list.refresh()}>
         {segments.length === 0 ? (
           <EmptyState
-            icon={<ListFilter className="size-6" aria-hidden />}
+            icon={<IconFilter className="size-6" aria-hidden />}
             title={t.emptyTitle}
             description={t.emptyDescription}
             action={<Button onClick={() => setEditing("new")}>{t.add}</Button>}
@@ -253,11 +253,11 @@ export function SegmentsTab({ onView }: { onView: (segmentId: string) => void })
                       {t.view}
                     </Button>
                     <Button size="sm" variant="outline" className="min-h-9" onClick={() => setEditing(segment)}>
-                      <Pencil className="size-4" aria-hidden />
+                      <IconEdit className="size-4" aria-hidden />
                       {common.edit}
                     </Button>
                     <Button size="sm" variant="outline" className="min-h-9" onClick={() => setRemoving(segment)}>
-                      <Trash2 className="size-4" aria-hidden />
+                      <IconDelete className="size-4" aria-hidden />
                       {common.delete}
                     </Button>
                   </div>

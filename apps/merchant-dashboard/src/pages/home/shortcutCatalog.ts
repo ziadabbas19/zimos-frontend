@@ -1,4 +1,4 @@
-import { PackagePlus, Plus, type LucideIcon } from "lucide-react";
+import { IconPackagePlus, IconPlus, type IconComponent } from "@/components/icons";
 import type { Permission, PlanFeatureKey } from "@store-builder/api-client";
 import type { Locale, Messages } from "@/i18n/LocaleContext";
 import { hasAnyPermission } from "@/lib/permissions";
@@ -75,7 +75,7 @@ export type ShortcutCategory = NavGroupKey | "more";
 /** What a row's editor lists: a page of the Home row, or a card of the Analytics board. */
 export interface RowEntry {
   id: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   title: Record<Locale, string>;
   category: string;
   /** The role must hold one of these (lib/permissions). None: any member. */
@@ -203,7 +203,7 @@ function page({ id, nav, plan, badge }: PageDef): ShortcutEntry | null {
 }
 
 /** An action opens to whoever may open the page it sits under, as the row always did. */
-function action(id: "new_order" | "add_product", to: string, icon: LucideIcon, primary = false): ShortcutEntry {
+function action(id: "new_order" | "add_product", to: string, icon: IconComponent, primary = false): ShortcutEntry {
   return withSearch({
     id,
     to,
@@ -217,8 +217,8 @@ function action(id: "new_order" | "add_product", to: string, icon: LucideIcon, p
 
 /** Every shortcut this build offers. */
 export const SHORTCUT_CATALOG: readonly ShortcutEntry[] = [
-  action("new_order", "/orders/new", Plus),
-  action("add_product", "/catalog/new", PackagePlus, true),
+  action("new_order", "/orders/new", IconPlus),
+  action("add_product", "/catalog/new", IconPackagePlus, true),
   ...PAGES.map(page).filter((entry): entry is ShortcutEntry => entry !== null),
 ];
 

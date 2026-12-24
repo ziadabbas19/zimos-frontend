@@ -18,6 +18,7 @@ import { providerName } from "@/lib/providers";
 import { useReport, type ReportRange } from "@/lib/reportRange";
 import { getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { ExportButton, formatRate, KpiGrid, RateBar, SplitBar } from "./parts";
+import { dateFormat } from "@/lib/dates";
 
 interface TabProps {
   workspaceId: string;
@@ -426,7 +427,7 @@ function cohortLabel(cohort: string): string {
   const date = new Date(`${cohort}-01T00:00:00Z`);
   return Number.isNaN(date.getTime())
     ? cohort
-    : new Intl.DateTimeFormat(getIntlLocale(), { month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+    : dateFormat({ month: "short", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
 export function CustomersTab({ workspaceId, range, onError }: TabProps) {

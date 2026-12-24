@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { FileDown, KeyRound, Link2, Settings2, Trash2, Upload } from "lucide-react";
+import { IconDelete, IconFileDown, IconKey, IconLink2, IconSettings2, IconUpload } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   ApiError,
@@ -173,7 +173,7 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-const TYPE_ICON = { file: FileDown, link: Link2, license_codes: KeyRound } as const;
+const TYPE_ICON = { file: IconFileDown, link: IconLink2, license_codes: IconKey } as const;
 
 function formatSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -275,7 +275,7 @@ function DeliveriesTab() {
       align: "end",
       cell: (product) => (
         <Button variant="outline" size="sm" className="min-h-9" onClick={() => setEditing(product)}>
-          <Settings2 className="size-4" aria-hidden />
+          <IconSettings2 className="size-4" aria-hidden />
           {product.delivery ? t.edit : t.setUp}
         </Button>
       ),
@@ -292,7 +292,7 @@ function DeliveriesTab() {
           minWidth="40rem"
           empty={
             <EmptyState
-              icon={<FileDown className="size-6" aria-hidden />}
+              icon={<IconFileDown className="size-6" aria-hidden />}
               title={t.emptyProductsTitle}
               description={t.emptyProductsDescription}
               action={
@@ -527,7 +527,7 @@ function CodesSection({ productId }: { productId: string }) {
                   onClick={() => void remove(code)}
                   className="cursor-pointer rounded-md p-1 text-ink-soft hover:bg-danger-soft hover:text-danger"
                 >
-                  <Trash2 className="size-3.5" aria-hidden />
+                  <IconDelete className="size-3.5" aria-hidden />
                 </button>
               </span>
             )}
@@ -597,7 +597,7 @@ function FilesTab() {
   const uploadButton = (
     <span className="inline-flex items-center gap-2">
       <Button className="min-h-10" disabled={uploading} onClick={() => input.current?.click()}>
-        <Upload className="size-4" aria-hidden />
+        <IconUpload className="size-4" aria-hidden />
         {progress !== null ? fmt(t.uploadingPercent, { percent: progress }) : uploading ? t.uploading : t.upload}
       </Button>
       {progress !== null && (
@@ -623,7 +623,7 @@ function FilesTab() {
       align: "end",
       cell: (file) => (
         <Button variant="outline" size="sm" className="min-h-9" onClick={() => setRemoving(file)}>
-          <Trash2 className="size-4" aria-hidden />
+          <IconDelete className="size-4" aria-hidden />
           {common.delete}
         </Button>
       ),
@@ -646,7 +646,7 @@ function FilesTab() {
             rows={files}
             rowKey={(file) => file.id}
             minWidth="40rem"
-            empty={<EmptyState icon={<Upload className="size-6" aria-hidden />} title={t.emptyFilesTitle} description={t.emptyFilesDescription} action={uploadButton} />}
+            empty={<EmptyState icon={<IconUpload className="size-6" aria-hidden />} title={t.emptyFilesTitle} description={t.emptyFilesDescription} action={uploadButton} />}
           />
         </Card>
       </DataState>

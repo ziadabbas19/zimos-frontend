@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { Inbox } from "lucide-react";
+import { IconTray } from "@/components/icons";
 import { buttonVariants } from "@store-builder/ui";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
@@ -73,7 +73,7 @@ export function ContactsPage() {
         description={t.description}
         actions={
           <Link to="/form-submissions" className={buttonVariants({ variant: "outline" })}>
-            <Inbox className="size-4" aria-hidden />
+            <IconTray className="size-4" aria-hidden />
             {t.forms}
           </Link>
         }

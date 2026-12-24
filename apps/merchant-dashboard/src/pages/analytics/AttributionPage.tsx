@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Target } from "lucide-react";
+import { IconTarget } from "@/components/icons";
 import { Button, Input, cn } from "@store-builder/ui";
 import {
   funnelsList,
@@ -274,7 +274,7 @@ export function AttributionPage() {
       <DataState loading={report.loading && !data} error={report.error} onRetry={() => void report.refresh()}>
         {data && isEmpty && !filtered ? (
           <EmptyState
-            icon={<Target />}
+            icon={<IconTarget />}
             title={t.emptyTitle}
             description={t.emptyDesc}
             action={

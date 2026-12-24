@@ -1,56 +1,4 @@
-import type { LucideIcon } from "lucide-react";
-import {
-  Banknote,
-  Download,
-  Footprints,
-  GraduationCap,
-  MousePointerClick,
-  Handshake,
-  Sparkles,
-  Activity,
-  CircleDollarSign,
-  BarChart3,
-  ClipboardList,
-  Mail,
-  PackageSearch,
-  Bot,
-  PhoneCall,
-  CreditCard,
-  Gift,
-  LayoutTemplate,
-  History,
-  Images,
-  House,
-  Boxes,
-  LineChart,
-  LifeBuoy,
-  Lightbulb,
-  Medal,
-  Megaphone,
-  Newspaper,
-  CircleQuestionMark,
-  Package,
-  PiggyBank,
-  Ruler,
-  Scale,
-  ArrowLeftRight,
-  Warehouse,
-  Settings,
-  ShieldAlert,
-  ShoppingBag,
-  ShoppingCart,
-  Calculator,
-  Star,
-  Store,
-  Tag,
-  Target,
-  Ticket,
-  Truck,
-  Undo2,
-  Users,
-  Wallet,
-  Route,
-} from "lucide-react";
+import { IconAnnounce, IconAward, IconBag, IconBarChart3, IconBlog, IconCalculator, IconCard, IconCart, IconCash, IconCircleDollarSign, IconClick, IconClipboard, IconConfirm, IconCourier, IconCustomers, IconDiscounts, IconDownload, IconEmail, IconFindProduct, IconFootprints, IconFunnels, IconGift, IconGiftCards, IconGraduationCap, IconHistory, IconHome, IconLayout, IconLineChart, IconMedia, IconPackage, IconPiggyBank, IconProtection, IconQuestions, IconRealtime, IconReturns, IconReviews, IconRobot, IconRuler, IconScale, IconServices, IconSettings, IconSparkle, IconStock, IconStore, IconSupport, IconSwap, IconTarget, IconTip, IconWallet, IconWarehouse, type IconComponent } from "@/components/icons";
 import type { Permission, PlanFeatureKey } from "@store-builder/api-client";
 import type { Messages } from "@/i18n/LocaleContext";
 import { IconWhatsApp } from "@/components/brandIcons";
@@ -153,7 +101,7 @@ export interface NavItem {
   /** Key into NAV_LABELS — the visible label is resolved per locale. */
   key: NavKey;
   to: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   /**
    * The permissions the page's own API asks for (its route's requirePermission,
    * or one of a requireAnyPermission list, in the backend): the entry shows
@@ -210,105 +158,105 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "main",
     labelKey: null,
-    items: [{ key: "overview", to: "/", icon: House }],
+    items: [{ key: "overview", to: "/", icon: IconHome }],
   },
   {
     id: "store",
     labelKey: "store",
     items: [
-      { key: "website", to: "/website", icon: LayoutTemplate, requires: ["website.edit"] },
+      { key: "website", to: "/website", icon: IconLayout, requires: ["website.edit"] },
       // How the store groups its products: part of how it looks, so beside its editor. Its address stays under /catalog.
-      { key: "collections", to: "/catalog/collections", under: "/website", icon: Boxes, requires: ["products.manage"] },
+      { key: "collections", to: "/catalog/collections", under: "/website", icon: IconStock, requires: ["products.manage"] },
       // The store blog only while the feature is switched on (lib/features).
-      ...(BLOG_ENABLED ? [{ key: "blog" as const, to: "/blog", under: "/website", icon: Newspaper, requires: ["website.edit"] as Permission[] }] : []),
-      { key: "funnels", to: "/funnels", icon: Route, requires: ["funnels.manage"] },
-      { key: "catalog", to: "/catalog", icon: Package, requires: ["products.view"] },
-      { key: "reviews", to: "/reviews", under: "/catalog", icon: Star, badge: "reviews", requires: ["products.manage"], plan: "reviews" },
+      ...(BLOG_ENABLED ? [{ key: "blog" as const, to: "/blog", under: "/website", icon: IconBlog, requires: ["website.edit"] as Permission[] }] : []),
+      { key: "funnels", to: "/funnels", icon: IconFunnels, requires: ["funnels.manage"] },
+      { key: "catalog", to: "/catalog", icon: IconPackage, requires: ["products.view"] },
+      { key: "reviews", to: "/reviews", under: "/catalog", icon: IconReviews, badge: "reviews", requires: ["products.manage"], plan: "reviews" },
       // Shoppers' questions only while the feature is switched on (lib/features).
-      ...(PRODUCT_QUESTIONS_ENABLED ? [{ key: "productQuestions" as const, to: "/questions", under: "/catalog", icon: CircleQuestionMark, requires: ["products.view"] as Permission[] }] : []),
+      ...(PRODUCT_QUESTIONS_ENABLED ? [{ key: "productQuestions" as const, to: "/questions", under: "/catalog", icon: IconQuestions, requires: ["products.view"] as Permission[] }] : []),
       // Size charts only while the feature is switched on (lib/features).
-      ...(SIZE_CHARTS_ENABLED ? [{ key: "sizeCharts" as const, to: "/size-charts", under: "/catalog", icon: Ruler, requires: ["products.view"] as Permission[] }] : []),
+      ...(SIZE_CHARTS_ENABLED ? [{ key: "sizeCharts" as const, to: "/size-charts", under: "/catalog", icon: IconRuler, requires: ["products.view"] as Permission[] }] : []),
       // Stock locations and transfers only while the feature is switched on (lib/features).
       ...(STOCK_LOCATIONS_ENABLED
         ? [
-            { key: "stockLocations" as const, to: "/stock-locations", under: "/catalog", icon: Warehouse, requires: ["inventory.view"] as Permission[] },
-            { key: "stockTransfers" as const, to: "/stock-transfers", under: "/catalog", icon: ArrowLeftRight, requires: ["inventory.view"] as Permission[] },
+            { key: "stockLocations" as const, to: "/stock-locations", under: "/catalog", icon: IconWarehouse, requires: ["inventory.view"] as Permission[] },
+            { key: "stockTransfers" as const, to: "/stock-transfers", under: "/catalog", icon: IconSwap, requires: ["inventory.view"] as Permission[] },
           ]
         : []),
-      { key: "digital", to: "/digital", under: "/catalog", icon: Download, requires: ["products.view"] },
-      { key: "courses", to: "/courses", under: "/catalog", icon: GraduationCap, requires: ["products.view"] },
-      { key: "media", to: "/media", under: "/catalog", icon: Images, requires: ["products.manage"] },
-      { key: "shoppableImages", to: "/shoppable-images", under: "/catalog", icon: MousePointerClick, requires: ["products.view"] },
-      { key: "offers", to: "/offers", icon: Gift, requires: ["products.view"] },
-      { key: "discounts", to: "/discounts", under: "/offers", icon: Tag, requires: ["discounts.manage"] },
+      { key: "digital", to: "/digital", under: "/catalog", icon: IconDownload, requires: ["products.view"] },
+      { key: "courses", to: "/courses", under: "/catalog", icon: IconGraduationCap, requires: ["products.view"] },
+      { key: "media", to: "/media", under: "/catalog", icon: IconMedia, requires: ["products.manage"] },
+      { key: "shoppableImages", to: "/shoppable-images", under: "/catalog", icon: IconClick, requires: ["products.view"] },
+      { key: "offers", to: "/offers", icon: IconGift, requires: ["products.view"] },
+      { key: "discounts", to: "/discounts", under: "/offers", icon: IconDiscounts, requires: ["discounts.manage"] },
       // Gift cards only while the feature is switched on (lib/features).
-      ...(GIFT_CARDS_ENABLED ? [{ key: "giftCards" as const, to: "/gift-cards", under: "/offers", icon: Ticket, requires: ["discounts.manage"] as Permission[] }] : []),
+      ...(GIFT_CARDS_ENABLED ? [{ key: "giftCards" as const, to: "/gift-cards", under: "/offers", icon: IconGiftCards, requires: ["discounts.manage"] as Permission[] }] : []),
     ],
   },
   {
     id: "sales",
     labelKey: "sales",
     items: [
-      { key: "orders", to: "/orders", icon: ShoppingBag, badge: "toShip", requires: ["orders.view"] },
-      { key: "confirmationQueue", to: "/confirmation-queue", under: "/orders", icon: PhoneCall, badge: "toConfirm", requires: ["orders.confirm", "orders.manage"] },
-      { key: "abandonedCarts", to: "/abandoned-carts", under: "/orders", icon: ShoppingCart, requires: ["orders.view"] },
-      { key: "returns", to: "/returns", under: "/orders", icon: Undo2, requires: ["orders.view"] },
+      { key: "orders", to: "/orders", icon: IconBag, badge: "toShip", requires: ["orders.view"] },
+      { key: "confirmationQueue", to: "/confirmation-queue", under: "/orders", icon: IconConfirm, badge: "toConfirm", requires: ["orders.confirm", "orders.manage"] },
+      { key: "abandonedCarts", to: "/abandoned-carts", under: "/orders", icon: IconCart, requires: ["orders.view"] },
+      { key: "returns", to: "/returns", under: "/orders", icon: IconReturns, requires: ["orders.view"] },
       // Chargebacks on online payments only while the feature is switched on (lib/features).
-      ...(PAYMENT_DISPUTES_ENABLED ? [{ key: "disputes" as const, to: "/disputes", under: "/orders", icon: Scale, requires: ["orders.view"] as Permission[] }] : []),
+      ...(PAYMENT_DISPUTES_ENABLED ? [{ key: "disputes" as const, to: "/disputes", under: "/orders", icon: IconScale, requires: ["orders.view"] as Permission[] }] : []),
       // The till only while the feature is switched on (lib/features); ringing up a sale makes an order.
-      ...(POS_ENABLED ? [{ key: "pos" as const, to: "/pos", under: "/orders", icon: Calculator, requires: ["orders.manage"] as Permission[] }] : []),
-      { key: "fraud", to: "/fraud", under: "/orders", icon: ShieldAlert },
-      { key: "settlements", to: "/settlements", under: "/orders", icon: Banknote, requires: ["financial_reports.view"] },
-      { key: "customers", to: "/customers", icon: Users, requires: ["customers.view"] },
+      ...(POS_ENABLED ? [{ key: "pos" as const, to: "/pos", under: "/orders", icon: IconCalculator, requires: ["orders.manage"] as Permission[] }] : []),
+      { key: "fraud", to: "/fraud", under: "/orders", icon: IconProtection },
+      { key: "settlements", to: "/settlements", under: "/orders", icon: IconCash, requires: ["financial_reports.view"] },
+      { key: "customers", to: "/customers", icon: IconCustomers, requires: ["customers.view"] },
       { key: "inbox", to: "/inbox", under: "/customers", icon: IconWhatsApp, badge: "unread", requires: ["orders.confirm"] },
       // Points, levels, invites and store credit: one tab, only while one of them is switched on (lib/features).
-      ...(REWARDS_HOME ? [{ key: "loyalty" as const, to: REWARDS_HOME, under: "/customers", icon: Medal, requires: ["customers.view"] as Permission[] }] : []),
+      ...(REWARDS_HOME ? [{ key: "loyalty" as const, to: REWARDS_HOME, under: "/customers", icon: IconAward, requires: ["customers.view"] as Permission[] }] : []),
     ],
   },
   {
     id: "growth",
     labelKey: "growth",
     items: [
-      { key: "marketing", to: "/marketing", icon: Megaphone, requires: ["workspace.manage"] },
+      { key: "marketing", to: "/marketing", icon: IconAnnounce, requires: ["workspace.manage"] },
       // Email campaigns only while the feature is switched on (lib/features); hidden while the plan lacks them.
       ...(EMAIL_CAMPAIGNS_ENABLED
-        ? [{ key: "emailCampaigns" as const, to: "/marketing/email-campaigns", under: "/marketing", icon: Mail, requires: ["discounts.manage"] as Permission[], plan: "email_campaigns" as const }]
+        ? [{ key: "emailCampaigns" as const, to: "/marketing/email-campaigns", under: "/marketing", icon: IconEmail, requires: ["discounts.manage"] as Permission[], plan: "email_campaigns" as const }]
         : []),
-      { key: "automations", to: "/automations", under: "/marketing", icon: Bot, requires: ["automations.manage"] },
+      { key: "automations", to: "/automations", under: "/marketing", icon: IconRobot, requires: ["automations.manage"] },
       // AI studio only while the AI features are switched on (lib/features).
-      ...(AI_ENABLED ? [{ key: "ai" as const, to: "/ai", under: "/marketing", icon: Sparkles, requires: ["products.manage", "website.edit", "funnels.manage", "orders.confirm"] as Permission[] }] : []),
-      { key: "analytics", to: "/analytics", icon: BarChart3, requires: ["analytics.view"] },
+      ...(AI_ENABLED ? [{ key: "ai" as const, to: "/ai", under: "/marketing", icon: IconSparkle, requires: ["products.manage", "website.edit", "funnels.manage", "orders.confirm"] as Permission[] }] : []),
+      { key: "analytics", to: "/analytics", icon: IconBarChart3, requires: ["analytics.view"] },
       // The orders and products reports only while switched on (lib/features).
       ...(ORDER_PRODUCT_REPORTS_ENABLED
         ? [
-            { key: "ordersReport" as const, to: "/analytics/orders", under: "/analytics", icon: ClipboardList, requires: ["analytics.view"] as Permission[] },
-            { key: "productsReport" as const, to: "/analytics/products", under: "/analytics", icon: PackageSearch, requires: ["analytics.view"] as Permission[] },
+            { key: "ordersReport" as const, to: "/analytics/orders", under: "/analytics", icon: IconClipboard, requires: ["analytics.view"] as Permission[] },
+            { key: "productsReport" as const, to: "/analytics/products", under: "/analytics", icon: IconFindProduct, requires: ["analytics.view"] as Permission[] },
           ]
         : []),
-      { key: "realtime", to: "/analytics/realtime", under: "/analytics", icon: Activity, requires: ["analytics.view"] },
-      { key: "webAnalytics", to: "/analytics/web", under: "/analytics", icon: LineChart, requires: ["analytics.view"] },
+      { key: "realtime", to: "/analytics/realtime", under: "/analytics", icon: IconRealtime, requires: ["analytics.view"] },
+      { key: "webAnalytics", to: "/analytics/web", under: "/analytics", icon: IconLineChart, requires: ["analytics.view"] },
       // The store's visitors, only while the feature is switched on (lib/features).
       ...(VISITORS_ENABLED
-        ? [{ key: "visitors" as const, to: "/analytics/visitors", under: "/analytics", icon: Footprints, requires: ["analytics.view"] as Permission[] }]
+        ? [{ key: "visitors" as const, to: "/analytics/visitors", under: "/analytics", icon: IconFootprints, requires: ["analytics.view"] as Permission[] }]
         : []),
-      { key: "attribution", to: "/analytics/attribution", under: "/analytics", icon: Target, requires: ["analytics.view"] },
-      { key: "profit", to: "/profit", under: "/analytics", icon: PiggyBank, requires: ["financial_reports.view"] },
-      { key: "ads", to: "/ads", under: "/analytics", icon: CircleDollarSign, requires: ["financial_reports.view"] },
+      { key: "attribution", to: "/analytics/attribution", under: "/analytics", icon: IconTarget, requires: ["analytics.view"] },
+      { key: "profit", to: "/profit", under: "/analytics", icon: IconPiggyBank, requires: ["financial_reports.view"] },
+      { key: "ads", to: "/ads", under: "/analytics", icon: IconCircleDollarSign, requires: ["financial_reports.view"] },
     ],
   },
   {
     id: "config",
     labelKey: null,
     items: [
-      { key: "settings", to: "/settings", icon: Settings },
-      { key: "storeSettings", to: "/store-settings", under: "/settings", icon: Store, requires: ["website.edit"] },
-      { key: "payments", to: "/payments", under: "/settings", icon: Wallet, requires: ["workspace.manage"] },
-      { key: "shipping", to: "/shipping", under: "/settings", icon: Truck, requires: ["shipping.manage", "tax.manage"] },
-      { key: "subscription", to: "/subscription", under: "/settings", icon: CreditCard, requires: ["billing.manage"] },
-      { key: "activity", to: "/activity", under: "/settings", icon: History, requires: ["audit_log.view"] },
-      { key: "support", to: "/support", icon: LifeBuoy, requires: ["workspace.manage"] },
-      { key: "services", to: "/services", under: "/support", icon: Handshake },
-      { key: "suggestions", to: "/suggestions", under: "/support", icon: Lightbulb },
+      { key: "settings", to: "/settings", icon: IconSettings },
+      { key: "storeSettings", to: "/store-settings", under: "/settings", icon: IconStore, requires: ["website.edit"] },
+      { key: "payments", to: "/payments", under: "/settings", icon: IconWallet, requires: ["workspace.manage"] },
+      { key: "shipping", to: "/shipping", under: "/settings", icon: IconCourier, requires: ["shipping.manage", "tax.manage"] },
+      { key: "subscription", to: "/subscription", under: "/settings", icon: IconCard, requires: ["billing.manage"] },
+      { key: "activity", to: "/activity", under: "/settings", icon: IconHistory, requires: ["audit_log.view"] },
+      { key: "support", to: "/support", icon: IconSupport, requires: ["workspace.manage"] },
+      { key: "services", to: "/services", under: "/support", icon: IconServices },
+      { key: "suggestions", to: "/suggestions", under: "/support", icon: IconTip },
     ],
   },
 ];

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { Link2 } from "lucide-react";
+import { IconLink2 } from "@/components/icons";
 import { siFacebook, siGoogle, siInstagram, siSnapchat, siTiktok, siWhatsapp } from "simple-icons";
 import { Card, cn } from "@store-builder/ui";
 import { HelpMark } from "@/components/HelpMark";
@@ -153,7 +153,7 @@ export function MarketingPage() {
         <Card className="gap-0 p-4 sm:p-5">
           <div className="flex items-center gap-1.5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <Link2 className="size-4 text-primary" aria-hidden />
+              <IconLink2 className="size-4 text-primary" aria-hidden />
               {t.utmTitle}
             </h2>
             <HelpMark>{t.utmDesc}</HelpMark>

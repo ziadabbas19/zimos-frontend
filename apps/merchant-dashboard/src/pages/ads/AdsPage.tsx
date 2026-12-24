@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { Megaphone, PackageCheck, Plus, Target, Trash2, TrendingUp, Upload } from "lucide-react";
+import { IconAnnounce, IconDelete, IconPacked, IconPlus, IconTarget, IconTrendUp, IconUpload } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import {
   PROFIT_AD_PLATFORMS,
@@ -252,7 +252,7 @@ export function AdsPage() {
             }
           }}
         >
-          <Trash2 className="size-4" aria-hidden />
+          <IconDelete className="size-4" aria-hidden />
         </Button>
       ),
     },
@@ -261,11 +261,11 @@ export function AdsPage() {
   const actions = (
     <>
       <Button variant="outline" size="sm" onClick={() => setImporting(true)}>
-        <Upload className="size-4" aria-hidden />
+        <IconUpload className="size-4" aria-hidden />
         {t.importCsv}
       </Button>
       <Button size="sm" onClick={() => setAdding(true)}>
-        <Plus className="size-4" aria-hidden />
+        <IconPlus className="size-4" aria-hidden />
         {t.addSpend}
       </Button>
     </>
@@ -292,16 +292,16 @@ export function AdsPage() {
           <div className="space-y-4">
             {data.campaigns.length > 0 && (
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <KpiCard label={t.spend} value={<bdi dir="ltr">{money(data.totals.spendAmount)}</bdi>} icon={<Megaphone />} tone="violet" />
-                <KpiCard label={t.delivered} value={num(data.totals.delivered)} hint={`${formatCount(data.totals.orders)} ${t.orders}`} icon={<PackageCheck />} tone="green" />
-                <KpiCard label={t.realCpa} value={<bdi dir="ltr">{money(data.totals.realCpa)}</bdi>} hint={t.realCpaHint} icon={<Target />} tone="violet" />
-                <KpiCard label={t.realRoas} value={<bdi dir="ltr">{roas(data.totals.realRoas)}</bdi>} hint={t.realRoasHint} icon={<TrendingUp />} tone="green" />
+                <KpiCard label={t.spend} value={<bdi dir="ltr">{money(data.totals.spendAmount)}</bdi>} icon={<IconAnnounce />} tone="violet" />
+                <KpiCard label={t.delivered} value={num(data.totals.delivered)} hint={`${formatCount(data.totals.orders)} ${t.orders}`} icon={<IconPacked />} tone="green" />
+                <KpiCard label={t.realCpa} value={<bdi dir="ltr">{money(data.totals.realCpa)}</bdi>} hint={t.realCpaHint} icon={<IconTarget />} tone="violet" />
+                <KpiCard label={t.realRoas} value={<bdi dir="ltr">{roas(data.totals.realRoas)}</bdi>} hint={t.realRoasHint} icon={<IconTrendUp />} tone="green" />
               </div>
             )}
 
             {tab === "campaigns" ? (
               data.campaigns.length === 0 ? (
-                <EmptyState icon={<Megaphone />} title={t.emptyTitle} description={t.emptyDesc} action={<div className="flex gap-2">{actions}</div>} />
+                <EmptyState icon={<IconAnnounce />} title={t.emptyTitle} description={t.emptyDesc} action={<div className="flex gap-2">{actions}</div>} />
               ) : (
                 <Section title={t.tabCampaigns} flush>
                   <DataTable
@@ -566,7 +566,7 @@ function ImportModal({ workspaceId, onClose, onImported }: { workspaceId: string
         <div className="flex flex-wrap items-center gap-3">
           <input ref={input} type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => void onFile(e)} />
           <Button variant="outline" onClick={() => input.current?.click()}>
-            <Upload className="size-4" aria-hidden />
+            <IconUpload className="size-4" aria-hidden />
             {t.chooseFile}
           </Button>
           {fileName && (

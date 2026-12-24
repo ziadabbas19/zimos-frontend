@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/IconButton";
 import { BrandMark } from "@/components/BrandMark";
-import { IconRefresh } from "@/components/icons";
-import { ListChecks } from "lucide-react";
+import { IconChecklist, IconRefresh } from "@/components/icons";
 import { Card } from "@store-builder/ui";
 import {
   trackingPixelsListEvents,
@@ -190,7 +189,7 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1.5">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <ListChecks className="size-4 text-primary" aria-hidden />
+            <IconChecklist className="size-4 text-primary" aria-hidden />
             {t.title}
           </h2>
           <HelpMark>{fmt(t.description, { n: keep })}</HelpMark>
@@ -214,7 +213,7 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
         <DataState skeleton={<ListSkeleton />} loading={loading} error={error} onRetry={() => void load(null)}>
           {events.length === 0 ? (
             <EmptyState
-              icon={<ListChecks className="size-6" aria-hidden />}
+              icon={<IconChecklist className="size-6" aria-hidden />}
               title={filter === "all" ? t.emptyTitle : t.emptyFiltered}
               description={filter === "all" ? t.emptyBody : undefined}
             />

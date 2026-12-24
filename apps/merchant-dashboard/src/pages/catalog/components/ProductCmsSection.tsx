@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconDelete, IconPlus } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
 import {
   catalogUpdateProduct,
@@ -185,7 +185,7 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
         <div className="min-w-0 flex-1 space-y-3">{children}</div>
         <div className="flex shrink-0 flex-col">
           <button type="button" className={iconButton} aria-label={t.moveUp} disabled={busy || index === 0} onClick={() => move(key, index, index - 1)}>
-            <ArrowUp className="size-4" aria-hidden />
+            <IconArrowUp className="size-4" aria-hidden />
           </button>
           <button
             type="button"
@@ -194,7 +194,7 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
             disabled={busy || index === cms[key].length - 1}
             onClick={() => move(key, index, index + 1)}
           >
-            <ArrowDown className="size-4" aria-hidden />
+            <IconArrowDown className="size-4" aria-hidden />
           </button>
           <button
             type="button"
@@ -203,7 +203,7 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
             disabled={busy}
             onClick={() => remove(key, index)}
           >
-            <Trash2 className="size-4" aria-hidden />
+            <IconDelete className="size-4" aria-hidden />
           </button>
         </div>
       </div>
@@ -394,7 +394,7 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
           disabled={busy || cms[tab].length >= LIMITS[tab]}
           onClick={() => add(tab)}
         >
-          <Plus className="size-4" aria-hidden />
+          <IconPlus className="size-4" aria-hidden />
           {t[`add_${tab}`]}
         </Button>
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BellRing, Share, X } from "lucide-react";
+import { IconBellRinging, IconClose, IconShareSheet } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { pushListDevices } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -84,9 +84,9 @@ function InstallBanner({ onDismiss }: { onDismiss: () => void }) {
       className="mb-4 rounded-[var(--radius-card)] border border-primary/30 bg-primary-soft px-4 py-3 text-sm text-ink"
     >
       <div className="flex items-start gap-3">
-        <BellRing className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+        <IconBellRinging className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
         <p className="min-w-0 flex-1">
-          {t.text} <Share aria-hidden className="inline size-3.5 align-[-2px]" />
+          {t.text} <IconShareSheet aria-hidden className="inline size-3.5 align-[-2px]" />
         </p>
         <button
           type="button"
@@ -94,7 +94,7 @@ function InstallBanner({ onDismiss }: { onDismiss: () => void }) {
           aria-label={t.dismiss}
           className="-m-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
         >
-          <X className="size-4" aria-hidden />
+          <IconClose className="size-4" aria-hidden />
         </button>
       </div>
       <Button size="sm" variant="link" className="mt-1 px-0" aria-expanded={open} onClick={() => setOpen((value) => !value)}>

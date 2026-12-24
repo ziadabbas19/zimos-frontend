@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { ReportsCompare, ReportsCompareParams } from "@store-builder/api-client";
 import { getIntlLocale } from "@/i18n/LocaleContext";
+import { dateFormat } from "@/lib/dates";
 
 /**
  * The date range of the analytics reports: a preset or two picked dates, and
@@ -269,7 +270,7 @@ export function formatBucket(bucket: string, unit: "hour" | "day" | "week" | "mo
       : unit === "month"
         ? { month: "short", year: "numeric" }
         : { day: "numeric", month: "short" };
-  return new Intl.DateTimeFormat(getIntlLocale(), { ...options, timeZone: "UTC" }).format(date);
+  return dateFormat({ ...options, timeZone: "UTC" }).format(date);
 }
 
 /** Money on a chart axis: "12K", "1.2M" — whole major units, no currency. */

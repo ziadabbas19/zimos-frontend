@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ImageIcon } from "lucide-react";
+import { IconImage } from "@/components/icons";
 import { cn } from "@store-builder/ui";
 import type { ProductMedia } from "@store-builder/api-client";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -47,7 +47,7 @@ export function ProductImage({ media, alt, className, iconClassName, size }: Pro
   if (!src || erroredSrc === src) {
     return (
       <div className={box} aria-label={`${alt} (${t.none})`} role="img">
-        <ImageIcon className={cn("text-ink-soft/40", iconClassName ?? "size-5")} aria-hidden />
+        <IconImage className={cn("text-ink-soft/40", iconClassName ?? "size-5")} aria-hidden />
       </div>
     );
   }

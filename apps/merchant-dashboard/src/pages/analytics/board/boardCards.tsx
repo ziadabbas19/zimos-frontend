@@ -5,13 +5,14 @@ import { DataTable } from "@/components/DataTable";
 import { ViewLink } from "@/components/ViewLink";
 import { formatCount } from "@/lib/analytics";
 import { formatMinorMoney } from "@/lib/format";
-import { fmt, getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { OrdersHeatmap, SplitBar, changePercent, formatRate } from "../reports/parts";
 import { changeOf, exploreLink, formatMetric, formatMetricAxis, isInverted, numberOf, seriesPoints, type BoardMetric } from "./boardMetrics";
 import { useMediumName } from "../mediumName";
 import { BOARD_WORDS, useRowName } from "./boardWords";
 import type { BoardCardDef } from "./cardCatalog";
 import { withMarks, type TimelineEntry } from "./timeline";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -209,7 +210,7 @@ function Breakdown({ sales, link }: Pick<BoardCardProps, "sales" | "link">) {
 
 function monthName(month: string): string {
   const [year, index] = month.split("-").map(Number);
-  return new Intl.DateTimeFormat(getIntlLocale(), { month: "short", year: "numeric" }).format(new Date(year, index - 1, 1));
+  return dateFormat({ month: "short", year: "numeric" }).format(new Date(year, index - 1, 1));
 }
 
 /** One card of the board by its id. */

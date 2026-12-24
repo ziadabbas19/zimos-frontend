@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BellRing, Share } from "lucide-react";
+import { IconBellRinging, IconShareSheet } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import { pushListDevices, pushSendTest } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -134,11 +134,11 @@ export function PushPrompt({ className }: { className?: string }) {
       data-testid="push-prompt"
       className={cn("flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-primary/30 bg-primary-soft px-4 py-3 text-sm text-ink", className)}
     >
-      <BellRing className="size-4 shrink-0 text-primary" aria-hidden />
+      <IconBellRinging className="size-4 shrink-0 text-primary" aria-hidden />
       <p className="min-w-0 flex-1">
         {ios ? (
           <>
-            {t.ios} <Share aria-hidden className="inline size-3.5 align-[-2px]" />
+            {t.ios} <IconShareSheet aria-hidden className="inline size-3.5 align-[-2px]" />
           </>
         ) : (
           t.text

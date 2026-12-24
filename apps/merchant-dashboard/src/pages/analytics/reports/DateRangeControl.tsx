@@ -6,6 +6,7 @@ import { Popover } from "@/components/Popover";
 import { PHONE_QUERY, useMediaQuery } from "@/components/report/useMediaQuery";
 import { getIntlLocale, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
 import { REPORT_COMPARES, REPORT_PRESET_GROUPS, addDays, dayString, parseDay, type ReportPreset, type ReportRange } from "@/lib/reportRange";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -93,7 +94,7 @@ const DATE_INPUT =
 function formatDays(fromDay: string, toDay: string): string {
   const [from, to] = [parseDay(fromDay), parseDay(toDay)];
   if (!from || !to) return "";
-  const format = new Intl.DateTimeFormat(getIntlLocale(), { day: "numeric", month: "short", year: "numeric" });
+  const format = dateFormat({ day: "numeric", month: "short", year: "numeric" });
   return fromDay === toDay ? format.format(from) : format.formatRange(from, to);
 }
 
@@ -109,12 +110,12 @@ function Month({ month, days, onPick }: { month: Date; days: { from: string; to:
   const lead = (month.getDay() + 1) % 7;
   const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   // 6 January 2024 was a Saturday.
-  const names = useMemo(() => Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, 6 + i))), [locale]);
-  const full = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
+  const names = useMemo(() => Array.from({ length: 7 }, (_, i) => dateFormat({ weekday: "short" }, locale).format(new Date(2024, 0, 6 + i))), [locale]);
+  const full = dateFormat({ dateStyle: "full" }, locale);
   const number = new Intl.NumberFormat(locale);
   return (
     <div className="w-[17.5rem]">
-      <p className="mb-2 text-center text-sm font-semibold text-ink">{new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month)}</p>
+      <p className="mb-2 text-center text-sm font-semibold text-ink">{dateFormat({ month: "long", year: "numeric" }, locale).format(month)}</p>
       <div className="grid grid-cols-7 gap-y-0.5 text-center text-[11px] text-ink-soft" aria-hidden>
         {names.map((name) => (
           <span key={name} className="truncate px-0.5 pb-1">

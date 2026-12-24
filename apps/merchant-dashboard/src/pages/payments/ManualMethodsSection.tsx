@@ -1,7 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDelete, IconEdit } from "@/components/icons";
-import { ArrowDown, ArrowUp, ExternalLink } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconDelete, IconEdit, IconExternal } from "@/components/icons";
 import { Alert, Button, Input, Label, Textarea } from "@store-builder/ui";
 import {
   ApiError,
@@ -187,14 +186,14 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
                         dir="ltr"
                       >
                         {m.paymentLink}
-                        <ExternalLink className="size-3" aria-hidden />
+                        <IconExternal className="size-3" aria-hidden />
                       </a>
                     )}
                     {m.instructions && <p className="whitespace-pre-line text-xs text-ink-soft">{m.instructions}</p>}
                   </div>
                   <div className="flex flex-wrap items-center gap-1">
                     <Button type="button" size="sm" variant="ghost" aria-label={t.moveUp} disabled={busy || index === 0} onClick={() => move(index, -1)}>
-                      <ArrowUp className="size-4" />
+                      <IconArrowUp className="size-4" />
                     </Button>
                     <Button
                       type="button"
@@ -204,7 +203,7 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
                       disabled={busy || index === list.length - 1}
                       onClick={() => move(index, 1)}
                     >
-                      <ArrowDown className="size-4" />
+                      <IconArrowDown className="size-4" />
                     </Button>
                     <Button
                       type="button"

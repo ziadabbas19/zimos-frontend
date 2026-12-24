@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { IconArchive, IconCaretLeft, IconCaretRight, IconExperiment, IconMoreActions, IconPrint } from "@/components/icons";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@store-builder/ui";
 import { ordersInvoicePdf, ordersMeta, ordersNeighbors, ordersUpdateMeta, type Order } from "@store-builder/api-client";
@@ -11,7 +11,6 @@ import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
-import { IconArchive, IconExperiment, IconMoreActions, IconPrint } from "@/components/icons";
 import { CopyButton } from "@/components/CopyButton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -139,8 +138,8 @@ export function OrderNeighborArrows({ order }: { order: Order }) {
     );
   return (
     <div className="flex items-center gap-1">
-      {link(neighbors.data?.prevId, t.previous, <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />)}
-      {link(neighbors.data?.nextId, t.next, <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />)}
+      {link(neighbors.data?.prevId, t.previous, <IconCaretLeft className="size-4 rtl:rotate-180" aria-hidden />)}
+      {link(neighbors.data?.nextId, t.next, <IconCaretRight className="size-4 rtl:rotate-180" aria-hidden />)}
     </div>
   );
 }

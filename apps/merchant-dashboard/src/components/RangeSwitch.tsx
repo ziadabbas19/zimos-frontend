@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react";
+import { IconSchedule } from "@/components/icons";
 import { cn } from "@store-builder/ui";
 import { Select } from "@/components/Select";
 import { useCommon, useT, type Messages } from "@/i18n/LocaleContext";
@@ -50,7 +50,7 @@ export function RangeSwitch({
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       <div className="relative">
-        <CalendarDays
+        <IconSchedule
           className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft"
           aria-hidden
         />

@@ -37,7 +37,7 @@ describe("store reports, customer groups and extra pixels while switched off", (
     } as unknown as TrackingPixelList;
     fakeBackend({ "GET /tracking-pixels": list });
     const { user } = renderWithProviders(<TrackingPixelsSection />);
-    await user.click((await screen.findAllByRole("button", { name: "Add pixel" }))[0]);
+    await user.click(await screen.findByRole("button", { name: /^Connect Meta/ }));
     const dialog = await screen.findByRole("dialog");
     expect(await platformChoices(user, dialog)).toEqual(["Meta (Facebook & Instagram)"]);
   });

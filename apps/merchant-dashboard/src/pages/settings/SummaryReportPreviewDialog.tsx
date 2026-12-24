@@ -3,9 +3,10 @@ import { Button } from "@store-builder/ui";
 import { scheduledReportPreview, type ScheduledReportKind, type ScheduledReportPreview } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { Modal } from "@/components/Modal";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -34,7 +35,7 @@ const STRINGS = {
 function dayLabel(day: string): string {
   const date = new Date(`${day}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) return day;
-  return date.toLocaleDateString(getIntlLocale(), { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
+  return dateFormat({ timeZone: "UTC", year: "numeric", month: "short", day: "numeric" }).format(date);
 }
 
 /**

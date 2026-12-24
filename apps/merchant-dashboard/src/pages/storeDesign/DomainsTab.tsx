@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDelete } from "@/components/icons";
-import { Globe, Star } from "lucide-react";
+import { IconDelete, IconGlobe, IconReviews } from "@/components/icons";
 import { Alert, Badge, Button, Input, cn } from "@store-builder/ui";
 import {
   apiErrorCode,
@@ -295,7 +294,7 @@ export function DomainsTab() {
   // The API answers every domains route with its 404 for an unknown path until
   // its own CUSTOM_DOMAINS_ENABLED is on: the feature is off, nothing failed.
   if (!state.loading && apiErrorCode(state.error) === "ROUTE_NOT_FOUND") {
-    return <StateMessage role="status" icon={<Globe aria-hidden />} title={t.unavailableTitle} description={t.unavailableBody} />;
+    return <StateMessage role="status" icon={<IconGlobe aria-hidden />} title={t.unavailableTitle} description={t.unavailableBody} />;
   }
 
   return (
@@ -333,7 +332,7 @@ export function DomainsTab() {
         </Section>
 
         {state.data && domains.length === 0 ? (
-          <EmptyState icon={<Globe />} title={t.emptyTitle} description={t.emptyBody} />
+          <EmptyState icon={<IconGlobe />} title={t.emptyTitle} description={t.emptyBody} />
         ) : (
           domains.map((domain) => {
             const usable = domain.status === "verified" || domain.status === "active";
@@ -359,7 +358,7 @@ export function DomainsTab() {
                   <>
                     {domain.isPrimary && (
                       <Badge>
-                        <Star className="size-3" />
+                        <IconReviews className="size-3" />
                         {t.primary}
                       </Badge>
                     )}

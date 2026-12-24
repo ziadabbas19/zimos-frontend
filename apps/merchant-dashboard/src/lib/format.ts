@@ -86,25 +86,8 @@ export function formatProductCode(code: string | null | undefined): string | nul
   return digits ? `#${digits}` : null;
 }
 
-export function formatDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString(getIntlLocale(), { year: "numeric", month: "short", day: "numeric" });
-}
-
-export function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString(getIntlLocale(), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+// The dates are written in lib/dates, with every other date of the dashboard.
+export { formatDate, formatDateTime } from "./dates";
 
 /** { Size: "M", Color: "Red" } -> "Size: M · Color: Red" */
 export function formatOptions(options: Record<string, string> | null | undefined): string {

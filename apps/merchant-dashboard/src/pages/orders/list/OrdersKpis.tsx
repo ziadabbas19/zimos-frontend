@@ -1,4 +1,4 @@
-import { PhoneCall, ShoppingBag, Truck, Undo2 } from "lucide-react";
+import { IconBag, IconConfirm, IconCourier, IconReturns } from "@/components/icons";
 import type { OrderPipeline } from "@store-builder/api-client";
 import { KpiCard } from "@/components/KpiCard";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -73,12 +73,12 @@ export function OrdersKpis({ pipeline, loading }: { pipeline: OrderPipeline | nu
   const lines = pipeline ? kpiLines(pipeline) : null;
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <KpiCard loading={loading} label={t.orders} value={formatCount(pipeline?.total ?? null)} icon={<ShoppingBag aria-hidden />} tone="orange" hint={lines ? fmt(t.open, { n: formatCount(lines.open) }) : undefined} />
+      <KpiCard loading={loading} label={t.orders} value={formatCount(pipeline?.total ?? null)} icon={<IconBag aria-hidden />} tone="orange" hint={lines ? fmt(t.open, { n: formatCount(lines.open) }) : undefined} />
       <KpiCard
         loading={loading}
         label={t.toCall}
         value={formatCount(stages ? (stages.pending_confirmation ?? 0) + (stages.needs_follow_up ?? 0) : null)}
-        icon={<PhoneCall aria-hidden />}
+        icon={<IconConfirm aria-hidden />}
         tone="amber"
         hint={lines && lines.confirmRate !== null ? fmt(t.confirmed, { pct: formatPercentValue(lines.confirmRate) }) : undefined}
       />
@@ -86,7 +86,7 @@ export function OrdersKpis({ pipeline, loading }: { pipeline: OrderPipeline | nu
         loading={loading}
         label={t.deliveryRate}
         value={formatPercentValue(rate)}
-        icon={<Truck aria-hidden />}
+        icon={<IconCourier aria-hidden />}
         tone="teal"
         hint={lines && lines.ended > 0 ? fmt(t.deliveredOf, { n: formatCount(lines.delivered), total: formatCount(lines.ended) }) : undefined}
       />
@@ -94,7 +94,7 @@ export function OrdersKpis({ pipeline, loading }: { pipeline: OrderPipeline | nu
         loading={loading}
         label={t.returned}
         value={formatCount(stages ? (stages.returned ?? 0) : null)}
-        icon={<Undo2 aria-hidden />}
+        icon={<IconReturns aria-hidden />}
         tone="red"
         hint={lines && lines.returnedShare !== null ? fmt(t.returnedShare, { pct: formatPercentValue(lines.returnedShare) }) : undefined}
       />

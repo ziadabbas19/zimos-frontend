@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Maximize2, ShoppingBag, ShoppingCart, Users, Wallet } from "lucide-react";
+import { IconBag, IconCart, IconCustomers, IconExpand, IconWallet } from "@/components/icons";
 import { Button, Card, cn } from "@store-builder/ui";
 import { funnelsList, liveStreamUrl, type LiveBlock, type LiveSnapshot, type LiveStreamEvent } from "@store-builder/api-client";
 import { apiBaseUrl, apiClient } from "@/lib/apiClient";
@@ -189,7 +189,7 @@ export function LivePanel({
             else void el.requestFullscreen?.();
           }}
         >
-          <Maximize2 className="size-4" aria-hidden />
+          <IconExpand className="size-4" aria-hidden />
           {t.fullscreen}
         </Button>
       </div>
@@ -197,9 +197,9 @@ export function LivePanel({
       {live && (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Today icon={<Users />} label={t.visitorsToday} value={formatCount(live.today.visitors)} />
-            <Today icon={<ShoppingBag />} label={t.ordersToday} value={formatCount(live.today.orders)} />
-            <Today icon={<Wallet />} label={t.salesToday} value={formatMoney(live.today.sales, live.currency)} />
+            <Today icon={<IconCustomers />} label={t.visitorsToday} value={formatCount(live.today.visitors)} />
+            <Today icon={<IconBag />} label={t.ordersToday} value={formatCount(live.today.orders)} />
+            <Today icon={<IconWallet />} label={t.salesToday} value={formatMoney(live.today.sales, live.currency)} />
           </div>
 
           {children}
@@ -207,7 +207,7 @@ export function LivePanel({
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="gap-0 p-4">
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
-                <ShoppingCart className="size-4" aria-hidden />
+                <IconCart className="size-4" aria-hidden />
                 {t.checkingOut}
                 <bdi dir="ltr" className="tabular-nums text-ink-soft">
                   {formatCount(live.checkingOut.length)}
@@ -233,7 +233,7 @@ export function LivePanel({
 
             <Card className="gap-0 p-4">
               <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
-                <ShoppingBag className="size-4" aria-hidden />
+                <IconBag className="size-4" aria-hidden />
                 {t.purchases}
               </h2>
               {live.purchases.length === 0 ? (

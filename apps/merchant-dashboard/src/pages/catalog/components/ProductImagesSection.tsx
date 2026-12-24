@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { ChevronDown, ChevronUp, Star, Trash2, Upload } from "lucide-react";
+import { IconCaretDown, IconCaretUp, IconDelete, IconReviews, IconUpload } from "@/components/icons";
 import { Alert, Button, Card, CardContent, cn, ZLoader } from "@store-builder/ui";
 import type { ProductMedia } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -254,7 +254,7 @@ export function ProductImagesSection(props: Props) {
             dragOver ? "border-primary bg-primary-soft" : "border-line hover:border-primary/60"
           )}
         >
-          <Upload className="size-5 text-ink-soft" aria-hidden />
+          <IconUpload className="size-5 text-ink-soft" aria-hidden />
           <span className="font-medium text-ink">{t.drop}</span>
           <span className="text-xs text-ink-soft">{t.multiple}</span>
           <input
@@ -293,7 +293,7 @@ export function ProductImagesSection(props: Props) {
                 <ProductImage media={m} alt={fmt(t.imageAlt, { n: i + 1 })} className="aspect-square w-full" />
                 {i === 0 && (
                   <span className="absolute start-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-white">
-                    <Star className="size-3" aria-hidden /> {t.primary}
+                    <IconReviews className="size-3" aria-hidden /> {t.primary}
                   </span>
                 )}
                 <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-black/60 px-1.5 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
@@ -306,7 +306,7 @@ export function ProductImagesSection(props: Props) {
                         title={t.makePrimary}
                         className="cursor-pointer rounded p-1 text-white hover:bg-white/20"
                       >
-                        <Star className="size-4" aria-hidden />
+                        <IconReviews className="size-4" aria-hidden />
                       </button>
                     )}
                     <button
@@ -316,7 +316,7 @@ export function ProductImagesSection(props: Props) {
                       aria-label={t.moveEarlier}
                       className="cursor-pointer rounded p-1 text-white hover:bg-white/20 disabled:opacity-30"
                     >
-                      <ChevronUp className="size-4" aria-hidden />
+                      <IconCaretUp className="size-4" aria-hidden />
                     </button>
                     <button
                       type="button"
@@ -325,7 +325,7 @@ export function ProductImagesSection(props: Props) {
                       aria-label={t.moveLater}
                       className="cursor-pointer rounded p-1 text-white hover:bg-white/20 disabled:opacity-30"
                     >
-                      <ChevronDown className="size-4" aria-hidden />
+                      <IconCaretDown className="size-4" aria-hidden />
                     </button>
                   </div>
                   <button
@@ -334,7 +334,7 @@ export function ProductImagesSection(props: Props) {
                     aria-label={t.remove}
                     className="cursor-pointer rounded p-1 text-white hover:bg-danger"
                   >
-                    <Trash2 className="size-4" aria-hidden />
+                    <IconDelete className="size-4" aria-hidden />
                   </button>
                 </div>
               </li>
