@@ -5,6 +5,7 @@ import { cn } from "@store-builder/ui";
 import { ViewLink } from "@/components/ViewLink";
 import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";
 import { NavBadge } from "@/components/shell/NavBadge";
+import { SidebarLook } from "@/components/shell/SidebarLook";
 // The menu is on every page, most of them without a tile: it brings the colours itself.
 import "@/components/iconTile.css";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -136,7 +137,8 @@ const FOOT_GROUP = "config";
 /**
  * The side menu's contents: the ZIMOS logo, the list — pinned shortcuts first,
  * then the groups, each always open under its heading and a hairline — and, in
- * reach at the foot wherever the list is scrolled to, settings and support.
+ * reach at the foot wherever the list is scrolled to, settings and support,
+ * then the language and light or dark (SidebarLook).
  * The entries, their order and who sees each one come from lib/navigation.ts.
  * The stores and who is signed in are in the toolbar (AccountMenu.tsx).
  *
@@ -231,11 +233,10 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
             );
           })}
         </div>
-        {foot.length > 0 && (
-          <div data-slot="menu-foot" className="zimos-menu-foot flex shrink-0 flex-col gap-0.5 border-t border-line p-2.5">
-            {foot.map(row)}
-          </div>
-        )}
+        <div data-slot="menu-foot" className="zimos-menu-foot flex shrink-0 flex-col gap-0.5 border-t border-line p-2.5">
+          {foot.map(row)}
+          <SidebarLook />
+        </div>
       </nav>
     </>
   );

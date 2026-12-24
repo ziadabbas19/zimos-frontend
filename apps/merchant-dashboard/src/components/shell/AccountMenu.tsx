@@ -1,15 +1,14 @@
 import { useRef, useState } from "react";
-import { IconAccount, IconCaretDown, IconCheck, IconEdit, IconExpand, IconKeyboard, IconLanguage, IconMoon, IconPlus, IconSignOut, IconSun } from "@/components/icons";
-import { toggleScheme, useAppearance } from "@store-builder/ui/appearance";
+import { IconAccount, IconCaretDown, IconCheck, IconEdit, IconKeyboard, IconPlus, IconSignOut } from "@/components/icons";
 import { cn, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@store-builder/ui";
-import { FOCUS_TOGGLE_EVENT, SHORTCUTS_HELP_EVENT } from "@/components/KeyboardShortcuts";
+import { SHORTCUTS_HELP_EVENT } from "@/components/KeyboardShortcuts";
 import { SignOutConfirmDialog } from "@/components/SignOutButton";
 import { Avatar } from "@/components/shell/Avatar";
 import { StoreTile } from "@/components/shell/StoreTile";
 import { useAccountCard } from "@/components/shell/useAccountCard";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useT, type Messages } from "@/i18n/LocaleContext";
 import { storeLogoOf } from "@/lib/storeIcon";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { useGuardedLeave } from "@/lib/useUnsavedGuard";
@@ -22,10 +21,6 @@ const STRINGS = {
     addStore: "Add a store",
     editDetails: "Edit your details",
     otherAccount: "Use another account",
-    fullScreen: "Hide the side menu",
-    otherLanguage: "العربية",
-    toDark: "Dark mode",
-    toLight: "Light mode",
     shortcuts: "Keyboard shortcuts",
     signOut: "Sign out",
   },
@@ -36,10 +31,6 @@ const STRINGS = {
     addStore: "إضافة متجر",
     editDetails: "تعديل بياناتك",
     otherAccount: "الدخول بحساب آخر",
-    fullScreen: "إخفاء القائمة الجانبية",
-    otherLanguage: "English",
-    toDark: "الوضع الداكن",
-    toLight: "الوضع الفاتح",
     shortcuts: "اختصارات لوحة المفاتيح",
     signOut: "تسجيل الخروج",
   },
@@ -53,9 +44,8 @@ const ITEM = "min-h-9 cursor-pointer gap-2.5 rounded-[0.625rem] px-2.5 pointer-c
  * the store's picture, with its name and the member's beside it from `lg` up.
  * It opens the account menu: the account, the stores with their pictures and
  * names (the open one ticked) and a way to add one, the member's own details,
- * then what is set once and left — full screen, the language, light or dark —
- * the keyboard shortcuts and sign out. Settings has its own row at the foot of
- * the side menu.
+ * the keyboard shortcuts and sign out. Settings, the language and light or dark
+ * are at the foot of the side menu.
  */
 export function AccountMenu() {
   const { user } = useAuth();
@@ -68,8 +58,6 @@ export function AccountMenu() {
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const { name: userLabel, letter, role } = useAccountCard();
   const { currentWorkspace, workspaces, selectWorkspace } = useWorkspace();
-  const { locale, toggleLocale } = useLocale();
-  const dark = useAppearance().look !== "light";
 
   return (
     <>
@@ -161,20 +149,6 @@ export function AccountMenu() {
           <DropdownMenuItem onClick={() => setConfirmSignOut(true)} className={ITEM}>
             <IconAccount className="size-[18px] text-ink-soft" aria-hidden />
             {t.otherAccount}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator className="mx-1.5" />
-          {/* The page over the whole width; the side menu comes back from the toolbar (DashboardLayout). */}
-          <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(FOCUS_TOGGLE_EVENT))} className={`${ITEM} hidden md:flex`}>
-            <IconExpand className="size-[18px] text-ink-soft" aria-hidden />
-            {t.fullScreen}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={toggleLocale} className={ITEM}>
-            <IconLanguage className="size-[18px] text-ink-soft" aria-hidden />
-            <span lang={locale === "ar" ? "en" : "ar"}>{t.otherLanguage}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={toggleScheme} className={ITEM}>
-            {dark ? <IconSun className="size-[18px] text-ink-soft" aria-hidden /> : <IconMoon className="size-[18px] text-ink-soft" aria-hidden />}
-            {dark ? t.toLight : t.toDark}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(SHORTCUTS_HELP_EVENT))} className={ITEM}>
             <IconKeyboard className="size-[18px] text-ink-soft" aria-hidden />

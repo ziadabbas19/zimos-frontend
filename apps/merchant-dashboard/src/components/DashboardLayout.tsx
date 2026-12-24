@@ -56,8 +56,8 @@ const RAIL_KEY = "zimos.menu.rail";
  *   - the side menu (components/shell/SidebarNav.tsx), from `md` up;
  *   - the toolbar: fold the side menu, where you are, search in the middle, then
  *     only what is used all day — the store's link, alerts and the account with
- *     its stores. The full width, the language and light or dark are set once:
- *     they are in the account menu (components/shell/AccountMenu.tsx);
+ *     its stores (components/shell/AccountMenu.tsx). The language and light or
+ *     dark are set once: they are at the foot of the side menu;
  *   - the page.
  *
  * On a phone the side menu is the dock (components/MobileTabBar.tsx) and,
@@ -193,12 +193,12 @@ export function DashboardLayout() {
           <CommandPalette />
 
           <div className="flex shrink-0 items-center justify-end gap-1 md:gap-1.5">
-            {/* The store's link, alerts and the account with its stores. The language, light or dark
-                and the full width are in the account menu; on a phone also in the menu sheet. */}
+            {/* The store's link, alerts and the account with its stores. The language and light
+                or dark are at the foot of the side menu; on a phone in the menu sheet. */}
             {/* The pay-per-order balance and the orders it still covers, on every page (locked orders on). */}
             <BalanceWidget />
             {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} compact className="hidden md:flex" />}
-            {/* Full screen is turned on from the account menu (or F); while it is on, this brings the side menu back. */}
+            {/* Full screen is turned on with F; while it is on, this brings the side menu back. */}
             {focus && (
               <button
                 type="button"
