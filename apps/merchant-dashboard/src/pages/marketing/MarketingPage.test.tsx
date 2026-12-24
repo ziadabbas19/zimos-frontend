@@ -95,16 +95,28 @@ describe("MarketingPage", () => {
     expect(await screen.findByText("No server events yet")).toBeInTheDocument();
   });
 
-  it("starts a store with no pixel on its platforms: one press opens the form on that platform", async () => {
-    serve({ "GET /workspaces/ws_1/tracking-pixels": { pixels: [], platforms: PLATFORMS, limit: 20 } });
+  it("starts a store with no pixel on its platforms: one press opens that platform's form, which doesn't ask for it again", async () => {
+    serve({
+      "GET /workspaces/ws_1/tracking-pixels": { pixels: [], platforms: PLATFORMS, limit: 20 },
+      "POST /workspaces/ws_1/tracking-pixels": { pixel: { ...pixel, id: "px_2", platform: "tiktok" } },
+    });
     const { user } = render();
 
     expect(await screen.findByText("Where do you advertise?")).toBeInTheDocument();
     // Nothing to time or log before the first pixel.
     expect(screen.queryByText("When to report a purchase")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Connect TikTok" }));
-    const dialog = await screen.findByRole("dialog", { name: "Add a pixel" });
-    expect(within(dialog).getByRole("combobox", { name: "Platform" })).toHaveTextContent("TikTok");
+    let dialog = await screen.findByRole("dialog", { name: "Connect TikTok" });
+    expect(within(dialog).queryByRole("combobox", { name: "Platform" })).not.toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText(/Pixel \/ tag ID/), "C4ABCDEF1234567890");
+    await user.click(within(dialog).getByRole("button", { name: "Save and add another" }));
+
+    expect(await screen.findByText("Pixel added. Paste the next one.")).toBeInTheDocument();
+    expect(writes()[0]?.[1]?.body).toMatchObject({ platform: "tiktok", pixelId: "C4ABCDEF1234567890" });
+    // The next one is for the same platform: still nothing to pick.
+    dialog = await screen.findByRole("dialog", { name: "Connect TikTok" });
+    expect(within(dialog).getByLabelText(/Pixel \/ tag ID/)).toHaveValue("");
+    expect(within(dialog).queryByRole("combobox", { name: "Platform" })).not.toBeInTheDocument();
   });
 
   it("draws each platform's icon in the table and in the Platform list", async () => {
@@ -208,9 +220,9 @@ describe("MarketingPage", () => {
     const { user } = render();
 
     await user.click(await screen.findByRole("button", { name: "Edit" }));
-    const dialog = await screen.findByRole("dialog", { name: "Edit pixel" });
+    const dialog = await screen.findByRole("dialog", { name: "Edit Meta (Facebook & Instagram)" });
     // The platform of a saved pixel is fixed.
-    expect(within(dialog).getByRole("combobox", { name: "Platform" })).toBeDisabled();
+    expect(within(dialog).queryByRole("combobox", { name: "Platform" })).not.toBeInTheDocument();
     const note = within(dialog).getByLabelText("Note");
     await user.clear(note);
     await user.type(note, "Spring campaign");

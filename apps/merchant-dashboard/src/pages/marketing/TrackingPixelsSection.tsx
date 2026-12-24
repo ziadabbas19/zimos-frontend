@@ -84,7 +84,8 @@ const STRINGS = {
     pause: "Pause",
     resume: "Resume",
     addTitle: "Add a pixel",
-    editTitle: "Edit pixel",
+    connectTitle: "Connect {name}",
+    editTitle: "Edit {name}",
     platform: "Platform",
     pixelId: "Pixel / tag ID",
     invalid: "That doesn't look like a valid ID for this platform.",
@@ -153,7 +154,8 @@ const STRINGS = {
     pause: "إيقاف",
     resume: "تشغيل",
     addTitle: "إضافة بيكسل",
-    editTitle: "تعديل البيكسل",
+    connectTitle: "ربط {name}",
+    editTitle: "تعديل {name}",
     platform: "المنصة",
     pixelId: "معرّف البيكسل / الكود",
     invalid: "هذا المعرّف لا يبدو صحيحًا لهذه المنصة.",
@@ -256,8 +258,8 @@ export function TrackingPixelsSection({
   const workspaceId = useWorkspaceId();
   const errorMessage = useErrorMessage();
   const { data, error, loading, refresh } = useAsync(() => trackingPixelsList(apiClient, workspaceId), [workspaceId]);
-  // "new" with the platform picked on the page, or a pixel to edit.
-  const [editing, setEditing] = useState<TrackingPixelDto | { platform: TrackingPixelPlatform } | null>(null);
+  // A pixel to edit, or a new one: "picked" when its platform was pressed on the page, so the form doesn't ask again.
+  const [editing, setEditing] = useState<TrackingPixelDto | { platform: TrackingPixelPlatform; picked: boolean } | null>(null);
   // Bumped by "Save and add another", so the next pixel starts from an empty form.
   const [round, setRound] = useState(0);
   const count = data?.pixels.length;
@@ -401,7 +403,7 @@ export function TrackingPixelsSection({
           {empty && <p className="mt-1 text-sm text-ink-soft">{t.pickBody}</p>}
         </div>
         {!empty && (
-          <Button size="sm" onClick={() => setEditing({ platform: "meta" })} disabled={!data || atLimit}>
+          <Button size="sm" onClick={() => setEditing({ platform: "meta", picked: false })} disabled={!data || atLimit}>
             <IconPlus className="size-4" aria-hidden />
             {t.add}
           </Button>
@@ -417,7 +419,7 @@ export function TrackingPixelsSection({
                 <li key={item.name}>
                   <button
                     type="button"
-                    onClick={() => setEditing({ platform: item.name })}
+                    onClick={() => setEditing({ platform: item.name, picked: true })}
                     aria-label={`${t.connect} ${platformName(item.name)}`}
                     className="group flex h-full w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-paper-raised p-3 text-start transition-[border-color,background-color,scale] duration-150 hover:border-primary/40 hover:bg-primary-soft/40 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
                   >
@@ -446,13 +448,14 @@ export function TrackingPixelsSection({
           t={t}
           pixel={"id" in editing ? editing : null}
           startPlatform={"id" in editing ? undefined : editing.platform}
+          platformPicked={"id" in editing || editing.picked}
           platforms={data.platforms}
           onClose={() => setEditing(null)}
           onSaved={async (created, another) => {
             // A store often runs several pixels on one platform (one per ad account): "Save and add another"
             // keeps the form open on the same platform for the next one.
             if (another) {
-              setEditing({ platform: another });
+              setEditing({ platform: another, picked: "picked" in editing && editing.picked });
               setRound((n) => n + 1);
             } else setEditing(null);
             toast.success(another ? t.createdAnother : created ? t.created : t.updated);
@@ -486,14 +489,17 @@ function PixelDialog({
   t,
   pixel,
   startPlatform,
+  platformPicked,
   platforms,
   onClose,
   onSaved,
 }: {
   t: T;
   pixel: TrackingPixelDto | null;
-  /** A new pixel's platform, as picked on the page (still changeable in the form). */
+  /** The platform a new pixel's form opens on. */
   startPlatform?: TrackingPixelPlatform;
+  /** The platform is settled (pressed on the page, or the pixel is saved): the title names it and the form doesn't ask. */
+  platformPicked: boolean;
   platforms: TrackingPixelPlatformInfo[];
   onClose: () => void;
   /** another: the platform to open a fresh form on, after "Save and add another". */
@@ -596,7 +602,7 @@ function PixelDialog({
     <Modal
       open
       onClose={onClose}
-      title={pixel ? t.editTitle : t.addTitle}
+      title={platformPicked ? fmt(pixel ? t.editTitle : t.connectTitle, { name: platformName(form.platform) }) : t.addTitle}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={saving}>
@@ -621,22 +627,23 @@ function PixelDialog({
       <form id="tracking-pixel-form" onSubmit={submit} noValidate className="space-y-4">
         {formError && <Alert variant="danger">{formError}</Alert>}
 
-        <Field label={t.platform}>
-          {({ id: fieldId }) => (
-            <IconSelect
-              id={fieldId}
-              label={t.platform}
-              value={form.platform}
-              disabled={Boolean(pixel)}
-              options={offered.map((p) => ({
-                value: p.name,
-                label: platformName(p.name),
-                icon: <PlatformIcon platform={p.name} />,
-              }))}
-              onChange={(platform) => setForm((prev) => ({ ...prev, platform, capiEnabled: false }))}
-            />
-          )}
-        </Field>
+        {!platformPicked && (
+          <Field label={t.platform}>
+            {({ id: fieldId }) => (
+              <IconSelect
+                id={fieldId}
+                label={t.platform}
+                value={form.platform}
+                options={offered.map((p) => ({
+                  value: p.name,
+                  label: platformName(p.name),
+                  icon: <PlatformIcon platform={p.name} />,
+                }))}
+                onChange={(platform) => setForm((prev) => ({ ...prev, platform, capiEnabled: false }))}
+              />
+            )}
+          </Field>
+        )}
 
         <TextField
           label={t.pixelId}
