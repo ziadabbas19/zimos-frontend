@@ -29,6 +29,8 @@ describe("AssistantsPanel", () => {
     });
     const { user } = renderWithProviders(<AssistantsPanel onForbidden={vi.fn()} />);
     expect(await screen.findByText("https://api.zimos.test/api/v1/mcp")).toBeInTheDocument();
+    // Named on the page like the API keys and the webhooks beside it, not only for screen readers.
+    expect(screen.getByRole("heading", { name: "AI assistants" })).toBeVisible();
     expect(screen.queryByText("Warehouse")).not.toBeInTheDocument();
     expect(screen.getByText(/may publish/)).toBeInTheDocument();
 
