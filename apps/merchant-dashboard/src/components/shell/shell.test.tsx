@@ -126,7 +126,11 @@ describe("the side menu", () => {
     const aside = sideMenu().closest("aside")!;
     expect(aside).not.toHaveAttribute("data-rail");
 
-    await user.click(screen.getByRole("button", { name: "Fold the side menu" }));
+    // The arrow is in the menu, across from the logo, and nowhere in the toolbar.
+    const fold = screen.getByRole("button", { name: "Fold the side menu" });
+    expect(aside).toContainElement(fold);
+    expect(fold).toHaveAttribute("aria-expanded", "true");
+    await user.click(fold);
     expect(aside).toHaveAttribute("data-rail");
     expect(localStorage.getItem("zimos.menu.rail")).toBe("on");
     expect(rowNames(sideMenu())).toEqual(expectedRows("owner"));
