@@ -9,7 +9,6 @@ const STRINGS = {
     mid: "Medium",
     low: "Low",
     new: "New customer",
-    newShort: "New",
     tip: "Delivery chance {pct}%, from this number's closed orders on every store and from before Zimos. This order is not counted.",
     tipNew: "Delivery chance {pct}%. No closed orders on this number, so it is the store's delivery rate where it goes.",
     ok: "Received {n}",
@@ -21,7 +20,6 @@ const STRINGS = {
     mid: "متوسط",
     low: "ضعيف",
     new: "عميل جديد",
-    newShort: "جديد",
     tip: "احتمال التوصيل {pct}%، محسوب من طلبات هذا الرقم المغلقة في كل المتاجر وقبل Zimos. هذا الطلب غير محسوب.",
     tipNew: "احتمال التوصيل {pct}%. لا توجد طلبات مغلقة على هذا الرقم، فالنسبة هي نسبة توصيل المتجر في محافظته.",
     ok: "استلم {n}",
@@ -32,16 +30,15 @@ const STRINGS = {
 
 // The word carries the meaning; the colour only helps.
 const TONE = {
-  high: { text: "text-success", box: "bg-success-soft", bar: "bg-success" },
-  mid: { text: "text-accent-dark", box: "bg-accent-soft", bar: "bg-accent" },
-  low: { text: "text-danger", box: "bg-danger-soft", bar: "bg-danger" },
+  high: { text: "text-success", box: "bg-success-soft" },
+  mid: { text: "text-accent-dark", box: "bg-accent-soft" },
+  low: { text: "text-danger", box: "bg-danger-soft" },
 } as const;
-const QUIET = { text: "text-ink-soft", box: "bg-paper-sunken", bar: "bg-ink-soft/50" } as const;
+const QUIET = { text: "text-ink-soft", box: "bg-paper-sunken" } as const;
 
 /**
  * How likely the order is to be delivered, as the Sharks panel shows it: a
- * truck, the percentage, and a word, on a box of its level's colour with a
- * bar filled to the percentage, so a column of them reads at a glance.
+ * truck in its level's colour, the percentage, and the word under them.
  * `compact`: one line, for a phone's card. `muted` on an order already
  * closed, where it is history: grey, so the open ones stand out.
  */
@@ -77,17 +74,14 @@ export function DeliveryOddsPill({
     );
   }
   return (
-    <span data-level={odds.level} title={tip} className={cn("inline-flex w-[7.75rem] flex-col gap-1 rounded-xl px-2 py-1.5", tone.box, tone.text, className)}>
-      <span className="flex items-center gap-1 whitespace-nowrap">
-        <IconCourier aria-hidden className="size-4 shrink-0" />
-        <b dir="ltr" className="text-base leading-5 font-bold tabular-nums">
+    <span data-level={odds.level} title={tip} className={cn("inline-flex flex-col whitespace-nowrap", muted && "text-ink-soft", className)}>
+      <span className="flex items-center gap-1.5">
+        <IconCourier aria-hidden className={cn("size-4 shrink-0", tone.text)} />
+        <b dir="ltr" className={cn("text-sm leading-6 font-bold tabular-nums", !muted && "text-ink")}>
           {odds.pct}%
         </b>
-        <span className="truncate text-xs font-medium">{odds.isNew ? t.newShort : word}</span>
       </span>
-      <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-paper-raised/80">
-        <span className={cn("block h-full rounded-full", tone.bar)} style={{ width: `${Math.max(4, Math.min(100, odds.pct))}%` }} />
-      </span>
+      <span className="text-xs leading-5 text-ink-soft">{word}</span>
       <span className="sr-only">. {tip}</span>
     </span>
   );

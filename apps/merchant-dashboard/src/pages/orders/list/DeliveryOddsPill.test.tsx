@@ -28,7 +28,7 @@ describe("DeliveryOddsPill", () => {
   it("names a phone with no closed order a new customer, and keeps quiet in colour on a closed order", () => {
     renderWithProviders(<DeliveryOddsPill odds={odds({ isNew: true, pct: 60, level: "mid", ok: 0, returned: 0, closed: 0 })} muted />);
     const pill = screen.getByText("60%").closest("[data-level]") as HTMLElement;
-    expect(pill).toHaveTextContent("New");
+    expect(pill).toHaveTextContent("New customer");
     expect(pill.className).toContain("text-ink-soft");
   });
 });

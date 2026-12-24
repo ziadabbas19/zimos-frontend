@@ -31,6 +31,7 @@ import { OrdersStageChips } from "./list/OrdersStageChips";
 import { OrdersTable } from "./list/OrdersTable";
 import { useRowExtras } from "./list/useRowExtras";
 import { OrdersToolbar } from "./list/OrdersToolbar";
+import { useColumnMenus } from "./list/useColumnMenus";
 import { useIsDesktop } from "./list/useIsDesktop";
 import { useOrderBulk } from "./list/useOrderBulk";
 import { useOrderMenu } from "./list/useOrderMenu";
@@ -101,7 +102,8 @@ const STRINGS = {
  * toolbar (search and the Filters button), the stage chips with their counts,
  * the chips of the filters in effect (only while any is), then the orders: a
  * table on a sheet of glass from md up, cards on a phone. Everything else that
- * filters or shapes the list lives in the Filters sheet (list/OrdersFilterSheet).
+ * filters or shapes the list lives in the Filters sheet (list/OrdersFilterSheet),
+ * and the table's own headings open the part of it that is theirs.
  *
  * A row opens Quick Look; Enter on it, or its order number, opens the order.
  * Ticking rows raises the bulk bar. The list is all in the URL (see
@@ -159,6 +161,18 @@ export function OrdersListPage() {
   // Read with the page, so the sheet opens with its views already in place.
   const saved = useSavedOrderViews();
   const chips = useActiveFilterChips(query, options);
+
+  const menus = useColumnMenus({
+    query,
+    options,
+    pipeline: data.pipeline,
+    riskCounts: data.riskCounts,
+    onOpen: () => setOptionsWanted(true),
+    onMoreDates: () => {
+      setOptionsWanted(true);
+      setFiltersOpen(true);
+    },
+  });
 
   // ---- Quick Look: the order being looked at stays here while the panel closes ----
   const [peek, setPeek] = useState<{ order: Order; open: boolean } | null>(null);
@@ -330,6 +344,7 @@ export function OrdersListPage() {
             onPeek={peekOrder}
             onOpen={openOrder}
             extras={extras}
+            menus={menus}
           />
         ) : (
           <OrderCards rows={views} selected={selected} onToggle={toggleSelected} menuFor={menuFor} onPeek={peekOrder} onOpen={openOrder} extras={extras} />

@@ -134,7 +134,7 @@ function OrderCard({
           status={
             order.stage && stageLabel ? (
               <span data-vt-part="status" className="inline-flex">
-                <StatusBadge value={order.stage} tone={STAGE_TONE[order.stage]} text={stageLabel} />
+                <StatusBadge value={order.stage} tone={STAGE_TONE[order.stage]} text={stageLabel} className="rounded-full border-transparent px-2.5" />
               </span>
             ) : undefined
           }
