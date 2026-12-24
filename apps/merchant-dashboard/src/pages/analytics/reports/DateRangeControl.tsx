@@ -7,6 +7,7 @@ import { PHONE_QUERY, useMediaQuery } from "@/components/report/useMediaQuery";
 import { getIntlLocale, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
 import { REPORT_COMPARES, REPORT_PRESET_GROUPS, addDays, dayString, parseDay, type ReportPreset, type ReportRange } from "@/lib/reportRange";
 import { dateFormat } from "@/lib/dates";
+import { numberFormat } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -112,7 +113,7 @@ function Month({ month, days, onPick }: { month: Date; days: { from: string; to:
   // 6 January 2024 was a Saturday.
   const names = useMemo(() => Array.from({ length: 7 }, (_, i) => dateFormat({ weekday: "short" }, locale).format(new Date(2024, 0, 6 + i))), [locale]);
   const full = dateFormat({ dateStyle: "full" }, locale);
-  const number = new Intl.NumberFormat(locale);
+  const number = numberFormat({}, locale);
   return (
     <div className="w-[17.5rem]">
       <p className="mb-2 text-center text-sm font-semibold text-ink">{dateFormat({ month: "long", year: "numeric" }, locale).format(month)}</p>

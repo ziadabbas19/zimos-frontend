@@ -21,7 +21,7 @@ import { ReportKpiStrip } from "@/components/report/ReportKpiStrip";
 import { SettingsGroup, SettingsSwitch } from "@/components/settings";
 import { useToast } from "@/components/Toast";
 import { ViewLink } from "@/components/ViewLink";
-import { fmt, getIntlLocale, useCommon, useT } from "@/i18n/LocaleContext";
+import { fmt, useCommon, useT } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatDate, formatMoney, parseMoney } from "@/lib/format";
@@ -38,6 +38,7 @@ import { DeskList, DeskRow } from "@/pages/returns/rowkit/DeskList";
 import { rowKeyProps } from "@/pages/returns/rowkit/RowBits";
 import { useIsCompact, useIsPhone } from "@/pages/returns/rowkit/useScreen";
 import { STORE_CREDIT_KIND_KEY, STORE_CREDIT_STRINGS } from "./storeCreditStrings";
+import { numberFormat } from "@/lib/numbers";
 
 /** The API lists at most this many holders (the biggest balances first). */
 const LIST_CAP = 500;
@@ -226,7 +227,7 @@ export function StoreCreditPage() {
               <KpiCard label={t.statOutstanding} value={formatMoney(data.outstanding, currency)} icon={<IconCoins aria-hidden />} tone="green" />
               <KpiCard
                 label={t.statCustomers}
-                value={`${new Intl.NumberFormat(getIntlLocale()).format(data.customers.length)}${data.customers.length >= LIST_CAP ? "+" : ""}`}
+                value={`${numberFormat().format(data.customers.length)}${data.customers.length >= LIST_CAP ? "+" : ""}`}
                 icon={<IconPeople aria-hidden />}
                 tone="cyan"
               />

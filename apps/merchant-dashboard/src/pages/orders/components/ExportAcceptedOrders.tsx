@@ -8,6 +8,7 @@ import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { useOrderLabels } from "../orderLabels";
+import { formatNumber } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -214,7 +215,7 @@ export function ExportAcceptedOrdersDialog({
               ))}
             </div>
           </fieldset>
-          {direct && <p className="text-xs text-ink-soft">{fmt(t.direct, { days: direct.maxDays, orders: direct.maxOrders.toLocaleString() })}</p>}
+          {direct && <p className="text-xs text-ink-soft">{fmt(t.direct, { days: direct.maxDays, orders: formatNumber(direct.maxOrders) })}</p>}
           <p className="text-xs text-ink-soft">{t.masked}</p>
           {error && <Alert variant="destructive">{error}</Alert>}
         </div>

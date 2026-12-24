@@ -1,6 +1,7 @@
 import { intlLocaleOf } from "@/i18n/LocaleContext";
 import type { PluralForms } from "@/lib/plural";
 import type { EditorLocale } from "../editorLocale";
+import { numberFormat } from "@/lib/numbers";
 
 /**
  * The words of the editor's start side — the section list, its rows and
@@ -20,12 +21,12 @@ function counted(locale: EditorLocale, n: number, forms: PluralForms): string {
   } catch {
     /* an engine without PluralRules: the general form */
   }
-  return (forms[rule] ?? forms.other).replace("{n}", new Intl.NumberFormat(tag).format(n));
+  return (forms[rule] ?? forms.other).replace("{n}", numberFormat({}, tag).format(n));
 }
 
 /** A bare figure in the language's digits (a position, a rating). */
 function figure(locale: EditorLocale, n: number): string {
-  return new Intl.NumberFormat(intlLocaleOf(locale)).format(n);
+  return numberFormat({}, intlLocaleOf(locale)).format(n);
 }
 
 const EN = {

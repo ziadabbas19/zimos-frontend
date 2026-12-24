@@ -9,6 +9,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
+import { formatNumber } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -215,7 +216,7 @@ export function ExportOrdersDialog({ filters, onClose }: { filters: ExportOrders
       ) : (
         <div className="space-y-5">
           <p className="text-sm text-ink-soft">
-            {picked ? fmt(t.scopeSelected, { count: picked }) : filtered ? t.scopeFiltered : t.scopeAll} {fmt(t.limit, { max: catalogue.maxOrders.toLocaleString() })}
+            {picked ? fmt(t.scopeSelected, { count: picked }) : filtered ? t.scopeFiltered : t.scopeAll} {fmt(t.limit, { max: formatNumber(catalogue.maxOrders) })}
           </p>
           {background && <p className="text-sm text-ink-soft">{t.background}</p>}
           <p className="text-xs text-ink-soft">{t.masked}</p>

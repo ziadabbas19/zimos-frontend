@@ -1,6 +1,7 @@
 import { formatMoney as formatMoneyIn, parseMoney } from "@store-builder/api-client";
 import type { OrderAddressSnapshot, Variant } from "@store-builder/api-client";
-import { ARABIC_INTL, getIntlLocale, getLocale } from "@/i18n/LocaleContext";
+import { ARABIC_INTL, getLocale } from "@/i18n/LocaleContext";
+import { numberFormat } from "./numbers";
 
 export { parseMoney };
 
@@ -19,7 +20,7 @@ export function formatMoney(
   const minor = parseMoney(amountMinorUnits) || 0;
   if (minor % 100 !== 0) return formatMoneyIn(minor, currency, locale);
   try {
-    return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(minor / 100);
+    return numberFormat({ style: "currency", currency, maximumFractionDigits: 0 }, locale).format(minor / 100);
   } catch {
     return formatMoneyIn(minor, currency, locale);
   }
@@ -32,7 +33,7 @@ function minorUnitDigits(currency: string): number {
   let digits = minorDigits.get(currency);
   if (digits === undefined) {
     try {
-      digits = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+      digits = numberFormat({ style: "currency", currency }, "en").resolvedOptions().maximumFractionDigits ?? 2;
     } catch {
       digits = 2;
     }
@@ -49,7 +50,7 @@ function minorUnitDigits(currency: string): number {
 /** A currency's short name beside an amount box: "EGP", «ج.م.» on an Arabic page. */
 export function currencyLabel(currency: string): string {
   if (getLocale() !== "ar") return currency;
-  const part = new Intl.NumberFormat(getIntlLocale(), { style: "currency", currency }).formatToParts(0).find((p) => p.type === "currency");
+  const part = numberFormat({ style: "currency", currency }).formatToParts(0).find((p) => p.type === "currency");
   // Intl wraps the Arabic sign in a direction mark, of no use on its own.
   return part ? part.value.replace(/\p{Cf}/gu, "") : currency;
 }
@@ -64,11 +65,11 @@ export function formatMinorMoney(minor: number | string | null | undefined, curr
   const value = (parseMoney(minor) || 0) / 10 ** minorUnitDigits(currency);
   const locale = getLocale() === "ar" ? ARABIC_INTL : "en-EG";
   try {
-    return new Intl.NumberFormat(locale, {
+    return numberFormat({
       style: "currency",
       currency,
       maximumFractionDigits: Number.isInteger(value) ? 0 : minorUnitDigits(currency),
-    }).format(value);
+    }, locale).format(value);
   } catch {
     return `${value} ${currency}`;
   }
@@ -205,7 +206,7 @@ export function formatPercent(bp: string | number | null | undefined): string {
  */
 export function formatPercentValue(ratio: number | null | undefined, digits = 1): string {
   if (ratio === null || ratio === undefined || !Number.isFinite(ratio)) return "—";
-  return new Intl.NumberFormat(getIntlLocale(), {
+  return numberFormat({
     style: "percent",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,

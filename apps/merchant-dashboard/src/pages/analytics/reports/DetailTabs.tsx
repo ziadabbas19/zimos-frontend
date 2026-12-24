@@ -16,9 +16,10 @@ import { formatCount } from "@/lib/analytics";
 import { formatMinorMoney } from "@/lib/format";
 import { providerName } from "@/lib/providers";
 import { useReport, type ReportRange } from "@/lib/reportRange";
-import { getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useT, type Messages } from "@/i18n/LocaleContext";
 import { ExportButton, formatRate, KpiGrid, RateBar, SplitBar } from "./parts";
 import { dateFormat } from "@/lib/dates";
+import { numberFormat } from "@/lib/numbers";
 
 interface TabProps {
   workspaceId: string;
@@ -273,7 +274,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
   );
   const money = (minor: number) => formatMinorMoney(minor, data?.currency ?? "EGP");
   const empty = <p className="px-4 pb-4 text-sm text-ink-soft">{t.empty}</p>;
-  const number = (n: number) => new Intl.NumberFormat(getIntlLocale(), { maximumFractionDigits: 1 }).format(n);
+  const number = (n: number) => numberFormat({ maximumFractionDigits: 1 }).format(n);
 
   const shared = <T extends PlaceRow | CarrierRow>(): Column<T>[] => [
     { key: "orders", header: t.orders, align: "end", cell: (row) => formatCount(row.orders) },

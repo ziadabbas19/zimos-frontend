@@ -1,3 +1,4 @@
+import { numberFormat } from "@/lib/numbers";
 /**
  * A CSV built in the browser and handed to the merchant as a download.
  *
@@ -28,7 +29,7 @@ const UNSAFE_IN_NAME = /[\\/:*?"<>|]+/g;
 
 function plainNumber(value: number): string {
   if (!Number.isFinite(value)) return "";
-  return value.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 6 });
+  return numberFormat({ useGrouping: false, maximumFractionDigits: 6 }, "en-US").format(value);
 }
 
 function cellText(value: CsvCell): string {

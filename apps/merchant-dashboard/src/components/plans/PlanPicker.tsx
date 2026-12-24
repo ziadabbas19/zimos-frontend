@@ -6,6 +6,7 @@ import type { BillingCycle, PlanFeatureKey, PublicPlan } from "@store-builder/ap
 import { intlLocaleOf, useLocale, useT, fmt } from "@/i18n/LocaleContext";
 import { formatMinorMoney } from "@/lib/format";
 import { PLAN_STRINGS, featureLabel, formatDays } from "@/lib/planDisplay";
+import { numberFormat } from "@/lib/numbers";
 
 export interface PlanChoice {
   planId: string | null;
@@ -35,7 +36,7 @@ export function PlanSummary({ plan, billingCycle, compact = false }: { plan: Pla
   const { locale } = useLocale();
   const price = billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
   const yearly = billingCycle === "yearly" && price > 0 ? yearlyBreakdown(plan) : null;
-  const number = (n: number) => new Intl.NumberFormat(intlLocaleOf(locale)).format(n);
+  const number = (n: number) => numberFormat({}, intlLocaleOf(locale)).format(n);
   const limit = (value: number | null | undefined) => (value === null || value === undefined ? t.unlimited : number(value));
 
   return (

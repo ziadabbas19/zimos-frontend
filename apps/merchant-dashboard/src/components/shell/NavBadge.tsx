@@ -1,7 +1,8 @@
 import { cn } from "@store-builder/ui";
-import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import type { NavBadge as NavBadgeKind } from "@/lib/navigation";
 import { pluralOf } from "@/lib/plural";
+import { numberFormat } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -73,7 +74,7 @@ interface NavBadgeProps {
 export function NavBadge({ kind, count, onBrand = false, className }: NavBadgeProps) {
   const t = useT(STRINGS);
   if (!count || count < 0) return null;
-  const shown = count > MAX_SHOWN ? fmt(t.over, { n: MAX_SHOWN }) : new Intl.NumberFormat(getIntlLocale()).format(count);
+  const shown = count > MAX_SHOWN ? fmt(t.over, { n: MAX_SHOWN }) : numberFormat().format(count);
 
   return (
     <span

@@ -1,6 +1,7 @@
-import { getIntlLocale, getLocale } from "@/i18n/LocaleContext";
+import { getLocale } from "@/i18n/LocaleContext";
 import type { WebAnalyticsFilterKey, WebAnalyticsFilters, WebAnalyticsUnit } from "@store-builder/api-client";
 import { rangeNow } from "@/lib/timeWindow";
+import { numberFormat } from "./numbers";
 
 /** The date presets Umami's date filter offers. */
 export type WebRange =
@@ -125,7 +126,7 @@ export function formatDuration(seconds: number | null | undefined): string {
   const m = Math.floor(s / 60);
   const h = Math.floor(m / 60);
   const u = getLocale() === "ar" ? { h: "س", m: "د", s: "ث" } : { h: "h", m: "m", s: "s" };
-  const n = (value: number) => new Intl.NumberFormat(getIntlLocale(), { useGrouping: false }).format(value);
+  const n = (value: number) => numberFormat({ useGrouping: false }).format(value);
   if (h > 0) return `${n(h)}${u.h} ${n(m % 60)}${u.m}`;
   if (m > 0) return `${n(m)}${u.m} ${n(s % 60)}${u.s}`;
   return `${n(s)}${u.s}`;

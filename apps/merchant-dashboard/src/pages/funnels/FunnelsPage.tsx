@@ -46,7 +46,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { useIsCompact, useIsPhone } from "@/pages/returns/rowkit/useScreen";
-import { fmt, getIntlLocale, useCommon, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useCommon, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
 import {
   STARTER_TEMPLATE_IDS,
   createFunnelFromStarter,
@@ -63,6 +63,7 @@ import { FunnelShareDialog, FunnelWizardSheet } from "./FunnelWizard";
 import { FunnelDesk, FunnelRow } from "./list/FunnelRow";
 import { FunnelStats, type FunnelStat } from "./list/FunnelStats";
 import { FUNNEL_LIST_STRINGS } from "./list/funnelListStrings";
+import { numberFormat } from "@/lib/numbers";
 
 const FORM_STRINGS = {
   en: {
@@ -173,7 +174,7 @@ export function FunnelsPage() {
   const statsById = new Map((stats.data?.funnels ?? []).map((row) => [row.id, row]));
   const currency = stats.data?.currency ?? "EGP";
   const totals = stats.data?.totals;
-  const digits = new Intl.NumberFormat(getIntlLocale());
+  const digits = numberFormat();
   const figure = (value: number | null | undefined, render: (v: number) => string) =>
     value === null || value === undefined ? null : <bdi dir="ltr">{render(value)}</bdi>;
   const statCards: FunnelStat[] = [

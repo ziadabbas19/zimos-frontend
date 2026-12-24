@@ -5,6 +5,7 @@ import { IconDelete, IconVideo, IconWarning } from "@/components/icons";
 import { MediaPicker } from "@/components/MediaPicker";
 import { imageSrc } from "@/lib/media";
 import { useEditorLocale, type EditorLocale } from "./editorLocale";
+import { numberFormat } from "@/lib/numbers";
 
 /**
  * A background video for something that already has a picture (a slide of the
@@ -44,7 +45,7 @@ const STRINGS = {
 function megabytes(bytes: number, locale: EditorLocale): string {
   const mb = bytes / (1024 * 1024);
   try {
-    return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1 }).format(mb);
+    return numberFormat({ maximumFractionDigits: 1 }, locale === "ar" ? "ar-EG" : "en-US").format(mb);
   } catch {
     return mb.toFixed(1);
   }
