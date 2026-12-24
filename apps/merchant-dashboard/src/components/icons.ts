@@ -123,7 +123,6 @@ export {
   Crosshair as IconInspect,
   ReceiptText as IconInvoice,
   KeyRound as IconKey,
-  Keyboard as IconKeyboard,
   Rocket as IconLaunch,
   Layers as IconLayers,
   LayoutTemplate as IconLayout,

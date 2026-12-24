@@ -6,8 +6,6 @@ import { findNavItem, isNavItemVisible } from "@/lib/navigation";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 
-/** Fired on `window` to open the list of shortcuts (the account menu does). */
-export const SHORTCUTS_HELP_EVENT = "zimos:shortcuts-help";
 /** Fired on `window` to switch full screen on or off (the layout listens). */
 export const FOCUS_TOGGLE_EVENT = "zimos:focus-toggle";
 
@@ -150,13 +148,10 @@ export function KeyboardShortcuts() {
       }
     };
 
-    const onHelp = () => setOpen(true);
     window.addEventListener("keydown", onKey);
-    window.addEventListener(SHORTCUTS_HELP_EVENT, onHelp);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener(SHORTCUTS_HELP_EVENT, onHelp);
     };
   }, [navigate]);
 

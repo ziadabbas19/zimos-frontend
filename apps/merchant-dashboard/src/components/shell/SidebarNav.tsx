@@ -5,6 +5,7 @@ import { cn } from "@store-builder/ui";
 import { ViewLink } from "@/components/ViewLink";
 import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";
 import { NavBadge } from "@/components/shell/NavBadge";
+import { SidebarLook } from "@/components/shell/SidebarLook";
 // The menu is on every page, most of them without a tile: it brings the colours itself.
 import "@/components/iconTile.css";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -136,16 +137,18 @@ const FOOT_GROUP = "config";
 /**
  * The side menu's contents: the ZIMOS logo, the list — pinned shortcuts first,
  * then the groups, each always open under its heading and a hairline — and, in
- * reach at the foot wherever the list is scrolled to, settings and support.
+ * reach at the foot wherever the list is scrolled to, settings and support,
+ * then the language and light or dark (SidebarLook).
  * The entries, their order and who sees each one come from lib/navigation.ts.
  * The stores and who is signed in are in the toolbar (AccountMenu.tsx).
  *
  * Screens of one kind are one row here and tabs over the page (SectionTabs),
  * so the list stays short enough to be read, not searched. Folded to a rail
  * (`data-rail` on the menu, DashboardLayout) the same markup shows icons only.
- * `shortcuts` is the pinned group (SidebarShortcuts), passed in by the layout.
+ * `shortcuts` is the pinned group (SidebarShortcuts) and `fold` the arrow across
+ * from the logo (SidebarFold), both passed in by the layout.
  */
-export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
+export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: ReactNode }) {
   const { currentWorkspace } = useWorkspace();
   const location = useLocation();
   const t = useT(STRINGS);
@@ -182,7 +185,7 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
 
   return (
     <>
-      <div className="shrink-0 px-2.5 pt-3">
+      <div className="flex shrink-0 items-center justify-between gap-2 px-2.5 pt-3 group-data-rail/menu:flex-col group-data-rail/menu:gap-1.5">
         <ViewLink
           to="/"
           className="flex h-10 items-center rounded-xl px-3 transition-opacity group-data-rail/menu:justify-center group-data-rail/menu:px-0 hover:opacity-80 motion-reduce:transition-none"
@@ -195,6 +198,7 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
             <ZimosMark size={28} />
           </span>
         </ViewLink>
+        {fold}
       </div>
 
       <nav aria-label={t.navLabel} className="mt-1 flex min-h-0 flex-1 flex-col">
@@ -231,11 +235,10 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
             );
           })}
         </div>
-        {foot.length > 0 && (
-          <div data-slot="menu-foot" className="zimos-menu-foot flex shrink-0 flex-col gap-0.5 border-t border-line p-2.5">
-            {foot.map(row)}
-          </div>
-        )}
+        <div data-slot="menu-foot" className="zimos-menu-foot flex shrink-0 flex-col gap-0.5 border-t border-line p-2.5">
+          {foot.map(row)}
+          <SidebarLook />
+        </div>
       </nav>
     </>
   );
