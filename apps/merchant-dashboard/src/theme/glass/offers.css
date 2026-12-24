@@ -12,26 +12,24 @@
    gift card (.zimos-gift-art — the store's colour as a gradient, with a sheen).
 
    Hooks: .zimos-hub-tabs / .zimos-hub-tab (the three tabs), .zimos-offer-tool with
-   .zimos-offer-tile, .zimos-offer-state, .zimos-offer-stat (a tool card), .zimos-offer-group
+   .zimos-offer-state, .zimos-offer-stat (a tool card), .zimos-offer-group
    (a group heading), .zimos-offers-table / .zimos-offers-row (the two tables),
    .zimos-offer-copy (the copy button of a phone card), .zimos-offer-action (the pills in a
    discount's sheet), .zimos-offer-results (its results panel), .zimos-offer-paper with
    .zimos-offer-code and .zimos-offer-thumb (a preview), .zimos-gift-art, .zimos-gift-chip
    and .zimos-gift-meter (gift cards). */
 :root:not([data-glass="off"]) {
-  /* The tile behind a tool's glyph: the store's colour as a soft gradient over the pane. */
-  --offer-tile-from: color-mix(in srgb, var(--color-primary) 20%, var(--lg-control-lit));
-  --offer-tile-to: color-mix(in srgb, var(--color-primary) 8%, var(--lg-control-lit));
-  --offer-tile-rim: inset 0 1px 0 0 rgb(255 255 255 / 0.8), inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 16%, transparent);
+  /* The square of a preview's picture: the store's colour as a soft gradient over the pane. */
+  --offer-thumb-from: color-mix(in srgb, var(--color-primary) 20%, var(--lg-control-lit));
+  --offer-thumb-to: color-mix(in srgb, var(--color-primary) 8%, var(--lg-control-lit));
   /* A quiet brand tint: the code chip of a preview. */
   --offer-tint: color-mix(in srgb, var(--color-primary) 12%, var(--color-paper-raised));
   /* The light that crosses a gift card. */
   --gift-sheen: linear-gradient(118deg, transparent 30%, rgb(255 255 255 / 0.3) 46%, rgb(255 255 255 / 0.06) 56%, transparent 70%);
 
   &.dark {
-    --offer-tile-from: color-mix(in srgb, var(--color-primary) 30%, var(--lg-control-lit));
-    --offer-tile-to: color-mix(in srgb, var(--color-primary) 12%, var(--lg-control-lit));
-    --offer-tile-rim: inset 0 1px 0 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 26%, transparent);
+    --offer-thumb-from: color-mix(in srgb, var(--color-primary) 30%, var(--lg-control-lit));
+    --offer-thumb-to: color-mix(in srgb, var(--color-primary) 12%, var(--lg-control-lit));
     --offer-tint: color-mix(in srgb, var(--color-primary) 22%, var(--color-paper-raised));
     --gift-sheen: linear-gradient(118deg, transparent 30%, rgb(255 255 255 / 0.2) 46%, rgb(255 255 255 / 0.04) 56%, transparent 70%);
   }
@@ -107,19 +105,6 @@
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
   }
 
-  /* The tile: the glyph in two tones on a soft gradient of the store's colour, lit along the top. */
-  .zimos-offer-tile {
-    background-color: var(--offer-tile-to);
-    background-image: linear-gradient(145deg, var(--offer-tile-from) 0%, var(--offer-tile-to) 100%);
-    color: var(--lg-text-primary);
-    box-shadow: var(--offer-tile-rim);
-  }
-  @media (hover: hover) {
-    .zimos-offer-tool:hover .zimos-offer-tile {
-      background-image: linear-gradient(145deg, color-mix(in srgb, var(--color-primary) 30%, var(--lg-control-lit)) 0%, var(--offer-tile-to) 100%);
-    }
-  }
-
   /* ---------------------------------------------------------------- *
    * Rows of the two tables (discounts, gift cards). The sheet is the
    * pane (liquid-glass.css makes the raised box that holds a table one
@@ -191,7 +176,7 @@
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 22%, transparent);
   }
   .zimos-offer-thumb {
-    background-image: linear-gradient(145deg, var(--offer-tile-from) 0%, var(--offer-tile-to) 100%);
+    background-image: linear-gradient(145deg, var(--offer-thumb-from) 0%, var(--offer-thumb-to) 100%);
     color: var(--lg-text-primary);
   }
 
@@ -229,7 +214,6 @@
   @media (forced-colors: active) {
     .zimos-hub-tabs,
     .zimos-offer-tool,
-    .zimos-offer-tile,
     .zimos-offer-paper,
     .zimos-offer-code,
     .zimos-offer-thumb,
