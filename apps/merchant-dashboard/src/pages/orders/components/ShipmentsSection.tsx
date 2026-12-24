@@ -1133,12 +1133,15 @@ function CreateShipmentForm({
       <h3 className="text-sm font-medium text-ink">{t.newShipment}</h3>
       <ShipmentDraftNote order={order} onDiscarded={onCreated} />
 
-      <MethodPicker
-        legend={t.method}
-        value={method}
-        onChange={chooseMethod}
-        options={[...courierOptions, { value: MANUAL, label: t.methodManual, hint: t.methodManualHint }]}
-      />
+      {/* Booking by hand is the only way with no courier connected: nothing to choose, only where to connect one. */}
+      {connected.length > 0 && (
+        <MethodPicker
+          legend={t.method}
+          value={method}
+          onChange={chooseMethod}
+          options={[...courierOptions, { value: MANUAL, label: t.methodManual, hint: t.methodManualHint }]}
+        />
+      )}
       {connected.length === 0 && (
         <p className="text-xs text-ink-soft">
           {carriersConfigured && carriers.length > 0

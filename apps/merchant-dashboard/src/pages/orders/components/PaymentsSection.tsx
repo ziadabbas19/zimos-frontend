@@ -557,12 +557,14 @@ function RefundDialog({
           <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onClose}>
             {common.cancel}
           </Button>
-          <Button type="submit" className="min-h-11" disabled={busy || !valid || Boolean(dashboardGateway)}>
+          <Button type="submit" className="min-h-11" disabled={busy || Boolean(dashboardGateway)}>
             {dashboardGateway
               ? fmt(t.refundInDashboardButton, { gateway: dashboardGateway })
               : busy
                 ? t.refunding
-                : fmt(t.confirmRefund, { amount: valid ? money(minor) : "" })}
+                : valid
+                  ? fmt(t.confirmRefund, { amount: money(minor) })
+                  : t.refundTitle}
           </Button>
         </div>
       </form>

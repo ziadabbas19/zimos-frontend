@@ -168,85 +168,92 @@ export function ConfirmationPanel({ order, onChanged }: { order: Order; onChange
   return (
     <Card className="space-y-3 p-5">
       <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
-      <div className="space-y-1 text-sm text-ink-soft">
-        <p className="text-ink">{t.needsConfirmation}</p>
-        {task && task.attemptCount > 0 && (
-          <p>{task.attemptCount === 1 ? t.attemptsOne : fmt(t.attemptsOther, { n: task.attemptCount })}</p>
-        )}
-        {task?.nextRetryAt && task.status === "queued" && (
-          <p>{fmt(t.callback, { time: formatDateTime(task.nextRetryAt) })}</p>
-        )}
-        {assignee && (
-          <p className={assignedToOther ? "font-medium text-accent-dark" : undefined}>
-            {assignee.id === user?.id
-              ? t.assignedToYou
-              : assignedToOther
-                ? fmt(t.assignedToOther, { name: assignee.fullName })
-                : fmt(t.assignedTo, { name: assignee.fullName })}
-          </p>
-        )}
-        {waiting && (
-          <p role="status" className="font-medium text-accent-dark">
-            {waitingMinutes > 0
-              ? fmt(t.waiting, { n: waitingMinutes, time: formatDateTime(task?.availableAt as string) })
-              : t.waitingSoon}
-          </p>
-        )}
-        {heldByOther && (
-          <p className="font-medium text-accent-dark">
-            {fmt(t.heldBy, { name: task?.lockedBy?.fullName ?? t.someone, n: heldMinutes })}
-          </p>
-        )}
-      </div>
+      {/* What is known on one side and what to do on the other: one glance on a wide screen, one under the other on the phone. */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+        <div className="min-w-0 flex-1 space-y-3">
+          <div className="space-y-1 text-sm text-ink-soft">
+            <p className="text-ink">{t.needsConfirmation}</p>
+            {task && task.attemptCount > 0 && (
+              <p>{task.attemptCount === 1 ? t.attemptsOne : fmt(t.attemptsOther, { n: task.attemptCount })}</p>
+            )}
+            {task?.nextRetryAt && task.status === "queued" && (
+              <p>{fmt(t.callback, { time: formatDateTime(task.nextRetryAt) })}</p>
+            )}
+            {assignee && (
+              <p className={assignedToOther ? "font-medium text-accent-dark" : undefined}>
+                {assignee.id === user?.id
+                  ? t.assignedToYou
+                  : assignedToOther
+                    ? fmt(t.assignedToOther, { name: assignee.fullName })
+                    : fmt(t.assignedTo, { name: assignee.fullName })}
+              </p>
+            )}
+            {waiting && (
+              <p role="status" className="font-medium text-accent-dark">
+                {waitingMinutes > 0
+                  ? fmt(t.waiting, { n: waitingMinutes, time: formatDateTime(task?.availableAt as string) })
+                  : t.waitingSoon}
+              </p>
+            )}
+            {heldByOther && (
+              <p className="font-medium text-accent-dark">
+                {fmt(t.heldBy, { name: task?.lockedBy?.fullName ?? t.someone, n: heldMinutes })}
+              </p>
+            )}
+          </div>
 
-      {order.items.some((item) => item.customizations && item.customizations.length > 0) && (
-        <section aria-label={t.customerDetails} className="space-y-2">
-          <h3 className="text-sm font-medium text-ink">{t.customerDetails}</h3>
-          {order.items
-            .filter((item) => item.customizations && item.customizations.length > 0)
-            .map((item) => (
-              <div key={item.id} className="space-y-1">
-                <p className="text-xs font-medium text-ink-soft">{item.productNameSnapshot}</p>
-                <CustomizationList customizations={item.customizations} compact currency={order.currency} />
-              </div>
-            ))}
-        </section>
-      )}
+          {order.items.some((item) => item.customizations && item.customizations.length > 0) && (
+            <section aria-label={t.customerDetails} className="space-y-2">
+              <h3 className="text-sm font-medium text-ink">{t.customerDetails}</h3>
+              {order.items
+                .filter((item) => item.customizations && item.customizations.length > 0)
+                .map((item) => (
+                  <div key={item.id} className="space-y-1">
+                    <p className="text-xs font-medium text-ink-soft">{item.productNameSnapshot}</p>
+                    <CustomizationList customizations={item.customizations} compact currency={order.currency} />
+                  </div>
+                ))}
+            </section>
+          )}
 
-      {/* Locked: no call, no message, no confirmation until the store renews or tops up. */}
-      {locked && <LockedOrderNotice order={order} />}
-
-      {canConfirm && !heldByOther && !assignedToOther && !waiting && !locked && (
-        <div className="space-y-3">
-          <WhatsAppButton order={order} onOpen={() => setChannel("whatsapp")} />
-          <ChannelPicker value={channel} onChange={setChannel} disabled={busy} />
+          {/* Locked: no call, no message, no confirmation until the store renews or tops up. */}
+          {locked && <LockedOrderNotice order={order} />}
+          <p className="text-xs text-ink-soft">{t.rejectHint}</p>
         </div>
-      )}
 
-      {error && <Alert variant="danger">{error}</Alert>}
+        <div className="space-y-3 lg:max-w-md">
+          {canConfirm && !heldByOther && !assignedToOther && !waiting && !locked && (
+            <div className="flex flex-wrap items-end gap-3">
+              <ChannelPicker value={channel} onChange={setChannel} disabled={busy} />
+              <WhatsAppButton order={order} onOpen={() => setChannel("whatsapp")} />
+            </div>
+          )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        {canConfirm && (
-          <Button
-            onClick={confirm}
-            disabled={busy || heldByOther || assignedToOther || waiting || locked}
-            title={locked ? confirmBlocked : undefined}
-            aria-describedby={locked ? `confirm-blocked-${order.id}` : undefined}
-            className="min-h-11"
-          >
-            {busy ? t.confirming : t.confirm}
-          </Button>
-        )}
-        {canConfirm && locked && (
-          <span id={`confirm-blocked-${order.id}`} className="text-xs font-medium text-danger">
-            {confirmBlocked}
-          </span>
-        )}
-        <Link to="/confirmation-queue" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
-          {t.openQueue}
-        </Link>
+          {error && <Alert variant="danger">{error}</Alert>}
+
+          <div className="flex flex-wrap items-center gap-3">
+            {canConfirm && (
+              <Button
+                onClick={confirm}
+                disabled={busy || heldByOther || assignedToOther || waiting || locked}
+                title={locked ? confirmBlocked : undefined}
+                aria-describedby={locked ? `confirm-blocked-${order.id}` : undefined}
+                className="min-h-11"
+              >
+                {busy ? t.confirming : t.confirm}
+              </Button>
+            )}
+            {canConfirm && locked && (
+              <span id={`confirm-blocked-${order.id}`} className="text-xs font-medium text-danger">
+                {confirmBlocked}
+              </span>
+            )}
+            <Link to="/confirmation-queue" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
+              {t.openQueue}
+            </Link>
+          </div>
+        </div>
       </div>
-      <p className="text-xs text-ink-soft">{t.rejectHint}</p>
 
       {attempts.length > 0 && (
         <details className="rounded-[0.5rem] border border-line px-4 py-2 text-sm">

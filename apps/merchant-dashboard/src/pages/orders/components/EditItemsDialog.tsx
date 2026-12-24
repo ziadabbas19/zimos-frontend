@@ -23,6 +23,8 @@ const STRINGS = {
     button: "Edit items",
     title: "Edit the items of {number}",
     description: "Lines already on the order keep the price they were sold at. Nothing changes until you save.",
+    variant: "Variant",
+    offer: "Offer",
     quantity: "Quantity of {name}",
     remove: "Remove {name}",
     addProduct: "Add a product",
@@ -48,6 +50,8 @@ const STRINGS = {
     button: "تعديل المنتجات",
     title: "تعديل منتجات {number}",
     description: "المنتجات الموجودة في الطلب تحتفظ بالسعر الذي بيعت به. لا يتغير شيء حتى تحفظ.",
+    variant: "النوع",
+    offer: "العرض",
     quantity: "كمية {name}",
     remove: "حذف {name}",
     addProduct: "إضافة منتج",
@@ -323,7 +327,7 @@ function EditItemsDialog({ order, onClose, onSaved }: { order: Order; onClose: (
 
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium text-ink">{t.addProduct}</legend>
-          <div className="grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_auto]">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:[&>*:not(button)]:min-w-40 sm:[&>*:not(button)]:flex-1">
             <Select value={productId} onChange={(e) => setProductId(e.target.value)} className="h-11" aria-label={t.addProduct}>
               <option value="">{t.chooseProduct}</option>
               {(products.data ?? []).map((p) => (
@@ -332,26 +336,31 @@ function EditItemsDialog({ order, onClose, onSaved }: { order: Order; onClose: (
                 </option>
               ))}
             </Select>
-            <Select value={variantId} disabled={!product} onChange={(e) => setVariantId(e.target.value)} className="h-11">
-              {variants.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {variantLabel(v)} — {formatMoney(v.priceAmount, v.currency)}
-                </option>
-              ))}
-            </Select>
-            <Select
-              value={offerId}
-              disabled={!product || offers.length === 0}
-              onChange={(e) => setOfferId(e.target.value)}
-              className="h-11"
-            >
-              <option value="">{t.noOffer}</option>
-              {offers.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </Select>
+            {/* Only when there is something to choose. */}
+            {variants.length > 1 && (
+              <Select value={variantId} aria-label={t.variant} onChange={(e) => setVariantId(e.target.value)} className="h-11">
+                {variants.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {variantLabel(v)} — {formatMoney(v.priceAmount, v.currency)}
+                  </option>
+                ))}
+              </Select>
+            )}
+            {offers.length > 0 && (
+              <Select
+                value={offerId}
+                aria-label={t.offer}
+                onChange={(e) => setOfferId(e.target.value)}
+                className="h-11"
+              >
+                <option value="">{t.noOffer}</option>
+                {offers.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </Select>
+            )}
             <Button type="button" variant="outline" className="min-h-11" disabled={!variantId} onClick={addLine}>
               {t.add}
             </Button>
