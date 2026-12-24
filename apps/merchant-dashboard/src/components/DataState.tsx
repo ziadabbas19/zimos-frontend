@@ -4,6 +4,7 @@ import { Alert, Button, SkeletonBar, cn, ZLoader } from "@store-builder/ui";
 import { isPermissionError } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useCommon, useT, type Messages } from "@/i18n/LocaleContext";
+import { EmptyState } from "./EmptyState";
 import { PlanFeatureNotice } from "./PlanFeatureNotice";
 
 const STRINGS = {
@@ -27,6 +28,8 @@ interface DataStateProps {
   /** True when there's nothing to show and no error. */
   empty?: boolean;
   emptyMessage?: string;
+  /** What the page lists, as an icon: the empty message is then drawn like every other empty page. */
+  emptyIcon?: ReactNode;
   onRetry?: () => void;
   /** Shown while loading in place of the Z loader: placeholders in the shape of the content. */
   skeleton?: ReactNode;
@@ -150,6 +153,7 @@ export function DataState({
   error,
   empty,
   emptyMessage,
+  emptyIcon,
   onRetry,
   skeleton,
   children,
@@ -193,6 +197,8 @@ export function DataState({
       </Alert>
     );
   }
+
+  if (empty && emptyIcon) return <EmptyState icon={emptyIcon} title={emptyMessage ?? t.empty} />;
 
   if (empty) {
     return (

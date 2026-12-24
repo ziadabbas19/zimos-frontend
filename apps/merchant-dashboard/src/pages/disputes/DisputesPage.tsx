@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import { paymentDisputesList, type PaymentDispute, type PaymentDisputeStatus } from "@store-builder/api-client";
-import { IconSearch } from "@/components/icons";
+import { IconScale, IconSearch } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useCursorList } from "@/lib/useCursorList";
@@ -110,10 +110,11 @@ export function DisputesPage() {
         }
       />
       <DataState loading={false} error={list.error && list.items.length === 0 ? list.error : null} onRetry={list.reload}>
+        {/* The stages above the card, as on every list; the card's own line keeps the period. */}
+        <ChipRow className="mb-4" items={chips} value={filter} onChange={setFilter} label={t.filterLabel} />
         <ListSheet
           tools={
           <div className="flex flex-wrap items-center gap-3">
-            <ChipRow items={chips} value={filter} onChange={setFilter} label={t.filterLabel} />
             <label className="flex items-center gap-2 text-sm text-ink-soft">
               <span>{t.openedLabel}</span>
               <Select value={opened} onChange={(e) => setOpened(e.target.value as Opened)} className="h-11 w-auto">
@@ -160,7 +161,7 @@ export function DisputesPage() {
                   }
                 />
               ) : (
-                <EmptyState title={t.emptyTitle} description={t.emptyHint} />
+                <EmptyState icon={<IconScale aria-hidden />} title={t.emptyTitle} description={t.emptyHint} />
               )
             }
           />

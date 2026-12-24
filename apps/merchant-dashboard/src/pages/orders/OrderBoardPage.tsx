@@ -782,27 +782,28 @@ function BoardColumn({
                           </span>
                         }
                         meta={
-                          // The number and the age never give way; the place takes what is left beside the button.
-                          <span className="flex min-w-0 items-center gap-1.5">
+                          // The number has a line of its own: beside a store's long numbers the place and the age were cut.
+                          <span className="flex min-w-0 flex-col items-start">
                             <ViewLink
                               to={view.to}
                               draggable={false}
                               aria-label={fmt(t.openOrder, { number: order.orderNumber })}
                               onClick={() => markViewSource(orderRowElement(order.id))}
-                              className="shrink-0 rounded-sm font-medium text-ink tabular-nums hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                              className="max-w-full truncate rounded-sm font-medium text-ink tabular-nums hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                             >
                               <bdi dir="ltr">{order.orderNumber}</bdi>
                             </ViewLink>
-                            {view.place && (
-                              <>
-                                <span aria-hidden>·</span>
-                                <span className="min-w-0 truncate">{view.place}</span>
-                              </>
-                            )}
-                            <span aria-hidden>·</span>
-                            <time dateTime={order.createdAt} title={formatDateTime(order.createdAt)} className="shrink-0">
-                              {formatRelative(order.createdAt, now, getIntlLocale())}
-                            </time>
+                            <span className="flex max-w-full items-center gap-1.5">
+                              {view.place && (
+                                <>
+                                  <span className="min-w-0 truncate">{view.place}</span>
+                                  <span aria-hidden>·</span>
+                                </>
+                              )}
+                              <time dateTime={order.createdAt} title={formatDateTime(order.createdAt)} className="shrink-0">
+                                {formatRelative(order.createdAt, now, getIntlLocale())}
+                              </time>
+                            </span>
                           </span>
                         }
                         // The one action of a card on a board: move it.

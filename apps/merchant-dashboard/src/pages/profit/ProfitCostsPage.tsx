@@ -324,9 +324,9 @@ function ProductsList({
 
   return (
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3 pt-2">
-      <div className="px-1">
+      <div>
         <div className="flex items-center gap-1.5">
-          <h2 id={headingId} className="text-[15px] leading-6 font-semibold text-ink">
+          <h2 id={headingId} className="text-base font-semibold text-ink">
             {t.productsTitle}
           </h2>
           <HelpMark>{t.productsDesc}</HelpMark>

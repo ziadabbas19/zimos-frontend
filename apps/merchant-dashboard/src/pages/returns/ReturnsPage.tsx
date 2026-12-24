@@ -22,6 +22,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { ListSkeleton } from "@/components/list";
 import { FilterTabs, type FilterTab } from "@/components/FilterTabs";
+import { IconReturns } from "@/components/icons";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { ViewOrderButton } from "@/components/ViewOrderButton";
@@ -270,6 +271,7 @@ export function ReturnsPage() {
         error={list.error}
         empty={returns.length === 0}
         emptyMessage={emptyMessage}
+        emptyIcon={<IconReturns aria-hidden />}
         onRetry={() => list.refresh()}
       >
         <div className="grid items-start gap-3 xl:grid-cols-2">

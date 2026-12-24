@@ -247,7 +247,12 @@ export function CoursesPage() {
             icon={<IconGraduationCap className="size-6" aria-hidden />}
             title={t.emptyTitle}
             description={t.emptyDescription}
-            action={<Button onClick={() => setCreating(true)}>{t.add}</Button>}
+            action={
+              <Button onClick={() => setCreating(true)}>
+                <IconPlus className="size-4" aria-hidden />
+                {t.add}
+              </Button>
+            }
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">

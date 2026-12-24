@@ -206,6 +206,7 @@ export function QueueList({
         error={list.items.length === 0 ? list.error : null}
         empty={list.items.length === 0}
         emptyMessage={emptyMessage}
+        emptyIcon={<IconCelebrate aria-hidden />}
         onRetry={list.reload}
         skeleton={<ListSkeleton variant="card" rows={4} />}
       >
