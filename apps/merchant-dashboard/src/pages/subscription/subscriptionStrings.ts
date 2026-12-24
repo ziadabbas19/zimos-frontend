@@ -147,7 +147,7 @@ export const SUBSCRIPTION_STRINGS = {
     cycleYearly: "سنوي",
     code: "كود خصم أو قسيمة",
     // Latin only: it sits in a left-to-right code field.
-    codePlaceholder: "CAIRO10",
+    codePlaceholder: "مثال: CAIRO10",
     check: "تحقق",
     checking: "جارٍ التحقق…",
     withCode: "مع {code}: {price}",

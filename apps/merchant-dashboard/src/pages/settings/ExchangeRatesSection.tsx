@@ -203,17 +203,20 @@ export function ExchangeRatesSection() {
 
               {(editing || choices.length > 0) && (
                 <form onSubmit={save} className="grid items-start gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
-                  <Field label={t.currency}>
-                    {({ id, ...aria }) => (
-                      <Select id={id} {...aria} value={picked} disabled={Boolean(editing)} onChange={(event) => setCurrency(event.target.value)} className="pointer-coarse:h-11">
-                        {(editing ? [editing] : choices).map((code) => (
-                          <option key={code} value={code}>
-                            {code} · {nameOf(code)}
-                          </option>
-                        ))}
-                      </Select>
-                    )}
-                  </Field>
+                  {/* Editing one rate: its row was pressed, and the label below names the currency. */}
+                  {!editing && (
+                    <Field label={t.currency}>
+                      {({ id, ...aria }) => (
+                        <Select id={id} {...aria} value={picked} onChange={(event) => setCurrency(event.target.value)} className="pointer-coarse:h-11">
+                          {choices.map((code) => (
+                            <option key={code} value={code}>
+                              {code} · {nameOf(code)}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
+                    </Field>
+                  )}
                   <TextField
                     label={fmt(t.rate, { currency: picked, base: data.base })}
                     value={rate}

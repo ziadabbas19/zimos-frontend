@@ -210,7 +210,8 @@ function SettingsForm({
           <Select id={id} {...aria} value={carrier} onChange={(e) => setCarrier(e.target.value)}>
             <option value="">{t.carrierNone}</option>
             <option value="manual">{t.carrierManual}</option>
-            {carriers.map((c) => (
+            {/* Only what can book: a courier that is not connected would be passed over in silence. */}
+            {carriers.filter((c) => c.connected || c.code === settings.defaultCarrierCode).map((c) => (
               <option key={c.code} value={c.code}>
                 {c.connected ? c.name : fmt(t.carrierNotConnected, { name: c.name })}
               </option>

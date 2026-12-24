@@ -33,7 +33,9 @@ const planRefusal = () =>
   });
 
 async function fillRequired(user: ReturnType<typeof renderWithProviders>["user"]) {
-  await user.type(await screen.findByLabelText(/Phone number ID/), "1122334455");
+  const number = await screen.findByLabelText(/Phone number ID/);
+  await user.clear(number);
+  await user.type(number, "1122334455");
   await user.type(screen.getByLabelText(/Permanent access token/), "EAAG-test-access-token-1234567890");
 }
 
@@ -45,11 +47,13 @@ describe("WhatsappSection: the App Secret", () => {
 
     await fillRequired(user);
     const connect = screen.getByRole("button", { name: "Connect" });
-    expect(connect).toBeDisabled();
     expect(screen.getByText(/without it no customer reply or Confirm \/ Cancel tap reaches you/)).toBeInTheDocument();
+    // Pressed without it, it says what is missing and sends nothing.
+    await user.click(connect);
+    expect(screen.getByLabelText(/^App Secret/)).toHaveAttribute("aria-invalid", "true");
+    expect(api.connectWhatsapp).not.toHaveBeenCalled();
 
     await user.type(screen.getByLabelText(/^App Secret/), "meta-app-secret-for-tests");
-    expect(connect).toBeEnabled();
     await user.click(connect);
     expect(api.connectWhatsapp).toHaveBeenCalledWith("ws_1", {
       phoneNumberId: "1122334455",
@@ -80,7 +84,8 @@ describe("WhatsappSection: the App Secret", () => {
 
     await fillRequired(user);
     // None saved: still required.
-    expect(screen.getByRole("button", { name: "Connect" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Connect" }));
+    expect(api.connectWhatsapp).not.toHaveBeenCalled();
   });
 
   it("lets a reconnect keep the saved one", async () => {
@@ -90,7 +95,9 @@ describe("WhatsappSection: the App Secret", () => {
 
     expect(screen.queryByText("Add your App Secret")).not.toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: "Reconnect" }));
-    await fillRequired(user);
+    // The connected number is there already; only the token, which is never sent back, is asked for.
+    expect(await screen.findByLabelText(/Phone number ID/)).toHaveValue("1122334455");
+    await user.type(screen.getByLabelText(/Permanent access token/), "EAAG-test-access-token-1234567890");
     expect(screen.getByText("Leave it empty to keep the saved App Secret.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Connect" }));
     expect(api.connectWhatsapp).toHaveBeenCalledWith("ws_1", { phoneNumberId: "1122334455", accessToken: "EAAG-test-access-token-1234567890" });

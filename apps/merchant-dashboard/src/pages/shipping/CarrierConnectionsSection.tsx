@@ -65,6 +65,8 @@ const STRINGS = {
     fullAccessTitle: "Use a key with Full Access",
     fullAccess:
       "A Read/Write key can book deliveries but can't cancel them, so cancelling an order that has a {name} delivery would fail. We can't see a key's access level, so check it in {name}'s dashboard before you paste it.",
+    keyMissing: "Fill this in.",
+    keyTooShort: "Too short: this key has at least {n} characters.",
     verify: "Check key and continue",
     verifying: "Checking with {name}…",
     settingsStepTitle: "Pickup and labels",
@@ -160,6 +162,8 @@ const STRINGS = {
     fullAccessTitle: "استخدم مفتاحًا بصلاحية Full Access",
     fullAccess:
       "المفتاح بصلاحية Read/Write يستطيع حجز الشحنات لكنه لا يستطيع إلغاءها، لذلك سيفشل إلغاء أي طلب له شحنة مع {name}. لا يمكننا معرفة صلاحية المفتاح، فتأكد منها في لوحة تحكم {name} قبل لصقه.",
+    keyMissing: "املأ هذه الخانة.",
+    keyTooShort: "قصير: هذا المفتاح لا يقل عن {n} أحرف.",
     verify: "تحقق من المفتاح وتابع",
     verifying: "جارٍ التحقق مع {name}…",
     settingsStepTitle: "الاستلام والبوالص",
@@ -469,7 +473,16 @@ function CarrierCard({
 
   async function submitKey(e: FormEvent) {
     e.preventDefault();
-    if (!credentialsReady) return;
+    if (!credentialsReady) {
+      setCredentialErrors(
+        Object.fromEntries(
+          credentialFields
+            .filter((f) => typed[f.key].length < (f.secret ? guide.minSecretLength : 1))
+            .map((f) => [f.key, typed[f.key] ? fmt(t.keyTooShort, { n: guide.minSecretLength }) : t.keyMissing])
+        )
+      );
+      return;
+    }
     setBusy("verify");
     setError(null);
     setCredentialErrors({});
@@ -752,7 +765,7 @@ function CarrierCard({
       )}
 
       {canManage && mode === "key" && (
-        <form onSubmit={submitKey} className="mt-4 space-y-4 border-t border-line pt-4">
+        <form onSubmit={submitKey} noValidate className="mt-4 space-y-4 border-t border-line pt-4">
           <StepHeading step={connection || !hasSettings ? null : 1} title={t.keyStepTitle} />
           {guide.fullAccessNotice && <FullAccessNotice name={name} />}
           <CredentialFields
@@ -776,7 +789,7 @@ function CarrierCard({
             <Button type="button" variant="outline" className="min-h-11" disabled={busy !== null} onClick={cancelEditing}>
               {common.cancel}
             </Button>
-            <Button type="submit" className="min-h-11" disabled={busy !== null || !credentialsReady}>
+            <Button type="submit" className="min-h-11" disabled={busy !== null}>
               {busy === "verify" ? fmt(t.verifying, { name }) : t.verify}
             </Button>
           </div>

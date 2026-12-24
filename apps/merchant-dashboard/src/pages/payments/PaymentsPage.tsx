@@ -70,6 +70,9 @@ const STRINGS = {
     credentialsHint: "Stored encrypted and never shown again.",
     methodsTitle: "Payment methods",
     methodsHint: "Enter the integration ID for each method you want to offer.",
+    keyMissing: "Fill this in.",
+    idNumbersOnly: "Numbers only.",
+    idMissing: "Add at least one integration ID.",
     submitConnect: "Check keys and connect",
     checking: "Checking with {name}…",
     replaceKeys: "Replace keys",
@@ -138,6 +141,9 @@ const STRINGS = {
     credentialsHint: "تُحفظ مشفّرة ولا تظهر مرة أخرى.",
     methodsTitle: "طرق الدفع",
     methodsHint: "أدخل رقم التكامل لكل طريقة تريد تقديمها.",
+    keyMissing: "املأ هذه الخانة.",
+    idNumbersOnly: "أرقام فقط.",
+    idMissing: "أضف رقم تكامل واحدًا على الأقل.",
     submitConnect: "تحقق من المفاتيح واربط",
     checking: "جارٍ التحقق مع {name}…",
     replaceKeys: "تغيير المفاتيح",
@@ -294,6 +300,7 @@ function GatewayCard({
   const [ids, setIds] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tried, setTried] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
   const [openingPreview, setOpeningPreview] = useState(false);
 
@@ -306,6 +313,7 @@ function GatewayCard({
   }
 
   function openForm(next: CardMode) {
+    setTried(false);
     setError(null);
     setIds(savedIds());
     setMode(next);
@@ -329,6 +337,8 @@ function GatewayCard({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    setTried(true);
+    if (noId || Object.keys(problems).length > 0) return;
     setBusy(true);
     setError(null);
     const wasConnected = Boolean(connection);
@@ -397,9 +407,14 @@ function GatewayCard({
     }
   }
 
-  const credentialsComplete = gateway.credentialFields.every((f) => (credentials[f.key] ?? "").trim().length > 0);
-  const anyId = gateway.settingFields.some((f) => /^\d+$/.test((ids[f.key] ?? "").trim()));
-  const idsValid = gateway.settingFields.every((f) => !(ids[f.key] ?? "").trim() || /^\d+$/.test(ids[f.key].trim()));
+  // What the form still needs, box by box; shown once it was sent.
+  const idOf = (key: string) => (ids[key] ?? "").trim();
+  const noId = !fromAccount && gateway.settingFields.length > 0 && gateway.settingFields.every((f) => !idOf(f.key));
+  const problems: Record<string, string> = {
+    ...(mode === "connect" ? Object.fromEntries(gateway.credentialFields.filter((f) => !(credentials[f.key] ?? "").trim()).map((f) => [f.key, t.keyMissing])) : {}),
+    ...(fromAccount ? {} : Object.fromEntries(gateway.settingFields.filter((f) => idOf(f.key) && !/^\d+$/.test(idOf(f.key))).map((f) => [f.key, t.idNumbersOnly]))),
+  };
+  const shown = (key: string) => (tried ? problems[key] : undefined);
 
   return (
     <div className="rounded-[var(--radius-card)] border border-line p-5">
@@ -523,7 +538,7 @@ function GatewayCard({
       )}
 
       {canManage && (mode === "connect" || mode === "ids") && (
-        <form onSubmit={submit} className="mt-4 space-y-5 border-t border-line pt-4">
+        <form onSubmit={submit} noValidate className="mt-4 space-y-5 border-t border-line pt-4">
           {mode === "connect" && (
             <fieldset className="space-y-3">
               <legend className="text-sm font-medium text-ink">{t.credentialsTitle}</legend>
@@ -537,6 +552,7 @@ function GatewayCard({
                   value={credentials[field.key] ?? ""}
                   onChange={(v) => setCredentials((c) => ({ ...c, [field.key]: v }))}
                   disabled={busy}
+                  error={shown(field.key)}
                 />
               ))}
             </fieldset>
@@ -554,9 +570,11 @@ function GatewayCard({
                     value={ids[field.key] ?? ""}
                     onChange={(v) => setIds((c) => ({ ...c, [field.key]: v }))}
                     disabled={busy}
+                    error={shown(field.key)}
                   />
                 ))}
               </div>
+              {tried && noId && <p className="text-xs font-medium text-danger">{t.idMissing}</p>}
             </fieldset>
           )}
           <div className="flex flex-wrap justify-end gap-2">
@@ -572,7 +590,7 @@ function GatewayCard({
             <Button
               type="submit"
               className="min-h-11"
-              disabled={busy || (!fromAccount && (!anyId || !idsValid)) || (mode === "connect" && !credentialsComplete)}
+              disabled={busy}
             >
               {busy ? fmt(t.checking, { name }) : mode === "connect" ? t.submitConnect : t.saveIds}
             </Button>
@@ -660,6 +678,7 @@ function TextInput({
   type = "text",
   placeholder,
   inputMode,
+  error,
 }: {
   label: string;
   value: string;
@@ -668,6 +687,7 @@ function TextInput({
   type?: "text" | "password";
   placeholder?: string;
   inputMode?: "numeric";
+  error?: string;
 }) {
   const id = useId();
   return (
@@ -682,10 +702,17 @@ function TextInput({
         inputMode={inputMode}
         placeholder={placeholder}
         value={value}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         className="h-11"
       />
+      {error && (
+        <p id={`${id}-error`} className="text-xs font-medium text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -758,7 +785,8 @@ function MethodList({
                 type="checkbox"
                 className="size-4 accent-primary"
                 checked={m.enabled}
-                disabled={!canManage || busy}
+                // A method whose gateway is not connected cannot be switched on; one left on can be switched off.
+                disabled={!canManage || busy || (!m.available && !m.enabled)}
                 onChange={(e) => {
                   const on = e.target.checked;
                   // One gateway per method: switching this on switches off the
