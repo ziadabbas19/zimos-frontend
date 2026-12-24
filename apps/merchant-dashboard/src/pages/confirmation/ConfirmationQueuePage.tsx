@@ -225,7 +225,7 @@ export function ConfirmationQueuePage() {
   }
 
   return (
-    <div className="max-w-3xl">
+    <div className={stationOn ? "max-w-3xl" : "max-w-6xl"}>
       <QueueHeader description={queueAnswer ?? t.description} view={canSwitch ? view : null} onViewChange={changeView} />
       {/* Calls that can't be confirmed while their orders' customer details are hidden; opened, the list loads them again. */}
       <LockedOrdersBanner

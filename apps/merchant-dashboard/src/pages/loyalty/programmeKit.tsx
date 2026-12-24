@@ -163,7 +163,7 @@ function GroupBones({ rows }: { rows: number }) {
 /** The page while its settings load: the switch, then the groups of rules. `tiles` holds room for stat cards. */
 export function ProgrammeSkeleton({ tiles = 0, groups = [1, 2, 2] }: { tiles?: number; groups?: readonly number[] }) {
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="max-w-5xl space-y-5">
       {tiles > 0 && (
         <div className="grid grid-cols-2 gap-[var(--bento-gap)] lg:grid-cols-3">
           {Array.from({ length: tiles }, (_, index) => (

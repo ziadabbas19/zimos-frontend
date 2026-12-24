@@ -166,7 +166,58 @@ function fromOf(period: Period): string | undefined {
 const readable = (action: string) => {
   const [head, ...rest] = action.split(".");
   const words = (text: string) => text.replace(/_/g, " ");
-  return rest.length ? `${words(head)[0].toUpperCase()}${words(head).slice(1)} · ${words(rest.join(" "))}` : words(action);
+  return rest.length ? `${words(head)[0].toUpperCase()}${words(head).slice(1)} · ${VERBS_EN[rest.join(".")] ?? words(rest.join(" "))}` : words(action);
+};
+
+/** The codes that do not read as English once their underscores are gone. */
+const VERBS_EN: Record<string, string> = {
+  create: "created",
+  update: "edited",
+  delete: "deleted",
+  delete_permanent: "deleted for good",
+  add: "added",
+  remove: "removed",
+  save: "saved",
+  duplicate: "duplicated",
+  import: "imported",
+  export: "exported",
+  upload: "uploaded",
+  publish: "published",
+  unpublish: "unpublished",
+  archive: "archived",
+  unarchive: "taken out of the archive",
+  restore: "restored",
+  reorder: "reordered",
+  settings: "settings edited",
+  settings_update: "settings edited",
+  status_change: "status changed",
+  confirmation_state_change: "confirmation changed",
+  financial_state_change: "payment status changed",
+  fulfillment_state_change: "delivery status changed",
+  items_update: "products edited",
+  meta_update: "details edited",
+  note_add: "note added",
+  note_delete: "note deleted",
+  bulk_create: "created in bulk",
+  bulk_update: "edited in bulk",
+  activate: "switched on",
+  deactivate: "switched off",
+  connect: "connected",
+  disconnect: "disconnected",
+  install: "installed",
+  uninstall: "uninstalled",
+  revoke: "revoked",
+  adjust: "quantity changed",
+  refund: "refunded",
+  reveal_sensitive: "private details shown",
+  address_add: "address added",
+  address_update: "address edited",
+  "step.create": "step added",
+  "step.update": "step edited",
+  "step.delete": "step deleted",
+  "edge.create": "steps linked",
+  "edge.update": "link between steps edited",
+  "edge.delete": "link between steps removed",
 };
 
 /**
@@ -698,8 +749,8 @@ function ActivityRow({ row, what, open, onToggle, t }: { row: ActivityLogEntry; 
   const [beforeWho, betweenWhoAndWhat = "", afterWhat = ""] = t.sentence.split(/\{who\}|\{what\}/);
 
   return (
-    <li className="px-3.5 py-3 sm:px-4">
-      <div className="flex items-start gap-3">
+    <li className="px-3.5 py-3 sm:px-4 md:py-2.5">
+      <div className={cn("flex gap-3", open ? "items-start" : "items-start md:items-center")}>
         <span
           data-slot="activity-avatar"
           aria-hidden
@@ -708,21 +759,21 @@ function ActivityRow({ row, what, open, onToggle, t }: { row: ActivityLogEntry; 
           {row.actor ? who.trim().charAt(0).toUpperCase() : <IconRobot className="size-[1.125rem]" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm leading-6 break-words text-ink">
+          <div className="md:flex md:items-center md:gap-4">
+          <p className="min-w-0 flex-1 text-sm leading-6 break-words text-ink">
             {beforeWho}
             <bdi className="font-semibold">{who}</bdi>
             <span className="text-ink-soft">{betweenWhoAndWhat}</span>
             {what}
             {afterWhat}
           </p>
-          <div className="flex flex-wrap items-center gap-x-1 text-xs leading-5 text-ink-soft">
-            <time dateTime={row.createdAt} title={formatDateTime(row.createdAt)} className="me-1.5 tabular-nums">
+          <div className="flex shrink-0 flex-wrap items-center gap-x-1 text-xs leading-5 text-ink-soft">
+            <time dateTime={row.createdAt} title={formatDateTime(row.createdAt)} className="me-1.5 tabular-nums md:order-last md:ms-2 md:me-0 md:w-16 md:text-end">
               <bdi>{timeOf(row.createdAt)}</bdi>
             </time>
             {/* The address is for an audit at a desk; on a phone it only crowds the line. */}
             {row.ipAddress && (
-              <span className="me-1.5 hidden sm:inline">
-                <span aria-hidden>· </span>
+              <span className="me-1.5 hidden lg:inline">
                 {t.from} <bdi dir="ltr" className="tabular-nums">{row.ipAddress}</bdi>
               </span>
             )}
@@ -751,6 +802,7 @@ function ActivityRow({ row, what, open, onToggle, t }: { row: ActivityLogEntry; 
                 />
               </button>
             )}
+          </div>
           </div>
           {open && (
             <div id={panelId} className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -852,7 +904,7 @@ export function ActivityLogPage() {
   ];
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-6xl">
       <PageHeader
         title={t.title}
         description={t.description}

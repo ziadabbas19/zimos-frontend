@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { Card, cn } from "@store-builder/ui";
 import { dashboardResetHomePanels, dashboardSetHomePanels, type HomeShortcuts, type Order } from "@store-builder/api-client";
 import { IconClose, IconPlus } from "@/components/icons";
@@ -21,6 +21,7 @@ const STRINGS = {
     remove: "Remove {title}",
     add: "Add a table",
     reset: "Default tables",
+    title: "Period in detail",
     viewAll: "View all",
     notAllowed: "This table is no longer available to you.",
   },
@@ -29,6 +30,7 @@ const STRINGS = {
     remove: "إزالة {title}",
     add: "إضافة جدول",
     reset: "الجداول الأساسية",
+    title: "تفاصيل الفترة",
     viewAll: "عرض الكل",
     notAllowed: "هذا الجدول لم يعد متاحًا لك.",
   },
@@ -42,6 +44,15 @@ export function useHomePanelIds(): { ids: string[]; answer: HomeShortcuts | null
 }
 
 const RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+
+/** Tailwind's `lg`: from here the tables stand in two columns. */
+const WIDE = "(min-width: 64rem)";
+const isWide = () => window.matchMedia(WIDE).matches;
+function subscribeWide(onChange: () => void): () => void {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
 
 /**
  * The Home page's tables. The title of each is a menu that turns it into
@@ -57,6 +68,7 @@ export function HomePanels({ period, recent, className }: { period: StorePeriod;
   const errorMessage = useErrorMessage();
   const { ids, answer } = useHomePanelIds();
   // Quick picks answer out of order: only the last one's answer counts.
+  const wide = useSyncExternalStore(subscribeWide, isWide);
   const asked = useRef(0);
 
   const panels = panelsOf(ids);
@@ -80,28 +92,74 @@ export function HomePanels({ period, recent, className }: { period: StorePeriod;
   const arrange = (shortcuts: string[]) =>
     void save({ ...answer!, customized: true, shortcuts }, () => dashboardSetHomePanels(apiClient, workspaceId, shortcuts));
 
+  // Two columns, each as tall as its own tables: a short one beside a long one left half a card empty.
+  const placed = panels.map((panel, index) => ({ panel, index }));
+  const columns = wide ? [placed.filter(({ index }) => index % 2 === 0), placed.filter(({ index }) => index % 2 === 1)] : [placed];
+
   return (
     <div className={className}>
-      <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {panels.map((panel, index) => {
+      <div className="mb-3 flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 data-slot="part-title" className="text-lg font-semibold text-ink">
+          {t.title}
+        </h2>
+        {answer && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {spare.length > 0 && panels.length < answer.max && (
+              <span className="relative inline-flex">
+                <IconPlus aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-primary" />
+                <select
+                  aria-label={t.add}
+                  value=""
+                  onChange={(event) => arrange([...shown, event.target.value])}
+                  className={cn(
+                    "h-9 cursor-pointer appearance-none rounded-lg border border-dashed border-line-strong bg-transparent ps-9 pe-4 text-[13px] font-medium text-primary hover:border-primary pointer-coarse:h-11 [&>option]:bg-paper-raised [&>option]:text-ink",
+                    RING
+                  )}
+                >
+                  <option value="" disabled hidden>
+                    {t.add}
+                  </option>
+                  {spare.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.title[locale]}
+                    </option>
+                  ))}
+                </select>
+              </span>
+            )}
+            {answer.customized && (
+              <button
+                type="button"
+                onClick={() => void save({ ...answer, customized: false, shortcuts: answer.defaults }, () => dashboardResetHomePanels(apiClient, workspaceId))}
+                className={cn("cursor-pointer rounded text-[13px] font-medium text-ink-soft hover:text-ink hover:underline pointer-coarse:py-3", RING)}
+              >
+                {t.reset}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        {columns.map((column, at) => (
+          <ul key={at} className="grid min-w-0 grid-cols-1 gap-4">
+            {column.map(({ panel, index }) => {
           const title = panel.title[locale];
           const Glyph = panel.icon;
           return (
-            // One left over takes the whole row.
-            <li key={panel.id} className="min-w-0 lg:last:odd:col-span-2">
-              <Card data-slot="home-panel" className="board-card h-full min-w-0 gap-0 overflow-hidden p-0">
-                <div className="flex min-w-0 items-center gap-2 py-2.5 ps-4 pe-2">
+            <li key={panel.id} className="min-w-0">
+              <Card data-slot="home-panel" className="board-card min-w-0 gap-0 overflow-hidden p-0">
+                <div className="flex min-w-0 items-center gap-2 py-2.5 ps-4 pe-2 md:ps-5 md:pe-3">
                   <Glyph aria-hidden strokeWidth={1.75} className="size-[18px] shrink-0 text-primary" />
                   {answer ? (
                     <TitleMenu
-                      as="h2"
+                      as="h3"
                       label={fmt(t.pick, { n: index + 1 })}
                       value={panel.id}
                       options={offered.map((option) => ({ value: option.id, label: option.title[locale] }))}
                       onChange={(next) => arrange(withPanel(shown, index, next))}
                     />
                   ) : (
-                    <h2 className="flex min-h-9 min-w-0 items-center truncate text-[15px] font-bold text-ink pointer-coarse:min-h-11">{title}</h2>
+                    <h3 className="flex min-h-9 min-w-0 items-center truncate text-base font-semibold text-ink pointer-coarse:min-h-11">{title}</h3>
                   )}
                   <ViewLink
                     to={panel.to}
@@ -126,44 +184,10 @@ export function HomePanels({ period, recent, className }: { period: StorePeriod;
               </Card>
             </li>
           );
-        })}
-      </ul>
-      {answer && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          {spare.length > 0 && panels.length < answer.max && (
-            <span className="relative inline-flex">
-              <IconPlus aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-primary" />
-              <select
-                aria-label={t.add}
-                value=""
-                onChange={(event) => arrange([...shown, event.target.value])}
-                className={cn(
-                  "h-9 cursor-pointer appearance-none rounded-lg border border-dashed border-line-strong bg-transparent ps-9 pe-4 text-[13px] font-medium text-primary hover:border-primary pointer-coarse:h-11 [&>option]:bg-paper-raised [&>option]:text-ink",
-                  RING
-                )}
-              >
-                <option value="" disabled hidden>
-                  {t.add}
-                </option>
-                {spare.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.title[locale]}
-                  </option>
-                ))}
-              </select>
-            </span>
-          )}
-          {answer.customized && (
-            <button
-              type="button"
-              onClick={() => void save({ ...answer, customized: false, shortcuts: answer.defaults }, () => dashboardResetHomePanels(apiClient, workspaceId))}
-              className={cn("cursor-pointer rounded text-[13px] font-medium text-ink-soft hover:text-ink hover:underline pointer-coarse:py-3", RING)}
-            >
-              {t.reset}
-            </button>
-          )}
-        </div>
-      )}
+            })}
+          </ul>
+        ))}
+      </div>
     </div>
   );
 }

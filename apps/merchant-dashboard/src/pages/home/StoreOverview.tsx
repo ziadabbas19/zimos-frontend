@@ -240,7 +240,7 @@ function Rates({ data }: { data: InsightsOverview }) {
   const t = useT(STRINGS);
   return (
     <Card data-slot="rates" className="board-card h-full min-w-0 gap-0 p-0">
-      <h2 className="border-b border-line px-4 py-3 text-[15px] leading-6 font-bold text-ink">{t.rates}</h2>
+      <h2 className="border-b border-line px-5 py-4 text-base font-semibold text-ink">{t.rates}</h2>
       <ul className="grid flex-1 grid-cols-1 divide-y divide-line sm:max-xl:grid-cols-2 sm:max-xl:divide-y-0">
         {RATES.map(({ key, kind, icon: Glyph, tone, to }) => {
           const { value, previous } = data.metrics[key];
@@ -252,7 +252,7 @@ function Rates({ data }: { data: InsightsOverview }) {
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] leading-5 text-ink-soft">{t[key as "averageOrderValue"]}</span>
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <bdi className="text-lg leading-7 font-semibold tracking-tight text-ink tabular-nums">{show(data, kind, value)}</bdi>
+                  <bdi className="text-xl leading-7 font-semibold tracking-tight rtl:tracking-normal text-ink tabular-nums">{show(data, kind, value)}</bdi>
                   <Change pill percent={changeOf(value, previous)} />
                 </span>
                 {kind === "rate" && (
@@ -263,7 +263,7 @@ function Rates({ data }: { data: InsightsOverview }) {
               </span>
             </>
           );
-          const shape = "flex h-full items-center gap-3 px-4 py-3";
+          const shape = "flex h-full items-center gap-3.5 px-5 py-3";
           return (
             <li key={key}>
               {to ? (

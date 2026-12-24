@@ -196,7 +196,7 @@ function Exploration({ workspaceId, range, metric, by, title }: { workspaceId: s
             />
           ) : (
             <Card className="gap-0 p-4 sm:p-5">
-              <h2 className="mb-4 text-sm font-semibold text-ink">{title}</h2>
+              <h2 className="mb-4 text-base font-semibold text-ink">{title}</h2>
               <RankBars
                 empty={t.empty}
                 currentLabel={label(shown.range)}

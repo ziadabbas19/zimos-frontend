@@ -94,8 +94,7 @@
     background-color: var(--lg-control-lit);
   }
   /* What a tool does: secondary ink one step deeper, so it holds 4.5:1 on the pane. */
-  .zimos-offer-tool .text-ink-soft,
-  .zimos-offer-group {
+  .zimos-offer-tool .text-ink-soft {
     color: var(--lg-ink-soft);
   }
   .zimos-offer-stat {

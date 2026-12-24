@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Card, CardContent } from "@store-builder/ui";
+import { Alert, Button, Card, CardContent, cn } from "@store-builder/ui";
 import {
   isApiErrorCode,
   type CreateProductPayload,
@@ -268,12 +268,91 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
     }
   }
 
+  // Where the product stands and how it ships: under the words of a product being edited, beside them on a new one.
+  const placement = (
+    <>
+      <div className={cn("grid gap-4 sm:grid-cols-2", isCreate && "lg:grid-cols-1")}>
+        <Field label={t.status} error={fieldErrors.status}>
+          {({ id }) => (
+            <Select
+              id={id}
+              value={status}
+              onChange={(e) => setStatus(e.target.value as ProductStatus)}
+            >
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {labels.status(s)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+
+        <Field label={t.type} error={fieldErrors.productType}>
+          {({ id }) => (
+            <Select
+              id={id}
+              value={productType}
+              onChange={(e) => setProductType(e.target.value as ProductType)}
+            >
+              {TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {labels.type(type)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </div>
+
+      <TextField
+        label={t.tags}
+        hint={t.tagsHint}
+        value={tags}
+        onChange={(e) => setTags(e.target.value)}
+        error={fieldErrors.tags}
+        placeholder={t.tagsPlaceholder}
+      />
+
+      <div className={cn("grid gap-4 sm:grid-cols-2", isCreate && "lg:grid-cols-1")}>
+        <Field label={t.shippingMode} hint={t.shippingModeHint} error={fieldErrors.shippingMode}>
+          {({ id, ...aria }) => (
+            <Select
+              id={id}
+              {...aria}
+              value={shippingMode}
+              onChange={(e) => setShippingMode(e.target.value as ProductShippingMode)}
+            >
+              {SHIPPING_MODES.map((mode) => (
+                <option key={mode} value={mode}>
+                  {t[`mode_${mode}`]}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        {shippingMode === "extra_fee" && (
+          <MoneyInput
+            label={t.extraFee}
+            required
+            value={extraFee}
+            onChange={setExtraFee}
+            error={fieldErrors.shippingExtraAmount}
+            hint={t.extraFeeHint}
+          />
+        )}
+      </div>
+    </>
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      <div className={cn(isCreate && "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]")}>
+      <div className="min-w-0 space-y-6">
       <Card>
         <CardContent className="pt-6">
           <div className="space-y-4">
-            <h2 className="font-display text-lg font-medium text-ink">{t.basics}</h2>
+            <h2 className="font-display text-base font-semibold text-ink">{t.basics}</h2>
             {formError && <Alert variant="danger">{formError}</Alert>}
 
             <TextField
@@ -301,77 +380,7 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
             </Field>
             {AI_ENABLED && <AiDescriptionButton name={name} onWritten={(output) => setDescription(output.description)} />}
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.status} error={fieldErrors.status}>
-                {({ id }) => (
-                  <Select
-                    id={id}
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as ProductStatus)}
-                  >
-                    {STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {labels.status(s)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-
-              <Field label={t.type} error={fieldErrors.productType}>
-                {({ id }) => (
-                  <Select
-                    id={id}
-                    value={productType}
-                    onChange={(e) => setProductType(e.target.value as ProductType)}
-                  >
-                    {TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {labels.type(type)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-            </div>
-
-            <TextField
-              label={t.tags}
-              hint={t.tagsHint}
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-              error={fieldErrors.tags}
-              placeholder={t.tagsPlaceholder}
-            />
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.shippingMode} hint={t.shippingModeHint} error={fieldErrors.shippingMode}>
-                {({ id, ...aria }) => (
-                  <Select
-                    id={id}
-                    {...aria}
-                    value={shippingMode}
-                    onChange={(e) => setShippingMode(e.target.value as ProductShippingMode)}
-                  >
-                    {SHIPPING_MODES.map((mode) => (
-                      <option key={mode} value={mode}>
-                        {t[`mode_${mode}`]}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-              {shippingMode === "extra_fee" && (
-                <MoneyInput
-                  label={t.extraFee}
-                  required
-                  value={extraFee}
-                  onChange={setExtraFee}
-                  error={fieldErrors.shippingExtraAmount}
-                  hint={t.extraFeeHint}
-                />
-              )}
-            </div>
+            {!isCreate && placement}
           </div>
         </CardContent>
       </Card>
@@ -382,7 +391,7 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
             <div className="space-y-4">
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h2 className="font-display text-lg font-medium text-ink">{t.pricing}</h2>
+                  <h2 className="font-display text-base font-semibold text-ink">{t.pricing}</h2>
                   <HelpMark>{t.pricingHint}</HelpMark>
                 </div>
               </div>
@@ -460,6 +469,14 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
           onUploadingChange={setImagesUploading}
         />
       )}
+
+      </div>
+      {isCreate && (
+        <Card>
+          <CardContent className="space-y-4 pt-6">{placement}</CardContent>
+        </Card>
+      )}
+      </div>
 
       <div className="flex justify-end">
         <Button type="submit" disabled={saving || imagesUploading > 0}>

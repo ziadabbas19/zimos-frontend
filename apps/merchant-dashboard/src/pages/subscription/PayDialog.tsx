@@ -88,7 +88,7 @@ function PayBody({
     <div className="space-y-5">
       <div className="rounded-[10px] border border-line bg-paper px-4 py-3">
         <p className="text-xs text-ink-soft">{t.amountDue}</p>
-        <p className="tabular text-lg font-medium text-ink">{amount}</p>
+        <p className="tabular text-base font-semibold text-ink">{amount}</p>
         <p className="mt-1 text-xs text-ink-soft">{t.amountFixed}</p>
       </div>
 

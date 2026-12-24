@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconArrowDown, IconArrowUp, IconDelete, IconEdit, IconExternal } from "@/components/icons";
+import { IconArrowDown, IconArrowUp, IconDelete, IconEdit, IconExternal, IconPlus, IconWallet } from "@/components/icons";
 import { Alert, Button, Input, Label, Textarea } from "@store-builder/ui";
 import {
   ApiError,
@@ -12,20 +12,18 @@ import {
   type ManualMethodKind,
   type StoreManualPaymentMethod,
 } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
+import { EmptyState } from "@/components/EmptyState";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
 
 const STRINGS = {
   en: {
-    title: "InstaPay and wallets",
-    hint: "Shoppers pay you directly by InstaPay or a mobile wallet, then send the number they paid from and a screenshot. You approve the payment on the order before it can be confirmed for shipping.",
     empty: "No manual payment methods yet.",
     add: "Add a method",
     edit: "Edit",
@@ -58,8 +56,6 @@ const STRINGS = {
     linkHttps: "The link must start with https://",
   },
   ar: {
-    title: "إنستاباي والمحافظ الإلكترونية",
-    hint: "يدفع العميل لك مباشرة عبر إنستاباي أو محفظة إلكترونية، ثم يرسل الرقم الذي دفع منه وصورة للتحويل. توافق على الدفع من صفحة الطلب قبل أن يمكن تأكيده للشحن.",
     empty: "لا توجد طرق دفع يدوية بعد.",
     add: "إضافة طريقة",
     edit: "تعديل",
@@ -136,14 +132,19 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
 
   return (
     <section className="space-y-4">
-      <div>
-        <div className="flex items-center gap-1.5">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <HelpMark>{t.hint}</HelpMark>
-        </div>
-      </div>
       <DataState loading={methods.loading} error={methods.error} onRetry={() => methods.refresh()}>
-        {list.length === 0 && editing === null && <p className="text-sm text-ink-soft">{t.empty}</p>}
+        {list.length === 0 && editing === null && (
+          <EmptyState
+            icon={<IconWallet aria-hidden />}
+            title={t.empty}
+            action={
+              <Button type="button" onClick={() => setEditing("new")} disabled={busy}>
+                <IconPlus className="size-4" aria-hidden />
+                {t.add}
+              </Button>
+            }
+          />
+        )}
         <ul className="space-y-3">
           {list.map((m, index) =>
             editing !== "new" && editing?.id === m.id ? (
@@ -234,9 +235,12 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
             }}
           />
         ) : (
-          <Button type="button" variant="outline" onClick={() => setEditing("new")} disabled={busy}>
-            {t.add}
-          </Button>
+          list.length > 0 && (
+            <Button type="button" variant="outline" onClick={() => setEditing("new")} disabled={busy}>
+              <IconPlus className="size-4" aria-hidden />
+              {t.add}
+            </Button>
+          )
         )}
       </DataState>
       <ConfirmDialog

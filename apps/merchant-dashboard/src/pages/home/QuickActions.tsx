@@ -53,27 +53,30 @@ export function QuickActions({ awaiting }: { awaiting: number | null }) {
     badge === "awaiting" ? awaiting : badge === "reviews" ? counts.reviews : badge === "unread" ? counts.unread : null;
 
   return (
-    <div className="mt-2">
-      {answer && (
-        <div className="flex justify-end">
+    <div className="mt-10">
+      <div className="flex min-h-9 items-center justify-between gap-3">
+        <h2 data-slot="part-title" className="text-lg font-semibold text-ink">
+          {t.title}
+        </h2>
+        {answer && (
           <Button
             type="button"
             size="sm"
             variant="ghost"
             aria-label={t.customizeLabel}
-            className="h-7 text-xs text-ink-soft pointer-coarse:h-11"
+            className="h-9 text-[13px] text-ink-soft pointer-coarse:h-11"
             onClick={() => setEditor((current) => ({ open: true, opened: current.opened + 1 }))}
           >
             <IconSliders className="size-3.5" aria-hidden />
             {t.customize}
           </Button>
-        </div>
-      )}
-      <nav aria-label={t.title} className={answer ? "mt-1.5" : "mt-3"}>
+        )}
+      </div>
+      <nav aria-label={t.title} className="mt-3">
         {actions.length === 0 ? (
           <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-sm text-ink-soft">{t.empty}</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {actions.map(({ id, to, icon: Icon, primary, badge, title }) => {
               const count = countOf(badge);
               return (

@@ -77,7 +77,7 @@ export function OrderDiscountsCard({ order }: { order: Order }) {
     <Card>
       <CardContent className="space-y-3 pt-6 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
           <Link to="/discounts" className="text-sm text-primary hover:underline">
             {t.manage}
           </Link>

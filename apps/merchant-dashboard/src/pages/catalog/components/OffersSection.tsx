@@ -101,7 +101,7 @@ export function OffersSection({ productId, offers, variants, onChanged }: Props)
         <div className="mb-4 flex items-center justify-between">
           <div>
             <div className="flex items-center gap-1.5">
-              <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+              <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
               <HelpMark>{t.description}</HelpMark>
             </div>
           </div>

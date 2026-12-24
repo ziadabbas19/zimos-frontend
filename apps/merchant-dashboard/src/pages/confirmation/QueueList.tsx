@@ -242,7 +242,7 @@ export function QueueList({
           />
         )}
 
-        <div className="space-y-3">
+        <div className="grid items-start gap-3 xl:grid-cols-2">
           {list.items.map((task) =>
             task.status === "done" ? (
               <DoneCard key={task.id} task={task} now={now} onChanged={onChanged} />

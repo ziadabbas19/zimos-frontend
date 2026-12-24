@@ -72,7 +72,7 @@ export function ProductSizeChartNote({ productId, collections }: { productId: st
   return (
     <Card>
       <CardContent className="pt-6">
-        <h2 className="font-display text-lg font-medium text-ink">{t.productTitle}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.productTitle}</h2>
         {body}
       </CardContent>
     </Card>

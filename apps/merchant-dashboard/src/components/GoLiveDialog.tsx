@@ -198,7 +198,7 @@ function GoLivePanel({ holding }: { holding: boolean }) {
             <IconLaunch className="size-4" aria-hidden />
           </span>
           <div className="flex-1">
-            <h2 id={titleId} className="font-display text-lg font-medium text-ink">
+            <h2 id={titleId} className="font-display text-base font-semibold text-ink">
               {t.title}
             </h2>
             <p className="mt-1 text-sm text-ink-soft">{holding ? t.held : t.intro}</p>
@@ -240,7 +240,7 @@ function GoLivePanel({ holding }: { holding: boolean }) {
             <>
               <section className="rounded-[var(--radius-card)] border border-line p-4" aria-label={t.yourPlan}>
                 <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">{t.yourPlan}</p>
-                <p className="mt-1 font-display text-lg font-medium text-ink">{plan.name}</p>
+                <p className="mt-1 font-display text-base font-semibold text-ink">{plan.name}</p>
                 <div className="mt-2">
                   <PlanSummary plan={{ ...plan, features: plan.features ?? billing.features }} billingCycle={billing.subscription.billingCycle} />
                 </div>

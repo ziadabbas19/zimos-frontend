@@ -263,7 +263,14 @@ export function ProductFeedPage() {
                 <SettingsRow
                   key={channel}
                   stacked
-                  label={<BrandMark code={channel} label={t[`channel_${channel}`]} className="size-6" />}
+                  label={
+                    <span className="inline-flex items-center gap-2">
+                      <span aria-hidden className="inline-flex">
+                        <BrandMark code={channel} className="size-5" />
+                      </span>
+                      {t[`channel_${channel}`]}
+                    </span>
+                  }
                   htmlFor={`${ids}-link-${channel}`}
                   control={
                     <div className="flex flex-wrap gap-2">

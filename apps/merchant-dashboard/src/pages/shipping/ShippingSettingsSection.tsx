@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import type { ShippingSettingsResponse } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -17,9 +16,6 @@ import { useToast } from "@/components/Toast";
 
 const STRINGS = {
   en: {
-    title: "Shipping prices",
-    description:
-      "What customers pay for shipping. The checkout shows it once the customer picks a governorate, and the order is charged the same.",
     defaultRate: "Default shipping price",
     defaultRateHint: "Charged for any governorate without its own price. Leave blank to charge nothing.",
     threshold: "Free shipping from",
@@ -52,9 +48,6 @@ const STRINGS = {
     pickupNote: "Pickup note (for example: ready in 20 minutes)",
   },
   ar: {
-    title: "أسعار الشحن",
-    description:
-      "ما يدفعه العميل مقابل الشحن. تعرضه صفحة الدفع بمجرد اختيار المحافظة، ويُحاسَب الطلب عليه نفسه.",
     defaultRate: "سعر الشحن الافتراضي",
     defaultRateHint: "يُطبَّق على أي محافظة ليس لها سعر خاص. اتركه فارغًا لعدم احتساب أي مبلغ.",
     threshold: "الشحن مجاني ابتداءً من",
@@ -102,15 +95,10 @@ function parseAmount(input: string): number | null | "invalid" {
  */
 export function ShippingSettingsSection({ onSaved }: { onSaved?: () => Promise<void> | void }) {
   const workspaceId = useWorkspaceId();
-  const t = useT(STRINGS);
   const data = useAsync(() => apiClient.getShippingSettings(workspaceId), [workspaceId]);
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-search-anchor="shipping-prices">
-      <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-        <HelpMark>{t.description}</HelpMark>
-      </div>
       <DataState loading={data.loading} error={data.error} empty={false} onRetry={() => data.refresh()}>
         {data.data && (
           <SettingsForm

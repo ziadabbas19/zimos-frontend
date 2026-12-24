@@ -181,7 +181,7 @@ export function ReturnsSection({ order, onOrderMaybeChanged }: Props) {
   return (
     <Card>
       <CardContent className="pt-6">
-        <h2 className="mb-3 font-display text-lg font-medium text-ink">{t.title}</h2>
+        <h2 className="mb-3 font-display text-base font-semibold text-ink">{t.title}</h2>
 
         {returns.loading ? (
           <div className="flex min-h-11 items-center">

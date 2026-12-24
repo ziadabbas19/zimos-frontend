@@ -8,7 +8,6 @@ import {
   type ShippingOptionExtra,
   type ShippingOptionsSettings,
 } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -23,9 +22,6 @@ import { useToast } from "@/components/Toast";
 
 const STRINGS = {
   en: {
-    title: "Shipping options",
-    description:
-      "Let customers choose how their order arrives — standard, express, branch pickup. Standard always costs your normal shipping price; with no other option the checkout shows no choice.",
     standard: "Standard delivery",
     nameAr: "Name (Arabic)",
     nameEn: "Name (English)",
@@ -46,9 +42,6 @@ const STRINGS = {
     saved: "Shipping options saved.",
   },
   ar: {
-    title: "خيارات الشحن",
-    description:
-      "خلّي العميل يختار طريقة وصول طلبه — عادي، سريع، استلام من الفرع. الشحن العادي دايمًا بسعر الشحن المعتاد؛ ومن غير خيارات تانية صفحة الطلب مش هتعرض اختيار.",
     standard: "التوصيل العادي",
     nameAr: "الاسم (عربي)",
     nameEn: "الاسم (إنجليزي)",
@@ -121,13 +114,7 @@ export function ShippingOptionsSection({ currency = "EGP" }: { currency?: string
 
   return (
     <section>
-      <div className="max-w-2xl">
-        <div className="flex items-center gap-1.5">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <HelpMark>{t.description}</HelpMark>
-        </div>
-      </div>
-      <div className="mt-4">
+      <div>
         <DataState loading={loaded.loading && !standard} error={loaded.error} onRetry={() => void loaded.refresh()}>
           {standard && (
             <form onSubmit={save} className="space-y-4">

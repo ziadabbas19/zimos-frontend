@@ -336,7 +336,7 @@ export function ShipmentsSection({ order, onChanged }: Props) {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="mb-3 font-display text-lg font-medium text-ink">{t.title}</h2>
+      <h2 className="mb-3 font-display text-base font-semibold text-ink">{t.title}</h2>
 
       {unconfirmed && (
         <UnconfirmedCancelAlert shipments={acknowledgedCancels} carrierByCode={carrierByCode} />

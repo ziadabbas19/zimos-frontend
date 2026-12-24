@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconButton } from "@/components/IconButton";
-import { IconCheck, IconChecklist, IconDelete, IconEdit, IconPlus, IconRobot, IconSparkle } from "@/components/icons";
-import { Alert, Button, Card, Input, cn } from "@store-builder/ui";
+import { IconChecklist, IconDelete, IconEdit, IconPlus, IconRobot, IconWhatsApp } from "@/components/icons";
+import { Button, cn } from "@store-builder/ui";
 import {
   automationFlowsDelete,
   automationFlowsEnableTemplate,
@@ -32,10 +32,13 @@ import { LoadMore } from "@/components/LoadMore";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Section } from "@/components/Section";
+import { TextField } from "@/components/Field";
+import { Switch } from "@/pages/marketing/kit/Switch";
 import { Select } from "@/components/Select";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
-import { AUTOMATION_STRINGS, stepSummary, stepTypeLabel, triggerLabel } from "./automationText";
+import { AutomationFlow, TriggerTile } from "./AutomationFlow";
+import { AUTOMATION_STRINGS, stepTypeLabel } from "./automationText";
 import { RuleEditorDialog } from "./RuleEditorDialog";
 
 /**
@@ -53,9 +56,8 @@ const STRINGS = {
     notConnected: "WhatsApp isn't connected, so WhatsApp steps will fail until it is.",
     connect: "Connect WhatsApp",
     templatesTitle: "Ready-made automations",
-    templatesDesc: "Switch one on, then adjust it like any other automation.",
+    templatesDesc: "Switch one on and it joins your automations, where you can adjust it.",
     enable: "Switch on",
-    enabled: "Switched on",
     planLocked: "Not in your current plan",
     seePlans: "See the plans",
     viewMessages: "Messages to approve",
@@ -65,13 +67,13 @@ const STRINGS = {
     templateName: "Template name",
     buttons: "Quick-reply buttons",
     close: "Close",
-    templateEnabled: "“{name}” is on. Review its steps below.",
-    templateCoupon: "Coupon for the last reminder (optional)",
+    templateEnabled: "“{name}” is on.",
+    templateCoupon: "Coupon code (optional)",
+    templateCouponHint: "The last reminder offers it to the customer.",
     rulesTitle: "Your automations",
     noRules: "No automations yet",
-    noRulesDesc: "Switch on a ready-made one above, or build your own.",
+    noRulesDesc: "Pick what sets it off, then the steps it takes.",
     active: "Active",
-    whenTrigger: "When",
     stats: "{sent} done · {skipped} skipped · {failed} failed",
     lastRun: "Last run {date}",
     never: "Never ran",
@@ -109,9 +111,8 @@ const STRINGS = {
     notConnected: "واتساب غير مربوط، لذلك ستفشل خطوات واتساب حتى يتم ربطه.",
     connect: "ربط واتساب",
     templatesTitle: "أتمتة جاهزة",
-    templatesDesc: "فعّل أيًّا منها، ثم عدّلها مثل أي أتمتة أخرى.",
+    templatesDesc: "فعّل أيًّا منها فتنضم إلى أتمتتك، وتعدّلها من هناك.",
     enable: "تفعيل",
-    enabled: "مفعّلة",
     planLocked: "غير متاحة في خطتك الحالية",
     seePlans: "عرض الخطط",
     viewMessages: "الرسائل المطلوب اعتمادها",
@@ -121,13 +122,13 @@ const STRINGS = {
     templateName: "اسم القالب",
     buttons: "أزرار الرد السريع",
     close: "إغلاق",
-    templateEnabled: "تم تفعيل «{name}». راجع خطواتها بالأسفل.",
-    templateCoupon: "كود خصم للتذكير الأخير (اختياري)",
+    templateEnabled: "تم تفعيل «{name}».",
+    templateCoupon: "كود خصم (اختياري)",
+    templateCouponHint: "يظهر للعميل في التذكير الأخير.",
     rulesTitle: "الأتمتة الخاصة بك",
     noRules: "لا توجد أتمتة بعد",
-    noRulesDesc: "فعّل واحدة جاهزة من الأعلى، أو ابنِ أتمتتك.",
+    noRulesDesc: "اختر ما يبدأها، ثم الخطوات التي تنفّذها.",
     active: "مفعّلة",
-    whenTrigger: "عند",
     stats: "{sent} تمت · {skipped} تخطّت · {failed} فشلت",
     lastRun: "آخر تشغيل {date}",
     never: "لم تعمل بعد",
@@ -239,14 +240,21 @@ export function AutomationsPage() {
     }
   }
 
-  // The coupon a template that offers one gives in its last message (abandoned cart).
-  const [templateCoupons, setTemplateCoupons] = useState<Record<string, string>>({});
+  // A template whose last message can offer a coupon (abandoned cart) asks for the code first.
+  const [couponFor, setCouponFor] = useState<AutomationFlowTemplate | null>(null);
+  const [coupon, setCoupon] = useState("");
 
-  async function enableTemplate(template: AutomationFlowTemplate) {
+  function switchOn(template: AutomationFlowTemplate) {
+    if (!template.acceptsCoupon) return void enableTemplate(template);
+    setCoupon("");
+    setCouponFor(template);
+  }
+
+  async function enableTemplate(template: AutomationFlowTemplate, couponCode = "") {
     setEnabling(template.key);
     try {
-      const couponCode = template.acceptsCoupon ? (templateCoupons[template.key] ?? "").trim() : "";
       await automationFlowsEnableTemplate(apiClient, workspaceId, template.key, locale === "en" ? "en" : "ar", couponCode ? { couponCode } : {});
+      setCouponFor(null);
       toast.success(fmt(t.templateEnabled, { name: template.name[locale === "en" ? "en" : "ar"] }));
       await Promise.all([rules.refresh({ silent: true }), templates.refresh({ silent: true })]);
       if (template.whatsappTemplates.length > 0) setMessagesOf(template);
@@ -260,6 +268,10 @@ export function AutomationsPage() {
   }
 
   const lang = locale === "en" ? "en" : "ar";
+  const allTemplates = templates.data ?? [];
+  // One already switched on is an automation of the store, listed with the others.
+  const ready = allTemplates.filter((template) => !template.ruleId);
+  const templateOf = (rule: AutomationFlowRule) => allTemplates.find((template) => template.ruleId === rule.id);
 
   return (
     <div className="min-w-0 max-w-6xl">
@@ -275,165 +287,134 @@ export function AutomationsPage() {
       />
 
       {integration.data && !integration.data.connected && (
-        <Alert variant="default" className="mb-6 border-accent/40 bg-accent-soft text-accent-dark dark:text-accent">
-          <p>
-            {t.notConnected}{" "}
-            <Link to="/settings#whatsapp" className="font-medium underline">
-              {t.connect}
-            </Link>
-          </p>
-        </Alert>
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-card)] border border-accent/40 bg-accent-soft px-4 py-3">
+          <IconWhatsApp className="size-5 shrink-0 text-accent-dark" aria-hidden />
+          <p className="min-w-0 flex-1 basis-60 text-sm text-ink">{t.notConnected}</p>
+          <Link
+            to="/settings#whatsapp"
+            className="inline-flex min-h-9 items-center rounded-[var(--radius)] border border-accent/50 bg-paper-raised px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11"
+          >
+            {t.connect}
+          </Link>
+        </div>
       )}
 
-      <Section title={t.templatesTitle} description={t.templatesDesc} className="mb-8">
-        <DataState loading={templates.loading && !templates.data} error={templates.error} onRetry={() => templates.refresh()}>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {(templates.data ?? []).map((template) => (
-              <div
-                key={template.key}
-                className={cn(
-                  "flex flex-col rounded-[var(--radius)] border p-3",
-                  // One already switched on reads as done at a glance.
-                  template.ruleId ? "border-success/30 bg-success-soft/40" : "border-line"
-                )}
-              >
-                <div className="flex items-start gap-2">
-                  <IconSparkle className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-medium text-ink">{template.name[lang]}</h3>
-                    <p className="mt-0.5 text-xs text-ink-soft">{template.description[lang]}</p>
-                  </div>
-                </div>
-                {template.acceptsCoupon && !template.ruleId && (
-                  <Input
-                    className="mt-3 h-8 text-xs"
-                    dir="ltr"
-                    maxLength={100}
-                    aria-label={t.templateCoupon}
-                    placeholder={t.templateCoupon}
-                    value={templateCoupons[template.key] ?? ""}
-                    onChange={(e) => setTemplateCoupons((prev) => ({ ...prev, [template.key]: e.target.value }))}
-                  />
-                )}
-                {/* Pinned to the card's foot: the buttons of one row line up whatever each card says. */}
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
-                  {template.whatsappTemplates.length > 0 ? (
-                    <button type="button" onClick={() => setMessagesOf(template)} className="cursor-pointer text-xs text-primary hover:underline">
-                      {t.viewMessages}
-                    </button>
-                  ) : (
-                    <span />
-                  )}
-                  {template.ruleId ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
-                      <IconCheck className="size-4" aria-hidden />
-                      {t.enabled}
-                    </span>
-                  ) : template.planLocked ? (
-                    // The plan gate (WHATSAPP_REQUIRE_PLAN_FEATURE): switching it on would be refused.
-                    <span className="inline-flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-                      {t.planLocked}
-                      <Link to="/subscription" className="font-medium text-primary hover:underline">
-                        {t.seePlans}
-                      </Link>
-                    </span>
-                  ) : (
-                    <Button size="sm" variant="outline" disabled={enabling === template.key} onClick={() => void enableTemplate(template)}>
-                      {t.enable}
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </DataState>
-      </Section>
-
-      <section className="mb-8">
-        <h2 className="mb-3 text-sm font-semibold text-ink">{t.rulesTitle}</h2>
-        <DataState loading={rules.loading && !rules.data} error={rules.error} onRetry={() => rules.refresh()}>
-          {list.length === 0 ? (
-            // One quiet line, not a second page-sized box: the ready ones above are the way in.
-            <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-dashed border-line-strong/60 p-4">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                <IconRobot className="size-4.5" aria-hidden />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-ink">{t.noRules}</p>
-                <p className="text-xs text-ink-soft">{t.noRulesDesc}</p>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => setEditing("new")}>
-                <IconPlus className="size-4" aria-hidden />
-                {t.newRule}
-              </Button>
-            </div>
+      <div className="space-y-4">
+        <DataState loading={rules.loading && !rules.data} error={rules.error} onRetry={() => rules.refresh()} skeleton={<ListSkeleton rows={3} />}>
+          {list.length > 0 ? (
+            <Section title={t.rulesTitle} flush>
+              <ul className="divide-y divide-line">
+                {list.map((rule) => {
+                  const messages = templateOf(rule);
+                  return (
+                    <li key={rule.id} className="flex items-start gap-3 p-4 md:px-5 md:py-5">
+                      <TriggerTile trigger={rule.trigger} muted={!rule.isActive} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-3 max-sm:flex-wrap">
+                          <div className="min-w-0 max-sm:basis-full">
+                            <h3 className="truncate text-sm font-semibold text-ink" dir="auto">
+                              {rule.name}
+                            </h3>
+                            <p className="mt-0.5 text-xs text-ink-soft tabular-nums">
+                              {rule.stats.lastRunAt
+                                ? `${fmt(t.stats, { sent: rule.stats.sent, skipped: rule.stats.skipped, failed: rule.stats.failed })} · ${fmt(t.lastRun, { date: formatDateTime(rule.stats.lastRunAt) })}`
+                                : t.never}
+                            </p>
+                          </div>
+                          <div className="-my-1 flex shrink-0 items-center gap-1">
+                            {messages && messages.whatsappTemplates.length > 0 && (
+                              <IconButton icon={IconWhatsApp} label={t.viewMessages} onClick={() => setMessagesOf(messages)} />
+                            )}
+                            <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(rule)} />
+                            <IconButton icon={IconDelete} label={`${t.delete} ${rule.name}`} title={t.delete} onClick={() => setToDelete(rule)} />
+                            <Switch
+                              checked={rule.isActive}
+                              label={`${t.active}: ${rule.name}`}
+                              busy={toggling === rule.id}
+                              onChange={(next) => void toggle(rule, next)}
+                              className="ms-1"
+                            />
+                          </div>
+                        </div>
+                        <div className="mt-2.5">
+                          <AutomationFlow trigger={rule.trigger} steps={rule.actions} detailed />
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Section>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {list.map((rule) => (
-                <Card key={rule.id} className="gap-0 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate font-medium text-ink" dir="auto">
-                        {rule.name}
-                      </h3>
-                      <p className="text-sm text-ink-soft">
-                        {t.whenTrigger}: {triggerLabel(at, rule.trigger)}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={rule.isActive}
-                      aria-label={`${t.active}: ${rule.name}`}
-                      disabled={toggling === rule.id}
-                      onClick={() => void toggle(rule, !rule.isActive)}
-                      className={cn(
-                        "relative h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-                        rule.isActive ? "border-primary bg-primary" : "border-line-strong bg-paper"
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "absolute top-0.5 size-4.5 rounded-full bg-paper-raised shadow-sm transition-[inset-inline-start]",
-                          rule.isActive ? "start-[1.375rem]" : "start-0.5"
-                        )}
-                      />
-                    </button>
-                  </div>
-
-                  <ol className="mt-3 space-y-1.5">
-                    {rule.actions.map((step, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm">
-                        <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-paper text-xs font-medium text-ink-soft" aria-hidden>
-                          {i + 1}
-                        </span>
-                        <span className={cn("min-w-0 break-words", step.type === "wait" ? "text-ink-soft" : "text-ink")} dir="auto">
-                          {stepSummary(at, step)}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-                    <p className="text-xs text-ink-soft">
-                      {fmt(t.stats, { sent: rule.stats.sent, skipped: rule.stats.skipped, failed: rule.stats.failed })}
-                      {" · "}
-                      {rule.stats.lastRunAt ? fmt(t.lastRun, { date: formatDateTime(rule.stats.lastRunAt) }) : t.never}
-                    </p>
-                    <div className="flex items-center gap-1">
-                      <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(rule)} />
-                      <Button size="icon-sm" variant="ghost" onClick={() => setToDelete(rule)} aria-label={`${t.delete} ${rule.name}`}>
-                        <IconDelete className="size-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
+            // The ready-made ones below are the way in; only without them does the page need saying so.
+            templates.data &&
+            ready.length === 0 && (
+              <EmptyState
+                icon={<IconRobot aria-hidden />}
+                title={t.noRules}
+                description={t.noRulesDesc}
+                action={
+                  <Button onClick={() => setEditing("new")}>
+                    <IconPlus className="size-4" aria-hidden />
+                    {t.newRule}
+                  </Button>
+                }
+              />
+            )
           )}
         </DataState>
-      </section>
+
+        <DataState
+          loading={templates.loading && !templates.data}
+          error={templates.error}
+          onRetry={() => templates.refresh()}
+          skeleton={<ListSkeleton rows={6} />}
+        >
+          {ready.length > 0 && (
+            <Section title={t.templatesTitle} description={t.templatesDesc} flush>
+              <ul className="divide-y divide-line">
+                {ready.map((template) => (
+                  <li key={template.key} className="flex flex-wrap items-start gap-x-3 gap-y-3 p-4 sm:flex-nowrap md:px-5 md:py-5">
+                    <TriggerTile trigger={template.trigger} />
+                    {/* On a phone the words take the whole row and the button goes under them. */}
+                    <div className="min-w-0 flex-1 basis-[calc(100%-3.25rem)] sm:basis-0">
+                      <h3 className="text-sm font-semibold text-ink">{template.name[lang]}</h3>
+                      <p className="mt-0.5 max-w-3xl text-[13px] leading-5 text-ink-soft">{template.description[lang]}</p>
+                      <div className="mt-2.5">
+                        <AutomationFlow trigger={template.trigger} steps={template.steps} />
+                      </div>
+                    </div>
+                    <div className="ms-13 flex shrink-0 items-center gap-1.5 sm:ms-0">
+                      {template.whatsappTemplates.length > 0 && (
+                        <IconButton icon={IconWhatsApp} label={t.viewMessages} onClick={() => setMessagesOf(template)} />
+                      )}
+                      {template.planLocked ? (
+                        // The plan gate (WHATSAPP_REQUIRE_PLAN_FEATURE): switching it on would be refused.
+                        <span className="inline-flex flex-wrap items-center gap-x-2 text-xs text-ink-soft">
+                          <span>{t.planLocked}</span>
+                          <Link to="/subscription" className="font-medium text-primary hover:underline">
+                            {t.seePlans}
+                          </Link>
+                        </span>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="pointer-coarse:min-h-11"
+                          aria-label={`${t.enable}: ${template.name[lang]}`}
+                          disabled={enabling === template.key}
+                          onClick={() => switchOn(template)}
+                        >
+                          {t.enable}
+                        </Button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+        </DataState>
 
       {/* The log of runs: nothing to say while no automation exists and none ever ran. */}
       {!(list.length === 0 && rules.data && !runsLoading && runs.length === 0 && runFilter === "all" && !runRule) && (
@@ -530,6 +511,7 @@ export function AutomationsPage() {
         </DataState>
       </Section>
       )}
+      </div>
 
       {editing && rules.data && (
         <RuleEditorDialog
@@ -567,6 +549,24 @@ export function AutomationsPage() {
       />
 
       <Modal
+        open={Boolean(couponFor)}
+        onClose={() => setCouponFor(null)}
+        title={couponFor?.name[lang] ?? ""}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setCouponFor(null)}>
+              {t.cancel}
+            </Button>
+            <Button disabled={enabling !== null} onClick={() => couponFor && void enableTemplate(couponFor, coupon.trim())}>
+              {t.enable}
+            </Button>
+          </>
+        }
+      >
+        <TextField label={t.templateCoupon} hint={t.templateCouponHint} dir="ltr" maxLength={100} value={coupon} onChange={(e) => setCoupon(e.target.value)} />
+      </Modal>
+
+      <Modal
         open={Boolean(messagesOf)}
         onClose={() => setMessagesOf(null)}
         title={messagesOf ? fmt(t.messagesTitle, { name: messagesOf.name[lang] }) : ""}
@@ -575,7 +575,7 @@ export function AutomationsPage() {
       >
         <div className="space-y-4">
           {(messagesOf?.whatsappTemplates ?? []).map((m) => (
-            <div key={m.name} className="rounded-[0.5rem] border border-line p-3">
+            <div key={m.name} className="rounded-[var(--radius)] border border-line p-3">
               <p className="text-xs text-ink-soft">{t.templateName}</p>
               <code dir="ltr" className="block select-all font-mono text-sm text-ink text-start">
                 {m.name}

@@ -256,7 +256,7 @@ export function ReturnsPage() {
   }
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-6xl">
       {/* Whether customers may ask for a return themselves, behind one header button (lib/features). */}
       <PageHeader title={t.title} description={t.description} actions={SHOPPER_RETURNS_ENABLED ? <ShopperReturnsButton /> : undefined} />
 
@@ -272,7 +272,7 @@ export function ReturnsPage() {
         emptyMessage={emptyMessage}
         onRetry={() => list.refresh()}
       >
-        <div className="space-y-3">
+        <div className="grid items-start gap-3 xl:grid-cols-2">
           {returns.map((ret) => (
             <ReturnCard
               key={ret.id}

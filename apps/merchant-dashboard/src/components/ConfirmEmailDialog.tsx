@@ -97,7 +97,7 @@ function ConfirmEmailPanel({ email, holding, sent }: { email: string; holding: b
             <IconMailCheck className="size-4" aria-hidden />
           </span>
           <div className="flex-1">
-            <h2 id={titleId} className="font-display text-lg font-medium text-ink">
+            <h2 id={titleId} className="font-display text-base font-semibold text-ink">
               {t.title}
             </h2>
             <p className="mt-1 text-sm text-ink-soft">{holding ? t.held : t.intro}</p>

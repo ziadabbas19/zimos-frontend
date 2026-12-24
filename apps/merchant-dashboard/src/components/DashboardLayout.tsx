@@ -218,6 +218,8 @@ export function DashboardLayout() {
           </div>
         </header>
 
+        <SectionTabs />
+
         <main className="flex-1 p-4 sm:p-6">
           {/* The account's email still to confirm. */}
           <EmailConfirmBanner />
@@ -231,7 +233,6 @@ export function DashboardLayout() {
           <RouteErrorBoundary resetKey={location.pathname}>
             {/* Settles in when moving between sections; centres the page column (index.css). */}
             <div key={location.pathname.split("/")[1] ?? ""} className="page-in">
-              <SectionTabs />
               <Outlet />
             </div>
           </RouteErrorBoundary>

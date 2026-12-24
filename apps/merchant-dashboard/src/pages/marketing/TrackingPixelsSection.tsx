@@ -382,7 +382,7 @@ export function TrackingPixelsSection({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
               <IconBroadcast className="size-4 text-primary" aria-hidden />
               {empty ? t.pickTitle : t.title}
             </h2>
@@ -415,7 +415,9 @@ export function TrackingPixelsSection({
                       <PlatformIcon platform={item.name} className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-ink">{platformName(item.name)}</span>
+                      <span className="block text-sm leading-5 font-medium text-ink">
+                        <bdi>{platformName(item.name)}</bdi>
+                      </span>
                       <span className="text-xs font-medium text-primary">{t.connect}</span>
                     </span>
                   </button>

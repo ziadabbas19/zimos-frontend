@@ -114,7 +114,7 @@ export function Insights({ workspaceId, range, money: reading, onHide }: { works
   return (
     <section aria-label={t.insights} className="rounded-xl border border-line bg-paper-raised p-4 shadow-[var(--shadow-card)]">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
           <IconTip className="size-4 text-accent-dark" aria-hidden />
           {t.insights}
         </h2>

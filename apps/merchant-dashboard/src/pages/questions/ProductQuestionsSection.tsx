@@ -70,7 +70,7 @@ export function ProductQuestionsSection({ productId }: { productId: string }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <h2 className="font-display text-lg font-medium text-ink">
+            <h2 className="font-display text-base font-semibold text-ink">
               {t.productTitle}
               {waiting > 0 && (
                 <StatusBadge value="pending" tone="warning" text={fmt(t.pendingBadge, { count: waiting })} className="ms-2 align-middle" />

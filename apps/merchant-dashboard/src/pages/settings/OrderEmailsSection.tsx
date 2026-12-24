@@ -146,7 +146,7 @@ export function OrderEmailsSection() {
   return (
     <section id="order-emails" className="scroll-mt-6 rounded-[var(--radius-card)] border border-line p-5">
       <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
         <HelpMark>{t.description}</HelpMark>
       </div>
       {/* The sender name and Reply-To (OrderEmailSender.tsx). */}

@@ -351,7 +351,7 @@ export function AdsPage() {
                         <span className="text-sm font-medium text-ink">{t[p]}</span>
                         <CopyButton value={data.suggestedUrlParameters[p]} />
                       </div>
-                      <code dir="ltr" className="mt-1 block overflow-x-auto rounded-lg bg-paper px-3 py-2 text-start text-xs text-ink-soft">
+                      <code dir="ltr" className="mt-1 block rounded-lg bg-paper px-3 py-2 text-start text-xs break-all text-ink-soft">
                         {data.suggestedUrlParameters[p]}
                       </code>
                     </li>

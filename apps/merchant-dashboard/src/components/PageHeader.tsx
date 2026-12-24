@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { HelpMark } from "@/components/HelpMark";
+import { IconArrowLeft } from "@/components/icons";
 
 interface PageHeaderProps {
   title: string;
@@ -12,7 +13,7 @@ interface PageHeaderProps {
   description?: string;
   /** A line that stays in view under the title: the dates, a count, when it was placed. */
   detail?: string;
-  /** Renders a "← label" link above the title. */
+  /** Renders a link with a back arrow above the title. */
   back?: { to: string; label: string };
   actions?: ReactNode;
   /** The page's one creation action; it closes the actions row. */
@@ -37,26 +38,27 @@ export function PageActionBar({ children }: { children: ReactNode }) {
 
 export function PageHeader({ title, titleMeta, titleBadge, description, detail, back, actions, primaryAction }: PageHeaderProps) {
   return (
-    <div className="mb-4">
+    <div className="mb-6">
       {back && (
         <Link
           to={back.to}
-          className="mb-2 inline-block text-sm text-ink-soft transition-colors hover:text-primary"
+          className="mb-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-soft transition-colors hover:text-primary pointer-coarse:min-h-11"
         >
-          ← {back.label}
+          <IconArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />
+          {back.label}
         </Link>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="min-w-0 font-display text-2xl font-medium text-ink">
+            <h1 className="min-w-0 font-display text-2xl font-semibold text-ink">
               {title}
               {titleMeta && (
                 <span className="ms-2 align-middle text-base font-normal text-ink-soft">
                   · {titleMeta}
                 </span>
               )}
-              {titleBadge && <span className="ms-2 align-middle">{titleBadge}</span>}
+              {titleBadge && <span className="ms-2.5 inline-flex -translate-y-0.5 align-middle font-sans tracking-normal">{titleBadge}</span>}
             </h1>
             {description && <HelpMark>{description}</HelpMark>}
           </div>

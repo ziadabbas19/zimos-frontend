@@ -6,7 +6,6 @@ import {
   type PaymentGatewayInfo,
   type PaymentMethodEntry,
 } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
 import { providerLogo } from "@/lib/providers";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -87,8 +86,6 @@ const STRINGS = {
     connectedToast: "{name} is connected.",
     savedToast: "{name} settings saved.",
     disconnectedToast: "{name} disconnected.",
-    methodListHint:
-      "Choose which methods shoppers see and in what order. One gateway per method: turning one on turns the other gateway's same method off. At least one must stay on.",
     methodCod: "Cash on delivery",
     methodCard: "{name}: card",
     methodWallet: "{name}: mobile wallet",
@@ -157,8 +154,6 @@ const STRINGS = {
     connectedToast: "تم ربط {name}.",
     savedToast: "تم حفظ إعدادات {name}.",
     disconnectedToast: "تم إلغاء ربط {name}.",
-    methodListHint:
-      "اختر الطرق التي يراها العملاء وترتيبها. بوابة واحدة لكل طريقة: تفعيل طريقة من بوابة يوقف نفس الطريقة من البوابة الأخرى. لازم تفضل طريقة واحدة على الأقل مفعّلة.",
     methodCod: "الدفع عند الاستلام",
     methodCard: "{name}: كارت",
     methodWallet: "{name}: محفظة إلكترونية",
@@ -755,12 +750,6 @@ function MethodList({
 
   return (
     <section className="space-y-3">
-      <div>
-        <div className="flex items-center gap-1.5">
-          <h2 className="font-display text-lg font-medium text-ink">{t.methodListTitle}</h2>
-          <HelpMark>{t.methodListHint}</HelpMark>
-        </div>
-      </div>
       <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line">
         {draft.map((m, index) => (
           <li key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
