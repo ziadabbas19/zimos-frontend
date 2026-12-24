@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { LocaleProvider } from "@/i18n/LocaleContext";
 import { VideoSourceField } from "./VideoSourceField";
 
 vi.mock("@/components/MediaPicker", () => ({ MediaPicker: () => null }));
@@ -9,7 +10,11 @@ vi.mock("@/lib/apiClient", () => ({ apiClient: { request } }));
 
 function setup(value = "") {
   const onChange = vi.fn();
-  render(<VideoSourceField label="Video link or embed code" value={value} autoplay={false} onChange={onChange} />);
+  render(
+    <LocaleProvider>
+      <VideoSourceField label="Video link or embed code" value={value} autoplay={false} onChange={onChange} />
+    </LocaleProvider>
+  );
   return { onChange, box: screen.getByRole("textbox", { name: "Video link or embed code" }) };
 }
 

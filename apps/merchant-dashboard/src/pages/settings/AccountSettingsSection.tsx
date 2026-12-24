@@ -143,8 +143,10 @@ export function AccountSettingsSection() {
                 onChange={(e) => setForm({ ...form, contactFormEmail: e.target.value })}
               />
               <fieldset className="space-y-3" data-search-anchor="invoice-details">
-                <legend className="text-sm font-medium text-ink">{t.legalTitle}</legend>
-                <p className="text-xs text-ink-soft">{t.legalHint}</p>
+                <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                  {t.legalTitle}
+                  <HelpMark>{t.legalHint}</HelpMark>
+                </legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <TextField label={t.legalName} value={form.legal.name ?? ""} onChange={(e) => setLegal("name", e.target.value)} />
                   <TextField label={t.company} value={form.legal.company ?? ""} onChange={(e) => setLegal("company", e.target.value)} />

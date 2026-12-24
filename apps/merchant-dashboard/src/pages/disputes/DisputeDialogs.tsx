@@ -119,7 +119,7 @@ export function RecordDisputeDialog({ order, onClose, onRecorded }: { order: Ord
               {({ id, ...aria }) => <Input id={id} {...aria} value={provider} maxLength={50} onChange={(e) => setProvider(e.target.value)} className="h-11" />}
             </Field>
           )}
-          <MoneyInput label={t.amount} value={typed} onChange={setAmount} currency={order.currency} hint={fmt(t.amountHint, { max: money(max) })} required />
+          <MoneyInput label={t.amount} value={typed} onChange={setAmount} currency={order.currency} note={fmt(t.amountHint, { max: money(max) })} required />
           <Field label={t.reason} required>
             {({ id }) => (
               <Select id={id} value={reason} onChange={(e) => setReason(e.target.value as PaymentDisputeReason)} className="h-11">

@@ -181,7 +181,7 @@ export function ExitDownsellPage() {
               {draft.trigger === "delay" && (
                 <SettingsRow
                   label={t.delay}
-                  hint={t.delayHint}
+                  note={t.delayHint}
                   htmlFor={`${ids}-delay`}
                   control={
                     <Input

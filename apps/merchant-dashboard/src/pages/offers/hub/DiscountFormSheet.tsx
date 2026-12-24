@@ -347,7 +347,7 @@ function DiscountFormBody({
             <Input id={id} {...aria} type="date" value={stamp.date} onChange={(e) => setStamp({ ...stamp, date: e.target.value })} className="h-11" />
           )}
         </Field>
-        <Field label={which === "startsAt" ? tc.startTime : tc.endTime} hint={tc.timeHint}>
+        <Field label={which === "startsAt" ? tc.startTime : tc.endTime}>
           {({ id }) => (
             <Input id={id} type="time" dir="ltr" value={stamp.time} onChange={(e) => setStamp({ ...stamp, time: e.target.value })} className="h-11" />
           )}
@@ -464,7 +464,7 @@ function DiscountFormBody({
               </Field>
 
               {type === "percentage" && (
-                <Field label={t.percentage} required error={fieldErrors.value} hint={t.percentageHint}>
+                <Field label={t.percentage} required error={fieldErrors.value} note={t.percentageHint}>
                   {({ id, ...aria }) => (
                     <div className="relative">
                       <Input

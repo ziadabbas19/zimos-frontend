@@ -717,7 +717,7 @@ export function EditWebhookEndpointModal({
       <form onSubmit={submit} className="space-y-5">
         <TextField
           label={t.url}
-          hint={t.urlHint}
+          note={t.urlHint}
           type="url"
           dir="ltr"
           placeholder="https://"

@@ -150,20 +150,22 @@ export function OrderBumpSettingsSection() {
       <div className="mt-4 space-y-5">
         {!editable && <Alert>{t.readOnly}</Alert>}
 
-        <label htmlFor={enabledId} className="flex min-h-11 cursor-pointer items-start gap-3">
-          <input
-            id={enabledId}
-            type="checkbox"
-            className="mt-1 size-4 shrink-0 accent-primary"
-            checked={draft.enabled}
-            disabled={!editable || saving}
-            onChange={(e) => set({ enabled: e.target.checked })}
-          />
-          <span>
-            <span className="block text-sm font-medium text-ink">{t.enabled}</span>
-            <span className="block text-sm text-ink-soft">{t.enabledHint}</span>
-          </span>
-        </label>
+        <div className="flex items-center gap-1.5">
+          <label htmlFor={enabledId} className="flex min-h-11 cursor-pointer items-start gap-3">
+            <input
+              id={enabledId}
+              type="checkbox"
+              className="mt-1 size-4 shrink-0 accent-primary"
+              checked={draft.enabled}
+              disabled={!editable || saving}
+              onChange={(e) => set({ enabled: e.target.checked })}
+            />
+            <span>
+              <span className="block text-sm font-medium text-ink">{t.enabled}</span>
+            </span>
+          </label>
+          <HelpMark>{t.enabledHint}</HelpMark>
+        </div>
 
         <fieldset className="space-y-4" disabled={!editable || saving}>
           <OfferPicker
@@ -176,9 +178,12 @@ export function OrderBumpSettingsSection() {
           />
 
           <div className="space-y-1.5">
-            <label htmlFor={headingId} className="text-sm font-medium text-ink">
-              {t.heading}
-            </label>
+            <div className="flex items-center gap-1.5">
+              <label htmlFor={headingId} className="text-sm font-medium text-ink">
+                {t.heading}
+              </label>
+              <HelpMark>{t.headingHint}</HelpMark>
+            </div>
             <input
               id={headingId}
               value={draft.title ?? ""}
@@ -188,8 +193,7 @@ export function OrderBumpSettingsSection() {
               aria-describedby={`${headingId}-hint`}
               className="flex h-11 w-full rounded-[0.5rem] border border-line-strong bg-paper-raised px-3 text-sm text-ink focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50"
             />
-            <p id={`${headingId}-hint`} className="flex justify-between gap-3 text-xs text-ink-soft">
-              <span>{t.headingHint}</span>
+            <p id={`${headingId}-hint`} className="text-end text-xs text-ink-soft">
               <span>{counter(draft.title, TITLE_MAX)}</span>
             </p>
           </div>

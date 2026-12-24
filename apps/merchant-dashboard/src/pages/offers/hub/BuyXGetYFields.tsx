@@ -119,7 +119,7 @@ export function BuyXGetYFields({ state, error, disabled }: { state: BuyXGetYStat
             <Input id={id} {...aria} type="text" inputMode="numeric" dir="ltr" maxLength={4} disabled={disabled} value={state.get} onChange={(e) => state.set("get", e.target.value)} className="h-11 tabular-nums" />
           )}
         </Field>
-        <Field label={t.off} required error={state.errors.percent ? t.offInvalid : undefined} hint={t.offHint}>
+        <Field label={t.off} required error={state.errors.percent ? t.offInvalid : undefined} note={t.offHint}>
           {({ id, ...aria }) => (
             <div className="relative">
               <Input id={id} {...aria} type="text" inputMode="decimal" dir="ltr" maxLength={6} disabled={disabled} value={state.percent} onChange={(e) => state.set("percent", e.target.value)} className="h-11 pe-8 tabular-nums" />

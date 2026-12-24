@@ -441,7 +441,7 @@ function AddContactModal({ open, onClose, onAdded }: { open: boolean; onClose: (
           maxLength={32}
         />
         <TextField label={t.email} type="email" dir="ltr" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} maxLength={255} />
-        <TextField label={t.tags} hint={t.tagsHint} value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
+        <TextField label={t.tags} note={t.tagsHint} value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} />
           {t.consent}

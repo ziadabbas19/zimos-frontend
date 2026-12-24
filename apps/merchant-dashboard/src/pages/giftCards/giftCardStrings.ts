@@ -161,7 +161,7 @@ export const GIFT_CARD_STRINGS = {
     settingsSave: "Save",
     settingsSaving: "Saving…",
     settingsSaved: "Saved. New orders of these products will make gift cards.",
-    settingsTip: "Tip: make one product per value (200, 500 …), and say in its description that the code arrives by email.",
+    settingsTip: "Make one product per value (200, 500 …), and say in its description that the code arrives by email.",
   },
   ar: {
     // list
@@ -318,7 +318,7 @@ export const GIFT_CARD_STRINGS = {
     settingsSave: "حفظ",
     settingsSaving: "جارٍ الحفظ…",
     settingsSaved: "تم الحفظ. الطلبات الجديدة لهذه المنتجات ستُنشئ بطاقات هدايا.",
-    settingsTip: "نصيحة: أنشئ منتجًا لكل قيمة (200، 500 …)، واكتب في وصفه أن الرمز يصل بالبريد الإلكتروني.",
+    settingsTip: "أنشئ منتجًا لكل قيمة (200، 500 …)، واكتب في وصفه أن الرمز يصل بالبريد الإلكتروني.",
   },
 } satisfies Messages;
 

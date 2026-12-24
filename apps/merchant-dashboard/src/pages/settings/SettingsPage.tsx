@@ -526,7 +526,12 @@ function WorkspaceProfileSection() {
         />
 
         <div className="space-y-1.5" data-search-anchor="store-logo">
-          <Label>{t.logo}</Label>
+          <div className="flex items-center gap-1.5">
+            <Label>{t.logo}</Label>
+            <HelpMark>
+              {t.logoFiles} {t.tabIcon}
+            </HelpMark>
+          </div>
           <div className="flex flex-wrap items-center gap-4">
             {logoUrl ? (
               <img
@@ -559,8 +564,6 @@ function WorkspaceProfileSection() {
               <IconButton icon={IconDelete} label={t.remove} onClick={() => setLogoUrl(null)} />
             )}
           </div>
-          <p className="text-xs text-ink-soft">{t.logoFiles}</p>
-          <p className="text-xs text-ink-soft">{t.tabIcon}</p>
         </div>
 
         <TextField

@@ -20,7 +20,6 @@ import { DataState } from "@/components/DataState";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MediaPicker } from "@/components/MediaPicker";
 import { useToast } from "@/components/Toast";
-import { FieldHelpContext } from "@/components/fieldHelp";
 import { BlockLibrarySheet } from "./BlockLibrary";
 import { accentOf, lookToPreview } from "./storeLook";
 import { LayerList } from "./LayerList";
@@ -115,10 +114,7 @@ export function WebsiteEditorPage() {
   const { locale } = useLocale();
   return (
     <EditorLocaleContext.Provider value={locale}>
-      {/* Every field of the editor keeps its explanation behind a question mark. */}
-      <FieldHelpContext value={true}>
-        <WebsiteEditor />
-      </FieldHelpContext>
+      <WebsiteEditor />
     </EditorLocaleContext.Provider>
   );
 }

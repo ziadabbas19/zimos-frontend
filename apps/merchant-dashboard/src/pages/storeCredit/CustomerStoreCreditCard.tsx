@@ -226,7 +226,7 @@ function CreditDialog({
             setAmountError(null);
           }}
           error={amountError ?? undefined}
-          hint={next !== null && next >= 0 ? fmt(t.newBalance, { balance: money(next) }) : undefined}
+          note={next !== null && next >= 0 ? fmt(t.newBalance, { balance: money(next) }) : undefined}
         />
         <Field label={t.note} required error={noteError ?? undefined} hint={t.noteHint}>
           {(props) => (

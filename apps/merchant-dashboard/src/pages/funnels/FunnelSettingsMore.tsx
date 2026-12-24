@@ -5,6 +5,7 @@ import { funnelsGet, funnelsUpdate, isApiErrorCode, shippingProfilesList, type F
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
+import { HelpMark } from "@/components/HelpMark";
 import { useToast } from "@/components/Toast";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
@@ -135,7 +136,10 @@ export function FunnelShippingFields({ value, onChange, disabled }: SettingsFiel
   const profiles = useAsync(() => shippingProfilesList(apiClient, workspaceId).catch(() => []), [workspaceId]);
   return (
     <div className="space-y-1.5">
-      <Label htmlFor="fs-shipping">{t.shipping}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor="fs-shipping">{t.shipping}</Label>
+        <HelpMark>{t.shippingHint}</HelpMark>
+      </div>
       <Select id="fs-shipping" className="h-11" value={value("shippingProfileId")} disabled={disabled} onChange={(e) => onChange("shippingProfileId", e.target.value)}>
         <option value="">{t.shippingNone}</option>
         {(profiles.data ?? []).map((p) => (
@@ -144,7 +148,6 @@ export function FunnelShippingFields({ value, onChange, disabled }: SettingsFiel
           </option>
         ))}
       </Select>
-      <p className="text-xs leading-5 text-ink-soft">{t.shippingHint}</p>
     </div>
   );
 }
@@ -159,9 +162,11 @@ export function FunnelCodeFields({ value, onChange, disabled }: SettingsFieldsPr
         <Textarea id="fs-head" dir="ltr" rows={4} className="font-mono text-xs" maxLength={20000} value={value("headCode")} disabled={disabled} onChange={(e) => onChange("headCode", e.target.value)} />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="fs-body">{t.bodyCode}</Label>
+        <div className="flex items-center gap-1.5">
+          <Label htmlFor="fs-body">{t.bodyCode}</Label>
+          <HelpMark>{t.codeHint}</HelpMark>
+        </div>
         <Textarea id="fs-body" dir="ltr" rows={4} className="font-mono text-xs" maxLength={20000} value={value("bodyCode")} disabled={disabled} onChange={(e) => onChange("bodyCode", e.target.value)} />
-        <p className="text-xs leading-5 text-ink-soft">{t.codeHint}</p>
       </div>
     </div>
   );

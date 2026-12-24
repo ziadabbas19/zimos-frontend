@@ -1,9 +1,8 @@
-import { useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button, Label, cn } from "@store-builder/ui";
 import { IconCaretDown, IconMinus, IconPlus, type IconComponent } from "@/components/icons";
 import { ColorField } from "@/components/ColorField";
 import { Field } from "@/components/Field";
-import { FieldHelpContext } from "@/components/fieldHelp";
 import { HelpMark } from "@/components/HelpMark";
 import { Select } from "@/components/Select";
 import { Segmented } from "@/components/Segmented";
@@ -372,16 +371,13 @@ export function SwitchRow({
   onChange: (checked: boolean) => void;
   disabled?: boolean;
 }) {
-  const hintId = useId();
-  const marked = useContext(FieldHelpContext);
   return (
-    <div className={marked && hint ? "flex items-center gap-1.5" : undefined}>
-      {marked && hint && <HelpMark className="order-last">{hint}</HelpMark>}
+    <div className={hint ? "flex items-center gap-1.5" : undefined}>
+      {hint && <HelpMark className="order-last">{hint}</HelpMark>}
       <button
         type="button"
         role="switch"
         aria-checked={checked}
-        aria-describedby={hint && !marked ? hintId : undefined}
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[0.75rem] text-start text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
@@ -404,11 +400,6 @@ export function SwitchRow({
           />
         </span>
       </button>
-      {hint && !marked && (
-        <p id={hintId} className="text-sm leading-5 text-ink-soft">
-          {hint}
-        </p>
-      )}
     </div>
   );
 }

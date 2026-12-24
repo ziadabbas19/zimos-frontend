@@ -233,7 +233,7 @@ function NumberRow({
   return (
     <SettingsRow
       label={label}
-      hint={hint}
+      note={hint}
       htmlFor={id}
       control={
         <Input
@@ -569,7 +569,7 @@ export function ReferralLinksPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField
               label={t.rfCode}
-              hint={t.rfCodeHint}
+              note={t.rfCodeHint}
               dir="ltr"
               autoCapitalize="none"
               autoComplete="off"

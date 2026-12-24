@@ -418,7 +418,7 @@ function RuleDialog({
         <TextField label={t.details} maxLength={300} value={description} disabled={busy} onChange={(e) => setDescription(e.target.value)} />
         {isBump && (
           <SettingsGroup>
-            <SettingsSwitch checked={preChecked} onChange={setPreChecked} label={t.preCheckedLabel} hint={t.preCheckedHint} disabled={busy} />
+            <SettingsSwitch checked={preChecked} onChange={setPreChecked} label={t.preCheckedLabel} note={t.preCheckedHint} disabled={busy} />
           </SettingsGroup>
         )}
 

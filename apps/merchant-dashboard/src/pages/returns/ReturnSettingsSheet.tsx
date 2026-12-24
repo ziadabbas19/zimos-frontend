@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import { IconLock } from "@/components/icons";
 import { Alert, Button, Input, ZLoader } from "@store-builder/ui";
 import {
@@ -142,7 +143,6 @@ export function ReturnSettingsSheet({ open, onClose, settings }: { open: boolean
   const switchHint = useId();
   const daysId = useId();
   const daysHint = useId();
-  const exchangesHint = useId();
 
   const stored = settings.data;
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -308,8 +308,10 @@ export function ReturnSettingsSheet({ open, onClose, settings }: { open: boolean
               </div>
 
               <fieldset>
-                <legend className="text-sm font-medium text-ink">{t.photoTitle}</legend>
-                <p className="mt-0.5 text-xs text-ink-soft">{t.photoHint}</p>
+                <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                  {t.photoTitle}
+                  <HelpMark>{t.photoHint}</HelpMark>
+                </legend>
                 <div className="mt-2 grid grid-cols-2 gap-x-3 sm:grid-cols-3">
                   {RETURN_REASON_CODES.map((code) => (
                     <label key={code} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
@@ -326,20 +328,19 @@ export function ReturnSettingsSheet({ open, onClose, settings }: { open: boolean
               </fieldset>
 
               <div>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink">
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    className="size-5 shrink-0 cursor-pointer accent-primary"
-                    checked={draft.exchanges}
-                    aria-describedby={exchangesHint}
-                    onChange={(e) => setDraft((d) => (d ? { ...d, exchanges: e.target.checked } : d))}
-                  />
-                  {t.exchanges}
-                </label>
-                <p id={exchangesHint} className="text-xs leading-5 text-ink-soft">
-                  {t.exchangesHint}
-                </p>
+                <div className="flex items-center gap-1.5">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      className="size-5 shrink-0 cursor-pointer accent-primary"
+                      checked={draft.exchanges}
+                      onChange={(e) => setDraft((d) => (d ? { ...d, exchanges: e.target.checked } : d))}
+                    />
+                    {t.exchanges}
+                  </label>
+                  <HelpMark>{t.exchangesHint}</HelpMark>
+                </div>
               </div>
             </>
           )}

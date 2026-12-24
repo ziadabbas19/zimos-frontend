@@ -188,7 +188,7 @@ function GiftOptionsForm({ data, onSaved }: { data: GiftOptionsSettings; onSaved
         {!wrapVariantId && <SettingsLinkRow to="/catalog/new" label={t.wrapCreate} icon={IconGift} tone="pink" />}
         <InputRow
           label={t.messageLength}
-          hint={fmt(t.messageLengthHint, bounds)}
+          note={fmt(t.messageLengthHint, bounds)}
           error={lengthValid ? undefined : fmt(t.messageLengthInvalid, bounds)}
           type="number"
           inputMode="numeric"

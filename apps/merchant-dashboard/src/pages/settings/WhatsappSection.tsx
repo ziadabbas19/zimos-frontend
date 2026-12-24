@@ -396,7 +396,7 @@ function ConnectForm({ appSecretSaved, connected, onCancel, onDone }: { appSecre
         value={appSecret}
         onChange={(e) => setAppSecret(e.target.value)}
         error={errors.appSecret}
-        hint={appSecretSaved ? t.appSecretKeepHint : t.appSecretHint}
+        note={appSecretSaved ? t.appSecretKeepHint : t.appSecretHint}
       />
       <div className="flex justify-end gap-3">
         {onCancel && (

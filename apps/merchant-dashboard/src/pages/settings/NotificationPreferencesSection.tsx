@@ -169,19 +169,21 @@ export function NotificationPreferencesSection() {
                 <p className="text-xs text-ink-soft">{phoneVerified ? t.whatsappHint : t.whatsappNoPhone}</p>
               )}
 
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 size-4 cursor-pointer accent-primary"
-                  checked={data.soundEnabled}
-                  disabled={saving}
-                  onChange={(e) => void save({ soundEnabled: e.target.checked }, { ...data, soundEnabled: e.target.checked })}
-                />
-                <span>
-                  <span className="block text-sm font-medium text-ink">{t.sound}</span>
-                  <span className="block text-xs text-ink-soft">{t.soundHint}</span>
-                </span>
-              </label>
+              <div className="flex items-center gap-1.5">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 size-4 cursor-pointer accent-primary"
+                    checked={data.soundEnabled}
+                    disabled={saving}
+                    onChange={(e) => void save({ soundEnabled: e.target.checked }, { ...data, soundEnabled: e.target.checked })}
+                  />
+                  <span>
+                    <span className="block text-sm font-medium text-ink">{t.sound}</span>
+                  </span>
+                </label>
+                <HelpMark>{t.soundHint}</HelpMark>
+              </div>
             </div>
           )}
         </DataState>

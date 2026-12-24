@@ -338,7 +338,7 @@ function CrossSellDialog({
           </div>
           <TextField
             label={t.maxItems}
-            hint={t.maxItemsHint}
+            note={t.maxItemsHint}
             type="number"
             inputMode="numeric"
             min={1}

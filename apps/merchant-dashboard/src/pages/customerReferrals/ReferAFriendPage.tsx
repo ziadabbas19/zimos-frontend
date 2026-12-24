@@ -240,7 +240,7 @@ export function ReferAFriendPage() {
               <SettingsGroup title={t.friendTitle}>
                 <SettingsRow
                   label={t.friendPercent}
-                  hint={t.friendPercentHint}
+                  note={t.friendPercentHint}
                   htmlFor={field("percent")}
                   error={errors.friend}
                   control={

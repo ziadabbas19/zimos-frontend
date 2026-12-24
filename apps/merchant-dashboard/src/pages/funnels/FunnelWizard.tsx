@@ -343,7 +343,7 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
           </button>
           {moreOpen && (
             <div className="space-y-3">
-              <TextField label={t.link} dir="ltr" maxLength={63} value={link} disabled={busy} hint={t.linkHint} autoCapitalize="none" spellCheck={false} onChange={(e) => setLink(e.target.value)} />
+              <TextField label={t.link} dir="ltr" maxLength={63} value={link} disabled={busy} note={t.linkHint} autoCapitalize="none" spellCheck={false} onChange={(e) => setLink(e.target.value)} />
             </div>
           )}
         </section>

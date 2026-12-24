@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react";
 import { ELEMENT_SPECS } from "./blocks";
 import { EditorLocaleContext } from "./editorLocale";
 import { ElementField } from "./inspector/ElementFields";
+import { LocaleProvider } from "@/i18n/LocaleContext";
 import { renderWithProviders } from "@/test/renderWithProviders";
 
 /**
@@ -47,7 +48,11 @@ describe("the picture slider's height on a phone", () => {
     await user.type(input, "320");
     expect(onChange).toHaveBeenLastCalledWith("heightMobile", 320);
 
-    rerender(<ElementField elementType="hero_slider" spec={heightField("heightMobile")} props={{ height: 620, heightMobile: 320 }} onChange={onChange} />);
+    rerender(
+      <LocaleProvider>
+        <ElementField elementType="hero_slider" spec={heightField("heightMobile")} props={{ height: 620, heightMobile: 320 }} onChange={onChange} />
+      </LocaleProvider>
+    );
     await user.clear(screen.getByLabelText("Height on a phone (px)"));
     expect(onChange).toHaveBeenLastCalledWith("heightMobile", undefined);
   });

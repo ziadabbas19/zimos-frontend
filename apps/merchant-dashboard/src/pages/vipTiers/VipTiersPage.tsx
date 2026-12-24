@@ -461,7 +461,7 @@ export function VipTiersPage() {
                               )}
                             </Field>
                           )}
-                          <Field label={t.percentOff} error={problems?.percent} hint={t.percentHint}>
+                          <Field label={t.percentOff} error={problems?.percent} note={t.percentHint}>
                             {(props) => (
                               <div className="flex items-center gap-2">
                                 <Input

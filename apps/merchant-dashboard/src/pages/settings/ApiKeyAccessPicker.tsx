@@ -1,5 +1,6 @@
 import type { ApiKeyScope } from "@store-builder/api-client";
 import { useT } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Select } from "@/components/Select";
 
 /**
@@ -96,8 +97,10 @@ export function ApiKeyAccessPicker({ value, onChange }: { value: AccessMap; onCh
   const t = useT(STRINGS);
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-ink">{t.title}</legend>
-      <p className="text-xs text-ink-soft">{t.hint}</p>
+      <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+        {t.title}
+        <HelpMark>{t.hint}</HelpMark>
+      </legend>
       <ul className="divide-y divide-line rounded-md border border-line">
         {ORDER.map((resource) => {
           const id = `api-key-access-${resource}`;

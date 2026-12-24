@@ -10,6 +10,7 @@ import { majorToMinor, minorToMajorInput } from "@/lib/format";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { Field } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
@@ -221,8 +222,10 @@ function SettingsForm({
       </Field>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium text-ink">{t.governorates}</legend>
-        <p className="text-xs text-ink-soft">{t.governoratesHint}</p>
+        <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+          {t.governorates}
+          <HelpMark>{t.governoratesHint}</HelpMark>
+        </legend>
         {settings.pricingMode === "weight_tiers" && <Alert variant="info">{t.tierModeNote}</Alert>}
         {fieldErrors.governorateRates && <p className="text-xs font-medium text-danger">{fieldErrors.governorateRates}</p>}
         <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -240,8 +243,10 @@ function SettingsForm({
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium text-ink">{t.areas}</legend>
-        <p className="text-xs text-ink-soft">{t.areasHint}</p>
+        <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+          {t.areas}
+          <HelpMark>{t.areasHint}</HelpMark>
+        </legend>
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={areasOnly} onChange={(e) => setAreasOnly(e.target.checked)} />
           {t.areasOnly}
@@ -267,8 +272,10 @@ function SettingsForm({
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium text-ink">{t.pickup}</legend>
-        <p className="text-xs text-ink-soft">{t.pickupHint}</p>
+        <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+          {t.pickup}
+          <HelpMark>{t.pickupHint}</HelpMark>
+        </legend>
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={pickup.enabled} onChange={(e) => setPickup({ ...pickup, enabled: e.target.checked })} />
           {t.pickupOn}

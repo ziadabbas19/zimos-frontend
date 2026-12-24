@@ -19,7 +19,6 @@ import { Button, cn } from "@store-builder/ui";
 import type { PageColumn, PageElement, PageSection } from "@store-builder/api-client";
 import { TriggerPopover as Popover, PopoverClose } from "@/components/TriggerPopover";
 import { Segmented } from "@/components/Segmented";
-import { FieldHelpContext } from "@/components/fieldHelp";
 import {
   COLUMN_SETTING_SPECS,
   ELEMENT_SPECS,
@@ -695,7 +694,6 @@ export function SectionInspector({
 
   return (
     <InspectorEnvProvider value={env}>
-      <FieldHelpContext value={true}>
       <div
         ref={rootRef}
         data-slot="inspector"
@@ -757,7 +755,6 @@ export function SectionInspector({
           )}
         </div>
       </div>
-      </FieldHelpContext>
     </InspectorEnvProvider>
   );
 }

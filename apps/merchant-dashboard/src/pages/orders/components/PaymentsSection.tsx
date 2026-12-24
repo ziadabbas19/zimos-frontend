@@ -542,7 +542,7 @@ function RefundDialog({
           value={amount}
           onChange={setAmount}
           currency={order.currency}
-          hint={fmt(t.amountHint, { max: money(max) })}
+          note={fmt(t.amountHint, { max: money(max) })}
           required
         />
         <Field label={t.reason} required={destination.reasonRequired}>

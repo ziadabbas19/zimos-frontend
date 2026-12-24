@@ -933,7 +933,7 @@ function TemplateForm({
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           error={errors.phone}
-          hint={t.phoneHint}
+          note={t.phoneHint}
         />
       )}
       {/* A template synced from Meta fills the name, language and variable count. */}
@@ -963,7 +963,7 @@ function TemplateForm({
             dir="ltr"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
-            hint={t.languageHint}
+            note={t.languageHint}
           />
         </div>
       </TemplatePicker>

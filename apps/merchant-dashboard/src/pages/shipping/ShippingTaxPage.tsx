@@ -842,7 +842,7 @@ function ZoneForm({
         value={countries}
         onChange={(e) => setCountries(e.target.value)}
         error={fieldErrors.countries}
-        hint={tr.countriesHint}
+        note={tr.countriesHint}
         placeholder="EG, SA"
       />
       <div className="flex justify-end gap-3">
@@ -1151,7 +1151,6 @@ function RateForm({
         value={carrierCode}
         onChange={(e) => setCarrierCode(e.target.value)}
         error={fieldErrors.carrierCode}
-        hint={tr.optional}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -1175,7 +1174,6 @@ function RateForm({
         <Field
           label={tr.estMaxDays}
           error={fieldErrors.estimatedDeliveryMaxDays}
-          hint={tr.optional}
         >
           {({ id, ...aria }) => (
             <Input
@@ -1297,7 +1295,6 @@ function TaxRateForm({
           value={region}
           onChange={(e) => setRegion(e.target.value)}
           error={fieldErrors.region}
-          hint={tr.optional}
         />
       </div>
 
@@ -1305,7 +1302,7 @@ function TaxRateForm({
         label={tr.taxRate}
         required
         error={fieldErrors.rateBasisPoints}
-        hint={tr.taxRateHint}
+        note={tr.taxRateHint}
       >
         {({ id, ...aria }) => (
           <div className="relative">

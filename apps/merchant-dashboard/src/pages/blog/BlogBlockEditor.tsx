@@ -432,7 +432,7 @@ function BlockCard({
               <Field label={t.alt} error={problemText(t, shown.alt)}>
                 {({ id, ...aria }) => <Input id={id} {...aria} dir="auto" maxLength={200} value={block.alt} onChange={(e) => onChange({ alt: e.target.value })} />}
               </Field>
-              <Field label={t.caption} hint={t.optional} error={problemText(t, shown.caption)}>
+              <Field label={t.caption} error={problemText(t, shown.caption)}>
                 {({ id, ...aria }) => (
                   <Input id={id} {...aria} dir="auto" maxLength={300} value={block.caption} onChange={(e) => onChange({ caption: e.target.value })} />
                 )}
@@ -442,7 +442,7 @@ function BlockCard({
 
           {block.type === "list" && (
             <>
-              <Field label={t.items} hint={t.itemsHint} error={problemText(t, shown.items)}>
+              <Field label={t.items} note={t.itemsHint} error={problemText(t, shown.items)}>
                 {({ id, ...aria }) => <Textarea id={id} {...aria} dir="auto" rows={5} value={block.items} onChange={(e) => onChange({ items: e.target.value })} />}
               </Field>
               <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
@@ -457,7 +457,7 @@ function BlockCard({
               <Field label={t.quoteText} error={problemText(t, shown.text)}>
                 {({ id, ...aria }) => <Textarea id={id} {...aria} dir="auto" rows={3} maxLength={10000} value={block.text} onChange={(e) => onChange({ text: e.target.value })} />}
               </Field>
-              <Field label={t.cite} hint={t.optional} error={problemText(t, shown.cite)}>
+              <Field label={t.cite} error={problemText(t, shown.cite)}>
                 {({ id, ...aria }) => <Input id={id} {...aria} dir="auto" maxLength={200} value={block.cite} onChange={(e) => onChange({ cite: e.target.value })} />}
               </Field>
             </>

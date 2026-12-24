@@ -5,6 +5,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Select } from "@/components/Select";
 
 /** Pieces the offer screens share: the store's products and the two product pickers. (The row of a rule is OfferKit's OfferRow.) */
@@ -58,7 +59,10 @@ export function ProductSelect({
   const t = useT(STRINGS);
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id}>{label}</Label>
+        {hint && <HelpMark className="-my-1">{hint}</HelpMark>}
+      </div>
       <Select id={id} className="h-11 text-base md:h-10 md:text-sm" value={value ?? ""} disabled={disabled} onChange={(e) => onChange(e.target.value || null)}>
         <option value="">{anyLabel ?? t.anyProduct}</option>
         {products.map((p) => (
@@ -67,7 +71,6 @@ export function ProductSelect({
           </option>
         ))}
       </Select>
-      {hint && <p className="text-xs text-ink-soft">{hint}</p>}
     </div>
   );
 }
@@ -104,9 +107,9 @@ export function ProductChecklist({
     <fieldset className={cn("min-w-0 space-y-1.5", className)}>
       <legend className="text-sm font-medium text-ink">
         {label}
+        {hint && <HelpMark className="ms-1.5 align-middle">{hint}</HelpMark>}
         {value.length > 0 && <span className="ms-2 text-xs font-normal text-ink-soft tabular-nums">{fmt(t.selected, { count: value.length })}</span>}
       </legend>
-      {hint && <p className="text-xs text-ink-soft">{hint}</p>}
       <Input
         type="search"
         aria-label={t.search}

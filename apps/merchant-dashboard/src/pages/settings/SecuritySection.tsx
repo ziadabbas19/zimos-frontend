@@ -169,7 +169,7 @@ function DevicesPanel({ t }: { t: T }) {
       <SettingsGroup title={t.devicesTitle} searchAnchor="devices">
         <SettingsRow
           label={t.signOutAll}
-          hint={t.signOutAllHint}
+          note={t.signOutAllHint}
           control={
             <Button variant="ghost" className="min-h-11 text-danger hover:bg-danger-soft" onClick={() => setAsking(true)}>
               {t.signOut}
@@ -312,7 +312,7 @@ function TwoStepPanel({ t }: { t: T }) {
           <SettingsGroup title={t.twoTitle} description={t.twoHint} searchAnchor="two-step">
             <SettingsRow
               label={t.status}
-              hint={data.mode !== "off" && data.rememberedDevices > 0 ? fmt(t.remembered, { count: data.rememberedDevices }) : undefined}
+              note={data.mode !== "off" && data.rememberedDevices > 0 ? fmt(t.remembered, { count: data.rememberedDevices }) : undefined}
               control={
                 <div className="flex flex-wrap items-center justify-end gap-2">
                   <StatusBadge value={data.mode} tone={data.mode === "off" ? "neutral" : "success"} text={modeLabel[data.mode]} />

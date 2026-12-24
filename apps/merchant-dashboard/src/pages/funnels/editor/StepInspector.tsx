@@ -100,9 +100,9 @@ function Group({ title, hint, action, children }: { title: string; hint?: string
   return (
     <section className="zimos-funnel-group space-y-2.5">
       <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <h3 className="text-sm font-semibold text-ink">{title}</h3>
-          {hint && <p className="text-xs leading-5 text-ink-soft">{hint}</p>}
+          {hint && <HelpMark>{hint}</HelpMark>}
         </div>
         {action}
       </div>

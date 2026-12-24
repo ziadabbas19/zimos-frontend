@@ -462,8 +462,8 @@ export function RuleEditorDialog({
                 </Select>
               )}
             </Field>
-            <TextField label={t.governorates} hint={t.listHint} value={governorates} onChange={(e) => setGovernorates(e.target.value)} />
-            <TextField label={t.tags} hint={t.listHint} value={tags} onChange={(e) => setTags(e.target.value)} />
+            <TextField label={t.governorates} note={t.listHint} value={governorates} onChange={(e) => setGovernorates(e.target.value)} />
+            <TextField label={t.tags} note={t.listHint} value={tags} onChange={(e) => setTags(e.target.value)} />
             <SegmentConditionFields value={segment} onChange={setSegment} />
             <ProductFunnelConditionFields productIds={scope.productIds} funnelIds={scope.funnelIds} onChange={setScope} />
             <TextField label={t.coupon} dir="ltr" value={coupon} maxLength={100} onChange={(e) => setCoupon(e.target.value)} />

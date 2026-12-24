@@ -276,7 +276,7 @@ function BulkCodesDialog({ onClose, onGenerated }: { onClose: () => void; onGene
               onChange={(e) => setValue(e.target.value)}
             />
           )}
-          <TextField label={t.minimum} hint={t.minimumHint} type="number" inputMode="decimal" min={0} dir="ltr" value={minimum} disabled={busy} onChange={(e) => setMinimum(e.target.value)} />
+          <TextField label={t.minimum} type="number" inputMode="decimal" min={0} dir="ltr" value={minimum} disabled={busy} onChange={(e) => setMinimum(e.target.value)} />
           <TextField label={t.usage} hint={t.usageHint} type="number" inputMode="numeric" min={1} value={usage} disabled={busy} onChange={(e) => setUsage(e.target.value)} />
         </div>
 

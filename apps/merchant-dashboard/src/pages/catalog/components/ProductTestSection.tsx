@@ -370,7 +370,7 @@ function NewTestForm({
           <MoneyInput
             key={v.id}
             label={fmt(t.priceB, { variant: variantLabel(v) })}
-            hint={fmt(t.priceHint, { price: formatMoney(v.priceAmount, v.currency) })}
+            note={fmt(t.priceHint, { price: formatMoney(v.priceAmount, v.currency) })}
             currency={v.currency}
             placeholder={minorToMajorInput(v.priceAmount)}
             value={prices[v.id] ?? ""}
