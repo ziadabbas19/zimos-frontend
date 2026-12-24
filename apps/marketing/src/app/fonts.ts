@@ -1,7 +1,7 @@
-import { Alexandria, Fraunces, IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from "next/font/google";
 
 /**
- * All four families are declared on every route (the locale is only known
+ * All three families are declared on every route (the locale is only known
  * per-request, below the root layout). Each exposes a CSS variable; the root
  * layout puts every `.variable` class on <html> plus a `lang-*` class, and
  * `globals.css` maps `--font-heading` / `--font-body` to the right pair for
@@ -33,15 +33,8 @@ export const plusJakarta = Plus_Jakarta_Sans({
   preload: false,
 });
 
-// Arabic headings: a geometric display face, one variable file for every
-// weight. It carries Latin too, so "ZIMOS" inside an Arabic title matches.
-export const alexandria = Alexandria({
-  subsets: ["arabic"],
-  display: "swap",
-  variable: "--font-alexandria",
-});
-
-// Arabic body (not a variable font — weights are explicit).
+// Arabic, titles and body: the dashboard's family (not a variable font —
+// weights are explicit; the titles take 700).
 export const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["400", "500", "600", "700"],
@@ -53,6 +46,5 @@ export const plexArabic = IBM_Plex_Sans_Arabic({
 export const fontVariables = [
   fraunces.variable,
   plusJakarta.variable,
-  alexandria.variable,
   plexArabic.variable,
 ].join(" ");
