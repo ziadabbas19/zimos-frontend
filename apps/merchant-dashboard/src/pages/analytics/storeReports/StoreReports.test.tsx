@@ -148,7 +148,7 @@ describe("the extra ad platforms' pixels", () => {
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("combobox", { name: /^Platform/ }));
     await user.click(screen.getByRole("option", { name: "Pinterest" }));
-    await user.type(within(dialog).getByPlaceholderText("2612345678901"), "2612345678901");
+    await user.type(within(dialog).getByPlaceholderText(/2612345678901/), "2612345678901");
     await user.click(within(dialog).getByRole("switch", { name: /Conversions API/ }));
     await waitFor(() => expect(within(dialog).getByRole("button", { name: "Save" })).toBeDisabled());
     expect(callsTo(calls, "POST", "/tracking-pixels")).toHaveLength(0);
