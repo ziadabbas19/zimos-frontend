@@ -165,7 +165,7 @@ export const STAGE_TONE: Record<OrderStage, BadgeTone> = {
   delivery_failed: "danger",
   delivered: "success",
   returned: "danger",
-  cancelled: "neutral",
+  cancelled: "danger",
 };
 
 /**

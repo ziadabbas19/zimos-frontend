@@ -1,5 +1,4 @@
 import { cn } from "@store-builder/ui";
-import { ContactActions } from "@/components/ContactActions";
 import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { useQuickLookRow } from "@/components/QuickLook";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -15,7 +14,9 @@ import { STAGE_TONE } from "../orderLabels";
 import { OrderFlag, type OrderRowView } from "./orderRow";
 import { TABLE_HEAD } from "@/components/tableHead";
 import { DELIVERY_ODDS_ENABLED } from "@/lib/features";
+import { ColumnMenu, type ColumnMenuState } from "./ColumnMenu";
 import { DeliveryOddsPill, DeliveryRecord } from "./DeliveryOddsPill";
+import type { MenuColumn } from "./useColumnMenus";
 import type { RowExtras } from "./useRowExtras";
 
 const STRINGS = {
@@ -27,7 +28,7 @@ const STRINGS = {
     colOdds: "Delivery chance",
     colAmount: "Amount",
     colStatus: "Status",
-    colContact: "Call or WhatsApp",
+    colDate: "Date",
     selectAll: "Select all orders shown",
     selectOrder: "Select order {number}",
     unseen: "Not opened yet",
@@ -45,7 +46,7 @@ const STRINGS = {
     colOdds: "فرصة التوصيل",
     colAmount: "المبلغ",
     colStatus: "الحالة",
-    colContact: "اتصال أو واتساب",
+    colDate: "التاريخ",
     selectAll: "تحديد كل الطلبات المعروضة",
     selectOrder: "تحديد الطلب {number}",
     unseen: "لم يُفتح بعد",
@@ -74,6 +75,8 @@ export interface OrdersTableProps {
   onOpen: (view: OrderRowView) => void;
   /** Each order's delivery odds and each product's picture, as they arrive (useRowExtras). */
   extras: RowExtras;
+  /** What each heading sorts and filters by. */
+  menus: Record<MenuColumn, ColumnMenuState>;
 }
 
 /** Things in a row that are pressed for themselves: a press on one is not a press on the row. */
@@ -89,11 +92,12 @@ function isRowPress(target: EventTarget, row: HTMLElement): boolean {
 
 /**
  * The orders as one table on a sheet of glass, from md up, in the Sharks
- * panel's order: the order (its number, which opens it, and when it was
- * placed), the customer (name, phone and place, and the record behind the
- * odds), what was ordered as it looks, how likely it is to be delivered (with
- * DELIVERY_ODDS_ENABLED), how much and where it stands — then the merchant's
- * own columns, and call / WhatsApp at the row's end.
+ * panel's order: the order's number, which opens it, the customer (name, phone
+ * and place, and the record behind the odds), what was ordered as it looks,
+ * how likely it is to be delivered (with DELIVERY_ODDS_ENABLED), how much and
+ * where it stands — then the merchant's own columns, and when it was placed at
+ * the row's end. A heading opens its own sort and filters. Call and WhatsApp
+ * are in Quick Look and the row's menu.
  *
  * A row opens Quick Look (a click anywhere on it, or Space while it has
  * focus); Enter on it, or its order number, opens the order's page, the name,
@@ -103,7 +107,7 @@ function isRowPress(target: EventTarget, row: HTMLElement): boolean {
  * Material (the row under the pointer, the selected tint, the small chips) is
  * in glass/orders.css; without the glass layer it is a solid raised sheet.
  */
-export function OrdersTable({ rows, columns, selected, onToggle, allSelected, onToggleAll, menuFor, onPeek, onOpen, extras }: OrdersTableProps) {
+export function OrdersTable({ rows, columns, selected, onToggle, allSelected, onToggleAll, menuFor, onPeek, onOpen, extras, menus }: OrdersTableProps) {
   const t = useT(STRINGS);
   const columnLabel = useColumnLabel();
   // One clock for the whole list, so every row's "3 hours ago" moves together.
@@ -136,32 +140,32 @@ export function OrdersTable({ rows, columns, selected, onToggle, allSelected, on
               </label>
             </th>
             <th scope="col" className={head}>
-              {t.colOrder}
+              <ColumnMenu label={t.colOrder} menu={menus.order} />
             </th>
             <th scope="col" className={head}>
-              {t.colCustomer}
+              <ColumnMenu label={t.colCustomer} menu={menus.customer} />
             </th>
             <th scope="col" className={head}>
-              {t.colProducts}
+              <ColumnMenu label={t.colProducts} menu={menus.products} />
             </th>
             {DELIVERY_ODDS_ENABLED && (
               <th scope="col" className={head}>
                 {t.colOdds}
               </th>
             )}
-            <th scope="col" className={head}>
-              {t.colAmount}
+            <th scope="col" className={head} aria-sort={menus.amount.sorted}>
+              <ColumnMenu label={t.colAmount} menu={menus.amount} />
             </th>
             <th scope="col" className={head}>
-              {t.colStatus}
+              <ColumnMenu label={t.colStatus} menu={menus.status} />
             </th>
             {columns.map((column) => (
               <th key={column} scope="col" className="px-4 py-3 text-start font-medium whitespace-nowrap">
                 {columnLabel(column)}
               </th>
             ))}
-            <th scope="col" className="px-2 py-3">
-              <span className="sr-only">{t.colContact}</span>
+            <th scope="col" className={head} aria-sort={menus.date.sorted}>
+              <ColumnMenu label={t.colDate} menu={menus.date} />
             </th>
           </tr>
         </thead>
@@ -210,7 +214,7 @@ function OrderTableRow({
   t: Strings;
   extras: RowExtras;
 }) {
-  const { order, to, name, rawPhone, phone, place, money, stageLabel, meta, flags } = view;
+  const { order, to, name, rawPhone, place, money, stageLabel, meta, flags } = view;
   // Space on the focused row peeks; a key pressed on one of its controls is that control's.
   const peekProps = useQuickLookRow(() => onPeek(view));
   const odds = extras.odds.get(order.id);
@@ -274,16 +278,13 @@ function OrderTableRow({
               // The row is the source of the journey into the order's page.
               onClick={(e) => markViewSource(e.currentTarget.closest("tr"))}
               className={cn(
-                "zimos-order-number relative rounded-sm text-sm leading-6 text-ink underline-offset-2 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-3",
+                "zimos-order-number relative rounded-sm text-sm leading-6 text-primary-dark underline-offset-2 hover:text-primary hover:underline dark:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-3",
                 meta.isSeen ? "font-medium" : "font-semibold"
               )}
             >
               <bdi dir="ltr">{order.orderNumber}</bdi>
             </ViewLink>
           </div>
-          <time dateTime={order.createdAt} title={formatRelative(order.createdAt, now, getIntlLocale())} className="block text-xs leading-5 text-ink-soft tabular-nums">
-            {formatDateTime(order.createdAt)}
-          </time>
         </td>
 
         <td className="max-w-48 px-2">
@@ -369,7 +370,7 @@ function OrderTableRow({
         <td className="px-2">
           {order.stage && stageLabel ? (
             <span data-vt-part="status" className="inline-flex">
-              <StatusBadge value={order.stage} tone={STAGE_TONE[order.stage]} text={stageLabel} />
+              <StatusBadge value={order.stage} tone={STAGE_TONE[order.stage]} text={stageLabel} className="rounded-full border-transparent px-2.5" />
             </span>
           ) : (
             <span className="text-ink-soft">{t.none}</span>
@@ -380,9 +381,10 @@ function OrderTableRow({
           <OrderColumnCell key={column} column={column} row={view} paymentLabel={view.paymentLabel} now={now} />
         ))}
 
-        <td className="w-px px-2">
-          {/* One tap to call or message. A masked number offers neither: there is nothing to dial. */}
-          {phone && <ContactActions phone={phone} name={order.contactSnapshot?.fullName} className="justify-end" />}
+        <td className="px-2 text-[13px] leading-5 whitespace-nowrap text-ink-soft tabular-nums">
+          <time dateTime={order.createdAt} title={formatRelative(order.createdAt, now, getIntlLocale())}>
+            {formatDateTime(order.createdAt)}
+          </time>
         </td>
       </tr>
     </ContextMenu>
