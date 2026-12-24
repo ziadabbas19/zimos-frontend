@@ -106,7 +106,7 @@ const STRINGS = {
     wabaId: "رقم حساب واتساب للأعمال (WhatsApp Business Account ID)، اختياري",
     appSecret: "المفتاح السري (App Secret)",
     appSecretHint:
-      "من App settings ← Basic، و١٦ حرفًا على الأقل. مطلوب: بدونه لن تصلك ردود العملاء ولا ضغطاتهم على «تأكيد» أو «إلغاء».",
+      "من App settings ← Basic، و16 حرفًا على الأقل. مطلوب: بدونه لن تصلك ردود العملاء ولا ضغطاتهم على «تأكيد» أو «إلغاء».",
     appSecretKeepHint: "اتركه فارغًا للإبقاء على المفتاح السري (App Secret) المحفوظ.",
     appSecretRequired: "المفتاح السري (App Secret) مطلوب: بدونه لن يصلك أي رد من العملاء.",
     connect: "اربط",
@@ -114,7 +114,7 @@ const STRINGS = {
     connectedToast: "تم ربط واتساب.",
     invalidPhoneId: "رقم الهاتف التعريفي (Phone number ID) يجب أن يكون أرقامًا فقط.",
     invalidToken: "رمز الوصول (Access token) أقصر من المتوقع.",
-    invalidSecret: "المفتاح السري (App Secret) يجب ألا يقل عن ١٦ حرفًا.",
+    invalidSecret: "المفتاح السري (App Secret) يجب ألا يقل عن 16 حرفًا.",
     authFailed: "رفضت Meta هذه البيانات. راجع رمز الوصول (Access token) ورقم الهاتف التعريفي (Phone number ID).",
     apiError: "Meta رجّعت خطأ: {message}",
     unreachable: "تعذّر الوصول إلى Meta الآن. حاول مرة أخرى بعد دقيقة.",
