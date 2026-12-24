@@ -10,7 +10,7 @@ import { AuthBackdrop, AuthStage } from "./AuthScene";
 
 /**
  * The one composition of every screen outside the dashboard: sign in, sign up,
- * the password and email links, the username and plan steps, the Google
+ * the password and email links, the plan step, the Google
  * landing, the store picker.
  *
  * The wallpaper, the ZIMOS mark at the top, the language switch in the corner

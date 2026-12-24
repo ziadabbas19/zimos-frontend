@@ -41,15 +41,9 @@ export function ProtectedRoute() {
   // session stays, and the page offers to try again.
   if (status === "unavailable") return <AccountUnavailable />;
 
-  // An account made through Google picks a username before anything else.
-  // `username === undefined` is an API from before usernames: let it through.
-  if (user && user.username === null && location.pathname !== "/choose-username") {
-    return <Navigate to="/choose-username" replace state={{ from: location }} />;
-  }
-
-  // Then, while the server requires a plan at sign-up, one made through Google
-  // chooses its plan (needsPlan from /auth/me).
-  if (user && user.username !== null && needsPlan && location.pathname !== "/choose-plan") {
+  // While the server requires a plan at sign-up, an account made through Google
+  // chooses its plan before anything else (needsPlan from /auth/me).
+  if (user && needsPlan && location.pathname !== "/choose-plan") {
     return <Navigate to="/choose-plan" replace state={{ from: location }} />;
   }
 

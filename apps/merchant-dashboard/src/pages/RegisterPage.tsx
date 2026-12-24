@@ -13,8 +13,6 @@ import { useAuth, ApiError } from "@/context/AuthContext";
 import { apiBaseUrl, apiClient } from "@/lib/apiClient";
 import { AuthDivider, AuthFooter, AuthHeading, AuthLink, AuthShell, GoogleMark } from "./AuthShell";
 import { passwordRuleLabel, unmetPasswordRules } from "@/lib/passwordRules";
-import { UsernameField } from "@/components/UsernameField";
-import { normalizeUsername, usernameSubmittable, type UsernameStatus } from "@/lib/username";
 import { useLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { PlanPicker, PlanSummary, type PlanChoice } from "@/components/plans/PlanPicker";
 import { TermsConsent } from "@/components/plans/TermsConsent";
@@ -42,8 +40,6 @@ const STRINGS = {
     hide: "Hide password",
     passwordRules: "The password still misses some of the rules listed below it.",
     mismatch: "The password and its confirmation don't match.",
-    chooseUsername: "Choose an available username first.",
-    usernameTaken: "Someone just took this username. Choose another one.",
     emailTaken: "An account with this email already exists. Sign in instead.",
     planGone: "That plan is no longer available. Choose another one.",
     planRequired: "Choose a plan to continue.",
@@ -79,8 +75,6 @@ const STRINGS = {
     hide: "إخفاء كلمة المرور",
     passwordRules: "كلمة المرور لا تستوفي بعض الشروط المذكورة أسفلها.",
     mismatch: "كلمة المرور وتأكيدها غير متطابقين.",
-    chooseUsername: "اختر اسم مستخدم متاحًا أولًا.",
-    usernameTaken: "استخدم شخص آخر هذا الاسم للتو. اختر اسمًا آخر.",
     emailTaken: "يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول بدلًا من ذلك.",
     planGone: "هذه الخطة لم تعد متاحة. اختر خطة أخرى.",
     planRequired: "اختر خطة للمتابعة.",
@@ -133,8 +127,6 @@ export function RegisterPage() {
   const [challenge, setChallenge] = useState<VerificationChallenge | null>(null);
 
   const [fullName, setFullName] = useState("");
-  const [username, setUsername] = useState("");
-  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
   // Sent here from a team invite (pages/InviteAcceptPage): its address, and
   // no plan to choose — the server asks none of someone invited to a store.
   const [invite] = useState(readPendingInvite);
@@ -184,7 +176,6 @@ export function RegisterPage() {
   }
 
   function describe(err: unknown): string {
-    if (isApiErrorCode(err, "USERNAME_TAKEN")) return t.usernameTaken;
     if (isApiErrorCode(err, "EMAIL_TAKEN")) return t.emailTaken;
     if (isApiErrorCode(err, "PLAN_NOT_AVAILABLE")) return t.planGone;
     if (isApiErrorCode(err, "PLAN_REQUIRED")) return t.planRequired;
@@ -215,11 +206,6 @@ export function RegisterPage() {
       document.getElementById("phone")?.focus();
       return;
     }
-    if (!usernameSubmittable(usernameStatus)) {
-      setError(t.chooseUsername);
-      document.getElementById("register-username")?.querySelector("input")?.focus();
-      return;
-    }
     if (!acceptTerms) {
       setTermsError(true);
       return;
@@ -233,7 +219,6 @@ export function RegisterPage() {
     try {
       const next = await register({
         fullName,
-        username: normalizeUsername(username),
         email,
         phone,
         password,
@@ -349,8 +334,9 @@ export function RegisterPage() {
           <AuthDivider>{t.or}</AuthDivider>
         </div>
 
-        {/* One column below lg; from lg two, in the fields' order (name | username,
-            email | phone, password | confirm), with the alert, terms and submit full width. */}
+        {/* One column below lg; from lg two, in the fields' order (email | phone,
+            password | confirm), with the alert, name, terms and submit full width.
+            No username: the server makes one from the email. */}
         <form onSubmit={handleSubmit} className="space-y-5 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-5 lg:space-y-0">
           {error && (
             <Alert variant="danger" className="lg:col-span-2">
@@ -358,7 +344,7 @@ export function RegisterPage() {
             </Alert>
           )}
 
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 lg:col-span-2">
             <Label htmlFor="fullName">{t.fullName}</Label>
             <Input
               id="fullName"
@@ -369,10 +355,6 @@ export function RegisterPage() {
               placeholder={t.fullNamePlaceholder}
               className="min-h-11"
             />
-          </div>
-
-          <div id="register-username">
-            <UsernameField value={username} onChange={setUsername} onStatus={setUsernameStatus} />
           </div>
 
           <div className="space-y-1.5">
