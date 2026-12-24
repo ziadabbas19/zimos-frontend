@@ -51,7 +51,6 @@ const STRINGS = {
     youtube: "YouTube",
     snapchat: "Snapchat",
     x: "X",
-    linkHint: "A full link starting with https://",
     whatsappButton: "Floating WhatsApp button",
     whatsappDescription: "A chat button pinned to the corner of every store page.",
     whatsappEnabled: "Show the button",
@@ -94,7 +93,6 @@ const STRINGS = {
     youtube: "يوتيوب",
     snapchat: "سناب شات",
     x: "إكس",
-    linkHint: "رابط كامل يبدأ بـ https://",
     whatsappButton: "زر واتساب العائم",
     whatsappDescription: "زر محادثة ثابت في ركن كل صفحات المتجر.",
     whatsappEnabled: "إظهار الزر",
@@ -178,7 +176,6 @@ export function GeneralTab() {
               />
             ))}
           </div>
-          <p className="mt-3 text-xs text-ink-soft">{t.linkHint}</p>
         </Section>
 
         <Section title={t.whatsappButton} icon={IconChat} tone="green" description={t.whatsappDescription} searchAnchor="whatsapp-button">
