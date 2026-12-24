@@ -38,8 +38,7 @@ import {
 } from "@/lib/features";
 import { CONNECT_ASSISTANT_PATH } from "@/lib/pendingAssistant";
 import { REWARDS_HOME } from "@/pages/loyalty/RewardsTabs";
-import { GoLiveDialog } from "@/components/GoLiveDialog";
-import { ConfirmEmailDialog } from "@/components/ConfirmEmailDialog";
+import { ConfirmEmailDialogHost, GoLiveDialogHost } from "@/components/HeldDialogs";
 
 // Every page is code-split: the first load brings the frame and the page
 // asked for, nothing else. The pages that used to come with the main bundle
@@ -354,9 +353,9 @@ export default function App() {
               </Routes>
               </UnsavedGuardProvider>
               {/* A draft store's subscribe dialog, opened from anywhere (lib/goLive). */}
-              <GoLiveDialog />
+              <GoLiveDialogHost />
               {/* The email-confirmation code, above it when both are open (lib/emailConfirm). */}
-              <ConfirmEmailDialog />
+              <ConfirmEmailDialogHost />
             </ToastProvider>
           </WorkspaceProvider>
         </AuthProvider>
