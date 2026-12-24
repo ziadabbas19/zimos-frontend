@@ -40,6 +40,8 @@ const STRINGS = {
     status: "Status",
     allowOverselling: "Allow overselling (accept orders past available stock)",
     priceInvalid: "Enter a valid price (0 or more).",
+    stockInvalid: "Enter a whole number, 0 or more.",
+    stockRequired: "Enter how many you have. 0 shows it as sold out.",
     costInvalid: "Enter a valid cost, or leave it blank.",
     compareAtInvalid: "Enter a valid amount, or leave it blank.",
     weight: "Weight",
@@ -75,6 +77,8 @@ const STRINGS = {
     status: "الحالة",
     allowOverselling: "السماح بالبيع بعد نفاد المخزون (قبول طلبات تتجاوز المتاح)",
     priceInvalid: "أدخل سعرًا صحيحًا (صفر أو أكثر).",
+    stockInvalid: "أدخل رقمًا صحيحًا، صفر أو أكثر.",
+    stockRequired: "اكتب الكمية المتاحة. الرقم 0 يُظهره كنافد.",
     costInvalid: "أدخل تكلفة صحيحة، أو اتركها فارغة.",
     compareAtInvalid: "أدخل مبلغًا صحيحًا، أو اتركه فارغًا.",
     weight: "الوزن",
@@ -147,7 +151,8 @@ export function VariantForm({ productId, variant, like, onAdded, onDone, onCance
   const [cost, setCost] = useState(minorToMajorInput(base?.costAmount));
   const [compareAt, setCompareAt] = useState(minorToMajorInput(base?.compareAtAmount));
   const [weight, setWeight] = useState(gramsToKgInput(base?.weightGrams));
-  const [stock, setStock] = useState("0");
+  // Starts blank and is asked for: a 0 left there by us put a size in the store already sold out.
+  const [stock, setStock] = useState("");
   const [options, setOptions] = useState(variant ? stringifyOptionValues(variant.optionValues) : optionNames(like));
   const [allowOverselling, setAllowOverselling] = useState(base?.allowOverselling ?? false);
   const [status, setStatus] = useState<"active" | "archived">(variant?.status ?? "active");
@@ -185,6 +190,15 @@ export function VariantForm({ productId, variant, like, onAdded, onDone, onCance
       setFieldErrors({ weightGrams: t.weightInvalid });
       return;
     }
+    const stockValue = stock.trim() === "" ? 0 : Number(stock);
+    if (!isEdit && stock.trim() === "" && !allowOverselling) {
+      setFieldErrors({ stockOnHand: t.stockRequired });
+      return;
+    }
+    if (!isEdit && (!Number.isInteger(stockValue) || stockValue < 0)) {
+      setFieldErrors({ stockOnHand: t.stockInvalid });
+      return;
+    }
     const parsed = parseOptionValues(options);
     if (!isEdit && parsed.bad.length > 0) {
       setFieldErrors({ optionValues: fmt(t.optionsInvalid, { text: parsed.bad.join(" · ") }) });
@@ -206,7 +220,6 @@ export function VariantForm({ productId, variant, like, onAdded, onDone, onCance
         };
         await apiClient.updateVariant(workspaceId, variant.id, payload);
       } else {
-        const stockValue = Number(stock);
         const payload: CreateVariantPayload = {
           sku: sku.trim() || null,
           priceAmount: priceMinor,
@@ -216,14 +229,14 @@ export function VariantForm({ productId, variant, like, onAdded, onDone, onCance
           weightGrams,
           allowOverselling,
           ...{ imageUrl: imageUrl || null },
-          stockOnHand: Number.isFinite(stockValue) && stockValue > 0 ? Math.floor(stockValue) : 0,
+          stockOnHand: stockValue,
         };
         await apiClient.createVariant(workspaceId, productId, payload);
         if (another) {
           // S, M, L: what they share stays, what tells them apart starts empty.
           setAdded(fmt(t.addedAnother, { options: formatOptions(parsed.options) || sku.trim() || t.add }));
           setSku("");
-          setStock("0");
+          setStock("");
           setImageUrl("");
           setOptions(Object.keys(parsed.options).map((name) => `${name}=`).join(", "));
           onAdded?.();
@@ -302,6 +315,7 @@ export function VariantForm({ productId, variant, like, onAdded, onDone, onCance
         <>
           <TextField
             label={t.stock}
+            required={!allowOverselling}
             type="number"
             min={0}
             value={stock}
