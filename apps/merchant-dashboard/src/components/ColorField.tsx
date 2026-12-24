@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { IconCheck } from "@/components/icons";
 import { Input, Label, cn } from "@store-builder/ui";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { BRAND_COLOR_PRESETS, normalizeHex } from "@/lib/brandColors";
@@ -79,7 +79,7 @@ export function ColorField({
               )}
               style={{ backgroundColor: preset }}
             >
-              {active && <Check className="size-3.5 text-white drop-shadow" aria-hidden />}
+              {active && <IconCheck className="size-3.5 text-white drop-shadow" aria-hidden />}
             </button>
           );
         })}

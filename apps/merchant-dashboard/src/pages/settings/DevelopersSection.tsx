@@ -43,6 +43,7 @@ import { AssistantsPanel, isAssistantKey } from "./AssistantsPanel";
 import { ApiKeyAccessPicker, EMPTY_ACCESS, countExtraResources, scopesForAccess, type AccessMap } from "./ApiKeyAccessPicker";
 import { TextField } from "@/components/Field";
 import { StatusBadge } from "@/components/StatusBadge";
+import { formatDateTime } from "@/lib/dates";
 
 /**
  * Settings → Developers: the API keys and webhook endpoints a merchant hands
@@ -263,7 +264,7 @@ const STRINGS = {
 
 type T = (typeof STRINGS)["en"];
 
-const when = (iso: string) => new Date(iso).toLocaleString();
+const when = (iso: string) => formatDateTime(iso);
 
 const DELIVERY_TONE = { pending: "warning", delivered: "success", failed: "warning", exhausted: "danger" } as const;
 

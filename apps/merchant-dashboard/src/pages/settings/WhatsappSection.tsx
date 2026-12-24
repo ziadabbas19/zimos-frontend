@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Copy, RefreshCw } from "lucide-react";
+import { IconCopy, IconRefresh } from "@/components/icons";
 import { Alert, Button, Card, cn, ZLoader } from "@store-builder/ui";
 import type { WhatsappIntegrationConnected } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -436,7 +436,7 @@ function ConnectedView({
             <p className="text-sm">{integration.lastError ?? "—"}</p>
           </div>
           <Button size="sm" onClick={onReconnect}>
-            <RefreshCw className="size-4" /> {t.reconnect}
+            <IconRefresh className="size-4" /> {t.reconnect}
           </Button>
         </Alert>
       )}
@@ -536,7 +536,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
         {value}
       </code>
       <Button size="icon-sm" variant="ghost" onClick={copy} aria-label={fmt(t.copyLabel, { label })}>
-        <Copy className="size-4" />
+        <IconCopy className="size-4" />
       </Button>
     </div>
   );

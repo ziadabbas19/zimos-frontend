@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Banknote, Coins, Percent, Receipt, TicketPercent, TrendingUp } from "lucide-react";
+import { IconCash, IconCoins, IconPercent, IconReceipt, IconTicketPercent, IconTrendUp } from "@/components/icons";
 import { Alert } from "@store-builder/ui";
 import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
@@ -146,21 +146,21 @@ export function ProfitPage() {
                   profit.grossProfit,
                   previous?.profit.grossProfit
                 )}
-                icon={<TrendingUp />}
+                icon={<IconTrendUp />}
                 tone="green"
               />
               <KpiCard
                 label={t.margin}
                 value={<bdi dir="ltr">{formatPercentValue(margin)}</bdi>}
                 hint={t.marginHint}
-                icon={<Percent />}
+                icon={<IconPercent />}
                 tone="violet"
               />
               <KpiCard
                 label={t.productCost}
                 value={money(profit.productCost)}
                 hint={t.productCostHint}
-                icon={<Coins />}
+                icon={<IconCoins />}
                 tone="green"
               />
               <KpiCard
@@ -171,15 +171,15 @@ export function ProfitPage() {
                   profit.deliveredItemsRevenue,
                   previous?.profit.deliveredItemsRevenue
                 )}
-                icon={<Banknote />}
+                icon={<IconCash />}
                 tone="green"
               />
-              <KpiCard label={t.discounts} value={money(profit.discounts)} icon={<TicketPercent />} tone="violet" />
+              <KpiCard label={t.discounts} value={money(profit.discounts)} icon={<IconTicketPercent />} tone="violet" />
               <KpiCard
                 label={t.shippingCharged}
                 value={money(current.revenue.shippingCharged)}
                 hint={t.shippingHint}
-                icon={<Receipt />}
+                icon={<IconReceipt />}
                 tone="orange"
               />
             </div>
@@ -235,7 +235,7 @@ export function ProfitPage() {
               </div>
             ) : (
               <EmptyState
-                icon={<TrendingUp />}
+                icon={<IconTrendUp />}
                 title={t.noDelivered}
                 description={t.noDeliveredDesc}
               />

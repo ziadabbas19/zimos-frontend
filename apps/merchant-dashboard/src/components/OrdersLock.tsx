@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Lock, Wallet } from "lucide-react";
+import { IconLock, IconWallet } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import { LOCKED_MASK, type LockedOrdersSummary, type Order, type OrderLockReason } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -138,7 +138,7 @@ export function BalanceWidget({ className }: { className?: string }) {
   );
   const body = (
     <>
-      <Wallet className="size-4 shrink-0" aria-hidden />
+      <IconWallet className="size-4 shrink-0" aria-hidden />
       {/* On a phone: the orders it covers only; the whole pill opens the top-up. */}
       <span className="tabular hidden whitespace-nowrap sm:inline">{formatMinorMoney(wallet.balance, wallet.currency)}</span>
       <span className="hidden opacity-60 sm:inline" aria-hidden>
@@ -240,7 +240,7 @@ export function LockedOrdersBanner({ className, onChanged }: { className?: strin
         className
       )}
     >
-      <Lock className="size-4 shrink-0 text-danger" aria-hidden />
+      <IconLock className="size-4 shrink-0 text-danger" aria-hidden />
       <div className="min-w-0 flex-1 space-y-1">
         <p>{fmt(subscription ? t.lockedSubscription : t.lockedBalance, { orders: countOf("order", summary.count), amount })}</p>
         {canSettle && <p className="text-ink-soft">{fmt(t.dueReady, { orders: countOf("order", summary.due) })}</p>}
@@ -274,7 +274,7 @@ export function LockedBadge({ reason, className }: { reason?: OrderLockReason; c
         className
       )}
     >
-      <Lock className="size-3" aria-hidden />
+      <IconLock className="size-3" aria-hidden />
       {t.badge}
     </span>
   );
@@ -285,7 +285,7 @@ export function HiddenValue({ className }: { className?: string }) {
   const t = useT(STRINGS);
   return (
     <span title={t.hiddenTitle} className={cn("inline-flex items-center gap-1 text-ink-soft", className)}>
-      <Lock className="size-3.5 shrink-0" aria-hidden />
+      <IconLock className="size-3.5 shrink-0" aria-hidden />
       <span>{t.hidden}</span>
     </span>
   );
@@ -304,7 +304,7 @@ export function LockedOrderNotice({ order, className }: { order: Pick<Order, "co
       data-testid="locked-order-notice"
       className={cn("flex flex-wrap items-start gap-2 rounded-[0.5rem] border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-ink", className)}
     >
-      <Lock className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+      <IconLock className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
       <p className="min-w-0 flex-1">{subscription ? t.noticeSubscription : t.noticeBalance}</p>
       {canAct && (
         <Link to={subscription ? RENEW_PATH : TOP_UP_PATH} className="inline-flex min-h-11 items-center font-semibold text-danger underline underline-offset-2">

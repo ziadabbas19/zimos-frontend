@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDelete } from "@/components/icons";
-import { BellRing, Download, Monitor, Send, Smartphone } from "lucide-react";
+import { IconBellRinging, IconDelete, IconDesktop, IconDownload, IconPhoneDevice, IconSend } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import { ApiError, pushRemoveDevice, pushSendTest, pushSetDeviceEnabled, type PushConfig, type PushDevice, type PushTestResult } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
@@ -160,7 +159,7 @@ function PushDeviceView({ config }: { config: PushConfig }) {
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-testid="push-device-section">
       <div className="flex items-center gap-1.5">
         <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
-          <BellRing aria-hidden className="size-5 text-primary" />
+          <IconBellRinging aria-hidden className="size-5 text-primary" />
           {t.title}
         </h2>
         <HelpMark>{t.description}</HelpMark>
@@ -177,7 +176,7 @@ function PushDeviceView({ config }: { config: PushConfig }) {
               <div className="flex flex-wrap items-center gap-2">
                 <p className="me-auto text-sm font-medium text-ink">{t.on}</p>
                 <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => void test()}>
-                  <Send aria-hidden />
+                  <IconSend aria-hidden />
                   {t.test}
                 </Button>
                 <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void turnOff()}>
@@ -188,7 +187,7 @@ function PushDeviceView({ config }: { config: PushConfig }) {
               <BlockedSteps platform={here.platform} />
             ) : (
               <Button className="min-h-11 w-full sm:w-auto" disabled={busy !== null} onClick={() => void turnOn()}>
-                <BellRing aria-hidden />
+                <IconBellRinging aria-hidden />
                 {busy === "on" ? t.turningOn : t.turnOn}
               </Button>
             )}
@@ -199,7 +198,7 @@ function PushDeviceView({ config }: { config: PushConfig }) {
           <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] bg-paper-sunken p-3 text-sm text-ink" data-testid="push-install-tip">
             <p className="min-w-0 flex-1">{t.installTip}</p>
             <Button size="sm" variant="outline" onClick={() => void installPrompt.install()}>
-              <Download aria-hidden />
+              <IconDownload aria-hidden />
               {t.install}
             </Button>
           </div>
@@ -251,7 +250,7 @@ function DeviceRow({
   onRemove: () => void;
 }) {
   const t = useT(STRINGS);
-  const Icon = /Android|iOS/.test(label) ? Smartphone : Monitor;
+  const Icon = /Android|iOS/.test(label) ? IconPhoneDevice : IconDesktop;
   const fill = (template: string) => template.replace("{device}", label);
   return (
     <li className="flex flex-wrap items-center gap-3 py-3" data-testid="push-device">
@@ -266,7 +265,7 @@ function DeviceRow({
         </p>
       </div>
       <Button size="sm" variant="ghost" disabled={busy || !device.enabled} aria-label={fill(t.testLabel)} onClick={onTest}>
-        <Send aria-hidden />
+        <IconSend aria-hidden />
         <span className="sr-only sm:not-sr-only">{t.test}</span>
       </Button>
       <button

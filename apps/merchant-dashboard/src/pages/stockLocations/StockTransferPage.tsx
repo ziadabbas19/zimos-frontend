@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Trash2 } from "lucide-react";
+import { IconDelete } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import {
   stockLocationStock,
@@ -237,7 +237,7 @@ export function StockTransferPage() {
                         aria-label={fmt(t.remove, { name: line.name })}
                         className="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-ink-soft hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
                       >
-                        <Trash2 className="size-4" aria-hidden />
+                        <IconDelete className="size-4" aria-hidden />
                       </button>
                     </li>
                   ))}

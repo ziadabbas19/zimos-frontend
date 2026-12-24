@@ -12,10 +12,11 @@ import { formatCount } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { majorToMinor, minorToMajorInput } from "@/lib/format";
-import { fmt, getIntlLocale, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatRate } from "../reports/parts";
 import { formatMetric } from "./boardMetrics";
 import { BOARD_WORDS } from "./boardWords";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -56,7 +57,7 @@ export function TargetsCard({ targets, onEdit }: { targets: ReportsBoardTargets;
   const words = useT(BOARD_WORDS);
   if (targets.targets.length === 0) return null;
   const [year, month] = targets.month.split("-").map(Number);
-  const monthName = new Intl.DateTimeFormat(getIntlLocale(), { month: "long" }).format(new Date(year, month - 1, 1));
+  const monthName = dateFormat({ month: "long" }).format(new Date(year, month - 1, 1));
   const pace = targets.day / targets.days;
   return (
     <Card className="min-w-0 gap-0 p-4">

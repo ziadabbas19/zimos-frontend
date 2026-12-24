@@ -17,7 +17,7 @@ import { PinterestCapiFields } from "./PinterestCapiFields";
 import { PlatformIcon } from "./PlatformIcon";
 import { PLATFORM_META, platformName } from "./pixelPlatforms";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Pencil, Plus, Radio, Send, Trash2 } from "lucide-react";
+import { IconBroadcast, IconDelete, IconEdit, IconPlus, IconSend } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   funnelsList,
@@ -354,17 +354,17 @@ export function TrackingPixelsSection({
         <div className="flex items-center justify-end gap-1">
           {p.capiEnabled && p.capiSupported && (
             <Button size="sm" variant="ghost" aria-label={t.test} title={t.test} disabled={testing === p.id} onClick={() => void sendTest(p)}>
-              <Send className="size-4" aria-hidden />
+              <IconSend className="size-4" aria-hidden />
             </Button>
           )}
           <Button size="sm" variant="ghost" onClick={() => void toggleActive(p)}>
             {p.isActive ? t.pause : t.resume}
           </Button>
           <Button size="sm" variant="ghost" aria-label={t.edit} onClick={() => setEditing(p)}>
-            <Pencil className="size-4" aria-hidden />
+            <IconEdit className="size-4" aria-hidden />
           </Button>
           <Button size="sm" variant="ghost" aria-label={t.delete} onClick={() => setDeleting(p)}>
-            <Trash2 className="size-4 text-danger" aria-hidden />
+            <IconDelete className="size-4 text-danger" aria-hidden />
           </Button>
         </div>
       ),
@@ -383,7 +383,7 @@ export function TrackingPixelsSection({
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <Radio className="size-4 text-primary" aria-hidden />
+              <IconBroadcast className="size-4 text-primary" aria-hidden />
               {empty ? t.pickTitle : t.title}
             </h2>
             <HelpMark>{t.description}</HelpMark>
@@ -392,7 +392,7 @@ export function TrackingPixelsSection({
         </div>
         {!empty && (
           <Button size="sm" onClick={() => setEditing({ platform: "meta" })} disabled={!data || atLimit}>
-            <Plus className="size-4" aria-hidden />
+            <IconPlus className="size-4" aria-hidden />
             {t.add}
           </Button>
         )}

@@ -19,6 +19,7 @@ import {
 import type { useSavedOrderViews } from "../components/useSavedOrderViews";
 import type { ActiveFilterChip } from "./ActiveFilters";
 import { DATE_SHORTCUTS, DEFAULT_SORT, shortcutRange, type DateShortcut, type OrdersQuery } from "./useOrdersQuery";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -126,7 +127,7 @@ function dayLabel(day: string): string {
   const [year, month, date] = day.split("-").map(Number);
   const at = new Date(year ?? 0, (month ?? 1) - 1, date ?? 1);
   if (Number.isNaN(at.getTime())) return day;
-  return at.toLocaleDateString(getIntlLocale(), { day: "numeric", month: "short", year: at.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+  return dateFormat({ day: "numeric", month: "short", year: at.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }).format(at);
 }
 
 /**

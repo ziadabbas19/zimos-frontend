@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { IconExternal } from "@/components/icons";
 import { storeDesignDomainsOverview, type FunnelStatus, type StoreDomain } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
@@ -117,7 +117,7 @@ export function FunnelPublicLink({
           aria-label={t.openLabel}
           className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
         >
-          <ExternalLink className="size-3.5 rtl:-scale-x-100" aria-hidden /> {t.open}
+          <IconExternal className="size-3.5 rtl:-scale-x-100" aria-hidden /> {t.open}
         </a>
       </span>
     </div>

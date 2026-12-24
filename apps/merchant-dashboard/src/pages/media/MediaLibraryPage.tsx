@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDelete } from "@/components/icons";
-import { Image as ImageIcon, ImageOff, Upload } from "lucide-react";
+import { IconDelete, IconImage, IconImageMissing, IconUpload } from "@/components/icons";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
 import type { MediaAsset } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -97,7 +96,7 @@ function Thumb({
       <div className="flex aspect-square items-center justify-center bg-paper">
         {broken ? (
           <span className="flex flex-col items-center gap-1 px-2 text-center text-xs text-ink-soft">
-            <ImageOff className="size-5" aria-hidden />
+            <IconImageMissing className="size-5" aria-hidden />
             {t.broken}
           </span>
         ) : (
@@ -222,7 +221,7 @@ export function MediaLibraryPage() {
         description={t.description}
         actions={
           <Button disabled={uploading} onClick={() => inputRef.current?.click()}>
-            {uploading ? <ZLoader size="sm" /> : <Upload aria-hidden />}
+            {uploading ? <ZLoader size="sm" /> : <IconUpload aria-hidden />}
             {uploading ? (progressText ?? t.uploading) : t.upload}
           </Button>
         }
@@ -256,12 +255,12 @@ export function MediaLibraryPage() {
       <DataState loading={list.loading} error={list.error} onRetry={list.reload}>
         {list.items.length === 0 ? (
           <EmptyState
-            icon={<ImageIcon />}
+            icon={<IconImage />}
             title={t.empty}
             description={t.emptyDesc}
             action={
               <Button disabled={uploading} onClick={() => inputRef.current?.click()}>
-                <Upload aria-hidden />
+                <IconUpload aria-hidden />
                 {t.upload}
               </Button>
             }

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDownload } from "@/components/icons";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { IconArrowDownRight, IconArrowOut, IconDownload } from "@/components/icons";
 import { cn } from "@store-builder/ui";
 import type { ReportsExportName, ReportsFunnelStep } from "@store-builder/api-client";
 import { reportsExportCsv } from "@store-builder/api-client";
@@ -71,7 +70,7 @@ export function Delta({ percent, inverted, className }: { percent: number | null
   // A rising return rate is bad news: `inverted` flips the colour, not the arrow.
   const good = inverted ? down : up;
   const bad = inverted ? up : down;
-  const Icon = down ? ArrowDownRight : ArrowUpRight;
+  const Icon = down ? IconArrowDownRight : IconArrowOut;
   return (
     <span
       className={cn(

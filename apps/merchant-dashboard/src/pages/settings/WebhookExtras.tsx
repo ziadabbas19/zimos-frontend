@@ -23,6 +23,7 @@ import { HelpMark } from "@/components/HelpMark";
 import { DataState } from "@/components/DataState";
 import { LoadMore } from "@/components/LoadMore";
 import { StatusBadge } from "@/components/StatusBadge";
+import { formatDateTime } from "@/lib/dates";
 
 /**
  * The parts of the webhooks screen added for SPEC §16.1: the per-endpoint
@@ -160,7 +161,7 @@ export function WebhookFilterField({ value, onChange }: { value: WebhookFilter |
 export function WebhookEndpointNotes({ endpoint }: { endpoint: WebhookEndpointFull }) {
   const t = useT(STRINGS);
   const filter = endpoint.filter;
-  const when = (iso: string) => new Date(iso).toLocaleString();
+  const when = (iso: string) => formatDateTime(iso);
   return (
     <>
       {filter && (filter.productIds.length > 0 || filter.funnelIds.length > 0) && (
@@ -272,7 +273,7 @@ export function WebhookDeliveryLog() {
                     <StatusBadge value={row.status} tone={tone[row.status]} text={label[row.status]} />
                   </p>
                   <p className="mt-1 text-xs text-ink-soft">
-                    {new Date(row.createdAt).toLocaleString()} ·{" "}
+                    {formatDateTime(row.createdAt)} ·{" "}
                     <code dir="ltr" className="break-all font-mono">
                       {row.url ?? "—"}
                     </code>{" "}

@@ -26,7 +26,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { useVisibleInterval } from "@/lib/useVisibleInterval";
 import { hasPermission } from "@/lib/permissions";
 import { rangeKey, reportQuery, useReport, type ReportRange } from "@/lib/reportRange";
-import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Insights } from "../reports/Insights";
 import { BoardEditor } from "./BoardEditor";
 import { BoardCardOf, BoardNumber } from "./boardCards";
@@ -41,6 +41,7 @@ import { SavedCard } from "./SavedCard";
 import { TargetsCard, TargetsDialog } from "./Targets";
 import { useTimeline } from "./timeline";
 import { ViewLink } from "@/components/ViewLink";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -52,8 +53,7 @@ const STRINGS = {
     customize: "Customize",
     targets: "Targets",
     explore: "All reports",
-    more: "More tools",
-    less: "Fewer tools",
+
     comparison: "Comparison",
     insights: "Insights",
     nothing: "No cards in this section yet.",
@@ -68,8 +68,7 @@ const STRINGS = {
     customize: "تخصيص",
     targets: "الأهداف",
     explore: "كل التقارير",
-    more: "أدوات أكثر",
-    less: "أدوات أقل",
+
     comparison: "المقارنة",
     insights: "قراءة الأرقام",
     nothing: "لا توجد كروت في هذا القسم بعد.",
@@ -78,8 +77,7 @@ const STRINGS = {
 } satisfies Messages;
 
 const AUTO_KEY = "zimos.analytics.autoRefresh";
-// Whether this member keeps the board's other tools open: shut for a first look, remembered once opened.
-const MORE_KEY = "zimos.analytics.moreTools";
+
 const AUTO_EVERY = 60_000;
 /** Before the server has answered (or if it never does): its default board, the eight numbers and every card. */
 const DEFAULT_IDS = BOARD_CATALOG.filter((def, index) => !isNumber(def) || index < 8).map((def) => def.id);
@@ -88,21 +86,14 @@ const COLUMNS: Record<ReportsBoardCardSize, string> = { small: "", wide: "md:col
 
 /** "1 – 21 Dec", with the year where the two periods are not of the same one. */
 function periodLabel(range: { from: string; to: string }, withYear: boolean): string {
-  const format = new Intl.DateTimeFormat(getIntlLocale(), { day: "numeric", month: "short", year: withYear ? "numeric" : undefined });
+  const format = dateFormat({ day: "numeric", month: "short", year: withYear ? "numeric" : undefined });
   return format.formatRange(new Date(range.from), new Date(new Date(range.to).getTime() - 1));
 }
 
 function readAuto(): boolean {
   try {
     return localStorage.getItem(AUTO_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
 
-function readMore(): boolean {
-  try {
-    return localStorage.getItem(MORE_KEY) === "1";
   } catch {
     return false;
   }
@@ -154,8 +145,7 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
   const [customizing, setCustomizing] = useState(false);
   const [editingTargets, setEditingTargets] = useState(false);
   const [auto, setAuto] = useState(readAuto);
-  const [more, setMore] = useState(readMore);
-  const moreId = useId();
+
 
   const { answer, hint } = useAnalyticsBoard(workspaceId, user?.id);
   const permissions = currentWorkspace?.permissions;
@@ -210,14 +200,6 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
 
   useVisibleInterval(refresh, AUTO_EVERY, auto);
 
-  function toggleMore() {
-    setMore(!more);
-    try {
-      localStorage.setItem(MORE_KEY, more ? "0" : "1");
-    } catch {
-      // Private mode: for this visit only.
-    }
-  }
 
   function toggleAuto() {
     setAuto(!auto);
@@ -240,10 +222,31 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
       <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5">
         <Button variant="ghost" size="sm" onClick={refresh} aria-label={t.refresh} title={t.refresh} className="-ms-2 font-normal text-ink-soft">
           <IconRefresh className={cn("size-4", loading && "opacity-40")} aria-hidden />
-          {refreshedAt && fmt(t.refreshed, { time: new Intl.DateTimeFormat(getIntlLocale(), { timeStyle: "short" }).format(new Date(refreshedAt)) })}
+          {refreshedAt && fmt(t.refreshed, { time: dateFormat({ timeStyle: "short" }).format(new Date(refreshedAt)) })}
         </Button>
-        {/* Reading the numbers needs only these; the board's other tools wait behind one button, kept open by whoever opens it. */}
-        <span className="me-auto" />
+        <label className="me-auto flex min-h-9 cursor-pointer items-center gap-2 px-2 text-sm text-ink-soft pointer-coarse:min-h-11">
+          <input type="checkbox" checked={auto} onChange={toggleAuto} className="size-4 accent-primary" />
+          {t.auto}
+        </label>
+        <Button variant="ghost" size="sm" aria-pressed={full} onClick={() => setFull(!full)} className="max-sm:hidden">
+          <IconExpand className="size-4" aria-hidden />
+          {full ? t.leaveFullscreen : t.fullscreen}
+        </Button>
+        {targets && mayEditTargets && (
+          <Button variant="ghost" size="sm" onClick={() => setEditingTargets(true)}>
+            <IconMilestone className="size-4" aria-hidden />
+            {t.targets}
+          </Button>
+        )}
+        <NotesButton workspaceId={workspaceId} timeline={timeline} />
+        {/* With the store's rates, the currency is the address's and every member's; without, each member keeps their own. */}
+        {REPORT_CURRENCIES_ENABLED ? <CurrencySwitch workspaceId={workspaceId} /> : answer && loaded && <MoneyButton workspaceId={workspaceId} money={money} base={loaded.sales.currency} />}
+        {answer && !answer.insights && (
+          <Button variant="ghost" size="sm" onClick={() => void setInsights(true)}>
+            <IconTip className="size-4" aria-hidden />
+            {t.insights}
+          </Button>
+        )}
         <Button asChild variant="ghost" size="sm">
           <ViewLink to={link(EXPLORE_PATH)}>
             <IconSearch className="size-4" aria-hidden />
@@ -254,38 +257,9 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
           <IconSliders className="size-4" aria-hidden />
           {t.customize}
         </Button>
-        <Button variant="ghost" size="sm" aria-expanded={more} aria-controls={moreId} onClick={toggleMore}>
-          {more ? t.less : t.more}
-          <IconCaretDown className={cn("size-4 transition-transform", more && "rotate-180")} aria-hidden />
-        </Button>
+
       </div>
-      {more && (
-        <div id={moreId} className="flex flex-wrap items-center justify-end gap-x-1 gap-y-1.5 rounded-xl border border-line bg-paper-raised/60 px-2 py-1">
-          <label className="flex min-h-9 cursor-pointer items-center gap-2 px-2 text-sm text-ink-soft pointer-coarse:min-h-11">
-            <input type="checkbox" checked={auto} onChange={toggleAuto} className="size-4 accent-primary" />
-            {t.auto}
-          </label>
-          <Button variant="ghost" size="sm" aria-pressed={full} onClick={() => setFull(!full)} className="max-sm:hidden">
-            <IconExpand className="size-4" aria-hidden />
-            {full ? t.leaveFullscreen : t.fullscreen}
-          </Button>
-          {targets && mayEditTargets && (
-            <Button variant="ghost" size="sm" onClick={() => setEditingTargets(true)}>
-              <IconMilestone className="size-4" aria-hidden />
-              {t.targets}
-            </Button>
-          )}
-          <NotesButton workspaceId={workspaceId} timeline={timeline} />
-          {/* With the store's rates, the currency is the address's and every member's; without, each member keeps their own. */}
-          {REPORT_CURRENCIES_ENABLED ? <CurrencySwitch workspaceId={workspaceId} /> : answer && loaded && <MoneyButton workspaceId={workspaceId} money={money} base={loaded.sales.currency} />}
-          {answer && !answer.insights && (
-            <Button variant="ghost" size="sm" onClick={() => void setInsights(true)}>
-              <IconTip className="size-4" aria-hidden />
-              {t.insights}
-            </Button>
-          )}
-        </div>
-      )}
+
 
       <DataState loading={loading && !data} error={error} onRetry={reload}>
         {data && (

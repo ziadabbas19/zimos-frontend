@@ -1,7 +1,7 @@
 import { FunnelPagePerformance, type StepPerformance } from "./FunnelPagePerformance";
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Workflow } from "lucide-react";
+import { IconFlow } from "@/components/icons";
 import {
   Card,
   Table,
@@ -189,7 +189,7 @@ export function FunnelAnalyticsPage() {
             </div>
 
             {data.sessions === 0 ? (
-              <EmptyState icon={<Workflow />} title={t.noSessions} description={t.noSessionsDesc} />
+              <EmptyState icon={<IconFlow />} title={t.noSessions} description={t.noSessionsDesc} />
             ) : (
               <div className="grid gap-4 lg:grid-cols-2">
                 <Panel title={t.stepsTitle} description={t.stepsDesc} className="lg:col-span-2">

@@ -15,9 +15,10 @@ import { isPermissionError } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatMinorMoney, formatOptions, formatPercentValue } from "@/lib/format";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { fmt, getIntlLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useT } from "@/i18n/LocaleContext";
 import { REPORT_TAB_LABELS, REPORT_TAB_PATHS, type ReportTabKey } from "@/pages/reports/reportTabs";
 import { STORE_REPORT_STRINGS, STORE_REPORTS_INDEX, type StoreReportSlug } from "./storeReportStrings";
+import { dateFormat } from "@/lib/dates";
 
 // ------------------------------------------------------------ date range --
 
@@ -50,7 +51,7 @@ function isDay(text: string | null): text is string {
 function storeToday(timeZone: string | undefined): string {
   const now = new Date();
   try {
-    const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+    const parts = dateFormat({ timeZone, year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA").formatToParts(now);
     const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
     const day = `${pick("year")}-${pick("month")}-${pick("day")}`;
     if (isDay(day)) return day;
@@ -576,7 +577,7 @@ export function formatShare(percent: number): string {
 /** A day of the window, "2026-09-01" → "Sep 1, 2026" / «١ سبتمبر ٢٠٢٦» (the day as written, whatever the browser's zone). */
 export function formatReportDay(day: string): string {
   if (!isDay(day)) return day;
-  return new Intl.DateTimeFormat(getIntlLocale(), { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(
+  return dateFormat({ year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(
     new Date(dayToUtc(day))
   );
 }
@@ -586,7 +587,7 @@ export function monthLabel(month: string): string {
   const [year, index] = month.split("-").map(Number);
   const date = new Date(Date.UTC(year, (index || 1) - 1, 1));
   if (Number.isNaN(date.getTime())) return month;
-  return new Intl.DateTimeFormat(getIntlLocale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  return dateFormat({ month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
 /** A variant in a report table: the product (a link to it), then its options and SKU. */

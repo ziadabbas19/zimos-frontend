@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDelete } from "@/components/icons";
-import { FlaskConical, Pause, Play, Upload } from "lucide-react";
+import { IconDelete, IconExperiment, IconPause, IconPlay, IconUpload } from "@/components/icons";
 import { Alert, Badge, Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import {
   ApiError,
@@ -204,7 +203,7 @@ export function ProductTestSection({
     <Card>
       <CardContent className="space-y-4 pt-6">
         <div className="flex items-start gap-3">
-          <FlaskConical className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
+          <IconExperiment className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
           <div>
             <div className="flex items-center gap-1.5">
               <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
@@ -408,7 +407,7 @@ function NewTestForm({
             })}
           </ul>
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[0.5rem] border border-line px-4 text-sm font-medium text-ink hover:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40">
-            {uploading ? <ZLoader size="sm" /> : <Upload className="size-4" aria-hidden />}
+            {uploading ? <ZLoader size="sm" /> : <IconUpload className="size-4" aria-hidden />}
             {uploading ? t.uploading : t.addPicture}
             <input
               type="file"
@@ -522,11 +521,11 @@ function OpenTest({
         <div className="flex flex-wrap gap-1">
           {test.status === "running" ? (
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => productTestUpdate(apiClient, workspaceId, test.id, { status: "paused" }), t.paused)}>
-              <Pause className="size-4" aria-hidden /> {t.pause}
+              <IconPause className="size-4" aria-hidden /> {t.pause}
             </Button>
           ) : (
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => productTestUpdate(apiClient, workspaceId, test.id, { status: "running" }), t.running)}>
-              <Play className="size-4" aria-hidden /> {t.resume}
+              <IconPlay className="size-4" aria-hidden /> {t.resume}
             </Button>
           )}
           <IconButton icon={IconDelete} label={t.remove} className="text-danger hover:bg-danger-soft" disabled={busy} onClick={() => setDeleting(true)} />

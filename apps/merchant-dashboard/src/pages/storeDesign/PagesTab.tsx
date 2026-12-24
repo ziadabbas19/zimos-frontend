@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FileText } from "lucide-react";
+import { IconDocument } from "@/components/icons";
 import { Alert, Badge, Button } from "@store-builder/ui";
 import {
   storeDesignListPages,
@@ -152,7 +152,7 @@ export function PagesTab() {
     <DataState skeleton={<ListSkeleton rows={4} />} loading={state.loading} error={state.error} onRetry={() => void state.refresh()}>
       {state.data && !state.data.website ? (
         <EmptyState
-          icon={<FileText />}
+          icon={<IconDocument />}
           title={t.emptyTitle}
           description={t.emptyBody}
           action={

@@ -6,6 +6,7 @@ import { useBoardMoney } from "@/lib/analyticsBoard";
 import { REPORT_CURRENCIES_ENABLED } from "@/lib/features";
 import { onSessionEnd } from "@/lib/requestCache";
 import { getIntlLocale } from "@/i18n/LocaleContext";
+import { dateFormat } from "@/lib/dates";
 
 /**
  * The currency the analytics are read in, at the store's own rates
@@ -26,7 +27,7 @@ export const formatRate = (rate: number) => new Intl.NumberFormat(getIntlLocale(
 /** "Dec 3" (as the language writes it), with the year only when it is not this one. */
 export function formatRateDay(iso: string, now = new Date()): string {
   const day = new Date(iso);
-  return new Intl.DateTimeFormat(getIntlLocale(), { day: "numeric", month: "short", ...(day.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) }).format(day);
+  return dateFormat({ day: "numeric", month: "short", ...(day.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }) }).format(day);
 }
 
 /** The bounds the API holds a rate to (currencies/exchangeRateRoutes.js). */

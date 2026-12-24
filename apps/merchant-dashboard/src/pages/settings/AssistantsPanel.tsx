@@ -14,6 +14,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { useAsync } from "@/lib/useAsync";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { formatDateTime } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -160,7 +161,7 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
                     <p className="font-medium text-ink">{key.name}</p>
                     <p className="text-xs text-ink-soft">
                       {[
-                        key.lastUsedAt ? fmt(t.lastUsed, { when: new Date(key.lastUsedAt).toLocaleString() }) : t.neverUsed,
+                        key.lastUsedAt ? fmt(t.lastUsed, { when: formatDateTime(key.lastUsedAt) }) : t.neverUsed,
                         key.createdBy.fullName ? fmt(t.by, { name: key.createdBy.fullName }) : "",
                         key.scopes.includes("store:publish") ? t.mayPublish : "",
                       ]

@@ -1,6 +1,7 @@
 import type { PaymentDispute, PaymentDisputeReason, PaymentDisputeStatus } from "@store-builder/api-client";
 import type { Messages } from "@/i18n/LocaleContext";
 import { pluralOf } from "@/lib/plural";
+import { daysUntil } from "@/lib/dates";
 
 /** The words of the disputes page, the order page's disputes and their dialogs. */
 export const DISPUTE_STRINGS = {
@@ -162,14 +163,12 @@ export const reasonText = (t: DisputeStrings, reason: PaymentDisputeReason) => t
 export const statusText = (t: DisputeStrings, status: PaymentDisputeStatus) => t[`status_${status}`];
 export const isOpen = (dispute: Pick<PaymentDispute, "status">) => dispute.status === "needs_response" || dispute.status === "under_review";
 
-const DAY_MS = 86400000;
 /** A respond-by day ("2027-01-05") as the local midnight it starts at: never the day before in a zone behind UTC. */
 export const dayOf = (day: string) => new Date(`${day}T00:00:00`);
 
 /** Whole days from today to the deadline: 0 today, below 0 once it has passed. */
 export function daysLeft(day: string, now = new Date()): number {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((dayOf(day).getTime() - today.getTime()) / DAY_MS);
+  return daysUntil(day, now);
 }
 
 /** What the deadline means for an open dispute, beside its date. Null once it is closed or has none. */

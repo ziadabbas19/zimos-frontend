@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconDelete, IconPlus } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import {
   automationFlowsCreate,
@@ -353,7 +353,7 @@ export function RuleEditorDialog({
                     </span>
                     <span className="flex items-center gap-0.5">
                       <Button type="button" size="icon-sm" variant="ghost" disabled={index === 0} aria-label={fmt(t.moveUp, { n: index + 1 })} onClick={() => move(index, -1)}>
-                        <ArrowUp className="size-4" aria-hidden />
+                        <IconArrowUp className="size-4" aria-hidden />
                       </Button>
                       <Button
                         type="button"
@@ -363,7 +363,7 @@ export function RuleEditorDialog({
                         aria-label={fmt(t.moveDown, { n: index + 1 })}
                         onClick={() => move(index, 1)}
                       >
-                        <ArrowDown className="size-4" aria-hidden />
+                        <IconArrowDown className="size-4" aria-hidden />
                       </Button>
                       <Button
                         type="button"
@@ -373,7 +373,7 @@ export function RuleEditorDialog({
                         aria-label={fmt(t.removeStep, { n: index + 1 })}
                         onClick={() => setSteps((prev) => prev.filter((_, i) => i !== index))}
                       >
-                        <Trash2 className="size-4 text-danger" aria-hidden />
+                        <IconDelete className="size-4 text-danger" aria-hidden />
                       </Button>
                     </span>
                   </div>
@@ -396,7 +396,7 @@ export function RuleEditorDialog({
                 ))}
               </Select>
               <Button type="button" variant="outline" onClick={() => setSteps((prev) => [...prev, emptyStep(newType)])}>
-                <Plus className="size-4" aria-hidden />
+                <IconPlus className="size-4" aria-hidden />
                 {t.addStep}
               </Button>
             </div>
@@ -550,14 +550,14 @@ function StepFields({
                     aria-label={fmt(t.removeVariable, { n: p + 1 })}
                     onClick={() => onChange({ params: step.params.filter((_, i) => i !== p) })}
                   >
-                    <Trash2 className="size-4" aria-hidden />
+                    <IconDelete className="size-4" aria-hidden />
                   </Button>
                 </div>
               ))}
             </div>
             {step.params.length < 20 && (
               <Button type="button" size="sm" variant="ghost" className="mt-1" onClick={() => onChange({ params: [...step.params, ""] })}>
-                <Plus className="size-4" aria-hidden />
+                <IconPlus className="size-4" aria-hidden />
                 {t.addVariable}
               </Button>
             )}

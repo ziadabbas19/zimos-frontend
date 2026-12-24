@@ -1,6 +1,6 @@
 import { useState, type ReactNode, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Activity, Eye, Globe, MousePointerClick, Users } from "lucide-react";
+import { IconClick, IconCustomers, IconEye, IconGlobe, IconRealtime } from "@/components/icons";
 import { Card, cn } from "@store-builder/ui";
 import type { WebAnalyticsRealtimeActivity } from "@store-builder/api-client";
 import { PageHeader } from "@/components/PageHeader";
@@ -16,6 +16,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatCount } from "@/lib/analytics";
 import { countryName, flagOf } from "@/lib/webAnalytics";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -168,11 +169,11 @@ export function RealtimePage() {
         {d && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <Tile icon={<Activity />} label={t.active} value={<bdi dir="ltr">{formatCount(d.activeVisitors)}</bdi>} hint={t.activeHint} />
-              <Tile icon={<Eye />} label={t.views} value={<bdi dir="ltr">{formatCount(d.totals.views)}</bdi>} />
-              <Tile icon={<Users />} label={t.visitors} value={<bdi dir="ltr">{formatCount(d.totals.visitors)}</bdi>} />
-              <Tile icon={<MousePointerClick />} label={t.events} value={<bdi dir="ltr">{formatCount(d.totals.events)}</bdi>} />
-              <Tile icon={<Globe />} label={t.countries} value={<bdi dir="ltr">{formatCount(d.totals.countries)}</bdi>} />
+              <Tile icon={<IconRealtime />} label={t.active} value={<bdi dir="ltr">{formatCount(d.activeVisitors)}</bdi>} hint={t.activeHint} />
+              <Tile icon={<IconEye />} label={t.views} value={<bdi dir="ltr">{formatCount(d.totals.views)}</bdi>} />
+              <Tile icon={<IconCustomers />} label={t.visitors} value={<bdi dir="ltr">{formatCount(d.totals.visitors)}</bdi>} />
+              <Tile icon={<IconClick />} label={t.events} value={<bdi dir="ltr">{formatCount(d.totals.events)}</bdi>} />
+              <Tile icon={<IconGlobe />} label={t.countries} value={<bdi dir="ltr">{formatCount(d.totals.countries)}</bdi>} />
             </div>
 
             <Card className="gap-0 p-4">
@@ -182,7 +183,7 @@ export function RealtimePage() {
                   summary={t.minute}
                   height={140}
                   points={d.series.map((p) => ({
-                    label: new Intl.DateTimeFormat(intlLocale, { hour: "numeric", minute: "2-digit" }).format(new Date(p.t)),
+                    label: dateFormat({ hour: "numeric", minute: "2-digit" }, intlLocale).format(new Date(p.t)),
                     value: p.pageviews,
                   }))}
                   format={(v) => formatCount(v)}
@@ -208,7 +209,7 @@ export function RealtimePage() {
                     {activity.map((a, i) => (
                       <li key={`${a.sessionId}-${a.createdAt}-${i}`} className="flex items-center gap-3 py-2 text-sm">
                         <span className={cn("rounded-md p-1.5 [&>svg]:size-3.5", a.type === "event" ? "bg-accent-soft text-accent-dark" : "bg-primary-soft text-primary-dark dark:text-primary")}>
-                          {a.type === "event" ? <MousePointerClick /> : <Eye />}
+                          {a.type === "event" ? <IconClick /> : <IconEye />}
                         </span>
                         <span className="min-w-0 flex-1 truncate text-ink" dir="auto">
                           {describe(a)}

@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { IconClock } from "@/components/icons";
 import { ReportChartCard, ReportTable, ReportTakeaway, type ReportColumn } from "@/components/report";
 import { Segmented } from "@/components/Segmented";
-import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatCount } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
 import { pluralOf } from "@/lib/plural";
@@ -24,6 +24,7 @@ import {
   useStoreReportRange,
 } from "./storeReportParts";
 import { STORE_REPORT_STRINGS } from "./storeReportStrings";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -106,7 +107,7 @@ export function OrderTimesReport() {
 
   const dayNames = t.days.split(",");
   // «٩ م», "9 PM": the hour alone, in the dashboard's language.
-  const hourFormat = new Intl.DateTimeFormat(getIntlLocale(), { hour: "numeric" });
+  const hourFormat = dateFormat({ hour: "numeric" });
   const hourLabel = (hour: number) => hourFormat.format(new Date(2000, 0, 1, hour));
   const dayName = (weekday: number) => dayNames[weekday] ?? "";
 

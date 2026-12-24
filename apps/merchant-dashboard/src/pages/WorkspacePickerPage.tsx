@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ExternalLink, PartyPopper, PencilRuler } from "lucide-react";
+import { IconCelebrate, IconDraft, IconExternal } from "@/components/icons";
 import { Button, Card, CardContent, Input, Label, Alert, ZLoader } from "@store-builder/ui";
 import { apiErrorDetails, isApiErrorCode, type BusinessType, type PublicPlan, type Workspace } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -288,7 +288,7 @@ function StoreCreated({
     <AuthShell size="lg" className="max-w-5xl">
       <div className="max-w-2xl">
         <div className={draft ? "flex size-12 items-center justify-center rounded-full bg-primary-soft" : "flex size-12 items-center justify-center rounded-full bg-success-soft"}>
-          {draft ? <PencilRuler className="size-6 text-primary" aria-hidden /> : <PartyPopper className="size-6 text-success" aria-hidden />}
+          {draft ? <IconDraft className="size-6 text-primary" aria-hidden /> : <IconCelebrate className="size-6 text-success" aria-hidden />}
         </div>
         <h1 className="mt-4 font-display text-3xl font-medium text-ink">
           {fmt(draft ? t.draftTitle : t.liveTitle, { name: workspace.name })}
@@ -320,7 +320,7 @@ function StoreCreated({
             {!draft && (
               <Button variant="outline" className="min-h-11" asChild>
                 <a href={url} target="_blank" rel="noreferrer">
-                  <ExternalLink className="size-4" aria-hidden />
+                  <IconExternal className="size-4" aria-hidden />
                   {t.visit}
                 </a>
               </Button>

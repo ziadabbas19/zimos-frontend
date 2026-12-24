@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Circle, X } from "lucide-react";
+import { IconCheckCircle2, IconCircle, IconClose } from "@/components/icons";
 import { Card, cn } from "@store-builder/ui";
 import { dashboardSetupGuide, type SetupStepKey } from "@store-builder/api-client";
 import { CUSTOM_DOMAINS_ENABLED } from "@/lib/features";
@@ -115,7 +115,7 @@ export function SetupGuideCard({ className }: { className?: string }) {
         </div>
         <span className="tabular-nums text-2xl font-semibold text-primary">{percent}%</span>
         <button type="button" onClick={hide} aria-label={t.hide} title={t.hide} className="cursor-pointer rounded-md p-1 text-ink-soft hover:bg-primary-soft hover:text-ink">
-          <X className="size-4" aria-hidden />
+          <IconClose className="size-4" aria-hidden />
         </button>
       </div>
       <div
@@ -138,7 +138,7 @@ export function SetupGuideCard({ className }: { className?: string }) {
                 to={STEP_LINK[step.key]}
                 className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-success/10 px-3 text-[13px] text-ink-soft transition-colors hover:text-ink pointer-coarse:min-h-11"
               >
-                <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
+                <IconCheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
                 {t[step.key]}
               </Link>
             </li>
@@ -156,7 +156,7 @@ export function SetupGuideCard({ className }: { className?: string }) {
                 step.key === next && "border-primary/40 bg-primary-soft"
               )}
             >
-              <Circle className="mt-0.5 size-5 shrink-0 text-ink-soft" aria-hidden />
+              <IconCircle className="mt-0.5 size-5 shrink-0 text-ink-soft" aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-ink">
                   {t[step.key]}

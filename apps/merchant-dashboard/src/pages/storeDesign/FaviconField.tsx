@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDelete } from "@/components/icons";
-import { Image as ImageIcon, Upload } from "lucide-react";
+import { IconDelete, IconImage, IconUpload } from "@/components/icons";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
 import type { MediaAsset } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -128,11 +127,11 @@ export function FaviconField({
 
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" disabled={locked} onClick={() => inputRef.current?.click()}>
-          {busy ? <ZLoader size="sm" /> : <Upload aria-hidden />}
+          {busy ? <ZLoader size="sm" /> : <IconUpload aria-hidden />}
           {busy === "preparing" ? t.preparing : busy === "uploading" ? t.uploading : t.upload}
         </Button>
         <Button size="sm" variant="outline" disabled={locked} onClick={() => setLibraryOpen(true)}>
-          <ImageIcon aria-hidden />
+          <IconImage aria-hidden />
           {t.library}
         </Button>
         {value && (

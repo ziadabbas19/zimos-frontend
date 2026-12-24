@@ -2,23 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useGuardedLeave } from "@/lib/useUnsavedGuard";
-import {
-  AlertTriangle,
-  Bell,
-  BellRing,
-  Bot,
-  CheckCheck,
-  Download,
-  Megaphone,
-  PackageMinus,
-  ShoppingBag,
-  Star,
-  Truck,
-  Unplug,
-  Wallet,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { IconAlertTriangle, IconAnnounce, IconBag, IconBell, IconBellRinging, IconCheckCheck, IconClose, IconCourier, IconDownload, IconPackageMinus, IconReviews, IconRobot, IconUnplug, IconWallet, type IconComponent } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import {
   notificationsList,
@@ -77,21 +61,21 @@ const LIVE_TYPES = ["order.created", "stock.low"];
 const BELL_DELAY_MS = 1_500;
 const PAGE_SIZE = 20;
 
-const ICONS: Record<string, LucideIcon> = {
-  "order.new": ShoppingBag,
-  "order.suspicious": AlertTriangle,
-  "stock.low": PackageMinus,
-  "integration.failed": Unplug,
-  "export.ready": Download,
-  "shipping.batch_done": Truck,
-  "wallet.low": Wallet,
-  "wallet.limit_reached": Wallet,
-  "wallet.refund": Wallet,
-  "wallet.credit": Wallet,
-  "wallet.fallback": Wallet,
-  "review.new": Star,
-  announcement: Megaphone,
-  automation: Bot,
+const ICONS: Record<string, IconComponent> = {
+  "order.new": IconBag,
+  "order.suspicious": IconAlertTriangle,
+  "stock.low": IconPackageMinus,
+  "integration.failed": IconUnplug,
+  "export.ready": IconDownload,
+  "shipping.batch_done": IconCourier,
+  "wallet.low": IconWallet,
+  "wallet.limit_reached": IconWallet,
+  "wallet.refund": IconWallet,
+  "wallet.credit": IconWallet,
+  "wallet.fallback": IconWallet,
+  "review.new": IconReviews,
+  announcement: IconAnnounce,
+  automation: IconRobot,
 };
 
 /** The bell in the header: unread badge, new-order sound, and the drawer. */
@@ -154,7 +138,7 @@ export function NotificationsBell() {
   if (!workspaceId) return null;
 
   // The bell rings while something is unread.
-  const Glyph = unreadCount > 0 ? BellRing : Bell;
+  const Glyph = unreadCount > 0 ? IconBellRinging : IconBell;
 
   return (
     <>
@@ -294,7 +278,7 @@ function NotificationsDrawer({
           <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
           <div className="flex items-center gap-1">
             <Button size="sm" variant="ghost" onClick={readAll} disabled={unread === 0}>
-              <CheckCheck className="size-4" aria-hidden />
+              <IconCheckCheck className="size-4" aria-hidden />
               {t.readAll}
             </Button>
             <button
@@ -303,7 +287,7 @@ function NotificationsDrawer({
               aria-label={t.close}
               className="cursor-pointer rounded-md p-1.5 text-ink-soft hover:bg-primary-soft hover:text-ink"
             >
-              <X className="size-4" aria-hidden />
+              <IconClose className="size-4" aria-hidden />
             </button>
           </div>
         </div>
@@ -325,14 +309,14 @@ function NotificationsDrawer({
             {items.length === 0 ? (
               <EmptyState
                 className="m-4"
-                icon={<Bell className="size-6" aria-hidden />}
+                icon={<IconBell className="size-6" aria-hidden />}
                 title={filter === "unread" ? t.emptyUnread : t.emptyTitle}
                 description={filter === "unread" ? undefined : t.emptyBody}
               />
             ) : (
               <ul className="divide-y divide-line">
                 {items.map((n) => {
-                  const Icon = ICONS[n.type] ?? Bell;
+                  const Icon = ICONS[n.type] ?? IconBell;
                   const text = notificationText(nt, n);
                   const warn = n.type === "order.suspicious" || n.type === "integration.failed";
                   return (

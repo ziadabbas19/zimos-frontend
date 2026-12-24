@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, Megaphone, Percent, PiggyBank, SlidersHorizontal, Target } from "lucide-react";
+import { IconAnnounce, IconPercent, IconPiggyBank, IconSliders, IconTarget, IconVerified } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import { profitGetPnl, type ProfitGroupBy, type ProfitPnl, type ProfitRow, type ProfitStatement } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -207,13 +207,13 @@ export function RealProfitPage() {
           <>
             <Button asChild variant="outline" size="sm">
               <Link to="/profit/costs">
-                <SlidersHorizontal className="size-4" aria-hidden />
+                <IconSliders className="size-4" aria-hidden />
                 {t.costs}
               </Link>
             </Button>
             <Button asChild variant="outline" size="sm">
               <Link to="/ads">
-                <Megaphone className="size-4" aria-hidden />
+                <IconAnnounce className="size-4" aria-hidden />
                 {t.adSpend}
               </Link>
             </Button>
@@ -267,11 +267,11 @@ export function RealProfitPage() {
                     {money(statement.netProfit)}
                   </bdi>
                 }
-                icon={<PiggyBank aria-hidden />}
+                icon={<IconPiggyBank aria-hidden />}
                 tone="green"
               />
-              <KpiCard label={t.margin} value={<bdi dir="ltr">{pct(statement.margin)}</bdi>} icon={<Percent aria-hidden />} tone="violet" />
-              <KpiCard label={t.maxCpa} value={<bdi dir="ltr">{money(totals.maxCpa)}</bdi>} hint={t.maxCpaHint} icon={<Target aria-hidden />} tone="violet" />
+              <KpiCard label={t.margin} value={<bdi dir="ltr">{pct(statement.margin)}</bdi>} icon={<IconPercent aria-hidden />} tone="violet" />
+              <KpiCard label={t.maxCpa} value={<bdi dir="ltr">{money(totals.maxCpa)}</bdi>} hint={t.maxCpaHint} icon={<IconTarget aria-hidden />} tone="violet" />
               <KpiCard
                 label={t.deliveryRate}
                 value={<bdi dir="ltr">{pct(totals.deliveryRate)}</bdi>}
@@ -280,7 +280,7 @@ export function RealProfitPage() {
                   returned: formatCount(totals.orders.returned),
                   open: formatCount(totals.orders.open),
                 })}
-                icon={<BadgeCheck aria-hidden />}
+                icon={<IconVerified aria-hidden />}
                 tone="green"
               />
             </div>

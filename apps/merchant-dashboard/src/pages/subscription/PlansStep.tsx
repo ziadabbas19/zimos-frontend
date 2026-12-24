@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { ArrowRight } from "lucide-react";
+import { IconArrowRight } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
@@ -42,7 +42,7 @@ export function PlansStep({ onExplore }: { onExplore: () => void }) {
   const explore = (
     <Button type="button" variant="outline" className="min-h-11" onClick={onExplore}>
       {t.explore}
-      <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+      <IconArrowRight className="size-4 rtl:rotate-180" aria-hidden />
     </Button>
   );
 

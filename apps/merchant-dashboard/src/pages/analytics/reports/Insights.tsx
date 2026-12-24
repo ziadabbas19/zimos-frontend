@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
-import { AlertTriangle, Info, Lightbulb, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
+import { IconAlertTriangle, IconInfo, IconTip, IconTrendDown, IconTrendUp, type IconComponent } from "@/components/icons";
 import { reportsGetInsights, type ReportsBoardMoney, type ReportsInsight } from "@store-builder/api-client";
 import { Button, cn } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
 import { formatMinorMoney, placeName } from "@/lib/format";
 import { useReport, type ReportRange } from "@/lib/reportRange";
-import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatRate } from "./parts";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -62,15 +63,15 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-const TONE: Record<ReportsInsight["tone"], { icon: LucideIcon; className: string }> = {
-  good: { icon: TrendingUp, className: "bg-success-soft text-success" },
-  bad: { icon: TrendingDown, className: "bg-danger-soft text-danger" },
-  warn: { icon: AlertTriangle, className: "bg-accent-soft text-accent-dark" },
-  info: { icon: Info, className: "bg-primary-soft text-primary" },
+const TONE: Record<ReportsInsight["tone"], { icon: IconComponent; className: string }> = {
+  good: { icon: IconTrendUp, className: "bg-success-soft text-success" },
+  bad: { icon: IconTrendDown, className: "bg-danger-soft text-danger" },
+  warn: { icon: IconAlertTriangle, className: "bg-accent-soft text-accent-dark" },
+  info: { icon: IconInfo, className: "bg-primary-soft text-primary" },
 };
 
 /** "9 AM", in the words of the page. */
-const hourName = (hour: number) => new Intl.DateTimeFormat(getIntlLocale(), { hour: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 1, hour)));
+const hourName = (hour: number) => dateFormat({ hour: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 1, hour)));
 
 /**
  * Plain sentences drawn from the reports: what moved, where it leaks, what to do.
@@ -114,7 +115,7 @@ export function Insights({ workspaceId, range, money: reading, onHide }: { works
     <section aria-label={t.insights} className="rounded-xl border border-line bg-paper-raised p-4 shadow-[var(--shadow-card)]">
       <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <Lightbulb className="size-4 text-accent-dark" aria-hidden />
+          <IconTip className="size-4 text-accent-dark" aria-hidden />
           {t.insights}
         </h2>
         {onHide && (

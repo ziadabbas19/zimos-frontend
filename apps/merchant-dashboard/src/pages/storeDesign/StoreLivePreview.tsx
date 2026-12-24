@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, Monitor, RotateCw, Smartphone } from "lucide-react";
+import { IconDesktop, IconExternal, IconPhoneDevice, IconRotateCw } from "@/components/icons";
 import { cn } from "@store-builder/ui";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -50,8 +50,8 @@ export function StoreLivePreview({ workspaceId, className }: { workspaceId: stri
         <div className="flex items-center gap-1">
           {(
             [
-              ["phone", Smartphone, t.phone],
-              ["desktop", Monitor, t.desktop],
+              ["phone", IconPhoneDevice, t.phone],
+              ["desktop", IconDesktop, t.desktop],
             ] as const
           ).map(([value, Icon, label]) => (
             <button
@@ -76,7 +76,7 @@ export function StoreLivePreview({ workspaceId, className }: { workspaceId: stri
             title={t.refresh}
             className="cursor-pointer rounded-lg p-2 text-ink-soft transition-colors hover:bg-primary-soft/60 hover:text-ink"
           >
-            <RotateCw className="size-4" aria-hidden />
+            <IconRotateCw className="size-4" aria-hidden />
           </button>
           <a
             href={url}
@@ -86,7 +86,7 @@ export function StoreLivePreview({ workspaceId, className }: { workspaceId: stri
             title={t.open}
             className="rounded-lg p-2 text-ink-soft transition-colors hover:bg-primary-soft/60 hover:text-ink"
           >
-            <ExternalLink className="size-4" aria-hidden />
+            <IconExternal className="size-4" aria-hidden />
           </a>
         </div>
       </div>

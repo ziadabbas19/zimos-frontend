@@ -29,6 +29,7 @@ import { useAuth } from "@/context/AuthContext";
 import { REPORT_CURRENCIES_ENABLED } from "@/lib/features";
 import { useReportMoney } from "@/lib/reportCurrencies";
 import { CurrencySwitch } from "./CurrencySwitch";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -86,7 +87,7 @@ function useCellText(report: ReportsBoardList | null) {
       case "date":
         return formatDate(String(value));
       case "hour":
-        return new Intl.DateTimeFormat(getIntlLocale(), { hour: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(2020, 0, 1, Number(value))));
+        return dateFormat({ hour: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(2020, 0, 1, Number(value))));
       case "place":
         return placeName(String(value));
       case "provider":

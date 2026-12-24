@@ -15,8 +15,9 @@ import { Sheet } from "@/components/Sheet";
 import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { dayString, parseDay } from "@/lib/reportRange";
-import { fmt, getIntlLocale, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
 import type { Timeline } from "./timeline";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -96,7 +97,7 @@ const blank = (): Draft => ({ title: "", description: "", category: "marketing",
 
 function dayName(day: string): string {
   const date = parseDay(day);
-  return date ? new Intl.DateTimeFormat(getIntlLocale(), { day: "numeric", month: "short", year: "numeric" }).format(date) : day;
+  return date ? dateFormat({ day: "numeric", month: "short", year: "numeric" }).format(date) : day;
 }
 
 /** The store's notes under the charts: a new one, those of the dates on screen, and what is shown. */

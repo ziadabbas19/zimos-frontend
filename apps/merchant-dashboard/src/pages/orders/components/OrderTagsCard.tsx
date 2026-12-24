@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
-import { X } from "lucide-react";
+import { IconClose } from "@/components/icons";
 import { Button, Input } from "@store-builder/ui";
 import { ordersListTags, ordersMeta, ordersUpdateMeta, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -86,7 +86,7 @@ export function OrderTagsCard({ order, onChanged }: { order: Order; onChanged: (
                 aria-label={fmt(t.remove, { tag })}
                 className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full hover:bg-paper-raised focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <X className="size-3.5" aria-hidden />
+                <IconClose className="size-3.5" aria-hidden />
               </button>
             </li>
           ))}

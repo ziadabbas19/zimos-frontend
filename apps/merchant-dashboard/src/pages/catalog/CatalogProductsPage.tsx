@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
 import { Link } from "react-router-dom";
-import { LayoutGrid, List } from "lucide-react";
+import { IconDashboard, IconDelete, IconEdit, IconEye, IconListView, IconProducts } from "@/components/icons";
 import { Button, Card, cn } from "@store-builder/ui";
 import type { CatalogProductFilters, Product, ProductStatus } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -16,7 +16,6 @@ import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
-import { IconDelete, IconEdit, IconEye, IconProducts } from "@/components/icons";
 import { DataTable, type Column } from "@/components/DataTable";
 import { ListSheet, ListSkeleton } from "@/components/list";
 import { FilterTabs } from "@/components/FilterTabs";
@@ -345,7 +344,7 @@ export function CatalogProductsPage() {
                   view === "list" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
                 )}
               >
-                <List className="size-4" aria-hidden />
+                <IconListView className="size-4" aria-hidden />
               </button>
               <button
                 onClick={() => setView("grid")}
@@ -356,7 +355,7 @@ export function CatalogProductsPage() {
                   view === "grid" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
                 )}
               >
-                <LayoutGrid className="size-4" aria-hidden />
+                <IconDashboard className="size-4" aria-hidden />
               </button>
             </div>
           )

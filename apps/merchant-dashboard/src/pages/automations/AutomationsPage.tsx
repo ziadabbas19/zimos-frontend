@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconButton } from "@/components/IconButton";
-import { IconEdit } from "@/components/icons";
-import { Bot, Check, ListChecks, Plus, Sparkles, Trash2 } from "lucide-react";
+import { IconCheck, IconChecklist, IconDelete, IconEdit, IconPlus, IconRobot, IconSparkle } from "@/components/icons";
 import { Alert, Button, Card, Input, cn } from "@store-builder/ui";
 import {
   automationFlowsDelete,
@@ -269,7 +268,7 @@ export function AutomationsPage() {
         description={t.description}
         actions={
           <Button onClick={() => setEditing("new")} disabled={!rules.data}>
-            <Plus className="size-4" />
+            <IconPlus className="size-4" />
             {t.newRule}
           </Button>
         }
@@ -299,7 +298,7 @@ export function AutomationsPage() {
                 )}
               >
                 <div className="flex items-start gap-2">
-                  <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <IconSparkle className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                   <div className="min-w-0">
                     <h3 className="text-sm font-medium text-ink">{template.name[lang]}</h3>
                     <p className="mt-0.5 text-xs text-ink-soft">{template.description[lang]}</p>
@@ -327,7 +326,7 @@ export function AutomationsPage() {
                   )}
                   {template.ruleId ? (
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
-                      <Check className="size-4" aria-hidden />
+                      <IconCheck className="size-4" aria-hidden />
                       {t.enabled}
                     </span>
                   ) : template.planLocked ? (
@@ -357,14 +356,14 @@ export function AutomationsPage() {
             // One quiet line, not a second page-sized box: the ready ones above are the way in.
             <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-dashed border-line-strong/60 p-4">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                <Bot className="size-4.5" aria-hidden />
+                <IconRobot className="size-4.5" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-ink">{t.noRules}</p>
                 <p className="text-xs text-ink-soft">{t.noRulesDesc}</p>
               </div>
               <Button size="sm" variant="outline" onClick={() => setEditing("new")}>
-                <Plus className="size-4" aria-hidden />
+                <IconPlus className="size-4" aria-hidden />
                 {t.newRule}
               </Button>
             </div>
@@ -425,7 +424,7 @@ export function AutomationsPage() {
                     <div className="flex items-center gap-1">
                       <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(rule)} />
                       <Button size="icon-sm" variant="ghost" onClick={() => setToDelete(rule)} aria-label={`${t.delete} ${rule.name}`}>
-                        <Trash2 className="size-4" />
+                        <IconDelete className="size-4" />
                       </Button>
                     </div>
                   </div>
@@ -469,7 +468,7 @@ export function AutomationsPage() {
         <DataState skeleton={<ListSkeleton rows={4} />} loading={runsLoading} error={runsError} onRetry={() => void loadRuns(null)}>
           {runs.length === 0 ? (
             <div className="px-4 pb-4">
-              <EmptyState icon={<ListChecks aria-hidden />} title={t.noRuns} />
+              <EmptyState icon={<IconChecklist aria-hidden />} title={t.noRuns} />
             </div>
           ) : (
             <DataTable

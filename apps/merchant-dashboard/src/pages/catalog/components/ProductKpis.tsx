@@ -1,4 +1,4 @@
-import { CircleCheck, Package, PackageX, PencilLine } from "lucide-react";
+import { IconPackage, IconPackageX, IconPencilLine, IconSuccess } from "@/components/icons";
 import { catalogProductSummary, type CatalogProductFilters } from "@store-builder/api-client";
 import { KpiCard } from "@/components/KpiCard";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -42,10 +42,10 @@ export function ProductKpis({
   const loading = summary.loading && !data;
   return (
     <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <KpiCard loading={loading} label={t.products} value={formatCount(data?.total ?? null)} icon={<Package aria-hidden />} />
-      <KpiCard loading={loading} label={t.onSale} value={formatCount(data?.active ?? null)} icon={<CircleCheck aria-hidden />} tone="green" />
-      <KpiCard loading={loading} label={t.outOfStock} value={formatCount(data?.outOfStock ?? null)} icon={<PackageX aria-hidden />} tone="red" />
-      <KpiCard loading={loading} label={t.drafts} value={formatCount(data?.draft ?? null)} icon={<PencilLine aria-hidden />} tone="violet" />
+      <KpiCard loading={loading} label={t.products} value={formatCount(data?.total ?? null)} icon={<IconPackage aria-hidden />} />
+      <KpiCard loading={loading} label={t.onSale} value={formatCount(data?.active ?? null)} icon={<IconSuccess aria-hidden />} tone="green" />
+      <KpiCard loading={loading} label={t.outOfStock} value={formatCount(data?.outOfStock ?? null)} icon={<IconPackageX aria-hidden />} tone="red" />
+      <KpiCard loading={loading} label={t.drafts} value={formatCount(data?.draft ?? null)} icon={<IconPencilLine aria-hidden />} tone="violet" />
     </div>
   );
 }

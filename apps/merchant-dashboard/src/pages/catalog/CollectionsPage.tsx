@@ -18,19 +18,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-  ArrowDown,
-  ArrowUp,
-  Download,
-  ExternalLink,
-  Folder,
-  GripVertical,
-  IndentDecrease,
-  IndentIncrease,
-  ListOrdered,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconDelete, IconDownload, IconDragHandle, IconEdit, IconExternal, IconFolder, IconIndentDecrease, IconIndentIncrease, IconListNumbers } from "@/components/icons";
 import { Alert, Button, cn, ZLoader } from "@store-builder/ui";
 import type { CollectionDetail, CollectionSummary, CreateCollectionPayload } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -379,13 +367,13 @@ function CollectionRow({
           aria-label={label("reorder")}
           className={cn(iconButton, "cursor-grab active:cursor-grabbing")}
         >
-          <GripVertical className="size-4" aria-hidden />
+          <IconDragHandle className="size-4" aria-hidden />
         </button>
         {c.imageUrl ? (
           <img src={c.imageUrl} alt="" loading="lazy" decoding="async" className="size-10 shrink-0 rounded-[0.375rem] border border-line object-cover" />
         ) : (
           <span className="flex size-10 shrink-0 items-center justify-center rounded-[0.375rem] bg-paper text-ink-soft" aria-hidden>
-            <Folder className="size-4" />
+            <IconFolder className="size-4" />
           </span>
         )}
         <div className="min-w-0 flex-1 px-2">
@@ -405,35 +393,35 @@ function CollectionRow({
         <div className="flex flex-wrap items-center">
           <button type="button" className={iconButton} aria-label={label("moveUp")} title={label("moveUp")}
             disabled={busy || !canMoveUp(flat, index)} onClick={() => onMove(moveAmongSiblings(flat, index, -1))}>
-            <ArrowUp className="size-4" aria-hidden />
+            <IconArrowUp className="size-4" aria-hidden />
           </button>
           <button type="button" className={iconButton} aria-label={label("moveDown")} title={label("moveDown")}
             disabled={busy || !canMoveDown(flat, index)} onClick={() => onMove(moveAmongSiblings(flat, index, 1))}>
-            <ArrowDown className="size-4" aria-hidden />
+            <IconArrowDown className="size-4" aria-hidden />
           </button>
           <button type="button" className={iconButton} aria-label={label("indent")} title={label("indent")}
             disabled={busy || !canIndent(flat, index)} onClick={() => onMove(indent(flat, index))}>
-            <IndentIncrease className="size-4 rtl:-scale-x-100" aria-hidden />
+            <IconIndentIncrease className="size-4 rtl:-scale-x-100" aria-hidden />
           </button>
           <button type="button" className={iconButton} aria-label={label("outdent")} title={label("outdent")}
             disabled={busy || !canOutdent(flat, index)} onClick={() => onMove(outdent(flat, index))}>
-            <IndentDecrease className="size-4 rtl:-scale-x-100" aria-hidden />
+            <IconIndentDecrease className="size-4 rtl:-scale-x-100" aria-hidden />
           </button>
           <button type="button" className={iconButton} aria-label={label("orderProducts")} title={label("orderProducts")}
             onClick={onOrderProducts}>
-            <ListOrdered className="size-4" aria-hidden />
+            <IconListNumbers className="size-4" aria-hidden />
           </button>
           {previewHref && (
             <a href={previewHref} target="_blank" rel="noreferrer" className={iconButton} aria-label={label("preview")} title={label("preview")}>
-              <ExternalLink className="size-4" aria-hidden />
+              <IconExternal className="size-4" aria-hidden />
             </a>
           )}
           <button type="button" className={iconButton} aria-label={label("edit")} title={label("edit")} onClick={onEdit}>
-            <Pencil className="size-4" aria-hidden />
+            <IconEdit className="size-4" aria-hidden />
           </button>
           <button type="button" className={cn(iconButton, "hover:bg-danger-soft hover:text-danger")}
             aria-label={label("delete")} title={label("delete")} onClick={onDelete}>
-            <Trash2 className="size-4" aria-hidden />
+            <IconDelete className="size-4" aria-hidden />
           </button>
         </div>
       </div>
@@ -470,7 +458,7 @@ function ProductOrderRow({
     >
       <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-label={label("reorderProduct")}
         className={cn(iconButton, "cursor-grab active:cursor-grabbing")}>
-        <GripVertical className="size-4" aria-hidden />
+        <IconDragHandle className="size-4" aria-hidden />
       </button>
       <span className="w-6 shrink-0 text-center text-xs tabular-nums text-ink-soft">{index + 1}</span>
       <div className="min-w-0 flex-1">
@@ -481,11 +469,11 @@ function ProductOrderRow({
       </div>
       <button type="button" className={iconButton} aria-label={label("moveProductUp")} disabled={index === 0}
         onClick={() => onMove(index, index - 1)}>
-        <ArrowUp className="size-4" aria-hidden />
+        <IconArrowUp className="size-4" aria-hidden />
       </button>
       <button type="button" className={iconButton} aria-label={label("moveProductDown")} disabled={index === total - 1}
         onClick={() => onMove(index, index + 1)}>
-        <ArrowDown className="size-4" aria-hidden />
+        <IconArrowDown className="size-4" aria-hidden />
       </button>
     </li>
   );
@@ -688,7 +676,7 @@ export function CollectionsPage() {
         actions={
           <>
             <Button variant="outline" className="min-h-11" disabled={flat.length === 0} onClick={() => downloadCollectionsCsv(flat)}>
-              <Download className="size-4" aria-hidden />
+              <IconDownload className="size-4" aria-hidden />
               {t.exportCsv}
             </Button>
             <Button onClick={() => setCreating(true)} className="min-h-11">

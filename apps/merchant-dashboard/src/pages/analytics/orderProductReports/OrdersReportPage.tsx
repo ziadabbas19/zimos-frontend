@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ClipboardList, X } from "lucide-react";
+import { IconClipboard, IconClose } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import {
   ordersReportExportCsv,
@@ -323,7 +323,7 @@ export function OrdersReportPage() {
       <DataState loading={report.loading && !data} error={report.error} onRetry={report.reload} skeleton={<ReportSkeleton />}>
         {data && view && empty && (
           <EmptyState
-            icon={<ClipboardList aria-hidden />}
+            icon={<IconClipboard aria-hidden />}
             title={t.noOrdersTitle}
             description={t.noOrdersBody}
             action={
@@ -407,7 +407,7 @@ export function OrdersReportPage() {
                 filter ? (
                   <Button variant="outline" size="sm" onClick={() => setFilter(null)} aria-label={t.clearFilter}>
                     <span className="max-w-[12rem] truncate">{fmt(t.filteredBy, { filter: filterLabel })}</span>
-                    <X className="size-4" aria-hidden />
+                    <IconClose className="size-4" aria-hidden />
                   </Button>
                 ) : undefined
               }

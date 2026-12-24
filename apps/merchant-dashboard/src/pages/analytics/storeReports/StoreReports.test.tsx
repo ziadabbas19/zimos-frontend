@@ -136,7 +136,7 @@ describe("the extra ad platforms' pixels", () => {
   it("offers Pinterest and Taboola beside the platforms the store already had", async () => {
     fakeBackend({ "GET /tracking-pixels": list });
     const { user } = renderWithProviders(<TrackingPixelsSection />);
-    await user.click((await screen.findAllByRole("button", { name: "Add pixel" }))[0]);
+    await user.click(await screen.findByRole("button", { name: /^Connect Meta/ }));
     const dialog = await screen.findByRole("dialog");
     expect(await platformChoices(user, dialog)).toEqual(["Meta (Facebook & Instagram)", "Pinterest", "Taboola"]);
   });
@@ -144,7 +144,7 @@ describe("the extra ad platforms' pixels", () => {
   it("asks Pinterest's ad account before its server events can be saved", async () => {
     const calls = fakeBackend({ "GET /tracking-pixels": list });
     const { user } = renderWithProviders(<TrackingPixelsSection />);
-    await user.click((await screen.findAllByRole("button", { name: "Add pixel" }))[0]);
+    await user.click(await screen.findByRole("button", { name: /^Connect Meta/ }));
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("combobox", { name: /^Platform/ }));
     await user.click(screen.getByRole("option", { name: "Pinterest" }));

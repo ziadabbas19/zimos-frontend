@@ -5,6 +5,7 @@ import { formatDate, formatDateTime, formatMinorMoney, formatPercent } from "@/l
 import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { ALL_DAYS } from "./couponControls";
 import { weekdayName } from "./CouponControlFields";
+import { dateFormat } from "@/lib/dates";
 
 /*
  * The coupon in one plain sentence, redrawn as the form changes:
@@ -138,7 +139,7 @@ export interface SentenceInput {
 /** "6 PM" / «٦ م», with the minutes only when there are some. */
 function clock(minutes: number, intlLocale: string): string {
   const at = new Date(Date.UTC(2026, 0, 4, 0, minutes));
-  return new Intl.DateTimeFormat(intlLocale, { hour: "numeric", minute: minutes % 60 ? "2-digit" : undefined, timeZone: "UTC" }).format(at);
+  return dateFormat({ hour: "numeric", minute: minutes % 60 ? "2-digit" : undefined, timeZone: "UTC" }, intlLocale).format(at);
 }
 
 function list(items: string[], intlLocale: string): string {

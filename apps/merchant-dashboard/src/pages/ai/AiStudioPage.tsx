@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { FileText, Languages, LayoutTemplate, Megaphone, PackagePlus, ScanSearch, Sparkles, Store } from "lucide-react";
+import { IconAnnounce, IconDocument, IconLanguage, IconLayout, IconPackagePlus, IconScanSearch, IconSparkle, IconStore } from "@/components/icons";
 import { Alert, Button, Card, ZLoader } from "@store-builder/ui";
 import {
   AI_DIALECTS,
@@ -195,15 +195,15 @@ const STRINGS = {
 type T = Record<keyof (typeof STRINGS)["en"], string>;
 /** The studio's tools; the suggested WhatsApp reply lives in the inbox. */
 type StudioTab = Exclude<AiFeature, "wa_reply">;
-const TABS: { value: StudioTab; icon: typeof Sparkles }[] = [
-  { value: "product", icon: PackagePlus },
-  { value: "page", icon: LayoutTemplate },
-  { value: "translate", icon: Languages },
-  { value: "policies", icon: FileText },
+const TABS: { value: StudioTab; icon: typeof IconSparkle }[] = [
+  { value: "product", icon: IconPackagePlus },
+  { value: "page", icon: IconLayout },
+  { value: "translate", icon: IconLanguage },
+  { value: "policies", icon: IconDocument },
   // P2 (AiStudioP2.tsx).
-  { value: "page_review", icon: ScanSearch },
-  { value: "ad_creatives", icon: Megaphone },
-  { value: "store_builder", icon: Store },
+  { value: "page_review", icon: IconScanSearch },
+  { value: "ad_creatives", icon: IconAnnounce },
+  { value: "store_builder", icon: IconStore },
 ];
 
 /** Runs one generation and keeps its job: start → poll → result or error. */
@@ -279,7 +279,7 @@ export function SubmitRow({ busy, hasResult, disabled }: { busy: boolean; hasRes
   const t = useT(STRINGS);
   return (
     <Button type="submit" className="w-full" disabled={busy || disabled}>
-      <Sparkles className="size-4" aria-hidden />
+      <IconSparkle className="size-4" aria-hidden />
       {busy ? t.generating : hasResult ? t.again : t.generate}
     </Button>
   );

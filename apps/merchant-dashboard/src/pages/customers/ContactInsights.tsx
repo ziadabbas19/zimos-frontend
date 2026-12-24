@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { X } from "lucide-react";
+import { IconClose } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { contactsGet, contactsSetTags } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -142,7 +142,7 @@ export function ContactInsights({ customerId }: { customerId: string }) {
                 onClick={() => void saveTags(contact.tags.filter((other) => other !== tag))}
                 className="flex size-5 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-line hover:text-ink"
               >
-                <X className="size-3" aria-hidden />
+                <IconClose className="size-3" aria-hidden />
               </button>
             </span>
           ))}

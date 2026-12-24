@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, Lock, Plus, Trash2 } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconCaretDown, IconDelete, IconLock, IconPlus } from "@/components/icons";
 import { Badge, Button, Input, cn } from "@store-builder/ui";
 import {
   CHECKOUT_FORM_CUSTOM_KEYS,
@@ -208,7 +208,7 @@ export function CheckoutFormTab() {
                         disabled={locked || index === 0}
                         onClick={() => move(index, -1)}
                       >
-                        <ArrowUp className="size-4" />
+                        <IconArrowUp className="size-4" />
                       </Button>
                       <Button
                         variant="outline"
@@ -217,7 +217,7 @@ export function CheckoutFormTab() {
                         disabled={locked || index === draft.fields.length - 1}
                         onClick={() => move(index, 1)}
                       >
-                        <ArrowDown className="size-4" />
+                        <IconArrowDown className="size-4" />
                       </Button>
                     </div>
 
@@ -231,13 +231,13 @@ export function CheckoutFormTab() {
                         {nameOf(f)}
                       </span>
                       {f.custom && <Badge variant="secondary">{t.customField}</Badge>}
-                      <ChevronDown className={cn("size-4 shrink-0 text-ink-soft transition-transform", expanded && "rotate-180")} />
+                      <IconCaretDown className={cn("size-4 shrink-0 text-ink-soft transition-transform", expanded && "rotate-180")} />
                       <span className="sr-only">{t.edit}</span>
                     </button>
 
                     {fixed ? (
                       <span className="flex items-center gap-1.5 text-xs text-ink-soft">
-                        <Lock className="size-3.5" />
+                        <IconLock className="size-3.5" />
                         {t.always}
                       </span>
                     ) : (
@@ -274,7 +274,7 @@ export function CheckoutFormTab() {
                             disabled={locked}
                             onClick={() => setDraft((prev) => ({ ...prev, fields: prev.fields.filter((x) => x.key !== f.key) }))}
                           >
-                            <Trash2 className="size-4 text-danger" />
+                            <IconDelete className="size-4 text-danger" />
                           </Button>
                         )}
                       </div>
@@ -358,7 +358,7 @@ export function CheckoutFormTab() {
           {editable && (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Button variant="outline" disabled={saving || !freeCustomKey} onClick={addCustom}>
-                <Plus className="size-4" />
+                <IconPlus className="size-4" />
                 {t.addCustom}
               </Button>
               {!freeCustomKey && <span className="text-xs text-ink-soft">{t.customLimit}</span>}

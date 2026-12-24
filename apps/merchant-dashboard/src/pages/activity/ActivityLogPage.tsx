@@ -8,7 +8,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatDateTime } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
-import { fmt, getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, SkeletonBar } from "@/components/DataState";
@@ -17,6 +17,7 @@ import { LoadMore } from "@/components/LoadMore";
 import { ViewLink } from "@/components/ViewLink";
 import { ChipRow, FilterChoice, FilterGroup, FilterSheet, ListToolbar, type ChipItem } from "@/components/list";
 import { ActiveFilters, type ActiveFilterChip } from "@/pages/orders/list/ActiveFilters";
+import { dateFormat } from "@/lib/dates";
 
 /**
  * Activity log: who did what in the store and when, newest
@@ -632,18 +633,18 @@ function dayLabel(iso: string, t: T): string {
   const daysAgo = Math.round((startOfDay(now) - startOfDay(date)) / 86400000);
   if (daysAgo === 0) return t.today;
   if (daysAgo === 1) return t.yesterday;
-  return date.toLocaleDateString(getIntlLocale(), {
+  return dateFormat({
     weekday: "long",
     day: "numeric",
     month: "long",
     ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" as const } : {}),
-  });
+  }).format(date);
 }
 
 function timeOf(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleTimeString(getIntlLocale(), { hour: "2-digit", minute: "2-digit" });
+  return dateFormat({ hour: "2-digit", minute: "2-digit" }).format(date);
 }
 
 interface DayGroup {

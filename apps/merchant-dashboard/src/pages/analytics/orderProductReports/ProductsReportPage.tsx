@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { PackageSearch } from "lucide-react";
+import { IconFindProduct } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import {
   productsReportExportCsv,
@@ -248,7 +248,7 @@ export function ProductsReportPage() {
             <KpiGrid cells={cells} columns={4} />
 
             {nothingSold ? (
-              <EmptyState icon={<PackageSearch aria-hidden />} title={t.noProductsTitle} description={t.noProductsBody} />
+              <EmptyState icon={<IconFindProduct aria-hidden />} title={t.noProductsTitle} description={t.noProductsBody} />
             ) : (
               <>
                 <div className="grid gap-5 lg:grid-cols-2">

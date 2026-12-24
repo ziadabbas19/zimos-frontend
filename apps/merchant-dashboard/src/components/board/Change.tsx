@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { IconArrowDownRight, IconArrowOut } from "@/components/icons";
 import { cn } from "@store-builder/ui";
 import { formatPercentValue } from "@/lib/format";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -41,7 +41,7 @@ export function Change({ percent, inverted, lit, pill, className }: { percent: n
   const up = percent > 0.05;
   const down = percent < -0.05;
   const tone = !up && !down ? "same" : up === !inverted ? "good" : "bad";
-  const Icon = down ? ArrowDownRight : ArrowUpRight;
+  const Icon = down ? IconArrowDownRight : IconArrowOut;
   return (
     <span
       data-tone={tone}

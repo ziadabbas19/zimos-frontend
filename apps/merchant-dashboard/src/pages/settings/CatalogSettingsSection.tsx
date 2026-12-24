@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { IconArrowDown, IconArrowUp } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import {
   ApiError,
@@ -282,7 +282,7 @@ export function CatalogSettingsSection() {
                     disabled={index === 0}
                     onClick={() => move(index, index - 1)}
                   >
-                    <ArrowUp className="size-4" aria-hidden />
+                    <IconArrowUp className="size-4" aria-hidden />
                   </button>
                   <button
                     type="button"
@@ -291,7 +291,7 @@ export function CatalogSettingsSection() {
                     disabled={index === rows.length - 1}
                     onClick={() => move(index, index + 1)}
                   >
-                    <ArrowDown className="size-4" aria-hidden />
+                    <IconArrowDown className="size-4" aria-hidden />
                   </button>
                 </li>
               );

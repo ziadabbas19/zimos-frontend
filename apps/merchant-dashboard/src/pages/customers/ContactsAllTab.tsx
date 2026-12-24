@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Download, MailCheck, Sprout, UserCheck, UserPlus, Users } from "lucide-react";
+import { IconCustomers, IconDownload, IconMailCheck, IconSprout, IconUserAdd, IconUserCheck } from "@/components/icons";
 import { formatCount } from "@/lib/analytics";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
@@ -253,10 +253,10 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {/* Each with its sign, as on every row of cards, and its count grouped: 1,250. */}
-        <KpiCard label={t.kpiAll} value={formatCount(list.data?.total ?? null)} icon={<Users aria-hidden />} tone="cyan" />
-        <KpiCard label={t.kpiCustomers} value={formatCount(list.data?.customers ?? null)} icon={<UserCheck aria-hidden />} tone="cyan" />
-        <KpiCard label={t.kpiLeads} value={formatCount(list.data?.leads ?? null)} icon={<Sprout aria-hidden />} tone="teal" />
-        <KpiCard label={t.kpiConsent} value={formatCount(list.data?.consenting ?? null)} icon={<MailCheck aria-hidden />} tone="cyan" />
+        <KpiCard label={t.kpiAll} value={formatCount(list.data?.total ?? null)} icon={<IconCustomers aria-hidden />} tone="cyan" />
+        <KpiCard label={t.kpiCustomers} value={formatCount(list.data?.customers ?? null)} icon={<IconUserCheck aria-hidden />} tone="cyan" />
+        <KpiCard label={t.kpiLeads} value={formatCount(list.data?.leads ?? null)} icon={<IconSprout aria-hidden />} tone="teal" />
+        <KpiCard label={t.kpiConsent} value={formatCount(list.data?.consenting ?? null)} icon={<IconMailCheck aria-hidden />} tone="cyan" />
       </div>
 
       <FilterSheet
@@ -312,11 +312,11 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
             filters={{ count: filterCount, onOpen: () => setFiltersOpen(true) }}
           >
             <Button variant="outline" className="h-11" disabled={exporting} onClick={() => void exportCsv()}>
-              <Download className="size-4" aria-hidden />
+              <IconDownload className="size-4" aria-hidden />
               {exporting ? t.exporting : common.exportCsv}
             </Button>
             <Button className="h-11" onClick={() => setAdding(true)}>
-              <UserPlus className="size-4" aria-hidden />
+              <IconUserAdd className="size-4" aria-hidden />
               {t.add}
             </Button>
           </ListToolbar>
@@ -334,7 +334,7 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
                   <EmptyState title={t.emptyFiltered} />
                 ) : (
                   <EmptyState
-                    icon={<Users className="size-6" aria-hidden />}
+                    icon={<IconCustomers className="size-6" aria-hidden />}
                     title={t.emptyTitle}
                     description={t.emptyDescription}
                     action={<Button onClick={() => setAdding(true)}>{t.add}</Button>}

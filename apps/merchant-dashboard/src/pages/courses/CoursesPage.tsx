@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, GraduationCap, Plus, Trash2 } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconDelete, IconGraduationCap, IconPlus } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   ApiError,
@@ -236,7 +236,7 @@ export function CoursesPage() {
         description={t.description}
         actions={
           <Button onClick={() => setCreating(true)}>
-            <Plus className="size-4" aria-hidden />
+            <IconPlus className="size-4" aria-hidden />
             {t.add}
           </Button>
         }
@@ -244,7 +244,7 @@ export function CoursesPage() {
       <DataState skeleton={<ListSkeleton />} loading={list.loading} error={list.error} onRetry={() => void list.refresh()}>
         {courses.length === 0 ? (
           <EmptyState
-            icon={<GraduationCap className="size-6" aria-hidden />}
+            icon={<IconGraduationCap className="size-6" aria-hidden />}
             title={t.emptyTitle}
             description={t.emptyDescription}
             action={<Button onClick={() => setCreating(true)}>{t.add}</Button>}
@@ -431,13 +431,13 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
           <div className="flex items-end gap-2">
             <TextField className="min-w-0 flex-1" label={t.moduleTitle} required value={module.title} onChange={(e) => patchModule(mi, { title: e.target.value })} maxLength={200} />
             <Button type="button" variant="outline" className={iconButton} aria-label={t.moveUp} disabled={mi === 0} onClick={() => setModules((prev) => move(prev, mi, -1))}>
-              <ArrowUp className="size-4" aria-hidden />
+              <IconArrowUp className="size-4" aria-hidden />
             </Button>
             <Button type="button" variant="outline" className={iconButton} aria-label={t.moveDown} disabled={mi === modules.length - 1} onClick={() => setModules((prev) => move(prev, mi, 1))}>
-              <ArrowDown className="size-4" aria-hidden />
+              <IconArrowDown className="size-4" aria-hidden />
             </Button>
             <Button type="button" variant="outline" className={iconButton} aria-label={t.remove} onClick={() => setModules((prev) => prev.filter((_, i) => i !== mi))}>
-              <Trash2 className="size-4" aria-hidden />
+              <IconDelete className="size-4" aria-hidden />
             </Button>
           </div>
 
@@ -503,13 +503,13 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
                     </label>
                     <div className="flex gap-2">
                       <Button type="button" variant="outline" size="sm" aria-label={t.moveUp} disabled={li === 0} onClick={() => patchModule(mi, { lessons: move(module.lessons, li, -1) })}>
-                        <ArrowUp className="size-4" aria-hidden />
+                        <IconArrowUp className="size-4" aria-hidden />
                       </Button>
                       <Button type="button" variant="outline" size="sm" aria-label={t.moveDown} disabled={li === module.lessons.length - 1} onClick={() => patchModule(mi, { lessons: move(module.lessons, li, 1) })}>
-                        <ArrowDown className="size-4" aria-hidden />
+                        <IconArrowDown className="size-4" aria-hidden />
                       </Button>
                       <Button type="button" variant="outline" size="sm" aria-label={t.remove} onClick={() => patchModule(mi, { lessons: module.lessons.filter((_, j) => j !== li) })}>
-                        <Trash2 className="size-4" aria-hidden />
+                        <IconDelete className="size-4" aria-hidden />
                       </Button>
                     </div>
                   </div>
@@ -524,7 +524,7 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
               size="sm"
               onClick={() => patchModule(mi, { lessons: [...module.lessons, { key: newKey(), title: "", kind: "video", videoUrl: "", body: "", fileId: null, isFreePreview: false, dripDays: 0 }] })}
             >
-              <Plus className="size-4" aria-hidden />
+              <IconPlus className="size-4" aria-hidden />
               {t.addLesson}
             </Button>
           </div>
@@ -533,7 +533,7 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
 
       <div className="flex flex-wrap justify-between gap-3">
         <Button type="button" variant="outline" onClick={() => setModules((prev) => [...prev, { key: newKey(), title: "", lessons: [] }])}>
-          <Plus className="size-4" aria-hidden />
+          <IconPlus className="size-4" aria-hidden />
           {t.addModule}
         </Button>
         <Button onClick={() => void save()} disabled={busy || incomplete}>
@@ -643,7 +643,7 @@ function SettingsTab({ course, onSaved, onDeleted }: { course: Course; onSaved: 
 
       <div>
         <Button variant="outline" onClick={() => setDeleting(true)}>
-          <Trash2 className="size-4" aria-hidden />
+          <IconDelete className="size-4" aria-hidden />
           {t.delete}
         </Button>
       </div>

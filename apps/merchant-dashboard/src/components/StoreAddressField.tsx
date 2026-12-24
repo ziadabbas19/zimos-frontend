@@ -1,4 +1,4 @@
-import { Check, CircleAlert } from "lucide-react";
+import { IconCheck, IconError } from "@/components/icons";
 import { Input, Label, cn, ZLoader } from "@store-builder/ui";
 import type { SlugRejectionReason } from "@store-builder/api-client";
 import { ROOT_DOMAIN } from "@/lib/storeAddress";
@@ -121,13 +121,13 @@ export function StoreAddressField({
         )}
         {state.status === "available" && (
           <>
-            <Check className="size-3.5" aria-hidden />
+            <IconCheck className="size-3.5" aria-hidden />
             {fmt(t.available, { address: `\u2066${value}.${ROOT_DOMAIN}\u2069` })}
           </>
         )}
         {state.status === "unavailable" && (
           <>
-            <CircleAlert className="size-3.5" aria-hidden />
+            <IconError className="size-3.5" aria-hidden />
             {rejection(t, state.result.reason)}
           </>
         )}

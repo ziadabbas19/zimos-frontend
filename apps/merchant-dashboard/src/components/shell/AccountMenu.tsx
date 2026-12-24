@@ -1,8 +1,7 @@
 import { useRef, useState } from "react";
-import { Languages, Maximize2, Moon, Sun } from "lucide-react";
+import { IconCaretDown, IconExpand, IconKeyboard, IconLanguage, IconMoon, IconSettings, IconSignOut, IconSun } from "@/components/icons";
 import { toggleScheme, useAppearance } from "@store-builder/ui/appearance";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@store-builder/ui";
-import { IconCaretDown, IconKeyboard, IconSettings, IconSignOut } from "@/components/icons";
 import { FOCUS_TOGGLE_EVENT, SHORTCUTS_HELP_EVENT } from "@/components/KeyboardShortcuts";
 import { SignOutConfirmDialog } from "@/components/SignOutButton";
 import { Avatar } from "@/components/shell/Avatar";
@@ -101,15 +100,15 @@ export function AccountMenu() {
           </DropdownMenuItem>
           {/* The page over the whole width; the side menu comes back from the toolbar (DashboardLayout). */}
           <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(FOCUS_TOGGLE_EVENT))} className={`${ITEM} hidden md:flex`}>
-            <Maximize2 className="size-[18px] text-ink-soft" aria-hidden />
+            <IconExpand className="size-[18px] text-ink-soft" aria-hidden />
             {t.fullScreen}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={toggleLocale} className={ITEM}>
-            <Languages className="size-[18px] text-ink-soft" aria-hidden />
+            <IconLanguage className="size-[18px] text-ink-soft" aria-hidden />
             <span lang={locale === "ar" ? "en" : "ar"}>{t.otherLanguage}</span>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={toggleScheme} className={ITEM}>
-            {dark ? <Sun className="size-[18px] text-ink-soft" aria-hidden /> : <Moon className="size-[18px] text-ink-soft" aria-hidden />}
+            {dark ? <IconSun className="size-[18px] text-ink-soft" aria-hidden /> : <IconMoon className="size-[18px] text-ink-soft" aria-hidden />}
             {dark ? t.toLight : t.toDark}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(SHORTCUTS_HELP_EVENT))} className={ITEM}>

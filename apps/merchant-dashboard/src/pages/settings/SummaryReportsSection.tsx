@@ -29,6 +29,7 @@ import { useToast } from "@/components/Toast";
 import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { SettingsCard } from "./sections/SettingsCard";
 import { SummaryReportPreviewDialog } from "./SummaryReportPreviewDialog";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -210,8 +211,8 @@ function ReportsForm({
   useReportDirty(dirty && !readOnly);
 
   // 9 → "9:00 AM" / «٩:٠٠ ص», Sunday-first weekday names, both in the dashboard's language.
-  const hourLabel = (hour: number) => new Date(2000, 0, 1, hour).toLocaleTimeString(intlLocale, { hour: "numeric", minute: "2-digit" });
-  const weekdayLabel = (day: number) => new Date(2023, 0, 1 + day).toLocaleDateString(intlLocale, { weekday: "long" });
+  const hourLabel = (hour: number) => dateFormat({ hour: "numeric", minute: "2-digit" }, intlLocale).format(new Date(2000, 0, 1, hour));
+  const weekdayLabel = (day: number) => dateFormat({ weekday: "long" }, intlLocale).format(new Date(2023, 0, 1 + day));
   const storeTime = fmt(t.storeTime, { city: zoneCity(saved.timeZone, locale) });
 
   function toggleRecipient(userId: string, on: boolean) {

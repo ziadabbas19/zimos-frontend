@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconDelete, IconPlus } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
 import { CUSTOM_FIELD_LIMITS, customFieldPrice, type CustomField, type CustomFieldType, type PricedCustomField } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
@@ -193,7 +193,7 @@ export function CustomFieldsSection({
               ])
             }
           >
-            <Plus className="size-4" aria-hidden />
+            <IconPlus className="size-4" aria-hidden />
             {t.add}
           </Button>
           {full && <p className="text-xs text-ink-soft">{t.limit}</p>}
@@ -260,13 +260,13 @@ function FieldEditor({
           </p>
           <div className="flex items-center">
             <button type="button" className={iconButton} aria-label={fmt(t.moveUp, { n })} disabled={index === 0} onClick={() => onMove(index - 1)}>
-              <ArrowUp className="size-4" aria-hidden />
+              <IconArrowUp className="size-4" aria-hidden />
             </button>
             <button type="button" className={iconButton} aria-label={fmt(t.moveDown, { n })} disabled={index === count - 1} onClick={() => onMove(index + 1)}>
-              <ArrowDown className="size-4" aria-hidden />
+              <IconArrowDown className="size-4" aria-hidden />
             </button>
             <button type="button" className={`${iconButton} hover:bg-danger-soft hover:text-danger`} aria-label={fmt(t.remove, { n })} onClick={onRemove}>
-              <Trash2 className="size-4" aria-hidden />
+              <IconDelete className="size-4" aria-hidden />
             </button>
           </div>
         </div>

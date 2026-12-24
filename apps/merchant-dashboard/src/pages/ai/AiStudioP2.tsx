@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Download } from "lucide-react";
+import { IconDownload } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import {
   ApiError,
@@ -430,7 +430,7 @@ export function AdCreativesTool({ onDone }: { onDone: () => void }) {
                         variant="outline"
                         onClick={() => void downloadBanner(banner, rtl).catch(() => toast.error(t.downloadFailed))}
                       >
-                        <Download className="size-4" aria-hidden /> {t.download}
+                        <IconDownload className="size-4" aria-hidden /> {t.download}
                       </Button>
                     </figure>
                   ))}

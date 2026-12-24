@@ -12,6 +12,7 @@ import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { DISCOUNT_STRINGS } from "./discountModel";
 import { WEEK_DAYS, controlsDraftOf, takesShipping, type ControlsDraft, type ControlsProblem } from "./couponControls";
 import { matchesFolded } from "./foldText";
+import { dateFormat } from "@/lib/dates";
 
 /*
  * The coupon controls' fields (couponControls.ts holds the model): who may use
@@ -367,7 +368,7 @@ export function MaxDiscountField({ controls, currency, error }: { controls: Coup
 /** The weekday's name in the dashboard's language (0 = Sunday). */
 export function weekdayName(day: number, intlLocale: string): string {
   // 4 January 2026 was a Sunday.
-  return new Intl.DateTimeFormat(intlLocale, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 4 + day)));
+  return dateFormat({ weekday: "long", timeZone: "UTC" }, intlLocale).format(new Date(Date.UTC(2026, 0, 4 + day)));
 }
 
 /** «في أيام وساعات محددة فقط»: the switch, the days and the two times. */

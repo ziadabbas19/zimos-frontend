@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDelete } from "@/components/icons";
+import { IconDelete, type IconComponent } from "@/components/icons";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Label, cn } from "@store-builder/ui";
 import type {
@@ -27,7 +27,6 @@ import {
   readThemeColor,
 } from "@/lib/brandColors";
 import { SettingsLayout, SettingsPane, type SettingsSectionDef, type SettingsTone } from "@/components/settings";
-import type { IconComponent } from "@/components/icons";
 import { UnsavedGuardProvider, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { storeHost } from "@/lib/storeAddress";
 import { DataState } from "@/components/DataState";

@@ -1,16 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  AlertCircle,
-  ArrowLeft,
-  Check,
-  CheckCheck,
-  Clock,
-  Plus,
-  Search,
-  Trash2,
-  UserRound,
-} from "lucide-react";
+import { IconAlertCircle, IconArrowLeft, IconCheck, IconCheckCheck, IconClock, IconDelete, IconPlus, IconSearch, IconUserRound, IconWhatsApp } from "@/components/icons";
 import { Alert, Button, Input, cn, ZLoader } from "@store-builder/ui";
 import type {
   WhatsappConversation,
@@ -20,7 +10,6 @@ import type {
 } from "@store-builder/api-client";
 import { inboxListConversations, type InboxConversation, type InboxCounts } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
-import { IconWhatsApp } from "@/components/icons";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { ApiError, getErrorMessage } from "@/lib/errors";
@@ -41,6 +30,7 @@ import { waBotSentOf } from "@store-builder/api-client";
 import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { TemplatePicker } from "@/components/WhatsappTemplates";
+import { formatDateTime } from "@/lib/dates";
 
 /** There is no realtime channel, so the inbox polls while the tab is visible. */
 const POLL_MS = 10_000;
@@ -341,7 +331,7 @@ function InboxView() {
     <div className="space-y-3">
       <div className="flex justify-end">
         <Button onClick={() => setComposing(true)}>
-          <Plus className="size-4" /> {t.newMessage}
+          <IconPlus className="size-4" /> {t.newMessage}
         </Button>
       </div>
 
@@ -357,7 +347,7 @@ function InboxView() {
         >
           <div className="space-y-2 border-b border-line p-3">
             <div className="relative">
-              <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
+              <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
               <Input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -497,7 +487,7 @@ function ConversationRow({
       )}
     >
       <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-paper text-ink-soft">
-        <UserRound className="size-4" />
+        <IconUserRound className="size-4" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
@@ -652,7 +642,7 @@ function Thread({
     <>
       <header className="flex items-center gap-2 border-b border-line px-3 py-2">
         <Button size="icon-sm" variant="ghost" className="md:hidden" onClick={onBack} aria-label={t.back}>
-          <ArrowLeft className="rtl:rotate-180" />
+          <IconArrowLeft className="rtl:rotate-180" />
         </Button>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-semibold text-ink">
@@ -759,7 +749,7 @@ function Bubble({ message: m }: { message: WhatsappMessage }) {
           {m.body ?? (m.type !== "text" ? `[${m.type}]` : "")}
         </p>
         <div className="mt-1 flex items-center justify-end gap-1 text-[11px] text-ink-soft">
-          <time dateTime={m.createdAt} title={new Date(m.createdAt).toLocaleString()}>
+          <time dateTime={m.createdAt} title={formatDateTime(m.createdAt)}>
             {formatRelativeTime(m.createdAt)}
           </time>
           {out && <StatusTick status={m.status} error={m.error} />}
@@ -779,15 +769,15 @@ function StatusTick({ status, error }: { status: WhatsappMessage["status"]; erro
       : t[`status_${status}` as const];
   const icon =
     status === "failed" ? (
-      <AlertCircle className="size-3.5 text-danger" />
+      <IconAlertCircle className="size-3.5 text-danger" />
     ) : status === "read" ? (
-      <CheckCheck className="size-3.5 text-primary" />
+      <IconCheckCheck className="size-3.5 text-primary" />
     ) : status === "delivered" ? (
-      <CheckCheck className="size-3.5" />
+      <IconCheckCheck className="size-3.5" />
     ) : status === "sent" ? (
-      <Check className="size-3.5" />
+      <IconCheck className="size-3.5" />
     ) : (
-      <Clock className="size-3.5" />
+      <IconClock className="size-3.5" />
     );
   return (
     <span role="img" aria-label={label} title={label} className="inline-flex">
@@ -988,12 +978,12 @@ function TemplateForm({
               aria-label={fmt(t.removeParam, { n: i + 1 })}
               onClick={() => setParams((prev) => prev.filter((_, j) => j !== i))}
             >
-              <Trash2 />
+              <IconDelete />
             </Button>
           </div>
         ))}
         <Button type="button" size="sm" variant="outline" onClick={() => setParams((prev) => [...prev, ""])}>
-          <Plus className="size-4" /> {t.addParam}
+          <IconPlus className="size-4" /> {t.addParam}
         </Button>
       </div>
       <div className="flex justify-end gap-2">

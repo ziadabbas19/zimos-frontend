@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Timer } from "lucide-react";
+import { IconTimer } from "@/components/icons";
 import { Alert, Card } from "@store-builder/ui";
 import {
   trackingPixelsGetSettings,
@@ -73,7 +73,7 @@ export function PurchaseTimingSection() {
     <Card className="gap-0 p-4 sm:p-5">
       <div className="flex items-center gap-1.5">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <Timer className="size-4 text-primary" aria-hidden />
+          <IconTimer className="size-4 text-primary" aria-hidden />
           {t.title}
         </h2>
         <HelpMark>{t.description}</HelpMark>
