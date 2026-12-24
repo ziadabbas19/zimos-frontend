@@ -129,7 +129,7 @@ export function MenuOptionsSection({ productId }: { productId: string }) {
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
       <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
         <HelpMark>{t.description}</HelpMark>
       </div>
       <DataState loading={data.loading} error={data.error} empty={false} onRetry={() => data.refresh()}>

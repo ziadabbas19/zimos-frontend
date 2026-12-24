@@ -816,14 +816,14 @@ function BoardColumn({
                             aria-busy={busy || undefined}
                             disabled={busy}
                             onClick={() => onAskMove(order)}
-                            className="zimos-row-action h-11 gap-1.5 rounded-full px-3.5 text-[13px] pointer-fine:h-9 pointer-fine:px-3"
+                            title={t.move}
+                            className="zimos-row-action size-11 rounded-full p-0 pointer-fine:size-8"
                           >
                             {busy ? (
                               <ZLoader size="sm" aria-hidden />
                             ) : (
                               <IconSwap className="size-4" aria-hidden />
                             )}
-                            <span>{t.move}</span>
                           </Button>
                         }
                         footer={view.flags.length > 0 ? view.flags.slice(0, 2).map((flag) => <OrderFlag key={flag.id} flag={flag} />) : undefined}

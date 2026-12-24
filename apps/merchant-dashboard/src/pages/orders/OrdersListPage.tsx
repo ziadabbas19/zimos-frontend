@@ -369,12 +369,12 @@ export function OrdersListPage() {
       {/* Orders whose customer details are hidden; paying their fees reloads the list. */}
       <LockedOrdersBanner onChanged={data.afterChange} />
 
-      {/* Sharks' list page: the stages, the numbers, then one card with the search over the rows. */}
-      <div className="flex flex-col gap-3">
+      {/* Sharks' list page: the numbers of the whole store, then the stages over the rows they sort. */}
+      <div className="flex flex-col gap-4">
+        <OrdersKpis pipeline={data.pipeline} loading={data.countsLoading} />
+
         {/* The stage: what a merchant switches most. */}
         <OrdersStageChips value={stage} onChange={query.setStage} pipeline={data.pipeline} countsLoading={data.countsLoading} />
-
-        <OrdersKpis pipeline={data.pipeline} loading={data.countsLoading} />
 
         {data.countsError != null && (
           <p className="flex flex-wrap items-center gap-2 text-sm text-danger" role="alert">

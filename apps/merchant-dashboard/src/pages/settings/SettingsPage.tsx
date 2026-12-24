@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDelete, type IconComponent } from "@/components/icons";
+import { IconDelete, IconImage, type IconComponent } from "@/components/icons";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Label, cn } from "@store-builder/ui";
 import type {
@@ -17,7 +17,6 @@ import { useAsync } from "@/lib/useAsync";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { getFieldErrors } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { hasPermission } from "@/lib/permissions";
 import { ACCEPTED_IMAGE_ACCEPT, compressImageIfNeeded, validateImageFile } from "@/lib/media";
 import { ColorField } from "@/components/ColorField";
 import {
@@ -240,13 +239,10 @@ function SettingsScreen() {
       searchScope="settings"
       listHeader={
         <>
-          <StoreCard t={t} />
-          {/* Its own page (under "Money & shipping"), and looked for here. */}
-          {hasPermission(currentWorkspace?.permissions, "shipping.manage") && (
-            <Link to="/shipping" className="mt-2 flex min-h-11 items-center px-3 text-sm font-medium text-primary hover:underline">
-              {t.shippingLink}
-            </Link>
-          )}
+          {/* From lg the side menu names the store, right beside this list; shipping is a tab over the page. */}
+          <div className="lg:hidden">
+            <StoreCard t={t} />
+          </div>
         </>
       }
     >
@@ -261,7 +257,7 @@ function StoreCard({ t }: { t: T }) {
   const { currentWorkspace } = useWorkspace();
   if (!currentWorkspace) return null;
   return (
-    <div className="flex items-center gap-3 rounded-[1.25rem] bg-card px-4 py-3 shadow-[var(--shadow-card)] ring-1 ring-line lg:rounded-2xl lg:bg-paper-sunken lg:px-3 lg:py-2.5 lg:shadow-none">
+    <div className="flex items-center gap-3 rounded-[1.25rem] bg-card px-4 py-3 shadow-[var(--shadow-card)] ring-1 ring-line lg:rounded-2xl lg:px-3 lg:py-2.5 lg:shadow-none">
       {currentWorkspace.logoUrl ? (
         <img src={currentWorkspace.logoUrl} alt="" className="size-11 shrink-0 rounded-xl bg-paper object-contain ring-1 ring-line lg:size-9" />
       ) : (
@@ -353,7 +349,7 @@ function SubscriptionLinkSection() {
   if (!BILLING_ROLES.has(currentWorkspace?.role ?? "")) return null;
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.settingsTitle}</h2>
+      <h2 className="font-display text-base font-semibold text-ink">{t.settingsTitle}</h2>
       <p className="mt-1 text-sm text-ink-soft">{t.settingsBody}</p>
       <Button asChild variant="outline" className="mt-4 min-h-11">
         <Link to="/subscription">{t.settingsOpen}</Link>
@@ -513,7 +509,7 @@ function WorkspaceProfileSection() {
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
       <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
         <HelpMark>{t.intro}</HelpMark>
       </div>
 
@@ -540,7 +536,8 @@ function WorkspaceProfileSection() {
               />
             ) : (
               <div className="flex size-16 items-center justify-center rounded-[0.5rem] border border-dashed border-line text-xs text-ink-soft">
-                {t.noLogo}
+                <IconImage className="size-5" aria-hidden />
+                <span className="sr-only">{t.noLogo}</span>
               </div>
             )}
             <label
@@ -751,7 +748,7 @@ function TeamSection() {
     <section>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-1.5">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
           <HelpMark>{t.intro}</HelpMark>
         </div>
         <Button onClick={() => setInviting(true)} disabled={roles.length === 0} data-search-anchor="invite-member">

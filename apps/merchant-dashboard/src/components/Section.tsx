@@ -25,17 +25,17 @@ interface SectionProps {
 export function Section({ title, description, detail, actions, children, className, flush, searchAnchor }: SectionProps) {
   return (
     <Card data-search-anchor={searchAnchor} className={cn("min-w-0 gap-0 p-0", className)}>
-      <div className="flex min-h-13 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 md:px-5">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <h2 className="min-w-0 text-[15px] leading-6 font-bold text-ink">{title}</h2>
+            <h2 className="min-w-0 text-base font-semibold text-ink">{title}</h2>
             {description && <HelpMark>{description}</HelpMark>}
           </div>
           {detail && <p className="mt-0.5 text-xs text-ink-soft">{detail}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
-      <div className={cn("min-w-0", !flush && "p-4")}>{children}</div>
+      <div className={cn("min-w-0", !flush && "p-4 md:p-5")}>{children}</div>
     </Card>
   );
 }

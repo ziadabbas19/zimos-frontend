@@ -132,7 +132,7 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
     <Card>
       <CardContent className="space-y-4 pt-6">
         <div>
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
           <p className="mt-1 text-sm text-ink-soft">{fmt(t.help, { mb: MAX_MB })}</p>
         </div>
         {videos.length === 0 ? (

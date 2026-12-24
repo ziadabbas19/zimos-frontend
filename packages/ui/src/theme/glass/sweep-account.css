@@ -61,12 +61,12 @@
     box-shadow: var(--lg-rim-line);
   }
 
-  /* Fields are lit wells, 0.875rem corners; the one being typed in glows and turns solid. */
+  /* Fields take the card's own white, 0.875rem corners; the one being typed in glows and turns solid. */
   .auth-glass :where([data-slot="input"], [data-slot="select-trigger"], select) {
     border-radius: 0.875rem;
   }
   .auth-glass :where([data-slot="input"]):not(:disabled) {
-    background-color: var(--lg-control-lit);
+    background-color: transparent;
     transition:
       background-color 160ms ease,
       box-shadow 160ms ease;

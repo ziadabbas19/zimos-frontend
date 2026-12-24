@@ -105,14 +105,14 @@ export function CycleSwitch({
     { value: "yearly", label: t.yearly, note: saves ? t.yearlySave : undefined },
   ];
   return (
-    <fieldset className="inline-flex rounded-full border border-line bg-paper p-1" disabled={disabled}>
+    <fieldset className="inline-flex rounded-xl border border-line bg-paper-raised p-1" disabled={disabled}>
       <legend className="sr-only">{t.billingCycle}</legend>
       {options.map((option) => (
         <label
           key={option.value}
           className={cn(
-            "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
-            value === option.value ? "bg-primary text-primary-foreground" : "text-ink-soft hover:text-ink"
+            "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-4 pointer-fine:min-h-8 text-sm font-medium transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+            value === option.value ? "bg-primary-soft text-primary-dark" : "text-ink-soft hover:text-ink"
           )}
         >
           <input
@@ -177,7 +177,7 @@ export function PlanPicker({
               )}
             >
               <div className="flex items-start justify-between gap-3">
-                <span className="font-display text-lg font-medium text-ink">{plan.name}</span>
+                <span className="font-display text-base font-semibold text-ink">{plan.name}</span>
                 <input
                   type="radio"
                   name={name}

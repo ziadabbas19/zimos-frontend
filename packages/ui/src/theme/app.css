@@ -645,9 +645,11 @@ html {
     padding: 1.75rem 1.5rem 4.5rem;
   }
 }
-/* On a wide screen the page column sits in the middle, not against one edge. */
+/* Every page starts on the one line: on a very wide screen the wide column sits in the
+   middle, and a narrow one (a form, a settings page) begins where the wide one does, so
+   the title and the row of tabs stay put from page to page. */
 .glass-app main .page-in > [class*="max-w-"] {
-  margin-inline: auto;
+  margin-inline: max(0px, (100% - 100rem) / 2) auto;
 }
 /* Pages built wide (tables, orders, products, the home cards: max-w-5xl and up)
    use the content area up to 1600px. Forms and settings (max-w-2xl to 4xl)
@@ -663,6 +665,20 @@ html {
 }
 :root[dir="rtl"] .glass-app main h1 {
   letter-spacing: 0;
+}
+
+/* A select's arrow is ours, not the browser's: the same mark in every browser and both looks. */
+.zimos-select:not([multiple]) {
+  appearance: none;
+  padding-inline-end: 2.125rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23788091' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 1rem;
+  text-overflow: ellipsis;
+}
+.zimos-select:dir(rtl) {
+  background-position: left 0.625rem center;
 }
 
 /* Tables: one height of row, a small quiet head, and the row under the pointer is easy to follow. */
@@ -754,6 +770,19 @@ html {
   box-shadow: none;
   --tw-ring-shadow: 0 0 #0000;
   --tw-shadow: 0 0 #0000;
+}
+/* "Nothing here" in that sheet, or in any card, is a part of it: the frame round it is already drawn. */
+:root .glass-app main [data-slot="card"] [data-slot="empty-state"] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+@media (min-width: 48rem) {
+  :root .glass-app main [data-slot="list-sheet"] [data-slot="empty-state"] {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
 }
 /* On a phone the card steps back (it is only drawn from md up): the rows are the cards. */
 @media (max-width: 47.99rem) {

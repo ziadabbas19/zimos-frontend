@@ -206,7 +206,7 @@ export function LivePanel({
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="gap-0 p-4">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
+              <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-ink">
                 <IconCart className="size-4" aria-hidden />
                 {t.checkingOut}
                 <bdi dir="ltr" className="tabular-nums text-ink-soft">
@@ -232,7 +232,7 @@ export function LivePanel({
             </Card>
 
             <Card className="gap-0 p-4">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
+              <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-ink">
                 <IconBag className="size-4" aria-hidden />
                 {t.purchases}
               </h2>

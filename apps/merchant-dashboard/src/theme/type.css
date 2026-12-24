@@ -1,0 +1,120 @@
+/* ------------------------------------------------------------------ *
+ * How the merchant's pages are set: one scale of type and one rhythm of space,
+ * read off the elements the pages already draw, so that no page picks its own.
+ *
+ *   28  the page's title, its main figures
+ *   16  the title of a card or a group
+ *   14  what is read: names, rows, fields
+ *   13  what goes with it: dates, notes, table heads, labels
+ *   12  a count in a badge, and nothing smaller
+ *
+ * Three weights: 400 to read, 500 for what is pressed or named, 600 for a
+ * title or a figure. Size makes the order, so weight does not have to.
+ * Space goes 8 inside a pair, 16 between cards, 24 under a title, 40 between
+ * two parts of a page.
+ * Imported last (main.tsx).
+ * ------------------------------------------------------------------ */
+.glass-app main {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: calc(1.125 / 0.8125);
+  --font-weight-bold: 600;
+}
+
+/* The page's title. */
+.glass-app main h1 {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+:root[dir="rtl"] .glass-app main h1 {
+  letter-spacing: 0;
+}
+@media (max-width: 47.99rem) {
+  .glass-app main h1 {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+}
+
+/* The title of a card, whichever component drew it. */
+.glass-app main :is([data-slot="card-title"], [data-slot="card-content"] h2),
+.glass-app main :is(h2, h3):is([class~="text-[15px]"], [class~="text-base"]),
+.glass-app main :is([data-slot="card"], [class~="bg-paper-raised"]) h2[class~="font-display"][class~="text-lg"] {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+/* A part of the page, outside any card. */
+.glass-app main [data-slot="part-title"] {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+/* A figure: digits of one width, so a column of them lines up. */
+.glass-app main [data-slot="figure"] {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+:root[dir="rtl"] .glass-app main [data-slot="figure"] {
+  letter-spacing: 0;
+}
+@media (max-width: 47.99rem) {
+  .glass-app main [data-slot="figure"] {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+  }
+}
+
+/* Nothing on a page is set under 12px. */
+.glass-app main :is([class~="text-[10px]"], [class~="text-[10.5px]"], [class~="text-[11px]"], [class~="text-[11.5px]"]) {
+  font-size: 0.75rem;
+}
+
+/* A table's head names its columns; the rows are what is read. */
+.glass-app main table thead th {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* A card's inside starts on one line: its title, its text, the first column of its table. */
+@media (min-width: 48rem) {
+  .glass-app main [data-slot="card"] {
+    --card-spacing: 1.25rem;
+  }
+  .glass-app main :is([data-slot="card"], [data-slot="home-panel"], [data-slot="list-sheet"]) table :is(th, td):first-child {
+    padding-inline-start: 1.25rem;
+  }
+  .glass-app main :is([data-slot="card"], [data-slot="home-panel"], [data-slot="list-sheet"]) table :is(th, td):last-child {
+    padding-inline-end: 1.25rem;
+  }
+  /* A tick box has its own 44px target around it, which already holds it off the edge. */
+  .glass-app main :is([data-slot="card"], [data-slot="list-sheet"]) table :is(th, td):first-child:has(input[type="checkbox"]) {
+    padding-inline-start: 0.375rem;
+  }
+}
+
+/* The pages of one section, joined to the toolbar over them: one header, not a row afloat in the page. */
+.glass-app [data-slot="section-tabs"] {
+  border-bottom: 1px solid var(--color-line);
+  /* The ground of the top bar above it, so the two read as one. */
+  background-color: var(--lg-frost, var(--color-paper-raised));
+  padding-inline: 1rem;
+}
+.glass-app [data-slot="section-tabs"] > ul {
+  margin-inline: max(0px, (100% - 100rem) / 2) auto;
+}
+@media (min-width: 40rem) {
+  .glass-app [data-slot="section-tabs"] {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Long lines of text are not read across a wide screen. */
+.glass-app main :is(p, dd, li) {
+  text-wrap: pretty;
+}

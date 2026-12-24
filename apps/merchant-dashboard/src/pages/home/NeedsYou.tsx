@@ -64,7 +64,7 @@ export function NeedsYou({ className }: { className?: string }) {
 
   return (
     <Card role="region" aria-labelledby="home-needs-you" data-slot="needs-you" className={cn("needs-you gap-3 overflow-hidden rounded-[1.25rem] p-4 ring-0 max-sm:p-3", className)}>
-      <h2 id="home-needs-you" className="px-0.5 text-lg leading-7 font-bold text-white">
+      <h2 id="home-needs-you" className="px-0.5 text-base font-semibold text-white">
         {t.title}
       </h2>
       <ul className="grid grid-cols-2 gap-2.5 max-sm:gap-2 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
@@ -85,7 +85,7 @@ export function NeedsYou({ className }: { className?: string }) {
                   <Glyph strokeWidth={1.75} />
                 </IconTile>
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block text-2xl leading-7 font-bold tabular-nums", waiting ? "text-ink" : "text-ink-soft")}>
+                  <span className={cn("block text-2xl leading-8 font-semibold tabular-nums", waiting ? "text-ink" : "text-ink-soft")}>
                     <bdi>{formatCount(count)}</bdi>
                   </span>
                   <span className="block text-[13px] leading-5 text-ink-soft">{t[work]}</span>

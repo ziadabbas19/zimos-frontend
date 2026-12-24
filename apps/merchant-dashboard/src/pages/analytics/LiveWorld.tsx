@@ -103,7 +103,7 @@ function Places({ places }: { places: LivePlace[] }) {
     <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section aria-labelledby="live-map" className="board-globe flex min-w-0 flex-col rounded-[var(--radius-card)] border border-line p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="live-map" className="text-sm font-semibold text-ink">
+          <h2 id="live-map" className="text-base font-semibold text-ink">
             {t.title}
           </h2>
           <p className="text-xs text-ink-soft">{t.against}</p>
@@ -124,7 +124,7 @@ function Places({ places }: { places: LivePlace[] }) {
       </section>
 
       <Card className="min-w-0 gap-0 p-4 sm:p-5">
-        <h2 className="text-sm font-semibold text-ink">{t.places}</h2>
+        <h2 className="text-base font-semibold text-ink">{t.places}</h2>
         {places.length === 0 ? (
           <BoardEmpty>{t.noPlaces}</BoardEmpty>
         ) : (
@@ -179,7 +179,7 @@ function Places({ places }: { places: LivePlace[] }) {
 function Figures({ title, figures, empty }: { title: string; figures: Array<{ label: string; value: number; share?: number }>; empty?: string }) {
   return (
     <Card className="min-w-0 gap-0 p-4 sm:p-5">
-      <h2 className="mb-3 text-sm font-semibold text-ink">{title}</h2>
+      <h2 className="mb-3 text-base font-semibold text-ink">{title}</h2>
       {empty ? (
         <BoardEmpty>{empty}</BoardEmpty>
       ) : (
@@ -230,7 +230,7 @@ export function LiveWorld({ live }: { live: LiveBlock }) {
         )}
         {products && (
           <Card className="min-w-0 gap-0 p-4 sm:p-5">
-            <h2 className="mb-3 text-sm font-semibold text-ink">{t.products}</h2>
+            <h2 className="mb-3 text-base font-semibold text-ink">{t.products}</h2>
             <RankBars
               empty={t.noProducts}
               currentLabel=""

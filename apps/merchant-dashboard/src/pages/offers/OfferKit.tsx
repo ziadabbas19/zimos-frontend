@@ -65,7 +65,7 @@ export const TOUCH_BUTTON = "min-h-11 md:min-h-9";
 
 const WIDTH = {
   /** A list of offers. */
-  list: "max-w-4xl",
+  list: "max-w-6xl",
   /** One short settings form. */
   form: "max-w-2xl",
   /** A form beside its preview. */

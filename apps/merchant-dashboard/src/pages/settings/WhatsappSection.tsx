@@ -185,7 +185,7 @@ export function WhatsappSection() {
             <BrandMark code="whatsapp" className="size-6" />
           </div>
           <div className="flex min-w-0 items-center gap-1.5">
-            <h2 className="text-sm font-semibold text-ink">{t.waTitle}</h2>
+            <h2 className="text-base font-semibold text-ink">{t.waTitle}</h2>
             <HelpMark>{t.waHint}</HelpMark>
           </div>
         </div>

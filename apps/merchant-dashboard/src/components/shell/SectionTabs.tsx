@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { cn } from "@store-builder/ui";
 import { ViewLink } from "@/components/ViewLink";
@@ -5,7 +6,7 @@ import { NavBadge } from "@/components/shell/NavBadge";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { FEWER_PRODUCT_TABS_ENABLED } from "@/lib/features";
-import { NAV_LABELS, findNavItem, isNavItemVisible, navFamily } from "@/lib/navigation";
+import { NAV_LABELS, REWARDS_PAGES, findNavItem, isNavItemVisible, navFamily } from "@/lib/navigation";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useKnownWorkCounts } from "@/lib/workCounts";
 
@@ -42,15 +43,25 @@ export function SectionTabs() {
   const plan = usePlanFeatures();
   const counts = useKnownWorkCounts(currentWorkspace?.id);
   const here = findNavItem(pathname);
-  if (!here || (here.to !== pathname && here.to !== SECTIONED) || (here.under ?? here.to) === OWN_TABS) return null;
+  const row = useRef<HTMLUListElement>(null);
+  // On a phone the row is wider than the screen: the page that is open is brought into it.
+  useEffect(() => {
+    const list = row.current;
+    const open = list?.querySelector('[aria-current="page"]');
+    if (!list || !open || list.scrollWidth <= list.clientWidth) return;
+    const box = list.getBoundingClientRect();
+    const tab = open.getBoundingClientRect();
+    list.scrollLeft += tab.left + tab.width / 2 - (box.left + box.width / 2);
+  }, [pathname, here, counts]);
+  if (!here || (here.to !== pathname && here.to !== SECTIONED && !REWARDS_PAGES.includes(pathname)) || (here.under ?? here.to) === OWN_TABS) return null;
   const tabs = navFamily(here).filter((item) => isNavItemVisible(item, currentWorkspace?.permissions) && !(item.plan && plan.gated(item.plan)))
     .filter((item) => !FEWER_PRODUCT_TABS_ENABLED || item === here || !QUIET_TABS.has(item.to));
   if (tabs.length < 2) return null;
 
   return (
-    <nav aria-label={fmt(t.label, { name: labels[tabs[0].key] })} data-slot="section-tabs" className="mb-5 w-full max-w-7xl">
+    <nav aria-label={fmt(t.label, { name: labels[tabs[0].key] })} data-slot="section-tabs" className="w-full shrink-0">
       {/* One line that slides under a finger on a phone; it wraps where there is room. */}
-      <ul className="flex max-w-full gap-5 overflow-x-auto border-b border-line [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden">
+      <ul ref={row} className="flex max-w-full gap-6 overflow-x-auto [scrollbar-width:none] md:flex-wrap md:gap-x-7 [&::-webkit-scrollbar]:hidden">
         {tabs.map((item) => {
           const current = item === here;
           return (
@@ -59,8 +70,8 @@ export function SectionTabs() {
                 to={item.to}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "relative flex h-10 items-center text-[13.5px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:h-11",
-                  current ? "font-semibold text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary" : "text-ink-soft hover:text-ink"
+                  "relative flex h-11 items-center text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:h-11",
+                  current ? "text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary" : "text-ink-soft hover:text-ink"
                 )}
               >
                 {labels[item.key]}

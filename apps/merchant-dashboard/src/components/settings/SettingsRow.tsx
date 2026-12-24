@@ -65,9 +65,9 @@ export function SettingsGroup({ title, description, footer, children, className,
       className={cn("min-w-0", title && "[&:not(:first-child)]:pt-2", className)}
     >
       {(title || description) && (
-        <div className="mb-2 px-4">
+        <div className="mb-3">
           {title && (
-            <h3 id={titleId} className="text-[13px] leading-5 font-semibold text-ink-soft">
+            <h3 id={titleId} className="text-base font-semibold text-ink">
               {title}
             </h3>
           )}

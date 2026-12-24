@@ -245,7 +245,7 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
   return (
     <Card>
       <CardContent className="space-y-5 py-5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField

@@ -221,7 +221,7 @@ function ProofList({ proofs, p }: { proofs: BillingPaymentProof[]; p: PayText })
   const { locale } = useLocale();
   return (
     <section className="space-y-2">
-      <h2 className="text-sm font-medium text-ink">{p.proofsTitle}</h2>
+      <h2 className="text-base font-semibold text-ink">{p.proofsTitle}</h2>
       <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-paper-raised">
         {proofs.map((proof) => (
           <li key={proof.id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-3">

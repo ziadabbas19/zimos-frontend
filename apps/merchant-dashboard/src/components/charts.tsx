@@ -16,13 +16,14 @@
  */
 import { useId, useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "@store-builder/ui";
+import { useWidth } from "@/components/board/plot";
 
 export interface ChartPoint {
   label: string;
   value: number;
 }
 
-const AXIS_CLASS = "fill-[var(--color-ink-soft)] text-[10px]";
+const AXIS_CLASS = "fill-[var(--color-ink-soft)] text-[12px]";
 
 /**
  * The tiny trend inside a metric tile: this period as a solid line, the one
@@ -121,7 +122,7 @@ export function ComparisonLineChart({
 }) {
   const gradientId = useId();
   const [hover, setHover] = useState<number | null>(null);
-  const width = 640;
+  const [box, width] = useWidth<HTMLDivElement>(640);
   const padStart = 52;
   const padEnd = 12;
   const padTop = 12;
@@ -166,7 +167,7 @@ export function ComparisonLineChart({
   const tipStart = hover !== null && hover > last / 2;
 
   return (
-    <div className={cn("relative", className)}>
+    <div ref={box} className={cn("relative", className)}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full"
@@ -302,7 +303,7 @@ interface AxisProps {
  */
 export function LineAreaChart({ points, format, height = 200, className, summary }: AxisProps) {
   const gradientId = useId();
-  const width = 600;
+  const [box, width] = useWidth<SVGSVGElement>(600);
   const padTop = 18;
   const padBottom = 20;
   const plot = height - padTop - padBottom;
@@ -321,6 +322,7 @@ export function LineAreaChart({ points, format, height = 200, className, summary
 
   return (
     <svg
+      ref={box}
       viewBox={`0 0 ${width} ${height}`}
       className={cn("h-auto w-full", className)}
       role="img"
@@ -393,7 +395,7 @@ export function BarChart({
   summary,
   color = "var(--color-primary)",
 }: AxisProps & { color?: string }) {
-  const width = 600;
+  const [box, width] = useWidth<SVGSVGElement>(600);
   const padTop = 12;
   const padBottom = 20;
   const plot = height - padTop - padBottom;
@@ -407,6 +409,7 @@ export function BarChart({
 
   return (
     <svg
+      ref={box}
       viewBox={`0 0 ${width} ${height}`}
       className={cn("h-auto w-full", className)}
       role="img"
@@ -485,7 +488,7 @@ export function StackedBarsChart({
   format?: (value: number) => string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
-  const width = 720;
+  const [box, width] = useWidth<HTMLDivElement>(720);
   const padStart = 44;
   const padEnd = 12;
   const padTop = 12;
@@ -513,12 +516,12 @@ export function StackedBarsChart({
       .filter(Boolean)
       .join(" ");
   const last = points.length - 1;
-  const ticks = [0, Math.floor(last / 4), Math.floor(last / 2), Math.floor((3 * last) / 4), last].filter((v, i, a) => a.indexOf(v) === i);
+  const ticks = (width < 480 ? [0, Math.floor(last / 2), last] : [0, Math.floor(last / 4), Math.floor(last / 2), Math.floor((3 * last) / 4), last]).filter((v, i, a) => a.indexOf(v) === i);
   const point = hover === null ? null : points[hover];
   const tipStart = hover !== null && hover > last / 2;
 
   return (
-    <div className={cn("relative", className)}>
+    <div ref={box} className={cn("relative", className)}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full"
@@ -659,7 +662,7 @@ function EmptyPlot({
       aria-label={label}
       style={{ height }}
       className={cn(
-        "flex items-center justify-center rounded-[0.5rem] border border-dashed border-line text-xs text-ink-soft",
+        "flex items-center justify-center px-4 text-center text-[13px] leading-5 text-ink-soft",
         className
       )}
     >

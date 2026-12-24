@@ -220,7 +220,7 @@ export function ReferAFriendPage() {
       <DataState loading={settings.loading} error={settings.error} onRetry={() => void settings.refresh()} skeleton={<ProgrammeSkeleton groups={[1, 2, 2, 2]} />}>
         {data && draft && (
           <div className="space-y-8">
-            <form id={formId} onSubmit={submit} noValidate className="max-w-3xl space-y-5">
+            <form id={formId} onSubmit={submit} noValidate className="max-w-5xl space-y-5">
               {accounts.data && !accounts.data.enabled && (data.enabled || draft.enabled) && (
                 <ProgrammeNote to="/store-settings/customer-accounts" action={t.accountsOffAction}>
                   {t.accountsOff}

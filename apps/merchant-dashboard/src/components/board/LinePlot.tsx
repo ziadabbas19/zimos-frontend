@@ -100,7 +100,7 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
         {ticks.map((tick, i) => (
           <g key={tick}>
             <line x1={start} x2={start + plotW} y1={y(tick)} y2={y(tick)} stroke="var(--plot-grid)" strokeDasharray={i === 0 ? undefined : "2 5"} />
-            <text x={start - 8} y={y(tick) + 4} textAnchor="end" fontSize={11} fill="var(--plot-ink)" className="tabular-nums">
+            <text x={start - 8} y={y(tick) + 4} textAnchor="end" fontSize={12} fill="var(--plot-ink)" className="tabular-nums">
               {axis[i]}
             </text>
           </g>
@@ -155,7 +155,7 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
           </g>
         )}
         {labels.map((i) => (
-          <text key={i} x={x(i)} y={height - 6} fontSize={11} fill="var(--plot-ink)" textAnchor={last === 0 ? "middle" : i === 0 ? "start" : i === last ? "end" : "middle"}>
+          <text key={i} x={x(i)} y={height - 6} fontSize={12} fill="var(--plot-ink)" textAnchor={last === 0 ? "middle" : i === 0 ? "start" : i === last ? "end" : "middle"}>
             {points[i].label}
           </text>
         ))}

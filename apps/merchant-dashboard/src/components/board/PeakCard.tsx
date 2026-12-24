@@ -109,11 +109,11 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, t
                 aria-pressed={on}
                 onClick={() => setKey(name)}
                 className={cn(
-                  "relative flex min-w-0 cursor-pointer flex-col items-start gap-1 border-e border-b border-line px-3.5 py-3.5 text-start @3xl:px-4 transition-colors hover:bg-paper-sunken focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none",
+                  "relative flex min-w-0 cursor-pointer flex-col items-start gap-1 border-e border-b border-line px-3.5 py-3.5 text-start @3xl:p-5 transition-colors hover:bg-paper-sunken focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none",
                   on && "bg-primary-soft/40 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary"
                 )}
               >
-                <span className={cn("flex w-full items-start justify-between gap-1.5 text-[13px] leading-5 font-medium", on ? "text-ink" : "text-ink-soft")}>
+                <span className={cn("flex w-full items-start justify-between gap-1.5 text-[13px] leading-5", on ? "text-ink" : "text-ink-soft")}>
                   {label}
                   {Glyph && (
                     <IconTile tone={tone} className="-mb-3 size-8 [&>svg]:size-[18px]">
@@ -121,7 +121,7 @@ export function PeakCard({ metrics, currentLabel, previousLabel, height = 260, t
                     </IconTile>
                   )}
                 </span>
-                <bdi className="max-w-full text-xl leading-8 font-semibold tracking-tight [overflow-wrap:anywhere] text-ink tabular-nums @2xl:text-lg @2xl:leading-8 @3xl:text-xl @3xl:leading-8 @5xl:text-2xl">{format(value)}</bdi>
+                <bdi className="max-w-full text-xl leading-9 font-semibold tracking-tight [overflow-wrap:anywhere] text-ink tabular-nums rtl:tracking-normal @3xl:text-2xl @3xl:leading-9 @5xl:text-[1.75rem]">{format(value)}</bdi>
                 {change !== undefined && <Change pill percent={change} inverted={inverted} />}
               </button>
             );

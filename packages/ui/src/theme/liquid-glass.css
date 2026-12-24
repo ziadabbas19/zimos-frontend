@@ -301,7 +301,7 @@
     --tw-inset-shadow: var(--lg-rim);
     background-image: var(--lg-sheen);
   }
-  .glass-app main :where([class~="bg-paper-raised"]):where([class*="rounded-[var(--radius-card)]"], [class~="rounded-2xl"], [class~="rounded-xl"]):not(.sticky, .fixed, .absolute, [class~="rounded-es-sm"]) {
+  .glass-app main :where([class~="bg-paper-raised"]):where([class*="rounded-[var(--radius-card)]"], [class~="rounded-2xl"], [class~="rounded-xl"]):not(.sticky, .fixed, .absolute, [class~="rounded-es-sm"], [data-slot="empty-state"]) {
     background-color: var(--lg-fill);
     background-image: var(--lg-sheen);
     --tw-inset-shadow: var(--lg-rim);
@@ -325,7 +325,7 @@
     --tw-ring-color: var(--lg-edge);
   }
   /* Same for a border — except while a card that names its own hover border is pointed at. */
-  .glass-app main :where([class~="bg-paper-raised"]):where([class~="border-line"]):where([class*="rounded-[var(--radius-card)]"], [class~="rounded-2xl"], [class~="rounded-xl"]):not(.sticky, .fixed, .absolute):not([class*="hover:border-"]:hover) {
+  .glass-app main :where([class~="bg-paper-raised"]):where([class~="border-line"]):where([class*="rounded-[var(--radius-card)]"], [class~="rounded-2xl"], [class~="rounded-xl"]):not(.sticky, .fixed, .absolute, [data-slot="empty-state"]):not([class*="hover:border-"]:hover) {
     border-color: var(--lg-edge);
   }
   /* Sections and lists that are only an outline (a card-sized radius and a

@@ -413,6 +413,8 @@ export function SettingsLayout({
         className
       )}
     >
+      {/* The page's title over both columns, where every other page has its own. */}
+      <h1 className={cn("mb-4 px-1 font-display text-2xl font-semibold text-balance text-ink lg:col-span-2 lg:mb-0 lg:px-0", !listIsPage && "max-lg:hidden")}>{title}</h1>
       <div
         data-slot="settings-list"
         className={cn(
@@ -421,19 +423,15 @@ export function SettingsLayout({
           entrance === "list" &&
             "max-lg:motion-safe:animate-[settings-list-in_var(--dur-move)_var(--ease-spring)_backwards]",
           // From lg: a pane that stays under the toolbar; its header is fixed and the sections scroll inside it.
-          "lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-8rem)] lg:flex-col lg:rounded-3xl lg:bg-paper-raised lg:shadow-[var(--shadow-card)] lg:ring-1 lg:ring-line"
+          "lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-8rem)] lg:flex-col lg:rounded-[var(--radius-card)] lg:bg-paper-raised lg:shadow-[var(--shadow-card)] lg:ring-1 lg:ring-line"
         )}
       >
-        <div className="lg:px-3 lg:pt-4">
-          {/* The one page title of the dashboard, 24px bold, here as on every other page. */}
-          <h1 className="px-1 font-display text-2xl font-bold text-balance text-ink lg:px-2">
-            {title}
-          </h1>
+        <div className="lg:px-3 lg:pt-3">
           {/* A label, so a press anywhere on the pill lands in the field. */}
           <label
             data-slot="settings-search"
             className={cn(
-              "zimos-settings-search mt-3 flex h-11 cursor-text items-center rounded-[var(--radius)] bg-paper-raised text-ink ring-1 ring-line lg:h-10 lg:bg-paper-sunken lg:pointer-coarse:h-11",
+              "zimos-settings-search flex h-11 cursor-text items-center rounded-[var(--radius)] bg-paper-raised text-ink ring-1 ring-line lg:h-10 lg:bg-paper-sunken lg:pointer-coarse:h-11",
               "transition-[background-color,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
               "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-primary"
             )}
@@ -493,7 +491,7 @@ export function SettingsLayout({
                 {group.heading !== null && (
                   <h2
                     id={headingId}
-                    className="zimos-settings-heading mb-1.5 px-4 text-[13px] leading-5 font-semibold text-ink-soft lg:mb-1 lg:px-2.5 lg:text-[11px] lg:leading-4"
+                    className="zimos-settings-heading mb-1.5 px-4 text-[13px] leading-5 font-semibold text-ink-soft lg:mb-1 lg:px-2.5 lg:text-xs lg:leading-4"
                   >
                     {group.heading}
                   </h2>

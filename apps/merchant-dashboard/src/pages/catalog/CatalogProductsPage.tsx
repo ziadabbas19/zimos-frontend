@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
 import { Link } from "react-router-dom";
-import { IconDashboard, IconDelete, IconEdit, IconEye, IconListView, IconProducts } from "@/components/icons";
+import { IconDashboard, IconDelete, IconEdit, IconEye, IconListView, IconPlus, IconProducts } from "@/components/icons";
 import { Button, Card, cn } from "@store-builder/ui";
 import type { CatalogProductFilters, Product, ProductStatus } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -294,17 +294,21 @@ export function CatalogProductsPage() {
           <>
             <ProductTransferButton onImported={list.reload} />
             <Button asChild>
-              <Link to="/catalog/new">{t.newProduct}</Link>
+              <Link to="/catalog/new">
+                <IconPlus className="size-4" aria-hidden />
+                {t.newProduct}
+              </Link>
             </Button>
           </>
         }
       />
 
+      {/* The numbers count every status; the tabs under them sort the rows. */}
+      <ProductKpis workspaceId={workspaceId} filters={filters.params as CatalogProductFilters} filtersKey={filters.key} />
+
       <div className="mb-4">
         <FilterTabs tabs={tabs} value={tab} onChange={setTab} label={t.filterLabel} />
       </div>
-
-      <ProductKpis workspaceId={workspaceId} filters={filters.params as CatalogProductFilters} filtersKey={filters.key} />
 
       {/* What shoppers are waiting for and wishing for (lib/features): one slim row, gone when neither has anything to say. */}
       {(STOCK_ALERTS_ENABLED || SHOPPER_ACCOUNTS_ENABLED) && (

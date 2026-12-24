@@ -25,8 +25,11 @@ const TILE_TONE: Record<EmptyStateTone, string> = {
 export function EmptyState({ title, description, action, icon, className, tone = "default" }: EmptyStateProps) {
   return (
     <div
+      data-slot="empty-state"
       className={cn(
-        "flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-paper-raised px-6 py-12 text-center",
+        "flex flex-col items-center justify-center rounded-2xl border border-line bg-paper-raised px-6 py-12 text-center",
+        // In a card already: the card is the frame, not a second one inside it.
+        "in-data-[slot=card]:border-transparent in-data-[slot=card]:bg-transparent md:in-data-[slot=list-sheet]:border-transparent md:in-data-[slot=list-sheet]:bg-transparent",
         className
       )}
     >

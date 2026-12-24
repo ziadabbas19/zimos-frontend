@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { IconArrowDown, IconArrowUp, IconDelete, IconGraduationCap, IconPlus } from "@/components/icons";
+import { IconArrowDown, IconArrowLeft, IconArrowUp, IconDelete, IconGraduationCap, IconPlus } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   ApiError,
@@ -301,8 +301,9 @@ function CourseEditor({ courseId, onBack }: { courseId: string; onBack: () => vo
   return (
     <div className="max-w-4xl">
       <div className="mb-2">
-        <button type="button" onClick={onBack} className="cursor-pointer text-sm text-ink-soft hover:text-primary">
-          ← {t.back}
+        <button type="button" onClick={onBack} className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-ink-soft transition-colors hover:text-primary pointer-coarse:min-h-11">
+          <IconArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />
+          {t.back}
         </button>
       </div>
       <PageHeader

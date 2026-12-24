@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDelete, IconEdit } from "@/components/icons";
+import { IconArrowDown, IconArrowUp, IconDelete, IconEdit } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
   deliveryZoneCreate,
@@ -31,7 +31,7 @@ const STRINGS = {
     name: "Area name",
     fee: "Delivery fee",
     minimum: "Minimum order (optional)",
-    eta: "Estimated minutes (optional)",
+    eta: "Minutes (optional)",
     add: "Add zone",
     save: "Save",
     cancel: "Cancel",
@@ -165,7 +165,7 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-search-anchor="delivery-zones">
       <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
         <HelpMark>{t.description}</HelpMark>
       </div>
       {error && (
@@ -232,10 +232,10 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <Button size="sm" variant="outline" disabled={busy || index === 0} aria-label={t.up} onClick={() => move(zones, index, -1)}>
-                          ↑
+                          <IconArrowUp className="size-4" aria-hidden />
                         </Button>
                         <Button size="sm" variant="outline" disabled={busy || index === zones.length - 1} aria-label={t.down} onClick={() => move(zones, index, 1)}>
-                          ↓
+                          <IconArrowDown className="size-4" aria-hidden />
                         </Button>
                         <IconButton
                           icon={IconEdit}

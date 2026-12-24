@@ -312,16 +312,16 @@ export function LostOrdersPage() {
         />
       </div>
 
+      <LostOrdersKpis stats={stats.loading ? null : stats.data} loading={stats.loading} />
+
       <ChipRow
-        className="mb-3"
+        className="mb-4"
         items={LOST_ORDER_TABS.map((key) => ({ value: key, label: labels.tab(key) }))}
         value={tab}
         onChange={changeTab}
         label={t.tabsLabel}
         collapseEmpty={false}
       />
-
-      <LostOrdersKpis stats={stats.loading ? null : stats.data} loading={stats.loading} />
 
       {/* Fixed to the foot of the page; written here so Tab reaches it before the rows. */}
       <LostOrdersBulkBar selection={selection} onClear={stopSelecting} onDone={reloadAll} />

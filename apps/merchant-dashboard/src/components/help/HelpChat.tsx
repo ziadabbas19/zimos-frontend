@@ -506,7 +506,8 @@ export function HelpChat() {
           aria-label={t.open}
           title={smart ? t.openHintSmart : t.openHint}
           data-slot="help-launcher"
-          className="fixed end-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[36] flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[var(--shadow-raised)] ring-4 ring-paper/70 transition-[scale,filter] duration-150 hover:scale-105 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-reduce:transition-none md:bottom-6 md:end-6"
+          // Over a page's own action on a phone (PageActionBar), never on top of it.
+          className="fixed end-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[36] flex size-12 md:size-14 max-md:[body:has([data-page-action])_&]:bottom-[calc(9rem+env(safe-area-inset-bottom))] cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[var(--shadow-raised)] ring-4 ring-paper/70 transition-[scale,filter] duration-150 hover:scale-105 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-reduce:transition-none md:bottom-6 md:end-6"
         >
           <IconRobot className="size-7" aria-hidden />
         </button>

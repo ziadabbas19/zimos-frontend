@@ -108,7 +108,7 @@ export function ShippingProfilesSection({ currency = "EGP" }: { currency?: strin
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl">
           <div className="flex items-center gap-1.5">
-            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+            <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
             <HelpMark>{t.description}</HelpMark>
           </div>
         </div>

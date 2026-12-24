@@ -39,9 +39,9 @@ export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, 
   const t = useT(STRINGS);
   const delta = deltaBasisPoints ?? null;
   const body = (
-    <Card aria-busy={loading || undefined} className={cn("h-full min-h-24.5 gap-0 p-4 max-sm:p-3", to && "transition-colors hover:border-primary/40", className)}>
+    <Card aria-busy={loading || undefined} className={cn("h-full min-h-24.5 gap-0 p-5 max-sm:p-3.5", to && "transition-colors hover:border-primary/40", className)}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[13px] leading-5 font-medium text-ink-soft">{label}</p>
+        <p className="text-[13px] leading-5 text-ink-soft">{label}</p>
         {icon && (
           <IconTile tone={tone} className="-mb-4.5 max-sm:-mb-2.5 max-sm:size-7.5 max-sm:[&>svg]:size-4">
             {icon}
@@ -50,14 +50,14 @@ export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, 
       </div>
       {loading ? (
         <>
-          <div className="mt-1 flex h-8 items-center">
+          <div className="mt-1 flex h-9 items-center">
             <Bone className="h-6 w-24" />
           </div>
           <Bone className="mt-2 h-3 w-28" />
           <span className="sr-only">{t.loading}</span>
         </>
       ) : (
-        <p className="tabular-nums mt-1 text-2xl font-semibold tracking-tight text-ink max-sm:text-xl">{value}</p>
+        <p data-slot="figure" className="mt-1 text-2xl font-semibold text-ink tabular-nums">{value}</p>
       )}
       {loading ? null : delta !== null ? (
         <p className="mt-1 flex flex-wrap items-center gap-1 text-xs">

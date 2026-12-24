@@ -259,7 +259,7 @@ export function ToolLayout({ form, result, busy, error }: { form: ReactNode; res
     <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <Card className="gap-0 self-start p-4">{form}</Card>
       <Card className="min-h-64 gap-0 p-4">
-        <h2 className="text-sm font-semibold text-ink">{t.result}</h2>
+        <h2 className="text-base font-semibold text-ink">{t.result}</h2>
         <div className="mt-3">
           {error && <Alert variant="danger">{error}</Alert>}
           {busy && (

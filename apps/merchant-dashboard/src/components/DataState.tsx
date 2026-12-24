@@ -196,7 +196,7 @@ export function DataState({
 
   if (empty) {
     return (
-      <div className="rounded-[var(--radius-card)] border border-dashed border-line px-6 py-12 text-center text-sm text-ink-soft">
+      <div data-slot="empty-state" className="rounded-[var(--radius-card)] border border-line px-6 py-12 text-center text-sm text-ink-soft in-data-[slot=card]:border-transparent md:in-data-[slot=list-sheet]:border-transparent">
         {emptyMessage ?? t.empty}
       </div>
     );

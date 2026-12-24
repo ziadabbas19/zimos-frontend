@@ -436,7 +436,7 @@ export function WebAnalyticsPage() {
                   <MetricsPanel workspaceId={workspaceId} params={params} tabs={eventTabs} total={visitors} onFilter={addFilter} />
                   <Card className="gap-0 p-4">
                     <div className="flex items-center gap-1.5">
-                      <h2 className="text-sm font-semibold text-ink">{t.weekly}</h2>
+                      <h2 className="text-base font-semibold text-ink">{t.weekly}</h2>
                       <HelpMark>{t.weeklyDesc}</HelpMark>
                     </div>
                     <div className="grid gap-px" style={{ gridTemplateColumns: "2.5rem repeat(24, minmax(0, 1fr))" }} dir="ltr">

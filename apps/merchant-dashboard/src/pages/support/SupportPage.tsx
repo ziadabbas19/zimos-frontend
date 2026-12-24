@@ -264,7 +264,7 @@ export function SupportPage() {
   ));
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-6xl">
       <PageHeader
         title={t.title}
         // A phone keeps the first screen for the tickets: the sentence is for wider screens.
@@ -308,7 +308,7 @@ export function SupportPage() {
       </div>
 
       {/* ZIMOS's own social accounts and email (packages/ui/src/social-links, or the console's): the other ways to reach us. */}
-      <SocialLinks locale={locale} links={socialLinks} heading={t.socialHeading} headingClassName="mt-8 font-display text-lg font-medium text-ink" />
+      <SocialLinks locale={locale} links={socialLinks} heading={t.socialHeading} headingClassName="mt-8 font-display text-base font-semibold text-ink" />
 
       <TicketQuickLook
         ticket={peeked}
