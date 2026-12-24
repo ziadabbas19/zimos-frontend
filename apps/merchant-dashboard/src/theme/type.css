@@ -78,7 +78,7 @@
 /* A table's head names its columns; the rows are what is read. */
 .glass-app main table thead th {
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* A card's inside starts on one line: its title, its text, the first column of its table. */
@@ -98,20 +98,9 @@
   }
 }
 
-/* The pages of one section, joined to the toolbar over them: one header, not a row afloat in the page. */
-.glass-app [data-slot="section-tabs"] {
-  border-bottom: 1px solid var(--color-line);
-  /* The ground of the top bar above it, so the two read as one. */
-  background-color: var(--lg-frost, var(--color-paper-raised));
-  padding-inline: 1rem;
-}
+/* The pages of one section start where the page under them starts. */
 .glass-app [data-slot="section-tabs"] > ul {
   margin-inline: max(0px, (100% - 100rem) / 2) auto;
-}
-@media (min-width: 40rem) {
-  .glass-app [data-slot="section-tabs"] {
-    padding-inline: 1.5rem;
-  }
 }
 
 /* Long lines of text are not read across a wide screen. */

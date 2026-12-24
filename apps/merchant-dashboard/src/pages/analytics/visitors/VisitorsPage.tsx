@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { IconFootprints } from "@/components/icons";
+import { IconAnnounce, IconDevices, IconFilter, IconFootprints, IconGlobe, IconLineChart, IconPage, IconPlace, IconProducts, IconTarget } from "@/components/icons";
 import { Alert, Badge, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@store-builder/ui";
 import {
   visitorsCampaigns,
@@ -188,10 +188,10 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
               <KpiCard label={t.avgDwell} value={formatDwell(data.pages?.avgDwellMs, locale)} hint={t.avgDwellHint} />
             </div>
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <Section title={t.funnel} description={t.funnelHint}>
+              <Section title={t.funnel} icon={IconFilter} tone="violet" description={t.funnelHint}>
                 <Funnel t={t} steps={data.funnel} />
               </Section>
-              <Section title={t.daily} detail={data.timeZone}>
+              <Section title={t.daily} icon={IconLineChart} tone="blue" detail={data.timeZone}>
                 <BarChart
                   points={data.daily.map((d) => ({ label: d.day.slice(5), value: d.visits }))}
                   height={160}
@@ -202,13 +202,13 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
             </div>
             {data.pages && (
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                <Section title={t.topPages} flush>
+                <Section title={t.topPages} icon={IconPage} tone="blue" flush>
                   <SimpleTable
                     heads={[t.page, t.views, t.timeOnPage]}
                     rows={data.pages.topPages.map((p) => [<bdi key="p" dir="ltr" title={p.path} className="block max-w-64 truncate xl:max-w-80">{p.path || t.unknown}</bdi>, count(p.views), formatDwell(p.avgDwellMs, locale)])}
                   />
                 </Section>
-                <Section title={t.topProducts} flush>
+                <Section title={t.topProducts} icon={IconProducts} tone="teal" flush>
                   <SimpleTable
                     heads={[t.product, t.views, t.timeOnPage]}
                     rows={data.pages.topProducts.map((p) => [p.name ?? <span key="p" className="font-mono text-xs">{p.productId}</span>, count(p.views), formatDwell(p.avgDwellMs, locale)])}
@@ -217,13 +217,13 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
               </div>
             )}
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <Section title={t.sources}>
+              <Section title={t.sources} icon={IconAnnounce} tone="amber">
                 <PickList
                   rows={data.sources.map((s) => ({ key: s.source, label: s.source === "direct" ? t.direct : s.source, value: s.visits, note: formatRatePct(s.conversionRate) }))}
                   onPick={(source) => onFilter({ source })}
                 />
               </Section>
-              <Section title={t.governorates} description={t.approxNote}>
+              <Section title={t.governorates} icon={IconPlace} tone="red" description={t.approxNote}>
                 <PickList
                   rows={data.governorates.map((g) => ({
                     key: g.governorate,
@@ -234,10 +234,10 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
                   onPick={(governorate) => onFilter({ governorate })}
                 />
               </Section>
-              <Section title={t.countries}>
+              <Section title={t.countries} icon={IconGlobe} tone="green">
                 <PickList rows={data.countries.map((c) => ({ key: c.country ?? "", label: c.country ? countryName(c.country, locale) : t.unknown, value: c.visits }))} onPick={(country) => country && onFilter({ country })} />
               </Section>
-              <Section title={t.devices}>
+              <Section title={t.devices} icon={IconDevices} tone="cyan">
                 <HBarList rows={data.devices.map((d) => ({ label: deviceName(t, d.device), value: d.visits }))} format={(v) => count(v)} />
               </Section>
             </div>
@@ -353,7 +353,7 @@ function Visits({
   );
   return (
     <Section
-      title={t.tabVisits}
+      title={t.tabVisits} icon={IconFootprints} tone="cyan"
       flush
       actions={
         <Select aria-label={t.sortBy} value={sort} onChange={(e) => onSort(e.target.value as VisitorsSort)} className="w-36">
@@ -483,7 +483,7 @@ function Campaigns({ t, filters }: { t: Strings; filters: VisitorsFilters }) {
   );
   return (
     <Section
-      title={t.tabCampaigns}
+      title={t.tabCampaigns} icon={IconAnnounce} tone="amber"
       description={t.spendHint}
       flush
       actions={
@@ -524,7 +524,7 @@ function Outcomes({ t, locale }: { t: Strings; locale: Locale }) {
   const { data, loading, error, refresh } = useAsync(() => visitorsOutcomes(apiClient, workspaceId, range), [workspaceId, range]);
   return (
     <Section
-      title={t.tabOutcomes}
+      title={t.tabOutcomes} icon={IconTarget} tone="violet"
       description={data ? fmt(t.outcomesHint, { min: data.minOrders }) : undefined}
       flush
       actions={<Segmented size="sm" label={t.tabOutcomes} value={range} onChange={setRange} options={OUTCOME_RANGES.map((r) => ({ value: r, label: t[`range_${r}`] }))} />}

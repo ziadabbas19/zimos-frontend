@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { IconPercent, IconPiggyBank, IconSliders, IconTarget, IconVerified } from "@/components/icons";
+import { IconLineChart, IconPercent, IconPiggyBank, IconReceipt, IconSliders, IconTable, IconTarget, IconVerified } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import { profitGetPnl, type ProfitGroupBy, type ProfitPnl, type ProfitRow, type ProfitStatement } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -277,7 +277,7 @@ export function RealProfitPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-              <Section title={t.statement} className="lg:col-span-2">
+              <Section title={t.statement} icon={IconReceipt} tone="green" className="lg:col-span-2">
                 <dl className="text-sm">
                   <StatementLine label={t.revenue} value={money(statement.revenue)} strong />
                   <StatementLine label={t.costOfGoods} value={money(-statement.costOfGoods)} />
@@ -299,13 +299,13 @@ export function RealProfitPage() {
                   </div>
                 </dl>
               </Section>
-              <Section title={t.perDay} className="lg:col-span-3">
+              <Section title={t.perDay} icon={IconLineChart} tone="blue" className="lg:col-span-3">
                 <ProfitByDay workspaceId={workspaceId} range={range} version={version} currency={currency} summary={t.chartSummary} />
               </Section>
             </div>
 
             <Section
-              title={groupBy === "day" ? t.byDay : groupBy === "product" ? t.byProduct : t.byCampaign}
+              title={groupBy === "day" ? t.byDay : groupBy === "product" ? t.byProduct : t.byCampaign} icon={IconTable} tone="violet"
               description={groupBy === "product" ? t.productAdsNote : undefined}
               flush
               actions={

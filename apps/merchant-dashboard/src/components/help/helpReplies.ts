@@ -367,8 +367,8 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     topic: "store",
     question: { en: "Where is my store's link?", ar: "أين رابط متجري؟" },
     answer: {
-      en: "At the top of every page, beside the search: press it to open your store, or the copy button beside it to share it.",
-      ar: "أعلى كل صفحة بجانب البحث: اضغطه لفتح متجرك، أو زر النسخ بجانبه لمشاركته.",
+      en: "At the top of every page: press «View store» to open it, or the copy button beside it to share its link.",
+      ar: "أعلى كل صفحة: اضغط «عرض المتجر» لفتحه، أو زر النسخ بجانبه لمشاركة رابطه.",
     },
     to: "/",
     words: "store link my link url website address share store لينك المتجر رابط المتجر لينك الموقع عنوان الموقع ابعت المتجر",

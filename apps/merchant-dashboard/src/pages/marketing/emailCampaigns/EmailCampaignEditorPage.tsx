@@ -29,6 +29,7 @@ import { Section } from "@/components/Section";
 import { Segmented } from "@/components/Segmented";
 import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
+import { IconChecklist, IconEmail, IconEye, IconPeople } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
 import { formatDateTime } from "@/lib/format";
@@ -231,7 +232,7 @@ function CampaignEditor({ initial, overview, onSaved }: { initial: EmailCampaign
       </div>
 
       {step === "audience" && (
-        <Section title={t.audienceTitle} description={t.audienceHint}>
+        <Section title={t.audienceTitle} icon={IconPeople} tone="cyan" description={t.audienceHint}>
           <h2 ref={headingRef} tabIndex={-1} className="sr-only">
             {t.stepAudience}
           </h2>
@@ -328,7 +329,7 @@ function CampaignEditor({ initial, overview, onSaved }: { initial: EmailCampaign
 
       {step === "content" && (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <Section title={t.contentTitle}>
+          <Section title={t.contentTitle} icon={IconEmail} tone="blue">
             <h2 ref={headingRef} tabIndex={-1} className="sr-only">
               {t.stepContent}
             </h2>
@@ -357,7 +358,7 @@ function CampaignEditor({ initial, overview, onSaved }: { initial: EmailCampaign
             </div>
           </Section>
           <div className="space-y-3 xl:sticky xl:top-4 xl:self-start">
-            <Section title={t.preview}>
+            <Section title={t.preview} icon={IconEye} tone="violet">
               <EmailPreview subject={form.subject} preheader={form.preheader} blocks={previewBlocks(form)} locale={form.locale} />
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <Button
@@ -396,7 +397,7 @@ function CampaignEditor({ initial, overview, onSaved }: { initial: EmailCampaign
 
       {step === "review" && (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <Section title={t.reviewTitle}>
+          <Section title={t.reviewTitle} icon={IconChecklist} tone="green">
             <h2 ref={headingRef} tabIndex={-1} className="sr-only">
               {t.stepReview}
             </h2>

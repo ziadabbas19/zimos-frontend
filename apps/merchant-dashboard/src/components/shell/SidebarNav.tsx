@@ -2,12 +2,11 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { PlanFeatureKey } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
-import { StoreLinkBar } from "@/components/StoreLinkBar";
 import { ViewLink } from "@/components/ViewLink";
 import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";
 import { NavBadge } from "@/components/shell/NavBadge";
-import { SidebarAccount } from "@/components/shell/SidebarAccount";
-import { StoreSwitcher } from "@/components/shell/StoreSwitcher";
+// The menu is on every page, most of them without a tile: it brings the colours itself.
+import "@/components/iconTile.css";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import {
@@ -55,9 +54,9 @@ export function visibleNavItems(
 }
 
 const ROW =
-  "group/row relative flex items-center gap-2.5 rounded-[0.6875rem] text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
-/** Side menu: 36px with a mouse, 44px under a finger. Folded to a rail (`data-rail` on the menu) only the icon is drawn. */
-const ROW_RAIL = "zimos-menu-row h-9 px-3 pointer-coarse:h-11 group-data-rail/menu:justify-center group-data-rail/menu:px-0";
+  "group/row relative flex items-center gap-[11px] rounded-[0.6875rem] text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
+/** Side menu: 38px with a mouse, 44px under a finger. Folded to a rail (`data-rail` on the menu) only the icon is drawn. */
+const ROW_RAIL = "zimos-menu-row h-9.5 px-3 pointer-coarse:h-11 group-data-rail/menu:justify-center group-data-rail/menu:px-0";
 /** Phone menu: a 48px tile; a long Arabic label takes a second line instead of being cut. */
 const ROW_SHEET = "zimos-menu-tile min-h-12 py-1.5 ps-3.5 pe-3";
 
@@ -94,9 +93,10 @@ export function NavRow({ item, label, counts, badges = item.badge ? [item.badge]
   const body = (
     <>
       <Icon
-        // The current row's glyph is drawn heavier, the way a filled one reads.
+        // The current row's glyph is drawn heavier, the way a filled one reads; the others keep the colour of what they open.
         strokeWidth={current ? 2.25 : 1.75}
-        className={cn("shrink-0", sheet ? "size-5" : "size-[18px]", !current && "text-ink-soft group-hover/row:text-ink")}
+        data-tone={current ? undefined : item.tone}
+        className={cn("shrink-0", sheet ? "size-5" : "size-[18px]", !current && (item.tone ? "icon-tone" : "text-ink-soft group-hover/row:text-ink"))}
         aria-hidden
       />
       <span className={cn("min-w-0 flex-1", sheet ? "line-clamp-2 leading-tight" : "truncate group-data-rail/menu:sr-only")}>{label}</span>
@@ -130,12 +130,15 @@ export function NavRow({ item, label, counts, badges = item.badge ? [item.badge]
   );
 }
 
+/** The group with no heading (settings, support): it stands at the foot, not in the list. */
+const FOOT_GROUP = "config";
+
 /**
- * The side menu's contents: the ZIMOS logo, the store being worked on, the
- * list — pinned shortcuts first, then the groups, each always open under its
- * heading and a hairline — and, in reach at the foot wherever the list is
- * scrolled to, the account. The entries, their order and who sees each one
- * come from lib/navigation.ts.
+ * The side menu's contents: the ZIMOS logo, the list — pinned shortcuts first,
+ * then the groups, each always open under its heading and a hairline — and, in
+ * reach at the foot wherever the list is scrolled to, settings and support.
+ * The entries, their order and who sees each one come from lib/navigation.ts.
+ * The stores and who is signed in are in the toolbar (AccountMenu.tsx).
  *
  * Screens of one kind are one row here and tabs over the page (SectionTabs),
  * so the list stays short enough to be read, not searched. Folded to a rail
@@ -157,6 +160,13 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
   // One row is "here": the one the page is reached from. Same longest-match rule as the breadcrumb.
   const here = findNavItem(location.pathname);
   const activeTo = here && sidebarRow(here, canSee)?.to;
+
+  // Entries this role cannot use are left out.
+  const rowsOf = (group: NavGroup) => group.items.filter((item) => canSee(item) && sidebarRow(item, canSee) === item);
+  const row = (item: NavItem) => (
+    <NavRow key={item.to} item={item} label={navLabels[item.key]} counts={counts} badges={rowBadges(item, canSee)} current={item.to === activeTo} />
+  );
+  const foot = NAV_GROUPS.filter((group) => group.id === FOOT_GROUP).flatMap(rowsOf);
 
   // The list is longer than the pane: bring the current row into view when the page changes.
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -185,9 +195,6 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
             <ZimosMark size={28} />
           </span>
         </ViewLink>
-        <StoreSwitcher className="mt-1.5" />
-        {/* From lg up the store's link is in the toolbar. */}
-        {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} className="mt-1.5 group-data-rail/menu:hidden lg:hidden" />}
       </div>
 
       <nav aria-label={t.navLabel} className="mt-1 flex min-h-0 flex-1 flex-col">
@@ -198,9 +205,9 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
           className="zimos-menu-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pt-2.5 pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {shortcuts}
-          {NAV_GROUPS.map((group, index) => {
-            // Entries this role cannot use are left out; a group left empty goes too.
-            const items = group.items.filter((item) => canSee(item) && sidebarRow(item, canSee) === item);
+          {NAV_GROUPS.filter((group) => group.id !== FOOT_GROUP).map((group, index) => {
+            // A group left empty goes too.
+            const items = rowsOf(group);
             if (items.length === 0) return null;
             const heading = group.labelKey ? groupLabels[group.labelKey] : null;
             const headingId = `zimos-nav-${group.id}`;
@@ -219,18 +226,17 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
                     {heading}
                   </h3>
                 )}
-                <div className="flex flex-col gap-0.5">
-                  {items.map((item) => (
-                    <NavRow key={item.to} item={item} label={navLabels[item.key]} counts={counts} badges={rowBadges(item, canSee)} current={item.to === activeTo} />
-                  ))}
-                </div>
+                <div className="flex flex-col gap-0.5">{items.map(row)}</div>
               </div>
             );
           })}
         </div>
+        {foot.length > 0 && (
+          <div data-slot="menu-foot" className="zimos-menu-foot flex shrink-0 flex-col gap-0.5 border-t border-line p-2.5">
+            {foot.map(row)}
+          </div>
+        )}
       </nav>
-
-      <SidebarAccount />
     </>
   );
 }

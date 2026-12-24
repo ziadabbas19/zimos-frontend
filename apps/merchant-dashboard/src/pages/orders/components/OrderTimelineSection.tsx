@@ -18,6 +18,7 @@ import { ORDER_MESSAGES_ENABLED } from "@/lib/features";
 import { MessageStatusChip, UndeliveredLine } from "./MessageDelivery";
 import { DataState } from "@/components/DataState";
 import { StatusBadge } from "@/components/StatusBadge";
+import { IconHistory } from "@/components/icons";
 import { STAGE_TONE, useOrderLabels } from "../orderLabels";
 
 const STRINGS = {
@@ -281,7 +282,7 @@ export function OrderTimelineSection({ order, refreshKey }: { order: Order; refr
   }
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconHistory} tone="blue" description={t.description}>
       <DataState
         loading={timeline.loading && !timeline.data}
         error={timeline.error}

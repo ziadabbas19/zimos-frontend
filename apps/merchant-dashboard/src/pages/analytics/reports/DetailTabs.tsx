@@ -11,6 +11,7 @@ import { cn } from "@store-builder/ui";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
 import { Section } from "@/components/Section";
+import { IconCourier, IconOrders, IconPage, IconPeople, IconPlace, IconProducts, IconTable, IconTrophy } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
 import { formatMinorMoney } from "@/lib/format";
@@ -132,7 +133,7 @@ export function ProductsTab({ workspaceId, range, onError }: TabProps) {
       {data && (
         <div className="space-y-5">
           <Section
-            title={t.products}
+            title={t.products} icon={IconProducts} tone="teal"
             description={t.productsHint}
             flush
             actions={<ExportButton workspaceId={workspaceId} report="products" range={range} onError={onError} />}
@@ -140,7 +141,7 @@ export function ProductsTab({ workspaceId, range, onError }: TabProps) {
             <DataTable phoneCards={false} columns={productColumns} rows={data.products} rowKey={(row) => row.productId} minWidth="62rem" empty={empty} />
           </Section>
           <Section
-            title={t.landing}
+            title={t.landing} icon={IconPage} tone="blue"
             description={t.landingHint}
             flush
             actions={<ExportButton workspaceId={workspaceId} report="landing_pages" range={range} onError={onError} />}
@@ -329,7 +330,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
             ]}
           />
 
-          <Section title={t.pipeline} description={t.pipelineHint}>
+          <Section title={t.pipeline} icon={IconOrders} tone="orange" description={t.pipelineHint}>
             <SplitBar
               parts={STAGE_ORDER.flatMap((stage) => {
                 const row = data.stages.find((s) => s.stage === stage);
@@ -341,7 +342,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
           </Section>
 
           <Section
-            title={t.governorates}
+            title={t.governorates} icon={IconPlace} tone="red"
             description={t.governoratesHint}
             flush
             actions={<ExportButton workspaceId={workspaceId} report="governorates" range={range} onError={onError} />}
@@ -350,7 +351,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
           </Section>
 
           <Section
-            title={t.carriers}
+            title={t.carriers} icon={IconCourier} tone="teal"
             description={t.carriersHint}
             flush
             actions={<ExportButton workspaceId={workspaceId} report="carriers" range={range} onError={onError} />}
@@ -483,7 +484,7 @@ export function CustomersTab({ workspaceId, range, onError }: TabProps) {
           />
 
           <div className="grid gap-5 lg:grid-cols-3">
-            <Section title={t.split} description={t.splitHint}>
+            <Section title={t.split} icon={IconPeople} tone="cyan" description={t.splitHint}>
               <SplitBar
                 parts={[
                   { label: t.newCustomers, value: data.window.newSales, display: money(data.window.newSales), className: "bg-primary" },
@@ -497,7 +498,7 @@ export function CustomersTab({ workspaceId, range, onError }: TabProps) {
               />
             </Section>
 
-            <Section title={t.cohorts} description={t.cohortsHint} className="lg:col-span-2">
+            <Section title={t.cohorts} icon={IconTable} tone="violet" description={t.cohortsHint} className="lg:col-span-2">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[30rem] border-separate border-spacing-1 text-sm">
                   <thead>
@@ -539,7 +540,7 @@ export function CustomersTab({ workspaceId, range, onError }: TabProps) {
           </div>
 
           <Section
-            title={t.top}
+            title={t.top} icon={IconTrophy} tone="amber"
             description={t.topHint}
             flush
             actions={<ExportButton workspaceId={workspaceId} report="customers" range={range} onError={onError} />}

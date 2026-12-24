@@ -25,6 +25,7 @@ import { Section } from "@/components/Section";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
+import { IconGlobe, IconText } from "@/components/icons";
 import { ContentTranslationRows } from "./ContentTranslationRows";
 import { ShopperLanguageSection } from "./ShopperLanguageSection";
 
@@ -136,7 +137,7 @@ export function LanguagesTab() {
     <DataState loading={overview.loading} error={overview.error} onRetry={() => void overview.refresh()}>
       {data && (
         <div className="space-y-5">
-          <Section title={t.title} description={t.description}>
+          <Section title={t.title} icon={IconGlobe} tone="green" description={t.description}>
             <ul className="divide-y divide-line">
               {data.available.map((code) => {
                 const row = data.languages.find((l) => l.locale === code);
@@ -181,7 +182,7 @@ export function LanguagesTab() {
 
           <ShopperLanguageSection />
 
-          <Section title={t.translate} description={t.translateDescription}>
+          <Section title={t.translate} icon={IconText} tone="violet" description={t.translateDescription}>
             {active === "" ? (
               <Alert>{t.noLanguage}</Alert>
             ) : (

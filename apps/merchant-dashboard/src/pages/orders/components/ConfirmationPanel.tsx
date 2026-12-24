@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ToneIcon } from "@/components/IconTile";
 import { Link } from "react-router-dom";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
@@ -22,6 +23,7 @@ import { CONFIRM_ROLES, MANAGE_ROLES, minutesUntil, useNow } from "@/pages/confi
 import { ChannelPicker, WhatsAppButton, useChannelLabels } from "@/pages/confirmation/confirmationChannel";
 import { CustomizationList } from "./CustomizationList";
 import { LockedOrderNotice, isLockedOrder, useConfirmBlockedText } from "@/components/OrdersLock";
+import { IconConfirm, IconHistory } from "@/components/icons";
 
 const STRINGS = {
   en: {
@@ -118,7 +120,10 @@ export function ConfirmationPanel({ order, onChanged }: { order: Order; onChange
   if (!open) {
     return attempts.length > 0 ? (
       <Card className="space-y-3 p-5">
-        <h2 className="font-display text-base font-semibold text-ink">{t.history}</h2>
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconHistory} tone="blue" />
+          {t.history}
+        </h2>
         <AttemptList attempts={attempts} />
       </Card>
     ) : null;
@@ -167,7 +172,10 @@ export function ConfirmationPanel({ order, onChanged }: { order: Order; onChange
 
   return (
     <Card className="space-y-3 p-5">
-      <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+      <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+        <ToneIcon icon={IconConfirm} tone="amber" />
+        {t.title}
+      </h2>
       {/* What is known on one side and what to do on the other: one glance on a wide screen, one under the other on the phone. */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
         <div className="min-w-0 flex-1 space-y-3">

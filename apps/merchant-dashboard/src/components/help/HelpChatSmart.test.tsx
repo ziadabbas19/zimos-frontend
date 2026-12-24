@@ -4,6 +4,7 @@ import { ApiError, type AssistantAnswer } from "@store-builder/api-client";
 import { callsTo, fakeBackend } from "@/test/fakeBackend";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { HelpChat } from "./HelpChat";
+import "./HelpPanel"; // Loaded ahead, so opening it in a test does not wait for the file.
 
 vi.mock("@/lib/features", async (original) => ({ ...(await original<typeof import("@/lib/features")>()), ASSISTANT_ENABLED: true }));
 
@@ -15,6 +16,7 @@ const box = () => screen.getByRole("textbox", { name: "Write your question…" }
 async function openChat(route = "/orders") {
   const { user } = renderWithProviders(<HelpChat />, { route, locale: "en" });
   await user.click(screen.getByRole("button", { name: "Zimos assistant" }));
+  await screen.findByRole("dialog");
   return user;
 }
 

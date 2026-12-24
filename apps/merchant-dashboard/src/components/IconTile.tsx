@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import { cn } from "@store-builder/ui";
+import type { IconComponent } from "@/components/icons";
 import "./iconTile.css";
 
 /**
  * What the figure beside the tile is about, the same on every screen:
  * green money coming in, cyan people, violet rates and targets, amber what
  * waits for someone, orange orders and papers, teal parcels and stock, red
- * what was lost. Left out, the brand's blue.
+ * what was lost, pink a gift or an offer. Left out, the brand's blue.
  */
-export type TileTone = "blue" | "green" | "cyan" | "violet" | "amber" | "orange" | "teal" | "red";
+export type TileTone = "blue" | "green" | "cyan" | "violet" | "amber" | "orange" | "teal" | "red" | "pink";
 
 /** A coloured square with an icon in it. Decoration: the label beside it says what the figure is. */
 export function IconTile({ tone = "blue", className, children }: { tone?: TileTone; className?: string; children: ReactNode }) {
@@ -17,4 +18,9 @@ export function IconTile({ tone = "blue", className, children }: { tone?: TileTo
       {children}
     </span>
   );
+}
+
+/** The same colours on an icon with no square behind it: a row of the side menu, the title of a card. */
+export function ToneIcon({ icon: Glyph, tone = "blue", className, strokeWidth = 1.75 }: { icon: IconComponent; tone?: TileTone; className?: string; strokeWidth?: number }) {
+  return <Glyph aria-hidden data-tone={tone} strokeWidth={strokeWidth} className={cn("icon-tone size-[18px] shrink-0", className)} />;
 }
