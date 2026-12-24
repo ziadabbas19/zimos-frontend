@@ -263,4 +263,6 @@ export * from "./endpoints/websiteRevisions";
 // AI module: generation jobs, usage, apply as draft; the WhatsApp reply bot.
 // The dashboard shows none of it unless VITE_AI_ENABLED is "true".
 export * from "./endpoints/ai";
+// The dashboard's assistant: a question answered from the guides and the store itself.
+export * from "./endpoints/assistant";
 export * from "./endpoints/waBot";

@@ -38,6 +38,13 @@ describe("the help assistant's answers", () => {
 });
 
 describe("matching a typed question", () => {
+  it("understands a slip of the hand, another word for the thing, and joined letters", () => {
+    const first = (typed: string) => matchQuestions(typed, "ar")[0]?.question.id;
+    expect(first("ازاي اعمل كود خضم")).toBe("discount");
+    expect(first("عايز اعمل كوبون تخفيض")).toBe("discount");
+    expect(first("سعر التوصيل للمحافظات")).toBe("shipping");
+  });
+
   it("reads Arabic however it is spelt", () => {
     expect(foldText("إزاي أضيف منتَج؟")).toBe("ازاي اضيف منتج");
     expect(foldText("الخطة")).toBe(foldText("الخطه"));

@@ -365,3 +365,12 @@ export const PLAIN_LOOK_ENABLED = import.meta.env.VITE_PLAIN_LOOK_ENABLED === "t
  * picture of the page and the page itself. Dashboard only, no API switch.
  */
 export const HELP_CHAT_ENABLED = import.meta.env.VITE_HELP_CHAT_ENABLED === "true";
+
+/**
+ * The help assistant answering typed questions itself (modules/assistant in the
+ * API): it understands them however they are written, remembers the
+ * conversation and reads the store. Shown only with HELP_CHAT_ENABLED. Off, or
+ * while the API cannot answer, the written answers do. Turn on only once the
+ * API runs with ASSISTANT_ENABLED and its key.
+ */
+export const ASSISTANT_ENABLED = import.meta.env.VITE_ASSISTANT_ENABLED === "true";
