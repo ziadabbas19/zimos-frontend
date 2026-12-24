@@ -42,6 +42,7 @@ import {
 } from "./lostOrderModel";
 import type { LostOrdersListState } from "./useLostOrdersList";
 import { rememberWhatsappAsked, shouldAskBeforeWhatsapp } from "./WhatsappSendConfirm";
+import { copyOrThrow } from "@/lib/clipboard";
 
 const STRINGS = {
   en: {
@@ -113,11 +114,6 @@ function withId(set: ReadonlySet<string>, id: string, on: boolean): ReadonlySet<
   if (on) next.add(id);
   else next.delete(id);
   return next;
-}
-
-async function copyText(text: string): Promise<void> {
-  if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
-  await navigator.clipboard.writeText(text);
 }
 
 /**
@@ -299,7 +295,7 @@ export function useLostOrderActions({ list, refreshStats }: { list: LostOrdersLi
 
   async function copy(text: string, done: string) {
     try {
-      await copyText(text);
+      await copyOrThrow(text);
       toast.success(done);
     } catch {
       toast.error(t.copyFailed);

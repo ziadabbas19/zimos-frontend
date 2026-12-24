@@ -27,6 +27,7 @@ import {
   controlsMessages,
   useCouponControls,
 } from "@/pages/offers/hub/CouponControlFields";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * Bulk code generation: many random codes with one set of rules,
@@ -182,7 +183,7 @@ function BulkCodesDialog({ onClose, onGenerated }: { onClose: () => void; onGene
   async function copyAll() {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(result.codes.join("\n"));
+      await copyOrThrow(result.codes.join("\n"));
       toast.success(t.copied);
     } catch {
       /* the codes are on screen to select */

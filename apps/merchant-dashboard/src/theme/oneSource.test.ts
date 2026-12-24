@@ -44,6 +44,11 @@ describe("one source", () => {
     });
     expect(strays).toEqual([]);
   });
+
+  it("copies to the clipboard only through lib/clipboard, which works without the clipboard API too", () => {
+    const strays = sources().filter((file) => file !== "lib/clipboard.ts" && /navigator\.clipboard/.test(readFileSync(join(SRC, file), "utf8")));
+    expect(strays).toEqual([]);
+  });
 });
 
 describe("lib/numbers", () => {

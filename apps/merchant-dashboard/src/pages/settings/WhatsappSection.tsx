@@ -16,6 +16,7 @@ import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { WhatsappTemplatesPanel } from "@/components/WhatsappTemplates";
+import { copyOrThrow } from "@/lib/clipboard";
 
 const STRINGS = {
   en: {
@@ -520,7 +521,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
   const t = useT(STRINGS);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value);
+      await copyOrThrow(value);
       toast.success(t.copied);
     } catch {
       toast.error(t.copyFailed);
