@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Button, ZLoader, cn } from "@store-builder/ui";
-import { websiteRevisionsList, type PublishProblem, type Website, type WebsitePage } from "@store-builder/api-client";
+import { dashboardSetupGuide, websiteRevisionsList, type PublishProblem, type Website, type WebsitePage } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { IconCaretDown, IconCaretRight, IconHome, IconPage } from "@/components/icons";
 import { HelpMark } from "@/components/HelpMark";
@@ -171,6 +171,13 @@ export function PublishSheet({
     () => (open && !checking ? publishWarnings({ pages, look, collections: lists.data?.[0] ?? null, offers: lists.data?.[1] ?? null }) : []),
     [open, checking, pages, look, lists.data]
   );
+  // The store sells whatever the pages say: with no delivery price every order comes in with delivery at 0.
+  // Read on its own, so a slow or refused answer holds nothing else back.
+  const guide = useAsync(
+    () => (open ? dashboardSetupGuide(apiClient, workspaceId).catch(() => null) : Promise.resolve(null)),
+    [open, workspaceId]
+  );
+  const noShippingRate = guide.data?.steps.some((step) => step.key === "shipping" && !step.done) ?? false;
   const firstPublish = !website?.publishedRevisionId;
   const removed =
     livePageCount === null ? 0 : Math.max(0, livePageCount - pages.filter((page) => page.publishedData != null).length);
@@ -278,6 +285,16 @@ export function PublishSheet({
               ))}
             </ul>
           </section>
+        )}
+
+        {noShippingRate && (
+          <p data-slot="publish-shipping-note" className="rounded-[0.875rem] bg-accent-soft px-3 py-2.5 text-sm leading-6 text-ink">
+            {t.noShippingRate}{" "}
+            {/* In a tab of its own: the page being edited stays where it is. */}
+            <a href="/shipping" target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">
+              {t.setShippingRate}
+            </a>
+          </p>
         )}
 
         {warnings.length > 0 && <Warnings warnings={warnings} onOpen={onOpenWarning} />}

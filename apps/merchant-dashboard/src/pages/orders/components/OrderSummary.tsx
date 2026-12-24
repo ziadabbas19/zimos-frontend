@@ -59,6 +59,7 @@ const STRINGS = {
     rule_zone_tier_price: "Zone price for the weight tier",
     rule_default_rate: "Default shipping price",
     rule_no_rate: "No shipping price was set",
+    setRates: "Set delivery prices",
     ruleExtras: "{rule} + {amount} in product extra fees",
   },
   ar: {
@@ -105,6 +106,7 @@ const STRINGS = {
     rule_zone_tier_price: "سعر المنطقة حسب شريحة الوزن",
     rule_default_rate: "سعر الشحن الافتراضي",
     rule_no_rate: "لم يكن هناك سعر شحن محدد",
+    setRates: "حدّد أسعار الشحن",
     ruleExtras: "{rule} + {amount} رسوم إضافية للمنتجات",
   },
 } satisfies Messages;
@@ -274,6 +276,11 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
                       amount: formatMoney(order.shippingSnapshot.extraFeesAmount, c),
                     })
                   : t[`rule_${order.shippingSnapshot.rule as ShippingRule}`]}
+                {order.shippingSnapshot.rule === "no_rate" && (
+                  <Link to="/shipping" className="ms-2 font-medium text-primary hover:underline">
+                    {t.setRates}
+                  </Link>
+                )}
               </p>
             )}
             <ShippingOptionNote order={order} />

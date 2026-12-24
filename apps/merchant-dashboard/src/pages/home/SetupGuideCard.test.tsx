@@ -34,6 +34,6 @@ describe("the setup guide on Home", () => {
     expect(titles[0]).toContain("Set up shipping");
     expect(titles[1]).toContain("Add an ad pixel");
     // Only the open steps carry their hint.
-    expect(screen.queryByText("A name, a price and a photo are enough to start.")).toBeNull();
+    expect(screen.queryByText("A name, a few words, a price and a photo are enough to start.")).toBeNull();
   });
 });
