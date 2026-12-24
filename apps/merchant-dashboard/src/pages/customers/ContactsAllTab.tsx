@@ -246,7 +246,7 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
       header: t.colLastOrder,
       cell: (contact) => <span className="text-ink-soft">{contact.lastOrderAt ? formatDate(contact.lastOrderAt) : t.never}</span>,
     },
-    { key: "delivery", header: t.colDelivery, cell: (contact) => <DeliveryRateBar contact={contact} /> },
+    { key: "delivery", header: t.colDelivery, cell: (contact) => <DeliveryRateBar contact={contact} quiet /> },
   ];
 
   return (

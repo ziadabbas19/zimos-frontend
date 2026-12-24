@@ -48,14 +48,14 @@ const FIRST: TabKey = SECTIONS[0].id;
 const STRINGS = {
   en: {
     ...STORE_SETTINGS_SECTION_STRINGS.en,
-    search: "Search store settings…",
+    search: "Search site settings…",
     seeStore: "See the store",
     previewTitle: "Your published store",
     previewDescription: "Without the changes you have not saved.",
   },
   ar: {
     ...STORE_SETTINGS_SECTION_STRINGS.ar,
-    search: "ابحث في إعدادات المتجر…",
+    search: "ابحث في إعدادات الموقع…",
     seeStore: "عرض المتجر",
     previewTitle: "متجرك المنشور",
     previewDescription: "بدون التعديلات التي لم تُحفظ بعد.",

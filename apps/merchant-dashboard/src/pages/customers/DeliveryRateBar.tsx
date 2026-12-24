@@ -8,12 +8,27 @@ const FILL = { success: "bg-success", warning: "bg-accent", danger: "bg-danger" 
 /**
  * How many of the contact's parcels were actually received. Shown only once a
  * parcel has reached an end (delivered, returned or failed) — a new buyer has
- * no rate, not a rate of zero.
+ * no rate, not a rate of zero. `quiet`, in a table, where the sentence on
+ * every new buyer's row would drown the rates: a dash, the sentence its title.
  */
-export function DeliveryRateBar({ contact, className }: { contact: Pick<Contact, "deliveryRate" | "deliveredCount" | "closedCount">; className?: string }) {
+export function DeliveryRateBar({
+  contact,
+  quiet = false,
+  className,
+}: {
+  contact: Pick<Contact, "deliveryRate" | "deliveredCount" | "closedCount">;
+  quiet?: boolean;
+  className?: string;
+}) {
   const t = useT(CONTACT_STRINGS);
   if (contact.deliveryRate === null) {
-    return <span className={cn("text-xs text-ink-soft", className)}>{t.deliveryRateNone}</span>;
+    return quiet ? (
+      <span className={cn("text-sm text-ink-soft", className)} title={t.deliveryRateNone}>
+        —<span className="sr-only">{t.deliveryRateNone}</span>
+      </span>
+    ) : (
+      <span className={cn("text-xs text-ink-soft", className)}>{t.deliveryRateNone}</span>
+    );
   }
   const rate = contact.deliveryRate;
   const title = fmt(t.deliveryRateOf, { delivered: contact.deliveredCount, closed: contact.closedCount });

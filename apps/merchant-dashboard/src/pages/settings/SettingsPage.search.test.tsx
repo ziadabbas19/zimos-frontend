@@ -82,7 +82,7 @@ describe("the search of a settings list", () => {
     store();
     const { user } = renderWithProviders(<StoreDesignPage />, { route: "/store-settings/seo", path: "/store-settings/:tab" });
     await user.type(screen.getByRole("searchbox", { name: "Search the sections" }), "favicon");
-    const nav = list("Store settings: sections");
+    const nav = list("Site settings: sections");
     expect(rowNames(nav)[0]).toBe("General");
     expect(within(nav).getByRole("button", { name: /General/ })).toHaveTextContent("Tab icon (favicon)");
     await user.click(within(nav).getByRole("button", { name: /General/ }));
@@ -109,7 +109,7 @@ describe("every section the search opens", () => {
     const sections = entriesInScope("store-settings").filter((entry) => entry.kind === "section");
     for (const entry of sections) {
       const { unmount } = renderWithProviders(<StoreDesignPage />, { route: entry.to, path: "/store-settings/:tab" });
-      expect(within(list("Store settings: sections")).getByRole("button", { name: new RegExp(`^${entry.title.en}`) }), entry.to).toHaveAttribute("aria-current", "page");
+      expect(within(list("Site settings: sections")).getByRole("button", { name: new RegExp(`^${entry.title.en}`) }), entry.to).toHaveAttribute("aria-current", "page");
       unmount();
     }
   });

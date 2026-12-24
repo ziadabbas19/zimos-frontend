@@ -64,7 +64,7 @@ const DEFAULT_ROW = [
   { id: "add_product", en: "Add product", ar: "إضافة منتج", to: "/catalog/new", icon: "PackagePlus" },
   { id: "funnels", en: "Funnels", ar: "مسارات البيع", to: "/funnels", icon: "Route" },
   { id: "discounts", en: "Discounts", ar: "الخصومات", to: "/discounts", icon: "Tag" },
-  { id: "store_settings", en: "Store settings", ar: "إعدادات المتجر", to: "/store-settings", icon: "Store" },
+  { id: "store_settings", en: "Site settings", ar: "إعدادات الموقع", to: "/store-settings", icon: "Store" },
   { id: "new_order", en: "New order", ar: "طلب جديد", to: "/orders/new", icon: "Plus" },
   { id: "orders", en: "All orders", ar: "كل الطلبات", to: "/orders", icon: "ShoppingBag" },
   { id: "confirmation_queue", en: "Confirm orders", ar: "تأكيد الطلبات", to: "/confirmation-queue", icon: "PhoneCall" },
