@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { IconCollapse, IconSidebar } from "@/components/icons";
+import { IconCollapse } from "@/components/icons";
 import { FOCUS_TOGGLE_EVENT, KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { AccessBanner } from "@/components/AccessBanner";
 import { BalanceWidget } from "@/components/OrdersLock";
@@ -21,6 +21,7 @@ import { AccountMenu } from "@/components/shell/AccountMenu";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs";
 import { PhoneMenu } from "@/components/shell/PhoneMenu";
 import { SectionTabs } from "@/components/shell/SectionTabs";
+import { SidebarFold } from "@/components/shell/SidebarFold";
 import { SidebarNav } from "@/components/shell/SidebarNav";
 import { useScrollRestoration } from "@/lib/scrollRestore";
 import { storeTabIconOf } from "@/lib/storeIcon";
@@ -32,14 +33,10 @@ const HelpChat = lazy(() => import("@/components/help/HelpChat").then((m) => ({ 
 const STRINGS = {
   en: {
     showMenu: "Show the side menu",
-    foldMenu: "Fold the side menu",
-    unfoldMenu: "Unfold the side menu",
     toolbar: "Toolbar",
   },
   ar: {
     showMenu: "إظهار القائمة الجانبية",
-    foldMenu: "طي القائمة الجانبية",
-    unfoldMenu: "توسيع القائمة الجانبية",
     toolbar: "شريط الأدوات",
   },
 } satisfies Messages;
@@ -53,11 +50,12 @@ const RAIL_KEY = "zimos.menu.rail";
  * material is in theme/liquid-glass.css and theme/glass/menu.css). From `md` up
  * the menu and the toolbar stand off the window's edges, like the page's cards:
  *
- *   - the side menu (components/shell/SidebarNav.tsx), from `md` up;
- *   - the toolbar: fold the side menu, where you are, search in the middle, then
+ *   - the side menu (components/shell/SidebarNav.tsx), from `md` up, with the
+ *     arrow that folds it across from its logo;
+ *   - the toolbar: where you are, search in the middle, then
  *     only what is used all day — the store's link, alerts and the account with
- *     its stores. The full width, the language and light or dark are set once:
- *     they are in the account menu (components/shell/AccountMenu.tsx);
+ *     its stores (components/shell/AccountMenu.tsx). The language and light or
+ *     dark are set once: they are at the foot of the side menu;
  *   - the page.
  *
  * On a phone the side menu is the dock (components/MobileTabBar.tsx) and,
@@ -157,7 +155,10 @@ export function DashboardLayout() {
         data-rail={rail ? "" : undefined}
         className="group/menu zimos-glass glass-nav zimos-floating zimos-menu sticky top-3.5 hidden h-[calc(100dvh-1.75rem)] w-[248px] shrink-0 rounded-3xl data-rail:w-16 md:flex md:flex-col"
       >
-        <SidebarNav shortcuts={<SidebarShortcuts />} />
+        <SidebarNav
+          shortcuts={<SidebarShortcuts />}
+          fold={<SidebarFold rail={rail} onToggle={toggleRail} controls={SIDE_MENU_ID} />}
+        />
       </aside>
 
       {/* Below `md` the side menu is hidden: the dock is the navigation, and its
@@ -171,21 +172,6 @@ export function DashboardLayout() {
           className="zimos-glass glass-nav glass-topbar zimos-floating zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-1 ps-4 pe-1.5 md:top-3.5 md:grid md:h-15 md:grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)] md:gap-3 md:rounded-[1.25rem] md:px-3"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            {/* Phones open the menu from "More" in the dock; one way in, not two. */}
-            {!focus && (
-              <button
-                type="button"
-                onClick={toggleRail}
-                aria-expanded={!rail}
-                aria-controls={SIDE_MENU_ID}
-                aria-label={rail ? t.unfoldMenu : t.foldMenu}
-                title={rail ? t.unfoldMenu : t.foldMenu}
-                className="zimos-tool hidden size-9.5 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:inline-flex pointer-coarse:size-11"
-              >
-                {/* The glyph's panel is on the side the menu is on: mirrored in Arabic. */}
-                <IconSidebar className="size-[18px] rtl:-scale-x-100" aria-hidden />
-              </button>
-            )}
             <Breadcrumbs />
           </div>
 
@@ -193,12 +179,12 @@ export function DashboardLayout() {
           <CommandPalette />
 
           <div className="flex shrink-0 items-center justify-end gap-1 md:gap-1.5">
-            {/* The store's link, alerts and the account with its stores. The language, light or dark
-                and the full width are in the account menu; on a phone also in the menu sheet. */}
+            {/* The store's link, alerts and the account with its stores. The language and light
+                or dark are at the foot of the side menu; on a phone in the menu sheet. */}
             {/* The pay-per-order balance and the orders it still covers, on every page (locked orders on). */}
             <BalanceWidget />
             {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} compact className="hidden md:flex" />}
-            {/* Full screen is turned on from the account menu (or F); while it is on, this brings the side menu back. */}
+            {/* Full screen is turned on with F; while it is on, this brings the side menu back. */}
             {focus && (
               <button
                 type="button"

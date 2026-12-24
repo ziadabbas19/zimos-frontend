@@ -126,7 +126,11 @@ describe("the side menu", () => {
     const aside = sideMenu().closest("aside")!;
     expect(aside).not.toHaveAttribute("data-rail");
 
-    await user.click(screen.getByRole("button", { name: "Fold the side menu" }));
+    // The arrow is in the menu, across from the logo, and nowhere in the toolbar.
+    const fold = screen.getByRole("button", { name: "Fold the side menu" });
+    expect(aside).toContainElement(fold);
+    expect(fold).toHaveAttribute("aria-expanded", "true");
+    await user.click(fold);
     expect(aside).toHaveAttribute("data-rail");
     expect(localStorage.getItem("zimos.menu.rail")).toBe("on");
     expect(rowNames(sideMenu())).toEqual(expectedRows("owner"));
@@ -179,12 +183,17 @@ describe("the toolbar", () => {
     expect(workspaceMock.selectWorkspace).toHaveBeenCalledWith("ws_2");
   });
 
-  it("keeps the language and light or dark in the account menu", async () => {
+  it("keeps the language and light or dark at the foot of the side menu, not in the account menu", async () => {
     store("owner");
     const { user } = renderWithProviders(<DashboardLayout />, { route: "/orders" });
+    const foot = document.querySelector<HTMLElement>('aside [data-slot="menu-foot"]')!;
+    expect(within(foot).getByRole("button", { name: /Switch to (dark|light) mode/ })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Account menu" }));
-    expect(await screen.findByRole("menuitem", { name: "العربية" })).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: /Dark mode|Light mode/ })).toBeInTheDocument();
+    await screen.findByRole("menuitem", { name: "Sign out" });
+    expect(screen.queryByRole("menuitem", { name: /العربية|Dark mode|Light mode|Hide the side menu|Keyboard shortcuts/ })).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(within(foot).getByRole("button", { name: "Switch to Arabic" }));
+    expect(await screen.findByRole("button", { name: "التبديل إلى الإنجليزية" })).toBeInTheDocument();
   });
 
   it("has search, the store's link with copy, alerts and the account, and nothing set only once", () => {
@@ -194,7 +203,7 @@ describe("the toolbar", () => {
     expect(within(toolbar).getByRole("button", { name: "Search" })).toBeInTheDocument();
     expect(within(toolbar).getByRole("link", { name: /View store/ })).toHaveAttribute("target", "_blank");
     expect(within(toolbar).getByRole("button", { name: "Copy link" })).toBeInTheDocument();
-    // The language and light or dark are set once: in the account menu, not here.
+    // The language and light or dark are set once: at the foot of the side menu, not here.
     expect(within(toolbar).queryByRole("button", { name: /Arabic|العربية|عربي/ })).not.toBeInTheDocument();
     expect(within(toolbar).queryByRole("button", { name: /dark|light/i })).not.toBeInTheDocument();
     expect(within(toolbar).getByRole("button", { name: /notification/i })).toBeInTheDocument();
@@ -218,10 +227,7 @@ describe("the toolbar", () => {
     const frame = container.querySelector(".glass-app")!;
     expect(frame).not.toHaveAttribute("data-focus");
 
-    // Set once, so it is in the account menu, not on the toolbar.
-    expect(screen.queryByRole("button", { name: "Hide the side menu" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Account menu" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Hide the side menu" }));
+    await user.keyboard("f");
     expect(frame).toHaveAttribute("data-focus", "on");
     expect(localStorage.getItem("zimos.focus")).toBe("on");
 

@@ -24,7 +24,6 @@ import { OrdersHeaderTools } from "./components/OrdersHeaderTools";
 import { useSavedOrderViews } from "./components/useSavedOrderViews";
 import { ActiveFilters } from "./list/ActiveFilters";
 import { OrderCards } from "./list/OrderCards";
-import { OrdersKpis } from "./list/OrdersKpis";
 import { copyText, orderRowElement, useOrderRowViews, type OrderRowView } from "./list/orderRow";
 import { OrdersFilterSheet, useActiveFilterChips } from "./list/OrdersFilterSheet";
 import { OrdersStageChips } from "./list/OrdersStageChips";
@@ -384,10 +383,9 @@ export function OrdersListPage() {
       {/* Orders whose customer details are hidden; paying their fees reloads the list. */}
       <LockedOrdersBanner onChanged={data.afterChange} />
 
-      {/* Sharks' list page: the numbers of the whole store, then the stages over the rows they sort. */}
+      {/* The stages first: their counts are the page's numbers, and the rows start right under them.
+          The rates (delivery, confirmation) are on the home page and in the reports. */}
       <div className="flex flex-col gap-4">
-        <OrdersKpis pipeline={data.pipeline} loading={data.countsLoading} />
-
         {/* The stage: what a merchant switches most. */}
         <OrdersStageChips value={stage} onChange={query.setStage} pipeline={data.pipeline} countsLoading={data.countsLoading} />
 
