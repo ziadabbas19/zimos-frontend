@@ -42,12 +42,12 @@ export const en: Dictionary = {
     badge: "One platform to build, run and grow your store",
     lines: ["Your online store, live in minutes."],
     accent: "Your profit on every order, clear.",
-    body: "Build your store from a ready template in minutes, confirm your orders before they ship, send them with any shipping company, and see your net profit once every cost is off.",
+    body: "Build your store from a ready template in minutes, confirm your orders before they ship, send them with any shipping company, and see the net profit left after every cost.",
     primaryCta: "Start free",
     secondaryCta: "See the stores",
     ticks: ["Subscribe when you publish", "Ready store templates", "Arabic and English"],
     imageAlt: "Stores built on ZIMOS from its templates, on a computer and on a phone",
-    caption: "Real screenshots of ZIMOS stores — demo products and pictures.",
+    caption: "Real screenshots of ZIMOS stores, with demo products and pictures.",
     scene: {
       hint: "Tap the objects",
       pops: {
@@ -148,13 +148,13 @@ export const en: Dictionary = {
     useTemplate: "Start with this template",
     scrollHint: "Scroll inside the screen to see the whole page",
     cta: "Create your store",
-    caption: "Real screenshots of ZIMOS stores — demo products and pictures.",
+    caption: "Real screenshots of ZIMOS stores, with demo products and pictures.",
   },
 
   journey: {
     kicker: "Order journey",
     heading: "From the ad to the profit, on one path.",
-    intro: "From the moment your customer sees the ad until the order's profit is in your account: every step happens inside ZIMOS, with who is responsible and what comes next.",
+    intro: "From the moment your customer sees the ad until the order's profit is in your account, every step happens inside ZIMOS, and each one shows who is responsible for it and what comes next.",
     steps: [
       {
         id: "ad",
@@ -283,8 +283,8 @@ export const en: Dictionary = {
 
   dashboard: {
     kicker: "Your dashboard",
-    heading: "Real screens, not marketing pictures.",
-    intro: "This is the dashboard you will run your store from every day, exactly as you will see it.",
+    heading: "The screens you will work in every day.",
+    intro: "Real screens from the dashboard you will run your store from, as you will see them.",
     tabs: [
       {
         id: "home",
@@ -307,7 +307,7 @@ export const en: Dictionary = {
     ],
     previous: "Previous screen",
     next: "Next screen",
-    caption: "Real screens of the ZIMOS dashboard — numbers from a demo store.",
+    caption: "Real screens of the ZIMOS dashboard, with numbers from a demo store.",
   },
 
   start: {
@@ -354,7 +354,7 @@ export const en: Dictionary = {
 
   pricing: {
     kicker: "Pricing",
-    heading: "A clear price from the start.",
+    heading: "Each plan, and what it includes.",
     intro: "Pick the plan that fits your store's size, or pay per order. Every price includes everything listed under the plan.",
     pageTitle: "Pricing and Plans — Zimos",
     pageDescription:
@@ -433,7 +433,7 @@ export const en: Dictionary = {
         whenQuestion: "When is an order's fee taken?",
         whenTaken: {
           confirmation:
-            "When the order is confirmed, or when its payment arrives if the customer paid online — not when it comes in. An order cancelled before it's confirmed costs nothing; once it's confirmed, the fee isn't given back if the order is cancelled or returned.",
+            "When the order is confirmed, or when its payment arrives if the customer paid online, not when it comes in. An order cancelled before it's confirmed costs nothing; once it's confirmed, the fee isn't given back if the order is cancelled or returned.",
           arrival:
             "When the order comes in, whether you confirm it or not. If the customer pays online, it's taken when the payment arrives. It isn't given back if the order is rejected, cancelled or returned.",
           placement: "When the order comes in. If it's cancelled or rejected before it ships, the fee goes back to your balance.",
@@ -450,9 +450,9 @@ export const en: Dictionary = {
     kicker: "What ZIMOS is",
     heading: "One platform to build your store and run it from the first order",
     body:
-      "ZIMOS is software you use online: you build and run your store on it, and pay a monthly or yearly subscription for the platform. We don't sell products or take part in your sales — you sell to your customers, and ZIMOS gives you the store, the funnels, order confirmation, shipping and reports to do it.",
+      "ZIMOS is software you use online: you build and run your store on it, and pay a monthly or yearly subscription for the platform. We don't sell products or take part in your sales; you sell to your customers, and ZIMOS gives you the store, the funnels, order confirmation, shipping and reports to do it.",
     bodyWithPayPerOrder:
-      "ZIMOS is software you use online: you build and run your store on it, and pay for the platform with a monthly or yearly subscription, or a fee for each order from a prepaid balance. We don't sell products or take part in your sales — you sell to your customers, and ZIMOS gives you the store, the funnels, order confirmation, shipping and reports to do it.",
+      "ZIMOS is software you use online: you build and run your store on it, and pay for the platform with a monthly or yearly subscription, or a fee for each order from a prepaid balance. We don't sell products or take part in your sales; you sell to your customers, and ZIMOS gives you the store, the funnels, order confirmation, shipping and reports to do it.",
     points: [
       {
         title: "What you buy",
@@ -487,7 +487,7 @@ export const en: Dictionary = {
   credits: {
     title: "Credits and licenses",
     description: "The free templates, icons and fonts the Zimos website uses, and their licenses.",
-    intro: "The ZIMOS website uses free designs, icons and fonts. Our thanks to the people who made them — here they are with their licenses.",
+    intro: "The ZIMOS website uses free designs, icons and fonts. We thank the people who made them, and list them here with their licenses.",
     templatesHeading: "Store designs",
     templatesLead: "The store designs on this site are adapted from free templates:",
     resourcesHeading: "Icons, photographs and fonts",
@@ -501,7 +501,7 @@ export const en: Dictionary = {
       {
         question: "Do I need technical skills to build my store?",
         answer:
-          "No. You start from a ready template and edit your store in a visual editor that shows every change as you make it — no code, no designer.",
+          "No. You start from a ready template and edit your store in a visual editor that shows every change as you make it, with no code and no designer.",
       },
       {
         question: "Does my store work in Arabic and English?",
@@ -546,7 +546,7 @@ export const en: Dictionary = {
       {
         question: "Can my team work in the same account?",
         answer:
-          "Yes. Invite teammates and give each one a role — a confirmation agent, for example, sees orders and customers and confirms orders, without your settings, products or finances.",
+          "Yes. Invite teammates and give each one a role. A confirmation agent, for example, sees orders and customers and confirms orders, without your settings, products or finances.",
       },
     ],
   },
@@ -555,7 +555,7 @@ export const en: Dictionary = {
     heading: "Ready for your first order?",
     body: "Create your account, pick a template and add your first product. You subscribe when your store is ready to publish.",
     primaryCta: "Create your store",
-    secondaryCta: "I have an account — sign in",
+    secondaryCta: "Already have an account? Sign in",
   },
 
   footer: {
