@@ -10,6 +10,9 @@ import { TrackingPixelsSection } from "@/pages/marketing/TrackingPixelsSection";
 
 const read = (relative: string) => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 
+/** The platforms a store with no pixel yet can press on the page. */
+const platformCards = () => screen.getAllByRole("button", { name: /^Connect / }).map((card) => card.getAttribute("aria-label")?.replace("Connect ", ""));
+
 /** The Platform field is a list with the platforms' icons (components/IconSelect): opened, its options' spoken names in order. */
 async function platformChoices(user: UserEvent, dialog: HTMLElement) {
   await user.click(within(dialog).getByRole("combobox", { name: /^Platform/ }));
@@ -36,8 +39,16 @@ describe("store reports, customer groups and extra pixels while switched off", (
       ],
     } as unknown as TrackingPixelList;
     fakeBackend({ "GET /tracking-pixels": list });
+    const { unmount } = renderWithProviders(<TrackingPixelsSection />);
+    await screen.findByRole("button", { name: /^Connect Meta/ });
+    expect(platformCards()).toEqual(["Meta (Facebook & Instagram)"]);
+    unmount();
+
+    // A store that already has a pixel picks the next one's platform in the form.
+    const pixels = [{ id: "px_1", platform: "meta", pixelId: "123456789012345", scope: { type: "all", ids: [] }, config: {}, isActive: true }];
+    fakeBackend({ "GET /tracking-pixels": { ...list, pixels } });
     const { user } = renderWithProviders(<TrackingPixelsSection />);
-    await user.click(await screen.findByRole("button", { name: /^Connect Meta/ }));
+    await user.click(await screen.findByRole("button", { name: "Add pixel" }));
     const dialog = await screen.findByRole("dialog");
     expect(await platformChoices(user, dialog)).toEqual(["Meta (Facebook & Instagram)"]);
   });
