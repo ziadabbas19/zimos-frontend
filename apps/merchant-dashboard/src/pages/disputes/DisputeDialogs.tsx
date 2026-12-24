@@ -65,7 +65,6 @@ export function RecordDisputeDialog({ order, onClose, onRecorded }: { order: Ord
   // Until it is typed, the amount is the whole payment.
   const typed = amount ?? minorToMajorInput(max);
   const minor = majorToMinor(typed);
-  const valid = Number.isFinite(minor) && minor >= 1 && minor <= max && (Boolean(payment) || provider.trim() !== "");
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -73,6 +72,7 @@ export function RecordDisputeDialog({ order, onClose, onRecorded }: { order: Ord
       setError(fmt(t.amountInvalid, { max: money(max) }));
       return;
     }
+    if (!payment && !provider.trim()) return setError(t.providerMissing);
     setBusy(true);
     setError(null);
     try {
@@ -147,7 +147,7 @@ export function RecordDisputeDialog({ order, onClose, onRecorded }: { order: Ord
             <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onClose}>
               {common.cancel}
             </Button>
-            <Button type="submit" className="min-h-11" disabled={busy || !valid}>
+            <Button type="submit" className="min-h-11" disabled={busy}>
               {busy ? t.recording : t.record}
             </Button>
           </div>

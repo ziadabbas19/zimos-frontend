@@ -234,29 +234,36 @@ export function StatementImportSheet({
       <div className="space-y-4">
         <p className="text-[13px] leading-5 text-pretty text-ink-soft">{t.columns}</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label={t.courier} required error={courierError ? t.courierMissing : undefined}>
-            {({ id, ...aria }) => (
-              <Select
-                id={id}
-                ref={courierField}
-                {...aria}
-                className="h-11 md:h-10"
-                value={carrierCode}
-                onChange={(event) => {
-                  setCarrierCode(event.target.value);
-                  setCourierError(false);
-                  setReport(null);
-                }}
-              >
-                <option value="">{t.chooseCourier}</option>
-                {carriers.map((code) => (
-                  <option key={code} value={code}>
-                    {providerName(code)}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
+          {onlyCarrier ? (
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium text-ink">{t.courier}</p>
+              <p className="flex min-h-10 items-center text-sm text-ink">{providerName(onlyCarrier)}</p>
+            </div>
+          ) : (
+            <Field label={t.courier} required error={courierError ? t.courierMissing : undefined}>
+              {({ id, ...aria }) => (
+                <Select
+                  id={id}
+                  ref={courierField}
+                  {...aria}
+                  className="h-11 md:h-10"
+                  value={carrierCode}
+                  onChange={(event) => {
+                    setCarrierCode(event.target.value);
+                    setCourierError(false);
+                    setReport(null);
+                  }}
+                >
+                  <option value="">{t.chooseCourier}</option>
+                  {carriers.map((code) => (
+                    <option key={code} value={code}>
+                      {providerName(code)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          )}
           <TextField label={t.reference} dir="ltr" value={reference} maxLength={120} onChange={(event) => setReference(event.target.value)} />
         </div>
         <div className="flex flex-wrap items-center gap-3">

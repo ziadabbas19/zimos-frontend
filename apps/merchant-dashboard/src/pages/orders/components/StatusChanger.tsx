@@ -21,6 +21,7 @@ import { Textarea } from "@/components/Textarea";
 import { useManualCancelPrompt } from "@/pages/shipping/useManualCancelPrompt";
 import { useOrderLabels } from "../orderLabels";
 import { useOrderErrorMessage } from "../orderErrors";
+import { canCancelOrder } from "./OrderActions";
 
 const STRINGS = {
   en: {
@@ -29,6 +30,7 @@ const STRINGS = {
     current: "Now: {stage}",
     moveTo: "Move to",
     reopen: "Reopen the order",
+    reopenTitle: "Reopen {number}",
     reason: "Reason",
     reasonOptional: "Reason (optional)",
     reasonRequired: "Enter a reason for the cancellation.",
@@ -58,6 +60,7 @@ const STRINGS = {
     current: "الحالة الآن: {stage}",
     moveTo: "انقل إلى",
     reopen: "إعادة فتح الطلب",
+    reopenTitle: "إعادة فتح {number}",
     reason: "السبب",
     reasonOptional: "السبب (اختياري)",
     reasonRequired: "اكتب سبب الإلغاء.",
@@ -98,13 +101,14 @@ interface Props {
 export function StatusChanger({ order, onChanged }: Props) {
   const t = useT(STRINGS);
   const [open, setOpen] = useState(false);
-  const next = ordersNextStages(order);
+  // Cancelling has its own button on this page, which also refunds and tells the customer.
+  const next = ordersNextStages(order).filter((stage) => stage !== "cancelled" || !canCancelOrder(order));
   if (!order.stage || next.length === 0) return null;
 
   return (
     <>
       <Button variant="outline" size="sm" className="min-h-11" onClick={() => setOpen(true)}>
-        {t.button}
+        {order.stage === "cancelled" ? t.reopen : t.button}
       </Button>
       {open && (
         <StatusDialog
@@ -301,7 +305,7 @@ function StatusDialog({
       <Modal
         open={!manualCancelPrompt.isOpen}
         onClose={saving ? () => undefined : onClose}
-        title={fmt(t.title, { number: order.orderNumber })}
+        title={fmt(reopening ? t.reopenTitle : t.title, { number: order.orderNumber })}
         description={order.stage ? fmt(t.current, { stage: labels.stage(order.stage) }) : undefined}
       >
         <form onSubmit={submit} className="space-y-4" noValidate>
@@ -311,17 +315,25 @@ function StatusDialog({
             </Alert>
           )}
 
-          <Field label={t.moveTo}>
-            {({ id }) => (
-              <Select id={id} value={target} onChange={(e) => setTarget(e.target.value as OrderStage)} className="h-11">
-                {next.map((stage) => (
-                  <option key={stage} value={stage}>
-                    {reopening ? t.reopen : labels.stage(stage)}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
+          {next.length === 1 ? (
+            !reopening && (
+              <p className="text-sm text-ink-soft">
+                {t.moveTo} <span className="font-semibold text-ink">{labels.stage(next[0])}</span>
+              </p>
+            )
+          ) : (
+            <Field label={t.moveTo}>
+              {({ id }) => (
+                <Select id={id} value={target} onChange={(e) => setTarget(e.target.value as OrderStage)} className="h-11">
+                  {next.map((stage) => (
+                    <option key={stage} value={stage}>
+                      {reopening ? t.reopen : labels.stage(stage)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          )}
 
           {target === "needs_follow_up" && (
             <Field label={t.followUp}>
@@ -407,7 +419,7 @@ function StatusDialog({
               className="min-h-11"
               disabled={saving}
             >
-              {saving ? t.saving : t.save}
+              {saving ? t.saving : reopening ? t.reopen : t.save}
             </Button>
           </div>
         </form>

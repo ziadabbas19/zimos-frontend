@@ -124,15 +124,21 @@ export function OrderDetailPage() {
               {isLockedOrder(data) && <LockedBadge reason={data.lockReason} />}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <OrderActions order={data} onChanged={reload} />
+            <OrderActions
+              order={data}
+              onChanged={reload}
+              papers={
+                <>
+                  <OrderMetaActions order={data} onChanged={reload} />
+                  <ResendToWebhookButton orderId={data.id} />
+                </>
+              }
+            >
+              <EditItemsButton order={data} onChanged={reload} />
               {/* A locked order's customer is not messaged (the server refuses too). */}
               {!isLockedOrder(data) && <WhatsappConfirmButton order={data} onChanged={reload} />}
-              <EditItemsButton order={data} onChanged={reload} />
               <FulfillButton order={data} onChanged={reload} />
-              <OrderMetaActions order={data} onChanged={reload} />
-              <ResendToWebhookButton orderId={data.id} />
-            </div>
+            </OrderActions>
 
             {/* Paid by InstaPay / a wallet: the customer's proof, approved before the order can be confirmed. */}
             {data.manualPayment && (

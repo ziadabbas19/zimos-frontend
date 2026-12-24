@@ -442,7 +442,7 @@ export function ManualOrderPage() {
               {(products.data ?? []).length === 0 ? (
                 <p className="text-sm text-ink-soft">{t.noProducts}</p>
               ) : (
-                <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_5rem_auto]">
+                <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:[&>*]:min-w-44 sm:[&>*]:flex-1 sm:[&>*:nth-last-child(-n+2)]:min-w-20 sm:[&>*:nth-last-child(-n+2)]:flex-none">
                   <Field label={t.product}>
                     {({ id }) => (
                       <Select id={id} value={productId} onChange={(e) => setProductId(e.target.value)} className="h-11">
@@ -455,42 +455,45 @@ export function ManualOrderPage() {
                       </Select>
                     )}
                   </Field>
-                  <Field label={t.variant}>
-                    {({ id }) => (
-                      <Select
-                        id={id}
-                        value={variantId}
-                        disabled={!product}
-                        onChange={(e) => setVariantId(e.target.value)}
-                        className="h-11"
-                      >
-                        {variants.map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {variantLabel(v)} — {formatMoney(v.priceAmount, v.currency)}
-                          </option>
-                        ))}
-                      </Select>
-                    )}
-                  </Field>
-                  <Field label={t.offer}>
-                    {({ id }) => (
-                      <Select
-                        id={id}
-                        value={offerId}
-                        disabled={!product || offers.length === 0}
-                        onChange={(e) => setOfferId(e.target.value)}
-                        className="h-11"
-                      >
-                        <option value="">{t.noOffer}</option>
-                        {offers.map((o) => (
-                          <option key={o.id} value={o.id}>
-                            {o.name}
-                            {o.priceAmount ? ` — ${formatMoney(o.priceAmount, o.currency)}` : ""}
-                          </option>
-                        ))}
-                      </Select>
-                    )}
-                  </Field>
+                  {/* Asked only when there is something to choose: most products have one variant and no offer. */}
+                  {variants.length > 1 && (
+                    <Field label={t.variant}>
+                      {({ id }) => (
+                        <Select
+                          id={id}
+                          value={variantId}
+                          onChange={(e) => setVariantId(e.target.value)}
+                          className="h-11"
+                        >
+                          {variants.map((v) => (
+                            <option key={v.id} value={v.id}>
+                              {variantLabel(v)} — {formatMoney(v.priceAmount, v.currency)}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
+                    </Field>
+                  )}
+                  {offers.length > 0 && (
+                    <Field label={t.offer}>
+                      {({ id }) => (
+                        <Select
+                          id={id}
+                          value={offerId}
+                          onChange={(e) => setOfferId(e.target.value)}
+                          className="h-11"
+                        >
+                          <option value="">{t.noOffer}</option>
+                          {offers.map((o) => (
+                            <option key={o.id} value={o.id}>
+                              {o.name}
+                              {o.priceAmount ? ` — ${formatMoney(o.priceAmount, o.currency)}` : ""}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
+                    </Field>
+                  )}
                   <Field label={t.quantity}>
                     {({ id }) => (
                       <Input

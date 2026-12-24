@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import { ApiError, isApiErrorCode, ordersCancelWithOptions, type Order, type UpdateOrderPayload } from "@store-builder/api-client";
 import { formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
@@ -45,7 +45,7 @@ const STRINGS = {
     reason_duplicate: "Duplicate order",
     reason_stock: "Out of stock",
     reason_other: "Other",
-    reasonPlaceholder: "Customer changed their mind",
+    reasonPlaceholder: "e.g. Customer changed their mind",
     reasonRequired: "Enter a reason for the cancellation.",
     cancelledToast: "Order cancelled. The stock reservation has been released.",
     refundOnCancel: "Refund {amount} the customer paid",
@@ -63,6 +63,7 @@ const STRINGS = {
     province: "Governorate",
     postalCode: "Postal code",
     addressLine: "Address",
+    addressIncomplete: "An address needs its country, its city and the address itself.",
     internalNotes: "Internal notes",
     cancel: "Cancel",
     saving: "Saving…",
@@ -88,7 +89,7 @@ const STRINGS = {
     reason_duplicate: "طلب مكرر",
     reason_stock: "المنتج غير متوفر",
     reason_other: "سبب آخر",
-    reasonPlaceholder: "العميل غيّر رأيه",
+    reasonPlaceholder: "مثلًا: العميل غيّر رأيه",
     reasonRequired: "أدخل سبب الإلغاء.",
     cancelledToast: "تم إلغاء الطلب وتحرير حجز المخزون.",
     refundOnCancel: "رد {amount} دفعها العميل",
@@ -106,6 +107,7 @@ const STRINGS = {
     province: "المحافظة",
     postalCode: "الرمز البريدي",
     addressLine: "العنوان",
+    addressIncomplete: "العنوان يحتاج الدولة والمدينة ونص العنوان.",
     internalNotes: "ملاحظات داخلية",
     cancel: "إلغاء",
     saving: "جارٍ الحفظ…",
@@ -116,9 +118,20 @@ const STRINGS = {
 interface Props {
   order: Order;
   onChanged: () => void;
+  /** The other work on the order, beside editing its address. */
+  children?: ReactNode;
+  /** What is printed, copied or filed, beside the waybill. */
+  papers?: ReactNode;
 }
 
-export function OrderActions({ order, onChanged }: Props) {
+/** Still cancellable from the order's own "Cancel order": not cancelled, and not with the courier yet. */
+export const canCancelOrder = (order: Order) => !order.cancelledAt && !SHIPPED_STATES.includes(order.fulfillmentState);
+
+/**
+ * The order's buttons in one row, by what they are for: work on the order,
+ * then its papers, then cancelling at the far end, away from the rest.
+ */
+export function OrderActions({ order, onChanged, children, papers }: Props) {
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const t = useT(STRINGS);
@@ -138,7 +151,7 @@ export function OrderActions({ order, onChanged }: Props) {
 
   const isCancelled = Boolean(order.cancelledAt);
   const isShipped = SHIPPED_STATES.includes(order.fulfillmentState);
-  const canCancel = !isCancelled && !isShipped;
+  const canCancel = canCancelOrder(order);
   // A locked order's details come hidden: no form that would write "••••" over them.
   const canEdit = !isCancelled && !isShipped && !isLockedOrder(order);
   // The backend cancels 'created' and 'failed' courier deliveries at the
@@ -225,14 +238,16 @@ export function OrderActions({ order, onChanged }: Props) {
           {t.editAddress}
         </Button>
       )}
+      {children}
       <Button variant="outline" size="sm" className="min-h-11" onClick={downloadWaybill} disabled={waybillBusy}>
         {waybillBusy ? t.preparing : t.downloadWaybill}
       </Button>
+      {papers}
       {canCancel && (
         <Button
           variant="danger"
           size="sm"
-          className="min-h-11"
+          className="min-h-11 sm:ms-auto"
           onClick={() => {
             setReason("");
             setCancelling(true);
@@ -346,6 +361,16 @@ function EditOrderForm({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    // A half address used to be left out while the page said "Order updated".
+    const needed = { country, city, addressLine };
+    const missing = (Object.keys(needed) as Array<keyof typeof needed>).filter((key) => !needed[key].trim());
+    const written = [city, province, addressLine, postalCode].some((part) => part.trim() !== "");
+    const had = Boolean(order.shippingAddressSnapshot?.addressLine);
+    if (missing.length > 0 && (written || had)) {
+      setFormError(null);
+      setFieldErrors(Object.fromEntries(missing.map((key) => [`shippingAddress.${key}`, t.addressIncomplete])));
+      return;
+    }
     setSaving(true);
     setFormError(null);
     setFieldErrors({});
