@@ -10,7 +10,7 @@ import {
 } from "@/lib/features";
 
 /**
- * What the help assistant (HelpChat.tsx) knows: the merchant's common
+ * What the help assistant (HelpPanel.tsx) knows: the merchant's common
  * questions, each answered with the steps, a picture of the page with the
  * button to press marked (public/help/<locale>/<shot>.webp), and the page
  * itself. It is written here, not asked of an AI: every answer is one we
