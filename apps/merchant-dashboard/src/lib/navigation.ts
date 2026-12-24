@@ -1,6 +1,7 @@
 import { IconAnnounce, IconAward, IconBag, IconBarChart3, IconBlog, IconCalculator, IconCard, IconCart, IconCash, IconCircleDollarSign, IconClick, IconClipboard, IconConfirm, IconCourier, IconCustomers, IconDiscounts, IconDownload, IconEmail, IconFindProduct, IconFootprints, IconFunnels, IconGift, IconGiftCards, IconGraduationCap, IconHistory, IconHome, IconLayout, IconLineChart, IconMedia, IconPackage, IconPiggyBank, IconProtection, IconQuestions, IconRealtime, IconReturns, IconReviews, IconRobot, IconRuler, IconScale, IconServices, IconSettings, IconSparkle, IconStock, IconStore, IconSupport, IconSwap, IconTarget, IconTip, IconWallet, IconWarehouse, type IconComponent } from "@/components/icons";
 import type { Permission, PlanFeatureKey } from "@store-builder/api-client";
 import type { Messages } from "@/i18n/LocaleContext";
+import type { TileTone } from "@/components/IconTile";
 import { IconWhatsApp } from "@/components/brandIcons";
 import { hasAnyPermission } from "@/lib/permissions";
 import {
@@ -105,6 +106,8 @@ export interface NavItem {
   key: NavKey;
   to: string;
   icon: IconComponent;
+  /** The icon's colour in the menu, by what the pages are about (IconTile has the list). Left out, the muted ink. */
+  tone?: TileTone;
   /**
    * The permissions the page's own API asks for (its route's requirePermission,
    * or one of a requireAnyPermission list, in the backend): the entry shows
@@ -161,19 +164,19 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "main",
     labelKey: null,
-    items: [{ key: "overview", to: "/", icon: IconHome }],
+    items: [{ key: "overview", to: "/", icon: IconHome, tone: "blue" }],
   },
   {
     id: "store",
     labelKey: "store",
     items: [
-      { key: "website", to: "/website", icon: IconLayout, requires: ["website.edit"] },
+      { key: "website", to: "/website", icon: IconLayout, tone: "cyan", requires: ["website.edit"] },
       // How the store groups its products: part of how it looks, so beside its editor. Its address stays under /catalog.
       { key: "collections", to: "/catalog/collections", under: "/website", icon: IconStock, requires: ["products.manage"] },
       // The store blog only while the feature is switched on (lib/features).
       ...(BLOG_ENABLED ? [{ key: "blog" as const, to: "/blog", under: "/website", icon: IconBlog, requires: ["website.edit"] as Permission[] }] : []),
-      { key: "funnels", to: "/funnels", icon: IconFunnels, requires: ["funnels.manage"] },
-      { key: "catalog", to: "/catalog", icon: IconPackage, requires: ["products.view"] },
+      { key: "funnels", to: "/funnels", icon: IconFunnels, tone: "green", requires: ["funnels.manage"] },
+      { key: "catalog", to: "/catalog", icon: IconPackage, tone: "teal", requires: ["products.view"] },
       { key: "reviews", to: "/reviews", under: "/catalog", icon: IconReviews, badge: "reviews", requires: ["products.manage"], plan: "reviews" },
       // Shoppers' questions only while the feature is switched on (lib/features).
       ...(PRODUCT_QUESTIONS_ENABLED ? [{ key: "productQuestions" as const, to: "/questions", under: "/catalog", icon: IconQuestions, requires: ["products.view"] as Permission[] }] : []),
@@ -190,7 +193,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "courses", to: "/courses", under: "/catalog", icon: IconGraduationCap, requires: ["products.view"] },
       { key: "media", to: "/media", under: "/catalog", icon: IconMedia, requires: ["products.manage"] },
       { key: "shoppableImages", to: "/shoppable-images", under: "/catalog", icon: IconClick, requires: ["products.view"] },
-      { key: "offers", to: "/offers", icon: IconGift, requires: ["products.view"] },
+      { key: "offers", to: "/offers", icon: IconGift, tone: "pink", requires: ["products.view"] },
       { key: "discounts", to: "/discounts", under: "/offers", icon: IconDiscounts, requires: ["discounts.manage"] },
       // Gift cards only while the feature is switched on (lib/features).
       ...(GIFT_CARDS_ENABLED ? [{ key: "giftCards" as const, to: "/gift-cards", under: "/offers", icon: IconGiftCards, requires: ["discounts.manage"] as Permission[] }] : []),
@@ -200,7 +203,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "sales",
     labelKey: "sales",
     items: [
-      { key: "orders", to: "/orders", icon: IconBag, badge: "toShip", requires: ["orders.view"] },
+      { key: "orders", to: "/orders", icon: IconBag, tone: "orange", badge: "toShip", requires: ["orders.view"] },
       { key: "confirmationQueue", to: "/confirmation-queue", under: "/orders", icon: IconConfirm, badge: "toConfirm", requires: ["orders.confirm", "orders.manage"] },
       { key: "abandonedCarts", to: "/abandoned-carts", under: "/orders", icon: IconCart, requires: ["orders.view"] },
       { key: "returns", to: "/returns", under: "/orders", icon: IconReturns, requires: ["orders.view"] },
@@ -210,7 +213,7 @@ export const NAV_GROUPS: NavGroup[] = [
       ...(POS_ENABLED ? [{ key: "pos" as const, to: "/pos", under: "/orders", icon: IconCalculator, requires: ["orders.manage"] as Permission[] }] : []),
       { key: "fraud", to: "/fraud", under: "/orders", icon: IconProtection },
       { key: "settlements", to: "/settlements", under: "/orders", icon: IconCash, requires: ["financial_reports.view"] },
-      { key: "customers", to: "/customers", icon: IconCustomers, requires: ["customers.view"] },
+      { key: "customers", to: "/customers", icon: IconCustomers, tone: "cyan", requires: ["customers.view"] },
       { key: "inbox", to: "/inbox", under: "/customers", icon: IconWhatsApp, badge: "unread", requires: ["orders.confirm"] },
       // Points, levels, invites and store credit: one tab, only while one of them is switched on (lib/features).
       ...(REWARDS_HOME ? [{ key: "loyalty" as const, to: REWARDS_HOME, under: "/customers", icon: IconAward, requires: ["customers.view"] as Permission[] }] : []),
@@ -220,7 +223,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "growth",
     labelKey: "growth",
     items: [
-      { key: "marketing", to: "/marketing", icon: IconAnnounce, requires: ["workspace.manage"] },
+      { key: "marketing", to: "/marketing", icon: IconAnnounce, tone: "amber", requires: ["workspace.manage"] },
       // Email campaigns only while the feature is switched on (lib/features); hidden while the plan lacks them.
       ...(EMAIL_CAMPAIGNS_ENABLED
         ? [{ key: "emailCampaigns" as const, to: "/marketing/email-campaigns", under: "/marketing", icon: IconEmail, requires: ["discounts.manage"] as Permission[], plan: "email_campaigns" as const }]
@@ -228,7 +231,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "automations", to: "/automations", under: "/marketing", icon: IconRobot, requires: ["automations.manage"] },
       // AI studio only while the AI features are switched on (lib/features).
       ...(AI_ENABLED ? [{ key: "ai" as const, to: "/ai", under: "/marketing", icon: IconSparkle, requires: ["products.manage", "website.edit", "funnels.manage", "orders.confirm"] as Permission[] }] : []),
-      { key: "analytics", to: "/analytics", icon: IconBarChart3, requires: ["analytics.view"] },
+      { key: "analytics", to: "/analytics", icon: IconBarChart3, tone: "violet", requires: ["analytics.view"] },
       // The orders and products reports only while switched on (lib/features).
       ...(ORDER_PRODUCT_REPORTS_ENABLED
         ? [
@@ -257,7 +260,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "shipping", to: "/shipping", under: "/settings", icon: IconCourier, requires: ["shipping.manage", "tax.manage"] },
       { key: "subscription", to: "/subscription", under: "/settings", icon: IconCard, requires: ["billing.manage"] },
       { key: "activity", to: "/activity", under: "/settings", icon: IconHistory, requires: ["audit_log.view"] },
-      { key: "support", to: "/support", icon: IconSupport, requires: ["workspace.manage"] },
+      { key: "support", to: "/support", icon: IconSupport, tone: "green", requires: ["workspace.manage"] },
       { key: "services", to: "/services", under: "/support", icon: IconServices },
       { key: "suggestions", to: "/suggestions", under: "/support", icon: IconTip },
     ],

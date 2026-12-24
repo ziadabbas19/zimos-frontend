@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconArrowDown, IconArrowUp, IconCaretDown, IconDelete, IconLock, IconPlus } from "@/components/icons";
+import { IconArrowDown, IconArrowUp, IconCaretDown, IconDelete, IconField, IconLock, IconPlus, IconSliders } from "@/components/icons";
 import { Badge, Button, Input, cn } from "@store-builder/ui";
 import {
   CHECKOUT_FORM_CUSTOM_KEYS,
@@ -192,7 +192,7 @@ export function CheckoutFormTab() {
       <div className="space-y-5">
         <ReadOnlyNotice editable={editable} />
 
-        <Section title={t.fieldsTitle} description={t.fieldsDescription} searchAnchor="checkout-fields">
+        <Section title={t.fieldsTitle} icon={IconField} tone="blue" description={t.fieldsDescription} searchAnchor="checkout-fields">
           <ul className="divide-y divide-line">
             {draft.fields.map((f, index) => {
               const fixed = CHECKOUT_FORM_LOCKED_KEYS.includes(f.key);
@@ -366,7 +366,7 @@ export function CheckoutFormTab() {
           )}
         </Section>
 
-        <Section title={t.optionsTitle}>
+        <Section title={t.optionsTitle} icon={IconSliders} tone="violet">
           <div className="space-y-4">
             <Field label={t.layout}>
               {({ id }) => (

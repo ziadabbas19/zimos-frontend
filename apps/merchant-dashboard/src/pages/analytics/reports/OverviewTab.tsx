@@ -5,6 +5,7 @@ import { ComparisonLineChart } from "@/components/charts";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
 import { Section } from "@/components/Section";
+import { IconAnnounce, IconClock, IconCustomers, IconDevices, IconFilter, IconLineChart, IconLostOrders, IconReceipt, IconWallet } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
 import { formatMinorMoney } from "@/lib/format";
@@ -220,7 +221,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
         <div className="space-y-5">
           <KpiGrid cells={view.cells} selected={metric} onSelect={(key) => setMetric(key as ChartMetric)} />
 
-          <Section title={t.overTime.replace("{metric}", t[metric])}>
+          <Section title={t.overTime.replace("{metric}", t[metric])} icon={IconLineChart} tone="blue">
             <ComparisonLineChart
               points={view.points}
               format={(value) => view.display(metric, value)}
@@ -239,7 +240,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
           </Section>
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <Section title={t.breakdown} description={t.breakdownHint}>
+            <Section title={t.breakdown} icon={IconReceipt} tone="green" description={t.breakdownHint}>
               <dl className="divide-y divide-line text-sm">
                 {(
                   [
@@ -268,7 +269,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
               </dl>
             </Section>
 
-            <Section title={t.funnel} description={t.funnelHint}>
+            <Section title={t.funnel} icon={IconFilter} tone="violet" description={t.funnelHint}>
               <FunnelChart
                 steps={data.funnel}
                 keptLabel={t.kept}
@@ -283,7 +284,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
             </Section>
           </div>
 
-          <Section title={t.channels} description={t.channelsHint} flush>
+          <Section title={t.channels} icon={IconAnnounce} tone="amber" description={t.channelsHint} flush>
             <DataTable
               phoneCards={false}
               columns={channelColumns}
@@ -295,7 +296,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
           </Section>
 
           <div className="grid gap-5 lg:grid-cols-3">
-            <Section title={t.devices}>
+            <Section title={t.devices} icon={IconDevices} tone="cyan">
               <SplitBar
                 parts={data.devices.map((row, i) => ({
                   label: label(row.device),
@@ -305,7 +306,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
                 }))}
               />
             </Section>
-            <Section title={t.payments}>
+            <Section title={t.payments} icon={IconWallet} tone="green">
               <SplitBar
                 parts={data.paymentMethods.map((row, i) => ({
                   label: label(row.method),
@@ -315,7 +316,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
                 }))}
               />
             </Section>
-            <Section title={t.customers}>
+            <Section title={t.customers} icon={IconCustomers} tone="cyan">
               <SplitBar
                 parts={[
                   {
@@ -336,11 +337,11 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
           </div>
 
           <div className="grid gap-5 lg:grid-cols-3">
-            <Section title={t.heatmap} description={t.heatmapHint} className="lg:col-span-2">
+            <Section title={t.heatmap} icon={IconClock} tone="amber" description={t.heatmapHint} className="lg:col-span-2">
               <OrdersHeatmap cells={data.heatmap} dayLabels={t.days.split(",")} summary={t.heatmap} />
             </Section>
             <Section
-              title={t.lost}
+              title={t.lost} icon={IconLostOrders} tone="red"
               description={t.lostHint}
               actions={
                 <Link to="/abandoned-carts" className="text-sm font-medium text-primary hover:underline">

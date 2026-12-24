@@ -19,7 +19,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
-import { IconDelete, IconPlus } from "@/components/icons";
+import { IconClock, IconDelete, IconEye, IconLightning, IconPlus, IconSliders, IconVerified } from "@/components/icons";
 import { DataState } from "@/components/DataState";
 import { Field } from "@/components/Field";
 import { Section } from "@/components/Section";
@@ -233,7 +233,7 @@ function CartTabForm({ loaded }: { loaded: CartSheetStaffView }) {
   return (
     <div className="space-y-5">
       <ReadOnlyNotice editable={editable} />
-      <Section title={t.whenTitle} description={t.whenHint}>
+      <Section title={t.whenTitle} icon={IconClock} tone="amber" description={t.whenHint}>
         <div className="divide-y divide-line">
           <ToggleRow label={t.addToCart} hint={t.addToCartHint} checked={draft.openOn.addToCart} disabled={locked || off} onChange={(v) => setOpenOn("addToCart", v)} />
           <ToggleRow label={t.cartIcon} hint={t.cartIconHint} checked={draft.openOn.cartIcon} disabled={locked || off} onChange={(v) => setOpenOn("cartIcon", v)} />
@@ -242,7 +242,7 @@ function CartTabForm({ loaded }: { loaded: CartSheetStaffView }) {
         </div>
       </Section>
 
-      <Section title={t.howTitle}>
+      <Section title={t.howTitle} icon={IconSliders} tone="blue">
         <fieldset disabled={locked || off} className="grid gap-2 sm:grid-cols-2">
           <legend className="sr-only">{t.howTitle}</legend>
           {PRESENTATIONS.map((p) => (
@@ -271,7 +271,7 @@ function CartTabForm({ loaded }: { loaded: CartSheetStaffView }) {
         </fieldset>
       </Section>
 
-      <Section title={t.speedTitle} description={t.speedHint}>
+      <Section title={t.speedTitle} icon={IconLightning} tone="amber" description={t.speedHint}>
         <Segmented
           value={draft.speed}
           onChange={(speed) => !locked && !off && setDraft((prev) => ({ ...prev, speed }))}
@@ -280,7 +280,7 @@ function CartTabForm({ loaded }: { loaded: CartSheetStaffView }) {
         />
       </Section>
 
-      <Section title={t.trustTitle} description={t.trustHint}>
+      <Section title={t.trustTitle} icon={IconVerified} tone="green" description={t.trustHint}>
         <div className="space-y-3">
           {fromRewards && <p className="rounded-[0.5rem] bg-paper px-3 py-2 text-xs text-ink-soft">{t.trustMoved}</p>}
           <ol className="space-y-3">
@@ -371,7 +371,7 @@ export function CartSheetPreview({ settings, trust = [] }: { settings: Omit<Cart
   const opens = (["addToCart", "cartIcon", "quickOrder"] as const).filter((key) => settings.openOn[key]);
   return (
     <Section
-      title={t.preview}
+      title={t.preview} icon={IconEye} tone="violet"
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Segmented value={lang} onChange={setLang} label={t.previewLanguage} size="sm" options={[{ value: "ar", label: "العربية" }, { value: "en", label: "English" }]} />

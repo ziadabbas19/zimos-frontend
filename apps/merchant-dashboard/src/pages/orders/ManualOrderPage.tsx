@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { IconDelete } from "@/components/icons";
+import { IconAccount, IconDelete, IconPlace, IconProducts, IconReceipt, IconWallet } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import {
   ordersCustomerByPhone,
@@ -361,7 +361,7 @@ export function ManualOrderPage() {
       <DataState loading={products.loading} error={products.error} onRetry={() => products.refresh()}>
         <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="space-y-6">
-            <Section title={t.customer}>
+            <Section title={t.customer} icon={IconAccount} tone="cyan">
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField
                   label={t.phone}
@@ -403,7 +403,7 @@ export function ManualOrderPage() {
               )}
             </Section>
 
-            <Section title={t.address}>
+            <Section title={t.address} icon={IconPlace} tone="red">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={t.governorate}>
                   {({ id }) => (
@@ -438,7 +438,7 @@ export function ManualOrderPage() {
               />
             </Section>
 
-            <Section title={t.items}>
+            <Section title={t.items} icon={IconProducts} tone="teal">
               {(products.data ?? []).length === 0 ? (
                 <p className="text-sm text-ink-soft">{t.noProducts}</p>
               ) : (
@@ -538,7 +538,7 @@ export function ManualOrderPage() {
               )}
             </Section>
 
-            <Section title={t.payment}>
+            <Section title={t.payment} icon={IconWallet} tone="green">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={t.paymentMethod}>
                   {({ id }) => (
@@ -566,7 +566,7 @@ export function ManualOrderPage() {
           </div>
 
           <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-            <Section title={t.summary}>
+            <Section title={t.summary} icon={IconReceipt} tone="orange">
               <div className="space-y-4">
                 <TextField
                   label={t.coupon}

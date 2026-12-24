@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { IconDelete } from "@/components/icons";
+import { IconDelete, IconNote } from "@/components/icons";
 import { Button, ZLoader } from "@store-builder/ui";
 import { ordersAddNote, ordersDeleteNote, ordersListNotes, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -96,7 +96,7 @@ export function OrderNotesCard({ order, onChanged }: { order: Order; onChanged: 
   }
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconNote} tone="amber" description={t.description}>
       <form onSubmit={submit} className="space-y-2">
         <label className="sr-only" htmlFor={`note-${order.id}`}>
           {t.label}

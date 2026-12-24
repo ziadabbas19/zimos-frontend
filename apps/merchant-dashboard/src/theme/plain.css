@@ -1,14 +1,13 @@
 /* ------------------------------------------------------------------ *
  * The plain look (VITE_PLAIN_LOOK_ENABLED; main.tsx puts `data-plain` on
- * <html>). The glass stays, but nothing is coloured or lifted: the page lies
- * on white, a card is its plain fill with a grey hairline, and no card casts
- * a shadow. Merchants read the pools of colour and the soft shades as noise
- * around their numbers.
+ * <html>). The page lies on plain white, without the pools of colour:
+ * merchants read them as noise around their numbers. The cards keep the clear
+ * glass of liquid-glass.css, which shows by its edge, its light and its shade
+ * and needs no colour behind it.
  *
  * Only variables the glass layers already read are set here, after them
  * (main.tsx imports this file last), so turning the switch off is the glass
- * exactly as before. Floating things — menus, dialogs, the main button —
- * keep their shadow: they sit over the page, not on it.
+ * exactly as before.
  * ------------------------------------------------------------------ */
 :root[data-plain] {
   /* The ground: white, without the five pools or the glow colours a merchant
@@ -22,22 +21,18 @@
   --lg-panel: transparent;
   /* With glass off (Settings, or the device's own preference) the ground is this. */
   --page-ground: var(--color-paper-raised);
-
-  /* A card is one colour: no tint drifting to its corner, a grey edge, a grey table head. */
-  --lg-sheen: none;
-  --lg-edge: var(--color-line);
-  --lg-thead: var(--color-paper-sunken);
-  --lg-hairline: var(--color-line);
-  --lg-row-lit: var(--color-paper-sunken);
-
-  /* No shade under cards. An empty shadow and not `none`: both sit inside longer lists. */
-  --shadow-card: 0 0 #0000;
-  --shadow-raised: 0 0 #0000;
 }
-/* The glass names both shadows again on the app's own frame (liquid-glass.css), so they are emptied there too. */
-:root[data-plain] .glass-app {
-  --shadow-card: 0 0 #0000;
-  --shadow-raised: 0 0 #0000;
+/* The page scrolls under the top bar, which stands a little off the edge of the
+   window: the strip over the bar is the ground, so no half row shows in it. */
+@media (min-width: 48rem) {
+  :root[data-plain] .zimos-toolbar::before {
+    content: "";
+    position: absolute;
+    inset-inline: -0.875rem;
+    bottom: calc(100% + 1px);
+    height: 0.875rem;
+    background-color: var(--lg-bg-base);
+  }
 }
 
 /* One look for "this one is chosen": the segmented control wears the soft brand fill
@@ -69,10 +64,5 @@
 /* The Dark look keeps its own ground, flat as well. */
 :root[data-plain].dark {
   --lg-bg-base: var(--lg-tone-base, #070a16);
-  --lg-sheen: none;
-}
-
-/* The shared Card draws Tailwind's smallest shadow of its own. */
-:root[data-plain] main [data-slot="card"] {
-  --tw-shadow: 0 0 #0000;
+  --lg-panel: transparent;
 }

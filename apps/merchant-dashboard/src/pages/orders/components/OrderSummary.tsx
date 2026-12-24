@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Card, CardContent } from "@store-builder/ui";
 import { menuOptionsLabel, type Order, type OrderItem, type ShippingRule } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
+import { ToneIcon } from "@/components/IconTile";
 import { formatMoney, formatOptions } from "@/lib/format";
 import { providerName } from "@/lib/providers";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -12,6 +13,7 @@ import { ShippingOptionNote } from "./ShippingOptionNote";
 import { PreorderLineNote } from "./PreorderLineNote";
 import { PREORDERS_ENABLED } from "@/lib/features";
 import { HiddenValue, LockedOrderNotice, isHidden, isLockedOrder } from "@/components/OrdersLock";
+import { IconProducts } from "@/components/icons";
 import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
@@ -216,7 +218,10 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
       {/* Items — every field is the snapshot taken at purchase, not live catalog data. */}
       <Card>
         <CardContent className="pt-6">
-          <h2 className="mb-3 font-display text-base font-semibold text-ink">{t.items}</h2>
+          <h2 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-ink">
+            <ToneIcon icon={IconProducts} tone="teal" />
+            {t.items}
+          </h2>
           <div className="overflow-x-auto">
             <table data-phone="cards" className="w-full min-w-[480px] text-sm">
               <thead>

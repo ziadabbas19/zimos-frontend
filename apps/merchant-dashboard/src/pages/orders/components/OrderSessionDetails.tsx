@@ -6,6 +6,7 @@ import { formatDateTime, humanize } from "@/lib/format";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
+import { IconFootprints } from "@/components/icons";
 import { useOrderLabels } from "../orderLabels";
 
 const STRINGS = {
@@ -180,7 +181,7 @@ export function OrderSessionCard({ details }: { details: OrderSessionDetails | n
   const sequence = c && c.orderSequence !== null ? (c.orderSequence === 1 ? t.firstOrder : fmt(t.orderSequence, { n: c.orderSequence })) : null;
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconFootprints} tone="cyan" description={t.description}>
       <div className="space-y-4">
         <dl className="space-y-1 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:space-y-0">
           <Fact label={t.customerOrders} value={sequence && c ? `${sequence} · ${fmt(t.inAll, { n: c.totalOrders })}` : null} />

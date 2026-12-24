@@ -13,6 +13,7 @@ import { DataState } from "@/components/DataState";
 import { Section } from "@/components/Section";
 import { Field, TextField } from "@/components/Field";
 import { Textarea } from "@/components/Textarea";
+import { IconInfo } from "@/components/icons";
 import { ReadOnlyNotice, SettingsFormFooter, ToggleRow } from "./SettingsFormFooter";
 import { useSettingsEditor } from "./useSettingsEditor";
 
@@ -71,7 +72,7 @@ export function StoreInfoTab() {
       <div className="space-y-5">
         <ReadOnlyNotice editable={editable} />
 
-        <Section title={t.title} description={t.description} searchAnchor="store-contact">
+        <Section title={t.title} icon={IconInfo} tone="blue" description={t.description} searchAnchor="store-contact">
           <div className="space-y-4">
             <ToggleRow
               label={t.enabled}

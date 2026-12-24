@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconRefresh } from "@/components/icons";
+import { IconRefresh, IconWallet } from "@/components/icons";
 import { RefundLinesPicker } from "./FulfillAndRefundLines";
 import { Alert, Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import type { Order, Payment, PaymentTimeline, Refund } from "@store-builder/api-client";
@@ -24,6 +24,7 @@ import { providerName } from "@/lib/providers";
 import { Modal } from "@/components/Modal";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Field } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
 import { useOrderLabels } from "../orderLabels";
@@ -224,7 +225,10 @@ export function PaymentsSection({ order, onChanged }: { order: Order; onChanged:
     <Card>
       <CardContent className="space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+          <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+            <ToneIcon icon={IconWallet} tone="green" />
+            {t.title}
+          </h2>
           <div className="flex flex-wrap gap-2">
             {hasGateway && (
               <IconButton icon={IconRefresh} label={syncing ? t.syncing : t.sync} busy={syncing} variant="outline" disabled={syncing} onClick={sync} />

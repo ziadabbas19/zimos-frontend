@@ -15,10 +15,11 @@ describe("Language and look in the plain look", () => {
     expect(screen.getByRole("radio", { name: "Dark" })).toBeInTheDocument();
   });
 
-  it("flattens the cards with empty shadows, never `none`, which would drop the whole list they sit in", () => {
+  it("keeps the glass on the cards and takes only the colour behind them", () => {
     const css = readFileSync(join(__dirname, "../../theme/plain.css"), "utf8");
-    expect(css).toMatch(/--shadow-card: 0 0 #0000;/);
-    expect(css).toMatch(/--shadow-raised: 0 0 #0000;/);
+    for (const pool of ["brand", "violet", "pink", "peach", "sky"]) expect(css).toMatch(new RegExp(`--lg-bg-${pool}: transparent;`));
+    expect(css).not.toMatch(/--lg-(sheen|edge|rim|fill):/);
+    // An empty shadow is `0 0 #0000`: `none` would drop the whole list it sits in.
     expect(css).not.toMatch(/--shadow-[a-z]+: none/);
   });
 });

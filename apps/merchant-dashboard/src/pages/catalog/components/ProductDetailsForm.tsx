@@ -20,11 +20,13 @@ import { AiDescriptionButton } from "./AiDescriptionButton";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Field, TextField } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { MoneyInput } from "@/components/MoneyInput";
 import { WeightInput } from "@/components/WeightInput";
 import { kgInputToGrams } from "@/lib/weight";
 import { Textarea } from "@/components/Textarea";
 import { Select } from "@/components/Select";
+import { IconProduct, IconTag } from "@/components/icons";
 import { useCatalogLabels } from "../catalogLabels";
 import { ProductImagesSection } from "./ProductImagesSection";
 
@@ -390,7 +392,10 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
       <Card>
         <CardContent className="pt-6">
           <div className="space-y-4">
-            <h2 className="font-display text-base font-semibold text-ink">{t.basics}</h2>
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+              <ToneIcon icon={IconProduct} tone="teal" />
+              {t.basics}
+            </h2>
             {product?.status === "draft" && (
               <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-[0.5rem] bg-accent-soft px-4 py-3 text-sm text-ink">
                 <span className="min-w-0 flex-1 basis-48">{t.draftNote}</span>
@@ -437,7 +442,10 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
             <div className="space-y-4">
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h2 className="font-display text-base font-semibold text-ink">{t.pricing}</h2>
+                  <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+                    <ToneIcon icon={IconTag} tone="green" />
+                    {t.pricing}
+                  </h2>
                   <HelpMark>{t.pricingHint}</HelpMark>
                 </div>
               </div>

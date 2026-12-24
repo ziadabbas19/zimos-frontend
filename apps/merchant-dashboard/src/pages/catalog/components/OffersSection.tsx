@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconDelete, IconEdit } from "@/components/icons";
+import { IconDelete, IconEdit, IconOffers } from "@/components/icons";
 import { Button, Card, CardContent } from "@store-builder/ui";
 import type { Offer, Variant } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
@@ -10,6 +10,7 @@ import { formatMoney, variantLabel } from "@/lib/format";
 import { useToast } from "@/components/Toast";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ToneIcon } from "@/components/IconTile";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -101,7 +102,10 @@ export function OffersSection({ productId, offers, variants, onChanged }: Props)
         <div className="mb-4 flex items-center justify-between">
           <div>
             <div className="flex items-center gap-1.5">
-              <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+                <ToneIcon icon={IconOffers} tone="pink" />
+                {t.title}
+              </h2>
               <HelpMark>{t.description}</HelpMark>
             </div>
           </div>

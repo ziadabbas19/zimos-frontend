@@ -8,6 +8,8 @@ import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";
 import { NavBadge } from "@/components/shell/NavBadge";
 import { SidebarAccount } from "@/components/shell/SidebarAccount";
 import { StoreSwitcher } from "@/components/shell/StoreSwitcher";
+// The menu is on every page, most of them without a tile: it brings the colours itself.
+import "@/components/iconTile.css";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import {
@@ -55,9 +57,9 @@ export function visibleNavItems(
 }
 
 const ROW =
-  "group/row relative flex items-center gap-2.5 rounded-[0.6875rem] text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
-/** Side menu: 36px with a mouse, 44px under a finger. Folded to a rail (`data-rail` on the menu) only the icon is drawn. */
-const ROW_RAIL = "zimos-menu-row h-9 px-3 pointer-coarse:h-11 group-data-rail/menu:justify-center group-data-rail/menu:px-0";
+  "group/row relative flex items-center gap-[11px] rounded-[0.6875rem] text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
+/** Side menu: 38px with a mouse, 44px under a finger. Folded to a rail (`data-rail` on the menu) only the icon is drawn. */
+const ROW_RAIL = "zimos-menu-row h-9.5 px-3 pointer-coarse:h-11 group-data-rail/menu:justify-center group-data-rail/menu:px-0";
 /** Phone menu: a 48px tile; a long Arabic label takes a second line instead of being cut. */
 const ROW_SHEET = "zimos-menu-tile min-h-12 py-1.5 ps-3.5 pe-3";
 
@@ -94,9 +96,10 @@ export function NavRow({ item, label, counts, badges = item.badge ? [item.badge]
   const body = (
     <>
       <Icon
-        // The current row's glyph is drawn heavier, the way a filled one reads.
+        // The current row's glyph is drawn heavier, the way a filled one reads; the others keep the colour of what they open.
         strokeWidth={current ? 2.25 : 1.75}
-        className={cn("shrink-0", sheet ? "size-5" : "size-[18px]", !current && "text-ink-soft group-hover/row:text-ink")}
+        data-tone={current ? undefined : item.tone}
+        className={cn("shrink-0", sheet ? "size-5" : "size-[18px]", !current && (item.tone ? "icon-tone" : "text-ink-soft group-hover/row:text-ink"))}
         aria-hidden
       />
       <span className={cn("min-w-0 flex-1", sheet ? "line-clamp-2 leading-tight" : "truncate group-data-rail/menu:sr-only")}>{label}</span>

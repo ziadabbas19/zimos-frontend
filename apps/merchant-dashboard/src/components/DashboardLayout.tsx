@@ -49,8 +49,9 @@ const SIDE_MENU_ID = "zimos-side-menu";
 const RAIL_KEY = "zimos.menu.rail";
 
 /**
- * The dashboard's frame, three glass panes over the backdrop (`.glass-app`;
- * the material is in theme/liquid-glass.css and theme/glass/menu.css):
+ * The dashboard's frame, glass panes over the backdrop (`.glass-app`; the
+ * material is in theme/liquid-glass.css and theme/glass/menu.css). From `md` up
+ * the menu and the toolbar stand off the window's edges, like the page's cards:
  *
  *   - the side menu (components/shell/SidebarNav.tsx), from `md` up;
  *   - the toolbar: fold the side menu, where you are, then only what is used
@@ -148,13 +149,13 @@ export function DashboardLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="glass-app flex min-h-screen" data-focus={focus ? "on" : undefined}>
+    <div className="glass-app zimos-frame flex min-h-screen md:gap-3.5 md:p-3.5" data-focus={focus ? "on" : undefined}>
       <KeyboardShortcuts />
       <aside
         id={SIDE_MENU_ID}
         data-slot="side-menu"
         data-rail={rail ? "" : undefined}
-        className="group/menu zimos-glass glass-nav zimos-menu sticky top-0 hidden h-dvh w-[248px] shrink-0 data-rail:w-16 md:flex md:flex-col"
+        className="group/menu zimos-glass glass-nav zimos-floating zimos-menu sticky top-3.5 hidden h-[calc(100dvh-1.75rem)] w-[248px] shrink-0 rounded-3xl data-rail:w-16 md:flex md:flex-col"
       >
         <SidebarNav shortcuts={<SidebarShortcuts />} />
       </aside>
@@ -167,7 +168,7 @@ export function DashboardLayout() {
         <header
           data-slot="toolbar"
           aria-label={t.toolbar}
-          className="zimos-glass glass-nav glass-topbar zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-2 ps-4 pe-1.5 md:h-15 md:gap-3 md:px-6"
+          className="zimos-glass glass-nav glass-topbar zimos-floating zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-2 ps-4 pe-1.5 md:top-3.5 md:h-15 md:gap-3 md:rounded-[1.25rem] md:px-3"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {/* Phones open the menu from "More" in the dock; one way in, not two. */}

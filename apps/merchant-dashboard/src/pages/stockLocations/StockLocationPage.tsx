@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Alert } from "@store-builder/ui";
 import { stockLocationSetQuantity, stockLocationStock, stockLocationsList, type StockLocationLine } from "@store-builder/api-client";
-import { IconBoxes } from "@/components/icons";
+import { IconBoxes, IconPackagePlus } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -97,7 +97,7 @@ export function StockLocationPage() {
             </Alert>
           )}
 
-          <Section title={t.locationStock} detail={location ? unitsText(location.units) : undefined} flush>
+          <Section title={t.locationStock} icon={IconBoxes} tone="teal" detail={location ? unitsText(location.units) : undefined} flush>
             <div className="p-4 pb-2">
               <ListToolbar search={{ value: draft, onChange: setDraft, placeholder: t.searchStock, label: t.searchStock }} />
             </div>
@@ -142,7 +142,7 @@ export function StockLocationPage() {
           </Section>
 
           {editable && (
-            <Section title={t.placeUnits} description={t.placeHint}>
+            <Section title={t.placeUnits} icon={IconPackagePlus} tone="green" description={t.placeHint}>
               <ListToolbar search={{ value: placeDraft, onChange: setPlaceDraft, placeholder: t.searchStock, label: t.placeUnits }} />
               {toPlace.length > 0 && (
                 <ul className="mt-3 divide-y divide-line">

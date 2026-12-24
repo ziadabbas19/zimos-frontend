@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { IconClose, IconDelete, IconEdit, IconEnter, IconExternal, IconFileUp, IconPlus, IconSearch } from "@/components/icons";
+import { IconClose, IconDelete, IconEdit, IconEnter, IconExternal, IconFileUp, IconLink, IconPlus, IconSearch } from "@/components/icons";
 import { Button, Input } from "@store-builder/ui";
 import { urlRedirectDelete, urlRedirectsList, type UrlRedirect, type UrlRedirectSource } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -211,7 +211,7 @@ export function RedirectsTab() {
     <DataState loading={list.loading && !ready} error={list.items.length === 0 ? list.error : null} onRetry={list.reload} skeleton="table">
       <div className={STACK}>
         <Section
-          title={t.title}
+          title={t.title} icon={IconLink} tone="violet"
           description={t.description}
           actions={
             nothingYet ? undefined : (

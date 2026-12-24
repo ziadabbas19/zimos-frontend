@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
+import { ToneIcon } from "@/components/IconTile";
 import { Alert, Button, Card, CardContent } from "@store-builder/ui";
 import { approveManualPayment, rejectManualPayment, type OrderManualPayment } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -9,6 +10,7 @@ import { useToast } from "@/components/Toast";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Modal } from "@/components/Modal";
 import { Textarea } from "@/components/Textarea";
+import { IconReceipt } from "@/components/icons";
 
 const STRINGS = {
   en: {
@@ -131,7 +133,10 @@ export function ManualPaymentProof({
   const body = (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        {!compact && <h2 className="font-display text-base font-medium text-ink">{t.title}</h2>}
+        {!compact && <h2 className="flex items-center gap-2 font-display text-base font-medium text-ink">
+          <ToneIcon icon={IconReceipt} tone="green" />
+          {t.title}
+        </h2>}
         <StatusBadge value={payment.status} tone={TONE[payment.status]} text={statusText} />
       </div>
       {payment.awaitingReview && <Alert>{t.awaitingReview}</Alert>}

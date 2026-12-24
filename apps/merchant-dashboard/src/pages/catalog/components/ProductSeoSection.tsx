@@ -9,8 +9,10 @@ import { storeHost } from "@/lib/storeAddress";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Field, TextField } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
+import { IconSearch } from "@/components/icons";
 
 const STRINGS = {
   en: {
@@ -102,7 +104,10 @@ export function ProductSeoSection({ product, onChanged }: { product: Product; on
       <CardContent className="space-y-4 p-5">
         <div>
           <div className="flex items-center gap-1.5">
-            <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+              <ToneIcon icon={IconSearch} tone="blue" />
+              {t.title}
+            </h2>
             <HelpMark>{t.description}</HelpMark>
           </div>
         </div>

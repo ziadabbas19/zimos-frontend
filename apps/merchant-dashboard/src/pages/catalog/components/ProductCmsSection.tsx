@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { IconArrowDown, IconArrowUp, IconDelete, IconPlus } from "@/components/icons";
+import { IconArrowDown, IconArrowUp, IconDelete, IconPlus, IconSections } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
 import {
   catalogUpdateProduct,
@@ -11,6 +11,7 @@ import {
   type ProductCmsTestimonial,
 } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
+import { ToneIcon } from "@/components/IconTile";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -222,7 +223,10 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
       <CardContent className="space-y-4 py-5">
         <div>
           <div className="flex items-center gap-1.5">
-            <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+              <ToneIcon icon={IconSections} tone="violet" />
+              {t.title}
+            </h2>
             <HelpMark>{t.description}</HelpMark>
           </div>
         </div>

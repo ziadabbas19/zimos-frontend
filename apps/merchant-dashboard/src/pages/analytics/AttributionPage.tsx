@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { IconTarget } from "@/components/icons";
+import { IconCash, IconCustomers, IconTarget } from "@/components/icons";
 import { Button, Input, cn } from "@store-builder/ui";
 import {
   funnelsList,
@@ -286,7 +286,7 @@ export function AttributionPage() {
         ) : data ? (
           <div className={cn("space-y-4 transition-opacity", report.loading && "opacity-60")}>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <Section title={t.visitorsChart} detail={formatCount(data.totals.visitors)}>
+              <Section title={t.visitorsChart} icon={IconCustomers} tone="cyan" detail={formatCount(data.totals.visitors)}>
                 <div dir="ltr">
                   <BarChart
                     points={data.series.map((d) => ({ label: formatAxisDate(d.date), value: d.visitors }))}
@@ -295,7 +295,7 @@ export function AttributionPage() {
                   />
                 </div>
               </Section>
-              <Section title={t.salesChart} detail={money(data.totals.sales)}>
+              <Section title={t.salesChart} icon={IconCash} tone="green" detail={money(data.totals.sales)}>
                 <div dir="ltr">
                   <LineAreaChart
                     points={data.series.map((d) => ({ label: formatAxisDate(d.date), value: d.sales }))}
@@ -307,7 +307,7 @@ export function AttributionPage() {
             </div>
 
             <Section
-              title={fmt(t.tableTitle, { dimension: t[groupBy] })}
+              title={fmt(t.tableTitle, { dimension: t[groupBy] })} icon={IconTarget} tone="violet"
               description={t.tableDesc}
               flush
               actions={

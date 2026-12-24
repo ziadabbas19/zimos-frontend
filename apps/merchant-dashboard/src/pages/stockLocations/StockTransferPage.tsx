@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { IconDelete } from "@/components/icons";
+import { IconDelete, IconProducts } from "@/components/icons";
 import { Alert, cn, Button, Input } from "@store-builder/ui";
 import {
   stockLocationStock,
@@ -184,7 +184,7 @@ export function StockTransferPage() {
           )}
 
           {editing ? (
-            <Section title={t.lines}>
+            <Section title={t.lines} icon={IconProducts} tone="teal">
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
                   {t.from}

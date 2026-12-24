@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { IconCash, IconCoins, IconPercent, IconReceipt, IconTicketPercent, IconTrendUp } from "@/components/icons";
+import { IconCash, IconCoins, IconLineChart, IconPercent, IconReceipt, IconTicketPercent, IconTrendUp } from "@/components/icons";
 import { Alert } from "@store-builder/ui";
 import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
@@ -186,7 +186,7 @@ export function ProfitPage() {
 
             {hasDelivered ? (
               <div className="grid gap-4 lg:grid-cols-2">
-                <Section title={t.breakdownTitle} description={t.breakdownDesc}>
+                <Section title={t.breakdownTitle} icon={IconReceipt} tone="green" description={t.breakdownDesc}>
                   <dl className="divide-y divide-line text-sm">
                     {[
                       { label: t.itemsRevenue, value: profit.deliveredItemsRevenue, sign: "" },
@@ -219,7 +219,7 @@ export function ProfitPage() {
                   </dl>
                 </Section>
 
-                <Section title={t.dailyTitle} description={t.dailyDesc}>
+                <Section title={t.dailyTitle} icon={IconLineChart} tone="blue" description={t.dailyDesc}>
                   <div dir="ltr">
                     <BarChart
                       summary={t.dailyDesc}
