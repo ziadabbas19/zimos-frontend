@@ -10,7 +10,7 @@ import { endSession, resetRequestCache } from "@/lib/requestCache";
 import { DEFAULT_SHORTCUT_IDS } from "./shortcutCatalog";
 import { QuickActions } from "./QuickActions";
 
-const DEFAULT_LABELS = ["Add product", "Funnels", "Discounts", "Store settings", "New order", "All orders", "Confirm orders", "Lost orders"];
+const DEFAULT_LABELS = ["Add product", "Funnels", "Discounts", "Site settings", "New order", "All orders", "Confirm orders", "Lost orders"];
 const DEFAULT_PATHS = ["/catalog/new", "/funnels", "/discounts", "/store-settings", "/orders/new", "/orders", "/confirmation-queue", "/abandoned-carts"];
 
 const answer = (over: Partial<HomeShortcuts> = {}): HomeShortcuts => ({
@@ -55,7 +55,7 @@ describe("the row of a member who never arranged it", () => {
     seedHomeShortcuts("ws_1", answer());
     renderWithProviders(<QuickActions awaiting={null} />, { locale: "ar" });
     const nav = screen.getByRole("navigation", { name: "اختصارات" });
-    for (const word of ["طلب جديد", "إضافة منتج", "تأكيد الطلبات", "كل الطلبات", "الطلبات المفقودة", "الخصومات", "مسارات البيع", "إعدادات المتجر"]) {
+    for (const word of ["طلب جديد", "إضافة منتج", "تأكيد الطلبات", "كل الطلبات", "الطلبات المفقودة", "الخصومات", "مسارات البيع", "إعدادات الموقع"]) {
       expect(within(nav).getByRole("link", { name: word })).toBeInTheDocument();
     }
     expect(screen.getByRole("button", { name: "تخصيص الاختصارات" })).toBeInTheDocument();

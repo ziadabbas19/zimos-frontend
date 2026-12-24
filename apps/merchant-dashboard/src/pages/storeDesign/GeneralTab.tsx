@@ -24,7 +24,7 @@ const COUNTRIES = ["EG", "SA", "AE", "KW", "QA", "BH", "OM", "JO", "IQ", "LY", "
 
 const STRINGS = {
   en: {
-    identity: "Store identity",
+    identity: "Tab icon and country",
     identityDescription: "The small icon browsers show on the tab, and the country your store sells in.",
     country: "Country",
     countryNone: "Not set",
@@ -67,7 +67,7 @@ const STRINGS = {
     saved: "General settings saved.",
   },
   ar: {
-    identity: "هوية المتجر",
+    identity: "أيقونة التبويب والدولة",
     identityDescription: "الأيقونة الصغيرة التي تظهر في تبويب المتصفح، والدولة التي يبيع فيها متجرك.",
     country: "الدولة",
     countryNone: "غير محددة",

@@ -66,7 +66,7 @@ export const STORE_SETTINGS_SECTIONS: ReadonlyArray<StoreSettingsSectionMeta> = 
 /** The page's name, the headings of the list and each section's name. */
 export const STORE_SETTINGS_SECTION_STRINGS = {
   en: {
-    title: "Store settings",
+    title: "Site settings",
     group_basics: "Basics",
     group_buying: "Buying",
     group_showing: "Showing up",
@@ -86,7 +86,7 @@ export const STORE_SETTINGS_SECTION_STRINGS = {
     "customer-accounts": "Customer accounts",
   },
   ar: {
-    title: "إعدادات المتجر",
+    title: "إعدادات الموقع",
     group_basics: "الأساسيات",
     group_buying: "الشراء",
     group_showing: "الظهور",

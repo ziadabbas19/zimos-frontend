@@ -234,6 +234,8 @@ const PAGE_WORDS: Partial<Record<NavKey, readonly string[]>> = {
   shipping: ["delivery", "tax", "couriers", "توصيل", "ضرائب"],
   subscription: ["plan", "billing", "upgrade", "invoices", "اشتراك", "ترقية", "فواتير"],
   settings: ["preferences", "account", "تفضيلات"],
+  // Its tab was "Store settings" before; a member who learnt that name still finds it.
+  storeSettings: ["store settings", "checkout form", "cart", "policies", "SEO", "إعدادات المتجر", "نموذج الشراء", "السلة", "السياسات"],
   activity: ["audit log", "history", "سجل"],
   support: ["help", "ticket", "contact", "مساعدة", "تذكرة"],
   suggestions: ["feature request", "feedback", "اقتراح", "ميزة جديدة"],

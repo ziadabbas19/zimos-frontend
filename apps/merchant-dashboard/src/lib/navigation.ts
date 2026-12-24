@@ -418,7 +418,7 @@ export const NAV_LABELS = {
     referrals: "Refer & earn",
     shoppableImages: "Shoppable images",
     courses: "Courses",
-    storeSettings: "Store settings",
+    storeSettings: "Site settings",
     collections: "Collections",
   },
   ar: {
@@ -474,7 +474,7 @@ export const NAV_LABELS = {
     referrals: "اكسب من الإحالة",
     shoppableImages: "الصور التفاعلية",
     courses: "الكورسات",
-    storeSettings: "إعدادات المتجر",
+    storeSettings: "إعدادات الموقع",
     collections: "المجموعات",
   },
 } satisfies Messages<NavKey>;

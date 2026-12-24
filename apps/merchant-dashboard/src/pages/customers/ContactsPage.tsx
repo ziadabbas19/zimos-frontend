@@ -14,7 +14,7 @@ import { RfmGroupsTab } from "./crm/RfmGroupsTab";
 
 const STRINGS = {
   en: {
-    title: "Contacts",
+    title: "Customers",
     description: "Everyone your store knows: customers who ordered and leads who left their details.",
     tabs: "Contacts view",
     all: "All",
@@ -23,7 +23,7 @@ const STRINGS = {
     forms: "Form submissions",
   },
   ar: {
-    title: "جهات الاتصال",
+    title: "العملاء",
     description: "كل من يعرفه متجرك: العملاء الذين طلبوا والمحتملون الذين تركوا بياناتهم.",
     tabs: "طريقة عرض جهات الاتصال",
     all: "الكل",

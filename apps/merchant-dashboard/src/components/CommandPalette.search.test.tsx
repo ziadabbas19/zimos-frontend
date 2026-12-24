@@ -39,7 +39,7 @@ describe("Spotlight finds every place in the dashboard", () => {
     const list = await type("favicon");
     const option = within(list).getByRole("option", { name: /Tab icon \(favicon\)/ });
     // Where it is, under its name.
-    expect(option).toHaveTextContent("Store settings › General");
+    expect(option).toHaveTextContent("Site settings › General");
     await user.click(option);
     expect(currentPath()).toBe("/store-settings/general");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -71,11 +71,12 @@ describe("Spotlight finds every place in the dashboard", () => {
     const { open, type } = renderPalette("ar");
     await open();
     let list = await type("اعدادات المتجر");
-    expect(within(list).getAllByRole("option")[0]).toHaveAccessibleName(/إعدادات المتجر/);
+    // The tab's old name still finds it, under its new one.
+    expect(within(list).getAllByRole("option")[0]).toHaveAccessibleName(/إعدادات الموقع/);
     list = await type("الإِعْدَادَات");
     expect(within(list).getByRole("option", { name: /^الإعدادات/ })).toBeInTheDocument();
     list = await type("favicon");
-    expect(within(list).getByRole("option", { name: /أيقونة التبويب \(favicon\)/ })).toHaveTextContent("إعدادات المتجر › عام");
+    expect(within(list).getByRole("option", { name: /أيقونة التبويب \(favicon\)/ })).toHaveTextContent("إعدادات الموقع › عام");
   });
 
   it("forgives a slip of the finger", async () => {

@@ -77,7 +77,7 @@ describe("showing the row", () => {
   it("lists the shortcuts in order, and everything the member may add by section", async () => {
     setup();
     expect(await screen.findByRole("dialog", { name: "Customize shortcuts" })).toBeInTheDocument();
-    expect(rowTitles()).toEqual(["Add product", "Funnels", "Discounts", "Store settings", "New order", "All orders", "Confirm orders", "Lost orders"]);
+    expect(rowTitles()).toEqual(["Add product", "Funnels", "Discounts", "Site settings", "New order", "All orders", "Confirm orders", "Lost orders"]);
     expect(screen.getByText("8 of 12")).toBeInTheDocument();
     expect(offeredRow("Customers")).toHaveAttribute("aria-pressed", "false");
     expect(offeredRow("All orders")).toHaveAttribute("aria-pressed", "true");
@@ -340,7 +340,7 @@ describe("going back to the default", () => {
   it("draws the default row and forgets the list on Done", async () => {
     const { user, calls, onClose } = setup(answer({ customized: true, shortcuts: ["customers"] }));
     await user.click(await screen.findByRole("button", { name: "Restore defaults" }));
-    expect(rowTitles()).toEqual(["Add product", "Funnels", "Discounts", "Store settings", "New order", "All orders", "Confirm orders", "Lost orders"]);
+    expect(rowTitles()).toEqual(["Add product", "Funnels", "Discounts", "Site settings", "New order", "All orders", "Confirm orders", "Lost orders"]);
     expect(deletes(calls)).toHaveLength(0);
 
     await user.click(screen.getByRole("button", { name: "Done" }));
