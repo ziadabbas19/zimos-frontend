@@ -183,7 +183,7 @@ const STRINGS = {
     headersCount: "{count} من {max}",
     headersFull: "هذا أقصى عدد للعنوان الواحد ({max}).",
     errNameMissing: "اكتب اسم الترويسة.",
-    errNameInvalid: "أحرف لاتينية وأرقام وشرطة فقط، بدون مسافات، حتى ٦٤ حرفًا.",
+    errNameInvalid: "أحرف لاتينية وأرقام وشرطة فقط، بدون مسافات، حتى 64 حرفًا.",
     errNameReserved: "زيموس يضع هذه الترويسة بنفسه، لذلك لا يمكن تغييرها.",
     errNameDuplicate: "هذه الترويسة موجودة في القائمة بالفعل.",
     errValueMissing: "اكتب القيمة.",

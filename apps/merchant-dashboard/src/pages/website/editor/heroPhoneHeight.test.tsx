@@ -74,6 +74,6 @@ describe("the picture slider's height on a phone", () => {
         <ElementField elementType="hero_slider" spec={heightField("heightMobile")} props={{}} onChange={() => undefined} />
       </EditorLocaleContext.Provider>
     );
-    expect(screen.getByText("اتركه فارغًا ليأخذ السلايدر شكله المعتاد على الهاتف: ٤ عرضًا إلى ٥ ارتفاعًا، وبحد أقصى ٥٦٠ بكسل.")).toBeInTheDocument();
+    expect(screen.getByText("اتركه فارغًا ليأخذ السلايدر شكله المعتاد على الهاتف: 4 عرضًا إلى 5 ارتفاعًا، وبحد أقصى 560 بكسل.")).toBeInTheDocument();
   });
 });
