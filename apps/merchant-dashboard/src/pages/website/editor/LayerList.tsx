@@ -430,7 +430,7 @@ function FixedRow({
       </span>
       <span
         className={cn(
-          "me-2 flex size-7 shrink-0 items-center justify-center rounded-[0.5rem]",
+          "zimos-row-icon me-2 flex size-7 shrink-0 items-center justify-center rounded-[0.5rem]",
           selected ? "bg-current/15" : muted ? "bg-paper-sunken text-ink-soft" : "bg-primary-soft text-primary-dark dark:text-primary"
         )}
       >

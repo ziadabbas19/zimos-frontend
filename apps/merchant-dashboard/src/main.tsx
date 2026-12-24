@@ -40,6 +40,7 @@ import '@store-builder/ui/theme/shell.css'
 import '@store-builder/ui/theme/auth.css'
 // The plain look, over every glass layer above: it only sets what they read (theme/plain.css).
 import './theme/plain.css'
+import './theme/plain-editor.css'
 import { PLAIN_LOOK_ENABLED } from './lib/features'
 // The look kept on this device: a choice from before the three looks is carried over on any page, the sign-in ones too.
 import './lib/appearance'

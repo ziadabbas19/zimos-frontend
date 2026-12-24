@@ -187,7 +187,7 @@ export function SectionCard({
               <span
                 title={own && own !== kind ? kind : undefined}
                 className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-[0.5rem]",
+                  "zimos-row-icon flex size-7 shrink-0 items-center justify-center rounded-[0.5rem]",
                   selected ? "bg-current/15" : "bg-primary-soft text-primary-dark dark:text-primary"
                 )}
               >
