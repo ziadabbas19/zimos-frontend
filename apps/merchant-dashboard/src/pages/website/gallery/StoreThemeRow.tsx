@@ -15,13 +15,13 @@ import { ThemeGallery } from "../ThemeGallery";
 const STRINGS = {
   en: {
     title: "Store look",
-    note: "How your whole store looks — fonts, corners, buttons and cards. A look goes live as soon as you use it.",
+    note: "How your whole store looks: fonts, corners, buttons and cards. A look goes live as soon as you use it.",
     change: "Change",
     changeLabel: "Change the store's look",
   },
   ar: {
     title: "مظهر المتجر",
-    note: "مظهر متجرك كله — الخطوط والحواف والأزرار والبطاقات. يُطبَّق المظهر على المتجر فور استخدامه.",
+    note: "مظهر متجرك كله: الخطوط والحواف والأزرار والبطاقات. يُطبَّق المظهر على المتجر فور استخدامه.",
     change: "تغيير",
     changeLabel: "تغيير مظهر المتجر",
   },

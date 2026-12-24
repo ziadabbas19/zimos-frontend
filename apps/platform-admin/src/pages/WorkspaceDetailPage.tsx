@@ -211,7 +211,7 @@ export function WorkspaceDetailPage() {
                     // A draft's stored period is a placeholder (the trial it would
                     // have had without REQUIRE_SUBSCRIPTION_TO_GO_LIVE); nothing runs yet.
                     <DetailRow label="Period">
-                      <span className="text-ink-soft">Not started — the store is a draft</span>
+                      <span className="text-ink-soft">Not started, the store is a draft</span>
                     </DetailRow>
                   ) : (
                     <>

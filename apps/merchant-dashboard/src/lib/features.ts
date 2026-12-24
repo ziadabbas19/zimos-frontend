@@ -374,3 +374,12 @@ export const HELP_CHAT_ENABLED = import.meta.env.VITE_HELP_CHAT_ENABLED === "tru
  * API runs with ASSISTANT_ENABLED and its key.
  */
 export const ASSISTANT_ENABLED = import.meta.env.VITE_ASSISTANT_ENABLED === "true";
+
+/**
+ * Fewer requests for the same answers (lib/requestCache): the plan's features,
+ * read on every page, are kept like the store's access; the setup guide and the
+ * funnels, read by three parts of the home page one after the other, for a
+ * minute. A save still forgets everything kept. Dashboard only, no API switch.
+ * Off: those reads ask the server each time, as before.
+ */
+export const FEWER_REQUESTS_ENABLED = import.meta.env.VITE_FEWER_REQUESTS_ENABLED === "true";

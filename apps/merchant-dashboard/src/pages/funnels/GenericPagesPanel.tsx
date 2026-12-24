@@ -7,6 +7,7 @@ import { fmt, useT } from "@/i18n/LocaleContext";
 import type { UiFunnel, UiStep } from "./funnelAdapter";
 import { genericPagePath, isGenericStep, type GenericPreset } from "./genericPageRules";
 import { PANE_STRINGS } from "./panes/paneStrings";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * The funnel's generic pages (genericPageRules.ts) — contact, about, policies:
@@ -41,7 +42,7 @@ export function GenericPagesPanel({
   async function copy(step: UiStep) {
     const path = genericPagePath(funnel, step.key);
     try {
-      await navigator.clipboard.writeText(path);
+      await copyOrThrow(path);
     } catch {
       // Clipboard blocked: the toast still shows the link to copy by hand.
     }

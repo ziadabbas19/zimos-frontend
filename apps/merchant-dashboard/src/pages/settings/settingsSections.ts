@@ -19,7 +19,7 @@ import {
   type IconComponent,
 } from "@/components/icons";
 import type { Messages } from "@/i18n/LocaleContext";
-import { HOLIDAY_MODE_ENABLED } from "@/lib/features";
+import { HOLIDAY_MODE_ENABLED, MCP_ENABLED } from "@/lib/features";
 import { BILLING_ROLES } from "@/pages/subscription/billingText";
 
 /**
@@ -71,7 +71,8 @@ export const SETTINGS_SECTION_STRINGS = {
     // The same section while two-step sign-in is switched off.
     d_security_basic: "Password and signed-in devices",
     s_developers: "API keys and webhooks",
-    d_developers: "Connect other systems to this store",
+    // With MCP on, the AI assistants live here too: the row says so, or no one looks for Claude under "API keys".
+    d_developers: MCP_ENABLED ? "Connect Claude, ChatGPT or another system to this store" : "Connect other systems to this store",
   },
   ar: {
     g_store: "المتجر",
@@ -112,8 +113,9 @@ export const SETTINGS_SECTION_STRINGS = {
     s_security: "الأمان",
     d_security: "الدخول بخطوتين وكلمة المرور والأجهزة المسجَّل دخولها",
     d_security_basic: "كلمة المرور والأجهزة المسجَّل دخولها",
-    s_developers: "مفاتيح API وروابط الربط (webhooks)",
-    d_developers: "اربط أنظمة أخرى بهذا المتجر",
+    // "(webhooks)" cut the row short in the menu; the search still finds the word (words below).
+    s_developers: "مفاتيح API وروابط الربط",
+    d_developers: MCP_ENABLED ? "اربط Claude أو ChatGPT أو نظامًا آخر بهذا المتجر" : "اربط أنظمة أخرى بهذا المتجر",
   },
 } satisfies Messages;
 
@@ -141,7 +143,7 @@ export const SETTINGS_SECTIONS = [
   { id: "appearance", key: "appearance", group: "account", icon: IconTheme, tone: "purple", words: ["language", "theme", "dark", "light", "black", "oled", "tone", "glass", "glow", "appearance", "look", "اللغة", "عربي", "إنجليزي", "داكن", "غامق", "فاتح", "أسود", "درجة", "زجاج", "توهج", "المظهر", "الشكل"] },
   { id: "notifications", key: "notifications", group: "account", icon: IconBell, tone: "red", words: ["notifications", "sound", "summary reports", "email", "إشعارات", "تنبيهات", "صوت", "تقارير"] },
   { id: "security", key: "security", group: "account", icon: IconShield, tone: "green", words: ["security", "two-step", "2fa", "two factor", "password", "backup codes", "sign out", "devices", "sessions", "الأمان", "خطوتين", "كلمة المرور", "رموز احتياطية", "تسجيل الخروج", "الأجهزة", "الجلسات"] },
-  { id: "developers", key: "developers", group: "developers", icon: IconKey, tone: "gray", words: ["api", "api keys", "webhooks", "developers", "مفاتيح", "ويب هوك", "المطورين"] },
+  { id: "developers", key: "developers", group: "developers", icon: IconKey, tone: "gray", words: ["api", "api keys", "webhooks", "developers", "مفاتيح", "ويب هوك", "المطورين", ...(MCP_ENABLED ? ["claude", "chatgpt", "mcp", "ai assistant", "connector", "كلود", "شات جي بي تي", "مساعد ذكاء اصطناعي", "ربط مساعد"] : [])] },
 ] as const satisfies ReadonlyArray<{
   id: string;
   key: string;

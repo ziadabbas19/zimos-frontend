@@ -15,7 +15,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatMinorMoney, formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
-import { fmt, getIntlLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useT } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
@@ -31,6 +31,7 @@ import { LOYALTY_STRINGS, parseWhole, toAsciiDigits } from "./loyaltyStrings";
 // Loyalty points, VIP tiers and "refer a friend" share this sidebar entry as tabs.
 import { RewardsTabs } from "./RewardsTabs";
 import { MoneyControl, NumberControl, ProgrammeExample, ProgrammeNote, ProgrammeSkeleton, focusFirstInvalid } from "./programmeKit";
+import { numberFormat } from "@/lib/numbers";
 
 interface Draft {
   enabled: boolean;
@@ -75,7 +76,7 @@ function parseValue(raw: string): number | null | undefined {
   return Number.isFinite(minor) && minor >= LOYALTY_LIMITS.pointValueMin && minor <= LOYALTY_LIMITS.pointValueMax ? minor : undefined;
 }
 
-const count = (n: number) => new Intl.NumberFormat(getIntlLocale()).format(n);
+const count = (n: number) => numberFormat().format(n);
 
 /**
  * Customers → Loyalty programme (GET customers.view, PUT

@@ -89,7 +89,7 @@ export const SEARCH_ENTRY_STRINGS = {
   },
   ar: {
     newProduct: "منتج جديد",
-    newOrder: "إنشاء أوردر",
+    newOrder: "إنشاء طلب",
     newDiscount: "إنشاء خصم",
     newBlogPost: "مقال جديد",
     newSizeChart: "جدول مقاسات جديد",

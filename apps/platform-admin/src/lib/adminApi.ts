@@ -804,7 +804,7 @@ function apiTile(probe: HealthProbeResult): SystemService {
     return {
       ...base,
       status: "operational",
-      detail: "Rate-limited (HTTP 429) — the process answered, so it is running. Refresh less often.",
+      detail: "Rate-limited (HTTP 429). The process answered, so it is running. Refresh less often.",
     };
   }
   if (probe.status === 200 && bodyField(probe.body, "status") === "ok") {

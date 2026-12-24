@@ -235,7 +235,7 @@ describe("reviews from other sites", () => {
     expect((await screen.findAllByRole("img", { name: "From Instagram" })).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("img", { name: "From Facebook" }).length).toBeGreaterThan(0);
     expect(screen.queryByText("Did not buy")).not.toBeInTheDocument();
-    expect(screen.queryByText("Bought — delivered")).not.toBeInTheDocument();
+    expect(screen.queryByText("Bought, delivered")).not.toBeInTheDocument();
     // The note about hand-added reviews is for those only.
     expect(screen.queryByText(/no longer count in your stars/)).not.toBeInTheDocument();
   });

@@ -143,7 +143,7 @@ export function SystemHealthPage() {
               <Alert variant="info">
                 <Info aria-hidden />
                 <span className="font-medium">
-                  Per-service reporting isn&rsquo;t available — showing direct probes instead.
+                  Per-service reporting isn&rsquo;t available, so direct probes are shown.
                 </span>
                 <span className="text-ink-soft">
                   <Mono>GET /admin/system/services</Mono> answered:{" "}
@@ -176,7 +176,7 @@ export function SystemHealthPage() {
                   ))}
                 </ul>
                 <p className="mt-3 text-xs text-ink-soft">
-                  These are reachable only from the server, so their state is unknown here — treat
+                  These are reachable only from the server, so their state is unknown here. Treat
                   the tiles above as a partial view, not an all-clear.
                 </p>
               </Panel>
@@ -186,7 +186,7 @@ export function SystemHealthPage() {
               <p className="text-xs text-ink-soft">
                 <span className="text-ink">Not configured</span> means the integration is switched
                 off in this environment, so nothing was probed. It is a statement about the
-                deployment, not a fault — read the tile&rsquo;s detail line for which setting turned
+                deployment, not a fault. Read the tile&rsquo;s detail line for which setting turned
                 it off.
               </p>
             )}

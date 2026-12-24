@@ -30,7 +30,7 @@ const STRINGS = {
   en: {
     title: "Shipping groups",
     description:
-      "Products that cost more (or less) to send, with prices of their own — a sofa next to T-shirts. An order pays the highest price among its products; products in no group use the prices above.",
+      "Products that cost more (or less) to send, with prices of their own, like a sofa next to T-shirts. An order pays the highest price among its products; products in no group use the prices above.",
     add: "New group",
     empty: "No shipping groups. Every product uses the store's prices.",
     products: "{count} products",
@@ -60,7 +60,7 @@ const STRINGS = {
   ar: {
     title: "مجموعات الشحن",
     description:
-      "منتجات تكلفة شحنها مختلفة ولها أسعار خاصة — كنبة جنب التيشيرتات. الطلب يدفع أعلى سعر بين منتجاته، والمنتجات اللي مش في مجموعة تستخدم الأسعار اللي فوق.",
+      "منتجات تكلفة شحنها أعلى (أو أقل) ولها أسعار خاصة، مثل أريكة بجانب قمصان. يدفع الطلب أعلى سعر بين منتجاته، والمنتجات التي ليست في مجموعة تستخدم الأسعار أعلاه.",
     add: "مجموعة جديدة",
     empty: "لا توجد مجموعات شحن. كل المنتجات تستخدم أسعار المتجر.",
     products: "{count} منتج",

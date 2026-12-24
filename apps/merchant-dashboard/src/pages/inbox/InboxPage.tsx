@@ -73,7 +73,7 @@ const STRINGS = {
     sending: "Sending…",
     windowClosed:
       "The 24-hour window is closed. WhatsApp only lets you message this customer with an approved template until they reply.",
-    windowClosedToast: "The 24-hour window closed — send a template instead.",
+    windowClosedToast: "The 24-hour window closed. Send a template instead.",
     notConnectedToast: "WhatsApp is disconnected. Reconnect it from Settings.",
     sendTemplate: "Send template",
     templateName: "Template name",
@@ -96,58 +96,58 @@ const STRINGS = {
   },
   ar: {
     title: "الرسائل",
-    description: "رد على عملاءك على واتساب.",
-    notConnectedTitle: "واتساب لسه مش مربوط",
-    notConnectedHint: "اربط رقم واتساب بيزنس بتاعك من الإعدادات.",
+    description: "رد على عملائك على واتساب.",
+    notConnectedTitle: "واتساب غير مربوط بعد",
+    notConnectedHint: "اربط رقم واتساب للأعمال من الإعدادات.",
     goConnect: "اربط واتساب",
     newMessage: "رسالة جديدة",
     search: "دوّر بالاسم أو الرقم",
     open: "مفتوحة",
     closed: "مقفولة",
-    noConversations: "مفيش محادثات هنا",
-    noResults: "مفيش محادثات بالبحث ده.",
-    selectConversation: "اختار محادثة عشان تقراها.",
-    unread: "{count} مش مقروءة",
+    noConversations: "لا توجد محادثات هنا",
+    noResults: "لا توجد محادثات تطابق بحثك.",
+    selectConversation: "اختر محادثة لقراءتها.",
+    unread: "{count} غير مقروءة",
     back: "رجوع للمحادثات",
     viewCustomer: "صفحة العميل",
     closeConversation: "اقفل",
-    reopenConversation: "افتح تاني",
-    closedToast: "المحادثة اتقفلت.",
-    reopenedToast: "المحادثة اتفتحت تاني.",
+    reopenConversation: "إعادة فتح",
+    closedToast: "أُغلقت المحادثة.",
+    reopenedToast: "أُعيد فتح المحادثة.",
     loadOlder: "اعرض رسايل أقدم",
-    noMessages: "مفيش رسايل لسه.",
+    noMessages: "لا توجد رسائل بعد.",
     template: "قالب: {name}",
-    status_sent: "اتبعتت",
+    status_sent: "أُرسلت",
     status_delivered: "وصلت",
-    status_read: "اتقرت",
+    status_read: "قُرئت",
     status_failed: "فشلت",
     status_received: "مستلمة",
     failedWithError: "فشلت: {error}",
     typeMessage: "اكتب رسالة…",
-    send: "ابعت",
-    sending: "بنبعت…",
+    send: "إرسال",
+    sending: "جارٍ الإرسال…",
     windowClosed:
-      "فترة الـ ٢٤ ساعة خلصت. واتساب مش هيسمحلك تبعت للعميل ده غير بقالب متوافق عليه لحد ما يرد.",
-    windowClosedToast: "فترة الـ ٢٤ ساعة خلصت — ابعت قالب بدلها.",
-    notConnectedToast: "واتساب مفصول. اربطه تاني من الإعدادات.",
-    sendTemplate: "ابعت قالب",
+      "انتهت مهلة الـ ٢٤ ساعة. لا يسمح لك واتساب بمراسلة هذا العميل إلا بقالب معتمد حتى يرد.",
+    windowClosedToast: "انتهت مهلة الـ ٢٤ ساعة. أرسل قالبًا بدلًا من ذلك.",
+    notConnectedToast: "واتساب مفصول. اربطه مرة أخرى من الإعدادات.",
+    sendTemplate: "إرسال قالب",
     templateName: "اسم القالب",
-    templateNameHint: "زي ما هو متوافق عليه في Meta، مثلًا order_confirmation",
-    invalidTemplateName: "استخدم حروف إنجليزي صغيرة وأرقام و _ بس.",
+    templateNameHint: "كما هو معتمد في Meta تمامًا، مثل order_confirmation",
+    invalidTemplateName: "استخدم حروفًا إنجليزية صغيرة وأرقامًا و _ فقط.",
     language: "كود اللغة",
     languageHint: "مثلًا ar أو en_US",
     params: "المتغيرات",
     paramsHint: "املى خانات القالب بالترتيب.",
     param: "متغير {n}",
-    addParam: "ضيف متغير",
+    addParam: "إضافة متغير",
     removeParam: "شيل متغير {n}",
-    sent: "الرسالة اتبعتت.",
+    sent: "أُرسلت الرسالة.",
     phone: "رقم العميل",
     phoneHint: "بكود الدولة، مثلًا 201012345678",
     invalidPhone: "اكتب رقم صحيح بكود الدولة.",
-    newMessageHint: "واتساب محتاج قالب متوافق عليه عشان تبدأ محادثة جديدة.",
+    newMessageHint: "يحتاج واتساب إلى قالب معتمد لبدء محادثة جديدة.",
     cancel: "إلغاء",
-    retry: "حاول تاني",
+    retry: "حاول مرة أخرى",
   },
 } satisfies Messages;
 
@@ -289,6 +289,12 @@ function InboxView() {
     setActivity((n) => n + 1);
   });
 
+  // The list on screen now: a further page asked for under another status or
+  // search is dropped when it lands. Not reqId: the poll moves that on its own.
+  const filter = `${workspaceId}|${scope}|${status}|${search}`;
+  const onScreen = useRef(filter);
+  onScreen.current = filter;
+
   async function loadMore() {
     if (!nextCursor) return;
     setLoadingMore(true);
@@ -300,6 +306,7 @@ function InboxView() {
         limit: LIST_LIMIT,
         before: nextCursor,
       });
+      if (onScreen.current !== filter) return;
       loadedBeyondFirstPage.current = true;
       setConversations((prev) => {
         const seen = new Set(prev.map((c) => c.id));

@@ -18,7 +18,7 @@ import { useIsPhone } from "@/pages/returns/rowkit/useScreen";
 const STRINGS = {
   en: {
     title: "Services",
-    description: "Freelancers and agencies who help merchants. You agree the work and the payment with the provider directly — Zimos is not a party to it.",
+    description: "Freelancers and agencies who help merchants. You agree the work and the payment with the provider directly. Zimos is not a party to it.",
     searchLabel: "Search the services",
     searchPlaceholder: "Service or provider",
     filter: "Service category",
@@ -52,7 +52,7 @@ const STRINGS = {
   },
   ar: {
     title: "الخدمات",
-    description: "مستقلون وشركات يساعدون التجار. تتفق على العمل والدفع مع مقدم الخدمة مباشرة — زيموس ليست طرفًا في الاتفاق.",
+    description: "مستقلون وشركات يساعدون التجار. تتفق على العمل والدفع مع مقدم الخدمة مباشرة. زيموس ليست طرفًا في الاتفاق.",
     searchLabel: "ابحث في الخدمات",
     searchPlaceholder: "الخدمة أو مقدّم الخدمة",
     filter: "تصنيف الخدمة",

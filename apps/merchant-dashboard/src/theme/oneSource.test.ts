@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { daysUntil, formatDay, hourName, weekdayName } from "@/lib/dates";
+import { formatNumber, numberFormat } from "@/lib/numbers";
 
 /**
  * The dashboard takes its icons from one file and its dates from one file:
@@ -21,8 +22,8 @@ function sources(dir = SRC): string[] {
 
 describe("one source", () => {
   it("draws every icon from components/icons", () => {
-    // brandIcons is the icon file's own helper.
-    const allowed = new Set(["components/icons.ts", "components/brandIcons.tsx"]);
+    // brandIcons and glyphs are the icon file's own helpers.
+    const allowed = new Set(["components/icons.ts", "components/brandIcons.tsx", "components/glyphs.ts"]);
     const strays = sources().filter((file) => !allowed.has(file) && /from "lucide-react"/.test(readFileSync(join(SRC, file), "utf8")));
     expect(strays).toEqual([]);
   });
@@ -34,6 +35,31 @@ describe("one source", () => {
       return /new Intl\.(DateTimeFormat|RelativeTimeFormat)\(|\.toLocale(Date|Time)String\(|new Date\([^)]*\)\.toLocaleString\(/.test(text);
     });
     expect(strays).toEqual([]);
+  });
+
+  it("writes every number through lib/numbers", () => {
+    const strays = sources().filter((file) => {
+      if (file === "lib/numbers.ts") return false;
+      return /new Intl\.NumberFormat\(|\.toLocaleString\(/.test(readFileSync(join(SRC, file), "utf8"));
+    });
+    expect(strays).toEqual([]);
+  });
+
+  it("copies to the clipboard only through lib/clipboard, which works without the clipboard API too", () => {
+    const strays = sources().filter((file) => file !== "lib/clipboard.ts" && /navigator\.clipboard/.test(readFileSync(join(SRC, file), "utf8")));
+    expect(strays).toEqual([]);
+  });
+});
+
+describe("lib/numbers", () => {
+  it("groups a count, and reads a missing one as a dash", () => {
+    expect(formatNumber(1250)).toMatch(/^1.250$/);
+    expect(formatNumber(null)).toBe("—");
+    expect(formatNumber(Number.NaN)).toBe("—");
+  });
+
+  it("makes one formatter per language and options", () => {
+    expect(numberFormat({ maximumFractionDigits: 1 }, "en-US")).toBe(numberFormat({ maximumFractionDigits: 1 }, "en-US"));
   });
 });
 

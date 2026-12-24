@@ -9,6 +9,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
+import { formatNumber } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -43,7 +44,7 @@ const STRINGS = {
     scopeFiltered: "يصدّر الطلبات المطابقة للبحث والتواريخ والتبويب الحالي.",
     scopeSelected: "يصدّر الطلبات المحددة ({count}).",
     scopeAll: "يصدّر كل طلبات المتجر. اختر تبويبًا أو تواريخ أولًا لتحديد جزء منها.",
-    masked: "أرقام الموبايل بتظهر مخفية جزئيًا في الملف إلا لو دورك يسمح بشوف أرقام العملاء كاملة.",
+    masked: "تظهر أرقام الهواتف مخفية جزئيًا في الملف، إلا إذا كان دورك يسمح برؤية أرقام العملاء كاملة.",
     rowPer: "الصفوف",
     rowPerOrder: "صف لكل طلب",
     rowPerItem: "صف لكل منتج",
@@ -215,7 +216,7 @@ export function ExportOrdersDialog({ filters, onClose }: { filters: ExportOrders
       ) : (
         <div className="space-y-5">
           <p className="text-sm text-ink-soft">
-            {picked ? fmt(t.scopeSelected, { count: picked }) : filtered ? t.scopeFiltered : t.scopeAll} {fmt(t.limit, { max: catalogue.maxOrders.toLocaleString() })}
+            {picked ? fmt(t.scopeSelected, { count: picked }) : filtered ? t.scopeFiltered : t.scopeAll} {fmt(t.limit, { max: formatNumber(catalogue.maxOrders) })}
           </p>
           {background && <p className="text-sm text-ink-soft">{t.background}</p>}
           <p className="text-xs text-ink-soft">{t.masked}</p>

@@ -2,8 +2,9 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEv
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, cn } from "@store-builder/ui";
 import { IconCaretDown } from "@/components/icons";
-import { fmt, getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { pluralOf } from "@/lib/plural";
+import { numberFormat } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -148,7 +149,7 @@ export function ChipRow<T extends string>({
   // False until the first placement: on arrival the chosen chip is simply there, afterwards the row travels to it.
   const placed = useRef(false);
   // Figures in the viewer's digits.
-  const digits = new Intl.NumberFormat(getIntlLocale());
+  const digits = numberFormat();
 
   const tuckedAway = (item: ChipItem<T>) => collapseEmpty && item.count === 0 && item.value !== value;
   const inRow = items.filter((item) => !tuckedAway(item));

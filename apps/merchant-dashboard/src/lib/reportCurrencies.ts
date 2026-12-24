@@ -5,8 +5,8 @@ import { apiClient } from "@/lib/apiClient";
 import { useBoardMoney } from "@/lib/analyticsBoard";
 import { REPORT_CURRENCIES_ENABLED } from "@/lib/features";
 import { onSessionEnd } from "@/lib/requestCache";
-import { getIntlLocale } from "@/i18n/LocaleContext";
 import { dateFormat } from "@/lib/dates";
+import { numberFormat } from "./numbers";
 
 /**
  * The currency the analytics are read in, at the store's own rates
@@ -22,7 +22,7 @@ export const CURRENCY_PARAM = "currency";
 export const RATES_SETTINGS_PATH = "/settings?tab=account-settings";
 
 /** "50.00", "3.6725": at least the cents, and every decimal the merchant wrote. */
-export const formatRate = (rate: number) => new Intl.NumberFormat(getIntlLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 6 }).format(rate);
+export const formatRate = (rate: number) => numberFormat({ minimumFractionDigits: 2, maximumFractionDigits: 6 }).format(rate);
 
 /** "Dec 3" (as the language writes it), with the year only when it is not this one. */
 export function formatRateDay(iso: string, now = new Date()): string {
@@ -100,7 +100,7 @@ export function useExchangeRates(workspaceId: string): ExchangeRates | null {
  */
 export function inHundredths(code: string): boolean {
   try {
-    return new Intl.NumberFormat("en", { style: "currency", currency: code }).resolvedOptions().maximumFractionDigits === 2;
+    return numberFormat({ style: "currency", currency: code }, "en").resolvedOptions().maximumFractionDigits === 2;
   } catch {
     return false;
   }

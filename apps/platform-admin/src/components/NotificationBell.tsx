@@ -48,8 +48,11 @@ export function NotificationBell() {
 
   useEffect(() => {
     refreshCount();
-    const timer = window.setInterval(refreshCount, live === "off" ? POLL_MS : live === "live" ? LIVE_POLL_MS : FALLBACK_MS);
-    if (live === "off") return () => window.clearInterval(timer);
+    // A tab in the background asks nothing; it reads the count once it is looked at again.
+    const tick = () => {
+      if (document.visibilityState !== "hidden") refreshCount();
+    };
+    const timer = window.setInterval(tick, live === "off" ? POLL_MS : live === "live" ? LIVE_POLL_MS : FALLBACK_MS);
     const onVisible = () => {
       if (document.visibilityState === "visible") refreshCount();
     };

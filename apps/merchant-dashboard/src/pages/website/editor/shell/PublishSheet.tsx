@@ -15,6 +15,7 @@ import type { StoreLook } from "../storeLook";
 import { publishWarnings, type PublishWarning } from "./publishChecks";
 import { loadRunningOffers } from "./runningOffers";
 import { localPublishProblems, pageChange } from "./treeTools";
+import { numberFormat } from "@/lib/numbers";
 
 /**
  * How many pages the live version holds. Only the published-versions list
@@ -77,7 +78,7 @@ function Warnings({ warnings, onOpen }: { warnings: PublishWarning[]; onOpen: (w
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm text-ink">
                     {t[`warning_${warning.kind}`]}
-                    {warning.count > 1 && <span className="text-ink-soft"> ({new Intl.NumberFormat(intlLocaleOf(locale)).format(warning.count)})</span>}
+                    {warning.count > 1 && <span className="text-ink-soft"> ({numberFormat({}, intlLocaleOf(locale)).format(warning.count)})</span>}
                   </span>
                   <span className="block truncate text-sm text-ink-soft">
                     <bdi>{warning.page?.title ?? t[`warningPart_${warning.part ?? "header"}`]}</bdi>

@@ -23,6 +23,7 @@ import { ImportRedirectsDialog } from "./ImportRedirectsDialog";
 import { RedirectDialog } from "./RedirectDialog";
 import { REDIRECT_STRINGS, SOURCE_KEY, STATUS_KEY } from "./redirectStrings";
 import { STACK } from "../sections/parts";
+import { numberFormat } from "@/lib/numbers";
 
 type Filter = "all" | UrlRedirectSource;
 
@@ -87,7 +88,7 @@ export function RedirectsTab() {
   const [pendingDelete, setPendingDelete] = useState<UrlRedirect | null>(null);
 
   const filtered = filter !== "all" || q !== "";
-  const number = (n: number) => new Intl.NumberFormat(intlLocale).format(n);
+  const number = (n: number) => numberFormat({}, intlLocale).format(n);
   const tabs: FilterTab<Filter>[] = [
     { value: "all", label: t.filterAll },
     { value: "manual", label: t.source_manual },

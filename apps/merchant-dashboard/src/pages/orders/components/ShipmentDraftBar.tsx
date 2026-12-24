@@ -27,11 +27,11 @@ const STRINGS = {
   ar: {
     save: "حفظ كمسودة",
     saving: "جارٍ الحفظ…",
-    saved: "اتحفظت المسودة. مفيش حاجة اتبعتت لشركة الشحن.",
+    saved: "حُفظت المسودة. لم يُرسل شيء إلى شركة الشحن.",
     savedAt: "مسودة محفوظة {date}",
     savedAtBy: "مسودة محفوظة {date} بواسطة {name}",
     discard: "مسح المسودة",
-    discarded: "اتمسحت المسودة.",
+    discarded: "حُذفت المسودة.",
   },
 } satisfies Messages;
 

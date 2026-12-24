@@ -576,7 +576,7 @@ const ERROR_STRINGS = {
   en: {
     permission: "You don't have permission to manage or publish funnels. Ask a workspace owner to update your role.",
     subscription:
-      "Your subscription has expired, so new funnels can't be created until it's renewed. Existing funnels keep working — see Settings → Plan and referral code.",
+      "Your subscription has expired, so new funnels can't be created until it's renewed. Existing funnels keep working. See Settings → Plan and referral code.",
     suspended: "This store has been suspended by Zimos, so new funnels can't be created. Contact Zimos support.",
     notPublished: "Publish this funnel before pausing or resuming it.",
     keyTaken: "A step with this key already exists in the funnel. Reload and try again.",
@@ -584,7 +584,7 @@ const ERROR_STRINGS = {
   ar: {
     permission: "ليست لديك صلاحية لإدارة مسارات البيع أو نشرها. اطلب من مالك مساحة العمل تحديث دورك.",
     subscription:
-      "انتهى اشتراكك، لذلك لا يمكن إنشاء مسارات بيع جديدة حتى يُجدَّد. مسارات البيع الحالية تعمل كالمعتاد — راجع قسم خطتي.",
+      "انتهى اشتراكك، لذلك لا يمكن إنشاء مسارات بيع جديدة حتى يُجدَّد. مسارات البيع الحالية تعمل كالمعتاد. راجع قسم خطتي.",
     suspended: "أوقفت Zimos هذا المتجر، لذلك لا يمكن إنشاء مسارات بيع جديدة. تواصل مع دعم Zimos.",
     notPublished: "انشر مسار البيع أولًا قبل إيقافه مؤقتًا أو استئنافه.",
     keyTaken: "توجد خطوة بنفس المعرّف في مسار البيع. أعد التحميل وحاول مرة أخرى.",

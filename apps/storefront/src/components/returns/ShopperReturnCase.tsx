@@ -28,7 +28,7 @@ const COPY = {
     noOptions: "Nothing to exchange this item for right now.",
     requestExchange: "Request exchange",
     chooseExchange: "Choose what you want instead.",
-    optionGone: "That size or colour is no longer available — choose another.",
+    optionGone: "That size or colour is no longer available. Choose another.",
     noExchanges: "This store doesn't take exchanges right now. Ask for a refund instead.",
     status_requested: "Under review",
     status_approved: "Approved",

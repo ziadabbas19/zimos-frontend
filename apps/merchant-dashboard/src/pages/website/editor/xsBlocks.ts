@@ -318,7 +318,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
               { value: "return", label: "Returns", labelAr: "استرجاع" },
             ],
           },
-          { key: "image", label: "Your own icon (instead of the one above)", labelAr: "أيقونة خاصة بك (بدلا من الأيقونة السابقة)", kind: "image" },
+          { key: "image", label: "Your own icon (instead of the one above)", labelAr: "أيقونة خاصة بك (بدلًا من الأيقونة السابقة)", kind: "image" },
           { key: "title", label: "Title", labelAr: "العنوان", kind: "text" },
           { key: "text", label: "Text", labelAr: "النص", kind: "textarea" },
         ],
@@ -520,7 +520,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
           { key: "product", label: "The product (its address name, slug)", labelAr: "المنتج (اسمه في الرابط)", kind: "text", ltr: true },
           { key: "also", label: "Other products for it (slugs, separated by commas)", labelAr: "منتجات أخرى له (أسماؤها في الرابط، بينها فاصلة)", kind: "text", ltr: true },
           { key: "image", label: "Picture (empty: the product's)", labelAr: "الصورة (الفارغة: صورة المنتج)", kind: "image" },
-          { key: "text", label: "Why it helps", labelAr: "إزاي بيساعد", kind: "textarea" },
+          { key: "text", label: "Why it helps", labelAr: "كيف يساعد", kind: "textarea" },
           { key: "points", label: "Points (one per line)", labelAr: "النقاط (كل نقطة في سطر)", kind: "textarea" },
         ],
       },
@@ -546,7 +546,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
         fields: [
           { key: "video", label: "Video: an Instagram or Facebook link, or an uploaded file", labelAr: "الفيديو: رابط إنستجرام أو فيسبوك، أو ملف مرفوع", kind: "videoSource" },
           { key: "image", label: "Picture before it plays (empty: the product's)", labelAr: "صورة قبل التشغيل (الفارغة: صورة المنتج)", kind: "image" },
-          { key: "product", label: "The product in it (its address name, slug)", labelAr: "المنتج اللي فيه (اسمه في الرابط)", kind: "text", ltr: true },
+          { key: "product", label: "The product in it (its address name, slug)", labelAr: "المنتج الذي فيه (اسمه في الرابط)", kind: "text", ltr: true },
         ],
       },
     ],
@@ -563,7 +563,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
         label: "Cards",
         kind: "itemList",
         itemLabel: "Card",
-        itemLabelAr: "كارت",
+        itemLabelAr: "بطاقة",
         titleKey: "title",
         max: 8,
         fields: [
@@ -757,7 +757,7 @@ export const XS_FIELD_AR: Record<string, string> = {
  */
 export const XS_CONTENT_AR: Record<string, string> = {
   slides: "الشرائح",
-  autoplay: "تغيير الشرائح تلقائيا",
+  autoplay: "تغيير الشرائح تلقائيًا",
   seconds: "عدد الثواني لكل شريحة",
   arrange: "شكل الشرائح",
   phoneText: "مكان الكلام على الهاتف",
@@ -811,7 +811,7 @@ export const XS_CONTENT_AR: Record<string, string> = {
   ctaLabel: "نص الزر",
   saveLabel: "نص التوفير",
   moreLabel: "النص قبل المنتجات الأخرى",
-  fallbackHref: "وجهة الزر لو المنتج مش موجود",
+  fallbackHref: "وجهة الزر إذا لم يكن المنتج موجودًا",
   cartLabel: "اسم زر السلة (يقرأ لقارئ الشاشة)",
   "xs_journey.items": "الاحتياجات",
   "xs_reels.items": "الفيديوهات",
@@ -819,31 +819,31 @@ export const XS_CONTENT_AR: Record<string, string> = {
 
 /** Arabic for those fields' hints, by key: the same on every band that has the field. */
 export const XS_HINT_AR: Record<string, string> = {
-  columns: "الحقل الفارغ يبقي شكل القالب. الهاتف والجهاز اللوحي يعرضان أعمدة أقل دائما.",
+  columns: "الحقل الفارغ يبقي شكل القالب. الهاتف والجهاز اللوحي يعرضان أعمدة أقل دائمًا.",
   height: "الحقل الفارغ يبقي ارتفاع القالب.",
   width: "أقصى عرض للمحتوى على الشاشة العريضة.",
   paddingTop: "الحقل الفارغ يبقي مسافة القالب.",
   paddingBottom: "الحقل الفارغ يبقي مسافة القالب.",
   gap: "الحقل الفارغ يبقي مسافة القالب.",
-  headingSize: "العنوان الكبير للقسم. الحقل الفارغ يبقي حجم القالب، ويصغر تلقائيا على الهاتف.",
+  headingSize: "العنوان الكبير للقسم. الحقل الفارغ يبقي حجم القالب، ويصغر تلقائيًا على الهاتف.",
   titleSize: "عنوان كل بطاقة أو عنصر داخل القسم.",
   textSize: "الجمل والسطور الصغيرة.",
   imageRatio: "كل صور القسم تأخذ هذا الشكل.",
-  imageHeight: "ارتفاع محدد بدلا من الشكل. اترك «شكل الصور» فارغا ليعمل.",
+  imageHeight: "ارتفاع محدد بدلًا من الشكل. اترك «شكل الصور» فارغًا ليعمل.",
   imageWidth: "الصورة الموجودة بجانب النص.",
-  buttonRadius: "صفر يعني حواف مربعة، و٣٠ أو أكثر يعني زرا على شكل كبسولة.",
+  buttonRadius: "صفر يعني حواف مربعة، و٣٠ أو أكثر يعني زرًا على شكل كبسولة.",
   headingColor: "الحقل الفارغ يبقي لون القالب.",
-  source: "عليها عرض الآن: منتجات الباقات والمجموعات الشغالة عندك، ومقدار التوفير. إذا لم يوجد عرض شغال يظهر القسم المكتوب تحت.",
+  source: "عليها عرض الآن: منتجات الباقات والمجموعات المفعّلة لديك، ومقدار التوفير. إذا لم يوجد عرض مفعّل، يظهر القسم المكتوب بالأسفل.",
   arrange: "بعض القوالب ترسم الشريحة الواحدة بشكل مختلف عن عدة شرائح. اختر شكلا ليبقى ثابتا مهما كان عدد الشرائح.",
   phoneText: "الحقل الفارغ يبقي مكان القالب.",
-  backgroundColor: "لون واحد بدلا من لون القالب أو صورته.",
-  collection: "اسم القسم كما يظهر في الرابط (slug). اتركه فارغا لعرض أحدث المنتجات.",
+  backgroundColor: "لون واحد بدلًا من لون القالب أو صورته.",
+  collection: "اسم القسم كما يظهر في الرابط (slug). اتركه فارغًا لعرض أحدث المنتجات.",
   limit: "زر «تحميل المزيد» يعرض المنتجات التالية.",
   quickView: "عند إيقافه، يفتح النص الموجود على البطاقة صفحة المنتج.",
-  endsAt: "يظهر العداد حتى هذا الموعد. اتركه فارغا إذا لم ترد عدادا.",
-  discountLabel: "{percent} هي نسبة الخصم، و{amount} هو المبلغ اللي بيوفره.",
+  endsAt: "يظهر العداد حتى هذا الموعد. اتركه فارغًا إذا لم ترد عدادا.",
+  discountLabel: "{percent} هي نسبة الخصم، و{amount} هو المبلغ الذي يوفره.",
   viewLabel: "{option} هو أول اختيار للمنتج (اللون، المقاس).",
-  saveLabel: "[amount] هو المبلغ اللي بيوفره المنتج عن سعره القديم.",
+  saveLabel: "[amount] هو المبلغ الذي يوفره المنتج عن سعره القديم.",
 };
 
 /** Arabic for those fields' choices (`key.value`), merged into the editor's option labels. */
@@ -863,7 +863,7 @@ export const XS_OPTION_AR: Record<string, string> = {
   "headingWeight.medium": "متوسط",
   "headingWeight.semibold": "شبه عريض",
   "headingWeight.bold": "عريض",
-  "headingWeight.black": "عريض جدا",
+  "headingWeight.black": "عريض جدًا",
   "imageRatio.1:1": "مربع (1:1)",
   "imageRatio.4:3": "عرضي (4:3)",
   "imageRatio.3:2": "عرضي (3:2)",
@@ -896,7 +896,7 @@ export const XS_LABEL_AR: Record<XsType, string> = {
   xs_showcase: "منتجات مع مقدمة (شكل قالب)",
   xs_features: "أسباب بأيقونات (شكل قالب)",
   xs_split: "ثلاث صور وقائمة (شكل قالب)",
-  xs_minis: "كروت منتجات صغيرة (شكل قالب)",
+  xs_minis: "بطاقات منتجات صغيرة (شكل قالب)",
   xs_quotes: "آراء العملاء (شكل قالب)",
   xs_gallery: "صف صور (شكل قالب)",
   xs_newsletter: "اشتراك النشرة البريدية (شكل قالب)",
@@ -904,7 +904,7 @@ export const XS_LABEL_AR: Record<XsType, string> = {
   xs_video: "فيديو (شكل قالب)",
   xs_posts: "بطاقات مقالات (شكل قالب)",
   xs_rail: "شماعة الملابس (شكل قالب)",
-  xs_stack: "كروت متراصة تتقلب (شكل قالب)",
+  xs_stack: "بطاقات متراصة تتقلب (شكل قالب)",
   xs_journey: "اختاري حسب احتياجك (شكل قالب)",
   xs_reels: "فيديوهات المنتجات (شكل قالب)",
 };
@@ -967,7 +967,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Slider 01",
         labelAr: "سلايدر ٠١",
         description: "Full-height pictures with a small line, a large serif heading and a rounded button that drop in one after the other.",
-        descriptionAr: "صور بارتفاع الشاشة فوقها سطر صغير وعنوان كبير وزر دائري، يظهرون واحدا بعد الآخر.",
+        descriptionAr: "صور بارتفاع الشاشة فوقها سطر صغير وعنوان كبير وزر دائري، يظهرون واحدًا بعد الآخر.",
         content: {
           slides: [
             { image: art("01", "slide-01.jpg"), eyebrow: "Women Collection 2018", heading: "NEW SEASON", buttonLabel: "Shop Now", buttonHref: "/products" },
@@ -1150,9 +1150,9 @@ const XS_TEMPLATES: XsTemplate[] = [
       {
         type: "xs_minis",
         label: "Small cards 02",
-        labelAr: "كروت صغيرة ٠٢",
+        labelAr: "بطاقات صغيرة ٠٢",
         description: "Three of your products as small cards side by side: a picture on a tinted square, the name and a link.",
-        descriptionAr: "ثلاثة من منتجاتك في كروت صغيرة متجاورة: صورة على مربع ملون، والاسم ورابط.",
+        descriptionAr: "ثلاثة من منتجاتك في بطاقات صغيرة متجاورة: صورة على مربع ملون، والاسم ورابط.",
         content: { limit: 3, linkLabel: "Read More" },
       },
       {
@@ -1160,7 +1160,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Quotes 02",
         labelAr: "آراء ٠٢",
         description: "Your customers' words one at a time, with a round picture, arrows at the sides and dots underneath.",
-        descriptionAr: "آراء عملائك واحدا بعد الآخر، مع صورة دائرية وأسهم على الجانبين ونقاط في الأسفل.",
+        descriptionAr: "آراء عملائك واحدًا بعد الآخر، مع صورة دائرية وأسهم على الجانبين ونقاط في الأسفل.",
         content: {
           heading: "Testimonials",
           items: [
@@ -1273,7 +1273,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Contact 02",
         labelAr: "تواصل ٠٢",
         description: "A message form on a white rounded card beside your address, phone and email. Messages arrive in your Contacts.",
-        descriptionAr: "نموذج رسالة على كارت أبيض بحواف دائرية بجانب عنوانك وهاتفك وبريدك. الرسائل تصل إلى جهات الاتصال.",
+        descriptionAr: "نموذج رسالة على بطاقة بيضاء بحواف دائرية بجانب عنوانك وهاتفك وبريدك. الرسائل تصل إلى جهات الاتصال.",
         content: {
           heading: "Get In Touch",
           contactPlaceholder: "Email address",
@@ -1384,7 +1384,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Quotes 03",
         labelAr: "آراء ٠٣",
         description: "Your customers' words in a large serif, one at a time, on a pale ground.",
-        descriptionAr: "آراء عملائك بخط كبير، واحدا بعد الآخر، على خلفية فاتحة.",
+        descriptionAr: "آراء عملائك بخط كبير، واحدًا بعد الآخر، على خلفية فاتحة.",
         content: {
           heading: "WE LOVE GOOD COMPLIMENT",
           items: [
@@ -1764,9 +1764,9 @@ const XS_TEMPLATES: XsTemplate[] = [
       {
         type: "xs_banners",
         label: "Category cards 06",
-        labelAr: "كروت أقسام ٠٦",
+        labelAr: "بطاقات أقسام ٠٦",
         description: "Framed cards, each with a small count over a picture that zooms on hover and the category's name beneath.",
-        descriptionAr: "كروت بإطار، في كل كارت عدد صغير فوق صورة تكبر عند المرور واسم القسم تحتها.",
+        descriptionAr: "بطاقات بإطار، في كل بطاقة عدد صغير فوق صورة تكبر عند المرور واسم القسم تحتها.",
         content: {
           variant: "card",
           items: [
@@ -1795,7 +1795,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Product grid 06",
         labelAr: "شبكة منتجات ٠٦",
         description: "A centred heading between two short rules, over four columns of your products in framed cards.",
-        descriptionAr: "عنوان في المنتصف بين خطين قصيرين، فوق أربعة أعمدة من منتجاتك في كروت بإطار.",
+        descriptionAr: "عنوان في المنتصف بين خطين قصيرين، فوق أربعة أعمدة من منتجاتك في بطاقات بإطار.",
         content: { allLabel: "All Products", searchLabel: "Search", loadMoreLabel: "Load More", searchPlaceholder: "Search by name", viewLabel: "View Detail", openLabel: "Add To Cart", heading: "Trandy Products", limit: 8, showTabs: false, showSearch: false },
       },
       {
@@ -1844,7 +1844,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Main banner 07",
         labelAr: "واجهة ٠٧",
         description: "A small orange line and a very large green heading on a photograph, with a rounded picture beside them.",
-        descriptionAr: "سطر برتقالي صغير وعنوان أخضر كبير جدا فوق صورة، وبجانبهما صورة بحواف دائرية.",
+        descriptionAr: "سطر برتقالي صغير وعنوان أخضر كبير جدًا فوق صورة، وبجانبهما صورة بحواف دائرية.",
         content: { heading: "Organic Veggies & Fruits Foods", text: "100% Organic Foods", buttonLabel: "Shop Now", buttonHref: "/products", image: art("07", "hero-img-1.png") },
       },
       {
@@ -1852,7 +1852,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Promises 07",
         labelAr: "وعود ٠٧",
         description: "Four pale rounded cards, each with a line icon on an orange disc, a title and a line.",
-        descriptionAr: "أربعة كروت فاتحة بحواف دائرية، في كل كارت أيقونة على دائرة برتقالية وعنوان وسطر.",
+        descriptionAr: "أربع بطاقات فاتحة بحواف دائرية، في كل بطاقة أيقونة على دائرة برتقالية وعنوان وسطر.",
         content: {
           items: [
             { icon: "truck", image: art("07", "ico-1.svg"), title: "Free Shipping", text: "Free on orders over EGP 300" },
@@ -1867,15 +1867,15 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Product grid 07",
         labelAr: "شبكة منتجات ٠٧",
         description: "A bold heading with your collections as rounded pills across from it, over rounded product cards with an orange outline.",
-        descriptionAr: "عنوان عريض ومقابله أقسامك كأزرار دائرية، فوق كروت منتجات بحواف دائرية وإطار برتقالي.",
+        descriptionAr: "عنوان عريض ومقابله أقسامك كأزرار دائرية، فوق بطاقات منتجات بحواف دائرية وإطار برتقالي.",
         content: { searchLabel: "Search", viewLabel: "Quick View", allLabel: "All Products", searchPlaceholder: "keywords", loadMoreLabel: "View More", openLabel: "Add to cart", heading: "Our Organic Products", limit: 8, showSearch: false },
       },
       {
         type: "xs_banners",
         label: "Offer cards 07",
-        labelAr: "كروت عروض ٠٧",
+        labelAr: "بطاقات عروض ٠٧",
         description: "Three rounded cards in green, slate and orange, each a picture with a white label set into its lower edge.",
-        descriptionAr: "ثلاثة كروت بحواف دائرية بالأخضر والرمادي والبرتقالي، في كل كارت صورة وتحتها بطاقة بيضاء.",
+        descriptionAr: "ثلاث بطاقات بحواف دائرية بالأخضر والرمادي والبرتقالي، في كل بطاقة صورة وتحتها بطاقة بيضاء.",
         content: {
           variant: "card",
           items: [
@@ -1890,7 +1890,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Offer 07",
         labelAr: "عرض ٠٧",
         description: "A very large white heading, a paragraph and an outlined button on orange, with a picture on the other side.",
-        descriptionAr: "عنوان أبيض كبير جدا وفقرة وزر بإطار على خلفية برتقالية، وفي الجهة الأخرى صورة.",
+        descriptionAr: "عنوان أبيض كبير جدًا وفقرة وزر بإطار على خلفية برتقالية، وفي الجهة الأخرى صورة.",
         content: {
           images: [art("07", "baner-1.png")],
           heading: "Fresh Exotic Fruits in Our Store",
@@ -1904,7 +1904,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Quotes 07",
         labelAr: "آراء ٠٧",
         description: "Your customers' words on a pale rounded card, one at a time, with a rule and the customer's picture and name beneath.",
-        descriptionAr: "آراء عملائك على كارت فاتح بحواف دائرية، واحدا بعد الآخر، وتحتها خط وصورة العميل واسمه.",
+        descriptionAr: "آراء عملائك على بطاقة فاتحة بحواف دائرية، واحدًا بعد الآخر، وتحتها خط وصورة العميل واسمه.",
         content: {
           heading: "Our Client Saying!",
           items: [
@@ -1927,7 +1927,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Contact 07",
         labelAr: "تواصل ٠٧",
         description: "A message form on a pale rounded card beside your address, email and phone. Messages arrive in your Contacts.",
-        descriptionAr: "نموذج رسالة على كارت فاتح بحواف دائرية بجانب عنوانك وبريدك وهاتفك. الرسائل تصل إلى جهات الاتصال.",
+        descriptionAr: "نموذج رسالة على بطاقة فاتحة بحواف دائرية بجانب عنوانك وبريدك وهاتفك. الرسائل تصل إلى جهات الاتصال.",
         content: {
           heading: "Get in touch",
           contactPlaceholder: "Enter Your Email",
@@ -1951,7 +1951,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Main banner 08",
         labelAr: "واجهة ٠٨",
         description: "A very large dark heading, a paragraph and an orange gradient pill button on a pale photograph, with a product picture beside them.",
-        descriptionAr: "عنوان غامق كبير جدا وفقرة وزر برتقالي متدرج على صورة فاتحة، وبجانبهم صورة منتج.",
+        descriptionAr: "عنوان غامق كبير جدًا وفقرة وزر برتقالي متدرج على صورة فاتحة، وبجانبهم صورة منتج.",
         content: { heading: "Nike New Collection!", text: "Discover the latest sneakers, designed to bring comfort, performance and style together. Your next step starts here.", buttonLabel: "Shop Now", buttonHref: "/products", image: art("08", "banner-img.png") },
       },
       {
@@ -2046,7 +2046,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Product stories 09",
         labelAr: "قصص منتجات ٠٩",
         description: "A product picture and a few large words side by side, swapping sides from one part to the next.",
-        descriptionAr: "صورة منتج وكلمات كبيرة قليلة جنبا إلى جنب، يتبادلان الجهة من جزء لآخر.",
+        descriptionAr: "صورة منتج وكلمات كبيرة قليلة جنبًا إلى جنب، يتبادلان الجهة من جزء لآخر.",
         content: {
           items: [
             { title: "Printed memory foam brief modern throw pillow case", body: "Starting from EGP 380", image: art("09", "single_product_1.png") },
@@ -2068,7 +2068,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Quotes 09",
         labelAr: "آراء ٠٩",
         description: "Your customers' words in white on a plum gradient, one at a time.",
-        descriptionAr: "آراء عملائك بالأبيض على تدرج بنفسجي، واحدا بعد الآخر.",
+        descriptionAr: "آراء عملائك بالأبيض على تدرج بنفسجي، واحدًا بعد الآخر.",
         content: {
           items: [
             { quote: "I tried the neck pillow on my last trip and it was so comfortable that I ordered one for everyone in the family.", name: "Ahmed El Sherif", image: art("09", "client.png") },
@@ -2081,7 +2081,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Promises 09",
         labelAr: "وعود ٠٩",
         description: "A heading and a paragraph, then four soft pale cards with a line icon and a title each.",
-        descriptionAr: "عنوان وفقرة، ثم أربعة كروت فاتحة ناعمة في كل كارت أيقونة وعنوان.",
+        descriptionAr: "عنوان وفقرة، ثم أربع بطاقات فاتحة ناعمة في كل بطاقة أيقونة وعنوان.",
         content: {
           heading: "Your comfort deserves materials without compromise",
           text: "Our pillows are made of high-density memory foam and soft washable fabrics for ideal support and comfort that lasts for years. Every piece passes a careful quality check before it reaches your home.",
@@ -2155,7 +2155,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Main banner 10",
         labelAr: "واجهة ١٠",
         description: "A figure standing on the start side of a soft photograph, with a red line, a very large black heading and a red square button beside it.",
-        descriptionAr: "شخص واقف في جانب صورة ناعمة، وبجانبه سطر أحمر وعنوان أسود كبير جدا وزر أحمر مربع.",
+        descriptionAr: "شخص واقف في جانب صورة ناعمة، وبجانبه سطر أحمر وعنوان أسود كبير جدًا وزر أحمر مربع.",
         content: { heading: "Winter Collection", text: "60% Discount", buttonLabel: "Shop Now", buttonHref: "/products", image: art("10", "hero_man.png") },
       },
       {
@@ -2264,7 +2264,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Billboard 11",
         labelAr: "واجهة ١١",
         description: "A wide picture with a very large heading on a soft blush panel and a black square button under it.",
-        descriptionAr: "صورة عريضة وعليها عنوان كبير جدا فوق لوحة وردية ناعمة وتحته زر أسود مربع.",
+        descriptionAr: "صورة عريضة وعليها عنوان كبير جدًا فوق لوحة وردية ناعمة وتحته زر أسود مربع.",
         content: {
           slides: [{ image: art("11", "banner-image.jpg"), heading: "Make your fashion look swanky.", buttonLabel: "Shop Now", buttonHref: "/products" }],
           autoplay: false,
@@ -2297,7 +2297,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Quotes 11",
         labelAr: "آراء ١١",
         description: "Your customers' words in a large display face on a blush ground, one at a time.",
-        descriptionAr: "آراء عملائك بخط عرض كبير على خلفية وردية، واحدا بعد الآخر.",
+        descriptionAr: "آراء عملائك بخط عرض كبير على خلفية وردية، واحدًا بعد الآخر.",
         content: {
           items: [
             { quote: "A great range and fabrics worth every pound! My pieces arrived on time, beautifully wrapped, and the sizes were spot on. It is now my go-to shop for every occasion.", name: "Emma Chamberlin", image: art("11", "author-image.jpg") },
@@ -2390,7 +2390,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Main banner 12",
         labelAr: "واجهة ١٢",
         description: "A very large thin upper-case heading and a black square button on pale blue-grey, with a product picture beside them.",
-        descriptionAr: "عنوان رفيع كبير جدا بحروف كبيرة وزر أسود مربع على رمادي مزرق فاتح، وبجانبهما صورة منتج.",
+        descriptionAr: "عنوان رفيع كبير جدًا بحروف كبيرة وزر أسود مربع على رمادي مزرق فاتح، وبجانبهما صورة منتج.",
         content: { heading: "Your Products Are Great.", buttonLabel: "Shop Product", buttonHref: "/products", image: art("12", "banner-image.png") },
       },
       {
@@ -2421,7 +2421,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Sale 12",
         labelAr: "تخفيضات ١٢",
         description: "A small blue line, a very large thin heading and a black square button on the pale ground, with a product picture on the other side.",
-        descriptionAr: "سطر أزرق صغير وعنوان رفيع كبير جدا وزر أسود مربع على الخلفية الفاتحة، وفي الجهة الأخرى صورة منتج.",
+        descriptionAr: "سطر أزرق صغير وعنوان رفيع كبير جدًا وزر أسود مربع على الخلفية الفاتحة، وفي الجهة الأخرى صورة منتج.",
         content: { images: [art("12", "single-image1.png")], heading: "New year sale", text: "10% off", buttonLabel: "Shop Sale", buttonHref: "/products" },
       },
       {
@@ -2429,7 +2429,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Quotes 12",
         labelAr: "آراء ١٢",
         description: "Your customers' words in a large thin face, one at a time.",
-        descriptionAr: "آراء عملائك بخط رفيع كبير، واحدا بعد الآخر.",
+        descriptionAr: "آراء عملائك بخط رفيع كبير، واحدًا بعد الآخر.",
         content: {
           items: [
             { quote: "I bought my phone and smartwatch here; both arrived genuine, carefully packed and ahead of time. Respectful service and truly competitive prices.", name: "Emma Chamberlin" },
@@ -2555,7 +2555,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Reviews 13",
         labelAr: "تقييمات ١٣",
         description: "Your customers' words on a white card on a pale ground, one at a time.",
-        descriptionAr: "آراء عملائك على كارت أبيض فوق خلفية فاتحة، واحدا بعد الآخر.",
+        descriptionAr: "آراء عملائك على بطاقة بيضاء فوق خلفية فاتحة، واحدًا بعد الآخر.",
         content: {
           heading: "What our customers say",
           items: [
@@ -2644,7 +2644,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Product grid 14",
         labelAr: "شبكة منتجات ١٤",
         description: "A centred serif heading over a red bar, then three columns of your products on pale cards in a white frame, with a red button under the grid.",
-        descriptionAr: "عنوان في المنتصف تحته شرطة حمراء، ثم ثلاثة أعمدة من منتجاتك على كروت فاتحة بإطار أبيض، وتحت الشبكة زر أحمر.",
+        descriptionAr: "عنوان في المنتصف تحته شرطة حمراء، ثم ثلاثة أعمدة من منتجاتك على بطاقات فاتحة بإطار أبيض، وتحت الشبكة زر أحمر.",
         content: { allLabel: "All Products", searchLabel: "Search", searchPlaceholder: "Search", loadMoreLabel: "View All products", viewLabel: "Buy Now", openLabel: "Add To Cart", heading: "Our products", linkLabel: "View All products", linkHref: "/products", limit: 12, showTabs: false, showSearch: false },
       },
       {
@@ -2660,7 +2660,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Testimonials 14",
         labelAr: "آراء ١٤",
         description: "Your customers' words one at a time under a round portrait and a name, with round red arrows at the sides.",
-        descriptionAr: "آراء عملائك واحدا بعد الآخر تحت صورة دائرية واسم، وعلى الجانبين أسهم حمراء دائرية.",
+        descriptionAr: "آراء عملائك واحدًا بعد الآخر تحت صورة دائرية واسم، وعلى الجانبين أسهم حمراء دائرية.",
         content: {
           heading: "Customer's Testimonial",
           items: [
@@ -2764,7 +2764,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Product row 15",
         labelAr: "صف منتجات ١٥",
         description: "A capital heading with your collections as red-underlined tabs across from it, over one row of framed product cards to slide along; a card takes a red ring and a red pill button on hover.",
-        descriptionAr: "عنوان بحروف كبيرة ومقابله أقسامك كتبويبات تحتها خط أحمر، فوق صف واحد من كروت منتجات بإطار يتحرك بالأسهم، والكارت يأخذ إطارا أحمر وزرا أحمر عند المرور.",
+        descriptionAr: "عنوان بحروف كبيرة ومقابله أقسامك كتبويبات تحتها خط أحمر، فوق صف واحد من بطاقات منتجات بإطار يتحرك بالأسهم، والبطاقة تأخذ إطارًا أحمر وزرًا أحمر عند المرور.",
         content: { loadMoreLabel: "Load More", allLabel: "All Categories", searchLabel: "Search", searchPlaceholder: "Search here", viewLabel: "quick view", openLabel: "add to cart", heading: "New Products", limit: 8, layout: "slider", showSearch: false },
       },
       {
@@ -2846,7 +2846,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Slider 16",
         labelAr: "سلايدر ١٦",
         description: "Wide pictures with a very large white heading, a sentence and a red pill button low on the picture.",
-        descriptionAr: "صور عريضة عليها عنوان أبيض كبير جدا وجملة وزر أحمر بيضاوي في أسفل الصورة.",
+        descriptionAr: "صور عريضة عليها عنوان أبيض كبير جدًا وجملة وزر أحمر بيضاوي في أسفل الصورة.",
         content: {
           slides: [
             { image: art("16", "slide-1.jpg"), heading: "Women", text: "Experience the best in sportswear with our latest collection.", buttonLabel: "Shop Now", buttonHref: "/products" },
@@ -2874,15 +2874,15 @@ const XS_TEMPLATES: XsTemplate[] = [
       {
         type: "xs_products",
         label: "Product cards 16",
-        labelAr: "كروت منتجات ١٦",
+        labelAr: "بطاقات منتجات ١٦",
         description: "A bold heading over four white cards with a soft shadow: a tall rounded picture, the name, the price (red when marked down) and a full-width red pill button.",
-        descriptionAr: "عنوان عريض فوق أربعة كروت بيضاء بظل خفيف: صورة طولية بحواف دائرية واسم المنتج وسعره (بالأحمر لو عليه خصم) وزر أحمر بيضاوي بعرض الكارت.",
+        descriptionAr: "عنوان عريض فوق أربع بطاقات بيضاء بظل خفيف: صورة طولية بحواف دائرية واسم المنتج وسعره (بالأحمر إذا كان عليه خصم) وزر أحمر بيضاوي بعرض البطاقة.",
         content: { allLabel: "All Products", loadMoreLabel: "Load More", viewLabel: "Quick View", searchLabel: "Search", searchPlaceholder: "Search for products...", openLabel: "Add to Cart", heading: "Popular products", limit: 4, showTabs: false, showSearch: false },
       },
       {
         type: "xs_products",
         label: "Product cards 16",
-        labelAr: "كروت منتجات ١٦",
+        labelAr: "بطاقات منتجات ١٦",
         description: "",
         descriptionAr: "",
         content: { allLabel: "All Products", loadMoreLabel: "Load More", viewLabel: "Quick View", searchLabel: "Search", searchPlaceholder: "Search for products...", openLabel: "Add to Cart", heading: "Latest products", limit: 4, showTabs: false, showSearch: false },
@@ -2947,7 +2947,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Contact 16",
         labelAr: "تواصل ١٦",
         description: "A message form with pill-shaped fields and a red pill button in one white shadowed card, and your address, phone and email in the card beside it. Messages arrive in your Contacts.",
-        descriptionAr: "نموذج رسالة بخانات بيضاوية وزر أحمر بيضاوي في كارت أبيض بظل، وعنوانك وهاتفك وبريدك في الكارت المجاور. الرسائل تصل إلى جهات الاتصال.",
+        descriptionAr: "نموذج رسالة بخانات بيضاوية وزر أحمر بيضاوي في بطاقة بيضاء بظل، وعنوانك وهاتفك وبريدك في البطاقة المجاورة. الرسائل تصل إلى جهات الاتصال.",
         content: {
           heading: "Contact Us",
           contactPlaceholder: "Enter your email address",
@@ -2986,7 +2986,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Services 17",
         labelAr: "خدمات ١٧",
         description: "A centred bold heading and line, then three outlined cards with a small black icon, an orange title and a paragraph each; an orange bar tops the card under the pointer.",
-        descriptionAr: "عنوان عريض وسطر في المنتصف، ثم ثلاثة كروت بإطار في كل كارت أيقونة سوداء صغيرة وعنوان برتقالي وفقرة، ويظهر شريط برتقالي أعلى الكارت عند المرور.",
+        descriptionAr: "عنوان عريض وسطر في المنتصف، ثم ثلاث بطاقات بإطار في كل بطاقة أيقونة سوداء صغيرة وعنوان برتقالي وفقرة، ويظهر شريط برتقالي أعلى البطاقة عند المرور.",
         content: {
           heading: "Our Services",
           text: "Fresh, hand-picked fruit, from the farm to your door every day.",
@@ -3010,7 +3010,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Page title 17",
         labelAr: "عنوان صفحة ١٧",
         description: "A very large white heading in capitals in the middle of a wide dimmed photograph.",
-        descriptionAr: "عنوان أبيض كبير جدا في منتصف صورة عريضة معتمة.",
+        descriptionAr: "عنوان أبيض كبير جدًا في منتصف صورة عريضة معتمة.",
         content: { heading: "Very tasty fruits", image: art("17", "tasty.jpg") },
       },
       {
@@ -3018,7 +3018,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Quotes 17",
         labelAr: "آراء ١٧",
         description: "A centred bold heading, then your customers' words one at a time: a picture, the name and the words in the middle, with two round dark arrows underneath.",
-        descriptionAr: "عنوان عريض في المنتصف، ثم آراء عملائك واحدا بعد الآخر: صورة ثم الاسم ثم الكلام في المنتصف، وتحتها سهمان دائريان غامقان.",
+        descriptionAr: "عنوان عريض في المنتصف، ثم آراء عملائك واحدًا بعد الآخر: صورة ثم الاسم ثم الكلام في المنتصف، وتحتها سهمان دائريان غامقان.",
         content: {
           heading: "Testimonial",
           items: [
@@ -3048,7 +3048,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Page title 17",
         labelAr: "عنوان صفحة ١٧",
         description: "A very large white heading in capitals in the middle of a wide dimmed photograph.",
-        descriptionAr: "عنوان أبيض كبير جدا في منتصف صورة عريضة معتمة.",
+        descriptionAr: "عنوان أبيض كبير جدًا في منتصف صورة عريضة معتمة.",
         content: { heading: "Contact Us", image: art("17", "tasty.jpg") },
         page: { path: "/contact", title: "Contact" },
         library: false,
@@ -3073,7 +3073,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Main banner 21",
         labelAr: "واجهة ٢١",
         description: "A dark photograph the height of the screen, with a very large script heading, an italic line and a hairline under them in the middle.",
-        descriptionAr: "صورة داكنة بارتفاع الشاشة، وفي منتصفها عنوان كبير جدا بخط يدوي وتحته سطر مائل وخط رفيع.",
+        descriptionAr: "صورة داكنة بارتفاع الشاشة، وفي منتصفها عنوان كبير جدًا بخط يدوي وتحته سطر مائل وخط رفيع.",
         content: {
           slides: [{ image: art("21", "steak.jpg"), heading: "Restaurant", text: '" Best in the city "' }],
         },
@@ -3103,7 +3103,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Menu grid 21",
         labelAr: "شبكة المنيو ٢١",
         description: "Your collections as bold tabs in the middle, over small cards of your products: a picture on a red block with the name and a large white price.",
-        descriptionAr: "أقسامك كتبويبات عريضة في المنتصف، وتحتها كروت صغيرة لمنتجاتك: صورة فوق مستطيل أحمر عليه الاسم والسعر بالأبيض.",
+        descriptionAr: "أقسامك كتبويبات عريضة في المنتصف، وتحتها بطاقات صغيرة لمنتجاتك: صورة فوق مستطيل أحمر عليه الاسم والسعر بالأبيض.",
         content: { searchLabel: "Search", searchPlaceholder: "Search", loadMoreLabel: "Load More", viewLabel: "Quick View", openLabel: "Add to cart", limit: 8, showSearch: false, allLabel: "All" },
       },
       {
@@ -3242,7 +3242,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Menu grid 21",
         labelAr: "شبكة المنيو ٢١",
         description: "Your collections as bold tabs in the middle, over small cards of your products: a picture on a red block with the name and a large white price.",
-        descriptionAr: "أقسامك كتبويبات عريضة في المنتصف، وتحتها كروت صغيرة لمنتجاتك: صورة فوق مستطيل أحمر عليه الاسم والسعر بالأبيض.",
+        descriptionAr: "أقسامك كتبويبات عريضة في المنتصف، وتحتها بطاقات صغيرة لمنتجاتك: صورة فوق مستطيل أحمر عليه الاسم والسعر بالأبيض.",
         content: { searchLabel: "Search", searchPlaceholder: "Search", loadMoreLabel: "Load More", viewLabel: "Quick View", openLabel: "Add to cart", limit: 12, showSearch: false, allLabel: "All" },
         page: { path: "/menu", title: "Menu" },
         library: false,
@@ -3271,7 +3271,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Offers 18",
         labelAr: "عروض ١٨",
         description: "Two dark cards side by side, each a round picture in a yellow ring beside a script title, a large discount line and a yellow pill link.",
-        descriptionAr: "كارتان داكنان متجاوران، في كل كارت صورة دائرية بإطار أصفر وبجانبها عنوان بخط يدوي وسطر خصم كبير وزر أصفر دائري.",
+        descriptionAr: "بطاقتان داكنتان متجاورتان، في كل بطاقة صورة دائرية بإطار أصفر وبجانبها عنوان بخط يدوي وسطر خصم كبير وزر أصفر دائري.",
         content: {
           items: [
             { image: art("18", "o1.jpg"), title: "Tasty Thursdays", text: "20% Off", linkLabel: "Order Now", href: "/menu" },
@@ -3284,7 +3284,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Menu 18",
         labelAr: "قائمة الطعام ١٨",
         description: "A centred script heading and your collections as rounded pills, over three columns of dark rounded cards: each dish on a pale top, its name and price beneath and a round yellow button beside the price.",
-        descriptionAr: "عنوان بخط يدوي في المنتصف وأقسامك كأزرار دائرية، فوق ثلاثة أعمدة من كروت داكنة بحواف دائرية: صورة الطبق على خلفية فاتحة، وتحتها الاسم والسعر وبجانب السعر زر أصفر دائري.",
+        descriptionAr: "عنوان بخط يدوي في المنتصف وأقسامك كأزرار دائرية، فوق ثلاثة أعمدة من بطاقات داكنة بحواف دائرية: صورة الطبق على خلفية فاتحة، وتحتها الاسم والسعر وبجانب السعر زر أصفر دائري.",
         content: { searchLabel: "Search", searchPlaceholder: "Search", viewLabel: "Quick View", openLabel: "Add to cart", allLabel: "All", loadMoreLabel: "View More", heading: "Our Menu", limit: 9, showSearch: false },
       },
       {
@@ -3318,7 +3318,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Quotes 18",
         labelAr: "آراء ١٨",
         description: "A centred script heading over your customers' words on a dark card, one at a time, with the customer's picture in a yellow ring hanging under the card and two round yellow arrows.",
-        descriptionAr: "عنوان بخط يدوي في المنتصف وتحته آراء عملائك على كارت داكن، واحدا بعد الآخر، وأسفل الكارت صورة العميل بإطار أصفر وسهمان أصفران دائريان.",
+        descriptionAr: "عنوان بخط يدوي في المنتصف وتحته آراء عملائك على بطاقة داكنة، واحدًا بعد الآخر، وأسفل البطاقة صورة العميل بإطار أصفر وسهمان أصفران دائريان.",
         content: {
           heading: "What Says Our Customers",
           items: [
@@ -3407,7 +3407,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Main banner 20",
         labelAr: "واجهة ٢٠",
         description: "A very large white heading, a paragraph and a square amber button on a darkened photograph, with a round plate turning slowly beside them.",
-        descriptionAr: "عنوان أبيض كبير جدا وفقرة وزر كهرماني مربع فوق صورة داكنة، وبجانبهم طبق دائري يدور ببطء.",
+        descriptionAr: "عنوان أبيض كبير جدًا وفقرة وزر كهرماني مربع فوق صورة داكنة، وبجانبهم طبق دائري يدور ببطء.",
         content: { heading: "Enjoy Our Delicious Meal", text: "Fresh dishes made by our master chefs with carefully chosen ingredients, in a warm setting made for family and friends.", buttonLabel: "Book A Table", buttonHref: "/contact", image: art("20", "hero.png") },
       },
       {
@@ -3479,7 +3479,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Chefs 20",
         labelAr: "الطهاة ٢٠",
         description: "A script line and a bold centred heading over four shadowed cards, each a round portrait, a name and a role.",
-        descriptionAr: "سطر بخط يدوي وعنوان عريض في المنتصف فوق أربعة كروت بظل خفيف، في كل كارت صورة دائرية واسم ووظيفة.",
+        descriptionAr: "سطر بخط يدوي وعنوان عريض في المنتصف فوق أربع بطاقات بظل خفيف، في كل بطاقة صورة دائرية واسم ووظيفة.",
         content: {
           heading: "Our Master Chefs",
           text: "Team Members",
@@ -3496,7 +3496,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Quotes 20",
         labelAr: "آراء ٢٠",
         description: "Your customers' words on an amber card, one at a time, with the customer's round picture, name and line beneath and ringed dots under the card.",
-        descriptionAr: "آراء عملائك على كارت كهرماني، واحدا بعد الآخر، وتحتها صورة العميل الدائرية واسمه وسطر عنه، ونقاط دائرية أسفل الكارت.",
+        descriptionAr: "آراء عملائك على بطاقة كهرمانية، واحدًا بعد الآخر، وتحتها صورة العميل الدائرية واسمه وسطر عنه، ونقاط دائرية أسفل البطاقة.",
         content: {
           heading: "Our Clients Say!!!",
           items: [
@@ -3512,7 +3512,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Page title 20",
         labelAr: "عنوان صفحة ٢٠",
         description: "The page's name in very large white letters on a darkened photograph.",
-        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدا فوق صورة داكنة.",
+        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدًا فوق صورة داكنة.",
         content: { heading: "About Us", image: art("20", "bg-hero.jpg") },
         page: { path: "/about", title: "About" },
       },
@@ -3536,7 +3536,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Chefs 20",
         labelAr: "الطهاة ٢٠",
         description: "A script line and a bold centred heading over four shadowed cards, each a round portrait, a name and a role.",
-        descriptionAr: "سطر بخط يدوي وعنوان عريض في المنتصف فوق أربعة كروت بظل خفيف، في كل كارت صورة دائرية واسم ووظيفة.",
+        descriptionAr: "سطر بخط يدوي وعنوان عريض في المنتصف فوق أربع بطاقات بظل خفيف، في كل بطاقة صورة دائرية واسم ووظيفة.",
         content: {
           heading: "Our Master Chefs",
           text: "Team Members",
@@ -3555,7 +3555,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Page title 20",
         labelAr: "عنوان صفحة ٢٠",
         description: "The page's name in very large white letters on a darkened photograph.",
-        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدا فوق صورة داكنة.",
+        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدًا فوق صورة داكنة.",
         content: { heading: "Food Menu", image: art("20", "bg-hero.jpg") },
         page: { path: "/menu", title: "Menu" },
         library: false,
@@ -3575,7 +3575,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Page title 20",
         labelAr: "عنوان صفحة ٢٠",
         description: "The page's name in very large white letters on a darkened photograph.",
-        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدا فوق صورة داكنة.",
+        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدًا فوق صورة داكنة.",
         content: { heading: "Contact Us", image: art("20", "bg-hero.jpg") },
         page: { path: "/contact", title: "Contact" },
         library: false,
@@ -3610,7 +3610,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Main banner 19",
         labelAr: "واجهة ١٩",
         description: "A photograph as tall as the screen under a dark veil, with a very large white heading and an italic line in its middle; the header lies clear over it.",
-        descriptionAr: "صورة بارتفاع الشاشة عليها ظل غامق، وفي وسطها عنوان أبيض كبير جدا وسطر مائل، والهيدر شفاف فوقها.",
+        descriptionAr: "صورة بارتفاع الشاشة عليها ظل غامق، وفي وسطها عنوان أبيض كبير جدًا وسطر مائل، ورأس الصفحة شفاف فوقها.",
         content: { heading: "The Best Coffee & Restaurant in the Heart of Cairo", text: "An authentic taste that brings you together at one table", image: art("19", "hero.jpg") },
       },
       {
@@ -3696,7 +3696,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Page title 19",
         labelAr: "عنوان صفحة ١٩",
         description: "The page's name in very large white letters over a dimmed photograph as tall as the screen; the header lies clear over it.",
-        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدا فوق صورة معتمة بارتفاع الشاشة، والهيدر شفاف فوقها.",
+        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدًا فوق صورة معتمة بارتفاع الشاشة، ورأس الصفحة شفاف فوقها.",
         content: { heading: "Get in Touch", image: art("19", "hero.jpg") },
         page: { path: "/contact", title: "Contact" },
       },
@@ -3724,7 +3724,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Page title 19",
         labelAr: "عنوان صفحة ١٩",
         description: "The page's name in very large white letters over a dimmed photograph as tall as the screen; the header lies clear over it.",
-        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدا فوق صورة معتمة بارتفاع الشاشة، والهيدر شفاف فوقها.",
+        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدًا فوق صورة معتمة بارتفاع الشاشة، ورأس الصفحة شفاف فوقها.",
         content: { heading: "About our Restaurant", image: art("19", "hero.jpg") },
         page: { path: "/about", title: "About" },
         library: false,
@@ -3778,7 +3778,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Page title 19",
         labelAr: "عنوان صفحة ١٩",
         description: "The page's name in very large white letters over a dimmed photograph as tall as the screen; the header lies clear over it.",
-        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدا فوق صورة معتمة بارتفاع الشاشة، والهيدر شفاف فوقها.",
+        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدًا فوق صورة معتمة بارتفاع الشاشة، ورأس الصفحة شفاف فوقها.",
         content: { heading: "See Our Menu", image: art("19", "hero.jpg") },
         page: { path: "/menu", title: "Menu" },
         library: false,
@@ -3803,7 +3803,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Main banner 22",
         labelAr: "واجهة ٢٢",
         description: "Centred white words under a violet glow on near-black: a very large heading, a line, a gradient pill button and an outlined one, with a wide rounded picture below.",
-        descriptionAr: "كلام أبيض في المنتصف تحت وهج بنفسجي على خلفية شبه سوداء: عنوان كبير جدا وسطر وزر كبسولة بتدرج لوني وآخر بإطار، وتحتهم صورة عريضة بحواف دائرية.",
+        descriptionAr: "كلام أبيض في المنتصف تحت وهج بنفسجي على خلفية شبه سوداء: عنوان كبير جدًا وسطر وزر كبسولة بتدرج لوني وآخر بإطار، وتحتهم صورة عريضة بحواف دائرية.",
         content: {
           heading: "The All-In-One Growth Software for Local Business Owners",
           text: "The complete automated system designed to capture more leads, follow up instantly, and grow your local business - all in one place.",
@@ -3817,9 +3817,9 @@ const XS_TEMPLATES: XsTemplate[] = [
       {
         type: "xs_features",
         label: "Feature cards 22",
-        labelAr: "كروت مميزات ٢٢",
+        labelAr: "بطاقات مميزات ٢٢",
         description: "A centred heading and line, then four soft dark cards, each a white icon, a bold title and a short list with every point on a line of its own.",
-        descriptionAr: "عنوان وسطر في المنتصف، ثم أربعة كروت داكنة ناعمة، في كل كارت أيقونة بيضاء وعنوان عريض وقائمة قصيرة كل بند فيها في سطر.",
+        descriptionAr: "عنوان وسطر في المنتصف، ثم أربع بطاقات داكنة ناعمة، في كل بطاقة أيقونة بيضاء وعنوان عريض وقائمة قصيرة كل بند فيها في سطر.",
         content: {
           heading: "Replace Your Clunky Tools With A Smart, All-In-One System",
           text: "Log in to a single powerful dashboard to manage everything seamlessly.",
@@ -3873,7 +3873,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Quotes 22",
         labelAr: "آراء ٢٢",
         description: "Your customers' words on a dark rounded card over a violet glow, one at a time: a quote mark, white words, and a small round picture beside the name.",
-        descriptionAr: "آراء عملائك على كارت داكن بحواف دائرية فوق وهج بنفسجي، واحدا بعد الآخر: علامة اقتباس وكلام أبيض وصورة دائرية صغيرة بجانب الاسم.",
+        descriptionAr: "آراء عملائك على بطاقة داكنة بحواف دائرية فوق وهج بنفسجي، واحدًا بعد الآخر: علامة اقتباس وكلام أبيض وصورة دائرية صغيرة بجانب الاسم.",
         content: {
           heading: "Real Stories From Local Business Owners",
           items: [
@@ -3889,7 +3889,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Three steps 22",
         labelAr: "ثلاث خطوات ٢٢",
         description: "A centred heading over three soft dark cards side by side, each a white icon, a numbered title and a sentence.",
-        descriptionAr: "عنوان في المنتصف فوق ثلاثة كروت داكنة ناعمة متجاورة، في كل كارت أيقونة بيضاء وعنوان مرقم وجملة.",
+        descriptionAr: "عنوان في المنتصف فوق ثلاث بطاقات داكنة ناعمة متجاورة، في كل بطاقة أيقونة بيضاء وعنوان مرقم وجملة.",
         content: {
           heading: "Your 3-Step Path to Automated Growth",
           items: [
@@ -3918,7 +3918,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Offer with a list 22",
         labelAr: "عرض بقائمة ٢٢",
         description: "A heading, a few short paragraphs, a green-ticked list and a gradient pill button beside a picture on a dark rounded card.",
-        descriptionAr: "عنوان وفقرات قصيرة وقائمة بعلامات صح خضراء وزر كبسولة بتدرج لوني، بجانب صورة على كارت داكن بحواف دائرية.",
+        descriptionAr: "عنوان وفقرات قصيرة وقائمة بعلامات صح خضراء وزر كبسولة بتدرج لوني، بجانب صورة على بطاقة داكنة بحواف دائرية.",
         content: {
           images: [art("22", "ebook.png")],
           heading: "Free Resource for Local Business Owners",
@@ -3937,7 +3937,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Call to action 22",
         labelAr: "دعوة للاشتراك ٢٢",
         description: "A wide dark rounded card with a bright violet glow in its lower corner: a centred heading and line over a pill-shaped email box and a gradient button.",
-        descriptionAr: "كارت داكن عريض بحواف دائرية وفي ركنه السفلي وهج بنفسجي ساطع: عنوان وسطر في المنتصف فوق خانة بريد على شكل كبسولة وزر بتدرج لوني.",
+        descriptionAr: "بطاقة داكنة عريضة بحواف دائرية وفي ركنها السفلي وهج بنفسجي ساطع: عنوان وسطر في المنتصف فوق خانة بريد على شكل كبسولة وزر بتدرج لوني.",
         content: {
           heading: "Ready to put Your Local Business Growth on Autopilot?",
           text: "Stop wasting thousands on scattered tools that don't convert and start enjoying streamlined, predictable growth.",
@@ -3950,7 +3950,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Page title 22",
         labelAr: "عنوان صفحة ٢٢",
         description: "The page's name in very large white letters under a violet glow.",
-        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدا تحت وهج بنفسجي.",
+        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدًا تحت وهج بنفسجي.",
         content: { heading: "Your System-Driven Growth Partner." },
         page: { path: "/about", title: "About" },
       },
@@ -3995,7 +3995,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Page title 22",
         labelAr: "عنوان صفحة ٢٢",
         description: "The page's name in very large white letters under a violet glow.",
-        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدا تحت وهج بنفسجي.",
+        descriptionAr: "اسم الصفحة بحروف بيضاء كبيرة جدًا تحت وهج بنفسجي.",
         content: { heading: "Contact Us" },
         page: { path: "/contact", title: "Contact" },
         library: false,
@@ -4005,7 +4005,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Contact 22",
         labelAr: "تواصل ٢٢",
         description: "Your email and phone on soft dark cards beside a message form with pill-shaped boxes and a gradient button. Messages arrive in your Contacts.",
-        descriptionAr: "بريدك وهاتفك على كروت داكنة ناعمة بجانب نموذج رسالة بخانات على شكل كبسولة وزر بتدرج لوني. الرسائل تصل إلى جهات الاتصال.",
+        descriptionAr: "بريدك وهاتفك على بطاقات داكنة ناعمة بجانب نموذج رسالة بخانات على شكل كبسولة وزر بتدرج لوني. الرسائل تصل إلى جهات الاتصال.",
         content: {
           heading: "Have a question? Send us a message",
           contactPlaceholder: "Email Address",
@@ -4073,7 +4073,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "The edits 23",
         labelAr: "التشكيلات ٢٣",
         description: "Pictures dealt like a hand of cards: the shopper drags through them, each with a small label, a title and a line.",
-        descriptionAr: "صور متراصة زي كروت في الإيد: العميل يسحب بينها، وعلى كل واحدة شارة صغيرة وعنوان وسطر.",
+        descriptionAr: "صور متراصة مثل بطاقات في اليد: العميل يسحب بينها، وعلى كل واحدة شارة صغيرة وعنوان وسطر.",
         content: {
           heading: "The edits",
           text: "Five ways to wear the season. Drag through them.",
@@ -4197,7 +4197,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Main banner 24",
         labelAr: "الواجهة ٢٤",
         description: "Wide pictures with a wave under them, your words on their light side, dots and arrows; a picture of its own on a phone.",
-        descriptionAr: "صور عريضة تحتها موجة، وكلامك على الجزء الفاتح منها، بنقط وأسهم؛ ولكل صورة صورة خاصة بالموبايل.",
+        descriptionAr: "صور عريضة تحتها موجة، ونصك على الجزء الفاتح منها، بنقاط وأسهم؛ ولكل صورة نسخة خاصة بالهاتف.",
         content: {
           autoplay: true,
           seconds: 5,
@@ -4224,9 +4224,9 @@ const XS_TEMPLATES: XsTemplate[] = [
       {
         type: "xs_features",
         label: "Trust cards 24",
-        labelAr: "كروت الثقة ٢٤",
+        labelAr: "بطاقات الثقة ٢٤",
         description: "Four small cards under the hero: inspecting before paying, cash on delivery, exchange and help.",
-        descriptionAr: "أربع كروت صغيرة تحت الواجهة: المعاينة قبل الدفع والدفع عند الاستلام والاستبدال والمساعدة.",
+        descriptionAr: "أربع بطاقات صغيرة تحت الواجهة: المعاينة قبل الدفع والدفع عند الاستلام والاستبدال والمساعدة.",
         content: {
           heading: "",
           items: [
@@ -4242,7 +4242,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Shop by category 24",
         labelAr: "تسوق حسب القسم ٢٤",
         description: "Rounded square pictures, one per category, each with its name under it and a link to it.",
-        descriptionAr: "صور مربعة بحواف دائرية، صورة لكل قسم، واسمه تحتها ورابط ليه.",
+        descriptionAr: "صور مربعة بحواف دائرية، صورة لكل قسم، وتحتها اسمه ورابطه.",
         content: {
           heading: "Shop by category",
           variant: "card",
@@ -4262,7 +4262,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Savings offers 24",
         labelAr: "عروض التوفير ٢٤",
         description: "The products of your running bundles and combos in rounded cards, each with what it saves and a full-width button to choose its colour.",
-        descriptionAr: "منتجات الباقات والكومبو الشغالة عندك في كروت بحواف دائرية، على كل واحدة المبلغ اللي بتوفره وزر بعرضها لاختيار اللون.",
+        descriptionAr: "منتجات الباقات والكومبو المفعّلة لديك في بطاقات بحواف دائرية، على كل منها المبلغ الذي توفره وزر بعرضها لاختيار اللون.",
         content: {
           heading: "Savings offers",
           text: "Pay less for each piece when you buy more",
@@ -4307,7 +4307,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "Shop by need 24",
         labelAr: "اختاري حسب احتياجك ٢٤",
         description: "A tab for each need — sleep, feeding, going out — opening on the bundle that answers it, its price and what it saves.",
-        descriptionAr: "تبويب لكل احتياج — النوم والرضاعة والخروج — يفتح على المجموعة اللي تناسبه بسعرها واللي بتوفره.",
+        descriptionAr: "تبويب لكل احتياج (النوم والرضاعة والخروج) يفتح على المجموعة التي تناسبه بسعرها وما توفره.",
         content: {
           kicker: "Shop by need",
           heading: "What do you need right now?",
@@ -4375,7 +4375,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         label: "See it for real 24",
         labelAr: "شوفيها على الحقيقة ٢٤",
         description: "Upright videos of your products in use; one plays at a time, each with its product, price and a cart button under it.",
-        descriptionAr: "فيديوهات طولية لمنتجاتك وهي بتتستخدم؛ واحد بس بيشتغل في المرة، وتحت كل واحد منتجه وسعره وزر للسلة.",
+        descriptionAr: "فيديوهات طولية لمنتجاتك أثناء استخدامها؛ يعمل واحد فقط في كل مرة، وتحت كل فيديو منتجه وسعره وزر للسلة.",
         content: {
           heading: "See it for real",
           text: "Our products in everyday use",

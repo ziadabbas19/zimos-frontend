@@ -81,7 +81,7 @@ describe("HelpChat with the assistant on", () => {
   it("shows markup in an answer as text", async () => {
     fakeBackend({ "POST /assistant": answer({ text: "- <img src=x onerror=alert(1)>\n- two" }) });
     const user = await openChat();
-    await user.type(box(), "hi{Enter}");
+    await user.type(box(), "show me a list{Enter}");
     expect(await screen.findByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
   });
 });

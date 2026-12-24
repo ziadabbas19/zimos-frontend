@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BURST_MS,
   KEEP_ACCESS_MS,
+  KEEP_PAGE_MS,
   PRIMED_MS,
   WARM_MS,
   coverWhile,
@@ -240,5 +241,71 @@ describe("shared GETs", () => {
       await sharedGet("/workspaces/w/orders?limit=6", send);
       expect(send).toHaveBeenCalledTimes(2);
     });
+  });
+});
+
+describe("answers kept longer (FEWER_REQUESTS_ENABLED)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+  });
+  afterEach(() => {
+    resetRequestCache();
+    vi.useRealTimers();
+  });
+
+  it("keeps the plan's features five minutes, like the access, so a new page does not ask again", async () => {
+    resetRequestCache(true);
+    const send = vi.fn(async () => ({ planFeatures: { gated: true } }));
+    await sharedGet("/workspaces/w/plan-features", send);
+    vi.setSystemTime(Date.now() + KEEP_ACCESS_MS - 1000);
+    expect(await sharedGet("/workspaces/w/plan-features", send)).toEqual({ planFeatures: { gated: true } });
+    expect(send).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(Date.now() + 2000);
+    await sharedGet("/workspaces/w/plan-features", send);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the setup guide and the funnels a minute, for the parts of the home page that read them later", async () => {
+    resetRequestCache(true);
+    const guide = vi.fn(async () => ({ steps: [] }));
+    const funnels = vi.fn(async () => []);
+    await sharedGet("/workspaces/w/setup-guide", guide);
+    await sharedGet("/workspaces/w/funnels", funnels);
+    // Past the burst of a read ahead: the third part's read still finds them.
+    vi.setSystemTime(Date.now() + BURST_MS + 5000);
+    await sharedGet("/workspaces/w/setup-guide", guide);
+    await sharedGet("/workspaces/w/funnels", funnels);
+    expect(guide).toHaveBeenCalledTimes(1);
+    expect(funnels).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(Date.now() + KEEP_PAGE_MS);
+    await sharedGet("/workspaces/w/setup-guide", guide);
+    expect(guide).toHaveBeenCalledTimes(2);
+  });
+
+  it("forgets them after a save, so what is read next is what was saved", async () => {
+    resetRequestCache(true);
+    const funnels = vi.fn(async () => []);
+    await sharedGet("/workspaces/w/funnels", funnels);
+    forgetAll();
+    await sharedGet("/workspaces/w/funnels", funnels);
+    expect(funnels).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves a funnel's own path and a filtered list to the usual sharing", async () => {
+    resetRequestCache(true);
+    const send = vi.fn(async () => ({}));
+    await sharedGet("/workspaces/w/funnels/f1", send);
+    await sharedGet("/workspaces/w/funnels/f1", send);
+    await sharedGet("/workspaces/w/funnels?status=live", send);
+    await sharedGet("/workspaces/w/funnels?status=live", send);
+    expect(send).toHaveBeenCalledTimes(4);
+  });
+
+  it("keeps only the access when the switch is off", async () => {
+    resetRequestCache(false);
+    const send = vi.fn(async () => ({}));
+    await sharedGet("/workspaces/w/plan-features", send);
+    await sharedGet("/workspaces/w/plan-features", send);
+    expect(send).toHaveBeenCalledTimes(2);
   });
 });

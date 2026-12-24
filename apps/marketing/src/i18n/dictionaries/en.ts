@@ -39,10 +39,10 @@ export const en: Dictionary = {
   },
 
   hero: {
-    badge: "One platform to build, run and grow your store",
+    badge: "Online store builder",
     lines: ["Your online store, live in minutes."],
-    accent: "Your profit on every order, clear.",
-    body: "Build your store from a ready template in minutes, confirm your orders before they ship, send them with any shipping company, and see the net profit left after every cost.",
+    accent: "And you see the profit on every order.",
+    body: "Build your store from a ready template, confirm your orders before they ship, send them with any shipping company, and see the net profit left after every cost.",
     primaryCta: "Start free",
     secondaryCta: "See the stores",
     ticks: ["Subscribe when you publish", "Ready store templates", "Arabic and English"],
@@ -153,7 +153,7 @@ export const en: Dictionary = {
 
   journey: {
     kicker: "Order journey",
-    heading: "From the ad to the profit, on one path.",
+    heading: "One order, from the ad to the profit.",
     intro: "From the moment your customer sees the ad until the order's profit is in your account, every step happens inside ZIMOS, and each one shows who is responsible for it and what comes next.",
     steps: [
       {
@@ -237,8 +237,8 @@ export const en: Dictionary = {
 
   growth: {
     kicker: "Growth tools",
-    heading: "Tools that raise your sales and bring customers back.",
-    intro: "Discounts, offers and loyalty you run from the same dashboard, with no outside add-ons.",
+    heading: "Discounts, offers and loyalty points",
+    intro: "You run them from the same dashboard as your orders, with no outside add-ons.",
     tools: [
       {
         id: "coupons",
@@ -284,7 +284,7 @@ export const en: Dictionary = {
   dashboard: {
     kicker: "Your dashboard",
     heading: "The screens you will work in every day.",
-    intro: "Real screens from the dashboard you will run your store from, as you will see them.",
+    intro: "Home, orders and real profit, from the dashboard you will run your store from.",
     tabs: [
       {
         id: "home",
@@ -333,8 +333,8 @@ export const en: Dictionary = {
   trust: {
     points: [
       {
-        title: "A clear subscription",
-        body: "One monthly or yearly price for the platform, and everything your plan includes is written under it before you pay.",
+        title: "One price for the platform",
+        body: "You pay it monthly or yearly, and everything your plan includes is written under it before you pay.",
       },
       {
         title: "Build your store before you pay",
@@ -345,8 +345,8 @@ export const en: Dictionary = {
         body: "Export your orders, customers and products from the dashboard at any time.",
       },
       {
-        title: "Payment you can check",
-        body: "Currently by manual transfer; your subscription starts once it is confirmed, and refunds follow our",
+        title: "Payment by manual transfer",
+        body: "That is how you pay for now; your subscription starts once the transfer is confirmed, and refunds follow our",
       },
     ],
     refundLink: "refund policy",
@@ -495,7 +495,7 @@ export const en: Dictionary = {
 
   faq: {
     kicker: "Questions",
-    heading: "Questions we hear before the start",
+    heading: "Questions before you start",
     contactLink: "Still unsure? Talk to us",
     items: [
       {

@@ -9,7 +9,7 @@ const STRINGS = {
     hint: "Arabic and English fonts for this whole page: every section and element on it that has no font of its own. Left on default, the page uses the store's fonts.",
   },
   ar: {
-    hint: "الخط العربي والإنجليزي للصفحة كلها: كل قسم وعنصر فيها مالوش خط خاص بيه. على الافتراضي، الصفحة بتستخدم خطوط المتجر.",
+    hint: "الخط العربي والإنجليزي للصفحة كلها: كل قسم وعنصر فيها ليس له خط خاص به. على الافتراضي، تستخدم الصفحة خطوط المتجر.",
   },
 } as const;
 

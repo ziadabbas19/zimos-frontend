@@ -18,6 +18,7 @@ import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { RETURN_REASON_TEXT } from "./ReturnExtras";
+import { numberFormat } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -164,7 +165,7 @@ export function ReturnSettingsSheet({ open, onClose, settings }: { open: boolean
   if (stored?.enabled) {
     const days = stored.windowDays;
     const daysLine = fmt(days === 1 ? t.days1 : days === 2 ? t.days2 : days <= 10 ? t.daysFew : t.daysMany, {
-      days: new Intl.NumberFormat(intlLocale).format(days),
+      days: numberFormat({}, intlLocale).format(days),
     });
     const photoLine = stored.photoRequiredFor.length
       ? fmt(t.photoFor, { reasons: stored.photoRequiredFor.map((code) => reasonText[code]).join(t.listSep) })

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@store-builder/ui";
 import {
   BLOCKED_ENTRY_SCOPES,
@@ -84,12 +84,17 @@ export function BlockedEntriesTab() {
     void list.refresh({ silent: true });
   }
 
+  // The filter on screen now: a further page asked for under an earlier one is dropped when it lands.
+  const onScreen = useRef(params);
+  onScreen.current = params;
+
   async function loadMore() {
     const cursor = list.data?.nextCursor;
     if (!cursor) return;
     setLoadingMore(true);
     try {
       const next = await protectionListBlocked(apiClient, workspaceId, { ...params, cursor });
+      if (onScreen.current !== params) return;
       list.setData((prev) => ({ ...next, entries: [...(prev?.entries ?? []), ...next.entries] }));
     } catch (err) {
       toast.error(errorMessage(err));

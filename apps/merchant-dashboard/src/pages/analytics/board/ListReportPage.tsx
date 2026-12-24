@@ -6,7 +6,7 @@ import { BoardCard, BoardEmpty, PeakCard, RankBars, TrendChart } from "@/compone
 import { DataState } from "@/components/DataState";
 import { PageHeader } from "@/components/PageHeader";
 import { ReportTable, type ReportColumn } from "@/components/report";
-import { fmt, getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatCount, formatWindow } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
 import { formatDate, formatMinorMoney, placeName } from "@/lib/format";
@@ -30,6 +30,7 @@ import { REPORT_CURRENCIES_ENABLED } from "@/lib/features";
 import { useReportMoney } from "@/lib/reportCurrencies";
 import { CurrencySwitch } from "./CurrencySwitch";
 import { dateFormat } from "@/lib/dates";
+import { numberFormat } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -57,7 +58,7 @@ const OPENS: Partial<Record<ReportsBoardColumnType, [idKey: string, path: string
   product: ["productId", "/catalog"],
 };
 
-const number = (value: number) => new Intl.NumberFormat(getIntlLocale(), { maximumFractionDigits: 1 }).format(value);
+const number = (value: number) => numberFormat({ maximumFractionDigits: 1 }).format(value);
 
 /** A cell as it is read, by its column's type. */
 function useCellText(report: ReportsBoardList | null) {
@@ -77,7 +78,7 @@ function useCellText(report: ReportsBoardList | null) {
       case "ms":
         return Number(value) < 1000 ? fmt(words.msShort, { n: number(Math.round(Number(value))) }) : fmt(words.secondsShort, { n: number(Number(value) / 1000) });
       case "score":
-        return new Intl.NumberFormat(getIntlLocale(), { maximumFractionDigits: 3 }).format(Number(value));
+        return numberFormat({ maximumFractionDigits: 3 }).format(Number(value));
       case "hours":
         return fmt(words.hoursShort, { n: number(Number(value)) });
       case "days":

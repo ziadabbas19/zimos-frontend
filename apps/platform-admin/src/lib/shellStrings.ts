@@ -112,7 +112,7 @@ export const LOOK_STRINGS = {
     arabic: "عربي",
     english: "English",
     look: "المظهر",
-    lookHint: "الأسود أسود خالص، لشاشات OLED.",
+    lookHint: "أسود تام، لشاشات OLED.",
     light: "فاتح",
     black: "أسود",
     dark: "داكن",

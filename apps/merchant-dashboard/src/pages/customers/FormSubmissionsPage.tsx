@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, cn } from "@store-builder/ui";
 import {
   formSubmissionsDelete,
@@ -197,12 +197,17 @@ export function FormSubmissionsPage() {
   const [removing, setRemoving] = useState<{ submission: FormSubmission; open: boolean } | null>(null);
   const filtered = Boolean(formName || unreadOnly || q);
 
+  // The filter on screen now: a further page asked for under an earlier one is dropped when it lands.
+  const onScreen = useRef(params);
+  onScreen.current = params;
+
   async function loadMore() {
     const cursor = list.data?.nextCursor;
     if (!cursor) return;
     setLoadingMore(true);
     try {
       const next = await formSubmissionsList(apiClient, workspaceId, { ...params, limit: 30, cursor });
+      if (onScreen.current !== params) return;
       list.setData((prev) => ({ ...prev, ...next, forms: prev?.forms, unread: prev?.unread, submissions: [...(prev?.submissions ?? []), ...next.submissions] }));
     } catch (err) {
       toast.error(errorMessage(err));

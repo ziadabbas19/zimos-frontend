@@ -53,7 +53,7 @@ const STRINGS = {
     haveIt: "Already bought it? Sign in",
     choose: "Choose a lesson to start.",
     done: "Mark as done",
-    undone: "Done — undo",
+    undone: "Done. Undo",
     download: "Download",
     downloading: "Downloading…",
     minutes: (n: number) => `${n} min`,

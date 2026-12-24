@@ -14,7 +14,7 @@ const STRINGS = {
     cancel: "Cancel",
     working: "Deleting…",
     body: "{name} and all of its pages, published versions and any domain bound to it will be deleted permanently. This cannot be undone.",
-    live: "This site is live right now. Deleting it takes it offline at once — anyone visiting {subdomain} stops seeing your store.",
+    live: "This site is live right now. Deleting it takes it offline at once, and anyone visiting {subdomain} stops seeing your store.",
     deleted: "Site “{name}” deleted.",
   },
   ar: {
@@ -23,7 +23,7 @@ const STRINGS = {
     cancel: "إلغاء",
     working: "جارٍ الحذف…",
     body: "سيُحذف {name} نهائيًا مع كل صفحاته ونسخه المنشورة وأي دومين مربوط به. لا يمكن التراجع عن ذلك.",
-    live: "هذا الموقع منشور الآن. حذفه يوقفه فورًا — ولن يرى متجرك أي شخص يزور {subdomain}.",
+    live: "هذا الموقع منشور الآن. حذفه يوقفه فورًا، ولن يرى متجرك أي شخص يزور {subdomain}.",
     deleted: "تم حذف الموقع «{name}».",
   },
 } satisfies Messages;

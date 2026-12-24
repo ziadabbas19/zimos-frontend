@@ -205,7 +205,7 @@ function SuspensionModal({
           onChange={(e) => setReason(e.target.value)}
           maxLength={2000}
           rows={3}
-          hint="Kept in the audit log. Internal — never shown to the merchant."
+          hint="Kept in the audit log. Internal, never shown to the merchant."
         />
       </form>
     </Modal>

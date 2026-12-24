@@ -41,7 +41,7 @@ const STRINGS = {
     inactive: "Inactive",
     noPayments: "No payments yet",
     modalDescription:
-      "The person needs an active Zimos account first — there are no invitations. They'll sign in here and see only their own codes and commissions.",
+      "The person needs an active Zimos account first. There are no invitations. They'll sign in here and see only their own codes and commissions.",
     cancel: "Cancel",
     creating: "Creating…",
     createAgent: "Create agent",
@@ -68,7 +68,7 @@ const STRINGS = {
     inactive: "غير نشط",
     noPayments: "لا توجد مدفوعات بعد",
     modalDescription:
-      "يحتاج الشخص إلى حساب Zimos نشط أولًا — لا توجد دعوات. سيسجّل الدخول هنا ولن يرى إلا أكواده وعمولاته.",
+      "يحتاج الشخص إلى حساب Zimos نشط أولًا. لا توجد دعوات. سيسجّل الدخول هنا ولن يرى إلا أكواده وعمولاته.",
     cancel: "إلغاء",
     creating: "جارٍ الإنشاء…",
     createAgent: "إنشاء الوكيل",

@@ -11,6 +11,7 @@ import { Field } from "@/components/Field";
 import { Modal } from "@/components/Modal";
 import { Textarea } from "@/components/Textarea";
 import { REDIRECT_STRINGS, importLineKey } from "./redirectStrings";
+import { numberFormat } from "@/lib/numbers";
 
 const EXAMPLE = "from,to,code\n/old-page,/new-page\n/summer-sale,/products?collection=sale,302";
 
@@ -76,7 +77,7 @@ export function ImportRedirectsDialog({ open, onClose, onImported }: { open: boo
   }, [open]);
 
   const rows = rowsOf(text);
-  const number = (n: number) => new Intl.NumberFormat(intlLocale).format(n);
+  const number = (n: number) => numberFormat({}, intlLocale).format(n);
 
   async function pickFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];

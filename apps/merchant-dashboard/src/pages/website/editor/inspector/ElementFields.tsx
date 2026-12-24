@@ -790,12 +790,12 @@ const SCREEN_WORDS = {
   },
   ar: {
     tablet: "التابلت",
-    mobile: "الموبايل",
-    own: (screen: string) => `مضبوط لـ${screen} بس`,
-    same: (from: string, value: string) => (value ? `زي ${from} (${value})` : `زي ${from}`),
+    mobile: "الهاتف",
+    own: (screen: string) => `مضبوط لـ${screen} فقط`,
+    same: (from: string, value: string) => (value ? `مثل ${from} (${value})` : `مثل ${from}`),
     reset: (from: string) => `ارجع لقيمة ${from}`,
     computer: "الكمبيوتر",
-    others: (screens: string) => `${screens} ليه قيمة خاصة`,
+    others: (screens: string) => `لـ${screens} قيمة خاصة`,
   },
 };
 

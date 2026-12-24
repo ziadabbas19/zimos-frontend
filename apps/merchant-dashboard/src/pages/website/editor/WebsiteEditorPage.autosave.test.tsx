@@ -116,7 +116,7 @@ describe("the website editor", () => {
     expect(await within(sheet).findByText("No page content changed since the last publish.")).toBeTruthy();
     await user.click(within(sheet).getByRole("button", { name: "Publish now" }));
     await waitFor(() => expect(api.publishWebsite).toHaveBeenCalledWith("ws_1", "w1"));
-    expect(await screen.findByText("Published — version 4 is live for your customers.")).toBeTruthy();
+    expect(await screen.findByText("Published. Version 4 is live for your customers.")).toBeTruthy();
   });
 
   it("stores an edit that is still waiting before it publishes", async () => {

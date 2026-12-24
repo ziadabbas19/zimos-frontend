@@ -23,7 +23,7 @@ import { btnSecondary, focusRing } from "../ui";
  */
 
 const TEXT = {
-  en: { soldOut: "Sold out", adding: "Adding…", failed: "Couldn't add it — try again.", stars: (n: number) => `${n} out of 5` },
+  en: { soldOut: "Sold out", adding: "Adding…", failed: "Couldn't add it. Try again.", stars: (n: number) => `${n} out of 5` },
   ar: { soldOut: "نفدت الكمية", adding: "جارٍ الإضافة…", failed: "مقدرناش نضيفه — حاول تاني.", stars: (n: number) => `${n} من 5` },
   fr: { soldOut: "Épuisé", adding: "Ajout…", failed: "Impossible de l'ajouter — réessayez.", stars: (n: number) => `${n} sur 5` },
 };

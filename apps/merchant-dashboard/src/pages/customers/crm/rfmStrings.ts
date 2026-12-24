@@ -26,9 +26,9 @@ export const RFM_STRINGS = {
     help_potential: "Bought two or three times, recently",
     help_lost: "Bought once or twice, long ago",
     help_hibernating: "Few orders, and none for a while",
-    help_need_attention: "In the middle — worth a nudge",
+    help_need_attention: "In the middle, worth a nudge",
     // groups tab
-    intro: "Customers with at least one delivered order, grouped by how recently they bought, how often and how much they spent — compared with your own customers.",
+    intro: "Customers with at least one delivered order, grouped by how recently they bought, how often and how much they spent, compared with your own customers.",
     introNote: "Nothing here sends messages.",
     scored_one: "1 customer scored",
     scored_other: "{n} customers scored",
@@ -57,7 +57,7 @@ export const RFM_STRINGS = {
     colSpent: "Spent",
     colLastOrder: "Last order",
     noName: "Customer without a name",
-    scoresLegend: "R: how recently they bought · F: how often · M: how much they spent — from 1 (lowest) to 5 (highest) among your customers.",
+    scoresLegend: "R: how recently they bought · F: how often · M: how much they spent, from 1 (lowest) to 5 (highest) among your customers.",
     listEmpty: "No customers in this group right now",
     // customer page card
     cardTitle: "Customer group",

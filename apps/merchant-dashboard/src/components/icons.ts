@@ -124,7 +124,6 @@ export {
   ReceiptText as IconInvoice,
   KeyRound as IconKey,
   Keyboard as IconKeyboard,
-  Languages as IconLanguage,
   Rocket as IconLaunch,
   Layers as IconLayers,
   LayoutTemplate as IconLayout,
@@ -301,3 +300,13 @@ export {
 
 // Logos in the text colour, for buttons and lists (components/brandIcons.tsx).
 export { IconClaude, IconWhatsApp } from "./brandIcons";
+export { IconLanguage } from "./glyphs";
+
+/**
+ * The line every icon is drawn with, set once around the app (App.tsx):
+ * 1.75, the weight the side menu and Home were already drawn in, lighter
+ * than lucide's 2. An icon that passes its own strokeWidth (the side menu's
+ * current page, a chart's line) keeps it.
+ */
+export const ICON_STROKE = 1.75;
+export { LucideProvider as IconLook } from "lucide-react";

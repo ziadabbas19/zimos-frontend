@@ -14,6 +14,10 @@
  *     (the bootstrap's, or the first request's) serves every page until it is
  *     that old, something is saved here, the session ends, or the banner
  *     drops it on coming back to the tab (`forget`) and reads it again;
+ *   - with FEWER_REQUESTS_ENABLED, three more answers are kept the same way
+ *     (KEPT_LONGER): the plan's features, which every page reads and only a
+ *     plan change moves; and the setup guide and the funnels, which three parts
+ *     of the home page read one after the other, too far apart for the burst;
  *   - a page that knows what its parts will read once something else has
  *     answered starts those reads early (`warm`): each answer is kept, like a
  *     bootstrap answer, for the part that asks for it a little later;
@@ -25,14 +29,30 @@
  * or headers of its own is never shared.
  */
 
+import { FEWER_REQUESTS_ENABLED } from "@/lib/features";
+
 /** How long a primed answer waits for its first read. */
 export const PRIMED_MS = 15_000;
 /** After its first read, a primed answer still serves the reads of the same burst (the frame mounting), then it is gone. */
 export const BURST_MS = 1_000;
 /** How long the store's access is kept: changed by a save here (which forgets it) and seldom elsewhere. */
 export const KEEP_ACCESS_MS = 5 * 60_000;
-/** Paths kept KEEP_ACCESS_MS, read again on every page. */
-const KEPT_PATHS: RegExp[] = [/^\/workspaces\/[^/?]+\/access$/];
+/** How long the setup guide and the funnels are kept: long enough for every part of a page that reads them. */
+export const KEEP_PAGE_MS = 60_000;
+/** Paths kept a while, read again on every page or by several parts of one. */
+const KEPT_PATHS: Array<{ pattern: RegExp; ms: number }> = [{ pattern: /^\/workspaces\/[^/?]+\/access$/, ms: KEEP_ACCESS_MS }];
+/**
+ * Kept too with FEWER_REQUESTS_ENABLED. The plan's features change with the
+ * plan, as the access does. The guide's steps and the funnels change with what
+ * is saved here, which forgets them; a step done elsewhere (a first order) shows
+ * at most KEEP_PAGE_MS later.
+ */
+const KEPT_LONGER: Array<{ pattern: RegExp; ms: number }> = [
+  { pattern: /^\/workspaces\/[^/?]+\/plan-features$/, ms: KEEP_ACCESS_MS },
+  { pattern: /^\/workspaces\/[^/?]+\/setup-guide$/, ms: KEEP_PAGE_MS },
+  { pattern: /^\/workspaces\/[^/?]+\/funnels$/, ms: KEEP_PAGE_MS },
+];
+let keepLonger = FEWER_REQUESTS_ENABLED;
 
 interface Kept {
   body: unknown;
@@ -64,12 +84,18 @@ function take(path: string): { hit: true; body: unknown } | { hit: false } {
   return { hit: true, body: copy(entry.body) };
 }
 
+/** How long `path` is kept once answered, or 0 for a path only shared while on its way. */
+function keptFor(path: string): number {
+  const rules = keepLonger ? [...KEPT_PATHS, ...KEPT_LONGER] : KEPT_PATHS;
+  return rules.find((rule) => rule.pattern.test(path))?.ms ?? 0;
+}
+
 function keptPath(path: string): boolean {
-  return KEPT_PATHS.some((pattern) => pattern.test(path));
+  return keptFor(path) > 0;
 }
 
 function keepAWhile(path: string, body: unknown): void {
-  kept.set(path, { body: copy(body), expiresAt: now() + KEEP_ACCESS_MS, burst: false, firstReadAt: null });
+  kept.set(path, { body: copy(body), expiresAt: now() + keptFor(path), burst: false, firstReadAt: null });
 }
 
 /**
@@ -176,8 +202,9 @@ export function endSession(): void {
   sessionListeners.forEach((listener) => listener());
 }
 
-/** Test seam: forget everything, the cover too. */
-export function resetRequestCache(): void {
+/** Test seam: forget everything, the cover too; `longer` stands for FEWER_REQUESTS_ENABLED. */
+export function resetRequestCache(longer = FEWER_REQUESTS_ENABLED): void {
   forgetAll();
   cover = null;
+  keepLonger = longer;
 }

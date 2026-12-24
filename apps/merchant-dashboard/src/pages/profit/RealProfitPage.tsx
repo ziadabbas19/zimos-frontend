@@ -21,7 +21,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 const STRINGS = {
   en: {
     title: "Real profit",
-    description: "What is left after the product, both shipping legs, fees and ads — counted on delivered orders, not on placed ones.",
+    description: "What is left after the product, both shipping legs, fees and ads, counted on delivered orders, not on placed ones.",
     costs: "Costs",
     adSpend: "Ad spend",
     actual: "Actual",
@@ -29,7 +29,7 @@ const STRINGS = {
     versionLabel: "Profit version",
     actualHint: "Finished orders only: delivered or returned.",
     projectedHint: "Adds open orders, assuming {rate} of them get delivered (your delivery rate).",
-    projectedNoHistory: "Adds open orders, assuming all of them get delivered — no delivery history yet.",
+    projectedNoHistory: "Adds open orders, assuming all of them get delivered. No delivery history yet.",
     netProfit: "Net profit",
     margin: "Profit margin",
     maxCpa: "Max affordable CPA",
@@ -70,7 +70,7 @@ const STRINGS = {
   },
   ar: {
     title: "الأرباح الحقيقية",
-    description: "ما يتبقى بعد المنتج والشحن ذهابًا وعودة والرسوم والإعلانات — محسوبًا على الطلبات المسلَّمة لا المسجَّلة.",
+    description: "ما يتبقى بعد المنتج والشحن ذهابًا وعودة والرسوم والإعلانات، محسوبًا على الطلبات المسلَّمة لا المسجَّلة.",
     costs: "التكاليف",
     adSpend: "الإنفاق الإعلاني",
     actual: "الفعلي",
@@ -78,7 +78,7 @@ const STRINGS = {
     versionLabel: "نسخة الربح",
     actualHint: "الطلبات المنتهية فقط: المسلَّمة أو المرتجعة.",
     projectedHint: "يضيف الطلبات المفتوحة بافتراض تسليم {rate} منها (نسبة التسليم عندك).",
-    projectedNoHistory: "يضيف الطلبات المفتوحة بافتراض تسليمها كلها — لا يوجد سجل تسليم بعد.",
+    projectedNoHistory: "يضيف الطلبات المفتوحة بافتراض تسليمها كلها. لا يوجد سجل تسليم بعد.",
     netProfit: "صافي الربح",
     margin: "هامش الربح",
     maxCpa: "أقصى تكلفة إعلان للطلب",

@@ -26,6 +26,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { ViewLink } from "@/components/ViewLink";
 import { FormProblem, OfferPage, TOUCH_FIELD } from "./OfferKit";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * The product feed: one fixed link per ad channel that always
@@ -191,7 +192,7 @@ export function ProductFeedPage() {
 
   async function copy(path: string) {
     try {
-      await navigator.clipboard.writeText(`${absoluteApiBase()}${path}`);
+      await copyOrThrow(`${absoluteApiBase()}${path}`);
       toast.success(t.copied);
     } catch {
       /* the link is on screen to select */
