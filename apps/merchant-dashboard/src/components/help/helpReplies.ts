@@ -1,29 +1,30 @@
 import type { AssistantAnswer } from "@store-builder/api-client";
 import type { Locale } from "@/i18n/LocaleContext";
-import { ANALYTICS_BOARD_ENABLED, DELIVERY_ODDS_ENABLED, MCP_ENABLED, STOCK_HISTORY_ENABLED } from "@/lib/features";
+import { ANALYTICS_BOARD_ENABLED, BLOG_ENABLED, CUSTOM_DOMAINS_ENABLED, DELIVERY_ODDS_ENABLED, GIFT_CARDS_ENABLED, HTML_BLOCKS_ENABLED, LOYALTY_ENABLED, MCP_ENABLED, PAYMENT_DISPUTES_ENABLED, POS_ENABLED, STOCK_HISTORY_ENABLED } from "@/lib/features";
 import { foldText, type HelpTopicId } from "./helpTopics";
 
 /**
  * What the help assistant says when the question is not "how do I…": what a
  * word or a number on the screen means, why something looks as it does, what
- * to do when something seems wrong, and the few words of a conversation
- * (hello, thanks, who are you). helpTopics.ts holds the steps; this holds the
- * short answers around them, so a merchant who asks in their own words gets
- * one without an AI: every answer here was checked against the screens and
+ * to do when something seems wrong, and how to sell more. helpTopics.ts holds
+ * the steps, helpSmallTalk.ts the greetings; this holds the short answers
+ * around them, so a merchant who asks in their own words
+ * gets one without an AI: every answer here was checked against the screens and
  * costs nothing to ask.
  *
  * An answer is one to three sentences, kind and plain. Where steps exist, it
  * names their guide (`guide`) and they follow under it. `words` are the other
  * ways merchants ask, in both languages, in Egyptian Arabic and in Arabic
- * written in Latin letters: what a typed question is matched against.
+ * written in Latin letters: what a typed question is matched against
+ * (helpMatch.ts).
  */
 
 type Text = Record<Locale, string>;
 
 export interface HelpReply {
   id: string;
-  /** "chat" for the words of a conversation, not about the store. */
-  topic: HelpTopicId | "chat";
+  /** "chat" is about the assistant itself; "selling" is advice, about no page. */
+  topic: HelpTopicId | "chat" | "selling";
   /** The question as it is offered when the assistant is not sure which was meant. */
   question: Text;
   answer: Text;
@@ -38,53 +39,6 @@ export interface HelpReply {
 
 export const ALL_HELP_REPLIES: readonly HelpReply[] = [
   // ── A conversation ──────────────────────────────────────────────────────
-  {
-    id: "hello",
-    topic: "chat",
-    question: { en: "Hello", ar: "مرحبًا" },
-    answer: {
-      en: "Hello! I'm here for anything about your store: how to do something, what a number means, or what to do next. Ask in your own words.",
-      ar: "أهلًا بك! أنا هنا لأي شيء يخص متجرك: كيف تفعل شيئًا، أو ماذا يعني رقم، أو ماذا تفعل بعد ذلك. اسأل بكلماتك.",
-    },
-    words: "hi hey hello hii salam السلام عليكم سلام عليكم اهلا اهلين هاي هلو مرحبا صباح الخير مساء الخير صباحو مساء النور ازيك عامل ايه ازيكم يا باشا يا كبير يكبير ahlan salam",
-  },
-  {
-    id: "thanks",
-    topic: "chat",
-    question: { en: "Thank you", ar: "شكرًا" },
-    answer: {
-      en: "You're welcome! If anything else comes up, I'm right here.",
-      ar: "العفو، يسعدني ذلك! إذا احتجت أي شيء آخر فأنا هنا.",
-    },
-    words: "thanks thank you thx ty شكرا شكراً متشكر متشكرين تسلم تسلم ايدك الله يخليك ربنا يخليك حبيبي جزاك الله خيرا مرسي ميرسي merci shokran tslm",
-  },
-  {
-    id: "who",
-    topic: "chat",
-    question: { en: "Who are you?", ar: "من أنت؟" },
-    answer: {
-      en: "I'm the Zimos assistant. I know every page of your dashboard: ask me how to do something, what a word or a number means, or what to check when something looks wrong.",
-      ar: "أنا مساعد زيموس. أعرف كل صفحات لوحة التحكم: اسألني كيف تفعل شيئًا، أو ماذا تعني كلمة أو رقم، أو ماذا تراجع حين يبدو شيء غير صحيح.",
-    },
-    words: "who are you what are you bot robot انت مين مين انت انت ايه بوت روبوت ذكاء اصطناعي enta meen",
-  },
-  {
-    id: "can-do",
-    topic: "chat",
-    question: { en: "What can you help me with?", ar: "بماذا تستطيع مساعدتي؟" },
-    answer: {
-      en: "Products, orders and calls, the store's look, funnels, offers, shipping, customers, marketing and the numbers. Pick a topic below or just write your question.",
-      ar: "المنتجات، والطلبات والمكالمات، وشكل المتجر، ومسارات البيع، والعروض، والشحن، والعملاء، والتسويق، والأرقام. اختر موضوعًا بالأسفل أو اكتب سؤالك مباشرة.",
-    },
-    words: "help what can you do تقدر تعمل ايه بتعمل ايه تساعدني في ايه ساعدني ساعدنى محتاج مساعده مساعدة help me",
-  },
-  {
-    id: "bye",
-    topic: "chat",
-    question: { en: "Goodbye", ar: "إلى اللقاء" },
-    answer: { en: "Good luck with your sales! I'm here whenever you need me.", ar: "بالتوفيق في مبيعاتك! أنا هنا متى احتجتني." },
-    words: "bye goodbye see you later باي سلامتك اشوفك بعدين تصبح خير",
-  },
   {
     id: "human",
     topic: "chat",
@@ -130,7 +84,7 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     },
     to: "/confirmation-queue",
     guide: "confirm-order",
-    words: "follow up postponed unreachable no answer didn't answer للمتابعه متابعه مأجل مؤجل مردش مبيردش مش بيرد مقفول التليفون اتصل تاني",
+    words: "follow up postponed unreachable no answer didn't answer للمتابعه عميل مش بيرد العميل مش بيرد متابعه مأجل مؤجل مردش مبيردش مش بيرد مقفول التليفون اتصل تاني",
   },
   {
     id: "awaiting-payment",
@@ -475,7 +429,7 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     },
     to: "/funnels",
     guide: "funnels",
-    words: "funnel or store landing page vs store which better فانل ولا متجر لاندينج بيدج احسن ايه الفانل احسن",
+    words: "funnel or store landing page vs store which better فانل ولا متجر لاندينج بيدج احسن الفرق بين المتجر والفانل ايه الفانل احسن",
   },
   {
     id: "upsell",
@@ -612,76 +566,494 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     guide: "add-product",
     words: "new start begin first steps getting started beginner انا جديد ابدا منين اول خطوه ابدأ ازاي مبتدئ",
   },
+
+  // ── Money with Zimos, and what else merchants ask ───────────────────────
+  {
+    id: "balance-empty",
+    topic: "settings",
+    question: { en: "What happens when my prepaid balance runs out?", ar: "ماذا يحدث عندما ينفد رصيدي؟" },
+    answer: {
+      en: "On the pay-per-order plan each order's fee comes from your prepaid balance. When it reaches its limit, new orders are refused until you top it up, from the «Usage» tab of your plan.",
+      ar: "في خطة الدفع لكل طلب يُخصم رسم كل طلب من رصيدك المدفوع مسبقًا. وعندما يبلغ حده تُرفض الطلبات الجديدة حتى تشحنه، من تبويب الاستخدام في صفحة خطتك.",
+    },
+    to: "/subscription?tab=usage",
+    words: "prepaid balance ran out top up recharge fee per order رصيد الرصيد خلص رصيدي نفد اشحن الرصيد رسوم الطلب رسم كل طلب عموله زيموس بتاخدوا كام",
+  },
+  {
+    id: "change-plan",
+    topic: "settings",
+    question: { en: "How do I change or upgrade my plan?", ar: "كيف أغيّر خطتي أو أرقّيها؟" },
+    answer: {
+      en: "Open your plan's page and choose from the plans there. Before you agree, it shows what you pay and the day the new plan starts.",
+      ar: "افتح صفحة خطتك واختر من الخطط المعروضة. وقبل أن توافق ستعرف كم تدفع ومتى تبدأ الخطة الجديدة.",
+    },
+    to: "/subscription?tab=plans",
+    words: "upgrade plan change plan downgrade pricing subscription ارقي الخطه اغير الخطه اغير الباقه ترقيه الاشتراك باقه اعلي اسعار الخطط",
+  },
+  {
+    id: "refund-payment",
+    topic: "orders",
+    question: { en: "How do I give a customer their money back?", ar: "كيف أعيد المال إلى عميل؟" },
+    answer: {
+      en: "Open the order: «Refund» is in its payments card. A payment made online goes back through the gateway; for cash or a transfer it records the money you handed back yourself.",
+      ar: "افتح الطلب: ستجد الاسترداد في بطاقة المدفوعات. المدفوع أونلاين يرجع عبر بوابة الدفع، أما النقد أو التحويل فيُسجَّل فيه المبلغ الذي أعدته بنفسك.",
+    },
+    to: "/orders",
+    words: "refund money back give back money pay back استرداد ارجع الفلوس ارجع فلوس العميل رد المبلغ اعيد المال ريفند",
+  },
+  {
+    id: "disputes",
+    topic: "orders",
+    question: { en: "What is a dispute?", ar: "ما النزاع؟" },
+    answer: {
+      en: "A customer's bank taking a card payment back while it asks you why. Your payment provider runs it; record it here so its deadline stays in sight and its cost is counted.",
+      ar: "هو أن يسترد بنك العميل دفعة بطاقة بينما يسألك عن السبب. تديره بوابة الدفع، وتسجيله هنا يُبقي موعد الرد أمامك ويحسب تكلفته.",
+    },
+    to: "/disputes",
+    when: PAYMENT_DISPUTES_ENABLED,
+    words: "dispute chargeback bank took money نزاع نزاعات اعتراض البنك سحب الفلوس تشارج باك",
+  },
+  {
+    id: "several-pixels",
+    topic: "marketing",
+    question: { en: "Can I add more than one pixel?", ar: "هل أستطيع إضافة أكثر من بيكسل؟" },
+    answer: {
+      en: "Yes, even several on the same platform, up to 30 for the store. The same pixel can't be added twice, so an order is never counted twice.",
+      ar: "نعم، حتى أكثر من واحد على المنصة نفسها، وبحد أقصى 30 للمتجر. ولا يُضاف البيكسل نفسه مرتين حتى لا يُحسب الطلب مرتين.",
+    },
+    to: "/marketing",
+    guide: "pixels",
+    words: "two pixels more than one pixel multiple pixels second pixel اكتر من بيكسل بيكسل تاني اتنين بيكسل كذا بيكسل",
+  },
+  {
+    id: "undo-edit",
+    topic: "store",
+    question: { en: "I broke something in my store's design, how do I go back?", ar: "أفسدت شيئًا في تصميم متجري، كيف أرجع؟" },
+    answer: {
+      en: "In the editor, «Undo» at the top takes back your last changes. If you already published, open the «…» menu, then «Published versions», and return to an earlier one.",
+      ar: "في المحرر، زر «تراجع» بالأعلى يلغي آخر تعديلاتك. وإن كنت نشرتها، فافتح قائمة «…» ثم النسخ المنشورة، وارجع إلى نسخة سابقة.",
+    },
+    to: "/website",
+    words: "undo go back restore previous version broke design rollback ارجع التعديل رجع التصميم بوظت التصميم خربت الموقع نسخه قديمه تراجع ارجع زي الاول",
+  },
+  {
+    id: "see-on-phone",
+    topic: "store",
+    question: { en: "How do I see my store as it looks on a phone?", ar: "كيف أرى متجري كما يظهر على الهاتف؟" },
+    answer: {
+      en: "In the editor, switch the preview size at the top to the phone. Look at it before you publish: most shoppers come from one.",
+      ar: "في المحرر، بدّل حجم المعاينة بالأعلى إلى الهاتف. انظر إليه قبل النشر، فأغلب المشترين يأتون منه.",
+    },
+    to: "/website",
+    words: "mobile phone preview how it looks on phone شكل المتجر علي الموبايل اشوفه من الموبايل معاينه الهاتف الموبايل",
+  },
+  {
+    id: "html-section",
+    topic: "store",
+    question: { en: "Can I add my own HTML and CSS?", ar: "هل أستطيع إضافة HTML وCSS خاص بي؟" },
+    answer: {
+      en: "Yes: in the editor add the section «HTML code» and write your HTML and CSS in it. It is shown in a frame of its own, so it can't upset the rest of the page.",
+      ar: "نعم: في المحرر أضف قسم «كود HTML» واكتب فيه HTML وCSS. يظهر في إطار مستقل، فلا يؤثر في باقي الصفحة.",
+    },
+    to: "/website",
+    when: HTML_BLOCKS_ENABLED,
+    words: "html css custom code embed code كود اتش تي ام ال سي اس اس اضيف كود كود خاص",
+  },
+  {
+    id: "delete-product",
+    topic: "products",
+    question: { en: "How do I delete a product?", ar: "كيف أحذف منتجًا؟" },
+    answer: {
+      en: "On «Products», tick it, press «Delete» and choose: archive it (it leaves the store and can come back) or delete it for good. One that has orders can only be archived, so your old orders keep it.",
+      ar: "في «المنتجات» حدّد المنتج واضغط «حذف» ثم اختر: أرشفته (يختفي من المتجر ويمكن إرجاعه) أو حذفه نهائيًا. المنتج الذي عليه طلبات يُؤرشف فقط، حتى تبقى طلباتك القديمة كما هي.",
+    },
+    to: "/catalog",
+    words: "delete product remove product archive product احذف منتج امسح منتج اشيل منتج حذف المنتج ارشفه",
+  },
+  {
+    id: "copy-product",
+    topic: "products",
+    question: { en: "How do I copy a product?", ar: "كيف أنسخ منتجًا؟" },
+    answer: {
+      en: "On «Products», tick it and press «Duplicate»: you get a copy to change, without writing it all again.",
+      ar: "في «المنتجات» حدّد المنتج واضغط «نسخ»: تحصل على نسخة تعدّلها دون كتابة كل شيء من جديد.",
+    },
+    to: "/catalog",
+    words: "duplicate product copy product clone نسخه من منتج انسخ منتج اكرر المنتج تكرار",
+  },
+  {
+    id: "picture-refused",
+    topic: "products",
+    question: { en: "Why won't my picture upload?", ar: "لماذا لا تُرفع الصورة؟" },
+    answer: {
+      en: "A picture can be up to 5 MB. If yours is larger, make it smaller or send it to yourself on WhatsApp and use that copy; if it is smaller and still refused, tell support which picture it is.",
+      ar: "الحد الأقصى للصورة 5 ميجابايت. إن كانت أكبر فصغّرها، أو أرسلها إلى نفسك على واتساب واستخدم تلك النسخة. وإن كانت أصغر وما زالت تُرفض فأخبر الدعم بها.",
+    },
+    to: "/media",
+    words: "picture upload failed image too large can't upload photo الصور مش بترفع الصوره مش بتترفع مش عارف ارفع صوره حجم الصوره كبير رفع الصور",
+  },
+  {
+    id: "code-not-working",
+    topic: "offers",
+    question: { en: "Why isn't my discount code working?", ar: "لماذا كود الخصم لا يعمل؟" },
+    answer: {
+      en: "Open it in «Discount codes» and check: is it active, have its dates started and not ended, is there a minimum order the cart doesn't reach, and has it reached its number of uses?",
+      ar: "افتحه في صفحة أكواد الخصم وراجع: هل هو مفعّل؟ وهل بدأ تاريخه ولم ينته؟ وهل له حد أدنى للطلب لا تصل إليه السلة؟ وهل بلغ عدد مرات استخدامه؟",
+    },
+    to: "/discounts",
+    words: "coupon not working discount code invalid code rejected كود الخصم مش شغال الكوبون مش شغال الكود مش راضي يشتغل الكود مش بيخصم",
+  },
+  {
+    id: "pixel-not-working",
+    topic: "marketing",
+    question: { en: "Why isn't my pixel recording?", ar: "لماذا البيكسل لا يسجّل؟" },
+    answer: {
+      en: "Check in «Marketing» that its number is the same as in your ads account and that it is on. Then open your store yourself, without an ad blocker, and look at the ad platform's own events page: they can take some minutes to show.",
+      ar: "راجع في «التسويق» أن رقمه مطابق لرقمه في حساب الإعلانات وأنه مفعّل. ثم افتح متجرك بنفسك من متصفح بلا مانع إعلانات، وانظر صفحة الأحداث في منصة الإعلانات: قد تتأخر بضع دقائق.",
+    },
+    to: "/marketing",
+    words: "pixel not working pixel not firing events not showing البيكسل مش شغال البيكسل مش بيسجل البيكسل مش بيقرا الاحداث مش بتظهر",
+  },
+  {
+    id: "stock-drops",
+    topic: "products",
+    question: { en: "Why does my stock go down by itself?", ar: "لماذا ينقص المخزون وحده؟" },
+    answer: {
+      en: "Orders take their pieces out of it, and a cancelled one puts them back. Compare the difference with the product's orders first, then with what your team changed in «Activity log».",
+      ar: "الطلبات تخصم قطعها منه، والطلب الملغي يعيدها. قارن الفرق بطلبات المنتج أولًا، ثم بما غيّره فريقك في «سجل النشاط».",
+    },
+    to: "/activity",
+    when: !STOCK_HISTORY_ENABLED,
+    words: "stock goes down by itself stock wrong inventory decreasing المخزون بيقل لوحده المخزون بينقص المخزون غلط الكميه بتقل",
+  },
+  {
+    id: "plan-price",
+    topic: "settings",
+    question: { en: "How much is the subscription?", ar: "بكم الاشتراك؟" },
+    answer: {
+      en: "Open «My Plan», then «Plans»: it shows the one you are on, what each of the others costs, and what each one opens.",
+      ar: "افتح «خطتي» ثم «الخطط»: تظهر خطتك الحالية، وسعر كل خطة أخرى، وما تتيحه كل واحدة.",
+    },
+    to: "/subscription?tab=plans",
+    words: "subscription price plan cost how much is zimos بكام الاشتراك الاشتراك بكام سعر الاشتراك الخطه بكام زيموس بكام",
+  },
+  {
+    id: "cancel-plan",
+    topic: "settings",
+    question: { en: "How do I cancel my plan or close my store?", ar: "كيف ألغي اشتراكي أو أغلق متجري؟" },
+    answer: {
+      en: "There is no button for it here: write to support and the team does it with you. Before that, download your orders and customers. If the price is the reason, look at the other plans first.",
+      ar: "لا يوجد زر لذلك هنا: راسل الدعم وسينفذه الفريق معك. وقبلها نزّل طلباتك وعملاءك. وإن كان السعر هو السبب فانظر إلى الخطط الأخرى أولًا.",
+    },
+    to: "/support",
+    words: "cancel subscription delete store close store delete account الغي الاشتراك الغي اشتراكي الغاء الاشتراك امسح المتجر احذف المتجر اقفل المتجر امسح الحساب احذف حسابي",
+  },
+  {
+    id: "change-currency",
+    topic: "settings",
+    question: { en: "How do I change my store's currency?", ar: "كيف أغيّر عملة متجري؟" },
+    answer: {
+      en: "I know no button for it in the dashboard: ask support. Changing it touches every price and every order you already have, so it is worth doing with someone.",
+      ar: "لا أعرف زرًا لذلك في لوحة التحكم: اسأل الدعم. تغييرها يمس كل أسعارك وطلباتك السابقة، فالأفضل أن يتم مع أحد من الفريق.",
+    },
+    to: "/support",
+    words: "change currency sell in dollars usd sar store currency اغير العمله عمله المتجر ابيع بالدولار ريال دولار",
+  },
+  {
+    id: "own-domain",
+    topic: "store",
+    question: { en: "How do I connect my own domain?", ar: "كيف أربط الدومين الخاص بي؟" },
+    answer: {
+      en: "Connecting your own domain isn't open in this dashboard yet. Write to support with the name you own, and the team will tell you what can be done.",
+      ar: "ربط دومين خاص غير متاح في لوحة التحكم هذه بعد. راسل الدعم باسم الدومين الذي تملكه، وسيخبرك الفريق بما يمكن.",
+    },
+    to: "/support",
+    when: !CUSTOM_DOMAINS_ENABLED,
+    words: "domain connect domain custom domain own domain dns دومين الدومين اربط دومين نطاق النطاق دومين خاص",
+  },
+  {
+    id: "forgot-password",
+    topic: "account",
+    question: { en: "I forgot my password", ar: "نسيت كلمة المرور" },
+    answer: {
+      en: "On the sign-in page press «Forgot password?» and write your email: a link to choose a new one comes to you. If you are signed in, change it from «Security» in Settings.",
+      ar: "في صفحة الدخول اضغط «نسيت كلمة المرور؟» واكتب بريدك: يصلك رابط لاختيار كلمة جديدة. وإن كنت داخلًا الآن فغيّرها من «الأمان» في الإعدادات.",
+    },
+    to: "/settings?tab=security",
+    words: "forgot password reset password lost password نسيت الباسورد الباسورد ضاع نسيت كلمه السر",
+  },
+  {
+    id: "change-password",
+    topic: "account",
+    question: { en: "How do I change my password?", ar: "كيف أغيّر كلمة المرور؟" },
+    answer: {
+      en: "In Settings open «Security»: write your current password, then the new one.",
+      ar: "في الإعدادات افتح «الأمان»: اكتب كلمة المرور الحالية ثم الجديدة.",
+    },
+    to: "/settings?tab=security",
+    words: "change password new password اغير الباسورد تغيير الباسورد اغير كلمه السر باسورد",
+  },
+  {
+    id: "account-stolen",
+    topic: "account",
+    question: { en: "I think someone got into my account", ar: "أظن أن أحدًا دخل حسابي" },
+    answer: {
+      en: "Do this now:\n1. Change your password from «Security» in Settings\n2. Sign out of all devices from the same page\n3. Look in «Activity log» at what was changed\nThen tell support, whatever you find.",
+      ar: "افعل هذا الآن:\n1. غيّر كلمة المرور من «الأمان» في الإعدادات\n2. سجّل الخروج من كل الأجهزة من الصفحة نفسها\n3. انظر في «سجل النشاط» ماذا تغيّر\nثم أخبر الدعم مهما وجدت.",
+    },
+    to: "/settings?tab=security",
+    words: "hacked stolen account someone logged in حسابي اتسرق اتهكر حسابي اتهكرت حد دخل حسابي سرقه الحساب هاك",
+  },
+  {
+    id: "something-broken",
+    topic: "account",
+    question: { en: "Something isn't working", ar: "شيء لا يعمل" },
+    answer: {
+      en: "Tell me which page and what you see, and I'll look for it: the product, the store, the pixel, a code? Meanwhile, reload the page: it fixes a lot. If it stays, support will want a picture of it.",
+      ar: "أخبرني بالصفحة وبما يظهر لك وسأبحث معك: المنتج، أم المتجر، أم البيكسل، أم كود؟ وفي هذه الأثناء أعد تحميل الصفحة فهذا يحل الكثير. وإن بقيت المشكلة فسيحتاج الدعم صورة منها.",
+    },
+    to: "/support",
+    words: "problem error not working broken bug issue مشكله عندي مشكله مش شغال ايرور في ايرور خطا بايظ عطلان مش راضي يفتح",
+  },
+  {
+    id: "slow-store",
+    topic: "store",
+    question: { en: "My store is slow", ar: "متجري بطيء" },
+    answer: {
+      en: "Pictures are the usual reason: use fewer and lighter ones at the top of the page, and one video at most. Try it from another phone and another network too. If it stays slow, send support its link and the time.",
+      ar: "الصور هي السبب المعتاد: استخدم صورًا أقل وأخف أعلى الصفحة، وفيديو واحدًا على الأكثر. وجرّبه من هاتف آخر وشبكة أخرى. وإن بقي بطيئًا فأرسل للدعم الرابط والوقت.",
+    },
+    to: "/website",
+    words: "slow store slow website loading speed الموقع بطيء المتجر بطيء الموقع تقيل بيحمل ببطء سرعه الموقع",
+  },
+  {
+    id: "what-is-zimos",
+    topic: "account",
+    question: { en: "What is Zimos?", ar: "ما زيموس؟" },
+    answer: {
+      en: "Zimos is where you build your store and run it: the store and funnels, products and stock, orders and their calls, shipping, customers, marketing and the numbers, all in one place 💚",
+      ar: "زيموس مكان واحد تبني فيه متجرك وتديره: المتجر ومسارات البيع، والمنتجات والمخزون، والطلبات ومكالماتها، والشحن، والعملاء، والتسويق، والأرقام 💚",
+    },
+    to: "/",
+    words: "what is zimos about zimos زيموس ايه يعني ايه زيموس زيموس بيعمل ايه عن زيموس",
+  },
+  {
+    id: "pos-off",
+    topic: "orders",
+    question: { en: "Is there a cashier for my shop?", ar: "هل يوجد كاشير لمحلي؟" },
+    answer: {
+      en: "The cashier isn't open in this dashboard yet. Until then «Create order» writes down a sale made by hand. Tell the team you want it from «Suggest a feature»: it helps them choose what opens next.",
+      ar: "شاشة الكاشير غير متاحة في لوحة التحكم هذه بعد. وحتى ذلك الوقت يسجّل «إنشاء طلب» البيع الذي تم يدويًا. أخبر الفريق أنك تريدها من «اقترح ميزة»، فهذا يساعدهم في اختيار ما يُفتح تاليًا.",
+    },
+    when: !POS_ENABLED,
+    words: "pos cashier point of sale shop till كاشير نقطه بيع محل فرع",
+  },
+  {
+    id: "loyalty-off",
+    topic: "offers",
+    question: { en: "Can customers collect points?", ar: "هل يجمع العملاء نقاط ولاء؟" },
+    answer: {
+      en: "Loyalty points aren't open in this dashboard yet. A discount code sent to those who bought before does a good part of it. Tell the team you want it from «Suggest a feature»: it helps them choose what opens next.",
+      ar: "نقاط الولاء غير متاحة في لوحة التحكم هذه بعد. وكود خصم ترسله إلى من اشترى من قبل يؤدي جزءًا كبيرًا منها. أخبر الفريق أنك تريدها من «اقترح ميزة»، فهذا يساعدهم في اختيار ما يُفتح تاليًا.",
+    },
+    when: !LOYALTY_ENABLED,
+    words: "loyalty points rewards program نقاط الولاء نقط مكافات",
+  },
+  {
+    id: "gift-cards-off",
+    topic: "offers",
+    question: { en: "Can I sell gift cards?", ar: "هل أبيع بطاقات هدايا؟" },
+    answer: {
+      en: "Gift cards aren't open in this dashboard yet. Tell the team you want it from «Suggest a feature»: it helps them choose what opens next.",
+      ar: "بطاقات الهدايا غير متاحة في لوحة التحكم هذه بعد. أخبر الفريق أنك تريدها من «اقترح ميزة»، فهذا يساعدهم في اختيار ما يُفتح تاليًا.",
+    },
+    when: !GIFT_CARDS_ENABLED,
+    words: "gift card gift cards voucher كارت هديه كروت هدايا بطاقه هديه",
+  },
+  {
+    id: "blog-off",
+    topic: "store",
+    question: { en: "Can I write a blog?", ar: "هل أكتب مدونة؟" },
+    answer: {
+      en: "The blog isn't open in this dashboard yet. A page of your own can hold an article meanwhile. Tell the team you want it from «Suggest a feature»: it helps them choose what opens next.",
+      ar: "المدونة غير متاحة في لوحة التحكم هذه بعد. ويمكن لصفحة تنشئها أن تحمل مقالك حتى ذلك الوقت. أخبر الفريق أنك تريدها من «اقترح ميزة»، فهذا يساعدهم في اختيار ما يُفتح تاليًا.",
+    },
+    when: !BLOG_ENABLED,
+    words: "blog article articles post مدونه المدونه مقال مقالات",
+  },
+
+  // ── Selling more: advice, true on any store ─────────────────────────────
+  {
+    id: "sell-first",
+    topic: "selling",
+    question: { en: "How do I get my first order?", ar: "كيف أحصل على أول طلب؟" },
+    answer: {
+      en: "Start close:\n- Send your link to friends and past customers and ask for their honest opinion\n- Put it in your Facebook, Instagram and WhatsApp bio\n- Then a small ad on one product, not on the whole store\nThe first ten orders teach you more than any course.",
+      ar: "ابدأ بالأقرب:\n- أرسل رابط متجرك إلى معارفك وعملائك السابقين واطلب رأيهم بصراحة\n- ضعه في صفحتك على فيسبوك وإنستجرام وواتساب\n- ثم إعلان صغير على منتج واحد، لا على المتجر كله\nأول عشرة طلبات تعلّمك أكثر من أي كورس.",
+    },
+    words: "first order first sale how to start selling get customers اول اوردر اول طلب اول بيعه اكسب اكسب ازاي اجيب عملاء ازاي ابيع اجيب زباين",
+  },
+  {
+    id: "sell-more",
+    topic: "selling",
+    question: { en: "How do I sell more?", ar: "كيف أزيد مبيعاتي؟" },
+    answer: {
+      en: "Three doors, in this order:\n- **More of your visitors buy:** clearer photos, a price that stands out, reviews\n- **Each order is bigger:** a bundle, or free shipping above an amount\n- **More visitors:** raise the ads only after the first two\nWhich one shall we start with?",
+      ar: "ثلاثة أبواب بهذا الترتيب:\n- **أن يشتري عدد أكبر من زوارك:** صور أوضح، وسعر ظاهر، وتقييمات\n- **أن يكبر كل طلب:** باقة، أو شحن مجاني فوق مبلغ\n- **زوار أكثر:** زد الإعلانات بعد الأول والثاني فقط\nبأيها نبدأ؟",
+    },
+    words: "sell more increase sales grow boost sales ازود المبيعات ازود البيع اكبر المتجر ابيع اكتر ازاي ازود مبيعاتي نصيحه نصايح للبيع",
+  },
+  {
+    id: "price-it",
+    topic: "selling",
+    question: { en: "How do I price a product?", ar: "كيف أسعّر منتجًا؟" },
+    answer: {
+      en: "Add up what one delivered order costs you: the product, the packaging, the ad that brought it, and its share of the parcels that come back. Your price has to cover that and leave your profit. Then look at two or three competitors: if you are dearer, say why on the page.",
+      ar: "اجمع تكلفة الطلب الواحد المُسلَّم: المنتج، والتغليف، والإعلان الذي جلبه، ونصيبه من الشحنات المرتجعة. يجب أن يغطي سعرك ذلك ويترك ربحك. ثم انظر إلى منافسَين أو ثلاثة: إن كنت أغلى فقل السبب في الصفحة.",
+    },
+    words: "price pricing how much should i charge margin profit اسعر المنتج تسعير احط سعر كام السعر المناسب هامش الربح",
+  },
+  {
+    id: "describe-it",
+    topic: "selling",
+    question: { en: "How do I write a good product description?", ar: "كيف أكتب وصفًا جيدًا للمنتج؟" },
+    answer: {
+      en: "Open with what it does for the buyer, not with its name. Then:\n- 3 or 4 short points: material, size, what is in the box\n- One line that answers the biggest worry\n- When it arrives and how to exchange it\nRead it aloud: if you would not say it to a customer, rewrite it.",
+      ar: "ابدأ بما يفعله المنتج للمشتري، لا باسمه. ثم:\n- 3 أو 4 نقاط قصيرة: الخامة، والمقاس، وما في العلبة\n- سطر يرد على أكبر قلق عنده\n- متى يصل وكيف يستبدله\nاقرأه بصوت عالٍ: إن كنت لا تقوله لعميل فأعد كتابته.",
+    },
+    words: "product description write description copywriting وصف المنتج اكتب وصف كتابه الوصف وصف حلو",
+  },
+  {
+    id: "photos",
+    topic: "selling",
+    question: { en: "How do I take good product photos?", ar: "كيف أصوّر منتجاتي جيدًا؟" },
+    answer: {
+      en: "Daylight beside a window, a plain background and a clean lens beat an expensive camera 📸 Take one whole shot, one close to the material, one in someone's hands to show the size, and a short video of it in use.",
+      ar: "ضوء النهار بجانب نافذة، وخلفية سادة، وعدسة نظيفة أفضل من كاميرا غالية 📸 خذ صورة كاملة، وأخرى قريبة من الخامة، وثالثة في يد شخص لتوضح الحجم، وفيديو قصير أثناء الاستخدام.",
+    },
+    words: "photos photography pictures take pictures shoot product تصوير اصور المنتج صور حلوه تصوير المنتجات كاميرا",
+  },
+  {
+    id: "ads-start",
+    topic: "selling",
+    question: { en: "How do I start with ads?", ar: "كيف أبدأ بالإعلانات؟" },
+    answer: {
+      en: "One product, one clear offer, two or three different videos, and a daily amount you can afford to lose while you learn. Connect your pixel first. Leave it a few days before you judge, and judge by the cost of a **delivered** order, not by likes.",
+      ar: "منتج واحد، وعرض واضح، وفيديوهان أو ثلاثة مختلفة، ومبلغ يومي تتحمل خسارته وأنت تتعلم. اربط البيكسل أولًا. اتركه بضعة أيام قبل أن تحكم، واحكم بتكلفة الطلب **المُسلَّم** لا بالإعجابات.",
+    },
+    words: "start ads advertising facebook ads campaign budget اعمل اعلان ابدا اعلانات اعلانات فيسبوك ميزانيه الاعلان ممول حمله اعلانيه",
+  },
+  {
+    id: "confirm-call",
+    topic: "selling",
+    question: { en: "What do I say on the confirmation call?", ar: "ماذا أقول في مكالمة التأكيد؟" },
+    answer: {
+      en: "Short and warm 📞\n1. Your name and the store's name\n2. What they ordered and the full amount with shipping\n3. The address, with a landmark\n4. The day it arrives, and ask them to have the amount ready\nEnd with: «Is there anything you would like to ask before I send it?»",
+      ar: "قصيرة وودودة 📞\n1. اسمك واسم المتجر\n2. ما طلبه والمبلغ كاملًا مع الشحن\n3. العنوان مع علامة مميزة\n4. يوم الوصول، واطلب تجهيز المبلغ\nواختمها بـ: «هل تحب أن تسأل عن شيء قبل الإرسال؟»",
+    },
+    words: "confirmation call script what to say on the phone سكريبت التاكيد اقول ايه في المكالمه اكلم العميل ازاي مكالمه التاكيد",
+  },
+  {
+    id: "too-expensive",
+    topic: "selling",
+    question: { en: "A customer says it's too expensive", ar: "العميل يقول إن السعر غالٍ" },
+    answer: {
+      en: "Don't lower it at once. Agree that the price matters, then say what it includes: the material, the exchange, how long it lasts. If they still hesitate, offer something instead of a discount: two pieces at a better price, or free shipping.",
+      ar: "لا تخفّض السعر فورًا. وافقه على أن السعر مهم، ثم اذكر ما يشمله: الخامة، والاستبدال، وكم يدوم. وإن ظل مترددًا فاعرض شيئًا بدل الخصم: قطعتين بسعر أفضل، أو شحنًا مجانيًا.",
+    },
+    words: "too expensive price is high customer wants discount bargain غالي العميل بيقول غالي السعر عالي بيفاصل عايز خصم فصال",
+  },
+  {
+    id: "angry-customer",
+    topic: "selling",
+    question: { en: "How do I answer an angry customer?", ar: "كيف أرد على عميل غاضب؟" },
+    answer: {
+      en: "Fast, and calmly 🤍 Thank them for telling you, repeat the problem in your own words so they feel heard, then give one clear solution with a day for it. Never argue in public comments: answer once kindly, and finish in a message.",
+      ar: "بسرعة وهدوء 🤍 اشكره لأنه أخبرك، وأعد المشكلة بكلماتك ليشعر أنك سمعته، ثم قدّم حلًا واحدًا واضحًا بموعد. لا تجادل في التعليقات العامة: رد مرة بلطف، وأكمل في رسالة خاصة.",
+    },
+    words: "angry customer complaint upset bad review عميل زعلان عميل متضايق شكوي بيشتكي تقييم وحش عميل عصبي",
+  },
+  {
+    id: "season",
+    topic: "selling",
+    question: { en: "How do I prepare for a season or an offer?", ar: "كيف أستعد لموسم أو عرض؟" },
+    answer: {
+      en: "Two weeks before: check the stock of your best sellers, agree with the courier, and prepare the photos. During it: one simple offer with a real end date. After it: write to those who bought. Never invent a discount on a raised price: customers remember.",
+      ar: "قبلها بأسبوعين: راجع مخزون الأكثر مبيعًا، واتفق مع شركة الشحن، وجهّز الصور. أثناءها: عرض واحد بسيط بموعد انتهاء حقيقي. بعدها: راسل من اشترى. ولا تصنع خصمًا على سعر مرفوع، فالعملاء يتذكرون.",
+    },
+    words: "season black friday ramadan eid offer prepare campaign موسم رمضان العيد الجمعه البيضاء بلاك فرايداي عروض الموسم اجهز للموسم",
+  },
+  {
+    id: "what-to-sell",
+    topic: "selling",
+    question: { en: "What should I sell?", ar: "ماذا أبيع؟" },
+    answer: {
+      en: "Something you can explain well, that is light to ship, that leaves you a real profit after the ad and the returns, and that people already look for. Test it with a few pieces before you buy a lot of it.",
+      ar: "شيئًا تجيد شرحه، وخفيفًا في الشحن، ويترك ربحًا حقيقيًا بعد الإعلان والمرتجعات، ويبحث عنه الناس بالفعل. جرّبه بقطع قليلة قبل أن تشتري كمية.",
+    },
+    words: "what to sell winning product product idea niche ابيع ايه منتج كسبان فكره منتج اختار منتج مشروع",
+  },
+  {
+    id: "repeat",
+    topic: "selling",
+    question: { en: "How do I get customers to come back?", ar: "كيف أجعل العملاء يعودون؟" },
+    answer: {
+      en: "A note of thanks in the parcel, a message a few days after it arrives to ask if they liked it, and a code for the next order. Someone who bought and was happy costs far less than someone new 💚",
+      ar: "كلمة شكر داخل الشحنة، ورسالة بعد أيام من وصولها تسأل إن أعجبته، وكود للطلب القادم. من اشترى وكان سعيدًا يكلفك أقل بكثير من عميل جديد 💚",
+    },
+    words: "repeat customers come back loyalty retention العميل يرجع تاني يشتري تاني ارجع العملاء عملاء دايمين ولاء",
+  },
+  {
+    id: "best-time",
+    topic: "selling",
+    question: { en: "When is the best time to sell?", ar: "ما أفضل وقت للبيع؟" },
+    answer: {
+      en: "Your own numbers know best: look at the days and hours your orders came in, and put your ads and messages just before them. Evenings and the days salaries arrive are a good place to start testing ⏰",
+      ar: "أرقامك تعرف أكثر: انظر إلى الأيام والساعات التي جاءت فيها طلباتك، وضع إعلاناتك ورسائلك قبلها مباشرة. المساء وأيام نزول المرتبات بداية جيدة للتجربة ⏰",
+    },
+    words: "best time to sell when to post when to advertise احسن وقت للبيع امتي انشر وقت الاعلان انسب وقت",
+  },
 ];
 
 export const HELP_REPLIES: readonly HelpReply[] = ALL_HELP_REPLIES.filter((r) => r.when !== false);
 
-/** Words that say nothing about which answer is meant (what matchQuestions leaves out, and the ways a sentence starts in Egyptian Arabic). */
-const NOISE = new Set(
-  foldText(
-    "how do i a an the to my me is are what where can of in on for and or with it this that i'm want why does " +
-      "ازاي ازاى اعمل عايز عاوز محتاج ممكن فين ايه يعني هو هي في من على عن مع و او ده دي دا اللي ال انا لو بس اقدر عشان ليه طب طيب يا هل كيف ماذا لماذا اين"
-  ).split(" ")
-);
+/** The answer whose own question this is, word for word, in either language. */
+export function replyAsked(typed: string): HelpReply | undefined {
+  const asked = foldText(typed);
+  return HELP_REPLIES.find((reply) => foldText(reply.question.ar) === asked || foldText(reply.question.en) === asked);
+}
 
-/** A word without the article and the letters Arabic joins to its front: وبالطلبات is طلبات. */
-const bare = (word: string) => {
-  const cut = word.replace(/^[وف]?(?:[بك]?ال|لل)/, "");
-  return cut.length >= 3 ? cut : word;
+/** The face each subject's answers open with. */
+const FACE: Record<HelpReply["topic"], string> = {
+  chat: "🙂",
+  selling: "💡",
+  products: "🛍️",
+  orders: "📦",
+  store: "🎨",
+  funnels: "🎯",
+  offers: "🎁",
+  shipping: "🚚",
+  customers: "👥",
+  marketing: "📣",
+  analytics: "📊",
+  settings: "⚙️",
+  account: "🧭",
 };
 
-/** Whether two words are one letter apart: one changed, added or missing. */
-function oneSlip(a: string, b: string): boolean {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  while (i < a.length && a[i] === b[i]) i += 1;
-  if (a.length > b.length) return a.slice(i + 1) === b.slice(i);
-  if (a.length < b.length) return a.slice(i) === b.slice(i + 1);
-  return a.slice(i + 1) === b.slice(i + 1);
-}
-
-/** 1 for the word as written or its start (طلب / طلبات), 0.75 for a slip of the hand in a long word. */
-function hit(list: readonly string[], typed: string): number {
-  const word = bare(typed);
-  let best = 0;
-  for (const other of list) {
-    const w = bare(other);
-    if (w === word || (word.length >= 4 && w.length >= 3 && (w.startsWith(word) || word.startsWith(w)))) return 1;
-    if (best === 0 && word.length >= 5 && w.length >= 5 && oneSlip(word, w)) best = 0.75;
-  }
-  return best;
-}
-
-/**
- * The answers a typed question most likely means, best first, scored as
- * matchQuestions scores the guides (helpTopics.ts) so the two can be weighed
- * against each other: a word counts more in the question than among its other
- * ways of asking.
- */
-export function matchReplies(typed: string, locale: Locale, limit = 3): { reply: HelpReply; score: number }[] {
-  const words = foldText(typed)
-    .split(" ")
-    .filter((w) => w.length > 1 && !NOISE.has(w));
-  if (words.length === 0) return [];
-  return HELP_REPLIES.map((reply) => {
-    const title = foldText(reply.question[locale] + " " + reply.question[locale === "ar" ? "en" : "ar"]).split(" ");
-    const extra = foldText(reply.words).split(" ");
-    let score = 0;
-    for (const word of words) score += Math.max(2 * hit(title, word), 1.5 * hit(extra, word));
-    return { reply, score: score / Math.max(1, Math.sqrt(words.length)) };
-  })
-    .filter((entry) => entry.score >= 1)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
-}
+/** How close two answers of a subject stand in the list above: the neighbours are the ones asked together. */
+const near = (from: HelpReply, other: HelpReply) => -Math.abs(HELP_REPLIES.indexOf(from) - HELP_REPLIES.indexOf(other));
 
 /** An answer as the conversation shows the API's: its words, its guide's steps, and its page to open. */
 export function replyAnswer(reply: HelpReply, locale: Locale, openPage: string): AssistantAnswer {
   return {
-    text: reply.answer[locale],
+    text: `${FACE[reply.topic]} ${reply.answer[locale]}`,
     guide: reply.guide ?? null,
     links: reply.to && !reply.guide ? [{ label: openPage, to: reply.to }] : [],
-    next: [],
+    // Another two about the same subject, so the talk has somewhere to go.
+    next: HELP_REPLIES.filter((other) => other.topic === reply.topic && other.id !== reply.id && reply.topic !== "chat")
+      .sort((a, b) => near(reply, b) - near(reply, a))
+      .slice(0, 2)
+      .map((other) => other.question[locale]),
     support: reply.id === "human" || reply.id === "not-understood",
   };
 }

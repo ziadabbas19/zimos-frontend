@@ -1,7 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ALL_HELP_QUESTIONS, HELP_QUESTIONS, HELP_TOPICS, foldText, matchQuestions, questionsForPage } from "./helpTopics";
+import { ALL_HELP_QUESTIONS, HELP_QUESTIONS, HELP_TOPICS, foldText, questionsForPage } from "./helpTopics";
+import { matchHelp } from "./helpMatch";
+
+const guide = (typed: string) => matchHelp(typed).flatMap((match) => (match.kind === "guide" ? [match.question.id] : []))[0];
 
 const root = resolve(__dirname, "../../..");
 // Every route the dashboard has, to hold "Open the page" to a real one (not "*", the page for no page).
@@ -39,10 +42,9 @@ describe("the help assistant's answers", () => {
 
 describe("matching a typed question", () => {
   it("understands a slip of the hand, another word for the thing, and joined letters", () => {
-    const first = (typed: string) => matchQuestions(typed, "ar")[0]?.question.id;
-    expect(first("ازاي اعمل كود خضم")).toBe("discount");
-    expect(first("عايز اعمل كوبون تخفيض")).toBe("discount");
-    expect(first("سعر التوصيل للمحافظات")).toBe("shipping");
+    expect(guide("ازاي اعمل كود خضم")).toBe("discount");
+    expect(guide("عايز اعمل كوبون تخفيض")).toBe("discount");
+    expect(guide("سعر التوصيل للمحافظات")).toBe("shipping");
   });
 
   it("reads Arabic however it is spelt", () => {
@@ -51,22 +53,22 @@ describe("matching a typed question", () => {
   });
 
   it("finds the question, in Egyptian Arabic, standard Arabic or English", () => {
-    expect(matchQuestions("ازاي اضيف منتج", "ar")[0].question.id).toBe("add-product");
-    expect(matchQuestions("عايز اعمل كود خصم", "ar")[0].question.id).toBe("discount");
-    expect(matchQuestions("سعر الشحن للمحافظات", "ar")[0].question.id).toBe("shipping");
-    expect(matchQuestions("اغير اللوجو", "ar")[0].question.id).toBe("logo");
-    expect(matchQuestions("how do I invite my team", "en")[0].question.id).toBe("members");
-    expect(matchQuestions("where are my invoices", "en")[0].question.id).toBe("plan");
-    expect(matchQuestions("عايز اربط بيكسل فيسبوك", "ar")[0].question.id).toBe("pixels");
-    expect(matchQuestions("اوقف الاوردرات الوهمية", "ar")[0].question.id).toBe("fraud");
-    expect(matchQuestions("اخلي الشكل دارك", "ar")[0].question.id).toBe("appearance");
-    expect(matchQuestions("فلوس شركة الشحن", "ar")[0].question.id).toBe("settlements");
-    expect(matchQuestions("how do I see my real profit", "en")[0].question.id).toBe("profit");
+    expect(guide("ازاي اضيف منتج")).toBe("add-product");
+    expect(guide("عايز اعمل كود خصم")).toBe("discount");
+    expect(guide("سعر الشحن للمحافظات")).toBe("shipping");
+    expect(guide("اغير اللوجو")).toBe("logo");
+    expect(guide("how do I invite my team")).toBe("members");
+    expect(guide("where are my invoices")).toBe("plan");
+    expect(guide("عايز اربط بيكسل فيسبوك")).toBe("pixels");
+    expect(guide("اوقف الاوردرات الوهمية")).toBe("fraud");
+    expect(guide("اخلي الشكل دارك")).toBe("appearance");
+    expect(guide("فلوس شركة الشحن")).toBe("settlements");
+    expect(guide("how do I see my real profit")).toBe("profit");
   });
 
   it("finds nothing in words that say nothing", () => {
-    expect(matchQuestions("ازاي", "ar")).toEqual([]);
-    expect(matchQuestions("qwerty zzz", "en")).toEqual([]);
+    expect(matchHelp("ازاي")).toEqual([]);
+    expect(matchHelp("qwerty zzz")).toEqual([]);
   });
 });
 

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useLocation } from "react-router-dom";
-import { ApiError, askAssistant, type AssistantAnswer, type AssistantTurn, type Permission } from "@store-builder/api-client";
+import { ApiError, askAssistant, type AssistantTurn, type Permission } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
 import {
   IconArrowOut,
+  IconAssistant,
   IconChart,
   IconChecklist,
   IconClose,
@@ -11,12 +12,12 @@ import {
   IconExpand,
   IconOrders,
   IconProducts,
-  IconRobot,
   IconRotateBack,
   IconSend,
   IconSupport,
 } from "@/components/icons";
 import { useMediaQuery } from "@/components/report/useMediaQuery";
+import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
@@ -24,23 +25,24 @@ import { ASSISTANT_ENABLED } from "@/lib/features";
 import { hasPermission } from "@/lib/permissions";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { AnswerText } from "./AnswerText";
-import { matchReplies, replyAnswer } from "./helpReplies";
-import { HELP_QUESTIONS, HELP_TOPICS, matchQuestions, questionsForPage, type HelpQuestion, type HelpTopicId } from "./helpTopics";
+import { clearReply, writtenAnswer, type Written } from "./helpAnswers";
+import { factAsked, readFact, type Fact } from "./helpFacts";
+import { greetingAt, hearSmallTalk } from "./helpSmallTalk";
+import { HELP_QUESTIONS, HELP_TOPICS, questionsForPage, type HelpQuestion, type HelpTopicId } from "./helpTopics";
 
 const STRINGS = {
   en: {
     open: "Zimos assistant",
-    openHint: "Questions about the dashboard, answered with a picture",
+    openHint: "Your store's numbers, and how to do anything here",
     openHintSmart: "Ask about your store or the dashboard",
     title: "Zimos assistant",
-    subtitle: "Answers right away, with a picture of the page",
+    subtitle: "Knows the dashboard, and your store's numbers",
     subtitleSmart: "Knows the dashboard, and reads your store",
     close: "Close the assistant",
     larger: "Larger window",
     smaller: "Smaller window",
     restart: "Start again",
-    hello: "Hi! I'm the Zimos assistant. Choose a question, or write yours below.",
-    helloSmart: "What would you like to know?",
+    hello: "I'm the Zimos assistant. Ask me for a number, a step or a page, or just say hi 👋",
     onThisPage: "Questions about this page",
     topics: "Or choose a topic",
     topicIntro: "Questions about {topic}:",
@@ -52,10 +54,12 @@ const STRINGS = {
     picture: "Where it is on the page",
     closePicture: "Close the picture",
     thinking: "Looking…",
-    notSure: "I'm not sure what you mean. Maybe one of these?",
-    notFound: "I don't have an answer for this yet. The Zimos team can help you.",
+    notSure: "I think you mean one of these 👇",
+    notFound: "This one is beyond me for now 😅 Say it in other words, choose a topic, or ask the Zimos team.",
     limit: "Today's questions about your store are used up; they come back tomorrow. The written answers are still here.",
     busy: "I can't answer this right now. Try again in a moment.",
+    unread: "I couldn't read your store's numbers just now 🙏 Try again in a moment.",
+    askJoke: "Another joke",
     support: "Contact support",
     log: "The conversation with the assistant",
     askSales: "How are my sales this week compared with last week?",
@@ -65,17 +69,16 @@ const STRINGS = {
   },
   ar: {
     open: "مساعد زيموس",
-    openHint: "أسئلة عن لوحة التحكم، والإجابة بصورة",
+    openHint: "أرقام متجرك، وكيف تفعل أي شيء هنا",
     openHintSmart: "اسأل عن متجرك أو عن لوحة التحكم",
     title: "مساعد زيموس",
-    subtitle: "يجيبك فورًا، مع صورة للصفحة",
+    subtitle: "يعرف لوحة التحكم وأرقام متجرك",
     subtitleSmart: "يعرف لوحة التحكم، ويقرأ بيانات متجرك",
     close: "إغلاق المساعد",
     larger: "شباك أكبر",
     smaller: "شباك أصغر",
     restart: "ابدأ من الأول",
-    hello: "أهلًا! أنا مساعد زيموس. اختر سؤالًا، أو اكتب سؤالك بالأسفل.",
-    helloSmart: "ماذا تريد أن تعرف؟",
+    hello: "أنا مساعد زيموس. اسألني عن رقم أو خطوة أو صفحة، أو حتى سلّم عليّ 👋",
     onThisPage: "أسئلة عن هذه الصفحة",
     topics: "أو اختر موضوعًا",
     topicIntro: "أسئلة عن {topic}:",
@@ -87,10 +90,12 @@ const STRINGS = {
     picture: "مكانها في الصفحة",
     closePicture: "إغلاق الصورة",
     thinking: "بدوّر…",
-    notSure: "لم أفهم سؤالك تمامًا. هل تقصد أحد هذه؟",
-    notFound: "لا أملك إجابة عن هذا السؤال بعد. يستطيع فريق زيموس مساعدتك.",
+    notSure: "أظنك تقصد واحدًا من هذه 👇",
+    notFound: "هذا السؤال أكبر مني حاليًا 😅 جرّب كلمات أخرى، أو اختر موضوعًا، أو اسأل فريق زيموس.",
     limit: "انتهت أسئلة اليوم عن متجرك، وتعود غدًا. الإجابات المكتوبة ما زالت متاحة هنا.",
     busy: "لا أستطيع الإجابة الآن. حاول مرة أخرى بعد قليل.",
+    unread: "لم أستطع قراءة أرقام متجرك الآن 🙏 حاول مرة أخرى بعد قليل.",
+    askJoke: "نكتة كمان",
     support: "تواصل مع الدعم",
     log: "المحادثة مع المساعد",
     askSales: "كيف مبيعاتي هذا الأسبوع مقارنة بالأسبوع الماضي؟",
@@ -105,11 +110,8 @@ type Line =
   | { id: number; from: "me"; text: string }
   | { id: number; from: "bot"; kind: "hello" }
   | { id: number; from: "bot"; kind: "topic"; topic: HelpTopicId }
-  | { id: number; from: "bot"; kind: "answer"; question: HelpQuestion }
-  | { id: number; from: "bot"; kind: "reply"; answer: AssistantAnswer }
-  | { id: number; from: "bot"; kind: "note"; note: "limit" | "busy" }
-  | { id: number; from: "bot"; kind: "maybe"; questions: HelpQuestion[] }
-  | { id: number; from: "bot"; kind: "unknown" };
+  | { id: number; from: "bot"; kind: "note"; note: "limit" | "busy" | "unread" }
+  | ({ id: number; from: "bot" } & Written);
 
 /** A line before it has its place in the conversation (each kind keeps its own fields). */
 type NewLine<L = Line> = L extends Line ? Omit<L, "id"> : never;
@@ -124,31 +126,8 @@ function hiddenOn(pathname: string): boolean {
   return /\/edit$/.test(pathname) || /^\/funnels\/[^/]+/.test(pathname);
 }
 
-/**
- * A short answer of helpReplies.ts (what a word means, what to do when
- * something looks wrong, hello and thanks) that fits the question better than
- * any guide does: it is said at once, without asking the API. A word of
- * conversation needs less to be sure of than a question about the store.
- */
-function clearReply(text: string, locale: "en" | "ar", openPage: string) {
-  const [best, second] = matchReplies(text, locale, 2);
-  if (!best) return null;
-  const guide = matchQuestions(text, locale, 1)[0]?.score ?? 0;
-  const sure = best.reply.topic === "chat" ? 1.4 : 2;
-  if (best.score < sure || best.score - Math.max(guide, second?.score ?? 0) < 0.5) return null;
-  return { from: "bot", kind: "reply", answer: replyAnswer(best.reply, locale, openPage) } as const;
-}
-
-/** The written answer a typed question gets: a clear winner is answered, a close race is offered as choices. */
-function writtenAnswer(text: string, locale: "en" | "ar", openPage: string) {
-  const reply = clearReply(text, locale, openPage);
-  if (reply) return reply;
-  const found = matchQuestions(text, locale);
-  const best = found[0];
-  if (!best) return { from: "bot", kind: "unknown" } as const;
-  if (best.score >= 2 && (found.length === 1 || best.score - found[1].score >= 1)) return { from: "bot", kind: "answer", question: best.question } as const;
-  return { from: "bot", kind: "maybe", questions: found.map((entry) => entry.question) } as const;
-}
+/** After these the talk rests: no question is offered under them. */
+const RESTS = new Set(["thanks", "ok", "no", "bye", "good-night", "wait"]);
 
 /**
  * The help assistant: a button in the corner of every dashboard page that
@@ -157,11 +136,13 @@ function writtenAnswer(text: string, locale: "en" | "ar", openPage: string) {
  * answered from helpTopics.ts: the steps, a picture of the page with the
  * button to press marked, and the page itself.
  *
- * A typed one goes to the API's assistant (ASSISTANT_ENABLED), which
- * understands it however it is written, remembers what was said and reads the
- * store with the member's own permissions. While that is off or cannot
- * answer, the written answers are matched to it; what neither answers goes to
- * support.
+ * A greeting is greeted back (helpSmallTalk.ts). A typed question goes to the
+ * API's assistant (ASSISTANT_ENABLED), which understands it however it is
+ * written, remembers what was said and reads the store with the member's own
+ * permissions. While that is off or cannot answer, a question about the
+ * store's numbers is read from its pages' own requests (helpFacts.ts), and
+ * any other is matched to the written answers (helpAnswers.ts); what none of
+ * them answers goes to support.
  *
  * The panel does not cover the page on a computer: the merchant follows the
  * steps with it open. On a phone it fills the screen, and opening a page closes it.
@@ -170,6 +151,7 @@ export function HelpChat() {
   const t = useT(STRINGS);
   const { locale } = useLocale();
   const { currentWorkspace } = useWorkspace();
+  const { user } = useAuth();
   const { pathname } = useLocation();
   const navigate = useViewNavigate();
   const wide = useMediaQuery("(min-width: 48rem)");
@@ -183,10 +165,13 @@ export function HelpChat() {
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const waiting = useRef<AbortController | null>(null);
+  // The question about the store asked last: "and yesterday?" is about it.
+  const lastFact = useRef<Fact | null>(null);
   // The page the conversation started on: its questions are offered first.
   const [startedOn, setStartedOn] = useState(pathname);
   const workspaceId = currentWorkspace?.id;
   const smart = ASSISTANT_ENABLED && Boolean(workspaceId);
+  const firstName = user?.fullName?.trim().split(/\s+/)[0] ?? "";
 
   const say = (...next: NewLine[]) =>
     setLines((current) => [...current, ...next.map((line) => ({ ...line, id: nextId.current++ }) as Line)]);
@@ -214,6 +199,7 @@ export function HelpChat() {
     return () => {
       call.current?.abort();
       call.current = null;
+      lastFact.current = null;
       setThinking(false);
       setLines([{ id: nextId.current++, from: "bot", kind: "hello" }]);
     };
@@ -236,6 +222,7 @@ export function HelpChat() {
   function start() {
     waiting.current?.abort();
     waiting.current = null;
+    lastFact.current = null;
     setThinking(false);
     setStartedOn(pathname);
     setLines([{ id: nextId.current++, from: "bot", kind: "hello" }]);
@@ -268,46 +255,87 @@ export function HelpChat() {
     return turns.slice(-MAX_TURNS).map((turn) => ({ ...turn, text: turn.text.slice(0, MAX_TURN_CHARS) }));
   }
 
-  async function submit(typed: string) {
-    const text = typed.trim();
-    if (!text || waiting.current) return;
-    setDraft("");
-    if (!smart || !workspaceId) {
-      say({ from: "me", text }, writtenAnswer(text, locale, t.openPage));
-      return;
-    }
-    const known = clearReply(text, locale, t.openPage);
-    if (known) {
-      say({ from: "me", text }, known);
-      return;
-    }
-    const history = saidSoFar();
+  /** The store's answer to a question about it. Rejects when it could not be read. */
+  function factLine(fact: Fact, storeId: string, signal: AbortSignal): Promise<NewLine> {
+    lastFact.current = fact;
+    const store = { id: storeId, role: currentWorkspace?.role, permissions: currentWorkspace?.permissions };
+    return readFact(fact, store, locale, t.openPage, signal).then((answer) => ({ from: "bot", kind: "reply", answer }));
+  }
+
+  /** Holds the box while `work` looks something up, and says what it found unless the talk was started again. */
+  async function lookUp(work: (signal: AbortSignal) => Promise<NewLine[]>) {
     const call = new AbortController();
     waiting.current = call;
     setThinking(true);
-    say({ from: "me", text });
     try {
-      const answer = await askAssistant(
-        apiClient,
-        workspaceId,
-        { question: text, history, locale, page: /^\/[\w\-/]*$/.test(pathname) ? pathname : "/", guides: HELP_QUESTIONS.map((question) => question.id) },
-        call.signal
-      );
-      if (!call.signal.aborted) say({ from: "bot", kind: "reply", answer });
-    } catch (err) {
-      if (call.signal.aborted) return;
-      // A written answer that fits stands alone; otherwise say why the question itself was not answered.
-      const written = writtenAnswer(text, locale, t.openPage);
-      const note = err instanceof ApiError && err.code === "ASSISTANT_LIMIT" ? "limit" : "busy";
-      if (written.kind === "answer" || written.kind === "reply") say(written);
-      else if (written.kind === "maybe") say({ from: "bot", kind: "note", note }, written);
-      else say({ from: "bot", kind: "note", note });
+      const found = await work(call.signal);
+      if (!call.signal.aborted) say(...found);
     } finally {
       if (waiting.current === call) {
         waiting.current = null;
         setThinking(false);
       }
     }
+  }
+
+  async function submit(typed: string) {
+    const text = typed.trim();
+    if (!text || waiting.current) return;
+    setDraft("");
+    const turn = lines.filter((line) => line.from === "me").length;
+    const talk = hearSmallTalk(text, locale, firstName, turn);
+    if (talk.question === "" && talk.text) {
+      const next = talk.ids.some((id) => id === "joke" || id === "laugh") ? [t.askJoke] : talk.ids.some((id) => RESTS.has(id)) ? [] : starters.slice(0, 3).map((starter) => starter.text);
+      say({ from: "me", text }, { from: "bot", kind: "reply", answer: { text: talk.text, guide: null, links: [], next, support: false } });
+      return;
+    }
+
+    // What was asked, without its greeting. A greeting's own words can be the question too: "المتجر عامل ايه".
+    const asked = talk.question;
+    const wholeFact = factAsked(text, lastFact.current);
+    const fact = factAsked(asked, lastFact.current) ?? wholeFact;
+    const greeted: NewLine[] = talk.text && !(wholeFact && !factAsked(asked, lastFact.current)) ? [{ from: "bot", kind: "reply", answer: { text: talk.text, guide: null, links: [], next: [], support: false } }] : [];
+    const written = (): NewLine => ({ from: "bot", ...writtenAnswer(asked, locale, t.openPage, { role: currentWorkspace?.role, permissions: currentWorkspace?.permissions }) });
+
+    if (!smart || !workspaceId) {
+      if (!fact || !workspaceId) {
+        say({ from: "me", text }, ...greeted, written());
+        return;
+      }
+      say({ from: "me", text }, ...greeted);
+      await lookUp((signal) => factLine(fact, workspaceId, signal).then((line) => [line], () => [{ from: "bot", kind: "note", note: "unread" }]));
+      return;
+    }
+
+    const known = clearReply(asked, locale, t.openPage);
+    if (known) {
+      say({ from: "me", text }, ...greeted, { from: "bot", ...known });
+      return;
+    }
+    const history = saidSoFar();
+    say({ from: "me", text });
+    await lookUp(async (signal) => {
+      try {
+        const answer = await askAssistant(
+          apiClient,
+          workspaceId,
+          { question: text, history, locale, page: /^\/[\w\-/]*$/.test(pathname) ? pathname : "/", guides: HELP_QUESTIONS.map((question) => question.id) },
+          signal
+        );
+        return [{ from: "bot", kind: "reply", answer }];
+      } catch (err) {
+        if (signal.aborted) return [];
+        // The store's own numbers, or a written answer that fits, stand alone; otherwise say why the question itself was not answered.
+        if (fact) {
+          const line = await factLine(fact, workspaceId, signal).catch(() => null);
+          if (line) return [line];
+        }
+        const line = written();
+        const note: NewLine = { from: "bot", kind: "note", note: err instanceof ApiError && err.code === "ASSISTANT_LIMIT" ? "limit" : "busy" };
+        if (line.from === "bot" && (line.kind === "answer" || line.kind === "reply")) return [line];
+        return line.from === "bot" && line.kind === "maybe" ? [note, line] : [note];
+      }
+    });
   }
 
   function onSubmit(event: FormEvent) {
@@ -381,6 +409,21 @@ export function HelpChat() {
     </button>
   );
 
+  const topicChips = (
+    <div className="flex flex-wrap gap-1.5">
+      {HELP_TOPICS.map((topic) => (
+        <button
+          key={topic.id}
+          type="button"
+          onClick={() => chooseTopic(topic.id)}
+          className="cursor-pointer rounded-full bg-paper px-3.5 py-2 text-sm font-medium text-ink ring-1 ring-line transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:py-2.5"
+        >
+          {topic.label[locale]}
+        </button>
+      ))}
+    </div>
+  );
+
   // Questions about the store itself, of what this member may see.
   const may = (permission: Permission) => hasPermission(currentWorkspace?.permissions, permission);
   const starters = [
@@ -396,8 +439,11 @@ export function HelpChat() {
         const here = questionsForPage(startedOn);
         return (
           <div className="space-y-5">
-            {smart ? <p className="pt-1 text-xl font-semibold text-ink">{t.helloSmart}</p> : <p className={bubble}>{t.hello}</p>}
-            {smart && (
+            <div className="space-y-1.5 pt-1">
+              <p className="text-xl font-semibold text-ink">{greetingAt(new Date().getHours(), locale, firstName)}</p>
+              <p className="text-[15px] leading-relaxed text-ink-soft">{t.hello}</p>
+            </div>
+            {workspaceId && (
               <div className="grid grid-cols-2 gap-2">
                 {starters.map(({ text, icon: Icon }) => (
                   <button
@@ -421,18 +467,7 @@ export function HelpChat() {
             )}
             <div className="space-y-2">
               {label(t.topics)}
-              <div className="flex flex-wrap gap-1.5">
-                {HELP_TOPICS.map((topic) => (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    onClick={() => chooseTopic(topic.id)}
-                    className="cursor-pointer rounded-full bg-paper px-3.5 py-2 text-sm font-medium text-ink ring-1 ring-line transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:py-2.5"
-                  >
-                    {topic.label[locale]}
-                  </button>
-                ))}
-              </div>
+              {topicChips}
             </div>
           </div>
         );
@@ -505,12 +540,23 @@ export function HelpChat() {
           <div className="space-y-1.5">
             <p className={bubble}>{t.notSure}</p>
             {line.questions.map(choice)}
+            {line.others.map((other) => (
+              <button
+                key={other.label}
+                type="button"
+                onClick={() => say({ from: "me", text: other.label }, { from: "bot", kind: "reply", answer: other.answer })}
+                className={choiceClass}
+              >
+                {other.label}
+              </button>
+            ))}
           </div>
         );
       case "unknown":
         return (
-          <div className="space-y-1.5">
+          <div className="space-y-2.5">
             <p className={bubble}>{t.notFound}</p>
+            {topicChips}
             {supportButton}
           </div>
         );
@@ -532,7 +578,7 @@ export function HelpChat() {
           // Over a page's own action on a phone (PageActionBar), never on top of it.
           className="fixed end-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[36] flex size-12 md:size-14 max-md:[body:has([data-page-action])_&]:bottom-[calc(9rem+env(safe-area-inset-bottom))] cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[var(--shadow-raised)] ring-4 ring-paper/70 transition-[scale,filter] duration-150 hover:scale-105 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-reduce:transition-none md:bottom-6 md:end-6"
         >
-          <IconRobot className="size-7" aria-hidden />
+          <IconAssistant className="size-7" aria-hidden />
         </button>
       )}
 
@@ -548,7 +594,7 @@ export function HelpChat() {
         >
           <header className="flex items-center gap-3 border-b border-line px-5 py-4 pt-[max(1rem,env(safe-area-inset-top))] md:pt-4">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden>
-              <IconRobot className="size-[22px]" />
+              <IconAssistant className="size-[22px]" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-semibold text-ink">{t.title}</p>
