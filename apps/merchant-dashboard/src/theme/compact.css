@@ -1,0 +1,37 @@
+/* ------------------------------------------------------------------ *
+ * The compact view (VITE_COMPACT_VIEW_ENABLED; main.tsx puts `data-compact`
+ * on <html>): on a computer the dashboard opens as a browser zoomed out to 90%
+ * shows it, with more of the page in sight. Type, space and widths are set in
+ * rem, so the root's size carries them all. A share of the browser's own size,
+ * so a larger one chosen there still counts. Not `zoom`: that leaves
+ * full-height panels short of the window and menus away from their button.
+ * A phone keeps its full size.
+ * ------------------------------------------------------------------ */
+@media (min-width: 48rem) {
+  :root[data-compact] {
+    font-size: 90%;
+  }
+
+  /* Type written in pixels keeps its place in the scale, unless the element names a size of its own for a
+     wider screen. What is 12px or less stays as it is. */
+  :where(:root[data-compact]) :where(:not([class*="sm:text-"], [class*="md:text-"], [class*="lg:text-"])) {
+    &[class~="text-[12.5px]"] {
+      font-size: 0.78125rem;
+    }
+    &[class~="text-[13px]"] {
+      font-size: 0.8125rem;
+    }
+    &[class~="text-[13.5px]"] {
+      font-size: 0.84375rem;
+    }
+    &[class~="text-[15px]"] {
+      font-size: 0.9375rem;
+    }
+    &[class~="text-[17px]"] {
+      font-size: 1.0625rem;
+    }
+    &[class~="text-[28px]"] {
+      font-size: 1.75rem;
+    }
+  }
+}
