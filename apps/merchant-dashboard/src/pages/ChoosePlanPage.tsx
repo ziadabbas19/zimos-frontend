@@ -38,9 +38,8 @@ const STRINGS = {
 
 /**
  * The step an account made through Google goes through while the server
- * requires a plan at sign-up (ProtectedRoute sends it here after the
- * username step): the plans on offer, and the terms, which the Google
- * sign-in never showed it. Starts from the plan picked on the sign-up form
+ * requires a plan at sign-up (ProtectedRoute sends it here): the plans on
+ * offer, and the terms, which the Google sign-in never showed it. Starts from the plan picked on the sign-up form
  * before going to Google, if any.
  */
 export function ChoosePlanPage() {

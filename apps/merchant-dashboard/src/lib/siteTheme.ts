@@ -23,7 +23,7 @@ export const SITE_THEME_COOKIE = "zimos-theme";
 /**
  * The screens in AuthShell's split layout, for someone signed out: sign in,
  * sign up, the password and email links, a team invite, the Google landing.
- * The steps after signing in (username, plan, the store picker, which is also
+ * The steps after signing in (plan, the store picker, which is also
  * the dashboard's store switcher) keep the dashboard's own look.
  */
 export const SITE_THEMED_PATHS = [

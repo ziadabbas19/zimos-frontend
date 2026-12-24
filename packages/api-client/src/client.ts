@@ -962,12 +962,6 @@ export class ApiClient {
     return user;
   }
 
-  /** A free username to offer an account that has none yet (made through Google); null when it has one. */
-  async getUsernameSuggestion() {
-    const body = await this.request<{ user: AuthUser; suggestedUsername?: string }>("/auth/me");
-    return body.suggestedUsername ?? null;
-  }
-
   /** Public, and tightly rate limited (429) — call it debounced. */
   async checkUsernameAvailable(username: string) {
     return this.request<UsernameAvailability>(`/auth/username-available?u=${encodeURIComponent(username)}`, {

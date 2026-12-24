@@ -46,7 +46,6 @@ registerPrefetch("/forgot-password", () => import("@/pages/ForgotPasswordPage"))
 registerPrefetch("/reset-password", () => import("@/pages/ResetPasswordPage"));
 registerPrefetch("/verify-email", () => import("@/pages/VerifyEmailPage"));
 registerPrefetch("/invites", () => import("@/pages/InviteAcceptPage"));
-registerPrefetch("/choose-username", () => import("@/pages/ChooseUsernamePage"));
 registerPrefetch("/choose-plan", () => import("@/pages/ChoosePlanPage"));
 registerPrefetch("/workspaces", () => import("@/pages/WorkspacePickerPage"));
 

@@ -59,18 +59,17 @@ describe("UsernameField", () => {
 });
 
 describe("ProtectedRoute and usernames", () => {
-  it("sends an account without a username to choose one first", async () => {
+  it("asks an account without a username for nothing before the dashboard", async () => {
     renderWithProviders(
       <Routes>
         <Route element={<ProtectedRoute />}>
           <Route path="/workspaces" element={<p>picker</p>} />
-          <Route path="/choose-username" element={<p>choose</p>} />
         </Route>
       </Routes>,
       { route: "/workspaces", auth: { user: fake<AuthUser>({ id: "u1", username: null, status: "active" }) } }
     );
-    await waitFor(() => expect(currentPath()).toBe("/choose-username"));
-    expect(screen.getByText("choose")).toBeInTheDocument();
+    expect(await screen.findByText("picker")).toBeInTheDocument();
+    expect(currentPath()).toBe("/workspaces");
   });
 
   it("lets an account with a username through", async () => {

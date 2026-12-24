@@ -99,7 +99,7 @@ describe("the sign-in screens", () => {
   });
 
   it("are not the dashboard, nor the steps after signing in", () => {
-    for (const path of ["/", "/orders", "/settings", "/choose-username", "/choose-plan", "/workspaces", "/login/x", "/loginx", "/auth", "//login", "/register//"]) {
+    for (const path of ["/", "/orders", "/settings", "/choose-plan", "/workspaces", "/login/x", "/loginx", "/auth", "//login", "/register//"]) {
       expect(isSiteThemedPath(path), path).toBe(false);
     }
   });

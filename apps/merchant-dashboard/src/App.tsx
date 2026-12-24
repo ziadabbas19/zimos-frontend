@@ -50,7 +50,6 @@ const LoginPage = lazy(() => import("@/pages/LoginPage").then((m) => ({ default:
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 const RegisterPage = lazy(() => import("@/pages/RegisterPage").then((m) => ({ default: m.RegisterPage })));
 const AuthCallbackPage = lazy(() => import("@/pages/AuthCallbackPage").then((m) => ({ default: m.AuthCallbackPage })));
-const ChooseUsernamePage = lazy(() => import("@/pages/ChooseUsernamePage").then((m) => ({ default: m.ChooseUsernamePage })));
 const ChoosePlanPage = lazy(() => import("@/pages/ChoosePlanPage").then((m) => ({ default: m.ChoosePlanPage })));
 const ForgotPasswordPage = lazy(() => import("@/pages/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage })));
@@ -219,7 +218,6 @@ export default function App() {
                   )}
 
                   <Route element={<ProtectedRoute />}>
-                    <Route path="/choose-username" element={<LazyRoute screen><ChooseUsernamePage /></LazyRoute>} />
                     <Route path="/choose-plan" element={<LazyRoute screen><ChoosePlanPage /></LazyRoute>} />
                     <Route path="/workspaces" element={<LazyRoute screen><WorkspacePickerPage /></LazyRoute>} />
 
