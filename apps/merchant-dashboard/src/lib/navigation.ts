@@ -32,6 +32,9 @@ const REWARDS_HOME = LOYALTY_ENABLED
         ? "/store-credit"
         : null;
 
+/** The four programmes of "Loyalty & rewards": each is a page of that one entry, whichever of them it opens on. */
+export const REWARDS_PAGES: readonly string[] = ["/loyalty", "/loyalty/vip", "/loyalty/referrals", "/store-credit"];
+
 export type NavKey =
   | "overview"
   | "orders"
@@ -300,6 +303,9 @@ export const NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 
 /** The nav item a pathname belongs to (longest matching prefix), if any. */
 export function findNavItem(pathname: string): NavItem | undefined {
+  if (REWARDS_PAGES.includes(pathname)) return NAV_ITEMS.find((item) => item.key === "loyalty");
+  // What a form of the site collected is read beside the customers it came from.
+  if (pathname === "/form-submissions") return NAV_ITEMS.find((item) => item.key === "customers");
   let best: NavItem | undefined;
   for (const item of NAV_ITEMS) {
     const match =

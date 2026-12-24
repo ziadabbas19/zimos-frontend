@@ -1122,7 +1122,7 @@ export const ALL_HELP_QUESTIONS: readonly HelpQuestion[] = [
     question: { en: "Who changed what in my store?", ar: "من عدّل ماذا في متجري؟" },
     steps: {
       en: ["Open «Settings», then «Activity log».", "Every change is there, with who made it and when.", "«Filters» and «Last 7 days» narrow it; open one to see its details."],
-      ar: ["افتح «الإعدادات» ثم «سجل النشاط».", "كل تعديل مسجل: من أجراه ومتى.", "تضيّق «الفلاتر» و«آخر ٧ أيام» القائمة؛ وافتح أي سطر لترى تفاصيله."],
+      ar: ["افتح «الإعدادات» ثم «سجل النشاط».", "كل تعديل مسجل: من أجراه ومتى.", "تضيّق «الفلاتر» و«آخر 7 أيام» القائمة؛ وافتح أي سطر لترى تفاصيله."],
     },
     to: "/activity",
     shot: "activity",

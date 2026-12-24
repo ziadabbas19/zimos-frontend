@@ -68,7 +68,7 @@ const STRINGS = {
     previewGift: "ده هدية؟",
     previewWrap: "غلّفها كهدية (+{price})",
     previewMessage: "رسالة الإهداء",
-    previewCounter: "٠/{max}",
+    previewCounter: "0/{max}",
     previewHide: "اخفي الأسعار في الشحنة",
     saved: "تم الحفظ.",
   },

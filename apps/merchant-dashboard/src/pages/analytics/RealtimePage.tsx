@@ -1,5 +1,4 @@
 import { useState, type ReactNode, useRef } from "react";
-import { Link } from "react-router-dom";
 import { IconClick, IconCustomers, IconEye, IconGlobe, IconRealtime } from "@/components/icons";
 import { Card, cn } from "@store-builder/ui";
 import type { WebAnalyticsRealtimeActivity } from "@store-builder/api-client";
@@ -22,7 +21,6 @@ const STRINGS = {
   en: {
     title: "Realtime",
     description: "The last 30 minutes, refreshed every 10 seconds.",
-    back: "Web analytics",
     active: "Active now",
     activeHint: "Visitors in the last 5 minutes",
     views: "Views",
@@ -48,7 +46,6 @@ const STRINGS = {
   ar: {
     title: "مباشر الآن",
     description: "آخر 30 دقيقة، ويُحدَّث كل 10 ثوانٍ.",
-    back: "زيارات الموقع",
     active: "المتصفحون الآن",
     activeHint: "الزوار خلال آخر 5 دقائق",
     views: "المشاهدات",
@@ -90,7 +87,7 @@ function List({ title, rows, render }: { title: string; rows: Array<{ x: string;
   const max = Math.max(1, ...rows.map((r) => r.y));
   return (
     <Card className="gap-0 p-4">
-      <h2 className="mb-3 text-sm font-semibold text-ink">{title}</h2>
+      <h2 className="mb-3 text-base font-semibold text-ink">{title}</h2>
       {rows.length === 0 ? (
         <p className="text-sm text-ink-soft">—</p>
       ) : (
@@ -149,8 +146,8 @@ export function RealtimePage() {
     a.type === "event" ? fmt(t.fired, { event: a.eventName ?? "" }) : fmt(t.viewed, { path: a.urlPath ?? "/" });
 
   return (
-    <div ref={frame} className="min-w-0 max-w-7xl bg-paper [&:fullscreen]:max-w-none [&:fullscreen]:overflow-y-auto [&:fullscreen]:p-6">
-      <PageHeader back={{ to: "/analytics/web", label: t.back }} title={t.title} description={t.description} />
+    <div ref={frame} className="min-w-0 max-w-7xl [&:fullscreen]:max-w-none [&:fullscreen]:bg-paper [&:fullscreen]:overflow-y-auto [&:fullscreen]:p-6">
+      <PageHeader title={t.title} description={t.description} />
 
       <div className="mb-4">
         <LivePanel
@@ -177,10 +174,10 @@ export function RealtimePage() {
             </div>
 
             <Card className="gap-0 p-4">
-              <h2 className="mb-3 text-sm font-semibold text-ink">{t.minute}</h2>
+              <h2 className="mb-3 text-base font-semibold text-ink">{t.minute}</h2>
               <div dir="ltr">
                 <BarChart
-                  summary={t.minute}
+                  summary={d.series.some((p) => p.pageviews > 0) ? t.minute : t.empty}
                   height={140}
                   points={d.series.map((p) => ({
                     label: dateFormat({ hour: "numeric", minute: "2-digit" }, intlLocale).format(new Date(p.t)),
@@ -194,9 +191,9 @@ export function RealtimePage() {
             <div className="grid gap-4 lg:grid-cols-3">
               <Card className="gap-0 p-4 lg:col-span-2">
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <h2 className="me-auto text-sm font-semibold text-ink">{t.activity}</h2>
+                  <h2 className="me-auto text-base font-semibold text-ink">{t.activity}</h2>
                   {(["all", "pageview", "event"] as const).map((k) => (
-                    <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className={cn("cursor-pointer rounded-md px-2 py-1 text-xs font-medium", kind === k ? "bg-paper text-ink" : "text-ink-soft hover:text-ink")}>
+                    <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className={cn("cursor-pointer rounded-md px-2 py-1 text-xs font-medium", kind === k ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink")}>
                       {{ all: t.all, pageview: t.onlyViews, event: t.onlyEvents }[k]}
                     </button>
                   ))}
@@ -234,11 +231,6 @@ export function RealtimePage() {
                 <List title={t.countriesTitle} rows={d.countries} render={(x) => `${flagOf(x)} ${countryName(x, intlLocale)}`} />
               </div>
             </div>
-            <p className="text-xs text-ink-soft">
-              <Link to="/analytics/web" className="text-primary hover:underline">
-                {t.back}
-              </Link>
-            </p>
           </div>
         )}
       </DataState>

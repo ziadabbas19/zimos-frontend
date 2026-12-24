@@ -9,6 +9,7 @@ const STRINGS = {
     mid: "Medium",
     low: "Low",
     new: "New customer",
+    newShort: "New",
     tip: "Delivery chance {pct}%, from this number's closed orders on every store and from before Zimos. This order is not counted.",
     tipNew: "Delivery chance {pct}%. No closed orders on this number, so it is the store's delivery rate where it goes.",
     ok: "Received {n}",
@@ -20,6 +21,7 @@ const STRINGS = {
     mid: "متوسط",
     low: "ضعيف",
     new: "عميل جديد",
+    newShort: "جديد",
     tip: "احتمال التوصيل {pct}%، محسوب من طلبات هذا الرقم المغلقة في كل المتاجر وقبل Zimos. هذا الطلب غير محسوب.",
     tipNew: "احتمال التوصيل {pct}%. لا توجد طلبات مغلقة على هذا الرقم، فالنسبة هي نسبة توصيل المتجر في محافظته.",
     ok: "استلم {n}",
@@ -75,13 +77,13 @@ export function DeliveryOddsPill({
     );
   }
   return (
-    <span data-level={odds.level} title={tip} className={cn("inline-flex w-[9.75rem] flex-col gap-1 rounded-xl px-2.5 py-1.5", tone.box, tone.text, className)}>
-      <span className="flex items-center gap-1.5 whitespace-nowrap">
+    <span data-level={odds.level} title={tip} className={cn("inline-flex w-[7.75rem] flex-col gap-1 rounded-xl px-2 py-1.5", tone.box, tone.text, className)}>
+      <span className="flex items-center gap-1 whitespace-nowrap">
         <IconCourier aria-hidden className="size-4 shrink-0" />
         <b dir="ltr" className="text-base leading-5 font-bold tabular-nums">
           {odds.pct}%
         </b>
-        <span className="truncate text-xs font-medium">{word}</span>
+        <span className="truncate text-xs font-medium">{odds.isNew ? t.newShort : word}</span>
       </span>
       <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-paper-raised/80">
         <span className={cn("block h-full rounded-full", tone.bar)} style={{ width: `${Math.max(4, Math.min(100, odds.pct))}%` }} />

@@ -29,7 +29,7 @@ export function SidebarAccount() {
       >
         <Avatar letter={letter} className="size-[34px] text-sm" />
         <span className="min-w-0 flex-1 group-data-rail/menu:sr-only">
-          <span className="block truncate text-[13.5px] leading-5 font-semibold text-ink" dir="auto">
+          <span className="block truncate text-[13.5px] leading-5 font-semibold text-ink ltr:text-left rtl:text-right" dir="auto">
             {name}
           </span>
           {role && <span className="block truncate text-xs leading-4 text-ink-soft">{role}</span>}

@@ -146,7 +146,7 @@ export const EDITOR_STRINGS = {
     backToMap: "العودة إلى خريطة المسار",
     nameLabel: "اسم مسار البيع",
     nameRequired: "اكتب اسمًا لمسار البيع.",
-    nameTooLong: "اجعل الاسم أقل من ٢٠٠ حرف.",
+    nameTooLong: "اجعل الاسم أقل من 200 حرف.",
     nameChanged: "تغيّر الاسم، وسيُحفظ مع مسار البيع.",
     statusLabel: "ما يراه الزوار الآن",
     chipDraft: "مسودة",

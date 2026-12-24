@@ -52,7 +52,7 @@ export function FunnelPagePerformance({
   return (
     <section className="rounded-2xl border border-line bg-paper-raised p-5 lg:col-span-2">
       <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
         <HelpMark>{t.description}</HelpMark>
       </div>
       <div className="mt-4 overflow-x-auto">

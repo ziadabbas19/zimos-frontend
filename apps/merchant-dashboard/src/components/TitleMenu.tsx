@@ -20,7 +20,7 @@ export interface TitleMenuProps {
 export function TitleMenu({ label, value, options, onChange, as: Title = "h3", id }: TitleMenuProps) {
   return (
     <span className="relative -ms-2 inline-flex min-h-9 max-w-full min-w-0 items-center gap-1.5 rounded-lg px-2 hover:bg-paper-sunken has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary pointer-coarse:min-h-11">
-      <Title id={id} className="min-w-0 truncate text-[15px] leading-6 font-bold text-ink">
+      <Title id={id} className="min-w-0 truncate text-base font-semibold text-ink">
         {options.find((option) => option.value === value)?.label}
       </Title>
       <IconCaretDown aria-hidden className="size-4 shrink-0 text-ink-soft" />

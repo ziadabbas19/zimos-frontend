@@ -318,7 +318,7 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.search}
             autoFocus
-            className="min-h-12 w-full rounded-[var(--radius-card)] border border-line bg-paper ps-11 pe-3 text-base text-ink outline-none focus-visible:border-primary"
+            className="min-h-12 w-full rounded-[var(--radius-card)] border border-line bg-paper-raised ps-11 pe-3 text-base text-ink outline-none focus-visible:border-primary"
           />
         </label>
         {searchError ? (

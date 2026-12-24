@@ -158,7 +158,7 @@ export function CustomFieldsSection({
       <CardContent className="space-y-4 py-5">
         <div>
           <div className="flex items-center gap-1.5">
-            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+            <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
             <HelpMark>{t.description}</HelpMark>
           </div>
         </div>

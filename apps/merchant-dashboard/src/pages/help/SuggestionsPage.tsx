@@ -112,7 +112,7 @@ export function SuggestionsPage() {
     <div className="space-y-6">
       <PageHeader title={t.title} description={t.description} />
       <section className="rounded-[var(--radius-card)] border border-line p-5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.formTitle}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.formTitle}</h2>
         <form onSubmit={submit} className="mt-4 space-y-4">
           {error && <Alert variant="danger">{error}</Alert>}
           <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
@@ -152,7 +152,7 @@ export function SuggestionsPage() {
       </section>
 
       <section className="rounded-[var(--radius-card)] border border-line p-5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.listTitle}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.listTitle}</h2>
         <DataState loading={list.loading} error={list.error} empty={false} onRetry={() => list.refresh()}>
           {list.data && list.data.length === 0 ? (
             <p className="mt-3 text-sm text-ink-soft">{t.empty}</p>

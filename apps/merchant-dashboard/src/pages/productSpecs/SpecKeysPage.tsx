@@ -187,7 +187,7 @@ export function SpecKeysPage() {
   );
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-6xl">
       <PageHeader
         title={t.title}
         description={t.description}

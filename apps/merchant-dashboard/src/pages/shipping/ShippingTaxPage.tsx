@@ -418,7 +418,7 @@ function ShippingTaxBody() {
   return (
     <SettingsLayout title={tr.title} sections={sections} current={current} onSelect={select} searchPlaceholder={searchPlaceholder} searchScope="shipping">
       <SettingsPane title={shown.label} description={shown.description} icon={shown.icon} tone={shown.tone}>
-        <div className="space-y-12">
+        <div className="space-y-6">
 
       {tab === "rates" && <ShippingSettingsSection onSaved={refreshWorkspace} />}
 
@@ -457,7 +457,7 @@ function ShippingTaxBody() {
       {tab === "rates" && (
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-lg font-medium text-ink">{tr.zonesHeading}</h2>
+          <h2 className="font-display text-base font-semibold text-ink">{tr.zonesHeading}</h2>
           <Button onClick={() => setZoneForm("new")}>{tr.addZone}</Button>
         </div>
 
@@ -493,7 +493,7 @@ function ShippingTaxBody() {
       <section className={cn("transition-opacity", !taxEnabled && "opacity-60")}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-medium text-ink">{tr.taxHeading}</h2>
+            <h2 className="font-display text-base font-semibold text-ink">{tr.taxHeading}</h2>
             {!taxEnabled && (
               <p className="mt-1 text-xs text-ink-soft">
                 {tr.taxOffNote}
@@ -1394,7 +1394,7 @@ function StoreShippingTaxSettings({
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
       <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-lg font-medium text-ink">{tr.taxSettingTitle}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{tr.taxSettingTitle}</h2>
         <HelpMark>{tr.taxSettingDescription}</HelpMark>
       </div>
 

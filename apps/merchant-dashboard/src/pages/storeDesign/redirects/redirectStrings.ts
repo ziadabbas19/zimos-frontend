@@ -193,7 +193,7 @@ export const REDIRECT_STRINGS = {
     importNothing: "لم يُستورد شيء.",
     importErrorsTitle: "لم تُستورد هذه الأسطر:",
     importLine: "سطر {line}: {message}",
-    importMore: "تُعرض أول ١٠٠ مشكلة فقط.",
+    importMore: "تُعرض أول 100 مشكلة فقط.",
     importAgain: "استيراد ملف آخر",
     done: "تم",
     line_shape: "اكتبه بهذا الشكل: ‎/old-path,/new-path",

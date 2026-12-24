@@ -159,7 +159,7 @@ export function ProtectionStatsTab() {
           </div>
 
           <Card className="gap-0 p-5">
-            <h2 className="font-display text-lg font-medium text-ink">{t.reasonsTitle}</h2>
+            <h2 className="font-display text-base font-semibold text-ink">{t.reasonsTitle}</h2>
             {loading ? (
               <div aria-hidden className="mt-4 space-y-4">
                 {["w-2/3", "w-1/2", "w-1/3"].map((width) => (

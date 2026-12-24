@@ -101,7 +101,7 @@ export function StoreHoursSection() {
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-search-anchor="store-hours">
       <div className="flex items-center gap-2">
-        <h2 className="min-w-0 font-display text-lg font-medium text-ink">{t.title}</h2>
+        <h2 className="min-w-0 font-display text-base font-semibold text-ink">{t.title}</h2>
         <HelpMark>{t.descriptionMore}</HelpMark>
       </div>
       <p className="mt-1 text-sm text-ink-soft">{t.description}</p>

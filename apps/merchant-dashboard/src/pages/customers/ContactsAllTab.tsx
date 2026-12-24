@@ -342,7 +342,12 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
                     icon={<IconCustomers className="size-6" aria-hidden />}
                     title={t.emptyTitle}
                     description={t.emptyDescription}
-                    action={<Button onClick={() => setAdding(true)}>{t.add}</Button>}
+                    action={
+                      <Button onClick={() => setAdding(true)}>
+                        <IconUserAdd className="size-4" aria-hidden />
+                        {t.add}
+                      </Button>
+                    }
                   />
                 )
               }

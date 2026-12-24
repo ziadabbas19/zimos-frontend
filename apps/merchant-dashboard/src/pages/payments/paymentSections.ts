@@ -18,17 +18,17 @@ export const PAYMENT_SECTION_STRINGS = {
   en: {
     gatewaysTitle: "Gateways",
     secManual: "InstaPay and wallets",
-    secManualHint: "Your own InstaPay address and wallet numbers, paid to directly.",
+    secManualHint: "Shoppers pay you directly by InstaPay or a mobile wallet, then send the number they paid from and a screenshot. You approve the payment on the order before it can be confirmed for shipping.",
     secGatewaysHint: "The payment gateways connected to this store, and their keys.",
-    secMethodsHint: "Which ways to pay shoppers see at checkout, and in which order.",
+    secMethodsHint: "Choose which methods shoppers see and in what order. One gateway per method: turning one on turns the other gateway's same method off. At least one must stay on.",
     methodListTitle: "Checkout methods",
   },
   ar: {
     gatewaysTitle: "البوابات",
     secManual: "إنستاباي والمحافظ",
-    secManualHint: "عنوان إنستاباي وأرقام المحافظ الخاصة بك، ويُدفع إليها مباشرة.",
+    secManualHint: "يدفع العميل لك مباشرة عبر إنستاباي أو محفظة إلكترونية، ثم يرسل الرقم الذي دفع منه وصورة للتحويل. توافق على الدفع من صفحة الطلب قبل أن يمكن تأكيده للشحن.",
     secGatewaysHint: "بوابات الدفع المربوطة بهذا المتجر ومفاتيحها.",
-    secMethodsHint: "طرق الدفع التي يراها العملاء عند إتمام الشراء وترتيبها.",
+    secMethodsHint: "اختر الطرق التي يراها العملاء وترتيبها. بوابة واحدة لكل طريقة: تفعيل طريقة من بوابة يوقف الطريقة نفسها من البوابة الأخرى. يجب أن تبقى طريقة واحدة على الأقل مفعّلة.",
     methodListTitle: "طرق الدفع في صفحة الدفع",
   },
 } satisfies Messages;

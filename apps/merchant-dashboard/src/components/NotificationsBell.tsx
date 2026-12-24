@@ -275,7 +275,7 @@ function NotificationsDrawer({
         className="absolute inset-y-0 end-0 flex w-full max-w-md flex-col border-s border-line bg-paper-raised shadow-xl"
       >
         <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
           <div className="flex items-center gap-1">
             <Button size="sm" variant="ghost" onClick={readAll} disabled={unread === 0}>
               <IconCheckCheck className="size-4" aria-hidden />

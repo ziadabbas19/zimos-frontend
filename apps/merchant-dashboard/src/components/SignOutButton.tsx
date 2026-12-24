@@ -138,7 +138,7 @@ function SignOutDialog({ onClose, returnFocusTo }: { onClose: () => void; return
         className="w-full max-w-sm rounded-[var(--radius-card)] border border-line bg-paper-raised shadow-xl"
       >
         <div className="px-5 pt-5">
-          <h2 id={titleId} className="font-display text-lg font-medium text-ink">
+          <h2 id={titleId} className="font-display text-base font-semibold text-ink">
             {t.title}
           </h2>
           <p id={bodyId} className="mt-1 text-sm text-ink-soft">

@@ -267,7 +267,7 @@ function OrderHistorySection({ customer }: { customer: Customer }) {
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
       <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.ordersTitle}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.ordersTitle}</h2>
         <HelpMark>{t.ordersDescription}</HelpMark>
       </div>
 
@@ -349,7 +349,7 @@ function ContactForm({ customer, onSaved }: { customer: Customer; onSaved: () =>
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.contactDetails}</h2>
+      <h2 className="font-display text-base font-semibold text-ink">{t.contactDetails}</h2>
       <form onSubmit={submit} className="mt-4 space-y-4">
         {formError && <Alert variant="danger">{formError}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -432,7 +432,7 @@ function BlacklistSection({
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.blacklistTitle}</h2>
+      <h2 className="font-display text-base font-semibold text-ink">{t.blacklistTitle}</h2>
       {customer.isBlacklisted ? (
         <div className="mt-3 space-y-3">
           <p className="text-sm text-ink-soft">
@@ -516,7 +516,7 @@ function AddressesSection({
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-medium text-ink">{t.addressesTitle}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.addressesTitle}</h2>
         {editable && (
           <Button size="sm" onClick={() => setTarget("new")}>
             {t.addAddress}

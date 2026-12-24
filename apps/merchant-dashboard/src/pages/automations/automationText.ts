@@ -1,5 +1,6 @@
 import type { AutomationStep, AutomationStepType } from "@store-builder/api-client";
 import { fmt, type Messages } from "@/i18n/LocaleContext";
+import { countOf } from "@/lib/plural";
 
 /**
  * Words shared by the Automations page, its rule editor and the ready-made
@@ -33,12 +34,13 @@ export const AUTOMATION_STRINGS = {
     step_add_tag: "Add tag to order",
     step_set_status: "Change order status",
     step_notify_team: "Notify the team",
+    short_whatsapp_template: "WhatsApp message",
     unit_minutes: "minutes",
     unit_hours: "hours",
     unit_days: "days",
     status_confirmed: "Confirmed",
     status_cancelled: "Cancelled",
-    sumWait: "Wait {amount} {unit}",
+    sumWait: "Wait {time}",
     sumWhatsapp: "WhatsApp template “{template}”",
     sumSms: "SMS: {text}",
     sumEmail: "Email: {text}",
@@ -73,12 +75,13 @@ export const AUTOMATION_STRINGS = {
     step_add_tag: "إضافة وسم للطلب",
     step_set_status: "تغيير حالة الطلب",
     step_notify_team: "تنبيه الفريق",
+    short_whatsapp_template: "رسالة واتساب",
     unit_minutes: "دقيقة",
     unit_hours: "ساعة",
     unit_days: "يوم",
     status_confirmed: "مؤكد",
     status_cancelled: "ملغي",
-    sumWait: "انتظار {amount} {unit}",
+    sumWait: "انتظار {time}",
     sumWhatsapp: "قالب واتساب «{template}»",
     sumSms: "SMS: {text}",
     sumEmail: "بريد: {text}",
@@ -96,13 +99,15 @@ const lookup = (t: AutomationStrings, key: string): string | undefined => (t as 
 export const triggerLabel = (t: AutomationStrings, trigger: string) => lookup(t, `trigger_${trigger}`) ?? trigger;
 export const stepTypeLabel = (t: AutomationStrings, type: AutomationStepType | string) => lookup(t, `step_${type}`) ?? type;
 
+const WAIT_UNITS = { minutes: "minute", hours: "hour", days: "day" } as const;
+
 const clip = (text: string, max = 60) => (text.length > max ? `${text.slice(0, max)}…` : text);
 
 /** One line describing what a step does. */
 export function stepSummary(t: AutomationStrings, step: AutomationStep): string {
   switch (step.type) {
     case "wait":
-      return fmt(t.sumWait, { amount: step.amount, unit: lookup(t, `unit_${step.unit}`) ?? step.unit });
+      return fmt(t.sumWait, { time: countOf(WAIT_UNITS[step.unit], Number(step.amount)) });
     case "whatsapp_template":
       return fmt(t.sumWhatsapp, { template: step.template });
     case "sms":
@@ -120,6 +125,12 @@ export function stepSummary(t: AutomationStrings, step: AutomationStep): string 
     default:
       return stepTypeLabel(t, (step as { type: string }).type);
   }
+}
+
+/** What kind of step it is, in a word or two; a wait says how long. */
+export function stepShort(t: AutomationStrings, step: AutomationStep): string {
+  if (step.type === "wait") return stepSummary(t, step);
+  return lookup(t, `short_${step.type}`) ?? stepTypeLabel(t, step.type);
 }
 
 /** A blank step of the given type, for the editor's "add step". */

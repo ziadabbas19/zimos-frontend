@@ -34,6 +34,37 @@
   --shadow-card: 0 0 #0000;
   --shadow-raised: 0 0 #0000;
 }
+/* The glass names both shadows again on the app's own frame (liquid-glass.css), so they are emptied there too. */
+:root[data-plain] .glass-app {
+  --shadow-card: 0 0 #0000;
+  --shadow-raised: 0 0 #0000;
+}
+
+/* One look for "this one is chosen": the segmented control wears the soft brand fill
+   of the filter pills (components/FilterTabs), so solid blue is left to the main button. */
+:root[data-plain] .zimos-segmented {
+  background-color: var(--color-paper-raised);
+}
+:root[data-plain] .zimos-segmented-thumb {
+  background-color: var(--color-primary-soft);
+  background-image: none;
+  box-shadow: none;
+}
+:root[data-plain] .zimos-segmented-glow {
+  box-shadow: none;
+}
+:root[data-plain] .zimos-segmented > [role="radio"][aria-checked="true"] {
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+@media (forced-colors: active) {
+  :root[data-plain] .zimos-segmented-thumb {
+    background-color: Highlight;
+  }
+  :root[data-plain] .zimos-segmented > [role="radio"][aria-checked="true"] {
+    color: HighlightText;
+  }
+}
 
 /* The Dark look keeps its own ground, flat as well. */
 :root[data-plain].dark {

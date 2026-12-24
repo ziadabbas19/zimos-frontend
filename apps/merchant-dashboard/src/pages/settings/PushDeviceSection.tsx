@@ -158,7 +158,7 @@ function PushDeviceView({ config }: { config: PushConfig }) {
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-testid="push-device-section">
       <div className="flex items-center gap-1.5">
-        <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
           <IconBellRinging aria-hidden className="size-5 text-primary" />
           {t.title}
         </h2>

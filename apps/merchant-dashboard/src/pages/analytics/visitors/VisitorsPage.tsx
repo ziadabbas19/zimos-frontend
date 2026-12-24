@@ -102,7 +102,7 @@ export function VisitorsPage() {
               <option value="">{t.anyDevice}</option>
               {DEVICES.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {deviceName(t, d)}
                 </option>
               ))}
             </Select>
@@ -136,6 +136,12 @@ export function VisitorsPage() {
       <VisitSheet t={t} locale={locale} sessionId={openVisit} onClose={() => setOpenVisit(null)} />
     </div>
   );
+}
+
+/** A device as the visits store it, in words; one not in the list is shown as it came. */
+function deviceName(t: Strings, device: string | null): string {
+  if (!device) return t.unknown;
+  return (t as Record<string, string>)[`device_${device}`] ?? device;
 }
 
 function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
@@ -199,7 +205,7 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
                 <Section title={t.topPages} flush>
                   <SimpleTable
                     heads={[t.page, t.views, t.timeOnPage]}
-                    rows={data.pages.topPages.map((p) => [<span key="p" className="font-mono text-xs">{p.path}</span>, count(p.views), formatDwell(p.avgDwellMs, locale)])}
+                    rows={data.pages.topPages.map((p) => [<bdi key="p" dir="ltr" title={p.path} className="block max-w-64 truncate xl:max-w-80">{p.path || t.unknown}</bdi>, count(p.views), formatDwell(p.avgDwellMs, locale)])}
                   />
                 </Section>
                 <Section title={t.topProducts} flush>
@@ -223,16 +229,16 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
                     key: g.governorate,
                     label: governorateName(g.governorate, locale),
                     value: g.visits,
-                    note: g.approximate > 0 ? `${count(g.approximate)} ${t.approx}` : t.fromOrder,
+                    note: g.approximate <= 0 ? t.fromOrder : g.approximate < g.visits ? `${count(g.approximate)} ${t.approx}` : t.approx,
                   }))}
                   onPick={(governorate) => onFilter({ governorate })}
                 />
               </Section>
               <Section title={t.countries}>
-                <PickList rows={data.countries.map((c) => ({ key: c.country ?? "", label: c.country ? countryName(c.country, locale) : "—", value: c.visits }))} onPick={(country) => country && onFilter({ country })} />
+                <PickList rows={data.countries.map((c) => ({ key: c.country ?? "", label: c.country ? countryName(c.country, locale) : t.unknown, value: c.visits }))} onPick={(country) => country && onFilter({ country })} />
               </Section>
               <Section title={t.devices}>
-                <HBarList rows={data.devices.map((d) => ({ label: d.device, value: d.visits }))} format={(v) => count(v)} />
+                <HBarList rows={data.devices.map((d) => ({ label: deviceName(t, d.device), value: d.visits }))} format={(v) => count(v)} />
               </Section>
             </div>
           </div>
@@ -378,7 +384,7 @@ function Visits({
                     <span>{v.country ? countryName(v.country, locale) : "—"}</span>
                     <Governorate code={v.governorate} geoSource={v.geoSource} t={t} locale={locale} />
                   </span>,
-                  [v.device, v.browser].filter(Boolean).join(" · ") || "—",
+                  [v.device && deviceName(t, v.device), v.browser].filter(Boolean).join(" · ") || "—",
                   v.source ?? v.referrerDomain ?? t.direct,
                   count(v.pageViews),
                   formatDwell(v.dwellMs, locale),

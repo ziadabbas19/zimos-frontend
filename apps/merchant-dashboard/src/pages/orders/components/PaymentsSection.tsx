@@ -224,7 +224,7 @@ export function PaymentsSection({ order, onChanged }: { order: Order; onChanged:
     <Card>
       <CardContent className="space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
           <div className="flex flex-wrap gap-2">
             {hasGateway && (
               <IconButton icon={IconRefresh} label={syncing ? t.syncing : t.sync} busy={syncing} variant="outline" disabled={syncing} onClick={sync} />

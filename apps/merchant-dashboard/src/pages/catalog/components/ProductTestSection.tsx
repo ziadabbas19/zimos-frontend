@@ -206,7 +206,7 @@ export function ProductTestSection({
           <IconExperiment className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
           <div>
             <div className="flex items-center gap-1.5">
-              <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+              <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
               <HelpMark>{t.help}</HelpMark>
             </div>
           </div>

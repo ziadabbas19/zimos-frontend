@@ -100,7 +100,7 @@ export function ProductPageCard({ title, description, children, icon: Icon, badg
         <div className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
           <div className="min-w-0 flex-1 basis-56">
             <div className="flex items-center gap-1.5">
-              <h2 className="font-display text-lg font-medium text-ink">
+              <h2 className="font-display text-base font-semibold text-ink">
                 {title}
                 {badge && <span className="ms-2 align-middle">{badge}</span>}
               </h2>

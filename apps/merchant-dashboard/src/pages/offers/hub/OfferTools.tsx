@@ -76,9 +76,9 @@ export function OfferTools({ groups, note }: { groups: OfferToolGroup[]; note?: 
       ) : (
         shown.map((group) => (
           <section key={group.id} aria-labelledby={`offer-group-${group.id}`} className="min-w-0">
-            <h2 id={`offer-group-${group.id}`} className="zimos-offer-group mb-2 flex items-center gap-2 px-1 text-[13px] leading-5 font-semibold text-ink-soft">
+            <h2 id={`offer-group-${group.id}`} className="zimos-offer-group mb-3 flex items-center gap-2 text-base font-semibold text-ink">
               <span>{group.title}</span>
-              <span className="tabular-nums" aria-hidden>
+              <span className="text-sm font-normal text-ink-soft tabular-nums" aria-hidden>
                 {fmt(t.count, { n: group.tools.length })}
               </span>
             </h2>
