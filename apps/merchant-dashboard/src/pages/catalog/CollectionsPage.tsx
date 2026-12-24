@@ -18,7 +18,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { IconArrowDown, IconArrowUp, IconDelete, IconDownload, IconDragHandle, IconEdit, IconExternal, IconFolder, IconIndentDecrease, IconIndentIncrease, IconListNumbers } from "@/components/icons";
+import { IconArrowDown, IconArrowUp, IconDelete, IconDownload, IconDragHandle, IconEdit, IconExternal, IconFolder, IconIndentDecrease, IconIndentIncrease, IconListNumbers, IconPlus } from "@/components/icons";
 import { Alert, Button, cn, ZLoader } from "@store-builder/ui";
 import type { CollectionDetail, CollectionSummary, CreateCollectionPayload } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -354,7 +354,7 @@ function CollectionRow({
     >
       <div
         className={cn(
-          "flex flex-wrap items-center gap-x-1 gap-y-1 rounded-[0.5rem] border bg-paper-raised py-1.5 pe-1.5",
+          "group/row flex flex-wrap items-center gap-x-1 gap-y-1 rounded-[var(--radius-card)] border bg-paper-raised py-1.5 pe-1.5",
           isDragging ? "border-primary shadow-lg" : "border-line"
         )}
         style={{ marginInlineStart: depth * INDENT }}
@@ -390,7 +390,9 @@ function CollectionRow({
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center">
+        <div className="flex items-center max-sm:w-full max-sm:justify-between max-sm:[&_a]:w-9 max-sm:[&_button]:w-9">
+          {/* With a mouse the row is dragged: the four moves wait until it is pointed at or tabbed into. A finger always has them. */}
+          <span className="flex items-center transition-opacity duration-[var(--dur-fade)] focus-within:opacity-100 group-hover/row:opacity-100 motion-reduce:transition-none pointer-fine:opacity-0 pointer-fine:focus-within:opacity-100 pointer-fine:group-hover/row:opacity-100">
           <button type="button" className={iconButton} aria-label={label("moveUp")} title={label("moveUp")}
             disabled={busy || !canMoveUp(flat, index)} onClick={() => onMove(moveAmongSiblings(flat, index, -1))}>
             <IconArrowUp className="size-4" aria-hidden />
@@ -407,6 +409,7 @@ function CollectionRow({
             disabled={busy || !canOutdent(flat, index)} onClick={() => onMove(outdent(flat, index))}>
             <IconIndentDecrease className="size-4 rtl:-scale-x-100" aria-hidden />
           </button>
+          </span>
           <button type="button" className={iconButton} aria-label={label("orderProducts")} title={label("orderProducts")}
             onClick={onOrderProducts}>
             <IconListNumbers className="size-4" aria-hidden />
@@ -680,6 +683,7 @@ export function CollectionsPage() {
               {t.exportCsv}
             </Button>
             <Button onClick={() => setCreating(true)} className="min-h-11">
+              <IconPlus className="size-4" aria-hidden />
               {t.newCollection}
             </Button>
           </>

@@ -37,7 +37,7 @@ const STRINGS = {
     primaryHint: "Store default keeps your theme's own fonts.",
     sample: "How your store reads",
     sampleHeading: "New collection — تشكيلة جديدة",
-    sampleAr: "اطلب الآن والدفع عند الاستلام. شحن سريع لكل المحافظات خلال ٢–٤ أيام.",
+    sampleAr: "اطلب الآن والدفع عند الاستلام. شحن سريع لكل المحافظات خلال 2–4 أيام.",
     sampleEn: "Order now and pay on delivery. Fast shipping to every city in 2–4 days.",
     sampleDefault: "Store default",
     header: "Header",
@@ -62,7 +62,7 @@ const STRINGS = {
     primaryHint: "الخط الافتراضي يُبقي خطوط الثيم كما هي.",
     sample: "شكل الكتابة في متجرك",
     sampleHeading: "تشكيلة جديدة — New collection",
-    sampleAr: "اطلب الآن والدفع عند الاستلام. شحن سريع لكل المحافظات خلال ٢–٤ أيام.",
+    sampleAr: "اطلب الآن والدفع عند الاستلام. شحن سريع لكل المحافظات خلال 2–4 أيام.",
     sampleEn: "Order now and pay on delivery. Fast shipping to every city in 2–4 days.",
     sampleDefault: "خط المتجر الافتراضي",
     header: "رأس الصفحة",
@@ -149,7 +149,7 @@ export function FontsSection() {
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-slot="store-fonts">
       <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
         <HelpMark>{t.description}</HelpMark>
       </div>
 

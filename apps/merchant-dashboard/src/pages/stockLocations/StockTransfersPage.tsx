@@ -86,7 +86,7 @@ export function StockTransfersPage() {
           ) : (
             <>
               {list.error != null && <Alert variant="danger">{stockError(list.error)}</Alert>}
-              <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper">
+              <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper-raised">
                 {list.items.map((transfer) => (
                   <li key={transfer.id}>
                     <Link to={`/stock-transfers/${transfer.id}`} className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-paper-sunken">

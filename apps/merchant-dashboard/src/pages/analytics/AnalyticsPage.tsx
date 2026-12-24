@@ -346,7 +346,7 @@ function Panel({
   return (
     <Card className={cn("min-w-0 gap-0 p-4", className)}>
       <div className="mb-3 flex items-center gap-1.5">
-        <h2 className="text-sm font-semibold text-ink">{title}</h2>
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
         {description && <HelpMark>{description}</HelpMark>}
       </div>
       {children}

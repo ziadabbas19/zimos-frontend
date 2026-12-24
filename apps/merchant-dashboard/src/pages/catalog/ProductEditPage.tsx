@@ -78,7 +78,7 @@ export function ProductEditPage() {
 
   if (isNew) {
     return (
-      <div className="max-w-3xl">
+      <div className="max-w-6xl">
         <PageHeader
           title={t.newTitle}
           back={{ to: "/catalog", label: t.products }}

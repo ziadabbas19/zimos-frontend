@@ -31,7 +31,6 @@ const STRINGS = {
     moveEarlier: "Move image earlier",
     moveLater: "Move image later",
     remove: "Remove image",
-    empty: "No images yet.",
   },
   ar: {
     title: "الصور",
@@ -53,7 +52,6 @@ const STRINGS = {
     moveEarlier: "نقل الصورة للأمام",
     moveLater: "نقل الصورة للخلف",
     remove: "إزالة الصورة",
-    empty: "لا توجد صور بعد.",
   },
 } satisfies Messages;
 
@@ -210,7 +208,7 @@ export function ProductImagesSection(props: Props) {
     <Card>
       <CardContent className="pt-6">
         <div className="mb-1 flex items-center justify-between">
-          <h2 className="font-display text-lg font-medium text-ink">
+          <h2 className="font-display text-base font-semibold text-ink">
             {t.title}{props.mode === "create" && <span className="text-danger"> *</span>}
           </h2>
           {dirty && (
@@ -283,7 +281,7 @@ export function ProductImagesSection(props: Props) {
           </p>
         )}
 
-        {items.length > 0 ? (
+        {items.length > 0 && (
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {items.map((m, i) => (
               <li
@@ -340,9 +338,6 @@ export function ProductImagesSection(props: Props) {
               </li>
             ))}
           </ul>
-        ) : (
-          uploading === 0 &&
-          preparing === 0 && <p className="mt-4 text-sm text-ink-soft">{t.empty}</p>
         )}
       </CardContent>
     </Card>

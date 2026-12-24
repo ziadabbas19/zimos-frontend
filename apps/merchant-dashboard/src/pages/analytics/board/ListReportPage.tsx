@@ -233,7 +233,7 @@ function ListReport({ def, workspaceId, range }: ListReportProps) {
             // One order beside another, or one day's line, is no ranking: those lists are their table.
             main && lead?.type !== "order" && lead?.type !== "date" && rankRows.length > 0 && (
               <Card className="gap-0 p-4 sm:p-5">
-                <h2 className="mb-4 text-sm font-semibold text-ink">{nameOf(main.key)}</h2>
+                <h2 className="mb-4 text-base font-semibold text-ink">{nameOf(main.key)}</h2>
                 <RankBars
                   empty={t.empty}
                   currentLabel=""

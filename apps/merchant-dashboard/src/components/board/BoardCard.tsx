@@ -24,7 +24,7 @@ export function BoardCard({ title, to, value, change, inverted, actions, childre
   return (
     <Card data-slot="board-card" className={cn("board-card h-full min-w-0 gap-0 p-4", className)}>
       <div className="flex min-w-0 items-start justify-between gap-2">
-        <h3 className="min-w-0 text-[15px] leading-6 font-bold text-ink">
+        <h3 className="min-w-0 text-base font-semibold text-ink">
           {to ? (
             <ViewLink
               to={to}
@@ -56,7 +56,7 @@ export function BoardEmpty({ children, height = 120 }: { children: ReactNode; he
   return (
     <p
       style={{ minHeight: height }}
-      className="flex h-full items-center justify-center rounded-xl bg-paper-sunken/70 px-4 text-center text-[13px] leading-5 text-pretty text-ink-soft"
+      className="flex h-full items-center justify-center px-4 text-center text-[13px] leading-5 text-pretty text-ink-soft"
     >
       {children}
     </p>

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { IconCelebrate, IconDraft, IconExternal } from "@/components/icons";
+import { IconCaretRight, IconCelebrate, IconDraft, IconExternal } from "@/components/icons";
 import { Button, Card, CardContent, Input, Label, Alert, ZLoader } from "@store-builder/ui";
 import { apiErrorDetails, isApiErrorCode, type BusinessType, type PublicPlan, type Workspace } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -179,7 +179,7 @@ export function WorkspacePickerPage() {
     <AuthShell size="lg">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="font-display text-3xl font-medium text-ink">{workspaces.length > 0 ? t.choose : t.setUp}</h1>
+            <h1 className="font-display text-2xl font-bold text-ink">{workspaces.length > 0 ? t.choose : t.setUp}</h1>
             <p className="mt-2 text-sm text-ink-soft">
               {fmt(t.signedInAs, { email: user?.email ?? "" })}{" "}
               <SignOutButton className="min-h-11 cursor-pointer text-primary hover:underline">{t.signOut}</SignOutButton>
@@ -201,23 +201,27 @@ export function WorkspacePickerPage() {
                     onClick={() => goToDashboard(workspace.id)}
                     className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-[var(--radius-card)] border border-line bg-paper-raised px-5 py-4 text-start transition-colors hover:border-primary"
                   >
-                    <div>
-                      <p className="font-medium text-ink">{workspace.name}</p>
-                      <p className="text-xs text-ink-soft" dir="ltr">
-                        {storeHost(workspace.slug)}
+                    <span aria-hidden className="me-3 flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-base font-semibold text-primary">
+                      {(workspace.name || "?").charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-ink">{workspace.name}</p>
+                      <p className="truncate text-xs text-ink-soft">
+                        <bdi dir="ltr">{storeHost(workspace.slug)}</bdi>
                       </p>
                     </div>
-                    <span className="text-sm text-primary">
-                      {t.open} <span aria-hidden className="inline-block rtl:rotate-180">→</span>
+                    <span className="ms-3 inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+                      {t.open}
+                      <IconCaretRight className="size-4 rtl:-scale-x-100" aria-hidden />
                     </span>
                   </button>
                 ))}
               </div>
             )}
 
-            <Card className="mt-8">
-              <CardContent className="pt-6">
-                <h2 className="font-display text-lg font-medium text-ink">{t.createTitle}</h2>
+            <Card className="mt-6">
+              <CardContent>
+                <h2 className="font-display text-base font-semibold text-ink">{t.createTitle}</h2>
                 <form onSubmit={handleCreate} className="mt-4 space-y-4">
                   {error && <Alert variant="danger">{error}</Alert>}
                   <div className="space-y-1.5">

@@ -83,7 +83,7 @@ export function SettingsPane({ title, description, icon, tone = "blue", actions,
         {/* 12rem is the least the title is worth: below that the actions take their own line. */}
         <div className="min-w-0 flex-[1_1_12rem]">
           <div className="flex items-center gap-2">
-            <h2 id={headingId} className="min-w-0 font-display text-xl leading-7 font-semibold text-ink">
+            <h2 id={headingId} className="min-w-0 font-display text-xl leading-8 font-semibold text-ink">
               {title}
             </h2>
             {description && <HelpMark>{description}</HelpMark>}

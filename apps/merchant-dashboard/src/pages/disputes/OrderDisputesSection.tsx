@@ -52,7 +52,7 @@ export function OrderDisputesSection({ order, onChanged }: { order: Order; onCha
     <Card>
       <CardContent className="space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-medium text-ink">{t.sectionTitle}</h2>
+          <h2 className="font-display text-base font-semibold text-ink">{t.sectionTitle}</h2>
           {canManage && (
             <Button variant="outline" className="min-h-11" onClick={() => setRecording(true)}>
               {t.record}

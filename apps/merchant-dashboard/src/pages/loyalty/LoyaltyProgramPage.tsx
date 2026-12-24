@@ -210,7 +210,7 @@ export function LoyaltyProgramPage() {
 
       <DataState loading={overview.loading} error={overview.error} onRetry={() => void overview.refresh()} skeleton={<ProgrammeSkeleton tiles={3} groups={[1, 2, 2, 1]} />}>
         {data && draft && (
-          <form id={formId} onSubmit={submit} noValidate className="max-w-3xl space-y-5">
+          <form id={formId} onSubmit={submit} noValidate className="max-w-5xl space-y-5">
             {data.planLocked ? (
               <PlanFeatureNotice feature="loyalty" message={data.frozenReason === "plan" && data.settings.enabled ? t.frozenPlan : undefined} />
             ) : (
@@ -238,7 +238,7 @@ export function LoyaltyProgramPage() {
             </SettingsGroup>
 
             <section aria-label={t.holdersTitle}>
-              <h2 className="mb-2 px-4 text-[13px] leading-5 font-semibold text-ink-soft">{t.holdersTitle}</h2>
+              <h2 className="mb-3 text-base font-semibold text-ink">{t.holdersTitle}</h2>
               <ReportKpiStrip sparkline={false}>
                 <KpiCard label={t.statCustomers} value={count(data.customersWithPoints)} icon={<IconPeople aria-hidden />} tone="cyan" />
                 <KpiCard label={t.statPoints} value={count(data.outstandingPoints)} icon={<IconAward aria-hidden />} tone="violet" />

@@ -152,14 +152,14 @@ export function DashboardHomePage() {
       <PushPrompt className="mb-6" />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-medium text-ink">{currentWorkspace?.name ?? t.home}</h1>
+          <h1 className="font-display text-2xl font-semibold text-ink">{currentWorkspace?.name ?? t.home}</h1>
           {/* Its line is held while the period is on its way, so nothing under it moves. */}
           {analytics && <p className="mt-0.5 min-h-5 text-[13px] leading-5 text-ink-soft">{windowOf(period)}</p>}
         </div>
         {analytics && <PeriodControls period={period} />}
       </div>
       {/* Sales first: the period's chart opens the page, whatever else waits under it. */}
-      {analyticsAllowed && (status || analytics) && <div className="mt-4">{status ?? <StoreChart period={period} />}</div>}
+      {analyticsAllowed && (status || analytics) && <div className="mt-6">{status ?? <StoreChart period={period} />}</div>}
       {analytics && <StoreHealth className="mt-3" />}
       {/* A store with no orders yet still has its steps, under the numbers they will move. */}
       {starting && <SetupGuideCard className="mt-4" />}
@@ -167,7 +167,7 @@ export function DashboardHomePage() {
       {analytics && !starting && <SoldOutSellers className="mt-3" />}
       {/* Orders whose customer details are hidden until the store renews or tops up. */}
       <LockedOrdersBanner className="mt-6" />
-      {analytics && <HomePanels period={period} recent={recent.loading ? undefined : recent.data} className="mt-4" />}
+      {analytics && <HomePanels period={period} recent={recent.loading ? undefined : recent.data} className="mt-10" />}
       <QuickActions awaiting={queue.data ?? null} />
 
       {!analytics && (

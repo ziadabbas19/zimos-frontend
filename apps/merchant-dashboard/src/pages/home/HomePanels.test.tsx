@@ -27,7 +27,7 @@ const period = fake<StorePeriod>({ range: "30d", funnelId: "", days: { from: "20
 const order = fake<Order>({ id: "o1", orderNumber: "ORD-1", confirmationState: "pending", totalAmount: "25000", currency: "EGP", contactSnapshot: { fullName: "Mona Ali" }, createdAt: "2026-12-14T10:00:00.000Z" });
 
 const show = () => renderWithProviders(<HomePanels period={period} recent={[order]} />);
-const titles = () => screen.getAllByRole("heading").map((heading) => heading.textContent);
+const titles = () => screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
 const saves = () => api.request.mock.calls.filter(([path]) => String(path).endsWith("/home-panels"));
 
 beforeEach(() => forgetHomePanels());

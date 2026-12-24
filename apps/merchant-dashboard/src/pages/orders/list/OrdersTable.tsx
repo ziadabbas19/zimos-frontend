@@ -109,7 +109,7 @@ export function OrdersTable({ rows, columns, selected, onToggle, allSelected, on
   // One clock for the whole list, so every row's "3 hours ago" moves together.
   const now = useNow(60_000);
   const someSelected = rows.some((row) => selected.has(row.order.id));
-  const head = "px-3 py-3 text-start font-medium whitespace-nowrap";
+  const head = "px-2 py-3 text-start font-medium whitespace-nowrap";
 
   return (
     <div
@@ -160,7 +160,7 @@ export function OrdersTable({ rows, columns, selected, onToggle, allSelected, on
                 {columnLabel(column)}
               </th>
             ))}
-            <th scope="col" className="px-3 py-3">
+            <th scope="col" className="px-2 py-3">
               <span className="sr-only">{t.colContact}</span>
             </th>
           </tr>
@@ -263,7 +263,7 @@ function OrderTableRow({
           </label>
         </td>
 
-        <td className="px-3 whitespace-nowrap">
+        <td className="px-2 whitespace-nowrap">
           <div className="flex items-center gap-1.5">
             {!meta.isSeen && (
               <span className="zimos-row-dot size-2 shrink-0 rounded-full bg-primary" role="img" aria-label={t.unseen} title={t.unseen} />
@@ -274,7 +274,7 @@ function OrderTableRow({
               // The row is the source of the journey into the order's page.
               onClick={(e) => markViewSource(e.currentTarget.closest("tr"))}
               className={cn(
-                "zimos-order-number relative rounded-sm text-[15px] leading-6 text-ink underline-offset-2 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-3",
+                "zimos-order-number relative rounded-sm text-sm leading-6 text-ink underline-offset-2 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-3",
                 meta.isSeen ? "font-medium" : "font-semibold"
               )}
             >
@@ -286,9 +286,9 @@ function OrderTableRow({
           </time>
         </td>
 
-        <td className="max-w-72 px-3">
+        <td className="max-w-48 px-2">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-            <span data-vt-part="title" className="min-w-0 truncate text-[15px] leading-6 font-medium text-ink">
+            <span data-vt-part="title" className="min-w-0 truncate text-sm leading-6 font-medium text-ink">
               <bdi>{name}</bdi>
             </span>
             {flags.map((flag) => (
@@ -308,7 +308,7 @@ function OrderTableRow({
           {odds && <DeliveryRecord odds={odds} className="block" />}
         </td>
 
-        <td className="max-w-64 px-3">
+        <td className="max-w-64 px-2">
           {items.length === 0 ? (
             <span className="text-ink-soft">{t.none}</span>
           ) : (
@@ -317,7 +317,7 @@ function OrderTableRow({
                 const picture = item.productId ? extras.pictures.get(item.productId) : undefined;
                 const variant = Object.values(item.variantOptionsSnapshot ?? {}).join(" / ");
                 return (
-                  <li key={item.id} className="flex min-w-0 items-center gap-2">
+                  <li key={item.id} className="flex min-w-32 items-center gap-2">
                     {/* The frame stays when a picture is missing or will not load: the names keep one line-up. */}
                     <span aria-hidden className="size-9 shrink-0 overflow-hidden rounded-md bg-paper-sunken ring-1 ring-line">
                       {picture && (
@@ -335,7 +335,7 @@ function OrderTableRow({
                       )}
                     </span>
                     <span className="min-w-0 text-xs leading-4">
-                      <bdi className="line-clamp-1 text-ink" title={item.productNameSnapshot}>
+                      <bdi className="line-clamp-2 text-left text-ink rtl:text-right" title={item.productNameSnapshot}>
                         {item.productNameSnapshot}
                       </bdi>
                       <span className="text-ink-soft">
@@ -358,15 +358,15 @@ function OrderTableRow({
           )}
         </td>
 
-        {DELIVERY_ODDS_ENABLED && <td className="px-3">{odds ? <DeliveryOddsPill odds={odds} muted={closed} /> : null}</td>}
+        {DELIVERY_ODDS_ENABLED && <td className="px-2">{odds ? <DeliveryOddsPill odds={odds} muted={closed} /> : null}</td>}
 
-        <td className="px-3 whitespace-nowrap">
+        <td className="px-2 whitespace-nowrap">
           <span data-vt-part="amount" className="inline-block text-[15px] font-semibold text-ink tabular-nums">
             <bdi>{money}</bdi>
           </span>
         </td>
 
-        <td className="px-3">
+        <td className="px-2">
           {order.stage && stageLabel ? (
             <span data-vt-part="status" className="inline-flex">
               <StatusBadge value={order.stage} tone={STAGE_TONE[order.stage]} text={stageLabel} />
@@ -380,7 +380,7 @@ function OrderTableRow({
           <OrderColumnCell key={column} column={column} row={view} paymentLabel={view.paymentLabel} now={now} />
         ))}
 
-        <td className="w-px px-3">
+        <td className="w-px px-2">
           {/* One tap to call or message. A masked number offers neither: there is nothing to dial. */}
           {phone && <ContactActions phone={phone} name={order.contactSnapshot?.fullName} className="justify-end" />}
         </td>

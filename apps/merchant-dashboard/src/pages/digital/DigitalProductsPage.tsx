@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { IconDelete, IconFileDown, IconKey, IconLink2, IconSettings2, IconUpload } from "@/components/icons";
+import { IconDelete, IconFileDown, IconKey, IconLink2, IconPlus, IconSettings2, IconUpload } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   ApiError,
@@ -296,9 +296,12 @@ function DeliveriesTab() {
               title={t.emptyProductsTitle}
               description={t.emptyProductsDescription}
               action={
-                <Link to="/catalog/new" className="text-sm font-medium text-primary hover:underline">
-                  {t.newProduct}
-                </Link>
+                <Button asChild>
+                  <Link to="/catalog/new">
+                    <IconPlus className="size-4" aria-hidden />
+                    {t.newProduct}
+                  </Link>
+                </Button>
               }
             />
           }

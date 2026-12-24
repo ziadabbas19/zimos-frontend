@@ -40,7 +40,6 @@ export const SETTINGS_SECTION_STRINGS = {
     // Each section: its name in the list, and one line of what it is for.
     s_identity: "Store identity",
     d_identity: "Name, logo, tagline and colours",
-    shippingLink: "Shipping prices and delivery areas",
     s_fonts: "Store fonts",
     d_fonts: "The Arabic and English fonts of your store, its header and its products",
     s_account_settings: "Time zone and invoices",
@@ -85,7 +84,6 @@ export const SETTINGS_SECTION_STRINGS = {
     g_developers: "للمطوّرين",
     s_identity: "هوية المتجر",
     d_identity: "الاسم والشعار وجملة التعريف والألوان",
-    shippingLink: "أسعار الشحن ومناطق التوصيل",
     s_fonts: "خطوط المتجر",
     d_fonts: "الخط العربي والإنجليزي لمتجرك ورأس الصفحة والمنتجات",
     s_account_settings: "التوقيت والفواتير",

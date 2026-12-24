@@ -68,7 +68,7 @@ export function StockLocationsPage() {
 
       <DataState loading={list.loading && !list.data} error={list.data ? null : list.error} onRetry={() => list.refresh()}>
         <div className="space-y-3">
-          <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper">
+          <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper-raised">
             {locations.map((location) => (
               <li key={location.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">

@@ -58,7 +58,7 @@ export function WalletSection() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h2 id="wallet-title" className="min-w-0 font-display text-lg font-medium text-ink">
+            <h2 id="wallet-title" className="min-w-0 font-display text-base font-semibold text-ink">
               {t.walletTitle}
             </h2>
             {w.onFeePlan && <HelpMark>{t.walletBody}</HelpMark>}
@@ -398,7 +398,7 @@ function TopupBody({ wallet, onClose, onSent }: { wallet: WalletSummary; onClose
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line bg-paper px-4 py-3">
         <div>
           <p className="text-xs text-ink-soft">{t.topupAmount}</p>
-          <p className="tabular text-lg font-medium text-ink">{formatted}</p>
+          <p className="tabular text-base font-semibold text-ink">{formatted}</p>
         </div>
         <Button type="button" variant="outline" onClick={() => setAmount(null)} className="min-h-10">
           {t.changeAmount}

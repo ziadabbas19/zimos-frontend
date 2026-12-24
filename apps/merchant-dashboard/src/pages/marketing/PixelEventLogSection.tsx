@@ -188,7 +188,7 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
     <Card className="gap-0 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1.5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
             <IconChecklist className="size-4 text-primary" aria-hidden />
             {t.title}
           </h2>

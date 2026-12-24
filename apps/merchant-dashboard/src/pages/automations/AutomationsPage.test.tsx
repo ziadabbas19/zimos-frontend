@@ -85,7 +85,7 @@ describe("AutomationsPage", () => {
       "/settings#whatsapp"
     );
     expect(await screen.findByText("Abandoned cart reminder")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Switch on" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch on: Abandoned cart reminder" })).toBeInTheDocument();
     expect((await screen.findAllByText("Shipped notice")).length).toBeGreaterThan(0);
     expect(await screen.findByText("Template not approved")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "#1001" })).toHaveAttribute("href", "/orders/ord_1");
@@ -108,7 +108,7 @@ describe("AutomationsPage", () => {
     expect(screen.getByText("Not in your current plan")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See the plans" })).toHaveAttribute("href", "/subscription");
     // Only the other template offers the switch.
-    expect(screen.getAllByRole("button", { name: "Switch on" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /^Switch on/ })).toHaveLength(1);
   });
 
   it("keeps the run log out of the way while no automation exists and nothing ran", async () => {
@@ -116,7 +116,7 @@ describe("AutomationsPage", () => {
     serve(lists([], [], [template]));
     renderWithProviders(<AutomationsPage />, { route: "/automations" });
 
-    expect(await screen.findByText("No automations yet")).toBeInTheDocument();
+    expect(await screen.findByText("Abandoned cart reminder")).toBeInTheDocument();
     expect(screen.queryByText("Run log")).not.toBeInTheDocument();
   });
 

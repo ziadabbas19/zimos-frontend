@@ -214,7 +214,7 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
       {/* Items — every field is the snapshot taken at purchase, not live catalog data. */}
       <Card>
         <CardContent className="pt-6">
-          <h2 className="mb-3 font-display text-lg font-medium text-ink">{t.items}</h2>
+          <h2 className="mb-3 font-display text-base font-semibold text-ink">{t.items}</h2>
           <div className="overflow-x-auto">
             <table data-phone="cards" className="w-full min-w-[480px] text-sm">
               <thead>

@@ -152,7 +152,7 @@ export function MarketingPage() {
 
         <Card className="gap-0 p-4 sm:p-5">
           <div className="flex items-center gap-1.5">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
               <IconLink2 className="size-4 text-primary" aria-hidden />
               {t.utmTitle}
             </h2>

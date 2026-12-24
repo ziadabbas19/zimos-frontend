@@ -118,7 +118,7 @@ export function ConfirmationPanel({ order, onChanged }: { order: Order; onChange
   if (!open) {
     return attempts.length > 0 ? (
       <Card className="space-y-3 p-5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.history}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.history}</h2>
         <AttemptList attempts={attempts} />
       </Card>
     ) : null;
@@ -167,7 +167,7 @@ export function ConfirmationPanel({ order, onChanged }: { order: Order; onChange
 
   return (
     <Card className="space-y-3 p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+      <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
       <div className="space-y-1 text-sm text-ink-soft">
         <p className="text-ink">{t.needsConfirmation}</p>
         {task && task.attemptCount > 0 && (

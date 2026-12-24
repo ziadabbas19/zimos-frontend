@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 /** The arithmetic behind the board's line charts. No drawing in this file. */
 
@@ -49,11 +49,11 @@ export function labelIndexes(count: number, width: number, labelWidth = 72): num
 }
 
 /** The width of an element in px, kept current: the drawing is laid out in real pixels, so its text is never scaled down on a phone. */
-export function useWidth<T extends HTMLElement>(fallback = 600) {
-  const ref = useRef<T>(null);
+export function useWidth<T extends Element>(fallback = 600) {
+  // The element itself, not a ref to it: a plot that opens empty draws its box later.
+  const [element, ref] = useState<T | null>(null);
   const [width, setWidth] = useState(fallback);
   useLayoutEffect(() => {
-    const element = ref.current;
     if (!element) return;
     const read = () => {
       if (element.clientWidth > 0) setWidth(element.clientWidth);
@@ -63,6 +63,6 @@ export function useWidth<T extends HTMLElement>(fallback = 600) {
     const observer = new ResizeObserver(read);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [element]);
   return [ref, width] as const;
 }

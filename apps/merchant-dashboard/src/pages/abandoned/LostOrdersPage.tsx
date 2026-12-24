@@ -281,12 +281,9 @@ export function LostOrdersPage() {
         title={t.emptyTitle}
         description={t.emptyDescription}
         action={
-          <ViewLink
-            to="/orders"
-            className="inline-flex items-center rounded-full px-5 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            {t.emptyAction}
-          </ViewLink>
+          <Button asChild variant="outline" className="rounded-full px-5">
+            <ViewLink to="/orders">{t.emptyAction}</ViewLink>
+          </Button>
         }
       />
     );
@@ -312,16 +309,16 @@ export function LostOrdersPage() {
         />
       </div>
 
+      <LostOrdersKpis stats={stats.loading ? null : stats.data} loading={stats.loading} />
+
       <ChipRow
-        className="mb-3"
+        className="mb-4"
         items={LOST_ORDER_TABS.map((key) => ({ value: key, label: labels.tab(key) }))}
         value={tab}
         onChange={changeTab}
         label={t.tabsLabel}
         collapseEmpty={false}
       />
-
-      <LostOrdersKpis stats={stats.loading ? null : stats.data} loading={stats.loading} />
 
       {/* Fixed to the foot of the page; written here so Tab reaches it before the rows. */}
       <LostOrdersBulkBar selection={selection} onClear={stopSelecting} onDone={reloadAll} />
