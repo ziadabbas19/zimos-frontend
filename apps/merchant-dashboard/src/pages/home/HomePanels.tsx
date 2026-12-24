@@ -1,4 +1,5 @@
 import { useRef, useSyncExternalStore } from "react";
+import { ToneIcon } from "@/components/IconTile";
 import { Card, cn } from "@store-builder/ui";
 import { dashboardResetHomePanels, dashboardSetHomePanels, type HomeShortcuts, type Order } from "@store-builder/api-client";
 import { IconClose, IconPlus } from "@/components/icons";
@@ -144,12 +145,11 @@ export function HomePanels({ period, recent, className }: { period: StorePeriod;
           <ul key={at} className="grid min-w-0 grid-cols-1 gap-4">
             {column.map(({ panel, index }) => {
           const title = panel.title[locale];
-          const Glyph = panel.icon;
           return (
             <li key={panel.id} className="min-w-0">
               <Card data-slot="home-panel" className="board-card min-w-0 gap-0 overflow-hidden p-0">
                 <div className="flex min-w-0 items-center gap-2 py-2.5 ps-4 pe-2 md:ps-5 md:pe-3">
-                  <Glyph aria-hidden strokeWidth={1.75} className="size-[18px] shrink-0 text-primary" />
+                  <ToneIcon icon={panel.icon} tone={panel.tone} />
                   {answer ? (
                     <TitleMenu
                       as="h3"

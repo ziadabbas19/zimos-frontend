@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconRefresh } from "@/components/icons";
+import { IconCourier, IconRefresh } from "@/components/icons";
 import { Link } from "react-router-dom";
 import { Alert, Button, Input, cn } from "@store-builder/ui";
 import {
@@ -34,6 +34,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { ProviderLogo } from "@/components/ProviderLogo";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { Select } from "@/components/Select";
 import {
   COURIER_BOOKING_LIMITS,
@@ -336,7 +337,10 @@ export function ShipmentsSection({ order, onChanged }: Props) {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="mb-3 font-display text-base font-semibold text-ink">{t.title}</h2>
+      <h2 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-ink">
+        <ToneIcon icon={IconCourier} tone="teal" />
+        {t.title}
+      </h2>
 
       {unconfirmed && (
         <UnconfirmedCancelAlert shipments={acknowledgedCancels} carrierByCode={carrierByCode} />

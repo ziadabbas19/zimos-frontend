@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { IconAnnounce, IconDelete, IconPacked, IconPlus, IconTarget, IconTrendUp, IconUpload } from "@/components/icons";
+import { IconAnnounce, IconCoins, IconDelete, IconLink, IconPacked, IconPlus, IconTarget, IconTrendUp, IconUpload, IconWarning } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import {
   PROFIT_AD_PLATFORMS,
@@ -308,7 +308,7 @@ export function AdsPage() {
               data.campaigns.length === 0 ? (
                 <EmptyState icon={<IconAnnounce />} title={t.emptyTitle} description={t.emptyDesc} action={<div className="flex gap-2">{actions}</div>} />
               ) : (
-                <Section title={t.tabCampaigns} flush>
+                <Section title={t.tabCampaigns} icon={IconAnnounce} tone="amber" flush>
                   <DataTable
                     columns={campaignColumns}
                     rows={data.campaigns}
@@ -318,7 +318,7 @@ export function AdsPage() {
                 </Section>
               )
             ) : (
-              <Section title={t.tabEntries} flush>
+              <Section title={t.tabEntries} icon={IconCoins} tone="amber" flush>
                 <DataTable
                   columns={entryColumns}
                   rows={entries.data?.entries ?? []}
@@ -330,7 +330,7 @@ export function AdsPage() {
             )}
 
             {tab === "campaigns" && data.withoutSpend.length > 0 && (
-              <Section title={t.withoutSpendTitle} description={t.withoutSpendDesc}>
+              <Section title={t.withoutSpendTitle} icon={IconWarning} tone="red" description={t.withoutSpendDesc}>
                 <ul className="divide-y divide-line text-sm">
                   {data.withoutSpend.map((c) => (
                     <li key={c.campaign} className="flex flex-wrap items-center justify-between gap-3 py-2">
@@ -352,7 +352,7 @@ export function AdsPage() {
             )}
 
             {tab === "campaigns" && (
-              <Section title={t.urlTitle} description={t.urlDesc}>
+              <Section title={t.urlTitle} icon={IconLink} tone="violet" description={t.urlDesc}>
                 <ul className="space-y-3">
                   {(["meta", "tiktok", "snapchat", "google"] as const).map((p) => (
                     <li key={p}>

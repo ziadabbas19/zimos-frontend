@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { IconDocument } from "@/components/icons";
+import { IconDocument, IconPage } from "@/components/icons";
 import { Alert, Badge, Button } from "@store-builder/ui";
 import {
   storeDesignListPages,
@@ -164,7 +164,7 @@ export function PagesTab() {
       ) : (
         <div className="space-y-5">
           <Alert>{t.tip}</Alert>
-          <Section title={t.title} description={t.description} flush>
+          <Section title={t.title} icon={IconPage} tone="blue" description={t.description} flush>
             <DataTable columns={columns} rows={state.data?.pages ?? []} rowKey={(p) => p.id} minWidth="40rem" />
           </Section>
         </div>

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { cn } from "@store-builder/ui";
 import { IconCaretUpDown, IconCheck, IconPlus } from "@/components/icons";
 import { Popover } from "@/components/Popover";
+import { StoreTile } from "@/components/shell/StoreTile";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useCommon, useT, type Messages } from "@/i18n/LocaleContext";
 import { storeLogoOf } from "@/lib/storeIcon";
@@ -25,65 +26,33 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-/** The letter on a store's tile: its first character (a whole one, also for a name that starts with an emoji). */
-function initialOf(name: string): string {
-  return (Array.from(name.trim())[0] ?? "?").toLocaleUpperCase();
-}
-
 /** A line of the list: 36px with a mouse, 44px under a finger; rounded to sit inside the list's own corners. */
 const ITEM =
   "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-[0.625rem] px-2.5 text-start text-sm text-ink transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:min-h-11";
-/** The letter stays white on the brand tile. */
-const TILE = "zimos-store-tile flex shrink-0 items-center justify-center bg-primary font-semibold text-primary-foreground!";
-
-/**
- * A store's tile: its logo on white when it has one (lib/storeIcon.ts), else
- * its letter on the brand colour. A logo that fails to load falls back to the letter.
- */
-function StoreTile({ name, logo, className }: { name: string; logo: string | null; className: string }) {
-  const [broken, setBroken] = useState<string | null>(null);
-  if (logo && broken !== logo) {
-    return (
-      <span aria-hidden className={cn("flex shrink-0 items-center justify-center overflow-hidden bg-white ring-1 ring-line", className)}>
-        <img src={logo} alt="" className="size-full object-contain p-0.5" onError={() => setBroken(logo)} />
-      </span>
-    );
-  }
-  return (
-    <span aria-hidden className={cn(TILE, className)}>
-      {initialOf(name)}
-    </span>
-  );
-}
-
 interface StoreSwitcherProps {
   /** Called before the switcher leaves for another page (the phone menu closes itself). */
   onNavigate?: () => void;
-  /** `md` — the compact row of the side menu. `lg` — the roomier row at the top of the phone menu. */
-  size?: "md" | "lg";
   className?: string;
 }
 
 /**
- * The store being worked on, as one compact row: its tile (the first letter on
- * the brand colour), its name and a caret. Behind it: the merchant's stores
- * with a tick on the one that is open, then a new one.
+ * The store being worked on, as one row at the top of the phone menu: its tile
+ * (its logo, or its first letter on the brand colour), its name and a caret.
+ * Behind it: the merchant's stores with a tick on the one that is open, then a
+ * new one. On a computer the stores are in the account menu (AccountMenu.tsx).
  *
- * The list is a Popover: drawn in the overlay root, outside the side menu's
- * glass (and, on a phone, over the menu sheet), so nothing traps or clips it.
+ * The list is a Popover: drawn in the overlay root, over the menu sheet, so
+ * nothing traps or clips it.
  */
-export function StoreSwitcher({ onNavigate, size = "md", className }: StoreSwitcherProps) {
+export function StoreSwitcher({ onNavigate, className }: StoreSwitcherProps) {
   const { currentWorkspace, workspaces, selectWorkspace } = useWorkspace();
   const navigate = useViewNavigate();
   const leave = useGuardedLeave();
   const t = useT(STRINGS);
   const c = useCommon();
   const [open, setOpen] = useState(false);
-  // In the folded side menu the button is only the tile: the list keeps a width of its own.
-  const [narrow, setNarrow] = useState(false);
   const anchor = useRef<HTMLDivElement>(null);
   const name = currentWorkspace?.name ?? t.selectStore;
-  const large = size === "lg";
 
   function go(to: string) {
     setOpen(false);
@@ -95,34 +64,23 @@ export function StoreSwitcher({ onNavigate, size = "md", className }: StoreSwitc
     <div ref={anchor} className={className}>
       <button
         type="button"
-        onClick={() => {
-          setNarrow((anchor.current?.offsetWidth ?? 0) < 120);
-          setOpen((value) => !value);
-        }}
+        onClick={() => setOpen((value) => !value)}
         aria-label={t.switchStore}
         title={t.switchStore}
         aria-expanded={open}
-        className={cn(
-          "zimos-store-switch flex w-full cursor-pointer items-center text-start transition-[background-color,scale] duration-150 hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] aria-expanded:bg-paper-sunken motion-reduce:transition-none motion-reduce:active:scale-100",
-          large ? "h-14 gap-3 rounded-[1.25rem] bg-paper-sunken ps-2 pe-3.5" : "h-11 gap-2.5 rounded-[0.875rem] bg-paper ps-1.5 pe-2.5 ring-1 ring-line group-data-rail/menu:justify-center group-data-rail/menu:px-0"
-        )}
+        className="zimos-store-switch flex h-14 w-full cursor-pointer items-center gap-3 rounded-[1.25rem] bg-paper-sunken ps-2 pe-3.5 text-start transition-[background-color,scale] duration-150 hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] aria-expanded:bg-paper-sunken motion-reduce:transition-none motion-reduce:active:scale-100"
       >
-        <StoreTile
-          name={name}
-          logo={storeLogoOf(currentWorkspace)}
-          className={large ? "size-10 rounded-[0.75rem] text-base" : "size-8 rounded-[0.625rem] text-sm"}
-        />
-        <span className={cn("min-w-0 flex-1 truncate font-semibold text-ink group-data-rail/menu:sr-only", large ? "text-[15px]" : "text-sm")}>{name}</span>
-        <IconCaretUpDown className="size-4 shrink-0 text-ink-soft group-data-rail/menu:hidden" aria-hidden />
+        <StoreTile name={name} logo={storeLogoOf(currentWorkspace)} className="size-10 rounded-[0.75rem] text-base" />
+        <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">{name}</span>
+        <IconCaretUpDown className="size-4 shrink-0 text-ink-soft" aria-hidden />
       </button>
       <Popover
         open={open}
         onClose={() => setOpen(false)}
         anchorRef={anchor}
         closeLabel={c.close}
-        matchWidth={!narrow}
+        matchWidth
         align="start"
-        className={narrow ? "w-60" : undefined}
         layerClassName="z-[60]"
         surfaceClassName="zimos-glass rounded-xl shadow-xl"
       >

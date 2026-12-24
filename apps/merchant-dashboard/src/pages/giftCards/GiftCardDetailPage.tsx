@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { IconBlock, IconEdit, IconEmail, IconEye, IconEyeOff, IconPower, IconScale } from "@/components/icons";
+import { IconAccount, IconBlock, IconEdit, IconEmail, IconEye, IconEyeOff, IconHistory, IconPower, IconScale } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   apiFieldProblems,
@@ -209,7 +209,7 @@ export function GiftCardDetailPage() {
               <History detail={detail.data} />
             </div>
 
-            <Section title={t.recipient}>
+            <Section title={t.recipient} icon={IconAccount} tone="cyan">
               <dl className="space-y-3 text-sm">
                 <div>
                   <dt className="text-xs text-ink-soft">{t.recipientNameLabel}</dt>
@@ -341,7 +341,7 @@ function History({ detail }: { detail: GiftCardDetail }) {
     { key: "when", header: t.colWhen, cell: (row) => <span className="whitespace-nowrap text-xs text-ink-soft">{formatDateTime(row.createdAt)}</span> },
   ];
   return (
-    <Section title={t.history} description={t.historyHint} flush>
+    <Section title={t.history} icon={IconHistory} tone="blue" description={t.historyHint} flush>
       {detail.transactions.length === 0 ? (
         <p className="px-4 pb-4 text-sm text-ink-soft">{t.historyEmpty}</p>
       ) : (

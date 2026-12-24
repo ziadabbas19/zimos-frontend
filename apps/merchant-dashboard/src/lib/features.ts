@@ -360,6 +360,13 @@ export const FEWER_PRODUCT_TABS_ENABLED = import.meta.env.VITE_FEWER_PRODUCT_TAB
 export const PLAIN_LOOK_ENABLED = import.meta.env.VITE_PLAIN_LOOK_ENABLED === "true";
 
 /**
+ * The compact view: on a computer the dashboard opens at 90% of its size, so
+ * more of a page is in sight (theme/compact.css). A phone keeps its full size.
+ * Dashboard only, no API switch. Off: full size everywhere.
+ */
+export const COMPACT_VIEW_ENABLED = import.meta.env.VITE_COMPACT_VIEW_ENABLED === "true";
+
+/**
  * The help assistant (components/help/HelpChat.tsx): a button in the corner of
  * every page that answers the merchant's common questions with the steps, a
  * picture of the page and the page itself. Dashboard only, no API switch.

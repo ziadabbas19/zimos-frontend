@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { IconClose } from "@/components/icons";
+import { IconAccount, IconClose } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { contactsGet, contactsSetTags } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -107,7 +107,7 @@ export function ContactInsights({ customerId }: { customerId: string }) {
 
   return (
     <Section
-      title={t.title}
+      title={t.title} icon={IconAccount} tone="cyan"
       actions={
         <>
           <StatusBadge value={contact.type} tone={contact.type === "customer" ? "success" : "info"} text={c[`type_${contact.type}`]} />

@@ -7,6 +7,7 @@ import { DataState } from "@/components/DataState";
 import { Section } from "@/components/Section";
 import { Field, TextField } from "@/components/Field";
 import { Textarea } from "@/components/Textarea";
+import { IconEye, IconSearch } from "@/components/icons";
 import { ReadOnlyNotice, SettingsFormFooter } from "./SettingsFormFooter";
 import { useSettingsEditor } from "./useSettingsEditor";
 
@@ -65,7 +66,7 @@ export function SeoTab() {
     <DataState loading={!editor.ready} error={null}>
       <div className="space-y-5">
         <ReadOnlyNotice editable={editable} />
-        <Section title={t.title} description={t.auto} searchAnchor="seo-meta">
+        <Section title={t.title} icon={IconSearch} tone="blue" description={t.auto} searchAnchor="seo-meta">
           <div className="space-y-4">
             <TextField
               label={t.titleTemplate}
@@ -111,7 +112,7 @@ export function SeoTab() {
           </div>
         </Section>
 
-        <Section title={t.preview}>
+        <Section title={t.preview} icon={IconEye} tone="violet">
           <div className="rounded-[0.5rem] bg-paper p-4">
             <p className="truncate text-base font-medium text-primary">{previewTitle}</p>
             <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{draft.description || storeName}</p>

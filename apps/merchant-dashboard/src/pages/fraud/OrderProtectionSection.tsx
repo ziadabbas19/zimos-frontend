@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconBlock } from "@/components/icons";
+import { IconBlock, IconProtection } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { protectionAddBlocked, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -130,7 +130,7 @@ export function OrderProtectionSection({ order }: { order: Order }) {
 
   return (
     <Section
-      title={t.title}
+      title={t.title} icon={IconProtection} tone="green"
       actions={
         ip ? (
           <Button variant="outline" size="sm" className="min-h-9" onClick={() => setConfirming(true)}>

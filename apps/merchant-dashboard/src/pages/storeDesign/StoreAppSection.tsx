@@ -11,6 +11,7 @@ import { DataState } from "@/components/DataState";
 import { TextField } from "@/components/Field";
 import { Section } from "@/components/Section";
 import { useToast } from "@/components/Toast";
+import { IconPhoneDevice } from "@/components/icons";
 
 const STRINGS = {
   en: {
@@ -89,7 +90,7 @@ export function StoreAppSection() {
   }
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconPhoneDevice} tone="cyan" description={t.description}>
       <DataState loading={loaded.loading && !loaded.data} error={loaded.error} onRetry={() => void loaded.refresh()}>
         <div className="space-y-4">
           <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-ink">

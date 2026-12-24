@@ -15,8 +15,10 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Field } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
+import { IconReturns } from "@/components/icons";
 
 const REASON_CODES: ReturnReasonCode[] = [
   "damaged",
@@ -181,7 +183,10 @@ export function ReturnsSection({ order, onOrderMaybeChanged }: Props) {
   return (
     <Card>
       <CardContent className="pt-6">
-        <h2 className="mb-3 font-display text-base font-semibold text-ink">{t.title}</h2>
+        <h2 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconReturns} tone="red" />
+          {t.title}
+        </h2>
 
         {returns.loading ? (
           <div className="flex min-h-11 items-center">

@@ -215,7 +215,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
         </div>
 
         <div className="shrink-0 px-4 pb-3">
-          <StoreSwitcher size="lg" onNavigate={onClose} />
+          <StoreSwitcher onNavigate={onClose} />
           {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} className="mt-2" />}
           {/* On a phone the toolbar has no room for these two: here, and in Settings → Language and look. */}
           <div className="mt-2 flex items-center justify-end gap-2">

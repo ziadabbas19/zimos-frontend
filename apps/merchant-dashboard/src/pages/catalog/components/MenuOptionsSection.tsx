@@ -10,8 +10,10 @@ import { majorToMinor, minorToMajorInput } from "@/lib/format";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { TextField } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { MoneyInput } from "@/components/MoneyInput";
 import { useToast } from "@/components/Toast";
+import { IconListView } from "@/components/icons";
 import { ORDER_PAYLOAD_OPTIONS_ENABLED } from "@/lib/features";
 
 const STRINGS = {
@@ -129,7 +131,10 @@ export function MenuOptionsSection({ productId }: { productId: string }) {
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
       <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconListView} tone="orange" />
+          {t.title}
+        </h2>
         <HelpMark>{t.description}</HelpMark>
       </div>
       <DataState loading={data.loading} error={data.error} empty={false} onRetry={() => data.refresh()}>

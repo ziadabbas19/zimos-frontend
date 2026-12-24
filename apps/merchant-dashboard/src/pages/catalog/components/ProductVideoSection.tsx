@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { IconButton } from "@/components/IconButton";
 import { BrandMark } from "@/components/BrandMark";
-import { IconDelete, IconUpload } from "@/components/icons";
+import { ToneIcon } from "@/components/IconTile";
+import { IconDelete, IconUpload, IconVideo } from "@/components/icons";
 import { Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import { VIDEO_EMBED_MIME, type ProductMedia } from "@store-builder/api-client";
 import { parseVideoSource, videoPage } from "@store-builder/api-client/video-embed";
@@ -132,7 +133,10 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
     <Card>
       <CardContent className="space-y-4 pt-6">
         <div>
-          <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+          <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+            <ToneIcon icon={IconVideo} tone="red" />
+            {t.title}
+          </h2>
           <p className="mt-1 text-sm text-ink-soft">{fmt(t.help, { mb: MAX_MB })}</p>
         </div>
         {videos.length === 0 ? (

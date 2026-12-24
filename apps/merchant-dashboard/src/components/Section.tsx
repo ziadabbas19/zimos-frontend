@@ -1,9 +1,14 @@
 import type { ReactNode } from "react";
 import { Card, cn } from "@store-builder/ui";
 import { HelpMark } from "@/components/HelpMark";
+import { ToneIcon, type TileTone } from "@/components/IconTile";
+import type { IconComponent } from "@/components/icons";
 
 interface SectionProps {
   title: string;
+  /** Before the title, in the colour of what the panel is about (`tone`, the list is IconTile's). */
+  icon?: IconComponent;
+  tone?: TileTone;
   /** What the panel shows; behind the question mark beside the title. */
   description?: string;
   /** A line that stays in view under the title: a figure, a warning. */
@@ -22,12 +27,13 @@ interface SectionProps {
  * A titled panel on the dashboard's white card. Every screen's sections use
  * this so headings, spacing and the surface stay identical across the app.
  */
-export function Section({ title, description, detail, actions, children, className, flush, searchAnchor }: SectionProps) {
+export function Section({ title, icon, tone, description, detail, actions, children, className, flush, searchAnchor }: SectionProps) {
   return (
     <Card data-search-anchor={searchAnchor} className={cn("min-w-0 gap-0 p-0", className)}>
       <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 md:px-5">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
+            {icon && <ToneIcon icon={icon} tone={tone} className="me-0.5" />}
             <h2 className="min-w-0 text-base font-semibold text-ink">{title}</h2>
             {description && <HelpMark>{description}</HelpMark>}
           </div>

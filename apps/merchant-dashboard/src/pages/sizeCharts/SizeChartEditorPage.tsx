@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { IconDelete, IconNote, IconPin } from "@/components/icons";
+import { IconDelete, IconNote, IconPin, IconRuler, IconTable } from "@/components/icons";
 import { Alert } from "@store-builder/ui";
 import {
   SIZE_CHART_LIMITS,
@@ -279,7 +279,7 @@ function SizeChartForm({ chart, onSaved }: { chart: SizeChart | null; onSaved?: 
       />
 
       <form id={formId} onSubmit={submit} noValidate className="space-y-4">
-        <Section title={t.basicsTitle}>
+        <Section title={t.basicsTitle} icon={IconRuler} tone="violet">
           <div className="grid gap-4 sm:grid-cols-2">
             <div data-field="name">
               <TextField
@@ -313,7 +313,7 @@ function SizeChartForm({ chart, onSaved }: { chart: SizeChart | null; onSaved?: 
           </div>
         </Section>
 
-        <Section title={t.tableTitle} description={t.tableHint}>
+        <Section title={t.tableTitle} icon={IconTable} tone="blue" description={t.tableHint}>
           <div data-field="columns">
             <SizeChartGrid
               columns={draft.columns}

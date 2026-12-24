@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
-import { IconClose } from "@/components/icons";
+import { IconClose, IconTag } from "@/components/icons";
 import { Button, Input } from "@store-builder/ui";
 import { ordersListTags, ordersMeta, ordersUpdateMeta, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -68,7 +68,7 @@ export function OrderTagsCard({ order, onChanged }: { order: Order; onChanged: (
   }
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconTag} tone="pink" description={t.description}>
       {tags.length === 0 ? (
         <p className="text-sm text-ink-soft">{t.empty}</p>
       ) : (

@@ -2,11 +2,13 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { HelpChat } from "./HelpChat";
+import "./HelpPanel"; // Loaded ahead, so opening it in a test does not wait for the file.
 
 describe("HelpChat", () => {
   it("opens from its button with the questions about this page first, and answers one with its steps, picture and page", async () => {
     const { user } = renderWithProviders(<HelpChat />, { route: "/shipping", locale: "en" });
     await user.click(screen.getByRole("button", { name: "Zimos assistant" }));
+    await screen.findByRole("dialog");
     const chat = screen.getByRole("dialog", { name: "Zimos assistant" });
     expect(within(chat).getByText("Questions about this page")).toBeInTheDocument();
 
@@ -22,6 +24,7 @@ describe("HelpChat", () => {
   it("answers a typed question, in Arabic with the Arabic picture", async () => {
     const { user } = renderWithProviders(<HelpChat />, { route: "/", locale: "ar" });
     await user.click(screen.getByRole("button", { name: "مساعد زيموس" }));
+    await screen.findByRole("dialog");
     await user.type(screen.getByRole("textbox", { name: "اكتب سؤالك…" }), "ازاي اعمل كود خصم{Enter}");
     const answer = screen.getByText((_, el) => el?.getAttribute("data-slot") === "help-answer");
     expect(within(answer).getByText("اضغط «كود جديد».")).toBeInTheDocument();
@@ -31,6 +34,7 @@ describe("HelpChat", () => {
   it("lists a topic's questions, and sends what it cannot answer to support", async () => {
     const { user } = renderWithProviders(<HelpChat />, { route: "/", locale: "en" });
     await user.click(screen.getByRole("button", { name: "Zimos assistant" }));
+    await screen.findByRole("dialog");
     await user.click(screen.getByRole("button", { name: "Orders" }));
     expect(screen.getByRole("button", { name: "How do I confirm orders?" })).toBeInTheDocument();
 
@@ -42,6 +46,7 @@ describe("HelpChat", () => {
   it("closes with Escape, and stays out of the editors", async () => {
     const { user, unmount } = renderWithProviders(<HelpChat />, { route: "/orders", locale: "en" });
     await user.click(screen.getByRole("button", { name: "Zimos assistant" }));
+    await screen.findByRole("dialog");
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     unmount();

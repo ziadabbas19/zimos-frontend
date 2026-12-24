@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconButton } from "@/components/IconButton";
-import { IconChecklist, IconDelete, IconEdit, IconMessage, IconPlus, IconRobot, IconWhatsApp } from "@/components/icons";
+import { IconChecklist, IconDelete, IconEdit, IconHistory, IconLayers, IconLightning, IconMessage, IconPlus, IconRobot, IconWhatsApp } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import {
   automationFlowsDelete,
@@ -302,7 +302,7 @@ export function AutomationsPage() {
       <div className="space-y-4">
         <DataState loading={rules.loading && !rules.data} error={rules.error} onRetry={() => rules.refresh()} skeleton={<ListSkeleton rows={3} />}>
           {list.length > 0 ? (
-            <Section title={t.rulesTitle} flush>
+            <Section title={t.rulesTitle} icon={IconLightning} tone="amber" flush>
               <ul className="divide-y divide-line">
                 {list.map((rule) => {
                   const messages = templateOf(rule);
@@ -371,7 +371,7 @@ export function AutomationsPage() {
           skeleton={<ListSkeleton rows={6} />}
         >
           {ready.length > 0 && (
-            <Section title={t.templatesTitle} description={t.templatesDesc} flush>
+            <Section title={t.templatesTitle} icon={IconLayers} tone="violet" description={t.templatesDesc} flush>
               <ul className="divide-y divide-line">
                 {ready.map((template) => (
                   <li key={template.key} className="flex flex-wrap items-start gap-x-3 gap-y-3 p-4 sm:flex-nowrap md:px-5 md:py-5">
@@ -419,7 +419,7 @@ export function AutomationsPage() {
       {/* The log of runs: nothing to say while no automation exists and none ever ran. */}
       {!(list.length === 0 && rules.data && !runsLoading && runs.length === 0 && runFilter === "all" && !runRule) && (
       <Section
-        title={t.runsTitle}
+        title={t.runsTitle} icon={IconHistory} tone="blue"
         description={t.runsDesc}
         flush
         actions={
