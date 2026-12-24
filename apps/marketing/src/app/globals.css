@@ -85,19 +85,17 @@
  * by the `lang-*` class the root layout puts on <html> — never per
  * component.
  * ------------------------------------------------------------------ */
-.lang-en {
-  --font-heading: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
-  --font-body: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-  /* The landing's titles: the body's grotesque, not the serif. */
-  --font-display: var(--font-body);
-}
-
-/* The Arabic titles in the body's family, bold, as in the dashboard: Alexandria drew a final ي without its dots ("فى"). */
+/*
+ * The dashboard's stack (`--font-app`, packages/ui/src/theme/app.css): IBM
+ * Plex Sans, then IBM Plex Sans Arabic, for the text and the titles alike, in
+ * both languages. The titles are bold (700, the family's heaviest).
+ */
+.lang-en,
 .lang-ar {
-  --font-heading: var(--font-plex-arabic), "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-body: var(--font-plex-arabic), "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-display: var(--font-heading);
+  --font-body: var(--font-plex-sans), var(--font-plex-arabic), "IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif,
+    system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-heading: var(--font-body);
+  --font-display: var(--font-body);
 }
 
 /* ------------------------------------------------------------------ *
