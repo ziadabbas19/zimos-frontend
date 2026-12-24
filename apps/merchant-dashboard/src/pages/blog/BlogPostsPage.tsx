@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button, cn } from "@store-builder/ui";
 import {
@@ -203,6 +203,10 @@ export function BlogPostsPage() {
   const categoryList = categories.data ?? [];
   const chosenCategory = categoryList.find((c) => c.id === categoryId);
 
+  // The filter on screen now: a further page asked for under an earlier one is dropped when it lands.
+  const onScreen = useRef(key);
+  onScreen.current = key;
+
   async function loadMore() {
     setLoadingMore(true);
     try {
@@ -213,6 +217,7 @@ export function BlogPostsPage() {
         page: page + 1,
         limit: PAGE_SIZE,
       });
+      if (onScreen.current !== key) return;
       setMore((prev) => [...prev, ...next.posts]);
       setPage(page + 1);
     } catch (err) {
