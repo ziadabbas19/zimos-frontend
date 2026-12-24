@@ -1,6 +1,7 @@
 import type { Discount, DiscountStatus, DiscountType } from "@store-builder/api-client";
 import { formatDate, formatMoney, formatPercent } from "@/lib/format";
 import { fmt, type Messages } from "@/i18n/LocaleContext";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * What the discounts tab says and how it reads a discount: its status as a
@@ -346,7 +347,7 @@ export function generateCode(): string {
 /** Puts text on the clipboard; false when the browser refuses. */
 export async function copyText(text: string): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(text);
+    await copyOrThrow(text);
     return true;
   } catch {
     const field = document.createElement("textarea");

@@ -64,6 +64,7 @@ import { FunnelDesk, FunnelRow } from "./list/FunnelRow";
 import { FunnelStats, type FunnelStat } from "./list/FunnelStats";
 import { FUNNEL_LIST_STRINGS } from "./list/funnelListStrings";
 import { numberFormat } from "@/lib/numbers";
+import { copyOrThrow } from "@/lib/clipboard";
 
 const FORM_STRINGS = {
   en: {
@@ -243,7 +244,7 @@ export function FunnelsPage() {
 
   async function copyLink(url: string) {
     try {
-      await navigator.clipboard.writeText(url);
+      await copyOrThrow(url);
       toast.success(t.toastCopied);
     } catch {
       toast.error(t.toastCopyFailed);

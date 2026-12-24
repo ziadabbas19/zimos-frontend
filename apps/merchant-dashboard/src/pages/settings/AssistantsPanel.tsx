@@ -15,6 +15,7 @@ import { useAsync } from "@/lib/useAsync";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatDateTime } from "@/lib/dates";
+import { copyOrThrow } from "@/lib/clipboard";
 
 const STRINGS = {
   en: {
@@ -94,7 +95,7 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url);
+      await copyOrThrow(url);
       setCopied(true);
     } catch {
       // No clipboard permission: the text is selectable, so it can still be copied by hand.

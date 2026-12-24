@@ -44,6 +44,7 @@ import { ApiKeyAccessPicker, EMPTY_ACCESS, countExtraResources, scopesForAccess,
 import { TextField } from "@/components/Field";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatDateTime } from "@/lib/dates";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * Settings → Developers: the API keys and webhook endpoints a merchant hands
@@ -298,7 +299,7 @@ function SecretBox({ t, value }: { t: T; value: string }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value);
+      await copyOrThrow(value);
       setCopied(true);
     } catch {
       // No clipboard permission: the text is selectable, so it can still be copied by hand.
