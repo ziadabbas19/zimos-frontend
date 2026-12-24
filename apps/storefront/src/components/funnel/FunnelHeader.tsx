@@ -2,9 +2,7 @@ import type { StorefrontMeta } from "@store-builder/api-client";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { container } from "@/components/ui";
-import { ZimosLogo } from "@/components/ZimosLogo";
 import { pageColorModeSource } from "@/lib/pageColorMode";
-import { brandingRemoved } from "@/components/PoweredByZimos";
 import { StoreImage } from "@/components/StoreImage";
 
 /**
@@ -37,9 +35,7 @@ export function FunnelHeader({ store }: { store: StorefrontMeta }) {
               sizes="40px"
               className="h-10 w-10 shrink-0 rounded-xl object-contain"
             />
-          ) : brandingRemoved(store) ? null : (
-            <ZimosLogo height={32} surface="auto" className="shrink-0" />
-          )}
+          ) : null}
           <span className="truncate font-display text-lg font-bold text-ink">{store.name}</span>
         </div>
         <div className="flex items-center gap-2">

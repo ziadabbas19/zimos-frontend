@@ -246,8 +246,7 @@
  * these rules only pick which of the two approved lockups is shown:
  * the navy wordmark on light surfaces, the reversed white one on dark.
  *
- * Inside a store ZIMOS appears in the footer's "Powered by" line, and as
- * the header fallback when the merchant has not uploaded a logo.
+ * Inside a store ZIMOS appears in the footer's "Powered by" line only.
  * ------------------------------------------------------------------ */
 .zimos-logo {
   display: inline-flex;
@@ -290,18 +289,6 @@
 /* Logos are never mirrored in RTL — and most stores here are Arabic. */
 [dir="rtl"] .zimos-logo {
   direction: ltr;
-}
-
-/* Transparent-over-hero header (StickyHeader's `data-overlay`): force the
-   dark-surface (light wordmark) export regardless of the `surface` prop or
-   the `.dark` class, since the header sits on arbitrary hero content while
-   unscrolled and always wants the light treatment there. */
-header[data-overlay] .zimos-logo .zimos-logo-on-light {
-  display: none !important;
-}
-
-header[data-overlay] .zimos-logo .zimos-logo-on-dark {
-  display: block !important;
 }
 
 .zimos-mark {
