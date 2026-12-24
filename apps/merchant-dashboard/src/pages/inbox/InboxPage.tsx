@@ -289,6 +289,12 @@ function InboxView() {
     setActivity((n) => n + 1);
   });
 
+  // The list on screen now: a further page asked for under another status or
+  // search is dropped when it lands. Not reqId: the poll moves that on its own.
+  const filter = `${workspaceId}|${scope}|${status}|${search}`;
+  const onScreen = useRef(filter);
+  onScreen.current = filter;
+
   async function loadMore() {
     if (!nextCursor) return;
     setLoadingMore(true);
@@ -300,6 +306,7 @@ function InboxView() {
         limit: LIST_LIMIT,
         before: nextCursor,
       });
+      if (onScreen.current !== filter) return;
       loadedBeyondFirstPage.current = true;
       setConversations((prev) => {
         const seen = new Set(prev.map((c) => c.id));
