@@ -576,9 +576,9 @@ export function HelpChat() {
           title={smart ? t.openHintSmart : t.openHint}
           data-slot="help-launcher"
           // Over a page's own action on a phone (PageActionBar), never on top of it.
-          className="fixed end-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[36] flex size-12 md:size-14 max-md:[body:has([data-page-action])_&]:bottom-[calc(9rem+env(safe-area-inset-bottom))] cursor-pointer items-center justify-center rounded-full bg-white shadow-[var(--shadow-raised)] ring-1 ring-line transition-[scale] duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-reduce:transition-none md:bottom-6 md:end-6"
+          className="group fixed end-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[36] flex max-md:[body:has([data-page-action])_&]:bottom-[calc(9rem+env(safe-area-inset-bottom))] cursor-pointer items-center justify-center rounded-3xl drop-shadow-[0_6px_10px_rgb(10_42_128/0.28)] transition-[scale] duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-reduce:transition-none md:bottom-4 md:end-5"
         >
-          <AssistantMark className="size-9 md:size-[42px]" />
+          <AssistantMark className="h-[72px] w-auto md:h-24" />
         </button>
       )}
 
@@ -593,9 +593,7 @@ export function HelpChat() {
           )}
         >
           <header className="flex items-center gap-3 border-b border-line px-5 py-4 pt-[max(1rem,env(safe-area-inset-top))] md:pt-4">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-line" aria-hidden>
-              <AssistantMark className="size-[30px]" />
-            </span>
+            <AssistantMark faceOnly className="h-11 w-auto" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-semibold text-ink">{t.title}</p>
               <p className="truncate text-[13px] text-ink-soft">{smart ? t.subtitleSmart : t.subtitle}</p>
