@@ -269,7 +269,8 @@ export function SupportPage() {
         title={t.title}
         // A phone keeps the first screen for the tickets: the sentence is for wider screens.
         description={compact ? undefined : t.description}
-        primaryAction={noAccess ? undefined : newTicketButton}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={noAccess || (list.data && tickets.length === 0) ? undefined : newTicketButton}
       />
 
       <div className="flex flex-col gap-3">

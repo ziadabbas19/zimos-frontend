@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { IconAnnounce, IconPercent, IconPiggyBank, IconSliders, IconTarget, IconVerified } from "@/components/icons";
+import { IconPercent, IconPiggyBank, IconSliders, IconTarget, IconVerified } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import { profitGetPnl, type ProfitGroupBy, type ProfitPnl, type ProfitRow, type ProfitStatement } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -23,7 +23,6 @@ const STRINGS = {
     title: "Real profit",
     description: "What is left after the product, both shipping legs, fees and ads, counted on delivered orders, not on placed ones.",
     costs: "Costs",
-    adSpend: "Ad spend",
     actual: "Actual",
     projected: "Projected",
     versionLabel: "Profit version",
@@ -72,7 +71,6 @@ const STRINGS = {
     title: "الأرباح الحقيقية",
     description: "ما يتبقى بعد المنتج والشحن ذهابًا وعودة والرسوم والإعلانات، محسوبًا على الطلبات المسلَّمة لا المسجَّلة.",
     costs: "التكاليف",
-    adSpend: "الإنفاق الإعلاني",
     actual: "الفعلي",
     projected: "المتوقَّع",
     versionLabel: "نسخة الربح",
@@ -204,20 +202,13 @@ export function RealProfitPage() {
         title={t.title}
         description={t.description}
         actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/profit/costs">
-                <IconSliders className="size-4" aria-hidden />
-                {t.costs}
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/ads">
-                <IconAnnounce className="size-4" aria-hidden />
-                {t.adSpend}
-              </Link>
-            </Button>
-          </>
+          // Ad spend is a tab of this row already.
+          <Button asChild variant="outline" size="sm">
+            <Link to="/profit/costs">
+              <IconSliders className="size-4" aria-hidden />
+              {t.costs}
+            </Link>
+          </Button>
         }
       />
 

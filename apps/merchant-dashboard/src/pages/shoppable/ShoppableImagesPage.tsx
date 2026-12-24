@@ -215,7 +215,8 @@ export function ShoppableImagesPage() {
         title={t.title}
         // A phone keeps the first screen for the pictures: the sentence is for wider screens.
         description={phone ? undefined : t.description}
-        primaryAction={addButton}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={list.data && images.length === 0 ? undefined : addButton}
       />
 
       <DataState

@@ -52,6 +52,11 @@ const STRINGS = {
     noRecommendations: "Nothing to fix.",
     product: "Product",
     chooseProduct: "Choose a product…",
+    needsPage: "Choose a page first.",
+    needsStep: "Choose a funnel and one of its steps first.",
+    needsProduct: "Choose a product first.",
+    needsProducts: "You have no products yet. Add one, then come back.",
+    needsStore: "Write what you sell and the store's name first.",
     platform: "Platform",
     angle: "Angle (optional)",
     angleHint: "e.g. a gift for mothers, back to school.",
@@ -100,6 +105,11 @@ const STRINGS = {
     noRecommendations: "لا شيء يحتاج إلى إصلاح.",
     product: "المنتج",
     chooseProduct: "اختر منتج…",
+    needsPage: "اختر صفحة أولًا.",
+    needsStep: "اختر مسار بيع وخطوة منه أولًا.",
+    needsProduct: "اختر منتجًا أولًا.",
+    needsProducts: "لا توجد لديك منتجات بعد. أضف منتجًا ثم عد إلى هنا.",
+    needsStore: "اكتب ما تبيعه واسم المتجر أولًا.",
     platform: "المنصة",
     angle: "الزاوية (اختياري)",
     angleHint: "مثلًا: هدية لعيد الأم، العودة للمدارس.",
@@ -223,7 +233,7 @@ export function PageReviewTool({ onDone }: { onDone: () => void }) {
             </>
           )}
           <DialectField value={dialect} onChange={setDialect} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={!ready} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={!ready && (source === "page" ? t.needsPage : t.needsStep)} />
         </form>
       }
       result={
@@ -373,7 +383,7 @@ export function AdCreativesTool({ onDone }: { onDone: () => void }) {
           </Field>
           <TextField label={t.angle} hint={t.angleHint} value={angle} onChange={(e) => setAngle(e.target.value)} maxLength={300} />
           <DialectField value={dialect} onChange={setDialect} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={!productId} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={!productId && (products.data?.length === 0 ? t.needsProducts : t.needsProduct)} />
         </form>
       }
       result={
@@ -499,7 +509,7 @@ export function StoreBuilderTool({ onDone }: { onDone: () => void }) {
             )}
           </Field>
           <DialectField value={dialect} onChange={setDialect} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={niche.trim().length < 2 || !storeName.trim()} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={(niche.trim().length < 2 || !storeName.trim()) && t.needsStore} />
         </form>
       }
       result={

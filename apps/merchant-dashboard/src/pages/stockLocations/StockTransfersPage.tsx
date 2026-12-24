@@ -64,12 +64,8 @@ export function StockTransfersPage() {
       <PageHeader
         title={t.transfersTitle}
         description={t.transfersDescription}
-        actions={
-          <Button asChild variant="outline" className="min-h-11 md:min-h-9">
-            <Link to="/stock-locations">{t.locationsTitle}</Link>
-          </Button>
-        }
-        primaryAction={newButton}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={!list.loading && !list.error && filter === "all" && list.items.length === 0 ? undefined : newButton}
       />
       <DataState loading={false} error={list.error && list.items.length === 0 ? list.error : null} onRetry={list.reload}>
         <div className="flex flex-col gap-3">

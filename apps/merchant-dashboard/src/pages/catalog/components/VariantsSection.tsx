@@ -32,12 +32,12 @@ const STRINGS = {
     archivedWithProduct: "Archived with product",
     archivedWithProductHint: "Comes back when the product is restored.",
     edit: "Edit",
-    delete: "Delete",
+    delete: "Archive",
     addTitle: "Add variant",
     editTitle: "Edit variant",
-    deleteTitle: "Delete this variant?",
+    deleteTitle: "Archive this variant?",
     deleteDescription:
-      "It's archived, not removed, so order lines and inventory history that reference it stay intact.",
+      "It stops being sold, and nothing is removed: order lines and inventory history that reference it stay intact.",
     deleteConfirm: "Archive variant",
     working: "Archiving…",
     cancel: "Cancel",
@@ -59,12 +59,12 @@ const STRINGS = {
     archivedWithProduct: "مؤرشف مع المنتج",
     archivedWithProductHint: "يعود عند استعادة المنتج.",
     edit: "تعديل",
-    delete: "حذف",
+    delete: "أرشفة",
     addTitle: "إضافة متغير",
     editTitle: "تعديل المتغير",
-    deleteTitle: "حذف هذا المتغير؟",
+    deleteTitle: "أرشفة هذا المتغير؟",
     deleteDescription:
-      "تتم أرشفته وليس حذفه، لذلك تبقى بنود الطلبات وسجل المخزون المرتبطة به كما هي.",
+      "يتوقف بيعه ولا يُحذف شيء: تبقى بنود الطلبات وسجل المخزون المرتبطة به كما هي.",
     deleteConfirm: "أرشفة المتغير",
     working: "جارٍ الأرشفة…",
     cancel: "إلغاء",
@@ -172,6 +172,8 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
       <Modal open={adding} onClose={() => setAdding(false)} title={t.addTitle}>
         <VariantForm
           productId={productId}
+          like={variants[variants.length - 1]}
+          onAdded={onChanged}
           onCancel={() => setAdding(false)}
           onDone={() => {
             setAdding(false);
