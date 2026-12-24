@@ -84,6 +84,8 @@ const cardNamed = (id: string) => document.querySelector<HTMLElement>(`[data-car
 beforeEach(() => {
   localStorage.clear();
   forgetAnalyticsBoard();
+  // A member who opened the board's other tools, where these live (BoardTab).
+  localStorage.setItem("zimos.analytics.moreTools", "1");
 });
 
 describe("a stored board", () => {

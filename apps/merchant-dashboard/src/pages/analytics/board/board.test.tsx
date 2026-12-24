@@ -103,7 +103,10 @@ function serve(routes: Record<string, unknown> = {}) {
 }
 const cardNamed = (id: string) => document.querySelector<HTMLElement>(`[data-card="${id}"]`)!;
 
-beforeEach(() => forgetAnalyticsBoard());
+beforeEach(() => {
+  forgetAnalyticsBoard();
+  localStorage.removeItem("zimos.analytics.moreTools");
+});
 
 describe("the catalogue", () => {
   it("names exactly the cards the server takes, in its order", () => {
@@ -189,9 +192,29 @@ describe("the board", () => {
     expect(screen.queryByRole("button", { name: "Targets" })).not.toBeInTheDocument();
   });
 
+  it("shows a first look only the way to every report and Customize; the other tools open on one press and stay open", async () => {
+    serve();
+    const { user, unmount } = renderWithProviders(<ReportsPage />, { route: "/analytics" });
+    expect(await screen.findByRole("button", { name: "All reports" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Customize" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Full screen" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Auto-refresh" })).not.toBeInTheDocument();
+    const more = screen.getByRole("button", { name: "More tools" });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    await user.click(more);
+    expect(screen.getByRole("button", { name: "Fewer tools" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Full screen" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Auto-refresh" })).toBeInTheDocument();
+    // The next visit finds them as this member left them.
+    unmount();
+    renderWithProviders(<ReportsPage />, { route: "/analytics" });
+    expect(await screen.findByRole("button", { name: "Full screen" })).toBeInTheDocument();
+  });
+
   it("fills the window even where the browser refuses full screen, dialogs over it, and Escape leaves", async () => {
     serve();
     const { user } = renderWithProviders(<ReportsPage />, { route: "/analytics" });
+    await user.click(await screen.findByRole("button", { name: "More tools" }));
     await user.click(await screen.findByRole("button", { name: "Full screen" }));
     const view = document.querySelector("[data-slot=analytics-board]")!;
     expect(view).toHaveClass("fixed");
@@ -232,6 +255,7 @@ describe("the targets", () => {
   it("sends money in minor units and an empty box as no target, and refuses zero", async () => {
     const calls = serve({ "PUT /analytics/reports/targets": { targets: targetsOf([]) } });
     const { user } = renderWithProviders(<ReportsPage />, { route: "/analytics" });
+    await user.click(await screen.findByRole("button", { name: "More tools" }));
     await user.click(await screen.findByRole("button", { name: "Targets" }));
     const dialog = await screen.findByRole("dialog");
     const [money, , orders] = within(dialog).getAllByRole("textbox");

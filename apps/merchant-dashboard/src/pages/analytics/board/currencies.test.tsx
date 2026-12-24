@@ -84,6 +84,8 @@ const grossSales = () => screen.getByRole("link", { name: /Gross sales.+/ });
 beforeEach(() => {
   localStorage.clear();
   forgetAnalyticsBoard();
+  // A member who opened the board's other tools, where these live (BoardTab).
+  localStorage.setItem("zimos.analytics.moreTools", "1");
   forgetExchangeRates();
 });
 
