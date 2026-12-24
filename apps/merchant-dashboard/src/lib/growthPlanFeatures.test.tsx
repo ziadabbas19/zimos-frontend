@@ -84,7 +84,8 @@ describe("pages of a store without the key", () => {
     api.createDiscount.mockResolvedValue(fake<Discount>({ id: "d9", code: "PLAIN", type: "percentage", value: "1000", status: "active" }));
     const { user } = renderWithProviders(<DiscountsPage />, { route: "/discounts" });
 
-    await user.click(await screen.findByRole("button", { name: "New code" }));
+    await screen.findByText("No discounts yet");
+    await user.click(screen.getByRole("button", { name: "New code" }));
     const dialog = await screen.findByRole("dialog", { name: "New discount" });
     await waitFor(() => expect(within(dialog).queryByText("For whom")).not.toBeInTheDocument());
     expect(within(dialog).queryByLabelText(/^Minimum quantity/)).not.toBeInTheDocument();

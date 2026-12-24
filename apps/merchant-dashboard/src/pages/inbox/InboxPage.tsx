@@ -945,26 +945,28 @@ function TemplateForm({
           setLanguage(tpl.language);
           setParams((prev) => Array.from({ length: tpl.paramsCount }, (_, i) => prev[i] ?? ""));
         }}
-      />
-      <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
-        <TextField
-          label={t.templateName}
-          required
-          dir="ltr"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          error={errors.name}
-          hint={t.templateNameHint}
-        />
-        <TextField
-          label={t.language}
-          required
-          dir="ltr"
-          value={language}
-          onChange={(e) => setLanguage(e.target.value)}
-          hint={t.languageHint}
-        />
-      </div>
+        error={errors.name}
+      >
+        <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
+          <TextField
+            label={t.templateName}
+            required
+            dir="ltr"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            error={errors.name}
+            hint={t.templateNameHint}
+          />
+          <TextField
+            label={t.language}
+            required
+            dir="ltr"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            hint={t.languageHint}
+          />
+        </div>
+      </TemplatePicker>
       <div className="space-y-2">
         <div>
           <p className="text-sm font-medium text-ink">{t.params}</p>
@@ -999,7 +1001,7 @@ function TemplateForm({
             {t.cancel}
           </Button>
         )}
-        <Button type="submit" disabled={sending || !name.trim() || (!to && !phone.trim())}>
+        <Button type="submit" disabled={sending}>
           {sending ? t.sending : t.sendTemplate}
         </Button>
       </div>

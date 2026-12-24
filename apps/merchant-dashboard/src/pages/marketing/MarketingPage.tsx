@@ -27,7 +27,8 @@ const STRINGS = {
     source: "Source (utm_source)",
     medium: "Medium (utm_medium)",
     campaign: "Campaign name",
-    campaignHint: "eid-sale",
+    campaignHint: "e.g. eid-sale",
+    campaignMissing: "Without a campaign name, your reports show the visits but not which campaign brought them.",
     content: "Ad name",
     contentHint: "Optional: tells two ads of one campaign apart.",
     result: "Your link",
@@ -45,7 +46,8 @@ const STRINGS = {
     source: "المصدر (utm_source)",
     medium: "الوسيلة (utm_medium)",
     campaign: "اسم الحملة",
-    campaignHint: "eid-sale",
+    campaignHint: "مثلًا: eid-sale",
+    campaignMissing: "بدون اسم حملة، تعرض تقاريرك الزيارات دون الحملة التي جاءت بها.",
     content: "اسم الإعلان",
     contentHint: "اختياري: يفرّق بين إعلانين في نفس الحملة.",
     result: "رابطك",
@@ -188,7 +190,12 @@ export function MarketingPage() {
                       </button>
                     );
                   })}
-                  <button type="button" aria-pressed={customSource} className={chip(customSource)} onClick={() => setOtherSource(true)}>
+                  <button type="button" aria-pressed={customSource} className={chip(customSource)} onClick={() => {
+                      // Another place: the last platform's source and medium are not its own.
+                      if (!customSource) setUtm((prev) => ({ ...prev, source: "", medium: "" }));
+                      setOtherSource(true);
+                    }}
+                  >
                     {t.other}
                   </button>
                 </div>
@@ -242,6 +249,7 @@ export function MarketingPage() {
               >
                 {link}
               </code>
+              {utm.campaign.trim() === "" && <p className="mt-2 text-xs leading-5 text-ink-soft">{t.campaignMissing}</p>}
               <CopyButton
                 value={link}
                 label={t.copy}

@@ -22,6 +22,7 @@ import { formatDate, formatMoney, majorToMinor } from "@/lib/format";
 import { formatCount, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
 import { PageHeader } from "@/components/PageHeader";
 import { CopyButton } from "@/components/CopyButton";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
@@ -76,6 +77,10 @@ const STRINGS = {
     clicks: "Clicks",
     noEntries: "No spend entries yet.",
     deleted: "Entry deleted.",
+    delete: "Delete {campaign}, {day}",
+    deleteTitle: "Delete this spend entry?",
+    deleteBody: "{amount} on {campaign}, {day}. The campaign's real cost and return are counted without it.",
+    saveAndAdd: "Save and add another",
     addTitle: "Add ad spend",
     addDesc: "One amount per day and campaign. Saving the same day and campaign again replaces it.",
     campaignName: "Campaign name",
@@ -137,6 +142,10 @@ const STRINGS = {
     clicks: "النقرات",
     noEntries: "لا توجد إدخالات إنفاق بعد.",
     deleted: "تم حذف الإدخال.",
+    delete: "حذف {campaign}، {day}",
+    deleteTitle: "حذف هذا الإنفاق؟",
+    deleteBody: "{amount} على {campaign}، {day}. تُحسب تكلفة الحملة وعائدها الحقيقيان بدونه.",
+    saveAndAdd: "حفظ وإضافة آخر",
     addTitle: "إضافة إنفاق إعلاني",
     addDesc: "مبلغ واحد لكل يوم وحملة. حفظ نفس اليوم والحملة مرة أخرى يستبدل المبلغ.",
     campaignName: "اسم الحملة",
@@ -170,11 +179,14 @@ const today = () => new Date().toISOString().slice(0, 10);
  */
 export function AdsPage() {
   const t = useT(STRINGS);
+  const common = useCommon();
   const toast = useToast();
   const workspaceId = useWorkspaceId();
   const [range, setRange] = useState<AnalyticsRange>("30d");
   const [tab, setTab] = useState<Tab>("campaigns");
-  const [adding, setAdding] = useState(false);
+  // The campaign the form opens on: its own row was pressed; "" from the page's button.
+  const [adding, setAdding] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<ProfitAdSpendEntry | null>(null);
   const [importing, setImporting] = useState(false);
 
   const window = rangeWindows(range).current;
@@ -241,16 +253,9 @@ export function AdsPage() {
         <Button
           size="sm"
           variant="ghost"
-          aria-label={`${t.deleted} ${e.campaignName}`}
-          onClick={async () => {
-            try {
-              await profitDeleteAdSpend(apiClient, workspaceId, e.id);
-              toast.success(t.deleted);
-              refresh();
-            } catch (err) {
-              toast.error(getErrorMessage(err));
-            }
-          }}
+          aria-label={fmt(t.delete, { campaign: e.campaignName, day: formatDate(e.day) })}
+          title={fmt(t.delete, { campaign: e.campaignName, day: formatDate(e.day) })}
+          onClick={() => setDeleting(e)}
         >
           <IconDelete className="size-4" aria-hidden />
         </Button>
@@ -264,7 +269,7 @@ export function AdsPage() {
         <IconUpload className="size-4" aria-hidden />
         {t.importCsv}
       </Button>
-      <Button size="sm" onClick={() => setAdding(true)}>
+      <Button size="sm" onClick={() => setAdding("")}>
         <IconPlus className="size-4" aria-hidden />
         {t.addSpend}
       </Button>
@@ -273,7 +278,7 @@ export function AdsPage() {
 
   return (
     <div className="min-w-0 max-w-6xl">
-      <PageHeader title={t.title} description={t.description} actions={actions} />
+      <PageHeader title={t.title} description={t.description} actions={tab === "campaigns" && data?.campaigns.length === 0 ? undefined : actions} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <RangeSwitch value={range} onChange={setRange} />
         <FilterTabs
@@ -336,6 +341,10 @@ export function AdsPage() {
                         {formatCount(c.orders)} {t.orders} · {formatCount(c.delivered)} {t.delivered} ·{" "}
                         <bdi dir="ltr">{money(c.salesAmount)}</bdi>
                       </span>
+                      <Button size="sm" variant="outline" className="ms-auto min-h-11 sm:min-h-9" onClick={() => setAdding(c.campaign)}>
+                        <IconPlus className="size-4" aria-hidden />
+                        {t.addSpend}
+                      </Button>
                     </li>
                   ))}
                 </ul>
@@ -363,17 +372,39 @@ export function AdsPage() {
         )}
       </DataState>
 
-      {adding && (
+      {adding !== null && (
         <AddSpendModal
           workspaceId={workspaceId}
           currency={currency}
-          onClose={() => setAdding(false)}
-          onSaved={() => {
-            setAdding(false);
+          campaign={adding}
+          onClose={() => setAdding(null)}
+          onSaved={(another) => {
+            if (!another) setAdding(null);
             refresh();
           }}
         />
       )}
+      <ConfirmDialog
+        open={deleting !== null}
+        title={t.deleteTitle}
+        description={deleting ? fmt(t.deleteBody, { amount: money(deleting.spendAmount), campaign: deleting.campaignName, day: formatDate(deleting.day) }) : undefined}
+        confirmLabel={common.delete}
+        cancelLabel={common.cancel}
+        busyLabel={common.loading}
+        destructive
+        onCancel={() => setDeleting(null)}
+        onConfirm={async () => {
+          if (!deleting) return;
+          try {
+            await profitDeleteAdSpend(apiClient, workspaceId, deleting.id);
+          } catch (err) {
+            throw new Error(getErrorMessage(err));
+          }
+          setDeleting(null);
+          toast.success(t.deleted);
+          refresh();
+        }}
+      />
       {importing && (
         <ImportModal
           workspaceId={workspaceId}
@@ -415,25 +446,30 @@ function PlatformSelect({
 function AddSpendModal({
   workspaceId,
   currency,
+  campaign,
   onClose,
   onSaved,
 }: {
   workspaceId: string;
   currency: string;
+  /** The campaign whose row was pressed: its utm_campaign, already in the box. "" for none. */
+  campaign: string;
   onClose: () => void;
-  onSaved: () => void;
+  /** `another`: the form stays open for the next campaign of the same day. */
+  onSaved: (another: boolean) => void;
 }) {
   const t = useT(STRINGS);
   const common = useCommon();
   const toast = useToast();
   const [day, setDay] = useState(today());
   const [platform, setPlatform] = useState<ProfitAdPlatform>("meta");
-  const [campaignName, setCampaignName] = useState("");
+  const [campaignName, setCampaignName] = useState(campaign);
   const [amount, setAmount] = useState("");
   const [errors, setErrors] = useState<{ campaign?: string; amount?: string }>({});
   const [busy, setBusy] = useState(false);
+  const [round, setRound] = useState(0);
 
-  async function save() {
+  async function save(another = false) {
     const spendAmount = majorToMinor(amount);
     const next = {
       campaign: campaignName.trim() ? undefined : t.required,
@@ -445,7 +481,13 @@ function AddSpendModal({
     try {
       await profitAddAdSpend(apiClient, workspaceId, { day, platform, campaignName: campaignName.trim(), spendAmount });
       toast.success(t.saved);
-      onSaved();
+      onSaved(another);
+      if (!another) return;
+      // Spend is written a day at a time: the day and the platform stay for the next campaign.
+      setCampaignName("");
+      setAmount("");
+      setBusy(false);
+      setRound((n) => n + 1);
     } catch (err) {
       toast.error(getErrorMessage(err));
       setBusy(false);
@@ -463,6 +505,12 @@ function AddSpendModal({
           <Button variant="outline" onClick={onClose} disabled={busy}>
             {common.cancel}
           </Button>
+          {/* From a campaign's row there is one amount to write; from the page there is usually a list of them. */}
+          {campaign === "" && (
+            <Button variant="outline" onClick={() => void save(true)} disabled={busy}>
+              {t.saveAndAdd}
+            </Button>
+          )}
           <Button onClick={() => void save()} disabled={busy}>
             {busy ? common.saving : common.save}
           </Button>
@@ -475,6 +523,8 @@ function AddSpendModal({
           {({ id }) => <PlatformSelect id={id} value={platform} onChange={(v) => setPlatform(v as ProfitAdPlatform)} />}
         </Field>
         <TextField
+          key={round}
+          autoFocus={round > 0}
           label={t.campaignName}
           hint={t.campaignHint}
           required

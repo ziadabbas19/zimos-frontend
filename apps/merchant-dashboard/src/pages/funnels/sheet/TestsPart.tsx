@@ -150,6 +150,8 @@ export function TestsPart({
 
   const tests = list.data ?? [];
   const stepOf = (key: string) => steps.find((s) => s.key === key);
+  // A step takes one running or paused test at a time.
+  const freeStep = steps.some((s) => !tests.some((x) => x.stepKey === s.key && x.status !== "completed"));
 
   // Asked to open on one step: go to its test, or to a new one on it, once the list is in.
   useEffect(() => {
@@ -287,12 +289,13 @@ export function TestsPart({
                   type="button"
                   variant="outline"
                   className="min-h-11 w-full rounded-full"
-                  disabled={steps.length === 0}
+                  disabled={!freeStep}
                   onClick={() => setView({ kind: "create" })}
                 >
                   <IconPlus className="size-4" aria-hidden />
                   {t.newTest}
                 </Button>
+                {!freeStep && steps.length > 0 && <p className="text-center text-xs leading-5 text-ink-soft">{t.allTested}</p>}
               </>
             )}
           </div>
@@ -674,6 +677,7 @@ function TestCreate({
   const [afterVisits, setAfterVisits] = useState(2000);
   const [metric, setMetric] = useState<SplitTestMetric>("conversion_rate");
   const [error, setError] = useState<string | null>(null);
+  const [nameMissing, setNameMissing] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const step = steps.find((s) => s.key === stepKey);
@@ -682,7 +686,8 @@ function TestCreate({
   useSheetDirty("funnel-test-create", touched);
 
   async function create() {
-    if (!step || !name.trim()) return;
+    if (!step) return;
+    if (!name.trim()) return setNameMissing(true);
     if (!step.id) return setError(t.needsSaved);
     setError(null);
     setBusy(true);
@@ -738,8 +743,18 @@ function TestCreate({
               value={name}
               placeholder={t.namePlaceholder}
               disabled={busy}
-              onChange={(e) => setName(e.target.value)}
+              aria-invalid={nameMissing || undefined}
+              aria-describedby={nameMissing ? `${idPrefix}name-error` : undefined}
+              onChange={(e) => {
+                setNameMissing(false);
+                setName(e.target.value);
+              }}
             />
+            {nameMissing && (
+              <p id={`${idPrefix}name-error`} className="text-xs font-medium text-danger">
+                {t.nameMissing}
+              </p>
+            )}
           </div>
 
           <VersionSharesEditor versions={versions} onChange={setVersions} newPage={step?.tree} idPrefix={`${idPrefix}new`} />
@@ -787,7 +802,7 @@ function TestCreate({
         </Button>
         <Button
           type="button"
-          disabled={busy || !name.trim() || !stepKey || unsavedStep || hasTest(stepKey) || sharesTotal(versions) !== 100}
+          disabled={busy || !stepKey || unsavedStep || hasTest(stepKey) || sharesTotal(versions) !== 100}
           onClick={() => void create()}
         >
           {busy ? t.creating : t.create}

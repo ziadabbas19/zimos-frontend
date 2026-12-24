@@ -22,7 +22,7 @@ import { Modal } from "@/components/Modal";
 import { Field, TextField } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
-import { AUTOMATION_STRINGS, emptyStep, stepProblem, stepTypeLabel, triggerLabel } from "./automationText";
+import { AUTOMATION_STRINGS, emptyStep, stepProblems, stepTypeLabel, triggerLabel } from "./automationText";
 import { TemplatePicker } from "@/components/WhatsappTemplates";
 
 const STRINGS = {
@@ -86,6 +86,12 @@ const STRINGS = {
     stopOnChange: "Stop the remaining steps if the order's status changes while waiting",
     needsAction: "Add at least one step that is not a wait.",
     endsOnWait: "The sequence cannot end with a wait.",
+    needsName: "Give it a name of two letters or more.",
+    fillIn: "Fill this in.",
+    badWait: "A whole number from 1 to 720.",
+    badTemplate: "Pick or type the template's name as it is in Meta.",
+    badLanguage: "e.g. ar or en_US",
+    badUrl: "Starts with https:// or http://",
     save: "Save",
     saving: "Saving…",
     cancel: "Cancel",
@@ -150,6 +156,12 @@ const STRINGS = {
     stopOnChange: "إيقاف باقي الخطوات إذا تغيّرت حالة الطلب أثناء الانتظار",
     needsAction: "أضف خطوة واحدة على الأقل غير الانتظار.",
     endsOnWait: "لا يمكن أن ينتهي التسلسل بانتظار.",
+    needsName: "اكتب اسمًا من حرفين أو أكثر.",
+    fillIn: "املأ هذه الخانة.",
+    badWait: "رقم صحيح من 1 إلى 720.",
+    badTemplate: "اختر اسم القالب أو اكتبه كما هو في Meta.",
+    badLanguage: "مثلًا: ar أو en_US",
+    badUrl: "يبدأ بـ https:// أو http://",
     save: "حفظ",
     saving: "جارٍ الحفظ…",
     cancel: "إلغاء",
@@ -206,6 +218,8 @@ export function RuleEditorDialog({
   const [stopOnChange, setStopOnChange] = useState(c.stopOnStatusChange !== false);
   const [newType, setNewType] = useState<AutomationStepType>("wait");
   const [saving, setSaving] = useState(false);
+  // Save stays pressable; the first press says, on each box, what is missing.
+  const [tried, setTried] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const target = useRef<Target>(null);
 
@@ -239,11 +253,18 @@ export function RuleEditorDialog({
 
   const actionable = steps.some((s) => s.type !== "wait");
   const endsOnWait = steps.length > 0 && steps[steps.length - 1].type === "wait";
-  const invalid = name.trim().length < 2 || steps.length === 0 || !actionable || endsOnWait || steps.some(stepProblem);
+  const badName = name.trim().length < 2;
+  const invalid = badName || steps.length === 0 || !actionable || endsOnWait || steps.some((step) => stepProblems(step).length > 0);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (invalid) return;
+    setTried(true);
+    if (invalid) {
+      // The form is longer than the screen: go to the first box that needs fixing.
+      const form = e.currentTarget as HTMLFormElement;
+      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
     setSaving(true);
     setFormError(null);
     const min = minTotal.trim() === "" ? null : Number(parseMoney(minTotal));
@@ -290,7 +311,7 @@ export function RuleEditorDialog({
           <Button variant="outline" onClick={onClose} disabled={saving}>
             {t.cancel}
           </Button>
-          <Button type="submit" form="automation-rule-form" disabled={saving || invalid}>
+          <Button type="submit" form="automation-rule-form" disabled={saving}>
             {saving ? t.saving : t.save}
           </Button>
         </>
@@ -300,7 +321,7 @@ export function RuleEditorDialog({
         {formError && <Alert variant="danger">{formError}</Alert>}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label={t.name} required value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
+          <TextField label={t.name} required error={tried && badName ? t.needsName : undefined} value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
           <Field label={t.trigger}>
             {({ id }) => (
               <Select id={id} value={trigger} onChange={(e) => setTrigger(e.target.value)}>
@@ -377,14 +398,14 @@ export function RuleEditorDialog({
                       </Button>
                     </span>
                   </div>
-                  <StepFields t={t} at={at} step={step} index={index} onChange={(patch) => patchStep(index, patch)} onFocus={(where) => (target.current = where)} />
+                  <StepFields t={t} at={at} step={step} index={index} bad={tried ? stepProblems(step) : []} onChange={(patch) => patchStep(index, patch)} onFocus={(where) => (target.current = where)} />
                 </div>
               </li>
             ))}
           </ol>
 
-          {!actionable && <p className="text-xs font-medium text-danger">{t.needsAction}</p>}
-          {actionable && endsOnWait && <p className="text-xs font-medium text-danger">{t.endsOnWait}</p>}
+          {tried && !actionable && <p className="text-xs font-medium text-danger">{t.needsAction}</p>}
+          {tried && actionable && endsOnWait && <p className="text-xs font-medium text-danger">{t.endsOnWait}</p>}
 
           {steps.length < 12 && (
             <div className="mt-2 flex items-center gap-2">
@@ -478,6 +499,7 @@ function StepFields({
   at,
   step,
   index,
+  bad,
   onChange,
   onFocus,
 }: {
@@ -485,9 +507,12 @@ function StepFields({
   at: Record<string, string>;
   step: AutomationStep;
   index: number;
+  /** The boxes to mark as missing or wrong (stepProblems); empty until Save was pressed. */
+  bad: string[];
   onChange: (patch: Partial<AutomationStep>) => void;
   onFocus: (where: Target) => void;
 }) {
+  const wrong = (field: string, text = t.fillIn) => (bad.includes(field) ? text : undefined);
   const focus = (field: string, param?: number) => () => onFocus({ step: index, field, param });
 
   switch (step.type) {
@@ -500,6 +525,7 @@ function StepFields({
             min={1}
             max={720}
             dir="ltr"
+            error={wrong("amount", t.badWait)}
             value={String(step.amount)}
             onChange={(e) => onChange({ amount: Math.round(Number(e.target.value)) || 0 })}
           />
@@ -524,11 +550,13 @@ function StepFields({
             name={step.template}
             language={step.language}
             onPick={(tpl) => onChange({ template: tpl.name, language: tpl.language, params: Array.from({ length: tpl.paramsCount }, (_, i) => step.params[i] ?? "") })}
-          />
-          <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
-            <TextField label={t.templateName} dir="ltr" hint={t.templateHint} value={step.template} onChange={(e) => onChange({ template: e.target.value.trim() })} />
-            <TextField label={t.language} dir="ltr" value={step.language} onChange={(e) => onChange({ language: e.target.value.trim() })} />
-          </div>
+            error={wrong("template", t.badTemplate)}
+          >
+            <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
+              <TextField label={t.templateName} dir="ltr" hint={t.templateHint} error={wrong("template", t.badTemplate)} value={step.template} onChange={(e) => onChange({ template: e.target.value.trim() })} />
+              <TextField label={t.language} dir="ltr" error={wrong("language", t.badLanguage)} value={step.language} onChange={(e) => onChange({ language: e.target.value.trim() })} />
+            </div>
+          </TemplatePicker>
           <div>
             <p className="text-sm font-medium text-ink">{t.variables}</p>
             <p className="mb-2 text-xs text-ink-soft">{t.variablesHint}</p>
@@ -566,23 +594,23 @@ function StepFields({
       );
     case "sms":
       return (
-        <Field label={t.smsBody}>
+        <Field label={t.smsBody} error={wrong("body")}>
           {({ id }) => <Textarea id={id} dir="auto" maxLength={600} value={step.body} onFocus={focus("body")} onChange={(e) => onChange({ body: e.target.value })} />}
         </Field>
       );
     case "email":
       return (
         <div className="space-y-3">
-          <TextField label={t.emailSubject} dir="auto" maxLength={200} value={step.subject} onFocus={focus("subject")} onChange={(e) => onChange({ subject: e.target.value })} />
-          <Field label={t.emailBody} hint={t.emailHint}>
+          <TextField label={t.emailSubject} error={wrong("subject")} dir="auto" maxLength={200} value={step.subject} onFocus={focus("subject")} onChange={(e) => onChange({ subject: e.target.value })} />
+          <Field label={t.emailBody} error={wrong("body")} hint={t.emailHint}>
             {({ id }) => <Textarea id={id} dir="auto" rows={4} maxLength={5000} value={step.body} onFocus={focus("body")} onChange={(e) => onChange({ body: e.target.value })} />}
           </Field>
         </div>
       );
     case "webhook":
-      return <TextField label={t.webhookUrl} dir="ltr" placeholder="https://example.com/hook" hint={t.webhookHint} value={step.url} onChange={(e) => onChange({ url: e.target.value })} />;
+      return <TextField label={t.webhookUrl} dir="ltr" error={wrong("url", t.badUrl)} placeholder="https://example.com/hook" hint={t.webhookHint} value={step.url} onChange={(e) => onChange({ url: e.target.value })} />;
     case "add_tag":
-      return <TextField label={t.tag} maxLength={40} value={step.tag} onChange={(e) => onChange({ tag: e.target.value })} />;
+      return <TextField label={t.tag} error={wrong("tag")} maxLength={40} value={step.tag} onChange={(e) => onChange({ tag: e.target.value })} />;
     case "set_status":
       return (
         <Field label={t.status} hint={t.statusHint}>
@@ -596,7 +624,7 @@ function StepFields({
       );
     case "notify_team":
       return (
-        <Field label={t.teamMessage}>
+        <Field label={t.teamMessage} error={wrong("message")}>
           {({ id }) => <Textarea id={id} dir="auto" maxLength={500} value={step.message} onFocus={focus("message")} onChange={(e) => onChange({ message: e.target.value })} />}
         </Field>
       );

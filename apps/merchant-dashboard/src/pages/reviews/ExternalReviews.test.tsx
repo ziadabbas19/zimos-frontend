@@ -69,6 +69,7 @@ describe("reviews from other sites", () => {
     api.request.mockResolvedValue({ review: fromFacebook });
     const { user } = renderWithProviders(<ReviewsPage />, { route: "/reviews" });
 
+    await screen.findByText("No reviews yet");
     await user.click((await screen.findAllByRole("button", { name: "Add a review from another site" }))[0]);
     const dialog = await screen.findByRole("dialog", { name: "Add a review from another site" });
     expect(within(dialog).getByText("Add only real reviews that actually reached you from your customers.")).toBeInTheDocument();

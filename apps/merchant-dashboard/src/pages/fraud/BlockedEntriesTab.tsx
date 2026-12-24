@@ -125,6 +125,8 @@ export function BlockedEntriesTab() {
   ];
 
   const filtered = type !== "all" || scope !== null || q !== "";
+  // Nothing blocked yet: the empty page offers it itself, once.
+  const untouched = Boolean(list.data) && entries.length === 0 && !filtered;
   const scopeChips: ActiveFilter[] = scope
     ? [{ id: "scope", label: fmt(t.scopeChip, { scope: t[`scope_${scope}`] }), onRemove: () => setScope(null) }]
     : [];
@@ -156,10 +158,12 @@ export function BlockedEntriesTab() {
                 <span className="max-sm:sr-only">{t.importCsv}</span>
               </Button>
               {/* On a phone the one creation action is the bar above the dock (below); from md it closes the toolbar. */}
-              <Button className="h-11 gap-2 rounded-full px-4 max-md:hidden" onClick={() => setAdding(true)}>
-                <IconPlus className="size-4" aria-hidden />
-                {t.add}
-              </Button>
+              {!untouched && (
+                <Button className="h-11 gap-2 rounded-full px-4 max-md:hidden" onClick={() => setAdding(true)}>
+                  <IconPlus className="size-4" aria-hidden />
+                  {t.add}
+                </Button>
+              )}
             </ListToolbar>
             <ActiveFilters filters={scopeChips} onClearAll={() => setScope(null)} />
           </>
@@ -220,12 +224,14 @@ export function BlockedEntriesTab() {
         </DataState>
       </ListSheet>
 
-      <PageActionBar>
-        <Button onClick={() => setAdding(true)}>
-          <IconPlus className="size-4" aria-hidden />
-          {t.addLong}
-        </Button>
-      </PageActionBar>
+      {!untouched && (
+        <PageActionBar>
+          <Button onClick={() => setAdding(true)}>
+            <IconPlus className="size-4" aria-hidden />
+            {t.addLong}
+          </Button>
+        </PageActionBar>
+      )}
 
       <FilterSheet
         open={filtersOpen}
@@ -247,13 +253,17 @@ export function BlockedEntriesTab() {
 
       <AddBlockedSheet
         open={adding}
+        startType={type === "all" ? undefined : type}
+        startScope={scope ?? undefined}
         onClose={() => setAdding(false)}
-        onAdded={() => {
+        onAdded={(added) => {
           setAdding(false);
+          // Another kind than the chip on screen: go where the new entry is, instead of a list without it.
+          if (type !== "all" && added !== type) setType(added);
           reload();
         }}
       />
-      <ImportBlockedSheet open={importing} onClose={() => setImporting(false)} onImported={reload} />
+      <ImportBlockedSheet open={importing} startType={type === "all" ? undefined : type} startScope={scope ?? undefined} onClose={() => setImporting(false)} onImported={reload} />
       <ConfirmDialog
         open={Boolean(removing?.open)}
         title={removing ? fmt(t.removeTitle, { value: isolate(removing.entry.label) }) : ""}

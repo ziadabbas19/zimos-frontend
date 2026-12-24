@@ -89,11 +89,12 @@ export function GiftCardsPage() {
 
   // No discounts.manage: the page says so, and offers nothing it would refuse.
   const denied = isPermissionError(list.error);
+  const nothingYet = !list.loading && !list.error && !filtered && list.items.length === 0;
   const balancePage = currentWorkspace?.slug ? `${storeUrl(currentWorkspace.slug)}/gift-card` : null;
   const open = (card: GiftCard) => navigate(`/gift-cards/${card.id}`);
 
   return (
-    <OffersHub tab="giftCards" primaryAction={denied ? undefined : issueButton}>
+    <OffersHub tab="giftCards" primaryAction={denied || nothingYet ? undefined : issueButton}>
       <DataState loading={false} error={list.error && list.items.length === 0 ? list.error : null} onRetry={list.reload}>
         <div className="flex flex-col gap-3">
           <ChipRow items={chips} value={filter} onChange={setFilter} label={t.filterLabel} />

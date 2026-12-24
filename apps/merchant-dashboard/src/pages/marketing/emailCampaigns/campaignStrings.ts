@@ -156,6 +156,8 @@ export const CAMPAIGN_STRINGS = {
     previewEmpty: "The preview shows here once there is something in the email.",
     previewError: "The preview could not be drawn.",
     sendTest: "Send a test to myself",
+    testNeeds: "A test needs a subject and something in the message.",
+    nobody: "No customer matches this audience, so there is nobody to send to. Change it in the first step.",
     testSent: "A test went to {email}.",
     testFailed: "The test could not be sent.",
     // review
@@ -359,6 +361,8 @@ export const CAMPAIGN_STRINGS = {
     previewEmpty: "المعاينة تظهر هنا بمجرد إضافة محتوى للرسالة.",
     previewError: "تعذّر رسم المعاينة.",
     sendTest: "أرسل تجربة لنفسي",
+    testNeeds: "التجربة تحتاج عنوانًا ومحتوى في الرسالة.",
+    nobody: "لا يوجد عميل في هذا الجمهور، فلا أحد تُرسل إليه الحملة. غيّره من الخطوة الأولى.",
     testSent: "وصلت رسالة تجربة إلى {email}.",
     testFailed: "تعذّر إرسال التجربة.",
     reviewTitle: "قبل الإرسال",
