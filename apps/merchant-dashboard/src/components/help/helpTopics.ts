@@ -16,6 +16,9 @@ import {
  * itself. It is written here, not asked of an AI: every answer is one we
  * checked against the screens, and it costs nothing to ask.
  *
+ * The API's assistant answers from the same text: after a change here, write
+ * it out again with scripts/export-help-guides.mjs.
+ *
  * The pictures are of the dashboard as it is; when a screen changes, take its
  * picture again under the same name.
  */
@@ -1190,10 +1193,54 @@ const NOISE = new Set(
   ).split(" ")
 );
 
+/** Other words merchants use for what an answer calls something: each group is one meaning. */
+const SAME = [
+  "اوردر اوردرات طلب طلبات طلبيه طلبيات order orders",
+  "منتج منتجات بضاعه صنف اصناف سلعه product products item items",
+  "خصم خصومات تخفيض تخفيضات كوبون كوبونات برومو discount discounts coupon coupons promo",
+  "شحن توصيل دليفري shipping delivery",
+  "ثيم تيم قالب قوالب theme template",
+  "دومين نطاق domain",
+  "موظف موظفين فريق staff team employee",
+  "مبيعات مبيعاتي بعت ارباح sales sold",
+  "رصيد محفظه كريديت balance wallet credit",
+  "مرتجع مرتجعات استرجاع ارجاع return returns refund",
+].map((group) => new Set(group.split(" ")));
+
+/** A word without the article and the letters Arabic joins to its front: وبالاوردرات is اوردرات. */
+const bare = (word: string) => {
+  const cut = word.replace(/^[وف]?(?:[بك]?ال|لل)/, "");
+  return cut.length >= 3 ? cut : word;
+};
+
+/** Whether two words are one letter apart: one changed, added or missing, or two swapped. */
+function oneSlip(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i += 1;
+  if (a.length > b.length) return a.slice(i + 1) === b.slice(i);
+  if (a.length < b.length) return a.slice(i) === b.slice(i + 1);
+  return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+
+/** How surely a typed word is one of these: 1 as written, less for another word for it or a slip of the hand. */
+function hitIn(list: string[], typed: string): number {
+  const word = bare(typed);
+  let best = 0;
+  for (const other of list) {
+    const w = bare(other);
+    if (w === word || (word.length >= 4 && w.length >= 3 && (w.startsWith(word) || word.startsWith(w)))) return 1;
+    if (SAME.some((group) => group.has(word) && group.has(w))) best = 0.9;
+    else if (best === 0 && word.length >= 5 && w.length >= 5 && oneSlip(word, w)) best = 0.75;
+  }
+  return best;
+}
+
 /**
  * The questions a typed one most likely means, best first. A word counts more
  * in the question itself than among its other ways of asking; a word of four
- * letters or more also counts when it is the start of one (منتج / منتجات).
+ * letters or more also counts when it is the start of one (منتج / منتجات),
+ * and one of five or more when it is a letter away from one.
  */
 export function matchQuestions(typed: string, locale: Locale, limit = 3): { question: HelpQuestion; score: number }[] {
   const words = foldText(typed)
@@ -1204,11 +1251,7 @@ export function matchQuestions(typed: string, locale: Locale, limit = 3): { ques
     const title = foldText(question.question[locale] + " " + question.question[locale === "ar" ? "en" : "ar"]).split(" ");
     const extra = foldText(question.words).split(" ");
     let score = 0;
-    for (const word of words) {
-      const hit = (list: string[]) => list.some((w) => w === word || (word.length >= 4 && (w.startsWith(word) || word.startsWith(w)) && w.length >= 3));
-      if (hit(title)) score += 2;
-      else if (hit(extra)) score += 1.5;
-    }
+    for (const word of words) score += Math.max(2 * hitIn(title, word), 1.5 * hitIn(extra, word));
     return { question, score: score / Math.max(1, Math.sqrt(words.length)) };
   });
   return scored
