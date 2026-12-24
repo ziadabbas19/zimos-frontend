@@ -65,6 +65,23 @@ afterEach(() => {
 });
 
 describe("the publish sheet", () => {
+  it("says when no delivery price is set, and nothing once it is", async () => {
+    const guide = (done: boolean) => async (path: string) =>
+      path.endsWith("/setup-guide")
+        ? { done: false, completed: 1, total: 2, percent: 50, steps: [{ key: "shipping", done, optional: false }] }
+        : new Promise(() => undefined);
+    api.request.mockImplementation(guide(false));
+    const { unmount } = renderSheet();
+    expect(await screen.findByRole("link", { name: "Set delivery prices" })).toHaveAttribute("href", "/shipping");
+    expect(screen.getByRole("button", { name: /Publish/ })).toBeEnabled();
+    unmount();
+
+    api.request.mockImplementation(guide(true));
+    renderSheet();
+    await waitFor(() => expect(api.request).toHaveBeenCalledWith(expect.stringContaining("setup-guide")));
+    expect(screen.queryByRole("link", { name: "Set delivery prices" })).toBeNull();
+  });
+
   it("names the pages that differ from what is live, and leaves out the ones that do not", async () => {
     serveRevisions();
     renderSheet();
@@ -101,7 +118,7 @@ describe("the publish sheet", () => {
     renderSheet({ website: draftSite });
     expect(screen.getByText(/First publish: every page of the site goes live/)).toBeTruthy();
     expect(screen.getByText("(3 pages)")).toBeTruthy();
-    expect(api.request).not.toHaveBeenCalled();
+    expect(api.request).not.toHaveBeenCalledWith(expect.stringContaining("revisions"));
   });
 
   it("publishes only when asked", async () => {
