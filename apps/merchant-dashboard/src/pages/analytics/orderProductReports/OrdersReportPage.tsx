@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { IconClipboard, IconClose } from "@/components/icons";
+import { IconClipboard, IconClose, IconCourier, IconLineChart, IconOrders, IconPlace, IconTable, IconWallet } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import {
   ordersReportExportCsv,
@@ -342,7 +342,7 @@ export function OrdersReportPage() {
             />
 
             <Section
-              title={t.trend}
+              title={t.trend} icon={IconLineChart} tone="blue"
               description={t.trendHint}
               actions={
                 <Segmented
@@ -369,7 +369,7 @@ export function OrdersReportPage() {
             </Section>
 
             <div className="grid gap-5 lg:grid-cols-2">
-              <Section title={t.byStatus} description={t.byStatusHint}>
+              <Section title={t.byStatus} icon={IconOrders} tone="orange" description={t.byStatusHint}>
                 <ul className="space-y-1">
                   {data.byStatus.map((s) => (
                     <FilterRow
@@ -384,23 +384,23 @@ export function OrdersReportPage() {
                 </ul>
               </Section>
               <div className="grid gap-5">
-                <Section title={t.byPayment} description={t.filterHint}>
+                <Section title={t.byPayment} icon={IconWallet} tone="green" description={t.filterHint}>
                   {groupList("paymentMethod", data.byPaymentMethod)}
                 </Section>
-                <Section title={t.byCarrier} description={t.filterHint}>
+                <Section title={t.byCarrier} icon={IconCourier} tone="teal" description={t.filterHint}>
                   {groupList("carrier", data.byCarrier)}
                 </Section>
               </div>
             </div>
 
-            <Section title={t.byGovernorate} description={t.filterHint}>
+            <Section title={t.byGovernorate} icon={IconPlace} tone="red" description={t.filterHint}>
               <div className="max-h-[28rem] overflow-y-auto pe-1">
                 {groupList("governorate", data.byGovernorate)}
               </div>
             </Section>
 
             <Section
-              title={t.table}
+              title={t.table} icon={IconTable} tone="violet"
               description={t.tableHint}
               flush
               actions={

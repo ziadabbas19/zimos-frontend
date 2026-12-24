@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconDelete, IconPlus } from "@/components/icons";
+import { IconDelete, IconPage, IconPlus } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
 import {
   catalogUpdateProduct,
@@ -15,6 +15,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { TextField } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { LandingPagePicker } from "./LandingPagePicker";
 import { FontPairField } from "@/components/fonts/FontPairField";
 import { useEditorFonts } from "@/lib/editorFonts";
@@ -245,7 +246,10 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
   return (
     <Card>
       <CardContent className="space-y-5 py-5">
-        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconPage} tone="blue" />
+          {t.title}
+        </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField

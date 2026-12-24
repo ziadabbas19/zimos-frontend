@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { IconFindProduct } from "@/components/icons";
+import { IconBoxes, IconCash, IconFindProduct, IconPackageX, IconTable, IconTrendDown, IconTrophy } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import {
   productsReportExportCsv,
@@ -252,10 +252,10 @@ export function ProductsReportPage() {
             ) : (
               <>
                 <div className="grid gap-5 lg:grid-cols-2">
-                  <Section title={t.topRevenue}>
+                  <Section title={t.topRevenue} icon={IconCash} tone="green">
                     <HBarList rows={ranked(data.topByRevenue, "revenue")} format={money} />
                   </Section>
-                  <Section title={t.topUnits}>
+                  <Section title={t.topUnits} icon={IconTrophy} tone="amber">
                     <HBarList rows={ranked(data.topByUnits, "units")} format={formatCount} />
                   </Section>
                 </div>
@@ -264,7 +264,7 @@ export function ProductsReportPage() {
 
             <div className="grid gap-5 lg:grid-cols-2">
               {!nothingSold && (
-                <Section title={t.lowest} description={t.lowestHint}>
+                <Section title={t.lowest} icon={IconTrendDown} tone="red" description={t.lowestHint}>
                   <ul className="divide-y divide-line text-sm">
                     {data.lowestSellers.map((p) => (
                       <li key={p.productId} className="flex min-h-11 items-center justify-between gap-3 py-2">
@@ -275,7 +275,7 @@ export function ProductsReportPage() {
                   </ul>
                 </Section>
               )}
-              <Section title={t.noSales} description={t.noSalesHint} className={cn(nothingSold && "lg:col-span-2")}>
+              <Section title={t.noSales} icon={IconPackageX} tone="red" description={t.noSalesHint} className={cn(nothingSold && "lg:col-span-2")}>
                 {data.noSales.length === 0 ? (
                   <p className="text-sm text-ink-soft">{t.nothing}</p>
                 ) : (
@@ -291,7 +291,7 @@ export function ProductsReportPage() {
               </Section>
             </div>
 
-            <Section title={t.stock} description={fmt(t.stockHint, { fallback: String(data.lowStockFallback) })}>
+            <Section title={t.stock} icon={IconBoxes} tone="teal" description={fmt(t.stockHint, { fallback: String(data.lowStockFallback) })}>
               {data.stock.length === 0 ? (
                 <p className="text-sm text-ink-soft">{t.stockOk}</p>
               ) : (
@@ -310,7 +310,7 @@ export function ProductsReportPage() {
             </Section>
 
             {!nothingSold && (
-              <Section title={t.all} description={t.allHint} flush>
+              <Section title={t.all} icon={IconTable} tone="violet" description={t.allHint} flush>
                 <div className="px-4 pb-4">
                   <DataTable columns={columns} rows={data.rows} rowKey={(p) => p.productId} minWidth="44rem" />
                 </div>

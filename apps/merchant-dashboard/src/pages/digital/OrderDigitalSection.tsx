@@ -12,6 +12,7 @@ import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import { CopyButton } from "@/components/CopyButton";
 import { useToast } from "@/components/Toast";
+import { IconDownload } from "@/components/icons";
 
 const STRINGS = {
   en: {
@@ -108,7 +109,7 @@ export function OrderDigitalSection({ orderId, paid }: { orderId: string; paid: 
 
   return (
     <Section
-      title={t.title}
+      title={t.title} icon={IconDownload} tone="blue"
       description={t.description}
       actions={
         paid && pending > 0 ? (

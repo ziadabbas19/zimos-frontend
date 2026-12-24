@@ -5,6 +5,7 @@ import { HelpMark } from "@/components/HelpMark";
 import { Section } from "@/components/Section";
 import { Segmented } from "@/components/Segmented";
 import { useToast } from "@/components/Toast";
+import { IconGlobe } from "@/components/icons";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
@@ -227,7 +228,7 @@ export function ShopperLanguageSection() {
   }
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconGlobe} tone="green" description={t.description}>
       <div className="divide-y divide-line" data-slot="shopper-language">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
           <div className="min-w-0 flex-1">

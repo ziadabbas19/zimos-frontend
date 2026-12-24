@@ -13,6 +13,7 @@ import { Section } from "@/components/Section";
 import { Field } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
+import { IconCelebrate, IconEye } from "@/components/icons";
 import { ReadOnlyNotice, SettingsFormFooter, ToggleRow } from "./SettingsFormFooter";
 import { useSettingsEditor } from "./useSettingsEditor";
 
@@ -70,7 +71,7 @@ export function ThankYouTab() {
       <div className="space-y-5">
         <ReadOnlyNotice editable={editable} />
 
-        <Section title={t.title}>
+        <Section title={t.title} icon={IconCelebrate} tone="pink">
           <div className="space-y-4">
             <ToggleRow
               label={t.enabled}
@@ -123,7 +124,7 @@ export function ThankYouTab() {
         </Section>
 
         {draft.enabled && (
-          <Section title={t.preview}>
+          <Section title={t.preview} icon={IconEye} tone="violet">
             {preview.length === 0 ? (
               <p className="text-sm text-ink-soft">{t.previewEmpty}</p>
             ) : (

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Section } from "@/components/Section";
+import { IconTarget } from "@/components/icons";
 
 /**
  * How the shopper reached the store before placing this order (SPEC §13.4):
@@ -155,7 +156,7 @@ export function OrderAttributionSection({ order }: { order: object }) {
         : fmt(t.seconds, { s: stats.durationSeconds });
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconTarget} tone="violet" description={t.description}>
       <div className="grid gap-6 sm:grid-cols-2">
         {same && first ? (
           <TouchBlock t={t} title={t.same} touch={first} />

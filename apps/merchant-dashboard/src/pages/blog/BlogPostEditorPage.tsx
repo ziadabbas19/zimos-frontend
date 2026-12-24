@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { IconClose, IconDelete, IconDraft, IconExternal, IconFileUnknown, IconPlus, IconSliders } from "@/components/icons";
+import { IconBlog, IconClose, IconDelete, IconDraft, IconExternal, IconFileUnknown, IconPlus, IconSliders, IconText } from "@/components/icons";
 import { Button, Input } from "@store-builder/ui";
 import {
   ApiError,
@@ -759,7 +759,7 @@ function PostForm({ t, initial }: { t: T; initial: Loaded }) {
 
       <div className={compact ? "space-y-4" : "grid grid-cols-[minmax(0,1fr)_21rem] items-start gap-4"}>
         <div className="min-w-0 space-y-4">
-          <Section title={t.post}>
+          <Section title={t.post} icon={IconBlog} tone="blue">
             <div className="space-y-4">
               <Field label={t.postTitle} required error={shownField("title")}>
                 {({ id, ...aria }) => (
@@ -783,7 +783,7 @@ function PostForm({ t, initial }: { t: T; initial: Loaded }) {
             </div>
           </Section>
 
-          <Section title={t.content} description={phone ? undefined : t.contentHint}>
+          <Section title={t.content} icon={IconText} tone="violet" description={phone ? undefined : t.contentHint}>
             <BlogBlockEditor
               blocks={draft.blocks}
               onChange={(blocks) => {

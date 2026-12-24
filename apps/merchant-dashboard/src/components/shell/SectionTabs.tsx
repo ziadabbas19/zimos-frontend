@@ -31,8 +31,8 @@ const QUIET_TABS = new Set(["/digital", "/courses", "/shoppable-images"]);
 /**
  * Screens of one kind, one press apart, over the page: products, digital
  * products and courses; profit and ad spend; the reports. They share one row
- * of the side menu (lib/navigation.ts `under`). A line under the names, so they
- * do not read as one more filter of the page. Shown on the screens
+ * of the side menu (lib/navigation.ts `under`), and the open one is filled as
+ * that row is, so they do not read as one more filter of the page. Shown on the screens
  * themselves, not on what is opened from them (one product, one order).
  */
 export function SectionTabs() {
@@ -59,9 +59,9 @@ export function SectionTabs() {
   if (tabs.length < 2) return null;
 
   return (
-    <nav aria-label={fmt(t.label, { name: labels[tabs[0].key] })} data-slot="section-tabs" className="w-full shrink-0">
+    <nav aria-label={fmt(t.label, { name: labels[tabs[0].key] })} data-slot="section-tabs" className="w-full shrink-0 px-4 pt-3 sm:px-6 md:px-0 md:pt-3.5">
       {/* One line that slides under a finger on a phone; it wraps where there is room. */}
-      <ul ref={row} className="flex max-w-full gap-6 overflow-x-auto [scrollbar-width:none] md:flex-wrap md:gap-x-7 [&::-webkit-scrollbar]:hidden">
+      <ul ref={row} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-[0.875rem] border border-line bg-paper-raised p-1 [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden">
         {tabs.map((item) => {
           const current = item === here;
           return (
@@ -70,12 +70,12 @@ export function SectionTabs() {
                 to={item.to}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "relative flex h-11 items-center text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:h-11",
-                  current ? "text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary" : "text-ink-soft hover:text-ink"
+                  "flex h-9 items-center rounded-[0.625rem] px-3.5 text-[13.5px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:h-11",
+                  current ? "bg-primary font-semibold text-primary-foreground" : "text-ink-soft hover:text-ink"
                 )}
               >
                 {labels[item.key]}
-                {item.badge && <NavBadge kind={item.badge} count={counts[item.badge]} className="ms-1.5" />}
+                {item.badge && <NavBadge kind={item.badge} count={counts[item.badge]} onBrand={current} className="ms-1.5" />}
               </ViewLink>
             </li>
           );

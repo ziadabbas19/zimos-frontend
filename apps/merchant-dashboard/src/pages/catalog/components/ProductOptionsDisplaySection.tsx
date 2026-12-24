@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { IconButton } from "@/components/IconButton";
-import { IconEdit } from "@/components/icons";
+import { IconEdit, IconSliders } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Label } from "@store-builder/ui";
 import {
   PRODUCT_OPTION_DISPLAY_TYPES,
@@ -11,6 +11,7 @@ import {
   type Variant,
 } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
+import { ToneIcon } from "@/components/IconTile";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -154,7 +155,10 @@ export function ProductOptionsDisplaySection({
       <CardContent className="space-y-4 py-5">
         <div>
           <div className="flex items-center gap-1.5">
-            <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+              <ToneIcon icon={IconSliders} tone="violet" />
+              {t.title}
+            </h2>
             <HelpMark>{t.description}</HelpMark>
           </div>
         </div>

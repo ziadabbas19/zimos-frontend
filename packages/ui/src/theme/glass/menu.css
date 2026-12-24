@@ -36,6 +36,38 @@
   }
 
   /* ---------------------------------------------------------------- *
+   * The frame stands off the edges of the window (`zimos-floating`,
+   * DashboardLayout.tsx): the side menu is a card of the same clear glass as
+   * the page's, and the top bar, which the page passes under, is the frosted one.
+   * ---------------------------------------------------------------- */
+  @media (min-width: 48rem) {
+    .zimos-glass.glass-nav.zimos-floating {
+      border-color: var(--lg-edge);
+      background-image: var(--lg-sheen);
+      box-shadow: var(--lg-rim), var(--shadow-card);
+    }
+    .zimos-glass.glass-nav.zimos-floating:not(.glass-topbar) {
+      background-color: var(--lg-fill);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* The ground of the page runs edge to edge behind the frame, not only under the
+     page's own column: a layer over the pools, the page itself draws none. */
+  .glass-app.zimos-frame::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--lg-panel);
+  }
+  .glass-app.zimos-frame main {
+    background-color: transparent;
+  }
+
+  /* ---------------------------------------------------------------- *
    * The side menu.
    * ---------------------------------------------------------------- */
 
@@ -126,10 +158,10 @@
     background-color: var(--menu-badge-attention);
     color: var(--color-accent-dark);
   }
-  /* On the row you are on: a white chip on the tint. */
+  /* On the row you are on: a white chip on the brand. */
   .zimos-nav-badge[data-tone="on-brand"] {
-    background-color: var(--color-paper-raised);
-    color: var(--lg-on-ink);
+    background-color: #fff;
+    color: var(--lg-tint);
   }
 
   /* ---------------------------------------------------------------- *
@@ -182,9 +214,31 @@
     background-color: var(--color-line);
   }
   [data-slot="phone-menu"] .zimos-menu-tile[aria-current="page"] {
-    background-color: var(--lg-on-fill);
-    color: var(--lg-on-ink);
-    box-shadow: none;
+    background-color: var(--brand);
+    background-image: var(--lg-here);
+    color: #fff;
+    box-shadow: var(--lg-here-glow);
+  }
+
+  /* ---------------------------------------------------------------- *
+   * The pages of one section, under the top bar (SectionTabs.tsx): a strip of
+   * the same glass, the open one filled like the open row of the side menu.
+   * ---------------------------------------------------------------- */
+  [data-slot="section-tabs"] > ul {
+    border-color: var(--lg-edge);
+    background-color: var(--lg-fill);
+    background-image: var(--lg-sheen);
+    box-shadow: var(--lg-rim), var(--shadow-card);
+  }
+  [data-slot="section-tabs"] a[aria-current="page"] {
+    background-color: var(--brand);
+    background-image: var(--lg-here);
+    color: #fff;
+  }
+  @media (hover: hover) {
+    [data-slot="section-tabs"] a:not([aria-current="page"]):hover {
+      background-color: var(--menu-row-hover);
+    }
   }
 
   /* ---------------------------------------------------------------- *

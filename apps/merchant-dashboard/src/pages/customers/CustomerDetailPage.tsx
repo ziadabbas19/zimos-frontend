@@ -26,6 +26,7 @@ import { DataState } from "@/components/DataState";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TextField, Field } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -33,6 +34,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { useT, fmt, useCommon, type Messages } from "@/i18n/LocaleContext";
 import { ContactInsights } from "./ContactInsights";
 import { formValue } from "@/components/OrdersLock";
+import { IconContacts, IconOrders, IconPlace, IconUserBlocked } from "@/components/icons";
 import { hasConfirmation } from "@/pages/orders/orderLabels";
 
 const STRINGS = {
@@ -267,7 +269,10 @@ function OrderHistorySection({ customer }: { customer: Customer }) {
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
       <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-base font-semibold text-ink">{t.ordersTitle}</h2>
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconOrders} tone="orange" />
+          {t.ordersTitle}
+        </h2>
         <HelpMark>{t.ordersDescription}</HelpMark>
       </div>
 
@@ -349,7 +354,10 @@ function ContactForm({ customer, onSaved }: { customer: Customer; onSaved: () =>
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-base font-semibold text-ink">{t.contactDetails}</h2>
+      <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+        <ToneIcon icon={IconContacts} tone="cyan" />
+        {t.contactDetails}
+      </h2>
       <form onSubmit={submit} className="mt-4 space-y-4">
         {formError && <Alert variant="danger">{formError}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -432,7 +440,10 @@ function BlacklistSection({
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-base font-semibold text-ink">{t.blacklistTitle}</h2>
+      <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+        <ToneIcon icon={IconUserBlocked} tone="red" />
+        {t.blacklistTitle}
+      </h2>
       {customer.isBlacklisted ? (
         <div className="mt-3 space-y-3">
           <p className="text-sm text-ink-soft">
@@ -516,7 +527,10 @@ function AddressesSection({
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-base font-semibold text-ink">{t.addressesTitle}</h2>
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconPlace} tone="red" />
+          {t.addressesTitle}
+        </h2>
         {editable && (
           <Button size="sm" onClick={() => setTarget("new")}>
             {t.addAddress}
