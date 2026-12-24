@@ -55,7 +55,9 @@ describe("the support page", () => {
     api.openSupportTicket.mockResolvedValue(fake({ ticket: { ...ticket, id: "t2" }, messages: [] }));
     const { user } = renderWithProviders(<SupportPage />, { route: "/support" });
 
-    await user.click((await screen.findAllByRole("button", { name: "New ticket" }))[0]);
+    // With no ticket yet the empty page is the one place that offers it.
+    await screen.findByText("You haven't contacted support yet");
+    await user.click(screen.getByRole("button", { name: "New ticket" }));
     await screen.findByRole("dialog", { name: "New ticket" });
     await user.type(await screen.findByRole("textbox", { name: /Subject/ }), "Refund for order 1042");
     await user.type(screen.getByRole("textbox", { name: /Message/ }), "The customer returned it yesterday.");

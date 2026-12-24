@@ -349,7 +349,8 @@ export function BlogPostsPage() {
         // A phone keeps the first screen for the posts: the sentence is for wider screens.
         description={phone ? undefined : t.description}
         actions={<ItemMenu items={tools} label={t.tools} />}
-        primaryAction={newPost}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={nothingYet ? undefined : newPost}
       />
 
       <div className="flex flex-col gap-3">

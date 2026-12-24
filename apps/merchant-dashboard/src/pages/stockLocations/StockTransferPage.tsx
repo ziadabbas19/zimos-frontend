@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { IconDelete } from "@/components/icons";
-import { Alert, Button, Input } from "@store-builder/ui";
+import { Alert, cn, Button, Input } from "@store-builder/ui";
 import {
   stockLocationStock,
   stockLocationsList,
@@ -107,7 +107,9 @@ export function StockTransferPage() {
 
   const sameLocation = fromId !== "" && fromId === toId;
   const overFree = lines.find((l) => l.free !== null && l.quantity > l.free);
-  const draftProblem = !fromId || !toId ? null : sameLocation ? t.sameLocation : lines.length === 0 ? t.noLines : null;
+  // Said as soon as the form is begun: both buttons below wait for it.
+  const begun = fromId !== "" || toId !== "" || lines.length > 0;
+  const draftProblem = !begun ? null : !fromId || !toId ? t.pickBoth : sameLocation ? t.sameLocation : lines.length === 0 ? t.noLines : null;
   const canSave = editing && fromId !== "" && toId !== "" && !sameLocation && lines.length > 0;
 
   const payload = () => ({
@@ -199,7 +201,7 @@ export function StockTransferPage() {
                   {t.to}
                   <Select value={toId} className="h-11" onChange={(e) => setToId(e.target.value)}>
                     <option value="">{t.pick}</option>
-                    {placeOptions.map((l) => (
+                    {placeOptions.filter((l) => l.id !== fromId || l.id === toId).map((l) => (
                       <option key={l.id} value={l.id}>
                         {l.name}
                       </option>
@@ -207,7 +209,7 @@ export function StockTransferPage() {
                   </Select>
                 </label>
               </div>
-              {draftProblem && <p className="mt-2 text-sm text-danger">{draftProblem}</p>}
+              {draftProblem && <p className={cn("mt-2 text-sm", sameLocation ? "text-danger" : "text-ink-soft")}>{draftProblem}</p>}
 
               {lines.length > 0 && (
                 <ul className="mt-4 divide-y divide-line rounded-[0.5rem] border border-line">

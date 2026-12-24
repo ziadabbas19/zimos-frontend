@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import type { CollectionSummary } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -14,7 +15,8 @@ const STRINGS = {
     title: "Collections",
     none: "Not in any collection yet.",
     removeFrom: "Remove from {name}",
-    noCollections: "No collections exist yet. Create one on the Collections page.",
+    noCollections: "No collections yet.",
+    createOne: "Create one",
     inAll: "In every collection already.",
     pick: "Add to a collection…",
     add: "Add",
@@ -25,7 +27,8 @@ const STRINGS = {
     title: "المجموعات",
     none: "ليس ضمن أي مجموعة بعد.",
     removeFrom: "إزالة من {name}",
-    noCollections: "لا توجد مجموعات بعد. أنشئ واحدة من صفحة المجموعات.",
+    noCollections: "لا توجد مجموعات بعد.",
+    createOne: "أنشئ مجموعة",
     inAll: "موجود في كل المجموعات بالفعل.",
     pick: "أضف إلى مجموعة…",
     add: "إضافة",
@@ -116,9 +119,16 @@ export function ProductCollectionsSection({ productId, memberships, onChanged }:
             <span className="text-sm text-danger">{errorMessage(all.error)}</span>
           ) : available.length === 0 ? (
             <span className="text-sm text-ink-soft">
-              {(all.data ?? []).length === 0
-                ? t.noCollections
-                : t.inAll}
+              {(all.data ?? []).length === 0 ? (
+                <>
+                  {t.noCollections}{" "}
+                  <Link to="/catalog/collections" className="font-medium text-primary underline-offset-2 hover:underline">
+                    {t.createOne}
+                  </Link>
+                </>
+              ) : (
+                t.inAll
+              )}
             </span>
           ) : (
             <>

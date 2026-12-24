@@ -66,6 +66,8 @@ const STRINGS = {
     newCollection: "New collection",
     empty: "No collections yet. Create your first one.",
     noProducts: "No products in this collection yet.",
+    noProductsHow: "Tick them on the products page, press Edit, and choose this collection.",
+    toProducts: "Go to products",
     productCountOne: "1 product",
     productCountOther: "{n} products",
     reorder: "Reorder {name}",
@@ -90,9 +92,9 @@ const STRINGS = {
     deleting: "Deleting…",
     deletedToast: "“{name}” deleted. Products themselves are untouched.",
     name: "Name",
-    namePlaceholder: "Summer",
+    namePlaceholder: "e.g. Summer",
     descriptionLabel: "Description",
-    descriptionPlaceholder: "Warm-weather picks",
+    descriptionPlaceholder: "e.g. Warm-weather picks",
     parent: "Inside",
     topLevel: "Top level",
     parentHint: "Collections can be nested up to three levels deep.",
@@ -124,6 +126,8 @@ const STRINGS = {
     newCollection: "مجموعة جديدة",
     empty: "لا توجد مجموعات بعد. أنشئ أول مجموعة.",
     noProducts: "لا توجد منتجات في هذه المجموعة بعد.",
+    noProductsHow: "علّم عليها في صفحة المنتجات، ثم اضغط «تعديل» واختر هذه المجموعة.",
+    toProducts: "اذهب إلى المنتجات",
     productCountOne: "منتج واحد",
     productCountOther: "عدد المنتجات: {n}",
     reorder: "إعادة ترتيب {name}",
@@ -148,9 +152,9 @@ const STRINGS = {
     deleting: "جارٍ الحذف…",
     deletedToast: "تم حذف “{name}”. المنتجات نفسها لم تتغير.",
     name: "الاسم",
-    namePlaceholder: "الصيف",
+    namePlaceholder: "مثلًا: الصيف",
     descriptionLabel: "الوصف",
-    descriptionPlaceholder: "اختيارات للجو الحار",
+    descriptionPlaceholder: "مثلًا: اختيارات للجو الحار",
     parent: "داخل",
     topLevel: "المستوى الأعلى",
     parentHint: "يمكن وضع المجموعات بعضها داخل بعض حتى ثلاثة مستويات.",
@@ -298,7 +302,7 @@ function CollectionForm({
       </Field>
       <ImageField label={t.image} value={imageUrl} onChange={setImageUrl} />
       <CollectionVisibilityFields value={flags} onChange={setFlags} disabled={saving} />
-      <CollectionSeoFields value={seo} onChange={setSeo} placeholderTitle={name || t.namePlaceholder} disabled={saving} />
+      <CollectionSeoFields value={seo} onChange={setSeo} placeholderTitle={name || t.newCollection} disabled={saving} />
       <div className="flex justify-end gap-3">
         <Button type="button" variant="outline" onClick={onCancel} disabled={saving} className="min-h-11">
           {t.cancel}
@@ -554,7 +558,14 @@ function ProductOrderDialog({ collection, onClose }: { collection: CollectionSum
       ) : detail.error ? (
         <Alert variant="danger">{errorMessage(detail.error)}</Alert>
       ) : products.length === 0 ? (
-        <p className="text-sm text-ink-soft">{t.noProducts}</p>
+        <div className="space-y-3 text-sm text-ink-soft">
+          <p>
+            {t.noProducts} {t.noProductsHow}
+          </p>
+          <Button asChild variant="outline" className="min-h-11">
+            <Link to="/catalog">{t.toProducts}</Link>
+          </Button>
+        </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={products.map((p) => p.id)} strategy={verticalListSortingStrategy}>

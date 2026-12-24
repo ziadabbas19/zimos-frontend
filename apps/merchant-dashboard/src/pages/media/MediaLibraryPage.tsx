@@ -219,11 +219,14 @@ export function MediaLibraryPage() {
       <PageHeader
         title={t.title}
         description={t.description}
-        actions={
-          <Button disabled={uploading} onClick={() => inputRef.current?.click()}>
-            {uploading ? <ZLoader size="sm" /> : <IconUpload aria-hidden />}
-            {uploading ? (progressText ?? t.uploading) : t.upload}
-          </Button>
+        // The empty page offers it itself; it comes back while a first upload runs, to say how far it got.
+        primaryAction={
+          !list.loading && !list.error && list.items.length === 0 && !uploading ? undefined : (
+            <Button disabled={uploading} onClick={() => inputRef.current?.click()}>
+              {uploading ? <ZLoader size="sm" /> : <IconUpload aria-hidden />}
+              {uploading ? (progressText ?? t.uploading) : t.upload}
+            </Button>
+          )
         }
       />
 

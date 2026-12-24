@@ -61,6 +61,10 @@ const STRINGS = {
     dialect_english: "English",
     dialect_french: "French",
     generate: "Generate",
+    needsName: "Write the product's name first.",
+    needsProduct: "Choose a product first.",
+    needsProducts: "You have no products yet. Add one, then come back.",
+    needsText: "Write the text to translate first.",
     generating: "Generating…",
     again: "Generate again",
     failed: "The generation failed: {error}",
@@ -137,6 +141,10 @@ const STRINGS = {
     dialect_english: "الإنجليزية",
     dialect_french: "الفرنسية",
     generate: "ولّد",
+    needsName: "اكتب اسم المنتج أولًا.",
+    needsProduct: "اختر منتجًا أولًا.",
+    needsProducts: "لا توجد لديك منتجات بعد. أضف منتجًا ثم عد إلى هنا.",
+    needsText: "اكتب النص المراد ترجمته أولًا.",
     generating: "جارٍ التوليد…",
     again: "ولّد مرة أخرى",
     failed: "فشل التوليد: {error}",
@@ -275,13 +283,17 @@ export function ToolLayout({ form, result, busy, error }: { form: ReactNode; res
   );
 }
 
-export function SubmitRow({ busy, hasResult, disabled }: { busy: boolean; hasResult: boolean; disabled?: boolean }) {
+/** Generate. `needs` is what is still missing above it, said under the button that waits for it. */
+export function SubmitRow({ busy, hasResult, needs }: { busy: boolean; hasResult: boolean; needs?: string | false }) {
   const t = useT(STRINGS);
   return (
-    <Button type="submit" className="w-full" disabled={busy || disabled}>
-      <IconSparkle className="size-4" aria-hidden />
-      {busy ? t.generating : hasResult ? t.again : t.generate}
-    </Button>
+    <div className="space-y-1.5">
+      <Button type="submit" className="w-full" disabled={busy || Boolean(needs)}>
+        <IconSparkle className="size-4" aria-hidden />
+        {busy ? t.generating : hasResult ? t.again : t.generate}
+      </Button>
+      {needs && !busy && <p className="text-center text-xs text-ink-soft">{needs}</p>}
+    </div>
   );
 }
 
@@ -344,7 +356,7 @@ function ProductTool({ onDone }: { onDone: () => void }) {
           {/* §19.2: the photos go to the model and become the draft's media. */}
           <ImageListField label={t.photos} hint={t.photosHint} value={form.imageUrls} onChange={(imageUrls) => setForm({ ...form, imageUrls: imageUrls.slice(0, 6) })} />
           <DialectField value={form.dialect} onChange={(dialect) => setForm({ ...form, dialect })} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={form.name.trim().length < 2} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={form.name.trim().length < 2 && t.needsName} />
         </form>
       }
       result={
@@ -468,7 +480,7 @@ function PageTool({ onDone }: { onDone: () => void }) {
             )}
           </Field>
           <DialectField value={dialect} onChange={setDialect} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={!productId} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={!productId && (products.data?.length === 0 ? t.needsProducts : t.needsProduct)} />
         </form>
       }
       result={
@@ -541,7 +553,7 @@ function TranslateTool({ onDone }: { onDone: () => void }) {
             {(props) => <Textarea {...props} rows={8} maxLength={5000} value={source} onChange={(e) => setSource(e.target.value)} />}
           </Field>
           <DialectField value={target} onChange={setTarget} label={t.target} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={!source.trim()} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={!source.trim() && t.needsText} />
         </form>
       }
       result={

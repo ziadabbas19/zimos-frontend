@@ -32,6 +32,7 @@ const STRINGS = {
     stockHint: "Set once here. Later changes go through Inventory.",
     options: "Option values",
     optionsHint: "e.g. Size=M, Color=Red",
+    optionsInvalid: "Write each one as name=value. Not understood: {text}",
     stockLine: "Stock: {onHand} on hand",
     reserved: ", {reserved} reserved",
     managedInInventory: ", managed in Inventory.",
@@ -52,6 +53,8 @@ const STRINGS = {
     saving: "Saving…",
     save: "Save variant",
     add: "Add variant",
+    addAnother: "Add, then another",
+    addedAnother: "{options} added. Write the next one.",
   },
   ar: {
     sku: "SKU",
@@ -64,6 +67,7 @@ const STRINGS = {
     stockHint: "يُحدد مرة واحدة هنا. أي تغيير لاحق يتم من المخزون.",
     options: "قيم الخيارات",
     optionsHint: "مثال: المقاس=M، اللون=أحمر",
+    optionsInvalid: "اكتب كل خيار بصيغة الاسم=القيمة. غير مفهوم: {text}",
     stockLine: "المخزون: {onHand} متاح",
     reserved: "، {reserved} محجوز",
     managedInInventory: "، يُدار من المخزون.",
@@ -84,26 +88,38 @@ const STRINGS = {
     saving: "جارٍ الحفظ…",
     save: "حفظ المتغير",
     add: "إضافة المتغير",
+    addAnother: "إضافة ثم متغير آخر",
+    addedAnother: "تمت إضافة {options}. اكتب التالي.",
   },
 } satisfies Messages;
 
 interface Props {
   productId: string;
   variant?: Variant;
+  /** The product's last variant: a new one opens with its prices, weight and option names. */
+  like?: Variant;
+  /** Added, and the form stays open for the next one. */
+  onAdded?: () => void;
   onDone: () => void;
   onCancel: () => void;
 }
 
-/** Parse "Size=M, Color=Red" -> { Size: "M", Color: "Red" }. */
-function parseOptionValues(input: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const pair of input.split(",")) {
+/**
+ * "Size=M, Color=Red" or "المقاس=M، اللون=أحمر" -> its options, and the parts
+ * that are not name=value, which used to be dropped without a word.
+ */
+export function parseOptionValues(input: string): { options: Record<string, string>; bad: string[] } {
+  const options: Record<string, string> = {};
+  const bad: string[] = [];
+  for (const pair of input.split(/[,،]/)) {
+    if (!pair.trim()) continue;
     const [k, ...rest] = pair.split("=");
-    const key = k?.trim();
+    const key = k.trim();
     const value = rest.join("=").trim();
-    if (key && value) out[key] = value;
+    if (key && value) options[key] = value;
+    else bad.push(pair.trim());
   }
-  return out;
+  return { options, bad };
 }
 
 function stringifyOptionValues(values: Record<string, string> | undefined): string {
@@ -113,32 +129,39 @@ function stringifyOptionValues(values: Record<string, string> | undefined): stri
     .join(", ");
 }
 
-export function VariantForm({ productId, variant, onDone, onCancel }: Props) {
+/** "Size=, Color=": the names of the last variant's options, waiting for this one's values. */
+const optionNames = (variant: Variant | undefined) =>
+  Object.keys(variant?.optionValues ?? {})
+    .map((name) => `${name}=`)
+    .join(", ");
+export function VariantForm({ productId, variant, like, onAdded, onDone, onCancel }: Props) {
   const t = useT(STRINGS);
   const labels = useCatalogLabels();
   const errorMessage = useErrorMessage();
   const workspaceId = useWorkspaceId();
   const isEdit = Boolean(variant);
+  const base = variant ?? like;
 
   const [sku, setSku] = useState(variant?.sku ?? "");
-  const [price, setPrice] = useState(minorToMajorInput(variant?.priceAmount));
-  const [cost, setCost] = useState(minorToMajorInput(variant?.costAmount));
-  const [compareAt, setCompareAt] = useState(minorToMajorInput(variant?.compareAtAmount));
-  const [weight, setWeight] = useState(gramsToKgInput(variant?.weightGrams));
+  const [price, setPrice] = useState(minorToMajorInput(base?.priceAmount));
+  const [cost, setCost] = useState(minorToMajorInput(base?.costAmount));
+  const [compareAt, setCompareAt] = useState(minorToMajorInput(base?.compareAtAmount));
+  const [weight, setWeight] = useState(gramsToKgInput(base?.weightGrams));
   const [stock, setStock] = useState("0");
-  const [options, setOptions] = useState(stringifyOptionValues(variant?.optionValues));
-  const [allowOverselling, setAllowOverselling] = useState(variant?.allowOverselling ?? false);
+  const [options, setOptions] = useState(variant ? stringifyOptionValues(variant.optionValues) : optionNames(like));
+  const [allowOverselling, setAllowOverselling] = useState(base?.allowOverselling ?? false);
   const [status, setStatus] = useState<"active" | "archived">(variant?.status ?? "active");
   // The variant's own picture (SPEC §7.2); the Variant type does not name it yet.
   const [imageUrl, setImageUrl] = useState((variant as { imageUrl?: string | null } | undefined)?.imageUrl ?? "");
 
+  const [added, setAdded] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function submit(another: boolean) {
     if (saving) return;
+    setAdded(null);
     setFormError(null);
     setFieldErrors({});
 
@@ -160,6 +183,11 @@ export function VariantForm({ productId, variant, onDone, onCancel }: Props) {
     const weightGrams = kgInputToGrams(weight);
     if (weightGrams !== null && Number.isNaN(weightGrams)) {
       setFieldErrors({ weightGrams: t.weightInvalid });
+      return;
+    }
+    const parsed = parseOptionValues(options);
+    if (!isEdit && parsed.bad.length > 0) {
+      setFieldErrors({ optionValues: fmt(t.optionsInvalid, { text: parsed.bad.join(" · ") }) });
       return;
     }
 
@@ -184,13 +212,23 @@ export function VariantForm({ productId, variant, onDone, onCancel }: Props) {
           priceAmount: priceMinor,
           costAmount: costMinor,
           compareAtAmount: compareMinor,
-          optionValues: parseOptionValues(options),
+          optionValues: parsed.options,
           weightGrams,
           allowOverselling,
           ...{ imageUrl: imageUrl || null },
           stockOnHand: Number.isFinite(stockValue) && stockValue > 0 ? Math.floor(stockValue) : 0,
         };
         await apiClient.createVariant(workspaceId, productId, payload);
+        if (another) {
+          // S, M, L: what they share stays, what tells them apart starts empty.
+          setAdded(fmt(t.addedAnother, { options: formatOptions(parsed.options) || sku.trim() || t.add }));
+          setSku("");
+          setStock("0");
+          setImageUrl("");
+          setOptions(Object.keys(parsed.options).map((name) => `${name}=`).join(", "));
+          onAdded?.();
+          return;
+        }
       }
       onDone();
     } catch (err) {
@@ -204,15 +242,21 @@ export function VariantForm({ productId, variant, onDone, onCancel }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        void submit(false);
+      }}
+      className="space-y-4"
+    >
       {formError && <Alert variant="danger">{formError}</Alert>}
+      {added && <Alert role="status">{added}</Alert>}
 
       <TextField
         label={t.sku}
         value={sku}
         onChange={(e) => setSku(e.target.value)}
         error={fieldErrors.sku}
-        placeholder="TSHIRT-M"
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -315,6 +359,11 @@ export function VariantForm({ productId, variant, onDone, onCancel }: Props) {
         <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
           {t.cancel}
         </Button>
+        {!isEdit && onAdded && (
+          <Button type="button" variant="outline" onClick={() => void submit(true)} disabled={saving}>
+            {t.addAnother}
+          </Button>
+        )}
         <Button type="submit" disabled={saving}>
           {saving ? t.saving : isEdit ? t.save : t.add}
         </Button>

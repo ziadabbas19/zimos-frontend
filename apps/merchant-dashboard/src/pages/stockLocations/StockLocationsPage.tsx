@@ -45,6 +45,8 @@ export function StockLocationsPage() {
   const locations = list.data?.locations ?? [];
   const others = locations.filter((l) => !l.isDefault);
 
+  const nowhereElse = others.length === 0 && !showArchived;
+
   const addButton = canManage ? (
     <Button type="button" className="min-h-11 rounded-full px-5 md:min-h-9" onClick={() => setEditing("new")}>
       <IconPlus className="size-4" aria-hidden />
@@ -58,12 +60,8 @@ export function StockLocationsPage() {
         title={t.locationsTitle}
         description={t.locationsDescription}
         detail={list.data && list.data.inTransit > 0 ? fmt(t.inTransitCount, { count: unitsText(list.data.inTransit) }) : undefined}
-        actions={
-          <Button asChild variant="outline" className="min-h-11 md:min-h-9">
-            <Link to="/stock-transfers">{t.transfers}</Link>
-          </Button>
-        }
-        primaryAction={addButton}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={list.data && nowhereElse ? undefined : addButton}
       />
 
       <DataState loading={list.loading && !list.data} error={list.data ? null : list.error} onRetry={() => list.refresh()}>
@@ -111,7 +109,7 @@ export function StockLocationsPage() {
             ))}
           </ul>
 
-          {others.length === 0 && !showArchived && (
+          {nowhereElse && (
             <EmptyState icon={<IconMapPinned aria-hidden />} title={t.noLocations} description={t.noLocationsHint} action={addButton} />
           )}
 

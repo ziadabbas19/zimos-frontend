@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { IconDelete, IconFileDown, IconKey, IconLink2, IconPlus, IconSettings2, IconUpload } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
@@ -65,7 +65,9 @@ const STRINGS = {
     type: "What the customer gets",
     file: "File",
     chooseFile: "Choose a file from the library",
-    noFiles: "The file library is empty. Upload a file first.",
+    noFiles: "Your file library is empty: upload the file here.",
+    fileMissing: "Choose the file the customer gets, or upload it.",
+    linkMissing: "Paste the link the customer gets.",
     linkUrl: "Link",
     linkHint: "A private page, a drive folder, a course: anything with an address.",
     message: "Message to the customer",
@@ -131,7 +133,9 @@ const STRINGS = {
     type: "ما يحصل عليه العميل",
     file: "الملف",
     chooseFile: "اختر ملفًا من المكتبة",
-    noFiles: "مكتبة الملفات فارغة. ارفع ملفًا أولًا.",
+    noFiles: "مكتبة الملفات فارغة: ارفع الملف من هنا.",
+    fileMissing: "اختر الملف الذي يستلمه العميل أو ارفعه.",
+    linkMissing: "الصق الرابط الذي يستلمه العميل.",
     linkUrl: "الرابط",
     linkHint: "صفحة خاصة، مجلد على درايف، كورس: أي شيء له عنوان.",
     message: "رسالة للعميل",
@@ -185,7 +189,9 @@ const codeOf = (err: unknown) => (err instanceof ApiError ? err.code : undefined
 /** Digital products (SPEC §18.2): delivery per product and the private file library. */
 export function DigitalProductsPage() {
   const t = useT(STRINGS);
-  const [tab, setTab] = useState<"products" | "files">("products");
+  // A course's lesson opens the library straight away (/digital?tab=files).
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<"products" | "files">(params.get("tab") === "files" ? "files" : "products");
 
   return (
     <div className="max-w-5xl">
@@ -333,9 +339,16 @@ function DeliveryModal({ product, onClose }: { product: DigitalProduct | null; o
   const [maxDownloads, setMaxDownloads] = useState("");
   const [validHours, setValidHours] = useState("");
   const [isActive, setIsActive] = useState(true);
-  const [files, setFiles] = useState<DigitalFile[]>([]);
+  const [library, setLibrary] = useState<Library | null>(null);
+  const files = library?.files ?? [];
+  const [codes, setCodes] = useState("");
+  const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const uploader = useFileUpload(library, (saved) => {
+    setLibrary((prev) => prev && { ...prev, files: [saved, ...prev.files] });
+    setFileId(saved.id);
+  });
 
   useEffect(() => {
     if (!product) return;
@@ -347,11 +360,13 @@ function DeliveryModal({ product, onClose }: { product: DigitalProduct | null; o
     setMaxDownloads(d?.maxDownloads ? String(d.maxDownloads) : "");
     setValidHours(d?.linkValidHours ? String(d.linkValidHours) : "");
     setIsActive(d?.isActive ?? true);
+    setCodes("");
+    setTried(false);
     setError(null);
     let cancelled = false;
     digitalListFiles(apiClient, workspaceId)
       .then((result) => {
-        if (!cancelled) setFiles(result.files);
+        if (!cancelled) setLibrary(result);
       })
       .catch(() => undefined);
     return () => {
@@ -363,6 +378,8 @@ function DeliveryModal({ product, onClose }: { product: DigitalProduct | null; o
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!product) return;
+    setTried(true);
+    if (missing) return;
     setBusy(true);
     setError(null);
     const positive = (text: string) => {
@@ -379,6 +396,11 @@ function DeliveryModal({ product, onClose }: { product: DigitalProduct | null; o
         linkValidHours: positive(validHours),
         isActive,
       });
+      // Codes typed and not added yet go in with the save: closing on them threw them away.
+      if (type === "license_codes" && codes.trim()) {
+        const result = await digitalAddCodes(apiClient, workspaceId, product.id, codes);
+        toast.success(fmt(t.codesAdded, { added: result.added, duplicates: result.duplicates }));
+      }
       toast.success(t.saved);
       onClose();
     } catch (err) {
@@ -388,7 +410,7 @@ function DeliveryModal({ product, onClose }: { product: DigitalProduct | null; o
     }
   }
 
-  const canSave = type === "file" ? Boolean(fileId) : type === "link" ? linkUrl.trim().length > 0 : true;
+  const missing = type === "file" ? !fileId : type === "link" && linkUrl.trim() === "";
 
   return (
     <Modal
@@ -398,7 +420,7 @@ function DeliveryModal({ product, onClose }: { product: DigitalProduct | null; o
       description={t.deliveryDescription}
       className="max-w-2xl"
     >
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} noValidate className="space-y-4">
         {error && <Alert variant="danger">{error}</Alert>}
         <Field label={t.type}>
           {(props) => (
@@ -412,16 +434,22 @@ function DeliveryModal({ product, onClose }: { product: DigitalProduct | null; o
 
         {type === "file" && (
           <>
-            <Field label={t.file} hint={files.length === 0 ? t.noFiles : undefined} required>
+            {/* An empty library has nothing to choose: the upload is the way in, and what it brings is chosen at once. */}
+            <Field label={t.file} hint={library && files.length === 0 ? t.noFiles : undefined} error={tried && !fileId ? t.fileMissing : undefined} required>
               {(props) => (
-                <Select {...props} value={fileId} onChange={(e) => setFileId(e.target.value)}>
-                  <option value="">{t.chooseFile}</option>
-                  {files.map((file) => (
-                    <option key={file.id} value={file.id}>
-                      {file.name} ({formatSize(file.sizeBytes)})
-                    </option>
-                  ))}
-                </Select>
+                <div className="flex flex-wrap items-center gap-2">
+                {files.length > 0 && (
+                  <Select {...props} className="min-w-48 flex-1" value={fileId} onChange={(e) => setFileId(e.target.value)}>
+                    <option value="">{t.chooseFile}</option>
+                    {files.map((file) => (
+                      <option key={file.id} value={file.id}>
+                        {file.name} ({formatSize(file.sizeBytes)})
+                      </option>
+                    ))}
+                  </Select>
+                )}
+                {uploader.button}
+                </div>
               )}
             </Field>
             <TextField
@@ -436,7 +464,7 @@ function DeliveryModal({ product, onClose }: { product: DigitalProduct | null; o
           </>
         )}
         {type === "link" && (
-          <TextField label={t.linkUrl} hint={t.linkHint} required type="url" dir="ltr" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} maxLength={1000} />
+          <TextField label={t.linkUrl} hint={t.linkHint} error={tried && missing ? t.linkMissing : undefined} required type="url" dir="ltr" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} maxLength={1000} />
         )}
 
         <TextField label={t.validHours} hint={t.validHoursHint} type="number" min={1} value={validHours} onChange={(e) => setValidHours(e.target.value)} />
@@ -452,24 +480,24 @@ function DeliveryModal({ product, onClose }: { product: DigitalProduct | null; o
           <Button type="button" variant="outline" onClick={onClose}>
             {common.cancel}
           </Button>
-          <Button type="submit" disabled={busy || !canSave}>
+          <Button type="submit" disabled={busy || uploader.uploading}>
             {busy ? common.saving : common.save}
           </Button>
         </div>
       </form>
 
-      {product && type === "license_codes" && <CodesSection productId={product.id} />}
+      {product && type === "license_codes" && <CodesSection productId={product.id} text={codes} onText={setCodes} />}
     </Modal>
   );
 }
 
-function CodesSection({ productId }: { productId: string }) {
+/** The typed codes live in the dialog, so its Save takes them along. */
+function CodesSection({ productId, text, onText }: { productId: string; text: string; onText: (text: string) => void }) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const list = useAsync(() => digitalListCodes(apiClient, workspaceId, productId), [workspaceId, productId]);
-  const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function add(e: FormEvent) {
@@ -478,7 +506,7 @@ function CodesSection({ productId }: { productId: string }) {
     try {
       const result = await digitalAddCodes(apiClient, workspaceId, productId, text);
       toast.success(fmt(t.codesAdded, { added: result.added, duplicates: result.duplicates }));
-      setText("");
+      onText("");
       void list.refresh({ silent: true });
     } catch (err) {
       toast.error(errorMessage(err));
@@ -505,7 +533,7 @@ function CodesSection({ productId }: { productId: string }) {
       </div>
       <form onSubmit={add} className="mt-2 space-y-2">
         <Field label={t.addCodes} hint={t.codesHint} labelHidden>
-          {(props) => <Textarea {...props} rows={3} dir="ltr" value={text} onChange={(e) => setText(e.target.value)} placeholder={"XXXX-1111\nXXXX-2222"} />}
+          {(props) => <Textarea {...props} rows={3} dir="ltr" value={text} onChange={(e) => onText(e.target.value)} placeholder={"XXXX-1111\nXXXX-2222"} />}
         </Field>
         <Button type="submit" variant="outline" size="sm" disabled={busy || !text.trim()}>
           {t.addCodes}
@@ -541,21 +569,20 @@ function CodesSection({ productId }: { productId: string }) {
   );
 }
 
-function FilesTab() {
+type Library = Awaited<ReturnType<typeof digitalListFiles>>;
+
+/** Uploads a file to the store's private library: the button, with its progress and Cancel for a large file. */
+function useFileUpload(limits: Library | null | undefined, onUploaded: (file: DigitalFile) => void) {
   const t = useT(STRINGS);
-  const common = useCommon();
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const list = useAsync(() => digitalListFiles(apiClient, workspaceId), [workspaceId]);
-  const files = list.data?.files ?? [];
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   // A large file's progress (0–100) and the way to stop it; null for a small one.
   const [progress, setProgress] = useState<number | null>(null);
   const cancel = useRef<AbortController | null>(null);
-  const [removing, setRemoving] = useState<DigitalFile | null>(null);
-  const maxBytes = list.data?.maxFileBytes ?? 100 * 1024 * 1024;
+  const maxBytes = limits?.maxFileBytes ?? 100 * 1024 * 1024;
 
   async function onPick(file: File | undefined) {
     if (!file) return;
@@ -563,7 +590,7 @@ function FilesTab() {
     try {
       let saved: DigitalFile;
       if (file.size > maxBytes) {
-        if (list.data?.maxLargeFileBytes && file.size > list.data.maxLargeFileBytes) throw new ApiError("too large", 413, "FILE_TOO_LARGE");
+        if (limits?.maxLargeFileBytes && file.size > limits.maxLargeFileBytes) throw new ApiError("too large", 413, "FILE_TOO_LARGE");
         cancel.current = new AbortController();
         setProgress(0);
         saved = await digitalUploadLargeFile(apiClient, workspaceId, file, {
@@ -574,7 +601,7 @@ function FilesTab() {
         saved = await digitalUploadFile(apiClient, apiBaseUrl, workspaceId, file);
       }
       toast.success(fmt(t.uploaded, { name: saved.name }));
-      void list.refresh({ silent: true });
+      onUploaded(saved);
     } catch (err) {
       if (!cancel.current?.signal.aborted) toast.error(codeOf(err) === "FILE_TOO_LARGE" ? t.fileTooLarge : errorMessage(err));
     } finally {
@@ -585,6 +612,34 @@ function FilesTab() {
     }
   }
 
+  const button = (
+    <span className="inline-flex items-center gap-2">
+      <input ref={input} type="file" className="hidden" onChange={(e) => void onPick(e.target.files?.[0])} />
+      <Button type="button" className="min-h-10" disabled={uploading} onClick={() => input.current?.click()}>
+        <IconUpload className="size-4" aria-hidden />
+        {progress !== null ? fmt(t.uploadingPercent, { percent: progress }) : uploading ? t.uploading : t.upload}
+      </Button>
+      {progress !== null && (
+        <Button type="button" variant="outline" className="min-h-10" onClick={() => cancel.current?.abort()}>
+          {t.cancelUpload}
+        </Button>
+      )}
+    </span>
+  );
+
+  return { button, uploading, maxBytes };
+}
+
+function FilesTab() {
+  const t = useT(STRINGS);
+  const common = useCommon();
+  const workspaceId = useWorkspaceId();
+  const toast = useToast();
+  const errorMessage = useErrorMessage();
+  const list = useAsync(() => digitalListFiles(apiClient, workspaceId), [workspaceId]);
+  const files = list.data?.files ?? [];
+  const { button: uploadButton, maxBytes } = useFileUpload(list.data, () => void list.refresh({ silent: true }));
+  const [removing, setRemoving] = useState<DigitalFile | null>(null);
   async function confirmRemove() {
     if (!removing) return;
     try {
@@ -596,20 +651,6 @@ function FilesTab() {
     setRemoving(null);
     void list.refresh({ silent: true });
   }
-
-  const uploadButton = (
-    <span className="inline-flex items-center gap-2">
-      <Button className="min-h-10" disabled={uploading} onClick={() => input.current?.click()}>
-        <IconUpload className="size-4" aria-hidden />
-        {progress !== null ? fmt(t.uploadingPercent, { percent: progress }) : uploading ? t.uploading : t.upload}
-      </Button>
-      {progress !== null && (
-        <Button variant="outline" className="min-h-10" onClick={() => cancel.current?.abort()}>
-          {t.cancelUpload}
-        </Button>
-      )}
-    </span>
-  );
 
   const columns: Column<DigitalFile>[] = [
     { key: "name", header: t.colFile, cell: (file) => <bdi className="font-medium break-all text-ink">{file.name}</bdi> },
@@ -635,7 +676,6 @@ function FilesTab() {
 
   return (
     <div className="space-y-4">
-      <input ref={input} type="file" className="hidden" onChange={(e) => void onPick(e.target.files?.[0])} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-2xl text-sm text-ink-soft">
           {fmt(t.maxSize, { size: Math.round(maxBytes / 1024 / 1024), large: list.data?.maxLargeFileBytes ? Math.round(list.data.maxLargeFileBytes / 1024 ** 3) : 10 })}
