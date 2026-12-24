@@ -46,10 +46,10 @@ const TEXT = {
     piece: (n: number) => `القطعة ${n}`,
     pickEach: "اختر كل قطعة",
     soldOut: "نفد",
-    addToCart: "أضف للسلة",
+    addToCart: "أضف إلى السلة",
     adding: "جارٍ الإضافة…",
-    added: "تمت الإضافة للسلة",
-    addFailed: "تعذّرت الإضافة للسلة.",
+    added: "تمت الإضافة إلى السلة",
+    addFailed: "تعذّرت الإضافة إلى السلة.",
   },
 };
 

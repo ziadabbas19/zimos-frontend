@@ -110,7 +110,7 @@ describe("the footer signup", () => {
 
   it("speaks Arabic, right to left, with the address kept left to right", () => {
     renderIn(<FooterEmailSignup />, { ...OFF, footer: {} }, "ar");
-    expect(screen.getByText("خليك أول من يعرف بعروضنا على الإيميل")).toBeTruthy();
+    expect(screen.getByText("كن أول من يعرف بعروضنا عبر البريد الإلكتروني")).toBeTruthy();
     const button = screen.getByRole("button", { name: "اشترك" });
     expect(button.closest("[dir]")?.getAttribute("dir")).toBe("rtl");
     expect((screen.getByLabelText("البريد الإلكتروني") as HTMLInputElement).getAttribute("dir")).toBe("ltr");

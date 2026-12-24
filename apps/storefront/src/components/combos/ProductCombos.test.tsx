@@ -165,9 +165,9 @@ describe("combos on the product page", () => {
   it("says sold out when the server says the combo cannot be bought", () => {
     renderCombos([{ ...COMBO, available: false }], "ar");
     const card = screen.getByRole("article", { name: "Summer set" });
-    const button = within(card).getByRole("button", { name: "خلصان" }) as HTMLButtonElement;
+    const button = within(card).getByRole("button", { name: "نفدت الكمية" }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
-    expect(screen.getByRole("heading", { name: "اشتري الطقم ووفّر" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "اشترِ الطقم ووفّر" })).toBeTruthy();
     expect(within(card).getByText("طقم")).toBeTruthy();
   });
 
@@ -181,6 +181,6 @@ describe("combos on the product page", () => {
   it("has nothing to pick for a product with one variant in stock: the button is ready", () => {
     const one = { ...COMBO, items: [{ ...COMBO.items[0], variants: [variant("vs", 10000, { Size: "S" })] }, COMBO.items[1]] };
     renderCombos([one], "ar");
-    expect((screen.getByRole("button", { name: "ضيف الطقم للسلة" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "أضف الطقم إلى السلة" }) as HTMLButtonElement).disabled).toBe(false);
   });
 });

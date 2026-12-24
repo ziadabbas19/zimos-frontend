@@ -6,8 +6,8 @@ import { viewLabel } from "@/components/page-renderer/xs/XsProductGrid";
 
 describe("the Arabic spoken to a woman", () => {
   it("changes whole words, marks and joined letters included, and nothing else", () => {
-    expect(feminineText("اكتب بياناتك وهنتصل بيك")).toBe("اكتبي بياناتك وهنتصل بيكي");
-    expect(feminineText("تصفّح المتجر وضيف اللي يعجبك")).toBe("تصفحي المتجر وضيفي اللي يعجبك");
+    expect(feminineText("اكتب بياناتك وسنتصل بك")).toBe("اكتبي بياناتك وسنتصل بك");
+    expect(feminineText("تصفّح المتجر وأضف ما يعجبك")).toBe("تصفحي المتجر وأضيفي ما يعجبك");
     expect(feminineText("أي تفاصيل تساعد المندوب، 2 × Bag")).toBe("أي تفاصيل تساعد المندوب، 2 × Bag");
     expect(feminineText("الاختيارات")).toBe("الاختيارات");
   });
@@ -15,7 +15,7 @@ describe("the Arabic spoken to a woman", () => {
   it("covers the order form and the words made for a number, leaving the dictionary as it was", () => {
     const t = feminine(getDictionary("ar"));
     expect(t.form.chooseGovernorate).toBe("اختاري المحافظة");
-    expect(t.form.errors.summary(3)).toContain("صححي");
+    expect(t.buyInfo.limitMin(3)).toContain("اطلبي");
     expect(getDictionary("ar").form.chooseGovernorate).toBe("اختر المحافظة");
     expect(feminine(getDictionary("ar"))).toBe(t);
   });

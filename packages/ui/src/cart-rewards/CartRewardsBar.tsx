@@ -60,18 +60,18 @@ const TEXT = {
   ar: {
     title: "مكافآتك",
     progress: "التقدم نحو المكافآت",
-    appliedNext: (applied: string, amount: string, next: string) => `${applied} اتطبّق تلقائيًا، ضيف ${amount} كمان وتاخد ${next}`,
-    appliedAll: (applied: string) => `${applied} اتطبّق تلقائيًا. خدت كل المكافآت`,
-    next: (amount: string, next: string) => `ضيف ${amount} كمان وتاخد ${next}`,
-    allReached: "خدت كل المكافآت",
-    unlocked: (label: string) => `فتحت ${label}`,
+    appliedNext: (applied: string, amount: string, next: string) => `تم تطبيق ${applied} تلقائيًا، أضف ${amount} لتحصل على ${next}`,
+    appliedAll: (applied: string) => `تم تطبيق ${applied} تلقائيًا. حصلت على كل المكافآت`,
+    next: (amount: string, next: string) => `أضف ${amount} لتحصل على ${next}`,
+    allReached: "حصلت على كل المكافآت",
+    unlocked: (label: string) => `حصلت على ${label}`,
     notes: {
-      discount_over_free_shipping: "طبّقنا الخصم بدل الشحن المجاني لأنه بيوفّر لك أكتر",
-      reward_over_coupon: "الكود ما اتطبّقش: المكافأة دي بتوفّر لك أكتر",
-      coupon_over_reward: "الكود بيوفّر لك أكتر، فاتطبّق بدل المكافأة",
-      offer_over_reward: "سعر العرض هو التوفير هنا، فخصم المكافأة ما بيتجمعش عليه",
+      discount_over_free_shipping: "طبّقنا الخصم بدلًا من الشحن المجاني لأنه يوفّر لك أكثر",
+      reward_over_coupon: "لم يُطبَّق الكود: هذه المكافأة توفّر لك أكثر",
+      coupon_over_reward: "يوفّر لك الكود أكثر، فطُبِّق بدلًا من المكافأة",
+      offer_over_reward: "سعر العرض هو التوفير هنا، ولا يُضاف إليه خصم المكافأة",
     } satisfies Record<CartRewardsNote, string>,
-    loading: "بنحمّل مكافآتك",
+    loading: "جارٍ تحميل مكافآتك",
   },
 };
 

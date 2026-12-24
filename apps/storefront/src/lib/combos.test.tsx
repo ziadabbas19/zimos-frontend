@@ -106,10 +106,10 @@ describe("combo refusals in the shopper's language", () => {
     }
   });
 
-  it("says them in Egyptian Arabic", () => {
+  it("says them in standard Arabic", () => {
     const copy = getDictionary("ar").form.errors;
-    expect(copy.comboUnavailable).toContain("منتج من الطقم مبقاش متاح");
-    expect(copy.comboVariantRequired).toContain("اختار الاختيار لكل منتج في الطقم");
+    expect(copy.comboUnavailable).toContain("أحد منتجات الطقم لم يعد متاحًا");
+    expect(copy.comboVariantRequired).toContain("حدّد خيارات كل منتج في الطقم");
   });
 });
 

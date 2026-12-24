@@ -188,10 +188,10 @@ describe("story gallery: the lightbox", () => {
 
   it("puts the next photo on the left in an RTL store: keys, buttons and swipes", () => {
     show({ title: "قصتنا", items: ITEMS }, "ar");
-    fireEvent.click(screen.getByRole("button", { name: "افتح الصورة أكبر: First shop" }));
+    fireEvent.click(screen.getByRole("button", { name: "تكبير الصورة: First shop" }));
     const dialog = screen.getByRole("dialog", { name: "قصتنا" });
     expect(dialog.getAttribute("dir")).toBe("rtl");
-    expect(within(dialog).getByRole("button", { name: "اقفل الصورة" })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "إغلاق الصورة" })).toBeTruthy();
 
     // ← is forward in Arabic, → is back.
     fireEvent.keyDown(document, { key: "ArrowLeft" });
@@ -200,8 +200,8 @@ describe("story gallery: the lightbox", () => {
     expect(within(dialog).getByText("1 / 3")).toBeTruthy();
 
     // The buttons say where they go: «اللي بعدها» is the next photo, whichever side it sits on.
-    const next = within(dialog).getByRole("button", { name: "الصورة اللي بعدها" });
-    const previous = within(dialog).getByRole("button", { name: "الصورة اللي قبلها" });
+    const next = within(dialog).getByRole("button", { name: "الصورة التالية" });
+    const previous = within(dialog).getByRole("button", { name: "الصورة السابقة" });
     fireEvent.click(next);
     expect(within(dialog).getByText("2 / 3")).toBeTruthy();
     fireEvent.click(previous);

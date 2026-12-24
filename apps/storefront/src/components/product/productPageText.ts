@@ -31,7 +31,7 @@ const TEXT = {
     soldOut: "نفد",
     buyNow: "اشترِ الآن",
     buying: "لحظة واحدة…",
-    features: "ليه هتحبه",
+    features: "لماذا سيعجبك",
     testimonials: "آراء العملاء",
     ratingOf: (n: number) => `${n} من 5`,
   },

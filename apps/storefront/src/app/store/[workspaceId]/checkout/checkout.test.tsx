@@ -127,7 +127,7 @@ describe("checkout on a phone", () => {
     expect(phone.getAttribute("autocomplete")).toBe("tel");
     expect(phone.getAttribute("dir")).toBe("ltr");
     expect(phone.maxLength).toBe(20);
-    expect(screen.getByLabelText(/رقم الموبايل/)).toBe(phone);
+    expect(screen.getByLabelText(/رقم الهاتف/)).toBe(phone);
     expect(document.getElementById("checkout-fullName")?.getAttribute("autocomplete")).toBe("name");
     expect(document.getElementById("checkout-address")?.getAttribute("autocomplete")).toBe("address-line1");
     expect(document.getElementById("checkout-governorate")?.getAttribute("autocomplete")).toBe("address-level1");

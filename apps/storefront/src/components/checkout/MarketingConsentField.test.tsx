@@ -24,7 +24,7 @@ describe("the consent box", () => {
 
   it("speaks Arabic in an Arabic store", () => {
     render(<MarketingConsentField checked onChange={() => undefined} storeName="نور" locale="ar" />);
-    expect((screen.getByRole("checkbox", { name: "ابعتلي العروض والأخبار من نور على الإيميل" }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("checkbox", { name: "أرسلوا إليّ عروض وأخبار نور بالبريد الإلكتروني" }) as HTMLInputElement).checked).toBe(true);
   });
 
   it("is only in the checkout behind the switch, and sends consent only when ticked with an email", () => {

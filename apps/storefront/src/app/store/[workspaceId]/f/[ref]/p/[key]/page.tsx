@@ -15,7 +15,7 @@ type Params = Promise<{ workspaceId: string; ref: string; key: string }>;
 
 const TEXT = {
   en: { back: "Back to the offer", more: "More pages" },
-  ar: { back: "رجوع للعرض", more: "صفحات أخرى" },
+  ar: { back: "العودة إلى العرض", more: "صفحات أخرى" },
   fr: { back: "Retour à l'offre", more: "Autres pages" },
 };
 

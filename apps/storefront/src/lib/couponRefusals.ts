@@ -9,7 +9,7 @@ import type { MoneyFormat } from "./moneyFormat";
  * for its code (lib/placeOrder orderErrorMessage). Every code of
  * COUPON_REFUSALS (@store-builder/api-client) has its line; a code this
  * storefront does not know gives null, and the caller keeps its own generic
- * text. Arabic is the shopper's Egyptian colloquial; French reads English.
+ * text. Arabic is standard Arabic; French reads English.
  */
 
 const arNum = (n: number) => new Intl.NumberFormat("ar-EG").format(n);
@@ -34,23 +34,23 @@ function arPieces(n: number): string {
 
 export const COUPON_REFUSAL_TEXT: { ar: Record<CouponRefusal, Line>; en: Record<CouponRefusal, Line> } = {
   ar: {
-    INVALID_DISCOUNT_CODE: () => "الكود ده مش صحيح — اتأكد منه وجرّب تاني.",
-    DISCOUNT_DISABLED: () => "الكود ده متوقف دلوقتي.",
-    DISCOUNT_NOT_STARTED: () => "الكود ده لسه مبدأش.",
-    DISCOUNT_EXPIRED: () => "الكود ده خلص.",
-    DISCOUNT_NOT_ACTIVE_NOW: () => "الكود ده مش شغال في الوقت ده.",
-    DISCOUNT_MINIMUM_NOT_MET: ({ amount }) => (amount ? `ضيف بـ ${amount} كمان علشان الكود يشتغل.` : "طلبك لسه أقل من الحد الأدنى للكود ده."),
+    INVALID_DISCOUNT_CODE: () => "هذا الكود غير صحيح. تحقق منه وحاول مرة أخرى.",
+    DISCOUNT_DISABLED: () => "هذا الكود متوقف حاليًا.",
+    DISCOUNT_NOT_STARTED: () => "لم يبدأ هذا الكود بعد.",
+    DISCOUNT_EXPIRED: () => "انتهت صلاحية هذا الكود.",
+    DISCOUNT_NOT_ACTIVE_NOW: () => "لا يعمل هذا الكود في هذا الوقت.",
+    DISCOUNT_MINIMUM_NOT_MET: ({ amount }) => (amount ? `أضف ما قيمته ${amount} ليعمل الكود.` : "طلبك أقل من الحد الأدنى لهذا الكود."),
     DISCOUNT_MIN_QUANTITY_NOT_MET: ({ quantity }) =>
-      quantity ? `ضيف ${arPieces(quantity)} كمان علشان الكود يشتغل.` : "ضيف قطع أكتر علشان الكود يشتغل.",
+      quantity ? `أضف ${arPieces(quantity)} ليعمل الكود.` : "أضف المزيد من القطع ليعمل الكود.",
     DISCOUNT_QUANTITY_NOT_MET: ({ quantity }) =>
-      quantity ? `ضيف ${arPieces(quantity)} كمان علشان تاخد العرض ده.` : "ضيف قطع أكتر علشان تاخد العرض ده.",
-    DISCOUNT_NOT_APPLICABLE: () => "الكود ده مش على المنتجات اللي في طلبك.",
-    DISCOUNT_NOT_COMBINABLE: () => "الكود ده مبيشتغلش على العروض أو المنتجات اللي عليها خصم.",
-    DISCOUNT_NOT_ELIGIBLE: () => "الكود ده مش متاح ليك.",
-    DISCOUNT_FIRST_ORDER_ONLY: () => "الكود ده لأول طلب بس.",
-    DISCOUNT_RETURNING_ONLY: () => "الكود ده لعملائنا اللي طلبوا قبل كده.",
-    DISCOUNT_USAGE_LIMIT_REACHED: () => "الكود ده خلص عدد مرات استخدامه.",
-    DISCOUNT_PER_CUSTOMER_LIMIT_REACHED: () => "انت استخدمت الكود ده قبل كده.",
+      quantity ? `أضف ${arPieces(quantity)} للحصول على هذا العرض.` : "أضف المزيد من القطع للحصول على هذا العرض.",
+    DISCOUNT_NOT_APPLICABLE: () => "لا يسري هذا الكود على المنتجات التي في طلبك.",
+    DISCOUNT_NOT_COMBINABLE: () => "لا يعمل هذا الكود مع العروض أو المنتجات المخفّضة.",
+    DISCOUNT_NOT_ELIGIBLE: () => "هذا الكود غير متاح لك.",
+    DISCOUNT_FIRST_ORDER_ONLY: () => "هذا الكود لأول طلب فقط.",
+    DISCOUNT_RETURNING_ONLY: () => "هذا الكود لعملائنا الذين طلبوا من قبل.",
+    DISCOUNT_USAGE_LIMIT_REACHED: () => "استُنفدت مرات استخدام هذا الكود.",
+    DISCOUNT_PER_CUSTOMER_LIMIT_REACHED: () => "سبق أن استخدمت هذا الكود.",
   },
   en: {
     INVALID_DISCOUNT_CODE: () => "This code isn't valid. Check it and try again.",
