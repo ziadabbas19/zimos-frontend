@@ -171,6 +171,38 @@ describe("MarketingPage", () => {
     expect(writes()).toHaveLength(0);
   });
 
+  it("says the ID is missing when Save is pressed on an empty form, instead of a Save that does nothing", async () => {
+    serve();
+    const { user } = render();
+
+    await user.click(await screen.findByRole("button", { name: "Add pixel" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add a pixel" });
+    const idBox = within(dialog).getByLabelText(/Pixel \/ tag ID/);
+    // The example reads as one, not as an ID already typed in.
+    expect(idBox).toHaveAttribute("placeholder", "e.g. 123456789012345");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    expect(within(dialog).getByText("Paste the pixel ID first.")).toBeInTheDocument();
+    expect(writes()).toHaveLength(0);
+  });
+
+  it("adds several pixels on one platform in a row with Save and add another", async () => {
+    serve({ "POST /workspaces/ws_1/tracking-pixels": { pixel: { ...pixel, id: "px_2", pixelId: "222222222222222" } } });
+    const { user } = render();
+
+    await user.click(await screen.findByRole("button", { name: "Add pixel" }));
+    let dialog = await screen.findByRole("dialog", { name: "Add a pixel" });
+    await user.type(within(dialog).getByLabelText(/Pixel \/ tag ID/), "222222222222222");
+    await user.click(within(dialog).getByRole("button", { name: "Save and add another" }));
+
+    expect(await screen.findByText("Pixel added. Paste the next one.")).toBeInTheDocument();
+    // The form is open again, empty, on the same platform.
+    dialog = await screen.findByRole("dialog", { name: "Add a pixel" });
+    expect(within(dialog).getByLabelText(/Pixel \/ tag ID/)).toHaveValue("");
+    expect(within(dialog).getByRole("combobox", { name: "Platform" })).toHaveTextContent("Meta (Facebook & Instagram)");
+    expect(writes()).toHaveLength(1);
+  });
+
   it("saves a change to an existing pixel", async () => {
     serve({ "PATCH /workspaces/ws_1/tracking-pixels/px_1": { pixel: { ...pixel, label: "Spring campaign" } } });
     const { user } = render();

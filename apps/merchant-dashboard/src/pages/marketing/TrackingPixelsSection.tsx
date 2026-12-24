@@ -16,7 +16,7 @@ import { AdPlatformCapiFields, BrowserOnlyPixelNote, XEventIdsField, isServerAdP
 import { PinterestCapiFields } from "./PinterestCapiFields";
 import { PlatformIcon } from "./PlatformIcon";
 import { PLATFORM_META, platformName } from "./pixelPlatforms";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { IconBroadcast, IconDelete, IconEdit, IconPlus, IconSend } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
@@ -88,6 +88,8 @@ const STRINGS = {
     platform: "Platform",
     pixelId: "Pixel / tag ID",
     invalid: "That doesn't look like a valid ID for this platform.",
+    idExample: "e.g. {id}",
+    idRequired: "Paste the pixel ID first.",
     label: "Note",
     labelHint: "Only you see this, e.g. the ad account it belongs to.",
     capiEnabled: "Also send orders from the server (Conversions API)",
@@ -105,9 +107,11 @@ const STRINGS = {
     scopeEmpty: "Nothing to choose from yet.",
     scopeRequired: "Choose at least one.",
     save: "Save",
+    saveAnother: "Save and add another",
     saving: "Saving…",
     cancel: "Cancel",
     created: "Pixel added. It is live on your store now.",
+    createdAnother: "Pixel added. Paste the next one.",
     updated: "Pixel saved.",
     deleted: "Pixel removed.",
     deleteTitle: "Remove this pixel?",
@@ -153,6 +157,8 @@ const STRINGS = {
     platform: "المنصة",
     pixelId: "معرّف البيكسل / الكود",
     invalid: "هذا المعرّف لا يبدو صحيحًا لهذه المنصة.",
+    idExample: "مثال: {id}",
+    idRequired: "الصق معرّف البيكسل أولًا.",
     label: "ملاحظة",
     labelHint: "تظهر لك فقط، مثل الحساب الإعلاني التابع له.",
     capiEnabled: "إرسال الطلبات من السيرفر أيضًا (Conversions API)",
@@ -170,9 +176,11 @@ const STRINGS = {
     scopeEmpty: "لا يوجد ما تختار منه بعد.",
     scopeRequired: "اختر واحدًا على الأقل.",
     save: "حفظ",
+    saveAnother: "حفظ وإضافة آخر",
     saving: "جارٍ الحفظ…",
     cancel: "إلغاء",
     created: "تمت إضافة البيكسل وهو يعمل على متجرك الآن.",
+    createdAnother: "تمت إضافة البيكسل. الصق التالي.",
     updated: "تم حفظ البيكسل.",
     deleted: "تم حذف البيكسل.",
     deleteTitle: "حذف هذا البيكسل؟",
@@ -250,6 +258,8 @@ export function TrackingPixelsSection({
   const { data, error, loading, refresh } = useAsync(() => trackingPixelsList(apiClient, workspaceId), [workspaceId]);
   // "new" with the platform picked on the page, or a pixel to edit.
   const [editing, setEditing] = useState<TrackingPixelDto | { platform: TrackingPixelPlatform } | null>(null);
+  // Bumped by "Save and add another", so the next pixel starts from an empty form.
+  const [round, setRound] = useState(0);
   const count = data?.pixels.length;
   const serverCount = data?.pixels.filter((p) => p.capiEnabled && p.capiSupported).length ?? 0;
   useEffect(() => {
@@ -432,15 +442,20 @@ export function TrackingPixelsSection({
 
       {editing && data && (
         <PixelDialog
-          key={"id" in editing ? editing.id : `new-${editing.platform}`}
+          key={"id" in editing ? editing.id : `new-${editing.platform}-${round}`}
           t={t}
           pixel={"id" in editing ? editing : null}
           startPlatform={"id" in editing ? undefined : editing.platform}
           platforms={data.platforms}
           onClose={() => setEditing(null)}
-          onSaved={async (created) => {
-            setEditing(null);
-            toast.success(created ? t.created : t.updated);
+          onSaved={async (created, another) => {
+            // A store often runs several pixels on one platform (one per ad account): "Save and add another"
+            // keeps the form open on the same platform for the next one.
+            if (another) {
+              setEditing({ platform: another });
+              setRound((n) => n + 1);
+            } else setEditing(null);
+            toast.success(another ? t.createdAnother : created ? t.created : t.updated);
             await refresh({ silent: true });
           }}
         />
@@ -481,12 +496,17 @@ function PixelDialog({
   startPlatform?: TrackingPixelPlatform;
   platforms: TrackingPixelPlatformInfo[];
   onClose: () => void;
-  onSaved: (created: boolean) => Promise<void>;
+  /** another: the platform to open a fresh form on, after "Save and add another". */
+  onSaved: (created: boolean, another?: TrackingPixelPlatform) => Promise<void>;
 }) {
   const workspaceId = useWorkspaceId();
   const errorMessage = useErrorMessage();
   const [form, setForm] = useState<FormState>(() => (pixel ? formOf(pixel) : { ...emptyForm(), platform: startPlatform ?? "meta" }));
   const [saving, setSaving] = useState(false);
+  // An empty ID is said only once Save is pressed: the greyed example in the box looks like a typed ID,
+  // so a Save that just stayed disabled left the merchant with nothing to go on.
+  const [tried, setTried] = useState(false);
+  const another = useRef(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((prev) => ({ ...prev, [key]: value }));
@@ -537,6 +557,7 @@ function PixelDialog({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    setTried(true);
     if (id === "" || idBad || tokenMissing || scopeMissing || adAccountBad || adPlatformBad) return;
     setSaving(true);
     setFormError(null);
@@ -562,7 +583,7 @@ function PixelDialog({
     try {
       if (pixel) await trackingPixelsUpdate(apiClient, workspaceId, pixel.id, shared);
       else await trackingPixelsCreate(apiClient, workspaceId, { platform: form.platform, ...shared });
-      await onSaved(!pixel);
+      await onSaved(!pixel, !pixel && another.current ? form.platform : undefined);
     } catch (err) {
       const fields = getFieldErrors(err);
       setFieldErrors(fields);
@@ -581,10 +602,16 @@ function PixelDialog({
           <Button variant="outline" onClick={onClose} disabled={saving}>
             {t.cancel}
           </Button>
+          {!pixel && (
+            <Button type="submit" form="tracking-pixel-form" variant="outline" disabled={saving} onClick={() => (another.current = true)}>
+              {t.saveAnother}
+            </Button>
+          )}
           <Button
             type="submit"
             form="tracking-pixel-form"
-            disabled={saving || id === "" || idBad || tokenMissing || scopeMissing || Boolean(adAccountBad) || adPlatformBad}
+            onClick={() => (another.current = false)}
+            disabled={saving || idBad || tokenMissing || scopeMissing || Boolean(adAccountBad) || adPlatformBad}
           >
             {saving ? t.saving : t.save}
           </Button>
@@ -617,10 +644,10 @@ function PixelDialog({
           required
           autoComplete="off"
           value={form.pixelId}
-          placeholder={meta.example}
+          placeholder={fmt(t.idExample, { id: meta.example })}
           hint={idField?.hint}
           onChange={(e) => set("pixelId", e.target.value)}
-          error={idBad ? t.invalid : fieldErrors.pixelId}
+          error={idBad ? t.invalid : tried && id === "" ? t.idRequired : fieldErrors.pixelId}
         />
 
         <TextField label={t.label} value={form.label} maxLength={120} hint={t.labelHint} onChange={(e) => set("label", e.target.value)} />
