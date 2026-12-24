@@ -4,7 +4,7 @@ import { screen, within } from "@testing-library/react";
 import type { Workspace } from "@store-builder/api-client";
 import appSource from "../../App.tsx?raw";
 import { CommandPalette } from "@/components/CommandPalette";
-import { KeyboardShortcuts, SHORTCUTS_HELP_EVENT } from "@/components/KeyboardShortcuts";
+import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { StoreSwitcher } from "@/components/shell/StoreSwitcher";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { fake, workspaceMock } from "@/test/mocks";
@@ -60,7 +60,7 @@ describe("links that used to open nothing", () => {
     store();
     renderWithProviders(<KeyboardShortcuts />);
     act(() => {
-      window.dispatchEvent(new Event(SHORTCUTS_HELP_EVENT));
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "?", code: "Slash", shiftKey: true }));
     });
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Orders")).toBeInTheDocument();

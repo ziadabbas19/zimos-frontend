@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
-import { IconAccount, IconCaretDown, IconCheck, IconEdit, IconKeyboard, IconPlus, IconSignOut } from "@/components/icons";
+import { IconAccount, IconCaretDown, IconCheck, IconEdit, IconPlus, IconSignOut } from "@/components/icons";
 import { cn, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@store-builder/ui";
-import { SHORTCUTS_HELP_EVENT } from "@/components/KeyboardShortcuts";
 import { SignOutConfirmDialog } from "@/components/SignOutButton";
 import { Avatar } from "@/components/shell/Avatar";
 import { StoreTile } from "@/components/shell/StoreTile";
@@ -21,7 +20,6 @@ const STRINGS = {
     addStore: "Add a store",
     editDetails: "Edit your details",
     otherAccount: "Use another account",
-    shortcuts: "Keyboard shortcuts",
     signOut: "Sign out",
   },
   ar: {
@@ -31,7 +29,6 @@ const STRINGS = {
     addStore: "إضافة متجر",
     editDetails: "تعديل بياناتك",
     otherAccount: "الدخول بحساب آخر",
-    shortcuts: "اختصارات لوحة المفاتيح",
     signOut: "تسجيل الخروج",
   },
 } satisfies Messages;
@@ -43,8 +40,8 @@ const ITEM = "min-h-9 cursor-pointer gap-2.5 rounded-[0.625rem] px-2.5 pointer-c
  * The store being worked on and who is signed in, at the end of the toolbar:
  * the store's picture, with its name and the member's beside it from `lg` up.
  * It opens the account menu: the account, the stores with their pictures and
- * names (the open one ticked) and a way to add one, the member's own details,
- * the keyboard shortcuts and sign out. Settings, the language and light or dark
+ * names (the open one ticked) and a way to add one, the member's own details
+ * and sign out. Settings, the language and light or dark
  * are at the foot of the side menu.
  */
 export function AccountMenu() {
@@ -149,10 +146,6 @@ export function AccountMenu() {
           <DropdownMenuItem onClick={() => setConfirmSignOut(true)} className={ITEM}>
             <IconAccount className="size-[18px] text-ink-soft" aria-hidden />
             {t.otherAccount}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(SHORTCUTS_HELP_EVENT))} className={ITEM}>
-            <IconKeyboard className="size-[18px] text-ink-soft" aria-hidden />
-            {t.shortcuts}
           </DropdownMenuItem>
           <DropdownMenuSeparator className="mx-1.5" />
           <DropdownMenuItem variant="destructive" onClick={() => setConfirmSignOut(true)} className={ITEM}>
