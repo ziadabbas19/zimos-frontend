@@ -5,10 +5,12 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { fakeBackend } from "@/test/fakeBackend";
 import { api, fake } from "@/test/mocks";
 import { HelpChat } from "./HelpChat";
+import "./HelpPanel"; // Loaded ahead, so opening it in a test does not wait for the file.
 
 async function open(locale: "en" | "ar" = "ar") {
   const { user } = renderWithProviders(<HelpChat />, { route: "/", locale });
   await user.click(screen.getByRole("button", { name: locale === "ar" ? "مساعد زيموس" : "Zimos assistant" }));
+  await screen.findByRole("dialog");
   const box = screen.getByRole("textbox");
   return { user, type: (text: string) => user.type(box, `${text}{Enter}`) };
 }
