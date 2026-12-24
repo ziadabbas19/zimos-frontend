@@ -2,6 +2,7 @@ import type { PageElement } from "@store-builder/api-client";
 import { optionLabel, type EditorLocale } from "../editorLocale";
 import { XS_CONTENT_AR, XS_ELEMENT_SPECS, isXsType } from "../xsBlocks";
 import { leftUi } from "./strings";
+import { dateFormat } from "@/lib/dates";
 
 /**
  * The one-line gist of an element in a section's outline, pulled from
@@ -84,7 +85,7 @@ export function elementSummary(element: PageElement, locale: EditorLocale): stri
     case "countdown": {
       const hours = numberOf(props.endsInHours);
       const until = str("endsAt")
-        ? new Date(str("endsAt")).toLocaleString(locale === "ar" ? "ar-EG" : "en-US")
+        ? dateFormat({ dateStyle: "medium", timeStyle: "short" }, locale === "ar" ? "ar-EG" : "en-US").format(new Date(str("endsAt")))
         : hours !== null && hours > 0 && t.hours(hours);
       return join([str("label"), until]);
     }

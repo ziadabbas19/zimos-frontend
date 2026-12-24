@@ -31,6 +31,7 @@ import { formatDateTime, formatMinorMoney } from "@/lib/format";
 import { countryName } from "@/lib/webAnalytics";
 import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
 import { GOVERNORATE_CODES, VISITORS_STRINGS, formatDwell, formatRatePct, governorateName } from "./visitorsStrings";
+import { formatNumber } from "@/lib/numbers";
 
 type Strings = Record<keyof (typeof VISITORS_STRINGS)["en"], string>;
 type Locale = "en" | "ar";
@@ -43,7 +44,7 @@ type Tab = (typeof TABS)[number];
 const DEVICES = ["mobile", "tablet", "laptop", "desktop"] as const;
 const PAGE_SIZE = 25;
 
-const count = (n: number) => n.toLocaleString();
+const count = (n: number) => formatNumber(n);
 
 /**
  * Analytics → Visitors (VITE_VISITORS_ENABLED; analytics.view): the store's own

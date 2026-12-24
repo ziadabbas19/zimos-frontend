@@ -1,9 +1,9 @@
 import type { AnalyticsSummary } from "@store-builder/api-client";
 import { useAsync } from "@/lib/useAsync";
-import { getIntlLocale } from "@/i18n/LocaleContext";
 import { fetchAnalyticsPair, takePrefetchedAnalyticsSummary } from "@/lib/analyticsPrefetch";
 import { rangeNow } from "@/lib/timeWindow";
 import { dateFormat } from "@/lib/dates";
+import { numberFormat } from "./numbers";
 
 /** The ranges the analytics and profit screens offer. */
 export type AnalyticsRange = "today" | "yesterday" | "7d" | "30d" | "90d" | "365d";
@@ -102,7 +102,7 @@ export function percentToRatio(percent: number | null | undefined): number | nul
 /** Thousands separators in the active dashboard language. */
 export function formatCount(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(getIntlLocale()).format(value);
+  return numberFormat().format(value);
 }
 
 /**

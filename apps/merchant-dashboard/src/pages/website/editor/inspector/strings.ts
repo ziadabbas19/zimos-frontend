@@ -1,4 +1,5 @@
 import type { EditorLocale } from "../editorLocale";
+import { numberFormat } from "@/lib/numbers";
 
 /**
  * The inspector's own words, in the editor's two languages. Kept beside the
@@ -10,7 +11,7 @@ import type { EditorLocale } from "../editorLocale";
 /** A count in the language's own digits («٣», never a stray "3" in Arabic). */
 export function inspectorNumber(n: number, locale: EditorLocale): string {
   try {
-    return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US").format(n);
+    return numberFormat({}, locale === "ar" ? "ar-EG" : "en-US").format(n);
   } catch {
     return String(n);
   }

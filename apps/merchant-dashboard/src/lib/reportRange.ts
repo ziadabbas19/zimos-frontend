@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { ReportsCompare, ReportsCompareParams } from "@store-builder/api-client";
-import { getIntlLocale } from "@/i18n/LocaleContext";
 import { dateFormat } from "@/lib/dates";
+import { numberFormat } from "./numbers";
 
 /**
  * The date range of the analytics reports: a preset or two picked dates, and
@@ -275,5 +275,5 @@ export function formatBucket(bucket: string, unit: "hour" | "day" | "week" | "mo
 
 /** Money on a chart axis: "12K", "1.2M" — whole major units, no currency. */
 export function formatCompactMoney(minor: number): string {
-  return new Intl.NumberFormat(getIntlLocale(), { notation: "compact", maximumFractionDigits: 1 }).format(minor / 100);
+  return numberFormat({ notation: "compact", maximumFractionDigits: 1 }).format(minor / 100);
 }

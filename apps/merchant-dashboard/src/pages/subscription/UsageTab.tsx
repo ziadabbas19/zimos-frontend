@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/format";
 import { intlLocaleOf, useLocale, useT, fmt } from "@/i18n/LocaleContext";
 import { SUBSCRIPTION_STRINGS } from "./subscriptionStrings";
 import { WalletSection } from "./WalletSection";
+import { numberFormat } from "@/lib/numbers";
 
 /**
  * What the store uses of its plan's limits: stores (across the owner's
@@ -31,7 +32,7 @@ export function UsageTab({ limits }: { limits: PlanLimits }) {
 function UsageMeter({ label, used, max, note }: { label: string; used: number; max: number | null; note?: string }) {
   const t = useT(SUBSCRIPTION_STRINGS);
   const { locale } = useLocale();
-  const number = (n: number) => new Intl.NumberFormat(intlLocaleOf(locale)).format(n);
+  const number = (n: number) => numberFormat({}, intlLocaleOf(locale)).format(n);
   const share = max ? Math.min(1, used / max) : 0;
   const full = max !== null && used >= max;
   return (
