@@ -40,6 +40,11 @@ const STRINGS = {
     description: "Description",
     descriptionPlaceholder: "Describe your product: material, size, what's included",
     status: "Status",
+    status_activeHint: "Shoppers see it in your store.",
+    status_draftHint: "Only you see it. Choose Active to sell it.",
+    draftNote: "This product is a draft: shoppers cannot see it.",
+    publishNow: "Show it in the store",
+    publishedToast: "The product is in your store now.",
     type: "Type",
     tags: "Tags",
     tagsHint: "Comma-separated.",
@@ -51,7 +56,7 @@ const STRINGS = {
     compareAtHint: "Optional. Shown struck-through on the storefront.",
     sku: "SKU",
     skuHint: "Optional.",
-    skuPlaceholder: "TSHIRT-01",
+    skuPlaceholder: "e.g. TSHIRT-01",
     stock: "Initial stock",
     stockHint: "Set once here. Later changes go through Inventory.",
     allowOverselling: "Allow overselling (accept orders past available stock)",
@@ -89,6 +94,11 @@ const STRINGS = {
     description: "الوصف",
     descriptionPlaceholder: "صف منتجك: الخامة، المقاس، محتويات العلبة",
     status: "الحالة",
+    status_activeHint: "يراه العملاء في متجرك.",
+    status_draftHint: "تراه أنت فقط. اختر «نشط» لتبيعه.",
+    draftNote: "هذا المنتج مسودة، ولا يراه العملاء.",
+    publishNow: "اعرضه في المتجر",
+    publishedToast: "المنتج ظاهر في متجرك الآن.",
     type: "النوع",
     tags: "الوسوم",
     tagsHint: "افصل بينها بفاصلة.",
@@ -100,7 +110,7 @@ const STRINGS = {
     compareAtHint: "اختياري. يظهر مشطوبًا في المتجر.",
     sku: "SKU",
     skuHint: "اختياري.",
-    skuPlaceholder: "TSHIRT-01",
+    skuPlaceholder: "مثلًا: TSHIRT-01",
     stock: "المخزون المبدئي",
     stockHint: "يُحدد مرة واحدة هنا. أي تغيير لاحق يتم من المخزون.",
     allowOverselling: "السماح بالبيع بعد نفاد المخزون (قبول طلبات تتجاوز المتاح)",
@@ -159,7 +169,9 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
 
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
-  const [status, setStatus] = useState<ProductStatus>(product?.status ?? "draft");
+  // A new product has all it needs to sell (name, words, picture, price), so it goes on sale unless told otherwise:
+  // saved as a draft without a word, the merchant found an empty store.
+  const [status, setStatus] = useState<ProductStatus>(product?.status ?? "active");
   const [productType, setProductType] = useState<ProductType>(product?.productType ?? "physical");
   const [tags, setTags] = useState((product?.tags ?? []).join(", "));
   const [shippingMode, setShippingMode] = useState<ProductShippingMode>(product?.shippingMode ?? "standard");
@@ -179,6 +191,23 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [mediaError, setMediaError] = useState<string | null>(null);
+
+  /** A draft put on sale on its own: what else is being typed in the form stays unsaved. */
+  async function publishNow() {
+    if (!product || saving) return;
+    setSaving(true);
+    setFormError(null);
+    try {
+      await apiClient.updateProduct(workspaceId, product.id, { status: "active" });
+      setStatus("active");
+      toast.success(t.publishedToast);
+      onSaved?.();
+    } catch (err) {
+      setFormError(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -272,10 +301,15 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
   const placement = (
     <>
       <div className={cn("grid gap-4 sm:grid-cols-2", isCreate && "lg:grid-cols-1")}>
-        <Field label={t.status} error={fieldErrors.status}>
-          {({ id }) => (
+        <Field
+          label={t.status}
+          hint={status === "active" ? t.status_activeHint : status === "draft" ? t.status_draftHint : undefined}
+          error={fieldErrors.status}
+        >
+          {({ id, ...aria }) => (
             <Select
               id={id}
+              {...aria}
               value={status}
               onChange={(e) => setStatus(e.target.value as ProductStatus)}
             >
@@ -353,6 +387,14 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
         <CardContent className="pt-6">
           <div className="space-y-4">
             <h2 className="font-display text-base font-semibold text-ink">{t.basics}</h2>
+            {product?.status === "draft" && (
+              <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-[0.5rem] bg-accent-soft px-4 py-3 text-sm text-ink">
+                <span className="min-w-0 flex-1 basis-48">{t.draftNote}</span>
+                <Button type="button" size="sm" disabled={saving} onClick={() => void publishNow()}>
+                  {t.publishNow}
+                </Button>
+              </div>
+            )}
             {formError && <Alert variant="danger">{formError}</Alert>}
 
             <TextField
