@@ -6,6 +6,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useT } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
+import { HelpMark } from "@/components/HelpMark";
 import { SheetBody } from "@/components/Sheet";
 import { useToast } from "@/components/Toast";
 import { useFunnelErrorMessage } from "../funnelAdapter";
@@ -58,21 +59,18 @@ export function SettingsPart({
 
   const field = (key: keyof FunnelOwnSettings, label: string, props: { dir?: "ltr"; maxLength: number }, hint?: string) => (
     <div className="space-y-1.5">
-      <Label htmlFor={`fs-${key}`}>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={`fs-${key}`}>{label}</Label>
+        {hint && <HelpMark className="-my-1">{hint}</HelpMark>}
+      </div>
       <Input
         id={`fs-${key}`}
         {...props}
         className="h-11"
         value={value(key)}
         disabled={busy}
-        aria-describedby={hint ? `fs-${key}-hint` : undefined}
         onChange={(e) => setField(key, e.target.value)}
       />
-      {hint && (
-        <p id={`fs-${key}-hint`} className="text-xs leading-5 text-ink-soft">
-          {hint}
-        </p>
-      )}
     </div>
   );
 

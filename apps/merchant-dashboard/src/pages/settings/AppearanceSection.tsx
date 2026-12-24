@@ -124,7 +124,7 @@ export function AppearanceSection() {
       <SettingsSwitch
         label={t.glass}
         searchAnchor="glass"
-        hint={glass === "system" ? t.glassSystem : glass === "black" ? t.glassBlack : t.glassHint}
+        note={glass === "system" ? t.glassSystem : glass === "black" ? t.glassBlack : t.glassHint}
         checked={glass === "on"}
         disabled={glass === "system" || glass === "black"}
         onChange={setGlass}

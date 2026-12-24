@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Input, Label } from "@store-builder/ui";
 import { customFieldPrice, type CustomField } from "@store-builder/api-client";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 
 const STRINGS = {
   en: {
@@ -26,7 +27,10 @@ export function CustomFieldPriceInput({ field, onChange }: { field: CustomField;
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{t.price}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id}>{t.price}</Label>
+        <HelpMark>{t.hint}</HelpMark>
+      </div>
       <Input
         id={id}
         type="number"
@@ -36,7 +40,6 @@ export function CustomFieldPriceInput({ field, onChange }: { field: CustomField;
         dir="ltr"
         placeholder="0"
         value={text}
-        aria-describedby={`${id}-hint`}
         onChange={(e) => {
           setText(e.target.value);
           const value = Number(e.target.value);
@@ -44,9 +47,6 @@ export function CustomFieldPriceInput({ field, onChange }: { field: CustomField;
           onChange({ priceDeltaAmount: minor || undefined } as Partial<CustomField>);
         }}
       />
-      <p id={`${id}-hint`} className="text-xs text-ink-soft">
-        {t.hint}
-      </p>
     </div>
   );
 }

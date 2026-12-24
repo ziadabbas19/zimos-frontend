@@ -123,11 +123,11 @@ export function ProductSeoSection({ product, onChanged }: { product: Product; on
             label={t.seoTitle}
             placeholder={product.name}
             maxLength={120}
-            hint={fmt(t.count, { n: seo.title.length, max: TITLE_MAX })}
+            note={fmt(t.count, { n: seo.title.length, max: TITLE_MAX })}
             value={seo.title}
             onChange={(e) => set({ title: e.target.value })}
           />
-          <Field label={t.seoDescription} hint={fmt(t.count, { n: seo.description.length, max: DESCRIPTION_MAX })}>
+          <Field label={t.seoDescription} note={fmt(t.count, { n: seo.description.length, max: DESCRIPTION_MAX })}>
             {({ id }) => <Textarea id={id} rows={3} maxLength={320} value={seo.description} onChange={(e) => set({ description: e.target.value })} />}
           </Field>
           <TextField

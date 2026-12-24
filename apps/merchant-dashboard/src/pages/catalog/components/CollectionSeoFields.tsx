@@ -1,6 +1,7 @@
 import { catalogCollectionFlags, type CollectionSummary } from "@store-builder/api-client";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Field, TextField } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { Textarea } from "@/components/Textarea";
 import type { FlatNode } from "../collectionTree";
 
@@ -73,17 +74,17 @@ export function CollectionSeoFields({
     <details className="rounded-[0.5rem] border border-line p-3" open={filled}>
       <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink">{t.title}</summary>
       <div className="mt-2 space-y-4">
-        <p className="text-xs text-ink-soft">{t.hint}</p>
         <TextField
           label={t.seoTitle}
+          hint={t.hint}
           placeholder={placeholderTitle}
           maxLength={120}
-          hint={fmt(t.count, { n: value.title.length, max: 70 })}
+          note={fmt(t.count, { n: value.title.length, max: 70 })}
           value={value.title}
           disabled={disabled}
           onChange={(e) => set({ title: e.target.value })}
         />
-        <Field label={t.seoDescription} hint={fmt(t.count, { n: value.description.length, max: 160 })}>
+        <Field label={t.seoDescription} note={fmt(t.count, { n: value.description.length, max: 160 })}>
           {({ id }) => (
             <Textarea id={id} rows={3} maxLength={320} value={value.description} disabled={disabled} onChange={(e) => set({ description: e.target.value })} />
           )}
@@ -97,13 +98,15 @@ export function CollectionSeoFields({
           disabled={disabled}
           onChange={(e) => set({ imageUrl: e.target.value })}
         />
-        <label className="flex min-h-11 items-start gap-2 text-sm text-ink">
-          <input type="checkbox" className="mt-1" checked={value.noindex} disabled={disabled} onChange={(e) => set({ noindex: e.target.checked })} />
-          <span>
-            <span className="font-medium">{t.noindex}</span>
-            <span className="block text-xs text-ink-soft">{t.noindexHint}</span>
-          </span>
-        </label>
+        <div className="flex items-center gap-1.5">
+          <label className="flex min-h-11 items-start gap-2 text-sm text-ink">
+            <input type="checkbox" className="mt-1" checked={value.noindex} disabled={disabled} onChange={(e) => set({ noindex: e.target.checked })} />
+            <span>
+              <span className="font-medium">{t.noindex}</span>
+            </span>
+          </label>
+          <HelpMark>{t.noindexHint}</HelpMark>
+        </div>
       </div>
     </details>
   );

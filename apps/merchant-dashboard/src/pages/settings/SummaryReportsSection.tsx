@@ -1,4 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import { IconButton } from "@/components/IconButton";
 import { IconEye, IconSend } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
@@ -352,8 +353,10 @@ function ReportsForm({
       </div>
 
       <fieldset aria-describedby={problem ? recipientsError : undefined}>
-        <legend className="text-sm font-semibold text-ink">{t.recipients}</legend>
-        <p className="mt-0.5 text-xs text-ink-soft">{t.recipientsHint}</p>
+        <legend className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+          {t.recipients}
+          <HelpMark>{t.recipientsHint}</HelpMark>
+        </legend>
         {saved.members.length === 0 ? (
           <p className="mt-2 rounded-[var(--radius)] bg-paper-sunken px-3 py-3 text-sm text-ink-soft">{t.noMembers}</p>
         ) : (

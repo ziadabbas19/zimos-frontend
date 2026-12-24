@@ -268,8 +268,10 @@ function ProfileDialog({
           </div>
         </fieldset>
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-ink">{t.pick}</legend>
-          <p className="text-xs text-ink-soft">{t.pickHint}</p>
+          <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            {t.pick}
+            <HelpMark>{t.pickHint}</HelpMark>
+          </legend>
           <div className="grid max-h-56 gap-x-4 gap-y-1 overflow-y-auto rounded-lg border border-line p-3 sm:grid-cols-2">
             {items.map((p) => (
               <label key={p.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">

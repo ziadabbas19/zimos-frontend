@@ -99,7 +99,7 @@ export function StoreAppSection() {
           {draft.enabled && (
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField label={t.name} placeholder={t.namePlaceholder} maxLength={60} value={draft.name ?? ""} onChange={(e) => set({ name: e.target.value })} />
-              <TextField label={t.shortName} hint={t.shortNameHint} maxLength={12} value={draft.shortName ?? ""} onChange={(e) => set({ shortName: e.target.value })} />
+              <TextField label={t.shortName} note={t.shortNameHint} maxLength={12} value={draft.shortName ?? ""} onChange={(e) => set({ shortName: e.target.value })} />
               <TextField label={t.icon} hint={t.iconHint} dir="ltr" type="url" value={draft.iconUrl ?? ""} onChange={(e) => set({ iconUrl: e.target.value })} />
               <ColorField label={t.color} hint={t.colorHint} value={draft.themeColor ?? ""} onChange={(hex) => set({ themeColor: hex })} />
             </div>

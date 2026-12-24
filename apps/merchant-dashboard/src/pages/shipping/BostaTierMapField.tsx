@@ -9,6 +9,7 @@ import {
   type WeightTier,
 } from "@store-builder/api-client";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Select } from "@/components/Select";
 import { useTierLabel } from "./weightTiers";
 
@@ -80,14 +81,16 @@ export function BostaTierMapField({
 
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-ink">{t.heading}</legend>
+      <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+        {t.heading}
+        <HelpMark>{t.hint}</HelpMark>
+      </legend>
       {loading ? (
         <ZLoader size="sm" label={t.loading} />
       ) : !tiers || tiers.length === 0 ? (
         <p className="text-sm text-ink-soft">{t.noTiers}</p>
       ) : (
         <>
-          <p className="text-xs text-ink-soft">{t.hint}</p>
           <ul className="space-y-2">
             {tiers.map((tier) => (
               <TierRow

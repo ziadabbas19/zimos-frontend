@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import { IconGift, IconSearch } from "@/components/icons";
 import { Alert, Button, Input, ZLoader } from "@store-builder/ui";
 import {
@@ -227,7 +228,10 @@ function SettingsDialog({
     >
       <form id={formId} onSubmit={submit} noValidate className="space-y-4">
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-ink">{t.chooseProducts}</legend>
+          <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            {t.chooseProducts}
+            <HelpMark>{t.settingsTip}</HelpMark>
+          </legend>
           {productsLoading ? (
             <div role="status" className="flex min-h-11 items-center gap-2 text-sm text-ink-soft">
               <ZLoader size="sm" aria-hidden />
@@ -307,7 +311,6 @@ function SettingsDialog({
           </p>
         </div>
 
-        <p className="text-xs text-ink-soft">{t.settingsTip}</p>
         {failure && <Alert variant="danger">{failure}</Alert>}
       </form>
     </Modal>

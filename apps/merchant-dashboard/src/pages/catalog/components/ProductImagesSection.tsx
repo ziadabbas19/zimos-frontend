@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import { IconCaretDown, IconCaretUp, IconDelete, IconReviews, IconUpload } from "@/components/icons";
 import { Alert, Button, Card, CardContent, cn, ZLoader } from "@store-builder/ui";
 import type { ProductMedia } from "@store-builder/api-client";
@@ -208,9 +209,12 @@ export function ProductImagesSection(props: Props) {
     <Card>
       <CardContent className="pt-6">
         <div className="mb-1 flex items-center justify-between">
-          <h2 className="font-display text-base font-semibold text-ink">
-            {t.title}{props.mode === "create" && <span className="text-danger"> *</span>}
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 className="font-display text-base font-semibold text-ink">
+              {t.title}{props.mode === "create" && <span className="text-danger"> *</span>}
+            </h2>
+            <HelpMark>{t.help}</HelpMark>
+          </div>
           {dirty && (
             <div className="flex gap-2">
               <Button size="sm" variant="ghost" onClick={() => setEditItems(savedMedia)} disabled={saving}>
@@ -222,7 +226,6 @@ export function ProductImagesSection(props: Props) {
             </div>
           )}
         </div>
-        <p className="mb-4 text-sm text-ink-soft">{t.help}</p>
 
         {props.mode === "create" && props.error && (
           <Alert variant="danger" className="mb-4">

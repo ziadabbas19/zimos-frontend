@@ -189,7 +189,7 @@ export function LostOrderTimingSheet({
               inputMode="numeric"
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              hint={fmt(t.hint, { min: MIN, max: MAX, def: LOST_ORDER_DEFAULT_ABANDON_MINUTES })}
+              note={fmt(t.hint, { min: MIN, max: MAX, def: LOST_ORDER_DEFAULT_ABANDON_MINUTES })}
               error={showErrors && invalid ? fmt(t.invalid, { min: MIN, max: MAX }) : undefined}
             />
             <div role="group" aria-label={t.presets} className="flex flex-wrap gap-2">

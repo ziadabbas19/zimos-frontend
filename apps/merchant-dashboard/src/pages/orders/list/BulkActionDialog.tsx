@@ -241,7 +241,7 @@ function BulkActionForm({
 
       {action === "set_status" && (
         <>
-          <Field label={t.status} hint={orderIds.length > 1 ? t.statusHint : undefined}>
+          <Field label={t.status} note={orderIds.length > 1 ? t.statusHint : undefined}>
             {({ id }) => (
               <Select id={id} value={status} onChange={(e) => setStatus(e.target.value as OrderStage)} className="h-11">
                 {ORDER_STAGES.filter((s) => s !== "awaiting_payment").map((s) => (

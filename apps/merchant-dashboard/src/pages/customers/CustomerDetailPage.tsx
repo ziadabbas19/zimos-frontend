@@ -649,7 +649,7 @@ function AddressForm({
           value={country}
           onChange={(e) => setCountry(e.target.value)}
           error={fieldErrors.country}
-          hint={t.countryHint}
+          note={t.countryHint}
         />
         <TextField
           label={t.province}

@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { Button, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { IconCaretDown } from "@/components/icons";
 import { Sheet } from "@/components/Sheet";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -131,12 +132,10 @@ export function FilterGroup({ label, hint, children, collapsible = false, defaul
         </h3>
       ) : (
         <>
-          <h3 className="text-[13px] leading-5 font-semibold text-ink">{label}</h3>
-          {hint && (
-            <p data-slot="filter-hint" className="mt-0.5 text-xs leading-4 text-ink-soft">
-              {hint}
-            </p>
-          )}
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-[13px] leading-5 font-semibold text-ink">{label}</h3>
+            {hint && <HelpMark>{hint}</HelpMark>}
+          </div>
         </>
       )}
       <div

@@ -19,6 +19,7 @@ import { canManageStoreSettings } from "@/lib/fulfilmentAccess";
 import { formatDateTime } from "@/lib/format";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
+import { HelpMark } from "@/components/HelpMark";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Textarea } from "@/components/Textarea";
 import { SaveBar } from "@/components/SaveBar";
@@ -323,16 +324,18 @@ export function HolidayModeSection() {
 
                 {draft.mode === "delay" && (
                   <div className="space-y-1.5">
-                    <label htmlFor={`${ids}-ships`} className="block text-sm font-medium text-ink">
-                      {t.shipsFrom}
-                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <label htmlFor={`${ids}-ships`} className="block text-sm font-medium text-ink">
+                        {t.shipsFrom}
+                      </label>
+                      <HelpMark>{t.shipsFromHint}</HelpMark>
+                    </div>
                     <div className="flex items-center gap-2">
                       <Input
                         id={`${ids}-ships`}
                         type="date"
                         value={draft.shipsFrom}
                         disabled={locked}
-                        aria-describedby={`${ids}-ships-hint`}
                         onChange={(e) => patch({ shipsFrom: e.target.value })}
                         className="h-11 w-full sm:w-56"
                       />
@@ -342,17 +345,16 @@ export function HolidayModeSection() {
                         </Button>
                       )}
                     </div>
-                    <p id={`${ids}-ships-hint`} className="text-xs text-ink-soft">
-                      {t.shipsFromHint}
-                    </p>
                   </div>
                 )}
                 </SettingsCard>
 
                 <SettingsCard>
                 <fieldset disabled={locked} className="min-w-0 space-y-2">
-                  <legend className="text-[15px] leading-5 font-semibold text-ink">{t.message}</legend>
-                  <p className="text-xs text-ink-soft">{t.messageHint}</p>
+                  <legend className="flex items-center gap-1.5 text-[15px] leading-5 font-semibold text-ink">
+                    {t.message}
+                    <HelpMark>{t.messageHint}</HelpMark>
+                  </legend>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="space-y-1">
                       <label htmlFor={`${ids}-ar`} className="block text-xs font-medium text-ink-soft">

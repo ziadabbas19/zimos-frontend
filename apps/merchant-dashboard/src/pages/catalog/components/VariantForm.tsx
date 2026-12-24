@@ -286,7 +286,6 @@ export function VariantForm({ productId, variant, like, onAdded, onDone, onCance
           value={cost}
           onChange={setCost}
           error={fieldErrors.costAmount}
-          hint={t.optional}
           currency={variant?.currency ?? "EGP"}
         />
       </div>
@@ -328,7 +327,7 @@ export function VariantForm({ productId, variant, like, onAdded, onDone, onCance
             value={options}
             onChange={(e) => setOptions(e.target.value)}
             error={fieldErrors.optionValues}
-            hint={t.optionsHint}
+            note={t.optionsHint}
           />
         </>
       )}

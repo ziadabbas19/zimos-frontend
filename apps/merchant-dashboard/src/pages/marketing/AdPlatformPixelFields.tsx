@@ -212,7 +212,7 @@ export function AdPlatformCapiFields({
                 value={token}
                 onChange={(e) => onTokenChange(e.target.value)}
                 error={tokenProblem ? t.tokenRequired : undefined}
-                hint={tokenMask ? fmt(t.tokenKeep, { mask: tokenMask }) : undefined}
+                note={tokenMask ? fmt(t.tokenKeep, { mask: tokenMask }) : undefined}
               />
               {platform === "reddit" && (
                 <SwitchRow

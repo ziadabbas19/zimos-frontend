@@ -2,6 +2,7 @@ import { useId, useMemo, useState, type ReactNode, type SyntheticEvent } from "r
 import { Input, ZLoader } from "@store-builder/ui";
 import { vipTiersGet, type Discount, type DiscountAudience, type DiscountType } from "@store-builder/api-client";
 import { Field } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Textarea } from "@/components/Textarea";
 import { apiClient } from "@/lib/apiClient";
@@ -181,7 +182,7 @@ const SWITCH =
   "before:transition-[translate] before:duration-[var(--dur-move)] before:ease-[var(--ease-spring)] motion-reduce:before:transition-none " +
   "checked:before:translate-x-5 checked:before:bg-primary-foreground rtl:checked:before:-translate-x-5 forced-colors:checked:bg-[color:Highlight]";
 
-/** A switch with its label and hint; the whole row is the target, at least 44px tall. */
+/** A switch with its label, and what it does behind a question mark; the whole row is the target, at least 44px tall. */
 export function SwitchRow({
   checked,
   onChange,
@@ -195,24 +196,26 @@ export function SwitchRow({
   hint?: string;
   disabled?: boolean;
 }) {
-  const hintId = useId();
+  const id = useId();
+  const labelId = useId();
   return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1 has-[:disabled]:cursor-default">
+    <label htmlFor={id} className="flex min-h-11 cursor-pointer items-start gap-3 py-1 has-[:disabled]:cursor-default">
       <span className="min-w-0 flex-1">
-        <span className="block text-sm leading-6 font-medium text-ink">{label}</span>
-        {hint && (
-          <span id={hintId} className="block text-[13px] leading-5 text-ink-soft">
-            {hint}
+        <span className="flex items-center gap-1.5">
+          <span id={labelId} className="text-sm leading-6 font-medium text-ink">
+            {label}
           </span>
-        )}
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </span>
       </span>
       <input
+        id={id}
         type="checkbox"
         role="switch"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        aria-describedby={hint ? hintId : undefined}
+        aria-labelledby={labelId}
         className={SWITCH}
       />
     </label>
@@ -469,14 +472,16 @@ export function AudienceFields({ controls, errors }: { controls: CouponControls;
   return (
     <div className="space-y-4">
       <div role="radiogroup" aria-label={t.audience} className="space-y-0.5">
-        <p className="text-sm font-medium text-ink">{t.audience}</p>
+        <div className="flex items-center gap-1.5">
+          <p className="text-sm font-medium text-ink">{t.audience}</p>
+          <HelpMark>{t.audienceHint}</HelpMark>
+        </div>
         {AUDIENCES.map((audience) => (
           <label key={audience} className={CHOICE}>
             <input type="radio" name={name} className={CHECK} checked={draft.audience === audience} onChange={() => set("audience", audience)} />
             {t[`audience_${audience}`]}
           </label>
         ))}
-        <p className="text-xs text-ink-soft">{t.audienceHint}</p>
       </div>
 
       <Field label={t.phones} error={errors.customerPhones} hint={t.phonesHint}>
@@ -522,14 +527,16 @@ function VipTierPicker({ controls }: { controls: CouponControls }) {
 
   return (
     <div role="group" aria-label={t.vipTiers} className="space-y-0.5">
-      <p className="text-sm font-medium text-ink">{t.vipTiers}</p>
+      <div className="flex items-center gap-1.5">
+        <p className="text-sm font-medium text-ink">{t.vipTiers}</p>
+        <HelpMark>{t.vipTiersHint}</HelpMark>
+      </div>
       {tiers.map((tier) => (
         <label key={tier.id} className={CHOICE}>
           <input type="checkbox" className={CHECK} checked={selected.has(tier.id)} onChange={() => toggle(tier.id)} />
           <bdi>{tier.name[locale] || tier.name.ar || tier.name.en || tier.id}</bdi>
         </label>
       ))}
-      <p className="text-xs text-ink-soft">{t.vipTiersHint}</p>
     </div>
   );
 }

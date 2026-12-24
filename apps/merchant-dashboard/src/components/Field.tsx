@@ -1,12 +1,14 @@
-import { useContext, useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { Input, Label, cn } from "@store-builder/ui";
-import { FieldHelpContext } from "./fieldHelp";
 import { HelpMark } from "./HelpMark";
 
 interface FieldProps {
   label: string;
   error?: string;
+  /** What the field is for: behind a question mark beside the label. */
   hint?: string;
+  /** Read while filling it in (a format, a live figure, a consequence): always printed. */
+  note?: string;
   /** Something wrong or missing that has to be read: always printed, never behind the question mark. */
   notice?: string;
   required?: boolean;
@@ -20,9 +22,9 @@ interface FieldProps {
   children: (props: { id: string; "aria-invalid"?: boolean }) => ReactNode;
 }
 
-export function Field({ label, error, hint, notice, required, className, labelHidden, children }: FieldProps) {
+export function Field({ label, error, hint, note, notice, required, className, labelHidden, children }: FieldProps) {
   const id = useId();
-  const marked = useContext(FieldHelpContext) && Boolean(hint) && !labelHidden;
+  const marked = Boolean(hint) && !labelHidden;
   const name = (
     <Label htmlFor={id} className={labelHidden ? "sr-only" : undefined}>
       {label}
@@ -34,7 +36,7 @@ export function Field({ label, error, hint, notice, required, className, labelHi
       {marked ? (
         <div className="flex items-center gap-1.5">
           {name}
-          <HelpMark>{hint}</HelpMark>
+          <HelpMark className="-my-1">{hint}</HelpMark>
         </div>
       ) : (
         name
@@ -44,8 +46,8 @@ export function Field({ label, error, hint, notice, required, className, labelHi
         <p className="text-xs font-medium text-danger">{error}</p>
       ) : notice ? (
         <p className="text-xs font-medium text-ink">{notice}</p>
-      ) : hint && !marked ? (
-        <p className="text-xs text-ink-soft">{hint}</p>
+      ) : note || (hint && !marked) ? (
+        <p className="text-xs text-ink-soft">{note ?? hint}</p>
       ) : null}
     </div>
   );
@@ -55,13 +57,14 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id
   label: string;
   error?: string;
   hint?: string;
+  note?: string;
   labelHidden?: boolean;
 }
 
 /** Label + <Input> + inline error, the common case. */
-export function TextField({ label, error, hint, required, className, labelHidden, ...inputProps }: TextFieldProps) {
+export function TextField({ label, error, hint, note, required, className, labelHidden, ...inputProps }: TextFieldProps) {
   return (
-    <Field label={label} error={error} hint={hint} required={required} className={className} labelHidden={labelHidden}>
+    <Field label={label} error={error} hint={hint} note={note} required={required} className={className} labelHidden={labelHidden}>
       {({ id, ...aria }) => (
         <Input
           id={id}

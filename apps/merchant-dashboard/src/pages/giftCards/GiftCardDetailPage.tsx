@@ -486,7 +486,7 @@ function AdjustDialog({
             setAmountError(null);
           }}
           error={amountError ?? undefined}
-          hint={next !== null && next >= 0 ? fmt(t.newBalance, { amount: formatMoney(next, card.currency) }) : undefined}
+          note={next !== null && next >= 0 ? fmt(t.newBalance, { amount: formatMoney(next, card.currency) }) : undefined}
         />
         <Field label={t.adjustNote} hint={t.adjustNoteHint}>
           {(props) => <Textarea {...props} rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />}

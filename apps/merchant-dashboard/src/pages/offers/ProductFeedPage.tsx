@@ -221,7 +221,7 @@ export function ProductFeedPage() {
                 checked={draft.enabled}
                 onChange={(next) => set("enabled", next)}
                 label={t.enabled}
-                hint={state.itemCount > 0 ? fmt(t.count, { items: state.itemCount, products: state.productCount }) : t.countEmpty}
+                note={state.itemCount > 0 ? fmt(t.count, { items: state.itemCount, products: state.productCount }) : t.countEmpty}
                 disabled={busy}
               />
               <SettingsRow

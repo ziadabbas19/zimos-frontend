@@ -9,6 +9,7 @@ import {
   type ReviewKind,
 } from "@store-builder/api-client";
 import { Field } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { IconInfo, IconPlus, IconStar } from "@/components/icons";
 import { FilterChoice } from "@/components/list";
 import { Modal } from "@/components/Modal";
@@ -399,7 +400,7 @@ export function AddReviewDialog({
         </div>
 
         {source === "other" && (
-          <Field label={t.sourceName} required hint={fmt(t.sourceNameHint, { n: MAX_SOURCE_NAME })} error={errors.sourceName}>
+          <Field label={t.sourceName} required note={fmt(t.sourceNameHint, { n: MAX_SOURCE_NAME })} error={errors.sourceName}>
             {({ id, ...aria }) => (
               <Input
                 ref={hold("sourceName")}
@@ -615,18 +616,20 @@ export function AddReviewDialog({
         {/* Whether it shows is decided once, here; after that it is the list's approve and hide. */}
         {!editing && (
           <div>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink">
-              <input
-                type="checkbox"
-                role="switch"
-                className="size-5 shrink-0 cursor-pointer accent-primary"
-                checked={publish}
-                disabled={busy}
-                onChange={(event) => setPublish(event.target.checked)}
-              />
-              {t.publish}
-            </label>
-            <p className="text-xs leading-5 text-ink-soft">{t.publishHint}</p>
+            <div className="flex items-center gap-1.5">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className="size-5 shrink-0 cursor-pointer accent-primary"
+                  checked={publish}
+                  disabled={busy}
+                  onChange={(event) => setPublish(event.target.checked)}
+                />
+                {t.publish}
+              </label>
+              <HelpMark>{t.publishHint}</HelpMark>
+            </div>
           </div>
         )}
       </form>

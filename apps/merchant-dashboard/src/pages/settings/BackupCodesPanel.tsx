@@ -103,7 +103,7 @@ export function BackupCodesPanel({ status, onChanged }: { status: TwoFactorStatu
     <>
       <SettingsRow
         label={t.title}
-        hint={backupCodesCreatedAt ? fmt(t.left, { count: backupCodesLeft, date: formatDate(backupCodesCreatedAt) }) : t.none}
+        note={backupCodesCreatedAt ? fmt(t.left, { count: backupCodesLeft, date: formatDate(backupCodesCreatedAt) }) : t.none}
         error={backupCodesCreatedAt && backupCodesLeft <= 3 ? t.low : undefined}
         control={
           <Button variant="outline" className="min-h-11" disabled={busy} onClick={start}>
@@ -123,7 +123,7 @@ export function BackupCodesPanel({ status, onChanged }: { status: TwoFactorStatu
           {error && <Alert variant="danger">{error}</Alert>}
           <TextField
             label={t.password}
-            hint={t.passwordHint}
+            note={t.passwordHint}
             type="password"
             autoComplete="current-password"
             required

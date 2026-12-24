@@ -435,7 +435,7 @@ function DeliveryModal({ product, onClose }: { product: DigitalProduct | null; o
         {type === "file" && (
           <>
             {/* An empty library has nothing to choose: the upload is the way in, and what it brings is chosen at once. */}
-            <Field label={t.file} hint={library && files.length === 0 ? t.noFiles : undefined} error={tried && !fileId ? t.fileMissing : undefined} required>
+            <Field label={t.file} note={library && files.length === 0 ? t.noFiles : undefined} error={tried && !fileId ? t.fileMissing : undefined} required>
               {(props) => (
                 <div className="flex flex-wrap items-center gap-2">
                 {files.length > 0 && (
@@ -532,7 +532,7 @@ function CodesSection({ productId, text, onText }: { productId: string; text: st
         {list.data && <span className="text-xs text-ink-soft">{fmt(t.stock, { available: list.data.available, total: list.data.total })}</span>}
       </div>
       <form onSubmit={add} className="mt-2 space-y-2">
-        <Field label={t.addCodes} hint={t.codesHint} labelHidden>
+        <Field label={t.addCodes} note={t.codesHint} labelHidden>
           {(props) => <Textarea {...props} rows={3} dir="ltr" value={text} onChange={(e) => onText(e.target.value)} placeholder={"XXXX-1111\nXXXX-2222"} />}
         </Field>
         <Button type="submit" variant="outline" size="sm" disabled={busy || !text.trim()}>

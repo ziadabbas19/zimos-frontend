@@ -521,13 +521,15 @@ function NewKeyModal({ t, open, onClose, onCreated }: { t: T; open: boolean; onC
             </label>
           ))}
           {PUBLIC_API_ACK_ENABLED && (
-            <label className="flex cursor-pointer items-start gap-2 rounded-md border border-line p-3">
-              <input type="checkbox" className="mt-1" checked={pos} onChange={(e) => setPos(e.target.checked)} />
-              <span>
-                <span className="block text-sm font-medium text-ink">{t.posAccess}</span>
-                <span className="block text-xs text-ink-soft">{t.posAccessHint}</span>
-              </span>
-            </label>
+            <div className="flex items-center gap-1.5">
+              <label className="flex cursor-pointer items-start gap-2 rounded-md border border-line p-3">
+                <input type="checkbox" className="mt-1" checked={pos} onChange={(e) => setPos(e.target.checked)} />
+                <span>
+                  <span className="block text-sm font-medium text-ink">{t.posAccess}</span>
+                </span>
+              </label>
+              <HelpMark>{t.posAccessHint}</HelpMark>
+            </div>
           )}
         </fieldset>
         <ApiKeyAccessPicker value={access} onChange={setAccess} />
@@ -831,7 +833,7 @@ function NewEndpointModal({
       <form onSubmit={submit} className="space-y-4">
         <TextField
           label={t.url}
-          hint={t.urlHint}
+          note={t.urlHint}
           type="url"
           dir="ltr"
           placeholder="https://"

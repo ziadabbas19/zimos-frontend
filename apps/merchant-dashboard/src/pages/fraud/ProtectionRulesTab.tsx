@@ -168,7 +168,7 @@ export function ProtectionRulesTab() {
   // ---- What has no effect on this platform right now. ----
 
   const botOn = effectiveBotProtection(draft, capabilities);
-  const botHint = draft.botProtection === null ? `${t.botProtectionHint} ${botOn ? t.botDefaultOn : t.botDefaultOff}` : t.botProtectionHint;
+  const botDefault = draft.botProtection === null ? (botOn ? t.botDefaultOn : t.botDefaultOff) : undefined;
   const captchaNote = capabilities && !capabilities.captcha.provider ? t.deadCaptcha : undefined;
   const blockedCountriesNote = !capabilities
     ? undefined
@@ -339,7 +339,8 @@ export function ProtectionRulesTab() {
               disabled={disabled}
               onChange={(botProtection) => patch({ botProtection })}
               label={t.botProtection}
-              hint={botHint}
+              hint={t.botProtectionHint}
+              state={botDefault}
             />
             {botOn && (
               <SwitchRow

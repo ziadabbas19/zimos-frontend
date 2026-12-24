@@ -187,13 +187,18 @@ export function SwitchRow({
   return (
     <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-3">
       <span className="min-w-0 flex-1">
-        <span className={cn("block text-sm text-ink", strong && "font-semibold")}>{label}</span>
-        {hint && <span className="mt-0.5 block text-sm text-ink-soft">{hint}</span>}
+        <span className="flex items-center gap-1.5">
+          <span id={`${id}-label`} className={cn("text-sm text-ink", strong && "font-semibold")}>
+            {label}
+          </span>
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </span>
       </span>
       <input
         id={id}
         type="checkbox"
         role="switch"
+        aria-labelledby={`${id}-label`}
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         className={cn(

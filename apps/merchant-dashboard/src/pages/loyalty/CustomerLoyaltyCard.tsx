@@ -228,7 +228,7 @@ function AdjustPointsDialog({
           label={t.pointsLabel}
           required
           error={amountError ?? undefined}
-          hint={next !== null && next >= 0 ? fmt(t.newBalance, { balance: points(next) }) : undefined}
+          note={next !== null && next >= 0 ? fmt(t.newBalance, { balance: points(next) }) : undefined}
         >
           {(props) => (
             <Input

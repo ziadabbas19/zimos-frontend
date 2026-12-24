@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 import { IconCheck } from "@/components/icons";
 import { Input, Label, cn } from "@store-builder/ui";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { BRAND_COLOR_PRESETS, normalizeHex } from "@/lib/brandColors";
 
 const STRINGS = {
@@ -37,10 +38,13 @@ export function ColorField({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className={icon ? "inline-flex items-center gap-1.5" : undefined}>
-        {icon}
-        {label}
-      </Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id} className={icon ? "inline-flex items-center gap-1.5" : undefined}>
+          {icon}
+          {label}
+        </Label>
+        {hint && <HelpMark className="-my-1">{hint}</HelpMark>}
+      </div>
       <div className="flex items-center gap-2">
         <input
           id={id}
@@ -85,11 +89,7 @@ export function ColorField({
         })}
       </div>
 
-      {valid ? (
-        hint && <p className="text-xs text-ink-soft">{hint}</p>
-      ) : (
-        <p className="text-xs font-medium text-danger">{t.invalid}</p>
-      )}
+      {!valid && <p className="text-xs font-medium text-danger">{t.invalid}</p>}
     </div>
   );
 }

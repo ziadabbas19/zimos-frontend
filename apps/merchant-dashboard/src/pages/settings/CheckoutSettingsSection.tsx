@@ -215,21 +215,17 @@ function ModeField({
   onChange: (mode: CheckoutFieldMode) => void;
 }) {
   const labelId = useId();
-  const hintId = useId();
   return (
     <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
+      <div className="flex min-w-0 items-center gap-1.5">
         <p id={labelId} className="text-sm font-medium text-ink">
           {label}
         </p>
-        <p id={hintId} className="text-sm text-ink-soft">
-          {hint}
-        </p>
+        <HelpMark>{hint}</HelpMark>
       </div>
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        aria-describedby={hintId}
         className="flex shrink-0 flex-wrap gap-2"
       >
         {modes.map((mode) => {

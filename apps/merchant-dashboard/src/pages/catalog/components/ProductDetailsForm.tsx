@@ -307,7 +307,7 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
       <div className={cn("grid gap-4 sm:grid-cols-2", isCreate && "lg:grid-cols-1")}>
         <Field
           label={t.status}
-          hint={status === "active" ? t.status_activeHint : status === "draft" ? t.status_draftHint : undefined}
+          note={status === "active" ? t.status_activeHint : status === "draft" ? t.status_draftHint : undefined}
           error={fieldErrors.status}
         >
           {({ id, ...aria }) => (
@@ -345,7 +345,7 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
 
       <TextField
         label={t.tags}
-        hint={t.tagsHint}
+        note={t.tagsHint}
         value={tags}
         onChange={(e) => setTags(e.target.value)}
         error={fieldErrors.tags}
@@ -465,7 +465,6 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
                   value={sku}
                   onChange={(e) => setSku(e.target.value)}
                   error={fieldErrors.sku}
-                  hint={t.skuHint}
                   placeholder={t.skuPlaceholder}
                 />
                 <TextField

@@ -215,20 +215,22 @@ export function CatalogSettingsSection() {
       <div className="mt-4 space-y-5">
         {!editable && <Alert>{t.readOnly}</Alert>}
 
-        <label htmlFor={sidebarId} className="flex min-h-11 cursor-pointer items-start gap-3">
-          <input
-            id={sidebarId}
-            type="checkbox"
-            className="mt-1 size-4 shrink-0 accent-primary"
-            checked={sidebar}
-            disabled={!editable || saving}
-            onChange={(e) => setSidebar(e.target.checked)}
-          />
-          <span>
-            <span className="block text-sm font-medium text-ink">{t.sidebar}</span>
-            <span className="block text-sm text-ink-soft">{t.sidebarHint}</span>
-          </span>
-        </label>
+        <div className="flex items-center gap-1.5">
+          <label htmlFor={sidebarId} className="flex min-h-11 cursor-pointer items-start gap-3">
+            <input
+              id={sidebarId}
+              type="checkbox"
+              className="mt-1 size-4 shrink-0 accent-primary"
+              checked={sidebar}
+              disabled={!editable || saving}
+              onChange={(e) => setSidebar(e.target.checked)}
+            />
+            <span>
+              <span className="block text-sm font-medium text-ink">{t.sidebar}</span>
+            </span>
+          </label>
+          <HelpMark>{t.sidebarHint}</HelpMark>
+        </div>
 
         <div className="space-y-1.5">
           <label htmlFor={sortId} className="text-sm font-medium text-ink">

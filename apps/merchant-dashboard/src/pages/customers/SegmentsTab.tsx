@@ -498,8 +498,8 @@ function SegmentEditor({
               </Select>
             )}
           </Field>
-          <TextField label={t.includeTags} hint={t.tagsHint} value={form.includeTags} onChange={(e) => set("includeTags", e.target.value)} />
-          <TextField label={t.excludeTags} hint={t.tagsHint} value={form.excludeTags} onChange={(e) => set("excludeTags", e.target.value)} />
+          <TextField label={t.includeTags} note={t.tagsHint} value={form.includeTags} onChange={(e) => set("includeTags", e.target.value)} />
+          <TextField label={t.excludeTags} note={t.tagsHint} value={form.excludeTags} onChange={(e) => set("excludeTags", e.target.value)} />
           {number("minOrders", t.minOrders)}
           {number("maxOrders", t.maxOrders)}
           <TextField label={fmt(t.minSpent, { currency })} inputMode="decimal" dir="ltr" value={form.minSpent} onChange={(e) => set("minSpent", e.target.value)} />
@@ -511,12 +511,12 @@ function SegmentEditor({
           <TextField
             className="sm:col-span-2"
             label={t.governorates}
-            hint={t.governoratesHint}
+            note={t.governoratesHint}
             value={form.governorates}
             onChange={(e) => set("governorates", e.target.value)}
           />
           {products.length > 0 && (
-            <Field className="sm:col-span-2" label={t.products} hint={t.productsHint}>
+            <Field className="sm:col-span-2" label={t.products} note={t.productsHint}>
               {(props) => (
                 <select
                   {...props}

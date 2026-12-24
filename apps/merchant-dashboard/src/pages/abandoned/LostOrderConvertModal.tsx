@@ -189,7 +189,7 @@ export function LostOrderConvertModal({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               error={need(phone)}
-              hint={isMasked(phone) ? t.phoneHidden : undefined}
+              note={isMasked(phone) ? t.phoneHidden : undefined}
             />
             {isMasked(phone) && (
               <button
