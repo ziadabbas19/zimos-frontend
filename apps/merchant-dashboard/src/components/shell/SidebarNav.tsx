@@ -145,9 +145,10 @@ const FOOT_GROUP = "config";
  * Screens of one kind are one row here and tabs over the page (SectionTabs),
  * so the list stays short enough to be read, not searched. Folded to a rail
  * (`data-rail` on the menu, DashboardLayout) the same markup shows icons only.
- * `shortcuts` is the pinned group (SidebarShortcuts), passed in by the layout.
+ * `shortcuts` is the pinned group (SidebarShortcuts) and `fold` the arrow across
+ * from the logo (SidebarFold), both passed in by the layout.
  */
-export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
+export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: ReactNode }) {
   const { currentWorkspace } = useWorkspace();
   const location = useLocation();
   const t = useT(STRINGS);
@@ -184,7 +185,7 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
 
   return (
     <>
-      <div className="shrink-0 px-2.5 pt-3">
+      <div className="flex shrink-0 items-center justify-between gap-2 px-2.5 pt-3 group-data-rail/menu:flex-col group-data-rail/menu:gap-1.5">
         <ViewLink
           to="/"
           className="flex h-10 items-center rounded-xl px-3 transition-opacity group-data-rail/menu:justify-center group-data-rail/menu:px-0 hover:opacity-80 motion-reduce:transition-none"
@@ -197,6 +198,7 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
             <ZimosMark size={28} />
           </span>
         </ViewLink>
+        {fold}
       </div>
 
       <nav aria-label={t.navLabel} className="mt-1 flex min-h-0 flex-1 flex-col">
