@@ -326,7 +326,8 @@ export function FunnelsPage() {
         // A phone keeps the first screen for the funnels: the sentence is for wider screens.
         description={phone ? undefined : t.description}
         actions={analyticsAllowed && !nothingYet ? <RangeSwitch value={range} onChange={setRange} /> : undefined}
-        primaryAction={newFunnel}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={nothingYet ? undefined : newFunnel}
       />
 
       <DataState

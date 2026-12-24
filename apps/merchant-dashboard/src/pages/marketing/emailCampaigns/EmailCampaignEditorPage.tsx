@@ -388,6 +388,7 @@ function CampaignEditor({ initial, overview, onSaved }: { initial: EmailCampaign
                   </Button>
                 </div>
               </div>
+              {(previewBlocks(form).length === 0 || !form.subject.trim()) && <p className="mt-2 text-xs text-ink-soft">{t.testNeeds}</p>}
             </Section>
           </div>
         </div>
@@ -428,6 +429,12 @@ function CampaignEditor({ initial, overview, onSaved }: { initial: EmailCampaign
             )}
             {!short && needed !== null && remaining !== null && <p className="mt-3 text-xs text-ink-soft">{fmt(t.quotaAfter, { needed: formatCount(needed), remaining: formatCount(remaining) })}</p>}
 
+            {needed === 0 && !audience.loading && (
+              <Alert variant="danger" className="mt-4" role="status">
+                {t.nobody}
+              </Alert>
+            )}
+
             <div className="mt-5 flex flex-wrap gap-2">
               <Button className="min-h-11" disabled={busy !== null || blocked || needed === 0 || !overview.provider.ready} onClick={() => setConfirm("send")}>
                 {t.sendNow}
@@ -459,7 +466,7 @@ function CampaignEditor({ initial, overview, onSaved }: { initial: EmailCampaign
                 <Button
                   variant="outline"
                   className="min-h-11"
-                  disabled={busy !== null || blocked || !scheduleAt}
+                  disabled={busy !== null || blocked || needed === 0 || !scheduleAt}
                   onClick={() =>
                     void run("schedule", async () => {
                       const saved = await save({ forSending: true });

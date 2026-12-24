@@ -155,24 +155,25 @@ export function emptyStep(type: AutomationStepType): AutomationStep {
   }
 }
 
-/** Why a step cannot be saved yet, or null. Mirrors the backend's rules. */
-export function stepProblem(step: AutomationStep): boolean {
+/** The step's boxes that keep it from being saved, by name. Mirrors the backend's rules. */
+export function stepProblems(step: AutomationStep): string[] {
+  const bad = (checks: Record<string, boolean>) => Object.keys(checks).filter((field) => checks[field]);
   switch (step.type) {
     case "wait":
-      return !Number.isInteger(step.amount) || step.amount < 1 || step.amount > 720;
+      return bad({ amount: !Number.isInteger(step.amount) || step.amount < 1 || step.amount > 720 });
     case "whatsapp_template":
-      return !/^[a-z0-9_]{1,512}$/.test(step.template) || !/^[a-z]{2,3}(_[A-Z]{2})?$/.test(step.language);
+      return bad({ template: !/^[a-z0-9_]{1,512}$/.test(step.template), language: !/^[a-z]{2,3}(_[A-Z]{2})?$/.test(step.language) });
     case "sms":
-      return step.body.trim() === "";
+      return bad({ body: step.body.trim() === "" });
     case "email":
-      return step.subject.trim() === "" || step.body.trim() === "";
+      return bad({ subject: step.subject.trim() === "", body: step.body.trim() === "" });
     case "webhook":
-      return !/^https?:\/\/\S+$/.test(step.url.trim());
+      return bad({ url: !/^https?:\/\/\S+$/.test(step.url.trim()) });
     case "add_tag":
-      return step.tag.trim() === "";
+      return bad({ tag: step.tag.trim() === "" });
     case "notify_team":
-      return step.message.trim() === "";
+      return bad({ message: step.message.trim() === "" });
     default:
-      return false;
+      return [];
   }
 }

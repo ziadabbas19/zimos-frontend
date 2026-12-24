@@ -38,11 +38,23 @@ describe("the protection page", () => {
     serve();
     const { user } = renderWithProviders(<FraudPage />, { route: "/fraud", workspace: owner });
 
-    expect(await screen.findByRole("heading", { name: "Protection" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Fraud protection" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /^Flagged/ }));
     expect(currentPath()).toBe("/fraud?tab=flagged");
     await user.click(screen.getByRole("button", { name: /^Rules/ }));
     expect(currentPath()).toBe("/fraud");
+  });
+
+  it("blocks the kind being looked at, without asking for it again", async () => {
+    const counts = { phone: 0, ip: 0, email: 2, device: 0, name_address: 0 };
+    api.request.mockImplementation(async (path: string) =>
+      path.startsWith("/workspaces/ws_1/fraud/blocklist") ? { entries: [], nextCursor: null, counts } : new Promise(() => undefined)
+    );
+    const { user } = renderWithProviders(<FraudPage />, { route: "/fraud", workspace: owner });
+    await user.click(await screen.findByRole("button", { name: "Blocked" }));
+    await user.click(await screen.findByRole("button", { name: /^Email/ }));
+    await user.click((await screen.findAllByRole("button", { name: "Add" }))[0]);
+    expect(await screen.findByLabelText("What to block")).toHaveValue("email");
   });
 
   it("saves the whole rule set from one bar once a rule changes", async () => {
@@ -50,7 +62,7 @@ describe("the protection page", () => {
     const { user } = renderWithProviders(<FraudPage />, { route: "/fraud", workspace: owner });
 
     expect(screen.queryByRole("button", { name: "Save rules" })).not.toBeInTheDocument();
-    await screen.findByRole("heading", { name: "Protection" });
+    await screen.findByRole("heading", { name: "Fraud protection" });
     // The rules are folded into sections: open them all, then change one.
     for (const fold of Array.from(document.querySelectorAll<HTMLButtonElement>('button[aria-expanded="false"]'))) await user.click(fold);
     await user.click(await screen.findByRole("switch", { name: /Only accept real mobile numbers/ }));
@@ -80,7 +92,7 @@ describe("the protection page", () => {
       return new Promise(() => undefined);
     });
     const { user } = renderWithProviders(<FraudPage />, { route: "/fraud", workspace: owner });
-    await screen.findByRole("heading", { name: "Protection" });
+    await screen.findByRole("heading", { name: "Fraud protection" });
     for (const fold of Array.from(document.querySelectorAll<HTMLButtonElement>('button[aria-expanded="false"]'))) await user.click(fold);
 
     // No IP lookup: the VPN rule says so and cannot be switched on; the delivery rate likewise.

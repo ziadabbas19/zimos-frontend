@@ -88,6 +88,7 @@ const STRINGS = {
     cancel: "Cancel",
     add: "Add review",
     adding: "Adding…",
+    addAnother: "Add, then another",
     added: "Review added.",
     save: "Save changes",
     saving: "Saving…",
@@ -139,6 +140,7 @@ const STRINGS = {
     cancel: "إلغاء",
     add: "إضافة التقييم",
     adding: "جارٍ الإضافة…",
+    addAnother: "إضافة ثم تقييم آخر",
     added: "تمت إضافة التقييم.",
     save: "حفظ التغييرات",
     saving: "جارٍ الحفظ…",
@@ -196,7 +198,8 @@ export function AddReviewDialog({
   /** The review being edited (one the merchant added); absent for a new one. */
   review?: Review | null;
   onClose: () => void;
-  onSaved: (review: Review) => void;
+  /** `another`: the form stays open for the next one. */
+  onSaved: (review: Review, another?: boolean) => void;
 }) {
   const t = useT(STRINGS);
   const words = useT(REVIEW_WORDS);
@@ -261,8 +264,7 @@ export function AddReviewDialog({
 
   const today = latestWrittenOn();
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function submit(another = false) {
     if (busy) return;
     const cleanLink = readLink(link);
     const found: Errors = {};
@@ -316,7 +318,17 @@ export function AddReviewDialog({
         ? await reviewsUpdateContent(apiClient, workspaceId, editing.id, content)
         : await catalogCreateManualReview<Review>(apiClient, workspaceId, { ...content, status: publish ? "approved" : "pending" });
       toast.success(editing ? t.saved : t.added);
-      onSaved(saved);
+      onSaved(saved, another);
+      if (!another) return;
+      // Ten reviews copied from one page share where they were written and what they are about.
+      setLink("");
+      setAuthorName("");
+      setRating(MAX_RATING);
+      setComment("");
+      setWrittenOn("");
+      setPhotos([]);
+      setBusy(false);
+      fields.current.name?.focus();
     } catch (err) {
       setFormError(errorMessage(err));
       setBusy(false);
@@ -338,13 +350,21 @@ export function AddReviewDialog({
           <Button type="button" variant="outline" className="rounded-full px-5" disabled={busy} onClick={onClose}>
             {t.cancel}
           </Button>
+          {!editing && (
+            <Button type="button" variant="outline" className="rounded-full px-5" disabled={busy} onClick={() => void submit(true)}>
+              {t.addAnother}
+            </Button>
+          )}
           <Button type="submit" form={FORM_ID} className="rounded-full px-5" disabled={busy}>
             {editing ? (busy ? t.saving : t.save) : busy ? t.adding : t.add}
           </Button>
         </>
       }
     >
-      <form id={FORM_ID} noValidate className="space-y-4" onSubmit={(event) => void submit(event)}>
+      <form id={FORM_ID} noValidate className="space-y-4" onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          void submit();
+        }}>
         {formError && <Alert variant="danger">{formError}</Alert>}
 
         {!editing && (

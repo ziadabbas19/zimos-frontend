@@ -181,10 +181,13 @@ function CampaignList({ tabs }: { tabs: React.ReactNode }) {
     </Button>
   );
 
+  // The empty page offers it itself: one button, not the same one twice.
+  const nothingYet = !loading && !error && tab === "all" && rows.length === 0;
+
   return (
     <div className="min-w-0">
-      <PageHeader title={t.title} description={t.description} primaryAction={create} />
-      <PageActionBar>{create}</PageActionBar>
+      <PageHeader title={t.title} description={t.description} primaryAction={nothingYet ? undefined : create} />
+      {!nothingYet && <PageActionBar>{create}</PageActionBar>}
       {tabs}
 
       {overview.data && <QuotaMeter overview={overview.data} className="mb-5" />}

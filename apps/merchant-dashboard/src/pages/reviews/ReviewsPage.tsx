@@ -432,7 +432,8 @@ function ReviewsScreen() {
         // A phone keeps the first screen for the list: the sentence is for wider screens.
         description={phone ? undefined : t.description}
         actions={<ItemMenu items={tools} label={t.tools} />}
-        primaryAction={addButton}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={list.data && reviews.length === 0 && !narrowed ? undefined : addButton}
       />
 
       <div className="flex flex-col gap-3">
@@ -512,11 +513,13 @@ function ReviewsScreen() {
         open={form.open}
         review={form.review}
         onClose={() => setForm((current) => ({ ...current, open: false }))}
-        onSaved={(saved) => {
+        onSaved={(saved, another) => {
           const edited = form.review;
-          setForm((current) => ({ ...current, open: false }));
-          if (edited) applyEdit(edited.id, saved);
-          else void list.refresh({ silent: true });
+          if (!another) setForm((current) => ({ ...current, open: false }));
+          if (edited) return applyEdit(edited.id, saved);
+          // The page opens on what waits; a review added as published would not be on it.
+          if (tab !== "all" && saved.status !== tab) selectTab(saved.status);
+          void list.refresh({ silent: true });
         }}
       />
 

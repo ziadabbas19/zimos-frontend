@@ -221,7 +221,8 @@ export function DiscountsPage() {
         description={t.emptyHint}
         action={
           <Button className="min-h-11 rounded-full px-5" onClick={() => setFormTarget("new")}>
-            {t.createFirst}
+            <IconPlus className="size-4" aria-hidden />
+            {t.create}
           </Button>
         }
       />
@@ -294,7 +295,7 @@ export function DiscountsPage() {
   const withTools = list.loading || discounts.length > 0;
 
   return (
-    <OffersHub tab="discounts" actions={<BulkCodesButton onGenerated={() => void reload()} />} primaryAction={createButton}>
+    <OffersHub tab="discounts" actions={<BulkCodesButton onGenerated={() => void reload()} />} primaryAction={list.data && discounts.length === 0 ? undefined : createButton}>
       <div className="flex flex-col gap-3">
         {withTools && (
           <ChipRow items={chipItems} value={status} onChange={(next) => setParam("status", next === "all" ? null : next)} label={t.statusLabel} countsLoading={list.loading} />

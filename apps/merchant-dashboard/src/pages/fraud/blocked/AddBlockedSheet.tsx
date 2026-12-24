@@ -25,7 +25,20 @@ import { BLOCKED_STRINGS, isolate } from "./blockedText";
  * the same pane, and it asks before a half-typed entry is thrown away by a
  * stray tap outside.
  */
-export function AddBlockedSheet({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded: () => void }) {
+export function AddBlockedSheet({
+  open,
+  startType = "phone",
+  startScope = "orders",
+  onClose,
+  onAdded,
+}: {
+  open: boolean;
+  /** The kind and the scope the list is filtered to: what is being looked at is what gets added. */
+  startType?: BlockedEntryType;
+  startScope?: BlockedEntryScope;
+  onClose: () => void;
+  onAdded: (type: BlockedEntryType) => void;
+}) {
   const t = useT(BLOCKED_STRINGS);
   const workspaceId = useWorkspaceId();
   const toast = useToast();
@@ -43,14 +56,16 @@ export function AddBlockedSheet({ open, onClose, onAdded }: { open: boolean; onC
 
   useEffect(() => {
     if (!open) return;
-    setType("phone");
+    setType(startType);
     setValue("");
     setName("");
     setAddress("");
-    setScopes(["orders"]);
+    setScopes([startScope]);
     setReason("");
     setProblems({});
     setError(null);
+    // Read when the sheet opens; a filter cannot change under it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   function toggleScope(key: BlockedEntryScope) {
@@ -78,7 +93,7 @@ export function AddBlockedSheet({ open, onClose, onAdded }: { open: boolean; onC
         ...(reason.trim().length >= 2 ? { reason: reason.trim() } : {}),
       });
       toast.success(fmt(t.added, { value: isolate(entry.label) }));
-      onAdded();
+      onAdded(type);
     } catch (err) {
       const field = apiFieldProblems(err)[0]?.field;
       if (field === "value") setProblems({ value: t[`valueInvalid_${type}`] });

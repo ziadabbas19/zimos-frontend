@@ -124,6 +124,8 @@ describe("AutomationsPage", () => {
     api.getWhatsappIntegration.mockResolvedValue(fake({ connected: true, status: "connected" }));
     serve({
       ...lists([], [], []),
+      // No template synced from Meta yet: its name is typed.
+      "GET /workspaces/ws_1/whatsapp/templates": { templates: [], syncedAt: null },
       "POST /workspaces/ws_1/automations": { rule: { ...rule, id: "rule_2", name: "Confirmed thanks", trigger: "order.confirmed" } },
     });
 
@@ -134,7 +136,7 @@ describe("AutomationsPage", () => {
     await user.click(screen.getAllByRole("button", { name: /New automation/ })[0]);
     await user.type(await screen.findByLabelText(/^Name/), "Confirmed thanks");
     await user.selectOptions(screen.getByLabelText("When this happens"), "order.confirmed");
-    await user.type(screen.getByLabelText("Template name"), "order_confirmed");
+    await user.type(await screen.findByLabelText("Template name"), "order_confirmed");
     // A new WhatsApp step starts with no variables.
     await user.click(screen.getByRole("button", { name: "Add variable" }));
     await user.click(screen.getByRole("textbox", { name: "Variable 1" }));

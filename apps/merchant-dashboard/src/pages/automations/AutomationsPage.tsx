@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconButton } from "@/components/IconButton";
-import { IconChecklist, IconDelete, IconEdit, IconPlus, IconRobot, IconWhatsApp } from "@/components/icons";
+import { IconChecklist, IconDelete, IconEdit, IconMessage, IconPlus, IconRobot, IconWhatsApp } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import {
   automationFlowsDelete,
@@ -323,7 +323,7 @@ export function AutomationsPage() {
                           </div>
                           <div className="-my-1 flex shrink-0 items-center gap-1">
                             {messages && messages.whatsappTemplates.length > 0 && (
-                              <IconButton icon={IconWhatsApp} label={t.viewMessages} onClick={() => setMessagesOf(messages)} />
+                              <IconButton icon={IconMessage} label={t.viewMessages} onClick={() => setMessagesOf(messages)} />
                             )}
                             <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(rule)} />
                             <IconButton icon={IconDelete} label={`${t.delete} ${rule.name}`} title={t.delete} onClick={() => setToDelete(rule)} />
@@ -386,7 +386,7 @@ export function AutomationsPage() {
                     </div>
                     <div className="ms-13 flex shrink-0 items-center gap-1.5 sm:ms-0">
                       {template.whatsappTemplates.length > 0 && (
-                        <IconButton icon={IconWhatsApp} label={t.viewMessages} onClick={() => setMessagesOf(template)} />
+                        <IconButton icon={IconMessage} label={t.viewMessages} onClick={() => setMessagesOf(template)} />
                       )}
                       {template.planLocked ? (
                         // The plan gate (WHATSAPP_REQUIRE_PLAN_FEATURE): switching it on would be refused.

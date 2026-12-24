@@ -253,11 +253,11 @@ describe("MarketingPage", () => {
       )
     ).toBeInTheDocument();
 
-    // Where the ad runs fills the source and the medium; "Other" opens both fields.
+    // Where the ad runs fills the source and the medium; "Other" opens both fields, empty.
     await user.click(screen.getByRole("button", { name: /Google/ }));
     expect(screen.getByText("http://localhost:3000/store/nile-store?utm_source=google&utm_medium=cpc&utm_campaign=eid")).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "Source (utm_source)" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Other" }));
-    expect(screen.getByRole("textbox", { name: "Source (utm_source)" })).toHaveValue("google");
+    expect(screen.getByRole("textbox", { name: "Source (utm_source)" })).toHaveValue("");
   });
 });

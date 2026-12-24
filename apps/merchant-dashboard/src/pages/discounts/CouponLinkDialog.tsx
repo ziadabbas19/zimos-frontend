@@ -24,6 +24,8 @@ const STRINGS = {
     funnels: "A funnel",
     onlyProducts: "This coupon only applies to some products, so the link opens one of them.",
     onlyFunnels: "This coupon only applies in some funnels, so the link opens one of them.",
+    nowhereFunnel: "None of this coupon's funnels is published, so there is no link yet. Publish one first.",
+    nowhereProduct: "None of this coupon's products is in your store any more, so there is no link to open.",
     link: "Link",
     copy: "Copy link",
     copied: "Link copied.",
@@ -41,6 +43,8 @@ const STRINGS = {
     funnels: "مسار بيع",
     onlyProducts: "هذا الكود يُطبَّق على منتجات محددة فقط، لذلك يفتح الرابط أحدها.",
     onlyFunnels: "هذا الكود يعمل في مسارات بيع محددة فقط، لذلك يفتح الرابط أحدها.",
+    nowhereFunnel: "لا يوجد مسار بيع منشور من مسارات هذا الكود، فلا رابط له بعد. انشر واحدًا أولًا.",
+    nowhereProduct: "لم يعد أي من منتجات هذا الكود في متجرك، فلا يوجد رابط يُفتح.",
     link: "الرابط",
     copy: "نسخ الرابط",
     copied: "تم نسخ الرابط.",
@@ -164,22 +168,36 @@ export function CouponLinkDialog({
         <Alert variant="danger">{t.noAddress}</Alert>
       ) : (
         <div className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="coupon-link-target">{t.opensOn}</Label>
-            <Select
-              id="coupon-link-target"
-              value={current?.value ?? ""}
-              disabled={loading || destinations.length === 0}
-              onChange={(e) => setPicked(e.target.value)}
-              className="h-11"
-            >
-              {group("home", t.home)}
-              {group("products", t.products)}
-              {group("funnels", t.funnels)}
-            </Select>
-            {onlyProducts && <p className="text-xs text-ink-soft">{t.onlyProducts}</p>}
-            {onlyFunnels && <p className="text-xs text-ink-soft">{t.onlyFunnels}</p>}
-          </div>
+          {!loading && destinations.length === 0 ? (
+            <Alert variant="danger">{onlyFunnels ? t.nowhereFunnel : t.nowhereProduct}</Alert>
+          ) : (
+            <div className="space-y-1.5">
+              {destinations.length === 1 ? (
+                // One place it can open is told, not asked.
+                <>
+                  <p className="text-sm font-medium text-ink">{t.opensOn}</p>
+                  <p className="text-sm text-ink">{destinations[0].label}</p>
+                </>
+              ) : (
+                <>
+                <Label htmlFor="coupon-link-target">{t.opensOn}</Label>
+                <Select
+                  id="coupon-link-target"
+                  value={current?.value ?? ""}
+                  disabled={loading}
+                  onChange={(e) => setPicked(e.target.value)}
+                  className="h-11"
+                >
+                  {group("home", t.home)}
+                  {group("products", t.products)}
+                  {group("funnels", t.funnels)}
+                </Select>
+                </>
+              )}
+              {onlyProducts && <p className="text-xs text-ink-soft">{t.onlyProducts}</p>}
+              {onlyFunnels && <p className="text-xs text-ink-soft">{t.onlyFunnels}</p>}
+            </div>
+          )}
           {current && (
             <div className="space-y-1.5">
               <Label htmlFor="coupon-link-url">{t.link}</Label>
