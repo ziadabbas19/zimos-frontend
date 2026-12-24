@@ -152,7 +152,7 @@ export function Segmented<T extends string>({
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
               "relative z-[1] inline-flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[0.5625rem] text-sm font-medium whitespace-nowrap select-none",
-              size === "sm" ? "px-3.5" : "px-4",
+              size === "sm" ? "px-3.5 max-sm:px-2" : "px-4 max-sm:px-2",
               "transition-[color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
               // The whole height of the track is the target, not only the thumb inside its padding.
               "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",

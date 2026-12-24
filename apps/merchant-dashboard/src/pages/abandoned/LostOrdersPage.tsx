@@ -281,12 +281,9 @@ export function LostOrdersPage() {
         title={t.emptyTitle}
         description={t.emptyDescription}
         action={
-          <ViewLink
-            to="/orders"
-            className="inline-flex items-center rounded-full px-5 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            {t.emptyAction}
-          </ViewLink>
+          <Button asChild variant="outline" className="rounded-full px-5">
+            <ViewLink to="/orders">{t.emptyAction}</ViewLink>
+          </Button>
         }
       />
     );

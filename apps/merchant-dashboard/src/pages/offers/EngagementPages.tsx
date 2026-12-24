@@ -607,7 +607,7 @@ export function ReferralLinksPage() {
       </SettingsGroup>
 
       <section aria-labelledby="ref-results-title" className="space-y-2">
-        <h2 id="ref-results-title" className="px-4 text-[13px] leading-5 font-semibold text-ink-soft">
+        <h2 id="ref-results-title" className="text-base font-semibold text-ink">
           {fmt(t.rfResults, { days: REFERRAL_DAYS })}
         </h2>
         <DataState loading={results.loading} error={results.error} onRetry={() => results.refresh()} skeleton={<ListSkeleton rows={3} />}>
