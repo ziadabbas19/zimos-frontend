@@ -21,8 +21,8 @@ function sources(dir = SRC): string[] {
 
 describe("one source", () => {
   it("draws every icon from components/icons", () => {
-    // brandIcons is the icon file's own helper.
-    const allowed = new Set(["components/icons.ts", "components/brandIcons.tsx"]);
+    // brandIcons and glyphs are the icon file's own helpers.
+    const allowed = new Set(["components/icons.ts", "components/brandIcons.tsx", "components/glyphs.ts"]);
     const strays = sources().filter((file) => !allowed.has(file) && /from "lucide-react"/.test(readFileSync(join(SRC, file), "utf8")));
     expect(strays).toEqual([]);
   });

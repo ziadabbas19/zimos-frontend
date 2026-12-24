@@ -39,6 +39,7 @@ import {
 import { CONNECT_ASSISTANT_PATH } from "@/lib/pendingAssistant";
 import { REWARDS_HOME } from "@/pages/loyalty/RewardsTabs";
 import { ConfirmEmailDialogHost, GoLiveDialogHost } from "@/components/HeldDialogs";
+import { ICON_STROKE, IconLook } from "@/components/icons";
 
 // Every page is code-split: the first load brings the frame and the page
 // asked for, nothing else. The pages that used to come with the main bundle
@@ -183,183 +184,186 @@ const MediaLibraryPage = lazy(() =>
 
 export default function App() {
   return (
-    <BrowserRouter>
-      {/* Tells a running view transition that the next page is in the DOM (lib/viewTransition.ts). */}
-      <RouteCommitSignal />
-      {/* The sign-in screens open in the theme chosen on the marketing site (lib/siteTheme.ts). */}
-      <SiteTheme />
-      <LocaleProvider>
-        <AuthProvider>
-          {/* The signed-in account's look, followed from one device to another (lib/appearanceSync). */}
-          <AppearanceSync />
-          <WorkspaceProvider>
-            <ToastProvider>
-              {/* Asks before a link, a reload or a closed tab drops unsaved changes (lib/useUnsavedGuard). */}
-              <UnsavedGuardProvider>
-              <Routes>
-                <Route path="/login" element={<LazyRoute screen><LoginPage /></LazyRoute>} />
-                <Route path="/register" element={<LazyRoute screen><RegisterPage /></LazyRoute>} />
-                <Route path="/auth/callback" element={<LazyRoute screen><AuthCallbackPage /></LazyRoute>} />
-                <Route path="/forgot-password" element={<LazyRoute screen><ForgotPasswordPage /></LazyRoute>} />
-                <Route path="/reset-password" element={<LazyRoute screen><ResetPasswordPage /></LazyRoute>} />
-                <Route path="/verify-email" element={<LazyRoute screen><VerifyEmailPage /></LazyRoute>} />
-                {/* The link in a team invite email; read signed out, accepted signed in. */}
-                <Route path="/invites" element={<LazyRoute screen><InviteAcceptPage /></LazyRoute>} />
+    // Every icon's line weight, from one place (components/icons).
+    <IconLook strokeWidth={ICON_STROKE}>
+      <BrowserRouter>
+        {/* Tells a running view transition that the next page is in the DOM (lib/viewTransition.ts). */}
+        <RouteCommitSignal />
+        {/* The sign-in screens open in the theme chosen on the marketing site (lib/siteTheme.ts). */}
+        <SiteTheme />
+        <LocaleProvider>
+          <AuthProvider>
+            {/* The signed-in account's look, followed from one device to another (lib/appearanceSync). */}
+            <AppearanceSync />
+            <WorkspaceProvider>
+              <ToastProvider>
+                {/* Asks before a link, a reload or a closed tab drops unsaved changes (lib/useUnsavedGuard). */}
+                <UnsavedGuardProvider>
+                <Routes>
+                  <Route path="/login" element={<LazyRoute screen><LoginPage /></LazyRoute>} />
+                  <Route path="/register" element={<LazyRoute screen><RegisterPage /></LazyRoute>} />
+                  <Route path="/auth/callback" element={<LazyRoute screen><AuthCallbackPage /></LazyRoute>} />
+                  <Route path="/forgot-password" element={<LazyRoute screen><ForgotPasswordPage /></LazyRoute>} />
+                  <Route path="/reset-password" element={<LazyRoute screen><ResetPasswordPage /></LazyRoute>} />
+                  <Route path="/verify-email" element={<LazyRoute screen><VerifyEmailPage /></LazyRoute>} />
+                  {/* The link in a team invite email; read signed out, accepted signed in. */}
+                  <Route path="/invites" element={<LazyRoute screen><InviteAcceptPage /></LazyRoute>} />
 
-                {/* Where Claude or ChatGPT sends the merchant to be let into a store. */}
-                {MCP_ENABLED && (
-                  <Route element={<KeepAssistantLink />}>
-                    <Route element={<ProtectedRoute />}>
-                      <Route path={CONNECT_ASSISTANT_PATH} element={<LazyRoute screen><ConnectAssistantPage /></LazyRoute>} />
+                  {/* Where Claude or ChatGPT sends the merchant to be let into a store. */}
+                  {MCP_ENABLED && (
+                    <Route element={<KeepAssistantLink />}>
+                      <Route element={<ProtectedRoute />}>
+                        <Route path={CONNECT_ASSISTANT_PATH} element={<LazyRoute screen><ConnectAssistantPage /></LazyRoute>} />
+                      </Route>
+                    </Route>
+                  )}
+
+                  <Route element={<ProtectedRoute />}>
+                    <Route path="/choose-username" element={<LazyRoute screen><ChooseUsernamePage /></LazyRoute>} />
+                    <Route path="/choose-plan" element={<LazyRoute screen><ChoosePlanPage /></LazyRoute>} />
+                    <Route path="/workspaces" element={<LazyRoute screen><WorkspacePickerPage /></LazyRoute>} />
+
+                    <Route element={<RequireWorkspace />}>
+                      <Route element={<LazyRoute screen><DashboardLayout /></LazyRoute>}>
+                        <Route path="/" element={<LazyRoute><DashboardHomePage /></LazyRoute>} />
+
+                        <Route path="/orders" element={<LazyRoute><OrdersListPage /></LazyRoute>} />
+                        <Route path="/orders/new" element={<LazyRoute><ManualOrderPage /></LazyRoute>} />
+                        <Route path="/orders/board" element={<LazyRoute><OrderBoardPage /></LazyRoute>} />
+                        <Route path="/orders/shipment-batches/:batchId" element={<LazyRoute><ShipmentBatchPage /></LazyRoute>} />
+                        <Route path="/exports/:exportId" element={<LazyRoute><ExportFilePage /></LazyRoute>} />
+                        <Route path="/orders/:orderId" element={<LazyRoute><OrderDetailPage /></LazyRoute>} />
+
+                        <Route path="/confirmation-queue" element={<LazyRoute><ConfirmationQueuePage /></LazyRoute>} />
+                        <Route path="/fraud" element={<LazyRoute><FraudPage /></LazyRoute>} />
+                        <Route path="/returns" element={<LazyRoute><ReturnsPage /></LazyRoute>} />
+                        {/* The till only while the feature is switched on (lib/features). */}
+                        <Route path="/pos" element={POS_ENABLED ? <LazyRoute><PosPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        {/* Chargebacks only while the feature is switched on (lib/features). */}
+                        <Route path="/disputes" element={PAYMENT_DISPUTES_ENABLED ? <LazyRoute><DisputesPage /></LazyRoute> : <Navigate to="/orders" replace />} />
+                        <Route path="/abandoned-carts" element={<LazyRoute><LostOrdersPage /></LazyRoute>} />
+
+                        <Route path="/catalog" element={<LazyRoute><CatalogProductsPage /></LazyRoute>} />
+                        <Route path="/catalog/collections" element={<LazyRoute><CollectionsPage /></LazyRoute>} />
+                        <Route path="/catalog/new" element={<LazyRoute><ProductEditPage /></LazyRoute>} />
+                        <Route path="/catalog/:productId" element={<LazyRoute><ProductEditPage /></LazyRoute>} />
+
+                        <Route path="/reviews" element={<LazyRoute><ReviewsPage /></LazyRoute>} />
+                        {/* Size charts, shoppers' questions and the specifications list (lib/features): off, these addresses go home. */}
+                        <Route path="/size-charts" element={SIZE_CHARTS_ENABLED ? <LazyRoute><SizeChartsPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/size-charts/new" element={SIZE_CHARTS_ENABLED ? <LazyRoute><SizeChartEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/size-charts/:chartId" element={SIZE_CHARTS_ENABLED ? <LazyRoute><SizeChartEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/questions" element={PRODUCT_QUESTIONS_ENABLED ? <LazyRoute><QuestionsPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/products/:productId" element={PRODUCT_QUESTIONS_ENABLED ? <LazyRoute><ProductLinkRedirect /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/catalog/specifications" element={PRODUCT_SPECS_ENABLED ? <LazyRoute><SpecKeysPage /></LazyRoute> : <Navigate to="/catalog" replace />} />
+                        <Route path="/customers" element={<LazyRoute><ContactsPage /></LazyRoute>} />
+                        <Route path="/form-submissions" element={<LazyRoute><FormSubmissionsPage /></LazyRoute>} />
+                        <Route path="/digital" element={<LazyRoute><DigitalProductsPage /></LazyRoute>} />
+                        <Route path="/services" element={<LazyRoute><ServicesPage /></LazyRoute>} />
+                        <Route path="/shoppable-images" element={<LazyRoute><ShoppableImagesPage /></LazyRoute>} />
+                        <Route path="/courses" element={<LazyRoute><CoursesPage /></LazyRoute>} />
+                        <Route path="/customers/:customerId" element={<LazyRoute><CustomerDetailPage /></LazyRoute>} />
+                        <Route path="/discounts" element={<LazyRoute><DiscountsPage /></LazyRoute>} />
+                        {/* Gift cards and the store blog (lib/features): off, these addresses go home. */}
+                        {/* Loyalty & rewards: each programme only while it is switched on; an address that is off opens the first that is on. */}
+                        <Route path="/loyalty" element={LOYALTY_ENABLED ? <LazyRoute><LoyaltyProgramPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
+                        <Route path="/loyalty/vip" element={VIP_TIERS_ENABLED ? <LazyRoute><VipTiersPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
+                        <Route path="/loyalty/referrals" element={CUSTOMER_REFERRALS_ENABLED ? <LazyRoute><ReferAFriendPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
+                        <Route path="/store-credit" element={STORE_CREDIT_ENABLED ? <LazyRoute><StoreCreditPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
+                        <Route path="/gift-cards" element={GIFT_CARDS_ENABLED ? <LazyRoute><GiftCardsPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/gift-cards/:giftCardId" element={GIFT_CARDS_ENABLED ? <LazyRoute><GiftCardDetailPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        {/* Stock locations and transfers only while the feature is switched on (lib/features). */}
+                        <Route path="/stock-locations" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockLocationsPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/stock-locations/:locationId" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockLocationPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/stock-transfers" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockTransfersPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/stock-transfers/:transferId" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockTransferPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/blog" element={BLOG_ENABLED ? <LazyRoute><BlogPostsPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/blog/new" element={BLOG_ENABLED ? <LazyRoute><BlogPostEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/blog/categories" element={BLOG_ENABLED ? <LazyRoute><BlogCategoriesPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/blog/:postId" element={BLOG_ENABLED ? <LazyRoute><BlogPostEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/offers" element={<LazyRoute><OffersPage /></LazyRoute>} />
+                        <Route path="/offers/bundles" element={<LazyRoute><BundlesPage /></LazyRoute>} />
+                        {/* Product combos (lib/features): off, this address goes back to the offers hub. */}
+                        <Route path="/offers/combos" element={PRODUCT_COMBOS_ENABLED ? <LazyRoute><CombosPage /></LazyRoute> : <Navigate to="/offers" replace />} />
+                        {/* Cart rewards (lib/features): off, this address goes back to the offers hub. */}
+                        <Route path="/offers/cart-rewards" element={CART_REWARDS_ENABLED ? <LazyRoute><CartRewardsPage /></LazyRoute> : <Navigate to="/offers" replace />} />
+                        <Route path="/offers/order-bumps" element={<LazyRoute><OrderBumpsPage /></LazyRoute>} />
+                        <Route path="/offers/cross-sell" element={<LazyRoute><CrossSellPage /></LazyRoute>} />
+                        <Route path="/offers/upsells" element={<LazyRoute><UpsellsPage /></LazyRoute>} />
+                        <Route path="/offers/exit-popup" element={<LazyRoute><ExitDownsellPage /></LazyRoute>} />
+                        <Route path="/offers/order-rules" element={<LazyRoute><OrderRulesPage /></LazyRoute>} />
+                        <Route path="/offers/social-proof" element={<LazyRoute><SocialProofPage /></LazyRoute>} />
+                        <Route path="/offers/newsletter" element={<LazyRoute><NewsletterPage /></LazyRoute>} />
+                        <Route path="/offers/referrals" element={<LazyRoute><ReferralLinksPage /></LazyRoute>} />
+                        <Route path="/offers/feed" element={<LazyRoute><ProductFeedPage /></LazyRoute>} />
+                        <Route path="/shipping" element={<LazyRoute><ShippingTaxPage /></LazyRoute>} />
+                        <Route path="/payments" element={<LazyRoute><PaymentsPage /></LazyRoute>} />
+                        <Route path="/website" element={<LazyRoute><WebsitePage /></LazyRoute>} />
+                        <Route path="/funnels" element={<LazyRoute><FunnelsPage /></LazyRoute>} />
+                        <Route path="/analytics" element={<LazyRoute><ReportsPage /></LazyRoute>} />
+                        <Route path="/analytics/list/:report" element={ANALYTICS_BOARD_ENABLED ? <LazyRoute><ListReportPage /></LazyRoute> : <Navigate to="/analytics" replace />} />
+                        <Route path="/analytics/explore" element={ANALYTICS_BOARD_ENABLED ? <LazyRoute><ExplorePage /></LazyRoute> : <Navigate to="/analytics" replace />} />
+                        {/* The store reports (tax, stock value, slow stock, order times…): only while switched on (lib/features). */}
+                        <Route
+                          path="/analytics/reports/:report?"
+                          element={STORE_REPORTS_ENABLED ? <LazyRoute><StoreReportPage /></LazyRoute> : <Navigate to="/analytics" replace />}
+                        />
+                        {/* The orders and products reports (lib/features): off, these addresses go to /analytics. */}
+                        <Route path="/analytics/orders" element={ORDER_PRODUCT_REPORTS_ENABLED ? <LazyRoute><OrdersReportPage /></LazyRoute> : <Navigate to="/analytics" replace />} />
+                        <Route path="/analytics/products" element={ORDER_PRODUCT_REPORTS_ENABLED ? <LazyRoute><ProductsReportPage /></LazyRoute> : <Navigate to="/analytics" replace />} />
+                        <Route path="/analytics/summary" element={<LazyRoute><AnalyticsPage /></LazyRoute>} />
+                        <Route path="/analytics/web" element={<LazyRoute><WebAnalyticsPage /></LazyRoute>} />
+                        {VISITORS_ENABLED && <Route path="/analytics/visitors" element={<LazyRoute><VisitorsPage /></LazyRoute>} />}
+                        <Route path="/analytics/attribution" element={<LazyRoute><AttributionPage /></LazyRoute>} />
+                        <Route path="/analytics/realtime" element={<LazyRoute><RealtimePage /></LazyRoute>} />
+                        <Route
+                          path="/analytics/funnels/:funnelId"
+                          element={<LazyRoute><FunnelAnalyticsPage /></LazyRoute>}
+                        />
+                        <Route path="/subscription" element={<LazyRoute><SubscriptionPage /></LazyRoute>} />
+                        <Route path="/settlements" element={<LazyRoute><SettlementsPage /></LazyRoute>} />
+                        <Route path="/inbox" element={<LazyRoute><InboxPage /></LazyRoute>} />
+                        <Route path="/automations" element={<LazyRoute><AutomationsPage /></LazyRoute>} />
+                        <Route path="/marketing" element={<LazyRoute><MarketingPage /></LazyRoute>} />
+                        {/* Email campaigns (lib/features): off, these addresses go to /marketing. */}
+                        <Route path="/marketing/email-campaigns" element={EMAIL_CAMPAIGNS_ENABLED ? <LazyRoute><EmailCampaignsPage /></LazyRoute> : <Navigate to="/marketing" replace />} />
+                        <Route path="/marketing/email-campaigns/:campaignId" element={EMAIL_CAMPAIGNS_ENABLED ? <LazyRoute><EmailCampaignEditorPage /></LazyRoute> : <Navigate to="/marketing" replace />} />
+                        <Route path="/profit" element={<LazyRoute><ProfitPage /></LazyRoute>} />
+                        <Route path="/profit/costs" element={<LazyRoute><ProfitCostsPage /></LazyRoute>} />
+                        <Route path="/ads" element={<LazyRoute><AdsPage /></LazyRoute>} />
+                        <Route path="/media" element={<LazyRoute><MediaLibraryPage /></LazyRoute>} />
+                        {/* AI features (lib/features): off, these addresses go home. */}
+                        <Route path="/ai" element={AI_ENABLED ? <LazyRoute><AiStudioPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/inbox/bot" element={AI_ENABLED ? <LazyRoute><WaBotPage /></LazyRoute> : <Navigate to="/" replace />} />
+                        <Route path="/store-settings" element={<LazyRoute><StoreDesignPage /></LazyRoute>} />
+                        <Route path="/store-settings/:tab" element={<LazyRoute><StoreDesignPage /></LazyRoute>} />
+                        <Route path="/settings" element={<LazyRoute><SettingsPage /></LazyRoute>} />
+                        <Route path="/activity" element={<LazyRoute><ActivityLogPage /></LazyRoute>} />
+                        <Route path="/support" element={<LazyRoute><SupportPage /></LazyRoute>} />
+                        <Route path="/support/:ticketId" element={<LazyRoute><SupportTicketPage /></LazyRoute>} />
+                        <Route path="/suggestions" element={<LazyRoute><SuggestionsPage /></LazyRoute>} />
+                        <Route path="*" element={<LazyRoute><NotFoundPage /></LazyRoute>} />
+                      </Route>
+
+                      {/* Full-screen editors: their own bar instead of the sidebar,
+                          still under the access banner (EditorLayout). */}
+                      <Route element={<LazyRoute screen><EditorLayout /></LazyRoute>}>
+                        <Route path="/website/:websiteId/edit" element={<LazyRoute><WebsiteEditorPage /></LazyRoute>} />
+                        <Route path="/funnels/:funnelId" element={<LazyRoute><FunnelEditorPage /></LazyRoute>} />
+                      </Route>
                     </Route>
                   </Route>
-                )}
-
-                <Route element={<ProtectedRoute />}>
-                  <Route path="/choose-username" element={<LazyRoute screen><ChooseUsernamePage /></LazyRoute>} />
-                  <Route path="/choose-plan" element={<LazyRoute screen><ChoosePlanPage /></LazyRoute>} />
-                  <Route path="/workspaces" element={<LazyRoute screen><WorkspacePickerPage /></LazyRoute>} />
-
-                  <Route element={<RequireWorkspace />}>
-                    <Route element={<LazyRoute screen><DashboardLayout /></LazyRoute>}>
-                      <Route path="/" element={<LazyRoute><DashboardHomePage /></LazyRoute>} />
-
-                      <Route path="/orders" element={<LazyRoute><OrdersListPage /></LazyRoute>} />
-                      <Route path="/orders/new" element={<LazyRoute><ManualOrderPage /></LazyRoute>} />
-                      <Route path="/orders/board" element={<LazyRoute><OrderBoardPage /></LazyRoute>} />
-                      <Route path="/orders/shipment-batches/:batchId" element={<LazyRoute><ShipmentBatchPage /></LazyRoute>} />
-                      <Route path="/exports/:exportId" element={<LazyRoute><ExportFilePage /></LazyRoute>} />
-                      <Route path="/orders/:orderId" element={<LazyRoute><OrderDetailPage /></LazyRoute>} />
-
-                      <Route path="/confirmation-queue" element={<LazyRoute><ConfirmationQueuePage /></LazyRoute>} />
-                      <Route path="/fraud" element={<LazyRoute><FraudPage /></LazyRoute>} />
-                      <Route path="/returns" element={<LazyRoute><ReturnsPage /></LazyRoute>} />
-                      {/* The till only while the feature is switched on (lib/features). */}
-                      <Route path="/pos" element={POS_ENABLED ? <LazyRoute><PosPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      {/* Chargebacks only while the feature is switched on (lib/features). */}
-                      <Route path="/disputes" element={PAYMENT_DISPUTES_ENABLED ? <LazyRoute><DisputesPage /></LazyRoute> : <Navigate to="/orders" replace />} />
-                      <Route path="/abandoned-carts" element={<LazyRoute><LostOrdersPage /></LazyRoute>} />
-
-                      <Route path="/catalog" element={<LazyRoute><CatalogProductsPage /></LazyRoute>} />
-                      <Route path="/catalog/collections" element={<LazyRoute><CollectionsPage /></LazyRoute>} />
-                      <Route path="/catalog/new" element={<LazyRoute><ProductEditPage /></LazyRoute>} />
-                      <Route path="/catalog/:productId" element={<LazyRoute><ProductEditPage /></LazyRoute>} />
-
-                      <Route path="/reviews" element={<LazyRoute><ReviewsPage /></LazyRoute>} />
-                      {/* Size charts, shoppers' questions and the specifications list (lib/features): off, these addresses go home. */}
-                      <Route path="/size-charts" element={SIZE_CHARTS_ENABLED ? <LazyRoute><SizeChartsPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/size-charts/new" element={SIZE_CHARTS_ENABLED ? <LazyRoute><SizeChartEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/size-charts/:chartId" element={SIZE_CHARTS_ENABLED ? <LazyRoute><SizeChartEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/questions" element={PRODUCT_QUESTIONS_ENABLED ? <LazyRoute><QuestionsPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/products/:productId" element={PRODUCT_QUESTIONS_ENABLED ? <LazyRoute><ProductLinkRedirect /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/catalog/specifications" element={PRODUCT_SPECS_ENABLED ? <LazyRoute><SpecKeysPage /></LazyRoute> : <Navigate to="/catalog" replace />} />
-                      <Route path="/customers" element={<LazyRoute><ContactsPage /></LazyRoute>} />
-                      <Route path="/form-submissions" element={<LazyRoute><FormSubmissionsPage /></LazyRoute>} />
-                      <Route path="/digital" element={<LazyRoute><DigitalProductsPage /></LazyRoute>} />
-                      <Route path="/services" element={<LazyRoute><ServicesPage /></LazyRoute>} />
-                      <Route path="/shoppable-images" element={<LazyRoute><ShoppableImagesPage /></LazyRoute>} />
-                      <Route path="/courses" element={<LazyRoute><CoursesPage /></LazyRoute>} />
-                      <Route path="/customers/:customerId" element={<LazyRoute><CustomerDetailPage /></LazyRoute>} />
-                      <Route path="/discounts" element={<LazyRoute><DiscountsPage /></LazyRoute>} />
-                      {/* Gift cards and the store blog (lib/features): off, these addresses go home. */}
-                      {/* Loyalty & rewards: each programme only while it is switched on; an address that is off opens the first that is on. */}
-                      <Route path="/loyalty" element={LOYALTY_ENABLED ? <LazyRoute><LoyaltyProgramPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
-                      <Route path="/loyalty/vip" element={VIP_TIERS_ENABLED ? <LazyRoute><VipTiersPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
-                      <Route path="/loyalty/referrals" element={CUSTOMER_REFERRALS_ENABLED ? <LazyRoute><ReferAFriendPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
-                      <Route path="/store-credit" element={STORE_CREDIT_ENABLED ? <LazyRoute><StoreCreditPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
-                      <Route path="/gift-cards" element={GIFT_CARDS_ENABLED ? <LazyRoute><GiftCardsPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/gift-cards/:giftCardId" element={GIFT_CARDS_ENABLED ? <LazyRoute><GiftCardDetailPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      {/* Stock locations and transfers only while the feature is switched on (lib/features). */}
-                      <Route path="/stock-locations" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockLocationsPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/stock-locations/:locationId" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockLocationPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/stock-transfers" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockTransfersPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/stock-transfers/:transferId" element={STOCK_LOCATIONS_ENABLED ? <LazyRoute><StockTransferPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/blog" element={BLOG_ENABLED ? <LazyRoute><BlogPostsPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/blog/new" element={BLOG_ENABLED ? <LazyRoute><BlogPostEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/blog/categories" element={BLOG_ENABLED ? <LazyRoute><BlogCategoriesPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/blog/:postId" element={BLOG_ENABLED ? <LazyRoute><BlogPostEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/offers" element={<LazyRoute><OffersPage /></LazyRoute>} />
-                      <Route path="/offers/bundles" element={<LazyRoute><BundlesPage /></LazyRoute>} />
-                      {/* Product combos (lib/features): off, this address goes back to the offers hub. */}
-                      <Route path="/offers/combos" element={PRODUCT_COMBOS_ENABLED ? <LazyRoute><CombosPage /></LazyRoute> : <Navigate to="/offers" replace />} />
-                      {/* Cart rewards (lib/features): off, this address goes back to the offers hub. */}
-                      <Route path="/offers/cart-rewards" element={CART_REWARDS_ENABLED ? <LazyRoute><CartRewardsPage /></LazyRoute> : <Navigate to="/offers" replace />} />
-                      <Route path="/offers/order-bumps" element={<LazyRoute><OrderBumpsPage /></LazyRoute>} />
-                      <Route path="/offers/cross-sell" element={<LazyRoute><CrossSellPage /></LazyRoute>} />
-                      <Route path="/offers/upsells" element={<LazyRoute><UpsellsPage /></LazyRoute>} />
-                      <Route path="/offers/exit-popup" element={<LazyRoute><ExitDownsellPage /></LazyRoute>} />
-                      <Route path="/offers/order-rules" element={<LazyRoute><OrderRulesPage /></LazyRoute>} />
-                      <Route path="/offers/social-proof" element={<LazyRoute><SocialProofPage /></LazyRoute>} />
-                      <Route path="/offers/newsletter" element={<LazyRoute><NewsletterPage /></LazyRoute>} />
-                      <Route path="/offers/referrals" element={<LazyRoute><ReferralLinksPage /></LazyRoute>} />
-                      <Route path="/offers/feed" element={<LazyRoute><ProductFeedPage /></LazyRoute>} />
-                      <Route path="/shipping" element={<LazyRoute><ShippingTaxPage /></LazyRoute>} />
-                      <Route path="/payments" element={<LazyRoute><PaymentsPage /></LazyRoute>} />
-                      <Route path="/website" element={<LazyRoute><WebsitePage /></LazyRoute>} />
-                      <Route path="/funnels" element={<LazyRoute><FunnelsPage /></LazyRoute>} />
-                      <Route path="/analytics" element={<LazyRoute><ReportsPage /></LazyRoute>} />
-                      <Route path="/analytics/list/:report" element={ANALYTICS_BOARD_ENABLED ? <LazyRoute><ListReportPage /></LazyRoute> : <Navigate to="/analytics" replace />} />
-                      <Route path="/analytics/explore" element={ANALYTICS_BOARD_ENABLED ? <LazyRoute><ExplorePage /></LazyRoute> : <Navigate to="/analytics" replace />} />
-                      {/* The store reports (tax, stock value, slow stock, order times…): only while switched on (lib/features). */}
-                      <Route
-                        path="/analytics/reports/:report?"
-                        element={STORE_REPORTS_ENABLED ? <LazyRoute><StoreReportPage /></LazyRoute> : <Navigate to="/analytics" replace />}
-                      />
-                      {/* The orders and products reports (lib/features): off, these addresses go to /analytics. */}
-                      <Route path="/analytics/orders" element={ORDER_PRODUCT_REPORTS_ENABLED ? <LazyRoute><OrdersReportPage /></LazyRoute> : <Navigate to="/analytics" replace />} />
-                      <Route path="/analytics/products" element={ORDER_PRODUCT_REPORTS_ENABLED ? <LazyRoute><ProductsReportPage /></LazyRoute> : <Navigate to="/analytics" replace />} />
-                      <Route path="/analytics/summary" element={<LazyRoute><AnalyticsPage /></LazyRoute>} />
-                      <Route path="/analytics/web" element={<LazyRoute><WebAnalyticsPage /></LazyRoute>} />
-                      {VISITORS_ENABLED && <Route path="/analytics/visitors" element={<LazyRoute><VisitorsPage /></LazyRoute>} />}
-                      <Route path="/analytics/attribution" element={<LazyRoute><AttributionPage /></LazyRoute>} />
-                      <Route path="/analytics/realtime" element={<LazyRoute><RealtimePage /></LazyRoute>} />
-                      <Route
-                        path="/analytics/funnels/:funnelId"
-                        element={<LazyRoute><FunnelAnalyticsPage /></LazyRoute>}
-                      />
-                      <Route path="/subscription" element={<LazyRoute><SubscriptionPage /></LazyRoute>} />
-                      <Route path="/settlements" element={<LazyRoute><SettlementsPage /></LazyRoute>} />
-                      <Route path="/inbox" element={<LazyRoute><InboxPage /></LazyRoute>} />
-                      <Route path="/automations" element={<LazyRoute><AutomationsPage /></LazyRoute>} />
-                      <Route path="/marketing" element={<LazyRoute><MarketingPage /></LazyRoute>} />
-                      {/* Email campaigns (lib/features): off, these addresses go to /marketing. */}
-                      <Route path="/marketing/email-campaigns" element={EMAIL_CAMPAIGNS_ENABLED ? <LazyRoute><EmailCampaignsPage /></LazyRoute> : <Navigate to="/marketing" replace />} />
-                      <Route path="/marketing/email-campaigns/:campaignId" element={EMAIL_CAMPAIGNS_ENABLED ? <LazyRoute><EmailCampaignEditorPage /></LazyRoute> : <Navigate to="/marketing" replace />} />
-                      <Route path="/profit" element={<LazyRoute><ProfitPage /></LazyRoute>} />
-                      <Route path="/profit/costs" element={<LazyRoute><ProfitCostsPage /></LazyRoute>} />
-                      <Route path="/ads" element={<LazyRoute><AdsPage /></LazyRoute>} />
-                      <Route path="/media" element={<LazyRoute><MediaLibraryPage /></LazyRoute>} />
-                      {/* AI features (lib/features): off, these addresses go home. */}
-                      <Route path="/ai" element={AI_ENABLED ? <LazyRoute><AiStudioPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/inbox/bot" element={AI_ENABLED ? <LazyRoute><WaBotPage /></LazyRoute> : <Navigate to="/" replace />} />
-                      <Route path="/store-settings" element={<LazyRoute><StoreDesignPage /></LazyRoute>} />
-                      <Route path="/store-settings/:tab" element={<LazyRoute><StoreDesignPage /></LazyRoute>} />
-                      <Route path="/settings" element={<LazyRoute><SettingsPage /></LazyRoute>} />
-                      <Route path="/activity" element={<LazyRoute><ActivityLogPage /></LazyRoute>} />
-                      <Route path="/support" element={<LazyRoute><SupportPage /></LazyRoute>} />
-                      <Route path="/support/:ticketId" element={<LazyRoute><SupportTicketPage /></LazyRoute>} />
-                      <Route path="/suggestions" element={<LazyRoute><SuggestionsPage /></LazyRoute>} />
-                      <Route path="*" element={<LazyRoute><NotFoundPage /></LazyRoute>} />
-                    </Route>
-
-                    {/* Full-screen editors: their own bar instead of the sidebar,
-                        still under the access banner (EditorLayout). */}
-                    <Route element={<LazyRoute screen><EditorLayout /></LazyRoute>}>
-                      <Route path="/website/:websiteId/edit" element={<LazyRoute><WebsiteEditorPage /></LazyRoute>} />
-                      <Route path="/funnels/:funnelId" element={<LazyRoute><FunnelEditorPage /></LazyRoute>} />
-                    </Route>
-                  </Route>
-                </Route>
-              </Routes>
-              </UnsavedGuardProvider>
-              {/* A draft store's subscribe dialog, opened from anywhere (lib/goLive). */}
-              <GoLiveDialogHost />
-              {/* The email-confirmation code, above it when both are open (lib/emailConfirm). */}
-              <ConfirmEmailDialogHost />
-            </ToastProvider>
-          </WorkspaceProvider>
-        </AuthProvider>
-      </LocaleProvider>
-    </BrowserRouter>
+                </Routes>
+                </UnsavedGuardProvider>
+                {/* A draft store's subscribe dialog, opened from anywhere (lib/goLive). */}
+                <GoLiveDialogHost />
+                {/* The email-confirmation code, above it when both are open (lib/emailConfirm). */}
+                <ConfirmEmailDialogHost />
+              </ToastProvider>
+            </WorkspaceProvider>
+          </AuthProvider>
+        </LocaleProvider>
+      </BrowserRouter>
+    </IconLook>
   );
 }
