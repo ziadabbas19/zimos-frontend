@@ -128,7 +128,7 @@ describe("the page", () => {
     fireEvent.click(screen.getByRole("radio", { name: "العربية" }));
     const arabic = await screen.findByRole("progressbar", { name: "التقدم نحو المكافآت" });
     expect(arabic.closest("[dir]")).toHaveAttribute("dir", "rtl");
-    expect(arabic.getAttribute("aria-valuetext")).toContain("شحن مجاني اتطبّق تلقائيًا");
+    expect(arabic.getAttribute("aria-valuetext")).toContain("تم تطبيق شحن مجاني تلقائيًا");
   });
 
   it("warns that a discount can cost the cart its free shipping, until both are given together", async () => {

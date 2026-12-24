@@ -10,9 +10,9 @@ import { useStore } from "./StoreContext";
 const TEXT = {
   ar: {
     valu: "تقسيط valU",
-    valuHint: "قسّط المبلغ مع valU — هتكمل على صفحة الدفع الآمنة.",
+    valuHint: "قسّط المبلغ مع valU على صفحة الدفع الآمنة.",
     kiosk: "الدفع في أقرب كشك",
-    kioskHint: "هتاخد رقم مرجعي وتدفع كاش في أمان أو مصاري خلال يومين.",
+    kioskHint: "ستحصل على رقم مرجعي للدفع نقدًا في أمان أو مصاري خلال يومين.",
   },
   en: {
     valu: "valU installments",

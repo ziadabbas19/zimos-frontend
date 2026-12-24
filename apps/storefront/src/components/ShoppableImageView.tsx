@@ -9,7 +9,7 @@ import { StoreImage } from "@/components/StoreImage";
 
 const STRINGS = {
   en: { view: "View product", close: "Close", point: (name: string) => `Show ${name}`, products: "In this picture" },
-  ar: { view: "شوف المنتج", close: "إغلاق", point: (name: string) => `اعرض ${name}`, products: "في الصورة دي" },
+  ar: { view: "عرض المنتج", close: "إغلاق", point: (name: string) => `عرض ${name}`, products: "في هذه الصورة" },
 };
 
 /**

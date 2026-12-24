@@ -79,7 +79,7 @@ describe("the bar", () => {
       </div>
     );
     const bar = screen.getByRole("progressbar", { name: "التقدم نحو المكافآت" });
-    expect(bar.getAttribute("aria-valuetext")).toBe(`شحن مجاني اتطبّق تلقائيًا، ضيف ${arEgp(40000)} كمان وتاخد خصم 5%`);
+    expect(bar.getAttribute("aria-valuetext")).toBe(`تم تطبيق شحن مجاني تلقائيًا، أضف ${arEgp(40000)} لتحصل على خصم 5%`);
     const inner = bar.firstElementChild as HTMLElement;
     expect(inner.className).toContain("origin-left");
     expect(inner.className).toContain("rtl:origin-right");

@@ -310,7 +310,7 @@ export function viewLabel(label: string, option: string, locale: Locale): string
   const arabic = (text: string) => /[\u0621-\u064A]/.test(text);
   const words = label.replace(/\s*\{option\}\s*/, " ").trim();
   if (!option) return words;
-  if (words && arabic(words) !== arabic(option)) return locale === "ar" ? "اختار" : locale === "fr" ? "Choisir" : "Choose options";
+  if (words && arabic(words) !== arabic(option)) return locale === "ar" ? "اختر" : locale === "fr" ? "Choisir" : "Choose options";
   return label.replace("{option}", option);
 }
 

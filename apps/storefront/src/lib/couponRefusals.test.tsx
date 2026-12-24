@@ -34,18 +34,18 @@ describe("coupon refusal lines", () => {
 
   it("says the shopper's Arabic for the common ones", () => {
     const say = (code: string) => couponRefusalMessage(code, undefined, ctx("ar"));
-    expect(say("DISCOUNT_EXPIRED")).toBe("الكود ده خلص.");
-    expect(say("DISCOUNT_FIRST_ORDER_ONLY")).toBe("الكود ده لأول طلب بس.");
-    expect(say("DISCOUNT_RETURNING_ONLY")).toBe("الكود ده لعملائنا اللي طلبوا قبل كده.");
-    expect(say("DISCOUNT_NOT_ACTIVE_NOW")).toBe("الكود ده مش شغال في الوقت ده.");
-    expect(say("DISCOUNT_DISABLED")).toBe("الكود ده متوقف دلوقتي.");
-    expect(say("DISCOUNT_NOT_COMBINABLE")).toBe("الكود ده مبيشتغلش على العروض أو المنتجات اللي عليها خصم.");
-    expect(say("DISCOUNT_PER_CUSTOMER_LIMIT_REACHED")).toBe("انت استخدمت الكود ده قبل كده.");
+    expect(say("DISCOUNT_EXPIRED")).toBe("انتهت صلاحية هذا الكود.");
+    expect(say("DISCOUNT_FIRST_ORDER_ONLY")).toBe("هذا الكود لأول طلب فقط.");
+    expect(say("DISCOUNT_RETURNING_ONLY")).toBe("هذا الكود لعملائنا الذين طلبوا من قبل.");
+    expect(say("DISCOUNT_NOT_ACTIVE_NOW")).toBe("لا يعمل هذا الكود في هذا الوقت.");
+    expect(say("DISCOUNT_DISABLED")).toBe("هذا الكود متوقف حاليًا.");
+    expect(say("DISCOUNT_NOT_COMBINABLE")).toBe("لا يعمل هذا الكود مع العروض أو المنتجات المخفّضة.");
+    expect(say("DISCOUNT_PER_CUSTOMER_LIMIT_REACHED")).toBe("سبق أن استخدمت هذا الكود.");
   });
 
   it("says how much more is needed when the server says", () => {
     expect(couponRefusalMessage("DISCOUNT_MIN_QUANTITY_NOT_MET", [{ field: "items", minQuantity: 3, quantity: 1, remainingQuantity: 2 }], ctx("ar"))).toBe(
-      "ضيف قطعتين كمان علشان الكود يشتغل."
+      "أضف قطعتين ليعمل الكود."
     );
     expect(couponRefusalMessage("DISCOUNT_MIN_QUANTITY_NOT_MET", [{ remainingQuantity: 1 }], ctx("en"))).toBe("Add 1 more item to use this code.");
     // Buy X get Y names the units still missing.
@@ -56,7 +56,7 @@ describe("coupon refusal lines", () => {
       `Add ${money} more to use this code.`
     );
     // Without the amount, still the reason.
-    expect(couponRefusalMessage("DISCOUNT_MINIMUM_NOT_MET", undefined, ctx("ar"))).toBe("طلبك لسه أقل من الحد الأدنى للكود ده.");
+    expect(couponRefusalMessage("DISCOUNT_MINIMUM_NOT_MET", undefined, ctx("ar"))).toBe("طلبك أقل من الحد الأدنى لهذا الكود.");
   });
 
   it("gives null for a code it does not know", () => {
@@ -69,9 +69,9 @@ describe("coupon refusal lines", () => {
 describe("a refused coupon at checkout and in the preview", () => {
   it("names the reason for a checkout refused for its code", () => {
     const copy = getDictionary("ar").form.errors;
-    expect(orderErrorMessage(refused("DISCOUNT_FIRST_ORDER_ONLY"), copy, ctx("ar"))).toBe("الكود ده لأول طلب بس.");
+    expect(orderErrorMessage(refused("DISCOUNT_FIRST_ORDER_ONLY"), copy, ctx("ar"))).toBe("هذا الكود لأول طلب فقط.");
     expect(orderErrorMessage(refused("DISCOUNT_MINIMUM_NOT_MET", [{ remainingAmount: 5000 }]), copy, ctx("ar"))).toBe(
-      `ضيف بـ ${formatPrice(5000, "EGP", "ar", null)} كمان علشان الكود يشتغل.`
+      `أضف ما قيمته ${formatPrice(5000, "EGP", "ar", null)} ليعمل الكود.`
     );
     // The store's own refusals keep their own lines; without the shopper's language, the old behaviour.
     expect(orderErrorMessage(new ApiError("Below minimum", 422, "MIN_ORDER_NOT_MET"), copy, ctx("ar"))).toBe(copy.minOrder);
@@ -99,11 +99,11 @@ describe("a refused coupon at checkout and in the preview", () => {
 
   it("says why the preview refused the code, else the generic line", () => {
     rows(invalid("DISCOUNT_EXPIRED"), "ar");
-    expect(screen.getByText("الكود ده خلص.")).toBeTruthy();
+    expect(screen.getByText("انتهت صلاحية هذا الكود.")).toBeTruthy();
     cleanup();
 
     rows(invalid("DISCOUNT_MIN_QUANTITY_NOT_MET", [{ remainingQuantity: 4 }]), "ar");
-    expect(screen.getByText("ضيف ٤ قطع كمان علشان الكود يشتغل.")).toBeTruthy();
+    expect(screen.getByText("أضف ٤ قطع ليعمل الكود.")).toBeTruthy();
     cleanup();
 
     rows(invalid("DISCOUNT_SOMETHING_NEW"), "en");

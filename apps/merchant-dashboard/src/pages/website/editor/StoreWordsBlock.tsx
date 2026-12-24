@@ -22,11 +22,11 @@ export const STORE_WORD_DEFAULTS: Record<string, [string, string]> = {
   ],
   "product.addToCart": [
     "Add to cart",
-    "أضف للسلة"
+    "أضف إلى السلة"
   ],
   "product.stickyOrder": [
-    "Order now — cash on delivery",
-    "اطلب الآن — الدفع عند الاستلام"
+    "Order now, cash on delivery",
+    "اطلب الآن، والدفع عند الاستلام"
   ],
   "product.quantity": [
     "Quantity",
@@ -37,16 +37,16 @@ export const STORE_WORD_DEFAULTS: Record<string, [string, string]> = {
     "متوفر"
   ],
   "form.title": [
-    "Order now — pay on delivery",
-    "اطلب الآن — والدفع عند الاستلام"
+    "Order now, pay on delivery",
+    "اطلب الآن، والدفع عند الاستلام"
   ],
   "form.subtitle": [
     "Fill in your details and we'll call you to confirm.",
-    "اكتب بياناتك وهنتصل بيك لتأكيد الطلب."
+    "اكتب بياناتك وسنتصل بك لتأكيد الطلب."
   ],
   "form.phone": [
     "Mobile number",
-    "رقم الموبايل"
+    "رقم الهاتف"
   ],
   "form.governorate": [
     "Governorate",
@@ -70,7 +70,7 @@ export const STORE_WORD_DEFAULTS: Record<string, [string, string]> = {
   ],
   "checkout.codHint": [
     "Pay the courier in cash when your order arrives.",
-    "ادفع كاش للمندوب لما طلبك يوصل."
+    "ادفع نقدًا للمندوب عند وصول طلبك."
   ],
   "shop.details": [
     "Details",
@@ -86,7 +86,7 @@ export const STORE_WORD_DEFAULTS: Record<string, [string, string]> = {
   ],
   "catalog.sort": [
     "Sort by",
-    "رتب حسب"
+    "ترتيب حسب"
   ],
   "catalog.filters": [
     "Filters",
@@ -98,7 +98,7 @@ export const STORE_WORD_DEFAULTS: Record<string, [string, string]> = {
   ],
   "catalog.related": [
     "Similar products you may like",
-    "منتجات قريبة ممكن تعجبك"
+    "منتجات مشابهة قد تعجبك"
   ],
   "cart.title": [
     "Your cart",
@@ -106,11 +106,11 @@ export const STORE_WORD_DEFAULTS: Record<string, [string, string]> = {
   ],
   "cart.empty": [
     "Your cart is empty.",
-    "سلة التسوق فاضية."
+    "سلة التسوق فارغة."
   ],
   "cart.emptyHint": [
     "Browse the store and add something you love.",
-    "تصفح المتجر وضيف اللي يعجبك."
+    "تصفّح المتجر وأضف ما يعجبك."
   ],
   "cart.checkout": [
     "Checkout",

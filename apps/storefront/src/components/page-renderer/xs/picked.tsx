@@ -258,7 +258,7 @@ export async function XsReelsElement({ props, look, workspaceId, currency, local
           sound: ar ? "تشغيل الصوت" : "Turn the sound on",
           open: ar ? "افتح المنتج" : "Open the product",
           play: getDictionary(locale).renderer.playVideo,
-          watchOn: ar ? "شوفه على {site}" : "Watch it on {site}",
+          watchOn: ar ? "شاهده على {site}" : "Watch it on {site}",
         }}
       />
     </div>

@@ -133,7 +133,7 @@ describe("the review form on a product page", () => {
     fireEvent.click(screen.getByRole("radio", { name: ar.stars(3) }));
     fireEvent.change(screen.getByLabelText(new RegExp(`^${ar.phone}`)), { target: { value: "01012345678" } });
     fireEvent.click(screen.getByRole("button", { name: ar.submit }));
-    expect(await screen.findByText("انت قيّمت المنتج ده قبل كده — شكرًا ليك!")).toBeTruthy();
+    expect(await screen.findByText("سبق أن قيّمت هذا المنتج. شكرًا لك!")).toBeTruthy();
     // The form stays, nothing was thanked for.
     expect(screen.queryByText(ar.thanks)).toBeNull();
   });

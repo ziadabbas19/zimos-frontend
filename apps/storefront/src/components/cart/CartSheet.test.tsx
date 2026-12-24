@@ -124,11 +124,11 @@ describe("the cart sheet", () => {
     // The count in the shopper's digits.
     expect(dialog.querySelector("#cart-sheet-title")?.textContent).toBe("سلة المشتريات٣");
     const bar = await screen.findByRole("progressbar", { name: "التقدم نحو المكافآت" });
-    await waitFor(() => expect(bar.getAttribute("aria-valuetext")).toContain("خصم 5% اتطبّق تلقائيًا"));
-    expect(screen.getByText("طبّقنا الخصم بدل الشحن المجاني لأنه بيوفّر لك أكتر")).toBeTruthy();
+    await waitFor(() => expect(bar.getAttribute("aria-valuetext")).toContain("تم تطبيق خصم 5% تلقائيًا"));
+    expect(screen.getByText("طبّقنا الخصم بدلًا من الشحن المجاني لأنه يوفّر لك أكثر")).toBeTruthy();
     expect(await screen.findByText(/^مكافأة: خصم 5%$/)).toBeTruthy();
-    expect(screen.getByText(/^وفّرت .* في الطلب ده$/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "كمّل الطلب" }).getAttribute("href")).toBe("/checkout");
+    expect(screen.getByText(/^وفّرت .* في هذا الطلب$/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "أكمل الطلب" }).getAttribute("href")).toBe("/checkout");
     expect(screen.getByText("الدفع عند الاستلام")).toBeTruthy();
     // The old price, struck through, beside the line's own.
     expect(dialog.querySelector("s")).not.toBeNull();
@@ -157,9 +157,9 @@ describe("the cart sheet", () => {
   it("an empty cart: the empty state, and the bar from nothing", async () => {
     Object.assign(cartState, { cart: { ...cartWith(1), items: [], subtotal: 0 }, itemCount: 0 });
     sheet();
-    expect(await screen.findByText("سلة التسوق فاضية.")).toBeTruthy();
+    expect(await screen.findByText("سلة التسوق فارغة.")).toBeTruthy();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("0");
-    expect(screen.queryByRole("link", { name: "كمّل الطلب" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "أكمل الطلب" })).toBeNull();
   });
 
   it("closes on Escape", async () => {

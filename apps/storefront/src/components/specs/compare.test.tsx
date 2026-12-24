@@ -67,7 +67,7 @@ describe("Compare on the product page", () => {
     expect(JSON.parse(window.localStorage.getItem(`zimos_compare_${store.id}`) ?? "[]")).toHaveLength(4);
   });
 
-  it("speaks to the shopper in Egyptian Arabic", () => {
+  it("speaks to the shopper in standard Arabic", () => {
     show(aStore(), { id: "p1", name: "مج", slug: "mug" }, "ar");
     expect(screen.getByRole("button", { name: "قارن" })).toBeTruthy();
   });

@@ -88,7 +88,7 @@ export const APPEARANCE_STRINGS = {
     reachedPop: "تكبير العلامة لحظة الوصول إلى مكافأتها",
     reachedPopHint: "لا يراه العميل الذي يطلب تقليل الحركة.",
     showMessage: "إظهار الرسالة فوق الشريط",
-    showMessageHint: "«ضيف ٥٠ ج.م. كمان وتاخد شحن مجاني». يسمعها قارئ الشاشة دائمًا.",
+    showMessageHint: "«أضف ٥٠ ج.م. لتحصل على شحن مجاني». يسمعها قارئ الشاشة دائمًا.",
     messageAlign: "محاذاة الرسالة",
     align_start: "البداية",
     align_center: "المنتصف",

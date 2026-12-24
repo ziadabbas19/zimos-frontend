@@ -9,7 +9,7 @@ import { input, label as labelClass } from "../ui";
 import { pickText } from "@/lib/i18n";
 
 const TEXT = {
-  ar: { choose: "اختار النوع", soldOut: "نفذ" },
+  ar: { choose: "اختر النوع", soldOut: "نفد" },
   en: { choose: "Choose an option", soldOut: "sold out" },
 } as const;
 

@@ -163,7 +163,7 @@ export async function POST(
   const rawTree = String(form.get("tree") ?? "");
   if (!UUID_RE.test(token) || !accessToken || !rawTree) return invalid();
   if (rawTree.length > MAX_TREE_CHARS) {
-    return notice(413, "الصفحة أكبر من إنها تتعرض في المعاينة.", "This page is too large to preview.");
+    return notice(413, "الصفحة أكبر من أن تُعرض في المعاينة.", "This page is too large to preview.");
   }
 
   let tree: PageTree;
@@ -185,7 +185,7 @@ export async function POST(
     const origin = readOrigin(form.get("parentOrigin"));
     return notice(
       403,
-      "مقدرناش نتأكد من الجلسة. حدّث المعاينة من لوحة التحكم.",
+      "تعذّر التحقق من الجلسة. حدّث المعاينة من لوحة التحكم.",
       "Your session couldn't be verified. Refresh the preview from the dashboard.",
       origin ? { origin, type: "zimos:preview-session" } : undefined
     );

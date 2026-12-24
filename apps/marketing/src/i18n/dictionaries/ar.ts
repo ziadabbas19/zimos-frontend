@@ -392,7 +392,7 @@ export const ar: Dictionary = {
     comingSoonCta: "أنشئ حسابك",
     paymentNote: "الدفع حاليا بالتحويل اليدوي، والاسترجاع وفق",
     refundLink: "سياسة الاسترجاع",
-    moreFeatures: "اعرض كل المميزات (+{n})",
+    moreFeatures: "اعرض كل المزايا (+{n})",
     features: {
       custom_domain: "نطاق خاص",
       funnels: "مسارات البيع",
@@ -566,7 +566,7 @@ export const ar: Dictionary = {
   footer: {
     navLabel: "روابط الموقع",
     links: [
-      { label: "المميزات", href: "/features" },
+      { label: "المزايا", href: "/features" },
       { label: "الأسعار", href: "/pricing" },
       { label: "الأسئلة الشائعة", href: "#faq" },
       { label: "تواصل معنا", href: "/contact" },
