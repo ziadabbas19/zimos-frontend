@@ -135,14 +135,13 @@ describe("the side menu", () => {
     expect(aside).not.toHaveAttribute("data-rail");
   });
 
-  it("keeps the account at its foot, and asks before signing out from there", async () => {
+  it("pins settings and support at its foot, and leaves the account to the toolbar", () => {
     store("owner");
-    const { user } = renderWithProviders(<DashboardLayout />, { route: "/" });
-    const card = document.querySelector<HTMLElement>('aside [data-slot="menu-account"]')!;
-    expect(card).toHaveTextContent("Owner");
-    await user.click(within(card).getByRole("button", { name: "Sign out" }));
-    expect(await screen.findByRole("alertdialog", { name: "Sign out?" })).toBeInTheDocument();
-    expect(authMock.logout).not.toHaveBeenCalled();
+    renderWithProviders(<DashboardLayout />, { route: "/settings" });
+    const foot = document.querySelector<HTMLElement>('aside [data-slot="menu-foot"]')!;
+    expect(rowNames(foot)).toEqual(["Settings", "Contact support"]);
+    expect(within(foot).getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page");
+    expect(within(sideMenu().closest("aside")!).queryByRole("button", { name: /Sign out|Switch store/ })).not.toBeInTheDocument();
   });
 
   it("counts the work waiting on its rows, and says it in words", async () => {
@@ -157,16 +156,29 @@ describe("the side menu", () => {
     expect(within(sideMenu()).queryByRole("link", { name: /Confirmation queue/ })).not.toBeInTheDocument();
   });
 
-  it("carries our logo and the store's name", () => {
+  it("carries our logo", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const aside = sideMenu().closest("aside")!;
     expect(aside.querySelector(".zimos-logo")).not.toBeNull();
-    expect(within(aside).getByRole("button", { name: "Switch store" })).toHaveTextContent("Nile Store");
   });
 });
 
 describe("the toolbar", () => {
+  it("names the open store, and opens the merchant's stores, their details and another account", async () => {
+    store("owner");
+    workspaceMock.workspaces = [workspaceMock.currentWorkspace!, fake<Workspace>({ id: "ws_2", name: "Delta Store", slug: "delta", role: "owner" })];
+    const { user } = renderWithProviders(<DashboardLayout />, { route: "/" });
+    const account = screen.getByRole("button", { name: "Account menu" });
+    expect(account).toHaveTextContent("Nile Store");
+
+    await user.click(account);
+    expect(await screen.findByRole("menuitem", { name: /Nile Store.*open now/ })).toBeInTheDocument();
+    for (const name of ["Add a store", "Edit your details", "Use another account", "Sign out"]) expect(screen.getByRole("menuitem", { name })).toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "Delta Store" }));
+    expect(workspaceMock.selectWorkspace).toHaveBeenCalledWith("ws_2");
+  });
+
   it("keeps the language and light or dark in the account menu", async () => {
     store("owner");
     const { user } = renderWithProviders(<DashboardLayout />, { route: "/orders" });
@@ -180,7 +192,7 @@ describe("the toolbar", () => {
     renderWithProviders(<DashboardLayout />, { route: "/orders" });
     const toolbar = screen.getByRole("banner", { name: "Toolbar" });
     expect(within(toolbar).getByRole("button", { name: "Search" })).toBeInTheDocument();
-    expect(within(toolbar).getByRole("link", { name: /nile/ })).toHaveAttribute("target", "_blank");
+    expect(within(toolbar).getByRole("link", { name: /View store/ })).toHaveAttribute("target", "_blank");
     expect(within(toolbar).getByRole("button", { name: "Copy link" })).toBeInTheDocument();
     // The language and light or dark are set once: in the account menu, not here.
     expect(within(toolbar).queryByRole("button", { name: /Arabic|العربية|عربي/ })).not.toBeInTheDocument();
