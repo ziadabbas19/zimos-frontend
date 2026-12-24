@@ -196,7 +196,7 @@ describe("the products report", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Linen shirt" }));
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Linen shirt — trend")).toBeInTheDocument();
+    expect(within(dialog).getByText("Linen shirt: trend")).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });

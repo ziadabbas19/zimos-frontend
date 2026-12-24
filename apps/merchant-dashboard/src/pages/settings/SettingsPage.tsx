@@ -70,7 +70,7 @@ const STRINGS = {
     ...SETTINGS_SECTION_STRINGS.ar,
     pageTitle: "الإعدادات",
     searchPlaceholder: "ابحث في الإعدادات…",
-    storeCardRole: "أنت داخل على هذا المتجر",
+    storeCardRole: "أنت الآن في هذا المتجر",
   },
 } satisfies Messages;
 

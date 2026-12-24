@@ -190,7 +190,7 @@ export function BlocklistPage() {
         <BlockModal
           onClose={() => setCreating(false)}
           onSaved={(result) => {
-            toast.success(result.created ? "Identifier blocked." : "Already blocked — reason and expiry updated.");
+            toast.success(result.created ? "Identifier blocked." : "Already blocked. Reason and expiry updated.");
             setCreating(false);
             void refresh({ silent: true });
           }}
@@ -327,7 +327,7 @@ function BlockModal({
             required
             inputMode="tel"
             placeholder="01012345678"
-            hint="Any format — it is matched on the normalized number, like the stores' own blocklists."
+            hint="Any format. It is matched on the normalized number, like the stores' own blocklists."
             value={value}
             onChange={(e) => setValue(e.target.value)}
           />

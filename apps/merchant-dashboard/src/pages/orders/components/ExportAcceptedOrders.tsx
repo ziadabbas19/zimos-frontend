@@ -8,6 +8,7 @@ import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { useOrderLabels } from "../orderLabels";
+import { formatNumber } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -37,13 +38,13 @@ const STRINGS = {
     description:
       "الطلبات المؤكدة: طلبات الدفع عند الاستلام بعد تأكيدها، والطلبات المدفوعة أونلاين بعد الدفع. الطلبات الملغاة لا تدخل. الأعمدة ثابتة دائمًا.",
     columns:
-      "رقم الطلب، التاريخ، العميل، الموبايل، العنوان، المنتجات بالكميات والإضافات والأسعار، الشحن، الخصم، الإجمالي، العملة، طريقة الدفع، حالة الدفع.",
+      "رقم الطلب، التاريخ، العميل، الهاتف، العنوان، المنتجات بالكميات والإضافات والأسعار، الشحن، الخصم، الإجمالي، العملة، طريقة الدفع، حالة الدفع.",
     from: "من",
     to: "إلى",
     stage: "المرحلة",
     allStages: "كل المراحل",
     format: "صيغة الملف",
-    masked: "أرقام الموبايل تظهر مخفية جزئيًا في الملف إلا إذا كان دورك يسمح برؤية أرقام العملاء كاملة.",
+    masked: "أرقام الهاتف تظهر مخفية جزئيًا في الملف إلا إذا كان دورك يسمح برؤية أرقام العملاء كاملة.",
     direct: "حتى {days} يومًا و{orders} طلب يُنزَّل الملف فورًا، وما هو أكبر يُجهَّز في الخلفية ويصلك رابطه في الإشعارات.",
     datesNeeded: "اختر تاريخ البداية والنهاية.",
     datesOrder: "تاريخ البداية يجب أن يسبق تاريخ النهاية.",
@@ -214,7 +215,7 @@ export function ExportAcceptedOrdersDialog({
               ))}
             </div>
           </fieldset>
-          {direct && <p className="text-xs text-ink-soft">{fmt(t.direct, { days: direct.maxDays, orders: direct.maxOrders.toLocaleString() })}</p>}
+          {direct && <p className="text-xs text-ink-soft">{fmt(t.direct, { days: direct.maxDays, orders: formatNumber(direct.maxOrders) })}</p>}
           <p className="text-xs text-ink-soft">{t.masked}</p>
           {error && <Alert variant="destructive">{error}</Alert>}
         </div>

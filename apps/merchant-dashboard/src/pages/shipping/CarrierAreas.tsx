@@ -28,7 +28,7 @@ const STRINGS = {
     review: "Review areas",
     dialogTitle: "{name} delivery areas",
     dialogHint:
-      "Areas are matched to {name}'s list by name. Change any that are wrong, and choose the ones that are missing — orders from a missing area wait for you to pick the place when booking.",
+      "Areas are matched to {name}'s list by name. Change any that are wrong, and choose the ones that are missing. Orders from a missing area wait for you to pick the place when booking.",
     summary:
       "{matched} of {cities} areas matched · {missing} missing · {manual} set by you",
     all: "All",
@@ -51,11 +51,11 @@ const STRINGS = {
   },
   ar: {
     title: "مناطق التوصيل",
-    hint: "كل محافظة ومدينة مربوطة بمكان في قائمة {name}. الأوردرات من منطقة مربوطة تُحجز بدون أن نسألك.",
+    hint: "كل محافظة ومدينة مربوطة بمكان في قائمة {name}. الطلبات من منطقة مربوطة تُحجز بدون أن نسألك.",
     review: "مراجعة المناطق",
     dialogTitle: "مناطق التوصيل مع {name}",
     dialogHint:
-      "تُربط المناطق بقائمة {name} بالاسم. غيّر أي ربط خاطئ واختر المناطق الناقصة — أوردرات المنطقة الناقصة تنتظر أن تختار المكان عند الحجز.",
+      "تُربط المناطق بقائمة {name} بالاسم. غيّر أي ربط خاطئ واختر المناطق الناقصة. طلبات المنطقة الناقصة تنتظر أن تختار المكان عند الحجز.",
     summary:
       "{matched} من {cities} منطقة مربوطة · {missing} ناقصة · {manual} اخترتها بنفسك",
     all: "الكل",

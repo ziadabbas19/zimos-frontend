@@ -128,7 +128,7 @@ const STRINGS = {
     kiosk: "الدفع في الكشك (أمان / مصاري)",
     bank_transfer: "تحويل بنكي",
     cash: "نقدًا",
-    mobile: "موبايل",
+    mobile: "هاتف",
     desktop: "كمبيوتر",
     tablet: "تابلت",
     unknown: "غير معروف",

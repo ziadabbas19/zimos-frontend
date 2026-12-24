@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { DetailRow } from "@/components/Drawer";
 import { FilterChips, SearchInput, SelectField, TextAreaField } from "@/components/forms";
+import { useSettledText } from "@/lib/useSettledText";
 import { Mono, Panel, Td, Th } from "@/components/Panel";
 import { Status, StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
@@ -333,16 +334,18 @@ function statusOptions(): { value: StatusFilter; label: string }[] {
 
 function CodeRedemptions({ codeId }: { codeId: string }) {
   const t = useT(REFERRAL_STRINGS);
-  const [q, setQ] = useState("");
+  const [typed, setTyped] = useState("");
+  // The redemptions are asked for once the typing rests, not on every letter.
+  const q = useSettledText(typed);
   const [status, setStatus] = useState<StatusFilter>("all");
   const [kind, setKind] = useState<"" | "new" | "existing">("");
-  const params: AdminRedemptionParams = { q: q.trim() || undefined, status: status === "all" ? undefined : status, merchantKind: kind || undefined };
+  const params: AdminRedemptionParams = { q: q || undefined, status: status === "all" ? undefined : status, merchantKind: kind || undefined };
   const { data, loading, error, refresh } = useAsync(() => adminApi.listCodeRedemptions(codeId, params), [codeId, q, status, kind]);
 
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <SearchInput value={q} onChange={setQ} placeholder={t.redSearch} />
+        <SearchInput value={typed} onChange={setTyped} placeholder={t.redSearch} />
         <SelectField label={t.merchant} value={kind} onChange={(e) => setKind(e.target.value as "" | "new" | "existing")}>
           <option value="">{t.redNewAndExisting}</option>
           <option value="new">{t.redNew}</option>

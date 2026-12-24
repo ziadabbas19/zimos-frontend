@@ -24,7 +24,7 @@ describe("HelpChat", () => {
     await user.click(screen.getByRole("button", { name: "مساعد زيموس" }));
     await user.type(screen.getByRole("textbox", { name: "اكتب سؤالك…" }), "ازاي اعمل كود خصم{Enter}");
     const answer = screen.getByText((_, el) => el?.getAttribute("data-slot") === "help-answer");
-    expect(within(answer).getByText("دوس «كود جديد».")).toBeInTheDocument();
+    expect(within(answer).getByText("اضغط «كود جديد».")).toBeInTheDocument();
     expect(within(answer).getByRole("img")).toHaveAttribute("src", "/help/ar/discounts.webp");
   });
 

@@ -83,7 +83,7 @@ import { inspectorNumber, inspectorUi } from "./inspector/strings";
 /** The section's Font group (components/fonts). */
 const SECTION_FONT = {
   en: { title: "Section font", hint: "Arabic and English fonts for everything in this section. Left on default, it follows the page, then the store's fonts." },
-  ar: { title: "خط القسم", hint: "الخط العربي والإنجليزي لكل ما في هذا القسم. على الافتراضي بيتبع الصفحة، ثم خطوط المتجر." },
+  ar: { title: "خط القسم", hint: "الخط العربي والإنجليزي لكل ما في هذا القسم. على الافتراضي يتبع الصفحة، ثم خطوط المتجر." },
 } as const;
 
 function hasSectionFont(section: PageSection): boolean {

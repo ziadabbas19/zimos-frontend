@@ -61,8 +61,8 @@ export const STORE_REPORT_STRINGS = {
     productsCount_other: "{n} products",
     showAll: "Show all {n}",
     noCostBadge: "No cost",
-    noCost_one: "1 product has no cost — not counted",
-    noCost_other: "{n} products have no cost — not counted",
+    noCost_one: "1 product has no cost, not counted",
+    noCost_other: "{n} products have no cost, not counted",
     storeTime: "Times follow the store's time zone ({zone}).",
   },
   ar: {

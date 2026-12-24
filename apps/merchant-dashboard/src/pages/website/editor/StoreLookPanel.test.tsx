@@ -134,7 +134,7 @@ describe("StoreLookPanel — accent per mode", () => {
   it("says when the theme's own colour is in use", async () => {
     const { user } = renderPanel(look({ storeTheme: "warm" }));
     await openPage(user, "Brand colour");
-    expect(screen.getAllByText("Not set yet — your store uses the theme's own colour.")).toHaveLength(2);
+    expect(screen.getAllByText("Not set yet. Your store uses the theme's own colour.")).toHaveLength(2);
     // The theme's defaults show in the pickers, and read well.
     expect(screen.getByLabelText("Light mode colour picker")).toHaveValue("#a64a24");
     expect(screen.queryByRole("status")).toBeNull();

@@ -15,6 +15,7 @@ import { Modal } from "@/components/Modal";
 import { TextField } from "@/components/Field";
 import { SettingsRow } from "@/components/settings";
 import { formatDate } from "@/lib/format";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * Backup codes for two-step sign-in (backend: auth/twoFactorRecovery.js):
@@ -154,7 +155,7 @@ export function BackupCodesPanel({ status, onChanged }: { status: TwoFactorStatu
                 variant="outline"
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(text);
+                    await copyOrThrow(text);
                     toast.success(t.copied);
                   } catch {
                     /* the codes are on screen to copy by hand */

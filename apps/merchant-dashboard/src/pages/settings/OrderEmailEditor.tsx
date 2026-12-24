@@ -72,7 +72,7 @@ const STRINGS = {
     subjectRequired: "Write a subject.",
     bodyRequired: "Write the message.",
     blocksRequired: "Add at least one block.",
-    fixBlocks: "Some blocks need filling in — they're marked in red.",
+    fixBlocks: "Some blocks need filling in. They're marked in red.",
   },
   ar: {
     modeLabel: "طريقة كتابة الرسالة",
@@ -108,7 +108,7 @@ const STRINGS = {
     subjectRequired: "اكتب عنوان الرسالة.",
     bodyRequired: "اكتب نص الرسالة.",
     blocksRequired: "أضف عنصرًا واحدًا على الأقل.",
-    fixBlocks: "توجد عناصر تحتاج إلى استكمال — مميّزة بالأحمر.",
+    fixBlocks: "توجد عناصر مميّزة بالأحمر تحتاج إلى استكمال.",
   },
 } satisfies Messages;
 

@@ -72,13 +72,13 @@ const ZONE_NAMES: Record<HeaderZone, [string, string]> = {
 };
 
 const PART_NAMES: Record<HeaderPartType, [string, string]> = {
-  logo: ["Logo", "اللوجو"],
+  logo: ["Logo", "الشعار"],
   menu: ["Menu", "القائمة"],
   search: ["Search", "البحث"],
   account: ["Account", "الحساب"],
   wishlist: ["Wish list", "المفضلة"],
   cart: ["Cart", "السلة"],
-  phone: ["Phone menu button", "زر القائمة على الموبايل"],
+  phone: ["Phone menu button", "زر القائمة على الهاتف"],
   notice: ["Announcement", "الإعلان"],
   link: ["Link", "رابط"],
   text: ["Words", "كلام"],
@@ -87,7 +87,7 @@ const PART_NAMES: Record<HeaderPartType, [string, string]> = {
   language: ["Language switch", "تبديل اللغة"],
 };
 
-const SCREEN_NAMES = { base: ["computer", "الكمبيوتر"], tablet: ["tablet", "التابلت"], mobile: ["phone", "الموبايل"] } as const;
+const SCREEN_NAMES = { base: ["computer", "الكمبيوتر"], tablet: ["tablet", "التابلت"], mobile: ["phone", "الهاتف"] } as const;
 
 function useXsLook(): string | null {
   const { currentWorkspace } = useWorkspace();
@@ -215,17 +215,17 @@ export function HeaderLayoutBlock({ saved, onChange }: { saved: unknown; onChang
 
   return (
     <LookBlock
-      title={isAr ? "ترتيب الهيدر" : "Header layout"}
+      title={isAr ? "ترتيب رأس الصفحة" : "Header layout"}
       hint={
         isAr
-          ? `اسحب أي جزء لمكان تاني أو صندوق تاني، أو احذفه أو ضيف جديد. الترتيب ده لشاشة ${screenName}.`
+          ? `اسحب أي جزء إلى مكان أو صندوق آخر، أو احذفه، أو أضف جزءًا جديدًا. هذا الترتيب لشاشة ${screenName}.`
           : `Drag any part to another place or box, remove it or add one. This is the layout for the ${screenName}.`
       }
     >
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {screen !== "base" && own && (
           <Button type="button" size="sm" variant="outline" onClick={() => onChange(withZonesOn(saved, screen, null, look))}>
-            {isAr ? "زي ترتيب الكمبيوتر" : "Use the computer's layout"}
+            {isAr ? "استخدام ترتيب الكمبيوتر" : "Use the computer's layout"}
           </Button>
         )}
         {saved !== undefined && (
@@ -235,10 +235,10 @@ export function HeaderLayoutBlock({ saved, onChange }: { saved: unknown; onChang
         )}
       </div>
       {!Object.values(zones).flat().some((part) => part.type === "cart") && (
-        <p className="text-sm text-danger">{isAr ? `السلة مش موجودة في هيدر ${screenName}، والعميل مش هيلاقي طلبه.` : `There is no cart button on the ${screenName}: shoppers can't get back to their order.`}</p>
+        <p className="text-sm text-danger">{isAr ? `لا يوجد زر للسلة في رأس الصفحة على ${screenName}، فلا يستطيع العملاء الرجوع إلى طلبهم.` : `There is no cart button on the ${screenName}: shoppers can't get back to their order.`}</p>
       )}
       {screen === "mobile" && Object.values(zones).flat().some((part) => part.type === "menu") && (
-        <p className="text-sm text-ink-soft">{isAr ? "على الموبايل القائمة بتفتح من زر القائمة، فصف الروابط مش بيظهر." : "On a phone the links open from the phone menu button, so the row of links is not shown."}</p>
+        <p className="text-sm text-ink-soft">{isAr ? "على الهاتف تفتح الروابط من زر القائمة، لذلك لا يظهر صف الروابط." : "On a phone the links open from the phone menu button, so the row of links is not shown."}</p>
       )}
       <div ref={listRef} className="contents">
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -300,7 +300,7 @@ export function HeaderLayoutBlock({ saved, onChange }: { saved: unknown; onChang
                 </ul>
               </SortableContext>
               <select
-                aria-label={isAr ? "ضيف جزء هنا" : "Add a part here"}
+                aria-label={isAr ? "أضف جزءًا هنا" : "Add a part here"}
                 className={cn(selectClass, "mt-1.5 w-full")}
                 value=""
                 onChange={(e) => {
@@ -315,7 +315,7 @@ export function HeaderLayoutBlock({ saved, onChange }: { saved: unknown; onChang
                   set(addPart(zones, zone, part));
                 }}
               >
-                <option value="">{isAr ? "+ ضيف جزء هنا" : "+ Add a part here"}</option>
+                <option value="">{isAr ? "+ أضف جزءًا هنا" : "+ Add a part here"}</option>
                 {[...missingParts(zones), "link" as const, "text" as const].map((type) => (
                   <option key={type} value={type}>
                     {name(type)}
@@ -421,7 +421,7 @@ export function FooterLayoutBlock({
 
   return (
     <LookBlock
-      title={isAr ? "ترتيب الفوتر" : "Footer layout"}
+      title={isAr ? "ترتيب تذييل الصفحة" : "Footer layout"}
       hint={
         isAr
           ? `رتب الأعمدة بالسحب، وغير عرض كل عمود ومحاذاته (العرض لشاشة ${screenName}). سطر حقوق تصميم القالب ثابت بحكم ترخيصه.`
@@ -430,7 +430,7 @@ export function FooterLayoutBlock({
     >
       {(
         [
-          [isAr ? "الفوتر لوحة بحواف دائرية من فوق" : "Footer as a panel, rounded at the top", raised, (on) => onChange({ raised: on })],
+          [isAr ? "تذييل الصفحة لوحة بحواف دائرية من فوق" : "Footer as a panel, rounded at the top", raised, (on) => onChange({ raised: on })],
           [isAr ? "مجموعات الروابط مطوية على الجوال" : "Fold the link groups on a phone", fold, (on) => onChange({ fold: on })],
         ] satisfies [string, boolean, (on: boolean) => void][]
       ).map(([label, checked, change]) => (
@@ -440,7 +440,7 @@ export function FooterLayoutBlock({
         </label>
       ))}
 
-      <h4 className="pt-2 text-sm font-semibold text-ink-soft">{isAr ? "شريط المميزات فوق الفوتر" : "Promises along the top"}</h4>
+      <h4 className="pt-2 text-sm font-semibold text-ink-soft">{isAr ? "شريط المميزات فوق تذييل الصفحة" : "Promises along the top"}</h4>
       {features.map((feature, i) => (
         <div key={i} className="space-y-1.5 rounded-[0.75rem] p-2 ring-1 ring-line">
           <div className="flex gap-1.5">
@@ -492,7 +492,7 @@ export function FooterLayoutBlock({
           onClick={() => setFeatures([...features, { icon: FOOTER_FEATURE_ICONS[features.length], label: isAr ? "ميزة جديدة" : "New promise" }])}
         >
           <IconPlus className="size-4" aria-hidden />
-          {isAr ? "ضيف ميزة" : "Add a promise"}
+          {isAr ? "أضف ميزة" : "Add a promise"}
         </Button>
       )}
 
@@ -541,7 +541,7 @@ export function FooterLayoutBlock({
                             : "One payment method a line"
                           : col.type === "contact"
                             ? isAr
-                              ? "العنوان، الإيميل، المواعيد… سطر لكل واحد"
+                              ? "العنوان، البريد الإلكتروني، المواعيد… سطر لكل واحد"
                               : "Address, email, opening hours… one a line"
                             : isAr
                               ? "سطر تحت العنوان"
@@ -554,7 +554,7 @@ export function FooterLayoutBlock({
                   {col.type === "newsletter" &&
                     (
                       [
-                        ["placeholder", isAr ? "كلام خانة الإيميل" : "Words in the email field"],
+                        ["placeholder", isAr ? "نص خانة البريد الإلكتروني" : "Words in the email field"],
                         ["button", isAr ? "كلام الزر" : "Words on the button"],
                       ] as const
                     ).map(([key, label]) => (
@@ -585,7 +585,7 @@ export function FooterLayoutBlock({
                         checked={col.under === true}
                         onChange={(e) => patch(col.id, { under: e.target.checked || undefined }, "under")}
                       />
-                      {isAr ? "تحت العمود اللي قبله" : "Under the column before it"}
+                      {isAr ? "تحت العمود السابق" : "Under the column before it"}
                     </label>
                   )}
                   <div className="flex flex-wrap gap-1.5">
@@ -637,7 +637,7 @@ export function FooterLayoutBlock({
       </DndContext>
       {addable.length > 0 && (
         <select
-          aria-label={isAr ? "ضيف عمود" : "Add a column"}
+          aria-label={isAr ? "أضف عمودًا" : "Add a column"}
           className={cn(selectClass, "w-full")}
           value=""
           onChange={(e) => {
@@ -649,7 +649,7 @@ export function FooterLayoutBlock({
             setColumns([...columns, column]);
           }}
         >
-          <option value="">{isAr ? "+ ضيف عمود" : "+ Add a column"}</option>
+          <option value="">{isAr ? "+ أضف عمودًا" : "+ Add a column"}</option>
           {addable.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -695,13 +695,13 @@ export function FooterLayoutBlock({
       <p className="text-sm text-ink-soft">{isAr ? "سطر حقوق تصميم القالب: ثابت ولا يحذف (شرط ترخيص القالب)." : "The template's design credit: always shown (its licence asks for it)."}</p>
       <p className="text-sm text-ink-soft">
         {isAr
-          ? "«مدعوم من زيموس» لا يحذف من هنا: يخفيه «إخفاء شعار ZIMOS» في إعدادات المتجر ← عام، إن كانت باقتك تتيح ذلك."
+          ? "لا يُحذف «مدعوم من زيموس» من هنا: يخفيه «إخفاء شعار ZIMOS» في إعدادات المتجر ← عام، إن كانت باقتك تتيح ذلك."
           : "“Powered by Zimos” is not removed here: “Hide ZIMOS branding” in Store settings → General hides it, where your plan allows."}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" size="sm" variant="outline" onClick={() => setBottom([...bottom, { id: partId("text"), type: "text", label: isAr ? "كلام جديد" : "New words" }])}>
           <IconPlus className="size-4" aria-hidden />
-          {isAr ? "ضيف كلام" : "Add words"}
+          {isAr ? "أضف نصًا" : "Add words"}
         </Button>
         {(["rights", "powered", "policies", "social"] as const)
           .filter((type) => !bottom.some((p) => p.type === type))

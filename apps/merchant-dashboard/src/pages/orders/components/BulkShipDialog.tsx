@@ -27,7 +27,7 @@ const STRINGS = {
     readyHint:
       "Each order is booked with {name} in the background; you'll get a report per order.",
     missingTitle: "Need an area on {name}'s list",
-    regionGroup: "{area} — {count} orders",
+    regionGroup: "{area}: {count} orders",
     regionHint: "Saved for every order from {area}, now and later.",
     orderHint: "For this order only.",
     orderAddress: "{province} / {city}",
@@ -48,7 +48,7 @@ const STRINGS = {
     readyTitle: "جاهز للحجز",
     readyHint: "يُحجز كل طلب مع {name} في الخلفية، ويصلك تقرير لكل طلب.",
     missingTitle: "يحتاج منطقة من قائمة {name}",
-    regionGroup: "{area} — {count} طلب",
+    regionGroup: "{area}: {count} طلب",
     regionHint: "يُحفظ لكل الطلبات من {area}، الآن ولاحقًا.",
     orderHint: "لهذا الطلب فقط.",
     orderAddress: "{province} / {city}",

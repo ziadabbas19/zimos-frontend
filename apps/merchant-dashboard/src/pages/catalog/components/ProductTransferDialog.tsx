@@ -53,7 +53,7 @@ const STRINGS = {
       "Copies the name, description, images, options and prices of one product from a Shopify store. It is created as a draft with no stock. Only import products you have the right to sell.",
     importLink: "Import product",
     exportHint:
-      "Downloads every product that is not archived — with variants, offers, collections and page content — as one JSON file. Import it in another ZIMOS store to copy your catalog.",
+      "Downloads every product that is not archived as one JSON file, with variants, offers, collections and page content. Import it in another ZIMOS store to copy your catalog.",
     exportButton: "Download JSON",
     exporting: "Preparing…",
     uploading: "Uploading…",
@@ -97,7 +97,7 @@ const STRINGS = {
       "ينسخ اسم ووصف وصور وخيارات وأسعار منتج واحد من متجر Shopify. يُنشأ كمسودة بدون مخزون. استورد فقط المنتجات التي يحق لك بيعها.",
     importLink: "استيراد المنتج",
     exportHint:
-      "يحمّل كل المنتجات غير المؤرشفة — بالمتغيرات والعروض والمجموعات ومحتوى الصفحة — في ملف JSON واحد. استورده في متجر ZIMOS آخر لنسخ منتجاتك.",
+      "يحمّل كل المنتجات غير المؤرشفة في ملف JSON واحد، بالمتغيرات والعروض والمجموعات ومحتوى الصفحة. استورده في متجر ZIMOS آخر لنسخ منتجاتك.",
     exportButton: "تحميل JSON",
     exporting: "جارٍ التجهيز…",
     uploading: "جارٍ الرفع…",

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { IconCustomers, IconDownload, IconMailCheck, IconSprout, IconUserAdd, IconUserCheck } from "@/components/icons";
 import { formatCount } from "@/lib/analytics";
@@ -175,12 +175,17 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
   const filtered = Boolean(q || type || tag || segmentId);
   const filterCount = [type, tag, segmentId].filter(Boolean).length;
 
+  // The filter on screen now: a further page asked for under an earlier one is dropped when it lands.
+  const onScreen = useRef(params);
+  onScreen.current = params;
+
   async function loadMore() {
     const cursor = list.data?.nextCursor;
     if (!cursor) return;
     setLoadingMore(true);
     try {
       const next = await contactsList(apiClient, workspaceId, { ...params, limit: 50, cursor });
+      if (onScreen.current !== params) return;
       list.setData((prev) => ({ ...prev, ...next, total: prev?.total, leads: prev?.leads, customers: prev?.customers, consenting: prev?.consenting, contacts: [...(prev?.contacts ?? []), ...next.contacts] }));
     } catch (err) {
       toast.error(errorMessage(err));

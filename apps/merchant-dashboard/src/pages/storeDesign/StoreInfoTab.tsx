@@ -45,7 +45,7 @@ const STRINGS = {
     shipping_policy: "سياسة الشحن",
     return_policy: "سياسة الاسترجاع",
     cod_policy: "سياسة الدفع عند الاستلام",
-    cardShown: "إظهار هذا الكارت",
+    cardShown: "إظهار هذه البطاقة",
     cardTitle: "العنوان",
     cardPoints: "النقاط (نقطة في كل سطر)",
     cardPointsHint: "حتى ثمانية أسطر قصيرة، مثال: التوصيل خلال 2-5 أيام عمل.",

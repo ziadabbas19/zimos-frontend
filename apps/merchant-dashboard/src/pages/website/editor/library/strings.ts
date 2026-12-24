@@ -1,6 +1,7 @@
 import { intlLocaleOf } from "@/i18n/LocaleContext";
 import type { PluralForms } from "@/lib/plural";
 import type { EditorLocale } from "../editorLocale";
+import { numberFormat } from "@/lib/numbers";
 
 /**
  * The words of the editor's start side — the section list, its rows and
@@ -20,12 +21,12 @@ function counted(locale: EditorLocale, n: number, forms: PluralForms): string {
   } catch {
     /* an engine without PluralRules: the general form */
   }
-  return (forms[rule] ?? forms.other).replace("{n}", new Intl.NumberFormat(tag).format(n));
+  return (forms[rule] ?? forms.other).replace("{n}", numberFormat({}, tag).format(n));
 }
 
 /** A bare figure in the language's digits (a position, a rating). */
 function figure(locale: EditorLocale, n: number): string {
-  return new Intl.NumberFormat(intlLocaleOf(locale)).format(n);
+  return numberFormat({}, intlLocaleOf(locale)).format(n);
 }
 
 const EN = {
@@ -48,7 +49,7 @@ const EN = {
   remove: "Delete",
   removeAria: (label: string) => `Delete ${label}`,
   addHere: "Add a section here",
-  emptyPage: "This page is empty — add its first section.",
+  emptyPage: "This page is empty. Add its first section.",
   addSection: "Add a section",
   announcement: "Announcement bar",
   header: "Header",
@@ -176,7 +177,7 @@ const AR: LeftUi = {
   remove: "حذف",
   removeAria: (label) => `حذف ${label}`,
   addHere: "إضافة قسم هنا",
-  emptyPage: "الصفحة فارغة — أضف أول قسم.",
+  emptyPage: "الصفحة فارغة. أضف أول قسم.",
   addSection: "إضافة قسم",
   announcement: "شريط الإعلان",
   header: "الترويسة",
@@ -197,11 +198,11 @@ const AR: LeftUi = {
   image: "صورة",
   noImage: "لا توجد صورة بعد",
   images: (n) => counted("ar", n, { one: "صورة واحدة", two: "صورتان", few: "{n} صور", other: "{n} صورة" }),
-  rows: (n) => counted("ar", n, { one: "صف واحد", two: "صفان", few: "{n} صفوف", other: "{n} صفا" }),
+  rows: (n) => counted("ar", n, { one: "صف واحد", two: "صفان", few: "{n} صفوف", other: "{n} صفًا" }),
   items: (n) => counted("ar", n, { one: "عنصر واحد", two: "عنصران", few: "{n} عناصر", other: "{n} عنصرا" }),
-  products: (n) => counted("ar", n, { one: "منتج واحد", two: "منتجان", few: "{n} منتجات", other: "{n} منتجا" }),
+  products: (n) => counted("ar", n, { one: "منتج واحد", two: "منتجان", few: "{n} منتجات", other: "{n} منتجًا" }),
   collections: (n) => counted("ar", n, { one: "مجموعة واحدة", two: "مجموعتان", few: "{n} مجموعات", other: "{n} مجموعة" }),
-  links: (n) => counted("ar", n, { one: "رابط واحد", two: "رابطان", few: "{n} روابط", other: "{n} رابطا" }),
+  links: (n) => counted("ar", n, { one: "رابط واحد", two: "رابطان", few: "{n} روابط", other: "{n} رابطًا" }),
   steps: (n) => counted("ar", n, { one: "خطوة واحدة", two: "خطوتان", few: "{n} خطوات", other: "{n} خطوة" }),
   tabs: (n) => counted("ar", n, { one: "تبويب واحد", two: "تبويبان", few: "{n} تبويبات", other: "{n} تبويبا" }),
   slides: (n) => counted("ar", n, { one: "شريحة واحدة", two: "شريحتان", few: "{n} شرائح", other: "{n} شريحة" }),
@@ -252,7 +253,7 @@ const AR: LeftUi = {
   saved: "محفوظاتي",
   savedTitle: "محفوظاتي",
   savedHint: "أقسام حفظتها لتستخدمها مرة أخرى في أي صفحة.",
-  savedEmptyTitle: "لم تحفظ شيئا بعد",
+  savedEmptyTitle: "لم تحفظ شيئًا بعد",
   savedEmptyBody: "افتح «…» بجانب أي قسم واختر «حفظ في مكتبتي».",
   savedLoadFailed: "تعذر تحميل أقسامك المحفوظة.",
   retry: "إعادة المحاولة",
@@ -269,12 +270,12 @@ const AR: LeftUi = {
   cancel: "إلغاء",
 
   saveSheetTitle: "حفظ هذا القسم",
-  saveSheetHint: "احتفظ به في مكتبتك وأضفه إلى أي صفحة لاحقا.",
+  saveSheetHint: "احتفظ به في مكتبتك وأضفه إلى أي صفحة لاحقًا.",
   saveName: "اسمه في مكتبتك",
-  saveNamePlaceholder: "مثلا: عرض الشتاء",
+  saveNamePlaceholder: "مثلًا: عرض الشتاء",
   saveOnlyThisFunnel: "لهذا المسار فقط",
   save: "حفظ",
-  saving: "جار الحفظ…",
+  saving: "جارٍ الحفظ…",
   savedDone: "حفظ في مكتبتك.",
 };
 

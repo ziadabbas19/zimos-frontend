@@ -11,15 +11,15 @@ const STRINGS = {
   en: {
     title: "Store fonts",
     hint: "One font for Arabic text and one for English text, across the whole store. Default keeps the theme's fonts. A page, a section or an element can have its own (Style → Font).",
-    template: "One font for Arabic text and one for English text, across the whole store — the template's bands, header and footer too. Default keeps the template's fonts.",
+    template: "One font for Arabic text and one for English text, across the whole store, including the template's bands, header and footer. Default keeps the template's fonts.",
     ar: "Arabic font",
     en: "English font",
     pageFont: "This page's font…",
   },
   ar: {
     title: "خطوط المتجر",
-    hint: "خط للنص العربي وخط للنص الإنجليزي في المتجر كله. الافتراضي بيحتفظ بخطوط الثيم. الصفحة أو القسم أو العنصر ممكن يكون ليه خط خاص (التنسيق ← الخط).",
-    template: "خط للنص العربي وخط للنص الإنجليزي في المتجر كله، وأقسام القالب ورأسه وتذييله كمان. الافتراضي بيحتفظ بخطوط القالب.",
+    hint: "خط للنص العربي وخط للنص الإنجليزي في المتجر كله. الافتراضي يحتفظ بخطوط الثيم. ويمكن أن يكون للصفحة أو القسم أو العنصر خط خاص (التنسيق ← الخط).",
+    template: "خط للنص العربي وخط للنص الإنجليزي في المتجر كله، بما فيه أقسام القالب ورأسه وتذييله. الافتراضي يحتفظ بخطوط القالب.",
     ar: "الخط العربي",
     en: "الخط الإنجليزي",
     pageFont: "خط هذه الصفحة…",

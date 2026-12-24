@@ -923,7 +923,13 @@ html:has(.zm) {
 
 /* The bold Arabic face is narrower than the title sizes were set for: a little larger keeps the same weight on the page. */
 .zm:is([dir="rtl"] *) .zm-h1 .ln {
+  margin-block-end: -0.3em;
   font-size: 1.12em;
+}
+
+/* Room under the line for the dots of ي, which hang below it; the margin above gives the space back. */
+.zm:is([dir="rtl"] *) .zm-h1 .ln > span {
+  padding-block-end: 0.3em;
 }
 
 .zm-h1 .ln > span {

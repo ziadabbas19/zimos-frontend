@@ -10,7 +10,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 
 const STRINGS = {
   en: { add: "Add to board", on: "On your board", added: "Added to your Analytics page.", removed: "Taken off your Analytics page.", full: "Your board is full. Take a card off it first." },
-  ar: { add: "إضافة إلى اللوحة", on: "على لوحتك", added: "أُضيف إلى صفحة التحليلات.", removed: "أُزيل من صفحة التحليلات.", full: "لوحتك ممتلئة. أزل كارتًا منها أولًا." },
+  ar: { add: "إضافة إلى اللوحة", on: "على لوحتك", added: "أُضيف إلى صفحة التحليلات.", removed: "أُزيل من صفحة التحليلات.", full: "لوحتك ممتلئة. أزل بطاقة منها أولًا." },
 } satisfies Messages;
 
 /** Keeps the report on screen as a card of this member's board, or takes it off. Drawn once the board is known. */

@@ -71,7 +71,7 @@ const STRINGS = {
     fullNamePlaceholder: "اسمك",
     email: "البريد الإلكتروني",
     phone: "رقم الهاتف",
-    invalidPhone: "أدخل رقم موبايل صحيحًا (8 أرقام على الأقل).",
+    invalidPhone: "أدخل رقم هاتف صحيحًا (8 أرقام على الأقل).",
     password: "كلمة المرور",
     passwordPlaceholder: "8 أحرف على الأقل",
     confirm: "تأكيد كلمة المرور",

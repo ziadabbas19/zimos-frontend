@@ -4,8 +4,8 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatDay } from "@/lib/wholeNumber";
 
 const STRINGS = {
-  en: { line: "Pre-order — ships by {date}" },
-  ar: { line: "طلب مسبق — يُشحن قبل {date}" },
+  en: { line: "Pre-order, ships by {date}" },
+  ar: { line: "طلب مسبق، يُشحن قبل {date}" },
 } satisfies Messages;
 
 /**

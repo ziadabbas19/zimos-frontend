@@ -1,6 +1,7 @@
 import type { Discount, DiscountStatus, DiscountType } from "@store-builder/api-client";
 import { formatDate, formatMoney, formatPercent } from "@/lib/format";
 import { fmt, type Messages } from "@/i18n/LocaleContext";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * What the discounts tab says and how it reads a discount: its status as a
@@ -100,7 +101,7 @@ export const DISCOUNT_STRINGS = {
     percentageHint: "Between 0 and 100.",
     amountOff: "Amount off",
     minimumSubtotal: "Minimum subtotal",
-    minimumSubtotalHint: "Optional — the order subtotal must reach this before the discount applies.",
+    minimumSubtotalHint: "Optional. The order subtotal must reach this before the discount applies.",
     startsAt: "Start date",
     endsAt: "End date",
     usageLimit: "Usage limit",
@@ -116,7 +117,7 @@ export const DISCOUNT_STRINGS = {
     loading: "Loading",
     filterProducts: "Filter products…",
     selectedCount: "{count} selected",
-    noProducts: "No products yet — add one in Catalog first.",
+    noProducts: "No products yet. Add one in Catalog first.",
     noMatch: "No products match.",
     thisDiscount: "This discount",
     // preview
@@ -139,7 +140,7 @@ export const DISCOUNT_STRINGS = {
     previewSpecific: "Applies only to the products you chose.",
     previewBuyXGetY: "This offer is worked out in the store from what is in the cart.",
     previewNoValue: "Enter the value to see the new total.",
-    previewDisclaimer: "For illustration only — the real price is worked out by your store at checkout.",
+    previewDisclaimer: "For illustration only. The real price is worked out by your store at checkout.",
   },
   ar: {
     create: "كود جديد",
@@ -231,7 +232,7 @@ export const DISCOUNT_STRINGS = {
     percentageHint: "بين 0 و100.",
     amountOff: "مبلغ الخصم",
     minimumSubtotal: "الحد الأدنى للطلب",
-    minimumSubtotalHint: "اختياري — يجب أن يصل المجموع الفرعي للطلب إلى هذا المبلغ حتى يُطبَّق الخصم.",
+    minimumSubtotalHint: "اختياري. يجب أن يصل المجموع الفرعي للطلب إلى هذا المبلغ حتى يُطبَّق الخصم.",
     startsAt: "تاريخ البداية",
     endsAt: "تاريخ النهاية",
     usageLimit: "حد الاستخدام",
@@ -247,7 +248,7 @@ export const DISCOUNT_STRINGS = {
     loading: "جارٍ التحميل",
     filterProducts: "ابحث في المنتجات…",
     selectedCount: "تم تحديد {count}",
-    noProducts: "لا توجد منتجات بعد — أضف منتجًا من صفحة المنتجات أولًا.",
+    noProducts: "لا توجد منتجات بعد. أضف منتجًا من صفحة المنتجات أولًا.",
     noMatch: "لا توجد منتجات مطابقة.",
     thisDiscount: "هذا الخصم",
     previewTitle: "كما يراه العميل",
@@ -269,7 +270,7 @@ export const DISCOUNT_STRINGS = {
     previewSpecific: "يُطبَّق على المنتجات التي اخترتها فقط.",
     previewBuyXGetY: "يُحسب هذا العرض في المتجر حسب ما في السلة.",
     previewNoValue: "اكتب القيمة لترى الإجمالي الجديد.",
-    previewDisclaimer: "للتوضيح فقط — السعر الفعلي يحسبه متجرك عند إتمام الطلب.",
+    previewDisclaimer: "للتوضيح فقط. السعر الفعلي يحسبه متجرك عند إتمام الطلب.",
   },
 } satisfies Messages;
 
@@ -346,7 +347,7 @@ export function generateCode(): string {
 /** Puts text on the clipboard; false when the browser refuses. */
 export async function copyText(text: string): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(text);
+    await copyOrThrow(text);
     return true;
   } catch {
     const field = document.createElement("textarea");

@@ -24,12 +24,12 @@ const STRINGS = {
     waiting_one: "1 waiting",
     waiting_other: "{n} waiting",
     listHint:
-      "Shoppers leave a mobile number or email on a sold-out variant. When it's back — a stock edit, an import or a return — each one gets one message, once.",
+      "Shoppers leave a mobile number or email on a sold-out variant. When it's back through a stock edit, an import or a return, each one gets one message, once.",
     colProduct: "Product",
     colWaiting: "Waiting",
     colNotified: "Already told",
     colLast: "Last sign-up",
-    loadFailed: "Couldn't load who's waiting for a restock — try again",
+    loadFailed: "Couldn't load who's waiting for a restock. Try again",
   },
   ar: {
     title: "بانتظار عودة المخزون",
@@ -43,12 +43,12 @@ const STRINGS = {
     waiting_few: "{n} عملاء ينتظرون",
     waiting_other: "{n} عميلًا ينتظرون",
     listHint:
-      "يترك العملاء رقم هاتف أو بريدًا إلكترونيًا على النوع الذي نفد. فور عودته — بتعديل المخزون أو باستيراد أو بمرتجع — تصل إلى كل منهم رسالة واحدة فقط.",
+      "يترك العملاء رقم هاتف أو بريدًا إلكترونيًا على المتغير الذي نفد. فور عودته بتعديل المخزون أو باستيراد أو بمرتجع، تصل إلى كل منهم رسالة واحدة فقط.",
     colProduct: "المنتج",
     colWaiting: "المنتظرون",
     colNotified: "تم إبلاغهم",
     colLast: "آخر تسجيل",
-    loadFailed: "تعذّر تحميل قائمة المنتظرين لعودة المنتجات — حاول مرة أخرى",
+    loadFailed: "تعذّر تحميل قائمة المنتظرين لعودة المنتجات. حاول مرة أخرى",
   },
 } satisfies Messages;
 

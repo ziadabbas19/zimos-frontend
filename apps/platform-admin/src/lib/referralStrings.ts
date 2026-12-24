@@ -175,7 +175,7 @@ export const REFERRAL_STRINGS = {
     codeCreate: "Create code",
     codeHintNew: "3–32 letters, digits or dashes. It can't be changed later.",
     codeHintFixed: "Codes can't be renamed.",
-    labelHint: "Internal only — merchants never see it.",
+    labelHint: "Internal only. Merchants never see it.",
 
     // The first kind of code's form (components/referrals)
     fieldsLabelPlaceholder: "e.g. Nasr City",
@@ -187,7 +187,7 @@ export const REFERRAL_STRINGS = {
     fieldsRateDefault: "Default {rate}",
     fieldsRateHint: "Leave empty for the platform default. Applies to payments recorded from now on.",
     fieldsActiveHint:
-      "An inactive code can't be entered by new merchants, and gives no discount or commission on any payment from now on — including charges already priced with it.",
+      "An inactive code can't be entered by new merchants, and gives no discount or commission on any payment from now on, including charges already priced with it.",
 
     // Totals, status and the ledger
     totalsPending: " pending · ",
@@ -205,7 +205,7 @@ export const REFERRAL_STRINGS = {
     markPaidTitle: "Mark commission paid",
     markPaidDescription: "{amount} for {name}'s payment on {date}.",
     markPaidThisMerchant: "this merchant",
-    markPaidNotice: "This only records that you paid the agent — Zimos moves no money. It can’t be undone.",
+    markPaidNotice: "This only records that you paid the agent. Zimos moves no money. It can’t be undone.",
     markPaidPlaceholder: "e.g. Bank transfer, ref 1234",
     markPaidHint: "Optional. The agent can see it.",
     merchantsCodeEntered: "Code entered",
@@ -236,7 +236,7 @@ export const REFERRAL_STRINGS = {
     formDefaultDescription: "Changes apply to stores that enter the code from now on, and to payments still to come. Past payments never change.",
     formAgentHint: "Optional. No agent: a discount only, no commission. Stores already linked keep their agent.",
     formWhoHint: "New: an owner with no other store and no payment yet.",
-    formActiveHint: "Off: it can't be entered, and gives no discount or commission on any payment from now on — including charges already priced with it.",
+    formActiveHint: "Off: it can't be entered, and gives no discount or commission on any payment from now on, including charges already priced with it.",
     formOffWarnTrial: "{trial} store(s) on a trial entered this code and haven't paid yet: switched off, they lose its discount on their first payment. {current} store(s) use it now.",
     formOffWarn: "{current} store(s) use it now; switched off, their payments from now on get no discount and earn no commission.",
     formEndsHint: "Optional. Stores that entered it keep it.",
@@ -623,7 +623,7 @@ export const REFERRAL_STRINGS = {
     codeCreate: "إنشاء الكود",
     codeHintNew: "من 3 إلى 32 حرفًا أو رقمًا أو شرطة. لا يمكن تغييره لاحقًا.",
     codeHintFixed: "لا يمكن إعادة تسمية الأكواد.",
-    labelHint: "للاستخدام الداخلي فقط — لا يراها التجار أبدًا.",
+    labelHint: "للاستخدام الداخلي فقط. لا يراها التجار أبدًا.",
 
     // The first kind of code's form (components/referrals)
     fieldsLabelPlaceholder: "مثال: مدينة نصر",
@@ -635,7 +635,7 @@ export const REFERRAL_STRINGS = {
     fieldsRateDefault: "الافتراضي {rate}",
     fieldsRateHint: "اتركه فارغًا لاعتماد النسبة الافتراضية للمنصة. يسري على الدفعات المسجلة من الآن فصاعدًا.",
     fieldsActiveHint:
-      "لا يمكن للتجار الجدد إدخال الكود غير النشط، ولا يمنح خصمًا أو عمولة على أي دفعة من الآن فصاعدًا — بما في ذلك الرسوم التي سُعّرت به بالفعل.",
+      "لا يمكن للتجار الجدد إدخال الكود غير النشط، ولا يمنح خصمًا أو عمولة على أي دفعة من الآن فصاعدًا، بما في ذلك الرسوم التي سُعّرت به بالفعل.",
 
     // Totals, status and the ledger
     totalsPending: " قيد الانتظار · ",
@@ -653,7 +653,7 @@ export const REFERRAL_STRINGS = {
     markPaidTitle: "تحديد العمولة كمدفوعة",
     markPaidDescription: "{amount} عن دفعة {name} بتاريخ {date}.",
     markPaidThisMerchant: "هذا التاجر",
-    markPaidNotice: "يسجّل هذا فقط أنك دفعت للوكيل — لا تحوّل Zimos أي أموال. ولا يمكن التراجع عنه.",
+    markPaidNotice: "يسجّل هذا فقط أنك دفعت للوكيل. لا تحوّل Zimos أي أموال. ولا يمكن التراجع عنه.",
     markPaidPlaceholder: "مثال: تحويل بنكي، مرجع 1234",
     markPaidHint: "اختياري. يمكن للوكيل رؤيتها.",
     merchantsCodeEntered: "تاريخ إدخال الكود",
@@ -684,7 +684,7 @@ export const REFERRAL_STRINGS = {
     formDefaultDescription: "تسري التعديلات على المتاجر التي تُدخل الكود من الآن فصاعدًا، وعلى الدفعات القادمة. ولا تتغير الدفعات السابقة أبدًا.",
     formAgentHint: "اختياري. بلا وكيل: خصم فقط بلا عمولة. تحتفظ المتاجر المرتبطة بالفعل بوكيلها.",
     formWhoHint: "الجديد: مالك ليس لديه متجر آخر ولم يسدد أي دفعة بعد.",
-    formActiveHint: "عند الإيقاف: لا يمكن إدخاله، ولا يمنح خصمًا أو عمولة على أي دفعة من الآن فصاعدًا — بما في ذلك الرسوم التي سُعّرت به بالفعل.",
+    formActiveHint: "عند الإيقاف: لا يمكن إدخاله، ولا يمنح خصمًا أو عمولة على أي دفعة من الآن فصاعدًا، بما في ذلك الرسوم التي سُعّرت به بالفعل.",
     formOffWarnTrial: "عدد المتاجر في فترة تجريبية التي أدخلت هذا الكود ولم تدفع بعد: {trial}. عند إيقافه تفقد خصمه على دفعتها الأولى. عدد المتاجر التي تستخدمه الآن: {current}.",
     formOffWarn: "عدد المتاجر التي تستخدمه الآن: {current}. عند إيقافه لن تحصل دفعاتها من الآن فصاعدًا على خصم ولن تُحتسب عنها عمولة.",
     formEndsHint: "اختياري. تحتفظ به المتاجر التي أدخلته.",
@@ -723,14 +723,14 @@ export const REFERRAL_STRINGS = {
     formPeriods: "الدورات التي يعمل عليها",
     formPeriodsBoth: "الشهري والسنوي",
     formPeriodsOnly: "{cycle} فقط",
-    formNotOnPeriod: "هذا الكود يعمل على {cycle} فقط، فلا يستخدم أبدا في هذه الدورة.",
+    formNotOnPeriod: "هذا الكود يعمل على {cycle} فقط، فلا يستخدم أبدًا في هذه الدورة.",
     previewTitle: "ما يدفعه العميل",
     previewPlan: "الخطة",
-    previewPays: "يدفع العميل {pays} بدلا من {list} في الدفعة الأولى ({cycle}).",
+    previewPays: "يدفع العميل {pays} بدلًا من {list} في الدفعة الأولى ({cycle}).",
     previewNoDiscount: "يدفع العميل {list} في الدفعة الأولى ({cycle})، بلا خصم عليها.",
     previewNeedsInput: "أدخل الخصم لترى ما يدفعه العميل.",
     previewNoPlans: "لا توجد خطة مدفوعة للمعاينة.",
-    previewLoading: "جار الحساب…",
+    previewLoading: "جارٍ الحساب…",
     previewSameAsCheckout: "بنفس حساب الدفع الفعلي، قبل الحفظ.",
     previewAll: "كل الدفعات ({n})",
 

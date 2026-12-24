@@ -5,12 +5,13 @@ import { IconMore, type IconComponent } from "@/components/icons";
 import { ViewLink } from "@/components/ViewLink";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { fmt, getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { findNavItem } from "@/lib/navigation";
 import { DEFAULT_DOCK_IDS, dockEntriesOf, dockLabel, useMobileNav } from "@/lib/mobileNav";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkCounts } from "@/lib/workCounts";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { numberFormat } from "@/lib/numbers";
 
 // Its own chunk, with the drag library: nothing of it loads until someone customizes the bar.
 const CustomizeDockDialog = lazy(() =>
@@ -184,7 +185,7 @@ export function MobileTabBar({
                       text:
                         waiting > BADGE_MAX
                           ? fmt(t.overflow, { n: BADGE_MAX })
-                          : new Intl.NumberFormat(getIntlLocale()).format(waiting),
+                          : numberFormat().format(waiting),
                       label: fmt(t.waiting, { n: waiting }),
                     }
                   : undefined

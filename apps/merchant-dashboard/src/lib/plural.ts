@@ -1,4 +1,5 @@
 import { getIntlLocale } from "@/i18n/LocaleContext";
+import { numberFormat } from "./numbers";
 
 /**
  * Picks the wording for a count in the active language. Arabic has six
@@ -21,7 +22,7 @@ export function plural(count: number, forms: PluralForms): string {
     /* an engine without PluralRules: the general form */
   }
   const text = forms[rule] ?? forms.other;
-  return text.replace("{n}", new Intl.NumberFormat(locale).format(count));
+  return text.replace("{n}", numberFormat({}, locale).format(count));
 }
 
 /**

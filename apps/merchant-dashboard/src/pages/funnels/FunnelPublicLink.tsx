@@ -22,12 +22,12 @@ const STRINGS = {
     pausedHint: "Resume to make the link live.",
   },
   ar: {
-    label: "رابط الفانل",
+    label: "رابط مسار البيع",
     copy: "نسخ الرابط",
     open: "فتح",
-    openLabel: "فتح الفانل في تبويب جديد",
-    draftHint: "انشر الفانل للحصول على الرابط.",
-    pausedHint: "استأنف الفانل ليعمل الرابط.",
+    openLabel: "فتح مسار البيع في تبويب جديد",
+    draftHint: "انشر مسار البيع للحصول على الرابط.",
+    pausedHint: "استأنف مسار البيع ليعمل الرابط.",
   },
 } satisfies Messages;
 

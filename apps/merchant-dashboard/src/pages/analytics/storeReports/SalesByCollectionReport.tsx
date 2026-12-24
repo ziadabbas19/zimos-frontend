@@ -26,7 +26,7 @@ const STRINGS = {
     question: "Which collection sells?",
     description: "What each collection sold. Cancelled, rejected and test orders are left out.",
     chart: "Revenue by collection",
-    chartHint: "The top {n} — the rest are in the table.",
+    chartHint: "The top {n}. The rest are in the table.",
     table: "Collections",
     collection: "Collection",
     products: "Products",

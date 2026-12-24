@@ -10,7 +10,7 @@ import { BOARD_CATALOG, BOARD_CATEGORIES, isNumber } from "./cardCatalog";
 
 const STRINGS = {
   en: { small: "Small", wide: "Wide", full: "Full width", size: "Width of {title}", addSection: "Add a section", newSection: "New section", sectionName: "Section name" },
-  ar: { small: "صغير", wide: "عريض", full: "بعرض اللوحة", size: "عرض كارت {title}", addSection: "إضافة قسم", newSection: "قسم جديد", sectionName: "اسم القسم" },
+  ar: { small: "صغير", wide: "عريض", full: "بعرض اللوحة", size: "عرض بطاقة {title}", addSection: "إضافة قسم", newSection: "قسم جديد", sectionName: "اسم القسم" },
 } satisfies Messages;
 
 const EDITOR_WORDS: ShortcutRowEditorProps["words"] = {
@@ -29,10 +29,10 @@ const EDITOR_WORDS: ShortcutRowEditorProps["words"] = {
     title: "تخصيص لوحتك",
     description: "اختر الكروت وترتيبها وعرضها، واجمعها في أقسام. هذا الترتيب لك وحدك في هذا المتجر.",
     current: "على لوحتك",
-    none: "لا يوجد شيء هنا بعد. أضف كارتًا من القائمة.",
-    add: "إضافة كارت",
+    none: "لا يوجد شيء هنا بعد. أضف بطاقة من القائمة.",
+    add: "إضافة بطاقة",
     search: "ابحث في الكروت",
-    noMatch: "لا يوجد كارت يطابق بحثك.",
+    noMatch: "لا توجد بطاقة تطابق بحثك.",
     saved: "تم تحديث لوحتك.",
     restored: "استُعيدت اللوحة الافتراضية. اضغط «تم» للحفظ.",
   },

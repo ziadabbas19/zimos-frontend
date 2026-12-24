@@ -53,7 +53,7 @@ export const COUPON_REFUSAL_TEXT: { ar: Record<CouponRefusal, Line>; en: Record<
     DISCOUNT_PER_CUSTOMER_LIMIT_REACHED: () => "انت استخدمت الكود ده قبل كده.",
   },
   en: {
-    INVALID_DISCOUNT_CODE: () => "This code isn't valid — check it and try again.",
+    INVALID_DISCOUNT_CODE: () => "This code isn't valid. Check it and try again.",
     DISCOUNT_DISABLED: () => "This code is paused right now.",
     DISCOUNT_NOT_STARTED: () => "This code hasn't started yet.",
     DISCOUNT_EXPIRED: () => "This code has expired.",

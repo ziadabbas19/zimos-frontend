@@ -8,6 +8,7 @@ import { toWhatsAppNumber } from "@/lib/whatsapp";
 import { useRiskLevelLabel, useRiskReasonLabel, type OrderRiskFields } from "@/pages/fraud/RiskBadge";
 import { dialablePhone, orderPlace } from "@/pages/home/today/OrderQuickLook";
 import { useOrderLabels } from "../orderLabels";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /** The stages where a merchant can still stop an order: a risk chip is something to act on only here. */
 const BEFORE_SHIPPING: ReadonlySet<string> = new Set(["awaiting_payment", "pending_confirmation", "needs_follow_up", "ready_to_ship"]);
@@ -179,7 +180,7 @@ export function orderRowElement(orderId: string): Element | null {
 /** Puts `value` on the clipboard; false when the browser would not. */
 export async function copyText(value: string): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(value);
+    await copyOrThrow(value);
     return true;
   } catch {
     // No permission, or an origin without the clipboard API: the old selection way still works there.

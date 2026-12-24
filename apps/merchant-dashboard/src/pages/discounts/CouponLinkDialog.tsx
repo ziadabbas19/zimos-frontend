@@ -12,6 +12,7 @@ import { useToast } from "@/components/Toast";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useStoreProducts } from "../offers/OfferRuleParts";
 import { funnelPreviewUrl, useStoreBaseUrl } from "../funnels/FunnelPublicLink";
+import { copyOrThrow } from "@/lib/clipboard";
 
 const STRINGS = {
   en: {
@@ -115,7 +116,7 @@ export function CouponLinkDialog({
   async function copy() {
     if (!current) return;
     try {
-      await navigator.clipboard.writeText(current.url);
+      await copyOrThrow(current.url);
       toast.success(t.copied);
     } catch {
       /* the link is on screen to select */

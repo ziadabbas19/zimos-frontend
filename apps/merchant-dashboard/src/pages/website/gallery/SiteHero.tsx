@@ -28,18 +28,18 @@ const STRINGS = {
     tools: "Site tools",
     delete: "Delete this site…",
     edited: "Last saved {when}",
-    hintDraft: "Not published yet — shoppers can't see it.",
+    hintDraft: "Not published yet. Shoppers can't see it.",
     hintChanges: "You saved changes that are not published yet. Publish them from the editor.",
-    hintSuspended: "This site is suspended — shoppers can't see it.",
+    hintSuspended: "This site is suspended. Shoppers can't see it.",
   },
   ar: {
     edit: "تعديل المتجر",
     tools: "أدوات الموقع",
     delete: "حذف هذا الموقع…",
     edited: "آخر حفظ {when}",
-    hintDraft: "لم يُنشر بعد — لا يراه العملاء.",
+    hintDraft: "لم يُنشر بعد. لا يراه العملاء.",
     hintChanges: "توجد تعديلات محفوظة لم تُنشر بعد. انشرها من المحرر.",
-    hintSuspended: "هذا الموقع موقوف — لا يراه العملاء.",
+    hintSuspended: "هذا الموقع موقوف. لا يراه العملاء.",
   },
 } satisfies Messages;
 

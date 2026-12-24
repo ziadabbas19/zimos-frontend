@@ -16,6 +16,7 @@ import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { WhatsappTemplatesPanel } from "@/components/WhatsappTemplates";
+import { copyOrThrow } from "@/lib/clipboard";
 
 const STRINGS = {
   en: {
@@ -58,7 +59,7 @@ const STRINGS = {
     token: "Access token",
     appSecretSet: "App Secret",
     secretYes: "Saved",
-    secretNo: "Not set — no customer reply reaches you",
+    secretNo: "Not set, so no customer reply reaches you",
     noSecretTitle: "Add your App Secret",
     noSecretBody:
       "Meta signs every message it sends us with your App Secret. Without it we refuse them all, so your customers' replies and their taps on Confirm / Cancel never arrive.",
@@ -73,7 +74,7 @@ const STRINGS = {
     webhookUrl: "Callback URL",
     verifyToken: "Verify token",
     copied: "Copied.",
-    copyFailed: "Could not copy — select the text manually.",
+    copyFailed: "Could not copy. Select the text manually.",
     copyLabel: "Copy {label}",
     disconnect: "Disconnect",
     disconnectTitle: "Disconnect WhatsApp?",
@@ -86,22 +87,22 @@ const STRINGS = {
   },
   ar: {
     waTitle: "واتساب Cloud API",
-    waHint: "كلّم عملاءك على واتساب من صفحة صندوق الرسائل، برقم واتساب بيزنس بتاعك.",
-    notConnected: "مش مربوط",
+    waHint: "تحدث مع العملاء على واتساب من صندوق الرسائل، برقم واتساب للأعمال الخاص بك.",
+    notConnected: "غير مربوط",
     connected: "مربوط",
     errorStatus: "محتاج مراجعة",
-    guideTitle: "إزاي تجيب البيانات من Meta",
+    guideTitle: "كيف تحصل على بياناتك من Meta",
     step1: "افتح developers.facebook.com وسجّل الدخول، ثم أنشئ تطبيقًا (App) جديدًا من نوع “Business”.",
-    step2: "جوه الـ App ضيف منتج “WhatsApp” واربطه بحساب واتساب بيزنس بتاعك.",
+    step2: "داخل التطبيق، أضف منتج “WhatsApp” واربط حساب واتساب للأعمال الخاص بك.",
     step3: "افتح WhatsApp ← API Setup وانسخ “Phone number ID” (و“WhatsApp Business Account ID” إن أردت).",
     step4:
       "أنشئ رمز وصول دائمًا (Access token): Business Settings ← System users ← أضف System user ← Generate token بصلاحيات whatsapp_business_messaging و whatsapp_business_management.",
     step5: "افتح App settings ← Basic وانسخ “App Secret”.",
-    step6: "الصق كل ده تحت ودوس «اربط». هنتأكد من البيانات مع Meta على طول.",
+    step6: "الصق كل البيانات أدناه واضغط «اربط». نتحقق منها مع Meta فورًا.",
     phoneNumberId: "رقم الهاتف التعريفي (Phone number ID)",
     phoneNumberIdHint: "أرقام فقط، من WhatsApp ← API Setup.",
     accessToken: "رمز الوصول الدائم (Access token)",
-    accessTokenHint: "بيتحفظ مشفّر، ومش هنعرضه غير متخبّي.",
+    accessTokenHint: "يُحفظ مشفّرًا، ولا نعرض منه إلا نسخة مخفية.",
     wabaId: "رقم حساب واتساب للأعمال (WhatsApp Business Account ID)، اختياري",
     appSecret: "المفتاح السري (App Secret)",
     appSecretHint:
@@ -109,44 +110,44 @@ const STRINGS = {
     appSecretKeepHint: "اتركه فارغًا للإبقاء على المفتاح السري (App Secret) المحفوظ.",
     appSecretRequired: "المفتاح السري (App Secret) مطلوب: بدونه لن يصلك أي رد من العملاء.",
     connect: "اربط",
-    connecting: "بنتأكد مع Meta…",
-    connectedToast: "واتساب اتربط.",
+    connecting: "جارٍ التحقق مع Meta…",
+    connectedToast: "تم ربط واتساب.",
     invalidPhoneId: "رقم الهاتف التعريفي (Phone number ID) يجب أن يكون أرقامًا فقط.",
     invalidToken: "رمز الوصول (Access token) أقصر من المتوقع.",
     invalidSecret: "المفتاح السري (App Secret) يجب ألا يقل عن ١٦ حرفًا.",
     authFailed: "رفضت Meta هذه البيانات. راجع رمز الوصول (Access token) ورقم الهاتف التعريفي (Phone number ID).",
     apiError: "Meta رجّعت خطأ: {message}",
-    unreachable: "مش قادرين نوصل لـ Meta دلوقتي. جرّب كمان دقيقة.",
-    permission: "صاحب المتجر أو المدير بس يقدر يغيّر الربط.",
+    unreachable: "تعذّر الوصول إلى Meta الآن. حاول مرة أخرى بعد دقيقة.",
+    permission: "لا يغيّر الربط إلا صاحب المتجر أو مديره.",
     number: "الرقم",
     verifiedName: "اسم النشاط",
     token: "Access token",
     appSecretSet: "المفتاح السري (App Secret)",
     secretYes: "متسجّل",
-    secretNo: "غير محفوظ — لن تصلك ردود العملاء",
+    secretNo: "غير محفوظ، لذلك لن تصلك ردود العملاء",
     noSecretTitle: "أضف المفتاح السري (App Secret)",
     noSecretBody:
       "تُوقّع Meta كل رسالة ترسلها إلينا بالمفتاح السري (App Secret) الخاص بك. بدونه نرفض الرسائل كلها، فلا تصلك ردود العملاء ولا ضغطاتهم على «تأكيد» أو «إلغاء».",
     addSecret: "أضف المفتاح السري (App Secret)",
     lastVerified: "آخر تأكيد",
     lastError: "آخر خطأ",
-    reconnect: "اربط تاني",
+    reconnect: "إعادة الربط",
     cancelReconnect: "إلغاء",
     webhookTitle: "رابط استقبال الردود (Webhook)",
     webhookHint:
       "في تطبيقك افتح WhatsApp ← Configuration ← Webhook ← Edit. الصق Callback URL وVerify token الموجودين بالأسفل، واضغط “Verify and save”، ثم “Manage” واشترك في خانة “messages”.",
     webhookUrl: "Callback URL",
     verifyToken: "Verify token",
-    copied: "اتنسخ.",
-    copyFailed: "مش قادرين ننسخ — حدّد النص وانسخه بإيدك.",
+    copied: "تم النسخ.",
+    copyFailed: "تعذّر النسخ. حدّد النص وانسخه يدويًا.",
     copyLabel: "انسخ {label}",
     disconnect: "افصل",
-    disconnectTitle: "تفصل واتساب؟",
+    disconnectTitle: "فصل واتساب؟",
     disconnectDescription:
-      "مش هتقدر تبعت أو تستقبل رسايل واتساب لحد ما تربط تاني. المحادثات القديمة هتفضل موجودة.",
+      "لن تتمكن من إرسال رسائل واتساب أو استقبالها حتى تربطه مرة أخرى. تبقى محادثاتك المحفوظة.",
     disconnectPlanNote:
       "خطتك الحالية لا تشمل تأكيد الطلبات عبر واتساب: بعد الفصل لن تتمكن من الربط مرة أخرى إلا بعد ترقية خطتك.",
-    disconnected: "واتساب اتفصل.",
+    disconnected: "تم فصل واتساب.",
     working: "جارٍ التنفيذ…",
   },
 } satisfies Messages;
@@ -520,7 +521,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
   const t = useT(STRINGS);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value);
+      await copyOrThrow(value);
       toast.success(t.copied);
     } catch {
       toast.error(t.copyFailed);

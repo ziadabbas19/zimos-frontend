@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { IconCheck, IconCopy } from "@/components/icons";
 import { cn } from "@store-builder/ui";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { copyText } from "@/lib/clipboard";
 
 const STRINGS = {
   en: { copy: "Copy link", copied: "Copied" },
@@ -40,27 +41,8 @@ export function CopyButton({
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      // Denied permission, or an insecure origin — `navigator.clipboard` is
-      // undefined outside HTTPS and localhost. Fall back to the old selection
-      // trick so the button still works wherever the dashboard is served.
-      const field = document.createElement("textarea");
-      field.value = value;
-      field.setAttribute("readonly", "");
-      field.style.position = "fixed";
-      field.style.opacity = "0";
-      document.body.appendChild(field);
-      field.select();
-      try {
-        document.execCommand("copy");
-      } catch {
-        return;
-      } finally {
-        field.remove();
-      }
-    }
+    // lib/clipboard falls back to the old selection way where the clipboard API is missing.
+    if (!(await copyText(value))) return;
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 2000);

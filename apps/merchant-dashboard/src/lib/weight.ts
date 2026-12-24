@@ -1,5 +1,5 @@
 import { MAX_WEIGHT_GRAMS } from "@store-builder/api-client";
-import { getIntlLocale } from "@/i18n/LocaleContext";
+import { numberFormat } from "./numbers";
 
 // The API speaks integer grams; merchants type and read kilograms.
 
@@ -21,5 +21,5 @@ export function gramsToKgInput(grams: number | null | undefined): string {
 
 /** 1250 -> "1.25" in the active locale (no unit). */
 export function formatKg(grams: number): string {
-  return new Intl.NumberFormat(getIntlLocale(), { maximumFractionDigits: 3 }).format(grams / 1000);
+  return numberFormat({ maximumFractionDigits: 3 }).format(grams / 1000);
 }

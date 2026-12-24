@@ -1,4 +1,5 @@
 import { getIntlLocale } from "@/i18n/LocaleContext";
+import { numberFormat } from "./numbers";
 
 /**
  * Every date, time, "3 hours ago", length of time and deadline the dashboard
@@ -125,7 +126,7 @@ export function formatRelative(iso: string, now: number, intlLocale: string): st
  */
 export function formatDuration(minutes: number, intlLocale: string, arabic: boolean): string {
   const unit = (value: number, name: "minute" | "hour" | "day") =>
-    new Intl.NumberFormat(intlLocale, { style: "unit", unit: name, unitDisplay: arabic ? "long" : "short" }).format(value);
+    numberFormat({ style: "unit", unit: name, unitDisplay: arabic ? "long" : "short" }, intlLocale).format(value);
   const m = Math.max(0, Math.round(minutes));
   if (m < 60) return unit(m, "minute");
   if (m < 48 * 60) {

@@ -58,6 +58,7 @@ import { FontPairList } from "./theme/FontPairList";
 import { ThemePresetRow } from "./theme/ThemePresetRow";
 import { useThemeCatalog } from "./theme/themeCatalog";
 import { lookUi, themeUi } from "./theme/themeLocale";
+import { numberFormat } from "@/lib/numbers";
 
 // The ready styles, for the first-run "brand it" step and anything else that offers them.
 export { THEME_PRESETS, applyThemePreset, matchesThemePreset, type ThemePreset } from "./theme/presets";
@@ -551,8 +552,8 @@ type LookPage = "styles" | "logo" | "colors" | "fonts" | "shapes" | "navigation"
 
 function ratio(value: number, locale: EditorLocale): string {
   const tag = locale === "ar" ? "ar-EG" : "en-US";
-  const tenths = new Intl.NumberFormat(tag, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return `${tenths.format(Math.floor(value * 10) / 10)} : ${new Intl.NumberFormat(tag).format(1)}`;
+  const tenths = numberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 1 }, tag);
+  return `${tenths.format(Math.floor(value * 10) / 10)} : ${numberFormat({}, tag).format(1)}`;
 }
 
 /**

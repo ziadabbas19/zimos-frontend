@@ -22,7 +22,7 @@ const STRINGS = {
     refresh: "Refresh status",
     refreshing: "Refreshing…",
     lastChecked: "Last checked with {provider}: {date}",
-    failed: "We couldn't read this number — check the waybill",
+    failed: "We couldn't read this number. Check the waybill",
     noNews: "No new updates",
     news_one: "1 new update",
     news_other: "{n} new updates",

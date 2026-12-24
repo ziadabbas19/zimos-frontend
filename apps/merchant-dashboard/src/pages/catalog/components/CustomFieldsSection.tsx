@@ -25,7 +25,7 @@ const STRINGS = {
   en: {
     title: "Custom fields",
     description:
-      "Ask the customer for details when they order this product — a name to engrave, a message, or their own photo. Up to five, shown on the product page in this order.",
+      "Ask the customer for details when they order this product: a name to engrave, a message, or their own photo. Up to five, shown on the product page in this order.",
     empty: "No custom fields. Customers order this product as it is.",
     field: "Field {n}",
     type: "Type",
@@ -54,7 +54,7 @@ const STRINGS = {
   ar: {
     title: "حقول مخصصة",
     description:
-      "اطلب من العميل بيانات عند طلب هذا المنتج — اسمًا للنقش، أو رسالة، أو صورته الخاصة. حتى خمسة حقول، تظهر في صفحة المنتج بهذا الترتيب.",
+      "اطلب من العميل بيانات عند طلب هذا المنتج: اسمًا للنقش، أو رسالة، أو صورته الخاصة. حتى خمسة حقول، تظهر في صفحة المنتج بهذا الترتيب.",
     empty: "لا توجد حقول مخصصة. يطلب العملاء هذا المنتج كما هو.",
     field: "الحقل {n}",
     type: "النوع",

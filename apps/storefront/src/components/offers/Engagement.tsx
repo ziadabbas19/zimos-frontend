@@ -42,7 +42,7 @@ const TEXT = {
     thanks: "You're subscribed. Thank you!",
     yourCode: "Your coupon",
     phoneRequired: "Enter your mobile number.",
-    failed: "Couldn't subscribe — try again.",
+    failed: "Couldn't subscribe. Try again.",
     close: "Close",
     consent: "We'll message you about new products and offers. You can stop any time.",
   },

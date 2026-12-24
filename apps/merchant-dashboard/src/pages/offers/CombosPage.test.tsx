@@ -174,7 +174,7 @@ describe("combos with the switch on", () => {
     const dialog = await screen.findByRole("dialog", { name: "Edit combo" });
     expect(
       await within(dialog).findByText(
-        `Products apart: ${money(50000)} — Combo: ${money(25000)} — Saving: ${money(25000)}`
+        `Products apart: ${money(50000)}. Combo: ${money(25000)}. Saving: ${money(25000)}`
       )
     ).toBeInTheDocument();
     expect(callsTo("POST", "/workspaces/ws_1/combos/preview")[0]).toEqual({

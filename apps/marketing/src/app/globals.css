@@ -88,11 +88,13 @@
 /*
  * The dashboard's stack (`--font-app`, packages/ui/src/theme/app.css): IBM
  * Plex Sans, then IBM Plex Sans Arabic, for the text and the titles alike, in
- * both languages. The titles are bold (700, the family's heaviest).
+ * both languages. The titles are bold (700, the family's heaviest). Both are
+ * named before next/font's variables: each variable ends in its stand-in, a
+ * local Arial, whose Arabic letters would be drawn before IBM Plex Sans Arabic.
  */
 .lang-en,
 .lang-ar {
-  --font-body: var(--font-plex-sans), var(--font-plex-arabic), "IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif,
+  --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", var(--font-plex-sans), var(--font-plex-arabic), ui-sans-serif,
     system-ui, "Segoe UI", Tahoma, sans-serif;
   --font-heading: var(--font-body);
   --font-display: var(--font-body);
