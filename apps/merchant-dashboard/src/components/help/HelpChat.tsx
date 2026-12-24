@@ -24,6 +24,7 @@ import { ASSISTANT_ENABLED } from "@/lib/features";
 import { hasPermission } from "@/lib/permissions";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { AnswerText } from "./AnswerText";
+import { matchReplies, replyAnswer } from "./helpReplies";
 import { HELP_QUESTIONS, HELP_TOPICS, matchQuestions, questionsForPage, type HelpQuestion, type HelpTopicId } from "./helpTopics";
 
 const STRINGS = {
@@ -123,8 +124,25 @@ function hiddenOn(pathname: string): boolean {
   return /\/edit$/.test(pathname) || /^\/funnels\/[^/]+/.test(pathname);
 }
 
+/**
+ * A short answer of helpReplies.ts (what a word means, what to do when
+ * something looks wrong, hello and thanks) that fits the question better than
+ * any guide does: it is said at once, without asking the API. A word of
+ * conversation needs less to be sure of than a question about the store.
+ */
+function clearReply(text: string, locale: "en" | "ar", openPage: string) {
+  const [best, second] = matchReplies(text, locale, 2);
+  if (!best) return null;
+  const guide = matchQuestions(text, locale, 1)[0]?.score ?? 0;
+  const sure = best.reply.topic === "chat" ? 1.4 : 2;
+  if (best.score < sure || best.score - Math.max(guide, second?.score ?? 0) < 0.5) return null;
+  return { from: "bot", kind: "reply", answer: replyAnswer(best.reply, locale, openPage) } as const;
+}
+
 /** The written answer a typed question gets: a clear winner is answered, a close race is offered as choices. */
-function writtenAnswer(text: string, locale: "en" | "ar") {
+function writtenAnswer(text: string, locale: "en" | "ar", openPage: string) {
+  const reply = clearReply(text, locale, openPage);
+  if (reply) return reply;
   const found = matchQuestions(text, locale);
   const best = found[0];
   if (!best) return { from: "bot", kind: "unknown" } as const;
@@ -255,7 +273,12 @@ export function HelpChat() {
     if (!text || waiting.current) return;
     setDraft("");
     if (!smart || !workspaceId) {
-      say({ from: "me", text }, writtenAnswer(text, locale));
+      say({ from: "me", text }, writtenAnswer(text, locale, t.openPage));
+      return;
+    }
+    const known = clearReply(text, locale, t.openPage);
+    if (known) {
+      say({ from: "me", text }, known);
       return;
     }
     const history = saidSoFar();
@@ -274,9 +297,9 @@ export function HelpChat() {
     } catch (err) {
       if (call.signal.aborted) return;
       // A written answer that fits stands alone; otherwise say why the question itself was not answered.
-      const written = writtenAnswer(text, locale);
+      const written = writtenAnswer(text, locale, t.openPage);
       const note = err instanceof ApiError && err.code === "ASSISTANT_LIMIT" ? "limit" : "busy";
-      if (written.kind === "answer") say(written);
+      if (written.kind === "answer" || written.kind === "reply") say(written);
       else if (written.kind === "maybe") say({ from: "bot", kind: "note", note }, written);
       else say({ from: "bot", kind: "note", note });
     } finally {
