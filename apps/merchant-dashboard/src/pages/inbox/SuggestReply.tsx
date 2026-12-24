@@ -12,7 +12,7 @@ const STRINGS = {
   en: {
     suggest: "Suggest a reply (AI)",
     suggesting: "Writing a reply…",
-    failed: "No suggestion this time — write the reply yourself.",
+    failed: "No suggestion this time. Write the reply yourself.",
     limit: "This month's AI requests are used up.",
     nothing: "The customer hasn't written anything to answer yet.",
     unavailable: "AI isn't available yet.",
@@ -20,10 +20,10 @@ const STRINGS = {
   ar: {
     suggest: "اقترح رد (ذكاء اصطناعي)",
     suggesting: "بكتب رد…",
-    failed: "مفيش اقتراح المرة دي — اكتب الرد بنفسك.",
-    limit: "طلبات الذكاء الاصطناعي للشهر ده خلصت.",
-    nothing: "العميل لسه ماكتبش حاجة نرد عليها.",
-    unavailable: "الذكاء الاصطناعي مش متاح لسه.",
+    failed: "لا يوجد اقتراح هذه المرة. اكتب الرد بنفسك.",
+    limit: "انتهت طلبات الذكاء الاصطناعي لهذا الشهر.",
+    nothing: "لم يكتب العميل بعد شيئًا يحتاج إلى رد.",
+    unavailable: "الذكاء الاصطناعي غير متاح بعد.",
   },
 } satisfies Messages;
 

@@ -16,7 +16,7 @@ const TEXT = {
   },
   en: {
     valu: "valU installments",
-    valuHint: "Split the amount with valU — you finish on the secure payment page.",
+    valuHint: "Split the amount with valU. You finish on the secure payment page.",
     kiosk: "Pay at a kiosk",
     kioskHint: "You get a reference number and pay cash at Aman or Masary within two days.",
   },

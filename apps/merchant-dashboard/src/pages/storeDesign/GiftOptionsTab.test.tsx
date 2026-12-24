@@ -41,7 +41,7 @@ describe("OrderGiftCard", () => {
     renderWithProviders(<OrderGiftCard order={{ giftOptions: { wrapped: true, message: "Happy birthday, Laila!", hidePrices: true } }} />);
     expect(screen.getByRole("heading", { name: "This order is a gift" })).toBeInTheDocument();
     expect(screen.getByText("Happy birthday, Laila!")).toBeInTheDocument();
-    expect(screen.getByText("Gift-wrap it before it ships — the wrap is a line in the items.")).toBeInTheDocument();
+    expect(screen.getByText("Gift-wrap it before it ships. The wrap is a line in the items.")).toBeInTheDocument();
     expect(screen.getByText("Hide prices: no invoice or price tag in the parcel.")).toBeInTheDocument();
   });
 
@@ -55,7 +55,7 @@ describe("OrderGiftCard", () => {
 describe("PreorderLineNote", () => {
   it("says when a pre-ordered line ships", () => {
     renderWithProviders(<PreorderLineNote item={{ preorderShipsAt: "2026-11-15" }} />);
-    expect(screen.getByText(/Pre-order — ships by/)).toBeInTheDocument();
+    expect(screen.getByText(/Pre-order, ships by/)).toBeInTheDocument();
   });
 
   it("shows nothing on an ordinary line", () => {

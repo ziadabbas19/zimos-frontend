@@ -14,8 +14,8 @@ export const ar: FeaturesCopy = {
 
   hero: {
     kicker: "المميزات",
-    heading: "كل اللي متجرك محتاجه، في مكان واحد",
-    body: "من أول منتج لحد آخر تقرير. ZIMOS بتدعم كل طرق الدفع، وبتشتغل مع كل شركات الشحن.",
+    heading: "كل مميزات ZIMOS",
+    body: "المنتجات والطلبات والشحن والدفع والتسويق والتقارير. ZIMOS بتدعم كل طرق الدفع، وبتشتغل مع كل شركات الشحن.",
     cta: "افتح متجرك دلوقتي",
   },
 
@@ -273,7 +273,7 @@ export const ar: FeaturesCopy = {
     reports: {
       label: "التقارير",
       title: "التقارير والأرباح",
-      intro: "اعرف ربحك الحقيقي ومنين بتيجي مبيعاتك، بالأرقام.",
+      intro: "اعرف ربحك الحقيقي، ومبيعاتك بتيجي منين.",
       items: [
         {
           title: "داشبورد المبيعات",
@@ -367,8 +367,8 @@ export const ar: FeaturesCopy = {
   // the rest of the home page (i18n/dictionaries/ar.ts).
   home: {
     kicker: "المميزات",
-    heading: "كل ما تحتاجه لتبيع وتنمو",
-    intro: "لمحة عن أهم أدوات ZIMOS، وكل التفاصيل في صفحة المميزات.",
+    heading: "أهم أدوات ZIMOS",
+    intro: "القائمة الكاملة في صفحة المميزات.",
     cards: {
       orders: {
         title: "الطلبات والتأكيد",

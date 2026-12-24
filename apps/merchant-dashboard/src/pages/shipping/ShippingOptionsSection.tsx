@@ -25,7 +25,7 @@ const STRINGS = {
   en: {
     title: "Shipping options",
     description:
-      "Let customers choose how their order arrives — standard, express, branch pickup. Standard always costs your normal shipping price; with no other option the checkout shows no choice.",
+      "Let customers choose how their order arrives: standard, express, branch pickup. Standard always costs your normal shipping price; with no other option the checkout shows no choice.",
     standard: "Standard delivery",
     nameAr: "Name (Arabic)",
     nameEn: "Name (English)",
@@ -48,7 +48,7 @@ const STRINGS = {
   ar: {
     title: "خيارات الشحن",
     description:
-      "خلّي العميل يختار طريقة وصول طلبه — عادي، سريع، استلام من الفرع. الشحن العادي دايمًا بسعر الشحن المعتاد؛ ومن غير خيارات تانية صفحة الطلب مش هتعرض اختيار.",
+      "دع العملاء يختارون طريقة وصول طلبهم: عادي، أو سريع، أو استلام من الفرع. الشحن العادي دائمًا بسعر الشحن المعتاد؛ وإذا لم توجد خيارات أخرى فلا تعرض صفحة الدفع أي اختيار.",
     standard: "التوصيل العادي",
     nameAr: "الاسم (عربي)",
     nameEn: "الاسم (إنجليزي)",

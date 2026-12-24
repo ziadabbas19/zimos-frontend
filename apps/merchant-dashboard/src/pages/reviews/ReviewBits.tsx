@@ -23,8 +23,8 @@ import {
 } from "./reviewModel";
 
 const STRINGS = {
-  en: { photo: "Photo {n} of {total} — opens in a new tab" },
-  ar: { photo: "الصورة {n} من {total} — تُفتح في تبويب جديد" },
+  en: { photo: "Photo {n} of {total} (opens in a new tab)" },
+  ar: { photo: "الصورة {n} من {total} (تُفتح في تبويب جديد)" },
 } satisfies Messages;
 
 const STAR_SIZE = { sm: "size-3.5", md: "size-4", lg: "size-6" } as const;

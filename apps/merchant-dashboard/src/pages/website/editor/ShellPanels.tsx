@@ -249,7 +249,7 @@ const SHELL_FONT = {
   ar: {
     header: { title: "خط رأس الصفحة", hint: "اسم المتجر والقائمة وشريط الإعلان. الافتراضي يستخدم خطوط المتجر (الإعدادات ← خطوط المتجر)." },
     footer: { title: "خط تذييل الصفحة", hint: "كل ما في تذييل الصفحة. الافتراضي يستخدم خطوط المتجر (الإعدادات ← خطوط المتجر)." },
-    announcement: { title: "الخط", hint: "شريط الإعلان بيتكتب بخط رأس الصفحة: تغييره هنا بيغير رأس الصفحة كمان." },
+    announcement: { title: "الخط", hint: "يُكتب شريط الإعلان بخط رأس الصفحة: تغييره هنا يغيّر رأس الصفحة أيضًا." },
   },
 } as const;
 
@@ -473,7 +473,7 @@ function HeaderLogo({ look, onChange }: { look: StoreLook; onChange: OnLookChang
           hint={
             template
               ? ar
-                ? "يظهر في الترويسة والتذييل وقائمة الموبايل، وكأيقونة متجرك في المتصفح. لو تركته فارغا يظهر شعار القالب."
+                ? "يظهر في الترويسة والتذييل وقائمة الهاتف، وكأيقونة متجرك في المتصفح. إذا تركته فارغًا يظهر شعار القالب."
                 : "Shown in the header, the footer and the phone menu, and as your store's browser tab icon. Left empty, the template's own logo shows."
               : ui.logoHint
           }
@@ -709,7 +709,7 @@ function FooterFields({ look, onChange, pages }: { look: StoreLook; onChange: On
           ))}
         <p className="text-sm leading-6 text-ink-soft">
           {locale === "ar"
-            ? "سياسات المتجر المكتوبة، والصفحات المعلّم عليها «تظهر في الفوتر»، بتتضاف في أعمدة لوحدها. مش محتاج تضيف روابطها هنا."
+            ? "سياسات المتجر المكتوبة، والصفحات المعلّم عليها «تظهر في تذييل الصفحة»، تُضاف تلقائيًا في أعمدة خاصة بها. لا تُضف روابطها هنا."
             : "The policies you have written, and pages marked “show in footer”, get columns of their own by themselves. Don't add their links here."}
         </p>
       </LookBlock>

@@ -37,7 +37,7 @@ const STRINGS = {
     save: "Save shipping prices",
     saving: "Saving…",
     saved: "Shipping prices saved.",
-    productNote: "Individual products can also ship free or add an extra fee — set it in each product's details.",
+    productNote: "Individual products can also ship free or add an extra fee. Set it in each product's details.",
     areas: "Where you deliver",
     areasHint:
       "Orders from any other governorate are refused at checkout. Keep the governorate field on in the checkout form.",
@@ -72,7 +72,7 @@ const STRINGS = {
     save: "حفظ أسعار الشحن",
     saving: "جارٍ الحفظ…",
     saved: "تم حفظ أسعار الشحن.",
-    productNote: "يمكن أيضًا جعل شحن منتج بعينه مجانيًا أو إضافة رسوم إضافية عليه — من بيانات كل منتج.",
+    productNote: "يمكن أيضًا جعل شحن منتج بعينه مجانيًا أو إضافة رسوم إضافية عليه، من بيانات كل منتج.",
     areas: "مناطق التوصيل",
     areasHint:
       "تُرفض الطلبات من أي محافظة أخرى عند الدفع. أبقِ حقل المحافظة ظاهرًا في نموذج الدفع.",

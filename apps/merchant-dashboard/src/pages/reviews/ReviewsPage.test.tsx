@@ -59,7 +59,7 @@ describe("the reviews page", () => {
 
     await user.click((await screen.findAllByRole("button", { name: "Approve" }))[0]);
     await waitFor(() => expect(api.moderateReview).toHaveBeenCalledWith("ws_1", "r1", "approve"));
-    expect(await screen.findByText("Approved — it shows in your store now.")).toBeInTheDocument();
+    expect(await screen.findByText("Approved. It shows in your store now.")).toBeInTheDocument();
 
     // The way back is named for what it does.
     await user.click(screen.getByRole("button", { name: "Hide it" }));
@@ -95,13 +95,13 @@ describe("the reviews page", () => {
     );
     const { user } = renderWithProviders(<ReviewsPage />, { route: "/reviews" });
 
-    expect((await screen.findAllByText("Bought — delivered")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Bought, delivered")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Did not buy").length).toBeGreaterThan(0);
 
     await user.click(screen.getAllByRole("button", { name: "Actions for this review" })[0]);
     await user.click(await screen.findByRole("menuitem", { name: "Publish the stars only" }));
     await waitFor(() => expect(api.moderateReview).toHaveBeenCalledWith("ws_1", "r1", "approve_stars"));
-    expect(await screen.findByText("Published — your store shows its stars only.")).toBeInTheDocument();
+    expect(await screen.findByText("Published. Your store shows its stars only.")).toBeInTheDocument();
   });
 
   it("names a store review as one of the store, and tells about the reviews added by hand", async () => {

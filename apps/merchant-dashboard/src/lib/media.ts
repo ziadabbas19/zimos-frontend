@@ -14,7 +14,7 @@ export const ACCEPTED_IMAGE_ACCEPT = "image/png,image/jpeg,image/gif,image/webp"
 const FILE_PROBLEMS = {
   en: {
     type: "\"{name}\" isn't a PNG, JPEG, GIF or WEBP image.",
-    size: "\"{name}\" is {size} — the limit is 5 MB. Try a smaller or lower-resolution image.",
+    size: "\"{name}\" is {size}. The limit is 5 MB. Try a smaller or lower-resolution image.",
     empty: "\"{name}\" is empty.",
   },
   ar: {

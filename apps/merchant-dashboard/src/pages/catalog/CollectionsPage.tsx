@@ -62,7 +62,7 @@ const STRINGS = {
   en: {
     title: "Collections",
     description:
-      "How your storefront groups products, up to three levels deep. Drag a collection to reorder it — pull it sideways to put it inside the one above — or use the arrows.",
+      "How your storefront groups products, up to three levels deep. Drag a collection to reorder it, pull it sideways to put it inside the one above, or use the arrows.",
     newCollection: "New collection",
     empty: "No collections yet. Create your first one.",
     noProducts: "No products in this collection yet.",
@@ -120,7 +120,7 @@ const STRINGS = {
   ar: {
     title: "المجموعات",
     description:
-      "طريقة تجميع المنتجات في متجرك، حتى ثلاثة مستويات. اسحب المجموعة لإعادة ترتيبها — واسحبها جانبًا لوضعها داخل المجموعة التي فوقها — أو استخدم الأسهم.",
+      "طريقة تجميع المنتجات في متجرك، حتى ثلاثة مستويات. اسحب المجموعة لإعادة ترتيبها، أو اسحبها جانبًا لوضعها داخل المجموعة التي فوقها، أو استخدم الأسهم.",
     newCollection: "مجموعة جديدة",
     empty: "لا توجد مجموعات بعد. أنشئ أول مجموعة.",
     noProducts: "لا توجد منتجات في هذه المجموعة بعد.",
@@ -135,7 +135,7 @@ const STRINGS = {
     preview: "فتح {name} في المتجر",
     subcategories: "{n} تصنيف فرعي",
     subcategory: "تصنيف فرعي واحد",
-    inHeader: "في الهيدر",
+    inHeader: "في رأس الصفحة",
     hiddenBadge: "مخفي",
     exportCsv: "تصدير",
     edit: "تعديل {name}",

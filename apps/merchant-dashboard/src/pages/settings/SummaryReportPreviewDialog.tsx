@@ -10,8 +10,8 @@ import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
-    title_daily: "Daily report — preview",
-    title_weekly: "Weekly report — preview",
+    title_daily: "Daily report: preview",
+    title_weekly: "Weekly report: preview",
     description: "The email as you would get it, with the store's numbers as they are now.",
     covers: "Covers {from} to {to}",
     coversDay: "Covers {day}",

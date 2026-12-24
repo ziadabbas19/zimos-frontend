@@ -202,7 +202,7 @@ describe("the side navigation (StoreSideNav)", () => {
     // "Men" is flagged "show in header": it is in the tree once, not in the menu as well.
     expect(within(aside).getAllByRole("link", { name: "Men" })).toHaveLength(1);
 
-    expect(within(aside).getByRole("link", { name: "Cart — 2 items" }).getAttribute("href")).toBe("/cart");
+    expect(within(aside).getByRole("link", { name: "Cart: 2 items" }).getAttribute("href")).toBe("/cart");
     expect(within(aside).getByRole("button", { name: /Arabic|العربية|عربي/i })).toBeTruthy();
     expect(within(aside).getAllByRole("button").length).toBeGreaterThanOrEqual(3);
   });

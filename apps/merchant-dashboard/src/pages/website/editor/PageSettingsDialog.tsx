@@ -10,7 +10,7 @@ import { useToast } from "@/components/Toast";
 
 const STRINGS = {
   en: {
-    title: "Page settings — {name}",
+    title: "Page settings: {name}",
     tabs: "Page settings sections",
     details: "Details",
     font: "Font",
@@ -29,7 +29,7 @@ const STRINGS = {
     hintStep: "Saved with the funnel (Save), and live once you publish it.",
   },
   ar: {
-    title: "إعدادات الصفحة — {name}",
+    title: "إعدادات الصفحة: {name}",
     tabs: "أقسام إعدادات الصفحة",
     details: "التفاصيل",
     font: "الخط",
@@ -37,15 +37,15 @@ const STRINGS = {
     seoTitle: "العنوان في نتائج البحث",
     seoDescription: "الوصف",
     image: "صورة المشاركة (رابط)",
-    imageHint: "بتظهر لما اللينك يتشارك. الأفضل 1200×630.",
-    noindex: "إخفاء الصفحة دي من محركات البحث",
+    imageHint: "تظهر عند مشاركة الرابط. المقاس الأفضل 1200×630.",
+    noindex: "إخفاء هذه الصفحة من محركات البحث",
     count: "{n} / {max}",
     saveSeo: "حفظ SEO",
     seoSaved: "تم حفظ SEO.",
     close: "إغلاق",
     open: "إعدادات الصفحة",
-    hintPage: "محركات البحث هتشوف ده بعد ما تنشر الموقع.",
-    hintStep: "بيتحفظ مع الفانل (حفظ)، ويبقى شغال بعد ما تنشره.",
+    hintPage: "ترى محركات البحث ذلك بعد نشر الموقع.",
+    hintStep: "يُحفظ مع مسار البيع (حفظ)، ويظهر للعملاء بعد نشره.",
   },
 } satisfies Messages;
 

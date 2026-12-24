@@ -62,13 +62,13 @@ const STRINGS = {
     saveName: "حفظ الاسم",
     nameSaved: "تم حفظ الاسم.",
     nameInvalid: "يجب أن يتراوح الاسم بين 2 و200 حرف.",
-    phone: "رقم الموبايل",
+    phone: "رقم الهاتف",
     noPhone: "غير محدد",
     change: "تغيير",
     changeEmail: "تغيير البريد الإلكتروني",
-    changePhone: "تغيير رقم الموبايل",
+    changePhone: "تغيير رقم الهاتف",
     emailChanged: "تم تغيير بريدك الإلكتروني، وسُجّل خروجك من أجهزتك الأخرى.",
-    phoneChanged: "تم تغيير رقم الموبايل.",
+    phoneChanged: "تم تغيير رقم الهاتف.",
   },
 } satisfies Messages;
 

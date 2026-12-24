@@ -31,7 +31,7 @@ const STRINGS = {
     fatal: "Blocks publishing",
     warning: "Advice",
     page: "Page",
-    allGood: "Nothing to fix — this funnel is ready.",
+    allGood: "Nothing to fix. This funnel is ready.",
     close: "Close",
     showStep: "Show step",
     checking: "Checking the saved version…",
@@ -52,7 +52,7 @@ const STRINGS = {
     fatal: "تمنع النشر",
     warning: "نصيحة",
     page: "الصفحة",
-    allGood: "لا يوجد ما يحتاج إصلاحًا — المسار جاهز.",
+    allGood: "لا يوجد ما يحتاج إصلاحًا. المسار جاهز.",
     close: "إغلاق",
     showStep: "انتقل إلى الخطوة",
     checking: "جارٍ مراجعة النسخة المحفوظة…",
@@ -63,7 +63,7 @@ const STRINGS = {
     unlinked_button: "زرار في هذه الصفحة لا يؤدي لأي مكان.",
     image_without_alt: "صورة في هذه الصفحة بدون وصف.",
     missing_policies: "متجرك بدون سياسات حتى الآن (إعدادات المتجر ← السياسات). منصات الإعلانات تطلبها.",
-    untranslated_text: "{n} نص في الصفحة دي لسه مش مترجم لـ{language} (إعدادات المتجر ← اللغات).",
+    untranslated_text: "{n} نص في هذه الصفحة لم يُترجم بعد إلى {language} (إعدادات المتجر ← اللغات).",
   },
 } satisfies Messages;
 

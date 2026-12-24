@@ -49,7 +49,7 @@ const STRINGS = {
     internal: "داخلية",
     delete: "حذف الملاحظة",
     deleted: "تم حذف الملاحظة.",
-    orderNote: "ملاحظة على الأوردر",
+    orderNote: "ملاحظة على الطلب",
     unknownAuthor: "أحد أعضاء الفريق",
   },
 } satisfies Messages;

@@ -22,14 +22,14 @@ const NAMES: Record<string, { all?: Name; only?: Record<string, Name | null> }> 
   xs_title: { all: { label: "Page title", labelAr: "عنوان الصفحة" }, only: { "Photo banner": null } },
   xs_banners: {
     all: { label: "Shop by category", labelAr: "تسوق حسب القسم" },
-    only: { Offers: { label: "Offer cards", labelAr: "كروت عروض" }, "Offer cards": null, "Numbered steps": null },
+    only: { Offers: { label: "Offer cards", labelAr: "بطاقات عروض" }, "Offer cards": null, "Numbered steps": null },
   },
   xs_products: {
     all: { label: "Your products", labelAr: "منتجاتك" },
     only: { Menu: MENU, "Menu grid": MENU, "Food menu": MENU, "Savings offers": null },
   },
   xs_showcase: { all: { label: "Featured products", labelAr: "منتجات مميزة" } },
-  xs_minis: { all: { label: "Small product cards", labelAr: "كروت منتجات صغيرة" } },
+  xs_minis: { all: { label: "Small product cards", labelAr: "بطاقات منتجات صغيرة" } },
   xs_features: { all: { label: "Reasons to buy", labelAr: "أسباب الشراء منك" } },
   xs_split: {
     all: PICTURE_TEXT,

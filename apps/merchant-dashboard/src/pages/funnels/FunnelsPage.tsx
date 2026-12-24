@@ -70,7 +70,7 @@ const FORM_STRINGS = {
   en: {
     name: "Name",
     nameRequired: "Give the funnel a name.",
-    namePlaceholder: "Headphones Pro offer — Ramadan",
+    namePlaceholder: "Headphones Pro offer, Ramadan",
     startFrom: "Start from",
     toastCreated: "\"{name}\" created.",
     toastCreatedPartial: "The funnel was created but its starter steps couldn't all be added: {message}",
@@ -80,7 +80,7 @@ const FORM_STRINGS = {
   ar: {
     name: "الاسم",
     nameRequired: "اكتب اسمًا لمسار البيع.",
-    namePlaceholder: "عرض السماعة — رمضان",
+    namePlaceholder: "عرض السماعة، رمضان",
     startFrom: "ابدأ من",
     toastCreated: "تم إنشاء «{name}».",
     toastCreatedPartial: "تم إنشاء مسار البيع لكن تعذّرت إضافة كل الخطوات المبدئية: {message}",
