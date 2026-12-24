@@ -4,7 +4,6 @@ import { ApiError, askAssistant, type AssistantTurn, type Permission } from "@st
 import { cn } from "@store-builder/ui";
 import {
   IconArrowOut,
-  IconAssistant,
   IconChart,
   IconChecklist,
   IconClose,
@@ -25,6 +24,7 @@ import { ASSISTANT_ENABLED } from "@/lib/features";
 import { hasPermission } from "@/lib/permissions";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { AnswerText } from "./AnswerText";
+import { AssistantMark } from "./AssistantMark";
 import { clearReply, writtenAnswer, type Written } from "./helpAnswers";
 import { factAsked, readFact, type Fact } from "./helpFacts";
 import { greetingAt, hearSmallTalk } from "./helpSmallTalk";
@@ -576,9 +576,9 @@ export function HelpChat() {
           title={smart ? t.openHintSmart : t.openHint}
           data-slot="help-launcher"
           // Over a page's own action on a phone (PageActionBar), never on top of it.
-          className="fixed end-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[36] flex size-12 md:size-14 max-md:[body:has([data-page-action])_&]:bottom-[calc(9rem+env(safe-area-inset-bottom))] cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[var(--shadow-raised)] ring-4 ring-paper/70 transition-[scale,filter] duration-150 hover:scale-105 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-reduce:transition-none md:bottom-6 md:end-6"
+          className="fixed end-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[36] flex size-12 md:size-14 max-md:[body:has([data-page-action])_&]:bottom-[calc(9rem+env(safe-area-inset-bottom))] cursor-pointer items-center justify-center rounded-full bg-white shadow-[var(--shadow-raised)] ring-1 ring-line transition-[scale] duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-reduce:transition-none md:bottom-6 md:end-6"
         >
-          <IconAssistant className="size-7" aria-hidden />
+          <AssistantMark className="size-9 md:size-[42px]" />
         </button>
       )}
 
@@ -593,8 +593,8 @@ export function HelpChat() {
           )}
         >
           <header className="flex items-center gap-3 border-b border-line px-5 py-4 pt-[max(1rem,env(safe-area-inset-top))] md:pt-4">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden>
-              <IconAssistant className="size-[22px]" />
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-line" aria-hidden>
+              <AssistantMark className="size-[30px]" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-semibold text-ink">{t.title}</p>
