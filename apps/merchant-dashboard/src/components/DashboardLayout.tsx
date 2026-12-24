@@ -1,5 +1,5 @@
 import { Outlet, useLocation } from "react-router-dom";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { IconCollapse, IconSidebar } from "@/components/icons";
 import { FOCUS_TOGGLE_EVENT, KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { AccessBanner } from "@/components/AccessBanner";
@@ -25,7 +25,9 @@ import { SidebarNav } from "@/components/shell/SidebarNav";
 import { useScrollRestoration } from "@/lib/scrollRestore";
 import { storeTabIconOf } from "@/lib/storeIcon";
 import { HELP_CHAT_ENABLED } from "@/lib/features";
-import { HelpChat } from "@/components/help/HelpChat";
+
+// The assistant and its written answers in a file of their own: no page waits for them.
+const HelpChat = lazy(() => import("@/components/help/HelpChat").then((m) => ({ default: m.HelpChat })));
 
 const STRINGS = {
   en: {
@@ -237,7 +239,11 @@ export function DashboardLayout() {
         </main>
       </div>
       {/* The help assistant: its button in the corner, its conversation on the side (off unless VITE_HELP_CHAT_ENABLED). */}
-      {HELP_CHAT_ENABLED && <HelpChat />}
+      {HELP_CHAT_ENABLED && (
+        <Suspense fallback={null}>
+          <HelpChat />
+        </Suspense>
+      )}
       <MobileTabBar onMore={openMobile} moreOpen={mobileOpen} editor={dockEditor} onEditorOpenChange={setDockEditorOpen} />
     </div>
   );
