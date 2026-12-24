@@ -88,8 +88,8 @@ export const POS_STRINGS = {
     changePrice: "تغيير السعر",
     unitPrice: "سعر القطعة",
     customer: "العميل",
-    customerHint: "اختياري. مع رقم الموبايل تُضاف البيعة لطلبات العميل، وبدونه تُسجل كبيعة لعميل المحل.",
-    phone: "الموبايل",
+    customerHint: "اختياري. مع رقم الهاتف تُضاف البيعة لطلبات العميل، وبدونه تُسجل كبيعة لعميل المحل.",
+    phone: "الهاتف",
     name: "الاسم",
     discountCode: "كود الخصم",
     manualDiscount: "خصم",
@@ -125,7 +125,7 @@ export const POS_STRINGS = {
     INSUFFICIENT_STOCK: "أحد منتجات البيعة غير متوفر.",
     CASH_SHORT: "المبلغ المستلم أقل من الإجمالي.",
     LOCATION_ARCHIVED: "هذا المكان مؤرشف. اختر مكانًا آخر.",
-    INVALID_PHONE: "اكتب رقم موبايل صحيحًا أو اتركه فارغًا.",
+    INVALID_PHONE: "اكتب رقم هاتف صحيحًا أو اتركه فارغًا.",
   },
 } satisfies Messages;
 

@@ -56,7 +56,7 @@ describe("the picture slider's height on a phone", () => {
     for (const [key, label] of [
       ["height", "الارتفاع على الكمبيوتر (بكسل)"],
       ["heightTablet", "الارتفاع على التابلت (بكسل)"],
-      ["heightMobile", "الارتفاع على الموبايل (بكسل)"],
+      ["heightMobile", "الارتفاع على الهاتف (بكسل)"],
     ]) {
       const { unmount } = renderWithProviders(
         <EditorLocaleContext.Provider value="ar">
@@ -74,6 +74,6 @@ describe("the picture slider's height on a phone", () => {
         <ElementField elementType="hero_slider" spec={heightField("heightMobile")} props={{}} onChange={() => undefined} />
       </EditorLocaleContext.Provider>
     );
-    expect(screen.getByText("اتركه فارغا ليأخذ السلايدر شكله المعتاد على الموبايل: ٤ عرضا إلى ٥ ارتفاعا، وبحد أقصى ٥٦٠ بكسل.")).toBeInTheDocument();
+    expect(screen.getByText("اتركه فارغًا ليأخذ السلايدر شكله المعتاد على الهاتف: ٤ عرضًا إلى ٥ ارتفاعًا، وبحد أقصى ٥٦٠ بكسل.")).toBeInTheDocument();
   });
 });

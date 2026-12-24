@@ -182,7 +182,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (result.user.status !== "active") {
         apiClient.clearSession();
         throw new ApiError(
-          "Please verify your email address before signing in — check your inbox for the verification link.",
+          "Please verify your email address before signing in. Check your inbox for the verification link.",
           403,
           "ACCOUNT_INACTIVE"
         );

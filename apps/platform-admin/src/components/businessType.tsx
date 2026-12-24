@@ -21,7 +21,7 @@ const STRINGS = {
     label: "يبيع",
     none: "بلا إجابة",
     fashion: "أزياء وملابس",
-    electronics: "إلكترونيات وموبايلات",
+    electronics: "إلكترونيات وهواتف",
     beauty: "تجميل وعناية",
     food: "أطعمة ومشروبات",
     home: "منزل وأثاث",

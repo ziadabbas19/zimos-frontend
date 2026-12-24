@@ -113,7 +113,7 @@ export const SETTLEMENT_STRINGS = {
     exceedsDue: "More than what's due on this order ({due}).",
     invalidFee: "Type the fee in digits only, or leave it empty.",
 
-    errNotSettleable: "One of the orders can't be settled anymore — refresh and try again.",
+    errNotSettleable: "One of the orders can't be settled anymore. Refresh and try again.",
     errDuplicate: "An order is on this settlement twice.",
     errExceeds: "A collected amount is more than what's due on its order.",
     errConfirmed: "This settlement is already confirmed and can't be changed.",
@@ -230,7 +230,7 @@ export const SETTLEMENT_STRINGS = {
     exceedsDue: "أكثر من المستحق على هذا الطلب ({due}).",
     invalidFee: "اكتب الرسوم بالأرقام فقط، أو اترك الحقل فارغًا.",
 
-    errNotSettleable: "أحد الطلبات لم يعد قابلًا للتسوية — حدّث وحاول مرة أخرى.",
+    errNotSettleable: "أحد الطلبات لم يعد قابلًا للتسوية. حدّث وحاول مرة أخرى.",
     errDuplicate: "يوجد طلب مكرر في هذه التسوية.",
     errExceeds: "يوجد مبلغ محصَّل أكبر من المستحق على طلبه.",
     errConfirmed: "هذه التسوية مؤكدة ولا يمكن تغييرها.",

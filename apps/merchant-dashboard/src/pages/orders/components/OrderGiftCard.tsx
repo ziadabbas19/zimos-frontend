@@ -8,7 +8,7 @@ const STRINGS = {
   en: {
     badge: "Gift",
     title: "This order is a gift",
-    wrapped: "Gift-wrap it before it ships — the wrap is a line in the items.",
+    wrapped: "Gift-wrap it before it ships. The wrap is a line in the items.",
     message: "Gift message",
     copy: "Copy message",
     printed: "The message prints on the waybill.",
@@ -17,7 +17,7 @@ const STRINGS = {
   ar: {
     badge: "هدية",
     title: "هذا الطلب هدية",
-    wrapped: "غلّفه كهدية قبل الشحن — التغليف سطر ضمن المنتجات.",
+    wrapped: "غلّفه كهدية قبل الشحن. التغليف سطر ضمن المنتجات.",
     message: "رسالة الإهداء",
     copy: "نسخ الرسالة",
     printed: "تُطبع الرسالة على البوليصة.",

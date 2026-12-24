@@ -36,7 +36,7 @@ const STRINGS = {
     livePreview: "Your store in the {name} theme",
     themeHelp:
       "The theme sets the fonts, corners, buttons, cards, spacing and opening section. Your accent colour (one for light mode, one for dark) stays yours; set it in the editor under Store look.",
-    previewNote: "It goes live as soon as you use it — no publishing needed.",
+    previewNote: "It goes live as soon as you use it, with no publishing needed.",
     use: "Use this theme",
     using: "Applying…",
     inUse: "This is your store's theme",
@@ -61,7 +61,7 @@ const STRINGS = {
   },
   ar: {
     title: "ثيم المتجر",
-    note: "شكل متجرك كله — الخطوط والحواف والأزرار والبطاقات وقسم الواجهة. وتبقى ألوان التمييز من اختيارك.",
+    note: "شكل متجرك كله: الخطوط والحواف والأزرار والبطاقات وقسم الواجهة. وتبقى ألوان التمييز من اختيارك.",
     modes: "اعرض الثيمات في",
     light: "الوضع الفاتح",
     dark: "الوضع الداكن",
@@ -70,7 +70,7 @@ const STRINGS = {
     livePreview: "متجرك بثيم {name}",
     themeHelp:
       "الثيم يحدد الخطوط والحواف والأزرار والبطاقات والمسافات وقسم الواجهة. لون التمييز (واحد للوضع الفاتح وآخر للداكن) يبقى من اختيارك، وتضبطه من المحرر في «مظهر المتجر».",
-    previewNote: "يُطبَّق على متجرك فور استخدامه — دون نشر.",
+    previewNote: "يُطبَّق على متجرك فور استخدامه، دون نشر.",
     use: "استخدم هذا الثيم",
     using: "جارٍ التطبيق…",
     inUse: "هذا ثيم متجرك الحالي",
@@ -82,7 +82,7 @@ const STRINGS = {
     paid: "مدفوعة",
     category: "النوع",
     anyCategory: "كل الأنواع",
-    paidNote: "الثيمات المدفوعة مش متاحة للشراء لسه.",
+    paidNote: "لا يمكن شراء الثيمات المدفوعة بعد.",
     noMatch: "لا توجد ثيمات بهذه الفلاتر.",
     showAll: "عرض كل الثيمات",
     cat_general: "عام",

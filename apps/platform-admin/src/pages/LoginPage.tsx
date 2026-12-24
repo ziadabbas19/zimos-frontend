@@ -20,8 +20,8 @@ const STRINGS = {
     wrong: "Incorrect email or password.",
     unreachable: "Can't reach the server. Check that the backend is running and try again.",
     // What the panel beside the form used to say.
-    tagline: "A clear view across every store on the platform.",
-    note: "Internal tooling for the Zimos team — not a merchant-facing surface.",
+    tagline: "All the platform's stores in one dashboard.",
+    note: "Merchants sign in from their own dashboard.",
   },
   ar: {
     title: "تسجيل دخول الإدارة",
@@ -32,8 +32,8 @@ const STRINGS = {
     signingIn: "جارٍ تسجيل الدخول…",
     wrong: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
     unreachable: "تعذّر الوصول إلى الخادم. تأكد من أن الخادم يعمل ثم حاول مرة أخرى.",
-    tagline: "رؤية واضحة لكل متجر على المنصة.",
-    note: "أدوات داخلية لفريق زيموس — ليست واجهة للتجار.",
+    tagline: "كل متاجر المنصة في لوحة واحدة.",
+    note: "يسجّل التجار الدخول من لوحة التحكم الخاصة بهم.",
   },
 } satisfies Messages;
 

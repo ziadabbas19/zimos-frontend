@@ -10,8 +10,8 @@ export const en: FeaturesCopy = {
 
   hero: {
     kicker: "Features",
-    heading: "Everything your store needs, in one place",
-    body: "From your first product to your last report. ZIMOS supports every payment method and works with every shipping company.",
+    heading: "All the features of ZIMOS",
+    body: "Products, orders, shipping, payments, marketing and reports. ZIMOS supports every payment method and works with every shipping company.",
     cta: "Create your store",
   },
 
@@ -29,7 +29,7 @@ export const en: FeaturesCopy = {
     products: {
       label: "Products",
       title: "Products and catalogue",
-      intro: "Your whole catalogue — sizes, photos and offers — run from one place.",
+      intro: "Run your whole catalogue from one place: sizes, photos and offers.",
       items: [
         { title: "Unlimited products", body: "No limit on the number of products." },
         {
@@ -308,7 +308,7 @@ export const en: FeaturesCopy = {
     reports: {
       label: "Reports",
       title: "Reports and profit",
-      intro: "Know your real profit and where your sales come from, in numbers.",
+      intro: "Your real profit, and where your sales come from.",
       items: [
         {
           title: "Sales dashboard",
@@ -396,15 +396,15 @@ export const en: FeaturesCopy = {
 
   cta: {
     heading: "Open your store in under 5 minutes",
-    body: "Build your first store, and subscribe when it is ready to publish — with every payment method and every shipping company.",
+    body: "Build your first store, and subscribe when it is ready to publish, with every payment method and every shipping company.",
     primaryCta: "Create your store",
-    secondaryCta: "I have an account — sign in",
+    secondaryCta: "I have an account. Sign in",
   },
 
   home: {
     kicker: "Features",
-    heading: "Everything you need to sell and grow",
-    intro: "A glimpse of ZIMOS's main tools; every detail is on the features page.",
+    heading: "The main tools in ZIMOS",
+    intro: "The full list is on the features page.",
     cards: {
       orders: {
         title: "Orders & confirmation",

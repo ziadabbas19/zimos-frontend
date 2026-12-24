@@ -33,7 +33,7 @@ describe("the invite page, signed out", () => {
     expect(screen.getByText("You're invited as Order operator.")).toBeInTheDocument();
     expect(screen.getByText("The invitation was sent to new@zimos.test.")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "I have an account — sign in" }));
+    await user.click(screen.getByRole("button", { name: "I have an account. Sign in" }));
     expect(currentPath()).toBe("/login");
     expect(readPendingInvite()).toEqual({ token: TOKEN, email: "new@zimos.test" });
   });

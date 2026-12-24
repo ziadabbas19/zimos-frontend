@@ -20,7 +20,7 @@ import { TABLE_HEAD } from "@/components/tableHead";
 const STRINGS = {
   en: {
     title: "Variants",
-    description: "Each buyable row — size / colour, its price and stock.",
+    description: "Each buyable row: size / colour, its price and stock.",
     add: "Add variant",
     empty: "No variants yet. Add at least one so the product can be sold.",
     colVariant: "Variant",
@@ -47,7 +47,7 @@ const STRINGS = {
   },
   ar: {
     title: "المتغيرات",
-    description: "كل صف قابل للشراء — المقاس / اللون وسعره ومخزونه.",
+    description: "كل صف قابل للشراء: المقاس / اللون وسعره ومخزونه.",
     add: "إضافة متغير",
     empty: "لا توجد متغيرات بعد. أضف متغيرًا واحدًا على الأقل حتى يمكن بيع المنتج.",
     colVariant: "المتغير",
@@ -64,7 +64,7 @@ const STRINGS = {
     editTitle: "تعديل المتغير",
     deleteTitle: "حذف هذا المتغير؟",
     deleteDescription:
-      "تتم أرشفته وليس حذفه، لذلك تبقى بنود الأوردرات وسجل المخزون المرتبطة به كما هي.",
+      "تتم أرشفته وليس حذفه، لذلك تبقى بنود الطلبات وسجل المخزون المرتبطة به كما هي.",
     deleteConfirm: "أرشفة المتغير",
     working: "جارٍ الأرشفة…",
     cancel: "إلغاء",

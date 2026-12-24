@@ -30,7 +30,7 @@ import { useMediumName } from "./mediumName";
 const STRINGS = {
   en: {
     title: "Sales attribution",
-    description: "Which sources, campaigns and ads bring visitors that actually buy — and whose orders actually get delivered.",
+    description: "Which sources, campaigns and ads bring visitors that actually buy, and whose orders actually get delivered.",
     allStore: "Whole store",
     funnelFilter: "Store or funnel",
     source: "Source",
@@ -69,7 +69,7 @@ const STRINGS = {
   },
   ar: {
     title: "مصادر المبيعات",
-    description: "أي المصادر والحملات والإعلانات تجلب زوارًا يشترون فعلًا — وأي الطلبات تُسلَّم فعلًا.",
+    description: "أي المصادر والحملات والإعلانات تجلب زوارًا يشترون فعلًا، وأي الطلبات تُسلَّم فعلًا.",
     allStore: "المتجر كله",
     funnelFilter: "المتجر أو مسار البيع",
     source: "المصدر",

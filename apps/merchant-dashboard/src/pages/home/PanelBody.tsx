@@ -91,7 +91,7 @@ const STRINGS = {
     cancelled: "ملغي",
     open: "ما زال مفتوحًا",
     direct: "مباشر",
-    mobile: "موبايل",
+    mobile: "هاتف",
     desktop: "كمبيوتر",
     tablet: "تابلت",
     unknown: "غير معروف",

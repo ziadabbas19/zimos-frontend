@@ -51,7 +51,7 @@ export const PANE_STRINGS = {
     offerPrice: "Offer price",
     offerPriceNone: "Uses the variant prices",
     bump: "Checkout add-on offer",
-    bumpHint: "Optional. A tick box on this step's order form — “Add to your order” — that goes into the same order.",
+    bumpHint: "Optional. A tick box on this step's order form, “Add to your order”, that goes into the same order.",
     bumpLabel: "Add-on offer",
     after: "After this step",
     afterHint: "Where the shopper goes next.",
@@ -90,7 +90,7 @@ export const PANE_STRINGS = {
 
     // Generic pages.
     pagesTitle: "Other pages",
-    pagesHint: "Contact, about, policies — off the map. Link to them from any page.",
+    pagesHint: "Contact, about and policy pages. They are off the map; link to them from any page.",
     pagesShow: "Show other pages",
     pagesHide: "Hide other pages",
     pagesAdd: "Add page",
@@ -195,7 +195,7 @@ export const PANE_STRINGS = {
     emptyBody: "سمِّ الخطوة، واختر عرضها، وافتح صفحتها، وحدّد إلى أين ينتقل العميل بعدها.",
 
     pagesTitle: "صفحات أخرى",
-    pagesHint: "تواصل معنا، من نحن، السياسات — خارج الخريطة. اربطها من أي صفحة.",
+    pagesHint: "صفحات التواصل ومن نحن والسياسات. لا تظهر على الخريطة، ويمكنك ربطها من أي صفحة.",
     pagesShow: "عرض الصفحات الأخرى",
     pagesHide: "إخفاء الصفحات الأخرى",
     pagesAdd: "إضافة صفحة",

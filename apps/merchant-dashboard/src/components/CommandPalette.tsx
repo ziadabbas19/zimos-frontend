@@ -28,7 +28,7 @@ const STRINGS = {
   en: {
     open: "Search",
     placeholder: "Search orders, products, customers, pages, settings…",
-    hint: "Type an order number, a phone, a name — or the page or setting you want.",
+    hint: "Type an order number, a phone, a name, or the page or setting you want.",
     searching: "Searching…",
     nothing: "Nothing matches “{q}”.",
     pages: "Pages",
@@ -43,7 +43,7 @@ const STRINGS = {
   ar: {
     open: "بحث",
     placeholder: "ابحث في الطلبات والمنتجات والعملاء والصفحات والإعدادات…",
-    hint: "اكتب رقم طلب أو موبايل أو اسم — أو الصفحة أو الإعداد الذي تريده.",
+    hint: "اكتب رقم طلب أو هاتف أو اسمًا، أو الصفحة أو الإعداد الذي تريده.",
     searching: "جارٍ البحث…",
     nothing: "لا توجد نتائج لـ «{q}».",
     pages: "الصفحات",

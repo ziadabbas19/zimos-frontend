@@ -78,8 +78,8 @@ describe("the sign-in page's words", () => {
     assert.equal(en.wrong, "Incorrect email or password.");
     assert.equal(en.unreachable, "Can't reach the server. Check that the backend is running and try again.");
     // The two sentences of the panel that stood beside the form.
-    assert.equal(en.tagline, "A clear view across every store on the platform.");
-    assert.equal(en.note, "Internal tooling for the Zimos team — not a merchant-facing surface.");
+    assert.equal(en.tagline, "All the platform's stores in one dashboard.");
+    assert.equal(en.note, "Merchants sign in from their own dashboard.");
   });
 
   it("has every string in Arabic too", () => {

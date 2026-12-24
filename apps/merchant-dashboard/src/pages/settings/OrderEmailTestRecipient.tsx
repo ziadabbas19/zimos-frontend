@@ -21,13 +21,13 @@ import { Select } from "@/components/Select";
 const STRINGS = {
   en: {
     label: "Send the test to",
-    me: "Me — {email}",
+    me: "Me ({email})",
     member: "{name} — {email}",
     notTeam: "Test emails go to you or a member of your team",
   },
   ar: {
     label: "إرسال التجربة إلى",
-    me: "أنا — {email}",
+    me: "أنا ({email})",
     member: "{name} — {email}",
     notTeam: "تُرسل الرسالة التجريبية إليك أو إلى أحد أعضاء فريق المتجر فقط",
   },

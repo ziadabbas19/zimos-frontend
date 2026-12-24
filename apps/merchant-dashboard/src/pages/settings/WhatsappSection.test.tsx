@@ -75,7 +75,7 @@ describe("WhatsappSection: the App Secret", () => {
     const { user } = renderWithProviders(<WhatsappSection />);
 
     expect(await screen.findByText("Add your App Secret")).toBeInTheDocument();
-    expect(screen.getByText("Not set — no customer reply reaches you")).toBeInTheDocument();
+    expect(screen.getByText("Not set, so no customer reply reaches you")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Add App Secret" }));
 
     await fillRequired(user);

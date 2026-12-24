@@ -122,7 +122,7 @@ const HERO_FOCUS_FIELDS: ItemSubField[] = [
     fallback: "center",
     options: FOCUS_HEIGHTS,
     hint: "The slider's box is rarely the shape of the picture, so part of the picture is cut off. Choose the part that must stay in view.",
-    hintAr: "مساحة السلايدر لا تطابق شكل الصورة غالبا، فيقتطع جزء من الصورة. اختر الجزء الذي يجب أن يبقى ظاهرا.",
+    hintAr: "مساحة السلايدر لا تطابق شكل الصورة غالبًا، فيقتطع جزء من الصورة. اختر الجزء الذي يجب أن يبقى ظاهرًا.",
   },
   {
     key: "focusX",
@@ -142,7 +142,7 @@ const TILE_FOCUS_FIELDS: ItemSubField[] = HERO_FOCUS_FIELDS.map((field) =>
     ? {
         ...field,
         hint: "A tile's picture fills a square, so part of it is cut off. Choose the part that must stay in view.",
-        hintAr: "صورة القسم تملأ مربعا، فيقتطع جزء منها. اختر الجزء الذي يجب أن يبقى ظاهرا.",
+        hintAr: "صورة القسم تملأ مربعًا، فيقتطع جزء منها. اختر الجزء الذي يجب أن يبقى ظاهرًا.",
       }
     : field
 );
@@ -184,7 +184,7 @@ const HERO_MEDIA_VIDEO_FIELDS: ItemSubField[] = HERO_MEDIA_ENABLED
         sizeKey: "videoBytes",
         posterKey: "image",
         hint: "Plays without sound over the picture on a computer. A phone, a slow connection and anyone who asks for less motion get the picture.",
-        hintAr: "يعمل بلا صوت فوق الصورة على الكمبيوتر. على الموبايل وعلى الاتصال البطيء ولمن يطلب تقليل الحركة تظهر الصورة.",
+        hintAr: "يعمل بلا صوت فوق الصورة على الكمبيوتر. على الهاتف وعلى الاتصال البطيء ولمن يطلب تقليل الحركة تظهر الصورة.",
       },
     ]
   : [];
@@ -204,8 +204,8 @@ export const HERO_DEFAULT_VEIL = 45;
  */
 const HERO_MEDIA_SLIDE_FIELDS: ItemSubField[] = HERO_MEDIA_ENABLED
   ? [
-      { key: "sideMobile", label: "Text sits at, on a phone", labelAr: "مكان النص على الموبايل", kind: "choice", unset: SAME_AS_COMPUTER, options: SLIDE_SIDES },
-      { key: "verticalMobile", label: "Text height, on a phone", labelAr: "ارتفاع النص على الموبايل", kind: "choice", unset: SAME_AS_COMPUTER, options: SLIDE_HEIGHTS },
+      { key: "sideMobile", label: "Text sits at, on a phone", labelAr: "مكان النص على الهاتف", kind: "choice", unset: SAME_AS_COMPUTER, options: SLIDE_SIDES },
+      { key: "verticalMobile", label: "Text height, on a phone", labelAr: "ارتفاع النص على الهاتف", kind: "choice", unset: SAME_AS_COMPUTER, options: SLIDE_HEIGHTS },
       {
         key: "overlay",
         label: "Veil over the picture (%)",
@@ -217,18 +217,18 @@ const HERO_MEDIA_SLIDE_FIELDS: ItemSubField[] = HERO_MEDIA_ENABLED
         // Empty is the store's own veil, so that is what the field shows and where its steppers start.
         startAt: HERO_DEFAULT_VEIL,
         hint: `Makes the text easier to read: dark under light text, light under dark text. Left empty, a slide with text gets ${HERO_DEFAULT_VEIL} and a slide without text none. 0 leaves the picture as it is.`,
-        hintAr: `تسهل قراءة النص: داكنة تحت النص الفاتح، وفاتحة تحت النص الداكن. إذا ترك فارغا تأخذ الشريحة التي بها نص ${HERO_DEFAULT_VEIL}، والشريحة بلا نص لا تأخذ شيئا. الصفر يترك الصورة كما هي.`,
+        hintAr: `تسهل قراءة النص: داكنة تحت النص الفاتح، وفاتحة تحت النص الداكن. إذا ترك فارغًا تأخذ الشريحة التي بها نص ${HERO_DEFAULT_VEIL}، والشريحة بلا نص لا تأخذ شيئًا. الصفر يترك الصورة كما هي.`,
       },
       {
         key: "overlayMobile",
         label: "Veil on a phone (%)",
-        labelAr: "الطبقة على الموبايل (%)",
+        labelAr: "الطبقة على الهاتف (%)",
         kind: "number",
         min: 0,
         max: 60,
         step: 5,
         hint: "Leave empty to use the same strength as on a computer.",
-        hintAr: "اتركه فارغا لاستخدام القوة نفسها التي على الكمبيوتر.",
+        hintAr: "اتركه فارغًا لاستخدام القوة نفسها التي على الكمبيوتر.",
       },
     ]
   : [];
@@ -249,9 +249,9 @@ export const SHOWCASE_ELEMENT_SPECS: Record<ShowcaseType, ShowcaseSpec> = {
         max: 8,
         fields: [
           { key: "image", label: "Picture", labelAr: "الصورة", kind: "image" },
-          { key: "mobileImage", label: "Picture on a phone", labelAr: "الصورة على الموبايل", kind: "image" },
+          { key: "mobileImage", label: "Picture on a phone", labelAr: "الصورة على الهاتف", kind: "image" },
           { key: "imageEn", label: "Picture (English store)", labelAr: "الصورة (النسخة الإنجليزية)", kind: "image" },
-          { key: "mobileImageEn", label: "Phone picture (English store)", labelAr: "صورة الموبايل (النسخة الإنجليزية)", kind: "image" },
+          { key: "mobileImageEn", label: "Phone picture (English store)", labelAr: "صورة الهاتف (النسخة الإنجليزية)", kind: "image" },
           ...HERO_MEDIA_VIDEO_FIELDS,
           ...HERO_FOCUS_FIELDS,
           { key: "alt", label: "Describes the picture", labelAr: "وصف الصورة", kind: "text" },
@@ -288,7 +288,7 @@ export const SHOWCASE_ELEMENT_SPECS: Record<ShowcaseType, ShowcaseSpec> = {
             step: 20,
             startAt: 600,
             hint: "The widest the text block may get. Leave empty for the store's own width.",
-            hintAr: "أقصى عرض لمساحة النص. اتركه فارغا لعرض المتجر المعتاد.",
+            hintAr: "أقصى عرض لمساحة النص. اتركه فارغًا لعرض المتجر المعتاد.",
           },
         ],
       },
@@ -348,7 +348,7 @@ export const SHOWCASE_ELEMENT_SPECS: Record<ShowcaseType, ShowcaseSpec> = {
         label: "Cards",
         kind: "itemList",
         itemLabel: "Card",
-        itemLabelAr: "كارت",
+        itemLabelAr: "بطاقة",
         titleKey: "title",
         max: 8,
         fields: [
@@ -487,13 +487,13 @@ export const SHOWCASE_ELEMENT_SPECS: Record<ShowcaseType, ShowcaseSpec> = {
 export const SHOWCASE_LABEL_AR: Record<ShowcaseType, string> = {
   hero_slider: "سلايدر صور",
   category_tiles: "مربعات الأقسام",
-  trust_strip: "كروت الثقة",
-  bundle_cards: "كروت الباقات",
+  trust_strip: "بطاقات الثقة",
+  bundle_cards: "بطاقات الباقات",
   need_picker: "اختيار حسب الاحتياج",
   product_rail: "منتجات متحركة",
   video_reels: "رف الفيديوهات",
   product_shelf: "رف منتجات",
-  product_cards: "كروت المنتجات",
+  product_cards: "بطاقات المنتجات",
   image_banner: "بانر صورة",
 };
 
@@ -501,7 +501,7 @@ const DESCRIPTION: Record<ShowcaseType, string> = {
   hero_slider: "Full-width pictures that fade into each other, each with its own button.",
   category_tiles: "Square pictures of your categories under one heading.",
   trust_strip: "Four reasons to trust you, each in its own card.",
-  bundle_cards: "A collection's products as compact cards — made for phones.",
+  bundle_cards: "A collection's products as compact cards, made for phones.",
   need_picker: "Tabs a shopper picks a need from, each answered by one product.",
   product_rail: "A collection's products sliding past on their own.",
   video_reels: "Tall clips side by side, each with the product it shows.",

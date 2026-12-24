@@ -42,7 +42,7 @@ const TEXT = {
   en: {
     crossSell: "Goes well with your order",
     upsellEyebrow: "One more thing before we ship",
-    upsellAdd: (price: string) => `Add to my order — ${price}`,
+    upsellAdd: (price: string) => `Add to my order: ${price}`,
     upsellAdding: "Adding…",
     upsellNo: "No, thanks",
     upsellAdded: (name: string) => `${name} was added to your order.`,
@@ -53,7 +53,7 @@ const TEXT = {
     upsellDeclined: "Your card was declined, so this order is waiting for payment. Your first order is not affected.",
     upsellFollowOnHint: "It comes as a separate order.",
     upsellClosed: "This offer is no longer available. Your order is unchanged.",
-    upsellFailed: "We couldn't add it — your order is unchanged. Try again.",
+    upsellFailed: "We couldn't add it. Your order is unchanged. Try again.",
     exitCode: "Your code",
     exitCopy: "Copy code",
     exitCopied: "Copied",

@@ -45,7 +45,7 @@ const EN = {
   cornersFromTheme: (theme: string) => `Corners and button shape come with the ${theme} theme.`,
   themeBlockHint: "Sets the shape of buttons and cards, the spacing and the top of the page.",
   themePaid: "Paid",
-  themePaidNote: "Paid themes can't be bought yet — they will be soon.",
+  themePaidNote: "Paid themes can't be bought yet: they will be soon.",
   shellTitle: "On every page",
 
   linkTargetTitle: "Where does this link go?",
@@ -105,8 +105,8 @@ const AR: ThemeUi = {
   done: "تم",
   retry: "إعادة المحاولة",
   submenuKept: (n) =>
-    `تتفرع منه قائمة فيها ${plural(n, { one: "رابط واحد", two: "رابطان", few: "{n} روابط", other: "{n} رابطا" })}، وستبقى كما هي.`,
-  groupLinks: (n) => plural(n, { one: "رابط واحد", two: "رابطان", few: "{n} روابط", other: "{n} رابطا" }),
+    `تتفرع منه قائمة فيها ${plural(n, { one: "رابط واحد", two: "رابطان", few: "{n} روابط", other: "{n} رابطًا" })}، وستبقى كما هي.`,
+  groupLinks: (n) => plural(n, { one: "رابط واحد", two: "رابطان", few: "{n} روابط", other: "{n} رابطًا" }),
 };
 
 export function themeUi(locale: EditorLocale): ThemeUi {

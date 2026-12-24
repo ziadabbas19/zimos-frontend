@@ -113,7 +113,7 @@ describe("campaign limits on a plan", () => {
     expect(recipients.validity.rangeUnderflow).toBe(true);
     // …and the form's own, should a browser let it through.
     fireEvent.submit(document.getElementById("plan-form")!);
-    expect(await screen.findByText("Recipients per campaign must be a whole number (1 or more) — or tick Unlimited.")).toBeTruthy();
+    expect(await screen.findByText("Recipients per campaign must be a whole number (1 or more), or tick Unlimited.")).toBeTruthy();
     expect(api.savePlan).not.toHaveBeenCalled();
   });
 
