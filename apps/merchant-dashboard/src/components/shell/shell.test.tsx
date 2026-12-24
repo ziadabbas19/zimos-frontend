@@ -186,7 +186,7 @@ describe("the toolbar", () => {
     expect(within(foot).getByRole("button", { name: /Switch to (dark|light) mode/ })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Account menu" }));
     await screen.findByRole("menuitem", { name: "Sign out" });
-    expect(screen.queryByRole("menuitem", { name: /العربية|Dark mode|Light mode|Hide the side menu/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /العربية|Dark mode|Light mode|Hide the side menu|Keyboard shortcuts/ })).not.toBeInTheDocument();
     await user.keyboard("{Escape}");
     await user.click(within(foot).getByRole("button", { name: "Switch to Arabic" }));
     expect(await screen.findByRole("button", { name: "التبديل إلى الإنجليزية" })).toBeInTheDocument();
