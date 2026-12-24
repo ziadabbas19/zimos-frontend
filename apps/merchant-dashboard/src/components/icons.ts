@@ -300,7 +300,7 @@ export {
 
 // Logos in the text colour, for buttons and lists (components/brandIcons.tsx).
 export { IconClaude, IconWhatsApp } from "./brandIcons";
-export { IconLanguage } from "./glyphs";
+export { IconAssistant, IconLanguage } from "./glyphs";
 
 /**
  * The line every icon is drawn with, set once around the app (App.tsx):
