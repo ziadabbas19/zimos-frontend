@@ -118,7 +118,7 @@
     border-color: color-mix(in srgb, var(--lg-ink-soft) 36%, transparent);
   }
 
-  /* The account, standing under the list. */
+  /* Settings and support, standing under the list. */
   .zimos-menu-foot {
     border-top-color: var(--lg-hairline);
     box-shadow: var(--menu-etch);

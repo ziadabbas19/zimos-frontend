@@ -14,14 +14,28 @@ const STRINGS = {
     openTitle: "Open your store in a new tab",
     previewTitle: "Preview your draft store",
     copy: "Copy link",
+    view: "View store",
+    preview: "Preview store",
+    live: "Live",
+    closed: "Closed to customers",
   },
   ar: {
     draft: "مسودة",
     openTitle: "افتح متجرك في تبويب جديد",
     previewTitle: "معاينة متجرك (مسودة)",
     copy: "نسخ الرابط",
+    view: "عرض المتجر",
+    preview: "معاينة المتجر",
+    live: "منشور",
+    closed: "مغلق أمام العملاء",
   },
 } satisfies Messages;
+
+/** What a customer finds at the address: the store, nothing yet, or a closed door. Null until the server answers. */
+type StoreState = "live" | "draft" | "closed" | null;
+
+/** The dot on the toolbar's button; the words beside it are for screen readers and the tooltip. */
+const DOT: Record<"live" | "draft" | "closed", string> = { live: "bg-success", draft: "bg-accent", closed: "bg-danger" };
 
 /**
  * The live link to a store, for the dashboard chrome.
@@ -40,14 +54,19 @@ const STRINGS = {
  * two 28px round buttons, open and copy. The host and the open button are one
  * link, so the whole start of the chip opens the store. The chip's glass is in
  * theme/glass/states.css (`[data-slot="store-link"]`).
+ *
+ * `compact` is the toolbar's: there the address is known by heart, so the chip
+ * says what it does ("View store"), with a dot for whether customers can open
+ * it; the address is in its tooltip and behind the copy button.
  */
-export function StoreLinkBar({ slug, className }: { slug: string; className?: string }) {
+export function StoreLinkBar({ slug, compact = false, className }: { slug: string; compact?: boolean; className?: string }) {
   const t = useT(STRINGS);
   const url = storeUrl(slug);
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;
   const { liveVersion } = useSyncExternalStore(subscribeGoLive, getGoLiveState);
-  const [draft, setDraft] = useState(false);
+  const [state, setState] = useState<StoreState>(null);
+  const draft = state === "draft";
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -55,7 +74,7 @@ export function StoreLinkBar({ slug, className }: { slug: string; className?: st
     apiClient
       .getWorkspaceAccess(workspaceId)
       .then((access) => {
-        if (!cancelled) setDraft(Boolean(access.draft));
+        if (!cancelled) setState(access.draft ? "draft" : access.restricted ? "closed" : "live");
       })
       .catch(() => {
         // Unknown: the plain link, as before.
@@ -80,6 +99,30 @@ export function StoreLinkBar({ slug, className }: { slug: string; className?: st
         if (tab) tab.location.href = target;
         else window.open(target, "_blank", "noopener");
       });
+  }
+
+  if (compact) {
+    const stateLabel = state && { live: t.live, draft: t.draft, closed: t.closed }[state];
+    return (
+      <div data-slot="store-link" className={cn("flex h-9.5 shrink-0 items-center gap-0.5 rounded-full border border-line bg-paper-raised ps-1 pe-1", className)}>
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          onClick={openPreview}
+          title={stateLabel ? `${storeHost(slug)} · ${stateLabel}` : storeHost(slug)}
+          className="group/open flex h-7.5 items-center gap-2 rounded-full px-2.5 text-[13px] font-semibold text-ink transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:h-9"
+        >
+          <span aria-hidden className={cn("size-2 shrink-0 rounded-full", state ? DOT[state] : "bg-line-strong")} />
+          {/* Between a tablet and a wide screen the toolbar has room for the dot and the arrow only. */}
+          <span className="sr-only xl:not-sr-only">{draft ? t.preview : t.view}</span>
+          {stateLabel && <span className="sr-only">{stateLabel}</span>}
+          <IconExternal className="size-4 shrink-0 text-ink-soft group-hover/open:text-primary rtl:-scale-x-100" aria-hidden />
+        </a>
+        <span aria-hidden className="h-4 w-px shrink-0 bg-line" />
+        <CopyButton value={url} label={t.copy} iconOnly />
+      </div>
+    );
   }
 
   return (

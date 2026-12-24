@@ -2,12 +2,9 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { PlanFeatureKey } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
-import { StoreLinkBar } from "@/components/StoreLinkBar";
 import { ViewLink } from "@/components/ViewLink";
 import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";
 import { NavBadge } from "@/components/shell/NavBadge";
-import { SidebarAccount } from "@/components/shell/SidebarAccount";
-import { StoreSwitcher } from "@/components/shell/StoreSwitcher";
 // The menu is on every page, most of them without a tile: it brings the colours itself.
 import "@/components/iconTile.css";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -133,12 +130,15 @@ export function NavRow({ item, label, counts, badges = item.badge ? [item.badge]
   );
 }
 
+/** The group with no heading (settings, support): it stands at the foot, not in the list. */
+const FOOT_GROUP = "config";
+
 /**
- * The side menu's contents: the ZIMOS logo, the store being worked on, the
- * list — pinned shortcuts first, then the groups, each always open under its
- * heading and a hairline — and, in reach at the foot wherever the list is
- * scrolled to, the account. The entries, their order and who sees each one
- * come from lib/navigation.ts.
+ * The side menu's contents: the ZIMOS logo, the list — pinned shortcuts first,
+ * then the groups, each always open under its heading and a hairline — and, in
+ * reach at the foot wherever the list is scrolled to, settings and support.
+ * The entries, their order and who sees each one come from lib/navigation.ts.
+ * The stores and who is signed in are in the toolbar (AccountMenu.tsx).
  *
  * Screens of one kind are one row here and tabs over the page (SectionTabs),
  * so the list stays short enough to be read, not searched. Folded to a rail
@@ -160,6 +160,13 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
   // One row is "here": the one the page is reached from. Same longest-match rule as the breadcrumb.
   const here = findNavItem(location.pathname);
   const activeTo = here && sidebarRow(here, canSee)?.to;
+
+  // Entries this role cannot use are left out.
+  const rowsOf = (group: NavGroup) => group.items.filter((item) => canSee(item) && sidebarRow(item, canSee) === item);
+  const row = (item: NavItem) => (
+    <NavRow key={item.to} item={item} label={navLabels[item.key]} counts={counts} badges={rowBadges(item, canSee)} current={item.to === activeTo} />
+  );
+  const foot = NAV_GROUPS.filter((group) => group.id === FOOT_GROUP).flatMap(rowsOf);
 
   // The list is longer than the pane: bring the current row into view when the page changes.
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -188,9 +195,6 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
             <ZimosMark size={28} />
           </span>
         </ViewLink>
-        <StoreSwitcher className="mt-1.5" />
-        {/* From lg up the store's link is in the toolbar. */}
-        {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} className="mt-1.5 group-data-rail/menu:hidden lg:hidden" />}
       </div>
 
       <nav aria-label={t.navLabel} className="mt-1 flex min-h-0 flex-1 flex-col">
@@ -201,9 +205,9 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
           className="zimos-menu-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pt-2.5 pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {shortcuts}
-          {NAV_GROUPS.map((group, index) => {
-            // Entries this role cannot use are left out; a group left empty goes too.
-            const items = group.items.filter((item) => canSee(item) && sidebarRow(item, canSee) === item);
+          {NAV_GROUPS.filter((group) => group.id !== FOOT_GROUP).map((group, index) => {
+            // A group left empty goes too.
+            const items = rowsOf(group);
             if (items.length === 0) return null;
             const heading = group.labelKey ? groupLabels[group.labelKey] : null;
             const headingId = `zimos-nav-${group.id}`;
@@ -222,18 +226,17 @@ export function SidebarNav({ shortcuts }: { shortcuts?: ReactNode }) {
                     {heading}
                   </h3>
                 )}
-                <div className="flex flex-col gap-0.5">
-                  {items.map((item) => (
-                    <NavRow key={item.to} item={item} label={navLabels[item.key]} counts={counts} badges={rowBadges(item, canSee)} current={item.to === activeTo} />
-                  ))}
-                </div>
+                <div className="flex flex-col gap-0.5">{items.map(row)}</div>
               </div>
             );
           })}
         </div>
+        {foot.length > 0 && (
+          <div data-slot="menu-foot" className="zimos-menu-foot flex shrink-0 flex-col gap-0.5 border-t border-line p-2.5">
+            {foot.map(row)}
+          </div>
+        )}
       </nav>
-
-      <SidebarAccount />
     </>
   );
 }
