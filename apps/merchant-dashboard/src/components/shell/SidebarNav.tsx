@@ -194,11 +194,11 @@ export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: 
           aria-label={storeName ? fmt(t.dashboardAriaNamed, { name: storeName }) : t.dashboardAria}
         >
           <span className="flex items-center gap-2.5 group-data-rail/menu:hidden">
-            <ZimosLogo height={28} />
+            <ZimosLogo height={23} />
             {/* The name as it is said, beside the logo and never over it: the logo itself is only ever the approved export. */}
             {locale === "ar" && (
               <span className="flex border-s border-line-strong ps-2.5 text-ink">
-                <ZimosNameAr height={27} />
+                <ZimosNameAr height={22} />
               </span>
             )}
           </span>
