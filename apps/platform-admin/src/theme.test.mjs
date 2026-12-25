@@ -147,15 +147,13 @@ describe("the console's fonts", () => {
     assert.equal(realpathSync(fromConsole), realpathSync(new URL("../../../packages/ui/src/fonts.css", import.meta.url)));
   });
 
-  it("are the dashboard's, family for family and weight for weight (Plex draws both scripts)", () => {
+  it("are the dashboard's, family for family and weight for weight (Alexandria draws both scripts)", () => {
     const fonts = loadedFonts("platform-admin");
-    assert.ok(fonts["ibm-plex-sans"], "no IBM Plex Sans: every Latin word and number would fall back to a system font");
-    assert.ok(fonts["ibm-plex-sans-arabic"], "no IBM Plex Sans Arabic: every Arabic word would fall back to a system font");
+    assert.ok(fonts["alexandria-variable"], "no Alexandria: every word and number would fall back to a system font");
     assert.deepEqual(fonts, loadedFonts("merchant-dashboard"));
     // The last three are the website editor's: the store looks as a shopper sees them.
     assert.deepEqual(fonts, {
-      "ibm-plex-sans": [400, 500, 600, 700],
-      "ibm-plex-sans-arabic": [400, 500, 600, 700],
+      "alexandria-variable": [400, 500, 600, 700],
       tajawal: [400, 500, 700],
       "plus-jakarta-sans": [400, 500, 600, 700],
       fraunces: [500, 600, 700],
@@ -166,7 +164,7 @@ describe("the console's fonts", () => {
     const app = read("../../../packages/ui/src/theme/app.css");
     const tokens = read("../../../packages/ui/src/theme/tokens.css");
     assert.equal([...app.matchAll(/--font-app:/g)].length, 1);
-    assert.match(app, /--font-app: "IBM Plex Sans", "IBM Plex Sans Arabic", /);
+    assert.match(app, /--font-app: "Alexandria Variable", /);
     for (const [where, css] of [["app.css", app], ["tokens.css", tokens]]) {
       for (const [, name, value] of css.matchAll(/--font-(sans|display):\s*([^;]+);/g)) {
         assert.ok(["var(--font-app)", `var(--font-${name})`].includes(value), `${where}: --font-${name} is ${value}`);

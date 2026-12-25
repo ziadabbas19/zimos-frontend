@@ -30,17 +30,17 @@ describe("the dashboard's theme", () => {
   });
 
   it("sets the light and the dark neutrals, and the dark card shadow where index.css set its own", () => {
-    expect(tokens).toMatch(/:root \{[^}]*--color-paper: #f9faff;/);
+    expect(tokens).toMatch(/:root \{[^}]*--color-paper: #f7faff;/);
     expect(tokens).toMatch(/\.dark \{[^}]*--color-paper: #0e1014;/);
     expect(tokens).toMatch(/html\.dark \{\s*--shadow-card: /);
   });
 
-  it("has no pale grey in the light look: every light neutral, and what fills and lines are mixed from, is indigo", () => {
+  it("has no pale grey in the light look: every light neutral, and what fills and lines are mixed from, is a shade of blue", () => {
     const light = tokens.slice(0, tokens.indexOf("\n.dark {"));
     for (const name of ["--color-paper", "--color-paper-sunken", "--color-line", "--color-line-strong", "--wash"]) {
       const [r, g, b] = colour(light, name);
       expect(b, `${name}: bluer than it is green`).toBeGreaterThan(g);
-      expect(g, `${name}: and leaning to violet, not to cyan`).toBeGreaterThan(r);
+      expect(g, `${name}: and a true blue, not a cyan`).toBeGreaterThan(r);
     }
     expect(read("ui/theme/liquid-glass.css")).toContain("--lg-silver: var(--wash);");
     // A share of the near-black ink over white is a grey: a pale fill is a share of the wash.

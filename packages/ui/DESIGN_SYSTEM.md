@@ -191,8 +191,7 @@ own palette:
 
 | Role | Family | Where |
 | --- | --- | --- |
-| Text, headings and numbers (Latin) | **IBM Plex Sans** 400–700, one variable file | dashboard, admin |
-| Text, headings and numbers (Arabic) | **IBM Plex Sans Arabic** 400 / 500 / 600 / 700 | dashboard, admin |
+| Text, headings and numbers (Latin and Arabic) | **Alexandria** 400–700, one variable file a script | dashboard, admin |
 | Display headings `h1–h4` | **Fraunces** | storefront |
 | Headings (English) | **Fraunces** | marketing `.lang-en` |
 | Body (English) | **Plus Jakarta Sans** | marketing `.lang-en`, storefront |
@@ -260,7 +259,7 @@ own palette:
 | Primary | Blue `#2563eb` / dark `#5b8df6` | Teal `#1f5d5b` / dark `#4db3ac` | Merchant's `primaryColor` (default teal) | Blue `#2563eb` / dark `#5b8df6` |
 | Accent | Amber `#e2a33d` | Amber `#e2a33d` | Merchant's `secondaryColor` (default amber) | Amber `#d9a441` |
 | Neutrals | Warm paper / navy | Warm paper / navy | Warm paper / navy | Cool paper / navy |
-| Fonts | IBM Plex Sans + IBM Plex Sans Arabic | IBM Plex Sans + IBM Plex Sans Arabic | Plus Jakarta Sans + Fraunces · Arabic: Tajawal | EN: Jakarta + Fraunces · AR: Tajawal |
+| Fonts | Alexandria | Alexandria | Plus Jakarta Sans + Fraunces · Arabic: Tajawal | EN: Jakarta + Fraunces · AR: Tajawal |
 | Uses `packages/ui` | Yes | Yes | No | Card, Badge (Features) |
 | Style | Base | Base | Base | Base + Bento Features |
 

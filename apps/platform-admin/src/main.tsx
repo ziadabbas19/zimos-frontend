@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@store-builder/ui/styles.css'
 import './index.css'
-// IBM Plex Sans, and the families the dashboard's website editor draws in, served with the app:
+// Alexandria, and the families the dashboard's website editor draws in, served with the app:
 // the dashboard's own file.
 import '@store-builder/ui/fonts.css'
 // The merchant dashboard's theme, in the dashboard's own order (its main.tsx):
