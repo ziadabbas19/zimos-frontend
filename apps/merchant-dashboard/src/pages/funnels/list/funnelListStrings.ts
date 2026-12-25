@@ -56,7 +56,7 @@ export const FUNNEL_LIST_STRINGS = {
     pause: "Pause",
     resume: "Resume",
     duplicate: "Duplicate",
-    shareCode: "Share",
+    shareCode: "Share funnel",
     delete: "Delete",
     // Toasts
     toastLive: "“{name}” is live.",

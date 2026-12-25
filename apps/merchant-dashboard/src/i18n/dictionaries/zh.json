@@ -12927,7 +12927,7 @@
   "Copy name": "副本名称",
   "Save the copy": "保存副本",
   "Save the name": "保存名称",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "您的店铺已达到可保存的 HTML 模块上限，而副本需要自己的模块。请删除不再需要的模块。",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "你的店铺的 HTML 区块已达到上限，而副本需要自己的区块。请删除不再需要的区块。",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "您已达到店铺可保存副本的上限。请删除一份不再需要的副本。",
   "Put “{name}” live?": "将“{name}”上线？",
   "Put it live": "上线",
@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "语言、浅色或深色、玻璃效果",
   "Place order": "提交订单",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "你的店铺的 HTML 区块已达到上限，而副本需要自己的区块。请删除不再需要的区块。"
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "无法打开。请检查网络连接，或重新加载页面：可能已有更新的版本。",
+  "Save money": "省钱",
+  "Display order": "显示顺序",
+  "Still open": "仍未关闭",
+  "Share funnel": "分享漏斗",
+  "Days follow your store's time zone.": "日期按店铺所在时区计算。",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "此副本会立即取代您的店铺：页面与该版本时相同，外观则是副本自己的。被取代的店铺会保留在您的副本中。",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "此副本曾经上线，这次会按现在的样子上线，包括之后的所有修改。若要恢复顾客当时看到的内容，请打开副本并使用“已发布的版本”。",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "在您发布新页面之前，线上店铺会立即采用此模板的页眉、页脚和颜色。",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "在您发布新页面之前，线上店铺会立即采用此模板的页眉、页脚和颜色。店铺现在的样子会先保存到您的副本中。",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "您的店铺会采用此模板的页眉、页脚和颜色。您可以在编辑器中更改。",
+  "Before {name}": "{name} 之前",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "在您发布新页面之前，线上店铺会立即恢复为 Zimos 自带的页眉和页脚。",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "在您发布新页面之前，线上店铺会立即恢复为 Zimos 自带的页眉和页脚。店铺现在的样子会先保存到您的副本中。"
 }

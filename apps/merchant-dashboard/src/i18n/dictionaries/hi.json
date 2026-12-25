@@ -12927,7 +12927,7 @@
   "Copy name": "कॉपी का नाम",
   "Save the copy": "कॉपी सहेजें",
   "Save the name": "नाम सहेजें",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "आपका स्टोर HTML ब्लॉक की अधिकतम संख्या तक पहुँच गया है, और कॉपी को अपने ब्लॉक चाहिए। जिनकी अब ज़रूरत नहीं है उन्हें हटा दें।",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "आपके स्टोर में HTML ब्लॉक की अधिकतम संख्या पूरी हो चुकी है, और कॉपी को अपने ब्लॉक चाहिए। जिनकी अब ज़रूरत नहीं, उन्हें हटाएँ।",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "आप स्टोर की कॉपी की अधिकतम संख्या तक पहुँच चुके हैं। जो कॉपी अब काम की नहीं, उसे हटा दें।",
   "Put “{name}” live?": "“{name}” को लाइव करें?",
   "Put it live": "लाइव करें",
@@ -12950,5 +12950,18 @@
   "Webhook": "वेबहुक",
   "Language, light or dark, glass": "भाषा, हल्का या गहरा, ग्लास",
   "Place order": "ऑर्डर करें",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "आपके स्टोर में HTML ब्लॉक की अधिकतम संख्या पूरी हो चुकी है, और कॉपी को अपने ब्लॉक चाहिए। जिनकी अब ज़रूरत नहीं, उन्हें हटाएँ।"
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "इसे खोला नहीं जा सका। अपना कनेक्शन जाँचें या पेज रीलोड करें: शायद इसका नया संस्करण आ गया है।",
+  "Save money": "बचत करें",
+  "Display order": "दिखाने का क्रम",
+  "Still open": "अभी खुला है",
+  "Share funnel": "फ़नल शेयर करें",
+  "Days follow your store's time zone.": "दिन आपके स्टोर के समय क्षेत्र के अनुसार हैं।",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "यह कॉपी तुरंत आपके स्टोर की जगह ले लेगी: इसके पेज वैसे ही होंगे जैसे इस संस्करण में थे, और रूप कॉपी का अपना होगा। जिस स्टोर की जगह यह लेगी, वह आपकी कॉपियों में सुरक्षित रहेगा।",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "यह पहले लाइव थी, और अब जैसी है वैसी ही लाइव होगी, तब से किए गए सभी बदलावों के साथ। ग्राहकों ने जो देखा था ठीक वही वापस लाने के लिए, इसे खोलें और “पब्लिश किए गए वर्शन” का उपयोग करें।",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "आपका लाइव स्टोर इस टेम्पलेट का हेडर, फ़ुटर और रंग तुरंत ले लेगा, नए पेज प्रकाशित करने से पहले ही।",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "आपका लाइव स्टोर इस टेम्पलेट का हेडर, फ़ुटर और रंग तुरंत ले लेगा, नए पेज प्रकाशित करने से पहले ही। स्टोर अभी जैसा है, उसे पहले आपकी कॉपियों में सहेजा जाएगा।",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "आपका स्टोर इस टेम्पलेट का हेडर, फ़ुटर और रंग लेगा। आप इन्हें एडिटर में बदल सकते हैं।",
+  "Before {name}": "{name} से पहले",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "आपका लाइव स्टोर तुरंत Zimos के अपने हेडर और फ़ुटर पर लौट आएगा, नए पेज प्रकाशित करने से पहले ही।",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "आपका लाइव स्टोर तुरंत Zimos के अपने हेडर और फ़ुटर पर लौट आएगा, नए पेज प्रकाशित करने से पहले ही। स्टोर अभी जैसा है, उसे पहले आपकी कॉपियों में सहेजा जाएगा।"
 }

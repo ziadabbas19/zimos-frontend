@@ -12927,7 +12927,7 @@
   "Copy name": "Nombre de la copia",
   "Save the copy": "Guardar la copia",
   "Save the name": "Guardar el nombre",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Tu tienda ha alcanzado el máximo de bloques HTML que puede guardar, y una copia necesita los suyos. Elimina los que ya no necesites.",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Tu tienda ha alcanzado el máximo de bloques HTML y una copia necesita los suyos. Elimina los que ya no necesites.",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "Has llegado al máximo de copias que una tienda puede conservar. Elimina una que ya no necesites.",
   "Put “{name}” live?": "¿Poner «{name}» en línea?",
   "Put it live": "Poner en línea",
@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "Idioma, claro u oscuro, cristal",
   "Place order": "Realizar pedido",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Tu tienda ha alcanzado el máximo de bloques HTML y una copia necesita los suyos. Elimina los que ya no necesites."
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "No se pudo abrir. Revisa tu conexión o recarga la página: puede que haya una versión más reciente.",
+  "Save money": "Ahorra",
+  "Display order": "Orden de aparición",
+  "Still open": "Aún abierto",
+  "Share funnel": "Compartir embudo",
+  "Days follow your store's time zone.": "Los días siguen la zona horaria de tu tienda.",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "Esta copia ocupa el lugar de tu tienda al instante: sus páginas como estaban en esta versión, con el diseño propio de la copia. La tienda que reemplaza se guarda con tus copias.",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "Ya estuvo publicada, y se publica tal como está ahora, con todo lo editado desde entonces. Para recuperar exactamente lo que vieron los compradores, ábrela y usa «Versiones publicadas».",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "Tu tienda publicada toma el encabezado, el pie de página y los colores de esta plantilla de inmediato, antes de que publiques las páginas nuevas.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Tu tienda publicada toma el encabezado, el pie de página y los colores de esta plantilla de inmediato, antes de que publiques las páginas nuevas. Antes se guarda la tienda tal como está ahora con tus copias.",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "Tu tienda toma el encabezado, el pie de página y los colores de esta plantilla. Puedes cambiarlos en el editor.",
+  "Before {name}": "Antes de {name}",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Tu tienda publicada vuelve de inmediato al encabezado y al pie de página propios de Zimos, antes de que publiques las páginas nuevas.",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Tu tienda publicada vuelve de inmediato al encabezado y al pie de página propios de Zimos, antes de que publiques las páginas nuevas. Antes se guarda la tienda tal como está ahora con tus copias."
 }

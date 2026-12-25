@@ -10,7 +10,8 @@ const fillOf = (source: string) => {
 describe("SourceMark", () => {
   it("draws a network's own mark, by its name or its address", () => {
     expect(fillOf("facebook")).toBe("#0866FF");
-    expect(fillOf("l.instagram.com")).toBe("#E4405F");
+    // Instagram's is painted with its own blend of colours.
+    expect(fillOf("l.instagram.com")).toMatch(/^url\(#/);
     expect(fillOf("google.com")).not.toBeNull();
   });
 

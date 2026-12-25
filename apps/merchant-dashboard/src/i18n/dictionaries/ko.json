@@ -12927,7 +12927,7 @@
   "Copy name": "사본 이름",
   "Save the copy": "사본 저장",
   "Save the name": "이름 저장",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "스토어에 보관할 수 있는 HTML 블록 수가 한도에 도달했습니다. 사본에는 자체 블록이 필요합니다. 더 이상 필요 없는 블록을 삭제하세요.",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "스토어의 HTML 블록이 최대 개수에 도달했고, 사본에는 별도의 블록이 필요해요. 더 이상 필요 없는 블록을 삭제하세요.",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "스토어가 보관할 수 있는 사본 수에 도달했어요. 필요 없는 사본을 하나 삭제하세요.",
   "Put “{name}” live?": "“{name}”을(를) 공개할까요?",
   "Put it live": "공개하기",
@@ -12950,5 +12950,18 @@
   "Webhook": "웹훅",
   "Language, light or dark, glass": "언어, 밝게 또는 어둡게, 유리 효과",
   "Place order": "주문하기",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "스토어의 HTML 블록이 최대 개수에 도달했고, 사본에는 별도의 블록이 필요해요. 더 이상 필요 없는 블록을 삭제하세요."
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "열 수 없습니다. 연결을 확인하거나 페이지를 새로고침하세요. 새 버전이 나왔을 수 있습니다.",
+  "Save money": "할인",
+  "Display order": "표시 순서",
+  "Still open": "아직 열려 있음",
+  "Share funnel": "퍼널 공유",
+  "Days follow your store's time zone.": "날짜는 스토어의 시간대를 따릅니다.",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "이 사본이 즉시 스토어를 대체합니다. 페이지는 이 버전 당시 그대로이고, 디자인은 사본 자체의 것입니다. 대체된 스토어는 사본과 함께 보관됩니다.",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "이전에 게시된 적이 있는 사본이며, 그 이후 수정한 내용까지 포함해 지금 상태 그대로 게시됩니다. 고객이 보던 화면을 그대로 되돌리려면 사본을 열고 ‘게시된 버전’을 사용하세요.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "새 페이지를 게시하기 전이라도, 운영 중인 스토어에 이 템플릿의 헤더, 푸터, 색상이 바로 적용됩니다.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "새 페이지를 게시하기 전이라도, 운영 중인 스토어에 이 템플릿의 헤더, 푸터, 색상이 바로 적용됩니다. 현재 스토어는 먼저 사본으로 저장됩니다.",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "스토어에 이 템플릿의 헤더, 푸터, 색상이 적용됩니다. 편집기에서 변경할 수 있습니다.",
+  "Before {name}": "{name} 이전",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "새 페이지를 게시하기 전이라도, 운영 중인 스토어의 헤더와 푸터가 바로 Zimos 기본으로 돌아갑니다.",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "새 페이지를 게시하기 전이라도, 운영 중인 스토어의 헤더와 푸터가 바로 Zimos 기본으로 돌아갑니다. 현재 스토어는 먼저 사본으로 저장됩니다."
 }

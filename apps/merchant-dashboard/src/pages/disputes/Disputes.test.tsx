@@ -67,7 +67,7 @@ describe("DisputesPage", () => {
     const calls = fakeBackend({ "GET /payment-disputes": { disputes: [dispute({})], nextBefore: null } });
     const { user } = renderWithProviders(<DisputesPage />);
     await screen.findAllByText("#1024");
-    await user.click(screen.getByRole("button", { name: "Open" }));
+    await user.click(screen.getByRole("button", { name: "Still open" }));
     await waitFor(() => expect(calls.some((c) => c.path.includes("status=open"))).toBe(true));
     await user.click(screen.getByRole("button", { name: /Any time$/ }));
     await user.click(screen.getByRole("button", { name: "Last 90 days" }));

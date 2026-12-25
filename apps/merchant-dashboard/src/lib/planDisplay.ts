@@ -13,7 +13,7 @@ export const PLAN_STRINGS = {
     perYear: "/ year",
     monthly: "Monthly",
     yearly: "Yearly",
-    yearlySave: "Save",
+    yearlySave: "Save money",
     fullYearLabel: "Instead of paying monthly for a year:",
     perMonthEquivalent: "= {price} / month",
     billingCycle: "Billing cycle",

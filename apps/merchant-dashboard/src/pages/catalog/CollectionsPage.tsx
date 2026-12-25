@@ -583,7 +583,7 @@ function ProductOrderDialog({ collection, onClose }: { collection: CollectionSum
 
 export function CollectionsPage() {
   const t = useT(STRINGS);
-  const { locale } = useLocale();
+  const { dir } = useLocale();
   const errorMessage = useErrorMessage();
   const workspaceId = useWorkspaceId();
   const toast = useToast();
@@ -607,7 +607,7 @@ export function CollectionsPage() {
   }
 
   const reload = () => list.refresh({ silent: true });
-  const rtl = locale === "ar";
+  const rtl = dir === "rtl";
 
   async function commit(next: FlatNode<CollectionSummary>[]) {
     const items = reorderItems(next);
