@@ -41,7 +41,7 @@ describe("the dashboard's languages", () => {
     expect(screen.getByText("Afficher 3 de plus")).toBeInTheDocument();
     expect(screen.getByText("A line no dictionary has")).toBeInTheDocument();
     expect(localStorage.getItem("zimos.locale")).toBe("fr");
-    expect(document.documentElement).toHaveAttribute("lang", "fr");
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("lang", "fr"));
     expect(document.documentElement).toHaveAttribute("dir", "ltr");
     expect([getLocale(), getIntlLocale()]).toEqual(["en", "fr-FR"]);
   }, OPENED.timeout);
