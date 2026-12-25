@@ -201,7 +201,8 @@ export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: 
         {fold}
       </div>
 
-      <nav aria-label={t.navLabel} className="mt-1 flex min-h-0 flex-1 flex-col">
+      {/* The first row stands on one line with the tabs over the page (SectionTabs). Folded, the arrow under the mark already takes it lower. */}
+      <nav aria-label={t.navLabel} className="mt-3.75 flex min-h-0 flex-1 flex-col group-data-rail/menu:mt-1">
         {/* No scrollbar is drawn (it would take a strip off the rows on Windows);
             the list fades out at both ends instead. */}
         <div
