@@ -31,10 +31,6 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
-  .scroll-thin {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-line) transparent;
-  }
 }
 
 /* Entrance animations for popovers, drawers and toasts. The keyframes

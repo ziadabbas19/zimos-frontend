@@ -254,17 +254,19 @@ function ProfileDialog({
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-ink">{t.perGov}</legend>
           <p className="text-xs text-ink-soft">{t.perGovHint}</p>
-          <div className="grid max-h-64 gap-x-4 gap-y-3 overflow-y-auto pe-1 sm:grid-cols-2 lg:grid-cols-3">
-            {governorates.map((g) => (
-              <MoneyInput
-                key={g.code}
-                label={locale === "ar" ? g.ar : g.en}
-                currency={currency}
-                value={rates[g.code] ?? ""}
-                onChange={(value) => setRates((prev) => ({ ...prev, [g.code]: value }))}
-                placeholder={flat.trim() || "—"}
-              />
-            ))}
+          <div className="max-h-64 overflow-y-auto pe-1">
+            <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+              {governorates.map((g) => (
+                <MoneyInput
+                  key={g.code}
+                  label={locale === "ar" ? g.ar : g.en}
+                  currency={currency}
+                  value={rates[g.code] ?? ""}
+                  onChange={(value) => setRates((prev) => ({ ...prev, [g.code]: value }))}
+                  placeholder={flat.trim() || "—"}
+                />
+              ))}
+            </div>
           </div>
         </fieldset>
         <fieldset className="space-y-2">
@@ -272,25 +274,27 @@ function ProfileDialog({
             {t.pick}
             <HelpMark>{t.pickHint}</HelpMark>
           </legend>
-          <div className="grid max-h-56 gap-x-4 gap-y-1 overflow-y-auto rounded-lg border border-line p-3 sm:grid-cols-2">
-            {items.map((p) => (
-              <label key={p.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  disabled={picked === null}
-                  checked={Boolean(picked?.has(p.id))}
-                  onChange={(e) =>
-                    setPicked((prev) => {
-                      const next = new Set(prev ?? []);
-                      if (e.target.checked) next.add(p.id);
-                      else next.delete(p.id);
-                      return next;
-                    })
-                  }
-                />
-                <span className="min-w-0 truncate">{p.name}</span>
-              </label>
-            ))}
+          <div className="max-h-56 overflow-y-auto rounded-lg border border-line">
+            <div className="grid gap-x-4 gap-y-1 p-3 sm:grid-cols-2">
+              {items.map((p) => (
+                <label key={p.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+                  <input
+                    type="checkbox"
+                    disabled={picked === null}
+                    checked={Boolean(picked?.has(p.id))}
+                    onChange={(e) =>
+                      setPicked((prev) => {
+                        const next = new Set(prev ?? []);
+                        if (e.target.checked) next.add(p.id);
+                        else next.delete(p.id);
+                        return next;
+                      })
+                    }
+                  />
+                  <span className="min-w-0 truncate">{p.name}</span>
+                </label>
+              ))}
+            </div>
           </div>
         </fieldset>
         {error && <Alert variant="danger">{error}</Alert>}
