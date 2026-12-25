@@ -225,6 +225,8 @@ export {
   Tablet as IconTablet,
   Tag as IconTag,
   Users as IconTeam,
+  VolumeX as IconSoundOff,
+  Volume2 as IconSoundOn,
   Type as IconText,
   Palette as IconTheme,
   Ticket as IconTicket,

@@ -1,5 +1,6 @@
 import { ARABIC_INTL, type Locale } from "@/i18n/LocaleContext";
 import { dateFormat } from "@/lib/dates";
+import { HELP_GAME_ENABLED } from "@/lib/features";
 import { oneSlip } from "./helpMatch";
 import { foldText } from "./helpTopics";
 
@@ -154,6 +155,18 @@ const TALK: readonly Talk[] = [
       { en: "The courier called: \"I'm under the building.\" The customer said: \"Which building?\" He said: \"You tell me!\" 🛵😂", ar: "المندوب اتصل: أنا تحت العمارة. العميل قال: أنهي عمارة؟ قال: ما أنا متصل أسألك! 🛵😂" },
       { en: "Why did the shopping cart go to the doctor? Because everyone keeps abandoning it 🛒💔", ar: "السلة راحت لدكتور نفسي، قالها: مالك؟ قالت: كلهم بيسيبوني قبل الدفع 🛒💔" },
       { en: "A customer wrote: \"Last price?\" The seller wrote it. He answered: \"And the price after the last?\" 😅", ar: "عميل كتب: آخر سعر كام؟ البايع رد عليه. قاله: طب والسعر اللي بعد الآخر؟ 😅" },
+    ],
+  },
+  {
+    // Before "tired": who is only bored is offered a game, while there is one to offer.
+    id: "game",
+    alone: true,
+    said:
+      "العب|لعبه|عايز العب|عاوز العب|عايز لعبه|عاوز لعبه|عندك لعبه|عندك العاب|رشحلي لعبه|يلا نلعب|نلعب|تعالي نلعب|العب لعبه سريعه|زهقان|زهقانه|انا زهقان|انا زهقانه|حاسس بملل|ملل|" +
+      "play|game|play a game|let s play|i want to play|play a quick game|do you have a game|bored|i am bored|i m bored",
+    answers: [
+      { en: "Let's play! 🎮 I run along the sales line: you make me jump over the returned parcels, and I pick up the orders.", ar: "يلا نلعب! 🎮 أنا هجري على خط المبيعات، وانت تنططني فوق المرتجعات وأنا ألمّ الأوردرات." },
+      { en: "A two-minute break never hurt a store 😄 One button: the space bar, or a tap. Let's see how far we get.", ar: "بريك دقيقتين مش هيضر المتجر 😄 زرار واحد بس: المسطرة أو لمسة على الشاشة. وريني هنوصل لحد فين." },
     ],
   },
   {
@@ -354,7 +367,9 @@ const CALLED = new Set(
   foldText("يا كبير يكبير باشا يباشا ياباشا ريس يريس معلم يمعلم برنس يبرنس صاحبي يصاحبي حبيبي يحبيبي حبي غالي يغالي يسطا يسطي اسطي عم يعم بيه فندم استاذ هندسه بشمهندس دكتور زيموس يزيموس زيمو بقي بقا كده والله bro man dude buddy sir zimos dear friend").split(" ")
 );
 
-const PHRASES = TALK.flatMap((talk) => talk.said.split("|").map((phrase) => ({ talk, words: foldText(phrase).split(" ") }))).sort((a, b) => b.words.length - a.words.length);
+const HEARD = TALK.filter((talk) => talk.id !== "game" || HELP_GAME_ENABLED);
+
+const PHRASES = HEARD.flatMap((talk) => talk.said.split("|").map((phrase) => ({ talk, words: foldText(phrase).split(" ") }))).sort((a, b) => b.words.length - a.words.length);
 
 /** "شكراااا" is شكرا and "هههههه" is ه: a letter held down is one letter. */
 const unstretch = (text: string) => text.replace(/([^\d])\1{2,}/gu, "$1");
@@ -435,4 +450,4 @@ export function hearSmallTalk(typed: string, locale: Locale, name: string, turn:
   return { ids: talks.map((talk) => talk.id), text: briefs.length > 0 ? briefs.join(" ") : null, question: talks.length > 0 ? rest.join(" ") : typed.trim() };
 }
 
-export const ALL_SMALL_TALK = TALK;
+export const ALL_SMALL_TALK = HEARD;
