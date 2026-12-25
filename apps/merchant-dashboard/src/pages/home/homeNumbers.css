@@ -29,11 +29,13 @@
 .number-card[data-on] .number-name {
   color: var(--calm);
 }
+/* An icon says what a figure is, so it is ink; the card that is open has the colour. */
 .number-icon {
-  background-color: color-mix(in srgb, var(--calm) 9%, transparent);
-  color: var(--calm);
+  background-color: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  color: var(--color-ink-soft);
 }
-.home-calm {
+.number-card[data-on] .number-icon {
+  background-color: color-mix(in srgb, var(--calm) 12%, transparent);
   color: var(--calm);
 }
 /* The whole card is the button; the name lies over it. */

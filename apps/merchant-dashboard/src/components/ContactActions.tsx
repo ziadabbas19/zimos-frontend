@@ -41,8 +41,8 @@ const SHAPE = {
 // under the pointer. Under the glass layer (glass/states.css, the two
 // data-slots) they are tints over the pane with the deeper ink, 4.5:1 at rest
 // and under the pointer.
-const CALL = "bg-primary-soft text-primary-dark hover:bg-primary hover:text-primary-foreground";
-const WHATSAPP = "bg-success-soft text-success hover:bg-success hover:text-paper-raised";
+const CALL = "bg-paper-sunken text-ink-soft hover:bg-primary hover:text-primary-foreground";
+const WHATSAPP = "bg-paper-sunken text-ink-soft hover:bg-success hover:text-paper-raised";
 
 /**
  * One-tap call and WhatsApp for a customer's phone. Renders nothing without a phone; the WhatsApp

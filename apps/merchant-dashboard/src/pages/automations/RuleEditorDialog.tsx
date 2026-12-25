@@ -394,7 +394,7 @@ export function RuleEditorDialog({
                         aria-label={fmt(t.removeStep, { n: index + 1 })}
                         onClick={() => setSteps((prev) => prev.filter((_, i) => i !== index))}
                       >
-                        <IconDelete className="size-4 text-danger" aria-hidden />
+                        <IconDelete className="size-4 text-ink-soft group-hover/button:text-danger" aria-hidden />
                       </Button>
                     </span>
                   </div>

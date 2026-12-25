@@ -528,7 +528,7 @@ function OpenTest({
               <IconPlay className="size-4" aria-hidden /> {t.resume}
             </Button>
           )}
-          <IconButton icon={IconDelete} label={t.remove} className="text-danger hover:bg-danger-soft" disabled={busy} onClick={() => setDeleting(true)} />
+          <IconButton icon={IconDelete} label={t.remove} className="hover:bg-danger-soft hover:text-danger" disabled={busy} onClick={() => setDeleting(true)} />
         </div>
       </div>
       {test.status === "paused" && <p className="text-sm text-ink-soft">{t.paused_}</p>}

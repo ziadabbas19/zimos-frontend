@@ -236,7 +236,7 @@ export function BlockEditor({ blocks, onChange, problems }: { blocks: BlockDraft
                   <Button type="button" variant="ghost" size="icon" className="pointer-coarse:size-11" aria-label={`${t.moveDown}: ${title}`} disabled={index === blocks.length - 1} onClick={() => onChange(moveBlock(blocks, index, 1))}>
                     <IconArrowDown aria-hidden />
                   </Button>
-                  <Button type="button" variant="ghost" size="icon" className="text-danger pointer-coarse:size-11" aria-label={`${t.remove}: ${title}`} onClick={() => onChange(blocks.filter((b) => b.key !== block.key))}>
+                  <Button type="button" variant="ghost" size="icon" className="hover:text-danger pointer-coarse:size-11" aria-label={`${t.remove}: ${title}`} onClick={() => onChange(blocks.filter((b) => b.key !== block.key))}>
                     <IconDelete aria-hidden />
                   </Button>
                 </div>

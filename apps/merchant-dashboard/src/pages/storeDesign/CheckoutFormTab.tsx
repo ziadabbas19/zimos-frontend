@@ -275,7 +275,7 @@ export function CheckoutFormTab() {
                               disabled={locked}
                               onClick={() => setDraft((prev) => ({ ...prev, fields: prev.fields.filter((x) => x.key !== f.key) }))}
                             >
-                              <IconDelete className="size-4 text-danger" />
+                              <IconDelete className="size-4 text-ink-soft group-hover/button:text-danger" />
                             </Button>
                           )}
                         </div>

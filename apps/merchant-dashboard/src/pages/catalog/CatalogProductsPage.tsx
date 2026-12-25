@@ -278,7 +278,7 @@ export function CatalogProductsPage() {
             </Button>
           </>
         ) : (
-          <IconButton icon={IconDelete} label={t.delete} className="text-danger hover:bg-danger-soft" onClick={() => setToRemove(product)} />
+          <IconButton icon={IconDelete} label={t.delete} className="hover:bg-danger-soft hover:text-danger" onClick={() => setToRemove(product)} />
         )}
       </>
     );

@@ -167,9 +167,9 @@
   [data-slot="contact-whatsapp"] {
     --st-tone: var(--color-primary);
     --st-ink: var(--lg-text-primary);
-    /* White until pointed at: two on every row of a list, so at rest only the icon has the colour. */
+    /* White until pointed at, the icon in quiet ink: two on every row of a list. */
     --st-mix: 0%;
-    color: var(--st-ink);
+    color: var(--color-ink-soft);
     background-color: color-mix(in srgb, color-mix(in srgb, var(--st-tone) var(--st-mix), var(--color-paper-raised)) var(--st-pill-alpha), transparent);
     box-shadow: inset 0 0 0 1px var(--lg-edge);
   }

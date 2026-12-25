@@ -44,7 +44,7 @@ export function ProductKpis({
     <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
       <KpiCard loading={loading} label={t.products} value={formatCount(data?.total ?? null)} icon={<IconPackage aria-hidden />} />
       <KpiCard loading={loading} label={t.onSale} value={formatCount(data?.active ?? null)} icon={<IconSuccess aria-hidden />} tone="green" />
-      <KpiCard loading={loading} label={t.outOfStock} value={formatCount(data?.outOfStock ?? null)} icon={<IconPackageX aria-hidden />} tone="red" />
+      <KpiCard loading={loading} label={t.outOfStock} value={formatCount(data?.outOfStock ?? null)} icon={<IconPackageX aria-hidden />} tone="red" alert={Boolean(data?.outOfStock)} />
       <KpiCard loading={loading} label={t.drafts} value={formatCount(data?.draft ?? null)} icon={<IconPencilLine aria-hidden />} tone="violet" />
     </div>
   );

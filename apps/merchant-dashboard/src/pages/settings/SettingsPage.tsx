@@ -820,7 +820,7 @@ function TeamSection() {
                             —
                           </span>
                         ) : (
-                          <IconButton icon={IconDelete} label={t.remove} className="text-danger hover:bg-danger-soft" onClick={() => setRemoving(member)} />
+                          <IconButton icon={IconDelete} label={t.remove} className="hover:bg-danger-soft hover:text-danger" onClick={() => setRemoving(member)} />
                         )}
                       </td>
                     </tr>
