@@ -164,7 +164,7 @@ export function PublishSheet({
   const lists = useAsync(
     async () =>
       open
-        ? Promise.all([loadCollections(workspaceId).catch(() => null), look?.announcement.enabled ? loadRunningOffers(workspaceId) : null])
+        ? Promise.all([loadCollections(workspaceId, { fresh: true }).catch(() => null), look?.announcement.enabled ? loadRunningOffers(workspaceId) : null])
         : ([null, null] as const),
     [open, workspaceId, look?.announcement.enabled]
   );
@@ -182,8 +182,9 @@ export function PublishSheet({
   const firstPublish = !website?.publishedRevisionId;
   // A kept copy, or the store it once took the place of (gallery/StoreCopies.tsx).
   const replaces = STORE_COPIES_ENABLED && website !== null && website.status !== "published" && Boolean(website.copyName || website.publishedRevisionId);
+  // Its own pages all go live then: the count is of a store that was live once.
   const removed =
-    livePageCount === null ? 0 : Math.max(0, livePageCount - pages.filter((page) => page.publishedData != null).length);
+    livePageCount === null || replaces ? 0 : Math.max(0, livePageCount - pages.filter((page) => page.publishedData != null).length);
   const blocked = publishing || checking || local.length > 0 || !website;
 
   return (

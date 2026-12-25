@@ -3,19 +3,23 @@ import { apiClient } from "@/lib/apiClient";
 
 /**
  * The store's collections for every list the editor picks one from (a link, a
- * product band, the check before publishing), asked for once per store while
- * the editor is open. A failed answer is not kept.
+ * product band, the check before publishing), shared for a
+ * minute: a merchant goes to the catalog and comes back, and finds what they
+ * made there. `fresh` asks again (the check before publishing). A failed
+ * answer is not kept.
  */
-const asked = new Map<string, Promise<CollectionSummary[]>>();
+const KEPT_MS = 60_000;
+const asked = new Map<string, { at: number; pending: Promise<CollectionSummary[]> }>();
 
-export function loadCollections(workspaceId: string): Promise<CollectionSummary[]> {
-  let pending = asked.get(workspaceId);
-  if (!pending) {
-    pending = apiClient.listCollections(workspaceId);
-    pending.catch(() => asked.delete(workspaceId));
-    asked.set(workspaceId, pending);
-  }
-  return pending;
+export function loadCollections(workspaceId: string, { fresh = false }: { fresh?: boolean } = {}): Promise<CollectionSummary[]> {
+  const kept = asked.get(workspaceId);
+  if (kept && !fresh && Date.now() - kept.at < KEPT_MS) return kept.pending;
+  const entry = { at: Date.now(), pending: apiClient.listCollections(workspaceId) };
+  entry.pending.catch(() => {
+    if (asked.get(workspaceId) === entry) asked.delete(workspaceId);
+  });
+  asked.set(workspaceId, entry);
+  return entry.pending;
 }
 
 /** The collections with nothing to show: neither they nor the ones inside them hold a product. */
