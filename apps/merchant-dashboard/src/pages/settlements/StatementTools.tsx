@@ -315,41 +315,43 @@ export function StatementImportSheet({
               <div>
                 <p className="mb-1.5 text-sm font-medium text-ink">{t.discrepancies}</p>
                 {/* Six columns do not fit a phone: the table scrolls inside its own box, never the sheet. */}
-                <div className="max-h-64 overflow-auto rounded-2xl ring-1 ring-line">
-                  <table data-phone="cards" className="w-full min-w-[36rem] text-[13px]">
-                    <thead>
-                      <tr className={TABLE_HEAD}>
-                        <th className="px-3 py-2 text-start font-medium">{t.line}</th>
-                        <th className="px-3 py-2 text-start font-medium">{t.waybill}</th>
-                        <th className="px-3 py-2 text-start font-medium">{t.order}</th>
-                        <th className="px-3 py-2 text-end font-medium">{t.statementAmount}</th>
-                        <th className="px-3 py-2 text-end font-medium">{t.due}</th>
-                        <th className="px-3 py-2 text-start font-medium">{t.status}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {problems.map((line) => (
-                        <tr key={line.line} className="border-b border-line last:border-b-0">
-                          <td className="px-3 py-2 tabular-nums">{formatCount(line.line)}</td>
-                          <td data-label={t.waybill} className="px-3 py-2">
-                            <bdi dir="ltr">{line.waybill || "—"}</bdi>
-                          </td>
-                          <td data-label={t.order} className="px-3 py-2">
-                            <bdi dir="ltr">{line.orderNumber ?? "—"}</bdi>
-                          </td>
-                          <td data-label={t.statementAmount} className="px-3 py-2 text-end tabular-nums">
-                            <bdi dir="ltr">{money(line.statementAmount)}</bdi>
-                          </td>
-                          <td data-label={t.due} className="px-3 py-2 text-end tabular-nums">
-                            <bdi dir="ltr">{money(line.dueAmount)}</bdi>
-                          </td>
-                          <td data-label={t.status} className="px-3 py-2">
-                            <StatusBadge value={line.status} tone={tone(line.status)} text={t[line.status]} />
-                          </td>
+                <div className="max-h-64 overflow-y-auto rounded-2xl ring-1 ring-line">
+                  <div className="overflow-x-auto">
+                    <table data-phone="cards" className="w-full min-w-[36rem] text-[13px]">
+                      <thead>
+                        <tr className={TABLE_HEAD}>
+                          <th className="px-3 py-2 text-start font-medium">{t.line}</th>
+                          <th className="px-3 py-2 text-start font-medium">{t.waybill}</th>
+                          <th className="px-3 py-2 text-start font-medium">{t.order}</th>
+                          <th className="px-3 py-2 text-end font-medium">{t.statementAmount}</th>
+                          <th className="px-3 py-2 text-end font-medium">{t.due}</th>
+                          <th className="px-3 py-2 text-start font-medium">{t.status}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {problems.map((line) => (
+                          <tr key={line.line} className="border-b border-line last:border-b-0">
+                            <td className="px-3 py-2 tabular-nums">{formatCount(line.line)}</td>
+                            <td data-label={t.waybill} className="px-3 py-2">
+                              <bdi dir="ltr">{line.waybill || "—"}</bdi>
+                            </td>
+                            <td data-label={t.order} className="px-3 py-2">
+                              <bdi dir="ltr">{line.orderNumber ?? "—"}</bdi>
+                            </td>
+                            <td data-label={t.statementAmount} className="px-3 py-2 text-end tabular-nums">
+                              <bdi dir="ltr">{money(line.statementAmount)}</bdi>
+                            </td>
+                            <td data-label={t.due} className="px-3 py-2 text-end tabular-nums">
+                              <bdi dir="ltr">{money(line.dueAmount)}</bdi>
+                            </td>
+                            <td data-label={t.status} className="px-3 py-2">
+                              <StatusBadge value={line.status} tone={tone(line.status)} text={t[line.status]} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             )}

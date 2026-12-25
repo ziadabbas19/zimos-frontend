@@ -7,7 +7,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMoney, formatPercentValue } from "@/lib/format";
-import { formatAxisDate, formatCount, percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { formatAxisDate, formatCount, percentToRatio, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
@@ -128,7 +128,7 @@ const GROUPS: ProfitGroupBy[] = ["day", "product", "campaign"];
 export function RealProfitPage() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const [groupBy, setGroupBy] = useState<ProfitGroupBy>("day");
   const [version, setVersion] = useState<Version>("actual");
 
@@ -355,7 +355,7 @@ function ProfitByDay({
   summary,
 }: {
   workspaceId: string;
-  range: AnalyticsRange;
+  range: AnalyticsPeriod;
   version: Version;
   currency: string;
   summary: string;

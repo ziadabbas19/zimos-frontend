@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import { paymentDisputesList, type PaymentDispute, type PaymentDisputeStatus } from "@store-builder/api-client";
 import { IconScale, IconSearch } from "@/components/icons";
+import { rangeWindows } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useCursorList } from "@/lib/useCursorList";
@@ -13,6 +14,7 @@ import { pluralOf } from "@/lib/plural";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { PageHeader } from "@/components/PageHeader";
+import { ListPeriodPicker, type ListPeriod } from "@/components/date/PeriodPicker";
 import { ListSheet } from "@/components/list";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
@@ -20,16 +22,12 @@ import { EmptyState } from "@/components/EmptyState";
 import { LoadMore } from "@/components/LoadMore";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ViewLink } from "@/components/ViewLink";
-import { Select } from "@/components/Select";
 import { ChipRow, type ChipItem } from "@/components/list";
 import { EditDisputeDialog } from "./DisputeDialogs";
 import { RespondBy } from "./RespondBy";
 import { DISPUTE_STRINGS, STATUS_TONE, isOpen, reasonText, statusText, type DisputeStrings } from "./disputeStrings";
 
 type Filter = "all" | "open" | PaymentDisputeStatus;
-type Opened = "any" | "30" | "90" | "365";
-
-const DAY_MS = 86400000;
 
 /**
  * Orders → Disputes (/disputes, orders.view; STORE_FEATURES payment_disputes):
@@ -46,12 +44,12 @@ export function DisputesPage() {
   const canManage = hasPermission(currentWorkspace?.permissions, "refunds.manage");
 
   const [filter, setFilter] = useState<Filter>("all");
-  const [opened, setOpened] = useState<Opened>("any");
+  const [opened, setOpened] = useState<ListPeriod>("any");
   const list = useCursorList<PaymentDispute>(
     async (cursor) => {
       // Counted back from the moment the page is asked for, never from a render.
-      const from = opened === "any" ? undefined : new Date(Date.now() - Number(opened) * DAY_MS).toISOString();
-      const page = await paymentDisputesList(apiClient, workspaceId, { status: filter === "all" ? undefined : filter, from, before: cursor, limit: 50 });
+      const window = opened === "any" ? {} : rangeWindows(opened).current;
+      const page = await paymentDisputesList(apiClient, workspaceId, { status: filter === "all" ? undefined : filter, ...window, before: cursor, limit: 50 });
       return { items: page.disputes, nextCursor: page.nextBefore };
     },
     [workspaceId, filter, opened]
@@ -115,16 +113,10 @@ export function DisputesPage() {
         <ListSheet
           tools={
           <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-sm text-ink-soft">
-              <span>{t.openedLabel}</span>
-              <Select value={opened} onChange={(e) => setOpened(e.target.value as Opened)} className="h-11 w-auto">
-                {(["any", "30", "90", "365"] as const).map((value) => (
-                  <option key={value} value={value}>
-                    {t[`opened_${value}`]}
-                  </option>
-                ))}
-              </Select>
-            </label>
+            <span aria-hidden className="text-sm text-ink-soft">
+              {t.openedLabel}
+            </span>
+            <ListPeriodPicker label={t.openedLabel} value={opened} onChange={setOpened} />
           </div>
           }
         >

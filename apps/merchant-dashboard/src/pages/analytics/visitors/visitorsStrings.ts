@@ -3,10 +3,6 @@ export const VISITORS_STRINGS = {
   en: {
     title: "Visitors",
     description: "Your store's visitors: where they came from, what they looked at and for how long, and where they stopped.",
-    range_today: "Today",
-    range_7d: "7 days",
-    range_30d: "30 days",
-    range_90d: "90 days",
     tabOverview: "Overview",
     tabVisits: "Visits",
     tabCampaigns: "Campaigns",
@@ -108,10 +104,6 @@ export const VISITORS_STRINGS = {
   ar: {
     title: "الزوار",
     description: "زوار متجرك: من أين جاؤوا، وماذا شاهدوا وكم من الوقت، وأين توقفوا.",
-    range_today: "اليوم",
-    range_7d: "7 أيام",
-    range_30d: "30 يومًا",
-    range_90d: "90 يومًا",
     tabOverview: "نظرة عامة",
     tabVisits: "الزيارات",
     tabCampaigns: "الحملات",

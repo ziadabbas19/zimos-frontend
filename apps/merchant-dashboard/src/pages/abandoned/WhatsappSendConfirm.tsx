@@ -6,7 +6,8 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { IconWhatsApp } from "@/components/icons";
 import { Sheet } from "@/components/Sheet";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
-import { dayString, useLast } from "./lostOrderModel";
+import { dayString } from "@/lib/reportRange";
+import { useLast } from "./lostOrderModel";
 
 const STRINGS = {
   en: {
@@ -150,13 +151,11 @@ export function WhatsappSendConfirm({
         {template && (
           <figure>
             <figcaption className="mb-1.5 text-xs leading-4 font-medium text-ink-soft">{t.template}</figcaption>
-            <blockquote
-              dir="auto"
-              data-slot="lost-template"
-              className="max-h-48 overflow-y-auto rounded-[0.875rem] bg-paper-sunken px-3.5 py-3 text-sm leading-6 whitespace-pre-wrap text-ink"
-            >
-              {template}
-            </blockquote>
+            <div className="max-h-48 overflow-y-auto rounded-[0.875rem] bg-paper-sunken">
+              <blockquote dir="auto" data-slot="lost-template" className="px-3.5 py-3 text-sm leading-6 whitespace-pre-wrap text-ink">
+                {template}
+              </blockquote>
+            </div>
             <p className="mt-1.5 text-xs leading-4 text-ink-soft">{t.templateNote}</p>
           </figure>
         )}

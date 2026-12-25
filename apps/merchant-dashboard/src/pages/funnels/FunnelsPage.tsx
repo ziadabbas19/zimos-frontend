@@ -15,7 +15,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { formatMoney, formatPercentValue } from "@/lib/format";
-import { percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { percentToRatio, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -166,7 +166,7 @@ export function FunnelsPage() {
   // Funnel stats need analytics.view; a role without it gets dashes and one sentence, not a 403.
   const { currentWorkspace } = useWorkspace();
   const analyticsAllowed = canViewAnalytics(currentWorkspace?.role);
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const stats = useAsync(
     () =>
       analyticsAllowed ? apiClient.getFunnelAnalytics(workspaceId, rangeWindows(range).current) : Promise.resolve(null),

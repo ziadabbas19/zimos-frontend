@@ -203,7 +203,7 @@ export function SiteHero({
 
           {hint && <p className="text-[13px] leading-5 text-ink-soft">{hint}</p>}
 
-          {slug && <StoreLinkBar slug={slug} className="w-full sm:max-w-sm lg:max-w-md" />}
+          {slug && <StoreLinkBar slug={slug} />}
 
           <div className="mt-auto hidden pt-1 md:block">
             <Button asChild size="lg" className="rounded-full px-5">

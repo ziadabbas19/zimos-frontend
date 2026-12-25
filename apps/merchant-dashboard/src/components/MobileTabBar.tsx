@@ -146,8 +146,8 @@ export function MobileTabBar({
   const { pathname } = useLocation();
   const morePress = usePressSwell<HTMLButtonElement>();
   const tabs = useDockTabs();
-  // The calls waiting are counted on their own slot, or on Orders', which opens them as its tab.
-  const confirmSlot = (tabs.find((tab) => tab.id === "confirmation_queue") ?? tabs.find((tab) => tab.id === "orders"))?.id;
+  // The calls waiting are counted on their own slot only: the queue is not a tab of Orders (lib/navigation, offTabs).
+  const confirmSlot = tabs.find((tab) => tab.id === "confirmation_queue")?.id;
   // Calls that are due now (not ones booked for later), from the shell's one shared poll.
   // A role with neither slot asks for nothing; one that can't read the queue gets null: no badge.
   const { toConfirm } = useWorkCounts(confirmSlot ? workspaceId : null);

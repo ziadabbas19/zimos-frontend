@@ -601,13 +601,51 @@ html.dark {
   backdrop-filter: none;
 }
 
-/* Thin scrollbar that only shows while the sidebar is hovered. */
-.shell-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-.shell-scroll:hover {
-  scrollbar-color: color-mix(in srgb, var(--color-ink) 26%, transparent) transparent;
+/* One scroll bar everywhere: a thin, pale pill with no track and no arrows, a
+   little fuller under the pointer. A touch screen keeps the system's own, which
+   shows only while the finger moves. */
+@layer base {
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    /* The clear border is the air around the pill: 4px are seen, 10px can be caught. */
+    ::-webkit-scrollbar-thumb {
+      min-width: 40px;
+      min-height: 40px;
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--color-ink) 20%, transparent) padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 2px;
+      background-color: color-mix(in srgb, var(--color-ink) 38%, transparent);
+    }
+  }
+  /* Firefox has no pill to draw, only a thin bar. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
+    }
+  }
+
+  /* In Arabic a browser puts the bar of a list on its left, away from the page's
+     own on the right. The box that scrolls is laid left to right, which moves its
+     bar and nothing else: what is in it is laid right to left again. So words, a
+     grid's columns and a side border belong on an element inside that box. */
+  [class*="overflow-y-auto"]:not(.grid):dir(rtl) {
+    direction: ltr;
+  }
+  [class*="overflow-y-auto"]:not(.grid):dir(rtl) > :where(:not([dir])) {
+    direction: rtl;
+  }
 }
 
 /* A page settles in when you move between sections. Filled backwards only:

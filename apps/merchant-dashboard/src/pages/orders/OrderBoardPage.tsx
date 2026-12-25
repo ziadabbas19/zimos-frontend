@@ -587,7 +587,7 @@ export function OrderBoardPage() {
               role="group"
               aria-label={t.boardLabel}
               data-slot="order-board"
-              className="zimos-board -my-2 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain py-2 [scrollbar-width:thin] max-sm:-mx-4 max-sm:scroll-px-4 max-sm:px-4 sm:-mx-1 sm:scroll-px-1 sm:px-1 md:snap-proximity"
+              className="zimos-board -my-2 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain py-2 max-sm:-mx-4 max-sm:scroll-px-4 max-sm:px-4 sm:-mx-1 sm:scroll-px-1 sm:px-1 md:snap-proximity"
             >
               {COLUMNS.map((stage) => (
                 <BoardColumn
@@ -731,7 +731,7 @@ function BoardColumn({
       {/* Each column keeps its own place: it scrolls inside itself, and the page under it stays put. */}
       <div
         ref={bodyRef}
-        className="zimos-board-body max-h-[max(18rem,calc(100dvh_-_23.5rem))] min-h-24 overflow-y-auto px-2 pb-2 [scrollbar-width:thin] md:max-h-[max(18rem,calc(100dvh_-_22rem))]"
+        className="zimos-board-body max-h-[max(18rem,calc(100dvh_-_23.5rem))] min-h-24 overflow-y-auto px-2 pb-2 md:max-h-[max(18rem,calc(100dvh_-_22rem))]"
       >
         {state.loading ? (
           <ListSkeleton variant="card" rows={3} />

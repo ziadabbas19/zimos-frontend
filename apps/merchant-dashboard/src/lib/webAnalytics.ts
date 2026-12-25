@@ -1,5 +1,6 @@
 import { getLocale } from "@/i18n/LocaleContext";
 import type { WebAnalyticsFilterKey, WebAnalyticsFilters, WebAnalyticsUnit } from "@store-builder/api-client";
+import { addDays, parseDay } from "@/lib/reportRange";
 import { rangeNow } from "@/lib/timeWindow";
 import { numberFormat } from "./numbers";
 
@@ -17,7 +18,9 @@ export type WebRange =
   | "12m"
   | "all";
 
-export const WEB_RANGES: WebRange[] = ["today", "24h", "week", "7d", "month", "30d", "90d", "year", "6m", "12m", "all"];
+/** The ranges as the period control lists them. */
+export const WEB_RANGES = ["today", "24h", "7d", "30d", "90d", "month", "year"] as const satisfies readonly WebRange[];
+export const MORE_WEB_RANGES = ["week", "6m", "12m", "all"] as const satisfies readonly WebRange[];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -64,6 +67,19 @@ export function webRangeWindow(range: WebRange, at = Date.now()): { from?: strin
     case "all":
       return {};
   }
+}
+
+/** The same for two picked days, both included: whole days, the last of them up to now. */
+export function webDaysWindow(fromDay: string, toDay: string, at = Date.now()): { from: string; to: string } | null {
+  const [first, last] = [parseDay(fromDay), parseDay(toDay)];
+  if (!first || !last || first > last) return null;
+  return { from: first.toISOString(), to: new Date(Math.min(addDays(last, 1).getTime(), rangeNow(at))).toISOString() };
+}
+
+/** The bucket for picked days: hours for a day or two, months past a quarter. */
+export function unitOfWindow({ from, to }: { from: string; to: string }): WebAnalyticsUnit {
+  const days = (Date.parse(to) - Date.parse(from)) / DAY_MS;
+  return days <= 2 ? "hour" : days <= 92 ? "day" : "month";
 }
 
 /** Umami's getMinimumUnit: the finest bucket that keeps the chart readable. */

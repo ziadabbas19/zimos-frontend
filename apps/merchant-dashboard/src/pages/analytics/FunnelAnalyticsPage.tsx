@@ -24,7 +24,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMoney, formatPercentValue } from "@/lib/format";
-import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { STEP_TYPE_LABELS } from "@/pages/funnels/FunnelEditorPage.strings";
 
@@ -142,7 +142,7 @@ export function FunnelAnalyticsPage() {
   const stepTypes: Record<string, string | undefined> = STEP_TYPE_LABELS[useLocale().locale];
   const workspaceId = useWorkspaceId();
   const { funnelId = "" } = useParams();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const detail = useAsync(
     () => apiClient.getFunnelAnalyticsDetail(workspaceId, funnelId, rangeWindows(range).current),
     [workspaceId, funnelId, range]

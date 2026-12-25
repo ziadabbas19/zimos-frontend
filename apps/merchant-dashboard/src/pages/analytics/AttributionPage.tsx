@@ -13,7 +13,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMoney, formatPercentValue } from "@/lib/format";
-import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
@@ -118,7 +118,7 @@ const GROUPS: InsightsAttributionGroup[] = ["source", "medium", "campaign", "con
 export function AttributionPage() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const [groupBy, setGroupBy] = useState<InsightsAttributionGroup>("source");
   const [funnelId, setFunnelId] = useState("");
   const [touch, setTouch] = useState<"last" | "first">("last");

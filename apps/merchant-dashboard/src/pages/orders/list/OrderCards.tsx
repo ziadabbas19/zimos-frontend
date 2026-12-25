@@ -52,8 +52,8 @@ export interface OrderCardsProps {
  * The orders on a phone: one card each (ListRowCard). Who and how much on the
  * first line; where it stands, where it goes and how long ago on the second,
  * with call and WhatsApp one tap away; then how likely it is to be delivered
- * (as the Sharks panel's cards), and at most two chips — what to be careful
- * about first (flagged, risk), then its tags — and "+n" for the rest.
+ * (as the Sharks panel's cards), and at most two chips — locked or a test,
+ * then its tags — and "+n" for the rest.
  *
  * A tap opens Quick Look; a long press, the order's menu; Enter on a focused
  * card, the order's page. The tick box selects it for the bulk bar.

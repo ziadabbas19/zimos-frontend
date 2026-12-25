@@ -39,26 +39,6 @@ export const COD_STAGE_ORDER: readonly OrderStage[] = [
   "cancelled",
 ].filter((stage): stage is OrderStage => (ORDER_STAGES as readonly string[]).includes(stage));
 
-/** The date shortcuts of the Filters sheet: its key and how many days back it starts. */
-export const DATE_SHORTCUTS = [
-  ["today", 0],
-  ["last7", 6],
-  ["last30", 29],
-] as const;
-export type DateShortcut = (typeof DATE_SHORTCUTS)[number][0];
-
-/** "2026-10-06" for a moment, on this device's calendar (Cairo for an Egyptian merchant), not UTC's. */
-function localDay(at: number): string {
-  const d = new Date(at);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-/** The range a shortcut stands for, ending today on this device's calendar like the dates themselves. */
-export function shortcutRange(shortcut: DateShortcut): { from: string; to: string } {
-  const back = DATE_SHORTCUTS.find(([key]) => key === shortcut)?.[1] ?? 0;
-  return { from: localDay(Date.now() - back * 86_400_000), to: localDay(Date.now()) };
-}
-
 /**
  * The device's time zone (Africa/Cairo for an Egyptian merchant). Sent with
  * the dates so the API reads "6 Oct" as that whole day there, not in UTC.

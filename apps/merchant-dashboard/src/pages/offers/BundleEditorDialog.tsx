@@ -367,16 +367,18 @@ export function BundleEditorDialog({
         {bundle && products.data && (
           <div className="space-y-2">
             <p className="text-sm font-medium text-ink">{t.products}</p>
-            <p className="max-h-28 overflow-y-auto text-sm leading-6 text-ink-soft">
-              {products.data.length === 0
-                ? t.noProducts
-                : products.data.map((product, i) => (
-                    <span key={product.id}>
-                      {i > 0 && " · "}
-                      <bdi>{product.name}</bdi>
-                    </span>
-                  ))}
-            </p>
+            <div className="max-h-28 overflow-y-auto">
+              <p className="text-sm leading-6 text-ink-soft">
+                {products.data.length === 0
+                  ? t.noProducts
+                  : products.data.map((product, i) => (
+                      <span key={product.id}>
+                        {i > 0 && " · "}
+                        <bdi>{product.name}</bdi>
+                      </span>
+                    ))}
+              </p>
+            </div>
             {onProducts && (
               <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onProducts}>
                 {t.chooseProducts}

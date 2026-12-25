@@ -39,4 +39,24 @@ describe("AssistantsPanel", () => {
     await waitFor(() => expect(calls.some((c) => c.method === "DELETE")).toBe(true));
     expect(await screen.findByText("No assistant is connected yet.")).toBeInTheDocument();
   });
+
+  it("says step by step how each assistant is connected", async () => {
+    workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", role: "owner" });
+    fakeBackend({
+      "GET /workspaces/ws_1/mcp": { url: "https://api.zimos.test/api/v1/mcp", scopes: [] },
+      "GET /workspaces/ws_1/api-keys": { apiKeys: [], scopes: [] },
+      "GET /workspaces/ws_1/plan-features": { planFeatures: { features: ["api_access"], enforced: true } },
+    });
+    const { user } = renderWithProviders(<AssistantsPanel onForbidden={vi.fn()} />);
+    const steps = await screen.findByRole("list", { name: "How to connect it" });
+    expect(within(steps).getAllByRole("listitem")).toHaveLength(7);
+    expect(within(steps).getByRole("link", { name: /Connectors/ })).toHaveAttribute("href", "https://claude.ai/customize/connectors");
+
+    await user.click(screen.getByRole("radio", { name: "ChatGPT" }));
+    expect(screen.getByText("+ → Add custom MCP server")).toBeInTheDocument();
+    expect(screen.getByText(/Business, Enterprise and Edu/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: "Terminal" }));
+    expect(screen.getByText("claude mcp add --transport http zimos https://api.zimos.test/api/v1/mcp")).toBeInTheDocument();
+  });
 });
