@@ -20,7 +20,7 @@ const answer = (over: Partial<HomeShortcuts> = {}): HomeShortcuts => ({
   ...over,
 });
 
-/** The editor as QuickActions mounts it, its answer live from the store. */
+/** The editor over the member's row, its answer live from the store. */
 function Harness({ onClose, permissions }: { onClose: () => void; permissions?: readonly string[] }) {
   const { answer: current } = useHomeShortcuts("ws_1", "user_1");
   const [open, setOpen] = useState(true);

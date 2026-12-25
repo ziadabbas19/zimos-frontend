@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { ApiError, askAssistant, type AssistantTurn, type Permission } from "@store-builder/api-client";
-import { cn } from "@store-builder/ui";
+import { Card, cn } from "@store-builder/ui";
 import {
   IconArrowOut,
   IconChart,
@@ -15,6 +16,7 @@ import {
   IconSend,
   IconSupport,
 } from "@/components/icons";
+import { overlayTarget } from "@/components/overlayRoot";
 import { useMediaQuery } from "@/components/report/useMediaQuery";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -62,6 +64,9 @@ const STRINGS = {
     askOrders: "How many orders are waiting for confirmation?",
     askProducts: "Which products sell best this month?",
     askSetup: "What is my store still missing?",
+    invite: "Ask me anything about your store, or pick a question.",
+    more: "Show all questions",
+    browse: "Questions by topic",
   },
   ar: {
     title: "مساعد زيموس",
@@ -94,6 +99,9 @@ const STRINGS = {
     askOrders: "كم طلبًا ينتظر التأكيد؟",
     askProducts: "ما أكثر المنتجات مبيعًا هذا الشهر؟",
     askSetup: "ما الذي ينقص متجري؟",
+    invite: "اسألني عن أي شيء في متجرك، أو اختر سؤالًا.",
+    more: "اعرض كل الأسئلة",
+    browse: "أسئلة حسب الموضوع",
   },
 } satisfies Messages;
 
@@ -112,6 +120,8 @@ type NewLine<L = Line> = L extends Line ? Omit<L, "id"> : never;
 const MAX_TURNS = 20;
 const MAX_TURN_CHARS = 4000;
 const MAX_QUESTION = 1000;
+/** Of a topic's questions, how many are laid out on the page before the rest are asked for. */
+const SHELF = 6;
 
 /** After these the talk rests: no question is offered under them. */
 const RESTS = new Set(["thanks", "ok", "no", "bye", "good-night", "wait"]);
@@ -134,8 +144,10 @@ const RESTS = new Set(["thanks", "ok", "no", "bye", "good-night", "wait"]);
  *
  * The panel does not cover the page on a computer: the merchant follows the
  * steps with it open. On a phone it fills the screen, and opening a page closes it.
+ * `inline` draws it as a part of the page it is on (HelpHome.tsx) instead: a
+ * card with every topic's questions laid out until something is asked.
  */
-export function HelpPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function HelpPanel({ open, inline = false, onClose }: { open: boolean; inline?: boolean; onClose: () => void }) {
   const t = useT(STRINGS);
   const { locale } = useLocale();
   const { currentWorkspace } = useWorkspace();
@@ -144,6 +156,8 @@ export function HelpPanel({ open, onClose }: { open: boolean; onClose: () => voi
   const navigate = useViewNavigate();
   const wide = useMediaQuery("(min-width: 48rem)");
   const [large, setLarge] = useState(false);
+  const [shelf, setShelf] = useState<HelpTopicId>(HELP_TOPICS[0].id);
+  const [allOfShelf, setAllOfShelf] = useState(false);
   const [lines, setLines] = useState<Line[]>(() => [{ id: 0, from: "bot", kind: "hello" }]);
   const [draft, setDraft] = useState("");
   const [picture, setPicture] = useState<HelpQuestion | null>(null);
@@ -212,10 +226,11 @@ export function HelpPanel({ open, onClose }: { open: boolean; onClose: () => voi
   }
 
   useEffect(() => {
-    if (!open) return;
+    // On the page it is one part among others: the page opens at its top.
+    if (!open || inline) return;
     const timer = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 50);
     return () => window.clearTimeout(timer);
-  }, [open]);
+  }, [open, inline]);
 
   if (!open) return null;
 
@@ -427,28 +442,30 @@ export function HelpPanel({ open, onClose }: { open: boolean; onClose: () => voi
     { text: t.askSetup, icon: IconChecklist, on: true },
   ].filter((starter) => starter.on);
 
+  const starterCards = workspaceId && (
+    <div className={cn("grid grid-cols-2 gap-2", inline && "gap-3 lg:grid-cols-4 max-sm:gap-2")}>
+      {starters.map(({ text, icon: Icon }) => (
+        <button
+          key={text}
+          type="button"
+          disabled={thinking}
+          onClick={() => void submit(text)}
+          className="flex cursor-pointer flex-col items-start gap-2.5 rounded-2xl bg-paper p-3.5 text-start text-sm font-medium text-ink ring-1 ring-line transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-60"
+        >
+          <Icon className="size-5 text-primary" aria-hidden />
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+
   function botLine(line: Exclude<Line, { from: "me" }>, last: boolean) {
     switch (line.kind) {
       case "hello": {
         const here = questionsForPage(startedOn);
         return (
           <div className="space-y-5">
-            {workspaceId && (
-              <div className="grid grid-cols-2 gap-2">
-                {starters.map(({ text, icon: Icon }) => (
-                  <button
-                    key={text}
-                    type="button"
-                    disabled={thinking}
-                    onClick={() => void submit(text)}
-                    className="flex cursor-pointer flex-col items-start gap-2.5 rounded-2xl bg-paper p-3.5 text-start text-sm font-medium text-ink ring-1 ring-line transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-60"
-                  >
-                    <Icon className="size-5 text-primary" aria-hidden />
-                    {text}
-                  </button>
-                ))}
-              </div>
-            )}
+            {starterCards}
             {here.length > 0 && (
               <div className="space-y-1.5">
                 {label(t.onThisPage)}
@@ -556,6 +573,147 @@ export function HelpPanel({ open, onClose }: { open: boolean; onClose: () => voi
   const headerButton =
     "flex size-9 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:size-11";
 
+  const talk = (
+    <>
+      {lines.map((line, index) =>
+        line.from === "me" ? (
+          <div key={line.id} data-asked className="flex justify-end">
+            <p
+              dir="auto"
+              className="max-w-[85%] rounded-2xl rounded-se-md bg-primary px-4 py-2.5 text-[15px] leading-relaxed break-words whitespace-pre-wrap text-primary-foreground"
+            >
+              {line.text}
+            </p>
+          </div>
+        ) : inline && line.kind === "hello" ? null : (
+          <div key={line.id}>{botLine(line, index === lines.length - 1)}</div>
+        )
+      )}
+      {thinking && (
+        <div className={cn(bubble, "flex items-center gap-2.5 text-ink-soft")} data-slot="help-thinking">
+          <span className="flex gap-1" aria-hidden>
+            {[0, 150, 300].map((delay) => (
+              <span key={delay} className="size-1.5 animate-bounce rounded-full bg-primary motion-reduce:animate-none" style={{ animationDelay: `${delay}ms` }} />
+            ))}
+          </span>
+          {t.thinking}
+        </div>
+      )}
+    </>
+  );
+
+  const box = (
+    <form onSubmit={onSubmit} className={inline ? "px-5 py-4 max-sm:px-4" : "border-t border-line px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] md:pb-3.5"}>
+      <div className="flex items-end gap-2 rounded-[1.5rem] bg-paper-sunken p-1.5 ps-4 focus-within:outline-2 focus-within:outline-primary">
+        <textarea
+          ref={inputRef}
+          rows={1}
+          dir={draft ? "auto" : undefined}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={t.input}
+          aria-label={t.input}
+          maxLength={MAX_QUESTION}
+          className="max-h-36 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[15px] leading-6 text-ink outline-none placeholder:text-ink-soft max-md:text-base"
+        />
+        <button
+          type="submit"
+          aria-label={t.send}
+          title={t.send}
+          disabled={!draft.trim() || thinking}
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:size-11"
+        >
+          <IconSend className="size-4 rtl:-scale-x-100" aria-hidden />
+        </button>
+      </div>
+    </form>
+  );
+
+  const zoomed = picture && (
+      <div
+        role="dialog"
+        aria-label={picture.question[locale]}
+        className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
+        onClick={() => setPicture(null)}
+      >
+        <img src={shotOf(picture)} alt={t.picture} className="max-h-full max-w-full rounded-xl shadow-2xl" />
+        <button
+          type="button"
+          onClick={() => setPicture(null)}
+          aria-label={t.closePicture}
+          className="absolute end-4 top-4 flex size-10 cursor-pointer items-center justify-center rounded-full bg-paper text-ink shadow focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <IconClose className="size-5" aria-hidden />
+        </button>
+      </div>
+    );
+
+  if (inline) {
+    const talking = thinking || lines.length > 1;
+    const onShelf = HELP_QUESTIONS.filter((question) => question.topic === shelf);
+    return (
+      <Card role="region" aria-label={t.title} data-slot="help-chat" className="min-w-0 gap-0 p-0">
+        <div className="flex items-center gap-4 px-5 pt-5 max-sm:gap-3 max-sm:px-4 max-sm:pt-4">
+          <AssistantMark className="h-24 w-auto max-sm:h-16" />
+          <div className="min-w-0 flex-1">
+            <h2 className="text-2xl leading-snug font-semibold text-ink max-sm:text-lg">{t.invite}</h2>
+          </div>
+          {talking && (
+            <button type="button" onClick={start} aria-label={t.restart} title={t.restart} className={headerButton}>
+              <IconRotateBack className="size-[18px]" aria-hidden />
+            </button>
+          )}
+        </div>
+        {talking && (
+          <div ref={logRef} role="log" aria-live="polite" aria-label={t.log} className="mt-4 max-h-[36rem] overflow-y-auto border-t border-line px-5 py-5 max-sm:px-4">
+            <div className="mx-auto max-w-3xl space-y-5">{talk}</div>
+          </div>
+        )}
+        {box}
+        {!talking && (
+          <div className="space-y-6 px-5 pb-5 max-sm:px-4 max-sm:pb-4">
+            {starterCards}
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-ink">{t.browse}</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {HELP_TOPICS.map((topic) => (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    aria-pressed={topic.id === shelf}
+                    onClick={() => {
+                      setShelf(topic.id);
+                      setAllOfShelf(false);
+                    }}
+                    className={cn(
+                      "cursor-pointer rounded-full px-3.5 py-2 text-sm font-medium ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:py-2.5",
+                      topic.id === shelf ? "bg-primary-soft text-primary ring-primary/30" : "bg-paper text-ink ring-line hover:bg-paper-sunken"
+                    )}
+                  >
+                    {topic.label[locale]}
+                  </button>
+                ))}
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{(allOfShelf ? onShelf : onShelf.slice(0, SHELF)).map(choice)}</div>
+              {!allOfShelf && onShelf.length > SHELF && (
+                <button
+                  type="button"
+                  onClick={() => setAllOfShelf(true)}
+                  className="cursor-pointer rounded text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:py-2.5"
+                >
+                  {t.more}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+        {/* Out of the card, which would hold it inside itself. */}
+        {zoomed && createPortal(zoomed, overlayTarget())}
+      </Card>
+    );
+  }
+
   return (
     <aside
       role="dialog"
@@ -590,76 +748,12 @@ export function HelpPanel({ open, onClose }: { open: boolean; onClose: () => voi
       </header>
 
       <div ref={logRef} role="log" aria-live="polite" aria-label={t.log} className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-5">
-        {lines.map((line, index) =>
-          line.from === "me" ? (
-            <div key={line.id} data-asked className="flex justify-end">
-              <p
-                dir="auto"
-                className="max-w-[85%] rounded-2xl rounded-se-md bg-primary px-4 py-2.5 text-[15px] leading-relaxed break-words whitespace-pre-wrap text-primary-foreground"
-              >
-                {line.text}
-              </p>
-            </div>
-          ) : (
-            <div key={line.id}>{botLine(line, index === lines.length - 1)}</div>
-          )
-        )}
-        {thinking && (
-          <div className={cn(bubble, "flex items-center gap-2.5 text-ink-soft")} data-slot="help-thinking">
-            <span className="flex gap-1" aria-hidden>
-              {[0, 150, 300].map((delay) => (
-                <span key={delay} className="size-1.5 animate-bounce rounded-full bg-primary motion-reduce:animate-none" style={{ animationDelay: `${delay}ms` }} />
-              ))}
-            </span>
-            {t.thinking}
-          </div>
-        )}
+        {talk}
       </div>
 
-      <form onSubmit={onSubmit} className="border-t border-line px-4 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] md:pb-3.5">
-        <div className="flex items-end gap-2 rounded-[1.5rem] bg-paper-sunken p-1.5 ps-4 focus-within:outline-2 focus-within:outline-primary">
-          <textarea
-            ref={inputRef}
-            rows={1}
-            dir={draft ? "auto" : undefined}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder={t.input}
-            aria-label={t.input}
-            maxLength={MAX_QUESTION}
-            className="max-h-36 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2 text-[15px] leading-6 text-ink outline-none placeholder:text-ink-soft max-md:text-base"
-          />
-          <button
-            type="submit"
-            aria-label={t.send}
-            title={t.send}
-            disabled={!draft.trim() || thinking}
-            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:size-11"
-          >
-            <IconSend className="size-4 rtl:-scale-x-100" aria-hidden />
-          </button>
-        </div>
-      </form>
+      {box}
 
-      {picture && (
-        <div
-          role="dialog"
-          aria-label={picture.question[locale]}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setPicture(null)}
-        >
-          <img src={shotOf(picture)} alt={t.picture} className="max-h-full max-w-full rounded-xl shadow-2xl" />
-          <button
-            type="button"
-            onClick={() => setPicture(null)}
-            aria-label={t.closePicture}
-            className="absolute end-4 top-4 flex size-10 cursor-pointer items-center justify-center rounded-full bg-paper text-ink shadow focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            <IconClose className="size-5" aria-hidden />
-          </button>
-        </div>
-      )}
+      {zoomed}
     </aside>
   );
 }
