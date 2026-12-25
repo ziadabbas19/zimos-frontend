@@ -158,6 +158,26 @@ describe("an app's page", () => {
     expect(await screen.findByRole("button", { name: "Show in the side menu" })).toBeInTheDocument();
   });
 
+  it("says a pixel is paused once it is, and reads where it stands once on opening", async () => {
+    let on = true;
+    const pixel = () => ({ id: "px_1", platform: "meta", pixelId: "123456789012345", label: "Main", capiEnabled: false, capiSupported: true, capiTokenSet: false, scope: { type: "all", ids: [] }, config: {}, isActive: on, createdAt: "2026-09-01T09:00:00.000Z", updatedAt: "2026-09-01T09:00:00.000Z" });
+    const calls = serve([], {
+      "GET /apps/connections": () => ({ ...CONNECTIONS, connections: { "pixel:meta": on ? "connected" : "paused" } }),
+      "GET /tracking-pixels": () => ({ pixels: [pixel()], platforms: [{ name: "meta", capi: true, testEventCode: true, serverMode: "live" }], limit: 20 }),
+      "PATCH /tracking-pixels/px_1": () => {
+        on = false;
+        return { pixel: pixel() };
+      },
+    });
+    open("pixel-meta");
+    const pause = (await screen.findAllByRole("button", { name: "Pause" }))[0];
+    expect(callsTo(calls, "GET", "/apps/connections")).toHaveLength(1);
+    const head = screen.getByRole("heading", { level: 1 }).parentElement!;
+    expect(head).toHaveTextContent("Connected");
+    await userEvent.click(pause);
+    await waitFor(() => expect(head).toHaveTextContent("Paused"));
+  });
+
   it("does not offer an app the role may not open", async () => {
     signIn("confirmation_agent");
     serve();

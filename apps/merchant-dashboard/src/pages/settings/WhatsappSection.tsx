@@ -155,8 +155,9 @@ const STRINGS = {
 /**
  * The WhatsApp Cloud API card on the Settings page. Its `id` is the anchor the
  * Inbox and Automations screens link to when the integration is missing.
+ * `onChanged`: the number was connected or disconnected.
  */
-export function WhatsappSection() {
+export function WhatsappSection({ onChanged }: { onChanged?: () => void } = {}) {
   const workspaceId = useWorkspaceId();
   const t = useT(STRINGS);
   const toast = useToast();
@@ -175,6 +176,7 @@ export function WhatsappSection() {
     toast.success(t.disconnected);
     setConfirmDisconnect(false);
     setReconnecting(false);
+    onChanged?.();
     await integration.refresh({ silent: true });
   }
 
@@ -220,6 +222,7 @@ export function WhatsappSection() {
                 onCancel={reconnecting ? () => setReconnecting(false) : undefined}
                 onDone={() => {
                   setReconnecting(false);
+                  onChanged?.();
                   void integration.refresh({ silent: true });
                 }}
               />

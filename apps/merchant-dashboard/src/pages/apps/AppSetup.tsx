@@ -54,7 +54,7 @@ function Setup({ app, state, onChanged }: { app: ConnectionApp; state: AppState;
     const Connection = app.category === "shipping" ? CarrierConnection : GatewayConnection;
     return <Connection code={app.mark.provider} onChanged={onChanged} />;
   }
-  if ("platform" in app.mark) return <TrackingPixelsSection platform={app.mark.platform as TrackingPixelPlatform} onCount={onChanged} />;
+  if ("platform" in app.mark) return <TrackingPixelsSection platform={app.mark.platform as TrackingPixelPlatform} onChanged={onChanged} />;
 
   switch (app.id) {
     case "other-courier":
@@ -67,7 +67,7 @@ function Setup({ app, state, onChanged }: { app: ConnectionApp; state: AppState;
     case "whatsapp":
       return (
         <div className="space-y-6">
-          <WhatsappSection />
+          <WhatsappSection onChanged={onChanged} />
           <WhatsAppMessageSection />
         </div>
       );
@@ -77,13 +77,13 @@ function Setup({ app, state, onChanged }: { app: ConnectionApp; state: AppState;
     case "chatgpt":
       return (
         <Card className="gap-0 p-4 sm:p-5">
-          <AssistantsPanel start={app.id} onForbidden={onForbidden} />
+          <AssistantsPanel start={app.id} onForbidden={onForbidden} onChanged={onChanged} />
         </Card>
       );
     case "api":
       return (
         <Card className="gap-0 p-4 sm:p-5">
-          <StoreApiKeys onForbidden={onForbidden} />
+          <StoreApiKeys onForbidden={onForbidden} onChanged={onChanged} />
         </Card>
       );
     default: {

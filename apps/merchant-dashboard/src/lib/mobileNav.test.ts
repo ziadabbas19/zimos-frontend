@@ -31,6 +31,12 @@ describe("the phone's bottom bar", () => {
     expect(ids(narrowed)).toEqual(["home", "orders"]);
   });
 
+  it("leaves out a feature the store removed, and the next page takes its slot", () => {
+    const slots = dockEntriesOf(["home", "blog", "orders", "discounts", "products"], { permissions: ["*"], hides: (path) => path === "/orders" });
+    expect(ids(slots)).not.toContain("orders");
+    expect(ids(slots)).toEqual(expect.arrayContaining(["home", "discounts", "products"]));
+  });
+
   it(`holds ${MAX_DOCK_SLOTS} slots at most`, () => {
     expect(dockEntriesOf(["home", "orders", "products", "customers", "discounts"], { permissions: ["*"] })).toHaveLength(MAX_DOCK_SLOTS);
   });

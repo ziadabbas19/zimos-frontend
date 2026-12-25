@@ -6,6 +6,7 @@ import { ViewLink } from "@/components/ViewLink";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useInstalledApps } from "@/lib/installedApps";
 import { findNavItem } from "@/lib/navigation";
 import { DEFAULT_DOCK_IDS, dockEntriesOf, dockLabel, useMobileNav } from "@/lib/mobileNav";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
@@ -46,17 +47,18 @@ interface Tab {
  * Home and the pages of the Home shortcuts' catalogue, each with its side menu
  * entry's address and icon. A slot shows only to a role that can open its page
  * (an editor has no orders slot), and one the plan or this deploy leaves out
- * goes too. A member who never arranged it gets the bar it always was: Today,
- * Orders, Confirm, Products.
+ * goes too, as does a feature the store removed. A member who never arranged it
+ * gets the bar it always was: Today, Orders, Confirm, Products.
  */
 export function useDockTabs(): Tab[] {
   const { locale, dictionary } = useLocale();
   const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
   const { gated } = usePlanFeatures();
+  const { hides } = useInstalledApps();
   const { answer, hint } = useMobileNav(currentWorkspace?.id, user?.id);
   const ids = answer?.shortcuts ?? hint ?? DEFAULT_DOCK_IDS;
-  return dockEntriesOf(ids, { permissions: currentWorkspace?.permissions, available: answer?.available, gated }).map((entry) => ({
+  return dockEntriesOf(ids, { permissions: currentWorkspace?.permissions, available: answer?.available, gated, hides }).map((entry) => ({
     id: entry.id,
     to: entry.to,
     end: entry.to === "/",

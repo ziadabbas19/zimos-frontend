@@ -1,6 +1,7 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { dashboardResetMobileNav, dashboardSetMobileNav, type HomeShortcuts } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { useInstalledApps } from "@/lib/installedApps";
 import { DOCK_CATALOG, readMobileNav, seedMobileNav } from "@/lib/mobileNav";
 import { ShortcutRowEditor, type ShortcutRowEditorProps } from "@/pages/home/CustomizeShortcutsDialog";
 
@@ -39,10 +40,13 @@ export interface CustomizeDockDialogProps {
 /** The phone's bottom bar (lib/mobileNav): the Home row's editor, with the bar's slots and endpoints. */
 export function CustomizeDockDialog({ workspaceId, ...props }: CustomizeDockDialogProps) {
   const refresh = useCallback(() => void readMobileNav(workspaceId), [workspaceId]);
+  // A feature the store removed is not on the bar, so it is not offered for it.
+  const { hides } = useInstalledApps();
+  const catalog = useMemo(() => DOCK_CATALOG.filter((entry) => !hides(entry.to)), [hides]);
   return (
     <ShortcutRowEditor
       {...props}
-      catalog={DOCK_CATALOG}
+      catalog={catalog}
       idPrefix="dock-slots"
       words={WORDS}
       refresh={refresh}

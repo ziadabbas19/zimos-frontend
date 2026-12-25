@@ -251,11 +251,14 @@ export interface ShortcutAccess {
   available?: readonly string[] | null;
   /** The plan refuses this key (lib/usePlanFeatures). */
   gated?: (feature: PlanFeatureKey) => boolean;
+  /** The page is of a feature the store removed (lib/installedApps). */
+  hides?: (path: string) => boolean;
 }
 
-export function shortcutAllowed(entry: RowEntry, { permissions, available, gated }: ShortcutAccess): boolean {
+export function shortcutAllowed(entry: RowEntry & { to?: string }, { permissions, available, gated, hides }: ShortcutAccess): boolean {
   if (!hasAnyPermission(permissions, entry.requires)) return false;
   if (available && !available.includes(entry.id)) return false;
+  if (entry.to !== undefined && hides?.(entry.to)) return false;
   return !(entry.plan && gated?.(entry.plan));
 }
 

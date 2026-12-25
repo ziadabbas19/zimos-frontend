@@ -127,7 +127,7 @@ const codeSteps = (url: string): Step[] => [{ say: "run", screen: `claude mcp ad
  * shown here instead of among the others; connecting happens on
  * pages/ConnectAssistantPage, started from the assistant.
  */
-export function AssistantsPanel({ onForbidden, start = "claude" }: { onForbidden: () => void; /** Whose steps are open first. */ start?: Assistant }) {
+export function AssistantsPanel({ onForbidden, onChanged, start = "claude" }: { onForbidden: () => void; /** An assistant was disconnected. */ onChanged?: () => void; /** Whose steps are open first. */ start?: Assistant }) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const toast = useToast();
@@ -271,6 +271,7 @@ export function AssistantsPanel({ onForbidden, start = "claude" }: { onForbidden
           }
           setLeaving(null);
           toast.success(t.disconnected);
+          onChanged?.();
           void data.refresh({ silent: true });
         }}
       />
