@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ALL_SMALL_TALK, hearSmallTalk } from "./helpSmallTalk";
 
 const hear = (typed: string, locale: "en" | "ar" = "ar", turn = 0) => hearSmallTalk(typed, locale, "", turn);
@@ -74,5 +74,18 @@ describe("helpSmallTalk", () => {
         });
       }
     }
+  });
+
+  it("offers the game to who is bored or asks to play, only while it is on", async () => {
+    expect(hear("زهقان").ids).toEqual(["tired"]);
+    expect(hear("العب").ids).toEqual([]);
+    vi.resetModules();
+    vi.stubEnv("VITE_HELP_GAME_ENABLED", "true");
+    const { hearSmallTalk: withGame } = await import("./helpSmallTalk");
+    vi.unstubAllEnvs();
+    for (const typed of ["زهقان", "عايز العب يكبير", "رشحلي لعبة", "العب لعبة سريعة", "let's play", "Play a quick game"]) expect(withGame(typed, "ar", "", 0).ids, typed).toEqual(["game"]);
+    expect(withGame("انا تعبان", "ar", "", 0).ids).toEqual(["tired"]);
+    // A shop of toys asks about its products, not for a game.
+    expect(withGame("ازاي اضيف لعبة اطفال", "ar", "", 0).question).not.toBe("");
   });
 });

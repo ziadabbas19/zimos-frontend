@@ -398,6 +398,14 @@ export const HELP_CHAT_ENABLED = import.meta.env.VITE_HELP_CHAT_ENABLED === "tru
 export const ASSISTANT_ENABLED = import.meta.env.VITE_ASSISTANT_ENABLED === "true";
 
 /**
+ * The assistant's game, "Run, Zimo!" (components/help/game): he offers it in his
+ * conversation, to a merchant who is bored or asks to play. Shown only with
+ * HELP_CHAT_ENABLED. The best score stays on the device. Dashboard only, no API
+ * switch. Off: he never speaks of it.
+ */
+export const HELP_GAME_ENABLED = import.meta.env.VITE_HELP_GAME_ENABLED === "true";
+
+/**
  * Fewer requests for the same answers (lib/requestCache): the plan's features,
  * read on every page, are kept like the store's access; the setup guide and the
  * funnels, read by three parts of the home page one after the other, for a
