@@ -257,14 +257,16 @@ export function ExportOrdersDialog({ filters, onClose }: { filters: ExportOrders
                 </button>
               </div>
             </div>
-            <div className="grid max-h-64 grid-cols-1 gap-x-6 gap-y-1.5 overflow-y-auto rounded-lg border border-line p-3 sm:grid-cols-2">
-              {visible.map((column) => (
-                <label key={column.key} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
-                  <input type="checkbox" checked={selected.includes(column.key)} onChange={() => toggle(column.key)} />
-                  <span>{locale === "ar" ? column.label.ar : column.label.en}</span>
-                  {column.perItem && <span className="text-xs text-ink-soft">· {t.perItemGroup}</span>}
-                </label>
-              ))}
+            <div className="max-h-64 overflow-y-auto rounded-lg border border-line">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-1.5 p-3 sm:grid-cols-2">
+                {visible.map((column) => (
+                  <label key={column.key} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+                    <input type="checkbox" checked={selected.includes(column.key)} onChange={() => toggle(column.key)} />
+                    <span>{locale === "ar" ? column.label.ar : column.label.en}</span>
+                    {column.perItem && <span className="text-xs text-ink-soft">· {t.perItemGroup}</span>}
+                  </label>
+                ))}
+              </div>
             </div>
             {chosen === 0 && <p className="mt-2 text-xs text-danger">{t.none}</p>}
           </fieldset>

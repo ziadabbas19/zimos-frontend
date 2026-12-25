@@ -396,7 +396,7 @@ function OverviewBody({ data }: { data: OverviewReport }) {
               />
             </div>
           ) : (
-            <ul className="scroll-thin max-h-[26rem] divide-y divide-line overflow-y-auto">
+            <ul className="max-h-[26rem] divide-y divide-line overflow-y-auto">
               {data.attention.map((item) => {
                 // A kind this build predates still gets a row and a neutral
                 // icon — the queue must not hide what it cannot name.

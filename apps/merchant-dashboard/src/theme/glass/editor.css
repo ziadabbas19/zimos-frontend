@@ -293,13 +293,6 @@
     border-color: var(--lg-edge);
     box-shadow: var(--lg-rim-line);
   }
-  /* A quiet scrollbar: the system's own, on Windows, is wider than the space between the rows. */
-  [data-slot="editor-panel"] *,
-  [data-slot="inspector-body"],
-  [data-slot="editor-library"] * {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
-  }
   /* Hairlines inside a panel take the pane's colour. */
   [data-slot="editor-panel"] > .border-t {
     border-color: var(--lg-hairline);
