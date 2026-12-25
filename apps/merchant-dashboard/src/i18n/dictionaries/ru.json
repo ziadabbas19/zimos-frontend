@@ -13021,5 +13021,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "Ваш магазин получит шапку, подвал и цвета этого шаблона. Их можно изменить в редакторе.",
   "Before {name}": "До {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Ваш работающий магазин сразу вернётся к шапке и подвалу Zimos, ещё до публикации новых страниц.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Ваш работающий магазин сразу вернётся к шапке и подвалу Zimos, ещё до публикации новых страниц. Нынешний магазин сначала будет сохранён среди ваших копий."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Ваш работающий магазин сразу вернётся к шапке и подвалу Zimos, ещё до публикации новых страниц. Нынешний магазин сначала будет сохранён среди ваших копий.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "Этот код изменили в другом месте. Ваш всё ещё здесь, он не сохранён.",
+  "Show the newer one": "Показать новый",
+  "Keep mine": "Оставить мой",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "Эту страницу изменили в другом месте: в другой вкладке, на другом устройстве или через ассистента.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "Оформление магазина изменили в другом месте: в другой вкладке, на другом устройстве или через ассистента.",
+  "The code of an “HTML code” section was changed somewhere else.": "Код раздела «HTML-код» изменили в другом месте.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "Ваши последние изменения всё ещё здесь, они не сохранены. Какую версию оставить?",
+  "Open that section to choose which one to keep.": "Откройте этот раздел и выберите, какой код оставить.",
+  "Show the newer version": "Показать новую версию",
+  "This is the newer version. Undo brings yours back.": "Это новая версия. Отмена вернёт вашу.",
+  "Your version is saved.": "Ваша версия сохранена.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "Не удалось загрузить новую версию. Ваши изменения всё ещё здесь. Попробуйте ещё раз.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "Сайт изменили в другом месте, поэтому ничего не опубликовано. Закройте это окно, выберите, какую версию оставить, и опубликуйте."
 }

@@ -70,8 +70,8 @@ export function usePublishFlow(doc: EditorDocument, slug: string) {
       });
       return;
     }
-    if (result.reason === "save") {
-      setError(t.publishSaveFailed);
+    if (result.reason === "save" || result.reason === "changed") {
+      setError(result.reason === "changed" ? t.publishChanged : t.publishSaveFailed);
       return;
     }
     setProblems(result.problems);

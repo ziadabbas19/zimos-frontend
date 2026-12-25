@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sameLook, readStoreLook } from "../storeLook";
-import { lookDraftOf, wholeLookDraft, withLookDraft } from "./lookDraft";
+import { lookDraftOf, ownLookPatch, wholeLookDraft, withLookDraft } from "./lookDraft";
 
 const live = { logoUrl: null, themeSettings: { primaryColor: "#e8415b", tracking: { ga: "G-1" } } };
 
@@ -23,6 +23,17 @@ describe("the store look's draft", () => {
     const opened = withLookDraft(since, draft);
     expect(opened.logoUrl).toBe("https://cdn.test/logo.png");
     expect(sameLook({ ...opened, logoUrl: base.logoUrl }, readStoreLook(since))).toBe(true);
+  });
+
+  it("goes live without putting back what another tab put live since", () => {
+    const base = readStoreLook(live);
+    const mine = { ...base, secondaryColor: "#445566" };
+    const now = { ...live.themeSettings, primaryColor: "#112233", header: { layout: "x" } };
+    const patch = ownLookPatch(now, mine, base);
+    expect(patch.themeSettings).toMatchObject({ primaryColor: "#112233", secondaryColor: "#445566", header: { layout: "x" }, tracking: { ga: "G-1" } });
+    // The logo was not touched here, so the save says nothing about it.
+    expect(patch).not.toHaveProperty("logoUrl");
+    expect(ownLookPatch(now, { ...base, logoUrl: "https://cdn.test/logo.png" }, base).logoUrl).toBe("https://cdn.test/logo.png");
   });
 
   it("keeps a copy's look whole, whatever the store changes to", () => {

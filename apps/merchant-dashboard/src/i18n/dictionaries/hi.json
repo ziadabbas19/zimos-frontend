@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "आपका स्टोर इस टेम्पलेट का हेडर, फ़ुटर और रंग लेगा। आप इन्हें एडिटर में बदल सकते हैं।",
   "Before {name}": "{name} से पहले",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "आपका लाइव स्टोर तुरंत Zimos के अपने हेडर और फ़ुटर पर लौट आएगा, नए पेज प्रकाशित करने से पहले ही।",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "आपका लाइव स्टोर तुरंत Zimos के अपने हेडर और फ़ुटर पर लौट आएगा, नए पेज प्रकाशित करने से पहले ही। स्टोर अभी जैसा है, उसे पहले आपकी कॉपियों में सहेजा जाएगा।"
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "आपका लाइव स्टोर तुरंत Zimos के अपने हेडर और फ़ुटर पर लौट आएगा, नए पेज प्रकाशित करने से पहले ही। स्टोर अभी जैसा है, उसे पहले आपकी कॉपियों में सहेजा जाएगा।",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "यह कोड कहीं और बदला गया है। आपका कोड यहीं है और अभी सेव नहीं हुआ है।",
+  "Show the newer one": "नया वाला दिखाएँ",
+  "Keep mine": "मेरा रखें",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "यह पेज कहीं और बदला गया है: किसी दूसरे टैब, दूसरे डिवाइस या असिस्टेंट से।",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "स्टोर का रूप कहीं और बदला गया है: किसी दूसरे टैब, दूसरे डिवाइस या असिस्टेंट से।",
+  "The code of an “HTML code” section was changed somewhere else.": "“HTML कोड” सेक्शन का कोड कहीं और बदला गया है।",
+  "Your last changes are still here and not saved yet. Which version do you want?": "आपके आखिरी बदलाव यहीं हैं और अभी सेव नहीं हुए हैं। आपको कौन-सा वर्शन चाहिए?",
+  "Open that section to choose which one to keep.": "कौन-सा रखना है, यह चुनने के लिए वह सेक्शन खोलें।",
+  "Show the newer version": "नया वर्शन दिखाएँ",
+  "This is the newer version. Undo brings yours back.": "यह नया वर्शन है। “वापस करें” दबाने पर आपका वर्शन लौट आएगा।",
+  "Your version is saved.": "आपका वर्शन सेव हो गया है।",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "नया वर्शन लोड नहीं हो सका। आपके बदलाव यहीं हैं। फिर से कोशिश करें।",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "यह साइट कहीं और बदली गई है, इसलिए कुछ भी पब्लिश नहीं हुआ। इसे बंद करें, कौन-सा वर्शन रखना है चुनें, फिर पब्लिश करें।"
 }

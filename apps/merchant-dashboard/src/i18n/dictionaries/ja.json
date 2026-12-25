@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "ストアにこのテンプレートのヘッダー、フッター、色が反映されます。エディターで変更できます。",
   "Before {name}": "{name} の前",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "新しいページを公開する前に、公開中のストアのヘッダーとフッターはすぐに Zimos 標準のものに戻ります。",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "新しいページを公開する前に、公開中のストアのヘッダーとフッターはすぐに Zimos 標準のものに戻ります。その前に、今のストアはコピーとして保存されます。"
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "新しいページを公開する前に、公開中のストアのヘッダーとフッターはすぐに Zimos 標準のものに戻ります。その前に、今のストアはコピーとして保存されます。",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "このコードは別の場所で変更されました。あなたのコードはここに残っていますが、まだ保存されていません。",
+  "Show the newer one": "新しい方を表示",
+  "Keep mine": "自分のものを残す",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "このページは別の場所で変更されました：別のタブ、別のデバイス、またはアシスタント。",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "ストアの外観は別の場所で変更されました：別のタブ、別のデバイス、またはアシスタント。",
+  "The code of an “HTML code” section was changed somewhere else.": "「HTMLコード」セクションのコードが別の場所で変更されました。",
+  "Your last changes are still here and not saved yet. Which version do you want?": "最後の変更はここに残っていますが、まだ保存されていません。どちらのバージョンにしますか？",
+  "Open that section to choose which one to keep.": "そのセクションを開いて、残す方を選んでください。",
+  "Show the newer version": "新しいバージョンを表示",
+  "This is the newer version. Undo brings yours back.": "これが新しいバージョンです。元に戻すと、あなたのバージョンに戻ります。",
+  "Your version is saved.": "あなたのバージョンを保存しました。",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "新しいバージョンを読み込めませんでした。変更はここに残っています。もう一度お試しください。",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "このサイトは別の場所で変更されたため、何も公開されませんでした。この画面を閉じて残すバージョンを選んでから公開してください。"
 }

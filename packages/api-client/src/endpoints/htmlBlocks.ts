@@ -19,6 +19,8 @@ export interface HtmlBlock {
   updatedAt: string | null;
   /** Whether this is the code shoppers see (published, and not edited since). */
   live: boolean;
+  /** Which code this is; a save sends back the one it was made over. Absent from an API that does not check. */
+  version?: string;
 }
 
 export type PublicHtmlBlock = Pick<HtmlBlock, "blockId" | "html" | "css">;
@@ -34,7 +36,8 @@ export async function getHtmlBlock(client: ApiClient, workspaceId: string, block
   return block;
 }
 
-export async function saveHtmlBlock(client: ApiClient, workspaceId: string, blockId: string, body: { html: string; css: string }): Promise<HtmlBlock> {
+/** `version`: the one the code was made over, 409 HTML_BLOCK_CHANGED when a newer one is stored. */
+export async function saveHtmlBlock(client: ApiClient, workspaceId: string, blockId: string, body: { html: string; css: string; version?: string }): Promise<HtmlBlock> {
   const { block } = await client.request<{ block: HtmlBlock }>(`/workspaces/${workspaceId}/html-blocks/${encodeURIComponent(blockId)}`, { method: "PUT", body });
   return block;
 }

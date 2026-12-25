@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "Je winkel krijgt de koptekst, voettekst en kleuren van dit sjabloon. Je kunt ze in de editor wijzigen.",
   "Before {name}": "Vóór {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Je live winkel gaat meteen terug naar de eigen koptekst en voettekst van Zimos, nog voordat je de nieuwe pagina's publiceert.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Je live winkel gaat meteen terug naar de eigen koptekst en voettekst van Zimos, nog voordat je de nieuwe pagina's publiceert. De winkel zoals hij nu is, wordt eerst bij je kopieën bewaard."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Je live winkel gaat meteen terug naar de eigen koptekst en voettekst van Zimos, nog voordat je de nieuwe pagina's publiceert. De winkel zoals hij nu is, wordt eerst bij je kopieën bewaard.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "Deze code is ergens anders gewijzigd. Die van jou staat hier nog, niet opgeslagen.",
+  "Show the newer one": "De nieuwere tonen",
+  "Keep mine": "De mijne houden",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "Deze pagina is ergens anders gewijzigd: in een ander tabblad, op een ander apparaat of door een assistent.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "Het uiterlijk van de winkel is ergens anders gewijzigd: in een ander tabblad, op een ander apparaat of door een assistent.",
+  "The code of an “HTML code” section was changed somewhere else.": "De code van een sectie ‘HTML-code’ is ergens anders gewijzigd.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "Je laatste wijzigingen staan hier nog, niet opgeslagen. Welke versie wil je?",
+  "Open that section to choose which one to keep.": "Open die sectie om te kiezen welke je houdt.",
+  "Show the newer version": "De nieuwere versie tonen",
+  "This is the newer version. Undo brings yours back.": "Dit is de nieuwere versie. Met ongedaan maken komt die van jou terug.",
+  "Your version is saved.": "Jouw versie is opgeslagen.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "De nieuwere versie kon niet worden geladen. Je wijzigingen staan hier nog. Probeer het opnieuw.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "Deze site is ergens anders gewijzigd, dus er is niets gepubliceerd. Sluit dit venster, kies welke versie je houdt en publiceer dan."
 }

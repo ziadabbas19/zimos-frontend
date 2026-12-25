@@ -13032,5 +13032,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "Twój sklep przejmie nagłówek, stopkę i kolory tego szablonu. Możesz je zmienić w edytorze.",
   "Before {name}": "Przed {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Twój działający sklep od razu wróci do nagłówka i stopki Zimos, zanim opublikujesz nowe strony.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Twój działający sklep od razu wróci do nagłówka i stopki Zimos, zanim opublikujesz nowe strony. Obecny sklep zostanie najpierw zapisany wśród Twoich kopii."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Twój działający sklep od razu wróci do nagłówka i stopki Zimos, zanim opublikujesz nowe strony. Obecny sklep zostanie najpierw zapisany wśród Twoich kopii.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "Ten kod zmieniono w innym miejscu. Twój nadal tu jest, niezapisany.",
+  "Show the newer one": "Pokaż nowszy",
+  "Keep mine": "Zachowaj mój",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "Tę stronę zmieniono w innym miejscu: w innej karcie, na innym urządzeniu lub przez asystenta.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "Wygląd sklepu zmieniono w innym miejscu: w innej karcie, na innym urządzeniu lub przez asystenta.",
+  "The code of an “HTML code” section was changed somewhere else.": "Kod sekcji „Kod HTML” zmieniono w innym miejscu.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "Twoje ostatnie zmiany nadal tu są, niezapisane. Którą wersję chcesz?",
+  "Open that section to choose which one to keep.": "Otwórz tę sekcję, aby wybrać, który kod zachować.",
+  "Show the newer version": "Pokaż nowszą wersję",
+  "This is the newer version. Undo brings yours back.": "To jest nowsza wersja. Cofnij przywróci Twoją.",
+  "Your version is saved.": "Twoja wersja jest zapisana.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "Nie udało się wczytać nowszej wersji. Twoje zmiany nadal tu są. Spróbuj ponownie.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "Tę witrynę zmieniono w innym miejscu, więc nic nie opublikowano. Zamknij to okno, wybierz wersję do zachowania, a potem opublikuj."
 }

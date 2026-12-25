@@ -19,6 +19,26 @@ export function lookDraftOf(look: StoreLook, live: StoreLook): WebsiteLookDraft 
   return { look: partOf(look), base: partOf(live) };
 }
 
+/**
+ * What puts the look live over the store as it is at that moment, `current`.
+ * Only what differs from `base`, the live look the editor knew, is the
+ * merchant's: the rest stays as it is by now, or a look published from
+ * another tab would be put back by one that never touched it.
+ */
+export function ownLookPatch(current: Record<string, unknown>, look: StoreLook, base: StoreLook): ReturnType<typeof lookToWorkspacePatch> {
+  const patch = lookToWorkspacePatch(current, look);
+  const mine = partOf(look);
+  const known = partOf(base);
+  const themeSettings: Record<string, unknown> = { ...patch.themeSettings };
+  for (const key of LOOK_KEYS) {
+    if (!same(mine.themeSettings[key], known.themeSettings[key])) continue;
+    if (current[key] === undefined) delete themeSettings[key];
+    else themeSettings[key] = current[key];
+  }
+  const { logoUrl, ...rest } = { ...patch, themeSettings };
+  return (same(mine.logoUrl, known.logoUrl) ? rest : { ...rest, logoUrl }) as ReturnType<typeof lookToWorkspacePatch>;
+}
+
 /** Every key of `themeSettings` the look writes (Backend siteCopies.js LOOK_KEYS). */
 const LOOK_KEYS = [
   "storeTheme", "primaryColor", "primaryColorSource", "primaryColorDark", "secondaryColor", "fontFamily", "cornerRadius",

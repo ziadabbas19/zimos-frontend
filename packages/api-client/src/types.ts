@@ -448,6 +448,8 @@ export interface Website {
   publishedRevisionId: string | null;
   /** The store look still being edited; null when nothing waits, absent from the list and from an API without it. */
   lookDraft?: WebsiteLookDraft | null;
+  /** Which look draft this is, as a page's `draftVersion`. */
+  lookDraftVersion?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -600,6 +602,8 @@ export interface WebsitePage {
   title: string;
   pageType: "home" | "product" | "collection" | "static" | "blog_post" | "cart" | "custom";
   draftData: PageTree | null;
+  /** Which draft this is; a save sends back the one it was made over. Absent from an API that does not check. */
+  draftVersion?: string;
   publishedData: PageTree | null;
   seo: Record<string, unknown>;
   createdAt: string;
@@ -668,6 +672,8 @@ export interface UpdateWebsitePagePayload {
   title?: string;
   pageType?: WebsitePage["pageType"];
   draftData?: PageTree;
+  /** The version `draftData` was made over: 409 PAGE_CHANGED when a newer one is stored. */
+  draftVersion?: string;
   seo?: Record<string, unknown>;
   showInHeader?: boolean;
   showInFooter?: boolean;

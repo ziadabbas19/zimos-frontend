@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "스토어에 이 템플릿의 헤더, 푸터, 색상이 적용됩니다. 편집기에서 변경할 수 있습니다.",
   "Before {name}": "{name} 이전",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "새 페이지를 게시하기 전이라도, 운영 중인 스토어의 헤더와 푸터가 바로 Zimos 기본으로 돌아갑니다.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "새 페이지를 게시하기 전이라도, 운영 중인 스토어의 헤더와 푸터가 바로 Zimos 기본으로 돌아갑니다. 현재 스토어는 먼저 사본으로 저장됩니다."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "새 페이지를 게시하기 전이라도, 운영 중인 스토어의 헤더와 푸터가 바로 Zimos 기본으로 돌아갑니다. 현재 스토어는 먼저 사본으로 저장됩니다.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "이 코드가 다른 곳에서 변경되었습니다. 내 코드는 여기 있으며 아직 저장되지 않았습니다.",
+  "Show the newer one": "최신 코드 보기",
+  "Keep mine": "내 것 유지",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "이 페이지가 다른 곳에서 변경되었습니다: 다른 탭, 다른 기기 또는 어시스턴트.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "스토어 디자인이 다른 곳에서 변경되었습니다: 다른 탭, 다른 기기 또는 어시스턴트.",
+  "The code of an “HTML code” section was changed somewhere else.": "‘HTML 코드’ 섹션의 코드가 다른 곳에서 변경되었습니다.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "마지막 변경 사항은 여기 있으며 아직 저장되지 않았습니다. 어떤 버전을 사용할까요?",
+  "Open that section to choose which one to keep.": "해당 섹션을 열어 유지할 코드를 선택하세요.",
+  "Show the newer version": "최신 버전 보기",
+  "This is the newer version. Undo brings yours back.": "최신 버전입니다. 실행 취소하면 내 버전으로 돌아갑니다.",
+  "Your version is saved.": "내 버전이 저장되었습니다.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "최신 버전을 불러오지 못했습니다. 변경 사항은 여기 그대로 있습니다. 다시 시도하세요.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "이 사이트가 다른 곳에서 변경되어 아무것도 게시되지 않았습니다. 이 창을 닫고 유지할 버전을 선택한 다음 게시하세요."
 }

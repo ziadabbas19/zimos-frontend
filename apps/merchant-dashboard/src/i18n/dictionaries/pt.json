@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "Sua loja recebe o cabeçalho, o rodapé e as cores deste modelo. Você pode alterá-los no editor.",
   "Before {name}": "Antes de {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Sua loja publicada volta na hora ao cabeçalho e ao rodapé próprios do Zimos, antes de você publicar as novas páginas.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Sua loja publicada volta na hora ao cabeçalho e ao rodapé próprios do Zimos, antes de você publicar as novas páginas. A loja como está agora é salva antes com suas cópias."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Sua loja publicada volta na hora ao cabeçalho e ao rodapé próprios do Zimos, antes de você publicar as novas páginas. A loja como está agora é salva antes com suas cópias.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "Este código foi alterado noutro lugar. O seu continua aqui, por guardar.",
+  "Show the newer one": "Mostrar o mais recente",
+  "Keep mine": "Manter o meu",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "Esta página foi alterada noutro lugar: outro separador, outro dispositivo ou um assistente.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "O aspeto da loja foi alterado noutro lugar: outro separador, outro dispositivo ou um assistente.",
+  "The code of an “HTML code” section was changed somewhere else.": "O código de uma secção «Código HTML» foi alterado noutro lugar.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "As suas últimas alterações continuam aqui, por guardar. Que versão quer?",
+  "Open that section to choose which one to keep.": "Abra essa secção para escolher qual manter.",
+  "Show the newer version": "Mostrar a versão mais recente",
+  "This is the newer version. Undo brings yours back.": "Esta é a versão mais recente. Desfazer traz a sua de volta.",
+  "Your version is saved.": "A sua versão está guardada.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "Não foi possível carregar a versão mais recente. As suas alterações continuam aqui. Tente novamente.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "Este site foi alterado noutro lugar, por isso nada foi publicado. Feche esta janela, escolha a versão a manter e depois publique."
 }
