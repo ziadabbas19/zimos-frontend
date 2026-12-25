@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@store-builder/ui";
 import { IconEye } from "@/components/icons";
@@ -6,23 +6,11 @@ import { SettingsLayout, SettingsPane, type SettingsSectionDef } from "@/compone
 import { Sheet } from "@/components/Sheet";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { lazyWindow, useWarmWindow } from "@/lib/lazyWindow";
+import { PageLoader } from "@/components/DataState";
 import { UnsavedGuardProvider, useUnsavedGuard } from "@/lib/useUnsavedGuard";
-import { CatalogSettingsSection } from "@/pages/settings/CatalogSettingsSection";
-import { OrderBumpSettingsSection } from "@/pages/settings/OrderBumpSettingsSection";
 import { StoreLivePreview } from "./StoreLivePreview";
-import { CheckoutFormTab } from "./CheckoutFormTab";
-import { ThankYouTab } from "./ThankYouTab";
-import { CartTab } from "./CartTab";
-import { StoreInfoTab } from "./StoreInfoTab";
-import { PoliciesTab } from "./PoliciesTab";
-import { PagesTab } from "./PagesTab";
 import { GeneralTab } from "./GeneralTab";
-import { SeoTab } from "./SeoTab";
-import { DomainsTab } from "./DomainsTab";
-import { LanguagesTab } from "./LanguagesTab";
-import { GiftOptionsTab } from "./GiftOptionsTab";
-import { RedirectsTab } from "./redirects/RedirectsTab";
-import { CustomerAccountsTab } from "./CustomerAccountsTab";
 import {
   STORE_SETTINGS_DESCRIPTIONS,
   STORE_SETTINGS_SECTIONS,
@@ -31,6 +19,24 @@ import {
   storeSettingsPath,
   type StoreSettingsTab,
 } from "./storeSettingsSections";
+
+// Every section but the first is a file of its own, fetched when it is opened or once the page is up and
+// the browser idle: the page opens with the one section on screen, not with all of them.
+const CatalogSettingsSection = lazyWindow(() => import("@/pages/settings/CatalogSettingsSection").then((m) => m.CatalogSettingsSection));
+const OrderBumpSettingsSection = lazyWindow(() => import("@/pages/settings/OrderBumpSettingsSection").then((m) => m.OrderBumpSettingsSection));
+const CheckoutFormTab = lazyWindow(() => import("./CheckoutFormTab").then((m) => m.CheckoutFormTab));
+const ThankYouTab = lazyWindow(() => import("./ThankYouTab").then((m) => m.ThankYouTab));
+const CartTab = lazyWindow(() => import("./CartTab").then((m) => m.CartTab));
+const StoreInfoTab = lazyWindow(() => import("./StoreInfoTab").then((m) => m.StoreInfoTab));
+const PoliciesTab = lazyWindow(() => import("./PoliciesTab").then((m) => m.PoliciesTab));
+const PagesTab = lazyWindow(() => import("./PagesTab").then((m) => m.PagesTab));
+const SeoTab = lazyWindow(() => import("./SeoTab").then((m) => m.SeoTab));
+const DomainsTab = lazyWindow(() => import("./DomainsTab").then((m) => m.DomainsTab));
+const LanguagesTab = lazyWindow(() => import("./LanguagesTab").then((m) => m.LanguagesTab));
+const GiftOptionsTab = lazyWindow(() => import("./GiftOptionsTab").then((m) => m.GiftOptionsTab));
+const RedirectsTab = lazyWindow(() => import("./redirects/RedirectsTab").then((m) => m.RedirectsTab));
+const CustomerAccountsTab = lazyWindow(() => import("./CustomerAccountsTab").then((m) => m.CustomerAccountsTab));
+const LATER = [CatalogSettingsSection, OrderBumpSettingsSection, CheckoutFormTab, ThankYouTab, CartTab, StoreInfoTab, PoliciesTab, PagesTab, SeoTab, DomainsTab, LanguagesTab, GiftOptionsTab, RedirectsTab, CustomerAccountsTab];
 
 /**
  * Store settings the shopper sees, laid out like System Settings: a searchable
@@ -100,6 +106,7 @@ function StoreDesignBody() {
   // The section was opened from the phone list in this visit: its back row can step back in history.
   const pushedFromList = useRef(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  useWarmWindow(...LATER);
 
   // SettingsLayout has already asked `canLeave` when it calls this.
   function select(id: string | null) {
@@ -194,26 +201,28 @@ function StoreDesignBody() {
             </Button>
           }
         >
-          {/* Keyed by workspace so a store switch never shows the previous store's draft. */}
-          {shown === "general" && <GeneralTab key={workspaceId} />}
-          {shown === "store-info" && <StoreInfoTab key={workspaceId} />}
-          {shown === "policies" && <PoliciesTab key={workspaceId} />}
-          {shown === "product-listing" && <CatalogSettingsSection key={workspaceId} />}
-          {shown === "checkout-form" && (
-            <Fragment key={workspaceId}>
-              <CheckoutFormTab />
-              <OrderBumpSettingsSection />
-            </Fragment>
-          )}
-          {shown === "cart" && <CartTab key={workspaceId} />}
-          {shown === "gift-options" && <GiftOptionsTab key={workspaceId} />}
-          {shown === "thank-you" && <ThankYouTab key={workspaceId} />}
-          {shown === "pages" && <PagesTab key={workspaceId} />}
-          {shown === "seo" && <SeoTab key={workspaceId} />}
-          {shown === "redirects" && <RedirectsTab key={workspaceId} />}
-          {shown === "languages" && <LanguagesTab key={workspaceId} />}
-          {shown === "domains" && <DomainsTab key={workspaceId} />}
-          {shown === "customer-accounts" && <CustomerAccountsTab key={workspaceId} />}
+          <Suspense fallback={<PageLoader />}>
+            {/* Keyed by workspace so a store switch never shows the previous store's draft. */}
+            {shown === "general" && <GeneralTab key={workspaceId} />}
+            {shown === "store-info" && <StoreInfoTab key={workspaceId} />}
+            {shown === "policies" && <PoliciesTab key={workspaceId} />}
+            {shown === "product-listing" && <CatalogSettingsSection key={workspaceId} />}
+            {shown === "checkout-form" && (
+              <Fragment key={workspaceId}>
+                <CheckoutFormTab />
+                <OrderBumpSettingsSection />
+              </Fragment>
+            )}
+            {shown === "cart" && <CartTab key={workspaceId} />}
+            {shown === "gift-options" && <GiftOptionsTab key={workspaceId} />}
+            {shown === "thank-you" && <ThankYouTab key={workspaceId} />}
+            {shown === "pages" && <PagesTab key={workspaceId} />}
+            {shown === "seo" && <SeoTab key={workspaceId} />}
+            {shown === "redirects" && <RedirectsTab key={workspaceId} />}
+            {shown === "languages" && <LanguagesTab key={workspaceId} />}
+            {shown === "domains" && <DomainsTab key={workspaceId} />}
+            {shown === "customer-accounts" && <CustomerAccountsTab key={workspaceId} />}
+          </Suspense>
         </SettingsPane>
       </SettingsLayout>
 

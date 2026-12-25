@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
 import { IconDelete, IconImage, type IconComponent } from "@/components/icons";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -28,32 +28,36 @@ import {
 import { SettingsLayout, SettingsPane, type SettingsSectionDef, type SettingsTone } from "@/components/settings";
 import { UnsavedGuardProvider, useReportDirty, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { storeHost } from "@/lib/storeAddress";
-import { DataState } from "@/components/DataState";
+import { DataState, PageLoader } from "@/components/DataState";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TextField, Field } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
-import { WhatsappSection } from "./WhatsappSection";
-import { AppearanceSection } from "./AppearanceSection";
-import { AccountSettingsSection } from "./AccountSettingsSection";
-import { DevelopersSection } from "./DevelopersSection";
-import { NotificationPreferencesSection } from "./NotificationPreferencesSection";
-import { PushDeviceSection } from "./PushDeviceSection";
-import { OrderEmailsSection } from "./OrderEmailsSection";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { roleName } from "@/lib/roleName";
 import { HelpMark } from "@/components/HelpMark";
-import { WhatsAppMessageSection } from "./WhatsAppMessageSection";
 import { FontsSection } from "./FontsSection";
-import { AccountSection } from "./AccountSection";
-import { SecuritySection } from "./SecuritySection";
 import { STORE_REPORTS_ENABLED } from "@/lib/features";
-import { SummaryReportsSection } from "./SummaryReportsSection";
-import { HolidayModeSection } from "./HolidayModeSection";
 import { JOINED_SECTIONS, MOVED_SECTIONS, SETTINGS_SECTIONS, SETTINGS_SECTION_STRINGS, isSettingsSectionShown, type SettingsSectionId } from "./settingsSections";
 import { TABLE_HEAD } from "@/components/tableHead";
+import { lazyWindow, useWarmWindow } from "@/lib/lazyWindow";
+
+// Every section but the first and the team is a file of its own, fetched when it is opened or once the
+// page is up and the browser idle: settings opens with the one section on screen, not with all of them.
+const WhatsappSection = lazyWindow(() => import("./WhatsappSection").then((m) => m.WhatsappSection));
+const AppearanceSection = lazyWindow(() => import("./AppearanceSection").then((m) => m.AppearanceSection));
+const AccountSettingsSection = lazyWindow(() => import("./AccountSettingsSection").then((m) => m.AccountSettingsSection));
+const DevelopersSection = lazyWindow(() => import("./DevelopersSection").then((m) => m.DevelopersSection));
+const NotificationPreferencesSection = lazyWindow(() => import("./NotificationPreferencesSection").then((m) => m.NotificationPreferencesSection));
+const PushDeviceSection = lazyWindow(() => import("./PushDeviceSection").then((m) => m.PushDeviceSection));
+const OrderEmailsSection = lazyWindow(() => import("./OrderEmailsSection").then((m) => m.OrderEmailsSection));
+const WhatsAppMessageSection = lazyWindow(() => import("./WhatsAppMessageSection").then((m) => m.WhatsAppMessageSection));
+const AccountSection = lazyWindow(() => import("./AccountSection").then((m) => m.AccountSection));
+const SecuritySection = lazyWindow(() => import("./SecuritySection").then((m) => m.SecuritySection));
+const SummaryReportsSection = lazyWindow(() => import("./SummaryReportsSection").then((m) => m.SummaryReportsSection));
+const HolidayModeSection = lazyWindow(() => import("./HolidayModeSection").then((m) => m.HolidayModeSection));
 
 const STRINGS = {
   en: {
@@ -207,6 +211,7 @@ function SettingsScreen() {
   const workspaceId = useWorkspaceId();
   const { confirmLeave } = useUnsavedGuard();
   const { current, select } = useSettingsUrl();
+  useWarmWindow(WhatsappSection, AppearanceSection, AccountSettingsSection, DevelopersSection, NotificationPreferencesSection, PushDeviceSection, OrderEmailsSection, WhatsAppMessageSection, AccountSection, SecuritySection, HolidayModeSection, ...(STORE_REPORTS_ENABLED ? [SummaryReportsSection] : []));
 
   // A section whose switch is off is not listed (and not drawn).
   const hidden = useMemo(() => new Set<SectionId>(SECTIONS.filter((section) => !isSettingsSectionShown(section)).map((section) => section.id)), []);
@@ -289,7 +294,9 @@ function StoreCard({ t }: { t: T }) {
 function SectionFrame({ id, title, description, icon, tone }: { id: SectionId; title: string; description: string; icon: IconComponent; tone: SettingsTone }) {
   return (
     <SettingsPane title={title} description={description} icon={icon} tone={tone}>
-      <SectionBody id={id} />
+      <Suspense fallback={<PageLoader />}>
+        <SectionBody id={id} />
+      </Suspense>
     </SettingsPane>
   );
 }
