@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { orderListExtrasOf, ordersMeta, type Order, type OrderListExtras, type OrderMeta } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useT, type Messages } from "@/i18n/LocaleContext";
 import { formatMoney } from "@/lib/format";
 import { providerName } from "@/lib/providers";
 import { toWhatsAppNumber } from "@/lib/whatsapp";
