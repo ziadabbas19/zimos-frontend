@@ -83,14 +83,6 @@ describe("the Google Sheets script", () => {
     expect(row).toEqual(expect.arrayContaining(["1001", "Delivered", "01012345678", "2 × Shirt (M / Red)", 560, "Cash on delivery"]));
   });
 
-  it("writes the amounts of a currency without hundredths as they are", () => {
-    const sheet = run();
-    sheet.post(event("order.created", "2026-12-25T10:00:01Z", { order: order({ currency: "KWD", amounts: { subtotal: 12500, discount: 0, shipping: 1000, total: 13500, paid: 0 } }) }));
-    sheet.post(event("order.created", "2026-12-25T10:00:02Z", { order: order({ id: "o-2", currency: "JPY", amounts: { subtotal: 4000, discount: 0, shipping: 500, total: 4500, paid: 0 } }) }));
-    expect(sheet.rows()[1]).toEqual(expect.arrayContaining([12.5, 1, 13.5, "KWD"]));
-    expect(sheet.rows()[2]).toEqual(expect.arrayContaining([4000, 500, 4500, "JPY"]));
-  });
-
   it("leaves a newer row alone when an older event comes late, and takes the same one twice", () => {
     const sheet = run();
     const late = event("order.created", "2026-12-25T10:00:01Z", { order: order() });

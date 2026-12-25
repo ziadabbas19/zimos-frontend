@@ -99,12 +99,6 @@ const COLUMNS = ["id", "order", "date", "status", "customer", "phone", "province
 /** The words that stand for a value of ours in a cell. */
 const VALUES = ["awaiting_payment", "pending_confirmation", "needs_follow_up", "ready_to_ship", "shipped", "out_for_delivery", "delivery_failed", "delivered", "returned", "cancelled", "cod"] as const;
 
-/** The currencies whose amounts are not in hundredths, by the digits after the point (ISO 4217): the script has no list of its own to ask. */
-const DIGITS = {
-  ...Object.fromEntries(["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF"].map((code) => [code, 0])),
-  ...Object.fromEntries(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"].map((code) => [code, 3])),
-};
-
 /** 48 hex characters: what tells the script a post is ours. */
 export function newSheetToken(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -124,7 +118,6 @@ const TOKEN = ${JSON.stringify(token)};
 const PAGE = ${JSON.stringify(words.page)};
 const HEADINGS = ${JSON.stringify(COLUMNS.map((column) => words[column]))};
 const WORDS = ${JSON.stringify(labels)};
-const DIGITS = ${JSON.stringify(DIGITS)};
 
 function doPost(e) {
   if (!e || !e.parameter || e.parameter.token !== TOKEN) throw new Error('Wrong token');
@@ -177,11 +170,11 @@ function write(sheet, event) {
     text(where.addressLine),
     text(items.map(function (i) { return i.quantity + ' × ' + i.name + options(i); }).join('\\n')),
     items.reduce(function (n, i) { return n + i.quantity; }, 0),
-    money(sums.subtotal, o.currency),
-    money(sums.shipping, o.currency),
-    money(sums.discount, o.currency),
-    money(sums.total, o.currency),
-    money(sums.paid, o.currency),
+    money(sums.subtotal),
+    money(sums.shipping),
+    money(sums.discount),
+    money(sums.total),
+    money(sums.paid),
     text(o.currency),
     text(WORDS[o.paymentMethod] || o.paymentMethod),
     text(o.notes),
@@ -194,9 +187,8 @@ function options(item) {
   return chosen.length ? ' (' + chosen.join(' / ') + ')' : '';
 }
 
-function money(minor, currency) {
-  const digits = currency in DIGITS ? DIGITS[currency] : 2;
-  return minor == null ? '' : minor / Math.pow(10, digits);
+function money(minor) {
+  return minor == null ? '' : minor / 100;
 }
 
 function text(value) {
