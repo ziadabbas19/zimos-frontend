@@ -164,6 +164,7 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
             }
           />
           <div className="min-w-0">
+            {e.label && <div className="text-xs font-medium break-words text-ink">{e.label}</div>}
             <code dir="ltr" className="font-mono text-xs text-ink-soft">
               {e.pixelId}
             </code>

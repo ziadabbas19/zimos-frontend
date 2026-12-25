@@ -119,6 +119,16 @@ export async function trackingPixelsCreate(
   return pixel;
 }
 
+/** Several at once, one per ad account: all are added or none, and a 422 names the wrong one ("pixels.1.pixelId"). At most 50. */
+export async function trackingPixelsCreateMany(
+  client: ApiClient,
+  workspaceId: string,
+  pixels: TrackingPixelCreatePayload[]
+): Promise<TrackingPixelDto[]> {
+  const res = await client.request<{ pixels: TrackingPixelDto[] }>(`${base(workspaceId)}/bulk`, { method: "POST", body: { pixels } });
+  return res.pixels;
+}
+
 export async function trackingPixelsUpdate(
   client: ApiClient,
   workspaceId: string,
@@ -147,6 +157,8 @@ export interface TrackingPixelEventDto {
   trackingPixelId: string | null;
   platform: TrackingPixelPlatform;
   pixelId: string;
+  /** The pixel's name now. Missing from an older API. */
+  label?: string | null;
   /** purchase, view_content, add_to_cart, begin_checkout, add_payment_info, lead, page_view (tests). */
   eventName: string;
   eventId: string | null;
