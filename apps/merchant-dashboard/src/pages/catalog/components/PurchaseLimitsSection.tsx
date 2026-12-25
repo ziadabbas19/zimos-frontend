@@ -11,7 +11,7 @@ import {
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
-import { isPermissionError } from "@/lib/errors";
+import { isFeatureOff, isPermissionError } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { numberField, parseWholeNumber } from "@/lib/wholeNumber";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -90,6 +90,7 @@ export function PurchaseLimitsSection({ productId }: { productId: string }) {
   const errorMessage = useErrorMessage();
   const data = useAsync(() => purchaseLimitsGet(apiClient, workspaceId, productId), [workspaceId, productId]);
 
+  if (isFeatureOff(data.error)) return null;
   return (
     <ProductPageCard title={t.title} description={t.description}>
       {data.loading && !data.data ? (

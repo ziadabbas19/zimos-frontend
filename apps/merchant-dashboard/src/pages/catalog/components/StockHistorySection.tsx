@@ -7,7 +7,7 @@ import { TABLE_HEAD } from "@/components/tableHead";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { isPermissionError } from "@/lib/errors";
+import { isFeatureOff, isPermissionError } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatDateTime, formatOptions } from "@/lib/format";
 import { formatCount } from "@/lib/analytics";
@@ -112,6 +112,7 @@ export function StockHistorySection({ productId, stockKey }: { productId: string
     }
   };
 
+  if (isFeatureOff(first.error)) return null;
   return (
     <ProductPageCard title={t.title} description={t.description} icon={IconClock}>
       {first.loading && !first.data ? (

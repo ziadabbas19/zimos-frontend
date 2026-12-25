@@ -203,7 +203,7 @@ export const TRACKING_PROVIDERS_ENABLED = import.meta.env.VITE_TRACKING_PROVIDER
 /** The X, Reddit, Microsoft and Pinterest pixels, and the GTM container. */
 export const AD_PIXELS_ENABLED = import.meta.env.VITE_AD_PIXELS_ENABLED === "true";
 
-/** Store reports, scheduled reports, and customer segments (RFM). */
+/** Store reports, scheduled reports, and customer segments (RFM): the backend's store_reports, scheduled_reports and rfm, all three on. */
 export const STORE_REPORTS_ENABLED = import.meta.env.VITE_STORE_REPORTS_ENABLED === "true";
 
 /**

@@ -56,6 +56,11 @@ export function getFieldErrors(err: unknown): Record<string, string> {
   return out;
 }
 
+/** The server has this feature switched off: a part of a page that is only that feature draws nothing. */
+export function isFeatureOff(err: unknown): boolean {
+  return err instanceof ApiError && err.code === "FEATURE_UNAVAILABLE";
+}
+
 export function isPermissionError(err: unknown): boolean {
   return err instanceof ApiError && err.status === 403;
 }

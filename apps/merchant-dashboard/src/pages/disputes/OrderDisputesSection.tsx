@@ -5,6 +5,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { isFeatureOff } from "@/lib/errors";
 import { hasPermission } from "@/lib/permissions";
 import { formatDate, formatMoney } from "@/lib/format";
 import { providerName } from "@/lib/providers";
@@ -38,7 +39,7 @@ export function OrderDisputesSection({ order, onChanged }: { order: Order; onCha
   const [editing, setEditing] = useState<PaymentDispute | null>(null);
 
   const rows = disputes.data?.disputes ?? [];
-  if (!ONLINE.has(order.paymentMethod) && rows.length === 0) return null;
+  if (isFeatureOff(disputes.error) || (!ONLINE.has(order.paymentMethod) && rows.length === 0)) return null;
 
   // A new one goes on top, a saved one stays where it was.
   const replace = (saved: PaymentDispute) =>
