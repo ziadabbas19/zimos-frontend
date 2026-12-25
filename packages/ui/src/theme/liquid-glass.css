@@ -105,11 +105,12 @@
      brand is left to the main action, so there is one of it on a screen. */
   --lg-on-fill: color-mix(in srgb, var(--color-primary) 10%, var(--color-paper-raised));
   --lg-on-ink: color-mix(in srgb, var(--color-primary) 86%, black);
-  /* The main action, and where you are: from the brand's deep shade to the brand itself.
-     Both ends hold white text above 5:1. "Where you are" is the same in the dark looks. */
+  /* The main action, and where you are: the brand's deep shade, one flat colour (an image
+     only because it is drawn over other layers). It holds white text above 7:1. "Where you
+     are" is the same in the dark looks. */
   --lg-brand-solid: var(--brand);
   --lg-on-brand: #fff;
-  --lg-here: linear-gradient(135deg, var(--lg-tint), var(--brand));
+  --lg-here: linear-gradient(var(--lg-tint), var(--lg-tint));
   --lg-here-glow: 0 10px 22px -12px color-mix(in srgb, var(--lg-tint) 70%, transparent);
   --lg-brand-grad: var(--lg-here);
   --lg-brand-glow: var(--lg-here-glow);
@@ -158,7 +159,7 @@
     --lg-on-ink: color-mix(in srgb, var(--color-primary) 78%, white);
     --lg-brand-solid: var(--color-primary);
     --lg-on-brand: var(--color-paper);
-    --lg-brand-grad: linear-gradient(135deg, var(--color-primary) 0%, color-mix(in srgb, var(--color-primary) 84%, var(--brand)) 100%);
+    --lg-brand-grad: linear-gradient(var(--color-primary), var(--color-primary));
     --lg-brand-glow: 0 10px 22px -12px color-mix(in srgb, var(--color-primary) 60%, transparent);
     /* The ground follows the tone of the Dark look once one is chosen (looks.css). */
     --lg-bg-base: var(--lg-tone-base, #070a16);
@@ -173,9 +174,6 @@
     --lg-pick-pink: color-mix(in srgb, var(--zimos-glow-right) 36%, black);
     --lg-panel: color-mix(in srgb, var(--color-paper-raised) 58%, transparent);
     --lg-nav: color-mix(in srgb, var(--color-paper-raised) 60%, transparent);
-
-    --lg-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.22) 0%, rgb(255 255 255 / 0) 52%);
-    --lg-gloss-rim: inset 0 1px 0 0 rgb(255 255 255 / 0.42), inset 0 -1px 0 0 rgb(0 0 0 / 0.14);
   }
 
   /* ---------------------------------------------------------------- *
