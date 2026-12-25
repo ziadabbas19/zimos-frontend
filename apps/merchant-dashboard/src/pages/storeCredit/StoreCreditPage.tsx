@@ -222,7 +222,7 @@ export function StoreCreditPage() {
         }
       >
         {data && (
-          <div className="max-w-6xl space-y-4">
+          <div className="space-y-4">
             <ReportKpiStrip sparkline={false}>
               <KpiCard label={t.statOutstanding} value={formatMoney(data.outstanding, currency)} icon={<IconCoins aria-hidden />} tone="green" />
               <KpiCard

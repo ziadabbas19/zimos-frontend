@@ -323,7 +323,7 @@ function CourseEditor({ courseId, onBack }: { courseId: string; onBack: () => vo
   const course = detail.data;
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-6xl">
       <div className="mb-2">
         <button type="button" onClick={onBack} className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-ink-soft transition-colors hover:text-primary pointer-coarse:min-h-11">
           <IconArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />

@@ -198,7 +198,7 @@ export function FontsSection() {
           </div>
         </figure>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 @2xl:grid-cols-2 @4xl:grid-cols-3">
           <fieldset className="space-y-2" disabled={!editable || saving}>
             <legend className="text-sm font-semibold text-ink">{t.header}</legend>
             <FontPairField

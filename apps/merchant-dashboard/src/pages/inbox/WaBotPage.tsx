@@ -259,7 +259,7 @@ function WaBotSettings() {
 
   return (
     // While a change is unsaved, the way back to the inbox asks before it is lost.
-    <LeaveGuard className="max-w-3xl">
+    <LeaveGuard className="@container max-w-6xl">
       <PageHeader title={t.title} description={phone ? undefined : t.lead} back={{ to: "/inbox", label: t.back }} />
       <DataState loading={state.loading && !draft} error={draft ? null : state.error} onRetry={() => void state.refresh()} skeleton={<BotSkeleton />}>
         {draft && (
@@ -271,202 +271,205 @@ function WaBotSettings() {
               </Alert>
             )}
 
-            <form onSubmit={save} noValidate className="flex flex-col gap-[var(--bento-gap)]">
-              <fieldset disabled={locked} className="m-0 flex min-w-0 flex-col gap-[var(--bento-gap)] border-0 p-0">
-                <SettingsGroup>
-                  <SettingsSwitch
-                    checked={draft.enabled}
-                    onChange={(enabled) => set({ enabled })}
-                    label={t.enabled}
-                    hint={draft.enabled ? t.enabledOn : t.enabledOff}
-                    disabled={locked}
-                  />
-                  {canManage && (
+            {/* The bot is tried beside its settings where there is room. */}
+            <div className="grid gap-[var(--bento-gap)] @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @4xl:items-start">
+              <form onSubmit={save} noValidate className="flex flex-col gap-[var(--bento-gap)]">
+                <fieldset disabled={locked} className="m-0 flex min-w-0 flex-col gap-[var(--bento-gap)] border-0 p-0">
+                  <SettingsGroup>
+                    <SettingsSwitch
+                      checked={draft.enabled}
+                      onChange={(enabled) => set({ enabled })}
+                      label={t.enabled}
+                      hint={draft.enabled ? t.enabledOn : t.enabledOff}
+                      disabled={locked}
+                    />
+                    {canManage && (
+                      <SettingsRow
+                        label={t.usage}
+                        control={
+                          <span className="text-sm font-medium text-ink tabular-nums">
+                            {usage?.limit != null
+                              ? fmt(t.usageOf, { used: usage.repliesThisMonth, limit: usage.limit })
+                              : fmt(t.unlimited, { used: usage?.repliesThisMonth ?? 0 })}
+                          </span>
+                        }
+                      />
+                    )}
+                  </SettingsGroup>
+
+                  <SettingsGroup title={t.hoursGroup} footer={draft.alwaysOn ? undefined : fmt(t.timezone, { tz: state.data?.timezone ?? "UTC" })}>
                     <SettingsRow
-                      label={t.usage}
+                      label={t.hours}
+                      stacked
                       control={
-                        <span className="text-sm font-medium text-ink tabular-nums">
-                          {usage?.limit != null
-                            ? fmt(t.usageOf, { used: usage.repliesThisMonth, limit: usage.limit })
-                            : fmt(t.unlimited, { used: usage?.repliesThisMonth ?? 0 })}
-                        </span>
+                        <Segmented
+                          className="w-full"
+                          value={draft.alwaysOn ? "always" : "scheduled"}
+                          onChange={(value) => set({ alwaysOn: value === "always" })}
+                          label={t.hours}
+                          options={[
+                            { value: "always", label: t.always },
+                            { value: "scheduled", label: t.scheduled },
+                          ]}
+                        />
                       }
                     />
+                    {!draft.alwaysOn && (
+                      <>
+                        <SettingsRow
+                          label={t.from}
+                          htmlFor={`${ids}-from`}
+                          error={fieldErrors.from}
+                          control={
+                            <Input
+                              id={`${ids}-from`}
+                              type="time"
+                              dir="ltr"
+                              value={draft.from}
+                              aria-invalid={fieldErrors.from ? true : undefined}
+                              onChange={(e) => set({ from: e.target.value })}
+                              className="h-11 tabular-nums sm:w-36"
+                            />
+                          }
+                        />
+                        <SettingsRow
+                          label={t.to}
+                          htmlFor={`${ids}-to`}
+                          error={fieldErrors.to}
+                          control={
+                            <Input
+                              id={`${ids}-to`}
+                              type="time"
+                              dir="ltr"
+                              value={draft.to}
+                              aria-invalid={fieldErrors.to ? true : undefined}
+                              onChange={(e) => set({ to: e.target.value })}
+                              className="h-11 tabular-nums sm:w-36"
+                            />
+                          }
+                        />
+                        <SettingsRow
+                          label={t.days}
+                          stacked
+                          error={fieldErrors.days}
+                          control={
+                            <div id={`${ids}-days`} tabIndex={-1} className="flex flex-wrap gap-2 outline-none">
+                              {DAYS.map((d) => {
+                                const on = draft.days.includes(d);
+                                return (
+                                  <button
+                                    key={d}
+                                    type="button"
+                                    aria-pressed={on}
+                                    onClick={() => set({ days: on ? draft.days.filter((x) => x !== d) : [...draft.days, d].sort() })}
+                                    className={`${DAY_CHIP} ${on ? "bg-primary text-primary-foreground" : "bg-paper-raised text-ink ring-1 ring-line hover:bg-paper-sunken"}`}
+                                  >
+                                    {t[`day${d}`]}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          }
+                        />
+                      </>
+                    )}
+                  </SettingsGroup>
+
+                  <SettingsGroup title={t.voiceGroup}>
+                    <SettingsRow
+                      label={t.dialect}
+                      htmlFor={`${ids}-dialect`}
+                      error={fieldErrors.dialect}
+                      control={
+                        <Select
+                          id={`${ids}-dialect`}
+                          value={draft.dialect}
+                          onChange={(e) => set({ dialect: e.target.value as WaBotDialect })}
+                          className="h-11 w-auto min-w-44 text-base md:text-sm"
+                        >
+                          {DIALECTS.map((d) => (
+                            <option key={d} value={d}>
+                              {t[d]}
+                            </option>
+                          ))}
+                        </Select>
+                      }
+                    />
+                    <SettingsRow
+                      label={t.extra}
+                      hint={t.extraHint}
+                      htmlFor={`${ids}-extraInfo`}
+                      stacked
+                      error={fieldErrors.extraInfo}
+                      control={
+                        <Textarea
+                          id={`${ids}-extraInfo`}
+                          rows={5}
+                          maxLength={2000}
+                          dir="auto"
+                          value={draft.extraInfo}
+                          aria-invalid={fieldErrors.extraInfo ? true : undefined}
+                          onChange={(e) => set({ extraInfo: e.target.value })}
+                          className="text-base md:text-sm"
+                        />
+                      }
+                    />
+                  </SettingsGroup>
+                </fieldset>
+
+                <SaveBar
+                  dirty={dirty}
+                  saving={busy}
+                  onDiscard={discard}
+                  saveLabel={t.save}
+                  savingLabel={t.saving}
+                  message={error ? <span className="text-danger">{error}</span> : undefined}
+                />
+              </form>
+
+              <SettingsGroup title={t.tryTitle} description={t.tryHint}>
+                <div className="space-y-3 p-4">
+                  <form onSubmit={ask} className="flex items-center gap-2">
+                    <Input
+                      aria-label={t.tryTitle}
+                      placeholder={t.tryPlaceholder}
+                      maxLength={1000}
+                      dir="auto"
+                      enterKeyHint="send"
+                      value={question}
+                      onChange={(e) => setQuestion(e.target.value)}
+                      className="h-11 min-w-0 flex-1"
+                    />
+                    <Button type="submit" aria-busy={asking || undefined} disabled={asking || !question.trim()} className="h-11 shrink-0 gap-1.5 rounded-full px-5">
+                      {asking && <ZLoader size="sm" aria-hidden />}
+                      {asking ? t.asking : t.ask}
+                    </Button>
+                  </form>
+                  {answer && (
+                    <div role="status" data-slot="chat-bubble" data-dir="out" className="w-fit max-w-full rounded-[1.25rem] rounded-es-md bg-primary-soft px-3.5 py-2.5 text-[15px] leading-6 text-ink sm:max-w-[80%]">
+                      <p className="mb-1 flex items-center gap-1.5 text-xs leading-4 font-medium text-ink-soft">
+                        <IconRobot className="size-3.5 shrink-0" aria-hidden />
+                        {answer.action === "handoff" ? t.handoff : t.botSays}
+                      </p>
+                      <p className="break-words whitespace-pre-wrap" dir="auto">
+                        {answer.text}
+                      </p>
+                    </div>
                   )}
-                </SettingsGroup>
+                </div>
+              </SettingsGroup>
 
-                <SettingsGroup title={t.hoursGroup} footer={draft.alwaysOn ? undefined : fmt(t.timezone, { tz: state.data?.timezone ?? "UTC" })}>
-                  <SettingsRow
-                    label={t.hours}
-                    stacked
-                    control={
-                      <Segmented
-                        className="w-full"
-                        value={draft.alwaysOn ? "always" : "scheduled"}
-                        onChange={(value) => set({ alwaysOn: value === "always" })}
-                        label={t.hours}
-                        options={[
-                          { value: "always", label: t.always },
-                          { value: "scheduled", label: t.scheduled },
-                        ]}
-                      />
-                    }
-                  />
-                  {!draft.alwaysOn && (
-                    <>
-                      <SettingsRow
-                        label={t.from}
-                        htmlFor={`${ids}-from`}
-                        error={fieldErrors.from}
-                        control={
-                          <Input
-                            id={`${ids}-from`}
-                            type="time"
-                            dir="ltr"
-                            value={draft.from}
-                            aria-invalid={fieldErrors.from ? true : undefined}
-                            onChange={(e) => set({ from: e.target.value })}
-                            className="h-11 tabular-nums sm:w-36"
-                          />
-                        }
-                      />
-                      <SettingsRow
-                        label={t.to}
-                        htmlFor={`${ids}-to`}
-                        error={fieldErrors.to}
-                        control={
-                          <Input
-                            id={`${ids}-to`}
-                            type="time"
-                            dir="ltr"
-                            value={draft.to}
-                            aria-invalid={fieldErrors.to ? true : undefined}
-                            onChange={(e) => set({ to: e.target.value })}
-                            className="h-11 tabular-nums sm:w-36"
-                          />
-                        }
-                      />
-                      <SettingsRow
-                        label={t.days}
-                        stacked
-                        error={fieldErrors.days}
-                        control={
-                          <div id={`${ids}-days`} tabIndex={-1} className="flex flex-wrap gap-2 outline-none">
-                            {DAYS.map((d) => {
-                              const on = draft.days.includes(d);
-                              return (
-                                <button
-                                  key={d}
-                                  type="button"
-                                  aria-pressed={on}
-                                  onClick={() => set({ days: on ? draft.days.filter((x) => x !== d) : [...draft.days, d].sort() })}
-                                  className={`${DAY_CHIP} ${on ? "bg-primary text-primary-foreground" : "bg-paper-raised text-ink ring-1 ring-line hover:bg-paper-sunken"}`}
-                                >
-                                  {t[`day${d}`]}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        }
-                      />
-                    </>
-                  )}
-                </SettingsGroup>
-
-                <SettingsGroup title={t.voiceGroup}>
-                  <SettingsRow
-                    label={t.dialect}
-                    htmlFor={`${ids}-dialect`}
-                    error={fieldErrors.dialect}
-                    control={
-                      <Select
-                        id={`${ids}-dialect`}
-                        value={draft.dialect}
-                        onChange={(e) => set({ dialect: e.target.value as WaBotDialect })}
-                        className="h-11 w-auto min-w-44 text-base md:text-sm"
-                      >
-                        {DIALECTS.map((d) => (
-                          <option key={d} value={d}>
-                            {t[d]}
-                          </option>
-                        ))}
-                      </Select>
-                    }
-                  />
-                  <SettingsRow
-                    label={t.extra}
-                    hint={t.extraHint}
-                    htmlFor={`${ids}-extraInfo`}
-                    stacked
-                    error={fieldErrors.extraInfo}
-                    control={
-                      <Textarea
-                        id={`${ids}-extraInfo`}
-                        rows={5}
-                        maxLength={2000}
-                        dir="auto"
-                        value={draft.extraInfo}
-                        aria-invalid={fieldErrors.extraInfo ? true : undefined}
-                        onChange={(e) => set({ extraInfo: e.target.value })}
-                        className="text-base md:text-sm"
-                      />
-                    }
-                  />
-                </SettingsGroup>
-              </fieldset>
-
-              <SaveBar
-                dirty={dirty}
-                saving={busy}
-                onDiscard={discard}
-                saveLabel={t.save}
-                savingLabel={t.saving}
-                message={error ? <span className="text-danger">{error}</span> : undefined}
-              />
-            </form>
-
-            <SettingsGroup title={t.tryTitle} description={t.tryHint}>
-              <div className="space-y-3 p-4">
-                <form onSubmit={ask} className="flex items-center gap-2">
-                  <Input
-                    aria-label={t.tryTitle}
-                    placeholder={t.tryPlaceholder}
-                    maxLength={1000}
-                    dir="auto"
-                    enterKeyHint="send"
-                    value={question}
-                    onChange={(e) => setQuestion(e.target.value)}
-                    className="h-11 min-w-0 flex-1"
-                  />
-                  <Button type="submit" aria-busy={asking || undefined} disabled={asking || !question.trim()} className="h-11 shrink-0 gap-1.5 rounded-full px-5">
-                    {asking && <ZLoader size="sm" aria-hidden />}
-                    {asking ? t.asking : t.ask}
-                  </Button>
-                </form>
-                {answer && (
-                  <div role="status" data-slot="chat-bubble" data-dir="out" className="w-fit max-w-full rounded-[1.25rem] rounded-es-md bg-primary-soft px-3.5 py-2.5 text-[15px] leading-6 text-ink sm:max-w-[80%]">
-                    <p className="mb-1 flex items-center gap-1.5 text-xs leading-4 font-medium text-ink-soft">
-                      <IconRobot className="size-3.5 shrink-0" aria-hidden />
-                      {answer.action === "handoff" ? t.handoff : t.botSays}
-                    </p>
-                    <p className="break-words whitespace-pre-wrap" dir="auto">
-                      {answer.text}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </SettingsGroup>
-
-            <AccordionSection title={t.aboutTitle} summary={t.aboutSummary} icon={IconInfo} persistKey="wa-bot:about">
-              <ul className="space-y-2 text-sm leading-6 text-ink">
-                {[t.about1, t.about2, t.about3, t.about4].map((line) => (
-                  <li key={line} className="flex items-start gap-2.5">
-                    <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-                    <span>{line}</span>
-                  </li>
-                ))}
-              </ul>
-            </AccordionSection>
+              <AccordionSection title={t.aboutTitle} summary={t.aboutSummary} icon={IconInfo} persistKey="wa-bot:about">
+                <ul className="space-y-2 text-sm leading-6 text-ink">
+                  {[t.about1, t.about2, t.about3, t.about4].map((line) => (
+                    <li key={line} className="flex items-start gap-2.5">
+                      <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </AccordionSection>
+            </div>
           </div>
         )}
       </DataState>

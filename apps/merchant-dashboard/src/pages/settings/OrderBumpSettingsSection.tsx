@@ -167,15 +167,17 @@ export function OrderBumpSettingsSection() {
           <HelpMark>{t.enabledHint}</HelpMark>
         </div>
 
-        <fieldset className="space-y-4" disabled={!editable || saving}>
-          <OfferPicker
-            workspaceId={workspaceId}
-            value={draft.offer_id}
-            onChange={(offerId) => set({ offer_id: offerId })}
-            disabled={!editable || saving}
-            label={t.offer}
-            hint={t.offerHint}
-          />
+        <fieldset className="grid gap-x-6 gap-y-4 @4xl:grid-cols-2" disabled={!editable || saving}>
+          <div className="min-w-0 @4xl:row-span-2">
+            <OfferPicker
+              workspaceId={workspaceId}
+              value={draft.offer_id}
+              onChange={(offerId) => set({ offer_id: offerId })}
+              disabled={!editable || saving}
+              label={t.offer}
+              hint={t.offerHint}
+            />
+          </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5">

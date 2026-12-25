@@ -112,39 +112,42 @@ export function StoreInfoTab() {
           </div>
         </Section>
 
-        {STORE_INFO_CARD_KEYS.map((key, index) => {
-          const card = draft[key];
-          return (
-            <Section key={key} title={t[key]} searchAnchor={index === 0 ? "trust-cards" : undefined}>
-              <div className="space-y-4">
-                <ToggleRow
-                  label={t.cardShown}
-                  checked={card.enabled}
-                  disabled={locked}
-                  onChange={(enabled) => patchCard(key, { enabled })}
-                />
-                <TextField
-                  label={t.cardTitle}
-                  maxLength={120}
-                  value={card.title}
-                  disabled={locked || !card.enabled}
-                  onChange={(e) => patchCard(key, { title: e.target.value })}
-                />
-                <Field label={t.cardPoints} hint={t.cardPointsHint}>
-                  {({ id }) => (
-                    <Textarea
-                      id={id}
-                      rows={4}
-                      disabled={locked || !card.enabled}
-                      value={card.points.join("\n")}
-                      onChange={(e) => patchCard(key, { points: e.target.value.split("\n").slice(0, 8) })}
-                    />
-                  )}
-                </Field>
-              </div>
-            </Section>
-          );
-        })}
+        <div className="grid gap-5 @4xl:grid-cols-3">
+          {STORE_INFO_CARD_KEYS.map((key, index) => {
+            const card = draft[key];
+            return (
+              <Section key={key} title={t[key]} searchAnchor={index === 0 ? "trust-cards" : undefined}>
+                <div className="space-y-4">
+                  <ToggleRow
+                    label={t.cardShown}
+                    checked={card.enabled}
+                    disabled={locked}
+                    onChange={(enabled) => patchCard(key, { enabled })}
+                  />
+                  <TextField
+                    label={t.cardTitle}
+                    maxLength={120}
+                    value={card.title}
+                    disabled={locked || !card.enabled}
+                    onChange={(e) => patchCard(key, { title: e.target.value })}
+                  />
+                  <Field label={t.cardPoints} hint={t.cardPointsHint}>
+                    {({ id }) => (
+                      <Textarea
+                        id={id}
+                        rows={4}
+                        disabled={locked || !card.enabled}
+                        value={card.points.join("\n")}
+                        onChange={(e) => patchCard(key, { points: e.target.value.split("\n").slice(0, 8) })}
+                      />
+                    )}
+                  </Field>
+                </div>
+              </Section>
+            );
+          })}
+
+        </div>
 
         <SettingsFormFooter
           editable={editable}

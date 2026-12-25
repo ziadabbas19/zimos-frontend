@@ -426,9 +426,12 @@ function ShippingTaxBody() {
 
       {tab === "rates" && <DeliveryZonesSection currency={currentWorkspace?.defaultCurrency ?? "EGP"} />}
 
-      {tab === "rates" && <CouriersSection />}
-
-      {tab === "rates" && <StoreHoursSection />}
+      {tab === "rates" && (
+        <div className="grid gap-6 @4xl:grid-cols-2 @4xl:items-start">
+          <CouriersSection />
+          <StoreHoursSection />
+        </div>
+      )}
 
       {tab === "rates" && <ShippingProfilesSection />}
 

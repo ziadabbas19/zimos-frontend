@@ -233,103 +233,111 @@ function CartTabForm({ loaded }: { loaded: CartSheetStaffView }) {
   return (
     <div className="space-y-5">
       <ReadOnlyNotice editable={editable} />
-      <Section title={t.whenTitle} icon={IconClock} tone="amber" description={t.whenHint}>
-        <div className="divide-y divide-line">
-          <ToggleRow label={t.addToCart} hint={t.addToCartHint} checked={draft.openOn.addToCart} disabled={locked || off} onChange={(v) => setOpenOn("addToCart", v)} />
-          <ToggleRow label={t.cartIcon} hint={t.cartIconHint} checked={draft.openOn.cartIcon} disabled={locked || off} onChange={(v) => setOpenOn("cartIcon", v)} />
-          <ToggleRow label={t.quickOrder} hint={t.quickOrderHint} checked={draft.openOn.quickOrder} disabled={locked || off} onChange={(v) => setOpenOn("quickOrder", v)} />
-          <ToggleRow label={t.offForAll} hint={t.offForAllHint} checked={off} disabled={locked} onChange={(v) => setDraft((prev) => ({ ...prev, enabled: !v }))} />
+      {/* Where there is room the cart is seen beside what shapes it. */}
+      <div className="grid gap-5 @4xl:grid-cols-2 @4xl:items-start">
+        <div className="min-w-0 space-y-5">
+          <Section title={t.whenTitle} icon={IconClock} tone="amber" description={t.whenHint}>
+            <div className="divide-y divide-line">
+              <ToggleRow label={t.addToCart} hint={t.addToCartHint} checked={draft.openOn.addToCart} disabled={locked || off} onChange={(v) => setOpenOn("addToCart", v)} />
+              <ToggleRow label={t.cartIcon} hint={t.cartIconHint} checked={draft.openOn.cartIcon} disabled={locked || off} onChange={(v) => setOpenOn("cartIcon", v)} />
+              <ToggleRow label={t.quickOrder} hint={t.quickOrderHint} checked={draft.openOn.quickOrder} disabled={locked || off} onChange={(v) => setOpenOn("quickOrder", v)} />
+              <ToggleRow label={t.offForAll} hint={t.offForAllHint} checked={off} disabled={locked} onChange={(v) => setDraft((prev) => ({ ...prev, enabled: !v }))} />
+            </div>
+          </Section>
+
+          <Section title={t.howTitle} icon={IconSliders} tone="blue">
+            <fieldset disabled={locked || off} className="grid gap-2 sm:grid-cols-2">
+              <legend className="sr-only">{t.howTitle}</legend>
+              {PRESENTATIONS.map((p) => (
+                <label
+                  key={p}
+                  className={cn(
+                    "flex min-h-11 cursor-pointer items-start gap-3 rounded-[0.5rem] border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40",
+                    draft.presentation === p ? "border-primary bg-primary/5" : "border-line hover:bg-paper",
+                    (locked || off) && "cursor-default opacity-60"
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="cart-presentation"
+                    value={p}
+                    checked={draft.presentation === p}
+                    onChange={() => setDraft((prev) => ({ ...prev, presentation: p }))}
+                    className="mt-1 size-4 shrink-0 accent-primary"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-ink">{t[p]}</span>
+                    <span className="block text-xs text-ink-soft">{t[`${p}Hint`]}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          </Section>
+
+          <Section title={t.speedTitle} icon={IconLightning} tone="amber" description={t.speedHint}>
+            <Segmented
+              value={draft.speed}
+              onChange={(speed) => !locked && !off && setDraft((prev) => ({ ...prev, speed }))}
+              label={t.speedTitle}
+              options={SPEEDS.map((s) => ({ value: s, label: t[s] }))}
+            />
+          </Section>
+
+          <Section title={t.trustTitle} icon={IconVerified} tone="green" description={t.trustHint}>
+            <div className="space-y-3">
+              {fromRewards && <p className="rounded-[0.5rem] bg-paper px-3 py-2 text-xs text-ink-soft">{t.trustMoved}</p>}
+              <ol className="space-y-3">
+                {draft.trust.map((item, index) => (
+                  <li key={item.key} className="space-y-2 rounded-xl p-3 ring-1 ring-line">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Field label={t.trustAr} error={errorOf(index)}>
+                        {(aria) => <Input {...aria} dir="rtl" lang="ar" value={item.ar} placeholder={t.trustPlaceholderAr} maxLength={CART_SHEET_TRUST_TEXT_MAX} disabled={locked} onChange={(e) => setTrust(item.key, { ar: e.target.value })} className="min-h-11" />}
+                      </Field>
+                      <Field label={t.trustEn}>
+                        {(aria) => <Input {...aria} dir="ltr" lang="en" value={item.en} placeholder={t.trustPlaceholderEn} maxLength={CART_SHEET_TRUST_TEXT_MAX} disabled={locked} onChange={(e) => setTrust(item.key, { en: e.target.value })} className="min-h-11" />}
+                      </Field>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex-1">
+                        <ToggleRow label={fmt(t.trustOn, { n: index + 1 })} checked={item.enabled} disabled={locked} onChange={(enabled) => setTrust(item.key, { enabled })} />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-11 text-ink-soft hover:text-danger"
+                        aria-label={fmt(t.trustRemove, { n: index + 1 })}
+                        disabled={locked}
+                        onClick={() => setDraft((prev) => ({ ...prev, trust: prev.trust.filter((x) => x.key !== item.key) }))}
+                      >
+                        <IconDelete className="size-4" aria-hidden />
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  disabled={locked || draft.trust.length >= CART_SHEET_MAX_TRUST_ITEMS}
+                  onClick={() => setDraft((prev) => ({ ...prev, trust: [...prev.trust, ...trustDraftsOf([{ text: { ar: "", en: "" }, enabled: true }])] }))}
+                >
+                  <IconPlus className="size-4" aria-hidden />
+                  {t.trustAdd}
+                </Button>
+                <span className="text-xs text-ink-soft">{fmt(t.trustMax, { max: CART_SHEET_MAX_TRUST_ITEMS })}</span>
+              </div>
+            </div>
+          </Section>
+
         </div>
-      </Section>
 
-      <Section title={t.howTitle} icon={IconSliders} tone="blue">
-        <fieldset disabled={locked || off} className="grid gap-2 sm:grid-cols-2">
-          <legend className="sr-only">{t.howTitle}</legend>
-          {PRESENTATIONS.map((p) => (
-            <label
-              key={p}
-              className={cn(
-                "flex min-h-11 cursor-pointer items-start gap-3 rounded-[0.5rem] border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40",
-                draft.presentation === p ? "border-primary bg-primary/5" : "border-line hover:bg-paper",
-                (locked || off) && "cursor-default opacity-60"
-              )}
-            >
-              <input
-                type="radio"
-                name="cart-presentation"
-                value={p}
-                checked={draft.presentation === p}
-                onChange={() => setDraft((prev) => ({ ...prev, presentation: p }))}
-                className="mt-1 size-4 shrink-0 accent-primary"
-              />
-              <span className="min-w-0">
-                <span className="block text-sm font-medium text-ink">{t[p]}</span>
-                <span className="block text-xs text-ink-soft">{t[`${p}Hint`]}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-      </Section>
-
-      <Section title={t.speedTitle} icon={IconLightning} tone="amber" description={t.speedHint}>
-        <Segmented
-          value={draft.speed}
-          onChange={(speed) => !locked && !off && setDraft((prev) => ({ ...prev, speed }))}
-          label={t.speedTitle}
-          options={SPEEDS.map((s) => ({ value: s, label: t[s] }))}
-        />
-      </Section>
-
-      <Section title={t.trustTitle} icon={IconVerified} tone="green" description={t.trustHint}>
-        <div className="space-y-3">
-          {fromRewards && <p className="rounded-[0.5rem] bg-paper px-3 py-2 text-xs text-ink-soft">{t.trustMoved}</p>}
-          <ol className="space-y-3">
-            {draft.trust.map((item, index) => (
-              <li key={item.key} className="space-y-2 rounded-xl p-3 ring-1 ring-line">
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <Field label={t.trustAr} error={errorOf(index)}>
-                    {(aria) => <Input {...aria} dir="rtl" lang="ar" value={item.ar} placeholder={t.trustPlaceholderAr} maxLength={CART_SHEET_TRUST_TEXT_MAX} disabled={locked} onChange={(e) => setTrust(item.key, { ar: e.target.value })} className="min-h-11" />}
-                  </Field>
-                  <Field label={t.trustEn}>
-                    {(aria) => <Input {...aria} dir="ltr" lang="en" value={item.en} placeholder={t.trustPlaceholderEn} maxLength={CART_SHEET_TRUST_TEXT_MAX} disabled={locked} onChange={(e) => setTrust(item.key, { en: e.target.value })} className="min-h-11" />}
-                  </Field>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex-1">
-                    <ToggleRow label={fmt(t.trustOn, { n: index + 1 })} checked={item.enabled} disabled={locked} onChange={(enabled) => setTrust(item.key, { enabled })} />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-11 text-ink-soft hover:text-danger"
-                    aria-label={fmt(t.trustRemove, { n: index + 1 })}
-                    disabled={locked}
-                    onClick={() => setDraft((prev) => ({ ...prev, trust: prev.trust.filter((x) => x.key !== item.key) }))}
-                  >
-                    <IconDelete className="size-4" aria-hidden />
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11"
-              disabled={locked || draft.trust.length >= CART_SHEET_MAX_TRUST_ITEMS}
-              onClick={() => setDraft((prev) => ({ ...prev, trust: [...prev.trust, ...trustDraftsOf([{ text: { ar: "", en: "" }, enabled: true }])] }))}
-            >
-              <IconPlus className="size-4" aria-hidden />
-              {t.trustAdd}
-            </Button>
-            <span className="text-xs text-ink-soft">{fmt(t.trustMax, { max: CART_SHEET_MAX_TRUST_ITEMS })}</span>
-          </div>
+        <div className="min-w-0 @4xl:sticky @4xl:top-24">
+          <CartSheetPreview settings={draft} trust={draft.trust} />
         </div>
-      </Section>
-
-      <CartSheetPreview settings={draft} trust={draft.trust} />
+      </div>
 
       <SettingsFormFooter editable={editable} dirty={editor.dirty} saving={saving} error={editor.error ?? (showErrors && Object.keys(errors).length > 0 ? t.fix : null)} onSave={save} onReset={editor.reset} />
     </div>

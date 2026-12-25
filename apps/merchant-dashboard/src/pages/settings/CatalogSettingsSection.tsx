@@ -215,92 +215,97 @@ export function CatalogSettingsSection() {
       <div className="mt-4 space-y-5">
         {!editable && <Alert>{t.readOnly}</Alert>}
 
-        <div className="flex items-center gap-1.5">
-          <label htmlFor={sidebarId} className="flex min-h-11 cursor-pointer items-start gap-3">
-            <input
-              id={sidebarId}
-              type="checkbox"
-              className="mt-1 size-4 shrink-0 accent-primary"
-              checked={sidebar}
-              disabled={!editable || saving}
-              onChange={(e) => setSidebar(e.target.checked)}
-            />
-            <span>
-              <span className="block text-sm font-medium text-ink">{t.sidebar}</span>
-            </span>
-          </label>
-          <HelpMark>{t.sidebarHint}</HelpMark>
-        </div>
+        <div className="grid gap-5 @4xl:grid-cols-[18rem_minmax(0,1fr)] @4xl:items-start @4xl:gap-8">
+          <div className="space-y-5">
+            <div className="flex items-center gap-1.5">
+              <label htmlFor={sidebarId} className="flex min-h-11 cursor-pointer items-start gap-3">
+                <input
+                  id={sidebarId}
+                  type="checkbox"
+                  className="mt-1 size-4 shrink-0 accent-primary"
+                  checked={sidebar}
+                  disabled={!editable || saving}
+                  onChange={(e) => setSidebar(e.target.checked)}
+                />
+                <span>
+                  <span className="block text-sm font-medium text-ink">{t.sidebar}</span>
+                </span>
+              </label>
+              <HelpMark>{t.sidebarHint}</HelpMark>
+            </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor={sortId} className="text-sm font-medium text-ink">
-            {t.defaultSort}
-          </label>
-          <Select
-            id={sortId}
-            value={sort}
-            disabled={!editable || saving}
-            onChange={(e) => setSort(e.target.value as CatalogDefaultSort)}
-            className="h-11 w-full sm:w-auto sm:min-w-64"
-          >
-            {SORTS.map((key) => (
-              <option key={key} value={key}>
-                {t[`sort_${key}`]}
-              </option>
-            ))}
-          </Select>
-        </div>
+            <div className="space-y-1.5">
+              <label htmlFor={sortId} className="text-sm font-medium text-ink">
+                {t.defaultSort}
+              </label>
+              <Select
+                id={sortId}
+                value={sort}
+                disabled={!editable || saving}
+                onChange={(e) => setSort(e.target.value as CatalogDefaultSort)}
+                className="h-11 w-full sm:w-auto sm:min-w-64 @4xl:w-full @4xl:min-w-0"
+              >
+                {SORTS.map((key) => (
+                  <option key={key} value={key}>
+                    {t[`sort_${key}`]}
+                  </option>
+                ))}
+              </Select>
+            </div>
 
-        <fieldset className={cn("space-y-2", !sidebar && "opacity-70")} disabled={!editable || saving}>
-          <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
-            {t.filters}
-            <HelpMark>{t.filtersHint}</HelpMark>
-          </legend>
-          <ul className="divide-y divide-line rounded-[0.5rem] border border-line">
-            {rows.map((row, index) => {
-              const name = label(row.filter);
-              return (
-                <li key={keyOf(row.filter)} className="flex items-center gap-2 ps-3 pe-1">
-                  <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 text-sm text-ink">
-                    <input
-                      type="checkbox"
-                      className="size-4 shrink-0 accent-primary"
-                      checked={row.enabled}
-                      onChange={(e) =>
-                        setRows((current) => current.map((r, i) => (i === index ? { ...r, enabled: e.target.checked } : r)))
-                      }
-                    />
-                    <span>
-                      {name}
-                      {row.filter.key === "options" && (
-                        <span className="block text-xs text-ink-soft">{t.filter_optionsHint}</span>
-                      )}
-                    </span>
-                  </label>
-                  <button
-                    type="button"
-                    className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[0.5rem] text-ink-soft hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label={fmt(t.moveUp, { name })}
-                    disabled={index === 0}
-                    onClick={() => move(index, index - 1)}
-                  >
-                    <IconArrowUp className="size-4" aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[0.5rem] text-ink-soft hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label={fmt(t.moveDown, { name })}
-                    disabled={index === rows.length - 1}
-                    onClick={() => move(index, index + 1)}
-                  >
-                    <IconArrowDown className="size-4" aria-hidden />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          {optionNames.data && optionNames.data.length === 0 && <p className="text-xs text-ink-soft">{t.noOptions}</p>}
-        </fieldset>
+          </div>
+
+          <fieldset className={cn("space-y-2", !sidebar && "opacity-70")} disabled={!editable || saving}>
+            <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+              {t.filters}
+              <HelpMark>{t.filtersHint}</HelpMark>
+            </legend>
+            <ul className="divide-y divide-line rounded-[0.5rem] border border-line">
+              {rows.map((row, index) => {
+                const name = label(row.filter);
+                return (
+                  <li key={keyOf(row.filter)} className="flex items-center gap-2 ps-3 pe-1">
+                    <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 text-sm text-ink">
+                      <input
+                        type="checkbox"
+                        className="size-4 shrink-0 accent-primary"
+                        checked={row.enabled}
+                        onChange={(e) =>
+                          setRows((current) => current.map((r, i) => (i === index ? { ...r, enabled: e.target.checked } : r)))
+                        }
+                      />
+                      <span>
+                        {name}
+                        {row.filter.key === "options" && (
+                          <span className="block text-xs text-ink-soft">{t.filter_optionsHint}</span>
+                        )}
+                      </span>
+                    </label>
+                    <button
+                      type="button"
+                      className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[0.5rem] text-ink-soft hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-label={fmt(t.moveUp, { name })}
+                      disabled={index === 0}
+                      onClick={() => move(index, index - 1)}
+                    >
+                      <IconArrowUp className="size-4" aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[0.5rem] text-ink-soft hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-label={fmt(t.moveDown, { name })}
+                      disabled={index === rows.length - 1}
+                      onClick={() => move(index, index + 1)}
+                    >
+                      <IconArrowDown className="size-4" aria-hidden />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {optionNames.data && optionNames.data.length === 0 && <p className="text-xs text-ink-soft">{t.noOptions}</p>}
+          </fieldset>
+        </div>
 
         {error && <Alert variant="danger">{error}</Alert>}
 

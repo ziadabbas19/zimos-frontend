@@ -1,3 +1,4 @@
+import { cn } from "@store-builder/ui";
 import {
   fillThankYouContent,
   resolveThankYouPage,
@@ -71,71 +72,74 @@ export function ThankYouTab() {
       <div className="space-y-5">
         <ReadOnlyNotice editable={editable} />
 
-        <Section title={t.title} icon={IconCelebrate} tone="pink">
-          <div className="space-y-4">
-            <ToggleRow
-              label={t.enabled}
-              hint={t.enabledHint}
-              checked={draft.enabled}
-              disabled={locked}
-              onChange={(enabled) => setDraft((prev) => ({ ...prev, enabled }))}
-            />
+        <div className={cn("grid gap-5", draft.enabled && "@4xl:grid-cols-2 @4xl:items-start")}>
+          <Section title={t.title} icon={IconCelebrate} tone="pink">
+            <div className="space-y-4">
+              <ToggleRow
+                label={t.enabled}
+                hint={t.enabledHint}
+                checked={draft.enabled}
+                disabled={locked}
+                onChange={(enabled) => setDraft((prev) => ({ ...prev, enabled }))}
+              />
 
-            <Field label={t.content} hint={t.contentHint}>
-              {({ id }) => (
-                <Textarea
-                  id={id}
-                  rows={6}
-                  maxLength={5000}
-                  disabled={locked || !draft.enabled}
-                  value={draft.content}
-                  onChange={(e) => setDraft((prev) => ({ ...prev, content: e.target.value }))}
-                />
-              )}
-            </Field>
+              <Field label={t.content} hint={t.contentHint}>
+                {({ id }) => (
+                  <Textarea
+                    id={id}
+                    rows={6}
+                    maxLength={5000}
+                    disabled={locked || !draft.enabled}
+                    value={draft.content}
+                    onChange={(e) => setDraft((prev) => ({ ...prev, content: e.target.value }))}
+                  />
+                )}
+              </Field>
 
-            <ToggleRow
-              label={t.backHome}
-              checked={draft.show_back_home_button}
-              disabled={locked || !draft.enabled}
-              onChange={(v) => setDraft((prev) => ({ ...prev, show_back_home_button: v }))}
-            />
+              <ToggleRow
+                label={t.backHome}
+                checked={draft.show_back_home_button}
+                disabled={locked || !draft.enabled}
+                onChange={(v) => setDraft((prev) => ({ ...prev, show_back_home_button: v }))}
+              />
 
-            <Field label={t.collection} hint={t.collectionHint}>
-              {({ id }) => (
-                <Select
-                  id={id}
-                  disabled={locked || !draft.enabled || collections.loading}
-                  value={draft.show_products_from_collection_id ?? ""}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, show_products_from_collection_id: e.target.value || null }))
-                  }
-                >
-                  <option value="">{t.none}</option>
-                  {(collections.data ?? []).map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-          </div>
-        </Section>
-
-        {draft.enabled && (
-          <Section title={t.preview} icon={IconEye} tone="violet">
-            {preview.length === 0 ? (
-              <p className="text-sm text-ink-soft">{t.previewEmpty}</p>
-            ) : (
-              <div className="space-y-2 rounded-[0.5rem] bg-paper p-4 text-sm leading-relaxed text-ink">
-                {preview.map((line, i) => (
-                  <p key={i}>{line}</p>
-                ))}
-              </div>
-            )}
+              <Field label={t.collection} hint={t.collectionHint}>
+                {({ id }) => (
+                  <Select
+                    id={id}
+                    disabled={locked || !draft.enabled || collections.loading}
+                    value={draft.show_products_from_collection_id ?? ""}
+                    onChange={(e) =>
+                      setDraft((prev) => ({ ...prev, show_products_from_collection_id: e.target.value || null }))
+                    }
+                  >
+                    <option value="">{t.none}</option>
+                    {(collections.data ?? []).map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            </div>
           </Section>
-        )}
+
+          {draft.enabled && (
+            <Section title={t.preview} icon={IconEye} tone="violet">
+              {preview.length === 0 ? (
+                <p className="text-sm text-ink-soft">{t.previewEmpty}</p>
+              ) : (
+                <div className="space-y-2 rounded-[0.5rem] bg-paper p-4 text-sm leading-relaxed text-ink">
+                  {preview.map((line, i) => (
+                    <p key={i}>{line}</p>
+                  ))}
+                </div>
+              )}
+            </Section>
+          )}
+
+        </div>
 
         <SettingsFormFooter
           editable={editable}

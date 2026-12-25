@@ -174,7 +174,8 @@ export function PlansTab({
         <CycleSwitch value={cycle} onChange={setCycle} saves={yearlySaves(view.plans.map(netPrices))} />
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {/* As many to a row as fit, sharing the whole of it: two plans are two halves, not two thirds. */}
+      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))]">
         {view.plans.map((plan) => (
           <PlanCard
             key={plan.id}

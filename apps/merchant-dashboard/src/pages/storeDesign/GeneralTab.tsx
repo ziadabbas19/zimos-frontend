@@ -133,94 +133,101 @@ export function GeneralTab() {
       <div className="space-y-5">
         <ReadOnlyNotice editable={editable} />
 
-        <Section title={t.identity} icon={IconStore} tone="blue" description={t.identityDescription} searchAnchor="store-identity">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FaviconField
-              value={draft.favicon_url}
-              disabled={locked}
-              onChange={(favicon_url) => setDraft((prev) => ({ ...prev, favicon_url }))}
-            />
-            <Field label={t.country}>
-              {({ id }) => (
-                <Select
-                  id={id}
-                  value={draft.country}
+        <div className="grid gap-5 @4xl:grid-cols-2 @4xl:items-start">
+          <div className="min-w-0 space-y-5">
+            <Section title={t.identity} icon={IconStore} tone="blue" description={t.identityDescription} searchAnchor="store-identity">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FaviconField
+                  value={draft.favicon_url}
                   disabled={locked}
-                  onChange={(e) => setDraft((prev) => ({ ...prev, country: e.target.value }))}
-                >
-                  <option value="">{t.countryNone}</option>
-                  {COUNTRIES.map((code) => (
-                    <option key={code} value={code}>
-                      {t[code]}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-          </div>
-        </Section>
-
-        <Section title={t.social} icon={IconShare} tone="violet" description={t.socialDescription} searchAnchor="social-links">
-          <div className="grid gap-4 sm:grid-cols-2">
-            {SOCIAL_LINK_KEYS.map((key) => (
-              <TextField
-                key={key}
-                label={t[key]}
-                type="url"
-                dir="ltr"
-                maxLength={500}
-                placeholder="https://"
-                value={draft.social_links[key]}
-                disabled={locked}
-                onChange={(e) => setLink(key, e.target.value)}
-              />
-            ))}
-          </div>
-        </Section>
-
-        <Section title={t.whatsappButton} icon={IconChat} tone="green" description={t.whatsappDescription} searchAnchor="whatsapp-button">
-          <div className="space-y-4">
-            <ToggleRow
-              label={t.whatsappEnabled}
-              checked={draft.floating_whatsapp.enabled}
-              disabled={locked}
-              onChange={(enabled) => setWhatsapp({ enabled })}
-            />
-            <TextField
-              label={t.whatsappPhone}
-              hint={t.whatsappPhoneHint}
-              type="tel"
-              dir="ltr"
-              maxLength={20}
-              value={draft.floating_whatsapp.phone}
-              disabled={locked || !draft.floating_whatsapp.enabled}
-              onChange={(e) => setWhatsapp({ phone: e.target.value })}
-            />
-            <Field label={t.whatsappMessage} hint={t.whatsappMessageHint}>
-              {({ id }) => (
-                <Textarea
-                  id={id}
-                  rows={2}
-                  maxLength={300}
-                  disabled={locked || !draft.floating_whatsapp.enabled}
-                  value={draft.floating_whatsapp.message}
-                  onChange={(e) => setWhatsapp({ message: e.target.value })}
+                  onChange={(favicon_url) => setDraft((prev) => ({ ...prev, favicon_url }))}
                 />
-              )}
-            </Field>
-          </div>
-        </Section>
+                <Field label={t.country}>
+                  {({ id }) => (
+                    <Select
+                      id={id}
+                      value={draft.country}
+                      disabled={locked}
+                      onChange={(e) => setDraft((prev) => ({ ...prev, country: e.target.value }))}
+                    >
+                      <option value="">{t.countryNone}</option>
+                      {COUNTRIES.map((code) => (
+                        <option key={code} value={code}>
+                          {t[code]}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </Field>
+              </div>
+            </Section>
 
-        <Section title={t.branding} icon={IconStyle} tone="pink" description={t.brandingDescription} searchAnchor="remove-branding">
-          <ToggleRow
-            label={t.hideBranding}
-            hint={t.hideBrandingHint}
-            checked={draft.hide_platform_branding}
-            disabled={locked || !brandingHeld}
-            onChange={(hide_platform_branding) => setDraft((prev) => ({ ...prev, hide_platform_branding }))}
-          />
-          {!brandingHeld && <PlanFeatureNotice feature="remove_branding" className="mt-3" />}
-        </Section>
+            <Section title={t.social} icon={IconShare} tone="violet" description={t.socialDescription} searchAnchor="social-links">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {SOCIAL_LINK_KEYS.map((key) => (
+                  <TextField
+                    key={key}
+                    label={t[key]}
+                    type="url"
+                    dir="ltr"
+                    maxLength={500}
+                    placeholder="https://"
+                    value={draft.social_links[key]}
+                    disabled={locked}
+                    onChange={(e) => setLink(key, e.target.value)}
+                  />
+                ))}
+              </div>
+            </Section>
+
+          </div>
+          <div className="min-w-0 space-y-5">
+            <Section title={t.whatsappButton} icon={IconChat} tone="green" description={t.whatsappDescription} searchAnchor="whatsapp-button">
+              <div className="space-y-4">
+                <ToggleRow
+                  label={t.whatsappEnabled}
+                  checked={draft.floating_whatsapp.enabled}
+                  disabled={locked}
+                  onChange={(enabled) => setWhatsapp({ enabled })}
+                />
+                <TextField
+                  label={t.whatsappPhone}
+                  hint={t.whatsappPhoneHint}
+                  type="tel"
+                  dir="ltr"
+                  maxLength={20}
+                  value={draft.floating_whatsapp.phone}
+                  disabled={locked || !draft.floating_whatsapp.enabled}
+                  onChange={(e) => setWhatsapp({ phone: e.target.value })}
+                />
+                <Field label={t.whatsappMessage} hint={t.whatsappMessageHint}>
+                  {({ id }) => (
+                    <Textarea
+                      id={id}
+                      rows={2}
+                      maxLength={300}
+                      disabled={locked || !draft.floating_whatsapp.enabled}
+                      value={draft.floating_whatsapp.message}
+                      onChange={(e) => setWhatsapp({ message: e.target.value })}
+                    />
+                  )}
+                </Field>
+              </div>
+            </Section>
+
+            <Section title={t.branding} icon={IconStyle} tone="pink" description={t.brandingDescription} searchAnchor="remove-branding">
+              <ToggleRow
+                label={t.hideBranding}
+                hint={t.hideBrandingHint}
+                checked={draft.hide_platform_branding}
+                disabled={locked || !brandingHeld}
+                onChange={(hide_platform_branding) => setDraft((prev) => ({ ...prev, hide_platform_branding }))}
+              />
+              {!brandingHeld && <PlanFeatureNotice feature="remove_branding" className="mt-3" />}
+            </Section>
+
+          </div>
+        </div>
 
         <SettingsFormFooter
           editable={editable}

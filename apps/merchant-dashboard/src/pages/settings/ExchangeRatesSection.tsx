@@ -153,7 +153,7 @@ export function ExchangeRatesSection() {
       <div className="mt-4">
         <DataState loading={loaded.loading && !data} error={loaded.error} onRetry={() => void loaded.refresh()}>
           {data && (
-            <div className="max-w-2xl space-y-5">
+            <div className="space-y-5">
               {data.rates.length === 0 ? (
                 <p className="text-sm text-ink-soft">{fmt(t.none, { base: data.base })}</p>
               ) : (

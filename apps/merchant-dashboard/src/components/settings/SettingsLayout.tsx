@@ -166,9 +166,11 @@ type Entrance = "none" | "push" | "list" | "swap";
  * settings, Shipping, Payments, Apps): a searchable list of sections and one
  * section in the pane.
  *
- * From `lg` up: two columns inside the page — the list as a pane 17rem wide
- * that stays under the toolbar and scrolls by itself, and the section beside
- * it (46rem at most). With no section chosen the first one is shown, and
+ * From `lg` up: two columns as wide as every other page — the list as a pane
+ * 17rem wide that stays under the toolbar and scrolls by itself, and the
+ * section beside it in all the room that is left. The section is a size
+ * container, so its cards and forms take a second column by the room they
+ * have (`@4xl:`), not by the window's. With no section chosen the first one is shown, and
  * asked for through `onSelect` so the URL says so too.
  *
  * Below `lg`: one column, like Settings on an iPhone. With no section chosen
@@ -408,13 +410,13 @@ export function SettingsLayout({
       data-view={listIsPage ? "list" : "section"}
       className={cn(
         // --settings-dir: which way "the end side" is, for the two slides (glass/settings.css keyframes).
-        "zimos-settings mx-auto w-full max-w-[46rem] [--settings-dir:1] rtl:[--settings-dir:-1]",
-        "lg:grid lg:max-w-[64.5rem] lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-6",
+        "zimos-settings w-full max-w-6xl [--settings-dir:1] rtl:[--settings-dir:-1]",
+        "lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-5 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-6",
         className
       )}
     >
-      {/* The page's title over both columns, where every other page has its own. */}
-      <h1 className={cn("mb-4 px-1 font-display text-2xl font-semibold text-balance text-ink lg:col-span-2 lg:mb-0 lg:px-0", !listIsPage && "max-lg:hidden")}>{title}</h1>
+      {/* From lg the open tab over the page already says it, so there it is only read out and the columns start at the top. */}
+      <h1 className={cn("mb-4 px-1 font-display text-2xl font-semibold text-balance text-ink lg:sr-only", !listIsPage && "max-lg:hidden")}>{title}</h1>
       <div
         data-slot="settings-list"
         className={cn(
@@ -593,7 +595,7 @@ export function SettingsLayout({
           key={shownId ?? "none"}
           data-slot="settings-detail"
           className={cn(
-            "zimos-settings-detail min-w-0 lg:max-w-[46rem]",
+            "zimos-settings-detail @container min-w-0",
             listIsPage && "max-lg:hidden",
             entrance === "push" &&
               "max-lg:motion-safe:animate-[settings-pane-in_var(--dur-move)_var(--ease-spring)_backwards]",

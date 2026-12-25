@@ -194,7 +194,7 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
               <ul className="mt-2 divide-y divide-line">
                 {data.data.zones.map((z, index, zones) =>
                   editing?.id === z.id ? (
-                    <li key={z.id} className="grid gap-3 py-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <li key={z.id} className="grid gap-3 py-3 @md:grid-cols-2 @3xl:grid-cols-4">
                       {fields(editing.draft, (d) => setEditing({ id: z.id, draft: d }))}
                       <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
                         <Button
@@ -264,7 +264,7 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
               </ul>
             )}
 
-            <form onSubmit={add} className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
+            <form onSubmit={add} className="mt-4 grid gap-3 border-t border-line pt-4 @md:grid-cols-2 @3xl:grid-cols-4">
               {fields(draft, setDraft)}
               <div className="sm:col-span-2 lg:col-span-4">
                 <Button type="submit" disabled={busy || !draft.name.trim()}>

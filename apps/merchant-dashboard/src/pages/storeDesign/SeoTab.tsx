@@ -66,58 +66,61 @@ export function SeoTab() {
     <DataState loading={!editor.ready} error={null}>
       <div className="space-y-5">
         <ReadOnlyNotice editable={editable} />
-        <Section title={t.title} icon={IconSearch} tone="blue" description={t.auto} searchAnchor="seo-meta">
-          <div className="space-y-4">
-            <TextField
-              label={t.titleTemplate}
-              hint={t.titleTemplateHint}
-              error={templateInvalid ? t.titleTemplateError : undefined}
-              maxLength={120}
-              value={draft.title_template}
-              disabled={locked}
-              onChange={(e) => setDraft((prev) => ({ ...prev, title_template: e.target.value }))}
-            />
-            <Field label={t.metaDescription} hint={t.metaDescriptionHint}>
-              {({ id }) => (
-                <Textarea
-                  id={id}
-                  rows={3}
-                  maxLength={320}
-                  disabled={locked}
-                  value={draft.description}
-                  onChange={(e) => setDraft((prev) => ({ ...prev, description: e.target.value }))}
-                />
-              )}
-            </Field>
-            <TextField
-              label={t.ogImage}
-              hint={t.ogImageHint}
-              type="url"
-              dir="ltr"
-              maxLength={1000}
-              placeholder="https://"
-              value={draft.og_image_url}
-              disabled={locked}
-              onChange={(e) => setDraft((prev) => ({ ...prev, og_image_url: e.target.value }))}
-            />
-            <TextField
-              label={t.verification}
-              hint={t.verificationHint}
-              dir="ltr"
-              maxLength={120}
-              value={draft.google_site_verification}
-              disabled={locked}
-              onChange={(e) => setDraft((prev) => ({ ...prev, google_site_verification: e.target.value }))}
-            />
-          </div>
-        </Section>
+        <div className="grid gap-5 @4xl:grid-cols-2 @4xl:items-start">
+          <Section title={t.title} icon={IconSearch} tone="blue" description={t.auto} searchAnchor="seo-meta">
+            <div className="space-y-4">
+              <TextField
+                label={t.titleTemplate}
+                hint={t.titleTemplateHint}
+                error={templateInvalid ? t.titleTemplateError : undefined}
+                maxLength={120}
+                value={draft.title_template}
+                disabled={locked}
+                onChange={(e) => setDraft((prev) => ({ ...prev, title_template: e.target.value }))}
+              />
+              <Field label={t.metaDescription} hint={t.metaDescriptionHint}>
+                {({ id }) => (
+                  <Textarea
+                    id={id}
+                    rows={3}
+                    maxLength={320}
+                    disabled={locked}
+                    value={draft.description}
+                    onChange={(e) => setDraft((prev) => ({ ...prev, description: e.target.value }))}
+                  />
+                )}
+              </Field>
+              <TextField
+                label={t.ogImage}
+                hint={t.ogImageHint}
+                type="url"
+                dir="ltr"
+                maxLength={1000}
+                placeholder="https://"
+                value={draft.og_image_url}
+                disabled={locked}
+                onChange={(e) => setDraft((prev) => ({ ...prev, og_image_url: e.target.value }))}
+              />
+              <TextField
+                label={t.verification}
+                hint={t.verificationHint}
+                dir="ltr"
+                maxLength={120}
+                value={draft.google_site_verification}
+                disabled={locked}
+                onChange={(e) => setDraft((prev) => ({ ...prev, google_site_verification: e.target.value }))}
+              />
+            </div>
+          </Section>
 
-        <Section title={t.preview} icon={IconEye} tone="violet">
-          <div className="rounded-[0.5rem] bg-paper p-4">
-            <p className="truncate text-base font-medium text-primary">{previewTitle}</p>
-            <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{draft.description || storeName}</p>
-          </div>
-        </Section>
+          <Section title={t.preview} icon={IconEye} tone="violet">
+            <div className="rounded-[0.5rem] bg-paper p-4">
+              <p className="truncate text-base font-medium text-primary">{previewTitle}</p>
+              <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{draft.description || storeName}</p>
+            </div>
+          </Section>
+
+        </div>
 
         <SettingsFormFooter
           editable={editable}
