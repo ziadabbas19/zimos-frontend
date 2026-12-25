@@ -1,36 +1,27 @@
 import { cn } from "@store-builder/ui";
-import { platformMark } from "./pixelPlatforms";
+import { BrandLogo } from "@/components/BrandMark";
+import { brandOf } from "@/components/brandIcons";
+import { platformLetter } from "./pixelPlatforms";
 
 /**
- * A tracking platform's mark (pixelPlatforms.ts): its logo, or a circle with
- * its first letter. Always beside the platform's name, so it is decorative.
- * Both take the text colour around them: ink on the page, the brand tint on a
- * highlighted option, light in the dark theme.
+ * A tracking platform's logo in its own colours (components/brandIcons), or a
+ * circle with its first letter for one with no logo there. Always beside the
+ * platform's name, so it is decorative.
  */
 export function PlatformIcon({ platform, className }: { platform: string; className?: string }) {
-  const mark = platformMark(platform);
-  if (mark.kind === "brand") {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden
-        focusable="false"
-        data-platform-icon={platform}
-        data-mark="brand"
-        className={cn("size-5 shrink-0 fill-current", className)}
-      >
-        <path d={mark.path} />
-      </svg>
-    );
-  }
+  const brand = brandOf(platform);
   return (
     <span
       aria-hidden
       data-platform-icon={platform}
-      data-mark="letter"
-      className={cn("inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-current", className)}
+      data-mark={brand ? "brand" : "letter"}
+      className={cn("inline-flex size-5 shrink-0 items-center justify-center text-ink", !brand && "rounded-full bg-current", className)}
     >
-      <span className="text-[11px] leading-none font-bold text-paper-raised">{mark.letter}</span>
+      {brand ? (
+        <BrandLogo brand={brand} className="size-full" />
+      ) : (
+        <span className="text-[11px] leading-none font-bold text-paper-raised">{platformLetter(platform)}</span>
+      )}
     </span>
   );
 }
