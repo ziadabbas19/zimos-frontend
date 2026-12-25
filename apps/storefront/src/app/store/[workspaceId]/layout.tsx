@@ -40,7 +40,7 @@ import { canonicalOrigin } from "@/lib/domains";
 import { dirFor, getDictionary, intlLocaleFor, arOrEn } from "@/lib/i18n";
 import { DocumentLocale, StoreContextProvider, type StoreInfo } from "@/lib/StoreContext";
 import { StoreShellProvider } from "@/lib/StoreShellContext";
-import { getStoreLocale, storePhone } from "@/lib/storeLocale";
+import { getStoreLocale, storePhone, storeWhatsapp } from "@/lib/storeLocale";
 import { brandStyle, getStoreCollections, getStoreState, type UnavailableStore } from "@/lib/storeMeta";
 import { storeThemeOf } from "@/lib/brandTheme";
 import { xsDarkAccentOf, xsOwnAccent, xsOwnAccentDark, xsShellOf } from "@/lib/xsShell";
@@ -191,6 +191,7 @@ export default async function StoreLayout({
     currencyFormat: (store as { currencyFormat?: StoreInfo["currencyFormat"] }).currencyFormat ?? null,
     logoUrl: store.logoUrl,
     phone: storePhone(store),
+    whatsapp: storeWhatsapp(store),
     // Offered languages: French joins the language switch when it is one (lib/i18n switchLocales).
     languages: (store as { languages?: string[] }).languages ?? [],
     // Re-resolved rather than trusted: an older API without `checkout` must

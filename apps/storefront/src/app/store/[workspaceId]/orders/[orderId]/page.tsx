@@ -64,7 +64,8 @@ function Confirmation() {
 
   const orderNumber = snapshot?.orderNumber ?? search.get("number");
   const currency = snapshot?.currency ?? store?.currency;
-  const wa = store?.phone ? whatsappNumber(store.phone) : null;
+  const chat = store?.whatsapp ?? store?.phone;
+  const wa = chat ? whatsappNumber(chat) : null;
   const storeName = store?.name ?? "";
   // The merchant's thank-you settings: their message, the back-home button
   // and a few products from a collection of their choosing.

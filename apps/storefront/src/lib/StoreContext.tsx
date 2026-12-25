@@ -39,8 +39,10 @@ export interface StoreInfo {
   /** Where the currency symbol goes and whether decimals show (GET /store/:ws `currencyFormat`). */
   currencyFormat?: MoneyFormat | null;
   logoUrl: string | null;
-  /** Merchant contact number from themeSettings, if saved. */
+  /** The number the store is reached on, if it gave one (lib/storeLocale storePhone). */
   phone: string | null;
+  /** The number to write to on WhatsApp, when the store gave one. */
+  whatsapp?: string | null;
   /** The languages the store offers (default first), as GET /store/:ws `languages` gives them; French joins the switch from here. */
   languages?: string[];
   /** Which optional checkout fields the merchant shows/requires (GET /store/:ws `checkout`). */
