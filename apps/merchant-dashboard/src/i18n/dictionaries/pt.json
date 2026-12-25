@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "Deixe vazio para usar o token do primeiro pixel.",
   "Add another pixel": "Adicionar outro pixel",
   "Remove pixel {n}": "Remover o pixel {n}",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Tem uma lista? Cole no campo do ID e cada linha vira um pixel."
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Tem uma lista? Cole no campo do ID e cada linha vira um pixel.",
+  "This return has already been answered. Reload the page to see it.": "Esta devolução já foi respondida. Recarregue a página para vê-la.",
+  "This person is no longer on your team. Choose someone else.": "Esta pessoa já não faz parte da sua equipe. Escolha outra.",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "A função deste membro não permite confirmar pedidos. Mude a função ou escolha outra pessoa.",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "{n} pedidos ainda aguardam um pagamento pela sua conta atual, por isso outra conta ainda não pode substituí-la. Espere que sejam pagos ou expirem e depois troque as chaves.",
+  "This payment can't be collected: it is no longer on hold.": "Este pagamento não pode ser cobrado: já não está retido.",
+  "This request is still being processed. Wait a moment, then reload the page.": "Este pedido ainda está sendo processado. Aguarde um momento e recarregue a página.",
+  "This lost order has no phone number.": "Este pedido perdido não tem número de telefone.",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "Não enviado: este cliente parou as mensagens de marketing ou está bloqueado.",
+  "Add products to the transfer before you send it.": "Adicione produtos à transferência antes de enviá-la.",
+  "A product in this transfer was deleted. Remove its line first.": "Um produto desta transferência foi excluído. Remova primeiro a linha dele.",
+  "This link couldn't be opened. Open the video and copy its full address.": "Não foi possível abrir este link. Abra o vídeo e copie o endereço completo."
 }

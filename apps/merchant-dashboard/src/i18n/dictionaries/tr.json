@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "İlk pikselin anahtarını kullanmak için boş bırakın.",
   "Add another pixel": "Başka bir piksel ekle",
   "Remove pixel {n}": "{n}. pikseli kaldır",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Listeniz mi var? Kimlik kutusuna yapıştırın, her satır bir piksel olur."
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Listeniz mi var? Kimlik kutusuna yapıştırın, her satır bir piksel olur.",
+  "This return has already been answered. Reload the page to see it.": "Bu iade zaten yanıtlandı. Görmek için sayfayı yenileyin.",
+  "This person is no longer on your team. Choose someone else.": "Bu kişi artık ekibinizde değil. Başka birini seçin.",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "Bu ekip üyesinin rolü sipariş onaylayamaz. Rolünü değiştirin veya başka birini seçin.",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "{n} sipariş hâlâ mevcut hesabınız üzerinden ödeme bekliyor, bu yüzden başka bir hesap henüz onun yerini alamaz. Ödenmelerini veya sürelerinin dolmasını bekleyin, sonra anahtarları değiştirin.",
+  "This payment can't be collected: it is no longer on hold.": "Bu ödeme tahsil edilemez: artık blokede değil.",
+  "This request is still being processed. Wait a moment, then reload the page.": "Bu istek hâlâ işleniyor. Biraz bekleyin, sonra sayfayı yenileyin.",
+  "This lost order has no phone number.": "Bu kayıp siparişin telefon numarası yok.",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "Gönderilmedi: bu müşteri pazarlama mesajlarını durdurdu veya engellendi.",
+  "Add products to the transfer before you send it.": "Göndermeden önce transfere ürün ekleyin.",
+  "A product in this transfer was deleted. Remove its line first.": "Bu transferdeki bir ürün silindi. Önce satırını kaldırın.",
+  "This link couldn't be opened. Open the video and copy its full address.": "Bu bağlantı açılamadı. Videoyu açın ve tam adresini kopyalayın."
 }

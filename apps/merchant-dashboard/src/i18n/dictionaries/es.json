@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "Déjalo vacío para usar el token del primer píxel.",
   "Add another pixel": "Añadir otro píxel",
   "Remove pixel {n}": "Quitar el píxel {n}",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "¿Tienes una lista? Pégala en el campo del ID y cada línea será un píxel."
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "¿Tienes una lista? Pégala en el campo del ID y cada línea será un píxel.",
+  "This return has already been answered. Reload the page to see it.": "Esta devolución ya fue respondida. Recarga la página para verla.",
+  "This person is no longer on your team. Choose someone else.": "Esta persona ya no está en tu equipo. Elige a otra.",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "El rol de este miembro no permite confirmar pedidos. Cambia el rol o elige a otra persona.",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "{n} pedidos siguen esperando un pago por tu cuenta actual, así que otra cuenta no puede sustituirla todavía. Espera a que se paguen o caduquen y cambia las claves.",
+  "This payment can't be collected: it is no longer on hold.": "Este pago no se puede cobrar: ya no está retenido.",
+  "This request is still being processed. Wait a moment, then reload the page.": "Esta solicitud aún se está procesando. Espera un momento y recarga la página.",
+  "This lost order has no phone number.": "Este pedido perdido no tiene número de teléfono.",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "No enviado: este cliente dejó de recibir mensajes de marketing o está bloqueado.",
+  "Add products to the transfer before you send it.": "Añade productos al traslado antes de enviarlo.",
+  "A product in this transfer was deleted. Remove its line first.": "Se eliminó un producto de este traslado. Quita primero su línea.",
+  "This link couldn't be opened. Open the video and copy its full address.": "No se pudo abrir este enlace. Abre el vídeo y copia su dirección completa."
 }

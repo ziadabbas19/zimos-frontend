@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "留空则使用第一个像素的令牌。",
   "Add another pixel": "再添加一个像素",
   "Remove pixel {n}": "移除像素 {n}",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "有列表？粘贴到 ID 框中，每行会成为一个像素。"
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "有列表？粘贴到 ID 框中，每行会成为一个像素。",
+  "This return has already been answered. Reload the page to see it.": "此退货已处理过。请重新加载页面查看。",
+  "This person is no longer on your team. Choose someone else.": "此人已不在您的团队中。请选择其他人。",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "该成员的角色不能确认订单。请更改角色或选择其他人。",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "仍有 {n} 个订单在等待通过您当前账户付款，因此暂时不能更换为其他账户。请等它们付款或过期后再更改密钥。",
+  "This payment can't be collected: it is no longer on hold.": "无法收取此款项：该款项已不再冻结。",
+  "This request is still being processed. Wait a moment, then reload the page.": "此请求仍在处理中。请稍等片刻，然后重新加载页面。",
+  "This lost order has no phone number.": "此流失订单没有电话号码。",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "未发送：该客户已停止接收营销消息，或已被屏蔽。",
+  "Add products to the transfer before you send it.": "发送调拨前请先添加商品。",
+  "A product in this transfer was deleted. Remove its line first.": "此调拨中的一个商品已被删除。请先移除该行。",
+  "This link couldn't be opened. Open the video and copy its full address.": "无法打开此链接。请打开视频并复制完整地址。"
 }

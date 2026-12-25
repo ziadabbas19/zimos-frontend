@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "Laat leeg om het token van de eerste pixel te gebruiken.",
   "Add another pixel": "Nog een pixel toevoegen",
   "Remove pixel {n}": "Pixel {n} verwijderen",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Heb je een lijst? Plak die in het ID-veld en elke regel wordt een pixel."
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Heb je een lijst? Plak die in het ID-veld en elke regel wordt een pixel.",
+  "This return has already been answered. Reload the page to see it.": "Deze retour is al beantwoord. Laad de pagina opnieuw om die te zien.",
+  "This person is no longer on your team. Choose someone else.": "Deze persoon zit niet meer in je team. Kies iemand anders.",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "De rol van dit teamlid mag geen bestellingen bevestigen. Wijzig de rol of kies iemand anders.",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "{n} bestellingen wachten nog op een betaling via je huidige account, dus een ander account kan het nog niet vervangen. Wacht tot ze betaald of verlopen zijn en wijzig dan de sleutels.",
+  "This payment can't be collected: it is no longer on hold.": "Deze betaling kan niet worden geïnd: het bedrag is niet meer gereserveerd.",
+  "This request is still being processed. Wait a moment, then reload the page.": "Dit verzoek wordt nog verwerkt. Wacht even en laad de pagina opnieuw.",
+  "This lost order has no phone number.": "Deze verloren bestelling heeft geen telefoonnummer.",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "Niet verzonden: deze klant heeft marketingberichten stopgezet of is geblokkeerd.",
+  "Add products to the transfer before you send it.": "Voeg producten toe aan de verplaatsing voordat je die verstuurt.",
+  "A product in this transfer was deleted. Remove its line first.": "Een product in deze verplaatsing is verwijderd. Verwijder eerst de regel ervan.",
+  "This link couldn't be opened. Open the video and copy its full address.": "Deze link kon niet worden geopend. Open de video en kopieer het volledige adres."
 }

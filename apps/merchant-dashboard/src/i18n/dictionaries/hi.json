@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "पहले पिक्सेल का टोकन इस्तेमाल करने के लिए खाली छोड़ें।",
   "Add another pixel": "एक और पिक्सेल जोड़ें",
   "Remove pixel {n}": "पिक्सेल {n} हटाएँ",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "सूची है? उसे आईडी बॉक्स में पेस्ट करें, हर पंक्ति एक पिक्सेल बन जाएगी।"
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "सूची है? उसे आईडी बॉक्स में पेस्ट करें, हर पंक्ति एक पिक्सेल बन जाएगी।",
+  "This return has already been answered. Reload the page to see it.": "इस रिटर्न का जवाब पहले ही दिया जा चुका है। इसे देखने के लिए पेज फिर से लोड करें।",
+  "This person is no longer on your team. Choose someone else.": "यह व्यक्ति अब आपकी टीम में नहीं है। किसी और को चुनें।",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "इस सदस्य की भूमिका ऑर्डर कन्फ़र्म नहीं कर सकती। भूमिका बदलें या किसी और को चुनें।",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "{n} ऑर्डर अब भी आपके मौजूदा खाते से भुगतान का इंतज़ार कर रहे हैं, इसलिए अभी दूसरा खाता इसकी जगह नहीं ले सकता। उनके भुगतान होने या समय समाप्त होने तक रुकें, फिर कुंजियाँ बदलें।",
+  "This payment can't be collected: it is no longer on hold.": "यह भुगतान नहीं लिया जा सकता: अब यह होल्ड पर नहीं है।",
+  "This request is still being processed. Wait a moment, then reload the page.": "यह अनुरोध अभी प्रोसेस हो रहा है। थोड़ा रुकें, फिर पेज दोबारा लोड करें।",
+  "This lost order has no phone number.": "इस छूटे हुए ऑर्डर में फ़ोन नंबर नहीं है।",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "नहीं भेजा गया: इस ग्राहक ने मार्केटिंग संदेश बंद कर दिए हैं या वह ब्लॉक है।",
+  "Add products to the transfer before you send it.": "भेजने से पहले ट्रांसफ़र में प्रोडक्ट जोड़ें।",
+  "A product in this transfer was deleted. Remove its line first.": "इस ट्रांसफ़र का एक प्रोडक्ट हटा दिया गया था। पहले उसकी पंक्ति हटाएँ।",
+  "This link couldn't be opened. Open the video and copy its full address.": "यह लिंक नहीं खुल सका। वीडियो खोलें और उसका पूरा पता कॉपी करें।"
 }

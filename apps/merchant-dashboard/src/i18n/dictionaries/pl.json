@@ -13170,5 +13170,16 @@
   "Leave empty to use the first pixel's token.": "Zostaw puste, aby użyć tokenu pierwszego piksela.",
   "Add another pixel": "Dodaj kolejny piksel",
   "Remove pixel {n}": "Usuń piksel {n}",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Masz listę? Wklej ją w pole ID, a każdy wiersz stanie się pikselem."
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Masz listę? Wklej ją w pole ID, a każdy wiersz stanie się pikselem.",
+  "This return has already been answered. Reload the page to see it.": "Na ten zwrot już odpowiedziano. Odśwież stronę, aby go zobaczyć.",
+  "This person is no longer on your team. Choose someone else.": "Tej osoby nie ma już w Twoim zespole. Wybierz kogoś innego.",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "Rola tego członka zespołu nie pozwala potwierdzać zamówień. Zmień rolę lub wybierz kogoś innego.",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "Zamówienia czekające jeszcze na płatność przez obecne konto: {n}, dlatego nie można go jeszcze zastąpić innym. Poczekaj, aż zostaną opłacone lub wygasną, a potem zmień klucze.",
+  "This payment can't be collected: it is no longer on hold.": "Tej płatności nie można pobrać: środki nie są już zablokowane.",
+  "This request is still being processed. Wait a moment, then reload the page.": "To żądanie jest nadal przetwarzane. Poczekaj chwilę i odśwież stronę.",
+  "This lost order has no phone number.": "To utracone zamówienie nie ma numeru telefonu.",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "Nie wysłano: ten klient zrezygnował z wiadomości marketingowych lub jest zablokowany.",
+  "Add products to the transfer before you send it.": "Dodaj produkty do przesunięcia, zanim je wyślesz.",
+  "A product in this transfer was deleted. Remove its line first.": "Produkt z tego przesunięcia został usunięty. Najpierw usuń jego wiersz.",
+  "This link couldn't be opened. Open the video and copy its full address.": "Nie udało się otworzyć tego linku. Otwórz film i skopiuj jego pełny adres."
 }

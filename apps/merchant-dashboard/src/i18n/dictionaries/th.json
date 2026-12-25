@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "เว้นว่างไว้เพื่อใช้โทเค็นของพิกเซลแรก",
   "Add another pixel": "เพิ่มพิกเซลอีกตัว",
   "Remove pixel {n}": "ลบพิกเซล {n}",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "มีรายการอยู่แล้วใช่ไหม วางในช่องรหัส แล้วแต่ละบรรทัดจะเป็นหนึ่งพิกเซล"
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "มีรายการอยู่แล้วใช่ไหม วางในช่องรหัส แล้วแต่ละบรรทัดจะเป็นหนึ่งพิกเซล",
+  "This return has already been answered. Reload the page to see it.": "การคืนสินค้านี้ได้รับคำตอบแล้ว โหลดหน้าใหม่เพื่อดู",
+  "This person is no longer on your team. Choose someone else.": "บุคคลนี้ไม่ได้อยู่ในทีมของคุณแล้ว เลือกคนอื่น",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "บทบาทของสมาชิกคนนี้ยืนยันคำสั่งซื้อไม่ได้ เปลี่ยนบทบาทหรือเลือกคนอื่น",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "ยังมีคำสั่งซื้อ {n} รายการรอชำระเงินผ่านบัญชีปัจจุบัน จึงยังเปลี่ยนเป็นบัญชีอื่นไม่ได้ รอให้ชำระหรือหมดอายุก่อน แล้วจึงเปลี่ยนคีย์",
+  "This payment can't be collected: it is no longer on hold.": "เก็บเงินรายการนี้ไม่ได้ เพราะไม่ได้ถูกกันวงเงินไว้แล้ว",
+  "This request is still being processed. Wait a moment, then reload the page.": "คำขอนี้ยังดำเนินการอยู่ รอสักครู่แล้วโหลดหน้าใหม่",
+  "This lost order has no phone number.": "คำสั่งซื้อที่หลุดไปนี้ไม่มีหมายเลขโทรศัพท์",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "ไม่ได้ส่ง: ลูกค้ารายนี้หยุดรับข้อความการตลาดหรือถูกบล็อก",
+  "Add products to the transfer before you send it.": "เพิ่มสินค้าในการโอนก่อนส่ง",
+  "A product in this transfer was deleted. Remove its line first.": "สินค้าในการโอนนี้ถูกลบแล้ว ลบรายการของสินค้านั้นก่อน",
+  "This link couldn't be opened. Open the video and copy its full address.": "เปิดลิงก์นี้ไม่ได้ เปิดวิดีโอแล้วคัดลอกที่อยู่เต็ม"
 }

@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "پہلے پکسل کا ٹوکن استعمال کرنے کے لیے خالی چھوڑیں۔",
   "Add another pixel": "ایک اور پکسل شامل کریں",
   "Remove pixel {n}": "پکسل {n} ہٹائیں",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "فہرست ہے؟ اسے آئی ڈی کے خانے میں پیسٹ کریں، ہر سطر ایک پکسل بن جائے گی۔"
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "فہرست ہے؟ اسے آئی ڈی کے خانے میں پیسٹ کریں، ہر سطر ایک پکسل بن جائے گی۔",
+  "This return has already been answered. Reload the page to see it.": "اس واپسی کا جواب پہلے ہی دیا جا چکا ہے۔ اسے دیکھنے کے لیے صفحہ دوبارہ لوڈ کریں۔",
+  "This person is no longer on your team. Choose someone else.": "یہ شخص اب آپ کی ٹیم میں نہیں ہے۔ کسی اور کو منتخب کریں۔",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "اس رکن کا کردار آرڈرز کی تصدیق نہیں کر سکتا۔ کردار تبدیل کریں یا کسی اور کو منتخب کریں۔",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "{n} آرڈرز اب بھی آپ کے موجودہ اکاؤنٹ سے ادائیگی کے منتظر ہیں، اس لیے ابھی دوسرا اکاؤنٹ اس کی جگہ نہیں لے سکتا۔ ان کی ادائیگی یا میعاد ختم ہونے تک انتظار کریں، پھر کیز تبدیل کریں۔",
+  "This payment can't be collected: it is no longer on hold.": "یہ ادائیگی وصول نہیں کی جا سکتی: یہ اب ہولڈ پر نہیں ہے۔",
+  "This request is still being processed. Wait a moment, then reload the page.": "اس درخواست پر ابھی کام ہو رہا ہے۔ تھوڑا انتظار کریں، پھر صفحہ دوبارہ لوڈ کریں۔",
+  "This lost order has no phone number.": "اس کھوئے ہوئے آرڈر کا کوئی فون نمبر نہیں ہے۔",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "نہیں بھیجا گیا: اس گاہک نے مارکیٹنگ پیغامات بند کر دیے ہیں یا وہ بلاک ہے۔",
+  "Add products to the transfer before you send it.": "بھیجنے سے پہلے منتقلی میں مصنوعات شامل کریں۔",
+  "A product in this transfer was deleted. Remove its line first.": "اس منتقلی کی ایک پروڈکٹ حذف ہو چکی ہے۔ پہلے اس کی سطر ہٹائیں۔",
+  "This link couldn't be opened. Open the video and copy its full address.": "یہ لنک نہیں کھل سکا۔ ویڈیو کھولیں اور اس کا مکمل پتہ کاپی کریں۔"
 }

@@ -123,6 +123,17 @@ export const SERVER_ERRORS_AR: Readonly<Record<string, string>> = {
   AI_DISABLED: "مزايا الذكاء الاصطناعي غير متاحة.",
   AI_NOT_CONFIGURED: "مزايا الذكاء الاصطناعي غير متاحة بعد.",
   AI_LIMIT_REACHED: "وصلت إلى حد طلبات الذكاء الاصطناعي المتاحة الآن. حاول لاحقًا.",
+  RETURN_NOT_PENDING: "تم الرد على طلب الإرجاع هذا من قبل. أعد تحميل الصفحة لرؤيته.",
+  ASSIGNEE_NOT_MEMBER: "هذا الشخص لم يعد ضمن فريقك. اختر شخصًا آخر.",
+  ASSIGNEE_CANNOT_CONFIRM: "دور هذا الموظف لا يسمح بتأكيد الطلبات. غيّر دوره أو اختر موظفًا آخر.",
+  GATEWAY_SWITCH_HAS_PENDING_PAYMENTS: "عدد الطلبات التي ما زالت تنتظر الدفع عبر حسابك الحالي: {n}، لذلك لا يمكن استبداله بحساب آخر الآن. انتظر حتى تُدفع أو تنتهي مهلتها، ثم غيّر المفاتيح.",
+  PAYMENT_NOT_CAPTURABLE: "لا يمكن تحصيل هذه الدفعة: لم تعد محجوزة.",
+  IDEMPOTENCY_KEY_IN_PROGRESS: "ما زال هذا الطلب قيد التنفيذ. انتظر لحظة ثم أعد تحميل الصفحة.",
+  NO_PHONE: "لا يوجد رقم هاتف لهذا الطلب المفقود.",
+  MARKETING_NOT_ALLOWED: "لم تُرسل الرسالة: هذا العميل أوقف الرسائل التسويقية أو هو محظور.",
+  TRANSFER_EMPTY: "أضف منتجات إلى التحويل قبل إرساله.",
+  TRANSFER_VARIANT_GONE: "حُذف أحد منتجات هذا التحويل. احذف سطره أولًا.",
+  VIDEO_LINK_UNREADABLE: "تعذّر فتح هذا الرابط. افتح الفيديو وانسخ عنوانه كاملًا.",
 };
 
 /** The Arabic sentence for a server refusal, or null when this file has none for it. */
