@@ -14,7 +14,8 @@ const PAGE = "min-w-0 truncate text-[17px] leading-6 font-semibold text-ink md:t
 /**
  * Where the page sits, at the start of the toolbar: its menu group, then the
  * page. On a phone there is room for one thing, so it is the page's name
- * alone, at the size of an iPhone navigation title.
+ * alone, at the size of an iPhone navigation title. In a language with long
+ * words the group gives way first, so the page is read whole.
  */
 export function Breadcrumbs() {
   const location = useLocation();
@@ -31,7 +32,7 @@ export function Breadcrumbs() {
     <nav aria-label={t.breadcrumb} className="flex min-w-0 items-center gap-1.5">
       {groupLabel && groupLabel !== label && (
         <>
-          <span className="hidden shrink-0 text-[13px] font-medium text-ink-soft md:inline">{groupLabel}</span>
+          <span className="hidden min-w-0 shrink-[99] truncate text-[13px] font-medium text-ink-soft md:inline">{groupLabel}</span>
           <IconCaretRight className="hidden size-3 shrink-0 text-ink-soft/70 md:block rtl:-scale-x-100" aria-hidden />
         </>
       )}

@@ -139,13 +139,13 @@ export function BalanceWidget({ className }: { className?: string }) {
   const body = (
     <>
       <IconWallet className="size-4 shrink-0" aria-hidden />
-      {/* The balance and its button stand on a wide screen, where the bar has room for them. Narrower: the
-          orders it covers, on a phone their number only; the whole pill opens the top-up. */}
+      {/* The balance and its button stand on a wide screen, and the orders it covers with them where the bar
+          has room for all three. Narrower: those orders, on a phone their number only; the whole pill opens the top-up. */}
       <span className="tabular hidden whitespace-nowrap xl:inline">{formatMinorMoney(wallet.balance, wallet.currency)}</span>
-      <span className="hidden opacity-60 xl:inline" aria-hidden>
+      <span className="hidden opacity-60 min-[85rem]:inline" aria-hidden>
         ·
       </span>
-      <span className="whitespace-nowrap">
+      <span className="whitespace-nowrap xl:max-[85rem]:hidden">
         <span className="sm:hidden" aria-hidden>
           {count}
         </span>
