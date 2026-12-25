@@ -363,10 +363,15 @@ html.dark {
   /* A line that is cut at its end is cut below too, and Alexandria's Arabic hangs lower than
      its line box: without this room the ي of "في" loses its dots. The same is taken back
      outside, so no row grows. A padding or margin the element names itself still wins. */
-  .truncate,
-  [class*="line-clamp-"] {
+  .truncate {
     padding-block-end: 0.25em;
     margin-block-end: -0.25em;
+  }
+  /* A clamp's next line is still drawn under the last one it shows: with more room than this,
+     the tops of its letters came out below the "…". */
+  [class*="line-clamp-"] {
+    padding-block-end: 0.06em;
+    margin-block-end: -0.06em;
   }
 }
 /* ------------------------------------------------------------------ *
