@@ -94,13 +94,6 @@ const REPLIES: Readonly<Record<string, { answer: Text; to: string }>> = {
     },
     to: "/offers/upsells",
   },
-  "free-shipping": {
-    answer: {
-      en: "In «Shipping & Tax» under Settings, write the amount in «Free shipping from»: the cart shows the customer how much is left.",
-      ar: "في «الشحن والضرائب» ضمن الإعدادات اكتب المبلغ في «الشحن مجاني ابتداءً من»، وتعرض السلة للعميل المتبقي.",
-    },
-    to: "/shipping",
-  },
   "exit-popup": {
     answer: {
       en: "Yes: «Exit popup» in «Apps» shows a last coupon to a visitor about to leave.",

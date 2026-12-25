@@ -25,7 +25,6 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CopyButton } from "@/components/CopyButton";
 import { ProviderLogo } from "@/components/ProviderLogo";
 import { useToast } from "@/components/Toast";
-import { AppsLink } from "@/components/AppsLink";
 import { SETUP_AT } from "@/lib/appPages";
 import { APPS_ENABLED } from "@/lib/features";
 import { ManualMethodsSection } from "./ManualMethodsSection";
@@ -42,7 +41,6 @@ const STRINGS = {
     notAvailable: "Online payments aren't switched on for this server yet. Your store keeps taking cash on delivery.",
     offlineNotice:
       "Online checkout isn't live on the platform yet: shoppers see cash on delivery only. You can connect and test your gateway now.",
-    inApps: "Gateways and wallets",
     search: "Search the payment settings…",
     notConnected: "Not connected",
     connected: "Connected",
@@ -114,7 +112,6 @@ const STRINGS = {
     notAvailable: "الدفع الإلكتروني غير مفعّل على هذا الخادم بعد. متجرك مستمر في الدفع عند الاستلام.",
     offlineNotice:
       "الدفع الإلكتروني لم يُفعَّل على المنصة بعد: يرى العملاء الدفع عند الاستلام فقط. يمكنك ربط البوابة وتجربتها من الآن.",
-    inApps: "بوابات الدفع والمحافظ",
     search: "ابحث في إعدادات الدفع…",
     notConnected: "غير مربوطة",
     connected: "مربوطة",
@@ -280,10 +277,9 @@ export function PaymentsPage() {
   // With the gateways in the app library one section is left: a page of its own, with no list beside it.
   if (APPS_ENABLED) {
     return (
-      <div className="max-w-3xl space-y-4">
+      <div className="max-w-3xl">
         <h1 className="sr-only">{t.title}</h1>
         {pane}
-        <AppsLink to={SETUP_AT.payments} label={t.inApps} />
       </div>
     );
   }

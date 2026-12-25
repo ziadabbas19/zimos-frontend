@@ -73,8 +73,6 @@ export const VIP_STRINGS = {
     tierNeedsFix: "Needs a fix",
     tierRemoved: "{name} removed. Save to keep the change.",
     tiersFull: "You have the most tiers a store can have ({max}).",
-    membersLink: "A customer's tier",
-    membersLinkHint: "On the customer's page: the tier they are in and how far the next one is.",
     // customer card
     cardTitle: "VIP tier",
     cardHint: "From this customer's delivered orders.",
@@ -157,8 +155,6 @@ export const VIP_STRINGS = {
     tierNeedsFix: "يحتاج إلى تعديل",
     tierRemoved: "تم حذف {name}. احفظ لتثبيت التغيير.",
     tiersFull: "وصلت إلى الحد الأقصى لعدد المستويات ({max}).",
-    membersLink: "مستوى عميل معيّن",
-    membersLinkHint: "في صفحة العميل: مستواه الحالي وما يتبقى له للوصول إلى المستوى التالي.",
     // customer card
     cardTitle: "مستوى VIP",
     cardHint: "من طلبات هذا العميل التي تم تسليمها.",

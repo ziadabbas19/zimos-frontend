@@ -5,6 +5,7 @@ import type { Workspace } from "@store-builder/api-client";
 import { HELP_QUESTIONS } from "@/components/help/helpTopics";
 import { HELP_REPLIES } from "@/components/help/helpReplies";
 import { findNavItem, NAV_GROUPS, navFamily, sidebarRow } from "@/lib/navigation";
+import { MarketingPage } from "@/pages/marketing/MarketingPage";
 import { SHOWN_PAYMENT_SECTIONS } from "@/pages/payments/paymentSections";
 import { isSettingsSectionShown, SETTINGS_SECTIONS } from "@/pages/settings/settingsSections";
 import { SettingsPage } from "@/pages/settings/SettingsPage";
@@ -72,6 +73,17 @@ describe("the places apps left", () => {
     ["/payments?tab=manual", "/apps?type=payments"],
   ])("takes the old address %s to %s", async (from, to) => {
     expect(await landing(from)).toBe(to);
+  });
+
+  it.each([
+    ["/settings", <SettingsPage />],
+    ["/shipping", <ShippingTaxPage />],
+    ["/payments", <PaymentsPage />],
+    ["/marketing", <MarketingPage />],
+  ])("leaves no line on %s that only points at the library: the menu has it", async (route, page) => {
+    const { container } = renderWithProviders(page, { route });
+    await screen.findAllByRole("heading");
+    expect(container.querySelector('a[href^="/apps"]')).toBeNull();
   });
 
   it("tells the way to them as it is now", () => {

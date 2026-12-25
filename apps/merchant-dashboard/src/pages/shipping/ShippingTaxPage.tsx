@@ -39,9 +39,8 @@ import { DeliveryZonesSection } from "./DeliveryZonesSection";
 import { StoreHoursSection } from "./StoreHoursSection";
 import { ShippingProfilesSection } from "./ShippingProfilesSection";
 import { ShippingOptionsSection } from "./ShippingOptionsSection";
-import { SHIPPING_SECTION_STRINGS, shippingTabOf, useShippingSections } from "./ShippingTabs";
+import { shippingTabOf, useShippingSections } from "./ShippingTabs";
 import { WeightTiersSection } from "./WeightTiersSection";
-import { AppsLink } from "@/components/AppsLink";
 import { SETUP_AT } from "@/lib/appPages";
 import { APPS_ENABLED, TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
 import { ManualTrackingCard } from "./ManualTrackingCard";
@@ -417,7 +416,6 @@ function ShippingTaxBody() {
   const { sections, searchPlaceholder } = useShippingSections();
   const { current, select } = useSettingsSection(sections);
   const [params] = useSearchParams();
-  const sectionNames = useT(SHIPPING_SECTION_STRINGS);
   // What the pane holds: the section in the address, or the first.
   const tab = shippingTabOf(current);
   const shown = sections.find((section) => section.id === tab) ?? sections[0];
@@ -426,7 +424,7 @@ function ShippingTaxBody() {
   if (APPS_ENABLED && params.get("tab") === "carriers") return <Navigate to={SETUP_AT.couriers} replace />;
 
   return (
-    <SettingsLayout title={tr.title} sections={sections} current={current} onSelect={select} searchPlaceholder={searchPlaceholder} searchScope="shipping" listFooter={APPS_ENABLED && <AppsLink to={SETUP_AT.couriers} label={sectionNames.carriers} />}>
+    <SettingsLayout title={tr.title} sections={sections} current={current} onSelect={select} searchPlaceholder={searchPlaceholder} searchScope="shipping">
       <SettingsPane title={shown.label} description={shown.description} icon={shown.icon} tone={shown.tone}>
         <div className="space-y-6">
 

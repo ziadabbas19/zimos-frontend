@@ -62,8 +62,6 @@ export const LOYALTY_STRINGS = {
     groupSpend: "Spending points",
     groupExpiry: "When points expire",
     holdersTitle: "Points your customers hold",
-    holdersLink: "One customer's points",
-    holdersLinkHint: "On the customer's page: the balance, its history, and adding or taking points.",
     // customer card
     cardTitle: "Loyalty points",
     cardHint: "Earned on delivered orders, spent at checkout.",
@@ -160,8 +158,6 @@ export const LOYALTY_STRINGS = {
     groupSpend: "استخدام النقاط",
     groupExpiry: "متى تنتهي النقاط",
     holdersTitle: "نقاط عملائك",
-    holdersLink: "نقاط عميل معيّن",
-    holdersLinkHint: "في صفحة العميل: رصيده وحركة نقاطه، مع إمكانية الإضافة أو الخصم.",
     // customer card
     cardTitle: "نقاط الولاء",
     cardHint: "يكسبها من الطلبات التي تم تسليمها، ويستخدمها في صفحة الدفع.",

@@ -10,9 +10,7 @@ import { useT, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { TextField } from "@/components/Field";
 import { CopyButton } from "@/components/CopyButton";
-import { AppsLink } from "@/components/AppsLink";
 import { apiClient } from "@/lib/apiClient";
-import { SETUP_AT } from "@/lib/appPages";
 import { APPS_ENABLED } from "@/lib/features";
 import { useCachedAsync } from "@/lib/useCachedAsync";
 import { TrackingPixelsSection } from "./TrackingPixelsSection";
@@ -25,7 +23,6 @@ const STRINGS = {
     title: "Tracking tools",
     description: "Your pixels and tags, and tracked links for your ads.",
     linksOnly: "Tracked links for your ads.",
-    pixels: "Pixels",
     utmTitle: "Tracked link for an ad",
     utmDesc: "UTM tags on a store link show which ad brought each visit. Nothing is saved: copy the link into your ad.",
     where: "Where the ad runs",
@@ -46,7 +43,6 @@ const STRINGS = {
     title: "أدوات التتبع",
     description: "البيكسلات والأكواد، والروابط المتتبعة لإعلاناتك.",
     linksOnly: "روابط متتبعة لإعلاناتك.",
-    pixels: "البيكسلات",
     utmTitle: "رابط متتبع لإعلان",
     utmDesc: "علامات UTM على رابط المتجر تبيّن أي إعلان جاء بكل زيارة. لا يُحفظ شيء: انسخ الرابط إلى إعلانك.",
     where: "أين يُعرض الإعلان",
@@ -260,7 +256,6 @@ export function MarketingPage() {
         </Card>
 
         {APPS_ENABLED && shared}
-        {APPS_ENABLED && <AppsLink to={SETUP_AT.pixels} label={t.pixels} />}
       </div>
     </div>
   );

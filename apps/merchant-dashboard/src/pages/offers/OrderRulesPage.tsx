@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { couponsGetOrderRules, couponsSaveOrderRules } from "@store-builder/api-client";
-import { IconCourier } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -12,44 +11,35 @@ import { APPS_ENABLED } from "@/lib/features";
 import { DataState } from "@/components/DataState";
 import { MoneyInput } from "@/components/MoneyInput";
 import { SaveBar } from "@/components/SaveBar";
-import { SettingsGroup, SettingsLinkRow } from "@/components/settings";
+import { SettingsGroup } from "@/components/settings";
 import { useToast } from "@/components/Toast";
 import { FormProblem, OfferPage, OfferPreview } from "./OfferKit";
 
 /**
- * Minimum order and free shipping. The minimum is set here; the
- * free-shipping threshold belongs to the shipping settings, and the store
- * shows the customer how far they are from it.
+ * The minimum order. Free shipping from an amount is a shipping setting
+ * (/shipping).
  */
 
 const STRINGS = {
   en: {
-    title: "Minimum order and free shipping",
+    title: "Minimum order",
     description: "A floor under small orders, and a reason to add one more thing.",
-    minimumGroup: "Minimum order",
     minimum: "Minimum order amount",
     minimumHint: "Leave blank for no minimum. It does not apply to orders your team enters.",
     invalid: "Write an amount in numbers, like 150, or leave it blank for no minimum.",
     previewWith: "An order under {amount} is not accepted: the shopper is told how much more to add.",
     previewNone: "No minimum: every order is accepted, whatever its amount.",
     saved: "Minimum order saved.",
-    freeGroup: "Free shipping",
-    freeTitle: "Free shipping from an amount",
-    freeHint: "Set in the shipping settings. The cart shows the shopper how much is left to reach it.",
   },
   ar: {
-    title: "الحد الأدنى للطلب والشحن المجاني",
+    title: "الحد الأدنى للطلب",
     description: "حد أدنى للطلبات الصغيرة، وسبب لإضافة منتج آخر.",
-    minimumGroup: "الحد الأدنى للطلب",
     minimum: "الحد الأدنى للطلب",
     minimumHint: "اتركه فارغًا لعدم وضع حد أدنى. لا يُطبَّق على الطلبات التي يُدخلها فريقك.",
     invalid: "اكتب مبلغًا بالأرقام، مثل 150، أو اتركه فارغًا لعدم وضع حد أدنى.",
     previewWith: "الطلب الأقل من {amount} لا يُقبل: يُخبَر العميل بالمبلغ المتبقي ليكمل.",
     previewNone: "لا يوجد حد أدنى: يُقبل أي طلب مهما كان مبلغه.",
     saved: "تم حفظ الحد الأدنى للطلب.",
-    freeGroup: "الشحن المجاني",
-    freeTitle: "شحن مجاني من مبلغ معين",
-    freeHint: "يُحدَّد من إعدادات الشحن. تعرض السلة للعميل المبلغ المتبقي للوصول إليه.",
   },
 } satisfies Messages;
 
@@ -105,7 +95,7 @@ export function OrderRulesPage() {
     <OfferPage title={t.title} description={t.description} width="form" back={APPS_ENABLED ? null : undefined}>
       <DataState loading={rules.loading} error={rules.error} onRetry={() => rules.refresh()}>
         <div className="space-y-4">
-          <SettingsGroup title={t.minimumGroup}>
+          <SettingsGroup>
             <div className="space-y-3 px-4 py-4">
               <MoneyInput
                 label={t.minimum}
@@ -126,10 +116,6 @@ export function OrderRulesPage() {
                 </p>
               </OfferPreview>
             </div>
-          </SettingsGroup>
-
-          <SettingsGroup title={t.freeGroup}>
-            <SettingsLinkRow to="/shipping" icon={IconCourier} tone="green" label={t.freeTitle} hint={t.freeHint} />
           </SettingsGroup>
 
           <FormProblem>{error}</FormProblem>

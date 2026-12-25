@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { IconAward, IconCoins, IconCustomers, IconPeople } from "@/components/icons";
+import { IconAward, IconCoins, IconPeople } from "@/components/icons";
 import { Alert } from "@store-builder/ui";
 import {
   LOYALTY_LIMITS,
@@ -20,7 +20,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { ReportKpiStrip } from "@/components/report/ReportKpiStrip";
-import { SettingsGroup, SettingsLinkRow, SettingsRow, SettingsSwitch } from "@/components/settings";
+import { SettingsGroup, SettingsRow, SettingsSwitch } from "@/components/settings";
 import { KpiCard } from "@/components/KpiCard";
 import { SaveBar } from "@/components/SaveBar";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -378,10 +378,6 @@ export function LoyaltyProgramPage() {
                 />
               </SettingsGroup>
             </div>
-
-            <SettingsGroup>
-              <SettingsLinkRow to="/customers" icon={IconCustomers} label={t.holdersLink} hint={t.holdersLinkHint} />
-            </SettingsGroup>
 
             {failure && <Alert variant="danger">{failure}</Alert>}
 
