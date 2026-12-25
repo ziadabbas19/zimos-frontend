@@ -137,6 +137,8 @@ describe("DashboardHomePage", () => {
     expect(within(numbers).getByRole("button", { name: /^Total sales.*25\.0%/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Date range: Last 30 days" })).toBeInTheDocument();
     expect(api.request).toHaveBeenCalledWith(expect.stringMatching(/^\/workspaces\/ws_1\/analytics\/overview\?.*compare=previous/));
+    // One answer holds both periods: the days before are not asked for apart.
+    expect(api.request).not.toHaveBeenCalledWith(expect.stringMatching(/compare=none/));
 
     // The store's name is its title for a screen reader; the picker stands in its place.
     expect(screen.getByRole("heading", { level: 1 })).toHaveClass("sr-only");
