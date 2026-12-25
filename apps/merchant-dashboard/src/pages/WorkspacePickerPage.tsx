@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { IconCaretRight, IconCelebrate, IconDraft, IconExternal } from "@/components/icons";
 import { Button, Card, CardContent, Input, Label, Alert, ZLoader } from "@store-builder/ui";
 import { apiErrorDetails, isApiErrorCode, type BusinessType, type PublicPlan, type Workspace } from "@store-builder/api-client";
@@ -10,6 +10,7 @@ import { HelpMark } from "@/components/HelpMark";
 import { suggestSlug, storeHost, storeUrl } from "@/lib/storeAddress";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { apiClient } from "@/lib/apiClient";
+import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
 import { StoreAddressField } from "@/components/StoreAddressField";
 import { CopyButton } from "@/components/CopyButton";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -25,6 +26,7 @@ const STRINGS = {
     setUp: "Set up your store",
     signedInAs: "Signed in as {email}.",
     signOut: "Sign out",
+    switchAccount: "Switch account",
     open: "Open",
     createTitle: "Create a new store",
     storeName: "Store name",
@@ -51,6 +53,7 @@ const STRINGS = {
     setUp: "إعداد متجرك",
     signedInAs: "مسجّل الدخول باسم {email}.",
     signOut: "تسجيل الخروج",
+    switchAccount: "تبديل الحساب",
     open: "فتح",
     createTitle: "إنشاء متجر جديد",
     storeName: "اسم المتجر",
@@ -183,6 +186,12 @@ export function WorkspacePickerPage() {
             <p className="mt-2 text-sm text-ink-soft">
               {fmt(t.signedInAs, { email: user?.email ?? "" })}{" "}
               <SignOutButton className="min-h-11 cursor-pointer text-primary hover:underline">{t.signOut}</SignOutButton>
+              {/* No account menu on this page: the sign-in page lists the accounts of this device. */}
+              {MULTI_ACCOUNT_ENABLED && (
+                <Link to="/login" className="ms-4 inline-flex min-h-11 items-center text-primary hover:underline">
+                  {t.switchAccount}
+                </Link>
+              )}
             </p>
           </div>
         </div>

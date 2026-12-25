@@ -556,6 +556,15 @@ export class ApiClient {
     this.tokenStorage.clear();
   }
 
+  /**
+   * Runs `change` while no tab of this site is refreshing the tokens: for
+   * putting another account's in their place, so the ones taken out are the
+   * last the server gave and no refresh on its way writes over the new ones.
+   */
+  inRefreshTurn<T>(change: () => T): Promise<T> {
+    return inRefreshTurn(async () => change());
+  }
+
   /** Low-level request used by every typed method below. Handles one
    * transparent retry after a silent refresh if the server returns 401. */
   async request<T>(path: string, opts: RequestOptions = {}): Promise<T> {

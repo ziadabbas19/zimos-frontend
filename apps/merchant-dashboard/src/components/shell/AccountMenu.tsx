@@ -2,13 +2,17 @@ import { useRef, useState } from "react";
 import { IconAccount, IconCaretDown, IconCheck, IconEdit, IconPlus, IconSignOut } from "@/components/icons";
 import { cn, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@store-builder/ui";
 import { SignOutConfirmDialog } from "@/components/SignOutButton";
+import { AccountLine } from "@/components/shell/AccountLine";
 import { Avatar } from "@/components/shell/Avatar";
 import { StoreTile } from "@/components/shell/StoreTile";
 import { useAccountCard } from "@/components/shell/useAccountCard";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
+import { useWaitingAccounts } from "@/lib/savedAccounts";
 import { storeLogoOf } from "@/lib/storeIcon";
+import { switchAccount } from "@/lib/switchAccount";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { useGuardedLeave } from "@/lib/useUnsavedGuard";
 
@@ -20,6 +24,8 @@ const STRINGS = {
     addStore: "Add a store",
     editDetails: "Edit your details",
     otherAccount: "Use another account",
+    otherAccounts: "Your other accounts",
+    addAccount: "Add another account",
     signOut: "Sign out",
   },
   ar: {
@@ -29,6 +35,8 @@ const STRINGS = {
     addStore: "إضافة متجر",
     editDetails: "تعديل بياناتك",
     otherAccount: "الدخول بحساب آخر",
+    otherAccounts: "حساباتك الأخرى",
+    addAccount: "إضافة حساب آخر",
     signOut: "تسجيل الخروج",
   },
 } satisfies Messages;
@@ -40,8 +48,8 @@ const ITEM = "min-h-9 cursor-pointer gap-2.5 rounded-[0.625rem] px-2.5 pointer-c
  * The store being worked on and who is signed in, at the end of the toolbar:
  * the store's picture, with its name and the member's beside it from `lg` up.
  * It opens the account menu: the account, the stores with their pictures and
- * names (the open one ticked) and a way to add one, the member's own details
- * and sign out. Settings, the language and light or dark
+ * names (the open one ticked) and a way to add one, the member's own details,
+ * the other accounts signed in on this device and sign out. Settings, the language and light or dark
  * are at the foot of the side menu.
  */
 export function AccountMenu() {
@@ -55,6 +63,7 @@ export function AccountMenu() {
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const { name: userLabel, letter, role } = useAccountCard();
   const { currentWorkspace, workspaces, selectWorkspace } = useWorkspace();
+  const waiting = useWaitingAccounts();
 
   return (
     <>
@@ -142,11 +151,30 @@ export function AccountMenu() {
             <IconEdit className="size-[18px] text-ink-soft" aria-hidden />
             {t.editDetails}
           </DropdownMenuItem>
-          {/* One account is signed in at a time: another one starts by signing this one out, which asks first. */}
-          <DropdownMenuItem onClick={() => setConfirmSignOut(true)} className={ITEM}>
-            <IconAccount className="size-[18px] text-ink-soft" aria-hidden />
-            {t.otherAccount}
-          </DropdownMenuItem>
+          {MULTI_ACCOUNT_ENABLED ? (
+            <>
+              <DropdownMenuSeparator className="mx-1.5" />
+              <DropdownMenuGroup>
+                {waiting.length > 0 && <DropdownMenuLabel className="px-2.5 pt-1.5 pb-1">{t.otherAccounts}</DropdownMenuLabel>}
+                {waiting.map((account) => (
+                  <DropdownMenuItem key={account.id} onClick={() => leave(() => void switchAccount(account.id))} className={`${ITEM} py-1.5`}>
+                    <AccountLine account={account} />
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+              {/* The sign-in page, with this account still open: signing in there keeps both. */}
+              <DropdownMenuItem onClick={() => leave(() => navigate("/login"))} className={ITEM}>
+                <IconAccount className="size-[18px] text-ink-soft" aria-hidden />
+                {t.addAccount}
+              </DropdownMenuItem>
+            </>
+          ) : (
+            // One account at a time: another one starts by signing this one out, which asks first.
+            <DropdownMenuItem onClick={() => setConfirmSignOut(true)} className={ITEM}>
+              <IconAccount className="size-[18px] text-ink-soft" aria-hidden />
+              {t.otherAccount}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator className="mx-1.5" />
           <DropdownMenuItem variant="destructive" onClick={() => setConfirmSignOut(true)} className={ITEM}>
             <IconSignOut className="size-[18px] rtl:-scale-x-100" aria-hidden />
