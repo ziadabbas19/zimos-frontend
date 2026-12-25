@@ -364,9 +364,10 @@ function EditOrderForm({
     // A half address used to be left out while the page said "Order updated".
     const needed = { country, city, addressLine };
     const missing = (Object.keys(needed) as Array<keyof typeof needed>).filter((key) => !needed[key].trim());
-    const written = [city, province, addressLine, postalCode].some((part) => part.trim() !== "");
-    const had = Boolean(order.shippingAddressSnapshot?.addressLine);
-    if (missing.length > 0 && (written || had)) {
+    const parts = [country, city, province, addressLine, postalCode];
+    const opened = [addr.country ?? "EG", addr.city, addr.province, addr.addressLine, addr.postalCode].map(formValue);
+    // Left as it came, it is not asked for: a store whose checkout takes no city still writes its notes.
+    if (missing.length > 0 && parts.some((part, i) => part.trim() !== opened[i].trim())) {
       setFormError(null);
       setFieldErrors(Object.fromEntries(missing.map((key) => [`shippingAddress.${key}`, t.addressIncomplete])));
       return;
