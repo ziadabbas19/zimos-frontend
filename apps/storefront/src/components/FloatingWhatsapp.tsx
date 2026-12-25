@@ -1,5 +1,6 @@
 "use client";
 
+import { whatsappNumber } from "@/lib/egypt";
 import { useStore } from "@/lib/StoreContext";
 import { WhatsAppIcon } from "./Icons";
 
@@ -10,9 +11,10 @@ import { WhatsAppIcon } from "./Icons";
  */
 export function FloatingWhatsapp({ phone, message }: { phone: string; message: string }) {
   const { t } = useStore();
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length < 8) return null;
-  const href = `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+  // wa.me opens a number only with its country code: a stored "010…" goes out as "2010…".
+  const number = whatsappNumber(phone);
+  if (!number) return null;
+  const href = `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
   return (
     <a
       href={href}
