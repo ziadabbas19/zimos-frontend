@@ -3,6 +3,7 @@ import { ORDER_SORTS, type OrderRiskCounts } from "@store-builder/api-client";
 import { Button, Input, cn } from "@store-builder/ui";
 import { IconBookmark, IconDelete } from "@/components/icons";
 import { DateFilterField, useDateFilterText } from "@/components/date/DateFilterField";
+import { useWorkspace } from "@/context/WorkspaceContext";
 import { FilterChoice, FilterGroup, FilterSheet } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
@@ -38,7 +39,7 @@ const STRINGS = {
     viewSaved: "The view “{name}” is saved.",
     viewDeleted: "The view “{name}” is deleted.",
     dates: "Date",
-    datesHint: "Days follow this device's clock.",
+    datesHint: "Days follow your store's time zone.",
     rangeInvalid: "The start date is after the end date, so the dates aren't applied.",
     risk: "Risk",
     riskAny: "Any risk",
@@ -68,7 +69,7 @@ const STRINGS = {
     viewSaved: "تم حفظ العرض «{name}».",
     viewDeleted: "تم حذف العرض «{name}».",
     dates: "التاريخ",
-    datesHint: "الأيام بتوقيت هذا الجهاز.",
+    datesHint: "الأيام بتوقيت متجرك.",
     rangeInvalid: "تاريخ البداية بعد تاريخ النهاية، لذلك لم يتم تطبيق التواريخ.",
     risk: "الخطورة",
     riskAny: "أي خطورة",
@@ -99,7 +100,7 @@ export function useActiveFilterChips(query: OrdersQuery, options: OrderFilterOpt
   const t = useT(STRINGS);
   const riskLabel = useRiskLevelLabel();
   const extraChips = useOrderFilterChips(query.extra, options);
-  const datesText = useDateFilterText();
+  const datesText = useDateFilterText(useWorkspace().currentWorkspace?.timezone);
   const chips: ActiveFilterChip[] = [];
 
   if (query.from || query.to) {
@@ -159,6 +160,7 @@ export function OrdersFilterSheet({
   const riskLabel = useRiskLevelLabel();
   const columnLabel = useColumnLabel();
   const { prefs } = query;
+  const timeZone = useWorkspace().currentWorkspace?.timezone;
 
   const shownColumns = shownOrderColumns(prefs.columns);
   const applyLabel = total === undefined ? t.showAll : total === 0 ? t.showNone : fmt(t.show, { orders: countOf("order", total) });
@@ -168,7 +170,7 @@ export function OrdersFilterSheet({
       <SavedViewsGroup query={query} saved={saved} t={t} />
 
       <FilterGroup label={t.dates} hint={t.datesHint}>
-        <DateFilterField clearable label={t.dates} value={query} onChange={({ from, to }) => query.patch({ from: from || null, to: to || null })} />
+        <DateFilterField clearable timeZone={timeZone} label={t.dates} value={query} onChange={({ from, to }) => query.patch({ from: from || null, to: to || null })} />
         {query.rangeInvalid && (
           <p className="mt-2 text-xs font-medium text-danger" role="alert">
             {t.rangeInvalid}

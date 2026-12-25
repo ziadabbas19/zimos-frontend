@@ -6,6 +6,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { DateFilterField, filterDays } from "@/components/date/DateFilterField";
+import { useWorkspace } from "@/context/WorkspaceContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { useOrderLabels } from "../orderLabels";
@@ -92,7 +93,9 @@ export function ExportAcceptedOrdersDialog({
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const week = filterDays("7d");
+  // The export reads the days on the store's clock, as the list does.
+  const timeZone = useWorkspace().currentWorkspace?.timezone;
+  const week = filterDays("7d", timeZone);
   const [{ from, to }, setDates] = useState({ from: initial?.from?.slice(0, 10) || week.from, to: initial?.to?.slice(0, 10) || week.to });
   const [stage, setStage] = useState<OrderStage | "">(initial?.stage && STAGES.includes(initial.stage) ? initial.stage : "");
   const [format, setFormat] = useState<"csv" | "xlsx">("csv");
@@ -180,7 +183,7 @@ export function ExportAcceptedOrdersDialog({
           <p className="text-sm text-ink-soft">{t.columns}</p>
           <div>
             <p className="mb-1 text-sm font-medium text-ink">{t.dates}</p>
-            <DateFilterField label={t.dates} value={{ from, to }} onChange={setDates} />
+            <DateFilterField timeZone={timeZone} label={t.dates} value={{ from, to }} onChange={setDates} />
           </div>
           <label className="block text-sm text-ink">
             <span className="mb-1 block font-medium">{t.stage}</span>

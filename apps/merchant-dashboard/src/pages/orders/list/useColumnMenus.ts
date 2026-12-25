@@ -1,6 +1,7 @@
 import { ORDER_SOURCES, type OrderPipeline, type OrderRiskCounts, type OrderSort, type OrderStage } from "@store-builder/api-client";
+import { useWorkspace } from "@/context/WorkspaceContext";
 import { getLocale, useT, type Messages } from "@/i18n/LocaleContext";
-import { addDays, dayString } from "@/lib/reportRange";
+import { addDays, dayString, storeToday } from "@/lib/reportRange";
 import { useRiskLevelLabel, type RiskLevel } from "@/pages/fraud/RiskBadge";
 import { PAYMENT_METHODS, useSourceLabel, type OrderFilterKey, type OrderFilterOptions } from "../components/OrderListFilters";
 import { useOrderLabels } from "../orderLabels";
@@ -61,10 +62,10 @@ const PERIODS = [
 ] as const;
 const RISKS: readonly RiskLevel[] = ["high", "moderate", "low"];
 
-/** The days a period stands for, ending today on this device's calendar. */
-function periodDays(back: number): { from: string; to: string } {
-  const now = new Date();
-  return { from: dayString(addDays(now, -back)), to: dayString(now) };
+/** The days a period stands for, ending today on the store's calendar: the list reads them on its clock. */
+function periodDays(back: number, timeZone: string | undefined): { from: string; to: string } {
+  const today = storeToday(timeZone);
+  return { from: dayString(addDays(today, -back)), to: dayString(today) };
 }
 
 /** The headings of the orders table that sort or filter. Delivery chance is worked out per page, so the server has nothing to sort it by. */
@@ -96,6 +97,7 @@ export function useColumnMenus({
   const sourceLabel = useSourceLabel();
   const riskLabel = useRiskLevelLabel();
   const { values } = query.extra;
+  const timeZone = useWorkspace().currentWorkspace?.timezone;
 
   const any: ColumnMenuOption = { value: "", label: t.any };
   const filter = (id: OrderFilterKey, label: string, choices: readonly ColumnMenuOption[] | null): ColumnMenuGroup => ({
@@ -115,7 +117,7 @@ export function useColumnMenus({
 
   const dated = Boolean(query.from || query.to);
   const period = PERIODS.find(([, back]) => {
-    const days = periodDays(back);
+    const days = periodDays(back, timeZone);
     return days.from === query.from && days.to === query.to;
   })?.[0];
   // Null: this role may not read the governorates. The sheet still takes one typed.
@@ -209,7 +211,7 @@ export function useColumnMenus({
           options: [any, ...PERIODS.map(([key]) => ({ value: key, label: t[key] }))],
           onChange: (next) => {
             const back = PERIODS.find(([key]) => key === next)?.[1];
-            query.patch(back === undefined ? { from: null, to: null } : periodDays(back));
+            query.patch(back === undefined ? { from: null, to: null } : periodDays(back, timeZone));
           },
         },
       ],

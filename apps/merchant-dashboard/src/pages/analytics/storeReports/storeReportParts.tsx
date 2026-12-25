@@ -20,6 +20,7 @@ import { fmt, useT } from "@/i18n/LocaleContext";
 import { REPORT_TAB_LABELS, REPORT_TAB_PATHS, type ReportTabKey } from "@/pages/reports/reportTabs";
 import { STORE_REPORT_STRINGS, STORE_REPORTS_INDEX, type StoreReportSlug } from "./storeReportStrings";
 import { dateFormat } from "@/lib/dates";
+import { dayString, storeToday } from "@/lib/reportRange";
 
 // ------------------------------------------------------------ date range --
 
@@ -46,20 +47,6 @@ const shiftDay = (day: string, days: number) => utcToDay(dayToUtc(day) + days * 
 /** A real calendar day written "YYYY-MM-DD". */
 function isDay(text: string | null): text is string {
   return !!text && DAY_PATTERN.test(text) && utcToDay(dayToUtc(text)) === text;
-}
-
-/** Today on the store's own calendar (the reports count days in its time zone), or the browser's when unknown. */
-function storeToday(timeZone: string | undefined): string {
-  const now = new Date();
-  try {
-    const parts = dateFormat({ timeZone, year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA").formatToParts(now);
-    const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
-    const day = `${pick("year")}-${pick("month")}-${pick("day")}`;
-    if (isDay(day)) return day;
-  } catch {
-    /* a zone this browser doesn't know: fall through to its own day */
-  }
-  return utcToDay(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 
 /** First and last day of a preset, both included. */
@@ -111,7 +98,7 @@ export function useStoreReportRange(): StoreReportRangeState {
   const [params, setParams] = useSearchParams();
   const timeZone = currentWorkspace?.timezone;
   // One "today" per store and page: the window must not move (and refetch) while the page is open.
-  const today = useMemo(() => storeToday(timeZone), [timeZone]);
+  const today = useMemo(() => dayString(storeToday(timeZone)), [timeZone]);
 
   const rangeParam = params.get("range");
   const fromParam = params.get("from");

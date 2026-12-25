@@ -85,6 +85,22 @@ export function parseDay(text: string | null): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/**
+ * Today on the store's own calendar (Workspace.timezone), as that day's
+ * midnight on this device, for what the server counts by the store's days; the
+ * device's own day when the zone is not known.
+ */
+export function storeToday(timeZone: string | undefined): Date {
+  const now = new Date();
+  try {
+    const parts = dateFormat({ timeZone, year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA").formatToParts(now);
+    const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+    return parseDay(`${pick("year")}-${pick("month")}-${pick("day")}`) ?? startOfDay(now);
+  } catch {
+    return startOfDay(now); // a zone this browser doesn't know
+  }
+}
+
 /** The Friday after November's fourth Thursday; the season's sale runs from it to the Monday. */
 function whiteFriday(year: number): Date {
   const first = new Date(year, 10, 1);

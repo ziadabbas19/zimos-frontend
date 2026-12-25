@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { reportQuery, resolveReportRange } from "./reportRange";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { dayString, reportQuery, resolveReportRange, storeToday } from "./reportRange";
 
 // Monday 21 December 2026, in the afternoon.
 const NOW = new Date(2026, 11, 21, 14, 30);
@@ -8,6 +8,21 @@ const days = (query: string, now = NOW) => {
   const range = at(query, now);
   return [range.fromDay, range.toDay];
 };
+
+describe("the store's today", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("is the day on the store's clock, not on this device's", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-21T22:30:00Z") });
+    expect(dayString(storeToday("Africa/Cairo"))).toBe("2026-12-22");
+    expect(dayString(storeToday("America/New_York"))).toBe("2026-12-21");
+  });
+
+  it("is this device's when the zone is unknown", () => {
+    vi.useFakeTimers({ now: NOW });
+    expect(dayString(storeToday("Nowhere/Land"))).toBe("2026-12-21");
+  });
+});
 
 describe("the presets", () => {
   it.each([
