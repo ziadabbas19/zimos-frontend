@@ -388,7 +388,7 @@ const PROFILE_STRINGS = {
     secondaryHint: "Accents and badges.",
     preview: "Preview",
     addToCart: "Add to cart",
-    sale: "Sale",
+    sale: "Discount",
     viewDetails: "View details",
     saving: "Saving…",
     save: "Save",

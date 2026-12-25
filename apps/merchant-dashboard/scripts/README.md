@@ -4,6 +4,11 @@
   templates' files under `src/pages/website/templates/generated/`.
 - `import-store-templates.mjs` (`npm run templates:import`): adds those
   templates to the platform console, below.
+- `dashboard-texts.mjs`: the dashboard's texts in its 19 other languages.
+  Run bare, it says how many each dictionary (`src/i18n/dictionaries/`) has and
+  which texts are missing; `--missing out.json` writes them out to translate,
+  `--add fr in.json` puts `{ "English text": "traduction" }` in one. Run it
+  after adding or rewording a text: what has no translation shows in English.
 
 ## Importing the store templates into the console
 

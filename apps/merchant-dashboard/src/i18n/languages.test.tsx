@@ -1,9 +1,11 @@
+import fs from "node:fs";
+import path from "node:path";
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { fmt, getIntlLocale, getLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { renderWithProviders } from "@/test/renderWithProviders";
-import { dictionaryLoader, LANGUAGES } from "./languages";
+import { LANGUAGES } from "./languages";
 
 const STRINGS = {
   en: { orders: "Orders", more: "Show {n} more", own: "A line no dictionary has" },
@@ -22,6 +24,11 @@ function Page() {
   );
 }
 
+/** A dictionary is a large file: the first time it is opened takes the test runner a few seconds. */
+const OPENED = { timeout: 20_000 };
+
+const dictionaryOf = (code: string): Record<string, string> => JSON.parse(fs.readFileSync(path.resolve(__dirname, `dictionaries/${code}.json`), "utf8"));
+
 afterEach(() => localStorage.removeItem("zimos.locale"));
 
 describe("the dashboard's languages", () => {
@@ -30,35 +37,36 @@ describe("the dashboard's languages", () => {
     await user.click(screen.getByRole("button", { name: "Language: English" }));
     await user.click(await screen.findByRole("button", { name: /^Français/ }));
 
-    expect(await screen.findByRole("heading", { name: "Commandes" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Commandes" }, OPENED)).toBeInTheDocument();
     expect(screen.getByText("Afficher 3 de plus")).toBeInTheDocument();
     expect(screen.getByText("A line no dictionary has")).toBeInTheDocument();
     expect(localStorage.getItem("zimos.locale")).toBe("fr");
     expect(document.documentElement).toHaveAttribute("lang", "fr");
     expect(document.documentElement).toHaveAttribute("dir", "ltr");
     expect([getLocale(), getIntlLocale()]).toEqual(["en", "fr-FR"]);
-  });
+  }, OPENED.timeout);
 
   it("turns the page round for Hebrew and Urdu as for Arabic", async () => {
     const { user } = renderWithProviders(<Page />);
     for (const [name, code] of [["עברית", "he"], ["اردو", "ur"], ["العربية", "ar"]] as const) {
       await user.click(screen.getByRole("button", { name: /^(Language|שפה|زبان):/ }));
       await user.click(await screen.findByRole("button", { name: new RegExp(`^${name}`) }));
-      await waitFor(() => expect(document.documentElement).toHaveAttribute("lang", code));
+      await waitFor(() => expect(document.documentElement).toHaveAttribute("lang", code), OPENED);
       expect(document.documentElement).toHaveAttribute("dir", "rtl");
       await screen.findByRole("button", { name: /^(שפה|زبان|اللغة):/ });
     }
-  });
+  }, 2 * OPENED.timeout);
 
-  it("has a dictionary for each, with the same texts and the same blanks to fill", async () => {
-    const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+  it("has a dictionary for each, with the same texts and the same blanks to fill", () => {
+    const blanks = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join();
+    // Russian and Polish have a second plural besides, under its general form (lib/plural.ts).
+    const texts = (dictionary: Record<string, string>) => Object.keys(dictionary).filter((key) => !key.startsWith("few¦"));
     const others = LANGUAGES.filter(({ code }) => code !== "en" && code !== "ar");
-    const [first, ...rest] = await Promise.all(others.map(({ code }) => dictionaryLoader(code)!()));
-    for (const dictionary of rest) expect(Object.keys(dictionary)).toEqual(Object.keys(first!));
-    for (const dictionary of [first!, ...rest])
-      for (const [english, text] of Object.entries(dictionary)) {
-        expect(text.trim()).not.toBe("");
-        expect(holes(text)).toEqual(holes(english));
-      }
+    const french = texts(dictionaryOf("fr"));
+    for (const { code } of others) {
+      const dictionary = dictionaryOf(code);
+      expect(texts(dictionary)).toEqual(french);
+      expect(Object.entries(dictionary).filter(([key, text]) => !text.trim() || blanks(text) !== blanks(key))).toEqual([]);
+    }
   });
 });

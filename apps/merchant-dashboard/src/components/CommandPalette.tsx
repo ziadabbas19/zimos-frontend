@@ -332,7 +332,7 @@ export function CommandPalette() {
           "hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:active:scale-[0.97]",
           // A round button below lg (36px for a mouse), a search field from lg up.
           "pointer-fine:max-lg:size-9",
-          "lg:h-9 lg:w-[16.25rem] lg:justify-start lg:gap-2 lg:ps-3 lg:pe-1.5 motion-safe:lg:hover:-translate-y-0.5 lg:pointer-coarse:h-11"
+          "lg:h-9 lg:w-44 2xl:w-[16.25rem] lg:justify-start lg:gap-2 lg:ps-3 lg:pe-1.5 motion-safe:lg:hover:-translate-y-0.5 lg:pointer-coarse:h-11"
         )}
       >
         <IconSearch className="size-5 shrink-0 lg:size-4" aria-hidden />
