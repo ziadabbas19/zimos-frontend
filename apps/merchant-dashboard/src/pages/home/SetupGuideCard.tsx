@@ -8,6 +8,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
+import { SETUP_AT } from "@/lib/appPages";
 
 const STRINGS = {
   en: {
@@ -62,7 +63,7 @@ const STEP_LINK: Record<SetupStepKey, string> = {
   payment: "/payments",
   shipping: "/shipping",
   domain: "/settings",
-  pixel: "/marketing",
+  pixel: SETUP_AT.pixels,
   order: "/orders",
 };
 

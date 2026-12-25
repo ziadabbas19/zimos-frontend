@@ -52,6 +52,23 @@ function save(workspaceId: string, shortcuts: string[]) {
   });
 }
 
+/** One page's pin for this member: whether the menu has it, and the way to put it there or take it out. None for a page that is no entry of the menu. */
+export function usePinnedPage(to: string): { pinned: boolean; full: boolean; toggle: () => void } | null {
+  const { currentWorkspace } = useWorkspace();
+  const workspaceId = currentWorkspace?.id;
+  const { shortcuts } = useSyncExternalStore(subscribe, snapshot);
+  useEffect(() => {
+    if (workspaceId) load(workspaceId);
+  }, [workspaceId]);
+  if (!workspaceId || !NAV_ITEMS.some((item) => item.to === to)) return null;
+  const pinned = shortcuts.includes(to);
+  return {
+    pinned,
+    full: !pinned && shortcuts.length >= MAX,
+    toggle: () => save(workspaceId, pinned ? shortcuts.filter((page) => page !== to) : [...shortcuts, to]),
+  };
+}
+
 interface SidebarShortcutsProps {
   onNavigate?: () => void;
   /** `rail` — the side menu's rows. `sheet` — the phone menu's two-column tiles. */

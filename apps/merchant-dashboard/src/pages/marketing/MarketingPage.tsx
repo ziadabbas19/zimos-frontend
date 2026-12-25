@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { IconLink2 } from "@/components/icons";
 import { Card, cn } from "@store-builder/ui";
+import { trackingPixelsList } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -9,6 +10,11 @@ import { useT, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { TextField } from "@/components/Field";
 import { CopyButton } from "@/components/CopyButton";
+import { AppsLink } from "@/components/AppsLink";
+import { apiClient } from "@/lib/apiClient";
+import { SETUP_AT } from "@/lib/appPages";
+import { APPS_ENABLED } from "@/lib/features";
+import { useCachedAsync } from "@/lib/useCachedAsync";
 import { TrackingPixelsSection } from "./TrackingPixelsSection";
 import { PixelEventLogSection } from "./PixelEventLogSection";
 import { PlatformIcon } from "./PlatformIcon";
@@ -18,6 +24,8 @@ const STRINGS = {
   en: {
     title: "Tracking tools",
     description: "Your pixels and tags, and tracked links for your ads.",
+    linksOnly: "Tracked links for your ads.",
+    pixels: "Pixels",
     utmTitle: "Tracked link for an ad",
     utmDesc: "UTM tags on a store link show which ad brought each visit. Nothing is saved: copy the link into your ad.",
     where: "Where the ad runs",
@@ -37,6 +45,8 @@ const STRINGS = {
   ar: {
     title: "أدوات التتبع",
     description: "البيكسلات والأكواد، والروابط المتتبعة لإعلاناتك.",
+    linksOnly: "روابط متتبعة لإعلاناتك.",
+    pixels: "البيكسلات",
     utmTitle: "رابط متتبع لإعلان",
     utmDesc: "علامات UTM على رابط المتجر تبيّن أي إعلان جاء بكل زيارة. لا يُحفظ شيء: انسخ الرابط إلى إعلانك.",
     where: "أين يُعرض الإعلان",
@@ -85,6 +95,18 @@ export function MarketingPage() {
   const [pixels, setPixels] = useState({ count: 0, server: 0 });
   const countPixels = useCallback((count: number, server: number) => setPixels({ count, server }), []);
 
+  // With the pixels in the app library, how many there are is read here.
+  const kept = useCachedAsync(`marketing-pixels:${workspaceId}`, async () => (APPS_ENABLED ? (await trackingPixelsList(apiClient, workspaceId)).pixels : null), [workspaceId]).data;
+  const count = APPS_ENABLED ? (kept?.length ?? 0) : pixels.count;
+  const server = APPS_ENABLED ? (kept?.filter((pixel) => pixel.capiEnabled && pixel.capiSupported).length ?? 0) : pixels.server;
+  const shared = count > 0 && (
+    <div className={cn("grid items-start gap-6", server > 0 && "lg:grid-cols-2")}>
+      <PurchaseTimingSection key={`timing-${workspaceId}`} />
+      {/* The log lists what the server sent: it has something only beside a pixel with server events on. */}
+      {server > 0 && <PixelEventLogSection key={`log-${workspaceId}`} reloadKey={logVersion} />}
+    </div>
+  );
+
   // Pure client-side tool; nothing here is stored or sent anywhere.
   const [utm, setUtm] = useState({
     path: "/",
@@ -124,18 +146,12 @@ export function MarketingPage() {
 
   return (
     <div className="min-w-0 max-w-6xl">
-      <PageHeader title={t.title} description={t.description} />
+      <PageHeader title={t.title} description={APPS_ENABLED ? t.linksOnly : t.description} />
 
       <div className="space-y-6">
-        <TrackingPixelsSection key={workspaceId} onEventsChanged={bumpLog} onCount={countPixels} />
-
-        {pixels.count > 0 && (
-          <div className={cn("grid items-start gap-6", pixels.server > 0 && "lg:grid-cols-2")}>
-            <PurchaseTimingSection key={`timing-${workspaceId}`} />
-            {/* The log lists what the server sent: it has something only beside a pixel with server events on. */}
-            {pixels.server > 0 && <PixelEventLogSection key={`log-${workspaceId}`} reloadKey={logVersion} />}
-          </div>
-        )}
+        {/* Each pixel is an app while the library is on (lib/features): what is left here is what they all share, under the link builder. */}
+        {!APPS_ENABLED && <TrackingPixelsSection key={workspaceId} onEventsChanged={bumpLog} onCount={countPixels} />}
+        {!APPS_ENABLED && shared}
 
         <Card className="gap-0 p-4 sm:p-5">
           <div className="flex items-center gap-1.5">
@@ -242,6 +258,9 @@ export function MarketingPage() {
             </div>
           </div>
         </Card>
+
+        {APPS_ENABLED && shared}
+        {APPS_ENABLED && <AppsLink to={SETUP_AT.pixels} label={t.pixels} />}
       </div>
     </div>
   );

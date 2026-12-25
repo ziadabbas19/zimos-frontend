@@ -82,7 +82,7 @@ describe("AutomationsPage", () => {
 
     expect(await screen.findByRole("link", { name: "Connect WhatsApp" })).toHaveAttribute(
       "href",
-      "/settings#whatsapp"
+      "/settings?tab=whatsapp"
     );
     expect(await screen.findByText("Abandoned cart reminder")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Switch on: Abandoned cart reminder" })).toBeInTheDocument();

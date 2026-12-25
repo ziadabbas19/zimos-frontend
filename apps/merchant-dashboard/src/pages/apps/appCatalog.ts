@@ -1,6 +1,8 @@
 import type { AppConnections, Permission, PlanFeatureKey, TrackingPixelPlatform } from "@store-builder/api-client";
 import {
+  IconAnnounce,
   IconAward,
+  IconBag,
   IconBellRinging,
   IconBlog,
   IconCalculator,
@@ -14,6 +16,7 @@ import {
   IconDownload,
   IconEmail,
   IconFootprints,
+  IconGift,
   IconGiftCards,
   IconGraduationCap,
   IconLayers,
@@ -31,6 +34,9 @@ import {
   IconScale,
   IconSparkle,
   IconSquarePlus,
+  IconStore,
+  IconTable,
+  IconTarget,
   IconTrendUp,
   IconTrophy,
   IconUserAdd,
@@ -55,7 +61,7 @@ import {
   STOCK_LOCATIONS_ENABLED,
   VISITORS_ENABLED,
 } from "@/lib/features";
-import { FEATURE_APP_PAGES, type FeatureAppId } from "@/lib/installedApps";
+import { FEATURE_APP_PAGES, type FeatureAppId } from "@/lib/appPages";
 import { REWARDS_HOME } from "@/pages/loyalty/RewardsTabs";
 import { PLATFORM_META, isExtraPlatform } from "@/pages/marketing/pixelPlatforms";
 
@@ -79,17 +85,17 @@ interface Bilingual {
 export type AppCategory = "shipping" | "payments" | "pixels" | "messages" | "sheets" | "ai" | "connect" | "sell" | "store" | "operations";
 
 /** The sections of the library, in the order they are read. */
-export const APP_CATEGORIES: { id: AppCategory; title: Bilingual }[] = [
-  { id: "shipping", title: { en: "Shipping companies", ar: "شركات الشحن" } },
-  { id: "payments", title: { en: "Payments", ar: "الدفع" } },
-  { id: "pixels", title: { en: "Pixels & tracking", ar: "البيكسلات والتتبع" } },
-  { id: "sheets", title: { en: "Sheets", ar: "الجداول" } },
-  { id: "messages", title: { en: "Messages & marketing", ar: "الرسائل والتسويق" } },
-  { id: "ai", title: { en: "Artificial intelligence", ar: "الذكاء الاصطناعي" } },
-  { id: "connect", title: { en: "Connect any app", ar: "ربط أي تطبيق" } },
-  { id: "sell", title: { en: "Offers & loyalty", ar: "العروض والولاء" } },
-  { id: "store", title: { en: "Store & products", ar: "المتجر والمنتجات" } },
-  { id: "operations", title: { en: "Orders & numbers", ar: "الطلبات والأرقام" } },
+export const APP_CATEGORIES: { id: AppCategory; icon: IconComponent; title: Bilingual }[] = [
+  { id: "shipping", icon: IconCourier, title: { en: "Shipping companies", ar: "شركات الشحن" } },
+  { id: "payments", icon: IconWallet, title: { en: "Payments", ar: "الدفع" } },
+  { id: "pixels", icon: IconTarget, title: { en: "Pixels & tracking", ar: "البيكسلات والتتبع" } },
+  { id: "sheets", icon: IconTable, title: { en: "Sheets", ar: "الجداول" } },
+  { id: "messages", icon: IconAnnounce, title: { en: "Messages & marketing", ar: "الرسائل والتسويق" } },
+  { id: "ai", icon: IconSparkle, title: { en: "Artificial intelligence", ar: "الذكاء الاصطناعي" } },
+  { id: "connect", icon: IconPlug, title: { en: "Connect any app", ar: "ربط أي تطبيق" } },
+  { id: "sell", icon: IconGift, title: { en: "Offers & loyalty", ar: "العروض والولاء" } },
+  { id: "store", icon: IconStore, title: { en: "Store & products", ar: "المتجر والمنتجات" } },
+  { id: "operations", icon: IconBag, title: { en: "Orders & numbers", ar: "الطلبات والأرقام" } },
 ];
 
 /** What an app is drawn with: a courier's or gateway's logo file, a brand's mark, a pixel platform's, or one of our icons. */

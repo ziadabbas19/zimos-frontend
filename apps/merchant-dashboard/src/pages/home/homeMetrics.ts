@@ -20,6 +20,7 @@ import {
   type IconComponent,
 } from "@/components/icons";
 import type { Locale } from "@/i18n/LocaleContext";
+import { SETUP_AT } from "@/lib/appPages";
 
 export type MetricKind = "count" | "money" | "rate";
 
@@ -68,7 +69,7 @@ export const HOME_METRICS: readonly HomeMetric[] = [
     inverted: true,
     day: (d) => per(d.lost, d.visits, 100),
   },
-  { id: "crossSellAdds", title: { en: "Added from offers", ar: "إضافات من العروض" }, kind: "count", icon: IconOffers, to: "/offers", day: (d) => d.crossSell },
+  { id: "crossSellAdds", title: { en: "Added from offers", ar: "إضافات من العروض" }, kind: "count", icon: IconOffers, to: SETUP_AT.offers, day: (d) => d.crossSell },
   { id: "leads", title: { en: "Leads", ar: "عملاء محتملون" }, kind: "count", icon: IconContacts, to: "/analytics", day: (d) => d.leads },
 ];
 

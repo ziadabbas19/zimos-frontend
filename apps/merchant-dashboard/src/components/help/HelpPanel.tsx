@@ -423,18 +423,20 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
           <li key={step}>{step}</li>
         ))}
       </ol>
-      <button
-        type="button"
-        onClick={() => setPicture(question)}
-        aria-label={t.zoom}
-        title={t.zoom}
-        className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper ring-1 ring-line focus-visible:outline-2 focus-visible:outline-primary"
-      >
-        <img src={shotOf(question)} alt={t.picture} loading="lazy" width={1024} height={640} className="block aspect-[16/10] w-full object-cover object-top" />
-        <span className="absolute end-2 bottom-2 flex size-8 items-center justify-center rounded-full bg-paper/90 text-ink shadow-sm ring-1 ring-line transition-transform group-hover:scale-110">
-          <IconExpand className="size-4" aria-hidden />
-        </span>
-      </button>
+      {question.shot && (
+        <button
+          type="button"
+          onClick={() => setPicture(question)}
+          aria-label={t.zoom}
+          title={t.zoom}
+          className="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-paper ring-1 ring-line focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <img src={shotOf(question)} alt={t.picture} loading="lazy" width={1024} height={640} className="block aspect-[16/10] w-full object-cover object-top" />
+          <span className="absolute end-2 bottom-2 flex size-8 items-center justify-center rounded-full bg-paper/90 text-ink shadow-sm ring-1 ring-line transition-transform group-hover:scale-110">
+            <IconExpand className="size-4" aria-hidden />
+          </span>
+        </button>
+      )}
       <button
         type="button"
         onClick={() => go(question.to)}

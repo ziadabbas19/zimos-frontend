@@ -1,6 +1,7 @@
 import type { AssistantAnswer } from "@store-builder/api-client";
 import { textIn, type Locale } from "@/i18n/LocaleContext";
 import { ANALYTICS_BOARD_ENABLED, BLOG_ENABLED, CUSTOM_DOMAINS_ENABLED, DELIVERY_ODDS_ENABLED, GIFT_CARDS_ENABLED, HTML_BLOCKS_ENABLED, LOYALTY_ENABLED, MCP_ENABLED, PAYMENT_DISPUTES_ENABLED, POS_ENABLED, STOCK_HISTORY_ENABLED, STORE_COPIES_ENABLED } from "@/lib/features";
+import { replyInApps } from "./appsHelp";
 import { foldText, type HelpTopicId } from "./helpTopics";
 
 /**
@@ -1027,7 +1028,7 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
   },
 ];
 
-export const HELP_REPLIES: readonly HelpReply[] = ALL_HELP_REPLIES.filter((r) => r.when !== false);
+export const HELP_REPLIES: readonly HelpReply[] = ALL_HELP_REPLIES.filter((r) => r.when !== false).map(replyInApps);
 
 /** The answer whose own question this is, word for word, in either language. */
 export function replyAsked(typed: string): HelpReply | undefined {

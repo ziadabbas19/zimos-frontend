@@ -37,6 +37,7 @@ import { Switch } from "@/pages/marketing/kit/Switch";
 import { Select } from "@/components/Select";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
+import { SETUP_AT } from "@/lib/appPages";
 import { AutomationFlow, TriggerTile } from "./AutomationFlow";
 import { AUTOMATION_STRINGS, stepTypeLabel } from "./automationText";
 import { RuleEditorDialog } from "./RuleEditorDialog";
@@ -291,7 +292,7 @@ export function AutomationsPage() {
           <IconWhatsApp className="size-5 shrink-0 text-accent-dark" aria-hidden />
           <p className="min-w-0 flex-1 basis-60 text-sm text-ink">{t.notConnected}</p>
           <Link
-            to="/settings#whatsapp"
+            to={SETUP_AT.whatsapp}
             className="inline-flex min-h-9 items-center rounded-[var(--radius)] border border-accent/50 bg-paper-raised px-3.5 text-[13px] font-semibold text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11"
           >
             {t.connect}

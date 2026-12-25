@@ -16,6 +16,7 @@ import { apiClient } from "@/lib/apiClient";
 import { formatMoney, formatPercentValue } from "@/lib/format";
 import { hasPermission } from "@/lib/permissions";
 import { countOf } from "@/lib/plural";
+import { SETUP_AT } from "@/lib/appPages";
 import { foldText } from "./helpTopics";
 
 /**
@@ -196,7 +197,7 @@ const STEP_NAME: Record<SetupStepKey, Text & { to: string }> = {
   payment: { en: "Choose how customers pay", ar: "حدّد طرق الدفع", to: "/payments" },
   shipping: { en: "Set the shipping prices", ar: "اضبط أسعار الشحن", to: "/shipping" },
   domain: { en: "Connect your own domain", ar: "اربط دومينك الخاص", to: "/store-settings/domains" },
-  pixel: { en: "Connect your ad pixel", ar: "اربط بيكسل الإعلانات", to: "/marketing" },
+  pixel: { en: "Connect your ad pixel", ar: "اربط بيكسل الإعلانات", to: SETUP_AT.pixels },
   order: { en: "Receive your first order", ar: "استقبل أول طلب", to: "/orders" },
 };
 

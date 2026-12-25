@@ -19,6 +19,9 @@ import { ViewLink } from "@/components/ViewLink";
 import { ListSkeleton } from "@/components/list";
 import { useMediaQuery } from "@/components/report/useMediaQuery";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { SETUP_AT } from "@/lib/appPages";
+import { APPS_ENABLED } from "@/lib/features";
+import { NAV_LABELS } from "@/lib/navigation";
 
 /**
  * What every screen an offers-hub card opens is built from, so they read as
@@ -76,8 +79,8 @@ interface OfferPageProps {
   title: string;
   /** One line of what the page is for. Shown from md up: on a phone the first screen is the content. */
   description?: string;
-  /** Where the back link goes. Default: the offers hub. */
-  back?: { to: string; label: string };
+  /** Where the back link goes. Default: the offers hub, or the app library that took its place. Null for a page that is a tab itself. */
+  back?: { to: string; label: string } | null;
   titleBadge?: ReactNode;
   /** Secondary actions (a results link, a «…» menu). */
   actions?: ReactNode;
@@ -91,13 +94,14 @@ interface OfferPageProps {
 /** The frame of a screen under the offers hub: the shared header with the way back, then the content. */
 export function OfferPage({ title, description, back, titleBadge, actions, primaryAction, width = "list", className, children }: OfferPageProps) {
   const t = useT(STRINGS);
+  const navLabels = useT(NAV_LABELS);
   const desktop = useMediaQuery("(min-width: 48rem)");
   return (
     <div className={cn("min-w-0", WIDTH[width], className)}>
       <PageHeader
         title={title}
         description={desktop ? description : undefined}
-        back={back ?? { to: "/offers", label: t.back }}
+        back={back === undefined ? { to: SETUP_AT.offers, label: APPS_ENABLED ? navLabels.apps : t.back } : (back ?? undefined)}
         titleBadge={titleBadge}
         actions={actions}
         primaryAction={primaryAction}

@@ -6,6 +6,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { getFieldErrors } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { APPS_ENABLED } from "@/lib/features";
 import { majorToMinor, minorToMajorInput } from "@/lib/format";
 import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
@@ -40,7 +41,7 @@ const STRINGS = {
       "Orders from any other governorate are refused at checkout. Keep the governorate field on in the checkout form.",
     areasOnly: "Only deliver to the governorates I tick",
     areasNone: "Tick at least one governorate, or switch this off.",
-    minimumNote: "A minimum order amount is set in Offers → Order rules.",
+    minimumNote: APPS_ENABLED ? "A minimum order amount is set in Discounts → Minimum order." : "A minimum order amount is set in Offers → Order rules.",
     pickup: "Pickup from the store",
     pickupOn: "Let customers pick up their order from the store",
     pickupHint: "The checkout offers pickup with no delivery fee and no address. Mark the order delivered when the customer collects it.",
@@ -72,7 +73,7 @@ const STRINGS = {
       "تُرفض الطلبات من أي محافظة أخرى عند الدفع. أبقِ حقل المحافظة ظاهرًا في نموذج الدفع.",
     areasOnly: "التوصيل إلى المحافظات التي أحددها فقط",
     areasNone: "حدّد محافظة واحدة على الأقل، أو أوقف هذا الخيار.",
-    minimumNote: "يُضبط الحد الأدنى للطلب من العروض ← قواعد الطلب.",
+    minimumNote: APPS_ENABLED ? "يُضبط الحد الأدنى للطلب من الخصومات ← الحد الأدنى للطلب." : "يُضبط الحد الأدنى للطلب من العروض ← قواعد الطلب.",
     pickup: "الاستلام من المتجر",
     pickupOn: "السماح للعملاء باستلام الطلب من المتجر",
     pickupHint: "تعرض صفحة الدفع خيار الاستلام بدون رسوم توصيل وبدون عنوان. حدِّد الطلب كمُسلَّم عندما يستلمه العميل.",

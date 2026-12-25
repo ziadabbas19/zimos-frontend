@@ -6,6 +6,7 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { findNavItem, isNavItemVisible } from "@/lib/navigation";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { SETUP_AT } from "@/lib/appPages";
 import { useDeviceChoice } from "./homeMetrics";
 import "./homeNumbers.css";
 
@@ -55,12 +56,12 @@ export function ZimosBanner({ starting, className }: { starting: boolean; classN
   const [hidden, hide] = useDeviceChoice("homeBanner", user?.id, useWorkspaceId());
   const words = starting
     ? { title: t.startTitle, text: t.startText, design: t.startDesign, next: t.startNext, to: "/catalog" }
-    : { title: t.sellTitle, text: t.sellText, design: t.sellDesign, next: t.sellNext, to: "/offers" };
+    : { title: t.sellTitle, text: t.sellText, design: t.sellDesign, next: t.sellNext, to: SETUP_AT.offers };
   const actions = [
     { to: "/website", label: words.design },
     { to: words.to, label: words.next },
   ].filter(({ to }) => {
-    const item = findNavItem(to);
+    const item = findNavItem(to.split("?")[0]);
     return item && isNavItemVisible(item, currentWorkspace?.permissions);
   });
   if (hidden || actions.length === 0) return null;

@@ -3,6 +3,7 @@ import type { Permission, PlanFeatureKey } from "@store-builder/api-client";
 import type { Messages } from "@/i18n/LocaleContext";
 import type { TileTone } from "@/components/IconTile";
 import { IconWhatsApp } from "@/components/brandIcons";
+import { featureAppOf } from "@/lib/appPages";
 import { hasAnyPermission } from "@/lib/permissions";
 import {
   AI_ENABLED,
@@ -54,6 +55,7 @@ export type NavKey =
   | "stockTransfers"
   | "customers"
   | "discounts"
+  | "orderRules"
   | "giftCards"
   | "blog"
   | "loyalty"
@@ -170,7 +172,7 @@ export interface NavGroup {
  * Every entry here must map to a route in App.tsx — the sidebar is not a
  * roadmap. Features the backend does not serve yet stay out until they do.
  */
-export const NAV_GROUPS: NavGroup[] = [
+const GROUPS: NavGroup[] = [
   {
     id: "main",
     labelKey: null,
@@ -205,8 +207,16 @@ export const NAV_GROUPS: NavGroup[] = [
       { key: "courses", to: "/courses", under: "/catalog", icon: IconGraduationCap, requires: ["products.view"] },
       { key: "media", to: "/media", under: "/catalog", icon: IconMedia, requires: ["products.manage"] },
       { key: "shoppableImages", to: "/shoppable-images", under: "/catalog", icon: IconClick, requires: ["products.view"] },
-      { key: "offers", to: "/offers", icon: IconGift, tone: "pink", requires: ["products.view"] },
-      { key: "discounts", to: "/discounts", under: "/offers", icon: IconDiscounts, requires: ["discounts.manage"] },
+      // With the app library on, every offer tool is an app: what is left here is the discount codes and the rules of an order.
+      ...(APPS_ENABLED
+        ? [
+            { key: "discounts" as const, to: "/discounts", icon: IconDiscounts, tone: "pink" as const, requires: ["discounts.manage"] as Permission[] },
+            { key: "orderRules" as const, to: "/offers/order-rules", under: "/discounts", icon: IconCart, requires: ["products.view"] as Permission[] },
+          ]
+        : [
+            { key: "offers" as const, to: "/offers", icon: IconGift, tone: "pink" as const, requires: ["products.view"] as Permission[] },
+            { key: "discounts" as const, to: "/discounts", under: "/offers", icon: IconDiscounts, requires: ["discounts.manage"] as Permission[] },
+          ]),
       // Gift cards only while the feature is switched on (lib/features).
       ...(GIFT_CARDS_ENABLED ? [{ key: "giftCards" as const, to: "/gift-cards", under: "/offers", icon: IconGiftCards, requires: ["discounts.manage"] as Permission[] }] : []),
     ],
@@ -282,10 +292,18 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+/**
+ * The menu as it is read. While the app library is on, a page that is an app
+ * there sits under Apps and not under the row it was a tab of: it is in one
+ * place. It keeps its group, which is only where the Home shortcuts file it.
+ */
+export const NAV_GROUPS: NavGroup[] = GROUPS.map((group) => ({ ...group, items: group.items.map((item) => (featureAppOf(item.to) ? { ...item, under: "/apps" } : item)) }));
+
 /** An entry and the ones that share its row: the parent first, then its tabs, in the order of NAV_GROUPS. */
 export function navFamily(item: NavItem): NavItem[] {
   const home = item.under ?? item.to;
-  return NAV_ITEMS.filter((entry) => entry.to === home || entry.under === home);
+  // The parent first by hand: Apps stands below the groups its pages came from.
+  return [...NAV_ITEMS.filter((entry) => entry.to === home), ...NAV_ITEMS.filter((entry) => entry.under === home)];
 }
 
 /** The row of the side menu an entry is reached from: the first of its family the member can open. */
@@ -332,6 +350,8 @@ export function findNavItem(pathname: string): NavItem | undefined {
         : pathname === item.to || pathname.startsWith(`${item.to}/`);
     if (match && (!best || item.to.length > best.to.length)) best = item;
   }
+  // An app with no entry of its own (the offer tools): the library it is opened from.
+  if (featureAppOf(pathname) && best?.under !== "/apps") return NAV_ITEMS.find((item) => item.key === "apps");
   return best;
 }
 
@@ -354,6 +374,7 @@ export const NAV_LABELS = {
     stockTransfers: "Transfers",
     customers: "Customers",
     discounts: "Discounts",
+    orderRules: "Minimum order",
     giftCards: "Gift cards",
     blog: "Blog",
     loyalty: "Loyalty & rewards",
@@ -412,6 +433,7 @@ export const NAV_LABELS = {
     stockTransfers: "نقل المخزون",
     customers: "العملاء",
     discounts: "الخصومات",
+    orderRules: "الحد الأدنى للطلب",
     giftCards: "بطاقات الهدايا",
     blog: "المدونة",
     loyalty: "الولاء والمكافآت",

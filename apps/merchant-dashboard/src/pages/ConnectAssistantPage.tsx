@@ -12,6 +12,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { clearPendingAssistant } from "@/lib/pendingAssistant";
 import { useAsync } from "@/lib/useAsync";
+import { APPS_ENABLED } from "@/lib/features";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { AUTH_SUBMIT, AuthBusy, AuthHeading, AuthShell } from "./AuthShell";
 
@@ -38,7 +39,7 @@ const STRINGS = {
     allow: "Allow",
     allowing: "Connecting…",
     cancel: "Cancel",
-    revoke: "You can disconnect it at any time from Settings → API keys and webhooks.",
+    revoke: APPS_ENABLED ? "You can disconnect it at any time from its page in Apps." : "You can disconnect it at any time from Settings → API keys and webhooks.",
     doneTitle: "Connected",
     done: "Go back to {name}. You can close this page.",
     badTitle: "This connection link isn't valid",
@@ -68,7 +69,7 @@ const STRINGS = {
     allow: "سماح",
     allowing: "جارٍ الربط…",
     cancel: "إلغاء",
-    revoke: "يمكنك فصله في أي وقت من الإعدادات ← مفاتيح API وروابط الربط.",
+    revoke: APPS_ENABLED ? "يمكنك فصله في أي وقت من صفحته في التطبيقات." : "يمكنك فصله في أي وقت من الإعدادات ← مفاتيح API وروابط الربط.",
     doneTitle: "تم الربط",
     done: "ارجع إلى {name}. يمكنك إغلاق هذه الصفحة.",
     badTitle: "رابط الربط غير صالح",

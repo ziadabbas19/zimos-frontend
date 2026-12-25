@@ -12,6 +12,7 @@ import { hasPermission } from "@/lib/permissions";
 import { revealSearchTarget } from "@/lib/search/reveal";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { SETUP_AT } from "@/lib/appPages";
 import "./assistantsCard.css";
 
 const STRINGS = {
@@ -94,7 +95,7 @@ export function AssistantsCard() {
           ))}
         </ul>
         <ViewLink
-          to="/settings?tab=developers"
+          to={SETUP_AT.assistants}
           onClick={() => revealSearchTarget("ai-assistants")}
           className="home-main mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none sm:max-xl:self-start"
         >

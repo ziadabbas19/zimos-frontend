@@ -23,7 +23,7 @@ import { AssigneeSelect, CustomerPanel, CustomerPanelButton, InboxScopeTabs, Qui
 import { Modal } from "@/components/Modal";
 import { TextField } from "@/components/Field";
 import { Textarea } from "@/components/Textarea";
-import { AI_ENABLED } from "@/lib/features";
+import { APPS_ENABLED, AI_ENABLED } from "@/lib/features";
 import { SuggestReplyButton } from "./SuggestReply";
 import { BotBadge, BotSettingsLink, BotToggle } from "./WaBot";
 import { waBotSentOf } from "@store-builder/api-client";
@@ -31,6 +31,7 @@ import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { TemplatePicker } from "@/components/WhatsappTemplates";
 import { formatDateTime } from "@/lib/dates";
+import { SETUP_AT } from "@/lib/appPages";
 
 /** The inbox polls while the tab is visible: often without the live stream, seldom beside it (a safety net). */
 const POLL_MS = 10_000;
@@ -46,7 +47,7 @@ const STRINGS = {
     description: "Reply to your customers on WhatsApp.",
     notConnectedTitle: "WhatsApp isn't connected yet",
     notConnectedHint:
-      "Connect your WhatsApp Business number in Settings.",
+      APPS_ENABLED ? "Connect your WhatsApp Business number in Apps." : "Connect your WhatsApp Business number in Settings.",
     goConnect: "Connect WhatsApp",
     newMessage: "New message",
     search: "Search name or phone",
@@ -77,7 +78,7 @@ const STRINGS = {
     windowClosed:
       "The 24-hour window is closed. WhatsApp only lets you message this customer with an approved template until they reply.",
     windowClosedToast: "The 24-hour window closed. Send a template instead.",
-    notConnectedToast: "WhatsApp is disconnected. Reconnect it from Settings.",
+    notConnectedToast: APPS_ENABLED ? "WhatsApp is disconnected. Reconnect it from Apps." : "WhatsApp is disconnected. Reconnect it from Settings.",
     sendTemplate: "Send template",
     templateName: "Template name",
     templateNameHint: "Exactly as approved in Meta, e.g. order_confirmation",
@@ -101,7 +102,7 @@ const STRINGS = {
     title: "الرسائل",
     description: "رد على عملائك على واتساب.",
     notConnectedTitle: "واتساب غير مربوط بعد",
-    notConnectedHint: "اربط رقم واتساب للأعمال من الإعدادات.",
+    notConnectedHint: APPS_ENABLED ? "اربط رقم واتساب للأعمال من التطبيقات." : "اربط رقم واتساب للأعمال من الإعدادات.",
     goConnect: "اربط واتساب",
     newMessage: "رسالة جديدة",
     search: "دوّر بالاسم أو الرقم",
@@ -132,7 +133,7 @@ const STRINGS = {
     windowClosed:
       "انتهت مهلة الـ 24 ساعة. لا يسمح لك واتساب بمراسلة هذا العميل إلا بقالب معتمد حتى يرد.",
     windowClosedToast: "انتهت مهلة الـ 24 ساعة. أرسل قالبًا بدلًا من ذلك.",
-    notConnectedToast: "واتساب مفصول. اربطه مرة أخرى من الإعدادات.",
+    notConnectedToast: APPS_ENABLED ? "واتساب مفصول. اربطه مرة أخرى من التطبيقات." : "واتساب مفصول. اربطه مرة أخرى من الإعدادات.",
     sendTemplate: "إرسال قالب",
     templateName: "اسم القالب",
     templateNameHint: "كما هو معتمد في Meta تمامًا، مثل order_confirmation",
@@ -223,7 +224,7 @@ export function InboxPage() {
             icon={<IconWhatsApp />}
             title={t.notConnectedTitle}
             description={t.notConnectedHint}
-            action={<Button onClick={() => navigate("/settings#whatsapp")}>{t.goConnect}</Button>}
+            action={<Button onClick={() => navigate(SETUP_AT.whatsapp)}>{t.goConnect}</Button>}
           />
         ) : integration.data ? (
           <InboxView key={workspaceId} />

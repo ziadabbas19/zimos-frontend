@@ -58,9 +58,10 @@ import { CityDistrictPicker, LevelAddressPicker, type PickerSource } from "./Car
 import { TypedAddressNames, type TypedNamesProblem } from "./TypedAddressNames";
 import { useLevelLabel } from "./useLevelLabel";
 import { ShipmentDraftNote, ShipmentDraftSaveButton } from "./ShipmentDraftBar";
-import { TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
+import { APPS_ENABLED, TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
 import { ManualShipmentTracking } from "./ManualShipmentTracking";
 import { isLockedOrder } from "@/components/OrdersLock";
+import { SETUP_AT } from "@/lib/appPages";
 
 const STATUSES: ShipmentStatus[] = [
   "created",
@@ -130,20 +131,20 @@ const STRINGS = {
     methodManualHint: "You book it yourself and type the tracking number in.",
     methodCourierHint: "Booked in your {carrier} account, with label and status updates.",
     methodCourierHintNoLabel: "Booked in your {carrier} account, with status updates.",
-    methodNotConnectedHint: "Not connected. Connect it under Shipping to book from here.",
+    methodNotConnectedHint: APPS_ENABLED ? "Not connected. Connect it in Apps to book from here." : "Not connected. Connect it under Shipping to book from here.",
     courierGeneric: "Courier",
     courierGenericHint: "Booked through a connected courier account.",
     chooseMethod: "Choose how this order is shipped.",
-    courierNotConnected: "Connect {carrier} under Shipping to book from here.",
+    courierNotConnected: APPS_ENABLED ? "Connect {carrier} in Apps to book from here." : "Connect {carrier} under Shipping to book from here.",
     courierUnavailable: "Courier booking isn't available on your store yet.",
     or: " or ",
-    goToShipping: "Open Shipping settings",
+    goToShipping: "Connect a shipping company",
     carrierName: "Courier name",
     carrierNamePlaceholder: "e.g. Aramex",
     carrierNameHint: "Optional. Leave empty for your own delivery.",
     useCourierOption: "{carrier} is connected. Choose the {carrier} option above to book it through your account.",
     connectCourierFirst:
-      "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it under Shipping, then choose the {carrier} option.",
+      APPS_ENABLED ? "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option." : "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it under Shipping, then choose the {carrier} option.",
     alreadyExistsToast: "This order already has an active shipment, now shown above. Cancel it before adding another.",
     trackingUrl: "Tracking link",
     create: "Add shipment",
@@ -227,20 +228,20 @@ const STRINGS = {
     methodManualHint: "تحجزها بنفسك وتكتب رقم التتبع.",
     methodCourierHint: "تُحجز في حسابك على {carrier}، مع البوليصة وتحديثات الحالة.",
     methodCourierHintNoLabel: "تُحجز في حسابك على {carrier}، مع تحديثات الحالة.",
-    methodNotConnectedHint: "غير مربوطة. اربطها من صفحة الشحن لتحجز من هنا.",
+    methodNotConnectedHint: APPS_ENABLED ? "غير مربوطة. اربطها من التطبيقات لتحجز من هنا." : "غير مربوطة. اربطها من صفحة الشحن لتحجز من هنا.",
     courierGeneric: "شركة شحن",
     courierGenericHint: "تُحجز عبر حساب شركة شحن مربوط.",
     chooseMethod: "اختر طريقة شحن هذا الطلب.",
-    courierNotConnected: "اربط {carrier} من صفحة الشحن لتحجز من هنا.",
+    courierNotConnected: APPS_ENABLED ? "اربط {carrier} من التطبيقات لتحجز من هنا." : "اربط {carrier} من صفحة الشحن لتحجز من هنا.",
     courierUnavailable: "الحجز مع شركات الشحن غير متاح لمتجرك بعد.",
     or: " أو ",
-    goToShipping: "فتح إعدادات الشحن",
+    goToShipping: "اربط شركة شحن",
     carrierName: "اسم شركة الشحن",
     carrierNamePlaceholder: "مثلًا: أرامكس",
     carrierNameHint: "اختياري. اتركه فارغًا إذا كنت توصّل بنفسك.",
     useCourierOption: "{carrier} مربوطة. اختر {carrier} بالأعلى لحجزها عبر حسابك.",
     connectCourierFirst:
-      "لا يمكن استخدام «{carrier}» كاسم شركة شحن يدوي. للشحن مع {carrier}، اربطها من صفحة الشحن ثم اختر خيار {carrier}.",
+      APPS_ENABLED ? "لا يمكن استخدام «{carrier}» كاسم شركة شحن يدوي. للشحن مع {carrier}، اربطها من التطبيقات ثم اختر خيار {carrier}." : "لا يمكن استخدام «{carrier}» كاسم شركة شحن يدوي. للشحن مع {carrier}، اربطها من صفحة الشحن ثم اختر خيار {carrier}.",
     alreadyExistsToast: "لهذا الطلب شحنة نشطة بالفعل، وتظهر الآن بالأعلى. ألغِها قبل إضافة شحنة أخرى.",
     trackingUrl: "رابط التتبع",
     create: "إضافة الشحنة",
@@ -1152,7 +1153,7 @@ function CreateShipmentForm({
             ? fmt(t.courierNotConnected, { carrier: carriers.map((c) => c.name).join(t.or) })
             : t.courierUnavailable}{" "}
           {carriersConfigured && carriers.length > 0 && (
-            <Link to="/shipping" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+            <Link to={SETUP_AT.couriers} className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
               {t.goToShipping}
             </Link>
           )}

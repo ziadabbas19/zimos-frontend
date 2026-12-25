@@ -5,7 +5,6 @@ import type { Workspace } from "@store-builder/api-client";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { forgetInstalledApps } from "@/lib/installedApps";
 import { invalidateCached } from "@/lib/useCachedAsync";
-import { OffersPage } from "@/pages/offers/OffersPage";
 import { callsTo, fakeBackend } from "@/test/fakeBackend";
 import { fake, workspaceMock } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
@@ -90,6 +89,25 @@ describe("the app library", () => {
     expect(screen.getByRole("link", { name: "Bosta" })).toBeInTheDocument();
   });
 
+  it("shows one kind at a time from the list beside it, and the address says which", async () => {
+    serve();
+    renderWithProviders(<AppsPage />, { route: "/apps?type=pixels" });
+    const kinds = await screen.findByRole("navigation", { name: "Sections" });
+    expect(within(kinds).getByRole("button", { name: /^Pixels & tracking/ })).toHaveAttribute("aria-current", "true");
+    expect(await screen.findByRole("link", { name: "TikTok" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Bosta" })).toBeNull();
+    await userEvent.click(within(kinds).getByRole("button", { name: /^Shipping companies/ }));
+    expect(screen.getByRole("link", { name: "Bosta" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "TikTok" })).toBeNull();
+  });
+
+  it("opens an installed feature itself, with its settings on the small button", async () => {
+    serve();
+    renderWithProviders(<AppsPage />, { route: "/apps" });
+    expect(await screen.findByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
+    expect(screen.getByRole("button", { name: "Blog: settings" })).toHaveAttribute("href", "/apps/blog");
+  });
+
   it("puts a removed feature back from its card", async () => {
     const calls = serve(["blog"]);
     renderWithProviders(<AppsPage />, { route: "/apps" });
@@ -131,6 +149,15 @@ describe("an app's page", () => {
     expect(await screen.findByRole("dialog")).toHaveTextContent("What you already put on your store stays there");
   });
 
+  it("puts a feature in this member's side menu, and takes it out", async () => {
+    serve();
+    open("blog");
+    await userEvent.click(await screen.findByRole("button", { name: "Show in the side menu" }));
+    expect(await screen.findByRole("button", { name: "Take out of the side menu" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Take out of the side menu" }));
+    expect(await screen.findByRole("button", { name: "Show in the side menu" })).toBeInTheDocument();
+  });
+
   it("does not offer an app the role may not open", async () => {
     signIn("confirmation_agent");
     serve();
@@ -170,17 +197,14 @@ describe("an app's page", () => {
   });
 });
 
-describe("a removed feature", () => {
-  it("leaves the menu, and the Offers hub", async () => {
-    serve(["loyalty", "exit-popup"]);
-    const { unmount } = renderWithProviders(<DashboardLayout />, { route: "/" });
+describe("a feature of the library", () => {
+  it("is in the menu under Apps alone, pinned or not", async () => {
+    serve(["loyalty"]);
+    renderWithProviders(<DashboardLayout />, { route: "/" });
     const menu = await screen.findByRole("navigation", { name: "Main navigation" });
     await waitFor(() => expect(menu.querySelector('a[href="/loyalty"]')).toBeNull());
     expect(menu.querySelector('a[href="/apps"]')).not.toBeNull();
-    unmount();
-
-    renderWithProviders(<OffersPage />, { route: "/offers" });
-    expect(document.querySelector('a[href="/offers/bundles"]')).not.toBeNull();
-    expect(document.querySelector('a[href="/offers/exit-popup"]')).toBeNull();
+    expect(menu.querySelector('a[href="/blog"]')).toBeNull();
+    expect(menu.querySelector('a[href="/discounts"]')).not.toBeNull();
   });
 });

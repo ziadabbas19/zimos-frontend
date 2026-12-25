@@ -7,6 +7,7 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { FEWER_PRODUCT_TABS_ENABLED } from "@/lib/features";
 import { NAV_LABELS, REWARDS_PAGES, findNavItem, isNavItemVisible, navFamily } from "@/lib/navigation";
+import { featureAppOf } from "@/lib/appPages";
 import { useInstalledApps } from "@/lib/installedApps";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useKnownWorkCounts } from "@/lib/workCounts";
@@ -56,7 +57,10 @@ export function SectionTabs() {
     list.scrollLeft += tab.left + tab.width / 2 - (box.left + box.width / 2);
   }, [pathname, here, counts]);
   if (!here || (here.to !== pathname && here.to !== SECTIONED && !REWARDS_PAGES.includes(pathname)) || (here.under ?? here.to) === OWN_TABS) return null;
-  const tabs = navFamily(here).filter((item) => isNavItemVisible(item, currentWorkspace?.permissions) && !(item.plan && plan.gated(item.plan)))
+  // An app of the library stands alone: beside it only the other pages of the same app (stock locations and transfers).
+  const app = featureAppOf(here.to);
+  const family = navFamily(here).filter((item) => (app ? featureAppOf(item.to) === app : !featureAppOf(item.to)));
+  const tabs = family.filter((item) => isNavItemVisible(item, currentWorkspace?.permissions) && !(item.plan && plan.gated(item.plan)))
     // A page the store removed (pages/apps) is a tab only while it is the page open.
     .filter((item) => item === here || !apps.hides(item.to))
     .filter((item) => item === here || !(item.offTabs || (FEWER_PRODUCT_TABS_ENABLED && QUIET_TABS.has(item.to))));

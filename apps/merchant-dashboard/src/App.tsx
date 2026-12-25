@@ -37,6 +37,7 @@ import {
   VISITORS_ENABLED,
   MCP_ENABLED,
 } from "@/lib/features";
+import { SETUP_AT } from "@/lib/appPages";
 import { CONNECT_ASSISTANT_PATH } from "@/lib/pendingAssistant";
 import { REWARDS_HOME } from "@/pages/loyalty/RewardsTabs";
 import { ConfirmEmailDialogHost, GoLiveDialogHost } from "@/components/HeldDialogs";
@@ -283,7 +284,8 @@ export default function App() {
                         <Route path="/blog/new" element={BLOG_ENABLED ? <LazyRoute><BlogPostEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
                         <Route path="/blog/categories" element={BLOG_ENABLED ? <LazyRoute><BlogCategoriesPage /></LazyRoute> : <Navigate to="/" replace />} />
                         <Route path="/blog/:postId" element={BLOG_ENABLED ? <LazyRoute><BlogPostEditorPage /></LazyRoute> : <Navigate to="/" replace />} />
-                        <Route path="/offers" element={<LazyRoute><OffersPage /></LazyRoute>} />
+                        {/* The offer tools are apps while the library is on (lib/features): their old hub is that part of it. */}
+                        <Route path="/offers" element={APPS_ENABLED ? <Navigate to={SETUP_AT.offers} replace /> : <LazyRoute><OffersPage /></LazyRoute>} />
                         <Route path="/offers/bundles" element={<LazyRoute><BundlesPage /></LazyRoute>} />
                         {/* Product combos (lib/features): off, this address goes back to the offers hub. */}
                         <Route path="/offers/combos" element={PRODUCT_COMBOS_ENABLED ? <LazyRoute><CombosPage /></LazyRoute> : <Navigate to="/offers" replace />} />
