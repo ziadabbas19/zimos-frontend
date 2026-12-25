@@ -25,8 +25,9 @@ export const LIVE_EVERY_MS = 10_000;
 const NOBODY: LiveCount["places"] = [];
 
 /**
- * The head of Home: the period, under it how many are on the store at this
- * moment, and behind both the globe with a light on each place they are in.
+ * The head of Home: the period, across from it (under it where the row is too
+ * narrow for both) how many are on the store at this moment, and behind both
+ * the globe with a light on each place they are in.
  * The line opens the realtime page. It is read again every ten seconds while
  * the tab is in view; a count that could not be read is not shown, because an
  * old number under a live dot would be a lie. On a server from before the count
@@ -55,13 +56,13 @@ export function LiveHead({ children }: { children?: ReactNode }) {
   if (live.error && !live.data) return <div className="min-h-11">{children}</div>;
   const count = now?.activeVisitors ?? 0;
   return (
-    <div className="live-head" data-slot="live-head">
+    <div className="live-head flex flex-wrap items-start justify-between gap-x-4" data-slot="live-head">
       <LiveGlobe points={points} />
       <div className="min-h-11">{children}</div>
       {now && (
         <ViewLink
           to="/analytics/realtime"
-          className="mt-2 -ms-1.5 inline-flex min-h-8 items-center gap-2 rounded-lg px-1.5 text-sm text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11"
+          className="ms-auto -me-1.5 inline-flex min-h-9 items-center gap-2 rounded-lg px-1.5 text-sm text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11"
         >
           <span aria-hidden data-live={count > 0 ? "" : undefined} className="relative flex size-2.5 shrink-0">
             {count > 0 && <span className="absolute inset-0 animate-ping rounded-full bg-success opacity-60 motion-reduce:animate-none" />}

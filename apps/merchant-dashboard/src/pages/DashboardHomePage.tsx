@@ -67,12 +67,12 @@ function readFirstPeriod(workspaceId: string): Promise<InsightsOverview | null> 
 
 /**
  * The store at a glance. With analytics.view the period picker heads the page,
- * who is on the store now under it with the globe behind them (LiveHead), then
+ * who is on the store now across from it with the globe behind them (LiveHead), then
  * the four numbers this member chose (HomeNumbers) and, beside their days, Claude or ChatGPT working on the store (AssistantsCard). Around them only what
  * asks for something: what stops shoppers buying (StoreHealth), the setup
  * guide while the store has no order, best sellers that ran out
- * (SoldOutSellers). Under them the help assistant, open on the page (HelpHome),
- * and Zimos's own word to the merchant (ZimosBanner). Every list and table is Analytics' to show, and the work
+ * (SoldOutSellers). Under them Zimos's own word to the merchant (ZimosBanner)
+ * and the help assistant, open on the page (HelpHome). Every list and table is Analytics' to show, and the work
  * that waits is on the menu's badges. Without it — a role that can't read
  * analytics, or a custom role the server refuses — the order roll-up this page
  * always showed, with the confirmation queue's own count.
@@ -189,9 +189,9 @@ export function DashboardHomePage() {
         </div>
       )}
 
+      <ZimosBanner starting={starting} className="mt-4" />
       {/* The assistant, with every topic's questions laid out (off unless VITE_HELP_CHAT_ENABLED). */}
       {HELP_CHAT_ENABLED && <HelpHome className="mt-4" />}
-      <ZimosBanner starting={starting} className="mt-4" />
     </div>
   );
 }

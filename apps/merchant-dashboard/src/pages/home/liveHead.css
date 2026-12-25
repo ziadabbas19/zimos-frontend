@@ -2,9 +2,8 @@
 .live-head {
   --ball: 20rem;
   --ball-top: 2.75rem;
+  /* As tall as its row and no more: the numbers follow at once, and the globe shows between them. */
   position: relative;
-  /* The period and the line under it, no more: the numbers start where they would without the globe. */
-  min-height: 5.25rem;
 }
 @media (min-width: 64rem) {
   .live-head {
