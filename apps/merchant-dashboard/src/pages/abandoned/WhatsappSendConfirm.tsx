@@ -6,7 +6,8 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { IconWhatsApp } from "@/components/icons";
 import { Sheet } from "@/components/Sheet";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
-import { dayString, useLast } from "./lostOrderModel";
+import { dayString } from "@/lib/reportRange";
+import { useLast } from "./lostOrderModel";
 
 const STRINGS = {
   en: {

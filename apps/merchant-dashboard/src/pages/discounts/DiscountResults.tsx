@@ -18,7 +18,7 @@ import {
   useStoreReportRange,
   type StoreReportRangeState,
 } from "@/pages/analytics/storeReports/storeReportParts";
-import { STORE_REPORT_STRINGS } from "@/pages/analytics/storeReports/storeReportStrings";
+import { useDatePresetNames } from "@/components/date/datePresets";
 
 /**
  * Discount code results (analytics.view): what each code and
@@ -150,7 +150,7 @@ export function DiscountResultsBar({ results, hidden = false, bare = false }: { 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1">
           {!bare && <span className="flex h-11 items-center text-sm text-ink-soft md:h-9">{t.barLabel}</span>}
-          <StoreReportRangeBar range={range} refused={reportRangeRefused(results.error)} />
+          <StoreReportRangeBar inline={bare} range={range} refused={reportRangeRefused(results.error)} />
         </div>
         <StoreReportCsvButton
           report="discounts"
@@ -173,8 +173,8 @@ export function DiscountResultsBar({ results, hidden = false, bare = false }: { 
 
 /** "Last 90 days", or the two picked days. */
 export function useResultsWindowLabel(range: StoreReportRangeState): string {
-  const c = useT(STORE_REPORT_STRINGS);
-  if (range.preset !== "custom") return c[range.preset];
+  const names = useDatePresetNames();
+  if (range.preset !== "custom") return names[range.preset];
   const { from, to } = range.days;
   return from === to ? formatReportDay(from) : `${formatReportDay(from)} – ${formatReportDay(to)}`;
 }

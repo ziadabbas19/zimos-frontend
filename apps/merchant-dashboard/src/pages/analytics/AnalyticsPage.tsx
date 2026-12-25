@@ -29,7 +29,7 @@ import {
   formatWindow,
   percentToRatio,
   useAnalyticsSummary,
-  type AnalyticsRange,
+  type AnalyticsPeriod,
 } from "@/lib/analytics";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 
@@ -379,7 +379,7 @@ export function AnalyticsPage() {
   const mediumName = useMediumName();
   const rowName = useRowName();
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const summary = useAnalyticsSummary(workspaceId, range);
 
   const current = summary.data?.current ?? null;

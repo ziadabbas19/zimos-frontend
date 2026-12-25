@@ -3,6 +3,7 @@ import { splitTestsList, type FunnelAnalyticsStep, type SplitTest } from "@store
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
+import { rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 
 /**
  * The numbers the flow map shows, loaded by the map itself (keyed by the
@@ -10,8 +11,6 @@ import { useAsync } from "@/lib/useAsync";
  * on its steps. Both fail quietly — a role without `analytics.view` simply
  * sees a map without numbers, as before.
  */
-
-export type StatsPeriod = "7" | "30" | "90";
 
 /**
  * A step of GET /analytics/funnels/:id as the backend really sends it. The
@@ -71,15 +70,15 @@ export function toStepNumbers(row: StepRow): StepNumbers {
   };
 }
 
-/** Each step's numbers for 7, 30 or 90 days, by step key. Empty while loading, on an error and on a 403. */
+/** Each step's numbers for the period, by step key. Empty while loading, on an error and on a 403. */
 export function useFunnelNumbers(funnelId: string | null) {
   const workspaceId = useWorkspaceId();
-  const [period, setPeriod] = useState<StatsPeriod>("30");
+  const [period, setPeriod] = useState<AnalyticsPeriod>("30d");
   const detail = useAsync(
     () =>
       funnelId
         ? apiClient
-            .getFunnelAnalyticsDetail(workspaceId, funnelId, { from: new Date(Date.now() - Number(period) * 864e5).toISOString() })
+            .getFunnelAnalyticsDetail(workspaceId, funnelId, rangeWindows(period).current)
             .catch(() => null)
         : Promise.resolve(null),
     [workspaceId, funnelId, period]

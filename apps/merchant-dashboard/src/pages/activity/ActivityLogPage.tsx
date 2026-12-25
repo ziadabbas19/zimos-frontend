@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Button, cn } from "@store-builder/ui";
 import { IconActivity, IconArrowLeft, IconCaretDown, IconFilter, IconRobot } from "@/components/icons";
 import { activityLogList, type ActivityLogEntry } from "@store-builder/api-client";
+import { rangeWindows } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -15,7 +16,8 @@ import { DataState, SkeletonBar } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { LoadMore } from "@/components/LoadMore";
 import { ViewLink } from "@/components/ViewLink";
-import { ChipRow, FilterChoice, FilterGroup, FilterSheet, ListToolbar, type ChipItem } from "@/components/list";
+import { ListPeriodPicker, type ListPeriod } from "@/components/date/PeriodPicker";
+import { FilterChoice, FilterGroup, FilterSheet, ListToolbar } from "@/components/list";
 import { ActiveFilters, type ActiveFilterChip } from "@/pages/orders/list/ActiveFilters";
 import { dateFormat } from "@/lib/dates";
 
@@ -40,11 +42,8 @@ const STRINGS = {
     period: "Period",
     all: "Everything",
     everyone: "Everyone",
-    anytime: "Any time",
     today: "Today",
     yesterday: "Yesterday",
-    week: "Last 7 days",
-    month: "Last 30 days",
     areaChip: "Area: {name}",
     personChip: "By: {name}",
     emptyTitle: "Nothing recorded yet",
@@ -91,11 +90,8 @@ const STRINGS = {
     period: "الفترة",
     all: "الكل",
     everyone: "الكل",
-    anytime: "أي وقت",
     today: "اليوم",
     yesterday: "أمس",
-    week: "آخر 7 أيام",
-    month: "آخر 30 يوم",
     areaChip: "القسم: {name}",
     personChip: "المنفّذ: {name}",
     emptyTitle: "لا يوجد شيء مسجّل بعد",
@@ -140,7 +136,6 @@ const STRINGS = {
 
 const AREAS = ["order", "shipment", "product", "customer", "discount", "membership", "role", "workspace", "funnel", "website", "webhook", "api_key", "app", "support", "automation"];
 const PAGE = 40;
-type Period = "any" | "today" | "week" | "month";
 
 /**
  * The records a row can open. The audit trail names the model it touched
@@ -155,11 +150,11 @@ const RECORDS = new Map<string, { path: string; label: "openOrder" | "openProduc
 // A deleted record has no page left to open.
 const REMOVED = /\.(delete|deleted|delete_permanent|bulk_deleted)$/;
 
-function fromOf(period: Period): string | undefined {
-  if (period === "any") return undefined;
-  const now = new Date();
-  if (period === "today") return new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-  return new Date(now.getTime() - (period === "week" ? 7 : 30) * 86400000).toISOString();
+/** The API lists backwards from a moment: the end of the period where it has passed. */
+function windowOf(period: ListPeriod): { from?: string; before?: string } {
+  if (period === "any") return {};
+  const { from, to } = rangeWindows(period).current;
+  return { from, before: Date.parse(to) < Date.now() ? to : undefined };
 }
 
 /** "order.status_change" → "Order · status change" */
@@ -843,7 +838,7 @@ export function ActivityLogPage() {
   const errorMessage = useErrorMessage();
   const [area, setArea] = useState("");
   const [person, setPerson] = useState("");
-  const [period, setPeriod] = useState<Period>("any");
+  const [period, setPeriod] = useState<ListPeriod>("any");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [rows, setRows] = useState<ActivityLogEntry[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -851,7 +846,7 @@ export function ActivityLogPage() {
   const [open, setOpen] = useState<string | null>(null);
 
   const members = useAsync(() => apiClient.listWorkspaceMembers(workspaceId).catch(() => []), [workspaceId]);
-  const query = { action: area || undefined, actorUserId: person || undefined, from: fromOf(period), limit: PAGE };
+  const query = { action: area || undefined, actorUserId: person || undefined, ...windowOf(period), limit: PAGE };
 
   const first = useAsync(async () => {
     const page = await activityLogList(apiClient, workspaceId, query);
@@ -881,16 +876,10 @@ export function ActivityLogPage() {
   };
   const days = useMemo(() => byDay(rows, t), [rows, t]);
 
-  const periodChips: ChipItem<Period>[] = [
-    { value: "any", label: t.anytime },
-    { value: "today", label: t.today },
-    { value: "week", label: t.week },
-    { value: "month", label: t.month },
-  ];
   const areaOptions = AREAS.map((key) => ({ value: key, label: labels[`area.${key}`] ?? key }));
   const personOptions = people.map((member) => ({ value: member.user?.id ?? "", label: member.user?.fullName || member.user?.email || "" }));
 
-  // The period shows on its row of chips; the badge on Filters counts what only the sheet shows.
+  // The period shows on its own button; the badge on Filters counts what only the sheet shows.
   const sheetOnly = (area ? 1 : 0) + (person ? 1 : 0);
   const filterCount = sheetOnly + (period !== "any" ? 1 : 0);
   const resetFilters = () => {
@@ -912,7 +901,7 @@ export function ActivityLogPage() {
       />
 
       <div className="flex flex-col gap-3">
-        <ChipRow items={periodChips} value={period} onChange={setPeriod} label={t.period} collapseEmpty={false} />
+        <ListPeriodPicker label={t.period} value={period} onChange={setPeriod} />
         <ActiveFilters
           chips={activeChips}
           onClearAll={() => {
@@ -980,7 +969,7 @@ export function ActivityLogPage() {
         applyLabel={first.loading || cursor ? t.applyMore : pluralOf(t, "apply", rows.length)}
       >
         <FilterGroup label={t.period}>
-          <FilterChoice label={t.period} options={periodChips} value={period} onChange={(value) => setPeriod(value ?? "any")} />
+          <ListPeriodPicker inline label={t.period} value={period} onChange={setPeriod} />
         </FilterGroup>
         <FilterGroup label={t.area}>
           <FilterChoice label={t.area} options={areaOptions} value={area || null} onChange={(value) => setArea(value ?? "")} allowClear />

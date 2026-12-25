@@ -8,15 +8,12 @@ import {
   type LostOrderTab,
 } from "@store-builder/api-client";
 import type { ReactNode } from "react";
-import { TextField } from "@/components/Field";
+import { DateFilterField, useDateFilterText } from "@/components/date/DateFilterField";
 import { IconClose } from "@/components/icons";
 import { FilterChoice, FilterGroup, FilterSheet } from "@/components/list";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
-import { formatDate } from "@/lib/format";
-import { countOf } from "@/lib/plural";
 import { LostOrderProductFilter, type LostOrderProductOption } from "./LostOrdersBulk";
 import { useLostOrderLabels } from "./lostOrderLabels";
-import { presetOf, rangeOf, type RangePreset } from "./lostOrderModel";
 
 const STRINGS = {
   en: {
@@ -24,10 +21,6 @@ const STRINGS = {
     reason: "Reason",
     period: "Last activity",
     periodHint: "When the shopper last did something at checkout.",
-    today: "Today",
-    last: "Last {span}",
-    from: "From",
-    to: "To",
     source: "Source",
     product: "Product",
     review: "Review",
@@ -36,19 +29,12 @@ const STRINGS = {
     removeFilter: "Remove the filter: {filter}",
     clearAll: "Clear all",
     chip: "{name}: {value}",
-    periodFrom: "From {from}",
-    periodTo: "Until {to}",
-    periodBoth: "{from} – {to}",
   },
   ar: {
     recovery: "الاسترجاع",
     reason: "السبب",
     period: "آخر نشاط",
     periodHint: "آخر مرة فعل فيها العميل شيئًا في الطلب.",
-    today: "اليوم",
-    last: "آخر {span}",
-    from: "من",
-    to: "إلى",
     source: "المصدر",
     product: "المنتج",
     review: "المراجعة",
@@ -57,9 +43,6 @@ const STRINGS = {
     removeFilter: "إزالة الفلتر: {filter}",
     clearAll: "مسح الكل",
     chip: "{name}: {value}",
-    periodFrom: "من {from}",
-    periodTo: "حتى {to}",
-    periodBoth: "{from} – {to}",
   },
 } satisfies Messages;
 
@@ -107,17 +90,10 @@ export function toLostOrderQuery(tab: LostOrderTab, value: LostOrderFilterState)
 
 const REVIEW_STATUSES: readonly LostOrderReviewStatus[] = ["under_review", "completed"];
 const SOURCES: readonly ("store" | "funnel")[] = ["store", "funnel"];
-const PRESETS: readonly RangePreset[] = ["today", "7", "30"];
-
-/** A date field's own day, for a chip: «١ أكتوبر ٢٠٢٦». */
-function dayLabel(day: string): string {
-  return formatDate(`${day}T00:00:00`);
-}
 
 /**
  * The one place the list is filtered (the tabs apart): recovery status, the
- * reason, the dates of the last activity (three shortcuts and the two fields
- * they fill), the source, and — folded, because few reach for them — the
+ * reason, the dates of the last activity, the source, and — folded, because few reach for them — the
  * product and the review status. Every change applies at once; the list
  * behind is already the answer.
  */
@@ -140,7 +116,6 @@ export function LostOrdersFilterSheet({
   const t = useT(STRINGS);
   const labels = useLostOrderLabels();
   const set = (patch: Partial<LostOrderFilterState>) => onChange({ ...value, ...patch });
-  const presetLabel = (preset: RangePreset) => (preset === "today" ? t.today : fmt(t.last, { span: countOf("day", Number(preset)) }));
 
   return (
     <FilterSheet
@@ -171,29 +146,7 @@ export function LostOrdersFilterSheet({
       </FilterGroup>
 
       <FilterGroup label={t.period} hint={t.periodHint}>
-        <FilterChoice
-          label={t.period}
-          allowClear
-          options={PRESETS.map((preset) => ({ value: preset, label: presetLabel(preset) }))}
-          value={presetOf(value.from, value.to)}
-          onChange={(next) => set(next ? rangeOf(next) : { from: "", to: "" })}
-        />
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <TextField
-            label={t.from}
-            type="date"
-            value={value.from}
-            max={value.to || undefined}
-            onChange={(e) => set({ from: e.target.value })}
-          />
-          <TextField
-            label={t.to}
-            type="date"
-            value={value.to}
-            min={value.from || undefined}
-            onChange={(e) => set({ to: e.target.value })}
-          />
-        </div>
+        <DateFilterField clearable label={t.period} value={value} onChange={set} />
       </FilterGroup>
 
       <FilterGroup label={t.source}>
@@ -246,6 +199,7 @@ export function LostOrdersActiveFilters({
 }) {
   const t = useT(STRINGS);
   const labels = useLostOrderLabels();
+  const datesText = useDateFilterText();
   const named = (name: string, text: string) => fmt(t.chip, { name, value: text });
 
   const chips: { id: string; label: string; clear: Partial<LostOrderFilterState> }[] = [];
@@ -254,14 +208,7 @@ export function LostOrdersActiveFilters({
   }
   if (value.reason) chips.push({ id: "reason", label: named(t.reason, labels.reason(value.reason)), clear: { reason: "" } });
   if (value.from || value.to) {
-    const preset = presetOf(value.from, value.to);
-    let text: string;
-    if (preset === "today") text = t.today;
-    else if (preset) text = fmt(t.last, { span: countOf("day", Number(preset)) });
-    else if (value.from && value.to) text = fmt(t.periodBoth, { from: dayLabel(value.from), to: dayLabel(value.to) });
-    else if (value.from) text = fmt(t.periodFrom, { from: dayLabel(value.from) });
-    else text = fmt(t.periodTo, { to: dayLabel(value.to) });
-    chips.push({ id: "period", label: named(t.period, text), clear: { from: "", to: "" } });
+    chips.push({ id: "period", label: named(t.period, datesText(value)), clear: { from: "", to: "" } });
   }
   if (value.source) chips.push({ id: "source", label: named(t.source, labels.source(value.source)), clear: { source: "" } });
   if (value.productId) {
