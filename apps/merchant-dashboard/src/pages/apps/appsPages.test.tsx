@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Workspace } from "@store-builder/api-client";
 import { DashboardLayout } from "@/components/DashboardLayout";
@@ -9,7 +9,6 @@ import { callsTo, fakeBackend } from "@/test/fakeBackend";
 import { fake, workspaceMock } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { SYSTEM_ROLE_PERMISSIONS } from "@/test/systemRoles";
-import { AppPage } from "./AppPage";
 import { AppsPage } from "./AppsPage";
 
 vi.mock("@/lib/features", async (original) => ({ ...(await original<object>()), APPS_ENABLED: true, BLOG_ENABLED: true, LOYALTY_ENABLED: true }));
@@ -63,6 +62,9 @@ describe("the app library", () => {
     renderWithProviders(<AppsPage />, { route: "/apps" });
     const shipping = await screen.findByRole("region", { name: /^Shipping companies/ });
     expect(within(shipping).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/apps/courier-bosta", "/apps/courier-mylerz", "/apps/other-courier", "/apps/own-couriers"]);
+    // InstaPay and the wallets are known by their own marks.
+    expect(cardOf("InstaPay").querySelectorAll("[data-slot=app-mark] img")).toHaveLength(1);
+    expect(cardOf("Mobile wallets").querySelectorAll("[data-slot=app-mark] img")).toHaveLength(3);
     expect(cardOf("Bosta")).toHaveTextContent("Connected");
     expect(cardOf("Mylerz")).toHaveTextContent("Connect");
     expect(cardOf("Meta (Facebook & Instagram)")).toHaveTextContent("Needs a look");
@@ -101,11 +103,11 @@ describe("the app library", () => {
     expect(screen.queryByRole("link", { name: "TikTok" })).toBeNull();
   });
 
-  it("opens an installed feature itself, with its settings on the small button", async () => {
+  it("opens every app in a dialog, and an installed feature also straight from its button", async () => {
     serve();
-    renderWithProviders(<AppsPage />, { route: "/apps" });
-    expect(await screen.findByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
-    expect(screen.getByRole("button", { name: "Blog: settings" })).toHaveAttribute("href", "/apps/blog");
+    renderWithProviders(<AppsPage />, { route: "/apps?type=store" });
+    expect(await screen.findByRole("link", { name: "Blog" })).toHaveAttribute("href", "/apps/blog?type=store");
+    expect(screen.getByRole("link", { name: "Open Blog" })).toHaveAttribute("href", "/blog");
   });
 
   it("puts a removed feature back from its card", async () => {
@@ -127,17 +129,47 @@ describe("the app library", () => {
   });
 });
 
-describe("an app's page", () => {
-  const open = (id: string) => renderWithProviders(<AppPage />, { route: `/apps/${id}`, path: "/apps/:appId" });
+describe("an app's dialog", () => {
+  const open = (id: string) => renderWithProviders(<AppsPage />, { route: `/apps/${id}`, path: "/apps/:appId?" });
+
+  it("opens over the library at the app's address, and closes back onto it", async () => {
+    serve();
+    open("blog?type=store");
+    const dialog = await screen.findByRole("dialog", { name: "Blog" });
+    expect(within(dialog).getByRole("heading", { name: "Blog" })).toHaveFocus();
+    expect(await screen.findByRole("region", { name: /^Store & products/ })).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.queryByRole("link", { name: "Bosta" })).toBeNull();
+  });
+
+  it("goes straight to InstaPay's own form, and a click beside it keeps what was typed", async () => {
+    const calls = serve([], {
+      "GET /manual-payments/methods": { methods: [{ id: "m1", kind: "wallet", label: "Vodafone Cash", accountNumber: "0100", paymentLink: null, instructions: null, active: true }] },
+      "POST /manual-payments/methods": { method: { id: "m2" } },
+    });
+    open("instapay");
+    const dialog = await screen.findByRole("dialog", { name: "InstaPay" });
+    await userEvent.type(await within(dialog).findByLabelText("InstaPay account or number"), "nile@instapay");
+    // The other kind has an app of its own.
+    expect(within(dialog).queryByText("Vodafone Cash")).toBeNull();
+    expect(within(dialog).queryByRole("radio")).toBeNull();
+    fireEvent.mouseDown(dialog.parentElement!);
+    expect(screen.getByRole("dialog", { name: "InstaPay" })).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(callsTo(calls, "POST", "/manual-payments/methods")[0]?.body).toMatchObject({ kind: "instapay", label: "InstaPay", accountNumber: "nile@instapay" }));
+  });
 
   it("removes a feature after saying what that does, and takes it out of the menu's list", async () => {
     const calls = serve();
     open("loyalty");
     await userEvent.click(await screen.findByRole("button", { name: "Remove" }));
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await screen.findByRole("dialog", { name: /^Remove / });
     expect(dialog).toHaveTextContent("switched off for your shoppers");
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
     expect(await screen.findByRole("button", { name: "Install" })).toBeInTheDocument();
+    // Only the question closed: the app is still open, to be put back.
+    expect(screen.getByRole("dialog")).toHaveTextContent("Not installed");
     expect(callsTo(calls, "PUT", "/apps/loyalty")[0].body).toEqual({ installed: false });
     expect(JSON.parse(localStorage.getItem("zimos.removedApps.ws_1")!)).toEqual(["loyalty"]);
   });
@@ -146,7 +178,7 @@ describe("an app's page", () => {
     serve();
     open("exit-popup");
     await userEvent.click(await screen.findByRole("button", { name: "Remove" }));
-    expect(await screen.findByRole("dialog")).toHaveTextContent("What you already put on your store stays there");
+    expect(await screen.findByRole("dialog", { name: /^Remove / })).toHaveTextContent("What you already put on your store stays there");
   });
 
   it("puts a feature in this member's side menu, and takes it out", async () => {
@@ -158,6 +190,7 @@ describe("an app's page", () => {
     expect(await screen.findByRole("button", { name: "Show in the side menu" })).toBeInTheDocument();
   });
 
+  // The pixels' form is loaded when its app opens: the first time takes a moment.
   it("says a pixel is paused once it is, and reads where it stands once on opening", async () => {
     let on = true;
     const pixel = () => ({ id: "px_1", platform: "meta", pixelId: "123456789012345", label: "Main", capiEnabled: false, capiSupported: true, capiTokenSet: false, scope: { type: "all", ids: [] }, config: {}, isActive: on, createdAt: "2026-09-01T09:00:00.000Z", updatedAt: "2026-09-01T09:00:00.000Z" });
@@ -170,9 +203,9 @@ describe("an app's page", () => {
       },
     });
     open("pixel-meta");
-    const pause = (await screen.findAllByRole("button", { name: "Pause" }))[0];
+    const pause = (await screen.findAllByRole("button", { name: "Pause" }, { timeout: 20_000 }))[0];
     expect(callsTo(calls, "GET", "/apps/connections")).toHaveLength(1);
-    const head = screen.getByRole("heading", { level: 1 }).parentElement!;
+    const head = within(screen.getByRole("dialog")).getByRole("heading", { level: 2, name: /^(Meta|InstaPay)/ }).parentElement!;
     expect(head).toHaveTextContent("Connected");
     await userEvent.click(pause);
     await waitFor(() => expect(head).toHaveTextContent("Paused"));
@@ -191,7 +224,7 @@ describe("an app's page", () => {
     });
     open("instapay");
     await userEvent.click(await screen.findByRole("button", { name: "Disable" }));
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).parentElement!).toHaveTextContent("Paused"));
+    await waitFor(() => expect(within(screen.getByRole("dialog")).getByRole("heading", { level: 2, name: /^(Meta|InstaPay)/ }).parentElement).toHaveTextContent("Paused"));
   });
 
   it("does not offer an app the role may not open", async () => {
