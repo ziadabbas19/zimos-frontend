@@ -375,8 +375,8 @@ export const PLAIN_LOOK_ENABLED = import.meta.env.VITE_PLAIN_LOOK_ENABLED === "t
 export const STORE_ALWAYS_LIGHT_ENABLED = import.meta.env.VITE_STORE_ALWAYS_LIGHT_ENABLED === "true";
 
 /**
- * The compact view: on a computer the dashboard opens at 90% of its size, so
- * more of a page is in sight (theme/compact.css). A phone keeps its full size.
+ * The compact view: the dashboard opens at 90% of its size, on a computer and
+ * on a phone, so more of a page is in sight (theme/compact.css).
  * Dashboard only, no API switch. Off: full size everywhere.
  */
 export const COMPACT_VIEW_ENABLED = import.meta.env.VITE_COMPACT_VIEW_ENABLED === "true";
