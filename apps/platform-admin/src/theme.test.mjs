@@ -106,11 +106,19 @@ describe("the console's theme is the merchant dashboard's", () => {
  */
 const SIGN_IN_ONLY = /\n {10}\/\/ Sign-in screens only[\s\S]*?\/\/ End of the sign-in screens\./;
 
+/**
+ * What each opens in while no look was chosen: the dashboard is dark on a computer
+ * (DARK_BY_DEFAULT in the same file), the console Light everywhere, as the shared store has it.
+ */
+const DASHBOARD_DEFAULT = /\n {10}\/\/ Nothing chosen: the dark look on a computer[\s\S]*?\n {10}\}/;
+const CONSOLE_DEFAULT = '\n          // Nothing chosen: Light, whatever the device is in.\n          if (!s) s = "light";';
+
 describe("the look before first paint", () => {
-  it("is set by the dashboard's own script, word for word", () => {
+  it("is set by the dashboard's own script, word for word but for what opens first", () => {
     assert.ok(script(adminPage), "no inline script in index.html");
     assert.match(script(dashboardPage), SIGN_IN_ONLY);
-    assert.equal(script(adminPage), script(dashboardPage).replace(SIGN_IN_ONLY, ""));
+    assert.match(script(dashboardPage), DASHBOARD_DEFAULT);
+    assert.equal(script(adminPage), script(dashboardPage).replace(SIGN_IN_ONLY, "").replace(DASHBOARD_DEFAULT, () => CONSOLE_DEFAULT));
   });
 
   it("leaves out what only the dashboard's sign-in screens read", () => {
