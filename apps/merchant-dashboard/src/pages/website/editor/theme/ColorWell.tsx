@@ -123,7 +123,7 @@ export function ColorWell({
             aria-label={t.colorSwatches(label)}
             title={t.colorSwatches(label)}
             onClick={() => setOpen((v) => !v)}
-            className={cn(lookIconButtonClass, open && "bg-ink/6 text-ink")}
+            className={cn(lookIconButtonClass, open && "bg-wash/6 text-ink")}
           >
             <IconTheme className="size-4" aria-hidden />
           </button>

@@ -147,7 +147,7 @@ function deviceName(t: Strings, device: string | null): string {
 
 function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
   return (
-    <button type="button" onClick={onClear} className="rounded-full bg-paper-sunken px-3 py-1 text-sm text-ink hover:bg-ink/8">
+    <button type="button" onClick={onClear} className="rounded-full bg-paper-sunken px-3 py-1 text-sm text-ink hover:bg-wash/8">
       {label} ×
     </button>
   );

@@ -111,7 +111,7 @@ export function FilterGroup({ label, hint, children, collapsible = false, defaul
               setPressed(true);
             }}
             // Drawn 8px wider than the column on each side, so its words line up with the other labels.
-            className="-mx-2 flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[0.75rem] px-2 py-1.5 text-start transition-[background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none"
+            className="-mx-2 flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[0.75rem] px-2 py-1.5 text-start transition-[background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/5 focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none"
           >
             <span className="block min-w-0 flex-1">
               <span className="block text-[13px] leading-5 font-semibold text-ink">{label}</span>

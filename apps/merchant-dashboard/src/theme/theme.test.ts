@@ -30,9 +30,25 @@ describe("the dashboard's theme", () => {
   });
 
   it("sets the light and the dark neutrals, and the dark card shadow where index.css set its own", () => {
-    expect(tokens).toMatch(/:root \{[^}]*--color-paper: #fafbfc;/);
+    expect(tokens).toMatch(/:root \{[^}]*--color-paper: #f9faff;/);
     expect(tokens).toMatch(/\.dark \{[^}]*--color-paper: #0e1014;/);
     expect(tokens).toMatch(/html\.dark \{\s*--shadow-card: /);
+  });
+
+  it("has no pale grey in the light look: every light neutral, and what fills and lines are mixed from, is indigo", () => {
+    const light = tokens.slice(0, tokens.indexOf("\n.dark {"));
+    for (const name of ["--color-paper", "--color-paper-sunken", "--color-line", "--color-line-strong", "--wash"]) {
+      const [r, g, b] = colour(light, name);
+      expect(b, `${name}: bluer than it is green`).toBeGreaterThan(g);
+      expect(g, `${name}: and leaning to violet, not to cyan`).toBeGreaterThan(r);
+    }
+    expect(read("ui/theme/liquid-glass.css")).toContain("--lg-silver: var(--wash);");
+    // A share of the near-black ink over white is a grey: a pale fill is a share of the wash.
+    const screens = (dir: string): string[] =>
+      readdirSync(join(SRC, dir), { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? screens(`${dir}/${entry.name}`) : /(?<!\.test)\.tsx$/.test(entry.name) ? [`${dir}/${entry.name}`] : []
+      );
+    for (const file of [...screens("components"), ...screens("pages")]) expect(read(file), file).not.toMatch(/\bbg-ink\/(\[0\.|[1-9]\b|[12]\d\b|30\b)/);
   });
 
   it("covers the page with its own ground while it loads, and fades back to white under a dialog: no grey and no blue veil", () => {
@@ -325,7 +341,7 @@ describe("the glow colours of the glass backdrop", () => {
     expect(looks + tokens + read("index.css") + read("ui/theme/app.css")).not.toMatch(/--zimos-glow-/);
   });
 
-  it("makes a pane of clear white and silver: the ground shows through it, and no brand is mixed into it", () => {
+  it("makes a pane of clear white, edged in the pale indigo: the ground shows through it, and no brand is mixed into it", () => {
     for (const name of ["--lg-edge", "--lg-field-edge", "--lg-rim-line", "--lg-rim", "--lg-sheen", "--lg-control-sheen", "--lg-thead", "--lg-hairline", "--lg-row-lit"]) {
       const value = new RegExp(`${name}: ([^;]+);`).exec(lightGlass)?.[1] ?? "";
       expect(value, name).not.toBe("");

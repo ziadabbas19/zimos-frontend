@@ -114,7 +114,7 @@ export function ListToolbar({ search, filters, children, className }: ListToolba
                   inputRef.current?.focus();
                 }}
                 // 36px to the eye, 44px to the thumb: the ring of air around it is part of the target.
-                className="relative me-1 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] before:absolute before:-inset-1 hover:bg-ink/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+                className="relative me-1 flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] before:absolute before:-inset-1 hover:bg-wash/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
               >
                 <IconClose className="size-4" aria-hidden />
               </button>

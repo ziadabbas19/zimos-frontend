@@ -999,7 +999,7 @@ function LinkTargetField({
 /** One pressable line of the chooser. */
 const optionClass =
   "zimos-look-option flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-[0.75rem] px-2.5 text-start text-sm text-ink " +
-  "transition-[background-color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/6 " +
+  "transition-[background-color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/6 " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary active:scale-[0.99] " +
   "aria-[current=true]:bg-primary-soft pointer-coarse:min-h-11 motion-reduce:transition-none";
 
@@ -1356,7 +1356,7 @@ function CatalogPick({
     return (
       <div role="status" aria-label={ui.listLoading} className="space-y-1.5 px-1 py-1">
         {[0, 1, 2].map((i) => (
-          <span key={i} aria-hidden className="block h-9 animate-pulse rounded-[0.75rem] bg-ink/6 motion-reduce:animate-none" />
+          <span key={i} aria-hidden className="block h-9 animate-pulse rounded-[0.75rem] bg-wash/6 motion-reduce:animate-none" />
         ))}
       </div>
     );

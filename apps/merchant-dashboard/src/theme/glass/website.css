@@ -183,7 +183,7 @@
     box-shadow: var(--lg-rim-line), 0 0 0 1px var(--lg-edge);
   }
   [data-slot="start-step-line"] {
-    background-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 12%, transparent);
   }
 
   /* ---------------------------------------------------------------- *

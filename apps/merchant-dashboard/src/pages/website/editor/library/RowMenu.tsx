@@ -54,7 +54,7 @@ export function RowMenu({
                 "focus-visible:outline-2 focus-visible:-outline-offset-4 active:scale-[0.97] motion-reduce:active:scale-100",
                 onBrand
                   ? "text-current hover:bg-current/15 focus-visible:outline-current aria-expanded:bg-current/15"
-                  : "text-ink-soft hover:bg-ink/8 hover:text-ink focus-visible:outline-primary aria-expanded:bg-ink/8 aria-expanded:text-ink",
+                  : "text-ink-soft hover:bg-wash/8 hover:text-ink focus-visible:outline-primary aria-expanded:bg-wash/8 aria-expanded:text-ink",
                 className
               )}
             />

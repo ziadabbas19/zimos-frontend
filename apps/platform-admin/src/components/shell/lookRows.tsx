@@ -87,7 +87,7 @@ export function LookSwitch({
         ROW,
         PRESSABLE,
         "group/switch flex w-full items-center gap-4 select-none before:start-4",
-        "enabled:hover:bg-ink/4 enabled:active:bg-ink/8 disabled:cursor-not-allowed"
+        "enabled:hover:bg-wash/4 enabled:active:bg-wash/8 disabled:cursor-not-allowed"
       )}
     >
       <span className="min-w-0 flex-1 group-disabled/switch:opacity-55">

@@ -271,7 +271,7 @@ function SetupGuide() {
   const t = useT(STRINGS);
   const steps = [t.step1, t.step2, t.step3, t.step4, t.step5, t.step6];
   return (
-    <div className="rounded-lg bg-paper p-4 ring-1 ring-foreground/10">
+    <div className="rounded-lg bg-paper p-4 ring-1 ring-wash/10">
       <h3 className="text-sm font-medium text-ink">{t.guideTitle}</h3>
       <ol className="mt-3 space-y-2">
         {steps.map((s, i) => (
@@ -484,7 +484,7 @@ function ConnectedView({
         <Info label={t.lastVerified} value={formatRelativeTime(integration.lastVerifiedAt)} />
       </dl>
 
-      <div className="space-y-3 rounded-lg bg-paper p-4 ring-1 ring-foreground/10" data-search-anchor="whatsapp-webhook">
+      <div className="space-y-3 rounded-lg bg-paper p-4 ring-1 ring-wash/10" data-search-anchor="whatsapp-webhook">
         <div>
           <h3 className="text-sm font-medium text-ink">{t.webhookTitle}</h3>
           <p className="mt-1 text-xs text-ink-soft">{t.webhookHint}</p>

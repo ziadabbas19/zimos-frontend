@@ -60,7 +60,7 @@ function RowMenu({ items, label }: { items: ContextMenuItem[]; label: string }) 
               type="button"
               aria-label={label}
               title={label}
-              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-ink/8 aria-expanded:text-ink motion-reduce:transition-none pointer-coarse:size-11"
+              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-wash/8 aria-expanded:text-ink motion-reduce:transition-none pointer-coarse:size-11"
             />
           }
         >

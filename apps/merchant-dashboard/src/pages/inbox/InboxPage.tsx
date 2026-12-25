@@ -344,7 +344,7 @@ function InboxView() {
 
       <div
         className={cn(
-          "grid h-[calc(100dvh-14rem)] min-h-[480px] overflow-hidden rounded-xl bg-paper-raised shadow-xs ring-1 ring-foreground/10 md:grid-cols-[320px_1fr]",
+          "grid h-[calc(100dvh-14rem)] min-h-[480px] overflow-hidden rounded-xl bg-paper-raised shadow-xs ring-1 ring-wash/10 md:grid-cols-[320px_1fr]",
           threadConversation && "xl:grid-cols-[320px_1fr_300px]"
         )}
       >
@@ -366,7 +366,7 @@ function InboxView() {
             <div
               role="radiogroup"
               aria-label={t.title}
-              className="inline-flex rounded-lg bg-paper p-1 ring-1 ring-foreground/10"
+              className="inline-flex rounded-lg bg-paper p-1 ring-1 ring-wash/10"
             >
               {(["open", "closed"] as const).map((s) => (
                 <button
@@ -742,7 +742,7 @@ function Bubble({ message: m }: { message: WhatsappMessage }) {
       <div
         className={cn(
           "max-w-[80%] rounded-xl px-3 py-2 text-sm shadow-xs",
-          out ? "rounded-ee-sm bg-primary-soft text-ink" : "rounded-es-sm bg-paper-raised text-ink ring-1 ring-foreground/10",
+          out ? "rounded-ee-sm bg-primary-soft text-ink" : "rounded-es-sm bg-paper-raised text-ink ring-1 ring-wash/10",
           m.status === "failed" && "ring-1 ring-danger/40"
         )}
       >
@@ -834,7 +834,7 @@ function Composer({
         >
           {t.windowClosed}
         </Alert>
-        <details className="rounded-lg bg-paper p-3 ring-1 ring-foreground/10">
+        <details className="rounded-lg bg-paper p-3 ring-1 ring-wash/10">
           <summary className="cursor-pointer text-sm font-medium text-ink">{t.sendTemplate}</summary>
           <div className="mt-3">
             <TemplateForm to={conversation.phone} onSent={() => void onSent()} />

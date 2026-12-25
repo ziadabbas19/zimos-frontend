@@ -28,9 +28,9 @@
      so it is never clearer than 80%: below this its labels lose 4.5:1 over a white or a
      black image. The overlay (menus, dialogs) is a step more solid, and what lies
      beneath it is blurred past reading: a form is filled in there. */
-  /* The silver of the glass: what the panes' lines, heads and shade are mixed from. A cool
-     grey and no brand, so the only blue on a page is what can be pressed or is chosen. */
-  --lg-silver: #3b4452;
+  /* The silver of the glass: what the panes' lines, heads and shade are mixed from. The
+     indigo of every pale fill (tokens.css), so no line or head on a page reads as grey. */
+  --lg-silver: var(--wash);
   /* The brand a third of the way to ink: the main action, and where you are. */
   --lg-tint: color-mix(in srgb, var(--brand) 68%, #0b2054);
   /* And the one blue of the light look: buttons, links, charts, what is selected. */

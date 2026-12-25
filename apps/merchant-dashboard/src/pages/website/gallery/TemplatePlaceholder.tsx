@@ -54,7 +54,7 @@ export function TemplatePlaceholder({
       <div className="grid flex-1 grid-cols-2 gap-2 p-2.5">
         {[0, 1].map((i) => (
           <span key={i} className="flex min-h-0 flex-col gap-1">
-            <span className="min-h-0 flex-1 rounded-md" style={{ backgroundColor: "color-mix(in srgb, var(--tpl) 14%, #f3f4f6)" }} />
+            <span className="min-h-0 flex-1 rounded-md" style={{ backgroundColor: "color-mix(in srgb, var(--tpl) 14%, #f0f2fd)" }} />
             <span className="h-1.5 w-4/5 rounded-full bg-black/35" />
             <span className="h-1.5 w-2/5 rounded-full bg-[var(--tpl)]" />
           </span>

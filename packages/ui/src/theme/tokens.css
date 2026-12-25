@@ -16,18 +16,18 @@
 :root {
   color-scheme: light;
 
-  /* Neutrals — white first, and what has to be told apart from it is a pale silver: no brand in it. */
+  /* Neutrals — white first, and what has to be told apart from it is a pale indigo, never a grey. */
   --page-ground: #ffffff; /* behind everything: the page is white */
-  --color-paper: #fafbfc; /* wells and tracks on a card */
+  --color-paper: #f9faff; /* wells and tracks on a card */
   --color-paper-raised: #ffffff; /* cards, sheets, the side menu */
-  --color-paper-sunken: #f3f4f6; /* wells, table heads, skeletons */
+  --color-paper-sunken: #f0f2fd; /* wells, table heads, skeletons */
   --color-ink: #14161a; /* 17.6:1 on white */
   --color-ink-soft: #5a606b; /* 6.3:1 on white, 5.8:1 on paper */
-  --color-line: #e5e7eb; /* decorative hairlines, card edges */
-  --color-line-strong: #8b919c; /* control boundaries: 3.2:1 on white (WCAG 1.4.11) */
+  --color-line: #e0e4f7; /* decorative hairlines, card edges */
+  --color-line-strong: #838dc0; /* control boundaries: 3.2:1 on white (WCAG 1.4.11) */
 
   /* What a hover, a count's pill or a track is mixed from, a few percent at a time. */
-  --wash: #3b4452;
+  --wash: #2c43d4;
   /* Over the page while a dialog or a panel is open: the page fades back, and nothing tints it. */
   --scrim: rgb(255 255 255 / 0.6);
 

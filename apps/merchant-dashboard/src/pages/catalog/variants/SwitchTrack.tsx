@@ -16,7 +16,7 @@ export function SwitchTrack({ on, className }: { on: boolean; className?: string
       className={cn(
         "zimos-variant-switch-track pointer-events-none relative block h-6 w-10 shrink-0 rounded-full",
         "transition-[background-color,opacity] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
-        on ? "bg-primary" : "bg-ink/30",
+        on ? "bg-primary" : "bg-wash/30",
         className
       )}
     >

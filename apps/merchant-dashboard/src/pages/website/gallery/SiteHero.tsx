@@ -196,7 +196,7 @@ export function SiteHero({
                       type="button"
                       aria-label={t.tools}
                       title={t.tools}
-                      className="zimos-site-more -me-1.5 -mt-1.5 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[color,background-color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-ink/6 aria-expanded:text-ink motion-reduce:transition-none motion-reduce:active:scale-100"
+                      className="zimos-site-more -me-1.5 -mt-1.5 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[color,background-color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-wash/6 aria-expanded:text-ink motion-reduce:transition-none motion-reduce:active:scale-100"
                     />
                   }
                 >

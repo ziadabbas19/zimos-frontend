@@ -201,7 +201,7 @@ export function SettingsLinkRow({ to, label, hint, icon, tone = "blue", value, c
   const rowClass = cn(
     ROW,
     PRESSABLE,
-    "flex items-center gap-3 hover:bg-ink/4 active:bg-ink/8",
+    "flex items-center gap-3 hover:bg-wash/4 active:bg-wash/8",
     // The hairline starts where the words do: past the tile when there is one.
     icon ? "before:start-14" : "before:start-4",
     className
@@ -296,7 +296,7 @@ export function SettingsSwitch({ checked, onChange, label, hint, note, disabled 
         className={cn(
           PRESSABLE,
           "zimos-settings-row group/switch absolute inset-0 flex items-center justify-end rounded-[inherit] px-4",
-          "enabled:hover:bg-ink/4 enabled:active:bg-ink/8 disabled:cursor-not-allowed aria-busy:cursor-progress"
+          "enabled:hover:bg-wash/4 enabled:active:bg-wash/8 disabled:cursor-not-allowed aria-busy:cursor-progress"
         )}
       >
         <span

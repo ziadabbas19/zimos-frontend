@@ -377,7 +377,7 @@ export function useFlowZoom(containerRef: RefObject<HTMLDivElement | null>, boun
 
 const TONE: Record<string, string> = {
   heading: "bg-ink/50",
-  text: "bg-ink/20",
+  text: "bg-wash/20",
   image: "bg-primary/30",
   video: "bg-primary/30",
   button: "bg-primary",
@@ -397,7 +397,7 @@ export function StepThumbnail({ tree, className }: { tree: PageTree; className?:
           {types.length === 0 ? (
             <span className="h-1 w-full rounded-full bg-line" />
           ) : (
-            types.map((type, j) => <span key={j} className={cn("h-1.5 flex-1 rounded-full", TONE[type] ?? "bg-ink/15")} />)
+            types.map((type, j) => <span key={j} className={cn("h-1.5 flex-1 rounded-full", TONE[type] ?? "bg-wash/15")} />)
           )}
         </div>
       ))}

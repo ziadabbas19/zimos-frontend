@@ -28,7 +28,7 @@ const STRINGS = {
 } satisfies Messages;
 
 // The gallery draws its specimens with the page editor's blocks: fetched when the sheet opens.
-const ThemeGallery = lazyWindow(() => import("../ThemeGallery").then((m) => m.ThemeGallery));
+const ThemeGallery = lazyWindow<{ variant?: "section" | "sheet" }>(() => import("../ThemeGallery").then((m) => m.ThemeGallery));
 
 /**
  * The store looks (ThemeGallery) in a sheet: the same gallery as before — its

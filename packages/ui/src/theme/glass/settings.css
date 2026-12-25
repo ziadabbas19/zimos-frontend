@@ -38,11 +38,11 @@
    * every other page (IconTile). The list's one colour is the open section.
    * ---------------------------------------------------------------- */
   .zimos-settings-tile {
-    background-color: color-mix(in srgb, var(--color-ink) 5%, var(--color-paper-raised));
+    background-color: color-mix(in srgb, var(--wash) 5%, var(--color-paper-raised));
     color: var(--color-ink-soft);
   }
   &.dark .zimos-settings-tile {
-    background-color: color-mix(in srgb, var(--color-ink) 9%, var(--color-paper-raised));
+    background-color: color-mix(in srgb, var(--wash) 9%, var(--color-paper-raised));
   }
 
   /* ---------------------------------------------------------------- *
@@ -192,7 +192,7 @@
   }
   .zimos-settings-switch-thumb {
     background-color: #fff;
-    background-image: linear-gradient(180deg, #fff 0%, #eef1f7 100%);
+    background-image: linear-gradient(180deg, #fff 0%, #eceffc 100%);
     box-shadow: var(--settings-thumb-shadow);
   }
   @media (prefers-reduced-motion: reduce) {

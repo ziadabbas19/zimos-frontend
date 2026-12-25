@@ -14,7 +14,7 @@ import { OrderFacts, OrderHeadline } from "./OrderSummary";
 import { attemptAgentName, isCustomerLinkAttempt } from "../customerLink";
 
 /** A fold inside a card: one 44px line that opens what is read rarely. */
-const FOLD = "group/fold rounded-[0.875rem] bg-ink/[0.03] px-3.5 text-sm ring-1 ring-line dark:bg-white/[0.03]";
+const FOLD = "group/fold rounded-[0.875rem] bg-wash/[0.03] px-3.5 text-sm ring-1 ring-line dark:bg-white/[0.03]";
 const FOLD_SUMMARY =
   "flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[0.625rem] font-medium text-ink select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden";
 

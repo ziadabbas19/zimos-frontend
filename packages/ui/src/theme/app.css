@@ -205,6 +205,8 @@ html.dark {
   --color-paper-raised: var(--color-paper-raised);
   --color-line: var(--color-line);
   --color-line-strong: var(--color-line-strong);
+  /* What a hover, a pill or a track is mixed from (bg-wash/8): never a share of the ink, which reads as grey. */
+  --color-wash: var(--wash, var(--color-ink));
 
   --color-primary: var(--color-primary);
   --color-primary-dark: var(--color-primary-dark);
@@ -497,7 +499,7 @@ html.dark {
 .zimos-glass.glass-nav {
   --glass-opacity: 64%;
   --glass-blur: 22px;
-  --glass-shadow: 0 14px 34px -22px color-mix(in srgb, var(--color-ink) 38%, transparent);
+  --glass-shadow: 0 14px 34px -22px color-mix(in srgb, var(--wash, var(--color-ink)) 38%, transparent);
   border-color: color-mix(in srgb, var(--color-paper-raised) 72%, var(--color-line));
 }
 .dark .zimos-glass.glass-nav {
@@ -620,19 +622,19 @@ html.dark {
       min-height: 40px;
       border: 3px solid transparent;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--color-ink) 20%, transparent) padding-box;
+      background: color-mix(in srgb, var(--wash, var(--color-ink)) 20%, transparent) padding-box;
     }
     ::-webkit-scrollbar-thumb:hover,
     ::-webkit-scrollbar-thumb:active {
       border-width: 2px;
-      background-color: color-mix(in srgb, var(--color-ink) 38%, transparent);
+      background-color: color-mix(in srgb, var(--wash, var(--color-ink)) 38%, transparent);
     }
   }
   /* Firefox has no pill to draw, only a thin bar. */
   @supports not selector(::-webkit-scrollbar) {
     * {
       scrollbar-width: thin;
-      scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
+      scrollbar-color: color-mix(in srgb, var(--wash, var(--color-ink)) 22%, transparent) transparent;
     }
   }
 

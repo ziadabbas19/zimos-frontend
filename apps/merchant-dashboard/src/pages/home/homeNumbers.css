@@ -31,7 +31,7 @@
 }
 /* An icon says what a figure is, so it is ink; the card that is open has the colour. */
 .number-icon {
-  background-color: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  background-color: color-mix(in srgb, var(--wash) 5%, transparent);
   color: var(--color-ink-soft);
 }
 .number-card[data-on] .number-icon {

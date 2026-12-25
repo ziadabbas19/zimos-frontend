@@ -101,7 +101,7 @@
   @media (hover: hover) {
     [data-slot="funnel-revisions"] li:not([data-live]):hover,
     [data-slot="funnel-add-list"] button:hover {
-      background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+      background-color: color-mix(in srgb, var(--wash) 6%, transparent);
     }
   }
   &.dark [data-slot="funnel-revisions"] li:not([data-live]):hover,
