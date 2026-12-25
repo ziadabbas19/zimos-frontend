@@ -18,12 +18,18 @@ import {
 } from "simple-icons";
 import type { LucideIcon } from "lucide-react";
 
-/** One coloured shape of a logo. `currentColor` is a black logo: it turns light in the dark theme. */
-export type BrandPath = { fill: string; d: string; outlined?: boolean };
+/**
+ * One coloured shape of a logo. `currentColor` is a black logo: it turns light
+ * in the dark theme. `shift` moves the shape, for a logo with its edge in
+ * another colour; `glow` fills it from the brand's `glow` instead of `fill`.
+ */
+export type BrandPath = { fill: string; d: string; outlined?: boolean; shift?: [x: number, y: number]; glow?: boolean };
 export interface Brand {
   name: string;
   viewBox: string;
   paths: BrandPath[];
+  /** The colours of a logo that runs from one to the next, from its lower start corner outwards. */
+  glow?: [offset: number, color: string][];
 }
 
 const brand = (name: string, icon: { path: string }, fill: string, outlined = false): Brand => ({
@@ -48,6 +54,63 @@ const GOOGLE: Brand = {
   ],
 };
 
+/** The black note between its cyan and red edges. */
+const TIKTOK: Brand = {
+  name: "TikTok",
+  viewBox: "-1 -1 26 26",
+  paths: [
+    { fill: "#25F4EE", d: siTiktok.path, shift: [-0.8, -0.7] },
+    { fill: "#FE2C55", d: siTiktok.path, shift: [0.8, 0.7] },
+    { fill: "currentColor", d: siTiktok.path },
+  ],
+};
+
+const INSTAGRAM: Brand = {
+  name: "Instagram",
+  viewBox: "0 0 24 24",
+  paths: [{ fill: "#D6249F", d: siInstagram.path, glow: true }],
+  glow: [
+    [0, "#FFD521"],
+    [0.12, "#FFB700"],
+    [0.45, "#F50000"],
+    [0.65, "#D6249F"],
+    [1, "#7638FA"],
+  ],
+};
+
+const GOOGLE_TAG_MANAGER: Brand = {
+  name: "Google Tag Manager",
+  viewBox: "0 0 256 256",
+  paths: [
+    { fill: "#8AB4F8", d: "m150.262 245.516l-44.437-43.331l95.433-97.454l46.007 45.091z" },
+    { fill: "#4285F4", d: "M150.45 53.938L106.176 8.731L9.36 104.629c-12.48 12.48-12.48 32.713 0 45.207l95.36 95.986l45.09-42.182l-72.654-76.407z" },
+    { fill: "#8AB4F8", d: "m246.625 105.37l-96-96c-12.494-12.494-32.756-12.494-45.25 0s-12.495 32.757 0 45.252l96 96c12.494 12.494 32.756 12.494 45.25 0s12.495-32.757 0-45.251" },
+    { fill: "#246FDB", d: "M127.265 193.458a31.273 31.273 0 1 1 0 62.546a31.273 31.273 0 1 1 0-62.546z" },
+  ],
+};
+
+/** The three faces of Clarity's own mark (clarity.microsoft.com). */
+const CLARITY: Brand = {
+  name: "Microsoft Clarity",
+  viewBox: "-1 -2.8 22 22",
+  paths: [
+    { fill: "#5DB4F1", d: "M10.0004 -1.00888L14.4827 6.67518L3.72505 9.7488L10.0004 -1.00888Z" },
+    { fill: "#2470C9", d: "M3.72505 9.7488L20.758 17.4329L14.4827 6.67518L3.72505 9.7488Z" },
+    { fill: "#154DA8", d: "M20.758 17.4329H-0.757812L3.72505 9.7488L20.758 17.4329Z" },
+  ],
+};
+
+const MICROSOFT: Brand = {
+  name: "Microsoft",
+  viewBox: "0 0 256 256",
+  paths: [
+    { fill: "#F1511B", d: "M121.666 121.666H0V0h121.666z" },
+    { fill: "#80CC28", d: "M256 121.666H134.335V0H256z" },
+    { fill: "#00ADEF", d: "M121.663 256.002H0V134.336h121.663z" },
+    { fill: "#FBBC09", d: "M256 256.002H134.335V134.336H256z" },
+  ],
+};
+
 /**
  * The services the dashboard names, each found by a part of its code or
  * address ("facebook", "l.instagram.com", "google.com"). The first match wins.
@@ -57,10 +120,10 @@ const BRANDS: [match: RegExp, brand: Brand][] = [
   [/chatgpt|openai/, { name: "ChatGPT", viewBox: "0 0 24 24", paths: [{ fill: "currentColor", d: OPENAI }] }],
   [/cursor/, brand("Cursor", siCursor, "currentColor")],
   [/whatsapp|^wa$|^wa\.me$/, brand("WhatsApp", siWhatsapp, "#25D366")],
-  [/instagram|^ig$/, brand("Instagram", siInstagram, "#E4405F")],
+  [/instagram|^ig$/, INSTAGRAM],
   [/facebook|^fb$/, brand("Facebook", siFacebook, "#0866FF")],
   [/^meta$/, brand("Meta", siMeta, "#0467DF")],
-  [/tiktok/, brand("TikTok", siTiktok, "currentColor")],
+  [/tiktok/, TIKTOK],
   // A yellow ghost is lost on white without its outline.
   [/snapchat|^snap$/, brand("Snapchat", siSnapchat, "#FFFC00", true)],
   [/youtube|^youtu\.be$/, brand("YouTube", siYoutube, "#FF0000")],
@@ -70,7 +133,11 @@ const BRANDS: [match: RegExp, brand: Brand][] = [
   [/pinterest/, brand("Pinterest", siPinterest, "#BD081C")],
   [/reddit/, brand("Reddit", siReddit, "#FF4500")],
   [/^(x|x\.com|twitter)$/, brand("X", siX, "currentColor")],
+  // Before Google and Microsoft: their products have marks of their own.
+  [/^gtm$|tag.?manager/, GOOGLE_TAG_MANAGER],
+  [/clarity/, CLARITY],
   [/google/, GOOGLE],
+  [/^microsoft$/, MICROSOFT],
 ];
 
 /** The brand a code, a name or an address belongs to; undefined for one with no logo here. */

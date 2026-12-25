@@ -1,13 +1,27 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "@store-builder/ui";
 import { brandOf, type Brand } from "@/components/brandIcons";
 
 /** The logo alone, in its own colours, decorative: for a place that already says the name. */
 export function BrandLogo({ brand, className }: { brand: Brand; className?: string }) {
+  const glowId = useId();
   return (
     <svg viewBox={brand.viewBox} aria-hidden focusable="false" className={cn("size-4 shrink-0", className)}>
-      {brand.paths.map(({ fill, d, outlined }) => (
-        <path key={d} fill={fill} d={d} {...(outlined ? { stroke: "currentColor", strokeWidth: 0.9 } : {})} />
+      {brand.glow && (
+        <radialGradient id={glowId} cx="0.27" cy="1.08" r="1.25">
+          {brand.glow.map(([offset, color]) => (
+            <stop key={offset} offset={offset} stopColor={color} />
+          ))}
+        </radialGradient>
+      )}
+      {brand.paths.map(({ fill, d, outlined, shift, glow }, i) => (
+        <path
+          key={i}
+          fill={glow ? `url(#${glowId})` : fill}
+          d={d}
+          transform={shift && `translate(${shift.join(" ")})`}
+          {...(outlined ? { stroke: "currentColor", strokeWidth: 0.9 } : {})}
+        />
       ))}
     </svg>
   );

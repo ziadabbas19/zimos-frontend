@@ -414,24 +414,20 @@ export function TrackingPixelsSection({
         <DataState skeleton={<ListSkeleton rows={3} />} loading={loading} error={error} onRetry={() => void refresh()}>
           {empty ? (
             // No pixel yet: the platforms themselves are the way in — one press opens the form on that platform.
-            <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {offered.map((item) => (
                 <li key={item.name}>
                   <button
                     type="button"
                     onClick={() => setEditing({ platform: item.name, picked: true })}
                     aria-label={`${t.connect} ${platformName(item.name)}`}
-                    className="group flex h-full w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-paper-raised p-3 text-start transition-[border-color,background-color,scale] duration-150 hover:border-primary/40 hover:bg-primary-soft/40 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+                    className="group flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-paper-raised px-3.5 py-2 text-start transition-[border-color,background-color,scale] duration-150 hover:border-primary/40 hover:bg-primary-soft/40 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-paper-sunken text-ink">
-                      <PlatformIcon platform={item.name} className="size-5" />
+                    <PlatformIcon platform={item.name} className="size-4.5" />
+                    <span className="min-w-0 flex-1 text-sm leading-5 font-medium text-ink">
+                      <bdi>{platformName(item.name)}</bdi>
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm leading-5 font-medium text-ink">
-                        <bdi>{platformName(item.name)}</bdi>
-                      </span>
-                      <span className="text-xs font-medium text-primary">{t.connect}</span>
-                    </span>
+                    <span className="shrink-0 text-[13px] font-semibold text-primary">{t.connect}</span>
                   </button>
                 </li>
               ))}
