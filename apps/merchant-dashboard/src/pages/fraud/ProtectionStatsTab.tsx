@@ -4,22 +4,17 @@ import { protectionStats, type ProtectionStats } from "@store-builder/api-client
 import { DataState } from "@/components/DataState";
 import { IconBlock, IconCoins, IconHot, IconProtection, IconShield, IconUserBlocked } from "@/components/icons";
 import { KpiCard } from "@/components/KpiCard";
-import { Segmented } from "@/components/Segmented";
+import { PeriodPicker } from "@/components/date/PeriodPicker";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
 import { formatMinorMoney } from "@/lib/format";
-import { countOf } from "@/lib/plural";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useOrderLabels } from "@/pages/orders/orderLabels";
 
-const PERIODS = ["7", "30", "90"] as const;
-type Period = (typeof PERIODS)[number];
-
 const STRINGS = {
   en: {
-    periodLabel: "Period",
-    last: "Last {days}",
     prevented: "Orders prevented",
     preventedHint: "Refused at checkout by a rule, the blocked list or bot protection",
     blockedCancelled: "Blocked and cancelled",
@@ -41,8 +36,6 @@ const STRINGS = {
     reason_bot_captcha: "Bot: failed the challenge",
   },
   ar: {
-    periodLabel: "الفترة",
-    last: "آخر {days}",
     prevented: "طلبات تم منعها",
     preventedHint: "رُفضت عند الطلب بقاعدة أو بقائمة الحظر أو بالحماية من البوتات",
     blockedCancelled: "تم حظرها وإلغاؤها",
@@ -76,12 +69,8 @@ export function ProtectionStatsTab() {
   const t = useT(STRINGS);
   const labels = useOrderLabels();
   const workspaceId = useWorkspaceId();
-  const [period, setPeriod] = useState<Period>("30");
-  const stats = useAsync<ProtectionStats>(() => {
-    const to = new Date();
-    const from = new Date(to.getTime() - Number(period) * 24 * 60 * 60 * 1000);
-    return protectionStats(apiClient, workspaceId, { from: from.toISOString(), to: to.toISOString() });
-  }, [workspaceId, period]);
+  const [period, setPeriod] = useState<AnalyticsPeriod>("30d");
+  const stats = useAsync<ProtectionStats>(() => protectionStats(apiClient, workspaceId, rangeWindows(period).current), [workspaceId, period]);
   const data = stats.data;
   const loading = stats.loading || !data;
 
@@ -92,15 +81,7 @@ export function ProtectionStatsTab() {
 
   return (
     <div className="space-y-4">
-      <div className="flex">
-        <Segmented
-          size="sm"
-          value={period}
-          onChange={setPeriod}
-          label={t.periodLabel}
-          options={PERIODS.map((value) => ({ value, label: fmt(t.last, { days: countOf("day", Number(value)) }) }))}
-        />
-      </div>
+      <PeriodPicker value={period} onChange={setPeriod} />
 
       {/* The cards are their own skeletons, so only a failure replaces them. */}
       <DataState loading={false} error={stats.error} onRetry={() => void stats.refresh()}>

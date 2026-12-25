@@ -4,6 +4,7 @@ import type { Workspace } from "@store-builder/api-client";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { NAV_GROUPS, NAV_LABELS, isNavItemVisible, sidebarRow, type NavItem } from "@/lib/navigation";
 import { api, authMock, fake, workspaceMock } from "@/test/mocks";
+import { forgetMobileNav, seedMobileNav } from "@/lib/mobileNav";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { SYSTEM_ROLE_PERMISSIONS } from "@/test/systemRoles";
 
@@ -143,7 +144,8 @@ describe("the side menu", () => {
     store("owner");
     const { user } = renderWithProviders(<DashboardLayout />, { route: "/" });
     expect(document.querySelector('aside [data-slot="zimos-name-ar"]')).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Switch to Arabic" }));
+    await user.click(screen.getByRole("button", { name: "Language" }));
+    await user.click(await screen.findByRole("button", { name: /^العربية/ }));
     await waitFor(() => expect(document.querySelector('aside [data-slot="zimos-name-ar"]')).toBeInTheDocument());
   });
 
@@ -161,11 +163,21 @@ describe("the side menu", () => {
     waiting({ toConfirm: 4, toShip: 2, unread: 0 });
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const orders = within(sideMenu()).getByRole("link", { name: /^Orders/ });
-    // The calls are a tab of Orders: its row counts them too, first.
-    await waitFor(() => expect(orders).toHaveTextContent("4"));
-    // The digits are for the eye; a screen reader hears the counts in words.
-    expect(orders).toHaveAccessibleName(/^Orders\s*, 4 waiting for a call\s*, 2 ready to ship$/);
+    await waitFor(() => expect(orders).toHaveTextContent("2"));
+    // The digits are for the eye; a screen reader hears the counts in words. The calls are not a tab of Orders, so not its count.
+    expect(orders).toHaveAccessibleName(/^Orders\s*, 2 ready to ship$/);
     expect(within(sideMenu()).queryByRole("link", { name: /Confirmation queue/ })).not.toBeInTheDocument();
+  });
+
+  it("keeps the confirmation queue off the orders' tabs, and shows its tab while it is open", () => {
+    store("owner");
+    const tabs = () => within(document.querySelector<HTMLElement>('[data-slot="section-tabs"]')!).getAllByRole("link").map((tab) => tab.textContent);
+    const { unmount } = renderWithProviders(<DashboardLayout />, { route: "/orders" });
+    expect(tabs()).toContain("Returns");
+    expect(tabs().join()).not.toMatch(/Confirmation queue/);
+    unmount();
+    renderWithProviders(<DashboardLayout />, { route: "/confirmation-queue" });
+    expect(tabs().join()).toMatch(/Confirmation queue/);
   });
 
   it("carries our logo", () => {
@@ -268,11 +280,19 @@ describe("the phone dock and menu", () => {
     expect(slots()).toEqual(["Today", "Store", "Products", "More"]);
   });
 
-  it("shows the calls waiting on the Orders slot, which opens them", async () => {
+  it("counts the calls waiting on the queue's own slot only, never on Orders", async () => {
     store("owner");
     waiting({ toConfirm: 3, toShip: 0, unread: 0 });
+    const { unmount } = renderWithProviders(<DashboardLayout />, { route: "/" });
+    await within(dock()).findByRole("link", { name: "Orders" });
+    expect(dock()).not.toHaveTextContent("waiting for a call");
+    unmount();
+    // Arranged by this member: the queue has a slot of its own.
+    seedMobileNav("ws_1", fake({ shortcuts: ["orders", "confirmation_queue"], available: ["orders", "confirmation_queue"] }));
     renderWithProviders(<DashboardLayout />, { route: "/" });
-    await waitFor(() => expect(within(dock()).getByRole("link", { name: /Orders/ })).toHaveTextContent("3 waiting for a call"));
+    await waitFor(() => expect(dock()).toHaveTextContent("3 waiting for a call"));
+    expect(within(dock()).getByRole("link", { name: "Orders" })).not.toHaveTextContent("waiting for a call");
+    forgetMobileNav();
   });
 
   it("opens the whole menu from More, without the dock's own pages, and closes on Escape", async () => {

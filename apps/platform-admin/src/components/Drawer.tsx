@@ -79,7 +79,7 @@ export function Drawer({ open, onClose, title, description, children, footer, cl
         </div>
         <div
           data-slot="sheet-body"
-          className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain border-y border-line px-5 py-4 last:rounded-b-[inherit] last:border-b-0"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-y border-line px-5 py-4 last:rounded-b-[inherit] last:border-b-0"
         >
           {children}
         </div>

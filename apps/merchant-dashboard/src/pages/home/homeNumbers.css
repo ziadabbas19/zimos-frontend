@@ -1,0 +1,98 @@
+/* Home (HomeNumbers, ZimosBanner): flat and quiet. White, and one hue on it: the
+   brand a step toward its night shade, as ink, as a breath of tint and as a line.
+   No fill on this page is a blend of two colours. */
+.home-numbers,
+.zimos-banner {
+  --calm: var(--lg-tint);
+  --calm-soft: color-mix(in srgb, var(--brand) 7%, var(--color-paper-raised));
+}
+.dark :is(.home-numbers, .zimos-banner) {
+  --calm: color-mix(in srgb, var(--brand) 45%, white);
+  --calm-soft: color-mix(in srgb, var(--brand) 16%, var(--color-paper-raised));
+}
+/* The shared card's own sheen (ui theme/liquid-glass.css) is a blend too. */
+.glass-app main .home-numbers .home-card[data-slot="card"] {
+  background-color: var(--color-paper-raised);
+  background-image: none;
+}
+.glass-app main .home-numbers .number-card[data-slot="card"][data-on] {
+  background-color: var(--calm-soft);
+  --tw-ring-color: color-mix(in srgb, var(--calm) 45%, transparent);
+}
+.number-name {
+  color: var(--color-ink-soft);
+}
+.number-name:hover,
+.number-name[aria-expanded="true"] {
+  background-color: color-mix(in srgb, var(--calm) 8%, transparent);
+}
+.number-card[data-on] .number-name {
+  color: var(--calm);
+}
+.number-icon {
+  background-color: color-mix(in srgb, var(--calm) 9%, transparent);
+  color: var(--calm);
+}
+.home-calm {
+  color: var(--calm);
+}
+/* The whole card is the button; the name lies over it. */
+.number-value::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.number-value {
+  border-radius: var(--radius-card);
+  outline: none;
+}
+.number-value:focus-visible::after {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.number-spark {
+  color: color-mix(in srgb, var(--calm) 55%, transparent);
+}
+.home-numbers .board-plot {
+  --plot-line: var(--calm);
+}
+/* One even tint under the line. */
+.home-numbers .board-plot linearGradient stop {
+  stop-opacity: 0.07;
+}
+
+/* The band that closes the page: a breath of the brand, so the stores are what is colourful on it. */
+.zimos-banner {
+  background-color: var(--calm-soft);
+}
+/* The page's one filled button, wherever it is. */
+.home-main {
+  background-color: var(--calm);
+  color: var(--color-paper-raised);
+}
+.home-main:hover {
+  background-color: color-mix(in srgb, var(--calm) 88%, var(--color-ink));
+}
+.store-wall {
+  transform: rotate(-9deg) scale(1.16);
+}
+.store-column {
+  animation: store-drift 26s ease-in-out infinite alternate;
+}
+.store-column:nth-child(even) {
+  animation-direction: alternate-reverse;
+}
+@keyframes store-drift {
+  from {
+    transform: translateY(-9%);
+  }
+  to {
+    transform: translateY(9%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .store-column {
+    animation: none;
+  }
+}

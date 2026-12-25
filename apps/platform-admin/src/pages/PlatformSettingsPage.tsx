@@ -86,7 +86,7 @@ export function PlatformSettingsPage() {
             {!data.enabled && <Alert>{t.off}</Alert>}
             {!canManage && <Alert>{t.readOnly}</Alert>}
             <Tabs value={tab} onValueChange={(v) => setParams({ tab: String(v) }, { replace: true })}>
-              <div className="scroll-thin overflow-x-auto border-b border-line">
+              <div className="overflow-x-auto border-b border-line">
                 <TabsList variant="line" className="h-10" aria-label={t.tabsLabel}>
                   {TABS.map((key) => (
                     <TabsTrigger key={key} value={key}>

@@ -544,15 +544,15 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     words: "search find quickly shortcut ctrl k keyboard ابحث بحث اختصار اوصل بسرعه كيبورد",
   },
   {
-    id: "home-waiting",
+    id: "home-numbers",
     topic: "account",
-    question: { en: "What is «Waiting for you now» on Home?", ar: "ما «بانتظارك الآن» في الرئيسية؟" },
+    question: { en: "How do I change the numbers on Home?", ar: "كيف أغيّر الأرقام في الرئيسية؟" },
     answer: {
-      en: "The work that needs you today: calls to make, orders to ship, unread messages and reviews to approve. Press one to go straight to it.",
-      ar: "العمل الذي يحتاجك اليوم: مكالمات للتأكيد، وطلبات للشحن، ورسائل غير مقروءة، وتقييمات للموافقة. اضغط أيًّا منها لتصل إليه مباشرة.",
+      en: "Press the number's name on its card and choose another from the list: sales, orders, visits, net profit and more. Press the figure itself to see its days on the chart. Your choice is kept on this device.",
+      ar: "اضغط اسم الرقم على بطاقته واختر غيره من القائمة: المبيعات والطلبات والزيارات وصافي الربح وغيرها. واضغط الرقم نفسه لترى أيامه على الرسم. ويُحفظ اختيارك على هذا الجهاز.",
     },
     to: "/",
-    words: "waiting for you home todo tasks بانتظارك الان المطلوب مني النهارده المهام الرئيسيه",
+    words: "home numbers cards change choose metric chart اغير الارقام الرئيسيه الكروت اختار رقم الرسم الصفحه الرئيسيه",
   },
   {
     id: "start-here",

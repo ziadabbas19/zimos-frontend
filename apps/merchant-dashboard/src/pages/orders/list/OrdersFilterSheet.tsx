@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { ORDER_SORTS, type OrderRiskCounts } from "@store-builder/api-client";
 import { Button, Input, cn } from "@store-builder/ui";
 import { IconBookmark, IconDelete } from "@/components/icons";
+import { DateFilterField, useDateFilterText } from "@/components/date/DateFilterField";
 import { FilterChoice, FilterGroup, FilterSheet } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
@@ -18,8 +19,7 @@ import {
 } from "../components/OrderListFilters";
 import type { useSavedOrderViews } from "../components/useSavedOrderViews";
 import type { ActiveFilterChip } from "./ActiveFilters";
-import { DATE_SHORTCUTS, DEFAULT_SORT, shortcutRange, type DateShortcut, type OrdersQuery } from "./useOrdersQuery";
-import { dateFormat } from "@/lib/dates";
+import { DEFAULT_SORT, type OrdersQuery } from "./useOrdersQuery";
 
 const STRINGS = {
   en: {
@@ -39,14 +39,6 @@ const STRINGS = {
     viewDeleted: "The view “{name}” is deleted.",
     dates: "Date",
     datesHint: "Days follow this device's clock.",
-    dateShortcuts: "Date shortcuts",
-    today: "Today",
-    last: "Last {days}",
-    from: "From",
-    to: "To",
-    fromDay: "From {day}",
-    toDay: "Until {day}",
-    range: "{from} – {to}",
     rangeInvalid: "The start date is after the end date, so the dates aren't applied.",
     risk: "Risk",
     riskAny: "Any risk",
@@ -77,14 +69,6 @@ const STRINGS = {
     viewDeleted: "تم حذف العرض «{name}».",
     dates: "التاريخ",
     datesHint: "الأيام بتوقيت هذا الجهاز.",
-    dateShortcuts: "اختصارات التاريخ",
-    today: "اليوم",
-    last: "آخر {days}",
-    from: "من",
-    to: "إلى",
-    fromDay: "من {day}",
-    toDay: "حتى {day}",
-    range: "{from} – {to}",
     rangeInvalid: "تاريخ البداية بعد تاريخ النهاية، لذلك لم يتم تطبيق التواريخ.",
     risk: "الخطورة",
     riskAny: "أي خطورة",
@@ -106,30 +90,6 @@ type SavedViews = ReturnType<typeof useSavedOrderViews>;
 const FIELD_LABEL = "mb-1.5 block text-xs leading-4 font-medium text-ink-soft";
 const RISK_ORDER: readonly RiskLevel[] = ["high", "moderate", "low"];
 
-/** "Today", "Last 7 days", "Last 30 days". */
-function shortcutLabel(t: Strings, shortcut: DateShortcut): string {
-  if (shortcut === "today") return t.today;
-  const back = DATE_SHORTCUTS.find(([key]) => key === shortcut)?.[1] ?? 0;
-  return fmt(t.last, { days: countOf("day", back + 1) });
-}
-
-/** The shortcut the dates in the URL stand for today, if they are one. */
-function activeShortcut(from: string, to: string): DateShortcut | null {
-  for (const [key] of DATE_SHORTCUTS) {
-    const range = shortcutRange(key);
-    if (range.from === from && range.to === to) return key;
-  }
-  return null;
-}
-
-/** "2026-10-06" as "6 October", on this device's calendar like the filter itself. */
-function dayLabel(day: string): string {
-  const [year, month, date] = day.split("-").map(Number);
-  const at = new Date(year ?? 0, (month ?? 1) - 1, date ?? 1);
-  if (Number.isNaN(at.getTime())) return day;
-  return dateFormat({ day: "numeric", month: "short", year: at.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }).format(at);
-}
-
 /**
  * Every filter in effect inside the sheet, as the chips under the toolbar:
  * the dates, the risk level, a sort other than the usual one, and each of the
@@ -139,18 +99,11 @@ export function useActiveFilterChips(query: OrdersQuery, options: OrderFilterOpt
   const t = useT(STRINGS);
   const riskLabel = useRiskLevelLabel();
   const extraChips = useOrderFilterChips(query.extra, options);
+  const datesText = useDateFilterText();
   const chips: ActiveFilterChip[] = [];
 
   if (query.from || query.to) {
-    const shortcut = activeShortcut(query.from, query.to);
-    const value = shortcut
-      ? shortcutLabel(t, shortcut)
-      : query.from && query.to
-        ? fmt(t.range, { from: dayLabel(query.from), to: dayLabel(query.to) })
-        : query.from
-          ? fmt(t.fromDay, { day: dayLabel(query.from) })
-          : fmt(t.toDay, { day: dayLabel(query.to) });
-    chips.push({ id: "dates", label: fmt(t.pair, { name: t.dates, value }), onRemove: () => query.patch({ from: null, to: null }) });
+    chips.push({ id: "dates", label: fmt(t.pair, { name: t.dates, value: datesText(query) }), onRemove: () => query.patch({ from: null, to: null }) });
   }
   if (query.risk) {
     chips.push({ id: "risk", label: riskLabel(query.risk), onRemove: () => query.setRisk(null) });
@@ -171,7 +124,7 @@ export function useActiveFilterChips(query: OrdersQuery, options: OrderFilterOpt
 /**
  * The Filters sheet of the orders list — the ONE place the list is filtered
  * and shaped (the page keeps only the search, the stage chips and the chips of
- * what is in effect). Top to bottom: saved views; date (shortcuts, from / to);
+ * what is in effect). Top to bottom: saved views; date;
  * risk, with how many orders each level holds; sort; the fifteen filters in
  * five folding groups; and what shapes the list on this device — the table's
  * columns (from md up: a phone has cards) and the page size.
@@ -205,8 +158,6 @@ export function OrdersFilterSheet({
   const t = useT(STRINGS);
   const riskLabel = useRiskLevelLabel();
   const columnLabel = useColumnLabel();
-  const fromId = useId();
-  const toId = useId();
   const { prefs } = query;
 
   const shownColumns = shownOrderColumns(prefs.columns);
@@ -217,41 +168,7 @@ export function OrdersFilterSheet({
       <SavedViewsGroup query={query} saved={saved} t={t} />
 
       <FilterGroup label={t.dates} hint={t.datesHint}>
-        <FilterChoice
-          label={t.dateShortcuts}
-          allowClear
-          value={activeShortcut(query.from, query.to)}
-          onChange={(next) => query.patch(next ? shortcutRange(next) : { from: null, to: null })}
-          options={DATE_SHORTCUTS.map(([key]) => ({ value: key, label: shortcutLabel(t, key) }))}
-        />
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <div className="min-w-0">
-            <label htmlFor={fromId} data-slot="filter-hint" className={FIELD_LABEL}>
-              {t.from}
-            </label>
-            <Input
-              id={fromId}
-              type="date"
-              value={query.from}
-              max={query.to || undefined}
-              onChange={(e) => query.patch({ from: e.target.value || null })}
-              className="h-11"
-            />
-          </div>
-          <div className="min-w-0">
-            <label htmlFor={toId} data-slot="filter-hint" className={FIELD_LABEL}>
-              {t.to}
-            </label>
-            <Input
-              id={toId}
-              type="date"
-              value={query.to}
-              min={query.from || undefined}
-              onChange={(e) => query.patch({ to: e.target.value || null })}
-              className="h-11"
-            />
-          </div>
-        </div>
+        <DateFilterField clearable label={t.dates} value={query} onChange={({ from, to }) => query.patch({ from: from || null, to: to || null })} />
         {query.rangeInvalid && (
           <p className="mt-2 text-xs font-medium text-danger" role="alert">
             {t.rangeInvalid}

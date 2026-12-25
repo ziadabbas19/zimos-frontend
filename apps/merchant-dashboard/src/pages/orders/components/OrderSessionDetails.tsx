@@ -202,22 +202,24 @@ export function OrderSessionCard({ details }: { details: OrderSessionDetails | n
               <p className="text-sm text-ink-soft">{t.noPages}</p>
             ) : (
               <>
-                <ol className="max-h-72 space-y-1 overflow-y-auto border-s border-line ps-3 text-sm">
-                  {details.pages.map((page, i) => {
-                    const path = pagePath(page.path);
-                    return (
-                      <li key={`${page.at}-${i}`} className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="min-w-0 text-ink">{page.title || (path === "/" ? t.home : path)}</span>
-                        <bdi dir="ltr" className="min-w-0 break-all text-xs text-ink-soft">
-                          {path}
-                        </bdi>
-                        <time dateTime={page.at} className="ms-auto text-xs text-ink-soft">
-                          {formatDateTime(page.at)}
-                        </time>
-                      </li>
-                    );
-                  })}
-                </ol>
+                <div className="max-h-72 overflow-y-auto">
+                  <ol className="space-y-1 border-s border-line ps-3 text-sm">
+                    {details.pages.map((page, i) => {
+                      const path = pagePath(page.path);
+                      return (
+                        <li key={`${page.at}-${i}`} className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="min-w-0 text-ink">{page.title || (path === "/" ? t.home : path)}</span>
+                          <bdi dir="ltr" className="min-w-0 break-all text-xs text-ink-soft">
+                            {path}
+                          </bdi>
+                          <time dateTime={page.at} className="ms-auto text-xs text-ink-soft">
+                            {formatDateTime(page.at)}
+                          </time>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
                 {details.pageViews > details.pages.length && (
                   <p className="mt-1 text-xs text-ink-soft">{fmt(t.pagesMore, { shown: details.pages.length, total: details.pageViews })}</p>
                 )}

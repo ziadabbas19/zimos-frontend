@@ -113,33 +113,35 @@ export function AccountMenu() {
           <DropdownMenuSeparator className="mx-1.5" />
           <DropdownMenuGroup>
             <DropdownMenuLabel className="px-2.5 pt-1.5 pb-1">{t.stores}</DropdownMenuLabel>
-            <div data-slot="account-stores" className="grid max-h-60 grid-cols-3 gap-1.5 overflow-y-auto p-1">
-              {workspaces.map((workspace) => {
-                const isCurrent = workspace.id === currentWorkspace?.id;
-                return (
-                  <DropdownMenuItem
-                    key={workspace.id}
-                    // Another store reloads the page for it: unsaved changes ask first.
-                    onClick={() => (isCurrent ? undefined : leave(() => selectWorkspace(workspace.id)))}
-                    title={workspace.name}
-                    className={cn(
-                      "min-w-0 cursor-pointer flex-col gap-1.5 rounded-[0.875rem] px-1.5 py-2.5 ring-1 ring-inset",
-                      isCurrent ? "bg-primary-soft ring-primary" : "ring-line"
-                    )}
-                  >
-                    <StoreTile name={workspace.name} logo={storeLogoOf(workspace)} className="size-10 rounded-[0.75rem] text-base" />
-                    <span className={cn("w-full truncate text-center text-xs text-ink", isCurrent && "font-semibold")} dir="auto">
-                      {workspace.name}
-                    </span>
-                    {isCurrent && (
-                      <>
-                        <IconCheck className="absolute end-1.5 top-1.5 size-3.5 text-primary" aria-hidden />
-                        <span className="sr-only">{t.openNow}</span>
-                      </>
-                    )}
-                  </DropdownMenuItem>
-                );
-              })}
+            <div className="max-h-60 overflow-y-auto">
+              <div data-slot="account-stores" className="grid grid-cols-3 gap-1.5 p-1">
+                {workspaces.map((workspace) => {
+                  const isCurrent = workspace.id === currentWorkspace?.id;
+                  return (
+                    <DropdownMenuItem
+                      key={workspace.id}
+                      // Another store reloads the page for it: unsaved changes ask first.
+                      onClick={() => (isCurrent ? undefined : leave(() => selectWorkspace(workspace.id)))}
+                      title={workspace.name}
+                      className={cn(
+                        "min-w-0 cursor-pointer flex-col gap-1.5 rounded-[0.875rem] px-1.5 py-2.5 ring-1 ring-inset",
+                        isCurrent ? "bg-primary-soft ring-primary" : "ring-line"
+                      )}
+                    >
+                      <StoreTile name={workspace.name} logo={storeLogoOf(workspace)} className="size-10 rounded-[0.75rem] text-base" />
+                      <span className={cn("w-full truncate text-center text-xs text-ink", isCurrent && "font-semibold")} dir="auto">
+                        {workspace.name}
+                      </span>
+                      {isCurrent && (
+                        <>
+                          <IconCheck className="absolute end-1.5 top-1.5 size-3.5 text-primary" aria-hidden />
+                          <span className="sr-only">{t.openNow}</span>
+                        </>
+                      )}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </div>
             </div>
           </DropdownMenuGroup>
           <DropdownMenuItem onClick={() => leave(() => navigate("/workspaces"))} className={ITEM}>

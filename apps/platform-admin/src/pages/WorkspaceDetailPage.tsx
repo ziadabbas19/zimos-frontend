@@ -89,7 +89,7 @@ export function WorkspaceDetailPage() {
 
       <Tabs value={tab} onValueChange={(v) => setParams({ tab: String(v) }, { replace: true })}>
         {tabs.length > 1 && (
-          <div className="scroll-thin overflow-x-auto border-b border-line">
+          <div className="overflow-x-auto border-b border-line">
             <TabsList variant="line" className="h-10">
               {tabs.map((t) => (
                 <TabsTrigger key={t.key} value={t.key}>

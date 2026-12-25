@@ -17,7 +17,7 @@ import {
   formatCount,
   percentToRatio,
   useAnalyticsSummary,
-  type AnalyticsRange,
+  type AnalyticsPeriod,
 } from "@/lib/analytics";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 
@@ -88,7 +88,7 @@ const STRINGS = {
 export function ProfitPage() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const summary = useAnalyticsSummary(workspaceId, range);
 
   const current = summary.data?.current ?? null;

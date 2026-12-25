@@ -17,6 +17,7 @@ import {
 } from "@store-builder/api-client";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
+import { DateRangePicker } from "@/components/date/DateRangePicker";
 import { EmptyState } from "@/components/EmptyState";
 import { KpiCard } from "@/components/KpiCard";
 import { Section } from "@/components/Section";
@@ -89,7 +90,7 @@ export function VisitorsPage() {
         />
         {tab !== "outcomes" && (
           <div className="flex flex-wrap items-center gap-2">
-            <Segmented size="sm" label={t.title} value={range} onChange={(v) => set({ range: v === "7d" ? undefined : v })} options={RANGES.map((r) => ({ value: r, label: t[`range_${r}`] }))} />
+            <DateRangePicker presets={RANGES} value={range} onPreset={(v) => set({ range: v === "7d" ? undefined : v })} />
             <Select aria-label={t.governorate} value={filters.governorate ?? ""} onChange={(e) => set({ governorate: e.target.value || undefined })} className="w-40">
               <option value="">{t.anyGovernorate}</option>
               {GOVERNORATE_CODES.map((g) => (
@@ -527,7 +528,7 @@ function Outcomes({ t, locale }: { t: Strings; locale: Locale }) {
       title={t.tabOutcomes} icon={IconTarget} tone="violet"
       description={data ? fmt(t.outcomesHint, { min: data.minOrders }) : undefined}
       flush
-      actions={<Segmented size="sm" label={t.tabOutcomes} value={range} onChange={setRange} options={OUTCOME_RANGES.map((r) => ({ value: r, label: t[`range_${r}`] }))} />}
+      actions={<DateRangePicker presets={OUTCOME_RANGES} value={range} onPreset={setRange} />}
     >
       <DataState loading={loading && !data} error={error} onRetry={() => void refresh()}>
         {data && (

@@ -52,13 +52,6 @@
   .zimos-station :where(.text-ink-soft):not([class*="hover:text-"]) {
     color: var(--lg-ink-soft);
   }
-  /* What scrolls inside the card (its body on a phone, a long list of items) keeps a quiet, thin bar. */
-  .zimos-station-body,
-  .zimos-station-items {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--color-ink) 22%, transparent) transparent;
-  }
-
   /* ---------------------------------------------------------------- *
    * Progress: a hairline track and the brand fill, which grows by
    * transform alone (scaleX from the start edge; the component sets it).

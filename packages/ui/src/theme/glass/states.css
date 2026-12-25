@@ -249,7 +249,6 @@
     [data-slot="copy-button"]:hover {
       background-color: var(--lg-control-lit);
     }
-    [data-slot="store-link"] a:hover [data-slot="store-link-open"],
     [data-slot="store-link"] [data-slot="copy-button"]:hover {
       background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
       color: var(--lg-text-primary);
