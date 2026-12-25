@@ -1,6 +1,6 @@
 import type { AssistantAnswer } from "@store-builder/api-client";
 import { textIn, type Locale } from "@/i18n/LocaleContext";
-import { ANALYTICS_BOARD_ENABLED, BLOG_ENABLED, CUSTOM_DOMAINS_ENABLED, DELIVERY_ODDS_ENABLED, GIFT_CARDS_ENABLED, HTML_BLOCKS_ENABLED, LOYALTY_ENABLED, MCP_ENABLED, PAYMENT_DISPUTES_ENABLED, POS_ENABLED, STOCK_HISTORY_ENABLED } from "@/lib/features";
+import { ANALYTICS_BOARD_ENABLED, BLOG_ENABLED, CUSTOM_DOMAINS_ENABLED, DELIVERY_ODDS_ENABLED, GIFT_CARDS_ENABLED, HTML_BLOCKS_ENABLED, LOYALTY_ENABLED, MCP_ENABLED, PAYMENT_DISPUTES_ENABLED, POS_ENABLED, STOCK_HISTORY_ENABLED, STORE_COPIES_ENABLED } from "@/lib/features";
 import { foldText, type HelpTopicId } from "./helpTopics";
 
 /**
@@ -635,6 +635,18 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     },
     to: "/website",
     words: "undo go back restore previous version broke design rollback ارجع التعديل رجع التصميم بوظت التصميم خربت الموقع نسخه قديمه تراجع ارجع زي الاول",
+  },
+  {
+    id: "store-copies",
+    topic: "store",
+    question: { en: "Can I keep a copy of my store before I change it?", ar: "هل أستطيع حفظ نسخة من متجري قبل تعديله؟" },
+    answer: {
+      en: "Yes: in the Store editor, press «Save a copy» beside your store. Edit the copy on its own, and press «Publish» when you want it live: the store it replaces is kept there too.",
+      ar: "نعم: في محرر المتجر اضغط «حفظ نسخة» بجوار متجرك. عدّل النسخة وحدها، واضغط «نشر» عندما تريدها للعملاء: والمتجر الذي تحل مكانه يُحفظ هناك أيضًا.",
+    },
+    to: "/website",
+    when: STORE_COPIES_ENABLED,
+    words: "copy of my store duplicate theme backup keep a copy draft theme season نسخه من المتجر احتفظ بنسخه نسخ احتياطي اكرر المتجر نسخه من التصميم",
   },
   {
     id: "see-on-phone",

@@ -8,9 +8,10 @@ import {
   type CatalogFilter,
   type StorefrontCatalogSettings,
 } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
+import { SettingsGroup, SettingsRow, SettingsSwitch } from "@/components/settings";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { pluralOf } from "@/lib/plural";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -28,8 +29,6 @@ const SORTS: readonly CatalogDefaultSort[] = ["newest", "price_asc", "price_desc
 
 const STRINGS = {
   en: {
-    title: "Product listing in the store",
-    description: "How shoppers filter and sort products on the store's product and collection pages.",
     sidebar: "Show the filter sidebar",
     sidebarHint: "On phones it opens as a panel from the “Filter” button.",
     defaultSort: "Sort products by default by",
@@ -39,13 +38,16 @@ const STRINGS = {
     sort_name: "Name",
     sort_position: "Featured (your collection order)",
     filters: "Filters in the sidebar",
-    filtersHint: "Tick the filters to show; the arrows set their order.",
+    filtersHint: "Tick the filters to show; the arrows set their order. All product options shows every option together; tick one option to give it a place of its own.",
+    notShown: "Not shown",
     filter_collections: "Collections",
     filter_price: "Price",
     filter_tags: "Tags",
     filter_options: "All product options",
     filter_optionsHint: "Every option your products use, such as size and colour.",
-    filter_option: "Option: {name}",
+    optionUsed_one: "An option of one product, by the name you gave it.",
+    optionUsed_other: "An option of {n} products, by the name you gave it.",
+    optionUnused: "An option no product uses now.",
     moveUp: "Move {name} up",
     moveDown: "Move {name} down",
     noOptions: "Options appear here once your products have variants with options such as size or colour.",
@@ -56,8 +58,6 @@ const STRINGS = {
     saved: "Listing settings saved.",
   },
   ar: {
-    title: "عرض المنتجات في المتجر",
-    description: "كيف يصفّي العملاء المنتجات ويرتّبونها في صفحات المنتجات والمجموعات بالمتجر.",
     sidebar: "إظهار الشريط الجانبي للتصفية",
     sidebarHint: "على الهاتف يُفتح كلوحة من زر «تصفية».",
     defaultSort: "ترتيب المنتجات افتراضيًا حسب",
@@ -67,13 +67,18 @@ const STRINGS = {
     sort_name: "الاسم",
     sort_position: "المميزة (ترتيبك داخل المجموعة)",
     filters: "المرشحات في الشريط الجانبي",
-    filtersHint: "حدّد المرشحات التي تظهر، واستخدم الأسهم لترتيبها.",
+    filtersHint: "حدّد المرشحات التي تظهر، واستخدم الأسهم لترتيبها. «كل خيارات المنتجات» يعرض الخيارات معًا؛ حدّد خيارًا بعينه ليظهر في مكان خاص به.",
+    notShown: "غير ظاهرة",
     filter_collections: "المجموعات",
     filter_price: "السعر",
     filter_tags: "الوسوم",
     filter_options: "كل خيارات المنتجات",
     filter_optionsHint: "كل خيار تستخدمه منتجاتك، مثل المقاس واللون.",
-    filter_option: "الخيار: {name}",
+    optionUsed_one: "خيار في منتج واحد، بالاسم الذي كتبته.",
+    optionUsed_two: "خيار في منتجين، بالاسم الذي كتبته.",
+    optionUsed_few: "خيار في {n} منتجات، بالاسم الذي كتبته.",
+    optionUsed_other: "خيار في {n} منتجًا، بالاسم الذي كتبته.",
+    optionUnused: "خيار لا يستخدمه أي منتج الآن.",
     moveUp: "تحريك {name} لأعلى",
     moveDown: "تحريك {name} لأسفل",
     noOptions: "تظهر الخيارات هنا بعد إضافة متغيرات لمنتجاتك بخيارات مثل المقاس أو اللون.",
@@ -84,6 +89,9 @@ const STRINGS = {
     saved: "تم حفظ إعدادات العرض.",
   },
 } satisfies Messages;
+
+const ARROW =
+  "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[0.5rem] text-ink-soft hover:bg-ink/4 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40";
 
 /** One row of the filter list: a filter and whether it is shown. */
 interface Row {
@@ -128,7 +136,6 @@ export function CatalogSettingsSection() {
   const errorMessage = useErrorMessage();
   const { currentWorkspace, applySavedWorkspace } = useWorkspace();
   const sortId = useId();
-  const sidebarId = useId();
   const optionNames = useAsync(() => apiClient.listCatalogOptionNames(workspaceId), [workspaceId]);
 
   const stored = useMemo(
@@ -164,16 +171,29 @@ export function CatalogSettingsSection() {
   };
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
 
-  const label = (f: CatalogFilter) => (f.key === "option" ? fmt(t.filter_option, { name: f.name }) : t[`filter_${f.key}`]);
+  const label = (f: CatalogFilter) => (f.key === "option" ? f.name : t[`filter_${f.key}`]);
+
+  /** The quiet line under a filter: an option's name is the merchant's own word, whatever language the dashboard is in. */
+  function note(f: CatalogFilter): string | null {
+    if (f.key === "options") return t.filter_optionsHint;
+    if (f.key !== "option" || !optionNames.data) return null;
+    const used = optionNames.data.find((o) => o.name === f.name)?.productCount ?? 0;
+    return used > 0 ? pluralOf(t, "optionUsed", used) : t.optionUnused;
+  }
+
+  // The shown filters keep the order they have in the store; the rest wait under them.
+  const shown = rows.filter((r) => r.enabled);
+  const hidden = rows.filter((r) => !r.enabled);
+
+  /** Ticked, a filter goes last of the shown ones; unticked, first of the rest. */
+  const toggle = (row: Row) => setRows([...shown.filter((r) => r !== row), { ...row, enabled: !row.enabled }, ...hidden.filter((r) => r !== row)]);
 
   function move(index: number, to: number) {
-    setRows((current) => {
-      if (to < 0 || to >= current.length) return current;
-      const next = [...current];
-      const [row] = next.splice(index, 1);
-      next.splice(to, 0, row);
-      return next;
-    });
+    if (to < 0 || to >= shown.length) return;
+    const next = [...shown];
+    const [row] = next.splice(index, 1);
+    next.splice(to, 0, row);
+    setRows([...next, ...hidden]);
   }
 
   function reset() {
@@ -205,123 +225,93 @@ export function CatalogSettingsSection() {
     }
   }
 
-  return (
-    <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
-        <HelpMark>{t.description}</HelpMark>
-      </div>
+  const locked = !editable || saving;
 
-      <div className="mt-4 space-y-5">
-        {!editable && <Alert>{t.readOnly}</Alert>}
-
-        <div className="grid gap-5 @4xl:grid-cols-[18rem_minmax(0,1fr)] @4xl:items-start @4xl:gap-8">
-          <div className="space-y-5">
-            <div className="flex items-center gap-1.5">
-              <label htmlFor={sidebarId} className="flex min-h-11 cursor-pointer items-start gap-3">
-                <input
-                  id={sidebarId}
-                  type="checkbox"
-                  className="mt-1 size-4 shrink-0 accent-primary"
-                  checked={sidebar}
-                  disabled={!editable || saving}
-                  onChange={(e) => setSidebar(e.target.checked)}
-                />
-                <span>
-                  <span className="block text-sm font-medium text-ink">{t.sidebar}</span>
-                </span>
-              </label>
-              <HelpMark>{t.sidebarHint}</HelpMark>
-            </div>
-
-            <div className="space-y-1.5">
-              <label htmlFor={sortId} className="text-sm font-medium text-ink">
-                {t.defaultSort}
-              </label>
-              <Select
-                id={sortId}
-                value={sort}
-                disabled={!editable || saving}
-                onChange={(e) => setSort(e.target.value as CatalogDefaultSort)}
-                className="h-11 w-full sm:w-auto sm:min-w-64 @4xl:w-full @4xl:min-w-0"
-              >
-                {SORTS.map((key) => (
-                  <option key={key} value={key}>
-                    {t[`sort_${key}`]}
-                  </option>
-                ))}
-              </Select>
-            </div>
-
-          </div>
-
-          <fieldset className={cn("space-y-2", !sidebar && "opacity-70")} disabled={!editable || saving}>
-            <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
-              {t.filters}
-              <HelpMark>{t.filtersHint}</HelpMark>
-            </legend>
-            <ul className="divide-y divide-line rounded-[0.5rem] border border-line">
-              {rows.map((row, index) => {
-                const name = label(row.filter);
-                return (
-                  <li key={keyOf(row.filter)} className="flex items-center gap-2 ps-3 pe-1">
-                    <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 text-sm text-ink">
-                      <input
-                        type="checkbox"
-                        className="size-4 shrink-0 accent-primary"
-                        checked={row.enabled}
-                        onChange={(e) =>
-                          setRows((current) => current.map((r, i) => (i === index ? { ...r, enabled: e.target.checked } : r)))
-                        }
-                      />
-                      <span>
-                        {name}
-                        {row.filter.key === "options" && (
-                          <span className="block text-xs text-ink-soft">{t.filter_optionsHint}</span>
-                        )}
-                      </span>
-                    </label>
-                    <button
-                      type="button"
-                      className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[0.5rem] text-ink-soft hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
-                      aria-label={fmt(t.moveUp, { name })}
-                      disabled={index === 0}
-                      onClick={() => move(index, index - 1)}
-                    >
-                      <IconArrowUp className="size-4" aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      className="inline-flex size-11 cursor-pointer items-center justify-center rounded-[0.5rem] text-ink-soft hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
-                      aria-label={fmt(t.moveDown, { name })}
-                      disabled={index === rows.length - 1}
-                      onClick={() => move(index, index + 1)}
-                    >
-                      <IconArrowDown className="size-4" aria-hidden />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {optionNames.data && optionNames.data.length === 0 && <p className="text-xs text-ink-soft">{t.noOptions}</p>}
-          </fieldset>
-        </div>
-
-        {error && <Alert variant="danger">{error}</Alert>}
-
-        {editable && (
-          <div className="flex flex-wrap justify-end gap-2">
-            {dirty && (
-              <Button variant="outline" className="min-h-11" disabled={saving} onClick={reset}>
-                {t.reset}
-              </Button>
-            )}
-            <Button className="min-h-11" disabled={saving || !dirty} onClick={() => void save()}>
-              {saving ? t.saving : t.save}
-            </Button>
-          </div>
+  function filterRow(row: Row, index: number) {
+    const name = label(row.filter);
+    const line = note(row.filter);
+    return (
+      <li key={keyOf(row.filter)} className="flex items-center gap-1 border-t border-line ps-4 pe-2 first:border-t-0">
+        <label className="flex min-h-13 min-w-0 flex-1 cursor-pointer items-center gap-3 py-2 text-sm text-ink">
+          <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={row.enabled} disabled={locked} onChange={() => toggle(row)} />
+          <span className="min-w-0">
+            <bdi className="font-medium">{name}</bdi>
+            {line && <span className="block text-[13px] leading-5 text-ink-soft">{line}</span>}
+          </span>
+        </label>
+        {row.enabled && (
+          <>
+            <button type="button" className={ARROW} aria-label={fmt(t.moveUp, { name })} disabled={locked || index === 0} onClick={() => move(index, index - 1)}>
+              <IconArrowUp className="size-4" aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={ARROW}
+              aria-label={fmt(t.moveDown, { name })}
+              disabled={locked || index === shown.length - 1}
+              onClick={() => move(index, index + 1)}
+            >
+              <IconArrowDown className="size-4" aria-hidden />
+            </button>
+          </>
         )}
-      </div>
-    </section>
+      </li>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {!editable && <Alert>{t.readOnly}</Alert>}
+
+      <SettingsGroup>
+        <SettingsRow
+          label={t.defaultSort}
+          htmlFor={sortId}
+          control={
+            <Select id={sortId} value={sort} disabled={locked} onChange={(e) => setSort(e.target.value as CatalogDefaultSort)} className="h-11 w-full sm:min-w-64">
+              {SORTS.map((key) => (
+                <option key={key} value={key}>
+                  {t[`sort_${key}`]}
+                </option>
+              ))}
+            </Select>
+          }
+        />
+        <SettingsSwitch label={t.sidebar} note={t.sidebarHint} checked={sidebar} disabled={locked} onChange={setSidebar} />
+      </SettingsGroup>
+
+      <SettingsGroup
+        title={t.filters}
+        description={t.filtersHint}
+        footer={optionNames.data && optionNames.data.length === 0 ? t.noOptions : undefined}
+        className={cn(!sidebar && "opacity-70")}
+      >
+        {/* One list, so a filter that is ticked moves without losing its row. */}
+        <ul>
+          {shown.map(filterRow)}
+          {hidden.length > 0 && (
+            <li key="not-shown" className="border-t border-line bg-paper-sunken px-4 py-2 text-[13px] font-medium text-ink-soft first:border-t-0">
+              {t.notShown}
+            </li>
+          )}
+          {hidden.map(filterRow)}
+        </ul>
+      </SettingsGroup>
+
+      {error && <Alert variant="danger">{error}</Alert>}
+
+      {editable && (
+        <div className="flex flex-wrap justify-end gap-2">
+          {dirty && (
+            <Button variant="outline" className="min-h-11" disabled={saving} onClick={reset}>
+              {t.reset}
+            </Button>
+          )}
+          <Button className="min-h-11" disabled={saving || !dirty} onClick={() => void save()}>
+            {saving ? t.saving : t.save}
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }

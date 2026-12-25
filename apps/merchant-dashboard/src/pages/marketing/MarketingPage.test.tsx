@@ -141,8 +141,8 @@ describe("MarketingPage", () => {
     for (const name of names) {
       expect(within(list).getByRole("option", { name }).querySelector("[data-platform-icon]")).not.toBeNull();
     }
-    // Clarity has no logo in simple-icons: the circle with its letter, hidden from screen readers like the logos.
-    expect(within(list).getByRole("option", { name: "Microsoft Clarity" }).querySelector('[data-mark="letter"]')).toHaveTextContent("C");
+    // Its own mark, not a letter.
+    expect(within(list).getByRole("option", { name: "Microsoft Clarity" }).querySelector('[data-mark="brand"] svg')).not.toBeNull();
   });
 
   it("adds a pixel for another platform, for the whole store", async () => {

@@ -154,6 +154,8 @@ describe("the side menu", () => {
     renderWithProviders(<DashboardLayout />, { route: "/settings" });
     const foot = document.querySelector<HTMLElement>('aside [data-slot="menu-foot"]')!;
     expect(rowNames(foot)).toEqual(["Settings", "Contact support"]);
+    // A row that says its name, not an icon to guess at.
+    expect(within(foot).getByRole("link", { name: "Contact support" })).toHaveTextContent("Contact support");
     expect(within(foot).getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page");
     expect(within(sideMenu().closest("aside")!).queryByRole("button", { name: /Sign out|Switch store/ })).not.toBeInTheDocument();
   });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { funnelsList, insightsGetOverview, type InsightsDay, type InsightsOverview } from "@store-builder/api-client";
+import { funnelsList, insightsGetOverview, type InsightsOverview } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -47,17 +47,7 @@ export function useStorePeriod(enabled: boolean) {
         : Promise.resolve(null),
     [workspaceId, range, funnelId, enabled]
   );
-  // The days before, for the chart's second line. The numbers do not wait for it, and stand without it.
-  const before = useAsync<InsightsDay[] | null>(
-    () =>
-      enabled
-        ? insightsGetOverview(apiClient, workspaceId, { ...rangeWindows(range).previous, compare: "none", funnelId: funnelId || undefined })
-            .then((answer) => answer.series)
-            .catch(() => null)
-        : Promise.resolve(null),
-    [workspaceId, range, funnelId, enabled]
-  );
-  return { range, setRange, funnelId, setFunnelId, funnels: funnels.data ?? [], overview, before: before.loading ? null : before.data };
+  return { range, setRange, funnelId, setFunnelId, funnels: funnels.data ?? [], overview };
 }
 
 export type StorePeriod = ReturnType<typeof useStorePeriod>;

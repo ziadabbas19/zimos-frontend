@@ -16,20 +16,20 @@
 :root {
   color-scheme: light;
 
-  /* Neutrals — white first. What has to be told apart from it is a breath of the brand, not a grey. */
+  /* Neutrals — white first, and what has to be told apart from it is a pale silver: no brand in it. */
   --page-ground: #ffffff; /* behind everything: the page is white */
-  --color-paper: #fafcff; /* wells and tracks on a card */
+  --color-paper: #fafbfc; /* wells and tracks on a card */
   --color-paper-raised: #ffffff; /* cards, sheets, the side menu */
-  --color-paper-sunken: #f2f6fe; /* wells, table heads, skeletons */
+  --color-paper-sunken: #f3f4f6; /* wells, table heads, skeletons */
   --color-ink: #14161a; /* 17.6:1 on white */
   --color-ink-soft: #5a606b; /* 6.3:1 on white, 5.8:1 on paper */
-  --color-line: #e4eaf5; /* decorative hairlines, card edges */
+  --color-line: #e5e7eb; /* decorative hairlines, card edges */
   --color-line-strong: #8b919c; /* control boundaries: 3.2:1 on white (WCAG 1.4.11) */
 
   /* What a hover, a count's pill or a track is mixed from, a few percent at a time. */
-  --wash: color-mix(in srgb, var(--brand) 68%, #0b2054);
-  /* Over the page while a dialog or a panel is open. */
-  --scrim: color-mix(in srgb, var(--wash) 13%, transparent);
+  --wash: #3b4452;
+  /* Over the page while a dialog or a panel is open: the page fades back, and nothing tints it. */
+  --scrim: rgb(255 255 255 / 0.6);
 
   /* The one accent. */
   --color-primary: var(--brand);

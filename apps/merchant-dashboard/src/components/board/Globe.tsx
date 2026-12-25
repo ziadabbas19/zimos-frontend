@@ -6,7 +6,7 @@ import { useT, type Messages } from "@/i18n/LocaleContext";
 import { formatCount } from "@/lib/analytics";
 import { Change } from "./Change";
 import type { LonLat } from "./globeData";
-import { clearOf, project, type Box } from "./globeView";
+import { BALL, clearOf, LOOKS, project, type Box } from "./globeView";
 
 const STRINGS = {
   en: { closer: "Closer", farther: "Farther", pause: "Stop turning", play: "Turn the globe" },
@@ -41,8 +41,6 @@ const MAX = 8;
 const LABELS = 12;
 /** Degrees a second. */
 const SPIN = 6;
-/** The drawing's own ball: this share of half its height. */
-const BALL = 0.8;
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const still = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
@@ -52,13 +50,6 @@ const named = (points: GlobePoint[], asked: LonLat | undefined) => {
   return [...(picked ? [picked] : []), ...points.filter((point) => point !== picked).slice(0, LABELS)];
 };
 
-type Rgb = [number, number, number];
-/** The ball in each look: white with the brand's land by day, midnight blue by night. */
-const LOOKS: Record<"light" | "dark", { dark: number; baseColor: Rgb; mapColor: Rgb; glowColor: Rgb; visit: Rgb; order: Rgb }> = {
-  light: { dark: 0, baseColor: [1, 1, 1], mapColor: [0.18, 0.36, 0.95], glowColor: [0.93, 0.95, 1], visit: [0.05, 0.62, 0.9], order: [0.96, 0.6, 0.08] },
-  dark: { dark: 1, baseColor: [0.16, 0.22, 0.42], mapColor: [0.55, 0.68, 1], glowColor: [0.1, 0.14, 0.3], visit: [0.36, 0.88, 1], order: [1, 0.76, 0.29] },
-};
-
 /**
  * The world turning slowly, with a light on every place that visited or
  * ordered today and the figures of the largest beside them. Dragged, turned by
@@ -66,7 +57,7 @@ const LOOKS: Record<"light" | "dark", { dark: number; baseColor: Rgb; mapColor: 
  * is pointed at, and never turns by itself for whoever asked for less motion.
  * The same places are a list beside it wherever it is used: the drawing alone
  * says nothing to a screen reader. The library that draws the ball is fetched
- * here, by the one page that shows it.
+ * by what shows it (LiveGlobe is the other), never with the page.
  */
 export function Globe({ points, label, focus }: GlobeProps) {
   const t = useT(STRINGS);

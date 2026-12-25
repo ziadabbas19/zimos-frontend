@@ -2,6 +2,16 @@ import type { LonLat } from "./globeData";
 
 const RAD = Math.PI / 180;
 
+/** The drawing's own ball: this share of half its height. */
+export const BALL = 0.8;
+
+type Rgb = [number, number, number];
+/** The ball in each look: white with the brand's land by day, midnight blue by night. */
+export const LOOKS: Record<"light" | "dark", { dark: number; baseColor: Rgb; mapColor: Rgb; glowColor: Rgb; visit: Rgb; order: Rgb }> = {
+  light: { dark: 0, baseColor: [1, 1, 1], mapColor: [0.18, 0.36, 0.95], glowColor: [0.93, 0.95, 1], visit: [0.05, 0.62, 0.9], order: [0.96, 0.6, 0.08] },
+  dark: { dark: 1, baseColor: [0.16, 0.22, 0.42], mapColor: [0.55, 0.68, 1], glowColor: [0.1, 0.14, 0.3], visit: [0.36, 0.88, 1], order: [1, 0.76, 0.29] },
+};
+
 /**
  * Where a place is on a ball of radius 1 looked at from above `from`: x to the
  * right, y up, and depth toward the eye (behind the ball below zero). The same

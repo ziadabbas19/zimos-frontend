@@ -81,6 +81,8 @@ export interface InsightsOverview {
   moneyMetrics: InsightsMetricKey[];
   metrics: Record<InsightsMetricKey, InsightsMetric>;
   series: InsightsDay[];
+  /** The days of the window before; null when compare=none, absent from an API older than it. */
+  previousSeries?: InsightsDay[] | null;
   funnel: InsightsFunnelStep[];
   offers: { type: "bundle" | "bump" | "upsell"; orders: number; quantity: number; total: number }[];
   topSources: { source: string; medium: string | null; visits: number; orders: number; sales: number }[];

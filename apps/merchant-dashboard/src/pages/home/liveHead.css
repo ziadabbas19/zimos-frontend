@@ -1,0 +1,47 @@
+/* The globe behind the head of Home (LiveHead, LiveGlobe): only its top shows, coming up from behind the numbers. */
+.live-head {
+  --ball: 20rem;
+  --ball-top: 2.75rem;
+  position: relative;
+  /* The period and the line under it, no more: the numbers start where they would without the globe. */
+  min-height: 5.25rem;
+}
+@media (min-width: 64rem) {
+  .live-head {
+    --ball: 44rem;
+    --ball-top: 0rem;
+  }
+}
+/* Runs on under the first row of cards, so the ball is seen between them, and fades before their feet. */
+.live-sky {
+  position: absolute;
+  inset: 0 0 -5rem;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 5rem), transparent);
+}
+/* The drawing keeps a tenth of itself clear on every side (globeView BALL). */
+.live-ball {
+  position: absolute;
+  inset-block-start: calc(var(--ball-top) - var(--ball) / 8);
+  inset-inline-end: calc(var(--ball) / -10);
+  width: calc(var(--ball) / 0.8);
+  aspect-ratio: 1;
+}
+/* A ground, not a drawing to read: the land is pale enough for the names on it. */
+.live-ink {
+  opacity: 0;
+  transition: opacity 1s;
+}
+.live-ink[data-drawn] {
+  opacity: 0.45;
+}
+.dark .live-ink[data-drawn] {
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-ink {
+    transition: none;
+  }
+}

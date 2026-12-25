@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sameLook, readStoreLook } from "../storeLook";
-import { lookDraftOf, withLookDraft } from "./lookDraft";
+import { lookDraftOf, wholeLookDraft, withLookDraft } from "./lookDraft";
 
 const live = { logoUrl: null, themeSettings: { primaryColor: "#e8415b", tracking: { ga: "G-1" } } };
 
@@ -23,5 +23,11 @@ describe("the store look's draft", () => {
     const opened = withLookDraft(since, draft);
     expect(opened.logoUrl).toBe("https://cdn.test/logo.png");
     expect(sameLook({ ...opened, logoUrl: base.logoUrl }, readStoreLook(since))).toBe(true);
+  });
+
+  it("keeps a copy's look whole, whatever the store changes to", () => {
+    const kept = readStoreLook(live);
+    const later = { logoUrl: "https://cdn.test/new.png", themeSettings: { primaryColor: "#000000", secondaryColor: "#ffffff", storeWords: { ar: {} } } };
+    expect(sameLook(withLookDraft(later, wholeLookDraft(kept)), kept)).toBe(true);
   });
 });

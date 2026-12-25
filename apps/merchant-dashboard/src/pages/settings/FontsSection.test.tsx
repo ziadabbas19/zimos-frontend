@@ -46,9 +46,15 @@ describe("FontsSection", () => {
     await user.click(screen.getAllByRole("button", { name: /^English font/ })[0]);
     await user.click(screen.getByRole("option", { name: /Inter/ }));
 
-    const header = screen.getByRole("group", { name: "Header" });
+    // The parts are folded, and say they follow the store until one has a font of its own.
+    const row = screen.getByRole("button", { name: /^Header/ });
+    expect(row).toHaveTextContent("Same as the whole store");
+    await user.click(row);
+    const header = row.closest<HTMLElement>("[data-accordion]")!;
     await user.click(within(header).getByRole("button", { name: /^English font/ }));
     await user.click(screen.getByRole("option", { name: /Lora/ }));
+    await user.click(row);
+    expect(row).toHaveTextContent("Lora");
 
     await user.click(screen.getByRole("button", { name: "Save fonts" }));
     await waitFor(() =>
@@ -71,6 +77,16 @@ describe("FontsSection", () => {
     await user.click(screen.getByRole("button", { name: "Use store default — Arabic font" }));
     await user.click(screen.getByRole("button", { name: "Save fonts" }));
     await waitFor(() => expect(api.updateWorkspace).toHaveBeenCalledWith("ws_1", { themeSettings: { fontFamily: "modern" } }));
+  });
+
+  it("asks for two fonts, each with its own sample, and keeps the rest folded", async () => {
+    workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner", themeSettings: { xsLook: "x" } });
+    renderWithProviders(<FontsSection />);
+    expect(await screen.findAllByRole("button", { name: /(Arabic|English) font/ })).toHaveLength(2);
+    expect(screen.getByRole("figure", { name: "Arabic sample" })).toHaveAttribute("dir", "rtl");
+    expect(screen.getByRole("figure", { name: "English sample" })).toHaveAttribute("dir", "ltr");
+    expect(screen.getByText("Store default keeps your template's own fonts.")).toBeInTheDocument();
+    expect(screen.queryByText("Template font")).not.toBeInTheDocument();
   });
 
   it("is in Arabic for an Arabic dashboard, and read-only for a role that cannot edit the website", async () => {

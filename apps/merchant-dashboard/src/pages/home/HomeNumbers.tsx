@@ -41,16 +41,16 @@ const formatOf =
  * where there is room for both, and under them where there is not.
  */
 export function HomeNumbers({ period, aside }: { period: StorePeriod; aside?: ReactNode }) {
-  const { overview, before } = period;
+  const { overview } = period;
   const data = overview.data;
   return (
     <DataState loading={!data && !overview.error} error={overview.error} onRetry={() => void overview.refresh()}>
-      {data && <Numbers data={data} before={before} busy={overview.loading} aside={aside} />}
+      {data && <Numbers data={data} busy={overview.loading} aside={aside} />}
     </DataState>
   );
 }
 
-function Numbers({ data, before, busy, aside }: { data: InsightsOverview; before: InsightsDay[] | null; busy: boolean; aside?: ReactNode }) {
+function Numbers({ data, busy, aside }: { data: InsightsOverview; busy: boolean; aside?: ReactNode }) {
   const t = useT(STRINGS);
   const { locale } = useLocale();
   const { user } = useAuth();
@@ -92,7 +92,7 @@ function Numbers({ data, before, busy, aside }: { data: InsightsOverview; before
             </ViewLink>
           </div>
           <TrendChart
-            points={pointsOf(data.series, before, metric.day)}
+            points={pointsOf(data.series, data.previousSeries, metric.day)}
             format={format}
             formatAxis={metric.kind === "money" ? formatCompactMoney : format}
             summary={textIn(metric.title, locale)}
@@ -107,7 +107,7 @@ function Numbers({ data, before, busy, aside }: { data: InsightsOverview; before
   );
 }
 
-const pointsOf = (series: InsightsDay[], before: InsightsDay[] | null, day: HomeMetric["day"]): PlotPoint[] =>
+const pointsOf = (series: InsightsDay[], before: InsightsDay[] | null | undefined, day: HomeMetric["day"]): PlotPoint[] =>
   series.map((row, index) => ({
     label: formatAxisDate(row.date),
     value: day(row),

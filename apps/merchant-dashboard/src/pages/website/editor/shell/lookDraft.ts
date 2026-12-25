@@ -19,6 +19,21 @@ export function lookDraftOf(look: StoreLook, live: StoreLook): WebsiteLookDraft 
   return { look: partOf(look), base: partOf(live) };
 }
 
+/** Every key of `themeSettings` the look writes (Backend siteCopies.js LOOK_KEYS). */
+const LOOK_KEYS = [
+  "storeTheme", "primaryColor", "primaryColorSource", "primaryColorDark", "secondaryColor", "fontFamily", "cornerRadius",
+  "header", "footer", "storePages", "xsTokens", "storeWords", "fonts",
+];
+
+/**
+ * The look of a kept copy, kept whole: its base is one no look can equal, so
+ * every key is the copy's own and nothing the live store changes meanwhile
+ * shows through it.
+ */
+export function wholeLookDraft(look: StoreLook): WebsiteLookDraft {
+  return { look: partOf(look), base: { logoUrl: "", themeSettings: Object.fromEntries(LOOK_KEYS.map((key) => [key, ""])) } };
+}
+
 /** The look to open the editor on: what is live, with the draft's own changes over it. */
 export function withLookDraft(live: Live, draft: WebsiteLookDraft | null | undefined): StoreLook {
   if (!live || !draft?.look?.themeSettings || !draft.base?.themeSettings) return readStoreLook(live);
