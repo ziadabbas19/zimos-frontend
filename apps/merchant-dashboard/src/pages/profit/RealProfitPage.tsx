@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { IconLineChart, IconPercent, IconPiggyBank, IconReceipt, IconSliders, IconTable, IconTarget, IconVerified } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
@@ -132,10 +132,14 @@ export function RealProfitPage() {
   const [groupBy, setGroupBy] = useState<ProfitGroupBy>("day");
   const [version, setVersion] = useState<Version>("actual");
 
-  const report = useAsync<ProfitPnl>(
-    () => profitGetPnl(apiClient, workspaceId, { ...rangeWindows(range).current, groupBy }),
-    [workspaceId, range, groupBy]
-  );
+  // The chart is always by day: the report by day, once read, is the chart's too, whatever the table is grouped by next.
+  const byDay = useRef<{ key: string; pnl: ProfitPnl } | null>(null);
+  const period = `${workspaceId}:${range}`;
+  const report = useAsync<ProfitPnl>(async () => {
+    const pnl = await profitGetPnl(apiClient, workspaceId, { ...rangeWindows(range).current, groupBy });
+    if (groupBy === "day") byDay.current = { key: period, pnl };
+    return pnl;
+  }, [workspaceId, range, groupBy]);
   const data = report.data;
   const currency = data?.currency ?? "EGP";
   const money = (v: number | null) => (v === null ? "—" : formatMoney(v, currency));
@@ -300,7 +304,7 @@ export function RealProfitPage() {
                 </dl>
               </Section>
               <Section title={t.perDay} icon={IconLineChart} tone="blue" className="lg:col-span-3">
-                <ProfitByDay workspaceId={workspaceId} range={range} version={version} currency={currency} summary={t.chartSummary} />
+                <ProfitByDay known={byDay.current?.key === period ? byDay.current.pnl : null} workspaceId={workspaceId} range={range} version={version} currency={currency} summary={t.chartSummary} />
               </Section>
             </div>
 
@@ -348,12 +352,15 @@ function StatementLine({ label, value, strong }: { label: string; value: string;
 
 /** The per-day chart always needs the day grouping, whatever the table shows. */
 function ProfitByDay({
+  known,
   workspaceId,
   range,
   version,
   currency,
   summary,
 }: {
+  /** The page's own report, when it is this one. */
+  known: ProfitPnl | null;
   workspaceId: string;
   range: AnalyticsPeriod;
   version: Version;
@@ -361,7 +368,7 @@ function ProfitByDay({
   summary: string;
 }) {
   const days = useAsync(
-    () => profitGetPnl(apiClient, workspaceId, { ...rangeWindows(range).current, groupBy: "day" }),
+    () => (known ? Promise.resolve(known) : profitGetPnl(apiClient, workspaceId, { ...rangeWindows(range).current, groupBy: "day" })),
     [workspaceId, range]
   );
   if (!days.data) return <div className="h-[200px]" />;

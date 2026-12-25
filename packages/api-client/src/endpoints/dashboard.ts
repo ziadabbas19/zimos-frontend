@@ -192,6 +192,8 @@ export interface DashboardBootstrap {
   apps?: InstalledApps | null;
   /** `GET /workspaces/:id/confirmation-tasks/counts` → `counts`. */
   confirmationCounts: unknown | null;
+  /** `GET /workspaces/:id/reviews/summary` → `counts`. Null for a role or a plan that endpoint refuses, absent from an API without it here. */
+  reviewCounts?: unknown | null;
   /** `GET /workspaces/:id/inbox/conversations?status=open&unread=true&limit=1`, the whole body. */
   inboxUnread: unknown | null;
 }
