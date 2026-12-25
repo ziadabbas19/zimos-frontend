@@ -6,7 +6,7 @@ import { Globe, type GlobePoint } from "@/components/board/Globe";
 import { COUNTRY_AT, GOVERNORATE_AT } from "@/components/board/globeData";
 import { fmt, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { countryName, flagOf } from "@/lib/webAnalytics";
 import { formatRate } from "./reports/parts";
 import { governorateName } from "./visitors/visitorsStrings";
@@ -239,7 +239,7 @@ export function LiveWorld({ live }: { live: LiveBlock }) {
                 key: product.id,
                 label: product.name,
                 value: product.sales,
-                display: formatMinorMoney(product.sales, live.currency),
+                display: formatMoney(product.sales, live.currency),
                 note: fmt(t.units, { n: formatCount(product.units) }),
                 to: `/catalog/${product.id}`,
               }))}

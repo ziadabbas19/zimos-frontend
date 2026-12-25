@@ -9,7 +9,7 @@ export { parseMoney };
 const moneyLocale = () => (getIntlLocale() === "en-US" ? "en-EG" : getIntlLocale());
 
 /**
- * Integer minor units -> display string, in the app's language: Arabic
+ * A store's amount (hundredths, whatever its currency) -> display string, in the app's language: Arabic
  * words with Latin digits under "ar", as under "en", both of the Egyptian
  * region. An explicit `locale` still wins. A whole amount shows no ".00", as
  * every figure of the analytics does: 510 ج.م., and 510.50 ج.م. when it is not.
@@ -45,11 +45,6 @@ function minorUnitDigits(currency: string): number {
   return digits;
 }
 
-/**
- * A plan price (minor units of its own currency, as the API sends every
- * amount) for display, divided by that currency's own unit rather than by a
- * fixed 100: "799 ج.م." / "EGP 799". Whole amounts show no decimals.
- */
 /** A currency's short name beside an amount box: "EGP", «ج.م.» on an Arabic page. */
 export function currencyLabel(currency: string): string {
   if (getLocale() !== "ar") return currency;
@@ -64,6 +59,13 @@ export function formatMoneyRange(low: number | string | null | undefined, high: 
   return from === to ? formatMoney(from, currency) : `${formatMoney(from, currency)} – ${formatMoney(to, currency)}`;
 }
 
+/**
+ * What a merchant pays Zimos — a plan's price, an invoice, the wallet — for
+ * display. Those are kept in the currency's own unit, so they are divided by
+ * it rather than by a fixed 100: "799 ج.م." / "EGP 799". Whole amounts show no
+ * decimals. A store's own amounts (prices, orders, sales) are hundredths in
+ * every currency: `formatMoney`.
+ */
 export function formatMinorMoney(minor: number | string | null | undefined, currency: string): string {
   const value = (parseMoney(minor) || 0) / 10 ** minorUnitDigits(currency);
   const locale = moneyLocale();

@@ -21,7 +21,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { hasPermission } from "@/lib/permissions";
-import { formatMinorMoney, formatOptions, majorToMinor } from "@/lib/format";
+import { formatMoney, formatOptions, majorToMinor } from "@/lib/format";
 import { formatCount } from "@/lib/analytics";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useT } from "@/i18n/LocaleContext";
@@ -278,7 +278,7 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
   }, [draftKey, workspaceId]);
 
   const currency = preview?.currency ?? cart[0]?.currency ?? "EGP";
-  const money = (minor: number) => formatMinorMoney(minor, currency);
+  const money = (minor: number) => formatMoney(minor, currency);
   const total = preview && !pricing ? preview.totalAmount : null;
   const cashMinor = cash.trim() ? majorToMinor(cash) : NaN;
   const due = total !== null && Number.isFinite(cashMinor) ? changeDue(cashMinor, total) : null;
@@ -366,7 +366,7 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
                             {variant.available > 0 ? fmt(t.available, { count: formatCount(variant.available) }) : t.none}
                           </span>
                         </span>
-                        <span className="text-sm font-semibold text-ink tabular-nums">{formatMinorMoney(variant.priceAmount, variant.currency)}</span>
+                        <span className="text-sm font-semibold text-ink tabular-nums">{formatMoney(variant.priceAmount, variant.currency)}</span>
                         <IconPlus className="size-4 shrink-0 text-primary" aria-hidden />
                       </button>
                     </li>

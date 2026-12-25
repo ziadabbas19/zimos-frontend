@@ -5,7 +5,7 @@ import { ordersInvoicePdf, type PosSale } from "@store-builder/api-client";
 import { IconPrint, IconReceipt } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { formatDateTime, formatMinorMoney, formatOptions } from "@/lib/format";
+import { formatDateTime, formatMoney, formatOptions } from "@/lib/format";
 import { formatCount } from "@/lib/analytics";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useT } from "@/i18n/LocaleContext";
@@ -26,7 +26,7 @@ export function PosReceipt({ sale, onNewSale }: { sale: PosSale; onNewSale: () =
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const [invoiceBusy, setInvoiceBusy] = useState(false);
-  const money = (minor: number) => formatMinorMoney(minor, sale.currency);
+  const money = (minor: number) => formatMoney(minor, sale.currency);
 
   async function openInvoice() {
     setInvoiceBusy(true);

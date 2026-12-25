@@ -14,7 +14,7 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { apiClient } from "@/lib/apiClient";
 import { isPermissionError } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { formatMinorMoney, formatOptions, formatPercentValue } from "@/lib/format";
+import { formatMoney, formatOptions, formatPercentValue } from "@/lib/format";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { REPORT_TAB_LABELS, REPORT_TAB_PATHS, type ReportTabKey } from "@/pages/reports/reportTabs";
@@ -507,7 +507,7 @@ export function ReportEmptyLine({ children }: { children: ReactNode }) {
 
 /** Minor units of the store currency, for display. */
 export function reportMoney(amountMinor: string | number | null | undefined, currency: string): string {
-  return formatMinorMoney(amountMinor, currency);
+  return formatMoney(amountMinor, currency);
 }
 
 /** A share of a whole, as the API sends it (83.3): "83%", and one decimal only below 10%. */

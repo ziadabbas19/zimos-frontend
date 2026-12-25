@@ -28,7 +28,7 @@ import { BarChart, HBarList } from "@/components/charts";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { formatDateTime, formatMinorMoney } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { countryName } from "@/lib/webAnalytics";
 import { getIntlLocale, fmt, useLocale, useT } from "@/i18n/LocaleContext";
 import { GOVERNORATE_CODES, VISITORS_STRINGS, formatDwell, formatRatePct, governorateName } from "./visitorsStrings";
@@ -507,10 +507,10 @@ function Campaigns({ t, filters }: { t: Strings; filters: VisitorsFilters }) {
                 count(c.visitors),
                 count(c.carts),
                 count(c.orders),
-                formatMinorMoney(c.revenue, c.currency),
+                formatMoney(c.revenue, c.currency),
                 formatRatePct(c.conversionRate),
-                c.spend === null ? "—" : formatMinorMoney(c.spend, c.currency),
-                c.cpa === null ? "—" : formatMinorMoney(c.cpa, c.currency),
+                c.spend === null ? "—" : formatMoney(c.spend, c.currency),
+                c.cpa === null ? "—" : formatMoney(c.cpa, c.currency),
               ])}
             />
           ))}

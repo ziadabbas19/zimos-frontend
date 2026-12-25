@@ -20,7 +20,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount, formatWindow } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { formatBucket, useReport, useReportRange } from "@/lib/reportRange";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -123,7 +123,7 @@ function ProductTrend({ product, range, currency, onClose }: { product: Products
   const points = (trend.data?.series ?? []).map((p) => ({ label: formatBucket(p.bucket, trend.data!.unit), value: p[metric] }));
   const title = fmt(t.trendTitle, { name: product.name });
   return (
-    <Modal open onClose={onClose} title={title} description={fmt(t.unitsOf, { units: formatCount(product.units), revenue: formatMinorMoney(product.revenue, currency) })}>
+    <Modal open onClose={onClose} title={title} description={fmt(t.unitsOf, { units: formatCount(product.units), revenue: formatMoney(product.revenue, currency) })}>
       <div className="space-y-4">
         <Segmented
           label={t.show}
@@ -136,7 +136,7 @@ function ProductTrend({ product, range, currency, onClose }: { product: Products
           ]}
         />
         <DataState loading={trend.loading && !trend.data} error={trend.error} onRetry={trend.reload}>
-          <BarChart points={points} format={(v) => (metric === "revenue" ? formatMinorMoney(v, currency) : formatCount(v))} summary={title} height={200} />
+          <BarChart points={points} format={(v) => (metric === "revenue" ? formatMoney(v, currency) : formatCount(v))} summary={title} height={200} />
         </DataState>
         <div className="flex justify-end">
           <Button variant="outline" className="min-h-11" onClick={onClose}>
@@ -157,12 +157,12 @@ export function ProductsReportPage() {
   const [trendOf, setTrendOf] = useState<ProductsReportRow | null>(null);
   const report = useReport(() => productsReportGet(apiClient, workspaceId, { from: range.from, to: range.to }), [workspaceId, range.from, range.to]);
   const data = report.data;
-  const money = (minor: number) => formatMinorMoney(minor, data?.currency ?? "EGP");
+  const money = (minor: number) => formatMoney(minor, data?.currency ?? "EGP");
 
   const cells = useMemo<KpiCell[]>(() => {
     if (!data) return [];
     return [
-      { key: "revenue", label: t.revenue, value: <bdi dir="ltr">{formatMinorMoney(data.totals.revenue, data.currency)}</bdi>, hint: t.revenueHint },
+      { key: "revenue", label: t.revenue, value: <bdi dir="ltr">{formatMoney(data.totals.revenue, data.currency)}</bdi>, hint: t.revenueHint },
       { key: "units", label: t.units, value: <bdi dir="ltr">{formatCount(data.totals.units)}</bdi> },
       { key: "productsSold", label: t.productsSold, value: <bdi dir="ltr">{formatCount(data.totals.productsSold)}</bdi> },
       { key: "productsUnsold", label: t.productsUnsold, value: <bdi dir="ltr">{formatCount(data.totals.productsUnsold)}</bdi> },

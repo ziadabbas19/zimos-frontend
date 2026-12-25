@@ -16,7 +16,7 @@ import { Field, TextField } from "@/components/Field";
 import { Segmented } from "@/components/Segmented";
 import { Textarea } from "@/components/Textarea";
 import { apiClient } from "@/lib/apiClient";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { CAMPAIGN_STRINGS, type CampaignText } from "./campaignStrings";
@@ -89,7 +89,7 @@ function ProductPicker({ value, onChange, error }: { value: string[]; onChange: 
                 </span>
                 {p.price !== null && (
                   <bdi dir="ltr" className="shrink-0 text-xs text-ink-soft">
-                    {formatMinorMoney(p.price, p.currency ?? "EGP")}
+                    {formatMoney(p.price, p.currency ?? "EGP")}
                   </bdi>
                 )}
               </label>

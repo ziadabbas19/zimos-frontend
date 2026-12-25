@@ -25,7 +25,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount, formatWindow } from "@/lib/analytics";
-import { formatDateTime, formatMinorMoney, placeName } from "@/lib/format";
+import { formatDateTime, formatMoney, placeName } from "@/lib/format";
 import { formatBucket, formatCompactMoney, rangeKey, reportQuery, useReport, useReportRange } from "@/lib/reportRange";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -190,7 +190,7 @@ export function OrdersReportPage() {
     void loadPage(null);
   }, [loadPage]);
 
-  const money = useCallback((minor: number | null | undefined) => formatMinorMoney(minor ?? 0, data?.currency ?? "EGP"), [data?.currency]);
+  const money = useCallback((minor: number | null | undefined) => formatMoney(minor ?? 0, data?.currency ?? "EGP"), [data?.currency]);
   const display = useCallback(
     (key: OrdersReportKpiKey, value: number | null) => (RATE_KPIS.has(key) ? formatRate(value) : MONEY_KPIS.has(key) ? money(value) : formatCount(value)),
     [money]

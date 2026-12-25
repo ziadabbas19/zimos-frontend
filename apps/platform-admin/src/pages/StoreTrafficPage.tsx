@@ -33,7 +33,7 @@ import {
   governorateName,
   utmLine,
 } from "@/lib/storeTrafficStrings";
-import { formatChartLabel, formatDateTime, formatMinorMoney, formatNumber, formatRelative } from "@/lib/format";
+import { formatChartLabel, formatDateTime, formatNumber, formatRelative, formatStoreMoney } from "@/lib/format";
 import { Pager } from "@/pages/BlocklistPage";
 
 type Strings = Record<keyof (typeof STORE_TRAFFIC_STRINGS)["en"], string>;
@@ -565,10 +565,10 @@ function CampaignsTab({ t, filters }: { t: Strings; filters: TrafficFilters }) {
                   formatNumber(c.visitors),
                   formatNumber(c.carts),
                   formatNumber(c.orders),
-                  formatMinorMoney(c.revenue, c.currency),
+                  formatStoreMoney(c.revenue, c.currency),
                   formatRatePct(c.conversionRate),
-                  c.spend === null ? "—" : formatMinorMoney(c.spend, c.currency),
-                  c.cpa === null ? "—" : formatMinorMoney(c.cpa, c.currency),
+                  c.spend === null ? "—" : formatStoreMoney(c.spend, c.currency),
+                  c.cpa === null ? "—" : formatStoreMoney(c.cpa, c.currency),
                 ])}
               />
             </div>
