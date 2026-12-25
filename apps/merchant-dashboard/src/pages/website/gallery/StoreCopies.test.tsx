@@ -64,10 +64,17 @@ describe("the store's kept copies", () => {
     await user.click(screen.getByRole("button", { name: "Publish Eid look" }));
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveTextContent("Your current store is kept here with the copies");
+    expect(dialog).not.toHaveTextContent("It was live before");
     expect(api.publishWebsite).not.toHaveBeenCalled();
     await user.click(within(dialog).getByRole("button", { name: "Put it live" }));
     await waitFor(() => expect(api.publishWebsite).toHaveBeenCalledWith("ws_1", "eid"));
     expect(onChanged).toHaveBeenCalled();
+  });
+
+  it("says a copy that was live before goes live as it is now, and where what shoppers saw is", async () => {
+    const { user } = show([site("eid", { copyName: "Eid look", publishedRevisionId: "rev_1" })]);
+    await user.click(screen.getByRole("button", { name: "Publish Eid look" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent(/It was live before.*Published versions/);
   });
 
   it("keeps the dialog open with the reason when the store has reached its limit", async () => {

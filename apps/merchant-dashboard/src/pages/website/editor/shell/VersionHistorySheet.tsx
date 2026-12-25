@@ -32,6 +32,7 @@ export function VersionHistorySheet({
   workspaceId,
   websiteId,
   liveRevisionId,
+  copy = false,
   onRestored,
 }: {
   open: boolean;
@@ -40,6 +41,8 @@ export function VersionHistorySheet({
   websiteId: string;
   /** The version shoppers see now. */
   liveRevisionId: string | null;
+  /** Another site is live: restoring puts this one in its place (backend siteCopies.takeOver). */
+  copy?: boolean;
   /** After a restore went through: what is live changed on the server. */
   onRestored: () => void | Promise<void>;
 }) {
@@ -47,7 +50,7 @@ export function VersionHistorySheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={t.historyTitle} size="md">
       {open && (
-        <VersionList workspaceId={workspaceId} websiteId={websiteId} liveRevisionId={liveRevisionId} onRestored={onRestored} />
+        <VersionList workspaceId={workspaceId} websiteId={websiteId} liveRevisionId={liveRevisionId} copy={copy} onRestored={onRestored} />
       )}
     </Sheet>
   );
@@ -57,11 +60,13 @@ function VersionList({
   workspaceId,
   websiteId,
   liveRevisionId,
+  copy,
   onRestored,
 }: {
   workspaceId: string;
   websiteId: string;
   liveRevisionId: string | null;
+  copy: boolean;
   onRestored: () => void | Promise<void>;
 }) {
   const t = useT(SHELL_STRINGS);
@@ -152,7 +157,7 @@ function VersionList({
               {asking && (
                 <div role="alertdialog" aria-label={fmt(t.restoreTitle, { n: row.revisionNumber })} className="mt-2.5 border-t border-line pt-2.5">
                   <p className="text-sm font-semibold text-ink">{fmt(t.restoreTitle, { n: row.revisionNumber })}</p>
-                  <p className="mt-1 text-sm leading-6 text-ink-soft">{t.restoreBody}</p>
+                  <p className="mt-1 text-sm leading-6 text-ink-soft">{copy ? t.restoreCopyBody : t.restoreBody}</p>
                   {error && (
                     <Alert variant="danger" className="mt-2">
                       {error}

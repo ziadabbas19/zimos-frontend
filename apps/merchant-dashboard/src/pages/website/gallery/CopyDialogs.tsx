@@ -25,6 +25,8 @@ const STRINGS = {
     publish: "Put it live",
     publishing: "Publishing…",
     publishBody: "Shoppers see it at once, in place of your store as it is now.",
+    publishEdits:
+      "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.",
     publishKept: "Your current store is kept here with the copies, so you can put it back any time.",
     deleteTitle: "Delete “{name}”?",
     delete: "Delete the copy",
@@ -47,6 +49,8 @@ const STRINGS = {
     publish: "نشر النسخة",
     publishing: "جارٍ النشر…",
     publishBody: "سيراها العملاء فورًا مكان شكل متجرك الحالي.",
+    publishEdits:
+      "كانت منشورة من قبل، وستُنشر كما هي الآن بكل ما عُدّل فيها بعدها. لإرجاع ما رآه العملاء بالضبط، افتحها واستخدم «النسخ المنشورة».",
     publishKept: "ويُحفظ متجرك الحالي هنا مع النسخ، فتستطيع إرجاعه في أي وقت.",
     deleteTitle: "حذف «{name}»؟",
     delete: "حذف النسخة",
@@ -138,6 +142,7 @@ export function PublishCopyDialog({ site, onClose, onPublish }: { site: Website 
       <p className="text-sm leading-6 text-ink-soft">
         {t.publishBody} {t.publishKept}
       </p>
+      {site?.publishedRevisionId && <p className="mt-2 text-sm leading-6 text-ink-soft">{t.publishEdits}</p>}
     </ConfirmDialog>
   );
 }

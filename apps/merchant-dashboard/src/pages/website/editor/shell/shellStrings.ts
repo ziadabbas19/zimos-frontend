@@ -178,6 +178,9 @@ export const SHELL_STRINGS = {
     restoreTitle: "Restore version {n}?",
     restoreBody:
       "Your customers see this version at once. The draft you are editing does not change, and the store look (colours, header, footer) does not go back with it.",
+    // On a kept copy (gallery/StoreCopies.tsx): the version goes live with the whole site it belongs to.
+    restoreCopyBody:
+      "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.",
     restoreConfirm: "Restore it",
     restoring: "Restoring…",
     restored: "Version {n} is live for your customers.",
@@ -367,6 +370,8 @@ export const SHELL_STRINGS = {
     restoreTitle: "استعادة النسخة {n}؟",
     restoreBody:
       "سيرى عملاؤك هذه النسخة فورًا. المسودة التي تعدلها لا تتغير، ومظهر المتجر (الألوان والترويسة والتذييل) لا يعود معها.",
+    restoreCopyBody:
+      "تحل هذه النسخة مكان متجرك فورًا: صفحاتها كما كانت في هذا الإصدار، ومعها مظهر النسخة نفسها. والمتجر الذي تحل مكانه يُحفظ مع نسخك.",
     restoreConfirm: "استعادة",
     restoring: "جارٍ الاستعادة…",
     restored: "النسخة {n} تظهر الآن لعملائك.",
