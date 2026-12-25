@@ -4,7 +4,7 @@ import { reportsGetInsights, type ReportsBoardMoney, type ReportsInsight } from 
 import { Button, cn } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney, placeName } from "@/lib/format";
+import { formatMoney, placeName } from "@/lib/format";
 import { useReport, type ReportRange } from "@/lib/reportRange";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatRate } from "./parts";
@@ -85,7 +85,7 @@ export function Insights({ workspaceId, range, money: reading, onHide }: { works
   );
   if (!data || data.insights.length === 0) return null;
   const other = reading && reading.currency !== data.currency ? reading : null;
-  const money = (value: unknown) => formatMinorMoney(Math.round(Number(value ?? 0) / (other?.rate ?? 1)), other?.currency ?? data.currency);
+  const money = (value: unknown) => formatMoney(Math.round(Number(value ?? 0) / (other?.rate ?? 1)), other?.currency ?? data.currency);
   const rate = (value: unknown) => formatRate(value === null || value === undefined ? null : Number(value));
 
   function sentence(insight: ReportsInsight): string {

@@ -5,7 +5,7 @@ import type { Column } from "@/components/DataTable";
 import { SkeletonBar } from "@/components/DataState";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney, formatPercentValue } from "@/lib/format";
+import { formatMoney, formatPercentValue } from "@/lib/format";
 import { STORE_REPORTS_ENABLED } from "@/lib/features";
 import { useReport } from "@/lib/reportRange";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -115,7 +115,7 @@ export function useDiscountResults(workspaceId: string): DiscountResults {
     };
     // A discount with no orders in the window says nothing on a phone card.
     const phoneSkip = (discount: Discount) => !byId.has(discount.id);
-    const money = (minor: string) => <span className="whitespace-nowrap">{formatMinorMoney(minor, currency)}</span>;
+    const money = (minor: string) => <span className="whitespace-nowrap">{formatMoney(minor, currency)}</span>;
     // Four more columns in a list that was already full: a little less padding, and whole percents (the dialog keeps the decimal).
     const tight = { align: "end" as const, className: "px-2", headerClassName: "px-2", phoneSkip };
     return [
@@ -189,7 +189,7 @@ export function DiscountResultsPanel({ results, discount }: { results: DiscountR
   const windowLabel = useResultsWindowLabel(results.range);
   if (results.denied) return null;
   const row = results.byId.get(discount.id);
-  const money = (minor: string) => formatMinorMoney(minor, results.currency);
+  const money = (minor: string) => formatMoney(minor, results.currency);
   const figures: Array<[string, string]> = row
     ? [
         [t.orders, formatCount(row.orders)],

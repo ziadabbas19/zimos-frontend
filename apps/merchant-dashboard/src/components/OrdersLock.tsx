@@ -5,7 +5,7 @@ import { Button, cn } from "@store-builder/ui";
 import { LOCKED_MASK, type LockedOrdersSummary, type Order, type OrderLockReason } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMinorMoney, formatMoney } from "@/lib/format";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useToast } from "@/components/Toast";
 import { LOW_ORDERS, ordersCovered, useWorkspaceAccess } from "@/lib/workspaceAccess";
@@ -213,7 +213,7 @@ export function LockedOrdersBanner({ className, onChanged }: { className?: strin
   if (!on || !summary || summary.count === 0 || !workspaceId) return null;
   const subscription = summary.reason === "subscription";
   const main = summary.totals[0];
-  const amount = summary.totals.map((x) => formatMinorMoney(x.amount, x.currency)).join(" + ") || formatMinorMoney(0, main?.currency ?? "EGP");
+  const amount = summary.totals.map((x) => formatMoney(x.amount, x.currency)).join(" + ") || formatMoney(0, main?.currency);
   const canAct = BILLING_ROLES.includes(currentWorkspace?.role ?? "");
   // Settling confirms orders: POST /orders/locked/settle needs orders.manage, which the accountant lacks.
   const canSettle = canManageOrderFulfilment(currentWorkspace?.role) && !subscription && summary.due > 0 && summary.canPay;

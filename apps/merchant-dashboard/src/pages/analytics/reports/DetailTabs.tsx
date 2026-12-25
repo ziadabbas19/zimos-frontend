@@ -14,7 +14,7 @@ import { Section } from "@/components/Section";
 import { IconCourier, IconOrders, IconPage, IconPeople, IconPlace, IconProducts, IconTable, IconTrophy } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { providerName } from "@/lib/providers";
 import { useReport, type ReportRange } from "@/lib/reportRange";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -80,7 +80,7 @@ export function ProductsTab({ workspaceId, range, onError }: TabProps) {
     () => reportsGetProducts(apiClient, workspaceId, { ...span(range), limit: 50 }),
     [workspaceId, range.from, range.to]
   );
-  const money = (minor: number) => formatMinorMoney(minor, data?.currency ?? "EGP");
+  const money = (minor: number) => formatMoney(minor, data?.currency ?? "EGP");
   const empty = <p className="px-4 pb-4 text-sm text-ink-soft">{t.empty}</p>;
 
   const productColumns: Column<ProductRow>[] = [
@@ -273,7 +273,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
     () => reportsGetDelivery(apiClient, workspaceId, span(range)),
     [workspaceId, range.from, range.to]
   );
-  const money = (minor: number) => formatMinorMoney(minor, data?.currency ?? "EGP");
+  const money = (minor: number) => formatMoney(minor, data?.currency ?? "EGP");
   const empty = <p className="px-4 pb-4 text-sm text-ink-soft">{t.empty}</p>;
   const number = (n: number) => numberFormat({ maximumFractionDigits: 1 }).format(n);
 
@@ -438,7 +438,7 @@ export function CustomersTab({ workspaceId, range, onError }: TabProps) {
     () => reportsGetCustomers(apiClient, workspaceId, span(range)),
     [workspaceId, range.from, range.to]
   );
-  const money = (minor: number) => formatMinorMoney(minor, data?.currency ?? "EGP");
+  const money = (minor: number) => formatMoney(minor, data?.currency ?? "EGP");
   const months = data ? Math.max(0, ...data.cohorts.map((c) => c.retention.length)) : 0;
 
   const topColumns: Column<TopRow>[] = [

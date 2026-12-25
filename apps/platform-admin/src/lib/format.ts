@@ -189,6 +189,18 @@ export function formatMinorMoneyCompact(
   return formatMoneyCompact(minor / 10 ** minorUnitDigits(currency), currency);
 }
 
+/**
+ * What a store sold or spent → a formatted amount. Unlike what stores pay us
+ * (above), a store's amounts are hundredths whatever its currency.
+ */
+export function formatStoreMoney(minor: number, currency: string): string {
+  return formatMoney(minor / 100, currency);
+}
+
+export function formatStoreMoneyCompact(minor: number, currency: string): string {
+  return formatMoneyCompact(minor / 100, currency);
+}
+
 /** A 0..1 fraction → "94.2%". Distinct from `formatPercent`, which takes 0..100. */
 export function formatRate(fraction: number, digits = 1): string {
   return formatPercent(fraction * 100, digits);

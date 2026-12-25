@@ -10,7 +10,7 @@ import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { isPermissionError } from "@/lib/errors";
-import { formatDateTime, formatMinorMoney } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -182,8 +182,8 @@ function Summary({ report }: { report: CouponReport }) {
   const currency = report.uses[0]?.currency ?? "EGP";
   const figures = [
     { key: "uses", label: t.uses, value: formatCount(report.summary.uses) },
-    { key: "discountGiven", label: t.discountGiven, value: formatMinorMoney(report.summary.discountGiven, currency) },
-    { key: "revenue", label: t.revenue, value: formatMinorMoney(report.summary.revenue, currency) },
+    { key: "discountGiven", label: t.discountGiven, value: formatMoney(report.summary.discountGiven, currency) },
+    { key: "revenue", label: t.revenue, value: formatMoney(report.summary.revenue, currency) },
     { key: "customers", label: t.customers, value: formatCount(report.summary.customers) },
     { key: "cancelled", label: t.cancelled, value: formatCount(report.summary.cancelled) },
   ];
@@ -261,10 +261,10 @@ function UsesTable({ uses }: { uses: Use[] }) {
                 <bdi dir="ltr">{use.customerPhone || "—"}</bdi>
               </td>
               <td data-label={t.discount} className="px-3 py-2 text-end whitespace-nowrap text-ink tabular-nums">
-                <bdi>{formatMinorMoney(use.discountAmount, use.currency)}</bdi>
+                <bdi>{formatMoney(use.discountAmount, use.currency)}</bdi>
               </td>
               <td data-label={t.total} className="px-3 py-2 text-end whitespace-nowrap text-ink tabular-nums">
-                <bdi>{formatMinorMoney(use.orderTotal, use.currency)}</bdi>
+                <bdi>{formatMoney(use.orderTotal, use.currency)}</bdi>
               </td>
               <td data-label={t.state} className="px-3 py-2">
                 <StateBadge use={use} />
@@ -298,7 +298,7 @@ function UsesList({ uses }: { uses: Use[] }) {
             <span>{formatDateTime(use.usedAt)}</span>
             <span className="tabular-nums">
               <bdi>
-                {t.discount} {formatMinorMoney(use.discountAmount, use.currency)} · {t.total} {formatMinorMoney(use.orderTotal, use.currency)}
+                {t.discount} {formatMoney(use.discountAmount, use.currency)} · {t.total} {formatMoney(use.orderTotal, use.currency)}
               </bdi>
             </span>
           </div>

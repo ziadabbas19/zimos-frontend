@@ -4,6 +4,8 @@ import {
   formatMinorMoney,
   formatMinorMoneyCompact,
   formatMinorMoneyExact,
+  formatStoreMoney,
+  formatStoreMoneyCompact,
   minorUnitDigits,
   toMajorAmount,
   toMinorAmount,
@@ -49,5 +51,13 @@ describe("what a person types → minor units", () => {
     assert.equal(toMinorAmount(0.1 + 0.2, "USD"), 30);
     assert.equal(toMinorAmount(19.999, "USD"), 2000);
     assert.equal(toMinorAmount(799, "JPY"), 799);
+  });
+});
+
+describe("what stores sell", () => {
+  it("is in hundredths, whatever the store's currency", () => {
+    assert.equal(formatStoreMoney(79900, "EGP"), "EGP\u00a0799");
+    assert.equal(formatStoreMoney(450000, "JPY"), "¥4,500");
+    assert.equal(formatStoreMoneyCompact(12_345_600, "EGP"), "EGP\u00a0123.5K");
   });
 });

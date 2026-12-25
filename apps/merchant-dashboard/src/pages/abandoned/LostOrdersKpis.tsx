@@ -4,7 +4,7 @@ import type { LostOrderStats } from "@store-builder/api-client";
 import { IconCoins, IconLostOrders, IconTrendDown } from "@/components/icons";
 import { KpiCard } from "@/components/KpiCard";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
 
 const STRINGS = {
@@ -88,7 +88,7 @@ export function LostOrdersKpis({ stats, loading }: { stats: LostOrderStats | nul
       <Slot stat="recovered" width="w-48">
         <KpiCard
           label={t.recovered}
-          value={stats ? formatMinorMoney(stats.recoveredAmount, stats.currency) : ""}
+          value={stats ? formatMoney(stats.recoveredAmount, stats.currency) : ""}
           hint={stats ? (stats.recovered === 0 ? t.back_zero : pluralOf(t, "back", stats.recovered)) : t.back_zero}
           loading={busy}
           icon={<IconCoins />}

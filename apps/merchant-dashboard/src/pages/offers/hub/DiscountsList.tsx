@@ -8,7 +8,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ListRowCard } from "@/components/list";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { countOf } from "@/lib/plural";
 import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
 import type { DiscountResults } from "@/pages/discounts/DiscountResults";
@@ -241,7 +241,7 @@ export function DiscountCards({ rows, results, menuFor, onOpen }: ListProps) {
                         <bdi>
                           {fmt(t.resultsLine, {
                             orders: countOf("order", brought.orders),
-                            revenue: formatMinorMoney(brought.revenue, results.currency),
+                            revenue: formatMoney(brought.revenue, results.currency),
                           })}
                         </bdi>
                       </span>

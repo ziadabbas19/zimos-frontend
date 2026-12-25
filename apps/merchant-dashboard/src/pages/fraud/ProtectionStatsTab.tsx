@@ -8,7 +8,7 @@ import { PeriodPicker } from "@/components/date/PeriodPicker";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useOrderLabels } from "@/pages/orders/orderLabels";
@@ -102,12 +102,12 @@ export function ProtectionStatsTab() {
               icon={<IconCoins />}
               tone="green"
               label={t.saved}
-              value={data ? formatMinorMoney(data.estimatedSavedAmount, data.currency) : ""}
+              value={data ? formatMoney(data.estimatedSavedAmount, data.currency) : ""}
               hint={
                 data && Number(data.averageShippingAmount) > 0
                   ? fmt(t.savedHint, {
                       count: data.prevented + data.blockedCancelled,
-                      fee: formatMinorMoney(data.averageShippingAmount, data.currency),
+                      fee: formatMoney(data.averageShippingAmount, data.currency),
                     })
                   : t.savedNoFee
               }

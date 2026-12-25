@@ -12,7 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { formatAxisDate, formatCount, formatWindow, percentToRatio } from "@/lib/analytics";
 import { daysUntil } from "@/lib/dates";
-import { formatMinorMoney, formatPercentValue } from "@/lib/format";
+import { formatMoney, formatPercentValue } from "@/lib/format";
 import { formatCompactMoney } from "@/lib/reportRange";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { metricOf, parseNumbers, useDeviceChoice, withNumber, type HomeMetric } from "./homeMetrics";
@@ -31,7 +31,7 @@ const changeOf = (value: number | null, previous: number | null) =>
 const formatOf =
   (kind: HomeMetric["kind"], currency: string) =>
   (value: number | null): string =>
-    kind === "money" ? (value === null ? "—" : formatMinorMoney(value, currency)) : kind === "rate" ? formatPercentValue(percentToRatio(value)) : formatCount(value);
+    kind === "money" ? (value === null ? "—" : formatMoney(value, currency)) : kind === "rate" ? formatPercentValue(percentToRatio(value)) : formatCount(value);
 
 /**
  * What Home is read for: four numbers of the member's own choosing, and under

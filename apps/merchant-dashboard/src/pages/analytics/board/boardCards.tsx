@@ -4,7 +4,7 @@ import { BoardCard, BoardEmpty, Change, CohortTable, PeakCard, RankBars, StatCar
 import { DataTable } from "@/components/DataTable";
 import { ViewLink } from "@/components/ViewLink";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { OrdersHeatmap, SplitBar, changePercent, formatRate } from "../reports/parts";
 import { changeOf, exploreLink, formatMetric, formatMetricAxis, isInverted, numberOf, seriesPoints, type BoardMetric } from "./boardMetrics";
@@ -198,7 +198,7 @@ function Breakdown({ sales, link }: Pick<BoardCardProps, "sales" | "link">) {
               <dd className="flex shrink-0 items-center gap-2 text-ink tabular-nums">
                 <bdi className={strong ? "font-semibold" : undefined}>
                   {less ? "−" : ""}
-                  {formatMinorMoney(value, sales.currency)}
+                  {formatMoney(value, sales.currency)}
                 </bdi>
                 {change !== undefined && <Change percent={change} inverted={isInverted(key)} className="min-w-14 justify-end text-end" />}
               </dd>
@@ -223,7 +223,7 @@ export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, li
   const { locale } = useLocale();
   const title = textIn(def.title, locale);
   const to = def.to && link(def.to);
-  const money = (value: number | null) => formatMinorMoney(value ?? 0, sales.currency);
+  const money = (value: number | null) => formatMoney(value ?? 0, sales.currency);
   const frame = (children: ReactNode) => (
     <BoardCard title={title} to={to}>
       {children}

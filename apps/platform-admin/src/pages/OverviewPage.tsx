@@ -37,6 +37,8 @@ import {
   formatNumber,
   formatRate,
   formatRelative,
+  formatStoreMoney,
+  formatStoreMoneyCompact,
 } from "@/lib/format";
 
 const STRINGS = {
@@ -170,17 +172,17 @@ function kpiValue(kpi: OverviewKpi, format: (value: number) => string) {
  * denominate and zero is the same figure in every one — so it renders as a
  * plain number rather than asserting a currency that was never measured.
  */
-function moneyValue(kpi: OverviewMoneyKpi) {
+function moneyValue(kpi: OverviewMoneyKpi, format: (minor: number, currency: string) => string = formatMinorMoneyCompact) {
   if (kpi.value === null) return <Unavailable />;
   if (kpi.currency === null) return formatNumber(kpi.value);
-  return formatMinorMoneyCompact(kpi.value, kpi.currency);
+  return format(kpi.value, kpi.currency);
 }
 
-function moneyHint(kpi: OverviewMoneyKpi, whenKnown: string): string {
+function moneyHint(kpi: OverviewMoneyKpi, whenKnown: string, format: (minor: number, currency: string) => string = formatMinorMoney): string {
   if (kpi.unavailable) return kpi.unavailable;
   if (kpi.value === null || kpi.currency === null) return whenKnown;
   // The tile shows a compact figure; the hint carries the exact one.
-  return `${formatMinorMoney(kpi.value, kpi.currency)} · ${whenKnown}`;
+  return `${format(kpi.value, kpi.currency)} · ${whenKnown}`;
 }
 
 /**
@@ -318,9 +320,9 @@ function OverviewBody({ data }: { data: OverviewReport }) {
         />
         <KpiCard
           label={t.gmv}
-          value={moneyValue(kpis.gmv30d)}
+          value={moneyValue(kpis.gmv30d, formatStoreMoneyCompact)}
           icon={<Wallet />}
-          hint={moneyHint(kpis.gmv30d, t.gmvHint)}
+          hint={moneyHint(kpis.gmv30d, t.gmvHint, formatStoreMoney)}
         />
         <KpiCard
           label={t.ordersToday}

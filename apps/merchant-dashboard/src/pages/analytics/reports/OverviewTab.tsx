@@ -8,7 +8,7 @@ import { Section } from "@/components/Section";
 import { IconAnnounce, IconClock, IconCustomers, IconDevices, IconFilter, IconLineChart, IconLostOrders, IconReceipt, IconWallet } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { formatBucket, formatCompactMoney, useReport, type ReportRange } from "@/lib/reportRange";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { changePercent, FunnelChart, formatRate, KpiGrid, OrdersHeatmap, SplitBar, type KpiCell } from "./parts";
@@ -163,7 +163,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
 
   const view = useMemo(() => {
     if (!data) return null;
-    const money = (minor: number | null) => formatMinorMoney(minor ?? 0, data.currency);
+    const money = (minor: number | null) => formatMoney(minor ?? 0, data.currency);
     const display = (key: ChartMetric, value: number | null) =>
       MONEY_METRICS.has(key) ? money(value) : key === "conversionRate" ? formatRate(value) : formatCount(value);
     const numbers = (rows: ReportsSeriesPoint[] | null, key: ChartMetric) =>

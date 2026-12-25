@@ -9,7 +9,7 @@ import { ReportTable, type ReportColumn } from "@/components/report";
 import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { formatCount, formatWindow } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
-import { formatDate, formatMinorMoney, placeName } from "@/lib/format";
+import { formatDate, formatMoney, placeName } from "@/lib/format";
 import { providerName } from "@/lib/providers";
 import { formatBucket, formatCompactMoney, useReport, useReportRange, type ReportRange } from "@/lib/reportRange";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -68,7 +68,7 @@ function useCellText(report: ReportsBoardList | null) {
     if (value === null || value === undefined || value === "") return NUMBERS.has(type) ? "—" : words.none;
     switch (type) {
       case "money":
-        return formatMinorMoney(Number(value), report?.currency ?? "EGP");
+        return formatMoney(Number(value), report?.currency ?? "EGP");
       case "rate":
         return formatRate(Number(value));
       case "count":

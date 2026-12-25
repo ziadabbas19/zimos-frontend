@@ -13,7 +13,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { formatMinorMoney, formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
+import { formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
@@ -119,7 +119,7 @@ export function LoyaltyProgramPage() {
   }, [savedKey]);
 
   const currency = data?.currency ?? "EGP";
-  const unit = formatMinorMoney(100, currency);
+  const unit = formatMoney(100, currency);
   const dirty = Boolean(draft && saved && !sameDraft(draft, saved));
   // Leaving the page with a change not saved asks first.
   useReportDirty(dirty);
@@ -261,7 +261,7 @@ export function LoyaltyProgramPage() {
                   liveEarn && liveValue && examplePoints > 0 ? (
                     <ProgrammeExample>
                       {fmt(t.summaryLine, {
-                        spend: formatMinorMoney(100000, currency),
+                        spend: formatMoney(100000, currency),
                         points: pluralOf(t, "points", examplePoints),
                         worth: formatMoney(examplePoints * liveValue, currency),
                       })}

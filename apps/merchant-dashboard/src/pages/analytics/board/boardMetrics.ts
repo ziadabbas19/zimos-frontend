@@ -1,7 +1,7 @@
 import type { ReportsBoardDimension, ReportsSeriesPoint, ReportsUnit } from "@store-builder/api-client";
 import type { ComparePoint } from "@/components/charts";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { formatBucket, formatCompactMoney } from "@/lib/reportRange";
 import { changePercent, formatRate } from "../reports/parts";
 import { dateFormat } from "@/lib/dates";
@@ -30,7 +30,7 @@ export const isInverted = (metric: string) => metric === "returnRate" || metric 
 export function formatMetric(metric: string, value: number | null | undefined, currency: string): string {
   if (isRate(metric)) return formatRate(value);
   if (value === null || value === undefined) return "—";
-  return MONEY.has(metric) ? formatMinorMoney(value, currency) : formatCount(value);
+  return MONEY.has(metric) ? formatMoney(value, currency) : formatCount(value);
 }
 
 export function formatMetricAxis(metric: string, value: number): string {
