@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import { FontPicker, loadSampleFont, sampleStack } from "@store-builder/ui/font-picker";
-import { readStoreFonts, storeFontsValue, storeLevel, type ResolvedFontPair, type StoreFonts } from "@store-builder/ui/fonts";
+import { FONT_ROLES, readStoreFonts, storeFontsValue, storeLevel, type ResolvedFontPair, type StoreFonts } from "@store-builder/ui/fonts";
 import { ApiError } from "@store-builder/api-client";
+import { AccordionSection } from "@/components/Accordion";
+import { IconPackage, IconPanelBottom, IconPanelTop } from "@/components/icons";
 import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useFontCatalog } from "@/lib/fontCatalog";
@@ -14,14 +16,14 @@ import { useToast } from "@/components/Toast";
 import { FontPairField } from "@/components/fonts/FontPairField";
 
 /**
- * Store settings → Fonts: the store's Arabic and English faces, and the faces
- * of its header and its products, each from the store font catalog
+ * Store settings → Fonts: the store's Arabic and English faces, and, folded
+ * under them, the faces of its header, its footer and its products for the few
+ * stores that want one part different, each from the store font catalog
  * (GET /fonts). Saved to `themeSettings.fonts` (@store-builder/ui/fonts);
  * "store default" everywhere means the store keeps the look it had.
  *
- * The sample under the pickers is drawn in the picked faces the way the
- * store draws them — English letters in the English pick, Arabic letters in
- * the Arabic pick — and only this sample: the dashboard's own type never
+ * Under each picker is its own sample, drawn in the picked faces the way the
+ * store draws them, and only the samples: the dashboard's own type never
  * changes. Sections, elements and single products can have their own fonts
  * too (the website editor and the product page).
  */
@@ -30,24 +32,27 @@ const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager",
 
 const STRINGS = {
   en: {
-    title: "Store fonts",
+    title: "The whole store",
     description: "One font for Arabic text and one for English. A mixed line uses each for its own words.",
     primaryAr: "Arabic font",
     primaryEn: "English font",
-    primaryHint: "Store default keeps your theme's own fonts.",
-    sample: "How your store reads",
-    sampleHeading: "New collection — تشكيلة جديدة",
+    hint: "Store default keeps your theme's own fonts.",
+    hintTemplate: "Store default keeps your template's own fonts.",
+    sampleHeadingAr: "تشكيلة جديدة",
+    sampleHeadingEn: "New collection",
     sampleAr: "اطلب الآن والدفع عند الاستلام. شحن سريع لكل المحافظات خلال 2–4 أيام.",
     sampleEn: "Order now and pay on delivery. Fast shipping to every city in 2–4 days.",
-    sampleDefault: "Store default",
+    sampleOfAr: "Arabic sample",
+    sampleOfEn: "English sample",
+    parts: "A different font for one part",
+    partsHint: "Optional. Most stores read better with the same fonts everywhere.",
+    asStore: "Same as the whole store",
     header: "Header",
-    headerHint: "The store name, the menu and the announcement bar. Store default uses the fonts above.",
+    headerHint: "The store name, the menu and the announcement bar.",
     footer: "Footer",
-    footerHint: "Everything in the footer. Store default uses the fonts above.",
+    footerHint: "Everything in the footer.",
     products: "Products",
     productsHint: "Product pages and product cards. A product can also have its own font, on its page settings.",
-    template:
-      "Your store uses an imported template: these fonts apply to its bands, header and footer too. A script left on store default keeps the template's font (Website → Store look → Template look).",
     readOnly: "Only the store owner, a workspace manager or an editor can change the store fonts.",
     save: "Save fonts",
     saving: "Saving…",
@@ -55,24 +60,27 @@ const STRINGS = {
     saved: "Store fonts saved.",
   },
   ar: {
-    title: "خطوط المتجر",
+    title: "المتجر كله",
     description: "خط للنص العربي وخط للنص الإنجليزي. السطر المختلط يستخدم كل خط لكلماته.",
     primaryAr: "الخط العربي",
     primaryEn: "الخط الإنجليزي",
-    primaryHint: "الخط الافتراضي يُبقي خطوط الثيم كما هي.",
-    sample: "شكل الكتابة في متجرك",
-    sampleHeading: "تشكيلة جديدة — New collection",
+    hint: "الخط الافتراضي يُبقي خطوط الثيم كما هي.",
+    hintTemplate: "الخط الافتراضي يُبقي خطوط القالب كما هي.",
+    sampleHeadingAr: "تشكيلة جديدة",
+    sampleHeadingEn: "New collection",
     sampleAr: "اطلب الآن والدفع عند الاستلام. شحن سريع لكل المحافظات خلال 2–4 أيام.",
     sampleEn: "Order now and pay on delivery. Fast shipping to every city in 2–4 days.",
-    sampleDefault: "خط المتجر الافتراضي",
+    sampleOfAr: "نموذج عربي",
+    sampleOfEn: "نموذج إنجليزي",
+    parts: "خط مختلف لجزء معيّن",
+    partsHint: "اختياري. معظم المتاجر تُقرأ أسهل بنفس الخطوط في كل مكان.",
+    asStore: "مثل المتجر كله",
     header: "رأس الصفحة",
-    headerHint: "اسم المتجر والقائمة وشريط الإعلان. الافتراضي يستخدم الخطين بالأعلى.",
+    headerHint: "اسم المتجر والقائمة وشريط الإعلان.",
     footer: "تذييل الصفحة",
-    footerHint: "كل ما في تذييل الصفحة. الافتراضي يستخدم الخطين بالأعلى.",
+    footerHint: "كل ما في تذييل الصفحة.",
     products: "المنتجات",
     productsHint: "صفحات المنتجات وبطاقاتها. ويمكن لكل منتج أن يكون له خط خاص من إعدادات صفحته.",
-    template:
-      "متجرك يستخدم قالبًا مستوردًا: تُطبَّق هذه الخطوط على أقسام القالب ورأسه وتذييله أيضًا. اللغة التي تتركها على الافتراضي تحتفظ بخط القالب (الموقع ← شكل المتجر ← شكل القالب).",
     readOnly: "يمكن لمالك المتجر أو مدير مساحة العمل أو المحرر فقط تغيير خطوط المتجر.",
     save: "حفظ الخطوط",
     saving: "جارٍ الحفظ…",
@@ -80,6 +88,14 @@ const STRINGS = {
     saved: "تم حفظ خطوط المتجر.",
   },
 } satisfies Messages;
+
+/** The parts of the store that can wear fonts of their own. */
+const PARTS = [
+  { key: "header", icon: IconPanelTop, tone: "blue" },
+  { key: "footer", icon: IconPanelBottom, tone: "blue" },
+  { key: "products", icon: IconPackage, tone: "blue" },
+] as const;
+type Part = (typeof PARTS)[number]["key"];
 
 const same = (a: StoreFonts, b: StoreFonts) => JSON.stringify(storeFontsValue(a)) === JSON.stringify(storeFontsValue(b));
 
@@ -115,7 +131,7 @@ export function FontsSection() {
     }
   }, [draft.primary.ar, draft.primary.en, byId]);
 
-  const setPair = (key: "header" | "footer" | "products", pair: ResolvedFontPair | null) => setDraft((d) => ({ ...d, [key]: pair ?? { ar: null, en: null } }));
+  const setPair = (key: Part, pair: ResolvedFontPair | null) => setDraft((d) => ({ ...d, [key]: pair ?? { ar: null, en: null } }));
 
   async function save() {
     setSaving(true);
@@ -145,117 +161,92 @@ export function FontsSection() {
 
   const stack = sampleStack(draft.primary);
   const above = [storeLevel(draft)];
+  const locked = !editable || saving;
+
+  /** The closed row of a part: the fonts it has of its own, or that it follows the store. */
+  function partSummary(key: Part): ReactNode {
+    const own = [draft[key].ar, draft[key].en].filter((id): id is string => id !== null).map((id) => byId.get(id)?.family ?? id);
+    return own.length > 0 ? <bdi>{[...new Set(own)].join(" · ")}</bdi> : t.asStore;
+  }
 
   return (
-    <section className="rounded-[var(--radius-card)] border border-line p-5" data-slot="store-fonts">
-      <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
-        <HelpMark>{t.description}</HelpMark>
+    <div className="space-y-5" data-slot="store-fonts">
+      {!editable && <Alert>{t.readOnly}</Alert>}
+
+      <section className="rounded-[var(--radius-card)] border border-line p-5">
+        <div className="flex items-center gap-1.5">
+          <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+          <HelpMark>{t.description}</HelpMark>
+        </div>
+        <p className="mt-1 text-sm text-ink-soft">{wearsTemplate ? t.hintTemplate : t.hint}</p>
+
+        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+          {FONT_ROLES.map((role) => {
+            const arabic = role === "ar";
+            return (
+              <div key={role} className="flex min-w-0 flex-col gap-3">
+                <FontPicker
+                  fonts={fonts}
+                  role={role}
+                  value={draft.primary[role]}
+                  onChange={(id) => setDraft((d) => ({ ...d, primary: { ...d.primary, [role]: id } }))}
+                  locale={locale}
+                  label={arabic ? t.primaryAr : t.primaryEn}
+                  disabled={locked}
+                />
+                <figure
+                  className="flex-1 rounded-[0.75rem] bg-paper-sunken p-4"
+                  aria-label={arabic ? t.sampleOfAr : t.sampleOfEn}
+                  dir={arabic ? "rtl" : "ltr"}
+                  lang={role}
+                  style={{ fontFamily: stack }}
+                  data-slot="font-sample"
+                >
+                  <p className="text-xl font-bold text-ink">{arabic ? t.sampleHeadingAr : t.sampleHeadingEn}</p>
+                  <p className="mt-1 text-base leading-7 text-ink">{arabic ? t.sampleAr : t.sampleEn}</p>
+                </figure>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <div>
+        <h2 className="font-display text-base font-semibold text-ink">{t.parts}</h2>
+        <p className="mt-1 text-sm text-ink-soft">{t.partsHint}</p>
+        <div className="mt-3 flex flex-col gap-2">
+          {PARTS.map(({ key, icon, tone }) => (
+            <AccordionSection key={key} title={t[key]} summary={partSummary(key)} icon={icon} tone={tone}>
+              <FontPairField
+                value={draft[key]}
+                onChange={(pair) => setPair(key, pair)}
+                locale={locale}
+                hint={t[`${key}Hint`]}
+                level={key}
+                inherits={above}
+                template={wearsTemplate}
+                sideBySide
+                disabled={locked}
+              />
+            </AccordionSection>
+          ))}
+        </div>
       </div>
 
-      <div className="mt-4 space-y-6">
-        {!editable && <Alert>{t.readOnly}</Alert>}
-        {wearsTemplate && <Alert>{t.template}</Alert>}
+      {error && <Alert variant="danger">{error}</Alert>}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FontPicker
-            fonts={fonts}
-            role="ar"
-            value={draft.primary.ar}
-            onChange={(id) => setDraft((d) => ({ ...d, primary: { ...d.primary, ar: id } }))}
-            locale={locale}
-            label={t.primaryAr}
-            hint={t.primaryHint}
-            disabled={!editable || saving}
-          />
-          <FontPicker
-            fonts={fonts}
-            role="en"
-            value={draft.primary.en}
-            onChange={(id) => setDraft((d) => ({ ...d, primary: { ...d.primary, en: id } }))}
-            locale={locale}
-            label={t.primaryEn}
-            hint={t.primaryHint}
-            disabled={!editable || saving}
-          />
-        </div>
-
-        <figure className="rounded-[0.75rem] bg-paper-sunken p-4" aria-label={t.sample}>
-          <figcaption className="mb-2 text-xs font-medium text-ink-soft">
-            {t.sample}
-            {!draft.primary.ar && !draft.primary.en && ` · ${t.sampleDefault}`}
-          </figcaption>
-          <div style={{ fontFamily: stack }} data-slot="font-sample">
-            <p className="text-xl font-bold text-ink" dir="auto">
-              {t.sampleHeading}
-            </p>
-            <p className="mt-2 text-base leading-7 text-ink" dir="rtl" lang="ar">
-              {t.sampleAr}
-            </p>
-            <p className="mt-1 text-base leading-7 text-ink" dir="ltr" lang="en">
-              {t.sampleEn}
-            </p>
-          </div>
-        </figure>
-
-        <div className="grid gap-6 @2xl:grid-cols-2 @4xl:grid-cols-3">
-          <fieldset className="space-y-2" disabled={!editable || saving}>
-            <legend className="text-sm font-semibold text-ink">{t.header}</legend>
-            <FontPairField
-              value={draft.header}
-              onChange={(pair) => setPair("header", pair)}
-              locale={locale}
-              hint={t.headerHint}
-              level="header"
-              inherits={above}
-              template={wearsTemplate}
-              disabled={!editable || saving}
-            />
-          </fieldset>
-          <fieldset className="space-y-2" disabled={!editable || saving}>
-            <legend className="text-sm font-semibold text-ink">{t.footer}</legend>
-            <FontPairField
-              value={draft.footer}
-              onChange={(pair) => setPair("footer", pair)}
-              locale={locale}
-              hint={t.footerHint}
-              level="footer"
-              inherits={above}
-              template={wearsTemplate}
-              disabled={!editable || saving}
-            />
-          </fieldset>
-          <fieldset className="space-y-2" disabled={!editable || saving}>
-            <legend className="text-sm font-semibold text-ink">{t.products}</legend>
-            <FontPairField
-              value={draft.products}
-              onChange={(pair) => setPair("products", pair)}
-              locale={locale}
-              hint={t.productsHint}
-              level="products"
-              inherits={above}
-              template={wearsTemplate}
-              disabled={!editable || saving}
-            />
-          </fieldset>
-        </div>
-
-        {error && <Alert variant="danger">{error}</Alert>}
-
-        {editable && (
-          <div className="flex flex-wrap justify-end gap-2">
-            {dirty && (
-              <Button variant="outline" className="min-h-11" disabled={saving} onClick={() => setDraft(saved)}>
-                {t.reset}
-              </Button>
-            )}
-            <Button className="min-h-11" disabled={saving || !dirty} onClick={() => void save()}>
-              {saving ? t.saving : t.save}
+      {editable && (
+        <div className="flex flex-wrap justify-end gap-2">
+          {dirty && (
+            <Button variant="outline" className="min-h-11" disabled={saving} onClick={() => setDraft(saved)}>
+              {t.reset}
             </Button>
-          </div>
-        )}
-      </div>
-    </section>
+          )}
+          <Button className="min-h-11" disabled={saving || !dirty} onClick={() => void save()}>
+            {saving ? t.saving : t.save}
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
-
