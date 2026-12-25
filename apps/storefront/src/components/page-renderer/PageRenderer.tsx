@@ -66,7 +66,7 @@ import { applyBindings, loadBindingData, pageProductId, type BindingData } from 
 import { RepeaterElement } from "./repeater";
 import { HtmlBlockElement } from "./HtmlBlock";
 import { MasonryGridElement, ProductActionElement, productAction } from "./builderMore";
-import { StoryGalleryElement } from "./StoryGallery";
+import { StoryGalleryElement } from "./lazy";
 import { StoreFontFaces } from "@/components/fonts/StoreFontFaces";
 import { fontStyle, xsFontRules } from "@/lib/storeFonts";
 import { pageFontPairs, ownFont, type FontLevels } from "./fonts";

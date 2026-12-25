@@ -1,14 +1,14 @@
 import { vi } from "vitest";
 
 /**
- * The imported templates' interactive parts are split into chunks with
+ * The imported templates' and the builder's interactive parts are split into chunks with
  * next/dynamic (components/page-renderer/lazy.tsx). Next's own server render
  * draws them in full; react-dom/server's renderToStaticMarkup, which these
  * tests render with, cannot wait for a chunk and draws nothing in their place.
  * So the tests get the parts themselves — the markup a shopper's page has.
  */
 vi.mock("@/components/page-renderer/lazy", async () => {
-  const [slider, grid, quotes, countdown, newsletter, contact, stack, journey, reels] = await Promise.all([
+  const [slider, grid, quotes, countdown, newsletter, contact, stack, journey, reels, order, reviews, story, slideshow, form] = await Promise.all([
     import("@/components/page-renderer/xs/XsSlider"),
     import("@/components/page-renderer/xs/XsProductGrid"),
     import("@/components/page-renderer/xs/XsQuotes"),
@@ -18,6 +18,11 @@ vi.mock("@/components/page-renderer/lazy", async () => {
     import("@/components/page-renderer/xs/XsStack"),
     import("@/components/page-renderer/xs/XsJourney"),
     import("@/components/page-renderer/xs/XsReels"),
+    import("@/components/product/ProductLanding"),
+    import("@/components/product/ProductReviews"),
+    import("@/components/page-renderer/StoryGallery"),
+    import("@/components/page-renderer/GallerySlideshow"),
+    import("@/components/page-renderer/PageForm"),
   ]);
   return {
     XsSlider: slider.XsSlider,
@@ -29,6 +34,11 @@ vi.mock("@/components/page-renderer/lazy", async () => {
     XsStack: stack.XsStack,
     XsJourney: journey.XsJourney,
     XsReels: reels.XsReels,
+    ProductLanding: order.ProductLanding,
+    ProductReviews: reviews.ProductReviews,
+    StoryGalleryElement: story.StoryGalleryElement,
+    GallerySlideshow: slideshow.GallerySlideshow,
+    PageForm: form.PageForm,
   };
 });
 
