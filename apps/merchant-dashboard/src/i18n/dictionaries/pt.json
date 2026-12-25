@@ -8840,7 +8840,6 @@
   "Profile": "Perfil",
   "Your name, username, email and phone": "Seu nome, nome de usuário, e-mail e telefone",
   "Language and look": "Idioma e aparência",
-  "Arabic or English, light or dark, glass": "Árabe ou inglês, claro ou escuro, vidro",
   "What you are told about, and where": "Sobre o que você é avisado e onde",
   "Two-step sign-in, password and signed-in devices": "Login em duas etapas, senha e dispositivos conectados",
   "Password and signed-in devices": "Senha e dispositivos conectados",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "Salvar uma cópia desta",
   "“{name}” is saved.": "«{name}» foi salva.",
   "“{name}” is live. The store it replaced is with your copies.": "«{name}» está no ar. A loja que ela substituiu está com suas cópias.",
-  "Webhook": "Webhook"
+  "Webhook": "Webhook",
+  "Language, light or dark, glass": "Idioma, claro ou escuro, vidro",
+  "Place order": "Fazer pedido",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Sua loja atingiu o número máximo de blocos HTML, e uma cópia precisa dos próprios. Remova os que você não usa mais."
 }

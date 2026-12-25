@@ -8840,7 +8840,6 @@
   "Profile": "个人资料",
   "Your name, username, email and phone": "您的姓名、用户名、邮箱和电话",
   "Language and look": "语言和外观",
-  "Arabic or English, light or dark, glass": "阿拉伯文或英文、浅色或深色、玻璃效果",
   "What you are told about, and where": "通知您的内容和渠道",
   "Two-step sign-in, password and signed-in devices": "两步验证登录、密码和已登录设备",
   "Password and signed-in devices": "密码和已登录设备",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "保存它的副本",
   "“{name}” is saved.": "“{name}”已保存。",
   "“{name}” is live. The store it replaced is with your copies.": "“{name}”已上线。被替换的店铺在您的副本中。",
-  "Webhook": "Webhook"
+  "Webhook": "Webhook",
+  "Language, light or dark, glass": "语言、浅色或深色、玻璃效果",
+  "Place order": "提交订单",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "你的店铺的 HTML 区块已达到上限，而副本需要自己的区块。请删除不再需要的区块。"
 }

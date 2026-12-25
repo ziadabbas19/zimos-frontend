@@ -8840,7 +8840,6 @@
   "Profile": "Hồ sơ",
   "Your name, username, email and phone": "Tên, tên người dùng, email và điện thoại của bạn",
   "Language and look": "Ngôn ngữ và giao diện",
-  "Arabic or English, light or dark, glass": "Tiếng Ả Rập hoặc tiếng Anh, sáng hoặc tối, kính mờ",
   "What you are told about, and where": "Những gì bạn được thông báo, và ở đâu",
   "Two-step sign-in, password and signed-in devices": "Đăng nhập hai bước, mật khẩu và các thiết bị đã đăng nhập",
   "Password and signed-in devices": "Mật khẩu và các thiết bị đã đăng nhập",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "Lưu bản sao của nó",
   "“{name}” is saved.": "Đã lưu “{name}”.",
   "“{name}” is live. The store it replaced is with your copies.": "“{name}” đã lên cửa hàng. Cửa hàng bị thay thế nằm cùng các bản sao của bạn.",
-  "Webhook": "Webhook"
+  "Webhook": "Webhook",
+  "Language, light or dark, glass": "Ngôn ngữ, sáng hoặc tối, hiệu ứng kính",
+  "Place order": "Đặt hàng",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Cửa hàng đã đạt số khối HTML tối đa, và bản sao cần khối riêng. Hãy xóa những khối không còn dùng."
 }

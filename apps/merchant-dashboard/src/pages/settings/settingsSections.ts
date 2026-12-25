@@ -45,7 +45,7 @@ export const SETTINGS_SECTION_STRINGS = {
     s_profile: "Profile and security",
     d_profile: "Your name, email and phone, your password and signed-in devices",
     s_appearance: "Language and look",
-    d_appearance: "Arabic or English, light or dark, glass",
+    d_appearance: "Language, light or dark, glass",
     s_notifications: "Notifications",
     d_notifications: "What you are told about, and where",
     s_developers: "API keys and webhooks",
@@ -74,7 +74,7 @@ export const SETTINGS_SECTION_STRINGS = {
     s_profile: "الحساب والأمان",
     d_profile: "اسمك وبريدك وهاتفك، وكلمة المرور والأجهزة المسجَّل دخولها",
     s_appearance: "اللغة والشكل",
-    d_appearance: "عربي أو إنجليزي، فاتح أو داكن، الزجاج",
+    d_appearance: "اللغة، فاتح أو داكن، الزجاج",
     s_notifications: "الإشعارات",
     d_notifications: "ما الذي يصلك، وأين",
     // "(webhooks)" cut the row short in the menu; the search still finds the word (words below).

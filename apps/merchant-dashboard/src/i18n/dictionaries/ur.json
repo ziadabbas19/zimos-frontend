@@ -8840,7 +8840,6 @@
   "Profile": "پروفائل",
   "Your name, username, email and phone": "آپ کا نام، صارف نام، ای میل اور فون",
   "Language and look": "زبان اور انداز",
-  "Arabic or English, light or dark, glass": "عربی یا انگریزی، ہلکا یا گہرا، گلاس",
   "What you are told about, and where": "آپ کو کس بارے میں اور کہاں بتایا جائے",
   "Two-step sign-in, password and signed-in devices": "دو مرحلوں والا سائن ان، پاس ورڈ اور سائن ان ڈیوائسز",
   "Password and signed-in devices": "پاس ورڈ اور سائن ان ڈیوائسز",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "اس کی کاپی محفوظ کریں",
   "“{name}” is saved.": "“{name}” محفوظ ہو گئی۔",
   "“{name}” is live. The store it replaced is with your copies.": "“{name}” لائیو ہے۔ جو اسٹور اس سے بدلا وہ آپ کی کاپیوں میں ہے۔",
-  "Webhook": "ویب ہک"
+  "Webhook": "ویب ہک",
+  "Language, light or dark, glass": "زبان، روشن یا گہرا، شیشہ",
+  "Place order": "آرڈر دیں",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "آپ کا اسٹور HTML بلاکس کی زیادہ سے زیادہ تعداد تک پہنچ چکا ہے، اور کاپی کو اپنے بلاکس چاہییں۔ جن کی اب ضرورت نہیں انہیں ہٹا دیں۔"
 }

@@ -8840,7 +8840,6 @@
   "Profile": "프로필",
   "Your name, username, email and phone": "이름, 사용자 이름, 이메일, 전화번호",
   "Language and look": "언어 및 화면",
-  "Arabic or English, light or dark, glass": "아랍어 또는 영어, 라이트 또는 다크, 글라스",
   "What you are told about, and where": "알림을 받는 내용과 위치",
   "Two-step sign-in, password and signed-in devices": "2단계 로그인, 비밀번호, 로그인된 기기",
   "Password and signed-in devices": "비밀번호와 로그인된 기기",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "이 사본 저장",
   "“{name}” is saved.": "“{name}”을(를) 저장했어요.",
   "“{name}” is live. The store it replaced is with your copies.": "“{name}”을(를) 공개했어요. 대체된 스토어는 사본에 있어요.",
-  "Webhook": "웹훅"
+  "Webhook": "웹훅",
+  "Language, light or dark, glass": "언어, 밝게 또는 어둡게, 유리 효과",
+  "Place order": "주문하기",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "스토어의 HTML 블록이 최대 개수에 도달했고, 사본에는 별도의 블록이 필요해요. 더 이상 필요 없는 블록을 삭제하세요."
 }
