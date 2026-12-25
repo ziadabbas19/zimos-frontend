@@ -1,5 +1,5 @@
 import { Suspense, useMemo, useState } from "react";
-import { Button, cn } from "@store-builder/ui";
+import { Button } from "@store-builder/ui";
 import {
   funnelsDelete,
   funnelsList,
