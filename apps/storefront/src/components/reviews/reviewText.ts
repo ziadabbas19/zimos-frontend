@@ -4,6 +4,8 @@
  * the store reviews page reads it on the server too. Arabic is standard; French reads English (lib/i18n pickText).
  */
 
+import { AR_REVIEWS, arCount } from "@/lib/arabicCount";
+
 const arNum = (n: number) => new Intl.NumberFormat("ar-EG").format(n);
 
 /** Where the store's reviews live, written as if the store were at the root (StoreLink adds the prefix). */
@@ -59,10 +61,10 @@ export const REVIEW_TEXT = {
     thanks: "Thanks. Your review will show once the store has checked it.",
     alreadyProduct: "You've already reviewed this product. Thank you!",
     alreadyStore: "You've already reviewed the store. Thank you!",
-    tooFast: "Too many tries. Wait a minute and try again.",
+    tooFast: "Too many attempts. Wait a minute and try again.",
     closed: "Reviews are closed right now.",
     invalid: "Something in your review isn't right. Check it and try again.",
-    tooLong: "That's a bit long. Make it shorter.",
+    tooLong: "Your review is too long. Make it shorter.",
     failed: "Your review wasn't sent. Try again.",
     badgeLabel: (average: string, n: number) => `Store rating: ${average} out of 5 from ${n === 1 ? "1 review" : `${n} reviews`}. See the reviews`,
     count: (n: number) => `(${n})`,
@@ -81,12 +83,12 @@ export const REVIEW_TEXT = {
     title: "تقييمات العملاء",
     storeTitle: "تقييمات المتجر",
     storeIntro: (store: string) => `رأي العملاء في ${store}.`,
-    basedOn: (n: number) => `من ${arNum(n)} تقييم`,
+    basedOn: (n: number) => `بناءً على ${arCount(n, AR_REVIEWS)}`,
     none: "لا توجد تقييمات بعد.",
     beFirst: "اشتريته؟ كن أول من يقيّمه.",
     storeNone: "لا توجد تقييمات للمتجر بعد.",
     storeBeFirst: "طلبت منا من قبل؟ كن أول من يقيّم المتجر.",
-    verified: "مشتري موثّق",
+    verified: "مشترٍ موثّق",
     anonymous: "عميل",
     write: "اكتب تقييمك",
     writeStore: "قيّم المتجر",
@@ -117,15 +119,15 @@ export const REVIEW_TEXT = {
     submit: "أرسل التقييم",
     sending: "جارٍ الإرسال…",
     cancel: "إلغاء",
-    thanks: "شكرًا لك، سيظهر تقييمك بعد مراجعة المتجر",
+    thanks: "شكرًا لك. سيظهر تقييمك بعد مراجعة المتجر.",
     alreadyProduct: "سبق أن قيّمت هذا المنتج. شكرًا لك!",
     alreadyStore: "سبق أن قيّمت المتجر. شكرًا لك!",
     tooFast: "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
     closed: "التقييمات مغلقة حاليًا.",
     invalid: "في التقييم خطأ. راجعه وحاول مرة أخرى.",
-    tooLong: "النص طويل. اختصره قليلًا.",
+    tooLong: "تقييمك طويل. اختصره.",
     failed: "تعذّر إرسال تقييمك. حاول مرة أخرى.",
-    badgeLabel: (average: string, n: number) => `تقييم المتجر ${average} من ٥ من ${arNum(n)} تقييم. اعرض التقييمات`,
+    badgeLabel: (average: string, n: number) => `تقييم المتجر ${average} من ٥ بناءً على ${arCount(n, AR_REVIEWS)}. اعرض التقييمات`,
     count: (n: number) => `(${arNum(n)})`,
     externalTitle: "آراء من مواقع أخرى",
     externalHint: "نقلها المتجر من صفحاته على مواقع أخرى، ولا تُحتسب ضمن النجوم.",

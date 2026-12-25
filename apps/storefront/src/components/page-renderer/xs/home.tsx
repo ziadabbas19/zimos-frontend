@@ -318,7 +318,7 @@ export function XsNewsletterElement({ props, look, workspaceId, locale, editable
           copy={
             ar
               ? { sending: "جارٍ الإرسال…", sent: str(props, "successMessage") || "تم اشتراكك. شكرًا لك.", error: "تعذّر الاشتراك. حاول مرة أخرى.", needEmail: "اكتب بريدًا إلكترونيًا صحيحًا." }
-              : { sending: "Sending…", sent: str(props, "successMessage") || "You are subscribed. Thank you.", error: "Could not subscribe. Please try again.", needEmail: "Enter a valid email address." }
+              : { sending: "Sending…", sent: str(props, "successMessage") || "You're subscribed. Thank you.", error: "We couldn't subscribe you. Try again.", needEmail: "Enter a valid email address." }
           }
         />
       </div>

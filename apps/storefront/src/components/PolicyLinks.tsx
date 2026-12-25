@@ -10,7 +10,7 @@ import { StoreLink } from "./StoreRoute";
  * commits to an order. Nothing at all for a store with no policies.
  */
 export function PolicyLinks({ className = "" }: { className?: string }) {
-  const { t, store } = useStore();
+  const { t, store, locale } = useStore();
   const keys = store?.legal ?? [];
   if (keys.length === 0) return null;
   return (
@@ -18,7 +18,7 @@ export function PolicyLinks({ className = "" }: { className?: string }) {
       {t.policies.agree}{" "}
       {keys.map((key, i) => (
         <Fragment key={key}>
-          {i > 0 && "، "}
+          {i > 0 && (locale === "ar" ? "، " : ", ")}
           <StoreLink
             href={`/policies/${key.replace(/_/g, "-")}`}
             target="_blank"

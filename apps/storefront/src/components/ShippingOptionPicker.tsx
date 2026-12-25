@@ -1,20 +1,31 @@
 "use client";
 
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
+import { AR_DAYS, arCount } from "@/lib/arabicCount";
 import type { ShippingChoice } from "@/lib/shippingChoice";
 
 const STRINGS = {
-  en: { title: "Delivery", free: "Free", days: "{min}–{max} days", day: "{n} day(s)", standard: "Standard delivery" },
-  ar: { title: "طريقة التوصيل", free: "مجانًا", days: "من {min} إلى {max} أيام", day: "{n} يوم", standard: "توصيل عادي" },
+  en: {
+    title: "Delivery",
+    free: "Free",
+    days: (min: number, max: number) => `${min}–${max} days`,
+    day: (n: number) => (n === 1 ? "1 day" : `${n} days`),
+    standard: "Standard delivery",
+  },
+  ar: {
+    title: "طريقة التوصيل",
+    free: "مجانًا",
+    days: (min: number, max: number) => `من ${new Intl.NumberFormat("ar-EG").format(min)} إلى ${arCount(max, AR_DAYS)}`,
+    day: (n: number) => arCount(n, { ...AR_DAYS, two: "يومان" }),
+    standard: "توصيل عادي",
+  },
 };
-
-const fill = (text: string, values: Record<string, number>) => text.replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? ""));
 
 /** The store's shipping options as radio cards (nothing when there is no choice). */
 export function ShippingOptionPicker({ choice, idPrefix }: { choice: ShippingChoice; idPrefix: string }) {
   const { money, intlLocale } = useStore();
+  const t = useCopy(STRINGS);
   if (choice.options.length < 2) return null;
-  const t = intlLocale.startsWith("ar") ? STRINGS.ar : STRINGS.en;
   const ar = intlLocale.startsWith("ar");
 
   return (
@@ -24,9 +35,9 @@ export function ShippingOptionPicker({ choice, idPrefix }: { choice: ShippingCho
         const name = (ar ? o.nameAr || o.nameEn : o.nameEn || o.nameAr) || (o.key === "standard" ? t.standard : o.key);
         const eta =
           o.daysMin !== null && o.daysMax !== null && o.daysMax !== o.daysMin
-            ? fill(t.days, { min: o.daysMin, max: o.daysMax })
+            ? t.days(o.daysMin, o.daysMax)
             : o.daysMax !== null || o.daysMin !== null
-              ? fill(t.day, { n: (o.daysMax ?? o.daysMin) as number })
+              ? t.day((o.daysMax ?? o.daysMin) as number)
               : null;
         const id = `${idPrefix}-ship-${o.key}`;
         return (

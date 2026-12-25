@@ -10,12 +10,12 @@ import {
   type StorefrontSocialProof,
 } from "@store-builder/api-client";
 import { createStorefrontApiClient } from "@/lib/apiClient";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy } from "@/lib/StoreContext";
 import { track } from "@/lib/track";
 import { StoreLink } from "../StoreRoute";
 import { CheckIcon } from "../Icons";
 import { btnPrimary, btnSecondary, card, container, input, label as labelClass } from "../ui";
-import { pickText } from "@/lib/i18n";
+import { AR_DAYS, AR_HOURS, AR_MINUTES, arCount } from "@/lib/arabicCount";
 import { StoreImage } from "@/components/StoreImage";
 
 /*
@@ -33,7 +33,7 @@ const TEXT = {
     ago: (minutes: number) =>
       minutes < 1 ? "just now" : minutes < 60 ? `${minutes} min ago` : minutes < 1440 ? `${Math.floor(minutes / 60)} h ago` : `${Math.floor(minutes / 1440)} d ago`,
     dismiss: "Hide",
-    nlTitle: "Be the first to know",
+    nlTitle: "Get our news and offers",
     name: "Name",
     phone: "Mobile number",
     email: "Email",
@@ -42,7 +42,7 @@ const TEXT = {
     thanks: "You're subscribed. Thank you!",
     yourCode: "Your coupon",
     phoneRequired: "Enter your mobile number.",
-    failed: "Couldn't subscribe. Try again.",
+    failed: "We couldn't subscribe you. Try again.",
     close: "Close",
     consent: "We'll message you about new products and offers. You can stop any time.",
   },
@@ -50,9 +50,17 @@ const TEXT = {
     bought: (who: string | null, city: string | null) =>
       who && city ? `${who} من ${city} اشترى` : who ? `${who} اشترى` : city ? `عميل من ${city} اشترى` : "عميل اشترى",
     ago: (minutes: number) =>
-      minutes < 1 ? "الآن" : minutes < 60 ? `منذ ${minutes} دقيقة` : minutes < 1440 ? `منذ ${Math.floor(minutes / 60)} ساعة` : `منذ ${Math.floor(minutes / 1440)} يوم`,
+      minutes < 1
+        ? "الآن"
+        : `منذ ${
+            minutes < 60
+              ? arCount(minutes, AR_MINUTES)
+              : minutes < 1440
+                ? arCount(Math.floor(minutes / 60), AR_HOURS)
+                : arCount(Math.floor(minutes / 1440), AR_DAYS)
+          }`,
     dismiss: "إخفاء",
-    nlTitle: "كن أول من يعرف",
+    nlTitle: "احصل على أخبارنا وعروضنا",
     name: "الاسم",
     phone: "رقم الهاتف",
     email: "البريد الإلكتروني",
@@ -75,8 +83,7 @@ const SHOWN_KEY = (workspaceId: string) => `zimos.social-proof.${workspaceId}`;
 
 /** "Ahmed from Mansoura bought X · 12 min ago", one real order at a time, in a corner. */
 export function SocialProofPopup({ workspaceId }: { workspaceId: string }) {
-  const { locale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT);
   const pathname = usePathname() ?? "";
   const [config, setConfig] = useState<StorefrontSocialProof | null>(null);
   const [index, setIndex] = useState<number | null>(null);
@@ -186,8 +193,7 @@ function NewsletterFields({
   idPrefix: string;
   onDone: () => void;
 }) {
-  const { locale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -313,8 +319,7 @@ function NewsletterFields({
  * footer, or a popup after a delay (once per visitor, never on checkout).
  */
 export function NewsletterSignup({ workspaceId }: { workspaceId: string }) {
-  const { locale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT);
   const pathname = usePathname() ?? "";
   const [config, setConfig] = useState<StorefrontNewsletter | null>(null);
   const [open, setOpen] = useState(false);

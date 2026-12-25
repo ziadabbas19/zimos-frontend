@@ -91,7 +91,7 @@ describe("the bar", () => {
 
   it("the server's notes, in the shopper's language", () => {
     bar({ subtotal: 150000, applied: { label: TIERS[1].label }, notes: ["discount_over_free_shipping", "unknown_note"] });
-    expect(screen.getByText("Discount applied instead of free shipping, it saves you more")).toBeTruthy();
+    expect(screen.getByText("Discount applied instead of free shipping because it saves you more")).toBeTruthy();
     expect(screen.queryByText("unknown_note")).toBeNull();
   });
 

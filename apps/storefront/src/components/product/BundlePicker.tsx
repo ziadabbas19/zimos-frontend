@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { isApiErrorCode, storefrontShippingQuoteFor, type ApiClient, type StorefrontBundle, type StorefrontBundleTier, type StorefrontProduct, type StorefrontVariant } from "@store-builder/api-client";
 import { useCart } from "@/lib/CartProvider";
 import { useCartSheet } from "@/lib/cartSheet";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { useStoreCountry } from "@/lib/storeCountry";
 import { useOfferView } from "@/lib/offerViews";
 import { variantLabel } from "@/lib/product";
@@ -12,7 +12,7 @@ import { getVisitorId } from "@/lib/visitorId";
 import { cartErrorMessage, type OrderLine } from "@/lib/placeOrder";
 import { CartGlyph, CheckIcon } from "../Icons";
 import { btnSecondary, input } from "../ui";
-import { pickText } from "@/lib/i18n";
+import { AR_PIECES, arCount } from "@/lib/arabicCount";
 
 /**
  * The quantity bundle of a product (SPEC §10.1): the shopper picks a tier
@@ -31,21 +31,21 @@ const TEXT = {
     each: (amount: string) => `${amount} each`,
     piece: (n: number) => `Piece ${n}`,
     pickEach: "Choose each piece",
-    soldOut: "sold out",
+    soldOut: "out of stock",
     addToCart: "Add to cart",
     adding: "Adding…",
     added: "Added to cart",
-    addFailed: "Couldn't add to your cart.",
+    addFailed: "Couldn't add it to your cart.",
   },
   ar: {
     choose: "اختر عرضك",
-    pieces: (n: number) => (n === 1 ? "قطعة واحدة" : n === 2 ? "قطعتان" : `${n} قطع`),
+    pieces: (n: number) => arCount(n, { ...AR_PIECES, two: "قطعتان" }),
     save: (amount: string) => `وفّر ${amount}`,
     freeShipping: "شحن مجاني",
     each: (amount: string) => `${amount} للقطعة`,
-    piece: (n: number) => `القطعة ${n}`,
+    piece: (n: number) => `القطعة ${new Intl.NumberFormat("ar-EG").format(n)}`,
     pickEach: "اختر كل قطعة",
-    soldOut: "نفد",
+    soldOut: "نفدت الكمية",
     addToCart: "أضف إلى السلة",
     adding: "جارٍ الإضافة…",
     added: "تمت الإضافة إلى السلة",
@@ -171,8 +171,8 @@ export function BundlePicker({
   product: StorefrontProduct;
   mainVariant: StorefrontVariant | undefined;
 }) {
-  const { locale, money } = useStore();
-  const text = pickText(TEXT, locale);
+  const { money } = useStore();
+  const text = useCopy(TEXT);
   const { bundle, tier } = selection;
   const variantId = mainVariant?.id ?? product.variants[0]?.id ?? "";
   const hasVariants = product.variants.length > 1;
@@ -293,8 +293,8 @@ export function BundlePicker({
 
 /** Adds every line of the bundle to the cart, one after the other, without clearing what is in it. */
 export function BundleAddToCartButton({ selection, disabled }: { selection: BundleSelection; disabled: boolean }) {
-  const { locale, t } = useStore();
-  const text = pickText(TEXT, locale);
+  const { t } = useStore();
+  const text = useCopy(TEXT);
   const { addItem, openDrawer } = useCart();
   const { afterAdd } = useCartSheet(openDrawer);
   const [status, setStatus] = useState<"idle" | "loading" | "added" | "error">("idle");

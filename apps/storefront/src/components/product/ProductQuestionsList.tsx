@@ -10,8 +10,7 @@ import {
   type StorefrontProductQuestions,
 } from "@store-builder/api-client";
 import { createStorefrontApiClient } from "@/lib/apiClient";
-import { pickText } from "@/lib/i18n";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { btnPrimary, btnSecondary, card, input, label as labelClass } from "../ui";
 import { StoreButtonLoader } from "@/components/StoreLoader";
 
@@ -29,7 +28,7 @@ const TEXT = {
   en: {
     title: "Questions & answers",
     ask: "Ask a question",
-    none: "No questions yet. Wondering about something? Ask and the store will answer.",
+    none: "No questions yet. Ask the store about this product.",
     anonymous: "A shopper",
     storeAnswer: "Store's answer",
     formTitle: "Your question",
@@ -41,10 +40,10 @@ const TEXT = {
     send: "Send question",
     sending: "Sending…",
     cancel: "Cancel",
-    thanks: "Got it. It will appear once we answer",
+    thanks: "We got your question. It appears here once we answer.",
     tooShort: "Write your question: at least 5 characters.",
     badEmail: "That email doesn't look right. Fix it or leave it empty.",
-    tooMany: "You've sent several questions. Try again in a while.",
+    tooMany: "You've sent too many questions. Try again in a while.",
     failed: "Your question wasn't sent. Try again.",
     more: "More questions",
     loading: "Loading…",
@@ -52,7 +51,7 @@ const TEXT = {
   ar: {
     title: "أسئلة وأجوبة",
     ask: "اطرح سؤالًا",
-    none: "لا توجد أسئلة بعد. لديك سؤال عن المنتج؟ اطرحه وسيرد عليك المتجر.",
+    none: "لا توجد أسئلة بعد. اسأل المتجر عن هذا المنتج.",
     anonymous: "عميل",
     storeAnswer: "رد المتجر",
     formTitle: "سؤالك",
@@ -64,7 +63,7 @@ const TEXT = {
     send: "أرسل السؤال",
     sending: "جارٍ الإرسال…",
     cancel: "إلغاء",
-    thanks: "وصلنا سؤالك، وسيظهر بعد أن نرد عليه",
+    thanks: "وصلنا سؤالك، وسيظهر هنا بعد أن نرد عليه.",
     tooShort: "اكتب سؤالك في ٥ أحرف على الأقل.",
     badEmail: "هذا البريد الإلكتروني غير صحيح. صحّحه أو اتركه فارغًا.",
     tooMany: "أرسلت أسئلة كثيرة. حاول مرة أخرى بعد قليل.",
@@ -87,7 +86,7 @@ export function ProductQuestionsList({
   initial: StorefrontProductQuestions;
 }) {
   const { locale, intlLocale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT);
   const ids = useId();
   const questionBox = useRef<HTMLTextAreaElement>(null);
   const emailBox = useRef<HTMLInputElement>(null);

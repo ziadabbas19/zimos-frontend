@@ -163,7 +163,7 @@ export async function XsJourneyElement({ props, look, workspaceId, currency, loc
         {str(props, "text") ? <p>{str(props, "text")}</p> : null}
       </header>
       <XsJourney
-        label={heading || (locale === "ar" ? "اختاري حسب احتياجك" : "Shop by need")}
+        label={heading || (locale === "ar" ? "تسوّق حسب احتياجك" : "Shop by need")}
         tabs={stages.map(({ key, icon, pain, name }) => ({ key, icon, pain, name }))}
         panels={panels}
       />

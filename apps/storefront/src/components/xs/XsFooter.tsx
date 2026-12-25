@@ -209,7 +209,7 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
               copy={
                 ar
                   ? { sending: "جارٍ الإرسال…", sent: "تم اشتراكك. شكرًا لك.", error: "تعذّر الاشتراك. حاول مرة أخرى.", needEmail: "اكتب بريدًا إلكترونيًا صحيحًا." }
-                  : { sending: "Sending…", sent: "You are subscribed. Thank you.", error: "Could not subscribe. Please try again.", needEmail: "Enter a valid email address." }
+                  : { sending: "Sending…", sent: "You're subscribed. Thank you.", error: "We couldn't subscribe you. Try again.", needEmail: "Enter a valid email address." }
               }
             />
           </div>

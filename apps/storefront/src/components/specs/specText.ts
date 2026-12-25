@@ -1,5 +1,6 @@
 import type { SpecKeyName } from "@store-builder/api-client";
 import type { Locale } from "@/lib/i18n";
+import { AR_PRODUCTS, arCount } from "@/lib/arabicCount";
 
 /**
  * The shopper's wording for product specifications and comparison
@@ -41,7 +42,8 @@ export const SPEC_TEXT = {
     filterTitle: "Filter by specification",
     filterCount: (n: string) => `${n} chosen`,
     resultsTitle: "Products matching your choice",
-    resultsCount: (n: string) => `${n} products`,
+    /** `shown` is the number as the page writes it, `n` the number itself. */
+    resultsCount: (shown: string, n: number) => (n === 1 ? "1 product" : `${shown} products`),
     clearFilters: "Clear the specification filters",
     noMatches: "No product has these specifications.",
     more: "Show more",
@@ -79,7 +81,7 @@ export const SPEC_TEXT = {
     filterTitle: "التصفية بالمواصفات",
     filterCount: (n: string) => `تم اختيار ${n}`,
     resultsTitle: "المنتجات المطابقة لاختيارك",
-    resultsCount: (n: string) => `${n} منتج`,
+    resultsCount: (_shown: string, n: number) => arCount(n, { ...AR_PRODUCTS, two: "منتجان" }),
     clearFilters: "مسح فلاتر المواصفات",
     noMatches: "لا يوجد منتج بهذه المواصفات.",
     more: "عرض المزيد",

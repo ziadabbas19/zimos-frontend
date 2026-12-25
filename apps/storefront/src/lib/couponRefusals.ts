@@ -1,4 +1,5 @@
 import { ApiError, apiErrorDetails, type CouponRefusal } from "@store-builder/api-client";
+import { AR_PIECES, arCount } from "./arabicCount";
 import { withDigits } from "./digits";
 import { pickText, type Locale } from "./i18n";
 import type { MoneyFormat } from "./moneyFormat";
@@ -12,8 +13,6 @@ import type { MoneyFormat } from "./moneyFormat";
  * text. Arabic is standard Arabic; French reads English.
  */
 
-const arNum = (n: number) => new Intl.NumberFormat("ar-EG").format(n);
-
 /** What is still missing, from the refusal's `details[0]` (minor units for money). */
 export interface CouponShortfall {
   /** Formatted money still missing, or null when the server did not say. */
@@ -24,14 +23,6 @@ export interface CouponShortfall {
 
 type Line = (missing: CouponShortfall) => string;
 
-/** "قطعة" / "قطعتين" / "٣ قطع" / "١١ قطعة". */
-function arPieces(n: number): string {
-  if (n === 1) return "قطعة واحدة";
-  if (n === 2) return "قطعتين";
-  if (n >= 3 && n <= 10) return `${arNum(n)} قطع`;
-  return `${arNum(n)} قطعة`;
-}
-
 export const COUPON_REFUSAL_TEXT: { ar: Record<CouponRefusal, Line>; en: Record<CouponRefusal, Line> } = {
   ar: {
     INVALID_DISCOUNT_CODE: () => "هذا الكود غير صحيح. تحقق منه وحاول مرة أخرى.",
@@ -41,9 +32,9 @@ export const COUPON_REFUSAL_TEXT: { ar: Record<CouponRefusal, Line>; en: Record<
     DISCOUNT_NOT_ACTIVE_NOW: () => "لا يعمل هذا الكود في هذا الوقت.",
     DISCOUNT_MINIMUM_NOT_MET: ({ amount }) => (amount ? `أضف ما قيمته ${amount} ليعمل الكود.` : "طلبك أقل من الحد الأدنى لهذا الكود."),
     DISCOUNT_MIN_QUANTITY_NOT_MET: ({ quantity }) =>
-      quantity ? `أضف ${arPieces(quantity)} ليعمل الكود.` : "أضف المزيد من القطع ليعمل الكود.",
+      quantity ? `أضف ${arCount(quantity, AR_PIECES)} ليعمل الكود.` : "أضف المزيد من القطع ليعمل الكود.",
     DISCOUNT_QUANTITY_NOT_MET: ({ quantity }) =>
-      quantity ? `أضف ${arPieces(quantity)} للحصول على هذا العرض.` : "أضف المزيد من القطع للحصول على هذا العرض.",
+      quantity ? `أضف ${arCount(quantity, AR_PIECES)} للحصول على هذا العرض.` : "أضف المزيد من القطع للحصول على هذا العرض.",
     DISCOUNT_NOT_APPLICABLE: () => "لا يسري هذا الكود على المنتجات التي في طلبك.",
     DISCOUNT_NOT_COMBINABLE: () => "لا يعمل هذا الكود مع العروض أو المنتجات المخفّضة.",
     DISCOUNT_NOT_ELIGIBLE: () => "هذا الكود غير متاح لك.",
