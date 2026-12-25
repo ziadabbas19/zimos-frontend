@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { DataState } from "@/components/DataState";
 import { HelpMark } from "@/components/HelpMark";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
+import { Segmented } from "@/components/Segmented";
 import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
@@ -25,7 +26,23 @@ const STRINGS = {
     address: "Your connection address",
     copy: "Copy",
     copied: "Copied",
-    how: "Add the address to your assistant, press Connect, then choose what it may do.",
+    howTitle: "How to connect it",
+    copyIt: "Copy the connection address above.",
+    openPage: "Open its connectors page:",
+    openPlugins: "Open its plugins page:",
+    press: "Press",
+    pasteThen: "Paste the address, then press",
+    signIn: "For how it signs in choose, then press Add:",
+    named: "Name it Zimos and paste the address under",
+    auth: "For authentication choose",
+    agree: "Read the notice and accept, then press",
+    allow: "A Zimos page opens: choose your store and what it may do, then press Allow.",
+    useClaude: "In a chat, ask it for anything once Zimos is turned on in",
+    useChatgpt: "In a new chat, type @ and choose Zimos, then ask it for anything.",
+    chatgptNote: "ChatGPT opens this on its website, for Business, Enterprise and Edu plans.",
+    terminal: "Terminal",
+    run: "Run this in the terminal:",
+    signInCode: "Inside Claude Code, choose zimos and sign in from",
     none: "No assistant is connected yet.",
     lastUsed: "Last used {when}",
     neverUsed: "Never used",
@@ -44,7 +61,23 @@ const STRINGS = {
     address: "رابط الاتصال",
     copy: "نسخ",
     copied: "تم النسخ",
-    how: "أضف الرابط إلى المساعد، واضغط ربط، ثم اختر المسموح له.",
+    howTitle: "طريقة الربط",
+    copyIt: "انسخ رابط الاتصال من الأعلى.",
+    openPage: "افتح صفحة الربط فيه:",
+    openPlugins: "افتح صفحة الإضافات فيه:",
+    press: "اضغط",
+    pasteThen: "الصق الرابط، ثم اضغط",
+    signIn: "في طريقة الدخول اختر التالي، ثم اضغط Add:",
+    named: "سمِّه Zimos، والصق الرابط تحت",
+    auth: "في المصادقة اختر",
+    agree: "اقرأ التنبيه ووافق عليه، ثم اضغط",
+    allow: "تفتح لك صفحة من زيموس: اختر متجرك والمسموح له، ثم اضغط «سماح».",
+    useClaude: "في المحادثة، اطلب منه ما تريد بعد تشغيل Zimos من",
+    useChatgpt: "في محادثة جديدة، اكتب @ واختر Zimos، ثم اطلب منه ما تريد.",
+    chatgptNote: "يتيح ChatGPT هذا من موقعه، لخطط Business وEnterprise وEdu.",
+    terminal: "الطرفية",
+    run: "نفّذ هذا الأمر في الطرفية:",
+    signInCode: "داخل Claude Code، اختر zimos وسجّل الدخول من",
     none: "لا يوجد مساعد مرتبط بعد.",
     lastUsed: "آخر استخدام {when}",
     neverUsed: "لم يُستخدم",
@@ -59,11 +92,34 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-// Their own screens are in English whatever the dashboard's language.
-const WHERE = [
-  ["Claude", "Settings → Connectors → Add custom connector"],
-  ["ChatGPT", "Settings → Apps → Advanced → Developer mode → Create app"],
-] as const;
+type Assistant = "claude" | "chatgpt" | "code";
+/** What to do, in the reader's language, and what is written on the assistant's own screen, in English whatever the dashboard's language. */
+type Step = { say: keyof (typeof STRINGS)["en"]; screen?: string; link?: string };
+
+// Each assistant's own screens (support.claude.com, help.openai.com), read on 2026-12-25.
+const STEPS: Record<Exclude<Assistant, "code">, Step[]> = {
+  claude: [
+    { say: "copyIt" },
+    { say: "openPage", screen: "claude.ai → Customize → Connectors", link: "https://claude.ai/customize/connectors" },
+    { say: "press", screen: "+ Add → Add custom connector" },
+    { say: "pasteThen", screen: "Continue" },
+    // Our server registers whoever asks (POST /mcp/oauth/register): there is no client id to type.
+    { say: "signIn", screen: "OAuth → Automatic registration (DCR)" },
+    { say: "allow" },
+    { say: "useClaude", screen: "+ → Connectors" },
+  ],
+  chatgpt: [
+    { say: "copyIt" },
+    { say: "openPlugins", screen: "chatgpt.com/plugins", link: "https://chatgpt.com/plugins" },
+    { say: "press", screen: "+ → Add custom MCP server" },
+    { say: "named", screen: "Connection" },
+    { say: "auth", screen: "OAuth" },
+    { say: "agree", screen: "Create as a plugin" },
+    { say: "allow" },
+    { say: "useChatgpt" },
+  ],
+};
+const codeSteps = (url: string): Step[] => [{ say: "run", screen: `claude mcp add --transport http zimos ${url}` }, { say: "signInCode", screen: "/mcp" }, { say: "allow" }];
 
 /**
  * Settings → Developers: the assistants connected to the store and the address
@@ -88,6 +144,7 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
   }, [workspaceId]);
   const [leaving, setLeaving] = useState<ApiKeyDto | null>(null);
   const [copied, setCopied] = useState(false);
+  const [assistant, setAssistant] = useState<Assistant>("claude");
 
   const url = data.data?.url ?? "";
   const assistants = data.data?.assistants ?? [];
@@ -107,9 +164,7 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
         <h3 className="font-medium text-ink">{t.title}</h3>
         <BrandMark code="claude" />
         <BrandMark code="chatgpt" />
-        <HelpMark>
-          {t.hint} {t.how}
-        </HelpMark>
+        <HelpMark>{t.hint}</HelpMark>
       </div>
 
       {!minting && <PlanFeatureNotice feature="api_access" className="mt-3" />}
@@ -127,26 +182,47 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
                   <IconButton icon={copied ? IconCheck : IconCopy} label={copied ? t.copied : t.copy} onClick={() => void copy()} />
                 </div>
               </div>
-              <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5 text-xs text-ink-soft">
-                {WHERE.map(([name, path]) => (
-                  <div key={name} className="contents">
-                    <dt className="flex">
-                      <BrandMark code={name} />
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{path}</bdi>
-                    </dd>
-                  </div>
-                ))}
-                <dt className="flex">
-                  <BrandMark code="claude" label="Claude Code" />
-                </dt>
-                <dd>
-                  <code dir="ltr" className="select-all break-all font-mono">
-                    claude mcp add --transport http zimos {url}
-                  </code>
-                </dd>
-              </dl>
+              <div className="border-t border-line pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 id="connect-steps" className="text-sm font-medium text-ink">
+                    {t.howTitle}
+                  </h4>
+                  <Segmented
+                    label={t.howTitle}
+                    value={assistant}
+                    onChange={setAssistant}
+                    options={[
+                      { value: "claude", label: "Claude" },
+                      { value: "chatgpt", label: "ChatGPT" },
+                      { value: "code", label: t.terminal },
+                    ]}
+                  />
+                </div>
+                <ol aria-labelledby="connect-steps" className="mt-3 space-y-2.5">
+                  {(assistant === "code" ? codeSteps(url) : STEPS[assistant]).map(({ say, screen, link }, index) => (
+                    <li key={say} className="flex gap-2.5 text-sm leading-6 text-ink">
+                      <span aria-hidden className="tabular mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary">
+                        {index + 1}
+                      </span>
+                      <span className="min-w-0">
+                        {t[say]}{" "}
+                        {link ? (
+                          <a href={link} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">
+                            <bdi dir="ltr">{screen}</bdi>
+                          </a>
+                        ) : (
+                          screen && (
+                            <code dir="ltr" className="inline-block max-w-full select-all rounded-md bg-paper-sunken px-1.5 font-mono text-xs leading-6 break-words text-ink">
+                              {screen}
+                            </code>
+                          )
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                {assistant === "chatgpt" && <p className="mt-3 text-xs text-ink-soft">{t.chatgptNote}</p>}
+              </div>
             </div>
           )}
 
