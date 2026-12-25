@@ -15,8 +15,12 @@ describe("CatalogSettingsSection", () => {
     const { user } = renderWithProviders(<CatalogSettingsSection />);
 
     // Defaults: collections, price, all options, tags — shown in that order.
-    const size = await screen.findByRole("checkbox", { name: "Option: Size" });
+    const size = await screen.findByRole("checkbox", { name: /^Size/ });
     expect(size).not.toBeChecked();
+    // An option is called what the merchant called it, and the row says so.
+    expect(size.closest("li")).toHaveTextContent("An option of 4 products, by the name you gave it.");
+    // Only a filter that is shown has a place to move to.
+    expect(screen.queryByRole("button", { name: "Move Size up" })).not.toBeInTheDocument();
     await user.click(size);
     await user.click(screen.getByRole("checkbox", { name: "Tags" }));
     await user.click(screen.getByRole("button", { name: "Move Price up" }));

@@ -50,6 +50,7 @@ import { EditorToolbar, type EditorMenuItem, type SiteStatus } from "./shell/Edi
 import { EndPanel, LookIntro } from "./shell/EndPanel";
 import { PageSwitcher } from "./shell/PageSwitcher";
 import { PhoneDock, PhoneInspectorSheet, PhoneSheets } from "./shell/PhoneBars";
+import { copyNameOf } from "../gallery/copyNames";
 import { PublishSheet } from "./shell/PublishSheet";
 import { StartPanel, type StartTab } from "./shell/StartPanel";
 import { VersionHistorySheet } from "./shell/VersionHistorySheet";
@@ -777,7 +778,7 @@ function WebsiteEditor() {
     <ShellPartFocusProvider value={shellPartFocus}>
     <div data-slot="editor" className="flex size-full flex-col">
       <EditorToolbar
-        siteName={website ? website.name : ui.editorTitle}
+        siteName={website ? (website.status === "published" ? website.name : copyNameOf(website)) : ui.editorTitle}
         status={status}
         switcher={
           site.data && (

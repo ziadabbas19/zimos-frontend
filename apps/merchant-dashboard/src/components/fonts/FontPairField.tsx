@@ -95,6 +95,7 @@ export function FontPairField({
   inherits,
   template = false,
   focusTarget,
+  sideBySide = false,
   disabled = false,
 }: {
   value: unknown;
@@ -109,6 +110,8 @@ export function FontPairField({
   template?: boolean;
   /** The canvas's "Aa" for this part (fontFocus.ts): the field scrolls into view and takes the keyboard. */
   focusTarget?: string;
+  /** A full page has the room: the two pickers share a line, and the closed row around them says where the face comes from. */
+  sideBySide?: boolean;
   disabled?: boolean;
 }) {
   const t = textIn(STRINGS, locale);
@@ -150,7 +153,7 @@ export function FontPairField({
   }, [flash]);
 
   function sourceLine(role: FontRole) {
-    if (!inherits) return null;
+    if (!inherits || sideBySide) return null;
     const own = pair[role];
     const from = own ? { level, id: own } : above[role];
     const label = from ? names[from.level] : template ? t.template : t.theme;
@@ -192,24 +195,27 @@ export function FontPairField({
       data-level={level}
     >
       {hint && <p className="text-xs leading-5 text-ink-soft">{hint}</p>}
-      {FONT_ROLES.map((role) => (
-        <div key={role} className="space-y-1">
-          <FontPicker
-            translate={inLanguage}
-            fonts={fonts}
-            role={role}
-            value={pair[role]}
-            onChange={(id) => set({ [role]: id })}
-            locale={locale}
-            label={t[role]}
-            resetLabel={resetLabel}
-            {...defaults(role)}
-            disabled={disabled}
-          />
-          {sourceLine(role)}
-        </div>
-      ))}
-      {(pair.ar || pair.en) && !disabled && (
+      <div className={sideBySide ? "grid gap-4 sm:grid-cols-2" : "space-y-3"}>
+        {FONT_ROLES.map((role) => (
+          <div key={role} className="min-w-0 space-y-1">
+            <FontPicker
+              translate={inLanguage}
+              fonts={fonts}
+              role={role}
+              value={pair[role]}
+              onChange={(id) => set({ [role]: id })}
+              locale={locale}
+              label={t[role]}
+              resetLabel={resetLabel}
+              {...defaults(role)}
+              disabled={disabled}
+            />
+            {sourceLine(role)}
+          </div>
+        ))}
+      </div>
+      {/* Side by side, each picker's own × puts it back. */}
+      {!sideBySide && (pair.ar || pair.en) && !disabled && (
         <Button type="button" variant="outline" size="sm" className="min-h-11 w-full whitespace-normal" onClick={() => onChange(null)}>
           {resetLabel}
         </Button>

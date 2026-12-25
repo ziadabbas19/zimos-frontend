@@ -326,6 +326,7 @@ const VERBS: Record<string, Name> = {
   save: { en: "saved", ar: "حفظ" },
   replace: { en: "replace", ar: "استبدال" },
   duplicate: { en: "duplicated", ar: "تكرار" },
+  copy: { en: "copy", ar: "حفظ نسخة" },
   duplicated: { en: "duplicated", ar: "تكرار" },
   import: { en: "imported", ar: "استيراد" },
   imported: { en: "imported", ar: "استيراد" },

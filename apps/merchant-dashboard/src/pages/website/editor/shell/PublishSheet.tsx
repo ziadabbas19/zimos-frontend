@@ -10,6 +10,7 @@ import { pluralOf } from "@/lib/plural";
 import { useAsync } from "@/lib/useAsync";
 import { intlLocaleOf, useLocale, useT } from "@/i18n/LocaleContext";
 import { SHELL_STRINGS } from "./shellStrings";
+import { STORE_COPIES_ENABLED } from "@/lib/features";
 import { loadCollections } from "../storePlaces";
 import type { StoreLook } from "../storeLook";
 import { publishWarnings, type PublishWarning } from "./publishChecks";
@@ -179,6 +180,8 @@ export function PublishSheet({
   );
   const noShippingRate = guide.data?.steps.some((step) => step.key === "shipping" && !step.done) ?? false;
   const firstPublish = !website?.publishedRevisionId;
+  // A kept copy, or the store it once took the place of (gallery/StoreCopies.tsx).
+  const replaces = STORE_COPIES_ENABLED && website !== null && website.status !== "published" && Boolean(website.copyName || website.publishedRevisionId);
   const removed =
     livePageCount === null ? 0 : Math.max(0, livePageCount - pages.filter((page) => page.publishedData != null).length);
   const blocked = publishing || checking || local.length > 0 || !website;
@@ -203,6 +206,8 @@ export function PublishSheet({
       }
     >
       <div className="space-y-4">
+        {replaces && <p className="rounded-[0.875rem] bg-primary-soft px-3 py-2.5 text-sm leading-6 text-ink">{t.publishReplaces}</p>}
+
         {checking ? (
           <p role="status" className="flex items-center gap-2 text-sm text-ink-soft">
             <ZLoader size="sm" className="shrink-0" aria-hidden />

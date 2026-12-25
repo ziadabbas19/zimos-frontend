@@ -42,7 +42,6 @@ const VALUES: Partial<Record<InsightsMetricKey, { value: number | null; previous
 };
 
 const period = fake<StorePeriod>({
-  before: null,
   overview: {
     loading: false,
     error: null,
@@ -52,6 +51,7 @@ const period = fake<StorePeriod>({
       currency: "EGP",
       metrics: fake<InsightsOverview["metrics"]>(Object.fromEntries(HOME_METRICS.map(({ id }) => [id, VALUES[id] ?? { value: 0, previous: 0 }]))),
       series: [day("2026-09-19", 90000, 4), day("2026-09-20", 160000, 6)],
+      previousSeries: [day("2026-09-17", 70000, 4), day("2026-09-18", 130000, 6)],
     }),
   },
 });
@@ -78,9 +78,11 @@ describe("the four numbers", () => {
   it("draws the days of every number there is to choose", async () => {
     const { user } = renderWithProviders(<HomeNumbers period={period} />);
     expect(screen.getByRole("img", { name: "Total sales" })).toBeInTheDocument();
+    // Beside the days before, which came with the same answer.
+    expect(within(screen.getByRole("table", { name: "Total sales" })).getByText("The period before")).toBeInTheDocument();
     await user.click(cards()[3]);
     expect(cards()[3]).toHaveAttribute("aria-pressed", "true");
-    expect(within(screen.getByRole("table", { name: "Conversion rate" })).getAllByText("4.0%")).toHaveLength(2);
+    expect(within(screen.getByRole("table", { name: "Conversion rate" })).getAllByText("4.0%")).toHaveLength(4);
 
     for (const { title } of HOME_METRICS) {
       await user.click(screen.getAllByRole("button", { name: /: change this number$/ })[3]);

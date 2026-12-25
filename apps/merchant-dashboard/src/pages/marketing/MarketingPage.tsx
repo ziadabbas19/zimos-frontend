@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
 import { IconLink2 } from "@/components/icons";
-import { siFacebook, siGoogle, siInstagram, siSnapchat, siTiktok, siWhatsapp } from "simple-icons";
 import { Card, cn } from "@store-builder/ui";
 import { HelpMark } from "@/components/HelpMark";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -12,6 +11,7 @@ import { TextField } from "@/components/Field";
 import { CopyButton } from "@/components/CopyButton";
 import { TrackingPixelsSection } from "./TrackingPixelsSection";
 import { PixelEventLogSection } from "./PixelEventLogSection";
+import { PlatformIcon } from "./PlatformIcon";
 import { PurchaseTimingSection } from "./PurchaseTimingSection";
 
 const STRINGS = {
@@ -46,7 +46,7 @@ const STRINGS = {
     source: "المصدر (utm_source)",
     medium: "الوسيلة (utm_medium)",
     campaign: "اسم الحملة",
-    campaignHint: "مثلًا: eid-sale",
+    campaignHint: "eid-sale",
     campaignMissing: "بدون اسم حملة، تعرض تقاريرك الزيارات دون الحملة التي جاءت بها.",
     content: "اسم الإعلان",
     contentHint: "اختياري: يفرّق بين إعلانين في نفس الحملة.",
@@ -61,27 +61,12 @@ const STRINGS = {
  * both fields for anything else.
  */
 const SOURCES = [
-  {
-    key: "facebook",
-    name: "Facebook",
-    icon: siFacebook,
-    medium: "paid_social",
-  },
-  {
-    key: "instagram",
-    name: "Instagram",
-    icon: siInstagram,
-    medium: "paid_social",
-  },
-  { key: "tiktok", name: "TikTok", icon: siTiktok, medium: "paid_social" },
-  {
-    key: "snapchat",
-    name: "Snapchat",
-    icon: siSnapchat,
-    medium: "paid_social",
-  },
-  { key: "google", name: "Google", icon: siGoogle, medium: "cpc" },
-  { key: "whatsapp", name: "WhatsApp", icon: siWhatsapp, medium: "social" },
+  { key: "facebook", name: "Facebook", medium: "paid_social" },
+  { key: "instagram", name: "Instagram", medium: "paid_social" },
+  { key: "tiktok", name: "TikTok", medium: "paid_social" },
+  { key: "snapchat", name: "Snapchat", medium: "paid_social" },
+  { key: "google", name: "Google", medium: "cpc" },
+  { key: "whatsapp", name: "WhatsApp", medium: "social" },
 ] as const;
 
 /**
@@ -161,45 +146,44 @@ export function MarketingPage() {
             <HelpMark>{t.utmDesc}</HelpMark>
           </div>
 
-          <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="space-y-4">
-              <fieldset>
-                <legend className="mb-2 text-sm font-medium text-ink">{t.where}</legend>
-                <div className="flex flex-wrap gap-2">
-                  {SOURCES.map((s) => {
-                    const selected = !customSource && preset?.key === s.key;
-                    return (
-                      <button
-                        key={s.key}
-                        type="button"
-                        aria-pressed={selected}
-                        className={chip(selected)}
-                        onClick={() => {
-                          setOtherSource(false);
-                          setUtm((prev) => ({
-                            ...prev,
-                            source: s.key,
-                            medium: s.medium,
-                          }));
-                        }}
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden focusable="false" className="size-4 shrink-0 fill-current">
-                          <path d={s.icon.path} />
-                        </svg>
-                        {s.name}
-                      </button>
-                    );
-                  })}
-                  <button type="button" aria-pressed={customSource} className={chip(customSource)} onClick={() => {
-                      // Another place: the last platform's source and medium are not its own.
-                      if (!customSource) setUtm((prev) => ({ ...prev, source: "", medium: "" }));
-                      setOtherSource(true);
+          <fieldset className="mt-4">
+            <legend className="mb-2 text-sm font-medium text-ink">{t.where}</legend>
+            <div className="flex flex-wrap gap-2">
+              {SOURCES.map((s) => {
+                const selected = !customSource && preset?.key === s.key;
+                return (
+                  <button
+                    key={s.key}
+                    type="button"
+                    aria-pressed={selected}
+                    className={chip(selected)}
+                    onClick={() => {
+                      setOtherSource(false);
+                      setUtm((prev) => ({
+                        ...prev,
+                        source: s.key,
+                        medium: s.medium,
+                      }));
                     }}
                   >
-                    {t.other}
+                    <PlatformIcon platform={s.key} className="size-4" />
+                    {s.name}
                   </button>
-                </div>
-              </fieldset>
+                );
+              })}
+              <button type="button" aria-pressed={customSource} className={chip(customSource)} onClick={() => {
+                  // Another place: the last platform's source and medium are not its own.
+                  if (!customSource) setUtm((prev) => ({ ...prev, source: "", medium: "" }));
+                  setOtherSource(true);
+                }}
+              >
+                {t.other}
+              </button>
+            </div>
+          </fieldset>
+
+          <div className="mt-5 grid gap-6 lg:grid-cols-2">
+            <div className="space-y-4">
               {customSource && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField

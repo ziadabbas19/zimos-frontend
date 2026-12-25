@@ -30,16 +30,16 @@ describe("the dashboard's theme", () => {
   });
 
   it("sets the light and the dark neutrals, and the dark card shadow where index.css set its own", () => {
-    expect(tokens).toMatch(/:root \{[^}]*--color-paper: #fafcff;/);
+    expect(tokens).toMatch(/:root \{[^}]*--color-paper: #fafbfc;/);
     expect(tokens).toMatch(/\.dark \{[^}]*--color-paper: #0e1014;/);
     expect(tokens).toMatch(/html\.dark \{\s*--shadow-card: /);
   });
 
-  it("covers the page with its own ground while it loads, and with a light wash under a dialog: no grey veil", () => {
+  it("covers the page with its own ground while it loads, and fades back to white under a dialog: no grey and no blue veil", () => {
     expect(read("ui/z-loader/z-loader.tsx")).toContain("var(--lg-bg-base,var(--page-ground,#fff))");
-    expect(tokens).toMatch(/:root \{[^}]*--scrim: color-mix\(in srgb, var\(--wash\) 13%, transparent\);/);
+    expect(tokens).toMatch(/:root \{[^}]*--scrim: rgb\(255 255 255 \/ 0\.6\);/);
     expect(tokens).toMatch(/\.dark \{[^}]*--scrim: rgb\(0 0 0 \/ 0\.58\);/);
-    for (const dialog of ["Modal.tsx", "Sheet.tsx", "CommandPalette.tsx"]) expect(read(`components/${dialog}`)).toMatch(/fixed inset-0[^"]*bg-scrim/);
+    for (const dialog of ["Modal.tsx", "Sheet.tsx", "CommandPalette.tsx", "NotificationsBell.tsx"]) expect(read(`components/${dialog}`)).toMatch(/fixed inset-0[^"]*bg-scrim/);
   });
 
   it("is loaded after index.css, tokens first", () => {
@@ -72,7 +72,7 @@ describe("the dashboard's theme", () => {
     const layout = read("components/DashboardLayout.tsx");
     const menu = read("components/shell/SidebarNav.tsx");
     expect(menu).toContain('import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";');
-    expect(menu).toContain("<ZimosLogo height={28} />");
+    expect(menu).toContain("<ZimosLogo height={23} />");
     expect(layout).toContain('data-slot="side-menu"');
     expect(layout).toContain('data-slot="toolbar"');
   });
@@ -292,10 +292,9 @@ describe("the glow colours of the glass backdrop", () => {
   const lightGlass = glass.slice(0, darkAt);
   const darkGlass = glass.slice(darkAt, glass.indexOf(".glass-app {", darkAt));
 
-  it("draws the pools a breath of the brand in Light and in the dark colours they always had while nothing is chosen", () => {
-    // The page is near white until a merchant picks a palette: enough for a white card to stand off it.
-    for (const pool of POOLS) expect(Math.min(...colour(lightGlass, `--lg-own-${pool}`)), pool).toBeGreaterThanOrEqual(0xe6);
-    expect(lightGlass).toContain("--lg-bg-base: #f8fafd;");
+  it("draws a pure white ground in Light and the pools in the dark colours they always had while nothing is chosen", () => {
+    // The page is white until a merchant picks a palette: a pane is seen by its own silver, not by a colour behind it.
+    for (const name of ["--lg-bg-base", ...POOLS.map((pool) => `--lg-own-${pool}`)]) expect(lightGlass, name).toContain(`${name}: #ffffff;`);
     expect(tokens.slice(0, tokens.indexOf("\n.dark {"))).toContain("--page-ground: #ffffff;");
     expect(darkGlass).toContain("--lg-own-brand: color-mix(in srgb, var(--brand) 60%, black);");
     expect(darkGlass).toContain("--lg-own-violet: #43259a;");
@@ -315,6 +314,21 @@ describe("the glow colours of the glass backdrop", () => {
     // No default hides in the variables themselves: unset means unset.
     expect(glass).not.toMatch(/var\(--zimos-glow-(left|right|strength),/);
     expect(looks + tokens + read("index.css") + read("ui/theme/app.css")).not.toMatch(/--zimos-glow-/);
+  });
+
+  it("makes a pane of clear white and silver: the ground shows through it, and no brand is mixed into it", () => {
+    for (const name of ["--lg-edge", "--lg-field-edge", "--lg-rim-line", "--lg-rim", "--lg-sheen", "--lg-control-sheen", "--lg-thead", "--lg-hairline", "--lg-row-lit"]) {
+      const value = new RegExp(`${name}: ([^;]+);`).exec(lightGlass)?.[1] ?? "";
+      expect(value, name).not.toBe("");
+      expect(value, name).not.toMatch(/--brand|--color-primary|--lg-tint/);
+    }
+    // Clear in the page, frosted where something passes beneath.
+    expect(share(lightGlass, "--lg-fill")).toBeLessThan(0.7);
+    expect(lightGlass).toMatch(/--lg-blur-overlay: blur\(\d+px\)/);
+    // The bars float over anything: over a black picture their muted ink still reads.
+    const light = tokens.slice(0, tokens.indexOf("\n.dark {"));
+    const soft = mix(colour(light, "--color-ink-soft"), 0.86, colour(light, "--color-ink"));
+    for (const name of ["--lg-frost", "--lg-overlay"]) expect(contrast(soft, mix(WHITE, share(lightGlass, name), BLACK)), name).toBeGreaterThanOrEqual(4.5);
   });
 
   it("paints the left pools from the left colour and the right pools from the right one", () => {

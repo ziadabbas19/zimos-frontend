@@ -115,6 +115,7 @@ export const SHELL_STRINGS = {
 
     // --- publish ---
     publishTitle: "Publish your site",
+    publishReplaces: "This is a saved copy. Publishing it puts it in your store's place, and the store as it is now is kept with your copies.",
     publishFirst: "First publish: every page of the site goes live for your customers.",
     publishWhat: "What changes in your store",
     publishNothing: "No page content changed since the last publish.",
@@ -303,6 +304,7 @@ export const SHELL_STRINGS = {
 
     // --- publish ---
     publishTitle: "نشر الموقع",
+    publishReplaces: "هذه نسخة محفوظة. نشرها يضعها مكان متجرك، ويُحفظ متجرك الحالي مع نسخك.",
     publishFirst: "أول نشر: ستظهر كل صفحات الموقع لعملائك.",
     publishWhat: "ما سيتغير في متجرك",
     publishNothing: "لم يتغير محتوى الصفحات منذ آخر نشر.",

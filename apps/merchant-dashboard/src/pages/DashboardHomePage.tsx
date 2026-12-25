@@ -16,6 +16,7 @@ import { fetchAnalyticsPair, takePrefetchedAnalyticsSummary } from "@/lib/analyt
 import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { AssistantsCard, useAssistantsCard } from "@/pages/home/AssistantsCard";
 import { HomeNumbers } from "@/pages/home/HomeNumbers";
+import { LiveHead } from "@/pages/home/LiveHead";
 import { HOME_RANGE, PeriodControls, useStorePeriod } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
@@ -51,8 +52,8 @@ const STRINGS = {
 
 /**
  * The store at a glance. With analytics.view the period picker heads the page,
- * then the four numbers this member chose (HomeNumbers) and, beside their days,
- * Claude or ChatGPT working on the store (AssistantsCard). Around them only what
+ * who is on the store now under it with the globe behind them (LiveHead), then
+ * the four numbers this member chose (HomeNumbers) and, beside their days, Claude or ChatGPT working on the store (AssistantsCard). Around them only what
  * asks for something: what stops shoppers buying (StoreHealth), the setup
  * guide while the store has no order, best sellers that ran out
  * (SoldOutSellers). Under them the help assistant, open on the page (HelpHome),
@@ -145,12 +146,12 @@ export function DashboardHomePage() {
   ) : null;
 
   return (
-    <div className="min-w-0 max-w-6xl">
+    <div className="relative isolate min-w-0 max-w-6xl">
       {/* Device notifications in one press (VITE_PUSH_ENABLED); here only, never on other pages. */}
       <PushPrompt className="mb-6" />
       <h1 className="sr-only">{currentWorkspace?.name ?? t.home}</h1>
       {/* Its line is held while the summary is on its way, so nothing under it moves. */}
-      {analyticsAllowed && (status || analytics) && <div className="min-h-11">{analytics && <PeriodControls period={period} />}</div>}
+      {analyticsAllowed && (status || analytics) && <LiveHead>{analytics && <PeriodControls period={period} />}</LiveHead>}
       {analytics && <StoreHealth className="mt-4" />}
       {analyticsAllowed && (status || analytics) && <div className="mt-4">{status ?? <HomeNumbers period={period} aside={assistants ? <AssistantsCard /> : undefined} />}</div>}
       {/* A store with no orders yet still has its steps, under the numbers they will move. */}

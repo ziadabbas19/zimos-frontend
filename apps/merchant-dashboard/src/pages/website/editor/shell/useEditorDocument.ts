@@ -11,6 +11,7 @@ import type {
 } from "@store-builder/api-client";
 import { websiteLookDraftSave } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { STORE_COPIES_ENABLED } from "@/lib/features";
 import { useAsync } from "@/lib/useAsync";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { ApiError, getErrorMessage, getFieldErrors } from "@/lib/errors";
@@ -29,7 +30,7 @@ import {
   type StoreLook,
 } from "../storeLook";
 import { THEME_SETTINGS_MAX_CHARS } from "../storeShell";
-import { lookDraftOf, withLookDraft } from "./lookDraft";
+import { lookDraftOf, wholeLookDraft, withLookDraft } from "./lookDraft";
 import { useAutosave, type SaveState } from "./useAutosave";
 
 /**
@@ -107,6 +108,8 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
   const pages = site.data?.pages ?? NO_PAGES;
   const website = site.data?.website ?? null;
   const draftsLook = website !== null && website.lookDraft !== undefined;
+  // A site shoppers are not served keeps a look of its own (kept copies, gallery/StoreCopies.tsx).
+  const keepsWholeLook = STORE_COPIES_ENABLED && website !== null && website.status !== "published";
 
   // Which page is open. Adjusted during render (below) whenever it no longer
   // names a real page — on first load, and after the open page is deleted.
@@ -298,7 +301,8 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
   const storeLookDraft = useCallback(async (): Promise<boolean> => {
     const { look: storing, lookJson: json, lookBaseline: base } = live.current;
     try {
-      const saved = await websiteLookDraftSave(apiClient, workspaceId, websiteId, sameLook(storing, base) ? null : lookDraftOf(storing, base));
+      const draft = keepsWholeLook ? wholeLookDraft(storing) : sameLook(storing, base) ? null : lookDraftOf(storing, base);
+      const saved = await websiteLookDraftSave(apiClient, workspaceId, websiteId, draft);
       patchSite((detail) => ({ ...detail, website: { ...detail.website, lookDraft: saved.lookDraft ?? null } }));
       lookStoredRef.current = json;
       setLookStored(json);
@@ -308,7 +312,7 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
       setLookError(getErrorMessage(err));
       return false;
     }
-  }, [workspaceId, websiteId, patchSite]);
+  }, [workspaceId, websiteId, patchSite, keepsWholeLook]);
 
   const lookAutosave = useAutosave({
     signature: lookJson,
