@@ -82,6 +82,7 @@ registerPrefetch("/offers/feed", () => import("@/pages/offers/ProductFeedPage"))
 registerPrefetch("/shipping", () => import("@/pages/shipping/ShippingTaxPage"));
 registerPrefetch("/payments", () => import("@/pages/payments/PaymentsPage"));
 registerPrefetch("/website", () => import("@/pages/website/WebsitePage"));
+registerPrefetch("/website/pages", () => import("@/pages/website/StorePagesPage"));
 registerPrefetch("/subscription", () => import("@/pages/subscription/SubscriptionPage"));
 registerPrefetch("/settings", () => import("@/pages/settings/SettingsPage"));
 registerPrefetch("/support", () => import("@/pages/support/SupportPage"));
@@ -174,6 +175,7 @@ export const WARM_UP: Array<() => Promise<unknown>> = [
   () => import("@/pages/shipping/ShippingTaxPage"),
   () => import("@/pages/payments/PaymentsPage"),
   () => import("@/pages/website/WebsitePage"),
+  () => import("@/pages/website/StorePagesPage"),
   () => import("@/pages/support/SupportPage"),
   () => import("@/pages/help/SuggestionsPage"),
   () => import("@/pages/WorkspacePickerPage"),

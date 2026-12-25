@@ -15,8 +15,8 @@
    whatever part of the backdrop is behind the pane. */
 :root:not([data-glass="off"]) {
   /* A row under the pointer: a shade on the pane. */
-  --menu-row-hover: color-mix(in srgb, var(--color-ink) 5%, transparent);
-  --menu-row-press: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --menu-row-hover: color-mix(in srgb, var(--wash) 5%, transparent);
+  --menu-row-press: color-mix(in srgb, var(--wash) 8%, transparent);
   --menu-chip: 0 0 0 1px var(--lg-edge);
   /* The line over the pinned group: a hairline with light caught under it. */
   --menu-etch: inset 0 1px 0 0 rgb(255 255 255 / 0.55);
@@ -196,7 +196,7 @@
     background-color: color-mix(in srgb, var(--color-ink) 20%, transparent);
   }
   .zimos-phone-menu-close {
-    background-color: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 8%, transparent);
   }
   [data-slot="phone-menu"] .zimos-store-switch {
     background-color: var(--color-paper-sunken);

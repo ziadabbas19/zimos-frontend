@@ -138,7 +138,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
       <div
         aria-hidden
         onClick={onClose}
-        className="zimos-phone-menu-backdrop absolute inset-0 bg-black/40 motion-safe:animate-[phone-menu-dim_var(--dur-move)_var(--ease-out)_backwards] dark:bg-black/60"
+        className="zimos-phone-menu-backdrop absolute inset-0 bg-scrim motion-safe:animate-[phone-menu-dim_var(--dur-move)_var(--ease-out)_backwards]"
       />
       <div
         ref={sheet}

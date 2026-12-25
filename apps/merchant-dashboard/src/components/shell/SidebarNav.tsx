@@ -4,12 +4,13 @@ import type { PlanFeatureKey } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
 import { ViewLink } from "@/components/ViewLink";
 import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";
+import { ZimosNameAr } from "@/components/ZimosNameAr";
 import { NavBadge } from "@/components/shell/NavBadge";
 import { SidebarTools } from "@/components/shell/SidebarTools";
 // The menu is on every page, most of them without a tile: it brings the colours itself.
 import "@/components/iconTile.css";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import {
   NAV_GROUPS,
   NAV_GROUP_LABELS,
@@ -152,6 +153,7 @@ export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: 
   const { currentWorkspace } = useWorkspace();
   const location = useLocation();
   const t = useT(STRINGS);
+  const { locale } = useLocale();
   const navLabels = useT(NAV_LABELS);
   const groupLabels = useT(NAV_GROUP_LABELS);
   const counts = useWorkCounts(currentWorkspace?.id);
@@ -189,11 +191,17 @@ export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: 
       <div className="flex shrink-0 items-center justify-between gap-2 px-2.5 pt-3 group-data-rail/menu:flex-col group-data-rail/menu:gap-1.5">
         <ViewLink
           to="/"
-          className="flex h-10 items-center rounded-xl px-3 transition-opacity group-data-rail/menu:justify-center group-data-rail/menu:px-0 hover:opacity-80 motion-reduce:transition-none"
+          className="flex h-10 min-w-0 items-center rounded-xl ps-2 transition-opacity group-data-rail/menu:justify-center group-data-rail/menu:px-0 hover:opacity-80 motion-reduce:transition-none"
           aria-label={storeName ? fmt(t.dashboardAriaNamed, { name: storeName }) : t.dashboardAria}
         >
-          <span className="group-data-rail/menu:hidden">
-            <ZimosLogo height={22} />
+          <span className="flex items-center gap-2.5 group-data-rail/menu:hidden">
+            <ZimosLogo height={28} />
+            {/* The name as it is said, beside the logo and never over it: the logo itself is only ever the approved export. */}
+            {locale === "ar" && (
+              <span className="flex border-s border-line-strong ps-2.5 text-ink">
+                <ZimosNameAr height={27} />
+              </span>
+            )}
           </span>
           <span className="hidden group-data-rail/menu:block">
             <ZimosMark size={28} />
@@ -202,7 +210,8 @@ export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: 
         {fold}
       </div>
 
-      <nav aria-label={t.navLabel} className="mt-1 flex min-h-0 flex-1 flex-col">
+      {/* The first row stands on one line with the tabs over the page (SectionTabs). Folded, the arrow under the mark already takes it lower. */}
+      <nav aria-label={t.navLabel} className="mt-3.75 flex min-h-0 flex-1 flex-col group-data-rail/menu:mt-1">
         {/* No scrollbar is drawn (it would take a strip off the rows on Windows);
             the list fades out at both ends instead. */}
         <div

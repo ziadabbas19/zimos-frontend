@@ -215,6 +215,7 @@ const PAGE_WORDS: Partial<Record<NavKey, readonly string[]>> = {
   automations: ["workflows", "auto messages", "رسائل تلقائية"],
   ai: ["artificial intelligence", "generate", "ذكاء اصطناعي"],
   website: ["theme", "design", "editor", "home page", "التصميم", "الثيم", "المحرر"],
+  storePages: ["about us", "contact", "add a page", "من نحن", "تواصل معنا", "إضافة صفحة"],
   collections: ["categories", "collection", "أقسام", "تصنيفات"],
   blog: ["articles", "posts", "مقالات"],
   funnels: ["landing pages", "sales funnel", "صفحات هبوط", "فانل"],

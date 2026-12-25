@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
-import { StorePageList, storePageName } from "./StorePageList";
+import { StorePageList, storePageName, storePathOf } from "./StorePageList";
 import { renderWithProviders } from "@/test/renderWithProviders";
 
 describe("the store's own pages in the editor", () => {
@@ -12,6 +12,12 @@ describe("the store's own pages in the editor", () => {
     expect(screen.getByRole("button", { current: "page" }).textContent).toMatch(/Cart|السلة/);
     await user.click(buttons[1]);
     expect(onSelect).toHaveBeenCalledWith("/product");
+  });
+
+  it("knows the page an address asks for, and nothing else", () => {
+    expect(storePathOf("/cart")).toBe("/cart");
+    expect(storePathOf("/orders")).toBeNull();
+    expect(storePathOf(null)).toBeNull();
   });
 
   it("names each page in the editor's language", () => {

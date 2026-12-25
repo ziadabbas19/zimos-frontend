@@ -41,7 +41,7 @@ export function Drawer({ open, onClose, title, description, children, footer, cl
   return createPortal(
     <div
       data-slot="sheet-backdrop"
-      className="fixed inset-0 z-50 flex items-stretch justify-end bg-ink/32 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:bg-black/55"
+      className="fixed inset-0 z-50 flex items-stretch justify-end bg-scrim px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       onMouseDown={onClose}
     >
       <aside

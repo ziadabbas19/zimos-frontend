@@ -126,7 +126,7 @@ function SignOutDialog({ onClose, returnFocusTo }: { onClose: () => void; return
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-ink/40 p-4" onMouseDown={close}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-scrim p-4" onMouseDown={close}>
       <div
         ref={dialogRef}
         role="alertdialog"

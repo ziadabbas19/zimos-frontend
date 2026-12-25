@@ -15,6 +15,16 @@ export function niceTicks(max: number, count = 4): number[] {
   return Array.from({ length: lines + 1 }, (_, i) => Number((i * step).toPrecision(12)));
 }
 
+/** The same lines for figures that may go under zero (a loss): zero is always one of them. `min` is 0 or less, `max` 0 or more. */
+export function signedTicks(min: number, max: number): number[] {
+  const up = niceTicks(Math.max(max, -min));
+  if (!(min < 0)) return up;
+  const step = up[1];
+  const from = Math.floor(min / step + 1e-9);
+  const to = Math.ceil(max / step - 1e-9);
+  return Array.from({ length: to - from + 1 }, (_, i) => Number(((from + i) * step).toPrecision(12)));
+}
+
 /**
  * A smooth line through every point that never goes above or below its two
  * ends between them (monotone cubic): a day with no orders stays on the

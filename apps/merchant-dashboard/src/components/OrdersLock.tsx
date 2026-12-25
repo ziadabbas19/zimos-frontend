@@ -128,7 +128,7 @@ export function BalanceWidget({ className }: { className?: string }) {
   const label = `${t.balanceLabel}: ${formatMinorMoney(wallet.balance, wallet.currency)} · ${coverText}`;
   const pill = cn(
     "flex h-9 shrink-0 items-center gap-1.5 rounded-full border ps-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-primary",
-    canTopUp ? "pe-2.5 sm:pe-1" : "pe-2.5",
+    canTopUp ? "pe-2.5 xl:pe-1" : "pe-2.5",
     tone === "danger"
       ? "border-danger/40 bg-danger-soft text-danger"
       : tone === "low"
@@ -139,9 +139,10 @@ export function BalanceWidget({ className }: { className?: string }) {
   const body = (
     <>
       <IconWallet className="size-4 shrink-0" aria-hidden />
-      {/* On a phone: the orders it covers only; the whole pill opens the top-up. */}
-      <span className="tabular hidden whitespace-nowrap sm:inline">{formatMinorMoney(wallet.balance, wallet.currency)}</span>
-      <span className="hidden opacity-60 sm:inline" aria-hidden>
+      {/* The balance and its button stand on a wide screen, where the bar has room for them. Narrower: the
+          orders it covers, on a phone their number only; the whole pill opens the top-up. */}
+      <span className="tabular hidden whitespace-nowrap xl:inline">{formatMinorMoney(wallet.balance, wallet.currency)}</span>
+      <span className="hidden opacity-60 xl:inline" aria-hidden>
         ·
       </span>
       <span className="whitespace-nowrap">
@@ -153,7 +154,7 @@ export function BalanceWidget({ className }: { className?: string }) {
       {canTopUp && (
         <span
           className={cn(
-            "ms-0.5 hidden h-7 items-center rounded-full px-2.5 font-semibold whitespace-nowrap text-white sm:inline-flex",
+            "ms-0.5 hidden h-7 items-center rounded-full px-2.5 font-semibold whitespace-nowrap text-white xl:inline-flex",
             tone === "danger" ? "bg-danger" : "bg-primary"
           )}
         >

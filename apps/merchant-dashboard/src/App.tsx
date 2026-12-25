@@ -97,6 +97,7 @@ const SocialProofPage = lazy(() => import("@/pages/offers/EngagementPages").then
 const ProductFeedPage = lazy(() => import("@/pages/offers/ProductFeedPage").then((m) => ({ default: m.ProductFeedPage })));
 const ShippingTaxPage = lazy(() => import("@/pages/shipping/ShippingTaxPage").then((m) => ({ default: m.ShippingTaxPage })));
 const PaymentsPage = lazy(() => import("@/pages/payments/PaymentsPage").then((m) => ({ default: m.PaymentsPage })));
+const StorePagesPage = lazy(() => import("@/pages/website/StorePagesPage").then((m) => ({ default: m.StorePagesPage })));
 const WebsitePage = lazy(() => import("@/pages/website/WebsitePage").then((m) => ({ default: m.WebsitePage })));
 const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
 const SubscriptionPage = lazy(() => import("@/pages/subscription/SubscriptionPage").then((m) => ({ default: m.SubscriptionPage })));
@@ -297,6 +298,7 @@ export default function App() {
                         <Route path="/shipping" element={<LazyRoute><ShippingTaxPage /></LazyRoute>} />
                         <Route path="/payments" element={<LazyRoute><PaymentsPage /></LazyRoute>} />
                         <Route path="/website" element={<LazyRoute><WebsitePage /></LazyRoute>} />
+                        <Route path="/website/pages" element={<LazyRoute><StorePagesPage /></LazyRoute>} />
                         <Route path="/funnels" element={<LazyRoute><FunnelsPage /></LazyRoute>} />
                         <Route path="/analytics" element={<LazyRoute><ReportsPage /></LazyRoute>} />
                         <Route path="/analytics/list/:report" element={ANALYTICS_BOARD_ENABLED ? <LazyRoute><ListReportPage /></LazyRoute> : <Navigate to="/analytics" replace />} />

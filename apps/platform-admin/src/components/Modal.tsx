@@ -39,7 +39,7 @@ export function Modal({ open, onClose, title, description, children, footer, cla
   target.current ??= overlayTarget();
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 py-12" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-scrim p-4 py-12" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"

@@ -259,7 +259,7 @@ export function SheetFrame({
           ref={backdropRef}
           forceRender
           data-slot="sheet-backdrop"
-          className="fixed inset-0 z-40 bg-ink/32 transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none dark:bg-black/55"
+          className="fixed inset-0 z-40 bg-scrim transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none"
         />
         {/* overflow: clip, not hidden — a hidden box can still be scrolled by the browser when focus lands on a
             field while the sheet is rising, which left the sheet shifted up with a gap under it. */}

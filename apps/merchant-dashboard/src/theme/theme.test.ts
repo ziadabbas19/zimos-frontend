@@ -30,9 +30,16 @@ describe("the dashboard's theme", () => {
   });
 
   it("sets the light and the dark neutrals, and the dark card shadow where index.css set its own", () => {
-    expect(tokens).toMatch(/:root \{[^}]*--color-paper: #f5f6f8;/);
+    expect(tokens).toMatch(/:root \{[^}]*--color-paper: #fafcff;/);
     expect(tokens).toMatch(/\.dark \{[^}]*--color-paper: #0e1014;/);
     expect(tokens).toMatch(/html\.dark \{\s*--shadow-card: /);
+  });
+
+  it("covers the page with its own ground while it loads, and with a light wash under a dialog: no grey veil", () => {
+    expect(read("ui/z-loader/z-loader.tsx")).toContain("var(--lg-bg-base,var(--page-ground,#fff))");
+    expect(tokens).toMatch(/:root \{[^}]*--scrim: color-mix\(in srgb, var\(--wash\) 13%, transparent\);/);
+    expect(tokens).toMatch(/\.dark \{[^}]*--scrim: rgb\(0 0 0 \/ 0\.58\);/);
+    for (const dialog of ["Modal.tsx", "Sheet.tsx", "CommandPalette.tsx"]) expect(read(`components/${dialog}`)).toMatch(/fixed inset-0[^"]*bg-scrim/);
   });
 
   it("is loaded after index.css, tokens first", () => {
@@ -65,7 +72,7 @@ describe("the dashboard's theme", () => {
     const layout = read("components/DashboardLayout.tsx");
     const menu = read("components/shell/SidebarNav.tsx");
     expect(menu).toContain('import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";');
-    expect(menu).toContain("<ZimosLogo height={22} />");
+    expect(menu).toContain("<ZimosLogo height={28} />");
     expect(layout).toContain('data-slot="side-menu"');
     expect(layout).toContain('data-slot="toolbar"');
   });
