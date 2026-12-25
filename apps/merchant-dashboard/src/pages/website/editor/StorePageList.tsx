@@ -20,6 +20,11 @@ export const STORE_PAGES: ReadonlyArray<{ path: StorePath; en: string; ar: strin
   { path: "/checkout", en: "Checkout", ar: "الدفع" },
 ];
 
+/** `?store=` in the editor's address, from the store's list of pages; null for anything it does not know. */
+export function storePathOf(value: string | null): StorePath | null {
+  return STORE_PAGES.find((page) => page.path === value)?.path ?? null;
+}
+
 export function storePageName(path: StorePath, locale: string): string {
   const page = STORE_PAGES.find((p) => p.path === path);
   return page ? (locale === "ar" ? page.ar : page.en) : path;

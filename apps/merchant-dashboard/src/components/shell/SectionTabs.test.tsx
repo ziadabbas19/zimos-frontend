@@ -34,10 +34,10 @@ describe("the products' row with fewer tabs", () => {
 });
 
 describe("the Store editor's row", () => {
-  it("has Collections beside the editor, not in the products' row", () => {
+  it("has the store's pages and Collections beside the editor, not in the products' row", () => {
     renderWithProviders(<DashboardLayout />, { route: "/catalog/collections" });
     const row = screen.getByRole("navigation", { name: "Store editor: pages" });
-    expect(within(row).getAllByRole("link").map((tab) => tab.getAttribute("href")).slice(0, 2)).toEqual(["/website", "/catalog/collections"]);
+    expect(within(row).getAllByRole("link").map((tab) => tab.getAttribute("href")).slice(0, 3)).toEqual(["/website", "/website/pages", "/catalog/collections"]);
     expect(within(row).getByRole("link", { current: "page" })).toHaveAttribute("href", "/catalog/collections");
   });
 });
