@@ -296,8 +296,8 @@ export function DevelopersSection() {
 }
 
 /** The store's API keys on their own: their page in the app library (pages/apps). */
-export function StoreApiKeys({ onForbidden }: { onForbidden: () => void }) {
-  return <ApiKeysPanel t={useT(STRINGS)} onForbidden={onForbidden} />;
+export function StoreApiKeys(props: { onForbidden: () => void; onChanged?: () => void }) {
+  return <ApiKeysPanel t={useT(STRINGS)} {...props} />;
 }
 
 /**
@@ -333,7 +333,7 @@ function SecretBox({ t, value }: { t: T; value: string }) {
 // API keys
 // ---------------------------------------------------------------------
 
-function ApiKeysPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
+function ApiKeysPanel({ t, onForbidden, onChanged }: { t: T; onForbidden: () => void; /** A key was made or revoked. */ onChanged?: () => void }) {
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -352,6 +352,11 @@ function ApiKeysPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
   const minting = !plan.gated("api_access");
   const [creating, setCreating] = useState(false);
   const [revoking, setRevoking] = useState<ApiKeyDto | null>(null);
+
+  function reread() {
+    onChanged?.();
+    void keys.refresh({ silent: true });
+  }
 
   return (
     <div data-search-anchor="api-keys">
@@ -424,7 +429,7 @@ function ApiKeysPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
         t={t}
         open={creating}
         onClose={() => setCreating(false)}
-        onCreated={() => void keys.refresh({ silent: true })}
+        onCreated={reread}
       />
 
       <ConfirmDialog
@@ -445,7 +450,7 @@ function ApiKeysPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
           }
           setRevoking(null);
           toast.success(t.keyRevoked);
-          void keys.refresh({ silent: true });
+          reread();
         }}
       />
     </div>

@@ -231,6 +231,7 @@ const FILTER_FROM = 6;
 export function TrackingPixelsSection({
   onEventsChanged,
   onCount,
+  onChanged,
   platform,
 }: {
   /** Only this platform's pixels, and a new one goes on it: its page in the app library (pages/apps). */
@@ -241,6 +242,8 @@ export function TrackingPixelsSection({
    * known: the page shows the rest of its tools only where they say something.
    */
   onCount?: (count: number, serverCount: number) => void;
+  /** A pixel was saved, switched on or off, or deleted. */
+  onChanged?: () => void;
 } = {}) {
   const t = useT(STRINGS);
   const toast = useToast();
@@ -269,6 +272,7 @@ export function TrackingPixelsSection({
   async function toggleActive(pixel: TrackingPixelDto) {
     try {
       await trackingPixelsUpdate(apiClient, workspaceId, pixel.id, { isActive: !pixel.isActive });
+      onChanged?.();
       await refresh({ silent: true });
     } catch (err) {
       toast.error(errorMessage(err));
@@ -475,6 +479,7 @@ export function TrackingPixelsSection({
           onSaved={async (created) => {
             setEditing(null);
             toast.success(created > 1 ? fmt(t.createdMany, { n: created }) : created ? t.created : t.updated);
+            onChanged?.();
             await refresh({ silent: true });
           }}
         />
@@ -494,6 +499,7 @@ export function TrackingPixelsSection({
           await trackingPixelsDelete(apiClient, workspaceId, deleting.id);
           setDeleting(null);
           toast.success(t.deleted);
+          onChanged?.();
           await refresh({ silent: true });
         }}
       />
