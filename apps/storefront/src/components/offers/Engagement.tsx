@@ -316,9 +316,10 @@ function NewsletterFields({
 
 /**
  * The store's sign-up form where the merchant put it: a band above the
- * footer, or a popup after a delay (once per visitor, never on checkout).
+ * footer, or a popup after a delay (once per visitor, never on checkout nor
+ * over the website editor's canvas).
  */
-export function NewsletterSignup({ workspaceId }: { workspaceId: string }) {
+export function NewsletterSignup({ workspaceId, inEditor = false }: { workspaceId: string; inEditor?: boolean }) {
   const text = useCopy(TEXT);
   const pathname = usePathname() ?? "";
   const [config, setConfig] = useState<StorefrontNewsletter | null>(null);
@@ -348,7 +349,7 @@ export function NewsletterSignup({ workspaceId }: { workspaceId: string }) {
 
   const popup = config?.placement === "popup";
   useEffect(() => {
-    if (!popup || !config || quietPath(pathname)) return;
+    if (!popup || !config || quietPath(pathname) || inEditor || /\/preview\//.test(pathname)) return;
     try {
       if (localStorage.getItem(NL_KEY(workspaceId))) return;
     } catch {
@@ -360,7 +361,7 @@ export function NewsletterSignup({ workspaceId }: { workspaceId: string }) {
     }, config.delaySeconds * 1000);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [popup, config, pathname, workspaceId]);
+  }, [popup, config, pathname, workspaceId, inEditor]);
 
   useEffect(() => {
     if (!open) return;
