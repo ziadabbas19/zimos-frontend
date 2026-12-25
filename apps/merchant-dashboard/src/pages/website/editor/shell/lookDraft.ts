@@ -13,7 +13,7 @@ type Live = Pick<Workspace, "themeSettings" | "logoUrl"> | null;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-const partOf = (look: StoreLook): WebsiteLookPart => lookToWorkspacePatch({}, look);
+const partOf = (look: StoreLook): WebsiteLookPart => lookToWorkspacePatch(look.xsLook ? { xsLook: look.xsLook } : {}, look);
 
 export function lookDraftOf(look: StoreLook, live: StoreLook): WebsiteLookDraft {
   return { look: partOf(look), base: partOf(live) };
@@ -22,7 +22,7 @@ export function lookDraftOf(look: StoreLook, live: StoreLook): WebsiteLookDraft 
 /** Every key of `themeSettings` the look writes (Backend siteCopies.js LOOK_KEYS). */
 const LOOK_KEYS = [
   "storeTheme", "primaryColor", "primaryColorSource", "primaryColorDark", "secondaryColor", "fontFamily", "cornerRadius",
-  "header", "footer", "storePages", "xsTokens", "storeWords", "fonts",
+  "header", "footer", "storePages", "xsLook", "xsTokens", "storeWords", "fonts",
 ];
 
 /**

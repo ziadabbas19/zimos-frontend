@@ -30,4 +30,11 @@ describe("the store look's draft", () => {
     const later = { logoUrl: "https://cdn.test/new.png", themeSettings: { primaryColor: "#000000", secondaryColor: "#ffffff", storeWords: { ar: {} } } };
     expect(sameLook(withLookDraft(later, wholeLookDraft(kept)), kept)).toBe(true);
   });
+
+  it("keeps the imported template a copy wears, or that it wears none, whatever the store takes since", () => {
+    const wearing = (xsLook: string) => ({ ...live, themeSettings: { ...live.themeSettings, xsLook } });
+    const kept = wholeLookDraft(readStoreLook(wearing("nova")));
+    expect(withLookDraft(wearing("atlas"), kept).xsLook).toBe("nova");
+    expect(withLookDraft(wearing("atlas"), wholeLookDraft(readStoreLook(live))).xsLook).toBeUndefined();
+  });
 });

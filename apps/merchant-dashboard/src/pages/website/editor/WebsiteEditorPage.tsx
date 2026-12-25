@@ -125,7 +125,7 @@ function WebsiteEditor() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const workspaceId = useWorkspaceId();
-  const { currentWorkspace } = useWorkspace();
+  const { currentWorkspace, refresh: refreshStore } = useWorkspace();
   const xsLook = typeof currentWorkspace?.themeSettings?.xsLook === "string" && currentWorkspace.themeSettings.xsLook !== "" ? currentWorkspace.themeSettings.xsLook : null;
   // The imported templates' extras — their bands in the library, their tools on the page, the store's
   // own pages in the page list, copy and paste — on a store that wears one of those templates (or while
@@ -1111,8 +1111,14 @@ function WebsiteEditor() {
         onOpenChange={setHistoryOpen}
         workspaceId={workspaceId}
         websiteId={websiteId}
-        liveRevisionId={website?.publishedRevisionId ?? null}
-        onRestored={doc.reloadSite}
+        // A copy that was live once still names the version it had then: shoppers do not see it now.
+        liveRevisionId={website && !doc.isCopy ? (website.publishedRevisionId ?? null) : null}
+        copy={doc.isCopy}
+        onRestored={async () => {
+          await doc.reloadSite();
+          // Its look went live with it.
+          if (doc.isCopy) await refreshStore({ silent: true });
+        }}
       />
 
       {settingsOpen && page && (

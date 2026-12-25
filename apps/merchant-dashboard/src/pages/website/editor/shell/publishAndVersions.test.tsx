@@ -202,7 +202,7 @@ describe("the publish sheet", () => {
 });
 
 describe("published versions", () => {
-  function renderHistory(over: { liveRevisionId?: string | null; locale?: "en" | "ar" } = {}) {
+  function renderHistory(over: { liveRevisionId?: string | null; copy?: boolean; locale?: "en" | "ar" } = {}) {
     const onRestored = vi.fn();
     Object.assign(authMock, { user: { id: "user_1", email: "agent@zimos.test", fullName: "Amr Hassan", status: "active" } });
     const view = renderWithProviders(
@@ -212,6 +212,7 @@ describe("published versions", () => {
         workspaceId="ws_1"
         websiteId="w1"
         liveRevisionId={over.liveRevisionId === undefined ? "rev_3" : over.liveRevisionId}
+        copy={over.copy}
         onRestored={onRestored}
       />,
       { locale: over.locale ?? "en" }
@@ -245,6 +246,18 @@ describe("published versions", () => {
     await user.click(within(question).getByRole("button", { name: "Keep the current one" }));
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(onRestored).not.toHaveBeenCalled();
+  });
+
+  it("on a kept copy, says it takes the store's place with its own look", async () => {
+    serveRevisions();
+    const { user } = renderHistory({ liveRevisionId: null, copy: true });
+    // Its versions were live once; none is now, so each can be put back.
+    const restore = await screen.findAllByRole("button", { name: "Restore this version" });
+    expect(restore).toHaveLength(2);
+    await user.click(restore[0]);
+    const question = screen.getByRole("alertdialog", { name: "Restore version 3?" });
+    expect(question).toHaveTextContent("takes your store's place at once");
+    expect(question).not.toHaveTextContent("The draft you are editing does not change");
   });
 
   it("puts the chosen version live and tells the editor", async () => {
