@@ -32,6 +32,7 @@ import {
   storefrontHolidayOf,
   storeCartSheetOf,
   storeEmailSignupOf,
+  storeOffersOn,
 } from "@store-builder/api-client";
 import { FloatingWhatsapp } from "@/components/FloatingWhatsapp";
 import { brandingRemoved } from "@/components/PoweredByZimos";
@@ -183,6 +184,8 @@ export default async function StoreLayout({
   const locale = await getStoreLocale(store);
   const t = getDictionary(locale);
   const collections = await collectionsAsked;
+  // The offers switched on: one that is off is neither drawn nor asked for.
+  const offersOn = storeOffersOn(store);
   const info: StoreInfo = {
     workspaceId,
     id: store.id,
@@ -218,6 +221,7 @@ export default async function StoreLayout({
     // Where shoppers may sign up for the store's emails (lib/emailSignup); undefined from an older API.
     emailSignup: storeEmailSignupOf(store),
     cartSheet: storeCartSheetOf(store),
+    offersOn,
   };
   // GET /store/:workspaceId doesn't name a websiteId yet; read it defensively
   // so events carry it as soon as the API sends one.
@@ -334,7 +338,7 @@ export default async function StoreLayout({
                 )}
                 <HideInFunnel>
                   {/* The merchant's sign-up form: a band above the footer, or a popup (Offers → Newsletter). */}
-                  <NewsletterSignup workspaceId={store.id} />
+                  {offersOn.newsletter && <NewsletterSignup workspaceId={store.id} />}
                   {/* The store's email signup above whichever footer is drawn (Marketing → Email campaigns → Signup placement). */}
                   <FooterEmailSignup />
                   {xsShell ? (
@@ -347,9 +351,9 @@ export default async function StoreLayout({
                       steps aside with the rest of the store's chrome. */}
                   <StoreCartSheet />
                   {/* The merchant's exit popup, once per visitor (Offers → Exit popup). */}
-                  <ExitDownsell workspaceId={store.id} />
+                  {offersOn.exitDownsell && <ExitDownsell workspaceId={store.id} />}
                   {/* Sales notifications from real orders (Offers → Sales notifications). */}
-                  <SocialProofPopup workspaceId={store.id} />
+                  {offersOn.socialProof && <SocialProofPopup workspaceId={store.id} />}
                   {/* The email signup popup, once per visitor, never at checkout (Signup placement). */}
                   <EmailSignupPopup />
                   {floatingWhatsapp && <FloatingWhatsapp phone={floatingWhatsapp.phone} message={floatingWhatsapp.message} />}

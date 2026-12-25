@@ -15,6 +15,7 @@ import type {
   StorefrontHoliday,
   StoreEmailSignup,
   StorefrontCartSheet,
+  StoreOffersOn,
 } from "@store-builder/api-client";
 import {
   DEFAULT_LOCALE,
@@ -79,6 +80,8 @@ export interface StoreInfo {
    * checkout button. Every store's; the defaults from an older API.
    */
   cartSheet?: StorefrontCartSheet | null;
+  /** Which offers with a request of their own are switched on (GET /store/:ws `offersOn`); absent, each one is asked for. */
+  offersOn?: StoreOffersOn;
 }
 
 /** How a store that delivers itself takes orders (GET /store/:ws `delivery`). */
