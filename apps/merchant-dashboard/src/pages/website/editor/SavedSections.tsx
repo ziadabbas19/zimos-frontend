@@ -277,7 +277,7 @@ export function SavedSectionsLibrary({ onInsert, funnelId }: { onInsert: (sectio
                     title={ui.removeSaved}
                     onClick={() => setPendingRemove(saved)}
                   >
-                    <IconDelete className="size-4 text-danger" aria-hidden />
+                    <IconDelete className="size-4 text-ink-soft group-hover/button:text-danger" aria-hidden />
                   </Button>
                 </div>
               </div>

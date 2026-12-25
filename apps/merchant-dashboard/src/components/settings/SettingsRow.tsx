@@ -182,7 +182,7 @@ export interface SettingsLinkRowProps {
   label: string;
   hint?: string;
   icon?: IconComponent;
-  /** The icon tile's colour. Default "blue" (the brand). */
+  /** What the setting is about (SettingsTone). */
   tone?: SettingsTone;
   /** What the setting is now, in quiet ink before the caret («٣ أعضاء», «شغّال»). */
   value?: ReactNode;

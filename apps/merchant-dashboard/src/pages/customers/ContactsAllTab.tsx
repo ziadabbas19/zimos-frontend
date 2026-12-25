@@ -233,7 +233,7 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
       header: t.colType,
       cell: (contact) => (
         <div className="flex flex-wrap gap-1">
-          <StatusBadge value={contact.type} tone={contact.type === "customer" ? "success" : "info"} text={c[`type_${contact.type}`]} />
+          <StatusBadge value={contact.type} tone="neutral" text={c[`type_${contact.type}`]} />
           {contact.isBlacklisted && <StatusBadge value="blacklisted" tone="danger" text={t.blacklisted} />}
         </div>
       ),

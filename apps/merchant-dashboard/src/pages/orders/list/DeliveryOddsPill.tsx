@@ -28,9 +28,9 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-// The word carries the meaning; the colour only helps.
+// The word carries the meaning; the colour is for the orders worth a call before they are sent.
 const TONE = {
-  high: { text: "text-success", box: "bg-success-soft" },
+  high: { text: "text-ink-soft", box: "bg-paper-sunken" },
   mid: { text: "text-accent-dark", box: "bg-accent-soft" },
   low: { text: "text-danger", box: "bg-danger-soft" },
 } as const;
@@ -38,7 +38,7 @@ const QUIET = { text: "text-ink-soft", box: "bg-paper-sunken" } as const;
 
 /**
  * How likely the order is to be delivered, as the Sharks panel shows it: a
- * truck in its level's colour, the percentage, and the word under them.
+ * truck, amber or red when the chance is not good, the percentage, and the word under them.
  * `compact`: one line, for a phone's card. `muted` on an order already
  * closed, where it is history: grey, so the open ones stand out.
  */

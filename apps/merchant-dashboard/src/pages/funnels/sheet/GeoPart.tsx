@@ -176,7 +176,7 @@ export function GeoPart({ funnelId, nav }: { funnelId: string; nav: ReactNode })
                         disabled={busy}
                         onClick={() => void remove(rule)}
                       >
-                        <IconDelete className="size-4 text-danger" aria-hidden />
+                        <IconDelete className="size-4 text-ink-soft group-hover/button:text-danger" aria-hidden />
                       </Button>
                     </li>
                   );

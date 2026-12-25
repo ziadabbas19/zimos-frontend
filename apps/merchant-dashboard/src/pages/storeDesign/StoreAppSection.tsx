@@ -5,6 +5,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { ColorField } from "@/components/ColorField";
 import { DataState } from "@/components/DataState";
@@ -67,6 +68,9 @@ export function StoreAppSection() {
     if (loaded.data) setDraft(loaded.data);
   }, [loaded.data]);
 
+  const dirty = loaded.data != null && JSON.stringify(draft) !== JSON.stringify(loaded.data);
+  useReportDirty(dirty);
+
   const set = (patch: Partial<StoreAppSettings>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   async function save() {
@@ -107,7 +111,7 @@ export function StoreAppSection() {
           )}
           {error && <Alert variant="danger">{error}</Alert>}
           <div className="text-end">
-            <Button type="button" className="min-h-11" disabled={busy} onClick={() => void save()}>
+            <Button type="button" className="min-h-11" disabled={busy || !dirty} onClick={() => void save()}>
               {busy ? t.saving : t.save}
             </Button>
           </div>

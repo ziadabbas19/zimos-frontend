@@ -79,7 +79,7 @@ const STRINGS = {
     check_privacy_policy: "A privacy policy",
     check_products: "At least one product in the feed",
     check_feed_enabled: "The feed is published",
-    fix_store_info: "Store information",
+    fix_store_info: "Contact and social links",
     fix_legal: "Policies",
     fix_catalog: "Products",
   },
@@ -132,7 +132,7 @@ const STRINGS = {
 } satisfies Messages;
 
 /** Where each kind of gap is fixed. Store info and policies are on the store settings screen. */
-const FIX_ROUTE: Record<string, string | null> = { store_info: "/store-settings", legal: "/store-settings", catalog: "/catalog", feed: null };
+const FIX_ROUTE: Record<string, string | null> = { store_info: "/store-settings/store-info", legal: "/store-settings/policies", catalog: "/catalog", feed: null };
 
 /** The API base as an absolute URL: the dashboard may be configured with a relative one. */
 function absoluteApiBase(): string {

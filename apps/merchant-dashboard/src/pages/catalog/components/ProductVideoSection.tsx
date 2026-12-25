@@ -150,7 +150,7 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
                 ) : (
                   <video src={v.url} controls preload="metadata" className="aspect-video w-full rounded-[0.5rem] border border-line bg-black" />
                 )}
-                <IconButton icon={IconDelete} label={t.remove} className="text-danger hover:bg-danger-soft" disabled={busy} onClick={() => void remove(i)} />
+                <IconButton icon={IconDelete} label={t.remove} className="hover:bg-danger-soft hover:text-danger" disabled={busy} onClick={() => void remove(i)} />
               </li>
             ))}
           </ul>

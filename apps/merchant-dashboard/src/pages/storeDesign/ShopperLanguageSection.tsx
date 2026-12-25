@@ -5,15 +5,16 @@ import { HelpMark } from "@/components/HelpMark";
 import { Section } from "@/components/Section";
 import { Segmented } from "@/components/Segmented";
 import { useToast } from "@/components/Toast";
-import { IconGlobe } from "@/components/icons";
+import { IconGlobe, IconPhoneDevice } from "@/components/icons";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { STORE_ALWAYS_LIGHT_ENABLED } from "@/lib/features";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 
 const STRINGS = {
   en: {
-    title: "Shoppers' language and look",
-    description: "The language and the look your store opens in, and whether shoppers can switch them.",
+    title: "Shoppers' language",
+    description: "The language your store opens in, and whether shoppers can switch it.",
     opensIn: "Store opens in",
     opensInHint: "A shopper's own choice wins. Anything you haven't translated shows as you wrote it.",
     ar: "Arabic",
@@ -45,11 +46,13 @@ const STRINGS = {
     buyBarHint: "On the product page: its picture, name and price beside “Add to cart”, on computers too.",
     ownMode: "Your store's current header has its own light/dark switch.",
     darkAlready: "Your store's template is dark already, so it has no light look to switch to.",
+    lookTitle: "The store on a phone",
+    lookDescription: "The bars that keep buying and moving around in reach.",
     saved: "Saved.",
   },
   ar: {
-    title: "لغة المتجر ومظهره للمشترين",
-    description: "اللغة والمظهر اللذان يفتح بهما متجرك، وهل يستطيع المشتري تغييرهما.",
+    title: "لغة المتجر للمشترين",
+    description: "اللغة التي يفتح بها متجرك، وهل يستطيع المشتري تغييرها.",
     opensIn: "يفتح المتجر بـ",
     opensInHint: "اختيار المشتري نفسه يتقدّم على هذا. وما لم تترجمه يظهر كما كتبته.",
     ar: "العربية",
@@ -81,6 +84,8 @@ const STRINGS = {
     buyBarHint: "في صفحة المنتج: صورته واسمه وسعره بجانب «أضف للسلة»، وعلى الكمبيوتر أيضًا.",
     ownMode: "رأس متجرك الحالي له زر فاتح/داكن خاص به.",
     darkAlready: "قالب متجرك داكن أصلًا، فليس له مظهر فاتح يُبدَّل إليه.",
+    lookTitle: "المتجر على الهاتف",
+    lookDescription: "الأشرطة التي تُبقي الشراء والتنقل في متناول اليد.",
     saved: "تم الحفظ.",
   },
 } satisfies Messages;
@@ -184,8 +189,8 @@ function OfferButtonFields({ saved, busy, t, onSave }: { saved: Blob; busy: bool
   );
 }
 
-/** Store settings → Languages: the language and the look the store opens in, and their buttons. Each change saves at once. */
-export function ShopperLanguageSection() {
+/** What both sections below read, and how a change of either is saved: at once, on the server's copy. */
+function useShopperDisplay() {
   const t = useT(STRINGS);
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -198,10 +203,6 @@ export function ShopperLanguageSection() {
   // The button sits in an imported template's header; any other header has its own switch in the editor.
   const xsLook = (themeSettings as Blob | undefined)?.xsLook;
   const templateHeader = typeof xsLook === "string" && xsLook.trim() !== "";
-  const darkAlready = templateHeader && DARK_ALREADY.has(String(xsLook));
-  const bar = (themeSettings as Blob | undefined)?.mobileToolbar === true;
-  const toolbar = objectOf((themeSettings as Blob | undefined)?.toolbar);
-  const floating = toolbar.style === "floating";
 
   function change(next: Partial<ShopperDisplay>) {
     return write((current) => {
@@ -226,6 +227,27 @@ export function ShopperLanguageSection() {
       setBusy(false);
     }
   }
+
+  return { t, busy, themeSettings, display, xsLook, templateHeader, change, write };
+}
+
+type SwitchRow = [label: string, hint: string, checked: boolean, set: (on: boolean) => Promise<void>];
+
+function SwitchRows({ rows, busy }: { rows: SwitchRow[]; busy: boolean }) {
+  return rows.map(([label, hint, checked, set]) => (
+    <label key={label} className="flex cursor-pointer items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-ink">{label}</span>
+        <span className="mt-0.5 block text-xs text-ink-soft">{hint}</span>
+      </span>
+      <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={checked} disabled={busy} onChange={(e) => void set(e.target.checked)} />
+    </label>
+  ));
+}
+
+/** Site settings → Languages: the language the store opens in, its button, and how numbers read. Each change saves at once. */
+export function ShopperLanguageSection() {
+  const { t, busy, display, templateHeader, change } = useShopperDisplay();
 
   return (
     <Section title={t.title} icon={IconGlobe} tone="green" description={t.description}>
@@ -263,63 +285,82 @@ export function ShopperLanguageSection() {
             onChange={(e) => void change({ localeSwitch: e.target.checked })}
           />
         </label>
-        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <p className="text-sm font-medium text-ink">{t.looksIn}</p>
-              {!darkAlready && <HelpMark>{t.looksInHint}</HelpMark>}
-            </div>
-            {darkAlready && <p className="mt-0.5 text-xs text-ink-soft">{t.darkAlready}</p>}
-          </div>
-          {!darkAlready && (
-            <Segmented
-              size="sm"
-              value={display.colorMode}
-              onChange={(colorMode) => {
-                if (!busy) void change({ colorMode });
-              }}
-              label={t.looksIn}
-              options={[
-                { value: "light", label: t.light },
-                { value: "dark", label: t.dark },
-              ]}
-            />
-          )}
-        </div>
-        {!darkAlready && (
-          <label className="flex cursor-pointer items-start justify-between gap-3 py-3">
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-ink">{t.modeButton}</span>
-              <span className="mt-0.5 block text-xs text-ink-soft">{templateHeader ? t.modeButtonHint : `${t.modeButtonHint} ${t.ownMode}`}</span>
-            </span>
-            <input
-              type="checkbox"
-              className="mt-0.5 size-5 shrink-0 accent-primary"
-              checked={display.colorModeSwitch}
-              disabled={busy}
-              onChange={(e) => void change({ colorModeSwitch: e.target.checked })}
-            />
-          </label>
-        )}
-        {(
-          [
+        <SwitchRows
+          busy={busy}
+          rows={[
             [t.digits, t.digitsHint, display.digits === "latin", (on) => change({ digits: on ? "latin" : "auto" })],
             [t.whole, t.wholeHint, display.wholePrices, (on) => change({ wholePrices: on })],
+          ]}
+        />
+      </div>
+    </Section>
+  );
+}
+
+/** Site settings → General: light or dark, and the bars a phone keeps in reach. Each change saves at once. */
+export function ShopperLookSection() {
+  const { t, busy, themeSettings, display, xsLook, templateHeader, change, write } = useShopperDisplay();
+  const darkAlready = templateHeader && DARK_ALREADY.has(String(xsLook));
+  const bar = (themeSettings as Blob | undefined)?.mobileToolbar === true;
+  const toolbar = objectOf((themeSettings as Blob | undefined)?.toolbar);
+  const floating = toolbar.style === "floating";
+
+  return (
+    <Section title={t.lookTitle} icon={IconPhoneDevice} tone="blue" description={t.lookDescription}>
+      <div className="divide-y divide-line" data-slot="shopper-look">
+        {/* Where every store is light the storefront reads neither: a switch that does nothing is not offered. */}
+        {!STORE_ALWAYS_LIGHT_ENABLED && (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <p className="text-sm font-medium text-ink">{t.looksIn}</p>
+                  {!darkAlready && <HelpMark>{t.looksInHint}</HelpMark>}
+                </div>
+                {darkAlready && <p className="mt-0.5 text-xs text-ink-soft">{t.darkAlready}</p>}
+              </div>
+              {!darkAlready && (
+                <Segmented
+                  size="sm"
+                  value={display.colorMode}
+                  onChange={(colorMode) => {
+                    if (!busy) void change({ colorMode });
+                  }}
+                  label={t.looksIn}
+                  options={[
+                    { value: "light", label: t.light },
+                    { value: "dark", label: t.dark },
+                  ]}
+                />
+              )}
+            </div>
+            {!darkAlready && (
+              <label className="flex cursor-pointer items-start justify-between gap-3 py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-ink">{t.modeButton}</span>
+                  <span className="mt-0.5 block text-xs text-ink-soft">{templateHeader ? t.modeButtonHint : `${t.modeButtonHint} ${t.ownMode}`}</span>
+                </span>
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-5 shrink-0 accent-primary"
+                  checked={display.colorModeSwitch}
+                  disabled={busy}
+                  onChange={(e) => void change({ colorModeSwitch: e.target.checked })}
+                />
+              </label>
+            )}
+          </>
+        )}
+        <SwitchRows
+          busy={busy}
+          rows={[
             [t.buyBar, t.buyBarHint, objectOf((themeSettings as Blob | undefined)?.buyBar).style === "card", (on) => write((current) => ({ ...current, buyBar: { ...objectOf(current.buyBar), style: on ? "card" : "plain" } }))],
             [t.toolbar, t.toolbarHint, bar, (on) => write((current) => ({ ...current, mobileToolbar: on }))],
             ...(bar
-              ? ([[t.floating, t.floatingHint, floating, (on) => write((current) => ({ ...current, toolbar: { ...objectOf(current.toolbar), style: on ? "floating" : "plain" } }))]] as [string, string, boolean, (on: boolean) => Promise<void>][])
+              ? ([[t.floating, t.floatingHint, floating, (on) => write((current) => ({ ...current, toolbar: { ...objectOf(current.toolbar), style: on ? "floating" : "plain" } }))]] satisfies SwitchRow[])
               : []),
-          ] satisfies [string, string, boolean, (on: boolean) => Promise<void>][]
-        ).map(([label, hint, checked, set]) => (
-          <label key={label} className="flex cursor-pointer items-start justify-between gap-3 py-3 last:pb-0">
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-ink">{label}</span>
-              <span className="mt-0.5 block text-xs text-ink-soft">{hint}</span>
-            </span>
-            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={checked} disabled={busy} onChange={(e) => void set(e.target.checked)} />
-          </label>
-        ))}
+          ]}
+        />
         {bar && floating && (
           <OfferButtonFields
             saved={objectOf(toolbar.offer)}

@@ -368,8 +368,15 @@ export const FEWER_PRODUCT_TABS_ENABLED = import.meta.env.VITE_FEWER_PRODUCT_TAB
 export const PLAIN_LOOK_ENABLED = import.meta.env.VITE_PLAIN_LOOK_ENABLED === "true";
 
 /**
- * The compact view: on a computer the dashboard opens at 90% of its size, so
- * more of a page is in sight (theme/compact.css). A phone keeps its full size.
+ * Every store light: the storefront's NEXT_PUBLIC_ALWAYS_LIGHT_ENABLED. Set it
+ * together with that one, so Site settings stops offering a dark look and a
+ * light/dark button the store no longer draws. Off: both are offered.
+ */
+export const STORE_ALWAYS_LIGHT_ENABLED = import.meta.env.VITE_STORE_ALWAYS_LIGHT_ENABLED === "true";
+
+/**
+ * The compact view: the dashboard opens at 90% of its size, on a computer and
+ * on a phone, so more of a page is in sight (theme/compact.css).
  * Dashboard only, no API switch. Off: full size everywhere.
  */
 export const COMPACT_VIEW_ENABLED = import.meta.env.VITE_COMPACT_VIEW_ENABLED === "true";
@@ -389,6 +396,14 @@ export const HELP_CHAT_ENABLED = import.meta.env.VITE_HELP_CHAT_ENABLED === "tru
  * API runs with ASSISTANT_ENABLED and its key.
  */
 export const ASSISTANT_ENABLED = import.meta.env.VITE_ASSISTANT_ENABLED === "true";
+
+/**
+ * The assistant's game, "Run, Zimo!" (components/help/game): he offers it in his
+ * conversation, to a merchant who is bored or asks to play. Shown only with
+ * HELP_CHAT_ENABLED. The best score stays on the device. Dashboard only, no API
+ * switch. Off: he never speaks of it.
+ */
+export const HELP_GAME_ENABLED = import.meta.env.VITE_HELP_GAME_ENABLED === "true";
 
 /**
  * Fewer requests for the same answers (lib/requestCache): the plan's features,

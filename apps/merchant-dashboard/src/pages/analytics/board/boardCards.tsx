@@ -115,7 +115,8 @@ const RANKS: Record<string, { by: ReportsBoardDimension; metric: BoardMetric }> 
 };
 
 const PEAK: Array<BoardMetric & ReportsKpiKey> = ["totalSales", "orders", "averageOrderValue", "sessions", "conversionRate", "deliveredSales"];
-const TONES = ["bg-primary", "bg-[var(--color-cyan)]", "bg-primary-dark dark:bg-primary/50", "bg-accent", "bg-success"];
+// Shades of one colour, the largest part the deepest: amber and green would read as a warning and as good news.
+const TONES = ["bg-primary", "bg-primary/55", "bg-primary/30", "bg-ink-soft/55", "bg-ink-soft/30"];
 export const ROWS = 5;
 // A year of first orders, as Shopify shows and the server sends; the table scrolls sideways
 // with the month column held in place.

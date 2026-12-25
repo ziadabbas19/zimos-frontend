@@ -43,7 +43,7 @@ import './theme/plain.css'
 import './theme/plain-editor.css'
 // One scale of type and one rhythm of space on every page (theme/type.css).
 import './theme/type.css'
-// The whole dashboard at 90% on a computer (theme/compact.css).
+// The whole dashboard at 90%, on a computer and on a phone (theme/compact.css).
 import './theme/compact.css'
 import { COMPACT_VIEW_ENABLED, PLAIN_LOOK_ENABLED } from './lib/features'
 // The look kept on this device: a choice from before the three looks is carried over on any page, the sign-in ones too.

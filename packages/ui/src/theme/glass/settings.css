@@ -34,40 +34,15 @@
   }
 
   /* ---------------------------------------------------------------- *
-   * Icon tiles: the glyph in its colour on a breath of the same colour,
-   * the square of every other page (IconTile). Blue is the store's own
-   * colour, so a product with another brand gets its own tile; the other
-   * seven are fixed hues, lifted toward white on the dark panes.
+   * Icon tiles: the glyph in quiet ink on a breath of grey, the square of
+   * every other page (IconTile). The list's one colour is the open section.
    * ---------------------------------------------------------------- */
   .zimos-settings-tile {
-    --settings-tone: var(--brand);
-    background-color: color-mix(in srgb, var(--settings-tone) 13%, var(--color-paper-raised));
-    color: var(--settings-tone);
+    background-color: color-mix(in srgb, var(--color-ink) 5%, var(--color-paper-raised));
+    color: var(--color-ink-soft);
   }
   &.dark .zimos-settings-tile {
-    background-color: color-mix(in srgb, var(--settings-tone) 26%, var(--color-paper-raised));
-    color: color-mix(in srgb, var(--settings-tone) 55%, white);
-  }
-  .zimos-settings-tile[data-tone="green"] {
-    --settings-tone: #12854a;
-  }
-  .zimos-settings-tile[data-tone="orange"] {
-    --settings-tone: #c2560c;
-  }
-  .zimos-settings-tile[data-tone="red"] {
-    --settings-tone: #cf2f38;
-  }
-  .zimos-settings-tile[data-tone="purple"] {
-    --settings-tone: #6a43e0;
-  }
-  .zimos-settings-tile[data-tone="gray"] {
-    --settings-tone: #5f6673;
-  }
-  .zimos-settings-tile[data-tone="teal"] {
-    --settings-tone: #0d7f72;
-  }
-  .zimos-settings-tile[data-tone="pink"] {
-    --settings-tone: #be2f7b;
+    background-color: color-mix(in srgb, var(--color-ink) 9%, var(--color-paper-raised));
   }
 
   /* ---------------------------------------------------------------- *

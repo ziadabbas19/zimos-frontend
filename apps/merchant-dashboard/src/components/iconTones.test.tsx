@@ -6,15 +6,30 @@ import { Button } from "@store-builder/ui";
 import { IconOrders } from "@/components/icons";
 import { Section } from "@/components/Section";
 import { SidebarNav } from "@/components/shell/SidebarNav";
-import { NAV_ITEMS } from "@/lib/navigation";
+import { KpiCard } from "@/components/KpiCard";
+import { StatusBadge } from "@/components/StatusBadge";
+import { renderWithProviders } from "@/test/renderWithProviders";
 
 const SRC = join(__dirname, "..");
 const css = readFileSync(join(SRC, "components", "iconTile.css"), "utf8");
-const written = new Set(["blue", ...[...css.matchAll(/data-tone="(\w+)"/g)].map((match) => match[1])]);
 
 describe("the colours icons carry", () => {
-  it("has a colour written for every tone the menu uses", () => {
-    for (const { tone } of NAV_ITEMS) if (tone) expect(written).toContain(tone);
+  it("draws every icon in the same quiet ink, whatever it is about", () => {
+    expect(css).not.toContain("data-tone");
+    expect(css).not.toMatch(/#[0-9a-f]{6}/i);
+    render(<StatusBadge value="delivered" />);
+    expect(screen.getByText("Delivered").className).not.toContain("bg-success-soft");
+  });
+
+  it("colours the one figure that needs a look, and only while it does", () => {
+    const tile = (alert: boolean) => {
+      const { container, unmount } = renderWithProviders(<KpiCard label="Sold out" value={3} icon={<IconOrders />} alert={alert} />);
+      const marked = container.querySelector(".icon-tile")!.hasAttribute("data-alert");
+      unmount();
+      return marked;
+    };
+    expect([tile(true), tile(false)]).toEqual([true, false]);
+    expect(css).toMatch(/\.icon-tile\[data-alert\] \{[^}]*--color-accent-soft/);
   });
 
   it("loads the colours with the menu, which is on pages that draw no tile", () => {
