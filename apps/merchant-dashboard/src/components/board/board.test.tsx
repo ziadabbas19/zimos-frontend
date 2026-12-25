@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { BoardCard, Change, CohortTable, PeakCard, RankBars, StatCard, StepsChart, TrendChart, type PeakMetric } from ".";
-import { labelIndexes, niceTicks, smoothPath } from "./plot";
+import { labelIndexes, niceTicks, signedTicks, smoothPath } from "./plot";
 
 const money = (v: number) => `EGP ${v}`;
 const points = [
@@ -19,6 +19,12 @@ describe("the arithmetic", () => {
     expect(niceTicks(40)).toEqual([0, 10, 20, 30, 40]);
     expect(niceTicks(437)).toEqual([0, 200, 400, 600]);
     for (const max of [0.3, 1, 7, 99, 101, 12345, 999999]) expect(niceTicks(max).at(-1)).toBeGreaterThanOrEqual(max);
+  });
+
+  it("goes under zero for a loss, with zero among its lines", () => {
+    expect(signedTicks(0, 40)).toEqual(niceTicks(40));
+    expect(signedTicks(-15, 40)).toEqual([-20, -10, 0, 10, 20, 30, 40]);
+    expect(signedTicks(-40, 0)).toEqual([-40, -30, -20, -10, 0]);
   });
 
   it("never lets the curve leave the range of the points it joins", () => {
@@ -62,6 +68,13 @@ describe("Change", () => {
 });
 
 describe("the line charts", () => {
+  it("passes over a day with no figure, and says so in the table", () => {
+    const gap = [points[0], { ...points[0], label: "Gap", value: null, previous: null }, { ...points[0], label: "After" }];
+    renderWithProviders(<TrendChart points={gap} format={money} summary="Delivery rate" {...lines} />);
+    expect(within(screen.getByRole("row", { name: /^Gap/ })).getAllByText("—")).toHaveLength(2);
+    expect(document.querySelector("[data-slot=current]")!.getAttribute("d")).not.toMatch(/NaN/);
+  });
+
   it("reads any point with the arrow keys, and holds every figure in a table", () => {
     renderWithProviders(<TrendChart points={points} format={money} summary="Orders over time" {...lines} />);
     const plot = screen.getByRole("img", { name: "Orders over time" });
