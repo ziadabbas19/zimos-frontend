@@ -237,7 +237,7 @@ describe("the board", () => {
 
 describe("the targets", () => {
   it("says which are reached, on track and behind at this day of the month", async () => {
-    serve({
+    const calls = serve({
       "GET /analytics/reports/targets": {
         targets: targetsOf([
           { metric: "totalSales", target: 100_000, current: 100_000 },
@@ -250,6 +250,9 @@ describe("the targets", () => {
     expect(await screen.findByText("Target reached")).toBeInTheDocument();
     expect(screen.getByText("On track")).toBeInTheDocument();
     expect(screen.getByText("Behind")).toBeInTheDocument();
+    // One read: the first board arriving asks for them no second time.
+    expect(await screen.findByRole("link", { name: /Gross sales.+/ })).toBeInTheDocument();
+    expect(callsTo(calls, "GET", "/analytics/reports/targets")).toHaveLength(1);
   });
 
   it("sends money in minor units and an empty box as no target, and refuses zero", async () => {
