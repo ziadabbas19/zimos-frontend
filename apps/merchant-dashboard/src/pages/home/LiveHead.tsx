@@ -16,7 +16,7 @@ import "./liveHead.css";
 
 const STRINGS = {
   en: { live: "Live visitors" },
-  ar: { live: "لايف فيزتورز" },
+  ar: { live: "الزوار الآن" },
 } satisfies Messages;
 
 /** As often as the realtime page asks. */
