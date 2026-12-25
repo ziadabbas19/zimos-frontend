@@ -29,6 +29,8 @@ export function GlobalSearch() {
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // The stores, read once for as long as the search is open: the letters only filter them.
+  const rows = useRef<Promise<AdminWorkspaceRow[]> | null>(null);
   const isMac = typeof navigator !== "undefined" && /mac/i.test(navigator.platform);
 
   useEffect(() => {
@@ -41,15 +43,17 @@ export function GlobalSearch() {
     setLoading(true);
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      adminApi
-        .searchWorkspaces(q, can)
-        .then((rows) => {
+      const asked = (rows.current ??= adminApi.listWorkspaceRows(can));
+      asked
+        .then((all) => {
           if (!cancelled) {
-            setResults(rows);
+            setResults(adminApi.searchWorkspaces(all, q));
             setActive(0);
           }
         })
         .catch(() => {
+          // Asked again at the next letter.
+          if (rows.current === asked) rows.current = null;
           if (!cancelled) setResults([]);
         })
         .finally(() => {
@@ -61,6 +65,10 @@ export function GlobalSearch() {
       window.clearTimeout(timer);
     };
   }, [query, can]);
+
+  useEffect(() => {
+    if (!open) rows.current = null;
+  }, [open, can]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
