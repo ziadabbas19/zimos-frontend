@@ -12,6 +12,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { formatDateTime, formatOptions } from "@/lib/format";
 import { formatCount } from "@/lib/analytics";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { useToast } from "@/components/Toast";
 import { ProductPageCard } from "./ProductPageCard";
 
 const STRINGS = {
@@ -87,6 +88,7 @@ export function StockHistorySection({ productId, stockKey }: { productId: string
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const errorMessage = useErrorMessage();
+  const toast = useToast();
   const first = useAsync(() => getStockHistory(apiClient, workspaceId, productId), [workspaceId, productId, stockKey]);
   const [more, setMore] = useState<{ key: string; rows: StockMovement[]; next: number | null } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -103,6 +105,8 @@ export function StockHistorySection({ productId, stockKey }: { productId: string
     try {
       const page = await getStockHistory(apiClient, workspaceId, productId, next);
       setMore({ key, rows: [...(extra?.rows ?? []), ...page.movements], next: page.nextOffset });
+    } catch (err) {
+      toast.error(errorMessage(err));
     } finally {
       setLoadingMore(false);
     }

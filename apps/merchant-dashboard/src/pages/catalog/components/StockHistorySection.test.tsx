@@ -55,6 +55,14 @@ describe("the stock history of a product", () => {
     expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
   });
 
+  it("says why the next page did not come, and lets it be asked for again", async () => {
+    api.request.mockResolvedValueOnce({ movements: [move({ type: "restock", quantityDelta: 10 })], nextOffset: 1 }).mockRejectedValueOnce(new Error("The next page did not come"));
+    const { user } = renderWithProviders(<StockHistorySection productId="p1" stockKey="v1:10" />);
+    await user.click(await screen.findByRole("button", { name: "Show more" }));
+    expect(await screen.findByText("The next page did not come")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show more" })).toBeEnabled();
+  });
+
   it("says so when the stock never moved", async () => {
     api.request.mockResolvedValueOnce({ movements: [], nextOffset: null });
     renderWithProviders(<StockHistorySection productId="p1" stockKey="" />, { locale: "ar" });

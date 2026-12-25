@@ -605,7 +605,17 @@ function PixelDialog({
             {t.cancel}
           </Button>
           {!pixel && (
-            <Button type="submit" form="tracking-pixel-form" variant="outline" disabled={saving} onClick={() => (another.current = true)}>
+            // Not a submit button: Enter presses a form's first one, and Enter means Save.
+            <Button
+              type="button"
+              form="tracking-pixel-form"
+              variant="outline"
+              disabled={saving}
+              onClick={(e) => {
+                another.current = true;
+                e.currentTarget.form?.requestSubmit();
+              }}
+            >
               {t.saveAnother}
             </Button>
           )}

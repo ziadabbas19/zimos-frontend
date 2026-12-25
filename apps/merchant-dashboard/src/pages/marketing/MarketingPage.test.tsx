@@ -119,6 +119,17 @@ describe("MarketingPage", () => {
     expect(within(dialog).queryByRole("combobox", { name: "Platform" })).not.toBeInTheDocument();
   });
 
+  it("takes Enter for Save, not for Save and add another", async () => {
+    serve({ "GET /workspaces/ws_1/tracking-pixels": { pixels: [], platforms: PLATFORMS, limit: 20 } });
+    const { user } = render();
+    await user.click(await screen.findByRole("button", { name: "Connect TikTok" }));
+    const dialog = await screen.findByRole("dialog", { name: "Connect TikTok" });
+    // Enter presses the form's first submit button, wherever it stands on the page (jsdom does not).
+    const { form } = within(dialog).getByRole<HTMLButtonElement>("button", { name: "Save" });
+    const submits = Array.from(form!.elements).filter((el) => (el as HTMLButtonElement).type === "submit");
+    expect(submits.map((el) => el.textContent)).toEqual(["Save"]);
+  });
+
   it("draws each platform's icon in the table and in the Platform list", async () => {
     serve();
     const { user } = render();

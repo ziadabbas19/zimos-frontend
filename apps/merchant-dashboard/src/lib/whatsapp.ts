@@ -90,12 +90,12 @@ export interface WhatsAppOrder {
 }
 
 /** One line per item: "2 × Mug (Red, L)". */
-export function whatsAppItemsText(items: WhatsAppOrder["items"]): string {
+export function whatsAppItemsText(items: WhatsAppOrder["items"], comma = "، "): string {
   return items
     .map((item) => {
       const options = item.variantOptionsSnapshot ? Object.values(item.variantOptionsSnapshot).filter(Boolean) : [];
       const name = item.offerNameSnapshot || item.productNameSnapshot;
-      return `${item.quantity} × ${name}${options.length > 0 ? ` (${options.join("، ")})` : ""}`;
+      return `${item.quantity} × ${name}${options.length > 0 ? ` (${options.join(comma)})` : ""}`;
     })
     .join("\n");
 }
@@ -107,12 +107,14 @@ export function whatsAppItemsText(items: WhatsAppOrder["items"]): string {
 export function whatsAppConfirmUrl(order: WhatsAppOrder, storeName: string, template?: string | null): string | null {
   const number = toWhatsAppNumber(order.contactSnapshot.phone);
   if (!number) return null;
-  const text = fillWhatsAppTemplate(template?.trim() ? template : DEFAULT_WHATSAPP_TEMPLATE, {
+  const message = template?.trim() ? template : DEFAULT_WHATSAPP_TEMPLATE;
+  // The amount and the items are read inside the message, so they follow its language.
+  const arabic = /[\u0600-\u06FF]/.test(message);
+  const text = fillWhatsAppTemplate(message, {
     store: storeName,
     orderNumber: order.orderNumber,
-    items: whatsAppItemsText(order.items),
-    // Always in Arabic numerals-and-currency form: the message is Arabic.
-    total: formatMoney(order.totalAmount, order.currency, "ar-EG"),
+    items: whatsAppItemsText(order.items, arabic ? "، " : ", "),
+    total: formatMoney(order.totalAmount, order.currency, arabic ? "ar-EG" : "en"),
     customerName: order.contactSnapshot.fullName?.trim() || "",
   });
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;

@@ -211,6 +211,9 @@ describe("the currency the amounts are read in", () => {
       kpis: { totalSales: { value: 100, previous: 50 }, orders: { value: 7, previous: 6 } },
       rows: [{ key: "a", sales: 2, sessions: 9, previous: { sales: 1, sessions: 4 } }],
     });
+    // The disputes' and the till's cards.
+    const cards = { currency: "EGP", disputes: { open: 2, openAmount: 500, disputedAmount: 900 }, pos: { units: 3, averageSale: 100 } };
+    expect(inCurrency(cards, { currency: "USD", rate: 50 })).toMatchObject({ disputes: { open: 2, openAmount: 10, disputedAmount: 18 }, pos: { units: 3, averageSale: 2 } });
     expect(inCurrency(report, null)).toBe(report);
     expect(inCurrency(report, { currency: "EGP", rate: 50 })).toBe(report);
     const list = fake<ReportsBoardList>({ currency: "EGP", columns: [{ key: "profit", type: "money" }, { key: "units", type: "count" }], rows: [{ profit: 500, units: 5 }, { profit: null, units: 1 }], totals: null });
