@@ -68,15 +68,15 @@ const LANGUAGE_OPTIONS: ReadonlyArray<{ value: TemplateLanguage; label: string }
   { value: "ar", label: "عربي" },
 ];
 
-/** How many cards the page shows before «اعرض الكل»: four rows of two on a phone and on a desktop. */
-const FIRST_CARDS = 8;
+/** How many cards the page shows before «اعرض الكل»: whole rows, whether two or three to a row. */
+const FIRST_CARDS = 12;
 
 /**
  * Two columns on a phone — the cards are portraits, so two fit — and three
- * from 640px. From 1024px the cards are landscape (TemplateCard), so two again:
- * the page is at most 56rem wide, and four would make them thumbnails.
+ * from 640px. From 1024px the cards are landscape (TemplateCard), so two again,
+ * and three from 1280px, where each is still wide enough to read.
  */
-const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-2";
+const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-3";
 
 /** Was the store's site made from this design: this template, or its copy in the other language? */
 function madeFrom(
@@ -121,7 +121,7 @@ function GallerySkeleton() {
  * «القوالب»: the catalogue of website templates as a short, first-class
  * section — one search (by name or kind, Arabic spellings folded), one row of
  * kinds with how many each holds, and a grid of portrait cards, two to a row
- * on a phone. Only the first eight show until «اعرض الكل», so the page stays
+ * on a phone. Only the first twelve show until «اعرض الكل», so the page stays
  * short; a search shows everything it finds. The template the store's site
  * started from leads the grid and wears «الحالي».
  *

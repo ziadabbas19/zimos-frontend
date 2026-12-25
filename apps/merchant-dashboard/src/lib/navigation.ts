@@ -1,4 +1,4 @@
-import { IconAnnounce, IconAward, IconBag, IconBarChart3, IconBlog, IconCalculator, IconCard, IconCart, IconCash, IconCircleDollarSign, IconClick, IconClipboard, IconConfirm, IconCourier, IconCustomers, IconDiscounts, IconDownload, IconEmail, IconFindProduct, IconFootprints, IconFunnels, IconGift, IconGiftCards, IconGraduationCap, IconHistory, IconHome, IconLayout, IconLineChart, IconMedia, IconPackage, IconPiggyBank, IconProtection, IconQuestions, IconRealtime, IconReturns, IconReviews, IconRobot, IconRuler, IconScale, IconServices, IconSettings, IconSparkle, IconStock, IconStore, IconSupport, IconSwap, IconTarget, IconTip, IconWallet, IconWarehouse, type IconComponent } from "@/components/icons";
+import { IconAnnounce, IconAward, IconBag, IconBarChart3, IconBlog, IconCalculator, IconCard, IconCart, IconCash, IconCircleDollarSign, IconClick, IconClipboard, IconConfirm, IconCourier, IconCustomers, IconDiscounts, IconDownload, IconEmail, IconFindProduct, IconFootprints, IconFunnels, IconGift, IconGiftCards, IconGraduationCap, IconHistory, IconHome, IconLayout, IconLineChart, IconMedia, IconPackage, IconPage, IconPiggyBank, IconProtection, IconQuestions, IconRealtime, IconReturns, IconReviews, IconRobot, IconRuler, IconScale, IconServices, IconSettings, IconSparkle, IconStock, IconStore, IconSupport, IconSwap, IconTarget, IconTip, IconWallet, IconWarehouse, type IconComponent } from "@/components/icons";
 import type { Permission, PlanFeatureKey } from "@store-builder/api-client";
 import type { Messages } from "@/i18n/LocaleContext";
 import type { TileTone } from "@/components/IconTile";
@@ -60,6 +60,7 @@ export type NavKey =
   | "shipping"
   | "payments"
   | "website"
+  | "storePages"
   | "funnels"
   | "analytics"
   | "ordersReport"
@@ -171,6 +172,8 @@ export const NAV_GROUPS: NavGroup[] = [
     labelKey: "store",
     items: [
       { key: "website", to: "/website", icon: IconLayout, tone: "cyan", requires: ["website.edit"] },
+      // Every page of the store, the site's and the shop's, one press from the editor.
+      { key: "storePages", to: "/website/pages", under: "/website", icon: IconPage, requires: ["website.edit"] },
       // How the store groups its products: part of how it looks, so beside its editor. Its address stays under /catalog.
       { key: "collections", to: "/catalog/collections", under: "/website", icon: IconStock, requires: ["products.manage"] },
       // The store blog only while the feature is switched on (lib/features).
@@ -346,6 +349,7 @@ export const NAV_LABELS = {
     shipping: "Shipping & Tax",
     payments: "Payments",
     website: "Store editor",
+    storePages: "Pages",
     funnels: "Funnels",
     analytics: "Analytics",
     ordersReport: "Orders report",
@@ -402,6 +406,7 @@ export const NAV_LABELS = {
     shipping: "الشحن والضرائب",
     payments: "المدفوعات",
     website: "محرر المتجر",
+    storePages: "الصفحات",
     funnels: "مسارات البيع",
     analytics: "التحليلات",
     ordersReport: "تقرير الطلبات",
