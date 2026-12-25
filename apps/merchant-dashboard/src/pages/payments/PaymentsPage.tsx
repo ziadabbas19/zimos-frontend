@@ -318,6 +318,7 @@ export function GatewayConnection({ code, onChanged }: { code: string; onChanged
         {list && !list.onlineEnabled && <Alert>{t.offlineNotice}</Alert>}
         {gateway ? (
           <GatewayCard
+            alone
             gateway={gateway}
             canManage={!forbidden}
             onForbidden={() => setForbidden(true)}
@@ -335,11 +336,14 @@ export function GatewayConnection({ code, onChanged }: { code: string; onChanged
 }
 
 function GatewayCard({
+  alone = false,
   gateway,
   canManage,
   onForbidden,
   onChanged,
 }: {
+  /** Under its own name and logo already (pages/apps): neither is said again, and its form is open until it is connected. */
+  alone?: boolean;
   gateway: PaymentGatewayInfo;
   canManage: boolean;
   onForbidden: () => void;
@@ -357,7 +361,9 @@ function GatewayCard({
   const fromAccount = gateway.methodsFromAccount;
   const [cardName, walletName] = t.methodNames.split("|");
 
-  const [mode, setMode] = useState<CardMode>("view");
+  const [chosen, setMode] = useState<CardMode>("view");
+  const opensOnForm = alone && canManage && !connection;
+  const mode: CardMode = opensOnForm && chosen === "view" ? "connect" : chosen;
   const [credentials, setCredentials] = useState<Record<string, string>>({});
   const [ids, setIds] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -479,41 +485,43 @@ function GatewayCard({
   const shown = (key: string) => (tried ? problems[key] : undefined);
 
   return (
-    <div className="rounded-[var(--radius-card)] border border-line p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <ProviderLogo code={gateway.code} name={name} />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className={providerLogo(gateway.code) ? "sr-only" : "text-base font-medium text-ink"}>{name}</h3>
-              {!connection ? (
-                <StatusBadge value="not_connected" tone="neutral" text={t.notConnected} />
-              ) : connection.status === "invalid" ? (
-                <StatusBadge value="invalid" tone="danger" text={t.invalid} />
-              ) : (
-                <StatusBadge value="connected" tone="success" text={t.connected} />
-              )}
+    <div className={alone ? undefined : "rounded-[var(--radius-card)] border border-line p-5"}>
+      {!opensOnForm && (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {!alone && <ProviderLogo code={gateway.code} name={name} />}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className={providerLogo(gateway.code) ? "sr-only" : "text-base font-medium text-ink"}>{name}</h3>
+                {!connection ? (
+                  <StatusBadge value="not_connected" tone="neutral" text={t.notConnected} />
+                ) : connection.status === "invalid" ? (
+                  <StatusBadge value="invalid" tone="danger" text={t.invalid} />
+                ) : (
+                  <StatusBadge value="connected" tone="success" text={t.connected} />
+                )}
+                {connection && (
+                  <StatusBadge
+                    value={connection.mode}
+                    tone={connection.mode === "live" ? "info" : "warning"}
+                    text={connection.mode === "live" ? t.modeLive : t.modeTest}
+                  />
+                )}
+              </div>
               {connection && (
-                <StatusBadge
-                  value={connection.mode}
-                  tone={connection.mode === "live" ? "info" : "warning"}
-                  text={connection.mode === "live" ? t.modeLive : t.modeTest}
-                />
+                <p className="mt-1 text-xs text-ink-soft">
+                  {fmt(t.connectedSince, { date: formatDateTime(connection.connectedAt) })}
+                </p>
               )}
             </div>
-            {connection && (
-              <p className="mt-1 text-xs text-ink-soft">
-                {fmt(t.connectedSince, { date: formatDateTime(connection.connectedAt) })}
-              </p>
-            )}
           </div>
+          {canManage && mode === "view" && !connection && (
+            <Button className="min-h-11" aria-label={fmt(t.connect, { name })} onClick={() => openForm("connect")}>
+              {t.connectWord}
+            </Button>
+          )}
         </div>
-        {canManage && mode === "view" && !connection && (
-          <Button className="min-h-11" aria-label={fmt(t.connect, { name })} onClick={() => openForm("connect")}>
-            {t.connectWord}
-          </Button>
-        )}
-      </div>
+      )}
 
       {connection?.status === "invalid" && mode === "view" && (
         <Alert variant="danger" className="mt-3">
@@ -640,15 +648,17 @@ function GatewayCard({
             </fieldset>
           )}
           <div className="flex flex-wrap justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11"
-              disabled={busy}
-              onClick={() => { setMode("view"); setCredentials({}); setError(null); }}
-            >
-              {common.cancel}
-            </Button>
+            {!opensOnForm && (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                disabled={busy}
+                onClick={() => { setMode("view"); setCredentials({}); setError(null); }}
+              >
+                {common.cancel}
+              </Button>
+            )}
             <Button
               type="submit"
               className="min-h-11"

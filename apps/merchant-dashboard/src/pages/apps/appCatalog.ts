@@ -6,7 +6,6 @@ import {
   IconBellRinging,
   IconBlog,
   IconCalculator,
-  IconCash,
   IconCircleDollarSign,
   IconClick,
   IconCode,
@@ -98,8 +97,8 @@ export const APP_CATEGORIES: { id: AppCategory; icon: IconComponent; title: Bili
   { id: "operations", icon: IconBag, title: { en: "Orders & numbers", ar: "الطلبات والأرقام" } },
 ];
 
-/** What an app is drawn with: a courier's or gateway's logo file, a brand's mark, a pixel platform's, or one of our icons. */
-export type AppMark = { provider: string } | { brand: string } | { platform: TrackingPixelPlatform } | { icon: IconComponent };
+/** What an app is drawn with: a courier's or gateway's logo file, a way to pay by hand, a brand's mark, a pixel platform's, or one of our icons. */
+export type AppMark = { provider: string } | { payment: "instapay" | "wallet" } | { brand: string } | { platform: TrackingPixelPlatform } | { icon: IconComponent };
 
 interface AppBase {
   /** In its address (/apps/<id>): kept once published. */
@@ -187,7 +186,7 @@ const CONNECTIONS: ConnectionApp[] = [
     name: same("InstaPay"),
     hint: { en: "Shoppers transfer to your InstaPay address and send the receipt with the order.", ar: "يحوّل العميل إلى عنوان InstaPay الخاص بك ويرفق الإيصال مع الطلب." },
     words: ["انستاباي", "إنستاباي", "تحويل", "transfer"],
-    mark: { icon: IconCash },
+    mark: { payment: "instapay" },
     requires: ["workspace.manage"],
     connection: "manual:instapay",
   },
@@ -198,7 +197,7 @@ const CONNECTIONS: ConnectionApp[] = [
     name: { en: "Mobile wallets", ar: "محافظ الموبايل" },
     hint: { en: "Vodafone Cash and any other wallet number, with the receipt on the order.", ar: "فودافون كاش وأي رقم محفظة آخر، والإيصال مع الطلب." },
     words: ["vodafone cash", "فودافون كاش", "orange cash", "etisalat cash", "محفظة"],
-    mark: { icon: IconWallet },
+    mark: { payment: "wallet" },
     requires: ["workspace.manage"],
     connection: "manual:wallet",
   },

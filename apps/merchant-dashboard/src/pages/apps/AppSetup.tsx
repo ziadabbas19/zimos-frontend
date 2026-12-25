@@ -12,7 +12,7 @@ import { WebhookGuide } from "./WebhookGuide";
 import { webhookApp } from "./webhookApps";
 
 /**
- * The connection itself, on the app's own page: the very forms the settings,
+ * The connection itself, in the app's own dialog: the very forms the settings,
  * the payments, the shipping and the marketing pages show, so a store is
  * connected in one way wherever it is done from. Each is loaded when its app
  * is opened.
@@ -63,7 +63,7 @@ function Setup({ app, state, onChanged }: { app: ConnectionApp; state: AppState;
       return <CouriersSection />;
     case "instapay":
     case "wallets":
-      return <ManualMethodsSection workspaceId={workspaceId} onChanged={onChanged} />;
+      return <ManualMethodsSection workspaceId={workspaceId} only={app.id === "wallets" ? "wallet" : "instapay"} onChanged={onChanged} />;
     case "whatsapp":
       return (
         <div className="space-y-6">

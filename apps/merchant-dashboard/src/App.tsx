@@ -74,7 +74,6 @@ const OrderBoardPage = lazy(() => import("@/pages/orders/OrderBoardPage").then((
 const ConfirmationQueuePage = lazy(() => import("@/pages/confirmation/ConfirmationQueuePage").then((m) => ({ default: m.ConfirmationQueuePage })));
 const ReturnsPage = lazy(() => import("@/pages/returns/ReturnsPage").then((m) => ({ default: m.ReturnsPage })));
 const AppsPage = lazy(() => import("@/pages/apps/AppsPage").then((m) => ({ default: m.AppsPage })));
-const AppPage = lazy(() => import("@/pages/apps/AppPage").then((m) => ({ default: m.AppPage })));
 const PosPage = lazy(() => import("@/pages/pos/PosPage").then((m) => ({ default: m.PosPage })));
 const DisputesPage = lazy(() => import("@/pages/disputes/DisputesPage").then((m) => ({ default: m.DisputesPage })));
 const LostOrdersPage = lazy(() => import("@/pages/abandoned/LostOrdersPage").then((m) => ({ default: m.LostOrdersPage })));
@@ -343,8 +342,8 @@ export default function App() {
                         <Route path="/store-settings" element={<LazyRoute><StoreDesignPage /></LazyRoute>} />
                         <Route path="/store-settings/:tab" element={<LazyRoute><StoreDesignPage /></LazyRoute>} />
                         {/* The app library, while the feature is switched on (lib/features). */}
-                        <Route path="/apps" element={APPS_ENABLED ? <LazyRoute><AppsPage /></LazyRoute> : <Navigate to="/settings" replace />} />
-                        <Route path="/apps/:appId" element={APPS_ENABLED ? <LazyRoute><AppPage /></LazyRoute> : <Navigate to="/settings" replace />} />
+                        {/* An app opens over the library: one route, so the list stays as it was under it. */}
+                        <Route path="/apps/:appId?" element={APPS_ENABLED ? <LazyRoute><AppsPage /></LazyRoute> : <Navigate to="/settings" replace />} />
                         <Route path="/settings" element={<LazyRoute><SettingsPage /></LazyRoute>} />
                         <Route path="/activity" element={<LazyRoute><ActivityLogPage /></LazyRoute>} />
                         <Route path="/support" element={<LazyRoute><SupportPage /></LazyRoute>} />

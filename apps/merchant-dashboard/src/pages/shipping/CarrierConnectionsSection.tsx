@@ -380,6 +380,7 @@ export function CarrierConnection({ code, onChanged }: { code: string; onChanged
       {forbidden && <Alert className="mb-4">{t.viewOnlyForbidden}</Alert>}
       {carrier ? (
         <CarrierCard
+          alone
           carrier={carrier}
           canManage={!forbidden}
           onForbidden={() => setForbidden(true)}
@@ -396,11 +397,14 @@ export function CarrierConnection({ code, onChanged }: { code: string; onChanged
 }
 
 function CarrierCard({
+  alone = false,
   carrier,
   canManage,
   onForbidden,
   onChanged,
 }: {
+  /** Under its own name and logo already (pages/apps): neither is said again, and its form is open until it is connected. */
+  alone?: boolean;
   carrier: CarrierInfo;
   canManage: boolean;
   onForbidden: () => void;
@@ -425,7 +429,9 @@ function CarrierCard({
   const hasSettings = settingFields.length > 0;
   const webhookSetup = carrier.capabilities?.webhook ?? carrier.webhookSetup;
 
-  const [mode, setMode] = useState<Mode>("view");
+  const [chosen, setMode] = useState<Mode>("view");
+  const opensOnForm = alone && canManage && !connection;
+  const mode: Mode = opensOnForm && chosen === "view" ? "key" : chosen;
   const [firstConnect, setFirstConnect] = useState(false);
   const [credentials, setCredentials] = useState<Record<string, string>>({});
   const [locations, setLocations] = useState<CarrierPickupLocation[] | null>(null);
@@ -657,30 +663,32 @@ function CarrierCard({
       : t.chosenLocation;
 
   return (
-    <div className="rounded-[0.5rem] border border-line p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <ProviderLogo code={carrier.code} name={name} />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className={providerLogo(carrier.code) ? "sr-only" : "text-base font-medium text-ink"}>{name}</h3>
-              {statusBadge}
-              {environment === "sandbox" && <StatusBadge value="sandbox" tone="warning" text={t.sandbox} />}
+    <div className={alone ? undefined : "rounded-[0.5rem] border border-line p-4"}>
+      {!opensOnForm && (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {!alone && <ProviderLogo code={carrier.code} name={name} />}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className={providerLogo(carrier.code) ? "sr-only" : "text-base font-medium text-ink"}>{name}</h3>
+                {statusBadge}
+                {environment === "sandbox" && <StatusBadge value="sandbox" tone="warning" text={t.sandbox} />}
+              </div>
+              {connection && (
+                <p className="mt-1 text-xs text-ink-soft">
+                  {fmt(t.connectedSince, { date: formatDateTime(connection.connectedAt) })}
+                  {connection.lastVerifiedAt && <> · {fmt(t.lastVerified, { date: formatDateTime(connection.lastVerifiedAt) })}</>}
+                </p>
+              )}
             </div>
-            {connection && (
-              <p className="mt-1 text-xs text-ink-soft">
-                {fmt(t.connectedSince, { date: formatDateTime(connection.connectedAt) })}
-                {connection.lastVerifiedAt && <> · {fmt(t.lastVerified, { date: formatDateTime(connection.lastVerifiedAt) })}</>}
-              </p>
-            )}
           </div>
+          {canManage && mode === "view" && !connection && (
+            <Button className="min-h-11" aria-label={fmt(t.connect, { name })} onClick={() => setMode("key")}>
+              {t.connectWord}
+            </Button>
+          )}
         </div>
-        {canManage && mode === "view" && !connection && (
-          <Button className="min-h-11" aria-label={fmt(t.connect, { name })} onClick={() => setMode("key")}>
-            {t.connectWord}
-          </Button>
-        )}
-      </div>
+      )}
 
       {environment === "sandbox" && mode === "view" && (
         <div className="mt-3 rounded-[0.5rem] border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent-dark">
@@ -799,7 +807,7 @@ function CarrierCard({
       )}
 
       {canManage && mode === "key" && (
-        <form onSubmit={submitKey} noValidate className="mt-4 space-y-4 border-t border-line pt-4">
+        <form onSubmit={submitKey} noValidate className={cn("space-y-4", !opensOnForm && "mt-4 border-t border-line pt-4")}>
           <StepHeading step={connection || !hasSettings ? null : 1} title={t.keyStepTitle} />
           {guide.fullAccessNotice && <FullAccessNotice name={name} />}
           <CredentialFields
@@ -820,9 +828,11 @@ function CarrierCard({
             disabled={busy !== null}
           />
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" className="min-h-11" disabled={busy !== null} onClick={cancelEditing}>
-              {common.cancel}
-            </Button>
+            {!opensOnForm && (
+              <Button type="button" variant="outline" className="min-h-11" disabled={busy !== null} onClick={cancelEditing}>
+                {common.cancel}
+              </Button>
+            )}
             <Button type="submit" className="min-h-11" disabled={busy !== null}>
               {busy === "verify" ? fmt(t.verifying, { name }) : t.verify}
             </Button>

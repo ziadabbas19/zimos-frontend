@@ -1,14 +1,13 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Button, cn } from "@store-builder/ui";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
-import { IconButton } from "@/components/IconButton";
 import { ChipRow, ListToolbar } from "@/components/list";
 import { PageHeader } from "@/components/PageHeader";
 import { NavBadge } from "@/components/shell/NavBadge";
 import { ViewLink } from "@/components/ViewLink";
-import { IconApps, IconSearch, IconSettings, IconVerified } from "@/components/icons";
+import { IconApps, IconSearch, IconVerified } from "@/components/icons";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, textIn, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { hasPermission } from "@/lib/permissions";
@@ -16,6 +15,7 @@ import { useKnownWorkCounts } from "@/lib/workCounts";
 import { matchesFolded } from "@/pages/offers/hub/foldText";
 import { useOfferNumbers } from "@/pages/offers/hub/useOfferNumbers";
 import { APP_CATEGORIES, type AppCategory, type StoreApp } from "./appCatalog";
+import { AppDialog, OVER_LIBRARY } from "./AppDialog";
 import { AppMark } from "./AppMark";
 import { AppStateMark } from "./AppState";
 import { APP_STRINGS } from "./appStrings";
@@ -35,7 +35,9 @@ const STRINGS = {
     emptyTitle: "Nothing here yet",
     emptyBody: "Show all the apps and install what you need.",
     reset: "Show all apps",
-    options: "{name}: settings",
+    open: "Open",
+    openName: "Open {name}",
+    manage: "Manage",
   },
   ar: {
     search: "ابحث في التطبيقات",
@@ -48,7 +50,9 @@ const STRINGS = {
     emptyTitle: "لا يوجد شيء هنا بعد",
     emptyBody: "اعرض كل التطبيقات وثبّت ما تحتاجه.",
     reset: "عرض كل التطبيقات",
-    options: "إعدادات {name}",
+    open: "فتح",
+    openName: "فتح {name}",
+    manage: "إدارة",
   },
 } satisfies Messages;
 
@@ -59,7 +63,8 @@ const isMine = (state: AppState) => state !== "none";
 /**
  * Apps: everything the store can connect or add. The kinds are a list down the
  * side (a row of chips on a phone), the search stands over the apps, and each
- * app is its mark first. What is here is here alone: its row, tab or section
+ * app is its mark first. An app opens in a dialog over the list, at an address
+ * of its own (/apps/<id>). What is here is here alone: its row, tab or section
  * elsewhere is gone while the library is on (lib/navigation, settingsSections).
  *
  * The kind is in the address (?type=shipping), so the screens that used to
@@ -69,9 +74,11 @@ export function AppsPage() {
   const t = useT(STRINGS);
   const said = useT(APP_STRINGS);
   const { locale } = useLocale();
-  const { apps, stateOf, connections } = useAppLibrary();
+  const library = useAppLibrary();
+  const { apps, stateOf, connections } = library;
   const { currentWorkspace } = useWorkspace();
   const numbers = useOfferNumbers(currentWorkspace?.id, hasPermission(currentWorkspace?.permissions, "products.view"));
+  const { appId } = useParams();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState("");
 
@@ -149,7 +156,7 @@ export function AppsPage() {
                           <span className="ms-2 font-sans text-[13px] font-normal text-ink-soft">{numbers.note}</span>
                         )}
                       </h2>
-                      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(14.5rem,1fr))] sm:gap-4">
+                      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))] gap-3 sm:gap-4">
                         {group.apps.map((app) => (
                           <li key={app.id} className="min-w-0">
                             {app.kind === "feature" ? (
@@ -168,59 +175,71 @@ export function AppsPage() {
           </div>
         </div>
       </div>
+      {appId && <AppDialog key={appId} appId={appId} library={library} />}
     </div>
   );
 }
 
-/** The mark, where it stands across from it, then the name and one line. */
+const PILL = "inline-flex h-8 shrink-0 items-center rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap pointer-coarse:h-9";
+/** What is still to be added is the one thing in colour; what is in is quiet. */
+const ADD = "bg-primary-soft text-primary";
+const QUIET = "border border-line text-ink";
+
+/** The mark, the name and one line, and the next step at the end of the row. */
 function AppCard({ app, state, running, stat }: { app: StoreApp; state: AppState; /** How many of its offers are switched on. */ running?: string; /** What it brought lately: said in place of what it is. */ stat?: string }) {
   const { locale } = useLocale();
-  const t = useT(APP_STRINGS);
-  const own = useT(STRINGS);
+  const said = useT(APP_STRINGS);
+  const t = useT(STRINGS);
+  const [params] = useSearchParams();
   const { currentWorkspace } = useWorkspace();
   const counts = useKnownWorkCounts(currentWorkspace?.id);
   const { busy, install } = useInstall();
   const name = textIn(app.name, locale);
-  const mayInstall = app.kind === "feature" && hasPermission(currentWorkspace?.permissions, "workspace.manage");
-  // A feature that is installed is opened to be used: straight to its page. Its settings are the small button.
+  const mayInstall = hasPermission(currentWorkspace?.permissions, "workspace.manage");
   const inUse = app.kind === "feature" && state === "installed";
-  const hasSettings = inUse && mayInstall;
   return (
     <div
       data-slot="app-card"
       className={cn(
-        "group/app relative flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-paper-raised p-4 shadow-[var(--shadow-card)] sm:p-5",
-        "transition-[border-color] duration-150 has-[a:hover]:border-primary/50 has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-primary motion-reduce:transition-none"
+        "group/app relative flex h-full items-center gap-4 rounded-[var(--radius-card)] border border-line bg-paper-raised p-4 shadow-[var(--shadow-card)]",
+        "transition-[border-color] duration-150 has-[h3_a:hover]:border-primary/50 has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-primary motion-reduce:transition-none"
       )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <AppMark app={app} />
-        <div className="flex min-h-8 flex-wrap items-center justify-end gap-1">
-          {hasSettings && (
-            <IconButton icon={IconSettings} to={`/apps/${app.id}`} label={fmt(own.options, { name })} className="relative z-10 text-ink-soft" />
-          )}
-          {state === "none" && app.kind === "feature" ? (
-            mayInstall && (
-              <Button size="sm" variant="outline" className="relative z-10" aria-label={`${t.install} ${name}`} disabled={busy !== null} onClick={() => void install(app)}>
-                {busy ? t.installing : t.install}
-              </Button>
-            )
-          ) : (
-            // A phone's card has no room for both: the settings button is only on an app that is in.
-            <span className={cn(hasSettings && !running && "max-sm:sr-only")}>
-              <AppStateMark state={state} label={inUse ? running : undefined} />
-            </span>
-          )}
-        </div>
+      <AppMark app={app} />
+      <div className="min-w-0 flex-1">
+        <h3 className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-base leading-6 font-semibold text-ink">
+          {/* The whole card opens the app's dialog; the button over it does its own work. A plain link: the page under the dialog does not change. */}
+          <Link to={{ pathname: `/apps/${app.id}`, search: params.toString() }} state={OVER_LIBRARY} className="min-w-0 outline-none after:absolute after:inset-0 after:rounded-[inherit]">
+            <bdi>{name}</bdi>
+          </Link>
+          <AppStateMark state={state} label={inUse ? running : undefined} />
+          {app.id === "reviews" && inUse && <NavBadge kind="reviews" count={counts.reviews} />}
+        </h3>
+        <p className={cn("mt-0.5 line-clamp-2 text-[13px] leading-5", stat ? "font-medium text-ink tabular-nums" : "text-ink-soft")}>{stat ?? textIn(app.hint, locale)}</p>
       </div>
-      <h3 className="mt-3.5 flex items-center gap-2 text-base leading-6 font-semibold text-ink">
-        {/* The whole card opens the app; the buttons over it do their own work. */}
-        <ViewLink to={inUse ? app.to : `/apps/${app.id}`} className="min-w-0 outline-none after:absolute after:inset-0 after:rounded-[inherit]">
-          <bdi>{name}</bdi>
+      {inUse ? (
+        // Used every day: straight to its page, without the dialog.
+        <ViewLink to={app.to} aria-label={fmt(t.openName, { name })} className={cn(PILL, QUIET, "relative z-10 transition-colors hover:border-primary/50 hover:text-primary")}>
+          {t.open}
         </ViewLink>
-        {app.id === "reviews" && inUse && <NavBadge kind="reviews" count={counts.reviews} />}
-      </h3>
-      <p className={cn("mt-1 line-clamp-2 text-[13px] leading-5", stat ? "font-medium text-ink tabular-nums" : "text-ink-soft")}>{stat ?? textIn(app.hint, locale)}</p>
+      ) : app.kind === "feature" ? (
+        mayInstall && (
+          <button
+            type="button"
+            aria-label={`${said.install} ${name}`}
+            disabled={busy !== null}
+            onClick={() => void install(app)}
+            className={cn(PILL, ADD, "relative z-10 cursor-pointer transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-60")}
+          >
+            {busy ? said.installing : said.install}
+          </button>
+        )
+      ) : (
+        // Part of the card's own link: what is behind it is the dialog.
+        <span aria-hidden className={cn(PILL, state === "none" ? cn(ADD, "transition-colors group-has-[h3_a:hover]/app:bg-primary group-has-[h3_a:hover]/app:text-primary-foreground") : QUIET)}>
+          {state === "none" ? said.connect : t.manage}
+        </span>
+      )}
     </div>
   );
 }
