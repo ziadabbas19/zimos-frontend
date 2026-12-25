@@ -18,7 +18,7 @@ import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContex
 import { matchScore, type Searchable } from "@/lib/search/match";
 import { revealSearchTarget } from "@/lib/search/reveal";
 import { SEARCH_UI_STRINGS } from "@/lib/search/searchStrings";
-import { entriesInScope, isEntryShown, type SearchEntry, type SearchScope } from "@/lib/search/siteIndex";
+import type { SearchEntry, SearchScope } from "@/lib/search/siteIndex";
 import { usePlanLocks } from "@/lib/search/usePlanLocks";
 import { SettingsIconTile, type SettingsTone } from "./SettingsPane";
 
@@ -142,6 +142,35 @@ function groupSections(sections: ReadonlyArray<SettingsSectionDef>): ListGroup[]
   return groups;
 }
 
+type SiteIndex = typeof import("@/lib/search/siteIndex");
+// Kept once fetched: the next settings page searches with it from its first letter.
+let siteIndex: SiteIndex | null = null;
+
+/**
+ * The dashboard's search index, for the search of one settings page. It holds
+ * every page, tab and setting with the words of their pages, so a page opens
+ * without it: it is fetched when the search field is entered. Until it is here
+ * (or if it does not come: the next visit to the field asks again) the search
+ * reads the sections' own words.
+ */
+function useSiteIndex(): [SiteIndex | null, () => void] {
+  const [index, setIndex] = useState(siteIndex);
+  const ask = useCallback(() => {
+    if (siteIndex) {
+      setIndex(siteIndex);
+      return;
+    }
+    import("@/lib/search/siteIndex").then(
+      (loaded) => {
+        siteIndex = loaded;
+        setIndex(loaded);
+      },
+      () => undefined
+    );
+  }, []);
+  return [index, ask];
+}
+
 function shown(node: ReactNode): boolean {
   return node !== null && node !== undefined && node !== false && node !== "";
 }
@@ -238,10 +267,11 @@ export function SettingsLayout({
   }
 
   // This page's part of the index, for this role: each section, and the single settings in it.
+  const [searchIndex, askSearchIndex] = useSiteIndex();
   const targets = useMemo(() => {
-    const entries = searchScope ? entriesInScope(searchScope).filter((entry) => isEntryShown(entry, role, permissions)) : [];
+    const entries = searchScope && searchIndex ? searchIndex.entriesInScope(searchScope).filter((entry) => searchIndex.isEntryShown(entry, role, permissions)) : [];
     return entries.map((entry) => ({ entry, searchable: withinPage(entry) }));
-  }, [searchScope, role, permissions]);
+  }, [searchScope, searchIndex, role, permissions]);
   const searching = query.trim() !== "";
   const locked = usePlanLocks(currentWorkspace?.id, searching && targets.some(({ entry }) => entry.plan));
 
@@ -448,6 +478,7 @@ export function SettingsLayout({
               autoCorrect="off"
               spellCheck={false}
               value={query}
+              onFocus={searchScope ? askSearchIndex : undefined}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={onSearchKeyDown}
               placeholder={searchPlaceholder ?? t.search}
