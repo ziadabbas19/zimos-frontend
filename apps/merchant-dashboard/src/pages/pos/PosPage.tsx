@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Button, cn } from "@store-builder/ui";
 import {
+  ApiError,
   apiErrorCode,
   posCreateSale,
   posLocations,
@@ -135,6 +136,12 @@ interface CartLine {
 
 const SEARCH_DELAY_MS = 250;
 const PREVIEW_DELAY_MS = 300;
+
+/** The lines a refused sale is short of, with what the location still has free of each. */
+function shortLines(err: unknown): { variantId: string; free: number }[] {
+  const details = err instanceof ApiError && Array.isArray(err.details) ? err.details : [];
+  return details.filter((line) => typeof line?.variantId === "string" && typeof line?.free === "number");
+}
 
 function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: PosSale) => void }) {
   const t = useT(POS_STRINGS);
@@ -296,8 +303,13 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
       onSold(sale);
     } catch (err) {
       setChargeError(err);
-      // What the location holds moved under the sale: show the numbers as they are now.
-      if (apiErrorCode(err) === "INSUFFICIENT_STOCK_AT_LOCATION") setSearchRound((n) => n + 1);
+      // What the location holds moved under the sale: show the numbers as they are now, in the
+      // products and on the lines already in the sale (the refusal names what is free of each).
+      if (apiErrorCode(err) === "INSUFFICIENT_STOCK_AT_LOCATION") {
+        setSearchRound((n) => n + 1);
+        const free = new Map(shortLines(err).map((line) => [line.variantId, line.free]));
+        setCart((lines) => lines.map((l) => ({ ...l, available: free.get(l.variantId) ?? l.available })));
+      }
     } finally {
       setCharging(false);
     }

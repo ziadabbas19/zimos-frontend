@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen, waitFor, within } from "@testing-library/react";
-import type { PosLocation, PosPreview, PosProductSearch, PosSale, PosSaleInput, Workspace } from "@store-builder/api-client";
+import { ApiError, type PosLocation, type PosPreview, type PosProductSearch, type PosSale, type PosSaleInput, type Workspace } from "@store-builder/api-client";
 import { api, fake } from "@/test/mocks";
 import { callsTo, fakeBackend } from "@/test/fakeBackend";
 import { renderWithProviders } from "@/test/renderWithProviders";
@@ -160,6 +160,23 @@ describe("PosPage", () => {
     renderWithProviders(<PosPage />, { workspace: owner });
     expect(await screen.findByText("Selling from Downtown shop")).toBeInTheDocument();
     await waitFor(() => expect(callsTo(calls, "GET", "/pos/products")[0].path).toContain("locationId=loc_shop"));
+  });
+
+  it("shows on the sale's own line what is left when the stock moved under it", async () => {
+    rememberLocation("ws_1", "loc_shop");
+    backend({
+      "POST /pos/sales": () => {
+        throw new ApiError("x", 409, "INSUFFICIENT_STOCK_AT_LOCATION", [{ variantId: "v1", requested: 2, free: 1 }]);
+      },
+    });
+    const { user } = renderWithProviders(<PosPage />, { workspace: owner });
+    const add = await screen.findByRole("button", { name: "Add Linen shirt Size: M" });
+    await user.click(add);
+    await user.click(add);
+    await user.click(screen.getByRole("radio", { name: "Card" }));
+    await waitFor(() => expect(screen.getByTestId("pos-charge-bar")).toHaveTextContent("900"));
+    await user.click(screen.getByTestId("pos-charge-bar"));
+    expect(await screen.findByText(/Only 1/)).toBeInTheDocument();
   });
 
   it("records a card sale with no cash received", async () => {
