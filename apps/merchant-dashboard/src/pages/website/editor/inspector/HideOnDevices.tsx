@@ -1,7 +1,7 @@
 import { cn } from "@store-builder/ui";
 import type { PageElement } from "@store-builder/api-client";
 import { IconDesktop, IconPhoneDevice, IconTablet, type IconComponent } from "@/components/icons";
-import { useEditorLocale } from "../editorLocale";
+import { useEditorLocale } from "../editorUi";
 import { elementStyles, patchElementStyles, styleRefOf, type NamedStyle, type StyleDevice } from "../ElementStylePanel";
 import { SwitchRow } from "./controls";
 import { inspectorUi, type InspectorUi } from "./strings";

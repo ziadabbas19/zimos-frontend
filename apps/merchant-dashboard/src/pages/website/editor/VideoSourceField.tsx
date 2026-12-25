@@ -8,7 +8,7 @@ import { MediaPicker } from "@/components/MediaPicker";
 import { Textarea } from "@/components/Textarea";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { useEditorLocale, type EditorLocale } from "./editorLocale";
+import { useEditorLocale, type EditorLocale } from "./editorUi";
 import { SwitchRow } from "./inspector/controls";
 
 const HOSTS_EN = "YouTube, Vimeo, Facebook, Instagram, TikTok, Wistia, Loom, Google Drive or an MP4 link";

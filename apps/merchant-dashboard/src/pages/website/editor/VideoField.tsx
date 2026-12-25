@@ -5,7 +5,7 @@ import { Button, Label } from "@store-builder/ui";
 import { IconDelete, IconVideo, IconWarning } from "@/components/icons";
 import { MediaPicker } from "@/components/MediaPicker";
 import { imageSrc } from "@/lib/media";
-import { useEditorLocale, type EditorLocale } from "./editorLocale";
+import { useEditorLocale, type EditorLocale } from "./editorUi";
 import { numberFormat } from "@/lib/numbers";
 
 /**

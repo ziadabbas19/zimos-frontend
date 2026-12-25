@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { Suspense, useId, useMemo, useState } from "react";
 import type { Website, WebsiteTemplateSummary } from "@store-builder/api-client";
 import { Button, cn } from "@store-builder/ui";
 import { IconSearch } from "@/components/icons";
@@ -9,6 +9,7 @@ import { Segmented } from "@/components/Segmented";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { pluralOf } from "@/lib/plural";
+import { lazyWindow, useWarmWindow } from "@/lib/lazyWindow";
 import { useCachedAsync } from "@/lib/useCachedAsync";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import {
@@ -23,7 +24,6 @@ import {
 } from "../templateGallery";
 import { useCodeLabel } from "./codes";
 import { TemplateCard } from "./TemplateCard";
-import { TemplateSheet } from "./TemplateSheet";
 
 const STRINGS = {
   en: {
@@ -117,6 +117,9 @@ function GallerySkeleton() {
   );
 }
 
+// The sheet brings every template's products with it: fetched after the page, not with it.
+const TemplateSheet = lazyWindow(() => import("./TemplateSheet").then((m) => m.TemplateSheet));
+
 /**
  * «القوالب»: the catalogue of website templates as a short, first-class
  * section — one search (by name or kind, Arabic spellings folded), one row of
@@ -151,6 +154,8 @@ export function TemplatesGallery({
   // The catalogue is public and the same for every store: remembered for the session, refreshed behind.
   // The category and the search narrow it in the browser.
   const templates = useCachedAsync<WebsiteTemplateSummary[]>("website:templates", () => apiClient.listWebsiteTemplates(), []);
+
+  useWarmWindow(TemplateSheet);
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>(ALL_CATEGORIES);
@@ -295,13 +300,15 @@ export function TemplatesGallery({
       </DataState>
 
       {picked && (
-        <TemplateSheet
-          template={picked}
-          open={sheetOpen}
-          onOpenChange={setSheetOpen}
-          currentSite={currentSite}
-          inUse={currentVersion !== null && picked.templateVersionId === currentVersion}
-        />
+        <Suspense fallback={null}>
+          <TemplateSheet
+            template={picked}
+            open={sheetOpen}
+            onOpenChange={setSheetOpen}
+            currentSite={currentSite}
+            inUse={currentVersion !== null && picked.templateVersionId === currentVersion}
+          />
+        </Suspense>
       )}
     </section>
   );

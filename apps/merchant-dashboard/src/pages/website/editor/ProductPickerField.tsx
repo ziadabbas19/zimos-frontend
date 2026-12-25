@@ -8,7 +8,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { Field } from "@/components/Field";
 import { Select } from "@/components/Select";
-import { useEditorLocale } from "./editorLocale";
+import { useEditorLocale } from "./editorUi";
 
 const STRINGS = {
   en: {

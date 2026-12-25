@@ -10,7 +10,7 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { CopyButton } from "@/components/CopyButton";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { funnelEntryPath } from "./genericPageRules";
-import { funnelPublicUrl } from "./funnelAdapter";
+import { funnelPublicUrl } from "./funnelUrl";
 
 const STRINGS = {
   en: {

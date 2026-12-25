@@ -1,7 +1,7 @@
 import { textIn, say } from "@/i18n/LocaleContext";
 import { cn } from "@store-builder/ui";
 import { IconPage } from "@/components/icons";
-import { useEditorLocale, type EditorLocale } from "./editorLocale";
+import { useEditorLocale, type EditorLocale } from "./editorUi";
 
 /**
  * The store's own pages, under the site's pages: the catalogue, a product,
