@@ -36,6 +36,7 @@ const SERVER_CATALOG: Record<string, { requires: string[]; plan?: string }> = {
   automations: { requires: ["automations.manage"] },
   ai_studio: { requires: ["products.manage", "website.edit", "funnels.manage", "orders.confirm"] },
   website: { requires: ["website.edit"] },
+  store_pages: { requires: ["website.edit"] },
   collections: { requires: ["products.manage"] },
   blog: { requires: ["website.edit"] },
   funnels: { requires: ["funnels.manage"] },
