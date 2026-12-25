@@ -39,7 +39,6 @@ describe("SecuritySection", () => {
   it("shows the second step as off, with a button on each method", async () => {
     serve({ "/auth/two-factor": off });
     renderWithProviders(<SecuritySection />);
-    expect(await screen.findByRole("heading", { name: "Security" })).toBeInTheDocument();
     expect(await screen.findByText("Code by email")).toBeInTheDocument();
     expect(within(row("Now")).getByText("Off")).toBeInTheDocument();
     expect(within(row("Code by email")).getByRole("button", { name: "Use this" })).toBeEnabled();
@@ -144,7 +143,6 @@ describe("SecuritySection", () => {
   it("reads in formal Arabic", async () => {
     serve({ "/auth/two-factor": off });
     renderWithProviders(<SecuritySection />, { locale: "ar" });
-    expect(await screen.findByRole("heading", { name: "الأمان" })).toBeInTheDocument();
     expect(await screen.findByText("رمز بالبريد الإلكتروني")).toBeInTheDocument();
     expect(screen.getByText("تغيير كلمة المرور")).toBeInTheDocument();
     expect(within(row("تسجيل الخروج من كل الأجهزة")).getByRole("button", { name: "تسجيل الخروج" })).toBeInTheDocument();
@@ -158,8 +156,6 @@ describe("SecuritySection while two-step sign-in is switched off", () => {
 
   it("has the password and the devices, no second step, and asks the API nothing about it", async () => {
     renderWithProviders(<SecuritySection />);
-    expect(await screen.findByRole("heading", { name: "Security" })).toBeInTheDocument();
-    expect(screen.getByText("Your password and your signed-in devices")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Change your password/ })).toHaveAttribute("href", "/forgot-password");
     expect(within(row("Sign out of all devices")).getByRole("button", { name: "Sign out" })).toBeEnabled();
     expect(screen.queryByText("Two-step sign-in")).not.toBeInTheDocument();

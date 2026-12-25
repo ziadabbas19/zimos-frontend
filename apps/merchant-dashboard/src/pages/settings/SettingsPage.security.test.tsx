@@ -17,7 +17,7 @@ describe("Settings and the Security section", () => {
   it("shows the Security section without the second step, and asks the API nothing about it, while the switch is off", async () => {
     flags.twoFactor = false;
     renderWithProviders(<SettingsPage />, { route: "/settings?tab=security" });
-    expect(await screen.findByRole("heading", { name: "Security" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Profile and security" })).toBeInTheDocument();
     // The password and signing out of every device are there whatever the switch says.
     expect(screen.getByRole("link", { name: /Change your password/ })).toHaveAttribute("href", "/forgot-password");
     expect(screen.getByRole("group", { name: "Sign out of all devices" })).toBeInTheDocument();
@@ -28,7 +28,7 @@ describe("Settings and the Security section", () => {
   it("shows the Security section and reads the second step while the switch is on", async () => {
     flags.twoFactor = true;
     renderWithProviders(<SettingsPage />, { route: "/settings?tab=security" });
-    expect(await screen.findByRole("heading", { name: "Security" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Profile and security" })).toBeInTheDocument();
     await waitFor(() => expect(api.request).toHaveBeenCalledWith("/auth/two-factor"));
     expect(screen.getByRole("group", { name: "Sign out of all devices" })).toBeInTheDocument();
   });

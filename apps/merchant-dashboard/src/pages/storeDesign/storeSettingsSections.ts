@@ -4,6 +4,7 @@ import {
   IconCart,
   IconClipboard,
   IconDocument,
+  IconFilter,
   IconGift,
   IconGlobe,
   IconHeart,
@@ -23,7 +24,7 @@ import { CUSTOM_DOMAINS_ENABLED, GIFT_OPTIONS_ENABLED, SHOPPER_ACCOUNTS_ENABLED,
  * and what the dashboard's search finds (lib/search/siteIndex.ts) — one list
  * for both, so a new section is found as soon as it is here.
  */
-export const ALL_STORE_SETTINGS_TABS = ["general", "store-info", "policies", "cart", "checkout-form", "gift-options", "thank-you", "pages", "seo", "redirects", "languages", "domains", "customer-accounts"] as const;
+export const ALL_STORE_SETTINGS_TABS = ["general", "store-info", "policies", "product-listing", "cart", "checkout-form", "gift-options", "thank-you", "pages", "seo", "redirects", "languages", "domains", "customer-accounts"] as const;
 export type StoreSettingsTab = (typeof ALL_STORE_SETTINGS_TABS)[number];
 type GroupKey = "basics" | "buying" | "showing" | "access";
 
@@ -47,11 +48,12 @@ export interface StoreSettingsSectionMeta {
 
 /** The list, in the order it is read. The first one is what a desktop opens when the path names none. */
 const ALL_SECTIONS: ReadonlyArray<StoreSettingsSectionMeta> = [
-  { id: "general", group: "basics", icon: IconStoreSettings, tone: "gray", keywords: ["favicon", "icon", "country", "أيقونة", "الدولة", "البلد"] },
-  { id: "store-info", group: "basics", icon: IconPhone, tone: "green", keywords: ["contact", "email", "phone", "address", "trust", "هاتف", "بريد", "عنوان", "بطاقات الثقة"] },
-  { id: "policies", group: "basics", icon: IconDocument, tone: "gray", keywords: ["legal", "refund", "privacy policy", "terms", "shipping policy", "سياسة الشحن", "سياسة الاسترجاع", "سياسة الخصوصية", "الشروط"] },
+  { id: "general", group: "basics", icon: IconStoreSettings, tone: "gray", keywords: ["favicon", "icon", "country", "أيقونة", "الدولة", "البلد", "branding", "app", "bottom bar", "buy bar", "تطبيق", "شريط"] },
+  { id: "store-info", group: "basics", icon: IconPhone, tone: "green", keywords: ["contact", "email", "phone", "address", "social", "whatsapp", "facebook", "instagram", "هاتف", "بريد", "عنوان", "بيانات المتجر", "سوشيال", "واتساب", "فيسبوك"] },
+  { id: "policies", group: "basics", icon: IconDocument, tone: "gray", keywords: ["legal", "refund", "privacy policy", "terms", "shipping policy", "trust cards", "بطاقات الثقة", "سياسة الشحن", "سياسة الاسترجاع", "سياسة الخصوصية", "الشروط"] },
+  { id: "product-listing", group: "buying", icon: IconFilter, tone: "purple", keywords: ["catalog", "listing", "filters", "sort", "products", "الكتالوج", "فلاتر", "ترتيب", "المنتجات"] },
   { id: "cart", group: "buying", icon: IconCart, tone: "green", keywords: ["cart", "cart behavior", "cart sheet", "drawer", "bottom sheet", "popup", "animation", "add to cart", "سلوك السلة", "السلة", "درج", "لوحة", "نافذة", "حركة", "أضف للسلة"] },
-  { id: "checkout-form", group: "buying", icon: IconClipboard, tone: "blue", keywords: ["checkout", "purchase form", "order form", "fields", "custom field", "نموذج الشراء", "نموذج الطلب", "الحقول"] },
+  { id: "checkout-form", group: "buying", icon: IconClipboard, tone: "blue", keywords: ["checkout", "purchase form", "order form", "fields", "custom field", "نموذج الشراء", "نموذج الطلب", "الحقول", "order bump", "add-on", "upsell", "عرض مع الطلب", "عرض إضافي"] },
   { id: "gift-options", group: "buying", icon: IconGift, tone: "pink", keywords: ["gift", "wrap", "message", "هدية", "هدايا", "تغليف", "رسالة إهداء"] },
   { id: "thank-you", group: "buying", icon: IconHeart, tone: "red", keywords: ["thank you", "after order", "شكرًا", "بعد الطلب", "رسالة الشكر"] },
   { id: "pages", group: "showing", icon: IconPage, tone: "blue", keywords: ["pages", "header", "footer", "menu", "صفحات", "الترويسة", "التذييل", "القائمة"] },
@@ -74,7 +76,8 @@ export const STORE_SETTINGS_SECTION_STRINGS = {
     cart: "Cart behavior",
     "checkout-form": "Purchase form",
     "thank-you": "Thank-you page",
-    "store-info": "Store information",
+    "store-info": "Contact and social links",
+    "product-listing": "Product listing",
     policies: "Policies",
     pages: "Pages",
     general: "General",
@@ -94,7 +97,8 @@ export const STORE_SETTINGS_SECTION_STRINGS = {
     cart: "سلوك السلة",
     "checkout-form": "نموذج الشراء",
     "thank-you": "صفحة الشكر",
-    "store-info": "بيانات المتجر",
+    "store-info": "التواصل والسوشيال",
+    "product-listing": "عرض المنتجات",
     policies: "السياسات",
     pages: "الصفحات",
     general: "عام",
@@ -110,11 +114,12 @@ export const STORE_SETTINGS_SECTION_STRINGS = {
 /** One line per section: under its name in the phone list, and under the pane's title. */
 export const STORE_SETTINGS_DESCRIPTIONS = {
   en: {
-    general: "The store's tab icon and its country.",
-    "store-info": "Your phone, email and address, and the trust cards on product pages.",
-    policies: "Shipping, refund, privacy and terms, linked from the store footer, every funnel and the checkout.",
+    general: "Tab icon, country, the bars on a phone and the store app.",
+    "store-info": "Your phone, email and address, your social pages and the WhatsApp button.",
+    policies: "The policies linked from the footer and the checkout, and the trust cards on product pages.",
+    "product-listing": "Filters and sorting on the store's product pages.",
     cart: "When the cart opens over the page, how it appears and how fast it moves.",
-    "checkout-form": "What the shopper fills in to order, and what is required.",
+    "checkout-form": "What the shopper fills in to order, and the offer shown above the order button.",
     "gift-options": "“Is this a gift?” at checkout: gift wrap and a message.",
     "thank-you": "What the shopper sees right after placing the order.",
     pages: "Which pages show in the header and footer, and which are open.",
@@ -125,11 +130,12 @@ export const STORE_SETTINGS_DESCRIPTIONS = {
     "customer-accounts": "Let customers sign in with a code to see their orders.",
   },
   ar: {
-    general: "أيقونة تبويب المتجر ودولته.",
-    "store-info": "هاتفك وبريدك وعنوانك، وبطاقات الثقة في صفحات المنتجات.",
-    policies: "الشحن والاسترجاع والخصوصية والشروط، وتظهر في فوتر المتجر وكل مسارات البيع وصفحة إتمام الطلب.",
+    general: "أيقونة التبويب والدولة وأشرطة الهاتف وتطبيق المتجر.",
+    "store-info": "هاتفك وبريدك وعنوانك، وصفحاتك على السوشيال، وزر واتساب.",
+    policies: "السياسات التي يربطها الفوتر وصفحة إتمام الطلب، وبطاقات الثقة في صفحات المنتجات.",
+    "product-listing": "الفلاتر والترتيب في صفحات المنتجات بالمتجر.",
     cart: "متى تفتح السلة فوق الصفحة، وطريقة ظهورها وسرعة حركتها.",
-    "checkout-form": "ما يملؤه العميل ليطلب، وما هو المطلوب منه.",
+    "checkout-form": "ما يملؤه العميل ليطلب، والعرض الذي يظهر فوق زر الطلب.",
     "gift-options": "«هل هذا الطلب هدية؟» عند إتمام الشراء: تغليف ورسالة إهداء.",
     "thank-you": "ما يراه العميل فور تسجيل الطلب.",
     pages: "أي الصفحات تظهر في الترويسة والتذييل، وأيها مفتوح.",
