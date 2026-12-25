@@ -1,10 +1,10 @@
 /* ------------------------------------------------------------------ *
  * The plain look in the store and funnel editors (theme/plain.css says what
- * the look is). No grey: the stage round the store is white and the store's
- * own page is told from it by a hairline, and what was a grey fill is white or
- * the lightest of the brand's blue. The section list reads like the
- * dashboard's tables: a line between rows, bare icons, and the row that is
- * open lit softly with a bar at its start.
+ * the look is). The editor lies on the same white as every page: the bar and
+ * the panels are clear glass over it, and the store's own page is told from it
+ * by a hairline. No grey fill, and no blue or amber light in the corners. The
+ * section list reads like the dashboard's tables: a line between rows, bare
+ * icons, and the row that is open lit softly with a bar at its start.
  *
  * Under `data-plain` only, after every glass layer (main.tsx).
  * ------------------------------------------------------------------ */
@@ -12,16 +12,22 @@
 :root[data-plain]:not(.dark):has(.glass-editor) {
   --color-paper: #fff;
   --background: #fff;
-  --muted: color-mix(in srgb, var(--color-primary) 5%, #fff);
+  --muted: color-mix(in srgb, var(--wash) 5%, #fff);
   --color-paper-sunken: var(--muted);
+}
+:root[data-plain] .glass-editor {
+  background: var(--color-paper);
+}
+:root[data-plain]:not([data-glass="off"]) .glass-editor {
+  background: var(--lg-bg-base);
 }
 :root[data-plain]:not(.dark) .glass-editor [data-slot="editor-stage"],
 :root[data-plain]:not(.dark) .glass-editor [data-slot="editor-stage"] :is([data-slot="storefront-preview"], [data-slot="preview-stage"]) {
-  background-color: var(--color-paper-raised);
+  background-color: transparent;
 }
-/* The store's page on the white stage: its edge alone, no shade. A phone keeps its frame. */
+/* The store's page on the stage: its edge alone, no shade. A phone keeps its frame. */
 :root[data-plain] .glass-editor [data-slot="editor-stage"]:not([data-device="mobile"]) [data-slot="preview-device"] {
-  --tw-ring-color: var(--color-line-strong);
+  --tw-ring-color: var(--lg-edge, var(--color-line-strong));
   --tw-shadow: 0 0 #0000;
 }
 
