@@ -15,15 +15,15 @@ import { OrderFlag, type OrderRowView } from "./orderRow";
 import { TABLE_HEAD } from "@/components/tableHead";
 import { DELIVERY_ODDS_ENABLED } from "@/lib/features";
 import { ColumnMenu, type ColumnMenuState } from "./ColumnMenu";
-import { DeliveryOddsPill, DeliveryRecord } from "./DeliveryOddsPill";
+import { DeliveryOddsPill } from "./DeliveryOddsPill";
 import type { MenuColumn } from "./useColumnMenus";
 import type { RowExtras } from "./useRowExtras";
 
 const STRINGS = {
   en: {
     caption: "Orders",
-    colOrder: "Order",
     colCustomer: "Customer",
+    colPlace: "Place",
     colProducts: "Products",
     colOdds: "Delivery chance",
     colAmount: "Amount",
@@ -40,8 +40,8 @@ const STRINGS = {
   },
   ar: {
     caption: "الطلبات",
-    colOrder: "الطلب",
     colCustomer: "العميل",
+    colPlace: "المكان",
     colProducts: "المنتجات",
     colOdds: "فرصة التوصيل",
     colAmount: "المبلغ",
@@ -92,15 +92,15 @@ function isRowPress(target: EventTarget, row: HTMLElement): boolean {
 
 /**
  * The orders as one table on a sheet of glass, from md up, in the Sharks
- * panel's order: the order's number, which opens it, the customer (name, phone
- * and place, and the record behind the odds), what was ordered as it looks,
+ * panel's order: the customer (the name, which opens the order, and under it
+ * the order's number and the phone), where it goes, what was ordered as it looks,
  * how likely it is to be delivered (with DELIVERY_ODDS_ENABLED), how much and
  * where it stands — then the merchant's own columns, and when it was placed at
  * the row's end. A heading opens its own sort and filters. Call and WhatsApp
  * are in Quick Look and the row's menu.
  *
  * A row opens Quick Look (a click anywhere on it, or Space while it has
- * focus); Enter on it, or its order number, opens the order's page, the name,
+ * focus); Enter on it, or the customer's name, opens the order's page, the name,
  * amount and status travelling into that page's header. Right-click gives the
  * row's menu. The tick box selects it for the bulk bar; a selected row tints.
  *
@@ -140,10 +140,10 @@ export function OrdersTable({ rows, columns, selected, onToggle, allSelected, on
               </label>
             </th>
             <th scope="col" className={head}>
-              <ColumnMenu label={t.colOrder} menu={menus.order} />
+              <ColumnMenu label={t.colCustomer} menu={menus.customer} />
             </th>
             <th scope="col" className={head}>
-              <ColumnMenu label={t.colCustomer} menu={menus.customer} />
+              {menus.place.groups.length > 0 ? <ColumnMenu label={t.colPlace} menu={menus.place} /> : t.colPlace}
             </th>
             <th scope="col" className={head}>
               <ColumnMenu label={t.colProducts} menu={menus.products} />
@@ -267,7 +267,8 @@ function OrderTableRow({
           </label>
         </td>
 
-        <td className="px-2 whitespace-nowrap">
+        {/* Who, and under the name what the order is called and reached by. */}
+        <td className="px-2">
           <div className="flex items-center gap-1.5">
             {!meta.isSeen && (
               <span className="zimos-row-dot size-2 shrink-0 rounded-full bg-primary" role="img" aria-label={t.unseen} title={t.unseen} />
@@ -278,36 +279,35 @@ function OrderTableRow({
               // The row is the source of the journey into the order's page.
               onClick={(e) => markViewSource(e.currentTarget.closest("tr"))}
               className={cn(
-                "zimos-order-number relative rounded-sm text-sm leading-6 text-primary-dark underline-offset-2 hover:text-primary hover:underline dark:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-3",
+                "zimos-order-name relative min-w-0 rounded-sm text-sm leading-6 text-ink underline-offset-2 hover:text-primary-dark hover:underline dark:hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:before:absolute pointer-coarse:before:-inset-x-2 pointer-coarse:before:-inset-y-3",
                 meta.isSeen ? "font-medium" : "font-semibold"
               )}
             >
-              <bdi dir="ltr">{order.orderNumber}</bdi>
+              <span data-vt-part="title" className="block max-w-56 truncate">
+                <bdi>{name}</bdi>
+              </span>
             </ViewLink>
-          </div>
-        </td>
-
-        <td className="max-w-48 px-2">
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-            <span data-vt-part="title" className="min-w-0 truncate text-sm leading-6 font-medium text-ink">
-              <bdi>{name}</bdi>
-            </span>
             {flags.map((flag) => (
               <OrderFlag key={flag.id} flag={flag} />
             ))}
           </div>
-          <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-5 text-ink-soft">
+          <div className="mt-0.5 flex items-center gap-1.5 text-xs leading-5 whitespace-nowrap text-ink-soft">
+            <bdi dir="ltr" className="font-medium text-ink tabular-nums">
+              {order.orderNumber}
+            </bdi>
             {rawPhone && (
-              <span className="shrink-0 tabular-nums">
-                <span className="sr-only">{t.phone}: </span>
-                <bdi dir="ltr">{rawPhone}</bdi>
-              </span>
+              <>
+                <span aria-hidden>·</span>
+                <span className="tabular-nums">
+                  <span className="sr-only">{t.phone}: </span>
+                  <bdi dir="ltr">{rawPhone}</bdi>
+                </span>
+              </>
             )}
-            {rawPhone && place && <span aria-hidden>·</span>}
-            {place && <span className="min-w-0 truncate">{place}</span>}
           </div>
-          {odds && <DeliveryRecord odds={odds} className="block" />}
         </td>
+
+        <td className="max-w-44 px-2 text-[13px] leading-5 text-ink-soft">{place ? <bdi className="line-clamp-2">{place}</bdi> : t.none}</td>
 
         <td className="max-w-64 px-2">
           {items.length === 0 ? (

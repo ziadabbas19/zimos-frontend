@@ -55,7 +55,7 @@ export function SectionTabs() {
   }, [pathname, here, counts]);
   if (!here || (here.to !== pathname && here.to !== SECTIONED && !REWARDS_PAGES.includes(pathname)) || (here.under ?? here.to) === OWN_TABS) return null;
   const tabs = navFamily(here).filter((item) => isNavItemVisible(item, currentWorkspace?.permissions) && !(item.plan && plan.gated(item.plan)))
-    .filter((item) => !FEWER_PRODUCT_TABS_ENABLED || item === here || !QUIET_TABS.has(item.to));
+    .filter((item) => item === here || !(item.offTabs || (FEWER_PRODUCT_TABS_ENABLED && QUIET_TABS.has(item.to))));
   if (tabs.length < 2) return null;
 
   return (

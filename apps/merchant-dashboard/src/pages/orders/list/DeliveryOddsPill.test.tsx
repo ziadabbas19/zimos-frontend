@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import type { DeliveryOdds } from "@store-builder/api-client";
 import { renderWithProviders } from "@/test/renderWithProviders";
-import { DeliveryOddsPill, DeliveryRecord } from "./DeliveryOddsPill";
+import { DeliveryOddsPill } from "./DeliveryOddsPill";
 
 const odds = (over: Partial<DeliveryOdds> = {}): DeliveryOdds => ({
   pct: 82,
@@ -33,12 +33,12 @@ describe("DeliveryOddsPill", () => {
   });
 });
 
-describe("DeliveryRecord", () => {
-  it("lists only what happened, and nothing for a new customer", () => {
-    const { unmount } = renderWithProviders(<DeliveryRecord odds={odds()} />);
-    expect(screen.getByText("Received 4 · Returned 1")).toBeInTheDocument();
+describe("the record behind the percentage", () => {
+  it("is said on hover, only what happened, and nothing for a new customer", () => {
+    const { unmount } = renderWithProviders(<DeliveryOddsPill odds={odds()} />);
+    expect(screen.getByTitle(/^Received 4 · Returned 1\. Delivery chance/)).toBeInTheDocument();
     unmount();
-    renderWithProviders(<DeliveryRecord odds={odds({ isNew: true })} />);
-    expect(screen.queryByText(/Received/)).toBeNull();
+    renderWithProviders(<DeliveryOddsPill odds={odds({ isNew: true })} />);
+    expect(screen.queryByTitle(/Received/)).toBeNull();
   });
 });

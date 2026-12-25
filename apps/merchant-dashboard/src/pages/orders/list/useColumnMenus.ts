@@ -68,7 +68,7 @@ function periodDays(back: number): { from: string; to: string } {
 }
 
 /** The headings of the orders table that sort or filter. Delivery chance is worked out per page, so the server has nothing to sort it by. */
-export type MenuColumn = "order" | "customer" | "products" | "amount" | "status" | "date";
+export type MenuColumn = "customer" | "place" | "products" | "amount" | "status" | "date";
 
 /**
  * What each heading of the orders table offers: the same filters and sorts as
@@ -122,8 +122,9 @@ export function useColumnMenus({
   const governorates = options ? options.governorates : [];
 
   return {
-    order: {
-      filtered: Boolean(values.seen || values.source),
+    customer: {
+      filtered: Boolean(values.seen || values.source || query.risk),
+      onOpen,
       groups: [
         filter("seen", t.seen, [
           { value: "false", label: t.seen_false },
@@ -134,12 +135,6 @@ export function useColumnMenus({
           t.source,
           ORDER_SOURCES.map((source) => ({ value: source, label: sourceLabel(source) }))
         ),
-      ],
-    },
-    customer: {
-      filtered: Boolean(values.governorate || query.risk),
-      onOpen,
-      groups: [
         {
           id: "risk",
           label: t.risk,
@@ -147,17 +142,21 @@ export function useColumnMenus({
           options: [any, ...RISKS.map((level) => ({ value: level, label: riskLabel(level), count: riskCounts?.[level] }))],
           onChange: (next) => query.setRisk((next || null) as RiskLevel | null),
         },
-        // The value the API matches is the name as orders keep it: "القاهرة (Cairo)".
-        ...(governorates
-          ? [
-              filter(
-                "governorate",
-                t.governorate,
-                options && governorates.map((g) => ({ value: `${g.ar} (${g.en})`, label: getLocale() === "ar" ? g.ar : g.en }))
-              ),
-            ]
-          : []),
       ],
+    },
+    place: {
+      filtered: Boolean(values.governorate),
+      onOpen,
+      // The value the API matches is the name as orders keep it: "القاهرة (Cairo)".
+      groups: governorates
+        ? [
+            filter(
+              "governorate",
+              t.governorate,
+              options && governorates.map((g) => ({ value: `${g.ar} (${g.en})`, label: getLocale() === "ar" ? g.ar : g.en }))
+            ),
+          ]
+        : [],
     },
     products: {
       filtered: Boolean(values.productId),
