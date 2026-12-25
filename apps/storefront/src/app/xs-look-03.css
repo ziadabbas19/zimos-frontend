@@ -15,18 +15,18 @@
   --xs-sans: "Jost", "XS Ar Tajawal", var(--font-sans), sans-serif;
   --xs-display: "Marcellus", "XS Ar Amiri", var(--font-display), serif;
   --xs-ink: #111;
-  --xs-ink-soft: #8f8f8f;
-  --xs-muted: #8f8f8f;
-  --xs-brand: #8c907e;
-  --xs-accent: #8c907e;
-  --xs-button: #8c907e;
-  --xs-highlight: #8c907e;
+  --xs-ink-soft: #6b6b6b;
+  --xs-muted: #6b6b6b;
+  --xs-brand: #6f735f;
+  --xs-accent: #6f735f;
+  --xs-button: #6f735f;
+  --xs-highlight: #6f735f;
   --xs-tint: #f1f1f0;
   --xs-dark: #212529;
   --xs-line: #dee2e6;
   --xs-ground: #fff;
-  --xs-footer-ink: #8f8f8f;
-  --xs-badge: #8c907e;
+  --xs-footer-ink: #6b6b6b;
+  --xs-badge: #6f735f;
   --xs-btn-radius: 0;
   --xs-container: 1320px;
   color: var(--xs-ink-soft);
@@ -205,6 +205,8 @@
 }
 .xs-banners[data-xs-look="03"][data-variant="card"] .xs-banners__text,
 .xs-banners[data-xs-look="03"][data-variant="card"] .xs-banners__item:hover .xs-banners__text {
+  /* Under the picture, not over it: the words start on the side the language does. */
+  direction: inherit;
   position: static;
   gap: 12px;
   padding: 24px 0;

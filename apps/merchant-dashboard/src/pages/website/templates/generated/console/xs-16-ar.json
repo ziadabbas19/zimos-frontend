@@ -346,12 +346,12 @@
                           "look": "16",
                           "heading": "اكتشف علاماتنا التجارية",
                           "images": [
-                            "/xs/16/brand-html.svg",
-                            "/xs/16/brand-js.svg",
-                            "/xs/16/brand-laravel.svg",
-                            "/xs/16/brand-php.svg",
-                            "/xs/16/brand-react.svg",
-                            "/xs/16/brand-tailwind.svg"
+                            "/xs/16/brand-1.svg",
+                            "/xs/16/brand-2.svg",
+                            "/xs/16/brand-3.svg",
+                            "/xs/16/brand-4.svg",
+                            "/xs/16/brand-5.svg",
+                            "/xs/16/brand-6.svg"
                           ],
                           "variant": "logos",
                           "text": "تعرّف على أشهر الماركات المتوفرة في متجرنا"

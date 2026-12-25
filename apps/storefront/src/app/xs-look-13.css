@@ -351,3 +351,11 @@
 .xs-contact[data-xs-look="13"] .xs-contact__value[data-accent] {
   color: var(--xs-ink-soft);
 }
+@media (max-width: 991px) {
+  /* With no picture of its own the band shows the watch on its ground: the words keep above it. */
+  .xs-hero[data-xs-look="13"] .xs-hero__inner:not(:has(.xs-hero__art)) {
+    align-items: start;
+    min-height: 500px;
+    padding-block: 32px 0;
+  }
+}

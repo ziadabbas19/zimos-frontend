@@ -531,6 +531,10 @@
   gap: 34px 16px;
   max-width: 1392px;
 }
+/* A last card alone on its row stands in the middle of it, not at its start. */
+.xs-banners[data-xs-look="24"] .xs-banners__item:last-child:nth-child(3n + 1):not(:first-child) {
+  grid-column: 2;
+}
 .xs-banners[data-xs-look="24"] .xs-banners__item {
   border: 0;
   color: var(--uo-navy);

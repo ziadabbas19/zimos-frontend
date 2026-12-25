@@ -7,10 +7,10 @@
     "xs"
   ],
   "rtl": false,
-  "primaryColor": "#B08EAD",
+  "primaryColor": "#8B6988",
   "version": {
     "globalStyles": {
-      "primaryColor": "#B08EAD",
+      "primaryColor": "#8B6988",
       "themeSettings": {
         "xsLook": "09",
         "header": {
@@ -162,7 +162,7 @@
                             "look": "09",
                             "heading": "Best quality pillow",
                             "text": "Deeper sleep and lasting comfort with pillows designed to support your neck and back.",
-                            "image": "/xs/09/banner_img.png",
+                            "image": "/xs/09/banner-pillow.png",
                             "buttonLabel": "Shop Now",
                             "buttonHref": "/products"
                           }
@@ -197,17 +197,17 @@
                             "look": "09",
                             "items": [
                               {
-                                "title": "Printed memory foam brief modern throw pillow case",
+                                "title": "Marble print cushion cover",
                                 "body": "Starting from EGP 380",
                                 "image": "/xs/09/single_product_1.png"
                               },
                               {
-                                "title": "Printed memory foam brief modern throw pillow case",
+                                "title": "White cushion with gold lettering",
                                 "body": "Starting from EGP 380",
                                 "image": "/xs/09/single_product_2.png"
                               },
                               {
-                                "title": "Printed memory foam brief modern throw pillow case",
+                                "title": "Soft textured throw blanket",
                                 "body": "Starting from EGP 380",
                                 "image": "/xs/09/single_product_3.png"
                               }

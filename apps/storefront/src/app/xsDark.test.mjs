@@ -41,13 +41,12 @@ function tooLight(look, values, grounds) {
 }
 
 describe("the imported templates' words in light and dark", () => {
-  it("read at 4.5:1 in the light with the Template look's easier-to-read shades — all but XS 19", () => {
+  it("read at 4.5:1 in the light with the Template look's easier-to-read shades", () => {
     const failing = LOOKS.flatMap((look) => {
       const values = { ...tokens(look), ...(XS_READABLE[look] ?? {}) };
       return tooLight(look, values, [values["--xs-ground"].trim()]);
     });
-    // XS 19 is a dark template whose body and small words are white at 30%: 2.7:1 on its own ground.
-    assert.deepEqual(failing, ["19 --xs-ink-soft 2.73", "19 --xs-muted 2.73"]);
+    assert.deepEqual(failing, []);
   });
 
   it("read at 4.5:1 in the dark on both dark grounds, in every light look", () => {

@@ -17,7 +17,7 @@
   --xs-display: "Montserrat", "XS Ar Cairo", var(--font-sans), sans-serif;
   --xs-ink: #2b2d42;
   --xs-ink-soft: #333;
-  --xs-muted: #8d99ae;
+  --xs-muted: #647088;
   --xs-brand: #d10024;
   --xs-accent: #d10024;
   --xs-button: #d10024;
@@ -637,6 +637,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  max-width: none;
   text-align: center;
 }
 .xs-split[data-xs-look="15"] .xs-heading {

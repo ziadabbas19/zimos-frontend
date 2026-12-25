@@ -37,6 +37,8 @@
   --xs-h1: 2.5rem;
   --xs-h-hero: 4rem;
   --xs-shadow: 0 0 45px rgba(0, 0, 0, 0.08);
+  /* The Arabic face has one weight, already heavy: a bolder one the browser makes up fills the letters in. */
+  font-synthesis-weight: none;
   color: var(--xs-ink-soft);
   font-size: 16px;
   line-height: 1.5;
@@ -225,7 +227,7 @@
 [data-xs-look="20"] .xs-btn[data-tone="solid"] {
   border-color: var(--xs-brand);
   background: var(--xs-brand);
-  color: #fff;
+  color: #0f172b;
 }
 [data-xs-look="20"] .xs-btn[data-tone="accent"]:hover,
 [data-xs-look="20"] .xs-btn[data-tone="solid"]:hover {
@@ -251,7 +253,7 @@
   order: -1;
   align-self: center;
   margin: 0 0 0.5rem;
-  color: var(--xs-brand);
+  color: color-mix(in srgb, var(--xs-brand) 60%, var(--xs-ink));
   font-family: var(--xs-script);
   font-size: 28px;
   font-weight: 400;
@@ -578,7 +580,7 @@
 .xs-products[data-xs-look="20"] .xs-products__price {
   flex-shrink: 0;
   align-items: baseline;
-  color: var(--xs-brand);
+  color: color-mix(in srgb, var(--xs-brand) 60%, var(--xs-ink));
   font-family: var(--xs-display);
   font-size: 1.25rem;
   font-weight: 800;
@@ -621,7 +623,7 @@
   border: 1px solid var(--xs-brand);
   border-radius: 2px;
   background: var(--xs-brand);
-  color: #fff;
+  color: #0f172b;
   font-family: var(--xs-display);
   font-size: 1rem;
   font-weight: 600;
@@ -871,12 +873,16 @@ section:has(.xs-video[data-xs-look="20"]) + section .xs-contact[data-xs-look="20
   border-radius: 2px;
   background: var(--xs-brand);
   text-align: start;
+  --xs-card-words: #0f172b;
+}
+.brand-theme:is([data-xs-own-accent], [data-xs-own-accent-dark]) .xs-quotes[data-xs-look="20"] .xs-quotes__item {
+  --xs-card-words: var(--color-on-primary);
 }
 .xs-quotes[data-xs-look="20"] .xs-quotes__item blockquote {
   margin: 0 0 1rem;
 }
 .xs-quotes[data-xs-look="20"] .xs-quotes__item p {
-  color: var(--xs-tint);
+  color: var(--xs-card-words);
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -895,7 +901,7 @@ section:has(.xs-video[data-xs-look="20"]) + section .xs-contact[data-xs-look="20
 }
 .xs-quotes[data-xs-look="20"] .xs-quotes__name {
   grid-column: 2;
-  color: var(--xs-tint);
+  color: var(--xs-card-words);
   font-family: var(--xs-display);
   font-size: 1.25rem;
   font-weight: 800;
@@ -903,7 +909,7 @@ section:has(.xs-video[data-xs-look="20"]) + section .xs-contact[data-xs-look="20
 }
 .xs-quotes[data-xs-look="20"] .xs-quotes__role {
   grid-column: 2;
-  color: var(--xs-tint);
+  color: var(--xs-card-words);
   font-size: 0.875em;
 }
 .xs-quotes[data-xs-look="20"] .xs-quotes__arrow {

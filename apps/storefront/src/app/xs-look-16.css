@@ -264,7 +264,7 @@
 .xs-slider[data-xs-look="16"] .xs-slider__arrow--next {
   inset-inline-end: 10px;
 }
-@media (min-width: 1400px) {
+@media (min-width: 1024px) {
   /* The side the pictures leave clear: the left — the right on a right-to-left store, where the shared slider mirrors the picture. */
   .xs-slider[data-xs-look="16"] .xs-slider__inner {
     inset-inline-end: auto;

@@ -21,26 +21,26 @@ version, and Publish. The key only names the files.
 | 6 | xs-01c-ar | XS 01 C عربي | fashion | xs, ar | true | #717FE0 | xs-01c-ar.json |
 | 7 | xs-02 | XS 02 | home_living | xs | false | #3B5D50 | xs-02.json |
 | 8 | xs-02-ar | XS 02 عربي | home_living | xs, ar | true | #3B5D50 | xs-02-ar.json |
-| 9 | xs-03 | XS 03 | fashion | xs | false | #8C907E | xs-03.json |
-| 10 | xs-03-ar | XS 03 عربي | fashion | xs, ar | true | #8C907E | xs-03-ar.json |
+| 9 | xs-03 | XS 03 | fashion | xs | false | #6F735F | xs-03.json |
+| 10 | xs-03-ar | XS 03 عربي | fashion | xs, ar | true | #6F735F | xs-03-ar.json |
 | 11 | xs-04 | XS 04 | fashion | xs | false | #CA1515 | xs-04.json |
 | 12 | xs-04-ar | XS 04 عربي | fashion | xs, ar | true | #CA1515 | xs-04-ar.json |
 | 13 | xs-05 | XS 05 | fashion | xs | false | #E53637 | xs-05.json |
 | 14 | xs-05-ar | XS 05 عربي | fashion | xs, ar | true | #E53637 | xs-05-ar.json |
-| 15 | xs-06 | XS 06 | fashion | xs | false | #D19C97 | xs-06.json |
-| 16 | xs-06-ar | XS 06 عربي | fashion | xs, ar | true | #D19C97 | xs-06-ar.json |
+| 15 | xs-06 | XS 06 | fashion | xs | false | #AD625B | xs-06.json |
+| 16 | xs-06-ar | XS 06 عربي | fashion | xs, ar | true | #AD625B | xs-06-ar.json |
 | 17 | xs-07 | XS 07 | food_beverage | xs | false | #81C408 | xs-07.json |
 | 18 | xs-07-ar | XS 07 عربي | food_beverage | xs, ar | true | #81C408 | xs-07-ar.json |
 | 19 | xs-08 | XS 08 | fashion | xs | false | #FFBA00 | xs-08.json |
 | 20 | xs-08-ar | XS 08 عربي | fashion | xs, ar | true | #FFBA00 | xs-08-ar.json |
-| 21 | xs-09 | XS 09 | home_living | xs | false | #B08EAD | xs-09.json |
-| 22 | xs-09-ar | XS 09 عربي | home_living | xs, ar | true | #B08EAD | xs-09-ar.json |
+| 21 | xs-09 | XS 09 | home_living | xs | false | #8B6988 | xs-09.json |
+| 22 | xs-09-ar | XS 09 عربي | home_living | xs, ar | true | #8B6988 | xs-09-ar.json |
 | 23 | xs-10 | XS 10 | fashion | xs | false | #FF003C | xs-10.json |
 | 24 | xs-10-ar | XS 10 عربي | fashion | xs, ar | true | #FF003C | xs-10-ar.json |
 | 25 | xs-11 | XS 11 | fashion | xs | false | #EC6C5A | xs-11.json |
 | 26 | xs-11-ar | XS 11 عربي | fashion | xs, ar | true | #EC6C5A | xs-11-ar.json |
-| 27 | xs-12 | XS 12 | electronics | xs | false | #72AEC8 | xs-12.json |
-| 28 | xs-12-ar | XS 12 عربي | electronics | xs, ar | true | #72AEC8 | xs-12-ar.json |
+| 27 | xs-12 | XS 12 | electronics | xs | false | #377A98 | xs-12.json |
+| 28 | xs-12-ar | XS 12 عربي | electronics | xs, ar | true | #377A98 | xs-12-ar.json |
 | 29 | xs-13 | XS 13 | single_product | xs | false | #235EE7 | xs-13.json |
 | 30 | xs-13-ar | XS 13 عربي | single_product | xs, ar | true | #235EE7 | xs-13-ar.json |
 | 31 | xs-14 | XS 14 | fashion | xs | false | #F7444E | xs-14.json |

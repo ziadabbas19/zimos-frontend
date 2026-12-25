@@ -970,9 +970,9 @@ const XS_TEMPLATES: XsTemplate[] = [
         descriptionAr: "صور بارتفاع الشاشة فوقها سطر صغير وعنوان كبير وزر دائري، يظهرون واحدًا بعد الآخر.",
         content: {
           slides: [
-            { image: art("01", "slide-01.jpg"), eyebrow: "Women Collection 2018", heading: "NEW SEASON", buttonLabel: "Shop Now", buttonHref: "/products" },
+            { image: art("01", "slide-01.jpg"), eyebrow: "Women Collection", heading: "NEW SEASON", buttonLabel: "Shop Now", buttonHref: "/products" },
             { image: art("01", "slide-02.jpg"), eyebrow: "Men New-Season", heading: "Jackets & Coats", buttonLabel: "Shop Now", buttonHref: "/products" },
-            { image: art("01", "slide-03.jpg"), eyebrow: "Men Collection 2018", heading: "New arrivals", buttonLabel: "Shop Now", buttonHref: "/products" },
+            { image: art("01", "slide-03.jpg"), eyebrow: "Men Collection", heading: "New arrivals", buttonLabel: "Shop Now", buttonHref: "/products" },
           ],
         },
       },
@@ -984,8 +984,8 @@ const XS_TEMPLATES: XsTemplate[] = [
         descriptionAr: "ثلاث صور بإطار وعنوان في الركن، وعند المرور تظهر طبقة لون ورابط.",
         content: {
           items: [
-            { image: art("01", "banner-01.jpg"), title: "Women", text: "Spring 2018", linkLabel: "Shop Now", href: "/products" },
-            { image: art("01", "banner-02.jpg"), title: "Men", text: "Spring 2018", linkLabel: "Shop Now", href: "/products" },
+            { image: art("01", "banner-01.jpg"), title: "Women", text: "Spring Collection", linkLabel: "Shop Now", href: "/products" },
+            { image: art("01", "banner-02.jpg"), title: "Men", text: "Spring Collection", linkLabel: "Shop Now", href: "/products" },
             { image: art("01", "banner-03.jpg"), title: "Accessories", text: "New Trend", linkLabel: "Shop Now", href: "/products" },
           ],
         },
@@ -1017,9 +1017,9 @@ const XS_TEMPLATES: XsTemplate[] = [
         content: {
           heading: "Our Blogs",
           items: [
-            { image: art("01", "post-1.jpg"), meta: "By Nancy Ward on July 22, 2017", title: "8 Inspiring Ways to Wear Dresses in the Winter", text: "From a wool dress with tall boots to warm cardigan layers: simple ideas that keep your favourite dress with you all winter.", linkLabel: "", href: "" },
-            { image: art("01", "post-2.jpg"), meta: "By Nancy Ward on July 18, 2017", title: "The Great Big List of Men’s Gifts for the Holidays", text: "Elegant watches, leather wallets and classic belts: a hand-picked list to help you find the right gift for every occasion.", linkLabel: "", href: "" },
-            { image: art("01", "post-3.jpg"), meta: "By Nancy Ward on July 2, 2017", title: "5 Winter-to-Spring Fashion Trends to Try Now", text: "Soft colours, light layers and white sneakers: easy trends that take your wardrobe from winter to spring with little effort.", linkLabel: "", href: "" },
+            { image: art("01", "post-1.jpg"), meta: "By Nancy Ward on July 22", title: "8 Inspiring Ways to Wear Dresses in the Winter", text: "From a wool dress with tall boots to warm cardigan layers: simple ideas that keep your favourite dress with you all winter.", linkLabel: "", href: "" },
+            { image: art("01", "post-2.jpg"), meta: "By Nancy Ward on July 18", title: "The Great Big List of Men’s Gifts for the Holidays", text: "Elegant watches, leather wallets and classic belts: a hand-picked list to help you find the right gift for every occasion.", linkLabel: "", href: "" },
+            { image: art("01", "post-3.jpg"), meta: "By Nancy Ward on July 2", title: "5 Winter-to-Spring Fashion Trends to Try Now", text: "Soft colours, light layers and white sneakers: easy trends that take your wardrobe from winter to spring with little effort.", linkLabel: "", href: "" },
           ],
         },
       },
@@ -1186,9 +1186,9 @@ const XS_TEMPLATES: XsTemplate[] = [
         content: {
           heading: "Recent Blog", linkLabel: "View All Posts", linkHref: "",
           items: [
-            { image: art("02", "post-1.jpg"), meta: "by Kristin Watson on Dec 19, 2021", title: "First Time Home Owner Ideas", text: "", linkLabel: "", href: "" },
-            { image: art("02", "post-2.jpg"), meta: "by Robert Fox on Dec 15, 2021", title: "How To Keep Your Furniture Clean", text: "", linkLabel: "", href: "" },
-            { image: art("02", "post-3.jpg"), meta: "by Kristin Watson on Dec 12, 2021", title: "Small Space Furniture Apartment Ideas", text: "", linkLabel: "", href: "" },
+            { image: art("02", "post-1.jpg"), meta: "by Kristin Watson on Dec 19", title: "First Time Home Owner Ideas", text: "", linkLabel: "", href: "" },
+            { image: art("02", "post-2.jpg"), meta: "by Robert Fox on Dec 15", title: "How To Keep Your Furniture Clean", text: "", linkLabel: "", href: "" },
+            { image: art("02", "post-3.jpg"), meta: "by Kristin Watson on Dec 12", title: "Small Space Furniture Apartment Ideas", text: "", linkLabel: "", href: "" },
           ],
         },
       },
@@ -1303,9 +1303,9 @@ const XS_TEMPLATES: XsTemplate[] = [
           heading: "New Collections",
           text: "New pieces arrive every week, in chosen fabrics with thoughtful details for an effortless, elegant look. Explore the collection and pick what feels like you.",
           items: [
-            { image: art("03", "banner-image-6.jpg"), title: "Soft leather jackets", text: "Soft-touch leather and modern cuts that finish your look in every season.", linkLabel: "Discover now", href: "/products" },
-            { image: art("03", "banner-image-1.jpg"), title: "Soft leather jackets", text: "Soft-touch leather and modern cuts that finish your look in every season.", linkLabel: "Discover now", href: "/products" },
-            { image: art("03", "banner-image-2.jpg"), title: "Soft leather jackets", text: "Soft-touch leather and modern cuts that finish your look in every season.", linkLabel: "Discover now", href: "/products" },
+            { image: art("03", "banner-image-6.jpg"), title: "Easy everyday tops", text: "Comfortable fabrics and modern cuts that finish your look in every season.", linkLabel: "Discover now", href: "/products" },
+            { image: art("03", "banner-image-1.jpg"), title: "Long trench coats", text: "Comfortable fabrics and modern cuts that finish your look in every season.", linkLabel: "Discover now", href: "/products" },
+            { image: art("03", "banner-image-2.jpg"), title: "Classic blazers", text: "Comfortable fabrics and modern cuts that finish your look in every season.", linkLabel: "Discover now", href: "/products" },
           ],
         },
       },
@@ -1428,9 +1428,9 @@ const XS_TEMPLATES: XsTemplate[] = [
         content: {
           heading: "Read Blog Posts", linkLabel: "View All", linkHref: "",
           items: [
-            { image: art("03", "post-1.jpg"), meta: "Fashion / jul 11, 2022", title: "How to look outstanding in pastel", text: "A simple guide to wearing soft pastel shades in your everyday looks, with a striking touch...", linkLabel: "", href: "" },
-            { image: art("03", "post-2.jpg"), meta: "Fashion / jul 11, 2022", title: "Top 10 fashion trend for summer", text: "From relaxed cuts to bright colours, discover what defines this summer's fashion...", linkLabel: "", href: "" },
-            { image: art("03", "post-3.jpg"), meta: "Fashion / jul 11, 2022", title: "Crazy fashion with unique moment", text: "From relaxed cuts to bright colours, discover what defines this summer's fashion...", linkLabel: "", href: "" },
+            { image: art("03", "post-1.jpg"), meta: "Fashion / jul 11", title: "How to look outstanding in pastel", text: "A simple guide to wearing soft pastel shades in your everyday looks, with a striking touch...", linkLabel: "", href: "" },
+            { image: art("03", "post-2.jpg"), meta: "Fashion / jul 11", title: "Top 10 fashion trend for summer", text: "From relaxed cuts to bright colours, discover what defines this summer's fashion...", linkLabel: "", href: "" },
+            { image: art("03", "post-3.jpg"), meta: "Fashion / jul 11", title: "Crazy fashion with unique moment", text: "From relaxed cuts to bright colours, discover what defines this summer's fashion...", linkLabel: "", href: "" },
           ],
         },
       },
@@ -1519,7 +1519,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         labelAr: "عرض 04",
         description: "A picture beside a soft grey panel with a large red script heading, a line and an underlined link.",
         descriptionAr: "صورة بجانب لوحة رمادية فاتحة فيها عنوان أحمر كبير بخط يدوي وسطر ورابط تحته خط.",
-        content: { images: [art("04", "discount.jpg")], heading: "Summer 2019", text: "Sale 50%", buttonLabel: "Shop Now", buttonHref: "/products" },
+        content: { images: [art("04", "discount.jpg")], heading: "Summer Collection", text: "Sale 50%", buttonLabel: "Shop Now", buttonHref: "/products" },
       },
       {
         type: "xs_features",
@@ -1585,8 +1585,8 @@ const XS_TEMPLATES: XsTemplate[] = [
         descriptionAr: "صورة طويلة وفي جانبها سطر أحمر صغير وعنوان عريض وجملة وزر أسود مربع.",
         content: {
           slides: [
-            { image: art("05", "hero-1.jpg"), eyebrow: "Summer Collection", heading: "Fall - Winter Collections 2030", text: "A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality.", buttonLabel: "Shop Now", buttonHref: "/products" },
-            { image: art("05", "hero-2.jpg"), eyebrow: "Summer Collection", heading: "Fall - Winter Collections 2030", text: "A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality.", buttonLabel: "Shop Now", buttonHref: "/products" },
+            { image: art("05", "hero-1.jpg"), eyebrow: "Summer Collection", heading: "Fall - Winter Collections", text: "A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality.", buttonLabel: "Shop Now", buttonHref: "/products" },
+            { image: art("05", "hero-2.jpg"), eyebrow: "Summer Collection", heading: "Fall - Winter Collections", text: "A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality.", buttonLabel: "Shop Now", buttonHref: "/products" },
           ],
         },
       },
@@ -1599,9 +1599,9 @@ const XS_TEMPLATES: XsTemplate[] = [
         content: {
           variant: "card",
           items: [
-            { image: art("05", "banner-1.jpg"), title: "Clothing Collections 2030", linkLabel: "Shop Now", href: "/products" },
+            { image: art("05", "banner-1.jpg"), title: "Clothing Collections", linkLabel: "Shop Now", href: "/products" },
             { image: art("05", "banner-2.jpg"), title: "Accessories", linkLabel: "Shop Now", href: "/products" },
-            { image: art("05", "banner-3.jpg"), title: "Shoes Spring 2030", linkLabel: "Shop Now", href: "/products" },
+            { image: art("05", "banner-3.jpg"), title: "Spring Shoes", linkLabel: "Shop Now", href: "/products" },
           ],
         },
       },
@@ -1638,9 +1638,9 @@ const XS_TEMPLATES: XsTemplate[] = [
         content: {
           heading: "Fashion New Trends",
           items: [
-            { image: art("05", "post-1.jpg"), meta: "16 February 2020", title: "What Curling Irons Are The Best Ones", text: "", linkLabel: "Read More", href: "" },
-            { image: art("05", "post-2.jpg"), meta: "21 February 2020", title: "Eternity Bands Do Last Forever", text: "", linkLabel: "Read More", href: "" },
-            { image: art("05", "post-3.jpg"), meta: "28 February 2020", title: "The Health Benefits Of Sunglasses", text: "", linkLabel: "Read More", href: "" },
+            { image: art("05", "post-1.jpg"), meta: "16 February", title: "A Morning Coffee, And What To Wear With It", text: "", linkLabel: "Read More", href: "" },
+            { image: art("05", "post-2.jpg"), meta: "21 February", title: "Three Ways To Wear A Plain T-Shirt", text: "", linkLabel: "Read More", href: "" },
+            { image: art("05", "post-3.jpg"), meta: "28 February", title: "What To Pack For A Winter Trip", text: "", linkLabel: "Read More", href: "" },
           ],
         },
       },
@@ -1952,7 +1952,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         labelAr: "واجهة 08",
         description: "A very large dark heading, a paragraph and an orange gradient pill button on a pale photograph, with a product picture beside them.",
         descriptionAr: "عنوان غامق كبير جدًا وفقرة وزر برتقالي متدرج على صورة فاتحة، وبجانبهم صورة منتج.",
-        content: { heading: "Nike New Collection!", text: "Discover the latest sneakers, designed to bring comfort, performance and style together. Your next step starts here.", buttonLabel: "Shop Now", buttonHref: "/products", image: art("08", "banner-img.png") },
+        content: { heading: "The New Collection!", text: "Discover the latest sneakers, designed to bring comfort, performance and style together. Your next step starts here.", buttonLabel: "Shop Now", buttonHref: "/products", image: art("08", "banner-img.png") },
       },
       {
         type: "xs_features",
@@ -2039,7 +2039,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         labelAr: "واجهة 09",
         description: "A tall pale band with a large plum heading, a line and a mauve button, and a product picture on the other side.",
         descriptionAr: "قسم طويل فاتح فيه عنوان بنفسجي كبير وسطر وزر موف، وفي الجهة الأخرى صورة منتج.",
-        content: { heading: "Best quality pillow", text: "Deeper sleep and lasting comfort with pillows designed to support your neck and back.", buttonLabel: "Shop Now", buttonHref: "/products", image: art("09", "banner_img.png") },
+        content: { heading: "Best quality pillow", text: "Deeper sleep and lasting comfort with pillows designed to support your neck and back.", buttonLabel: "Shop Now", buttonHref: "/products", image: art("09", "banner-pillow.png") },
       },
       {
         type: "xs_story",
@@ -2049,9 +2049,9 @@ const XS_TEMPLATES: XsTemplate[] = [
         descriptionAr: "صورة منتج وكلمات كبيرة قليلة جنبًا إلى جنب، يتبادلان الجهة من جزء لآخر.",
         content: {
           items: [
-            { title: "Printed memory foam brief modern throw pillow case", body: "Starting from EGP 380", image: art("09", "single_product_1.png") },
-            { title: "Printed memory foam brief modern throw pillow case", body: "Starting from EGP 380", image: art("09", "single_product_2.png") },
-            { title: "Printed memory foam brief modern throw pillow case", body: "Starting from EGP 380", image: art("09", "single_product_3.png") },
+            { title: "Marble print cushion cover", body: "Starting from EGP 380", image: art("09", "single_product_1.png") },
+            { title: "White cushion with gold lettering", body: "Starting from EGP 380", image: art("09", "single_product_2.png") },
+            { title: "Soft textured throw blanket", body: "Starting from EGP 380", image: art("09", "single_product_3.png") },
           ],
         },
       },
@@ -2199,7 +2199,7 @@ const XS_TEMPLATES: XsTemplate[] = [
           items: [
             { icon: "truck", image: art("10", "ico-1.svg"), title: "Free Shipping Method", text: "Free delivery on every order, straight to your door." },
             { icon: "bag", image: art("10", "ico-2.svg"), title: "Secure Payment System", text: "Pay by card or cash on delivery, safely." },
-            { icon: "support", image: art("10", "ico-3.svg"), title: "Secure Payment System", text: "A service that keeps your shopping comfortable and safe from the first order." },
+            { icon: "support", image: art("10", "ico-3.svg"), title: "Support At Every Step", text: "A service that keeps your shopping comfortable and safe from the first order." },
           ],
         },
       },
@@ -2462,9 +2462,9 @@ const XS_TEMPLATES: XsTemplate[] = [
         content: {
           heading: "Latest Posts", linkLabel: "Read Blog", linkHref: "",
           items: [
-            { image: art("12", "post-1.jpg"), meta: "feb 22, 2023 - Gadgets", title: "Get some cool gadgets in 2023", text: "", linkLabel: "", href: "" },
-            { image: art("12", "post-2.jpg"), meta: "feb 25, 2023 - Technology", title: "Technology Hack You Won't Get", text: "", linkLabel: "", href: "" },
-            { image: art("12", "post-3.jpg"), meta: "feb 22, 2023 - Camera", title: "Top 10 Small Camera In The World", text: "", linkLabel: "", href: "" },
+            { image: art("12", "post-1.jpg"), meta: "feb 22 - Gadgets", title: "Get some cool gadgets", text: "", linkLabel: "", href: "" },
+            { image: art("12", "post-2.jpg"), meta: "feb 25 - Technology", title: "Technology Hack You Won't Get", text: "", linkLabel: "", href: "" },
+            { image: art("12", "post-3.jpg"), meta: "feb 22 - Camera", title: "Top 10 Small Camera In The World", text: "", linkLabel: "", href: "" },
           ],
         },
       },
@@ -2507,7 +2507,7 @@ const XS_TEMPLATES: XsTemplate[] = [
         labelAr: "واجهة 13",
         description: "A small spaced-out line, a large heading and a blue gradient pill button on a pale photograph, with the product beside them.",
         descriptionAr: "سطر صغير متباعد الحروف وعنوان كبير وزر أزرق متدرج على صورة فاتحة، وبجانبهم المنتج.",
-        content: { heading: "Smart New Future", text: "Now you can feel the Heat", buttonLabel: "Buy Now", buttonHref: "/products", image: art("13", "header-img.png") },
+        content: { heading: "Smart New Future", text: "Now you can feel the Heat", buttonLabel: "Buy Now", buttonHref: "/products", image: "" },
       },
       {
         type: "xs_split",
@@ -2898,7 +2898,7 @@ const XS_TEMPLATES: XsTemplate[] = [
           variant: "logos",
           heading: "Discover Our Brands",
           text: "Explore the top brands we feature in our store",
-          images: [art("16", "brand-html.svg"), art("16", "brand-js.svg"), art("16", "brand-laravel.svg"), art("16", "brand-php.svg"), art("16", "brand-react.svg"), art("16", "brand-tailwind.svg")],
+          images: [art("16", "brand-1.svg"), art("16", "brand-2.svg"), art("16", "brand-3.svg"), art("16", "brand-4.svg"), art("16", "brand-5.svg"), art("16", "brand-6.svg")],
         },
       },
       {
@@ -2919,7 +2919,7 @@ const XS_TEMPLATES: XsTemplate[] = [
           heading: "Discover Our Blog",
           text: "Stay updated with the latest trends, tips, and stories in the world of fashion",
           items: [
-            { image: art("16", "post-1.jpg"), meta: "Fashion Trends", title: "Latest Shirt Trends for 2024", text: "Explore the hottest shirt trends of 2024. From bold prints to classic styles, stay ahead of the fashion curve with our expert insights.", linkLabel: "Read more", href: "" },
+            { image: art("16", "post-1.jpg"), meta: "Fashion Trends", title: "Latest Shirt Trends This Season", text: "Explore the hottest shirt trends of the season. From bold prints to classic styles, stay ahead of the fashion curve with our expert insights.", linkLabel: "Read more", href: "" },
             { image: art("16", "post-2.jpg"), meta: "Styling Tips", title: "How to Style Your Shirt for Any Occasion", text: "Learn how to style your shirt for different occasions, whether it's a casual day out or a formal event. Get tips from fashion experts.", linkLabel: "Read more", href: "" },
             { image: art("16", "post-3.jpg"), meta: "Customer Stories", title: "Real Stories from Our Happy Customers", text: "Read about the experiences of our customers. Discover how our shirts have made a difference in their lives and their personal style.", linkLabel: "Read more", href: "" },
           ],
@@ -3666,9 +3666,9 @@ const XS_TEMPLATES: XsTemplate[] = [
           heading: "Events",
           text: "Special evenings, tasting nights and themed days where we celebrate good food and good company. Follow our upcoming events and book your place early.",
           items: [
-            { image: art("19", "gallery-1.jpg"), meta: "Feb. 15th 2016", title: "Photoshoot On The Street", text: "A special moment in our food journey, shared with guests who became part of our story.", linkLabel: "Read More", href: "" },
-            { image: art("19", "gallery-2.jpg"), meta: "Feb. 15th 2016", title: "Surfing at Philippines", text: "A special moment in our food journey, shared with guests who became part of our story.", linkLabel: "Read More", href: "" },
-            { image: art("19", "gallery-3.jpg"), meta: "Feb. 15th 2016", title: "Focus On Uderwater", text: "A special moment in our food journey, shared with guests who became part of our story.", linkLabel: "Read More", href: "" },
+            { image: art("19", "gallery-1.jpg"), meta: "Feb. 15th", title: "A Photoshoot For The Season’s Dishes", text: "A special moment in our food journey, shared with guests who became part of our story.", linkLabel: "Read More", href: "" },
+            { image: art("19", "gallery-2.jpg"), meta: "Feb. 15th", title: "Asian Flavours Night", text: "A special moment in our food journey, shared with guests who became part of our story.", linkLabel: "Read More", href: "" },
+            { image: art("19", "gallery-3.jpg"), meta: "Feb. 15th", title: "Seafood Week", text: "A special moment in our food journey, shared with guests who became part of our story.", linkLabel: "Read More", href: "" },
           ],
         },
       },
@@ -4538,9 +4538,9 @@ const XS_ALT_HOMES: Record<string, Array<{ type: XsType; content?: Record<string
       type: "xs_slider",
       content: {
         slides: [
-          { image: art("01", "slide-02.jpg"), eyebrow: "Men Collection 2018", heading: "New arrivals", buttonLabel: "Shop Now", buttonHref: "/products" },
+          { image: art("01", "slide-02.jpg"), eyebrow: "Men Collection", heading: "New arrivals", buttonLabel: "Shop Now", buttonHref: "/products" },
           { image: art("01", "slide-03.jpg"), eyebrow: "Men New-Season", heading: "Jackets & Coats", buttonLabel: "Shop Now", buttonHref: "/products" },
-          { image: art("01", "slide-04.jpg"), eyebrow: "Women Collection 2018", heading: "NEW SEASON", buttonLabel: "Shop Now", buttonHref: "/products" },
+          { image: art("01", "slide-04.jpg"), eyebrow: "Women Collection", heading: "NEW SEASON", buttonLabel: "Shop Now", buttonHref: "/products" },
         ],
       },
     },
@@ -4549,8 +4549,8 @@ const XS_ALT_HOMES: Record<string, Array<{ type: XsType; content?: Record<string
       content: {
         wide: true,
         items: [
-          { image: art("01", "banner-04.jpg"), title: "Women", text: "Spring 2018", linkLabel: "Shop Now", href: "/products" },
-          { image: art("01", "banner-05.jpg"), title: "Men", text: "Spring 2018", linkLabel: "Shop Now", href: "/products" },
+          { image: art("01", "banner-04.jpg"), title: "Women", text: "Spring Collection", linkLabel: "Shop Now", href: "/products" },
+          { image: art("01", "banner-05.jpg"), title: "Men", text: "Spring Collection", linkLabel: "Shop Now", href: "/products" },
           { image: art("01", "banner-06.jpg"), title: "Bags", text: "New Trend", linkLabel: "Shop Now", href: "/products" },
         ],
       },
@@ -4564,9 +4564,9 @@ const XS_ALT_HOMES: Record<string, Array<{ type: XsType; content?: Record<string
       type: "xs_slider",
       content: {
         slides: [
-          { image: art("01", "slide-05.jpg"), eyebrow: "Women Collection 2018", heading: "New arrivals", buttonLabel: "Shop Now", buttonHref: "/products" },
+          { image: art("01", "slide-05.jpg"), eyebrow: "Women Collection", heading: "New arrivals", buttonLabel: "Shop Now", buttonHref: "/products" },
           { image: art("01", "slide-06.jpg"), eyebrow: "Men New-Season", heading: "Jackets & Coats", buttonLabel: "Shop Now", buttonHref: "/products" },
-          { image: art("01", "slide-07.jpg"), eyebrow: "Men Collection 2018", heading: "NEW SEASON", buttonLabel: "Shop Now", buttonHref: "/products" },
+          { image: art("01", "slide-07.jpg"), eyebrow: "Men Collection", heading: "NEW SEASON", buttonLabel: "Shop Now", buttonHref: "/products" },
         ],
       },
     },
@@ -4584,9 +4584,9 @@ const XS_ALT_HOMES: Record<string, Array<{ type: XsType; content?: Record<string
       type: "xs_banners",
       content: {
         items: [
-          { image: art("01", "banner-07.jpg"), title: "Watches", text: "Spring 2018", linkLabel: "Shop Now", href: "/products" },
-          { image: art("01", "banner-08.jpg"), title: "Bags", text: "Spring 2018", linkLabel: "Shop Now", href: "/products" },
-          { image: art("01", "banner-09.jpg"), title: "Accessories", text: "Spring 2018", linkLabel: "Shop Now", href: "/products" },
+          { image: art("01", "banner-07.jpg"), title: "Watches", text: "Spring Collection", linkLabel: "Shop Now", href: "/products" },
+          { image: art("01", "banner-08.jpg"), title: "Bags", text: "Spring Collection", linkLabel: "Shop Now", href: "/products" },
+          { image: art("01", "banner-09.jpg"), title: "Accessories", text: "Spring Collection", linkLabel: "Shop Now", href: "/products" },
         ],
       },
     },
