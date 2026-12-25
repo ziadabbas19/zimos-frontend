@@ -8,6 +8,7 @@ import { ExitDownsell, NewsletterSignup, SocialProofPopup } from "@/components/o
 import { CouponFromLink } from "@/components/offers/CouponBits";
 import { EmailSignupPopup, FooterEmailSignup } from "@/components/emailSignup/EmailSignup";
 import { HideInFunnel } from "@/components/HideInFunnel";
+import { ShopperOnly } from "@/components/ShopperOnly";
 import { MobileCategoryStrip } from "@/components/MobileCategoryStrip";
 import { PaymentsPreviewBanner } from "@/components/PaymentsPreviewBanner";
 import { HolidayBanner } from "@/components/holiday/HolidayBanner";
@@ -337,7 +338,7 @@ export default async function StoreLayout({
                 )}
                 <HideInFunnel>
                   {/* The merchant's sign-up form: a band above the footer, or a popup (Offers → Newsletter). */}
-                  {offersOn.newsletter && <NewsletterSignup workspaceId={store.id} />}
+                  {offersOn.newsletter && <NewsletterSignup workspaceId={store.id} inEditor={Boolean(editorView)} />}
                   {/* The store's email signup above whichever footer is drawn (Marketing → Email campaigns → Signup placement). */}
                   <FooterEmailSignup />
                   {xsShell ? (
@@ -349,12 +350,14 @@ export default async function StoreLayout({
                       chose (Store settings → Cart behavior). Funnel pages have no cart, so it
                       steps aside with the rest of the store's chrome. */}
                   <StoreCartSheet />
-                  {/* The merchant's exit popup, once per visitor (Offers → Exit popup). */}
-                  {offersOn.exitDownsell && <ExitDownsell workspaceId={store.id} />}
-                  {/* Sales notifications from real orders (Offers → Sales notifications). */}
-                  {offersOn.socialProof && <SocialProofPopup workspaceId={store.id} />}
-                  {/* The email signup popup, once per visitor, never at checkout (Signup placement). */}
-                  <EmailSignupPopup />
+                  <ShopperOnly inEditor={Boolean(editorView)}>
+                    {/* The merchant's exit popup, once per visitor (Offers → Exit popup). */}
+                    {offersOn.exitDownsell && <ExitDownsell workspaceId={store.id} />}
+                    {/* Sales notifications from real orders (Offers → Sales notifications). */}
+                    {offersOn.socialProof && <SocialProofPopup workspaceId={store.id} />}
+                    {/* The email signup popup, once per visitor, never at checkout (Signup placement). */}
+                    <EmailSignupPopup />
+                  </ShopperOnly>
                   {floatingWhatsapp && <FloatingWhatsapp phone={floatingWhatsapp.phone} message={floatingWhatsapp.message} />}
                 </HideInFunnel>
                 {/* Remembers a ?coupon=CODE link so a checkout applies it — the store's or a funnel's. */}
