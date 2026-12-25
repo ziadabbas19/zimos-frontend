@@ -8,7 +8,7 @@ const source = read("./prefetch.ts");
 const app = read("../App.tsx");
 
 /** `registerPrefetch("/x", () => import("@/pages/…"))`, with the switch in front of it when there is one. */
-const lines = [...source.matchAll(/^(?:if \((\w+)\) )?registerPrefetch\("([^"]+)", \(\) => import\("([^"]+)"\)\);\r?$/gm)].map(
+const lines = [...source.matchAll(/^(?:if \((!?\w+)\) )?registerPrefetch\("([^"]+)", \(\) => import\("([^"]+)"\)\);\r?$/gm)].map(
   ([, flag, route, module]) => ({ flag: flag ?? null, route, module })
 );
 
@@ -19,9 +19,13 @@ describe("the pages fetched ahead of a press", () => {
   });
 
   it("leave a page behind a feature switch alone while the switch is off", () => {
-    // In App.tsx a switched route reads `path="/x" element={FLAG ? <LazyRoute>… : <Navigate …`.
+    // In App.tsx a switched route reads `path="/x" element={FLAG ? <LazyRoute>… : <Navigate …`, or the other way round
+    // for a page the switch replaces: that one is fetched only while it is off.
     const switched = new Map(
-      [...app.matchAll(/path="([^":?]+?)(?:\/:\w+\??)?"\s+element=\{(\w+_ENABLED) \?/g)].map(([, route, flag]) => [route, flag])
+      [...app.matchAll(/path="([^":?]+?)(?:\/:\w+\??)?"\s+element=\{(\w+_ENABLED) \? <(\w+)/g)].map(([, route, flag, first]) => [
+        route,
+        first === "Navigate" ? `!${flag}` : flag,
+      ])
     );
     expect(switched.size).toBeGreaterThan(10);
     for (const line of lines) {
