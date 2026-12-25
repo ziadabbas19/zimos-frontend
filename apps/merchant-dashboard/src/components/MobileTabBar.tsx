@@ -50,7 +50,7 @@ interface Tab {
  * Orders, Confirm, Products.
  */
 export function useDockTabs(): Tab[] {
-  const { locale } = useLocale();
+  const { locale, dictionary } = useLocale();
   const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
   const { gated } = usePlanFeatures();
@@ -61,7 +61,7 @@ export function useDockTabs(): Tab[] {
     to: entry.to,
     end: entry.to === "/",
     icon: entry.icon,
-    label: dockLabel(entry, locale),
+    label: dictionary?.[dockLabel(entry, "en")] ?? dockLabel(entry, locale),
   }));
 }
 

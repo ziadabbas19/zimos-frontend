@@ -1,5 +1,6 @@
 /**
- * Dashboard localisation — Arabic (RTL) and English (LTR).
+ * Dashboard localisation — Arabic (RTL), English (LTR), and the languages of
+ * languages.ts, whose dictionaries are keyed by the English text.
  *
  * Design: no global dictionary to merge-conflict over. Each page/component
  * declares its own strings next to its code and reads them with `useT`:
@@ -28,61 +29,71 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { dictionaryLoader, intlOf, isRtl, languageOf, translate, type Dictionary, type Language } from "./languages";
 
+/** The two languages the texts are written in. Every other language builds on the English ones. */
 export type Locale = "en" | "ar";
 export type Dir = "ltr" | "rtl";
 
 const STORAGE_KEY = "zimos.locale";
 
-export function dirOf(locale: Locale): Dir {
-  return locale === "ar" ? "rtl" : "ltr";
+export function dirOf(language: Language): Dir {
+  return isRtl(language) ? "rtl" : "ltr";
 }
 
-function readStored(): Locale {
+function localeOf(language: Language): Locale {
+  return language === "ar" ? "ar" : "en";
+}
+
+function readStored(): Language {
   try {
-    const v = localStorage.getItem(STORAGE_KEY);
-    if (v === "ar" || v === "en") return v;
+    const stored = languageOf(localStorage.getItem(STORAGE_KEY));
+    if (stored) return stored;
   } catch {
     /* private mode */
   }
   return "en";
 }
 
-function applyToDocument(locale: Locale) {
+function applyToDocument(language: Language) {
   const el = document.documentElement;
-  el.lang = locale;
-  el.dir = dirOf(locale);
+  el.lang = language;
+  el.dir = dirOf(language);
 }
 
 /** Arabic words with the digits a merchant reads on prices, receipts and ads: 1,250, not ١٬٢٥٠. */
 export const ARABIC_INTL = "ar-EG-u-nu-latn";
 
-export function intlLocaleOf(locale: Locale): string {
-  return locale === "ar" ? ARABIC_INTL : "en-US";
+export function intlLocaleOf(language: Language): string {
+  return intlOf(language);
 }
 
 /**
- * Module-level mirror of the active locale so plain (non-hook) helpers such as
+ * Module-level mirror of the active language so plain (non-hook) helpers such as
  * `formatDate` / `formatMoney` in lib/format.ts can format for the right
  * language. Kept in sync by <LocaleProvider> synchronously during render (so
  * the very render that switches language already formats correctly) and again
  * in an effect.
  */
-let activeLocale: Locale = readStored();
+let activeLanguage: Language = readStored();
 
 export function getLocale(): Locale {
-  return activeLocale;
+  return localeOf(activeLanguage);
 }
 
 export function getIntlLocale(): string {
-  return intlLocaleOf(activeLocale);
+  return intlLocaleOf(activeLanguage);
 }
 
 interface LocaleState {
+  /** The language the merchant reads the dashboard in. */
+  language: Language;
+  /** Which of the two written texts it is built on: Arabic for Arabic, English for every other. */
   locale: Locale;
   dir: Dir;
-  setLocale: (next: Locale) => void;
-  toggleLocale: () => void;
+  setLanguage: (next: Language) => void;
+  /** The chosen language's dictionary; null for English and Arabic, and until it is read. */
+  dictionary: Dictionary | null;
   /** Intl locale tag for number/date formatting. */
   intlLocale: string;
 }
@@ -90,22 +101,33 @@ interface LocaleState {
 const LocaleContext = createContext<LocaleState | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => {
+  const [language, setLanguageState] = useState<Language>(() => {
     const initial = readStored();
-    activeLocale = initial;
+    activeLanguage = initial;
     return initial;
   });
+  const [read, setRead] = useState<{ language: Language; dictionary: Dictionary } | null>(null);
   // Sync during render so formatters called by children in this same render
   // pass already see the new locale.
-  activeLocale = locale;
+  activeLanguage = language;
 
   useEffect(() => {
-    activeLocale = locale;
-    applyToDocument(locale);
-  }, [locale]);
+    activeLanguage = language;
+    applyToDocument(language);
+    let current = true;
+    // Not read (offline, or an old tab after a release): the English stays, and it is tried again at the next opening.
+    dictionaryLoader(language)?.()
+      .then((dictionary) => {
+        if (current) setRead({ language, dictionary });
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [language]);
 
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
+  const setLanguage = useCallback((next: Language) => {
+    setLanguageState(next);
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -115,13 +137,14 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<LocaleState>(
     () => ({
-      locale,
-      dir: dirOf(locale),
-      setLocale,
-      toggleLocale: () => setLocale(locale === "ar" ? "en" : "ar"),
-      intlLocale: intlLocaleOf(locale),
+      language,
+      locale: localeOf(language),
+      dir: dirOf(language),
+      setLanguage,
+      dictionary: read?.language === language ? read.dictionary : null,
+      intlLocale: intlLocaleOf(language),
     }),
-    [locale, setLocale]
+    [language, setLanguage, read]
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
@@ -140,8 +163,8 @@ export type Messages<K extends string = string> = {
 };
 
 export function useT<K extends string>(messages: { en: Record<K, string>; ar: Record<NoInfer<K>, string> }): Record<K, string> {
-  const { locale } = useLocale();
-  return messages[locale];
+  const { locale, dictionary } = useLocale();
+  return dictionary ? translate(messages.en, dictionary) : messages[locale];
 }
 
 /** "Hello {name}" + { name: "Sara" } -> "Hello Sara" */

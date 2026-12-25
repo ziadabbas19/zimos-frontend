@@ -5,7 +5,7 @@ import { cn } from "@store-builder/ui";
 import { ViewLink } from "@/components/ViewLink";
 import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";
 import { NavBadge } from "@/components/shell/NavBadge";
-import { SidebarLook } from "@/components/shell/SidebarLook";
+import { SidebarTools } from "@/components/shell/SidebarTools";
 // The menu is on every page, most of them without a tile: it brings the colours itself.
 import "@/components/iconTile.css";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -137,8 +137,8 @@ const FOOT_GROUP = "config";
 /**
  * The side menu's contents: the ZIMOS logo, the list — pinned shortcuts first,
  * then the groups, each always open under its heading and a hairline — and, in
- * reach at the foot wherever the list is scrolled to, settings and support,
- * then the language and light or dark (SidebarLook).
+ * reach at the foot wherever the list is scrolled to, settings, then a row of
+ * small icons: support, the language, light or dark, the assistant (SidebarTools).
  * The entries, their order and who sees each one come from lib/navigation.ts.
  * The stores and who is signed in are in the toolbar (AccountMenu.tsx).
  *
@@ -170,6 +170,7 @@ export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: 
     <NavRow key={item.to} item={item} label={navLabels[item.key]} counts={counts} badges={rowBadges(item, canSee)} current={item.to === activeTo} />
   );
   const foot = NAV_GROUPS.filter((group) => group.id === FOOT_GROUP).flatMap(rowsOf);
+  const support = foot.find((item) => item.key === "support");
 
   // The list is longer than the pane: bring the current row into view when the page changes.
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -236,8 +237,8 @@ export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: 
           })}
         </div>
         <div data-slot="menu-foot" className="zimos-menu-foot flex shrink-0 flex-col gap-0.5 border-t border-line p-2.5">
-          {foot.map(row)}
-          <SidebarLook />
+          {foot.filter((item) => item !== support).map(row)}
+          <SidebarTools support={support && { to: support.to, label: navLabels[support.key], current: support.to === activeTo }} />
         </div>
       </nav>
     </>

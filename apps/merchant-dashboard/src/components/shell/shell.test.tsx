@@ -34,7 +34,7 @@ function sideMenu() {
 function rowNames(menu: HTMLElement): string[] {
   return within(menu)
     .getAllByRole("link")
-    .map((row) => row.querySelector("span.min-w-0")?.textContent ?? "");
+    .map((row) => row.getAttribute("aria-label") ?? row.querySelector("span.min-w-0")?.textContent ?? "");
 }
 
 /** What lib/navigation.ts says this role sees, in its order: one row for the screens that share one. */
@@ -192,8 +192,10 @@ describe("the toolbar", () => {
     await screen.findByRole("menuitem", { name: "Sign out" });
     expect(screen.queryByRole("menuitem", { name: /العربية|Dark mode|Light mode|Hide the side menu|Keyboard shortcuts/ })).not.toBeInTheDocument();
     await user.keyboard("{Escape}");
-    await user.click(within(foot).getByRole("button", { name: "Switch to Arabic" }));
-    expect(await screen.findByRole("button", { name: "التبديل إلى الإنجليزية" })).toBeInTheDocument();
+    await user.click(within(foot).getByRole("button", { name: "Language" }));
+    expect(await screen.findByRole("button", { name: /^English$/ })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: /^العربية/ }));
+    expect(await within(foot).findByRole("button", { name: "اللغة" })).toBeInTheDocument();
   });
 
   it("has search, the store's link with copy, alerts and the account, and nothing set only once", () => {
