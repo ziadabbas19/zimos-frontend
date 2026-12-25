@@ -127,7 +127,7 @@ export function useOrdersData(query: OrdersQuery) {
     afterChange: () => {
       forgetOrdersOf(workspaceId, [listKey, countsKey]);
       reload();
-      refreshWorkCounts();
+      refreshWorkCounts("orders");
     },
   };
 }

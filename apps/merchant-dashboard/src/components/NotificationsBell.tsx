@@ -13,7 +13,7 @@ import {
 } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { liveStatus, useLiveEvents } from "@/lib/liveUpdates";
+import { liveStatus, useLiveEvents, useLiveStatus } from "@/lib/liveUpdates";
 import { playChime, rememberSoundSetting } from "@/lib/newOrderChime";
 import { formatRelativeTime } from "@/lib/relativeTime";
 import { NOTIFICATION_STRINGS, notificationText } from "@/lib/notificationText";
@@ -56,6 +56,8 @@ const STRINGS = {
 
 /** How often the header asks for the unread count while the tab is visible. */
 const POLL_MS = 20_000;
+/** And while the live updates are connected: they say an order or low stock at once, the rest can wait a minute. */
+const LIVE_POLL_MS = 60_000;
 /** The live events that make a notification; the bell asks a moment later, once it is written. */
 const LIVE_TYPES = ["order.created", "stock.low"];
 const BELL_DELAY_MS = 1_500;
@@ -109,20 +111,22 @@ export function NotificationsBell() {
     lastOrderAt.current = undefined;
     setUnreadCount(0);
     void poll();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void poll();
-    }, POLL_MS);
     const onVisible = () => {
       if (document.visibilityState === "visible") void poll();
     };
     document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, [poll]);
 
-  // A new order or low stock makes a notification: with the live updates on, ask at once (and keep the 20 s poll).
+  const live = useLiveStatus() === "live";
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void poll();
+    }, live ? LIVE_POLL_MS : POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [poll, live]);
+
+  // A new order or low stock makes a notification: with the live updates on, ask at once (and keep the poll).
   const asking = useRef<number | undefined>(undefined);
   useLiveEvents(
     workspaceId,

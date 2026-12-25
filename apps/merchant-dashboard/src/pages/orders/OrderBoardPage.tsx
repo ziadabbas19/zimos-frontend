@@ -330,7 +330,7 @@ export function OrderBoardPage() {
       const landed = updated.stage ?? to;
       setColumns((prev) => (isBoardStage(landed) ? settleOrder(prev, { ...settled, stage: landed }, landed) : dropOrder(prev, order.id)));
       void counts.refresh({ silent: true });
-      refreshWorkCounts();
+      refreshWorkCounts("orders");
       const message = fmt(t.moved, { order: order.orderNumber, stage: labels.stage(landed) });
       // Undo only where the way back is as plain as the way here, and tells the customer nothing.
       if (ordersNextStages(updated).includes(from) && !moveNeedsDialog(updated, from) && movesBackQuietly(from)) {
@@ -338,7 +338,7 @@ export function OrderBoardPage() {
           const back = await ordersChangeStatus(apiClient, workspaceId, order.id, { status: from });
           setColumns((prev) => placeOrder(prev, { ...settled, ...back, stage: from }, from, index));
           void counts.refresh({ silent: true });
-          refreshWorkCounts();
+          refreshWorkCounts("orders");
         });
       } else {
         toast.success(message);

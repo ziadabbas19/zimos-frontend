@@ -140,7 +140,7 @@ export function ConfirmationQueuePage() {
   function dropTask(taskId: string) {
     list.setItems((prev) => prev.filter((task) => task.id !== taskId));
     refreshCounts();
-    refreshWorkCounts();
+    refreshWorkCounts("orders");
   }
 
   function bulkAssigned(result: AssignConfirmationTasksResult) {
@@ -191,7 +191,7 @@ export function ConfirmationQueuePage() {
     }
     if (result.failed.length > 0) list.reload();
     refreshCounts();
-    refreshWorkCounts();
+    refreshWorkCounts("orders");
   }
 
   // The header answers "how much is left?".
@@ -269,7 +269,7 @@ export function ConfirmationQueuePage() {
             onRefresh={() => {
               list.reload();
               refreshCounts();
-              refreshWorkCounts();
+              refreshWorkCounts("orders");
             }}
             onShowList={() => changeView("list")}
             onChanged={replaceTask}

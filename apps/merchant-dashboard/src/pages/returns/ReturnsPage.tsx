@@ -156,15 +156,18 @@ type OrderEntry =
   | { status: "ready"; order: Order }
   | { status: "error" };
 
+/** The most orders one read of the list answers by id. */
+const ORDERS_PER_READ = 100;
+
 /**
  * GET /returns carries an `orderId` and nothing else — no order number, no
- * customer, no product names behind the returned lines. So each distinct order
- * is fetched separately, all of them in flight at once, and cached for the life
- * of the page so switching filters never refetches one.
+ * customer, no product names behind the returned lines. So the orders are read
+ * from the orders list by their ids, a hundred in a request, and cached for the
+ * life of the page so switching filters never refetches one.
  *
- * `allSettled`: an order that 404s (or that this role may not read) leaves its
- * card in the fallback state. It must never blank the queue — the return row
- * itself came back fine, and it is still actionable without the order.
+ * An order that is not in the answer (or that this role may not read) leaves
+ * its card in the fallback state. It must never blank the queue — the return
+ * row itself came back fine, and it is still actionable without the order.
  */
 function useOrdersById(orderIds: string[]): Record<string, OrderEntry> {
   const workspaceId = useWorkspaceId();
@@ -175,7 +178,6 @@ function useOrdersById(orderIds: string[]): Record<string, OrderEntry> {
   const key = orderIds.join(",");
 
   useEffect(() => {
-    let stale = false;
     if (asked.current.workspaceId !== workspaceId) {
       asked.current = { workspaceId, ids: new Set() };
       setEntries({});
@@ -190,26 +192,26 @@ function useOrdersById(orderIds: string[]): Record<string, OrderEntry> {
       return next;
     });
 
-    void Promise.allSettled(
-      missing.map((id) => apiClient.getOrder(workspaceId, id))
-    ).then((results) => {
-      if (stale) return;
-      setEntries((prev) => {
-        const next = { ...prev };
-        results.forEach((result, i) => {
-          const id = missing[i];
-          next[id] =
-            result.status === "fulfilled"
-              ? { status: "ready", order: result.value }
-              : { status: "error" };
+    for (let i = 0; i < missing.length; i += ORDERS_PER_READ) {
+      const ids = missing.slice(i, i + ORDERS_PER_READ);
+      const show = (orders: readonly Order[]) => {
+        // Another store by now. A changed filter is not: these ids are not asked for twice, so their answer always counts.
+        if (asked.current.workspaceId !== workspaceId) return;
+        const found = new Map(orders.map((order) => [order.id, order]));
+        setEntries((prev) => {
+          const next = { ...prev };
+          for (const id of ids) {
+            const order = found.get(id);
+            next[id] = order ? { status: "ready", order } : { status: "error" };
+          }
+          return next;
         });
-        return next;
-      });
-    });
-
-    return () => {
-      stale = true;
-    };
+      };
+      apiClient.listOrders(workspaceId, { ids: ids.join(","), archived: "include", limit: ORDERS_PER_READ }).then(
+        (page) => show(page.orders),
+        () => show([])
+      );
+    }
     // `key` stands in for orderIds — a new array of the same ids is not a change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspaceId, key]);

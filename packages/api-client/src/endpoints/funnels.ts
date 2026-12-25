@@ -54,6 +54,8 @@ export interface FunnelDto {
   subdomain: string | null;
   status: FunnelStatus;
   publishedRevisionId: string | null;
+  /** How many steps it has; on the list of funnels only. */
+  stepCount?: number;
   createdAt: string;
   updatedAt: string;
 }

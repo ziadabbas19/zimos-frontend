@@ -1959,6 +1959,10 @@ export interface OrderListParams extends OrderSearchParams {
   confirmationState?: ConfirmationState;
   financialState?: FinancialState;
   fulfillmentState?: FulfillmentState;
+  /** These orders only: up to 100 ids, comma-separated. */
+  ids?: string;
+  /** Archived orders are left out unless asked for. */
+  archived?: "exclude" | "only" | "include";
 }
 
 /** GET /orders/pipeline — every stage is present, zero-filled. */
