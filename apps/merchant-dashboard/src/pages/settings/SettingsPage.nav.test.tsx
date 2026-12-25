@@ -109,7 +109,7 @@ describe("the settings menu", () => {
 
     expect(currentPath()).toBe("/settings?tab=appearance");
     expect(screen.getByRole("heading", { level: 2, name: "Language and look" })).toBeInTheDocument();
-    const glass = screen.getByRole("switch", { name: "Glass surfaces" });
+    const glass = await screen.findByRole("switch", { name: "Glass surfaces" });
     expect(glass).toHaveAttribute("aria-checked", "true");
     await user.click(glass);
     expect(document.documentElement).toHaveAttribute("data-glass", "off");

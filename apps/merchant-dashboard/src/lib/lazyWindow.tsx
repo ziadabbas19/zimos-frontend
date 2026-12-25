@@ -84,6 +84,9 @@ interface Closable {
  * while the tab was open) costs the window alone, never the page it is on, and
  * the next opening asks for it again. `asked` tells an open one from a closed
  * one, for a window that has no `open`.
+ *
+ * A section of a page that shows one at a time (settings, store settings) is
+ * the same: it has no `open`, and is asked for as long as it is drawn.
  */
 export function lazyWindow<P extends object>(
   load: () => Promise<ComponentType<P>>,

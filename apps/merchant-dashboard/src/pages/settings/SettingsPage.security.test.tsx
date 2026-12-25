@@ -19,7 +19,7 @@ describe("Settings and the Security section", () => {
     renderWithProviders(<SettingsPage />, { route: "/settings?tab=security" });
     expect(await screen.findByRole("heading", { name: "Profile and security" })).toBeInTheDocument();
     // The password and signing out of every device are there whatever the switch says.
-    expect(screen.getByRole("link", { name: /Change your password/ })).toHaveAttribute("href", "/forgot-password");
+    expect(await screen.findByRole("link", { name: /Change your password/ })).toHaveAttribute("href", "/forgot-password");
     expect(screen.getByRole("group", { name: "Sign out of all devices" })).toBeInTheDocument();
     expect(screen.queryByText("Two-step sign-in")).not.toBeInTheDocument();
     expect(api.request.mock.calls.filter(([path]) => String(path).startsWith("/auth/two-factor"))).toEqual([]);
