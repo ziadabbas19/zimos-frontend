@@ -12,6 +12,7 @@ import { botGuardFields } from "./botGuard";
 import { adMatchFields } from "./adMatch";
 import { withCheckoutOtp } from "./checkoutOtp";
 import { saveOrderSnapshot, snapshotFromOrder } from "./commerce";
+import { purchaseLimitMessage } from "./buyInfo";
 import { couponRefusalOfError, type CouponMessageContext } from "./couponRefusals";
 import type { Dictionary } from "./i18n";
 import type { OrderFormErrors, OrderFormField } from "./orderForm";
@@ -157,6 +158,9 @@ function knownRefusal(err: unknown, copy: OrderErrorCopy): string | null {
   if (isApiErrorCode(err, "COMBO_UNAVAILABLE")) return copy.comboUnavailable;
   if (isApiErrorCode(err, "COMBO_VARIANT_REQUIRED")) return copy.comboVariantRequired;
   if (isApiErrorCode(err, "COMBO_NOT_IN_FUNNEL")) return copy.comboNotInFunnel;
+  // More, or fewer, of a product than the store sells to one order or one customer: which one, and how many.
+  const limit = purchaseLimitMessage(err);
+  if (limit) return limit;
   // Closed (opening hours or the "accepting orders" switch): the store's own message when it wrote one.
   if (isApiErrorCode(err, "STORE_CLOSED")) {
     const details = apiErrorDetails<Array<{ field?: string; message?: string }>>(err);
@@ -175,6 +179,33 @@ export function cartErrorMessage(err: unknown, copy: OrderErrorCopy, fallback: s
 }
 
 /**
+ * What the checkout and the pay page (/pay/:orderId) can be told about the
+ * order itself: something it was built on is gone, or the order can no longer
+ * be paid this way.
+ */
+const ORDER_REFUSALS: Record<string, keyof OrderErrorCopy> = {
+  PAYMENT_METHOD_UNAVAILABLE: "methodUnavailable",
+  CART_NOT_FOUND: "cartGone",
+  FUNNEL_PAUSED: "offerPageClosed",
+  FUNNEL_NOT_AVAILABLE: "offerPageClosed",
+  FUNNEL_ITEM_NOT_OFFERED: "offerItemGone",
+  ORDER_ALREADY_PAID: "alreadyPaid",
+  ORDER_PAYMENT_EXPIRED: "payExpired",
+  PAYMENT_RETRY_LIMIT: "payRetryLimit",
+  ORDER_CANCELLED: "orderCancelled",
+  ORDER_IS_COD: "alreadyCod",
+  ORDER_IS_MANUAL: "paidByTransfer",
+};
+
+function orderRefusal(err: unknown, copy: OrderErrorCopy): string | null {
+  const key = err instanceof ApiError && err.code ? ORDER_REFUSALS[err.code] : undefined;
+  if (key) return copy[key] as string;
+  // The option was switched off while the shopper was filling the form in: the picker shows the ones left.
+  if (apiFieldProblems(err).some((problem) => problem.field === "shippingOption")) return copy.shippingOptionGone;
+  return null;
+}
+
+/**
  * The banner for a failed order. A refused order (ORDER_REJECTED) always gets
  * the same polite, generic copy: the reason is the merchant's business, and
  * naming it would tell a fraudster which rule to dodge.
@@ -189,7 +220,7 @@ export function orderErrorMessage(
   // A custom-field answer that no longer holds (a photo past its 48 hours, a field the merchant changed).
   if (isApiErrorCode(err, "CUSTOM_FIELDS_INVALID")) return copy.customFields;
   if (isOrderBumpRefused(err)) return copy.bumpUnavailable;
-  const known = knownRefusal(err, copy);
+  const known = knownRefusal(err, copy) ?? orderRefusal(err, copy);
   if (known) return known;
   const couponRefused = coupon ? couponRefusalOfError(err, coupon) : null;
   if (couponRefused) return couponRefused;
