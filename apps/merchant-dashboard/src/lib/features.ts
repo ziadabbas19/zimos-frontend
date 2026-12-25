@@ -59,6 +59,14 @@ export const STOCK_LOCATIONS_ENABLED = import.meta.env.VITE_STOCK_LOCATIONS_ENAB
  */
 export const HTML_BLOCKS_ENABLED = import.meta.env.VITE_HTML_BLOCKS_ENABLED === "true";
 
+/**
+ * Kept copies of the store beside it in the Store editor: each edited on its
+ * own and published in the live one's place. Turn on with the API's
+ * STORE_FEATURES store_copies; off, a store's other sites are listed as before
+ * and the API answers 404.
+ */
+export const STORE_COPIES_ENABLED = import.meta.env.VITE_STORE_COPIES_ENABLED === "true";
+
 /** Taking orders for products not in stock yet. */
 export const PREORDERS_ENABLED = import.meta.env.VITE_PREORDERS_ENABLED === "true";
 

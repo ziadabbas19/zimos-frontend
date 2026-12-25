@@ -258,6 +258,7 @@ export * from "./endpoints/twoFactor";
 export * from "./endpoints/uiPreferences";
 // The link in a team invite email: read it, then accept it signed in.
 export * from "./endpoints/invites";
+export * from "./endpoints/websiteCopies";
 export * from "./endpoints/websiteLook";
 export * from "./endpoints/websiteRevisions";
 // AI module: generation jobs, usage, apply as draft; the WhatsApp reply bot.

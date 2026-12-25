@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { isPermissionError } from "@/lib/errors";
+import { STORE_COPIES_ENABLED } from "@/lib/features";
 import { invalidateCached } from "@/lib/useCachedAsync";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -23,6 +24,7 @@ import { DeleteSiteDialog } from "./gallery/DeleteSiteDialog";
 import { OtherSites } from "./gallery/OtherSites";
 import { SiteHero } from "./gallery/SiteHero";
 import { StartSteps } from "./gallery/StartSteps";
+import { StoreCopies } from "./gallery/StoreCopies";
 import { StoreThemeRow, StoreThemeSheet } from "./gallery/StoreThemeRow";
 import { TemplatesGallery } from "./gallery/TemplatesGallery";
 import { useStoreSite } from "./gallery/useStoreSite";
@@ -123,7 +125,8 @@ function HeroSkeleton({ label }: { label: string }) {
  * /website answers one question first: where is my store, and how do I edit
  * it? For a store with a site the first screen is the hero (SiteHero) — its
  * name, whether shoppers see it, its address, a picture of it and the one main
- * button, «عدّل المتجر» — then the templates to choose another look from, and any
+ * button, «عدّل المتجر», with the store's kept copies beside it
+ * (StoreCopies, STORE_COPIES_ENABLED) — then the templates to choose another look from, and any
  * other sites folded into one row. Its pages have a tab of their own beside
  * this one (StorePagesPage, /website/pages).
  *
@@ -154,8 +157,13 @@ export function WebsitePage() {
   // deleted from another tab.
   async function afterDelete() {
     setPendingDelete(null);
+    await refreshSites();
+  }
+
+  async function refreshSites() {
     invalidateCached(`website:sites:${workspaceId}`);
     invalidateCached(`website:facts:${workspaceId}`);
+    invalidateCached(`website:copy:${workspaceId}`);
     await sites.refresh({ silent: true });
   }
 
@@ -193,7 +201,12 @@ export function WebsitePage() {
             </div>
           ) : current ? (
             <>
-              <SiteHero site={current} facts={facts} onDelete={() => setPendingDelete(current)} />
+              <SiteHero
+                site={current}
+                facts={facts}
+                onDelete={() => setPendingDelete(current)}
+                aside={STORE_COPIES_ENABLED ? <StoreCopies current={current} copies={others} onChanged={refreshSites} /> : undefined}
+              />
               {/* Zimos's own store looks: not offered while only the imported templates are (XS_ONLY). */}
               {!XS_ONLY && <StoreThemeRow />}
             </>
@@ -202,7 +215,7 @@ export function WebsitePage() {
           )}
 
           <TemplatesGallery currentSite={current} headingHidden={firstRun} className={firstRun ? undefined : "mt-3"} />
-          <OtherSites sites={others} onDelete={setPendingDelete} />
+          {!STORE_COPIES_ENABLED && <OtherSites sites={others} onDelete={setPendingDelete} />}
         </div>
       )}
 

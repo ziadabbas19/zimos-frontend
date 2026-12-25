@@ -440,6 +440,8 @@ export interface Website {
   sourceTemplateVersionId: string | null;
   name: string;
   subdomain: string;
+  /** What the merchant calls a kept copy (endpoints/websiteCopies.ts); null or absent on any other site. */
+  copyName?: string | null;
   status: "draft" | "published" | "suspended";
   globalStyles: Record<string, unknown>;
   seo: Record<string, unknown>;

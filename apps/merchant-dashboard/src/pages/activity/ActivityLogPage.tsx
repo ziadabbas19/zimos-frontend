@@ -383,6 +383,7 @@ const VERBS_AR: Record<string, string> = {
   save: "حفظ",
   replace: "استبدال",
   duplicate: "تكرار",
+  copy: "حفظ نسخة",
   duplicated: "تكرار",
   import: "استيراد",
   imported: "استيراد",

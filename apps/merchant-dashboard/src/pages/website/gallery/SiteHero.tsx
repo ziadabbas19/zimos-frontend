@@ -1,4 +1,4 @@
-import { useId, useMemo } from "react";
+import { useId, useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import type { PageTree, Website } from "@store-builder/api-client";
@@ -28,6 +28,7 @@ const STRINGS = {
     tools: "Site tools",
     delete: "Delete this site…",
     edited: "Last saved {when}",
+    fromCopy: "Your copy “{name}”",
     hintDraft: "Not published yet. Shoppers can't see it.",
     hintChanges: "You saved changes that are not published yet. Publish them from the editor.",
     hintSuspended: "This site is suspended. Shoppers can't see it.",
@@ -37,6 +38,7 @@ const STRINGS = {
     tools: "أدوات الموقع",
     delete: "حذف هذا الموقع…",
     edited: "آخر حفظ {when}",
+    fromCopy: "نسختك «{name}»",
     hintDraft: "لم يُنشر بعد. لا يراه العملاء.",
     hintChanges: "توجد تعديلات محفوظة لم تُنشر بعد. انشرها من المحرر.",
     hintSuspended: "هذا الموقع موقوف. لا يراه العملاء.",
@@ -108,6 +110,10 @@ function SiteThumb({ site, facts, phone = false }: { site: Website; facts: SiteF
  * dock (PageActionBar, as PageHeader's primaryAction would place it); from md
  * up it sits in the card.
  *
+ * `aside` stands at the end of the card, beside the words where the card is
+ * wide enough for three columns and under them where it is not: the store's
+ * kept copies (StoreCopies).
+ *
  * Its settings are the tab over the page, and its pages the list under it.
  * Deleting is one tap away in «…», behind its confirmation.
  */
@@ -115,11 +121,13 @@ export function SiteHero({
   site,
   facts,
   onDelete,
+  aside,
 }: {
   site: Website;
   /** What one more call says about the site; null while it is on its way or when it could not be had. */
   facts: SiteFacts | null;
   onDelete: () => void;
+  aside?: ReactNode;
 }) {
   const t = useT(STRINGS);
   const codeLabel = useCodeLabel();
@@ -144,9 +152,10 @@ export function SiteHero({
       data-slot="site-hero"
       data-state={state}
       aria-labelledby={nameId}
-      className="zimos-site-hero relative min-w-0 rounded-[var(--radius-card)] bg-paper-raised p-4 shadow-[var(--shadow-card)] ring-1 ring-line sm:p-5"
+      className={cn("zimos-site-hero relative min-w-0 rounded-[var(--radius-card)] bg-paper-raised p-4 shadow-[var(--shadow-card)] ring-1 ring-line sm:p-5", aside && "@container")}
     >
-      <div className="flex min-w-0 flex-col gap-3.5 sm:flex-row sm:gap-5">
+      <div className={cn(aside && "@6xl:flex @6xl:gap-5")}>
+      <div className={cn("flex min-w-0 flex-col gap-3.5 sm:flex-row sm:gap-5", aside && "@6xl:flex-1")}>
         {/* A second way to the same place for a finger that goes for the picture; the button is the one that is named. */}
         <Link
           to={editTo}
@@ -170,6 +179,8 @@ export function SiteHero({
               <h2 id={nameId} className="line-clamp-2 font-display text-[17px] leading-6 font-semibold break-words text-ink sm:text-xl sm:leading-7">
                 {site.name}
               </h2>
+              {/* Which of the kept copies shoppers see now (StoreCopies). */}
+              {aside && site.copyName && <p className="text-[13px] leading-5 break-words text-ink-soft">{fmt(t.fromCopy, { name: site.copyName })}</p>}
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <StatusBadge value={state} tone={STATE_TONE[state]} text={codeLabel("status", state)} />
                 {facts?.editedAt && (
@@ -211,6 +222,9 @@ export function SiteHero({
             </Button>
           </div>
         </div>
+      </div>
+
+      {aside && <div className="mt-4 min-w-0 border-t border-line pt-3 @6xl:mt-0 @6xl:flex @6xl:w-[23rem] @6xl:shrink-0 @6xl:flex-col @6xl:border-s @6xl:border-t-0 @6xl:ps-5 @6xl:pt-0 @min-[90rem]:w-[36rem]">{aside}</div>}
       </div>
 
       {/* The phone's home of the one main action: above the dock, within the thumb's reach. */}
