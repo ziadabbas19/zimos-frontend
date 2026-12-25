@@ -110,7 +110,7 @@ const STRINGS = {
  * (the website page opens it from «شكل المتجر» → «غيّر»). Two cards to a row
  * on a phone either way.
  */
-export function ThemeGallery({ variant = "section" }: { variant?: "section" | "sheet" } = {}) {
+export function ThemeGallery({ variant = "section" }: { variant?: "section" | "sheet" }) {
   const t = useT(STRINGS);
   const { locale } = useLocale();
   const { currentWorkspace } = useWorkspace();
