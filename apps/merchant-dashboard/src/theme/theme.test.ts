@@ -72,7 +72,7 @@ describe("the dashboard's theme", () => {
     const layout = read("components/DashboardLayout.tsx");
     const menu = read("components/shell/SidebarNav.tsx");
     expect(menu).toContain('import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";');
-    expect(menu).toContain("<ZimosLogo height={28} />");
+    expect(menu).toContain("<ZimosLogo height={23} />");
     expect(layout).toContain('data-slot="side-menu"');
     expect(layout).toContain('data-slot="toolbar"');
   });
