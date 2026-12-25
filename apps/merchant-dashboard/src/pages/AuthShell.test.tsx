@@ -85,19 +85,12 @@ describe("the frame of the sign-in screens", () => {
     for (const layer of panel.querySelectorAll(".auth-scene__back, .auth-scene__stage")) expect(layer).toHaveAttribute("aria-hidden", "true");
     expect(panel).toHaveTextContent("Your store, from the first product to the profit");
     expect(panel.querySelectorAll("li")).toHaveLength(3);
+    // The three lines are its only words: no notes come and go over the phone.
+    expect(panel.querySelector(".auth-scene__stage")).toHaveTextContent(/^$/);
     expect(panel.querySelector("h1, h2")).toBeNull();
     // The words come before the stage, so the scene stands under them.
     const words = panel.querySelector(".auth-split__words")!;
     expect(words.compareDocumentPosition(panel.querySelector(".auth-scene__stage")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it("says what happens to an order on the scene's cards, in English and in Arabic", () => {
-    const en = renderWithProviders(<LoginPage />, { route: "/login", auth: { status: "guest", user: null } });
-    const cards = () => [...document.querySelectorAll(".auth-scene__card")].map((card) => card.textContent);
-    expect(cards()).toEqual(["New orderIn the confirmation queue", "Order confirmedTracking code ready", "DeliveredCounted in your profit"]);
-    en.unmount();
-    renderWithProviders(<LoginPage />, { route: "/login", locale: "ar", auth: { status: "guest", user: null } });
-    expect(cards()).toEqual(["طلب جديددخل قائمة التأكيد", "تم تأكيد الطلبرقم التتبع جاهز", "تم التسليمدخل في حساب أرباحك"]);
   });
 
   it("has the pictures it shows on disk", () => {
@@ -110,7 +103,7 @@ describe("the frame of the sign-in screens", () => {
   it("moves only by transform and opacity, and not at all for someone who asked for less motion", () => {
     const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "auth-scene.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const keyframes = [...css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)];
-    expect(keyframes.length).toBeGreaterThanOrEqual(8);
+    expect(keyframes.length).toBeGreaterThanOrEqual(7);
     const other = keyframes.flatMap(([, name, body]) =>
       [...body.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]).filter((prop) => !["transform", "opacity"].includes(prop)).map((prop) => `${name}: ${prop}`),
     );
