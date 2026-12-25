@@ -6,7 +6,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { getErrorMessage } from "@/lib/errors";
 import { ACCEPTED_IMAGE_ACCEPT, compressImageIfNeeded, storePictureSrc, validateImageFile } from "@/lib/media";
-import { editorUi, useEditorLocale } from "./editorLocale";
+import { editorUi, useEditorLocale } from "./editorUi";
 import { useInspectorEnv, type RequestImage } from "./inspector/env";
 import { inspectorNumber, inspectorUi } from "./inspector/strings";
 

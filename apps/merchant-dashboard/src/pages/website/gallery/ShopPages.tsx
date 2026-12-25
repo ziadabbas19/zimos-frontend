@@ -5,7 +5,7 @@ import { ViewLink } from "@/components/ViewLink";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { storePageName, type StorePath } from "../editor/StorePageList";
-import { XS_ONLY } from "../editor/xsBlocks";
+import { XS_ONLY_ENABLED as XS_ONLY } from "@/lib/features";
 import { PAGE_CARD, PAGE_GRID } from "./SitePages";
 
 const STRINGS = {

@@ -7,7 +7,7 @@ import { HelpMark } from "@/components/HelpMark";
 import { Select } from "@/components/Select";
 import { Segmented } from "@/components/Segmented";
 import { normalizeHex } from "@/lib/brandColors";
-import { useEditorLocale } from "../editorLocale";
+import { useEditorLocale } from "../editorUi";
 import { inspectorNumber, inspectorUi } from "./strings";
 import { OPEN_GROUP_EVENT, openGroups } from "./groupState";
 

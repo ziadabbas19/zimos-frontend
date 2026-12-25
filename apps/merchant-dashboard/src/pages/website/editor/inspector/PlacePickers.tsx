@@ -2,7 +2,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { Field } from "@/components/Field";
 import { Select } from "@/components/Select";
-import { useEditorLocale } from "../editorLocale";
+import { useEditorLocale } from "../editorUi";
 import { collectionHref } from "../storeShell";
 import { emptyCollections, loadCollections } from "../storePlaces";
 import { useInspectorEnv } from "./env";

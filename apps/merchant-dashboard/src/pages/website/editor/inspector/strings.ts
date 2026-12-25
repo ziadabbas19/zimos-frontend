@@ -1,5 +1,5 @@
 import { inLanguage, textIn } from "@/i18n/LocaleContext";
-import type { EditorLocale } from "../editorLocale";
+import type { EditorLocale } from "../editorUi";
 import { numberFormat } from "@/lib/numbers";
 
 /**

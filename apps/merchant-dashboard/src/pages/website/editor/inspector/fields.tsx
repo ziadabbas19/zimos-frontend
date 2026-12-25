@@ -3,7 +3,7 @@ import { cn } from "@store-builder/ui";
 import { IconLink, IconWarning, type Icon, type IconProps } from "@/components/icons";
 import { HelpMark } from "@/components/HelpMark";
 import { Segmented } from "@/components/Segmented";
-import { useEditorLocale } from "../editorLocale";
+import { useEditorLocale } from "../editorUi";
 import { useInspectorEnv, type ContentLanguage } from "./env";
 import { LinkPlaceSelect } from "./PlacePickers";
 import { inspectorUi, type InspectorUi } from "./strings";

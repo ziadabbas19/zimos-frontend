@@ -1,4 +1,3 @@
-import { XS_ONLY } from "./editor/xsBlocks";
 import { useState } from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import type { Website } from "@store-builder/api-client";
@@ -16,7 +15,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { isPermissionError } from "@/lib/errors";
-import { STORE_COPIES_ENABLED } from "@/lib/features";
+import { STORE_COPIES_ENABLED, XS_ONLY_ENABLED as XS_ONLY } from "@/lib/features";
 import { invalidateCached } from "@/lib/useCachedAsync";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";

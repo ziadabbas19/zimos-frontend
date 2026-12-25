@@ -1,16 +1,16 @@
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { themesList } from "@store-builder/api-client";
-import { Button } from "@store-builder/ui";
+import { Button, ZLoader } from "@store-builder/ui";
 import { Sheet } from "@/components/Sheet";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
+import { lazyWindow } from "@/lib/lazyWindow";
 import { useCachedAsync } from "@/lib/useCachedAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { accentOf, readStoreLook } from "../editor/storeLook";
 import { THEME_SPECS } from "../editor/storeThemes";
 import { ThemeSketch } from "../editor/ThemeSketch";
-import { ThemeGallery } from "../ThemeGallery";
 
 const STRINGS = {
   en: {
@@ -27,6 +27,9 @@ const STRINGS = {
   },
 } satisfies Messages;
 
+// The gallery draws its specimens with the page editor's blocks: fetched when the sheet opens.
+const ThemeGallery = lazyWindow(() => import("../ThemeGallery").then((m) => m.ThemeGallery));
+
 /**
  * The store looks (ThemeGallery) in a sheet: the same gallery as before — its
  * filters, the light / dark specimens, try-it-live and "use this theme" — one
@@ -37,7 +40,9 @@ export function StoreThemeSheet({ open, onOpenChange }: { open: boolean; onOpenC
   const t = useT(STRINGS);
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={t.title} description={t.note} size="lg" className="max-sm:h-[92dvh]">
-      <ThemeGallery variant="sheet" />
+      <Suspense fallback={<ZLoader className="mx-auto my-16" />}>
+        <ThemeGallery variant="sheet" />
+      </Suspense>
     </Sheet>
   );
 }

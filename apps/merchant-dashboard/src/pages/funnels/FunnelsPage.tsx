@@ -1,5 +1,5 @@
-import { useMemo, useState, type FormEvent } from "react";
-import { Button, Input, Label, cn } from "@store-builder/ui";
+import { Suspense, useMemo, useState } from "react";
+import { Button, cn } from "@store-builder/ui";
 import {
   funnelsDelete,
   funnelsList,
@@ -46,72 +46,22 @@ import { EmptyState } from "@/components/EmptyState";
 import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { useIsCompact, useIsPhone } from "@/pages/returns/rowkit/useScreen";
-import { fmt, useCommon, useLocale, useT, textIn, type Locale, type Messages } from "@/i18n/LocaleContext";
-import {
-  STARTER_TEMPLATE_IDS,
-  createFunnelFromStarter,
-  duplicateFunnel,
-  starterPlan,
-  useFunnelErrorMessage,
-  type StarterTemplateId,
-  type UiStepType,
-} from "./funnelAdapter";
-import { STARTER_TEMPLATE_TEXT } from "./FunnelEditorPage.strings";
-import { StepChain } from "./StepChain";
+import { fmt, useT } from "@/i18n/LocaleContext";
+import { partialFunnelIdOf, useFunnelErrorMessage } from "./funnelErrors";
 import { funnelPreviewUrl, useStoreBaseUrl } from "./FunnelPublicLink";
-import { FunnelShareDialog, FunnelWizardSheet } from "./FunnelWizard";
 import { FunnelDesk, FunnelRow } from "./list/FunnelRow";
 import { FunnelStats, type FunnelStat } from "./list/FunnelStats";
 import { FUNNEL_LIST_STRINGS } from "./list/funnelListStrings";
 import { numberFormat } from "@/lib/numbers";
 import { copyOrThrow } from "@/lib/clipboard";
+import { lazyWindow, useAskedFor, useWarmWindow } from "@/lib/lazyWindow";
 
-const FORM_STRINGS = {
-  en: {
-    name: "Name",
-    nameRequired: "Give the funnel a name.",
-    namePlaceholder: "Headphones Pro offer, Ramadan",
-    startFrom: "Start from",
-    toastCreated: "\"{name}\" created.",
-    toastCreatedPartial: "The funnel was created but its starter steps couldn't all be added: {message}",
-    creating: "Creating…",
-    createAndOpen: "Create and open editor",
-  },
-  ar: {
-    name: "الاسم",
-    nameRequired: "اكتب اسمًا لمسار البيع.",
-    namePlaceholder: "عرض السماعة، رمضان",
-    startFrom: "ابدأ من",
-    toastCreated: "تم إنشاء «{name}».",
-    toastCreatedPartial: "تم إنشاء مسار البيع لكن تعذّرت إضافة كل الخطوات المبدئية: {message}",
-    creating: "جارٍ الإنشاء…",
-    createAndOpen: "إنشاء وفتح المحرر",
-  },
-} satisfies Messages;
+// The wizard brings the starters, and with them every block of the page editor: not needed to list funnels.
+const FunnelWizardSheet = lazyWindow(() => import("./FunnelWizard").then((m) => m.FunnelWizardSheet));
+const FunnelShareDialog = lazyWindow(() => import("./FunnelWizard").then((m) => m.FunnelShareDialog));
 
 type StatusFilter = "all" | FunnelStatus;
 const STATUS_ORDER: FunnelStatus[] = ["published", "draft", "paused"];
-
-interface StartTemplate {
-  id: StarterTemplateId;
-  name: string;
-  description: string;
-  types: UiStepType[];
-}
-
-/** Names/descriptions live in FunnelEditorPage.strings (the editor offers the same starters on an empty funnel). */
-function startTemplates(locale: Locale): StartTemplate[] {
-  return STARTER_TEMPLATE_IDS.map((id) => ({
-    id,
-    ...textIn(STARTER_TEMPLATE_TEXT, locale)[id],
-    types: starterPlan(id, locale).steps.map((s) => s.type),
-  }));
-}
-
-function partialIdOf(err: unknown): string | null {
-  const id = (err as { partialFunnelId?: unknown } | null)?.partialFunnelId;
-  return typeof id === "string" ? id : null;
-}
 
 /**
  * /funnels on the list pattern: the header with "New funnel", four compact
@@ -139,6 +89,9 @@ export function FunnelsPage() {
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<FunnelDto | null>(null);
   const [sharing, setSharing] = useState<FunnelDto | null>(null);
+  const wizardNeeded = useAskedFor(creating);
+  const shareNeeded = useAskedFor(sharing !== null);
+  useWarmWindow(FunnelWizardSheet);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
@@ -225,11 +178,12 @@ export function FunnelsPage() {
   async function duplicate(f: FunnelDto) {
     setBusyId(f.id);
     try {
+      const { duplicateFunnel } = await import("./funnelAdapter");
       const copy = await duplicateFunnel(workspaceId, f.id, (name) => fmt(t.copySuffix, { name }));
       toast.success(fmt(t.toastDuplicatedAs, { name: copy.name }));
       navigate(`/funnels/${copy.id}`);
     } catch (err) {
-      const partial = partialIdOf(err);
+      const partial = partialFunnelIdOf(err);
       if (partial) {
         toast.error(fmt(t.toastDuplicatePartial, { message: describeError(err) }));
         navigate(`/funnels/${partial}`);
@@ -392,9 +346,11 @@ export function FunnelsPage() {
         )}
       </DataState>
 
-      <FunnelWizardSheet open={creating} onOpenChange={setCreating} onCreated={(id) => navigate(`/funnels/${id}`)} />
-
-      <FunnelShareDialog funnel={sharing} onClose={() => setSharing(null)} />
+      {/* Each mounted by its first opening, and kept: it slides away with what it held. */}
+      <Suspense fallback={null}>
+        {wizardNeeded && <FunnelWizardSheet open={creating} onOpenChange={setCreating} onCreated={(id) => navigate(`/funnels/${id}`)} />}
+        {shareNeeded && <FunnelShareDialog funnel={sharing} onClose={() => setSharing(null)} />}
+      </Suspense>
 
       <ConfirmDialog
         open={deleting !== null}
@@ -406,86 +362,5 @@ export function FunnelsPage() {
         onConfirm={confirmDelete}
       />
     </div>
-  );
-}
-
-/** The one-screen form the wizard replaced; kept for callers that want name + template only. */
-export function CreateFunnelForm({ onCancel, onCreated }: { onCancel: () => void; onCreated: (id: string) => void }) {
-  const workspaceId = useWorkspaceId();
-  const toast = useToast();
-  const t = useT(FORM_STRINGS);
-  const c = useCommon();
-  const { language, locale } = useLocale();
-  const describeError = useFunnelErrorMessage();
-  const [name, setName] = useState("");
-  const [templateId, setTemplateId] = useState<StarterTemplateId>("blank");
-  const templates = useMemo(() => startTemplates(locale), [language, locale]);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) {
-      setError(t.nameRequired);
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    try {
-      const funnel = await createFunnelFromStarter(workspaceId, name.trim(), templateId, locale);
-      toast.success(fmt(t.toastCreated, { name: funnel.name }));
-      onCreated(funnel.id);
-    } catch (err) {
-      const partial = partialIdOf(err);
-      if (partial) {
-        toast.error(fmt(t.toastCreatedPartial, { message: describeError(err) }));
-        onCreated(partial);
-        return;
-      }
-      setError(describeError(err));
-      setSaving(false);
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="funnel-name">{t.name}</Label>
-        <Input id="funnel-name" dir="auto" maxLength={200} value={name} onChange={(e) => setName(e.target.value)} placeholder={t.namePlaceholder} autoFocus />
-        {error && <p className="text-xs font-medium text-danger">{error}</p>}
-      </div>
-
-      <div className="space-y-2">
-        <Label>{t.startFrom}</Label>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {templates.map((tpl) => {
-            const active = tpl.id === templateId;
-            return (
-              <label
-                key={tpl.id}
-                className={cn(
-                  "cursor-pointer rounded-2xl border p-3 transition-colors",
-                  active ? "border-primary bg-primary-soft ring-1 ring-primary/30" : "border-line hover:border-primary/50"
-                )}
-              >
-                <input type="radio" name="funnel-template" className="sr-only" checked={active} onChange={() => setTemplateId(tpl.id)} />
-                <p className={cn("text-sm font-semibold", active ? "text-primary-dark" : "text-ink")}>{tpl.name}</p>
-                <p className="mt-0.5 text-xs text-ink-soft">{tpl.description}</p>
-                <StepChain types={tpl.types} className="mt-2" />
-              </label>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex justify-end gap-3 pt-1">
-        <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
-          {c.cancel}
-        </Button>
-        <Button type="submit" disabled={saving}>
-          {saving ? t.creating : t.createAndOpen}
-        </Button>
-      </div>
-    </form>
   );
 }
