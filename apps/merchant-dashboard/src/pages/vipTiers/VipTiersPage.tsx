@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { IconCoins, IconCrown, IconCustomers, IconDelete, IconOrders, IconPlus } from "@/components/icons";
+import { IconCoins, IconCrown, IconDelete, IconOrders, IconPlus } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import {
   VIP_LIMITS,
@@ -25,7 +25,7 @@ import { DataState } from "@/components/DataState";
 import { AccordionGroup, AccordionSection } from "@/components/Accordion";
 import { EmptyState } from "@/components/EmptyState";
 import { Segmented } from "@/components/Segmented";
-import { SettingsGroup, SettingsLinkRow, SettingsRow, SettingsSwitch } from "@/components/settings";
+import { SettingsGroup, SettingsRow, SettingsSwitch } from "@/components/settings";
 import { Field, TextField } from "@/components/Field";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Select } from "@/components/Select";
@@ -533,10 +533,6 @@ export function VipTiersPage() {
                 {t.loyaltyOff}
               </ProgrammeNote>
             )}
-
-            <SettingsGroup>
-              <SettingsLinkRow to="/customers" icon={IconCustomers} label={t.membersLink} hint={t.membersLinkHint} />
-            </SettingsGroup>
 
             {failure && <Alert variant="danger">{failure}</Alert>}
 

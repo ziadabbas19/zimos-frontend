@@ -449,10 +449,10 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     topic: "offers",
     question: { en: "How do I give free shipping above an amount?", ar: "كيف أجعل الشحن مجانيًا فوق مبلغ معين؟" },
     answer: {
-      en: "From «Offers», open «Minimum order & free shipping»: set the amount, and a bar shows the customer how much is left.",
-      ar: "من «العروض» افتح «الحد الأدنى للطلب والشحن المجاني»: حدد المبلغ، وسيظهر للعميل شريط يوضح المتبقي.",
+      en: "In «Shipping & Tax» under Settings, write the amount in «Free shipping from»: the cart shows the customer how much is left.",
+      ar: "في «الشحن والضرائب» ضمن الإعدادات اكتب المبلغ في «الشحن مجاني ابتداءً من»، وتعرض السلة للعميل المتبقي.",
     },
-    to: "/offers",
+    to: "/shipping",
     words: "free shipping minimum order threshold شحن مجاني شحن ببلاش فري شيبنج الحد الادنى للطلب",
   },
   {

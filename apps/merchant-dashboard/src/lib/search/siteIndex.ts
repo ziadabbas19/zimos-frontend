@@ -191,7 +191,7 @@ const text = (key: SearchEntryText) => both(SEARCH_ENTRY_STRINGS, key);
 
 export const pageId = (to: string) => `page:${to}`;
 
-const ORDER_RULE_WORDS = ["minimum order", "free shipping", "شحن مجاني", "حد أدنى"];
+const ORDER_RULE_WORDS = ["minimum order", "حد أدنى"];
 
 /** Words each menu page is also found by. A page without a line here is found by its name. */
 const PAGE_WORDS: Partial<Record<NavKey, readonly string[]>> = {

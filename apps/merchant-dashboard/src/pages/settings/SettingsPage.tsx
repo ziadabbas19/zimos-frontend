@@ -39,7 +39,6 @@ import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { roleName } from "@/lib/roleName";
 import { HelpMark } from "@/components/HelpMark";
 import { FontsSection } from "./FontsSection";
-import { AppsLink } from "@/components/AppsLink";
 import { APPS_ENABLED, STORE_REPORTS_ENABLED } from "@/lib/features";
 import { JOINED_SECTIONS, MOVED_SECTIONS, SETTINGS_SECTIONS, SETTINGS_SECTION_STRINGS, isSettingsSectionShown, type SettingsSectionId } from "./settingsSections";
 import { TABLE_HEAD } from "@/components/tableHead";
@@ -65,14 +64,12 @@ const STRINGS = {
     ...SETTINGS_SECTION_STRINGS.en,
     pageTitle: "Settings",
     searchPlaceholder: "Search settings…",
-    inApps: "WhatsApp, emails and connections",
     storeCardRole: "You are signed in to this store",
   },
   ar: {
     ...SETTINGS_SECTION_STRINGS.ar,
     pageTitle: "الإعدادات",
     searchPlaceholder: "ابحث في الإعدادات…",
-    inApps: "واتساب والبريد والربط",
     storeCardRole: "أنت الآن في هذا المتجر",
   },
 } satisfies Messages;
@@ -248,7 +245,6 @@ function SettingsScreen() {
       canLeave={confirmLeave}
       searchPlaceholder={t.searchPlaceholder}
       searchScope="settings"
-      listFooter={APPS_ENABLED && <AppsLink to="/apps" label={t.inApps} />}
       listHeader={
         <>
           {/* From lg the side menu names the store, right beside this list; shipping is a tab over the page. */}
