@@ -2,7 +2,7 @@ import { memo, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as Re
 import { cn, ZLoader } from "@store-builder/ui";
 import { IconDocument, IconPlay, IconTag, IconWarning } from "@/components/icons";
 import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
-import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn } from "@/i18n/LocaleContext";
 import type { UiStep } from "../funnelAdapter";
 import { CANVAS_STRINGS, STEP_TYPE_LABELS } from "../FunnelEditorPage.strings";
 import { FLOW_CARD_H, FLOW_CARD_W } from "../funnelFlow";
@@ -116,7 +116,7 @@ export const StepCard = memo(function StepCard({
               <span className="block truncate text-sm leading-5 font-semibold text-ink" dir="auto">
                 {step.name}
               </span>
-              <span className="block truncate text-[11px] leading-4 text-ink-soft">{STEP_TYPE_LABELS[locale][step.type]}</span>
+              <span className="block truncate text-[11px] leading-4 text-ink-soft">{textIn(STEP_TYPE_LABELS, locale)[step.type]}</span>
             </span>
             {problems > 0 && (
               <span

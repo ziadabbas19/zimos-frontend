@@ -84,7 +84,7 @@ const sorted = (rates: ExchangeRate[]) => [...rates].sort((a, b) => a.currency.l
  */
 export function ExchangeRatesSection() {
   const t = useT(STRINGS);
-  const { locale } = useLocale();
+  const { intlLocale } = useLocale();
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -103,7 +103,7 @@ export function ExchangeRatesSection() {
     if (data) keepExchangeRates(workspaceId, data);
   }, [data, workspaceId]);
 
-  const names = useMemo(() => new Intl.DisplayNames(locale, { type: "currency" }), [locale]);
+  const names = useMemo(() => new Intl.DisplayNames(intlLocale, { type: "currency" }), [intlLocale]);
   const nameOf = (code: string) => names.of(code) ?? code;
   const choices = useMemo(() => (data ? rateCurrencies(data.base).filter((code) => !data.rates.some((row) => row.currency === code)) : []), [data]);
   const picked = editing ?? (choices.includes(currency) ? currency : (choices[0] ?? ""));

@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { storeLevel, type ResolvedFontPair } from "@store-builder/ui/fonts";
 import { FontPairField } from "@/components/fonts/FontPairField";
 import { fontTarget } from "@/components/fonts/fontFocus";
@@ -27,7 +28,7 @@ export function PageFontField({ value, onChange }: { value: unknown; onChange: (
       value={value}
       onChange={onChange}
       locale={locale}
-      hint={STRINGS[locale].hint}
+      hint={textIn(STRINGS, locale).hint}
       level="page"
       inherits={[storeLevel(fonts.store)]}
       template={fonts.template}

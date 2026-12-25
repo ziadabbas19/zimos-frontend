@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   IconArrowDown,
@@ -573,7 +574,7 @@ export function SectionInspector({
         />
       </Group>
       {/* The section's own fonts, over the page's and the store's (storefront page-renderer/fonts.ts). */}
-      <Group id="style:section-font" title={SECTION_FONT[locale].title} hint={SECTION_FONT[locale].hint} collapsible defaultOpen mark={hasSectionFont(section) ? 1 : 0}>
+      <Group id="style:section-font" title={textIn(SECTION_FONT, locale).title} hint={textIn(SECTION_FONT, locale).hint} collapsible defaultOpen mark={hasSectionFont(section) ? 1 : 0}>
         <FontPairField
           value={section.settings?.font}
           onChange={(pair) => onChange(setSectionFont(section, pair))}

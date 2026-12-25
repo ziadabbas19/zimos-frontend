@@ -16,7 +16,7 @@ import { Button, cn, ZLoader } from "@store-builder/ui";
 import type { PageElementType, PageTree } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
-import { useLocale, useT } from "@/i18n/LocaleContext";
+import { getLocale, say, useLocale, useT } from "@/i18n/LocaleContext";
 import type { CanvasEdit, CanvasStep } from "@/lib/canvasDrag";
 import { ELEMENT_SPECS } from "@/pages/website/editor/blocks";
 import { elementName } from "@/pages/website/editor/editorLocale";
@@ -381,7 +381,7 @@ export function StorefrontPreview({
   const serializedRef = useRef(serialized);
   const treeRef = useRef(tree);
   const editing = canvas !== undefined;
-  const { locale } = useLocale();
+  const { language, locale } = useLocale();
   const ownStrings = useT(CANVAS_STRINGS);
 
   // Patching. `posted` is the tree each frame was last sent; `shown` is the
@@ -663,7 +663,7 @@ export function StorefrontPreview({
   const hasMoveSection = canvas?.onMoveSection !== undefined;
   const elementLabels = useMemo(
     () => (editing ? elementLabelsOf(JSON.parse(serialized) as PageTree, locale) : {}),
-    [editing, serialized, locale]
+    [editing, serialized, language, locale]
   );
   const stateJson = canvas
     ? JSON.stringify({
@@ -1094,7 +1094,7 @@ export function StorefrontPreview({
       >
         {loading && (
           <div className={cn("pointer-events-none absolute inset-x-0 z-10 flex justify-center", editing && !everShown ? "inset-y-0 items-center" : "top-4")}>
-            <ZLoader />
+            <ZLoader label={say(getLocale(), { en: "Loading", ar: "جارٍ التحميل" })} />
           </div>
         )}
         {failed && (

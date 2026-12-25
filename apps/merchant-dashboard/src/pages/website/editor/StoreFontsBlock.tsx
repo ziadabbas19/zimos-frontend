@@ -1,3 +1,4 @@
+import { inLanguage, textIn } from "@/i18n/LocaleContext";
 import { FontPicker } from "@store-builder/ui/font-picker";
 import { readStoreFonts, storeFontsValue, type FontRole, type StoreFonts } from "@store-builder/ui/fonts";
 import { Button } from "@store-builder/ui";
@@ -57,7 +58,7 @@ export function StoreFontsBlock({
   onEditPageFont?: () => void;
 }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   const fonts = useFontCatalog();
   const { template } = useEditorFonts();
   const primary = readStoreFonts({ fonts: look.fonts }).primary;
@@ -66,6 +67,7 @@ export function StoreFontsBlock({
       <div className="space-y-3" data-slot="store-fonts-block">
         {(["ar", "en"] as const).map((role) => (
           <FontPicker
+            translate={inLanguage}
             key={role}
             fonts={fonts}
             role={role}

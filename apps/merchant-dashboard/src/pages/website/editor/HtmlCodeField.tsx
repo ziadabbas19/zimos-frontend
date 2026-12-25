@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@store-builder/ui";
 import { HTML_BLOCK_MAX_CSS, HTML_BLOCK_MAX_HTML, getHtmlBlock, saveHtmlBlock } from "@store-builder/api-client";
@@ -60,7 +61,7 @@ type Status = "loading" | "loadFailed" | "idle" | "saving" | "saved" | "failed";
 const SAVE_AFTER_MS = 800;
 
 export function HtmlCodeField({ blockId, copyOf, onChange }: { blockId: string; copyOf?: string; onChange: (key: string, value: unknown) => void }) {
-  const t = STRINGS[useEditorLocale()];
+  const t = textIn(STRINGS, useEditorLocale());
   const workspaceId = useWorkspaceId();
   const [html, setHtml] = useState("");
   const [css, setCss] = useState("");

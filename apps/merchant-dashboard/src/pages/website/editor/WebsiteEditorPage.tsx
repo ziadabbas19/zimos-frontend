@@ -135,6 +135,7 @@ function WebsiteEditor() {
   const storeLanguage = shopperDisplay?.locale === "en" ? "en" : "ar";
   const toast = useToast();
   const locale = useEditorLocale();
+  const { language } = useLocale();
   const ui = editorUi(locale);
   const t = useT(SHELL_STRINGS);
 
@@ -252,7 +253,7 @@ function WebsiteEditor() {
   const keyElementId = elementId !== autoElementId ? elementId : null;
   const labels = useMemo(
     () => Object.fromEntries(sections.map((s) => [s.id, sectionName(s, locale)])),
-    [sections, locale]
+    [sections, language, locale]
   );
   const tree = useMemo(() => ({ ...treeMeta, sections }), [treeMeta, sections]);
   // What every font field falls back to: the unsaved Store look's fonts and the open page's own (lib/editorFonts).

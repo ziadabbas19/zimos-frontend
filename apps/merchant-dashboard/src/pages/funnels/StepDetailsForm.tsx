@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button, Input, Label } from "@store-builder/ui";
 import { CopyButton } from "@/components/CopyButton";
 import { StepTypeTile } from "./panes/StepTypePicker";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { HelpMark } from "@/components/HelpMark";
 import { useToast } from "@/components/Toast";
 import { STEP_TYPE_LABELS } from "./FunnelEditorPage.strings";
@@ -134,7 +134,7 @@ export function StepDetailsForm({
         <span className="text-sm font-medium text-ink">{t.type}</span>
         <p className="flex items-center gap-2 text-sm text-ink">
           <StepTypeTile type={type} size="sm" />
-          {STEP_TYPE_LABELS[locale][type]}
+          {textIn(STEP_TYPE_LABELS, locale)[type]}
         </p>
       </div>
       <div className="text-end">

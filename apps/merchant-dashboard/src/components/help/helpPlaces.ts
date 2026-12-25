@@ -1,5 +1,5 @@
 import type { AssistantAnswer } from "@store-builder/api-client";
-import type { Locale } from "@/i18n/LocaleContext";
+import { textIn, say, type Locale } from "@/i18n/LocaleContext";
 import { SEARCH_INDEX, isEntryShown, searchEntries, type SearchEntry, type SearchHit } from "@/lib/search/siteIndex";
 import { foldText } from "./helpTopics";
 
@@ -46,10 +46,10 @@ export function matchPlaces(typed: string, role: string | null | undefined, perm
 
 /** What a place is, where it sits, and a button to it. */
 export function placeAnswer(entry: SearchEntry, locale: Locale, openPage: string): AssistantAnswer {
-  const path = [...entry.trail, entry.title].map((place) => place[locale]);
+  const path = [...entry.trail, entry.title].map((place) => textIn(place, locale));
   const where = path.length > 1 ? `📍 ${path.join(locale === "ar" ? " ← " : " → ")}` : "";
   return {
-    text: [entry.description ? `**${entry.title[locale]}**: ${entry.description[locale]}` : locale === "ar" ? `وجدتها 👌 **${entry.title.ar}**` : `Found it 👌 **${entry.title.en}**`, where].filter(Boolean).join("\n"),
+    text: [entry.description ? `**${textIn(entry.title, locale)}**: ${textIn(entry.description, locale)}` : say(locale, { en: "Found it 👌 **{en}**", ar: "وجدتها 👌 **{ar}**" }, { en: entry.title.en, ar: entry.title.ar }), where].filter(Boolean).join("\n"),
     guide: null,
     links: [{ label: openPage, to: entry.to }],
     next: [],

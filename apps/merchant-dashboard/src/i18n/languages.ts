@@ -51,17 +51,55 @@ export function dictionaryLoader(code: Language): (() => Promise<Dictionary>) | 
   return files[`./dictionaries/${code}.json`] ?? null;
 }
 
-const translated = new WeakMap<Dictionary, WeakMap<object, object>>();
+type Sentence = (...values: (string | number)[]) => unknown;
 
-/** A screen's English texts through a dictionary. The same object every time, so a component that depends on its texts does not run again. */
-export function translate<K extends string>(messages: Record<K, string>, dictionary: Dictionary): Record<K, string> {
+/**
+ * A text written as a function: the dictionary's key is what it says with its
+ * values left as {0}, {1}…, "Remove step {0}". One that says something else
+ * for one value ("1 element") is asked with the value and has it taken out.
+ */
+function translatedSentence(sentence: Sentence, dictionary: Dictionary): Sentence {
+  return (...values) => {
+    const english = sentence(...values);
+    if (typeof english !== "string") return english;
+    if (Object.hasOwn(dictionary, english)) return dictionary[english];
+    const fill = (text: string) => text.replace(/\{(\d+)\}/g, (_, i: string) => String(values[Number(i)] ?? ""));
+    const asked = sentenceKey(sentence, values);
+    if (asked !== null && Object.hasOwn(dictionary, asked) && fill(asked).toLowerCase() === english.toLowerCase()) return fill(dictionary[asked]);
+    const taken = values.reduce<string>((text, value, i) => (String(value) === "" ? text : text.split(String(value)).join(`{${i}}`)), english);
+    return Object.hasOwn(dictionary, taken) ? fill(dictionary[taken]) : english;
+  };
+}
+
+function sentenceKey(sentence: Sentence, values: readonly unknown[]): string | null {
+  try {
+    const key = sentence(...values.map((_, i) => `{${i}}`));
+    return typeof key === "string" ? key : null;
+  } catch {
+    // It counts with its value (n.toFixed): asked with the value instead.
+    return null;
+  }
+}
+
+/** A table of texts, not an icon or another component kept beside them. */
+function isTable(value: object): boolean {
+  return Array.isArray(value) || (Object.getPrototypeOf(value) === Object.prototype && !("$$typeof" in value));
+}
+
+const translated = new WeakMap<Dictionary, WeakMap<object, unknown>>();
+
+/** English texts through a dictionary: one text, or a table of them however deep. A table comes back as the same object every time, so a component that depends on its texts does not run again. */
+export function translate<T>(texts: T, dictionary: Dictionary): T {
+  if (typeof texts === "string") return (Object.hasOwn(dictionary, texts) ? dictionary[texts] : texts) as T;
+  if (typeof texts === "function") return translatedSentence(texts as unknown as Sentence, dictionary) as T;
+  if (texts === null || typeof texts !== "object" || !isTable(texts)) return texts;
   let tables = translated.get(dictionary);
   if (!tables) translated.set(dictionary, (tables = new WeakMap()));
-  const known = tables.get(messages);
-  if (known) return known as Record<K, string>;
-  const table = Object.fromEntries(
-    Object.entries<string>(messages).map(([key, text]) => [key, Object.hasOwn(dictionary, text) ? dictionary[text] : text])
-  ) as Record<K, string>;
-  tables.set(messages, table);
-  return table;
+  const known = tables.get(texts);
+  if (known) return known as T;
+  const table = Array.isArray(texts)
+    ? texts.map((text) => translate(text, dictionary))
+    : Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, translate(text, dictionary)]));
+  tables.set(texts, table);
+  return table as T;
 }

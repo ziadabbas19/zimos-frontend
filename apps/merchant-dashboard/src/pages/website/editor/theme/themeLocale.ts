@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { plural } from "@/lib/plural";
 import { editorUi, type EditorLocale, type EditorUi } from "../editorLocale";
 
@@ -110,7 +111,7 @@ const AR: ThemeUi = {
 };
 
 export function themeUi(locale: EditorLocale): ThemeUi {
-  return locale === "ar" ? AR : EN;
+  return textIn({ en: EN, ar: AR }, locale);
 }
 
 /** `editorUi` for the theme and shell panels: the same keys and the same wording as the rest of the editor. */

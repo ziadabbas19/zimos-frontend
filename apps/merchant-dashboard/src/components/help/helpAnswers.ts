@@ -1,5 +1,5 @@
 import type { AssistantAnswer } from "@store-builder/api-client";
-import type { Locale } from "@/i18n/LocaleContext";
+import { textIn, type Locale } from "@/i18n/LocaleContext";
 import { matchHelp, type HelpMatch } from "./helpMatch";
 import { asksForPlace, matchPlaces, placeAnswer } from "./helpPlaces";
 import { replyAnswer, replyAsked } from "./helpReplies";
@@ -63,8 +63,8 @@ export function writtenAnswer(text: string, locale: Locale, openPage: string, as
     kind: "maybe",
     questions: found.flatMap((match) => (match.kind === "guide" ? [match.question] : [])),
     others: [
-      ...found.flatMap((match) => (match.kind === "reply" ? [{ label: match.reply.question[locale], answer: replyAnswer(match.reply, locale, openPage) }] : [])),
-      ...places.slice(0, 1).map(({ entry }) => ({ label: `📍 ${entry.title[locale]}`, answer: placeAnswer(entry, locale, openPage) })),
+      ...found.flatMap((match) => (match.kind === "reply" ? [{ label: textIn(match.reply.question, locale), answer: replyAnswer(match.reply, locale, openPage) }] : [])),
+      ...places.slice(0, 1).map(({ entry }) => ({ label: `📍 ${textIn(entry.title, locale)}`, answer: placeAnswer(entry, locale, openPage) })),
     ],
   };
 }

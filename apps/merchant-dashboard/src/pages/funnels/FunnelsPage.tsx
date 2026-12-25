@@ -46,7 +46,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { useIsCompact, useIsPhone } from "@/pages/returns/rowkit/useScreen";
-import { fmt, useCommon, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useCommon, useLocale, useT, textIn, type Locale, type Messages } from "@/i18n/LocaleContext";
 import {
   STARTER_TEMPLATE_IDS,
   createFunnelFromStarter,
@@ -103,7 +103,7 @@ interface StartTemplate {
 function startTemplates(locale: Locale): StartTemplate[] {
   return STARTER_TEMPLATE_IDS.map((id) => ({
     id,
-    ...STARTER_TEMPLATE_TEXT[locale][id],
+    ...textIn(STARTER_TEMPLATE_TEXT, locale)[id],
     types: starterPlan(id, locale).steps.map((s) => s.type),
   }));
 }
@@ -415,11 +415,11 @@ export function CreateFunnelForm({ onCancel, onCreated }: { onCancel: () => void
   const toast = useToast();
   const t = useT(FORM_STRINGS);
   const c = useCommon();
-  const { locale } = useLocale();
+  const { language, locale } = useLocale();
   const describeError = useFunnelErrorMessage();
   const [name, setName] = useState("");
   const [templateId, setTemplateId] = useState<StarterTemplateId>("blank");
-  const templates = useMemo(() => startTemplates(locale), [locale]);
+  const templates = useMemo(() => startTemplates(locale), [language, locale]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

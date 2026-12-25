@@ -1,3 +1,4 @@
+import { inLanguage, textIn } from "@/i18n/LocaleContext";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, cn } from "@store-builder/ui";
 import { FontPicker } from "@store-builder/ui/font-picker";
@@ -110,8 +111,8 @@ export function FontPairField({
   focusTarget?: string;
   disabled?: boolean;
 }) {
-  const t = STRINGS[locale];
-  const names = LEVEL_NAMES[locale];
+  const t = textIn(STRINGS, locale);
+  const names = textIn(LEVEL_NAMES, locale);
   const fonts = useFontCatalog();
   const byId = useMemo(() => new Map((fonts ?? []).map((f) => [f.id, f.family])), [fonts]);
   const pair: ResolvedFontPair = readFontPair(value) ?? { ar: null, en: null };
@@ -194,6 +195,7 @@ export function FontPairField({
       {FONT_ROLES.map((role) => (
         <div key={role} className="space-y-1">
           <FontPicker
+            translate={inLanguage}
             fonts={fonts}
             role={role}
             value={pair[role]}

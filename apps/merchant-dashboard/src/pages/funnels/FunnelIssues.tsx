@@ -6,7 +6,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { isPermissionError } from "@/lib/errors";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { getIntlLocale, fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { Sheet } from "@/components/Sheet";
 
 /**
@@ -70,7 +70,7 @@ const STRINGS = {
 /** A language's name in the dashboard's language ("English", "الفرنسية"). */
 function languageName(code: string, locale: string): string {
   try {
-    return new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? code;
+    return new Intl.DisplayNames([locale === "ar" ? "ar" : getIntlLocale()], { type: "language" }).of(code) ?? code;
   } catch {
     return code;
   }

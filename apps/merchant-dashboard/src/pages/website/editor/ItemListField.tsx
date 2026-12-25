@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { IconArrowDown, IconArrowUp, IconCaretDown, IconCopy, IconDelete, IconDragHandle, IconPlus } from "@/components/icons";
 import { Button, Input, Label, cn } from "@store-builder/ui";
@@ -114,11 +115,10 @@ export function ItemListField({
   listKey?: string;
 }) {
   const locale = useEditorLocale();
-  const ar = locale === "ar";
   const t = inspectorUi(locale);
   const uid = useId();
   const items = asItems(value);
-  const noun = ar ? itemLabelAr : itemLabel;
+  const noun = textIn({ en: itemLabel, ar: itemLabelAr }, locale);
   // An entry pressed in the preview (a slide, a card) opens here, and is brought into view.
   const pressed = useInspectorEnv().focusItem;
   const focus = pressed && listKey && pressed.list === listKey && pressed.index < items.length ? pressed : null;
@@ -187,7 +187,7 @@ export function ItemListField({
   /** One sub-field of one entry. `slot` is given for one language of a two-language field. */
   function control(i: number, item: Item, field: ItemSubField, slot?: LanguageSlot): ReactNode {
     const id = `${uid}-${i}-${field.key}`;
-    const name = slot?.label ?? (ar ? field.labelAr : field.label);
+    const name = slot?.label ?? (textIn({ en: field.label, ar: field.labelAr }, locale));
     const hidden = slot?.labelHidden ?? false;
 
     if (field.kind === "product") {
@@ -205,7 +205,7 @@ export function ItemListField({
         <VideoField
           key={field.key}
           label={name}
-          hint={ar ? field.hintAr : field.hint}
+          hint={textIn({ en: field.hint, ar: field.hintAr }, locale)}
           value={str(item[field.key])}
           bytes={typeof size === "number" && Number.isFinite(size) ? size : null}
           posterMissing={!filled(item[field.posterKey])}
@@ -220,7 +220,7 @@ export function ItemListField({
         <NumberField
           key={field.key}
           label={name}
-          hint={ar ? field.hintAr : field.hint}
+          hint={textIn({ en: field.hint, ar: field.hintAr }, locale)}
           min={field.min}
           max={field.max}
           step={field.step}
@@ -237,14 +237,14 @@ export function ItemListField({
     if (field.kind === "choice") {
       const stored = str(item[field.key]);
       const known = field.options.some((option) => option.value === stored);
-      const options = field.options.map((option) => ({ value: option.value, label: ar ? option.labelAr : option.label }));
+      const options = field.options.map((option) => ({ value: option.value, label: textIn({ en: option.label, ar: option.labelAr }, locale) }));
       // "" is the choice that stores nothing; it is never written, the key is dropped instead.
-      if (field.unset) options.unshift({ value: "", label: ar ? field.unset.labelAr : field.unset.label });
+      if (field.unset) options.unshift({ value: "", label: textIn({ en: field.unset.label, ar: field.unset.labelAr }, locale) });
       return (
         <ChoiceField
           key={field.key}
           label={name}
-          hint={ar ? field.hintAr : field.hint}
+          hint={textIn({ en: field.hint, ar: field.hintAr }, locale)}
           value={known ? stored : field.unset ? "" : (field.fallback ?? field.options[0]?.value ?? "")}
           options={options}
           onChange={(v) => patch(i, field.key, v === "" ? undefined : v)}
@@ -260,7 +260,7 @@ export function ItemListField({
             <option value="">—</option>
             {field.options.map((option) => (
               <option key={option.value} value={option.value}>
-                {ar ? option.labelAr : option.label}
+                {textIn({ en: option.label, ar: option.labelAr }, locale)}
               </option>
             ))}
           </Select>
@@ -445,7 +445,7 @@ export function ItemListField({
                       english ? (
                         <BilingualField
                           key={field.key}
-                          label={ar ? field.labelAr : field.label}
+                          label={textIn({ en: field.label, ar: field.labelAr }, locale)}
                           images={field.kind === "image"}
                           filled={{ ar: filled(item[field.key]), en: filled(item[english.key]) }}
                         >

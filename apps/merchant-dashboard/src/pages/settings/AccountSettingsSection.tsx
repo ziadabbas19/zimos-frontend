@@ -6,7 +6,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { Field, TextField } from "@/components/Field";
 import { Select } from "@/components/Select";
@@ -82,7 +82,7 @@ export function AccountSettingsSection() {
   const zones = useMemo(() => timeZones(form?.timezone ?? "Africa/Cairo"), [form?.timezone]);
   const countryName = (code: string) => {
     try {
-      return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+      return new Intl.DisplayNames([locale === "ar" ? "ar" : getIntlLocale()], { type: "region" }).of(code) ?? code;
     } catch {
       return code;
     }

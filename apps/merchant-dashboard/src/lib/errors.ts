@@ -1,5 +1,5 @@
 import { ApiError } from "@store-builder/api-client";
-import { getLocale } from "@/i18n/LocaleContext";
+import { readsDictionary, inLanguage, getLocale } from "@/i18n/LocaleContext";
 import { errorMessageIn } from "@/lib/errorMessages";
 
 export { ApiError };
@@ -9,9 +9,9 @@ interface FieldDetail {
   message: string;
 }
 
-/** A human message for any thrown value: the server's own words in English, the sentence for its code in Arabic. */
+/** A human message for any thrown value: the server's own words in English, the sentence for its code in every other language. */
 export function getErrorMessage(err: unknown, fallback = "Something went wrong. Please try again."): string {
-  if (getLocale() === "ar") return errorMessageIn("ar", err);
+  if (getLocale() === "ar" || readsDictionary()) return errorMessageIn(getLocale(), err);
   if (err instanceof ApiError) {
     if (err.status === 403) {
       return err.message || "You don't have permission to do that.";
@@ -37,7 +37,7 @@ export function getFieldErrors(err: unknown): Record<string, string> {
   if (!(err instanceof ApiError)) return {};
 
   if (err.code === "DUPLICATE_RESOURCE") {
-    return { sku: "That SKU is already used by another variant." };
+    return { sku: inLanguage("That SKU is already used by another variant.") };
   }
 
   const body = err.details as { error?: { details?: unknown } } | undefined;

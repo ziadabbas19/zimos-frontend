@@ -7,7 +7,7 @@ import { useAsync } from "@/lib/useAsync";
 import { getFieldErrors } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { majorToMinor, minorToMajorInput } from "@/lib/format";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { Field } from "@/components/Field";
 import { HelpMark } from "@/components/HelpMark";
@@ -231,7 +231,7 @@ function SettingsForm({
           {governorates.map((g) => (
             <MoneyInput
               key={g.code}
-              label={g[locale]}
+              label={textIn(g, locale)}
               value={rates[g.code] ?? ""}
               onChange={(value) => setRates((prev) => ({ ...prev, [g.code]: value }))}
               error={fieldErrors[`governorateRates.${g.code}`]}
@@ -261,7 +261,7 @@ function SettingsForm({
                     setServed((prev) => (e.target.checked ? [...prev, g.code] : prev.filter((code) => code !== g.code)))
                   }
                 />
-                {g[locale]}
+                {textIn(g, locale)}
               </label>
             ))}
           </div>

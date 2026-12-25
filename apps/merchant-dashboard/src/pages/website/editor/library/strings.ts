@@ -1,4 +1,4 @@
-import { intlLocaleOf } from "@/i18n/LocaleContext";
+import { textIn, intlLocaleOf } from "@/i18n/LocaleContext";
 import type { PluralForms } from "@/lib/plural";
 import type { EditorLocale } from "../editorLocale";
 import { numberFormat } from "@/lib/numbers";
@@ -280,5 +280,5 @@ const AR: LeftUi = {
 };
 
 export function leftUi(locale: EditorLocale): LeftUi {
-  return locale === "ar" ? AR : EN;
+  return textIn({ en: EN, ar: AR }, locale);
 }

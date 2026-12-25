@@ -1,5 +1,5 @@
 import { ToneSlider as SharedToneSlider } from "@store-builder/ui/appearance";
-import { useLocale } from "@/i18n/LocaleContext";
+import { inLanguage, useLocale } from "@/i18n/LocaleContext";
 
 interface ToneSliderProps {
   /** 0 (midnight blue) … 100 (slate). */
@@ -13,5 +13,5 @@ interface ToneSliderProps {
  */
 export function ToneSlider(props: ToneSliderProps) {
   const { locale } = useLocale();
-  return <SharedToneSlider locale={locale} {...props} />;
+  return <SharedToneSlider locale={locale} translate={inLanguage} {...props} />;
 }

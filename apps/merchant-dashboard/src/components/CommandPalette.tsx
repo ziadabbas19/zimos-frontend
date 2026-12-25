@@ -9,7 +9,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { formatMoney } from "@/lib/format";
 import { findNavItem } from "@/lib/navigation";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import {
   SEARCH_INDEX,
   entryForLocation,
@@ -97,7 +97,7 @@ const MAX_PLACES = 30;
 export function CommandPalette() {
   const t = useT(STRINGS);
   const ui = useT(SEARCH_UI_STRINGS);
-  const { locale } = useLocale();
+  const { language, locale } = useLocale();
   const navigate = useNavigate();
   const location = useLocation();
   const leave = useGuardedLeave();
@@ -185,8 +185,8 @@ export function CommandPalette() {
         id: entry.id,
         group,
         icon: entry.icon,
-        title: entry.title[locale],
-        detail: entry.trail.length > 0 ? entry.trail.map((place) => place[locale]).join(" › ") : undefined,
+        title: textIn(entry.title, locale),
+        detail: entry.trail.length > 0 ? entry.trail.map((place) => textIn(place, locale)).join(" › ") : undefined,
         badge: held ? ui.notInPlan : undefined,
         pick: plans ? { kind: "go", to: PLANS } : { kind: "go", to: entry.to, anchor: entry.anchor },
       };
@@ -221,7 +221,7 @@ export function CommandPalette() {
     // Places, closest first, each under its heading; a heading comes where its closest place is.
     const byHeading = new Map<string, Row[]>();
     for (const { entry } of searchEntries(term, shown).slice(0, MAX_PLACES)) {
-      const heading = entry.heading[locale];
+      const heading = textIn(entry.heading, locale);
       const list = byHeading.get(heading) ?? [];
       list.push(placeRow(entry, heading));
       byHeading.set(heading, list);
@@ -271,7 +271,7 @@ export function CommandPalette() {
     ];
 
     return [...places, ...records.map((row) => ({ ...row, record: true }))];
-  }, [term, results, t, ui, locale, shown, recent, here, locked, role, permissions]);
+  }, [term, results, t, ui, locale, language, shown, recent, here, locked, role, permissions]);
 
   useEffect(() => {
     setActive(0);

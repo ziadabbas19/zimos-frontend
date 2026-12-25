@@ -1,4 +1,4 @@
-import type { Locale } from "@/i18n/LocaleContext";
+import { textIn, type Locale } from "@/i18n/LocaleContext";
 
 /** The six system roles by key (core/security/permissions.js); a custom role keeps its own name. */
 const ROLE_LABELS = {
@@ -22,5 +22,5 @@ const ROLE_LABELS = {
 
 /** A role's name in the dashboard's language. */
 export function roleName(role: { key?: string | null; name: string }, locale: Locale): string {
-  return (ROLE_LABELS[locale] as Record<string, string>)[role.key ?? ""] ?? role.name;
+  return (textIn(ROLE_LABELS, locale) as Record<string, string>)[role.key ?? ""] ?? role.name;
 }

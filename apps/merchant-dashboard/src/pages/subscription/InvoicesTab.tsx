@@ -8,7 +8,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { Modal } from "@/components/Modal";
 import { formatDate, formatMinorMoney } from "@/lib/format";
-import { useLocale, useT, fmt } from "@/i18n/LocaleContext";
+import { useLocale, useT, fmt, textIn } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { useToast } from "@/components/Toast";
 import { PaymentReturn } from "./billingParts";
@@ -228,7 +228,7 @@ function ProofList({ proofs, p }: { proofs: BillingPaymentProof[]; p: PayText })
             <div className="min-w-0">
               <p className="text-sm text-ink">
                 {fmt(p.proofLine, {
-                  method: proof.method.label ? proof.method.label[locale] || proof.method.label.en : proof.method.code,
+                  method: proof.method.label ? textIn(proof.method.label, locale) || proof.method.label.en : proof.method.code,
                   amount: formatMinorMoney(proof.amount, proof.currency),
                   date: formatDate(proof.createdAt),
                 })}

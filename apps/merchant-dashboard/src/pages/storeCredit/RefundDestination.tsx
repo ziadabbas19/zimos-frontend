@@ -14,7 +14,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { formatMoney } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
-import { fmt, getLocale, useT } from "@/i18n/LocaleContext";
+import { textIn, fmt, getLocale, useT, say } from "@/i18n/LocaleContext";
 import { GIFT_CARDS_ENABLED, LOYALTY_ENABLED, STORE_CREDIT_ENABLED } from "@/lib/features";
 import { LOYALTY_STRINGS } from "@/pages/loyalty/loyaltyStrings";
 import { STORE_CREDIT_STRINGS } from "./storeCreditStrings";
@@ -90,10 +90,10 @@ const SYSTEM_REASONS: Record<string, { en: string; ar: string }> = {
  * language, the merchant's own words stay as typed.
  */
 export function refundReasonText(reason: string): string {
-  const ar = getLocale() === "ar";
-  if (reason.startsWith(CREDIT_REASON_PREFIX)) return `${ar ? "رصيد في المتجر" : "Store credit"}: ${reason.slice(CREDIT_REASON_PREFIX.length)}`;
+  const locale = getLocale();
+  if (reason.startsWith(CREDIT_REASON_PREFIX)) return `${say(locale, { en: "Store credit", ar: "رصيد في المتجر" })}: ${reason.slice(CREDIT_REASON_PREFIX.length)}`;
   const known = SYSTEM_REASONS[reason];
-  return known ? (ar ? known.ar : known.en) : reason;
+  return known ? textIn(known, locale) : reason;
 }
 
 /** What is left to give back on one payment: its amount less the refunds already drawn on it. */

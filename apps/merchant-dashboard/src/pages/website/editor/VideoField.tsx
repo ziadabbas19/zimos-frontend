@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useState } from "react";
 import { IconButton } from "@/components/IconButton";
 import { Button, Label } from "@store-builder/ui";
@@ -80,7 +81,7 @@ export function VideoField({
   onChange: (next: { url: string; bytes: number | null } | null) => void;
 }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   const [picking, setPicking] = useState(false);
   const src = value ? (imageSrc(value) ?? value) : "";
 

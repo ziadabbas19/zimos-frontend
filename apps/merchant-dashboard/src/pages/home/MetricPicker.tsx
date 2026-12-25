@@ -3,7 +3,7 @@ import { cn } from "@store-builder/ui";
 import type { InsightsMetricKey } from "@store-builder/api-client";
 import { IconCheck, IconSearch } from "@/components/icons";
 import { Popover } from "@/components/Popover";
-import { useCommon, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { inLanguage, useCommon, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { HOME_METRICS, type HomeNumbers } from "./homeMetrics";
 
 const STRINGS = {
@@ -41,7 +41,7 @@ export function MetricPicker({
 
   const wanted = query.trim().toLowerCase();
   // Either language finds it: a merchant may know the number by its English name.
-  const found = HOME_METRICS.filter(({ title }) => !wanted || title.ar.includes(wanted) || title.en.toLowerCase().includes(wanted));
+  const found = HOME_METRICS.filter(({ title }) => !wanted || title.ar.includes(wanted) || title.en.toLowerCase().includes(wanted) || inLanguage(title.en).toLowerCase().includes(wanted));
 
   return (
     <Popover open={open} onClose={onClose} anchorRef={anchorRef} closeLabel={common.close} className="w-[min(34rem,calc(100vw_-_1rem))]">
@@ -78,7 +78,7 @@ export function MetricPicker({
                       )}
                     >
                       <Glyph aria-hidden className={cn("size-5 shrink-0", here ? "text-primary" : "text-ink-soft")} strokeWidth={1.75} />
-                      <span className="min-w-0 flex-1">{title[locale]}</span>
+                      <span className="min-w-0 flex-1">{textIn(title, locale)}</span>
                       {/* Ticked: it is on Home. The filled tick is this card's own number. */}
                       {shown && (
                         <span

@@ -1,3 +1,4 @@
+import { inLanguage, textIn } from "@/i18n/LocaleContext";
 import { EXTRA_AR } from "./builderExtraBlocks";
 import { createContext, useContext } from "react";
 import type { PageElementType } from "@store-builder/api-client";
@@ -12,7 +13,8 @@ import { XS_CONTENT_AR, XS_FIELD_AR, XS_HINT_AR, XS_LABEL_AR, XS_OPTION_AR, XS_P
  *
  * English strings stay where they are (ELEMENT_SPECS, BLOCK_PRESETS, the
  * components); this module only holds the Arabic side and falls back to the
- * English value for anything it doesn't know.
+ * English value for anything it doesn't know. That English goes through the
+ * dictionary of the language the dashboard is read in (LocaleContext).
  */
 
 export type EditorLocale = "en" | "ar";
@@ -606,7 +608,7 @@ Object.assign(SECTION_SETTING_LABEL_AR, EXTRA_AR.sectionLabels);
 Object.assign(SECTION_SETTING_OPTION_AR, EXTRA_AR.sectionOptions);
 
 export function elementLabel(type: PageElementType, fallback: string, locale: EditorLocale): string {
-  return locale === "ar" ? (ELEMENT_LABEL_AR[type] ?? fallback) : fallback;
+  return locale === "ar" ? (ELEMENT_LABEL_AR[type] ?? fallback) : inLanguage(fallback);
 }
 
 /**
@@ -615,7 +617,8 @@ export function elementLabel(type: PageElementType, fallback: string, locale: Ed
  * Zimos's own blocks in the library, where elementLabel keeps it.
  */
 export function elementName(type: PageElementType, fallback: string, locale: EditorLocale): string {
-  return elementLabel(type, fallback, locale).replace(/\s*\((?:template look|شكل قالب)\)$/u, "");
+  const name = elementLabel(type, fallback, locale);
+  return /\((?:template look|شكل قالب)\)$/u.test(locale === "ar" ? name : fallback) ? name.replace(/\s*[(（][^()（）]*[)）]$/u, "") : name;
 }
 
 export function fieldLabel(
@@ -624,7 +627,7 @@ export function fieldLabel(
   fallback: string,
   locale: EditorLocale
 ): string {
-  if (locale !== "ar") return fallback;
+  if (locale !== "ar") return inLanguage(fallback);
   return FIELD_LABEL_AR[`${type}.${key}`] ?? FIELD_LABEL_AR[key] ?? fallback;
 }
 
@@ -634,12 +637,12 @@ export function fieldHint(
   fallback: string | undefined,
   locale: EditorLocale
 ): string | undefined {
-  if (locale !== "ar" || fallback === undefined) return fallback;
+  if (locale !== "ar" || fallback === undefined) return inLanguage(fallback);
   return FIELD_HINT_AR[`${type}.${key}`] ?? fallback;
 }
 
 export function optionLabel(key: string, value: string, fallback: string, locale: EditorLocale): string {
-  return locale === "ar" ? (OPTION_LABEL_AR[`${key}.${value}`] ?? fallback) : fallback;
+  return locale === "ar" ? (OPTION_LABEL_AR[`${key}.${value}`] ?? fallback) : inLanguage(fallback);
 }
 
 export function presetText(
@@ -647,11 +650,11 @@ export function presetText(
   fallback: { label: string; description: string },
   locale: EditorLocale
 ): { label: string; description: string } {
-  return locale === "ar" ? (PRESET_AR[key] ?? fallback) : fallback;
+  return locale === "ar" ? (PRESET_AR[key] ?? fallback) : inLanguage(fallback);
 }
 
 export function sectionSettingLabel(key: string, fallback: string, locale: EditorLocale): string {
-  return locale === "ar" ? (SECTION_SETTING_LABEL_AR[key] ?? fallback) : fallback;
+  return locale === "ar" ? (SECTION_SETTING_LABEL_AR[key] ?? fallback) : inLanguage(fallback);
 }
 
 export function sectionSettingOption(
@@ -660,11 +663,11 @@ export function sectionSettingOption(
   fallback: string,
   locale: EditorLocale
 ): string {
-  return locale === "ar" ? (SECTION_SETTING_OPTION_AR[`${key}.${value}`] ?? fallback) : fallback;
+  return locale === "ar" ? (SECTION_SETTING_OPTION_AR[`${key}.${value}`] ?? fallback) : inLanguage(fallback);
 }
 
 export function groupLabel(group: string, locale: EditorLocale): string {
-  return (locale === "ar" ? GROUP_AR[group] : GROUP_EN[group]) ?? group;
+  return (locale === "ar" ? GROUP_AR[group] : inLanguage(GROUP_EN[group])) ?? group;
 }
 
 const UI_EN = {
@@ -1275,5 +1278,5 @@ const UI_AR: EditorUi = {
 };
 
 export function editorUi(locale: EditorLocale): EditorUi {
-  return locale === "ar" ? UI_AR : UI_EN;
+  return textIn({ en: UI_EN, ar: UI_AR }, locale);
 }

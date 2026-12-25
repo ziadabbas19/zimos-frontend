@@ -12,7 +12,7 @@ import {
 } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { Section } from "@/components/Section";
 import { Field, TextField } from "@/components/Field";
@@ -184,7 +184,7 @@ export function CheckoutFormTab() {
   }
 
   const nameOf = (f: CheckoutFormField) =>
-    f.label[locale] || f.label.ar || f.label.en || (f.custom ? t.customField : t[f.key as keyof typeof t]);
+    textIn(f.label, locale) || f.label.ar || f.label.en || (f.custom ? t.customField : t[f.key as keyof typeof t]);
   const unlabelledCustom = draft.fields.some((f) => f.custom && !f.label.ar && !f.label.en);
 
   return (

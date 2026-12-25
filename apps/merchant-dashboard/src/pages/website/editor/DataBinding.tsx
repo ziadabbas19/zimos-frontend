@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import type { PageElement, PageElementType } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -131,7 +132,7 @@ export function BindingFields({
   onChange: (bindings: Record<string, string> | undefined) => void;
 }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale] as Record<string, string>;
+  const t = textIn(STRINGS, locale) as Record<string, string>;
   const slots = BINDABLE[element.type];
   if (!slots) return null;
 
@@ -172,7 +173,7 @@ export function BindingFields({
 
 export function PageProductField({ value, onChange }: { value: string; onChange: (productId: string) => void }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   const workspaceId = useWorkspaceId();
   // A role without catalogue access still edits the page; it just sees no list.
   const products = useAsync(

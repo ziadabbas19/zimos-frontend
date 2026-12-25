@@ -1,3 +1,4 @@
+import { inLanguage, textIn } from "@/i18n/LocaleContext";
 import type { EditorLocale } from "../editorLocale";
 import { numberFormat } from "@/lib/numbers";
 
@@ -74,7 +75,7 @@ export function countWord(noun: CountNoun, n: number, locale: EditorLocale): str
     return text.replace("{n}", shown);
   }
   const forms = NOUNS_EN[noun];
-  return (n <= 0 ? forms.zero : n === 1 ? forms.one : forms.other).replace("{n}", shown);
+  return inLanguage(n <= 0 ? forms.zero : n === 1 ? forms.one : forms.other).replace("{n}", shown);
 }
 
 const UI_EN = {
@@ -326,5 +327,5 @@ const UI_AR: InspectorUi = {
 };
 
 export function inspectorUi(locale: EditorLocale): InspectorUi {
-  return locale === "ar" ? UI_AR : UI_EN;
+  return textIn({ en: UI_EN, ar: UI_AR }, locale);
 }

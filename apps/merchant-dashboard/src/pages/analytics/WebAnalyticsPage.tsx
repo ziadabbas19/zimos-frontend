@@ -17,7 +17,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatCount, formatAxisDate, deltaBasisPoints } from "@/lib/analytics";
 import { formatPercentValue } from "@/lib/format";
 import { MORE_WEB_RANGES, WEB_RANGES, countryName, defaultUnit, filtersFromSearch, flagOf, formatDuration, unitOfWindow, webDaysWindow, webRangeWindow, type WebRange } from "@/lib/webAnalytics";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { useRowName } from "./board/boardWords";
 import { MetricsPanel, type MetricTab } from "./web/MetricsPanel";
 import { dateFormat } from "@/lib/dates";
@@ -267,7 +267,7 @@ export function WebAnalyticsPage() {
       {countryName(x, intlLocale)}
     </span>
   );
-  const eventName = (x: string) => (EVENT_NAMES[locale] as Record<string, string>)[x] ?? x;
+  const eventName = (x: string) => (textIn(EVENT_NAMES, locale) as Record<string, string>)[x] ?? x;
   const referrer = (x: string) => (x === "" || x === "direct" ? t.direct : x);
 
   const bucketLabel = (iso: string) => {

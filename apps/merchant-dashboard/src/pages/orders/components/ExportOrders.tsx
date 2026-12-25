@@ -6,7 +6,7 @@ import { IconDownload } from "@/components/icons";
 import { IconButton } from "@/components/IconButton";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { textIn, fmt, useLocale, useT, say, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { formatNumber } from "@/lib/numbers";
@@ -222,7 +222,7 @@ export function ExportOrdersDialog({ filters, onClose }: { filters: ExportOrders
           <p className="text-xs text-ink-soft">{t.masked}</p>
 
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-ink">{locale === "ar" ? "صيغة الملف" : "File format"}</legend>
+            <legend className="mb-2 text-sm font-medium text-ink">{say(locale, { en: "File format", ar: "صيغة الملف" })}</legend>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
               {(["csv", "xlsx"] as const).map((kind) => (
                 <label key={kind} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
@@ -262,7 +262,7 @@ export function ExportOrdersDialog({ filters, onClose }: { filters: ExportOrders
                 {visible.map((column) => (
                   <label key={column.key} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
                     <input type="checkbox" checked={selected.includes(column.key)} onChange={() => toggle(column.key)} />
-                    <span>{locale === "ar" ? column.label.ar : column.label.en}</span>
+                    <span>{textIn(column.label, locale)}</span>
                     {column.perItem && <span className="text-xs text-ink-soft">· {t.perItemGroup}</span>}
                   </label>
                 ))}

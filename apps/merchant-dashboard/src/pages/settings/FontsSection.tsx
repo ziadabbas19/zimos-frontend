@@ -9,7 +9,7 @@ import { useFontCatalog } from "@/lib/fontCatalog";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { inLanguage, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { FontPairField } from "@/components/fonts/FontPairField";
 
@@ -28,6 +28,14 @@ import { FontPairField } from "@/components/fonts/FontPairField";
 
 const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager", "editor"]);
 
+/** What the two fonts are shown on: each line is in its font's own language, whatever the page's. */
+const SAMPLE = {
+  arabicHeading: "تشكيلة جديدة",
+  latinHeading: "New collection",
+  arabicLine: "اطلب الآن والدفع عند الاستلام. شحن سريع لكل المحافظات خلال 2–4 أيام.",
+  latinLine: "Order now and pay on delivery. Fast shipping to every city in 2–4 days.",
+};
+
 const STRINGS = {
   en: {
     title: "Store fonts",
@@ -36,9 +44,6 @@ const STRINGS = {
     primaryEn: "English font",
     primaryHint: "Store default keeps your theme's own fonts.",
     sample: "How your store reads",
-    sampleHeading: "New collection — تشكيلة جديدة",
-    sampleAr: "اطلب الآن والدفع عند الاستلام. شحن سريع لكل المحافظات خلال 2–4 أيام.",
-    sampleEn: "Order now and pay on delivery. Fast shipping to every city in 2–4 days.",
     sampleDefault: "Store default",
     header: "Header",
     headerHint: "The store name, the menu and the announcement bar. Store default uses the fonts above.",
@@ -61,9 +66,6 @@ const STRINGS = {
     primaryEn: "الخط الإنجليزي",
     primaryHint: "الخط الافتراضي يُبقي خطوط الثيم كما هي.",
     sample: "شكل الكتابة في متجرك",
-    sampleHeading: "تشكيلة جديدة — New collection",
-    sampleAr: "اطلب الآن والدفع عند الاستلام. شحن سريع لكل المحافظات خلال 2–4 أيام.",
-    sampleEn: "Order now and pay on delivery. Fast shipping to every city in 2–4 days.",
     sampleDefault: "خط المتجر الافتراضي",
     header: "رأس الصفحة",
     headerHint: "اسم المتجر والقائمة وشريط الإعلان. الافتراضي يستخدم الخطين بالأعلى.",
@@ -159,6 +161,7 @@ export function FontsSection() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <FontPicker
+            translate={inLanguage}
             fonts={fonts}
             role="ar"
             value={draft.primary.ar}
@@ -169,6 +172,7 @@ export function FontsSection() {
             disabled={!editable || saving}
           />
           <FontPicker
+            translate={inLanguage}
             fonts={fonts}
             role="en"
             value={draft.primary.en}
@@ -187,13 +191,13 @@ export function FontsSection() {
           </figcaption>
           <div style={{ fontFamily: stack }} data-slot="font-sample">
             <p className="text-xl font-bold text-ink" dir="auto">
-              {t.sampleHeading}
+              {locale === "ar" ? `${SAMPLE.arabicHeading} — ${SAMPLE.latinHeading}` : `${SAMPLE.latinHeading} — ${SAMPLE.arabicHeading}`}
             </p>
             <p className="mt-2 text-base leading-7 text-ink" dir="rtl" lang="ar">
-              {t.sampleAr}
+              {SAMPLE.arabicLine}
             </p>
             <p className="mt-1 text-base leading-7 text-ink" dir="ltr" lang="en">
-              {t.sampleEn}
+              {SAMPLE.latinLine}
             </p>
           </div>
         </figure>

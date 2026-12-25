@@ -1,6 +1,6 @@
 import type { BoardMetric, ExploreBy } from "./boardMetrics";
 import type { ReportsBoardDimension } from "@store-builder/api-client";
-import { fmt, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
+import { getIntlLocale, fmt, useLocale, useT, textIn, type Locale, type Messages } from "@/i18n/LocaleContext";
 import { placeName } from "@/lib/format";
 import { providerName } from "@/lib/providers";
 import { governorateName } from "../visitors/visitorsStrings";
@@ -177,8 +177,8 @@ const TITLES = {
 
 /** An explorer report's name: «نسبة التسليم حسب شركة الشحن». */
 export function exploreTitle(locale: Locale, metric: BoardMetric, by: ExploreBy): string {
-  const words = BOARD_WORDS[locale];
-  return fmt(by === "time" ? TITLES[locale].time : TITLES[locale].by, { metric: words[metric], by: words[`by_${by}`] });
+  const words = textIn(BOARD_WORDS, locale);
+  return fmt(by === "time" ? textIn(TITLES, locale).time : textIn(TITLES, locale).by, { metric: words[metric], by: words[`by_${by}`] });
 }
 
 type Word = keyof (typeof BOARD_WORDS)["en"];
@@ -194,7 +194,7 @@ export function useRowName() {
     if (by === "governorate") return placeName(key);
     if (by === "location") {
       // A visit has a governorate's code, or the country's where that is all that is known.
-      if (/^[A-Z]{2}$/.test(key)) return new Intl.DisplayNames(locale, { type: "region" }).of(key) ?? key;
+      if (/^[A-Z]{2}$/.test(key)) return new Intl.DisplayNames(locale === "ar" ? "ar" : getIntlLocale(), { type: "region" }).of(key) ?? key;
       return governorateName(key, locale, key);
     }
     if (by === "landing" && key === "/") return t.home;

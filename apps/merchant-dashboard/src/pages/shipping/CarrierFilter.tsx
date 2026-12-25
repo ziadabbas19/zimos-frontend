@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { IconSearch } from "@/components/icons";
 import { Input } from "@store-builder/ui";
 import type { CarrierInfo } from "@store-builder/api-client";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { Select } from "@/components/Select";
 
 const STRINGS = {
@@ -25,7 +25,7 @@ const countriesOf = (carrier: CarrierInfo) => (carrier as CarrierInfo & { countr
 
 function countryName(code: string, locale: string): string {
   try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+    return new Intl.DisplayNames([locale === "ar" ? "ar" : getIntlLocale()], { type: "region" }).of(code) ?? code;
   } catch {
     return code;
   }

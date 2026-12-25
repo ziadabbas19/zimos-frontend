@@ -5,7 +5,7 @@ import { DataTable } from "@/components/DataTable";
 import { ViewLink } from "@/components/ViewLink";
 import { formatCount } from "@/lib/analytics";
 import { formatMinorMoney } from "@/lib/format";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { OrdersHeatmap, SplitBar, changePercent, formatRate } from "../reports/parts";
 import { changeOf, exploreLink, formatMetric, formatMetricAxis, isInverted, numberOf, seriesPoints, type BoardMetric } from "./boardMetrics";
 import { useMediumName } from "../mediumName";
@@ -149,7 +149,7 @@ export function BoardNumber({ def, sales, link }: Pick<BoardCardProps, "def" | "
   const line = number.spark ? seriesPoints(sales, number.spark) : null;
   return (
     <StatCard
-      label={def.title[locale]}
+      label={textIn(def.title, locale)}
       value={formatMetric(number.kpi, sales.kpis[number.kpi].value, sales.currency)}
       change={kpiChange(sales, number.kpi)}
       inverted={isInverted(number.kpi)}
@@ -220,7 +220,7 @@ export function BoardCardOf({ def, sales, board, currentLabel, previousLabel, li
   const rowName = useRowName();
   const mediumName = useMediumName();
   const { locale } = useLocale();
-  const title = def.title[locale];
+  const title = textIn(def.title, locale);
   const to = def.to && link(def.to);
   const money = (value: number | null) => formatMinorMoney(value ?? 0, sales.currency);
   const frame = (children: ReactNode) => (

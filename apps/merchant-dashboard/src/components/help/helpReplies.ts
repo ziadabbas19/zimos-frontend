@@ -1,5 +1,5 @@
 import type { AssistantAnswer } from "@store-builder/api-client";
-import type { Locale } from "@/i18n/LocaleContext";
+import { textIn, type Locale } from "@/i18n/LocaleContext";
 import { ANALYTICS_BOARD_ENABLED, BLOG_ENABLED, CUSTOM_DOMAINS_ENABLED, DELIVERY_ODDS_ENABLED, GIFT_CARDS_ENABLED, HTML_BLOCKS_ENABLED, LOYALTY_ENABLED, MCP_ENABLED, PAYMENT_DISPUTES_ENABLED, POS_ENABLED, STOCK_HISTORY_ENABLED } from "@/lib/features";
 import { foldText, type HelpTopicId } from "./helpTopics";
 
@@ -1046,14 +1046,14 @@ const near = (from: HelpReply, other: HelpReply) => -Math.abs(HELP_REPLIES.index
 /** An answer as the conversation shows the API's: its words, its guide's steps, and its page to open. */
 export function replyAnswer(reply: HelpReply, locale: Locale, openPage: string): AssistantAnswer {
   return {
-    text: `${FACE[reply.topic]} ${reply.answer[locale]}`,
+    text: `${FACE[reply.topic]} ${textIn(reply.answer, locale)}`,
     guide: reply.guide ?? null,
     links: reply.to && !reply.guide ? [{ label: openPage, to: reply.to }] : [],
     // Another two about the same subject, so the talk has somewhere to go.
     next: HELP_REPLIES.filter((other) => other.topic === reply.topic && other.id !== reply.id && reply.topic !== "chat")
       .sort((a, b) => near(reply, b) - near(reply, a))
       .slice(0, 2)
-      .map((other) => other.question[locale]),
+      .map((other) => textIn(other.question, locale)),
     support: reply.id === "human" || reply.id === "not-understood",
   };
 }
