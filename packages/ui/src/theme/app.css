@@ -222,6 +222,8 @@ html.dark {
   /* Used by ported pages (text-warning, text-on-primary); mapped onto the
      existing palette, no new colours. */
   --color-warning: var(--color-accent-dark);
+  /* Over the page while a dialog or a panel is open (tokens.css). */
+  --color-scrim: var(--scrim);
   --color-on-primary: var(--primary-foreground);
   /* Wells, skeletons and code blocks of the ported screens (bg-paper-sunken):
      the existing muted fill, no new colour. */

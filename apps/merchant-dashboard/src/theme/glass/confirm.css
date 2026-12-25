@@ -16,15 +16,15 @@
   /* How much of a tinted button is the tint; the rest lets the card through. */
   --cf-alpha: 90%;
   /* History chips: neutral, then the three tones, each mixed over a near-solid fill. */
-  --cf-chip: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --cf-chip: color-mix(in srgb, var(--wash) 8%, transparent);
   --cf-chip-good: color-mix(in srgb, var(--color-success) 16%, var(--lg-control-lit));
   --cf-chip-warn: color-mix(in srgb, var(--color-accent) 26%, var(--lg-control-lit));
   --cf-chip-danger: color-mix(in srgb, var(--color-danger) 15%, var(--lg-control-lit));
   /* The keycap on the brand fill: a darker bead, so its letter keeps 4.5:1. */
   --cf-key-on-brand: rgb(8 16 48 / 0.24);
   /* The track the progress fill runs in, and what lights up under the pointer. */
-  --cf-track: color-mix(in srgb, var(--color-ink) 9%, transparent);
-  --cf-press: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --cf-track: color-mix(in srgb, var(--wash) 9%, transparent);
+  --cf-press: color-mix(in srgb, var(--wash) 6%, transparent);
 
   &.dark {
     --cf-chip: rgb(255 255 255 / 0.1);

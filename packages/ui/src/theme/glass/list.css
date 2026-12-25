@@ -15,12 +15,12 @@
    5.0:1 or better for each tone, in both themes). */
 :root:not([data-glass="off"]) {
   /* The figure on a chip: neutral, then the three tones. */
-  --list-count: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --list-count: color-mix(in srgb, var(--wash) 8%, transparent);
   --list-count-attention: color-mix(in srgb, var(--color-accent) 26%, var(--lg-control-lit));
   --list-count-danger: color-mix(in srgb, var(--color-danger) 15%, var(--lg-control-lit));
   --list-count-success: color-mix(in srgb, var(--color-success) 16%, var(--lg-control-lit));
   /* Something on a pane under the pointer or the finger. */
-  --list-press: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --list-press: color-mix(in srgb, var(--wash) 7%, transparent);
   /* A selected row: the pane washed with the store's colour. */
   --list-selected: color-mix(in srgb, var(--color-primary) 10%, var(--lg-control-lit));
 
@@ -134,7 +134,7 @@
     color: var(--lg-ink-soft);
   }
   .zimos-bulk-clear:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 12%, transparent);
     color: var(--color-ink);
   }
   /* The quiet actions light up on the bar; one that destroys is written in the danger colour. */

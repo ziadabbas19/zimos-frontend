@@ -3,7 +3,7 @@ import { useId, type AriaAttributes, type ReactNode } from "react"
 export type ZLoaderSize = "sm" | "md" | "lg"
 
 export interface ZLoaderProps {
-  /** sm: inside a button or a line (16px, the icon it replaces); md: a section (32px); lg: the whole page, over a light dark veil. */
+  /** sm: inside a button or a line (16px, the icon it replaces); md: a section (32px); lg: the whole page, over a veil of the page's own ground: white in Light. */
   size?: ZLoaderSize
   /** The neon's colour, any CSS colour; the trail runs from a light tint of it to it. Default: the text colour for sm (it sits on buttons of any colour), the mark's own cyan-to-blue otherwise. */
   color?: string
@@ -79,7 +79,7 @@ const CSS = `
 .zimos-zl-base{opacity:.25}
 .zimos-zl-run{animation:zimos-zl-run ${CYCLE_S}s linear infinite}
 @keyframes zimos-zl-run{to{stroke-dashoffset:-${PERIOD}}}
-.zimos-zl-page{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgb(3 7 18 / .38)}
+.zimos-zl-page{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:color-mix(in srgb,var(--lg-bg-base,var(--page-ground,#fff)) 84%,transparent)}
 .zimos-zl-hold{display:inline-grid;place-items:center}
 .zimos-zl-hold>*{grid-area:1/1}
 .zimos-zl-hold-words{visibility:hidden}

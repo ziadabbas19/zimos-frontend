@@ -85,7 +85,7 @@ export function Modal({ open, onClose, title, description, children, footer, cla
 
   return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 py-12"
+      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-scrim p-4 py-12"
       onMouseDown={onClose}
     >
       <div

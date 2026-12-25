@@ -231,7 +231,7 @@
   /* A wash of ink under the pointer: a shade darker in light, a shade lighter in dark. */
   @media (hover: hover) {
     [data-slot="access-banner-link"]:hover {
-      background-color: color-mix(in srgb, var(--color-ink) 6%, var(--color-paper-raised));
+      background-color: color-mix(in srgb, var(--wash) 6%, var(--color-paper-raised));
     }
   }
 

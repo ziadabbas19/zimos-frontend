@@ -17,7 +17,7 @@
   --settings-row-press: color-mix(in srgb, var(--color-paper-raised) 84%, transparent);
   --settings-chip: var(--lg-rim-line), 0 0 0 1px var(--lg-edge), 0 1px 2px rgb(18 44 110 / 0.06);
   /* The bead at a row's end (a count, «جديد»). */
-  --settings-badge: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --settings-badge: color-mix(in srgb, var(--wash) 8%, transparent);
   /* The switch: the grey well when off, the glow under it when on, the thumb's shadow. */
   --settings-track-off: color-mix(in srgb, var(--color-line-strong) 60%, transparent);
   --settings-track-well: inset 0 1px 2px 0 rgb(18 44 110 / 0.16), inset 0 0 0 1px var(--lg-edge);
