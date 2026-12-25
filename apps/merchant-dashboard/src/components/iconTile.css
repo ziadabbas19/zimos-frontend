@@ -1,42 +1,18 @@
-/* The square an icon sits in beside a figure. The colour says what kind of
-   figure it is (IconTile.tsx has the list) and is on the icon alone: the
-   figure keeps the ink, and the words beside it say the same thing. */
+/* The square an icon sits in beside a figure, and an icon on its own. Quiet on
+   every screen: a colour on this dashboard says that something needs a look
+   (StatusBadge.tsx, NavBadge.tsx), and an icon only says what a thing is. */
 .icon-tile,
 .icon-tone {
-  --tile: var(--color-primary);
-  color: var(--tile);
+  color: var(--color-ink-soft);
 }
 .icon-tile {
-  background-color: color-mix(in srgb, var(--tile) 13%, var(--color-paper-raised));
-}
-:is(.icon-tile, .icon-tone)[data-tone="green"] {
-  --tile: #12854a;
-}
-:is(.icon-tile, .icon-tone)[data-tone="cyan"] {
-  --tile: #0780a8;
-}
-:is(.icon-tile, .icon-tone)[data-tone="violet"] {
-  --tile: #6a43e0;
-}
-:is(.icon-tile, .icon-tone)[data-tone="amber"] {
-  --tile: #b26a00;
-}
-:is(.icon-tile, .icon-tone)[data-tone="orange"] {
-  --tile: #c2560c;
-}
-:is(.icon-tile, .icon-tone)[data-tone="teal"] {
-  --tile: #0d7f72;
-}
-:is(.icon-tile, .icon-tone)[data-tone="red"] {
-  --tile: #cf2f38;
-}
-:is(.icon-tile, .icon-tone)[data-tone="pink"] {
-  --tile: #be2f7b;
-}
-/* On the dark cards each is lifted toward white, as the brand is (tokens.css). */
-.dark :is(.icon-tile, .icon-tone) {
-  color: color-mix(in srgb, var(--tile) 55%, white);
+  background-color: color-mix(in srgb, var(--color-ink) 5%, var(--color-paper-raised));
 }
 .dark .icon-tile {
-  background-color: color-mix(in srgb, var(--tile) 26%, var(--color-paper-raised));
+  background-color: color-mix(in srgb, var(--color-ink) 9%, var(--color-paper-raised));
+}
+/* The one that has something to say. */
+.icon-tile[data-alert] {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-dark);
 }

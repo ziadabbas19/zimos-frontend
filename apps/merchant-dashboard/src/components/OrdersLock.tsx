@@ -154,8 +154,9 @@ export function BalanceWidget({ className }: { className?: string }) {
       {canTopUp && (
         <span
           className={cn(
-            "ms-0.5 hidden h-7 items-center rounded-full px-2.5 font-semibold whitespace-nowrap text-white xl:inline-flex",
-            tone === "danger" ? "bg-danger" : "bg-primary"
+            "ms-0.5 hidden h-7 items-center rounded-full px-2.5 font-semibold whitespace-nowrap xl:inline-flex",
+            // Filled once the balance is running out; until then it is one more thing in the bar.
+            tone === "danger" ? "bg-danger text-white" : tone === "low" ? "bg-primary text-primary-foreground" : "bg-paper-sunken text-ink"
           )}
         >
           {t.topUp}

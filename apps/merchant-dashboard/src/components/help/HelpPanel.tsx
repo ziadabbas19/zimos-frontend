@@ -523,7 +523,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
           onClick={() => void submit(text)}
           className="flex cursor-pointer flex-col items-start gap-2.5 rounded-2xl bg-paper p-3.5 text-start text-sm font-medium text-ink ring-1 ring-line transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-60"
         >
-          <Icon className="size-5 text-primary" aria-hidden />
+          <Icon className="size-5 text-ink-soft" aria-hidden />
           {text}
         </button>
       ))}

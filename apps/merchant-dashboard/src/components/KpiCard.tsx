@@ -21,6 +21,8 @@ interface KpiCardProps {
   icon?: ReactNode;
   /** The icon's colour, by what the figure is about (IconTile). */
   tone?: TileTone;
+  /** The figure needs a look now (products that sold out): the one case where the icon is coloured. */
+  alert?: boolean;
   className?: string;
   /** The card as a skeleton of its own shape while the figure loads, so nothing moves when the number arrives. */
   loading?: boolean;
@@ -35,7 +37,7 @@ function Bone({ className }: { className?: string }) {
   return <span aria-hidden data-slot="kpi-bone" className={cn("block max-w-full animate-pulse rounded-full bg-paper-sunken motion-reduce:animate-none", className)} />;
 }
 
-export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, icon, tone, className, loading = false, goodWhen = "up" }: KpiCardProps) {
+export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, icon, tone, alert = false, className, loading = false, goodWhen = "up" }: KpiCardProps) {
   const t = useT(STRINGS);
   const delta = deltaBasisPoints ?? null;
   const body = (
@@ -43,7 +45,7 @@ export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, 
       <div className="flex items-start justify-between gap-2">
         <p className="text-[13px] leading-5 text-ink-soft">{label}</p>
         {icon && (
-          <IconTile tone={tone} className="-mb-4.5 max-sm:-mb-2.5 max-sm:size-7.5 max-sm:[&>svg]:size-4">
+          <IconTile tone={tone} alert={alert} className="-mb-4.5 max-sm:-mb-2.5 max-sm:size-7.5 max-sm:[&>svg]:size-4">
             {icon}
           </IconTile>
         )}

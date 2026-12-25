@@ -3,24 +3,8 @@ import { cn } from "@store-builder/ui";
 import { HelpMark } from "@/components/HelpMark";
 import type { IconComponent } from "@/components/icons";
 
-/** The colour of an icon tile, like System Settings. "blue" is the store's own colour. */
+/** What a section is about, written on its tile (`data-tone`). Every tile is drawn in the same quiet ink. */
 export type SettingsTone = "blue" | "green" | "orange" | "red" | "purple" | "gray" | "teal" | "pink";
-
-/*
- * The tile's solid colour. Fixed hues, not the theme tokens: the glyph on
- * them is always white, so they must not lift in the dark theme.
- * White on each is 3:1 or better (the weakest, orange, is 3.4:1).
- */
-const TONE_FILL: Record<SettingsTone, string> = {
-  blue: "bg-[var(--brand)]",
-  green: "bg-[#1f9d51]",
-  orange: "bg-[#e8620e]",
-  red: "bg-[#e5443f]",
-  purple: "bg-[#8b4ff0]",
-  gray: "bg-[#767d8a]",
-  teal: "bg-[#0e9597]",
-  pink: "bg-[#e6468e]",
-};
 
 interface SettingsIconTileProps {
   icon: IconComponent;
@@ -30,7 +14,7 @@ interface SettingsIconTileProps {
   className?: string;
 }
 
-/** The coloured square behind a section's icon. Decorative: the label beside it says what it is. */
+/** The quiet square behind a section's icon. Decorative: the label beside it says what it is. */
 export function SettingsIconTile({ icon: Icon, tone = "blue", size = "sm", className }: SettingsIconTileProps) {
   return (
     <span
@@ -38,9 +22,8 @@ export function SettingsIconTile({ icon: Icon, tone = "blue", size = "sm", class
       data-slot="settings-tile"
       data-tone={tone}
       className={cn(
-        "zimos-settings-tile flex shrink-0 items-center justify-center text-white",
+        "zimos-settings-tile flex shrink-0 items-center justify-center bg-paper-sunken text-ink-soft",
         size === "md" ? "size-9 rounded-[10px]" : "size-7 rounded-[8px]",
-        TONE_FILL[tone],
         className
       )}
     >
@@ -53,7 +36,7 @@ export interface SettingsPaneProps {
   title: string;
   description?: string;
   icon?: IconComponent;
-  /** The icon tile's colour. Default "blue" (the brand). */
+  /** What the section is about (SettingsTone). */
   tone?: SettingsTone;
   /** At the end of the header: a button, a link, a status chip. */
   actions?: ReactNode;

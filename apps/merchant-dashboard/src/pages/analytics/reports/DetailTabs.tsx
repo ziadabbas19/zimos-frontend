@@ -492,7 +492,7 @@ export function CustomersTab({ workspaceId, range, onError }: TabProps) {
                     label: t.returningCustomers,
                     value: data.window.returningSales,
                     display: money(data.window.returningSales),
-                    className: "bg-accent",
+                    className: "bg-primary/55",
                   },
                 ]}
               />
