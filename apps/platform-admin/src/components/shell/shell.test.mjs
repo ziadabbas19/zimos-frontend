@@ -35,8 +35,8 @@ function constant(source, name) {
 
 describe("the console's frame is the merchant dashboard's", () => {
   it("the three panes carry the dashboard's own classes", () => {
-    assert.match(adminLayout, /<div className="glass-app flex min-h-screen" data-focus=\{focus \? "on" : undefined\}>/);
-    assert.match(dashboardLayout, /<div className="glass-app flex min-h-screen" data-focus=\{focus \? "on" : undefined\}>/);
+    const frame = '<div className="glass-app zimos-frame flex min-h-screen md:gap-3.5 md:p-3.5" data-focus={focus ? "on" : undefined}>';
+    for (const source of [adminLayout, dashboardLayout]) assert.ok(source.includes(frame));
     for (const slot of ['data-slot="side-menu"', 'data-slot="toolbar"']) {
       assert.equal(classAfter(adminLayout, slot), classAfter(dashboardLayout, slot), slot);
     }
