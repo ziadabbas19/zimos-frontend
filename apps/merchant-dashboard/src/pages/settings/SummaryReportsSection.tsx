@@ -19,7 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useAsync } from "@/lib/useAsync";
 import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { getFieldErrors, isPermissionError } from "@/lib/errors";
+import { getFieldErrors, isFeatureOff, isPermissionError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
@@ -161,6 +161,7 @@ function SummaryReports({ readOnly }: { readOnly: boolean }) {
   const workspaceId = useWorkspaceId();
   const settings = useAsync(() => scheduledReportsGet(apiClient, workspaceId), [workspaceId]);
 
+  if (isFeatureOff(settings.error)) return null;
   return (
     <SettingsCard id="summary-reports" searchAnchor="summary-reports" title={t.title} description={t.description}>
       <DataState loading={settings.loading} error={settings.error} onRetry={() => void settings.refresh()}>

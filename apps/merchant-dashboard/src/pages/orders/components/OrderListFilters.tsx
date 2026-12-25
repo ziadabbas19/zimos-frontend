@@ -180,7 +180,8 @@ export const ORDER_FILTER_KEYS = [
   "utmCampaign",
 ] as const;
 export type OrderFilterKey = (typeof ORDER_FILTER_KEYS)[number];
-export const PAYMENT_METHODS = ["cod", "card", "wallet", "valu", "kiosk", "bank_transfer", "cash"] as const;
+/** Every method an order may hold (the backend's payments/methodNames ALL_METHODS): any other is refused by the list. */
+export const PAYMENT_METHODS = ["cod", "card", "wallet", "bank_transfer", "cash"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

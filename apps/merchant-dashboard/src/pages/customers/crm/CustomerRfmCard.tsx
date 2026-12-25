@@ -4,7 +4,7 @@ import { rfmCustomerGet } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
-import { isPermissionError } from "@/lib/errors";
+import { isFeatureOff, isPermissionError } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useCommon, useT } from "@/i18n/LocaleContext";
 import { CustomerCard, type CustomerCardFrame } from "../detail/CardFrame";
@@ -29,7 +29,7 @@ export function CustomerRfmCard({ customerId, frame }: { customerId: string; fra
   const errorMessage = useErrorMessage();
   const rfm = useAsync(() => rfmCustomerGet(apiClient, workspaceId, customerId), [workspaceId, customerId]);
 
-  if (rfm.error && !isPermissionError(rfm.error)) {
+  if (rfm.error && !isPermissionError(rfm.error) && !isFeatureOff(rfm.error)) {
     return (
       <CustomerCard frame={frame} title={t.cardTitle}>
         <div role="alert" className="flex flex-wrap items-center gap-3">
