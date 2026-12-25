@@ -10,6 +10,7 @@ import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
+import { isAssistantKey } from "@/lib/assistantKeys";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useAsync } from "@/lib/useAsync";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
@@ -63,8 +64,6 @@ const WHERE = [
   ["Claude", "Settings → Connectors → Add custom connector"],
   ["ChatGPT", "Settings → Apps → Advanced → Developer mode → Create app"],
 ] as const;
-
-export const isAssistantKey = (key: ApiKeyDto) => key.scopes.includes("mcp");
 
 /**
  * Settings → Developers: the assistants connected to the store and the address

@@ -9,11 +9,6 @@
   border-radius: var(--radius-card);
 }
 
-/* What waits for the merchant (pages/home/NeedsYou): the brand, from its night shade up. White on either end is over 4.5:1. */
-.needs-you {
-  background: linear-gradient(120deg, color-mix(in srgb, var(--brand) 40%, #0b2054), var(--brand));
-}
-
 .board-plot {
   --plot-line: var(--color-primary);
   --plot-previous: color-mix(in srgb, var(--color-ink-soft) 45%, var(--color-line-strong));

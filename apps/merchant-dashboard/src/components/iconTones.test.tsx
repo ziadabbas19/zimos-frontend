@@ -7,15 +7,14 @@ import { IconOrders } from "@/components/icons";
 import { Section } from "@/components/Section";
 import { SidebarNav } from "@/components/shell/SidebarNav";
 import { NAV_ITEMS } from "@/lib/navigation";
-import { PANEL_CATALOG } from "@/pages/home/panelCatalog";
 
 const SRC = join(__dirname, "..");
 const css = readFileSync(join(SRC, "components", "iconTile.css"), "utf8");
 const written = new Set(["blue", ...[...css.matchAll(/data-tone="(\w+)"/g)].map((match) => match[1])]);
 
 describe("the colours icons carry", () => {
-  it("has a colour written for every tone the menu and Home's panels use", () => {
-    for (const { tone } of [...NAV_ITEMS, ...PANEL_CATALOG]) if (tone) expect(written).toContain(tone);
+  it("has a colour written for every tone the menu uses", () => {
+    for (const { tone } of NAV_ITEMS) if (tone) expect(written).toContain(tone);
   });
 
   it("loads the colours with the menu, which is on pages that draw no tile", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import type {
   AnalyticsSummary,
   ConfirmationQueueCounts,
@@ -46,7 +46,7 @@ const METRIC_KEYS: InsightsMetricKey[] = [
   "deliveryRate",
 ];
 
-// The home page's KPIs (StoreOverview), from /analytics/overview.
+// The home page's numbers (HomeNumbers), from /analytics/overview.
 const overview = fake<InsightsOverview>({
   range: { from: "2026-09-14T00:00:00.000Z", to: "2026-09-21T00:00:00.000Z", timeZone: "UTC" },
   previousRange: { from: "2026-09-07T00:00:00.000Z", to: "2026-09-14T00:00:00.000Z" },
@@ -117,7 +117,7 @@ const order = fake<Order>({
 });
 
 describe("DashboardHomePage", () => {
-  it("shows the store overview with deltas, the queue's count and recent orders", async () => {
+  it("opens on four numbers with their change, and leaves the lists to Analytics", async () => {
     api.getAnalyticsSummary.mockResolvedValue(summary(250000));
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
     api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
@@ -130,31 +130,31 @@ describe("DashboardHomePage", () => {
     // element's styles and its ancestors') on every poll and DOM change, on the
     // thread the page renders on: waited on, it held back the render it waited
     // for and, with the full suite running, ran past findBy's one second.
-    await screen.findByText("Average order value");
-    // 250,000 against 200,000 the period before: +25%, on the chart the period opens with, and once.
-    const peak = document.querySelector<HTMLElement>("[data-slot=peak-card]")!;
-    expect(peak).toHaveTextContent(/Total sales.*25\.0%/);
-    expect(screen.queryByRole("link", { name: /^Total sales.*25\.0%/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Confirmation rate/ })).toHaveTextContent("75.0%");
-    expect(screen.getByText("Linen shirt")).toBeInTheDocument();
+    await screen.findAllByText("Average order value");
+    const numbers = screen.getByRole("region", { name: "Your store's numbers" });
+    expect(within(numbers).getAllByRole("button", { name: /change this number$/ })).toHaveLength(4);
+    // 250,000 against 200,000 the period before: +25%.
+    expect(within(numbers).getByRole("button", { name: /^Total sales.*25\.0%/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Date range: Last 30 days" })).toBeInTheDocument();
     expect(api.request).toHaveBeenCalledWith(expect.stringMatching(/^\/workspaces\/ws_1\/analytics\/overview\?.*compare=previous/));
 
-    // The chart is what the page opens with: the work, the shortcuts and the rest come after it.
-    const after = (el: Element) => Boolean(peak.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(after(screen.getByRole("link", { name: /Confirm orders/ }))).toBe(true);
-    expect(after(screen.getByText("Linen shirt"))).toBe(true);
+    // The store's name is its title for a screen reader; the picker stands in its place.
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("sr-only");
+    // Zimos's own word comes under the numbers.
+    const banner = screen.getByRole("region", { name: "Behind every order is someone who trusted you" });
+    expect(numbers.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    // Best products and the rest are Analytics' to show, and the work that waits is on the menu's badges.
+    expect(screen.queryByText("Linen shirt")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Waiting for you/i)).not.toBeInTheDocument();
 
     // A store that sells is past its first steps: what still stops it is StoreHealth's to say.
     expect(screen.queryByText("Get your store ready")).not.toBeInTheDocument();
 
-    const confirm = screen.getByRole("link", { name: /Confirm orders/ });
-    expect(confirm).toHaveAttribute("href", "/confirmation-queue");
-    expect(confirm).toHaveTextContent("5");
-
-    expect(await screen.findByText("ORD-1001")).toBeInTheDocument();
-    // The order roll-up the page used to walk is not needed any more.
-    expect(api.listOrders).toHaveBeenCalledTimes(1);
-    expect(api.listOrders.mock.calls[0][1]).toEqual({ limit: 6 });
+    // The menu opens the pages and the Orders page has the list: neither is on Home, nor read for it.
+    expect(screen.queryByText("Shortcuts")).not.toBeInTheDocument();
+    expect(screen.queryByText("Recent orders")).not.toBeInTheDocument();
+    expect(api.listOrders).not.toHaveBeenCalled();
 
     // The visits' report is Analytics' to show.
     expect(api.getWebAnalyticsStats).not.toHaveBeenCalled();
@@ -175,7 +175,6 @@ describe("DashboardHomePage", () => {
     expect(api.getFunnelAnalytics).not.toHaveBeenCalled();
     // Nor what the overview's parts would read.
     expect(api.request).not.toHaveBeenCalledWith(expect.stringMatching(/\/setup-guide$|\/funnels$|\/analytics\/overview\?/));
-    expect(api.listOrders).not.toHaveBeenCalledWith("ws_1", { limit: 6 });
   });
 
   it("asks for what the overview's parts read while the summary is still on its way", async () => {
@@ -187,7 +186,6 @@ describe("DashboardHomePage", () => {
     renderWithProviders(<DashboardHomePage />, { route: "/" });
 
     await vi.waitFor(() => {
-      expect(api.listOrders).toHaveBeenCalledWith("ws_1", { limit: 6 });
       expect(api.request).toHaveBeenCalledWith("/workspaces/ws_1/setup-guide");
       expect(api.request).toHaveBeenCalledWith("/workspaces/ws_1/funnels");
       expect(api.request).toHaveBeenCalledWith(expect.stringMatching(/^\/workspaces\/ws_1\/analytics\/overview\?.*compare=previous/));
@@ -211,8 +209,8 @@ describe("DashboardHomePage", () => {
     expect(screen.getAllByText("Set up")).toHaveLength(1);
     expect(screen.getByText("Set up").closest("a")).toHaveAttribute("href", "/website");
     expect(screen.getAllByText("Get your store ready")).toHaveLength(1);
-    // Sales open the page even here: the guide comes after the chart.
-    const chart = document.querySelector("[data-slot=peak-card]") ?? screen.getAllByText(/Total sales/)[0];
+    // Sales open the page even here: the guide comes after the numbers.
+    const chart = await screen.findByRole("region", { name: "Your store's numbers" });
     expect(chart.compareDocumentPosition(screen.getByText("Get your store ready")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

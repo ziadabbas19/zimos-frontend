@@ -1,26 +1,27 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button, Card, cn, ZLoader } from "@store-builder/ui";
-import { dashboardSetupGuide, funnelsList, insightsGetOverview, type Order } from "@store-builder/api-client";
+import { dashboardSetupGuide, funnelsList, insightsGetOverview } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { apiClient } from "@/lib/apiClient";
 import { fetchOrderStats } from "@/lib/orderStats";
 import { isPermissionError } from "@/lib/errors";
+import { HELP_CHAT_ENABLED } from "@/lib/features";
 import { formatMoney } from "@/lib/format";
 import { rangeWindows, type AnalyticsPair } from "@/lib/analytics";
 import { warm } from "@/lib/requestCache";
 import { fetchAnalyticsPair, takePrefetchedAnalyticsSummary } from "@/lib/analyticsPrefetch";
 import { canViewAnalytics } from "@/lib/analyticsAccess";
-import { HomePanels, useHomePanelIds } from "@/pages/home/HomePanels";
-import { NeedsYou } from "@/pages/home/NeedsYou";
-import { PANEL_ROWS } from "@/pages/home/PanelBody";
-import { HOME_RANGE, PeriodControls, StoreChart, useStorePeriod, windowOf } from "@/pages/home/StoreOverview";
+import { AssistantsCard, useAssistantsCard } from "@/pages/home/AssistantsCard";
+import { HomeNumbers } from "@/pages/home/HomeNumbers";
+import { HOME_RANGE, PeriodControls, useStorePeriod } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
 import { StoreHealth } from "@/pages/home/StoreHealth";
-import { QuickActions } from "@/pages/home/QuickActions";
+import { ZimosBanner } from "@/pages/home/ZimosBanner";
+import { HelpHome } from "@/components/help/HelpHome";
 import { LockedOrdersBanner } from "@/components/OrdersLock";
 import { PushPrompt } from "@/components/push/PushPrompt";
 import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
@@ -49,14 +50,16 @@ const STRINGS = {
 } satisfies Messages;
 
 /**
- * The store at a glance, sales first: with analytics.view the period's chart
- * opens the page (StoreChart), then what stops shoppers buying (StoreHealth),
- * the setup guide while the store has no order, what waits (NeedsYou,
- * SoldOutSellers), the tables this member chose (HomePanels) and the
- * shortcuts. The store's own look and editor are the menu's (Store editor). Every other number is Analytics' to show. Without it — a role that
- * can't read analytics, or a custom role the server refuses — the work comes
- * first and the order roll-up this page always showed after it. The confirmation
- * queue count comes from the queue itself in both cases.
+ * The store at a glance. With analytics.view the period picker heads the page,
+ * then the four numbers this member chose (HomeNumbers) and, beside their days,
+ * Claude or ChatGPT working on the store (AssistantsCard). Around them only what
+ * asks for something: what stops shoppers buying (StoreHealth), the setup
+ * guide while the store has no order, best sellers that ran out
+ * (SoldOutSellers). Under them the help assistant, open on the page (HelpHome),
+ * and Zimos's own word to the merchant (ZimosBanner). Every list and table is Analytics' to show, and the work
+ * that waits is on the menu's badges. Without it — a role that can't read
+ * analytics, or a custom role the server refuses — the order roll-up this page
+ * always showed, with the confirmation queue's own count.
  */
 export function DashboardHomePage() {
   const { currentWorkspace } = useWorkspace();
@@ -80,30 +83,25 @@ export function DashboardHomePage() {
   const withAnalytics = Boolean(analytics);
   const starting = analytics?.current.orders.placed === 0;
   const period = useStorePeriod(withAnalytics);
+  const assistants = useAssistantsCard();
 
-  // Awaiting = not finished yet: waiting for a call, or someone on it.
+  // Both only once analytics are known to be unavailable. Awaiting = not finished yet: waiting for a call, or someone on it.
+  const rollUp = !summary.loading && !withAnalytics;
   const queue = useAsync(
     () =>
-      apiClient
-        .getConfirmationQueueCounts(workspaceId)
-        .then((counts) => counts.pending + counts.inProgress)
-        .catch(() => null),
-    [workspaceId]
+      rollUp
+        ? apiClient
+            .getConfirmationQueueCounts(workspaceId)
+            .then((counts) => counts.pending + counts.inProgress)
+            .catch(() => null)
+        : Promise.resolve(null),
+    [workspaceId, rollUp]
   );
 
-  // Only once analytics are known to be unavailable: this walks the order list.
+  // This walks the order list.
   const legacy = useAsync(
-    () => (summary.loading || withAnalytics ? Promise.resolve(null) : fetchOrderStats(workspaceId)),
-    [workspaceId, summary.loading, withAnalytics]
-  );
-
-  // With the summary, not after it: the tables only show once the summary is
-  // here. Not at all for a member who took the recent orders off the page.
-  const { ids: panelIds } = useHomePanelIds();
-  const withRecent = analyticsAllowed && panelIds.includes("recent_orders");
-  const recent = useAsync<Order[] | null>(
-    () => (withRecent ? apiClient.listOrders(workspaceId, { limit: PANEL_ROWS }).then((page) => page.orders, () => null) : Promise.resolve(null)),
-    [workspaceId, withRecent]
+    () => (rollUp ? fetchOrderStats(workspaceId) : Promise.resolve(null)),
+    [workspaceId, rollUp]
   );
 
   // What the overview's parts (SetupGuideCard, useStorePeriod on its first
@@ -150,25 +148,16 @@ export function DashboardHomePage() {
     <div className="min-w-0 max-w-6xl">
       {/* Device notifications in one press (VITE_PUSH_ENABLED); here only, never on other pages. */}
       <PushPrompt className="mb-6" />
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold text-ink">{currentWorkspace?.name ?? t.home}</h1>
-          {/* Its line is held while the period is on its way, so nothing under it moves. */}
-          {analytics && <p className="mt-0.5 min-h-5 text-[13px] leading-5 text-ink-soft">{windowOf(period)}</p>}
-        </div>
-        {analytics && <PeriodControls period={period} />}
-      </div>
-      {/* Sales first: the period's chart opens the page, whatever else waits under it. */}
-      {analyticsAllowed && (status || analytics) && <div className="mt-6">{status ?? <StoreChart period={period} />}</div>}
-      {analytics && <StoreHealth className="mt-3" />}
+      <h1 className="sr-only">{currentWorkspace?.name ?? t.home}</h1>
+      {/* Its line is held while the summary is on its way, so nothing under it moves. */}
+      {analyticsAllowed && (status || analytics) && <div className="min-h-11">{analytics && <PeriodControls period={period} />}</div>}
+      {analytics && <StoreHealth className="mt-4" />}
+      {analyticsAllowed && (status || analytics) && <div className="mt-4">{status ?? <HomeNumbers period={period} aside={assistants ? <AssistantsCard /> : undefined} />}</div>}
       {/* A store with no orders yet still has its steps, under the numbers they will move. */}
       {starting && <SetupGuideCard className="mt-4" />}
-      <NeedsYou className="mt-4" />
-      {analytics && !starting && <SoldOutSellers className="mt-3" />}
+      {analytics && !starting && <SoldOutSellers className="mt-4" />}
       {/* Orders whose customer details are hidden until the store renews or tops up. */}
       <LockedOrdersBanner className="mt-6" />
-      {analytics && <HomePanels period={period} recent={recent.loading ? undefined : recent.data} className="mt-10" />}
-      <QuickActions awaiting={queue.data ?? null} />
 
       {!analytics && (
         <div className="mt-6">
@@ -193,6 +182,10 @@ export function DashboardHomePage() {
           ) : null}
         </div>
       )}
+
+      {/* The assistant, with every topic's questions laid out (off unless VITE_HELP_CHAT_ENABLED). */}
+      {HELP_CHAT_ENABLED && <HelpHome className="mt-4" />}
+      <ZimosBanner starting={starting} className="mt-4" />
     </div>
   );
 }
