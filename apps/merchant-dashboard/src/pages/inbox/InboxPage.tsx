@@ -721,7 +721,7 @@ function Thread({
       <Composer conversation={conversation} onSent={afterSend} />
 
       {panelOpen && (
-        <div className="fixed inset-0 z-50 bg-primary-dark/40 xl:hidden dark:bg-black/60" onMouseDown={() => setPanelOpen(false)}>
+        <div className="fixed inset-0 z-50 bg-scrim xl:hidden" onMouseDown={() => setPanelOpen(false)}>
           <div
             onMouseDown={(e) => e.stopPropagation()}
             className="absolute inset-y-0 end-0 flex w-full max-w-sm flex-col border-s border-line bg-paper-raised shadow-xl"
