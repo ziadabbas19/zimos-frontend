@@ -1943,6 +1943,12 @@ export interface OrderListParams extends OrderSearchParams {
    * VALIDATION_ERROR with `details[].field === "cursor"`.
    */
   cursor?: string;
+  /**
+   * `list`: each order without what only its own page reads (the shopper's
+   * device and visit, how the price was worked out, the checkout's extra
+   * fields, notes). A server that does not know it answers in full.
+   */
+  view?: "list";
   stage?: OrderStage;
   confirmationState?: ConfirmationState;
   financialState?: FinancialState;
