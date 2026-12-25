@@ -39,7 +39,6 @@ const STRINGS = {
     larger: "Larger window",
     smaller: "Smaller window",
     restart: "Start again",
-    hello: "I'm the Zimos assistant. Ask me for a number, a step or a page, or just say hi 👋",
     onThisPage: "Questions about this page",
     topics: "Or choose a topic",
     topicIntro: "Questions about {topic}:",
@@ -72,7 +71,6 @@ const STRINGS = {
     larger: "شباك أكبر",
     smaller: "شباك أصغر",
     restart: "ابدأ من الأول",
-    hello: "أنا مساعد زيموس. اسألني عن رقم أو خطوة أو صفحة، أو حتى سلّم عليّ 👋",
     onThisPage: "أسئلة عن هذه الصفحة",
     topics: "أو اختر موضوعًا",
     topicIntro: "أسئلة عن {topic}:",
@@ -435,10 +433,7 @@ export function HelpPanel({ open, onClose }: { open: boolean; onClose: () => voi
         const here = questionsForPage(startedOn);
         return (
           <div className="space-y-5">
-            <div className="space-y-1.5 pt-1">
-              <p className="text-xl font-semibold text-ink">{greetingAt(new Date().getHours(), locale, firstName)}</p>
-              <p className="text-[15px] leading-relaxed text-ink-soft">{t.hello}</p>
-            </div>
+            <p className="pt-1 text-xl font-semibold text-ink">{greetingAt(new Date().getHours(), locale, firstName)}</p>
             {workspaceId && (
               <div className="grid grid-cols-2 gap-2">
                 {starters.map(({ text, icon: Icon }) => (
