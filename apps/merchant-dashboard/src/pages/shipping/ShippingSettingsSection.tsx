@@ -189,7 +189,7 @@ function SettingsForm({
     <form onSubmit={submit} className="mt-4 space-y-5">
       {formError && <Alert variant="danger">{formError}</Alert>}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @md:grid-cols-2 @4xl:grid-cols-3">
         <MoneyInput
           label={t.defaultRate}
           value={defaultRate}
@@ -204,22 +204,21 @@ function SettingsForm({
           error={fieldErrors.freeShippingThresholdAmount}
           hint={t.thresholdHint}
         />
+        <Field label={t.carrier} hint={t.carrierHint} error={fieldErrors.defaultCarrierCode}>
+          {({ id, ...aria }) => (
+            <Select id={id} {...aria} value={carrier} onChange={(e) => setCarrier(e.target.value)}>
+              <option value="">{t.carrierNone}</option>
+              <option value="manual">{t.carrierManual}</option>
+              {/* Only what can book: a courier that is not connected would be passed over in silence. */}
+              {carriers.filter((c) => c.connected || c.code === settings.defaultCarrierCode).map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.connected ? c.name : fmt(t.carrierNotConnected, { name: c.name })}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
       </div>
-
-      <Field label={t.carrier} hint={t.carrierHint} error={fieldErrors.defaultCarrierCode} className="sm:max-w-[calc(50%-0.5rem)]">
-        {({ id, ...aria }) => (
-          <Select id={id} {...aria} value={carrier} onChange={(e) => setCarrier(e.target.value)}>
-            <option value="">{t.carrierNone}</option>
-            <option value="manual">{t.carrierManual}</option>
-            {/* Only what can book: a courier that is not connected would be passed over in silence. */}
-            {carriers.filter((c) => c.connected || c.code === settings.defaultCarrierCode).map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.connected ? c.name : fmt(t.carrierNotConnected, { name: c.name })}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
 
       <fieldset className="space-y-3">
         <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
@@ -228,7 +227,7 @@ function SettingsForm({
         </legend>
         {settings.pricingMode === "weight_tiers" && <Alert variant="info">{t.tierModeNote}</Alert>}
         {fieldErrors.governorateRates && <p className="text-xs font-medium text-danger">{fieldErrors.governorateRates}</p>}
-        <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-4 gap-y-3 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-6">
           {governorates.map((g) => (
             <MoneyInput
               key={g.code}
@@ -252,7 +251,7 @@ function SettingsForm({
           {t.areasOnly}
         </label>
         {areasOnly && (
-          <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-4 gap-y-2 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-6">
             {governorates.map((g) => (
               <label key={g.code} className="flex items-center gap-2 text-sm text-ink">
                 <input

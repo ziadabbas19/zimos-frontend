@@ -212,7 +212,7 @@ export function WhatsappSection() {
           ) : data && !isConnected && planLocked ? (
             <PlanFeatureNotice feature="whatsapp_confirmation" />
           ) : data ? (
-            <div className="space-y-5">
+            <div className={cn("grid gap-5", !isConnected && "@4xl:grid-cols-2 @4xl:items-start")}>
               {!isConnected && <SetupGuide />}
               <ConnectForm
                 appSecretSaved={appSecretSaved}
@@ -356,7 +356,7 @@ function ConnectForm({ appSecretSaved, connected, onCancel, onDone }: { appSecre
     <form onSubmit={submit} className="space-y-4" noValidate>
       {planRefused && <PlanFeatureNotice feature="whatsapp_confirmation" />}
       {formError && <Alert variant="danger">{formError}</Alert>}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-end gap-4 sm:grid-cols-2">
         <TextField
           label={t.phoneNumberId}
           required

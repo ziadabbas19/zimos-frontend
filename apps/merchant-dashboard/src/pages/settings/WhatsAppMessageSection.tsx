@@ -188,32 +188,36 @@ export function WhatsAppMessageSection() {
           </div>
         )}
 
-        <div className="space-y-1.5">
-          <label htmlFor={textareaId} className="text-sm font-medium text-ink">
-            {t.message}
-          </label>
-          <Textarea
-            ref={textarea}
-            id={textareaId}
-            dir="auto"
-            rows={6}
-            value={draft}
-            maxLength={WHATSAPP_TEMPLATE_MAX}
-            readOnly={!editable}
-            aria-describedby={countId}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-          <p id={countId} className="text-xs text-ink-soft">
-            {fmt(t.count, { n: draft.length, max: WHATSAPP_TEMPLATE_MAX })}
-            {saved === null && <> · {t.usingDefault}</>}
-          </p>
-        </div>
+        {/* The message and what the customer reads, side by side where there is room. */}
+        <div className="grid gap-4 @4xl:grid-cols-2">
+          <div className="space-y-1.5">
+            <label htmlFor={textareaId} className="text-sm font-medium text-ink">
+              {t.message}
+            </label>
+            <Textarea
+              ref={textarea}
+              id={textareaId}
+              dir="auto"
+              rows={6}
+              value={draft}
+              maxLength={WHATSAPP_TEMPLATE_MAX}
+              readOnly={!editable}
+              aria-describedby={countId}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+            <p id={countId} className="text-xs text-ink-soft">
+              {fmt(t.count, { n: draft.length, max: WHATSAPP_TEMPLATE_MAX })}
+              {saved === null && <> · {t.usingDefault}</>}
+            </p>
+          </div>
 
-        <div className="space-y-1.5">
-          <p className="text-sm font-medium text-ink">{t.preview}</p>
-          <p dir="auto" className="whitespace-pre-line rounded-[0.5rem] bg-paper px-4 py-3 text-sm text-ink">
-            {preview}
-          </p>
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium text-ink">{t.preview}</p>
+            <p dir="auto" className="whitespace-pre-line rounded-[0.5rem] bg-paper px-4 py-3 text-sm text-ink">
+              {preview}
+            </p>
+          </div>
+
         </div>
 
         {error && <Alert variant="danger">{error}</Alert>}

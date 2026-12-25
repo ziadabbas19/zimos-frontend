@@ -154,70 +154,73 @@ export function AccountSection() {
         <HelpMark>{t.description}</HelpMark>
       </div>
 
-      <div className="mt-4 max-w-md space-y-1.5">
-        <Label htmlFor={nameId}>{t.name}</Label>
-        <div className="flex flex-wrap gap-2">
-          <Input id={nameId} value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={200} className="min-h-11 flex-1" />
-          <Button
-            variant="outline"
-            className="min-h-11"
-            disabled={savingName || fullName.trim() === user.fullName}
-            onClick={() => void saveName()}
-          >
-            {savingName ? t.saving : t.saveName}
-          </Button>
-        </div>
-        {nameError && <Alert variant="danger">{nameError}</Alert>}
-      </div>
-
-      <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-        <div data-search-anchor="account-email">
-          <dt className="text-ink-soft">{t.email}</dt>
-          <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium text-ink">
-            <bdi dir="ltr" className="break-all">
-              {user.email}
-            </bdi>
-            <Button size="sm" variant="outline" className="min-h-9" aria-label={t.changeEmail} onClick={() => setChanging("email")}>
-              {t.change}
+      {/* The two names on one side, how to reach the account on the other, where there is room. */}
+      <div className="mt-4 grid gap-x-8 gap-y-5 @4xl:grid-cols-2 @4xl:items-start">
+        <div className="space-y-1.5">
+          <Label htmlFor={nameId}>{t.name}</Label>
+          <div className="flex flex-wrap gap-2">
+            <Input id={nameId} value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={200} className="min-h-11 flex-1" />
+            <Button
+              variant="outline"
+              className="min-h-11"
+              disabled={savingName || fullName.trim() === user.fullName}
+              onClick={() => void saveName()}
+            >
+              {savingName ? t.saving : t.saveName}
             </Button>
-          </dd>
+          </div>
+          {nameError && <Alert variant="danger">{nameError}</Alert>}
         </div>
-        <div data-search-anchor="account-phone">
-          <dt className="text-ink-soft">{t.phone}</dt>
-          <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium text-ink">
-            {user.phone ? <bdi dir="ltr">{user.phone}</bdi> : <span className="text-ink-soft">{t.noPhone}</span>}
-            {account.phoneChange && (
-              <Button size="sm" variant="outline" className="min-h-9" aria-label={t.changePhone} onClick={() => setChanging("phone")}>
+
+        <dl className="grid gap-4 text-sm @md:grid-cols-2 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:grid-cols-1">
+          <div data-search-anchor="account-email">
+            <dt className="text-ink-soft">{t.email}</dt>
+            <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium text-ink">
+              <bdi dir="ltr" className="break-all">
+                {user.email}
+              </bdi>
+              <Button size="sm" variant="outline" className="min-h-9" aria-label={t.changeEmail} onClick={() => setChanging("email")}>
                 {t.change}
               </Button>
-            )}
-          </dd>
-        </div>
-        <div className="sm:col-span-2">
-          <dt className="flex items-center gap-1 text-ink-soft">
-            {t.id}
-            <HelpMark>{t.idHint}</HelpMark>
-          </dt>
-          <dd className="mt-0.5 flex flex-wrap items-center gap-2">
-            <code dir="ltr" className="break-all rounded bg-paper px-2 py-1 font-mono text-xs text-ink">
-              {user.id}
-            </code>
-            <CopyButton value={user.id} label={t.copyId} />
-          </dd>
-        </div>
-      </dl>
+            </dd>
+          </div>
+          <div data-search-anchor="account-phone">
+            <dt className="text-ink-soft">{t.phone}</dt>
+            <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium text-ink">
+              {user.phone ? <bdi dir="ltr">{user.phone}</bdi> : <span className="text-ink-soft">{t.noPhone}</span>}
+              {account.phoneChange && (
+                <Button size="sm" variant="outline" className="min-h-9" aria-label={t.changePhone} onClick={() => setChanging("phone")}>
+                  {t.change}
+                </Button>
+              )}
+            </dd>
+          </div>
+          <div className="@md:col-span-2 @4xl:col-span-1">
+            <dt className="flex items-center gap-1 text-ink-soft">
+              {t.id}
+              <HelpMark>{t.idHint}</HelpMark>
+            </dt>
+            <dd className="mt-0.5 flex flex-wrap items-center gap-2">
+              <code dir="ltr" className="break-all rounded bg-paper px-2 py-1 font-mono text-xs text-ink">
+                {user.id}
+              </code>
+              <CopyButton value={user.id} label={t.copyId} />
+            </dd>
+          </div>
+        </dl>
 
-      <div className="mt-5 max-w-md space-y-3" data-search-anchor="username">
-        <UsernameField value={username} onChange={setUsername} onStatus={setStatus} current={current} disabled={locked || saving} />
-        <p className="text-xs text-ink-soft">
-          {locked && lockedUntil ? fmt(t.nextChange, { date: formatDate(lockedUntil) }) : t.rule}
-        </p>
-        {error && <Alert variant="danger">{error}</Alert>}
-        {!locked && (
-          <Button className="min-h-11" disabled={saving || !dirty} onClick={() => void save()}>
-            {saving ? t.saving : t.save}
-          </Button>
-        )}
+        <div className="space-y-3" data-search-anchor="username">
+          <UsernameField value={username} onChange={setUsername} onStatus={setStatus} current={current} disabled={locked || saving} />
+          <p className="text-xs text-ink-soft">
+            {locked && lockedUntil ? fmt(t.nextChange, { date: formatDate(lockedUntil) }) : t.rule}
+          </p>
+          {error && <Alert variant="danger">{error}</Alert>}
+          {!locked && (
+            <Button className="min-h-11" disabled={saving || !dirty} onClick={() => void save()}>
+              {saving ? t.saving : t.save}
+            </Button>
+          )}
+        </div>
       </div>
 
       <AccountChangeDialog

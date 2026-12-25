@@ -516,111 +516,118 @@ function WorkspaceProfileSection() {
       <form onSubmit={submit} className="mt-4 space-y-4">
         {formError && <Alert variant="danger">{formError}</Alert>}
 
-        <TextField
-          label={t.name}
-          data-search-anchor="store-name"
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          error={fieldErrors.name}
-        />
+        {/* Where there is room, who the store is and its colours stand side by side. */}
+        <div className="grid gap-4 @4xl:grid-cols-2 @4xl:items-start @4xl:gap-6">
+          <div className="space-y-4">
+            <TextField
+              label={t.name}
+              data-search-anchor="store-name"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              error={fieldErrors.name}
+            />
 
-        <div className="space-y-1.5" data-search-anchor="store-logo">
-          <div className="flex items-center gap-1.5">
-            <Label>{t.logo}</Label>
-            <HelpMark>
-              {t.logoFiles} {t.tabIcon}
-            </HelpMark>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={t.logoAlt}
-                className="size-16 rounded-[0.5rem] border border-line bg-paper object-contain"
-              />
-            ) : (
-              <div className="flex size-16 items-center justify-center rounded-[0.5rem] border border-dashed border-line text-xs text-ink-soft">
-                <IconImage className="size-5" aria-hidden />
-                <span className="sr-only">{t.noLogo}</span>
+            <div className="space-y-1.5" data-search-anchor="store-logo">
+              <div className="flex items-center gap-1.5">
+                <Label>{t.logo}</Label>
+                <HelpMark>
+                  {t.logoFiles} {t.tabIcon}
+                </HelpMark>
               </div>
-            )}
-            <label
-              className={cn(
-                "inline-flex cursor-pointer items-center rounded-[0.5rem] border border-line bg-paper-raised px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper",
-                uploading && "pointer-events-none opacity-50"
-              )}
-            >
-              {logoStage === "preparing" ? t.resizing : logoStage === "uploading" ? t.uploading : t.upload}
-              <input
-                type="file"
-                accept={ACCEPTED_IMAGE_ACCEPT}
-                className="hidden"
-                disabled={uploading}
-                onChange={onLogoFile}
+              <div className="flex flex-wrap items-center gap-4">
+                {logoUrl ? (
+                  <img
+                    src={logoUrl}
+                    alt={t.logoAlt}
+                    className="size-16 rounded-[0.5rem] border border-line bg-paper object-contain"
+                  />
+                ) : (
+                  <div className="flex size-16 items-center justify-center rounded-[0.5rem] border border-dashed border-line text-xs text-ink-soft">
+                    <IconImage className="size-5" aria-hidden />
+                    <span className="sr-only">{t.noLogo}</span>
+                  </div>
+                )}
+                <label
+                  className={cn(
+                    "inline-flex cursor-pointer items-center rounded-[0.5rem] border border-line bg-paper-raised px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-paper",
+                    uploading && "pointer-events-none opacity-50"
+                  )}
+                >
+                  {logoStage === "preparing" ? t.resizing : logoStage === "uploading" ? t.uploading : t.upload}
+                  <input
+                    type="file"
+                    accept={ACCEPTED_IMAGE_ACCEPT}
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={onLogoFile}
+                  />
+                </label>
+                {logoUrl && (
+                  <IconButton icon={IconDelete} label={t.remove} onClick={() => setLogoUrl(null)} />
+                )}
+              </div>
+            </div>
+
+            <TextField
+              label={t.tagline}
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value)}
+              error={fieldErrors.tagline}
+              hint={t.taglineHint}
+            />
+
+          </div>
+
+          <div className="space-y-4 rounded-[0.5rem] border border-line p-4" data-search-anchor="brand-colours">
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-medium text-ink">{t.colours}</h3>
+              <HelpMark>{t.coloursIntro}</HelpMark>
+            </div>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <ColorField
+                label={t.primary}
+                hint={t.primaryHint}
+                value={primaryColor}
+                onChange={setPrimaryColor}
               />
-            </label>
-            {logoUrl && (
-              <IconButton icon={IconDelete} label={t.remove} onClick={() => setLogoUrl(null)} />
-            )}
-          </div>
-        </div>
+              <ColorField
+                label={t.secondary}
+                hint={t.secondaryHint}
+                value={secondaryColor}
+                onChange={setSecondaryColor}
+              />
+            </div>
 
-        <TextField
-          label={t.tagline}
-          value={tagline}
-          onChange={(e) => setTagline(e.target.value)}
-          error={fieldErrors.tagline}
-          hint={t.taglineHint}
-        />
-
-        <div className="space-y-4 rounded-[0.5rem] border border-line p-4" data-search-anchor="brand-colours">
-          <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-medium text-ink">{t.colours}</h3>
-            <HelpMark>{t.coloursIntro}</HelpMark>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2">
-            <ColorField
-              label={t.primary}
-              hint={t.primaryHint}
-              value={primaryColor}
-              onChange={setPrimaryColor}
-            />
-            <ColorField
-              label={t.secondary}
-              hint={t.secondaryHint}
-              value={secondaryColor}
-              onChange={setSecondaryColor}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>{t.preview}</Label>
-            <div
-              className="flex flex-wrap items-center gap-3 rounded-[0.5rem] border border-line p-3"
-              style={{ backgroundColor: `${normalizeHex(primaryColor) ?? DEFAULT_PRIMARY}14` }}
-            >
-              <span
-                className="rounded-[0.5rem] px-3 py-1.5 text-sm font-medium text-white"
-                style={{ backgroundColor: normalizeHex(primaryColor) ?? DEFAULT_PRIMARY }}
+            <div className="space-y-1.5">
+              <Label>{t.preview}</Label>
+              <div
+                className="flex flex-wrap items-center gap-3 rounded-[0.5rem] border border-line p-3"
+                style={{ backgroundColor: `${normalizeHex(primaryColor) ?? DEFAULT_PRIMARY}14` }}
               >
-                {t.addToCart}
-              </span>
-              <span
-                className="rounded-full px-2.5 py-1 text-xs font-medium text-white"
-                style={{ backgroundColor: normalizeHex(secondaryColor) ?? DEFAULT_SECONDARY }}
-              >
-                {t.sale}
-              </span>
-              <span
-                className="text-sm font-medium"
-                style={{ color: normalizeHex(primaryColor) ?? DEFAULT_PRIMARY }}
-              >
-                {t.viewDetails}
-              </span>
+                <span
+                  className="rounded-[0.5rem] px-3 py-1.5 text-sm font-medium text-white"
+                  style={{ backgroundColor: normalizeHex(primaryColor) ?? DEFAULT_PRIMARY }}
+                >
+                  {t.addToCart}
+                </span>
+                <span
+                  className="rounded-full px-2.5 py-1 text-xs font-medium text-white"
+                  style={{ backgroundColor: normalizeHex(secondaryColor) ?? DEFAULT_SECONDARY }}
+                >
+                  {t.sale}
+                </span>
+                <span
+                  className="text-sm font-medium"
+                  style={{ color: normalizeHex(primaryColor) ?? DEFAULT_PRIMARY }}
+                >
+                  {t.viewDetails}
+                </span>
+              </div>
             </div>
           </div>
+
         </div>
 
         <div className="flex justify-end">

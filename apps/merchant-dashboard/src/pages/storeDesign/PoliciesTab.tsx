@@ -167,50 +167,53 @@ export function PoliciesTab() {
           )}
         </Alert>
 
-        {LEGAL_POLICY_KEYS.map((key) => (
-          <Section
-            key={key}
-            title={t[key]}
-            detail={key === "terms_of_service" ? t.termsNote : undefined}
-            actions={
-              editable ? (
-                <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={saving || payments.loading}
-                    onClick={() => fromTemplate(key, "ar")}
-                  >
-                    {t.templateAr}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={saving || payments.loading}
-                    onClick={() => fromTemplate(key, "en")}
-                  >
-                    {t.templateEn}
-                  </Button>
-                </>
-              ) : undefined
-            }
-          >
-            <Field label={t.body} hint={t.bodyHint} labelHidden>
-              {({ id }) => (
-                <Textarea
-                  id={id}
-                  rows={10}
-                  dir="auto"
-                  maxLength={30000}
-                  disabled={locked}
-                  value={draft[key]}
-                  onChange={(e) => setDraft((prev) => ({ ...prev, [key]: e.target.value }))}
-                />
-              )}
-            </Field>
-            <Placeholders items={findPlaceholders(draft[key])} label={t.toFill} />
-          </Section>
-        ))}
+        <div className="grid gap-5 @4xl:grid-cols-2 @4xl:[&>*:last-child:nth-child(odd)]:col-span-2">
+          {LEGAL_POLICY_KEYS.map((key) => (
+            <Section
+              key={key}
+              title={t[key]}
+              detail={key === "terms_of_service" ? t.termsNote : undefined}
+              actions={
+                editable ? (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={saving || payments.loading}
+                      onClick={() => fromTemplate(key, "ar")}
+                    >
+                      {t.templateAr}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={saving || payments.loading}
+                      onClick={() => fromTemplate(key, "en")}
+                    >
+                      {t.templateEn}
+                    </Button>
+                  </>
+                ) : undefined
+              }
+            >
+              <Field label={t.body} hint={t.bodyHint} labelHidden>
+                {({ id }) => (
+                  <Textarea
+                    id={id}
+                    rows={10}
+                    dir="auto"
+                    maxLength={30000}
+                    disabled={locked}
+                    value={draft[key]}
+                    onChange={(e) => setDraft((prev) => ({ ...prev, [key]: e.target.value }))}
+                  />
+                )}
+              </Field>
+              <Placeholders items={findPlaceholders(draft[key])} label={t.toFill} />
+            </Section>
+          ))}
+
+        </div>
 
         <SettingsFormFooter
           editable={editable}

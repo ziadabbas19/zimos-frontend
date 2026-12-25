@@ -100,7 +100,7 @@
 
 /* The pages of one section start where the page under them starts. */
 .glass-app [data-slot="section-tabs"] > ul {
-  margin-inline: max(0px, (100% - 100rem) / 2) auto;
+  margin-inline: max(0px, (100% - 120rem) / 2) auto;
 }
 
 /* Long lines of text are not read across a wide screen. */

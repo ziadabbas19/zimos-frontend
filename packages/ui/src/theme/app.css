@@ -689,13 +689,13 @@ html {
    middle, and a narrow one (a form, a settings page) begins where the wide one does, so
    the title and the row of tabs stay put from page to page. */
 .glass-app main .page-in > [class*="max-w-"] {
-  margin-inline: max(0px, (100% - 100rem) / 2) auto;
+  margin-inline: max(0px, (100% - 120rem) / 2) auto;
 }
 /* Pages built wide (tables, orders, products, the home cards: max-w-5xl and up)
-   use the content area up to 1600px. Forms and settings (max-w-2xl to 4xl)
+   use the whole content area of a 1920px screen. Forms (max-w-2xl to 4xl)
    keep their reading width. */
 .glass-app main .page-in > :is([class*="max-w-5xl"], [class*="max-w-6xl"], [class*="max-w-7xl"]) {
-  max-width: min(100%, 100rem);
+  max-width: min(100%, 120rem);
 }
 .glass-app main h1 {
   font-size: 1.5rem;
