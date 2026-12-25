@@ -6,6 +6,8 @@ import type { WebAnalyticsCompare, WebAnalyticsFilterKey, WebAnalyticsRangeParam
 import { HelpMark } from "@/components/HelpMark";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
+import { DateRangePicker } from "@/components/date/DateRangePicker";
+import { MAX_REPORT_DAYS } from "@/lib/reportRange";
 import { EmptyState } from "@/components/EmptyState";
 import { Select } from "@/components/Select";
 import { StackedBarsChart } from "@/components/charts";
@@ -14,7 +16,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatCount, formatAxisDate, deltaBasisPoints } from "@/lib/analytics";
 import { formatPercentValue } from "@/lib/format";
-import { WEB_RANGES, countryName, defaultUnit, filtersFromSearch, flagOf, formatDuration, webRangeWindow, type WebRange } from "@/lib/webAnalytics";
+import { MORE_WEB_RANGES, WEB_RANGES, countryName, defaultUnit, filtersFromSearch, flagOf, formatDuration, unitOfWindow, webDaysWindow, webRangeWindow, type WebRange } from "@/lib/webAnalytics";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useRowName } from "./board/boardWords";
 import { MetricsPanel, type MetricTab } from "./web/MetricsPanel";
@@ -40,18 +42,6 @@ const STRINGS = {
     title: "Web analytics",
     description: "Who visits your store and what they do there, from the store's own tracker.",
     realtime: "Realtime",
-    range: "Period",
-    rToday: "Today",
-    r24h: "Last 24 hours",
-    rWeek: "This week",
-    r7d: "Last 7 days",
-    rMonth: "This month",
-    r30d: "Last 30 days",
-    r90d: "Last 90 days",
-    rYear: "This year",
-    r6m: "Last 6 months",
-    r12m: "Last 12 months",
-    rAll: "All time",
     compare: "Compare",
     cNone: "No comparison",
     cPrev: "Previous period",
@@ -117,18 +107,6 @@ const STRINGS = {
     title: "زيارات الموقع",
     description: "من يزور متجرك وماذا يفعل فيه، من تتبّع المتجر نفسه.",
     realtime: "مباشر الآن",
-    range: "الفترة",
-    rToday: "اليوم",
-    r24h: "آخر 24 ساعة",
-    rWeek: "هذا الأسبوع",
-    r7d: "آخر 7 أيام",
-    rMonth: "هذا الشهر",
-    r30d: "آخر 30 يومًا",
-    r90d: "آخر 90 يومًا",
-    rYear: "هذا العام",
-    r6m: "آخر 6 أشهر",
-    r12m: "آخر 12 شهرًا",
-    rAll: "كل الوقت",
     compare: "المقارنة",
     cNone: "بدون مقارنة",
     cPrev: "الفترة السابقة",
@@ -226,16 +204,19 @@ export function WebAnalyticsPage() {
   const workspaceId = useWorkspaceId();
   const [search, setSearch] = useSearchParams();
 
-  const range = (WEB_RANGES.includes(search.get("range") as WebRange) ? search.get("range") : "24h") as WebRange;
+  const range: WebRange = [...WEB_RANGES, ...MORE_WEB_RANGES].find((known) => known === search.get("range")) ?? "24h";
+  // Two picked days win over a ready period.
+  const [fromDay, toDay] = [search.get("from") ?? "", search.get("to") ?? ""];
+  const picked = webDaysWindow(fromDay, toDay);
   const compare = (search.get("compare") || undefined) as WebAnalyticsCompare | undefined;
-  const unit = (search.get("unit") || defaultUnit(range)) as WebAnalyticsUnit;
+  const unit = (search.get("unit") || (picked ? unitOfWindow(picked) : defaultUnit(range))) as WebAnalyticsUnit;
   const filters = useMemo(() => filtersFromSearch(search), [search]);
   const filterEntries = Object.entries(filters) as Array<[WebAnalyticsFilterKey, string]>;
 
   const params = useMemo<WebAnalyticsRangeParams>(
-    () => ({ ...webRangeWindow(range), compare, unit, ...filters }),
+    () => ({ ...(picked ?? webRangeWindow(range)), compare, unit, ...filters }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [range, compare, unit, JSON.stringify(filters)]
+    [range, fromDay, toDay, compare, unit, JSON.stringify(filters)]
   );
   const key = JSON.stringify(params);
 
@@ -253,19 +234,6 @@ export function WebAnalyticsPage() {
   };
   const addFilter = (k: WebAnalyticsFilterKey, v: string) => set({ [k]: v });
 
-  const rangeLabel: Record<WebRange, string> = {
-    today: t.rToday,
-    "24h": t.r24h,
-    week: t.rWeek,
-    "7d": t.r7d,
-    month: t.rMonth,
-    "30d": t.r30d,
-    "90d": t.r90d,
-    year: t.rYear,
-    "6m": t.r6m,
-    "12m": t.r12m,
-    all: t.rAll,
-  };
   const filterLabel: Record<WebAnalyticsFilterKey, string> = {
     url: t.fUrl,
     referrer: t.fReferrer,
@@ -361,13 +329,15 @@ export function WebAnalyticsPage() {
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Select aria-label={t.range} value={range} onChange={(e) => set({ range: e.target.value, unit: null })} className="h-9 w-auto">
-          {WEB_RANGES.map((r) => (
-            <option key={r} value={r}>
-              {rangeLabel[r]}
-            </option>
-          ))}
-        </Select>
+        <DateRangePicker
+          presets={WEB_RANGES}
+          more={MORE_WEB_RANGES}
+          value={picked ? "custom" : range}
+          onPreset={(next) => set({ range: next, from: null, to: null, unit: null })}
+          days={picked && { fromDay, toDay }}
+          onDays={(days) => set({ range: null, from: days.fromDay, to: days.toDay, unit: null })}
+          maxDays={MAX_REPORT_DAYS}
+        />
         <Select aria-label={t.compare} value={compare ?? ""} onChange={(e) => set({ compare: e.target.value || null })} className="h-9 w-auto">
           <option value="">{t.cNone}</option>
           <option value="prev">{t.cPrev}</option>

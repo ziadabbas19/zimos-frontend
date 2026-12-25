@@ -19,7 +19,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { getErrorMessage } from "@/lib/errors";
 import { formatDate, formatMoney, majorToMinor } from "@/lib/format";
-import { formatCount, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { formatCount, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { PageHeader } from "@/components/PageHeader";
 import { CopyButton } from "@/components/CopyButton";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -182,7 +182,7 @@ export function AdsPage() {
   const common = useCommon();
   const toast = useToast();
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const [tab, setTab] = useState<Tab>("campaigns");
   // The campaign the form opens on: its own row was pressed; "" from the page's button.
   const [adding, setAdding] = useState<string | null>(null);

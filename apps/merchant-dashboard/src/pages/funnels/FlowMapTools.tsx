@@ -3,9 +3,9 @@ import { IconChart, IconEye, IconOrders, IconUserAdd } from "@/components/icons"
 import { cn } from "@store-builder/ui";
 import type { PageTree } from "@store-builder/api-client";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
-import { Select } from "@/components/Select";
+import { PeriodPicker } from "@/components/date/PeriodPicker";
 import { MAP_STRINGS, num, pct } from "./canvas/strings";
-import { useFunnelNumbers, type StatsPeriod, type StepNumbers } from "./canvas/useFunnelNumbers";
+import { useFunnelNumbers, type StepNumbers } from "./canvas/useFunnelNumbers";
 
 /**
  * The funnel map's tools: pan and zoom that follow the hand (one finger pans,
@@ -17,15 +17,9 @@ import { useFunnelNumbers, type StatsPeriod, type StepNumbers } from "./canvas/u
 const STRINGS = {
   en: {
     period: "Numbers for",
-    days7: "Last 7 days",
-    days30: "Last 30 days",
-    days90: "Last 90 days",
   },
   ar: {
     period: "الأرقام عن",
-    days7: "آخر 7 أيام",
-    days30: "آخر 30 يوم",
-    days90: "آخر 90 يوم",
   },
 } satisfies Messages;
 
@@ -415,23 +409,11 @@ export function StepThumbnail({ tree, className }: { tree: PageTree; className?:
 
 export type StepStats = StepNumbers;
 
-/** Each step's numbers for the chosen period, with the period's select (7 / 30 / 90 days). */
+/** Each step's numbers for the chosen period, with the control that chooses it. */
 export function useStepStats(funnelId: string | null) {
   const t = useT(STRINGS);
   const { byKey, period, setPeriod, available } = useFunnelNumbers(funnelId);
-  const picker = (
-    // 16px on a phone, so focusing it never zooms the page.
-    <Select
-      aria-label={t.period}
-      className="zimos-flow-period h-9 w-auto rounded-full py-0 ps-3 pe-2 text-base sm:text-xs pointer-coarse:h-11"
-      value={period}
-      onChange={(e) => setPeriod(e.target.value as StatsPeriod)}
-    >
-      <option value="7">{t.days7}</option>
-      <option value="30">{t.days30}</option>
-      <option value="90">{t.days90}</option>
-    </Select>
-  );
+  const picker = <PeriodPicker label={t.period} value={period} onChange={setPeriod} className="zimos-flow-period" />;
   return { byKey, picker, period, available };
 }
 

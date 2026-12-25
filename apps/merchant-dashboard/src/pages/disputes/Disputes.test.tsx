@@ -69,7 +69,8 @@ describe("DisputesPage", () => {
     await screen.findAllByText("#1024");
     await user.click(screen.getByRole("button", { name: "Open" }));
     await waitFor(() => expect(calls.some((c) => c.path.includes("status=open"))).toBe(true));
-    await user.selectOptions(screen.getByRole("combobox"), "90");
+    await user.click(screen.getByRole("button", { name: /Any time$/ }));
+    await user.click(screen.getByRole("button", { name: "Last 90 days" }));
     await waitFor(() => expect(calls.some((c) => c.path.includes("status=open") && c.path.includes("from="))).toBe(true));
   });
 

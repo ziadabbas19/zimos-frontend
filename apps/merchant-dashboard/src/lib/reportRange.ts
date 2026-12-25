@@ -28,17 +28,22 @@ export type ReportPreset =
   | "whiteFriday"
   | "custom";
 
-/** The presets as the picker lists them, by what the merchant is asking for. */
-export const REPORT_PRESET_GROUPS: ReadonlyArray<{ key: "recent" | "last" | "toDate" | "season"; presets: ReadonlyArray<Exclude<ReportPreset, "custom">> }> = [
-  { key: "recent", presets: ["today", "yesterday"] },
-  { key: "last", presets: ["7d", "30d", "90d", "12m", "lastWeek", "lastMonth", "lastQuarter", "lastYear"] },
-  { key: "toDate", presets: ["week", "month", "quarter", "year"] },
-  { key: "season", presets: ["whiteFriday"] },
-];
-export const REPORT_PRESETS: ReportPreset[] = [...REPORT_PRESET_GROUPS.flatMap((group) => group.presets), "custom"];
+/** The presets as the picker lists them: the ones every page offers, then the rest. */
+export const MAIN_REPORT_PRESETS = ["today", "yesterday", "7d", "30d", "90d", "month", "lastMonth", "year"] as const;
+export const MORE_REPORT_PRESETS = ["week", "lastWeek", "quarter", "lastQuarter", "12m", "lastYear", "whiteFriday"] as const;
+export const REPORT_PRESETS: ReportPreset[] = [...MAIN_REPORT_PRESETS, ...MORE_REPORT_PRESETS, "custom"];
 export const REPORT_COMPARES: ReportsCompare[] = ["previous", "year", "year_weekday", "custom", "none"];
 
 const DEFAULT_PRESET: ReportPreset = "30d";
+
+/** The API reads a year at most: a longer window would lose its first days without a word. */
+export const MAX_REPORT_DAYS = 366;
+
+/** Two calendar days, "YYYY-MM-DD", both included. */
+export interface Days {
+  fromDay: string;
+  toDay: string;
+}
 
 export interface ReportRange {
   preset: ReportPreset;
@@ -87,7 +92,7 @@ function whiteFriday(year: number): Date {
 }
 
 /** First and last day (both inclusive, local) of a preset. */
-function presetDays(preset: ReportPreset, now: Date): [Date, Date] {
+export function presetDays(preset: ReportPreset, now: Date): [Date, Date] {
   const today = startOfDay(now);
   const back = (days: number) => addDays(today, -days);
   const [y, m] = [today.getFullYear(), today.getMonth()];
