@@ -87,7 +87,7 @@ import { emptyOrderFormFor, useStoreCountry } from "@/lib/storeCountry";
 import { BundleAddToCartButton, BundlePicker, useBundleSelection } from "./BundlePicker";
 import { ProductBumpCards, useProductBumps } from "../offers/StoreOffers";
 import { CouponField } from "../offers/CouponField";
-import { DiscountRows, MinimumOrderNotice, clearStoredCoupon, discountOff, useCouponPreview, useStoredCoupon } from "../offers/CouponBits";
+import { DiscountRows, MinimumOrderNotice, clearStoredCoupon, codeToSend, discountOff, useCouponPreview, useStoredCoupon } from "../offers/CouponBits";
 import { OfferCountdown } from "./OfferCountdown";
 import { OptionPicker } from "./OptionPicker";
 import { setChosenVariantImage, variantImageOf } from "@/lib/variantImage";
@@ -429,8 +429,7 @@ export function ProductLanding({
     const checkoutSessionId = await autosave.stop();
     // A ticked bump names its offer only; the server adds it to this order.
     const payload = {
-      // Only a coupon the server said applies is sent: a stale link must not fail the order.
-      ...toCheckoutPayload(values, fields, { item: orderLine, ...(coupon?.valid ? { discountCode: coupon.code } : {}) }),
+      ...toCheckoutPayload(values, fields, { item: orderLine, ...codeToSend(coupon, allowCodes ? typedCode : null) }),
       ...(pickingUp || storeZones ? {} : shippingChoice.payload),
       ...(bundleExtraLines.length > 0 ? { extraItems: bundleExtraLines } : {}),
       ...(bumpOn && bump ? { orderBump: { offerId: bump.offerId } } : {}),

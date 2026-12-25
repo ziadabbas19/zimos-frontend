@@ -68,7 +68,7 @@ import { useIsClient } from "@/lib/useIsClient";
 import { useFreshCheckoutSettings, useOrderFormFields } from "@/lib/useOrderFormFields";
 import { contentIdOf, lineContentId } from "@/lib/contentId";
 import { emptyOrderFormFor, useStoreCountry } from "@/lib/storeCountry";
-import { DiscountRows, clearStoredCoupon, useCouponPreview, useStoredCoupon } from "@/components/offers/CouponBits";
+import { DiscountRows, clearStoredCoupon, codeToSend, useCouponPreview, useStoredCoupon } from "@/components/offers/CouponBits";
 import { PolicyLinks } from "@/components/PolicyLinks";
 import { OfferVariantPicker } from "@/components/offers/OfferVariantPicker";
 import { OfferTimer, useOfferCountdown } from "@/components/offers/OfferTimer";
@@ -471,7 +471,7 @@ export function FunnelCheckout({
   });
 
   // A discount code: typed here, or from a ?coupon= link (stored by the store layout). Previewed by
-  // the server for these lines in this funnel — a funnel-limited code applies — and sent only when it applies.
+  // the server for these lines in this funnel — a funnel-limited code applies — and sent as codeToSend says.
   const allowCodes = formOptionsOf(fields).allow_discount_codes;
   const linkCoupon = useStoredCoupon(workspaceId);
   const [codeInput, setCodeInput] = useState("");
@@ -528,7 +528,7 @@ export function FunnelCheckout({
     setFormError(null);
     const checkoutSessionId = await autosave.stop();
     const payload = {
-      ...toCheckoutPayload(values, fields, { item: line, showAltPhone: true, ...(coupon?.valid ? { discountCode: coupon.code } : {}) }),
+      ...toCheckoutPayload(values, fields, { item: line, showAltPhone: true, ...codeToSend(coupon, appliedCode ? typedCode : null) }),
       funnelId,
       // The server adds the step's bump to this order from its offer.
       ...(bumpOn && bump ? { orderBump: { offerId: bump.offerId } } : {}),
