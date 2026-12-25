@@ -372,7 +372,7 @@ export function CommandPaletteWindow({ open, onClose }: { open: boolean; onClose
                           {row.detail && <span className="block truncate text-xs text-ink-soft">{row.detail}</span>}
                         </span>
                         {row.badge && (
-                          <span title={ui.notInPlanHint} className="shrink-0 rounded-full bg-ink/8 px-2 py-0.5 text-[11px] font-medium text-ink-soft">
+                          <span title={ui.notInPlanHint} className="shrink-0 rounded-full bg-wash/8 px-2 py-0.5 text-[11px] font-medium text-ink-soft">
                             {row.badge}
                           </span>
                         )}

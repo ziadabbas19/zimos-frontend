@@ -20,7 +20,7 @@
   --orders-tint-brand: color-mix(in srgb, var(--color-primary) 14%, var(--lg-control-lit));
   --orders-tint-brand-lit: color-mix(in srgb, var(--color-primary) 20%, var(--lg-control-lit));
   /* A chip that only counts ("+3"): the neutral bead. */
-  --orders-tint-neutral: color-mix(in srgb, var(--color-ink) 7%, var(--lg-control-lit));
+  --orders-tint-neutral: color-mix(in srgb, var(--wash) 7%, var(--lg-control-lit));
   /* A selected row under the pointer: one step deeper than at rest (--list-selected). */
   --orders-selected-lit: color-mix(in srgb, var(--color-primary) 15%, var(--lg-control-lit));
 

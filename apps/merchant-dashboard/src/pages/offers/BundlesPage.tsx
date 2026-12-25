@@ -343,7 +343,7 @@ function BundleProductsDialog({ bundle, onClose, onSaved }: { bundle: BundleDto;
           <ul className="zimos-offer-checklist max-h-80 divide-y divide-line overflow-y-auto overscroll-contain rounded-[0.875rem] bg-paper-raised ring-1 ring-line">
             {shown.map((product) => (
               <li key={product.id}>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-sm text-ink transition-[background-color] duration-[var(--dur-fade)] hover:bg-ink/4 motion-reduce:transition-none">
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-sm text-ink transition-[background-color] duration-[var(--dur-fade)] hover:bg-wash/4 motion-reduce:transition-none">
                   <input
                     type="checkbox"
                     className="size-5 shrink-0 cursor-pointer accent-primary"

@@ -24,7 +24,7 @@ export const lookCardClass =
 /** A round, quiet icon button: 36px with a pointer, 44px under a finger. */
 export const lookIconButtonClass =
   "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft " +
-  "transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/6 hover:text-ink " +
+  "transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/6 hover:text-ink " +
   "focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 " +
   "disabled:hover:bg-transparent disabled:active:scale-100 pointer-coarse:size-11 motion-reduce:transition-none";
 
@@ -59,7 +59,7 @@ export function LookRow({
       type="button"
       autoFocus={autoFocus}
       onClick={onClick}
-      className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[0.75rem] px-2 text-start text-sm font-medium text-ink transition-colors duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+      className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[0.75rem] px-2 text-start text-sm font-medium text-ink transition-colors duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
     >
       <Icon className="size-5 shrink-0 text-ink-soft" aria-hidden />
       <span className="min-w-0 flex-1 break-words">{label}</span>

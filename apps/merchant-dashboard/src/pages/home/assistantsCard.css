@@ -15,9 +15,9 @@
   --reflection: rgb(255 255 255 / 0.03);
 }
 .glass-app main .home-numbers .assistants-card[data-slot] {
-  background-color: color-mix(in srgb, var(--color-ink) 2.5%, var(--color-paper-raised));
+  background-color: color-mix(in srgb, var(--wash) 4%, var(--color-paper-raised));
   background-image: none;
-  --tw-ring-color: color-mix(in srgb, var(--color-ink) 11%, transparent);
+  --tw-ring-color: color-mix(in srgb, var(--wash) 11%, transparent);
 }
 .assistants-glass {
   position: absolute;

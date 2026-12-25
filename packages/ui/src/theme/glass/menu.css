@@ -193,7 +193,7 @@
     box-shadow: var(--lg-rim-line), 0 -24px 56px -24px rgb(0 0 0 / 0.9);
   }
   .zimos-phone-menu-grab {
-    background-color: color-mix(in srgb, var(--color-ink) 20%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 20%, transparent);
   }
   .zimos-phone-menu-close {
     background-color: color-mix(in srgb, var(--wash) 8%, transparent);

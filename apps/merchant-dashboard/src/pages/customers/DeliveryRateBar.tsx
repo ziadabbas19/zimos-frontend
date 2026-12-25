@@ -3,7 +3,7 @@ import type { Contact } from "@store-builder/api-client";
 import { useT, fmt } from "@/i18n/LocaleContext";
 import { CONTACT_STRINGS, deliveryRateTone } from "./contactStrings";
 
-const FILL = { success: "bg-ink-soft/45", warning: "bg-accent", danger: "bg-danger" } as const;
+const FILL = { success: "bg-wash/45", warning: "bg-accent", danger: "bg-danger" } as const;
 
 /**
  * How many of the contact's parcels were actually received. Shown only once a

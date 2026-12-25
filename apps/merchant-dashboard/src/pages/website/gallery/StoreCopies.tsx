@@ -134,7 +134,7 @@ function CopyRow({ site, onAsk }: { site: Website; onAsk: (asking: Asking) => vo
                   <button
                     type="button"
                     aria-label={fmt(t.more, { name })}
-                    className="ms-auto inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary aria-expanded:bg-ink/6 aria-expanded:text-ink pointer-coarse:size-11"
+                    className="ms-auto inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-wash/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary aria-expanded:bg-wash/6 aria-expanded:text-ink pointer-coarse:size-11"
                   />
                 }
               >

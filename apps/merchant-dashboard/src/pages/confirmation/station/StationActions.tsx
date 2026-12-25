@@ -31,7 +31,7 @@ const BUTTON_STACKED =
 const QUIET_LINK =
   "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] leading-5 font-medium text-ink-soft select-none " +
   "transition-[background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none " +
-  "hover:bg-ink/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-55 dark:hover:bg-white/8";
+  "hover:bg-wash/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-55 dark:hover:bg-white/8";
 
 /** A keycap on a button: only where there is a keyboard to press it on (md up, a fine pointer). */
 function Keycap({ children, onFill = false }: { children: string; onFill?: boolean }) {

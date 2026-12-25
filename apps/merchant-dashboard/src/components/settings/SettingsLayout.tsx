@@ -150,7 +150,7 @@ function shown(node: ReactNode): boolean {
 function ListBadge({ value }: { value: ReactNode }) {
   if (typeof value === "number" || typeof value === "string") {
     return (
-      <span className="zimos-settings-badge inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-ink/8 px-1.5 text-[11px] leading-none font-semibold text-ink-soft tabular-nums lg:group-aria-[current=page]/item:bg-white/25 lg:group-aria-[current=page]/item:text-current">
+      <span className="zimos-settings-badge inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-wash/8 px-1.5 text-[11px] leading-none font-semibold text-ink-soft tabular-nums lg:group-aria-[current=page]/item:bg-white/25 lg:group-aria-[current=page]/item:text-current">
         {typeof value === "number" ? fmt("{n}", { n: value }) : value}
       </span>
     );
@@ -469,7 +469,7 @@ export function SettingsLayout({
                   searchRef.current?.focus();
                 }}
                 // 32px to the eye, 44px to the thumb: the ring of air around it is part of the target.
-                className="relative me-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] before:absolute before:-inset-1.5 before:content-[''] hover:bg-ink/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+                className="relative me-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] before:absolute before:-inset-1.5 before:content-[''] hover:bg-wash/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
               >
                 <IconClose className="size-4" aria-hidden />
               </button>
@@ -537,8 +537,8 @@ export function SettingsLayout({
                             section.icon ? "lg:ps-1.5" : "lg:ps-3.5",
                             "transition-[background-color,color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
                             "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:focus-visible:outline-offset-2",
-                            "max-lg:hover:bg-ink/4 max-lg:active:bg-ink/8 lg:active:scale-[0.97] motion-reduce:active:scale-100",
-                            selected ? "text-ink lg:bg-primary lg:text-primary-foreground" : "text-ink lg:hover:bg-ink/5"
+                            "max-lg:hover:bg-wash/4 max-lg:active:bg-wash/8 lg:active:scale-[0.97] motion-reduce:active:scale-100",
+                            selected ? "text-ink lg:bg-primary lg:text-primary-foreground" : "text-ink lg:hover:bg-wash/5"
                           )}
                         >
                           {section.icon && (

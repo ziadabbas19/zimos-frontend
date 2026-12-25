@@ -538,7 +538,7 @@ export function AddReviewDialog({
                   aria-pressed={rating === value}
                   disabled={busy}
                   onClick={() => setRating(value)}
-                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full transition-[scale,background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/6 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-safe:active:scale-[0.9] motion-reduce:transition-none"
+                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full transition-[scale,background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/6 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-safe:active:scale-[0.9] motion-reduce:transition-none"
                 >
                   <IconStar
                     data-lit={lit ? "" : undefined}

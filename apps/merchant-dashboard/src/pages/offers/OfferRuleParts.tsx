@@ -125,7 +125,7 @@ export function ProductChecklist({
           const checked = value.includes(p.id);
           return (
             <li key={p.id}>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm text-ink transition-[background-color] duration-[var(--dur-fade)] hover:bg-ink/4 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 motion-reduce:transition-none">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm text-ink transition-[background-color] duration-[var(--dur-fade)] hover:bg-wash/4 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 motion-reduce:transition-none">
                 <input
                   type="checkbox"
                   className="size-5 shrink-0 cursor-pointer accent-primary"

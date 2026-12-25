@@ -293,7 +293,7 @@ export function QueueList({
                     type="button"
                     disabled={bulkBusy}
                     onClick={() => void assignSelected(agent.id)}
-                    className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[0.875rem] px-2 text-start transition-[background-color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 dark:hover:bg-white/8"
+                    className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[0.875rem] px-2 text-start transition-[background-color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/5 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 dark:hover:bg-white/8"
                   >
                     <span
                       aria-hidden

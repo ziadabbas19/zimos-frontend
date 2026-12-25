@@ -6,10 +6,10 @@
   color: var(--color-ink-soft);
 }
 .icon-tile {
-  background-color: color-mix(in srgb, var(--color-ink) 5%, var(--color-paper-raised));
+  background-color: color-mix(in srgb, var(--wash) 5%, var(--color-paper-raised));
 }
 .dark .icon-tile {
-  background-color: color-mix(in srgb, var(--color-ink) 9%, var(--color-paper-raised));
+  background-color: color-mix(in srgb, var(--wash) 9%, var(--color-paper-raised));
 }
 /* The one that has something to say. */
 .icon-tile[data-alert] {
