@@ -16,15 +16,20 @@
 :root {
   color-scheme: light;
 
-  /* Neutrals — cool grey, no brand tint, so every product sits on the same ground. */
+  /* Neutrals — white first. What has to be told apart from it is a breath of the brand, not a grey. */
   --page-ground: #ffffff; /* behind everything: the page is white */
-  --color-paper: #f5f6f8; /* wells and tracks on a card */
+  --color-paper: #fafcff; /* wells and tracks on a card */
   --color-paper-raised: #ffffff; /* cards, sheets, the side menu */
-  --color-paper-sunken: #eef0f3; /* wells, table heads, skeletons */
+  --color-paper-sunken: #f2f6fe; /* wells, table heads, skeletons */
   --color-ink: #14161a; /* 17.6:1 on white */
   --color-ink-soft: #5a606b; /* 6.3:1 on white, 5.8:1 on paper */
-  --color-line: #e6e8ec; /* decorative hairlines, card edges */
+  --color-line: #e4eaf5; /* decorative hairlines, card edges */
   --color-line-strong: #8b919c; /* control boundaries: 3.2:1 on white (WCAG 1.4.11) */
+
+  /* What a hover, a count's pill or a track is mixed from, a few percent at a time. */
+  --wash: color-mix(in srgb, var(--brand) 68%, #0b2054);
+  /* Over the page while a dialog or a panel is open. */
+  --scrim: color-mix(in srgb, var(--wash) 13%, transparent);
 
   /* The one accent. */
   --color-primary: var(--brand);
@@ -113,6 +118,8 @@
   --color-ink-soft: #a3a9b5;
   --color-line: #262a33;
   --color-line-strong: #666d7c;
+  --wash: var(--color-ink);
+  --scrim: rgb(0 0 0 / 0.58);
 
   /* The brand lifted toward white so it reads on the dark ground; text on it is dark. */
   --color-primary: color-mix(in srgb, var(--brand) 62%, white);

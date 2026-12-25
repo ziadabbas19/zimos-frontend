@@ -13,7 +13,7 @@
   @media (hover: hover) {
     .zimos-funnel-step-row:not([data-selected]):not([data-dragging]):hover,
     .zimos-funnel-icon-button:hover {
-      background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
+      background-color: color-mix(in srgb, var(--wash) 7%, transparent);
     }
   }
   @media (hover: hover) {

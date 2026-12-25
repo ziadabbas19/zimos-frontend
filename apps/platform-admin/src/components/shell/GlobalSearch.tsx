@@ -121,7 +121,7 @@ export function GlobalSearch() {
       {/* Mounted on <body>: the trigger sits in the frosted toolbar, which would hold a fixed pane to its own box. */}
       {open &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/40 p-4 pt-[12vh]" onMouseDown={close}>
+          <div className="fixed inset-0 z-50 flex items-start justify-center bg-scrim p-4 pt-[12vh]" onMouseDown={close}>
             <div
               role="dialog"
               aria-modal="true"

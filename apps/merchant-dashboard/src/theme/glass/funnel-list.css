@@ -11,7 +11,7 @@
 :root:not([data-glass="off"]) {
   --funnel-chosen: color-mix(in srgb, var(--color-primary) 11%, var(--lg-control-lit));
   --funnel-chosen-ring: 0 0 0 2px var(--lg-brand-solid);
-  --funnel-well: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --funnel-well: color-mix(in srgb, var(--wash) 6%, transparent);
 
   &.dark {
     --funnel-chosen: color-mix(in srgb, var(--color-primary) 20%, var(--lg-control-lit));

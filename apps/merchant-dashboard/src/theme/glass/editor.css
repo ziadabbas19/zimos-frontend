@@ -11,7 +11,7 @@
    * ---------------------------------------------------------------- */
   @media (hover: hover) {
     .zimos-section-pill:not([data-selected]):not([data-dragging]):hover {
-      background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
+      background-color: color-mix(in srgb, var(--wash) 7%, transparent);
     }
   }
   &.dark .zimos-section-pill:not([data-selected]):not([data-dragging]):hover {
@@ -240,7 +240,7 @@
   }
   /* A footer group is a well its links sit in. */
   .zimos-look-group {
-    background-color: color-mix(in srgb, var(--color-ink) 4%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 4%, transparent);
     --tw-ring-color: var(--lg-edge);
   }
   &.dark .zimos-look-group {
@@ -248,7 +248,7 @@
   }
   /* "Where the link goes": a quiet field-like pill. */
   .zimos-look-target {
-    background-color: color-mix(in srgb, var(--color-ink) 5%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 5%, transparent);
     --tw-ring-color: var(--lg-edge);
   }
   &.dark .zimos-look-target {
@@ -346,7 +346,7 @@
     background-color: var(--lg-control-lit);
   }
   .zimos-editor-tool:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) {
-    background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 7%, transparent);
   }
   &.dark .zimos-editor-tool:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) {
     background-color: rgb(255 255 255 / 0.1);
@@ -401,7 +401,7 @@
   /* The first-run «لوّنه بهويتك» sheet is tried on against the store: a breath of dimming above it, not a curtain.
      (The phone's inspector is no dialog at all and has no backdrop; it takes its pane from glass/sheet.css.) */
   [data-slot="sheet-backdrop"]:has(~ * .zimos-editor-peek) {
-    background-color: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 8%, transparent);
   }
   &.dark [data-slot="sheet-backdrop"]:has(~ * .zimos-editor-peek) {
     background-color: rgb(0 0 0 / 0.2);

@@ -10,7 +10,7 @@
    * frame of the sheet's spring.
    * ---------------------------------------------------------------- */
   [data-slot="sheet-backdrop"] {
-    background-color: color-mix(in srgb, var(--color-ink) 32%, transparent);
+    background-color: var(--scrim);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -73,12 +73,12 @@
 
   /* The close button: a small bead of glass at the end of the title. */
   [data-slot="sheet"] [data-slot="sheet-close"] {
-    background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 6%, transparent);
     box-shadow: var(--lg-rim-line);
     color: var(--lg-ink-soft);
   }
   [data-slot="sheet"] [data-slot="sheet-close"]:hover {
-    background-color: color-mix(in srgb, var(--color-ink) 11%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 11%, transparent);
     color: var(--color-ink);
   }
 

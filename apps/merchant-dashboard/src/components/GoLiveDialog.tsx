@@ -183,7 +183,7 @@ function GoLivePanel({ holding }: { holding: boolean }) {
   const instructions = goLiveInfo?.paymentInstructions ? goLiveInfo.paymentInstructions[locale] ?? goLiveInfo.paymentInstructions.ar ?? goLiveInfo.paymentInstructions.en : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 py-8 sm:py-12" onMouseDown={() => !busy && closeGoLive(false)}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-scrim p-4 py-8 sm:py-12" onMouseDown={() => !busy && closeGoLive(false)}>
       <div
         ref={dialogRef}
         tabIndex={-1}
