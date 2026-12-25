@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button, Card, cn, ZLoader } from "@store-builder/ui";
-import { dashboardSetupGuide, funnelsList, insightsGetOverview } from "@store-builder/api-client";
+import { dashboardSetupGuide, funnelsList, insightsGetOverview, type InsightsOverview } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -10,9 +10,8 @@ import { fetchOrderStats } from "@/lib/orderStats";
 import { isPermissionError } from "@/lib/errors";
 import { HELP_CHAT_ENABLED } from "@/lib/features";
 import { formatMoney } from "@/lib/format";
-import { rangeWindows, type AnalyticsPair } from "@/lib/analytics";
+import { rangeWindows } from "@/lib/analytics";
 import { warm } from "@/lib/requestCache";
-import { fetchAnalyticsPair, takePrefetchedAnalyticsSummary } from "@/lib/analyticsPrefetch";
 import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { AssistantsCard, useAssistantsCard } from "@/pages/home/AssistantsCard";
 import { HomeNumbers } from "@/pages/home/HomeNumbers";
@@ -50,6 +49,22 @@ const STRINGS = {
   },
 } satisfies Messages;
 
+/** The numbers of the page's first period, kept for useStorePeriod, which asks for them the same way. */
+function readFirstPeriod(workspaceId: string): Promise<InsightsOverview | null> {
+  let reading: Promise<InsightsOverview | null> = Promise.resolve(null);
+  warm(() => {
+    reading = insightsGetOverview(apiClient, workspaceId, {
+      ...rangeWindows(HOME_RANGE).current,
+      compare: "previous",
+      funnelId: undefined,
+    });
+  });
+  return reading.catch((err) => {
+    if (isPermissionError(err)) return null;
+    throw err;
+  });
+}
+
 /**
  * The store at a glance. With analytics.view the period picker heads the page,
  * who is on the store now under it with the globe behind them (LiveHead), then
@@ -69,20 +84,15 @@ export function DashboardHomePage() {
   const common = useCommon();
   const analyticsAllowed = canViewAnalytics(currentWorkspace?.role);
 
-  // Null: analytics are not available to this role, so the fallback shows.
-  const summary = useAsync<AnalyticsPair | null>(
-    () =>
-      analyticsAllowed
-        ? (takePrefetchedAnalyticsSummary(workspaceId, "30d") ?? fetchAnalyticsPair(workspaceId, "30d")).catch((err) => {
-            if (isPermissionError(err)) return null;
-            throw err;
-          })
-        : Promise.resolve(null),
+  // The page's own numbers, on its first period: whether this member may read analytics, and whether the store has
+  // orders yet, are in that one answer. Null: analytics are not available to this role, so the fallback shows.
+  const summary = useAsync<InsightsOverview | null>(
+    () => (analyticsAllowed ? readFirstPeriod(workspaceId) : Promise.resolve(null)),
     [workspaceId, analyticsAllowed]
   );
   const analytics = summary.data;
   const withAnalytics = Boolean(analytics);
-  const starting = analytics?.current.orders.placed === 0;
+  const starting = analytics?.metrics.orders.value === 0;
   const period = useStorePeriod(withAnalytics);
   const assistants = useAssistantsCard();
 
@@ -105,19 +115,14 @@ export function DashboardHomePage() {
     [workspaceId, rollUp]
   );
 
-  // What the overview's parts (SetupGuideCard, useStorePeriod on its first
-  // range) read once the summary is here, read with it: the same paths, so
-  // each part's own read finds the answer kept (lib/requestCache `warm`).
+  // What the page's parts (SetupGuideCard, StoreHealth, the funnel filter)
+  // read once the numbers are here, read with them: the same paths, so each
+  // part's own read finds the answer kept (lib/requestCache `warm`).
   useEffect(() => {
     if (!analyticsAllowed || !workspaceId) return;
     warm(() => {
       void dashboardSetupGuide(apiClient, workspaceId).catch(() => undefined);
       void funnelsList(apiClient, workspaceId).catch(() => undefined);
-      void insightsGetOverview(apiClient, workspaceId, {
-        ...rangeWindows(HOME_RANGE).current,
-        compare: "previous",
-        funnelId: undefined,
-      }).catch(() => undefined);
     });
   }, [workspaceId, analyticsAllowed]);
 

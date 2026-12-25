@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
+import { ApiError } from "@store-builder/api-client";
 import type {
-  AnalyticsSummary,
   ConfirmationQueueCounts,
   InsightsMetricKey,
   InsightsOverview,
@@ -12,19 +12,6 @@ import type {
 import { api, fake, testWorkspace } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { DashboardHomePage } from "./DashboardHomePage";
-
-const summary = (gross: number) =>
-  fake<AnalyticsSummary>({
-    range: { from: "2026-08-22T00:00:00.000Z", to: "2026-09-21T00:00:00.000Z", timeZone: "UTC" },
-    currency: "EGP",
-    orders: { placed: 10, pending: 2, confirmed: 6, rejected: 1, unreachable: 1, postponed: 0, cancelled: 0, delivered: 4, returned: 1 },
-    rates: { confirmation: 75, delivery: 66.7, return: 20 },
-    revenue: { gross, delivered: 100000, collected: 90000, refunded: 0, shippingCharged: 5000, discounts: 2000, averageOrderValue: 25000 },
-    profit: { deliveredItemsRevenue: 95000, discounts: 2000, productCost: 40000, refunded: 0, grossProfit: 53000, costCoverage: 100 },
-    series: [],
-    topProducts: [{ productId: "prd_1", name: "Linen shirt", quantity: 7, revenue: 140000 }],
-    newCustomers: 3,
-  });
 
 const METRIC_KEYS: InsightsMetricKey[] = [
   "visits",
@@ -55,6 +42,7 @@ const overview = fake<InsightsOverview>({
   moneyMetrics: ["sales", "averageOrderValue", "netProfit"],
   metrics: {
     ...Object.fromEntries(METRIC_KEYS.map((key) => [key, { value: 0, previous: 0 }])),
+    orders: { value: 10, previous: 8 },
     sales: { value: 250000, previous: 200000 },
     confirmationRate: { value: 75, previous: null },
   },
@@ -83,10 +71,10 @@ const guide: SetupGuide = {
 };
 
 /** Answers the calls the home page makes through api.request, by path; anything else stays pending. */
-function serveRequests() {
+function serveRequests(numbers: () => Promise<unknown> = () => Promise.resolve({ overview })) {
   api.request.mockImplementation(((path: string) => {
     const route = String(path).split("?")[0];
-    if (route === "/workspaces/ws_1/analytics/overview") return Promise.resolve({ overview });
+    if (route === "/workspaces/ws_1/analytics/overview") return numbers();
     if (route === "/workspaces/ws_1/setup-guide") return Promise.resolve(guide);
     if (route === "/workspaces/ws_1/funnels") return Promise.resolve({ funnels: [] });
     return new Promise<never>(() => undefined);
@@ -118,7 +106,6 @@ const order = fake<Order>({
 
 describe("DashboardHomePage", () => {
   it("opens on four numbers with their change, and leaves the lists to Analytics", async () => {
-    api.getAnalyticsSummary.mockResolvedValue(summary(250000));
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
     api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
     serveRequests();
@@ -139,6 +126,8 @@ describe("DashboardHomePage", () => {
     expect(api.request).toHaveBeenCalledWith(expect.stringMatching(/^\/workspaces\/ws_1\/analytics\/overview\?.*compare=previous/));
     // One answer holds both periods: the days before are not asked for apart.
     expect(api.request).not.toHaveBeenCalledWith(expect.stringMatching(/compare=none/));
+    // Nor is the analytics summary: whether there are orders yet is in the same answer.
+    expect(api.getAnalyticsSummary).not.toHaveBeenCalled();
 
     // The store's name is its title for a screen reader; the picker stands in its place.
     expect(screen.getByRole("heading", { level: 1 })).toHaveClass("sr-only");
@@ -179,11 +168,21 @@ describe("DashboardHomePage", () => {
     expect(api.request).not.toHaveBeenCalledWith(expect.stringMatching(/\/setup-guide$|\/funnels$|\/analytics\/overview\?/));
   });
 
-  it("asks for what the overview's parts read while the summary is still on its way", async () => {
-    api.getAnalyticsSummary.mockReturnValue(new Promise<never>(() => undefined));
+  it("falls back to the order roll-up when the server refuses this member the analytics", async () => {
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
     api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
-    serveRequests();
+    serveRequests(() => Promise.reject(new ApiError("Forbidden", 403, "FORBIDDEN", {})));
+
+    renderWithProviders(<DashboardHomePage />, { route: "/" });
+
+    expect(await screen.findByText("Total orders")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Your store's numbers" })).not.toBeInTheDocument();
+  });
+
+  it("asks for what the page's parts read while the numbers are still on their way", async () => {
+    api.getConfirmationQueueCounts.mockResolvedValue(queue);
+    api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
+    serveRequests(() => new Promise<never>(() => undefined));
 
     renderWithProviders(<DashboardHomePage />, { route: "/" });
 
@@ -192,17 +191,15 @@ describe("DashboardHomePage", () => {
       expect(api.request).toHaveBeenCalledWith("/workspaces/ws_1/funnels");
       expect(api.request).toHaveBeenCalledWith(expect.stringMatching(/^\/workspaces\/ws_1\/analytics\/overview\?.*compare=previous/));
     });
-    // The overview itself still waits for the summary.
+    // The page itself still waits for the numbers.
     expect(screen.queryByText("Get your store ready")).not.toBeInTheDocument();
   });
 
   it("shows a store with no orders yet its sales first, and its next step under them", async () => {
-    const quiet = summary(0);
-    quiet.orders.placed = 0;
-    api.getAnalyticsSummary.mockResolvedValue(quiet);
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
     api.listOrders.mockResolvedValue({ orders: [], nextCursor: null });
-    serveRequests();
+    const quiet = { ...overview, metrics: { ...overview.metrics, orders: { value: 0, previous: null }, sales: { value: 0, previous: null } } };
+    serveRequests(() => Promise.resolve({ overview: quiet }));
 
     renderWithProviders(<DashboardHomePage />, { route: "/" });
 

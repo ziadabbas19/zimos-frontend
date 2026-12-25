@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -203,6 +203,10 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
 
   // Beside the numbers, never in their way: a board without its targets is still a board.
   const refreshedAt = data?.board.refreshedAt;
+  // Read with the first board, and again with each later one: the first board's own arrival asks for nothing.
+  const firstBoard = useRef<string | undefined>(undefined);
+  if (refreshedAt && !firstBoard.current) firstBoard.current = refreshedAt;
+  const laterBoard = refreshedAt === firstBoard.current ? undefined : refreshedAt;
   const [targets, setTargets] = useState<ReportsBoardTargets | null>(null);
   useEffect(() => {
     let left = false;
@@ -212,7 +216,7 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
     return () => {
       left = true;
     };
-  }, [workspaceId, refreshedAt]);
+  }, [workspaceId, laterBoard]);
 
   useVisibleInterval(refresh, AUTO_EVERY, auto);
 
