@@ -61,7 +61,9 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
   const now = running ? points[last].value : null;
   const line = smoothPath(known.map((p) => [x(p.i), y(p.value)] as const));
   const before = points.flatMap((p, i) => (p.previous === null ? [] : [[x(i), y(p.previous)] as const]));
-  const labels = labelIndexes(points.length, plotW);
+  // The two end labels lie inside the plot, the others are centred on their day: room for one and a half of the longest.
+  const longest = points.reduce((most, p) => Math.max(most, p.label.length), 0);
+  const labels = labelIndexes(points.length, plotW, Math.max(72, longest * 6.4 * 1.5 + 12));
   const drawn = known.length > 1 && (max > 0 || min < 0);
 
   // A shorter range may arrive while a point is picked.

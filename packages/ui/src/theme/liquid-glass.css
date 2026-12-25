@@ -29,10 +29,10 @@
      black image. The overlay (menus, dialogs) is a step more solid, and what lies
      beneath it is blurred past reading: a form is filled in there. */
   /* The silver of the glass: what the panes' lines, heads and shade are mixed from. The
-     indigo of every pale fill (tokens.css), so no line or head on a page reads as grey. */
+     blue of every pale fill (tokens.css), so no line or head on a page reads as grey. */
   --lg-silver: var(--wash);
-  /* The brand a third of the way to ink: the main action, and where you are. */
-  --lg-tint: color-mix(in srgb, var(--brand) 68%, #0b2054);
+  /* The brand itself, as the logo wears it: the main action, and where you are. */
+  --lg-tint: var(--brand);
   /* And the one blue of the light look: buttons, links, charts, what is selected. */
   &:not(.dark) {
     --color-primary: var(--lg-tint);
@@ -114,8 +114,8 @@
      brand is left to the main action, so there is one of it on a screen. */
   --lg-on-fill: color-mix(in srgb, var(--color-primary) 10%, var(--color-paper-raised));
   --lg-on-ink: color-mix(in srgb, var(--color-primary) 86%, black);
-  /* The main action, and where you are: the brand's deep shade, one flat colour (an image
-     only because it is drawn over other layers). It holds white text above 7:1. "Where you
+  /* The main action, and where you are: the brand, one flat colour (an image
+     only because it is drawn over other layers). It holds white text at 5.2:1. "Where you
      are" is the same in the dark looks. */
   --lg-brand-solid: var(--lg-tint);
   --lg-on-brand: #fff;

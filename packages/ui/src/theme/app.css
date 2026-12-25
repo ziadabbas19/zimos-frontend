@@ -46,11 +46,11 @@
   --color-success: #357150;
   --color-success-soft: #e5f0e9;
 
-  /* The one typeface of both apps, text, headings and numbers alike: Plex for
-     Latin, and its own Arabic for the letters it has none of, so a line that
-     mixes the two keeps one rhythm. To change it, change this line (and the
+  /* The one typeface of both apps, text, headings and numbers alike: Alexandria,
+     which draws Latin and Arabic in one hand, so a line that mixes the two
+     keeps one rhythm. To change it, change this line (and the
      files in fonts.css) — see packages/ui/DESIGN_SYSTEM.md §2. */
-  --font-app: "IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-app: "Alexandria Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-app);
   --font-sans: var(--font-app);
 
@@ -359,6 +359,14 @@ html.dark {
   }
   html {
     @apply font-sans;
+  }
+  /* A line that is cut at its end is cut below too, and Alexandria's Arabic hangs lower than
+     its line box: without this room the ي of "في" loses its dots. The same is taken back
+     outside, so no row grows. A padding or margin the element names itself still wins. */
+  .truncate,
+  [class*="line-clamp-"] {
+    padding-block-end: 0.25em;
+    margin-block-end: -0.25em;
   }
 }
 /* ------------------------------------------------------------------ *
