@@ -10,7 +10,7 @@ import { useToast } from "@/components/Toast";
 import { PlanSummary } from "@/components/plans/PlanPicker";
 import { legalUrl } from "@/lib/legalLinks";
 import { formatDays } from "@/lib/planDisplay";
-import { useLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
+import { getLocale, say, useLocale, useT, fmt, textIn, type Messages } from "@/i18n/LocaleContext";
 
 const STRINGS = {
   en: {
@@ -180,7 +180,7 @@ function GoLivePanel({ holding }: { holding: boolean }) {
 
   const plan = billing?.subscription.plan ?? null;
   const goLiveInfo = billing?.goLive ?? null;
-  const instructions = goLiveInfo?.paymentInstructions ? goLiveInfo.paymentInstructions[locale] ?? goLiveInfo.paymentInstructions.ar ?? goLiveInfo.paymentInstructions.en : null;
+  const instructions = goLiveInfo?.paymentInstructions ? textIn(goLiveInfo.paymentInstructions, locale) ?? goLiveInfo.paymentInstructions.ar ?? goLiveInfo.paymentInstructions.en : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-scrim p-4 py-8 sm:py-12" onMouseDown={() => !busy && closeGoLive(false)}>
@@ -232,7 +232,7 @@ function GoLivePanel({ holding }: { holding: boolean }) {
             </div>
           ) : !billing ? (
             <div className="flex justify-center py-6">
-              <ZLoader />
+              <ZLoader label={say(getLocale(), { en: "Loading", ar: "جارٍ التحميل" })} />
             </div>
           ) : !plan ? (
             <p className="text-sm text-ink">{t.noPlan}</p>

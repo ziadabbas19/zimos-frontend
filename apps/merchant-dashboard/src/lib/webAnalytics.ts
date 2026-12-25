@@ -1,4 +1,4 @@
-import { getLocale } from "@/i18n/LocaleContext";
+import { textIn, getLocale } from "@/i18n/LocaleContext";
 import type { WebAnalyticsFilterKey, WebAnalyticsFilters, WebAnalyticsUnit } from "@store-builder/api-client";
 import { addDays, parseDay } from "@/lib/reportRange";
 import { rangeNow } from "@/lib/timeWindow";
@@ -141,7 +141,7 @@ export function formatDuration(seconds: number | null | undefined): string {
   const s = Math.round(seconds);
   const m = Math.floor(s / 60);
   const h = Math.floor(m / 60);
-  const u = getLocale() === "ar" ? { h: "س", m: "د", s: "ث" } : { h: "h", m: "m", s: "s" };
+  const u = textIn({ en: { h: "h", m: "m", s: "s" }, ar: { h: "س", m: "د", s: "ث" } }, getLocale());
   const n = (value: number) => numberFormat({ useGrouping: false }).format(value);
   if (h > 0) return `${n(h)}${u.h} ${n(m % 60)}${u.m}`;
   if (m > 0) return `${n(m)}${u.m} ${n(s % 60)}${u.s}`;

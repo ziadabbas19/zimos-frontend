@@ -9,7 +9,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { isPermissionError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
-import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { getLocale, say, fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Field } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -192,7 +192,7 @@ export function WhatsappTemplatesPanel() {
       {syncError && <Alert variant="danger">{syncError}</Alert>}
       {templates === null ? (
         <div className="flex justify-center py-4 text-ink-soft">
-          <ZLoader />
+          <ZLoader label={say(getLocale(), { en: "Loading", ar: "جارٍ التحميل" })} />
         </div>
       ) : error && isPermissionError(error) ? (
         <p className="text-sm text-ink-soft">{t.noPermission}</p>

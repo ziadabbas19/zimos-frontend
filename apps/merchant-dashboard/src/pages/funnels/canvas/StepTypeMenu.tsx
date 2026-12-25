@@ -1,5 +1,5 @@
 import { IconCard, IconCheck, IconClick, IconClose, type IconComponent } from "@/components/icons";
-import { useLocale } from "@/i18n/LocaleContext";
+import { useLocale, textIn } from "@/i18n/LocaleContext";
 import { STEP_TYPE_LABELS } from "../FunnelEditorPage.strings";
 import type { UiEdgeCondition, UiStepType } from "../funnelAdapter";
 import { STEP_TONE, STEP_TYPE_ORDER, StepIcon } from "../editor/funnelMeta";
@@ -35,7 +35,7 @@ export function StepTypeMenu({ onPick, autoFocus = false }: { onPick: (type: UiS
             <span aria-hidden className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${STEP_TONE[type]}`}>
               <StepIcon type={type} className="size-4" />
             </span>
-            {STEP_TYPE_LABELS[locale][type]}
+            {textIn(STEP_TYPE_LABELS, locale)[type]}
           </button>
         </li>
       ))}

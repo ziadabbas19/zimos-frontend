@@ -1,7 +1,7 @@
 import { orderListExtrasOf, type Order, type OrderStage } from "@store-builder/api-client";
 import { formatMoney, placeName } from "@/lib/format";
 import { providerName } from "@/lib/providers";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { getIntlLocale, fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { StatusBadge } from "@/components/StatusBadge";
 import { RiskBadge } from "@/pages/fraud/RiskBadge";
 import { STAGE_TONE, useOrderLabels } from "../orderLabels";
@@ -194,7 +194,7 @@ export function OrderColumnCell({
 /** "Egypt" for "EG", in the viewer's language; the code itself when the browser can't say. */
 function regionName(code: string, locale: string): string {
   try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+    return new Intl.DisplayNames([locale === "ar" ? "ar" : getIntlLocale()], { type: "region" }).of(code) ?? code;
   } catch {
     return code;
   }

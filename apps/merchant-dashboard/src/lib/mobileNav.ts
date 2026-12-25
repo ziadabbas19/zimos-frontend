@@ -1,5 +1,5 @@
 import { dashboardGetMobileNav } from "@store-builder/api-client";
-import type { Locale } from "@/i18n/LocaleContext";
+import { textIn, type Locale } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { createRowStore } from "@/lib/shortcutRows";
@@ -47,7 +47,7 @@ const DOCK_LABELS: Record<Locale, Partial<Record<string, string>>> = {
 };
 
 export function dockLabel(entry: ShortcutEntry, locale: Locale): string {
-  return DOCK_LABELS[locale][entry.id] ?? entry.title[locale];
+  return textIn(DOCK_LABELS, locale)[entry.id] ?? textIn(entry.title, locale);
 }
 
 /** The slots of `ids` this member may open, in that order, four at most. Home is everyone's. */

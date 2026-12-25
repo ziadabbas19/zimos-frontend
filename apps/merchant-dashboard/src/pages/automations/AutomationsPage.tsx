@@ -21,7 +21,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { ApiError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { ListSkeleton } from "@/components/list";
@@ -255,7 +255,7 @@ export function AutomationsPage() {
     try {
       await automationFlowsEnableTemplate(apiClient, workspaceId, template.key, locale === "en" ? "en" : "ar", couponCode ? { couponCode } : {});
       setCouponFor(null);
-      toast.success(fmt(t.templateEnabled, { name: template.name[locale === "en" ? "en" : "ar"] }));
+      toast.success(fmt(t.templateEnabled, { name: textIn(template.name, locale) }));
       await Promise.all([rules.refresh({ silent: true }), templates.refresh({ silent: true })]);
       if (template.whatsappTemplates.length > 0) setMessagesOf(template);
     } catch (err) {
@@ -378,8 +378,8 @@ export function AutomationsPage() {
                     <TriggerTile trigger={template.trigger} />
                     {/* On a phone the words take the whole row and the button goes under them. */}
                     <div className="min-w-0 flex-1 basis-[calc(100%-3.25rem)] sm:basis-0">
-                      <h3 className="text-sm font-semibold text-ink">{template.name[lang]}</h3>
-                      <p className="mt-0.5 max-w-3xl text-[13px] leading-5 text-ink-soft">{template.description[lang]}</p>
+                      <h3 className="text-sm font-semibold text-ink">{textIn(template.name, lang)}</h3>
+                      <p className="mt-0.5 max-w-3xl text-[13px] leading-5 text-ink-soft">{textIn(template.description, lang)}</p>
                       <div className="mt-2.5">
                         <AutomationFlow trigger={template.trigger} steps={template.steps} />
                       </div>
@@ -401,7 +401,7 @@ export function AutomationsPage() {
                           size="sm"
                           variant="outline"
                           className="pointer-coarse:min-h-11"
-                          aria-label={`${t.enable}: ${template.name[lang]}`}
+                          aria-label={`${t.enable}: ${textIn(template.name, lang)}`}
                           disabled={enabling === template.key}
                           onClick={() => switchOn(template)}
                         >
@@ -551,7 +551,7 @@ export function AutomationsPage() {
       <Modal
         open={Boolean(couponFor)}
         onClose={() => setCouponFor(null)}
-        title={couponFor?.name[lang] ?? ""}
+        title={textIn(couponFor?.name, lang) ?? ""}
         footer={
           <>
             <Button variant="outline" onClick={() => setCouponFor(null)}>
@@ -569,7 +569,7 @@ export function AutomationsPage() {
       <Modal
         open={Boolean(messagesOf)}
         onClose={() => setMessagesOf(null)}
-        title={messagesOf ? fmt(t.messagesTitle, { name: messagesOf.name[lang] }) : ""}
+        title={messagesOf ? fmt(t.messagesTitle, { name: textIn(messagesOf.name, lang) }) : ""}
         description={t.messagesDesc}
         footer={<Button onClick={() => setMessagesOf(null)}>{t.close}</Button>}
       >

@@ -9,7 +9,7 @@ import {
   type Permission,
   type SetupStepKey,
 } from "@store-builder/api-client";
-import type { Locale } from "@/i18n/LocaleContext";
+import { say, textIn, type Locale } from "@/i18n/LocaleContext";
 import { formatCount, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
 import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { apiClient } from "@/lib/apiClient";
@@ -220,10 +220,10 @@ const otherPeriods = (range: AnalyticsRange) => (range === "today" ? [NEXT.yeste
 function change(value: number, previous: number | null, locale: Locale): string {
   if (!previous) return "";
   const percent = Math.round(((value - previous) / previous) * 100);
-  if (percent === 0) return locale === "ar" ? "مثل الفترة السابقة تقريبًا 〰️" : "About the same as the period before 〰️";
+  if (percent === 0) return say(locale, { en: "About the same as the period before 〰️", ar: "مثل الفترة السابقة تقريبًا 〰️" });
   const by = formatPercentValue(Math.abs(percent) / 100, 0);
-  if (percent > 0) return locale === "ar" ? `أعلى من الفترة السابقة بنسبة ${by} 📈` : `Up ${by} on the period before 📈`;
-  return locale === "ar" ? `أقل من الفترة السابقة بنسبة ${by} 📉` : `Down ${by} on the period before 📉`;
+  if (percent > 0) return say(locale, { en: "Up {by} on the period before 📈", ar: "أعلى من الفترة السابقة بنسبة {by} 📈" }, { by });
+  return say(locale, { en: "Down {by} on the period before 📉", ar: "أقل من الفترة السابقة بنسبة {by} 📉" }, { by });
 }
 
 /** The calls due now, the number the menu and the home page show; null for a role that may not read the queue. */
@@ -240,13 +240,13 @@ export async function readFact(fact: Fact, store: FactReader, locale: Locale, op
     text,
     guide: null,
     links: over.links ?? (over.to ? [{ label: over.label ?? openPage, to: over.to }] : []),
-    next: (over.next ?? []).map((text) => text[locale]),
+    next: (over.next ?? []).map((text) => textIn(text, locale)),
     support: false,
   });
   if (!mayRead(fact.kind, store))
-    return answer(ar ? "دورك في هذا المتجر لا يفتح هذه الأرقام 🔒 يستطيع صاحب المتجر أن يفتحها لك من «الأعضاء والدعوات» في الإعدادات." : "Your role in this store doesn't open these numbers 🔒 The store's owner can open them for you from «Members and invites» in Settings.");
+    return answer(say(locale, { en: "Your role in this store doesn't open these numbers 🔒 The store's owner can open them for you from «Members and invites» in Settings.", ar: "دورك في هذا المتجر لا يفتح هذه الأرقام 🔒 يستطيع صاحب المتجر أن يفتحها لك من «الأعضاء والدعوات» في الإعدادات." }));
 
-  const when = PERIOD[fact.range][locale];
+  const when = textIn(PERIOD[fact.range], locale);
   const overview = () => insightsGetOverview(apiClient, store.id, { ...rangeWindows(fact.range).current, compare: "previous", funnelId: undefined });
 
   switch (fact.kind) {
@@ -256,94 +256,92 @@ export async function readFact(fact: Fact, store: FactReader, locale: Locale, op
       const lines = [
         ...(today
           ? [
-              `- ${ar ? "المبيعات اليوم" : "Sales today"}: **${formatMoney(today.metrics.sales.value, today.currency)}** 💰`,
-              `- ${ar ? "الطلبات اليوم" : "Orders today"}: **${formatCount(today.metrics.orders.value)}** 📦`,
-              `- ${ar ? "الزيارات اليوم" : "Visits today"}: **${formatCount(today.metrics.visits.value)}** 👀`,
+              `- ${say(locale, { en: "Sales today", ar: "المبيعات اليوم" })}: **${formatMoney(today.metrics.sales.value, today.currency)}** 💰`,
+              `- ${say(locale, { en: "Orders today", ar: "الطلبات اليوم" })}: **${formatCount(today.metrics.orders.value)}** 📦`,
+              `- ${say(locale, { en: "Visits today", ar: "الزيارات اليوم" })}: **${formatCount(today.metrics.visits.value)}** 👀`,
             ]
           : []),
-        `- ${ar ? "بانتظار التأكيد" : "Waiting for confirmation"}: **${formatCount(due ?? pipeline.stages.pending_confirmation)}** 📞`,
-        `- ${ar ? "جاهزة للشحن" : "Ready to ship"}: **${formatCount(pipeline.stages.ready_to_ship)}** 🚚`,
+        `- ${say(locale, { en: "Waiting for confirmation", ar: "بانتظار التأكيد" })}: **${formatCount(due ?? pipeline.stages.pending_confirmation)}** 📞`,
+        `- ${say(locale, { en: "Ready to ship", ar: "جاهزة للشحن" })}: **${formatCount(pipeline.stages.ready_to_ship)}** 🚚`,
       ];
-      return answer(`${ar ? "هذا وضع متجرك الآن 👇" : "Here is your store right now 👇"}\n${lines.join("\n")}`, { to: seesSales ? "/analytics" : "/orders", next: seesSales ? [NEXT.best, NEXT.week] : [] });
+      return answer(`${say(locale, { en: "Here is your store right now 👇", ar: "هذا وضع متجرك الآن 👇" })}\n${lines.join("\n")}`, { to: seesSales ? "/analytics" : "/orders", next: seesSales ? [NEXT.best, NEXT.week] : [] });
     }
     case "sales": {
       const { metrics, currency } = await overview();
       const { value, previous } = metrics.sales;
       const next = [...otherPeriods(fact.range), value !== null && previous !== null && value < previous ? NEXT.lowSales : NEXT.best];
-      if (!value) return answer(ar ? `لا توجد مبيعات ${when} بعد 🌱 تأكد أن إعلاناتك تعمل وأن رابط متجرك منشور.` : `No sales ${when} yet 🌱 Check that your ads are running and your store's link is out there.`, { to: "/analytics", next });
+      if (!value) return answer(say(locale, { en: "No sales {when} yet 🌱 Check that your ads are running and your store's link is out there.", ar: "لا توجد مبيعات {when} بعد 🌱 تأكد أن إعلاناتك تعمل وأن رابط متجرك منشور." }, { when }), { to: "/analytics", next });
       const orders = countOf("order", metrics.orders.value ?? 0);
-      return answer([ar ? `بعت بقيمة **${formatMoney(value, currency)}** ${when} من ${orders} 💰` : `You sold **${formatMoney(value, currency)}** ${when}, from ${orders} 💰`, change(value, previous, locale)].filter(Boolean).join("\n"), { to: "/analytics", next });
+      return answer([say(locale, { en: "You sold **{value}** {when}, from {orders} 💰", ar: "بعت بقيمة **{value}** {when} من {orders} 💰" }, { value: formatMoney(value, currency), when, orders }), change(value, previous, locale)].filter(Boolean).join("\n"), { to: "/analytics", next });
     }
     case "orders": {
       const { value, previous } = (await overview()).metrics.orders;
       const next = [...otherPeriods(fact.range), NEXT.toConfirm];
-      if (!value) return answer(ar ? `لم تصل طلبات ${when} بعد 🌱` : `No orders ${when} yet 🌱`, { to: "/orders", next });
-      return answer([ar ? `وصلك **${countOf("order", value)}** ${when} 📦` : `You got **${countOf("order", value)}** ${when} 📦`, change(value, previous, locale)].filter(Boolean).join("\n"), { to: "/orders", next });
+      if (!value) return answer(say(locale, { en: "No orders {when} yet 🌱", ar: "لم تصل طلبات {when} بعد 🌱" }, { when }), { to: "/orders", next });
+      return answer([say(locale, { en: "You got **{value}** {when} 📦", ar: "وصلك **{value}** {when} 📦" }, { value: countOf("order", value), when }), change(value, previous, locale)].filter(Boolean).join("\n"), { to: "/orders", next });
     }
     case "visits": {
       const { visits, conversionRate } = (await overview()).metrics;
       const next = otherPeriods(fact.range);
-      if (!visits.value) return answer(ar ? `لا توجد زيارات ${when} بعد 👀 شارك رابط متجرك أو شغّل إعلانًا.` : `No visits ${when} yet 👀 Share your store's link or start an ad.`, { to: "/analytics/web", next });
-      const bought = conversionRate.value === null ? "" : ar ? `اشترى منهم ${formatPercentValue(conversionRate.value / 100)} 🛒` : `${formatPercentValue(conversionRate.value / 100)} of them ordered 🛒`;
-      return answer([`${ar ? "زيارات متجرك" : "Visits to your store"} ${when}: **${formatCount(visits.value)}** 👀`, change(visits.value, visits.previous, locale), bought].filter(Boolean).join("\n"), { to: "/analytics/web", next });
+      if (!visits.value) return answer(say(locale, { en: "No visits {when} yet 👀 Share your store's link or start an ad.", ar: "لا توجد زيارات {when} بعد 👀 شارك رابط متجرك أو شغّل إعلانًا." }, { when }), { to: "/analytics/web", next });
+      const bought = conversionRate.value === null ? "" : say(locale, { en: "{value} of them ordered 🛒", ar: "اشترى منهم {value} 🛒" }, { value: formatPercentValue(conversionRate.value / 100) });
+      return answer([`${say(locale, { en: "Visits to your store", ar: "زيارات متجرك" })} ${when}: **${formatCount(visits.value)}** 👀`, change(visits.value, visits.previous, locale), bought].filter(Boolean).join("\n"), { to: "/analytics/web", next });
     }
     case "best": {
       const { topProducts, currency } = await overview();
       const top = topProducts.filter((product) => product.name).slice(0, 5);
       const next = [NEXT.soldOut, NEXT.salesToday];
-      if (top.length === 0) return answer(ar ? `لم يُبع أي منتج ${when} بعد 🌱` : `No product was sold ${when} yet 🌱`, { to: "/analytics?tab=products", next });
+      if (top.length === 0) return answer(say(locale, { en: "No product was sold {when} yet 🌱", ar: "لم يُبع أي منتج {when} بعد 🌱" }, { when }), { to: "/analytics?tab=products", next });
       const list = top.map((product, i) => `${i + 1}. ${product.name}: ${countOf("piece", product.quantity)}، ${formatMoney(product.sales, currency)}`.replace("،", ar ? "،" : ","));
-      return answer(`${ar ? "الأكثر مبيعًا" : "Your best sellers"} ${when} 🏆\n${list.join("\n")}`, { to: "/analytics?tab=products", next });
+      return answer(`${say(locale, { en: "Your best sellers", ar: "الأكثر مبيعًا" })} ${when} 🏆\n${list.join("\n")}`, { to: "/analytics?tab=products", next });
     }
     case "profit": {
       const { metrics, currency } = await overview();
       const { value, previous } = metrics.netProfit;
       const next = [...otherPeriods(fact.range), NEXT.best];
-      if (value === null) return answer(ar ? `لا أستطيع حساب الربح ${when} بعد 🌱 يحتاج إلى طلبات مُسلَّمة وتكلفة منتجاتك.` : `I can't work out the profit ${when} yet 🌱 It needs delivered orders and what your products cost you.`, { to: "/profit", next });
-      const lead = ar ? `صافي ربحك ${when}: **${formatMoney(value, currency)}** ${value >= 0 ? "💵" : "⚠️"}` : `Your net profit ${when}: **${formatMoney(value, currency)}** ${value >= 0 ? "💵" : "⚠️"}`;
-      return answer([lead, value > 0 && previous !== null && previous > 0 ? change(value, previous, locale) : "", ar ? "يُحسب من الطلبات المُسلَّمة بعد التكاليف التي أدخلتها." : "Counted from delivered orders, after the costs you entered."].filter(Boolean).join("\n"), { to: "/profit", next });
+      if (value === null) return answer(say(locale, { en: "I can't work out the profit {when} yet 🌱 It needs delivered orders and what your products cost you.", ar: "لا أستطيع حساب الربح {when} بعد 🌱 يحتاج إلى طلبات مُسلَّمة وتكلفة منتجاتك." }, { when }), { to: "/profit", next });
+      const lead = say(locale, { en: "Your net profit {when}: **{value}** {value2}", ar: "صافي ربحك {when}: **{value}** {value2}" }, { when, value: formatMoney(value, currency), value2: value >= 0 ? "💵" : "⚠️" });
+      return answer([lead, value > 0 && previous !== null && previous > 0 ? change(value, previous, locale) : "", say(locale, { en: "Counted from delivered orders, after the costs you entered.", ar: "يُحسب من الطلبات المُسلَّمة بعد التكاليف التي أدخلتها." })].filter(Boolean).join("\n"), { to: "/profit", next });
     }
     case "confirmationRate":
     case "deliveryRate": {
       const { value, previous } = (await overview()).metrics[fact.kind];
       const confirming = fact.kind === "confirmationRate";
-      const name = confirming ? (ar ? "نسبة التأكيد" : "Your confirmation rate") : ar ? "نسبة التسليم" : "Your delivery rate";
-      if (value === null) return answer(ar ? `لا توجد طلبات كافية ${when} لحساب ${name} بعد 🌱` : `There aren't enough orders ${when} to count this yet 🌱`, { to: "/analytics" });
-      const before = previous === null ? "" : ar ? `كانت ${formatPercentValue(previous / 100)} في الفترة السابقة ${value >= previous ? "📈" : "📉"}` : `It was ${formatPercentValue(previous / 100)} in the period before ${value >= previous ? "📈" : "📉"}`;
+      const name = confirming ? say(locale, { en: "Your confirmation rate", ar: "نسبة التأكيد" }) : say(locale, { en: "Your delivery rate", ar: "نسبة التسليم" });
+      if (value === null) return answer(say(locale, { en: "There aren't enough orders {when} to count this yet 🌱", ar: "لا توجد طلبات كافية {when} لحساب {name} بعد 🌱" }, { when, name }), { to: "/analytics" });
+      const before = previous === null ? "" : say(locale, { en: "It was {previous} in the period before {value}", ar: "كانت {previous} في الفترة السابقة {value}" }, { previous: formatPercentValue(previous / 100), value: value >= previous ? "📈" : "📉" });
       return answer([`${name} ${when}: **${formatPercentValue(value / 100)}** ${confirming ? "📞" : "🚚"}`, before].filter(Boolean).join("\n"), { to: "/analytics?tab=delivery", next: confirming ? [NEXT.toConfirm] : [NEXT.moreReceived] });
     }
     case "pipeline": {
       const { stages, total } = await apiClient.getOrderPipeline(store.id, {}, signal);
-      const lines = (Object.keys(STAGE_NAME) as OrderStage[]).filter((stage) => stages[stage] > 0).map((stage) => `- ${STAGE_NAME[stage]![locale]}: **${formatCount(stages[stage])}**`);
-      return answer(`${ar ? "كل طلبات متجرك" : "All your store's orders"}: **${formatCount(total)}** 📦${lines.length ? `\n${lines.join("\n")}` : ""}`, { to: "/orders", next: [NEXT.toConfirm, NEXT.toShip] });
+      const lines = (Object.keys(STAGE_NAME) as OrderStage[]).filter((stage) => stages[stage] > 0).map((stage) => `- ${textIn(STAGE_NAME[stage]!, locale)}: **${formatCount(stages[stage])}**`);
+      return answer(`${say(locale, { en: "All your store's orders", ar: "كل طلبات متجرك" })}: **${formatCount(total)}** 📦${lines.length ? `\n${lines.join("\n")}` : ""}`, { to: "/orders", next: [NEXT.toConfirm, NEXT.toShip] });
     }
     case "stage": {
       const stage = fact.stage ?? "pending_confirmation";
       const [pipeline, due] = await Promise.all([apiClient.getOrderPipeline(store.id, {}, signal), stage === "pending_confirmation" ? callsDue(store.id) : null]);
       const all = pipeline.stages[stage] ?? 0;
       const n = due ?? all;
-      const name = due === null ? STAGE_NAME[stage]![locale] : ar ? "التي حان تأكيدها" : "to confirm now";
+      const name = due === null ? textIn(STAGE_NAME[stage]!, locale) : say(locale, { en: "to confirm now", ar: "التي حان تأكيدها" });
       const to = stage === "pending_confirmation" ? "/confirmation-queue" : `/orders?stage=${stage}`;
       const next = stage === "pending_confirmation" ? [NEXT.toShip, NEXT.salesToday] : [NEXT.toConfirm, NEXT.salesToday];
-      if (n === 0 && all === 0) return answer(ar ? `لا توجد طلبات ${name} الآن ✅` : `No orders are ${name} right now ✅`, { to, next });
-      const rest = all > n ? (ar ? `وكل الطلبات التي لم تُؤكَّد بعد: ${formatCount(all)}.` : `All orders not confirmed yet: ${formatCount(all)}.`) : "";
-      if (n === 0) return answer([ar ? "لا مكالمات مستحقة الآن ✅" : "No calls are due right now ✅", rest].join("\n"), { to, next });
-      const tip = stage === "pending_confirmation" ? (ar ? "كلما اتصلت أسرع زاد التأكيد 📞" : "The sooner you call, the more of them say yes 📞") : "";
-      return answer([ar ? `عدد الطلبات ${name}: **${formatCount(n)}** 📦` : `**${countOf("order", n)}** ${name} 📦`, rest, tip].filter(Boolean).join("\n"), { to, next });
+      if (n === 0 && all === 0) return answer(say(locale, { en: "No orders are {name} right now ✅", ar: "لا توجد طلبات {name} الآن ✅" }, { name }), { to, next });
+      const rest = all > n ? say(locale, { en: "All orders not confirmed yet: {all}.", ar: "وكل الطلبات التي لم تُؤكَّد بعد: {all}." }, { all: formatCount(all) }) : "";
+      if (n === 0) return answer([say(locale, { en: "No calls are due right now ✅", ar: "لا مكالمات مستحقة الآن ✅" }), rest].join("\n"), { to, next });
+      const tip = stage === "pending_confirmation" ? say(locale, { en: "The sooner you call, the more of them say yes 📞", ar: "كلما اتصلت أسرع زاد التأكيد 📞" }) : "";
+      return answer([say(locale, { en: "**{orders}** {name} 📦", ar: "عدد الطلبات {name}: **{n}** 📦" }, { orders: countOf("order", n), name, n: formatCount(n) }), rest, tip].filter(Boolean).join("\n"), { to, next });
     }
     case "products": {
       const { active, draft, outOfStock } = await catalogProductSummary(apiClient, store.id);
       return answer(
-        ar
-          ? `المنتجات المعروضة في متجرك: **${formatCount(active)}** 🛍️\n- مسودات: ${formatCount(draft)}\n- نفد مخزونها: ${formatCount(outOfStock)}`
-          : `Products on sale in your store: **${formatCount(active)}** 🛍️\n- Drafts: ${formatCount(draft)}\n- Sold out: ${formatCount(outOfStock)}`,
+        say(locale, { en: "Products on sale in your store: **{active}** 🛍️\n- Drafts: {draft}\n- Sold out: {outOfStock}", ar: "المنتجات المعروضة في متجرك: **{active}** 🛍️\n- مسودات: {draft}\n- نفد مخزونها: {outOfStock}" }, { active: formatCount(active), draft: formatCount(draft), outOfStock: formatCount(outOfStock) }),
         { to: "/catalog", next: outOfStock > 0 ? [NEXT.soldOut, NEXT.best] : [NEXT.best] }
       );
     }
     case "soldOut": {
       const { products } = await apiClient.listProducts(store.id, { status: "active", stock: "out", limit: 10 } as CatalogProductFilters);
-      if (products.length === 0) return answer(ar ? "كل منتجاتك المعروضة متوفرة ✅ لا شيء نفد." : "Everything you have on sale is in stock ✅", { to: "/catalog", next: [NEXT.best] });
-      return answer(`${ar ? "نفد مخزون هذه المنتجات ⚠️ ارفعه لتعود للبيع:" : "These are sold out ⚠️ Raise their stock to sell them again:"}\n${products.map((product) => `- ${product.name}`).join("\n")}`, {
+      if (products.length === 0) return answer(say(locale, { en: "Everything you have on sale is in stock ✅", ar: "كل منتجاتك المعروضة متوفرة ✅ لا شيء نفد." }), { to: "/catalog", next: [NEXT.best] });
+      return answer(`${say(locale, { en: "These are sold out ⚠️ Raise their stock to sell them again:", ar: "نفد مخزون هذه المنتجات ⚠️ ارفعه لتعود للبيع:" })}\n${products.map((product) => `- ${product.name}`).join("\n")}`, {
         links: products.slice(0, 2).map((product) => ({ label: product.name, to: `/catalog/${product.id}` })),
         next: [NEXT.best],
       });
@@ -352,11 +350,11 @@ export async function readFact(fact: Fact, store: FactReader, locale: Locale, op
       const guide = await dashboardSetupGuide(apiClient, store.id);
       const missing = guide.steps.filter((step) => !step.done);
       const needed = missing.filter((step) => !step.optional);
-      if (missing.length === 0) return answer(ar ? "متجرك مكتمل، لا ينقصه شيء 🎉" : "Your store is complete, nothing is missing 🎉", { next: [NEXT.salesToday, NEXT.best] });
-      const line = (step: (typeof missing)[number]) => `- ${STEP_NAME[step.key][locale]}${step.optional ? (ar ? " (اختياري)" : " (optional)") : ""}`;
-      const lead = needed.length === 0 ? (ar ? "الأساسيات كلها جاهزة 🎉 بقي ما هو اختياري:" : "Everything needed is done 🎉 Only optional steps are left:") : ar ? "ينقص متجرك 👇" : "Your store still needs 👇";
+      if (missing.length === 0) return answer(say(locale, { en: "Your store is complete, nothing is missing 🎉", ar: "متجرك مكتمل، لا ينقصه شيء 🎉" }), { next: [NEXT.salesToday, NEXT.best] });
+      const line = (step: (typeof missing)[number]) => `- ${textIn(STEP_NAME[step.key], locale)}${step.optional ? say(locale, { en: " (optional)", ar: " (اختياري)" }) : ""}`;
+      const lead = needed.length === 0 ? say(locale, { en: "Everything needed is done 🎉 Only optional steps are left:", ar: "الأساسيات كلها جاهزة 🎉 بقي ما هو اختياري:" }) : say(locale, { en: "Your store still needs 👇", ar: "ينقص متجرك 👇" });
       return answer(`${lead}\n${[...needed, ...missing.filter((step) => step.optional)].map(line).join("\n")}`, {
-        links: [...needed, ...missing].filter((step, i, all) => all.indexOf(step) === i).slice(0, 2).map((step) => ({ label: STEP_NAME[step.key][locale], to: STEP_NAME[step.key].to })),
+        links: [...needed, ...missing].filter((step, i, all) => all.indexOf(step) === i).slice(0, 2).map((step) => ({ label: textIn(STEP_NAME[step.key], locale), to: STEP_NAME[step.key].to })),
       });
     }
     case "order": {
@@ -364,18 +362,18 @@ export async function readFact(fact: Fact, store: FactReader, locale: Locale, op
       const asked = fact.order!.toLowerCase();
       const exact = orders.filter((order) => order.orderNumber.toLowerCase().replace(/^#/, "") === asked);
       const found = exact.length > 0 ? exact : orders;
-      if (found.length === 0) return answer(ar ? `لم أجد طلبًا برقم ${fact.order} 🔍 راجع الرقم، أو ابحث باسم العميل أو هاتفه في «الطلبات».` : `I found no order with the number ${fact.order} 🔍 Check the number, or search by the customer's name or phone in «Orders».`, { to: "/orders" });
-      if (found.length > 1) return answer(ar ? "وجدت أكثر من طلب بهذا الرقم 📦 أيها تقصد؟" : "I found more than one order like this 📦 Which one?", { links: found.map((order) => ({ label: order.orderNumber, to: `/orders/${order.id}` })) });
+      if (found.length === 0) return answer(say(locale, { en: "I found no order with the number {order} 🔍 Check the number, or search by the customer's name or phone in «Orders».", ar: "لم أجد طلبًا برقم {order} 🔍 راجع الرقم، أو ابحث باسم العميل أو هاتفه في «الطلبات»." }, { order: fact.order! }), { to: "/orders" });
+      if (found.length > 1) return answer(say(locale, { en: "I found more than one order like this 📦 Which one?", ar: "وجدت أكثر من طلب بهذا الرقم 📦 أيها تقصد؟" }), { links: found.map((order) => ({ label: order.orderNumber, to: `/orders/${order.id}` })) });
       const order = await apiClient.getOrder(store.id, found[0].id);
-      const stage = order.stage ? STAGE_NAME[order.stage]?.[locale] : undefined;
+      const stage = order.stage ? textIn(STAGE_NAME[order.stage], locale) : undefined;
       return answer(
         [
-          `${ar ? "الطلب" : "Order"} **${order.orderNumber}** 📦`,
-          ...(stage ? [`- ${ar ? "الحالة" : "Status"}: ${stage}`] : []),
-          `- ${ar ? "الإجمالي" : "Total"}: ${formatMoney(order.totalAmount, order.currency)}`,
-          ...(found[0].customerName ? [`- ${ar ? "العميل" : "Customer"}: ${found[0].customerName}`] : []),
+          `${say(locale, { en: "Order", ar: "الطلب" })} **${order.orderNumber}** 📦`,
+          ...(stage ? [`- ${say(locale, { en: "Status", ar: "الحالة" })}: ${stage}`] : []),
+          `- ${say(locale, { en: "Total", ar: "الإجمالي" })}: ${formatMoney(order.totalAmount, order.currency)}`,
+          ...(found[0].customerName ? [`- ${say(locale, { en: "Customer", ar: "العميل" })}: ${found[0].customerName}`] : []),
         ].join("\n"),
-        { to: `/orders/${order.id}`, label: ar ? "افتح الطلب" : "Open the order" }
+        { to: `/orders/${order.id}`, label: say(locale, { en: "Open the order", ar: "افتح الطلب" }) }
       );
     }
   }

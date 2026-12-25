@@ -20,7 +20,7 @@ import { overlayTarget } from "@/components/overlayRoot";
 import { useMediaQuery } from "@/components/report/useMediaQuery";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { englishOf, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { ASSISTANT_ENABLED } from "@/lib/features";
 import { hasPermission } from "@/lib/permissions";
@@ -245,11 +245,11 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
   }
 
   function ask(question: HelpQuestion) {
-    say({ from: "me", text: question.question[locale] }, { from: "bot", kind: "answer", question });
+    say({ from: "me", text: textIn(question.question, locale) }, { from: "bot", kind: "answer", question });
   }
 
   function chooseTopic(topic: HelpTopicId) {
-    const name = HELP_TOPICS.find((entry) => entry.id === topic)?.label[locale] ?? topic;
+    const name = textIn(HELP_TOPICS.find((entry) => entry.id === topic)?.label, locale) ?? topic;
     say({ from: "me", text: name }, { from: "bot", kind: "topic", topic });
   }
 
@@ -259,7 +259,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
     for (const line of lines) {
       if (line.from === "me") turns.push({ from: "me", text: line.text });
       else if (line.kind === "reply") turns.push({ from: "bot", text: line.answer.text });
-      else if (line.kind === "answer") turns.push({ from: "bot", text: line.question.steps[locale].join("\n") });
+      else if (line.kind === "answer") turns.push({ from: "bot", text: textIn(line.question.steps, locale).join("\n") });
     }
     return turns.slice(-MAX_TURNS).map((turn) => ({ ...turn, text: turn.text.slice(0, MAX_TURN_CHARS) }));
   }
@@ -292,7 +292,8 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
     if (!text || waiting.current) return;
     setDraft("");
     const turn = lines.filter((line) => line.from === "me").length;
-    const talk = hearSmallTalk(text, locale, firstName, turn);
+    // A question of ours, pressed under an answer in another language, is known by the English it came from.
+    const talk = hearSmallTalk(englishOf(text), locale, firstName, turn);
     if (talk.question === "" && talk.text) {
       const next = talk.ids.some((id) => id === "joke" || id === "laugh") ? [t.askJoke] : talk.ids.some((id) => RESTS.has(id)) ? [] : starters.slice(0, 3).map((starter) => starter.text);
       say({ from: "me", text }, { from: "bot", kind: "reply", answer: { text: talk.text, guide: null, links: [], next, support: false } });
@@ -301,7 +302,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
 
     // What was asked, without its greeting. A greeting's own words can be the question too: "المتجر عامل ايه".
     const asked = talk.question;
-    const wholeFact = factAsked(text, lastFact.current);
+    const wholeFact = factAsked(englishOf(text), lastFact.current);
     const fact = factAsked(asked, lastFact.current) ?? wholeFact;
     const greeted: NewLine[] = talk.text && !(wholeFact && !factAsked(asked, lastFact.current)) ? [{ from: "bot", kind: "reply", answer: { text: talk.text, guide: null, links: [], next: [], support: false } }] : [];
     const written = (): NewLine => ({ from: "bot", ...writtenAnswer(asked, locale, t.openPage, { role: currentWorkspace?.role, permissions: currentWorkspace?.permissions }) });
@@ -370,7 +371,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
     "w-full cursor-pointer rounded-xl bg-paper px-3.5 py-2.5 text-start text-sm font-medium text-ink ring-1 ring-line transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-60 pointer-coarse:py-3";
   const choice = (question: HelpQuestion) => (
     <button key={question.id} type="button" onClick={() => ask(question)} className={choiceClass}>
-      {question.question[locale]}
+      {textIn(question.question, locale)}
     </button>
   );
   const label = (text: string) => <p className="px-1 text-xs font-semibold text-ink-soft">{text}</p>;
@@ -378,9 +379,9 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
 
   const guide = (question: HelpQuestion) => (
     <div className="space-y-3 rounded-2xl bg-paper p-3.5 text-sm leading-relaxed text-ink ring-1 ring-line">
-      <p className="font-semibold">{question.question[locale]}</p>
+      <p className="font-semibold">{textIn(question.question, locale)}</p>
       <ol className="list-decimal space-y-1.5 ps-5 marker:font-semibold marker:text-primary">
-        {question.steps[locale].map((step) => (
+        {textIn(question.steps, locale).map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
@@ -427,7 +428,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
           onClick={() => chooseTopic(topic.id)}
           className="cursor-pointer rounded-full bg-paper px-3.5 py-2 text-sm font-medium text-ink ring-1 ring-line transition-colors hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:py-2.5"
         >
-          {topic.label[locale]}
+          {textIn(topic.label, locale)}
         </button>
       ))}
     </div>
@@ -480,7 +481,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
         );
       }
       case "topic": {
-        const name = HELP_TOPICS.find((entry) => entry.id === line.topic)?.label[locale] ?? "";
+        const name = textIn(HELP_TOPICS.find((entry) => entry.id === line.topic)?.label, locale) ?? "";
         return (
           <div className="space-y-1.5">
             <p className={bubble}>{t.topicIntro.replace("{topic}", name)}</p>
@@ -633,7 +634,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
   const zoomed = picture && (
       <div
         role="dialog"
-        aria-label={picture.question[locale]}
+        aria-label={textIn(picture.question, locale)}
         className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4"
         onClick={() => setPicture(null)}
       >
@@ -691,7 +692,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
                       topic.id === shelf ? "bg-primary-soft text-primary ring-primary/30" : "bg-paper text-ink ring-line hover:bg-paper-sunken"
                     )}
                   >
-                    {topic.label[locale]}
+                    {textIn(topic.label, locale)}
                   </button>
                 ))}
               </div>

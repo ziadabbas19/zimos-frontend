@@ -1,3 +1,4 @@
+import { textIn, inLanguage, say } from "@/i18n/LocaleContext";
 import { useMemo, type FocusEvent, type ReactNode } from "react";
 import { IconClick, IconClose, IconContrast, IconHeading, IconImage, IconLayout, IconMessage, IconParagraph, IconPlus, IconSliders, type IconComponent } from "@/components/icons";
 import { Button, Input, Label } from "@store-builder/ui";
@@ -601,7 +602,7 @@ export function ElementField({
         <StringListEditor
           label={label}
           hint={hint}
-          itemLabel={locale === "ar" ? ui.listItem : spec.itemLabel}
+          itemLabel={locale === "ar" ? ui.listItem : inLanguage(spec.itemLabel)}
           value={asStringList(raw)}
           ui={ui}
           onChange={(next) => onChange(spec.key, next)}
@@ -737,8 +738,8 @@ export function ElementFields({
             <Group
               key={group.id}
               id={`xs:${group.id}`}
-              title={locale === "ar" ? group.titleAr : group.title}
-              hint={locale === "ar" ? group.hintAr : group.hint}
+              title={textIn({ en: group.title, ar: group.titleAr }, locale)}
+              hint={textIn({ en: group.hint, ar: group.hintAr }, locale)}
               icon={XS_GROUP_ICON[group.id]}
               mark={fields.filter((field) => chosen(props[field.key])).length}
               collapsible
@@ -818,7 +819,7 @@ function PerScreenField({
   onChange: (key: string, value: unknown) => void;
   screen: ScreenDevice;
 }) {
-  const w = SCREEN_WORDS[useEditorLocale() === "ar" ? "ar" : "en"];
+  const w = textIn(SCREEN_WORDS, useEditorLocale());
   const raw = props[spec.key];
   const parts = deviceParts(raw);
   const own = parts[screen];
@@ -857,10 +858,10 @@ function ColorField({ label, hint, value, onChange }: { label: string; hint?: st
   const locale = useEditorLocale();
   const chosen = typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : null;
   return (
-    <ColorWell label={label} hint={hint} value={chosen} fallback="#ffffff" unset={locale === "ar" ? "لون القالب" : "Template's colour"} onChange={onChange}>
+    <ColorWell label={label} hint={hint} value={chosen} fallback="#ffffff" unset={say(locale, { en: "Template's colour", ar: "لون القالب" })} onChange={onChange}>
       {chosen ? (
         <button type="button" className="text-sm text-ink-soft underline underline-offset-2 hover:text-ink" onClick={() => onChange(undefined)}>
-          {locale === "ar" ? "رجع لون القالب" : "Back to the template's colour"}
+          {say(locale, { en: "Back to the template's colour", ar: "رجع لون القالب" })}
         </button>
       ) : null}
     </ColorWell>

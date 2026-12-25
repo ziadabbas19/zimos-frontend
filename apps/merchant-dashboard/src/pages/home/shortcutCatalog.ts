@@ -1,6 +1,6 @@
 import { IconPackagePlus, IconPlus, type IconComponent } from "@/components/icons";
 import type { Permission, PlanFeatureKey } from "@store-builder/api-client";
-import type { Locale, Messages } from "@/i18n/LocaleContext";
+import { textIn, type Locale, type Messages } from "@/i18n/LocaleContext";
 import { hasAnyPermission } from "@/lib/permissions";
 import { NAV_GROUPS, NAV_GROUP_LABELS, NAV_ITEMS, NAV_LABELS, findNavItem, type NavGroupKey, type NavKey } from "@/lib/navigation";
 import type { Searchable } from "@/lib/search/match";
@@ -173,7 +173,7 @@ const PAGES: PageDef[] = [
 ];
 
 function ownTitle(id: ShortcutId, locale: Locale): string | undefined {
-  return (OWN_TITLES[locale] as Partial<Record<ShortcutId, string>>)[id];
+  return (textIn(OWN_TITLES, locale) as Partial<Record<ShortcutId, string>>)[id];
 }
 
 /** The side menu group of the page `to` opens, or "more" for what sits under no heading there. */

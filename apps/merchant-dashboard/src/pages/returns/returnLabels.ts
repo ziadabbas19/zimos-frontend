@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { ReturnRequest, ReturnStatus } from "@store-builder/api-client";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { humanize } from "@/lib/format";
 import { RETURN_REASON_TEXT } from "./ReturnExtras";
 
@@ -76,7 +76,7 @@ export function canRestock(ret: ReturnRequest): boolean {
 /** The words for a status and for a reason code, in the language of the dashboard. */
 export function useReturnLabels() {
   const t = useT(STRINGS);
-  const { locale } = useLocale();
+  const { language, locale } = useLocale();
   return useMemo(
     () => ({
       // "cancelled" is not in the ReturnStatus union yet.
@@ -88,8 +88,8 @@ export function useReturnLabels() {
       noName: t.noName,
       noOrder: t.noOrder,
       /** The same words the customer picked from on the store (ReturnExtras.RETURN_REASON_TEXT). */
-      reason: (code: string) => (RETURN_REASON_TEXT[locale] as Record<string, string | undefined>)[code] ?? humanize(code),
+      reason: (code: string) => (textIn(RETURN_REASON_TEXT, locale) as Record<string, string | undefined>)[code] ?? humanize(code),
     }),
-    [t, locale]
+    [t, language, locale]
   );
 }

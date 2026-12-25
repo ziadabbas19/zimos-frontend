@@ -11,7 +11,7 @@
  * list order and card positions are editor metadata in `seo.zimosCanvas`.
  */
 import { FUNNEL_OFFER_STEP_TYPES, type FunnelProblem } from "@store-builder/api-client";
-import { fmt, type Locale } from "@/i18n/LocaleContext";
+import { fmt, textIn, type Locale } from "@/i18n/LocaleContext";
 import { STEP_DEFAULT_NAMES, STEP_TYPE_LABELS, VALIDATION_STRINGS } from "./FunnelEditorPage.strings";
 import { tempId, uniqueStepKey, type StarterPlan, type UiEdge, type UiEdgeCondition, type UiFunnel, type UiStep, type UiStepType } from "./funnelAdapter";
 import { pageElementCount, stepPageTree } from "./funnelPages";
@@ -291,8 +291,8 @@ export function applyStarterPlan(f: UiFunnel, plan: StarterPlan, takenKeys: Iter
  * authoritative on publish.
  */
 export function collectFunnelProblems(funnel: UiFunnel, locale: Locale = "en"): FunnelProblem[] {
-  const v = VALIDATION_STRINGS[locale];
-  const typeLabels = STEP_TYPE_LABELS[locale];
+  const v = textIn(VALIDATION_STRINGS, locale);
+  const typeLabels = textIn(STEP_TYPE_LABELS, locale);
   const problems: FunnelProblem[] = [];
   const keys = new Set(funnel.steps.map((s) => s.key));
   const nameOf = (key: string) => funnel.steps.find((s) => s.key === key)?.name ?? key;

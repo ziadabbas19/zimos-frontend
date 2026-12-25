@@ -3,7 +3,7 @@ import type { ReportsBoardCardSize } from "@store-builder/api-client";
 import { Input } from "@store-builder/ui";
 import { Select } from "@/components/Select";
 import { readAnalyticsBoard, resetAnalyticsBoard, saveAnalyticsBoard, seedAnalyticsBoard, type BoardAnswer } from "@/lib/analyticsBoard";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { ShortcutRowEditor, type ShortcutRowEditorProps } from "@/pages/home/CustomizeShortcutsDialog";
 import { boardEntries, isSectionId, newSectionId, savedEntries } from "./boardLayout";
 import { BOARD_CATALOG, BOARD_CATEGORIES, isNumber } from "./cardCatalog";
@@ -106,7 +106,7 @@ export function BoardEditor({
           after: (
             <Select
               value={shownSizes[entry.id] ?? (def?.wide ? "wide" : "small")}
-              aria-label={fmt(t.size, { title: entry.title[locale] })}
+              aria-label={fmt(t.size, { title: textIn(entry.title, locale) })}
               onChange={(event) => setSizes({ ...shownSizes, [entry.id]: event.target.value as ReportsBoardCardSize })}
               className="h-8 w-24 shrink-0 text-xs pointer-coarse:h-11"
             >

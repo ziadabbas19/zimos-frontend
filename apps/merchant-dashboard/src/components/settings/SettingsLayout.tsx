@@ -14,7 +14,7 @@ import { useSearchParams } from "react-router-dom";
 import { cn } from "@store-builder/ui";
 import { IconCaretLeft, IconCaretRight, IconClose, IconSearch, type IconComponent } from "@/components/icons";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { matchScore, type Searchable } from "@/lib/search/match";
 import { revealSearchTarget } from "@/lib/search/reveal";
 import { SEARCH_UI_STRINGS } from "@/lib/search/searchStrings";
@@ -554,7 +554,7 @@ export function SettingsLayout({
                             {via ? (
                               // The setting the search found in this section, at every width.
                               <span className="mt-0.5 block truncate text-[13px] leading-[1.125rem] text-ink-soft lg:text-xs lg:leading-4 lg:group-aria-[current=page]/item:text-primary-foreground/80">
-                                {via.title[locale]}
+                                {textIn(via.title, locale)}
                               </span>
                             ) : (
                               section.description && (

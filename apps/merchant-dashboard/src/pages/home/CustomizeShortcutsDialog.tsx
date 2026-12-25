@@ -22,7 +22,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { readHomeShortcuts, seedHomeShortcuts } from "@/lib/homeShortcuts";
 import { matchScore } from "@/lib/search/match";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
-import { fmt, useCommon, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useCommon, useLocale, useT, textIn, type Locale, type Messages } from "@/i18n/LocaleContext";
 import {
   SHORTCUT_CATALOG,
   SHORTCUT_CATEGORY_LABELS,
@@ -112,7 +112,7 @@ interface RowProps {
 
 function ShortcutRow({ entry, index, total, onMove, onHide, parts, t }: RowProps) {
   const { locale } = useLocale();
-  const title = entry.title[locale];
+  const title = textIn(entry.title, locale);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: entry.id });
   const Icon = entry.icon;
   return (
@@ -193,7 +193,7 @@ function CatalogRow({ entry, on, full, onToggle }: { entry: RowEntry; on: boolea
         )}
       >
         <Icon className="size-4 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
-        <span className="min-w-0 flex-1 leading-tight">{entry.title[locale]}</span>
+        <span className="min-w-0 flex-1 leading-tight">{textIn(entry.title, locale)}</span>
         <State className={cn("size-4 shrink-0", on ? "text-primary" : "text-ink-soft")} aria-hidden />
       </button>
     </li>
@@ -220,7 +220,7 @@ function AddSection({
   t: EditorStrings;
 }) {
   const { locale } = useLocale();
-  const labels: Record<string, string> = (groups?.labels ?? SHORTCUT_CATEGORY_LABELS)[locale];
+  const labels: Record<string, string> = textIn((groups?.labels ?? SHORTCUT_CATEGORY_LABELS), locale);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const categories = useMemo<string[]>(
@@ -371,7 +371,7 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
   const base = useT(STRINGS);
   const common = useCommon();
   const { locale } = useLocale();
-  const t: EditorStrings = { ...base, ...(words?.[locale] ?? {}) };
+  const t: EditorStrings = { ...base, ...(textIn(words, locale) ?? {}) };
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const { gated } = usePlanFeatures();
@@ -404,7 +404,7 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
   const ids = rows.map((entry) => entry.id as string);
   const chosen = new Set(ids);
   const full = rows.length >= answer.max;
-  const titleOf = (id: unknown) => rows.find((entry) => entry.id === id)?.title[locale] ?? "";
+  const titleOf = (id: unknown) => textIn(rows.find((entry) => entry.id === id)?.title, locale) ?? "";
   const positionOf = (id: unknown) => ids.indexOf(String(id)) + 1;
 
   function change(next: string[], message: string) {
@@ -431,8 +431,8 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
 
   function toggle(id: string) {
     const entry = entries.find((candidate) => candidate.id === id);
-    if (chosen.has(id)) change(ids.filter((other) => other !== id), fmt(t.hidden, { title: entry?.title[locale] ?? "" }));
-    else if (!full) change([...ids, id], fmt(t.added, { title: entry?.title[locale] ?? "" }));
+    if (chosen.has(id)) change(ids.filter((other) => other !== id), fmt(t.hidden, { title: textIn(entry?.title, locale) ?? "" }));
+    else if (!full) change([...ids, id], fmt(t.added, { title: textIn(entry?.title, locale) ?? "" }));
   }
 
   function addExtra() {

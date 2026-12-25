@@ -1,3 +1,4 @@
+import { readsDictionary, inLanguage, getIntlLocale } from "@/i18n/LocaleContext";
 import { HELP_REPLIES, type HelpReply } from "./helpReplies";
 import { HELP_QUESTIONS, foldText, type HelpQuestion } from "./helpTopics";
 
@@ -104,6 +105,16 @@ const ENTRIES: readonly Entry[] = [
   ...HELP_REPLIES.map((reply) => ({ kind: "reply" as const, reply, ...entry(reply) })),
 ];
 
+/** The answers' own questions in a language read from a dictionary, worked out once for each. */
+let spoken: { locale: string; titles: string[][] } = { locale: "", titles: [] };
+function translatedTitles(): string[][] {
+  if (!readsDictionary()) return [];
+  if (spoken.locale !== getIntlLocale()) {
+    spoken = { locale: getIntlLocale(), titles: ENTRIES.map((found) => tokens(inLanguage(found.kind === "guide" ? found.question.question.en : found.reply.question.en))) };
+  }
+  return spoken.titles;
+}
+
 /** How much a word tells, from how many answers have it. */
 const weigh = (having: number) => Math.log(1 + ENTRIES.length / (1 + having));
 const heard = new Map<string, number>();
@@ -128,13 +139,14 @@ export function matchHelp(typed: string, limit = 4): HelpMatch[] {
   const trouble = isTrouble(typed);
   const phrase = gist(typed);
   const isPhrase = said.length > 1;
-  const hits = ENTRIES.map(({ titles, extra }) => asked.map((word) => Math.max(hitIn(titles[0], word), hitIn(titles[1], word), 0.93 * hitIn(extra, word))));
+  const translated = translatedTitles();
+  const hits = ENTRIES.map(({ titles, extra }, i) => asked.map((word) => Math.max(hitIn(translated[i] ?? [], word), hitIn(titles[0], word), hitIn(titles[1], word), 0.93 * hitIn(extra, word))));
   const weights = asked.map((_, at) => weigh(hits.filter((row) => row[at] > 0).length));
   const all = weights.reduce((sum, weight) => sum + weight, 0);
   return ENTRIES.map((found, i) => {
     const covered = hits[i].reduce((sum, hit, at) => sum + hit * weights[at], 0) / all;
     // An answer about something going wrong is not for a question that says nothing did, nor the other way round.
-    const score = 0.8 * covered + 0.2 * Math.max(...found.titles.map((title) => named(title, asked))) - (covered > 0 && found.trouble !== trouble ? 0.1 : 0) + (isPhrase && found.phrases.includes(phrase) ? 0.1 : 0);
+    const score = 0.8 * covered + 0.2 * Math.max(...[...found.titles, translated[i] ?? []].map((title) => named(title, asked))) - (covered > 0 && found.trouble !== trouble ? 0.1 : 0) + (isPhrase && found.phrases.includes(phrase) ? 0.1 : 0);
     return found.kind === "guide" ? { kind: found.kind, question: found.question, score } : { kind: found.kind, reply: found.reply, score };
   })
     .filter((found) => found.score >= 0.3)

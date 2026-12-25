@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useCallback, useId, useMemo, useState, type FormEvent } from "react";
 import { IconBookmark, IconCaretDown, IconDelete, IconLink, IconLinkOff, IconPlus } from "@/components/icons";
 import { Alert, Button, Input, cn } from "@store-builder/ui";
@@ -200,7 +201,7 @@ function RemoveSavedDialog({
  */
 export function SavedSectionsLibrary({ onInsert, funnelId }: { onInsert: (section: PageSection) => void; funnelId?: string }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   const ui = leftUi(locale);
   const library = useSavedSections(funnelId);
   const [open, setOpen] = useState(false);
@@ -424,7 +425,7 @@ export function SavedSectionsGrid({
  */
 export function SaveSectionPanel({ section, onChange, funnelId }: { section: PageSection; onChange: (next: PageSection) => void; funnelId?: string }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();

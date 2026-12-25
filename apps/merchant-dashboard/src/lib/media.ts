@@ -1,7 +1,7 @@
 import type { Product, ProductMedia } from "@store-builder/api-client";
 import { compressImageIfNeeded as compressImage, humanSize } from "@store-builder/image-tools";
 import { shrinkForUpload, type ShrinkResult } from "@/lib/imageResize";
-import { fmt, getLocale } from "@/i18n/LocaleContext";
+import { fmt, getLocale, textIn } from "@/i18n/LocaleContext";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 
 /** Matches the backend's multer limit (5 MB) in modules/media/mediaService.js. */
@@ -30,7 +30,7 @@ const FILE_PROBLEMS = {
  * leave it empty) and falls back to the extension.
  */
 export function validateImageFile(file: File): string | null {
-  const t = FILE_PROBLEMS[getLocale()];
+  const t = textIn(FILE_PROBLEMS, getLocale());
   const byExt = /\.(png|jpe?g|gif|webp)$/i.test(file.name);
   const byMime = file.type ? ACCEPTED_IMAGE_MIMES.includes(file.type) : false;
   if (!byMime && !byExt) {

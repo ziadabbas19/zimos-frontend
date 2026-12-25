@@ -182,6 +182,7 @@ function StepPageEditor({
   const shell = useT(SHELL_STRINGS);
   const page = useT(PAGE_STRINGS);
   const locale = useEditorLocale();
+  const { language } = useLocale();
   const ui = editorUi(locale);
   const toast = useToast();
 
@@ -251,7 +252,7 @@ function StepPageEditor({
     selected && selectedElementId && sectionElements(selected).some((el) => el.id === selectedElementId) ? selectedElementId : null;
   // What Delete acts on: the element the merchant picked, else the section.
   const keyElementId = elementId !== autoElementId ? elementId : null;
-  const labels = useMemo(() => Object.fromEntries(sections.map((s) => [s.id, sectionLabel(s, locale)])), [sections, locale]);
+  const labels = useMemo(() => Object.fromEntries(sections.map((s) => [s.id, sectionLabel(s, locale)])), [sections, language, locale]);
   const inlineText = useMemo(() => inlineTextIds(sections), [sections]);
   const hasSettings = onSeoChange !== undefined;
 

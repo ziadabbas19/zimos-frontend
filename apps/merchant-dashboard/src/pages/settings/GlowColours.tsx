@@ -1,5 +1,5 @@
 import { GlowColours as SharedGlowColours } from "@store-builder/ui/appearance";
-import { useLocale } from "@/i18n/LocaleContext";
+import { inLanguage, useLocale } from "@/i18n/LocaleContext";
 
 /**
  * The colours the glass backdrop glows in, in the dashboard's language. The
@@ -8,5 +8,5 @@ import { useLocale } from "@/i18n/LocaleContext";
  */
 export function GlowColours() {
   const { locale } = useLocale();
-  return <SharedGlowColours locale={locale} />;
+  return <SharedGlowColours locale={locale} translate={inLanguage} />;
 }

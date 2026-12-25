@@ -1,4 +1,4 @@
-import { getLocale } from "@/i18n/LocaleContext";
+import { textIn, getLocale } from "@/i18n/LocaleContext";
 
 /*
  * A confirmation the shopper made themselves, from the store's link: the
@@ -25,7 +25,7 @@ export function isCustomerLinkAttempt(attempt: AttemptLike | null | undefined): 
 
 /** Who made the attempt: the agent's name, the link's sentence, or the caller's "unknown agent". */
 export function attemptAgentName(attempt: AttemptLike | null | undefined, unknownAgent: string): string {
-  if (isCustomerLinkAttempt(attempt)) return TEXT[getLocale() === "ar" ? "ar" : "en"];
+  if (isCustomerLinkAttempt(attempt)) return textIn(TEXT, getLocale());
   return attempt?.agent?.fullName ?? unknownAgent;
 }
 

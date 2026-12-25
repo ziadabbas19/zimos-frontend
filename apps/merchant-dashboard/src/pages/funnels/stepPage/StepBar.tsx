@@ -24,7 +24,7 @@ import {
   IconUndo,
 } from "@/components/icons";
 import { Segmented } from "@/components/Segmented";
-import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn } from "@/i18n/LocaleContext";
 import { TOOL_BUTTON, type EditorMenuItem } from "../../website/editor/shell/EditorToolbar";
 import { SHELL_STRINGS } from "../../website/editor/shell/shellStrings";
 import type { EditorDevice } from "../../website/editor/shell/useEditorLayout";
@@ -89,7 +89,7 @@ export function StepBar({
   const t = useT(STEP_PAGE_STRINGS);
   const shell = useT(SHELL_STRINGS);
   const { locale, dir } = useLocale();
-  const types = STEP_TYPE_LABELS[locale];
+  const types = textIn(STEP_TYPE_LABELS, locale);
 
   const index = steps.findIndex((s) => s.key === step.key);
   const previous = index > 0 ? steps[index - 1] : null;

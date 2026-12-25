@@ -7,10 +7,11 @@ import {
   type CarrierCancelFailedDetails,
   type PlanFeatureRequiredDetails,
 } from "@store-builder/api-client";
-import { fmt } from "@/i18n/LocaleContext";
+import { readsDictionary, fmt, textIn } from "@/i18n/LocaleContext";
 import { useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
 import { providerName } from "@/lib/providers";
 import { serverErrorAr } from "@/lib/serverErrorsAr";
+import { serverErrorInLanguage } from "@/lib/serverErrorsEn";
 import { formatDate } from "@/lib/format";
 
 /**
@@ -347,13 +348,14 @@ function isNetworkError(err: unknown): boolean {
  * translated by whoever threw it) passes through unchanged.
  */
 export function useErrorMessage() {
-  const { locale } = useLocale();
-  return useCallback((err: unknown, overrides?: ErrorOverrides) => errorMessageIn(locale, err, overrides), [locale]);
+  const { language, locale } = useLocale();
+  // Its words are those of the language, not only of the two they are written in.
+  return useCallback((err: unknown, overrides?: ErrorOverrides) => errorMessageIn(locale, err, overrides), [language, locale]);
 }
 
 /** The same sentence for code outside a component (lib/errors.ts). */
 export function errorMessageIn(locale: Locale, err: unknown, overrides?: ErrorOverrides): string {
-  const t: Record<keyof typeof STRINGS.en, string> = STRINGS[locale];
+  const t: Record<keyof typeof STRINGS.en, string> = textIn(STRINGS, locale);
   if (isNetworkError(err)) return t.network;
   const code = apiErrorCode(err);
   if (code) {
@@ -373,7 +375,7 @@ export function errorMessageIn(locale: Locale, err: unknown, overrides?: ErrorOv
     }
     // PLAN_FEATURE_ENFORCEMENT: the server names the feature in both languages.
     if (code === "PLAN_FEATURE_REQUIRED") {
-      const feature = apiErrorDetails<PlanFeatureRequiredDetails>(err)?.label?.[locale];
+      const feature = textIn(apiErrorDetails<PlanFeatureRequiredDetails>(err)?.label, locale);
       if (feature) return fmt(t.featureRequired, { feature });
     }
     if (code === "CARRIER_CANCEL_FAILED") {
@@ -399,7 +401,7 @@ export function errorMessageIn(locale: Locale, err: unknown, overrides?: ErrorOv
     // The proxy's own page while the server restarts: a status number tells a merchant nothing.
     if (!code && err.status >= 502 && err.status <= 504) return t.serverAway;
     // An unknown code: the server's sentence beats saying nothing useful.
-    return (locale === "ar" && serverErrorAr(code, err.message)) || err.message || t.generic;
+    return (locale === "ar" ? serverErrorAr(code, err.message) : readsDictionary() ? serverErrorInLanguage(code, err.message) : null) || err.message || t.generic;
   }
   if (err instanceof Error && err.message) return err.message;
   return t.generic;

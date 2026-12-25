@@ -1,20 +1,23 @@
 import { formatMoney as formatMoneyIn, parseMoney } from "@store-builder/api-client";
 import type { OrderAddressSnapshot, Variant } from "@store-builder/api-client";
-import { ARABIC_INTL, getLocale } from "@/i18n/LocaleContext";
+import { getIntlLocale, getLocale, say } from "@/i18n/LocaleContext";
 import { numberFormat } from "./numbers";
 
 export { parseMoney };
 
+/** English money keeps the Egyptian region; every other language writes it its own way. */
+const moneyLocale = () => (getIntlLocale() === "en-US" ? "en-EG" : getIntlLocale());
+
 /**
  * Integer minor units -> display string, in the app's language: Arabic
- * words with Latin digits under "ar", as under "en". Both use the Egyptian
+ * words with Latin digits under "ar", as under "en", both of the Egyptian
  * region. An explicit `locale` still wins. A whole amount shows no ".00", as
  * every figure of the analytics does: 510 ج.م., and 510.50 ج.م. when it is not.
  */
 export function formatMoney(
   amountMinorUnits: number | string | null | undefined,
   currency = "EGP",
-  locale: string = getLocale() === "ar" ? ARABIC_INTL : "en-EG"
+  locale: string = moneyLocale()
 ): string {
   // A cost of nothing is 0, not "-0".
   const minor = parseMoney(amountMinorUnits) || 0;
@@ -63,7 +66,7 @@ export function formatMoneyRange(low: number | string | null | undefined, high: 
 
 export function formatMinorMoney(minor: number | string | null | undefined, currency: string): string {
   const value = (parseMoney(minor) || 0) / 10 ** minorUnitDigits(currency);
-  const locale = getLocale() === "ar" ? ARABIC_INTL : "en-EG";
+  const locale = moneyLocale();
   try {
     return numberFormat({
       style: "currency",
@@ -116,7 +119,7 @@ export function placeName(name: string | null | undefined): string {
 }
 
 export function formatAddress(address: OrderAddressSnapshot | null | undefined): string {
-  if (!address) return getLocale() === "ar" ? "لا يوجد عنوان شحن" : "No shipping address";
+  if (!address) return say(getLocale(), { en: "No shipping address", ar: "لا يوجد عنوان شحن" });
   return [address.addressLine, address.city, address.province, address.postalCode, address.country]
     .filter(Boolean)
     .join(", ");

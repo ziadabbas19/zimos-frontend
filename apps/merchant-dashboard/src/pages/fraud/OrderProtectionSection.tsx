@@ -5,7 +5,7 @@ import { protectionAddBlocked, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
+import { getIntlLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { Section } from "@/components/Section";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
@@ -68,7 +68,7 @@ interface OrderVisitorFields {
 
 function countryName(code: string, locale: string): string {
   try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+    return new Intl.DisplayNames([locale === "ar" ? "ar" : getIntlLocale()], { type: "region" }).of(code) ?? code;
   } catch {
     return code;
   }

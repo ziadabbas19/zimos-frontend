@@ -10,6 +10,7 @@ import {
 import type { PageTree } from "@store-builder/api-client";
 import { cn, ZLoader } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
+import { getLocale, say } from "@/i18n/LocaleContext";
 import type { ColorMode, PreviewTheme } from "@/lib/previewBridge";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import {
@@ -277,7 +278,7 @@ export function TemplateLivePreview({
       )}
       {!card && phase === "loading" && (
         <div className="pointer-events-none absolute inset-x-0 top-6 z-10 flex justify-center">
-          <ZLoader />
+          <ZLoader label={say(getLocale(), { en: "Loading", ar: "جارٍ التحميل" })} />
         </div>
       )}
 

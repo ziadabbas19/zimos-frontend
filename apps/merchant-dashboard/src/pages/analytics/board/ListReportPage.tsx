@@ -6,7 +6,7 @@ import { BoardCard, BoardEmpty, PeakCard, RankBars, TrendChart } from "@/compone
 import { DataState } from "@/components/DataState";
 import { PageHeader } from "@/components/PageHeader";
 import { ReportTable, type ReportColumn } from "@/components/report";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { formatCount, formatWindow } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
 import { formatDate, formatMinorMoney, placeName } from "@/lib/format";
@@ -196,7 +196,7 @@ function useListReport({ def, workspaceId, range, bars }: ListReportProps & { ba
 function ListReport({ def, workspaceId, range }: ListReportProps) {
   const t = useT(STRINGS);
   const { locale } = useLocale();
-  const title = def.title[locale];
+  const title = textIn(def.title, locale);
   const { shown, loading, error, reload, text, columns, figures, lead, main, rowTo, rowKeys, axis, amount, rankRows, line, nameOf, money } = useListReport({
     def,
     workspaceId,
@@ -307,14 +307,14 @@ export function ListReportPage() {
   return (
     <div>
       <PageHeader
-        title={def.title[locale]}
-        description={def.note?.[locale]}
+        title={textIn(def.title, locale)}
+        description={textIn(def.note, locale)}
         detail={today ? t.today : formatWindow(range.from, range.to)}
         back={{ to: withRange(EXPLORE_PATH, params), label: t.library }}
         actions={
           <>
             <BoardButton id={listCardId(def.id)} />
-            <PinButton id={def.id} title={def.title[locale]} />
+            <PinButton id={def.id} title={textIn(def.title, locale)} />
           </>
         }
       />

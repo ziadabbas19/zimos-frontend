@@ -6,7 +6,7 @@ import { useThemeFonts } from "@/lib/themeFonts";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { HelpMark } from "@/components/HelpMark";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
@@ -142,8 +142,8 @@ export function ThemeGallery({ variant = "section" }: { variant?: "section" | "s
     if (tag && !(e?.tags ?? []).includes(tag)) return false;
     return !category || e?.category === category;
   });
-  const nameOf = (k: ThemeChoice) => entries.get(k)?.name[locale] || THEME_SPECS[k].name[locale];
-  const descriptionOf = (k: ThemeChoice) => entries.get(k)?.description[locale] || THEME_SPECS[k].description[locale];
+  const nameOf = (k: ThemeChoice) => textIn(entries.get(k)?.name, locale) || textIn(THEME_SPECS[k].name, locale);
+  const descriptionOf = (k: ThemeChoice) => textIn(entries.get(k)?.description, locale) || textIn(THEME_SPECS[k].description, locale);
   useThemeFonts();
 
   const look = useMemo(() => readStoreLook(currentWorkspace), [currentWorkspace]);
@@ -406,7 +406,7 @@ function ThemePreview({
         else themeSettings.storeTheme = theme;
         return { themeSettings };
       });
-      toast.success(fmt(t.applied, { name: spec.name[locale] }));
+      toast.success(fmt(t.applied, { name: textIn(spec.name, locale) }));
       onDone();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -442,8 +442,8 @@ function ThemePreview({
           page={page}
           theme={previewTheme}
           colorMode={mode}
-          title={fmt(t.livePreview, { name: spec.name[locale] })}
-          fallback={<ThemeSketch theme={theme} mode={mode} title={currentWorkspace?.name || spec.name[locale]} className="h-full" />}
+          title={fmt(t.livePreview, { name: textIn(spec.name, locale) })}
+          fallback={<ThemeSketch theme={theme} mode={mode} title={currentWorkspace?.name || textIn(spec.name, locale)} className="h-full" />}
           controls={<ModeSwitch mode={mode} onChange={setMode} label={t.modes} light={t.light} dark={t.dark} />}
           stageClassName="h-[min(56dvh,34rem)] min-h-[20rem]"
         />

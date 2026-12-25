@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useEffect, useMemo, useState } from "react";
 import { IconExternal, IconSearch } from "@/components/icons";
 import { Input, ZLoader } from "@store-builder/ui";
@@ -63,7 +64,7 @@ export function ProductPickerField({
   onChange: (value: string) => void;
 }) {
   const locale = useEditorLocale();
-  const t = locale === "ar" ? STRINGS.ar : STRINGS.en;
+  const t = textIn(STRINGS, locale);
   const workspaceId = useWorkspaceId();
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");

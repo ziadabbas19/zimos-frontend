@@ -9,7 +9,7 @@ import { DataState } from "@/components/DataState";
 import { IconArrowOut, IconCaretDown } from "@/components/icons";
 import { ViewLink } from "@/components/ViewLink";
 import { useAuth } from "@/context/AuthContext";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { formatAxisDate, formatCount, formatWindow, percentToRatio } from "@/lib/analytics";
 import { daysUntil } from "@/lib/dates";
 import { formatMinorMoney, formatPercentValue } from "@/lib/format";
@@ -84,7 +84,7 @@ function Numbers({ data, before, busy, aside }: { data: InsightsOverview; before
         <Card className="home-card min-w-0 gap-0 p-5 max-sm:p-4">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <h2 className="text-base font-semibold text-ink">
-              {metric.title[locale]} <bdi className="ms-1 text-sm font-normal text-ink-soft">{formatWindow(data.range.from, data.range.to)}</bdi>
+              {textIn(metric.title, locale)} <bdi className="ms-1 text-sm font-normal text-ink-soft">{formatWindow(data.range.from, data.range.to)}</bdi>
             </h2>
             <ViewLink to={metric.to} className="inline-flex items-center gap-1 rounded text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:py-2.5">
               {t.report}
@@ -95,7 +95,7 @@ function Numbers({ data, before, busy, aside }: { data: InsightsOverview; before
             points={pointsOf(data.series, before, metric.day)}
             format={format}
             formatAxis={metric.kind === "money" ? formatCompactMoney : format}
-            summary={metric.title[locale]}
+            summary={textIn(metric.title, locale)}
             currentLabel={t.now}
             previousLabel={t.past}
             height={260}
@@ -139,7 +139,7 @@ function NumberCard({
   const name = useRef<HTMLButtonElement>(null);
   const { value, previous } = data.metrics[metric.id];
   const Glyph = metric.icon;
-  const title = metric.title[locale];
+  const title = textIn(metric.title, locale);
   const close = () => {
     setPicking(false);
     name.current?.focus({ preventScroll: true });

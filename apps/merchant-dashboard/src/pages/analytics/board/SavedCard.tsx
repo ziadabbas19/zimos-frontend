@@ -3,7 +3,7 @@ import type { ReportsBoardDimension, ReportsBoardExplore, ReportsKpiKey } from "
 import { BoardCard, RankBars, TrendChart } from "@/components/board";
 import { DataState } from "@/components/DataState";
 import { useReport, type ReportRange } from "@/lib/reportRange";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { ROWS, kpiChange, markedPoints, type BoardCardProps } from "./boardCards";
 import type { SavedCardDef } from "./boardLayout";
 import { changeOf, formatMetric, formatMetricAxis, isInverted, numberOf, type BoardMetric } from "./boardMetrics";
@@ -29,7 +29,7 @@ export interface SavedCardProps extends Omit<BoardCardProps, "def" | "board"> {
 export function SavedCard(props: SavedCardProps) {
   const { def, sales, currentLabel, previousLabel, link, notes, workspaceId, range } = props;
   const { locale } = useLocale();
-  const title = def.title[locale];
+  const title = textIn(def.title, locale);
   const to = def.to && link(def.to);
 
   if (def.list) {

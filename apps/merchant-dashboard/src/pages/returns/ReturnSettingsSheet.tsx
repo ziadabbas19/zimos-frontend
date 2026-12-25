@@ -15,7 +15,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { isPermissionError } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { RETURN_REASON_TEXT } from "./ReturnExtras";
@@ -136,7 +136,7 @@ export function ReturnSettingsSheet({ open, onClose, settings }: { open: boolean
   const workspaceId = useWorkspaceId();
   const t = useT(STRINGS);
   const { locale, intlLocale } = useLocale();
-  const reasonText = RETURN_REASON_TEXT[locale];
+  const reasonText = textIn(RETURN_REASON_TEXT, locale);
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const formId = useId();

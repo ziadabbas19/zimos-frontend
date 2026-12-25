@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { Button, Input } from "@store-builder/ui";
 import { Segmented } from "@/components/Segmented";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -120,7 +121,7 @@ const WORDS = {
 
 export function StorePagesBlock({ saved, onChange }: { saved: unknown; onChange: (next: Blob | undefined, historyKey?: string) => void }) {
   const locale = useEditorLocale();
-  const w = WORDS[locale === "ar" ? "ar" : "en"];
+  const w = textIn(WORDS, locale);
   const { currentWorkspace } = useWorkspace();
   const look = currentWorkspace?.themeSettings?.xsLook;
   if (typeof look !== "string" || look === "") return null;

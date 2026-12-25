@@ -58,8 +58,8 @@ const PICKER =
  * ground. Shown while glass is on; each change is drawn and
  * kept at once (lib/appearance.ts).
  */
-export function GlowColours({ locale }: { /** The language the dashboard is in. */ locale: AppearanceLocale }) {
-  const t = STRINGS[locale];
+export function GlowColours({ locale, translate = (texts) => texts }: { /** The language the dashboard is in. */ locale: AppearanceLocale; /** Its words in another language than the two they are written in. */ translate?: <T>(texts: T) => T }) {
+  const t = translate(STRINGS[locale]);
   const { look, glowLeft, glowRight, glowIntensity } = useAppearance();
   // A side with nothing chosen is white in Light; in Dark it still has its own pools.
   const [ownLeft, ownRight] = look === "light" ? ["#ffffff", "#ffffff"] : [ORIGINAL_GLOW_LEFT, ORIGINAL_GLOW_RIGHT];

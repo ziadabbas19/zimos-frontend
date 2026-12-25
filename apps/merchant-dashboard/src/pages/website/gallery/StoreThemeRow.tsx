@@ -3,7 +3,7 @@ import { themesList } from "@store-builder/api-client";
 import { Button } from "@store-builder/ui";
 import { Sheet } from "@/components/Sheet";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { useCachedAsync } from "@/lib/useCachedAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -63,8 +63,8 @@ export function StoreThemeRow({ className }: { className?: string }) {
   );
   const entry = catalog.data?.themes.find((theme) => theme.key === look.storeTheme);
   const spec = THEME_SPECS[look.storeTheme];
-  const name = entry?.name[locale] || spec.name[locale];
-  const description = entry?.description[locale] || spec.description[locale];
+  const name = textIn(entry?.name, locale) || textIn(spec.name, locale);
+  const description = textIn(entry?.description, locale) || textIn(spec.description, locale);
 
   return (
     <section

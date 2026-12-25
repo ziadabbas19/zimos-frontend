@@ -15,7 +15,7 @@ import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { formatDateTime } from "@/lib/format";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { fmt, useCommon, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useCommon, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { SettingsLayout, SettingsPane, useSettingsSection, type SettingsSectionDef } from "@/components/settings";
 import { DataState } from "@/components/DataState";
@@ -493,7 +493,7 @@ function GatewayCard({
                   .join(" · ")}`
               : gateway.settingFields
                   .filter((f) => connection.settings[f.key])
-                  .map((f) => `${f.label[locale]}: ${String(connection.settings[f.key])}`)
+                  .map((f) => `${textIn(f.label, locale)}: ${String(connection.settings[f.key])}`)
                   .join(" · ")}
           </p>
         </div>
@@ -546,7 +546,7 @@ function GatewayCard({
               {gateway.credentialFields.map((field) => (
                 <TextInput
                   key={field.key}
-                  label={field.label[locale]}
+                  label={textIn(field.label, locale)}
                   type={field.secret ? "password" : "text"}
                   placeholder={field.placeholder}
                   value={credentials[field.key] ?? ""}
@@ -565,7 +565,7 @@ function GatewayCard({
                 {gateway.settingFields.map((field) => (
                   <TextInput
                     key={field.key}
-                    label={field.label[locale]}
+                    label={textIn(field.label, locale)}
                     inputMode="numeric"
                     value={ids[field.key] ?? ""}
                     onChange={(v) => setIds((c) => ({ ...c, [field.key]: v }))}
@@ -646,7 +646,7 @@ function SetupGuide({ gateway, webhookUrl }: { gateway: PaymentGatewayInfo; webh
     <div className="mt-4 space-y-3 rounded-[0.5rem] bg-paper px-4 py-3">
       <p className="text-sm font-medium text-ink">{fmt(t.setupTitle, { name: gateway.name })}</p>
       <ol className="list-decimal space-y-1.5 ps-5 text-sm text-ink-soft">
-        {gateway.setupSteps[locale].map((step) => (
+        {textIn(gateway.setupSteps, locale).map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
@@ -661,7 +661,7 @@ function SetupGuide({ gateway, webhookUrl }: { gateway: PaymentGatewayInfo; webh
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-primary hover:underline"
           >
-            {link.label[locale]}
+            {textIn(link.label, locale)}
             <IconExternal className="size-3.5" aria-hidden />
           </a>
         ))}

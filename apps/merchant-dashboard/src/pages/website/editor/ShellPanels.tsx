@@ -1,3 +1,4 @@
+import { textIn, say } from "@/i18n/LocaleContext";
 import { HelpMark } from "@/components/HelpMark";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { FontPairField } from "@/components/fonts/FontPairField";
@@ -267,7 +268,7 @@ function ShellFontBlock({ part, look, onChange }: { part: ShellPart; look: Store
   const locale = useEditorLocale();
   const editorFonts = useEditorFonts();
   const owner = part === "footer" ? "footer" : "header";
-  const words = SHELL_FONT[locale][part];
+  const words = textIn(SHELL_FONT, locale)[part];
   const stored = readStoreFonts({ fonts: look.fonts });
   return (
     <LookBlock title={words.title} hint={words.hint}>
@@ -406,7 +407,6 @@ function ShellColours({
   const { currentWorkspace } = useWorkspace();
   const look = currentWorkspace?.themeSettings?.xsLook;
   if (typeof look !== "string" || look === "") return null;
-  const ar = locale === "ar";
 
   function setColour(key: string, hex: string | undefined) {
     const next = { ...(colors ?? {}) };
@@ -416,12 +416,12 @@ function ShellColours({
   }
 
   return (
-    <LookBlock title={ar ? "الألوان" : "Colours"} hint={ar ? "اللون غير المختار يبقى على لون القالب." : "A colour you leave unset keeps the template's."}>
+    <LookBlock title={say(locale, { en: "Colours", ar: "الألوان" })} hint={say(locale, { en: "A colour you leave unset keeps the template's.", ar: "اللون غير المختار يبقى على لون القالب." })}>
       {wells.map(([key, label, labelAr]) => (
-        <ColorWell key={key} label={ar ? labelAr : label} value={colors?.[key] ?? null} fallback="#ffffff" unset={ar ? "لون القالب" : "Template's colour"} onChange={(hex) => setColour(key, hex)}>
+        <ColorWell key={key} label={textIn({ en: label, ar: labelAr }, locale)} value={colors?.[key] ?? null} fallback="#ffffff" unset={say(locale, { en: "Template's colour", ar: "لون القالب" })} onChange={(hex) => setColour(key, hex)}>
           {colors?.[key] ? (
             <button type="button" className="text-sm text-ink-soft underline underline-offset-2 hover:text-ink" onClick={() => setColour(key, undefined)}>
-              {ar ? "رجع لون القالب" : "Back to the template's colour"}
+              {say(locale, { en: "Back to the template's colour", ar: "رجع لون القالب" })}
             </button>
           ) : null}
         </ColorWell>
@@ -440,7 +440,6 @@ function ShellColours({
 function HeaderLogo({ look, onChange }: { look: StoreLook; onChange: OnLookChange }) {
   const locale = useEditorLocale();
   const ui = lookUi(locale);
-  const ar = locale === "ar";
   const { currentWorkspace } = useWorkspace();
   const xsLook = currentWorkspace?.themeSettings?.xsLook;
   const template = typeof xsLook === "string" && xsLook !== "";
@@ -452,7 +451,7 @@ function HeaderLogo({ look, onChange }: { look: StoreLook; onChange: OnLookChang
     <>
       {template && (
         <SwitchRow
-          label={ar ? "اسم المتجر بدل الشعار" : "Store name instead of a logo"}
+          label={say(locale, { en: "Store name instead of a logo", ar: "اسم المتجر بدل الشعار" })}
           checked={asName}
           onChange={(logoAsName) => set({ logoAsName })}
         />
@@ -461,20 +460,18 @@ function HeaderLogo({ look, onChange }: { look: StoreLook; onChange: OnLookChang
         <div className="space-y-2 rounded-xl bg-paper-sunken p-3">
           <img src={storePictureSrc(header.logoImage) ?? undefined} alt="" className="max-h-10 max-w-40 object-contain" />
           <p className="text-sm text-ink-soft">
-            {ar ? "هذه الترويسة تعرض صورة خاصة بها بدل شعار متجرك." : "This header shows a picture of its own instead of your store's logo."}
+            {say(locale, { en: "This header shows a picture of its own instead of your store's logo.", ar: "هذه الترويسة تعرض صورة خاصة بها بدل شعار متجرك." })}
           </p>
           <button type="button" onClick={() => set({ logoImage: undefined })} className={lookTextButtonClass}>
-            {ar ? "استخدم شعار متجري" : "Use my store's logo"}
+            {say(locale, { en: "Use my store's logo", ar: "استخدم شعار متجري" })}
           </button>
         </div>
       ) : (
         <ImageField
-          label={ar ? "شعار متجرك" : "Your store's logo"}
+          label={say(locale, { en: "Your store's logo", ar: "شعار متجرك" })}
           hint={
             template
-              ? ar
-                ? "يظهر في الترويسة والتذييل وقائمة الهاتف، وكأيقونة متجرك في المتصفح. إذا تركته فارغًا يظهر شعار القالب."
-                : "Shown in the header, the footer and the phone menu, and as your store's browser tab icon. Left empty, the template's own logo shows."
+              ? say(locale, { en: "Shown in the header, the footer and the phone menu, and as your store's browser tab icon. Left empty, the template's own logo shows.", ar: "يظهر في الترويسة والتذييل وقائمة الهاتف، وكأيقونة متجرك في المتصفح. إذا تركته فارغًا يظهر شعار القالب." })
               : ui.logoHint
           }
           value={look.logoUrl ?? ""}
@@ -509,25 +506,20 @@ function ShellLogo({
   const { currentWorkspace } = useWorkspace();
   const look = currentWorkspace?.themeSettings?.xsLook;
   if (typeof look !== "string" || look === "") return null;
-  const ar = locale === "ar";
   return (
     <>
     <SwitchRow
-      label={ar ? "اسم المتجر بدل الشعار" : "Store name instead of a logo"}
+      label={say(locale, { en: "Store name instead of a logo", ar: "اسم المتجر بدل الشعار" })}
       checked={asName}
       onChange={onAsName}
     />
     {asName ? null : (
     <ImageField
-      label={ar ? (part === "header" ? "صورة الشعار" : "صورة الشعار في التذييل") : part === "header" ? "Logo picture" : "Footer logo picture"}
+      label={part === "header" ? say(locale, { en: "Logo picture", ar: "صورة الشعار" }) : say(locale, { en: "Footer logo picture", ar: "صورة الشعار في التذييل" })}
       hint={
-        ar
-          ? part === "header"
-            ? "تظهر مكان اسم المتجر. إذا تركتها فارغة يظهر شعار متجرك، وإن لم يوجد يظهر شعار القالب."
-            : "تظهر مكان اسم المتجر في التذييل. إذا تركتها فارغة يظهر شعار متجرك، وإن لم يوجد يظهر شعار التذييل الخاص بالقالب، وإلا اسم المتجر."
-          : part === "header"
-            ? "Shown in place of the store's name. Empty shows your store's logo from Settings, or else the template's."
-            : "Shown in place of the store's name in the footer. Empty shows your store's logo, else the template's footer logo, else the name."
+        part === "header"
+          ? say(locale, { en: "Shown in place of the store's name. Empty shows your store's logo from Settings, or else the template's.", ar: "تظهر مكان اسم المتجر. إذا تركتها فارغة يظهر شعار متجرك، وإن لم يوجد يظهر شعار القالب." })
+          : say(locale, { en: "Shown in place of the store's name in the footer. Empty shows your store's logo, else the template's footer logo, else the name.", ar: "تظهر مكان اسم المتجر في التذييل. إذا تركتها فارغة يظهر شعار متجرك، وإن لم يوجد يظهر شعار التذييل الخاص بالقالب، وإلا اسم المتجر." })
       }
       value={value ?? ""}
       onChange={(url) => onChange(url.trim() ? url.trim() : undefined)}
@@ -557,18 +549,17 @@ function ShellSizesBlock({
   const { currentWorkspace } = useWorkspace();
   const look = currentWorkspace?.themeSettings?.xsLook;
   if (typeof look !== "string" || look === "") return null;
-  const ar = locale === "ar";
 
   function setSize(key: string, value: number | "") {
     onChange(withShellSize(sizes, key, "base", value === "" ? null : value));
   }
 
   return (
-    <LookBlock title={ar ? "المقاسات (بالبكسل)" : "Sizes (pixels)"} hint={ar ? "المقاس الفارغ يبقي مقاس القالب." : "A size you leave empty keeps the template's."}>
+    <LookBlock title={say(locale, { en: "Sizes (pixels)", ar: "المقاسات (بالبكسل)" })} hint={say(locale, { en: "A size you leave empty keeps the template's.", ar: "المقاس الفارغ يبقي مقاس القالب." })}>
       {fields.map(([key, label, labelAr]) => (
         <NumberField
           key={key}
-          label={ar ? labelAr : label}
+          label={textIn({ en: label, ar: labelAr }, locale)}
           min={ranges[key][0]}
           max={ranges[key][1]}
           integer
@@ -708,9 +699,7 @@ function FooterFields({ look, onChange, pages }: { look: StoreLook; onChange: On
             </>
           ))}
         <p className="text-sm leading-6 text-ink-soft">
-          {locale === "ar"
-            ? "سياسات المتجر المكتوبة، والصفحات المعلّم عليها «تظهر في تذييل الصفحة»، تُضاف تلقائيًا في أعمدة خاصة بها. لا تُضف روابطها هنا."
-            : "The policies you have written, and pages marked “show in footer”, get columns of their own by themselves. Don't add their links here."}
+          {say(locale, { en: "The policies you have written, and pages marked “show in footer”, get columns of their own by themselves. Don't add their links here.", ar: "سياسات المتجر المكتوبة، والصفحات المعلّم عليها «تظهر في تذييل الصفحة»، تُضاف تلقائيًا في أعمدة خاصة بها. لا تُضف روابطها هنا." })}
         </p>
       </LookBlock>
 

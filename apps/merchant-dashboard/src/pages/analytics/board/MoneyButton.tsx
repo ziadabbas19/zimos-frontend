@@ -7,7 +7,7 @@ import { Select } from "@/components/Select";
 import { Sheet } from "@/components/Sheet";
 import { saveBoardLook } from "@/lib/analyticsBoard";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { fmt, useCommon, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { getIntlLocale, fmt, useCommon, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { READING_CURRENCIES } from "./boardMoney";
 
 const STRINGS = {
@@ -57,7 +57,7 @@ function MoneyDialog({ workspaceId, money, base, onClose }: { workspaceId: strin
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const names = new Intl.DisplayNames(locale, { type: "currency" });
+  const names = new Intl.DisplayNames(locale === "ar" ? "ar" : getIntlLocale(), { type: "currency" });
   const own = currency === base;
   const value = Number(rate);
   const valid = own || (rate.trim() !== "" && Number.isFinite(value) && value > 0);

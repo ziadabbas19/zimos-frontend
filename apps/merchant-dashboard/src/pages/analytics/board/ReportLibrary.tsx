@@ -11,7 +11,7 @@ import { useReportPins } from "@/lib/reportPins";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { NAV_GROUPS, NAV_LABELS, isNavItemVisible } from "@/lib/navigation";
 import { matchScore } from "@/lib/search/match";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { STORE_REPORT_ROUTES, STORE_REPORT_STRINGS, storeReportPath } from "../storeReports/storeReportStrings";
 import { EXPLORE_PATH, exploreLink, withRange, type BoardMetric, type ExploreBy } from "./boardMetrics";
 import { exploreTitle } from "./boardWords";
@@ -70,7 +70,7 @@ export function ReportLibrary() {
       id: def.id,
       to: withRange(`${LIST_PATH}/${def.id}`, params),
       icon: def.icon,
-      title: def.title[locale],
+      title: textIn(def.title, locale),
       titles: [def.title.en, def.title.ar],
     }));
   const groups: Array<{ title: string; items: Listed[] }> = BOARD_CATEGORIES.order
@@ -79,9 +79,9 @@ export function ReportLibrary() {
     .map((category) => {
       const cards = BOARD_CATALOG.filter((def) => !isNumber(def) && def.category === category && def.to);
       return {
-        title: BOARD_CATEGORIES.labels[locale][category],
+        title: textIn(BOARD_CATEGORIES.labels, locale)[category],
         items: [
-          ...cards.map((def) => ({ id: def.id, to: withRange(def.to!, params), icon: def.icon, title: def.title[locale], titles: [def.title.en, def.title.ar] })),
+          ...cards.map((def) => ({ id: def.id, to: withRange(def.to!, params), icon: def.icon, title: textIn(def.title, locale), titles: [def.title.en, def.title.ar] })),
           ...EXPLORED.filter(([group, metric, by]) => group === category && !cards.some((def) => def.to === exploreLink(metric, by))).map(([, metric, by]) => ({
             id: `${metric}:${by}`,
             to: withRange(exploreLink(metric, by), params),
@@ -98,13 +98,13 @@ export function ReportLibrary() {
     title: t.pages,
     items: (NAV_GROUPS.find((group) => group.id === "analytics")?.items ?? [])
       .filter((item) => item.to !== EXPLORE_PATH && isNavItemVisible(item, currentWorkspace?.permissions))
-      .map((item) => ({ id: item.to, to: item.to, icon: item.icon, title: NAV_LABELS[locale][item.key], titles: [NAV_LABELS.en[item.key], NAV_LABELS.ar[item.key]] })),
+      .map((item) => ({ id: item.to, to: item.to, icon: item.icon, title: textIn(NAV_LABELS, locale)[item.key], titles: [NAV_LABELS.en[item.key], NAV_LABELS.ar[item.key]] })),
   });
   if (STORE_REPORTS_ENABLED) {
     // A tab of the Customers page, looked for here all the same.
     if (hasPermission(currentWorkspace?.permissions, "customers.view")) {
       groups
-        .find((group) => group.title === BOARD_CATEGORIES.labels[locale].customers)
+        .find((group) => group.title === textIn(BOARD_CATEGORIES.labels, locale).customers)
         ?.items.push({ id: "rfm_groups", to: "/customers?tab=groups", icon: IconCustomers, title: t.rfm, titles: [STRINGS.en.rfm, STRINGS.ar.rfm] });
     }
     groups.push({
@@ -112,7 +112,7 @@ export function ReportLibrary() {
       items: STORE_REPORT_ROUTES.map(({ slug, key }) => ({
         id: storeReportPath(slug),
         to: storeReportPath(slug),
-        title: STORE_REPORT_STRINGS[locale][key],
+        title: textIn(STORE_REPORT_STRINGS, locale)[key],
         titles: [STORE_REPORT_STRINGS.en[key], STORE_REPORT_STRINGS.ar[key]],
       })),
     });

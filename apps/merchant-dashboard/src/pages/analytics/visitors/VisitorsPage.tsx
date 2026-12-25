@@ -30,7 +30,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatDateTime, formatMinorMoney } from "@/lib/format";
 import { countryName } from "@/lib/webAnalytics";
-import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
+import { getIntlLocale, fmt, useLocale, useT } from "@/i18n/LocaleContext";
 import { GOVERNORATE_CODES, VISITORS_STRINGS, formatDwell, formatRatePct, governorateName } from "./visitorsStrings";
 import { formatNumber } from "@/lib/numbers";
 
@@ -107,7 +107,7 @@ export function VisitorsPage() {
                 </option>
               ))}
             </Select>
-            {filters.country && <FilterChip label={`${t.country}: ${countryName(filters.country, locale)}`} onClear={() => set({ country: undefined })} />}
+            {filters.country && <FilterChip label={`${t.country}: ${countryName(filters.country, getIntlLocale())}`} onClear={() => set({ country: undefined })} />}
             {filters.source && <FilterChip label={`${t.source}: ${filters.source === "direct" ? t.direct : filters.source}`} onClear={() => set({ source: undefined })} />}
             {anyFilter && (
               <Button size="sm" variant="ghost" onClick={() => set({ country: undefined, governorate: undefined, device: undefined, source: undefined })}>
@@ -236,7 +236,7 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
                 />
               </Section>
               <Section title={t.countries} icon={IconGlobe} tone="green">
-                <PickList rows={data.countries.map((c) => ({ key: c.country ?? "", label: c.country ? countryName(c.country, locale) : t.unknown, value: c.visits }))} onPick={(country) => country && onFilter({ country })} />
+                <PickList rows={data.countries.map((c) => ({ key: c.country ?? "", label: c.country ? countryName(c.country, getIntlLocale()) : t.unknown, value: c.visits }))} onPick={(country) => country && onFilter({ country })} />
               </Section>
               <Section title={t.devices} icon={IconDevices} tone="cyan">
                 <HBarList rows={data.devices.map((d) => ({ label: deviceName(t, d.device), value: d.visits }))} format={(v) => count(v)} />
@@ -382,7 +382,7 @@ function Visits({
                     {v.visitor}
                   </span>,
                   <span key="p" className="flex flex-col">
-                    <span>{v.country ? countryName(v.country, locale) : "—"}</span>
+                    <span>{v.country ? countryName(v.country, getIntlLocale()) : "—"}</span>
                     <Governorate code={v.governorate} geoSource={v.geoSource} t={t} locale={locale} />
                   </span>,
                   [v.device && deviceName(t, v.device), v.browser].filter(Boolean).join(" · ") || "—",
@@ -438,7 +438,7 @@ function VisitSheet({ t, locale, sessionId, onClose }: { t: Strings; locale: Loc
               <dd>{formatDateTime(v.startedAt)}</dd>
               <dt className="text-ink-soft">{t.place}</dt>
               <dd>
-                {v.country ? countryName(v.country, locale) : "—"}
+                {v.country ? countryName(v.country, getIntlLocale()) : "—"}
                 {v.city ? ` · ${v.city}` : ""} · <Governorate code={v.governorate} geoSource={v.geoSource} t={t} locale={locale} />
               </dd>
               <dt className="text-ink-soft">{t.device}</dt>

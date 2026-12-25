@@ -11,6 +11,7 @@
  * stricter symbol requirement — the safe direction (the form can only reject
  * more, never accept something the server would refuse).
  */
+import { textIn } from "@/i18n/LocaleContext";
 import type { Locale } from "@/i18n/LocaleContext";
 
 export interface PasswordRule {
@@ -38,7 +39,7 @@ export const PASSWORD_RULES: PasswordRule[] = [
 
 /** A rule's helper text in the dashboard's language. */
 export function passwordRuleLabel(rule: PasswordRule, locale: Locale): string {
-  return locale === "en" ? rule.labelEn : rule.label;
+  return textIn({ en: rule.labelEn, ar: rule.label }, locale);
 }
 
 /** The rules `value` does not yet satisfy. Empty array ⇒ password is strong enough. */

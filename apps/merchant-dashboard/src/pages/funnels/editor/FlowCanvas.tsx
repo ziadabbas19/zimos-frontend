@@ -12,7 +12,7 @@ import {
 import { IconDelete, IconEdit, IconExpand, IconFlow, IconInfo, IconMagic, IconMinus, IconPlus } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import type { FunnelProblem } from "@store-builder/api-client";
-import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn } from "@/i18n/LocaleContext";
 import { EmptyState } from "@/components/EmptyState";
 import { TriggerPopover as Popover } from "@/components/TriggerPopover";
 import { Sheet } from "@/components/Sheet";
@@ -94,7 +94,7 @@ export function TemplatePicker({ onApply }: TemplatePickerProps) {
       <h3 className="mt-6 px-1 text-xs font-semibold text-ink-soft">{t.emptyOthers}</h3>
       <ul className="mt-2 grid gap-2 sm:grid-cols-2">
         {STARTER_TEMPLATE_IDS.map((id) => {
-          const text = STARTER_TEMPLATE_TEXT[locale][id];
+          const text = textIn(STARTER_TEMPLATE_TEXT, locale)[id];
           return (
             <li key={id} className="flex">
               <button
@@ -556,7 +556,7 @@ export function FlowCanvas(props: FlowCanvasProps) {
 
   return (
     <main
-      aria-label={EDITOR_STRINGS[locale].canvasLabel}
+      aria-label={textIn(EDITOR_STRINGS, locale).canvasLabel}
       onKeyDown={onMapKeyDown}
       className="zimos-flow @container relative flex min-h-[420px] min-w-0 flex-1 shrink-0 flex-col bg-paper lg:min-h-0 lg:shrink"
     >
@@ -707,9 +707,9 @@ export function FlowCanvas(props: FlowCanvasProps) {
                         look.ring
                       )}
                     >
-                      <span className={cn("flex max-w-24 items-center gap-1 text-[11px] leading-4 font-semibold", look.text)} title={CONDITION_LABELS[locale][e.condition]}>
+                      <span className={cn("flex max-w-24 items-center gap-1 text-[11px] leading-4 font-semibold", look.text)} title={textIn(CONDITION_LABELS, locale)[e.condition]}>
                         {Glyph && <Glyph className="size-3 shrink-0" aria-hidden />}
-                        <bdi className="truncate whitespace-nowrap">{pointLabel ?? ARROW_LABELS[locale][e.condition]}</bdi>
+                        <bdi className="truncate whitespace-nowrap">{pointLabel ?? textIn(ARROW_LABELS, locale)[e.condition]}</bdi>
                       </span>
                       {share !== null && (
                         <span className="text-sm leading-5 font-bold tabular-nums text-ink" title={fmt(t.arrived, { pct: pct(share), from: from.name, to: to.name })}>

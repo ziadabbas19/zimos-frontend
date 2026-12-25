@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useState, type ReactNode } from "react";
 import { Button, Input, cn } from "@store-builder/ui";
 import type { PageElement } from "@store-builder/api-client";
@@ -355,7 +356,7 @@ export function ElementStylePanel({
   showHide?: boolean;
 }) {
   const locale = useEditorLocale();
-  const t: T = STRINGS[locale] as unknown as T;
+  const t: T = textIn(STRINGS, locale) as unknown as T;
   const ti = inspectorUi(locale);
   const editorFonts = useEditorFonts();
   const [device, setDevice] = useState<StyleDevice>("base");
@@ -620,7 +621,7 @@ export function ElementTabs({
   onChange: (tab: ElementTab) => void;
 }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   return (
     <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {(["content", "style", "layout"] as const).map((tab) => (

@@ -1,4 +1,4 @@
-import { ARABIC_INTL, type Locale } from "@/i18n/LocaleContext";
+import { textIn, ARABIC_INTL, type Locale } from "@/i18n/LocaleContext";
 import { dateFormat } from "@/lib/dates";
 import { oneSlip } from "./helpMatch";
 import { foldText } from "./helpTopics";
@@ -410,7 +410,7 @@ export function hearSmallTalk(typed: string, locale: Locale, name: string, turn:
   const said = spokenLocale(typed, locale);
   const words = foldText(unstretch(typed)).split(" ").filter(Boolean);
   const calling = name ? (said === "ar" ? ` يا ${name}` : `, ${name}`) : "";
-  const say = (text: Text) => text[said].replace("{name}", calling).replace("{now}", dateFormat({ weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }, said === "ar" ? ARABIC_INTL : "en-EG").format(new Date()));
+  const say = (text: Text) => textIn(text, said).replace("{name}", calling).replace("{now}", dateFormat({ weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }, said === "ar" ? ARABIC_INTL : "en-EG").format(new Date()));
   const pick = (talk: Talk) => say(talk.answers[turn % talk.answers.length]);
 
   if (words.length === 0) {
