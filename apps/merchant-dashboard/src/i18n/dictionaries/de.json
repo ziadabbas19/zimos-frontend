@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "Sprache, hell oder dunkel, Glas",
   "Place order": "Bestellung aufgeben",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Dein Shop hat die Höchstzahl an HTML-Blöcken erreicht, und eine Kopie braucht eigene. Entferne die, die du nicht mehr brauchst."
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "Das konnte nicht geöffnet werden. Prüfe deine Verbindung oder lade die Seite neu: Vielleicht gibt es eine neuere Version davon.",
+  "Save money": "Geld sparen",
+  "Display order": "Anzeigereihenfolge",
+  "Still open": "Noch offen",
+  "Share funnel": "Funnel teilen",
+  "Days follow your store's time zone.": "Die Tage richten sich nach der Zeitzone deines Shops.",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "Diese Kopie ersetzt deinen Shop sofort: mit ihren Seiten, wie sie in dieser Version waren, und dem eigenen Aussehen der Kopie. Der ersetzte Shop bleibt bei deinen Kopien erhalten.",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "Sie war schon einmal live und geht so live, wie sie jetzt ist, mit allem, was seitdem bearbeitet wurde. Um genau das zurückzuholen, was Käufer gesehen haben, öffne sie und nutze „Veröffentlichte Versionen“.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "Dein Live-Shop übernimmt Kopfzeile, Fußzeile und Farben dieser Vorlage sofort, noch bevor du die neuen Seiten veröffentlichst.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Dein Live-Shop übernimmt Kopfzeile, Fußzeile und Farben dieser Vorlage sofort, noch bevor du die neuen Seiten veröffentlichst. Der Shop, wie er jetzt ist, wird vorher bei deinen Kopien gespeichert.",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "Dein Shop übernimmt Kopfzeile, Fußzeile und Farben dieser Vorlage. Du kannst sie im Editor ändern.",
+  "Before {name}": "Vor {name}",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Dein Live-Shop kehrt sofort zu Kopf- und Fußzeile von Zimos zurück, noch bevor du die neuen Seiten veröffentlichst.",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Dein Live-Shop kehrt sofort zu Kopf- und Fußzeile von Zimos zurück, noch bevor du die neuen Seiten veröffentlichst. Der Shop, wie er jetzt ist, wird vorher bei deinen Kopien gespeichert."
 }

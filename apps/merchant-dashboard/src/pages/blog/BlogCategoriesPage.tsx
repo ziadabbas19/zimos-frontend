@@ -28,7 +28,7 @@ const STRINGS = {
     name: "Name",
     link: "Link",
     posts: "Published posts",
-    order: "Order",
+    order: "Display order",
     edit: "Edit",
     editAria: "Edit “{name}”",
     menuLabel: "Actions for “{name}”",

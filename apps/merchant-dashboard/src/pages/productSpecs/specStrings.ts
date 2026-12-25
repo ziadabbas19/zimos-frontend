@@ -13,7 +13,7 @@ export const SPEC_STRINGS = {
     colName: "Specification",
     colUnit: "Unit",
     colFilter: "Store filter",
-    colOrder: "Order",
+    colOrder: "Display order",
     colActions: "Actions",
     filterOn: "Shoppers can filter by it",
     filterOff: "Not a filter",

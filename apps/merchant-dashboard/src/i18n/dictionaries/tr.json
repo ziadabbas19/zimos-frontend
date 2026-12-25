@@ -12927,7 +12927,7 @@
   "Copy name": "Kopya adı",
   "Save the copy": "Kopyayı kaydet",
   "Save the name": "Adı kaydet",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Mağazanız tutabileceği en fazla HTML bloğu sayısına ulaştı ve bir kopyanın kendi bloklarına ihtiyacı var. Artık gerekmeyenleri kaldırın.",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Mağazanız en fazla HTML bloğu sayısına ulaştı ve kopyanın kendi blokları olmalı. Artık ihtiyaç duymadıklarınızı kaldırın.",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "Bir mağazanın saklayabileceği en fazla kopyaya ulaştınız. Artık gerekmeyen birini silin.",
   "Put “{name}” live?": "“{name}” yayına alınsın mı?",
   "Put it live": "Yayına al",
@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "Dil, açık veya koyu, cam",
   "Place order": "Sipariş ver",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Mağazanız en fazla HTML bloğu sayısına ulaştı ve kopyanın kendi blokları olmalı. Artık ihtiyaç duymadıklarınızı kaldırın."
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "Bu bölüm açılamadı. Bağlantını kontrol et ya da sayfayı yeniden yükle: daha yeni bir sürümü olabilir.",
+  "Save money": "Tasarruf et",
+  "Display order": "Görüntüleme sırası",
+  "Still open": "Hâlâ açık",
+  "Share funnel": "Huniyi paylaş",
+  "Days follow your store's time zone.": "Günler mağazanın saat dilimine göredir.",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "Bu kopya hemen mağazanın yerini alır: sayfaları bu sürümdeki gibi, görünümü ise kopyanın kendi görünümüdür. Yerini aldığı mağaza kopyalarınla birlikte saklanır.",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "Bu kopya daha önce yayındaydı ve o zamandan beri yapılan düzenlemelerle, şu anki hâliyle yayına girer. Müşterilerin gördüğünü aynen geri getirmek için kopyayı aç ve “Yayınlanan sürümler”i kullan.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "Yayındaki mağazan, sen yeni sayfaları yayınlamadan önce bu şablonun üst bilgisini, alt bilgisini ve renklerini hemen alır.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Yayındaki mağazan, sen yeni sayfaları yayınlamadan önce bu şablonun üst bilgisini, alt bilgisini ve renklerini hemen alır. Mağazanın şu anki hâli önce kopyalarına kaydedilir.",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "Mağazan bu şablonun üst bilgisini, alt bilgisini ve renklerini alır. Bunları düzenleyicide değiştirebilirsin.",
+  "Before {name}": "{name} öncesi",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Yayındaki mağazan, sen yeni sayfaları yayınlamadan önce hemen Zimos'un kendi üst ve alt bilgisine döner.",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Yayındaki mağazan, sen yeni sayfaları yayınlamadan önce hemen Zimos'un kendi üst ve alt bilgisine döner. Mağazanın şu anki hâli önce kopyalarına kaydedilir."
 }

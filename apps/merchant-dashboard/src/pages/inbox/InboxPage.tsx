@@ -47,7 +47,7 @@ const STRINGS = {
     goConnect: "Connect WhatsApp",
     newMessage: "New message",
     search: "Search name or phone",
-    open: "Open",
+    open: "Still open",
     closed: "Closed",
     noConversations: "No conversations here",
     noResults: "No conversations match your search.",

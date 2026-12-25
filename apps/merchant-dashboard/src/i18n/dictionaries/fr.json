@@ -12927,7 +12927,7 @@
   "Copy name": "Nom de la copie",
   "Save the copy": "Enregistrer la copie",
   "Save the name": "Enregistrer le nom",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Votre boutique a atteint le nombre maximum de blocs HTML qu'elle peut garder, et une copie a besoin des siens. Supprimez ceux dont vous n'avez plus besoin.",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Votre boutique a atteint le nombre maximal de blocs HTML, et une copie a besoin des siens. Supprimez ceux dont vous n’avez plus besoin.",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "Vous avez atteint le nombre maximum de copies qu'une boutique peut garder. Supprimez-en une dont vous n'avez plus besoin.",
   "Put “{name}” live?": "Mettre « {name} » en ligne ?",
   "Put it live": "Mettre en ligne",
@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "Langue, clair ou sombre, effet verre",
   "Place order": "Passer la commande",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Votre boutique a atteint le nombre maximal de blocs HTML, et une copie a besoin des siens. Supprimez ceux dont vous n’avez plus besoin."
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "Impossible d'ouvrir cet élément. Vérifiez votre connexion ou rechargez la page : une version plus récente existe peut-être.",
+  "Save money": "Économisez",
+  "Display order": "Ordre d'affichage",
+  "Still open": "Encore ouvert",
+  "Share funnel": "Partager le tunnel",
+  "Days follow your store's time zone.": "Les jours suivent le fuseau horaire de votre boutique.",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "Cette copie prend immédiatement la place de votre boutique : ses pages telles qu'elles étaient dans cette version, avec l'apparence propre à la copie. La boutique remplacée est conservée avec vos copies.",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "Elle a déjà été en ligne et sera publiée telle qu'elle est maintenant, avec tout ce qui a été modifié depuis. Pour retrouver exactement ce que les clients voyaient, ouvrez-la et utilisez « Versions publiées ».",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "Votre boutique en ligne prend tout de suite l'en-tête, le pied de page et les couleurs de ce modèle, avant que vous publiiez les nouvelles pages.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Votre boutique en ligne prend tout de suite l'en-tête, le pied de page et les couleurs de ce modèle, avant que vous publiiez les nouvelles pages. La boutique telle qu'elle est maintenant est d'abord enregistrée avec vos copies.",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "Votre boutique prend l'en-tête, le pied de page et les couleurs de ce modèle. Vous pouvez les modifier dans l'éditeur.",
+  "Before {name}": "Avant {name}",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Votre boutique en ligne revient tout de suite à l'en-tête et au pied de page de Zimos, avant que vous publiiez les nouvelles pages.",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Votre boutique en ligne revient tout de suite à l'en-tête et au pied de page de Zimos, avant que vous publiiez les nouvelles pages. La boutique telle qu'elle est maintenant est d'abord enregistrée avec vos copies."
 }

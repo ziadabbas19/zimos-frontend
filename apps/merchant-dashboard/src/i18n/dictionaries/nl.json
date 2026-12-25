@@ -12927,7 +12927,7 @@
   "Copy name": "Naam van de kopie",
   "Save the copy": "De kopie opslaan",
   "Save the name": "De naam opslaan",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Je winkel heeft het maximale aantal HTML-blokken bereikt en een kopie heeft eigen blokken nodig. Verwijder de blokken die je niet meer nodig hebt.",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Je winkel heeft het maximale aantal HTML-blokken bereikt, en een kopie heeft eigen blokken nodig. Verwijder de blokken die je niet meer nodig hebt.",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "Je hebt het maximum aantal kopieën bereikt dat een winkel kan bewaren. Verwijder er een die je niet meer nodig hebt.",
   "Put “{name}” live?": "“{name}” live zetten?",
   "Put it live": "Live zetten",
@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "Taal, licht of donker, glas",
   "Place order": "Bestelling plaatsen",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Je winkel heeft het maximale aantal HTML-blokken bereikt, en een kopie heeft eigen blokken nodig. Verwijder de blokken die je niet meer nodig hebt."
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "Dit kon niet worden geopend. Controleer je verbinding of laad de pagina opnieuw: misschien is er een nieuwere versie.",
+  "Save money": "Bespaar",
+  "Display order": "Weergavevolgorde",
+  "Still open": "Nog open",
+  "Share funnel": "Funnel delen",
+  "Days follow your store's time zone.": "De dagen volgen de tijdzone van je winkel.",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "Deze kopie neemt meteen de plaats van je winkel in: de pagina's zoals ze in deze versie waren, met het uiterlijk van de kopie zelf. De vervangen winkel blijft bewaard bij je kopieën.",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "Deze kopie was eerder live en gaat live zoals ze nu is, met alles wat sindsdien is bewerkt. Wil je precies terug wat klanten zagen, open haar dan en gebruik ‘Gepubliceerde versies’.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "Je live winkel krijgt meteen de koptekst, voettekst en kleuren van dit sjabloon, nog voordat je de nieuwe pagina's publiceert.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Je live winkel krijgt meteen de koptekst, voettekst en kleuren van dit sjabloon, nog voordat je de nieuwe pagina's publiceert. De winkel zoals hij nu is, wordt eerst bij je kopieën bewaard.",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "Je winkel krijgt de koptekst, voettekst en kleuren van dit sjabloon. Je kunt ze in de editor wijzigen.",
+  "Before {name}": "Vóór {name}",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Je live winkel gaat meteen terug naar de eigen koptekst en voettekst van Zimos, nog voordat je de nieuwe pagina's publiceert.",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Je live winkel gaat meteen terug naar de eigen koptekst en voettekst van Zimos, nog voordat je de nieuwe pagina's publiceert. De winkel zoals hij nu is, wordt eerst bij je kopieën bewaard."
 }

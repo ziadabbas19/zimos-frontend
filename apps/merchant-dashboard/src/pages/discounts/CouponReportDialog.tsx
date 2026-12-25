@@ -46,7 +46,7 @@ const STRINGS = {
     discount: "Discount",
     total: "Order total",
     state: "State",
-    state_open: "Open",
+    state_open: "Still open",
     state_delivered: "Delivered",
     state_returned: "Returned",
     state_cancelled: "Cancelled",

@@ -12927,7 +12927,7 @@
   "Copy name": "Jina la nakala",
   "Save the copy": "Hifadhi nakala",
   "Save the name": "Hifadhi jina",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Duka lako limefikia idadi ya juu ya bloku za HTML, na nakala inahitaji zake. Ondoa zile ambazo huzihitaji tena.",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Duka lako limefikia idadi ya juu ya vipande vya HTML, na nakala inahitaji vyake. Ondoa ambavyo huvihitaji tena.",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "Umefikia idadi ya juu ya nakala ambazo duka linaweza kuhifadhi. Futa moja usiyoihitaji tena.",
   "Put “{name}” live?": "Weka “{name}” hewani?",
   "Put it live": "Iweke hewani",
@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "Lugha, mwanga au giza, kioo",
   "Place order": "Weka oda",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Duka lako limefikia idadi ya juu ya vipande vya HTML, na nakala inahitaji vyake. Ondoa ambavyo huvihitaji tena."
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "Sehemu hii haikuweza kufunguliwa. Angalia muunganisho wako, au pakia ukurasa upya: huenda kuna toleo jipya zaidi.",
+  "Save money": "Okoa pesa",
+  "Display order": "Mpangilio wa kuonyesha",
+  "Still open": "Bado wazi",
+  "Share funnel": "Shiriki funeli",
+  "Days follow your store's time zone.": "Siku zinafuata saa za eneo la duka lako.",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "Nakala hii inachukua nafasi ya duka lako mara moja: kurasa zake kama zilivyokuwa katika toleo hili, na mwonekano wa nakala yenyewe. Duka linalobadilishwa linahifadhiwa pamoja na nakala zako.",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "Nakala hii iliwahi kuwa hewani, na itachapishwa kama ilivyo sasa, pamoja na kila kilichohaririwa tangu wakati huo. Ili kurudisha hasa kile wanunuzi walichoona, ifungue na utumie “Matoleo yaliyochapishwa”.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "Duka lako lililo hewani linachukua kichwa, kijachini na rangi za kiolezo hiki mara moja, kabla hujachapisha kurasa mpya.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Duka lako lililo hewani linachukua kichwa, kijachini na rangi za kiolezo hiki mara moja, kabla hujachapisha kurasa mpya. Duka kama lilivyo sasa linahifadhiwa kwanza pamoja na nakala zako.",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "Duka lako linachukua kichwa, kijachini na rangi za kiolezo hiki. Unaweza kuzibadilisha kwenye kihariri.",
+  "Before {name}": "Kabla ya {name}",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Duka lako lililo hewani linarudi mara moja kwenye kichwa na kijachini cha Zimos, kabla hujachapisha kurasa mpya.",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Duka lako lililo hewani linarudi mara moja kwenye kichwa na kijachini cha Zimos, kabla hujachapisha kurasa mpya. Duka kama lilivyo sasa linahifadhiwa kwanza pamoja na nakala zako."
 }

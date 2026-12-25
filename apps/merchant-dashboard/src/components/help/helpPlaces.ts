@@ -49,7 +49,7 @@ export function placeAnswer(entry: SearchEntry, locale: Locale, openPage: string
   const path = [...entry.trail, entry.title].map((place) => textIn(place, locale));
   const where = path.length > 1 ? `📍 ${path.join(locale === "ar" ? " ← " : " → ")}` : "";
   return {
-    text: [entry.description ? `**${textIn(entry.title, locale)}**: ${textIn(entry.description, locale)}` : say(locale, { en: "Found it 👌 **{en}**", ar: "وجدتها 👌 **{ar}**" }, { en: entry.title.en, ar: entry.title.ar }), where].filter(Boolean).join("\n"),
+    text: [entry.description ? `**${textIn(entry.title, locale)}**: ${textIn(entry.description, locale)}` : say(locale, { en: "Found it 👌 **{en}**", ar: "وجدتها 👌 **{ar}**" }, { en: textIn(entry.title, locale), ar: entry.title.ar }), where].filter(Boolean).join("\n"),
     guide: null,
     links: [{ label: openPage, to: entry.to }],
     next: [],

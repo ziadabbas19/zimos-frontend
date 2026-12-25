@@ -12927,7 +12927,7 @@
   "Copy name": "Nama salinan",
   "Save the copy": "Simpan salinan",
   "Save the name": "Simpan nama",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Toko Anda telah mencapai jumlah maksimum blok HTML, dan sebuah salinan memerlukan bloknya sendiri. Hapus yang tidak lagi Anda perlukan.",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Toko Anda sudah mencapai jumlah maksimum blok HTML, dan salinan membutuhkan bloknya sendiri. Hapus yang tidak lagi diperlukan.",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "Anda sudah mencapai jumlah salinan maksimum yang bisa disimpan toko. Hapus salinan yang tidak dipakai lagi.",
   "Put “{name}” live?": "Tayangkan “{name}”?",
   "Put it live": "Tayangkan",
@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "Bahasa, terang atau gelap, kaca",
   "Place order": "Buat pesanan",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Toko Anda sudah mencapai jumlah maksimum blok HTML, dan salinan membutuhkan bloknya sendiri. Hapus yang tidak lagi diperlukan."
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "Bagian ini tidak bisa dibuka. Periksa koneksi Anda, atau muat ulang halaman: mungkin ada versi yang lebih baru.",
+  "Save money": "Hemat",
+  "Display order": "Urutan tampilan",
+  "Still open": "Masih terbuka",
+  "Share funnel": "Bagikan funnel",
+  "Days follow your store's time zone.": "Hari mengikuti zona waktu toko Anda.",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "Salinan ini langsung menggantikan toko Anda: halamannya seperti pada versi ini, dengan tampilan milik salinan itu sendiri. Toko yang digantikan disimpan bersama salinan Anda.",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "Salinan ini pernah tayang, dan akan tayang seperti keadaannya sekarang, termasuk semua yang diedit sejak itu. Untuk mengembalikan persis yang dilihat pembeli, buka salinan ini dan gunakan “Versi yang dipublikasikan”.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "Toko Anda yang sedang tayang langsung memakai header, footer, dan warna template ini, sebelum Anda menerbitkan halaman baru.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Toko Anda yang sedang tayang langsung memakai header, footer, dan warna template ini, sebelum Anda menerbitkan halaman baru. Toko seperti keadaannya sekarang disimpan lebih dulu bersama salinan Anda.",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "Toko Anda memakai header, footer, dan warna template ini. Anda bisa mengubahnya di editor.",
+  "Before {name}": "Sebelum {name}",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Toko Anda yang sedang tayang langsung kembali ke header dan footer milik Zimos, sebelum Anda menerbitkan halaman baru.",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Toko Anda yang sedang tayang langsung kembali ke header dan footer milik Zimos, sebelum Anda menerbitkan halaman baru. Toko seperti keadaannya sekarang disimpan lebih dulu bersama salinan Anda."
 }

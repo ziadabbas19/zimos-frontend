@@ -12927,7 +12927,7 @@
   "Copy name": "שם העותק",
   "Save the copy": "שמירת העותק",
   "Save the name": "שמירת השם",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "החנות שלך הגיעה למספר המרבי של בלוקי HTML, ועותק צריך בלוקים משלו. יש להסיר את אלה שאין בהם עוד צורך.",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "החנות הגיעה למספר המרבי של בלוקי HTML, ועותק צריך בלוקים משלו. יש להסיר את אלה שכבר לא נחוצים.",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "הגעת למספר העותקים המרבי שחנות יכולה לשמור. אפשר למחוק עותק שאין בו עוד צורך.",
   "Put “{name}” live?": "לפרסם את “{name}”?",
   "Put it live": "פרסום",
@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "שפה, בהיר או כהה, זכוכית",
   "Place order": "ביצוע הזמנה",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "החנות הגיעה למספר המרבי של בלוקי HTML, ועותק צריך בלוקים משלו. יש להסיר את אלה שכבר לא נחוצים."
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "לא ניתן היה לפתוח את זה. בדקו את החיבור או טענו מחדש את הדף: ייתכן שיש גרסה חדשה יותר.",
+  "Save money": "חיסכון",
+  "Display order": "סדר התצוגה",
+  "Still open": "עדיין פתוח",
+  "Share funnel": "שיתוף המשפך",
+  "Days follow your store's time zone.": "הימים לפי אזור הזמן של החנות.",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "העותק הזה מחליף את החנות מיד: הדפים שלו כפי שהיו בגרסה הזו, עם העיצוב של העותק עצמו. החנות שהוחלפה נשמרת עם העותקים שלכם.",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "העותק הזה כבר היה באוויר, והוא יפורסם כפי שהוא עכשיו, עם כל מה שנערך מאז. כדי להחזיר בדיוק את מה שהקונים ראו, פתחו אותו והשתמשו ב\"גרסאות שפורסמו\".",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "החנות הפעילה תקבל את הכותרת העליונה, הכותרת התחתונה והצבעים של התבנית מיד, עוד לפני פרסום הדפים החדשים.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "החנות הפעילה תקבל את הכותרת העליונה, הכותרת התחתונה והצבעים של התבנית מיד, עוד לפני פרסום הדפים החדשים. החנות כפי שהיא עכשיו תישמר קודם עם העותקים שלכם.",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "החנות תקבל את הכותרת העליונה, הכותרת התחתונה והצבעים של התבנית. אפשר לשנות אותם בעורך.",
+  "Before {name}": "לפני {name}",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "החנות הפעילה תחזור מיד לכותרת העליונה והתחתונה של Zimos, עוד לפני פרסום הדפים החדשים.",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "החנות הפעילה תחזור מיד לכותרת העליונה והתחתונה של Zimos, עוד לפני פרסום הדפים החדשים. החנות כפי שהיא עכשיו תישמר קודם עם העותקים שלכם."
 }

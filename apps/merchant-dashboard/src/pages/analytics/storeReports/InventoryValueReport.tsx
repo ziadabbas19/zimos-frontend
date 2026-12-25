@@ -40,7 +40,7 @@ const STRINGS = {
     tableHint: "Units on hand × the variant's cost.",
     onHand: "On hand",
     reservedColumn: "Reserved",
-    free: "Free",
+    free: "Available",
     unitCost: "Unit cost",
     valueColumn: "Value",
     noCostHelp: "Open a product and add its cost to count it:",

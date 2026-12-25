@@ -12927,7 +12927,7 @@
   "Copy name": "Tên bản sao",
   "Save the copy": "Lưu bản sao",
   "Save the name": "Lưu tên",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Cửa hàng của bạn đã đạt số khối HTML tối đa, và một bản sao cần các khối riêng. Hãy xóa những khối bạn không còn cần.",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Cửa hàng đã đạt số khối HTML tối đa, và bản sao cần khối riêng. Hãy xóa những khối không còn dùng.",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "Bạn đã đạt số bản sao tối đa mà một cửa hàng có thể giữ. Hãy xóa một bản bạn không cần nữa.",
   "Put “{name}” live?": "Đưa “{name}” lên cửa hàng?",
   "Put it live": "Đưa lên cửa hàng",
@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "Ngôn ngữ, sáng hoặc tối, hiệu ứng kính",
   "Place order": "Đặt hàng",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Cửa hàng đã đạt số khối HTML tối đa, và bản sao cần khối riêng. Hãy xóa những khối không còn dùng."
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "Không mở được phần này. Hãy kiểm tra kết nối hoặc tải lại trang: có thể đã có phiên bản mới hơn.",
+  "Save money": "Tiết kiệm",
+  "Display order": "Thứ tự hiển thị",
+  "Still open": "Vẫn đang mở",
+  "Share funnel": "Chia sẻ phễu",
+  "Days follow your store's time zone.": "Ngày tính theo múi giờ của cửa hàng.",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "Bản sao này thay thế cửa hàng của bạn ngay lập tức: các trang như ở phiên bản này, với giao diện riêng của bản sao. Cửa hàng bị thay thế được giữ cùng các bản sao của bạn.",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "Bản sao này từng được xuất bản, và sẽ được xuất bản như hiện tại, kèm mọi chỉnh sửa từ đó đến nay. Để khôi phục đúng những gì khách đã thấy, hãy mở bản sao và dùng “Các phiên bản đã xuất bản”.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "Cửa hàng đang hoạt động sẽ dùng đầu trang, chân trang và màu của mẫu này ngay, trước khi bạn xuất bản các trang mới.",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Cửa hàng đang hoạt động sẽ dùng đầu trang, chân trang và màu của mẫu này ngay, trước khi bạn xuất bản các trang mới. Cửa hàng như hiện tại sẽ được lưu cùng các bản sao của bạn trước.",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "Cửa hàng của bạn sẽ dùng đầu trang, chân trang và màu của mẫu này. Bạn có thể thay đổi trong trình chỉnh sửa.",
+  "Before {name}": "Trước {name}",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Cửa hàng đang hoạt động sẽ quay về đầu trang và chân trang riêng của Zimos ngay, trước khi bạn xuất bản các trang mới.",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Cửa hàng đang hoạt động sẽ quay về đầu trang và chân trang riêng của Zimos ngay, trước khi bạn xuất bản các trang mới. Cửa hàng như hiện tại sẽ được lưu cùng các bản sao của bạn trước."
 }

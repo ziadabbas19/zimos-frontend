@@ -12,7 +12,7 @@ export const DISPUTE_STRINGS = {
     record: "Record a dispute",
     filterLabel: "Status",
     filterAll: "All",
-    filterOpen: "Open",
+    filterOpen: "Still open",
     openedLabel: "Opened",
     colOrder: "Order",
     colAmount: "Amount",

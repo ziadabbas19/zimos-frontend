@@ -12927,7 +12927,7 @@
   "Copy name": "コピーの名前",
   "Save the copy": "コピーを保存",
   "Save the name": "名前を保存",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "ストアで保存できる HTML ブロックの上限に達しています。コピーには専用のブロックが必要です。不要なものを削除してください。",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "ストアの HTML ブロックが上限に達しています。コピーには専用のブロックが必要です。不要なブロックを削除してください。",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "ストアで保存できるコピーの上限に達しました。不要なコピーを1つ削除してください。",
   "Put “{name}” live?": "「{name}」を公開しますか？",
   "Put it live": "公開する",
@@ -12950,5 +12950,18 @@
   "Webhook": "Webhook",
   "Language, light or dark, glass": "言語、ライトまたはダーク、ガラス",
   "Place order": "注文する",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "ストアの HTML ブロックが上限に達しています。コピーには専用のブロックが必要です。不要なブロックを削除してください。"
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "開けませんでした。接続を確認するか、ページを再読み込みしてください。新しいバージョンが出ている可能性があります。",
+  "Save money": "お得",
+  "Display order": "表示順",
+  "Still open": "未解決",
+  "Share funnel": "ファネルを共有",
+  "Days follow your store's time zone.": "日付はストアのタイムゾーンに従います。",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "このコピーがすぐにストアと入れ替わります。ページはこのバージョンの時点のもの、デザインはコピー自身のものになります。入れ替わったストアはコピーとして保存されます。",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "以前公開されていたコピーです。その後の編集もすべて含め、今の状態のまま公開されます。お客様が見ていた内容をそのまま戻すには、コピーを開いて「公開済みバージョン」を使ってください。",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "新しいページを公開する前に、公開中のストアにこのテンプレートのヘッダー、フッター、色がすぐ反映されます。",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "新しいページを公開する前に、公開中のストアにこのテンプレートのヘッダー、フッター、色がすぐ反映されます。その前に、今のストアはコピーとして保存されます。",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "ストアにこのテンプレートのヘッダー、フッター、色が反映されます。エディターで変更できます。",
+  "Before {name}": "{name} の前",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "新しいページを公開する前に、公開中のストアのヘッダーとフッターはすぐに Zimos 標準のものに戻ります。",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "新しいページを公開する前に、公開中のストアのヘッダーとフッターはすぐに Zimos 標準のものに戻ります。その前に、今のストアはコピーとして保存されます。"
 }

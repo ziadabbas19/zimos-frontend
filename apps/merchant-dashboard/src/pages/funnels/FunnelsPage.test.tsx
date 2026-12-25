@@ -105,7 +105,7 @@ describe("the funnels list", () => {
     await user.click(within(first).getByRole("button", { name: "Actions for “Headphones COD”" }));
     const menu = await screen.findByRole("menu");
     const items = within(menu).getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual(["Preview", "Copy the link", "Report", "Pause", "Duplicate", "Share", "Delete"]);
+    expect(items).toEqual(["Preview", "Copy the link", "Report", "Pause", "Duplicate", "Share funnel", "Delete"]);
   });
 
   it("offers a link only for a funnel that answers, and copies the store's own address", async () => {
@@ -120,7 +120,7 @@ describe("the funnels list", () => {
     // A draft has no public address yet.
     await user.click(within(all[1]).getByRole("button", { name: "Actions for “Summer dress”" }));
     const draftItems = within(await screen.findByRole("menu")).getAllByRole("menuitem").map((item) => item.textContent);
-    expect(draftItems).toEqual(["Report", "Publish", "Duplicate", "Share", "Delete"]);
+    expect(draftItems).toEqual(["Report", "Publish", "Duplicate", "Share funnel", "Delete"]);
   });
 
   it("pauses with the call it always made, and offers to undo it", async () => {

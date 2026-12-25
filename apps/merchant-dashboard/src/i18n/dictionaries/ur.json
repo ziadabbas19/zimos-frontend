@@ -12927,7 +12927,7 @@
   "Copy name": "کاپی کا نام",
   "Save the copy": "کاپی محفوظ کریں",
   "Save the name": "نام محفوظ کریں",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "آپ کا اسٹور HTML بلاکس کی زیادہ سے زیادہ تعداد تک پہنچ گیا ہے، اور کاپی کو اپنے بلاکس درکار ہیں۔ جن کی اب ضرورت نہیں انہیں ہٹا دیں۔",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "آپ کا اسٹور HTML بلاکس کی زیادہ سے زیادہ تعداد تک پہنچ چکا ہے، اور کاپی کو اپنے بلاکس چاہییں۔ جن کی اب ضرورت نہیں انہیں ہٹا دیں۔",
   "You have reached the most copies a store can keep. Delete one you no longer need.": "آپ ایک اسٹور کی زیادہ سے زیادہ کاپیوں تک پہنچ گئے ہیں۔ جس کی ضرورت نہ ہو اسے حذف کریں۔",
   "Put “{name}” live?": "“{name}” کو لائیو کریں؟",
   "Put it live": "لائیو کریں",
@@ -12950,5 +12950,18 @@
   "Webhook": "ویب ہک",
   "Language, light or dark, glass": "زبان، روشن یا گہرا، شیشہ",
   "Place order": "آرڈر دیں",
-  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "آپ کا اسٹور HTML بلاکس کی زیادہ سے زیادہ تعداد تک پہنچ چکا ہے، اور کاپی کو اپنے بلاکس چاہییں۔ جن کی اب ضرورت نہیں انہیں ہٹا دیں۔"
+  "This couldn't be opened. Check your connection, or reload the page: there may be a newer version of it.": "یہ حصہ نہیں کھل سکا۔ اپنا کنکشن دیکھیں یا صفحہ دوبارہ لوڈ کریں: ہو سکتا ہے اس کا نیا ورژن آ گیا ہو۔",
+  "Save money": "بچت کریں",
+  "Display order": "دکھانے کی ترتیب",
+  "Still open": "ابھی کھلا ہے",
+  "Share funnel": "فنل شیئر کریں",
+  "Days follow your store's time zone.": "دن آپ کے اسٹور کے ٹائم زون کے مطابق ہیں۔",
+  "This copy takes your store's place at once: its pages as they were in this version, with the copy's own look. The store it replaces is kept with your copies.": "یہ کاپی فوراً آپ کے اسٹور کی جگہ لے لے گی: اس کے صفحات ویسے ہوں گے جیسے اس ورژن میں تھے، اور انداز کاپی کا اپنا ہوگا۔ جس اسٹور کی جگہ یہ لے گی وہ آپ کی کاپیوں میں محفوظ رہے گا۔",
+  "It was live before, and goes live as it is now, with anything edited since. To bring back exactly what shoppers saw, open it and use Published versions.": "یہ پہلے لائیو تھی، اور اب جیسی ہے ویسی ہی لائیو ہوگی، تب سے کی گئی تمام تبدیلیوں کے ساتھ۔ خریداروں نے جو دیکھا تھا بالکل وہی واپس لانے کے لیے اسے کھولیں اور ”شائع شدہ ورژنز“ استعمال کریں۔",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages.": "آپ کا لائیو اسٹور اس ٹیمپلیٹ کا ہیڈر، فوٹر اور رنگ فوراً لے لے گا، نئے صفحات شائع کرنے سے پہلے ہی۔",
+  "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.": "آپ کا لائیو اسٹور اس ٹیمپلیٹ کا ہیڈر، فوٹر اور رنگ فوراً لے لے گا، نئے صفحات شائع کرنے سے پہلے ہی۔ اسٹور ابھی جیسا ہے، پہلے اسے آپ کی کاپیوں میں محفوظ کیا جائے گا۔",
+  "Your store takes this template's header, footer and colours. You can change them in the editor.": "آپ کا اسٹور اس ٹیمپلیٹ کا ہیڈر، فوٹر اور رنگ لے گا۔ آپ انہیں ایڈیٹر میں بدل سکتے ہیں۔",
+  "Before {name}": "{name} سے پہلے",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "آپ کا لائیو اسٹور فوراً Zimos کے اپنے ہیڈر اور فوٹر پر واپس آ جائے گا، نئے صفحات شائع کرنے سے پہلے ہی۔",
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "آپ کا لائیو اسٹور فوراً Zimos کے اپنے ہیڈر اور فوٹر پر واپس آ جائے گا، نئے صفحات شائع کرنے سے پہلے ہی۔ اسٹور ابھی جیسا ہے، پہلے اسے آپ کی کاپیوں میں محفوظ کیا جائے گا۔"
 }
