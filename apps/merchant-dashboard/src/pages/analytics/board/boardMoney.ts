@@ -10,6 +10,7 @@ import type { ReportsBoardList, ReportsBoardMoney, ReportsBoardTargets } from "@
 const MONEY_KEYS = new Set([
   "sales", "totalSales", "grossSales", "netSales", "deliveredSales", "discounts", "refunds", "shipping", "taxes", "otherCharges",
   "averageOrderValue", "newCustomerSales", "returningCustomerSales", "abandonedValue",
+  "openAmount", "disputedAmount", "averageSale",
 ]);
 
 /** Those with two decimals, like the store's own: the reports count in hundredths. */
