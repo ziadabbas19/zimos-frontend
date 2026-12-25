@@ -149,7 +149,7 @@ export function ShippingOptionsSection({ currency = "EGP" }: { currency?: string
                     </label>
                   </div>
                   <div className="mt-2 text-end">
-                    <IconButton icon={IconDelete} label={t.remove} className="text-danger" onClick={() => setExtra((list) => list.filter((_, j) => j !== i))} />
+                    <IconButton icon={IconDelete} label={t.remove} className="hover:bg-danger-soft hover:text-danger" onClick={() => setExtra((list) => list.filter((_, j) => j !== i))} />
                   </div>
                 </fieldset>
               ))}

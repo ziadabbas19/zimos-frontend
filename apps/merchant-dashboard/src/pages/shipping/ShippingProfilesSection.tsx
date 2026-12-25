@@ -138,7 +138,7 @@ export function ShippingProfilesSection({ currency = "EGP" }: { currency?: strin
                 </div>
                 <div className="flex gap-2">
                   <IconButton icon={IconEdit} label={t.edit} variant="outline" onClick={() => setEditing(p)} />
-                  <IconButton icon={IconDelete} label={t.remove} className="text-danger" onClick={() => setRemoving(p)} />
+                  <IconButton icon={IconDelete} label={t.remove} className="hover:bg-danger-soft hover:text-danger" onClick={() => setRemoving(p)} />
                 </div>
               </li>
             ))}

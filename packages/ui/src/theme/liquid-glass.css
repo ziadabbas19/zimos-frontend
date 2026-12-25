@@ -33,6 +33,10 @@
   --lg-silver: #3b4452;
   /* The brand a third of the way to ink: the main action, and where you are. */
   --lg-tint: color-mix(in srgb, var(--brand) 68%, #0b2054);
+  /* And the one blue of the light look: buttons, links, charts, what is selected. */
+  &:not(.dark) {
+    --color-primary: var(--lg-tint);
+  }
   --lg-fill: color-mix(in srgb, var(--color-paper-raised) 54%, transparent);
   --lg-control: color-mix(in srgb, var(--color-paper-raised) 78%, transparent);
   --lg-control-lit: color-mix(in srgb, var(--wash) 4%, var(--color-paper-raised));
@@ -113,7 +117,7 @@
   /* The main action, and where you are: the brand's deep shade, one flat colour (an image
      only because it is drawn over other layers). It holds white text above 7:1. "Where you
      are" is the same in the dark looks. */
-  --lg-brand-solid: var(--brand);
+  --lg-brand-solid: var(--lg-tint);
   --lg-on-brand: #fff;
   --lg-here: linear-gradient(var(--lg-tint), var(--lg-tint));
   --lg-here-glow: 0 10px 22px -12px color-mix(in srgb, var(--lg-tint) 70%, transparent);

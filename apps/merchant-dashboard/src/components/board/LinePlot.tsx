@@ -188,7 +188,7 @@ export function LinePlot({ points, format, formatAxis = format, summary, current
             <ul className="mt-1.5 space-y-0.5 border-t border-line pt-1.5">
               {point.marks.slice(0, MARKS).map((mark, i) => (
                 <li key={i} className="flex items-start gap-1.5 leading-5">
-                  <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-accent" />
+                  <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-ink-soft" />
                   <bdi className="min-w-0">{mark}</bdi>
                 </li>
               ))}

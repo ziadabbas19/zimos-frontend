@@ -778,17 +778,17 @@ export const ALL_HELP_QUESTIONS: readonly HelpQuestion[] = [
     question: { en: "How do I add my social links and a WhatsApp button?", ar: "كيف أضيف روابط التواصل الاجتماعي وزر واتساب؟" },
     steps: {
       en: [
-        "Open «Store settings», then «General».",
-        "In «Social links», write your page links: they show at the bottom of the store.",
+        "Open «Store settings», then «Contact and social links».",
+        "In «Social links», write your pages' links or names: they show at the bottom of the store.",
         "In «Floating WhatsApp button», turn on «Show the button» and write your number, then save.",
       ],
       ar: [
-        "افتح «إعدادات المتجر» ثم «عام».",
-        "في «روابط التواصل» اكتب روابط صفحاتك، وتظهر أسفل المتجر.",
+        "افتح «إعدادات المتجر» ثم «التواصل والسوشيال».",
+        "في «روابط التواصل» اكتب روابط صفحاتك أو أسماءها، وتظهر أسفل المتجر.",
         "في «زر واتساب العائم» فعّل «إظهار الزر» واكتب رقمك، ثم احفظ.",
       ],
     },
-    to: "/store-settings/general",
+    to: "/store-settings/store-info",
     shot: "store-general",
     words: "social facebook instagram tiktok links whatsapp button chat footer سوشيال فيسبوك انستجرام تيك توك لينكات روابط واتساب زرار زر شات السوشيال وزرار المتجر",
   },
@@ -833,8 +833,8 @@ export const ALL_HELP_QUESTIONS: readonly HelpQuestion[] = [
     topic: "store",
     question: { en: "How do I change my store's font?", ar: "كيف أغيّر خط متجري؟" },
     steps: {
-      en: ["Open «Settings», then «Store fonts».", "Choose a font for each language.", "Press «Save fonts»."],
-      ar: ["افتح «الإعدادات» ثم «خطوط المتجر».", "اختر خطًا لكل لغة.", "اضغط «حفظ الخطوط»."],
+      en: ["Open «Settings», then «Store identity».", "Under «Store fonts», choose a font for each language.", "Press «Save fonts»."],
+      ar: ["افتح «الإعدادات» ثم «هوية المتجر».", "تحت «خطوط المتجر» اختر خطًا لكل لغة.", "اضغط «حفظ الخطوط»."],
     },
     to: "/settings?tab=fonts",
     shot: "fonts",
@@ -920,12 +920,12 @@ export const ALL_HELP_QUESTIONS: readonly HelpQuestion[] = [
     question: { en: "How do I change the WhatsApp order confirmation message?", ar: "كيف أغيّر رسالة تأكيد الطلب على واتساب؟" },
     steps: {
       en: [
-        "Open «Settings», then «WhatsApp message».",
+        "Open «Settings», then «WhatsApp».",
         "Write your message; press «Customer name», «Order number» or «Total» to put them in it.",
         "Press «Save message».",
       ],
       ar: [
-        "افتح «الإعدادات» ثم «رسالة واتساب».",
+        "افتح «الإعدادات» ثم «واتساب».",
         "اكتب رسالتك؛ واضغط «اسم العميل» أو «رقم الطلب» أو «الإجمالي» لإضافتها إلى النص.",
         "اضغط «حفظ الرسالة».",
       ],
@@ -1065,8 +1065,8 @@ export const ALL_HELP_QUESTIONS: readonly HelpQuestion[] = [
     topic: "settings",
     question: { en: "How do I change my name or email?", ar: "كيف أغيّر اسمي أو بريدي الإلكتروني؟" },
     steps: {
-      en: ["Open «Settings», then «Profile».", "Write your name and press «Save name».", "«Change email» changes the email you sign in with."],
-      ar: ["افتح «الإعدادات» ثم «الملف الشخصي».", "اكتب اسمك واضغط «حفظ الاسم».", "يغيّر «تغيير البريد الإلكتروني» البريد الذي تسجل الدخول به."],
+      en: ["Open «Settings», then «Profile and security».", "Write your name and press «Save name».", "«Change email» changes the email you sign in with."],
+      ar: ["افتح «الإعدادات» ثم «الحساب والأمان».", "اكتب اسمك واضغط «حفظ الاسم».", "يغيّر «تغيير البريد الإلكتروني» البريد الذي تسجل الدخول به."],
     },
     to: "/settings?tab=profile",
     shot: "profile",
@@ -1078,12 +1078,12 @@ export const ALL_HELP_QUESTIONS: readonly HelpQuestion[] = [
     question: { en: "How do I keep my account safe?", ar: "كيف أحافظ على أمان حسابي؟" },
     steps: {
       en: [
-        "Open «Settings», then «Security».",
+        "Open «Settings», then «Profile and security».",
         "In «Password», press «Change your password»: a link to set a new one reaches you.",
         "If you think someone else signed in, press «Sign out of all devices».",
       ],
       ar: [
-        "افتح «الإعدادات» ثم «الأمان».",
+        "افتح «الإعدادات» ثم «الحساب والأمان».",
         "في «كلمة المرور» اضغط «تغيير كلمة المرور»، ويصلك رابط لتعيين كلمة جديدة.",
         "إذا ظننت أن شخصًا آخر سجّل الدخول، فاضغط «تسجيل الخروج من كل الأجهزة».",
       ],

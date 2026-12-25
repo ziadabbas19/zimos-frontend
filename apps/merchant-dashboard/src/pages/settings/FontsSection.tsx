@@ -6,10 +6,10 @@ import { ApiError } from "@store-builder/api-client";
 import { AccordionSection } from "@/components/Accordion";
 import { IconPackage, IconPanelBottom, IconPanelTop } from "@/components/icons";
 import { HelpMark } from "@/components/HelpMark";
-import { apiClient } from "@/lib/apiClient";
 import { useFontCatalog } from "@/lib/fontCatalog";
-import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { inLanguage, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
@@ -102,10 +102,10 @@ const same = (a: StoreFonts, b: StoreFonts) => JSON.stringify(storeFontsValue(a)
 export function FontsSection() {
   const t = useT(STRINGS);
   const { locale } = useLocale();
-  const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const { currentWorkspace, applySavedWorkspace } = useWorkspace();
+  const { currentWorkspace } = useWorkspace();
+  const saveThemeSettings = useSaveThemeSettings();
   const fonts = useFontCatalog();
   const byId = useMemo(() => new Map((fonts ?? []).map((f) => [f.id, f])), [fonts]);
 
@@ -118,6 +118,7 @@ export function FontsSection() {
 
   const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
   const dirty = !same(draft, saved);
+  useReportDirty(editable && dirty);
   const wearsTemplate = typeof currentWorkspace?.themeSettings?.xsLook === "string";
 
   // The sample's faces: only the picked ones, each for its own letters.
@@ -137,15 +138,17 @@ export function FontsSection() {
     setSaving(true);
     setError(null);
     try {
-      const themeSettings: Record<string, unknown> = { ...(currentWorkspace?.themeSettings ?? {}) };
-      const value = storeFontsValue(draft);
-      if (value) themeSettings.fonts = value;
-      else delete themeSettings.fonts;
-      const workspace = await apiClient.updateWorkspace(workspaceId, { themeSettings });
-      const next = readStoreFonts(workspace.themeSettings);
+      // On the server's copy, never this tab's: the same blob holds the site editor's header, footer and colours.
+      const workspace = await saveThemeSettings((current) => {
+        const themeSettings = { ...current };
+        const value = storeFontsValue(draft);
+        if (value) themeSettings.fonts = value;
+        else delete themeSettings.fonts;
+        return { themeSettings };
+      });
+      const next = readStoreFonts(workspace?.themeSettings);
       setSaved(next);
       setDraft(next);
-      applySavedWorkspace(workspace);
       toast.success(t.saved);
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
@@ -170,7 +173,7 @@ export function FontsSection() {
   }
 
   return (
-    <div className="space-y-5" data-slot="store-fonts">
+    <div id="store-fonts" className="scroll-mt-24 space-y-5" data-slot="store-fonts">
       {!editable && <Alert>{t.readOnly}</Alert>}
 
       <section className="rounded-[var(--radius-card)] border border-line p-5">

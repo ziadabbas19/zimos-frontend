@@ -92,6 +92,7 @@ export function ProtectionStatsTab() {
               loading={loading}
               icon={<IconBlock />}
               tone="red"
+              alert={Boolean(data?.highRisk)}
               label={t.blockedCancelled}
               value={count(data?.blockedCancelled)}
               hint={t.blockedCancelledHint}

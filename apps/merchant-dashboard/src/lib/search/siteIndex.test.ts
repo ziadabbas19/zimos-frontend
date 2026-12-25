@@ -148,7 +148,7 @@ describe("the search index", () => {
     const token = index.findEntry("setting:whatsappToken");
     expect(token?.to).toBe("/settings?tab=whatsapp");
     expect(token?.anchor).toBe("whatsapp-token");
-    expect(token?.trail.map((place) => place.en)).toEqual(["Settings", "WhatsApp connection"]);
+    expect(token?.trail.map((place) => place.en)).toEqual(["Settings", "WhatsApp"]);
     expect(token?.heading.en).toBe("Settings");
     const favicon = index.findEntry("setting:favicon");
     expect(favicon?.to).toBe("/store-settings/general");
@@ -178,7 +178,7 @@ describe("what a build leaves out", () => {
       expect(index.findEntry(id), id).toBeUndefined();
     }
     // Always there.
-    expect(index.findEntry("settings:security")?.description?.en).toBe("Password and signed-in devices");
+    expect(index.findEntry("setting:password")?.to).toBe("/settings?tab=profile");
   });
 
   it("has each of them with its switch on", async () => {
@@ -204,10 +204,6 @@ describe("who sees what", () => {
     // My Plan and its tabs: not for a store manager.
     expect(shown("tab:/subscription?tab=invoices", "workspace_manager")).toBe(false);
     expect(shown("tab:/subscription?tab=invoices", "accountant")).toBe(true);
-
-    // Plan and billing in Settings: the owner and the accountant only.
-    expect(shown("settings:billing", "editor")).toBe(false);
-    expect(shown("settings:billing", "owner")).toBe(true);
 
     // Payments and its sections: the owner and the store manager (workspace.manage), as in the menu.
     expect(shown("payments:gateways", "accountant")).toBe(false);

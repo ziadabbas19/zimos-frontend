@@ -5,6 +5,7 @@ import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { OfferPicker } from "@/components/OfferPicker";
@@ -90,6 +91,7 @@ export function OrderBumpSettingsSection() {
 
   const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  useReportDirty(editable && dirty);
   const set = (patch: Partial<Required<OrderBumpSettings>>) => {
     setDraft((current) => ({ ...current, ...patch }));
     setError(null);

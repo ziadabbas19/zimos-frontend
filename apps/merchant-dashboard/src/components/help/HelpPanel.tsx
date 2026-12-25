@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { ApiError, askAssistant, type AssistantTurn, type Permission } from "@store-builder/api-client";
@@ -11,6 +11,7 @@ import {
   IconCollapse,
   IconExpand,
   IconOrders,
+  IconPlay,
   IconProducts,
   IconRotateBack,
   IconSend,
@@ -22,15 +23,20 @@ import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { englishOf, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
-import { ASSISTANT_ENABLED } from "@/lib/features";
+import { formatCount } from "@/lib/analytics";
+import { ASSISTANT_ENABLED, HELP_GAME_ENABLED } from "@/lib/features";
 import { hasPermission } from "@/lib/permissions";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { AnswerText } from "./AnswerText";
 import { AssistantMark } from "./AssistantMark";
+import { readBest } from "./game/best";
 import { clearReply, writtenAnswer, type Written } from "./helpAnswers";
 import { factAsked, readFact, type Fact } from "./helpFacts";
 import { hearSmallTalk } from "./helpSmallTalk";
 import { HELP_QUESTIONS, HELP_TOPICS, questionsForPage, type HelpQuestion, type HelpTopicId } from "./helpTopics";
+
+// Its own file: who never plays never loads it.
+const ZimoGame = lazy(() => import("./game/ZimoGame").then((m) => ({ default: m.ZimoGame })));
 
 const STRINGS = {
   en: {
@@ -58,6 +64,13 @@ const STRINGS = {
     busy: "I can't answer this right now. Try again in a moment.",
     unread: "I couldn't read your store's numbers just now 🙏 Try again in a moment.",
     askJoke: "Another joke",
+    askGame: "Play a quick game",
+    gameName: "Run, Zimo!",
+    gameInvite: "Need a break? One button, and off we go.",
+    gameBest: "Your best: {n}",
+    play: "Play",
+    playedBest: "{n} points: your best yet! 🎉 Shall we beat it?",
+    played: "{n} points, well played 👏 Your best is {best}. One more?",
     support: "Contact support",
     log: "The conversation with the assistant",
     askSales: "How are my sales this week compared with last week?",
@@ -93,6 +106,13 @@ const STRINGS = {
     busy: "لا أستطيع الإجابة الآن. حاول مرة أخرى بعد قليل.",
     unread: "لم أستطع قراءة أرقام متجرك الآن 🙏 حاول مرة أخرى بعد قليل.",
     askJoke: "نكتة كمان",
+    askGame: "العب لعبة سريعة",
+    gameName: "اجري يا زيمو",
+    gameInvite: "محتاج استراحة؟ زر واحد ونبدأ.",
+    gameBest: "أعلى نتيجة لك: {n}",
+    play: "العب",
+    playedBest: "{n} نقطة، أعلى رقم ليك لحد دلوقتي! 🎉 نكسره؟",
+    played: "{n} نقطة، لعب حلو 👏 أعلى رقم ليك {best}. دور كمان؟",
     support: "تواصل مع الدعم",
     log: "المحادثة مع المساعد",
     askSales: "كيف مبيعاتي هذا الأسبوع مقارنة بالأسبوع الماضي؟",
@@ -110,6 +130,7 @@ type Line =
   | { id: number; from: "me"; text: string }
   | { id: number; from: "bot"; kind: "hello" }
   | { id: number; from: "bot"; kind: "topic"; topic: HelpTopicId }
+  | { id: number; from: "bot"; kind: "game"; text: string }
   | { id: number; from: "bot"; kind: "note"; note: "limit" | "busy" | "unread" }
   | ({ id: number; from: "bot" } & Written);
 
@@ -162,6 +183,8 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
   const [draft, setDraft] = useState("");
   const [picture, setPicture] = useState<HelpQuestion | null>(null);
   const [thinking, setThinking] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const backFromGame = useRef(false);
   const nextId = useRef(1);
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -185,6 +208,16 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
     const last = asked[asked.length - 1];
     log.scrollTo({ top: last ? last.offsetTop - log.offsetTop - 12 : 0, behavior: "smooth" });
   }, [lines, open, thinking]);
+
+  // Back from the game, what he says about it is in view, with the button to play again under the finger.
+  useEffect(() => {
+    if (!backFromGame.current) return;
+    backFromGame.current = false;
+    const cards = logRef.current?.querySelectorAll<HTMLElement>("[data-slot=help-game]");
+    const last = cards?.[cards.length - 1];
+    last?.scrollIntoView?.({ block: "center" });
+    last?.focus({ preventScroll: true });
+  }, [lines]);
 
   // The box grows with what is written in it, up to its max height.
   useEffect(() => {
@@ -295,7 +328,12 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
     // A question of ours, pressed under an answer in another language, is known by the English it came from.
     const talk = hearSmallTalk(englishOf(text), locale, firstName, turn);
     if (talk.question === "" && talk.text) {
-      const next = talk.ids.some((id) => id === "joke" || id === "laugh") ? [t.askJoke] : talk.ids.some((id) => RESTS.has(id)) ? [] : starters.slice(0, 3).map((starter) => starter.text);
+      if (talk.ids.includes("game")) {
+        say({ from: "me", text }, { from: "bot", kind: "game", text: talk.text });
+        return;
+      }
+      const game = HELP_GAME_ENABLED ? [t.askGame] : [];
+      const next = talk.ids.some((id) => id === "joke" || id === "laugh") ? [t.askJoke, ...game] : HELP_GAME_ENABLED && talk.ids.some((id) => id === "tired" || id === "bored") ? game : talk.ids.some((id) => RESTS.has(id)) ? [] : starters.slice(0, 3).map((starter) => starter.text);
       say({ from: "me", text }, { from: "bot", kind: "reply", answer: { text: talk.text, guide: null, links: [], next, support: false } });
       return;
     }
@@ -443,6 +481,39 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
     { text: t.askSetup, icon: IconChecklist, on: true },
   ].filter((starter) => starter.on);
 
+  const gameCard = HELP_GAME_ENABLED && (
+    <button
+      type="button"
+      onClick={() => setPlaying(true)}
+      data-slot="help-game"
+      className="flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-[#070a22] p-3 text-start text-white transition-[filter] hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <AssistantMark className="h-12 w-auto" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">{t.gameName}</span>
+        <span className="block text-[13px] text-white/70">{readBest() > 0 ? t.gameBest.replace("{n}", formatCount(readBest())) : t.gameInvite}</span>
+      </span>
+      <span className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#5fe6ff] px-4 text-sm font-bold text-[#04122e]">
+        <IconPlay className="size-4" aria-hidden />
+        {t.play}
+      </span>
+    </button>
+  );
+
+  /** Back from the game: a word about how it went, and the way back in. */
+  function played(score: number) {
+    setPlaying(false);
+    if (score === 0) return;
+    const best = readBest();
+    backFromGame.current = true;
+    say({ from: "bot", kind: "game", text: (score >= best ? t.playedBest : t.played).replace("{n}", formatCount(score)).replace("{best}", formatCount(best)) });
+  }
+  const game = playing && (
+    <Suspense fallback={null}>
+      <ZimoGame onClose={played} />
+    </Suspense>
+  );
+
   const starterCards = workspaceId && (
     <div className={cn("grid grid-cols-2 gap-2", inline && "gap-3 lg:grid-cols-4 max-sm:gap-2")}>
       {starters.map(({ text, icon: Icon }) => (
@@ -453,7 +524,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
           onClick={() => void submit(text)}
           className="flex cursor-pointer flex-col items-start gap-2.5 rounded-2xl bg-paper p-3.5 text-start text-sm font-medium text-ink ring-1 ring-line transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-60"
         >
-          <Icon className="size-5 text-primary" aria-hidden />
+          <Icon className="size-5 text-ink-soft" aria-hidden />
           {text}
         </button>
       ))}
@@ -477,9 +548,18 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
               {label(t.topics)}
               {topicChips}
             </div>
+            {last && gameCard}
           </div>
         );
       }
+      case "game":
+        return (
+          <div className="space-y-2.5" data-slot="help-reply">
+            <p className={bubble}>{line.text}</p>
+            {/* One way in at a time: further up the talk it would only repeat itself. */}
+            {last && gameCard}
+          </div>
+        );
       case "topic": {
         const name = textIn(HELP_TOPICS.find((entry) => entry.id === line.topic)?.label, locale) ?? "";
         return (
@@ -707,8 +787,10 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
                 </button>
               )}
             </div>
+            {gameCard}
           </div>
         )}
+        {game}
         {/* Out of the card, which would hold it inside itself. */}
         {zoomed && createPortal(zoomed, overlayTarget())}
       </Card>
@@ -754,6 +836,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
 
       {box}
 
+      {game}
       {zoomed}
     </aside>
   );

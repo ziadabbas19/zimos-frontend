@@ -275,7 +275,7 @@ export function CheckoutFormTab() {
                               disabled={locked}
                               onClick={() => setDraft((prev) => ({ ...prev, fields: prev.fields.filter((x) => x.key !== f.key) }))}
                             >
-                              <IconDelete className="size-4 text-danger" />
+                              <IconDelete className="size-4 text-ink-soft group-hover/button:text-danger" />
                             </Button>
                           )}
                         </div>
@@ -341,7 +341,7 @@ export function CheckoutFormTab() {
                                     disabled={locked}
                                     value={(f.options ?? []).join("\n")}
                                     onChange={(e) =>
-                                      patchField(f.key, { options: e.target.value.split("\n").slice(0, 20) })
+                                      patchField(f.key, { options: e.target.value.split("\n").slice(0, 20).map((line) => line.slice(0, 80)) })
                                     }
                                   />
                                 )}
@@ -424,6 +424,8 @@ export function CheckoutFormTab() {
                 />
               </div>
 
+              {/* The Thank-you page section writes this message; only a store that saved a second one here still sees it, to clear it. */}
+              {editor.saved.thank_you_message && (
               <Field label={t.thankYouMessage} hint={t.thankYouMessageHint}>
                 {({ id }) => (
                   <Input
@@ -435,6 +437,7 @@ export function CheckoutFormTab() {
                   />
                 )}
               </Field>
+              )}
             </div>
           </Section>
 

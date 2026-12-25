@@ -163,7 +163,7 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
                     </td>
                     <td className="py-2 text-end whitespace-nowrap">
                       <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(v)} />
-                      <IconButton icon={IconDelete} label={t.delete} className="text-danger hover:bg-danger-soft" onClick={() => setDeleting(v)} />
+                      <IconButton icon={IconDelete} label={t.delete} className="hover:bg-danger-soft hover:text-danger" onClick={() => setDeleting(v)} />
                     </td>
                   </tr>
                 ))}

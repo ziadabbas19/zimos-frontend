@@ -88,7 +88,7 @@ export function AssistantsCard() {
         <ul className="my-4 grid gap-x-6 gap-y-2.5 text-sm leading-5 font-medium text-ink sm:grid-cols-2 xl:grid-cols-1">
           {DOES.map(([key, Glyph]) => (
             <li key={key} className="flex items-start gap-2.5">
-              <Glyph aria-hidden className="home-calm size-5 shrink-0" strokeWidth={1.75} />
+              <Glyph aria-hidden className="size-5 text-ink-soft shrink-0" strokeWidth={1.75} />
               {t[key]}
             </li>
           ))}

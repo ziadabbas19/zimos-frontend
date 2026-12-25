@@ -148,7 +148,8 @@ const SERIES_FIELD: Record<ChartMetric, keyof ReportsSeriesPoint> = {
 };
 const MONEY_METRICS = new Set<ChartMetric>(["totalSales", "averageOrderValue", "deliveredSales"]);
 const METRICS: ChartMetric[] = ["totalSales", "orders", "averageOrderValue", "sessions", "conversionRate", "deliveredSales"];
-const TONES = ["bg-primary", "bg-accent", "bg-success", "bg-primary-dark"];
+// Shades of one colour: amber and green would read as a warning and as good news.
+const TONES = ["bg-primary", "bg-primary/55", "bg-primary/30", "bg-ink-soft/55"];
 
 type ChannelRow = ReportsSales["channels"][number];
 
@@ -329,7 +330,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
                     label: t.returningCustomers,
                     value: data.kpis.returningCustomerSales.value ?? 0,
                     display: view.money(data.kpis.returningCustomerSales.value),
-                    className: "bg-accent",
+                    className: "bg-primary/55",
                   },
                 ]}
               />

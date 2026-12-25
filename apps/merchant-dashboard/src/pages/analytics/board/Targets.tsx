@@ -78,7 +78,7 @@ export function TargetsCard({ targets, onEdit }: { targets: ReportsBoardTargets;
             <li key={metric} className="min-w-0">
               <div className="flex items-baseline justify-between gap-3 text-[13px]">
                 <span className="text-ink-soft">{words[metric]}</span>
-                <span className={cn("text-xs font-medium", state === "behind" ? "text-danger" : "text-success")}>{t[state]}</span>
+                <span className={cn("text-xs font-medium", state === "behind" ? "text-danger" : state === "reached" ? "text-success" : "text-ink-soft")}>{t[state]}</span>
               </div>
               <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-ink tabular-nums">
                 <bdi className="text-lg font-semibold">{formatMetric(metric, current, targets.currency)}</bdi>
@@ -87,7 +87,7 @@ export function TargetsCard({ targets, onEdit }: { targets: ReportsBoardTargets;
               </p>
               <div aria-hidden className="relative mt-1.5 h-2.5 rounded-full bg-primary-soft">
                 <div
-                  className={cn("h-full rounded-full", state === "reached" ? "bg-success" : "bg-linear-to-r from-primary to-[var(--color-cyan)] rtl:bg-linear-to-l")}
+                  className={"h-full rounded-full bg-primary"}
                   style={{ width: `${Math.min(100, share * 100)}%` }}
                 />
                 <span className="absolute -top-0.5 h-3.5 w-0.5 rounded-full bg-ink" style={{ insetInlineStart: `${Math.min(99, pace * 100)}%` }} />

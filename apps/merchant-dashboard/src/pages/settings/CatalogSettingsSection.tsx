@@ -14,6 +14,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { pluralOf } from "@/lib/plural";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Select } from "@/components/Select";
@@ -170,6 +171,7 @@ export function CatalogSettingsSection() {
     filters: rows.filter((r) => r.enabled).map((r) => r.filter),
   };
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  useReportDirty(editable && dirty);
 
   const label = (f: CatalogFilter) => (f.key === "option" ? f.name : t[`filter_${f.key}`]);
 

@@ -6,6 +6,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { Field, TextField } from "@/components/Field";
@@ -78,6 +79,11 @@ export function AccountSettingsSection() {
   useEffect(() => {
     if (loaded.data) setForm(loaded.data);
   }, [loaded.data]);
+
+  // Compared as they are sent: a field typed in and emptied again is no change.
+  const sent = (value: AccountSettings | null) =>
+    value && JSON.stringify([value.timezone, value.contactFormEmail || null, ...(["name", "company", "phone", "country", "address"] as const).map((key) => value.legal[key] || null)]);
+  useReportDirty(form !== null && !busy && sent(form) !== sent(loaded.data ?? null));
 
   const zones = useMemo(() => timeZones(form?.timezone ?? "Africa/Cairo"), [form?.timezone]);
   const countryName = (code: string) => {

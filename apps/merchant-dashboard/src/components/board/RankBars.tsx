@@ -33,7 +33,7 @@ export interface RankBarsProps {
 
 const size = (value: number, max: number) => `${value > 0 && max > 0 ? Math.min(100, Math.max(1.5, (value / max) * 100)) : 0}%`;
 
-const NOW = "bg-linear-to-r from-primary to-[var(--color-cyan)] rtl:bg-linear-to-l";
+const NOW = "bg-primary";
 const BEFORE = "bg-primary/25";
 
 function Bar({ width, className }: { width: string; className: string }) {

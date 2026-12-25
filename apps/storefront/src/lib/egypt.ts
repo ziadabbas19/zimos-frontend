@@ -71,5 +71,6 @@ export function whatsappNumber(raw: string): string | null {
   const phone = normalizePhone(raw);
   if (EGYPT_MOBILE.test(phone)) return `20${phone.slice(1)}`;
   const digits = phone.replace(/^\+/, "");
-  return /^\d{10,15}$/.test(digits) ? digits : null;
+  // A landline or a local number from elsewhere starts with 0: it has no country to be opened in.
+  return /^[1-9]\d{9,14}$/.test(digits) ? digits : null;
 }

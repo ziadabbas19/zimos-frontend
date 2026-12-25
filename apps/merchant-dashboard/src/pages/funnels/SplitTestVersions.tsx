@@ -215,7 +215,7 @@ export function VersionSharesEditor({
                   title={fmt(t.remove, { key: v.key })}
                   onClick={() => onChange(evenly(versions.filter((x) => x.key !== v.key)))}
                 >
-                  <IconDelete className="size-4 text-danger" aria-hidden />
+                  <IconDelete className="size-4 text-ink-soft group-hover/button:text-danger" aria-hidden />
                 </Button>
               )}
             </div>
