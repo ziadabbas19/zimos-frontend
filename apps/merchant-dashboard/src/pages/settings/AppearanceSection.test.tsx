@@ -96,7 +96,7 @@ describe("Language and look: the three looks", () => {
 
   it("offers Light, Black and Dark, and each one marks the page and is remembered", async () => {
     const { user } = renderWithProviders(<AppearanceSection />);
-    expect(screen.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["عربي", "English", "Light", "Black", "Dark"]);
+    expect(screen.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["Light", "Black", "Dark"]);
 
     await user.click(look("Black"));
     expect(look("Black")).toHaveAttribute("aria-checked", "true");
@@ -534,11 +534,11 @@ describe("Language and look: words", () => {
   it("switches the whole dashboard to Arabic, in formal Arabic", async () => {
     const { user } = renderWithProviders(<AppearanceSection />);
     await user.click(look("Dark"));
-    await user.click(screen.getByRole("radio", { name: "عربي" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Language" }), "ar");
     expect(localStorage.getItem("zimos.locale")).toBe("ar");
     expect(screen.getByRole("switch", { name: "الأسطح الزجاجية" })).toBeInTheDocument();
     expect(screen.getByText("هذه الخيارات محفوظة على هذا الجهاز.")).toBeInTheDocument();
-    expect(screen.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["عربي", "English", "فاتح", "أسود", "داكن"]);
+    expect(screen.getAllByRole("radio").map((radio) => radio.textContent)).toEqual(["فاتح", "أسود", "داكن"]);
     expect(screen.getByRole("slider", { name: "درجة اللون" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "ليلي" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "أردوازي" })).toBeInTheDocument();

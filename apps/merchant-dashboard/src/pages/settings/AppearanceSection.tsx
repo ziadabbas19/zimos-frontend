@@ -1,7 +1,9 @@
 import { animateThemeChange } from "@store-builder/ui/theme-reveal";
+import { LANGUAGES, type Language } from "@/i18n/languages";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { IconContrast, IconMoon, IconSun } from "@/components/icons";
 import { Segmented } from "@/components/Segmented";
+import { Select } from "@/components/Select";
 import { SettingsGroup, SettingsRow, SettingsSwitch } from "@/components/settings";
 import { setGlass, setLook, setTone, useAppearance } from "@/lib/appearance";
 import { useAppearanceSaved } from "@/lib/appearanceSync";
@@ -12,8 +14,6 @@ import { ToneSlider } from "./ToneSlider";
 const STRINGS = {
   en: {
     language: "Language",
-    arabic: "عربي",
-    english: "English",
     look: "Look",
     lookHint: "Black is pure black, for OLED screens.",
     light: "Light",
@@ -32,8 +32,6 @@ const STRINGS = {
   },
   ar: {
     language: "اللغة",
-    arabic: "عربي",
-    english: "English",
     look: "المظهر",
     lookHint: "أسود تام، لشاشات OLED.",
     light: "فاتح",
@@ -63,7 +61,7 @@ const STRINGS = {
  */
 export function AppearanceSection() {
   const t = useT(STRINGS);
-  const { locale, setLocale } = useLocale();
+  const { language, setLanguage } = useLocale();
   const { look, tone, glass } = useAppearance();
   const saved = useAppearanceSaved();
 
@@ -84,15 +82,13 @@ export function AppearanceSection() {
         label={t.language}
         searchAnchor="language"
         control={
-          <Segmented
-            label={t.language}
-            value={locale}
-            onChange={setLocale}
-            options={[
-              { value: "ar", label: t.arabic },
-              { value: "en", label: t.english },
-            ]}
-          />
+          <Select aria-label={t.language} value={language} onChange={(e) => setLanguage(e.target.value as Language)} className="w-auto min-w-44">
+            {LANGUAGES.map((option) => (
+              <option key={option.code} value={option.code} lang={option.code}>
+                {option.name}
+              </option>
+            ))}
+          </Select>
         }
       />
       {/* Three segments do not fit beside the label on a phone: the control takes its own line. */}

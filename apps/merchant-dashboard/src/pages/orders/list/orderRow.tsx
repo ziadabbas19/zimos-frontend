@@ -97,7 +97,6 @@ export interface OrderRowView {
 /** The rows of the list, worked out when the orders change — not on every tick of a checkbox. */
 export function useOrderRowViews(orders: readonly Order[]): OrderRowView[] {
   const t = useT(STRINGS);
-  const { locale } = useLocale();
   const labels = useOrderLabels();
   const riskLevelLabel = useRiskLevelLabel();
   const riskReasonLabel = useRiskReasonLabel();
@@ -168,7 +167,7 @@ export function useOrderRowViews(orders: readonly Order[]): OrderRowView[] {
       }),
     // The label helpers follow the language and nothing else.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [orders, locale]
+    [orders, t, labels]
   );
 }
 

@@ -58,12 +58,6 @@
     animation: none;
   }
 }
-/* Room under the page for him, so its last row scrolls clear (a phone has the dock's own). */
-@media (min-width: 48rem) {
-  body:has([data-slot="help-launcher"]) .glass-app main {
-    padding-bottom: 8rem;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   /* No fade: the ring is there, then gone. */
   [data-search-hit] {
