@@ -67,7 +67,7 @@ import { nextOpeningText } from "@/lib/storeHours";
 import { getVisitorId } from "@/lib/visitorId";
 import { track } from "@/lib/track";
 import { contentIdOf } from "@/lib/contentId";
-import { useCatalog } from "@/lib/useCatalog";
+import { lineProduct, useCartCatalog } from "@/lib/cartLines";
 import { CrossSellStrip, ProductBumpCards } from "@/components/offers/StoreOffers";
 import { useCartBumps } from "@/components/offers/CartBumps";
 import { useCheckoutAutosave } from "@/lib/useCheckoutAutosave";
@@ -105,7 +105,7 @@ export default function CheckoutPage() {
   const xsPages = store?.xsPages ?? null;
   const [client] = useState(() => createStorefrontApiClient());
   const { fields, reveal } = useOrderFormFields(useFreshCheckoutSettings(client, workspaceId));
-  const { byVariant } = useCatalog(workspaceId);
+  const { byVariant } = useCartCatalog(workspaceId, cart?.items);
   // Store features, each inert while its switch is off (lib/features): a store on holiday,
   // what a product's purchase limits refused, and the gift wrap and message.
   const holiday = useHolidayCheckout({ client, workspaceId });
@@ -576,7 +576,7 @@ export default function CheckoutPage() {
             ) : (
               <ul className="mt-4 space-y-3">
                 {items.map((line) => {
-                  const product = byVariant.get(line.variantId);
+                  const product = lineProduct(line, byVariant);
                   const options = variantLabel(line.variant);
                   // A whole combo (lib/combos): its name and products; one that can no longer be bought is removed here.
                   if (isComboLine(line)) {

@@ -16,10 +16,9 @@ import { CartConsentBox } from "@/components/emailSignup/CartConsentBox";
 import { btnPrimaryLg, btnSecondary, card, container } from "@/components/ui";
 import { useCart } from "@/lib/CartProvider";
 import { variantLabel } from "@/lib/product";
-import { lineImage } from "@/lib/variantImage";
 import { useStore } from "@/lib/StoreContext";
 import { cartErrorMessage } from "@/lib/placeOrder";
-import { useCatalog } from "@/lib/useCatalog";
+import { lineProduct, useCartCatalog } from "@/lib/cartLines";
 import { LineCustomizations } from "@/components/LineCustomizations";
 import { LineOptions } from "@/components/LineOptions";
 import { XsPageStrip } from "@/components/xs/XsPageStrip";
@@ -28,14 +27,14 @@ import { ComboLineFullTotal, ComboLineInfo, ComboLineThumb } from "@/components/
 import { cartProductIds, comboLineImages, isComboLine } from "@/lib/combos";
 
 export default function CartPage() {
-  // Still needed for the catalogue lookup — the links go through StoreLink,
+  // Still needed for the store's own reads — the links go through StoreLink,
   // which resolves this store’s own prefix.
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { cart, isLoading, updateItem, removeItem } = useCart();
   const { t, money, store, locale } = useStore();
   // On a store that wears a template, its shop's title strip (lib/xsStorePages).
   const xsPages = store?.xsPages ?? null;
-  const { byVariant } = useCatalog(workspaceId);
+  const { byVariant } = useCartCatalog(workspaceId, cart?.items);
 
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -101,12 +100,12 @@ export default function CartPage() {
             <ul className={`${card} divide-y divide-line`}>
               {cart.items.map((line) => {
                 const rowBusy = pendingId === line.id;
-                const product = byVariant.get(line.variantId);
+                const product = lineProduct(line, byVariant);
                 // A whole combo on one line (lib/combos): its name and products, not its first product's.
                 const combo = isComboLine(line);
                 const comboImages = combo ? comboLineImages(line, byVariant) : [];
                 // The variant's own picture, else the product's (lib/variantImage).
-                const image = product ? lineImage(product, line.variantId) : null;
+                const image = product?.imageUrl ?? null;
                 const options = variantLabel(line.variant);
                 return (
                   <li key={line.id} className={`flex gap-4 p-4 sm:p-5 ${rowBusy ? "opacity-60" : ""}`}>

@@ -6,10 +6,9 @@ import type { Cart, CartLine, StorefrontCartRewards, StorefrontCartSheet } from 
 import { CART_EASE, CartRewardsBar, appliedTogether, reducedMotion, useTweenedNumber } from "@store-builder/ui/cart-rewards";
 import { useCart } from "@/lib/CartProvider";
 import { variantLabel } from "@/lib/product";
-import { lineImage } from "@/lib/variantImage";
 import { useStore } from "@/lib/StoreContext";
 import { cartErrorMessage } from "@/lib/placeOrder";
-import { useCatalog } from "@/lib/useCatalog";
+import { lineProduct, useCartCatalog } from "@/lib/cartLines";
 import { useDialog, useSheetPresence } from "@/lib/useDialog";
 import { pickText, type Locale } from "@/lib/i18n";
 import { barTiers, rewardsLocale, useCartRewardsConfig } from "@/lib/cartRewards";
@@ -148,7 +147,7 @@ function trustTexts(items: ReadonlyArray<{ text: { ar: string; en: string } }>, 
 
 export function CartSheet({ config, settings }: { config: StorefrontCartRewards | null; settings?: StorefrontCartSheet }) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { cart, isLoading, isAdding, itemCount, updateItem, removeItem, isDrawerOpen: drawerOpen, closeDrawer, sheetView } = useCart();
+  const { cart, isLoading, itemCount, updateItem, removeItem, isDrawerOpen: drawerOpen, closeDrawer, sheetView } = useCart();
   const { t, locale, intlLocale, money, store } = useStore();
   const text = pickText(TEXT, locale);
   const lang = rewardsLocale(locale);
@@ -162,12 +161,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
   // The bar, only for a store whose cart rewards are on (and only over the cart's own lines).
   const withBar = Boolean(config && config.tiers.length > 0);
 
-  // The catalogue names and pictures the lines; read once the cart has a line, the sheet opens or a line is on its way in.
-  const [catalogWanted, setCatalogWanted] = useState(false);
-  const wantsCatalog = catalogWanted || itemCount > 0 || isDrawerOpen || isAdding;
-  // Once wanted, kept (adjusted while rendering, not in an effect: no second pass).
-  if (wantsCatalog && !catalogWanted) setCatalogWanted(true);
-  const { byVariant, loaded } = useCatalog(wantsCatalog ? workspaceId : undefined);
+  const { byVariant, loaded } = useCartCatalog(workspaceId, cart?.items);
 
   const pathname = usePathname();
   const dialogRef = useDialog<HTMLDivElement>({ open: isDrawerOpen, onClose: closeDrawer });
@@ -520,10 +514,10 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
     const leavingNow = Boolean(leaving[line.id]);
     const quantity = wanted[line.id] ?? line.quantity;
     const lineTotal = quantity === line.quantity ? line.lineTotal : Number(line.currentUnitPrice) * quantity;
-    const product = byVariant.get(line.variantId);
+    const product = lineProduct(line, byVariant);
     const combo = isComboLine(line);
     const comboImages = combo ? comboLineImages(line, byVariant) : [];
-    const image = product ? lineImage(product, line.variantId) : null;
+    const image = product?.imageUrl ?? null;
     const options = variantLabel(line.variant);
     const lineName = combo ? line.combo?.name : product?.name;
     const compareAt = line.variant?.compareAtAmount ?? null;

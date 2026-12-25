@@ -45,6 +45,8 @@ export interface FunnelRuntimeOffer {
   priceAmount: string | number;
   currency: string;
   badge: string | null;
+  /** The product it sells; absent from an older API. */
+  productId?: string;
   lines: Array<{ variantId: string; quantity: number }>;
   /** The offer's real countdown (offers/offerCountdown.js): its length, and when it ends for this session. */
   countdownMinutes?: number | null;
