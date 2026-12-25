@@ -36,6 +36,19 @@ describe("editing an order's address", () => {
   });
 });
 
+describe("an order that came without a city", () => {
+  it("still takes a note, its address left as it is", async () => {
+    const { user } = renderWithProviders(
+      <OrderActions order={order({ shippingAddressSnapshot: { country: "EG", city: "", addressLine: "5 Tahrir St" } })} onChanged={() => undefined} />
+    );
+    await user.click(screen.getByRole("button", { name: "Edit address / notes" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText(/note/i), "Call first");
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    expect(api.updateOrder).toHaveBeenCalledWith(expect.anything(), "o1", { notes: "Call first" });
+  });
+});
+
 describe("the order's status button", () => {
   it("leaves cancelling to the page's own button", async () => {
     const { user } = renderWithProviders(<StatusChanger order={order({ nextStages: ["confirmed", "postponed", "cancelled"] })} onChanged={() => undefined} />);
