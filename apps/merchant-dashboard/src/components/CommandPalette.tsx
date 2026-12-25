@@ -1,11 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { cn, ZLoader } from "@store-builder/ui";
 import { IconSearch } from "@/components/icons";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
-import { useAskedFor, useWarmWindow } from "@/lib/lazyWindow";
+import { lazyWindow, useAskedFor, useWarmWindow } from "@/lib/lazyWindow";
 import { nameVisits, visited } from "@/lib/search/visits";
 
 const STRINGS = {
@@ -20,10 +20,10 @@ const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigat
 const loadSearch = () =>
   Promise.all([import("@/components/CommandPaletteWindow"), import("@/lib/search/siteIndex")]).then(([window, index]) => {
     nameVisits((pathname, search) => index.entryForLocation(pathname, search)?.id);
-    return window;
+    return window.CommandPaletteWindow;
   });
 const warmSearch = () => void loadSearch().catch(() => undefined);
-const CommandPaletteWindow = lazy(() => loadSearch().then((m) => ({ default: m.CommandPaletteWindow })));
+const CommandPaletteWindow = lazyWindow(loadSearch);
 
 /**
  * Global search (SPEC §18.6): ⌘K / Ctrl+K from anywhere in the dashboard, or
@@ -38,7 +38,7 @@ export function CommandPalette() {
   const workspaceId = currentWorkspace?.id;
   const [open, setOpen] = useState(false);
   const needed = useAskedFor(open);
-  useWarmWindow({ load: loadSearch });
+  useWarmWindow(CommandPaletteWindow);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
