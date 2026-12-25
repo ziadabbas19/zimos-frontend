@@ -230,7 +230,8 @@ export function BundleEditorDialog({
 }: {
   bundle?: BundleDto;
   /** Opens the list its products are chosen from. */
-  onProducts?: () => void;
+  /** On to its products, once what was changed here is saved. */
+  onProducts?: (bundle: BundleDto) => void;
   onClose: () => void;
   onSaved: (bundle: BundleDto) => void;
 }) {
@@ -284,7 +285,10 @@ export function BundleEditorDialog({
   const patch = (index: number, change: Partial<TierDraft>) =>
     setTiers((current) => current.map((tier, i) => (i === index ? { ...tier, ...change } : tier)));
 
-  async function save() {
+  const form = JSON.stringify([name, displayStyle, isActive, tiers]);
+  const [opened] = useState(form);
+
+  async function save(then: (saved: BundleDto) => void = onSaved) {
     if (!name.trim()) {
       setNameError(t.nameRequired);
       focusFirstInvalid(formRef.current);
@@ -306,7 +310,7 @@ export function BundleEditorDialog({
         ? await bundlesUpdate(apiClient, workspaceId, bundle.id, payload)
         : await bundlesCreate(apiClient, workspaceId, payload);
       toast.success(bundle ? t.saved : t.created);
-      onSaved(saved);
+      then(saved);
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
@@ -380,7 +384,7 @@ export function BundleEditorDialog({
               </p>
             </div>
             {onProducts && (
-              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onProducts}>
+              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => (form === opened ? onProducts(bundle) : void save(onProducts))}>
                 {t.chooseProducts}
               </Button>
             )}
