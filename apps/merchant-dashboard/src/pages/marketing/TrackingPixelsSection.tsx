@@ -1,7 +1,6 @@
 import {
   PINTEREST_AD_ACCOUNT_ID,
   X_CAPI_TOKEN,
-  isAdPlatformPixel,
   pinterestAdAccountIdOf,
   pinterestPixelConfig,
   xEventIdProblems,
@@ -15,7 +14,7 @@ import { AD_PIXELS_ENABLED } from "@/lib/features";
 import { AdPlatformCapiFields, BrowserOnlyPixelNote, XEventIdsField, isServerAdPlatform, useAdPlatformIdField } from "./AdPlatformPixelFields";
 import { PinterestCapiFields } from "./PinterestCapiFields";
 import { PlatformIcon } from "./PlatformIcon";
-import { PLATFORM_META, platformName } from "./pixelPlatforms";
+import { PLATFORM_META, isExtraPlatform, platformName } from "./pixelPlatforms";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { IconBroadcast, IconDelete, IconEdit, IconPlus, IconSend } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
@@ -48,9 +47,6 @@ import { IconSelect } from "@/components/IconSelect";
 import { Select } from "@/components/Select";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
-
-/** The platforms behind the API's extra_pixels: offered here only while their switch is on (lib/features). */
-const isExtraPlatform = (platform: TrackingPixelPlatform) => platform === "pinterest" || isAdPlatformPixel(platform);
 
 const STRINGS = {
   en: {
@@ -245,7 +241,10 @@ const formOf = (p: TrackingPixelDto): FormState => ({
 export function TrackingPixelsSection({
   onEventsChanged,
   onCount,
+  platform,
 }: {
+  /** Only this platform's pixels, and a new one goes on it: its page in the app library (pages/apps). */
+  platform?: TrackingPixelPlatform;
   onEventsChanged?: () => void;
   /**
    * How many pixels the store has, and how many send server events, once
@@ -262,8 +261,9 @@ export function TrackingPixelsSection({
   const [editing, setEditing] = useState<TrackingPixelDto | { platform: TrackingPixelPlatform; picked: boolean } | null>(null);
   // Bumped by "Save and add another", so the next pixel starts from an empty form.
   const [round, setRound] = useState(0);
-  const count = data?.pixels.length;
-  const serverCount = data?.pixels.filter((p) => p.capiEnabled && p.capiSupported).length ?? 0;
+  const pixels = (data?.pixels ?? []).filter((p) => !platform || p.platform === platform);
+  const count = data ? pixels.length : undefined;
+  const serverCount = pixels.filter((p) => p.capiEnabled && p.capiSupported).length;
   useEffect(() => {
     if (count !== undefined) onCount?.(count, serverCount);
   }, [count, serverCount, onCount]);
@@ -387,32 +387,44 @@ export function TrackingPixelsSection({
 
   // The platforms a new pixel can go on: the extra ones only while their switch is on (lib/features).
   const offered = (data?.platforms ?? []).filter((item) => AD_PIXELS_ENABLED || !isExtraPlatform(item.name));
-  const empty = Boolean(data && data.pixels.length === 0);
+  const empty = Boolean(data && pixels.length === 0);
+
+  // On the platform's own page its name and what a pixel does are said above: the way in is one button.
+  const alone = empty && platform !== undefined;
 
   return (
     <Card className="gap-0 p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
-              <IconBroadcast className="size-4 text-primary" aria-hidden />
-              {empty ? t.pickTitle : t.title}
-            </h2>
-            <HelpMark>{t.description}</HelpMark>
+      {!alone && (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+                <IconBroadcast className="size-4 text-primary" aria-hidden />
+                {empty ? t.pickTitle : t.title}
+              </h2>
+              <HelpMark>{t.description}</HelpMark>
+            </div>
+            {empty && <p className="mt-1 text-sm text-ink-soft">{t.pickBody}</p>}
           </div>
-          {empty && <p className="mt-1 text-sm text-ink-soft">{t.pickBody}</p>}
+          {!empty && (
+            <Button size="sm" onClick={() => setEditing({ platform: platform ?? "meta", picked: platform !== undefined })} disabled={!data || atLimit}>
+              <IconPlus className="size-4" aria-hidden />
+              {t.add}
+            </Button>
+          )}
         </div>
-        {!empty && (
-          <Button size="sm" onClick={() => setEditing({ platform: "meta", picked: false })} disabled={!data || atLimit}>
-            <IconPlus className="size-4" aria-hidden />
-            {t.add}
-          </Button>
-        )}
-      </div>
+      )}
 
-      <div className="mt-4">
+      <div className={alone ? undefined : "mt-4"}>
         <DataState skeleton={<ListSkeleton rows={3} />} loading={loading} error={error} onRetry={() => void refresh()}>
-          {empty ? (
+          {alone ? (
+            <>
+              <p className="max-w-prose text-sm leading-6 text-ink">{t.description}</p>
+              <Button className="mt-4" onClick={() => setEditing({ platform, picked: true })}>
+                {fmt(t.connectTitle, { name: platformName(platform) })}
+              </Button>
+            </>
+          ) : empty ? (
             // No pixel yet: the platforms themselves are the way in — one press opens the form on that platform.
             <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {offered.map((item) => (
@@ -433,7 +445,7 @@ export function TrackingPixelsSection({
               ))}
             </ul>
           ) : (
-            <DataTable columns={columns} rows={data?.pixels ?? []} rowKey={(p) => p.id} minWidth="44rem" />
+            <DataTable columns={columns} rows={pixels} rowKey={(p) => p.id} minWidth="44rem" />
           )}
         </DataState>
       </div>

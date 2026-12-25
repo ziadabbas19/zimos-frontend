@@ -3,9 +3,12 @@ import {
   siClaude,
   siCursor,
   siFacebook,
+  siGooglesheets,
   siInstagram,
   siLoom,
+  siMake,
   siMeta,
+  siN8n,
   siPinterest,
   siReddit,
   siShopify,
@@ -15,6 +18,7 @@ import {
   siWhatsapp,
   siX,
   siYoutube,
+  siZapier,
 } from "simple-icons";
 import type { LucideIcon } from "lucide-react";
 
@@ -136,8 +140,12 @@ const BRANDS: [match: RegExp, brand: Brand][] = [
   // Before Google and Microsoft: their products have marks of their own.
   [/^gtm$|tag.?manager/, GOOGLE_TAG_MANAGER],
   [/clarity/, CLARITY],
+  [/google.?sheets/, brand("Google Sheets", siGooglesheets, "#34A853")],
   [/google/, GOOGLE],
   [/^microsoft$/, MICROSOFT],
+  [/zapier/, brand("Zapier", siZapier, "#FF4F00")],
+  [/^make$/, brand("Make", siMake, "#6D00CC")],
+  [/n8n/, brand("n8n", siN8n, "#EA4B71")],
 ];
 
 /** The brand a code, a name or an address belongs to; undefined for one with no logo here. */

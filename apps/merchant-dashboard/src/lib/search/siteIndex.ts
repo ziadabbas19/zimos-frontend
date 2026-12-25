@@ -239,6 +239,7 @@ const PAGE_WORDS: Partial<Record<NavKey, readonly string[]>> = {
   storeSettings: ["store settings", "checkout form", "cart", "policies", "SEO", "إعدادات المتجر", "نموذج الشراء", "السلة", "السياسات"],
   activity: ["audit log", "history", "سجل"],
   support: ["help", "ticket", "contact", "مساعدة", "تذكرة"],
+  apps: ["integrations", "app store", "connect", "install", "google sheets", "zapier", "webhooks", "plugins", "تكامل", "ربط", "تطبيق", "إضافات", "شيت", "جدول بيانات"],
   suggestions: ["feature request", "feedback", "اقتراح", "ميزة جديدة"],
 };
 

@@ -415,6 +415,14 @@ export const HELP_GAME_ENABLED = import.meta.env.VITE_HELP_GAME_ENABLED === "tru
 export const FEWER_REQUESTS_ENABLED = import.meta.env.VITE_FEWER_REQUESTS_ENABLED === "true";
 
 /**
+ * The app library (pages/apps): every courier, gateway, pixel, assistant and
+ * outside system the store can connect, and the features of Zimos it can add
+ * or remove, in one place. Turn on only once the API runs with STORE_FEATURES
+ * apps. Off: no Apps in the menu, and every feature shows as before.
+ */
+export const APPS_ENABLED = import.meta.env.VITE_APPS_ENABLED === "true";
+
+/**
  * Several accounts signed in on one device (lib/savedAccounts): signing in to
  * another keeps the first, and the account menu and the sign-in page switch
  * between them. Dashboard only, no API switch; how long an unused account stays

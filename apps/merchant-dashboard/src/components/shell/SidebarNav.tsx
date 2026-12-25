@@ -23,6 +23,7 @@ import {
   type NavItem,
 } from "@/lib/navigation";
 import { prefetchProps } from "@/lib/prefetch";
+import { useInstalledApps } from "@/lib/installedApps";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkCounts, type WorkCounts } from "@/lib/workCounts";
 
@@ -158,7 +159,8 @@ export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: 
   const storeName = currentWorkspace?.name;
   const permissions = currentWorkspace?.permissions;
   const plan = usePlanFeatures();
-  const canSee = (item: NavItem) => isNavItemVisible(item, permissions) && !(item.plan && plan.gated(item.plan));
+  const apps = useInstalledApps();
+  const canSee = (item: NavItem) => isNavItemVisible(item, permissions) && !(item.plan && plan.gated(item.plan)) && !apps.hides(item.to);
 
   // One row is "here": the one the page is reached from. Same longest-match rule as the breadcrumb.
   const here = findNavItem(location.pathname);

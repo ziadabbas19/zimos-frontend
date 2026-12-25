@@ -361,6 +361,40 @@ export function CarrierConnectionsSection() {
 
 type Mode = "view" | "key" | "settings";
 
+/** One courier's connection on its own: its page in the app library (pages/apps). */
+export function CarrierConnection({ code, onChanged }: { code: string; onChanged?: () => void }) {
+  const t = useT(STRINGS);
+  const workspaceId = useWorkspaceId();
+  const { currentWorkspace } = useWorkspace();
+  const roleAllows = SHIPPING_ROLES.has(currentWorkspace?.role ?? "");
+  const [forbidden, setForbidden] = useState(false);
+  const carriers = useAsync(
+    () => (roleAllows ? apiClient.listCarriers(workspaceId) : Promise.resolve(null)),
+    [workspaceId, roleAllows]
+  );
+  const carrier = carriers.data?.configured ? carriers.data.carriers.find((item) => item.code === code) : undefined;
+
+  if (!roleAllows) return <Alert>{t.viewOnly}</Alert>;
+  return (
+    <DataState loading={carriers.loading} error={carriers.error} onRetry={() => carriers.refresh()}>
+      {forbidden && <Alert className="mb-4">{t.viewOnlyForbidden}</Alert>}
+      {carrier ? (
+        <CarrierCard
+          carrier={carrier}
+          canManage={!forbidden}
+          onForbidden={() => setForbidden(true)}
+          onChanged={() => {
+            void carriers.refresh({ silent: true });
+            onChanged?.();
+          }}
+        />
+      ) : (
+        <Alert>{t.notAvailable}</Alert>
+      )}
+    </DataState>
+  );
+}
+
 function CarrierCard({
   carrier,
   canManage,

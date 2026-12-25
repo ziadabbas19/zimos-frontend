@@ -1,4 +1,4 @@
-import { AD_PLATFORM_PIXEL_IDS, type TrackingPixelPlatform } from "@store-builder/api-client";
+import { AD_PLATFORM_PIXEL_IDS, isAdPlatformPixel, type TrackingPixelPlatform } from "@store-builder/api-client";
 
 /**
  * What each platform's ID looks like. The patterns are the backend's
@@ -15,6 +15,9 @@ export const PLATFORM_META: Record<TrackingPixelPlatform, { name: string; patter
   // X, Taboola, Outbrain, Kwai, Reddit, Microsoft Ads.
   ...AD_PLATFORM_PIXEL_IDS,
 };
+
+/** The platforms behind the API's extra_pixels: offered only while their switch is on (lib/features AD_PIXELS_ENABLED). */
+export const isExtraPlatform = (platform: TrackingPixelPlatform) => platform === "pinterest" || isAdPlatformPixel(platform);
 
 /** A platform's name, or its id for one this dashboard does not know yet. */
 export function platformName(platform: string): string {

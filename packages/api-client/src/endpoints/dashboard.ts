@@ -6,6 +6,7 @@
  * search group the member's role cannot see comes back empty.
  */
 import type { ApiClient } from "../client";
+import type { InstalledApps } from "./apps";
 
 export interface SearchOrderHit {
   id: string;
@@ -187,6 +188,8 @@ export interface DashboardBootstrap {
   mobileNav?: HomeShortcuts;
   /** `GET /workspaces/:id/home-panels` → `homePanels`. Absent from an API that does not have them yet. */
   homePanels?: HomeShortcuts;
+  /** `GET /workspaces/:id/apps` → `apps`. Null while the API has the app library off, absent from one without it. */
+  apps?: InstalledApps | null;
   /** `GET /workspaces/:id/confirmation-tasks/counts` → `counts`. */
   confirmationCounts: unknown | null;
   /** `GET /workspaces/:id/inbox/conversations?status=open&unread=true&limit=1`, the whole body. */
