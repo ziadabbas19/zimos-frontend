@@ -27,7 +27,7 @@ import { AnswerText } from "./AnswerText";
 import { AssistantMark } from "./AssistantMark";
 import { clearReply, writtenAnswer, type Written } from "./helpAnswers";
 import { factAsked, readFact, type Fact } from "./helpFacts";
-import { greetingAt, hearSmallTalk } from "./helpSmallTalk";
+import { hearSmallTalk } from "./helpSmallTalk";
 import { HELP_QUESTIONS, HELP_TOPICS, questionsForPage, type HelpQuestion, type HelpTopicId } from "./helpTopics";
 
 const STRINGS = {
@@ -433,7 +433,6 @@ export function HelpPanel({ open, onClose }: { open: boolean; onClose: () => voi
         const here = questionsForPage(startedOn);
         return (
           <div className="space-y-5">
-            <p className="pt-1 text-xl font-semibold text-ink">{greetingAt(new Date().getHours(), locale, firstName)}</p>
             {workspaceId && (
               <div className="grid grid-cols-2 gap-2">
                 {starters.map(({ text, icon: Icon }) => (
