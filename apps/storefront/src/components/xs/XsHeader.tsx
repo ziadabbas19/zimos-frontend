@@ -220,7 +220,7 @@ export function XsHeader({
         // The wish list lives in the shopper's account, so the heart shows only on a store that offers accounts.
         return accountLink ? (
           <span key={item.id} className="xs-part" data-xs-part={item.id}>
-            <StoreLink href="/account/wishlist" className="zt-icon-btn xs-header__wish" aria-label={locale === "ar" ? "المفضلة" : "Wish list"}>
+            <StoreLink href="/account/wishlist" className="zt-icon-btn xs-header__wish" aria-label={locale === "ar" ? "المفضلة" : "Wishlist"}>
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.400-7 10-7 10Z" />
               </svg>

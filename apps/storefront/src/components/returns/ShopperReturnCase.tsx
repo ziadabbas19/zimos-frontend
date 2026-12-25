@@ -25,7 +25,7 @@ const COPY = {
     exchangeFor: "Exchange for",
     chooseOption: "Choose a size or colour",
     outOfStock: "Out of stock",
-    noOptions: "Nothing to exchange this item for right now.",
+    noOptions: "No other size or colour of this item is available right now.",
     requestExchange: "Request exchange",
     chooseExchange: "Choose what you want instead.",
     optionGone: "That size or colour is no longer available. Choose another.",
@@ -60,7 +60,7 @@ const COPY = {
     exchangeBadge: "استبدال",
     wants: (to: string) => `استبدال بـ ${to}`,
     storeMessage: (note: string) => `رسالة المتجر: ${note}`,
-    replacement: (number: string) => `طلب الاستبدال: ${number}`,
+    replacement: (number: string) => `الطلب البديل: ${number}`,
   },
   fr: {
     refund: "Remboursement",

@@ -50,7 +50,7 @@ const TEXT = {
     upsellNewOrder: (name: string, number: string) => `${name} is on its way as a new order, #${number}.`,
     upsellPaidCard: (total: string) => `${total} was charged to your saved card.`,
     upsellCod: (total: string) => `${total}, paid on delivery.`,
-    upsellDeclined: "Your card was declined, so this order is waiting for payment. Your first order is not affected.",
+    upsellDeclined: "Your card was declined, so this order is waiting for payment. Your first order isn't affected.",
     upsellFollowOnHint: "It comes as a separate order.",
     upsellClosed: "This offer is no longer available. Your order is unchanged.",
     upsellFailed: "We couldn't add it. Your order is unchanged. Try again.",
@@ -63,7 +63,7 @@ const TEXT = {
   ar: {
     crossSell: "يناسب طلبك",
     upsellEyebrow: "إضافة أخيرة قبل الشحن",
-    upsellAdd: (price: string) => `أضف إلى طلبي، ${price}`,
+    upsellAdd: (price: string) => `أضف إلى طلبي: ${price}`,
     upsellAdding: "جارٍ الإضافة…",
     upsellNo: "لا، شكرًا",
     upsellAdded: (name: string) => `تمت إضافة ${name} إلى طلبك.`,

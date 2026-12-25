@@ -135,7 +135,7 @@ describe("combos on the product page", () => {
     const select = screen.getByLabelText("Option for Shirt") as HTMLSelectElement;
     const large = Array.from(select.options).find((o) => o.value === "vl")!;
     expect(large.disabled).toBe(true);
-    expect(large.textContent).toBe("L — Sold out");
+    expect(large.textContent).toBe("L — Out of stock");
 
     fireEvent.change(select, { target: { value: "vxl" } });
     // 12000 + 20000 = 32000, 10% off: 28800.
@@ -167,7 +167,7 @@ describe("combos on the product page", () => {
     const card = screen.getByRole("article", { name: "Summer set" });
     const button = within(card).getByRole("button", { name: "نفدت الكمية" }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
-    expect(screen.getByRole("heading", { name: "اشترِ الطقم ووفّر" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "اشترِه ضمن طقم" })).toBeTruthy();
     expect(within(card).getByText("طقم")).toBeTruthy();
   });
 
@@ -175,7 +175,7 @@ describe("combos on the product page", () => {
     const fixedGone = { ...COMBO, items: [COMBO.items[0], { ...COMBO.items[1], variants: [variant("vt", 20000, { Colour: "Navy" }, false)] }] };
     renderCombos([fixedGone]);
     fireEvent.change(screen.getByLabelText("Option for Shirt"), { target: { value: "vs" } });
-    expect((screen.getByRole("button", { name: "Sold out" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Out of stock" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("has nothing to pick for a product with one variant in stock: the button is ready", () => {

@@ -24,7 +24,7 @@ const STRINGS = {
     done: "Completed",
     cancelled: "This order was cancelled.",
     returned: "This order was returned to the store.",
-    delivery_failed: "The courier could not deliver this order. The store will contact you to arrange another attempt.",
+    delivery_failed: "The courier couldn't deliver this order. The store will contact you to arrange another attempt.",
     courier: "Courier",
     waybill: "Waybill number",
     courierTrack: "Track with the courier",
@@ -33,7 +33,7 @@ const STRINGS = {
     copyHint: "Anyone with this link can see this order's status.",
   },
   ar: {
-    placed: "تم استلام الطلب",
+    placed: "تم تسجيل الطلب",
     confirmed: "تم التأكيد",
     shipped: "تم الشحن",
     out_for_delivery: "في الطريق إليك",

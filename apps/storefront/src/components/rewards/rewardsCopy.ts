@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/i18n";
 import { useStore } from "@/lib/StoreContext";
 import { withDigits } from "@/lib/digits";
+import { AR_ORDERS, AR_PIECES, arCount } from "@/lib/arabicCount";
 
 /**
  * The shopper's words for what a signed-in customer gets: their own price
@@ -13,20 +14,8 @@ const AR = new Intl.NumberFormat("ar-EG");
 const EN = new Intl.NumberFormat("en-US");
 const FR = new Intl.NumberFormat("fr-FR");
 
-/** «قطعة واحدة / قطعتين / ٥ قطع / ١١ قطعة». */
-function piecesAr(n: number): string {
-  if (n === 1) return "قطعة واحدة";
-  if (n === 2) return "قطعتين";
-  const mod = n % 100;
-  return `${AR.format(n)} ${mod >= 3 && mod <= 10 ? "قطع" : "قطعة"}`;
-}
-/** «طلب واحد / طلبين / ٣ طلبات / ١١ طلب». */
-function ordersAr(n: number): string {
-  if (n === 1) return "طلب واحد";
-  if (n === 2) return "طلبين";
-  const mod = n % 100;
-  return `${AR.format(n)} ${mod >= 3 && mod <= 10 ? "طلبات" : "طلبًا"}`;
-}
+const piecesAr = (n: number) => arCount(n, AR_PIECES);
+const ordersAr = (n: number) => arCount(n, AR_ORDERS);
 const piecesEn = (n: number) => (n === 1 ? "1 piece" : `${EN.format(n)} pieces`);
 const ordersEn = (n: number) => (n === 1 ? "1 order" : `${EN.format(n)} orders`);
 const piecesFr = (n: number) => (n <= 1 ? `${n} pièce` : `${FR.format(n)} pièces`);
@@ -60,7 +49,7 @@ const en = {
   fromSpent: (amount: string) => `From ${amount}`,
   fromOrders: (n: number) => `From ${ordersEn(n)}`,
   yoursBadge: "Your level",
-  noPerks: "No perks set for this level yet",
+  noPerks: "No perks for this level yet",
   vipHow: "You get your level's perks when you order while signed in.",
   vipOff: "This store has no VIP levels right now.",
   // ---- checkout
@@ -68,17 +57,17 @@ const en = {
   vipLevel: (name: string) => `Your level: ${name}`,
   vipShipping: "Free shipping for VIP",
   shippingComesOff: "The shipping fee above comes off your order.",
-  atOrder: "Taken off the products' prices when you place the order: you'll see the final total right after.",
+  atOrder: "This comes off the products' prices when you place the order. You see the final total right after.",
   biggestWins: "With more than one discount on a product, the store applies the bigger one.",
   inviteApplied: (offer: string) => `Invite applied: ${offer}`,
   inviteOfferPercent: (n: number) => `${EN.format(n)}% off your first order`,
   inviteOfferShipping: "free shipping on your first order",
   inviteOfferBoth: (n: number) => `${EN.format(n)}% off and free shipping on your first order`,
   removeInvite: "Remove the invite",
-  refusedInvalid: "This invite code is not valid",
+  refusedInvalid: "This invite code isn't valid",
   refusedOwn: "You can't use your own invite",
   refusedNotFirst: "Invites are for a first order in this store",
-  refusedOff: "This store has no invite program",
+  refusedOff: "This store has no invite programme",
   refusedHint: "You can still place your order without the invite.",
   placeWithout: "Place the order without the invite",
   // ---- landing banner

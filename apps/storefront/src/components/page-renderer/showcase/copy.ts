@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/i18n";
+import { formatNumber, type Locale } from "@/lib/i18n";
 
 /**
  * The few words the showcase sections say on their own — control names for
@@ -34,7 +34,7 @@ const ar: typeof en = {
   soundOn: "تشغيل الصوت",
   soundOff: "كتم الصوت",
   viewProduct: "عرض المنتج",
-  discount: (pct: number) => `خصم ${pct}٪`,
+  discount: (pct: number) => `خصم ${formatNumber(pct, "ar")}٪`,
   emptySlides: "أضف صورة لأول شريحة ليظهر السلايدر هنا.",
   emptyTiles: "أضف أقسامك: صورة واسم والرابط الذي يفتحه كل قسم.",
   emptyTrust: "أضف الأسباب التي تجعل العميل يثق بك.",

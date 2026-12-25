@@ -170,7 +170,7 @@ describe("a combo line in the cart", () => {
   it("asks to remove a combo that is no longer available, with no stepper or price for it", () => {
     state.cart = cartOf([COMBO_LINE, GONE_LINE]);
     renderIn(<CartPage />, "ar");
-    expect(screen.getByText("هذا الطقم لم يعد متاحًا، أزله من السلة")).toBeTruthy();
+    expect(screen.getByText("هذا الطقم لم يعد متاحًا. أزله من السلة.")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: getDictionary("ar").product.increase })).toHaveLength(1);
     expect(screen.getAllByRole("button", { name: getDictionary("ar").cart.remove })).toHaveLength(2);
   });

@@ -16,12 +16,15 @@ import {
   type StudentLessonRow,
 } from "@store-builder/api-client";
 import { createStorefrontApiClient } from "@/lib/apiClient";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
+import { arCount } from "@/lib/arabicCount";
 import { StoreLink } from "./StoreRoute";
 import { btnPrimary, btnSecondary, card, container, input, label } from "./ui";
 import { StoreLoader } from "@/components/StoreLoader";
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1";
+
+const arNum = (n: number) => new Intl.NumberFormat("ar-EG").format(n);
 
 const STRINGS = {
   en: {
@@ -37,15 +40,15 @@ const STRINGS = {
     changePhone: "Use another number",
     signOut: "Sign out",
     invalidPhone: "Enter a valid phone number.",
-    invalidCode: "That code is not valid.",
+    invalidCode: "That code isn't right. Check it and try again.",
     expiredCode: "That code has expired. Ask for a new one.",
     tooMany: "Too many attempts. Try again in a few minutes.",
-    error: "Something went wrong. Please try again.",
+    error: "Something went wrong. Try again.",
     noCourses: "You have no courses yet.",
-    progress: (done: number, total: number) => `${done} of ${total} lessons done`,
+    progress: (done: number, total: number) => `${done} of ${total} ${total === 1 ? "lesson" : "lessons"} done`,
     open: "Open",
     loading: "Loading…",
-    notFound: "This course is not available.",
+    notFound: "This course isn't available.",
     free: "Free preview",
     locked: "Buy the course to open this lesson",
     availableOn: (when: string) => `Opens on ${when}`,
@@ -65,19 +68,19 @@ const STRINGS = {
     phone: "رقم الهاتف",
     sendCode: "أرسل الكود",
     sending: "جارٍ الإرسال…",
-    codeSent: "إذا كانت هناك دورة مسجلة بهذا الرقم، فسيصلك كود في رسالة.",
+    codeSent: "إذا كانت هناك دورة مسجلة بهذا الرقم، فسيصلك كود في رسالة نصية.",
     code: "الكود",
-    signIn: "دخول",
-    signingIn: "جارٍ الدخول…",
+    signIn: "تسجيل الدخول",
+    signingIn: "جارٍ تسجيل الدخول…",
     changePhone: "استخدم رقمًا آخر",
-    signOut: "خروج",
+    signOut: "تسجيل الخروج",
     invalidPhone: "اكتب رقم هاتف صحيحًا.",
-    invalidCode: "هذا الكود غير صحيح.",
+    invalidCode: "الكود غير صحيح. راجعه وحاول مرة أخرى.",
     expiredCode: "انتهت صلاحية الكود. اطلب كودًا جديدًا.",
-    tooMany: "محاولات كثيرة. حاول مرة أخرى بعد قليل.",
+    tooMany: "محاولات كثيرة. حاول مرة أخرى بعد بضع دقائق.",
     error: "حدثت مشكلة. حاول مرة أخرى.",
     noCourses: "ليست لديك دورات بعد.",
-    progress: (done: number, total: number) => `أكملت ${done} من ${total} درس`,
+    progress: (done: number, total: number) => `أكملت ${arNum(done)} من أصل ${arCount(total, { one: "درس واحد", two: "درسين", few: "دروس", many: "درسًا", single: "درس" })}`,
     open: "افتح",
     loading: "جارٍ التحميل…",
     notFound: "هذه الدورة غير متاحة.",
@@ -91,7 +94,7 @@ const STRINGS = {
     undone: "مكتمل، تراجع",
     download: "تحميل",
     downloading: "جارٍ التحميل…",
-    minutes: (n: number) => `${n} د`,
+    minutes: (n: number) => `${arNum(n)} د`,
     back: "دوراتي",
   },
 };
@@ -201,8 +204,7 @@ function SignIn({ workspaceId, t, onToken }: { workspaceId: string; t: T; onToke
 
 /** /learn — sign in, then the student's courses. */
 export function LearnHome({ workspaceId }: { workspaceId: string }) {
-  const { intlLocale } = useStore();
-  const t = intlLocale.startsWith("ar") ? STRINGS.ar : STRINGS.en;
+  const t = useCopy(STRINGS);
   const { token, setToken, ready } = useStudentToken(workspaceId);
   const [courses, setCourses] = useState<StudentCourse[] | null>(null);
 
@@ -302,7 +304,7 @@ function embedUrl(url: string): string | null {
 /** /learn/<slug> — the course outline and the open lesson. */
 export function LearnCourse({ workspaceId, slug }: { workspaceId: string; slug: string }) {
   const { intlLocale } = useStore();
-  const t = intlLocale.startsWith("ar") ? STRINGS.ar : STRINGS.en;
+  const t = useCopy(STRINGS);
   const { token, setToken, ready } = useStudentToken(workspaceId);
   const [outline, setOutline] = useState<StudentCourseOutline | null>(null);
   const [missing, setMissing] = useState(false);

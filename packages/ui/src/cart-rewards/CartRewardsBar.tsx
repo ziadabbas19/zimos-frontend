@@ -50,7 +50,7 @@ const TEXT = {
     allReached: "Every reward unlocked",
     unlocked: (label: string) => `${label} unlocked`,
     notes: {
-      discount_over_free_shipping: "Discount applied instead of free shipping, it saves you more",
+      discount_over_free_shipping: "Discount applied instead of free shipping because it saves you more",
       reward_over_coupon: "Your code was not applied: this reward saves you more",
       coupon_over_reward: "Your code saves you more, so it is applied instead of the reward",
       offer_over_reward: "Your offer's price is already the saving here, so the discount is not added to it",

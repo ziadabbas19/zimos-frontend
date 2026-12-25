@@ -74,8 +74,8 @@ import { SavedBanner } from "./RewardRows";
 const REMOVE_MS = 200;
 
 const TEXT = {
-  en: { title: "Shopping cart", quickTitle: "Order now", completeOrder: "Complete order", trust: "Why shop with us" },
-  ar: { title: "سلة المشتريات", quickTitle: "اطلب الآن", completeOrder: "أكمل الطلب", trust: "لماذا تشتري منا" },
+  en: { title: "Your cart", quickTitle: "Order now", completeOrder: "Checkout", trust: "Why shop with us" },
+  ar: { title: "سلة التسوق", quickTitle: "اطلب الآن", completeOrder: "إتمام الطلب", trust: "لماذا تشتري منا" },
 };
 
 /**

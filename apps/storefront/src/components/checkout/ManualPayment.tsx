@@ -4,7 +4,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import type { ShopperManualPayment, StorefrontManualMethod } from "@store-builder/api-client";
 import { CheckIcon, CopyIcon } from "@/components/Icons";
 import { btnPrimary, btnSecondary, card, input, label } from "@/components/ui";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { getPaymentToken } from "@/lib/payments";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { PROOF_MAX_BYTES, PROOF_TYPES, validPayerNumber, type ProofDraft } from "@/lib/manualPayments";
@@ -22,12 +22,12 @@ const TEXT = {
     payerNumber: "الرقم الذي حوّلت منه",
     payerHint: "رقم الهاتف أو حساب إنستاباي الذي دفعت منه.",
     screenshot: "صورة التحويل",
-    screenshotHint: "JPG أو PNG أو WebP، بحد أقصى 15 ميجابايت.",
+    screenshotHint: "JPG أو PNG أو WebP، بحد أقصى ١٥ ميجابايت.",
     laterHint: "إذا لم تحوّل المبلغ بعد، يمكنك إرسال الإثبات بعد تأكيد الطلب.",
     send: "أرسل إثبات الدفع",
     sending: "جارٍ الإرسال…",
     badNumber: "اكتب رقم هاتف أو حساب إنستاباي صحيحًا.",
-    badFile: "اختر صورة JPG أو PNG أو WebP أقل من 15 ميجابايت.",
+    badFile: "اختر صورة JPG أو PNG أو WebP أقل من ١٥ ميجابايت.",
     needFile: "اختر صورة التحويل.",
     failed: "تعذّر إرسال الإثبات. حاول مرة أخرى.",
     statusTitle: "الدفع",
@@ -58,7 +58,7 @@ const TEXT = {
     badNumber: "Enter a valid phone number or InstaPay account.",
     badFile: "Choose a JPG, PNG or WebP image under 15 MB.",
     needFile: "Choose the payment screenshot.",
-    failed: "We couldn't send the proof. Please try again.",
+    failed: "We couldn't send the proof. Try again.",
     statusTitle: "Payment",
     awaiting_proof: "Waiting for your payment screenshot.",
     submitted: "We received your payment proof. It will be reviewed shortly.",
@@ -100,8 +100,7 @@ const TEXT = {
 };
 
 export function useManualText() {
-  const { locale } = useStore();
-  return TEXT[locale as keyof typeof TEXT] ?? TEXT.ar;
+  return useCopy(TEXT);
 }
 
 /** The picker's title and hint for a manual method. */

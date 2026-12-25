@@ -65,7 +65,7 @@ export const SIGNUP_STRINGS = {
     sfSubscribe: "Subscribe",
     sfEmail: "you@example.com",
     sfClose: "Close",
-    sfOrder: "Confirm order",
+    sfOrder: "Place order",
   },
   ar: {
     title: "أماكن الاشتراك",

@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/i18n";
 import { useStore } from "@/lib/StoreContext";
 import { withDigits } from "@/lib/digits";
+import { AR_POINTS, arCount } from "@/lib/arabicCount";
 
 /**
  * The shopper's words for what pays an order beside its payment method:
@@ -14,13 +15,7 @@ const AR_DIGITS = new Intl.NumberFormat("ar-EG");
 const EN_DIGITS = new Intl.NumberFormat("en-US");
 const FR_DIGITS = new Intl.NumberFormat("fr-FR");
 
-/** «نقطة واحدة / نقطتين / ٥ نقط / ١١ نقطة». */
-function pointsAr(n: number): string {
-  if (n === 1) return "نقطة واحدة";
-  if (n === 2) return "نقطتين";
-  const mod = n % 100;
-  return `${AR_DIGITS.format(n)} ${mod >= 3 && mod <= 10 ? "نقاط" : "نقطة"}`;
-}
+const pointsAr = (n: number) => arCount(n, AR_POINTS);
 const pointsEn = (n: number) => (n === 1 ? "1 point" : `${EN_DIGITS.format(n)} points`);
 const pointsFr = (n: number) => (n === 1 || n === 0 ? `${n} point` : `${FR_DIGITS.format(n)} points`);
 

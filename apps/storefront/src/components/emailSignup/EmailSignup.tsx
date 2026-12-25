@@ -28,12 +28,12 @@ const TEXT = {
     sending: "Subscribing…",
     thanks: "You're subscribed. Thank you!",
     invalid: "Enter a valid email address.",
-    tooMany: "Too many tries. Please wait a minute and try again.",
-    failed: "That didn't go through. Please try again.",
+    tooMany: "Too many attempts. Wait a minute and try again.",
+    failed: "We couldn't subscribe you. Try again.",
     close: "Close",
   },
   ar: {
-    heading: "كن أول من يعرف بعروضنا عبر البريد الإلكتروني",
+    heading: "احصل على عروضنا بالبريد الإلكتروني",
     privacy: "بلا رسائل مزعجة، ويمكنك إلغاء الاشتراك من أي رسالة بضغطة واحدة.",
     email: "البريد الإلكتروني",
     placeholder: "you@example.com",
@@ -42,7 +42,7 @@ const TEXT = {
     thanks: "تم الاشتراك. شكرًا لك!",
     invalid: "اكتب بريدًا إلكترونيًا صحيحًا.",
     tooMany: "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
-    failed: "لم يتم الاشتراك. حاول مرة أخرى.",
+    failed: "تعذّر الاشتراك. حاول مرة أخرى.",
     close: "إغلاق",
   },
   fr: {
@@ -55,7 +55,7 @@ const TEXT = {
     thanks: "C'est fait. Merci !",
     invalid: "Saisissez une adresse e-mail valide.",
     tooMany: "Trop d'essais. Patientez une minute.",
-    failed: "Ça n'a pas marché. Réessayez.",
+    failed: "Impossible de vous abonner. Réessayez.",
     close: "Fermer",
   },
 };

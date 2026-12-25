@@ -29,8 +29,8 @@ const TEXT = {
     needName: "Enter your name.",
     needContact: "Enter a mobile number or an email.",
     badPhone: "Check the mobile number.",
-    tooMany: "Too many tries. Wait a minute and try again.",
-    failed: "That didn't go through. Try again.",
+    tooMany: "Too many attempts. Wait a minute and try again.",
+    failed: "We couldn't sign you up. Try again.",
   },
   ar: {
     name: "اسمك",
@@ -44,7 +44,7 @@ const TEXT = {
     needContact: "اكتب رقم هاتف أو بريدًا إلكترونيًا.",
     badPhone: "راجع رقم الهاتف.",
     tooMany: "محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى.",
-    failed: "لم يتم ذلك. حاول مرة أخرى.",
+    failed: "تعذّر الاشتراك. حاول مرة أخرى.",
   },
   fr: {
     name: "Votre nom",
@@ -58,7 +58,7 @@ const TEXT = {
     needContact: "Entrez un numéro de mobile ou un e-mail.",
     badPhone: "Vérifiez le numéro de mobile.",
     tooMany: "Trop d'essais. Attendez une minute et réessayez.",
-    failed: "Cela n'a pas marché. Réessayez.",
+    failed: "Impossible de vous inscrire. Réessayez.",
   },
 };
 

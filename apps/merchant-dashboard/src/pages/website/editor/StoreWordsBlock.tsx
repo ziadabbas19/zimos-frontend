@@ -65,7 +65,7 @@ export const STORE_WORD_DEFAULTS: Record<string, [string, string]> = {
     "الإجمالي"
   ],
   "form.submit": [
-    "Confirm order",
+    "Place order",
     "تأكيد الطلب"
   ],
   "checkout.codHint": [
@@ -109,8 +109,8 @@ export const STORE_WORD_DEFAULTS: Record<string, [string, string]> = {
     "سلة التسوق فارغة."
   ],
   "cart.emptyHint": [
-    "Browse the store and add something you love.",
-    "تصفّح المتجر وأضف ما يعجبك."
+    "Browse the store and add a product.",
+    "تصفّح المتجر وأضف منتجًا."
   ],
   "cart.checkout": [
     "Checkout",

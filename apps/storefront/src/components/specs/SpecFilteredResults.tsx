@@ -11,8 +11,8 @@ import {
 import { ProductCard } from "@/components/ProductCard";
 import { btnSecondary, focusRing, skeleton } from "@/components/ui";
 import { createStorefrontApiClient } from "@/lib/apiClient";
-import { pickText, type Locale } from "@/lib/i18n";
-import { useStore } from "@/lib/StoreContext";
+import type { Locale } from "@/lib/i18n";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { SPEC_TEXT, specName, specValue } from "./specText";
 import { StoreButtonLoader } from "@/components/StoreLoader";
 
@@ -60,7 +60,7 @@ export function SpecFilteredResults({
   /** The listing's own results and pagination. */
   children: ReactNode;
 }) {
-  const text = pickText(SPEC_TEXT, locale);
+  const text = useCopy(SPEC_TEXT);
   const uid = useId();
   const { intlLocale } = useStore();
   // Our client reads the shopper's language itself; a new one when the language changes.
@@ -205,7 +205,7 @@ export function SpecFilteredResults({
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 id={`${uid}-results`} className="font-display text-xl font-bold text-ink">
               {text.resultsTitle}
-              {current && <span className="ms-2 text-sm font-normal text-ink-soft">{text.resultsCount(count(current.total))}</span>}
+              {current && <span className="ms-2 text-sm font-normal text-ink-soft">{text.resultsCount(count(current.total), current.total)}</span>}
             </h2>
             <button type="button" onClick={() => apply([])} className={`inline-flex min-h-11 cursor-pointer items-center rounded-lg text-sm font-medium text-primary hover:underline ${focusRing}`}>
               {text.clearFilters}
