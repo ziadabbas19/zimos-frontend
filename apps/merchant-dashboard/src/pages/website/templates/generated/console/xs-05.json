@@ -176,7 +176,7 @@
                             {
                               "image": "/xs/05/hero-1.jpg",
                               "eyebrow": "Summer Collection",
-                              "heading": "Fall - Winter Collections 2030",
+                              "heading": "Fall - Winter Collections",
                               "text": "A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality.",
                               "buttonLabel": "Shop Now",
                               "buttonHref": "/products"
@@ -184,7 +184,7 @@
                             {
                               "image": "/xs/05/hero-2.jpg",
                               "eyebrow": "Summer Collection",
-                              "heading": "Fall - Winter Collections 2030",
+                              "heading": "Fall - Winter Collections",
                               "text": "A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality.",
                               "buttonLabel": "Shop Now",
                               "buttonHref": "/products"
@@ -225,7 +225,7 @@
                           "items": [
                             {
                               "image": "/xs/05/banner-1.jpg",
-                              "title": "Clothing Collections 2030",
+                              "title": "Clothing Collections",
                               "linkLabel": "Shop Now",
                               "href": "/products"
                             },
@@ -237,7 +237,7 @@
                             },
                             {
                               "image": "/xs/05/banner-3.jpg",
-                              "title": "Shoes Spring 2030",
+                              "title": "Spring Shoes",
                               "linkLabel": "Shop Now",
                               "href": "/products"
                             }
@@ -399,24 +399,24 @@
                           "items": [
                             {
                               "image": "/xs/05/post-1.jpg",
-                              "meta": "16 February 2020",
-                              "title": "What Curling Irons Are The Best Ones",
+                              "meta": "16 February",
+                              "title": "A Morning Coffee, And What To Wear With It",
                               "text": "",
                               "linkLabel": "Read More",
                               "href": ""
                             },
                             {
                               "image": "/xs/05/post-2.jpg",
-                              "meta": "21 February 2020",
-                              "title": "Eternity Bands Do Last Forever",
+                              "meta": "21 February",
+                              "title": "Three Ways To Wear A Plain T-Shirt",
                               "text": "",
                               "linkLabel": "Read More",
                               "href": ""
                             },
                             {
                               "image": "/xs/05/post-3.jpg",
-                              "meta": "28 February 2020",
-                              "title": "The Health Benefits Of Sunglasses",
+                              "meta": "28 February",
+                              "title": "What To Pack For A Winter Trip",
                               "text": "",
                               "linkLabel": "Read More",
                               "href": ""

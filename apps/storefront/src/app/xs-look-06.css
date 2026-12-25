@@ -18,16 +18,16 @@
   --xs-ink: #1c1c1c;
   --xs-ink-soft: #6f6f6f;
   --xs-muted: #6f6f6f;
-  --xs-brand: #d19c97;
-  --xs-accent: #d19c97;
-  --xs-button: #d19c97;
-  --xs-highlight: #d19c97;
+  --xs-brand: #ad625b;
+  --xs-accent: #ad625b;
+  --xs-button: #ad625b;
+  --xs-highlight: #ad625b;
   --xs-tint: #edf1ff;
   --xs-dark: #1c1c1c;
   --xs-line: #edf1ff;
   --xs-ground: #fff;
   --xs-footer-ink: #1c1c1c;
-  --xs-badge: #d19c97;
+  --xs-badge: #ad625b;
   --xs-btn-radius: 0;
   --xs-container: 1320px;
   color: var(--xs-ink-soft);
@@ -239,6 +239,8 @@
 }
 .xs-banners[data-xs-look="06"][data-variant="card"] .xs-banners__text,
 .xs-banners[data-xs-look="06"][data-variant="card"] .xs-banners__item:hover .xs-banners__text {
+  /* Under the picture, not over it: the words start on the side the language does. */
+  direction: inherit;
   position: static;
   flex-direction: column-reverse;
   gap: 0;

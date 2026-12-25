@@ -346,12 +346,12 @@
                           "look": "16",
                           "heading": "Discover Our Brands",
                           "images": [
-                            "/xs/16/brand-html.svg",
-                            "/xs/16/brand-js.svg",
-                            "/xs/16/brand-laravel.svg",
-                            "/xs/16/brand-php.svg",
-                            "/xs/16/brand-react.svg",
-                            "/xs/16/brand-tailwind.svg"
+                            "/xs/16/brand-1.svg",
+                            "/xs/16/brand-2.svg",
+                            "/xs/16/brand-3.svg",
+                            "/xs/16/brand-4.svg",
+                            "/xs/16/brand-5.svg",
+                            "/xs/16/brand-6.svg"
                           ],
                           "variant": "logos",
                           "text": "Explore the top brands we feature in our store"
@@ -427,8 +427,8 @@
                             {
                               "image": "/xs/16/post-1.jpg",
                               "meta": "Fashion Trends",
-                              "title": "Latest Shirt Trends for 2024",
-                              "text": "Explore the hottest shirt trends of 2024. From bold prints to classic styles, stay ahead of the fashion curve with our expert insights.",
+                              "title": "Latest Shirt Trends This Season",
+                              "text": "Explore the hottest shirt trends of the season. From bold prints to classic styles, stay ahead of the fashion curve with our expert insights.",
                               "linkLabel": "Read more",
                               "href": ""
                             },

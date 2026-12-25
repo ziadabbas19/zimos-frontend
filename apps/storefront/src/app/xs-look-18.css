@@ -19,7 +19,7 @@
   --xs-display: "Cookie", "XS Ar Aref Ruqaa", var(--font-display), serif;
   --xs-ink: #0c0c0c;
   --xs-ink-soft: #222;
-  --xs-muted: #999;
+  --xs-muted: #737373;
   --xs-brand: #ffbe33;
   --xs-accent: #ffbe33;
   --xs-button: #ffbe33;
@@ -58,7 +58,7 @@
 [data-xs-look="18"] .xs-btn[data-tone="accent"],
 [data-xs-look="18"] .xs-btn[data-tone="solid"] {
   background: var(--xs-button);
-  color: #fff;
+  color: #0c0c0c;
 }
 [data-xs-look="18"] .xs-btn[data-tone="accent"]:hover,
 [data-xs-look="18"] .xs-btn[data-tone="solid"]:hover {
@@ -247,6 +247,7 @@
 }
 .xs-slider[data-xs-look="18"] .xs-slider__button {
   min-width: 0;
+  color: #0c0c0c;
   height: auto;
   margin-top: 10px;
   padding: 10px 45px;
@@ -270,14 +271,14 @@
   transform: none;
   border-radius: 100%;
   background: var(--xs-button);
-  color: #fff;
+  color: #0c0c0c;
   font-size: 24px;
   opacity: 1;
   transition: background-color 0.3s;
 }
 .xs-slider[data-xs-look="18"] .xs-slider__arrow:hover {
   background: var(--xs-button-dark);
-  color: #fff;
+  color: #0c0c0c;
 }
 /* Side by side on the left, where the words are in any language; the pair swaps places on a right-to-left page. */
 .xs-slider[data-xs-look="18"] .xs-slider__arrow--next,
@@ -356,7 +357,7 @@
   padding: 10px 30px;
   border-radius: 45px;
   background: var(--xs-button);
-  color: #fff;
+  color: #0c0c0c;
   font-size: 16px;
   font-weight: 400;
   text-transform: none;
@@ -460,7 +461,7 @@
   transform: none;
   border-radius: 100%;
   background: var(--xs-button);
-  color: #fff;
+  color: #0c0c0c;
   font-size: 0;
 }
 .xs-products[data-xs-look="18"] .xs-products__view::before {
@@ -502,7 +503,7 @@
   padding: 10px 55px;
   border-radius: 45px;
   background: var(--xs-button);
-  color: #fff;
+  color: #0c0c0c;
   font-size: 16px;
   font-weight: 400;
   text-transform: none;
@@ -744,7 +745,7 @@
   height: 45px;
   transform: none;
   background: var(--xs-button);
-  color: #fff;
+  color: #0c0c0c;
   font-size: 24px;
 }
 .xs-quotes[data-xs-look="18"] .xs-quotes__arrow:hover {
@@ -945,5 +946,18 @@
   .xs-slider[data-xs-look="18"] .xs-slider__heading,
   .xs-title[data-xs-look="18"] .xs-title__heading {
     font-size: 48px;
+  }
+}
+@media (max-width: 640px) {
+  /* On a phone the words run over the picture: a veil of its own ground keeps them read. */
+  .xs-slider[data-xs-look="18"] .xs-slider__slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .xs-slider[data-xs-look="18"] .xs-slider__inner {
+    position: relative;
+    z-index: 1;
   }
 }

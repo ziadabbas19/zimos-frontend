@@ -1,6 +1,6 @@
 {
   "globalStyles": {
-    "primaryColor": "#B08EAD",
+    "primaryColor": "#8B6988",
     "themeSettings": {
       "xsLook": "09",
       "header": {
@@ -152,7 +152,7 @@
                           "look": "09",
                           "heading": "وسائد بأعلى جودة",
                           "text": "نوم أعمق وراحة تدوم مع وسائد مصممة لدعم رقبتك وظهرك.",
-                          "image": "/xs/09/banner_img.png",
+                          "image": "/xs/09/banner-pillow.png",
                           "buttonLabel": "تسوّق الآن",
                           "buttonHref": "/products"
                         }
@@ -187,17 +187,17 @@
                           "look": "09",
                           "items": [
                             {
-                              "title": "أغطية وسائد عصرية بنقشات مميزة",
+                              "title": "غطاء وسادة بنقشة الرخام",
                               "body": "تبدأ من 380 جنيهًا",
                               "image": "/xs/09/single_product_1.png"
                             },
                             {
-                              "title": "أغطية وسائد عصرية بنقشات مميزة",
+                              "title": "وسادة بيضاء بكتابة ذهبية",
                               "body": "تبدأ من 380 جنيهًا",
                               "image": "/xs/09/single_product_2.png"
                             },
                             {
-                              "title": "أغطية وسائد عصرية بنقشات مميزة",
+                              "title": "بطانية ناعمة بملمس بارز",
                               "body": "تبدأ من 380 جنيهًا",
                               "image": "/xs/09/single_product_3.png"
                             }

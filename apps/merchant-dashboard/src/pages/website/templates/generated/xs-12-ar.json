@@ -8,10 +8,10 @@
     "ar"
   ],
   "rtl": true,
-  "primaryColor": "#72AEC8",
+  "primaryColor": "#377A98",
   "version": {
     "globalStyles": {
-      "primaryColor": "#72AEC8",
+      "primaryColor": "#377A98",
       "themeSettings": {
         "xsLook": "12",
         "header": {
@@ -451,15 +451,15 @@
                             "items": [
                               {
                                 "image": "/xs/12/post-1.jpg",
-                                "meta": "22 فبراير 2023 - أجهزة ذكية",
-                                "title": "أروع الأجهزة الذكية في 2023",
+                                "meta": "22 فبراير - أجهزة ذكية",
+                                "title": "أروع الأجهزة الذكية لهذا الموسم",
                                 "text": "",
                                 "linkLabel": "",
                                 "href": ""
                               },
                               {
                                 "image": "/xs/12/post-2.jpg",
-                                "meta": "25 فبراير 2023 - تكنولوجيا",
+                                "meta": "25 فبراير - تكنولوجيا",
                                 "title": "حيل تقنية لم تعرفها من قبل",
                                 "text": "",
                                 "linkLabel": "",
@@ -467,7 +467,7 @@
                               },
                               {
                                 "image": "/xs/12/post-3.jpg",
-                                "meta": "22 فبراير 2023 - كاميرات",
+                                "meta": "22 فبراير - كاميرات",
                                 "title": "أفضل 10 كاميرات صغيرة في العالم",
                                 "text": "",
                                 "linkLabel": "",
