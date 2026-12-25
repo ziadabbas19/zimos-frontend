@@ -2,10 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, renderHook, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-// The cart sheet reads the catalogue only to name and picture its lines: not
-// on every page a visitor with an empty cart opens, but once the cart has a
-// line, the sheet opens or a line is on its way in. The cart and checkout
-// pages read the same catalogue at the same moment: one request between them.
+// The cart names and pictures its own lines (`line.product`), so the sheet
+// reads no catalogue. Only an older API's lines, which come without their
+// product, are looked up in it: one request for every reader at that moment.
 
 const listStorefrontProducts = vi.fn();
 
@@ -85,14 +84,26 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
-describe("the cart sheet's catalogue", () => {
+describe("the cart sheet's lines", () => {
+  it("are named and pictured by the cart itself, with no catalogue read", async () => {
+    const named = { ...line, product: { id: "p60", slug: "sixtieth", name: "Sixtieth product", imageUrl: "https://cdn.example.com/60.webp" } };
+    Object.assign(cartState, { cart: { currency: "EGP", items: [named], subtotal: 100000 }, itemCount: 1, isDrawerOpen: true });
+    const { container } = render(<Sheet />);
+    expect((await screen.findByText("Sixtieth product")).getAttribute("href")).toBe("/products/sixtieth");
+    expect(container.ownerDocument.querySelector('img[src*="60.webp"]')).toBeTruthy();
+    await tick();
+    expect(listStorefrontProducts).not.toHaveBeenCalled();
+  });
+});
+
+describe("the cart sheet's catalogue, with an older API", () => {
   it("is not read on a page whose visitor has an empty cart and a closed sheet", async () => {
     render(<Sheet />);
     await tick();
     expect(listStorefrontProducts).not.toHaveBeenCalled();
   });
 
-  it("is read once the cart has a line, and names it in the open sheet", async () => {
+  it("is read for a line without its product, and names it in the open sheet", async () => {
     Object.assign(cartState, { cart: { currency: "EGP", items: [line], subtotal: 100000 }, itemCount: 1, isDrawerOpen: true });
     render(<Sheet />);
     expect(await screen.findByText("Belted coat")).toBeTruthy();
@@ -100,16 +111,11 @@ describe("the cart sheet's catalogue", () => {
     expect(listStorefrontProducts).toHaveBeenCalledWith("ws1", { limit: 48 });
   });
 
-  it("is read while a first line is being added, before the cart answers", async () => {
-    cartState.isAdding = true;
+  it("is not read when the sheet is opened on an empty cart, nor while a first line is being added", async () => {
+    Object.assign(cartState, { isAdding: true, isDrawerOpen: true });
     render(<Sheet />);
-    await waitFor(() => expect(listStorefrontProducts).toHaveBeenCalledTimes(1));
-  });
-
-  it("is read when the sheet is opened on an empty cart", async () => {
-    cartState.isDrawerOpen = true;
-    render(<Sheet />);
-    await waitFor(() => expect(listStorefrontProducts).toHaveBeenCalledTimes(1));
+    await tick();
+    expect(listStorefrontProducts).not.toHaveBeenCalled();
   });
 
   it("stays read when the cart empties again: no second request", async () => {

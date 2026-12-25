@@ -982,6 +982,13 @@ export interface TrackResult {
 // BIGINT over JSON); the computed `lineTotal`/`subtotal` come back as numbers.
 // ---------------------------------------------------------------------
 
+export interface CartLineProduct {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+}
+
 export interface CartLine {
   id: string;
   variantId: string;
@@ -992,6 +999,8 @@ export interface CartLine {
   priceChanged: boolean;
   lineTotal: number;
   variant: StorefrontVariant | null;
+  /** What the line shows of its product, in the shopper's language; its picture is the variant's own first. Absent from an older API. */
+  product?: CartLineProduct | null;
   isOrderBump: boolean;
   /** The shopper's answers to the product's custom fields; null when none. */
   customizations?: Customization[] | null;
@@ -1003,7 +1012,7 @@ export interface CartLine {
   combo?: {
     id: string;
     name: string;
-    items: Array<{ itemId: string; productId: string; productName: string; variantId: string; optionValues: Record<string, string> | null; quantity: number }>;
+    items: Array<{ itemId: string; productId: string; productName: string; imageUrl?: string | null; variantId: string; optionValues: Record<string, string> | null; quantity: number }>;
   } | null;
   /** The combo can no longer be bought (archived, a product gone, combos off): it counts nothing. */
   unavailable?: boolean;
