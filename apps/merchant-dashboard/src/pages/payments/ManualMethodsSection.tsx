@@ -100,7 +100,7 @@ interface Draft {
 const EMPTY: Draft = { kind: "instapay", label: "", accountNumber: "", paymentLink: "", instructions: "" };
 
 /** The store's own InstaPay / wallet methods, on the Payments page (workspace.manage). */
-export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
+export function ManualMethodsSection({ workspaceId, onChanged }: { workspaceId: string; /** A number was saved, switched or deleted. */ onChanged?: () => void }) {
   const t = useT(STRINGS);
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -110,12 +110,17 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
   const [busy, setBusy] = useState(false);
   const list = methods.data ?? [];
 
+  async function reread() {
+    onChanged?.();
+    await methods.refresh({ silent: true });
+  }
+
   async function run(action: () => Promise<unknown>, message?: string) {
     setBusy(true);
     try {
       await action();
       if (message) toast.success(message);
-      await methods.refresh({ silent: true });
+      await reread();
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -162,7 +167,7 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
                     await updateManualPaymentMethod(apiClient, workspaceId, m.id, toBody(draft));
                     setEditing(null);
                     toast.success(t.saved);
-                    await methods.refresh({ silent: true });
+                    await reread();
                   }}
                 />
               </li>
@@ -231,7 +236,7 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
               await createManualPaymentMethod(apiClient, workspaceId, toBody(draft));
               setEditing(null);
               toast.success(t.saved);
-              await methods.refresh({ silent: true });
+              await reread();
             }}
           />
         ) : (
@@ -256,7 +261,7 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
           await deleteManualPaymentMethod(apiClient, workspaceId, deleting.id);
           setDeleting(null);
           toast.success(t.deleted);
-          await methods.refresh({ silent: true });
+          await reread();
         }}
       />
     </section>

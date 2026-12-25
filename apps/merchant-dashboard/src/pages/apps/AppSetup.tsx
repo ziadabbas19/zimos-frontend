@@ -63,7 +63,7 @@ function Setup({ app, state, onChanged }: { app: ConnectionApp; state: AppState;
       return <CouriersSection />;
     case "instapay":
     case "wallets":
-      return <ManualMethodsSection workspaceId={workspaceId} />;
+      return <ManualMethodsSection workspaceId={workspaceId} onChanged={onChanged} />;
     case "whatsapp":
       return (
         <div className="space-y-6">
