@@ -70,7 +70,7 @@ registerPrefetch("/services", () => import("@/pages/services/ServicesPage"));
 registerPrefetch("/shoppable-images", () => import("@/pages/shoppable/ShoppableImagesPage"));
 registerPrefetch("/courses", () => import("@/pages/courses/CoursesPage"));
 registerPrefetch("/discounts", () => import("@/pages/discounts/DiscountsPage"));
-registerPrefetch("/offers", () => import("@/pages/offers/OffersPage"));
+if (!APPS_ENABLED) registerPrefetch("/offers", () => import("@/pages/offers/OffersPage"));
 registerPrefetch("/offers/bundles", () => import("@/pages/offers/BundlesPage"));
 registerPrefetch("/offers/order-bumps", () => import("@/pages/offers/OrderBumpsPage"));
 registerPrefetch("/offers/upsells", () => import("@/pages/offers/OrderBumpsPage"));
@@ -166,7 +166,8 @@ export const WARM_UP: Array<() => Promise<unknown>> = [
   () => import("@/pages/shoppable/ShoppableImagesPage"),
   () => import("@/pages/courses/CoursesPage"),
   () => import("@/pages/discounts/DiscountsPage"),
-  () => import("@/pages/offers/OffersPage"),
+  // The library is where the offers are while it is on: /offers only sends there.
+  () => (APPS_ENABLED ? import("@/pages/apps/AppsPage") : import("@/pages/offers/OffersPage")),
   () => import("@/pages/offers/BundlesPage"),
   () => import("@/pages/offers/OrderBumpsPage"),
   () => import("@/pages/offers/CrossSellPage"),
