@@ -27,6 +27,7 @@ export const SERVER_ERRORS_EN: Readonly<Record<string, string>> = {
   CHECKOUT_SESSION_CONVERTED: "This cart has already become an order.",
   EMPTY_CART: "The cart is empty.",
   RETURN_ALREADY_RESTOCKED: "This return was already put back in stock.",
+  RETURN_ORDER_CANCELLED: "This order was cancelled and its units went back to stock already.",
   RETURN_NOT_APPROVED: "Only an approved return can be put back in stock.",
   COURIER_INACTIVE: "This courier is stopped.",
   COURIER_IN_USE: "This courier has carried orders before. Stop them instead of deleting them.",
