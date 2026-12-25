@@ -140,13 +140,14 @@ describe("the side menu", () => {
     expect(aside).not.toHaveAttribute("data-rail");
   });
 
-  it("writes the name in Arabic beside the logo when the dashboard is in Arabic", async () => {
+  it("keeps the logo alone at its top in Arabic too: no name written beside it", async () => {
     store("owner");
     const { user } = renderWithProviders(<DashboardLayout />, { route: "/" });
-    expect(document.querySelector('aside [data-slot="zimos-name-ar"]')).toBeNull();
     await user.click(screen.getByRole("button", { name: "Language" }));
     await user.click(await screen.findByRole("button", { name: /^العربية/ }));
-    await waitFor(() => expect(document.querySelector('aside [data-slot="zimos-name-ar"]')).toBeInTheDocument());
+    const home = await screen.findByRole("link", { name: /لوحة تحكم زيموس/ });
+    expect(home.querySelector(".zimos-logo")).toBeInTheDocument();
+    expect(home.querySelector("svg")).toBeNull();
   });
 
   it("pins settings and support at its foot, and leaves the account to the toolbar", () => {
