@@ -47,6 +47,7 @@ export function bootstrapAnswers(workspaceId: string, boot: DashboardBootstrap):
   if (boot.homePanels) answers.push([`${ws}/home-panels`, { homePanels: boot.homePanels }]);
   if (boot.apps) answers.push([`${ws}/apps`, { apps: boot.apps }]);
   if (boot.confirmationCounts) answers.push([`${ws}/confirmation-tasks/counts`, { counts: boot.confirmationCounts }]);
+  if (boot.reviewCounts) answers.push([`${ws}/reviews/summary`, { counts: boot.reviewCounts }]);
   if (boot.inboxUnread) answers.push([INBOX_UNREAD_PATH(workspaceId), boot.inboxUnread]);
   return answers.filter(([, body]) => body !== undefined && body !== null);
 }
@@ -67,6 +68,7 @@ export function bootstrapPaths(workspaceId: string): string[] {
     `${ws}/home-panels`,
     `${ws}/apps`,
     `${ws}/confirmation-tasks/counts`,
+    `${ws}/reviews/summary`,
     INBOX_UNREAD_PATH(workspaceId),
   ];
 }
