@@ -113,7 +113,8 @@ describe("the dashboard bootstrap", () => {
   });
 
   it("names exactly the paths the screens read", () => {
-    expect(new Set(bootstrapPaths(WS)).size).toBe(12);
+    expect(new Set(bootstrapPaths(WS)).size).toBe(13);
+    expect(bootstrapPaths(WS)).toContain(`/workspaces/${WS}/apps`);
     expect(bootstrapPaths(WS)).toContain(`/workspaces/${WS}/inbox/conversations?status=open&unread=true&limit=1`);
     expect(bootstrapPaths(WS)).toContain(`/workspaces/${WS}/home-shortcuts`);
     expect(bootstrapPaths(WS)).toContain(`/workspaces/${WS}/home-panels`);

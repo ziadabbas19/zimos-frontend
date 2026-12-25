@@ -6,6 +6,7 @@ import { dashboardGetShortcuts, dashboardSetShortcuts } from "@store-builder/api
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { NavRow } from "@/components/shell/SidebarNav";
+import { useInstalledApps } from "@/lib/installedApps";
 import { NAV_ITEMS, NAV_LABELS, findNavItem, isNavItemVisible } from "@/lib/navigation";
 import { useWorkCounts } from "@/lib/workCounts";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -74,6 +75,7 @@ export function SidebarShortcuts({ onNavigate, variant = "rail" }: SidebarShortc
   const permissions = currentWorkspace?.permissions;
   const { shortcuts } = useSyncExternalStore(subscribe, snapshot);
   const counts = useWorkCounts(workspaceId);
+  const apps = useInstalledApps();
   const sheet = variant === "sheet";
 
   useEffect(() => {
@@ -85,7 +87,7 @@ export function SidebarShortcuts({ onNavigate, variant = "rail" }: SidebarShortc
   const current = findNavItem(location.pathname);
   const pinned = shortcuts
     .map((to) => NAV_ITEMS.find((item) => item.to === to))
-    .filter((item): item is (typeof NAV_ITEMS)[number] => Boolean(item && isNavItemVisible(item, permissions)));
+    .filter((item): item is (typeof NAV_ITEMS)[number] => Boolean(item && isNavItemVisible(item, permissions) && !apps.hides(item.to)));
   const isPinned = Boolean(current && shortcuts.includes(current.to));
   const canPin = Boolean(current && current.to !== "/" && (isPinned || shortcuts.length < MAX));
 

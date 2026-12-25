@@ -19,6 +19,7 @@ import { useCachedAsync } from "@/lib/useCachedAsync";
 import { formatMoney } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
 import { CART_REWARDS_ENABLED, PRODUCT_COMBOS_ENABLED } from "@/lib/features";
+import { useInstalledApps } from "@/lib/installedApps";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { OffersHub } from "./hub/OffersHub";
@@ -116,6 +117,7 @@ export function OffersPage() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const plan = usePlanFeatures();
+  const apps = useInstalledApps();
   // Each tool's numbers; the cards work without them while they load or if they fail.
   // Kept for the session, so coming back to the hub shows them at once.
   const s = useCachedAsync(`offers-summary:${workspaceId}`, () => offersSummaryGet(apiClient, workspaceId, 30), [workspaceId]).data;
@@ -123,7 +125,7 @@ export function OffersPage() {
   // «٣ شغّالين»: only when the summary knows, and only above zero.
   const running = (count: number | undefined) => (count !== undefined && count > 0 ? pluralOf(t, "running", count) : undefined);
 
-  const groups: OfferToolGroup[] = [
+  const all: OfferToolGroup[] = [
     {
       id: "value",
       title: t.groupValue,
@@ -187,6 +189,9 @@ export function OffersPage() {
       ],
     },
   ];
+
+  // A tool the store removed (pages/apps) has no card; it goes back in from the app library.
+  const groups = all.map((group) => ({ ...group, tools: group.tools.filter((tool) => !apps.hides(tool.to)) }));
 
   // The period is named only when a card shows a number it applies to.
   const hasStats = groups.some((group) => group.tools.some((tool) => tool.stat));

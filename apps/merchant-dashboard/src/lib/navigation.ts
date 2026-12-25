@@ -1,4 +1,4 @@
-import { IconAnnounce, IconAward, IconBag, IconBarChart3, IconBlog, IconCalculator, IconCard, IconCart, IconCash, IconCircleDollarSign, IconClick, IconClipboard, IconConfirm, IconCourier, IconCustomers, IconDiscounts, IconDownload, IconEmail, IconFindProduct, IconFootprints, IconFunnels, IconGift, IconGiftCards, IconGraduationCap, IconHistory, IconHome, IconLayout, IconLineChart, IconMedia, IconPackage, IconPage, IconPiggyBank, IconProtection, IconQuestions, IconRealtime, IconReturns, IconReviews, IconRobot, IconRuler, IconScale, IconServices, IconSettings, IconSparkle, IconStock, IconStore, IconSupport, IconSwap, IconTarget, IconTip, IconWallet, IconWarehouse, type IconComponent } from "@/components/icons";
+import { IconAnnounce, IconApps, IconAward, IconBag, IconBarChart3, IconBlog, IconCalculator, IconCard, IconCart, IconCash, IconCircleDollarSign, IconClick, IconClipboard, IconConfirm, IconCourier, IconCustomers, IconDiscounts, IconDownload, IconEmail, IconFindProduct, IconFootprints, IconFunnels, IconGift, IconGiftCards, IconGraduationCap, IconHistory, IconHome, IconLayout, IconLineChart, IconMedia, IconPackage, IconPage, IconPiggyBank, IconProtection, IconQuestions, IconRealtime, IconReturns, IconReviews, IconRobot, IconRuler, IconScale, IconServices, IconSettings, IconSparkle, IconStock, IconStore, IconSupport, IconSwap, IconTarget, IconTip, IconWallet, IconWarehouse, type IconComponent } from "@/components/icons";
 import type { Permission, PlanFeatureKey } from "@store-builder/api-client";
 import type { Messages } from "@/i18n/LocaleContext";
 import type { TileTone } from "@/components/IconTile";
@@ -6,6 +6,7 @@ import { IconWhatsApp } from "@/components/brandIcons";
 import { hasAnyPermission } from "@/lib/permissions";
 import {
   AI_ENABLED,
+  APPS_ENABLED,
   BLOG_ENABLED,
   CUSTOMER_REFERRALS_ENABLED,
   EMAIL_CAMPAIGNS_ENABLED,
@@ -91,7 +92,8 @@ export type NavKey =
   | "courses"
   | "storeSettings"
   | "collections"
-  | "activity";
+  | "activity"
+  | "apps";
 
 /** Group headings. Separate from NavKey so a group and an item may share a name. */
 export type NavGroupKey = "store" | "sales" | "growth";
@@ -154,7 +156,7 @@ export interface NavGroup {
  *   - Home, then the store itself: its editor, funnels, products and offers.
  *   - What the store brings in: the orders and the customers.
  *   - Growing it: marketing and the numbers, profit among them.
- *   - Last: Settings and Support. Pages set up once and seldom opened again —
+ *   - Last: Apps, Settings and Support. Pages set up once and seldom opened again —
  *     the store's own settings, payments, shipping, the plan — are tabs of Settings.
  *   - Everything else is a tab of the row it belongs to (`under`), never a row:
  *     lost orders, returns and settlements open from
@@ -265,6 +267,8 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "config",
     labelKey: null,
     items: [
+      // The app library only while the feature is switched on (lib/features). What it connects is set up here first, so it stands over the settings.
+      ...(APPS_ENABLED ? [{ key: "apps" as const, to: "/apps", icon: IconApps, tone: "violet" as const }] : []),
       { key: "settings", to: "/settings", icon: IconSettings },
       { key: "storeSettings", to: "/store-settings", under: "/settings", icon: IconStore, requires: ["website.edit"] },
       { key: "payments", to: "/payments", under: "/settings", icon: IconWallet, requires: ["workspace.manage"] },
@@ -389,6 +393,7 @@ export const NAV_LABELS = {
     courses: "Courses",
     storeSettings: "Site settings",
     collections: "Collections",
+    apps: "Apps",
   },
   ar: {
     overview: "الرئيسية",
@@ -446,6 +451,7 @@ export const NAV_LABELS = {
     courses: "الكورسات",
     storeSettings: "إعدادات الموقع",
     collections: "المجموعات",
+    apps: "التطبيقات",
   },
 } satisfies Messages<NavKey>;
 

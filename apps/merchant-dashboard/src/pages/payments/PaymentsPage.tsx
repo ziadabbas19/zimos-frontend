@@ -272,6 +272,44 @@ export function PaymentsPage() {
 
 type CardMode = "view" | "connect" | "ids";
 
+/** One gateway's connection on its own: its page in the app library (pages/apps). */
+export function GatewayConnection({ code, onChanged }: { code: string; onChanged?: () => void }) {
+  const t = useT(STRINGS);
+  const workspaceId = useWorkspaceId();
+  const { currentWorkspace } = useWorkspace();
+  const roleAllows = PAYMENT_ROLES.has(currentWorkspace?.role ?? "");
+  const [forbidden, setForbidden] = useState(false);
+  const gateways = useAsync(
+    () => (roleAllows ? apiClient.listPaymentGateways(workspaceId) : Promise.resolve(null)),
+    [workspaceId, roleAllows]
+  );
+  const list = gateways.data;
+  const gateway = list?.configured ? list.gateways.find((item) => item.code === code) : undefined;
+
+  if (!roleAllows) return <Alert>{t.viewOnly}</Alert>;
+  return (
+    <DataState loading={gateways.loading} error={gateways.error} onRetry={() => gateways.refresh()}>
+      <div className="space-y-4">
+        {forbidden && <Alert>{t.viewOnlyForbidden}</Alert>}
+        {list && !list.onlineEnabled && <Alert>{t.offlineNotice}</Alert>}
+        {gateway ? (
+          <GatewayCard
+            gateway={gateway}
+            canManage={!forbidden}
+            onForbidden={() => setForbidden(true)}
+            onChanged={() => {
+              void gateways.refresh({ silent: true });
+              onChanged?.();
+            }}
+          />
+        ) : (
+          <Alert>{t.notAvailable}</Alert>
+        )}
+      </div>
+    </DataState>
+  );
+}
+
 function GatewayCard({
   gateway,
   canManage,

@@ -16,6 +16,7 @@ import { apiClient } from "@/lib/apiClient";
 import {
   AI_ENABLED,
   ANALYTICS_BOARD_ENABLED,
+  APPS_ENABLED,
   BLOG_ENABLED,
   CUSTOMER_REFERRALS_ENABLED,
   EMAIL_CAMPAIGNS_ENABLED,
@@ -55,6 +56,7 @@ registerPrefetch("/orders/new", () => import("@/pages/orders/ManualOrderPage"));
 registerPrefetch("/orders/board", () => import("@/pages/orders/OrderBoardPage"));
 registerPrefetch("/confirmation-queue", () => import("@/pages/confirmation/ConfirmationQueuePage"));
 registerPrefetch("/fraud", () => import("@/pages/fraud/FraudPage"));
+if (APPS_ENABLED) registerPrefetch("/apps", () => import("@/pages/apps/AppsPage"));
 registerPrefetch("/returns", () => import("@/pages/returns/ReturnsPage"));
 registerPrefetch("/abandoned-carts", () => import("@/pages/abandoned/LostOrdersPage"));
 registerPrefetch("/catalog", () => import("@/pages/catalog/CatalogProductsPage"));

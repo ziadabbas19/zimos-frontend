@@ -71,6 +71,7 @@ export {
   Crown as IconCrown,
   Users as IconCustomers,
   LayoutGrid as IconDashboard,
+  Blocks as IconApps,
   Database as IconData,
   Trash2 as IconDelete,
   Monitor as IconDesktop,

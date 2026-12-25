@@ -14,6 +14,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { NAV_GROUPS, NAV_GROUP_LABELS, NAV_LABELS, findNavItem, isNavItemVisible, rowBadges, sidebarRow, type NavGroup, type NavItem } from "@/lib/navigation";
+import { useInstalledApps } from "@/lib/installedApps";
 import { useMobileNav } from "@/lib/mobileNav";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkCounts } from "@/lib/workCounts";
@@ -134,6 +135,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
   const counts = useWorkCounts(currentWorkspace?.id);
   const permissions = currentWorkspace?.permissions;
   const plan = usePlanFeatures();
+  const apps = useInstalledApps();
   const sheet = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -161,13 +163,13 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
   }, [onClose]);
 
   const onDock = new Set(dockRoutes);
-  const canSee = (item: NavItem) => isNavItemVisible(item, permissions) && !(item.plan && plan.gated(item.plan));
+  const canSee = (item: NavItem) => isNavItemVisible(item, permissions) && !(item.plan && plan.gated(item.plan)) && !apps.hides(item.to);
   const here = findNavItem(location.pathname);
   const activeTo = here && sidebarRow(here, canSee)?.to;
   // A tab's tile is its row's; a row on the dock takes its tabs with it.
   const groups: { group: NavGroup; items: NavItem[] }[] = [];
   for (const group of NAV_GROUPS) {
-    const items = visibleNavItems(group, permissions, onDock, plan.gated).filter((item) => sidebarRow(item, canSee) === item);
+    const items = visibleNavItems(group, permissions, onDock, plan.gated).filter((item) => canSee(item) && sidebarRow(item, canSee) === item);
     if (items.length === 0) continue;
     groups.push({ group, items });
   }

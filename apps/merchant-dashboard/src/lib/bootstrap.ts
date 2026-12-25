@@ -3,6 +3,7 @@ import { apiClient } from "@/lib/apiClient";
 import { storedWorkspaceId } from "@/lib/currentWorkspace";
 import { seedHomeShortcuts } from "@/lib/homeShortcuts";
 import { seedHomePanels } from "@/lib/homePanels";
+import { seedInstalledApps } from "@/lib/installedApps";
 import { seedMobileNav } from "@/lib/mobileNav";
 import { coverWhile, prime } from "@/lib/requestCache";
 import { accountOf } from "@/lib/savedAccounts";
@@ -44,6 +45,7 @@ export function bootstrapAnswers(workspaceId: string, boot: DashboardBootstrap):
   if (boot.homeShortcuts) answers.push([`${ws}/home-shortcuts`, { homeShortcuts: boot.homeShortcuts }]);
   if (boot.mobileNav) answers.push([`${ws}/mobile-nav`, { mobileNav: boot.mobileNav }]);
   if (boot.homePanels) answers.push([`${ws}/home-panels`, { homePanels: boot.homePanels }]);
+  if (boot.apps) answers.push([`${ws}/apps`, { apps: boot.apps }]);
   if (boot.confirmationCounts) answers.push([`${ws}/confirmation-tasks/counts`, { counts: boot.confirmationCounts }]);
   if (boot.inboxUnread) answers.push([INBOX_UNREAD_PATH(workspaceId), boot.inboxUnread]);
   return answers.filter(([, body]) => body !== undefined && body !== null);
@@ -63,6 +65,7 @@ export function bootstrapPaths(workspaceId: string): string[] {
     `${ws}/home-shortcuts`,
     `${ws}/mobile-nav`,
     `${ws}/home-panels`,
+    `${ws}/apps`,
     `${ws}/confirmation-tasks/counts`,
     INBOX_UNREAD_PATH(workspaceId),
   ];
@@ -96,6 +99,8 @@ export function startBootstrap(client: ApiClient = apiClient): Promise<void> | n
       // Home may open long after a primed answer is gone: its row is kept for the session.
       if (boot.homeShortcuts) seedHomeShortcuts(workspaceId, boot.homeShortcuts);
       if (boot.homePanels) seedHomePanels(workspaceId, boot.homePanels);
+      // Every menu leaves out what the store removed.
+      if (boot.apps) seedInstalledApps(workspaceId, boot.apps);
       // The phone's bottom bar is on every page: kept the same way.
       if (boot.mobileNav) seedMobileNav(workspaceId, boot.mobileNav);
     },

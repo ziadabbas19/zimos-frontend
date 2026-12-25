@@ -295,6 +295,19 @@ export function DevelopersSection() {
   );
 }
 
+/** The store's API keys on their own: their page in the app library (pages/apps). */
+export function StoreApiKeys({ onForbidden }: { onForbidden: () => void }) {
+  return <ApiKeysPanel t={useT(STRINGS)} onForbidden={onForbidden} />;
+}
+
+/**
+ * The webhook addresses of one app of the library (pages/apps), told apart by
+ * `match`. `adding` off: the app's own form adds them (Google Sheets).
+ */
+export function StoreWebhooks(props: { onForbidden: () => void; match: (url: string) => boolean; adding?: boolean; onChanged?: () => void }) {
+  return <WebhooksPanel t={useT(STRINGS)} {...props} />;
+}
+
 /** A secret shown once, with a copy button. */
 function SecretBox({ t, value }: { t: T; value: string }) {
   const [copied, setCopied] = useState(false);
@@ -552,7 +565,19 @@ function NewKeyModal({ t, open, onClose, onCreated }: { t: T; open: boolean; onC
 // Webhooks
 // ---------------------------------------------------------------------
 
-function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
+function WebhooksPanel({
+  t,
+  onForbidden,
+  match = () => true,
+  adding: mayAdd = true,
+  onChanged,
+}: {
+  t: T;
+  onForbidden: () => void;
+  match?: (url: string) => boolean;
+  adding?: boolean;
+  onChanged?: () => void;
+}) {
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -573,7 +598,11 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
   // Editing an endpoint's address, topics and custom headers (WEBHOOK_HEADERS_ENABLED).
   const [editing, setEditing] = useState<WebhookEndpointDto | null>(null);
 
-  const endpoints = hooks.data?.endpoints ?? [];
+  const endpoints = (hooks.data?.endpoints ?? []).filter((endpoint) => match(endpoint.url));
+  function changed() {
+    void hooks.refresh({ silent: true });
+    onChanged?.();
+  }
   // "*" may sit beside the events it leaves out (order.accepted): "All events + order.accepted".
   const eventLabel = (events: string[]) =>
     events.includes("*") ? [t.allEvents, ...events.filter((e) => e !== "*")].join(" + ") : events.join(", ");
@@ -597,7 +626,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
   async function setActive(endpoint: WebhookEndpointDto, isActive: boolean) {
     try {
       await developersUpdateWebhook(apiClient, workspaceId, endpoint.id, { isActive });
-      void hooks.refresh({ silent: true });
+      changed();
     } catch (err) {
       toast.error(errorMessage(err));
     }
@@ -613,7 +642,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
             <HelpMark>{t.hooksHint}</HelpMark>
           </div>
         </div>
-        <Button onClick={() => setAdding(true)}>{t.addEndpoint}</Button>
+        {mayAdd && <Button onClick={() => setAdding(true)}>{t.addEndpoint}</Button>}
       </div>
 
       <div className="mt-3">
@@ -681,7 +710,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
-            void hooks.refresh({ silent: true });
+            changed();
           }}
         />
       )}
@@ -692,7 +721,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
         events={hooks.data?.events ?? []}
         explicitOnly={hooks.data?.explicitOnly ?? []}
         onClose={() => setAdding(false)}
-        onCreated={() => void hooks.refresh({ silent: true })}
+        onCreated={() => changed()}
       />
 
       <ConfirmDialog
@@ -712,7 +741,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
             throw new Error(errorMessage(err));
           }
           setRotating(null);
-          void hooks.refresh({ silent: true });
+          changed();
         }}
       />
 
@@ -744,7 +773,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
           }
           setRemoving(null);
           toast.success(t.endpointRemoved);
-          void hooks.refresh({ silent: true });
+          changed();
         }}
       />
 

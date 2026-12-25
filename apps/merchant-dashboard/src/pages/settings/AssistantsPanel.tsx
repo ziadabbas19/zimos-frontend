@@ -92,7 +92,7 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-type Assistant = "claude" | "chatgpt" | "code";
+export type Assistant = "claude" | "chatgpt" | "code";
 /** What to do, in the reader's language, and what is written on the assistant's own screen, in English whatever the dashboard's language. */
 type Step = { say: keyof (typeof STRINGS)["en"]; screen?: string; link?: string };
 
@@ -127,7 +127,7 @@ const codeSteps = (url: string): Step[] => [{ say: "run", screen: `claude mcp ad
  * shown here instead of among the others; connecting happens on
  * pages/ConnectAssistantPage, started from the assistant.
  */
-export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
+export function AssistantsPanel({ onForbidden, start = "claude" }: { onForbidden: () => void; /** Whose steps are open first. */ start?: Assistant }) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const toast = useToast();
@@ -144,7 +144,7 @@ export function AssistantsPanel({ onForbidden }: { onForbidden: () => void }) {
   }, [workspaceId]);
   const [leaving, setLeaving] = useState<ApiKeyDto | null>(null);
   const [copied, setCopied] = useState(false);
-  const [assistant, setAssistant] = useState<Assistant>("claude");
+  const [assistant, setAssistant] = useState<Assistant>(start);
 
   const url = data.data?.url ?? "";
   const assistants = data.data?.assistants ?? [];
