@@ -16,6 +16,7 @@ describe("the bars at the bottom of the store", () => {
 
   it("link WhatsApp to the floating button's number, else the store's account, never to anything else", () => {
     expect(whatsappHrefOf({ floatingWhatsapp: { phone: "+20 100 759 1211", message: "Hi there" }, social: {} })).toBe("https://wa.me/201007591211?text=Hi%20there");
+    expect(whatsappHrefOf({ floatingWhatsapp: { phone: "01007591211", message: "" }, social: {} })).toBe("https://wa.me/201007591211");
     expect(whatsappHrefOf({ floatingWhatsapp: null, social: { whatsapp: "https://wa.me/20100" } })).toBe("https://wa.me/20100");
     expect(whatsappHrefOf({ floatingWhatsapp: { phone: "12", message: "" }, social: { whatsapp: "javascript:alert(1)" } })).toBeNull();
   });

@@ -28,7 +28,6 @@
  * showing unsaved settings) read through the same functions.
  */
 
-// Type only: this file has no imports at run time, so node:test reads it as it is (storeShell.test.mjs).
 import type { PerDevice } from "./deviceValue";
 import { ALWAYS_LIGHT_ENABLED } from "./features";
 

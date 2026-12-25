@@ -13,6 +13,8 @@
  * Read by components/shell/ThemeChrome and components/product/ProductLanding.
  */
 
+import { whatsappNumber } from "./egypt";
+
 type Blob = Record<string, unknown>;
 
 const objectOf = (value: unknown): Blob | null => (value && typeof value === "object" && !Array.isArray(value) ? (value as Blob) : null);
@@ -40,8 +42,9 @@ export function buyBarIsCard(themeSettings: unknown): boolean {
 
 /** The chat link behind a WhatsApp button: the floating button's number and message, else the store's WhatsApp account. */
 export function whatsappHrefOf(general: { floatingWhatsapp: { phone: string; message: string } | null; social: { whatsapp?: string } }): string | null {
-  const digits = (general.floatingWhatsapp?.phone ?? "").replace(/\D/g, "");
-  if (digits.length >= 8) {
+  // As the floating button reads it: 010… is Egypt's, and a number of no country opens no chat.
+  const digits = whatsappNumber(general.floatingWhatsapp?.phone ?? "");
+  if (digits) {
     const message = general.floatingWhatsapp?.message;
     return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
   }
