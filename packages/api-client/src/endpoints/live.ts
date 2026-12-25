@@ -81,6 +81,18 @@ export async function liveGetSnapshot(client: ApiClient, workspaceId: string, fu
   return client.request<LiveSnapshot>(`${base(workspaceId)}${funnelId ? `?funnelId=${funnelId}` : ""}`);
 }
 
+/** Who is on the store now (seen in the last five minutes); a visit whose place is unknown is in the count alone. */
+export interface LiveCount {
+  activeVisitors: number;
+  /** The fullest first. */
+  places: Array<{ country: string; governorate: string | null; visitors: number }>;
+}
+
+/** One light read, for a figure kept on screen. */
+export async function liveGetCount(client: ApiClient, workspaceId: string): Promise<LiveCount> {
+  return client.request<LiveCount>(`${base(workspaceId)}/count`);
+}
+
 /** A ready-to-open EventSource URL (asks for a fresh ticket). `apiBaseUrl` is the client's base, e.g. "/api/v1". */
 export async function liveStreamUrl(client: ApiClient, workspaceId: string, apiBaseUrl: string, funnelId?: string): Promise<string> {
   const { ticket } = await client.request<{ ticket: string }>(`${base(workspaceId)}/stream-ticket`, { method: "POST" });
