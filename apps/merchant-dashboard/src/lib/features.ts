@@ -390,3 +390,11 @@ export const ASSISTANT_ENABLED = import.meta.env.VITE_ASSISTANT_ENABLED === "tru
  * Off: those reads ask the server each time, as before.
  */
 export const FEWER_REQUESTS_ENABLED = import.meta.env.VITE_FEWER_REQUESTS_ENABLED === "true";
+
+/**
+ * Several accounts signed in on one device (lib/savedAccounts): signing in to
+ * another keeps the first, and the account menu and the sign-in page switch
+ * between them. Dashboard only, no API switch; how long an unused account stays
+ * signed in is the API's SESSION_TTL_DAYS. Off: one account at a time.
+ */
+export const MULTI_ACCOUNT_ENABLED = import.meta.env.VITE_MULTI_ACCOUNT_ENABLED === "true";

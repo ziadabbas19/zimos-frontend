@@ -5,6 +5,7 @@ import { seedHomeShortcuts } from "@/lib/homeShortcuts";
 import { seedHomePanels } from "@/lib/homePanels";
 import { seedMobileNav } from "@/lib/mobileNav";
 import { coverWhile, prime } from "@/lib/requestCache";
+import { accountOf } from "@/lib/savedAccounts";
 
 /**
  * The dashboard's frame in one request (GET /workspaces/:id/bootstrap) instead
@@ -86,8 +87,11 @@ export function startBootstrap(client: ApiClient = apiClient): Promise<void> | n
   const key = `${workspaceId}:${client.tokens.refreshToken ?? ""}`;
   if (last && last.key === key && Date.now() - last.at < REUSE_MS) return last.done;
 
+  const askedAs = accountOf(client.tokens.accessToken);
   const done = dashboardBootstrap(client, workspaceId).then(
     (boot) => {
+      // Another account was opened meanwhile (lib/savedAccounts): these answers are not its own.
+      if (accountOf(client.tokens.accessToken) !== askedAs) return;
       for (const [path, body] of bootstrapAnswers(workspaceId, boot)) prime(path, body);
       // Home may open long after a primed answer is gone: its row is kept for the session.
       if (boot.homeShortcuts) seedHomeShortcuts(workspaceId, boot.homeShortcuts);

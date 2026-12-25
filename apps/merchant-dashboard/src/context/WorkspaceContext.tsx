@@ -3,6 +3,7 @@ import type { BillingCycle, BusinessType, Workspace } from "@store-builder/api-c
 import { getErrorMessage } from "@/lib/errors";
 import { apiClient } from "@/lib/apiClient";
 import { CURRENT_WORKSPACE_KEY } from "@/lib/currentWorkspace";
+import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
 import { useAuth } from "./AuthContext";
 
 /**
@@ -88,7 +89,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       // before a selection changed (createWorkspace selects, then refreshes),
       // and must not overwrite that newer selection with list[0].
       setCurrentWorkspaceId((prev) => {
-        if (prev || list.length === 0) return prev;
+        // Another account's store, kept from before this one signed in: not a choice made here.
+        const stale = MULTI_ACCOUNT_ENABLED && !opts?.silent && !list.some((workspace) => workspace.id === prev);
+        if ((prev && !stale) || list.length === 0) return prev;
         localStorage.setItem(CURRENT_WORKSPACE_KEY, list[0].id);
         return list[0].id;
       });
