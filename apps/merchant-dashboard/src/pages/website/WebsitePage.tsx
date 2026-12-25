@@ -14,20 +14,18 @@ import {
 import { DataState, SkeletonBar } from "@/components/DataState";
 import { PageHeader } from "@/components/PageHeader";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
-import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { isPermissionError } from "@/lib/errors";
-import { invalidateCached, useCachedAsync } from "@/lib/useCachedAsync";
+import { invalidateCached } from "@/lib/useCachedAsync";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { DeleteSiteDialog } from "./gallery/DeleteSiteDialog";
 import { OtherSites } from "./gallery/OtherSites";
 import { SiteHero } from "./gallery/SiteHero";
-import { SitePages } from "./gallery/SitePages";
-import { currentSiteOf, loadSiteFacts, type SiteFacts } from "./gallery/siteFacts";
 import { StartSteps } from "./gallery/StartSteps";
 import { StoreThemeRow, StoreThemeSheet } from "./gallery/StoreThemeRow";
 import { TemplatesGallery } from "./gallery/TemplatesGallery";
+import { useStoreSite } from "./gallery/useStoreSite";
 
 const STRINGS = {
   en: {
@@ -49,12 +47,6 @@ const STRINGS = {
     look: "مظهر المتجر",
   },
 } satisfies Messages;
-
-/** What the page keeps of the site's one extra call, with the site it belongs to. */
-interface FactsOf {
-  siteId: string;
-  facts: SiteFacts | null;
-}
 
 // The row of the list kit's menus: 36px under a mouse, 44px under a thumb.
 const MENU_ITEM = "min-h-9 cursor-pointer items-center gap-3 rounded-[0.625rem] px-2.5 py-2 pointer-coarse:min-h-11 pointer-coarse:py-3";
@@ -131,8 +123,9 @@ function HeroSkeleton({ label }: { label: string }) {
  * /website answers one question first: where is my store, and how do I edit
  * it? For a store with a site the first screen is the hero (SiteHero) — its
  * name, whether shoppers see it, its address, a picture of it and the one main
- * button, «عدّل المتجر» — then its pages, each one tap from the editor, the store's look as one row, any other sites
- * folded into one row, and the templates as a short grid.
+ * button, «عدّل المتجر» — then the templates to choose another look from, and any
+ * other sites folded into one row. Its pages have a tab of their own beside
+ * this one (StorePagesPage, /website/pages).
  *
  * A store with no site yet gets only the way in: three steps and the
  * templates. Choosing one makes the site and opens the editor on its
@@ -145,25 +138,7 @@ export function WebsitePage() {
   const t = useT(STRINGS);
   const errorMessage = useErrorMessage();
   const workspaceId = useWorkspaceId();
-  // Remembered for the session: coming back from the editor shows the page at once and refreshes behind.
-  const sites = useCachedAsync<Website[]>(`website:sites:${workspaceId}`, () => apiClient.listWebsites(workspaceId), [workspaceId]);
-  const list = sites.data ?? [];
-  const current = currentSiteOf(list);
-  const currentId = current?.id ?? null;
-  // One more call for the current site — its pages, whether it has edits waiting, its home page to draw.
-  // Never in the way: the hero stands on the list row until this arrives, and without it if it fails.
-  const details = useCachedAsync<FactsOf | null>(
-    currentId ? `website:facts:${workspaceId}:${currentId}` : null,
-    () =>
-      currentId
-        ? loadSiteFacts(workspaceId, currentId).then(
-            (facts): FactsOf => ({ siteId: currentId, facts }),
-            (): FactsOf => ({ siteId: currentId, facts: null })
-          )
-        : Promise.resolve(null),
-    [workspaceId, currentId]
-  );
-  const facts = details.data && details.data.siteId === currentId ? details.data.facts : null;
+  const { sites, list, current, facts } = useStoreSite();
 
   const [pendingDelete, setPendingDelete] = useState<Website | null>(null);
   const [lookOpen, setLookOpen] = useState(false);
@@ -219,16 +194,15 @@ export function WebsitePage() {
           ) : current ? (
             <>
               <SiteHero site={current} facts={facts} onDelete={() => setPendingDelete(current)} />
-              <SitePages site={current} facts={facts} />
               {/* Zimos's own store looks: not offered while only the imported templates are (XS_ONLY). */}
               {!XS_ONLY && <StoreThemeRow />}
-              <OtherSites sites={others} onDelete={setPendingDelete} />
             </>
           ) : (
             <StartSteps />
           )}
 
           <TemplatesGallery currentSite={current} headingHidden={firstRun} className={firstRun ? undefined : "mt-3"} />
+          <OtherSites sites={others} onDelete={setPendingDelete} />
         </div>
       )}
 

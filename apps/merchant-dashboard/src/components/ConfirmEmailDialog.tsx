@@ -82,7 +82,7 @@ function ConfirmEmailPanel({ email, holding, sent }: { email: string; holding: b
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-ink/40 p-4 py-8 sm:py-12"
+      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-scrim p-4 py-8 sm:py-12"
       onMouseDown={() => closeEmailConfirm(false)}
     >
       <div

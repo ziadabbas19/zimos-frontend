@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_SMALL_TALK, greetingAt, hearSmallTalk } from "./helpSmallTalk";
+import { ALL_SMALL_TALK, hearSmallTalk } from "./helpSmallTalk";
 
 const hear = (typed: string, locale: "en" | "ar" = "ar", turn = 0) => hearSmallTalk(typed, locale, "", turn);
 
@@ -62,8 +62,6 @@ describe("helpSmallTalk", () => {
   it("calls the member by name, and does not say the same thing twice in a row", () => {
     expect(hearSmallTalk("مساء الخير", "ar", "منى", 0).text).toMatch(/مساء النور يا منى/);
     expect(hear("شكرا", "ar", 0).text).not.toBe(hear("شكرا", "ar", 1).text);
-    expect(greetingAt(9, "ar", "منى")).toBe("صباح الخير يا منى ☀️");
-    expect(greetingAt(20, "en", "")).toBe("Good evening 🌙");
   });
 
   it("has every answer in both languages, with no name left unfilled", () => {

@@ -139,6 +139,14 @@ describe("the side menu", () => {
     expect(aside).not.toHaveAttribute("data-rail");
   });
 
+  it("writes the name in Arabic beside the logo when the dashboard is in Arabic", async () => {
+    store("owner");
+    const { user } = renderWithProviders(<DashboardLayout />, { route: "/" });
+    expect(document.querySelector('aside [data-slot="zimos-name-ar"]')).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Switch to Arabic" }));
+    await waitFor(() => expect(document.querySelector('aside [data-slot="zimos-name-ar"]')).toBeInTheDocument());
+  });
+
   it("pins settings and support at its foot, and leaves the account to the toolbar", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/settings" });

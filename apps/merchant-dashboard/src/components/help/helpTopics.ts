@@ -307,19 +307,19 @@ export const ALL_HELP_QUESTIONS: readonly HelpQuestion[] = [
     question: { en: "How do I add a page like About us or a return policy?", ar: "كيف أضيف صفحة مثل «من نحن» أو «سياسة الاسترجاع»؟" },
     steps: {
       en: [
-        "Open «Store editor».",
+        "Open «Store editor», then the «Pages» tab.",
         "Press «Add a page» above the list of pages.",
         "Choose the page, write it, then press «Publish».",
         "«Show in menus» puts its link in the store's menu.",
       ],
       ar: [
-        "افتح «محرر المتجر».",
+        "افتح «محرر المتجر»، ثم تبويب «الصفحات».",
         "اضغط «إضافة صفحة» أعلى قائمة الصفحات.",
         "اختر الصفحة واكتبها، ثم اضغط «نشر».",
         "يضع «ظهورها في القوائم» رابطها في قائمة المتجر.",
       ],
     },
-    to: "/website",
+    to: "/website/pages",
     shot: "add-page",
     words: "page pages about policy contact faq privacy terms صفحة صفحات من نحن سياسة الاسترجاع الخصوصية تواصل اسئلة شائعة",
   },

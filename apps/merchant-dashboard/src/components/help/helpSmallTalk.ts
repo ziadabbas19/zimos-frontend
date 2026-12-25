@@ -435,11 +435,4 @@ export function hearSmallTalk(typed: string, locale: Locale, name: string, turn:
   return { ids: talks.map((talk) => talk.id), text: briefs.length > 0 ? briefs.join(" ") : null, question: talks.length > 0 ? rest.join(" ") : typed.trim() };
 }
 
-/** The words of the chat's opening line, by the hour. */
-export function greetingAt(hour: number, locale: Locale, name: string): string {
-  const calling = name ? (locale === "ar" ? ` يا ${name}` : `, ${name}`) : "";
-  if (hour >= 4 && hour < 12) return locale === "ar" ? `صباح الخير${calling} ☀️` : `Good morning${calling} ☀️`;
-  return locale === "ar" ? `مساء الخير${calling} 🌙` : `Good evening${calling} 🌙`;
-}
-
 export const ALL_SMALL_TALK = TALK;

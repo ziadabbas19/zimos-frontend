@@ -37,7 +37,7 @@ import { EditorLocaleContext, editorUi, useEditorLocale } from "./editorLocale";
 import { MAX_MENU_LINKS, newLink, shellPartLabel, withShellSize, type ShellPart } from "./storeShell";
 import { stepEdit, type CanvasEdit } from "@/lib/canvasDrag";
 import { EditorScreenProvider, ShellPartFocusProvider, screenOf } from "./editorScreen";
-import { StorePageList, storePageName, type StorePath } from "./StorePageList";
+import { StorePageList, storePageName, storePathOf, type StorePath } from "./StorePageList";
 import { HEADER_ZONES, movePartBeside, withZonesOn, zonesOn, type HeaderZone } from "./xsShellLayout";
 import { XS_ONLY } from "./xsBlocks";
 import type { ColorMode } from "./storeThemes";
@@ -193,7 +193,8 @@ function WebsiteEditor() {
   const [selectedShell, setSelectedShell] = useState<ShellPart | null>(null);
   const [shellPartFocus, setShellPartFocus] = useState<{ id: string; nonce: number } | null>(null);
   // One of the store's own pages in the preview instead of the open page (StorePageList.tsx).
-  const [storeView, setStoreView] = useState<StorePath | null>(null);
+  // `?store=/cart` (the store's list of pages) opens on it; the address forgets it at once, below.
+  const [storeView, setStoreView] = useState<StorePath | null>(() => storePathOf(searchParams.get("store")));
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>("content");
   /** Where "add a section here" pointed; the next block from the library lands there. */
   const [insertIndex, setInsertIndex] = useState<number | null>(null);
@@ -492,6 +493,7 @@ function WebsiteEditor() {
         if (addressPage) next.set("page", addressPage);
         else next.delete("page");
         next.delete("new");
+        next.delete("store");
         return next;
       },
       { replace: true }

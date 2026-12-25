@@ -11,14 +11,14 @@ import type { SiteFacts, SitePageState } from "./siteFacts";
 
 const STRINGS = {
   en: {
-    title: "Pages",
+    title: "Site pages",
     menus: "Show in menus",
     add: "Add a page",
     pages_one: "1 page",
     pages_other: "{n} pages",
   },
   ar: {
-    title: "الصفحات",
+    title: "صفحات الموقع",
     menus: "ظهورها في القوائم",
     add: "إضافة صفحة",
     pages_one: "صفحة واحدة",
@@ -28,6 +28,11 @@ const STRINGS = {
   },
 } satisfies Messages;
 
+/** One page as a card that opens it, here and in the shop's own pages (ShopPages). */
+export const PAGE_CARD =
+  "group flex h-full min-h-16 items-center gap-3 rounded-2xl bg-paper-raised px-3.5 py-3 shadow-[var(--shadow-card)] ring-1 ring-line transition-[translate,box-shadow,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:-translate-y-0.5 hover:ring-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
+export const PAGE_GRID = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3";
+
 const TONE: Record<SitePageState, "neutral" | "success" | "warning"> = {
   published: "success",
   changes: "warning",
@@ -35,7 +40,7 @@ const TONE: Record<SitePageState, "neutral" | "success" | "warning"> = {
 };
 
 /**
- * The store's pages, each one tap from the editor open on it (`?page=`): its
+ * The pages of the store's site, each one tap from the editor open on it (`?page=`): its
  * name, its address, and a chip only when shoppers do not have it as it is —
  * never published, or with edits waiting. Over them, which menus list them and
  * a new page (`?new=page` opens the editor on that dialog). Drawn from the one call the hero
@@ -72,14 +77,14 @@ export function SitePages({ site, facts }: { site: Website; facts: SiteFacts | n
           </Button>
         </div>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={PAGE_GRID}>
         {facts.pages.map((page) => {
           const PageIcon = page.home ? IconHome : IconPage;
           return (
             <li key={page.id} className="min-w-0">
               <ViewLink
                 to={`/website/${site.id}/edit?page=${page.id}`}
-                className="group flex h-full min-h-16 items-center gap-3 rounded-2xl bg-paper-raised px-3.5 py-3 shadow-[var(--shadow-card)] ring-1 ring-line transition-[translate,box-shadow,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:-translate-y-0.5 hover:ring-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+                className={PAGE_CARD}
               >
                 <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <PageIcon className="size-[18px]" aria-hidden />
