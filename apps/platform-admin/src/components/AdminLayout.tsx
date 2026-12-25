@@ -32,8 +32,8 @@ const FOCUS_KEY = "zimos.focus";
  * shared theme in packages/ui/src/theme):
  *
  *   - the side menu (components/shell/SidebarNav.tsx), from `md` up;
- *   - the toolbar: fold the side menu, where you are, then the workspace
- *     search, the full width, the language, light or dark, alerts and the account;
+ *   - the toolbar: fold the side menu and where you are; the workspace search
+ *     in the middle; the full width, the language, light or dark, alerts and the account;
  *   - the page.
  *
  * On a phone the side menu is the dock (components/shell/Dock.tsx) and, behind
@@ -104,12 +104,12 @@ export function AdminLayout() {
   const envLabel = appEnv === "staging" ? t.staging : appEnv === "development" ? t.development : null;
 
   return (
-    <div className="glass-app flex min-h-screen" data-focus={focus ? "on" : undefined}>
+    <div className="glass-app zimos-frame flex min-h-screen md:gap-3.5 md:p-3.5" data-focus={focus ? "on" : undefined}>
       <aside
         id={SIDE_MENU_ID}
         data-slot="side-menu"
         data-rail={rail ? "" : undefined}
-        className="group/menu zimos-glass glass-nav zimos-menu sticky top-0 hidden h-dvh w-[248px] shrink-0 data-rail:w-16 md:flex md:flex-col"
+        className="group/menu zimos-glass glass-nav zimos-floating zimos-menu sticky top-3.5 hidden h-[calc(100dvh-1.75rem)] w-[248px] shrink-0 rounded-3xl data-rail:w-16 md:flex md:flex-col"
       >
         <SidebarNav />
       </aside>
@@ -124,7 +124,7 @@ export function AdminLayout() {
         <header
           data-slot="toolbar"
           aria-label={t.toolbar}
-          className="zimos-glass glass-nav glass-topbar zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-2 ps-4 pe-1.5 md:h-15 md:gap-3 md:px-6"
+          className="zimos-glass glass-nav glass-topbar zimos-floating zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-1 ps-4 pe-1.5 md:top-3.5 md:grid md:h-15 md:grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)] md:gap-3 md:rounded-[1.25rem] md:px-3"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {/* Phones open the menu from "More" in the dock; one way in, not two. */}
@@ -145,9 +145,11 @@ export function AdminLayout() {
             <Breadcrumbs />
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 md:gap-1.5">
-            {/* Workspace search reads the workspace and subscription lists. */}
-            {can(P.WORKSPACES_VIEW) && <GlobalSearch />}
+          {/* In the middle of the bar, whatever stands on its two sides. Workspace search reads the
+              workspace and subscription lists: without them the place stays, empty. */}
+          {can(P.WORKSPACES_VIEW) ? <GlobalSearch /> : <span className="hidden md:block" />}
+
+          <div className="flex shrink-0 items-center justify-end gap-1 md:gap-1.5">
             {envLabel && (
               <span
                 className="hidden items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-dark sm:inline-flex"

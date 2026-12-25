@@ -17,9 +17,9 @@ export function useNavLabel(): (en: string) => string {
 /* The merchant dashboard's row, class for class (its components/shell/SidebarNav.tsx):
    the theme draws the brand pill, the hover pane and the motion on these hooks. */
 const ROW =
-  "group/row relative flex items-center gap-2.5 rounded-[0.6875rem] text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
-/** Side menu: 36px with a mouse, 44px under a finger. Folded to a rail (`data-rail` on the menu) only the icon is drawn. */
-const ROW_RAIL = "zimos-menu-row h-9 px-3 pointer-coarse:h-11 group-data-rail/menu:justify-center group-data-rail/menu:px-0";
+  "group/row relative flex items-center gap-[11px] rounded-[0.6875rem] text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
+/** Side menu: 38px with a mouse, 44px under a finger. Folded to a rail (`data-rail` on the menu) only the icon is drawn. */
+const ROW_RAIL = "zimos-menu-row h-9.5 px-3 pointer-coarse:h-11 group-data-rail/menu:justify-center group-data-rail/menu:px-0";
 /** Phone menu: a 48px tile; a long Arabic label takes a second line instead of being cut. */
 const ROW_SHEET = "zimos-menu-tile min-h-12 py-1.5 ps-3.5 pe-3";
 

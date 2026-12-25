@@ -11,7 +11,9 @@ import { readFileSync } from "node:fs";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 const shell = read("../components/AuthShell.tsx");
-const dashboardShell = read("../../../merchant-dashboard/src/pages/AuthShell.tsx");
+const dashboardSource = read("../../../merchant-dashboard/src/pages/AuthShell.tsx");
+// Its sign-in has two halves (`side`); the console's page is its one-card screen, the last frame of the file.
+const dashboardShell = dashboardSource.slice(dashboardSource.lastIndexOf('<div className="auth-glass">'));
 const page = read("./LoginPage.tsx");
 
 function classOf(source, anchor) {
@@ -42,7 +44,7 @@ describe("the sign-in page's frame is the merchant dashboard's", () => {
     assert.match(shell, /data-slot="auth-card"/);
     // The dashboard's narrow card.
     assert.match(shell, /"w-full max-w-\[26rem\] min-w-0"/);
-    assert.match(dashboardShell, /sm: "max-w-\[26rem\]"/);
+    assert.match(dashboardSource, /sm: "max-w-\[26rem\]"/);
   });
 
   it("the language switch sits in the corner, before signing in", () => {
