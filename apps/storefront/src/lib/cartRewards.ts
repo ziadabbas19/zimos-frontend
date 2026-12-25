@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { storefrontCartRewards, type CartRewardsQuote, type StorefrontCartRewards } from "@store-builder/api-client";
+import { storefrontCartRewards, storeOffersOn, type CartRewardsQuote, type StorefrontCartRewards } from "@store-builder/api-client";
 import type { RewardTier } from "@store-builder/ui/cart-rewards";
 import { createStorefrontApiClient } from "./apiClient";
 import { CART_REWARDS_ENABLED } from "./features";
 import type { Locale } from "./i18n";
+import { useStore } from "./StoreContext";
 
 /**
  * The store side of cart rewards (CART_REWARDS_ENABLED; backend
@@ -14,8 +15,9 @@ import type { Locale } from "./i18n";
  * by the same function. What lives here is only:
  *
  *  - the store's tiers, the bar's look and its icons (GET /store/:id/cart-rewards),
- *    read once per store and kept for the visit (the trust lines reach every
- *    store's cart sheet with the store itself, lib/cartSheet);
+ *    read once per store and kept for the visit, only where they are on (the
+ *    store's `offersOn`; the trust lines reach every store's cart sheet with
+ *    the store itself, lib/cartSheet);
  *  - `cartTotal`, the one sum the cart drawer, the cart page and the checkout
  *    make of the quote's numbers, so the three never disagree.
  */
@@ -49,10 +51,12 @@ export function forgetCartRewardsConfigs() {
 }
 
 export function useCartRewardsConfig(workspaceId: string | undefined): CartRewardsConfig {
+  const { store } = useStore();
+  const off = !CART_REWARDS_ENABLED || !workspaceId || !storeOffersOn(store).cartRewards;
   const known = workspaceId ? settled.get(workspaceId) : null;
-  const [config, setConfig] = useState<CartRewardsConfig>(() => (!CART_REWARDS_ENABLED || !workspaceId ? null : known));
+  const [config, setConfig] = useState<CartRewardsConfig>(() => (off ? null : known));
   useEffect(() => {
-    if (!CART_REWARDS_ENABLED || !workspaceId) return;
+    if (off || !workspaceId) return;
     let live = true;
     loadConfig(workspaceId).then((value) => {
       if (live) setConfig(value);
@@ -60,7 +64,7 @@ export function useCartRewardsConfig(workspaceId: string | undefined): CartRewar
     return () => {
       live = false;
     };
-  }, [workspaceId]);
+  }, [workspaceId, off]);
   return config;
 }
 
