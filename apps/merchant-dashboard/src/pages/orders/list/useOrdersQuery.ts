@@ -39,18 +39,6 @@ export const COD_STAGE_ORDER: readonly OrderStage[] = [
   "cancelled",
 ].filter((stage): stage is OrderStage => (ORDER_STAGES as readonly string[]).includes(stage));
 
-/**
- * The device's time zone (Africa/Cairo for an Egyptian merchant). Sent with
- * the dates so the API reads "6 Oct" as that whole day there, not in UTC.
- */
-function deviceTimeZone(): string | undefined {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function isStage(value: string | null): value is OrderStage {
   return value !== null && (ORDER_STAGES as readonly string[]).includes(value);
 }
@@ -121,7 +109,6 @@ export function useOrdersQuery() {
     q: q || undefined,
     from: rangeInvalid ? undefined : from || undefined,
     to: rangeInvalid ? undefined : to || undefined,
-    tz: !rangeInvalid && (from || to) ? deviceTimeZone() : undefined,
   };
   // The API accepts them on the list, the counts and the export alike.
   const fullQuery = { ...search, ...extra.query, ...risk.query } as OrderSearchParams;
