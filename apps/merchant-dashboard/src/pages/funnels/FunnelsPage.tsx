@@ -58,7 +58,10 @@ import { lazyWindow, useAskedFor, useWarmWindow } from "@/lib/lazyWindow";
 
 // The wizard brings the starters, and with them every block of the page editor: not needed to list funnels.
 const FunnelWizardSheet = lazyWindow(() => import("./FunnelWizard").then((m) => m.FunnelWizardSheet));
-const FunnelShareDialog = lazyWindow(() => import("./FunnelWizard").then((m) => m.FunnelShareDialog));
+const FunnelShareDialog = lazyWindow(
+  () => import("./FunnelWizard").then((m) => m.FunnelShareDialog),
+  ({ funnel }) => funnel !== null
+);
 
 type StatusFilter = "all" | FunnelStatus;
 const STATUS_ORDER: FunnelStatus[] = ["published", "draft", "paused"];
