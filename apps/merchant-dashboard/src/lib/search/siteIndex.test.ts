@@ -242,6 +242,9 @@ describe("finding", () => {
     expect(ids("اعدادات المتجر")[0]).toBe("page:/store-settings");
     expect(ids("store settings")[0]).toBe("page:/store-settings");
     expect(ids("shiping")).toContain("page:/shipping");
+    // The amount an order ships free from is a line of the shipping prices.
+    expect(ids("free shipping")).toContain("shipping:rates");
+    expect(ids("شحن مجاني")).toContain("shipping:rates");
   });
 
   it("knows the entry an address is", async () => {
