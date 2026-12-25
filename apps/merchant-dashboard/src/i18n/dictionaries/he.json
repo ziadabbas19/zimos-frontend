@@ -8840,7 +8840,6 @@
   "Profile": "פרופיל",
   "Your name, username, email and phone": "שם, שם משתמש, אימייל וטלפון",
   "Language and look": "שפה ומראה",
-  "Arabic or English, light or dark, glass": "ערבית או אנגלית, בהיר או כהה, זכוכית",
   "What you are told about, and where": "על מה מעדכנים אותך, ואיפה",
   "Two-step sign-in, password and signed-in devices": "כניסה בשני שלבים, סיסמה ומכשירים מחוברים",
   "Password and signed-in devices": "סיסמה ומכשירים מחוברים",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "שמירת עותק ממנו",
   "“{name}” is saved.": "“{name}” נשמר.",
   "“{name}” is live. The store it replaced is with your copies.": "“{name}” מפורסם. החנות שהוא החליף נמצאת עם העותקים שלך.",
-  "Webhook": "Webhook"
+  "Webhook": "Webhook",
+  "Language, light or dark, glass": "שפה, בהיר או כהה, זכוכית",
+  "Place order": "ביצוע הזמנה",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "החנות הגיעה למספר המרבי של בלוקי HTML, ועותק צריך בלוקים משלו. יש להסיר את אלה שכבר לא נחוצים."
 }

@@ -8840,7 +8840,6 @@
   "Profile": "Profiel",
   "Your name, username, email and phone": "Je naam, gebruikersnaam, e-mailadres en telefoon",
   "Language and look": "Taal en uiterlijk",
-  "Arabic or English, light or dark, glass": "Arabisch of Engels, licht of donker, glas",
   "What you are told about, and where": "Waarover je bericht krijgt, en waar",
   "Two-step sign-in, password and signed-in devices": "Tweestapsverificatie, wachtwoord en aangemelde apparaten",
   "Password and signed-in devices": "Wachtwoord en aangemelde apparaten",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "Er een kopie van opslaan",
   "“{name}” is saved.": "“{name}” is opgeslagen.",
   "“{name}” is live. The store it replaced is with your copies.": "“{name}” is live. De winkel die hij verving staat bij je kopieën.",
-  "Webhook": "Webhook"
+  "Webhook": "Webhook",
+  "Language, light or dark, glass": "Taal, licht of donker, glas",
+  "Place order": "Bestelling plaatsen",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Je winkel heeft het maximale aantal HTML-blokken bereikt, en een kopie heeft eigen blokken nodig. Verwijder de blokken die je niet meer nodig hebt."
 }

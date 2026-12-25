@@ -8840,7 +8840,6 @@
   "Profile": "โปรไฟล์",
   "Your name, username, email and phone": "ชื่อ ชื่อผู้ใช้ อีเมล และเบอร์โทรของคุณ",
   "Language and look": "ภาษาและรูปลักษณ์",
-  "Arabic or English, light or dark, glass": "ภาษาอาหรับหรืออังกฤษ สว่างหรือมืด กระจก",
   "What you are told about, and where": "สิ่งที่คุณจะได้รับแจ้ง และช่องทางที่แจ้ง",
   "Two-step sign-in, password and signed-in devices": "การเข้าสู่ระบบสองขั้นตอน รหัสผ่าน และอุปกรณ์ที่เข้าสู่ระบบอยู่",
   "Password and signed-in devices": "รหัสผ่านและอุปกรณ์ที่เข้าสู่ระบบอยู่",
@@ -9594,7 +9593,7 @@
   "Cart behavior saved.": "บันทึกพฤติกรรมของตะกร้าแล้ว",
   "Shopping cart": "ตะกร้าสินค้า",
   "Linen shirt": "Linen shirt",
-  "Complete order": "Complete order",
+  "Complete order": "สั่งซื้อให้เสร็จ",
   "Form fields": "ช่องในแบบฟอร์ม",
   "What shoppers fill in, in which order, and what is required. Name and mobile number are always asked.": "สิ่งที่ลูกค้ากรอก ลำดับ และช่องที่บังคับ ชื่อและเบอร์มือถือถามเสมอ",
   "Alternative number": "เบอร์สำรอง",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "บันทึกสำเนาของสิ่งนี้",
   "“{name}” is saved.": "บันทึก “{name}” แล้ว",
   "“{name}” is live. The store it replaced is with your copies.": "“{name}” เผยแพร่แล้ว ร้านที่ถูกแทนที่อยู่กับสำเนาของคุณ",
-  "Webhook": "เว็บฮุก"
+  "Webhook": "เว็บฮุก",
+  "Language, light or dark, glass": "ภาษา สว่างหรือมืด เอฟเฟกต์กระจก",
+  "Place order": "สั่งซื้อ",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "ร้านของคุณมีบล็อก HTML ครบจำนวนสูงสุดแล้ว และสำเนาต้องมีบล็อกของตัวเอง ลบบล็อกที่ไม่ใช้แล้วออก"
 }

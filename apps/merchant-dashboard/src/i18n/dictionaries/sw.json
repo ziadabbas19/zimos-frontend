@@ -8840,7 +8840,6 @@
   "Profile": "Wasifu",
   "Your name, username, email and phone": "Jina lako, jina la mtumiaji, barua pepe na simu",
   "Language and look": "Lugha na mwonekano",
-  "Arabic or English, light or dark, glass": "Kiarabu au Kiingereza, mwanga au giza, kioo",
   "What you are told about, and where": "Unachoarifiwa, na wapi",
   "Two-step sign-in, password and signed-in devices": "Kuingia kwa hatua mbili, nenosiri na vifaa vilivyoingia",
   "Password and signed-in devices": "Nenosiri na vifaa vilivyoingia",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "Hifadhi nakala yake",
   "“{name}” is saved.": "“{name}” imehifadhiwa.",
   "“{name}” is live. The store it replaced is with your copies.": "“{name}” iko hewani. Duka lililobadilishwa liko kwenye nakala zako.",
-  "Webhook": "Webhook"
+  "Webhook": "Webhook",
+  "Language, light or dark, glass": "Lugha, mwanga au giza, kioo",
+  "Place order": "Weka oda",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Duka lako limefikia idadi ya juu ya vipande vya HTML, na nakala inahitaji vyake. Ondoa ambavyo huvihitaji tena."
 }

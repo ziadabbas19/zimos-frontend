@@ -8840,7 +8840,6 @@
   "Profile": "Profil",
   "Your name, username, email and phone": "Nama, username, email, dan telepon Anda",
   "Language and look": "Bahasa dan tampilan",
-  "Arabic or English, light or dark, glass": "Arab atau Inggris, terang atau gelap, kaca",
   "What you are told about, and where": "Apa yang diberitahukan kepada Anda, dan di mana",
   "Two-step sign-in, password and signed-in devices": "Masuk dua langkah, kata sandi, dan perangkat yang sedang masuk",
   "Password and signed-in devices": "Kata sandi dan perangkat yang sedang masuk",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "Simpan salinannya",
   "“{name}” is saved.": "“{name}” disimpan.",
   "“{name}” is live. The store it replaced is with your copies.": "“{name}” sedang tayang. Toko yang digantikannya ada di salinan Anda.",
-  "Webhook": "Webhook"
+  "Webhook": "Webhook",
+  "Language, light or dark, glass": "Bahasa, terang atau gelap, kaca",
+  "Place order": "Buat pesanan",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Toko Anda sudah mencapai jumlah maksimum blok HTML, dan salinan membutuhkan bloknya sendiri. Hapus yang tidak lagi diperlukan."
 }

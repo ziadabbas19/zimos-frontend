@@ -8840,7 +8840,6 @@
   "Profile": "プロフィール",
   "Your name, username, email and phone": "名前、ユーザー名、メール、電話番号",
   "Language and look": "言語と外観",
-  "Arabic or English, light or dark, glass": "アラビア語または英語、ライトまたはダーク、グラス",
   "What you are told about, and where": "通知する内容と通知先",
   "Two-step sign-in, password and signed-in devices": "2段階認証、パスワード、サインイン中の端末",
   "Password and signed-in devices": "パスワードとサインイン中の端末",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "このコピーを保存",
   "“{name}” is saved.": "「{name}」を保存しました。",
   "“{name}” is live. The store it replaced is with your copies.": "「{name}」を公開しました。入れ替わったストアはコピーの中にあります。",
-  "Webhook": "Webhook"
+  "Webhook": "Webhook",
+  "Language, light or dark, glass": "言語、ライトまたはダーク、ガラス",
+  "Place order": "注文する",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "ストアの HTML ブロックが上限に達しています。コピーには専用のブロックが必要です。不要なブロックを削除してください。"
 }

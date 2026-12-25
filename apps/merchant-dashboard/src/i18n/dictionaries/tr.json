@@ -8840,7 +8840,6 @@
   "Profile": "Profil",
   "Your name, username, email and phone": "Adınız, kullanıcı adınız, e-postanız ve telefonunuz",
   "Language and look": "Dil ve görünüm",
-  "Arabic or English, light or dark, glass": "Arapça veya İngilizce, açık veya koyu, cam",
   "What you are told about, and where": "Hangi konularda ve nerede bilgilendirileceğiniz",
   "Two-step sign-in, password and signed-in devices": "İki adımlı giriş, şifre ve oturum açık cihazlar",
   "Password and signed-in devices": "Şifre ve oturum açık cihazlar",
@@ -12946,5 +12945,8 @@
   "Save a copy of it": "Bir kopyasını kaydet",
   "“{name}” is saved.": "“{name}” kaydedildi.",
   "“{name}” is live. The store it replaced is with your copies.": "“{name}” yayında. Yerine geçtiği mağaza kopyalarınızın arasında.",
-  "Webhook": "Webhook"
+  "Webhook": "Webhook",
+  "Language, light or dark, glass": "Dil, açık veya koyu, cam",
+  "Place order": "Sipariş ver",
+  "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.": "Mağazanız en fazla HTML bloğu sayısına ulaştı ve kopyanın kendi blokları olmalı. Artık ihtiyaç duymadıklarınızı kaldırın."
 }
