@@ -3,9 +3,8 @@ import { cn } from "@store-builder/ui";
 import { toggleScheme, useAppearance } from "@store-builder/ui/appearance";
 import { AssistantMark } from "@/components/help/AssistantMark";
 import { closeAssistant, openAssistant, useAssistantOpen, warmAssistant } from "@/components/help/assistantOpen";
-import { IconQuestions, IconLanguage, IconMoon, IconSun } from "@/components/icons";
+import { IconLanguage, IconMoon, IconSun } from "@/components/icons";
 import { LanguagePicker } from "@/components/LanguagePicker";
-import { ViewLink } from "@/components/ViewLink";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { HELP_CHAT_ENABLED } from "@/lib/features";
 
@@ -25,10 +24,10 @@ function Tool({ label, className, ...props }: { label: string } & ComponentProps
 
 /**
  * The last line of the side menu, small icons with a hairline between them:
- * support, the language, light or dark, and the assistant, whose conversation
- * is HelpChat's. The phone menu has its own (LanguageSwitch, ThemeToggle).
+ * the language, light or dark, and the assistant, whose conversation is
+ * HelpChat's. The phone menu has its own (LanguageSwitch, ThemeToggle).
  */
-export function SidebarTools({ support }: { support?: { to: string; label: string; current: boolean } }) {
+export function SidebarTools() {
   const t = useT(STRINGS);
   const dark = useAppearance().look !== "light";
   const talking = useAssistantOpen();
@@ -39,13 +38,6 @@ export function SidebarTools({ support }: { support?: { to: string; label: strin
       data-slot="menu-tools"
       className="-mx-2.5 mt-1.5 -mb-0.5 flex items-center border-t border-line px-1 pt-2 group-data-rail/menu:mx-0 group-data-rail/menu:mt-0 group-data-rail/menu:mb-0 group-data-rail/menu:flex-col group-data-rail/menu:gap-0.5 group-data-rail/menu:border-t-0 group-data-rail/menu:p-0"
     >
-      {support && (
-        <div className={CELL}>
-          <ViewLink to={support.to} aria-label={support.label} title={support.label} aria-current={support.current ? "page" : undefined} className={cn(TOOL, support.current && "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground")}>
-            <IconQuestions className="size-5" aria-hidden />
-          </ViewLink>
-        </div>
-      )}
       <div className={CELL}>
         <LanguagePicker
           side="top"
