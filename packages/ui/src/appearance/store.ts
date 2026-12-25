@@ -9,9 +9,10 @@ import { useSyncExternalStore } from "react";
  * `data-glass="off"` and a few `--zimos-*` variables that theme/looks.css and
  * theme/liquid-glass.css read. The pre-paint script in index.html sets the
  * same things from the same keys before the first frame; a test runs both
- * over the same storage and compares what they leave on <html>. On the merchant
- * dashboard's sign-in screens, both open in the marketing site's light or dark
- * while nothing was chosen here (preferScheme below).
+ * over the same storage and compares what they leave on <html>. While nothing
+ * was chosen here, the merchant dashboard says what both open in: dark on a
+ * computer, the marketing site's light or dark on the sign-in screens
+ * (preferScheme below).
  *
  * The same choices are also kept on the signed-in account, so they follow it
  * to another device: that is lib/appearanceSync.ts, which reads and writes
@@ -110,7 +111,7 @@ function systemWantsSolid(): boolean {
   );
 }
 
-/** The look that was chosen here, or null while nothing was: the dashboard opens in Light then, whatever the device is in. */
+/** The look that was chosen here, or null while nothing was: Light then, unless the app prefers another scheme (preferScheme). */
 function chosenLook(): Look | null {
   const look = read(LOOK_KEY);
   if (look === "light" || look === "black" || look === "dark") return look;
@@ -123,8 +124,8 @@ function chosenDarkLook(): DarkLook {
 }
 
 /**
- * Light or dark to open in while nothing was chosen here, in place of Light: the merchant dashboard's sign-in screens take the one
- * chosen on the marketing site (apps/merchant-dashboard/src/lib/siteTheme.ts).
+ * Light or dark to open in while nothing was chosen here, in place of Light: the merchant dashboard opens dark on a computer, and its
+ * sign-in screens in the one chosen on the marketing site (apps/merchant-dashboard/src/lib/siteTheme.ts).
  * Never kept, never sent to the account; a look chosen here wins over it.
  */
 let preferred: "light" | "dark" | null = null;
@@ -346,7 +347,7 @@ export function resetGlow() {
  * an account carries from one device to another (lib/appearanceSync).
  */
 export interface KeptAppearance {
-  /** null while nothing was chosen and the dashboard follows the device. */
+  /** null while nothing was chosen: the dashboard opens in its default then. */
   look: Look | null;
   tone: number;
   /** The glass switch itself, not what the Black look or the device does with it. */
