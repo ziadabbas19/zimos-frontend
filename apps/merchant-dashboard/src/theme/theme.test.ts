@@ -86,6 +86,15 @@ describe("the dashboard's theme", () => {
     }
   });
 
+  it("opens at 90% on a phone as on a computer, with the small print held at 12px and an iPhone's fields at 16px", () => {
+    const compact = read("theme/compact.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(compact.trimStart()).toMatch(/^:root\[data-compact\] \{\s*font-size: 90%;\s*\}/);
+    const phone = compact.slice(compact.indexOf("@media (max-width: 47.99rem)"));
+    expect(phone).toContain("--text-xs: max(12px, 0.75rem);");
+    expect(phone).toContain("--text-xs: max(12px, 0.8125rem);");
+    expect(phone).toMatch(/@supports \(-webkit-touch-callout: none\)[\s\S]*:is\(input, textarea, select\)\[class~="text-base"\] \{\s*font-size: 16px;/);
+  });
+
   it("can be switched off: the glass layer is written against data-glass, and the page sets it before first paint", () => {
     for (const file of [...cssFiles("theme/glass"), ...cssFiles("ui/theme/glass")]) expect(read(file), file).toContain(':root:not([data-glass="off"])');
     expect(read("ui/theme/liquid-glass.css")).toContain(':root:not([data-glass="off"])');

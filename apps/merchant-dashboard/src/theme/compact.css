@@ -1,37 +1,57 @@
 /* ------------------------------------------------------------------ *
  * The compact view (VITE_COMPACT_VIEW_ENABLED; main.tsx puts `data-compact`
- * on <html>): on a computer the dashboard opens as a browser zoomed out to 90%
- * shows it, with more of the page in sight. Type, space and widths are set in
- * rem, so the root's size carries them all. A share of the browser's own size,
- * so a larger one chosen there still counts. Not `zoom`: that leaves
- * full-height panels short of the window and menus away from their button.
- * A phone keeps its full size.
+ * on <html>): the dashboard opens as a browser zoomed out to 90% shows it, on
+ * a computer and on a phone, with more of the page in sight. Type, space and
+ * widths are set in rem, so the root's size carries them all. A share of the
+ * browser's own size, so a larger one chosen there still counts. Not `zoom`:
+ * that leaves full-height panels short of the window and menus away from
+ * their button.
  * ------------------------------------------------------------------ */
-@media (min-width: 48rem) {
-  :root[data-compact] {
-    font-size: 90%;
-  }
+:root[data-compact] {
+  font-size: 90%;
+}
 
-  /* Type written in pixels keeps its place in the scale, unless the element names a size of its own for a
-     wider screen. What is 12px or less stays as it is. */
-  :where(:root[data-compact]) :where(:not([class*="sm:text-"], [class*="md:text-"], [class*="lg:text-"])) {
-    &[class~="text-[12.5px]"] {
-      font-size: 0.78125rem;
-    }
-    &[class~="text-[13px]"] {
-      font-size: 0.8125rem;
-    }
-    &[class~="text-[13.5px]"] {
-      font-size: 0.84375rem;
-    }
-    &[class~="text-[15px]"] {
-      font-size: 0.9375rem;
-    }
-    &[class~="text-[17px]"] {
-      font-size: 1.0625rem;
-    }
-    &[class~="text-[28px]"] {
-      font-size: 1.75rem;
+/* Type written in pixels keeps its place in the scale, unless the element names a size of its own for a
+   wider screen. What is 12px or less stays as it is. */
+:where(:root[data-compact]) :where(:not([class*="sm:text-"], [class*="md:text-"], [class*="lg:text-"])) {
+  &[class~="text-[12.5px]"] {
+    font-size: 0.78125rem;
+  }
+  &[class~="text-[13px]"] {
+    font-size: 0.8125rem;
+  }
+  &[class~="text-[13.5px]"] {
+    font-size: 0.84375rem;
+  }
+  &[class~="text-[15px]"] {
+    font-size: 0.9375rem;
+  }
+  &[class~="text-[17px]"] {
+    font-size: 1.0625rem;
+  }
+  &[class~="text-[28px]"] {
+    font-size: 1.75rem;
+  }
+}
+
+/* A phone is held at arm's length and read in the street: the small print stops at 12px there. */
+@media (max-width: 47.99rem) {
+  :root[data-compact] {
+    --text-xs: max(12px, 0.75rem);
+  }
+  :root[data-compact] .glass-app main {
+    --text-xs: max(12px, 0.8125rem);
+  }
+  :root[data-compact] .glass-app main :is([class~="text-[10px]"], [class~="text-[10.5px]"], [class~="text-[11px]"], [class~="text-[11.5px]"], [class~="text-[12.5px]"], [class~="text-[13px]"]) {
+    font-size: max(12px, 0.75rem);
+  }
+}
+/* An iPhone zooms the page into a field set under 16px and stays there: a field that was 16px keeps it.
+   Only Safari on a phone knows this property. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 47.99rem) {
+    :root[data-compact] :is(input, textarea, select)[class~="text-base"] {
+      font-size: 16px;
     }
   }
 }
