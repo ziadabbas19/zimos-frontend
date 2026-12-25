@@ -266,7 +266,7 @@ function NotificationsDrawer({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-primary-dark/40 dark:bg-black/60" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 bg-scrim" onMouseDown={onClose}>
       <aside
         role="dialog"
         aria-modal="true"

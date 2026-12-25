@@ -28,8 +28,8 @@
 
   /* What a hover, a count's pill or a track is mixed from, a few percent at a time. */
   --wash: color-mix(in srgb, var(--brand) 68%, #0b2054);
-  /* Over the page while a dialog or a panel is open. */
-  --scrim: color-mix(in srgb, var(--wash) 13%, transparent);
+  /* Over the page while a dialog or a panel is open: the page fades back, and nothing tints it. */
+  --scrim: rgb(255 255 255 / 0.6);
 
   /* The one accent. */
   --color-primary: var(--brand);

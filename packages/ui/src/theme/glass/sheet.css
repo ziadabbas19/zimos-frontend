@@ -4,8 +4,8 @@
    on its own solid Tailwind classes. Fills, blur and rims come from the --lg-* variables. */
 :root:not([data-glass="off"]) {
   /* ---------------------------------------------------------------- *
-   * The dimmed page behind a sheet. Ink at 32% on a light page, black
-   * at 55% on a dark one, and no blur: the pane above it does the
+   * The page behind a sheet: faded back to white on a light page, black
+   * at 58% on a dark one, and no blur: the pane above it does the
    * frosting, and a second blur over the whole screen would cost every
    * frame of the sheet's spring.
    * ---------------------------------------------------------------- */
