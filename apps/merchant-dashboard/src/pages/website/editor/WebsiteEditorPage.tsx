@@ -21,6 +21,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MediaPicker } from "@/components/MediaPicker";
 import { useToast } from "@/components/Toast";
 import { BlockLibrarySheet } from "./BlockLibrary";
+import { ChangedElsewhere } from "./shell/ChangedElsewhere";
 import { accentOf, lookToPreview } from "./storeLook";
 import { LayerList } from "./LayerList";
 import { SectionInspector, type InspectorTab } from "./SectionInspector";
@@ -428,6 +429,9 @@ function WebsiteEditor() {
 
   // --- saving -------------------------------------------------------------------
 
+  /** Why the draft can't be stored: a newer one is there and the merchant has not chosen (ChangedElsewhere), or the save failed. */
+  const notSaved = doc.changedPage ? t.changedPage : doc.changedLook ? t.changedLook : doc.changedCode ? t.changedCode : ui.saveFailed;
+
   /** Ctrl/⌘+S: everything now — the page draft, and the look if it has changes (what the old Save did). */
   async function saveNow() {
     const hadPage = doc.pageDirty;
@@ -435,13 +439,13 @@ function WebsiteEditor() {
     if (doc.draftsLook) {
       if (!doc.unsaved) return;
       if (await doc.flush()) toast.success(t.draftSaved);
-      else toast.error(ui.saveFailed);
+      else toast.error(notSaved);
       return;
     }
     if (!hadPage && !hadLook) return;
     const pageOk = await doc.flush();
     const lookOk = hadLook ? await doc.saveLook() : true;
-    if (!pageOk) toast.error(ui.saveFailed);
+    if (!pageOk) toast.error(notSaved);
     else if (!lookOk) toast.error(ui.lookSaveFailed);
     else toast.success(hadPage && hadLook ? ui.savedBoth : hadLook ? ui.lookSaved : ui.pageSaved);
   }
@@ -449,7 +453,7 @@ function WebsiteEditor() {
   /** "Try again" after a failed save of the draft. */
   async function retrySave() {
     const stored = await doc.flush();
-    if (!stored) toast.error(ui.saveFailed);
+    if (!stored) toast.error(notSaved);
   }
 
   async function saveLookNow() {
@@ -838,8 +842,10 @@ function WebsiteEditor() {
         }}
       />
 
+      <ChangedElsewhere doc={doc} />
+
       {/* A failed save says so in words, with the reason and the way out. The changes stay in memory. */}
-      {doc.saveState === "failed" && (
+      {doc.saveState === "failed" && (doc.saveError !== null || (!doc.changedPage && !doc.changedLook)) && (
         <div
           role="alert"
           data-slot="editor-alert"

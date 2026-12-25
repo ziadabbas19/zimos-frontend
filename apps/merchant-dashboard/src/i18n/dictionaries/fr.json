@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "Votre boutique prend l'en-tête, le pied de page et les couleurs de ce modèle. Vous pouvez les modifier dans l'éditeur.",
   "Before {name}": "Avant {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Votre boutique en ligne revient tout de suite à l'en-tête et au pied de page de Zimos, avant que vous publiiez les nouvelles pages.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Votre boutique en ligne revient tout de suite à l'en-tête et au pied de page de Zimos, avant que vous publiiez les nouvelles pages. La boutique telle qu'elle est maintenant est d'abord enregistrée avec vos copies."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Votre boutique en ligne revient tout de suite à l'en-tête et au pied de page de Zimos, avant que vous publiiez les nouvelles pages. La boutique telle qu'elle est maintenant est d'abord enregistrée avec vos copies.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "Ce code a été modifié ailleurs. Le vôtre est ici, pas encore enregistré.",
+  "Show the newer one": "Afficher le plus récent",
+  "Keep mine": "Garder le mien",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "Cette page a été modifiée ailleurs : un autre onglet, un autre appareil ou un assistant.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "L'apparence de la boutique a été modifiée ailleurs : un autre onglet, un autre appareil ou un assistant.",
+  "The code of an “HTML code” section was changed somewhere else.": "Le code d'une section « Code HTML » a été modifié ailleurs.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "Vos dernières modifications sont toujours ici, pas encore enregistrées. Quelle version voulez-vous ?",
+  "Open that section to choose which one to keep.": "Ouvrez cette section pour choisir celui à garder.",
+  "Show the newer version": "Afficher la version la plus récente",
+  "This is the newer version. Undo brings yours back.": "Voici la version la plus récente. Annuler ramène la vôtre.",
+  "Your version is saved.": "Votre version est enregistrée.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "Impossible de charger la version la plus récente. Vos modifications sont toujours ici. Réessayez.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "Ce site a été modifié ailleurs, rien n'a donc été publié. Fermez cette fenêtre, choisissez la version à garder, puis publiez."
 }

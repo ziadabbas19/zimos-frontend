@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "Toko Anda memakai header, footer, dan warna template ini. Anda bisa mengubahnya di editor.",
   "Before {name}": "Sebelum {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Toko Anda yang sedang tayang langsung kembali ke header dan footer milik Zimos, sebelum Anda menerbitkan halaman baru.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Toko Anda yang sedang tayang langsung kembali ke header dan footer milik Zimos, sebelum Anda menerbitkan halaman baru. Toko seperti keadaannya sekarang disimpan lebih dulu bersama salinan Anda."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Toko Anda yang sedang tayang langsung kembali ke header dan footer milik Zimos, sebelum Anda menerbitkan halaman baru. Toko seperti keadaannya sekarang disimpan lebih dulu bersama salinan Anda.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "Kode ini diubah di tempat lain. Milik Anda masih di sini dan belum disimpan.",
+  "Show the newer one": "Tampilkan yang lebih baru",
+  "Keep mine": "Simpan milik saya",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "Halaman ini diubah di tempat lain: tab lain, perangkat lain, atau asisten.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "Tampilan toko diubah di tempat lain: tab lain, perangkat lain, atau asisten.",
+  "The code of an “HTML code” section was changed somewhere else.": "Kode dari bagian “Kode HTML” diubah di tempat lain.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "Perubahan terakhir Anda masih di sini dan belum disimpan. Versi mana yang Anda inginkan?",
+  "Open that section to choose which one to keep.": "Buka bagian itu untuk memilih mana yang disimpan.",
+  "Show the newer version": "Tampilkan versi yang lebih baru",
+  "This is the newer version. Undo brings yours back.": "Ini versi yang lebih baru. Urungkan untuk mengembalikan versi Anda.",
+  "Your version is saved.": "Versi Anda sudah disimpan.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "Versi yang lebih baru tidak dapat dimuat. Perubahan Anda masih di sini. Coba lagi.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "Situs ini diubah di tempat lain, jadi tidak ada yang diterbitkan. Tutup jendela ini, pilih versi yang ingin disimpan, lalu terbitkan."
 }

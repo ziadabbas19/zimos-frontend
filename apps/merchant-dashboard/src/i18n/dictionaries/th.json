@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "ร้านของคุณจะใช้ส่วนหัว ส่วนท้าย และสีของเทมเพลตนี้ คุณเปลี่ยนได้ในตัวแก้ไข",
   "Before {name}": "ก่อน {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "ร้านที่เผยแพร่อยู่จะกลับไปใช้ส่วนหัวและส่วนท้ายของ Zimos ทันที ก่อนที่คุณจะเผยแพร่หน้าใหม่",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "ร้านที่เผยแพร่อยู่จะกลับไปใช้ส่วนหัวและส่วนท้ายของ Zimos ทันที ก่อนที่คุณจะเผยแพร่หน้าใหม่ โดยจะบันทึกร้านตามที่เป็นอยู่ตอนนี้ไว้กับสำเนาของคุณก่อน"
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "ร้านที่เผยแพร่อยู่จะกลับไปใช้ส่วนหัวและส่วนท้ายของ Zimos ทันที ก่อนที่คุณจะเผยแพร่หน้าใหม่ โดยจะบันทึกร้านตามที่เป็นอยู่ตอนนี้ไว้กับสำเนาของคุณก่อน",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "โค้ดนี้ถูกแก้ไขจากที่อื่น โค้ดของคุณยังอยู่ที่นี่และยังไม่ได้บันทึก",
+  "Show the newer one": "แสดงอันที่ใหม่กว่า",
+  "Keep mine": "เก็บของฉันไว้",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "หน้านี้ถูกแก้ไขจากที่อื่น: แท็บอื่น อุปกรณ์อื่น หรือผู้ช่วย",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "รูปลักษณ์ร้านค้าถูกแก้ไขจากที่อื่น: แท็บอื่น อุปกรณ์อื่น หรือผู้ช่วย",
+  "The code of an “HTML code” section was changed somewhere else.": "โค้ดของส่วน “โค้ด HTML” ถูกแก้ไขจากที่อื่น",
+  "Your last changes are still here and not saved yet. Which version do you want?": "การแก้ไขล่าสุดของคุณยังอยู่ที่นี่และยังไม่ได้บันทึก คุณต้องการเวอร์ชันไหน",
+  "Open that section to choose which one to keep.": "เปิดส่วนนั้นเพื่อเลือกว่าจะเก็บอันไหนไว้",
+  "Show the newer version": "แสดงเวอร์ชันที่ใหม่กว่า",
+  "This is the newer version. Undo brings yours back.": "นี่คือเวอร์ชันที่ใหม่กว่า เลิกทำเพื่อนำของคุณกลับมา",
+  "Your version is saved.": "บันทึกเวอร์ชันของคุณแล้ว",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "โหลดเวอร์ชันที่ใหม่กว่าไม่ได้ การแก้ไขของคุณยังอยู่ที่นี่ ลองอีกครั้ง",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "เว็บไซต์นี้ถูกแก้ไขจากที่อื่น จึงยังไม่ได้เผยแพร่อะไร ปิดหน้าต่างนี้ เลือกเวอร์ชันที่จะเก็บไว้ แล้วจึงเผยแพร่"
 }

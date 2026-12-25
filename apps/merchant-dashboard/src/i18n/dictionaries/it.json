@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "Il tuo negozio prende l'intestazione, il piè di pagina e i colori di questo modello. Puoi cambiarli nell'editor.",
   "Before {name}": "Prima di {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Il tuo negozio online torna subito all'intestazione e al piè di pagina di Zimos, prima che tu pubblichi le nuove pagine.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Il tuo negozio online torna subito all'intestazione e al piè di pagina di Zimos, prima che tu pubblichi le nuove pagine. Il negozio com'è adesso viene prima salvato con le tue copie."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Il tuo negozio online torna subito all'intestazione e al piè di pagina di Zimos, prima che tu pubblichi le nuove pagine. Il negozio com'è adesso viene prima salvato con le tue copie.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "Questo codice è stato modificato altrove. Il tuo è ancora qui, non salvato.",
+  "Show the newer one": "Mostra il più recente",
+  "Keep mine": "Tieni il mio",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "Questa pagina è stata modificata altrove: un'altra scheda, un altro dispositivo o un assistente.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "L'aspetto del negozio è stato modificato altrove: un'altra scheda, un altro dispositivo o un assistente.",
+  "The code of an “HTML code” section was changed somewhere else.": "Il codice di una sezione «Codice HTML» è stato modificato altrove.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "Le tue ultime modifiche sono ancora qui, non salvate. Quale versione vuoi?",
+  "Open that section to choose which one to keep.": "Apri quella sezione per scegliere quale tenere.",
+  "Show the newer version": "Mostra la versione più recente",
+  "This is the newer version. Undo brings yours back.": "Questa è la versione più recente. Annulla riporta la tua.",
+  "Your version is saved.": "La tua versione è salvata.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "Non siamo riusciti a caricare la versione più recente. Le tue modifiche sono ancora qui. Riprova.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "Questo sito è stato modificato altrove, quindi non è stato pubblicato nulla. Chiudi questa finestra, scegli quale versione tenere, poi pubblica."
 }

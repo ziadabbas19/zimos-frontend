@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "Cửa hàng của bạn sẽ dùng đầu trang, chân trang và màu của mẫu này. Bạn có thể thay đổi trong trình chỉnh sửa.",
   "Before {name}": "Trước {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Cửa hàng đang hoạt động sẽ quay về đầu trang và chân trang riêng của Zimos ngay, trước khi bạn xuất bản các trang mới.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Cửa hàng đang hoạt động sẽ quay về đầu trang và chân trang riêng của Zimos ngay, trước khi bạn xuất bản các trang mới. Cửa hàng như hiện tại sẽ được lưu cùng các bản sao của bạn trước."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Cửa hàng đang hoạt động sẽ quay về đầu trang và chân trang riêng của Zimos ngay, trước khi bạn xuất bản các trang mới. Cửa hàng như hiện tại sẽ được lưu cùng các bản sao của bạn trước.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "Mã này đã được thay đổi ở nơi khác. Mã của bạn vẫn ở đây và chưa được lưu.",
+  "Show the newer one": "Hiển thị bản mới hơn",
+  "Keep mine": "Giữ bản của tôi",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "Trang này đã được thay đổi ở nơi khác: một thẻ khác, thiết bị khác hoặc trợ lý.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "Giao diện cửa hàng đã được thay đổi ở nơi khác: một thẻ khác, thiết bị khác hoặc trợ lý.",
+  "The code of an “HTML code” section was changed somewhere else.": "Mã của một phần “Mã HTML” đã được thay đổi ở nơi khác.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "Các thay đổi gần nhất của bạn vẫn ở đây và chưa được lưu. Bạn muốn phiên bản nào?",
+  "Open that section to choose which one to keep.": "Mở phần đó để chọn mã cần giữ.",
+  "Show the newer version": "Hiển thị phiên bản mới hơn",
+  "This is the newer version. Undo brings yours back.": "Đây là phiên bản mới hơn. Hoàn tác sẽ đưa bản của bạn trở lại.",
+  "Your version is saved.": "Phiên bản của bạn đã được lưu.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "Không thể tải phiên bản mới hơn. Các thay đổi của bạn vẫn ở đây. Hãy thử lại.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "Trang web này đã được thay đổi ở nơi khác nên chưa có gì được xuất bản. Đóng cửa sổ này, chọn phiên bản cần giữ rồi xuất bản."
 }

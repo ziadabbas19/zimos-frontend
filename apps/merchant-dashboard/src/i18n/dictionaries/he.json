@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "החנות תקבל את הכותרת העליונה, הכותרת התחתונה והצבעים של התבנית. אפשר לשנות אותם בעורך.",
   "Before {name}": "לפני {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "החנות הפעילה תחזור מיד לכותרת העליונה והתחתונה של Zimos, עוד לפני פרסום הדפים החדשים.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "החנות הפעילה תחזור מיד לכותרת העליונה והתחתונה של Zimos, עוד לפני פרסום הדפים החדשים. החנות כפי שהיא עכשיו תישמר קודם עם העותקים שלכם."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "החנות הפעילה תחזור מיד לכותרת העליונה והתחתונה של Zimos, עוד לפני פרסום הדפים החדשים. החנות כפי שהיא עכשיו תישמר קודם עם העותקים שלכם.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "הקוד הזה שונה במקום אחר. הקוד שלכם עדיין כאן ועוד לא נשמר.",
+  "Show the newer one": "הצגת החדש יותר",
+  "Keep mine": "לשמור את שלי",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "העמוד הזה שונה במקום אחר: בכרטיסייה אחרת, במכשיר אחר או על ידי עוזר.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "מראה החנות שונה במקום אחר: בכרטיסייה אחרת, במכשיר אחר או על ידי עוזר.",
+  "The code of an “HTML code” section was changed somewhere else.": "הקוד של מקטע ״קוד HTML״ שונה במקום אחר.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "השינויים האחרונים שלכם עדיין כאן ועוד לא נשמרו. איזו גרסה תרצו?",
+  "Open that section to choose which one to keep.": "פתחו את המקטע הזה ובחרו איזה קוד לשמור.",
+  "Show the newer version": "הצגת הגרסה החדשה יותר",
+  "This is the newer version. Undo brings yours back.": "זו הגרסה החדשה יותר. ביטול הפעולה מחזיר את שלכם.",
+  "Your version is saved.": "הגרסה שלכם נשמרה.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "לא הצלחנו לטעון את הגרסה החדשה יותר. השינויים שלכם עדיין כאן. נסו שוב.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "האתר שונה במקום אחר, ולכן לא פורסם דבר. סגרו את החלון, בחרו איזו גרסה לשמור ואז פרסמו."
 }

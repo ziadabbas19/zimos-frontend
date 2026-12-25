@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "آپ کا اسٹور اس ٹیمپلیٹ کا ہیڈر، فوٹر اور رنگ لے گا۔ آپ انہیں ایڈیٹر میں بدل سکتے ہیں۔",
   "Before {name}": "{name} سے پہلے",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "آپ کا لائیو اسٹور فوراً Zimos کے اپنے ہیڈر اور فوٹر پر واپس آ جائے گا، نئے صفحات شائع کرنے سے پہلے ہی۔",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "آپ کا لائیو اسٹور فوراً Zimos کے اپنے ہیڈر اور فوٹر پر واپس آ جائے گا، نئے صفحات شائع کرنے سے پہلے ہی۔ اسٹور ابھی جیسا ہے، پہلے اسے آپ کی کاپیوں میں محفوظ کیا جائے گا۔"
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "آپ کا لائیو اسٹور فوراً Zimos کے اپنے ہیڈر اور فوٹر پر واپس آ جائے گا، نئے صفحات شائع کرنے سے پہلے ہی۔ اسٹور ابھی جیسا ہے، پہلے اسے آپ کی کاپیوں میں محفوظ کیا جائے گا۔",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "یہ کوڈ کہیں اور تبدیل ہوا ہے۔ آپ کا کوڈ یہیں ہے اور ابھی محفوظ نہیں ہوا۔",
+  "Show the newer one": "نیا والا دکھائیں",
+  "Keep mine": "میرا رکھیں",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "یہ صفحہ کہیں اور تبدیل ہوا ہے: کسی دوسرے ٹیب، دوسرے ڈیوائس یا اسسٹنٹ سے۔",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "اسٹور کی شکل کہیں اور تبدیل ہوئی ہے: کسی دوسرے ٹیب، دوسرے ڈیوائس یا اسسٹنٹ سے۔",
+  "The code of an “HTML code” section was changed somewhere else.": "”HTML کوڈ“ سیکشن کا کوڈ کہیں اور تبدیل ہوا ہے۔",
+  "Your last changes are still here and not saved yet. Which version do you want?": "آپ کی آخری تبدیلیاں یہیں ہیں اور ابھی محفوظ نہیں ہوئیں۔ آپ کو کون سا ورژن چاہیے؟",
+  "Open that section to choose which one to keep.": "کون سا رکھنا ہے، یہ چننے کے لیے وہ سیکشن کھولیں۔",
+  "Show the newer version": "نیا ورژن دکھائیں",
+  "This is the newer version. Undo brings yours back.": "یہ نیا ورژن ہے۔ واپس کرنے سے آپ کا ورژن لوٹ آئے گا۔",
+  "Your version is saved.": "آپ کا ورژن محفوظ ہو گیا۔",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "نیا ورژن لوڈ نہیں ہو سکا۔ آپ کی تبدیلیاں یہیں ہیں۔ دوبارہ کوشش کریں۔",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "یہ سائٹ کہیں اور تبدیل ہوئی ہے، اس لیے کچھ شائع نہیں ہوا۔ اسے بند کریں، رکھنے والا ورژن چنیں، پھر شائع کریں۔"
 }

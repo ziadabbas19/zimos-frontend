@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "Duka lako linachukua kichwa, kijachini na rangi za kiolezo hiki. Unaweza kuzibadilisha kwenye kihariri.",
   "Before {name}": "Kabla ya {name}",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "Duka lako lililo hewani linarudi mara moja kwenye kichwa na kijachini cha Zimos, kabla hujachapisha kurasa mpya.",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Duka lako lililo hewani linarudi mara moja kwenye kichwa na kijachini cha Zimos, kabla hujachapisha kurasa mpya. Duka kama lilivyo sasa linahifadhiwa kwanza pamoja na nakala zako."
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "Duka lako lililo hewani linarudi mara moja kwenye kichwa na kijachini cha Zimos, kabla hujachapisha kurasa mpya. Duka kama lilivyo sasa linahifadhiwa kwanza pamoja na nakala zako.",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "Msimbo huu ulibadilishwa mahali pengine. Wako bado uko hapa na haujahifadhiwa.",
+  "Show the newer one": "Onyesha mpya zaidi",
+  "Keep mine": "Weka wangu",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "Ukurasa huu ulibadilishwa mahali pengine: kichupo kingine, kifaa kingine au msaidizi.",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "Mwonekano wa duka ulibadilishwa mahali pengine: kichupo kingine, kifaa kingine au msaidizi.",
+  "The code of an “HTML code” section was changed somewhere else.": "Msimbo wa sehemu ya “Msimbo wa HTML” ulibadilishwa mahali pengine.",
+  "Your last changes are still here and not saved yet. Which version do you want?": "Mabadiliko yako ya mwisho bado yako hapa na hayajahifadhiwa. Unataka toleo lipi?",
+  "Open that section to choose which one to keep.": "Fungua sehemu hiyo uchague upi wa kubaki.",
+  "Show the newer version": "Onyesha toleo jipya zaidi",
+  "This is the newer version. Undo brings yours back.": "Hili ndilo toleo jipya zaidi. Kutendua kunarudisha lako.",
+  "Your version is saved.": "Toleo lako limehifadhiwa.",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "Hatukuweza kupakia toleo jipya zaidi. Mabadiliko yako bado yako hapa. Jaribu tena.",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "Tovuti hii ilibadilishwa mahali pengine, kwa hiyo hakuna kilichochapishwa. Funga dirisha hili, chagua toleo la kubaki, kisha chapisha."
 }

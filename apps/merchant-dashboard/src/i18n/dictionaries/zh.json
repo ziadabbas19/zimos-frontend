@@ -12963,5 +12963,18 @@
   "Your store takes this template's header, footer and colours. You can change them in the editor.": "您的店铺会采用此模板的页眉、页脚和颜色。您可以在编辑器中更改。",
   "Before {name}": "{name} 之前",
   "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.": "在您发布新页面之前，线上店铺会立即恢复为 Zimos 自带的页眉和页脚。",
-  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "在您发布新页面之前，线上店铺会立即恢复为 Zimos 自带的页眉和页脚。店铺现在的样子会先保存到您的副本中。"
+  "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.": "在您发布新页面之前，线上店铺会立即恢复为 Zimos 自带的页眉和页脚。店铺现在的样子会先保存到您的副本中。",
+  "This code was changed somewhere else. Yours is here and not saved yet.": "这段代码在别处被修改过。您的代码仍在这里，尚未保存。",
+  "Show the newer one": "显示较新的",
+  "Keep mine": "保留我的",
+  "This page was changed somewhere else: another tab, another device or an assistant.": "此页面在别处被修改过：其他标签页、其他设备或助手。",
+  "The store look was changed somewhere else: another tab, another device or an assistant.": "店铺外观在别处被修改过：其他标签页、其他设备或助手。",
+  "The code of an “HTML code” section was changed somewhere else.": "某个“HTML 代码”版块的代码在别处被修改过。",
+  "Your last changes are still here and not saved yet. Which version do you want?": "您最近的更改仍在这里，尚未保存。您要哪个版本？",
+  "Open that section to choose which one to keep.": "打开该版块，选择保留哪一个。",
+  "Show the newer version": "显示较新的版本",
+  "This is the newer version. Undo brings yours back.": "这是较新的版本。撤销可恢复您的版本。",
+  "Your version is saved.": "您的版本已保存。",
+  "We couldn't load the newer version. Your changes are still here. Try again.": "无法加载较新的版本。您的更改仍在这里。请重试。",
+  "This site was changed somewhere else, so nothing was published. Close this and choose which version to keep, then publish.": "此网站在别处被修改过，因此未发布任何内容。请关闭此窗口，选择要保留的版本，然后再发布。"
 }
