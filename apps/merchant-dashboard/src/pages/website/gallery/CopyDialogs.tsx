@@ -20,6 +20,7 @@ const STRINGS = {
     working: "Saving…",
     cancel: "Cancel",
     limit: "You have reached the most copies a store can keep. Delete one you no longer need.",
+    blocksLimit: "Your store has reached the most HTML blocks it can keep, and a copy needs its own. Remove the ones you no longer need.",
     publishTitle: "Put “{name}” live?",
     publish: "Put it live",
     publishing: "Publishing…",
@@ -41,6 +42,7 @@ const STRINGS = {
     working: "جارٍ الحفظ…",
     cancel: "إلغاء",
     limit: "وصلت إلى أقصى عدد من النسخ. احذف نسخة لم تعد تحتاجها.",
+    blocksLimit: "وصل متجرك إلى أقصى عدد من أقسام HTML، والنسخة تحتاج إلى أقسامها الخاصة. احذف ما لم تعد تحتاجه.",
     publishTitle: "نشر «{name}»؟",
     publish: "نشر النسخة",
     publishing: "جارٍ النشر…",
@@ -80,7 +82,7 @@ export function CopyNameDialog({
     try {
       await onSave(name.trim());
     } catch (err) {
-      setError(errorMessage(err, { STORE_COPIES_LIMIT: t.limit }));
+      setError(errorMessage(err, { STORE_COPIES_LIMIT: t.limit, HTML_BLOCKS_LIMIT: t.blocksLimit }));
       setSaving(false);
     }
   }

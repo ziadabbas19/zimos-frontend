@@ -27,6 +27,7 @@ export const SERVER_ERRORS_AR: Readonly<Record<string, string>> = {
   CHECKOUT_SESSION_CONVERTED: "هذه السلة أصبحت طلبًا بالفعل.",
   EMPTY_CART: "السلة فارغة.",
   RETURN_ALREADY_RESTOCKED: "أُعيد هذا المرتجع إلى المخزون من قبل.",
+  RETURN_ORDER_CANCELLED: "أُلغي هذا الطلب وعادت قطعه إلى المخزون من قبل.",
   RETURN_NOT_APPROVED: "المرتجع المقبول فقط يمكن إعادته إلى المخزون.",
   // couriers and settlements
   COURIER_INACTIVE: "هذا المندوب متوقف.",

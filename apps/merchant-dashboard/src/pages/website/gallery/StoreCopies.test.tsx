@@ -77,6 +77,9 @@ describe("the store's kept copies", () => {
     await user.click(screen.getByRole("button", { name: "Save a copy" }));
     await user.click(screen.getByRole("button", { name: "Save the copy" }));
     expect(await screen.findByText(/You have reached the most copies/)).toBeInTheDocument();
+    api.request.mockRejectedValue(new ApiError("x", 409, "HTML_BLOCKS_LIMIT"));
+    await user.click(screen.getByRole("button", { name: "Save the copy" }));
+    expect(await screen.findByText(/the most HTML blocks/)).toBeInTheDocument();
     expect(onChanged).not.toHaveBeenCalled();
   });
 });
