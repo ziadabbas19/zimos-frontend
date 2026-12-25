@@ -21,6 +21,7 @@ import { SkeletonBar } from "@/components/DataState";
 import { Sheet } from "@/components/Sheet";
 import { sectionElements, sectionLabel } from "./blocks";
 import { SectionThumbnail } from "./BlockThumbnail";
+import { withOwnHtmlBlocks } from "./canvasTools";
 import { useEditorLocale } from "./editorLocale";
 import { leftUi } from "./library/strings";
 
@@ -85,7 +86,8 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 /** A fresh copy of a saved section: new ids throughout, so two copies never clash on a page. */
 export function instantiateSavedSection(saved: SavedSectionDto, linked: boolean): PageSection {
   const stamp = uid();
-  const renamed = JSON.parse(JSON.stringify(saved.tree)) as PageSection;
+  // A linked one shows the library's own code; a copy is changed on its own.
+  const renamed = linked ? (JSON.parse(JSON.stringify(saved.tree)) as PageSection) : withOwnHtmlBlocks(saved.tree as PageSection);
   const bump = (node: { id?: string }) => {
     node.id = `${typeof node.id === "string" && node.id ? node.id : "n"}-${stamp}`;
   };

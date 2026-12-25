@@ -7,6 +7,7 @@ import { Textarea } from "@/components/Textarea";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { newHtmlBlockId } from "./blocks";
+import { codeStored, codeWaits, storeWaitingCode } from "./waitingCode";
 import { useEditorLocale, type EditorLocale } from "./editorLocale";
 
 /**
@@ -18,7 +19,8 @@ import { useEditorLocale, type EditorLocale } from "./editorLocale";
  * saves the page: a draft the preview draws, which goes live with Publish
  * like the rest of the page. A save also writes the time it was saved into
  * props.savedAt, so the page has something new to publish and the preview
- * draws it again.
+ * draws it again. Until it is stored it is told to waitingCode.ts, so nothing
+ * is published or left without it.
  *
  * A copied element names a block of its own and the one it came from
  * (props.copyOf, canvasTools.cloneElement): until it has code of its own it
@@ -85,7 +87,12 @@ export function HtmlCodeField({ blockId, copyOf, onChange }: { blockId: string; 
   useEffect(() => {
     if (!blockId || !workspaceId) return;
     let open = true;
-    getHtmlBlock(apiClient, workspaceId, blockId, copyOf).then(
+    // Code of this block that a closed field could not store goes first, or the one read here would be the older.
+    const read = async () => {
+      if (!(await storeWaitingCode(blockId))) throw new Error("not stored");
+      return getHtmlBlock(apiClient, workspaceId, blockId, copyOf);
+    };
+    read().then(
       (block) => {
         if (!open) return;
         setHtml(block.html);
@@ -102,11 +109,12 @@ export function HtmlCodeField({ blockId, copyOf, onChange }: { blockId: string; 
   }, [workspaceId, blockId, copyOf, attempt]);
 
   // The save, kept fresh after each render for the timer and the leaving flush.
-  const send = useRef(async () => {});
+  const running = useRef<Promise<boolean> | null>(null);
+  const send = useRef(async () => true);
   useEffect(() => {
-    send.current = async () => {
+    const store = async (): Promise<boolean> => {
       const next = pending.current;
-      if (!next || !workspaceId || !blockId) return;
+      if (!next || !workspaceId || !blockId) return true;
       pending.current = null;
       setStatus("saving");
       try {
@@ -114,12 +122,23 @@ export function HtmlCodeField({ blockId, copyOf, onChange }: { blockId: string; 
         saved.current = { html: block.html, css: block.css };
         setLive(block.live);
         setStatus("saved");
+        if (!pending.current) codeStored(blockId);
         changed.current("savedAt", block.updatedAt ?? new Date().toISOString());
+        return true;
       } catch {
         // Kept, so "Try again" or the next key sends it.
         pending.current = pending.current ?? next;
         setStatus("failed");
+        return false;
       }
+    };
+    // One at a time: an older save must not land on a newer one.
+    send.current = async () => {
+      while (running.current) await running.current;
+      running.current = store();
+      const stored = await running.current;
+      running.current = null;
+      return stored;
     };
   });
 
@@ -135,10 +154,13 @@ export function HtmlCodeField({ blockId, copyOf, onChange }: { blockId: string; 
   const edit = (next: { html: string; css: string }) => {
     setHtml(next.html);
     setCss(next.css);
-    const same = next.html === saved.current.html && next.css === saved.current.css;
+    // While a save is on its way, going back to what was stored before it is a change too.
+    const same = !running.current && next.html === saved.current.html && next.css === saved.current.css;
     pending.current = same ? null : next;
     if (timer.current) clearTimeout(timer.current);
-    if (!same) timer.current = setTimeout(() => void send.current(), SAVE_AFTER_MS);
+    if (same) return codeStored(blockId);
+    codeWaits(blockId, () => send.current());
+    timer.current = setTimeout(() => void send.current(), SAVE_AFTER_MS);
   };
 
   if (status === "loading") return <p className="text-sm text-ink-soft">{t.loading}</p>;

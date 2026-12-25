@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { PageElement, PageSection } from "@store-builder/api-client";
 import { stepEdit, type CanvasEdit, type CanvasStep } from "@/lib/canvasDrag";
 import { useToast } from "@/components/Toast";
@@ -44,7 +45,11 @@ export function useSectionEdits({
   const locale = useEditorLocale();
   const t = useT(SHELL_STRINGS);
   const toast = useToast();
-  const { sections, setSections } = doc;
+  const { sections, setSections, seededPageId } = doc;
+
+  // "Undo" puts a section back on the page that is open: once that is another page, it is offered no more.
+  const offers = useRef<Array<() => void>>([]);
+  useEffect(() => () => offers.current.splice(0).forEach((withdraw) => withdraw()), [seededPageId]);
 
   /** A drag or resize released on the canvas: one tree edit, one undo step. */
   function applyCanvas(edit: CanvasEdit, key?: string) {
@@ -209,10 +214,11 @@ export function useSectionEdits({
     if (index === -1) return;
     setSections((prev) => prev.filter((s) => s.id !== section.id));
     if (selectedSectionId === section.id) onDeselect();
-    toast.undo(fmt(t.sectionDeleted, { name: sectionName(section, locale) }), () => {
+    const withdraw = toast.undo(fmt(t.sectionDeleted, { name: sectionName(section, locale) }), () => {
       // Already back (an undo from the keyboard): nothing to do.
       setSections((prev) => (prev.some((s) => s.id === section.id) ? prev : insertSection(prev, section, index)));
     });
+    offers.current.push(withdraw);
   }
 
   /**
@@ -227,9 +233,10 @@ export function useSectionEdits({
     if (setSectionHidden(target, hide) === target) return;
     setSections((prev) => prev.map((s) => (s.id === sectionId ? setSectionHidden(s, hide) : s)));
     if (!hide) return;
-    toast.undo(fmt(t.sectionHidden, { name: sectionName(target, locale) }), () => {
+    const withdraw = toast.undo(fmt(t.sectionHidden, { name: sectionName(target, locale) }), () => {
       setSections((prev) => prev.map((s) => (s.id === sectionId && sectionHidden(s) ? target : s)));
     });
+    offers.current.push(withdraw);
   }
 
   /** The small bar a selected section carries in the preview. */
