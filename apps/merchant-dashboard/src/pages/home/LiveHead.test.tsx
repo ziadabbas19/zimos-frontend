@@ -29,7 +29,7 @@ describe("LiveHead", () => {
   it("is quiet with nobody there", async () => {
     serve(0);
     const { container } = renderWithProviders(<LiveHead />, { locale: "ar" });
-    expect(await screen.findByRole("link", { name: "لايف فيزتورز 0" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "الزوار الآن 0" })).toBeInTheDocument();
     expect(container.querySelector("[data-live]")).toBeNull();
   });
 
