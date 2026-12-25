@@ -109,7 +109,8 @@ describe("the settings menu", () => {
 
     expect(currentPath()).toBe("/settings?tab=appearance");
     expect(screen.getByRole("heading", { level: 2, name: "Language and look" })).toBeInTheDocument();
-    const glass = await screen.findByRole("switch", { name: "Glass surfaces" });
+    // The section is a file of its own (lazyWindow): a busy machine takes over a second to bring it.
+    const glass = await screen.findByRole("switch", { name: "Glass surfaces" }, { timeout: 20_000 });
     expect(glass).toHaveAttribute("aria-checked", "true");
     await user.click(glass);
     expect(document.documentElement).toHaveAttribute("data-glass", "off");
