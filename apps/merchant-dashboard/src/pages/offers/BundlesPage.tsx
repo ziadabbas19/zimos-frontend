@@ -220,9 +220,10 @@ export function BundlesPage() {
           onProducts={
             editing === "new"
               ? undefined
-              : () => {
-                  setAssigning(editing);
+              : (bundle) => {
+                  setAssigning(bundle);
                   setEditing(null);
+                  void reload();
                 }
           }
           onClose={() => setEditing(null)}
