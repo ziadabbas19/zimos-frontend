@@ -58,8 +58,8 @@ export function useAssistantsCard(): boolean {
  * Claude or ChatGPT working on the store (VITE_MCP_ENABLED), beside the chart
  * where it is seen without looking for it: it used to be named only under
  * Settings → Developers. The button goes to that very block; once an assistant
- * is connected it manages it. A light pane of clear glass, with no
- * colour behind it (assistantsCard.css).
+ * is connected it manages it. A pane of frosted glass with the
+ * brand's light behind it (assistantsCard.css).
  */
 export function AssistantsCard() {
   const t = useT(STRINGS);

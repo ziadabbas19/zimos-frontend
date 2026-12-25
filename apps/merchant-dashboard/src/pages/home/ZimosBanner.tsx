@@ -42,7 +42,7 @@ const WALL = [
 ];
 
 /**
- * The page's last word, in front of a wall of stores made with Zimos: to
+ * Zimos's own word on Home, above the help assistant and in front of a wall of stores made with Zimos: to
  * begin, for a store with no order yet, and to bring its buyers back for one
  * that sells. A place this role may not open is left out, and a member who has
  * read it puts it away for good.
