@@ -58,8 +58,8 @@ export function useAssistantsCard(): boolean {
  * Claude or ChatGPT working on the store (VITE_MCP_ENABLED), beside the chart
  * where it is seen without looking for it: it used to be named only under
  * Settings → Developers. The button goes to that very block; once an assistant
- * is connected it manages it. The one pane of real glass on the page
- * (assistantsCard.css).
+ * is connected it manages it. A light pane of clear glass, with no
+ * colour behind it (assistantsCard.css).
  */
 export function AssistantsCard() {
   const t = useT(STRINGS);
@@ -74,9 +74,6 @@ export function AssistantsCard() {
   );
   return (
     <Card data-slot="assistants-card" className="assistants-card relative min-w-0 gap-0 overflow-hidden p-5 max-sm:p-4">
-      {/* What the glass lies over: without colour behind it, it is only white. */}
-      <span aria-hidden className="assistants-ball end-[-2.5rem] top-[-3.5rem] size-52" />
-      <span aria-hidden className="assistants-ball start-[-4rem] bottom-[-5rem] size-56" />
       <span aria-hidden className="assistants-glass" />
       <div className="relative flex h-full flex-col">
         <div className="flex items-center gap-2.5">
