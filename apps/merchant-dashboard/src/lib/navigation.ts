@@ -123,6 +123,13 @@ export interface NavItem {
    * parent, the row is the first of them they can (`sidebarRow`).
    */
   under?: string;
+  /**
+   * Not offered as a tab of its row, nor counted on it: opened from the
+   * search, its key and the pages that link to it. Still the tab shown while
+   * it is the page open, and the row of a member who can open nothing else of
+   * the family.
+   */
+  offTabs?: true;
   /** A count of waiting work shown on the row (see NavBadge). */
   badge?: NavBadge;
   /**
@@ -150,7 +157,7 @@ export interface NavGroup {
  *   - Last: Settings and Support. Pages set up once and seldom opened again —
  *     the store's own settings, payments, shipping, the plan — are tabs of Settings.
  *   - Everything else is a tab of the row it belongs to (`under`), never a row:
- *     the calls to confirm, lost orders, returns and settlements open from
+ *     lost orders, returns and settlements open from
  *     Orders, messages from Customers, reviews from Products. The work waiting
  *     in a tab is counted on its row (`rowBadges`), so it is seen without
  *     opening anything.
@@ -207,7 +214,8 @@ export const NAV_GROUPS: NavGroup[] = [
     labelKey: "sales",
     items: [
       { key: "orders", to: "/orders", icon: IconBag, tone: "orange", badge: "toShip", requires: ["orders.view"] },
-      { key: "confirmationQueue", to: "/confirmation-queue", under: "/orders", icon: IconConfirm, badge: "toConfirm", requires: ["orders.confirm", "orders.manage"] },
+      // Zimos builds the store; most merchants work their calls elsewhere, so the queue does not stand over the orders.
+      { key: "confirmationQueue", to: "/confirmation-queue", under: "/orders", offTabs: true, icon: IconConfirm, badge: "toConfirm", requires: ["orders.confirm", "orders.manage"] },
       { key: "abandonedCarts", to: "/abandoned-carts", under: "/orders", icon: IconCart, requires: ["orders.view"] },
       { key: "returns", to: "/returns", under: "/orders", icon: IconReturns, requires: ["orders.view"] },
       // Chargebacks on online payments only while the feature is switched on (lib/features).
@@ -283,7 +291,7 @@ export function sidebarRow(item: NavItem, canSee: (item: NavItem) => boolean): N
 
 /** The counts drawn on a row: its own, and those of the tabs it holds, the most pressing first. */
 export function rowBadges(row: NavItem, canSee: (item: NavItem) => boolean): NavBadge[] {
-  const waiting = navFamily(row).filter(canSee).flatMap((item) => item.badge ?? []);
+  const waiting = navFamily(row).filter((item) => canSee(item) && (item === row || !item.offTabs)).flatMap((item) => item.badge ?? []);
   return BADGE_ORDER.filter((badge) => waiting.includes(badge));
 }
 

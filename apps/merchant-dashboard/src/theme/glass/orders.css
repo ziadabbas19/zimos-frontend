@@ -65,17 +65,16 @@
     }
   }
 
-  /* The order number under the name: ink at rest, the deeper brand shade when pointed at. */
+  /* The customer's name, which opens the order: ink at rest, the deeper brand shade when pointed at. */
   @media (hover: hover) {
-    .zimos-order-number:hover {
+    .zimos-order-name:hover {
       color: var(--lg-text-primary);
     }
   }
 
   /* ---------------------------------------------------------------- *
    * The small chips beside a customer's name (and under a phone card):
-   * flagged and high risk in the danger tone, moderate risk, poor data
-   * and test in the attention tone, a new customer in the brand's. The
+   * locked in the danger tone, a test order in the attention tone. The
    * word carries the meaning; the tint only helps. With no tone it is
    * the neutral bead of the card's "+n".
    * ---------------------------------------------------------------- */

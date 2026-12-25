@@ -46,7 +46,9 @@ const STRINGS = {
     waybill: "Tracking number (optional)",
     note_cancelled: "Releases the reserved stock. Refunding a paid order is a separate step.",
     note_reopen: "Takes the stock again and, for cash on delivery, puts the order back in the confirmation queue.",
+    note_stock_again: "Takes the order's stock again.",
     note_ready_to_ship: "Marks the order as confirmed with the customer.",
+    note_parcel_back: "The shipment recorded for this order is cancelled, and the order stands as not shipped.",
     note_delivered: "Marks the parcel as delivered to the customer.",
     note_returned: "Marks the parcel as returned. Stock comes back only when you restock the return.",
     cancel: "Cancel",
@@ -76,7 +78,9 @@ const STRINGS = {
     waybill: "رقم التتبع (اختياري)",
     note_cancelled: "يحرر المخزون المحجوز. استرداد قيمة طلب مدفوع خطوة منفصلة.",
     note_reopen: "يحجز المخزون من جديد، وطلب الدفع عند الاستلام يرجع لقائمة التأكيد.",
+    note_stock_again: "يحجز مخزون الطلب من جديد.",
     note_ready_to_ship: "يسجّل أن الطلب تم تأكيده مع العميل.",
+    note_parcel_back: "الشحنة المسجّلة لهذا الطلب تُلغى، ويرجع الطلب كأنه لم يُشحن.",
     note_delivered: "يسجّل أن الطرد تم تسليمه للعميل.",
     note_returned: "يسجّل أن الطرد رجع. المخزون لا يرجع إلا عند إعادة تخزين المرتجع.",
     cancel: "إلغاء",
@@ -87,6 +91,8 @@ const STRINGS = {
 } satisfies Messages;
 
 const SHIPPING_STAGES: OrderStage[] = ["shipped", "out_for_delivery", "delivered"];
+/** The stages an order has with a parcel out or back. */
+const PARCEL_STAGES: OrderStage[] = [...SHIPPING_STAGES, "delivery_failed", "returned"];
 
 interface Props {
   order: Order;
@@ -104,11 +110,12 @@ export function StatusChanger({ order, onChanged }: Props) {
   // Cancelling has its own button on this page, which also refunds and tells the customer.
   const next = ordersNextStages(order).filter((stage) => stage !== "cancelled" || !canCancelOrder(order));
   if (!order.stage || next.length === 0) return null;
+  const reopenOnly = order.stage === "cancelled" && next.length === 1;
 
   return (
     <>
       <Button variant="outline" size="sm" className="min-h-11" onClick={() => setOpen(true)}>
-        {order.stage === "cancelled" ? t.reopen : t.button}
+        {reopenOnly ? t.reopen : t.button}
       </Button>
       {open && (
         <StatusDialog
@@ -237,7 +244,10 @@ function StatusDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const reopening = order.stage === "cancelled";
+  const cancelled = order.stage === "cancelled";
+  // One way back: the dialog is "Reopen the order". An order no shipping company holds may go to any status.
+  const reopening = cancelled && next.length === 1;
+  const takesParcelBack = PARCEL_STAGES.includes(order.stage as OrderStage) && !PARCEL_STAGES.includes(target);
   const hasLiveShipment = (order.shipments ?? []).some((s) => s.status !== "cancelled" && s.status !== "returned");
   const isPickup = order.deliveryMethod === "pickup";
   const needsCourier = SHIPPING_STAGES.includes(target) && !hasLiveShipment && !isPickup;
@@ -245,17 +255,21 @@ function StatusDialog({
   const offersCourierList = activeCouriers.length > 0 && !isPickup && (needsCourier || target === "out_for_delivery");
   const reasonRequired = target === "cancelled";
 
-  const note = reopening
-    ? t.note_reopen
+  const note = cancelled
+    ? reopening || target === "pending_confirmation"
+      ? t.note_reopen
+      : t.note_stock_again
     : target === "cancelled"
       ? t.note_cancelled
-      : target === "ready_to_ship"
-        ? t.note_ready_to_ship
-        : target === "delivered"
-          ? t.note_delivered
-          : target === "returned"
-            ? t.note_returned
-            : null;
+      : takesParcelBack
+        ? t.note_parcel_back
+        : target === "ready_to_ship"
+          ? t.note_ready_to_ship
+          : target === "delivered"
+            ? t.note_delivered
+            : target === "returned"
+              ? t.note_returned
+              : null;
 
   function payload(acknowledgeManualCancel: boolean): OrderStatusChangePayload {
     return {

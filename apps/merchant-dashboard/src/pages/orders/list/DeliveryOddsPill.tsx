@@ -54,7 +54,17 @@ export function DeliveryOddsPill({
   className?: string;
 }) {
   const t = useT(STRINGS);
-  const tip = fmt(odds.isNew ? t.tipNew : t.tip, { pct: odds.pct });
+  // The record behind the percentage, "Received 3 · Returned 1": nothing for a new customer.
+  const record = odds.isNew
+    ? ""
+    : [
+        odds.ok ? fmt(t.ok, { n: odds.ok }) : null,
+        odds.returned ? fmt(t.returned, { n: odds.returned }) : null,
+        odds.cancelled ? fmt(t.cancelled, { n: odds.cancelled }) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+  const tip = [record && `${record}.`, fmt(odds.isNew ? t.tipNew : t.tip, { pct: odds.pct })].filter(Boolean).join(" ");
   const tone = muted ? QUIET : TONE[odds.level];
   const word = odds.isNew ? t.new : t[odds.level];
   if (compact) {
@@ -85,16 +95,4 @@ export function DeliveryOddsPill({
       <span className="sr-only">. {tip}</span>
     </span>
   );
-}
-
-/** "Received 3 · Returned 1" under the customer: the record behind the percentage. Nothing for a new customer. */
-export function DeliveryRecord({ odds, className }: { odds: DeliveryOdds; className?: string }) {
-  const t = useT(STRINGS);
-  if (odds.isNew) return null;
-  const parts = [
-    odds.ok ? fmt(t.ok, { n: odds.ok }) : null,
-    odds.returned ? fmt(t.returned, { n: odds.returned }) : null,
-    odds.cancelled ? fmt(t.cancelled, { n: odds.cancelled }) : null,
-  ].filter(Boolean);
-  return <span className={cn("text-[11px] leading-4 text-ink-soft", className)}>{parts.join(" · ")}</span>;
 }

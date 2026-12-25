@@ -154,6 +154,11 @@ describe("OrdersListPage", () => {
 
     const heads = screen.getAllByRole("columnheader");
     expect(heads.at(-1)).toHaveTextContent("Date");
+    // The order's number stands under the customer's name, which opens the order: it has no column of its own.
+    expect(screen.queryByRole("columnheader", { name: "Order" })).not.toBeInTheDocument();
+    const customer = screen.getByRole("link", { name: "Open order ORD-a1" }).closest("td")!;
+    expect(customer).toHaveTextContent("Customer a1");
+    expect(customer).toHaveTextContent("ORD-a1");
     // Calling the customer is in Quick Look and the row's menu, not on every row.
     expect(screen.queryByRole("link", { name: /WhatsApp/ })).not.toBeInTheDocument();
 
