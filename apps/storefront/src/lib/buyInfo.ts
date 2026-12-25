@@ -87,9 +87,3 @@ export function purchaseLimitMessage(err: unknown, locale?: Locale): string | nu
   const t = getDictionary(shopLocale(locale)).buyInfo;
   return problems.map((p) => limitProblemText(p, t)).join(" · ");
 }
-
-/** The cart's add / change: a limit refusal is re-thrown in the shopper's words (its callers show `err.message`). */
-export function rethrowCartLimit(err: unknown): never {
-  const text = purchaseLimitMessage(err);
-  throw text ? new Error(text) : err;
-}
