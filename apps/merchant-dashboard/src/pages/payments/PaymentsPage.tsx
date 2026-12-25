@@ -281,6 +281,7 @@ export function PaymentsPage() {
   if (APPS_ENABLED) {
     return (
       <div className="max-w-3xl space-y-4">
+        <h1 className="sr-only">{t.title}</h1>
         {pane}
         <AppsLink to={SETUP_AT.payments} label={t.inApps} />
       </div>

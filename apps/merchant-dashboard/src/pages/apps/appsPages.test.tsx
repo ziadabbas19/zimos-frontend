@@ -178,6 +178,22 @@ describe("an app's page", () => {
     await waitFor(() => expect(head).toHaveTextContent("Paused"));
   });
 
+  it("says InstaPay is paused once its number is switched off", async () => {
+    let active = true;
+    const method = () => ({ id: "m1", kind: "instapay", label: "InstaPay", accountNumber: "nile@instapay", paymentLink: null, instructions: null, active, position: 0 });
+    serve([], {
+      "GET /apps/connections": () => ({ ...CONNECTIONS, connections: { "manual:instapay": active ? "connected" : "paused" } }),
+      "GET /manual-payments/methods": () => ({ methods: [method()] }),
+      "PATCH /manual-payments/methods/m1": () => {
+        active = false;
+        return { method: method() };
+      },
+    });
+    open("instapay");
+    await userEvent.click(await screen.findByRole("button", { name: "Disable" }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).parentElement!).toHaveTextContent("Paused"));
+  });
+
   it("does not offer an app the role may not open", async () => {
     signIn("confirmation_agent");
     serve();
