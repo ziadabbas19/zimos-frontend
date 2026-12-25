@@ -7,9 +7,11 @@ import { PlatformIcon } from "@/pages/marketing/PlatformIcon";
 import type { StoreApp } from "./appCatalog";
 
 /**
- * What an app is recognised by, in one square whatever it is: a courier's or
- * gateway's logo, a brand's mark in its own colours, or one of our icons in
- * Zimos's blue, so a feature of ours stands beside the logos. The logo files are drawn for white, in the dark too. Always beside the app's name, so it is decoration.
+ * What an app is recognised by, in one square whatever it is: a courier's
+ * or gateway's logo, a brand's mark in its own colours, or one of our icons.
+ * It is read before the name, so the mark fills the square. The logo files are
+ * drawn for white, in the dark too. Always beside the app's name, so it is
+ * decoration.
  */
 export function AppMark({ app, className }: { app: StoreApp; className?: string }) {
   const { mark } = app;
@@ -19,9 +21,11 @@ export function AppMark({ app, className }: { app: StoreApp; className?: string 
   return (
     <span
       aria-hidden
+      data-slot="app-mark"
       className={cn(
-        "grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border",
-        ours ? "border-transparent bg-primary-soft text-primary" : "border-line bg-paper-raised text-ink-soft",
+        "grid size-[4.25rem] shrink-0 sm:size-[4.5rem] place-items-center overflow-hidden rounded-[1.25rem] border border-line",
+        // Ours stand on the brand's soft tint, so a feature of Zimos is told from an outside service at a glance.
+        ours ? "border-transparent bg-primary-soft text-primary" : "bg-paper-raised text-ink",
         "provider" in mark && "bg-white",
         className
       )}
@@ -29,11 +33,11 @@ export function AppMark({ app, className }: { app: StoreApp; className?: string 
       {"provider" in mark ? (
         <ProviderLogo code={mark.provider} name={app.name.en} size="sm" className="h-full w-full border-0 bg-transparent p-1.5" />
       ) : "platform" in mark ? (
-        <PlatformIcon platform={mark.platform} className="size-5.5" />
+        <PlatformIcon platform={mark.platform} className="size-10" />
       ) : brand ? (
-        <BrandLogo brand={brand} className="size-5.5 text-ink" />
+        <BrandLogo brand={brand} className="size-10 text-ink" />
       ) : (
-        <Glyph className="size-5" strokeWidth={1.75} />
+        <Glyph className="size-9" strokeWidth={1.6} />
       )}
     </span>
   );

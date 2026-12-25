@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Input, cn } from "@store-builder/ui";
 import type {
   ShippingRate,
@@ -38,9 +39,11 @@ import { DeliveryZonesSection } from "./DeliveryZonesSection";
 import { StoreHoursSection } from "./StoreHoursSection";
 import { ShippingProfilesSection } from "./ShippingProfilesSection";
 import { ShippingOptionsSection } from "./ShippingOptionsSection";
-import { shippingTabOf, useShippingSections } from "./ShippingTabs";
+import { SHIPPING_SECTION_STRINGS, shippingTabOf, useShippingSections } from "./ShippingTabs";
 import { WeightTiersSection } from "./WeightTiersSection";
-import { TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
+import { AppsLink } from "@/components/AppsLink";
+import { SETUP_AT } from "@/lib/appPages";
+import { APPS_ENABLED, TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
 import { ManualTrackingCard } from "./ManualTrackingCard";
 import { TABLE_HEAD } from "@/components/tableHead";
 
@@ -413,12 +416,17 @@ function ShippingTaxBody() {
 
   const { sections, searchPlaceholder } = useShippingSections();
   const { current, select } = useSettingsSection(sections);
+  const [params] = useSearchParams();
+  const sectionNames = useT(SHIPPING_SECTION_STRINGS);
   // What the pane holds: the section in the address, or the first.
   const tab = shippingTabOf(current);
   const shown = sections.find((section) => section.id === tab) ?? sections[0];
 
+  // An old link to the shipping companies.
+  if (APPS_ENABLED && params.get("tab") === "carriers") return <Navigate to={SETUP_AT.couriers} replace />;
+
   return (
-    <SettingsLayout title={tr.title} sections={sections} current={current} onSelect={select} searchPlaceholder={searchPlaceholder} searchScope="shipping">
+    <SettingsLayout title={tr.title} sections={sections} current={current} onSelect={select} searchPlaceholder={searchPlaceholder} searchScope="shipping" listFooter={APPS_ENABLED && <AppsLink to={SETUP_AT.couriers} label={sectionNames.carriers} />}>
       <SettingsPane title={shown.label} description={shown.description} icon={shown.icon} tone={shown.tone}>
         <div className="space-y-6">
 
@@ -428,7 +436,8 @@ function ShippingTaxBody() {
 
       {tab === "rates" && (
         <div className="grid gap-6 @4xl:grid-cols-2 @4xl:items-start">
-          <CouriersSection />
+          {/* The store's own couriers are an app while the library is on (lib/features). */}
+          {!APPS_ENABLED && <CouriersSection />}
           <StoreHoursSection />
         </div>
       )}

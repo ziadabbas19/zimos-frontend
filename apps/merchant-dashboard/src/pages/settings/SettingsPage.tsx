@@ -39,7 +39,8 @@ import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { roleName } from "@/lib/roleName";
 import { HelpMark } from "@/components/HelpMark";
 import { FontsSection } from "./FontsSection";
-import { STORE_REPORTS_ENABLED } from "@/lib/features";
+import { AppsLink } from "@/components/AppsLink";
+import { APPS_ENABLED, STORE_REPORTS_ENABLED } from "@/lib/features";
 import { JOINED_SECTIONS, MOVED_SECTIONS, SETTINGS_SECTIONS, SETTINGS_SECTION_STRINGS, isSettingsSectionShown, type SettingsSectionId } from "./settingsSections";
 import { TABLE_HEAD } from "@/components/tableHead";
 import { lazyWindow, useWarmWindow } from "@/lib/lazyWindow";
@@ -64,12 +65,14 @@ const STRINGS = {
     ...SETTINGS_SECTION_STRINGS.en,
     pageTitle: "Settings",
     searchPlaceholder: "Search settings…",
+    inApps: "WhatsApp, emails and connections",
     storeCardRole: "You are signed in to this store",
   },
   ar: {
     ...SETTINGS_SECTION_STRINGS.ar,
     pageTitle: "الإعدادات",
     searchPlaceholder: "ابحث في الإعدادات…",
+    inApps: "واتساب والبريد والربط",
     storeCardRole: "أنت الآن في هذا المتجر",
   },
 } satisfies Messages;
@@ -191,12 +194,13 @@ function useSettingsUrl(): { current: SectionId | null; select: (id: string | nu
 
 export function SettingsPage() {
   const [params] = useSearchParams();
+  const { hash } = useLocation();
   // Fawaterak's return links (?payment=…&workspace=…&result=…) were made
   // for this page; the payment is now shown in Subscription, with the same query.
   if (params.get("payment")) return <Navigate to={`/subscription?${params.toString()}`} replace />;
 
   // A link to a section that is on another page now.
-  const moved = MOVED_SECTIONS[params.get("tab") ?? ""];
+  const moved = MOVED_SECTIONS[params.get("tab") ?? hash.replace("#", "")];
   if (moved) return <Navigate to={moved} replace />;
 
   return (
@@ -211,7 +215,7 @@ function SettingsScreen() {
   const workspaceId = useWorkspaceId();
   const { confirmLeave } = useUnsavedGuard();
   const { current, select } = useSettingsUrl();
-  useWarmWindow(WhatsappSection, AppearanceSection, AccountSettingsSection, DevelopersSection, NotificationPreferencesSection, PushDeviceSection, OrderEmailsSection, WhatsAppMessageSection, AccountSection, SecuritySection, HolidayModeSection, ...(STORE_REPORTS_ENABLED ? [SummaryReportsSection] : []));
+  useWarmWindow(AppearanceSection, AccountSettingsSection, NotificationPreferencesSection, PushDeviceSection, AccountSection, SecuritySection, HolidayModeSection, ...(APPS_ENABLED ? [] : [WhatsappSection, WhatsAppMessageSection, OrderEmailsSection, DevelopersSection]), ...(STORE_REPORTS_ENABLED ? [SummaryReportsSection] : []));
 
   // A section whose switch is off is not listed (and not drawn).
   const hidden = useMemo(() => new Set<SectionId>(SECTIONS.filter((section) => !isSettingsSectionShown(section)).map((section) => section.id)), []);
@@ -244,6 +248,7 @@ function SettingsScreen() {
       canLeave={confirmLeave}
       searchPlaceholder={t.searchPlaceholder}
       searchScope="settings"
+      listFooter={APPS_ENABLED && <AppsLink to="/apps" label={t.inApps} />}
       listHeader={
         <>
           {/* From lg the side menu names the store, right beside this list; shipping is a tab over the page. */}

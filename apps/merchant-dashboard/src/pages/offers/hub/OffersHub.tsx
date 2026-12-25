@@ -4,7 +4,7 @@ import { IconDiscounts, IconGiftCards, IconOffers, type IconComponent } from "@/
 import { PageHeader } from "@/components/PageHeader";
 import { ViewLink } from "@/components/ViewLink";
 import { useT, type Messages } from "@/i18n/LocaleContext";
-import { GIFT_CARDS_ENABLED } from "@/lib/features";
+import { APPS_ENABLED, GIFT_CARDS_ENABLED } from "@/lib/features";
 
 const STRINGS = {
   en: {
@@ -53,13 +53,16 @@ interface OffersHubProps {
  * hugs its labels from sm up. Material — the track, the brand fill of the
  * current tab, its slide between pages — is in glass/offers.css; without the
  * glass layer it is a sunken track with a solid brand pill.
+ *
+ * While the app library is on (lib/features) the offers and the gift cards are
+ * apps, so there is nothing to go between: each page has its own name and no row.
  */
 export function OffersHub({ tab, actions, primaryAction, children }: OffersHubProps) {
   const t = useT(STRINGS);
   return (
     <div className="max-w-6xl">
-      <PageHeader title={t.title} actions={actions} primaryAction={primaryAction} />
-      <nav
+      <PageHeader title={APPS_ENABLED ? t[tab] : t.title} actions={actions} primaryAction={primaryAction} />
+      {!APPS_ENABLED && <nav
         aria-label={t.tabs}
         data-slot="hub-tabs"
         className="zimos-hub-tabs -mt-2 mb-4 grid w-full grid-flow-col auto-cols-fr gap-1 rounded-xl bg-paper-sunken p-1 ring-1 ring-line sm:inline-grid sm:w-auto"
@@ -85,7 +88,7 @@ export function OffersHub({ tab, actions, primaryAction, children }: OffersHubPr
             </ViewLink>
           );
         })}
-      </nav>
+      </nav>}
       {children}
     </div>
   );

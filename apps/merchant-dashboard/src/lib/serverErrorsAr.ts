@@ -1,3 +1,5 @@
+import { APPS_ENABLED } from "@/lib/features";
+
 /**
  * Server refusals a merchant can meet that errorMessages.ts has no sentence of
  * its own for. In English the server's words are shown as they come; here is
@@ -115,7 +117,7 @@ export const SERVER_ERRORS_AR: Readonly<Record<string, string>> = {
   WEBHOOK_ENDPOINT_LIMIT: "للمتجر الواحد {n} روابط ربط بحد أقصى.",
   PUSH_NO_DEVICE: "هذا المتصفح غير مشترك في إشعارات الجهاز.",
   // WhatsApp, marketing and AI
-  WHATSAPP_NOT_CONNECTED: "اربط واتساب أولًا من الإعدادات ← التكاملات.",
+  WHATSAPP_NOT_CONNECTED: APPS_ENABLED ? "اربط واتساب أولًا من التطبيقات." : "اربط واتساب أولًا من الإعدادات ← التكاملات.",
   WHATSAPP_NO_BUSINESS_ACCOUNT: "أضف رقم حساب واتساب للأعمال (WhatsApp Business Account ID) في إعدادات واتساب لمزامنة القوالب.",
   WHATSAPP_WINDOW_CLOSED: "لم يراسلك العميل خلال آخر 24 ساعة. أرسل قالبًا معتمدًا بدلًا من ذلك.",
   WHATSAPP_APP_SECRET_REQUIRED: "المفتاح السري (App Secret) مطلوب: بدونه لا يمكن التحقق من رسائل Meta ولن تصلك أي رسالة.",

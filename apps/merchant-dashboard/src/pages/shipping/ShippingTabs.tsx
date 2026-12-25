@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { IconPercent, IconPlug, IconShipping, IconSliders } from "@/components/icons";
 import type { SettingsSectionDef } from "@/components/settings";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { APPS_ENABLED } from "@/lib/features";
 
 export const SHIPPING_SECTION_STRINGS = {
   en: {
@@ -32,6 +33,9 @@ export const SHIPPING_TABS = ["rates", "options", "carriers", "taxes"] as const;
 export type ShippingTab = (typeof SHIPPING_TABS)[number];
 
 export const SHIPPING_ICONS = { rates: IconShipping, options: IconSliders, carriers: IconPlug, taxes: IconPercent } as const;
+/** The sections on the page: the shipping companies are apps while the library is on (lib/features), and set up there. */
+export const SHOWN_SHIPPING_TABS: readonly ShippingTab[] = SHIPPING_TABS.filter((id) => !(APPS_ENABLED && id === "carriers"));
+
 const TONES = { rates: "blue", options: "purple", carriers: "orange", taxes: "green" } as const;
 
 /** What the search also finds each section by, in both languages: the list's own search and the dashboard's (lib/search/siteIndex.ts). */
@@ -51,7 +55,7 @@ export function useShippingSections(): { sections: SettingsSectionDef[]; searchP
   const t = useT(SHIPPING_SECTION_STRINGS);
   const sections = useMemo<SettingsSectionDef[]>(
     () =>
-      SHIPPING_TABS.map((id) => ({
+      SHOWN_SHIPPING_TABS.map((id) => ({
         id,
         label: t[id],
         description: t[`${id}Hint`],
@@ -66,5 +70,5 @@ export function useShippingSections(): { sections: SettingsSectionDef[]; searchP
 
 /** The section an id names; anything else (or none) reads as the first. */
 export function shippingTabOf(id: string | null): ShippingTab {
-  return (SHIPPING_TABS as readonly string[]).includes(id ?? "") ? (id as ShippingTab) : "rates";
+  return (SHOWN_SHIPPING_TABS as readonly string[]).includes(id ?? "") ? (id as ShippingTab) : "rates";
 }

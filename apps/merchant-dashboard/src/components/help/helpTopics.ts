@@ -8,6 +8,7 @@ import {
   SIZE_CHARTS_ENABLED,
   VISITORS_ENABLED,
 } from "@/lib/features";
+import { guideInApps } from "./appsHelp";
 
 /**
  * What the help assistant (HelpPanel.tsx) knows: the merchant's common
@@ -40,8 +41,8 @@ export interface HelpQuestion {
   steps: Record<Locale, string[]>;
   /** The page the answer is about, opened by "Open the page". */
   to: string;
-  /** Its picture, public/help/<locale>/<shot>.webp. */
-  shot: string;
+  /** Its picture, public/help/<locale>/<shot>.webp. None where the page it shows is gone (appsHelp.ts). */
+  shot?: string;
   /** Other ways a merchant asks it, in both languages: what a typed question is matched against. */
   words: string;
   /** Pages (path starts) on which it is offered first, beside `to`'s own. */
@@ -1168,7 +1169,7 @@ export const ALL_HELP_QUESTIONS: readonly HelpQuestion[] = [
 ];
 
 /** The answers offered: those of pages that are switched on. */
-export const HELP_QUESTIONS: readonly HelpQuestion[] = ALL_HELP_QUESTIONS.filter((q) => q.when !== false);
+export const HELP_QUESTIONS: readonly HelpQuestion[] = ALL_HELP_QUESTIONS.filter((q) => q.when !== false).map(guideInApps);
 
 /**
  * A question folded for matching: lower case, no Arabic marks or tatweel, and

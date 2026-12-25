@@ -1,4 +1,5 @@
 import { inLanguage } from "@/i18n/LocaleContext";
+import { APPS_ENABLED } from "@/lib/features";
 
 /**
  * The refusals of serverErrorsAr.ts in English, the text the dictionaries
@@ -109,7 +110,7 @@ export const SERVER_ERRORS_EN: Readonly<Record<string, string>> = {
   TOO_MANY_VIEWS: "At most {n} views can be saved. Delete one first.",
   WEBHOOK_ENDPOINT_LIMIT: "A store can have at most {n} webhook addresses.",
   PUSH_NO_DEVICE: "This browser isn't subscribed to device notifications.",
-  WHATSAPP_NOT_CONNECTED: "Connect WhatsApp first from Settings → Integrations.",
+  WHATSAPP_NOT_CONNECTED: APPS_ENABLED ? "Connect WhatsApp first from Apps." : "Connect WhatsApp first from Settings → Integrations.",
   WHATSAPP_NO_BUSINESS_ACCOUNT: "Add your WhatsApp Business Account ID in the WhatsApp settings to sync the templates.",
   WHATSAPP_WINDOW_CLOSED: "The customer hasn't written to you in the last 24 hours. Send an approved template instead.",
   WHATSAPP_APP_SECRET_REQUIRED: "The App Secret is required: without it Meta's messages can't be verified, and none will reach you.",

@@ -13,7 +13,8 @@ import {
   type IconComponent,
 } from "@/components/icons";
 import type { Messages } from "@/i18n/LocaleContext";
-import { HOLIDAY_MODE_ENABLED, MCP_ENABLED } from "@/lib/features";
+import { SETUP_AT } from "@/lib/appPages";
+import { APPS_ENABLED, HOLIDAY_MODE_ENABLED, MCP_ENABLED } from "@/lib/features";
 
 /**
  * The sections of Settings (/settings?tab=<id>): what the page lists and what
@@ -94,13 +95,13 @@ export const SETTINGS_SECTIONS = [
   { id: "identity", key: "identity", group: "store", icon: IconStore, tone: "blue", words: ["store identity", "store profile", "name", "logo", "tagline", "colours", "colors", "brand", "fonts", "typeface", "typography", "هوية", "الاسم", "الشعار", "اللوجو", "ألوان", "خط", "خطوط"] },
   { id: "account-settings", key: "account_settings", group: "store", icon: IconClock, tone: "gray", words: ["account settings", "time zone", "timezone", "invoice", "legal", "contact email", "country", "التوقيت", "فاتورة", "الفواتير", "البلد", "العملة", "currency", "exchange rate", "سعر الصرف"] },
   { id: "holiday", key: "holiday", group: "orders", icon: IconHoliday, tone: "orange", words: ["holiday", "vacation", "pause", "away", "إجازة", "أجازة", "إيقاف"], when: () => HOLIDAY_MODE_ENABLED },
-  { id: "whatsapp", key: "whatsapp", group: "messages", icon: IconWhatsApp, tone: "green", words: ["whatsapp", "cloud api", "meta", "connect", "message", "template", "confirmation", "واتساب", "ربط", "ميتا", "رسالة", "تأكيد", "قالب"] },
-  { id: "order-emails", key: "order_emails", group: "messages", icon: IconEmail, tone: "blue", words: ["emails", "sender", "reply-to", "إيميل", "إيميلات", "بريد", "المرسل"] },
+  { id: "whatsapp", key: "whatsapp", group: "messages", icon: IconWhatsApp, tone: "green", words: ["whatsapp", "cloud api", "meta", "connect", "message", "template", "confirmation", "واتساب", "ربط", "ميتا", "رسالة", "تأكيد", "قالب"], when: () => !APPS_ENABLED },
+  { id: "order-emails", key: "order_emails", group: "messages", icon: IconEmail, tone: "blue", words: ["emails", "sender", "reply-to", "إيميل", "إيميلات", "بريد", "المرسل"], when: () => !APPS_ENABLED },
   { id: "members", key: "members", group: "team", icon: IconTeam, tone: "blue", words: ["team", "members", "invite", "roles", "الفريق", "أعضاء", "دعوة", "دور", "صلاحيات"] },
   { id: "profile", key: "profile", group: "account", icon: IconAccount, tone: "blue", words: ["profile", "account", "name", "username", "email", "phone", "اسمي", "اسم المستخدم", "البريد", "الهاتف", "حسابي", "security", "two-step", "2fa", "password", "sign out", "devices", "الأمان", "خطوتين", "كلمة المرور", "الأجهزة", "الجلسات"] },
   { id: "appearance", key: "appearance", group: "account", icon: IconTheme, tone: "purple", words: ["language", "theme", "dark", "light", "black", "oled", "tone", "glass", "glow", "appearance", "look", "اللغة", "عربي", "إنجليزي", "داكن", "غامق", "فاتح", "أسود", "درجة", "زجاج", "توهج", "المظهر", "الشكل"] },
   { id: "notifications", key: "notifications", group: "account", icon: IconBell, tone: "red", words: ["notifications", "sound", "summary reports", "email", "إشعارات", "تنبيهات", "صوت", "تقارير"] },
-  { id: "developers", key: "developers", group: "developers", icon: IconKey, tone: "gray", words: ["api", "api keys", "webhooks", "developers", "مفاتيح", "ويب هوك", "المطورين", ...(MCP_ENABLED ? ["claude", "chatgpt", "mcp", "ai assistant", "connector", "كلود", "شات جي بي تي", "مساعد ذكاء اصطناعي", "ربط مساعد"] : [])] },
+  { id: "developers", key: "developers", group: "developers", icon: IconKey, tone: "gray", words: ["api", "api keys", "webhooks", "developers", "مفاتيح", "ويب هوك", "المطورين", ...(MCP_ENABLED ? ["claude", "chatgpt", "mcp", "ai assistant", "connector", "كلود", "شات جي بي تي", "مساعد ذكاء اصطناعي", "ربط مساعد"] : [])], when: () => !APPS_ENABLED },
 ] as const satisfies ReadonlyArray<{
   id: string;
   key: string;
@@ -132,4 +133,8 @@ export const MOVED_SECTIONS: Readonly<Record<string, string>> = {
   catalog: "/store-settings/product-listing",
   "order-bump": "/store-settings/checkout-form",
   billing: "/subscription",
+  // Apps while the library is on, set up there alone.
+  ...(APPS_ENABLED
+    ? { whatsapp: SETUP_AT.whatsapp, "whatsapp-message": SETUP_AT.whatsapp, "order-emails": "/apps/order-emails", developers: "/apps?type=connect" }
+    : {}),
 };

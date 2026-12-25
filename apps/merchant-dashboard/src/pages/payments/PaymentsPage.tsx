@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { IconArrowDown, IconArrowUp, IconExternal } from "@/components/icons";
 import { Alert, Button, Input, Label, cn } from "@store-builder/ui";
 import {
@@ -24,8 +25,11 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CopyButton } from "@/components/CopyButton";
 import { ProviderLogo } from "@/components/ProviderLogo";
 import { useToast } from "@/components/Toast";
+import { AppsLink } from "@/components/AppsLink";
+import { SETUP_AT } from "@/lib/appPages";
+import { APPS_ENABLED } from "@/lib/features";
 import { ManualMethodsSection } from "./ManualMethodsSection";
-import { PAYMENT_ROLES, PAYMENT_SECTIONS, PAYMENT_SECTION_STRINGS } from "./paymentSections";
+import { PAYMENT_ROLES, PAYMENT_SECTION_STRINGS, SHOWN_PAYMENT_SECTIONS } from "./paymentSections";
 
 const STRINGS = {
   en: {
@@ -38,6 +42,7 @@ const STRINGS = {
     notAvailable: "Online payments aren't switched on for this server yet. Your store keeps taking cash on delivery.",
     offlineNotice:
       "Online checkout isn't live on the platform yet: shoppers see cash on delivery only. You can connect and test your gateway now.",
+    inApps: "Gateways and wallets",
     search: "Search the payment settings…",
     notConnected: "Not connected",
     connected: "Connected",
@@ -109,6 +114,7 @@ const STRINGS = {
     notAvailable: "الدفع الإلكتروني غير مفعّل على هذا الخادم بعد. متجرك مستمر في الدفع عند الاستلام.",
     offlineNotice:
       "الدفع الإلكتروني لم يُفعَّل على المنصة بعد: يرى العملاء الدفع عند الاستلام فقط. يمكنك ربط البوابة وتجربتها من الآن.",
+    inApps: "بوابات الدفع والمحافظ",
     search: "ابحث في إعدادات الدفع…",
     notConnected: "غير مربوطة",
     connected: "مربوطة",
@@ -198,7 +204,7 @@ export function PaymentsPage() {
 
   const sections = useMemo<SettingsSectionDef[]>(
     () =>
-      PAYMENT_SECTIONS.map((section) => ({
+      SHOWN_PAYMENT_SECTIONS.map((section) => ({
         id: section.id,
         label: t[section.label],
         description: t[section.hint],
@@ -209,6 +215,7 @@ export function PaymentsPage() {
     [t]
   );
   const { current, select } = useSettingsSection(sections);
+  const [params] = useSearchParams();
   // What the pane holds: the section in the address, or the first.
   const shown = sections.find((section) => section.id === current) ?? sections[0];
 
@@ -222,8 +229,11 @@ export function PaymentsPage() {
     );
   }
 
-  return (
-    <SettingsLayout title={t.title} sections={sections} current={current} onSelect={select} searchPlaceholder={t.search} searchScope="payments">
+  // An old link to InstaPay and the wallets, or to the gateways.
+  const asked = params.get("tab");
+  if (APPS_ENABLED && (asked === "manual" || asked === "gateways")) return <Navigate to={SETUP_AT.payments} replace />;
+
+  const pane = (
       <SettingsPane title={shown.label} description={shown.description} icon={shown.icon} tone={shown.tone}>
         {/* The store's own InstaPay / wallet numbers: no gateway, and not behind the online-payments switch. */}
         {shown.id === "manual" && <ManualMethodsSection workspaceId={workspaceId} />}
@@ -266,6 +276,19 @@ export function PaymentsPage() {
           </DataState>
         )}
       </SettingsPane>
+  );
+  // With the gateways in the app library one section is left: a page of its own, with no list beside it.
+  if (APPS_ENABLED) {
+    return (
+      <div className="max-w-3xl space-y-4">
+        {pane}
+        <AppsLink to={SETUP_AT.payments} label={t.inApps} />
+      </div>
+    );
+  }
+  return (
+    <SettingsLayout title={t.title} sections={sections} current={current} onSelect={select} searchPlaceholder={t.search} searchScope="payments">
+      {pane}
     </SettingsLayout>
   );
 }

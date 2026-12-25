@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { FEATURE_APP_PAGES } from "@/lib/installedApps";
+import { FEATURE_APP_PAGES } from "@/lib/appPages";
 import { APP_CATEGORIES, appsOf } from "./appCatalog";
 import { webhookApp } from "./webhookApps";
 

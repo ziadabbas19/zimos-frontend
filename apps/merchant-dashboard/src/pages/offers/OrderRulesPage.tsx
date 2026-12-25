@@ -8,6 +8,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { APPS_ENABLED } from "@/lib/features";
 import { DataState } from "@/components/DataState";
 import { MoneyInput } from "@/components/MoneyInput";
 import { SaveBar } from "@/components/SaveBar";
@@ -101,7 +102,7 @@ export function OrderRulesPage() {
   const live = typed !== null && Number.isFinite(typed) && typed > 0 ? typed : null;
 
   return (
-    <OfferPage title={t.title} description={t.description} width="form">
+    <OfferPage title={t.title} description={t.description} width="form" back={APPS_ENABLED ? null : undefined}>
       <DataState loading={rules.loading} error={rules.error} onRetry={() => rules.refresh()}>
         <div className="space-y-4">
           <SettingsGroup title={t.minimumGroup}>

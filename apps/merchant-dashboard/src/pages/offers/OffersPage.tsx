@@ -12,18 +12,14 @@ import {
   IconSparkle,
   IconTrophy,
 } from "@/components/icons";
-import { offersSummaryGet } from "@store-builder/api-client";
-import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { useCachedAsync } from "@/lib/useCachedAsync";
-import { formatMoney } from "@/lib/format";
-import { pluralOf } from "@/lib/plural";
 import { CART_REWARDS_ENABLED, PRODUCT_COMBOS_ENABLED } from "@/lib/features";
 import { useInstalledApps } from "@/lib/installedApps";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
-import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { useT, type Messages } from "@/i18n/LocaleContext";
 import { OffersHub } from "./hub/OffersHub";
 import { OfferTools, type OfferToolGroup } from "./hub/OfferTools";
+import { useOfferNumbers } from "./hub/useOfferNumbers";
 
 // Other screens keep importing the card from here.
 export { OfferToolCard, type OfferTool } from "./hub/OfferToolCard";
@@ -65,13 +61,6 @@ const STRINGS = {
     referralsHint: "A link per marketer, and the orders each one brought.",
     feed: "Product feed",
     feedHint: "A catalog link for Meta, Google, TikTok and Snapchat.",
-    period: "Numbers are for the last {days} days.",
-    statBundles: "Orders: {orders} · customers saved {amount}",
-    statBumps: "{count} sold · {amount}",
-    statUpsells: "{count} accepted · {amount}",
-    statSubscribers: "{count} new subscribers",
-    running_one: "1 running",
-    running_other: "{n} running",
   },
   ar: {
     groupValue: "زيادة قيمة الطلب",
@@ -101,15 +90,6 @@ const STRINGS = {
     referralsHint: "رابط لكل مسوّق، والطلبات التي جاءت منه.",
     feed: "ملف المنتجات",
     feedHint: "رابط كتالوج لـ Meta وGoogle وTikTok وSnapchat.",
-    period: "الأرقام لآخر {days} يوم.",
-    statBundles: "{orders} طلب · وفّر العملاء {amount}",
-    statBumps: "{count} مباعة · {amount}",
-    statUpsells: "{count} مقبولة · {amount}",
-    statSubscribers: "{count} مشترك جديد",
-    running_one: "واحد مفعّل",
-    running_two: "اثنان مفعّلان",
-    running_few: "{n} مفعّلة",
-    running_other: "{n} مفعّلًا",
   },
 } satisfies Messages;
 
@@ -119,11 +99,7 @@ export function OffersPage() {
   const plan = usePlanFeatures();
   const apps = useInstalledApps();
   // Each tool's numbers; the cards work without them while they load or if they fail.
-  // Kept for the session, so coming back to the hub shows them at once.
-  const s = useCachedAsync(`offers-summary:${workspaceId}`, () => offersSummaryGet(apiClient, workspaceId, 30), [workspaceId]).data;
-
-  // «٣ شغّالين»: only when the summary knows, and only above zero.
-  const running = (count: number | undefined) => (count !== undefined && count > 0 ? pluralOf(t, "running", count) : undefined);
+  const numbers = useOfferNumbers(workspaceId);
 
   const all: OfferToolGroup[] = [
     {
@@ -136,8 +112,8 @@ export function OffersPage() {
           icon: <IconLayers />,
           title: t.bundles,
           hint: t.bundlesHint,
-          state: running(s?.bundles.active),
-          stat: s && s.bundles.orders > 0 ? fmt(t.statBundles, { orders: s.bundles.orders, amount: formatMoney(s.bundles.savedAmount) }) : undefined,
+          state: numbers.running["/offers/bundles"],
+          stat: numbers.stats["/offers/bundles"],
         },
         // Product combos (lib/features): no card while the switch is off, nor while the plan lacks them.
         ...(PRODUCT_COMBOS_ENABLED && !plan.gated("combos") ? [{ to: "/offers/combos", icon: <IconPackage />, title: t.combos, hint: t.combosHint }] : []),
@@ -148,18 +124,18 @@ export function OffersPage() {
           icon: <IconChecklist />,
           title: t.bumps,
           hint: t.bumpsHint,
-          state: running(s?.bumps.active),
-          stat: s && s.bumps.sold > 0 ? fmt(t.statBumps, { count: s.bumps.sold, amount: formatMoney(s.bumps.revenue) }) : undefined,
+          state: numbers.running["/offers/order-bumps"],
+          stat: numbers.stats["/offers/order-bumps"],
         },
         {
           to: "/offers/upsells",
           icon: <IconSparkle />,
           title: t.upsells,
           hint: t.upsellsHint,
-          state: running(s?.upsells.active),
-          stat: s && s.upsells.accepted > 0 ? fmt(t.statUpsells, { count: s.upsells.accepted, amount: formatMoney(s.upsells.revenue) }) : undefined,
+          state: numbers.running["/offers/upsells"],
+          stat: numbers.stats["/offers/upsells"],
         },
-        { to: "/offers/cross-sell", icon: <IconShuffle />, title: t.crossSell, hint: t.crossSellHint, state: running(s?.crossSell.active) },
+        { to: "/offers/cross-sell", icon: <IconShuffle />, title: t.crossSell, hint: t.crossSellHint, state: numbers.running["/offers/cross-sell"] },
         { to: "/offers/order-rules", icon: <IconCourier />, title: t.rules, hint: t.rulesHint },
       ],
     },
@@ -182,7 +158,7 @@ export function OffersPage() {
           icon: <IconEmail />,
           title: t.newsletter,
           hint: t.newsletterHint,
-          stat: s && s.newsletter.subscribers > 0 ? fmt(t.statSubscribers, { count: s.newsletter.subscribers }) : undefined,
+          stat: numbers.stats["/offers/newsletter"],
         },
         { to: "/offers/referrals", icon: <IconLink />, title: t.referrals, hint: t.referralsHint },
         { to: "/offers/feed", icon: <IconRss />, title: t.feed, hint: t.feedHint },
@@ -198,7 +174,7 @@ export function OffersPage() {
 
   return (
     <OffersHub tab="offers">
-      <OfferTools groups={groups} note={s && hasStats ? fmt(t.period, { days: s.days }) : undefined} />
+      <OfferTools groups={groups} note={hasStats ? numbers.note : undefined} />
     </OffersHub>
   );
 }

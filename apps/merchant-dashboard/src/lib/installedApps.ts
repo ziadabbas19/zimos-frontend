@@ -2,51 +2,9 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { appsInstalled, type InstalledApps } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { apiClient } from "@/lib/apiClient";
+import { FEATURE_APP_PAGES, type FeatureAppId } from "@/lib/appPages";
 import { APPS_ENABLED } from "@/lib/features";
 import { onSessionEnd } from "@/lib/requestCache";
-
-/**
- * The features of Zimos a store can add and remove (pages/apps), each with the
- * pages it owns. A removed feature's pages leave the menus and the tabs; they
- * still open from the search and from a link, and nothing in them is deleted.
- * The ids are the server's (backend modules/apps FEATURE_APPS).
- */
-export const FEATURE_APP_PAGES = {
-  pos: ["/pos"],
-  digital: ["/digital"],
-  courses: ["/courses"],
-  "shoppable-images": ["/shoppable-images"],
-  blog: ["/blog"],
-  reviews: ["/reviews"],
-  questions: ["/questions"],
-  "size-charts": ["/size-charts"],
-  "stock-locations": ["/stock-locations", "/stock-transfers"],
-  bundles: ["/offers/bundles"],
-  combos: ["/offers/combos"],
-  "cart-rewards": ["/offers/cart-rewards"],
-  "order-bumps": ["/offers/order-bumps"],
-  upsells: ["/offers/upsells"],
-  "cross-sell": ["/offers/cross-sell"],
-  "exit-popup": ["/offers/exit-popup"],
-  "social-proof": ["/offers/social-proof"],
-  newsletter: ["/offers/newsletter"],
-  "referral-links": ["/offers/referrals"],
-  "product-feed": ["/offers/feed"],
-  "gift-cards": ["/gift-cards"],
-  // Whichever of the four programmes the menu's entry opens on (lib/navigation REWARDS_PAGES).
-  loyalty: ["/loyalty", "/loyalty/vip", "/loyalty/referrals", "/store-credit"],
-  returns: ["/returns"],
-  disputes: ["/disputes"],
-  settlements: ["/settlements"],
-  automations: ["/automations"],
-  "email-campaigns": ["/marketing/email-campaigns"],
-  "ai-studio": ["/ai"],
-  visitors: ["/analytics/visitors"],
-  profit: ["/profit"],
-  "ad-spend": ["/ads"],
-} as const satisfies Record<string, readonly string[]>;
-
-export type FeatureAppId = keyof typeof FEATURE_APP_PAGES;
 
 /**
  * What each store removed, kept for the session: the bootstrap hands it over

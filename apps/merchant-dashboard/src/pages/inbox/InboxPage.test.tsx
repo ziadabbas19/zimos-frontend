@@ -45,7 +45,7 @@ describe("InboxPage", () => {
 
     expect(await screen.findByText("WhatsApp isn't connected yet")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Connect WhatsApp" }));
-    expect(currentPath()).toBe("/settings");
+    expect(currentPath()).toBe("/settings?tab=whatsapp");
     // Nothing is fetched until the integration exists.
     expect(api.request).not.toHaveBeenCalled();
     expect(api.listWhatsappMessages).not.toHaveBeenCalled();

@@ -13,6 +13,7 @@ import { providerName } from "@/lib/providers";
 import { serverErrorAr } from "@/lib/serverErrorsAr";
 import { serverErrorInLanguage } from "@/lib/serverErrorsEn";
 import { formatDate } from "@/lib/format";
+import { APPS_ENABLED } from "@/lib/features";
 
 /**
  * Translated copy for the backend's stable error codes.
@@ -87,7 +88,7 @@ const STRINGS = {
     CARRIER_PERMISSION_DENIED:
       "The courier accepted the login, but it hasn't enabled API access for this account. Your details are correct: ask the courier to enable API access for your account, then try again.",
     CARRIER_SANDBOX_NOT_ALLOWED:
-      "This courier connection uses the courier's sandbox, which only creates test shipments, so nothing was booked. A production account is required: connect one under Shipping.",
+      APPS_ENABLED ? "This courier connection uses the courier's sandbox, which only creates test shipments, so nothing was booked. A production account is required: connect one in Apps." : "This courier connection uses the courier's sandbox, which only creates test shipments, so nothing was booked. A production account is required: connect one under Shipping.",
     CARRIER_ADDRESS_UNMATCHED: "The order's address couldn't be matched to the courier's list. Choose the delivery area.",
     CARRIER_ADDRESS_NAMES_REQUIRED:
       "The courier doesn't share its address list with this account. Type the governorate, city and area as the courier spells them.",
@@ -154,16 +155,16 @@ const STRINGS = {
     PLAN_SWITCH_WAITING: "A plan change is waiting. Cancel it, or choose the billing cycle with the plan, before changing the billing cycle.",
     featureRequired: "Your plan doesn't include {feature}. Upgrade your plan from My Plan to use it.",
     cancelFailedPermission:
-      "The courier refused to cancel the delivery: the connected API key doesn't have Full Access. The order was not cancelled. Reconnect the courier with a Full Access key under Shipping, or cancel the delivery in the courier's dashboard first.",
+      APPS_ENABLED ? "The courier refused to cancel the delivery: the connected API key doesn't have Full Access. The order was not cancelled. Reconnect the courier with a Full Access key in Apps, or cancel the delivery in the courier's dashboard first." : "The courier refused to cancel the delivery: the connected API key doesn't have Full Access. The order was not cancelled. Reconnect the courier with a Full Access key under Shipping, or cancel the delivery in the courier's dashboard first.",
     cancelFailedAuth:
-      "The courier rejected the saved API key, so the delivery wasn't cancelled and the order is unchanged. Reconnect the courier under Shipping.",
+      APPS_ENABLED ? "The courier rejected the saved API key, so the delivery wasn't cancelled and the order is unchanged. Reconnect the courier in Apps." : "The courier rejected the saved API key, so the delivery wasn't cancelled and the order is unchanged. Reconnect the courier under Shipping.",
     courierReply: "Courier's reply: {message}",
     carrierPermissionNamed:
       "{name} accepted the login, but it hasn't enabled API access for this account. Your details are correct: ask {name} to enable API access for your account, then try again.",
     carrierPermissionBosta:
       "Bosta refused this action for the connected API key. Check the key's access level in Bosta's dashboard, or reconnect with a Full Access key.",
     carrierSandboxNamed:
-      "This {name} connection uses the {name} sandbox, which only creates test shipments, so nothing was booked. A production {name} account is required: connect one under Shipping.",
+      APPS_ENABLED ? "This {name} connection uses the {name} sandbox, which only creates test shipments, so nothing was booked. A production {name} account is required: connect one in Apps." : "This {name} connection uses the {name} sandbox, which only creates test shipments, so nothing was booked. A production {name} account is required: connect one under Shipping.",
     cancelFailedApiAccess:
       "{name} refused to cancel the delivery: it hasn't enabled API access for this account. The order was not cancelled. Ask {name} to enable API access, or cancel the delivery in {name}'s dashboard first.",
   },
@@ -224,7 +225,7 @@ const STRINGS = {
     CARRIER_PERMISSION_DENIED:
       "قبلت شركة الشحن تسجيل الدخول، لكنها لم تفعّل الربط عبر API لهذا الحساب. بياناتك صحيحة: اطلب من شركة الشحن تفعيل الربط عبر API لحسابك، ثم حاول مرة أخرى.",
     CARRIER_SANDBOX_NOT_ALLOWED:
-      "ربط شركة الشحن هذا يستخدم بيئة التجربة (Sandbox) الخاصة بها، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production): اربطه من صفحة الشحن.",
+      APPS_ENABLED ? "ربط شركة الشحن هذا يستخدم بيئة التجربة (Sandbox) الخاصة بها، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production): اربطه من التطبيقات." : "ربط شركة الشحن هذا يستخدم بيئة التجربة (Sandbox) الخاصة بها، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production): اربطه من صفحة الشحن.",
     CARRIER_ADDRESS_UNMATCHED: "تعذّرت مطابقة عنوان الطلب مع قائمة شركة الشحن. اختر منطقة التوصيل.",
     CARRIER_ADDRESS_NAMES_REQUIRED:
       "شركة الشحن لا تتيح قائمة عناوينها لهذا الحساب. اكتب المحافظة والمدينة والمنطقة كما تكتبها شركة الشحن.",
@@ -290,16 +291,16 @@ const STRINGS = {
     PLAN_SWITCH_WAITING: "هناك تغيير خطة منتظر. ألغِه، أو اختر دورة الدفع مع الخطة، قبل تغيير دورة الدفع.",
     featureRequired: "خطتك الحالية لا تشمل «{feature}». رقِّ خطتك من قسم خطتي لاستخدامها.",
     cancelFailedPermission:
-      "رفضت شركة الشحن إلغاء الشحنة لأن مفتاح API المربوط ليس بصلاحية Full Access. لم يتم إلغاء الطلب. أعد ربط الشركة بمفتاح Full Access من صفحة الشحن، أو ألغِ الشحنة من لوحة تحكم الشركة أولًا.",
+      APPS_ENABLED ? "رفضت شركة الشحن إلغاء الشحنة لأن مفتاح API المربوط ليس بصلاحية Full Access. لم يتم إلغاء الطلب. أعد ربط الشركة بمفتاح Full Access من التطبيقات، أو ألغِ الشحنة من لوحة تحكم الشركة أولًا." : "رفضت شركة الشحن إلغاء الشحنة لأن مفتاح API المربوط ليس بصلاحية Full Access. لم يتم إلغاء الطلب. أعد ربط الشركة بمفتاح Full Access من صفحة الشحن، أو ألغِ الشحنة من لوحة تحكم الشركة أولًا.",
     cancelFailedAuth:
-      "رفضت شركة الشحن مفتاح API المحفوظ، لذلك لم تُلغَ الشحنة ولم يتغير الطلب. أعد ربط الشركة من صفحة الشحن.",
+      APPS_ENABLED ? "رفضت شركة الشحن مفتاح API المحفوظ، لذلك لم تُلغَ الشحنة ولم يتغير الطلب. أعد ربط الشركة من التطبيقات." : "رفضت شركة الشحن مفتاح API المحفوظ، لذلك لم تُلغَ الشحنة ولم يتغير الطلب. أعد ربط الشركة من صفحة الشحن.",
     courierReply: "رد شركة الشحن: {message}",
     carrierPermissionNamed:
       "قبلت {name} تسجيل الدخول، لكنها لم تفعّل الربط عبر API لهذا الحساب. بياناتك صحيحة: اطلب من {name} تفعيل الربط عبر API لحسابك، ثم حاول مرة أخرى.",
     carrierPermissionBosta:
       "رفضت بوسطة هذا الإجراء بمفتاح API المربوط. راجع صلاحية المفتاح في لوحة تحكم بوسطة، أو أعد الربط بمفتاح صلاحياته Full Access.",
     carrierSandboxNamed:
-      "ربط {name} هذا يستخدم بيئة التجربة (Sandbox) الخاصة بـ {name}، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production) لدى {name}: اربطه من صفحة الشحن.",
+      APPS_ENABLED ? "ربط {name} هذا يستخدم بيئة التجربة (Sandbox) الخاصة بـ {name}، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production) لدى {name}: اربطه من التطبيقات." : "ربط {name} هذا يستخدم بيئة التجربة (Sandbox) الخاصة بـ {name}، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production) لدى {name}: اربطه من صفحة الشحن.",
     cancelFailedApiAccess:
       "رفضت {name} إلغاء الشحنة لأنها لم تفعّل الربط عبر API لهذا الحساب. لم يتم إلغاء الطلب. اطلب من {name} تفعيل الربط عبر API، أو ألغِ الشحنة من لوحة تحكم {name} أولًا.",
   },
