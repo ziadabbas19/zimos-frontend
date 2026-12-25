@@ -3,7 +3,7 @@ import {
   resolveCheckoutSettings,
   type StorefrontProductDetail,
 } from "@store-builder/api-client";
-import { ProductLanding } from "@/components/product/ProductLanding";
+import { GallerySlideshow, ProductLanding } from "./lazy";
 import { StoreLink } from "@/components/StoreRoute";
 import { orderBumpOf } from "@/lib/commerce";
 import { formatPrice, numberLocaleFor, type Dictionary, type Locale } from "@/lib/i18n";
@@ -11,7 +11,6 @@ import { compareAtOf, priceOf } from "@/lib/product";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { getStoreMeta } from "@/lib/storeMeta";
 import { CheckoutSummaryBlock, FunnelActionButton, OrderSummaryBlock, TabsBlock } from "./builderClient";
-import { GallerySlideshow } from "./GallerySlideshow";
 import type { PageRendererFunnel } from "./PageRenderer";
 import { FunnelCodForm } from "../funnel/FunnelCodForm";
 import { PickedPrice } from "./builderMoreClient";

@@ -22,3 +22,9 @@ export const HtmlBlockFrame = dynamic(() => import("./HtmlBlockFrame").then((m) 
 export const XsJourney = dynamic(() => import("./xs/XsJourney").then((m) => m.XsJourney));
 export const VideoSection = dynamic(() => import("./VideoSection").then((m) => m.VideoSection));
 export const XsReels = dynamic(() => import("./xs/XsReels").then((m) => m.XsReels));
+// The order form, a product's reviews and the builder's own galleries and form: only a page that has the block loads it.
+export const ProductLanding = dynamic(() => import("@/components/product/ProductLanding").then((m) => m.ProductLanding));
+export const ProductReviews = dynamic(() => import("@/components/product/ProductReviews").then((m) => m.ProductReviews));
+export const StoryGalleryElement = dynamic(() => import("./StoryGallery").then((m) => m.StoryGalleryElement));
+export const GallerySlideshow = dynamic(() => import("./GallerySlideshow").then((m) => m.GallerySlideshow));
+export const PageForm = dynamic(() => import("./PageForm").then((m) => m.PageForm));
