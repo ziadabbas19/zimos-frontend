@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "空欄にすると最初のピクセルのトークンを使います。",
   "Add another pixel": "ピクセルをもう1つ追加",
   "Remove pixel {n}": "ピクセル {n} を外す",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "リストがある場合は、ID欄に貼り付けると1行が1つのピクセルになります。"
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "リストがある場合は、ID欄に貼り付けると1行が1つのピクセルになります。",
+  "This return has already been answered. Reload the page to see it.": "この返品にはすでに回答済みです。ページを再読み込みして確認してください。",
+  "This person is no longer on your team. Choose someone else.": "この人はもうチームのメンバーではありません。別の人を選んでください。",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "このメンバーの役割では注文を確認できません。役割を変更するか、別の人を選んでください。",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "現在のアカウントでの支払いを待っている注文が{n}件あるため、まだ別のアカウントに変更できません。支払われるか期限が切れるのを待ってから、キーを変更してください。",
+  "This payment can't be collected: it is no longer on hold.": "この支払いは回収できません。すでに保留されていません。",
+  "This request is still being processed. Wait a moment, then reload the page.": "このリクエストはまだ処理中です。少し待ってからページを再読み込みしてください。",
+  "This lost order has no phone number.": "この逃した注文には電話番号がありません。",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "送信されませんでした：このお客様はマーケティングメッセージを停止しているか、ブロックされています。",
+  "Add products to the transfer before you send it.": "移動を送る前に商品を追加してください。",
+  "A product in this transfer was deleted. Remove its line first.": "この移動の商品が削除されました。先にその行を削除してください。",
+  "This link couldn't be opened. Open the video and copy its full address.": "このリンクを開けませんでした。動画を開いて、完全なアドレスをコピーしてください。"
 }

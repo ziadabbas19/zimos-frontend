@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "Laissez vide pour utiliser le jeton du premier pixel.",
   "Add another pixel": "Ajouter un autre pixel",
   "Remove pixel {n}": "Retirer le pixel {n}",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Vous avez une liste ? Collez-la dans le champ de l'identifiant : chaque ligne devient un pixel."
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Vous avez une liste ? Collez-la dans le champ de l'identifiant : chaque ligne devient un pixel.",
+  "This return has already been answered. Reload the page to see it.": "Ce retour a déjà reçu une réponse. Rechargez la page pour le voir.",
+  "This person is no longer on your team. Choose someone else.": "Cette personne ne fait plus partie de votre équipe. Choisissez quelqu'un d'autre.",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "Le rôle de ce membre ne permet pas de confirmer les commandes. Changez son rôle ou choisissez quelqu'un d'autre.",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "{n} commandes attendent encore un paiement sur votre compte actuel : un autre compte ne peut pas encore le remplacer. Attendez qu'elles soient payées ou expirent, puis changez les clés.",
+  "This payment can't be collected: it is no longer on hold.": "Ce paiement ne peut pas être encaissé : il n'est plus bloqué.",
+  "This request is still being processed. Wait a moment, then reload the page.": "Cette demande est encore en cours de traitement. Patientez un instant, puis rechargez la page.",
+  "This lost order has no phone number.": "Cette commande perdue n'a pas de numéro de téléphone.",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "Non envoyé : ce client a arrêté les messages marketing ou il est bloqué.",
+  "Add products to the transfer before you send it.": "Ajoutez des produits au transfert avant de l'envoyer.",
+  "A product in this transfer was deleted. Remove its line first.": "Un produit de ce transfert a été supprimé. Retirez d'abord sa ligne.",
+  "This link couldn't be opened. Open the video and copy its full address.": "Ce lien n'a pas pu être ouvert. Ouvrez la vidéo et copiez son adresse complète."
 }

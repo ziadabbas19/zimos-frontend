@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "Để trống để dùng mã của pixel đầu tiên.",
   "Add another pixel": "Thêm pixel khác",
   "Remove pixel {n}": "Xóa pixel {n}",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Có danh sách? Dán vào ô ID, mỗi dòng sẽ thành một pixel."
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Có danh sách? Dán vào ô ID, mỗi dòng sẽ thành một pixel.",
+  "This return has already been answered. Reload the page to see it.": "Yêu cầu trả hàng này đã được trả lời. Tải lại trang để xem.",
+  "This person is no longer on your team. Choose someone else.": "Người này không còn trong nhóm của bạn. Hãy chọn người khác.",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "Vai trò của thành viên này không thể xác nhận đơn hàng. Đổi vai trò hoặc chọn người khác.",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "Còn {n} đơn hàng đang chờ thanh toán qua tài khoản hiện tại, nên chưa thể thay bằng tài khoản khác. Hãy đợi các đơn được thanh toán hoặc hết hạn rồi đổi khóa.",
+  "This payment can't be collected: it is no longer on hold.": "Không thể thu khoản thanh toán này: khoản này không còn được tạm giữ.",
+  "This request is still being processed. Wait a moment, then reload the page.": "Yêu cầu này vẫn đang được xử lý. Chờ một lát rồi tải lại trang.",
+  "This lost order has no phone number.": "Đơn hàng bị lỡ này không có số điện thoại.",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "Chưa gửi: khách hàng này đã ngừng nhận tin tiếp thị hoặc đã bị chặn.",
+  "Add products to the transfer before you send it.": "Thêm sản phẩm vào phiếu chuyển trước khi gửi.",
+  "A product in this transfer was deleted. Remove its line first.": "Một sản phẩm trong phiếu chuyển này đã bị xóa. Hãy xóa dòng của nó trước.",
+  "This link couldn't be opened. Open the video and copy its full address.": "Không mở được liên kết này. Mở video và sao chép địa chỉ đầy đủ."
 }

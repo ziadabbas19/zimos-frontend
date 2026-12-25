@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "Acha wazi ili kutumia tokeni ya pikseli ya kwanza.",
   "Add another pixel": "Ongeza pikseli nyingine",
   "Remove pixel {n}": "Ondoa pikseli {n}",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Una orodha? Ibandike kwenye kisanduku cha ID na kila mstari utakuwa pikseli."
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Una orodha? Ibandike kwenye kisanduku cha ID na kila mstari utakuwa pikseli.",
+  "This return has already been answered. Reload the page to see it.": "Urejeshaji huu tayari umejibiwa. Pakia upya ukurasa ili uuone.",
+  "This person is no longer on your team. Choose someone else.": "Mtu huyu hayupo tena kwenye timu yako. Chagua mwingine.",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "Jukumu la mwanatimu huyu haliruhusu kuthibitisha oda. Badilisha jukumu au chagua mwingine.",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "Oda {n} bado zinasubiri malipo kupitia akaunti yako ya sasa, hivyo akaunti nyingine haiwezi kuichukulia nafasi bado. Subiri zilipwe au ziishe muda, kisha badilisha funguo.",
+  "This payment can't be collected: it is no longer on hold.": "Malipo haya hayawezi kukusanywa: hayajazuiliwa tena.",
+  "This request is still being processed. Wait a moment, then reload the page.": "Ombi hili bado linashughulikiwa. Subiri kidogo, kisha pakia upya ukurasa.",
+  "This lost order has no phone number.": "Oda hii iliyopotea haina nambari ya simu.",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "Haikutumwa: mteja huyu alisitisha ujumbe wa masoko au amezuiwa.",
+  "Add products to the transfer before you send it.": "Ongeza bidhaa kwenye uhamisho kabla ya kuutuma.",
+  "A product in this transfer was deleted. Remove its line first.": "Bidhaa moja katika uhamisho huu ilifutwa. Ondoa mstari wake kwanza.",
+  "This link couldn't be opened. Open the video and copy its full address.": "Kiungo hiki hakikuweza kufunguliwa. Fungua video na unakili anwani yake kamili."
 }

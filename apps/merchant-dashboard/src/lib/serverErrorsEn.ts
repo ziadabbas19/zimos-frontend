@@ -117,6 +117,17 @@ export const SERVER_ERRORS_EN: Readonly<Record<string, string>> = {
   AI_DISABLED: "AI features aren't available.",
   AI_NOT_CONFIGURED: "AI features aren't available yet.",
   AI_LIMIT_REACHED: "You have reached the limit of AI requests for now. Try again later.",
+  RETURN_NOT_PENDING: "This return has already been answered. Reload the page to see it.",
+  ASSIGNEE_NOT_MEMBER: "This person is no longer on your team. Choose someone else.",
+  ASSIGNEE_CANNOT_CONFIRM: "This team member's role can't confirm orders. Change the role or choose someone else.",
+  GATEWAY_SWITCH_HAS_PENDING_PAYMENTS: "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.",
+  PAYMENT_NOT_CAPTURABLE: "This payment can't be collected: it is no longer on hold.",
+  IDEMPOTENCY_KEY_IN_PROGRESS: "This request is still being processed. Wait a moment, then reload the page.",
+  NO_PHONE: "This lost order has no phone number.",
+  MARKETING_NOT_ALLOWED: "Not sent: this customer stopped marketing messages, or is blocked.",
+  TRANSFER_EMPTY: "Add products to the transfer before you send it.",
+  TRANSFER_VARIANT_GONE: "A product in this transfer was deleted. Remove its line first.",
+  VIDEO_LINK_UNREADABLE: "This link couldn't be opened. Open the video and copy its full address.",
 };
 
 /** The sentence for a server refusal in the language the dashboard is read in, or null when this file has none for it. */

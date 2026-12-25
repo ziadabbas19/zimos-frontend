@@ -13159,5 +13159,16 @@
   "Leave empty to use the first pixel's token.": "Оставьте пустым, чтобы использовать токен первого пикселя.",
   "Add another pixel": "Добавить ещё один пиксель",
   "Remove pixel {n}": "Убрать пиксель {n}",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Есть список? Вставьте его в поле ID, и каждая строка станет пикселем."
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "Есть список? Вставьте его в поле ID, и каждая строка станет пикселем.",
+  "This return has already been answered. Reload the page to see it.": "На этот возврат уже ответили. Перезагрузите страницу, чтобы увидеть его.",
+  "This person is no longer on your team. Choose someone else.": "Этот человек больше не в вашей команде. Выберите другого.",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "Роль этого сотрудника не позволяет подтверждать заказы. Измените роль или выберите другого.",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "Заказов, ещё ожидающих оплаты через ваш текущий аккаунт: {n}, поэтому заменить его другим пока нельзя. Дождитесь их оплаты или истечения срока, затем смените ключи.",
+  "This payment can't be collected: it is no longer on hold.": "Этот платёж нельзя списать: сумма больше не удерживается.",
+  "This request is still being processed. Wait a moment, then reload the page.": "Этот запрос ещё обрабатывается. Подождите немного и перезагрузите страницу.",
+  "This lost order has no phone number.": "У этого потерянного заказа нет номера телефона.",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "Не отправлено: клиент отказался от рекламных сообщений или заблокирован.",
+  "Add products to the transfer before you send it.": "Добавьте товары в перемещение, прежде чем отправить его.",
+  "A product in this transfer was deleted. Remove its line first.": "Товар из этого перемещения удалён. Сначала уберите его строку.",
+  "This link couldn't be opened. Open the video and copy its full address.": "Не удалось открыть эту ссылку. Откройте видео и скопируйте его полный адрес."
 }

@@ -13101,5 +13101,16 @@
   "Leave empty to use the first pixel's token.": "השאירו ריק כדי להשתמש באסימון של הפיקסל הראשון.",
   "Add another pixel": "הוספת פיקסל נוסף",
   "Remove pixel {n}": "הסרת פיקסל {n}",
-  "Have a list? Paste it in the ID box and each line becomes a pixel.": "יש לכם רשימה? הדביקו אותה בתיבת המזהה, וכל שורה תהפוך לפיקסל."
+  "Have a list? Paste it in the ID box and each line becomes a pixel.": "יש לכם רשימה? הדביקו אותה בתיבת המזהה, וכל שורה תהפוך לפיקסל.",
+  "This return has already been answered. Reload the page to see it.": "כבר ניתן מענה להחזרה הזו. טענו מחדש את הדף כדי לראות אותה.",
+  "This person is no longer on your team. Choose someone else.": "האדם הזה כבר לא בצוות שלך. יש לבחור מישהו אחר.",
+  "This team member's role can't confirm orders. Change the role or choose someone else.": "התפקיד של חבר הצוות הזה לא מאפשר לאשר הזמנות. שנו את התפקיד או בחרו מישהו אחר.",
+  "{n} orders are still waiting on a payment through your current account, so another account can't replace it yet. Wait until they are paid or expire, then change the keys.": "{n} הזמנות עדיין ממתינות לתשלום דרך החשבון הנוכחי, ולכן אי אפשר להחליף אותו בחשבון אחר עדיין. המתינו שישולמו או יפוגו, ואז שנו את המפתחות.",
+  "This payment can't be collected: it is no longer on hold.": "אי אפשר לגבות את התשלום הזה: הוא כבר לא מוחזק.",
+  "This request is still being processed. Wait a moment, then reload the page.": "הבקשה הזו עדיין בטיפול. המתינו רגע וטענו מחדש את הדף.",
+  "This lost order has no phone number.": "להזמנה האבודה הזו אין מספר טלפון.",
+  "Not sent: this customer stopped marketing messages, or is blocked.": "לא נשלח: הלקוח הזה הפסיק לקבל הודעות שיווק או שהוא חסום.",
+  "Add products to the transfer before you send it.": "הוסיפו מוצרים להעברה לפני ששולחים אותה.",
+  "A product in this transfer was deleted. Remove its line first.": "מוצר בהעברה הזו נמחק. הסירו קודם את השורה שלו.",
+  "This link couldn't be opened. Open the video and copy its full address.": "לא ניתן היה לפתוח את הקישור הזה. פתחו את הסרטון והעתיקו את הכתובת המלאה."
 }
