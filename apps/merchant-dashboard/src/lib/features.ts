@@ -368,6 +368,13 @@ export const FEWER_PRODUCT_TABS_ENABLED = import.meta.env.VITE_FEWER_PRODUCT_TAB
 export const PLAIN_LOOK_ENABLED = import.meta.env.VITE_PLAIN_LOOK_ENABLED === "true";
 
 /**
+ * Every store light: the storefront's NEXT_PUBLIC_ALWAYS_LIGHT_ENABLED. Set it
+ * together with that one, so Site settings stops offering a dark look and a
+ * light/dark button the store no longer draws. Off: both are offered.
+ */
+export const STORE_ALWAYS_LIGHT_ENABLED = import.meta.env.VITE_STORE_ALWAYS_LIGHT_ENABLED === "true";
+
+/**
  * The compact view: on a computer the dashboard opens at 90% of its size, so
  * more of a page is in sight (theme/compact.css). A phone keeps its full size.
  * Dashboard only, no API switch. Off: full size everywhere.

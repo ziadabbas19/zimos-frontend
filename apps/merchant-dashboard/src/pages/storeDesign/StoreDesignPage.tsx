@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@store-builder/ui";
 import { IconEye } from "@/components/icons";
@@ -7,6 +7,8 @@ import { Sheet } from "@/components/Sheet";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { UnsavedGuardProvider, useUnsavedGuard } from "@/lib/useUnsavedGuard";
+import { CatalogSettingsSection } from "@/pages/settings/CatalogSettingsSection";
+import { OrderBumpSettingsSection } from "@/pages/settings/OrderBumpSettingsSection";
 import { StoreLivePreview } from "./StoreLivePreview";
 import { CheckoutFormTab } from "./CheckoutFormTab";
 import { ThankYouTab } from "./ThankYouTab";
@@ -196,7 +198,13 @@ function StoreDesignBody() {
           {shown === "general" && <GeneralTab key={workspaceId} />}
           {shown === "store-info" && <StoreInfoTab key={workspaceId} />}
           {shown === "policies" && <PoliciesTab key={workspaceId} />}
-          {shown === "checkout-form" && <CheckoutFormTab key={workspaceId} />}
+          {shown === "product-listing" && <CatalogSettingsSection key={workspaceId} />}
+          {shown === "checkout-form" && (
+            <Fragment key={workspaceId}>
+              <CheckoutFormTab />
+              <OrderBumpSettingsSection />
+            </Fragment>
+          )}
           {shown === "cart" && <CartTab key={workspaceId} />}
           {shown === "gift-options" && <GiftOptionsTab key={workspaceId} />}
           {shown === "thank-you" && <ThankYouTab key={workspaceId} />}

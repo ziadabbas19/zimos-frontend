@@ -788,8 +788,8 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     topic: "account",
     question: { en: "I forgot my password", ar: "نسيت كلمة المرور" },
     answer: {
-      en: "On the sign-in page press «Forgot password?» and write your email: a link to choose a new one comes to you. If you are signed in, change it from «Security» in Settings.",
-      ar: "في صفحة الدخول اضغط «نسيت كلمة المرور؟» واكتب بريدك: يصلك رابط لاختيار كلمة جديدة. وإن كنت داخلًا الآن فغيّرها من «الأمان» في الإعدادات.",
+      en: "On the sign-in page press «Forgot password?» and write your email: a link to choose a new one comes to you. If you are signed in, change it from «Profile and security» in Settings.",
+      ar: "في صفحة الدخول اضغط «نسيت كلمة المرور؟» واكتب بريدك: يصلك رابط لاختيار كلمة جديدة. وإن كنت داخلًا الآن فغيّرها من «الحساب والأمان» في الإعدادات.",
     },
     to: "/settings?tab=security",
     words: "forgot password reset password lost password نسيت الباسورد الباسورد ضاع نسيت كلمه السر",
@@ -799,8 +799,8 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     topic: "account",
     question: { en: "How do I change my password?", ar: "كيف أغيّر كلمة المرور؟" },
     answer: {
-      en: "In Settings open «Security»: write your current password, then the new one.",
-      ar: "في الإعدادات افتح «الأمان»: اكتب كلمة المرور الحالية ثم الجديدة.",
+      en: "In Settings open «Profile and security» and press «Change your password»: a link to set a new one comes to your email.",
+      ar: "في الإعدادات افتح «الحساب والأمان» واضغط «تغيير كلمة المرور»: يصلك على بريدك رابط لتعيين كلمة جديدة.",
     },
     to: "/settings?tab=security",
     words: "change password new password اغير الباسورد تغيير الباسورد اغير كلمه السر باسورد",
@@ -810,8 +810,8 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     topic: "account",
     question: { en: "I think someone got into my account", ar: "أظن أن أحدًا دخل حسابي" },
     answer: {
-      en: "Do this now:\n1. Change your password from «Security» in Settings\n2. Sign out of all devices from the same page\n3. Look in «Activity log» at what was changed\nThen tell support, whatever you find.",
-      ar: "افعل هذا الآن:\n1. غيّر كلمة المرور من «الأمان» في الإعدادات\n2. سجّل الخروج من كل الأجهزة من الصفحة نفسها\n3. انظر في «سجل النشاط» ماذا تغيّر\nثم أخبر الدعم مهما وجدت.",
+      en: "Do this now:\n1. Change your password from «Profile and security» in Settings\n2. Sign out of all devices from the same page\n3. Look in «Activity log» at what was changed\nThen tell support, whatever you find.",
+      ar: "افعل هذا الآن:\n1. غيّر كلمة المرور من «الحساب والأمان» في الإعدادات\n2. سجّل الخروج من كل الأجهزة من الصفحة نفسها\n3. انظر في «سجل النشاط» ماذا تغيّر\nثم أخبر الدعم مهما وجدت.",
     },
     to: "/settings?tab=security",
     words: "hacked stolen account someone logged in حسابي اتسرق اتهكر حسابي اتهكرت حد دخل حسابي سرقه الحساب هاك",

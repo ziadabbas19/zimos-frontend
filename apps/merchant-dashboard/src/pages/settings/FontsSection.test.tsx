@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import type { FontCatalog, PageElement, Workspace } from "@store-builder/api-client";
-import { api, fake, workspaceMock } from "@/test/mocks";
+import { api, fake, workspaceMock, type ListedWorkspace } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { resetFontCatalogForTests } from "@/lib/fontCatalog";
 import { setSectionFont, withFont } from "@/pages/website/editor/canvasEdits";
@@ -36,6 +36,8 @@ beforeEach(() => {
 describe("FontsSection", () => {
   it("saves the store's Arabic and English fonts and the header's, keeping the rest of themeSettings", async () => {
     workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner", themeSettings: { primaryColor: "#123456", storeTheme: "bold" } });
+    // Saved from the site editor after this page loaded: it must survive.
+    api.listWorkspaces.mockResolvedValue([fake<ListedWorkspace>({ id: "ws_1", themeSettings: { primaryColor: "#123456", storeTheme: "bold", header: { showSearch: false } } })]);
     api.updateWorkspace.mockImplementation(async (_id, payload) => fake<Workspace>({ id: "ws_1", role: "owner", themeSettings: payload.themeSettings }));
     const { user } = renderWithProviders(<FontsSection />);
 
@@ -62,6 +64,7 @@ describe("FontsSection", () => {
         themeSettings: {
           primaryColor: "#123456",
           storeTheme: "bold",
+          header: { showSearch: false },
           fonts: { primaryAr: "amiri", primaryEn: "inter", header: { en: "lora" } },
         },
       })
@@ -71,6 +74,7 @@ describe("FontsSection", () => {
 
   it("drops the key when every font goes back to the store default", async () => {
     workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner", themeSettings: { fonts: { primaryAr: "cairo" }, fontFamily: "modern" } });
+    api.listWorkspaces.mockResolvedValue([fake<ListedWorkspace>({ id: "ws_1", themeSettings: { fonts: { primaryAr: "cairo" }, fontFamily: "modern" } })]);
     api.updateWorkspace.mockImplementation(async (_id, payload) => fake<Workspace>({ id: "ws_1", role: "owner", themeSettings: payload.themeSettings }));
     const { user } = renderWithProviders(<FontsSection />);
     expect((await screen.findAllByRole("button", { name: /^Arabic font/ }))[0]).toHaveTextContent("Cairo");

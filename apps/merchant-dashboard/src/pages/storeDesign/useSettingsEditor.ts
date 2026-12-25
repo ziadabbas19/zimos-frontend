@@ -13,17 +13,21 @@ import { useToast } from "@/components/Toast";
  */
 const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager", "editor"]);
 
+/** Whether two parts of a draft are not the same. */
+export const differs = (a: unknown, b: unknown): boolean => JSON.stringify(a) !== JSON.stringify(b);
+
 /**
  * The draft / saved / saving / error state every store-settings tab shares:
  * `read` picks the tab's slice out of the workspace settings blob, `write`
- * saves a draft and answers with the updated workspace.
+ * saves a draft and answers with the updated workspace. It is handed what was
+ * saved too, for a tab over two settings that sends only the one that changed.
  */
 export function useSettingsEditor<T>(
   read: (settings: Record<string, unknown>) => T,
-  write: (draft: T) => Promise<Workspace>,
+  write: (draft: T, saved: T) => Promise<Workspace>,
   savedMessage: string
 ) {
-  const { currentWorkspace, refresh } = useWorkspace();
+  const { currentWorkspace, refresh, applySavedWorkspace } = useWorkspace();
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const settingsOf = (w: { settings?: unknown } | null | undefined) => (w?.settings ?? {}) as Record<string, unknown>;
@@ -35,7 +39,7 @@ export function useSettingsEditor<T>(
   const [error, setError] = useState<string | null>(null);
 
   const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
-  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const dirty = differs(draft, saved);
   // Leaving the page with an edit that is not saved asks first (lib/useUnsavedGuard).
   useReportDirty(editable && dirty);
 
@@ -43,10 +47,12 @@ export function useSettingsEditor<T>(
     setSaving(true);
     setError(null);
     try {
-      const workspace = await write(draft);
+      const workspace = await write(draft, saved);
       const next = read(settingsOf(workspace));
       setSaved(next);
       setDraft(next);
+      // At once, not when the refresh lands: two tabs may share a setting, and the next one must not open on the old copy.
+      applySavedWorkspace(workspace);
       toast.success(savedMessage);
       void refresh({ silent: true });
     } catch (err) {

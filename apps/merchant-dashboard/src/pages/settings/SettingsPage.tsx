@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
 import { IconDelete, IconImage, type IconComponent } from "@/components/icons";
-import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Label, cn } from "@store-builder/ui";
 import type {
   InviteMemberPayload,
@@ -26,7 +26,7 @@ import {
   readThemeColor,
 } from "@/lib/brandColors";
 import { SettingsLayout, SettingsPane, type SettingsSectionDef, type SettingsTone } from "@/components/settings";
-import { UnsavedGuardProvider, useUnsavedGuard } from "@/lib/useUnsavedGuard";
+import { UnsavedGuardProvider, useReportDirty, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { storeHost } from "@/lib/storeAddress";
 import { DataState } from "@/components/DataState";
 import { Modal } from "@/components/Modal";
@@ -42,21 +42,17 @@ import { DevelopersSection } from "./DevelopersSection";
 import { NotificationPreferencesSection } from "./NotificationPreferencesSection";
 import { PushDeviceSection } from "./PushDeviceSection";
 import { OrderEmailsSection } from "./OrderEmailsSection";
-import { BILLING_ROLES } from "@/pages/subscription/billingText";
-import { SUBSCRIPTION_STRINGS } from "@/pages/subscription/subscriptionStrings";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { roleName } from "@/lib/roleName";
 import { HelpMark } from "@/components/HelpMark";
 import { WhatsAppMessageSection } from "./WhatsAppMessageSection";
-import { CatalogSettingsSection } from "./CatalogSettingsSection";
 import { FontsSection } from "./FontsSection";
-import { OrderBumpSettingsSection } from "./OrderBumpSettingsSection";
 import { AccountSection } from "./AccountSection";
 import { SecuritySection } from "./SecuritySection";
-import { STORE_REPORTS_ENABLED, TWO_FACTOR_ENABLED } from "@/lib/features";
+import { STORE_REPORTS_ENABLED } from "@/lib/features";
 import { SummaryReportsSection } from "./SummaryReportsSection";
 import { HolidayModeSection } from "./HolidayModeSection";
-import { SETTINGS_SECTIONS, SETTINGS_SECTION_STRINGS, isSettingsSectionShown, type SettingsSectionId } from "./settingsSections";
+import { JOINED_SECTIONS, MOVED_SECTIONS, SETTINGS_SECTIONS, SETTINGS_SECTION_STRINGS, isSettingsSectionShown, type SettingsSectionId } from "./settingsSections";
 import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
@@ -101,7 +97,7 @@ const HASH_SECTION: Record<string, SectionId> = {
 };
 
 /** A block inside a section that a link may point at: brought into view once the section is drawn. */
-const SCROLL_ANCHORS: ReadonlySet<string> = new Set(["summary-reports"]);
+const SCROLL_ANCHORS: ReadonlySet<string> = new Set(["summary-reports", "store-fonts", "security"]);
 
 /** Tailwind's `lg`, where SettingsLayout puts the list and the pane side by side. */
 const DESKTOP = "(min-width: 64rem)";
@@ -125,7 +121,7 @@ function useSettingsUrl(): { current: SectionId | null; select: (id: string | nu
 
   const raw = params.get("tab");
   const hash = location.hash.replace("#", "");
-  const current: SectionId | null = isSectionId(raw) ? raw : (HASH_SECTION[hash] ?? null);
+  const current: SectionId | null = isSectionId(raw) ? raw : (JOINED_SECTIONS[raw ?? ""]?.section ?? HASH_SECTION[hash] ?? null);
 
   // The block a link pointed at inside its section, kept past the rewrite of the URL below.
   const anchor = useRef<string | null>(null);
@@ -133,7 +129,8 @@ function useSettingsUrl(): { current: SectionId | null; select: (id: string | nu
   // An old link: say the section in the URL the way the page writes it now (the other params stay).
   useEffect(() => {
     if (current === null || raw === current) return;
-    if (SCROLL_ANCHORS.has(hash)) anchor.current = hash;
+    const point = JOINED_SECTIONS[raw ?? ""]?.anchor ?? hash;
+    if (SCROLL_ANCHORS.has(point)) anchor.current = point;
     const next = new URLSearchParams(location.search);
     next.set("tab", current);
     navigate({ search: `?${next.toString()}`, hash: "" }, { replace: true, state: location.state });
@@ -142,14 +139,21 @@ function useSettingsUrl(): { current: SectionId | null; select: (id: string | nu
   useEffect(() => {
     if (anchor.current === null && SCROLL_ANCHORS.has(hash)) anchor.current = hash;
     const id = anchor.current;
-    if (!id) return;
+    // Not before the URL is rewritten: that is a navigation too, and it puts the page back at its top.
+    if (!id || raw !== current) return;
     // Once the section is drawn (the layout scrolls to the top on a switch first).
-    const timer = window.setTimeout(() => {
+    // A block that reads something first (the fonts) comes later than that, so it is looked for a few seconds.
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const block = document.getElementById(id);
+      tries += 1;
+      if (!block && tries < 20) return;
+      window.clearInterval(timer);
       anchor.current = null;
-      document.getElementById(id)?.scrollIntoView({ block: "start" });
+      block?.scrollIntoView({ block: "start", behavior: "instant" });
     }, 250);
-    return () => window.clearTimeout(timer);
-  }, [current, hash]);
+    return () => window.clearInterval(timer);
+  }, [current, raw, hash]);
 
   const fromList = (location.state as { settingsFromList?: boolean } | null)?.settingsFromList === true;
 
@@ -187,6 +191,10 @@ export function SettingsPage() {
   // for this page; the payment is now shown in Subscription, with the same query.
   if (params.get("payment")) return <Navigate to={`/subscription?${params.toString()}`} replace />;
 
+  // A link to a section that is on another page now.
+  const moved = MOVED_SECTIONS[params.get("tab") ?? ""];
+  if (moved) return <Navigate to={moved} replace />;
+
   return (
     <UnsavedGuardProvider>
       <SettingsScreen />
@@ -197,24 +205,18 @@ export function SettingsPage() {
 function SettingsScreen() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
-  const { currentWorkspace } = useWorkspace();
   const { confirmLeave } = useUnsavedGuard();
   const { current, select } = useSettingsUrl();
 
-  const role = currentWorkspace?.role;
-  // A section whose switch is off, or that this role has nothing in, is not listed (and not drawn).
-  const hidden = useMemo(
-    () => new Set<SectionId>(SECTIONS.filter((section) => !isSettingsSectionShown(section, role)).map((section) => section.id)),
-    [role]
-  );
+  // A section whose switch is off is not listed (and not drawn).
+  const hidden = useMemo(() => new Set<SectionId>(SECTIONS.filter((section) => !isSettingsSectionShown(section)).map((section) => section.id)), []);
 
   const sections = useMemo<SettingsSectionDef[]>(
     () =>
       SECTIONS.filter((section) => !hidden.has(section.id)).map((section) => ({
         id: section.id,
         label: t[`s_${section.key}`],
-        // Security is always listed; two-step sign-in is its part behind a switch.
-        description: section.id === "security" && !TWO_FACTOR_ENABLED ? t.d_security_basic : t[`d_${section.key}`],
+        description: t[`d_${section.key}`],
         icon: section.icon,
         tone: section.tone,
         group: t[`g_${section.group}`],
@@ -224,7 +226,7 @@ function SettingsScreen() {
   );
 
   // A desktop with nothing chosen shows the first section (the layout asks for it in the URL too).
-  // A link to a section that is not listed for this build or this role lands on the first one as well.
+  // A link to a section that is not listed for this build lands on the first one as well.
   const shownId: SectionId = current !== null && !hidden.has(current) ? current : "identity";
   const shown = SECTIONS.find((section) => section.id === shownId) ?? SECTIONS[0];
 
@@ -282,10 +284,9 @@ function StoreCard({ t }: { t: T }) {
 
 /**
  * One section in the pane, under the header the list names it by (its icon
- * tile, its name, one line). Security draws that header itself.
+ * tile, its name, one line).
  */
 function SectionFrame({ id, title, description, icon, tone }: { id: SectionId; title: string; description: string; icon: IconComponent; tone: SettingsTone }) {
-  if (id === "security") return <SecuritySection />;
   return (
     <SettingsPane title={title} description={description} icon={icon} tone={tone}>
       <SectionBody id={id} />
@@ -294,37 +295,41 @@ function SectionFrame({ id, title, description, icon, tone }: { id: SectionId; t
 }
 
 /** The content of one section. Each loads and saves itself. */
-function SectionBody({ id }: { id: Exclude<SectionId, "security"> }): ReactNode {
+function SectionBody({ id }: { id: SectionId }): ReactNode {
   switch (id) {
     case "identity":
-      return <WorkspaceProfileSection />;
-    // The store's Arabic and English fonts, its header's and its products' (Store fonts).
-    case "fonts":
-      return <FontsSection />;
+      return (
+        <>
+          <WorkspaceProfileSection />
+          {/* The store's Arabic and English fonts, its header's and its products'. */}
+          <FontsSection />
+        </>
+      );
     case "account-settings":
       return <AccountSettingsSection />;
-    case "catalog":
-      return <CatalogSettingsSection />;
-    case "order-bump":
-      return <OrderBumpSettingsSection />;
     // Pausing orders, or taking them and shipping later (lib/features).
     case "holiday":
       return <HolidayModeSection />;
-    case "whatsapp-message":
-      return <WhatsAppMessageSection />;
-    // The WhatsApp Cloud API connection behind the inbox and automations.
+    // The message the team confirms an order with, then the Cloud API connection behind the inbox and automations.
     case "whatsapp":
-      return <WhatsappSection />;
+      return (
+        <>
+          <WhatsAppMessageSection />
+          <WhatsappSection />
+        </>
+      );
     // The emails customers get about their orders.
     case "order-emails":
       return <OrderEmailsSection />;
     case "members":
       return <TeamSection />;
-    // The plan itself is in My Plan; this is the way there.
-    case "billing":
-      return <SubscriptionLinkSection />;
     case "profile":
-      return <AccountSection />;
+      return (
+        <>
+          <AccountSection />
+          <SecuritySection />
+        </>
+      );
     case "appearance":
       return <AppearanceSection />;
     case "notifications":
@@ -340,22 +345,6 @@ function SectionBody({ id }: { id: Exclude<SectionId, "security"> }): ReactNode 
     case "developers":
       return <DevelopersSection />;
   }
-}
-
-/** The plan, payments and referral code moved to the Subscription section. */
-function SubscriptionLinkSection() {
-  const t = useT(SUBSCRIPTION_STRINGS);
-  const { currentWorkspace } = useWorkspace();
-  if (!BILLING_ROLES.has(currentWorkspace?.role ?? "")) return null;
-  return (
-    <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-base font-semibold text-ink">{t.settingsTitle}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.settingsBody}</p>
-      <Button asChild variant="outline" className="mt-4 min-h-11">
-        <Link to="/subscription">{t.settingsOpen}</Link>
-      </Button>
-    </section>
-  );
 }
 
 // ---------------------------------------------------------------------
@@ -437,19 +426,28 @@ function WorkspaceProfileSection() {
   const [logoUrl, setLogoUrl] = useState<string | null>(currentWorkspace?.logoUrl ?? null);
   const [logoStage, setLogoStage] = useState<"preparing" | "uploading" | null>(null);
   const uploading = logoStage !== null;
-  // What the colour fields opened with: a colour is only written once the
+  // What is saved, to compare with: a colour is only written once the
   // merchant changes it here, so saving the name or logo never pins the
   // platform default over a store theme's own accent.
-  const [initialColors] = useState(() => ({
+  const [savedColors, setSavedColors] = useState(() => ({
     primary: readThemeColor(currentWorkspace?.themeSettings, "primaryColor", DEFAULT_PRIMARY),
     secondary: readThemeColor(currentWorkspace?.themeSettings, "secondaryColor", DEFAULT_SECONDARY),
   }));
-  const [primaryColor, setPrimaryColor] = useState(initialColors.primary);
-  const [secondaryColor, setSecondaryColor] = useState(initialColors.secondary);
+  const [primaryColor, setPrimaryColor] = useState(savedColors.primary);
+  const [secondaryColor, setSecondaryColor] = useState(savedColors.secondary);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const colorsValid = Boolean(normalizeHex(primaryColor) && normalizeHex(secondaryColor));
+  // Leaving with an edit that is not saved asks first (lib/useUnsavedGuard).
+  useReportDirty(
+    !saving &&
+      (name.trim() !== (currentWorkspace?.name ?? "") ||
+        tagline.trim() !== (currentWorkspace?.tagline ?? "") ||
+        logoUrl !== (currentWorkspace?.logoUrl ?? null) ||
+        primaryColor.toUpperCase() !== savedColors.primary.toUpperCase() ||
+        secondaryColor.toUpperCase() !== savedColors.secondary.toUpperCase())
+  );
 
   async function onLogoFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -488,14 +486,16 @@ function WorkspaceProfileSection() {
         // Merge, never replace: themeSettings is a shared blob and may already
         // carry keys owned by other parts of the product.
         const themeSettings: Record<string, unknown> = { ...current };
-        if (primary !== initialColors.primary) {
+        if (primary !== savedColors.primary) {
           themeSettings.primaryColor = primary;
           // The merchant's own colour now, no longer one a template carried over.
           delete themeSettings.primaryColorSource;
         }
-        if (secondary !== initialColors.secondary) themeSettings.secondaryColor = secondary;
+        if (secondary !== savedColors.secondary) themeSettings.secondaryColor = secondary;
         return { name: name.trim(), tagline: tagline.trim() || null, logoUrl, themeSettings };
       });
+      // The next save compares with these: a colour put back to what it was before is a change too.
+      setSavedColors({ primary, secondary });
       toast.success(t.saved);
     } catch (err) {
       const fields = getFieldErrors(err);
