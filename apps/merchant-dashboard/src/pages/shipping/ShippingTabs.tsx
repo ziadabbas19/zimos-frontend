@@ -40,7 +40,7 @@ const TONES = { rates: "blue", options: "purple", carriers: "orange", taxes: "gr
 
 /** What the search also finds each section by, in both languages: the list's own search and the dashboard's (lib/search/siteIndex.ts). */
 export const SHIPPING_KEYWORDS: Record<ShippingTab, readonly string[]> = {
-  rates: ["shipping price", "delivery fee", "governorates", "delivery areas", "zones", "couriers", "pickup", "working hours", "سعر الشحن", "مصاريف الشحن", "المحافظات", "مناطق التوصيل", "المناديب", "الاستلام من المتجر", "ساعات العمل"],
+  rates: ["shipping price", "delivery fee", "governorates", "delivery areas", "zones", "couriers", "pickup", "working hours", "free shipping", "سعر الشحن", "شحن مجاني", "مصاريف الشحن", "المحافظات", "مناطق التوصيل", "المناديب", "الاستلام من المتجر", "ساعات العمل"],
   options: ["delivery options", "express", "standard", "free shipping", "طرق التوصيل", "شحن مجاني", "سريع"],
   carriers: ["bosta", "j&t", "courier company", "waybill", "بوسطة", "شركة شحن", "بوليصة"],
   taxes: ["tax", "vat", "rates", "ضريبة", "القيمة المضافة", "ضرائب"],
