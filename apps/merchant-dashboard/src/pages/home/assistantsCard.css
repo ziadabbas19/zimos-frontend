@@ -1,30 +1,23 @@
-/* Home's assistants card (AssistantsCard): real glass. Two flat balls of the brand lie at
-   the back, a frosted pane over them takes their light, two clean reflections lie across
-   it, and a glint crosses it now and then.
-   One such pane on the page, so the blur is paid for once. */
+/* Home's assistants card (AssistantsCard): a light pane of clear glass. No colour lies
+   behind it: the pane is told by its bright rim, the shade along its lower edge and one
+   soft reflection across its corner, all in white and ink, so the text and the two logos
+   are what is read. */
 .assistants-card {
-  --pane: rgb(255 255 255 / 0.42);
+  --pane: rgb(255 255 255 / 0.5);
   --pane-rim: rgb(255 255 255 / 0.95);
-  --reflection: rgb(255 255 255 / 0.34);
-  --glint: rgb(255 255 255 / 0.6);
-  --ball: color-mix(in srgb, var(--brand) 62%, white);
+  --pane-shade: rgb(15 23 42 / 0.05);
+  --reflection: rgb(255 255 255 / 0.8);
 }
 .dark .assistants-card {
-  --pane: rgb(13 19 38 / 0.55);
-  --pane-rim: rgb(255 255 255 / 0.18);
-  --reflection: rgb(255 255 255 / 0.045);
-  --glint: rgb(255 255 255 / 0.12);
-  --ball: color-mix(in srgb, var(--brand) 78%, black);
+  --pane: rgb(255 255 255 / 0.03);
+  --pane-rim: rgb(255 255 255 / 0.14);
+  --pane-shade: rgb(0 0 0 / 0.3);
+  --reflection: rgb(255 255 255 / 0.03);
 }
 .glass-app main .home-numbers .assistants-card[data-slot] {
-  background-color: color-mix(in srgb, var(--brand) 12%, var(--color-paper-raised));
+  background-color: color-mix(in srgb, var(--color-ink) 7%, var(--color-paper-raised));
   background-image: none;
-  --tw-ring-color: color-mix(in srgb, var(--calm) 26%, transparent);
-}
-.assistants-ball {
-  position: absolute;
-  border-radius: 50%;
-  background-color: var(--ball);
+  --tw-ring-color: color-mix(in srgb, var(--color-ink) 11%, transparent);
 }
 .assistants-glass {
   position: absolute;
@@ -32,60 +25,35 @@
   overflow: hidden;
   border-radius: inherit;
   background-color: var(--pane);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
   box-shadow:
     inset 0 0 0 1px var(--pane-rim),
-    inset 0 2px 1px -1px var(--pane-rim);
+    inset 0 2px 1px -1px var(--pane-rim),
+    inset 0 -14px 22px -16px var(--pane-shade);
 }
-.assistants-glass::before,
-.assistants-glass::after {
+/* The reflection of a window, over the corner the text leaves empty. */
+.assistants-glass::before {
   content: "";
   position: absolute;
   inset-block: -30%;
-  left: 0;
-}
-/* The reflections of a window: a wide one, and a thin one beside it. */
-.assistants-glass::before {
-  left: 46%;
-  width: 24%;
+  inset-inline-end: -12%;
+  width: 34%;
   background-color: var(--reflection);
-  box-shadow: 5.5rem 0 0 -1.6rem var(--reflection);
   transform: rotate(24deg);
 }
-/* The glint: at rest it is out of the pane. */
-.assistants-glass::after {
-  width: 22%;
-  background-color: var(--glint);
-  filter: blur(8px);
-  transform: translateX(-260%) rotate(24deg);
-  animation: assistants-glint 7s ease-in-out infinite;
-}
-@keyframes assistants-glint {
-  0%,
-  62% {
-    transform: translateX(-260%) rotate(24deg);
-  }
-  100% {
-    transform: translateX(640%) rotate(24deg);
-  }
-}
 .assistants-tile {
-  background-color: rgb(255 255 255 / 0.72);
+  background-color: rgb(255 255 255 / 0.8);
   box-shadow:
     inset 0 0 0 1px var(--pane-rim),
-    0 8px 18px -10px color-mix(in srgb, var(--calm) 55%, transparent);
+    0 6px 14px -10px color-mix(in srgb, var(--color-ink) 45%, transparent);
 }
 .dark .assistants-tile {
   background-color: rgb(255 255 255 / 0.1);
 }
-@media (prefers-reduced-motion: reduce) {
-  .assistants-glass::after {
-    animation: none;
-  }
-}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .assistants-glass {
     background-color: var(--color-paper-raised);
+  }
+  .assistants-glass::before {
+    display: none;
   }
 }
