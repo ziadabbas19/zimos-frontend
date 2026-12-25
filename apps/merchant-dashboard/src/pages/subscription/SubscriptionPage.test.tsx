@@ -79,7 +79,7 @@ describe("SubscriptionPage", () => {
 
     // Before yearly is chosen: no struck price, no price a month.
     expect(screen.queryByText(/^= .* \/ month$/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("radio", { name: "Yearly · Save" }));
+    await user.click(screen.getByRole("radio", { name: "Yearly · Save money" }));
     const pro = screen.getByRole("article", { name: "Pro" });
     // 12 × 800 − 8,000 = 1,600 a year.
     expect(within(pro).getByText(/Save .*1,600.* a year/)).toBeInTheDocument();
