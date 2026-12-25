@@ -37,6 +37,13 @@ function freshHtmlBlocks(value: unknown): void {
   }
 }
 
+/** A copy of a whole page, or of a section put on one, whose HTML blocks are its own (freshHtmlBlocks). */
+export function withOwnHtmlBlocks<T>(tree: T): T {
+  const copy = JSON.parse(JSON.stringify(tree)) as T;
+  freshHtmlBlocks(copy);
+  return copy;
+}
+
 export function cloneElement(element: PageElement): PageElement {
   const copy = JSON.parse(JSON.stringify(element)) as PageElement;
   freshHtmlBlocks(copy);

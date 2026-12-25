@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import type { SavedSectionDto } from "@store-builder/api-client";
 import { IconCode } from "@/components/icons";
 import { BLOCK_PRESETS, ELEMENT_SPECS, createSection, newHtmlBlockId, sectionElements, type BlockPreset } from "./blocks";
-import { duplicateElement, duplicateSection } from "./canvasTools";
+import { duplicateElement, duplicateSection, withOwnHtmlBlocks } from "./canvasTools";
+import { instantiateSavedSection } from "./SavedSections";
 
 const HTML_PRESET: BlockPreset = { key: "html", label: "HTML code", description: "", icon: IconCode, group: "basics", elements: ["html_block"] };
 
@@ -41,6 +43,17 @@ describe("html_block", () => {
     expect(copy.props?.copyOf).toBe(original.props?.blockId);
     expect(copy.props?.blockId).not.toBe(original.props?.blockId);
     expect(copy.props?.version).toBeUndefined();
+  });
+
+  it("a copied page, and a saved section put on one, do the same; a linked section keeps the library's block", () => {
+    const section = createSection(HTML_PRESET);
+    const theirs = sectionElements(section)[0].props?.blockId;
+    const copied = sectionElements(withOwnHtmlBlocks({ version: 1, sections: [section] }).sections[0])[0];
+    expect(copied.props?.blockId).not.toBe(theirs);
+    expect(copied.props?.copyOf).toBe(theirs);
+    const saved = { id: "s1", name: "Code", tree: section } as unknown as SavedSectionDto;
+    expect(sectionElements(instantiateSavedSection(saved, false))[0].props).toMatchObject({ copyOf: theirs });
+    expect(sectionElements(instantiateSavedSection(saved, true))[0].props).toEqual({ blockId: theirs });
   });
 
   it("its code is edited in one field of its own", () => {

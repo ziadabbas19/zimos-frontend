@@ -17,6 +17,7 @@ import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { ApiError, getErrorMessage, getFieldErrors } from "@/lib/errors";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { createStarterSections, normalizeTree } from "../blocks";
+import { withOwnHtmlBlocks } from "../canvasTools";
 import { copyPath } from "../pageAddress";
 import { useEditHistory } from "../editHistory";
 import { editorUi, useEditorLocale } from "../editorLocale";
@@ -30,6 +31,7 @@ import {
   type StoreLook,
 } from "../storeLook";
 import { THEME_SETTINGS_MAX_CHARS } from "../storeShell";
+import { isCodeWaiting, leaveWaitingCode, storeWaitingCode, useCodeWaiting } from "../waitingCode";
 import { lookDraftOf, wholeLookDraft, withLookDraft } from "./lookDraft";
 import { useAutosave, type SaveState } from "./useAutosave";
 
@@ -324,10 +326,22 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
 
   const flushPage = autosave.flush;
   const flushLook = lookAutosave.flush;
+  const codeWaiting = useCodeWaiting();
+  useEffect(() => leaveWaitingCode, []);
+  /**
+   * Stores everything: the code of the "HTML code" sections, the page, the look.
+   * Again while something was changed meanwhile, since what follows a flush
+   * (another page, a publish) takes the place of what is on the canvas.
+   */
   const flush = useCallback(async (): Promise<boolean> => {
-    const [page, look] = await Promise.all([flushPage(), flushLook()]);
-    return page && look;
-  }, [flushPage, flushLook]);
+    for (let turn = 0; turn < 5; turn++) {
+      if (!(await storeWaitingCode())) return false;
+      const [page, look] = await Promise.all([flushPage(), flushLook()]);
+      if (!page || !look) return false;
+      if (!isPageDirty() && !isLookUnstored() && !isCodeWaiting()) return true;
+    }
+    return true;
+  }, [flushPage, flushLook, isPageDirty, isLookUnstored]);
 
   /**
    * Saves the look to the workspace. It goes LIVE with this call — which is
@@ -438,7 +452,7 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
         title: `${source.title} (${copyWord})`.slice(0, 200),
         path: copyPath(source.path, taken),
         pageType: source.pageType === "home" ? "custom" : source.pageType,
-        draftData: fresh.draftData ?? { version: 1, sections: [] },
+        draftData: fresh.draftData ? withOwnHtmlBlocks(fresh.draftData) : { version: 1, sections: [] },
         seo: source.seo,
       });
       patchSite((detail) => ({ ...detail, pages: [...detail.pages, created] }));
@@ -522,6 +536,8 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
     sections,
     look,
     lookBaseline,
+    /** Another site is live: this one is a kept copy (gallery/StoreCopies.tsx). */
+    isCopy: keepsWholeLook,
     treeMeta,
     setTreeMeta,
     setSections,
@@ -537,7 +553,7 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
     /** The look waits as a draft and goes live with the publish; false: the merchant saves it. */
     draftsLook,
     /** Something would be lost by leaving now. */
-    unsaved: pageDirty || (draftsLook ? lookUnstored : lookDirty),
+    unsaved: pageDirty || codeWaiting || (draftsLook ? lookUnstored : lookDirty),
     appearanceDirty,
     shellDirty,
     settingsUsage,
