@@ -165,6 +165,8 @@ export default async function StoreLayout({
   params: Promise<{ workspaceId: string }>;
 }) {
   const { workspaceId } = await params;
+  // Asked beside the store, not after it (a refusal is an empty list).
+  const collectionsAsked = getStoreCollections(workspaceId);
   const [state, basePath] = await Promise.all([
     getStoreState(workspaceId),
     getStoreBasePath(workspaceId),
@@ -180,7 +182,7 @@ export default async function StoreLayout({
 
   const locale = await getStoreLocale(store);
   const t = getDictionary(locale);
-  const collections = await getStoreCollections(workspaceId);
+  const collections = await collectionsAsked;
   const info: StoreInfo = {
     workspaceId,
     id: store.id,
