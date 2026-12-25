@@ -17,6 +17,8 @@ const tree = (): PageTree => ({ version: 1, sections: [createSection(BLOCK_PRESE
 const liveTree = tree();
 
 const home = fake<WebsitePage>({ id: "p_home", title: "Home", path: "/", pageType: "home", draftData: liveTree, publishedData: liveTree });
+vi.mock("@/lib/features", async (original) => ({ ...(await original<typeof import("@/lib/features")>()), STORE_COPIES_ENABLED: true }));
+
 const about = fake<WebsitePage>({ id: "p_about", title: "About us", path: "/about", pageType: "custom", draftData: tree(), publishedData: liveTree });
 const offers = fake<WebsitePage>({ id: "p_offers", title: "Offers", path: "/offers", pageType: "custom", draftData: tree(), publishedData: null });
 const blank = fake<WebsitePage>({ id: "p_blank", title: "Contact", path: "/contact", pageType: "custom", draftData: { version: 1, sections: [] }, publishedData: null });
@@ -99,6 +101,13 @@ describe("the publish sheet", () => {
     serveRevisions();
     renderSheet();
     expect(await screen.findByText("2 deleted pages leave your store.")).toBeTruthy();
+  });
+
+  it("counts none deleted when a kept store takes the live one's place: all its pages come with it", async () => {
+    serveRevisions();
+    renderSheet({ website: fake<Website>({ ...liveSite, status: "draft" }), pages: [{ ...home, publishedData: null }] });
+    await waitFor(() => expect(api.request).toHaveBeenCalledWith(expect.stringContaining("/revisions")));
+    expect(screen.queryByText(/deleted page/)).toBeNull();
   });
 
   it("leaves that line out when the versions cannot be read", async () => {
