@@ -49,7 +49,7 @@ export function LiveUpdates() {
   const navigate = useNavigate();
 
   useLiveConnection();
-  useLiveEvents(workspaceId, ORDER_EVENTS, refreshWorkCounts);
+  useLiveEvents(workspaceId, ORDER_EVENTS, () => refreshWorkCounts("orders"));
 
   useEffect(() => {
     if (!REALTIME_ENABLED || !workspaceId) return;

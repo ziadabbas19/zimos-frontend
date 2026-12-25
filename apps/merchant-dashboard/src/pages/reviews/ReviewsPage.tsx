@@ -264,7 +264,7 @@ function ReviewsScreen() {
       const updated = await apiClient.moderateReview(workspaceId, review.id, action);
       patchRow(review.id, { status: updated.status, showText: updated.showText, updatedAt: updated.updatedAt });
       // The sidebar's "waiting" badge follows at once.
-      refreshWorkCounts();
+      refreshWorkCounts("reviews");
     } catch (err) {
       patchRow(review.id, before);
       throw err;
@@ -541,7 +541,7 @@ function ReviewsScreen() {
           const id = removing.review.id;
           toast.success(t.deleted);
           list.setData((prev) => (prev ?? []).filter((row) => row.id !== id));
-          refreshWorkCounts();
+          refreshWorkCounts("reviews");
           setRemoving((current) => (current ? { ...current, open: false } : current));
         }}
       />

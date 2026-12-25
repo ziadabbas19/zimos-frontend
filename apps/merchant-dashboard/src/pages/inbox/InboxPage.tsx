@@ -18,7 +18,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { LoadMore } from "@/components/LoadMore";
-import { useInboxLive } from "./useInboxLive";
+import { isInboxLive, useInboxLive } from "./useInboxLive";
 import { AssigneeSelect, CustomerPanel, CustomerPanelButton, InboxScopeTabs, QuickRepliesMenu, type InboxScope } from "./InboxExtras";
 import { Modal } from "@/components/Modal";
 import { TextField } from "@/components/Field";
@@ -32,8 +32,11 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { TemplatePicker } from "@/components/WhatsappTemplates";
 import { formatDateTime } from "@/lib/dates";
 
-/** There is no realtime channel, so the inbox polls while the tab is visible. */
+/** The inbox polls while the tab is visible: often without the live stream, seldom beside it (a safety net). */
 const POLL_MS = 10_000;
+const LIVE_POLL_MS = 60_000;
+/** A busy store's live events come in bursts: one read answers all of a second's. */
+const LIVE_GAP_MS = 1_000;
 const LIST_LIMIT = 30;
 const MESSAGE_LIMIT = 50;
 
@@ -153,24 +156,44 @@ const STRINGS = {
 
 type Strings = (typeof STRINGS)["en"];
 
-/** Runs `tick` every POLL_MS while the tab is visible, and again on return. */
-function usePolling(tick: () => void, enabled = true) {
+/**
+ * Runs `tick` while the tab is visible: every POLL_MS, or every LIVE_POLL_MS
+ * while the live stream is open, and again on return. The function it gives
+ * back is for a live event: it ticks at once, then at most every LIVE_GAP_MS
+ * however many come, and not at all in a hidden tab, whose return ticks (a
+ * chat nobody is looking at is not marked read).
+ */
+function usePolling(tick: () => void, workspaceId: string) {
   const ref = useRef(tick);
+  const last = useRef(0);
+  const waiting = useRef<number | undefined>(undefined);
   useEffect(() => {
     ref.current = tick;
   });
+  const run = useCallback(() => {
+    window.clearTimeout(waiting.current);
+    waiting.current = undefined;
+    if (document.visibilityState !== "visible") return;
+    last.current = Date.now();
+    ref.current();
+  }, []);
   useEffect(() => {
-    if (!enabled) return;
-    const run = () => {
-      if (document.visibilityState === "visible") ref.current();
-    };
-    const id = window.setInterval(run, POLL_MS);
+    const id = window.setInterval(() => {
+      if (!isInboxLive(workspaceId) || Date.now() - last.current >= LIVE_POLL_MS) run();
+    }, POLL_MS);
     document.addEventListener("visibilitychange", run);
     return () => {
       window.clearInterval(id);
+      window.clearTimeout(waiting.current);
       document.removeEventListener("visibilitychange", run);
     };
-  }, [enabled]);
+  }, [run, workspaceId]);
+  return useCallback(() => {
+    if (waiting.current !== undefined) return;
+    const wait = last.current + LIVE_GAP_MS - Date.now();
+    if (wait <= 0) run();
+    else waiting.current = window.setTimeout(run, wait);
+  }, [run]);
 }
 
 function sendErrorText(err: unknown, t: Strings): string {
@@ -282,10 +305,10 @@ function InboxView() {
     void loadFirstPage(false);
   }, [loadFirstPage]);
 
-  usePolling(() => void loadFirstPage(true));
-  // The live stream makes a new message show at once; the poll above stays as the safety net.
+  // The live stream makes a new message show at once; the poll stays as the safety net.
+  const onLive = usePolling(() => void loadFirstPage(true), workspaceId);
   useInboxLive(workspaceId, () => {
-    void loadFirstPage(true);
+    onLive();
     setActivity((n) => n + 1);
   });
 
@@ -584,9 +607,9 @@ function Thread({
     void loadLatest(false);
   }, [loadLatest]);
 
-  usePolling(() => void loadLatest(true));
+  const onLive = usePolling(() => void loadLatest(true), workspaceId);
   useInboxLive(workspaceId, (event) => {
-    if (!event.conversationId || event.conversationId === conversation.id) void loadLatest(true);
+    if (!event.conversationId || event.conversationId === conversation.id) onLive();
   });
   const [panelOpen, setPanelOpen] = useState(false);
 

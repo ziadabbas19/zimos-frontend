@@ -13,7 +13,7 @@ import { FunnelsPage } from "./FunnelsPage";
  */
 
 const funnel = (id: string, name: string, status: FunnelDto["status"], subdomain: string | null = null) =>
-  fake<FunnelDto>({ id, name, status, subdomain, publishedRevisionId: status === "draft" ? null : "rev_1", createdAt: "2026-10-01T10:00:00Z", updatedAt: "2026-10-05T10:00:00Z" });
+  fake<FunnelDto>({ id, name, status, subdomain, publishedRevisionId: status === "draft" ? null : "rev_1", stepCount: 3, createdAt: "2026-10-01T10:00:00Z", updatedAt: "2026-10-05T10:00:00Z" });
 
 const FUNNELS = [
   funnel("f1", "Headphones COD", "published", "headphones"),
@@ -32,7 +32,6 @@ function serve(funnels: FunnelDto[] = FUNNELS) {
   );
   api.request.mockImplementation(async (path: string, init?: { method?: string }) => {
     if (path === "/workspaces/ws_1/funnels" && !init?.method) return { funnels };
-    if (/\/funnels\/[^/]+\/steps$/.test(path) && !init?.method) return { steps: [{}, {}, {}] };
     if (/\/funnels\/f1\/(pause|resume)$/.test(path)) return { funnel: FUNNELS[0] };
     if (init?.method === "DELETE") return { deleted: true };
     return new Promise(() => undefined);

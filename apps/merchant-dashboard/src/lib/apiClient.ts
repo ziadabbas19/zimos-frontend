@@ -40,7 +40,10 @@ async function sendWithHolds<T>(path: string, opts?: Parameters<typeof send>[1])
 
 // Plain GETs are shared (lib/requestCache): one request for the same read
 // asked twice at once, the bootstrap's answers for the frame's first reads.
-// Anything else forgets what is kept, before it goes and once it is answered.
+// Anything else forgets what is kept, before it goes and once it is answered,
+// but for a POST that only works something out (PREVIEWS): it changes nothing,
+// and a till or an order form asks for one after every change to the lines.
+const PREVIEWS = /\/(?:(?:sales|manual|items|segments|combos|bundles)\/preview|refund-quote)$/;
 const clearSession = apiClient.clearSession.bind(apiClient);
 apiClient.clearSession = () => {
   endSession();
@@ -60,6 +63,7 @@ if (MULTI_ACCOUNT_ENABLED) {
 }
 apiClient.request = async function request<T>(path: string, opts?: Parameters<typeof send>[1]): Promise<T> {
   const method = opts?.method ?? "GET";
+  if (method === "POST" && PREVIEWS.test(path)) return sendWithHolds<T>(path, opts);
   if (method !== "GET") {
     forgetAll();
     try {

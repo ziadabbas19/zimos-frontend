@@ -3,7 +3,6 @@ import { Button } from "@store-builder/ui";
 import {
   funnelsDelete,
   funnelsList,
-  funnelsListSteps,
   funnelsPause,
   funnelsProblemsOf,
   funnelsPublish,
@@ -109,15 +108,6 @@ export function FunnelsPage() {
     );
   }, [funnels, query, status]);
   const filtered = query.trim() !== "" || status !== "all";
-
-  // The list endpoint has no step count; fetch each funnel's steps (read-only, parallel).
-  const idsKey = funnels.map((f) => f.id).join(",");
-  const stepCounts = useAsync(async () => {
-    const entries = await Promise.all(
-      funnels.map(async (f) => [f.id, (await funnelsListSteps(apiClient, workspaceId, f.id)).length] as const)
-    );
-    return new Map(entries);
-  }, [workspaceId, idsKey]);
 
   // Funnel stats need analytics.view; a role without it gets dashes and one sentence, not a 403.
   const { currentWorkspace } = useWorkspace();
@@ -264,7 +254,7 @@ export function FunnelsPage() {
       t={t}
       funnel={f}
       compact={compact}
-      stepCount={stepCounts.data?.get(f.id)}
+      stepCount={f.stepCount}
       stats={statsById.get(f.id)}
       showStats={analyticsAllowed}
       currency={currency}
