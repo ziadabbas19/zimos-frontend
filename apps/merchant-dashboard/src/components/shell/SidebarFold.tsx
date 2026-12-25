@@ -9,7 +9,8 @@ const STRINGS = {
 /**
  * The arrow across from the logo that folds the side menu to a rail of icons
  * and opens it again; on the rail it stands under the mark. It points the way
- * the menu's edge will move: mirrored in Arabic, turned round when folded.
+ * the menu's edge will move: mirrored in Arabic, turned round when folded. Under
+ * the pointer it leans that way.
  */
 export function SidebarFold({ rail, onToggle, controls }: { rail: boolean; onToggle: () => void; controls: string }) {
   const t = useT(STRINGS);
@@ -24,10 +25,17 @@ export function SidebarFold({ rail, onToggle, controls }: { rail: boolean; onTog
       aria-label={label}
       title={label}
       data-slot="menu-fold"
-      className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/20 transition-[background-color,color,scale] duration-150 ring-inset hover:bg-primary hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.94] motion-reduce:transition-none motion-reduce:active:scale-100 pointer-coarse:size-11"
+      className="group/fold flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-primary transition-colors duration-150 hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:size-11"
     >
-      <span className="flex transition-[rotate] duration-200 group-data-rail/menu:rotate-180 motion-reduce:transition-none">
-        <IconCaretLeft className="size-[18px] rtl:-scale-x-100" strokeWidth={2.25} aria-hidden />
+      {/* Turned on the house spring when the menu folds; the lean is inside the turn and the mirror, so it always leans the way it points. */}
+      <span className="flex transition-[rotate] duration-[var(--dur-move)] ease-[var(--ease-spring)] group-data-rail/menu:rotate-180 motion-reduce:transition-none">
+        <span className="flex rtl:-scale-x-100">
+          <IconCaretLeft
+            className="size-7 transition-[translate] duration-200 ease-[var(--ease-out)] group-hover/fold:-translate-x-1 group-active/fold:-translate-x-1.5 motion-reduce:transition-none"
+            strokeWidth={2.5}
+            aria-hidden
+          />
+        </span>
       </span>
     </button>
   );
