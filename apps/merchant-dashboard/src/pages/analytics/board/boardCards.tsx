@@ -161,19 +161,21 @@ export function BoardNumber({ def, sales, link }: Pick<BoardCardProps, "def" | "
   );
 }
 
-type Line = "grossSales" | "discounts" | "shipping" | "taxes" | "otherCharges" | "totalSales" | "refunds" | "netSales";
+type Line = "grossSales" | "discounts" | "shipping" | "taxes" | "otherCharges" | "totalSales" | "cancelledSales" | "returnedSales" | "refunds" | "netSales";
 
 /** The report behind a line, for the lines that have one. */
 const LINE_REPORTS: Partial<Record<Line, string>> = {
   grossSales: exploreLink("grossSales", "time"),
   discounts: exploreLink("discounts", "product"),
   totalSales: exploreLink("totalSales", "time"),
+  netSales: exploreLink("netSales", "time"),
 };
+const LESS: ReadonlySet<Line> = new Set(["discounts", "cancelledSales", "returnedSales", "refunds"]);
 
-/** How total sales is built up: the lines over it add up to it; refunds come after, being paid back later. */
+/** How total sales is built up: the lines over it add up to it, and those under it are what is taken off it to leave net sales. */
 function Breakdown({ sales, link }: Pick<BoardCardProps, "sales" | "link">) {
   const t = useT(BOARD_WORDS);
-  const lines: Line[] = ["grossSales", "discounts", "shipping", "taxes", "otherCharges", "totalSales", "refunds", "netSales"];
+  const lines: Line[] = ["grossSales", "discounts", "shipping", "taxes", "otherCharges", "totalSales", "cancelledSales", "returnedSales", "refunds", "netSales"];
   return (
     <dl className="divide-y divide-line text-[13px]">
       {lines
@@ -181,7 +183,7 @@ function Breakdown({ sales, link }: Pick<BoardCardProps, "sales" | "link">) {
         .map((key) => {
           const value = sales.kpis[key].value ?? 0;
           const change = kpiChange(sales, key);
-          const less = (key === "discounts" || key === "refunds") && value > 0;
+          const less = LESS.has(key) && value > 0;
           const report = LINE_REPORTS[key];
           const strong = key === "totalSales" || key === "netSales";
           return (

@@ -50,7 +50,7 @@
 }
 :root[data-plain] .zimos-segmented > [role="radio"][aria-checked="true"] {
   color: var(--color-primary-dark);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 @media (forced-colors: active) {
   :root[data-plain] .zimos-segmented-thumb {

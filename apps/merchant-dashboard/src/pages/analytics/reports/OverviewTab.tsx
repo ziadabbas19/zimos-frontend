@@ -29,6 +29,8 @@ const STRINGS = {
     breakdownHint: "How the total is built up.",
     grossSales: "Gross sales",
     discounts: "Discounts",
+    cancelledSales: "Cancelled orders",
+    returnedSales: "Returned orders",
     refunds: "Refunds",
     netSales: "Net sales",
     shipping: "Shipping charged",
@@ -89,6 +91,8 @@ const STRINGS = {
     breakdownHint: "مم يتكوّن الإجمالي.",
     grossSales: "المبيعات قبل الخصم",
     discounts: "الخصومات",
+    cancelledSales: "الطلبات الملغية",
+    returnedSales: "الطلبات المرتجعة",
     refunds: "المبالغ المستردة",
     netSales: "صافي المبيعات",
     shipping: "رسوم الشحن",
@@ -247,10 +251,12 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
                   [
                     ["grossSales", 1],
                     ["discounts", -1],
-                    ["refunds", -1],
-                    ["netSales", 1],
                     ["shipping", 1],
                     ["totalSales", 1],
+                    ["cancelledSales", -1],
+                    ["returnedSales", -1],
+                    ["refunds", -1],
+                    ["netSales", 1],
                   ] as const
                 ).map(([key, sign]) => {
                   const kpi = data.kpis[key];

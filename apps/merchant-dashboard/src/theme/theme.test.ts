@@ -21,6 +21,14 @@ function cssFiles(dir: string): string[] {
 }
 
 describe("the dashboard's theme", () => {
+  it("draws words in three weights, set in one place, and none as heavy as the browser's own bold", () => {
+    const type = read("theme/type.css");
+    expect(type).toMatch(/\.glass-app \{\s*--font-weight-medium: 450;\s*--font-weight-semibold: 550;\s*--font-weight-bold: 550;\s*\}/);
+    expect(type).toMatch(/\.glass-app :where\(b, strong, th\) \{\s*font-weight: var\(--font-weight-semibold\);/);
+    // A number written into a rule would step out of the scale.
+    for (const file of ["theme/type.css", "theme/plain.css"]) expect(read(file), file).not.toMatch(/font-weight: \d/);
+  });
+
   const tokens = read("ui/theme/tokens.css");
 
   it("has one brand, and every primary shade comes from it", () => {

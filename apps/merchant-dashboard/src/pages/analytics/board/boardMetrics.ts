@@ -9,6 +9,7 @@ import { dateFormat } from "@/lib/dates";
 /** The numbers of the board and the explorer, and which ways of splitting know them. No drawing in this file. */
 export type BoardMetric =
   | "totalSales"
+  | "netSales"
   | "grossSales"
   | "discounts"
   | "deliveredSales"
@@ -25,7 +26,7 @@ export type BoardMetric =
 const MONEY = new Set(["totalSales", "grossSales", "netSales", "discounts", "deliveredSales", "averageOrderValue"]);
 const isRate = (metric: string) => metric.endsWith("Rate");
 /** Up is bad news. */
-export const isInverted = (metric: string) => metric === "returnRate" || metric === "refunds" || metric === "abandonedCheckouts";
+export const isInverted = (metric: string) => metric === "returnRate" || metric === "cancelledSales" || metric === "returnedSales" || metric === "refunds" || metric === "abandonedCheckouts";
 
 export function formatMetric(metric: string, value: number | null | undefined, currency: string): string {
   if (isRate(metric)) return formatRate(value);
@@ -40,11 +41,11 @@ export function formatMetricAxis(metric: string, value: number): string {
 
 export type ExploreBy = "time" | ReportsBoardDimension;
 const VISIT: BoardMetric[] = ["sessions", "totalSales", "orders", "averageOrderValue", "conversionRate"];
-const ORDER: BoardMetric[] = ["totalSales", "orders", "averageOrderValue", "grossSales", "discounts", "units", "deliveredSales", "deliveryRate", "returnRate"];
+const ORDER: BoardMetric[] = ["totalSales", "netSales", "orders", "averageOrderValue", "grossSales", "discounts", "units", "deliveredSales", "deliveryRate", "returnRate"];
 
 /** The numbers each split knows (backend: board/dimensions.js); the first is the one it opens with. */
 export const METRICS_BY: Record<ExploreBy, BoardMetric[]> = {
-  time: ["totalSales", "orders", "averageOrderValue", "sessions", "conversionRate", "grossSales", "deliveredSales", "ordersFulfilled", "returningCustomerRate"],
+  time: ["totalSales", "netSales", "orders", "averageOrderValue", "sessions", "conversionRate", "grossSales", "deliveredSales", "ordersFulfilled", "returningCustomerRate"],
   channel: ORDER,
   product: ORDER,
   governorate: ORDER,

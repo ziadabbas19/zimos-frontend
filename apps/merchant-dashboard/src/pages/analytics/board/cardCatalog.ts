@@ -76,7 +76,7 @@ export const BOARD_CATALOG: readonly BoardCardDef[] = [
   card("kpi_delivery_rate", "numbers", IconMilestone, "Delivery rate", "نسبة التسليم", DELIVERY),
   card("kpi_return_rate", "numbers", IconReturns, "Return rate", "نسبة المرتجعات", DELIVERY),
   card("kpi_total_sales", "numbers", IconCash, "Total sales", "إجمالي المبيعات", exploreLink("totalSales", "time")),
-  card("kpi_net_sales", "numbers", IconCash, "Net sales", "صافي المبيعات"),
+  card("kpi_net_sales", "numbers", IconCash, "Net sales", "صافي المبيعات", exploreLink("netSales", "time")),
   card("kpi_average_order_value", "numbers", IconReceipt, "Average order value", "متوسط قيمة الطلب", exploreLink("averageOrderValue", "time")),
   card("kpi_sessions", "numbers", IconActivity, "Sessions", "الزيارات", exploreLink("sessions", "time")),
   card("kpi_conversion_rate", "numbers", IconPercent, "Conversion rate", "معدل التحويل", exploreLink("conversionRate", "time")),

@@ -8,7 +8,7 @@ import type { ReportsBoardList, ReportsBoardMoney, ReportsBoardTargets } from "@
  * wrote while the store keeps no rates. Counts and percentages never are.
  */
 const MONEY_KEYS = new Set([
-  "sales", "totalSales", "grossSales", "netSales", "deliveredSales", "discounts", "refunds", "shipping", "taxes", "otherCharges",
+  "sales", "totalSales", "grossSales", "netSales", "deliveredSales", "discounts", "cancelledSales", "returnedSales", "refunds", "shipping", "taxes", "otherCharges",
   "averageOrderValue", "newCustomerSales", "returningCustomerSales", "abandonedValue",
   "openAmount", "disputedAmount", "averageSale",
 ]);

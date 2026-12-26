@@ -34,6 +34,9 @@ const day = (date: string, sales: number, orders: number): InsightsDay => ({
 
 const VALUES: Partial<Record<InsightsMetricKey, { value: number | null; previous: number | null }>> = {
   sales: { value: 250000, previous: 200000 },
+  cancelledSales: { value: 60000, previous: 0 },
+  returnedSales: { value: 30000, previous: 0 },
+  netSales: { value: 160000, previous: 200000 },
   orders: { value: 10, previous: 20 },
   averageOrderValue: { value: 25000, previous: 10000 },
   conversionRate: { value: 2.5, previous: 2 },
@@ -49,7 +52,11 @@ const period = fake<StorePeriod>({
     data: fake<InsightsOverview>({
       range: { from: "2026-09-19T00:00:00.000Z", to: "2026-09-21T00:00:00.000Z", timeZone: "UTC" },
       currency: "EGP",
-      metrics: fake<InsightsOverview["metrics"]>(Object.fromEntries(HOME_METRICS.map(({ id }) => [id, VALUES[id] ?? { value: 0, previous: 0 }]))),
+      metrics: fake<InsightsOverview["metrics"]>({
+        refunds: { value: 0, previous: 0 },
+        ...Object.fromEntries(HOME_METRICS.map(({ id }) => [id, { value: 0, previous: 0 }])),
+        ...VALUES,
+      }),
       series: [day("2026-09-19", 90000, 4), day("2026-09-20", 160000, 6)],
       previousSeries: [day("2026-09-17", 70000, 4), day("2026-09-18", 130000, 6)],
     }),
@@ -89,6 +96,21 @@ describe("the four numbers", () => {
       await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: new RegExp(`^${title.en}`) }));
       expect(screen.getByRole("img", { name: title.en }), title.en).toBeInTheDocument();
     }
+    // One dialog for every number there is: past the default 5 s on a busy machine.
+  }, 60_000);
+
+  it("says what lies between total sales and net sales, under the days of either", async () => {
+    const { user } = renderWithProviders(<HomeNumbers period={period} />);
+    const lines = () => screen.queryAllByRole("term").map((term) => `${term.textContent} ${term.nextElementSibling?.textContent}`);
+    expect(lines()).toHaveLength(5);
+    expect(lines()[0]).toMatch(/^Total sales .*2,500/);
+    expect(lines()[1]).toMatch(/^Cancelled orders −.*600/);
+    expect(lines()[2]).toMatch(/^Returned orders −.*300/);
+    // Nothing was paid back: no minus on a zero.
+    expect(lines()[3]).toMatch(/^Refunds [^−]*0/);
+    expect(lines()[4]).toMatch(/^Net sales .*1,600/);
+    await user.click(cards()[1]);
+    expect(lines()).toHaveLength(0);
   });
 
   it("leaves out a day with nothing to work a rate out from, and draws a loss under zero", () => {

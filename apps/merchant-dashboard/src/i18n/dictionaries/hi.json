@@ -2321,7 +2321,6 @@
   "Previous period": "पिछली अवधि",
   "No previous period to compare": "तुलना के लिए कोई पिछली अवधि नहीं",
   "Gross sales": "कुल बिक्री",
-  "Value of the orders placed, minus cancelled and rejected ones.": "दिए गए ऑर्डर की कीमत, रद्द और अस्वीकार किए गए ऑर्डर घटाकर।",
   "Orders placed in this period.": "इस अवधि में दिए गए ऑर्डर।",
   "Gross sales ÷ orders.": "कुल बिक्री ÷ ऑर्डर।",
   "Orders delivered": "डिलीवर हुए ऑर्डर",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "रोज़ के ऑर्डर, पिछली अवधि के मुक़ाबले।",
   "Sales breakdown": "बिक्री का ब्योरा",
   "Where the money in this period stands.": "इस अवधि में पैसा कहाँ खड़ा है।",
-  "All placed orders, minus cancelled and rejected": "दिए गए सभी ऑर्डर, रद्द और अस्वीकार किए गए घटाकर",
   "Orders that reached the customer": "वे ऑर्डर जो ग्राहक तक पहुँचे",
   "Payments recorded": "दर्ज भुगतान",
   "Money given back": "लौटाया गया पैसा",
@@ -13155,5 +13153,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "“{carrier}” मैनुअल शिपिंग कंपनी का नाम नहीं हो सकता। {carrier} से शिप करने के लिए इसे ऐप में जोड़ें, फिर {carrier} वाला विकल्प चुनें।",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "हर ऑर्डर के लिए एक मैनुअल शिपमेंट दर्ज करता है। यहाँ से बुक करने के लिए ऐप में शिपिंग कंपनी जोड़ें।",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "कोई वेबहुक नए ऑर्डर नहीं सुनता। ऐप में «कोई और ऐप» के तहत एक जोड़ें।",
-  "A minimum order amount is set in Discounts → Minimum order.": "न्यूनतम ऑर्डर रकम छूट → न्यूनतम ऑर्डर में सेट होती है।"
+  "A minimum order amount is set in Discounts → Minimum order.": "न्यूनतम ऑर्डर रकम छूट → न्यूनतम ऑर्डर में सेट होती है।",
+  "Cancelled orders": "रद्द किए गए ऑर्डर",
+  "Every order placed, cancelled ones included.": "दिए गए सभी ऑर्डर, रद्द किए गए ऑर्डर सहित।"
 }

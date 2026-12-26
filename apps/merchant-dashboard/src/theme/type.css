@@ -2,29 +2,40 @@
  * How the merchant's pages are set: one scale of type and one rhythm of space,
  * read off the elements the pages already draw, so that no page picks its own.
  *
- *   28  the page's title, its main figures
+ *   24  the page's title, its main figures
  *   16  the title of a card or a group
  *   14  what is read: names, rows, fields
  *   13  what goes with it: dates, notes, table heads, labels
  *   12  a count in a badge, and nothing smaller
  *
- * Three weights: 400 to read, 500 for what is pressed or named, 600 for a
- * title or a figure. Size makes the order, so weight does not have to.
+ * Three weights: 400 to read, 450 for what is pressed or named, 550 for a
+ * title or a figure. Alexandria is a wide face and reads a step heavier than
+ * its number: at 500 and 600 a page of names and amounts was all bold, and
+ * nothing in it stood out. It is one variable file, so the steps between are
+ * there to use. Size makes the order, so weight does not have to.
  * Space goes 8 inside a pair, 16 between cards, 24 under a title, 40 between
  * two parts of a page.
  * Imported last (main.tsx).
  * ------------------------------------------------------------------ */
+.glass-app {
+  --font-weight-medium: 450;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 550;
+}
 .glass-app main {
   --text-xs: 0.8125rem;
   --text-xs--line-height: calc(1.125 / 0.8125);
-  --font-weight-bold: 600;
+}
+/* The browser's own bold is 700, a weight the scale does not have. */
+.glass-app :where(b, strong, th) {
+  font-weight: var(--font-weight-semibold);
 }
 
 /* The page's title. */
 .glass-app main h1 {
-  font-size: 1.75rem;
-  line-height: 2.25rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.02em;
 }
 :root[dir="rtl"] .glass-app main h1 {
@@ -32,8 +43,8 @@
 }
 @media (max-width: 47.99rem) {
   .glass-app main h1 {
-    font-size: 1.5rem;
-    line-height: 2rem;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
   }
 }
 
@@ -43,20 +54,20 @@
 .glass-app main :is([data-slot="card"], [class~="bg-paper-raised"]) h2[class~="font-display"][class~="text-lg"] {
   font-size: 1rem;
   line-height: 1.5rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 /* A part of the page, outside any card. */
 .glass-app main [data-slot="part-title"] {
   font-size: 1.125rem;
   line-height: 1.75rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 /* A figure: digits of one width, so a column of them lines up. */
 .glass-app main [data-slot="figure"] {
-  font-size: 1.75rem;
-  line-height: 2.25rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -78,7 +89,7 @@
 /* A table's head names its columns; the rows are what is read. */
 .glass-app main table thead th {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-medium);
 }
 
 /* A card's inside starts on one line: its title, its text, the first column of its table. */

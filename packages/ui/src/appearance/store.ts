@@ -10,9 +10,9 @@ import { useSyncExternalStore } from "react";
  * theme/liquid-glass.css read. The pre-paint script in index.html sets the
  * same things from the same keys before the first frame; a test runs both
  * over the same storage and compares what they leave on <html>. While nothing
- * was chosen here, the merchant dashboard says what both open in: dark on a
- * computer, the marketing site's light or dark on the sign-in screens
- * (preferScheme below).
+ * was chosen here, the merchant dashboard says what both open in: the device's
+ * light or dark, the marketing site's on the sign-in screens (preferScheme
+ * below).
  *
  * The same choices are also kept on the signed-in account, so they follow it
  * to another device: that is lib/appearanceSync.ts, which reads and writes
@@ -124,7 +124,7 @@ function chosenDarkLook(): DarkLook {
 }
 
 /**
- * Light or dark to open in while nothing was chosen here, in place of Light: the merchant dashboard opens dark on a computer, and its
+ * Light or dark to open in while nothing was chosen here, in place of Light: the merchant dashboard opens as the device is set, and its
  * sign-in screens in the one chosen on the marketing site (apps/merchant-dashboard/src/lib/siteTheme.ts).
  * Never kept, never sent to the account; a look chosen here wins over it.
  */

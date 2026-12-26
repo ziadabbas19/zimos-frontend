@@ -2321,7 +2321,6 @@
   "Previous period": "Vorige periode",
   "No previous period to compare": "Geen vorige periode om mee te vergelijken",
   "Gross sales": "Brutoverkoop",
-  "Value of the orders placed, minus cancelled and rejected ones.": "Waarde van de geplaatste bestellingen, min geannuleerde en geweigerde.",
   "Orders placed in this period.": "Bestellingen geplaatst in deze periode.",
   "Gross sales ÷ orders.": "Brutoverkoop ÷ bestellingen.",
   "Orders delivered": "Bezorgde bestellingen",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "Bestellingen per dag, ten opzichte van de vorige periode.",
   "Sales breakdown": "Verkoopoverzicht",
   "Where the money in this period stands.": "Hoe het geld in deze periode ervoor staat.",
-  "All placed orders, minus cancelled and rejected": "Alle geplaatste bestellingen, min geannuleerde en geweigerde",
   "Orders that reached the customer": "Bestellingen die de klant hebben bereikt",
   "Payments recorded": "Vastgelegde betalingen",
   "Money given back": "Teruggegeven geld",
@@ -13155,5 +13153,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "“{carrier}” kan geen handmatige koeriersnaam zijn. Om met {carrier} te verzenden, koppel je het onder Apps en kies je de optie {carrier}.",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "Legt voor elke bestelling een handmatige zending vast. Koppel een koerier onder Apps om vanaf hier te boeken.",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "Geen enkele webhook luistert naar nieuwe bestellingen. Voeg er een toe onder Apps, bij “Elke andere app”.",
-  "A minimum order amount is set in Discounts → Minimum order.": "Een minimumbestelbedrag stel je in bij Kortingen → Minimale bestelling."
+  "A minimum order amount is set in Discounts → Minimum order.": "Een minimumbestelbedrag stel je in bij Kortingen → Minimale bestelling.",
+  "Cancelled orders": "Geannuleerde bestellingen",
+  "Every order placed, cancelled ones included.": "Alle geplaatste bestellingen, ook de geannuleerde."
 }
