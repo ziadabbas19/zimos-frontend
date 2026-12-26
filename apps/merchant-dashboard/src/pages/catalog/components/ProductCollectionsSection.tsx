@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { ToneIcon } from "@/components/IconTile";
+import { Link } from "react-router-dom";
 import { Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import type { CollectionSummary } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -8,14 +10,15 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Select } from "@/components/Select";
+import { IconStock } from "@/components/icons";
 
 const STRINGS = {
   en: {
     title: "Collections",
-    description: "Storefront groupings this product appears in.",
     none: "Not in any collection yet.",
     removeFrom: "Remove from {name}",
-    noCollections: "No collections exist yet — create one on the Collections page.",
+    noCollections: "No collections yet.",
+    createOne: "Create one",
     inAll: "In every collection already.",
     pick: "Add to a collection…",
     add: "Add",
@@ -24,10 +27,10 @@ const STRINGS = {
   },
   ar: {
     title: "المجموعات",
-    description: "مجموعات المتجر التي يظهر فيها هذا المنتج.",
     none: "ليس ضمن أي مجموعة بعد.",
     removeFrom: "إزالة من {name}",
-    noCollections: "لا توجد مجموعات بعد — أنشئ واحدة من صفحة المجموعات.",
+    noCollections: "لا توجد مجموعات بعد.",
+    createOne: "أنشئ مجموعة",
     inAll: "موجود في كل المجموعات بالفعل.",
     pick: "أضف إلى مجموعة…",
     add: "إضافة",
@@ -87,8 +90,10 @@ export function ProductCollectionsSection({ productId, memberships, onChanged }:
   return (
     <Card>
       <CardContent className="pt-6">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-        <p className="text-sm text-ink-soft">{t.description}</p>
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconStock} tone="teal" />
+          {t.title}
+        </h2>
 
         <div className="mt-4 flex flex-wrap gap-2">
           {memberships.length === 0 && (
@@ -119,9 +124,16 @@ export function ProductCollectionsSection({ productId, memberships, onChanged }:
             <span className="text-sm text-danger">{errorMessage(all.error)}</span>
           ) : available.length === 0 ? (
             <span className="text-sm text-ink-soft">
-              {(all.data ?? []).length === 0
-                ? t.noCollections
-                : t.inAll}
+              {(all.data ?? []).length === 0 ? (
+                <>
+                  {t.noCollections}{" "}
+                  <Link to="/catalog/collections" className="font-medium text-primary underline-offset-2 hover:underline">
+                    {t.createOne}
+                  </Link>
+                </>
+              ) : (
+                t.inAll
+              )}
             </span>
           ) : (
             <>

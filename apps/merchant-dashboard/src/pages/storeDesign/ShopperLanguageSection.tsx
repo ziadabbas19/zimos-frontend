@@ -1,51 +1,91 @@
 import { useState } from "react";
+import { Button, Input } from "@store-builder/ui";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Section } from "@/components/Section";
 import { Segmented } from "@/components/Segmented";
 import { useToast } from "@/components/Toast";
+import { IconGlobe, IconPhoneDevice } from "@/components/icons";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { STORE_ALWAYS_LIGHT_ENABLED } from "@/lib/features";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 
 const STRINGS = {
   en: {
-    title: "Shoppers' language and look",
-    description: "The language and the look your store opens in, and whether shoppers can switch them.",
+    title: "Shoppers' language",
+    description: "The language your store opens in, and whether shoppers can switch it.",
     opensIn: "Store opens in",
     opensInHint: "A shopper's own choice wins. Anything you haven't translated shows as you wrote it.",
     ar: "Arabic",
     en: "English",
     button: "Show the language button",
-    buttonHint: "A button in your store's header and phone menu that switches between Arabic and English.",
+    buttonHint: "In your store's header and phone menu.",
     ownHeader: "Your store's current header has its own switch: website editor → Header.",
     looksIn: "Store looks",
-    looksInHint: "Light or dark. A shopper's own choice wins while the button shows.",
+    looksInHint: "A shopper's own choice wins while the button shows.",
     light: "Light",
     dark: "Dark",
     modeButton: "Show the light/dark button",
-    modeButtonHint: "A button beside the language one that switches your store between light and dark.",
+    modeButtonHint: "Beside the language button.",
+    digits: "1, 2, 3 in Arabic",
+    digitsHint: "Prices and numbers in the Arabic store, instead of ١، ٢، ٣.",
+    whole: "Hide .00 on whole prices",
+    wholeHint: "A price with piastres keeps them.",
+    toolbar: "Bottom bar on phones",
+    toolbarHint: "Home, shop, cart and search, always in reach.",
+    floating: "Floating bar",
+    floatingHint: "A rounded card with home, sections, your offers, search and WhatsApp. It steps aside while scrolling down.",
+    offerLabel: "Offers button: its name",
+    offerHref: "Offers button: its link",
+    offerEmpty: "Offers",
+    offerHrefExample: "e.g. /products?collection=offers",
+    offerBoth: "The button needs a name and a link. Empty both to remove it.",
+    saveOffer: "Save the button",
+    buyBar: "Buy bar with the product on it",
+    buyBarHint: "On the product page: its picture, name and price beside “Add to cart”, on computers too.",
     ownMode: "Your store's current header has its own light/dark switch.",
     darkAlready: "Your store's template is dark already, so it has no light look to switch to.",
+    lookTitle: "The store on a phone",
+    lookDescription: "The bars that keep buying and moving around in reach.",
     saved: "Saved.",
   },
   ar: {
-    title: "لغة المتجر ومظهره للمشترين",
-    description: "اللغة والمظهر اللذان يفتح بهما متجرك، وهل يستطيع المشتري تغييرهما.",
+    title: "لغة المتجر للمشترين",
+    description: "اللغة التي يفتح بها متجرك، وهل يستطيع المشتري تغييرها.",
     opensIn: "يفتح المتجر بـ",
     opensInHint: "اختيار المشتري نفسه يتقدّم على هذا. وما لم تترجمه يظهر كما كتبته.",
     ar: "العربية",
     en: "الإنجليزية",
     button: "إظهار زر اللغة",
-    buttonHint: "زر في رأس متجرك وقائمة الجوال للتبديل بين العربية والإنجليزية.",
+    buttonHint: "في رأس متجرك وقائمة الجوال.",
     ownHeader: "رأس متجرك الحالي له زر خاص به: محرر الموقع ← الرأس.",
     looksIn: "مظهر المتجر",
-    looksInHint: "فاتح أو داكن. اختيار المشتري نفسه يتقدّم على هذا ما دام الزر ظاهرًا.",
+    looksInHint: "اختيار المشتري نفسه يتقدّم على هذا ما دام الزر ظاهرًا.",
     light: "فاتح",
     dark: "داكن",
     modeButton: "إظهار زر الفاتح/الداكن",
-    modeButtonHint: "زر بجانب زر اللغة يبدّل متجرك بين الفاتح والداكن.",
+    modeButtonHint: "بجانب زر اللغة.",
+    digits: "أرقام 1، 2، 3 بالعربية",
+    digitsHint: "الأسعار والأعداد في المتجر العربي بدل ١، ٢، ٣.",
+    whole: "إخفاء 00. من الأسعار الصحيحة",
+    wholeHint: "السعر الذي به قروش يحتفظ بها.",
+    toolbar: "شريط سفلي على الجوال",
+    toolbarHint: "الرئيسية والتسوق والسلة والبحث في متناول اليد دائمًا.",
+    floating: "شريط عائم",
+    floatingHint: "بطاقة بحواف دائرية فيها الرئيسية والأقسام وعروضك والبحث وواتساب. تختفي أثناء النزول في الصفحة.",
+    offerLabel: "زر العروض: اسمه",
+    offerHref: "زر العروض: رابطه",
+    offerEmpty: "العروض",
+    offerHrefExample: "مثلًا: /products?collection=offers",
+    offerBoth: "الزر يحتاج اسمًا ورابطًا. أفرغ الخانتين لإزالته.",
+    saveOffer: "حفظ الزر",
+    buyBar: "شريط شراء عليه المنتج",
+    buyBarHint: "في صفحة المنتج: صورته واسمه وسعره بجانب «أضف للسلة»، وعلى الكمبيوتر أيضًا.",
     ownMode: "رأس متجرك الحالي له زر فاتح/داكن خاص به.",
     darkAlready: "قالب متجرك داكن أصلًا، فليس له مظهر فاتح يُبدَّل إليه.",
+    lookTitle: "المتجر على الهاتف",
+    lookDescription: "الأشرطة التي تُبقي الشراء والتنقل في متناول اليد.",
     saved: "تم الحفظ.",
   },
 } satisfies Messages;
@@ -61,6 +101,13 @@ type Blob = Record<string, unknown>;
  *   localeSwitch      the language button in a template's header and phone menu
  *   colorMode         "light" | "dark": the look an imported template opens in (storefront lib/storeColorMode)
  *   colorModeSwitch   the light/dark button beside the language one
+ *   digits            "latin": 1, 2, 3 on the Arabic store
+ *   wholePrices       no ".00" on a price without piastres
+ *
+ * and, beside it, `mobileToolbar`: the bar along the bottom of a phone
+ * (storefront components/shell/ThemeChrome). `toolbar` ({ style: "floating",
+ * offer }) draws it as a card, `buyBar` ({ style: "card" }) the product page's
+ * buy bar with the product on it (storefront lib/phoneBar).
  *
  * A store that never saved it reads as Arabic, light and no buttons: exactly
  * how every store worked before.
@@ -70,6 +117,9 @@ interface ShopperDisplay {
   localeSwitch: boolean;
   colorMode: "light" | "dark";
   colorModeSwitch: boolean;
+  /** "auto" is the language's own digits, ١، ٢، ٣ in Arabic. */
+  digits: "auto" | "latin";
+  wholePrices: boolean;
 }
 
 /** Templates that are dark already (storefront lib/xsDarkPalette.mjs NATIVE_DARK_LOOKS): no light look to switch to. */
@@ -84,6 +134,8 @@ function readShopperDisplay(themeSettings: unknown): ShopperDisplay {
     localeSwitch: display.localeSwitch === true,
     colorMode: display.colorMode === "dark" ? "dark" : "light",
     colorModeSwitch: display.colorModeSwitch === true,
+    digits: display.digits === "latin" ? "latin" : "auto",
+    wholePrices: display.wholePrices === true,
   };
 }
 
@@ -99,8 +151,46 @@ function withShopperDisplay(themeSettings: Blob, change: Partial<ShopperDisplay>
   return { ...themeSettings, shopperDisplay: { ...kept, locale: was.locale, localeSwitch: was.localeSwitch, ...change } };
 }
 
-/** Store settings → Languages: the language and the look the store opens in, and their buttons. Each change saves at once. */
-export function ShopperLanguageSection() {
+const objectOf = (value: unknown): Blob => (value && typeof value === "object" && !Array.isArray(value) ? (value as Blob) : {});
+
+/** The floating bar's raised button: its name and link, saved together. */
+function OfferButtonFields({ saved, busy, t, onSave }: { saved: Blob; busy: boolean; t: { offerLabel: string; offerHref: string; offerHrefExample: string; offerBoth: string; offerEmpty: string; saveOffer: string }; onSave: (offer: { label: string; href: string } | null) => void }) {
+  const [label, setLabel] = useState(typeof saved.label === "string" ? saved.label : "");
+  const [href, setHref] = useState(typeof saved.href === "string" ? saved.href : "");
+  // Half a button used to save as no button, without a word.
+  const [half, setHalf] = useState(false);
+  return (
+    <form
+      className="grid gap-2 py-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const incomplete = Boolean(label.trim()) !== Boolean(href.trim());
+        setHalf(incomplete);
+        if (!incomplete) onSave(label.trim() ? { label: label.trim(), href: href.trim() } : null);
+      }}
+    >
+      <label className="block text-xs text-ink-soft">
+        {t.offerLabel}
+        <Input className="mt-1" dir="auto" maxLength={20} aria-invalid={(half && !label.trim()) || undefined} placeholder={t.offerEmpty} value={label} onChange={(e) => setLabel(e.target.value)} />
+      </label>
+      <label className="block text-xs text-ink-soft">
+        {t.offerHref}
+        <Input className="mt-1" dir="ltr" maxLength={300} aria-invalid={(half && !href.trim()) || undefined} placeholder={t.offerHrefExample} value={href} onChange={(e) => setHref(e.target.value)} />
+      </label>
+      <Button type="submit" variant="outline" disabled={busy}>
+        {t.saveOffer}
+      </Button>
+      {half && (
+        <p role="alert" className="text-xs font-medium text-danger sm:col-span-3">
+          {t.offerBoth}
+        </p>
+      )}
+    </form>
+  );
+}
+
+/** What both sections below read, and how a change of either is saved: at once, on the server's copy. */
+function useShopperDisplay() {
   const t = useT(STRINGS);
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -113,16 +203,22 @@ export function ShopperLanguageSection() {
   // The button sits in an imported template's header; any other header has its own switch in the editor.
   const xsLook = (themeSettings as Blob | undefined)?.xsLook;
   const templateHeader = typeof xsLook === "string" && xsLook.trim() !== "";
-  const darkAlready = templateHeader && DARK_ALREADY.has(String(xsLook));
 
-  async function change(next: Partial<ShopperDisplay>) {
+  function change(next: Partial<ShopperDisplay>) {
+    return write((current) => {
+      const was = readShopperDisplay(current);
+      if (Object.entries(next).every(([key, value]) => was[key as keyof ShopperDisplay] === value)) return null;
+      return withShopperDisplay(current, next);
+    });
+  }
+
+  async function write(next: (current: Blob) => Blob | null) {
     setBusy(true);
     try {
       // Built on the server's copy, so nothing another screen saved meanwhile is lost (lib/themeSettingsSave).
       await save((current) => {
-        const was = readShopperDisplay(current);
-        if (Object.entries(next).every(([key, value]) => was[key as keyof ShopperDisplay] === value)) return null;
-        return { themeSettings: withShopperDisplay(current, next) };
+        const themeSettings = next(current);
+        return themeSettings && { themeSettings };
       });
       toast.success(t.saved);
     } catch (err) {
@@ -132,13 +228,36 @@ export function ShopperLanguageSection() {
     }
   }
 
+  return { t, busy, themeSettings, display, xsLook, templateHeader, change, write };
+}
+
+type SwitchRow = [label: string, hint: string, checked: boolean, set: (on: boolean) => Promise<void>];
+
+function SwitchRows({ rows, busy }: { rows: SwitchRow[]; busy: boolean }) {
+  return rows.map(([label, hint, checked, set]) => (
+    <label key={label} className="flex cursor-pointer items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-ink">{label}</span>
+        <span className="mt-0.5 block text-xs text-ink-soft">{hint}</span>
+      </span>
+      <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={checked} disabled={busy} onChange={(e) => void set(e.target.checked)} />
+    </label>
+  ));
+}
+
+/** Site settings → Languages: the language the store opens in, its button, and how numbers read. Each change saves at once. */
+export function ShopperLanguageSection() {
+  const { t, busy, display, templateHeader, change } = useShopperDisplay();
+
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconGlobe} tone="green" description={t.description}>
       <div className="divide-y divide-line" data-slot="shopper-language">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-ink">{t.opensIn}</p>
-            <p className="mt-0.5 text-xs text-ink-soft">{t.opensInHint}</p>
+            <div className="flex items-center gap-1.5">
+              <p className="text-sm font-medium text-ink">{t.opensIn}</p>
+              <HelpMark>{t.opensInHint}</HelpMark>
+            </div>
           </div>
           <Segmented
             size="sm"
@@ -166,40 +285,94 @@ export function ShopperLanguageSection() {
             onChange={(e) => void change({ localeSwitch: e.target.checked })}
           />
         </label>
-        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-ink">{t.looksIn}</p>
-            <p className="mt-0.5 text-xs text-ink-soft">{darkAlready ? t.darkAlready : t.looksInHint}</p>
-          </div>
-          {!darkAlready && (
-            <Segmented
-              size="sm"
-              value={display.colorMode}
-              onChange={(colorMode) => {
-                if (!busy) void change({ colorMode });
-              }}
-              label={t.looksIn}
-              options={[
-                { value: "light", label: t.light },
-                { value: "dark", label: t.dark },
-              ]}
-            />
-          )}
-        </div>
-        {!darkAlready && (
-          <label className="flex cursor-pointer items-start justify-between gap-3 pt-3">
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium text-ink">{t.modeButton}</span>
-              <span className="mt-0.5 block text-xs text-ink-soft">{templateHeader ? t.modeButtonHint : `${t.modeButtonHint} ${t.ownMode}`}</span>
-            </span>
-            <input
-              type="checkbox"
-              className="mt-0.5 size-5 shrink-0 accent-primary"
-              checked={display.colorModeSwitch}
-              disabled={busy}
-              onChange={(e) => void change({ colorModeSwitch: e.target.checked })}
-            />
-          </label>
+        <SwitchRows
+          busy={busy}
+          rows={[
+            [t.digits, t.digitsHint, display.digits === "latin", (on) => change({ digits: on ? "latin" : "auto" })],
+            [t.whole, t.wholeHint, display.wholePrices, (on) => change({ wholePrices: on })],
+          ]}
+        />
+      </div>
+    </Section>
+  );
+}
+
+/** Site settings → General: light or dark, and the bars a phone keeps in reach. Each change saves at once. */
+export function ShopperLookSection() {
+  const { t, busy, themeSettings, display, xsLook, templateHeader, change, write } = useShopperDisplay();
+  const darkAlready = templateHeader && DARK_ALREADY.has(String(xsLook));
+  const bar = (themeSettings as Blob | undefined)?.mobileToolbar === true;
+  const toolbar = objectOf((themeSettings as Blob | undefined)?.toolbar);
+  const floating = toolbar.style === "floating";
+
+  return (
+    <Section title={t.lookTitle} icon={IconPhoneDevice} tone="blue" description={t.lookDescription}>
+      <div className="divide-y divide-line" data-slot="shopper-look">
+        {/* Where every store is light the storefront reads neither: a switch that does nothing is not offered. */}
+        {!STORE_ALWAYS_LIGHT_ENABLED && (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <p className="text-sm font-medium text-ink">{t.looksIn}</p>
+                  {!darkAlready && <HelpMark>{t.looksInHint}</HelpMark>}
+                </div>
+                {darkAlready && <p className="mt-0.5 text-xs text-ink-soft">{t.darkAlready}</p>}
+              </div>
+              {!darkAlready && (
+                <Segmented
+                  size="sm"
+                  value={display.colorMode}
+                  onChange={(colorMode) => {
+                    if (!busy) void change({ colorMode });
+                  }}
+                  label={t.looksIn}
+                  options={[
+                    { value: "light", label: t.light },
+                    { value: "dark", label: t.dark },
+                  ]}
+                />
+              )}
+            </div>
+            {!darkAlready && (
+              <label className="flex cursor-pointer items-start justify-between gap-3 py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-ink">{t.modeButton}</span>
+                  <span className="mt-0.5 block text-xs text-ink-soft">{templateHeader ? t.modeButtonHint : `${t.modeButtonHint} ${t.ownMode}`}</span>
+                </span>
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-5 shrink-0 accent-primary"
+                  checked={display.colorModeSwitch}
+                  disabled={busy}
+                  onChange={(e) => void change({ colorModeSwitch: e.target.checked })}
+                />
+              </label>
+            )}
+          </>
+        )}
+        <SwitchRows
+          busy={busy}
+          rows={[
+            [t.buyBar, t.buyBarHint, objectOf((themeSettings as Blob | undefined)?.buyBar).style === "card", (on) => write((current) => ({ ...current, buyBar: { ...objectOf(current.buyBar), style: on ? "card" : "plain" } }))],
+            [t.toolbar, t.toolbarHint, bar, (on) => write((current) => ({ ...current, mobileToolbar: on }))],
+            ...(bar
+              ? ([[t.floating, t.floatingHint, floating, (on) => write((current) => ({ ...current, toolbar: { ...objectOf(current.toolbar), style: on ? "floating" : "plain" } }))]] satisfies SwitchRow[])
+              : []),
+          ]}
+        />
+        {bar && floating && (
+          <OfferButtonFields
+            saved={objectOf(toolbar.offer)}
+            busy={busy}
+            t={t}
+            onSave={(offer) =>
+              void write((current) => {
+                const { offer: _was, ...kept } = objectOf(current.toolbar);
+                return { ...current, toolbar: offer ? { ...kept, offer } : kept };
+              })
+            }
+          />
         )}
       </div>
     </Section>

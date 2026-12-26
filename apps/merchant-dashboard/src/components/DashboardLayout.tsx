@@ -1,9 +1,7 @@
 import { Outlet, useLocation } from "react-router-dom";
-import { useCallback, useEffect, useState } from "react";
-import { IconSidebar } from "@/components/icons";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { IconCollapse } from "@/components/icons";
 import { FOCUS_TOGGLE_EVENT, KeyboardShortcuts } from "@/components/KeyboardShortcuts";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { AccessBanner } from "@/components/AccessBanner";
 import { BalanceWidget } from "@/components/OrdersLock";
 import { EmailConfirmBanner } from "@/components/EmailConfirmBanner";
@@ -22,31 +20,42 @@ import { OverlayRoot } from "@/components/overlayRoot";
 import { AccountMenu } from "@/components/shell/AccountMenu";
 import { Breadcrumbs } from "@/components/shell/Breadcrumbs";
 import { PhoneMenu } from "@/components/shell/PhoneMenu";
+import { SectionTabs } from "@/components/shell/SectionTabs";
+import { SidebarFold } from "@/components/shell/SidebarFold";
 import { SidebarNav } from "@/components/shell/SidebarNav";
 import { useScrollRestoration } from "@/lib/scrollRestore";
+import { storeTabIconOf } from "@/lib/storeIcon";
+import { HELP_CHAT_ENABLED } from "@/lib/features";
+
+// The assistant and its written answers in a file of their own: no page waits for them.
+const HelpChat = lazy(() => import("@/components/help/HelpChat").then((m) => ({ default: m.HelpChat })));
 
 const STRINGS = {
   en: {
-    hideMenu: "Hide the side menu",
     showMenu: "Show the side menu",
     toolbar: "Toolbar",
   },
   ar: {
-    hideMenu: "إخفاء القائمة الجانبية",
     showMenu: "إظهار القائمة الجانبية",
     toolbar: "شريط الأدوات",
   },
 } satisfies Messages;
 
 const SIDE_MENU_ID = "zimos-side-menu";
+/** Whether the side menu is folded to a rail of icons, kept on this device. */
+const RAIL_KEY = "zimos.menu.rail";
 
 /**
- * The dashboard's frame, three glass panes over the backdrop (`.glass-app`;
- * the material is in theme/liquid-glass.css and theme/glass/menu.css):
+ * The dashboard's frame, glass panes over the backdrop (`.glass-app`; the
+ * material is in theme/liquid-glass.css and theme/glass/menu.css). From `md` up
+ * the menu and the toolbar stand off the window's edges, like the page's cards:
  *
- *   - the side menu (components/shell/SidebarNav.tsx), from `md` up;
- *   - the toolbar: hide/show the side menu, where you are, then search, the
- *     store's link, the language, light or dark, alerts and the account;
+ *   - the side menu (components/shell/SidebarNav.tsx), from `md` up, with the
+ *     arrow that folds it across from its logo;
+ *   - the toolbar: where you are, search in the middle, then
+ *     only what is used all day — the store's link, alerts and the account with
+ *     its stores (components/shell/AccountMenu.tsx). The language and light or
+ *     dark are set once: they are at the foot of the side menu;
  *   - the page.
  *
  * On a phone the side menu is the dock (components/MobileTabBar.tsx) and,
@@ -80,6 +89,23 @@ export function DashboardLayout() {
     return () => window.removeEventListener(FOCUS_TOGGLE_EVENT, toggleFocus);
   }, [toggleFocus]);
 
+  // The side menu folded to a rail of icons.
+  const [rail, setRail] = useState(() => {
+    try {
+      return localStorage.getItem(RAIL_KEY) === "on";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(RAIL_KEY, rail ? "on" : "off");
+    } catch {
+      /* private mode — non-fatal */
+    }
+  }, [rail]);
+  const toggleRail = useCallback(() => setRail((on) => !on), []);
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const openMobile = useCallback(() => setMobileOpen(true), []);
   const closeMobile = useCallback(() => setMobileOpen(false), []);
@@ -99,20 +125,40 @@ export function DashboardLayout() {
     document.title = storeName ? `${storeName} — Dashboard` : "Zimos — Merchant Dashboard";
   }, [storeName]);
 
+  // The tab's icon is the store's too (lib/storeIcon.ts): its tab icon, else its
+  // logo. A store with neither, and the moment before the list resolves, keep
+  // index.html's ZIMOS icon, which each link remembers to go back to.
+  const tabIcon = storeTabIconOf(currentWorkspace);
+  useEffect(() => {
+    for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')) {
+      link.dataset.zimosIcon ??= link.getAttribute("href") ?? "";
+      if (tabIcon) {
+        link.href = tabIcon;
+        link.removeAttribute("type");
+      } else {
+        link.setAttribute("href", link.dataset.zimosIcon);
+      }
+    }
+  }, [tabIcon]);
+
   // A menu left open across navigation would cover the page it just opened.
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
 
   return (
-    <div className="glass-app flex min-h-screen" data-focus={focus ? "on" : undefined}>
+    <div className="glass-app zimos-frame flex min-h-screen md:gap-3.5 md:p-3.5" data-focus={focus ? "on" : undefined}>
       <KeyboardShortcuts />
       <aside
         id={SIDE_MENU_ID}
         data-slot="side-menu"
-        className="zimos-glass zimos-glass-panel glass-nav zimos-menu sticky top-3 my-3 ms-3 hidden h-[calc(100dvh-1.5rem)] w-[248px] shrink-0 md:flex md:flex-col"
+        data-rail={rail ? "" : undefined}
+        className="group/menu zimos-glass glass-nav zimos-floating zimos-menu sticky top-3.5 hidden h-[calc(100dvh-1.75rem)] w-[248px] shrink-0 rounded-3xl data-rail:w-16 md:flex md:flex-col"
       >
-        <SidebarNav shortcuts={<SidebarShortcuts />} />
+        <SidebarNav
+          shortcuts={<SidebarShortcuts />}
+          fold={<SidebarFold rail={rail} onToggle={toggleRail} controls={SIDE_MENU_ID} />}
+        />
       </aside>
 
       {/* Below `md` the side menu is hidden: the dock is the navigation, and its
@@ -123,38 +169,35 @@ export function DashboardLayout() {
         <header
           data-slot="toolbar"
           aria-label={t.toolbar}
-          className="zimos-glass glass-nav glass-topbar zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-2 ps-4 pe-1.5 md:top-3 md:mx-3 md:mt-3 md:gap-3 md:px-[9px]"
+          className="zimos-glass glass-nav glass-topbar zimos-floating zimos-toolbar sticky top-0 z-30 flex h-14 items-center gap-1 ps-4 pe-1.5 md:top-3.5 md:grid md:h-15 md:grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)] md:gap-3 md:rounded-[1.25rem] md:px-3"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            {/* Phones open the menu from "More" in the dock; one way in, not two. */}
-            <button
-              type="button"
-              onClick={toggleFocus}
-              aria-expanded={!focus}
-              aria-controls={SIDE_MENU_ID}
-              aria-label={focus ? t.showMenu : t.hideMenu}
-              title={focus ? t.showMenu : t.hideMenu}
-              className="zimos-tool hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:inline-flex pointer-coarse:size-11"
-            >
-              {/* The glyph's panel is on the side the menu is on: mirrored in Arabic. */}
-              <IconSidebar className="size-5 rtl:-scale-x-100" aria-hidden />
-            </button>
             <Breadcrumbs />
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 md:gap-1.5">
-            {/* Search, the store's link, the language, light or dark, alerts and the account.
-                On a phone the language and the theme are in the menu sheet and in Settings. */}
+          {/* In the middle of the bar, whatever stands on its two sides. */}
+          <CommandPalette />
+
+          <div className="flex shrink-0 items-center justify-end gap-1 md:gap-1.5">
+            {/* The store's link, alerts and the account with its stores. The language and light
+                or dark are at the foot of the side menu; on a phone in the menu sheet. */}
             {/* The pay-per-order balance and the orders it still covers, on every page (locked orders on). */}
             <BalanceWidget />
-            <CommandPalette />
-            {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} className="hidden lg:flex" />}
-            {/* Arabic / English, flipping the whole dashboard between RTL and LTR. */}
-            <LanguageSwitch compact className="hidden md:inline-flex" />
-            {/* The toggle sets its own display, so the wrapper is what hides it on a phone. */}
-            <span className="hidden md:contents">
-              <ThemeToggle />
-            </span>
+            {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} compact className="hidden md:flex" />}
+            {/* Full screen is turned on with F; while it is on, this brings the side menu back. */}
+            {focus && (
+              <button
+                type="button"
+                onClick={toggleFocus}
+                aria-expanded={false}
+                aria-controls={SIDE_MENU_ID}
+                aria-label={t.showMenu}
+                title={t.showMenu}
+                className="zimos-tool hidden size-9.5 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 md:inline-flex pointer-coarse:size-11"
+              >
+                <IconCollapse className="size-[18px]" aria-hidden />
+              </button>
+            )}
             <NotificationsBell />
             {/* The live updates' connection, toasts and sound (VITE_REALTIME_ENABLED); renders nothing. */}
             <LiveUpdates />
@@ -163,6 +206,8 @@ export function DashboardLayout() {
             <AccountMenu />
           </div>
         </header>
+
+        <SectionTabs />
 
         <main className="flex-1 p-4 sm:p-6">
           {/* The account's email still to confirm. */}
@@ -183,6 +228,12 @@ export function DashboardLayout() {
           <OverlayRoot />
         </main>
       </div>
+      {/* The help assistant: its button in the corner, its conversation on the side (off unless VITE_HELP_CHAT_ENABLED). */}
+      {HELP_CHAT_ENABLED && (
+        <Suspense fallback={null}>
+          <HelpChat />
+        </Suspense>
+      )}
       <MobileTabBar onMore={openMobile} moreOpen={mobileOpen} editor={dockEditor} onEditorOpenChange={setDockEditorOpen} />
     </div>
   );

@@ -273,6 +273,10 @@ function eventsUrl(workspaceId: string) {
   return `${baseUrl}/store/${encodeURIComponent(workspaceId)}/events`;
 }
 
+function canOutliveThePage(): boolean {
+  return typeof Request !== "undefined" && "keepalive" in Request.prototype;
+}
+
 function deliver(workspaceId: string, events: AnalyticsEvent[], urgent: boolean) {
   const body: Batch = {
     visitorId: getVisitorId(workspaceId),
@@ -304,10 +308,11 @@ function deliver(workspaceId: string, events: AnalyticsEvent[], urgent: boolean)
   const json = JSON.stringify(body);
   const url = eventsUrl(workspaceId);
 
-  // Leaving the page: sendBeacon survives the unload where fetch may not. Some
-  // browsers refuse (or throw on) a cross-origin JSON beacon; fetch with
-  // keepalive is the fallback either way.
-  if (urgent && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+  // Leaving the page: a fetch with keepalive outlives it, as a beacon would. A
+  // beacon always carries credentials, which the API's open CORS answer
+  // ("*") does not allow, so on a store's own host the browser accepts one and
+  // then drops it without a word. It is left to browsers with no keepalive.
+  if (urgent && !canOutliveThePage() && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
     try {
       if (navigator.sendBeacon(url, new Blob([json], { type: "application/json" }))) return;
     } catch {

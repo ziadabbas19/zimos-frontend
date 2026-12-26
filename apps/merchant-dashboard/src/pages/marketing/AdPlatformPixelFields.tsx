@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import { IconDevices } from "@/components/icons";
 import { Alert, Input, cn } from "@store-builder/ui";
 import {
@@ -73,8 +74,10 @@ export function XEventIdsField({
   const example = `tw-${/^[a-z0-9]{4,12}$/i.test(pixelId) ? pixelId : "o1abc"}-o2def`;
   return (
     <div data-slot="sweep-well" className="rounded-2xl bg-paper-sunken px-4 py-3.5">
-      <h3 className="text-sm font-medium text-ink">{t.eventIds}</h3>
-      <p className="mt-0.5 text-xs text-ink-soft">{t.eventIdsHint}</p>
+      <div className="flex items-center gap-1.5">
+        <h3 className="text-sm font-medium text-ink">{t.eventIds}</h3>
+        <HelpMark>{t.eventIdsHint}</HelpMark>
+      </div>
       <table className="mt-2 w-full text-sm">
         <thead>
           <tr className="text-xs text-ink-soft">
@@ -209,7 +212,7 @@ export function AdPlatformCapiFields({
                 value={token}
                 onChange={(e) => onTokenChange(e.target.value)}
                 error={tokenProblem ? t.tokenRequired : undefined}
-                hint={tokenMask ? fmt(t.tokenKeep, { mask: tokenMask }) : undefined}
+                note={tokenMask ? fmt(t.tokenKeep, { mask: tokenMask }) : undefined}
               />
               {platform === "reddit" && (
                 <SwitchRow

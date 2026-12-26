@@ -3,7 +3,6 @@ import {
   IconAccount,
   IconBlock,
   IconBlog,
-  IconBoxes,
   IconChart,
   IconCheck,
   IconClock,
@@ -55,17 +54,21 @@ import {
   IconVerified,
   IconWallet,
   IconWhatsApp,
+  IconClaude,
   type IconComponent,
 } from "@/components/icons";
 import {
   AI_ENABLED,
+  APPS_ENABLED,
   BLOG_ENABLED,
   CART_REWARDS_ENABLED,
   CUSTOMER_REFERRALS_ENABLED,
   CUSTOM_DOMAINS_ENABLED,
+  ANALYTICS_BOARD_ENABLED,
   EMAIL_CAMPAIGNS_ENABLED,
   EMAIL_SUPPRESSIONS_ENABLED,
   LOYALTY_ENABLED,
+  MCP_ENABLED,
   PRODUCT_COMBOS_ENABLED,
   PRODUCT_SPECS_ENABLED,
   PUBLIC_API_ACK_ENABLED,
@@ -76,21 +79,23 @@ import {
   VIP_TIERS_ENABLED,
   VISITORS_ENABLED,
 } from "@/lib/features";
+import { SETUP_AT } from "@/lib/appPages";
 import { NAV_GROUPS, NAV_GROUP_LABELS, NAV_ITEMS, NAV_LABELS, findNavItem, type NavKey } from "@/lib/navigation";
 import { hasAnyPermission } from "@/lib/permissions";
 import { STORE_REPORT_ROUTES, STORE_REPORT_STRINGS, STORE_REPORTS_INDEX, storeReportPath } from "@/pages/analytics/storeReports/storeReportStrings";
 import { VISITORS_STRINGS } from "@/pages/analytics/visitors/visitorsStrings";
+import { APP_CATEGORIES, appsOf } from "@/pages/apps/appCatalog";
 import { BLOG_WORDS } from "@/pages/blog/blogStrings";
 import { SUPPRESSION_STRINGS } from "@/pages/customers/suppressions/suppressionStrings";
 import { REFERRAL_STRINGS } from "@/pages/customerReferrals/referralStrings";
 import { LOYALTY_STRINGS } from "@/pages/loyalty/loyaltyStrings";
-import { PAYMENT_ROLES, PAYMENT_SECTIONS, PAYMENT_SECTION_STRINGS } from "@/pages/payments/paymentSections";
+import { PAYMENT_ROLES, PAYMENT_SECTIONS, PAYMENT_SECTION_STRINGS, SHOWN_PAYMENT_SECTIONS } from "@/pages/payments/paymentSections";
 import { SPEC_STRINGS } from "@/pages/productSpecs/specStrings";
 import { COSTS_STRINGS } from "@/pages/profit/costsModel";
 import { SETTINGS_SECTIONS, SETTINGS_SECTION_STRINGS } from "@/pages/settings/settingsSections";
 import { SETTLEMENT_STRINGS } from "@/pages/settlements/settlementStrings";
 import { SIGNUP_STRINGS } from "@/pages/marketing/emailCampaigns/signupStrings";
-import { SHIPPING_ICONS, SHIPPING_KEYWORDS, SHIPPING_SECTION_STRINGS, SHIPPING_TABS } from "@/pages/shipping/ShippingTabs";
+import { SHIPPING_ICONS, SHIPPING_KEYWORDS, SHIPPING_SECTION_STRINGS, SHOWN_SHIPPING_TABS } from "@/pages/shipping/ShippingTabs";
 import { STORE_CREDIT_STRINGS } from "@/pages/storeCredit/storeCreditStrings";
 import { STORE_SETTINGS_DESCRIPTIONS, STORE_SETTINGS_SECTIONS, STORE_SETTINGS_SECTION_STRINGS, storeSettingsPath } from "@/pages/storeDesign/storeSettingsSections";
 import { SUBSCRIPTION_STRINGS } from "@/pages/subscription/subscriptionStrings";
@@ -186,6 +191,8 @@ const text = (key: SearchEntryText) => both(SEARCH_ENTRY_STRINGS, key);
 
 export const pageId = (to: string) => `page:${to}`;
 
+const ORDER_RULE_WORDS = ["minimum order", "حد أدنى"];
+
 /** Words each menu page is also found by. A page without a line here is found by its name. */
 const PAGE_WORDS: Partial<Record<NavKey, readonly string[]>> = {
   overview: ["home", "dashboard", "start", "لوحة التحكم", "البداية"],
@@ -193,6 +200,8 @@ const PAGE_WORDS: Partial<Record<NavKey, readonly string[]>> = {
   confirmationQueue: ["confirm", "calls", "call center", "تأكيد", "مكالمات", "كول سنتر"],
   abandonedCarts: ["abandoned carts", "abandoned checkout", "سلات متروكة", "طلبات ناقصة"],
   returns: ["refund", "exchange", "مرتجع", "استرجاع", "استبدال"],
+  disputes: ["chargeback", "dispute", "اعتراض", "استرداد بنكي", "نزاع"],
+  pos: ["till", "cashier", "register", "shop sale", "كاشير", "بيع في المحل", "نقطة البيع"],
   fraud: ["block", "blacklist", "fake orders", "احتيال", "حظر", "بلاك ليست"],
   catalog: ["catalog", "inventory", "stock", "مخزون", "كتالوج"],
   reviews: ["ratings", "مراجعات", "آراء"],
@@ -207,10 +216,13 @@ const PAGE_WORDS: Partial<Record<NavKey, readonly string[]>> = {
   marketing: ["campaigns", "email", "sms", "حملات"],
   offers: ["upsell", "bundles", "باقات"],
   discounts: ["coupons", "promo code", "voucher", "كوبون", "كود خصم"],
+  orderRules: ORDER_RULE_WORDS,
   giftCards: ["vouchers", "قسائم"],
   automations: ["workflows", "auto messages", "رسائل تلقائية"],
   ai: ["artificial intelligence", "generate", "ذكاء اصطناعي"],
   website: ["theme", "design", "editor", "home page", "التصميم", "الثيم", "المحرر"],
+  storePages: ["about us", "contact", "add a page", "من نحن", "تواصل معنا", "إضافة صفحة"],
+  collections: ["categories", "collection", "أقسام", "تصنيفات"],
   blog: ["articles", "posts", "مقالات"],
   funnels: ["landing pages", "sales funnel", "صفحات هبوط", "فانل"],
   shoppableImages: ["lookbook", "tagged photos"],
@@ -229,10 +241,16 @@ const PAGE_WORDS: Partial<Record<NavKey, readonly string[]>> = {
   shipping: ["delivery", "tax", "couriers", "توصيل", "ضرائب"],
   subscription: ["plan", "billing", "upgrade", "invoices", "اشتراك", "ترقية", "فواتير"],
   settings: ["preferences", "account", "تفضيلات"],
+  // Its tab was "Store settings" before; a member who learnt that name still finds it.
+  storeSettings: ["store settings", "checkout form", "cart", "policies", "SEO", "إعدادات المتجر", "نموذج الشراء", "السلة", "السياسات"],
   activity: ["audit log", "history", "سجل"],
   support: ["help", "ticket", "contact", "مساعدة", "تذكرة"],
+  apps: ["integrations", "app store", "connect", "install", "google sheets", "zapier", "webhooks", "plugins", "تكامل", "ربط", "تطبيق", "إضافات", "شيت", "جدول بيانات"],
   suggestions: ["feature request", "feedback", "اقتراح", "ميزة جديدة"],
 };
+
+/** The page the offer tools are opened from: their hub, or the app library that took its place. */
+const OFFERS_AT = pageId(APPS_ENABLED ? "/apps" : "/offers");
 
 /** A menu page whose content the plan holds back (the server refuses its data without the key). */
 const PAGE_PLAN: Partial<Record<NavKey, SearchPlanRule>> = {
@@ -241,13 +259,14 @@ const PAGE_PLAN: Partial<Record<NavKey, SearchPlanRule>> = {
   emailCampaigns: { feature: "email_campaigns" },
 };
 
-/** The heading of each menu page: its group's name, or its own for a page in a group without one. */
+/** The heading of each menu page: its group's name; in a group without one, the name of its row (a tab is under its row's). */
 const MENU_HEADING = new Map<string, Bilingual>();
 
 const MENU: EntryDef[] = NAV_GROUPS.flatMap((group) =>
   group.items.map((item) => {
     const title = both(NAV_LABELS, item.key);
-    MENU_HEADING.set(pageId(item.to), group.labelKey ? both(NAV_GROUP_LABELS, group.labelKey) : title);
+    const row = item.under ? NAV_ITEMS.find((entry) => entry.to === item.under) : undefined;
+    MENU_HEADING.set(pageId(item.to), group.labelKey ? both(NAV_GROUP_LABELS, group.labelKey) : row ? both(NAV_LABELS, row.key) : title);
     return {
       id: pageId(item.to),
       kind: "page" as const,
@@ -255,6 +274,8 @@ const MENU: EntryDef[] = NAV_GROUPS.flatMap((group) =>
       keywords: PAGE_WORDS[item.key],
       to: item.to,
       icon: item.icon,
+      // An app of the library is found inside it (pages/apps).
+      parent: item.under === "/apps" ? pageId("/apps") : undefined,
       requires: item.requires,
       plan: PAGE_PLAN[item.key],
     };
@@ -265,13 +286,11 @@ const SETTINGS: EntryDef[] = SETTINGS_SECTIONS.map((section) => ({
   id: `settings:${section.id}`,
   kind: "section",
   title: both(SETTINGS_SECTION_STRINGS, `s_${section.key}`),
-  // Security is always listed; two-step sign-in is its part behind a switch.
-  description: both(SETTINGS_SECTION_STRINGS, section.id === "security" && !TWO_FACTOR_ENABLED ? "d_security_basic" : `d_${section.key}`),
+  description: both(SETTINGS_SECTION_STRINGS, `d_${section.key}`),
   keywords: section.words,
   to: `/settings?tab=${section.id}`,
   icon: section.icon,
   parent: pageId("/settings"),
-  onlyForRoles: "onlyForRoles" in section ? section.onlyForRoles : undefined,
   scope: "settings",
   section: section.id,
   when: "when" in section ? section.when() : undefined,
@@ -290,7 +309,7 @@ const STORE_SETTINGS: EntryDef[] = STORE_SETTINGS_SECTIONS.map((section) => ({
   section: section.id,
 }));
 
-const SHIPPING: EntryDef[] = SHIPPING_TABS.map((id) => ({
+const SHIPPING: EntryDef[] = SHOWN_SHIPPING_TABS.map((id) => ({
   id: `shipping:${id}`,
   kind: "section",
   title: both(SHIPPING_SECTION_STRINGS, id),
@@ -303,7 +322,7 @@ const SHIPPING: EntryDef[] = SHIPPING_TABS.map((id) => ({
   section: id,
 }));
 
-const PAYMENTS: EntryDef[] = PAYMENT_SECTIONS.map((section) => ({
+const PAYMENTS: EntryDef[] = SHOWN_PAYMENT_SECTIONS.map((section) => ({
   id: `payments:${section.id}`,
   kind: "section",
   title: both(PAYMENT_SECTION_STRINGS, section.label),
@@ -317,6 +336,56 @@ const PAYMENTS: EntryDef[] = PAYMENT_SECTIONS.map((section) => ({
   scope: "payments",
   section: section.id,
 }));
+
+/**
+ * The connections of the app library, while it is on (lib/features): each is a
+ * page of its own, /apps/<id>. The couriers and gateways are the server's to
+ * list, so the search opens the kind they are in, under the words their own
+ * sections had. The features of Zimos are in MENU and DECLARED by their pages.
+ */
+const APPS: EntryDef[] = APPS_ENABLED
+  ? [
+      {
+        id: "apps:shipping",
+        kind: "section",
+        title: both(SHIPPING_SECTION_STRINGS, "carriers"),
+        description: both(SHIPPING_SECTION_STRINGS, "carriersHint"),
+        keywords: SHIPPING_KEYWORDS.carriers,
+        to: SETUP_AT.couriers,
+        icon: SHIPPING_ICONS.carriers,
+        parent: pageId("/apps"),
+        requires: ["shipping.manage"],
+      },
+      ...PAYMENT_SECTIONS.filter((section) => section.id === "gateways").map((section) => ({
+        id: "apps:payments",
+        kind: "section" as const,
+        title: both(PAYMENT_SECTION_STRINGS, section.label),
+        description: both(PAYMENT_SECTION_STRINGS, section.hint),
+        keywords: section.keywords,
+        to: SETUP_AT.payments,
+        icon: section.icon,
+        parent: pageId("/apps"),
+        onlyForRoles: PAYMENT_ROLES,
+      })),
+      ...appsOf(undefined).flatMap((app): EntryDef[] =>
+        app.kind === "connection"
+          ? [
+              {
+                id: `app:${app.id}`,
+                kind: "page",
+                title: app.name,
+                description: app.hint,
+                keywords: app.words,
+                to: `/apps/${app.id}`,
+                icon: "icon" in app.mark ? app.mark.icon : (APP_CATEGORIES.find((category) => category.id === app.category)?.icon ?? IconPlug),
+                parent: pageId("/apps"),
+                requires: app.requires,
+              },
+            ]
+          : []
+      ),
+    ]
+  : [];
 
 const STORE_REPORTS: EntryDef[] = [
   { id: pageId(STORE_REPORTS_INDEX), kind: "page", title: both(STORE_REPORT_STRINGS, "moreReports"), description: both(STORE_REPORT_STRINGS, "moreReportsHint"), to: STORE_REPORTS_INDEX, icon: IconMoreReports, parent: pageId("/analytics"), when: STORE_REPORTS_ENABLED },
@@ -335,11 +404,21 @@ const STORE_REPORTS: EntryDef[] = [
 /** The menu row of Loyalty & rewards: the programme pages sit under it. */
 const REWARDS = NAV_ITEMS.find((item) => item.key === "loyalty");
 
+/** The app a section became (lib/features APPS_ENABLED), and, for one that became several, the app each of its settings is in. */
+const SECTION_APPS: Readonly<Record<string, string>> = { "settings:whatsapp": "whatsapp", "settings:developers": "webhooks" };
+const SETTING_APPS: Partial<Record<SearchEntryText, string>> = { apiKeys: "api", apiKeyPosStatus: "api", aiAssistants: "claude", couriers: "own-couriers" };
+
 /** A single setting inside a section, named by `key`: opens its section and marks its block. */
 function setting(
   key: SearchEntryText,
   def: Omit<EntryDef, "id" | "kind" | "title" | "parent" | "to"> & { anchor: string; scope: SearchScope; section: string }
 ): EntryDef {
+  // Its section became an app: the setting is on that app's page.
+  const app = APPS_ENABLED ? (SETTING_APPS[key] ?? SECTION_APPS[`${def.scope}:${def.section}`]) : undefined;
+  if (app) {
+    const { scope: _scope, section: _section, ...rest } = def;
+    return { ...rest, id: `setting:${key}`, kind: "setting", title: text(key), parent: `app:${app}`, to: `/apps/${app}` };
+  }
   // Store settings keep the section in the path; the other lists in `?tab=`.
   const to = def.scope === "store-settings" ? `/store-settings/${def.section}` : `/${def.scope}?tab=${def.section}`;
   return { ...def, id: `setting:${key}`, kind: "setting", title: text(key), parent: `${def.scope}:${def.section}`, to };
@@ -361,22 +440,23 @@ const DECLARED: EntryDef[] = [
 
   // Pages reached from another page.
   { id: pageId("/orders/board"), kind: "page", title: text("orderBoard"), keywords: ["kanban", "board", "لوحة"], to: "/orders/board", icon: IconLayers, parent: pageId("/orders") },
-  { id: pageId("/catalog/collections"), kind: "page", title: text("collections"), keywords: ["categories", "collection", "أقسام", "تصنيفات"], to: "/catalog/collections", icon: IconBoxes, parent: pageId("/catalog") },
   { id: pageId("/catalog/specifications"), kind: "page", title: both(SPEC_STRINGS, "title"), keywords: ["specs", "attributes", "مواصفات"], to: "/catalog/specifications", icon: IconField, parent: pageId("/catalog"), when: PRODUCT_SPECS_ENABLED },
   { id: pageId("/form-submissions"), kind: "page", title: text("formSubmissions"), keywords: ["forms", "contact form", "leads", "نماذج", "رسائل"], to: "/form-submissions", icon: IconDocument, parent: pageId("/customers") },
   { id: pageId("/blog/categories"), kind: "page", title: both(BLOG_WORDS, "categories"), keywords: ["blog categories", "تصنيفات المدونة"], to: "/blog/categories", icon: IconBlog, parent: pageId("/blog"), when: BLOG_ENABLED },
-  { id: pageId("/offers/bundles"), kind: "page", title: text("bundles"), keywords: ["bundle", "باقة"], to: "/offers/bundles", icon: IconGift, parent: pageId("/offers") },
-  { id: pageId("/offers/combos"), kind: "page", title: text("combos"), keywords: ["combo", "kit", "set", "باقة منتجات", "كومبو"], to: "/offers/combos", icon: IconGift, parent: pageId("/offers"), when: PRODUCT_COMBOS_ENABLED },
-  { id: pageId("/offers/cart-rewards"), kind: "page", title: text("cartRewards"), keywords: ["cart rewards", "progress bar", "free shipping", "tier", "مكافآت", "شريط", "شحن مجاني"], to: "/offers/cart-rewards", icon: IconGift, parent: pageId("/offers"), when: CART_REWARDS_ENABLED },
-  { id: pageId("/offers/order-bumps"), kind: "page", title: text("bumps"), keywords: ["order bump", "add-on", "إضافة"], to: "/offers/order-bumps", icon: IconGift, parent: pageId("/offers") },
-  { id: pageId("/offers/upsells"), kind: "page", title: text("upsells"), keywords: ["upsell", "one click", "بعد الشراء"], to: "/offers/upsells", icon: IconTrendUp, parent: pageId("/offers") },
-  { id: pageId("/offers/cross-sell"), kind: "page", title: text("crossSell"), keywords: ["related products", "frequently bought together", "منتجات مرتبطة"], to: "/offers/cross-sell", icon: IconShuffle, parent: pageId("/offers") },
-  { id: pageId("/offers/exit-popup"), kind: "page", title: text("exitPopup"), keywords: ["exit intent", "popup", "بوب أب"], to: "/offers/exit-popup", icon: IconDoor, parent: pageId("/offers") },
-  { id: pageId("/offers/social-proof"), kind: "page", title: text("socialProof"), keywords: ["social proof", "recent sales popup", "إثبات اجتماعي"], to: "/offers/social-proof", icon: IconSend, parent: pageId("/offers") },
-  { id: pageId("/offers/order-rules"), kind: "page", title: text("orderRules"), keywords: ["minimum order", "free shipping", "شحن مجاني", "حد أدنى"], to: "/offers/order-rules", icon: IconCourier, parent: pageId("/offers") },
-  { id: pageId("/offers/newsletter"), kind: "page", title: text("newsletter"), keywords: ["subscribe", "email list", "نشرة بريدية"], to: "/offers/newsletter", icon: IconEmail, parent: pageId("/offers") },
-  { id: pageId("/offers/referrals"), kind: "page", title: text("referralLinks"), keywords: ["referral", "affiliate link", "إحالة"], to: "/offers/referrals", icon: IconLink, parent: pageId("/offers") },
-  { id: pageId("/offers/feed"), kind: "page", title: text("productFeed"), keywords: ["facebook catalog", "google merchant", "xml", "feed", "كتالوج فيسبوك"], to: "/offers/feed", icon: IconRss, parent: pageId("/offers") },
+  { id: pageId("/offers/bundles"), kind: "page", title: text("bundles"), keywords: ["bundle", "باقة"], to: "/offers/bundles", icon: IconGift, parent: OFFERS_AT },
+  { id: pageId("/offers/combos"), kind: "page", title: text("combos"), keywords: ["combo", "kit", "set", "باقة منتجات", "كومبو"], to: "/offers/combos", icon: IconGift, parent: OFFERS_AT, when: PRODUCT_COMBOS_ENABLED },
+  { id: pageId("/offers/cart-rewards"), kind: "page", title: text("cartRewards"), keywords: ["cart rewards", "progress bar", "free shipping", "tier", "مكافآت", "شريط", "شحن مجاني"], to: "/offers/cart-rewards", icon: IconGift, parent: OFFERS_AT, when: CART_REWARDS_ENABLED },
+  { id: pageId("/offers/order-bumps"), kind: "page", title: text("bumps"), keywords: ["order bump", "add-on", "إضافة"], to: "/offers/order-bumps", icon: IconGift, parent: OFFERS_AT },
+  { id: pageId("/offers/upsells"), kind: "page", title: text("upsells"), keywords: ["upsell", "one click", "بعد الشراء"], to: "/offers/upsells", icon: IconTrendUp, parent: OFFERS_AT },
+  { id: pageId("/offers/cross-sell"), kind: "page", title: text("crossSell"), keywords: ["related products", "frequently bought together", "منتجات مرتبطة"], to: "/offers/cross-sell", icon: IconShuffle, parent: OFFERS_AT },
+  { id: pageId("/offers/exit-popup"), kind: "page", title: text("exitPopup"), keywords: ["exit intent", "popup", "بوب أب"], to: "/offers/exit-popup", icon: IconDoor, parent: OFFERS_AT },
+  { id: pageId("/offers/social-proof"), kind: "page", title: text("socialProof"), keywords: ["social proof", "recent sales popup", "إثبات اجتماعي"], to: "/offers/social-proof", icon: IconSend, parent: OFFERS_AT },
+  // A tab of the menu while the app library is on, and so already in it (MENU).
+  { id: pageId("/offers/order-rules"), kind: "page", title: text("orderRules"), keywords: ORDER_RULE_WORDS, to: "/offers/order-rules", icon: IconCourier, parent: OFFERS_AT, when: !APPS_ENABLED },
+  { id: pageId("/offers/newsletter"), kind: "page", title: text("newsletter"), keywords: ["subscribe", "email list", "نشرة بريدية"], to: "/offers/newsletter", icon: IconEmail, parent: OFFERS_AT },
+  { id: pageId("/offers/referrals"), kind: "page", title: text("referralLinks"), keywords: ["referral", "affiliate link", "إحالة"], to: "/offers/referrals", icon: IconLink, parent: OFFERS_AT },
+  { id: pageId("/offers/feed"), kind: "page", title: text("productFeed"), keywords: ["facebook catalog", "google merchant", "xml", "feed", "كتالوج فيسبوك"], to: "/offers/feed", icon: IconRss, parent: OFFERS_AT },
+  { id: pageId("/analytics/explore"), kind: "page", title: text("allReports"), keywords: ["explore", "report", "compare", "استكشاف", "تقرير", "مقارنة"], to: "/analytics/explore", icon: IconMoreReports, parent: pageId("/analytics"), when: ANALYTICS_BOARD_ENABLED },
   { id: pageId("/analytics/summary"), kind: "page", title: text("analyticsSummary"), keywords: ["summary", "ملخص"], to: "/analytics/summary", icon: IconChart, parent: pageId("/analytics") },
   { id: pageId("/profit/costs"), kind: "page", title: both(COSTS_STRINGS, "title"), keywords: ["product cost", "fees", "تكلفة المنتج", "مصاريف"], to: "/profit/costs", icon: IconReceipt, parent: pageId("/profit") },
   { id: pageId("/inbox/bot"), kind: "page", title: text("waBot"), keywords: ["auto reply", "chatbot", "رد تلقائي"], to: "/inbox/bot", icon: IconRobot, parent: pageId("/inbox"), when: AI_ENABLED },
@@ -440,10 +520,11 @@ const DECLARED: EntryDef[] = [
   setting("darkMode", { keywords: ["dark", "light", "black", "theme", "night", "داكن", "فاتح", "ليلي", "المظهر"], icon: IconMoon, scope: "settings", section: "appearance", anchor: "dark-mode" }),
   setting("glass", { keywords: ["blur", "transparency", "زجاج", "شفافية"], icon: IconSparkle, scope: "settings", section: "appearance", anchor: "glass" }),
   setting("summaryReports", { keywords: ["daily report", "weekly report", "تقرير يومي", "تقرير أسبوعي"], icon: IconReports, scope: "settings", section: "notifications", anchor: "summary-reports", when: STORE_REPORTS_ENABLED }),
-  setting("twoStep", { keywords: ["2fa", "two factor", "authenticator", "otp", "backup codes", "التحقق بخطوتين", "رموز احتياطية"], icon: IconLock, scope: "settings", section: "security", anchor: "two-step", when: TWO_FACTOR_ENABLED }),
-  setting("password", { keywords: ["change password", "reset password", "باسورد", "تغيير كلمة المرور"], icon: IconKey, scope: "settings", section: "security", anchor: "password" }),
-  setting("devices", { keywords: ["sessions", "devices", "logout", "sign out", "الأجهزة", "الجلسات"], icon: IconDevices, scope: "settings", section: "security", anchor: "devices" }),
+  setting("twoStep", { keywords: ["2fa", "two factor", "authenticator", "otp", "backup codes", "التحقق بخطوتين", "رموز احتياطية"], icon: IconLock, scope: "settings", section: "profile", anchor: "two-step", when: TWO_FACTOR_ENABLED }),
+  setting("password", { keywords: ["change password", "reset password", "باسورد", "تغيير كلمة المرور"], icon: IconKey, scope: "settings", section: "profile", anchor: "password" }),
+  setting("devices", { keywords: ["sessions", "devices", "logout", "sign out", "الأجهزة", "الجلسات"], icon: IconDevices, scope: "settings", section: "profile", anchor: "devices" }),
   setting("apiKeys", { keywords: ["api key", "integration", "مفتاح", "ربط"], icon: IconKey, scope: "settings", section: "developers", anchor: "api-keys" }),
+  setting("aiAssistants", { keywords: ["mcp", "claude", "chatgpt", "cursor", "ai", "connector", "كلود", "شات جي بي تي", "ذكاء اصطناعي", "مساعد"], icon: IconClaude, scope: "settings", section: "developers", anchor: "ai-assistants", when: MCP_ENABLED }),
   setting("webhooks", { keywords: ["webhook", "endpoint", "events", "ويب هوك", "customer data", "masked", "zapier", "make", "n8n", "google sheets", "apps script", "بيانات العملاء", "مخفية"], icon: IconCode, scope: "settings", section: "developers", anchor: "webhooks" }),
   setting("webhookAcceptedEvent", { keywords: ["order.accepted", "accepted", "kitchen", "pos", "cashier", "till", "مؤكد", "مطبخ", "كاشير"], icon: IconCode, scope: "settings", section: "developers", anchor: "webhook-accepted-event" }),
   setting("apiKeyPosStatus", { keywords: ["pos", "pos_status", "kitchen", "till", "cashier", "receipt", "ack", "كاشير", "مطبخ", "حالة الطلب"], icon: IconKey, scope: "settings", section: "developers", anchor: "api-key-pos-status", when: PUBLIC_API_ACK_ENABLED }),
@@ -452,11 +533,11 @@ const DECLARED: EntryDef[] = [
   // Single settings: Store settings.
   setting("favicon", { keywords: ["favicon", "tab icon", "أيقونة"], icon: IconImage, scope: "store-settings", section: "general", anchor: "store-identity" }),
   setting("storeCountry", { keywords: ["country", "الدولة", "البلد"], icon: IconGlobe, scope: "store-settings", section: "general", anchor: "store-identity" }),
-  setting("socialLinks", { keywords: ["facebook", "instagram", "tiktok", "social", "فيسبوك", "انستجرام", "تيك توك", "سوشيال"], icon: IconLink, scope: "store-settings", section: "general", anchor: "social-links" }),
-  setting("whatsappButton", { keywords: ["whatsapp", "chat button", "واتساب", "زر"], icon: IconWhatsApp, scope: "store-settings", section: "general", anchor: "whatsapp-button" }),
+  setting("socialLinks", { keywords: ["facebook", "instagram", "tiktok", "social", "فيسبوك", "انستجرام", "تيك توك", "سوشيال"], icon: IconLink, scope: "store-settings", section: "store-info", anchor: "social-links" }),
+  setting("whatsappButton", { keywords: ["whatsapp", "chat button", "واتساب", "زر"], icon: IconWhatsApp, scope: "store-settings", section: "store-info", anchor: "whatsapp-button" }),
   setting("hideBranding", { keywords: ["powered by", "branding", "white label", "remove logo", "زيموس"], icon: IconStore, scope: "store-settings", section: "general", anchor: "remove-branding", plan: { feature: "remove_branding", benefit: true } }),
   setting("storeContact", { keywords: ["contact", "phone", "address", "هاتف", "عنوان"], icon: IconPhone, scope: "store-settings", section: "store-info", anchor: "store-contact" }),
-  setting("trustCards", { keywords: ["trust", "guarantee", "ضمان", "ثقة"], icon: IconShield, scope: "store-settings", section: "store-info", anchor: "trust-cards" }),
+  setting("trustCards", { keywords: ["trust", "guarantee", "ضمان", "ثقة"], icon: IconShield, scope: "store-settings", section: "policies", anchor: "trust-cards" }),
   setting("seoMeta", { keywords: ["meta title", "meta description", "google", "seo", "جوجل"], icon: IconSearch, scope: "store-settings", section: "seo", anchor: "seo-meta" }),
   setting("connectDomain", { keywords: ["domain", "dns", "custom domain", "دومين", "نطاق"], icon: IconGlobe, scope: "store-settings", section: "domains", anchor: "connect-domain", plan: { feature: "custom_domain" }, when: CUSTOM_DOMAINS_ENABLED }),
   setting("checkoutFields", { keywords: ["custom field", "required field", "address field", "حقل", "إجباري"], icon: IconFilter, scope: "store-settings", section: "checkout-form", anchor: "checkout-fields" }),
@@ -481,12 +562,13 @@ export const ROUTES_NOT_IN_SEARCH: ReadonlyMap<string, string> = new Map([
   ["/reset-password", "signed out"],
   ["/verify-email", "signed out"],
   ["/invites", "the link in a team invite email"],
-  ["/choose-username", "before the dashboard"],
   ["/choose-plan", "before the dashboard"],
   ["/workspaces", "the store switcher"],
+  // The offers' hub became the app library's «Offers & loyalty»: the old address goes there.
+  ...(APPS_ENABLED ? ([["/offers", "an old address of the app library"]] as const) : []),
 ]);
 
-const ALL_DEFS: EntryDef[] = [...MENU, ...SETTINGS, ...STORE_SETTINGS, ...SHIPPING, ...PAYMENTS, ...STORE_REPORTS, ...DECLARED];
+const ALL_DEFS: EntryDef[] = [...MENU, ...SETTINGS, ...STORE_SETTINGS, ...SHIPPING, ...PAYMENTS, ...APPS, ...STORE_REPORTS, ...DECLARED];
 
 const ACTIONS_HEADING = both(SEARCH_UI_STRINGS, "actions");
 

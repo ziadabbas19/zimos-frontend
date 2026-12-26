@@ -82,10 +82,10 @@ describe("AutomationsPage", () => {
 
     expect(await screen.findByRole("link", { name: "Connect WhatsApp" })).toHaveAttribute(
       "href",
-      "/settings#whatsapp"
+      "/settings?tab=whatsapp"
     );
     expect(await screen.findByText("Abandoned cart reminder")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Switch on" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch on: Abandoned cart reminder" })).toBeInTheDocument();
     expect((await screen.findAllByText("Shipped notice")).length).toBeGreaterThan(0);
     expect(await screen.findByText("Template not approved")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "#1001" })).toHaveAttribute("href", "/orders/ord_1");
@@ -108,13 +108,24 @@ describe("AutomationsPage", () => {
     expect(screen.getByText("Not in your current plan")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See the plans" })).toHaveAttribute("href", "/subscription");
     // Only the other template offers the switch.
-    expect(screen.getAllByRole("button", { name: "Switch on" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /^Switch on/ })).toHaveLength(1);
+  });
+
+  it("keeps the run log out of the way while no automation exists and nothing ran", async () => {
+    api.getWhatsappIntegration.mockResolvedValue(fake({ connected: true, status: "connected" }));
+    serve(lists([], [], [template]));
+    renderWithProviders(<AutomationsPage />, { route: "/automations" });
+
+    expect(await screen.findByText("Abandoned cart reminder")).toBeInTheDocument();
+    expect(screen.queryByText("Run log")).not.toBeInTheDocument();
   });
 
   it("creates a rule with a token inserted into a template variable", async () => {
     api.getWhatsappIntegration.mockResolvedValue(fake({ connected: true, status: "connected" }));
     serve({
       ...lists([], [], []),
+      // No template synced from Meta yet: its name is typed.
+      "GET /workspaces/ws_1/whatsapp/templates": { templates: [], syncedAt: null },
       "POST /workspaces/ws_1/automations": { rule: { ...rule, id: "rule_2", name: "Confirmed thanks", trigger: "order.confirmed" } },
     });
 
@@ -125,7 +136,7 @@ describe("AutomationsPage", () => {
     await user.click(screen.getAllByRole("button", { name: /New automation/ })[0]);
     await user.type(await screen.findByLabelText(/^Name/), "Confirmed thanks");
     await user.selectOptions(screen.getByLabelText("When this happens"), "order.confirmed");
-    await user.type(screen.getByLabelText("Template name"), "order_confirmed");
+    await user.type(await screen.findByLabelText("Template name"), "order_confirmed");
     // A new WhatsApp step starts with no variables.
     await user.click(screen.getByRole("button", { name: "Add variable" }));
     await user.click(screen.getByRole("textbox", { name: "Variable 1" }));

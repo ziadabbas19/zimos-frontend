@@ -50,7 +50,7 @@ export function productPriceText(product: Product): string | null {
 
 const QUIET_LINK =
   "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium text-ink-soft underline-offset-4 " +
-  "transition-[color,background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none";
+  "transition-[color,background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/6 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none";
 
 /**
  * "What do you sell?" — the product the funnel sells. The chosen one sits on top with

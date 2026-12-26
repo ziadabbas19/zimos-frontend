@@ -91,14 +91,14 @@ describe("the features copy", () => {
     ["ar", ar],
     ["en", en],
   ])("shows no number but the allowed ones (%s)", (_, copy) => {
-    const allowed = /5 دقايق|5 minutes|301\/302|GA4/g;
+    const allowed = /5 دقائق|5 minutes|301\/302|GA4/g;
     const found = strings(copy).filter((text) => /[0-9٠-٩]/.test(text.replace(allowed, "")));
     expect(found).toEqual([]);
   });
 
   it("states the five minutes from the owner's rules", () => {
-    expect(ar.cta.heading).toBe("افتح متجرك في أقل من 5 دقايق");
-    expect(ar.home.cta).toBe("شاهد كل المميزات");
+    expect(ar.cta.heading).toBe("افتح متجرك في أقل من 5 دقائق");
+    expect(ar.home.cta).toBe("شاهد كل المزايا");
   });
 
   // The 7-day free trial is gone (the owner, 2026-11-14): a merchant builds

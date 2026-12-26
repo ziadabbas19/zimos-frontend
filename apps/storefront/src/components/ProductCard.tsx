@@ -6,6 +6,7 @@ import { StoreLink } from "@/components/StoreRoute";
 import { useStore } from "@/lib/StoreContext";
 import { dirFor, formatPrice, getDictionary, type Locale } from "@/lib/i18n";
 import { compareAtOf, defaultOfferOf, discountPercent, needsProductPage, offerAppliesTo, priceOf, productImages } from "@/lib/product";
+import { withDigits } from "@/lib/digits";
 import { swipeStep } from "@/lib/swipe";
 import { ArrowIcon, BoxIcon } from "./Icons";
 import { QuickAddButton } from "./QuickAddButton";
@@ -29,9 +30,9 @@ export function ProductCard({
   /** Where the card is shown (e.g. cross_sell): carried to the product page for the add-to-cart event. */
   from?: string;
 }) {
-  const t = getDictionary(locale);
-  // The store's currency format (lib/moneyFormat), from the store context.
+  // The store's currency format and its digits (lib/moneyFormat), from the store context.
   const storeFormat = useStore().store?.currencyFormat ?? null;
+  const t = withDigits(getDictionary(locale), storeFormat);
   const price = priceOf(product);
   const compareAt = compareAtOf(product);
   const pct = price !== undefined ? discountPercent(price, compareAt) : null;

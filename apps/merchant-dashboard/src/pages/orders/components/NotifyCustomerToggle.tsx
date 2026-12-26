@@ -1,5 +1,5 @@
-import { useId } from "react";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 
 const STRINGS = {
   en: {
@@ -15,22 +15,20 @@ const STRINGS = {
 /** "Notify the customer" on a cancellation or refund (SPEC §4.4). */
 export function NotifyCustomerToggle({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
   const t = useT(STRINGS);
-  const hintId = useId();
   return (
     <div className="mt-3">
-      <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-        <input
-          type="checkbox"
-          className="size-4 accent-primary"
-          checked={checked}
-          aria-describedby={hintId}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-        {t.label}
-      </label>
-      <p id={hintId} className="text-xs text-ink-soft">
-        {t.hint}
-      </p>
+      <div className="mt-3 flex items-center gap-1.5">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            className="size-4 accent-primary"
+            checked={checked}
+            onChange={(e) => onChange(e.target.checked)}
+          />
+          {t.label}
+        </label>
+        <HelpMark>{t.hint}</HelpMark>
+      </div>
     </div>
   );
 }

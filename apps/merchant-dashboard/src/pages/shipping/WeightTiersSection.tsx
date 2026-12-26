@@ -8,11 +8,12 @@ import type {
   WeightTierSettings,
   Workspace,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { majorToMinor, minorToMajorInput } from "@/lib/format";
+import { currencyLabel, majorToMinor, minorToMajorInput } from "@/lib/format";
 import { formatKg, gramsToKgInput, kgInputToGrams } from "@/lib/weight";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
@@ -21,6 +22,7 @@ import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { WeightInput } from "@/components/WeightInput";
 import { useToast } from "@/components/Toast";
+import { TABLE_HEAD } from "@/components/tableHead";
 import { useTierLabel } from "./weightTiers";
 
 const MAX_TIERS = 20;
@@ -88,14 +90,14 @@ const STRINGS = {
   },
   ar: {
     title: "شرائح الوزن",
-    intro: "قسّم الأوردرات حسب الوزن الإجمالي. الشرائح تحدد سعر الشحن لكل منطقة ونوع الشحنة عند شركة الشحن.",
+    intro: "قسّم الطلبات حسب الوزن الإجمالي. الشرائح تحدد سعر الشحن لكل منطقة ونوع الشحنة عند شركة الشحن.",
     modeLabel: "سعر الشحن",
     modeRates: "من أسعار المناطق",
     modeTiers: "حسب شريحة الوزن",
     switchToTiers: "التسعير بشرائح الوزن…",
     switchToRates: "الرجوع لأسعار المناطق",
     switchToRatesTitle: "الرجوع لتسعير الشحن من أسعار المناطق؟",
-    switchToRatesBody: "صفحة الدفع هترجع تستخدم أسعار المناطق. الشرائح وأسعارها هتفضل محفوظة.",
+    switchToRatesBody: "تعود صفحة الدفع إلى أسعار المناطق. وتبقى الشرائح وأسعارها محفوظة.",
     switchToRatesConfirm: "الرجوع للأسعار",
     switchedToRates: "سعر الشحن رجع يُحسب من أسعار المناطق.",
     switchedToTiers: "سعر الشحن أصبح يُحسب حسب شريحة الوزن.",
@@ -131,9 +133,9 @@ const STRINGS = {
     errPrice: "أدخل مبلغًا صحيحًا، أو اتركه فارغًا.",
     wizardTitle: "تسعير الشحن حسب شريحة الوزن",
     wizardStep1: "1. الوزن الافتراضي للمنتج",
-    wizardStep1Hint: "المنتجات اللي مالهاش وزن بتتحسب بالوزن ده.",
+    wizardStep1Hint: "المنتجات التي بلا وزن تُحسب بهذا الوزن.",
     wizardStep2: "2. راجع الأسعار",
-    wizardStep2Hint: "الخانات الفارغة اتملت من أسعار المناطق الحالية، محسوبة على أثقل وزن في كل شريحة. عدّل أي سعر قبل التحويل.",
+    wizardStep2Hint: "مُلئت الخانات الفارغة من أسعار المناطق الحالية، محسوبة على أثقل وزن في كل شريحة. عدّل أي سعر قبل التحويل.",
     wizardFromRates: "من الأسعار",
     wizardFromDefault: "السعر الافتراضي",
     wizardNeedsTiers: "احفظ شريحة وزن واحدة على الأقل أولًا.",
@@ -191,8 +193,10 @@ export function WeightTiersSection({ zones, workspace, currency, onWorkspaceChan
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{t.intro}</p>
+        <div className="flex items-center gap-1.5">
+          <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+          <HelpMark>{t.intro}</HelpMark>
+        </div>
       </div>
       <DataState loading={settings.loading} error={settings.error} onRetry={() => settings.refresh()}>
         {settings.data && (
@@ -429,8 +433,10 @@ function TierEditor({ data, t, onSaved }: { data: WeightTierSettings; t: Strings
   }, []);
   return (
     <div className="rounded-[var(--radius-card)] border border-line p-4">
-      <h3 className="font-medium text-ink">{t.tiersHeading}</h3>
-      <p className="mt-1 text-sm text-ink-soft">{t.tiersHint}</p>
+      <div className="flex items-center gap-1.5">
+        <h3 className="font-medium text-ink">{t.tiersHeading}</h3>
+        <HelpMark>{t.tiersHint}</HelpMark>
+      </div>
       {formError && (
         <Alert variant="danger" className="mt-3">
           {formError}
@@ -520,10 +526,10 @@ function PriceGridTable({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[32rem] text-sm">
         <thead>
-          <tr className="text-start text-ink-soft">
-            <th className="px-2 py-2 text-start font-medium">{t.zone}</th>
+          <tr className={TABLE_HEAD}>
+            <th className="px-3 text-start">{t.zone}</th>
             {tiers.map((tier) => (
-              <th key={tier.id} className="px-2 py-2 text-start font-medium whitespace-nowrap">
+              <th key={tier.id} className="px-3 text-start">
                 {tierLabel(tier)}
               </th>
             ))}
@@ -531,15 +537,15 @@ function PriceGridTable({
         </thead>
         <tbody>
           {zones.map((zone) => (
-            <tr key={zone.id} className="border-t border-line">
-              <td className="px-2 py-2 text-ink">
+            <tr key={zone.id} className="border-t border-line hover:bg-primary-soft/35">
+              <td className="px-3 py-2 text-ink">
                 {zone.name}
                 {!zone.isActive && <span className="ms-1 text-xs text-ink-soft">({t.inactive})</span>}
               </td>
               {tiers.map((tier) => {
                 const key = cellKey(zone.id, tier.id);
                 return (
-                  <td key={tier.id} className="px-2 py-2 align-top">
+                  <td key={tier.id} className="px-3 py-2 align-top">
                     <div className="relative">
                       <Input
                         aria-label={`${zone.name} — ${tierLabel(tier)}`}
@@ -549,7 +555,7 @@ function PriceGridTable({
                         className={cn("w-28 pe-11", invalid.has(key) && "border-danger")}
                       />
                       <span className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-2 text-xs text-ink-soft">
-                        {currency}
+                        {currencyLabel(currency)}
                       </span>
                     </div>
                     {badges?.[key] && <span className="mt-0.5 block text-[11px] text-ink-soft">{badges[key]}</span>}
@@ -646,8 +652,10 @@ function TierPriceGrid({
 
   return (
     <div className="rounded-[var(--radius-card)] border border-line p-4">
-      <h3 className="font-medium text-ink">{t.gridHeading}</h3>
-      <p className="mt-1 text-sm text-ink-soft">{t.gridHint}</p>
+      <div className="flex items-center gap-1.5">
+        <h3 className="font-medium text-ink">{t.gridHeading}</h3>
+        <HelpMark>{t.gridHint}</HelpMark>
+      </div>
       {formError && (
         <Alert variant="danger" className="mt-3">
           {formError}

@@ -1,8 +1,7 @@
 "use client";
 
 import type { StorefrontRatingSummary, StorefrontReview } from "@store-builder/api-client";
-import { useStore } from "@/lib/StoreContext";
-import { pickText } from "@/lib/i18n";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { card } from "../ui";
 import { REVIEW_TEXT } from "./reviewText";
 
@@ -25,8 +24,7 @@ export function Stars({ rating, label, size = "text-base" }: { rating: number; l
 
 /** The average, its stars and the 5→1 bars; nothing while no counted review exists. */
 export function RatingSummary({ rating }: { rating: StorefrontRatingSummary }) {
-  const { locale } = useStore();
-  const text = pickText(REVIEW_TEXT, locale);
+  const text = useCopy(REVIEW_TEXT);
   if (rating.count <= 0 || rating.average === null) return null;
   return (
     <div className={`${card} grid gap-5 p-5 sm:grid-cols-[12rem_1fr] sm:items-center`}>
@@ -60,8 +58,8 @@ export function RatingSummary({ rating }: { rating: StorefrontRatingSummary }) {
 
 /** The published reviews as cards. */
 export function ReviewCards({ reviews }: { reviews: StorefrontReview[] }) {
-  const { locale, intlLocale } = useStore();
-  const text = pickText(REVIEW_TEXT, locale);
+  const { intlLocale } = useStore();
+  const text = useCopy(REVIEW_TEXT);
   if (reviews.length === 0) return null;
   const date = (iso: string) => {
     const d = new Date(iso);

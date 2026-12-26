@@ -26,19 +26,19 @@
   --rec-waiting: color-mix(in srgb, var(--color-accent) 26%, var(--lg-control-lit));
   --rec-contacted: color-mix(in srgb, var(--color-primary) 14%, var(--lg-control-lit));
   --rec-recovered: color-mix(in srgb, var(--color-success) 16%, var(--lg-control-lit));
-  --rec-lost: color-mix(in srgb, var(--color-ink) 8%, var(--lg-control-lit));
+  --rec-lost: color-mix(in srgb, var(--wash) 8%, var(--lg-control-lit));
   --rec-chip-light: rgb(255 255 255 / 0.6);
   /* A row that is no longer waiting for the merchant: the same pane, thinner, with no drop shadow. */
   --rec-quiet: color-mix(in srgb, var(--lg-fill) 70%, transparent);
   --rec-quiet-rim: inset 0 1px 0 0 rgb(255 255 255 / 0.55);
   /* A well inside a sheet: the template's text, the basket of the convert dialog. */
-  --rec-well: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  --rec-well: color-mix(in srgb, var(--wash) 5%, transparent);
   --rec-icon-light: rgb(255 255 255 / 0.75);
 
   &.dark {
     --rec-contacted: color-mix(in srgb, var(--color-primary) 15%, var(--lg-control-lit));
     --rec-recovered: color-mix(in srgb, var(--color-success) 20%, var(--lg-control-lit));
-    --rec-lost: color-mix(in srgb, var(--color-ink) 10%, var(--lg-control-lit));
+    --rec-lost: color-mix(in srgb, var(--wash) 10%, var(--lg-control-lit));
     --rec-chip-light: rgb(255 255 255 / 0.08);
     --rec-quiet-rim: inset 0 1px 0 0 rgb(255 255 255 / 0.07);
     --rec-well: rgb(255 255 255 / 0.06);

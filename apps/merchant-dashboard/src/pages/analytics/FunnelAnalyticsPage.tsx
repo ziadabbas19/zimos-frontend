@@ -1,7 +1,7 @@
 import { FunnelPagePerformance, type StepPerformance } from "./FunnelPagePerformance";
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Workflow } from "lucide-react";
+import { IconFlow } from "@/components/icons";
 import {
   Card,
   Table,
@@ -13,6 +13,9 @@ import {
   cn,
 } from "@store-builder/ui";
 import { PageHeader } from "@/components/PageHeader";
+import { HelpMark } from "@/components/HelpMark";
+import { useRowName } from "./board/boardWords";
+import { useMediumName } from "./mediumName";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { ComparisonLineChart } from "@/components/charts";
@@ -21,7 +24,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMoney, formatPercentValue } from "@/lib/format";
-import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { STEP_TYPE_LABELS } from "@/pages/funnels/FunnelEditorPage.strings";
 
@@ -61,7 +64,7 @@ const STRINGS = {
     sessionsCount: "{n} sessions",
     ordersCount: "{n} orders",
     noSessions: "No sessions in this period",
-    noSessionsDesc: "Share the funnel link — the numbers start with the first visitor.",
+    noSessionsDesc: "Share the funnel link.",
   },
   ar: {
     back: "مسارات البيع",
@@ -98,7 +101,7 @@ const STRINGS = {
     sessionsCount: "{n} جلسة",
     ordersCount: "{n} طلب",
     noSessions: "لا توجد جلسات في هذه الفترة",
-    noSessionsDesc: "شارك رابط المسار — تبدأ الأرقام بالظهور مع أول زائر.",
+    noSessionsDesc: "شارك رابط المسار.",
   },
 } satisfies Messages;
 
@@ -122,8 +125,10 @@ function Tile({ label, hint, value }: { label: string; hint?: string; value: Rea
 function Panel({ title, description, children, className }: { title: string; description?: string; children: ReactNode; className?: string }) {
   return (
     <Card className={cn("min-w-0 gap-0 p-4", className)}>
-      <h2 className="text-sm font-semibold text-ink">{title}</h2>
-      {description && <p className="mb-3 text-xs text-ink-soft">{description}</p>}
+      <div className="mb-3 flex items-center gap-1.5">
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        {description && <HelpMark>{description}</HelpMark>}
+      </div>
       {children}
     </Card>
   );
@@ -131,11 +136,13 @@ function Panel({ title, description, children, className }: { title: string; des
 
 export function FunnelAnalyticsPage() {
   const t = useT(STRINGS);
+  const mediumName = useMediumName();
+  const rowName = useRowName();
   // The funnel editor's own names for step types, so both screens agree.
   const stepTypes: Record<string, string | undefined> = STEP_TYPE_LABELS[useLocale().locale];
   const workspaceId = useWorkspaceId();
   const { funnelId = "" } = useParams();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const detail = useAsync(
     () => apiClient.getFunnelAnalyticsDetail(workspaceId, funnelId, rangeWindows(range).current),
     [workspaceId, funnelId, range]
@@ -182,7 +189,7 @@ export function FunnelAnalyticsPage() {
             </div>
 
             {data.sessions === 0 ? (
-              <EmptyState icon={<Workflow />} title={t.noSessions} description={t.noSessionsDesc} />
+              <EmptyState icon={<IconFlow />} title={t.noSessions} description={t.noSessionsDesc} />
             ) : (
               <div className="grid gap-4 lg:grid-cols-2">
                 <Panel title={t.stepsTitle} description={t.stepsDesc} className="lg:col-span-2">
@@ -268,11 +275,11 @@ export function FunnelAnalyticsPage() {
                           <TableRow key={`${s.source}-${s.medium}-${s.campaign}-${i}`}>
                             <TableCell>
                               <span className="block text-ink" dir="ltr">
-                                {s.source === "direct" ? t.direct : s.source}
+                                {s.source === "direct" ? t.direct : rowName("source", { key: s.source })}
                               </span>
                               {(s.medium || s.campaign) && (
                                 <span className="block text-xs text-ink-soft" dir="ltr">
-                                  {[s.medium, s.campaign].filter(Boolean).join(" · ")}
+                                  {[s.medium && mediumName(s.medium), s.campaign].filter(Boolean).join(" · ")}
                                 </span>
                               )}
                             </TableCell>

@@ -8,10 +8,10 @@
     "ar"
   ],
   "rtl": true,
-  "primaryColor": "#D19C97",
+  "primaryColor": "#AD625B",
   "version": {
     "globalStyles": {
-      "primaryColor": "#D19C97",
+      "primaryColor": "#AD625B",
       "themeSettings": {
         "xsLook": "06",
         "header": {

@@ -1,3 +1,4 @@
+import { HelpMark } from "@/components/HelpMark";
 import { useId, useState, type ReactNode } from "react";
 import { Input, cn } from "@store-builder/ui";
 import { IconCheck, IconTheme } from "@/components/icons";
@@ -25,6 +26,7 @@ export function ColorWell({
   onChange,
   swatches,
   swatchesOpen = false,
+  unset,
   children,
 }: {
   label: string;
@@ -38,6 +40,8 @@ export function ColorWell({
   swatches?: readonly string[];
   /** Start with the ready colours showing. */
   swatchesOpen?: boolean;
+  /** What the box says while no colour is chosen ("Template's colour"); without it the fallback's code shows. */
+  unset?: string;
   /** Under the hint: a link to reset, a contrast note. */
   children?: ReactNode;
 }) {
@@ -47,6 +51,7 @@ export function ColorWell({
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(swatchesOpen);
 
+  const blank = unset !== undefined && draft === null && value === null;
   const shown = draft ?? value ?? fallback;
   const valid = normalizeHex(shown);
   // The native picker cannot show a half-typed code: it stays on the last whole colour.
@@ -70,13 +75,17 @@ export function ColorWell({
   return (
     <div data-slot="color-well" className="space-y-1.5">
       {/* The name has a line of its own, so it is never cut short beside the controls. */}
-      <label htmlFor={id} className="flex min-w-0 items-start gap-1.5 text-sm leading-6 font-medium text-ink">
-        {icon && <span className="mt-1 shrink-0">{icon}</span>}
-        <span className="min-w-0 break-words">{label}</span>
-      </label>
+      <div className="flex items-center gap-1.5">
+        <label htmlFor={id} className="flex min-w-0 items-start gap-1.5 text-sm leading-6 font-medium text-ink">
+          {icon && <span className="mt-1 shrink-0">{icon}</span>}
+          <span className="min-w-0 break-words">{label}</span>
+        </label>
+        {hint && <HelpMark>{hint}</HelpMark>}
+      </div>
       <div className="flex items-center gap-2">
         <Input
-          value={shown}
+          value={blank ? "" : shown}
+          placeholder={unset}
           onChange={(e) => type(e.target.value)}
           onBlur={() => {
             // Leaving the box settles it: a whole colour (a short "#abc" too) is taken, anything else is dropped.
@@ -86,14 +95,16 @@ export function ColorWell({
             if (hex) onChange(hex);
           }}
           spellCheck={false}
-          dir="ltr"
+          dir={blank ? undefined : "ltr"}
           aria-label={t.colorCode(label)}
           aria-invalid={valid ? undefined : true}
-          className="h-9 w-auto min-w-0 flex-1 px-2 font-mono text-sm uppercase pointer-coarse:h-11"
+          className={cn("h-9 w-auto min-w-0 flex-1 px-2 text-sm pointer-coarse:h-11", !blank && "font-mono uppercase")}
         />
         <span
-          className="zimos-look-well relative block size-9 shrink-0 overflow-hidden rounded-full ring-1 ring-line-strong has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary pointer-coarse:size-11"
-          style={{ backgroundColor: well }}
+          // No colour of its own: the same hatching an unset colour has in the inspector.
+          data-unset={blank ? "" : undefined}
+          className="zimos-look-well relative data-[unset]:bg-[image:repeating-linear-gradient(135deg,var(--color-paper-sunken)_0_4px,var(--color-paper-raised)_4px_8px)] block size-9 shrink-0 overflow-hidden rounded-full ring-1 ring-line-strong has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary pointer-coarse:size-11"
+          style={blank ? undefined : { backgroundColor: well }}
         >
           <input
             id={id}
@@ -112,7 +123,7 @@ export function ColorWell({
             aria-label={t.colorSwatches(label)}
             title={t.colorSwatches(label)}
             onClick={() => setOpen((v) => !v)}
-            className={cn(lookIconButtonClass, open && "bg-ink/6 text-ink")}
+            className={cn(lookIconButtonClass, open && "bg-wash/6 text-ink")}
           >
             <IconTheme className="size-4" aria-hidden />
           </button>
@@ -123,9 +134,7 @@ export function ColorWell({
         <SwatchRow id={swatchesId} colors={swatches} value={valid} label={t.colorSwatches(label)} onPick={pick} />
       )}
 
-      {valid ? (
-        hint && <p className="text-sm leading-6 text-ink-soft">{hint}</p>
-      ) : (
+      {!valid && (
         <p className="text-sm leading-6 font-medium text-danger">
           {t.colorInvalid}{" "}
           <bdi dir="ltr" className="font-mono">

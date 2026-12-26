@@ -1,11 +1,12 @@
-import { Lock, Plus, Share, SquarePlus } from "lucide-react";
+import { IconLock, IconPlus, IconShareSheet, IconSquarePlus } from "@/components/icons";
+import { HelpMark } from "@/components/HelpMark";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import type { Platform } from "@/lib/push/environment";
 
 const STRINGS = {
   en: {
     iosTitle: "Add Zimos to your Home Screen first",
-    iosWhy: "On an iPhone or iPad, Apple sends notifications only to apps on the Home Screen, not to a page open in the browser.",
+    iosWhy: "On an iPhone or iPad, Apple sends notifications only to apps on the Home Screen, not to a browser page.",
     iosStep1: "Tap Share in the browser's toolbar.",
     iosStep2: "Choose “Add to Home Screen”, then Add.",
     iosStep3: "Open Zimos from the Home Screen, sign in, and turn notifications on there.",
@@ -21,7 +22,7 @@ const STRINGS = {
   },
   ar: {
     iosTitle: "أضف Zimos إلى الشاشة الرئيسية أولًا",
-    iosWhy: "على iPhone وiPad لا ترسل Apple الإشعارات إلا للتطبيقات المضافة إلى الشاشة الرئيسية، لا لصفحة مفتوحة في المتصفح.",
+    iosWhy: "على iPhone وiPad لا ترسل Apple الإشعارات إلا للتطبيقات المضافة إلى الشاشة الرئيسية، لا لصفحة في المتصفح.",
     iosStep1: "اضغط زر المشاركة في شريط أدوات المتصفح.",
     iosStep2: "اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen)، ثم «إضافة».",
     iosStep3: "افتح Zimos من الشاشة الرئيسية، وسجّل الدخول، وفعّل الإشعارات من هناك.",
@@ -46,7 +47,7 @@ function AddToHomeIllustration() {
         <div className="flex items-center justify-around rounded-lg bg-paper-sunken py-1.5 text-ink-soft">
           <span className="size-1.5 rounded-full bg-line-strong" />
           <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground ring-2 ring-primary/30">
-            <Share className="size-3.5" />
+            <IconShareSheet className="size-3.5" />
           </span>
           <span className="size-1.5 rounded-full bg-line-strong" />
         </div>
@@ -58,7 +59,7 @@ function AddToHomeIllustration() {
         <span className="h-2 w-3/4 rounded bg-paper-sunken" />
         <span dir="ltr" className="flex items-center justify-between rounded-md bg-primary-soft px-1.5 py-1 font-medium text-ink ring-2 ring-primary/30">
           {t.addToHome}
-          <SquarePlus className="size-3.5" />
+          <IconSquarePlus className="size-3.5" />
         </span>
         <span className="h-2 w-2/3 rounded bg-paper-sunken" />
       </div>
@@ -71,15 +72,21 @@ export function IosInstallSteps({ compact = false }: { compact?: boolean }) {
   const t = useT(STRINGS);
   return (
     <div className="space-y-3" data-testid="push-ios-steps">
-      {!compact && <p className="text-sm font-medium text-ink">{t.iosTitle}</p>}
-      <p className="text-xs text-ink-soft">{t.iosWhy}</p>
+      {compact ? (
+        <p className="text-xs text-ink-soft">{t.iosWhy}</p>
+      ) : (
+        <div className="flex items-center gap-1.5">
+          <p className="text-sm font-medium text-ink">{t.iosTitle}</p>
+          <HelpMark>{t.iosWhy}</HelpMark>
+        </div>
+      )}
       <AddToHomeIllustration />
       <ol className="list-decimal space-y-1 ps-5 text-sm text-ink">
         <li>
-          {t.iosStep1} <Share aria-hidden className="inline size-3.5 align-[-2px]" />
+          {t.iosStep1} <IconShareSheet aria-hidden className="inline size-3.5 align-[-2px]" />
         </li>
         <li>
-          {t.iosStep2} <Plus aria-hidden className="inline size-3.5 align-[-2px]" />
+          {t.iosStep2} <IconPlus aria-hidden className="inline size-3.5 align-[-2px]" />
         </li>
         <li>{t.iosStep3}</li>
       </ol>
@@ -93,7 +100,7 @@ export function BlockedSteps({ platform }: { platform: Platform }) {
   return (
     <div role="status" className="space-y-2 rounded-[var(--radius-card)] border border-line bg-paper-sunken p-3" data-testid="push-blocked">
       <p className="flex items-center gap-2 text-sm font-medium text-ink">
-        <Lock aria-hidden className="size-4 text-ink-soft" />
+        <IconLock aria-hidden className="size-4 text-ink-soft" />
         {t.blockedTitle}
       </p>
       {platform === "ios" ? (

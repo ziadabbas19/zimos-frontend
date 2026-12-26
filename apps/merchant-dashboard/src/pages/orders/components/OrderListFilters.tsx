@@ -48,6 +48,7 @@ const STRINGS = {
     source_api: "API",
     source_import: "Import",
     source_upsell: "Upsell",
+    source_pos: "Point of sale",
     columnsHint: "Tick the columns to show after the fixed ones and put them in your order. Kept on this device.",
     col_customer: "Customer",
     col_products: "Products",
@@ -110,11 +111,12 @@ const STRINGS = {
     archived_only: "المؤرشفة فقط",
     archived_include: "مع المؤرشفة",
     source_store: "المتجر",
-    source_funnel: "فانل",
+    source_funnel: "مسار البيع",
     source_manual: "يدوي",
     source_api: "API",
     source_import: "استيراد",
     source_upsell: "عرض إضافي",
+    source_pos: "نقطة البيع",
     columnsHint: "اختر الأعمدة التي تظهر بعد الأعمدة الثابتة ورتّبها كما تريد. تُحفظ على هذا الجهاز.",
     col_customer: "العميل",
     col_products: "المنتجات",
@@ -132,7 +134,7 @@ const STRINGS = {
     moveUp: "تحريك {name} لأعلى",
     moveDown: "تحريك {name} لأسفل",
     product: "المنتج",
-    funnel: "الفانل",
+    funnel: "مسار البيع",
     dataQuality: "جودة البيانات",
     dq_good: "جيدة",
     dq_low: "ضعيفة",
@@ -178,7 +180,8 @@ export const ORDER_FILTER_KEYS = [
   "utmCampaign",
 ] as const;
 export type OrderFilterKey = (typeof ORDER_FILTER_KEYS)[number];
-const PAYMENT_METHODS = ["cod", "card", "wallet", "valu", "kiosk", "bank_transfer"] as const;
+/** Every method an order may hold (the backend's payments/methodNames ALL_METHODS): any other is refused by the list. */
+export const PAYMENT_METHODS = ["cod", "card", "wallet", "bank_transfer", "cash"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -286,14 +289,15 @@ export const OPTIONAL_COLUMNS = [
 ] as const;
 export type OrderColumn = (typeof OPTIONAL_COLUMNS)[number];
 /**
- * What the table always shows now, in its fixed leading columns (customer,
- * amount, status, place): choosing one of these again would only print it
- * twice, so the chooser no longer offers them and the table skips them.
+ * What the table always shows now, in its fixed leading columns (customer
+ * and place, products, amount, status): choosing one of these again would
+ * only print it twice, so the chooser no longer offers them and the table
+ * skips them.
  */
-const ALWAYS_SHOWN: readonly OrderColumn[] = ["customer", "total", "stage", "governorate"];
+const ALWAYS_SHOWN: readonly OrderColumn[] = ["customer", "products", "total", "stage", "governorate"];
 /** The columns a merchant can add after the fixed ones, in the chooser's order. */
 export const CHOOSABLE_COLUMNS: readonly OrderColumn[] = OPTIONAL_COLUMNS.filter((c) => !ALWAYS_SHOWN.includes(c));
-const DEFAULT_COLUMNS: OrderColumn[] = ["products"];
+const DEFAULT_COLUMNS: OrderColumn[] = [];
 export const PAGE_SIZES = [25, 50, 100] as const;
 
 /** The merchant's optional columns as the table draws them: theirs, in their order, without the fixed ones. */

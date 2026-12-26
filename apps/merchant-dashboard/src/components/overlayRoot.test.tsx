@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Modal } from "./Modal";
 import { OverlayRoot } from "./overlayRoot";
 import { Popover } from "./Popover";
@@ -107,16 +107,18 @@ describe("what the overlay root sits in", () => {
   });
 });
 
-describe("sidebar store switcher", () => {
-  it("lists the stores in the overlay root, over the phone drawer, with its own glass look", async () => {
+describe("the phone menu's store switcher", () => {
+  it("lists the stores in the overlay root, over the phone menu, with its own glass look", async () => {
     const { user } = renderWithProviders(<DashboardLayout />, {
       workspace: { workspaces: [testWorkspace, { ...testWorkspace, id: "ws_2", name: "Delta Store" }] },
     });
-    const [trigger] = screen.getAllByRole("button", { name: "Switch store" });
+    await user.click(screen.getByRole("button", { name: "More" }));
+    const sheet = screen.getByRole("dialog", { name: "Menu" });
+    const trigger = within(sheet).getByRole("button", { name: "Switch store" });
     await user.click(trigger);
 
     const list = screen.getByTestId("store-switcher-list");
-    expect(trigger.closest("aside")).not.toContainElement(list);
+    expect(sheet).not.toContainElement(list);
     expect(document.querySelector("[data-overlay-root]")).toContainElement(list);
     expect(list).toHaveTextContent("Delta Store");
     const panel = list.closest("[data-popover]");

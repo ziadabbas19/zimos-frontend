@@ -51,6 +51,19 @@ export interface InsightsDay {
   leads: number;
   confirmed: number;
   delivered: number;
+  // What the day's average and rates are worked out from. Absent from an API older than them.
+  /** Orders that are not cancelled: sales ÷ these is the day's average order. */
+  liveOrders?: number;
+  /** COD orders whose call ended: confirmed ÷ these. */
+  decided?: number;
+  /** Parcels that ended: delivered ÷ these. */
+  ended?: number;
+  /** Visits that ended in an order: these ÷ visits. */
+  purchases?: number;
+  /** Each buyer once, on the day of their first order in the window. */
+  newCustomers?: number;
+  returningCustomers?: number;
+  netProfit?: number;
 }
 
 export interface InsightsFunnelStep {
@@ -68,12 +81,14 @@ export interface InsightsOverview {
   moneyMetrics: InsightsMetricKey[];
   metrics: Record<InsightsMetricKey, InsightsMetric>;
   series: InsightsDay[];
+  /** The days of the window before; null when compare=none, absent from an API older than it. */
+  previousSeries?: InsightsDay[] | null;
   funnel: InsightsFunnelStep[];
   offers: { type: "bundle" | "bump" | "upsell"; orders: number; quantity: number; total: number }[];
   topSources: { source: string; medium: string | null; visits: number; orders: number; sales: number }[];
   topGovernorates: { name: string; orders: number; sales: number }[];
   devices: { device: string; visits: number }[];
-  topProducts: { productId: string | null; name: string | null; quantity: number; sales: number }[];
+  topProducts: { productId: string | null; name: string | null; imageUrl?: string | null; quantity: number; sales: number }[];
   topFunnels: { funnelId: string; name: string; orders: number; sales: number }[];
 }
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FileText } from "lucide-react";
+import { IconDocument, IconPage } from "@/components/icons";
 import { Alert, Badge, Button } from "@store-builder/ui";
 import {
   storeDesignListPages,
@@ -18,6 +18,7 @@ import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
 import { Section } from "@/components/Section";
 import { useToast } from "@/components/Toast";
+import { currentSiteOf } from "@/pages/website/gallery/siteFacts";
 
 const STRINGS = {
   en: {
@@ -44,8 +45,8 @@ const STRINGS = {
     tip: "سياسات الشحن والاسترجاع والخصوصية مطلوبة لإعلانات تيك توك.",
     page: "الصفحة",
     link: "الرابط",
-    header: "في الهيدر",
-    footer: "في الفوتر",
+    header: "في رأس الصفحة",
+    footer: "في تذييل الصفحة",
     active: "مفعّلة",
     edit: "تعديل",
     home: "الرئيسية",
@@ -70,7 +71,7 @@ export function PagesTab() {
   // The store's website: the published one, or the first while none is live.
   const state = useAsync(async () => {
     const websites = await apiClient.listWebsites(workspaceId);
-    const website = websites.find((w) => w.status === "published") ?? websites[0] ?? null;
+    const website = currentSiteOf(websites);
     if (!website) return { website: null, pages: [] as StoreDesignPageRow[] };
     return { website, pages: await storeDesignListPages(apiClient, workspaceId, website.id) };
   }, [workspaceId]);
@@ -141,7 +142,7 @@ export function PagesTab() {
       align: "end",
       cell: (p) => (
         <Button asChild variant="outline" size="sm">
-          <Link to={`/website/${p.websiteId}/edit`}>{t.edit}</Link>
+          <Link to={`/website/${p.websiteId}/edit?page=${p.id}`}>{t.edit}</Link>
         </Button>
       ),
     },
@@ -151,7 +152,7 @@ export function PagesTab() {
     <DataState skeleton={<ListSkeleton rows={4} />} loading={state.loading} error={state.error} onRetry={() => void state.refresh()}>
       {state.data && !state.data.website ? (
         <EmptyState
-          icon={<FileText />}
+          icon={<IconDocument />}
           title={t.emptyTitle}
           description={t.emptyBody}
           action={
@@ -163,7 +164,7 @@ export function PagesTab() {
       ) : (
         <div className="space-y-5">
           <Alert>{t.tip}</Alert>
-          <Section title={t.title} description={t.description} flush>
+          <Section title={t.title} icon={IconPage} tone="blue" description={t.description} flush>
             <DataTable columns={columns} rows={state.data?.pages ?? []} rowKey={(p) => p.id} minWidth="40rem" />
           </Section>
         </div>

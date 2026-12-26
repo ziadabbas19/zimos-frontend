@@ -38,7 +38,7 @@ import { nextTier, reached, rewardsFill, sortedTiers, type RewardText, type Rewa
 
 export type CartRewardsLocale = "ar" | "en";
 
-export type CartRewardsNote = "discount_over_free_shipping" | "reward_over_coupon" | "coupon_over_reward";
+export type CartRewardsNote = "discount_over_free_shipping" | "reward_over_coupon" | "coupon_over_reward" | "offer_over_reward";
 
 const TEXT = {
   en: {
@@ -50,28 +50,33 @@ const TEXT = {
     allReached: "Every reward unlocked",
     unlocked: (label: string) => `${label} unlocked`,
     notes: {
-      discount_over_free_shipping: "Discount applied instead of free shipping, it saves you more",
+      discount_over_free_shipping: "Discount applied instead of free shipping because it saves you more",
       reward_over_coupon: "Your code was not applied: this reward saves you more",
       coupon_over_reward: "Your code saves you more, so it is applied instead of the reward",
+      offer_over_reward: "Your offer's price is already the saving here, so the discount is not added to it",
     } satisfies Record<CartRewardsNote, string>,
     loading: "Loading your rewards",
   },
   ar: {
     title: "مكافآتك",
     progress: "التقدم نحو المكافآت",
-    appliedNext: (applied: string, amount: string, next: string) => `${applied} اتطبّق تلقائيًا، ضيف ${amount} كمان وتاخد ${next}`,
-    appliedAll: (applied: string) => `${applied} اتطبّق تلقائيًا. خدت كل المكافآت`,
-    next: (amount: string, next: string) => `ضيف ${amount} كمان وتاخد ${next}`,
-    allReached: "خدت كل المكافآت",
-    unlocked: (label: string) => `فتحت ${label}`,
+    appliedNext: (applied: string, amount: string, next: string) => `تم تطبيق ${applied} تلقائيًا، أضف ${amount} لتحصل على ${next}`,
+    appliedAll: (applied: string) => `تم تطبيق ${applied} تلقائيًا. حصلت على كل المكافآت`,
+    next: (amount: string, next: string) => `أضف ${amount} لتحصل على ${next}`,
+    allReached: "حصلت على كل المكافآت",
+    unlocked: (label: string) => `حصلت على ${label}`,
     notes: {
-      discount_over_free_shipping: "طبّقنا الخصم بدل الشحن المجاني لأنه بيوفّر لك أكتر",
-      reward_over_coupon: "الكود ما اتطبّقش: المكافأة دي بتوفّر لك أكتر",
-      coupon_over_reward: "الكود بيوفّر لك أكتر، فاتطبّق بدل المكافأة",
+      discount_over_free_shipping: "طبّقنا الخصم بدلًا من الشحن المجاني لأنه يوفّر لك أكثر",
+      reward_over_coupon: "لم يُطبَّق الكود: هذه المكافأة توفّر لك أكثر",
+      coupon_over_reward: "يوفّر لك الكود أكثر، فطُبِّق بدلًا من المكافأة",
+      offer_over_reward: "سعر العرض هو التوفير هنا، ولا يُضاف إليه خصم المكافأة",
     } satisfies Record<CartRewardsNote, string>,
-    loading: "بنحمّل مكافآتك",
+    loading: "جارٍ تحميل مكافآتك",
   },
 };
+
+/** One of the server's notes, in words; null for one this bar does not know. */
+export const cartRewardsNoteText = (note: string, locale: CartRewardsLocale): string | null => (TEXT[locale].notes as Record<string, string>)[note] ?? null;
 
 export interface CartRewardsStatusInput {
   tiers: readonly RewardTier[];

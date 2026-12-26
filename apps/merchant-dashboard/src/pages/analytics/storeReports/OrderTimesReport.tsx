@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { IconClock } from "@/components/icons";
 import { ReportChartCard, ReportTable, ReportTakeaway, type ReportColumn } from "@/components/report";
 import { Segmented } from "@/components/Segmented";
-import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatCount } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
 import { pluralOf } from "@/lib/plural";
@@ -24,6 +24,7 @@ import {
   useStoreReportRange,
 } from "./storeReportParts";
 import { STORE_REPORT_STRINGS } from "./storeReportStrings";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
@@ -106,7 +107,7 @@ export function OrderTimesReport() {
 
   const dayNames = t.days.split(",");
   // «٩ م», "9 PM": the hour alone, in the dashboard's language.
-  const hourFormat = new Intl.DateTimeFormat(getIntlLocale(), { hour: "numeric" });
+  const hourFormat = dateFormat({ hour: "numeric" });
   const hourLabel = (hour: number) => hourFormat.format(new Date(2000, 0, 1, hour));
   const dayName = (weekday: number) => dayNames[weekday] ?? "";
 
@@ -193,7 +194,7 @@ export function OrderTimesReport() {
               {fmt(t.busiest, { day: dayName(busiest.weekday), hour: hourLabel(busiest.hour), orders: pluralOf(c, "ordersCount", busiest.orders) })}
             </ReportTakeaway>
 
-            <StoreReportCard title={t.grid} note={fmt(c.storeTime, { zone: data.timezone })}>
+            <StoreReportCard title={t.grid} detail={fmt(c.storeTime, { zone: data.timezone })}>
               <OrderHeatmap
                 // A new window has a new busiest slot: the grid starts over from it.
                 key={`${busiest.weekday}:${busiest.hour}`}
@@ -211,10 +212,10 @@ export function OrderTimesReport() {
             </StoreReportCard>
 
             <div className="grid min-w-0 gap-[var(--bento-gap)] lg:grid-cols-2">
-              <StoreReportCard title={t.byWeekday} note={metric === "orders" ? t.metricOrders : t.metricRevenue}>
+              <StoreReportCard title={t.byWeekday} detail={metric === "orders" ? t.metricOrders : t.metricRevenue}>
                 <HBarList rows={byDay} format={show} />
               </StoreReportCard>
-              <ReportChartCard title={t.byHour} note={metric === "orders" ? t.metricOrders : t.metricRevenue} height={240}>
+              <ReportChartCard title={t.byHour} detail={metric === "orders" ? t.metricOrders : t.metricRevenue} height={240}>
                 {(height) => (
                   <BarChart points={byHour} format={show} height={height} summary={metric === "orders" ? t.byHourSummaryOrders : t.byHourSummaryRevenue} />
                 )}

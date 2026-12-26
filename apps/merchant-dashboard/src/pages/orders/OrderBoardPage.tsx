@@ -49,7 +49,7 @@ const STRINGS = {
     move: "Move",
     moveOrder: "Move order {number} to another stage",
     moveTitle: "Move order {number} to…",
-    moveHint: "Pick the stage it goes to. If a move isn't allowed, we'll tell you why.",
+    moveHint: "Pick the stage it goes to.",
     moveGroup: "Stages",
     moved: "{order} moved to “{stage}”.",
     menuLabel: "Actions for order {number}",
@@ -64,9 +64,8 @@ const STRINGS = {
     copyFailed: "We couldn't copy that. Try again.",
     openOrder: "Open order {number}",
     emptyTitle: "No orders on the board",
-    emptyBody: "Orders waiting for confirmation, shipping or delivery show up here, each in its stage.",
+    emptyBody: "Orders waiting for confirmation, shipping or delivery show up here.",
     emptyNoneTitle: "No orders yet",
-    emptyNoneBody: "The board fills up as orders come in: each one in its stage, from confirmation to delivery.",
     newOrder: "New order",
     seeAll: "See all orders",
   },
@@ -84,7 +83,7 @@ const STRINGS = {
     move: "نقل",
     moveOrder: "نقل الطلب {number} إلى مرحلة أخرى",
     moveTitle: "نقل الطلب {number} إلى…",
-    moveHint: "اختر المرحلة التي ينتقل إليها. إذا لم تكن النقلة مسموحة فسنوضح السبب.",
+    moveHint: "اختر المرحلة التي ينتقل إليها.",
     moveGroup: "المراحل",
     moved: "تم نقل {order} إلى «{stage}».",
     menuLabel: "إجراءات الطلب {number}",
@@ -99,9 +98,8 @@ const STRINGS = {
     copyFailed: "تعذّر النسخ. حاول مرة أخرى.",
     openOrder: "فتح الطلب {number}",
     emptyTitle: "لا توجد طلبات على اللوحة",
-    emptyBody: "الطلبات التي تنتظر التأكيد أو الشحن أو التوصيل تظهر هنا، كل طلب في مرحلته.",
+    emptyBody: "الطلبات التي تنتظر التأكيد أو الشحن أو التوصيل تظهر هنا.",
     emptyNoneTitle: "لا توجد طلبات بعد",
-    emptyNoneBody: "عند وصول الطلبات ستجدها هنا، كل طلب في مرحلته من التأكيد حتى التسليم.",
     newOrder: "طلب جديد",
     seeAll: "عرض كل الطلبات",
   },
@@ -332,7 +330,7 @@ export function OrderBoardPage() {
       const landed = updated.stage ?? to;
       setColumns((prev) => (isBoardStage(landed) ? settleOrder(prev, { ...settled, stage: landed }, landed) : dropOrder(prev, order.id)));
       void counts.refresh({ silent: true });
-      refreshWorkCounts();
+      refreshWorkCounts("orders");
       const message = fmt(t.moved, { order: order.orderNumber, stage: labels.stage(landed) });
       // Undo only where the way back is as plain as the way here, and tells the customer nothing.
       if (ordersNextStages(updated).includes(from) && !moveNeedsDialog(updated, from) && movesBackQuietly(from)) {
@@ -340,7 +338,7 @@ export function OrderBoardPage() {
           const back = await ordersChangeStatus(apiClient, workspaceId, order.id, { status: from });
           setColumns((prev) => placeOrder(prev, { ...settled, ...back, stage: from }, from, index));
           void counts.refresh({ silent: true });
-          refreshWorkCounts();
+          refreshWorkCounts("orders");
         });
       } else {
         toast.success(message);
@@ -555,7 +553,7 @@ export function OrderBoardPage() {
           <EmptyState
             icon={<IconColumns aria-hidden />}
             title={counts.data?.total === 0 ? t.emptyNoneTitle : t.emptyTitle}
-            description={counts.data?.total === 0 ? t.emptyNoneBody : t.emptyBody}
+            description={counts.data?.total === 0 ? undefined : t.emptyBody}
             action={
               counts.data?.total === 0 ? (
                 <Button asChild className={pill}>
@@ -589,7 +587,7 @@ export function OrderBoardPage() {
               role="group"
               aria-label={t.boardLabel}
               data-slot="order-board"
-              className="zimos-board -my-2 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain py-2 [scrollbar-width:thin] max-sm:-mx-4 max-sm:scroll-px-4 max-sm:px-4 sm:-mx-1 sm:scroll-px-1 sm:px-1 md:snap-proximity"
+              className="zimos-board -my-2 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain py-2 max-sm:-mx-4 max-sm:scroll-px-4 max-sm:px-4 sm:-mx-1 sm:scroll-px-1 sm:px-1 md:snap-proximity"
             >
               {COLUMNS.map((stage) => (
                 <BoardColumn
@@ -713,7 +711,7 @@ function BoardColumn({
       }}
       onDrop={onDrop}
       className={cn(
-        "zimos-board-col flex w-[min(20rem,calc(100vw_-_3.5rem))] shrink-0 snap-start flex-col rounded-[1.5rem] bg-paper-sunken ring-1 ring-line",
+        "zimos-board-col flex w-[min(20rem,calc(100vw_-_3.5rem))] shrink-0 snap-start flex-col rounded-[var(--radius-card)] bg-paper-sunken ring-1 ring-line",
         "transition-[background-color,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
         over && "bg-primary-soft ring-2 ring-primary"
       )}
@@ -733,7 +731,7 @@ function BoardColumn({
       {/* Each column keeps its own place: it scrolls inside itself, and the page under it stays put. */}
       <div
         ref={bodyRef}
-        className="zimos-board-body max-h-[max(18rem,calc(100dvh_-_23.5rem))] min-h-24 overflow-y-auto px-2 pb-2 [scrollbar-width:thin] md:max-h-[max(18rem,calc(100dvh_-_22rem))]"
+        className="zimos-board-body max-h-[max(18rem,calc(100dvh_-_23.5rem))] min-h-24 overflow-y-auto px-2 pb-2 md:max-h-[max(18rem,calc(100dvh_-_22rem))]"
       >
         {state.loading ? (
           <ListSkeleton variant="card" rows={3} />
@@ -784,27 +782,28 @@ function BoardColumn({
                           </span>
                         }
                         meta={
-                          // The number and the age never give way; the place takes what is left beside the button.
-                          <span className="flex min-w-0 items-center gap-1.5">
+                          // The number has a line of its own: beside a store's long numbers the place and the age were cut.
+                          <span className="flex min-w-0 flex-col items-start">
                             <ViewLink
                               to={view.to}
                               draggable={false}
                               aria-label={fmt(t.openOrder, { number: order.orderNumber })}
                               onClick={() => markViewSource(orderRowElement(order.id))}
-                              className="shrink-0 rounded-sm font-medium text-ink tabular-nums hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                              className="max-w-full truncate rounded-sm font-medium text-ink tabular-nums hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                             >
                               <bdi dir="ltr">{order.orderNumber}</bdi>
                             </ViewLink>
-                            {view.place && (
-                              <>
-                                <span aria-hidden>·</span>
-                                <span className="min-w-0 truncate">{view.place}</span>
-                              </>
-                            )}
-                            <span aria-hidden>·</span>
-                            <time dateTime={order.createdAt} title={formatDateTime(order.createdAt)} className="shrink-0">
-                              {formatRelative(order.createdAt, now, getIntlLocale())}
-                            </time>
+                            <span className="flex max-w-full items-center gap-1.5">
+                              {view.place && (
+                                <>
+                                  <span className="min-w-0 truncate">{view.place}</span>
+                                  <span aria-hidden>·</span>
+                                </>
+                              )}
+                              <time dateTime={order.createdAt} title={formatDateTime(order.createdAt)} className="shrink-0">
+                                {formatRelative(order.createdAt, now, getIntlLocale())}
+                              </time>
+                            </span>
                           </span>
                         }
                         // The one action of a card on a board: move it.
@@ -818,14 +817,14 @@ function BoardColumn({
                             aria-busy={busy || undefined}
                             disabled={busy}
                             onClick={() => onAskMove(order)}
-                            className="zimos-row-action h-11 gap-1.5 rounded-full px-3.5 text-[13px] pointer-fine:h-9 pointer-fine:px-3"
+                            title={t.move}
+                            className="zimos-row-action size-11 rounded-full p-0 pointer-fine:size-8"
                           >
                             {busy ? (
                               <ZLoader size="sm" aria-hidden />
                             ) : (
                               <IconSwap className="size-4" aria-hidden />
                             )}
-                            <span>{t.move}</span>
                           </Button>
                         }
                         footer={view.flags.length > 0 ? view.flags.slice(0, 2).map((flag) => <OrderFlag key={flag.id} flag={flag} />) : undefined}

@@ -12,6 +12,7 @@ import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import { CopyButton } from "@/components/CopyButton";
 import { useToast } from "@/components/Toast";
+import { IconDownload } from "@/components/icons";
 
 const STRINGS = {
   en: {
@@ -30,7 +31,7 @@ const STRINGS = {
     downloads: "{count} downloads",
     downloadsOf: "{count} of {max} downloads",
     expires: "Until {date}",
-    codesMissing: "{count} codes still owed — add codes to the product's stock.",
+    codesMissing: "{count} codes still owed. Add codes to the product's stock.",
     copyLink: "Copy customer link",
     renew: "Renew",
     revoke: "Revoke",
@@ -43,7 +44,7 @@ const STRINGS = {
     nothingToDeliver: "لا يوجد جديد للتسليم: جهّز تسليم المنتج أولًا.",
     state_active: "فعّال",
     state_expired: "منتهي",
-    state_used_up: "وصل لحد التحميل",
+    state_used_up: "بلغ حد التحميل",
     state_revoked: "ملغي",
     type_file: "ملف",
     type_link: "رابط",
@@ -51,7 +52,7 @@ const STRINGS = {
     downloads: "{count} مرة تحميل",
     downloadsOf: "{count} من {max} مرة تحميل",
     expires: "حتى {date}",
-    codesMissing: "باقي {count} كود لم يُسلَّم — أضف أكوادًا لمخزون المنتج.",
+    codesMissing: "باقي {count} كود لم يُسلَّم. أضف أكوادًا لمخزون المنتج.",
     copyLink: "نسخ رابط العميل",
     renew: "تجديد",
     revoke: "إلغاء",
@@ -108,7 +109,7 @@ export function OrderDigitalSection({ orderId, paid }: { orderId: string; paid: 
 
   return (
     <Section
-      title={t.title}
+      title={t.title} icon={IconDownload} tone="blue"
       description={t.description}
       actions={
         paid && pending > 0 ? (

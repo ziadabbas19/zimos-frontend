@@ -161,7 +161,7 @@ export function SubscriptionCharges({ workspaceId }: { workspaceId: string }) {
                 (result.subscriptionStatus.to !== result.subscriptionStatus.from ? " The subscription is past due." : "") +
                 (result.voidedCommission
                   ? paidOut
-                    ? " Its commission was voided — it had already been paid to the agent."
+                    ? " Its commission was voided. It had already been paid to the agent."
                     : " Its commission was voided."
                   : "")
             );
@@ -245,7 +245,7 @@ function BillingSummary({
             <p className="text-xs text-ink-soft">Entered {formatDate(code.attachedAt)}</p>
           </div>
         ) : (
-          <p className="text-sm text-ink-soft">None — the merchant hasn&rsquo;t entered an agent&rsquo;s code.</p>
+          <p className="text-sm text-ink-soft">None: the merchant hasn&rsquo;t entered an agent&rsquo;s code.</p>
         )}
       </Panel>
       <Panel title="Next charge">
@@ -268,7 +268,7 @@ function BillingSummary({
         ) : (
           <p className="text-sm text-ink-soft">
             {data.charges.some((c) => c.status === "pending")
-              ? "A charge is open — record its payment below."
+              ? "A charge is open. Record its payment below."
               : "Nothing to charge: the plan is free, or there is no plan."}
           </p>
         )}
@@ -631,7 +631,7 @@ function ChargesTable({
                     <span className="block text-xs text-primary">Special price</span>
                   )}
                   {unpaid && c.payableNow?.codeLapsed && (
-                    <span className="block text-xs text-accent-dark">Code no longer active — full price</span>
+                    <span className="block text-xs text-accent-dark">Code no longer active, full price</span>
                   )}
                 </Td>
                 <Td className="text-end whitespace-nowrap text-sm tabular">

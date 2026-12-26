@@ -33,6 +33,7 @@ import { ListRowCard, ListSkeleton } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { ProductSelect, useStoreProducts } from "./OfferRuleParts";
 import { FormProblem, OfferPage, OfferPreview, TOUCH_FIELD } from "./OfferKit";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 /**
  * Three small screens of the offers hub (SPEC §10.7–10.9): sales
@@ -52,7 +53,7 @@ const STRINGS = {
     spDescription: "A small popup: “Ahmed from Mansoura bought this 12 minutes ago”. Only real, confirmed orders of the last 7 days are ever shown.",
     spEnabled: "Show sales notifications",
     spEnough: "{orders} confirmed in the last 7 days can be shown.",
-    spNotEnough: "Only {orders} confirmed in the last 7 days. With fewer than {min}, your store shows nothing — it never invents names.",
+    spNotEnough: "Only {orders} confirmed in the last 7 days. With fewer than {min}, your store shows nothing. It never invents names.",
     spWhereGroup: "Where and how often",
     spPosition: "Corner",
     spPosition_bottom_start: "Bottom, start side",
@@ -105,14 +106,14 @@ const STRINGS = {
     rfDescription: "Give each marketer a link of their own and see the orders it brought.",
     rfBuild: "Build a link",
     rfCode: "Marketer's code",
-    rfCodePlaceholder: "ahmed1",
+    rfCodePlaceholder: "e.g. ahmed1",
     rfCodeHint: "Letters, digits, - and _. It is what appears in the results.",
     rfProduct: "Send visitors to",
     rfWholeStore: "The store's home page",
     rfLink: "The link",
     rfLinkEmpty: "Write the marketer's code and the link shows here, ready to copy.",
     rfCopy: "Copy link",
-    rfResults: "Results — last {days} days",
+    rfResults: "Results, last {days} days",
     rfEmptyTitle: "No orders through a referral link yet",
     rfEmptyHint: "Build a link for a marketer and send it to them. Every order that comes through it is counted here.",
     rfEmptyAction: "Build a link",
@@ -133,7 +134,7 @@ const STRINGS = {
     spDescription: "نافذة صغيرة: «أحمد من المنصورة اشترى هذا منذ 12 دقيقة». لا يُعرض إلا طلبات حقيقية مؤكدة من آخر 7 أيام.",
     spEnabled: "إظهار إشعارات المبيعات",
     spEnough: "يمكن عرض {orders} من الطلبات المؤكدة في آخر 7 أيام.",
-    spNotEnough: "الطلبات المؤكدة في آخر 7 أيام: {orders} فقط. بأقل من {min} لا يعرض متجرك شيئًا — لا يختلق أسماء أبدًا.",
+    spNotEnough: "الطلبات المؤكدة في آخر 7 أيام: {orders} فقط. بأقل من {min} لا يعرض متجرك شيئًا، ولا يختلق أسماء أبدًا.",
     spWhereGroup: "أين وكم مرة",
     spPosition: "المكان",
     spPosition_bottom_start: "أسفل، جهة البداية",
@@ -161,7 +162,7 @@ const STRINGS = {
     nlEnabled: "إظهار نموذج الاشتراك",
     nlWhereGroup: "أين",
     nlPlacement: "المكان",
-    nlPlacement_footer: "فوق الفوتر",
+    nlPlacement_footer: "فوق تذييل الصفحة",
     nlPlacement_popup: "نافذة بعد مدة",
     nlDelay: "مدة ظهور النافذة (ثانية)",
     nlDelayHint: "من 3 إلى 600.",
@@ -184,14 +185,14 @@ const STRINGS = {
     rfDescription: "أعطِ كل مسوّق رابطًا خاصًا به وشاهد الطلبات التي جاءت منه.",
     rfBuild: "إنشاء رابط",
     rfCode: "كود المسوّق",
-    rfCodePlaceholder: "ahmed1",
+    rfCodePlaceholder: "مثلًا: ahmed1",
     rfCodeHint: "حروف وأرقام و- و_. هو ما يظهر في النتائج.",
     rfProduct: "يوجّه الزائر إلى",
     rfWholeStore: "الصفحة الرئيسية للمتجر",
     rfLink: "الرابط",
     rfLinkEmpty: "اكتب كود المسوّق ليظهر الرابط هنا جاهزًا للنسخ.",
     rfCopy: "نسخ الرابط",
-    rfResults: "النتائج — آخر {days} يوم",
+    rfResults: "النتائج، آخر {days} يوم",
     rfEmptyTitle: "لا توجد طلبات من روابط الإحالة بعد",
     rfEmptyHint: "أنشئ رابطًا لمسوّق وأرسله إليه. كل طلب يأتي منه يُحتسب هنا.",
     rfEmptyAction: "إنشاء رابط",
@@ -232,7 +233,7 @@ function NumberRow({
   return (
     <SettingsRow
       label={label}
-      hint={hint}
+      note={hint}
       htmlFor={id}
       control={
         <Input
@@ -568,7 +569,7 @@ export function ReferralLinksPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField
               label={t.rfCode}
-              hint={t.rfCodeHint}
+              note={t.rfCodeHint}
               dir="ltr"
               autoCapitalize="none"
               autoComplete="off"
@@ -606,7 +607,7 @@ export function ReferralLinksPage() {
       </SettingsGroup>
 
       <section aria-labelledby="ref-results-title" className="space-y-2">
-        <h2 id="ref-results-title" className="px-4 text-[13px] leading-5 font-semibold text-ink-soft">
+        <h2 id="ref-results-title" className="text-base font-semibold text-ink">
           {fmt(t.rfResults, { days: REFERRAL_DAYS })}
         </h2>
         <DataState loading={results.loading} error={results.error} onRetry={() => results.refresh()} skeleton={<ListSkeleton rows={3} />}>
@@ -651,10 +652,10 @@ export function ReferralLinksPage() {
                 data-slot="offers-table"
                 className="zimos-offers-table hidden overflow-x-auto rounded-[var(--radius-card)] bg-paper-raised shadow-[var(--shadow-card)] ring-1 ring-line md:block"
               >
-                <table className="w-full min-w-[520px] text-sm">
+                <table data-phone="cards" className="w-full min-w-[520px] text-sm">
                   <caption className="sr-only">{t.rfListLabel}</caption>
                   <thead>
-                    <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
+                    <tr className={TABLE_HEAD}>
                       <th scope="col" className={cn(head, "ps-5")}>
                         {t.rfColCode}
                       </th>
@@ -678,12 +679,12 @@ export function ReferralLinksPage() {
                         <td className="ps-5 pe-3 text-[15px] font-semibold text-ink">
                           <bdi dir="ltr">{row.ref}</bdi>
                         </td>
-                        <td className="px-3 text-ink tabular-nums">{fmt("{n}", { n: row.orders })}</td>
-                        <td className="px-3 text-ink tabular-nums">{fmt("{n}", { n: row.confirmedOrders })}</td>
-                        <td className="px-3 font-semibold whitespace-nowrap text-ink tabular-nums">
+                        <td data-label={t.rfColOrders} className="px-3 text-ink tabular-nums">{fmt("{n}", { n: row.orders })}</td>
+                        <td data-label={t.rfColConfirmed} className="px-3 text-ink tabular-nums">{fmt("{n}", { n: row.confirmedOrders })}</td>
+                        <td data-label={t.rfColRevenue} className="px-3 font-semibold whitespace-nowrap text-ink tabular-nums">
                           <bdi>{formatMoney(row.revenue)}</bdi>
                         </td>
-                        <td className="ps-3 pe-5 whitespace-nowrap text-ink-soft">{formatDate(row.lastOrderAt)}</td>
+                        <td data-label={t.rfColLast} className="ps-3 pe-5 whitespace-nowrap text-ink-soft">{formatDate(row.lastOrderAt)}</td>
                       </tr>
                     ))}
                   </tbody>

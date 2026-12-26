@@ -120,7 +120,7 @@ export function ListRowCard({
       data-selected={selected ? "" : undefined}
       data-unread={unread ? "" : undefined}
       className={cn(
-        "zimos-row-card relative flex min-h-[72px] items-center gap-3 rounded-[1.25rem] px-3.5 py-3 text-ink shadow-[var(--shadow-card)]",
+        "zimos-row-card relative flex min-h-[72px] items-center gap-3 rounded-[var(--radius-card)] px-3.5 py-3 text-ink shadow-[var(--shadow-card)]",
         "transition-[scale,background-color,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
         // The whole card gives a little while the button over it is held.
         "motion-safe:has-[[data-row-open]:active]:scale-[0.985]",
@@ -197,7 +197,7 @@ export function ListRowCard({
 
         {hasSecondLine && (
           <div className="flex min-h-6 items-center gap-2">
-            <div className="flex min-w-0 flex-1 items-center gap-2 text-[13px] leading-5 text-ink-soft">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] leading-5 text-ink-soft">
               {shown(status) && <span className="flex shrink-0 items-center">{status}</span>}
               {shown(meta) && <span className="min-w-0 truncate">{meta}</span>}
             </div>

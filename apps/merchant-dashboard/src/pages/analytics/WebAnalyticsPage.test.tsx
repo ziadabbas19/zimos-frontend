@@ -47,7 +47,7 @@ describe("WebAnalyticsPage", () => {
     expect(screen.getByText("120")).toBeInTheDocument();
     // 120 vs 100 visitors => +20% (bounce rate 40 vs 50 is −20% too).
     expect(screen.getAllByText("20.0%").length).toBeGreaterThan(0);
-    expect(screen.getByText("40%")).toBeInTheDocument();
+    expect(screen.getByText("40.0%")).toBeInTheDocument();
     expect(screen.getByText("1m 0s")).toBeInTheDocument();
     expect(await screen.findByText("/products/linen-shirt")).toBeInTheDocument();
     // 80 of 120 visitors => 67%.

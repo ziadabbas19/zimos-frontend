@@ -1,7 +1,9 @@
 import { useId, useState } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconDelete, IconField, IconPlus } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
 import { CUSTOM_FIELD_LIMITS, customFieldPrice, type CustomField, type CustomFieldType, type PricedCustomField } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
+import { ToneIcon } from "@/components/IconTile";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -24,7 +26,7 @@ const STRINGS = {
   en: {
     title: "Custom fields",
     description:
-      "Ask the customer for details when they order this product — a name to engrave, a message, or their own photo. Up to five, shown on the product page in this order.",
+      "Ask the customer for details when they order this product: a name to engrave, a message, or their own photo. Up to five, shown on the product page in this order.",
     empty: "No custom fields. Customers order this product as it is.",
     field: "Field {n}",
     type: "Type",
@@ -53,7 +55,7 @@ const STRINGS = {
   ar: {
     title: "حقول مخصصة",
     description:
-      "اطلب من العميل بيانات عند طلب هذا المنتج — اسمًا للنقش، أو رسالة، أو صورته الخاصة. حتى خمسة حقول، تظهر في صفحة المنتج بهذا الترتيب.",
+      "اطلب من العميل بيانات عند طلب هذا المنتج: اسمًا للنقش، أو رسالة، أو صورته الخاصة. حتى خمسة حقول، تظهر في صفحة المنتج بهذا الترتيب.",
     empty: "لا توجد حقول مخصصة. يطلب العملاء هذا المنتج كما هو.",
     field: "الحقل {n}",
     type: "النوع",
@@ -156,8 +158,13 @@ export function CustomFieldsSection({
     <Card>
       <CardContent className="space-y-4 py-5">
         <div>
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+              <ToneIcon icon={IconField} tone="blue" />
+              {t.title}
+            </h2>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
         </div>
 
         {fields.length === 0 && <p className="text-sm text-ink-soft">{t.empty}</p>}
@@ -190,7 +197,7 @@ export function CustomFieldsSection({
               ])
             }
           >
-            <Plus className="size-4" aria-hidden />
+            <IconPlus className="size-4" aria-hidden />
             {t.add}
           </Button>
           {full && <p className="text-xs text-ink-soft">{t.limit}</p>}
@@ -257,13 +264,13 @@ function FieldEditor({
           </p>
           <div className="flex items-center">
             <button type="button" className={iconButton} aria-label={fmt(t.moveUp, { n })} disabled={index === 0} onClick={() => onMove(index - 1)}>
-              <ArrowUp className="size-4" aria-hidden />
+              <IconArrowUp className="size-4" aria-hidden />
             </button>
             <button type="button" className={iconButton} aria-label={fmt(t.moveDown, { n })} disabled={index === count - 1} onClick={() => onMove(index + 1)}>
-              <ArrowDown className="size-4" aria-hidden />
+              <IconArrowDown className="size-4" aria-hidden />
             </button>
             <button type="button" className={`${iconButton} hover:bg-danger-soft hover:text-danger`} aria-label={fmt(t.remove, { n })} onClick={onRemove}>
-              <Trash2 className="size-4" aria-hidden />
+              <IconDelete className="size-4" aria-hidden />
             </button>
           </div>
         </div>

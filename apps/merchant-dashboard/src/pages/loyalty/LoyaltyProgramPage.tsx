@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { IconAward, IconCoins, IconCustomers, IconPeople } from "@/components/icons";
+import { IconAward, IconCoins, IconPeople } from "@/components/icons";
 import { Alert } from "@store-builder/ui";
 import {
   LOYALTY_LIMITS,
@@ -13,14 +13,14 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { formatMinorMoney, formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
+import { formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
-import { fmt, getIntlLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useT } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { ReportKpiStrip } from "@/components/report/ReportKpiStrip";
-import { SettingsGroup, SettingsLinkRow, SettingsRow, SettingsSwitch } from "@/components/settings";
+import { SettingsGroup, SettingsRow, SettingsSwitch } from "@/components/settings";
 import { KpiCard } from "@/components/KpiCard";
 import { SaveBar } from "@/components/SaveBar";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -31,6 +31,7 @@ import { LOYALTY_STRINGS, parseWhole, toAsciiDigits } from "./loyaltyStrings";
 // Loyalty points, VIP tiers and "refer a friend" share this sidebar entry as tabs.
 import { RewardsTabs } from "./RewardsTabs";
 import { MoneyControl, NumberControl, ProgrammeExample, ProgrammeNote, ProgrammeSkeleton, focusFirstInvalid } from "./programmeKit";
+import { numberFormat } from "@/lib/numbers";
 
 interface Draft {
   enabled: boolean;
@@ -75,7 +76,7 @@ function parseValue(raw: string): number | null | undefined {
   return Number.isFinite(minor) && minor >= LOYALTY_LIMITS.pointValueMin && minor <= LOYALTY_LIMITS.pointValueMax ? minor : undefined;
 }
 
-const count = (n: number) => new Intl.NumberFormat(getIntlLocale()).format(n);
+const count = (n: number) => numberFormat().format(n);
 
 /**
  * Customers → Loyalty programme (GET customers.view, PUT
@@ -118,7 +119,7 @@ export function LoyaltyProgramPage() {
   }, [savedKey]);
 
   const currency = data?.currency ?? "EGP";
-  const unit = formatMinorMoney(100, currency);
+  const unit = formatMoney(100, currency);
   const dirty = Boolean(draft && saved && !sameDraft(draft, saved));
   // Leaving the page with a change not saved asks first.
   useReportDirty(dirty);
@@ -209,7 +210,7 @@ export function LoyaltyProgramPage() {
 
       <DataState loading={overview.loading} error={overview.error} onRetry={() => void overview.refresh()} skeleton={<ProgrammeSkeleton tiles={3} groups={[1, 2, 2, 1]} />}>
         {data && draft && (
-          <form id={formId} onSubmit={submit} noValidate className="max-w-3xl space-y-5">
+          <form id={formId} onSubmit={submit} noValidate className="@container space-y-5">
             {data.planLocked ? (
               <PlanFeatureNotice feature="loyalty" message={data.frozenReason === "plan" && data.settings.enabled ? t.frozenPlan : undefined} />
             ) : (
@@ -237,146 +238,146 @@ export function LoyaltyProgramPage() {
             </SettingsGroup>
 
             <section aria-label={t.holdersTitle}>
-              <h2 className="mb-2 px-4 text-[13px] leading-5 font-semibold text-ink-soft">{t.holdersTitle}</h2>
+              <h2 className="mb-3 text-base font-semibold text-ink">{t.holdersTitle}</h2>
               <ReportKpiStrip sparkline={false}>
-                <KpiCard label={t.statCustomers} value={count(data.customersWithPoints)} icon={<IconPeople aria-hidden />} />
-                <KpiCard label={t.statPoints} value={count(data.outstandingPoints)} icon={<IconAward aria-hidden />} />
+                <KpiCard label={t.statCustomers} value={count(data.customersWithPoints)} icon={<IconPeople aria-hidden />} tone="cyan" />
+                <KpiCard label={t.statPoints} value={count(data.outstandingPoints)} icon={<IconAward aria-hidden />} tone="violet" />
                 <KpiCard
                   label={t.statWorth}
                   value={data.outstandingWorth === null ? "—" : formatMoney(data.outstandingWorth, currency)}
                   hint={data.outstandingWorth === null ? t.statWorthNone : undefined}
                   icon={<IconCoins aria-hidden />}
+                  tone="green"
                 />
               </ReportKpiStrip>
             </section>
 
-            <SettingsGroup
-              title={t.groupEarn}
-              description={t.settingsHint}
-              footer={
-                liveEarn && liveValue && examplePoints > 0 ? (
-                  <ProgrammeExample>
-                    {fmt(t.summaryLine, {
-                      spend: formatMinorMoney(100000, currency),
-                      points: pluralOf(t, "points", examplePoints),
-                      worth: formatMoney(examplePoints * liveValue, currency),
-                    })}
-                  </ProgrammeExample>
-                ) : undefined
-              }
-            >
-              <SettingsRow
-                label={fmt(t.earn, { unit })}
-                hint={fmt(t.earnHint, { unit })}
-                htmlFor={field("earn")}
-                error={errors.earn}
-                control={
-                  <NumberControl
-                    id={field("earn")}
-                    inputMode="decimal"
-                    maxLength={7}
-                    value={draft.earn}
-                    disabled={saving}
-                    invalid={Boolean(errors.earn)}
-                    onChange={(v) => set("earn", v)}
-                  />
+            {/* The rules stand two to a row where there is room, so each label stays near its field. */}
+            <div className="grid gap-5 @4xl:grid-cols-2 @4xl:items-start @4xl:*:pt-0!">
+              <SettingsGroup
+                title={t.groupEarn}
+                description={t.settingsHint}
+                footer={
+                  liveEarn && liveValue && examplePoints > 0 ? (
+                    <ProgrammeExample>
+                      {fmt(t.summaryLine, {
+                        spend: formatMoney(100000, currency),
+                        points: pluralOf(t, "points", examplePoints),
+                        worth: formatMoney(examplePoints * liveValue, currency),
+                      })}
+                    </ProgrammeExample>
+                  ) : undefined
                 }
-              />
-              <SettingsRow
-                label={t.value}
-                hint={liveValue ? `${t.valueHint} ${fmt(t.valueExample, { n: 100, amount: formatMoney(100 * liveValue, currency) })}` : t.valueHint}
-                htmlFor={field("value")}
-                error={errors.value}
-                control={
-                  <MoneyControl
-                    id={field("value")}
-                    currency={currency}
-                    value={draft.value}
-                    disabled={saving}
-                    invalid={Boolean(errors.value)}
-                    onChange={(v) => set("value", v)}
-                  />
-                }
-              />
-            </SettingsGroup>
+              >
+                <SettingsRow
+                  label={fmt(t.earn, { unit })}
+                  hint={fmt(t.earnHint, { unit })}
+                  htmlFor={field("earn")}
+                  error={errors.earn}
+                  control={
+                    <NumberControl
+                      id={field("earn")}
+                      inputMode="decimal"
+                      maxLength={7}
+                      value={draft.earn}
+                      disabled={saving}
+                      invalid={Boolean(errors.earn)}
+                      onChange={(v) => set("earn", v)}
+                    />
+                  }
+                />
+                <SettingsRow
+                  label={t.value}
+                  hint={liveValue ? `${t.valueHint} ${fmt(t.valueExample, { n: 100, amount: formatMoney(100 * liveValue, currency) })}` : t.valueHint}
+                  htmlFor={field("value")}
+                  error={errors.value}
+                  control={
+                    <MoneyControl
+                      id={field("value")}
+                      currency={currency}
+                      value={draft.value}
+                      disabled={saving}
+                      invalid={Boolean(errors.value)}
+                      onChange={(v) => set("value", v)}
+                    />
+                  }
+                />
+              </SettingsGroup>
 
-            <SettingsGroup title={t.groupSpend}>
-              <SettingsRow
-                label={t.minPoints}
-                hint={t.minPointsHint}
-                htmlFor={field("minPoints")}
-                error={errors.minPoints}
-                control={
-                  <NumberControl
-                    id={field("minPoints")}
-                    maxLength={8}
-                    value={draft.minPoints}
-                    disabled={saving}
-                    invalid={Boolean(errors.minPoints)}
-                    onChange={(v) => set("minPoints", v)}
-                  />
-                }
-              />
-              <SettingsRow
-                label={t.maxPercent}
-                hint={t.maxPercentHint}
-                htmlFor={field("maxPercent")}
-                error={errors.maxPercent}
-                control={
-                  <NumberControl
-                    id={field("maxPercent")}
-                    maxLength={3}
-                    value={draft.maxPercent}
-                    disabled={saving}
-                    invalid={Boolean(errors.maxPercent)}
-                    unit={t.percentUnit}
-                    unitHidden
-                    onChange={(v) => set("maxPercent", v)}
-                  />
-                }
-              />
-              <SettingsRow
-                label={t.maxPerOrder}
-                hint={t.maxPerOrderHint}
-                htmlFor={field("maxPerOrder")}
-                error={errors.maxPerOrder}
-                control={
-                  <NumberControl
-                    id={field("maxPerOrder")}
-                    maxLength={8}
-                    value={draft.maxPerOrder}
-                    disabled={saving}
-                    invalid={Boolean(errors.maxPerOrder)}
-                    unit={t.pointsUnit}
-                    onChange={(v) => set("maxPerOrder", v)}
-                  />
-                }
-              />
-            </SettingsGroup>
+              <SettingsGroup title={t.groupSpend} className="@4xl:row-span-2">
+                <SettingsRow
+                  label={t.minPoints}
+                  hint={t.minPointsHint}
+                  htmlFor={field("minPoints")}
+                  error={errors.minPoints}
+                  control={
+                    <NumberControl
+                      id={field("minPoints")}
+                      maxLength={8}
+                      value={draft.minPoints}
+                      disabled={saving}
+                      invalid={Boolean(errors.minPoints)}
+                      onChange={(v) => set("minPoints", v)}
+                    />
+                  }
+                />
+                <SettingsRow
+                  label={t.maxPercent}
+                  hint={t.maxPercentHint}
+                  htmlFor={field("maxPercent")}
+                  error={errors.maxPercent}
+                  control={
+                    <NumberControl
+                      id={field("maxPercent")}
+                      maxLength={3}
+                      value={draft.maxPercent}
+                      disabled={saving}
+                      invalid={Boolean(errors.maxPercent)}
+                      unit={t.percentUnit}
+                      unitHidden
+                      onChange={(v) => set("maxPercent", v)}
+                    />
+                  }
+                />
+                <SettingsRow
+                  label={t.maxPerOrder}
+                  hint={t.maxPerOrderHint}
+                  htmlFor={field("maxPerOrder")}
+                  error={errors.maxPerOrder}
+                  control={
+                    <NumberControl
+                      id={field("maxPerOrder")}
+                      maxLength={8}
+                      value={draft.maxPerOrder}
+                      disabled={saving}
+                      invalid={Boolean(errors.maxPerOrder)}
+                      unit={t.pointsUnit}
+                      onChange={(v) => set("maxPerOrder", v)}
+                    />
+                  }
+                />
+              </SettingsGroup>
 
-            <SettingsGroup title={t.groupExpiry}>
-              <SettingsRow
-                label={t.expiry}
-                hint={t.expiryHint}
-                htmlFor={field("expiry")}
-                error={errors.expiry}
-                control={
-                  <NumberControl
-                    id={field("expiry")}
-                    maxLength={4}
-                    value={draft.expiry}
-                    disabled={saving}
-                    invalid={Boolean(errors.expiry)}
-                    unit={t.expiryUnit}
-                    onChange={(v) => set("expiry", v)}
-                  />
-                }
-              />
-            </SettingsGroup>
-
-            <SettingsGroup>
-              <SettingsLinkRow to="/customers" icon={IconCustomers} label={t.holdersLink} hint={t.holdersLinkHint} />
-            </SettingsGroup>
+              <SettingsGroup title={t.groupExpiry}>
+                <SettingsRow
+                  label={t.expiry}
+                  hint={t.expiryHint}
+                  htmlFor={field("expiry")}
+                  error={errors.expiry}
+                  control={
+                    <NumberControl
+                      id={field("expiry")}
+                      maxLength={4}
+                      value={draft.expiry}
+                      disabled={saving}
+                      invalid={Boolean(errors.expiry)}
+                      unit={t.expiryUnit}
+                      onChange={(v) => set("expiry", v)}
+                    />
+                  }
+                />
+              </SettingsGroup>
+            </div>
 
             {failure && <Alert variant="danger">{failure}</Alert>}
 

@@ -12,8 +12,7 @@ import {
 import { compressImageIfNeeded } from "@store-builder/image-tools";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { getDeviceId } from "@/lib/botGuard";
-import { useStore } from "@/lib/StoreContext";
-import { pickText } from "@/lib/i18n";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { getVisitorId } from "@/lib/visitorId";
 import { btnGhost, btnPrimary, btnSecondary, focusRing, input, label as labelClass } from "../ui";
 import { REVIEW_COMMENT_MAX, REVIEW_MAX_PHOTOS, REVIEW_NAME_MAX, REVIEW_TEXT, type ReviewText } from "./reviewText";
@@ -208,8 +207,8 @@ export function ReviewForm({
   onSent,
   onCancel,
 }: ReviewFormProps) {
-  const { t, locale } = useStore();
-  const text = pickText(REVIEW_TEXT, locale);
+  const { t } = useStore();
+  const text = useCopy(REVIEW_TEXT);
   const uid = useId();
   const [client] = useState(() => createStorefrontApiClient());
   const photos = useReviewPhotos(workspaceId);

@@ -15,9 +15,9 @@ import { XsJourneyElement, XsReelsElement } from "./picked";
 import { XsContactElement, XsStoryElement, XsTeamElement, XsTitleElement, XsVideoElement, type XsPageProps } from "./pages";
 import { XsOwn } from "./own";
 import type { XsGridTab } from "./XsProductGrid";
-import { xsCopy } from "./copy";
+import { noProductsYet, xsCopy } from "./copy";
 import type { XsSlide } from "./XsSlider";
-import { XsProductGrid, XsSlider } from "../lazy";
+import { XsBannerRow, XsProductGrid, XsSlider } from "../lazy";
 import { xsFocal } from "@/lib/xsPicture";
 
 /**
@@ -85,6 +85,8 @@ function XsSliderElement({ props, locale, editable, eager }: ElementProps) {
     .filter((slide) => slide.image);
   if (!look || slides.length === 0) return <Empty editable={editable} message={t.noSlides} />;
   const seconds = num(props, "seconds", 6, 2, 30);
+  const arrange = str(props, "arrange");
+  const phoneText = str(props, "phoneText");
   return (
     <>
       {/* The first slide is what a shopper sees first: asked for before anything else on the page. */}
@@ -92,6 +94,8 @@ function XsSliderElement({ props, locale, editable, eager }: ElementProps) {
       <XsSlider
         look={look}
         slides={slides}
+        hero={arrange === "hero" || (arrange !== "banner" && slides.length > 1)}
+        phoneText={phoneText === "top" || phoneText === "middle" || phoneText === "bottom" ? phoneText : undefined}
         autoplay={bool(props, "autoplay", true)}
         seconds={seconds}
         prevLabel={t.prev}
@@ -121,6 +125,42 @@ function XsBannersElement({ props, locale, editable, eager }: ElementProps) {
   const heading = str(props, "heading");
   const intro = str(props, "text");
   const variant = ["card", "tile", "mosaic"].includes(str(props, "variant")) ? str(props, "variant") : undefined;
+  const items = banners.map((banner) => {
+    const body = (
+      <>
+        <XsPicture
+          src={banner.image}
+          alt={banner.title}
+          box={xsBox(banner.image)}
+          eager={eager}
+          className="xs-banners__img"
+          pic={`items.${banner.at}.image`}
+          size={banner.size}
+         
+        />
+        <span className="xs-banners__text">
+          <span className="xs-banners__top">
+            {banner.title ? <span className="xs-banners__title">{banner.title}</span> : null}
+            {banner.text ? <span className="xs-banners__info">{banner.text}</span> : null}
+          </span>
+          {banner.linkLabel ? (
+            <span className="xs-banners__more">
+              <span className="xs-banners__link">{banner.linkLabel}</span>
+            </span>
+          ) : null}
+        </span>
+      </>
+    );
+    return banner.href ? (
+      <StoreLink key={banner.at} href={banner.href} className="xs-banners__item" data-xs-item={`items.${banner.at}`}>
+        {body}
+      </StoreLink>
+    ) : (
+      <div key={banner.at} className="xs-banners__item" data-xs-item={`items.${banner.at}`}>
+        {body}
+      </div>
+    );
+  });
   return (
     <div className="xs-banners" data-xs-look={look} data-variant={variant} data-wide={props.wide === true ? "" : undefined}>
       {heading || intro ? (
@@ -129,55 +169,19 @@ function XsBannersElement({ props, locale, editable, eager }: ElementProps) {
           {intro ? <p>{intro}</p> : null}
         </div>
       ) : null}
-      <div className="xs-banners__grid">
-        {banners.map((banner) => {
-          const body = (
-            <>
-              <XsPicture
-                src={banner.image}
-                alt={banner.title}
-                box={xsBox(banner.image)}
-                eager={eager}
-                className="xs-banners__img"
-                pic={`items.${banner.at}.image`}
-                size={banner.size}
-               
-              />
-              <span className="xs-banners__text">
-                <span className="xs-banners__top">
-                  {banner.title ? <span className="xs-banners__title">{banner.title}</span> : null}
-                  {banner.text ? <span className="xs-banners__info">{banner.text}</span> : null}
-                </span>
-                {banner.linkLabel ? (
-                  <span className="xs-banners__more">
-                    <span className="xs-banners__link">{banner.linkLabel}</span>
-                  </span>
-                ) : null}
-              </span>
-            </>
-          );
-          return banner.href ? (
-            <StoreLink key={banner.at} href={banner.href} className="xs-banners__item" data-xs-item={`items.${banner.at}`}>
-              {body}
-            </StoreLink>
-          ) : (
-            <div key={banner.at} className="xs-banners__item" data-xs-item={`items.${banner.at}`}>
-              {body}
-            </div>
-          );
-        })}
-      </div>
+      {props.layout === "slider" || props.layout === "moving" ? <XsBannerRow autoplay={props.layout === "moving"}>{items}</XsBannerRow> : <div className="xs-banners__grid">{items}</div>}
     </div>
   );
 }
 
 /** One page of a collection (or of the whole catalogue), and whether more follow. Null when the call failed. */
-async function firstPage(workspaceId: string, collection: string, limit: number) {
+async function firstPage(workspaceId: string, collection: string, limit: number, onOffer = false) {
   try {
     const client = await createServerStorefrontApiClient();
     const ref = collection.trim();
     const listing = await client.searchStorefrontProducts(workspaceId, {
       ...(ref ? { collection: ref, sort: "position" as const } : { sort: "newest" as const }),
+      ...(onOffer ? { onOffer: true } : {}),
       limit,
     });
     return { products: listing.products, hasMore: listing.hasMore };
@@ -206,11 +210,16 @@ async function XsProductsElement({ props, workspaceId, currency, locale, editabl
   const base = str(props, "collection");
   const showTabs = bool(props, "showTabs", true);
   const allLabel = str(props, "allLabel") || t.all;
+  // "On an offer now": what is on a running bundle or combo, whatever its collection. A store
+  // with no offer running shows the band's collection as before.
+  const offers = str(props, "source") === "offers" ? await firstPage(workspaceId, "", limit, true) : null;
+  const onOffer = (offers?.products.length ?? 0) > 0;
+  const own: XsGridTab[] = [{ key: "all", label: allLabel, collection: onOffer ? "" : base }];
   const [page, tabs] = await Promise.all([
-    firstPage(workspaceId, base, limit),
-    showTabs ? collectionTabs(workspaceId, base, allLabel) : Promise.resolve<XsGridTab[]>([{ key: "all", label: allLabel, collection: base }]),
+    onOffer ? offers : firstPage(workspaceId, base, limit),
+    showTabs && !onOffer ? collectionTabs(workspaceId, base, allLabel) : Promise.resolve(own),
   ]);
-  if (!page || page.products.length === 0) return <Empty editable={editable} message={t.noProducts} />;
+  if (!page || page.products.length === 0) return <Empty editable={editable} message={noProductsYet(locale)} />;
   return (
     <XsProductGrid
       look={look}
@@ -222,6 +231,7 @@ async function XsProductsElement({ props, workspaceId, currency, locale, editabl
       linkLabel={str(props, "linkLabel")}
       linkHref={linkOf(props, "linkHref")}
       tabs={tabs}
+      onOffer={onOffer}
       showSearch={bool(props, "showSearch", true)}
       showDiscount={bool(props, "showDiscount", true)}
       discountLabel={str(props, "discountLabel")}

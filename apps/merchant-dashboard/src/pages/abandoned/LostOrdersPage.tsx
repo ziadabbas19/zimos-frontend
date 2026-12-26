@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconChecklist, IconLostOrders, IconRefresh, IconSearch, IconWarning } from "@/components/icons";
-import { ChipRow, ListSkeleton, ListToolbar } from "@/components/list";
+import { ChipRow, ListSheet, ListSkeleton, ListToolbar } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
 import { PageHeader } from "@/components/PageHeader";
 import { ViewLink } from "@/components/ViewLink";
@@ -54,7 +54,7 @@ const STRINGS = {
     showNone: "No matches",
     showLoading: "Loading…",
     emptyTitle: "No lost orders",
-    emptyDescription: "A checkout that is left unfinished, or refused, shows up here so you can win it back.",
+    emptyDescription: "Unfinished or refused checkouts show up here.",
     emptyAction: "See the orders",
     emptyFiltered: "Nothing matches these filters",
     emptyFilteredHint: "Try fewer filters, or another tab.",
@@ -89,7 +89,7 @@ const STRINGS = {
     showNone: "لا توجد نتائج",
     showLoading: "جارٍ التحميل…",
     emptyTitle: "لا توجد طلبات مفقودة",
-    emptyDescription: "أي طلب يُترك دون إتمام أو يُرفض يظهر هنا لتتمكن من استرجاعه.",
+    emptyDescription: "أي طلب يُترك دون إتمام أو يُرفض يظهر هنا.",
     emptyAction: "عرض الطلبات",
     emptyFiltered: "لا توجد نتائج بهذه التصفية",
     emptyFilteredHint: "جرّب فلاتر أقل أو تبويبًا آخر.",
@@ -127,7 +127,7 @@ function Notice({ text, retry, onRetry }: { text: string; retry: string; onRetry
     <div
       role="alert"
       data-slot="lost-notice"
-      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[1.25rem] bg-danger-soft py-1.5 ps-4 pe-1.5 text-sm text-ink"
+      className="m-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[1.25rem] bg-danger-soft py-1.5 ps-4 pe-1.5 text-sm text-ink"
     >
       <span className="flex min-w-0 flex-1 basis-48 items-center gap-2 py-1.5">
         <IconWarning className="size-4 shrink-0 text-danger" aria-hidden />
@@ -281,12 +281,9 @@ export function LostOrdersPage() {
         title={t.emptyTitle}
         description={t.emptyDescription}
         action={
-          <ViewLink
-            to="/orders"
-            className="inline-flex items-center rounded-full px-5 text-sm font-semibold text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            {t.emptyAction}
-          </ViewLink>
+          <Button asChild variant="outline" className="rounded-full px-5">
+            <ViewLink to="/orders">{t.emptyAction}</ViewLink>
+          </Button>
         }
       />
     );
@@ -314,40 +311,8 @@ export function LostOrdersPage() {
 
       <LostOrdersKpis stats={stats.loading ? null : stats.data} loading={stats.loading} />
 
-      <ListToolbar
-        className="mb-3"
-        search={{
-          value: query,
-          onChange: setQuery,
-          placeholder: t.searchPlaceholder,
-          label: t.searchLabel,
-          hint: typed && list.hasMore ? t.searchHint : undefined,
-        }}
-        filters={{
-          count: activeCount,
-          onOpen: () => {
-            setFiltersSeen(true);
-            setFiltersOpen(true);
-          },
-        }}
-      >
-        <button
-          type="button"
-          aria-pressed={selecting}
-          aria-label={selecting ? t.selectStop : t.select}
-          title={selecting ? t.selectStop : t.select}
-          onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
-          className={cn(SELECT_TOGGLE, selecting ? TOGGLE_ON : TOGGLE_OFF)}
-        >
-          <IconChecklist className="size-5" aria-hidden />
-        </button>
-      </ListToolbar>
-
-      {/* Fixed to the foot of the page; written here so Tab reaches it before the rows. */}
-      <LostOrdersBulkBar selection={selection} onClear={stopSelecting} onDone={reloadAll} />
-
       <ChipRow
-        className="mb-3"
+        className="mb-4"
         items={LOST_ORDER_TABS.map((key) => ({ value: key, label: labels.tab(key) }))}
         value={tab}
         onChange={changeTab}
@@ -355,35 +320,74 @@ export function LostOrdersPage() {
         collapseEmpty={false}
       />
 
-      <LostOrdersActiveFilters value={filterState} onChange={changeFilters} products={products} />
+      {/* Fixed to the foot of the page; written here so Tab reaches it before the rows. */}
+      <LostOrdersBulkBar selection={selection} onClear={stopSelecting} onDone={reloadAll} />
 
-      {isPhone && selecting && selection.ids.length === 0 && shown.length > 0 && (
-        <LostOrdersSelectHint selection={selection} onDone={stopSelecting} />
-      )}
-
-      <div data-slot="lost-list" aria-busy={list.refreshing || undefined}>
-        {list.loading ? (
-          <ListSkeleton rows={6} variant={isPhone ? "card" : "table"} />
-        ) : list.error && act.rows.length === 0 ? (
-          // Could not load, or not allowed (403 says who can grant it and offers no retry).
-          <DataState loading={false} error={list.error} onRetry={list.reload}>
-            {null}
-          </DataState>
-        ) : (
-          <div className="space-y-3">
-            {Boolean(list.error) && <Notice text={t.refreshFailed} retry={t.retry} onRetry={list.reload} />}
-            {shown.length === 0 ? (
-              empty
-            ) : isPhone ? (
-              <LostOrderCards rows={shown} selection={selection} selecting={selecting} actions={act.actions} />
-            ) : (
-              <LostOrdersTable rows={shown} selection={selection} actions={act.actions} />
-            )}
-            {Boolean(list.moreError) && <Notice text={t.moreFailed} retry={t.retry} onRetry={list.loadMore} />}
-            <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
-          </div>
+      {/* The search and its rows in one card, as on every list. */}
+      <ListSheet
+        tools={
+          <>
+            <ListToolbar
+              search={{
+                value: query,
+                onChange: setQuery,
+                placeholder: t.searchPlaceholder,
+                label: t.searchLabel,
+                hint: typed && list.hasMore ? t.searchHint : undefined,
+              }}
+              filters={{
+                count: activeCount,
+                onOpen: () => {
+                  setFiltersSeen(true);
+                  setFiltersOpen(true);
+                },
+              }}
+            >
+              <button
+                type="button"
+                aria-pressed={selecting}
+                aria-label={selecting ? t.selectStop : t.select}
+                title={selecting ? t.selectStop : t.select}
+                onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+                className={cn(SELECT_TOGGLE, selecting ? TOGGLE_ON : TOGGLE_OFF)}
+              >
+                <IconChecklist className="size-5" aria-hidden />
+              </button>
+            </ListToolbar>
+            <LostOrdersActiveFilters value={filterState} onChange={changeFilters} products={products} />
+          </>
+        }
+      >
+        {isPhone && selecting && selection.ids.length === 0 && shown.length > 0 && (
+          <LostOrdersSelectHint selection={selection} onDone={stopSelecting} />
         )}
-      </div>
+
+        <div data-slot="lost-list" aria-busy={list.refreshing || undefined}>
+          {list.loading ? (
+            <ListSkeleton rows={6} variant={isPhone ? "card" : "table"} />
+          ) : list.error && act.rows.length === 0 ? (
+            // Could not load, or not allowed (403 says who can grant it and offers no retry).
+            <DataState loading={false} error={list.error} onRetry={list.reload}>
+              {null}
+            </DataState>
+          ) : (
+            <div className="space-y-3">
+              {Boolean(list.error) && <Notice text={t.refreshFailed} retry={t.retry} onRetry={list.reload} />}
+              {shown.length === 0 ? (
+                empty
+              ) : isPhone ? (
+                <LostOrderCards rows={shown} selection={selection} selecting={selecting} actions={act.actions} />
+              ) : (
+                <LostOrdersTable rows={shown} selection={selection} actions={act.actions} />
+              )}
+              {Boolean(list.moreError) && <Notice text={t.moreFailed} retry={t.retry} onRetry={list.loadMore} />}
+              <div className="pb-3 empty:hidden">
+                <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
+              </div>
+            </div>
+          )}
+        </div>
+      </ListSheet>
 
       <LostOrdersFilterSheet
         open={filtersOpen}

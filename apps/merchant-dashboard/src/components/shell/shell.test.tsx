@@ -2,12 +2,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import type { Workspace } from "@store-builder/api-client";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { NAV_GROUPS, NAV_LABELS, isNavItemVisible } from "@/lib/navigation";
+import { NAV_GROUPS, NAV_LABELS, isNavItemVisible, sidebarRow, type NavItem } from "@/lib/navigation";
 import { api, authMock, fake, workspaceMock } from "@/test/mocks";
+import { forgetMobileNav, seedMobileNav } from "@/lib/mobileNav";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { SYSTEM_ROLE_PERMISSIONS } from "@/test/systemRoles";
-
-const GROUPS_KEY = "zimos.nav.groups.collapsed.v2";
 
 function store(role: string) {
   workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", slug: "nile", role, permissions: SYSTEM_ROLE_PERMISSIONS[role] });
@@ -36,39 +35,37 @@ function sideMenu() {
 function rowNames(menu: HTMLElement): string[] {
   return within(menu)
     .getAllByRole("link")
-    .map((row) => row.querySelector("span.min-w-0")?.textContent ?? "");
+    .map((row) => row.getAttribute("aria-label") ?? row.querySelector("span.min-w-0")?.textContent ?? "");
 }
 
-/** What lib/navigation.ts says this role sees, in its order, the last group at the foot. */
+/** What lib/navigation.ts says this role sees, in its order: one row for the screens that share one. */
 function expectedRows(role: string): string[] {
-  const groups = [...NAV_GROUPS.filter((group) => group.id !== "config"), ...NAV_GROUPS.filter((group) => group.id === "config")];
-  return groups.flatMap((group) => group.items.filter((item) => isNavItemVisible(item, SYSTEM_ROLE_PERMISSIONS[role])).map((item) => NAV_LABELS.en[item.key]));
+  const canSee = (item: NavItem) => isNavItemVisible(item, SYSTEM_ROLE_PERMISSIONS[role]);
+  return NAV_GROUPS.flatMap((group) => group.items.filter((item) => canSee(item) && sidebarRow(item, canSee) === item)).map((item) => NAV_LABELS.en[item.key]);
 }
 
 describe("the side menu", () => {
-  it("lists every entry of our navigation, in its order, for the owner", () => {
+  it("lists every row of our navigation, in its order, for the owner", () => {
     store("owner");
-    localStorage.setItem(GROUPS_KEY, "{}");
     renderWithProviders(<DashboardLayout />, { route: "/" });
     expect(rowNames(sideMenu())).toEqual(expectedRows("owner"));
-    expect(rowNames(sideMenu())).toContain("My Plan");
     expect(rowNames(sideMenu())).toContain("Analytics");
+    // The store first; what a row holds is a tab of it, not a row.
+    expect(rowNames(sideMenu()).slice(0, 4)).toEqual(["Home", "Store editor", "Funnels", "Products"]);
+    for (const name of ["My Plan", "Payments", "Shipping & Tax", "Returns", "Lost orders", "Confirmation queue", "Reviews", "Profit"]) expect(rowNames(sideMenu())).not.toContain(name);
   });
 
   it("leaves out what a role cannot open", () => {
     store("order_operator");
-    localStorage.setItem(GROUPS_KEY, "{}");
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const rows = rowNames(sideMenu());
     expect(rows).toEqual(expectedRows("order_operator"));
-    expect(rows).not.toContain("My Plan");
     expect(rows).not.toContain("Analytics");
     expect(rows).not.toContain("Profit");
   });
 
   it("shows no entry of a feature whose switch is off", () => {
     store("owner");
-    localStorage.setItem(GROUPS_KEY, "{}");
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const rows = rowNames(sideMenu());
     for (const name of ["Gift cards", "Blog", "Questions", "Size charts", "Loyalty & rewards", "AI studio"]) expect(rows).not.toContain(name);
@@ -85,19 +82,83 @@ describe("the side menu", () => {
     expect(current[0]).toHaveAttribute("href", "/orders");
   });
 
-  it("keeps a group folded as it was left, and still shows the page you are on inside it", async () => {
+  it("shows every group open under its heading, with nothing to unfold", () => {
     store("owner");
-    const { user } = renderWithProviders(<DashboardLayout />, { route: "/marketing" });
-    // Marketing starts folded: only the row of the open page is there.
-    expect(rowNames(sideMenu())).toContain("Marketing");
-    expect(rowNames(sideMenu())).not.toContain("Offers");
+    renderWithProviders(<DashboardLayout />, { route: "/marketing" });
+    expect(within(sideMenu()).getByRole("heading", { name: "Your store" })).toBeInTheDocument();
+    expect(within(sideMenu()).queryByRole("button", { name: /Expand|Collapse/ })).not.toBeInTheDocument();
+    expect(rowNames(sideMenu())).toEqual(expect.arrayContaining(["Store editor", "Funnels", "Products", "Offers"]));
+  });
 
-    await user.click(within(sideMenu()).getByRole("button", { name: "Expand Marketing" }));
-    expect(rowNames(sideMenu())).toContain("Offers");
-    expect(JSON.parse(localStorage.getItem(GROUPS_KEY) ?? "{}")).toMatchObject({ marketing: false });
+  it("gives screens of one kind one row, lit on each of them", () => {
+    store("owner");
+    renderWithProviders(<DashboardLayout />, { route: "/discounts" });
+    expect(rowNames(sideMenu())).not.toContain("Discounts");
+    expect(within(sideMenu()).getByRole("link", { name: "Offers" })).toHaveClass("bg-primary");
+    // These pages draw their own tabs (OffersHub): not a second row.
+    expect(screen.queryByRole("navigation", { name: "Offers: pages" })).not.toBeInTheDocument();
+  });
 
-    await user.click(within(sideMenu()).getByRole("button", { name: "Collapse Marketing" }));
-    expect(rowNames(sideMenu())).not.toContain("Offers");
+  it("puts the screens of one row a tab apart over the page", () => {
+    store("owner");
+    renderWithProviders(<DashboardLayout />, { route: "/digital" });
+    const tabs = screen.getByRole("navigation", { name: "Products: pages" });
+    expect(within(tabs).getAllByRole("link").map((tab) => tab.getAttribute("href"))).toEqual(["/catalog", "/reviews", "/digital", "/courses", "/media", "/shoppable-images"]);
+    expect(within(tabs).getByRole("link", { current: "page" })).toHaveAttribute("href", "/digital");
+  });
+
+  it("draws no tabs over what is opened from a screen", () => {
+    store("owner");
+    renderWithProviders(<DashboardLayout />, { route: "/catalog/prd_1" });
+    expect(document.querySelector('[data-slot="section-tabs"]')).toBeNull();
+  });
+
+  it("gives a role that cannot open the row's page the first of its tabs it can", () => {
+    store("order_operator");
+    renderWithProviders(<DashboardLayout />, { route: "/" });
+    const support = within(sideMenu()).getAllByRole("link").map((row) => row.getAttribute("href"));
+    expect(support).not.toContain("/support");
+    expect(support).toContain("/services");
+  });
+
+  it("folds to a rail of icons that still say their names, and remembers it", async () => {
+    store("owner");
+    const { user } = renderWithProviders(<DashboardLayout />, { route: "/" });
+    const aside = sideMenu().closest("aside")!;
+    expect(aside).not.toHaveAttribute("data-rail");
+
+    // The arrow is in the menu, across from the logo, and nowhere in the toolbar.
+    const fold = screen.getByRole("button", { name: "Fold the side menu" });
+    expect(aside).toContainElement(fold);
+    expect(fold).toHaveAttribute("aria-expanded", "true");
+    await user.click(fold);
+    expect(aside).toHaveAttribute("data-rail");
+    expect(localStorage.getItem("zimos.menu.rail")).toBe("on");
+    expect(rowNames(sideMenu())).toEqual(expectedRows("owner"));
+
+    await user.click(screen.getByRole("button", { name: "Unfold the side menu" }));
+    expect(aside).not.toHaveAttribute("data-rail");
+  });
+
+  it("keeps the logo alone at its top in Arabic too: no name written beside it", async () => {
+    store("owner");
+    const { user } = renderWithProviders(<DashboardLayout />, { route: "/" });
+    await user.click(screen.getByRole("button", { name: "Language" }));
+    await user.click(await screen.findByRole("button", { name: /^العربية/ }));
+    const home = await screen.findByRole("link", { name: /لوحة تحكم زيموس/ });
+    expect(home.querySelector(".zimos-logo")).toBeInTheDocument();
+    expect(home.querySelector("svg")).toBeNull();
+  });
+
+  it("pins settings and support at its foot, and leaves the account to the toolbar", () => {
+    store("owner");
+    renderWithProviders(<DashboardLayout />, { route: "/settings" });
+    const foot = document.querySelector<HTMLElement>('aside [data-slot="menu-foot"]')!;
+    expect(rowNames(foot)).toEqual(["Settings", "Contact support"]);
+    // A row that says its name, not an icon to guess at.
+    expect(within(foot).getByRole("link", { name: "Contact support" })).toHaveTextContent("Contact support");
+    expect(within(foot).getByRole("link", { name: "Settings" })).toHaveAttribute("aria-current", "page");
+    expect(within(sideMenu().closest("aside")!).queryByRole("button", { name: /Sign out|Switch store/ })).not.toBeInTheDocument();
   });
 
   it("counts the work waiting on its rows, and says it in words", async () => {
@@ -106,30 +167,70 @@ describe("the side menu", () => {
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const orders = within(sideMenu()).getByRole("link", { name: /^Orders/ });
     await waitFor(() => expect(orders).toHaveTextContent("2"));
-    // The digits are for the eye; a screen reader hears the count in words.
+    // The digits are for the eye; a screen reader hears the counts in words. The calls are not a tab of Orders, so not its count.
     expect(orders).toHaveAccessibleName(/^Orders\s*, 2 ready to ship$/);
-    expect(within(sideMenu()).getByRole("link", { name: /Confirmation queue/ })).toHaveTextContent("4");
+    expect(within(sideMenu()).queryByRole("link", { name: /Confirmation queue/ })).not.toBeInTheDocument();
   });
 
-  it("carries our logo and the store's name", () => {
+  it("keeps the confirmation queue off the orders' tabs, and shows its tab while it is open", () => {
+    store("owner");
+    const tabs = () => within(document.querySelector<HTMLElement>('[data-slot="section-tabs"]')!).getAllByRole("link").map((tab) => tab.textContent);
+    const { unmount } = renderWithProviders(<DashboardLayout />, { route: "/orders" });
+    expect(tabs()).toContain("Returns");
+    expect(tabs().join()).not.toMatch(/Confirmation queue/);
+    unmount();
+    renderWithProviders(<DashboardLayout />, { route: "/confirmation-queue" });
+    expect(tabs().join()).toMatch(/Confirmation queue/);
+  });
+
+  it("carries our logo", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/" });
     const aside = sideMenu().closest("aside")!;
     expect(aside.querySelector(".zimos-logo")).not.toBeNull();
-    expect(within(aside).getByRole("button", { name: "Switch store" })).toHaveTextContent("Nile Store");
   });
 });
 
 describe("the toolbar", () => {
-  it("has search, the store's link with copy, the language, light or dark, alerts and the account", () => {
+  it("names the open store, and opens the merchant's stores, their details and another account", async () => {
+    store("owner");
+    workspaceMock.workspaces = [workspaceMock.currentWorkspace!, fake<Workspace>({ id: "ws_2", name: "Delta Store", slug: "delta", role: "owner" })];
+    const { user } = renderWithProviders(<DashboardLayout />, { route: "/" });
+    const account = screen.getByRole("button", { name: "Account menu" });
+    expect(account).toHaveTextContent("Nile Store");
+
+    await user.click(account);
+    expect(await screen.findByRole("menuitem", { name: /Nile Store.*open now/ })).toBeInTheDocument();
+    for (const name of ["Add a store", "Edit your details", "Use another account", "Sign out"]) expect(screen.getByRole("menuitem", { name })).toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "Delta Store" }));
+    expect(workspaceMock.selectWorkspace).toHaveBeenCalledWith("ws_2");
+  });
+
+  it("keeps the language and light or dark at the foot of the side menu, not in the account menu", async () => {
+    store("owner");
+    const { user } = renderWithProviders(<DashboardLayout />, { route: "/orders" });
+    const foot = document.querySelector<HTMLElement>('aside [data-slot="menu-foot"]')!;
+    expect(within(foot).getByRole("button", { name: /Switch to (dark|light) mode/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Account menu" }));
+    await screen.findByRole("menuitem", { name: "Sign out" });
+    expect(screen.queryByRole("menuitem", { name: /العربية|Dark mode|Light mode|Hide the side menu|Keyboard shortcuts/ })).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(within(foot).getByRole("button", { name: "Language" }));
+    expect(await screen.findByRole("button", { name: /^English$/ })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: /^العربية/ }));
+    expect(await within(foot).findByRole("button", { name: "اللغة" })).toBeInTheDocument();
+  });
+
+  it("has search, the store's link with copy, alerts and the account, and nothing set only once", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/orders" });
     const toolbar = screen.getByRole("banner", { name: "Toolbar" });
     expect(within(toolbar).getByRole("button", { name: "Search" })).toBeInTheDocument();
-    expect(within(toolbar).getByRole("link", { name: /nile/ })).toHaveAttribute("target", "_blank");
+    expect(within(toolbar).getByRole("link", { name: /View store/ })).toHaveAttribute("target", "_blank");
     expect(within(toolbar).getByRole("button", { name: "Copy link" })).toBeInTheDocument();
-    expect(within(toolbar).getByRole("button", { name: /Arabic|العربية|عربي/ })).toBeInTheDocument();
-    expect(within(toolbar).getByRole("button", { name: /dark|light/i })).toBeInTheDocument();
+    // The language and light or dark are set once: at the foot of the side menu, not here.
+    expect(within(toolbar).queryByRole("button", { name: /Arabic|العربية|عربي/ })).not.toBeInTheDocument();
+    expect(within(toolbar).queryByRole("button", { name: /dark|light/i })).not.toBeInTheDocument();
     expect(within(toolbar).getByRole("button", { name: /notification/i })).toBeInTheDocument();
     expect(within(toolbar).getByRole("button", { name: "Account menu" })).toBeInTheDocument();
     // Where you are: the group, then the page.
@@ -151,7 +252,7 @@ describe("the toolbar", () => {
     const frame = container.querySelector(".glass-app")!;
     expect(frame).not.toHaveAttribute("data-focus");
 
-    await user.click(screen.getByRole("button", { name: "Hide the side menu" }));
+    await user.keyboard("f");
     expect(frame).toHaveAttribute("data-focus", "on");
     expect(localStorage.getItem("zimos.focus")).toBe("on");
 
@@ -171,22 +272,30 @@ describe("the phone dock and menu", () => {
   it("has the four everyday pages and More, each at our navigation's address", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/orders" });
-    expect(slots()).toEqual(["Today", "Orders", "Confirm", "Products", "More"]);
-    expect(within(dock()).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/", "/orders", "/confirmation-queue", "/catalog"]);
+    expect(slots()).toEqual(["Today", "Store", "Products", "Orders", "More"]);
+    expect(within(dock()).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/", "/website", "/catalog", "/orders"]);
     expect(within(dock()).getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
   });
 
   it("gives a role only the slots it has a use for", () => {
     store("editor");
     renderWithProviders(<DashboardLayout />, { route: "/" });
-    expect(slots()).toEqual(["Today", "Products", "More"]);
+    expect(slots()).toEqual(["Today", "Store", "Products", "More"]);
   });
 
-  it("shows the calls waiting on the Confirm slot", async () => {
+  it("counts the calls waiting on the queue's own slot only, never on Orders", async () => {
     store("owner");
     waiting({ toConfirm: 3, toShip: 0, unread: 0 });
+    const { unmount } = renderWithProviders(<DashboardLayout />, { route: "/" });
+    await within(dock()).findByRole("link", { name: "Orders" });
+    expect(dock()).not.toHaveTextContent("waiting for a call");
+    unmount();
+    // Arranged by this member: the queue has a slot of its own.
+    seedMobileNav("ws_1", fake({ shortcuts: ["orders", "confirmation_queue"], available: ["orders", "confirmation_queue"] }));
     renderWithProviders(<DashboardLayout />, { route: "/" });
-    await waitFor(() => expect(within(dock()).getByRole("link", { name: /Confirm/ })).toHaveTextContent("3 waiting for a call"));
+    await waitFor(() => expect(dock()).toHaveTextContent("3 waiting for a call"));
+    expect(within(dock()).getByRole("link", { name: "Orders" })).not.toHaveTextContent("waiting for a call");
+    forgetMobileNav();
   });
 
   it("opens the whole menu from More, without the dock's own pages, and closes on Escape", async () => {
@@ -197,10 +306,12 @@ describe("the phone dock and menu", () => {
     await user.click(within(dock()).getByRole("button", { name: "More" }));
     const sheet = screen.getByRole("dialog", { name: "Menu" });
     const tiles = rowNames(within(sheet).getByRole("navigation", { name: "Main navigation" }));
+    // The side menu's rows less the dock's; a tab (`under`) opens from its row's page.
     const expected = NAV_GROUPS.flatMap((group) => group.items)
-      .filter((item) => !["/", "/orders", "/confirmation-queue", "/catalog"].includes(item.to))
+      .filter((item) => !item.under && !["/", "/website", "/catalog", "/orders"].includes(item.to))
       .map((item) => NAV_LABELS.en[item.key]);
     expect(tiles).toEqual(expected);
+    expect(tiles).not.toContain("Returns");
     // The store, its link, the language and light or dark are in the sheet too.
     expect(within(sheet).getByRole("button", { name: "Switch store" })).toBeInTheDocument();
     expect(within(sheet).getByRole("button", { name: /dark|light/i })).toBeInTheDocument();
@@ -215,6 +326,6 @@ describe("the phone dock and menu", () => {
     store("owner");
     renderWithProviders(<DashboardLayout />, { route: "/", locale: "ar" });
     const names = [...screen.getByRole("navigation", { name: "التنقل السريع" }).querySelectorAll(".zimos-dock-label")].map((label) => label.textContent);
-    expect(names).toEqual(["اليوم", "الطلبات", "التأكيد", "المنتجات", "المزيد"]);
+    expect(names).toEqual(["اليوم", "المتجر", "المنتجات", "الطلبات", "المزيد"]);
   });
 });

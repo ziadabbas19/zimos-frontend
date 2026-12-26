@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { Suspense, useId, useMemo, useState } from "react";
 import type { Website, WebsiteTemplateSummary } from "@store-builder/api-client";
 import { Button, cn } from "@store-builder/ui";
 import { IconSearch } from "@/components/icons";
@@ -9,6 +9,7 @@ import { Segmented } from "@/components/Segmented";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { pluralOf } from "@/lib/plural";
+import { lazyWindow, useWarmWindow } from "@/lib/lazyWindow";
 import { useCachedAsync } from "@/lib/useCachedAsync";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import {
@@ -23,7 +24,6 @@ import {
 } from "../templateGallery";
 import { useCodeLabel } from "./codes";
 import { TemplateCard } from "./TemplateCard";
-import { TemplateSheet } from "./TemplateSheet";
 
 const STRINGS = {
   en: {
@@ -34,7 +34,7 @@ const STRINGS = {
     searchPlaceholder: "Search by name or kind",
     filterLabel: "Filter templates by category",
     all: "All",
-    noTemplates: "No website templates are available right now. Check back soon.",
+    noTemplates: "No website templates are available right now.",
     noMatchTitle: "No templates match",
     noMatchDescription: "Try another name, or show every kind.",
     clearFilters: "Show all templates",
@@ -52,7 +52,7 @@ const STRINGS = {
     searchPlaceholder: "ابحث باسم القالب أو نوعه",
     filterLabel: "تصفية القوالب حسب النوع",
     all: "الكل",
-    noTemplates: "لا توجد قوالب مواقع متاحة الآن. عُد لاحقًا.",
+    noTemplates: "لا توجد قوالب مواقع متاحة الآن.",
     noMatchTitle: "لا توجد قوالب مطابقة",
     noMatchDescription: "جرّب اسمًا آخر، أو اعرض كل الأنواع.",
     clearFilters: "عرض كل القوالب",
@@ -68,15 +68,15 @@ const LANGUAGE_OPTIONS: ReadonlyArray<{ value: TemplateLanguage; label: string }
   { value: "ar", label: "عربي" },
 ];
 
-/** How many cards the page shows before «اعرض الكل»: four rows of two on a phone and on a desktop. */
-const FIRST_CARDS = 8;
+/** How many cards the page shows before «اعرض الكل»: whole rows, whether two or three to a row. */
+const FIRST_CARDS = 12;
 
 /**
  * Two columns on a phone — the cards are portraits, so two fit — and three
- * from 640px. From 1024px the cards are landscape (TemplateCard), so two again:
- * the page is at most 56rem wide, and four would make them thumbnails.
+ * from 640px. From 1024px the cards are landscape (TemplateCard), so two again,
+ * and three from 1280px, where each is still wide enough to read.
  */
-const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-2";
+const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-3";
 
 /** Was the store's site made from this design: this template, or its copy in the other language? */
 function madeFrom(
@@ -117,11 +117,14 @@ function GallerySkeleton() {
   );
 }
 
+// The sheet brings every template's products with it: fetched after the page, not with it.
+const TemplateSheet = lazyWindow(() => import("./TemplateSheet").then((m) => m.TemplateSheet));
+
 /**
  * «القوالب»: the catalogue of website templates as a short, first-class
  * section — one search (by name or kind, Arabic spellings folded), one row of
  * kinds with how many each holds, and a grid of portrait cards, two to a row
- * on a phone. Only the first eight show until «اعرض الكل», so the page stays
+ * on a phone. Only the first twelve show until «اعرض الكل», so the page stays
  * short; a search shows everything it finds. The template the store's site
  * started from leads the grid and wears «الحالي».
  *
@@ -151,6 +154,8 @@ export function TemplatesGallery({
   // The catalogue is public and the same for every store: remembered for the session, refreshed behind.
   // The category and the search narrow it in the browser.
   const templates = useCachedAsync<WebsiteTemplateSummary[]>("website:templates", () => apiClient.listWebsiteTemplates(), []);
+
+  useWarmWindow(TemplateSheet);
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>(ALL_CATEGORIES);
@@ -204,6 +209,9 @@ export function TemplatesGallery({
       count: found.filter((template) => template.category === c).length,
     })),
   ];
+
+  // A store that has its site needs no word about templates there are none of; a new one is told.
+  if (!headingHidden && !templates.loading && !templates.error && list.length === 0) return null;
 
   function clearFilters() {
     setQuery("");
@@ -292,13 +300,15 @@ export function TemplatesGallery({
       </DataState>
 
       {picked && (
-        <TemplateSheet
-          template={picked}
-          open={sheetOpen}
-          onOpenChange={setSheetOpen}
-          currentSite={currentSite}
-          inUse={currentVersion !== null && picked.templateVersionId === currentVersion}
-        />
+        <Suspense fallback={null}>
+          <TemplateSheet
+            template={picked}
+            open={sheetOpen}
+            onOpenChange={setSheetOpen}
+            currentSite={currentSite}
+            inUse={currentVersion !== null && picked.templateVersionId === currentVersion}
+          />
+        </Suspense>
       )}
     </section>
   );

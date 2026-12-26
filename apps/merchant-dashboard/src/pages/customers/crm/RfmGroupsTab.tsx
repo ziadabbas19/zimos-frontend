@@ -3,6 +3,7 @@ import { cn } from "@store-builder/ui";
 import { rfmOverview, type RfmLabelSummary } from "@store-builder/api-client";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
+import { HelpMark } from "@/components/HelpMark";
 import { IconCaretLeft, IconPeople } from "@/components/icons";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ViewLink } from "@/components/ViewLink";
@@ -79,24 +80,24 @@ export function RfmGroupsTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="max-w-3xl space-y-1">
-        <p className="text-sm leading-6 text-ink-soft">{t.intro}</p>
-        <p className="text-xs leading-5 text-ink-soft">{t.introNote}</p>
-      </div>
-
       <DataState loading={overview.loading} error={overview.error} onRetry={() => void overview.refresh()} skeleton="tiles">
         {data &&
           (data.total === 0 ? (
             <EmptyState icon={<IconPeople aria-hidden />} title={t.emptyTitle} description={t.emptyHint} />
           ) : (
             <div className="space-y-3">
-              <p className="text-xs leading-5 text-ink-soft">
-                <span className="font-medium text-ink">{pluralOf(t, "scored", data.total)}</span>
-                {" · "}
-                <time dateTime={data.computedAt} title={formatDateTime(data.computedAt)}>
-                  {fmt(t.updated, { when: formatRelativeTime(data.computedAt) })}
-                </time>
-              </p>
+              <div className="flex items-center gap-1.5">
+                <p className="text-xs leading-5 text-ink-soft">
+                  <span className="font-medium text-ink">{pluralOf(t, "scored", data.total)}</span>
+                  {" · "}
+                  <time dateTime={data.computedAt} title={formatDateTime(data.computedAt)}>
+                    {fmt(t.updated, { when: formatRelativeTime(data.computedAt) })}
+                  </time>
+                </p>
+                <HelpMark>
+                  {t.intro} {t.introNote}
+                </HelpMark>
+              </div>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {data.labels.map((group) => (
                   <li key={group.label}>{tile(group)}</li>

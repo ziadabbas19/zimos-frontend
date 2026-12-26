@@ -1,4 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
+import { HelpMark } from "@/components/HelpMark";
+import { IconButton } from "@/components/IconButton";
 import { IconEye, IconSend } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
@@ -17,7 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useAsync } from "@/lib/useAsync";
 import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { getFieldErrors, isPermissionError } from "@/lib/errors";
+import { getFieldErrors, isFeatureOff, isPermissionError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
@@ -28,12 +30,13 @@ import { useToast } from "@/components/Toast";
 import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { SettingsCard } from "./sections/SettingsCard";
 import { SummaryReportPreviewDialog } from "./SummaryReportPreviewDialog";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
     title: "Summary reports by email",
     description:
-      "An email with your store's numbers against the period before — sales, orders, average order, confirmation and delivery rates, new customers, lost orders, net profit — and the top 5 products.",
+      "Your store's numbers against the period before: sales, orders, average order, confirmation and delivery rates, new customers, lost orders, net profit, and the top 5 products.",
     daily: "Daily report",
     dailyHint: "Covers yesterday.",
     weekly: "Weekly report",
@@ -69,7 +72,7 @@ const STRINGS = {
   ar: {
     title: "تقارير ملخّصة بالبريد الإلكتروني",
     description:
-      "بريد إلكتروني بأرقام متجرك مقارنةً بالفترة السابقة: المبيعات، الطلبات، متوسط الطلب، نسبة التأكيد والتسليم، العملاء الجدد، الطلبات الضائعة، صافي الربح، وأعلى ٥ منتجات.",
+      "أرقام متجرك مقارنةً بالفترة السابقة: المبيعات، الطلبات، متوسط الطلب، نسبة التأكيد والتسليم، العملاء الجدد، الطلبات الضائعة، صافي الربح، وأعلى 5 منتجات.",
     daily: "تقرير يومي",
     dailyHint: "يغطي يوم أمس.",
     weekly: "تقرير أسبوعي",
@@ -158,6 +161,7 @@ function SummaryReports({ readOnly }: { readOnly: boolean }) {
   const workspaceId = useWorkspaceId();
   const settings = useAsync(() => scheduledReportsGet(apiClient, workspaceId), [workspaceId]);
 
+  if (isFeatureOff(settings.error)) return null;
   return (
     <SettingsCard id="summary-reports" searchAnchor="summary-reports" title={t.title} description={t.description}>
       <DataState loading={settings.loading} error={settings.error} onRetry={() => void settings.refresh()}>
@@ -209,8 +213,8 @@ function ReportsForm({
   useReportDirty(dirty && !readOnly);
 
   // 9 → "9:00 AM" / «٩:٠٠ ص», Sunday-first weekday names, both in the dashboard's language.
-  const hourLabel = (hour: number) => new Date(2000, 0, 1, hour).toLocaleTimeString(intlLocale, { hour: "numeric", minute: "2-digit" });
-  const weekdayLabel = (day: number) => new Date(2023, 0, 1 + day).toLocaleDateString(intlLocale, { weekday: "long" });
+  const hourLabel = (hour: number) => dateFormat({ hour: "numeric", minute: "2-digit" }, intlLocale).format(new Date(2000, 0, 1, hour));
+  const weekdayLabel = (day: number) => dateFormat({ weekday: "long" }, intlLocale).format(new Date(2023, 0, 1 + day));
   const storeTime = fmt(t.storeTime, { city: zoneCity(saved.timeZone, locale) });
 
   function toggleRecipient(userId: string, on: boolean) {
@@ -265,10 +269,7 @@ function ReportsForm({
 
   const actions = (kind: ScheduledReportKind) => (
     <div className="mt-3 flex flex-wrap gap-2">
-      <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-9" onClick={() => setPreviewing(kind)}>
-        <IconEye className="size-4" aria-hidden />
-        {t.preview}
-      </Button>
+      <IconButton icon={IconEye} label={t.preview} variant="outline" onClick={() => setPreviewing(kind)} />
       <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-9" disabled={sending !== null} onClick={() => void sendNow(kind)}>
         <IconSend className="size-4 rtl:-scale-x-100" aria-hidden />
         {sending === kind ? t.sending : t.sendNow}
@@ -353,8 +354,10 @@ function ReportsForm({
       </div>
 
       <fieldset aria-describedby={problem ? recipientsError : undefined}>
-        <legend className="text-sm font-semibold text-ink">{t.recipients}</legend>
-        <p className="mt-0.5 text-xs text-ink-soft">{t.recipientsHint}</p>
+        <legend className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+          {t.recipients}
+          <HelpMark>{t.recipientsHint}</HelpMark>
+        </legend>
         {saved.members.length === 0 ? (
           <p className="mt-2 rounded-[var(--radius)] bg-paper-sunken px-3 py-3 text-sm text-ink-soft">{t.noMembers}</p>
         ) : (

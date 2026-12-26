@@ -1,5 +1,6 @@
 import type { ApiKeyScope } from "@store-builder/api-client";
 import { useT } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Select } from "@/components/Select";
 
 /**
@@ -77,7 +78,7 @@ const STRINGS = {
   },
   ar: {
     title: "باقي بيانات المتجر",
-    hint: "سيب «بدون صلاحية» على أي حاجة الربط ده مش محتاجها.",
+    hint: "اترك «بدون صلاحية» لكل ما لا يحتاجه هذا الربط.",
     none: "بدون صلاحية",
     read: "قراءة",
     write: "قراءة وتعديل",
@@ -87,7 +88,7 @@ const STRINGS = {
     customers: "العملاء",
     discounts: "أكواد الخصم",
     shipping: "مناطق وأسعار الشحن",
-    webhooks: "الـ Webhooks",
+    webhooks: "روابط الربط (Webhooks)",
     analytics: "تقارير المبيعات",
   },
 };
@@ -96,8 +97,10 @@ export function ApiKeyAccessPicker({ value, onChange }: { value: AccessMap; onCh
   const t = useT(STRINGS);
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium text-ink">{t.title}</legend>
-      <p className="text-xs text-ink-soft">{t.hint}</p>
+      <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+        {t.title}
+        <HelpMark>{t.hint}</HelpMark>
+      </legend>
       <ul className="divide-y divide-line rounded-md border border-line">
         {ORDER.map((resource) => {
           const id = `api-key-access-${resource}`;

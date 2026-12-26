@@ -17,6 +17,7 @@ import {
   IconWhatsApp,
 } from "@/components/icons";
 import { FilterChoice } from "@/components/list";
+import { HelpMark } from "@/components/HelpMark";
 import { SheetBody, SheetFooter, SheetFrame, SheetHeader } from "@/components/Sheet";
 import { fmt, getLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatDateTime, formatMoney, humanize, placeName } from "@/lib/format";
@@ -36,6 +37,7 @@ const STRINGS = {
     revealHint: "Showing the number is recorded in the activity log.",
     call: "Call",
     send: "Send WhatsApp",
+    sendWord: "Send",
     sendHint: "Sends your store's ready recovery message from its WhatsApp number.",
     whatsapp: "WhatsApp",
     whatsappHint: "Opens the chat with the recovery message typed; you press send.",
@@ -77,6 +79,7 @@ const STRINGS = {
     revealHint: "إظهار الرقم يُسجَّل في سجل النشاط.",
     call: "اتصال",
     send: "إرسال واتساب",
+    sendWord: "إرسال",
     sendHint: "يرسل رسالة الاسترجاع الجاهزة من رقم واتساب المتجر.",
     whatsapp: "واتساب",
     whatsappHint: "يفتح المحادثة والرسالة مكتوبة، وأنت من يضغط إرسال.",
@@ -199,10 +202,9 @@ function PeekCustomer({ session, actions }: { session: LostOrder; actions: LostO
             </button>
           )}
           {whole && (
-            <a href={`tel:${phone}`} data-slot="contact-call" className={cn(PILL, PILL_LABELLED, PILL_CALL)}>
+            <a href={`tel:${phone}`} data-slot="contact-call" aria-label={t.call} title={t.call} className={cn(PILL, PILL_ICON, PILL_CALL)}>
               {/* A phone is not a direction: it is never mirrored. */}
-              <IconPhone className="size-4" aria-hidden />
-              {t.call}
+              <IconPhone className="size-5" aria-hidden />
             </a>
           )}
           {sendsFromStore ? (
@@ -210,6 +212,8 @@ function PeekCustomer({ session, actions }: { session: LostOrder; actions: LostO
               type="button"
               data-slot="contact-whatsapp"
               aria-busy={sending || undefined}
+              aria-label={t.send}
+              title={t.send}
               onClick={() => {
                 if (!sending) actions.sendWhatsapp(session);
               }}
@@ -220,7 +224,7 @@ function PeekCustomer({ session, actions }: { session: LostOrder; actions: LostO
               ) : (
                 <IconWhatsApp className="size-4" aria-hidden />
               )}
-              {t.send}
+              <span aria-hidden>{t.sendWord}</span>
             </button>
           ) : (
             whole &&
@@ -230,11 +234,12 @@ function PeekCustomer({ session, actions }: { session: LostOrder; actions: LostO
                 target="_blank"
                 rel="noreferrer"
                 data-slot="contact-whatsapp"
+                aria-label={t.whatsapp}
+                title={t.whatsapp}
                 onClick={() => actions.whatsappOpened(session)}
-                className={cn(PILL, PILL_LABELLED, PILL_WHATSAPP)}
+                className={cn(PILL, PILL_ICON, PILL_WHATSAPP)}
               >
-                <IconWhatsApp className="size-4" aria-hidden />
-                {t.whatsapp}
+                <IconWhatsApp className="size-5" aria-hidden />
               </a>
             )
           )}
@@ -304,7 +309,7 @@ function PeekBasket({ session }: { session: LostOrder }) {
             <p className="mt-1 text-[13px] leading-5 text-ink">{fmt(t.payment, { method: humanize(session.paymentMethod) })}</p>
           )}
         </div>
-        <p className="shrink-0 text-[22px] leading-7 font-semibold tracking-tight whitespace-nowrap text-ink tabular-nums">
+        <p className="shrink-0 text-xl leading-7 font-bold tracking-tight whitespace-nowrap text-ink tabular-nums">
           <bdi>{formatMoney(session.subtotalAmount, session.currency)}</bdi>
         </p>
       </div>
@@ -497,9 +502,11 @@ export function LostOrderQuickLook({ session, open, onOpenChange, actions }: Los
             <>
               <Rule />
               <section>
-                <BlockLabel>{t.link}</BlockLabel>
+                <div className="mb-2 flex items-center gap-1.5 [&>h3]:mb-0">
+                  <BlockLabel>{t.link}</BlockLabel>
+                  <HelpMark>{t.linkHint}</HelpMark>
+                </div>
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                  <p className="min-w-0 flex-1 basis-40 text-[13px] leading-5 text-ink-soft">{t.linkHint}</p>
                   <button type="button" onClick={() => actions.copy(link, t.linkCopied)} className={cn(PILL, PILL_LABELLED, PILL_QUIET)}>
                     <IconLink className="size-4" aria-hidden />
                     {t.copyLink}

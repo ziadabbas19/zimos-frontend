@@ -170,7 +170,7 @@ describe("a combo line in the cart", () => {
   it("asks to remove a combo that is no longer available, with no stepper or price for it", () => {
     state.cart = cartOf([COMBO_LINE, GONE_LINE]);
     renderIn(<CartPage />, "ar");
-    expect(screen.getByText("الطقم ده مبقاش متاح، شيله من السلة")).toBeTruthy();
+    expect(screen.getByText("هذا الطقم لم يعد متاحًا. أزله من السلة.")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: getDictionary("ar").product.increase })).toHaveLength(1);
     expect(screen.getAllByRole("button", { name: getDictionary("ar").cart.remove })).toHaveLength(2);
   });
@@ -220,7 +220,7 @@ describe("a combo line at checkout", () => {
   it("will not place an order while a combo that can no longer be bought is in the cart, and removes it there", async () => {
     state.cart = cartOf([COMBO_LINE, GONE_LINE]);
     renderIn(<CheckoutPage />, "ar");
-    expect(screen.getByText("فيه طقم في السلة مبقاش متاح. شيله عشان تكمّل الطلب.")).toBeTruthy();
+    expect(screen.getByText("في السلة طقم لم يعد متاحًا. أزله لإكمال الطلب.")).toBeTruthy();
     const submits = screen.getAllByRole("button", { hidden: true }).filter((b) => b.getAttribute("type") === "submit") as HTMLButtonElement[];
     expect(submits.length).toBeGreaterThan(0);
     for (const button of submits) expect(button.disabled).toBe(true);

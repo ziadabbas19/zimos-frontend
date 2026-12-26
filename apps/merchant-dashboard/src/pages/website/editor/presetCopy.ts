@@ -12,7 +12,7 @@ const PRESET_COPY_EN: Record<string, string> = {
   "الأسئلة الشائعة": "Frequently asked questions",
   "ينتهي العرض خلال": "Offer ends in",
   "اكتب هنا…": "Write here…",
-  "اكتب هنا الجملة التي تريد أن يراها كل زائر أولا": "Write the line you want every visitor to see first",
+  "اكتب هنا الجملة التي تريد أن يراها كل زائر أولًا": "Write the line you want every visitor to see first",
   "اكتب هنا جملة تصف متجرك في سطر واحد": "Write one line that describes your store",
   "اشرح في سطرين ماذا تبيع ولمن، واترك الباقي للمنتجات.": "Say in two lines what you sell and who it's for — let the products do the rest.",
   "تسوق الآن": "Shop now",

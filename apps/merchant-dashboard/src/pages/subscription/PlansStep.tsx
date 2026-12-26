@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { ArrowRight } from "lucide-react";
+import { IconArrowRight } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
@@ -11,13 +11,13 @@ import { PlansTab } from "./PlansTab";
 const STRINGS = {
   en: {
     title: "Choose your plan",
-    body: "This is what each plan includes. Pick one now, or explore your dashboard first and subscribe any time from My Plan.",
+    body: "Pick one now, or subscribe any time later from My Plan.",
     explore: "Explore first, decide later",
   },
   ar: {
     title: "اختر خطتك",
-    body: "هذا ما تشمله كل خطة. اختر خطة الآن، أو استكشف لوحة التحكم أولا واشترك في أي وقت من صفحة خطتي.",
-    explore: "استكشف أولا وقرر لاحقا",
+    body: "اختر خطة الآن، أو اشترك في أي وقت لاحقًا من صفحة خطتي.",
+    explore: "استكشف أولًا وقرر لاحقًا",
   },
 } satisfies Messages;
 
@@ -42,7 +42,7 @@ export function PlansStep({ onExplore }: { onExplore: () => void }) {
   const explore = (
     <Button type="button" variant="outline" className="min-h-11" onClick={onExplore}>
       {t.explore}
-      <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+      <IconArrowRight className="size-4 rtl:rotate-180" aria-hidden />
     </Button>
   );
 

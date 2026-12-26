@@ -2,6 +2,7 @@ import { isValidElement, useEffect, useState, type ReactNode } from "react";
 import { cn } from "@store-builder/ui";
 import { SkeletonBar } from "@/components/DataState";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: { loading: "Loading…", selectAll: "Select all" },
@@ -19,6 +20,8 @@ export interface Column<T> {
   headerClassName?: string;
   /** Left out of the phone card (a detail the card doesn't need; the table still shows it). */
   phoneHidden?: boolean;
+  /** The header is the "tick every row" box, drawn by a component: on a phone it stands over the cards. */
+  tick?: boolean;
   /** Left out of this row's phone card when it says nothing (0 orders on a lead, the default type). */
   phoneSkip?: (row: T) => boolean;
 }
@@ -118,7 +121,7 @@ export function DataTable<T>({
     // A leading column without a text header (a tick box) sits beside the title.
     const lead = shown[0] && !hasText(shown[0]) ? shown[0] : null;
     // Its header is the table's "tick every row" box: with no header row on a phone, it stands over the cards.
-    const tickAll = lead && isValidElement(lead.header) && lead.header.type === "input" ? lead.header : null;
+    const tickAll = lead && isValidElement(lead.header) && (lead.tick || lead.header.type === "input") ? lead.header : null;
     const titleIndex = shown.findIndex(hasText);
     const first = titleIndex >= 0 ? shown[titleIndex] : shown[0];
     const rest = shown.filter((col) => col !== lead && col !== first);
@@ -126,7 +129,7 @@ export function DataTable<T>({
     // Columns without a text header (actions): their content alone, at the end, outside the label list.
     const bare = rest.filter((col) => !hasText(col));
     return (
-      <div className={cn("min-w-0", className)}>
+      <div data-slot="phone-cards" className={cn("min-w-0", className)}>
         {tickAll && rows.length > 0 && (
           <label className="mb-2 flex min-h-11 w-fit cursor-pointer items-center gap-2 px-1 text-xs text-ink-soft">
             {tickAll}
@@ -209,13 +212,13 @@ export function DataTable<T>({
       <div className="relative overflow-x-auto">
         <table className="w-full text-sm" style={{ minWidth }} aria-hidden={skeleton || undefined}>
           <thead>
-            <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
+            <tr className={TABLE_HEAD}>
               {columns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
                   className={cn(
-                    "px-3 py-2.5 font-medium",
+                    "px-3",
                     col.align === "end" ? "text-end" : "text-start",
                     col.headerClassName
                   )}
@@ -244,14 +247,14 @@ export function DataTable<T>({
                     key={rowKey(row, i)}
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
                     className={cn(
-                      "border-b border-line last:border-0",
-                      onRowClick && "cursor-pointer hover:bg-paper-sunken"
+                      "border-b border-line transition-colors last:border-0 hover:bg-primary-soft/35 motion-reduce:transition-none",
+                      onRowClick && "cursor-pointer"
                     )}
                   >
                     {columns.map((col) => (
                       <td
                         key={col.key}
-                        className={cn("px-3 py-2.5", col.align === "end" && "text-end", col.className)}
+                        className={cn("px-3 py-[11px] tabular-nums", col.align === "end" && "text-end", col.className)}
                       >
                         {col.cell(row, i)}
                       </td>

@@ -46,11 +46,13 @@
   --color-success: #357150;
   --color-success-soft: #e5f0e9;
 
-  /* Tajawal follows each Latin family so Arabic copy (the funnel builder's
-     Arabic mode) draws in it; Latin text is unaffected. Same approach as the
-     storefront — see packages/ui/DESIGN_SYSTEM.md §2. */
-  --font-display: "Fraunces", "Tajawal", ui-serif, Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  /* The one typeface of both apps, text, headings and numbers alike: Alexandria,
+     which draws Latin and Arabic in one hand, so a line that mixes the two
+     keeps one rhythm. To change it, change this line (and the
+     files in fonts.css) — see packages/ui/DESIGN_SYSTEM.md §2. */
+  --font-app: "Alexandria Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-app);
+  --font-sans: var(--font-app);
 
   --radius-card: 0.625rem;
 
@@ -203,6 +205,8 @@ html.dark {
   --color-paper-raised: var(--color-paper-raised);
   --color-line: var(--color-line);
   --color-line-strong: var(--color-line-strong);
+  /* What a hover, a pill or a track is mixed from (bg-wash/8): never a share of the ink, which reads as grey. */
+  --color-wash: var(--wash, var(--color-ink));
 
   --color-primary: var(--color-primary);
   --color-primary-dark: var(--color-primary-dark);
@@ -220,13 +224,15 @@ html.dark {
   /* Used by ported pages (text-warning, text-on-primary); mapped onto the
      existing palette, no new colours. */
   --color-warning: var(--color-accent-dark);
+  /* Over the page while a dialog or a panel is open (tokens.css). */
+  --color-scrim: var(--scrim);
   --color-on-primary: var(--primary-foreground);
   /* Wells, skeletons and code blocks of the ported screens (bg-paper-sunken):
      the existing muted fill, no new colour. */
   --color-paper-sunken: var(--muted);
 
   --font-display: var(--font-display);
-  --font-sans: 'Inter Variable', sans-serif;
+  --font-sans: var(--font-app);
 
   --radius-card: var(--radius-card);
 
@@ -311,14 +317,26 @@ html.dark {
     @apply border-border outline-ring/50;
   }
   body {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
     font-family: var(--font-sans);
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    /* White in Light, the look's own page colour in Dark and Black (tokens.css). */
+    background-color: var(--page-ground);
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     letter-spacing: -0.01em;
+  }
+  /* Arabic letters join: tracking, tight or wide, breaks the line they sit on.
+     The utilities (tracking-tight…) read these variables. */
+  :root[dir="rtl"] {
+    --tracking-tighter: 0em;
+    --tracking-tight: 0em;
+    --tracking-wide: 0em;
+    --tracking-wider: 0em;
+    --tracking-widest: 0em;
+  }
+  :root[dir="rtl"] :is(h1, h2, h3, h4) {
+    letter-spacing: 0;
   }
   :focus-visible {
     outline: 2px solid var(--color-primary);
@@ -341,6 +359,19 @@ html.dark {
   }
   html {
     @apply font-sans;
+  }
+  /* A line that is cut at its end is cut below too, and Alexandria's Arabic hangs lower than
+     its line box: without this room the ي of "في" loses its dots. The same is taken back
+     outside, so no row grows. A padding or margin the element names itself still wins. */
+  .truncate {
+    padding-block-end: 0.25em;
+    margin-block-end: -0.25em;
+  }
+  /* A clamp's next line is still drawn under the last one it shows: with more room than this,
+     the tops of its letters came out below the "…". */
+  [class*="line-clamp-"] {
+    padding-block-end: 0.06em;
+    margin-block-end: -0.06em;
   }
 }
 /* ------------------------------------------------------------------ *
@@ -481,25 +512,20 @@ html.dark {
 .zimos-glass.glass-nav {
   --glass-opacity: 64%;
   --glass-blur: 22px;
-  --glass-shadow: 0 14px 34px -22px color-mix(in srgb, var(--color-ink) 38%, transparent);
+  --glass-shadow: 0 14px 34px -22px color-mix(in srgb, var(--wash, var(--color-ink)) 38%, transparent);
   border-color: color-mix(in srgb, var(--color-paper-raised) 72%, var(--color-line));
 }
 .dark .zimos-glass.glass-nav {
   --glass-opacity: 60%;
   border-color: var(--color-line);
 }
-.glass-nav.zimos-glass-panel {
-  border-radius: 1rem;
+/* The frame is two hairlines: one after the side menu, one under the top bar. */
+.zimos-glass.glass-nav {
+  border-width: 0;
+  border-inline-end-width: 1px;
 }
-/* The top bar spans the screen on a phone and floats, rounded, from md up. */
-.glass-topbar {
+.zimos-glass.glass-nav.glass-topbar {
   border-width: 0 0 1px;
-}
-@media (min-width: 48rem) {
-  .glass-topbar {
-    border-width: 1px;
-    border-radius: 1rem;
-  }
 }
 
 .glass-app [data-slot="card"] {
@@ -527,6 +553,14 @@ html.dark {
 .dark .glass-app [data-slot="button"][data-variant="outline"]:not(.zimos-glass) {
   background: color-mix(in srgb, var(--color-paper-raised) 60%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+/* The quieter fill beside it is the same white button with a hairline: one look for every action that is not the main one. */
+:root:not(.dark) .glass-app main :is([data-slot="button"], [class~="group/button"]):is([class~="bg-secondary"], [class~="bg-background"]) {
+  border-color: var(--lg-edge, var(--color-line));
+  background-color: var(--color-paper-raised);
+}
+:root:not(.dark) .glass-app main :is([data-slot="button"], [class~="group/button"]):is([class~="bg-secondary"], [class~="bg-background"]):hover:not(:disabled) {
+  background-color: var(--color-primary-soft);
 }
 /* The main action catches a little light along its top edge. */
 .glass-app [data-slot="button"][data-variant="default"],
@@ -569,7 +603,7 @@ html.dark {
 }
 [data-glass="off"] .glass-app {
   --card: var(--color-paper-raised);
-  background: var(--color-paper);
+  background: var(--page-ground);
 }
 [data-glass="off"] .glass-app [data-slot="button"][data-variant="outline"]:not(.zimos-glass),
 [data-glass="off"] [data-slot="dropdown-menu-content"],
@@ -582,13 +616,51 @@ html.dark {
   backdrop-filter: none;
 }
 
-/* Thin scrollbar that only shows while the sidebar is hovered. */
-.shell-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-.shell-scroll:hover {
-  scrollbar-color: color-mix(in srgb, var(--color-ink) 26%, transparent) transparent;
+/* One scroll bar everywhere: a thin, pale pill with no track and no arrows, a
+   little fuller under the pointer. A touch screen keeps the system's own, which
+   shows only while the finger moves. */
+@layer base {
+  @media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    /* The clear border is the air around the pill: 4px are seen, 10px can be caught. */
+    ::-webkit-scrollbar-thumb {
+      min-width: 40px;
+      min-height: 40px;
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--wash, var(--color-ink)) 20%, transparent) padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 2px;
+      background-color: color-mix(in srgb, var(--wash, var(--color-ink)) 38%, transparent);
+    }
+  }
+  /* Firefox has no pill to draw, only a thin bar. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--wash, var(--color-ink)) 22%, transparent) transparent;
+    }
+  }
+
+  /* In Arabic a browser puts the bar of a list on its left, away from the page's
+     own on the right. The box that scrolls is laid left to right, which moves its
+     bar and nothing else: what is in it is laid right to left again. So words, a
+     grid's columns and a side border belong on an element inside that box. */
+  [class*="overflow-y-auto"]:not(.grid):dir(rtl) {
+    direction: ltr;
+  }
+  [class*="overflow-y-auto"]:not(.grid):dir(rtl) > :where(:not([dir])) {
+    direction: rtl;
+  }
 }
 
 /* A page settles in when you move between sections. Filled backwards only:
@@ -628,29 +700,51 @@ html {
     padding: 1.75rem 1.5rem 4.5rem;
   }
 }
-/* On a wide screen the page column sits in the middle, not against one edge. */
+/* Every page starts on the one line: on a very wide screen the wide column sits in the
+   middle, and a narrow one (a form, a settings page) begins where the wide one does, so
+   the title and the row of tabs stay put from page to page. */
 .glass-app main .page-in > [class*="max-w-"] {
-  margin-inline: auto;
+  margin-inline: max(0px, (100% - 120rem) / 2) auto;
 }
 /* Pages built wide (tables, orders, products, the home cards: max-w-5xl and up)
-   use the content area up to 1600px. Forms and settings (max-w-2xl to 4xl)
+   use the whole content area of a 1920px screen. Forms (max-w-2xl to 4xl)
    keep their reading width. */
 .glass-app main .page-in > :is([class*="max-w-5xl"], [class*="max-w-6xl"], [class*="max-w-7xl"]) {
-  max-width: min(100%, 100rem);
+  max-width: min(100%, 120rem);
 }
 .glass-app main h1 {
-  font-size: 1.75rem;
-  line-height: 2.25rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
   letter-spacing: -0.015em;
 }
+:root[dir="rtl"] .glass-app main h1 {
+  letter-spacing: 0;
+}
 
-/* Tables: taller rows, and the row under the pointer is easy to follow. */
-.glass-app main table th {
-  padding-block: 0.75rem;
+/* A select's arrow is ours, not the browser's: the same mark in every browser and both looks. */
+.zimos-select:not([multiple]) {
+  appearance: none;
+  padding-inline-end: 2.125rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23788091' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 1rem;
+  text-overflow: ellipsis;
+}
+.zimos-select:dir(rtl) {
+  background-position: left 0.625rem center;
+}
+
+/* Tables: one height of row, a small quiet head, and the row under the pointer is easy to follow. */
+.glass-app main table thead th {
+  padding-block: 0.5625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-ink-soft);
 }
 .glass-app main table td {
-  padding-block: 0.9375rem;
+  padding-block: 0.6875rem;
 }
 .glass-app main tbody tr {
   transition: background-color 140ms ease;
@@ -659,31 +753,193 @@ html {
   background: color-mix(in srgb, var(--color-primary-soft) 55%, transparent);
 }
 
-/* Fields, selects, filter tabs and default buttons share one comfortable height. */
+/* On a phone each row of a table is a card: the first cell its title, the others a label
+   (data-label) and its value. For the tables a page draws itself; <DataTable> does it on its own. */
+@media (max-width: 47.99rem) {
+  /* A card that only holds the table steps back: the rows are the cards. */
+  .glass-app main [data-slot="card"]:has(> [data-slot="phone-cards"]) {
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  table[data-phone="cards"] {
+    display: block;
+    min-width: 0;
+  }
+  table[data-phone="cards"] > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table[data-phone="cards"] > tbody {
+    display: grid;
+    gap: var(--bento-gap);
+    border: 0;
+  }
+  table[data-phone="cards"] > tbody + tbody {
+    margin-top: var(--bento-gap);
+  }
+  table[data-phone="cards"] > tbody > tr {
+    display: block;
+    height: auto;
+    padding: 0.875rem;
+    border: 1px solid var(--lg-edge, var(--color-line));
+    border-radius: 0.875rem;
+  }
+  table[data-phone="cards"] > tbody > tr > :is(td, th) {
+    display: block;
+    max-width: none;
+    padding: 0.25rem 0;
+    text-align: start;
+    white-space: normal;
+  }
+  table[data-phone="cards"] > tbody > tr > :is(td, th)[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  table[data-phone="cards"] > tbody > tr > [data-label]::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    color: var(--color-ink-soft);
+  }
+}
+
+/* A list's one card (components/list/ListSheet): the search over the rows, closed off by a hairline.
+   A table inside that brings its own card is drawn flat, so the two read as one sheet. */
+.glass-app main [data-slot="list-sheet"] {
+  overflow: hidden;
+}
+.glass-app main [data-slot="list-sheet-tools"] {
+  border-bottom: 1px solid var(--lg-edge, var(--color-line));
+}
+/* :root weighs it over the glass layer's own sheet rule (liquid-glass.css). */
+:root .glass-app main [data-slot="list-sheet"] > [data-slot="list-body"] :is([data-slot="card"], [class*="rounded-[var(--radius-card)]"]):has(table),
+:root .glass-app main [data-slot="list-sheet"] > [data-slot="list-body"] :is([data-slot="queue-sheet"], .zimos-list-sheet) {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+}
+/* "Nothing here" in that sheet, or in any card, is a part of it: the frame round it is already drawn. */
+:root .glass-app main [data-slot="card"] [data-slot="empty-state"] {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+@media (min-width: 48rem) {
+  :root .glass-app main [data-slot="list-sheet"] [data-slot="empty-state"] {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+}
+/* On a phone the card steps back (it is only drawn from md up): the rows are the cards. */
+@media (max-width: 47.99rem) {
+  .glass-app main [data-slot="list-sheet"] {
+    overflow: visible;
+  }
+  .glass-app main [data-slot="list-sheet-tools"] {
+    padding: 0 0 0.75rem;
+    border-bottom: 0;
+  }
+}
+
+/* Fields are 40px and buttons 38px with a mouse, 44px and 42px on a phone. On a
+   phone a field also keeps its 16px text: under that, iOS zooms the page into it. */
 .glass-app main [data-slot="input"],
 .glass-app main [data-slot="select-trigger"],
 .glass-app main select {
-  min-height: 2.5rem;
-  border-radius: 0.625rem;
+  min-height: 2.75rem;
+  border-radius: var(--radius);
 }
 .glass-app main [data-slot="button"].h-9 {
-  height: 2.5rem;
+  height: 2.625rem;
   padding-inline: 0.875rem;
 }
 .glass-app main [role="group"] > button {
   min-height: 2.25rem;
   padding-inline: 0.875rem;
 }
+.glass-app [data-slot="label"] {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+@media (min-width: 48rem) {
+  .glass-app main [data-slot="input"],
+  .glass-app main [data-slot="select-trigger"],
+  .glass-app main select {
+    min-height: 2.5rem;
+  }
+  .glass-app main [data-slot="button"].h-9 {
+    height: 2.375rem;
+  }
+}
+@media (min-width: 48rem) and (pointer: fine) {
+  .glass-app main :where([data-slot="input"], [data-slot="select-trigger"], select) {
+    font-size: 0.8125rem;
+  }
+  /* A button drawn at a finger's 44px is the same 38px as the others under a mouse.
+     The wide ones (one action across a card) stay big. */
+  .glass-app main :where([data-slot="button"], [class~="group/button"], a[class*="px-"], button[class*="px-"]):where([class~="h-11"], [class~="h-10"]):not([class~="w-full"], [class~="flex-1"]) {
+    height: 2.375rem;
+  }
+  .glass-app main :where([data-slot="button"], [class~="group/button"], a[class~="inline-flex"][class*="px-"], button[class~="inline-flex"][class*="px-"]):where([class~="min-h-11"]):not([class~="w-full"], [class~="flex-1"]) {
+    min-height: 2.375rem;
+  }
+  .glass-app main [data-slot="button"]:not([class*="text-"]:not([class~="text-sm"])) {
+    font-size: 0.8125rem;
+  }
+}
 
-/* Cards are a little rounder; a card that is a link lifts when pointed at. */
+/* Every card has the one corner, the ones that name a wider corner too; a card that is a link lifts when pointed at. */
+.glass-app main :where([class~="rounded-[1.25rem]"], [class~="rounded-2xl"]):where([class*="bg-paper-raised"], [class~="bg-card"], [class*="ring-1"]):not([role="dialog"], [class*="rounded-es-"], [class*="rounded-ee-"]) {
+  border-radius: var(--radius-card);
+}
 .glass-app main [data-slot="card"] {
-  border-radius: 1rem;
+  --card-spacing: 1rem;
+  border-radius: var(--radius-card);
   transition:
     box-shadow 160ms ease,
     transform 160ms ease;
 }
 .glass-app main a > [data-slot="card"]:hover {
   transform: translateY(-2px);
+}
+/* A card's title line is one strip, 52px at least, closed by a hairline: the same in <Section> and in <CardHeader>. */
+.glass-app main [data-slot="card"]:has(> [data-slot="card-header"]:first-child) {
+  padding-top: 0;
+}
+.glass-app main [data-slot="card-header"]:first-child {
+  min-height: 3.25rem;
+  align-content: center;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--lg-edge, var(--color-line));
+}
+/* A card that writes its own title: the same title, and no second padding over it. */
+.glass-app main [data-slot="card-content"].pt-6:first-child {
+  padding-top: 0;
+}
+.glass-app main [data-slot="card-content"] h2,
+.glass-app main [data-slot="card-title"] {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+}
+/* The title of a part of a page (a settings pane, a block of the order) is 20px bold; inside a card it is the card's 15px title. */
+.glass-app main h2:where([class~="font-display"][class~="text-lg"]) {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+}
+.glass-app main :where([data-slot="card"], [class~="bg-paper-raised"]) h2:where([class~="font-display"][class~="text-lg"]) {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -770,7 +1026,7 @@ html {
    which the source shares, so only the light ones are overridden. */
 .auth-glass {
   --color-cyan: #12c8da;
-  --font-display: "Inter Variable", "Plus Jakarta Sans", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-app);
 }
 html:not(.dark) .auth-glass {
   --color-ink: #081f5c;

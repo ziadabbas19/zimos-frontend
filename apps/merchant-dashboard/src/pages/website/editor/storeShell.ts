@@ -121,6 +121,12 @@ export interface FooterLook {
   /** An imported template's footer columns and bottom line (xsShellLayout.ts), as saved; absent: the template's. */
   columns?: unknown;
   bottom?: unknown;
+  /** The strip of promises along its top (xsShellLayout.ts readFeatures), as saved. */
+  features?: unknown;
+  /** A panel of its own, rounded at the top and lifted off the page. */
+  raised?: boolean;
+  /** Its link groups fold under their titles on a phone. */
+  fold?: boolean;
   /** The footer's own colours, honoured by an imported template's footer: background, text, heading. */
   colors?: Record<string, string>;
   /** Its own sizes in pixels, honoured the same way (HEADER_SIZES / FOOTER_SIZES), each one value or one per screen (lib/deviceValue); a key is present only while set. */
@@ -133,7 +139,7 @@ export interface FooterLook {
  */
 export const MAX_MENU_LINKS = 8;
 export const MAX_FOOTER_GROUPS = 3;
-export const MAX_GROUP_LINKS = 6;
+export const MAX_GROUP_LINKS = 8;
 export const LINK_LABEL_MAX = 40;
 export const LINK_HREF_MAX = 300;
 export const FOOTER_TEXT_MAX = 300;
@@ -373,6 +379,9 @@ export function readFooterLook(rawFooter: unknown): FooterLook {
     ...(objectOf(footer.logo)?.name === true ? { logoAsName: true } : {}),
     ...(footer.columns !== undefined ? { columns: footer.columns } : {}),
     ...(footer.bottom !== undefined ? { bottom: footer.bottom } : {}),
+    ...(footer.features !== undefined ? { features: footer.features } : {}),
+    ...(footer.raised === true ? { raised: true } : {}),
+    ...(footer.fold === true ? { fold: true } : {}),
     colors: readColors(footer.colors, FOOTER_COLOR_KEYS),
     sizes: readSizes(footer.sizes, FOOTER_SIZES),
   };
@@ -470,6 +479,12 @@ export function writeFooter(existing: unknown, footer: FooterLook): Blob | undef
   delete next.bottom;
   if (footer.columns !== undefined) next.columns = footer.columns;
   if (footer.bottom !== undefined) next.bottom = footer.bottom;
+  delete next.features;
+  delete next.raised;
+  delete next.fold;
+  if (footer.features !== undefined) next.features = footer.features;
+  if (footer.raised) next.raised = true;
+  if (footer.fold) next.fold = true;
   if (footer.groups !== null) {
     next.groups = footer.groups.map((group) => ({
       ...(group.extra ?? {}),
@@ -526,6 +541,8 @@ export function sameHeader(a: HeaderLook, b: HeaderLook): boolean {
   );
 }
 
+const layoutOf = (f: FooterLook) => [f.columns ?? null, f.bottom ?? null, f.features ?? null, f.raised === true, f.fold === true];
+
 export function sameFooter(a: FooterLook, b: FooterLook): boolean {
   const groupsSame =
     a.groups === null || b.groups === null
@@ -537,7 +554,7 @@ export function sameFooter(a: FooterLook, b: FooterLook): boolean {
             sameLinks(g.links, b.groups![i].links) &&
             sameExtra(g.extra, b.groups![i].extra)
         );
-  const layoutSame = JSON.stringify([a.columns ?? null, a.bottom ?? null]) === JSON.stringify([b.columns ?? null, b.bottom ?? null]);
+  const layoutSame = JSON.stringify(layoutOf(a)) === JSON.stringify(layoutOf(b));
   return (
     layoutSame &&
     groupsSame &&

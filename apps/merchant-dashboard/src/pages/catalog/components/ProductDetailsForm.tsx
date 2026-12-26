@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Card, CardContent } from "@store-builder/ui";
+import { Alert, Button, Card, CardContent, cn } from "@store-builder/ui";
 import {
   isApiErrorCode,
   type CreateProductPayload,
@@ -9,6 +9,7 @@ import {
   type ProductStatus,
   type ProductType,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { getFieldErrors } from "@/lib/errors";
@@ -19,11 +20,13 @@ import { AiDescriptionButton } from "./AiDescriptionButton";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Field, TextField } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { MoneyInput } from "@/components/MoneyInput";
 import { WeightInput } from "@/components/WeightInput";
 import { kgInputToGrams } from "@/lib/weight";
 import { Textarea } from "@/components/Textarea";
 import { Select } from "@/components/Select";
+import { IconProduct, IconTag } from "@/components/icons";
 import { useCatalogLabels } from "../catalogLabels";
 import { ProductImagesSection } from "./ProductImagesSection";
 
@@ -39,18 +42,23 @@ const STRINGS = {
     description: "Description",
     descriptionPlaceholder: "Describe your product: material, size, what's included",
     status: "Status",
+    status_activeHint: "Shoppers see it in your store.",
+    status_draftHint: "Only you see it. Choose Active to sell it.",
+    draftNote: "This product is a draft: shoppers cannot see it.",
+    publishNow: "Show it in the store",
+    publishedToast: "The product is in your store now.",
     type: "Type",
     tags: "Tags",
     tagsHint: "Comma-separated.",
-    tagsPlaceholder: "apparel, summer",
+    tagsPlaceholder: "e.g. apparel, summer",
     pricing: "Price and stock",
     pricingHint: "The product's first variant. Add sizes, colours and more variants after it's created.",
     price: "Price",
     compareAt: "Compare-at price",
-    compareAtHint: "Optional — shown struck-through on the storefront.",
+    compareAtHint: "Optional. Shown struck-through on the storefront.",
     sku: "SKU",
     skuHint: "Optional.",
-    skuPlaceholder: "TSHIRT-01",
+    skuPlaceholder: "e.g. TSHIRT-01",
     stock: "Initial stock",
     stockHint: "Set once here. Later changes go through Inventory.",
     allowOverselling: "Allow overselling (accept orders past available stock)",
@@ -60,6 +68,7 @@ const STRINGS = {
     priceInvalid: "Enter a valid price (0 or more).",
     compareAtInvalid: "Enter a valid amount, or leave it blank.",
     stockInvalid: "Enter a whole number, 0 or more.",
+    stockRequired: "Enter how many you have. 0 shows it as sold out.",
     weight: "Weight",
     weightUnit: "kg",
     weightHint: "Used for shipping price and the courier's package. Leave blank if unknown.",
@@ -88,30 +97,36 @@ const STRINGS = {
     description: "الوصف",
     descriptionPlaceholder: "صف منتجك: الخامة، المقاس، محتويات العلبة",
     status: "الحالة",
+    status_activeHint: "يراه العملاء في متجرك.",
+    status_draftHint: "تراه أنت فقط. اختر «نشط» لتبيعه.",
+    draftNote: "هذا المنتج مسودة، ولا يراه العملاء.",
+    publishNow: "اعرضه في المتجر",
+    publishedToast: "المنتج ظاهر في متجرك الآن.",
     type: "النوع",
     tags: "الوسوم",
     tagsHint: "افصل بينها بفاصلة.",
-    tagsPlaceholder: "ملابس، صيفي",
+    tagsPlaceholder: "مثلًا: ملابس، صيفي",
     pricing: "السعر والمخزون",
     pricingHint: "أول متغير للمنتج. أضف المقاسات والألوان والمتغيرات الأخرى بعد إنشائه.",
     price: "السعر",
     compareAt: "السعر قبل الخصم",
-    compareAtHint: "اختياري — يظهر مشطوبًا في المتجر.",
+    compareAtHint: "اختياري. يظهر مشطوبًا في المتجر.",
     sku: "SKU",
     skuHint: "اختياري.",
-    skuPlaceholder: "TSHIRT-01",
+    skuPlaceholder: "مثلًا: TSHIRT-01",
     stock: "المخزون المبدئي",
     stockHint: "يُحدد مرة واحدة هنا. أي تغيير لاحق يتم من المخزون.",
-    allowOverselling: "السماح بالبيع بعد نفاد المخزون (قبول أوردرات تتجاوز المتاح)",
+    allowOverselling: "السماح بالبيع بعد نفاد المخزون (قبول طلبات تتجاوز المتاح)",
     nameRequired: "أدخل اسم المنتج.",
     descriptionRequired: "أضف وصفًا.",
     imageRequired: "أضف صورة واحدة على الأقل للمنتج.",
     priceInvalid: "أدخل سعرًا صحيحًا (صفر أو أكثر).",
     compareAtInvalid: "أدخل مبلغًا صحيحًا، أو اتركه فارغًا.",
     stockInvalid: "أدخل رقمًا صحيحًا، صفر أو أكثر.",
+    stockRequired: "اكتب الكمية المتاحة. الرقم 0 يُظهره كنافد.",
     weight: "الوزن",
     weightUnit: "كجم",
-    weightHint: "يُستخدم لحساب سعر الشحن ونوع الشحنة عند شركة الشحن. اتركه فارغًا لو غير معروف.",
+    weightHint: "يُستخدم لحساب سعر الشحن ونوع الشحنة عند شركة الشحن. اتركه فارغًا إذا كان غير معروف.",
     weightInvalid: "أدخل وزنًا بين 0 و1000 كجم، أو اتركه فارغًا.",
     skuTaken: "رمز SKU هذا مستخدم لمتغير آخر.",
     saving: "جارٍ الحفظ…",
@@ -158,7 +173,9 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
 
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
-  const [status, setStatus] = useState<ProductStatus>(product?.status ?? "draft");
+  // A new product has all it needs to sell (name, words, picture, price), so it goes on sale unless told otherwise:
+  // saved as a draft without a word, the merchant found an empty store.
+  const [status, setStatus] = useState<ProductStatus>(product?.status ?? "active");
   const [productType, setProductType] = useState<ProductType>(product?.productType ?? "physical");
   const [tags, setTags] = useState((product?.tags ?? []).join(", "));
   const [shippingMode, setShippingMode] = useState<ProductShippingMode>(product?.shippingMode ?? "standard");
@@ -170,7 +187,8 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
   const [price, setPrice] = useState("");
   const [compareAt, setCompareAt] = useState("");
   const [sku, setSku] = useState("");
-  const [stock, setStock] = useState("0");
+  // Starts blank and is asked for: a 0 left there by us put the product in the store already sold out.
+  const [stock, setStock] = useState("");
   const [weight, setWeight] = useState("");
   const [allowOverselling, setAllowOverselling] = useState(false);
 
@@ -178,6 +196,23 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [mediaError, setMediaError] = useState<string | null>(null);
+
+  /** A draft put on sale on its own: what else is being typed in the form stays unsaved. */
+  async function publishNow() {
+    if (!product || saving) return;
+    setSaving(true);
+    setFormError(null);
+    try {
+      await apiClient.updateProduct(workspaceId, product.id, { status: "active" });
+      setStatus("active");
+      toast.success(t.publishedToast);
+      onSaved?.();
+    } catch (err) {
+      setFormError(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -197,7 +232,8 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
       if (!Number.isFinite(priceMinor) || priceMinor < 0) errs.price = t.priceInvalid;
       if (compareMinor !== null && (!Number.isFinite(compareMinor) || compareMinor < 0))
         errs.compareAt = t.compareAtInvalid;
-      if (!Number.isInteger(stockValue) || stockValue < 0) errs.stock = t.stockInvalid;
+      if (stock.trim() === "" && !allowOverselling) errs.stock = t.stockRequired;
+      else if (!Number.isInteger(stockValue) || stockValue < 0) errs.stock = t.stockInvalid;
       if (Number.isNaN(kgInputToGrams(weight))) errs.weight = t.weightInvalid;
     }
     const weightGrams = kgInputToGrams(weight);
@@ -267,12 +303,107 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
     }
   }
 
+  // Where the product stands and how it ships: under the words of a product being edited, beside them on a new one.
+  const placement = (
+    <>
+      <div className={cn("grid gap-4 sm:grid-cols-2", isCreate && "lg:grid-cols-1")}>
+        <Field
+          label={t.status}
+          note={status === "active" ? t.status_activeHint : status === "draft" ? t.status_draftHint : undefined}
+          error={fieldErrors.status}
+        >
+          {({ id, ...aria }) => (
+            <Select
+              id={id}
+              {...aria}
+              value={status}
+              onChange={(e) => setStatus(e.target.value as ProductStatus)}
+            >
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {labels.status(s)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+
+        <Field label={t.type} error={fieldErrors.productType}>
+          {({ id }) => (
+            <Select
+              id={id}
+              value={productType}
+              onChange={(e) => setProductType(e.target.value as ProductType)}
+            >
+              {TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {labels.type(type)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </div>
+
+      <TextField
+        label={t.tags}
+        note={t.tagsHint}
+        value={tags}
+        onChange={(e) => setTags(e.target.value)}
+        error={fieldErrors.tags}
+        placeholder={t.tagsPlaceholder}
+      />
+
+      <div className={cn("grid gap-4 sm:grid-cols-2", isCreate && "lg:grid-cols-1")}>
+        <Field label={t.shippingMode} hint={t.shippingModeHint} error={fieldErrors.shippingMode}>
+          {({ id, ...aria }) => (
+            <Select
+              id={id}
+              {...aria}
+              value={shippingMode}
+              onChange={(e) => setShippingMode(e.target.value as ProductShippingMode)}
+            >
+              {SHIPPING_MODES.map((mode) => (
+                <option key={mode} value={mode}>
+                  {t[`mode_${mode}`]}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+        {shippingMode === "extra_fee" && (
+          <MoneyInput
+            label={t.extraFee}
+            required
+            value={extraFee}
+            onChange={setExtraFee}
+            error={fieldErrors.shippingExtraAmount}
+            hint={t.extraFeeHint}
+          />
+        )}
+      </div>
+    </>
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      <div className={cn(isCreate && "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]")}>
+      <div className="min-w-0 space-y-6">
       <Card>
         <CardContent className="pt-6">
           <div className="space-y-4">
-            <h2 className="font-display text-lg font-medium text-ink">{t.basics}</h2>
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+              <ToneIcon icon={IconProduct} tone="teal" />
+              {t.basics}
+            </h2>
+            {product?.status === "draft" && (
+              <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-[0.5rem] bg-accent-soft px-4 py-3 text-sm text-ink">
+                <span className="min-w-0 flex-1 basis-48">{t.draftNote}</span>
+                <Button type="button" size="sm" disabled={saving} onClick={() => void publishNow()}>
+                  {t.publishNow}
+                </Button>
+              </div>
+            )}
             {formError && <Alert variant="danger">{formError}</Alert>}
 
             <TextField
@@ -300,77 +431,7 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
             </Field>
             {AI_ENABLED && <AiDescriptionButton name={name} onWritten={(output) => setDescription(output.description)} />}
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.status} error={fieldErrors.status}>
-                {({ id }) => (
-                  <Select
-                    id={id}
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as ProductStatus)}
-                  >
-                    {STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {labels.status(s)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-
-              <Field label={t.type} error={fieldErrors.productType}>
-                {({ id }) => (
-                  <Select
-                    id={id}
-                    value={productType}
-                    onChange={(e) => setProductType(e.target.value as ProductType)}
-                  >
-                    {TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {labels.type(type)}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-            </div>
-
-            <TextField
-              label={t.tags}
-              hint={t.tagsHint}
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-              error={fieldErrors.tags}
-              placeholder={t.tagsPlaceholder}
-            />
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.shippingMode} hint={t.shippingModeHint} error={fieldErrors.shippingMode}>
-                {({ id, ...aria }) => (
-                  <Select
-                    id={id}
-                    {...aria}
-                    value={shippingMode}
-                    onChange={(e) => setShippingMode(e.target.value as ProductShippingMode)}
-                  >
-                    {SHIPPING_MODES.map((mode) => (
-                      <option key={mode} value={mode}>
-                        {t[`mode_${mode}`]}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-              {shippingMode === "extra_fee" && (
-                <MoneyInput
-                  label={t.extraFee}
-                  required
-                  value={extraFee}
-                  onChange={setExtraFee}
-                  error={fieldErrors.shippingExtraAmount}
-                  hint={t.extraFeeHint}
-                />
-              )}
-            </div>
+            {!isCreate && placement}
           </div>
         </CardContent>
       </Card>
@@ -380,8 +441,13 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
           <CardContent className="pt-6">
             <div className="space-y-4">
               <div>
-                <h2 className="font-display text-lg font-medium text-ink">{t.pricing}</h2>
-                <p className="text-sm text-ink-soft">{t.pricingHint}</p>
+                <div className="flex items-center gap-1.5">
+                  <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+                    <ToneIcon icon={IconTag} tone="green" />
+                    {t.pricing}
+                  </h2>
+                  <HelpMark>{t.pricingHint}</HelpMark>
+                </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -407,11 +473,11 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
                   value={sku}
                   onChange={(e) => setSku(e.target.value)}
                   error={fieldErrors.sku}
-                  hint={t.skuHint}
                   placeholder={t.skuPlaceholder}
                 />
                 <TextField
                   label={t.stock}
+                  required={!allowOverselling}
                   type="number"
                   min={0}
                   step={1}
@@ -457,6 +523,14 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
           onUploadingChange={setImagesUploading}
         />
       )}
+
+      </div>
+      {isCreate && (
+        <Card>
+          <CardContent className="space-y-4 pt-6">{placement}</CardContent>
+        </Card>
+      )}
+      </div>
 
       <div className="flex justify-end">
         <Button type="submit" disabled={saving || imagesUploading > 0}>

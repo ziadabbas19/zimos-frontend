@@ -1,3 +1,5 @@
+import type { WebsiteLookDraft } from "./endpoints/websiteLook";
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -438,10 +440,16 @@ export interface Website {
   sourceTemplateVersionId: string | null;
   name: string;
   subdomain: string;
+  /** What the merchant calls a kept copy (endpoints/websiteCopies.ts); null or absent on any other site. */
+  copyName?: string | null;
   status: "draft" | "published" | "suspended";
   globalStyles: Record<string, unknown>;
   seo: Record<string, unknown>;
   publishedRevisionId: string | null;
+  /** The store look still being edited; null when nothing waits, absent from the list and from an API without it. */
+  lookDraft?: WebsiteLookDraft | null;
+  /** Which look draft this is, as a page's `draftVersion`. */
+  lookDraftVersion?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -503,6 +511,8 @@ export const PAGE_ELEMENT_TYPES = [
   "upsell_decline_link",
   // SPEC §9.4: one block per item of a product list.
   "repeater",
+  // The merchant's own HTML and CSS, kept outside the tree and named by props.blockId (endpoints/htmlBlocks.ts).
+  "html_block",
   // Showcase sections — full-width storefront bands (backend showcaseElements.js).
   "hero_slider",
   "category_tiles",
@@ -592,6 +602,8 @@ export interface WebsitePage {
   title: string;
   pageType: "home" | "product" | "collection" | "static" | "blog_post" | "cart" | "custom";
   draftData: PageTree | null;
+  /** Which draft this is; a save sends back the one it was made over. Absent from an API that does not check. */
+  draftVersion?: string;
   publishedData: PageTree | null;
   seo: Record<string, unknown>;
   createdAt: string;
@@ -660,6 +672,8 @@ export interface UpdateWebsitePagePayload {
   title?: string;
   pageType?: WebsitePage["pageType"];
   draftData?: PageTree;
+  /** The version `draftData` was made over: 409 PAGE_CHANGED when a newer one is stored. */
+  draftVersion?: string;
   seo?: Record<string, unknown>;
   showInHeader?: boolean;
   showInFooter?: boolean;
@@ -770,6 +784,8 @@ export interface StorefrontListingParams {
   /** A collection id or slug; its sub-collections are included. */
   collection?: string;
   tags?: string[];
+  /** Only products on a running bundle or combo. */
+  onOffer?: boolean;
   /** Minor units. */
   minPrice?: number;
   maxPrice?: number;
@@ -863,6 +879,8 @@ export interface StorefrontProduct {
   optionGroups?: import("./endpoints/menuOptions").StorefrontOptionGroup[];
   /** Whether it has menu options to pick (lists carry this, not the groups); absent on older responses. */
   hasOptionGroups?: boolean;
+  /** On an `onOffer` list: the most its quantity bundle saves, for how many pieces (minor units). */
+  bundleSaving?: { quantity: number; fullAmount: number; totalAmount: number } | null;
 }
 
 export interface StorefrontProductDetail extends StorefrontProduct {
@@ -947,6 +965,8 @@ export interface TrackResult {
   subtotalAmount: string;
   discountAmount: string;
   shippingAmount: string;
+  /** The store had no price for the delivery and the confirmation call has not settled it yet. */
+  shippingPending?: boolean;
   totalAmount: string;
   currency: string;
 }
@@ -962,6 +982,13 @@ export interface TrackResult {
 // BIGINT over JSON); the computed `lineTotal`/`subtotal` come back as numbers.
 // ---------------------------------------------------------------------
 
+export interface CartLineProduct {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+}
+
 export interface CartLine {
   id: string;
   variantId: string;
@@ -972,6 +999,8 @@ export interface CartLine {
   priceChanged: boolean;
   lineTotal: number;
   variant: StorefrontVariant | null;
+  /** What the line shows of its product, in the shopper's language; its picture is the variant's own first. Absent from an older API. */
+  product?: CartLineProduct | null;
   isOrderBump: boolean;
   /** The shopper's answers to the product's custom fields; null when none. */
   customizations?: Customization[] | null;
@@ -983,7 +1012,7 @@ export interface CartLine {
   combo?: {
     id: string;
     name: string;
-    items: Array<{ itemId: string; productId: string; productName: string; variantId: string; optionValues: Record<string, string> | null; quantity: number }>;
+    items: Array<{ itemId: string; productId: string; productName: string; imageUrl?: string | null; variantId: string; optionValues: Record<string, string> | null; quantity: number }>;
   } | null;
   /** The combo can no longer be bought (archived, a product gone, combos off): it counts nothing. */
   unavailable?: boolean;
@@ -1170,6 +1199,8 @@ export interface ProductMedia {
   path: string;
   mimeType: string;
   size: number;
+  /** A pasted video's cover (mimeType VIDEO_EMBED_MIME, endpoints/videoLink.ts). */
+  posterUrl?: string | null;
 }
 
 /** Response of POST /workspaces/:workspaceId/media (same shape as one media entry). */
@@ -1495,7 +1526,8 @@ export type FinancialState =
 export type FulfillmentState = "unfulfilled" | "partially_fulfilled" | "fulfilled" | "returned";
 /** Paid through the store's gateway: valU installments and kiosk (Aman / Masary cash) besides card and wallet. */
 export type OnlineMethod = "card" | "wallet" | "valu" | "kiosk";
-export type PaymentMethod = "cod" | OnlineMethod | "bank_transfer";
+/** "cash": paid in cash at the store's till (POST /pos/sales); "card" there is the shop's own card machine. */
+export type PaymentMethod = "cod" | OnlineMethod | "bank_transfer" | "cash";
 
 export interface OrderContactSnapshot {
   fullName?: string;
@@ -1926,10 +1958,20 @@ export interface OrderListParams extends OrderSearchParams {
    * VALIDATION_ERROR with `details[].field === "cursor"`.
    */
   cursor?: string;
+  /**
+   * `list`: each order without what only its own page reads (the shopper's
+   * device and visit, how the price was worked out, the checkout's extra
+   * fields, notes). A server that does not know it answers in full.
+   */
+  view?: "list";
   stage?: OrderStage;
   confirmationState?: ConfirmationState;
   financialState?: FinancialState;
   fulfillmentState?: FulfillmentState;
+  /** These orders only: up to 100 ids, comma-separated. */
+  ids?: string;
+  /** Archived orders are left out unless asked for. */
+  archived?: "exclude" | "only" | "include";
 }
 
 /** GET /orders/pipeline — every stage is present, zero-filled. */
@@ -3935,7 +3977,7 @@ export interface LockedOrdersSummary {
   canPay: boolean;
   /** Open orders whose customer details are hidden now. */
   count: number;
-  /** Of them, paid online with their fee still owed: POST /orders/locked/settle takes it once the balance can. */
+  /** Of them, come in (or paid online) with their fee still owed: POST /orders/locked/settle takes it once the balance can. */
   due: number;
   totals: Array<{ currency: string; amount: number; count: number }>;
   fee?: number;
@@ -6943,6 +6985,8 @@ export interface MediaAsset {
   id: string;
   /** Absolute URL. */
   url: string;
+  /** A small copy for a grid of tiles; null while there is none (draw `url`). Absent from older APIs. */
+  thumbnailUrl?: string | null;
   mimeType: string;
   /** Bytes. */
   size: number;

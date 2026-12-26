@@ -1,53 +1,50 @@
 import { animateThemeChange } from "@store-builder/ui/theme-reveal";
+import { LANGUAGES, type Language } from "@/i18n/languages";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { IconContrast, IconMoon, IconSun } from "@/components/icons";
 import { Segmented } from "@/components/Segmented";
+import { Select } from "@/components/Select";
 import { SettingsGroup, SettingsRow, SettingsSwitch } from "@/components/settings";
 import { setGlass, setLook, setTone, useAppearance } from "@/lib/appearance";
 import { useAppearanceSaved } from "@/lib/appearanceSync";
+import { PLAIN_LOOK_ENABLED } from "@/lib/features";
 import { GlowColours } from "./GlowColours";
 import { ToneSlider } from "./ToneSlider";
 
 const STRINGS = {
   en: {
     language: "Language",
-    languageHint: "The whole dashboard switches at once.",
-    arabic: "عربي",
-    english: "English",
     look: "Look",
-    lookHint: "Light, pure black for OLED screens, or dark with a tone you choose.",
+    lookHint: "Black is pure black, for OLED screens.",
     light: "Light",
     black: "Black",
     dark: "Dark",
     tone: "Tone",
-    toneHint: "From midnight blue to slate. The middle is the dark look as it always was.",
+    toneHint: "The middle is the original dark look.",
     glass: "Glass surfaces",
-    glassHint: "Tables and cards let the background show through. Turn it off for plain solid surfaces.",
+    glassHint: "Tables and cards let the background show through.",
     glassSystem: "Your device asks for solid surfaces, so glass stays off here.",
-    glassBlack: "The Black look is plain: no glass and no glows. Choose Light or Dark to turn glass on.",
+    glassBlack: "No glass or glows in the Black look. Choose Light or Dark to turn glass on.",
     glow: "Glow colours",
-    glowHint: "The coloured light behind the glass, on each side of the screen.",
+    glowHint: "The coloured light behind the glass.",
     deviceNote: "These choices are kept on this device.",
     savedToAccount: "Saved to your account",
   },
   ar: {
     language: "اللغة",
-    languageHint: "تتحوّل لوحة التحكم كلها مرة واحدة.",
-    arabic: "عربي",
-    english: "English",
     look: "المظهر",
-    lookHint: "فاتح، أو أسود خالص لشاشات OLED، أو داكن بدرجة تختارها.",
+    lookHint: "أسود تام، لشاشات OLED.",
     light: "فاتح",
     black: "أسود",
     dark: "داكن",
     tone: "درجة اللون",
-    toneHint: "من الأزرق الليلي إلى الرمادي الأردوازي. المنتصف هو المظهر الداكن كما كان دائمًا.",
+    toneHint: "المنتصف هو المظهر الداكن الأصلي.",
     glass: "الأسطح الزجاجية",
-    glassHint: "تُظهر الجداول والبطاقات الخلفية من ورائها. أوقفها إذا أردت أسطحًا مصمتة.",
+    glassHint: "تُظهر الجداول والبطاقات الخلفية من ورائها.",
     glassSystem: "جهازك يطلب أسطحًا مصمتة، لذلك يبقى الزجاج متوقفًا هنا.",
     glassBlack: "المظهر الأسود بلا زجاج ولا توهّج. اختر الفاتح أو الداكن لتشغيل الزجاج.",
     glow: "ألوان التوهّج",
-    glowHint: "الضوء الملوّن خلف الزجاج، على كل جانب من الشاشة.",
+    glowHint: "الضوء الملوّن خلف الزجاج.",
     deviceNote: "هذه الخيارات محفوظة على هذا الجهاز.",
     savedToAccount: "محفوظ على حسابك",
   },
@@ -64,7 +61,7 @@ const STRINGS = {
  */
 export function AppearanceSection() {
   const t = useT(STRINGS);
-  const { locale, setLocale } = useLocale();
+  const { language, setLanguage } = useLocale();
   const { look, tone, glass } = useAppearance();
   const saved = useAppearanceSaved();
 
@@ -84,17 +81,14 @@ export function AppearanceSection() {
       <SettingsRow
         label={t.language}
         searchAnchor="language"
-        hint={t.languageHint}
         control={
-          <Segmented
-            label={t.language}
-            value={locale}
-            onChange={setLocale}
-            options={[
-              { value: "ar", label: t.arabic },
-              { value: "en", label: t.english },
-            ]}
-          />
+          <Select aria-label={t.language} value={language} onChange={(e) => setLanguage(e.target.value as Language)} className="w-auto min-w-44">
+            {LANGUAGES.map((option) => (
+              <option key={option.code} value={option.code} lang={option.code}>
+                {option.name}
+              </option>
+            ))}
+          </Select>
         }
       />
       {/* Three segments do not fit beside the label on a phone: the control takes its own line. */}
@@ -126,13 +120,14 @@ export function AppearanceSection() {
       <SettingsSwitch
         label={t.glass}
         searchAnchor="glass"
-        hint={glass === "system" ? t.glassSystem : glass === "black" ? t.glassBlack : t.glassHint}
+        note={glass === "system" ? t.glassSystem : glass === "black" ? t.glassBlack : t.glassHint}
         checked={glass === "on"}
         disabled={glass === "system" || glass === "black"}
         onChange={setGlass}
       />
-      {/* The glows are part of the glass backdrop: without glass there is nothing to colour. */}
-      {glass === "on" && <SettingsRow label={t.glow} hint={t.glowHint} stacked control={<GlowColours />} />}
+      {/* The glows are part of the glass backdrop: without glass there is nothing to colour,
+          and the plain look keeps the page white (theme/plain.css). */}
+      {glass === "on" && !PLAIN_LOOK_ENABLED && <SettingsRow label={t.glow} hint={t.glowHint} stacked control={<GlowColours />} />}
     </SettingsGroup>
   );
 }

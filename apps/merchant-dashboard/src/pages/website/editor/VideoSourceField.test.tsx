@@ -1,12 +1,20 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { LocaleProvider } from "@/i18n/LocaleContext";
 import { VideoSourceField } from "./VideoSourceField";
 
 vi.mock("@/components/MediaPicker", () => ({ MediaPicker: () => null }));
+vi.mock("@/lib/useWorkspaceId", () => ({ useWorkspaceId: () => "ws1" }));
+const request = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/apiClient", () => ({ apiClient: { request } }));
 
 function setup(value = "") {
   const onChange = vi.fn();
-  render(<VideoSourceField label="Video link or embed code" value={value} autoplay={false} onChange={onChange} />);
+  render(
+    <LocaleProvider>
+      <VideoSourceField label="Video link or embed code" value={value} autoplay={false} onChange={onChange} />
+    </LocaleProvider>
+  );
   return { onChange, box: screen.getByRole("textbox", { name: "Video link or embed code" }) };
 }
 
@@ -29,12 +37,31 @@ describe("the Video section's source field", () => {
     ["https://evil.example/player", /isn't supported/],
     ["<script>alert(1)</script>", /can't be used/],
     ["javascript:alert(1)", /can't be used/],
-    ["https://vm.tiktok.com/ZMabc123/", /short link/],
   ])("says what is wrong with %s and stores nothing", (text, message) => {
     const { onChange, box } = setup();
     fireEvent.change(box, { target: { value: text } });
     expect(screen.getByRole("alert").textContent).toMatch(message);
     expect(box.getAttribute("aria-invalid")).toBe("true");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("follows a share link to the video, and stores that", async () => {
+    request.mockResolvedValueOnce({ video: { provider: "facebook", url: "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1234567890123%2F&show_text=false" } });
+    const { onChange, box } = setup();
+    fireEvent.change(box, { target: { value: "https://www.facebook.com/share/r/1AbCdEf/" } });
+    expect(screen.getByText("Opening the link…")).toBeTruthy();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(await screen.findByText("Facebook video is ready.")).toBeTruthy();
+    expect(request).toHaveBeenLastCalledWith("/workspaces/ws1/video-link?url=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fr%2F1AbCdEf%2F");
+    expect(onChange).toHaveBeenCalledWith("url", expect.stringContaining("reel%2F1234567890123"));
+    expect(screen.getByText(/It must be public/)).toBeTruthy();
+  });
+
+  it("says when a share link leads nowhere, and stores nothing", async () => {
+    request.mockRejectedValueOnce(new Error("422"));
+    const { onChange, box } = setup();
+    fireEvent.change(box, { target: { value: "https://vm.tiktok.com/ZMabc123/" } });
+    expect((await screen.findByRole("alert")).textContent).toMatch(/private or deleted/);
     expect(onChange).not.toHaveBeenCalled();
   });
 

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Download } from "lucide-react";
+import { IconDownload } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import {
   ApiError,
@@ -49,9 +49,14 @@ const STRINGS = {
     severity_high: "Important",
     severity_medium: "Worth doing",
     severity_low: "Nice to have",
-    noRecommendations: "Nothing to fix — the basics are there.",
+    noRecommendations: "Nothing to fix.",
     product: "Product",
     chooseProduct: "Choose a product…",
+    needsPage: "Choose a page first.",
+    needsStep: "Choose a funnel and one of its steps first.",
+    needsProduct: "Choose a product first.",
+    needsProducts: "You have no products yet. Add one, then come back.",
+    needsStore: "Write what you sell and the store's name first.",
     platform: "Platform",
     angle: "Angle (optional)",
     angleHint: "e.g. a gift for mothers, back to school.",
@@ -60,7 +65,7 @@ const STRINGS = {
     banners: "Banners",
     noBanners: "Add pictures to the product to get banners on them.",
     download: "Download PNG",
-    downloadFailed: "This picture can't be saved from here — take a screenshot of the banner instead.",
+    downloadFailed: "This picture can't be saved from here. Take a screenshot of the banner instead.",
     niche: "What the store sells",
     storeName: "Store name",
     color: "Brand colour",
@@ -83,37 +88,42 @@ const STRINGS = {
     copy: "Copy",
   },
   ar: {
-    reviewSource: "عايز تقيّم إيه",
+    reviewSource: "ما الذي تريد تقييمه",
     reviewPage: "صفحة في المتجر",
-    reviewStep: "خطوة في فانل",
+    reviewStep: "خطوة في مسار بيع",
     page: "الصفحة",
     choosePage: "اختر صفحة…",
-    funnel: "الفانل",
-    chooseFunnel: "اختر فانل…",
+    funnel: "مسار البيع",
+    chooseFunnel: "اختر مسار بيع…",
     step: "الخطوة",
     chooseStep: "اختر خطوة…",
     score: "التقييم",
-    reviewNote: "محسوب من الصفحة وآخر 30 يوم. عدّل الصفحة في المحرر وقيّمها تاني.",
+    reviewNote: "محسوب من الصفحة وآخر 30 يومًا. عدّل الصفحة في المحرر ثم قيّمها مرة أخرى.",
     severity_high: "مهم",
     severity_medium: "يستاهل",
     severity_low: "إضافة حلوة",
-    noRecommendations: "مفيش حاجة تتصلح — الأساسيات موجودة.",
+    noRecommendations: "لا شيء يحتاج إلى إصلاح.",
     product: "المنتج",
     chooseProduct: "اختر منتج…",
+    needsPage: "اختر صفحة أولًا.",
+    needsStep: "اختر مسار بيع وخطوة منه أولًا.",
+    needsProduct: "اختر منتجًا أولًا.",
+    needsProducts: "لا توجد لديك منتجات بعد. أضف منتجًا ثم عد إلى هنا.",
+    needsStore: "اكتب ما تبيعه واسم المتجر أولًا.",
     platform: "المنصة",
     angle: "الزاوية (اختياري)",
     angleHint: "مثلًا: هدية لعيد الأم، العودة للمدارس.",
     headlines: "العناوين",
     texts: "نصوص الإعلان",
     banners: "البانرات",
-    noBanners: "ضيف صور للمنتج عشان تطلع بانرات عليها.",
+    noBanners: "أضف صورًا للمنتج لتحصل على بانرات عليها.",
     download: "تحميل PNG",
-    downloadFailed: "الصورة دي مينفعش تتحفظ من هنا — خد سكرين شوت للبانر.",
-    niche: "المتجر بيبيع إيه",
+    downloadFailed: "لا يمكن حفظ هذه الصورة من هنا. التقط صورة للشاشة بدلًا من ذلك.",
+    niche: "ماذا يبيع المتجر",
     storeName: "اسم المتجر",
     color: "لون البراند",
     theme: "الثيم المقترح",
-    themeHint: "شغّله من الموقع ← معرض الثيمات لو عجبك.",
+    themeHint: "شغّله من الموقع ← معرض الثيمات إذا أعجبك.",
     home: "الصفحة الرئيسية",
     collections: "الأقسام",
     policies: "السياسات",
@@ -122,8 +132,8 @@ const STRINGS = {
     policy_privacy: "الخصوصية",
     sections: "{count} أقسام",
     createDrafts: "اعمل المسودات",
-    draftsHint: "بيضيف الصفحة الرئيسية كصفحة مش منشورة والأقسام مخفية. متجرك اللايف مش بيتغير.",
-    draftsCreated: "المسودات اتعملت.",
+    draftsHint: "يضيف الصفحة الرئيسية غير منشورة والمجموعات مخفية. لا يتغير متجرك المنشور.",
+    draftsCreated: "أُنشئت المسودات.",
     openPage: "افتح الصفحة في المحرر",
     openCollections: "افتح الأقسام",
     goPolicies: "افتح سياسات المتجر",
@@ -223,7 +233,7 @@ export function PageReviewTool({ onDone }: { onDone: () => void }) {
             </>
           )}
           <DialectField value={dialect} onChange={setDialect} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={!ready} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={!ready && (source === "page" ? t.needsPage : t.needsStep)} />
         </form>
       }
       result={
@@ -373,7 +383,7 @@ export function AdCreativesTool({ onDone }: { onDone: () => void }) {
           </Field>
           <TextField label={t.angle} hint={t.angleHint} value={angle} onChange={(e) => setAngle(e.target.value)} maxLength={300} />
           <DialectField value={dialect} onChange={setDialect} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={!productId} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={!productId && (products.data?.length === 0 ? t.needsProducts : t.needsProduct)} />
         </form>
       }
       result={
@@ -430,7 +440,7 @@ export function AdCreativesTool({ onDone }: { onDone: () => void }) {
                         variant="outline"
                         onClick={() => void downloadBanner(banner, rtl).catch(() => toast.error(t.downloadFailed))}
                       >
-                        <Download className="size-4" aria-hidden /> {t.download}
+                        <IconDownload className="size-4" aria-hidden /> {t.download}
                       </Button>
                     </figure>
                   ))}
@@ -499,7 +509,7 @@ export function StoreBuilderTool({ onDone }: { onDone: () => void }) {
             )}
           </Field>
           <DialectField value={dialect} onChange={setDialect} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={niche.trim().length < 2 || !storeName.trim()} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={(niche.trim().length < 2 || !storeName.trim()) && t.needsStore} />
         </form>
       }
       result={
@@ -547,7 +557,7 @@ export function StoreBuilderTool({ onDone }: { onDone: () => void }) {
             </section>
             {applied ? (
               <div className="flex flex-wrap gap-3 text-sm">
-                <Link to={`/website/${applied.websiteId}/edit`} className="font-medium text-primary hover:underline">
+                <Link to={`/website/${applied.websiteId}/edit?page=${applied.pageId}`} className="font-medium text-primary hover:underline">
                   {t.openPage} →
                 </Link>
                 <Link to="/catalog/collections" className="font-medium text-primary hover:underline">

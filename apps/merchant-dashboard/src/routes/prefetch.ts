@@ -15,6 +15,8 @@
 import { apiClient } from "@/lib/apiClient";
 import {
   AI_ENABLED,
+  ANALYTICS_BOARD_ENABLED,
+  APPS_ENABLED,
   BLOG_ENABLED,
   CUSTOMER_REFERRALS_ENABLED,
   EMAIL_CAMPAIGNS_ENABLED,
@@ -22,9 +24,12 @@ import {
   LOYALTY_ENABLED,
   ORDER_PRODUCT_REPORTS_ENABLED,
   PRODUCT_COMBOS_ENABLED,
+  PAYMENT_DISPUTES_ENABLED,
   PRODUCT_QUESTIONS_ENABLED,
   PRODUCT_SPECS_ENABLED,
   SIZE_CHARTS_ENABLED,
+  POS_ENABLED,
+  STOCK_LOCATIONS_ENABLED,
   STORE_CREDIT_ENABLED,
   STORE_REPORTS_ENABLED,
   VIP_TIERS_ENABLED,
@@ -42,7 +47,6 @@ registerPrefetch("/forgot-password", () => import("@/pages/ForgotPasswordPage"))
 registerPrefetch("/reset-password", () => import("@/pages/ResetPasswordPage"));
 registerPrefetch("/verify-email", () => import("@/pages/VerifyEmailPage"));
 registerPrefetch("/invites", () => import("@/pages/InviteAcceptPage"));
-registerPrefetch("/choose-username", () => import("@/pages/ChooseUsernamePage"));
 registerPrefetch("/choose-plan", () => import("@/pages/ChoosePlanPage"));
 registerPrefetch("/workspaces", () => import("@/pages/WorkspacePickerPage"));
 
@@ -52,6 +56,7 @@ registerPrefetch("/orders/new", () => import("@/pages/orders/ManualOrderPage"));
 registerPrefetch("/orders/board", () => import("@/pages/orders/OrderBoardPage"));
 registerPrefetch("/confirmation-queue", () => import("@/pages/confirmation/ConfirmationQueuePage"));
 registerPrefetch("/fraud", () => import("@/pages/fraud/FraudPage"));
+if (APPS_ENABLED) registerPrefetch("/apps", () => import("@/pages/apps/AppsPage"));
 registerPrefetch("/returns", () => import("@/pages/returns/ReturnsPage"));
 registerPrefetch("/abandoned-carts", () => import("@/pages/abandoned/LostOrdersPage"));
 registerPrefetch("/catalog", () => import("@/pages/catalog/CatalogProductsPage"));
@@ -65,7 +70,7 @@ registerPrefetch("/services", () => import("@/pages/services/ServicesPage"));
 registerPrefetch("/shoppable-images", () => import("@/pages/shoppable/ShoppableImagesPage"));
 registerPrefetch("/courses", () => import("@/pages/courses/CoursesPage"));
 registerPrefetch("/discounts", () => import("@/pages/discounts/DiscountsPage"));
-registerPrefetch("/offers", () => import("@/pages/offers/OffersPage"));
+if (!APPS_ENABLED) registerPrefetch("/offers", () => import("@/pages/offers/OffersPage"));
 registerPrefetch("/offers/bundles", () => import("@/pages/offers/BundlesPage"));
 registerPrefetch("/offers/order-bumps", () => import("@/pages/offers/OrderBumpsPage"));
 registerPrefetch("/offers/upsells", () => import("@/pages/offers/OrderBumpsPage"));
@@ -79,6 +84,7 @@ registerPrefetch("/offers/feed", () => import("@/pages/offers/ProductFeedPage"))
 registerPrefetch("/shipping", () => import("@/pages/shipping/ShippingTaxPage"));
 registerPrefetch("/payments", () => import("@/pages/payments/PaymentsPage"));
 registerPrefetch("/website", () => import("@/pages/website/WebsitePage"));
+registerPrefetch("/website/pages", () => import("@/pages/website/StorePagesPage"));
 registerPrefetch("/subscription", () => import("@/pages/subscription/SubscriptionPage"));
 registerPrefetch("/settings", () => import("@/pages/settings/SettingsPage"));
 registerPrefetch("/support", () => import("@/pages/support/SupportPage"));
@@ -112,11 +118,18 @@ if (PRODUCT_COMBOS_ENABLED) registerPrefetch("/offers/combos", () => import("@/p
 if (PRODUCT_QUESTIONS_ENABLED) registerPrefetch("/questions", () => import("@/pages/questions/QuestionsPage"));
 if (PRODUCT_SPECS_ENABLED) registerPrefetch("/catalog/specifications", () => import("@/pages/productSpecs/SpecKeysPage"));
 if (SIZE_CHARTS_ENABLED) registerPrefetch("/size-charts", () => import("@/pages/sizeCharts/SizeChartsPage"));
+if (PAYMENT_DISPUTES_ENABLED) registerPrefetch("/disputes", () => import("@/pages/disputes/DisputesPage"));
+if (STOCK_LOCATIONS_ENABLED) registerPrefetch("/stock-locations", () => import("@/pages/stockLocations/StockLocationsPage"));
+if (STOCK_LOCATIONS_ENABLED) registerPrefetch("/stock-transfers", () => import("@/pages/stockLocations/StockTransfersPage"));
+if (POS_ENABLED) registerPrefetch("/pos", () => import("@/pages/pos/PosPage"));
 if (STORE_CREDIT_ENABLED) registerPrefetch("/store-credit", () => import("@/pages/storeCredit/StoreCreditPage"));
 if (STORE_REPORTS_ENABLED) registerPrefetch("/analytics/reports", () => import("@/pages/analytics/storeReports/StoreReportPage"));
 if (VIP_TIERS_ENABLED) registerPrefetch("/loyalty/vip", () => import("@/pages/vipTiers/VipTiersPage"));
 if (ORDER_PRODUCT_REPORTS_ENABLED) registerPrefetch("/analytics/orders", () => import("@/pages/analytics/orderProductReports/OrdersReportPage"));
 if (ORDER_PRODUCT_REPORTS_ENABLED) registerPrefetch("/analytics/products", () => import("@/pages/analytics/orderProductReports/ProductsReportPage"));
+// Without these a list or an exploration matched /analytics and fetched the reports page instead.
+if (ANALYTICS_BOARD_ENABLED) registerPrefetch("/analytics/list", () => import("@/pages/analytics/board/ListReportPage"));
+if (ANALYTICS_BOARD_ENABLED) registerPrefetch("/analytics/explore", () => import("@/pages/analytics/board/ExplorePage"));
 if (EMAIL_CAMPAIGNS_ENABLED) registerPrefetch("/marketing/email-campaigns", () => import("@/pages/marketing/emailCampaigns/EmailCampaignsPage"));
 
 /**
@@ -153,7 +166,8 @@ export const WARM_UP: Array<() => Promise<unknown>> = [
   () => import("@/pages/shoppable/ShoppableImagesPage"),
   () => import("@/pages/courses/CoursesPage"),
   () => import("@/pages/discounts/DiscountsPage"),
-  () => import("@/pages/offers/OffersPage"),
+  // The library is where the offers are while it is on: /offers only sends there.
+  () => (APPS_ENABLED ? import("@/pages/apps/AppsPage") : import("@/pages/offers/OffersPage")),
   () => import("@/pages/offers/BundlesPage"),
   () => import("@/pages/offers/OrderBumpsPage"),
   () => import("@/pages/offers/CrossSellPage"),
@@ -164,6 +178,7 @@ export const WARM_UP: Array<() => Promise<unknown>> = [
   () => import("@/pages/shipping/ShippingTaxPage"),
   () => import("@/pages/payments/PaymentsPage"),
   () => import("@/pages/website/WebsitePage"),
+  () => import("@/pages/website/StorePagesPage"),
   () => import("@/pages/support/SupportPage"),
   () => import("@/pages/help/SuggestionsPage"),
   () => import("@/pages/WorkspacePickerPage"),

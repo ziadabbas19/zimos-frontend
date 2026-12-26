@@ -14,7 +14,7 @@ function renderBlock(bottom: unknown = null) {
   const onChange = vi.fn();
   renderWithProviders(
     <EditorLocaleContext.Provider value="en">
-      <FooterLayoutBlock columns={null} bottom={bottom} groups={[]} showBrand onChange={onChange} />
+      <FooterLayoutBlock columns={null} features={undefined} raised={false} fold={false} bottom={bottom} groups={[]} showBrand onChange={onChange} />
     </EditorLocaleContext.Provider>,
     { workspace: { currentWorkspace: { ...testWorkspace, themeSettings: { xsLook: "05" } } } }
   );

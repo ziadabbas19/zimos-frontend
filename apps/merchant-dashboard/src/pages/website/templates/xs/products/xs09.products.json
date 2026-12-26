@@ -108,21 +108,6 @@
       "collections": [
         "pillows"
       ]
-    },
-    {
-      "name": "Lime Mesh Trucker Cap",
-      "nameAr": "كاب تراكر شبك أخضر ليموني",
-      "description": "A white-front trucker cap with lime green mesh back and an adjustable snap.",
-      "descriptionAr": "كاب تراكر بواجهة بيضاء وظهر شبك أخضر ليموني وقفل قابل للتعديل.",
-      "price": 320,
-      "image": "/xs/09/products/p07.png",
-      "images": [
-        "/xs/09/products/p07.png",
-        "/xs/09/products/p07b.png"
-      ],
-      "collections": [
-        "pillows"
-      ]
     }
   ],
   "wording": {

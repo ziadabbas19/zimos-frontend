@@ -2,7 +2,7 @@
 
 import type { StorefrontMeta, StorefrontRatingSummary } from "@store-builder/api-client";
 import { StoreLink } from "@/components/StoreRoute";
-import { pickText, type Locale } from "@/lib/i18n";
+import { useCopy } from "@/lib/StoreContext";
 import { REVIEW_TEXT, STORE_REVIEWS_PATH } from "./reviewText";
 
 /** The store's own stars (GET /store/:ws `reviews.storeRating`), or null while no counted review exists. */
@@ -20,18 +20,16 @@ export function storeRatingOf(store: Pick<StorefrontMeta, "reviews"> | null | un
  */
 export function StoreRatingBadge({
   store,
-  locale,
   className = "",
   starClass = "",
 }: {
   store: Pick<StorefrontMeta, "reviews">;
-  locale: Locale;
   className?: string;
   starClass?: string;
 }) {
+  const text = useCopy(REVIEW_TEXT);
   const rating = storeRatingOf(store);
   if (!rating) return null;
-  const text = pickText(REVIEW_TEXT, locale);
   const average = rating.average.toFixed(1);
   const full = Math.max(0, Math.min(5, Math.round(rating.average)));
   return (

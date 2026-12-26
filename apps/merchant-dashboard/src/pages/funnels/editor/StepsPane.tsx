@@ -25,7 +25,7 @@ import {
 } from "@/components/icons";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, cn } from "@store-builder/ui";
 import type { FunnelProblem } from "@store-builder/api-client";
-import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn } from "@/i18n/LocaleContext";
 import type { UiFunnel, UiStep, UiStepType } from "../funnelAdapter";
 import { STEP_TYPE_LABELS } from "../FunnelEditorPage.strings";
 import { GenericPagesPanel } from "../GenericPagesPanel";
@@ -305,7 +305,7 @@ export function SortableStepRow({ step, selected, problemCount, onSelect, onDele
           <span className="block truncate text-sm leading-5 font-medium" dir="auto">
             {step.name}
           </span>
-          <span className="zimos-funnel-row-quiet block truncate text-xs leading-4 text-ink-soft">{STEP_TYPE_LABELS[locale][step.type]}</span>
+          <span className="zimos-funnel-row-quiet block truncate text-xs leading-4 text-ink-soft">{textIn(STEP_TYPE_LABELS, locale)[step.type]}</span>
         </span>
         {problemCount > 0 && (
           <span

@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, ExternalLink } from "lucide-react";
-import { Alert, Button, Input, Label, Textarea } from "@store-builder/ui";
+import { IconButton } from "@/components/IconButton";
+import { IconArrowDown, IconArrowUp, IconDelete, IconEdit, IconExternal, IconPlus, IconWallet } from "@/components/icons";
+import { Alert, Button, Input, Label, Textarea, cn } from "@store-builder/ui";
 import {
   ApiError,
   createManualPaymentMethod,
@@ -16,14 +17,13 @@ import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
+import { EmptyState } from "@/components/EmptyState";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
 
 const STRINGS = {
   en: {
-    title: "InstaPay and wallets",
-    hint: "Shoppers pay you directly by InstaPay or a mobile wallet, then send the number they paid from and a screenshot. You approve the payment on the order before it can be confirmed for shipping.",
     empty: "No manual payment methods yet.",
     add: "Add a method",
     edit: "Edit",
@@ -56,8 +56,6 @@ const STRINGS = {
     linkHttps: "The link must start with https://",
   },
   ar: {
-    title: "إنستاباي والمحافظ الإلكترونية",
-    hint: "يدفع العميل لك مباشرة عبر إنستاباي أو محفظة إلكترونية، ثم يرسل الرقم الذي دفع منه وصورة للتحويل. توافق على الدفع من صفحة الطلب قبل أن يمكن تأكيده للشحن.",
     empty: "لا توجد طرق دفع يدوية بعد.",
     add: "إضافة طريقة",
     edit: "تعديل",
@@ -102,7 +100,17 @@ interface Draft {
 const EMPTY: Draft = { kind: "instapay", label: "", accountNumber: "", paymentLink: "", instructions: "" };
 
 /** The store's own InstaPay / wallet methods, on the Payments page (workspace.manage). */
-export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
+export function ManualMethodsSection({
+  workspaceId,
+  only,
+  onChanged,
+}: {
+  workspaceId: string;
+  /** One kind alone, on its page in the app library (pages/apps): with none of it yet, its form is open. */
+  only?: ManualMethodKind;
+  /** A method was added, changed or removed. */
+  onChanged?: () => void;
+}) {
   const t = useT(STRINGS);
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -110,14 +118,21 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
   const [editing, setEditing] = useState<StoreManualPaymentMethod | "new" | null>(null);
   const [deleting, setDeleting] = useState<StoreManualPaymentMethod | null>(null);
   const [busy, setBusy] = useState(false);
-  const list = methods.data ?? [];
+  const all = methods.data ?? [];
+  const list = only ? all.filter((m) => m.kind === only) : all;
+  const blank: Draft = only ? { ...EMPTY, kind: only, label: only === "wallet" ? t.kindWallet : t.kindInstapay } : EMPTY;
+
+  async function reread() {
+    onChanged?.();
+    await methods.refresh({ silent: true });
+  }
 
   async function run(action: () => Promise<unknown>, message?: string) {
     setBusy(true);
     try {
       await action();
       if (message) toast.success(message);
-      await methods.refresh({ silent: true });
+      await reread();
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -126,25 +141,35 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
   }
 
   function move(index: number, by: -1 | 1) {
-    const ids = list.map((m) => m.id);
-    const [id] = ids.splice(index, 1);
-    ids.splice(index + by, 0, id);
+    // Trades places in the whole list, which the server asks for: the other kind stays where it is.
+    const ids = all.map((m) => m.id);
+    const from = ids.indexOf(list[index].id);
+    const to = ids.indexOf(list[index + by].id);
+    [ids[from], ids[to]] = [ids[to], ids[from]];
     void run(() => reorderManualPaymentMethods(apiClient, workspaceId, ids));
   }
 
   return (
     <section className="space-y-4">
-      <div>
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{t.hint}</p>
-      </div>
       <DataState loading={methods.loading} error={methods.error} onRetry={() => methods.refresh()}>
-        {list.length === 0 && editing === null && <p className="text-sm text-ink-soft">{t.empty}</p>}
+        {list.length === 0 && editing === null && !only && (
+          <EmptyState
+            icon={<IconWallet aria-hidden />}
+            title={t.empty}
+            action={
+              <Button type="button" onClick={() => setEditing("new")} disabled={busy}>
+                <IconPlus className="size-4" aria-hidden />
+                {t.add}
+              </Button>
+            }
+          />
+        )}
         <ul className="space-y-3">
           {list.map((m, index) =>
             editing !== "new" && editing?.id === m.id ? (
               <li key={m.id}>
                 <MethodForm
+                  kinds={!only}
                   initial={{
                     kind: m.kind,
                     label: m.label,
@@ -157,7 +182,7 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
                     await updateManualPaymentMethod(apiClient, workspaceId, m.id, toBody(draft));
                     setEditing(null);
                     toast.success(t.saved);
-                    await methods.refresh({ silent: true });
+                    await reread();
                   }}
                 />
               </li>
@@ -182,25 +207,29 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
                         dir="ltr"
                       >
                         {m.paymentLink}
-                        <ExternalLink className="size-3" aria-hidden />
+                        <IconExternal className="size-3" aria-hidden />
                       </a>
                     )}
                     {m.instructions && <p className="whitespace-pre-line text-xs text-ink-soft">{m.instructions}</p>}
                   </div>
                   <div className="flex flex-wrap items-center gap-1">
-                    <Button type="button" size="sm" variant="ghost" aria-label={t.moveUp} disabled={busy || index === 0} onClick={() => move(index, -1)}>
-                      <ArrowUp className="size-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      aria-label={t.moveDown}
-                      disabled={busy || index === list.length - 1}
-                      onClick={() => move(index, 1)}
-                    >
-                      <ArrowDown className="size-4" />
-                    </Button>
+                    {(!only || list.length > 1) && (
+                      <>
+                        <Button type="button" size="sm" variant="ghost" aria-label={t.moveUp} disabled={busy || index === 0} onClick={() => move(index, -1)}>
+                          <IconArrowUp className="size-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t.moveDown}
+                          disabled={busy || index === list.length - 1}
+                          onClick={() => move(index, 1)}
+                        >
+                          <IconArrowDown className="size-4" />
+                        </Button>
+                      </>
+                    )}
                     <Button
                       type="button"
                       size="sm"
@@ -210,33 +239,33 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
                     >
                       {m.active ? t.disable : t.enable}
                     </Button>
-                    <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setEditing(m)}>
-                      {t.edit}
-                    </Button>
-                    <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setDeleting(m)}>
-                      {t.remove}
-                    </Button>
+                    <IconButton icon={IconEdit} label={t.edit} variant="outline" disabled={busy} onClick={() => setEditing(m)} />
+                    <IconButton icon={IconDelete} label={t.remove} disabled={busy} onClick={() => setDeleting(m)} />
                   </div>
                 </div>
               </li>
             )
           )}
         </ul>
-        {editing === "new" ? (
+        {editing === "new" || (only && list.length === 0) ? (
           <MethodForm
-            initial={EMPTY}
-            onCancel={() => setEditing(null)}
+            kinds={!only}
+            initial={blank}
+            onCancel={list.length === 0 && only ? undefined : () => setEditing(null)}
             onSave={async (draft) => {
               await createManualPaymentMethod(apiClient, workspaceId, toBody(draft));
               setEditing(null);
               toast.success(t.saved);
-              await methods.refresh({ silent: true });
+              await reread();
             }}
           />
         ) : (
-          <Button type="button" variant="outline" onClick={() => setEditing("new")} disabled={busy}>
-            {t.add}
-          </Button>
+          list.length > 0 && (
+            <Button type="button" variant="outline" onClick={() => setEditing("new")} disabled={busy}>
+              <IconPlus className="size-4" aria-hidden />
+              {t.add}
+            </Button>
+          )
         )}
       </DataState>
       <ConfirmDialog
@@ -252,7 +281,7 @@ export function ManualMethodsSection({ workspaceId }: { workspaceId: string }) {
           await deleteManualPaymentMethod(apiClient, workspaceId, deleting.id);
           setDeleting(null);
           toast.success(t.deleted);
-          await methods.refresh({ silent: true });
+          await reread();
         }}
       />
     </section>
@@ -271,13 +300,17 @@ function toBody(draft: Draft) {
 }
 
 function MethodForm({
+  kinds,
   initial,
   onSave,
   onCancel,
 }: {
+  /** Whether the kind is chosen here. */
+  kinds: boolean;
   initial: Draft;
   onSave: (draft: Draft) => Promise<void>;
-  onCancel: () => void;
+  /** None where there is nothing to go back to. */
+  onCancel?: () => void;
 }) {
   const t = useT(STRINGS);
   const errorMessage = useErrorMessage();
@@ -305,18 +338,20 @@ function MethodForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-[0.5rem] border border-line bg-paper-raised px-4 py-4">
-      <fieldset className="space-y-1.5">
-        <legend className="text-sm font-medium text-ink">{t.kind}</legend>
-        <div className="flex flex-wrap gap-4">
-          {(["instapay", "wallet"] as const).map((kind) => (
-            <label key={kind} className="flex items-center gap-2 text-sm text-ink">
-              <input type="radio" name={`${id}-kind`} value={kind} checked={draft.kind === kind} onChange={() => set({ kind })} />
-              {kind === "wallet" ? t.kindWallet : t.kindInstapay}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+    <form onSubmit={submit} className={cn("space-y-4", onCancel && "rounded-[0.5rem] border border-line bg-paper-raised px-4 py-4")}>
+      {kinds && (
+        <fieldset className="space-y-1.5">
+          <legend className="text-sm font-medium text-ink">{t.kind}</legend>
+          <div className="flex flex-wrap gap-4">
+            {(["instapay", "wallet"] as const).map((kind) => (
+              <label key={kind} className="flex items-center gap-2 text-sm text-ink">
+                <input type="radio" name={`${id}-kind`} value={kind} checked={draft.kind === kind} onChange={() => set({ kind })} />
+                {kind === "wallet" ? t.kindWallet : t.kindInstapay}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-label`}>{t.label}</Label>
         <Input id={`${id}-label`} value={draft.label} maxLength={80} onChange={(e) => set({ label: e.target.value })} required />
@@ -365,9 +400,11 @@ function MethodForm({
         <Button type="submit" disabled={saving}>
           {saving ? t.saving : t.save}
         </Button>
-        <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>
-          {t.cancel}
-        </Button>
+        {onCancel && (
+          <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>
+            {t.cancel}
+          </Button>
+        )}
       </div>
     </form>
   );

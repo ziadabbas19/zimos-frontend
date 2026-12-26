@@ -6,8 +6,6 @@ import { findNavItem, isNavItemVisible } from "@/lib/navigation";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 
-/** Fired on `window` to open the list of shortcuts (the account menu does). */
-export const SHORTCUTS_HELP_EVENT = "zimos:shortcuts-help";
 /** Fired on `window` to switch full screen on or off (the layout listens). */
 export const FOCUS_TOGGLE_EVENT = "zimos:focus-toggle";
 
@@ -16,7 +14,7 @@ const STRINGS = {
     title: "Keyboard shortcuts",
     description: "They work anywhere in the dashboard, except while you are typing in a field.",
     do: "Do",
-    go: "Go to — press G, then the letter",
+    go: "Go to: press G, then the letter",
     search: "Search and jump to any page or setting",
     help: "Show this list",
     focus: "Full screen: hide or show the side menu",
@@ -34,9 +32,9 @@ const STRINGS = {
   },
   ar: {
     title: "اختصارات الكيبورد",
-    description: "تعمل في أي مكان في الداشبورد، إلا وأنت تكتب داخل حقل.",
+    description: "تعمل في أي مكان في لوحة التحكم، إلا وأنت تكتب داخل حقل.",
     do: "تنفيذ",
-    go: "انتقال — اضغط G ثم الحرف",
+    go: "انتقال: اضغط G ثم الحرف",
     search: "بحث وانتقال لأي صفحة أو إعداد",
     help: "عرض هذه القائمة",
     focus: "ملء الشاشة: إخفاء أو إظهار القائمة الجانبية",
@@ -150,13 +148,10 @@ export function KeyboardShortcuts() {
       }
     };
 
-    const onHelp = () => setOpen(true);
     window.addEventListener("keydown", onKey);
-    window.addEventListener(SHORTCUTS_HELP_EVENT, onHelp);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener(SHORTCUTS_HELP_EVENT, onHelp);
     };
   }, [navigate]);
 

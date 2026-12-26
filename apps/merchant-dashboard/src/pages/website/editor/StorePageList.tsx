@@ -1,6 +1,7 @@
+import { textIn, say } from "@/i18n/LocaleContext";
 import { cn } from "@store-builder/ui";
 import { IconPage } from "@/components/icons";
-import { useEditorLocale } from "./editorLocale";
+import { useEditorLocale, type EditorLocale } from "./editorUi";
 
 /**
  * The store's own pages, under the site's pages: the catalogue, a product,
@@ -20,20 +21,21 @@ export const STORE_PAGES: ReadonlyArray<{ path: StorePath; en: string; ar: strin
   { path: "/checkout", en: "Checkout", ar: "الدفع" },
 ];
 
-export function storePageName(path: StorePath, locale: string): string {
+/** `?store=` in the editor's address, from the store's list of pages; null for anything it does not know. */
+export function storePathOf(value: string | null): StorePath | null {
+  return STORE_PAGES.find((page) => page.path === value)?.path ?? null;
+}
+
+export function storePageName(path: StorePath, locale: EditorLocale): string {
   const page = STORE_PAGES.find((p) => p.path === path);
-  return page ? (locale === "ar" ? page.ar : page.en) : path;
+  return page ? textIn(page, locale) : path;
 }
 
 export function StorePageList({ current, onSelect }: { current: StorePath | null; onSelect: (path: StorePath) => void }) {
   const locale = useEditorLocale();
-  const ar = locale === "ar";
   return (
-    <section aria-label={ar ? "صفحات المتجر" : "Store pages"} className="mt-3 border-t border-line pt-3">
-      <h3 className="px-2 pb-1 text-sm font-semibold text-ink-soft">{ar ? "صفحات المتجر" : "Store pages"}</h3>
-      <p className="px-2 pb-2 text-sm text-ink-soft">
-        {ar ? "شوف صفحات المتجر نفسها بالشكل اللي لسه ما اتحفظش." : "See the store's own pages in the look you haven't saved yet."}
-      </p>
+    <section aria-label={say(locale, { en: "Store pages", ar: "صفحات المتجر" })} className="mt-3 border-t border-line pt-3">
+      <h3 className="px-2 pb-1 text-sm font-semibold text-ink-soft">{say(locale, { en: "Store pages", ar: "صفحات المتجر" })}</h3>
       <ul className="space-y-0.5">
         {STORE_PAGES.map((page) => {
           const active = current === page.path;
@@ -49,7 +51,7 @@ export function StorePageList({ current, onSelect }: { current: StorePath | null
                 )}
               >
                 <IconPage className="size-4 shrink-0 text-ink-soft" aria-hidden />
-                {ar ? page.ar : page.en}
+                {textIn(page, locale)}
               </button>
             </li>
           );

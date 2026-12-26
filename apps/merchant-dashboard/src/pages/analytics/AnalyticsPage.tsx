@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownRight, ArrowUpRight, BarChart3, Info, Users } from "lucide-react";
+import { IconArrowDownRight, IconArrowOut, IconBarChart3, IconCustomers, IconInfo } from "@/components/icons";
 import {
   Card,
   Table,
@@ -12,7 +12,10 @@ import {
   cn,
 } from "@store-builder/ui";
 import type { AnalyticsSummary } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { PageHeader } from "@/components/PageHeader";
+import { useRowName } from "./board/boardWords";
+import { useMediumName } from "./mediumName";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { ComparisonLineChart, HBarList, Sparkline } from "@/components/charts";
@@ -26,7 +29,7 @@ import {
   formatWindow,
   percentToRatio,
   useAnalyticsSummary,
-  type AnalyticsRange,
+  type AnalyticsPeriod,
 } from "@/lib/analytics";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 
@@ -56,7 +59,7 @@ const STRINGS = {
     confirmationRate: "Confirmation rate",
     confirmationHint: "Confirmed ÷ orders you got an answer on.",
     deliveryRate: "Delivery rate",
-    deliveryHint: "Delivered ÷ confirmed.",
+    deliveryHint: "Delivered ÷ (delivered + returned).",
     returnRate: "Return rate",
     returnHint: "Returned ÷ (delivered + returned).",
     newCustomers: "New customers",
@@ -93,7 +96,6 @@ const STRINGS = {
     colUnits: "Units",
     colSales: "Sales",
     noProducts: "Nothing sold yet in this period",
-    noProductsDesc: "Once orders come in, your best sellers are listed here.",
     unnamedProduct: "Unnamed product",
     statusTitle: "Orders by status",
     statusDesc: "This period's orders, by where they are now.",
@@ -106,7 +108,6 @@ const STRINGS = {
     statusDelivered: "Delivered",
     statusReturned: "Returned",
     noActivity: "No orders in this period",
-    noActivityDesc: "The charts fill in as soon as orders start coming in.",
     sessions: "Sessions",
     sessionsHint: "Visits to your store and funnels, counted by the store itself.",
     visitors: "Visitors",
@@ -140,7 +141,6 @@ const STRINGS = {
     colPage: "Page",
     colViews: "Views",
     noTraffic: "No visits recorded yet",
-    noTrafficDesc: "The store sends a visit the moment someone opens it — sessions, devices and sources appear here then.",
   },
   ar: {
     title: "التحليلات",
@@ -167,7 +167,7 @@ const STRINGS = {
     confirmationRate: "نسبة التأكيد",
     confirmationHint: "الطلبات المؤكَّدة ÷ الطلبات التي تلقيت ردًّا عليها.",
     deliveryRate: "نسبة التسليم",
-    deliveryHint: "المُسلَّمة ÷ المؤكَّدة.",
+    deliveryHint: "المُسلَّمة ÷ (المُسلَّمة + المرتجعة).",
     returnRate: "نسبة المرتجعات",
     returnHint: "المرتجعة ÷ (المُسلَّمة + المرتجعة).",
     newCustomers: "عملاء جدد",
@@ -204,7 +204,6 @@ const STRINGS = {
     colUnits: "الوحدات",
     colSales: "المبيعات",
     noProducts: "لم يُبَع شيء في هذه الفترة",
-    noProductsDesc: "عند وصول الطلبات، ستظهر هنا منتجاتك الأكثر مبيعًا.",
     unnamedProduct: "منتج بلا اسم",
     statusTitle: "الطلبات حسب الحالة",
     statusDesc: "طلبات هذه الفترة حسب حالتها الحالية.",
@@ -217,7 +216,6 @@ const STRINGS = {
     statusDelivered: "مُسلَّمة",
     statusReturned: "مرتجعة",
     noActivity: "لا توجد طلبات في هذه الفترة",
-    noActivityDesc: "ستمتلئ الرسوم البيانية بمجرد أن تبدأ الطلبات بالوصول.",
     sessions: "الجلسات",
     sessionsHint: "زيارات متجرك ومسارات البيع، يحسبها المتجر نفسه.",
     visitors: "الزوار",
@@ -251,7 +249,6 @@ const STRINGS = {
     colPage: "الصفحة",
     colViews: "المشاهدات",
     noTraffic: "لم تُسجَّل أي زيارات بعد",
-    noTrafficDesc: "يرسل المتجر الزيارة لحظة فتحه — وستظهر هنا الجلسات والأجهزة والمصادر حينها.",
   },
 } satisfies Messages;
 
@@ -270,8 +267,8 @@ function Delta({ basisPoints, vsLabel }: { basisPoints: number | null; vsLabel: 
           !up && !down && "text-ink-soft"
         )}
       >
-        {up && <ArrowUpRight className="size-3.5" aria-hidden />}
-        {down && <ArrowDownRight className="size-3.5" aria-hidden />}
+        {up && <IconArrowOut className="size-3.5" aria-hidden />}
+        {down && <IconArrowDownRight className="size-3.5" aria-hidden />}
         <bdi dir="ltr">{formatPercentValue(Math.abs(basisPoints) / 10000)}</bdi>
       </span>
     </span>
@@ -306,7 +303,7 @@ function MetricTile({
             native tooltip keeps the popup library out of the dashboard's
             shared bundle. */}
         <span title={hint} className="inline-flex cursor-help text-ink-soft/70 hover:text-ink">
-          <Info className="size-3.5" aria-hidden />
+          <IconInfo className="size-3.5" aria-hidden />
           <span className="sr-only">{hint}</span>
         </span>
       </div>
@@ -318,7 +315,7 @@ function MetricTile({
           </div>
         </div>
         {spark && spark.length > 1 && (
-          <div className="w-24 shrink-0" dir="ltr">
+          <div className="w-24 shrink-0 max-sm:hidden" dir="ltr">
             <Sparkline current={spark} previous={sparkPrevious} />
           </div>
         )}
@@ -348,8 +345,10 @@ function Panel({
 }) {
   return (
     <Card className={cn("min-w-0 gap-0 p-4", className)}>
-      <h2 className="text-sm font-semibold text-ink">{title}</h2>
-      {description && <p className="mb-3 text-xs text-ink-soft">{description}</p>}
+      <div className="mb-3 flex items-center gap-1.5">
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        {description && <HelpMark>{description}</HelpMark>}
+      </div>
       {children}
     </Card>
   );
@@ -377,8 +376,10 @@ function seriesOf(summary: AnalyticsSummary | null, pick: (d: AnalyticsSummary["
 
 export function AnalyticsPage() {
   const t = useT(STRINGS);
+  const mediumName = useMediumName();
+  const rowName = useRowName();
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const summary = useAnalyticsSummary(workspaceId, range);
 
   const current = summary.data?.current ?? null;
@@ -624,11 +625,11 @@ export function AnalyticsPage() {
                           <TableRow key={`${s.source}-${s.medium}-${i}`}>
                             <TableCell>
                               <span className="block text-ink" dir="ltr">
-                                {s.source === "direct" ? t.direct : s.source}
+                                {s.source === "direct" ? t.direct : rowName("source", { key: s.source })}
                               </span>
                               {s.medium && (
-                                <span className="block text-xs text-ink-soft" dir="ltr">
-                                  {s.medium}
+                                <span className="block text-xs text-ink-soft" dir="auto">
+                                  {mediumName(s.medium)}
                                 </span>
                               )}
                             </TableCell>
@@ -662,7 +663,7 @@ export function AnalyticsPage() {
                   </Panel>
                 </div>
               ) : (
-                <EmptyState icon={<Users />} title={t.noTraffic} description={t.noTrafficDesc} />
+                <EmptyState icon={<IconCustomers />} title={t.noTraffic} />
               ))}
 
             {hasOrders ? (
@@ -761,7 +762,7 @@ export function AnalyticsPage() {
 
                 <Panel title={t.productsTitle} description={t.productsDesc}>
                   {current.topProducts.length === 0 ? (
-                    <EmptyState icon={<BarChart3 />} title={t.noProducts} description={t.noProductsDesc} />
+                    <EmptyState icon={<IconBarChart3 />} title={t.noProducts} />
                   ) : (
                     <Table>
                       <TableHeader>
@@ -803,7 +804,7 @@ export function AnalyticsPage() {
                 </Panel>
               </div>
             ) : (
-              <EmptyState icon={<BarChart3 />} title={t.noActivity} description={t.noActivityDesc} />
+              <EmptyState icon={<IconBarChart3 />} title={t.noActivity} />
             )}
           </div>
         )}

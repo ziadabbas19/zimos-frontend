@@ -20,15 +20,14 @@ const PHONES = [HERO_PHONES[0], HERO_PHONES[HERO_PHONES.length - 1]] as const;
  * paragraph, the two ways in, three ticks — and under them, in the space
  * left (home.css `.zm-stage`, a size container), real stores on real
  * devices: a laptop turning from one store to the next (CSS only), a store
- * on a phone at each side, and three cards with what happens to an order,
- * floating at the laptop's edges. The devices are drawn to fit that space,
+ * on a phone at each side, and nothing over them: the stores are what is
+ * shown, so no card covers them. The devices are drawn to fit that space,
  * so nothing ever covers the words or the buttons. The first capture's alt
  * says what they are; the rest is decoration. The pointer gives the stage
  * some depth (home-effects.tsx). On a phone the hero is as tall as what it
  * holds, and the laptop keeps its two phones.
  */
 export function Hero({ copy, locale }: { copy: Dictionary["hero"]; locale: Locale }) {
-  const { chips } = copy;
   // The laptop's first store is the page's largest picture: fetched first, and not on a phone, where the laptop is small.
   preload(galleryShot(HERO_LOOKS[0], locale, "desk", "card"), { as: "image", fetchPriority: "high", media: "(min-width: 640px)" });
   const lines = [...copy.lines, copy.accent];
@@ -103,28 +102,6 @@ export function Hero({ copy, locale }: { copy: Dictionary["hero"]; locale: Local
         <span className="zm-ph zm-ph--r" aria-hidden>
           <img src={galleryShot(PHONES[1], locale, "phone", "card")} width={260} height={520} alt="" loading="lazy" decoding="async" />
         </span>
-
-        <div className="zm-fl zm-fl--a" aria-hidden>
-          <img src="/icons/3d/package.webp" width={40} height={40} alt="" loading="lazy" decoding="async" />
-          <span>
-            <b>{chips.order.title}</b>
-            <small>{chips.order.detail}</small>
-          </span>
-        </div>
-        <div className="zm-fl zm-fl--b" aria-hidden>
-          <img src="/icons/3d/check.webp" width={40} height={40} alt="" loading="lazy" decoding="async" />
-          <span>
-            <b>{chips.confirmed.title}</b>
-            <small>{chips.confirmed.detail}</small>
-          </span>
-        </div>
-        <div className="zm-fl zm-fl--c" aria-hidden>
-          <img src="/icons/3d/money.webp" width={40} height={40} alt="" loading="lazy" decoding="async" />
-          <span>
-            <b>{chips.delivered.title}</b>
-            <small>{chips.delivered.detail}</small>
-          </span>
-        </div>
       </div>
 
       <div className="zm-hero-foot">

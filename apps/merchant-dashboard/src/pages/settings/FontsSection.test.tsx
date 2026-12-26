@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import type { FontCatalog, PageElement, Workspace } from "@store-builder/api-client";
-import { api, fake, workspaceMock } from "@/test/mocks";
+import { api, fake, workspaceMock, type ListedWorkspace } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { resetFontCatalogForTests } from "@/lib/fontCatalog";
 import { setSectionFont, withFont } from "@/pages/website/editor/canvasEdits";
@@ -36,6 +36,8 @@ beforeEach(() => {
 describe("FontsSection", () => {
   it("saves the store's Arabic and English fonts and the header's, keeping the rest of themeSettings", async () => {
     workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner", themeSettings: { primaryColor: "#123456", storeTheme: "bold" } });
+    // Saved from the site editor after this page loaded: it must survive.
+    api.listWorkspaces.mockResolvedValue([fake<ListedWorkspace>({ id: "ws_1", themeSettings: { primaryColor: "#123456", storeTheme: "bold", header: { showSearch: false } } })]);
     api.updateWorkspace.mockImplementation(async (_id, payload) => fake<Workspace>({ id: "ws_1", role: "owner", themeSettings: payload.themeSettings }));
     const { user } = renderWithProviders(<FontsSection />);
 
@@ -46,9 +48,15 @@ describe("FontsSection", () => {
     await user.click(screen.getAllByRole("button", { name: /^English font/ })[0]);
     await user.click(screen.getByRole("option", { name: /Inter/ }));
 
-    const header = screen.getByRole("group", { name: "Header" });
+    // The parts are folded, and say they follow the store until one has a font of its own.
+    const row = screen.getByRole("button", { name: /^Header/ });
+    expect(row).toHaveTextContent("Same as the whole store");
+    await user.click(row);
+    const header = row.closest<HTMLElement>("[data-accordion]")!;
     await user.click(within(header).getByRole("button", { name: /^English font/ }));
     await user.click(screen.getByRole("option", { name: /Lora/ }));
+    await user.click(row);
+    expect(row).toHaveTextContent("Lora");
 
     await user.click(screen.getByRole("button", { name: "Save fonts" }));
     await waitFor(() =>
@@ -56,6 +64,7 @@ describe("FontsSection", () => {
         themeSettings: {
           primaryColor: "#123456",
           storeTheme: "bold",
+          header: { showSearch: false },
           fonts: { primaryAr: "amiri", primaryEn: "inter", header: { en: "lora" } },
         },
       })
@@ -65,12 +74,23 @@ describe("FontsSection", () => {
 
   it("drops the key when every font goes back to the store default", async () => {
     workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner", themeSettings: { fonts: { primaryAr: "cairo" }, fontFamily: "modern" } });
+    api.listWorkspaces.mockResolvedValue([fake<ListedWorkspace>({ id: "ws_1", themeSettings: { fonts: { primaryAr: "cairo" }, fontFamily: "modern" } })]);
     api.updateWorkspace.mockImplementation(async (_id, payload) => fake<Workspace>({ id: "ws_1", role: "owner", themeSettings: payload.themeSettings }));
     const { user } = renderWithProviders(<FontsSection />);
     expect((await screen.findAllByRole("button", { name: /^Arabic font/ }))[0]).toHaveTextContent("Cairo");
     await user.click(screen.getByRole("button", { name: "Use store default — Arabic font" }));
     await user.click(screen.getByRole("button", { name: "Save fonts" }));
     await waitFor(() => expect(api.updateWorkspace).toHaveBeenCalledWith("ws_1", { themeSettings: { fontFamily: "modern" } }));
+  });
+
+  it("asks for two fonts, each with its own sample, and keeps the rest folded", async () => {
+    workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner", themeSettings: { xsLook: "x" } });
+    renderWithProviders(<FontsSection />);
+    expect(await screen.findAllByRole("button", { name: /(Arabic|English) font/ })).toHaveLength(2);
+    expect(screen.getByRole("figure", { name: "Arabic sample" })).toHaveAttribute("dir", "rtl");
+    expect(screen.getByRole("figure", { name: "English sample" })).toHaveAttribute("dir", "ltr");
+    expect(screen.getByText("Store default keeps your template's own fonts.")).toBeInTheDocument();
+    expect(screen.queryByText("Template font")).not.toBeInTheDocument();
   });
 
   it("is in Arabic for an Arabic dashboard, and read-only for a role that cannot edit the website", async () => {

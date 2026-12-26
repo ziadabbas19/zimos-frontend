@@ -5,13 +5,14 @@ import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { ListRowCard } from "@/components/list";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ViewLink } from "@/components/ViewLink";
-import { fmt, getIntlLocale } from "@/i18n/LocaleContext";
+import { fmt } from "@/i18n/LocaleContext";
 import { percentToRatio } from "@/lib/analytics";
 import { formatDate, formatMoney, formatPercentValue } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { ItemMenu } from "@/pages/catalog/media/ItemMenu";
 import type { FunnelListStrings } from "./funnelListStrings";
+import { numberFormat } from "@/lib/numbers";
 
 export const FUNNEL_STATUS_TONE: Record<FunnelStatus, "neutral" | "success" | "warning"> = {
   draft: "neutral",
@@ -66,7 +67,7 @@ export interface FunnelRowProps {
 export function FunnelRow({ t, funnel: f, compact, stepCount, stats, showStats, currency, menu, busy }: FunnelRowProps) {
   const navigate = useViewNavigate();
   const to = `/funnels/${f.id}`;
-  const digits = new Intl.NumberFormat(getIntlLocale());
+  const digits = numberFormat();
   const menuLabel = fmt(t.menuLabel, { name: f.name });
   const openLabel = fmt(t.openFunnel, { name: f.name });
   const status = <StatusBadge value={f.status} text={funnelStatusLabel(t, f.status)} tone={FUNNEL_STATUS_TONE[f.status]} />;

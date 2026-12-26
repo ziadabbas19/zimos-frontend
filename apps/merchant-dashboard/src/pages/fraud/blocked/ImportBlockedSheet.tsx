@@ -25,7 +25,20 @@ const MAX_IMPORT_BYTES = 1024 * 1024;
  * the rows that name none. The same sheet then says what happened — how many
  * were added, were already there or were skipped, and why each skipped line was.
  */
-export function ImportBlockedSheet({ open, onClose, onImported }: { open: boolean; onClose: () => void; onImported: () => void }) {
+export function ImportBlockedSheet({
+  open,
+  startType = "phone",
+  startScope = "orders",
+  onClose,
+  onImported,
+}: {
+  open: boolean;
+  /** The kind and the scope the list is filtered to. */
+  startType?: BlockedEntryType;
+  startScope?: BlockedEntryScope;
+  onClose: () => void;
+  onImported: () => void;
+}) {
   const t = useT(BLOCKED_STRINGS);
   const workspaceId = useWorkspaceId();
   const errorMessage = useErrorMessage();
@@ -39,8 +52,11 @@ export function ImportBlockedSheet({ open, onClose, onImported }: { open: boolea
 
   useEffect(() => {
     if (!open) return;
+    setType(startType);
+    setScope(startScope);
     setError(null);
     setResult(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   async function submit(e: FormEvent) {

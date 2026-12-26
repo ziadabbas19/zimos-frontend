@@ -127,7 +127,7 @@
   line-height: 1.1;
 }
 .xs-hero[data-xs-look="08"] .xs-hero__line {
-  color: var(--xs-ink-soft);
+  color: var(--xs-ink);
 }
 .xs-hero[data-xs-look="08"] .xs-hero__art img {
   position: static;
@@ -148,7 +148,7 @@
 [data-xs-look="08"] .xs-btn[data-tone="accent"],
 [data-xs-look="08"] .xs-btn[data-tone="solid"] {
   background: var(--xs-grad);
-  color: #fff;
+  color: #222;
 }
 [data-xs-look="08"] .xs-btn[data-tone="accent"]:hover,
 [data-xs-look="08"] .xs-btn[data-tone="solid"]:hover {
@@ -276,11 +276,11 @@
 }
 .xs-products[data-xs-look="08"] .xs-products__view {
   background: var(--xs-grad);
-  color: #fff;
+  color: #222;
 }
 .xs-products[data-xs-look="08"] .xs-products__more-btn {
   background: var(--xs-grad);
-  color: #fff;
+  color: #222;
 }
 
 /* --- xs_split: the hot deal — words over a photograph, the product beside -- */

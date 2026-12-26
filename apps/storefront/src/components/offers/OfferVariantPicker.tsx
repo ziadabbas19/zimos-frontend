@@ -9,8 +9,8 @@ import { input, label as labelClass } from "../ui";
 import { pickText } from "@/lib/i18n";
 
 const TEXT = {
-  ar: { choose: "اختار النوع", soldOut: "نفذ" },
-  en: { choose: "Choose an option", soldOut: "sold out" },
+  ar: { choose: "اختر أحد الخيارات", soldOut: "نفدت الكمية" },
+  en: { choose: "Choose an option", soldOut: "out of stock" },
 } as const;
 
 /**
@@ -55,21 +55,28 @@ export function OfferVariantPicker({
 
 /** A product by its slug or id, for the thank-you offer's picker; null until it answers or when it fails. */
 export function useOfferProduct(workspaceId: string, idOrSlug: string | null | undefined): StorefrontProduct | null {
-  const [product, setProduct] = useState<{ key: string; product: StorefrontProduct } | null>(null);
+  return useOfferProductRead(workspaceId, idOrSlug).product;
+}
+
+/** The same, saying when the answer (or its failure) is in: a funnel's offer keeps the photo's place until then. */
+export function useOfferProductRead(workspaceId: string, idOrSlug: string | null | undefined): { product: StorefrontProduct | null; loaded: boolean } {
+  const [read, setRead] = useState<{ key: string; product: StorefrontProduct | null } | null>(null);
   useEffect(() => {
     if (!idOrSlug) return;
     let cancelled = false;
     createStorefrontApiClient()
       .getStorefrontProduct(workspaceId, idOrSlug)
       .then((p) => {
-        if (!cancelled) setProduct({ key: idOrSlug, product: p as StorefrontProduct });
+        if (!cancelled) setRead({ key: idOrSlug, product: p as StorefrontProduct });
       })
       .catch(() => {
-        /* no picker: the offer's own variant */
+        // No picker: the offer's own variant.
+        if (!cancelled) setRead({ key: idOrSlug, product: null });
       });
     return () => {
       cancelled = true;
     };
   }, [workspaceId, idOrSlug]);
-  return product && product.key === idOrSlug ? product.product : null;
+  const known = read !== null && read.key === idOrSlug;
+  return { product: known ? read.product : null, loaded: known };
 }

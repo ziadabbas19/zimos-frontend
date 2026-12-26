@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Coins, Receipt, TrendingUp } from "lucide-react";
+import { IconCash, IconCoins, IconLineChart, IconPercent, IconReceipt, IconTicketPercent, IconTrendUp } from "@/components/icons";
 import { Alert } from "@store-builder/ui";
 import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
@@ -17,7 +17,7 @@ import {
   formatCount,
   percentToRatio,
   useAnalyticsSummary,
-  type AnalyticsRange,
+  type AnalyticsPeriod,
 } from "@/lib/analytics";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 
@@ -36,7 +36,7 @@ const STRINGS = {
     productCostHint: "From the cost price stored on each product",
     refunds: "Refunds",
     shippingCharged: "Shipping charged",
-    shippingHint: "What customers paid for delivery — the courier's own bill isn't known here",
+    shippingHint: "What customers paid for delivery. The courier's own bill isn't known here",
     coverageWarning:
       "Only {pct} of the delivered units have a cost price, so the product cost and the profit below are incomplete.",
     coverageUnknown:
@@ -56,30 +56,30 @@ const STRINGS = {
   ar: {
     title: "الأرباح",
     description:
-      "اللي بيفضل من الطلبات اللي وصلت للعميل فعلاً: تمن المنتجات ناقص الخصومات وتكلفة المنتجات والمرتجع. الطلبات اللي لسه في الطريق مش محسوبة.",
+      "ما يتبقى من الطلبات التي وصلت إلى العميل فعلًا: إيراد المنتجات ناقص الخصومات وتكلفة المنتجات والمبالغ المستردة. لا تُحسب الطلبات التي ما زالت في الطريق.",
     grossProfit: "إجمالي الربح",
     margin: "هامش الربح",
-    marginHint: "إجمالي الربح ÷ تمن المنتجات اللي اتسلّمت",
-    itemsRevenue: "تمن المنتجات اللي اتسلّمت",
-    itemsRevenueHint: "اللي العملاء دفعوه في المنتجات نفسها",
+    marginHint: "إجمالي الربح ÷ إيراد المنتجات المسلّمة",
+    itemsRevenue: "إيراد المنتجات المسلّمة",
+    itemsRevenueHint: "ما دفعه العملاء مقابل المنتجات نفسها",
     discounts: "الخصومات",
     productCost: "تكلفة المنتجات",
     productCostHint: "من سعر التكلفة المسجّل على كل منتج",
     refunds: "المرتجع",
     shippingCharged: "الشحن المحصّل",
-    shippingHint: "اللي العملاء دفعوه شحن — فاتورة شركة الشحن نفسها مش معروفة هنا",
+    shippingHint: "ما دفعه العملاء مقابل التوصيل. فاتورة شركة الشحن نفسها غير معروفة هنا",
     coverageWarning:
-      "{pct} بس من القطع اللي اتسلّمت ليها سعر تكلفة، يعني تكلفة المنتجات والربح تحت ناقصين.",
+      "{pct} فقط من القطع المسلّمة لها سعر تكلفة، لذلك تكلفة المنتجات والربح أدناه غير مكتملين.",
     coverageUnknown:
-      "مفيش ولا قطعة من اللي اتسلّمت ليها سعر تكلفة، يعني الربح تحت ده في الحقيقة مبيعات ناقص خصومات ومرتجع بس.",
-    goToCatalog: "ضيف أسعار التكلفة",
-    breakdownTitle: "إزاي بنحسب الربح",
-    breakdownDesc: "كل سطر جاي من الطلبات اللي اتسلّمت في الفترة دي.",
-    dailyTitle: "الطلبات اللي اتسلّمت كل يوم",
-    dailyDesc: "الربح بيتحسب على يوم الطلب، فده حجم الشغل اللي وراه.",
+      "لا توجد قطعة مسلّمة لها سعر تكلفة بعد، لذلك الربح أدناه هو في الحقيقة الإيراد ناقص الخصومات والمبالغ المستردة فقط.",
+    goToCatalog: "أضف أسعار التكلفة",
+    breakdownTitle: "طريقة حساب الربح",
+    breakdownDesc: "كل سطر محسوب من الطلبات المسلّمة في هذه الفترة.",
+    dailyTitle: "الطلبات المسلّمة يوميًا",
+    dailyDesc: "يُحسب الربح على يوم تسجيل الطلب، وهذا هو عدد الطلبات وراءه.",
     ordersCount: "{n} طلب",
-    noDelivered: "مفيش حاجة اتسلّمت في الفترة دي",
-    noDeliveredDesc: "الربح بيتحسب بس أول ما الطلب يوصل للعميل، فهيتملى مع كل تسليم.",
+    noDelivered: "لم يُسلّم شيء في هذه الفترة بعد",
+    noDeliveredDesc: "لا يُحسب الربح إلا بعد وصول الطلب إلى العميل، فتظهر الأرقام هنا مع كل تسليم.",
     seeAnalytics: "المبيعات والطلبات ونسب التوصيل موجودة في صفحة التحليلات.",
     analyticsLink: "افتح التحليلات",
   },
@@ -88,7 +88,7 @@ const STRINGS = {
 export function ProfitPage() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const summary = useAnalyticsSummary(workspaceId, range);
 
   const current = summary.data?.current ?? null;
@@ -146,18 +146,22 @@ export function ProfitPage() {
                   profit.grossProfit,
                   previous?.profit.grossProfit
                 )}
-                icon={<TrendingUp />}
+                icon={<IconTrendUp />}
+                tone="green"
               />
               <KpiCard
                 label={t.margin}
                 value={<bdi dir="ltr">{formatPercentValue(margin)}</bdi>}
                 hint={t.marginHint}
+                icon={<IconPercent />}
+                tone="violet"
               />
               <KpiCard
                 label={t.productCost}
                 value={money(profit.productCost)}
                 hint={t.productCostHint}
-                icon={<Coins />}
+                icon={<IconCoins />}
+                tone="green"
               />
               <KpiCard
                 label={t.itemsRevenue}
@@ -167,19 +171,22 @@ export function ProfitPage() {
                   profit.deliveredItemsRevenue,
                   previous?.profit.deliveredItemsRevenue
                 )}
+                icon={<IconCash />}
+                tone="green"
               />
-              <KpiCard label={t.discounts} value={money(profit.discounts)} />
+              <KpiCard label={t.discounts} value={money(profit.discounts)} icon={<IconTicketPercent />} tone="violet" />
               <KpiCard
                 label={t.shippingCharged}
                 value={money(current.revenue.shippingCharged)}
                 hint={t.shippingHint}
-                icon={<Receipt />}
+                icon={<IconReceipt />}
+                tone="orange"
               />
             </div>
 
             {hasDelivered ? (
               <div className="grid gap-4 lg:grid-cols-2">
-                <Section title={t.breakdownTitle} description={t.breakdownDesc}>
+                <Section title={t.breakdownTitle} icon={IconReceipt} tone="green" description={t.breakdownDesc}>
                   <dl className="divide-y divide-line text-sm">
                     {[
                       { label: t.itemsRevenue, value: profit.deliveredItemsRevenue, sign: "" },
@@ -212,7 +219,7 @@ export function ProfitPage() {
                   </dl>
                 </Section>
 
-                <Section title={t.dailyTitle} description={t.dailyDesc}>
+                <Section title={t.dailyTitle} icon={IconLineChart} tone="blue" description={t.dailyDesc}>
                   <div dir="ltr">
                     <BarChart
                       summary={t.dailyDesc}
@@ -228,7 +235,7 @@ export function ProfitPage() {
               </div>
             ) : (
               <EmptyState
-                icon={<TrendingUp />}
+                icon={<IconTrendUp />}
                 title={t.noDelivered}
                 description={t.noDeliveredDesc}
               />

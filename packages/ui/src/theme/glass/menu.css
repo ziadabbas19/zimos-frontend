@@ -5,27 +5,25 @@
    on its own solid Tailwind classes. Fills, blur and rims come from the --lg-* variables.
 
    liquid-glass.css already gives the two panes their material (.zimos-glass.glass-nav,
-   .glass-topbar) and fills the current row with the brand (.glass-nav nav a[aria-current]).
+   .glass-topbar) and tints the current row with the brand (.glass-nav nav a[aria-current]).
    This file is what sits on those panes: the rows, the headings, the badges, the pinned
    group, the store switcher, the toolbar buttons — and the phone menu, which is a sheet
    mounted on <body>, outside .glass-app, so its rules are written from its own data-slot.
 
-   Text: var(--color-ink) and var(--lg-ink-soft) on the panes, var(--lg-on-brand) on the
-   brand pill; every badge tint is mixed over a near-solid fill, so its digits hold 4.5:1
+   Text: var(--color-ink) and var(--lg-ink-soft) on the panes, var(--lg-on-ink) on the
+   current row; every badge tint is mixed over a near-solid fill, so its digits hold 4.5:1
    whatever part of the backdrop is behind the pane. */
 :root:not([data-glass="off"]) {
-  /* A row under the pointer: a lighter pane on the pane. */
-  --menu-row-hover: color-mix(in srgb, var(--color-paper-raised) 62%, transparent);
-  --menu-row-press: color-mix(in srgb, var(--color-paper-raised) 84%, transparent);
-  --menu-chip: var(--lg-rim-line), 0 0 0 1px var(--lg-edge), 0 1px 2px rgb(18 44 110 / 0.06);
+  /* A row under the pointer: a shade on the pane. */
+  --menu-row-hover: color-mix(in srgb, var(--wash) 5%, transparent);
+  --menu-row-press: color-mix(in srgb, var(--wash) 8%, transparent);
+  --menu-chip: 0 0 0 1px var(--lg-edge);
   /* The line over the pinned group: a hairline with light caught under it. */
   --menu-etch: inset 0 1px 0 0 rgb(255 255 255 / 0.55);
-  /* Badges: calls due (urgent), to ship (attention), unread (the brand), and on the brand pill. */
+  /* Badges: calls due (urgent), to ship (attention), unread (the brand). */
   --menu-badge-urgent: color-mix(in srgb, var(--color-danger) 15%, var(--lg-control-lit));
   --menu-badge-attention: color-mix(in srgb, var(--color-accent) 26%, var(--lg-control-lit));
   --menu-badge-brand: color-mix(in srgb, var(--color-primary) 15%, var(--lg-control-lit));
-  --menu-badge-on-brand: rgb(8 16 48 / 0.24);
-  --menu-badge-on-brand-rim: inset 0 0 0 1px rgb(255 255 255 / 0.24);
 
   &.dark {
     --menu-row-hover: rgb(255 255 255 / 0.07);
@@ -35,9 +33,38 @@
     --menu-badge-urgent: color-mix(in srgb, var(--color-danger) 20%, var(--lg-control-lit));
     --menu-badge-attention: color-mix(in srgb, var(--color-accent) 20%, var(--lg-control-lit));
     --menu-badge-brand: color-mix(in srgb, var(--color-primary) 20%, var(--lg-control-lit));
-    /* The brand pill is light in the dark theme and its text dark: the badge lifts instead of sinking. */
-    --menu-badge-on-brand: rgb(255 255 255 / 0.34);
-    --menu-badge-on-brand-rim: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  }
+
+  /* ---------------------------------------------------------------- *
+   * The frame stands off the edges of the window (`zimos-floating`,
+   * DashboardLayout.tsx): the side menu is a card of the same clear glass as
+   * the page's, and the top bar, which the page passes under, is the frosted one.
+   * ---------------------------------------------------------------- */
+  @media (min-width: 48rem) {
+    .zimos-glass.glass-nav.zimos-floating {
+      border-color: var(--lg-edge);
+      background-image: var(--lg-sheen);
+      box-shadow: var(--lg-rim), var(--shadow-card);
+    }
+    .zimos-glass.glass-nav.zimos-floating:not(.glass-topbar) {
+      background-color: var(--lg-fill);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* The ground of the page runs edge to edge behind the frame, not only under the
+     page's own column: a layer over the pools, the page itself draws none. */
+  .glass-app.zimos-frame::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--lg-panel);
+  }
+  .glass-app.zimos-frame main {
+    background-color: transparent;
   }
 
   /* ---------------------------------------------------------------- *
@@ -52,58 +79,37 @@
   }
 
   /* A group's heading (and the pinned group's): secondary ink, one step deeper
-     on the tinted pane; full ink while it is pointed at or focused. A heading
-     drawn in the brand (text-primary: the dashboard's and the console's side
-     menus) takes the brand's text shade for a pane instead, which holds 4.5:1
-     over the backdrop like the other coloured text (theme.test.ts). */
+     on the pane, so the eye lands on the rows and on the one that is lit. A
+     hairline stands over each group; folded to a rail it is all that is left
+     of the heading. */
   .glass-app .zimos-menu-heading {
     color: var(--lg-ink-soft);
   }
-  .glass-app .zimos-menu-heading.text-primary {
-    color: var(--lg-text-primary);
-  }
-  .glass-app .zimos-menu-heading:is(:hover, :focus-visible) {
-    color: var(--color-ink);
+  .glass-app .zimos-menu-group {
+    border-color: var(--lg-hairline);
   }
 
-  /* A row under the pointer becomes a small lit pane; pressed, a brighter one. */
+  /* A row under the pointer takes a shade; pressed, a deeper one. */
   @media (hover: hover) {
     .glass-app .glass-nav nav a.zimos-menu-row:not([aria-current="page"]):hover,
     .glass-app .zimos-menu-pin-slot:hover,
     .glass-app .zimos-menu-pin:hover:not(:disabled) {
       background-color: var(--menu-row-hover);
-      box-shadow: var(--menu-chip);
     }
   }
   .glass-app .glass-nav nav a.zimos-menu-row:not([aria-current="page"]):active,
   .glass-app .zimos-menu-pin-slot:active,
   .glass-app .zimos-menu-pin:active:not(:disabled) {
     background-color: var(--menu-row-press);
-    box-shadow: var(--menu-chip);
   }
 
-  /* Where you are: the brand pill of liquid-glass.css, with the main action's
-     sheen — it crosses the pill once when the row is chosen, and again under
-     the pointer. */
-  .glass-app .glass-nav nav a.zimos-menu-row[aria-current="page"] {
-    background-image: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / 0.34) 50%, transparent 62%), var(--lg-brand-grad);
-    background-size: 260% 100%, auto;
-    background-position: 160% 0, 0 0;
-    background-repeat: no-repeat;
-  }
   @media (prefers-reduced-motion: no-preference) {
     .glass-app .glass-nav nav a.zimos-menu-row {
       transition:
         scale 140ms var(--ease-out),
         background-color var(--dur-fade) var(--ease-out),
         box-shadow var(--dur-fade) var(--ease-out),
-        color var(--dur-fade) var(--ease-out),
-        background-position 650ms var(--ease-out);
-    }
-  }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .glass-app .glass-nav nav a.zimos-menu-row[aria-current="page"]:hover {
-      background-position: -60% 0, 0 0;
+        color var(--dur-fade) var(--ease-out);
     }
   }
 
@@ -112,7 +118,7 @@
     border-color: color-mix(in srgb, var(--lg-ink-soft) 36%, transparent);
   }
 
-  /* The pinned group (apps, settings, support) under the list. */
+  /* Settings and support, standing under the list. */
   .zimos-menu-foot {
     border-top-color: var(--lg-hairline);
     box-shadow: var(--menu-etch);
@@ -152,24 +158,15 @@
     background-color: var(--menu-badge-attention);
     color: var(--color-accent-dark);
   }
-  .zimos-nav-badge:not([data-tone="on-brand"]) {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
-  }
+  /* On the row you are on: a white chip on the brand. */
   .zimos-nav-badge[data-tone="on-brand"] {
-    background-color: var(--menu-badge-on-brand);
-    color: var(--lg-on-brand);
-    box-shadow: var(--menu-badge-on-brand-rim);
+    background-color: #fff;
+    color: var(--lg-tint);
   }
 
   /* ---------------------------------------------------------------- *
-   * The toolbar: a capsule from md up, with the same corner as the page
-   * pane under it. Its round buttons light up like the menu's rows.
+   * The toolbar. Its buttons light up like the menu's rows.
    * ---------------------------------------------------------------- */
-  @media (min-width: 48rem) {
-    .zimos-glass.glass-topbar.zimos-toolbar {
-      border-radius: 9999px;
-    }
-  }
   @media (hover: hover) {
     .zimos-toolbar .zimos-tool:hover {
       background-color: var(--lg-control-lit);
@@ -196,10 +193,10 @@
     box-shadow: var(--lg-rim-line), 0 -24px 56px -24px rgb(0 0 0 / 0.9);
   }
   .zimos-phone-menu-grab {
-    background-color: color-mix(in srgb, var(--color-ink) 20%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 20%, transparent);
   }
   .zimos-phone-menu-close {
-    background-color: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 8%, transparent);
   }
   [data-slot="phone-menu"] .zimos-store-switch {
     background-color: var(--color-paper-sunken);
@@ -209,7 +206,7 @@
   [data-slot="phone-menu"] .zimos-menu-pin:active:not(:disabled) {
     background-color: var(--color-paper-sunken);
   }
-  /* A tile is a small pane on the sheet; the page you are on is the brand pill. */
+  /* A tile is a small pane on the sheet; the page you are on takes the tint. */
   [data-slot="phone-menu"] .zimos-menu-tile:not([aria-current="page"]) {
     box-shadow: var(--lg-rim-line);
   }
@@ -217,17 +214,37 @@
     background-color: var(--color-line);
   }
   [data-slot="phone-menu"] .zimos-menu-tile[aria-current="page"] {
-    background-color: var(--lg-brand-solid);
-    background-image: var(--lg-brand-grad);
-    color: var(--lg-on-brand);
-    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.28), var(--lg-brand-glow);
+    background-color: var(--brand);
+    background-image: var(--lg-here);
+    color: #fff;
+    box-shadow: var(--lg-here-glow);
+  }
+
+  /* ---------------------------------------------------------------- *
+   * The pages of one section, under the top bar (SectionTabs.tsx): a strip of
+   * the same glass, the open one filled like the open row of the side menu.
+   * ---------------------------------------------------------------- */
+  [data-slot="section-tabs"] > ul {
+    border-color: var(--lg-edge);
+    background-color: var(--lg-fill);
+    background-image: var(--lg-sheen);
+    box-shadow: var(--lg-rim), var(--shadow-card);
+  }
+  [data-slot="section-tabs"] a[aria-current="page"] {
+    background-color: var(--brand);
+    background-image: var(--lg-here);
+    color: #fff;
+  }
+  @media (hover: hover) {
+    [data-slot="section-tabs"] a:not([aria-current="page"]):hover {
+      background-color: var(--menu-row-hover);
+    }
   }
 
   /* ---------------------------------------------------------------- *
    * Motion: the pane settles in from its own edge when it appears (on
-   * load, and when it is shown again from the toolbar), a count pops when
-   * it arrives or changes, and the rows of a group that was just unfolded
-   * settle in. Transform and opacity only.
+   * load, and when it is shown again from the toolbar) and a count pops
+   * when it arrives or changes. Transform and opacity only.
    * ---------------------------------------------------------------- */
   &[dir="rtl"] .glass-app > aside.zimos-menu {
     --menu-pane-from: 14px;
@@ -238,9 +255,6 @@
     }
     .zimos-nav-badge {
       animation: menu-badge-pop var(--dur-pop) var(--ease-pop) backwards;
-    }
-    [data-reveal] > [data-slot="menu-row"] {
-      animation: menu-rows-in var(--dur-fade) var(--ease-out) backwards;
     }
   }
 
@@ -266,11 +280,5 @@
   from {
     opacity: 0;
     transform: scale(0.6);
-  }
-}
-@keyframes menu-rows-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
   }
 }

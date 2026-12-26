@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import type { PageTree, Website, WebsiteDetail, WebsitePage } from "@store-builder/api-client";
-import { api, fake } from "@/test/mocks";
+import { api, fake, type ListedWorkspace } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { BLOCK_PRESETS, createSection, normalizeTree } from "./blocks";
 import { WebsiteEditorPage } from "./WebsiteEditorPage";
@@ -116,7 +116,7 @@ describe("the website editor", () => {
     expect(await within(sheet).findByText("No page content changed since the last publish.")).toBeTruthy();
     await user.click(within(sheet).getByRole("button", { name: "Publish now" }));
     await waitFor(() => expect(api.publishWebsite).toHaveBeenCalledWith("ws_1", "w1"));
-    expect(await screen.findByText("Published — version 4 is live for your customers.")).toBeTruthy();
+    expect(await screen.findByText("Published. Version 4 is live for your customers.")).toBeTruthy();
   });
 
   it("stores an edit that is still waiting before it publishes", async () => {
@@ -134,6 +134,31 @@ describe("the website editor", () => {
     await waitFor(() => expect(api.publishWebsite).toHaveBeenCalledTimes(1));
     const saved = api.updateWebsitePage.mock.invocationCallOrder[0];
     expect(saved).toBeLessThan(api.publishWebsite.mock.invocationCallOrder[0]);
+  });
+
+  it("opens on the look left waiting, asks for no save of its own, and puts it live with the publish", async () => {
+    serve();
+    const base = { logoUrl: null, themeSettings: {} };
+    const lookDraft = { look: { logoUrl: "https://cdn.test/new.png", themeSettings: {} }, base };
+    api.getWebsite.mockResolvedValue(fake<WebsiteDetail>({ website: { ...site, lookDraft }, pages: [home], publishedRevision: { id: "rev_3", revisionNumber: 3 } }));
+    const answer = api.request.getMockImplementation()!;
+    api.request.mockImplementation(async (path: string, options?: Parameters<typeof answer>[1]) =>
+      path === "/workspaces/ws_1/websites/w1" && options?.method === "PATCH" ? { website: { ...site, lookDraft: null } } : answer(path, options)
+    );
+    api.listWorkspaces.mockResolvedValue([fake<ListedWorkspace>({ id: "ws_1", themeSettings: {} })]);
+    api.updateWorkspace.mockImplementation(async (_ws: string, body: object) => fake<ListedWorkspace>({ id: "ws_1", themeSettings: {}, ...body }));
+    const { user } = renderEditor();
+    await draftSays("All saved");
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    const sheet = await screen.findByRole("dialog", { name: "Publish your site" });
+    expect(await within(sheet).findByText(/go live with this publish/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Save the look" })).toBeNull();
+    await user.click(within(sheet).getByRole("button", { name: /^Publish/ }));
+    await waitFor(() => expect(api.publishWebsite).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(api.updateWorkspace.mock.calls[0]?.[1]).toMatchObject({ logoUrl: "https://cdn.test/new.png" }));
+    await waitFor(() =>
+      expect(api.request).toHaveBeenCalledWith("/workspaces/ws_1/websites/w1", { method: "PATCH", body: { lookDraft: null } })
+    );
   });
 
   it("keeps the published versions in the toolbar's menu", async () => {

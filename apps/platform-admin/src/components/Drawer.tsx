@@ -41,7 +41,7 @@ export function Drawer({ open, onClose, title, description, children, footer, cl
   return createPortal(
     <div
       data-slot="sheet-backdrop"
-      className="fixed inset-0 z-50 flex items-stretch justify-end bg-ink/32 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] dark:bg-black/55"
+      className="fixed inset-0 z-50 flex items-stretch justify-end bg-scrim px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       onMouseDown={onClose}
     >
       <aside
@@ -72,14 +72,14 @@ export function Drawer({ open, onClose, title, description, children, footer, cl
             onClick={onClose}
             aria-label="Close"
             data-slot="sheet-close"
-            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink/6 text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none"
+            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-wash/6 text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none"
           >
             <X className="size-4" aria-hidden />
           </button>
         </div>
         <div
           data-slot="sheet-body"
-          className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain border-y border-line px-5 py-4 last:rounded-b-[inherit] last:border-b-0"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-y border-line px-5 py-4 last:rounded-b-[inherit] last:border-b-0"
         >
           {children}
         </div>

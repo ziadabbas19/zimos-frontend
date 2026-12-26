@@ -18,7 +18,7 @@ import { useToast } from "@/components/Toast";
 const STRINGS = {
   en: {
     title: "Suggest a feature",
-    description: "Tell us what would make Zimos better for your store: a feature, a bug you found or an improvement. We read every one and reply here.",
+    description: "A feature, a bug or an improvement. We read every one and reply here.",
     formTitle: "Your suggestion",
     fieldTitle: "Title",
     fieldDescription: "Describe it",
@@ -30,7 +30,7 @@ const STRINGS = {
     category_improvement: "Improvement",
     send: "Send suggestion",
     sending: "Sending…",
-    sent: "Thank you — your suggestion was sent.",
+    sent: "Suggestion sent.",
     tooShort: "Write a title of at least 3 characters and a description of at least 10.",
     listTitle: "Your suggestions",
     empty: "You have not sent any suggestions yet.",
@@ -42,7 +42,7 @@ const STRINGS = {
   },
   ar: {
     title: "اقترح ميزة",
-    description: "أخبرنا بما يجعل Zimos أفضل لمتجرك: ميزة جديدة أو عطل وجدته أو تحسين. نقرأ كل اقتراح ونرد هنا.",
+    description: "ميزة جديدة أو عطل أو تحسين. نقرأ كل اقتراح ونرد هنا.",
     formTitle: "اقتراحك",
     fieldTitle: "العنوان",
     fieldDescription: "الوصف",
@@ -54,7 +54,7 @@ const STRINGS = {
     category_improvement: "تحسين",
     send: "إرسال الاقتراح",
     sending: "جارٍ الإرسال…",
-    sent: "شكرًا لك، تم إرسال اقتراحك.",
+    sent: "تم إرسال اقتراحك.",
     tooShort: "اكتب عنوانًا من 3 أحرف على الأقل ووصفًا من 10 أحرف على الأقل.",
     listTitle: "اقتراحاتك",
     empty: "لم ترسل أي اقتراحات بعد.",
@@ -112,7 +112,7 @@ export function SuggestionsPage() {
     <div className="space-y-6">
       <PageHeader title={t.title} description={t.description} />
       <section className="rounded-[var(--radius-card)] border border-line p-5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.formTitle}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.formTitle}</h2>
         <form onSubmit={submit} className="mt-4 space-y-4">
           {error && <Alert variant="danger">{error}</Alert>}
           <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
@@ -152,7 +152,7 @@ export function SuggestionsPage() {
       </section>
 
       <section className="rounded-[var(--radius-card)] border border-line p-5">
-        <h2 className="font-display text-lg font-medium text-ink">{t.listTitle}</h2>
+        <h2 className="font-display text-base font-semibold text-ink">{t.listTitle}</h2>
         <DataState loading={list.loading} error={list.error} empty={false} onRetry={() => list.refresh()}>
           {list.data && list.data.length === 0 ? (
             <p className="mt-3 text-sm text-ink-soft">{t.empty}</p>

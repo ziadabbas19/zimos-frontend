@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { plural } from "@/lib/plural";
 import { editorUi, type EditorLocale, type EditorUi } from "../editorLocale";
 
@@ -23,6 +24,11 @@ const EN = {
   presetsNext: "More styles",
 
   brandColor: "Brand colour",
+  fonts: "Fonts",
+  shapes: "Corners and spacing",
+  shopTitle: "Shop pages",
+  shopPages: "Catalogue, product and cart",
+  shopWords: "Words on the shop pages",
   useColor: (hex: string) => `Use ${hex}`,
   colorPicker: (label: string) => `${label} colour picker`,
   colorCode: (label: string) => `${label}: colour code`,
@@ -40,7 +46,7 @@ const EN = {
   cornersFromTheme: (theme: string) => `Corners and button shape come with the ${theme} theme.`,
   themeBlockHint: "Sets the shape of buttons and cards, the spacing and the top of the page.",
   themePaid: "Paid",
-  themePaidNote: "Paid themes can't be bought yet — they will be soon.",
+  themePaidNote: "Paid themes can't be bought yet: they will be soon.",
   shellTitle: "On every page",
 
   linkTargetTitle: "Where does this link go?",
@@ -67,6 +73,11 @@ const AR: ThemeUi = {
   presetsNext: "أنماط أخرى",
 
   brandColor: "لون العلامة",
+  fonts: "الخطوط",
+  shapes: "الحواف والمسافات",
+  shopTitle: "صفحات المتجر",
+  shopPages: "المنتجات والمنتج والسلة",
+  shopWords: "كلام صفحات المتجر",
   useColor: (hex) => `استخدام ${hex}`,
   colorPicker: (label) => `${label}: اختيار لون`,
   colorCode: (label) => `${label}: رمز اللون`,
@@ -95,12 +106,12 @@ const AR: ThemeUi = {
   done: "تم",
   retry: "إعادة المحاولة",
   submenuKept: (n) =>
-    `تتفرع منه قائمة فيها ${plural(n, { one: "رابط واحد", two: "رابطان", few: "{n} روابط", other: "{n} رابطا" })}، وستبقى كما هي.`,
-  groupLinks: (n) => plural(n, { one: "رابط واحد", two: "رابطان", few: "{n} روابط", other: "{n} رابطا" }),
+    `تتفرع منه قائمة فيها ${plural(n, { one: "رابط واحد", two: "رابطان", few: "{n} روابط", other: "{n} رابطًا" })}، وستبقى كما هي.`,
+  groupLinks: (n) => plural(n, { one: "رابط واحد", two: "رابطان", few: "{n} روابط", other: "{n} رابطًا" }),
 };
 
 export function themeUi(locale: EditorLocale): ThemeUi {
-  return locale === "ar" ? AR : EN;
+  return textIn({ en: EN, ar: AR }, locale);
 }
 
 /** `editorUi` for the theme and shell panels: the same keys and the same wording as the rest of the editor. */

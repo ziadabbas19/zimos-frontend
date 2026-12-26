@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button, cn } from "@store-builder/ui";
 import {
@@ -15,7 +15,7 @@ import type { ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconBlog, IconDelete, IconEdit, IconExternal, IconPlus, IconSearch, IconTree } from "@/components/icons";
-import { ChipRow, FilterChoice, FilterGroup, FilterSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, FilterChoice, FilterGroup, FilterSheet, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
 import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
@@ -38,7 +38,7 @@ import { BLOG_WORDS } from "./blogStrings";
 
 const STRINGS = {
   en: {
-    description: "Write posts that bring shoppers from Google and answer their questions before they order.",
+    description: "Posts show on your store's blog page, where Google can find them.",
     tools: "Tools",
     openBlog: "Open the blog in your store",
     all: "All",
@@ -58,7 +58,7 @@ const STRINGS = {
     deleteConfirm: "Delete post",
     deleted: "Post deleted",
     firstTitle: "Write your first post",
-    firstBody: "Tips, how-tos and news bring shoppers from Google and keep them coming back. Your posts show on your store's blog page.",
+    firstBody: "No posts yet.",
     noMatch: "No posts match",
     noMatchHint: "Try another word, another category or another tab.",
     noDrafts: "No drafts",
@@ -73,7 +73,7 @@ const STRINGS = {
     show_other: "Show {n} posts",
   },
   ar: {
-    description: "اكتب مقالات تجلب عملاء من جوجل وتجيب عن أسئلتهم قبل أن يطلبوا.",
+    description: "تظهر المقالات في صفحة المدونة في متجرك، حيث يجدها جوجل.",
     tools: "أدوات",
     openBlog: "فتح المدونة في متجرك",
     all: "الكل",
@@ -93,7 +93,7 @@ const STRINGS = {
     deleteConfirm: "حذف المقال",
     deleted: "تم حذف المقال",
     firstTitle: "اكتب أول مقال",
-    firstBody: "النصائح وطرق الاستخدام والأخبار تجلب عملاء من جوجل وتعيدهم إليك. تظهر مقالاتك في صفحة المدونة في متجرك.",
+    firstBody: "لا توجد مقالات بعد.",
     noMatch: "لا توجد مقالات مطابقة",
     noMatchHint: "جرّب كلمة أخرى أو تصنيفًا آخر أو تبويبًا آخر.",
     noDrafts: "لا توجد مسودات",
@@ -203,6 +203,10 @@ export function BlogPostsPage() {
   const categoryList = categories.data ?? [];
   const chosenCategory = categoryList.find((c) => c.id === categoryId);
 
+  // The filter on screen now: a further page asked for under an earlier one is dropped when it lands.
+  const onScreen = useRef(key);
+  onScreen.current = key;
+
   async function loadMore() {
     setLoadingMore(true);
     try {
@@ -213,6 +217,7 @@ export function BlogPostsPage() {
         page: page + 1,
         limit: PAGE_SIZE,
       });
+      if (onScreen.current !== key) return;
       setMore((prev) => [...prev, ...next.posts]);
       setPage(page + 1);
     } catch (err) {
@@ -286,6 +291,56 @@ export function BlogPostsPage() {
   })();
 
   const lines = rows.map((post) => <BlogPostRow key={post.id} post={post} compact={compact} menu={menuFor(post)} />);
+  // No filters over nothing: a store without posts yet, or a first load that failed (error / no permission).
+  const withTools = !nothingYet && !(list.error && !list.data);
+
+  const body = (
+    <DataState
+      loading={list.loading && !list.data}
+      error={list.data ? null : list.error}
+      onRetry={() => void list.refresh()}
+      skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+    >
+      {rows.length === 0 ? (
+        waiting ? (
+          <ListSkeleton variant={compact ? "card" : "table"} rows={3} />
+        ) : filtered ? (
+          <EmptyState
+            icon={<IconSearch aria-hidden />}
+            title={emptyFiltered.title}
+            description={emptyFiltered.hint}
+            action={
+              <Button variant="outline" className="rounded-full px-5" onClick={clearFilters}>
+                {t.showAll}
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState icon={<IconBlog aria-hidden />} title={t.firstTitle} description={t.firstBody} action={newPost} />
+        )
+      ) : (
+        <div aria-busy={waiting || undefined} className={cn("transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none", waiting && "opacity-60")}>
+          {compact ? (
+            <ul aria-label={words.blog} className="flex flex-col gap-2.5">
+              {lines}
+            </ul>
+          ) : (
+            <DeskList columns={POST_COLUMNS} label={words.blog} head={[{ label: t.post }, { label: t.state }, { label: t.category }, { label: t.date }, { label: "" }]}>
+              {lines}
+            </DeskList>
+          )}
+          <div className="pb-3 empty:hidden">
+            <LoadMore hasMore={current !== null && rows.length < total} loading={loadingMore} onClick={() => void loadMore()} />
+          </div>
+          {current !== null && (
+            <p className="py-3 text-center text-xs text-ink-soft tabular-nums" role="status">
+              {pluralOf(words, "posts", total)}
+            </p>
+          )}
+        </div>
+      )}
+    </DataState>
+  );
 
   return (
     <div className="max-w-5xl">
@@ -294,68 +349,34 @@ export function BlogPostsPage() {
         // A phone keeps the first screen for the posts: the sentence is for wider screens.
         description={phone ? undefined : t.description}
         actions={<ItemMenu items={tools} label={t.tools} />}
-        primaryAction={newPost}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={nothingYet ? undefined : newPost}
       />
 
       <div className="flex flex-col gap-3">
-        {/* No filters over nothing: a store without posts yet, or a first load that failed (error / no permission). */}
-        {!nothingYet && !(list.error && !list.data) && (
-          <>
-            <ListToolbar
-              search={{ value: query, onChange: setQuery, placeholder: t.searchPlaceholder, label: t.search }}
-              filters={categoryList.length > 0 ? { count: categoryId ? 1 : 0, onOpen: () => setFiltersOpen(true) } : undefined}
-            />
-            <ChipRow items={chips} value={tab} onChange={selectTab} label={t.tabs} />
-            <ActiveFilters
-              filters={chosenCategory ? [{ id: "category", label: fmt(t.chipCategory, { name: chosenCategory.name }), onRemove: () => setCategoryId("") }] : []}
-              onClearAll={() => setCategoryId("")}
-            />
-          </>
-        )}
+        {withTools && <ChipRow items={chips} value={tab} onChange={selectTab} label={t.tabs} />}
 
-        <DataState
-          loading={list.loading && !list.data}
-          error={list.data ? null : list.error}
-          onRetry={() => void list.refresh()}
-          skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
-        >
-          {rows.length === 0 ? (
-            waiting ? (
-              <ListSkeleton variant={compact ? "card" : "table"} rows={3} />
-            ) : filtered ? (
-              <EmptyState
-                icon={<IconSearch aria-hidden />}
-                title={emptyFiltered.title}
-                description={emptyFiltered.hint}
-                action={
-                  <Button variant="outline" className="rounded-full px-5" onClick={clearFilters}>
-                    {t.showAll}
-                  </Button>
-                }
-              />
-            ) : (
-              <EmptyState icon={<IconBlog aria-hidden />} title={t.firstTitle} description={t.firstBody} action={newPost} />
-            )
-          ) : (
-            <div aria-busy={waiting || undefined} className={cn("transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none", waiting && "opacity-60")}>
-              {compact ? (
-                <ul aria-label={words.blog} className="flex flex-col gap-2.5">
-                  {lines}
-                </ul>
-              ) : (
-                <DeskList columns={POST_COLUMNS} label={words.blog} head={[{ label: t.post }, { label: t.state }, { label: t.category }, { label: t.date }, { label: "" }]}>
-                  {lines}
-                </DeskList>
-              )}
-              <LoadMore hasMore={current !== null && rows.length < total} loading={loadingMore} onClick={() => void loadMore()} />
-              {current !== null && (
-                <p className="pt-3 text-center text-xs text-ink-soft tabular-nums" role="status">
-                  {pluralOf(words, "posts", total)}
-                </p>
-              )}
-            </div>
-          )}
-        </DataState>
+        {/* The search and its rows in one card, as on every list. */}
+        {withTools ? (
+          <ListSheet
+            tools={
+              <>
+                <ListToolbar
+                  search={{ value: query, onChange: setQuery, placeholder: t.searchPlaceholder, label: t.search }}
+                  filters={categoryList.length > 0 ? { count: categoryId ? 1 : 0, onOpen: () => setFiltersOpen(true) } : undefined}
+                />
+                <ActiveFilters
+                  filters={chosenCategory ? [{ id: "category", label: fmt(t.chipCategory, { name: chosenCategory.name }), onRemove: () => setCategoryId("") }] : []}
+                  onClearAll={() => setCategoryId("")}
+                />
+              </>
+            }
+          >
+            {body}
+          </ListSheet>
+        ) : (
+          body
+        )}
       </div>
 
       <FilterSheet

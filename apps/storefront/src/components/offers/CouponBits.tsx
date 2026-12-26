@@ -111,7 +111,7 @@ export function useCouponPreview(
           if (!cancelled) setState({ key, preview });
         })
         .catch(() => {
-          /* no preview: the code is simply not sent */
+          /* no preview: codeToSend sends what was typed, and the order weighs it */
         });
     }, 300);
     return () => {
@@ -121,6 +121,17 @@ export function useCouponPreview(
   }, [key, client, workspaceId, funnelId]);
 
   return key && state && state.key === key ? state.preview : null;
+}
+
+/**
+ * The code an order carries. One the server previewed goes only when it applies.
+ * One the shopper typed goes even before its answer came: they were told it is
+ * weighed with the order, and the server says why when it refuses it. A link's
+ * code (`typed` empty) waits for the answer: a stale link must not fail the order.
+ */
+export function codeToSend(coupon: StorefrontCouponPreview | null, typed: string | null): { discountCode?: string } {
+  const code = coupon ? (coupon.valid ? coupon.code : null) : typed;
+  return code ? { discountCode: code } : {};
 }
 
 /** What comes off the total: the coupon when one applies, else the store's automatic discount. */
@@ -139,7 +150,7 @@ export function DiscountRows({
   coupon: StorefrontCouponPreview | null;
   currency?: string;
 }) {
-  const { locale, money } = useStore();
+  const { locale, money, store } = useStore();
   const text = pickText(TEXT, locale);
   if (coupon?.valid) {
     return (
@@ -156,7 +167,7 @@ export function DiscountRows({
           <dt className="sr-only">{text.coupon(coupon.code)}</dt>
           {/* Why, when the server said (lib/couponRefusals); the generic line for a reason this store does not know. */}
           <dd>
-            {couponRefusalMessage(coupon.reason, coupon.details, { locale, money: (n) => money(n, currency) }) ?? text.couponInvalid(coupon.code)}
+            {couponRefusalMessage(coupon.reason, coupon.details, { locale, money: (n) => money(n, currency), format: store?.currencyFormat }) ?? text.couponInvalid(coupon.code)}
           </dd>
         </div>
       )}

@@ -141,7 +141,7 @@ describe("a split test with more than two versions", () => {
     await user.click(await screen.findByRole("button", { name: "Open the test «Headline test»" }));
 
     const sheet = screen.getByRole("dialog");
-    expect(await within(sheet).findByText("A — original")).toBeInTheDocument();
+    expect(await within(sheet).findByText("A (original)")).toBeInTheDocument();
     expect(within(sheet).getByText(/Red button/)).toBeInTheDocument();
     expect(within(sheet).queryByRole("button", { name: "Edit A's page" })).toBeNull();
     expect(within(sheet).getByRole("button", { name: "Edit B's page" })).toBeInTheDocument();

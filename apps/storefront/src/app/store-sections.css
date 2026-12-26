@@ -2645,6 +2645,261 @@ section[data-zt-section]:has(.zs),
   }
 }
 
+/* The same bar as a floating card (components/shell/FloatingToolbar; themeSettings.toolbar.style "floating"). */
+.zs-tabs {
+  display: none;
+}
+@media (max-width: 767px) {
+  .zs-tabs {
+    position: fixed;
+    inset-inline: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 35;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    align-items: end;
+    height: 62px;
+    padding: 6px 4px 7px;
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--color-paper-raised) 94%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow:
+      0 10px 30px color-mix(in srgb, var(--color-ink) 16%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
+  }
+  .zs-tabs[data-away]:not(:focus-within) {
+    transform: translateY(calc(100% + 26px));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .zs-tabs__item {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    /* The whole height of the bar is the tap. */
+    min-height: 49px;
+    color: color-mix(in srgb, var(--color-ink) 72%, transparent);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .zs-tabs__item > span:last-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .zs-tabs__item svg {
+    width: 22px;
+    height: 22px;
+  }
+  .zs-tabs__item[aria-current="page"] {
+    color: var(--color-ink);
+  }
+  .zs-tabs__item[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--zs-accent, var(--color-primary));
+  }
+  .zs-tabs__bubble {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    margin-top: -26px;
+    place-items: center;
+    border: 3px solid var(--color-paper-raised);
+    border-radius: 17px;
+    background: var(--zs-accent, var(--color-primary));
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--zs-accent, var(--color-primary)) 35%, transparent);
+    color: var(--zs-on-accent, var(--color-on-primary));
+  }
+  .zs-tabs__item--main {
+    color: var(--zs-accent, var(--color-primary));
+  }
+  .zs-tabs__item--whatsapp {
+    color: #17804a;
+  }
+  .brand-theme:has(.zs-tabs) {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  /* A page that pins its own action to this edge (the product page, the checkout) has it to itself; there the floating WhatsApp button is back. */
+  .brand-theme:has([data-sticky-action]) .zs-tabs,
+  .brand-theme:has(.zs-tabs):not(:has([data-sticky-action])) [data-floating-whatsapp] {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zs-tabs,
+  .zs-buybar {
+    transition: none;
+  }
+}
+
+/* The product page's buy bar as a card (components/product/BuyBarCard; themeSettings.buyBar.style "card"). */
+.zs-buybar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  width: min(600px, calc(100vw - 40px));
+  padding: 10px;
+  align-items: center;
+  gap: 14px;
+  border: 2px solid color-mix(in srgb, var(--color-ink) 15%, transparent);
+  border-radius: 22px;
+  background: var(--color-paper-raised);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink) 12%, transparent);
+  color: var(--color-ink);
+  transform: translateX(-50%);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.zs-buybar[data-away] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, calc(100% + 40px));
+}
+.zs-buybar__image {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.zs-buybar__info {
+  min-width: 0;
+  flex: 1;
+}
+.zs-buybar__name,
+.zs-buybar__choice {
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zs-buybar__choice {
+  color: var(--color-ink-soft);
+  font-size: 14px;
+}
+.zs-buybar__price {
+  display: flex;
+  gap: 5px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.zs-buybar__price s {
+  color: var(--color-ink-soft);
+}
+.zs-buybar__action {
+  flex: none;
+}
+.zs-buybar__action button {
+  min-width: 156px;
+  min-height: 50px;
+}
+/* The button's own line for a refusal: over the bar, so the bar keeps its height. */
+.zs-buybar__action p:not(:empty) {
+  position: absolute;
+  inset: auto 0 calc(100% + 6px);
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--color-paper-raised);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-ink) 14%, transparent);
+  text-align: center;
+}
+@media (max-width: 767px) {
+  .zs-buybar {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    width: auto;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    grid-template:
+      "price action" auto
+      "info action" auto / minmax(0, auto) 1fr;
+    gap: 0 14px;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -10px 30px color-mix(in srgb, var(--color-ink) 12%, transparent);
+    transform: none;
+  }
+  .zs-buybar[data-away] {
+    transform: translateY(calc(100% + 40px));
+  }
+  .zs-buybar__image,
+  .zs-buybar__name,
+  .zs-buybar__price s {
+    display: none;
+  }
+  .zs-buybar__info {
+    max-width: 34vw;
+    grid-area: info;
+  }
+  .zs-buybar__choice {
+    font-size: 12px;
+  }
+  .zs-buybar__price {
+    color: var(--zs-accent, var(--color-primary));
+    font-size: 17px;
+    font-weight: 800;
+    grid-area: price;
+  }
+  .zs-buybar__action {
+    grid-area: action;
+  }
+  .zs-buybar__action button {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    border-radius: 14px;
+  }
+  /* The WhatsApp button joins the bar while it shows, square, at its end. */
+  .brand-theme:has([data-floating-whatsapp]) .zs-buybar {
+    padding-inline-end: 76px;
+  }
+  .brand-theme:has(.zs-buybar) [data-floating-whatsapp] {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 41;
+    width: 48px;
+    height: 48px;
+    transition: border-radius 0.3s ease, bottom 0.3s ease;
+  }
+  .brand-theme:has(.zs-buybar:not([data-away])) [data-floating-whatsapp] {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: 14px;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    box-shadow: none;
+  }
+}
+
+/* "Back to top" stands above the floating WhatsApp button, which shares its corner. */
+.brand-theme:has([data-floating-whatsapp]) [data-back-to-top] {
+  bottom: 168px;
+}
+@media (min-width: 768px) {
+  .brand-theme:has([data-floating-whatsapp]) [data-back-to-top] {
+    bottom: 92px;
+  }
+}
+
 .zs-float {
   position: fixed;
   bottom: 24px;

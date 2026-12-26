@@ -64,7 +64,7 @@ export const MAP_STRINGS = {
     abDoneNote: "Finished: every visitor sees the winner's page until the test is deleted.",
     // empty map
     emptyTitle: "Start the funnel from a template",
-    emptyBody: "Pick the path closest to how you sell. Every step and page can be changed afterwards, and nothing is saved until you press Save.",
+    emptyBody: "Nothing is saved until you press Save.",
     emptyPrimary: "Start with one product, cash on delivery",
     emptyOthers: "Or pick another path",
     emptyBest: "Best to start with",
@@ -121,7 +121,7 @@ export const MAP_STRINGS = {
     abPausedNote: "متوقف: يرى الزوار الصفحة الأصلية.",
     abDoneNote: "انتهى: يرى كل الزوار الصفحة الفائزة إلى أن تحذف الاختبار.",
     emptyTitle: "ابدأ مسار البيع من قالب",
-    emptyBody: "اختر أقرب مسار لطريقة بيعك. يمكنك تغيير أي خطوة أو صفحة لاحقًا، ولا يُحفظ شيء حتى تضغط حفظ.",
+    emptyBody: "لا يُحفظ شيء حتى تضغط حفظ.",
     emptyPrimary: "ابدأ بمنتج واحد والدفع عند الاستلام",
     emptyOthers: "أو اختر مسارًا آخر",
     emptyBest: "الأنسب للبداية",

@@ -5,6 +5,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Select } from "@/components/Select";
 
 /** Pieces the offer screens share: the store's products and the two product pickers. (The row of a rule is OfferKit's OfferRow.) */
@@ -58,7 +59,10 @@ export function ProductSelect({
   const t = useT(STRINGS);
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={id}>{label}</Label>
+        {hint && <HelpMark className="-my-1">{hint}</HelpMark>}
+      </div>
       <Select id={id} className="h-11 text-base md:h-10 md:text-sm" value={value ?? ""} disabled={disabled} onChange={(e) => onChange(e.target.value || null)}>
         <option value="">{anyLabel ?? t.anyProduct}</option>
         {products.map((p) => (
@@ -67,7 +71,6 @@ export function ProductSelect({
           </option>
         ))}
       </Select>
-      {hint && <p className="text-xs text-ink-soft">{hint}</p>}
     </div>
   );
 }
@@ -104,9 +107,9 @@ export function ProductChecklist({
     <fieldset className={cn("min-w-0 space-y-1.5", className)}>
       <legend className="text-sm font-medium text-ink">
         {label}
+        {hint && <HelpMark className="ms-1.5 align-middle">{hint}</HelpMark>}
         {value.length > 0 && <span className="ms-2 text-xs font-normal text-ink-soft tabular-nums">{fmt(t.selected, { count: value.length })}</span>}
       </legend>
-      {hint && <p className="text-xs text-ink-soft">{hint}</p>}
       <Input
         type="search"
         aria-label={t.search}
@@ -122,7 +125,7 @@ export function ProductChecklist({
           const checked = value.includes(p.id);
           return (
             <li key={p.id}>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm text-ink transition-[background-color] duration-[var(--dur-fade)] hover:bg-ink/4 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 motion-reduce:transition-none">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm text-ink transition-[background-color] duration-[var(--dur-fade)] hover:bg-wash/4 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 motion-reduce:transition-none">
                 <input
                   type="checkbox"
                   className="size-5 shrink-0 cursor-pointer accent-primary"

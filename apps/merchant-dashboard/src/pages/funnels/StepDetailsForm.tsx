@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Button, Input, Label } from "@store-builder/ui";
 import { CopyButton } from "@/components/CopyButton";
 import { StepTypeTile } from "./panes/StepTypePicker";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { useToast } from "@/components/Toast";
 import { STEP_TYPE_LABELS } from "./FunnelEditorPage.strings";
 import type { UiStepType } from "./funnelAdapter";
@@ -91,20 +92,19 @@ export function StepDetailsForm({
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="pd-title">{t.title}</Label>
+        <div className="flex items-center gap-1.5">
+          <Label htmlFor="pd-title">{t.title}</Label>
+          <HelpMark>{t.titleHint}</HelpMark>
+        </div>
         <Input
           id="pd-title"
           dir="auto"
           maxLength={200}
           value={title}
           aria-invalid={title.trim() === "" ? true : undefined}
-          aria-describedby="pd-title-hint"
           className="h-11 text-base md:h-9 md:text-sm"
           onChange={(e) => setTitle(e.target.value)}
         />
-        <p id="pd-title-hint" className="text-xs text-ink-soft">
-          {t.titleHint}
-        </p>
         {title.trim() === "" && <p className="text-xs text-danger">{t.titleEmpty}</p>}
       </div>
       <div className="space-y-1.5">
@@ -134,7 +134,7 @@ export function StepDetailsForm({
         <span className="text-sm font-medium text-ink">{t.type}</span>
         <p className="flex items-center gap-2 text-sm text-ink">
           <StepTypeTile type={type} size="sm" />
-          {STEP_TYPE_LABELS[locale][type]}
+          {textIn(STEP_TYPE_LABELS, locale)[type]}
         </p>
       </div>
       <div className="text-end">

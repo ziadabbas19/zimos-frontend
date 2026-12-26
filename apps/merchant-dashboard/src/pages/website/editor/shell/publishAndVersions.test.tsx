@@ -17,6 +17,8 @@ const tree = (): PageTree => ({ version: 1, sections: [createSection(BLOCK_PRESE
 const liveTree = tree();
 
 const home = fake<WebsitePage>({ id: "p_home", title: "Home", path: "/", pageType: "home", draftData: liveTree, publishedData: liveTree });
+vi.mock("@/lib/features", async (original) => ({ ...(await original<typeof import("@/lib/features")>()), STORE_COPIES_ENABLED: true }));
+
 const about = fake<WebsitePage>({ id: "p_about", title: "About us", path: "/about", pageType: "custom", draftData: tree(), publishedData: liveTree });
 const offers = fake<WebsitePage>({ id: "p_offers", title: "Offers", path: "/offers", pageType: "custom", draftData: tree(), publishedData: null });
 const blank = fake<WebsitePage>({ id: "p_blank", title: "Contact", path: "/contact", pageType: "custom", draftData: { version: 1, sections: [] }, publishedData: null });
@@ -53,6 +55,7 @@ function renderSheet(over: Partial<Parameters<typeof PublishSheet>[0]> = {}, loc
     lookDirty: false,
     onPublish: vi.fn(),
     onOpenPage: vi.fn(),
+    onOpenWarning: vi.fn(),
     ...over,
   };
   const view = renderWithProviders(<PublishSheet {...props} />, { locale });
@@ -64,6 +67,23 @@ afterEach(() => {
 });
 
 describe("the publish sheet", () => {
+  it("says when no delivery price is set, and nothing once it is", async () => {
+    const guide = (done: boolean) => async (path: string) =>
+      path.endsWith("/setup-guide")
+        ? { done: false, completed: 1, total: 2, percent: 50, steps: [{ key: "shipping", done, optional: false }] }
+        : new Promise(() => undefined);
+    api.request.mockImplementation(guide(false));
+    const { unmount } = renderSheet();
+    expect(await screen.findByRole("link", { name: "Set delivery prices" })).toHaveAttribute("href", "/shipping");
+    expect(screen.getByRole("button", { name: /Publish/ })).toBeEnabled();
+    unmount();
+
+    api.request.mockImplementation(guide(true));
+    renderSheet();
+    await waitFor(() => expect(api.request).toHaveBeenCalledWith(expect.stringContaining("setup-guide")));
+    expect(screen.queryByRole("link", { name: "Set delivery prices" })).toBeNull();
+  });
+
   it("names the pages that differ from what is live, and leaves out the ones that do not", async () => {
     serveRevisions();
     renderSheet();
@@ -83,6 +103,13 @@ describe("the publish sheet", () => {
     expect(await screen.findByText("2 deleted pages leave your store.")).toBeTruthy();
   });
 
+  it("counts none deleted when a kept store takes the live one's place: all its pages come with it", async () => {
+    serveRevisions();
+    renderSheet({ website: fake<Website>({ ...liveSite, status: "draft" }), pages: [{ ...home, publishedData: null }] });
+    await waitFor(() => expect(api.request).toHaveBeenCalledWith(expect.stringContaining("/revisions")));
+    expect(screen.queryByText(/deleted page/)).toBeNull();
+  });
+
   it("leaves that line out when the versions cannot be read", async () => {
     api.request.mockRejectedValue(new Error("offline"));
     renderSheet();
@@ -100,7 +127,7 @@ describe("the publish sheet", () => {
     renderSheet({ website: draftSite });
     expect(screen.getByText(/First publish: every page of the site goes live/)).toBeTruthy();
     expect(screen.getByText("(3 pages)")).toBeTruthy();
-    expect(api.request).not.toHaveBeenCalled();
+    expect(api.request).not.toHaveBeenCalledWith(expect.stringContaining("revisions"));
   });
 
   it("publishes only when asked", async () => {
@@ -109,6 +136,21 @@ describe("the publish sheet", () => {
     expect(props.onPublish).not.toHaveBeenCalled();
     await user.click(await screen.findByRole("button", { name: "Publish now" }));
     expect(props.onPublish).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts what is worth checking in one line, and opens the place of the one pressed", async () => {
+    serveRevisions();
+    const sample: PageTree = {
+      version: 1,
+      sections: [{ id: "s", type: "section", rows: [{ id: "r", type: "row", columns: [{ id: "c", type: "column", span: 12, elements: [{ id: "e", type: "text", props: { body: "Write your phone number here" } }] }] }] }],
+    };
+    const { user, props } = renderSheet({ pages: [home, { ...about, draftData: sample }] });
+    const line = await screen.findByRole("button", { name: /1 thing to check/ });
+    expect(screen.queryByText("Sample words still there")).toBeNull();
+    expect(screen.getByRole("button", { name: "Publish now" })).toHaveProperty("disabled", false);
+    await user.click(line);
+    await user.click(screen.getByRole("button", { name: /Sample words still there/ }));
+    expect(props.onOpenWarning).toHaveBeenCalledWith(expect.objectContaining({ page: expect.objectContaining({ id: "p_about" }), place: { sectionId: "s", elementId: "e" } }));
   });
 
   it("waits while the last changes are being stored", async () => {
@@ -160,7 +202,7 @@ describe("the publish sheet", () => {
 });
 
 describe("published versions", () => {
-  function renderHistory(over: { liveRevisionId?: string | null; locale?: "en" | "ar" } = {}) {
+  function renderHistory(over: { liveRevisionId?: string | null; copy?: boolean; locale?: "en" | "ar" } = {}) {
     const onRestored = vi.fn();
     Object.assign(authMock, { user: { id: "user_1", email: "agent@zimos.test", fullName: "Amr Hassan", status: "active" } });
     const view = renderWithProviders(
@@ -170,6 +212,7 @@ describe("published versions", () => {
         workspaceId="ws_1"
         websiteId="w1"
         liveRevisionId={over.liveRevisionId === undefined ? "rev_3" : over.liveRevisionId}
+        copy={over.copy}
         onRestored={onRestored}
       />,
       { locale: over.locale ?? "en" }
@@ -203,6 +246,18 @@ describe("published versions", () => {
     await user.click(within(question).getByRole("button", { name: "Keep the current one" }));
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(onRestored).not.toHaveBeenCalled();
+  });
+
+  it("on a kept copy, says it takes the store's place with its own look", async () => {
+    serveRevisions();
+    const { user } = renderHistory({ liveRevisionId: null, copy: true });
+    // Its versions were live once; none is now, so each can be put back.
+    const restore = await screen.findAllByRole("button", { name: "Restore this version" });
+    expect(restore).toHaveLength(2);
+    await user.click(restore[0]);
+    const question = screen.getByRole("alertdialog", { name: "Restore version 3?" });
+    expect(question).toHaveTextContent("takes your store's place at once");
+    expect(question).not.toHaveTextContent("The draft you are editing does not change");
   });
 
   it("puts the chosen version live and tells the editor", async () => {

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconDelete, IconPlus, IconSections } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
 import {
   catalogUpdateProduct,
@@ -10,6 +10,8 @@ import {
   type ProductCmsFeature,
   type ProductCmsTestimonial,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
+import { ToneIcon } from "@/components/IconTile";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -34,9 +36,9 @@ const STRINGS = {
     tab_features: "Features",
     tab_testimonials: "Testimonials",
     tab_faqs: "FAQs",
-    empty_features: "No features yet. Add the three or four things that make this product worth buying.",
-    empty_testimonials: "No testimonials yet. Add what real customers told you — on WhatsApp, in comments, in person.",
-    empty_faqs: "No questions yet. Answer what shoppers ask before they order.",
+    empty_features: "No features yet.",
+    empty_testimonials: "No testimonials yet.",
+    empty_faqs: "No questions yet.",
     add_features: "Add feature",
     add_testimonials: "Add testimonial",
     add_faqs: "Add question",
@@ -66,9 +68,9 @@ const STRINGS = {
     tab_features: "المميزات",
     tab_testimonials: "آراء العملاء",
     tab_faqs: "الأسئلة الشائعة",
-    empty_features: "لا توجد مميزات بعد. أضف ثلاثة أو أربعة أسباب تجعل المنتج يستحق الشراء.",
-    empty_testimonials: "لا توجد آراء بعد. أضف ما قاله عملاء حقيقيون — على واتساب أو في التعليقات.",
-    empty_faqs: "لا توجد أسئلة بعد. أجب عمّا يسأله العملاء قبل الطلب.",
+    empty_features: "لا توجد مميزات بعد.",
+    empty_testimonials: "لا توجد آراء بعد.",
+    empty_faqs: "لا توجد أسئلة بعد.",
     add_features: "إضافة ميزة",
     add_testimonials: "إضافة رأي",
     add_faqs: "إضافة سؤال",
@@ -184,7 +186,7 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
         <div className="min-w-0 flex-1 space-y-3">{children}</div>
         <div className="flex shrink-0 flex-col">
           <button type="button" className={iconButton} aria-label={t.moveUp} disabled={busy || index === 0} onClick={() => move(key, index, index - 1)}>
-            <ArrowUp className="size-4" aria-hidden />
+            <IconArrowUp className="size-4" aria-hidden />
           </button>
           <button
             type="button"
@@ -193,7 +195,7 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
             disabled={busy || index === cms[key].length - 1}
             onClick={() => move(key, index, index + 1)}
           >
-            <ArrowDown className="size-4" aria-hidden />
+            <IconArrowDown className="size-4" aria-hidden />
           </button>
           <button
             type="button"
@@ -202,7 +204,7 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
             disabled={busy}
             onClick={() => remove(key, index)}
           >
-            <Trash2 className="size-4" aria-hidden />
+            <IconDelete className="size-4" aria-hidden />
           </button>
         </div>
       </div>
@@ -220,8 +222,13 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
     <Card>
       <CardContent className="space-y-4 py-5">
         <div>
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+              <ToneIcon icon={IconSections} tone="violet" />
+              {t.title}
+            </h2>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
         </div>
 
         <div role="tablist" className="flex flex-wrap gap-1 border-b border-line">
@@ -391,7 +398,7 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
           disabled={busy || cms[tab].length >= LIMITS[tab]}
           onClick={() => add(tab)}
         >
-          <Plus className="size-4" aria-hidden />
+          <IconPlus className="size-4" aria-hidden />
           {t[`add_${tab}`]}
         </Button>
 

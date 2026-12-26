@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Ban } from "lucide-react";
+import { IconBlock, IconProtection } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { protectionAddBlocked, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
+import { getIntlLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { Section } from "@/components/Section";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
@@ -47,14 +47,14 @@ const STRINGS = {
     device: "الجهاز",
     blockDevice: "حظر الجهاز",
     blockDeviceTitle: "حظر هذا الجهاز؟",
-    blockDeviceDescription: "الأوردرات من هذا المتصفح ستُميَّز كمحظورة (أو تُرفض إذا كانت قواعدك تقول ذلك) مهما كان الرقم أو العنوان المستخدم.",
+    blockDeviceDescription: "الطلبات من هذا المتصفح ستُميَّز كمحظورة (أو تُرفض إذا كانت قواعدك تقول ذلك) مهما كان الرقم أو العنوان المستخدم.",
     deviceBlocked: "تم حظر الجهاز.",
     blockTitle: "حظر {ip}؟",
-    blockDescription: "الأوردرات من هذا العنوان ستُميَّز كمحظورة (أو تُرفض إذا كانت قواعدك تقول ذلك)، ولن يرى متجرك بعد الآن.",
+    blockDescription: "الطلبات من هذا العنوان ستُميَّز كمحظورة (أو تُرفض إذا كانت قواعدك تقول ذلك)، ولن يرى متجرك بعد الآن.",
     blocking: "جارٍ الحظر…",
     cancel: "إلغاء",
     blocked: "تم حظر {ip}.",
-    blockReason: "حُظر من الأوردر {number}",
+    blockReason: "حُظر من الطلب {number}",
   },
 } satisfies Messages;
 
@@ -68,7 +68,7 @@ interface OrderVisitorFields {
 
 function countryName(code: string, locale: string): string {
   try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+    return new Intl.DisplayNames([locale === "ar" ? "ar" : getIntlLocale()], { type: "region" }).of(code) ?? code;
   } catch {
     return code;
   }
@@ -130,11 +130,11 @@ export function OrderProtectionSection({ order }: { order: Order }) {
 
   return (
     <Section
-      title={t.title}
+      title={t.title} icon={IconProtection} tone="green"
       actions={
         ip ? (
           <Button variant="outline" size="sm" className="min-h-9" onClick={() => setConfirming(true)}>
-            <Ban className="size-4" aria-hidden />
+            <IconBlock className="size-4" aria-hidden />
             {t.blockIp}
           </Button>
         ) : undefined

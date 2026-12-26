@@ -20,7 +20,7 @@ const TONE = {
   photo:
     "size-8 bg-black/60 text-white before:absolute before:-inset-1.5 before:content-[''] hover:bg-black/75 aria-expanded:bg-black/75",
   plain:
-    "size-11 text-ink-soft hover:bg-ink/8 hover:text-ink aria-expanded:bg-ink/8 aria-expanded:text-ink pointer-fine:size-9",
+    "size-11 text-ink-soft hover:bg-wash/8 hover:text-ink aria-expanded:bg-wash/8 aria-expanded:text-ink pointer-fine:size-9",
 } as const;
 
 export interface ItemMenuProps {

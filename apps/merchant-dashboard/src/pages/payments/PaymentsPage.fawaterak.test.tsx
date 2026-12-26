@@ -80,6 +80,20 @@ describe("Fawaterak on the payments page", () => {
     });
   });
 
+  it("sends nothing while a key is missing, and says which", async () => {
+    serve(fawaterak());
+    const { user } = renderWithProviders(<PaymentsPage />, { route: "/payments?tab=gateways", workspace: owner });
+    await user.click(await screen.findByRole("button", { name: "Connect Fawaterak" }));
+    await user.type(screen.getByLabelText("Client ID"), "client-1");
+    api.connectPaymentGateway.mockClear();
+    await user.click(screen.getByRole("button", { name: "Check keys and connect" }));
+
+    expect(screen.getAllByText("Fill this in.")).toHaveLength(2);
+    expect(screen.getByLabelText("Client secret")).toHaveAccessibleDescription("Fill this in.");
+    expect(screen.getByLabelText("Client ID")).not.toHaveAccessibleDescription("Fill this in.");
+    expect(api.connectPaymentGateway).not.toHaveBeenCalled();
+  });
+
   it("once connected: warns that the shopper pays the fees, says where refunds are made, and needs nothing pasted", async () => {
     serve(fawaterak(connected));
     renderWithProviders(<PaymentsPage />, { route: "/payments?tab=gateways", workspace: owner });

@@ -265,6 +265,20 @@
   align-items: center;
   min-width: 0;
 }
+.xs-header .xs-header__menu[data-long] {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 2px;
+  /* What one line of links takes, so the bar stays as tall as it was. */
+  min-height: 76px;
+}
+.xs-header .xs-header__menu[data-long] + .xs-header__icons {
+  flex: 0 0 auto;
+}
+.xs-header .xs-header__menu[data-long] .xs-header__link {
+  padding-block: 5px;
+}
 .xs-header__link {
   display: inline-flex;
   align-items: center;
@@ -519,6 +533,13 @@
 .xs-own[data-own-heading] > [data-xs-look] :is(h1, h2, h3, h4, h5) {
   color: var(--xs-own-heading);
 }
+/* A slider's, which a look may draw in a colour of its own for one of its layouts. */
+.xs-own[data-own-heading] > .xs-slider .xs-slider__heading {
+  color: var(--xs-own-heading) !important;
+}
+.xs-own[data-own-text] > .xs-slider .xs-slider__line {
+  color: var(--xs-own-text) !important;
+}
 /* Running text. */
 .xs-own[data-own-text] > [data-xs-look] {
   --xs-ink-soft: var(--xs-own-text);
@@ -608,6 +629,13 @@
 }
 .xs-own[data-own-padbottom] > [data-xs-look] {
   padding-bottom: var(--xs-own-pad-bottom) !important;
+}
+/* The space a look keeps outside its slider is replaced by the one the merchant named, not added to it. */
+.xs-own[data-own-padtop] > .xs-slider {
+  margin-top: 0 !important;
+}
+.xs-own[data-own-padbottom] > .xs-slider {
+  margin-bottom: 0 !important;
 }
 .xs-own[data-own-gap] > [data-xs-look] :is(.xs-banners__grid, .xs-products__grid, .xs-features__list, .xs-team__grid, .xs-gallery__row, .xs-minis__inner, .xs-posts__grid, .xs-hero__inner, .xs-split__inner, .xs-features__inner) {
   gap: var(--xs-own-gap) !important;
@@ -846,6 +874,205 @@
 @media (max-width: 639px) {
   .xs-footer [data-xs-hide~="mobile"] {
     display: none !important;
+  }
+}
+
+/* What a merchant may add to the footer (lib/xsLayout, lib/storeShell): absent, nothing here applies. */
+
+/* - as a panel: rounded at the top, lifted off the page. */
+.xs-footer[data-raised] {
+  position: relative;
+  isolation: isolate;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  border-start-start-radius: 40px;
+  border-start-end-radius: 40px;
+  box-shadow: 0 -12px 32px rgb(0 0 0 / 0.05);
+}
+.xs-footer[data-raised]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  width: min(420px, 70vw);
+  height: 380px;
+  border-start-end-radius: 40px;
+  background: repeating-radial-gradient(circle at 100% 0, color-mix(in srgb, currentColor 6%, transparent) 0 1px, transparent 1px 30px);
+  -webkit-mask: radial-gradient(circle at 100% 0, #000 30%, transparent 72%);
+  mask: radial-gradient(circle at 100% 0, #000 30%, transparent 72%);
+  pointer-events: none;
+}
+[dir="rtl"] .xs-footer[data-raised]::after {
+  background: repeating-radial-gradient(circle at 0 0, color-mix(in srgb, currentColor 6%, transparent) 0 1px, transparent 1px 30px);
+  -webkit-mask: radial-gradient(circle at 0 0, #000 30%, transparent 72%);
+  mask: radial-gradient(circle at 0 0, #000 30%, transparent 72%);
+}
+
+/* - the strip of promises along its top. */
+.xs-footer .xs-footer__strip {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 4px 0 34px;
+}
+.xs-footer__strip li {
+  padding: 4px 18px;
+}
+.xs-footer__strip li + li {
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.xs-footer__strip li > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+.xs-footer__strip svg {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  color: var(--zs-accent, var(--color-primary));
+}
+/* Its rule runs edge to edge, whatever the look pads the footer with. */
+.xs-footer__strip + .xs-footer__grid {
+  position: relative;
+  padding-top: 44px;
+}
+.xs-footer:has(> .xs-footer__strip) {
+  overflow-x: clip;
+}
+.xs-footer__strip + .xs-footer__grid::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: -100vw;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* - a link column folded under its title on a phone. */
+.xs-footer__title--fold {
+  display: none;
+}
+
+/* - the payment methods as one picture. */
+.xs-footer__pay-image {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+/* - the policies and the social accounts in the bottom line, which then runs across. */
+.xs-footer__bottom .xs-footer__social {
+  padding-top: 0;
+}
+.xs-footer__policies {
+  position: relative;
+}
+.xs-footer__policies summary {
+  padding-block: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.xs-footer__policies summary::-webkit-details-marker {
+  display: none;
+}
+.xs-footer__policies ul {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 2;
+  min-width: 190px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--color-paper-raised);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
+  color: var(--color-ink);
+  text-align: start;
+  transform: translateX(-50%);
+}
+.xs-footer .xs-footer__policies li {
+  padding: 0;
+}
+.xs-footer .xs-footer__policies li a {
+  display: block;
+  padding-block: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+@media (min-width: 768px) {
+  .xs-footer__bottom[data-across] {
+    flex-flow: row wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+}
+@media (max-width: 767px) {
+  .xs-footer[data-raised],
+  .xs-footer[data-raised]::after {
+    border-start-end-radius: 28px;
+  }
+  .xs-footer[data-raised] {
+    border-start-start-radius: 28px;
+  }
+  .xs-footer .xs-footer__strip {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 0 2px;
+  }
+  .xs-footer__strip li {
+    padding: 12px;
+  }
+  .xs-footer__strip li + li {
+    border-inline-start: 0;
+  }
+  .xs-footer__strip li:nth-child(2n) {
+    border-inline-start: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .xs-footer__strip li:nth-child(n + 3) {
+    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .xs-footer__strip li > * {
+    flex-direction: row;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: start;
+  }
+  .xs-footer__strip svg {
+    width: 26px;
+    height: 26px;
+  }
+  .xs-footer__title--wide,
+  .xs-footer__fold:not([data-open]) {
+    display: none;
+  }
+  .xs-footer .xs-footer__title--fold {
+    display: block;
+    margin-bottom: 14px;
+    padding: 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .xs-footer__title--fold button {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    font: inherit;
+    text-align: start;
+  }
+  .xs-footer__title--fold svg {
+    width: 16px;
+    height: 16px;
+  }
+  .xs-footer__col:has(> .xs-footer__title--fold) {
+    padding-bottom: 14px;
   }
 }
 

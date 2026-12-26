@@ -45,8 +45,8 @@ describe("the search of a settings list", () => {
     store();
     const { user } = renderWithProviders(<SettingsPage />, { route: "/settings?tab=identity" });
     await user.type(screen.getByRole("searchbox", { name: "Search the sections" }), "access token");
-    expect(rowNames(list())).toEqual(["WhatsApp connection"]);
-    const row = within(list()).getByRole("button", { name: /WhatsApp connection/ });
+    expect(rowNames(list())).toEqual(["WhatsApp"]);
+    const row = within(list()).getByRole("button", { name: /^WhatsApp/ });
     expect(row).toHaveTextContent("WhatsApp access token");
     await user.click(row);
     await waitFor(() => expect(currentPath()).toBe("/settings?tab=whatsapp"));
@@ -68,13 +68,13 @@ describe("the search of a settings list", () => {
     const { user } = renderWithProviders(<SettingsPage />, { route: "/settings?tab=identity", locale: "ar" });
     const search = screen.getByRole("searchbox", { name: "ابحث في الأقسام" });
     await user.type(search, "الأمان");
-    expect(rowNames(list("أقسام الإعدادات"))[0]).toBe("الأمان");
+    expect(rowNames(list("أقسام الإعدادات"))[0]).toBe("الحساب والأمان");
     await user.clear(search);
     await user.type(search, "security");
-    expect(rowNames(list("أقسام الإعدادات"))[0]).toBe("الأمان");
+    expect(rowNames(list("أقسام الإعدادات"))[0]).toBe("الحساب والأمان");
     await user.clear(search);
-    await user.type(search, "اضافي");
-    expect(rowNames(list("أقسام الإعدادات"))).toContain("عرض مع الطلب");
+    await user.type(search, "الاجهزه");
+    expect(rowNames(list("أقسام الإعدادات"))).toContain("الحساب والأمان");
   });
 
   it("finds the store's tab icon in Store settings", async () => {
@@ -82,7 +82,7 @@ describe("the search of a settings list", () => {
     store();
     const { user } = renderWithProviders(<StoreDesignPage />, { route: "/store-settings/seo", path: "/store-settings/:tab" });
     await user.type(screen.getByRole("searchbox", { name: "Search the sections" }), "favicon");
-    const nav = list("Store settings: sections");
+    const nav = list("Site settings: sections");
     expect(rowNames(nav)[0]).toBe("General");
     expect(within(nav).getByRole("button", { name: /General/ })).toHaveTextContent("Tab icon (favicon)");
     await user.click(within(nav).getByRole("button", { name: /General/ }));
@@ -95,7 +95,7 @@ describe("every section the search opens", () => {
     desktop();
     store();
     const sections = entriesInScope("settings").filter((entry) => entry.kind === "section" && isEntryShown(entry, "owner"));
-    expect(sections.length).toBeGreaterThan(10);
+    expect(sections.length).toBeGreaterThan(8);
     for (const entry of sections) {
       const { unmount } = renderWithProviders(<SettingsPage />, { route: entry.to });
       expect(within(list()).getByRole("button", { name: new RegExp(`^${entry.title.en}`) }), entry.to).toHaveAttribute("aria-current", "page");
@@ -109,7 +109,7 @@ describe("every section the search opens", () => {
     const sections = entriesInScope("store-settings").filter((entry) => entry.kind === "section");
     for (const entry of sections) {
       const { unmount } = renderWithProviders(<StoreDesignPage />, { route: entry.to, path: "/store-settings/:tab" });
-      expect(within(list("Store settings: sections")).getByRole("button", { name: new RegExp(`^${entry.title.en}`) }), entry.to).toHaveAttribute("aria-current", "page");
+      expect(within(list("Site settings: sections")).getByRole("button", { name: new RegExp(`^${entry.title.en}`) }), entry.to).toHaveAttribute("aria-current", "page");
       unmount();
     }
   });

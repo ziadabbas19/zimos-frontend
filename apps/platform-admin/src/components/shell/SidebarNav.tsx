@@ -1,23 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronDown, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { cn } from "@store-builder/ui";
-import { ZimosLogo } from "@/components/ZimosLogo";
-import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
+import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";
+import { SidebarAccount } from "@/components/shell/SidebarAccount";
+import { useLocale, useT } from "@/i18n/LocaleContext";
 import { findNavItem, useVisibleNav, type NavItem } from "@/lib/nav";
 import { NAV_LABELS_AR, SHELL_STRINGS } from "@/lib/shellStrings";
-
-const NAV_COLLAPSED_KEY = "zimos.console.nav.groups.collapsed";
-
-function readCollapsedGroups(): Record<string, boolean> {
-  try {
-    const raw = localStorage.getItem(NAV_COLLAPSED_KEY);
-    if (raw) return JSON.parse(raw) as Record<string, boolean>;
-  } catch {
-    /* private mode or malformed — every group starts open */
-  }
-  return {};
-}
 
 /** A menu label in the console's language (lib/nav.ts keeps them in English). */
 export function useNavLabel(): (en: string) => string {
@@ -28,9 +17,9 @@ export function useNavLabel(): (en: string) => string {
 /* The merchant dashboard's row, class for class (its components/shell/SidebarNav.tsx):
    the theme draws the brand pill, the hover pane and the motion on these hooks. */
 const ROW =
-  "group/row relative flex items-center gap-2.5 rounded-full text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
-/** Side menu: 36px with a mouse, 44px under a finger. */
-const ROW_RAIL = "zimos-menu-row h-9 px-3 pointer-coarse:h-11";
+  "group/row relative flex items-center gap-[11px] rounded-[0.6875rem] text-sm font-medium transition-[background-color,color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
+/** Side menu: 38px with a mouse, 44px under a finger. Folded to a rail (`data-rail` on the menu) only the icon is drawn. */
+const ROW_RAIL = "zimos-menu-row h-9.5 px-3 pointer-coarse:h-11 group-data-rail/menu:justify-center group-data-rail/menu:px-0";
 /** Phone menu: a 48px tile; a long Arabic label takes a second line instead of being cut. */
 const ROW_SHEET = "zimos-menu-tile min-h-12 py-1.5 ps-3.5 pe-3";
 
@@ -51,6 +40,7 @@ export function NavRow({ item, label, current = false, variant = "rail", onNavig
   return (
     <Link
       to={item.to}
+      title={sheet ? undefined : label}
       aria-current={current ? "page" : undefined}
       onClick={onNavigate}
       data-slot="menu-row"
@@ -66,7 +56,7 @@ export function NavRow({ item, label, current = false, variant = "rail", onNavig
         className={cn("shrink-0", sheet ? "size-5" : "size-[18px]", !current && "text-ink-soft group-hover/row:text-ink")}
         aria-hidden
       />
-      <span className={cn("min-w-0 flex-1", sheet ? "line-clamp-2 leading-tight" : "truncate")}>{label}</span>
+      <span className={cn("min-w-0 flex-1", sheet ? "line-clamp-2 leading-tight" : "truncate group-data-rail/menu:sr-only")}>{label}</span>
     </Link>
   );
 }
@@ -83,7 +73,9 @@ export function ConsoleBadge({ size = "md", className }: { size?: "md" | "lg"; c
     <div
       className={cn(
         "zimos-store-switch pointer-events-none flex w-full items-center text-start",
-        large ? "h-14 gap-3 rounded-[1.25rem] bg-paper-sunken ps-2 pe-3.5" : "h-11 gap-2.5 rounded-[1rem] bg-paper ps-1.5 pe-2.5 ring-1 ring-line",
+        large
+          ? "h-14 gap-3 rounded-[1.25rem] bg-paper-sunken ps-2 pe-3.5"
+          : "h-11 gap-2.5 rounded-[0.875rem] bg-paper ps-1.5 pe-2.5 ring-1 ring-line group-data-rail/menu:justify-center group-data-rail/menu:px-0",
         className
       )}
     >
@@ -96,34 +88,22 @@ export function ConsoleBadge({ size = "md", className }: { size?: "md" | "lg"; c
       >
         <ShieldCheck className={large ? "size-5" : "size-[18px]"} />
       </span>
-      <span className={cn("min-w-0 flex-1 truncate font-semibold text-ink", large ? "text-[15px]" : "text-sm")}>{t.platformAdmin}</span>
+      <span className={cn("min-w-0 flex-1 truncate font-semibold text-ink group-data-rail/menu:sr-only", large ? "text-[15px]" : "text-sm")}>{t.platformAdmin}</span>
     </div>
   );
 }
 
 /**
- * The side menu's contents: the ZIMOS logo, the console's badge, then the
- * groups of lib/nav.ts as this account sees them. A group folds from its
- * heading and stays folded next time; a folded group still shows the row of
- * the page you are on, so the menu never loses track of where you are.
+ * The side menu's contents: the ZIMOS logo, the console's badge, the groups of
+ * lib/nav.ts as this account sees them — each always open under its heading
+ * and a hairline — and the account at the foot. Folded to a rail (`data-rail`
+ * on the menu, AdminLayout) the same markup shows icons only.
  */
 export function SidebarNav() {
   const groups = useVisibleNav();
   const location = useLocation();
   const t = useT(SHELL_STRINGS);
   const label = useNavLabel();
-
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsedGroups);
-  useEffect(() => {
-    try {
-      localStorage.setItem(NAV_COLLAPSED_KEY, JSON.stringify(collapsed));
-    } catch {
-      /* private mode — non-fatal */
-    }
-  }, [collapsed]);
-  // The group that was just unfolded: its rows settle in (the theme's glass/menu.css).
-  const [revealed, setRevealed] = useState<string | null>(null);
-
   const activeTo = findNavItem(location.pathname)?.to;
 
   // The list is longer than the pane: bring the current row into view when the page changes.
@@ -138,20 +118,20 @@ export function SidebarNav() {
     else if (at.bottom > pane.bottom - 24) scroller.scrollTop += at.bottom - (pane.bottom - 24);
   }, [activeTo]);
 
-  function toggle(groupId: string) {
-    setRevealed(collapsed[groupId] ? groupId : null);
-    setCollapsed((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
-  }
-
   return (
     <>
       <div className="shrink-0 px-2.5 pt-3">
         <Link
           to="/"
-          className="flex h-10 items-center rounded-full px-3 transition-opacity hover:opacity-80 motion-reduce:transition-none"
+          className="flex h-10 items-center rounded-xl px-3 transition-opacity group-data-rail/menu:justify-center group-data-rail/menu:px-0 hover:opacity-80 motion-reduce:transition-none"
           aria-label={t.platformAdmin}
         >
-          <ZimosLogo height={22} />
+          <span className="group-data-rail/menu:hidden">
+            <ZimosLogo height={22} />
+          </span>
+          <span className="hidden group-data-rail/menu:block">
+            <ZimosMark size={28} />
+          </span>
         </Link>
         <ConsoleBadge className="mt-1.5" />
       </div>
@@ -163,41 +143,26 @@ export function SidebarNav() {
           ref={scrollRef}
           className="zimos-menu-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pt-2.5 pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {groups.map((group) => {
+          {groups.map((group, index) => {
             const heading = group.label ? label(group.label) : null;
-            // A group without a heading has nothing to click, so it is never folded away.
-            const isClosed = Boolean(heading && collapsed[group.id]);
-            // Folding hides everything in the group except the page you are on.
-            const items = isClosed ? group.items.filter((item) => item.to === activeTo) : group.items;
-            const rowsId = `zimos-nav-${group.id}`;
-
+            const headingId = `zimos-nav-${group.id}`;
             return (
-              <div key={group.id} className="mt-3 first:mt-0">
+              <div
+                key={group.id}
+                role="group"
+                aria-labelledby={heading ? headingId : undefined}
+                className={cn(index > 0 && "zimos-menu-group mt-2 border-t border-line pt-2")}
+              >
                 {heading && (
-                  <button
-                    type="button"
-                    onClick={() => toggle(group.id)}
-                    aria-expanded={!isClosed}
-                    aria-controls={rowsId}
-                    aria-label={fmt(isClosed ? t.expandGroup : t.collapseGroup, { group: heading })}
-                    className="zimos-menu-heading group/heading flex h-7 w-full cursor-pointer items-center gap-1 rounded-full ps-3 pe-2 text-start text-[12px] font-semibold text-primary transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none pointer-coarse:h-11"
+                  <h3
+                    id={headingId}
+                    className="zimos-menu-heading flex h-7 items-center truncate px-3 font-sans text-[12px] font-semibold tracking-normal text-ink-soft group-data-rail/menu:sr-only"
                   >
-                    <span className="min-w-0 flex-1 truncate">{heading}</span>
-                    {/* The caret shows when the heading is pointed at or focused. A finger has
-                        no hover, and a folded group has to say there is more inside. */}
-                    <ChevronDown
-                      className={cn(
-                        "size-3 shrink-0 transition-[opacity,rotate] duration-150 motion-reduce:transition-none pointer-coarse:opacity-100",
-                        isClosed
-                          ? "-rotate-90 opacity-70 rtl:rotate-90"
-                          : "opacity-0 group-hover/heading:opacity-100 group-focus-visible/heading:opacity-100"
-                      )}
-                      aria-hidden
-                    />
-                  </button>
+                    {heading}
+                  </h3>
                 )}
-                <div id={rowsId} data-reveal={revealed === group.id ? "" : undefined} className="flex flex-col gap-0.5">
-                  {items.map((item) => (
+                <div className="flex flex-col gap-0.5">
+                  {group.items.map((item) => (
                     <NavRow key={item.to} item={item} label={label(item.label)} current={item.to === activeTo} />
                   ))}
                 </div>
@@ -206,6 +171,8 @@ export function SidebarNav() {
           })}
         </div>
       </nav>
+
+      <SidebarAccount />
     </>
   );
 }

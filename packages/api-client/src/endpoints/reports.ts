@@ -19,7 +19,8 @@ export interface ReportsRange {
   timeZone: string;
 }
 
-export type ReportsCompare = "previous" | "year" | "none";
+/** `year_weekday`: 52 weeks earlier, a Friday against a Friday. `custom`: compareFrom / compareTo. */
+export type ReportsCompare = "previous" | "year" | "year_weekday" | "custom" | "none";
 export type ReportsUnit = "hour" | "day" | "week" | "month";
 
 export interface ReportsRangeParams {
@@ -27,8 +28,14 @@ export interface ReportsRangeParams {
   to?: string;
 }
 
-export interface ReportsSalesParams extends ReportsRangeParams {
+export interface ReportsCompareParams extends ReportsRangeParams {
   compare?: ReportsCompare;
+  /** Both required with `compare: "custom"`; `compareTo` is exclusive. */
+  compareFrom?: string;
+  compareTo?: string;
+}
+
+export interface ReportsSalesParams extends ReportsCompareParams {
   unit?: ReportsUnit;
 }
 
@@ -43,6 +50,9 @@ export type ReportsKpiKey =
   | "refunds"
   | "netSales"
   | "shipping"
+  | "taxes"
+  | "otherCharges"
+  | "ordersFulfilled"
   | "unitsSold"
   | "deliveredSales"
   | "confirmationRate"
@@ -68,11 +78,15 @@ export interface ReportsSeriesPoint {
   /** Start of the bucket in the store's time zone, "YYYY-MM-DDTHH:mm". */
   bucket: string;
   sales: number;
+  grossSales: number;
   deliveredSales: number;
   orders: number;
+  ordersFulfilled: number;
   sessions: number;
   averageOrderValue: number;
   conversionRate: number | null;
+  /** Of the bucket's buyers, those who had ordered before it. Null without a buyer. */
+  returningCustomerRate: number | null;
 }
 
 export type ReportsFunnelStepKey = "sessions" | "product" | "cart" | "checkout" | "purchase";

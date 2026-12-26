@@ -1,3 +1,4 @@
+import { HelpMark } from "@/components/HelpMark";
 import { IconBoxes, IconClock, IconHourglass, IconReceipt, IconReturns, IconRuler, IconTree, type IconComponent } from "@/components/icons";
 import { ReportLinks } from "@/components/report";
 import { useT } from "@/i18n/LocaleContext";
@@ -65,10 +66,12 @@ export function StoreReportsMenu() {
   const t = useT(STORE_REPORT_STRINGS);
   return (
     <section aria-labelledby="more-reports-title" className="mt-8">
-      <h2 id="more-reports-title" className="text-[15px] leading-6 font-semibold text-ink">
-        {t.moreReports}
-      </h2>
-      <p className="mt-0.5 mb-3 text-[13px] leading-5 text-ink-soft">{t.moreReportsHint}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 id="more-reports-title" className="text-[15px] leading-6 font-semibold text-ink">
+          {t.moreReports}
+        </h2>
+        <HelpMark>{t.moreReportsHint}</HelpMark>
+      </div>
       <StoreReportsList />
     </section>
   );

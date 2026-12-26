@@ -4,7 +4,9 @@ import type { Order } from "@store-builder/api-client";
 import { formatMoney } from "@/lib/format";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { CopyButton } from "@/components/CopyButton";
+import { ToneIcon } from "@/components/IconTile";
 import { StatusBadge } from "@/components/StatusBadge";
+import { IconDiscounts } from "@/components/icons";
 
 const STRINGS = {
   en: {
@@ -77,7 +79,10 @@ export function OrderDiscountsCard({ order }: { order: Order }) {
     <Card>
       <CardContent className="space-y-3 pt-6 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+            <ToneIcon icon={IconDiscounts} tone="pink" />
+            {t.title}
+          </h2>
           <Link to="/discounts" className="text-sm text-primary hover:underline">
             {t.manage}
           </Link>

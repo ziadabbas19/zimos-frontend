@@ -7,10 +7,14 @@ interface ModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Drawn in place of the title row, for a dialog that opens with a mark of its own; `title` still names it. */
+  header?: ReactNode;
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
+  /** A click beside the dialog leaves it open: something typed in it would be lost. */
+  holdOpen?: boolean;
 }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]';
@@ -47,8 +51,9 @@ function keepFocusInside(event: ReactKeyboardEvent<HTMLDivElement>) {
  * The target is picked once per instance, on first open, so the dialog's
  * content is never remounted under the merchant. Focus moves into the dialog
  * when it opens, stays there, and goes back where it was when it closes.
+ * Of two dialogs one over the other, Escape closes the one on top.
  */
-export function Modal({ open, onClose, title, description, children, footer, className }: ModalProps) {
+export function Modal({ open, onClose, title, header, description, children, footer, className, holdOpen = false }: ModalProps) {
   const target = useRef<HTMLElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   // Read while rendering: by the time an effect runs, a field with autoFocus has taken the focus.
@@ -74,7 +79,12 @@ export function Modal({ open, onClose, title, description, children, footer, cla
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (dialogs[dialogs.length - 1] !== panel.current) return;
+      // Closed at once, it would leave the dialog under it on top for the same key press.
+      e.stopImmediatePropagation();
+      onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -85,8 +95,8 @@ export function Modal({ open, onClose, title, description, children, footer, cla
 
   return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 py-12"
-      onMouseDown={onClose}
+      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-scrim p-4 py-12"
+      onMouseDown={holdOpen ? undefined : onClose}
     >
       <div
         ref={panel}
@@ -96,18 +106,20 @@ export function Modal({ open, onClose, title, description, children, footer, cla
         tabIndex={-1}
         onKeyDown={keepFocusInside}
         className={cn(
-          "zimos-glass glass-dialog w-full max-w-lg rounded-[var(--radius-card)] outline-none",
+          "zimos-glass glass-dialog w-full max-w-lg rounded-[1.25rem] outline-none",
           className
         )}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="border-b border-line px-5 py-4">
-          <h2 className="font-display text-lg font-medium text-ink">{title}</h2>
-          {description && <p className="mt-1 text-sm text-ink-soft">{description}</p>}
-        </div>
-        <div className="px-5 py-4">{children}</div>
+        {header ?? (
+          <div className="border-b border-line px-4 py-3">
+            <h2 className="font-display text-[17px] leading-6 font-bold text-ink">{title}</h2>
+            {description && <p className="mt-1 text-sm text-ink-soft">{description}</p>}
+          </div>
+        )}
+        <div className="p-4">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-line px-5 py-4">
+          <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
             {footer}
           </div>
         )}

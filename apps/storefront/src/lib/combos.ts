@@ -121,13 +121,13 @@ export function comboLineFullTotal(line: Pick<CartLine, "comboId" | "fullUnitPri
   return full > line.lineTotal ? full : null;
 }
 
-/** A combo line's pictures: its products' (up to two, side by side), from the catalogue. */
+/** A combo line's pictures: its products' (up to two, side by side). */
 export function comboLineImages(line: CartLine, byVariant: Map<string, StorefrontProduct>): string[] {
-  const variantIds = line.combo?.items.map((item) => item.variantId) ?? [line.variantId];
+  const parts = line.combo?.items ?? [{ variantId: line.variantId, imageUrl: line.product?.imageUrl }];
   const urls: string[] = [];
-  for (const id of variantIds) {
-    const product = byVariant.get(id);
-    const url = product ? lineImage(product, id) : null;
+  for (const part of parts) {
+    const product = part.imageUrl === undefined ? byVariant.get(part.variantId) : undefined;
+    const url = part.imageUrl ?? (product ? lineImage(product, part.variantId) : null);
     if (url && !urls.includes(url)) urls.push(url);
   }
   return urls.slice(0, 2);
@@ -155,7 +155,7 @@ export function cartQuoteLines(items: CartLine[]): QuoteLine[] {
 export function cartProductIds(items: CartLine[], byVariant: Map<string, StorefrontProduct>): string[] {
   const ids: string[] = [];
   for (const line of items) {
-    const lineIds = line.combo ? line.combo.items.map((item) => item.productId) : [byVariant.get(line.variantId)?.id];
+    const lineIds = line.combo ? line.combo.items.map((item) => item.productId) : [line.product?.id ?? byVariant.get(line.variantId)?.id];
     for (const id of lineIds) if (id && !ids.includes(id)) ids.push(id);
   }
   return ids;

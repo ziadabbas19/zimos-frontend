@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { Inbox } from "lucide-react";
+import { IconTray } from "@/components/icons";
 import { buttonVariants } from "@store-builder/ui";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
@@ -14,7 +14,7 @@ import { RfmGroupsTab } from "./crm/RfmGroupsTab";
 
 const STRINGS = {
   en: {
-    title: "Contacts",
+    title: "Customers",
     description: "Everyone your store knows: customers who ordered and leads who left their details.",
     tabs: "Contacts view",
     all: "All",
@@ -23,7 +23,7 @@ const STRINGS = {
     forms: "Form submissions",
   },
   ar: {
-    title: "جهات الاتصال",
+    title: "العملاء",
     description: "كل من يعرفه متجرك: العملاء الذين طلبوا والمحتملون الذين تركوا بياناتهم.",
     tabs: "طريقة عرض جهات الاتصال",
     all: "الكل",
@@ -73,7 +73,7 @@ export function ContactsPage() {
         description={t.description}
         actions={
           <Link to="/form-submissions" className={buttonVariants({ variant: "outline" })}>
-            <Inbox className="size-4" aria-hidden />
+            <IconTray className="size-4" aria-hidden />
             {t.forms}
           </Link>
         }

@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
 /* Everything after Tailwind itself is shared with the platform console:
    packages/ui/src/theme/app.css. */
 @import "../../../packages/ui/src/theme/app.css";
@@ -29,6 +28,34 @@
   }
   100% {
     outline-color: transparent;
+  }
+}
+
+/* The help assistant (components/help/AssistantMark.tsx) blinks: once, then a while
+   later twice in a row, so it never reads as a metronome. Still for reduced motion. */
+.zimos-assistant-eyes {
+  transform-origin: 256px 250px;
+  animation: zimos-assistant-blink 8s linear infinite;
+}
+@keyframes zimos-assistant-blink {
+  0%,
+  35%,
+  38%,
+  88%,
+  91%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  36.5%,
+  89.5%,
+  92.5% {
+    transform: scaleY(0.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zimos-assistant-eyes {
+    animation: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

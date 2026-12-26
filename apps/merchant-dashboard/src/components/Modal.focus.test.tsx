@@ -92,4 +92,21 @@ describe("a dialog and the keyboard", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("closes only the dialog on top with Escape", () => {
+    const under = vi.fn();
+    const over = vi.fn();
+    const dialogs = (second: boolean) => (
+      <Modal open title="Under" onClose={under}>
+        <Modal open={second} title="Over" onClose={over}>
+          <button>Inside</button>
+        </Modal>
+      </Modal>
+    );
+    const { rerender } = render(dialogs(false));
+    rerender(dialogs(true));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(over).toHaveBeenCalledTimes(1);
+    expect(under).not.toHaveBeenCalled();
+  });
 });

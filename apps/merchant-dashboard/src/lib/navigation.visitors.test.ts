@@ -24,7 +24,7 @@ describe("the Visitors menu entry", () => {
     const item = nav.NAV_ITEMS.find((i) => i.key === "visitors");
     expect(item?.to).toBe("/analytics/visitors");
     expect(item?.requires).toEqual(["analytics.view"]);
-    expect(nav.NAV_GROUPS.find((g) => g.items.some((i) => i.key === "visitors"))?.id).toBe("analytics");
+    expect(nav.NAV_GROUPS.find((g) => g.items.some((i) => i.key === "visitors"))?.id).toBe("growth");
     expect(nav.NAV_LABELS.en.visitors).toBe("Visitors");
     expect(nav.NAV_LABELS.ar.visitors).toBe("الزوار");
   });

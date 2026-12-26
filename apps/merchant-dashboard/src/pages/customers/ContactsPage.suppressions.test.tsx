@@ -69,7 +69,7 @@ describe("Contacts and the suppressed addresses", () => {
     flags.suppressions = true;
     fakeBackend({ "GET /email-suppressions": { suppressions: [], next: null } });
     renderWithProviders(<ContactsPage />, { route: "/customers?tab=suppressed", locale: "ar" });
-    expect(await screen.findByText("لا توجد عناوين موقوفة — كل رسائلك تصل")).toBeInTheDocument();
+    expect(await screen.findByText("لا توجد عناوين موقوفة")).toBeInTheDocument();
   });
 });
 

@@ -139,6 +139,8 @@ export interface OrderSnapshot {
   subtotalAmount: number;
   discountAmount: number;
   shippingAmount: number;
+  /** The store had no price for the delivery: the confirmation call settles it. */
+  shippingPending?: boolean;
   totalAmount: number;
   /** `combo`: the name of the combo the line was bought in (lib/combos); absent on other lines and older snapshots. */
   items: { name: string; options: string; quantity: number; lineTotal: number; combo?: string }[];
@@ -160,6 +162,7 @@ export function snapshotFromOrder(order: Order, phone: string): OrderSnapshot {
     subtotalAmount: parseMoney(order.subtotalAmount),
     discountAmount: parseMoney(order.discountAmount),
     shippingAmount: parseMoney(order.shippingAmount),
+    shippingPending: (order as { shippingSnapshot?: { rule?: string } }).shippingSnapshot?.rule === "no_rate",
     totalAmount: parseMoney(order.totalAmount),
     etaMinutes: (order as { shippingSnapshot?: { etaMinutes?: number | null } }).shippingSnapshot?.etaMinutes ?? null,
     items: (order.items ?? []).map((item) => ({

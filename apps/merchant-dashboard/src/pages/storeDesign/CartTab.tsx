@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, Input, SkeletonBar, cn } from "@store-builder/ui";
 import {
-  CART_SHEET_DEFAULTS,
   CART_SHEET_DURATION_MS,
   CART_SHEET_MAX_TRUST_ITEMS,
   CART_SHEET_TRUST_TEXT_MAX,
@@ -20,7 +19,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
-import { IconDelete, IconPlus } from "@/components/icons";
+import { IconClock, IconDelete, IconEye, IconLightning, IconPlus, IconSliders, IconVerified } from "@/components/icons";
 import { DataState } from "@/components/DataState";
 import { Field } from "@/components/Field";
 import { Section } from "@/components/Section";
@@ -53,25 +52,23 @@ import { useSettingsEditor } from "./useSettingsEditor";
 const STRINGS = {
   en: {
     title: "Cart behavior",
-    description: "How your store's cart opens and moves, for every shopper.",
-    defaults: "Your store uses the default cart: it opens after “Add to cart” and from the cart icon, as a bottom sheet on phones and a side drawer on wide screens.",
     whenTitle: "When the cart opens",
-    whenHint: "The cart opens over the page the shopper is on, so they never lose their place.",
+    whenHint: "The cart opens over the page the shopper is on.",
     addToCart: "After “Add to cart”",
-    addToCartHint: "On by default: opens by itself once a product is added. Off: the button says “added” and the cart count moves.",
+    addToCartHint: "Off: the button says “added” and the cart count moves.",
     cartIcon: "When the shopper taps the cart icon",
     cartIconHint: "Off: the icon goes to the cart page.",
     quickOrder: "From the “Order now” button",
-    quickOrderHint: "Opens on that product with its totals and the cash-on-delivery order form, so the shopper orders right there.",
+    quickOrderHint: "Opens on that product with its totals and the cash-on-delivery order form.",
     offForAll: "Off for all",
-    offForAllHint: "No sheet anywhere: the cart is its own page. Your choices above are kept for when you turn it back on.",
+    offForAllHint: "The cart becomes its own page. Your choices above are kept.",
     howTitle: "How it appears",
     auto: "Automatic",
     autoHint: "Bottom sheet on phones, side drawer on wide screens",
     bottom_sheet: "Bottom sheet",
     bottom_sheetHint: "Rises from the bottom of the screen",
     side_drawer: "Side drawer",
-    side_drawerHint: "Slides in from the side, mirrored with the language: from the left in Arabic, from the right in English",
+    side_drawerHint: "From the left in Arabic, from the right in English",
     popup: "Centered popup",
     popupHint: "A window in the middle of the screen",
     speedTitle: "Animation speed",
@@ -80,7 +77,6 @@ const STRINGS = {
     normal: "Normal",
     none: "None",
     preview: "Preview",
-    previewHint: "How the cart opens, at the speed you chose.",
     previewLanguage: "Preview language",
     opensFrom: "Opens: {list}",
     opensNone: "No tap opens it: the cart icon goes to the cart page.",
@@ -92,8 +88,8 @@ const STRINGS = {
     computer: "Computer",
     offPreview: "The cart sheet is off: the cart icon and the buttons go to the cart page.",
     trustTitle: "Lines under the checkout button",
-    trustHint: "Short promises your store keeps, like how it takes payment. Shown in the cart for every shopper; only the lines you write and switch on.",
-    trustMoved: "These lines were written on the Cart rewards page. They live here now: saving keeps them here.",
+    trustHint: "Short promises, like how you take payment. Only the lines switched on show in the cart.",
+    trustMoved: "These lines moved here from the Cart rewards page. Save to keep them.",
     trustAr: "In Arabic",
     trustEn: "In English",
     trustOn: "Show line {n}",
@@ -109,25 +105,23 @@ const STRINGS = {
   },
   ar: {
     title: "سلوك السلة",
-    description: "طريقة فتح سلة متجرك وحركتها، لكل العملاء.",
-    defaults: "متجرك يستخدم السلة الافتراضية: تفتح بعد «أضف للسلة» ومن أيقونة السلة، كلوحة من الأسفل على الهاتف وكدرج جانبي على الشاشات العريضة.",
     whenTitle: "متى تفتح السلة",
-    whenHint: "تفتح السلة فوق الصفحة التي يتصفحها العميل، فلا يفقد مكانه.",
+    whenHint: "تفتح السلة فوق الصفحة التي يتصفحها العميل.",
     addToCart: "بعد «أضف للسلة»",
-    addToCartHint: "مفعّل افتراضيًا: تفتح تلقائيًا بعد إضافة منتج. عند الإيقاف يعرض الزر «تمت الإضافة» ويتغير عدد السلة.",
+    addToCartHint: "عند الإيقاف يعرض الزر «تمت الإضافة» ويتغير عدد السلة.",
     cartIcon: "عند الضغط على أيقونة السلة",
     cartIconHint: "عند الإيقاف تنتقل الأيقونة إلى صفحة السلة.",
     quickOrder: "من زر «اطلب الآن»",
-    quickOrderHint: "تفتح على هذا المنتج مع الإجمالي ونموذج الطلب بالدفع عند الاستلام، فيطلب العميل منها مباشرة.",
+    quickOrderHint: "تفتح على هذا المنتج مع الإجمالي ونموذج الطلب بالدفع عند الاستلام.",
     offForAll: "إيقاف للجميع",
-    offForAllHint: "لا لوحة في أي مكان: السلة صفحة مستقلة. تبقى اختياراتك أعلاه محفوظة لحين إعادة التشغيل.",
+    offForAllHint: "تصبح السلة صفحة مستقلة. تبقى اختياراتك أعلاه محفوظة.",
     howTitle: "طريقة الظهور",
     auto: "تلقائي",
     autoHint: "لوحة من الأسفل على الهاتف، ودرج جانبي على الشاشات العريضة",
     bottom_sheet: "لوحة من الأسفل",
     bottom_sheetHint: "تصعد من أسفل الشاشة",
     side_drawer: "درج جانبي",
-    side_drawerHint: "ينزلق من الجانب حسب اتجاه اللغة: من اليسار في العربية ومن اليمين في الإنجليزية",
+    side_drawerHint: "من اليسار في العربية، ومن اليمين في الإنجليزية",
     popup: "نافذة في المنتصف",
     popupHint: "نافذة في وسط الشاشة",
     speedTitle: "سرعة الحركة",
@@ -136,7 +130,6 @@ const STRINGS = {
     normal: "عادية",
     none: "بدون حركة",
     preview: "معاينة",
-    previewHint: "طريقة فتح السلة بالسرعة التي اخترتها.",
     previewLanguage: "لغة المعاينة",
     opensFrom: "تفتح: {list}",
     opensNone: "لا شيء يفتحها: أيقونة السلة تنتقل إلى صفحة السلة.",
@@ -148,8 +141,8 @@ const STRINGS = {
     computer: "الكمبيوتر",
     offPreview: "لوحة السلة متوقفة: أيقونة السلة والأزرار تنتقل إلى صفحة السلة.",
     trustTitle: "سطور تحت زر إتمام الطلب",
-    trustHint: "وعود قصيرة يلتزم بها متجرك، مثل طريقة الدفع. تظهر في السلة لكل العملاء، ولا يظهر إلا ما تكتبه وتفعّله.",
-    trustMoved: "هذه السطور كُتبت في صفحة مكافآت السلة، ومكانها الآن هنا: الحفظ يُبقيها هنا.",
+    trustHint: "وعود قصيرة، مثل طريقة الدفع. لا يظهر في السلة إلا السطر المفعّل.",
+    trustMoved: "انتقلت هذه السطور إلى هنا من صفحة مكافآت السلة. احفظ لتبقى.",
     trustAr: "بالعربية",
     trustEn: "بالإنجليزية",
     trustOn: "إظهار السطر {n}",
@@ -218,8 +211,6 @@ function CartTabForm({ loaded }: { loaded: CartSheetStaffView }) {
   const off = !draft.enabled;
   const setOpenOn = (key: keyof CartSheetSettings["openOn"], value: boolean) => setDraft((prev) => ({ ...prev, openOn: { ...prev.openOn, [key]: value } }));
   const setTrust = (key: string, change: Partial<TrustDraft>) => setDraft((prev) => ({ ...prev, trust: prev.trust.map((item) => (item.key === key ? { ...item, ...change } : item)) }));
-  const { trust: savedTrust, ...savedSettings } = editor.saved;
-  const neverChosen = JSON.stringify(savedSettings) === JSON.stringify(CART_SHEET_DEFAULTS) && savedTrust.length === 0;
   const errors = cartSheetTrustErrors(trustItemsOf(draft.trust));
   const errorOf = (index: number) => {
     const error = showErrors ? errors[`trustItems.${index}.text`] : undefined;
@@ -242,105 +233,111 @@ function CartTabForm({ loaded }: { loaded: CartSheetStaffView }) {
   return (
     <div className="space-y-5">
       <ReadOnlyNotice editable={editable} />
-      {neverChosen && <p className="rounded-[0.5rem] bg-paper px-4 py-3 text-sm text-ink-soft">{t.defaults}</p>}
+      {/* Where there is room the cart is seen beside what shapes it. */}
+      <div className="grid gap-5 @4xl:grid-cols-2 @4xl:items-start">
+        <div className="min-w-0 space-y-5">
+          <Section title={t.whenTitle} icon={IconClock} tone="amber" description={t.whenHint}>
+            <div className="divide-y divide-line">
+              <ToggleRow label={t.addToCart} hint={t.addToCartHint} checked={draft.openOn.addToCart} disabled={locked || off} onChange={(v) => setOpenOn("addToCart", v)} />
+              <ToggleRow label={t.cartIcon} hint={t.cartIconHint} checked={draft.openOn.cartIcon} disabled={locked || off} onChange={(v) => setOpenOn("cartIcon", v)} />
+              <ToggleRow label={t.quickOrder} hint={t.quickOrderHint} checked={draft.openOn.quickOrder} disabled={locked || off} onChange={(v) => setOpenOn("quickOrder", v)} />
+              <ToggleRow label={t.offForAll} hint={t.offForAllHint} checked={off} disabled={locked} onChange={(v) => setDraft((prev) => ({ ...prev, enabled: !v }))} />
+            </div>
+          </Section>
 
-      <Section title={t.whenTitle} description={t.whenHint}>
-        <div className="divide-y divide-line">
-          <ToggleRow label={t.addToCart} hint={t.addToCartHint} checked={draft.openOn.addToCart} disabled={locked || off} onChange={(v) => setOpenOn("addToCart", v)} />
-          <ToggleRow label={t.cartIcon} hint={t.cartIconHint} checked={draft.openOn.cartIcon} disabled={locked || off} onChange={(v) => setOpenOn("cartIcon", v)} />
-          <ToggleRow label={t.quickOrder} hint={t.quickOrderHint} checked={draft.openOn.quickOrder} disabled={locked || off} onChange={(v) => setOpenOn("quickOrder", v)} />
-          <ToggleRow label={t.offForAll} hint={t.offForAllHint} checked={off} disabled={locked} onChange={(v) => setDraft((prev) => ({ ...prev, enabled: !v }))} />
+          <Section title={t.howTitle} icon={IconSliders} tone="blue">
+            <fieldset disabled={locked || off} className="grid gap-2 sm:grid-cols-2">
+              <legend className="sr-only">{t.howTitle}</legend>
+              {PRESENTATIONS.map((p) => (
+                <label
+                  key={p}
+                  className={cn(
+                    "flex min-h-11 cursor-pointer items-start gap-3 rounded-[0.5rem] border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40",
+                    draft.presentation === p ? "border-primary bg-primary/5" : "border-line hover:bg-paper",
+                    (locked || off) && "cursor-default opacity-60"
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="cart-presentation"
+                    value={p}
+                    checked={draft.presentation === p}
+                    onChange={() => setDraft((prev) => ({ ...prev, presentation: p }))}
+                    className="mt-1 size-4 shrink-0 accent-primary"
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-ink">{t[p]}</span>
+                    <span className="block text-xs text-ink-soft">{t[`${p}Hint`]}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          </Section>
+
+          <Section title={t.speedTitle} icon={IconLightning} tone="amber" description={t.speedHint}>
+            <Segmented
+              value={draft.speed}
+              onChange={(speed) => !locked && !off && setDraft((prev) => ({ ...prev, speed }))}
+              label={t.speedTitle}
+              options={SPEEDS.map((s) => ({ value: s, label: t[s] }))}
+            />
+          </Section>
+
+          <Section title={t.trustTitle} icon={IconVerified} tone="green" description={t.trustHint}>
+            <div className="space-y-3">
+              {fromRewards && <p className="rounded-[0.5rem] bg-paper px-3 py-2 text-xs text-ink-soft">{t.trustMoved}</p>}
+              <ol className="space-y-3">
+                {draft.trust.map((item, index) => (
+                  <li key={item.key} className="space-y-2 rounded-xl p-3 ring-1 ring-line">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Field label={t.trustAr} error={errorOf(index)}>
+                        {(aria) => <Input {...aria} dir="rtl" lang="ar" value={item.ar} placeholder={t.trustPlaceholderAr} maxLength={CART_SHEET_TRUST_TEXT_MAX} disabled={locked} onChange={(e) => setTrust(item.key, { ar: e.target.value })} className="min-h-11" />}
+                      </Field>
+                      <Field label={t.trustEn}>
+                        {(aria) => <Input {...aria} dir="ltr" lang="en" value={item.en} placeholder={t.trustPlaceholderEn} maxLength={CART_SHEET_TRUST_TEXT_MAX} disabled={locked} onChange={(e) => setTrust(item.key, { en: e.target.value })} className="min-h-11" />}
+                      </Field>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex-1">
+                        <ToggleRow label={fmt(t.trustOn, { n: index + 1 })} checked={item.enabled} disabled={locked} onChange={(enabled) => setTrust(item.key, { enabled })} />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-11 text-ink-soft hover:text-danger"
+                        aria-label={fmt(t.trustRemove, { n: index + 1 })}
+                        disabled={locked}
+                        onClick={() => setDraft((prev) => ({ ...prev, trust: prev.trust.filter((x) => x.key !== item.key) }))}
+                      >
+                        <IconDelete className="size-4" aria-hidden />
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  disabled={locked || draft.trust.length >= CART_SHEET_MAX_TRUST_ITEMS}
+                  onClick={() => setDraft((prev) => ({ ...prev, trust: [...prev.trust, ...trustDraftsOf([{ text: { ar: "", en: "" }, enabled: true }])] }))}
+                >
+                  <IconPlus className="size-4" aria-hidden />
+                  {t.trustAdd}
+                </Button>
+                <span className="text-xs text-ink-soft">{fmt(t.trustMax, { max: CART_SHEET_MAX_TRUST_ITEMS })}</span>
+              </div>
+            </div>
+          </Section>
+
         </div>
-      </Section>
 
-      <Section title={t.howTitle}>
-        <fieldset disabled={locked || off} className="grid gap-2 sm:grid-cols-2">
-          <legend className="sr-only">{t.howTitle}</legend>
-          {PRESENTATIONS.map((p) => (
-            <label
-              key={p}
-              className={cn(
-                "flex min-h-11 cursor-pointer items-start gap-3 rounded-[0.5rem] border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40",
-                draft.presentation === p ? "border-primary bg-primary/5" : "border-line hover:bg-paper",
-                (locked || off) && "cursor-default opacity-60"
-              )}
-            >
-              <input
-                type="radio"
-                name="cart-presentation"
-                value={p}
-                checked={draft.presentation === p}
-                onChange={() => setDraft((prev) => ({ ...prev, presentation: p }))}
-                className="mt-1 size-4 shrink-0 accent-primary"
-              />
-              <span className="min-w-0">
-                <span className="block text-sm font-medium text-ink">{t[p]}</span>
-                <span className="block text-xs text-ink-soft">{t[`${p}Hint`]}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-      </Section>
-
-      <Section title={t.speedTitle} description={t.speedHint}>
-        <Segmented
-          value={draft.speed}
-          onChange={(speed) => !locked && !off && setDraft((prev) => ({ ...prev, speed }))}
-          label={t.speedTitle}
-          options={SPEEDS.map((s) => ({ value: s, label: t[s] }))}
-        />
-      </Section>
-
-      <Section title={t.trustTitle} description={t.trustHint}>
-        <div className="space-y-3">
-          {fromRewards && <p className="rounded-[0.5rem] bg-paper px-3 py-2 text-xs text-ink-soft">{t.trustMoved}</p>}
-          <ol className="space-y-3">
-            {draft.trust.map((item, index) => (
-              <li key={item.key} className="space-y-2 rounded-xl p-3 ring-1 ring-line">
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <Field label={t.trustAr} error={errorOf(index)}>
-                    {(aria) => <Input {...aria} dir="rtl" lang="ar" value={item.ar} placeholder={t.trustPlaceholderAr} maxLength={CART_SHEET_TRUST_TEXT_MAX} disabled={locked} onChange={(e) => setTrust(item.key, { ar: e.target.value })} className="min-h-11" />}
-                  </Field>
-                  <Field label={t.trustEn}>
-                    {(aria) => <Input {...aria} dir="ltr" lang="en" value={item.en} placeholder={t.trustPlaceholderEn} maxLength={CART_SHEET_TRUST_TEXT_MAX} disabled={locked} onChange={(e) => setTrust(item.key, { en: e.target.value })} className="min-h-11" />}
-                  </Field>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex-1">
-                    <ToggleRow label={fmt(t.trustOn, { n: index + 1 })} checked={item.enabled} disabled={locked} onChange={(enabled) => setTrust(item.key, { enabled })} />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="size-11 text-ink-soft hover:text-danger"
-                    aria-label={fmt(t.trustRemove, { n: index + 1 })}
-                    disabled={locked}
-                    onClick={() => setDraft((prev) => ({ ...prev, trust: prev.trust.filter((x) => x.key !== item.key) }))}
-                  >
-                    <IconDelete className="size-4" aria-hidden />
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11"
-              disabled={locked || draft.trust.length >= CART_SHEET_MAX_TRUST_ITEMS}
-              onClick={() => setDraft((prev) => ({ ...prev, trust: [...prev.trust, ...trustDraftsOf([{ text: { ar: "", en: "" }, enabled: true }])] }))}
-            >
-              <IconPlus className="size-4" aria-hidden />
-              {t.trustAdd}
-            </Button>
-            <span className="text-xs text-ink-soft">{fmt(t.trustMax, { max: CART_SHEET_MAX_TRUST_ITEMS })}</span>
-          </div>
+        <div className="min-w-0 @4xl:sticky @4xl:top-24">
+          <CartSheetPreview settings={draft} trust={draft.trust} />
         </div>
-      </Section>
-
-      <CartSheetPreview settings={draft} trust={draft.trust} />
+      </div>
 
       <SettingsFormFooter editable={editable} dirty={editor.dirty} saving={saving} error={editor.error ?? (showErrors && Object.keys(errors).length > 0 ? t.fix : null)} onSave={save} onReset={editor.reset} />
     </div>
@@ -382,8 +379,7 @@ export function CartSheetPreview({ settings, trust = [] }: { settings: Omit<Cart
   const opens = (["addToCart", "cartIcon", "quickOrder"] as const).filter((key) => settings.openOn[key]);
   return (
     <Section
-      title={t.preview}
-      description={t.previewHint}
+      title={t.preview} icon={IconEye} tone="violet"
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Segmented value={lang} onChange={setLang} label={t.previewLanguage} size="sm" options={[{ value: "ar", label: "العربية" }, { value: "en", label: "English" }]} />

@@ -47,7 +47,7 @@ const STRINGS = {
     uploadVideo: "Upload a video",
     preparing: "Getting it ready…",
     uploading: "Uploading {i} of {n}…",
-    uploadedMany: "{n} files uploaded — pick one.",
+    uploadedMany: "{n} files uploaded. Pick one.",
     pickImage: "Use the picture uploaded {when}",
     pickVideo: "Use the video uploaded {when}",
     pickProduct: "Use this picture of {name}",
@@ -58,7 +58,7 @@ const STRINGS = {
     searching: "Searching…",
     resultsFor: "Photos of products named “{q}”",
     noResults: "No product by that name has a photo.",
-    noResultsHint: "Files uploaded straight to the library have no name to search by — clear the search to see them all.",
+    noResultsHint: "Files uploaded straight to the library have no name to search by. Clear the search to see them all.",
     searchFailed: "The search didn't go through.",
     loadFailed: "We couldn't load your library.",
     retry: "Try again",
@@ -82,7 +82,7 @@ const STRINGS = {
     uploadVideo: "رفع مقطع فيديو",
     preparing: "جارٍ التجهيز…",
     uploading: "جارٍ رفع {i} من {n}…",
-    uploadedMany: "رُفعت {n} ملفات — اختر واحدًا.",
+    uploadedMany: "رُفعت {n} ملفات. اختر واحدًا.",
     pickImage: "استخدام الصورة المرفوعة {when}",
     pickVideo: "استخدام مقطع الفيديو المرفوع {when}",
     pickProduct: "استخدام هذه الصورة من {name}",
@@ -93,7 +93,7 @@ const STRINGS = {
     searching: "جارٍ البحث…",
     resultsFor: "صور المنتجات التي يحتوي اسمها على «{q}»",
     noResults: "لا يوجد منتج بهذا الاسم له صورة.",
-    noResultsHint: "الملفات المرفوعة إلى المكتبة مباشرة ليس لها اسم يُبحث به — امسح البحث لعرضها كلها.",
+    noResultsHint: "الملفات المرفوعة إلى المكتبة مباشرة ليس لها اسم يُبحث به. امسح البحث لعرضها كلها.",
     searchFailed: "لم يكتمل البحث.",
     loadFailed: "تعذّر تحميل مكتبتك.",
     retry: "إعادة المحاولة",
@@ -126,6 +126,8 @@ export interface MediaPickerProps {
 /** One thing that can be picked, from the library or from a product's own photos. */
 interface Tile {
   key: string;
+  /** Its small copy, when the library has one. */
+  thumbnail?: string | null;
   url: string;
   id?: string;
   mimeType: string;
@@ -195,7 +197,7 @@ function useProductSearch(workspaceId: string, query: string) {
 function TileButton({ tile, picked, onPick, t }: { tile: Tile; picked: boolean; onPick: () => void; t: Strings }) {
   const [broken, setBroken] = useState(false);
   const video = tile.mimeType.startsWith("video/");
-  const src = imageSrc(tile.url) ?? tile.url;
+  const src = imageSrc(tile.thumbnail ?? tile.url) ?? tile.url;
   return (
     <li>
       <button
@@ -376,6 +378,7 @@ function PickerBody({ accept, onPick, onDone }: { accept: Accept; onPick: MediaP
   const libraryTiles: Tile[] = wanted.map((asset) => ({
     key: `m:${asset.id}`,
     url: asset.url,
+    thumbnail: asset.thumbnailUrl,
     id: asset.id,
     mimeType: asset.mimeType,
     label: fmt(accept === "video" ? t.pickVideo : t.pickImage, { when: formatDateTime(asset.createdAt) }),

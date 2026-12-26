@@ -16,6 +16,10 @@ type Listener = (event: InboxStreamEvent) => void;
 
 const listeners = new Map<string, Set<Listener>>();
 const sources = new Map<string, { close: () => void }>();
+/** The stores whose stream is open now: their page polls seldom (InboxPage usePolling). */
+const connected = new Set<string>();
+
+export const isInboxLive = (workspaceId: string) => connected.has(workspaceId);
 
 function open(workspaceId: string) {
   let source: EventSource | null = null;
@@ -29,6 +33,9 @@ function open(workspaceId: string) {
       const url = await inboxStreamUrl(apiClient, workspaceId, apiBaseUrl);
       if (closed) return;
       source = new EventSource(url);
+      source.onopen = () => {
+        connected.add(workspaceId);
+      };
       source.onmessage = (message) => {
         retry = 0;
         try {
@@ -42,6 +49,7 @@ function open(workspaceId: string) {
         // The ticket in this URL is spent: never let EventSource retry it.
         source?.close();
         source = null;
+        connected.delete(workspaceId);
         schedule();
       };
     } catch {
@@ -60,6 +68,7 @@ function open(workspaceId: string) {
       closed = true;
       window.clearTimeout(timer);
       source?.close();
+      connected.delete(workspaceId);
     },
   };
 }

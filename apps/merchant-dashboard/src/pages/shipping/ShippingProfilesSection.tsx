@@ -1,4 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconEdit } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
   shippingProfileCreate,
@@ -10,6 +12,7 @@ import {
   type ShippingGovernorate,
   type ShippingProfile,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -27,7 +30,7 @@ const STRINGS = {
   en: {
     title: "Shipping groups",
     description:
-      "Products that cost more (or less) to send, with prices of their own — a sofa next to T-shirts. An order pays the highest price among its products; products in no group use the prices above.",
+      "Products that cost more (or less) to send, with prices of their own, like a sofa next to T-shirts. An order pays the highest price among its products; products in no group use the prices above.",
     add: "New group",
     empty: "No shipping groups. Every product uses the store's prices.",
     products: "{count} products",
@@ -42,7 +45,7 @@ const STRINGS = {
     working: "Working…",
     formTitle: "Shipping group",
     name: "Name",
-    namePlaceholder: "Heavy items",
+    namePlaceholder: "e.g. Heavy items",
     flat: "Price anywhere",
     flatHint: "Leave blank to price only the governorates below.",
     perGov: "Price per governorate",
@@ -57,7 +60,7 @@ const STRINGS = {
   ar: {
     title: "مجموعات الشحن",
     description:
-      "منتجات تكلفة شحنها مختلفة ولها أسعار خاصة — كنبة جنب التيشيرتات. الطلب يدفع أعلى سعر بين منتجاته، والمنتجات اللي مش في مجموعة تستخدم الأسعار اللي فوق.",
+      "منتجات تكلفة شحنها أعلى (أو أقل) ولها أسعار خاصة، مثل أريكة بجانب قمصان. يدفع الطلب أعلى سعر بين منتجاته، والمنتجات التي ليست في مجموعة تستخدم الأسعار أعلاه.",
     add: "مجموعة جديدة",
     empty: "لا توجد مجموعات شحن. كل المنتجات تستخدم أسعار المتجر.",
     products: "{count} منتج",
@@ -72,7 +75,7 @@ const STRINGS = {
     working: "جارٍ التنفيذ…",
     formTitle: "مجموعة شحن",
     name: "الاسم",
-    namePlaceholder: "منتجات ثقيلة",
+    namePlaceholder: "مثلًا: منتجات ثقيلة",
     flat: "السعر لأي مكان",
     flatHint: "اتركه فارغًا لتسعير المحافظات بالأسفل فقط.",
     perGov: "السعر حسب المحافظة",
@@ -104,8 +107,10 @@ export function ShippingProfilesSection({ currency = "EGP" }: { currency?: strin
     <section>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
         </div>
         <Button className="min-h-11" onClick={() => setEditing("new")}>
           {t.add}
@@ -132,12 +137,8 @@ export function ShippingProfilesSection({ currency = "EGP" }: { currency?: strin
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="outline" className="min-h-11" onClick={() => setEditing(p)}>
-                    {t.edit}
-                  </Button>
-                  <Button size="sm" variant="ghost" className="min-h-11 text-danger" onClick={() => setRemoving(p)}>
-                    {t.remove}
-                  </Button>
+                  <IconButton icon={IconEdit} label={t.edit} variant="outline" onClick={() => setEditing(p)} />
+                  <IconButton icon={IconDelete} label={t.remove} className="hover:bg-danger-soft hover:text-danger" onClick={() => setRemoving(p)} />
                 </div>
               </li>
             ))}
@@ -253,41 +254,47 @@ function ProfileDialog({
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-ink">{t.perGov}</legend>
           <p className="text-xs text-ink-soft">{t.perGovHint}</p>
-          <div className="grid max-h-64 gap-x-4 gap-y-3 overflow-y-auto pe-1 sm:grid-cols-2 lg:grid-cols-3">
-            {governorates.map((g) => (
-              <MoneyInput
-                key={g.code}
-                label={locale === "ar" ? g.ar : g.en}
-                currency={currency}
-                value={rates[g.code] ?? ""}
-                onChange={(value) => setRates((prev) => ({ ...prev, [g.code]: value }))}
-                placeholder={flat.trim() || "—"}
-              />
-            ))}
+          <div className="max-h-64 overflow-y-auto pe-1">
+            <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+              {governorates.map((g) => (
+                <MoneyInput
+                  key={g.code}
+                  label={locale === "ar" ? g.ar : g.en}
+                  currency={currency}
+                  value={rates[g.code] ?? ""}
+                  onChange={(value) => setRates((prev) => ({ ...prev, [g.code]: value }))}
+                  placeholder={flat.trim() || "—"}
+                />
+              ))}
+            </div>
           </div>
         </fieldset>
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-ink">{t.pick}</legend>
-          <p className="text-xs text-ink-soft">{t.pickHint}</p>
-          <div className="grid max-h-56 gap-x-4 gap-y-1 overflow-y-auto rounded-lg border border-line p-3 sm:grid-cols-2">
-            {items.map((p) => (
-              <label key={p.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  disabled={picked === null}
-                  checked={Boolean(picked?.has(p.id))}
-                  onChange={(e) =>
-                    setPicked((prev) => {
-                      const next = new Set(prev ?? []);
-                      if (e.target.checked) next.add(p.id);
-                      else next.delete(p.id);
-                      return next;
-                    })
-                  }
-                />
-                <span className="min-w-0 truncate">{p.name}</span>
-              </label>
-            ))}
+          <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            {t.pick}
+            <HelpMark>{t.pickHint}</HelpMark>
+          </legend>
+          <div className="max-h-56 overflow-y-auto rounded-lg border border-line">
+            <div className="grid gap-x-4 gap-y-1 p-3 sm:grid-cols-2">
+              {items.map((p) => (
+                <label key={p.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+                  <input
+                    type="checkbox"
+                    disabled={picked === null}
+                    checked={Boolean(picked?.has(p.id))}
+                    onChange={(e) =>
+                      setPicked((prev) => {
+                        const next = new Set(prev ?? []);
+                        if (e.target.checked) next.add(p.id);
+                        else next.delete(p.id);
+                        return next;
+                      })
+                    }
+                  />
+                  <span className="min-w-0 truncate">{p.name}</span>
+                </label>
+              ))}
+            </div>
           </div>
         </fieldset>
         {error && <Alert variant="danger">{error}</Alert>}

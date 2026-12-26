@@ -7,12 +7,12 @@ import { ViewLink } from "@/components/ViewLink";
 const STRINGS = {
   en: {
     title: "This page isn't here",
-    description: "There's nothing at this address. The link may be old or mistyped.",
+    description: "The link may be old or mistyped.",
     home: "Go to the home page",
   },
   ar: {
     title: "هذه الصفحة غير موجودة",
-    description: "لا يوجد شيء على هذا العنوان. قد يكون الرابط قديمًا أو مكتوبًا بشكل خاطئ.",
+    description: "قد يكون الرابط قديمًا أو مكتوبًا بشكل خاطئ.",
     home: "الذهاب إلى الصفحة الرئيسية",
   },
 } satisfies Messages;

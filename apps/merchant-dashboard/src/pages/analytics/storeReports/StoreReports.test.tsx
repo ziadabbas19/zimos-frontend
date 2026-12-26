@@ -134,9 +134,10 @@ describe("the extra ad platforms' pixels", () => {
   } as unknown as TrackingPixelList;
 
   it("offers Pinterest and Taboola beside the platforms the store already had", async () => {
-    fakeBackend({ "GET /tracking-pixels": list });
+    const pixels = [{ id: "px_1", platform: "meta", pixelId: "123456789012345", scope: { type: "all", ids: [] }, config: {}, isActive: true }];
+    fakeBackend({ "GET /tracking-pixels": { ...list, pixels } });
     const { user } = renderWithProviders(<TrackingPixelsSection />);
-    await user.click((await screen.findAllByRole("button", { name: "Add pixel" }))[0]);
+    await user.click(await screen.findByRole("button", { name: "Add pixel" }));
     const dialog = await screen.findByRole("dialog");
     expect(await platformChoices(user, dialog)).toEqual(["Meta (Facebook & Instagram)", "Pinterest", "Taboola"]);
   });
@@ -144,11 +145,9 @@ describe("the extra ad platforms' pixels", () => {
   it("asks Pinterest's ad account before its server events can be saved", async () => {
     const calls = fakeBackend({ "GET /tracking-pixels": list });
     const { user } = renderWithProviders(<TrackingPixelsSection />);
-    await user.click((await screen.findAllByRole("button", { name: "Add pixel" }))[0]);
+    await user.click(await screen.findByRole("button", { name: "Connect Pinterest" }));
     const dialog = await screen.findByRole("dialog");
-    await user.click(within(dialog).getByRole("combobox", { name: /^Platform/ }));
-    await user.click(screen.getByRole("option", { name: "Pinterest" }));
-    await user.type(within(dialog).getByPlaceholderText("2612345678901"), "2612345678901");
+    await user.type(within(dialog).getByPlaceholderText(/2612345678901/), "2612345678901");
     await user.click(within(dialog).getByRole("switch", { name: /Conversions API/ }));
     await waitFor(() => expect(within(dialog).getByRole("button", { name: "Save" })).toBeDisabled());
     expect(callsTo(calls, "POST", "/tracking-pixels")).toHaveLength(0);

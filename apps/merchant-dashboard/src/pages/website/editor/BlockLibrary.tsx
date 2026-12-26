@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
-import { IconClose, IconSearch } from "@/components/icons";
+import { IconCaretLeft, IconClose, IconSearch } from "@/components/icons";
 import { Button, Input, cn } from "@store-builder/ui";
 import type { PageSection } from "@store-builder/api-client";
 import { Select } from "@/components/Select";
@@ -23,6 +23,12 @@ import {
   type Purpose,
 } from "./library/purposes";
 import { leftUi } from "./library/strings";
+import { libraryEntries, lookOf, withStorePictures, type LibraryEntry } from "./library/kinds";
+import { StoreGoodsContext, useStorePictures } from "./library/storeGoods";
+import { LibraryPreview } from "./LibraryPreview";
+import { useMediaQuery, WIDE_QUERY } from "./shell/useEditorLayout";
+import type { PreviewTheme } from "@/lib/previewBridge";
+import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { XS_ONLY } from "./xsBlocks";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 
@@ -287,8 +293,17 @@ function LibraryBrowser({
   bodyClassName,
   inSheet = false,
   templateBands = false,
+  ownLook = null,
+  onConsider,
+  preview,
 }: {
   onPick: (preset: BlockPreset) => void;
+  /** The template the store wears: its own bands come first, and lead their kind. */
+  ownLook?: string | null;
+  /** A card was pointed at: the live preview follows. */
+  onConsider?: (preset: BlockPreset) => void;
+  /** On a small screen: the live preview of one design, above the list of them. */
+  preview?: (preset: BlockPreset) => ReactNode;
   onInsertSaved?: (section: PageSection) => void;
   saved: SavedSectionsState;
   /** BlockLibraryProps `templateBands`. */
@@ -304,6 +319,10 @@ function LibraryBrowser({
   const t = leftUi(locale);
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("all");
+  /** The section whose other designs are open. */
+  const [kind, setKind] = useState<LibraryEntry | null>(null);
+  /** Small screens: the design shown above the list, until it is added. */
+  const [chosen, setChosen] = useState<BlockPreset | null>(null);
   // The first screenful straight away; the rest of the hundred-odd cards a frame later, so the sheet opens at once.
   const [everything, setEverything] = useState(false);
   useEffect(() => {
@@ -335,6 +354,7 @@ function LibraryBrowser({
   function changeQuery(next: string) {
     // A search looks everywhere: typing leaves the saved view, and a chip narrows it again if pressed.
     if (next.trim() !== "" && view === "saved") setView("all");
+    setKind(null);
     setQuery(next);
   }
 
@@ -348,10 +368,61 @@ function LibraryBrowser({
     onPick(first);
   }
 
-  const card = (preset: BlockPreset) => <LibraryCard key={preset.key} preset={preset} locale={locale} onPick={onPick} addLabel={t.addPreset} />;
+  const cards = (presets: readonly BlockPreset[]) =>
+    libraryEntries(presets, ownLook).map((entry) => (
+      <LibraryCard
+        key={entry.preset.key}
+        preset={entry.preset}
+        locale={locale}
+        note={entry.designs.length > 1 ? t.designs(entry.designs.length) : undefined}
+        onPick={
+          entry.designs.length > 1
+            ? () => {
+                setKind(entry);
+                setChosen(entry.preset);
+              }
+            : onPick
+        }
+        onConsider={onConsider}
+        addLabel={entry.designs.length > 1 ? undefined : t.addPreset}
+      />
+    ));
+  const ownBands = ownLook === null || !bands ? [] : offer(LIBRARY_PRESETS).filter((preset) => lookOf(preset) === ownLook);
 
   let body: ReactNode = null;
-  if (view === "saved" && onInsertSaved) {
+  if (kind) {
+    body = (
+      <section>
+        <div className="mb-3 flex items-center gap-2">
+          <Button type="button" variant="ghost" size="sm" className="rounded-full pointer-coarse:min-h-11" onClick={() => setKind(null)}>
+            <IconCaretLeft className="size-4 rtl:-scale-x-100" aria-hidden />
+            {t.backToLibrary}
+          </Button>
+          <h3 className="min-w-0 flex-1 truncate font-display text-sm font-semibold text-ink">{presetText(kind.preset.key, kind.preset, locale).label}</h3>
+        </div>
+        {preview && chosen && (
+          <div className="mb-3 space-y-2">
+            {preview(chosen)}
+            <Button type="button" className="min-h-11 w-full rounded-full" onClick={() => onPick(chosen)}>
+              {t.addDesign}
+            </Button>
+          </div>
+        )}
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {kind.designs.map((preset, i) => (
+            <DesignCard
+              key={preset.key}
+              name={t.design(i + 1)}
+              description={presetText(preset.key, preset, locale).description}
+              pressed={preview ? chosen?.key === preset.key : undefined}
+              onPick={() => (preview ? setChosen(preset) : onPick(preset))}
+              onConsider={() => onConsider?.(preset)}
+            />
+          ))}
+        </ul>
+      </section>
+    );
+  } else if (view === "saved" && onInsertSaved) {
     body = <SavedSectionsGrid library={saved} onInsert={onInsertSaved} />;
   } else if (searching) {
     body =
@@ -374,38 +445,54 @@ function LibraryBrowser({
           <h3 className="mb-2 text-sm font-medium text-ink-soft" aria-live="polite">
             {t.results(results.length)}
           </h3>
-          <ul className={GRID}>{results.map(card)}</ul>
+          <ul className={GRID}>{cards(results)}</ul>
         </section>
       );
   } else if (view === "all") {
     body = (
       <div className="space-y-6">
-        {POPULAR_PRESETS.length > 0 && (
+        {ownBands.length > 0 ? (
           <section>
-            <h3 className="mb-2 font-display text-sm font-semibold text-ink">{t.popular}</h3>
-            <ul className={GRID}>{POPULAR_PRESETS.map(card)}</ul>
+            <h3 className="mb-2 font-display text-sm font-semibold text-ink">{t.ownLook}</h3>
+            <ul className={GRID}>
+              {ownBands.map((preset) => (
+                <LibraryCard key={preset.key} preset={preset} locale={locale} onPick={onPick} onConsider={onConsider} addLabel={t.addPreset} />
+              ))}
+            </ul>
           </section>
+        ) : (
+          POPULAR_PRESETS.length > 0 && (
+            <section>
+              <h3 className="mb-2 font-display text-sm font-semibold text-ink">{t.popular}</h3>
+              <ul className={GRID}>{cards(POPULAR_PRESETS)}</ul>
+            </section>
+          )
         )}
         {(everything ? PURPOSES : PURPOSES.slice(0, 1)).map((purpose) => {
-          const presets = offer(PRESETS_BY_PRIMARY[purpose]).filter((preset) => !POPULAR_KEY_SET.has(preset.key));
+          const presets = offer(PRESETS_BY_PRIMARY[purpose]).filter((preset) => ownBands.length > 0 || !POPULAR_KEY_SET.has(preset.key));
           if (presets.length === 0) return null;
           return (
             <section key={purpose}>
               <h3 className="mb-2 font-display text-sm font-semibold text-ink">{purposeLabel(purpose, t)}</h3>
-              <ul className={GRID}>{presets.map(card)}</ul>
+              <ul className={GRID}>{cards(presets)}</ul>
             </section>
           );
         })}
       </div>
     );
   } else if (view !== "saved") {
-    body = <ul className={GRID}>{offer(PRESETS_BY_PURPOSE[view]).map(card)}</ul>;
+    body = <ul className={GRID}>{cards(offer(PRESETS_BY_PURPOSE[view]))}</ul>;
   }
 
   const toolbar = (
     <div ref={searchRef} data-slot="library-toolbar" className="shrink-0 space-y-3 px-4 pb-3 sm:px-5" onKeyDown={onKeyDown}>
       <ListToolbar search={{ value: query, onChange: changeQuery, placeholder: t.searchPlaceholder, label: t.search }} />
-      <ChipRow items={chips} value={view} onChange={setView} label={t.kinds} collapseEmpty={false} />
+      <ChipRow items={chips} value={view}
+        onChange={(next) => {
+          setKind(null);
+          setView(next);
+        }}
+        label={t.kinds} collapseEmpty={false} />
     </div>
   );
 
@@ -429,13 +516,18 @@ function LibraryBrowser({
 function LibraryCard({
   preset,
   locale,
+  note,
   onPick,
+  onConsider,
   addLabel,
 }: {
   preset: BlockPreset;
   locale: EditorLocale;
+  /** «22 designs»: the card opens them instead of adding. */
+  note?: string;
   onPick: (preset: BlockPreset) => void;
-  addLabel: (label: string) => string;
+  onConsider?: (preset: BlockPreset) => void;
+  addLabel?: (label: string) => string;
 }) {
   const text = presetText(preset.key, preset, locale);
   return (
@@ -443,15 +535,53 @@ function LibraryCard({
       <button
         type="button"
         onClick={() => onPick(preset)}
-        title={addLabel(text.label)}
+        onPointerEnter={() => onConsider?.(preset)}
+        onFocus={() => onConsider?.(preset)}
+        title={addLabel?.(text.label)}
         data-slot="library-card"
         className="zimos-library-card flex h-full w-full cursor-pointer flex-col gap-2 rounded-[1.25rem] bg-paper-raised p-2 text-start ring-1 ring-line transition-[translate,scale,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-raised)] hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
       >
         <PresetThumbnail preset={preset} />
         <span className="block min-w-0 px-1 pb-1">
           <span className="block break-words text-sm font-medium text-ink">{text.label}</span>
-          <span className="mt-0.5 line-clamp-2 text-sm leading-[1.125rem] text-ink-soft">{text.description}</span>
+          {note ? (
+            <span className="mt-0.5 block text-sm leading-[1.125rem] font-medium text-primary">{note}</span>
+          ) : (
+            <span className="mt-0.5 line-clamp-2 text-sm leading-[1.125rem] text-ink-soft">{text.description}</span>
+          )}
         </span>
+      </button>
+    </li>
+  );
+}
+
+/** One design of a section in words: how it looks shows in the live preview. */
+function DesignCard({
+  name,
+  description,
+  pressed,
+  onPick,
+  onConsider,
+}: {
+  name: string;
+  description: string;
+  pressed?: boolean;
+  onPick: () => void;
+  onConsider: () => void;
+}) {
+  return (
+    <li className="min-w-0">
+      <button
+        type="button"
+        onClick={onPick}
+        onPointerEnter={onConsider}
+        onFocus={onConsider}
+        aria-pressed={pressed}
+        data-slot="library-design"
+        className="flex h-full w-full cursor-pointer flex-col gap-0.5 rounded-[1rem] bg-paper-raised px-3 py-2.5 text-start ring-1 ring-line transition-shadow duration-[var(--dur-fade)] hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:ring-2 aria-pressed:ring-primary motion-reduce:transition-none"
+      >
+        <span className="text-sm font-medium text-ink">{name}</span>
+        <span className="text-sm leading-5 text-ink-soft">{description}</span>
       </button>
     </li>
   );
@@ -475,21 +605,40 @@ export interface BlockLibrarySheetProps {
   title?: string;
   /** BlockLibraryProps `templateBands`: the imported templates' bands too, on a store that wears one. */
   templateBands?: boolean;
+  /** The template the store wears ("24"), its colour and its unsaved look, for the drawings and the live preview. */
+  store?: { look: string | null; accent?: string; theme?: PreviewTheme | null; language?: "ar" | "en" };
 }
 
 /**
  * «ضيف قسم»: the library in a sheet — a bottom sheet at 92dvh on a phone, a
  * centred pane from 640px. Search, chips by purpose, drawings in two columns
  * on a phone and three on a desktop; one tap adds the section where the "+"
- * pointed (or at the end) and closes the sheet.
+ * pointed (or at the end) and closes the sheet. From 64rem the card pointed at
+ * is drawn live beside the list, with the store's own products and colours.
  */
-export function BlockLibrarySheet({ open, onOpenChange, onPick, insertIndex = null, onInsertSaved, funnelId, title, templateBands = false }: BlockLibrarySheetProps) {
+export function BlockLibrarySheet({ open, onOpenChange, onPick, insertIndex = null, onInsertSaved, funnelId, title, templateBands = false, store }: BlockLibrarySheetProps) {
   const t = leftUi(useEditorLocale());
   // Read while the sheet is closed too, so «محفوظاتي» is in its place the moment it opens.
   const saved = useSavedSections(funnelId, onInsertSaved !== undefined);
   const searchRef = useRef<HTMLDivElement>(null);
   const { refresh } = saved;
   const canShowSaved = onInsertSaved !== undefined;
+  const wide = useMediaQuery(WIDE_QUERY);
+  const pictures = useStorePictures(useWorkspaceId(), open);
+  const accent = store?.accent;
+  const goods = useMemo(() => ({ pictures, accent }), [pictures, accent]);
+  // The card pointed at, once the pointer has rested on it: passing over ten cards draws one.
+  const [pointed, setPointed] = useState<BlockPreset | null>(null);
+  const [previewed, setPreviewed] = useState<BlockPreset | null>(null);
+  useEffect(() => {
+    const id = window.setTimeout(() => setPreviewed(pointed), 200);
+    return () => window.clearTimeout(id);
+  }, [pointed]);
+  const look = store?.look ?? null;
+  const dressed = useMemo(() => {
+    const first = previewed ?? LIBRARY_PRESETS.find((preset) => look !== null && lookOf(preset) === look) ?? POPULAR_PRESETS[0];
+    return first ? withStorePictures(first, pictures) : null;
+  }, [previewed, pictures, look]);
 
   // A section saved since the last look is there on the next one.
   useEffect(() => {
@@ -502,7 +651,7 @@ export function BlockLibrarySheet({ open, onOpenChange, onPick, insertIndex = nu
       onOpenChange={onOpenChange}
       size="lg"
       // One height whatever is listed, so a search does not make the sheet jump.
-      className="h-[92dvh] sm:h-[min(85dvh,46rem)]"
+      className={cn("h-[92dvh] sm:h-[min(85dvh,46rem)]", wide && "sm:max-w-[68rem]")}
       popupProps={{
         // With a mouse or a keyboard the caret starts in the search; by touch it would only raise the keyboard.
         initialFocus: (openType) => (openType === "touch" ? true : (searchRef.current?.querySelector("input") ?? true)),
@@ -513,24 +662,39 @@ export function BlockLibrarySheet({ open, onOpenChange, onPick, insertIndex = nu
         description={insertIndex === null ? t.insertEnd : t.insertAt(insertIndex + 1)}
         className="max-sm:ps-4"
       />
-      <LibraryBrowser
-        inSheet
-        searchRef={searchRef}
-        saved={saved}
-        templateBands={templateBands}
-        onPick={(preset) => {
-          onPick(preset);
-          onOpenChange(false);
-        }}
-        onInsertSaved={
-          onInsertSaved
-            ? (section) => {
-                onInsertSaved(section);
+      <StoreGoodsContext.Provider value={goods}>
+        <div data-slot="editor-library" className="flex min-h-0 flex-1">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <LibraryBrowser
+              inSheet
+              searchRef={searchRef}
+              saved={saved}
+              templateBands={templateBands}
+              ownLook={look}
+              onConsider={wide ? setPointed : undefined}
+              preview={wide ? undefined : (preset) => <LibraryPreview preset={withStorePictures(preset, pictures)} theme={store?.theme} language={store?.language} className="h-[38dvh]" />}
+              onPick={(preset) => {
+                onPick(withStorePictures(preset, pictures));
                 onOpenChange(false);
+              }}
+              onInsertSaved={
+                onInsertSaved
+                  ? (section) => {
+                      onInsertSaved(section);
+                      onOpenChange(false);
+                    }
+                  : undefined
               }
-            : undefined
-        }
-      />
+            />
+          </div>
+          {wide && (
+            <aside aria-label={t.livePreview} className="flex w-[21rem] shrink-0 flex-col border-s border-line bg-paper-sunken">
+              <p className="px-4 pt-3 text-sm font-medium text-ink-soft">{t.livePreview}</p>
+              {dressed && open && <LibraryPreview preset={dressed} theme={store?.theme} language={store?.language} className="min-h-0 flex-1" />}
+            </aside>
+          )}
+        </div>
+      </StoreGoodsContext.Provider>
     </SheetFrame>
   );
 }

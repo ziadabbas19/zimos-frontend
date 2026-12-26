@@ -22,7 +22,7 @@ export default function NotFound() {
       homeLabel="Back to home"
       title="This store isn't available right now"
       body="Check the address, or come back later."
-      secondary={{ lang: "ar", text: "المتجر ده غير متاح حاليًا. راجع العنوان أو ارجع تاني بعدين." }}
+      secondary={{ lang: "ar", text: "هذا المتجر غير متاح حاليًا. راجع العنوان أو عد لاحقًا." }}
     />
   );
 }

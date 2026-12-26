@@ -13,9 +13,7 @@ import "./auth-scene.css";
  *    400px copy for screens that draw it small), floating,
  *    a soft shadow under it that follows, and a sheen crossing its screen;
  * 4. six of the site's 3D icons (public/icons/3d) floating around it, each
- *    on its own beat;
- * 5. three glass cards with what happens to an order, coming in one after
- *    the other.
+ *    on its own beat.
  *
  * The backdrop fills the panel; the stage is the space under the panel's
  * words (auth.css lays them out one above the other), so nothing here comes
@@ -24,15 +22,6 @@ import "./auth-scene.css";
  * while the tab is hidden. The phone and the icons are fetched lazily: the
  * panel is hidden below 1024px, and a lazy picture in it is never fetched.
  */
-
-export interface AuthSceneStrings {
-  newOrder: string;
-  newOrderDetail: string;
-  confirmed: string;
-  confirmedDetail: string;
-  delivered: string;
-  deliveredDetail: string;
-}
 
 /** Where each icon floats on the stage (in % of it), and its own beat. */
 const ICONS = [
@@ -91,8 +80,8 @@ export function AuthBackdrop() {
   );
 }
 
-/** Layers 2 to 5, on the stage under the panel's words. */
-export function AuthStage({ t }: { t: AuthSceneStrings }) {
+/** Layers 2 to 4, on the stage under the panel's words. */
+export function AuthStage() {
   const stage = useRef<HTMLDivElement>(null);
 
   // Nothing moves while the tab is hidden.
@@ -104,12 +93,6 @@ export function AuthStage({ t }: { t: AuthSceneStrings }) {
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
-
-  const cards = [
-    { key: "a", tone: "new", title: t.newOrder, detail: t.newOrderDetail },
-    { key: "b", tone: "ok", title: t.confirmed, detail: t.confirmedDetail },
-    { key: "c", tone: "paid", title: t.delivered, detail: t.deliveredDetail },
-  ];
 
   return (
     <div className="auth-scene__stage" ref={stage} aria-hidden>
@@ -148,16 +131,6 @@ export function AuthStage({ t }: { t: AuthSceneStrings }) {
           fetchPriority="low"
           style={vars({ "--top": `${icon.top}%`, "--in": `${icon.inset}%`, "--size": icon.size, "--t": `${icon.dur}s`, "--w": `${icon.delay}s`, "--tilt": `${icon.tilt}deg` })}
         />
-      ))}
-
-      {cards.map((card) => (
-        <div key={card.key} className={`auth-scene__card auth-scene__card--${card.key}`}>
-          <i className={`auth-scene__dot auth-scene__dot--${card.tone}`} />
-          <span>
-            <b>{card.title}</b>
-            <small>{card.detail}</small>
-          </span>
-        </div>
       ))}
     </div>
   );

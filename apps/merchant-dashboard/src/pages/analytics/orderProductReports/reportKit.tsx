@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
-import { Download } from "lucide-react";
-import { Button, cn } from "@store-builder/ui";
+import { IconButton } from "@/components/IconButton";
+import { IconDownload } from "@/components/icons";
+import { cn } from "@store-builder/ui";
 import type { ReportsCompare } from "@store-builder/api-client";
 import { CardSkeleton, SkeletonBar, TableSkeleton } from "@/components/DataState";
 import type { ReportPreset, ReportRange } from "@/lib/reportRange";
 import { useT, type Messages } from "@/i18n/LocaleContext";
-import { DateRangeControl } from "../reports/parts";
+import { DateRangeControl } from "../reports/DateRangeControl";
 
 /**
  * What the orders report and the products report share: the date range bar
@@ -30,15 +31,13 @@ export function RangeBar({
   range: ReportRange;
   onPreset: (preset: ReportPreset) => void;
   onDays: (fromDay: string, toDay: string) => void;
-  onCompare: (compare: ReportsCompare) => void;
+  onCompare: (compare: ReportsCompare, days?: { fromDay: string; toDay: string }) => void;
   showCompare?: boolean;
   children?: ReactNode;
 }) {
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <div className="pointer-coarse:[&_input]:min-h-11 pointer-coarse:[&_select]:min-h-11 max-sm:w-full max-sm:[&_select]:flex-1">
-        <DateRangeControl range={range} onPreset={onPreset} onDays={onDays} onCompare={onCompare} showCompare={showCompare} />
-      </div>
+      <DateRangeControl range={range} onPreset={onPreset} onDays={onDays} onCompare={onCompare} showCompare={showCompare} />
       {children}
     </div>
   );
@@ -70,10 +69,7 @@ export function CsvButton({ load, filename, onError }: { load: () => Promise<Blo
     }
   }
   return (
-    <Button variant="outline" size="sm" onClick={download} disabled={busy} aria-busy={busy || undefined}>
-      <Download className="size-4" aria-hidden />
-      {busy ? t.exporting : t.export}
-    </Button>
+    <IconButton icon={IconDownload} label={busy ? t.exporting : t.export} busy={busy} variant="outline" onClick={download} disabled={busy} />
   );
 }
 

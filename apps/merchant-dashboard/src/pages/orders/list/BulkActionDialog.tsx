@@ -15,6 +15,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { countOf, pluralOf } from "@/lib/plural";
+import { APPS_ENABLED } from "@/lib/features";
 import { Modal } from "@/components/Modal";
 import { Field, TextField } from "@/components/Field";
 import { Select } from "@/components/Select";
@@ -41,6 +42,7 @@ const STRINGS = {
     courier: "Courier",
     courierManual: "Another one (type its name)",
     courierName: "Courier name",
+    manualHint: APPS_ENABLED ? "Records a manual shipment for each order. Connect a courier in Apps to book from here." : "Records a manual shipment for each order. Connect a courier in Shipping to book from here.",
     courierHint: "A connected courier books each order; any other name records a manual shipment.",
     confirm_archive: "The orders leave the list and its counts. Nothing is deleted.",
     confirm_generic: "This applies to every selected order.",
@@ -73,7 +75,8 @@ const STRINGS = {
     courier: "شركة الشحن",
     courierManual: "شركة أخرى (اكتب اسمها)",
     courierName: "اسم شركة الشحن",
-    courierHint: "شركة الشحن المربوطة تحجز كل أوردر؛ أي اسم آخر يسجّل شحنة يدوية.",
+    manualHint: APPS_ENABLED ? "تُسجَّل شحنة يدوية لكل طلب. اربط شركة شحن من التطبيقات لتحجز من هنا." : "تُسجَّل شحنة يدوية لكل طلب. اربط شركة شحن من صفحة الشحن لتحجز من هنا.",
+    courierHint: "شركة الشحن المربوطة تحجز كل طلب؛ أي اسم آخر يسجّل شحنة يدوية.",
     confirm_archive: "الطلبات تختفي من القائمة وأعدادها. لا يُحذف شيء.",
     confirm_generic: "سيُطبَّق هذا على كل الطلبات المحددة.",
     confirm_one: "سيُطبَّق هذا على هذا الطلب.",
@@ -239,7 +242,7 @@ function BulkActionForm({
 
       {action === "set_status" && (
         <>
-          <Field label={t.status} hint={orderIds.length > 1 ? t.statusHint : undefined}>
+          <Field label={t.status} note={orderIds.length > 1 ? t.statusHint : undefined}>
             {({ id }) => (
               <Select id={id} value={status} onChange={(e) => setStatus(e.target.value as OrderStage)} className="h-11">
                 {ORDER_STAGES.filter((s) => s !== "awaiting_payment").map((s) => (
@@ -276,20 +279,23 @@ function BulkActionForm({
 
       {action === "ship" && (
         <>
-          <Field label={t.courier} hint={t.courierHint}>
-            {({ id }) => (
-              <Select id={id} value={courier} onChange={(e) => setCourier(e.target.value)} className="h-11">
-                {connected.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name}
-                  </option>
-                ))}
-                <option value="">{t.courierManual}</option>
-              </Select>
-            )}
-          </Field>
+          {/* With no courier connected there is one thing to do: type who takes them. */}
+          {connected.length > 0 && (
+            <Field label={t.courier} hint={t.courierHint}>
+              {({ id }) => (
+                <Select id={id} value={courier} onChange={(e) => setCourier(e.target.value)} className="h-11">
+                  {connected.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
+                    </option>
+                  ))}
+                  <option value="">{t.courierManual}</option>
+                </Select>
+              )}
+            </Field>
+          )}
           {!courier && (
-            <TextField label={t.courierName} required value={courierName} maxLength={100} onChange={(e) => setCourierName(e.target.value)} />
+            <TextField label={t.courierName} hint={connected.length === 0 ? t.manualHint : undefined} required value={courierName} maxLength={100} onChange={(e) => setCourierName(e.target.value)} />
           )}
         </>
       )}

@@ -21,7 +21,7 @@ const STRINGS = {
     title: "Themes",
     description:
       "The store themes merchants can pick. A theme's look is code in the storefront; here you name it, sort it, price it and switch it on or off.",
-    empty: "No themes yet — the catalog starts with the storefront's own themes once the migrations have run.",
+    empty: "No themes yet. The catalog starts with the storefront's own themes once the migrations have run.",
     catalog: "Catalog",
     colTheme: "Theme",
     colCategory: "Category",
@@ -62,7 +62,7 @@ const STRINGS = {
     title: "الثيمات",
     description:
       "ثيمات المتاجر التي يمكن للتجار اختيارها. مظهر الثيم كود في واجهة المتجر؛ هنا تسمّيه وترتّبه وتسعّره وتفعّله أو توقفه.",
-    empty: "لا توجد ثيمات بعد — يبدأ الكتالوج بثيمات واجهة المتجر نفسها بعد تشغيل عمليات الترحيل.",
+    empty: "لا توجد ثيمات بعد. يبدأ الكتالوج بثيمات واجهة المتجر نفسها بعد تشغيل عمليات الترحيل.",
     catalog: "الكتالوج",
     colTheme: "الثيم",
     colCategory: "الفئة",

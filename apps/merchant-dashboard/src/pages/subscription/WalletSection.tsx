@@ -6,7 +6,8 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { formatDate, formatDateTime, formatMinorMoney } from "@/lib/format";
-import { useLocale, useT, fmt } from "@/i18n/LocaleContext";
+import { useLocale, useT, fmt, textIn } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -56,10 +57,13 @@ export function WalletSection() {
     <section aria-labelledby="wallet-title" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="wallet-title" className="font-display text-lg font-medium text-ink">
-            {t.walletTitle}
-          </h2>
-          <p className="text-sm text-ink-soft">{w.onFeePlan ? t.walletBody : t.notOnFeePlan}</p>
+          <div className="flex items-center gap-2">
+            <h2 id="wallet-title" className="min-w-0 font-display text-base font-semibold text-ink">
+              {t.walletTitle}
+            </h2>
+            {w.onFeePlan && <HelpMark>{t.walletBody}</HelpMark>}
+          </div>
+          {!w.onFeePlan && <p className="text-sm text-ink-soft">{t.notOnFeePlan}</p>}
         </div>
         {(w.onFeePlan || w.balance < 0) && (
           <Button type="button" onClick={() => setTopping(true)} className="min-h-11">
@@ -394,7 +398,7 @@ function TopupBody({ wallet, onClose, onSent }: { wallet: WalletSummary; onClose
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-line bg-paper px-4 py-3">
         <div>
           <p className="text-xs text-ink-soft">{t.topupAmount}</p>
-          <p className="tabular text-lg font-medium text-ink">{formatted}</p>
+          <p className="tabular text-base font-semibold text-ink">{formatted}</p>
         </div>
         <Button type="button" variant="outline" onClick={() => setAmount(null)} className="min-h-10">
           {t.changeAmount}
@@ -412,7 +416,7 @@ function TopupBody({ wallet, onClose, onSent }: { wallet: WalletSummary; onClose
               )}
             >
               <input type="radio" name="topup-method" value={m.code} checked={chosen?.code === m.code} onChange={() => setCode(m.code)} />
-              {m.label[locale] || m.label.en}
+              {textIn(m.label, locale) || m.label.en}
             </label>
           ))}
         </div>
@@ -475,7 +479,7 @@ function CardTopup({ method, amount, formatted }: { method: BillingPaymentMethod
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-ink-soft">{fmt(t.cardHint, { amount: formatted, name: method.label[locale] || method.label.en })}</p>
+      <p className="text-sm text-ink-soft">{fmt(t.cardHint, { amount: formatted, name: textIn(method.label, locale) || method.label.en })}</p>
       <Button type="button" onClick={() => void go()} disabled={busy} className="min-h-11 w-full sm:w-auto">
         {busy ? t.cardOpening : t.cardPay}
       </Button>

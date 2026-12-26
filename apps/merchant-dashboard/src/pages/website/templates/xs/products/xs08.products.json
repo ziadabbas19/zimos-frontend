@@ -15,6 +15,107 @@
   ],
   "products": [
     {
+      "name": "Black Ankle-Strap Stiletto Sandals",
+      "nameAr": "صندل كعب عالي أسود بسير للكاحل",
+      "description": "Elegant black stiletto sandals with a slim ankle strap for evening looks.",
+      "descriptionAr": "صندل كعب عالي أسود بسير رفيع حول الكاحل، لإطلالات السهرة.",
+      "price": 1450,
+      "compareAt": 1800,
+      "image": "/xs/08/products/p02.jpg",
+      "collections": [
+        "deals-of-the-week"
+      ]
+    },
+    {
+      "name": "Camo Compression Training Tee",
+      "nameAr": "تيشيرت تمرين ضاغط مموّه",
+      "description": "A fitted grey camo compression tee that keeps you dry during workouts.",
+      "descriptionAr": "تيشيرت تمرين ضاغط بنقشة مموّهة رمادي، يحافظ على جفافك أثناء التمرين.",
+      "price": 650,
+      "image": "/xs/08/products/p02b.jpg",
+      "collections": [
+        "deals-of-the-week"
+      ]
+    },
+    {
+      "name": "Black Sleeveless V-Neck Dress",
+      "nameAr": "فستان أسود بدون أكمام برقبة V",
+      "description": "A simple black sleeveless dress with a V-neck, effortless from day to night.",
+      "descriptionAr": "فستان أسود بسيط بدون أكمام وبرقبة V، يناسب النهار والسهرة.",
+      "price": 1100,
+      "image": "/xs/08/products/p02c.jpg",
+      "collections": [
+        "deals-of-the-week"
+      ]
+    },
+    {
+      "name": "Teal Belted V-Neck Dress",
+      "nameAr": "فستان تركواز برقبة V وحزام",
+      "description": "A flowing teal dress with a wrap V-neck and a tie belt at the waist.",
+      "descriptionAr": "فستان تركواز منسدل برقبة V ملفوفة وحزام على الوسط.",
+      "price": 1250,
+      "compareAt": 1600,
+      "image": "/xs/08/products/p02d.jpg",
+      "collections": [
+        "deals-of-the-week"
+      ]
+    },
+    {
+      "name": "Tartan Pointed Flats with Ankle Tie",
+      "nameAr": "باليرينا كاروهات بمقدمة مدببة ورباط",
+      "description": "Pointed tartan flats finished with a navy velvet ankle tie.",
+      "descriptionAr": "باليرينا بنقشة كاروهات ومقدمة مدببة، برباط قطيفة كحلي حول الكاحل.",
+      "price": 1050,
+      "image": "/xs/08/products/p02e.jpg",
+      "collections": [
+        "deals-of-the-week"
+      ]
+    },
+    {
+      "name": "Dark Navy Football Training Jersey",
+      "nameAr": "تيشيرت تمرين كرة قدم كحلي",
+      "description": "A breathable dark navy football jersey for training and match days.",
+      "descriptionAr": "تيشيرت كرة قدم كحلي غامق بخامة تسمح بالتهوية، للتمرين ويوم المباراة.",
+      "price": 750,
+      "image": "/xs/08/products/p02f.jpg",
+      "collections": [
+        "deals-of-the-week"
+      ]
+    },
+    {
+      "name": "Grey Marl Crewneck Sweatshirt",
+      "nameAr": "سويت شيرت رمادي ملانج برقبة دائرية",
+      "description": "A cosy grey marl sweatshirt with a classic crew neck.",
+      "descriptionAr": "سويت شيرت رمادي ملانج دافئ برقبة دائرية كلاسيكية.",
+      "price": 890,
+      "image": "/xs/08/products/p02g.jpg",
+      "collections": [
+        "deals-of-the-week"
+      ]
+    },
+    {
+      "name": "Embroidered Black Mesh Top",
+      "nameAr": "بلوزة شبك سوداء مطرزة",
+      "description": "A long-sleeve black mesh top with delicate floral embroidery.",
+      "descriptionAr": "بلوزة شبك سوداء بأكمام طويلة وتطريز ورود رقيق.",
+      "price": 820,
+      "image": "/xs/08/products/p02h.jpg",
+      "collections": [
+        "deals-of-the-week"
+      ]
+    },
+    {
+      "name": "Grey & Yellow Pointed Ankle-Strap Heels",
+      "nameAr": "حذاء كعب مدبب رمادي وأصفر بسير",
+      "description": "Two-tone pointed heels in grey and yellow with an ankle strap.",
+      "descriptionAr": "حذاء كعب بمقدمة مدببة بلونين رمادي وأصفر، بسير حول الكاحل.",
+      "price": 1380,
+      "image": "/xs/08/products/p02i.jpg",
+      "collections": [
+        "deals-of-the-week"
+      ]
+    },
+    {
       "name": "Grey Knit Running Shoes",
       "nameAr": "حذاء جري تريكو رمادي",
       "description": "Lightweight knit running shoes with a cushioned sole and a teal accent.",
@@ -117,124 +218,12 @@
       ]
     },
     {
-      "name": "Black Ankle-Strap Stiletto Sandals",
-      "nameAr": "صندل كعب عالي أسود بسير للكاحل",
-      "description": "Elegant black stiletto sandals with a slim ankle strap for evening looks.",
-      "descriptionAr": "صندل كعب عالي أسود بسير رفيع حول الكاحل، لإطلالات السهرة.",
-      "price": 1450,
-      "compareAt": 1800,
-      "image": "/xs/08/products/p02.jpg",
-      "collections": [
-        "deals-of-the-week"
-      ]
-    },
-    {
-      "name": "Camo Compression Training Tee",
-      "nameAr": "تيشيرت تمرين ضاغط مموّه",
-      "description": "A fitted grey camo compression tee that keeps you dry during workouts.",
-      "descriptionAr": "تيشيرت تمرين ضاغط بنقشة مموّهة رمادي، يحافظ على جفافك أثناء التمرين.",
-      "price": 650,
-      "image": "/xs/08/products/p02b.jpg",
-      "collections": [
-        "deals-of-the-week"
-      ]
-    },
-    {
-      "name": "Black Sleeveless V-Neck Dress",
-      "nameAr": "فستان أسود بدون أكمام برقبة V",
-      "description": "A simple black sleeveless dress with a V-neck, effortless from day to night.",
-      "descriptionAr": "فستان أسود بسيط بدون أكمام وبرقبة V، يناسب النهار والسهرة.",
-      "price": 1100,
-      "image": "/xs/08/products/p02c.jpg",
-      "collections": [
-        "deals-of-the-week"
-      ]
-    },
-    {
-      "name": "Teal Belted V-Neck Dress",
-      "nameAr": "فستان تركواز برقبة V وحزام",
-      "description": "A flowing teal dress with a wrap V-neck and a tie belt at the waist.",
-      "descriptionAr": "فستان تركواز منسدل برقبة V ملفوفة وحزام على الوسط.",
-      "price": 1250,
-      "compareAt": 1600,
-      "image": "/xs/08/products/p02d.jpg",
-      "collections": [
-        "deals-of-the-week"
-      ]
-    },
-    {
-      "name": "Tartan Pointed Flats with Ankle Tie",
-      "nameAr": "باليرينا كاروهات بمقدمة مدببة ورباط",
-      "description": "Pointed tartan flats finished with a navy velvet ankle tie.",
-      "descriptionAr": "باليرينا بنقشة كاروهات ومقدمة مدببة، برباط قطيفة كحلي حول الكاحل.",
-      "price": 1050,
-      "image": "/xs/08/products/p02e.jpg",
-      "collections": [
-        "deals-of-the-week"
-      ]
-    },
-    {
-      "name": "Dark Navy Football Training Jersey",
-      "nameAr": "تيشيرت تمرين كرة قدم كحلي",
-      "description": "A breathable dark navy football jersey for training and match days.",
-      "descriptionAr": "تيشيرت كرة قدم كحلي غامق بخامة تسمح بالتهوية، للتمرين ويوم المباراة.",
-      "price": 750,
-      "image": "/xs/08/products/p02f.jpg",
-      "collections": [
-        "deals-of-the-week"
-      ]
-    },
-    {
-      "name": "Grey Marl Crewneck Sweatshirt",
-      "nameAr": "سويت شيرت رمادي ملانج برقبة دائرية",
-      "description": "A cosy grey marl sweatshirt with a classic crew neck.",
-      "descriptionAr": "سويت شيرت رمادي ملانج دافئ برقبة دائرية كلاسيكية.",
-      "price": 890,
-      "image": "/xs/08/products/p02g.jpg",
-      "collections": [
-        "deals-of-the-week"
-      ]
-    },
-    {
-      "name": "Embroidered Black Mesh Top",
-      "nameAr": "بلوزة شبك سوداء مطرزة",
-      "description": "A long-sleeve black mesh top with delicate floral embroidery.",
-      "descriptionAr": "بلوزة شبك سوداء بأكمام طويلة وتطريز ورود رقيق.",
-      "price": 820,
-      "image": "/xs/08/products/p02h.jpg",
-      "collections": [
-        "deals-of-the-week"
-      ]
-    },
-    {
-      "name": "Grey & Yellow Pointed Ankle-Strap Heels",
-      "nameAr": "حذاء كعب مدبب رمادي وأصفر بسير",
-      "description": "Two-tone pointed heels in grey and yellow with an ankle strap.",
-      "descriptionAr": "حذاء كعب بمقدمة مدببة بلونين رمادي وأصفر، بسير حول الكاحل.",
-      "price": 1380,
-      "image": "/xs/08/products/p02i.jpg",
-      "collections": [
-        "deals-of-the-week"
-      ]
-    },
-    {
       "name": "Navy & Gold High-Top Basketball Shoes",
       "nameAr": "حذاء باسكت هاي توب كحلي وذهبي",
       "description": "Supportive high-top basketball shoes in navy with gold accents and a strap.",
       "descriptionAr": "حذاء باسكت هاي توب كحلي بلمسات ذهبية وسير تثبيت للكاحل.",
       "price": 3900,
       "image": "/xs/08/products/p03.jpg",
-      "collections": [
-        "latest-products"
-      ]
-    },
-    {
-      "name": "Fresh Blackberries (250 g)",
-      "nameAr": "توت أسود طازج (250 جم)",
-      "description": "Plump, sweet blackberries packed fresh.",
-      "descriptionAr": "توت أسود ممتلئ وحلو، معبأ طازجًا.",
-      "price": 120,
-      "image": "/xs/08/products/p04.jpg",
       "collections": [
         "latest-products"
       ]

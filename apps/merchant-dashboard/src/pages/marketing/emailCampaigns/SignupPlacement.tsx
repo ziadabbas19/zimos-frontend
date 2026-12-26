@@ -11,6 +11,7 @@ import {
   type EmailSignupStats,
   type EmailSignupView,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { CardSkeleton, DataState } from "@/components/DataState";
 import { Field } from "@/components/Field";
 import { SaveBar } from "@/components/SaveBar";
@@ -131,10 +132,12 @@ export function SignupPlacement() {
   return (
     <section aria-labelledby="signup-placement-title" className="min-w-0">
       <div className="mb-4">
-        <h2 id="signup-placement-title" className="text-base font-semibold text-ink">
-          {t.title}
-        </h2>
-        <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+        <div className="flex items-center gap-1.5">
+          <h2 id="signup-placement-title" className="text-base font-semibold text-ink">
+            {t.title}
+          </h2>
+          <HelpMark>{t.description}</HelpMark>
+        </div>
       </div>
       <DataState loading={loaded.loading && !draft} error={loaded.error} onRetry={() => loaded.refresh()} skeleton={skeleton}>
         {draft && view && (

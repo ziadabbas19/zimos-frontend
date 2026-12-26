@@ -68,9 +68,9 @@ import { useIsClient } from "@/lib/useIsClient";
 import { useFreshCheckoutSettings, useOrderFormFields } from "@/lib/useOrderFormFields";
 import { contentIdOf, lineContentId } from "@/lib/contentId";
 import { emptyOrderFormFor, useStoreCountry } from "@/lib/storeCountry";
-import { DiscountRows, clearStoredCoupon, useCouponPreview, useStoredCoupon } from "@/components/offers/CouponBits";
+import { DiscountRows, clearStoredCoupon, codeToSend, useCouponPreview, useStoredCoupon } from "@/components/offers/CouponBits";
 import { PolicyLinks } from "@/components/PolicyLinks";
-import { OfferVariantPicker } from "@/components/offers/OfferVariantPicker";
+import { OfferVariantPicker, useOfferProductRead } from "@/components/offers/OfferVariantPicker";
 import { OfferTimer, useOfferCountdown } from "@/components/offers/OfferTimer";
 import { variantImageOf } from "@/lib/variantImage";
 
@@ -471,7 +471,7 @@ export function FunnelCheckout({
   });
 
   // A discount code: typed here, or from a ?coupon= link (stored by the store layout). Previewed by
-  // the server for these lines in this funnel — a funnel-limited code applies — and sent only when it applies.
+  // the server for these lines in this funnel — a funnel-limited code applies — and sent as codeToSend says.
   const allowCodes = formOptionsOf(fields).allow_discount_codes;
   const linkCoupon = useStoredCoupon(workspaceId);
   const [codeInput, setCodeInput] = useState("");
@@ -528,7 +528,7 @@ export function FunnelCheckout({
     setFormError(null);
     const checkoutSessionId = await autosave.stop();
     const payload = {
-      ...toCheckoutPayload(values, fields, { item: line, showAltPhone: true, ...(coupon?.valid ? { discountCode: coupon.code } : {}) }),
+      ...toCheckoutPayload(values, fields, { item: line, showAltPhone: true, ...codeToSend(coupon, appliedCode ? typedCode : null) }),
       funnelId,
       // The server adds the step's bump to this order from its offer.
       ...(bumpOn && bump ? { orderBump: { offerId: bump.offerId } } : {}),
@@ -591,7 +591,7 @@ export function FunnelCheckout({
         focusField(fieldId(FORM_PREFIX, invalidFromServer[0]));
       } else {
         // A code the store refused says why (lib/couponRefusals).
-        setFormError(orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n, currency) }));
+        setFormError(orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n, currency), format: store?.currencyFormat }));
         setSubmitting(false);
       }
       autosave.resume();
@@ -825,10 +825,10 @@ export function FunnelCheckout({
  * either answer follows its own edge. Without a checkout order there is
  * nothing to link to, so only "No thanks" is offered.
  *
- * The offer names its cart lines, not a product, so the photo and the
- * struck-through price come from the catalogue: the product the first line's
- * variant belongs to, and that variant's own compare-at when it is higher than
- * the offer price. No compare-at, no "you save".
+ * The photo and the struck-through price come from the product the offer
+ * names, read on its own: that product's picture, and the first line's
+ * variant's own compare-at when it is higher than the offer price. No
+ * compare-at, no "you save".
  */
 function FunnelOfferCard({
   workspaceId,
@@ -845,11 +845,14 @@ function FunnelOfferCard({
   flow: Flow;
 }) {
   const { t, money } = useStore();
-  const { byVariant, loaded } = useCatalog(workspaceId);
+  const own = useOfferProductRead(workspaceId, offer?.productId);
+  // An API from before the offer named its product: looked up in the catalogue.
+  const catalog = useCatalog(offer && !offer.productId ? workspaceId : undefined);
+  const loaded = offer?.productId ? own.loaded : catalog.loaded;
   const price = offer ? parseMoney(offer.priceAmount) : null;
 
   const firstLine = offer?.lines[0];
-  const product = firstLine ? byVariant.get(firstLine.variantId) : undefined;
+  const product = own.product ?? (firstLine ? catalog.byVariant.get(firstLine.variantId) : undefined);
   // The offer's real countdown (offers/offerCountdown.js): once it ends the offer can only be declined.
   const countdown = useOfferCountdown(offer?.expiresAt);
   const open = !countdown.ended;
@@ -873,7 +876,7 @@ function FunnelOfferCard({
         <div className="p-5 text-center sm:p-8">
           {offer ? (
             <>
-              {/* A fixed square, filled by the photo when the catalogue has it — no jump either way. */}
+              {/* A fixed square, filled by the photo when the product has one — no jump either way. */}
               {(image || (firstLine && !loaded)) && (
                 <div className="mx-auto mb-5 aspect-square w-full max-w-56 overflow-hidden rounded-2xl border border-line bg-paper">
                   {image ? (

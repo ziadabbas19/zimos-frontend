@@ -32,7 +32,7 @@ export function QuotaMeter({ overview, className }: { overview: EmailCampaignOve
   return (
     <section aria-label={t.quota} className={cn("rounded-xl border border-line bg-paper-raised p-4 shadow-[var(--shadow-card)]", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold text-ink">{t.quota}</h2>
+        <h2 className="text-base font-semibold text-ink">{t.quota}</h2>
         <p className="text-xs text-ink-soft">{fmt(t.quotaResets, { date: formatDate(monthly.resetsAt) })}</p>
       </div>
       {monthly.max === 0 ? (

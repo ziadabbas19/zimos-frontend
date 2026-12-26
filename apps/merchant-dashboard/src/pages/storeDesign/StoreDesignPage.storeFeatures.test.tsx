@@ -8,7 +8,7 @@ describe("Store settings while the ported features are off", () => {
   it("has no Gift options, Redirects or Customer accounts section", async () => {
     fakeBackend({});
     renderWithProviders(<StoreDesignPage />, { route: "/store-settings", path: "/store-settings" });
-    const tabs = await screen.findByRole("navigation", { name: "Store settings: sections" });
+    const tabs = await screen.findByRole("navigation", { name: "Site settings: sections" });
     expect(tabs).toHaveTextContent("General");
     expect(tabs).not.toHaveTextContent("Gift options");
     expect(tabs).not.toHaveTextContent("Redirects");
@@ -19,7 +19,7 @@ describe("Store settings while the ported features are off", () => {
     const calls = fakeBackend({});
     renderWithProviders(<StoreDesignPage />, { route: "/store-settings/redirects", path: "/store-settings/:tab" });
     // The address names no section of this store: the list is the page (a desktop opens the first section, General).
-    const tabs = await screen.findByRole("navigation", { name: "Store settings: sections" });
+    const tabs = await screen.findByRole("navigation", { name: "Site settings: sections" });
     expect(within(tabs).queryByRole("button", { current: "page" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Redirects" })).not.toBeInTheDocument();
     expect(callsTo(calls, "GET", "/redirects")).toHaveLength(0);
@@ -29,7 +29,7 @@ describe("Store settings while the ported features are off", () => {
   it("does the same for the customer accounts address, and never reads the store's accounts", async () => {
     const calls = fakeBackend({});
     renderWithProviders(<StoreDesignPage />, { route: "/store-settings/customer-accounts", path: "/store-settings/:tab" });
-    const tabs = await screen.findByRole("navigation", { name: "Store settings: sections" });
+    const tabs = await screen.findByRole("navigation", { name: "Site settings: sections" });
     expect(within(tabs).queryByRole("button", { current: "page" })).not.toBeInTheDocument();
     expect(callsTo(calls, "GET", "/shopper-accounts")).toHaveLength(0);
   });
@@ -37,7 +37,7 @@ describe("Store settings while the ported features are off", () => {
   it("finds a section by what it holds, and opens it at the address it always had", async () => {
     fakeBackend({});
     const { user } = renderWithProviders(<StoreDesignPage />, { route: "/store-settings", path: "/store-settings/:tab?" });
-    const tabs = await screen.findByRole("navigation", { name: "Store settings: sections" });
+    const tabs = await screen.findByRole("navigation", { name: "Site settings: sections" });
 
     await user.type(screen.getByRole("searchbox", { name: "Search the sections" }), "google");
     expect(within(tabs).getAllByRole("button").map((b) => b.textContent)).toEqual([expect.stringContaining("SEO")]);

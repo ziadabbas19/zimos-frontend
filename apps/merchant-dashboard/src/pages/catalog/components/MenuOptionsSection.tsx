@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import { menuOptionsGet, menuOptionsSave, type MenuOptionGroup } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -9,8 +10,10 @@ import { majorToMinor, minorToMajorInput } from "@/lib/format";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { TextField } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { MoneyInput } from "@/components/MoneyInput";
 import { useToast } from "@/components/Toast";
+import { IconListView } from "@/components/icons";
 import { ORDER_PAYLOAD_OPTIONS_ENABLED } from "@/lib/features";
 
 const STRINGS = {
@@ -127,8 +130,13 @@ export function MenuOptionsSection({ productId }: { productId: string }) {
   const data = useAsync(() => menuOptionsGet(apiClient, workspaceId, productId), [workspaceId, productId]);
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconListView} tone="orange" />
+          {t.title}
+        </h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
       <DataState loading={data.loading} error={data.error} empty={false} onRetry={() => data.refresh()}>
         {data.data && <Editor key={JSON.stringify(data.data)} productId={productId} initial={toDraft(data.data)} onSaved={() => data.refresh()} />}
       </DataState>

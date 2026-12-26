@@ -2,9 +2,7 @@
 
 import type { StorefrontMeta } from "@store-builder/api-client";
 import { StoreLink } from "@/components/StoreRoute";
-import { ZimosLogo } from "@/components/ZimosLogo";
 import { AccountHeaderLink, useAccountMenuLink } from "@/components/account/AccountHeaderLink";
-import { brandingRemoved } from "@/components/PoweredByZimos";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { hasSideNav } from "@/lib/storeNav";
 import { useStoreShell } from "@/lib/StoreShellContext";
@@ -60,7 +58,6 @@ const LOGO_IMG_CLASS: Record<LogoSize, string> = {
   lg: "h-12 w-auto max-w-56",
 };
 const LOGO_IMG_PX: Record<LogoSize, number> = { sm: 32, md: 40, lg: 48 };
-const LOGO_MARK_PX: Record<LogoSize, number> = { sm: 26, md: 32, lg: 40 };
 const LOGO_NAME_CLASS: Record<LogoSize, string> = {
   sm: "text-base",
   md: "text-lg",
@@ -117,6 +114,7 @@ export function StoreHeader({ store, locale }: { store: StorefrontMeta; locale: 
       data-logo-size={size === "md" ? undefined : size}
       className={`zt-logo flex min-h-11 min-w-0 items-center gap-3 rounded-lg transition-opacity hover:opacity-85${centred ? " justify-self-center" : ""}`}
     >
+      {/* No logo yet: the store's name stands alone. The ZIMOS mark here read as the shop's own. */}
       {store.logoUrl ? (
         // A small light chip keeps an arbitrary-coloured logo legible while
         // overlaid; it disappears the moment the bar solidifies.
@@ -128,12 +126,7 @@ export function StoreHeader({ store, locale }: { store: StorefrontMeta; locale: 
           sizes={`${LOGO_IMG_PX[size] * 4}px`}
           className={`zt-logo-img ${LOGO_IMG_CLASS[size]} shrink-0 rounded-xl object-contain transition-[background-color,box-shadow] duration-200 group-data-[overlay]/header:bg-white/90 group-data-[overlay]/header:p-1 group-data-[overlay]/header:shadow-sm motion-reduce:transition-none`}
         />
-      ) : brandingRemoved(store) ? null : (
-        // `.zimos-logo[data-overlay ancestor]` forces the dark-surface
-        // (light wordmark) export regardless of the `auto` surface prop —
-        // see the header rules in globals.css.
-        <ZimosLogo height={LOGO_MARK_PX[size]} surface="auto" className="shrink-0" />
-      )}
+      ) : null}
       <span
         className={`zt-logo-name truncate font-display ${LOGO_NAME_CLASS[size]} font-bold text-ink transition-colors duration-200 group-data-[overlay]/header:text-white motion-reduce:transition-none`}
       >

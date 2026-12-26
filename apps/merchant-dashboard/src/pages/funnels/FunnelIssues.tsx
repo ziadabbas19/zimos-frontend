@@ -6,7 +6,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { isPermissionError } from "@/lib/errors";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { getIntlLocale, fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { Sheet } from "@/components/Sheet";
 
 /**
@@ -31,7 +31,7 @@ const STRINGS = {
     fatal: "Blocks publishing",
     warning: "Advice",
     page: "Page",
-    allGood: "Nothing to fix — this funnel is ready.",
+    allGood: "Nothing to fix. This funnel is ready.",
     close: "Close",
     showStep: "Show step",
     checking: "Checking the saved version…",
@@ -52,7 +52,7 @@ const STRINGS = {
     fatal: "تمنع النشر",
     warning: "نصيحة",
     page: "الصفحة",
-    allGood: "لا يوجد ما يحتاج إصلاحًا — المسار جاهز.",
+    allGood: "لا يوجد ما يحتاج إصلاحًا. المسار جاهز.",
     close: "إغلاق",
     showStep: "انتقل إلى الخطوة",
     checking: "جارٍ مراجعة النسخة المحفوظة…",
@@ -63,14 +63,14 @@ const STRINGS = {
     unlinked_button: "زرار في هذه الصفحة لا يؤدي لأي مكان.",
     image_without_alt: "صورة في هذه الصفحة بدون وصف.",
     missing_policies: "متجرك بدون سياسات حتى الآن (إعدادات المتجر ← السياسات). منصات الإعلانات تطلبها.",
-    untranslated_text: "{n} نص في الصفحة دي لسه مش مترجم لـ{language} (إعدادات المتجر ← اللغات).",
+    untranslated_text: "{n} نص في هذه الصفحة لم يُترجم بعد إلى {language} (إعدادات المتجر ← اللغات).",
   },
 } satisfies Messages;
 
 /** A language's name in the dashboard's language ("English", "الفرنسية"). */
 function languageName(code: string, locale: string): string {
   try {
-    return new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? code;
+    return new Intl.DisplayNames([locale === "ar" ? "ar" : getIntlLocale()], { type: "language" }).of(code) ?? code;
   } catch {
     return code;
   }

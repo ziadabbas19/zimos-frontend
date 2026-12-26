@@ -89,7 +89,7 @@ export function WorkspaceDetailPage() {
 
       <Tabs value={tab} onValueChange={(v) => setParams({ tab: String(v) }, { replace: true })}>
         {tabs.length > 1 && (
-          <div className="scroll-thin overflow-x-auto border-b border-line">
+          <div className="overflow-x-auto border-b border-line">
             <TabsList variant="line" className="h-10">
               {tabs.map((t) => (
                 <TabsTrigger key={t.key} value={t.key}>
@@ -211,7 +211,7 @@ export function WorkspaceDetailPage() {
                     // A draft's stored period is a placeholder (the trial it would
                     // have had without REQUIRE_SUBSCRIPTION_TO_GO_LIVE); nothing runs yet.
                     <DetailRow label="Period">
-                      <span className="text-ink-soft">Not started — the store is a draft</span>
+                      <span className="text-ink-soft">Not started, the store is a draft</span>
                     </DetailRow>
                   ) : (
                     <>

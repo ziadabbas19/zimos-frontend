@@ -172,12 +172,12 @@ export async function listWorkspaceRows(can: Can): Promise<AdminWorkspaceRow[]> 
 
 /**
  * Name/address search over the workspace list. The endpoint takes no `search`
- * parameter, so the filtering happens here over the full list.
+ * parameter, so the filtering happens here over the full list
+ * (`listWorkspaceRows`), which the caller reads once and not per letter.
  */
-export async function searchWorkspaces(query: string, can: Can, limit = 8): Promise<AdminWorkspaceRow[]> {
+export function searchWorkspaces(rows: readonly AdminWorkspaceRow[], query: string, limit = 8): AdminWorkspaceRow[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
-  const rows = await listWorkspaceRows(can);
   return rows
     .filter(
       ({ workspace }) =>
@@ -804,7 +804,7 @@ function apiTile(probe: HealthProbeResult): SystemService {
     return {
       ...base,
       status: "operational",
-      detail: "Rate-limited (HTTP 429) — the process answered, so it is running. Refresh less often.",
+      detail: "Rate-limited (HTTP 429). The process answered, so it is running. Refresh less often.",
     };
   }
   if (probe.status === 200 && bodyField(probe.body, "status") === "ok") {

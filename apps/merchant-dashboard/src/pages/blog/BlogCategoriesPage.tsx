@@ -23,12 +23,12 @@ import { BlogCategoryDialog } from "./BlogCategoryDialog";
 
 const STRINGS = {
   en: {
-    description: "Group your posts so shoppers find what interests them. Each category has its own page on the blog.",
+    description: "A category groups posts and has its own page on the blog.",
     newCategory: "New category",
     name: "Name",
     link: "Link",
     posts: "Published posts",
-    order: "Order",
+    order: "Display order",
     edit: "Edit",
     editAria: "Edit “{name}”",
     menuLabel: "Actions for “{name}”",
@@ -41,10 +41,10 @@ const STRINGS = {
     saved: "Category saved",
     deleted: "Category deleted",
     emptyTitle: "No categories yet",
-    emptyBody: "Add categories like “Tips” or “News”, and shoppers can browse your blog by them.",
+    emptyBody: "Add one, like “Tips” or “News”.",
   },
   ar: {
-    description: "قسّم مقالاتك ليجد العميل ما يهمه. لكل تصنيف صفحة في المدونة.",
+    description: "التصنيف يجمع المقالات وله صفحته في المدونة.",
     newCategory: "تصنيف جديد",
     name: "الاسم",
     link: "الرابط",
@@ -62,7 +62,7 @@ const STRINGS = {
     saved: "تم حفظ التصنيف",
     deleted: "تم حذف التصنيف",
     emptyTitle: "لا توجد تصنيفات بعد",
-    emptyBody: "أضف تصنيفات مثل «نصائح» أو «أخبار»، ليتصفح العميل مدونتك بها.",
+    emptyBody: "أضف تصنيفًا، مثل «نصائح» أو «أخبار».",
   },
 } satisfies Messages;
 

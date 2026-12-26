@@ -30,10 +30,15 @@ export interface XsSlide {
  * every look and shown by those that have them (app/xs-sections.css).
  * Only the first slide's picture is asked for with the page: the others wait
  * until the page has loaded, so they never compete with what is on screen.
+ *
+ * `hero` is the layout a look keeps for several slides, where it has another
+ * for a single picture (24); `phoneText` where the words stand on a phone.
  */
 export function XsSlider({
   look,
   slides,
+  hero = slides.length > 1,
+  phoneText,
   autoplay,
   seconds,
   prevLabel,
@@ -43,6 +48,8 @@ export function XsSlider({
 }: {
   look: string;
   slides: XsSlide[];
+  hero?: boolean;
+  phoneText?: "top" | "middle" | "bottom";
   autoplay: boolean;
   seconds: number;
   prevLabel: string;
@@ -76,7 +83,7 @@ export function XsSlider({
   const go = (step: number) => setActive((i) => (i + step + count) % count);
 
   return (
-    <div className="xs-slider" data-xs-look={look}>
+    <div className="xs-slider" data-xs-look={look} data-hero={hero ? "" : undefined} data-phone-text={phoneText}>
       {slides.map((slide, index) => (
         <div
           key={slide.key}

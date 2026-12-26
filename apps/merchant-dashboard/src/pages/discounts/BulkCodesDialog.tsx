@@ -27,6 +27,7 @@ import {
   controlsMessages,
   useCouponControls,
 } from "@/pages/offers/hub/CouponControlFields";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * Bulk code generation: many random codes with one set of rules,
@@ -182,7 +183,7 @@ function BulkCodesDialog({ onClose, onGenerated }: { onClose: () => void; onGene
   async function copyAll() {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(result.codes.join("\n"));
+      await copyOrThrow(result.codes.join("\n"));
       toast.success(t.copied);
     } catch {
       /* the codes are on screen to select */
@@ -275,7 +276,7 @@ function BulkCodesDialog({ onClose, onGenerated }: { onClose: () => void; onGene
               onChange={(e) => setValue(e.target.value)}
             />
           )}
-          <TextField label={t.minimum} hint={t.minimumHint} type="number" inputMode="decimal" min={0} dir="ltr" value={minimum} disabled={busy} onChange={(e) => setMinimum(e.target.value)} />
+          <TextField label={t.minimum} type="number" inputMode="decimal" min={0} dir="ltr" value={minimum} disabled={busy} onChange={(e) => setMinimum(e.target.value)} />
           <TextField label={t.usage} hint={t.usageHint} type="number" inputMode="numeric" min={1} value={usage} disabled={busy} onChange={(e) => setUsage(e.target.value)} />
         </div>
 

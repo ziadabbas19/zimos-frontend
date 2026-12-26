@@ -1,5 +1,5 @@
 import type { StorefrontProductDetail } from "@store-builder/api-client";
-import { ProductReviews } from "@/components/product/ProductReviews";
+import { ProductReviews } from "./lazy";
 import { bundleTiers } from "@/lib/commerce";
 import { productImages } from "@/lib/product";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";

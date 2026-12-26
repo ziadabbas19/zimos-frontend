@@ -1,0 +1,56 @@
+/* The period picker (DateRangePicker). It opens out of its button, the mark
+   behind the chosen period glides to the one pointed at, and the months slide
+   the way they were turned. All of it stands still for whoever asked for that. */
+.date-panel {
+  animation: date-open var(--dur-move, 0.32s) var(--ease-spring, ease-out);
+  transform-origin: top center;
+}
+@keyframes date-open {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -0.5rem;
+  }
+}
+
+.date-mark {
+  transition:
+    translate 0.3s var(--ease-spring, ease-out),
+    width 0.3s var(--ease-spring, ease-out),
+    height 0.3s var(--ease-spring, ease-out),
+    opacity 0.15s ease-out;
+}
+
+/* --turn is 1 for a later month and -1 for an earlier one; the reading direction flips it. */
+.date-months {
+  --side: 1;
+  animation: date-turn 0.28s var(--ease-out, ease-out);
+}
+[dir="rtl"] .date-months {
+  --side: -1;
+}
+@keyframes date-turn {
+  from {
+    opacity: 0;
+    translate: calc(var(--turn, 0) * var(--side) * 1.5rem) 0;
+  }
+}
+
+.date-band,
+.date-day {
+  transition:
+    background-color 0.14s ease-out,
+    color 0.14s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .date-panel,
+  .date-months {
+    animation: none;
+  }
+  .date-mark,
+  .date-band,
+  .date-day {
+    transition: none;
+  }
+}

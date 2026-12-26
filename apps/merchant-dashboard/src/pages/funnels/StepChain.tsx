@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { IconCaretRight } from "@/components/icons";
 import { cn } from "@store-builder/ui";
-import { useLocale } from "@/i18n/LocaleContext";
+import { useLocale, textIn } from "@/i18n/LocaleContext";
 import { STEP_TYPE_LABELS } from "./FunnelEditorPage.strings";
 import type { UiStepType } from "./funnelAdapter";
 import { StepIcon } from "./editor/funnelMeta";
@@ -36,7 +36,7 @@ export function StepChain({ types, className }: { types: UiStepType[]; className
             )}
           >
             <StepIcon type={type} className="size-3 shrink-0" />
-            {STEP_TYPE_LABELS[locale][type]}
+            {textIn(STEP_TYPE_LABELS, locale)[type]}
           </li>
         </Fragment>
       ))}

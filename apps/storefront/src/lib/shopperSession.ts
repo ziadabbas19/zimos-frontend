@@ -81,8 +81,9 @@ export function isShopperSignedOutError(err: unknown): boolean {
   return err instanceof ApiError && err.status === 401 && err.code === "SHOPPER_NOT_SIGNED_IN";
 }
 
+/** The store turned accounts off, or this server has none (FEATURE_UNAVAILABLE). */
 export function isAccountsOffError(err: unknown): boolean {
-  return err instanceof ApiError && err.code === "SHOPPER_ACCOUNTS_OFF";
+  return err instanceof ApiError && (err.code === "SHOPPER_ACCOUNTS_OFF" || err.code === "FEATURE_UNAVAILABLE");
 }
 
 // ------------------------------------------------------------- config --
@@ -127,10 +128,16 @@ function loadConfig(client: ApiClient, storeId: string, fresh = false): Promise<
   const cached = fresh ? null : readCachedConfig(storeId);
   const request = cached
     ? Promise.resolve(cached)
-    : shopperAccountConfig(client, storeId).then((config) => {
-        writeCachedConfig(storeId, config);
-        return config;
-      });
+    : shopperAccountConfig(client, storeId)
+        .catch((err: unknown) => {
+          // Nothing to retry: the page says accounts are off, and how to follow an order without one.
+          if (isAccountsOffError(err)) return ACCOUNTS_OFF;
+          throw err;
+        })
+        .then((config) => {
+          writeCachedConfig(storeId, config);
+          return config;
+        });
   configs.set(storeId, request);
   request.catch(() => {
     if (configs.get(storeId) === request) configs.delete(storeId);

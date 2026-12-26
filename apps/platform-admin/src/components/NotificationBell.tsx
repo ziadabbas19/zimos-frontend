@@ -48,8 +48,11 @@ export function NotificationBell() {
 
   useEffect(() => {
     refreshCount();
-    const timer = window.setInterval(refreshCount, live === "off" ? POLL_MS : live === "live" ? LIVE_POLL_MS : FALLBACK_MS);
-    if (live === "off") return () => window.clearInterval(timer);
+    // A tab in the background asks nothing; it reads the count once it is looked at again.
+    const tick = () => {
+      if (document.visibilityState !== "hidden") refreshCount();
+    };
+    const timer = window.setInterval(tick, live === "off" ? POLL_MS : live === "live" ? LIVE_POLL_MS : FALLBACK_MS);
     const onVisible = () => {
       if (document.visibilityState === "visible") refreshCount();
     };
@@ -96,7 +99,7 @@ export function NotificationBell() {
             type="button"
             data-slot="notifications-bell"
             aria-label={unread ? `${t.bell}: ${fmt(t.unreadCount, { count: unread })}` : t.bell}
-            className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-primary-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-primary-soft aria-expanded:text-primary-dark motion-reduce:transition-none dark:aria-expanded:text-primary pointer-coarse:size-11"
+            className="relative flex size-9.5 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-primary-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-primary-soft aria-expanded:text-primary-dark motion-reduce:transition-none dark:aria-expanded:text-primary pointer-coarse:size-11"
           />
         }
       >

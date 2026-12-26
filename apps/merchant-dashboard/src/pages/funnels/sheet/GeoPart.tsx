@@ -25,11 +25,12 @@ import { SHEET_STRINGS } from "./sheetStrings";
 /** The countries an Egyptian store most often sells to next: one tap each instead of typing a code. */
 const QUICK_COUNTRIES = ["SA", "AE", "KW", "QA", "BH", "OM", "JO", "IQ", "LY", "MA"] as const;
 
-const parseCodes = (text: string) =>
-  text
-    .split(/[\s,،]+/)
-    .map((c) => c.trim().toUpperCase())
-    .filter((c) => /^[A-Z]{2}$/.test(c));
+/** What was typed, sorted into country codes and words that are not one ("Egypt"). */
+function parseCodes(text: string): { codes: string[]; unknown: string[] } {
+  const words = text.split(/[\s,،]+/).filter(Boolean);
+  const isCode = (word: string) => /^[a-z]{2}$/i.test(word);
+  return { codes: words.filter(isCode).map((word) => word.toUpperCase()), unknown: words.filter((word) => !isCode(word)) };
+}
 
 /** "السعودية" for "SA" in the viewer's language; the code itself where the browser has no name for it. */
 function useCountryName(): (code: string) => string {
@@ -70,9 +71,11 @@ export function GeoPart({ funnelId, nav }: { funnelId: string; nav: ReactNode })
   const [countries, setCountries] = useState("");
   const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tried, setTried] = useState(false);
 
+  const typed = parseCodes(countries);
   // Tapped chips and typed codes together, each once, in the order they were given.
-  const codes = Array.from(new Set([...picked, ...parseCodes(countries)]));
+  const codes = Array.from(new Set([...picked, ...typed.codes]));
   const formTouched = picked.length > 0 || countries.trim() !== "" || target !== "";
   useSheetDirty("funnel-geo", formTouched);
 
@@ -94,9 +97,14 @@ export function GeoPart({ funnelId, nav }: { funnelId: string; nav: ReactNode })
     setPicked([]);
     setCountries("");
     setTarget("");
+    setTried(false);
   }
 
+  const countriesError = typed.unknown.length > 0 ? fmt(t.countriesUnknown, { words: typed.unknown.join(comma) }) : codes.length === 0 ? t.countriesMissing : null;
+
   async function add() {
+    setTried(true);
+    if (countriesError || !target) return;
     const ok = await run(() => funnelGeoRedirectsCreate(apiClient, workspaceId, funnelId, { targetFunnelId: target, countries: codes }));
     if (ok) {
       clearForm();
@@ -127,8 +135,6 @@ export function GeoPart({ funnelId, nav }: { funnelId: string; nav: ReactNode })
       <SheetBody>
         <DataState loading={rules.loading} error={rules.error} onRetry={() => void rules.refresh()}>
           <div className="space-y-5">
-            <p className="text-sm leading-6 text-ink-soft">{t.geoIntro}</p>
-
             {list.length === 0 ? (
               <EmptyState className="px-4 py-8" icon={<IconGlobe />} title={t.noRules} description={t.noRulesDesc} />
             ) : (
@@ -170,7 +176,7 @@ export function GeoPart({ funnelId, nav }: { funnelId: string; nav: ReactNode })
                         disabled={busy}
                         onClick={() => void remove(rule)}
                       >
-                        <IconDelete className="size-4 text-danger" aria-hidden />
+                        <IconDelete className="size-4 text-ink-soft group-hover/button:text-danger" aria-hidden />
                       </Button>
                     </li>
                   );
@@ -178,62 +184,73 @@ export function GeoPart({ funnelId, nav }: { funnelId: string; nav: ReactNode })
               </ul>
             )}
 
-            <section aria-labelledby="geo-add-title" className="space-y-4 rounded-2xl bg-paper-raised p-4 ring-1 ring-line">
-              <h3 id="geo-add-title" className="text-sm font-semibold text-ink">
-                {t.addTitle}
-              </h3>
-              <div className="space-y-1.5">
-                <p id="geo-quick-label" className="text-xs text-ink-soft">
-                  {t.quickPick}
-                </p>
-                <div role="group" aria-labelledby="geo-quick-label" className="flex flex-wrap gap-2">
-                  {QUICK_COUNTRIES.map((code) => {
-                    const on = picked.includes(code);
-                    return (
-                      <button
-                        key={code}
-                        type="button"
-                        aria-pressed={on}
-                        data-slot="funnel-geo-chip"
-                        disabled={busy}
-                        onClick={() => setPicked((prev) => (on ? prev.filter((c) => c !== code) : [...prev, code]))}
-                        className={cn(
-                          "inline-flex min-h-11 cursor-pointer items-center rounded-full px-3.5 text-sm font-medium ring-1 transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none",
-                          on ? "bg-primary text-primary-foreground ring-primary" : "bg-paper-sunken text-ink ring-line hover:bg-primary-soft"
-                        )}
-                      >
-                        {countryName(code)}
-                      </button>
-                    );
-                  })}
+            {/* Nowhere to send anyone: a form whose last question has no answer is not shown. */}
+            {funnels.data && otherFunnels.length === 0 ? (
+              <p className="rounded-2xl bg-paper-raised p-4 text-sm leading-6 text-ink-soft ring-1 ring-line">{t.noOtherFunnel}</p>
+            ) : (
+              <section aria-labelledby="geo-add-title" className="space-y-4 rounded-2xl bg-paper-raised p-4 ring-1 ring-line">
+                <h3 id="geo-add-title" className="text-sm font-semibold text-ink">
+                  {t.addTitle}
+                </h3>
+                <div className="space-y-1.5">
+                  <p id="geo-quick-label" className="text-xs text-ink-soft">
+                    {t.quickPick}
+                  </p>
+                  <div role="group" aria-labelledby="geo-quick-label" className="flex flex-wrap gap-2">
+                    {QUICK_COUNTRIES.map((code) => {
+                      const on = picked.includes(code);
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          aria-pressed={on}
+                          data-slot="funnel-geo-chip"
+                          disabled={busy}
+                          onClick={() => setPicked((prev) => (on ? prev.filter((c) => c !== code) : [...prev, code]))}
+                          className={cn(
+                            "inline-flex min-h-11 cursor-pointer items-center rounded-full px-3.5 text-sm font-medium ring-1 transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none",
+                            on ? "bg-primary text-primary-foreground ring-primary" : "bg-paper-sunken text-ink ring-line hover:bg-primary-soft"
+                          )}
+                        >
+                          {countryName(code)}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="geo-countries">{t.countries}</Label>
-                <Input
-                  id="geo-countries"
-                  dir="ltr"
-                  className="h-11"
-                  autoCapitalize="characters"
-                  value={countries}
-                  placeholder={t.countriesPlaceholder}
-                  disabled={busy}
-                  onChange={(e) => setCountries(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="geo-target">{t.target}</Label>
-                <Select id="geo-target" className="h-11" value={target} disabled={busy} onChange={(e) => setTarget(e.target.value)}>
-                  <option value="">{t.chooseFunnel}</option>
-                  {otherFunnels.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name}
-                    </option>
-                  ))}
-                </Select>
-                <p className="text-xs leading-5 text-ink-soft">{t.onlyPublished}</p>
-              </div>
-            </section>
+                <div className="space-y-1.5">
+                  <Label htmlFor="geo-countries">{t.countries}</Label>
+                  <Input
+                    id="geo-countries"
+                    dir="ltr"
+                    className="h-11"
+                    autoCapitalize="characters"
+                    value={countries}
+                    placeholder={t.countriesPlaceholder}
+                    disabled={busy}
+                    aria-invalid={tried && countriesError ? true : undefined}
+                    onChange={(e) => setCountries(e.target.value)}
+                  />
+                  {tried && countriesError && <p className="text-xs font-medium text-danger">{countriesError}</p>}
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="geo-target">{t.target}</Label>
+                  <Select id="geo-target" className="h-11" value={target} disabled={busy} onChange={(e) => setTarget(e.target.value)}>
+                    <option value="">{t.chooseFunnel}</option>
+                    {otherFunnels.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </Select>
+                  {tried && !target ? (
+                    <p className="text-xs font-medium text-danger">{t.targetMissing}</p>
+                  ) : (
+                    <p className="text-xs leading-5 text-ink-soft">{t.onlyPublished}</p>
+                  )}
+                </div>
+              </section>
+            )}
           </div>
         </DataState>
       </SheetBody>
@@ -242,7 +259,7 @@ export function GeoPart({ funnelId, nav }: { funnelId: string; nav: ReactNode })
           <Button type="button" variant="outline" disabled={busy} onClick={clearForm}>
             {t.discard}
           </Button>
-          <Button type="button" disabled={busy || codes.length === 0 || !target} onClick={() => void add()}>
+          <Button type="button" disabled={busy} onClick={() => void add()}>
             {busy ? t.adding : t.addRule}
           </Button>
         </PartFooter>

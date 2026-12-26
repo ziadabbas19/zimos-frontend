@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Maximize2, ShoppingBag, ShoppingCart, Users, Wallet } from "lucide-react";
+import { IconBag, IconCart, IconCustomers, IconExpand, IconWallet } from "@/components/icons";
 import { Button, Card, cn } from "@store-builder/ui";
 import { funnelsList, liveStreamUrl, type LiveBlock, type LiveSnapshot, type LiveStreamEvent } from "@store-builder/api-client";
 import { apiBaseUrl, apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, placeName } from "@/lib/format";
 import { formatCount } from "@/lib/analytics";
 import { Select } from "@/components/Select";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -122,6 +122,7 @@ export function LivePanel({
   funnelId,
   onFunnelChange,
   fullscreenTarget,
+  children,
 }: {
   workspaceId: string;
   live: LiveBlock | null;
@@ -130,6 +131,8 @@ export function LivePanel({
   onFunnelChange: (funnelId: string) => void;
   /** The element the full-screen button expands. */
   fullscreenTarget: React.RefObject<HTMLElement | null>;
+  /** Drawn between today's numbers and the lists. */
+  children?: React.ReactNode;
 }) {
   const t = useT(STRINGS);
   const funnels = useAsync(() => funnelsList(apiClient, workspaceId).catch(() => []), [workspaceId]);
@@ -186,7 +189,7 @@ export function LivePanel({
             else void el.requestFullscreen?.();
           }}
         >
-          <Maximize2 className="size-4" aria-hidden />
+          <IconExpand className="size-4" aria-hidden />
           {t.fullscreen}
         </Button>
       </div>
@@ -194,15 +197,17 @@ export function LivePanel({
       {live && (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Today icon={<Users />} label={t.visitorsToday} value={formatCount(live.today.visitors)} />
-            <Today icon={<ShoppingBag />} label={t.ordersToday} value={formatCount(live.today.orders)} />
-            <Today icon={<Wallet />} label={t.salesToday} value={formatMoney(live.today.sales, live.currency)} />
+            <Today icon={<IconCustomers />} label={t.visitorsToday} value={formatCount(live.today.visitors)} />
+            <Today icon={<IconBag />} label={t.ordersToday} value={formatCount(live.today.orders)} />
+            <Today icon={<IconWallet />} label={t.salesToday} value={formatMoney(live.today.sales, live.currency)} />
           </div>
+
+          {children}
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="gap-0 p-4">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
-                <ShoppingCart className="size-4" aria-hidden />
+              <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-ink">
+                <IconCart className="size-4" aria-hidden />
                 {t.checkingOut}
                 <bdi dir="ltr" className="tabular-nums text-ink-soft">
                   {formatCount(live.checkingOut.length)}
@@ -216,7 +221,7 @@ export function LivePanel({
                     <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                       <span className="min-w-0 truncate text-ink" dir="auto">
                         {fmt(t.checkout, { items: c.items, amount: formatMoney(c.subtotalAmount, c.currency) })}
-                        {c.governorate ? ` · ${c.governorate}` : ""}
+                        {c.governorate ? ` · ${placeName(c.governorate)}` : ""}
                         {c.source === "funnel" ? ` · ${t.funnel}` : ""}
                       </span>
                       <span className="tabular-nums shrink-0 text-xs text-ink-soft">{ago(c.lastActivityAt)}</span>
@@ -227,8 +232,8 @@ export function LivePanel({
             </Card>
 
             <Card className="gap-0 p-4">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
-                <ShoppingBag className="size-4" aria-hidden />
+              <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-ink">
+                <IconBag className="size-4" aria-hidden />
                 {t.purchases}
               </h2>
               {live.purchases.length === 0 ? (
@@ -241,7 +246,7 @@ export function LivePanel({
                         <bdi dir="ltr" className="font-medium">
                           {p.orderNumber}
                         </bdi>
-                        {p.governorate ? ` · ${p.governorate}` : ""}
+                        {p.governorate ? ` · ${placeName(p.governorate)}` : ""}
                         {p.inFunnel ? ` · ${t.funnel}` : ""}
                       </Link>
                       <span className="shrink-0 text-end">
@@ -265,11 +270,11 @@ export function LivePanel({
 function Today({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <Card className="gap-0 p-4">
-      <div className="flex items-center gap-2 text-xs font-medium text-ink-soft [&>svg]:size-4">
+      <div className="flex items-center gap-2 text-[13px] font-medium text-ink-soft [&>svg]:size-4">
         {icon}
         {label}
       </div>
-      <p className="tabular-nums mt-1 text-3xl font-semibold tracking-tight text-ink">
+      <p className="tabular-nums mt-1 text-2xl font-semibold tracking-tight text-ink max-sm:text-xl">
         <bdi dir="ltr">{value}</bdi>
       </p>
     </Card>

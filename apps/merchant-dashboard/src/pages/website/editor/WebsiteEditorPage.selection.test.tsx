@@ -85,11 +85,11 @@ afterEach(() => {
 });
 
 describe("a section holding one element", () => {
-  it("opens that element when it is picked from the list", async () => {
+  it("picks the section on the page when it is picked from the list, so its bar shows", async () => {
     const { user } = renderEditor();
     await pickBandFromList(user);
     expect(preview.props.canvas?.selectedId).toBe("s_band");
-    expect(preview.props.selectedElementId).toBe(bandElement);
+    expect(preview.props.selectedElementId).toBeNull();
   });
 
   it("asks to delete the section on Delete", async () => {

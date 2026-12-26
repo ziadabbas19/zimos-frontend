@@ -218,7 +218,8 @@ export function ReconcileSheet({
         <EmptyState icon={<IconCourier aria-hidden />} title={t.noUnsettled} description={t.noUnsettledDesc} className="border-0 py-6" />
       ) : (
         <form id={formId} onSubmit={submit} noValidate className="space-y-4">
-          {carriers.length > 1 && (
+          {/* Opened from one courier's row, it is already answered. */}
+          {carriers.length > 1 && !initialCarrier && (
             <div>
               <p className="mb-2 text-sm font-medium text-ink">{t.chooseCourier}</p>
               <FilterChoice

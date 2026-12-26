@@ -1,5 +1,8 @@
 import { ApiError, apiErrorDetails, type CouponRefusal } from "@store-builder/api-client";
+import { AR_PIECES, arCount } from "./arabicCount";
+import { withDigits } from "./digits";
 import { pickText, type Locale } from "./i18n";
+import type { MoneyFormat } from "./moneyFormat";
 
 /**
  * Why a coupon was refused, in the shopper's words — one map for the coupon
@@ -7,10 +10,8 @@ import { pickText, type Locale } from "./i18n";
  * for its code (lib/placeOrder orderErrorMessage). Every code of
  * COUPON_REFUSALS (@store-builder/api-client) has its line; a code this
  * storefront does not know gives null, and the caller keeps its own generic
- * text. Arabic is the shopper's Egyptian colloquial; French reads English.
+ * text. Arabic is standard Arabic; French reads English.
  */
-
-const arNum = (n: number) => new Intl.NumberFormat("ar-EG").format(n);
 
 /** What is still missing, from the refusal's `details[0]` (minor units for money). */
 export interface CouponShortfall {
@@ -22,36 +23,28 @@ export interface CouponShortfall {
 
 type Line = (missing: CouponShortfall) => string;
 
-/** "قطعة" / "قطعتين" / "٣ قطع" / "١١ قطعة". */
-function arPieces(n: number): string {
-  if (n === 1) return "قطعة واحدة";
-  if (n === 2) return "قطعتين";
-  if (n >= 3 && n <= 10) return `${arNum(n)} قطع`;
-  return `${arNum(n)} قطعة`;
-}
-
 export const COUPON_REFUSAL_TEXT: { ar: Record<CouponRefusal, Line>; en: Record<CouponRefusal, Line> } = {
   ar: {
-    INVALID_DISCOUNT_CODE: () => "الكود ده مش صحيح — اتأكد منه وجرّب تاني.",
-    DISCOUNT_DISABLED: () => "الكود ده متوقف دلوقتي.",
-    DISCOUNT_NOT_STARTED: () => "الكود ده لسه مبدأش.",
-    DISCOUNT_EXPIRED: () => "الكود ده خلص.",
-    DISCOUNT_NOT_ACTIVE_NOW: () => "الكود ده مش شغال في الوقت ده.",
-    DISCOUNT_MINIMUM_NOT_MET: ({ amount }) => (amount ? `ضيف بـ ${amount} كمان علشان الكود يشتغل.` : "طلبك لسه أقل من الحد الأدنى للكود ده."),
+    INVALID_DISCOUNT_CODE: () => "هذا الكود غير صحيح. تحقق منه وحاول مرة أخرى.",
+    DISCOUNT_DISABLED: () => "هذا الكود متوقف حاليًا.",
+    DISCOUNT_NOT_STARTED: () => "لم يبدأ هذا الكود بعد.",
+    DISCOUNT_EXPIRED: () => "انتهت صلاحية هذا الكود.",
+    DISCOUNT_NOT_ACTIVE_NOW: () => "لا يعمل هذا الكود في هذا الوقت.",
+    DISCOUNT_MINIMUM_NOT_MET: ({ amount }) => (amount ? `أضف ما قيمته ${amount} ليعمل الكود.` : "طلبك أقل من الحد الأدنى لهذا الكود."),
     DISCOUNT_MIN_QUANTITY_NOT_MET: ({ quantity }) =>
-      quantity ? `ضيف ${arPieces(quantity)} كمان علشان الكود يشتغل.` : "ضيف قطع أكتر علشان الكود يشتغل.",
+      quantity ? `أضف ${arCount(quantity, AR_PIECES)} ليعمل الكود.` : "أضف المزيد من القطع ليعمل الكود.",
     DISCOUNT_QUANTITY_NOT_MET: ({ quantity }) =>
-      quantity ? `ضيف ${arPieces(quantity)} كمان علشان تاخد العرض ده.` : "ضيف قطع أكتر علشان تاخد العرض ده.",
-    DISCOUNT_NOT_APPLICABLE: () => "الكود ده مش على المنتجات اللي في طلبك.",
-    DISCOUNT_NOT_COMBINABLE: () => "الكود ده مبيشتغلش على العروض أو المنتجات اللي عليها خصم.",
-    DISCOUNT_NOT_ELIGIBLE: () => "الكود ده مش متاح ليك.",
-    DISCOUNT_FIRST_ORDER_ONLY: () => "الكود ده لأول طلب بس.",
-    DISCOUNT_RETURNING_ONLY: () => "الكود ده لعملائنا اللي طلبوا قبل كده.",
-    DISCOUNT_USAGE_LIMIT_REACHED: () => "الكود ده خلص عدد مرات استخدامه.",
-    DISCOUNT_PER_CUSTOMER_LIMIT_REACHED: () => "انت استخدمت الكود ده قبل كده.",
+      quantity ? `أضف ${arCount(quantity, AR_PIECES)} للحصول على هذا العرض.` : "أضف المزيد من القطع للحصول على هذا العرض.",
+    DISCOUNT_NOT_APPLICABLE: () => "لا يسري هذا الكود على المنتجات التي في طلبك.",
+    DISCOUNT_NOT_COMBINABLE: () => "لا يعمل هذا الكود مع العروض أو المنتجات المخفّضة.",
+    DISCOUNT_NOT_ELIGIBLE: () => "هذا الكود غير متاح لك.",
+    DISCOUNT_FIRST_ORDER_ONLY: () => "هذا الكود لأول طلب فقط.",
+    DISCOUNT_RETURNING_ONLY: () => "هذا الكود لعملائنا الذين طلبوا من قبل.",
+    DISCOUNT_USAGE_LIMIT_REACHED: () => "استُنفدت مرات استخدام هذا الكود.",
+    DISCOUNT_PER_CUSTOMER_LIMIT_REACHED: () => "سبق أن استخدمت هذا الكود.",
   },
   en: {
-    INVALID_DISCOUNT_CODE: () => "This code isn't valid — check it and try again.",
+    INVALID_DISCOUNT_CODE: () => "This code isn't valid. Check it and try again.",
     DISCOUNT_DISABLED: () => "This code is paused right now.",
     DISCOUNT_NOT_STARTED: () => "This code hasn't started yet.",
     DISCOUNT_EXPIRED: () => "This code has expired.",
@@ -75,6 +68,8 @@ export interface CouponMessageContext {
   locale: Locale;
   /** Minor units → the store's money, in the order's currency. */
   money: (amountMinor: number) => string;
+  /** The store's number format, for its digits (lib/digits). */
+  format?: MoneyFormat | null;
 }
 
 const positive = (value: unknown): number | null => {
@@ -90,7 +85,7 @@ const positive = (value: unknown): number | null => {
  */
 export function couponRefusalMessage(code: string | null | undefined, details: unknown, ctx: CouponMessageContext): string | null {
   if (!code) return null;
-  const lines = pickText(COUPON_REFUSAL_TEXT, ctx.locale) as Record<string, Line | undefined>;
+  const lines = withDigits(pickText(COUPON_REFUSAL_TEXT, ctx.locale), ctx.format) as Record<string, Line | undefined>;
   const line = Object.prototype.hasOwnProperty.call(lines, code) ? lines[code] : undefined;
   if (!line) return null;
   const first = (Array.isArray(details) ? details[0] : null) as Record<string, unknown> | null | undefined;

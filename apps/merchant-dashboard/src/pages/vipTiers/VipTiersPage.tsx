@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { IconCoins, IconCrown, IconCustomers, IconDelete, IconOrders, IconPlus } from "@/components/icons";
+import { IconCoins, IconCrown, IconDelete, IconOrders, IconPlus } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import {
   VIP_LIMITS,
@@ -25,7 +25,7 @@ import { DataState } from "@/components/DataState";
 import { AccordionGroup, AccordionSection } from "@/components/Accordion";
 import { EmptyState } from "@/components/EmptyState";
 import { Segmented } from "@/components/Segmented";
-import { SettingsGroup, SettingsLinkRow, SettingsRow, SettingsSwitch } from "@/components/settings";
+import { SettingsGroup, SettingsRow, SettingsSwitch } from "@/components/settings";
 import { Field, TextField } from "@/components/Field";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Select } from "@/components/Select";
@@ -302,7 +302,7 @@ export function VipTiersPage() {
 
       <DataState loading={settings.loading} error={settings.error} onRetry={() => void settings.refresh()} skeleton={<ProgrammeSkeleton groups={[1, 2, 3]} />}>
         {data && draft && (
-          <form id={formId} onSubmit={submit} noValidate className="max-w-3xl space-y-5">
+          <form id={formId} onSubmit={submit} noValidate className="space-y-5">
             {accounts.data && !accounts.data.enabled && (data.enabled || draft.enabled) && (
               <ProgrammeNote to="/store-settings/customer-accounts" action={t.accountsOffAction}>
                 {t.accountsOff}
@@ -461,7 +461,7 @@ export function VipTiersPage() {
                               )}
                             </Field>
                           )}
-                          <Field label={t.percentOff} error={problems?.percent} hint={t.percentHint}>
+                          <Field label={t.percentOff} error={problems?.percent} note={t.percentHint}>
                             {(props) => (
                               <div className="flex items-center gap-2">
                                 <Input
@@ -533,10 +533,6 @@ export function VipTiersPage() {
                 {t.loyaltyOff}
               </ProgrammeNote>
             )}
-
-            <SettingsGroup>
-              <SettingsLinkRow to="/customers" icon={IconCustomers} label={t.membersLink} hint={t.membersLinkHint} />
-            </SettingsGroup>
 
             {failure && <Alert variant="danger">{failure}</Alert>}
 

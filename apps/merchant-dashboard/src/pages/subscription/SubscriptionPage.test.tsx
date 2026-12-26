@@ -79,7 +79,7 @@ describe("SubscriptionPage", () => {
 
     // Before yearly is chosen: no struck price, no price a month.
     expect(screen.queryByText(/^= .* \/ month$/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("radio", { name: "Yearly · Save" }));
+    await user.click(screen.getByRole("radio", { name: "Yearly · Save money" }));
     const pro = screen.getByRole("article", { name: "Pro" });
     // 12 × 800 − 8,000 = 1,600 a year.
     expect(within(pro).getByText(/Save .*1,600.* a year/)).toBeInTheDocument();
@@ -297,7 +297,7 @@ describe("cancelling a pending invoice (PLAN_SWITCH_ENABLED)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Cancel invoice" }));
     await waitFor(() => expect(api.cancelBillingCharge).toHaveBeenCalledWith("ws_1", "inv_2"));
     expect(await screen.findByText("The invoice was cancelled. Nothing is owed for it.")).toBeInTheDocument();
-    expect(await screen.findByText("Cancelled by you — not due")).toBeInTheDocument();
+    expect(await screen.findByText("Cancelled by you, not due")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cancel invoice" })).not.toBeInTheDocument();
   });
 
@@ -343,8 +343,8 @@ describe("cancelling a pending invoice (PLAN_SWITCH_ENABLED)", () => {
       pending({ id: "inv_3", status: "void", voidReason: "payment_failed", cancellable: false }),
       pending({ id: "inv_4", status: "void", voidReason: "voided_by_admin", cancellable: false }),
     ]);
-    expect(await screen.findByText("Payment didn't go through — not due")).toBeInTheDocument();
-    expect(screen.getByText("Cancelled by Zimos — not due")).toBeInTheDocument();
+    expect(await screen.findByText("Payment didn't go through, not due")).toBeInTheDocument();
+    expect(screen.getByText("Cancelled by Zimos, not due")).toBeInTheDocument();
   });
 
   it("is in Arabic", async () => {

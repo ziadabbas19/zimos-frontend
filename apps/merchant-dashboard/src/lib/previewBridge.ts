@@ -141,6 +141,8 @@ export interface SectionRect {
 
 export type FrameMessage =
   | { type: "zimos:preview-ready"; sectionIds: string[]; colorMode?: ColorMode }
+  /** The storefront refused the preview's session (preview/route.ts): it is renewed and the page posted again. */
+  | { type: "zimos:preview-session" }
   | { type: "zimos:patched"; seq: number }
   | { type: "zimos:color-mode"; mode: ColorMode }
   | { type: "zimos:select-section"; sectionId: string }
@@ -374,6 +376,8 @@ export function readFrameMessage(
         sectionIds: Array.isArray(data.sectionIds) ? data.sectionIds.filter(isId) : [],
         ...(isColorMode(data.colorMode) ? { colorMode: data.colorMode } : {}),
       };
+    case "zimos:preview-session":
+      return { type: "zimos:preview-session" };
     case "zimos:patched":
       return typeof data.seq === "number" && Number.isSafeInteger(data.seq) ? { type: "zimos:patched", seq: data.seq } : null;
     case "zimos:color-mode":

@@ -5,7 +5,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { formatDate } from "@/lib/format";
-import { fmt, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useT, textIn, type Locale, type Messages } from "@/i18n/LocaleContext";
 import { IconEye, IconFunnels } from "@/components/icons";
 import { DataState } from "@/components/DataState";
 import { ChipRow, ListSkeleton } from "@/components/list";
@@ -46,7 +46,7 @@ const STRINGS = {
     chooseThis: "Choose this one",
     updated: "Edited {date}",
     myFunnels: "Your funnels",
-    noneMine: "No funnels yet. Your own funnels show up here to start new ones from.",
+    noneMine: "No funnels yet.",
     noneFit: "No ready funnel of this kind.",
     copyHint: "A copy of its pages and links, with the same products and offers.",
   },
@@ -70,7 +70,7 @@ const STRINGS = {
     chooseThis: "اختيار هذا",
     updated: "عُدّل {date}",
     myFunnels: "مسارات البيع لديك",
-    noneMine: "لا توجد مسارات بيع بعد. تظهر مساراتك هنا لتبدأ منها مسارًا جديدًا.",
+    noneMine: "لا توجد مسارات بيع بعد.",
     noneFit: "لا يوجد مسار بيع جاهز من هذا النوع.",
     copyHint: "نسخة من صفحاته وروابطه، بالمنتجات والعروض نفسها.",
   },
@@ -149,7 +149,7 @@ export function FunnelTemplateGallery({
 
   const templates = useMemo(
     () =>
-      STARTER_TEMPLATE_IDS.map((id) => ({ id, ...STARTER_TEMPLATE_TEXT[lang][id], plan: starterPlan(id, lang) })).filter((tpl) => {
+      STARTER_TEMPLATE_IDS.map((id) => ({ id, ...textIn(STARTER_TEMPLATE_TEXT, lang)[id], plan: starterPlan(id, lang) })).filter((tpl) => {
         const types = tpl.plan.steps.map((s) => s.type);
         if (!starterFits(types, tpl.id, goal, upsell)) return false;
         if (upsell !== undefined) return true;
@@ -158,7 +158,7 @@ export function FunnelTemplateGallery({
     [goal, kind, lang, upsell]
   );
   // The preview reads the plan itself, so a template filtered out since it was opened still shows.
-  const previewed = useMemo(() => (preview ? { id: preview, ...STARTER_TEMPLATE_TEXT[lang][preview], plan: starterPlan(preview, lang) } : null), [preview, lang]);
+  const previewed = useMemo(() => (preview ? { id: preview, ...textIn(STARTER_TEMPLATE_TEXT, lang)[preview], plan: starterPlan(preview, lang) } : null), [preview, lang]);
 
   function changeLang(next: Locale) {
     setLang(next);
@@ -248,7 +248,7 @@ export function FunnelTemplateGallery({
                   title={f.name}
                   hint={
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <StatusBadge value={f.status} text={STATUS_LABELS[locale][f.status]} tone={f.status === "published" ? "success" : f.status === "paused" ? "warning" : "neutral"} />
+                      <StatusBadge value={f.status} text={textIn(STATUS_LABELS, locale)[f.status]} tone={f.status === "published" ? "success" : f.status === "paused" ? "warning" : "neutral"} />
                       <span>{fmt(t.updated, { date: formatDate(f.updatedAt) })}</span>
                     </span>
                   }
@@ -292,7 +292,7 @@ export function FunnelTemplateGallery({
               workspaceId={workspaceId}
               previewId={`starter-${previewed.id}-${lang}`}
               templateName={previewed.name}
-              pages={previewed.plan.steps.map((s) => ({ key: s.key, name: s.name, typeLabel: STEP_TYPE_LABELS[lang][s.type], tree: s.tree }))}
+              pages={previewed.plan.steps.map((s) => ({ key: s.key, name: s.name, typeLabel: textIn(STEP_TYPE_LABELS, lang)[s.type], tree: s.tree }))}
             />
           </div>
         )}

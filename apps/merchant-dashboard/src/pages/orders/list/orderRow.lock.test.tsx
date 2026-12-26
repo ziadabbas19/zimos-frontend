@@ -67,4 +67,17 @@ describe("useOrderRowViews and locked orders", () => {
     expect(shown).toHaveTextContent("Mona Ali");
     expect(shown).not.toHaveTextContent("Locked");
   });
+
+  it("says nothing about risk or poor data beside the name", () => {
+    const risky = fake<Order>({
+      ...base,
+      id: "o_risky",
+      stage: "pending_confirmation",
+      riskFlags: ["high_risk"],
+      contactSnapshot: { fullName: "Mona Ali", phone: "01012345678" },
+      ...{ riskLevel: "high", dataQuality: "low" },
+    });
+    renderWithProviders(<Rows orders={[risky]} />);
+    expect(screen.getByTestId("o_risky").textContent).toBe("Mona Ali01012345678");
+  });
 });

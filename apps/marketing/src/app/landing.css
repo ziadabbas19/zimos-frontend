@@ -91,7 +91,7 @@ body:has(main.lz-page) {
   }
 }
 
-/* Titles in the display face: Alexandria in Arabic, the body's grotesque in English. */
+/* Titles in the display face: the bold Arabic body face in Arabic, the body's grotesque in English. */
 .lz-page :is(h1, h2, h3),
 .lz-sec :is(h2, h3) {
   font-family: var(--font-display);
@@ -509,7 +509,7 @@ html {
 
   .lz-top__brand .zimos-logo,
   .lz-top__brand .zimos-logo img {
-    height: 28px !important;
+    height: 24px !important;
   }
 
   .lz-top__login {

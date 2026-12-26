@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ClipboardList, X } from "lucide-react";
+import { IconClipboard, IconClose, IconCourier, IconLineChart, IconOrders, IconPlace, IconTable, IconWallet } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import {
   ordersReportExportCsv,
@@ -25,8 +25,8 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount, formatWindow } from "@/lib/analytics";
-import { formatDateTime, formatMinorMoney, placeName } from "@/lib/format";
-import { formatBucket, formatCompactMoney, useReport, useReportRange } from "@/lib/reportRange";
+import { formatDateTime, formatMoney, placeName } from "@/lib/format";
+import { formatBucket, formatCompactMoney, rangeKey, reportQuery, useReport, useReportRange } from "@/lib/reportRange";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { STAGE_TONE, useOrderLabels } from "@/pages/orders/orderLabels";
@@ -36,7 +36,7 @@ import { CsvButton, FilterRow, RangeBar, ReportSkeleton } from "./reportKit";
 const STRINGS = {
   en: {
     title: "Orders report",
-    description: "How many orders came in, what they brought and how they ended — {window}.",
+    description: "How many orders came in, what they brought and how they ended.",
     back: "Analytics",
     orders: "Orders",
     revenue: "Revenue",
@@ -45,7 +45,7 @@ const STRINGS = {
     returnRate: "Return rate",
     deliveryRate: "Delivery rate",
     revenueHint: "cancelled and unpaid orders left out",
-    ratesHint: "of the orders that left with a courier",
+    ratesHint: "of the parcels that ended",
     trend: "Orders and revenue by day",
     trendHint: "This period against the comparison period.",
     metric: "Show",
@@ -77,13 +77,13 @@ const STRINGS = {
     total: "Total",
     notInRevenue: "not in revenue",
     noOrdersTitle: "No orders in these dates",
-    noOrdersBody: "Pick a wider range, or come back once orders come in.",
+    noOrdersBody: "Pick a wider range.",
     noRows: "No orders match this filter.",
     openOrders: "Open the Orders page",
   },
   ar: {
     title: "تقرير الطلبات",
-    description: "كم طلبًا وصلك، وكم جلب، وكيف انتهى — {window}.",
+    description: "كم طلبًا وصلك، وكم جلب، وكيف انتهى.",
     back: "التحليلات",
     orders: "الطلبات",
     revenue: "الإيرادات",
@@ -92,7 +92,7 @@ const STRINGS = {
     returnRate: "نسبة المرتجع",
     deliveryRate: "نسبة التسليم",
     revenueHint: "بدون الملغاة وغير المدفوعة",
-    ratesHint: "من الطلبات التي خرجت مع شركة الشحن",
+    ratesHint: "من الشحنات المنتهية",
     trend: "الطلبات والإيرادات يومًا بيوم",
     trendHint: "هذه الفترة مقابل فترة المقارنة.",
     metric: "اعرض",
@@ -124,7 +124,7 @@ const STRINGS = {
     total: "الإجمالي",
     notInRevenue: "خارج الإيرادات",
     noOrdersTitle: "لا توجد طلبات في هذه التواريخ",
-    noOrdersBody: "اختر فترة أطول، أو ارجع بعد ما تصلك طلبات.",
+    noOrdersBody: "اختر فترة أطول.",
     noRows: "لا توجد طلبات بهذا الاختيار.",
     openOrders: "افتح صفحة الطلبات",
   },
@@ -159,8 +159,8 @@ export function OrdersReportPage() {
   const [filter, setFilter] = useState<Filter | null>(null);
 
   const report = useReport(
-    () => ordersReportGet(apiClient, workspaceId, { from: range.from, to: range.to, compare: range.compare }),
-    [workspaceId, range.from, range.to, range.compare]
+    () => ordersReportGet(apiClient, workspaceId, reportQuery(range)),
+    [workspaceId, rangeKey(range)]
   );
   const data = report.data;
 
@@ -190,7 +190,7 @@ export function OrdersReportPage() {
     void loadPage(null);
   }, [loadPage]);
 
-  const money = useCallback((minor: number | null | undefined) => formatMinorMoney(minor ?? 0, data?.currency ?? "EGP"), [data?.currency]);
+  const money = useCallback((minor: number | null | undefined) => formatMoney(minor ?? 0, data?.currency ?? "EGP"), [data?.currency]);
   const display = useCallback(
     (key: OrdersReportKpiKey, value: number | null) => (RATE_KPIS.has(key) ? formatRate(value) : MONEY_KPIS.has(key) ? money(value) : formatCount(value)),
     [money]
@@ -307,7 +307,8 @@ export function OrdersReportPage() {
     <div className="min-w-0">
       <PageHeader
         title={t.title}
-        description={fmt(t.description, { window: formatWindow(range.from, range.to) })}
+        description={t.description}
+        detail={formatWindow(range.from, range.to)}
         back={{ to: "/analytics", label: t.back }}
         actions={
           <CsvButton
@@ -322,7 +323,7 @@ export function OrdersReportPage() {
       <DataState loading={report.loading && !data} error={report.error} onRetry={report.reload} skeleton={<ReportSkeleton />}>
         {data && view && empty && (
           <EmptyState
-            icon={<ClipboardList aria-hidden />}
+            icon={<IconClipboard aria-hidden />}
             title={t.noOrdersTitle}
             description={t.noOrdersBody}
             action={
@@ -341,7 +342,7 @@ export function OrdersReportPage() {
             />
 
             <Section
-              title={t.trend}
+              title={t.trend} icon={IconLineChart} tone="blue"
               description={t.trendHint}
               actions={
                 <Segmented
@@ -368,7 +369,7 @@ export function OrdersReportPage() {
             </Section>
 
             <div className="grid gap-5 lg:grid-cols-2">
-              <Section title={t.byStatus} description={t.byStatusHint}>
+              <Section title={t.byStatus} icon={IconOrders} tone="orange" description={t.byStatusHint}>
                 <ul className="space-y-1">
                   {data.byStatus.map((s) => (
                     <FilterRow
@@ -383,30 +384,30 @@ export function OrdersReportPage() {
                 </ul>
               </Section>
               <div className="grid gap-5">
-                <Section title={t.byPayment} description={t.filterHint}>
+                <Section title={t.byPayment} icon={IconWallet} tone="green" description={t.filterHint}>
                   {groupList("paymentMethod", data.byPaymentMethod)}
                 </Section>
-                <Section title={t.byCarrier} description={t.filterHint}>
+                <Section title={t.byCarrier} icon={IconCourier} tone="teal" description={t.filterHint}>
                   {groupList("carrier", data.byCarrier)}
                 </Section>
               </div>
             </div>
 
-            <Section title={t.byGovernorate} description={t.filterHint}>
+            <Section title={t.byGovernorate} icon={IconPlace} tone="red" description={t.filterHint}>
               <div className="max-h-[28rem] overflow-y-auto pe-1">
                 {groupList("governorate", data.byGovernorate)}
               </div>
             </Section>
 
             <Section
-              title={t.table}
+              title={t.table} icon={IconTable} tone="violet"
               description={t.tableHint}
               flush
               actions={
                 filter ? (
                   <Button variant="outline" size="sm" onClick={() => setFilter(null)} aria-label={t.clearFilter}>
                     <span className="max-w-[12rem] truncate">{fmt(t.filteredBy, { filter: filterLabel })}</span>
-                    <X className="size-4" aria-hidden />
+                    <IconClose className="size-4" aria-hidden />
                   </Button>
                 ) : undefined
               }

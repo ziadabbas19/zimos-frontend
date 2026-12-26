@@ -16,7 +16,7 @@ const FOR_EVERYONE: NavKey[] = ["overview", "fraud", "settings", "services", "su
 const EXPECTED: Record<string, NavKey[]> = {
   owner: NAV_ITEMS.map((item) => item.key),
   workspace_manager: NAV_ITEMS.map((item) => item.key).filter((key) => key !== "inbox" && key !== "subscription"),
-  editor: [...FOR_EVERYONE, "catalog", "reviews", "digital", "courses", "media", "offers", "website", "funnels", "shoppableImages", "storeSettings"],
+  editor: [...FOR_EVERYONE, "catalog", "reviews", "digital", "courses", "media", "offers", "website", "storePages", "funnels", "shoppableImages", "storeSettings", "collections"],
   order_operator: [
     ...FOR_EVERYONE,
     "orders",

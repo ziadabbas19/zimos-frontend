@@ -33,6 +33,18 @@ export interface LivePurchase {
   createdAt: string;
 }
 
+/** Where today's visits and orders are: a country and, inside Egypt, the governorate's shipping code. */
+export interface LivePlace {
+  country: string;
+  governorate: string | null;
+  visitors: number;
+  /** Seen in the last five minutes. */
+  now: number;
+  orders: number;
+  /** Visits by this hour yesterday; absent on a server from before it. */
+  before?: number;
+}
+
 export interface LiveBlock {
   currency: string;
   /** Since midnight in the store's time zone. */
@@ -41,6 +53,14 @@ export interface LiveBlock {
   checkingOut: LiveCheckout[];
   /** The latest orders of the last 24 hours. */
   purchases: LivePurchase[];
+  /** The rest is absent on a server from before it. */
+  places?: LivePlace[];
+  /** Visits of the last ten minutes, each at the furthest step it reached. */
+  steps?: { carts: number; checkouts: number; purchases: number };
+  /** Customers who ordered today. */
+  customers?: { new: number; returning: number };
+  /** Today's best sellers; `sales` in minor units. */
+  products?: Array<{ id: string; name: string; units: number; sales: number }>;
 }
 
 export interface LiveSnapshot {
@@ -59,6 +79,18 @@ const base = (workspaceId: string) => `/workspaces/${workspaceId}/analytics/live
 
 export async function liveGetSnapshot(client: ApiClient, workspaceId: string, funnelId?: string): Promise<LiveSnapshot> {
   return client.request<LiveSnapshot>(`${base(workspaceId)}${funnelId ? `?funnelId=${funnelId}` : ""}`);
+}
+
+/** Who is on the store now (seen in the last five minutes); a visit whose place is unknown is in the count alone. */
+export interface LiveCount {
+  activeVisitors: number;
+  /** The fullest first. */
+  places: Array<{ country: string; governorate: string | null; visitors: number }>;
+}
+
+/** One light read, for a figure kept on screen. */
+export async function liveGetCount(client: ApiClient, workspaceId: string): Promise<LiveCount> {
+  return client.request<LiveCount>(`${base(workspaceId)}/count`);
 }
 
 /** A ready-to-open EventSource URL (asks for a fresh ticket). `apiBaseUrl` is the client's base, e.g. "/api/v1". */

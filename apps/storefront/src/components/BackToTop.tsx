@@ -37,6 +37,7 @@ export function BackToTop({ label }: { label: string }) {
     <button
       type="button"
       onClick={toTop}
+      data-back-to-top=""
       aria-label={label}
       title={label}
       tabIndex={shown ? 0 : -1}

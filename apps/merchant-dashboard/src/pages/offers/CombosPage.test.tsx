@@ -112,7 +112,7 @@ describe("combos with the switch on", () => {
     serve((path, init) => (path === "/workspaces/ws_1/combos" && !init?.method ? { combos: [] } : undefined));
     renderWithProviders(<CombosPage />, { route: "/offers/combos" });
     expect(await screen.findByText("No combos yet")).toBeInTheDocument();
-    expect(screen.getByText(/A combo puts different products together at one price/)).toBeInTheDocument();
+    expect(screen.getByText(/Each product leaves its own stock/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "New combo" })).toBeInTheDocument();
   });
 
@@ -174,7 +174,7 @@ describe("combos with the switch on", () => {
     const dialog = await screen.findByRole("dialog", { name: "Edit combo" });
     expect(
       await within(dialog).findByText(
-        `Products apart: ${money(50000)} — Combo: ${money(25000)} — Saving: ${money(25000)}`
+        `Products apart: ${money(50000)}. Combo: ${money(25000)}. Saving: ${money(25000)}`
       )
     ).toBeInTheDocument();
     expect(callsTo("POST", "/workspaces/ws_1/combos/preview")[0]).toEqual({

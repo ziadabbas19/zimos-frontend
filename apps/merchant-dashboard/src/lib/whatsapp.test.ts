@@ -75,6 +75,13 @@ describe("the message", () => {
     expect(DEFAULT_WHATSAPP_TEMPLATE).toContain("{orderNumber}");
   });
 
+  it("writes the amount and the options in the message's own language", () => {
+    const items = [{ productNameSnapshot: "Mug", quantity: 2, variantOptionsSnapshot: { color: "Red", size: "L" } }];
+    const text = (template?: string) => new URL(whatsAppConfirmUrl({ ...order, items }, "S", template) as string).searchParams.get("text");
+    expect(text("Total: {total}\n{items}")).toMatch(/^Total: EGP\s350(\.00)?\n2 × Mug \(Red, L\)$/);
+    expect(text()).toContain("(Red، L)");
+  });
+
   it("uses the store's own message when it has one, and needs a number", () => {
     const url = whatsAppConfirmUrl(order, "S", "رقم {orderNumber}");
     expect(new URL(url as string).searchParams.get("text")).toBe("رقم ORD-1042");

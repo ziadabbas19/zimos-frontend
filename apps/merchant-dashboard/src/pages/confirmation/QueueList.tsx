@@ -186,7 +186,6 @@ export function QueueList({
           tone="success"
           icon={<IconCelebrate aria-hidden />}
           title={t.emptyPending}
-          description={t.answerNone}
           action={
             <Button variant="outline" asChild className="min-h-11 rounded-full px-5">
               <Link to="/orders">{t.emptyAction}</Link>
@@ -207,6 +206,7 @@ export function QueueList({
         error={list.items.length === 0 ? list.error : null}
         empty={list.items.length === 0}
         emptyMessage={emptyMessage}
+        emptyIcon={<IconCelebrate aria-hidden />}
         onRetry={list.reload}
         skeleton={<ListSkeleton variant="card" rows={4} />}
       >
@@ -243,7 +243,7 @@ export function QueueList({
           />
         )}
 
-        <div className="space-y-3">
+        <div className="grid items-start gap-3 xl:grid-cols-2">
           {list.items.map((task) =>
             task.status === "done" ? (
               <DoneCard key={task.id} task={task} now={now} onChanged={onChanged} />
@@ -293,7 +293,7 @@ export function QueueList({
                     type="button"
                     disabled={bulkBusy}
                     onClick={() => void assignSelected(agent.id)}
-                    className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[0.875rem] px-2 text-start transition-[background-color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 dark:hover:bg-white/8"
+                    className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[0.875rem] px-2 text-start transition-[background-color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/5 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100 dark:hover:bg-white/8"
                   >
                     <span
                       aria-hidden

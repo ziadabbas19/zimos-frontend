@@ -1,4 +1,3 @@
-import { getIntlLocale } from "@/i18n/LocaleContext";
 
 /**
  * Small helpers for the number and day fields of the pre-order, purchase
@@ -29,16 +28,8 @@ export function numberField(value: number | null | undefined): string {
   return value === null || value === undefined ? "" : String(value);
 }
 
-/**
- * A calendar day ("YYYY-MM-DD") in the viewer's language — read as that day
- * itself, never shifted by the device's time zone.
- */
-export function formatDay(ymd: string | null | undefined, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }): string {
-  if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return "";
-  const date = new Date(`${ymd}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(getIntlLocale(), { ...opts, timeZone: "UTC" }).format(date);
-}
+// A calendar day is written in lib/dates, with every other date of the dashboard.
+export { formatDay } from "./dates";
 
 /** Today in the device's calendar, as "YYYY-MM-DD". */
 export function todayDay(): string {

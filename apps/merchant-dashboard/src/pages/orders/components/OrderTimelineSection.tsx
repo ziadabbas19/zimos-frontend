@@ -6,6 +6,7 @@ import {
   type ShipmentStatus,
 } from "@store-builder/api-client";
 import { providerName } from "@/lib/providers";
+import { BrandMark } from "@/components/BrandMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -17,6 +18,7 @@ import { ORDER_MESSAGES_ENABLED } from "@/lib/features";
 import { MessageStatusChip, UndeliveredLine } from "./MessageDelivery";
 import { DataState } from "@/components/DataState";
 import { StatusBadge } from "@/components/StatusBadge";
+import { IconHistory } from "@/components/icons";
 import { STAGE_TONE, useOrderLabels } from "../orderLabels";
 
 const STRINGS = {
@@ -64,15 +66,20 @@ const STRINGS = {
     "a_shipment.create": "Shipment created",
     "a_shipment.update": "Shipment updated",
     "a_refund.create": "Refund recorded",
+    "a_order.dispute_opened": "Payment dispute opened",
+    "a_order.dispute_won": "Payment dispute won",
+    "a_order.dispute_lost": "Payment dispute lost",
+    "a_order.dispute_accepted": "Payment dispute accepted",
+    "a_order.dispute_reopened": "Payment dispute reopened",
     waybill: "Tracking number {number}",
     courier: "Courier: {name}",
     tags: "Tags: {tags}",
   },
   ar: {
     title: "السجل الزمني",
-    description: "كل ما حدث لهذا الأوردر: تغييرات الحالة والتعديلات والملاحظات والرسائل والـ webhooks وتحديثات شركة الشحن.",
+    description: "كل ما حدث لهذا الطلب: تغييرات الحالة والتعديلات والملاحظات والرسائل وإشعارات الأنظمة المربوطة وتحديثات شركة الشحن.",
     empty: "لا يوجد شيء مسجّل بعد.",
-    placed: "تم إنشاء الأوردر",
+    placed: "تم إنشاء الطلب",
     by_user: "بواسطة {name}",
     by_userUnknown: "بواسطة أحد أعضاء الفريق",
     by_system: "تلقائيًا",
@@ -101,8 +108,8 @@ const STRINGS = {
     message_bot: "من مساعد واتساب",
     "a_order.update": "تعديل العنوان أو الملاحظات",
     "a_order.meta_update": "تغيير التاجز أو العلامات",
-    "a_order.archive": "تمت أرشفة الأوردر",
-    "a_order.unarchive": "تم استرجاع الأوردر من الأرشيف",
+    "a_order.archive": "تمت أرشفة الطلب",
+    "a_order.unarchive": "تم استرجاع الطلب من الأرشيف",
     "a_order.financial_state_change": "تغيّرت حالة الدفع",
     "a_order.payment_received": "تم استلام دفعة",
     "a_order.payment_expired": "انتهت مهلة الدفع",
@@ -112,6 +119,11 @@ const STRINGS = {
     "a_shipment.create": "تم إنشاء شحنة",
     "a_shipment.update": "تم تحديث الشحنة",
     "a_refund.create": "تم تسجيل استرداد",
+    "a_order.dispute_opened": "فُتح نزاع على الدفع",
+    "a_order.dispute_won": "كسبت نزاع الدفع",
+    "a_order.dispute_lost": "خسرت نزاع الدفع",
+    "a_order.dispute_accepted": "قبلت نزاع الدفع",
+    "a_order.dispute_reopened": "أُعيد فتح نزاع الدفع",
     waybill: "رقم التتبع {number}",
     courier: "شركة الشحن: {name}",
     tags: "التاجز: {tags}",
@@ -243,7 +255,7 @@ export function OrderTimelineSection({ order, refreshKey }: { order: Order; refr
       return (
         <>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-ink">
-            {channel}
+            {d.channel === "whatsapp" ? <BrandMark code="whatsapp" label={channel} /> : channel}
             <MessageStatusChip status={shown} reason={typeof d.statusReason === "string" ? d.statusReason : null} />
           </p>
           {typeof d.subject === "string" && d.subject && (
@@ -270,7 +282,7 @@ export function OrderTimelineSection({ order, refreshKey }: { order: Order; refr
   }
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconHistory} tone="blue" description={t.description}>
       <DataState
         loading={timeline.loading && !timeline.data}
         error={timeline.error}

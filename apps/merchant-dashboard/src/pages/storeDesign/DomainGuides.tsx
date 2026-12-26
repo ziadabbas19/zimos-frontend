@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LifeBuoy } from "lucide-react";
+import { IconSupport } from "@/components/icons";
 import { Tabs, TabsContent, TabsList, TabsTrigger, buttonVariants } from "@store-builder/ui";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { legalUrl } from "@/lib/legalLinks";
@@ -142,7 +142,7 @@ export function DomainGuides(props: DomainGuidesProps) {
         rel="noopener noreferrer"
         className={buttonVariants({ variant: "outline", size: "sm" })}
       >
-        <LifeBuoy className="size-4" />
+        <IconSupport className="size-4" />
         {t.help}
       </a>
     </div>

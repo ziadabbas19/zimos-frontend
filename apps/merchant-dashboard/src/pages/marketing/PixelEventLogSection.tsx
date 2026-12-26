@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ListChecks, RefreshCw } from "lucide-react";
-import { Button, Card } from "@store-builder/ui";
+import { IconButton } from "@/components/IconButton";
+import { BrandMark } from "@/components/BrandMark";
+import { IconChecklist, IconRefresh } from "@/components/icons";
+import { Card } from "@store-builder/ui";
 import {
   trackingPixelsListEvents,
   type TrackingPixelEventDto,
@@ -14,6 +16,7 @@ import { DataState } from "@/components/DataState";
 import { ListSkeleton } from "@/components/list";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
+import { HelpMark } from "@/components/HelpMark";
 import { FilterTabs } from "@/components/FilterTabs";
 import { LoadMore } from "@/components/LoadMore";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -23,14 +26,14 @@ import { platformName } from "./pixelPlatforms";
 const STRINGS = {
   en: {
     title: "Server event log",
-    description: "The last {n} events your store sent to the ad platforms from the server, and whether each was accepted.",
+    description: "The last {n} events sent from the server to your ad platforms, and whether each was accepted.",
     refresh: "Refresh",
     filter: "Filter events by result",
     all: "All",
     sent: "Accepted",
     failed: "Failed",
     emptyTitle: "No server events yet",
-    emptyBody: "Events appear here once a pixel has the Conversions API turned on and the store gets visits or orders.",
+    emptyBody: "Turn on the Conversions API on a pixel; events show here with the next visits and orders.",
     emptyFiltered: "No events with this result.",
     colEvent: "Event",
     colPixel: "Pixel",
@@ -47,14 +50,14 @@ const STRINGS = {
   },
   ar: {
     title: "سجل أحداث السيرفر",
-    description: "آخر {n} حدث أرسله متجرك لمنصات الإعلانات من السيرفر، وهل قُبل كل منها.",
+    description: "آخر {n} حدث أُرسل من السيرفر لمنصات الإعلانات، وهل قُبل كل منها.",
     refresh: "تحديث",
     filter: "تصفية الأحداث حسب النتيجة",
     all: "الكل",
     sent: "مقبول",
     failed: "فشل",
     emptyTitle: "لا توجد أحداث من السيرفر بعد",
-    emptyBody: "تظهر الأحداث هنا بعد تفعيل الـ Conversions API على أحد البيكسلات ووصول زيارات أو طلبات للمتجر.",
+    emptyBody: "فعّل الـ Conversions API على أحد البيكسلات، وتظهر الأحداث هنا مع الزيارات والطلبات التالية.",
     emptyFiltered: "لا توجد أحداث بهذه النتيجة.",
     colEvent: "الحدث",
     colPixel: "البيكسل",
@@ -150,9 +153,18 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
       header: t.colPixel,
       cell: (e) => (
         <div className="flex items-start gap-2">
-          <PlatformIcon platform={e.platform} className="mt-px text-ink" />
+          <BrandMark
+            code={e.platform}
+            label={PLATFORM_NAMES[e.platform] ?? platformName(e.platform)}
+            fallback={
+              <>
+                <PlatformIcon platform={e.platform} className="mt-px text-ink" />
+                <span className="text-ink">{PLATFORM_NAMES[e.platform] ?? platformName(e.platform)}</span>
+              </>
+            }
+          />
           <div className="min-w-0">
-            <div className="text-ink">{PLATFORM_NAMES[e.platform] ?? platformName(e.platform)}</div>
+            {e.label && <div className="text-xs font-medium break-words text-ink">{e.label}</div>}
             <code dir="ltr" className="font-mono text-xs text-ink-soft">
               {e.pixelId}
             </code>
@@ -174,19 +186,16 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
   ];
 
   return (
-    <Card className="mb-6 gap-0 p-4">
+    <Card className="gap-0 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <ListChecks className="size-4 text-primary" aria-hidden />
+        <div className="flex min-w-0 items-center gap-1.5">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+            <IconChecklist className="size-4 text-primary" aria-hidden />
             {t.title}
           </h2>
-          <p className="mt-0.5 text-xs text-ink-soft">{fmt(t.description, { n: keep })}</p>
+          <HelpMark>{fmt(t.description, { n: keep })}</HelpMark>
         </div>
-        <Button size="sm" variant="outline" onClick={() => void load(null)} disabled={loading}>
-          <RefreshCw className="size-4" aria-hidden />
-          {t.refresh}
-        </Button>
+        <IconButton icon={IconRefresh} label={t.refresh} variant="outline" onClick={() => void load(null)} disabled={loading} />
       </div>
 
       <FilterTabs
@@ -205,7 +214,7 @@ export function PixelEventLogSection({ reloadKey = 0 }: { reloadKey?: number }) 
         <DataState skeleton={<ListSkeleton />} loading={loading} error={error} onRetry={() => void load(null)}>
           {events.length === 0 ? (
             <EmptyState
-              icon={<ListChecks className="size-6" aria-hidden />}
+              icon={<IconChecklist className="size-6" aria-hidden />}
               title={filter === "all" ? t.emptyTitle : t.emptyFiltered}
               description={filter === "all" ? t.emptyBody : undefined}
             />

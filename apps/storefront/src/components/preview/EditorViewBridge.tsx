@@ -1,4 +1,4 @@
-import { PreviewBridge } from "./PreviewBridge";
+import { PreviewBridge } from "./lazy";
 import { XsDarkStyles } from "@/components/xs/XsLookStyles";
 import { THEME_FONT_CSS } from "@/app/themeFonts";
 import { brandVars, previewBootScript, type PreviewTheme } from "@/lib/brandTheme";

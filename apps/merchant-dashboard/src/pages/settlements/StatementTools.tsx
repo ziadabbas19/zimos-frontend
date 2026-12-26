@@ -14,6 +14,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { formatMoney } from "@/lib/format";
 import { countOf } from "@/lib/plural";
 import { providerName } from "@/lib/providers";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -38,7 +39,7 @@ const STRINGS = {
     sumOther: "Skipped",
     sumMissing: "Not in the statement",
     difference: "Difference against what is due: {amount}",
-    missingNote: "{orders} delivered, worth {amount}, are not in this statement — the courier is still holding them.",
+    missingNote: "{orders} delivered, worth {amount}, are not in this statement. The courier is still holding them.",
     discrepancies: "Rows that need a look",
     line: "Line",
     waybill: "Waybill",
@@ -77,7 +78,7 @@ const STRINGS = {
     sumOther: "تم تخطيه",
     sumMissing: "غير موجود في الكشف",
     difference: "الفرق عن المستحق: {amount}",
-    missingNote: "{orders} مسلَّمة بقيمة {amount} غير موجودة في هذا الكشف — ما زالت لدى شركة الشحن.",
+    missingNote: "{orders} مسلَّمة بقيمة {amount} غير موجودة في هذا الكشف. ما زالت لدى شركة الشحن.",
     discrepancies: "صفوف تحتاج مراجعة",
     line: "السطر",
     waybill: "البوليصة",
@@ -233,29 +234,36 @@ export function StatementImportSheet({
       <div className="space-y-4">
         <p className="text-[13px] leading-5 text-pretty text-ink-soft">{t.columns}</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label={t.courier} required error={courierError ? t.courierMissing : undefined}>
-            {({ id, ...aria }) => (
-              <Select
-                id={id}
-                ref={courierField}
-                {...aria}
-                className="h-11 md:h-10"
-                value={carrierCode}
-                onChange={(event) => {
-                  setCarrierCode(event.target.value);
-                  setCourierError(false);
-                  setReport(null);
-                }}
-              >
-                <option value="">{t.chooseCourier}</option>
-                {carriers.map((code) => (
-                  <option key={code} value={code}>
-                    {providerName(code)}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
+          {onlyCarrier ? (
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium text-ink">{t.courier}</p>
+              <p className="flex min-h-10 items-center text-sm text-ink">{providerName(onlyCarrier)}</p>
+            </div>
+          ) : (
+            <Field label={t.courier} required error={courierError ? t.courierMissing : undefined}>
+              {({ id, ...aria }) => (
+                <Select
+                  id={id}
+                  ref={courierField}
+                  {...aria}
+                  className="h-11 md:h-10"
+                  value={carrierCode}
+                  onChange={(event) => {
+                    setCarrierCode(event.target.value);
+                    setCourierError(false);
+                    setReport(null);
+                  }}
+                >
+                  <option value="">{t.chooseCourier}</option>
+                  {carriers.map((code) => (
+                    <option key={code} value={code}>
+                      {providerName(code)}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          )}
           <TextField label={t.reference} dir="ltr" value={reference} maxLength={120} onChange={(event) => setReference(event.target.value)} />
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -307,41 +315,43 @@ export function StatementImportSheet({
               <div>
                 <p className="mb-1.5 text-sm font-medium text-ink">{t.discrepancies}</p>
                 {/* Six columns do not fit a phone: the table scrolls inside its own box, never the sheet. */}
-                <div className="max-h-64 overflow-auto rounded-2xl ring-1 ring-line">
-                  <table className="w-full min-w-[36rem] text-[13px]">
-                    <thead>
-                      <tr className="border-b border-line text-xs text-ink-soft">
-                        <th className="px-3 py-2 text-start font-medium">{t.line}</th>
-                        <th className="px-3 py-2 text-start font-medium">{t.waybill}</th>
-                        <th className="px-3 py-2 text-start font-medium">{t.order}</th>
-                        <th className="px-3 py-2 text-end font-medium">{t.statementAmount}</th>
-                        <th className="px-3 py-2 text-end font-medium">{t.due}</th>
-                        <th className="px-3 py-2 text-start font-medium">{t.status}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {problems.map((line) => (
-                        <tr key={line.line} className="border-b border-line last:border-b-0">
-                          <td className="px-3 py-2 tabular-nums">{formatCount(line.line)}</td>
-                          <td className="px-3 py-2">
-                            <bdi dir="ltr">{line.waybill || "—"}</bdi>
-                          </td>
-                          <td className="px-3 py-2">
-                            <bdi dir="ltr">{line.orderNumber ?? "—"}</bdi>
-                          </td>
-                          <td className="px-3 py-2 text-end tabular-nums">
-                            <bdi dir="ltr">{money(line.statementAmount)}</bdi>
-                          </td>
-                          <td className="px-3 py-2 text-end tabular-nums">
-                            <bdi dir="ltr">{money(line.dueAmount)}</bdi>
-                          </td>
-                          <td className="px-3 py-2">
-                            <StatusBadge value={line.status} tone={tone(line.status)} text={t[line.status]} />
-                          </td>
+                <div className="max-h-64 overflow-y-auto rounded-2xl ring-1 ring-line">
+                  <div className="overflow-x-auto">
+                    <table data-phone="cards" className="w-full min-w-[36rem] text-[13px]">
+                      <thead>
+                        <tr className={TABLE_HEAD}>
+                          <th className="px-3 py-2 text-start font-medium">{t.line}</th>
+                          <th className="px-3 py-2 text-start font-medium">{t.waybill}</th>
+                          <th className="px-3 py-2 text-start font-medium">{t.order}</th>
+                          <th className="px-3 py-2 text-end font-medium">{t.statementAmount}</th>
+                          <th className="px-3 py-2 text-end font-medium">{t.due}</th>
+                          <th className="px-3 py-2 text-start font-medium">{t.status}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {problems.map((line) => (
+                          <tr key={line.line} className="border-b border-line last:border-b-0">
+                            <td className="px-3 py-2 tabular-nums">{formatCount(line.line)}</td>
+                            <td data-label={t.waybill} className="px-3 py-2">
+                              <bdi dir="ltr">{line.waybill || "—"}</bdi>
+                            </td>
+                            <td data-label={t.order} className="px-3 py-2">
+                              <bdi dir="ltr">{line.orderNumber ?? "—"}</bdi>
+                            </td>
+                            <td data-label={t.statementAmount} className="px-3 py-2 text-end tabular-nums">
+                              <bdi dir="ltr">{money(line.statementAmount)}</bdi>
+                            </td>
+                            <td data-label={t.due} className="px-3 py-2 text-end tabular-nums">
+                              <bdi dir="ltr">{money(line.dueAmount)}</bdi>
+                            </td>
+                            <td data-label={t.status} className="px-3 py-2">
+                              <StatusBadge value={line.status} tone={tone(line.status)} text={t[line.status]} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             )}

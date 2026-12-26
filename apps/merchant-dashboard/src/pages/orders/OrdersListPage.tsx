@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { IconButton } from "@/components/IconButton";
 import { Link, useLocation } from "react-router-dom";
 import type { Order } from "@store-builder/api-client";
 import { Alert, Button } from "@store-builder/ui";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconOrders, IconPlus, IconRefresh, IconSearch, IconShare } from "@/components/icons";
-import { BulkBar, ListSkeleton } from "@/components/list";
+import { BulkBar, ListSheet, ListSkeleton } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
 import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
@@ -27,7 +28,9 @@ import { copyText, orderRowElement, useOrderRowViews, type OrderRowView } from "
 import { OrdersFilterSheet, useActiveFilterChips } from "./list/OrdersFilterSheet";
 import { OrdersStageChips } from "./list/OrdersStageChips";
 import { OrdersTable } from "./list/OrdersTable";
+import { useRowExtras } from "./list/useRowExtras";
 import { OrdersToolbar } from "./list/OrdersToolbar";
+import { useColumnMenus } from "./list/useColumnMenus";
 import { useIsDesktop } from "./list/useIsDesktop";
 import { useOrderBulk } from "./list/useOrderBulk";
 import { useOrderMenu } from "./list/useOrderMenu";
@@ -49,7 +52,7 @@ const STRINGS = {
     refreshFailed: "Couldn't refresh the list, so this is what was loaded last.",
     loadMoreFailed: "Couldn't load more orders.",
     emptyAllTitle: "No orders yet",
-    emptyAllBody: "The moment a customer orders from your store, the order shows up here — and on your home screen. Share your store's link to get the first one.",
+    emptyAllBody: "Share your store's link to get the first one.",
     emptyShare: "Share your store link",
     emptyCreate: "Create an order by hand",
     linkCopied: "Your store's link is copied. Send it to your customers.",
@@ -59,7 +62,6 @@ const STRINGS = {
     emptyFilteredBody: "Try another word, or take off one of the filters in effect.",
     clearFilters: "Clear search and filters",
     emptyStageTitle: "No orders under “{stage}” right now",
-    emptyStageBody: "An order shows up here the moment it reaches this stage.",
     showAll: "See all orders",
     emptyUnknownBody: "Refresh the list and look again.",
     refresh: "Refresh",
@@ -76,7 +78,7 @@ const STRINGS = {
     refreshFailed: "تعذّر تحديث القائمة، وهذا آخر ما تم تحميله.",
     loadMoreFailed: "تعذّر تحميل المزيد من الطلبات.",
     emptyAllTitle: "لا توجد طلبات بعد",
-    emptyAllBody: "عندما يطلب عميل من متجرك يظهر طلبه هنا وفي الصفحة الرئيسية. شارك رابط متجرك لتستقبل أول طلب.",
+    emptyAllBody: "شارك رابط متجرك لتستقبل أول طلب.",
     emptyShare: "مشاركة رابط المتجر",
     emptyCreate: "إنشاء طلب يدويًا",
     linkCopied: "تم نسخ رابط متجرك. أرسله إلى عملائك.",
@@ -86,7 +88,6 @@ const STRINGS = {
     emptyFilteredBody: "جرّب كلمة أخرى، أو أزل أحد عوامل التصفية المفعّلة.",
     clearFilters: "مسح البحث وعوامل التصفية",
     emptyStageTitle: "لا توجد طلبات في «{stage}» الآن",
-    emptyStageBody: "يظهر الطلب هنا فور وصوله إلى هذه المرحلة.",
     showAll: "عرض كل الطلبات",
     emptyUnknownBody: "حدّث القائمة وحاول مرة أخرى.",
     refresh: "تحديث",
@@ -100,7 +101,8 @@ const STRINGS = {
  * toolbar (search and the Filters button), the stage chips with their counts,
  * the chips of the filters in effect (only while any is), then the orders: a
  * table on a sheet of glass from md up, cards on a phone. Everything else that
- * filters or shapes the list lives in the Filters sheet (list/OrdersFilterSheet).
+ * filters or shapes the list lives in the Filters sheet (list/OrdersFilterSheet),
+ * and the table's own headings open the part of it that is theirs.
  *
  * A row opens Quick Look; Enter on it, or its order number, opens the order.
  * Ticking rows raises the bulk bar. The list is all in the URL (see
@@ -128,6 +130,8 @@ export function OrdersListPage() {
   const { rows } = data;
 
   const views = useOrderRowViews(rows);
+  // Each order's delivery odds and each product's picture, asked for the orders on screen.
+  const extras = useRowExtras(query.workspaceId, rows);
   const shownIds = useMemo(() => rows.map((order) => order.id), [rows]);
 
   // ---- selection: orders ticked for a bulk action; a different list starts a fresh one ----
@@ -156,6 +160,18 @@ export function OrdersListPage() {
   // Read with the page, so the sheet opens with its views already in place.
   const saved = useSavedOrderViews();
   const chips = useActiveFilterChips(query, options);
+
+  const menus = useColumnMenus({
+    query,
+    options,
+    pipeline: data.pipeline,
+    riskCounts: data.riskCounts,
+    onOpen: () => setOptionsWanted(true),
+    onMoreDates: () => {
+      setOptionsWanted(true);
+      setFiltersOpen(true);
+    },
+  });
 
   // ---- Quick Look: the order being looked at stays here while the panel closes ----
   const [peek, setPeek] = useState<{ order: Order; open: boolean } | null>(null);
@@ -285,7 +301,6 @@ export function OrdersListPage() {
       <EmptyState
         icon={<IconOrders aria-hidden />}
         title={fmt(t.emptyStageTitle, { stage: labels.stage(stage) })}
-        description={t.emptyStageBody}
         action={
           <Button variant="outline" className={pill} onClick={() => query.setStage(null)}>
             {t.showAll}
@@ -301,10 +316,7 @@ export function OrdersListPage() {
         title={t.emptyAllTitle}
         description={t.emptyUnknownBody}
         action={
-          <Button variant="outline" className={pill} onClick={data.reload}>
-            <IconRefresh className="size-4" aria-hidden />
-            {t.refresh}
-          </Button>
+          <IconButton icon={IconRefresh} label={t.refresh} variant="outline" className="size-11 rounded-full" onClick={data.reload} />
         }
       />
     );
@@ -312,7 +324,7 @@ export function OrdersListPage() {
     body = (
       <>
         {data.error != null && (
-          <Alert variant="danger" className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <Alert variant="danger" className="m-3 flex flex-wrap items-center justify-between gap-3">
             <span>{t.refreshFailed}</span>
             <Button size="sm" variant="outline" className="min-h-11 rounded-full px-4" onClick={data.reload}>
               {t.retry}
@@ -330,12 +342,14 @@ export function OrdersListPage() {
             menuFor={menuFor}
             onPeek={peekOrder}
             onOpen={openOrder}
+            extras={extras}
+            menus={menus}
           />
         ) : (
-          <OrderCards rows={views} selected={selected} onToggle={toggleSelected} menuFor={menuFor} onPeek={peekOrder} onOpen={openOrder} />
+          <OrderCards rows={views} selected={selected} onToggle={toggleSelected} menuFor={menuFor} onPeek={peekOrder} onOpen={openOrder} extras={extras} />
         )}
         {data.loadMoreError != null && (
-          <Alert variant="danger" className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <Alert variant="danger" className="m-3 flex flex-wrap items-center justify-between gap-3">
             <span>
               {t.loadMoreFailed} {errorMessage(data.loadMoreError)}
             </span>
@@ -344,7 +358,9 @@ export function OrdersListPage() {
             </Button>
           </Alert>
         )}
-        <LoadMore hasMore={data.hasMore} loading={data.loadingMore} onClick={data.loadMore} />
+        <div className="pb-3 empty:hidden">
+          <LoadMore hasMore={data.hasMore} loading={data.loadingMore} onClick={data.loadMore} />
+        </div>
       </>
     );
   }
@@ -367,21 +383,11 @@ export function OrdersListPage() {
       {/* Orders whose customer details are hidden; paying their fees reloads the list. */}
       <LockedOrdersBanner onChanged={data.afterChange} />
 
-      <div className="flex flex-col gap-3">
-        <OrdersToolbar
-          q={query.q}
-          onSearch={(next) => query.patch({ q: next })}
-          filterCount={query.activeCount}
-          onOpenFilters={() => {
-            setOptionsWanted(true);
-            setFiltersOpen(true);
-          }}
-        />
-
+      {/* The stages first: their counts are the page's numbers, and the rows start right under them.
+          The rates (delivery, confirmation) are on the home page and in the reports. */}
+      <div className="flex flex-col gap-4">
         {/* The stage: what a merchant switches most. */}
         <OrdersStageChips value={stage} onChange={query.setStage} pipeline={data.pipeline} countsLoading={data.countsLoading} />
-
-        <ActiveFilters chips={chips} onClearAll={query.clearFilters} />
 
         {data.countsError != null && (
           <p className="flex flex-wrap items-center gap-2 text-sm text-danger" role="alert">
@@ -403,9 +409,26 @@ export function OrdersListPage() {
           busy={bulk.busy}
         />
 
-        <div aria-busy={data.refreshing || undefined} className="min-w-0">
-          {body}
-        </div>
+        <ListSheet
+          tools={
+            <>
+              <OrdersToolbar
+                q={query.q}
+                onSearch={(next) => query.patch({ q: next })}
+                filterCount={query.activeCount}
+                onOpenFilters={() => {
+                  setOptionsWanted(true);
+                  setFiltersOpen(true);
+                }}
+              />
+              <ActiveFilters chips={chips} onClearAll={query.clearFilters} />
+            </>
+          }
+        >
+          <div aria-busy={data.refreshing || undefined} className="min-w-0">
+            {body}
+          </div>
+        </ListSheet>
       </div>
 
       <OrdersFilterSheet

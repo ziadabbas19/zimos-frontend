@@ -1,4 +1,4 @@
-import { Check, CircleAlert } from "lucide-react";
+import { IconCheck, IconError } from "@/components/icons";
 import { Input, Label, cn, ZLoader } from "@store-builder/ui";
 import type { SlugRejectionReason } from "@store-builder/api-client";
 import { ROOT_DOMAIN } from "@/lib/storeAddress";
@@ -20,19 +20,19 @@ const STRINGS = {
     reserved: "That address is reserved and can't be used.",
     too_short: "Addresses need at least 3 characters.",
     too_long: "Addresses can be at most 63 characters.",
-    invalid_format: "Use lowercase letters, numbers and hyphens only — and don't start or end with a hyphen.",
+    invalid_format: "Use lowercase letters, numbers and hyphens only, and don't start or end with a hyphen.",
     unusable: "That address can't be used.",
   },
   ar: {
     label: "عنوان المتجر",
-    checking: "جار التحقق من توفر العنوان…",
+    checking: "جارٍ التحقق من توفر العنوان…",
     available: "{address} متاح",
     empty: "هذا هو العنوان الذي سيزوره عملاؤك.",
-    taken: "هذا العنوان مستخدم بالفعل. جرب عنوانا آخر.",
+    taken: "هذا العنوان مستخدم بالفعل. جرب عنوانًا آخر.",
     reserved: "هذا العنوان محجوز ولا يمكن استخدامه.",
     too_short: "يجب أن يتكون العنوان من 3 أحرف على الأقل.",
-    too_long: "يمكن أن يتكون العنوان من 63 حرفا على الأكثر.",
-    invalid_format: "استخدم حروفا إنجليزية صغيرة وأرقاما وشرطات فقط، دون شرطة في البداية أو النهاية.",
+    too_long: "يمكن أن يتكون العنوان من 63 حرفًا على الأكثر.",
+    invalid_format: "استخدم حروفًا إنجليزية صغيرة وأرقامًا وشرطات فقط، دون شرطة في البداية أو النهاية.",
     unusable: "لا يمكن استخدام هذا العنوان.",
   },
 } satisfies Messages;
@@ -121,13 +121,13 @@ export function StoreAddressField({
         )}
         {state.status === "available" && (
           <>
-            <Check className="size-3.5" aria-hidden />
+            <IconCheck className="size-3.5" aria-hidden />
             {fmt(t.available, { address: `\u2066${value}.${ROOT_DOMAIN}\u2069` })}
           </>
         )}
         {state.status === "unavailable" && (
           <>
-            <CircleAlert className="size-3.5" aria-hidden />
+            <IconError className="size-3.5" aria-hidden />
             {rejection(t, state.result.reason)}
           </>
         )}

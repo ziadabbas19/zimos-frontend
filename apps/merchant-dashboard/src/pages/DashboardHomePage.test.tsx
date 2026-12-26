@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import { ApiError } from "@store-builder/api-client";
 import type {
-  AnalyticsSummary,
   ConfirmationQueueCounts,
   InsightsMetricKey,
   InsightsOverview,
@@ -12,19 +12,6 @@ import type {
 import { api, fake, testWorkspace } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { DashboardHomePage } from "./DashboardHomePage";
-
-const summary = (gross: number) =>
-  fake<AnalyticsSummary>({
-    range: { from: "2026-08-22T00:00:00.000Z", to: "2026-09-21T00:00:00.000Z", timeZone: "UTC" },
-    currency: "EGP",
-    orders: { placed: 10, pending: 2, confirmed: 6, rejected: 1, unreachable: 1, postponed: 0, cancelled: 0, delivered: 4, returned: 1 },
-    rates: { confirmation: 75, delivery: 66.7, return: 20 },
-    revenue: { gross, delivered: 100000, collected: 90000, refunded: 0, shippingCharged: 5000, discounts: 2000, averageOrderValue: 25000 },
-    profit: { deliveredItemsRevenue: 95000, discounts: 2000, productCost: 40000, refunded: 0, grossProfit: 53000, costCoverage: 100 },
-    series: [],
-    topProducts: [{ productId: "prd_1", name: "Linen shirt", quantity: 7, revenue: 140000 }],
-    newCustomers: 3,
-  });
 
 const METRIC_KEYS: InsightsMetricKey[] = [
   "visits",
@@ -46,7 +33,7 @@ const METRIC_KEYS: InsightsMetricKey[] = [
   "deliveryRate",
 ];
 
-// The home page's KPIs (StoreOverview), from /analytics/overview.
+// The home page's numbers (HomeNumbers), from /analytics/overview.
 const overview = fake<InsightsOverview>({
   range: { from: "2026-09-14T00:00:00.000Z", to: "2026-09-21T00:00:00.000Z", timeZone: "UTC" },
   previousRange: { from: "2026-09-07T00:00:00.000Z", to: "2026-09-14T00:00:00.000Z" },
@@ -55,10 +42,14 @@ const overview = fake<InsightsOverview>({
   moneyMetrics: ["sales", "averageOrderValue", "netProfit"],
   metrics: {
     ...Object.fromEntries(METRIC_KEYS.map((key) => [key, { value: 0, previous: 0 }])),
+    orders: { value: 10, previous: 8 },
     sales: { value: 250000, previous: 200000 },
     confirmationRate: { value: 75, previous: null },
   },
-  series: [],
+  series: [
+    { date: "2026-09-19", visits: 60, orders: 4, sales: 90000, addToCart: 9, checkouts: 6, crossSell: 0, lost: 1, leads: 0, confirmed: 3, delivered: 2 },
+    { date: "2026-09-20", visits: 80, orders: 6, sales: 160000, addToCart: 12, checkouts: 8, crossSell: 0, lost: 2, leads: 0, confirmed: 4, delivered: 3 },
+  ],
   funnel: [],
   offers: [],
   topSources: [],
@@ -79,22 +70,11 @@ const guide: SetupGuide = {
   done: false,
 };
 
-const webStats = {
-  pageviews: 320,
-  visitors: 120,
-  visits: 150,
-  bounces: 60,
-  totaltime: 9000,
-  bounceRate: 40,
-  avgVisitTime: 60,
-  comparison: { pageviews: 160, visitors: 100, visits: 120, bounces: 60, totaltime: 6000, bounceRate: 50, avgVisitTime: 50 },
-};
-
 /** Answers the calls the home page makes through api.request, by path; anything else stays pending. */
-function serveRequests() {
+function serveRequests(numbers: () => Promise<unknown> = () => Promise.resolve({ overview })) {
   api.request.mockImplementation(((path: string) => {
     const route = String(path).split("?")[0];
-    if (route === "/workspaces/ws_1/analytics/overview") return Promise.resolve({ overview });
+    if (route === "/workspaces/ws_1/analytics/overview") return numbers();
     if (route === "/workspaces/ws_1/setup-guide") return Promise.resolve(guide);
     if (route === "/workspaces/ws_1/funnels") return Promise.resolve({ funnels: [] });
     return new Promise<never>(() => undefined);
@@ -125,17 +105,10 @@ const order = fake<Order>({
 });
 
 describe("DashboardHomePage", () => {
-  it("shows the store overview with deltas, the setup guide, the queue's count, recent orders and site analytics", async () => {
-    api.getAnalyticsSummary.mockResolvedValue(summary(250000));
+  it("opens on four numbers with their change, and leaves the lists to Analytics", async () => {
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
     api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
     serveRequests();
-    api.getWebAnalyticsStats.mockResolvedValue(fake(webStats));
-    api.getWebAnalyticsSeries.mockResolvedValue(fake({ unit: "day", series: [] }));
-    api.getWebAnalyticsMetrics.mockImplementation(async (_ws, type) =>
-      fake({ type, rows: type === "path" ? [{ x: "/products/linen-shirt", y: 40 }] : [] })
-    );
-    api.getWebAnalyticsRealtime.mockResolvedValue(fake({ activeVisitors: 2 }));
 
     renderWithProviders(<DashboardHomePage />, { route: "/" });
 
@@ -144,29 +117,38 @@ describe("DashboardHomePage", () => {
     // element's styles and its ancestors') on every poll and DOM change, on the
     // thread the page renders on: waited on, it held back the render it waited
     // for and, with the full suite running, ran past findBy's one second.
-    await screen.findByText("Total sales");
+    await screen.findAllByText("Average order value");
+    const numbers = screen.getByRole("region", { name: "Your store's numbers" });
+    expect(within(numbers).getAllByRole("button", { name: /change this number$/ })).toHaveLength(4);
     // 250,000 against 200,000 the period before: +25%.
-    const sales = screen.getByRole("link", { name: /Total sales/ });
-    expect(sales).toHaveAttribute("href", "/analytics");
-    expect(sales).toHaveTextContent("25.0%");
-    expect(screen.getByRole("link", { name: /Confirmation rate/ })).toHaveTextContent("75.0%");
-    expect(screen.getByText("Linen shirt")).toBeInTheDocument();
+    expect(within(numbers).getByRole("button", { name: /^Total sales.*25\.0%/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Date range: Last 30 days" })).toBeInTheDocument();
     expect(api.request).toHaveBeenCalledWith(expect.stringMatching(/^\/workspaces\/ws_1\/analytics\/overview\?.*compare=previous/));
+    // One answer holds both periods: the days before are not asked for apart.
+    expect(api.request).not.toHaveBeenCalledWith(expect.stringMatching(/compare=none/));
+    // Nor is the analytics summary: whether there are orders yet is in the same answer.
+    expect(api.getAnalyticsSummary).not.toHaveBeenCalled();
 
-    expect(await screen.findByText("Get your store ready")).toBeInTheDocument();
-    expect(screen.getByText("1 of 2 steps done")).toBeInTheDocument();
+    // The store's name is its title for a screen reader; the picker stands in its place.
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass("sr-only");
+    // Zimos's own word comes under the numbers.
+    const banner = screen.getByRole("region", { name: "Behind every order is someone who trusted you" });
+    expect(numbers.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    const confirm = screen.getByRole("link", { name: /Confirm orders/ });
-    expect(confirm).toHaveAttribute("href", "/confirmation-queue");
-    expect(confirm).toHaveTextContent("5");
+    // Best products and the rest are Analytics' to show, and the work that waits is on the menu's badges.
+    expect(screen.queryByText("Linen shirt")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Waiting for you/i)).not.toBeInTheDocument();
 
-    expect(await screen.findByText("ORD-1001")).toBeInTheDocument();
-    // The order roll-up the page used to walk is not needed any more.
-    expect(api.listOrders).toHaveBeenCalledTimes(1);
-    expect(api.listOrders.mock.calls[0][1]).toEqual({ limit: 6 });
+    // A store that sells is past its first steps: what still stops it is StoreHealth's to say.
+    expect(screen.queryByText("Get your store ready")).not.toBeInTheDocument();
 
-    expect(await screen.findByText("/products/linen-shirt")).toBeInTheDocument();
-    expect(screen.getByText("Website analytics")).toBeInTheDocument();
+    // The menu opens the pages and the Orders page has the list: neither is on Home, nor read for it.
+    expect(screen.queryByText("Shortcuts")).not.toBeInTheDocument();
+    expect(screen.queryByText("Recent orders")).not.toBeInTheDocument();
+    expect(api.listOrders).not.toHaveBeenCalled();
+
+    // The visits' report is Analytics' to show.
+    expect(api.getWebAnalyticsStats).not.toHaveBeenCalled();
   });
 
   it("falls back to the order roll-up for a role without analytics, and asks for no analytics", async () => {
@@ -184,24 +166,50 @@ describe("DashboardHomePage", () => {
     expect(api.getFunnelAnalytics).not.toHaveBeenCalled();
     // Nor what the overview's parts would read.
     expect(api.request).not.toHaveBeenCalledWith(expect.stringMatching(/\/setup-guide$|\/funnels$|\/analytics\/overview\?/));
-    expect(api.listOrders).not.toHaveBeenCalledWith("ws_1", { limit: 6 });
   });
 
-  it("asks for what the overview's parts read while the summary is still on its way", async () => {
-    api.getAnalyticsSummary.mockReturnValue(new Promise<never>(() => undefined));
+  it("falls back to the order roll-up when the server refuses this member the analytics", async () => {
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
     api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
-    serveRequests();
+    serveRequests(() => Promise.reject(new ApiError("Forbidden", 403, "FORBIDDEN", {})));
+
+    renderWithProviders(<DashboardHomePage />, { route: "/" });
+
+    expect(await screen.findByText("Total orders")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Your store's numbers" })).not.toBeInTheDocument();
+  });
+
+  it("asks for what the page's parts read while the numbers are still on their way", async () => {
+    api.getConfirmationQueueCounts.mockResolvedValue(queue);
+    api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
+    serveRequests(() => new Promise<never>(() => undefined));
 
     renderWithProviders(<DashboardHomePage />, { route: "/" });
 
     await vi.waitFor(() => {
-      expect(api.listOrders).toHaveBeenCalledWith("ws_1", { limit: 6 });
       expect(api.request).toHaveBeenCalledWith("/workspaces/ws_1/setup-guide");
       expect(api.request).toHaveBeenCalledWith("/workspaces/ws_1/funnels");
       expect(api.request).toHaveBeenCalledWith(expect.stringMatching(/^\/workspaces\/ws_1\/analytics\/overview\?.*compare=previous/));
     });
-    // The overview itself still waits for the summary.
+    // The page itself still waits for the numbers.
     expect(screen.queryByText("Get your store ready")).not.toBeInTheDocument();
+  });
+
+  it("shows a store with no orders yet its sales first, and its next step under them", async () => {
+    api.getConfirmationQueueCounts.mockResolvedValue(queue);
+    api.listOrders.mockResolvedValue({ orders: [], nextCursor: null });
+    const quiet = { ...overview, metrics: { ...overview.metrics, orders: { value: 0, previous: null }, sales: { value: 0, previous: null } } };
+    serveRequests(() => Promise.resolve({ overview: quiet }));
+
+    renderWithProviders(<DashboardHomePage />, { route: "/" });
+
+    expect(await screen.findByText("Get your store ready")).toBeInTheDocument();
+    // Only the first step still open is lit.
+    expect(screen.getAllByText("Set up")).toHaveLength(1);
+    expect(screen.getByText("Set up").closest("a")).toHaveAttribute("href", "/website");
+    expect(screen.getAllByText("Get your store ready")).toHaveLength(1);
+    // Sales open the page even here: the guide comes after the numbers.
+    const chart = await screen.findByRole("region", { name: "Your store's numbers" });
+    expect(chart.compareDocumentPosition(screen.getByText("Get your store ready")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

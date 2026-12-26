@@ -183,6 +183,8 @@ describe("the side navigation (StoreSideNav)", () => {
     const logo = aside.querySelector<HTMLAnchorElement>("[data-store-logo]")!;
     expect(logo.getAttribute("href")).toBe("/");
     expect(logo.textContent).toContain("Shop");
+    // A store with no logo shows its name, never the ZIMOS mark (that one is the footer's).
+    expect(document.querySelector("[data-store-logo] .zimos-logo")).toBeNull();
     expect(within(aside).getByRole("combobox", { name: "Search products" })).toBeTruthy();
 
     const menu = within(aside).getByRole("navigation", { name: "Menu" });
@@ -202,7 +204,7 @@ describe("the side navigation (StoreSideNav)", () => {
     // "Men" is flagged "show in header": it is in the tree once, not in the menu as well.
     expect(within(aside).getAllByRole("link", { name: "Men" })).toHaveLength(1);
 
-    expect(within(aside).getByRole("link", { name: "Cart — 2 items" }).getAttribute("href")).toBe("/cart");
+    expect(within(aside).getByRole("link", { name: "Cart: 2 items" }).getAttribute("href")).toBe("/cart");
     expect(within(aside).getByRole("button", { name: /Arabic|العربية|عربي/i })).toBeTruthy();
     expect(within(aside).getAllByRole("button").length).toBeGreaterThanOrEqual(3);
   });

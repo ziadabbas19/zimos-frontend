@@ -1,22 +1,27 @@
 import { useState } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconEdit, IconLayers } from "@/components/icons";
 import { Button, Card, CardContent } from "@store-builder/ui";
 import type { Variant } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMoney, formatOptions } from "@/lib/format";
 import { useToast } from "@/components/Toast";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ToneIcon } from "@/components/IconTile";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useCatalogLabels } from "../catalogLabels";
 import { VariantForm } from "./VariantForm";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
     title: "Variants",
-    description: "Each buyable row — size / colour, its price and stock.",
+    description: "Each buyable row: size / colour, its price and stock.",
     add: "Add variant",
     empty: "No variants yet. Add at least one so the product can be sold.",
     colVariant: "Variant",
@@ -28,12 +33,12 @@ const STRINGS = {
     archivedWithProduct: "Archived with product",
     archivedWithProductHint: "Comes back when the product is restored.",
     edit: "Edit",
-    delete: "Delete",
+    delete: "Archive",
     addTitle: "Add variant",
     editTitle: "Edit variant",
-    deleteTitle: "Delete this variant?",
+    deleteTitle: "Archive this variant?",
     deleteDescription:
-      "It's archived, not removed, so order lines and inventory history that reference it stay intact.",
+      "It stops being sold, and nothing is removed: order lines and inventory history that reference it stay intact.",
     deleteConfirm: "Archive variant",
     working: "Archiving…",
     cancel: "Cancel",
@@ -43,7 +48,7 @@ const STRINGS = {
   },
   ar: {
     title: "المتغيرات",
-    description: "كل صف قابل للشراء — المقاس / اللون وسعره ومخزونه.",
+    description: "كل صف قابل للشراء: المقاس / اللون وسعره ومخزونه.",
     add: "إضافة متغير",
     empty: "لا توجد متغيرات بعد. أضف متغيرًا واحدًا على الأقل حتى يمكن بيع المنتج.",
     colVariant: "المتغير",
@@ -55,12 +60,12 @@ const STRINGS = {
     archivedWithProduct: "مؤرشف مع المنتج",
     archivedWithProductHint: "يعود عند استعادة المنتج.",
     edit: "تعديل",
-    delete: "حذف",
+    delete: "أرشفة",
     addTitle: "إضافة متغير",
     editTitle: "تعديل المتغير",
-    deleteTitle: "حذف هذا المتغير؟",
+    deleteTitle: "أرشفة هذا المتغير؟",
     deleteDescription:
-      "تتم أرشفته وليس حذفه، لذلك تبقى بنود الأوردرات وسجل المخزون المرتبطة به كما هي.",
+      "يتوقف بيعه ولا يُحذف شيء: تبقى بنود الطلبات وسجل المخزون المرتبطة به كما هي.",
     deleteConfirm: "أرشفة المتغير",
     working: "جارٍ الأرشفة…",
     cancel: "إلغاء",
@@ -103,8 +108,13 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
       <CardContent className="pt-6">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-            <p className="text-sm text-ink-soft">{t.description}</p>
+            <div className="flex items-center gap-1.5">
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+                <ToneIcon icon={IconLayers} tone="orange" />
+                {t.title}
+              </h2>
+              <HelpMark>{t.description}</HelpMark>
+            </div>
           </div>
           <Button size="sm" onClick={() => setAdding(true)}>
             {t.add}
@@ -117,9 +127,9 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
+            <table data-phone="cards" className="w-full min-w-[560px] text-sm">
               <thead>
-                <tr className="border-b border-line text-start text-xs uppercase tracking-wide text-ink-soft">
+                <tr className={TABLE_HEAD}>
                   <th className="py-2 pe-3 text-start font-medium">{t.colVariant}</th>
                   <th className="py-2 pe-3 text-start font-medium">{t.colSku}</th>
                   <th className="py-2 pe-3 text-start font-medium">{t.colPrice}</th>
@@ -136,13 +146,13 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
                     <td className="py-2 pe-3 text-ink">
                       {formatOptions(v.optionValues) || <span className="text-ink-soft">—</span>}
                     </td>
-                    <td className="py-2 pe-3 text-ink-soft">{v.sku || "—"}</td>
-                    <td className="py-2 pe-3 text-ink-soft">{formatMoney(v.priceAmount, v.currency)}</td>
-                    <td className="py-2 pe-3 text-ink-soft">
+                    <td data-label={t.colSku} className="py-2 pe-3 text-ink-soft">{v.sku || "—"}</td>
+                    <td data-label={t.colPrice} className="py-2 pe-3 text-ink-soft">{formatMoney(v.priceAmount, v.currency)}</td>
+                    <td data-label={t.colStock} className="py-2 pe-3 text-ink-soft">
                       {v.stockOnHand}
                       {v.reservedStock ? ` (−${v.reservedStock})` : ""}
                     </td>
-                    <td className="py-2 pe-3">
+                    <td data-label={t.colStatus} className="py-2 pe-3">
                       <StatusBadge
                         value={v.status}
                         text={v.archivedWithProduct ? t.archivedWithProduct : labels.status(v.status)}
@@ -152,17 +162,8 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
                       )}
                     </td>
                     <td className="py-2 text-end whitespace-nowrap">
-                      <Button size="sm" variant="ghost" onClick={() => setEditing(v)}>
-                        {t.edit}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-danger hover:bg-danger-soft"
-                        onClick={() => setDeleting(v)}
-                      >
-                        {t.delete}
-                      </Button>
+                      <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(v)} />
+                      <IconButton icon={IconDelete} label={t.delete} className="hover:bg-danger-soft hover:text-danger" onClick={() => setDeleting(v)} />
                     </td>
                   </tr>
                 ))}
@@ -175,6 +176,8 @@ export function VariantsSection({ productId, variants, onChanged }: Props) {
       <Modal open={adding} onClose={() => setAdding(false)} title={t.addTitle}>
         <VariantForm
           productId={productId}
+          like={variants[variants.length - 1]}
+          onAdded={onChanged}
           onCancel={() => setAdding(false)}
           onDone={() => {
             setAdding(false);

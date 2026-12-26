@@ -119,6 +119,25 @@ export async function engagementReferrals(client: ApiClient, workspaceId: string
   return (await client.request<{ referrals: EngagementReferralRow[] }>(`${base(workspaceId)}/referrals?days=${days}`)).referrals;
 }
 
+/** The offers a storefront asks for on their own, as GET /store/:id has them switched on or off (`store.offersOn`). */
+export interface StoreOffersOn {
+  newsletter: boolean;
+  exitDownsell: boolean;
+  socialProof: boolean;
+  cartRewards: boolean;
+}
+
+/** An API from before `offersOn`, or a page without its store, says nothing: each one is asked for then. */
+export function storeOffersOn(store: unknown): StoreOffersOn {
+  const on = (store as { offersOn?: Partial<StoreOffersOn> } | null | undefined)?.offersOn;
+  return {
+    newsletter: on?.newsletter !== false,
+    exitDownsell: on?.exitDownsell !== false,
+    socialProof: on?.socialProof !== false,
+    cartRewards: on?.cartRewards !== false,
+  };
+}
+
 /** Null when social proof is off or there are too few real orders. */
 export async function storefrontSocialProof(client: ApiClient, workspaceId: string): Promise<StorefrontSocialProof | null> {
   return (await client.request<{ socialProof: StorefrontSocialProof | null }>(`/store/${workspaceId}/social-proof`, { auth: false })).socialProof;

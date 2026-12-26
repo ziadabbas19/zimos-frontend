@@ -1,139 +1,19 @@
 import type { ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, CalendarDays, Download } from "lucide-react";
-import { Button, cn } from "@store-builder/ui";
-import type { ReportsCompare, ReportsExportName, ReportsFunnelStep } from "@store-builder/api-client";
+import { IconButton } from "@/components/IconButton";
+import { IconArrowDownRight, IconArrowOut, IconDownload } from "@/components/icons";
+import { cn } from "@store-builder/ui";
+import type { ReportsExportName, ReportsFunnelStep } from "@store-builder/api-client";
 import { reportsExportCsv } from "@store-builder/api-client";
-import { Select } from "@/components/Select";
 import { Sparkline } from "@/components/charts";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
 import { formatPercentValue } from "@/lib/format";
-import { REPORT_COMPARES, REPORT_PRESETS, type ReportPreset, type ReportRange } from "@/lib/reportRange";
+import type { ReportRange } from "@/lib/reportRange";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 
 /** The API's rates are percentages (12.5); "—" when there is no denominator. */
 export function formatRate(percent: number | null | undefined): string {
   return percent === null || percent === undefined ? "—" : formatPercentValue(percent / 100);
-}
-
-// ------------------------------------------------------------ date range --
-
-const RANGE_STRINGS = {
-  en: {
-    label: "Date range",
-    today: "Today",
-    yesterday: "Yesterday",
-    "7d": "Last 7 days",
-    "30d": "Last 30 days",
-    "90d": "Last 90 days",
-    month: "This month",
-    lastMonth: "Last month",
-    "12m": "Last 12 months",
-    custom: "Custom dates",
-    from: "From",
-    to: "To",
-    compareLabel: "Compare with",
-    previous: "Previous period",
-    year: "Same days last year",
-    none: "No comparison",
-  },
-  ar: {
-    label: "الفترة",
-    today: "اليوم",
-    yesterday: "أمس",
-    "7d": "آخر 7 أيام",
-    "30d": "آخر 30 يومًا",
-    "90d": "آخر 90 يومًا",
-    month: "هذا الشهر",
-    lastMonth: "الشهر الماضي",
-    "12m": "آخر 12 شهرًا",
-    custom: "تواريخ محددة",
-    from: "من",
-    to: "إلى",
-    compareLabel: "المقارنة مع",
-    previous: "الفترة السابقة",
-    year: "نفس الأيام العام الماضي",
-    none: "بدون مقارنة",
-  },
-} satisfies Messages;
-
-const DATE_INPUT =
-  "h-9 rounded-[0.5rem] border border-line-strong bg-paper-raised px-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary";
-
-/** Presets, two date inputs when "custom" is picked, and what to compare with. */
-export function DateRangeControl({
-  range,
-  onPreset,
-  onDays,
-  onCompare,
-  showCompare = true,
-}: {
-  range: ReportRange;
-  onPreset: (preset: ReportPreset) => void;
-  onDays: (fromDay: string, toDay: string) => void;
-  onCompare: (compare: ReportsCompare) => void;
-  showCompare?: boolean;
-}) {
-  const t = useT(RANGE_STRINGS);
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="relative">
-        <CalendarDays
-          className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft"
-          aria-hidden
-        />
-        <Select
-          aria-label={t.label}
-          value={range.preset}
-          onChange={(e) => onPreset(e.target.value as ReportPreset)}
-          className="h-9 w-auto ps-9 font-medium"
-        >
-          {REPORT_PRESETS.map((preset) => (
-            <option key={preset} value={preset}>
-              {t[preset]}
-            </option>
-          ))}
-        </Select>
-      </div>
-      {range.preset === "custom" && (
-        <>
-          <input
-            type="date"
-            aria-label={t.from}
-            value={range.fromDay}
-            max={range.toDay}
-            onChange={(e) => e.target.value && onDays(e.target.value, range.toDay)}
-            className={DATE_INPUT}
-          />
-          <span className="text-sm text-ink-soft" aria-hidden>
-            –
-          </span>
-          <input
-            type="date"
-            aria-label={t.to}
-            value={range.toDay}
-            min={range.fromDay}
-            onChange={(e) => e.target.value && onDays(range.fromDay, e.target.value)}
-            className={DATE_INPUT}
-          />
-        </>
-      )}
-      {showCompare && (
-        <Select
-          aria-label={t.compareLabel}
-          value={range.compare}
-          onChange={(e) => onCompare(e.target.value as ReportsCompare)}
-          className="h-9 w-auto font-medium"
-        >
-          {REPORT_COMPARES.map((compare) => (
-            <option key={compare} value={compare}>
-              {t[compare]}
-            </option>
-          ))}
-        </Select>
-      )}
-    </div>
-  );
 }
 
 // ------------------------------------------------------------------ export --
@@ -171,10 +51,7 @@ export function ExportButton({
     }
   }
   return (
-    <Button variant="outline" size="sm" onClick={download}>
-      <Download className="size-4" aria-hidden />
-      {t.export}
-    </Button>
+    <IconButton icon={IconDownload} label={t.export} variant="outline" onClick={download} />
   );
 }
 
@@ -193,7 +70,7 @@ export function Delta({ percent, inverted, className }: { percent: number | null
   // A rising return rate is bad news: `inverted` flips the colour, not the arrow.
   const good = inverted ? down : up;
   const bad = inverted ? up : down;
-  const Icon = down ? ArrowDownRight : ArrowUpRight;
+  const Icon = down ? IconArrowDownRight : IconArrowOut;
   return (
     <span
       className={cn(
@@ -360,9 +237,9 @@ export function OrdersHeatmap({
             </div>
           </div>
         ))}
-        <div className="mt-1 flex items-center gap-1" dir="ltr">
+        <div className="mt-1 flex items-center gap-1">
           <span className="w-14 shrink-0" />
-          <div className="grid flex-1 text-[10px] text-ink-soft" style={{ gridTemplateColumns: "repeat(8, minmax(0, 1fr))" }}>
+          <div className="grid flex-1 text-[11px] text-ink-soft" style={{ gridTemplateColumns: "repeat(8, minmax(0, 1fr))" }}>
             {[0, 3, 6, 9, 12, 15, 18, 21].map((h) => (
               <span key={h}>{h}:00</span>
             ))}

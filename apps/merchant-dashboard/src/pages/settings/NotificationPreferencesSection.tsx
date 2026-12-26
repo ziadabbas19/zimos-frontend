@@ -7,6 +7,8 @@ import {
   type MerchantNotificationPreferences,
   type MerchantNotificationType,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
+import { BrandMark } from "@/components/BrandMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -17,11 +19,12 @@ import { DataState } from "@/components/DataState";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/context/AuthContext";
 import { usePushConfig } from "@/lib/push/usePush";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
     title: "My notifications",
-    description: "Choose what you are told about in this store and where. These choices are yours alone — each teammate sets their own.",
+    description: "What you are told about in this store, and where. Each teammate sets their own.",
     type: "Notify me about",
     inApp: "In the dashboard",
     email: "By email",
@@ -36,7 +39,7 @@ const STRINGS = {
   },
   ar: {
     title: "إشعاراتي",
-    description: "اختر ما تريد أن يصلك في هذا المتجر وأين. هذه الاختيارات تخصك وحدك، ولكل عضو في الفريق اختياراته.",
+    description: "ما يصلك من هذا المتجر، وأين. لكل عضو في الفريق اختياراته.",
     type: "أبلغني عن",
     inApp: "داخل لوحة التحكم",
     email: "بالبريد الإلكتروني",
@@ -107,8 +110,10 @@ export function NotificationPreferencesSection() {
 
   return (
     <section ref={ref} id="notifications" className="scroll-mt-6 rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
       <div className="mt-4">
         <DataState loading={loading} error={error} onRetry={() => void refresh()}>
           {data && (
@@ -116,13 +121,13 @@ export function NotificationPreferencesSection() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-line text-ink-soft">
+                    <tr className={TABLE_HEAD}>
                       <th scope="col" className="py-2 pe-3 text-start font-medium">
                         {t.type}
                       </th>
                       {channels.map((channel) => (
                         <th key={channel} scope="col" className="px-3 py-2 text-center font-medium">
-                          {channelLabel(channel)}
+                          {channel === "whatsapp" ? <BrandMark code="whatsapp" label={t.whatsapp} /> : channelLabel(channel)}
                         </th>
                       ))}
                     </tr>
@@ -164,19 +169,21 @@ export function NotificationPreferencesSection() {
                 <p className="text-xs text-ink-soft">{phoneVerified ? t.whatsappHint : t.whatsappNoPhone}</p>
               )}
 
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 size-4 cursor-pointer accent-primary"
-                  checked={data.soundEnabled}
-                  disabled={saving}
-                  onChange={(e) => void save({ soundEnabled: e.target.checked }, { ...data, soundEnabled: e.target.checked })}
-                />
-                <span>
-                  <span className="block text-sm font-medium text-ink">{t.sound}</span>
-                  <span className="block text-xs text-ink-soft">{t.soundHint}</span>
-                </span>
-              </label>
+              <div className="flex items-center gap-1.5">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 size-4 cursor-pointer accent-primary"
+                    checked={data.soundEnabled}
+                    disabled={saving}
+                    onChange={(e) => void save({ soundEnabled: e.target.checked }, { ...data, soundEnabled: e.target.checked })}
+                  />
+                  <span>
+                    <span className="block text-sm font-medium text-ink">{t.sound}</span>
+                  </span>
+                </label>
+                <HelpMark>{t.soundHint}</HelpMark>
+              </div>
             </div>
           )}
         </DataState>

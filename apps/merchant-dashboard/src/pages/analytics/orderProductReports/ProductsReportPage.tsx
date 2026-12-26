@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { PackageSearch } from "lucide-react";
+import { IconBoxes, IconCash, IconFindProduct, IconPackageX, IconTable, IconTrendDown, IconTrophy } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import {
   productsReportExportCsv,
@@ -20,7 +20,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount, formatWindow } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { formatBucket, useReport, useReportRange } from "@/lib/reportRange";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -30,7 +30,7 @@ import { CsvButton, RangeBar, ReportSkeleton } from "./reportKit";
 const STRINGS = {
   en: {
     title: "Products report",
-    description: "What sold, what didn't and what is running out — {window}.",
+    description: "What sold, what didn't and what is running out.",
     back: "Analytics",
     revenue: "Product revenue",
     units: "Units sold",
@@ -55,9 +55,12 @@ const STRINGS = {
     orders: "Orders",
     returned: "Returned",
     inStock: "In stock",
+    onHand: "On the shelf",
+    reserved: "Held",
+    openOrders: "Open orders",
     unitsOf: "{units} units · {revenue}",
     open: "Open",
-    trendTitle: "{name} — trend",
+    trendTitle: "{name}: trend",
     trendUnits: "Units",
     trendRevenue: "Revenue",
     show: "Show",
@@ -69,7 +72,7 @@ const STRINGS = {
   },
   ar: {
     title: "تقرير المنتجات",
-    description: "ما الذي بِيع، وما الذي لم يُبَع، وما الذي سينفد — {window}.",
+    description: "ما الذي بِيع، وما الذي لم يُبَع، وما الذي سينفد.",
     back: "التحليلات",
     revenue: "إيرادات المنتجات",
     units: "القطع المبيعة",
@@ -83,7 +86,7 @@ const STRINGS = {
     noSales: "بلا مبيعات في هذه التواريخ",
     noSalesHint: "منتجات نشطة لم يطلبها أحد.",
     stock: "مخزون على وشك النفاد",
-    stockHint: "المنتجات المادية النشطة. منخفض = عند حد التنبيه للمتغير أو أقل ({fallback} لو لم يُحدَّد).",
+    stockHint: "المنتجات المادية النشطة. منخفض = عند حد التنبيه للمتغير أو أقل ({fallback} إذا لم يُحدَّد).",
     out: "نفد",
     low: "منخفض",
     available: "متبقٍ {count}",
@@ -94,9 +97,12 @@ const STRINGS = {
     orders: "الطلبات",
     returned: "مرتجع",
     inStock: "المخزون",
+    onHand: "الرصيد",
+    reserved: "المحجوز",
+    openOrders: "طلبات مفتوحة",
     unitsOf: "{units} قطعة · {revenue}",
     open: "فتح",
-    trendTitle: "{name} — الاتجاه",
+    trendTitle: "{name}: الاتجاه",
     trendUnits: "القطع",
     trendRevenue: "الإيرادات",
     show: "اعرض",
@@ -117,7 +123,7 @@ function ProductTrend({ product, range, currency, onClose }: { product: Products
   const points = (trend.data?.series ?? []).map((p) => ({ label: formatBucket(p.bucket, trend.data!.unit), value: p[metric] }));
   const title = fmt(t.trendTitle, { name: product.name });
   return (
-    <Modal open onClose={onClose} title={title} description={fmt(t.unitsOf, { units: formatCount(product.units), revenue: formatMinorMoney(product.revenue, currency) })}>
+    <Modal open onClose={onClose} title={title} description={fmt(t.unitsOf, { units: formatCount(product.units), revenue: formatMoney(product.revenue, currency) })}>
       <div className="space-y-4">
         <Segmented
           label={t.show}
@@ -130,7 +136,7 @@ function ProductTrend({ product, range, currency, onClose }: { product: Products
           ]}
         />
         <DataState loading={trend.loading && !trend.data} error={trend.error} onRetry={trend.reload}>
-          <BarChart points={points} format={(v) => (metric === "revenue" ? formatMinorMoney(v, currency) : formatCount(v))} summary={title} height={200} />
+          <BarChart points={points} format={(v) => (metric === "revenue" ? formatMoney(v, currency) : formatCount(v))} summary={title} height={200} />
         </DataState>
         <div className="flex justify-end">
           <Button variant="outline" className="min-h-11" onClick={onClose}>
@@ -151,12 +157,12 @@ export function ProductsReportPage() {
   const [trendOf, setTrendOf] = useState<ProductsReportRow | null>(null);
   const report = useReport(() => productsReportGet(apiClient, workspaceId, { from: range.from, to: range.to }), [workspaceId, range.from, range.to]);
   const data = report.data;
-  const money = (minor: number) => formatMinorMoney(minor, data?.currency ?? "EGP");
+  const money = (minor: number) => formatMoney(minor, data?.currency ?? "EGP");
 
   const cells = useMemo<KpiCell[]>(() => {
     if (!data) return [];
     return [
-      { key: "revenue", label: t.revenue, value: <bdi dir="ltr">{formatMinorMoney(data.totals.revenue, data.currency)}</bdi>, hint: t.revenueHint },
+      { key: "revenue", label: t.revenue, value: <bdi dir="ltr">{formatMoney(data.totals.revenue, data.currency)}</bdi>, hint: t.revenueHint },
       { key: "units", label: t.units, value: <bdi dir="ltr">{formatCount(data.totals.units)}</bdi> },
       { key: "productsSold", label: t.productsSold, value: <bdi dir="ltr">{formatCount(data.totals.productsSold)}</bdi> },
       { key: "productsUnsold", label: t.productsUnsold, value: <bdi dir="ltr">{formatCount(data.totals.productsUnsold)}</bdi> },
@@ -204,6 +210,10 @@ export function ProductsReportPage() {
     { key: "orders", header: t.orders, align: "end", cell: (p) => formatCount(p.orders) },
     { key: "returned", header: t.returned, align: "end", phoneSkip: (p) => p.returnedUnits === 0, cell: (p) => formatCount(p.returnedUnits) },
     { key: "stock", header: t.inStock, align: "end", phoneSkip: (p) => p.stock === null, cell: (p) => (p.stock === null ? "—" : formatCount(p.stock)) },
+    // As the Sharks stock report: what is on the shelf, what of it orders hold, and the orders still open.
+    { key: "onHand", header: t.onHand, align: "end", phoneSkip: (p) => p.onHand == null, cell: (p) => (p.onHand == null ? "—" : formatCount(p.onHand)) },
+    { key: "reserved", header: t.reserved, align: "end", phoneSkip: (p) => !p.reserved, cell: (p) => (p.reserved == null ? "—" : formatCount(p.reserved)) },
+    { key: "openOrders", header: t.openOrders, align: "end", phoneSkip: (p) => !p.openOrders, cell: (p) => formatCount(p.openOrders ?? 0) },
   ];
 
   const ranked = (rows: ProductsReportRow[], by: "revenue" | "units") =>
@@ -219,7 +229,8 @@ export function ProductsReportPage() {
     <div className="min-w-0">
       <PageHeader
         title={t.title}
-        description={fmt(t.description, { window: formatWindow(range.from, range.to) })}
+        description={t.description}
+        detail={formatWindow(range.from, range.to)}
         back={{ to: "/analytics", label: t.back }}
         actions={
           <CsvButton
@@ -237,14 +248,14 @@ export function ProductsReportPage() {
             <KpiGrid cells={cells} columns={4} />
 
             {nothingSold ? (
-              <EmptyState icon={<PackageSearch aria-hidden />} title={t.noProductsTitle} description={t.noProductsBody} />
+              <EmptyState icon={<IconFindProduct aria-hidden />} title={t.noProductsTitle} description={t.noProductsBody} />
             ) : (
               <>
                 <div className="grid gap-5 lg:grid-cols-2">
-                  <Section title={t.topRevenue}>
+                  <Section title={t.topRevenue} icon={IconCash} tone="green">
                     <HBarList rows={ranked(data.topByRevenue, "revenue")} format={money} />
                   </Section>
-                  <Section title={t.topUnits}>
+                  <Section title={t.topUnits} icon={IconTrophy} tone="amber">
                     <HBarList rows={ranked(data.topByUnits, "units")} format={formatCount} />
                   </Section>
                 </div>
@@ -253,7 +264,7 @@ export function ProductsReportPage() {
 
             <div className="grid gap-5 lg:grid-cols-2">
               {!nothingSold && (
-                <Section title={t.lowest} description={t.lowestHint}>
+                <Section title={t.lowest} icon={IconTrendDown} tone="red" description={t.lowestHint}>
                   <ul className="divide-y divide-line text-sm">
                     {data.lowestSellers.map((p) => (
                       <li key={p.productId} className="flex min-h-11 items-center justify-between gap-3 py-2">
@@ -264,7 +275,7 @@ export function ProductsReportPage() {
                   </ul>
                 </Section>
               )}
-              <Section title={t.noSales} description={t.noSalesHint} className={cn(nothingSold && "lg:col-span-2")}>
+              <Section title={t.noSales} icon={IconPackageX} tone="red" description={t.noSalesHint} className={cn(nothingSold && "lg:col-span-2")}>
                 {data.noSales.length === 0 ? (
                   <p className="text-sm text-ink-soft">{t.nothing}</p>
                 ) : (
@@ -280,7 +291,7 @@ export function ProductsReportPage() {
               </Section>
             </div>
 
-            <Section title={t.stock} description={fmt(t.stockHint, { fallback: String(data.lowStockFallback) })}>
+            <Section title={t.stock} icon={IconBoxes} tone="teal" description={fmt(t.stockHint, { fallback: String(data.lowStockFallback) })}>
               {data.stock.length === 0 ? (
                 <p className="text-sm text-ink-soft">{t.stockOk}</p>
               ) : (
@@ -299,7 +310,7 @@ export function ProductsReportPage() {
             </Section>
 
             {!nothingSold && (
-              <Section title={t.all} description={t.allHint} flush>
+              <Section title={t.all} icon={IconTable} tone="violet" description={t.allHint} flush>
                 <div className="px-4 pb-4">
                   <DataTable columns={columns} rows={data.rows} rowKey={(p) => p.productId} minWidth="44rem" />
                 </div>

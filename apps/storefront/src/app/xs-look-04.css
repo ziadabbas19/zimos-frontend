@@ -182,6 +182,10 @@
   height: 100%;
   object-fit: cover;
 }
+/* The small cards crop the picture: keep the side it leaves clear, where the words are. */
+.xs-banners[data-xs-look="04"] .xs-banners__item:not(:first-child) .xs-banners__img {
+  object-position: 32% center;
+}
 .xs-banners[data-xs-look="04"] .xs-banners__text,
 .xs-banners[data-xs-look="04"] .xs-banners__item:hover .xs-banners__text {
   justify-content: center;
@@ -239,8 +243,14 @@
   .xs-banners[data-xs-look="04"] .xs-banners__grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* As tall as the others, so the picture is whole and the words stand beside it. */
   .xs-banners[data-xs-look="04"] .xs-banners__item:first-child {
     grid-column: auto;
+    grid-row: auto;
+  }
+  .xs-banners[data-xs-look="04"] .xs-banners__item:first-child .xs-banners__text {
+    max-width: 62%;
+    padding: 0 20px;
   }
 }
 
@@ -276,7 +286,7 @@
 }
 .xs-products[data-xs-look="04"] .xs-products__tab {
   border-bottom-width: 2px;
-  color: #b1b0b0;
+  color: #757474;
   font-size: 15px;
 }
 .xs-products[data-xs-look="04"] .xs-products__tab:hover,

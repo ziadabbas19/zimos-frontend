@@ -5,18 +5,20 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { ColorField } from "@/components/ColorField";
 import { DataState } from "@/components/DataState";
 import { TextField } from "@/components/Field";
 import { Section } from "@/components/Section";
 import { useToast } from "@/components/Toast";
+import { IconPhoneDevice } from "@/components/icons";
 
 const STRINGS = {
   en: {
     title: "Store app",
     description:
-      "Let shoppers add your store to their phone's home screen and open it like an app. Your store shows an “Install the app” button where the phone allows it.",
+      "Shoppers can add your store to their phone's home screen and open it like an app. The store shows an “Install the app” button where the phone allows it.",
     enabled: "Offer the store as an app",
     name: "App name",
     namePlaceholder: "Your store's name",
@@ -32,7 +34,7 @@ const STRINGS = {
   },
   ar: {
     title: "تطبيق المتجر",
-    description: "خلّي عملاءك يضيفوا متجرك للشاشة الرئيسية في موبايلهم ويفتحوه زي التطبيق. متجرك يعرض زر «ثبّت التطبيق» لما الموبايل يسمح.",
+    description: "يستطيع عملاؤك إضافة متجرك إلى الشاشة الرئيسية في هواتفهم وفتحه مثل التطبيق. يعرض المتجر زر «ثبّت التطبيق» عندما يسمح الهاتف بذلك.",
     enabled: "اعرض المتجر كتطبيق",
     name: "اسم التطبيق",
     namePlaceholder: "اسم متجرك",
@@ -66,6 +68,9 @@ export function StoreAppSection() {
     if (loaded.data) setDraft(loaded.data);
   }, [loaded.data]);
 
+  const dirty = loaded.data != null && JSON.stringify(draft) !== JSON.stringify(loaded.data);
+  useReportDirty(dirty);
+
   const set = (patch: Partial<StoreAppSettings>) => setDraft((prev) => ({ ...prev, ...patch }));
 
   async function save() {
@@ -89,7 +94,7 @@ export function StoreAppSection() {
   }
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconPhoneDevice} tone="cyan" description={t.description}>
       <DataState loading={loaded.loading && !loaded.data} error={loaded.error} onRetry={() => void loaded.refresh()}>
         <div className="space-y-4">
           <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-ink">
@@ -99,14 +104,14 @@ export function StoreAppSection() {
           {draft.enabled && (
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField label={t.name} placeholder={t.namePlaceholder} maxLength={60} value={draft.name ?? ""} onChange={(e) => set({ name: e.target.value })} />
-              <TextField label={t.shortName} hint={t.shortNameHint} maxLength={12} value={draft.shortName ?? ""} onChange={(e) => set({ shortName: e.target.value })} />
+              <TextField label={t.shortName} note={t.shortNameHint} maxLength={12} value={draft.shortName ?? ""} onChange={(e) => set({ shortName: e.target.value })} />
               <TextField label={t.icon} hint={t.iconHint} dir="ltr" type="url" value={draft.iconUrl ?? ""} onChange={(e) => set({ iconUrl: e.target.value })} />
               <ColorField label={t.color} hint={t.colorHint} value={draft.themeColor ?? ""} onChange={(hex) => set({ themeColor: hex })} />
             </div>
           )}
           {error && <Alert variant="danger">{error}</Alert>}
           <div className="text-end">
-            <Button type="button" className="min-h-11" disabled={busy} onClick={() => void save()}>
+            <Button type="button" className="min-h-11" disabled={busy || !dirty} onClick={() => void save()}>
               {busy ? t.saving : t.save}
             </Button>
           </div>

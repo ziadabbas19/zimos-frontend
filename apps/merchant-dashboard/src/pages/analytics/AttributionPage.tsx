@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Target } from "lucide-react";
+import { IconCash, IconCustomers, IconTarget } from "@/components/icons";
 import { Button, Input, cn } from "@store-builder/ui";
 import {
   funnelsList,
@@ -13,7 +13,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMoney, formatPercentValue } from "@/lib/format";
-import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { formatAxisDate, formatCount, formatWindow, percentToRatio, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
@@ -24,11 +24,13 @@ import { Section } from "@/components/Section";
 import { Select } from "@/components/Select";
 import { BarChart, LineAreaChart } from "@/components/charts";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { useRowName } from "./board/boardWords";
+import { useMediumName } from "./mediumName";
 
 const STRINGS = {
   en: {
     title: "Sales attribution",
-    description: "Which sources, campaigns and ads bring visitors that actually buy — and whose orders actually get delivered.",
+    description: "Which sources, campaigns and ads bring visitors that actually buy, and whose orders actually get delivered.",
     allStore: "Whole store",
     funnelFilter: "Store or funnel",
     source: "Source",
@@ -60,14 +62,14 @@ const STRINGS = {
     total: "Total",
     untracked: "No UTM (direct, phone, manual)",
     emptyTitle: "No visits or orders in this period",
-    emptyDesc: "Add UTM parameters to your ad links — the link builder in Marketing writes them for you — and the sources show up here.",
+    emptyDesc: "Add UTM parameters to your ad links. The link builder in Marketing writes them for you.",
     openMarketing: "Open the link builder",
     spendHint: "Record ad spend on the Ad spend page to see spend and real ROAS here.",
     addSpend: "Add ad spend",
   },
   ar: {
     title: "مصادر المبيعات",
-    description: "أي المصادر والحملات والإعلانات تجلب زوارًا يشترون فعلًا — وأي الطلبات تُسلَّم فعلًا.",
+    description: "أي المصادر والحملات والإعلانات تجلب زوارًا يشترون فعلًا، وأي الطلبات تُسلَّم فعلًا.",
     allStore: "المتجر كله",
     funnelFilter: "المتجر أو مسار البيع",
     source: "المصدر",
@@ -99,7 +101,7 @@ const STRINGS = {
     total: "الإجمالي",
     untracked: "بدون UTM (مباشر، هاتف، يدوي)",
     emptyTitle: "لا توجد زيارات أو طلبات في هذه الفترة",
-    emptyDesc: "أضف معاملات UTM إلى روابط إعلاناتك — منشئ الروابط في صفحة التسويق يكتبها لك — وستظهر المصادر هنا.",
+    emptyDesc: "أضف معاملات UTM إلى روابط إعلاناتك. منشئ الروابط في صفحة التسويق يكتبها لك.",
     openMarketing: "افتح منشئ الروابط",
     spendHint: "سجّل الإنفاق الإعلاني من صفحة الإنفاق الإعلاني ليظهر هنا الإنفاق والعائد الحقيقي.",
     addSpend: "أضف إنفاقًا إعلانيًا",
@@ -116,7 +118,7 @@ const GROUPS: InsightsAttributionGroup[] = ["source", "medium", "campaign", "con
 export function AttributionPage() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const [groupBy, setGroupBy] = useState<InsightsAttributionGroup>("source");
   const [funnelId, setFunnelId] = useState("");
   const [touch, setTouch] = useState<"last" | "first">("last");
@@ -142,6 +144,8 @@ export function AttributionPage() {
   const hasSpend = Boolean(data && data.totals.spend !== null);
   const filtered = Boolean(filters.source || filters.campaign);
 
+  const mediumName = useMediumName();
+  const rowName = useRowName();
   const columns = useMemo<Column<InsightsAttributionRow>[]>(() => {
     const num = (v: number) => <bdi dir="ltr">{formatCount(v)}</bdi>;
     const cols: Column<InsightsAttributionRow>[] = [
@@ -150,7 +154,7 @@ export function AttributionPage() {
         header: t[groupBy],
         cell: (r) => (
           <span className={cn("font-medium text-ink", !r.key && "font-normal text-ink-soft")} dir="auto">
-            {r.key || t.untracked}
+            {r.key ? (groupBy === "medium" ? mediumName(r.key) : groupBy === "source" ? rowName("source", { key: r.key }) : r.key) : t.untracked}
           </span>
         ),
       },
@@ -190,7 +194,7 @@ export function AttributionPage() {
     }
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, groupBy, hasSpend, currency]);
+  }, [t, groupBy, hasSpend, currency, mediumName, rowName]);
 
   const window = data ? formatWindow(data.range.from, data.range.to) : "";
   const isEmpty = Boolean(data && data.totals.visitors === 0 && data.totals.orders === 0);
@@ -270,7 +274,7 @@ export function AttributionPage() {
       <DataState loading={report.loading && !data} error={report.error} onRetry={() => void report.refresh()}>
         {data && isEmpty && !filtered ? (
           <EmptyState
-            icon={<Target />}
+            icon={<IconTarget />}
             title={t.emptyTitle}
             description={t.emptyDesc}
             action={
@@ -282,7 +286,7 @@ export function AttributionPage() {
         ) : data ? (
           <div className={cn("space-y-4 transition-opacity", report.loading && "opacity-60")}>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <Section title={t.visitorsChart} description={formatCount(data.totals.visitors)}>
+              <Section title={t.visitorsChart} icon={IconCustomers} tone="cyan" detail={formatCount(data.totals.visitors)}>
                 <div dir="ltr">
                   <BarChart
                     points={data.series.map((d) => ({ label: formatAxisDate(d.date), value: d.visitors }))}
@@ -291,7 +295,7 @@ export function AttributionPage() {
                   />
                 </div>
               </Section>
-              <Section title={t.salesChart} description={money(data.totals.sales)}>
+              <Section title={t.salesChart} icon={IconCash} tone="green" detail={money(data.totals.sales)}>
                 <div dir="ltr">
                   <LineAreaChart
                     points={data.series.map((d) => ({ label: formatAxisDate(d.date), value: d.sales }))}
@@ -303,7 +307,7 @@ export function AttributionPage() {
             </div>
 
             <Section
-              title={fmt(t.tableTitle, { dimension: t[groupBy] })}
+              title={fmt(t.tableTitle, { dimension: t[groupBy] })} icon={IconTarget} tone="violet"
               description={t.tableDesc}
               flush
               actions={

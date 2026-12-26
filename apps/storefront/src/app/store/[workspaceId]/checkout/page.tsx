@@ -1,5 +1,6 @@
 "use client";
 
+import { CouponField } from "@/components/offers/CouponField";
 import { DiscountRows, MinimumOrderNotice, clearStoredCoupon, useStoredCoupon } from "@/components/offers/CouponBits";
 import { takeRecoveryPrefill } from "@/lib/recoveryPrefill";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
@@ -11,11 +12,12 @@ import { MarketingConsentField } from "@/components/checkout/MarketingConsentFie
 import { cartChoice, signupCopy, signupPlaces, subscribeCartChoice } from "@/lib/emailSignup";
 import { OrderFormFields, fieldId } from "@/components/checkout/OrderFormFields";
 import { PaymentMethodPicker } from "@/components/checkout/PaymentMethodPicker";
-import type { CheckoutPayload } from "@store-builder/api-client";
+import { cartRewardsShipFree, type CheckoutPayload } from "@store-builder/api-client";
 import { FreeShippingHint, ShippingFee } from "@/components/checkout/ShippingFee";
 import { ArrowIcon } from "@/components/Icons";
 import { StickyActionBar } from "@/components/StickyActionBar";
 import { StoreLink, useStoreBasePath } from "@/components/StoreRoute";
+import { Bone, SkeletonStatus } from "@/components/Skeleton";
 import { btnPrimary, btnPrimaryLg, btnSecondary, card, container, input } from "@/components/ui";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { useCart } from "@/lib/CartProvider";
@@ -65,7 +67,7 @@ import { nextOpeningText } from "@/lib/storeHours";
 import { getVisitorId } from "@/lib/visitorId";
 import { track } from "@/lib/track";
 import { contentIdOf } from "@/lib/contentId";
-import { useCatalog } from "@/lib/useCatalog";
+import { lineProduct, useCartCatalog } from "@/lib/cartLines";
 import { CrossSellStrip, ProductBumpCards } from "@/components/offers/StoreOffers";
 import { useCartBumps } from "@/components/offers/CartBumps";
 import { useCheckoutAutosave } from "@/lib/useCheckoutAutosave";
@@ -82,7 +84,7 @@ import { XsPageStrip } from "@/components/xs/XsPageStrip";
 import { storePageAttrs, stripHoldsTitle } from "@/lib/xsStorePages";
 import { ComboLineFullTotal, ComboLineInfo } from "@/components/combos/ComboLine";
 import { comboText } from "@/components/combos/comboText";
-import { CartRewardsBar } from "@store-builder/ui/cart-rewards";
+import { CartRewardsBar, appliedTogether } from "@store-builder/ui/cart-rewards";
 import { cartTotal, rewardsLocale } from "@/lib/cartRewards";
 import { RewardDiscountRow, SavedBanner } from "@/components/cart/RewardRows";
 import { cartProductIds, cartQuoteLines, isComboLine, isUnavailableLine } from "@/lib/combos";
@@ -97,13 +99,13 @@ export default function CheckoutPage() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const router = useRouter();
   const basePath = useStoreBasePath();
-  const { cart, clearCart, removeItem } = useCart();
+  const { cart, isLoading, clearCart, removeItem } = useCart();
   const { t, money, store, locale } = useStore();
   // On a store that wears a template, its shop's title strip (lib/xsStorePages).
   const xsPages = store?.xsPages ?? null;
   const [client] = useState(() => createStorefrontApiClient());
   const { fields, reveal } = useOrderFormFields(useFreshCheckoutSettings(client, workspaceId));
-  const { byVariant } = useCatalog(workspaceId);
+  const { byVariant } = useCartCatalog(workspaceId, cart?.items);
   // Store features, each inert while its switch is off (lib/features): a store on holiday,
   // what a product's purchase limits refused, and the gift wrap and message.
   const holiday = useHolidayCheckout({ client, workspaceId });
@@ -144,7 +146,6 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<OrderFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [codeInput, setCodeInput] = useState("");
   const [appliedCode, setAppliedCode] = useState("");
   // A coupon that came with the link (?coupon=CODE) is applied without typing it.
   const linkCoupon = useStoredCoupon(workspaceId);
@@ -247,7 +248,7 @@ export default function CheckoutPage() {
   // The option just picked goes with the next quote (adjusted while rendering, not in an effect).
   if (CART_REWARDS_ENABLED && quotedOption !== chosenOption) setQuotedOption(chosenOption);
   // A reward that ships the order free makes a delivery zone's fee free too, as the server charges it.
-  const rewardShipsFree = CART_REWARDS_ENABLED && Boolean(shippingChoice.state.rewards?.applied?.freeShipping);
+  const rewardShipsFree = CART_REWARDS_ENABLED && cartRewardsShipFree(shippingChoice.state.rewards);
   // Pickup from the store (when offered): no delivery fee; the server charges none either.
   const storePickup = store?.delivery?.pickup ?? null;
   const pickingUp = Boolean(storePickup) && values.deliveryMethod === "pickup";
@@ -436,7 +437,7 @@ export default function CheckoutPage() {
           (TENDERS_ON ? tenders.onError(err) : null) ??
           (PERKS_ON ? perks.onError(err) : null);
         // A code the store refused says why (lib/couponRefusals).
-        setFormError(featureRefusal ?? orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n, currency) }));
+        setFormError(featureRefusal ?? orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n, currency), format: store?.currencyFormat }));
         setSubmitting(false);
       }
       autosave.resume();
@@ -559,12 +560,23 @@ export default function CheckoutPage() {
             <h2 id="summary-title" className="text-base font-semibold text-ink">
               {t.checkout.summary}
             </h2>
-            {items.length === 0 ? (
-              <p className="mt-3 text-sm text-ink-soft">{t.cart.empty}</p>
+            {isLoading && !cart ? (
+              // The cart is on its way: a line's own shape, not "your cart is empty".
+              <SkeletonStatus label={t.cart.loading} className="mt-4 flex justify-between gap-3">
+                <Bone className="h-4 w-1/2" />
+                <Bone className="h-4 w-16" />
+              </SkeletonStatus>
+            ) : items.length === 0 ? (
+              <div className="mt-3 text-sm text-ink-soft">
+                <p>{t.cart.empty}</p>
+                <StoreLink href="/products" className={`${btnSecondary} mt-3`}>
+                  {t.common.continueShopping}
+                </StoreLink>
+              </div>
             ) : (
               <ul className="mt-4 space-y-3">
                 {items.map((line) => {
-                  const product = byVariant.get(line.variantId);
+                  const product = lineProduct(line, byVariant);
                   const options = variantLabel(line.variant);
                   // A whole combo (lib/combos): its name and products; one that can no longer be bought is removed here.
                   if (isComboLine(line)) {
@@ -619,56 +631,16 @@ export default function CheckoutPage() {
             {/* Discount code — validated by the backend at checkout (no public preview endpoint). */}
             {formOptions.allow_discount_codes && (
             <div className="mt-5 border-t border-line pt-4">
-              <label htmlFor="discount-code" className="mb-1.5 block text-sm font-medium text-ink">
-                {t.checkout.discountCode}
-              </label>
-              {appliedCode ? (
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-primary-soft px-3 py-2">
-                  <p className="text-xs text-primary" aria-live="polite">
-                    {t.checkout.discountPending(appliedCode)}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAppliedCode("");
-                      clearStoredCoupon(workspaceId);
-                    }}
-                    className="min-h-11 shrink-0 cursor-pointer px-2 text-xs font-medium text-ink-soft hover:text-danger"
-                  >
-                    {t.checkout.removeCode}
-                  </button>
-                </div>
-              ) : (
-                <div className="flex gap-2">
-                  <input
-                    id="discount-code"
-                    type="text"
-                    autoComplete="off"
-                    autoCapitalize="characters"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    enterKeyHint="done"
-                    dir="ltr"
-                    value={codeInput}
-                    onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                    // Enter here (a phone keyboard's Go) applies the code; it must
-                    // not submit the whole checkout form and place the order.
-                    onKeyDown={(e) => {
-                      if (e.key !== "Enter") return;
-                      e.preventDefault();
-                      if (codeInput.trim()) setAppliedCode(codeInput.trim());
-                    }}
-                    className={`${input} uppercase`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => codeInput.trim() && setAppliedCode(codeInput.trim())}
-                    className={`${btnSecondary} shrink-0`}
-                  >
-                    {t.checkout.apply}
-                  </button>
-                </div>
-              )}
+              <CouponField
+                id="discount-code"
+                code={appliedCode}
+                note={t.checkout.discountPending(appliedCode)}
+                onApply={setAppliedCode}
+                onRemove={() => {
+                  setAppliedCode("");
+                  clearStoredCoupon(workspaceId);
+                }}
+              />
             </div>
             )}
 
@@ -679,7 +651,7 @@ export default function CheckoutPage() {
                 tiers={rewards.tiers}
                 // What the thresholds look at: the lines with the ticked add-ons and the gift wrap, as quoted.
                 subtotal={Number(subtotal) + bumpInTotals + gift.wrapAmount}
-                applied={rewards.applied}
+                applied={appliedTogether(rewards.applied, rewards.appliedShipping)}
                 notes={rewards.notes}
                 locale={rewardsLocale(locale)}
                 formatMoney={(n) => money(n, currency)}
@@ -688,7 +660,7 @@ export default function CheckoutPage() {
             <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">{t.checkout.subtotal}</dt>
-                <dd className="text-ink">{money(subtotal, currency)}</dd>
+                <dd className="text-ink">{cart ? money(subtotal, currency) : "—"}</dd>
               </div>
               {bumpOn && bump && (
                 <div className="flex justify-between gap-3">
@@ -713,7 +685,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between gap-3 border-t border-line pt-3 text-base font-bold text-ink">
                 <dt>{t.checkout.totalEstimate}</dt>
-                <dd>{money(total, currency)}</dd>
+                <dd>{cart ? money(total, currency) : "—"}</dd>
               </div>
             </dl>
             {/* "Have a gift card?": its code, what it takes off, and what the courier collects. */}
@@ -759,7 +731,7 @@ export default function CheckoutPage() {
           <div className="flex items-center gap-3">
             <div className="min-w-0">
               <p className="text-xs text-ink-soft">{t.checkout.totalEstimate}</p>
-              <p className="truncate text-base font-bold text-ink">{money(total, currency)}</p>
+              <p className="truncate text-base font-bold text-ink">{cart ? money(total, currency) : "—"}</p>
             </div>
             <button type="submit" disabled={submitDisabled} className={`${btnPrimary} flex-1`}>
               {submitLabel}

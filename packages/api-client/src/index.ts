@@ -41,6 +41,7 @@ export * from "./endpoints/funnels";
 export * from "./endpoints/funnelRuntime";
 // API keys and outbound webhooks (Settings → Developers).
 export * from "./endpoints/developers";
+export * from "./endpoints/assistants";
 // The store's plan features, for a screen that locks itself before a write is refused.
 export * from "./endpoints/planFeatures";
 export * from "./endpoints/webhookExtras";
@@ -56,6 +57,7 @@ export * from "./endpoints/combos";
 export * from "./endpoints/cartRewards";
 // How every store's cart opens: the taps, bottom sheet / side drawer / popup, the speed (storefront/cartSheet.js).
 export * from "./endpoints/cartSheet";
+export * from "./endpoints/videoLink";
 // Email campaigns: a store emails its customers who agreed to marketing (emailCampaigns/, EMAIL_CAMPAIGNS_ENABLED).
 export * from "./endpoints/emailCampaigns";
 // Where shoppers sign up for those emails: the merchant's places, and the footer and popup signup.
@@ -68,6 +70,9 @@ export * from "./endpoints/protection";
 export * from "./endpoints/insights";
 // Analytics reports: sales, products, delivery, customers, insights, CSV export.
 export * from "./endpoints/reports";
+export * from "./endpoints/reportsBoard";
+// The store's own exchange rates, for reading the analytics in another currency (STORE_FEATURES report_currencies).
+export * from "./endpoints/exchangeRates";
 export * from "./endpoints/profit";
 export * from "./endpoints/settlementStatements";
 export * from "./endpoints/live";
@@ -89,6 +94,9 @@ export * from "./endpoints/digital";
 export * from "./endpoints/serviceListings";
 // Shoppable images: pictures with product hotspots.
 export * from "./endpoints/shoppableImages";
+export * from "./endpoints/htmlBlocks";
+export * from "./endpoints/orderRowExtras";
+export * from "./endpoints/stockHistory";
 // Courses: outline, students, and the student portal.
 export * from "./endpoints/courses";
 // Tracking pixels (Marketing → Tracking tools).
@@ -174,6 +182,8 @@ export * from "./endpoints/productTests";
 // The payment methods a funnel's checkout offers (payments/paymentRulesService.js).
 export * from "./endpoints/funnelPayments";
 export * from "./endpoints/manualPayments";
+// Chargebacks on online payments, recorded by the merchant (STORE_FEATURES payment_disputes).
+export * from "./endpoints/paymentDisputes";
 // The order page's session details, customer history and last action (orders/orderSessionDetails.js).
 export * from "./endpoints/orderSession";
 // The shipping card's "Save as draft" (orders/shipmentDraft.js).
@@ -226,10 +236,13 @@ export * from "./endpoints/orderEmailDesign";
 export * from "./endpoints/emailSuppressions";
 // Store features that ship behind the API's STORE_FEATURES list. The dashboard
 // and the storefront show none of one unless its own switch is on.
+export * from "./endpoints/apps";
 export * from "./endpoints/sizeCharts";
 export * from "./endpoints/productQuestions";
 export * from "./endpoints/productSpecs";
 export * from "./endpoints/stockAlerts";
+export * from "./endpoints/stockLocations";
+export * from "./endpoints/pos";
 export * from "./endpoints/preorders";
 export * from "./endpoints/holidayMode";
 // Store fonts: the catalog and where a picked font is saved.
@@ -246,8 +259,12 @@ export * from "./endpoints/twoFactor";
 export * from "./endpoints/uiPreferences";
 // The link in a team invite email: read it, then accept it signed in.
 export * from "./endpoints/invites";
+export * from "./endpoints/websiteCopies";
+export * from "./endpoints/websiteLook";
 export * from "./endpoints/websiteRevisions";
 // AI module: generation jobs, usage, apply as draft; the WhatsApp reply bot.
 // The dashboard shows none of it unless VITE_AI_ENABLED is "true".
 export * from "./endpoints/ai";
+// The dashboard's assistant: a question answered from the guides and the store itself.
+export * from "./endpoints/assistant";
 export * from "./endpoints/waBot";

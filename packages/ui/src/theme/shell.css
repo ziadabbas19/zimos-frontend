@@ -2,6 +2,19 @@
    components/shell/PhoneMenu.tsx. Not part of the glass layer: these hold
    with data-glass="off" too. */
 
+/* The side menu and the top bar that stand off the window's edges (`zimos-floating`)
+   have a line all round, not the one hairline of a frame flush with the window. */
+@media (min-width: 48rem) {
+  .zimos-glass.glass-nav.zimos-floating {
+    border-width: 1px;
+  }
+  /* The frame's own gap is the page's gutter: its cards end where the top bar does. */
+  .glass-app.zimos-frame main {
+    padding-block-start: 1.25rem;
+    padding-inline: 0;
+  }
+}
+
 /* Room for the floating phone dock under the page: 0.75rem below it, 4rem of
    dock, and air above. From md up the side menu replaces the dock. */
 @media (max-width: 47.99rem) {

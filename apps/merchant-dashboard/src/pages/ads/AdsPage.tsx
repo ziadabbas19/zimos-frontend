@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { Megaphone, Plus, Trash2, Upload } from "lucide-react";
+import { IconAnnounce, IconCoins, IconDelete, IconLink, IconPacked, IconPlus, IconTarget, IconTrendUp, IconUpload, IconWarning } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import {
   PROFIT_AD_PLATFORMS,
@@ -14,13 +14,15 @@ import {
   type ProfitCampaign,
 } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { BrandMark } from "@/components/BrandMark";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { getErrorMessage } from "@/lib/errors";
 import { formatDate, formatMoney, majorToMinor } from "@/lib/format";
-import { formatCount, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { formatCount, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { PageHeader } from "@/components/PageHeader";
 import { CopyButton } from "@/components/CopyButton";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
@@ -38,7 +40,7 @@ import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
 const STRINGS = {
   en: {
     title: "Ad spend",
-    description: "Your ad spend against the orders it really delivered: real cost per delivered order and real return on spend.",
+    description: "Ad spend against the orders it really delivered: real cost per delivered order and real return on spend. Orders are matched to a campaign by utm_campaign, or by the ad_id in the ad's link.",
     addSpend: "Add spend",
     importCsv: "Import CSV",
     tabCampaigns: "Campaigns",
@@ -61,11 +63,11 @@ const STRINGS = {
     google: "Google",
     other: "Other",
     emptyTitle: "No ad spend recorded for this period",
-    emptyDesc: "Type in what you spent per campaign, or import the CSV your ads manager exports. Orders are matched by utm_campaign, or by the ad_id in the ad's link.",
+    emptyDesc: "Type in what you spent per campaign, or import your ads manager's CSV.",
     withoutSpendTitle: "Campaigns with orders but no spend",
     withoutSpendDesc: "These utm_campaign values brought orders. Add their spend to see their real return.",
     urlTitle: "URL parameters for your ads",
-    urlDesc: "Paste into the URL parameters field of each ad so orders are matched to the campaign by name.",
+    urlDesc: "Paste into each ad's URL parameters field so its orders match the campaign by name.",
     day: "Date",
     source: "Entered",
     manual: "By hand",
@@ -75,6 +77,10 @@ const STRINGS = {
     clicks: "Clicks",
     noEntries: "No spend entries yet.",
     deleted: "Entry deleted.",
+    delete: "Delete {campaign}, {day}",
+    deleteTitle: "Delete this spend entry?",
+    deleteBody: "{amount} on {campaign}, {day}. The campaign's real cost and return are counted without it.",
+    saveAndAdd: "Save and add another",
     addTitle: "Add ad spend",
     addDesc: "One amount per day and campaign. Saving the same day and campaign again replaces it.",
     campaignName: "Campaign name",
@@ -84,13 +90,13 @@ const STRINGS = {
     required: "Required",
     saved: "Spend saved.",
     importTitle: "Import ad spend",
-    importDesc: "A CSV with the columns: Date, Platform, Campaign name, Amount spent. Impressions, Clicks, Campaign ID and Ad ID are optional. An export at ad level (with Ad ID) is added up per campaign and day, and its ads let orders that carry ad_id find their campaign.",
+    importDesc: "Columns: Date, Platform, Campaign name, Amount spent. Optional: Impressions, Clicks, Campaign ID, Ad ID. Rows with an Ad ID are added up per campaign and day, and link orders that carry that ad_id to their campaign.",
     chooseFile: "Choose a CSV file",
     defaultPlatform: "Platform (when the file has no platform column)",
     fromFile: "From the file",
     check: "Check file",
     importNow: "Import {n} rows",
-    checkResult: "{valid} of {rows} rows are ready — total {total}.",
+    checkResult: "{valid} of {rows} rows are ready, total {total}.",
     rejected: "{n} rows will be skipped:",
     line: "Line {n}: {problems}",
     imported: "Imported {created} new and updated {updated}.",
@@ -99,7 +105,7 @@ const STRINGS = {
   },
   ar: {
     title: "مصاريف الإعلانات",
-    description: "إنفاقك الإعلاني مقابل الطلبات التي سُلّمت فعلًا: التكلفة الحقيقية لكل طلب مسلَّم والعائد الحقيقي على الإنفاق.",
+    description: "الإنفاق الإعلاني مقابل الطلبات التي سُلّمت فعلًا: التكلفة الحقيقية لكل طلب مسلَّم والعائد الحقيقي على الإنفاق. تُطابَق الطلبات مع الحملة عبر utm_campaign أو عبر ad_id في رابط الإعلان.",
     addSpend: "أضف إنفاقًا",
     importCsv: "استيراد CSV",
     tabCampaigns: "الحملات",
@@ -122,11 +128,11 @@ const STRINGS = {
     google: "جوجل",
     other: "أخرى",
     emptyTitle: "لا يوجد إنفاق إعلاني مسجَّل في هذه الفترة",
-    emptyDesc: "اكتب ما أنفقته على كل حملة، أو استورد ملف CSV من مدير الإعلانات. تُطابَق الطلبات عبر utm_campaign أو عبر ad_id في رابط الإعلان.",
+    emptyDesc: "اكتب ما أنفقته على كل حملة، أو استورد ملف CSV من مدير الإعلانات.",
     withoutSpendTitle: "حملات جلبت طلبات بلا إنفاق مسجَّل",
     withoutSpendDesc: "قيم utm_campaign هذه جلبت طلبات. أضف إنفاقها لترى عائدها الحقيقي.",
     urlTitle: "معاملات الرابط لإعلاناتك",
-    urlDesc: "الصقها في خانة معاملات الرابط لكل إعلان حتى تُنسب الطلبات إلى الحملة باسمها.",
+    urlDesc: "الصقها في خانة معاملات الرابط لكل إعلان لتُطابَق طلباته مع الحملة باسمها.",
     day: "التاريخ",
     source: "الإدخال",
     manual: "يدوي",
@@ -136,6 +142,10 @@ const STRINGS = {
     clicks: "النقرات",
     noEntries: "لا توجد إدخالات إنفاق بعد.",
     deleted: "تم حذف الإدخال.",
+    delete: "حذف {campaign}، {day}",
+    deleteTitle: "حذف هذا الإنفاق؟",
+    deleteBody: "{amount} على {campaign}، {day}. تُحسب تكلفة الحملة وعائدها الحقيقيان بدونه.",
+    saveAndAdd: "حفظ وإضافة آخر",
     addTitle: "إضافة إنفاق إعلاني",
     addDesc: "مبلغ واحد لكل يوم وحملة. حفظ نفس اليوم والحملة مرة أخرى يستبدل المبلغ.",
     campaignName: "اسم الحملة",
@@ -145,13 +155,13 @@ const STRINGS = {
     required: "مطلوب",
     saved: "تم حفظ الإنفاق.",
     importTitle: "استيراد الإنفاق الإعلاني",
-    importDesc: "ملف CSV بالأعمدة: Date, Platform, Campaign name, Amount spent. والأعمدة Impressions و Clicks و Campaign ID و Ad ID اختيارية. الملف على مستوى الإعلان (فيه Ad ID) يُجمَع لكل حملة ويوم، وإعلاناته تربط الطلبات التي تحمل ad_id بحملتها.",
+    importDesc: "الأعمدة: Date, Platform, Campaign name, Amount spent. اختيارية: Impressions و Clicks و Campaign ID و Ad ID. الصفوف التي فيها Ad ID تُجمَع لكل حملة ويوم، وتربط الطلبات التي تحمل ad_id نفسه بحملتها.",
     chooseFile: "اختر ملف CSV",
     defaultPlatform: "المنصة (إذا لم يكن في الملف عمود للمنصة)",
     fromFile: "من الملف",
     check: "افحص الملف",
     importNow: "استورد {n} صفًا",
-    checkResult: "{valid} من {rows} صفًا جاهزة — الإجمالي {total}.",
+    checkResult: "{valid} من {rows} صفًا جاهزة، الإجمالي {total}.",
     rejected: "سيتم تخطي {n} صفًا:",
     line: "السطر {n}: {problems}",
     imported: "تم استيراد {created} جديدًا وتحديث {updated}.",
@@ -169,11 +179,14 @@ const today = () => new Date().toISOString().slice(0, 10);
  */
 export function AdsPage() {
   const t = useT(STRINGS);
+  const common = useCommon();
   const toast = useToast();
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const [tab, setTab] = useState<Tab>("campaigns");
-  const [adding, setAdding] = useState(false);
+  // The campaign the form opens on: its own row was pressed; "" from the page's button.
+  const [adding, setAdding] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<ProfitAdSpendEntry | null>(null);
   const [importing, setImporting] = useState(false);
 
   const window = rangeWindows(range).current;
@@ -198,11 +211,11 @@ export function AdsPage() {
       key: "name",
       header: t.campaign,
       cell: (c) => (
-        <span>
-          <span className="block font-medium text-ink" dir="auto">
+        <span className="inline-flex items-center gap-2">
+          <BrandMark code={c.platform} label={t[c.platform]} />
+          <span className="font-medium text-ink" dir="auto">
             {c.campaignName}
           </span>
-          <span className="text-xs text-ink-soft">{t[c.platform]}</span>
         </span>
       ),
     },
@@ -226,7 +239,7 @@ export function AdsPage() {
 
   const entryColumns: Column<ProfitAdSpendEntry>[] = [
     { key: "day", header: t.day, cell: (e) => formatDate(e.day) },
-    { key: "platform", header: t.platform, cell: (e) => t[e.platform] },
+    { key: "platform", header: t.platform, cell: (e) => <BrandMark code={e.platform} label={t[e.platform]} /> },
     { key: "campaign", header: t.campaign, cell: (e) => <span dir="auto">{e.campaignName}</span> },
     { key: "spend", header: t.spend, align: "end", cell: (e) => <bdi dir="ltr">{money(e.spendAmount)}</bdi> },
     { key: "impressions", header: t.impressions, align: "end", cell: (e) => num(e.impressions) },
@@ -240,18 +253,11 @@ export function AdsPage() {
         <Button
           size="sm"
           variant="ghost"
-          aria-label={`${t.deleted} ${e.campaignName}`}
-          onClick={async () => {
-            try {
-              await profitDeleteAdSpend(apiClient, workspaceId, e.id);
-              toast.success(t.deleted);
-              refresh();
-            } catch (err) {
-              toast.error(getErrorMessage(err));
-            }
-          }}
+          aria-label={fmt(t.delete, { campaign: e.campaignName, day: formatDate(e.day) })}
+          title={fmt(t.delete, { campaign: e.campaignName, day: formatDate(e.day) })}
+          onClick={() => setDeleting(e)}
         >
-          <Trash2 className="size-4" aria-hidden />
+          <IconDelete className="size-4" aria-hidden />
         </Button>
       ),
     },
@@ -260,11 +266,11 @@ export function AdsPage() {
   const actions = (
     <>
       <Button variant="outline" size="sm" onClick={() => setImporting(true)}>
-        <Upload className="size-4" aria-hidden />
+        <IconUpload className="size-4" aria-hidden />
         {t.importCsv}
       </Button>
-      <Button size="sm" onClick={() => setAdding(true)}>
-        <Plus className="size-4" aria-hidden />
+      <Button size="sm" onClick={() => setAdding("")}>
+        <IconPlus className="size-4" aria-hidden />
         {t.addSpend}
       </Button>
     </>
@@ -272,7 +278,7 @@ export function AdsPage() {
 
   return (
     <div className="min-w-0 max-w-6xl">
-      <PageHeader title={t.title} description={t.description} actions={actions} />
+      <PageHeader title={t.title} description={t.description} actions={tab === "campaigns" && data?.campaigns.length === 0 ? undefined : actions} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <RangeSwitch value={range} onChange={setRange} />
         <FilterTabs
@@ -291,18 +297,18 @@ export function AdsPage() {
           <div className="space-y-4">
             {data.campaigns.length > 0 && (
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <KpiCard label={t.spend} value={<bdi dir="ltr">{money(data.totals.spendAmount)}</bdi>} />
-                <KpiCard label={t.delivered} value={num(data.totals.delivered)} hint={`${formatCount(data.totals.orders)} ${t.orders}`} />
-                <KpiCard label={t.realCpa} value={<bdi dir="ltr">{money(data.totals.realCpa)}</bdi>} hint={t.realCpaHint} />
-                <KpiCard label={t.realRoas} value={<bdi dir="ltr">{roas(data.totals.realRoas)}</bdi>} hint={t.realRoasHint} />
+                <KpiCard label={t.spend} value={<bdi dir="ltr">{money(data.totals.spendAmount)}</bdi>} icon={<IconAnnounce />} tone="violet" />
+                <KpiCard label={t.delivered} value={num(data.totals.delivered)} hint={`${formatCount(data.totals.orders)} ${t.orders}`} icon={<IconPacked />} tone="green" />
+                <KpiCard label={t.realCpa} value={<bdi dir="ltr">{money(data.totals.realCpa)}</bdi>} hint={t.realCpaHint} icon={<IconTarget />} tone="violet" />
+                <KpiCard label={t.realRoas} value={<bdi dir="ltr">{roas(data.totals.realRoas)}</bdi>} hint={t.realRoasHint} icon={<IconTrendUp />} tone="green" />
               </div>
             )}
 
             {tab === "campaigns" ? (
               data.campaigns.length === 0 ? (
-                <EmptyState icon={<Megaphone />} title={t.emptyTitle} description={t.emptyDesc} action={<div className="flex gap-2">{actions}</div>} />
+                <EmptyState icon={<IconAnnounce />} title={t.emptyTitle} description={t.emptyDesc} action={<div className="flex gap-2">{actions}</div>} />
               ) : (
-                <Section title={t.tabCampaigns} flush>
+                <Section title={t.tabCampaigns} icon={IconAnnounce} tone="amber" flush>
                   <DataTable
                     columns={campaignColumns}
                     rows={data.campaigns}
@@ -312,7 +318,7 @@ export function AdsPage() {
                 </Section>
               )
             ) : (
-              <Section title={t.tabEntries} flush>
+              <Section title={t.tabEntries} icon={IconCoins} tone="amber" flush>
                 <DataTable
                   columns={entryColumns}
                   rows={entries.data?.entries ?? []}
@@ -324,7 +330,7 @@ export function AdsPage() {
             )}
 
             {tab === "campaigns" && data.withoutSpend.length > 0 && (
-              <Section title={t.withoutSpendTitle} description={t.withoutSpendDesc}>
+              <Section title={t.withoutSpendTitle} icon={IconWarning} tone="red" description={t.withoutSpendDesc}>
                 <ul className="divide-y divide-line text-sm">
                   {data.withoutSpend.map((c) => (
                     <li key={c.campaign} className="flex flex-wrap items-center justify-between gap-3 py-2">
@@ -335,6 +341,10 @@ export function AdsPage() {
                         {formatCount(c.orders)} {t.orders} · {formatCount(c.delivered)} {t.delivered} ·{" "}
                         <bdi dir="ltr">{money(c.salesAmount)}</bdi>
                       </span>
+                      <Button size="sm" variant="outline" className="ms-auto min-h-11 sm:min-h-9" onClick={() => setAdding(c.campaign)}>
+                        <IconPlus className="size-4" aria-hidden />
+                        {t.addSpend}
+                      </Button>
                     </li>
                   ))}
                 </ul>
@@ -342,7 +352,7 @@ export function AdsPage() {
             )}
 
             {tab === "campaigns" && (
-              <Section title={t.urlTitle} description={t.urlDesc}>
+              <Section title={t.urlTitle} icon={IconLink} tone="violet" description={t.urlDesc}>
                 <ul className="space-y-3">
                   {(["meta", "tiktok", "snapchat", "google"] as const).map((p) => (
                     <li key={p}>
@@ -350,7 +360,7 @@ export function AdsPage() {
                         <span className="text-sm font-medium text-ink">{t[p]}</span>
                         <CopyButton value={data.suggestedUrlParameters[p]} />
                       </div>
-                      <code dir="ltr" className="mt-1 block overflow-x-auto rounded-lg bg-paper px-3 py-2 text-start text-xs text-ink-soft">
+                      <code dir="ltr" className="mt-1 block rounded-lg bg-paper px-3 py-2 text-start text-xs break-all text-ink-soft">
                         {data.suggestedUrlParameters[p]}
                       </code>
                     </li>
@@ -362,17 +372,39 @@ export function AdsPage() {
         )}
       </DataState>
 
-      {adding && (
+      {adding !== null && (
         <AddSpendModal
           workspaceId={workspaceId}
           currency={currency}
-          onClose={() => setAdding(false)}
-          onSaved={() => {
-            setAdding(false);
+          campaign={adding}
+          onClose={() => setAdding(null)}
+          onSaved={(another) => {
+            if (!another) setAdding(null);
             refresh();
           }}
         />
       )}
+      <ConfirmDialog
+        open={deleting !== null}
+        title={t.deleteTitle}
+        description={deleting ? fmt(t.deleteBody, { amount: money(deleting.spendAmount), campaign: deleting.campaignName, day: formatDate(deleting.day) }) : undefined}
+        confirmLabel={common.delete}
+        cancelLabel={common.cancel}
+        busyLabel={common.loading}
+        destructive
+        onCancel={() => setDeleting(null)}
+        onConfirm={async () => {
+          if (!deleting) return;
+          try {
+            await profitDeleteAdSpend(apiClient, workspaceId, deleting.id);
+          } catch (err) {
+            throw new Error(getErrorMessage(err));
+          }
+          setDeleting(null);
+          toast.success(t.deleted);
+          refresh();
+        }}
+      />
       {importing && (
         <ImportModal
           workspaceId={workspaceId}
@@ -414,25 +446,30 @@ function PlatformSelect({
 function AddSpendModal({
   workspaceId,
   currency,
+  campaign,
   onClose,
   onSaved,
 }: {
   workspaceId: string;
   currency: string;
+  /** The campaign whose row was pressed: its utm_campaign, already in the box. "" for none. */
+  campaign: string;
   onClose: () => void;
-  onSaved: () => void;
+  /** `another`: the form stays open for the next campaign of the same day. */
+  onSaved: (another: boolean) => void;
 }) {
   const t = useT(STRINGS);
   const common = useCommon();
   const toast = useToast();
   const [day, setDay] = useState(today());
   const [platform, setPlatform] = useState<ProfitAdPlatform>("meta");
-  const [campaignName, setCampaignName] = useState("");
+  const [campaignName, setCampaignName] = useState(campaign);
   const [amount, setAmount] = useState("");
   const [errors, setErrors] = useState<{ campaign?: string; amount?: string }>({});
   const [busy, setBusy] = useState(false);
+  const [round, setRound] = useState(0);
 
-  async function save() {
+  async function save(another = false) {
     const spendAmount = majorToMinor(amount);
     const next = {
       campaign: campaignName.trim() ? undefined : t.required,
@@ -444,7 +481,13 @@ function AddSpendModal({
     try {
       await profitAddAdSpend(apiClient, workspaceId, { day, platform, campaignName: campaignName.trim(), spendAmount });
       toast.success(t.saved);
-      onSaved();
+      onSaved(another);
+      if (!another) return;
+      // Spend is written a day at a time: the day and the platform stay for the next campaign.
+      setCampaignName("");
+      setAmount("");
+      setBusy(false);
+      setRound((n) => n + 1);
     } catch (err) {
       toast.error(getErrorMessage(err));
       setBusy(false);
@@ -462,6 +505,12 @@ function AddSpendModal({
           <Button variant="outline" onClick={onClose} disabled={busy}>
             {common.cancel}
           </Button>
+          {/* From a campaign's row there is one amount to write; from the page there is usually a list of them. */}
+          {campaign === "" && (
+            <Button variant="outline" onClick={() => void save(true)} disabled={busy}>
+              {t.saveAndAdd}
+            </Button>
+          )}
           <Button onClick={() => void save()} disabled={busy}>
             {busy ? common.saving : common.save}
           </Button>
@@ -474,6 +523,8 @@ function AddSpendModal({
           {({ id }) => <PlatformSelect id={id} value={platform} onChange={(v) => setPlatform(v as ProfitAdPlatform)} />}
         </Field>
         <TextField
+          key={round}
+          autoFocus={round > 0}
           label={t.campaignName}
           hint={t.campaignHint}
           required
@@ -565,7 +616,7 @@ function ImportModal({ workspaceId, onClose, onImported }: { workspaceId: string
         <div className="flex flex-wrap items-center gap-3">
           <input ref={input} type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => void onFile(e)} />
           <Button variant="outline" onClick={() => input.current?.click()}>
-            <Upload className="size-4" aria-hidden />
+            <IconUpload className="size-4" aria-hidden />
             {t.chooseFile}
           </Button>
           {fileName && (

@@ -60,7 +60,7 @@ describe("GiftCardsPage", () => {
     await waitFor(() => expect(callsTo(calls, "POST", "/workspaces/ws_1/gift-cards")).toHaveLength(1));
     expect(callsTo(calls, "POST", "/gift-cards")[0].body).toMatchObject({ amount: 25000, currency: "EGP" });
     expect(await screen.findByText("9KVF-TKVD-7GWL-9XYZ")).toBeInTheDocument();
-    expect(screen.getByText("Save this code now — it won't be shown in full again")).toBeInTheDocument();
+    expect(screen.getByText("Save this code now. It won't be shown in full again")).toBeInTheDocument();
   });
 
   it("refuses a card with no value before anything is sent", async () => {

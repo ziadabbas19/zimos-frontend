@@ -6,7 +6,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatMinorMoney } from "@/lib/format";
-import { useLocale, useT, fmt } from "@/i18n/LocaleContext";
+import { useLocale, useT, fmt, textIn } from "@/i18n/LocaleContext";
 import { PAY_STRINGS } from "./payStrings";
 import { Modal } from "@/components/Modal";
 import { CopyButton } from "@/components/CopyButton";
@@ -88,7 +88,7 @@ function PayBody({
     <div className="space-y-5">
       <div className="rounded-[10px] border border-line bg-paper px-4 py-3">
         <p className="text-xs text-ink-soft">{t.amountDue}</p>
-        <p className="tabular text-lg font-medium text-ink">{amount}</p>
+        <p className="tabular text-base font-semibold text-ink">{amount}</p>
         <p className="mt-1 text-xs text-ink-soft">{t.amountFixed}</p>
       </div>
 
@@ -106,7 +106,7 @@ function PayBody({
               )}
             >
               <input type="radio" name="pay-method" value={m.code} checked={m.code === code} onChange={() => setCode(m.code)} />
-              {m.label[locale] || m.label.en}
+              {textIn(m.label, locale) || m.label.en}
             </label>
           ))}
         </div>
@@ -179,7 +179,7 @@ function GatewayPay({ method }: { method: BillingPaymentMethod }) {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-ink-soft">{fmt(t.gatewayHint, { name: method.label[locale] || method.label.en })}</p>
+      <p className="text-sm text-ink-soft">{fmt(t.gatewayHint, { name: textIn(method.label, locale) || method.label.en })}</p>
       <Button type="button" onClick={() => void go()} disabled={busy} className="min-h-11 w-full sm:w-auto">
         {busy ? t.opening : t.payOnline}
       </Button>
@@ -218,7 +218,7 @@ export function TransferPay({
   const [problems, setProblems] = useState<{ phone?: string; file?: string }>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const note = method.note ? method.note[locale] || method.note.en : null;
+  const note = method.note ? textIn(method.note, locale) || method.note.en : null;
 
   function check(): boolean {
     const next: { phone?: string; file?: string } = {};

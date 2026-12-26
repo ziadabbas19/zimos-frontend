@@ -371,11 +371,10 @@ const PREVIEW_LOGO_CLASS: Record<string, string> = {
 
 /**
  * Swaps the header logo for an unsaved one (see StoreHeader). The header link
- * starts with either the merchant's saved logo (an <img>) or the ZIMOS
- * fallback (<span class="zimos-logo">); that node is hidden rather than
- * removed, so the saved state comes back when the merchant undoes the change.
- * No logo shows the ZIMOS fallback, as the live header does — or, when the
- * saved logo is what's being removed, just the store name.
+ * starts with the merchant's saved logo (an <img>) when there is one; that
+ * node is hidden rather than removed, so the saved state comes back when the
+ * merchant undoes the change. No logo shows just the store name, as the live
+ * header does.
  */
 function applyLogo(logoUrl: string | null | undefined) {
   // The bar's logo, and the side navigation's when the store has that too.
@@ -385,7 +384,7 @@ function applyLogo(logoUrl: string | null | undefined) {
 function applyLogoTo(link: HTMLElement, logoUrl: string | null | undefined) {
   // An imported template's header and footer (components/xs) say where their logo comes from. A picture
   // of their own, or the name asked for in place of one, wins over the store's logo, as it does live;
-  // with no store logo they show the template's, never the ZIMOS fallback they don't have.
+  // with no store logo they show the template's, or its name written out.
   const source = link.getAttribute("data-logo-source");
   const templateLogo = link.getAttribute("data-template-logo");
   if (source === "own" || source === "name") logoUrl = undefined;
@@ -393,7 +392,7 @@ function applyLogoTo(link: HTMLElement, logoUrl: string | null | undefined) {
   else if (!logoUrl && templateLogo) logoUrl = templateLogo;
 
   const savedImg = link.querySelector<HTMLElement>(":scope > img:not([data-zimos-logo])");
-  const fallback = link.querySelector<HTMLElement>(":scope > .zimos-logo, :scope > .xs-header__logo-name, :scope > .xs-footer__name");
+  const fallback = link.querySelector<HTMLElement>(":scope > .xs-header__logo-name, :scope > .xs-footer__name");
   let preview = link.querySelector<HTMLImageElement>(":scope > img[data-zimos-logo]");
   const show = (el: HTMLElement | null, visible: boolean) => {
     if (!el) return;
@@ -853,9 +852,9 @@ export function PreviewBridge({
       const id = section.getAttribute(SECTION_ATTR) ?? "";
       const can = abilitiesRef.current;
 
-      // One click picks the element under the pointer, whichever section it is in (its section comes with it):
-      // the merchant edits what they pressed, without first selecting the section around it.
-      const marker = can.selectElement ? target.closest<HTMLElement>(`[${EL_ATTR}]`) : null;
+      // The first click picks the section, with its bar (move, duplicate, hide, delete); a click inside the
+      // section that is already picked goes in to the element under the pointer.
+      const marker = can.selectElement && selectedRef.current === id ? target.closest<HTMLElement>(`[${EL_ATTR}]`) : null;
       const elementId = marker?.getAttribute(EL_ATTR) ?? "";
       if (marker && elementId) {
         // The picture of the element that is already picked: replace it.

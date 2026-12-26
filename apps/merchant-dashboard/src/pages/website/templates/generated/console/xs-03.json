@@ -1,6 +1,6 @@
 {
   "globalStyles": {
-    "primaryColor": "#8C907E",
+    "primaryColor": "#6F735F",
     "themeSettings": {
       "xsLook": "03",
       "header": {
@@ -148,22 +148,22 @@
                           "items": [
                             {
                               "image": "/xs/03/banner-image-6.jpg",
-                              "title": "Soft leather jackets",
-                              "text": "Soft-touch leather and modern cuts that finish your look in every season.",
+                              "title": "Easy everyday tops",
+                              "text": "Comfortable fabrics and modern cuts that finish your look in every season.",
                               "linkLabel": "Discover now",
                               "href": "/products"
                             },
                             {
                               "image": "/xs/03/banner-image-1.jpg",
-                              "title": "Soft leather jackets",
-                              "text": "Soft-touch leather and modern cuts that finish your look in every season.",
+                              "title": "Long trench coats",
+                              "text": "Comfortable fabrics and modern cuts that finish your look in every season.",
                               "linkLabel": "Discover now",
                               "href": "/products"
                             },
                             {
                               "image": "/xs/03/banner-image-2.jpg",
-                              "title": "Soft leather jackets",
-                              "text": "Soft-touch leather and modern cuts that finish your look in every season.",
+                              "title": "Classic blazers",
+                              "text": "Comfortable fabrics and modern cuts that finish your look in every season.",
                               "linkLabel": "Discover now",
                               "href": "/products"
                             }
@@ -631,7 +631,7 @@
                           "items": [
                             {
                               "image": "/xs/03/post-1.jpg",
-                              "meta": "Fashion / jul 11, 2022",
+                              "meta": "Fashion / jul 11",
                               "title": "How to look outstanding in pastel",
                               "text": "A simple guide to wearing soft pastel shades in your everyday looks, with a striking touch...",
                               "linkLabel": "",
@@ -639,7 +639,7 @@
                             },
                             {
                               "image": "/xs/03/post-2.jpg",
-                              "meta": "Fashion / jul 11, 2022",
+                              "meta": "Fashion / jul 11",
                               "title": "Top 10 fashion trend for summer",
                               "text": "From relaxed cuts to bright colours, discover what defines this summer's fashion...",
                               "linkLabel": "",
@@ -647,7 +647,7 @@
                             },
                             {
                               "image": "/xs/03/post-3.jpg",
-                              "meta": "Fashion / jul 11, 2022",
+                              "meta": "Fashion / jul 11",
                               "title": "Crazy fashion with unique moment",
                               "text": "From relaxed cuts to bright colours, discover what defines this summer's fashion...",
                               "linkLabel": "",

@@ -16,7 +16,7 @@ import { Field, TextField } from "@/components/Field";
 import { Segmented } from "@/components/Segmented";
 import { Textarea } from "@/components/Textarea";
 import { apiClient } from "@/lib/apiClient";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { CAMPAIGN_STRINGS, type CampaignText } from "./campaignStrings";
@@ -89,7 +89,7 @@ function ProductPicker({ value, onChange, error }: { value: string[]; onChange: 
                 </span>
                 {p.price !== null && (
                   <bdi dir="ltr" className="shrink-0 text-xs text-ink-soft">
-                    {formatMinorMoney(p.price, p.currency ?? "EGP")}
+                    {formatMoney(p.price, p.currency ?? "EGP")}
                   </bdi>
                 )}
               </label>
@@ -236,7 +236,7 @@ export function BlockEditor({ blocks, onChange, problems }: { blocks: BlockDraft
                   <Button type="button" variant="ghost" size="icon" className="pointer-coarse:size-11" aria-label={`${t.moveDown}: ${title}`} disabled={index === blocks.length - 1} onClick={() => onChange(moveBlock(blocks, index, 1))}>
                     <IconArrowDown aria-hidden />
                   </Button>
-                  <Button type="button" variant="ghost" size="icon" className="text-danger pointer-coarse:size-11" aria-label={`${t.remove}: ${title}`} onClick={() => onChange(blocks.filter((b) => b.key !== block.key))}>
+                  <Button type="button" variant="ghost" size="icon" className="hover:text-danger pointer-coarse:size-11" aria-label={`${t.remove}: ${title}`} onClick={() => onChange(blocks.filter((b) => b.key !== block.key))}>
                     <IconDelete aria-hidden />
                   </Button>
                 </div>

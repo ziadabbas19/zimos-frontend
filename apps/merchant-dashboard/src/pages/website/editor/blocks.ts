@@ -7,7 +7,7 @@ import type {
   PageSection,
   PageTree,
 } from "@store-builder/api-client";
-import { PICTURE_SHAPE_DEFAULT_ENABLED } from "@/lib/features";
+import { HTML_BLOCKS_ENABLED, PICTURE_SHAPE_DEFAULT_ENABLED } from "@/lib/features";
 import { editorUi, elementName, presetText, type EditorLocale } from "./editorLocale";
 import { localizePresetContent } from "./presetCopy";
 import { SHOWCASE_ELEMENT_SPECS, SHOWCASE_PRESETS } from "./showcaseBlocks";
@@ -56,11 +56,15 @@ export type FieldSpec = (
       label: string;
       kind: "select";
       options: Array<{ value: string; label: string }>;
+      /** The option a block with nothing chosen already behaves as: shown for it, in place of "—". */
+      unset?: string;
       hint?: string;
     }
   | { key: string; label: string; kind: "image"; hint?: string }
   // A pasted video link or embed code, or an uploaded file; only the clean address is stored (VideoSourceField.tsx).
   | { key: string; label: string; kind: "videoSource"; hint?: string }
+  // The HTML and CSS of an html_block, kept outside the tree and saved by themselves as a draft (HtmlCodeField.tsx).
+  | { key: string; label: string; kind: "htmlCode"; hint?: string }
   // Picked from the store's catalogue, stored as its id (ProductPickerField.tsx).
   | { key: string; label: string; kind: "product"; hint?: string }
   | { key: string; label: string; kind: "collection"; hint?: string }
@@ -175,7 +179,7 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
         key: "text",
         label: "Text",
         kind: "textarea",
-        hint: "Plain text only in this editor — formatting controls come later.",
+        hint: "Plain text only in this editor. Formatting controls come later.",
       },
     ],
   },
@@ -202,7 +206,7 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
         kind: "number",
         min: 10,
         max: 100,
-        hint: "A share of its column — or drag the picture's corner in the preview. Replaces Size; leave empty to use Size.",
+        hint: "A share of its column, or drag the picture's corner in the preview. Replaces Size; leave empty to use Size.",
       },
       {
         key: "ratio",
@@ -396,7 +400,7 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
     defaultProps: { label: "ينتهي العرض خلال", endsInHours: 24 },
     fields: [
       { key: "label", label: "Label", kind: "text" },
-      { key: "endsAt", label: "Ends at", kind: "datetime", hint: "A fixed date and time — the same for every visitor." },
+      { key: "endsAt", label: "Ends at", kind: "datetime", hint: "A fixed date and time, the same for every visitor." },
       {
         key: "endsInHours",
         label: "Or: ends this many hours after publishing",
@@ -405,7 +409,7 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
         max: 8760,
         hint: "Used when no date is set: publishing turns it into a fixed date.",
       },
-      { key: "contactTags", label: "Tags added to the customer (comma-separated)", kind: "text", hint: "Added to the customer who presses it, once they order — on a store page or in a funnel." },
+      { key: "contactTags", label: "Tags added to the customer (comma-separated)", kind: "text", hint: "Added to the customer who presses it, once they order, on a store page or in a funnel." },
     ],
   },
   form: {
@@ -437,6 +441,15 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
     icon: IconShare,
     defaultProps: { links: [] },
     fields: [{ key: "links", label: "Links", kind: "linkList" }],
+  },
+  // The merchant's own HTML and CSS. Only the block's id is a prop: the code is kept outside the tree
+  // (backend customCode/htmlBlocks.js) and drawn by the storefront in a sandboxed frame. A new element
+  // gets its id in createElement.
+  html_block: {
+    label: "HTML code",
+    icon: IconCode,
+    defaultProps: {},
+    fields: [{ key: "blockId", label: "HTML and CSS", kind: "htmlCode" }],
   },
   shoppable_image: {
     label: "Shoppable image",
@@ -604,7 +617,7 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
         key: "rows",
         label: "Rows",
         kind: "compareRows",
-        hint: "Short text in each cell — or write yes or no to get a tick or a cross instead.",
+        hint: "Short text in each cell, or write yes or no to get a tick or a cross instead.",
       },
     ],
   },
@@ -698,7 +711,7 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
         kind: "product",
         hint: "Leave empty to use the newest product. The form's fields come from Store settings → Purchase form.",
       },
-      { key: "contactTags", label: "Tags added to the customer (comma-separated)", kind: "text", hint: "Added to the customer when they place the order with this form — on a store page or in a funnel." },
+      { key: "contactTags", label: "Tags added to the customer (comma-separated)", kind: "text", hint: "Added to the customer when they place the order with this form, on a store page or in a funnel." },
     ],
   },
   checkout_summary: {
@@ -1083,7 +1096,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "announcement-bar",
     label: "Announcement bar",
-    description: "One line in your brand colour across the top — an offer, a shipping note, a date.",
+    description: "One line in your brand colour across the top: an offer, a shipping note, a date.",
     icon: IconAnnounce,
     group: "hero",
     settings: { background: "primary", padding: "tight" },
@@ -1093,7 +1106,7 @@ const CORE_PRESETS: BlockPreset[] = [
           {
             span: 12,
             elements: ["text"],
-            content: [{ text: "اكتب هنا الجملة التي تريد أن يراها كل زائر أولا" }],
+            content: [{ text: "اكتب هنا الجملة التي تريد أن يراها كل زائر أولًا" }],
             settings: { align: "center" },
           },
         ],
@@ -1185,7 +1198,7 @@ const CORE_PRESETS: BlockPreset[] = [
   {
     key: "hero-slideshow",
     label: "Autoplay slideshow",
-    description: "Your photos, full-bleed, playing on their own — a pause button and dots to skip ahead.",
+    description: "Your photos, full-bleed, playing on their own, with a pause button and dots to skip ahead.",
     icon: IconVideoBlock,
     group: "hero",
     elements: ["gallery"],
@@ -1302,7 +1315,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "trust-badges",
     label: "Trust badges",
-    description: "Four small reassurances in a compact row — delivery, returns, payment, support.",
+    description: "Four small reassurances in a compact row: delivery, returns, payment, support.",
     icon: IconShield,
     group: "trust",
     settings: { background: "paper", padding: "compact" },
@@ -1328,7 +1341,7 @@ const CORE_PRESETS: BlockPreset[] = [
   {
     key: "testimonials",
     label: "Testimonials",
-    description: "Three empty quote cards — fill them in from real customers of yours.",
+    description: "Three empty quote cards. Fill them in from real customers of yours.",
     icon: IconQuote,
     group: "trust",
     elements: ["heading", "testimonial", "testimonial", "testimonial"],
@@ -1345,7 +1358,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "testimonial-wall",
     label: "Testimonial wall",
-    description: "A title and three empty quote cards side by side — fill them from real customers.",
+    description: "A title and three empty quote cards side by side. Fill them from real customers.",
     icon: IconQuote,
     group: "trust",
     settings: { background: "paper", padding: "roomy" },
@@ -1394,7 +1407,7 @@ const CORE_PRESETS: BlockPreset[] = [
   {
     key: "comparison",
     label: "Comparison table",
-    description: "Your column next to the alternative, row by row — in your own words, no names.",
+    description: "Your column next to the alternative, row by row, in your own words, no names.",
     icon: IconTable,
     group: "trust",
     elements: ["heading", "comparison"],
@@ -1468,7 +1481,7 @@ const CORE_PRESETS: BlockPreset[] = [
   {
     key: "related-products",
     label: "Related products",
-    description: "A short row under the main content — 'you may also like'.",
+    description: "A short row under the main content: 'you may also like'.",
     icon: IconHeart,
     group: "commerce",
     elements: ["product_list"],
@@ -1578,7 +1591,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "bundle-tiers",
     label: "Three offers",
-    description: "Three products side by side, each with its own buy button — pick one per column.",
+    description: "Three products side by side, each with its own buy button. Pick one per column.",
     icon: IconPackage,
     group: "commerce",
     settings: { background: "paper", padding: "roomy" },
@@ -1675,7 +1688,7 @@ const CORE_PRESETS: BlockPreset[] = [
   {
     key: "why-us",
     label: "Why buy from us",
-    description: "Answers to what stops a shopper buying — one row per worry.",
+    description: "Answers to what stops a shopper buying: one row per worry.",
     icon: IconScale,
     group: "story",
     elements: ["heading", "accordion"],
@@ -1698,7 +1711,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "feature-grid-3",
     label: "Three feature cards",
-    description: "Three cards, each with an icon, a short title and a line — the classic features row.",
+    description: "Three cards, each with an icon, a short title and a line: the classic features row.",
     icon: IconColumns,
     group: "story",
     settings: { background: "paper" },
@@ -1765,7 +1778,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "text-image",
     label: "Text with picture",
-    description: "The same pair mirrored: text first, picture after — alternate the two down a page.",
+    description: "The same pair mirrored: text first, picture after. Alternate the two down a page.",
     icon: IconSidebar,
     group: "story",
     rows: [
@@ -1789,7 +1802,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "multirow",
     label: "Alternating story",
-    description: "Two or three picture-and-text rows in one section, mirrored one to the next — how it's made, how it works, step by step.",
+    description: "Two or three picture-and-text rows in one section, mirrored one to the next: how it's made, how it works, step by step.",
     icon: IconRows,
     group: "story",
     rows: [
@@ -1826,7 +1839,7 @@ const CORE_PRESETS: BlockPreset[] = [
   {
     key: "before-after",
     label: "Before & after",
-    description: "Two scroll steps — the state before, then after. Add a picture to each.",
+    description: "Two scroll steps: the state before, then after. Add a picture to each.",
     icon: IconContrast,
     group: "story",
     elements: ["scroll_story"],
@@ -1844,7 +1857,7 @@ const CORE_PRESETS: BlockPreset[] = [
   {
     key: "scroll-story",
     label: "Scroll story",
-    description: "Before and after, or how it's made — step by step as the page scrolls.",
+    description: "Before and after, or how it's made, step by step as the page scrolls.",
     icon: IconLayers,
     group: "story",
     elements: ["scroll_story"],
@@ -1852,7 +1865,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "process-story",
     label: "How it's made",
-    description: "A title and a line, then three scroll steps — add a picture to each.",
+    description: "A title and a line, then three scroll steps. Add a picture to each.",
     icon: IconLayers,
     group: "story",
     settings: { padding: "roomy" },
@@ -1882,7 +1895,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "stats-row",
     label: "Numbers row",
-    description: "Four big numbers with a word under each — orders, years, cities. You write the numbers.",
+    description: "Four big numbers with a word under each: orders, years, cities. You write the numbers.",
     icon: IconChart,
     group: "story",
     settings: { background: "paper" },
@@ -1932,7 +1945,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "timeline",
     label: "Timeline",
-    description: "A title, then your milestones as two lists side by side — earlier ones first.",
+    description: "A title, then your milestones as two lists side by side, earlier ones first.",
     icon: IconMilestone,
     group: "story",
     settings: { background: "paper" },
@@ -1965,7 +1978,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "team",
     label: "Team",
-    description: "Three people — a photo, a name and a line each. Fill them in from your own team.",
+    description: "Three people: a photo, a name and a line each. Fill them in from your own team.",
     icon: IconPeople,
     group: "story",
     rows: [
@@ -2006,7 +2019,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "collage",
     label: "Photo collage",
-    description: "Four pictures in two rows of unequal widths — a wide one beside a narrow one, then swapped.",
+    description: "Four pictures in two rows of unequal widths: a wide one beside a narrow one, then swapped.",
     icon: IconFrame,
     group: "story",
     settings: { width: "wide" },
@@ -2018,7 +2031,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "bento",
     label: "Mixed photo grid",
-    description: "Four cards of two sizes — a picture and a line in each, the way app sites show features.",
+    description: "Four cards of two sizes: a picture and a line in each, the way app sites show features.",
     icon: IconDashboard,
     group: "story",
     // The picture goes in the narrow card and the words in the wide one: a
@@ -2068,7 +2081,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "rich-text-band",
     label: "Rich text band",
-    description: "A title over a longer piece of writing — your story, your method, your promise.",
+    description: "A title over a longer piece of writing: your story, your method, your promise.",
     icon: IconDocument,
     group: "story",
     settings: { background: "paper", padding: "roomy" },
@@ -2092,7 +2105,7 @@ const CORE_PRESETS: BlockPreset[] = [
   {
     key: "cod-form",
     label: "Order form",
-    description: "Your product's options and the purchase form — the shopper orders without leaving the page.",
+    description: "Your product's options and the purchase form. The shopper orders without leaving the page.",
     icon: IconField,
     group: "commerce",
     elements: ["cod_form"],
@@ -2132,7 +2145,7 @@ const CORE_PRESETS: BlockPreset[] = [
   {
     key: "order-summary",
     label: "Order summary",
-    description: "The order the shopper just placed — for a thank-you page.",
+    description: "The order the shopper just placed, for a thank-you page.",
     icon: IconDocument,
     group: "convert",
     elements: ["order_summary"],
@@ -2263,7 +2276,7 @@ const CORE_PRESETS: BlockPreset[] = [
   {
     key: "shipping-returns",
     label: "Delivery & returns",
-    description: "Where you ship, how you swap and what you accept — in your own words.",
+    description: "Where you ship, how you swap and what you accept, in your own words.",
     icon: IconCourier,
     group: "convert",
     elements: ["heading", "accordion", "text"],
@@ -2427,7 +2440,7 @@ const CORE_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "pricing-tiers",
     label: "Plans",
-    description: "Three cards — a name, a line, what's included and a button. You fill in the prices.",
+    description: "Three cards: a name, a line, what's included and a button. You fill in the prices.",
     icon: IconTag,
     group: "convert",
     settings: { background: "paper", padding: "roomy" },
@@ -2537,6 +2550,18 @@ const CORE_PRESETS: BlockPreset[] = [
     group: "basics",
     elements: ["social_icons"],
   },
+  ...(HTML_BLOCKS_ENABLED
+    ? [
+        {
+          key: "html",
+          label: "HTML code",
+          description: "Your own HTML and CSS, in a frame of its own.",
+          icon: IconCode,
+          group: "basics" as const,
+          elements: ["html_block" as const],
+        },
+      ]
+    : []),
   {
     key: "divider",
     label: "Divider",
@@ -2681,7 +2706,7 @@ const STORE_KIT_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "store-departments",
     label: "Shop by department",
-    description: "A row of department pictures with a caption under each — where browsing starts.",
+    description: "A row of department pictures with a caption under each, where browsing starts.",
     icon: IconGridView,
     group: "store",
     settings: { padding: "roomy" },
@@ -2882,7 +2907,7 @@ const STORE_KIT_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "store-journal",
     label: "Journal row",
-    description: "Four article cards — a picture, a title and a line each.",
+    description: "Four article cards: a picture, a title and a line each.",
     icon: IconDocument,
     group: "store",
     settings: { padding: "roomy" },
@@ -2945,7 +2970,7 @@ const STORE_KIT_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "store-service-row",
     label: "Service row",
-    description: "The four things a shopper checks before buying — shipping, support, returns, payment.",
+    description: "The four things a shopper checks before buying: shipping, support, returns, payment.",
     icon: IconCourier,
     group: "store",
     settings: { padding: "compact", background: "paper" },
@@ -2999,7 +3024,7 @@ const STORE_KIT_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "store-banner-wide",
     label: "Full-width banner",
-    description: "One picture across the whole page — a season, a drop, a sale.",
+    description: "One picture across the whole page: a season, a drop, a sale.",
     icon: IconFrame,
     group: "store",
     settings: { width: "full", padding: "tight" },
@@ -3134,7 +3159,7 @@ const STORE_KIT_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "store-mosaic",
     label: "Picture mosaic",
-    description: "One tall picture beside two stacked ones — a lookbook without a slideshow.",
+    description: "One tall picture beside two stacked ones, a lookbook without a slideshow.",
     icon: IconLayers,
     group: "store",
     settings: { padding: "normal" },
@@ -3161,7 +3186,7 @@ const STORE_KIT_PRESETS: BlockPreset[] = [
   multiColumn({
     key: "store-footer",
     label: "Store footer",
-    description: "The closing floor — a word about the store, three link columns and the payment marks.",
+    description: "The closing floor: a word about the store, three link columns and the payment marks.",
     icon: IconPanelBottom,
     group: "store",
     settings: { background: "paper", padding: "roomy" },
@@ -3242,7 +3267,15 @@ function createElement(type: PageElementType, content: Record<string, unknown> |
   const props = localizePresetContent({ ...ELEMENT_SPECS[type].defaultProps, ...content }, locale);
   // While the switch is on, a new full-width picture starts with a box of its own (lib/features).
   if (type === "image" && PICTURE_SHAPE_DEFAULT_ENABLED && takesDefaultShape(props)) props.ratio = DEFAULT_PICTURE_SHAPE;
+  // Each new HTML block names a block of code of its own, and so does a copy (canvasTools.cloneElement).
+  if (type === "html_block") props.blockId = newHtmlBlockId();
   return { id: uid(type), type, props };
+}
+
+/** The name of a new block of HTML and CSS: 12 lowercase letters or digits (the API takes 8–24). */
+export function newHtmlBlockId(): string {
+  const rand = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID().replace(/-/g, "") : Math.random().toString(36).slice(2) + Date.now().toString(36);
+  return rand.slice(0, 12).toLowerCase();
 }
 
 /** The shape a new full-width picture starts with while the switch is on: one of IMAGE_RATIOS. */
@@ -3455,13 +3488,29 @@ export function sectionLabel(section: PageSection, locale: EditorLocale = "en"):
   if (types.length === 0) return ui.emptySection;
   const match = matchPreset(section);
   if (match) {
-    const label = presetText(match.key, match, locale).label;
-    // An imported template's band is named after its template in the library ("Slider 01",
-    // «مقالات 03»); on the merchant's own page that number says nothing.
-    return match.key.startsWith("xs-") ? label.replace(/\s+(?:[0-9]{2}|[٠-٩]{2})$/u, "") : label;
+    return presetText(match.key, match, locale).label;
   }
   const first = elementName(types[0], ELEMENT_SPECS[types[0]].label, locale);
   return types.length === 1 ? first : ui.andMore(first, types.length - 1);
+}
+
+/** The words a section's one element says of itself (its heading, else its title), short enough for a row. */
+export function sectionOwnWords(section: PageSection): string {
+  const elements = sectionElements(section);
+  if (elements.length !== 1) return "";
+  const props = (elements[0].props ?? {}) as Record<string, unknown>;
+  const words = [props.heading, props.title].find((value): value is string => typeof value === "string" && value.trim() !== "");
+  if (!words) return "";
+  const clean = words.replace(/\s+/g, " ").trim();
+  return clean.length > 60 ? `${clean.slice(0, 59).trimEnd()}…` : clean;
+}
+
+/**
+ * What a section is called everywhere in the editor — its row, its outline on the
+ * page, the head of its settings, the messages about it: its own heading, else its kind.
+ */
+export function sectionName(section: PageSection, locale: EditorLocale = "en"): string {
+  return sectionOwnWords(section) || sectionLabel(section, locale);
 }
 
 export function sectionIcon(section: PageSection): IconComponent {

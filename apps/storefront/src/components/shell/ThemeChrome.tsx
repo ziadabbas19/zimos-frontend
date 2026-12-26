@@ -2,10 +2,12 @@
 
 import { useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { StorefrontMeta } from "@store-builder/api-client";
+import dynamic from "next/dynamic";
+import { storefrontGeneralMeta, type StorefrontMeta } from "@store-builder/api-client";
 import { StoreLink } from "@/components/StoreRoute";
 import { useCart } from "@/lib/CartProvider";
 import { useCartSheet } from "@/lib/cartSheet";
+import { floatingToolbarOf, whatsappHrefOf } from "@/lib/phoneBar";
 import { LOCALE_COOKIE, nextLocale, switchLabel } from "@/lib/i18n";
 import { useStore } from "@/lib/StoreContext";
 
@@ -15,6 +17,7 @@ import { useStore } from "@/lib/StoreContext";
  *
  *   mobileToolbar: true                       a bar along the bottom of a phone:
  *                                             home, shop, cart, search
+ *   toolbar: { style: "floating" }            that bar as a floating card (FloatingToolbar)
  *   floating: { language?: true }             a language button in the corner
  *
  * The WhatsApp button is the store's own (Settings → general → floating
@@ -24,6 +27,9 @@ import { useStore } from "@/lib/StoreContext";
  * The cart item opens the drawer the way the header's cart icon does.
  */
 
+// Its code only reaches a store that chose it.
+const FloatingToolbar = dynamic(() => import("./FloatingToolbar"));
+
 type Blob = Record<string, unknown>;
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -32,6 +38,7 @@ export function ThemeChrome({ store }: { store: StorefrontMeta }) {
   const settings = (store.themeSettings ?? {}) as Blob;
   const floating = (settings.floating && typeof settings.floating === "object" ? settings.floating : {}) as Blob;
   const toolbar = settings.mobileToolbar === true;
+  const floatingBar = toolbar ? floatingToolbarOf(settings) : null;
   const { t, locale, intlLocale } = useStore();
   const { itemCount, openDrawer } = useCart();
   const { onCartLinkClick } = useCartSheet(openDrawer);
@@ -71,7 +78,9 @@ export function ThemeChrome({ store }: { store: StorefrontMeta }) {
         </div>
       )}
 
-      {toolbar && (
+      {floatingBar && <FloatingToolbar settings={floatingBar} whatsapp={whatsappHrefOf(storefrontGeneralMeta(store))} onCartClick={onCartLinkClick} />}
+
+      {toolbar && !floatingBar && (
         <nav className="zs-toolbar" aria-label={t.common.menu}>
           <StoreLink href="/">
             <svg viewBox="0 0 24 24" {...stroke} aria-hidden>

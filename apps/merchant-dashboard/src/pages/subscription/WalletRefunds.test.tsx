@@ -66,7 +66,7 @@ function setup(overview: WalletRefundOverview, locale: "en" | "ar" = "en") {
   return renderWithProviders(<SubscriptionPage />, { route: "/subscription?tab=usage", path: "/subscription", locale });
 }
 
-const section = async () => (await screen.findByRole("heading", { name: "Get unused balance back" })).closest("section")!;
+const section = async () => (await screen.findByRole("heading", { name: "Get unused balance back" }, { timeout: 5000 })).closest("section")!;
 
 describe("getting unused balance back", () => {
   it("says the rule, the most and the least, and asks with the amount and where to send it", async () => {

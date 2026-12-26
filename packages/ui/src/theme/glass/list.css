@@ -14,15 +14,13 @@
    whatever part of the backdrop is behind the chip (worked out from the token values:
    5.0:1 or better for each tone, in both themes). */
 :root:not([data-glass="off"]) {
-  /* The figure on a chip: neutral, then the three tones, then on the brand fill. */
-  --list-count: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  /* The figure on a chip: neutral, then the three tones. */
+  --list-count: color-mix(in srgb, var(--wash) 8%, transparent);
   --list-count-attention: color-mix(in srgb, var(--color-accent) 26%, var(--lg-control-lit));
   --list-count-danger: color-mix(in srgb, var(--color-danger) 15%, var(--lg-control-lit));
   --list-count-success: color-mix(in srgb, var(--color-success) 16%, var(--lg-control-lit));
-  --list-count-on-brand: rgb(8 16 48 / 0.24);
-  --list-count-on-brand-rim: inset 0 0 0 1px rgb(255 255 255 / 0.24);
   /* Something on a pane under the pointer or the finger. */
-  --list-press: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --list-press: color-mix(in srgb, var(--wash) 7%, transparent);
   /* A selected row: the pane washed with the store's colour. */
   --list-selected: color-mix(in srgb, var(--color-primary) 10%, var(--lg-control-lit));
 
@@ -31,9 +29,6 @@
     --list-count-attention: color-mix(in srgb, var(--color-accent) 20%, var(--lg-control-lit));
     --list-count-danger: color-mix(in srgb, var(--color-danger) 20%, var(--lg-control-lit));
     --list-count-success: color-mix(in srgb, var(--color-success) 20%, var(--lg-control-lit));
-    /* The brand fill is light in the dark theme and its text dark: the bead lifts instead of sinking. */
-    --list-count-on-brand: rgb(255 255 255 / 0.34);
-    --list-count-on-brand-rim: inset 0 0 0 1px rgb(255 255 255 / 0.3);
     --list-press: rgb(255 255 255 / 0.09);
     --list-selected: color-mix(in srgb, var(--color-primary) 18%, var(--lg-control-lit));
   }
@@ -78,11 +73,10 @@
   }
 
   /* ---------------------------------------------------------------- *
-   * The chosen chip and the count of filters in effect: the shared
-   * selection fill — the one the main button, the current side-menu
-   * row and the chosen segment have. The chip also keeps its glow.
+   * The chosen chip: the tint of the current side-menu row and the
+   * chosen segment, with a brand hairline. The count of filters in
+   * effect is a small bead of the solid brand.
    * ---------------------------------------------------------------- */
-  .zimos-chip[aria-pressed="true"],
   .zimos-list-badge {
     background-color: var(--lg-brand-solid);
     background-image: var(--lg-brand-grad);
@@ -90,7 +84,9 @@
     box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.28);
   }
   .zimos-chip[aria-pressed="true"] {
-    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.28), var(--lg-brand-glow);
+    background-color: var(--lg-on-fill);
+    color: var(--lg-on-ink);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 32%, transparent);
   }
 
   /* The figure after a chip's label. A tone tints it only while there is something to look at. */
@@ -114,9 +110,9 @@
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
   }
   .zimos-chip[aria-pressed="true"] .zimos-chip-count {
-    background-color: var(--list-count-on-brand);
-    color: var(--lg-on-brand);
-    box-shadow: var(--list-count-on-brand-rim);
+    background-color: var(--color-paper-raised);
+    color: var(--lg-on-ink);
+    box-shadow: none;
   }
 
   /* ---------------------------------------------------------------- *
@@ -138,7 +134,7 @@
     color: var(--lg-ink-soft);
   }
   .zimos-bulk-clear:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 12%, transparent);
     color: var(--color-ink);
   }
   /* The quiet actions light up on the bar; one that destroys is written in the danger colour. */

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconEdit } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import {
   orderEmailsList,
@@ -9,6 +11,7 @@ import {
   type OrderEmailPreview,
   type OrderEmailTemplateDto,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -72,7 +75,7 @@ const STRINGS = {
     disabled: "“{name}” is switched off.",
   },
   ar: {
-    title: "إيميلات الطلبات",
+    title: "رسائل الطلبات البريدية",
     description: "الرسائل التي تصل عملاءك بالبريد عن طلباتهم، باسم متجرك. كل رسالة تُرسل فقط إذا كانت مفعّلة وللطلب بريد إلكتروني.",
     readOnly: "يمكن لمالك المتجر أو مدير مساحة العمل فقط تغيير هذه الرسائل.",
     name_order_confirmation: "استلام الطلب",
@@ -142,8 +145,10 @@ export function OrderEmailsSection() {
 
   return (
     <section id="order-emails" className="scroll-mt-6 rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
       {/* The sender name and Reply-To (OrderEmailSender.tsx). */}
       <OrderEmailSender />
 
@@ -165,9 +170,7 @@ export function OrderEmailsSection() {
                       <p className="text-xs text-ink-soft">{whenOf(t, template.key)}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Button size="sm" variant="ghost" onClick={() => setEditing(template)}>
-                        {t.edit}
-                      </Button>
+                      <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(template)} />
                       <button
                         type="button"
                         role="switch"

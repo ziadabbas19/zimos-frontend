@@ -23,12 +23,12 @@ describe("a store on holiday, as the shopper is told", () => {
     expect(holidaySentence(view)).toBe("We're on holiday until October 11 — Orders are paused for now");
   });
 
-  it("takes orders and says when they ship, in Egyptian Arabic", () => {
+  it("takes orders and says when they ship, in standard Arabic", () => {
     const view = holidayView({ mode: "delay", until: null, shipsFrom: "2026-10-11T08:00:00.000Z", message: null }, fulfilmentCopy("ar"), "ar");
     expect(view.delayed).toBe(true);
     expect(view.pausedLabel).toBeNull();
     expect(view.title).toBe("المتجر في إجازة");
-    expect(view.line).toMatch(/^الطلبات هتتشحن من /);
+    expect(view.line).toMatch(/^تُشحن الطلبات من /);
   });
 
   it("falls back to the store's message in its other language", () => {

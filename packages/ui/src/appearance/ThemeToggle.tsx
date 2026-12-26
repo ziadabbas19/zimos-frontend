@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { cn } from "cn";
 import { animateThemeChange } from "../theme-reveal";
 import { toggleScheme, useAppearance } from "./store";
 
@@ -47,9 +48,18 @@ function SunIcon() {
  * (lib/appearance.ts), so the two never disagree. The new look grows over the
  * old one as a circle from the press (../theme-reveal).
  */
-export function ThemeToggle({ className = "" }: { className?: string }) {
+export function ThemeToggle({
+  className = "",
+  toLight = "Switch to light mode",
+  toDark = "Switch to dark mode",
+}: {
+  className?: string;
+  /** What the button does, in the app's own language. */
+  toLight?: string;
+  toDark?: string;
+}) {
   const dark = useAppearance().look !== "light";
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  const label = dark ? toLight : toDark;
 
   return (
     <button
@@ -57,7 +67,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={(event: MouseEvent<HTMLButtonElement>) => animateThemeChange(event, toggleScheme)}
       aria-label={label}
       title={label}
-      className={`cursor-pointer inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-paper-raised text-ink-soft transition-colors hover:border-ink-soft hover:text-ink ${className}`}
+      className={cn(
+        "cursor-pointer inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-paper-raised text-ink-soft transition-colors hover:border-ink-soft hover:text-ink",
+        className
+      )}
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>

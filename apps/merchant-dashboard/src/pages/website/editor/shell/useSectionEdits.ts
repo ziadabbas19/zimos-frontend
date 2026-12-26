@@ -1,11 +1,13 @@
+import { useEffect, useRef } from "react";
 import type { PageElement, PageSection } from "@store-builder/api-client";
 import { stepEdit, type CanvasEdit, type CanvasStep } from "@/lib/canvasDrag";
 import { useToast } from "@/components/Toast";
 import { fmt, useT } from "@/i18n/LocaleContext";
-import { createSection, insertSection, moveSection, sectionLabel, type BlockPreset } from "../blocks";
+import { insertSection, moveSection, sectionName, type BlockPreset } from "../blocks";
 import { applyCanvasEdit, nudgeElement } from "../canvasEdits";
 import { cloneElement, duplicateElement, duplicateSection, replaceDeepAddress, sectionHidden, setElementText, setSectionHidden } from "../canvasTools";
 import { useEditorLocale } from "../editorLocale";
+import { createStoreSection } from "../library/storeSection";
 import { SHELL_STRINGS } from "./shellStrings";
 import { setElementField } from "./treeTools";
 import type { EditorDocument } from "./useEditorDocument";
@@ -29,18 +31,25 @@ const CLIPBOARD_KEY = "zimos:editor-clipboard";
 export function useSectionEdits({
   doc,
   selectedSectionId,
+  storeLanguage,
   onSelect,
   onDeselect,
 }: {
   doc: EditorDocument;
   selectedSectionId: string | null;
+  /** What shoppers read the store in: the sample words of a new section are written in it. The editor's own language when not given. */
+  storeLanguage?: "ar" | "en";
   onSelect: (sectionId: string, how: { scroll: boolean }) => void;
   onDeselect: () => void;
 }) {
   const locale = useEditorLocale();
   const t = useT(SHELL_STRINGS);
   const toast = useToast();
-  const { sections, setSections } = doc;
+  const { sections, setSections, seededPageId } = doc;
+
+  // "Undo" puts a section back on the page that is open: once that is another page, it is offered no more.
+  const offers = useRef<Array<() => void>>([]);
+  useEffect(() => () => offers.current.splice(0).forEach((withdraw) => withdraw()), [seededPageId]);
 
   /** A drag or resize released on the canvas: one tree edit, one undo step. */
   function applyCanvas(edit: CanvasEdit, key?: string) {
@@ -157,8 +166,8 @@ export function useSectionEdits({
   }
 
   /** Creates a section from `preset` and drops it at `index`, then selects and scrolls to it. */
-  function addPreset(preset: BlockPreset, index: number) {
-    const section = createSection(preset, locale);
+  async function addPreset(preset: BlockPreset, index: number) {
+    const section = await createStoreSection(preset, storeLanguage ?? locale);
     setSections((prev) => insertSection(prev, section, index));
     onSelect(section.id, { scroll: true });
   }
@@ -205,10 +214,11 @@ export function useSectionEdits({
     if (index === -1) return;
     setSections((prev) => prev.filter((s) => s.id !== section.id));
     if (selectedSectionId === section.id) onDeselect();
-    toast.undo(fmt(t.sectionDeleted, { name: sectionLabel(section, locale) }), () => {
+    const withdraw = toast.undo(fmt(t.sectionDeleted, { name: sectionName(section, locale) }), () => {
       // Already back (an undo from the keyboard): nothing to do.
       setSections((prev) => (prev.some((s) => s.id === section.id) ? prev : insertSection(prev, section, index)));
     });
+    offers.current.push(withdraw);
   }
 
   /**
@@ -223,9 +233,10 @@ export function useSectionEdits({
     if (setSectionHidden(target, hide) === target) return;
     setSections((prev) => prev.map((s) => (s.id === sectionId ? setSectionHidden(s, hide) : s)));
     if (!hide) return;
-    toast.undo(fmt(t.sectionHidden, { name: sectionLabel(target, locale) }), () => {
+    const withdraw = toast.undo(fmt(t.sectionHidden, { name: sectionName(target, locale) }), () => {
       setSections((prev) => prev.map((s) => (s.id === sectionId && sectionHidden(s) ? target : s)));
     });
+    offers.current.push(withdraw);
   }
 
   /** The small bar a selected section carries in the preview. */

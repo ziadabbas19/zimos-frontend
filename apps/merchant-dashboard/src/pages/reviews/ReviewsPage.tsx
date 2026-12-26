@@ -7,7 +7,7 @@ import type { ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconPlus, IconRefresh, IconReviews, IconSearch } from "@/components/icons";
-import { ChipRow, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { PageHeader } from "@/components/PageHeader";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { useToast } from "@/components/Toast";
@@ -61,18 +61,17 @@ const STRINGS = {
     colAge: "Written",
     colAction: "Next step",
     firstTitle: "No reviews yet",
-    firstBody: "A review arrives when a shopper writes one on a product or your store. You can also add real reviews your customers left you on other sites.",
+    firstBody: "Shoppers write them on a product or your store. You can also add real reviews from other sites.",
     emptyPending: "No reviews are waiting for you",
-    emptyPendingBody: "A new review lands here first, and shows in your store once you approve it.",
     emptyApproved: "No review shows in your store yet",
     emptyRejected: "No hidden reviews",
     seeAll: "See all reviews",
     emptyFiltered: "No review matches this search or these filters",
     clearAll: "Clear the search and filters",
     searchAll: "Look in all reviews",
-    toastApproved: "Approved — it shows in your store now.",
-    toastStars: "Published — your store shows its stars only.",
-    toastHidden: "Hidden — it won't show in your store.",
+    toastApproved: "Approved. It shows in your store now.",
+    toastStars: "Published. Your store shows its stars only.",
+    toastHidden: "Hidden. It won't show in your store.",
     toastShown: "The review shows in your store again.",
     toastHiddenAgain: "The review is off your store.",
     hideIt: "Hide it",
@@ -104,18 +103,17 @@ const STRINGS = {
     colAge: "كُتب",
     colAction: "الخطوة التالية",
     firstTitle: "لا توجد تقييمات بعد",
-    firstBody: "يصل التقييم عندما يكتبه عميل على منتج أو على متجرك. ويمكنك أيضًا إضافة تقييمات حقيقية تركها لك عملاؤك على مواقع أخرى.",
+    firstBody: "يكتبها العملاء على منتج أو على متجرك. ويمكنك أيضًا إضافة تقييمات حقيقية من مواقع أخرى.",
     emptyPending: "لا توجد تقييمات تنتظر موافقتك",
-    emptyPendingBody: "أي تقييم جديد يصل هنا أولًا، ويظهر في متجرك بعد موافقتك عليه.",
     emptyApproved: "لا يظهر أي تقييم في متجرك بعد",
     emptyRejected: "لا توجد تقييمات مخفية",
     seeAll: "عرض كل التقييمات",
     emptyFiltered: "لا يوجد تقييم مطابق لهذا البحث أو هذه الفلاتر",
     clearAll: "مسح البحث والفلاتر",
     searchAll: "البحث في كل التقييمات",
-    toastApproved: "تمت الموافقة — يظهر الآن في متجرك.",
-    toastStars: "تم النشر — يعرض متجرك نجومه فقط.",
-    toastHidden: "تم الإخفاء — لن يظهر في متجرك.",
+    toastApproved: "تمت الموافقة. يظهر الآن في متجرك.",
+    toastStars: "تم النشر. يعرض متجرك نجومه فقط.",
+    toastHidden: "تم الإخفاء. لن يظهر في متجرك.",
     toastShown: "عاد التقييم إلى الظهور في متجرك.",
     toastHiddenAgain: "أُزيل التقييم من متجرك.",
     hideIt: "إخفاؤه",
@@ -266,7 +264,7 @@ function ReviewsScreen() {
       const updated = await apiClient.moderateReview(workspaceId, review.id, action);
       patchRow(review.id, { status: updated.status, showText: updated.showText, updatedAt: updated.updatedAt });
       // The sidebar's "waiting" badge follows at once.
-      refreshWorkCounts();
+      refreshWorkCounts("reviews");
     } catch (err) {
       patchRow(review.id, before);
       throw err;
@@ -395,7 +393,6 @@ function ReviewsScreen() {
       icon={<IconReviews aria-hidden />}
       tone="success"
       title={t.emptyPending}
-      description={t.emptyPendingBody}
       action={
         <Button variant="outline" className="rounded-full px-5" onClick={() => selectTab("all")}>
           {t.seeAll}
@@ -435,46 +432,56 @@ function ReviewsScreen() {
         // A phone keeps the first screen for the list: the sentence is for wider screens.
         description={phone ? undefined : t.description}
         actions={<ItemMenu items={tools} label={t.tools} />}
-        primaryAction={addButton}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={list.data && reviews.length === 0 && !narrowed ? undefined : addButton}
       />
 
       <div className="flex flex-col gap-3">
-        <ListToolbar
-          search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }}
-          filters={{ count: activeFilters, onOpen: () => setFiltersOpen(true) }}
-        />
         <ChipRow items={chips} value={tab} onChange={selectTab} label={t.chipsLabel} collapseEmpty={false} countsLoading={list.loading} />
-        <ActiveFilters filters={filterChips} onClearAll={() => setFilters(NO_REVIEW_FILTERS)} />
-        {/* About the reviews added by hand before reviews had a source; one from another site says its own. */}
-        {reviews.some(isLegacyAdded) && (
-          <p data-slot="reviews-legacy-note" className="rounded-2xl bg-paper-sunken px-4 py-3 text-[13px] leading-5 text-ink-soft">
-            {t.legacyNote}
-          </p>
-        )}
 
-        <DataState
-          loading={list.loading}
-          // A refresh that failed behind rows already on screen leaves them there.
-          error={reviews.length === 0 ? list.error : null}
-          onRetry={() => void list.refresh()}
-          skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+        {/* The search and its rows in one card, as on every list. */}
+        <ListSheet
+          tools={
+            <>
+              <ListToolbar
+                search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }}
+                filters={{ count: activeFilters, onOpen: () => setFiltersOpen(true) }}
+              />
+              <ActiveFilters filters={filterChips} onClearAll={() => setFilters(NO_REVIEW_FILTERS)} />
+            </>
+          }
         >
-          {visible.length === 0 ? (
-            empty
-          ) : compact ? (
-            <ul aria-label={t.title} className="flex flex-col gap-2.5">
-              {rows}
-            </ul>
-          ) : (
-            <DeskList
-              columns={REVIEW_COLUMNS}
-              label={t.title}
-              head={[{ label: t.colProduct }, { label: t.colReview }, { label: t.colStatus }, { label: t.colAge }, { label: t.colAction, end: true }]}
-            >
-              {rows}
-            </DeskList>
+          {/* About the reviews added by hand before reviews had a source; one from another site says its own. */}
+          {reviews.some(isLegacyAdded) && (
+            <p data-slot="reviews-legacy-note" className="m-3 rounded-2xl bg-paper-sunken px-4 py-3 text-[13px] leading-5 text-ink-soft">
+              {t.legacyNote}
+            </p>
           )}
-        </DataState>
+
+          <DataState
+            loading={list.loading}
+            // A refresh that failed behind rows already on screen leaves them there.
+            error={reviews.length === 0 ? list.error : null}
+            onRetry={() => void list.refresh()}
+            skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+          >
+            {visible.length === 0 ? (
+              empty
+            ) : compact ? (
+              <ul aria-label={t.title} className="flex flex-col gap-2.5">
+                {rows}
+              </ul>
+            ) : (
+              <DeskList
+                columns={REVIEW_COLUMNS}
+                label={t.title}
+                head={[{ label: t.colProduct }, { label: t.colReview }, { label: t.colStatus }, { label: t.colAge }, { label: t.colAction, end: true }]}
+              >
+                {rows}
+              </DeskList>
+            )}
+          </DataState>
+        </ListSheet>
       </div>
 
       <ReviewFilterSheet
@@ -506,11 +513,13 @@ function ReviewsScreen() {
         open={form.open}
         review={form.review}
         onClose={() => setForm((current) => ({ ...current, open: false }))}
-        onSaved={(saved) => {
+        onSaved={(saved, another) => {
           const edited = form.review;
-          setForm((current) => ({ ...current, open: false }));
-          if (edited) applyEdit(edited.id, saved);
-          else void list.refresh({ silent: true });
+          if (!another) setForm((current) => ({ ...current, open: false }));
+          if (edited) return applyEdit(edited.id, saved);
+          // The page opens on what waits; a review added as published would not be on it.
+          if (tab !== "all" && saved.status !== tab) selectTab(saved.status);
+          void list.refresh({ silent: true });
         }}
       />
 
@@ -532,7 +541,7 @@ function ReviewsScreen() {
           const id = removing.review.id;
           toast.success(t.deleted);
           list.setData((prev) => (prev ?? []).filter((row) => row.id !== id));
-          refreshWorkCounts();
+          refreshWorkCounts("reviews");
           setRemoving((current) => (current ? { ...current, open: false } : current));
         }}
       />

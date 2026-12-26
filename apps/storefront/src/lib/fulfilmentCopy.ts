@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/i18n";
 
 /**
  * The shopper's words for a store on holiday (lib/holidayText.ts). Kept
- * beside the code that says them. Arabic is Egyptian, as the rest of the
+ * beside the code that says them. Arabic is standard, as the rest of the
  * store. Dates come in already formatted (lib/fulfilmentDates).
  */
 
@@ -20,12 +20,12 @@ export type FulfilmentCopy = typeof en;
 
 const ar: FulfilmentCopy = {
   holidayOn: "المتجر في إجازة",
-  holidayUntil: (date) => `المتجر في إجازة لحد ${date}`,
+  holidayUntil: (date) => `المتجر في إجازة حتى ${date}`,
   ordersPaused: "الطلبات موقوفة مؤقتًا",
-  pausedBody: "تقدر تتصفح وتضيف للسلة عادي. الطلب هيتفتح تاني لما نرجع.",
-  pausedBodyUntil: (date) => `تقدر تتصفح وتضيف للسلة عادي. الطلب هيتفتح تاني يوم ${date}.`,
-  shipsFrom: (date) => `الطلبات هتتشحن من ${date}`,
-  shipsLater: "الطلبات هتتشحن بعد الإجازة",
+  pausedBody: "يمكنك التصفح والإضافة إلى السلة كالمعتاد. يُفتح الطلب من جديد عند عودتنا.",
+  pausedBodyUntil: (date) => `يمكنك التصفح والإضافة إلى السلة كالمعتاد. يُفتح الطلب من جديد يوم ${date}.`,
+  shipsFrom: (date) => `تُشحن الطلبات من ${date}`,
+  shipsLater: "تُشحن الطلبات بعد الإجازة",
 };
 
 const fr: FulfilmentCopy = {

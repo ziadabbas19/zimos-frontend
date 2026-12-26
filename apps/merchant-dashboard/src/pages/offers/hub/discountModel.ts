@@ -1,6 +1,7 @@
 import type { Discount, DiscountStatus, DiscountType } from "@store-builder/api-client";
 import { formatDate, formatMoney, formatPercent } from "@/lib/format";
 import { fmt, type Messages } from "@/i18n/LocaleContext";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * What the discounts tab says and how it reads a discount: its status as a
@@ -11,7 +12,6 @@ export const DISCOUNT_STRINGS = {
   en: {
     // header and list
     create: "New code",
-    createFirst: "Create a discount",
     emptyTitle: "No discounts yet",
     emptyHint: "Create a code customers type when they order, or an automatic discount that applies by itself.",
     searchLabel: "Search discounts",
@@ -65,7 +65,7 @@ export const DISCOUNT_STRINGS = {
     archiveTitle: "Archive this discount?",
     archiveTitleCode: "Archive “{code}”?",
     archiveDescription:
-      "A discount that has been redeemed is financial history, so it's archived rather than deleted — it stops applying at checkout and drops off active reporting.",
+      "A used discount is archived, not deleted: it stops applying at checkout and drops off active reporting.",
     archiveConfirm: "Archive discount",
     working: "Archiving…",
     cancel: "Cancel",
@@ -94,13 +94,14 @@ export const DISCOUNT_STRINGS = {
     savedToast: "Discount saved.",
     createdCodeToast: "“{code}” created.",
     createdAutomaticToast: "Automatic discount created.",
+    codePlaceholder: "e.g. SUMMER25",
     codeHint: "Leave blank for an automatic discount with no code.",
     generate: "Generate",
     percentage: "Percentage",
     percentageHint: "Between 0 and 100.",
     amountOff: "Amount off",
     minimumSubtotal: "Minimum subtotal",
-    minimumSubtotalHint: "Optional — the order subtotal must reach this before the discount applies.",
+    minimumSubtotalHint: "Optional. The order subtotal must reach this before the discount applies.",
     startsAt: "Start date",
     endsAt: "End date",
     usageLimit: "Usage limit",
@@ -116,7 +117,7 @@ export const DISCOUNT_STRINGS = {
     loading: "Loading",
     filterProducts: "Filter products…",
     selectedCount: "{count} selected",
-    noProducts: "No products yet — add one in Catalog first.",
+    noProducts: "No products yet. Add one in Catalog first.",
     noMatch: "No products match.",
     thisDiscount: "This discount",
     // preview
@@ -139,11 +140,10 @@ export const DISCOUNT_STRINGS = {
     previewSpecific: "Applies only to the products you chose.",
     previewBuyXGetY: "This offer is worked out in the store from what is in the cart.",
     previewNoValue: "Enter the value to see the new total.",
-    previewDisclaimer: "For illustration only — the real price is worked out by your store at checkout.",
+    previewDisclaimer: "For illustration only. The real price is worked out by your store at checkout.",
   },
   ar: {
     create: "كود جديد",
-    createFirst: "إنشاء خصم",
     emptyTitle: "لا توجد خصومات بعد",
     emptyHint: "أنشئ كودًا يكتبه العميل عند الطلب، أو خصمًا تلقائيًا يُطبَّق من نفسه.",
     searchLabel: "البحث في الخصومات",
@@ -196,7 +196,7 @@ export const DISCOUNT_STRINGS = {
     archiveTitle: "أرشفة هذا الخصم؟",
     archiveTitleCode: "أرشفة «{code}»؟",
     archiveDescription:
-      "الخصم الذي استخدمه العملاء جزء من السجل المالي، لذلك تتم أرشفته وليس حذفه — يتوقف تطبيقه عند إتمام الطلب ولا يظهر بعدها في التقارير النشطة.",
+      "الخصم المستخدم يُؤرشف ولا يُحذف: يتوقف تطبيقه عند إتمام الطلب ولا يظهر بعدها في التقارير النشطة.",
     archiveConfirm: "أرشفة الخصم",
     working: "جارٍ الأرشفة…",
     cancel: "إلغاء",
@@ -225,13 +225,14 @@ export const DISCOUNT_STRINGS = {
     savedToast: "تم حفظ الخصم.",
     createdCodeToast: "تم إنشاء «{code}».",
     createdAutomaticToast: "تم إنشاء خصم تلقائي.",
+    codePlaceholder: "مثلًا: SUMMER25",
     codeHint: "اتركه فارغًا لإنشاء خصم تلقائي بدون كود.",
     generate: "توليد",
     percentage: "النسبة",
     percentageHint: "بين 0 و100.",
     amountOff: "مبلغ الخصم",
     minimumSubtotal: "الحد الأدنى للطلب",
-    minimumSubtotalHint: "اختياري — يجب أن يصل المجموع الفرعي للطلب إلى هذا المبلغ حتى يُطبَّق الخصم.",
+    minimumSubtotalHint: "اختياري. يجب أن يصل المجموع الفرعي للطلب إلى هذا المبلغ حتى يُطبَّق الخصم.",
     startsAt: "تاريخ البداية",
     endsAt: "تاريخ النهاية",
     usageLimit: "حد الاستخدام",
@@ -247,7 +248,7 @@ export const DISCOUNT_STRINGS = {
     loading: "جارٍ التحميل",
     filterProducts: "ابحث في المنتجات…",
     selectedCount: "تم تحديد {count}",
-    noProducts: "لا توجد منتجات بعد — أضف منتجًا من صفحة المنتجات أولًا.",
+    noProducts: "لا توجد منتجات بعد. أضف منتجًا من صفحة المنتجات أولًا.",
     noMatch: "لا توجد منتجات مطابقة.",
     thisDiscount: "هذا الخصم",
     previewTitle: "كما يراه العميل",
@@ -269,7 +270,7 @@ export const DISCOUNT_STRINGS = {
     previewSpecific: "يُطبَّق على المنتجات التي اخترتها فقط.",
     previewBuyXGetY: "يُحسب هذا العرض في المتجر حسب ما في السلة.",
     previewNoValue: "اكتب القيمة لترى الإجمالي الجديد.",
-    previewDisclaimer: "للتوضيح فقط — السعر الفعلي يحسبه متجرك عند إتمام الطلب.",
+    previewDisclaimer: "للتوضيح فقط. السعر الفعلي يحسبه متجرك عند إتمام الطلب.",
   },
 } satisfies Messages;
 
@@ -346,7 +347,7 @@ export function generateCode(): string {
 /** Puts text on the clipboard; false when the browser refuses. */
 export async function copyText(text: string): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(text);
+    await copyOrThrow(text);
     return true;
   } catch {
     const field = document.createElement("textarea");

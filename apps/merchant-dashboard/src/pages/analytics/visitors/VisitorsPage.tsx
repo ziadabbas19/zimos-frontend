@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Footprints } from "lucide-react";
+import { IconAnnounce, IconDevices, IconFilter, IconFootprints, IconGlobe, IconLineChart, IconPage, IconPlace, IconProducts, IconTarget } from "@/components/icons";
 import { Alert, Badge, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@store-builder/ui";
 import {
   visitorsCampaigns,
@@ -17,6 +17,7 @@ import {
 } from "@store-builder/api-client";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
+import { DateRangePicker } from "@/components/date/DateRangePicker";
 import { EmptyState } from "@/components/EmptyState";
 import { KpiCard } from "@/components/KpiCard";
 import { Section } from "@/components/Section";
@@ -27,10 +28,11 @@ import { BarChart, HBarList } from "@/components/charts";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { formatDateTime, formatMinorMoney } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { countryName } from "@/lib/webAnalytics";
-import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
+import { getIntlLocale, fmt, useLocale, useT } from "@/i18n/LocaleContext";
 import { GOVERNORATE_CODES, VISITORS_STRINGS, formatDwell, formatRatePct, governorateName } from "./visitorsStrings";
+import { formatNumber } from "@/lib/numbers";
 
 type Strings = Record<keyof (typeof VISITORS_STRINGS)["en"], string>;
 type Locale = "en" | "ar";
@@ -43,7 +45,7 @@ type Tab = (typeof TABS)[number];
 const DEVICES = ["mobile", "tablet", "laptop", "desktop"] as const;
 const PAGE_SIZE = 25;
 
-const count = (n: number) => n.toLocaleString();
+const count = (n: number) => formatNumber(n);
 
 /**
  * Analytics → Visitors (VITE_VISITORS_ENABLED; analytics.view): the store's own
@@ -88,7 +90,7 @@ export function VisitorsPage() {
         />
         {tab !== "outcomes" && (
           <div className="flex flex-wrap items-center gap-2">
-            <Segmented size="sm" label={t.title} value={range} onChange={(v) => set({ range: v === "7d" ? undefined : v })} options={RANGES.map((r) => ({ value: r, label: t[`range_${r}`] }))} />
+            <DateRangePicker presets={RANGES} value={range} onPreset={(v) => set({ range: v === "7d" ? undefined : v })} />
             <Select aria-label={t.governorate} value={filters.governorate ?? ""} onChange={(e) => set({ governorate: e.target.value || undefined })} className="w-40">
               <option value="">{t.anyGovernorate}</option>
               {GOVERNORATE_CODES.map((g) => (
@@ -101,11 +103,11 @@ export function VisitorsPage() {
               <option value="">{t.anyDevice}</option>
               {DEVICES.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {deviceName(t, d)}
                 </option>
               ))}
             </Select>
-            {filters.country && <FilterChip label={`${t.country}: ${countryName(filters.country, locale)}`} onClear={() => set({ country: undefined })} />}
+            {filters.country && <FilterChip label={`${t.country}: ${countryName(filters.country, getIntlLocale())}`} onClear={() => set({ country: undefined })} />}
             {filters.source && <FilterChip label={`${t.source}: ${filters.source === "direct" ? t.direct : filters.source}`} onClear={() => set({ source: undefined })} />}
             {anyFilter && (
               <Button size="sm" variant="ghost" onClick={() => set({ country: undefined, governorate: undefined, device: undefined, source: undefined })}>
@@ -137,9 +139,15 @@ export function VisitorsPage() {
   );
 }
 
+/** A device as the visits store it, in words; one not in the list is shown as it came. */
+function deviceName(t: Strings, device: string | null): string {
+  if (!device) return t.unknown;
+  return (t as Record<string, string>)[`device_${device}`] ?? device;
+}
+
 function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
   return (
-    <button type="button" onClick={onClear} className="rounded-full bg-paper-sunken px-3 py-1 text-sm text-ink hover:bg-ink/8">
+    <button type="button" onClick={onClear} className="rounded-full bg-paper-sunken px-3 py-1 text-sm text-ink hover:bg-wash/8">
       {label} ×
     </button>
   );
@@ -151,7 +159,7 @@ function Governorate({ code, geoSource, t, locale }: { code: string | null; geoS
     <span className="inline-flex items-center gap-1.5">
       {governorateName(code, locale)}
       {geoSource === "ip_approx" && (
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-[11px]">
           {t.approx}
         </Badge>
       )}
@@ -169,7 +177,7 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
     <DataState loading={loading && !data} error={error} onRetry={() => void refresh()}>
       {data &&
         (data.visits === 0 ? (
-          <EmptyState icon={<Footprints className="size-6" aria-hidden />} title={t.noData} description={t.noDataHint} />
+          <EmptyState icon={<IconFootprints className="size-6" aria-hidden />} title={t.noData} description={t.noDataHint} />
         ) : (
           <div className="space-y-4">
             {data.overCap && data.overCap.events > 0 && <Alert>{fmt(t.overCap, { count: count(data.overCap.events) })}</Alert>}
@@ -181,10 +189,10 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
               <KpiCard label={t.avgDwell} value={formatDwell(data.pages?.avgDwellMs, locale)} hint={t.avgDwellHint} />
             </div>
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <Section title={t.funnel} description={t.funnelHint}>
+              <Section title={t.funnel} icon={IconFilter} tone="violet" description={t.funnelHint}>
                 <Funnel t={t} steps={data.funnel} />
               </Section>
-              <Section title={t.daily} description={data.timeZone}>
+              <Section title={t.daily} icon={IconLineChart} tone="blue" detail={data.timeZone}>
                 <BarChart
                   points={data.daily.map((d) => ({ label: d.day.slice(5), value: d.visits }))}
                   height={160}
@@ -195,13 +203,13 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
             </div>
             {data.pages && (
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                <Section title={t.topPages} flush>
+                <Section title={t.topPages} icon={IconPage} tone="blue" flush>
                   <SimpleTable
                     heads={[t.page, t.views, t.timeOnPage]}
-                    rows={data.pages.topPages.map((p) => [<span key="p" className="font-mono text-xs">{p.path}</span>, count(p.views), formatDwell(p.avgDwellMs, locale)])}
+                    rows={data.pages.topPages.map((p) => [<bdi key="p" dir="ltr" title={p.path} className="block max-w-64 truncate xl:max-w-80">{p.path || t.unknown}</bdi>, count(p.views), formatDwell(p.avgDwellMs, locale)])}
                   />
                 </Section>
-                <Section title={t.topProducts} flush>
+                <Section title={t.topProducts} icon={IconProducts} tone="teal" flush>
                   <SimpleTable
                     heads={[t.product, t.views, t.timeOnPage]}
                     rows={data.pages.topProducts.map((p) => [p.name ?? <span key="p" className="font-mono text-xs">{p.productId}</span>, count(p.views), formatDwell(p.avgDwellMs, locale)])}
@@ -210,28 +218,28 @@ function Overview({ t, locale, filters, onFilter }: { t: Strings; locale: Locale
               </div>
             )}
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              <Section title={t.sources}>
+              <Section title={t.sources} icon={IconAnnounce} tone="amber">
                 <PickList
                   rows={data.sources.map((s) => ({ key: s.source, label: s.source === "direct" ? t.direct : s.source, value: s.visits, note: formatRatePct(s.conversionRate) }))}
                   onPick={(source) => onFilter({ source })}
                 />
               </Section>
-              <Section title={t.governorates} description={t.approxNote}>
+              <Section title={t.governorates} icon={IconPlace} tone="red" description={t.approxNote}>
                 <PickList
                   rows={data.governorates.map((g) => ({
                     key: g.governorate,
                     label: governorateName(g.governorate, locale),
                     value: g.visits,
-                    note: g.approximate > 0 ? `${count(g.approximate)} ${t.approx}` : t.fromOrder,
+                    note: g.approximate <= 0 ? t.fromOrder : g.approximate < g.visits ? `${count(g.approximate)} ${t.approx}` : t.approx,
                   }))}
                   onPick={(governorate) => onFilter({ governorate })}
                 />
               </Section>
-              <Section title={t.countries}>
-                <PickList rows={data.countries.map((c) => ({ key: c.country ?? "", label: c.country ? countryName(c.country, locale) : "—", value: c.visits }))} onPick={(country) => country && onFilter({ country })} />
+              <Section title={t.countries} icon={IconGlobe} tone="green">
+                <PickList rows={data.countries.map((c) => ({ key: c.country ?? "", label: c.country ? countryName(c.country, getIntlLocale()) : t.unknown, value: c.visits }))} onPick={(country) => country && onFilter({ country })} />
               </Section>
-              <Section title={t.devices}>
-                <HBarList rows={data.devices.map((d) => ({ label: d.device, value: d.visits }))} format={(v) => count(v)} />
+              <Section title={t.devices} icon={IconDevices} tone="cyan">
+                <HBarList rows={data.devices.map((d) => ({ label: deviceName(t, d.device), value: d.visits }))} format={(v) => count(v)} />
               </Section>
             </div>
           </div>
@@ -346,7 +354,7 @@ function Visits({
   );
   return (
     <Section
-      title={t.tabVisits}
+      title={t.tabVisits} icon={IconFootprints} tone="cyan"
       flush
       actions={
         <Select aria-label={t.sortBy} value={sort} onChange={(e) => onSort(e.target.value as VisitorsSort)} className="w-36">
@@ -374,10 +382,10 @@ function Visits({
                     {v.visitor}
                   </span>,
                   <span key="p" className="flex flex-col">
-                    <span>{v.country ? countryName(v.country, locale) : "—"}</span>
+                    <span>{v.country ? countryName(v.country, getIntlLocale()) : "—"}</span>
                     <Governorate code={v.governorate} geoSource={v.geoSource} t={t} locale={locale} />
                   </span>,
-                  [v.device, v.browser].filter(Boolean).join(" · ") || "—",
+                  [v.device && deviceName(t, v.device), v.browser].filter(Boolean).join(" · ") || "—",
                   v.source ?? v.referrerDomain ?? t.direct,
                   count(v.pageViews),
                   formatDwell(v.dwellMs, locale),
@@ -430,7 +438,7 @@ function VisitSheet({ t, locale, sessionId, onClose }: { t: Strings; locale: Loc
               <dd>{formatDateTime(v.startedAt)}</dd>
               <dt className="text-ink-soft">{t.place}</dt>
               <dd>
-                {v.country ? countryName(v.country, locale) : "—"}
+                {v.country ? countryName(v.country, getIntlLocale()) : "—"}
                 {v.city ? ` · ${v.city}` : ""} · <Governorate code={v.governorate} geoSource={v.geoSource} t={t} locale={locale} />
               </dd>
               <dt className="text-ink-soft">{t.device}</dt>
@@ -476,7 +484,7 @@ function Campaigns({ t, filters }: { t: Strings; filters: VisitorsFilters }) {
   );
   return (
     <Section
-      title={t.tabCampaigns}
+      title={t.tabCampaigns} icon={IconAnnounce} tone="amber"
       description={t.spendHint}
       flush
       actions={
@@ -499,10 +507,10 @@ function Campaigns({ t, filters }: { t: Strings; filters: VisitorsFilters }) {
                 count(c.visitors),
                 count(c.carts),
                 count(c.orders),
-                formatMinorMoney(c.revenue, c.currency),
+                formatMoney(c.revenue, c.currency),
                 formatRatePct(c.conversionRate),
-                c.spend === null ? "—" : formatMinorMoney(c.spend, c.currency),
-                c.cpa === null ? "—" : formatMinorMoney(c.cpa, c.currency),
+                c.spend === null ? "—" : formatMoney(c.spend, c.currency),
+                c.cpa === null ? "—" : formatMoney(c.cpa, c.currency),
               ])}
             />
           ))}
@@ -517,10 +525,10 @@ function Outcomes({ t, locale }: { t: Strings; locale: Locale }) {
   const { data, loading, error, refresh } = useAsync(() => visitorsOutcomes(apiClient, workspaceId, range), [workspaceId, range]);
   return (
     <Section
-      title={t.tabOutcomes}
+      title={t.tabOutcomes} icon={IconTarget} tone="violet"
       description={data ? fmt(t.outcomesHint, { min: data.minOrders }) : undefined}
       flush
-      actions={<Segmented size="sm" label={t.tabOutcomes} value={range} onChange={setRange} options={OUTCOME_RANGES.map((r) => ({ value: r, label: t[`range_${r}`] }))} />}
+      actions={<DateRangePicker presets={OUTCOME_RANGES} value={range} onPreset={setRange} />}
     >
       <DataState loading={loading && !data} error={error} onRetry={() => void refresh()}>
         {data && (

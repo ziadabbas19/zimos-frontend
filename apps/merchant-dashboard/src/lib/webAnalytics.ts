@@ -1,5 +1,8 @@
+import { textIn, getLocale } from "@/i18n/LocaleContext";
 import type { WebAnalyticsFilterKey, WebAnalyticsFilters, WebAnalyticsUnit } from "@store-builder/api-client";
+import { addDays, parseDay } from "@/lib/reportRange";
 import { rangeNow } from "@/lib/timeWindow";
+import { numberFormat } from "./numbers";
 
 /** The date presets Umami's date filter offers. */
 export type WebRange =
@@ -15,7 +18,9 @@ export type WebRange =
   | "12m"
   | "all";
 
-export const WEB_RANGES: WebRange[] = ["today", "24h", "week", "7d", "month", "30d", "90d", "year", "6m", "12m", "all"];
+/** The ranges as the period control lists them. */
+export const WEB_RANGES = ["today", "24h", "7d", "30d", "90d", "month", "year"] as const satisfies readonly WebRange[];
+export const MORE_WEB_RANGES = ["week", "6m", "12m", "all"] as const satisfies readonly WebRange[];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -62,6 +67,19 @@ export function webRangeWindow(range: WebRange, at = Date.now()): { from?: strin
     case "all":
       return {};
   }
+}
+
+/** The same for two picked days, both included: whole days, the last of them up to now. */
+export function webDaysWindow(fromDay: string, toDay: string, at = Date.now()): { from: string; to: string } | null {
+  const [first, last] = [parseDay(fromDay), parseDay(toDay)];
+  if (!first || !last || first > last) return null;
+  return { from: first.toISOString(), to: new Date(Math.min(addDays(last, 1).getTime(), rangeNow(at))).toISOString() };
+}
+
+/** The bucket for picked days: hours for a day or two, months past a quarter. */
+export function unitOfWindow({ from, to }: { from: string; to: string }): WebAnalyticsUnit {
+  const days = (Date.parse(to) - Date.parse(from)) / DAY_MS;
+  return days <= 2 ? "hour" : days <= 92 ? "day" : "month";
 }
 
 /** Umami's getMinimumUnit: the finest bucket that keeps the chart readable. */
@@ -117,15 +135,17 @@ export function filtersFromSearch(search: URLSearchParams): WebAnalyticsFilters 
   return out;
 }
 
-/** "1m 32s" / "45s" for a duration in seconds. */
+/** "1m 32s" / "45s" for a duration in seconds; «١د ٣٢ث» on an Arabic page. */
 export function formatDuration(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return "—";
   const s = Math.round(seconds);
   const m = Math.floor(s / 60);
   const h = Math.floor(m / 60);
-  if (h > 0) return `${h}h ${m % 60}m`;
-  if (m > 0) return `${m}m ${s % 60}s`;
-  return `${s}s`;
+  const u = textIn({ en: { h: "h", m: "m", s: "s" }, ar: { h: "س", m: "د", s: "ث" } }, getLocale());
+  const n = (value: number) => numberFormat({ useGrouping: false }).format(value);
+  if (h > 0) return `${n(h)}${u.h} ${n(m % 60)}${u.m}`;
+  if (m > 0) return `${n(m)}${u.m} ${n(s % 60)}${u.s}`;
+  return `${n(s)}${u.s}`;
 }
 
 /** The ISO country code as a flag emoji, for the location panels. */

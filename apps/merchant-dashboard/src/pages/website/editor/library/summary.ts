@@ -1,7 +1,9 @@
+import { inLanguage } from "@/i18n/LocaleContext";
 import type { PageElement } from "@store-builder/api-client";
 import { optionLabel, type EditorLocale } from "../editorLocale";
 import { XS_CONTENT_AR, XS_ELEMENT_SPECS, isXsType } from "../xsBlocks";
 import { leftUi } from "./strings";
+import { dateFormat } from "@/lib/dates";
 
 /**
  * The one-line gist of an element in a section's outline, pulled from
@@ -43,7 +45,7 @@ export function elementSummary(element: PageElement, locale: EditorLocale): stri
     const items = list && Array.isArray(props[list.key]) ? (props[list.key] as Array<Record<string, unknown>>) : [];
     const titleKey = list && list.kind === "itemList" ? list.titleKey : "title";
     const firstTitle = items.map((item) => (typeof item?.[titleKey] === "string" ? (item[titleKey] as string) : "")).find((text) => text.trim()) ?? "";
-    const listName = list ? (locale === "ar" ? (XS_CONTENT_AR[`${type}.${list.key}`] ?? XS_CONTENT_AR[list.key] ?? list.label) : list.label) : "";
+    const listName = list ? (locale === "ar" ? (XS_CONTENT_AR[`${type}.${list.key}`] ?? XS_CONTENT_AR[list.key] ?? list.label) : inLanguage(list.label)) : "";
     // The words alone when there are any: a count beside them only made the line too long to read.
     return join([str("heading") || firstTitle || str("title") || (items.length > 0 && listName && t.listOf(listName, items.length))]);
   }
@@ -84,7 +86,7 @@ export function elementSummary(element: PageElement, locale: EditorLocale): stri
     case "countdown": {
       const hours = numberOf(props.endsInHours);
       const until = str("endsAt")
-        ? new Date(str("endsAt")).toLocaleString(locale === "ar" ? "ar-EG" : "en-US")
+        ? dateFormat({ dateStyle: "medium", timeStyle: "short" }, locale === "ar" ? "ar-EG" : "en-US").format(new Date(str("endsAt")))
         : hours !== null && hours > 0 && t.hours(hours);
       return join([str("label"), until]);
     }

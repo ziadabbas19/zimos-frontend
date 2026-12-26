@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { IconDelete, IconNote, IconPin } from "@/components/icons";
+import { IconDelete, IconNote, IconPin, IconRuler, IconTable } from "@/components/icons";
 import { Alert } from "@store-builder/ui";
 import {
   SIZE_CHART_LIMITS,
@@ -24,6 +24,7 @@ import { fmt, useT } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { Section } from "@/components/Section";
+import { HelpMark } from "@/components/HelpMark";
 import { AccordionSection } from "@/components/Accordion";
 import { Field, TextField } from "@/components/Field";
 import { Segmented } from "@/components/Segmented";
@@ -120,7 +121,7 @@ export function SizeChartEditorPage() {
 
   if (!chartId) {
     return (
-      <div className="max-w-4xl">
+      <div className="max-w-6xl">
         <UnsavedGuardProvider>
           <SizeChartForm chart={null} />
         </UnsavedGuardProvider>
@@ -130,7 +131,7 @@ export function SizeChartEditorPage() {
 
   if (!chart.data) {
     return (
-      <div className="max-w-4xl">
+      <div className="max-w-6xl">
         <PageHeader title={t.editTitle} back={back} />
         <DataState loading={chart.loading} error={chart.error} onRetry={() => void chart.refresh()}>
           {null}
@@ -140,7 +141,7 @@ export function SizeChartEditorPage() {
   }
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-6xl">
       <UnsavedGuardProvider>
         <SizeChartForm key={chart.data.id} chart={chart.data} onSaved={(saved) => chart.setData(saved)} />
       </UnsavedGuardProvider>
@@ -277,136 +278,144 @@ function SizeChartForm({ chart, onSaved }: { chart: SizeChart | null; onSaved?: 
         actions={chart ? <ItemMenu items={headerMenu} label={t.more} /> : undefined}
       />
 
-      <form id={formId} onSubmit={submit} noValidate className="space-y-4">
-        <Section title={t.basicsTitle}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div data-field="name">
-              <TextField
-                label={t.name}
-                hint={t.nameHint}
-                required
-                autoComplete="off"
-                maxLength={SIZE_CHART_LIMITS.name}
-                value={draft.name}
-                onChange={(e) => set("name", e.target.value)}
-                error={errors.name}
-                className="[&_input]:h-11"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <p className="text-sm font-medium text-ink">{t.unit}</p>
-              <Segmented
-                label={t.unit}
-                value={draft.unit}
-                onChange={(unit) => set("unit", unit)}
-                options={[
-                  { value: "cm", label: `${t.unitLong_cm} (cm)` },
-                  { value: "inch", label: `${t.unitLong_inch} (inch)` },
-                ]}
-                className="max-sm:w-full"
-              />
-              <p className="text-xs text-ink-soft">{t.unitHint}</p>
-            </div>
-          </div>
-        </Section>
-
-        <Section title={t.tableTitle} description={t.tableHint}>
-          <div data-field="columns">
-            <SizeChartGrid
-              columns={draft.columns}
-              rows={draft.rows}
-              headingError={errors.columns}
-              disabled={saving}
-              onChange={({ columns, rows }) => {
-                setDraft((d) => ({ ...d, columns, rows }));
-                if (errors.columns && columns.every((c) => c.ar.trim() || c.en.trim())) setErrors((prev) => ({ ...prev, columns: undefined }));
-              }}
-            />
-          </div>
-        </Section>
-
-        <AccordionSection
-          title={t.attachTitle}
-          icon={IconPin}
-          summary={attachSummary}
-          // A new chart shows nowhere until it is attached: the fold starts open.
-          defaultOpen={!chart}
-          keepMounted
-        >
-          <div className="space-y-4">
-            <p className="text-sm text-ink-soft">{t.attachHint}</p>
-            <div className="grid gap-6 md:grid-cols-2">
-              <AttachList
-                title={t.collections}
-                items={collectionItems}
-                selected={draft.collectionIds}
-                onChange={(ids) => set("collectionIds", ids)}
-                max={SIZE_CHART_LIMITS.collections}
-                loading={collections.loading}
-                error={collections.error}
-                searchLabel={t.searchCollections}
-                emptyText={t.noCollections}
-                disabled={saving}
-              />
-              <AttachList
-                title={t.products}
-                items={productItems}
-                selected={draft.productIds}
-                onChange={(ids) => set("productIds", ids)}
-                max={SIZE_CHART_LIMITS.products}
-                loading={catalog.loading}
-                error={catalog.error}
-                searchLabel={t.searchProducts}
-                emptyText={t.noProducts}
-                note={catalog.data && !catalog.data.complete ? fmt(t.listPartial, { count: catalog.data.products.length }) : null}
-                disabled={saving}
-              />
-            </div>
-          </div>
-        </AccordionSection>
-
-        <AccordionSection title={t.noteTitle} icon={IconNote} summary={noteSummary} open={noteOpen} onOpenChange={setNoteOpen} keepMounted>
-          <div className="space-y-4">
-            <p className="text-sm text-ink-soft">{t.noteHint}</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.noteAr}>
-                {(props) => (
-                  <Textarea
-                    {...props}
-                    rows={2}
-                    dir="rtl"
-                    lang="ar"
-                    maxLength={SIZE_CHART_LIMITS.note}
-                    value={draft.noteAr}
-                    onChange={(e) => set("noteAr", e.target.value)}
+      <form id={formId} onSubmit={submit} noValidate className="@container space-y-4">
+        {/* The table takes the wide side; where it shows and its note stand beside it where there is room. */}
+        <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] @4xl:items-start">
+          <div className="min-w-0 space-y-4">
+            <Section title={t.basicsTitle} icon={IconRuler} tone="violet">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div data-field="name">
+                  <TextField
+                    label={t.name}
+                    hint={t.nameHint}
+                    required
+                    autoComplete="off"
+                    maxLength={SIZE_CHART_LIMITS.name}
+                    value={draft.name}
+                    onChange={(e) => set("name", e.target.value)}
+                    error={errors.name}
+                    className="[&_input]:h-11"
                   />
-                )}
-              </Field>
-              <Field label={t.noteEn}>
-                {(props) => (
-                  <Textarea
-                    {...props}
-                    rows={2}
-                    dir="ltr"
-                    lang="en"
-                    maxLength={SIZE_CHART_LIMITS.note}
-                    value={draft.noteEn}
-                    onChange={(e) => set("noteEn", e.target.value)}
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-sm font-medium text-ink">{t.unit}</p>
+                    <HelpMark>{t.unitHint}</HelpMark>
+                  </div>
+                  <Segmented
+                    label={t.unit}
+                    value={draft.unit}
+                    onChange={(unit) => set("unit", unit)}
+                    options={[
+                      { value: "cm", label: `${t.unitLong_cm} (cm)` },
+                      { value: "inch", label: `${t.unitLong_inch} (inch)` },
+                    ]}
+                    className="max-sm:w-full"
                   />
-                )}
-              </Field>
-            </div>
-            <div data-field="imageUrl" className="space-y-1.5">
-              <label htmlFor={imageId} className="block text-sm font-medium text-ink">
-                {t.image}
-              </label>
-              <ImageUrlInput id={imageId} value={draft.imageUrl} disabled={saving} onChange={(url) => set("imageUrl", url)} />
-              <p role={errors.imageUrl ? "alert" : undefined} className={errors.imageUrl ? "text-xs font-medium text-danger" : "text-xs text-ink-soft"}>
-                {errors.imageUrl ?? t.imageHint}
-              </p>
-            </div>
+                </div>
+              </div>
+            </Section>
+
+            <Section title={t.tableTitle} icon={IconTable} tone="blue" description={t.tableHint}>
+              <div data-field="columns">
+                <SizeChartGrid
+                  columns={draft.columns}
+                  rows={draft.rows}
+                  headingError={errors.columns}
+                  disabled={saving}
+                  onChange={({ columns, rows }) => {
+                    setDraft((d) => ({ ...d, columns, rows }));
+                    if (errors.columns && columns.every((c) => c.ar.trim() || c.en.trim())) setErrors((prev) => ({ ...prev, columns: undefined }));
+                  }}
+                />
+              </div>
+            </Section>
           </div>
-        </AccordionSection>
+          <div className="@container/side min-w-0 space-y-4">
+            <AccordionSection
+              title={t.attachTitle}
+              icon={IconPin}
+              summary={attachSummary}
+              // A new chart shows nowhere until it is attached: the fold starts open.
+              defaultOpen={!chart}
+              keepMounted
+            >
+              <div className="space-y-4">
+                <p className="text-sm text-ink-soft">{t.attachHint}</p>
+                <div className="grid gap-6 @3xl/side:grid-cols-2">
+                  <AttachList
+                    title={t.collections}
+                    items={collectionItems}
+                    selected={draft.collectionIds}
+                    onChange={(ids) => set("collectionIds", ids)}
+                    max={SIZE_CHART_LIMITS.collections}
+                    loading={collections.loading}
+                    error={collections.error}
+                    searchLabel={t.searchCollections}
+                    emptyText={t.noCollections}
+                    disabled={saving}
+                  />
+                  <AttachList
+                    title={t.products}
+                    items={productItems}
+                    selected={draft.productIds}
+                    onChange={(ids) => set("productIds", ids)}
+                    max={SIZE_CHART_LIMITS.products}
+                    loading={catalog.loading}
+                    error={catalog.error}
+                    searchLabel={t.searchProducts}
+                    emptyText={t.noProducts}
+                    note={catalog.data && !catalog.data.complete ? fmt(t.listPartial, { count: catalog.data.products.length }) : null}
+                    disabled={saving}
+                  />
+                </div>
+              </div>
+            </AccordionSection>
+
+            <AccordionSection title={t.noteTitle} icon={IconNote} summary={noteSummary} open={noteOpen} onOpenChange={setNoteOpen} keepMounted>
+              <div className="space-y-4">
+                <p className="text-sm text-ink-soft">{t.noteHint}</p>
+                <div className="grid gap-4 @lg/side:grid-cols-2">
+                  <Field label={t.noteAr}>
+                    {(props) => (
+                      <Textarea
+                        {...props}
+                        rows={2}
+                        dir="rtl"
+                        lang="ar"
+                        maxLength={SIZE_CHART_LIMITS.note}
+                        value={draft.noteAr}
+                        onChange={(e) => set("noteAr", e.target.value)}
+                      />
+                    )}
+                  </Field>
+                  <Field label={t.noteEn}>
+                    {(props) => (
+                      <Textarea
+                        {...props}
+                        rows={2}
+                        dir="ltr"
+                        lang="en"
+                        maxLength={SIZE_CHART_LIMITS.note}
+                        value={draft.noteEn}
+                        onChange={(e) => set("noteEn", e.target.value)}
+                      />
+                    )}
+                  </Field>
+                </div>
+                <div data-field="imageUrl" className="space-y-1.5">
+                  <label htmlFor={imageId} className="block text-sm font-medium text-ink">
+                    {t.image}
+                  </label>
+                  <ImageUrlInput id={imageId} value={draft.imageUrl} disabled={saving} onChange={(url) => set("imageUrl", url)} />
+                  <p role={errors.imageUrl ? "alert" : undefined} className={errors.imageUrl ? "text-xs font-medium text-danger" : "text-xs text-ink-soft"}>
+                    {errors.imageUrl ?? t.imageHint}
+                  </p>
+                </div>
+              </div>
+            </AccordionSection>
+          </div>
+        </div>
 
         {failure && <Alert variant="danger">{failure}</Alert>}
 

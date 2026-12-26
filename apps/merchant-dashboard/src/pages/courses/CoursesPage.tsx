@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, GraduationCap, Plus, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { IconArrowDown, IconArrowLeft, IconArrowUp, IconDelete, IconGraduationCap, IconPlus } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   ApiError,
@@ -77,12 +78,19 @@ const STRINGS = {
     duration: "Minutes",
     dripDays: "Release after (days)",
     dripHint: "0 = available as soon as they enroll.",
-    freePreview: "Free preview — anyone can open it",
+    freePreview: "Free preview, anyone can open it",
     moveUp: "Move up",
     moveDown: "Move down",
     remove: "Remove",
     saveOutline: "Save lessons",
     outlineSaved: "Lessons saved.",
+    titleMissing: "Give it a title.",
+    titlesMissing: "Some chapters or lessons have no title. They are marked below.",
+    unsavedLessons: "Your lessons have changes that are not saved yet.",
+    noFiles: "Your file library is empty. Upload the file in Digital products, then choose it here.",
+    openLibrary: "Open the file library",
+    publishedToast: "Course published. Its students can open it now.",
+    draftToast: "Back to draft: only you see it now.",
     noModules: "No chapters yet. Add the first one.",
     settingsSaved: "Course saved.",
     courseDescription: "Description",
@@ -148,12 +156,19 @@ const STRINGS = {
     duration: "الدقائق",
     dripDays: "يُفتح بعد (أيام)",
     dripHint: "0 = متاح فور التسجيل.",
-    freePreview: "معاينة مجانية — يفتحه أي زائر",
+    freePreview: "معاينة مجانية، يفتحه أي زائر",
     moveUp: "تحريك لأعلى",
     moveDown: "تحريك لأسفل",
     remove: "حذف",
     saveOutline: "حفظ الدروس",
     outlineSaved: "تم حفظ الدروس.",
+    titleMissing: "اكتب عنوانًا.",
+    titlesMissing: "بعض الفصول أو الدروس بلا عنوان. تجدها محددة بالأسفل.",
+    unsavedLessons: "في دروسك تغييرات لم تُحفظ بعد.",
+    noFiles: "مكتبة الملفات فارغة. ارفع الملف من «المنتجات الرقمية» ثم اختره هنا.",
+    openLibrary: "فتح مكتبة الملفات",
+    publishedToast: "نُشر الكورس. يستطيع طلابه فتحه الآن.",
+    draftToast: "عاد الكورس مسودة: أنت فقط من يراه الآن.",
     noModules: "لا توجد فصول بعد. أضف أول فصل.",
     settingsSaved: "تم حفظ الكورس.",
     courseDescription: "الوصف",
@@ -234,20 +249,28 @@ export function CoursesPage() {
       <PageHeader
         title={t.title}
         description={t.description}
-        actions={
-          <Button onClick={() => setCreating(true)}>
-            <Plus className="size-4" aria-hidden />
-            {t.add}
-          </Button>
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={
+          list.data && courses.length === 0 ? undefined : (
+            <Button onClick={() => setCreating(true)}>
+              <IconPlus className="size-4" aria-hidden />
+              {t.add}
+            </Button>
+          )
         }
       />
       <DataState skeleton={<ListSkeleton />} loading={list.loading} error={list.error} onRetry={() => void list.refresh()}>
         {courses.length === 0 ? (
           <EmptyState
-            icon={<GraduationCap className="size-6" aria-hidden />}
+            icon={<IconGraduationCap className="size-6" aria-hidden />}
             title={t.emptyTitle}
             description={t.emptyDescription}
-            action={<Button onClick={() => setCreating(true)}>{t.add}</Button>}
+            action={
+              <Button onClick={() => setCreating(true)}>
+                <IconPlus className="size-4" aria-hidden />
+                {t.add}
+              </Button>
+            }
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -296,13 +319,15 @@ function CourseEditor({ courseId, onBack }: { courseId: string; onBack: () => vo
   const workspaceId = useWorkspaceId();
   const detail = useAsync(() => coursesGet(apiClient, workspaceId, courseId), [workspaceId, courseId]);
   const [tab, setTab] = useState<"lessons" | "settings" | "students">("lessons");
+  const [unsaved, setUnsaved] = useState(false);
   const course = detail.data;
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-6xl">
       <div className="mb-2">
-        <button type="button" onClick={onBack} className="cursor-pointer text-sm text-ink-soft hover:text-primary">
-          ← {t.back}
+        <button type="button" onClick={onBack} className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-ink-soft transition-colors hover:text-primary pointer-coarse:min-h-11">
+          <IconArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />
+          {t.back}
         </button>
       </div>
       <PageHeader
@@ -323,7 +348,18 @@ function CourseEditor({ courseId, onBack }: { courseId: string; onBack: () => vo
                 { value: "students", label: t.tabStudents },
               ]}
             />
-            {tab === "lessons" && <OutlineTab course={course} onSaved={(saved) => detail.setData(saved)} />}
+            {/* Stays mounted behind the other tabs: publishing is on Settings, and unsaved lessons must survive the way there. */}
+            <div hidden={tab !== "lessons"}>
+              <OutlineTab course={course} onSaved={(saved) => detail.setData(saved)} onDirty={setUnsaved} />
+            </div>
+            {tab !== "lessons" && unsaved && (
+              <Alert className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <span>{t.unsavedLessons}</span>
+                <Button size="sm" variant="outline" onClick={() => setTab("lessons")}>
+                  {t.tabLessons}
+                </Button>
+              </Alert>
+            )}
             {tab === "settings" && <SettingsTab course={course} onSaved={(saved) => detail.setData(saved)} onDeleted={onBack} />}
             {tab === "students" && <StudentsTab courseId={course.id} />}
           </>
@@ -366,14 +402,19 @@ function move<T>(items: T[], index: number, delta: number): T[] {
   return next;
 }
 
-function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Course) => void }) {
+function OutlineTab({ course, onSaved, onDirty }: { course: Course; onSaved: (course: Course) => void; onDirty: (dirty: boolean) => void }) {
   const t = useT(STRINGS);
   const common = useCommon();
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const [modules, setModules] = useState<DraftModule[]>(() => toDraft(course));
-  const [files, setFiles] = useState<DigitalFile[]>([]);
+  // What is on the server, to know whether anything here still waits for Save.
+  const [savedModules, setSavedModules] = useState(modules);
+  const dirty = modules !== savedModules;
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
+  const [files, setFiles] = useState<DigitalFile[] | null>(null);
+  const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -393,7 +434,11 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
   const patchLesson = (mi: number, li: number, patch: Partial<DraftLesson>) =>
     setModules((prev) => prev.map((m, i) => (i === mi ? { ...m, lessons: m.lessons.map((l, j) => (j === li ? { ...l, ...patch } : l)) } : m)));
 
+  const untitled = (title: string) => (tried && !title.trim() ? t.titleMissing : undefined);
+
   async function save() {
+    setTried(true);
+    if (incomplete) return;
     setBusy(true);
     setError(null);
     const payload: ModuleInput[] = modules.map((m) => ({
@@ -409,7 +454,10 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
     }));
     try {
       const saved = await coursesSaveOutline(apiClient, workspaceId, course.id, payload);
-      setModules(toDraft(saved));
+      const fresh = toDraft(saved);
+      setModules(fresh);
+      setSavedModules(fresh);
+      setTried(false);
       onSaved(saved);
       toast.success(t.outlineSaved);
     } catch (err) {
@@ -425,19 +473,20 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
   return (
     <div className="space-y-4">
       {error && <Alert variant="danger">{error}</Alert>}
+      {tried && incomplete && <Alert variant="danger">{t.titlesMissing}</Alert>}
       {modules.length === 0 && <p className="text-sm text-ink-soft">{t.noModules}</p>}
       {modules.map((module, mi) => (
         <Card key={module.key} className="gap-0 p-4">
           <div className="flex items-end gap-2">
-            <TextField className="min-w-0 flex-1" label={t.moduleTitle} required value={module.title} onChange={(e) => patchModule(mi, { title: e.target.value })} maxLength={200} />
+            <TextField className="min-w-0 flex-1" label={t.moduleTitle} required error={untitled(module.title)} value={module.title} onChange={(e) => patchModule(mi, { title: e.target.value })} maxLength={200} />
             <Button type="button" variant="outline" className={iconButton} aria-label={t.moveUp} disabled={mi === 0} onClick={() => setModules((prev) => move(prev, mi, -1))}>
-              <ArrowUp className="size-4" aria-hidden />
+              <IconArrowUp className="size-4" aria-hidden />
             </Button>
             <Button type="button" variant="outline" className={iconButton} aria-label={t.moveDown} disabled={mi === modules.length - 1} onClick={() => setModules((prev) => move(prev, mi, 1))}>
-              <ArrowDown className="size-4" aria-hidden />
+              <IconArrowDown className="size-4" aria-hidden />
             </Button>
             <Button type="button" variant="outline" className={iconButton} aria-label={t.remove} onClick={() => setModules((prev) => prev.filter((_, i) => i !== mi))}>
-              <Trash2 className="size-4" aria-hidden />
+              <IconDelete className="size-4" aria-hidden />
             </Button>
           </div>
 
@@ -445,7 +494,7 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
             {module.lessons.map((lesson, li) => (
               <li key={lesson.key} className="rounded-[0.5rem] border border-line bg-paper p-3">
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_9rem]">
-                  <TextField label={t.lessonTitle} required value={lesson.title} onChange={(e) => patchLesson(mi, li, { title: e.target.value })} maxLength={200} />
+                  <TextField label={t.lessonTitle} required error={untitled(lesson.title)} value={lesson.title} onChange={(e) => patchLesson(mi, li, { title: e.target.value })} maxLength={200} />
                   <Field label={t.kind}>
                     {(props) => (
                       <Select {...props} value={lesson.kind} onChange={(e) => patchLesson(mi, li, { kind: e.target.value as LessonKind })}>
@@ -460,12 +509,20 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
                   {lesson.kind === "video" && (
                     <TextField label={t.videoUrl} hint={t.videoHint} type="url" dir="ltr" value={lesson.videoUrl ?? ""} onChange={(e) => patchLesson(mi, li, { videoUrl: e.target.value })} maxLength={1000} />
                   )}
-                  {lesson.kind === "file" && (
+                  {lesson.kind === "file" && files?.length === 0 && (
+                    <p className="text-sm text-ink-soft">
+                      {t.noFiles}{" "}
+                      <Link to="/digital?tab=files" target="_blank" className="font-medium text-primary underline-offset-2 hover:underline">
+                        {t.openLibrary}
+                      </Link>
+                    </p>
+                  )}
+                  {lesson.kind === "file" && files?.length !== 0 && (
                     <Field label={t.file}>
                       {(props) => (
                         <Select {...props} value={lesson.fileId ?? ""} onChange={(e) => patchLesson(mi, li, { fileId: e.target.value || null })}>
                           <option value="">{t.chooseFile}</option>
-                          {files.map((file) => (
+                          {(files ?? []).map((file) => (
                             <option key={file.id} value={file.id}>
                               {file.name}
                             </option>
@@ -503,13 +560,13 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
                     </label>
                     <div className="flex gap-2">
                       <Button type="button" variant="outline" size="sm" aria-label={t.moveUp} disabled={li === 0} onClick={() => patchModule(mi, { lessons: move(module.lessons, li, -1) })}>
-                        <ArrowUp className="size-4" aria-hidden />
+                        <IconArrowUp className="size-4" aria-hidden />
                       </Button>
                       <Button type="button" variant="outline" size="sm" aria-label={t.moveDown} disabled={li === module.lessons.length - 1} onClick={() => patchModule(mi, { lessons: move(module.lessons, li, 1) })}>
-                        <ArrowDown className="size-4" aria-hidden />
+                        <IconArrowDown className="size-4" aria-hidden />
                       </Button>
                       <Button type="button" variant="outline" size="sm" aria-label={t.remove} onClick={() => patchModule(mi, { lessons: module.lessons.filter((_, j) => j !== li) })}>
-                        <Trash2 className="size-4" aria-hidden />
+                        <IconDelete className="size-4" aria-hidden />
                       </Button>
                     </div>
                   </div>
@@ -524,7 +581,7 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
               size="sm"
               onClick={() => patchModule(mi, { lessons: [...module.lessons, { key: newKey(), title: "", kind: "video", videoUrl: "", body: "", fileId: null, isFreePreview: false, dripDays: 0 }] })}
             >
-              <Plus className="size-4" aria-hidden />
+              <IconPlus className="size-4" aria-hidden />
               {t.addLesson}
             </Button>
           </div>
@@ -533,10 +590,10 @@ function OutlineTab({ course, onSaved }: { course: Course; onSaved: (course: Cou
 
       <div className="flex flex-wrap justify-between gap-3">
         <Button type="button" variant="outline" onClick={() => setModules((prev) => [...prev, { key: newKey(), title: "", lessons: [] }])}>
-          <Plus className="size-4" aria-hidden />
+          <IconPlus className="size-4" aria-hidden />
           {t.addModule}
         </Button>
-        <Button onClick={() => void save()} disabled={busy || incomplete}>
+        <Button onClick={() => void save()} disabled={busy}>
           {busy ? common.saving : t.saveOutline}
         </Button>
       </div>
@@ -630,11 +687,11 @@ function SettingsTab({ course, onSaved, onDeleted }: { course: Course; onSaved: 
         <div className="flex flex-wrap gap-2">
           <CopyButton value={link} label={t.copy} />
           {course.status === "published" ? (
-            <Button variant="outline" disabled={busy} onClick={() => void update({ status: "draft" }, t.settingsSaved)}>
+            <Button variant="outline" disabled={busy} onClick={() => void update({ status: "draft" }, t.draftToast)}>
               {t.unpublish}
             </Button>
           ) : (
-            <Button disabled={busy} onClick={() => void update({ status: "published" }, t.settingsSaved)}>
+            <Button disabled={busy} onClick={() => void update({ status: "published" }, t.publishedToast)}>
               {t.publish}
             </Button>
           )}
@@ -643,7 +700,7 @@ function SettingsTab({ course, onSaved, onDeleted }: { course: Course; onSaved: 
 
       <div>
         <Button variant="outline" onClick={() => setDeleting(true)}>
-          <Trash2 className="size-4" aria-hidden />
+          <IconDelete className="size-4" aria-hidden />
           {t.delete}
         </Button>
       </div>

@@ -7,10 +7,13 @@ import {
   type CarrierCancelFailedDetails,
   type PlanFeatureRequiredDetails,
 } from "@store-builder/api-client";
-import { fmt } from "@/i18n/LocaleContext";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { readsDictionary, fmt, textIn } from "@/i18n/LocaleContext";
+import { useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
 import { providerName } from "@/lib/providers";
+import { serverErrorAr } from "@/lib/serverErrorsAr";
+import { serverErrorInLanguage } from "@/lib/serverErrorsEn";
 import { formatDate } from "@/lib/format";
+import { APPS_ENABLED } from "@/lib/features";
 
 /**
  * Translated copy for the backend's stable error codes.
@@ -33,7 +36,7 @@ const STRINGS = {
     FORBIDDEN: "You don't have permission to do that. Ask the store owner to update your role.",
     APP_NOT_INSTALLED: "This needs an app your store has uninstalled. Install it again from the Apps page.",
     SUBSCRIPTION_REQUIRED:
-      "Your subscription has expired, so new products and funnels can't be created until it's renewed. Existing products, funnels and orders keep working — see My Plan.",
+      "Your subscription has expired, so new products and funnels can't be created until it's renewed. Existing products, funnels and orders keep working. See My Plan.",
     STORE_SUSPENDED:
       "This store has been suspended by Zimos, so new products and funnels can't be created. Contact Zimos support.",
     ORDER_LOCKED:
@@ -45,9 +48,12 @@ const STRINGS = {
     RATE_LIMITED: "Too many requests. Wait a moment and try again.",
     IDEMPOTENCY_KEY_CONFLICT: "This request was already sent. Reload to see the result.",
     INSUFFICIENT_STOCK: "There isn't enough stock for this.",
+    OPTION_TAKEN: "Two of them would have the same name. Give each its own.",
+    SLUG_TAKEN: "Another product already has this address. Choose a different one.",
     DUPLICATE_RESOURCE: "That already exists.",
     INVALID_REFERENCE: "Something this depends on no longer exists. Reload and try again.",
     INTERNAL_SERVER_ERROR: "The server hit an unexpected error. Please try again.",
+    serverAway: "The server is not answering right now. Try again in a moment.",
     ORDER_CANCELLED: "This order is cancelled, so it can't be changed.",
     ORDER_ALREADY_CANCELLED: "This order is already cancelled.",
     ORDER_ALREADY_SHIPPED: "This order has already shipped and can no longer be changed. Open a return instead.",
@@ -82,7 +88,7 @@ const STRINGS = {
     CARRIER_PERMISSION_DENIED:
       "The courier accepted the login, but it hasn't enabled API access for this account. Your details are correct: ask the courier to enable API access for your account, then try again.",
     CARRIER_SANDBOX_NOT_ALLOWED:
-      "This courier connection uses the courier's sandbox, which only creates test shipments, so nothing was booked. A production account is required: connect one under Shipping.",
+      APPS_ENABLED ? "This courier connection uses the courier's sandbox, which only creates test shipments, so nothing was booked. A production account is required: connect one in Apps." : "This courier connection uses the courier's sandbox, which only creates test shipments, so nothing was booked. A production account is required: connect one under Shipping.",
     CARRIER_ADDRESS_UNMATCHED: "The order's address couldn't be matched to the courier's list. Choose the delivery area.",
     CARRIER_ADDRESS_NAMES_REQUIRED:
       "The courier doesn't share its address list with this account. Type the governorate, city and area as the courier spells them.",
@@ -116,6 +122,7 @@ const STRINGS = {
     REFUND_PAYMENT_INVALID: "That payment can't be refunded through the gateway.",
     ORDER_TEST_PAYMENT: "This order was paid in test mode, so it can't be shipped.",
     PLAN_LIMIT_REACHED: "Your plan's limit has been reached. Upgrade your plan to add more.",
+    FEATURE_UNAVAILABLE: "This feature isn't available yet.",
     PLAN_FEATURE_REQUIRED: "Your plan doesn't include this feature. Upgrade your plan from My Plan to use it.",
     EMAIL_QUOTA_EXCEEDED: "This campaign needs more emails than your plan has left this month.",
     NO_RECIPIENTS: "Nobody in this audience can receive marketing emails.",
@@ -148,16 +155,16 @@ const STRINGS = {
     PLAN_SWITCH_WAITING: "A plan change is waiting. Cancel it, or choose the billing cycle with the plan, before changing the billing cycle.",
     featureRequired: "Your plan doesn't include {feature}. Upgrade your plan from My Plan to use it.",
     cancelFailedPermission:
-      "The courier refused to cancel the delivery: the connected API key doesn't have Full Access. The order was not cancelled. Reconnect the courier with a Full Access key under Shipping, or cancel the delivery in the courier's dashboard first.",
+      APPS_ENABLED ? "The courier refused to cancel the delivery: the connected API key doesn't have Full Access. The order was not cancelled. Reconnect the courier with a Full Access key in Apps, or cancel the delivery in the courier's dashboard first." : "The courier refused to cancel the delivery: the connected API key doesn't have Full Access. The order was not cancelled. Reconnect the courier with a Full Access key under Shipping, or cancel the delivery in the courier's dashboard first.",
     cancelFailedAuth:
-      "The courier rejected the saved API key, so the delivery wasn't cancelled and the order is unchanged. Reconnect the courier under Shipping.",
+      APPS_ENABLED ? "The courier rejected the saved API key, so the delivery wasn't cancelled and the order is unchanged. Reconnect the courier in Apps." : "The courier rejected the saved API key, so the delivery wasn't cancelled and the order is unchanged. Reconnect the courier under Shipping.",
     courierReply: "Courier's reply: {message}",
     carrierPermissionNamed:
       "{name} accepted the login, but it hasn't enabled API access for this account. Your details are correct: ask {name} to enable API access for your account, then try again.",
     carrierPermissionBosta:
       "Bosta refused this action for the connected API key. Check the key's access level in Bosta's dashboard, or reconnect with a Full Access key.",
     carrierSandboxNamed:
-      "This {name} connection uses the {name} sandbox, which only creates test shipments, so nothing was booked. A production {name} account is required: connect one under Shipping.",
+      APPS_ENABLED ? "This {name} connection uses the {name} sandbox, which only creates test shipments, so nothing was booked. A production {name} account is required: connect one in Apps." : "This {name} connection uses the {name} sandbox, which only creates test shipments, so nothing was booked. A production {name} account is required: connect one under Shipping.",
     cancelFailedApiAccess:
       "{name} refused to cancel the delivery: it hasn't enabled API access for this account. The order was not cancelled. Ask {name} to enable API access, or cancel the delivery in {name}'s dashboard first.",
   },
@@ -169,7 +176,7 @@ const STRINGS = {
     FORBIDDEN: "ليست لديك صلاحية للقيام بذلك. اطلب من مالك المتجر تحديث دورك.",
     APP_NOT_INSTALLED: "هذا يحتاج تطبيقًا ألغيت تثبيته من متجرك. ثبّته مرة أخرى من صفحة التطبيقات.",
     SUBSCRIPTION_REQUIRED:
-      "انتهى اشتراكك، لذلك لا يمكن إنشاء منتجات أو مسارات بيع جديدة حتى يُجدَّد. المنتجات والمسارات والطلبات الحالية تعمل كالمعتاد — راجع قسم خطتي.",
+      "انتهى اشتراكك، لذلك لا يمكن إنشاء منتجات أو مسارات بيع جديدة حتى يُجدَّد. المنتجات والمسارات والطلبات الحالية تعمل كالمعتاد. راجع قسم خطتي.",
     STORE_SUSPENDED: "أوقفت Zimos هذا المتجر، لذلك لا يمكن إنشاء منتجات أو مسارات بيع جديدة. تواصل مع دعم Zimos.",
     ORDER_LOCKED: "بيانات عميل هذا الطلب مخفية لأن رصيدك لا يكفي لرسومه. اشحن رصيدك من خطتي ثم حاول مرة أخرى.",
     orderLockedSubscription: "بيانات عميل هذا الطلب مخفية لأن اشتراكك انتهى. جدّده من خطتي ثم حاول مرة أخرى.",
@@ -178,27 +185,30 @@ const STRINGS = {
     RATE_LIMITED: "طلبات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.",
     IDEMPOTENCY_KEY_CONFLICT: "تم إرسال هذا الطلب من قبل. أعد التحميل لرؤية النتيجة.",
     INSUFFICIENT_STOCK: "لا يوجد مخزون كافٍ لذلك.",
+    OPTION_TAKEN: "اثنان منها سيحملان الاسم نفسه. اكتب اسمًا مختلفًا لكل واحد.",
+    SLUG_TAKEN: "منتج آخر له نفس العنوان. اختر عنوانًا مختلفًا.",
     DUPLICATE_RESOURCE: "هذا العنصر موجود بالفعل.",
     INVALID_REFERENCE: "عنصر مرتبط بهذا لم يعد موجودًا. أعد التحميل وحاول مرة أخرى.",
     INTERNAL_SERVER_ERROR: "حدث خطأ غير متوقع في الخادم. حاول مرة أخرى.",
-    ORDER_CANCELLED: "هذا الأوردر ملغي، لذلك لا يمكن تعديله.",
-    ORDER_ALREADY_CANCELLED: "هذا الأوردر ملغي بالفعل.",
-    ORDER_ALREADY_SHIPPED: "تم شحن هذا الأوردر ولم يعد من الممكن تعديله. افتح مرتجعًا بدلًا من ذلك.",
-    ORDER_NOT_CONFIRMED: "أكّد أوردر الدفع عند الاستلام قبل حجز شركة الشحن.",
-    ORDER_NOT_PAID: "يجب دفع هذا الأوردر المدفوع مسبقًا قبل حجز شركة الشحن.",
-    SHIPMENT_ALREADY_EXISTS: "يوجد لهذا الأوردر شحنة نشطة بالفعل. ألغِها قبل إضافة شحنة أخرى.",
+    serverAway: "الخادم لا يستجيب الآن. حاول مرة أخرى بعد لحظات.",
+    ORDER_CANCELLED: "هذا الطلب ملغي، لذلك لا يمكن تعديله.",
+    ORDER_ALREADY_CANCELLED: "هذا الطلب ملغي بالفعل.",
+    ORDER_ALREADY_SHIPPED: "تم شحن هذا الطلب ولم يعد من الممكن تعديله. افتح مرتجعًا بدلًا من ذلك.",
+    ORDER_NOT_CONFIRMED: "أكّد طلب الدفع عند الاستلام قبل حجز شركة الشحن.",
+    ORDER_NOT_PAID: "يجب دفع هذا الطلب المدفوع مسبقًا قبل حجز شركة الشحن.",
+    SHIPMENT_ALREADY_EXISTS: "يوجد لهذا الطلب شحنة نشطة بالفعل. ألغِها قبل إضافة شحنة أخرى.",
     CARRIER_NAME_RESERVED: "هذا اسم شركة شحن يمكن ربطها. اختر خيار الشركة نفسها للشحن معها.",
-    SHIPPING_ADDRESS_REQUIRED: "لا يوجد عنوان شحن لهذا الأوردر. أضف عنوانًا أولًا.",
-    ORDER_NOT_COD: "أوردرات الدفع عند الاستلام فقط هي التي تُؤكَّد بالهاتف.",
-    ORDER_ALREADY_CONFIRMED: "هذا الأوردر مؤكد بالفعل.",
-    TASK_ALREADY_LOCKED: "موظف آخر يعمل على هذا الأوردر الآن.",
-    TASK_ALREADY_DONE: "هذا الأوردر له نتيجة نهائية بالفعل. أعد التحميل لرؤيتها.",
-    TASK_NOT_LOCKED_BY_YOU: "انتهت مدة استلامك لهذا الأوردر واستلمه شخص آخر. أعد تحميل القائمة.",
-    TASK_NOT_CLAIMED: "لم يعد أحد يعمل على هذا الأوردر.",
-    TASK_NOT_DONE: "هذا الأوردر ما زال في القائمة. سجّل نتيجة بدلًا من ذلك.",
-    OUTCOME_UNCHANGED: "الأوردر له هذه النتيجة بالفعل.",
-    CORRECTION_NOT_ALLOWED: "لا يمكن تغيير هذه النتيجة: تم إلغاء الأوردر من صفحة الأوردر.",
-    ORDER_REJECTED: "تعذّر تسجيل هذا الأوردر.",
+    SHIPPING_ADDRESS_REQUIRED: "لا يوجد عنوان شحن لهذا الطلب. أضف عنوانًا أولًا.",
+    ORDER_NOT_COD: "طلبات الدفع عند الاستلام فقط هي التي تُؤكَّد بالهاتف.",
+    ORDER_ALREADY_CONFIRMED: "هذا الطلب مؤكد بالفعل.",
+    TASK_ALREADY_LOCKED: "موظف آخر يعمل على هذا الطلب الآن.",
+    TASK_ALREADY_DONE: "هذا الطلب له نتيجة نهائية بالفعل. أعد التحميل لرؤيتها.",
+    TASK_NOT_LOCKED_BY_YOU: "انتهت مدة استلامك لهذا الطلب واستلمه شخص آخر. أعد تحميل القائمة.",
+    TASK_NOT_CLAIMED: "لم يعد أحد يعمل على هذا الطلب.",
+    TASK_NOT_DONE: "هذا الطلب ما زال في القائمة. سجّل نتيجة بدلًا من ذلك.",
+    OUTCOME_UNCHANGED: "الطلب له هذه النتيجة بالفعل.",
+    CORRECTION_NOT_ALLOWED: "لا يمكن تغيير هذه النتيجة: تم إلغاء الطلب من صفحة الطلب.",
+    ORDER_REJECTED: "تعذّر تسجيل هذا الطلب.",
     INVALID_PHONE: "أدخل رقم هاتف صحيحًا.",
     OTP_CHANNEL_UNAVAILABLE:
       "لا يمكن إرسال رموز التحقق حاليًا: لا تتوفر لدى Zimos وسيلة إرسال عاملة عبر واتساب أو الرسائل النصية لهذه القناة. اترك التحقق من الهاتف معطلًا الآن، أو تواصل مع دعم Zimos.",
@@ -207,7 +217,7 @@ const STRINGS = {
     STEP_MISMATCH: "هذه الصفحة لم تعد محدّثة. أعد التحميل للمتابعة.",
     FUNNEL_PAUSED: "مسار البيع هذا متوقف مؤقتًا.",
     PAGE_PATH_RESERVED: "هذا المسار محجوز لصفحة أساسية في المتجر. اختر مسارًا آخر.",
-    PRODUCT_HAS_ORDERS: "هذا المنتج عليه أوردرات، لذلك يمكن أرشفته فقط.",
+    PRODUCT_HAS_ORDERS: "هذا المنتج عليه طلبات، لذلك يمكن أرشفته فقط.",
     PRODUCT_IN_FUNNEL: "هذا المنتج مستخدم في مسار بيع. احذفه من المسار أولًا.",
     PRODUCT_NOT_ARCHIVED: "يمكن استعادة المنتج المؤرشف فقط.",
     CARRIERS_NOT_CONFIGURED: "ربط شركات الشحن غير متاح على هذا الخادم بعد. تواصل مع الدعم.",
@@ -215,12 +225,12 @@ const STRINGS = {
     CARRIER_PERMISSION_DENIED:
       "قبلت شركة الشحن تسجيل الدخول، لكنها لم تفعّل الربط عبر API لهذا الحساب. بياناتك صحيحة: اطلب من شركة الشحن تفعيل الربط عبر API لحسابك، ثم حاول مرة أخرى.",
     CARRIER_SANDBOX_NOT_ALLOWED:
-      "ربط شركة الشحن هذا يستخدم بيئة التجربة (Sandbox) الخاصة بها، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production): اربطه من صفحة الشحن.",
-    CARRIER_ADDRESS_UNMATCHED: "تعذّرت مطابقة عنوان الأوردر مع قائمة شركة الشحن. اختر منطقة التوصيل.",
+      APPS_ENABLED ? "ربط شركة الشحن هذا يستخدم بيئة التجربة (Sandbox) الخاصة بها، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production): اربطه من التطبيقات." : "ربط شركة الشحن هذا يستخدم بيئة التجربة (Sandbox) الخاصة بها، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production): اربطه من صفحة الشحن.",
+    CARRIER_ADDRESS_UNMATCHED: "تعذّرت مطابقة عنوان الطلب مع قائمة شركة الشحن. اختر منطقة التوصيل.",
     CARRIER_ADDRESS_NAMES_REQUIRED:
       "شركة الشحن لا تتيح قائمة عناوينها لهذا الحساب. اكتب المحافظة والمدينة والمنطقة كما تكتبها شركة الشحن.",
     CARRIER_ADDRESS_REJECTED: "لم تتعرّف شركة الشحن على عنوان التوصيل. راجع طريقة الكتابة وحاول مرة أخرى.",
-    CARRIER_CURRENCY_UNSUPPORTED: "شركة الشحن هذه تحصّل بالجنيه المصري فقط، وهذا الأوردر بعملة أخرى.",
+    CARRIER_CURRENCY_UNSUPPORTED: "شركة الشحن هذه تحصّل بالجنيه المصري فقط، وهذا الطلب بعملة أخرى.",
     CARRIER_COD_LIMIT: "مبلغ الدفع عند الاستلام أعلى من الحد المسموح لشركة الشحن هذه.",
     CARRIER_NOT_CONNECTED: "شركة الشحن هذه لم تعد مربوطة بمتجرك.",
     CARRIER_CANCEL_FAILED: "لم تلغِ شركة الشحن الشحنة، لذلك لم يتم تغيير أي شيء.",
@@ -233,7 +243,7 @@ const STRINGS = {
     CARRIER_CONNECT_CONFLICT:
       "تم ربط شركة الشحن هذه من تبويب آخر أو بواسطة زميل في نفس اللحظة، لذلك لم يُحفظ هذا الطلب. أعد التحميل لرؤية الربط، ثم احفظ مرة أخرى إذا احتجت.",
     CARRIER_BOOKING_NOT_SAVED:
-      "أنشأت شركة الشحن الشحنة، لكن تعذّر حفظها هنا. ألغِها من لوحة تحكم شركة الشحن، ثم احجز الأوردر مرة أخرى.",
+      "أنشأت شركة الشحن الشحنة، لكن تعذّر حفظها هنا. ألغِها من لوحة تحكم شركة الشحن، ثم احجز الطلب مرة أخرى.",
     SHIPPING_TIERS_REQUIRED: "أضف شريحة وزن واحدة على الأقل قبل تسعير الشحن بالوزن.",
     DEFAULT_ITEM_WEIGHT_REQUIRED: "حدد الوزن الافتراضي للمنتج أولًا. هو مطلوب طالما الشحن يُسعَّر حسب شريحة الوزن.",
     GATEWAYS_NOT_CONFIGURED: "الدفع الإلكتروني غير متاح على هذا الخادم بعد. تواصل مع الدعم.",
@@ -241,14 +251,15 @@ const STRINGS = {
     GATEWAY_KEYS_MODE_MISMATCH: "أحد المفتاحين للتجربة والآخر للتشغيل. استخدم المفتاحين من نفس النوع.",
     GATEWAY_KEYS_UNRECOGNISED: "هذه لا تبدو مفاتيح هذه البوابة. تأكد أنك نسخت المفاتيح الصحيحة.",
     GATEWAY_NOT_CONNECTED: "بوابة الدفع هذه لم تعد مربوطة بمتجرك.",
-    GATEWAY_HAS_PENDING_PAYMENTS: "توجد أوردرات ما زالت تنتظر الدفع عبر هذه البوابة. انتظر حتى تُدفع أو تنتهي مهلتها، ثم ألغِ الربط.",
+    GATEWAY_HAS_PENDING_PAYMENTS: "توجد طلبات ما زالت تنتظر الدفع عبر هذه البوابة. انتظر حتى تُدفع أو تنتهي مهلتها، ثم ألغِ الربط.",
     GATEWAY_CREDENTIALS_UNREADABLE: "تعذّرت قراءة مفاتيح البوابة المحفوظة. أعد ربط البوابة.",
     PAYMENT_METHOD_UNAVAILABLE: "طريقة الدفع هذه غير متاحة الآن.",
-    REFUND_EXCEEDS_ELIGIBLE_AMOUNT: "هذا أكثر من المبلغ المتبقي القابل للاسترداد في هذا الأوردر.",
+    REFUND_EXCEEDS_ELIGIBLE_AMOUNT: "هذا أكثر من المبلغ المتبقي القابل للاسترداد في هذا الطلب.",
     REFUND_EXCEEDS_PAYMENT: "لا توجد دفعة واحدة متبقٍ فيها هذا المبلغ. استرد كل دفعة على حدة.",
     REFUND_PAYMENT_INVALID: "لا يمكن استرداد هذه الدفعة عبر البوابة.",
-    ORDER_TEST_PAYMENT: "هذا الأوردر دُفع في وضع التجربة، لذلك لا يمكن شحنه.",
+    ORDER_TEST_PAYMENT: "هذا الطلب دُفع في وضع التجربة، لذلك لا يمكن شحنه.",
     PLAN_LIMIT_REACHED: "بلغت الحد المسموح في خطتك. رقِّ خطتك لإضافة المزيد.",
+    FEATURE_UNAVAILABLE: "هذه الميزة غير متاحة حاليًا.",
     PLAN_FEATURE_REQUIRED: "خطتك الحالية لا تشمل هذه الميزة. رقِّ خطتك من قسم خطتي لاستخدامها.",
     EMAIL_QUOTA_EXCEEDED: "هذه الحملة تحتاج رسائل أكثر من المتبقي في خطتك هذا الشهر.",
     NO_RECIPIENTS: "لا أحد في هذا الجمهور يمكنه استلام رسائل تسويقية.",
@@ -280,24 +291,25 @@ const STRINGS = {
     PLAN_SWITCH_WAITING: "هناك تغيير خطة منتظر. ألغِه، أو اختر دورة الدفع مع الخطة، قبل تغيير دورة الدفع.",
     featureRequired: "خطتك الحالية لا تشمل «{feature}». رقِّ خطتك من قسم خطتي لاستخدامها.",
     cancelFailedPermission:
-      "رفضت شركة الشحن إلغاء الشحنة لأن مفتاح API المربوط ليس بصلاحية Full Access. لم يتم إلغاء الأوردر. أعد ربط الشركة بمفتاح Full Access من صفحة الشحن، أو ألغِ الشحنة من لوحة تحكم الشركة أولًا.",
+      APPS_ENABLED ? "رفضت شركة الشحن إلغاء الشحنة لأن مفتاح API المربوط ليس بصلاحية Full Access. لم يتم إلغاء الطلب. أعد ربط الشركة بمفتاح Full Access من التطبيقات، أو ألغِ الشحنة من لوحة تحكم الشركة أولًا." : "رفضت شركة الشحن إلغاء الشحنة لأن مفتاح API المربوط ليس بصلاحية Full Access. لم يتم إلغاء الطلب. أعد ربط الشركة بمفتاح Full Access من صفحة الشحن، أو ألغِ الشحنة من لوحة تحكم الشركة أولًا.",
     cancelFailedAuth:
-      "رفضت شركة الشحن مفتاح API المحفوظ، لذلك لم تُلغَ الشحنة ولم يتغير الأوردر. أعد ربط الشركة من صفحة الشحن.",
+      APPS_ENABLED ? "رفضت شركة الشحن مفتاح API المحفوظ، لذلك لم تُلغَ الشحنة ولم يتغير الطلب. أعد ربط الشركة من التطبيقات." : "رفضت شركة الشحن مفتاح API المحفوظ، لذلك لم تُلغَ الشحنة ولم يتغير الطلب. أعد ربط الشركة من صفحة الشحن.",
     courierReply: "رد شركة الشحن: {message}",
     carrierPermissionNamed:
       "قبلت {name} تسجيل الدخول، لكنها لم تفعّل الربط عبر API لهذا الحساب. بياناتك صحيحة: اطلب من {name} تفعيل الربط عبر API لحسابك، ثم حاول مرة أخرى.",
     carrierPermissionBosta:
       "رفضت بوسطة هذا الإجراء بمفتاح API المربوط. راجع صلاحية المفتاح في لوحة تحكم بوسطة، أو أعد الربط بمفتاح صلاحياته Full Access.",
     carrierSandboxNamed:
-      "ربط {name} هذا يستخدم بيئة التجربة (Sandbox) الخاصة بـ {name}، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production) لدى {name}: اربطه من صفحة الشحن.",
+      APPS_ENABLED ? "ربط {name} هذا يستخدم بيئة التجربة (Sandbox) الخاصة بـ {name}، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production) لدى {name}: اربطه من التطبيقات." : "ربط {name} هذا يستخدم بيئة التجربة (Sandbox) الخاصة بـ {name}، وهي تنشئ شحنات تجريبية فقط، لذلك لم يُحجز شيء. يلزم حساب إنتاج (Production) لدى {name}: اربطه من صفحة الشحن.",
     cancelFailedApiAccess:
-      "رفضت {name} إلغاء الشحنة لأنها لم تفعّل الربط عبر API لهذا الحساب. لم يتم إلغاء الأوردر. اطلب من {name} تفعيل الربط عبر API، أو ألغِ الشحنة من لوحة تحكم {name} أولًا.",
+      "رفضت {name} إلغاء الشحنة لأنها لم تفعّل الربط عبر API لهذا الحساب. لم يتم إلغاء الطلب. اطلب من {name} تفعيل الربط عبر API، أو ألغِ الشحنة من لوحة تحكم {name} أولًا.",
   },
 } satisfies Messages;
 
 const OWN_KEY_LIST = [
   "network",
   "generic",
+  "serverAway",
   "cancelFailedPermission",
   "cancelFailedAuth",
   "courierReply",
@@ -337,60 +349,63 @@ function isNetworkError(err: unknown): boolean {
  * translated by whoever threw it) passes through unchanged.
  */
 export function useErrorMessage() {
-  const t = useT(STRINGS);
-  const { locale } = useLocale();
-  return useCallback(
-    (err: unknown, overrides?: ErrorOverrides): string => {
-      if (isNetworkError(err)) return t.network;
-      const code = apiErrorCode(err);
-      if (code) {
-        const override = overrides?.[code];
-        if (override) return override;
-        if (VERBATIM_CODES.has(code) && err instanceof ApiError && err.message) return err.message;
-        // A draft store (not subscribed yet) is not an expired one.
-        if (code === "SUBSCRIPTION_REQUIRED" && apiErrorDetails<{ draft?: boolean }>(err)?.draft) return t.draftRequired;
-        // Locked orders: renewing opens it, or topping up (the code's own sentence).
-        if (code === "ORDER_LOCKED" && apiErrorDetails<{ reason?: string }>(err)?.reason === "subscription") return t.orderLockedSubscription;
-        if (code === "PLAN_LIMIT_REACHED") {
-          const limit = apiErrorDetails<{ limit?: string; max?: number; used?: number; resetsAt?: string }>(err);
-          const counts = { max: limit?.max ?? "", used: limit?.used ?? "" };
-          if (limit?.limit === "funnels_per_month") return fmt(t.limitFunnels, { ...counts, date: formatDate(limit.resetsAt ?? null) });
-          if (limit?.limit === "stores") return fmt(t.limitStores, counts);
-          if (limit?.limit === "draft_stores") return t.limitDrafts;
-        }
-        // PLAN_FEATURE_ENFORCEMENT: the server names the feature in both languages.
-        if (code === "PLAN_FEATURE_REQUIRED") {
-          const feature = apiErrorDetails<PlanFeatureRequiredDetails>(err)?.label?.[locale];
-          if (feature) return fmt(t.featureRequired, { feature });
-        }
-        if (code === "CARRIER_CANCEL_FAILED") {
-          // Only order cancellation raises it. The courier-side cause decides
-          // what the merchant can do next; the courier's own words come along
-          // for anything we can't name.
-          const details = apiErrorDetails<CarrierCancelFailedDetails>(err);
-          const cause = details?.carrierErrorCode;
-          if (cause === "CARRIER_PERMISSION_DENIED") {
-            const carrierCode = details?.carrierCode;
-            return carrierCode && !KEY_SCOPE_CARRIERS.has(carrierCode)
-              ? fmt(t.cancelFailedApiAccess, { name: providerName(carrierCode) })
-              : t.cancelFailedPermission;
-          }
-          if (cause === "CARRIER_AUTH_FAILED") return t.cancelFailedAuth;
-          const reply = err instanceof ApiError ? err.message : "";
-          return reply ? `${t.CARRIER_CANCEL_FAILED} ${fmt(t.courierReply, { message: reply })}` : t.CARRIER_CANCEL_FAILED;
-        }
-        if (code in t && !OWN_KEYS.has(code)) return t[code as CodeKey];
+  const { language, locale } = useLocale();
+  // Its words are those of the language, not only of the two they are written in.
+  return useCallback((err: unknown, overrides?: ErrorOverrides) => errorMessageIn(locale, err, overrides), [language, locale]);
+}
+
+/** The same sentence for code outside a component (lib/errors.ts). */
+export function errorMessageIn(locale: Locale, err: unknown, overrides?: ErrorOverrides): string {
+  const t: Record<keyof typeof STRINGS.en, string> = textIn(STRINGS, locale);
+  if (isNetworkError(err)) return t.network;
+  const code = apiErrorCode(err);
+  if (code) {
+    const override = overrides?.[code];
+    if (override) return override;
+    if (VERBATIM_CODES.has(code) && err instanceof ApiError && err.message) return err.message;
+    // A draft store (not subscribed yet) is not an expired one.
+    if (code === "SUBSCRIPTION_REQUIRED" && apiErrorDetails<{ draft?: boolean }>(err)?.draft) return t.draftRequired;
+    // Locked orders: renewing opens it, or topping up (the code's own sentence).
+    if (code === "ORDER_LOCKED" && apiErrorDetails<{ reason?: string }>(err)?.reason === "subscription") return t.orderLockedSubscription;
+    if (code === "PLAN_LIMIT_REACHED") {
+      const limit = apiErrorDetails<{ limit?: string; max?: number; used?: number; resetsAt?: string }>(err);
+      const counts = { max: limit?.max ?? "", used: limit?.used ?? "" };
+      if (limit?.limit === "funnels_per_month") return fmt(t.limitFunnels, { ...counts, date: formatDate(limit.resetsAt ?? null) });
+      if (limit?.limit === "stores") return fmt(t.limitStores, counts);
+      if (limit?.limit === "draft_stores") return t.limitDrafts;
+    }
+    // PLAN_FEATURE_ENFORCEMENT: the server names the feature in both languages.
+    if (code === "PLAN_FEATURE_REQUIRED") {
+      const feature = textIn(apiErrorDetails<PlanFeatureRequiredDetails>(err)?.label, locale);
+      if (feature) return fmt(t.featureRequired, { feature });
+    }
+    if (code === "CARRIER_CANCEL_FAILED") {
+      // Only order cancellation raises it. The courier-side cause decides
+      // what the merchant can do next; the courier's own words come along
+      // for anything we can't name.
+      const details = apiErrorDetails<CarrierCancelFailedDetails>(err);
+      const cause = details?.carrierErrorCode;
+      if (cause === "CARRIER_PERMISSION_DENIED") {
+        const carrierCode = details?.carrierCode;
+        return carrierCode && !KEY_SCOPE_CARRIERS.has(carrierCode)
+          ? fmt(t.cancelFailedApiAccess, { name: providerName(carrierCode) })
+          : t.cancelFailedPermission;
       }
-      if (err instanceof ApiError) {
-        if (err.status === 403) return t.FORBIDDEN;
-        // An unknown code: the server's sentence beats saying nothing useful.
-        return err.message || t.generic;
-      }
-      if (err instanceof Error && err.message) return err.message;
-      return t.generic;
-    },
-    [t, locale]
-  );
+      if (cause === "CARRIER_AUTH_FAILED") return t.cancelFailedAuth;
+      const reply = err instanceof ApiError ? err.message : "";
+      return reply ? `${t.CARRIER_CANCEL_FAILED} ${fmt(t.courierReply, { message: reply })}` : t.CARRIER_CANCEL_FAILED;
+    }
+    if (code in t && !OWN_KEYS.has(code)) return t[code as CodeKey];
+  }
+  if (err instanceof ApiError) {
+    if (err.status === 403) return t.FORBIDDEN;
+    // The proxy's own page while the server restarts: a status number tells a merchant nothing.
+    if (!code && err.status >= 502 && err.status <= 504) return t.serverAway;
+    // An unknown code: the server's sentence beats saying nothing useful.
+    return (locale === "ar" ? serverErrorAr(code, err.message) : readsDictionary() ? serverErrorInLanguage(code, err.message) : null) || err.message || t.generic;
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return t.generic;
 }
 
 /**

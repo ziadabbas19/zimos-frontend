@@ -174,7 +174,8 @@ export function PlansTab({
         <CycleSwitch value={cycle} onChange={setCycle} saves={yearlySaves(view.plans.map(netPrices))} />
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {/* As many to a row as fit, sharing the whole of it: two plans are two halves, not two thirds. */}
+      <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))]">
         {view.plans.map((plan) => (
           <PlanCard
             key={plan.id}
@@ -288,7 +289,7 @@ function PlanCard({
       )}
     >
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <h3 id={titleId} className="font-display text-lg font-medium text-ink">
+        <h3 id={titleId} className="font-display text-base font-semibold text-ink">
           {plan.name}
         </h3>
         {plan.isCurrent && (
@@ -605,9 +606,9 @@ function PayPerOrderCard({
 
   if (!ppo || (!ppo.available && !ppo.current) || !plan) {
     return (
-      <article className="flex flex-col rounded-[var(--radius-card)] border border-dashed border-line bg-paper p-5" aria-disabled="true">
+      <article className="flex flex-col rounded-[var(--radius-card)] border border-line bg-paper-raised p-5" aria-disabled="true">
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-          <h3 className="font-display text-lg font-medium text-ink">{t.payPerOrder}</h3>
+          <h3 className="font-display text-base font-semibold text-ink">{t.payPerOrder}</h3>
           <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-ink">{t.comingSoon}</span>
         </div>
         <p className="text-sm text-ink-soft">{t.payPerOrderBody}</p>
@@ -638,7 +639,7 @@ function PayPerOrderCard({
       )}
     >
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <h3 className="font-display text-lg font-medium text-ink">{t.payPerOrder}</h3>
+        <h3 className="font-display text-base font-semibold text-ink">{t.payPerOrder}</h3>
         {ppo.current && <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">{w.ppoCurrent}</span>}
       </div>
       <p className="tabular text-2xl font-semibold text-ink">{fmt(w.ppoFee, { fee: formatMinorMoney(plan.fee, plan.currency) })}</p>

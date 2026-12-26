@@ -37,9 +37,10 @@ interface ToastContextValue {
   /**
    * Says what was done and offers to take it back for a few seconds. If
    * `onUndo` throws or its promise rejects, an error toast says the change is
-   * still in place.
+   * still in place. What it returns takes the toast away, for when the change
+   * can no longer be undone.
    */
-  undo: (message: string, onUndo: () => void | Promise<void>) => void;
+  undo: (message: string, onUndo: () => void | Promise<void>) => () => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -68,6 +69,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const id = nextId++;
       setToasts((prev) => [...prev, { id, kind: "success", message, onUndo }]);
       window.setTimeout(() => dismiss(id), 7000);
+      return () => dismiss(id);
     },
     [dismiss]
   );
@@ -127,7 +129,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   dismiss(toast.id);
                   toast.action?.onClick();
                 }}
-                className="min-h-9 shrink-0 cursor-pointer rounded-full px-3 font-semibold underline underline-offset-4 hover:bg-ink/5"
+                className="min-h-9 shrink-0 cursor-pointer rounded-full px-3 font-semibold underline underline-offset-4 hover:bg-wash/5"
               >
                 {toast.action.label}
               </button>

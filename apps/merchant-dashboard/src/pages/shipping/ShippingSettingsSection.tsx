@@ -6,19 +6,18 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { getFieldErrors } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { APPS_ENABLED } from "@/lib/features";
 import { majorToMinor, minorToMajorInput } from "@/lib/format";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { Field } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
 
 const STRINGS = {
   en: {
-    title: "Shipping prices",
-    description:
-      "What customers pay for shipping. The checkout shows this exact amount as soon as the customer picks their governorate, and the order is charged the same.",
     defaultRate: "Default shipping price",
     defaultRateHint: "Charged for any governorate without its own price. Leave blank to charge nothing.",
     threshold: "Free shipping from",
@@ -29,20 +28,20 @@ const STRINGS = {
     carrierManual: "Manual (I book the courier myself)",
     carrierNotConnected: "{name} (not connected)",
     governorates: "Price per governorate",
-    governoratesHint: "Leave a governorate blank to use the default price. Enter 0 to ship there free.",
+    governoratesHint: "Leave blank to use the default price. 0 ships there free.",
     tierModeNote:
       "This store prices shipping by weight tier, so the prices per governorate below are not used until you switch back to rate pricing. The default price and free-shipping threshold still apply.",
     invalidAmount: "Enter an amount of 0 or more, or leave it blank.",
     save: "Save shipping prices",
     saving: "Saving…",
     saved: "Shipping prices saved.",
-    productNote: "Individual products can also ship free or add an extra fee — set it in each product's details.",
+    productNote: "Individual products can also ship free or add an extra fee. Set it in each product's details.",
     areas: "Where you deliver",
     areasHint:
-      "For stores that deliver with their own couriers. Orders from any other governorate are refused at checkout with a clear message. Keep the governorate field on in the checkout form.",
+      "Orders from any other governorate are refused at checkout. Keep the governorate field on in the checkout form.",
     areasOnly: "Only deliver to the governorates I tick",
     areasNone: "Tick at least one governorate, or switch this off.",
-    minimumNote: "A minimum order amount is set in Offers → Order rules.",
+    minimumNote: APPS_ENABLED ? "A minimum order amount is set in Discounts → Minimum order." : "A minimum order amount is set in Offers → Order rules.",
     pickup: "Pickup from the store",
     pickupOn: "Let customers pick up their order from the store",
     pickupHint: "The checkout offers pickup with no delivery fee and no address. Mark the order delivered when the customer collects it.",
@@ -51,9 +50,6 @@ const STRINGS = {
     pickupNote: "Pickup note (for example: ready in 20 minutes)",
   },
   ar: {
-    title: "أسعار الشحن",
-    description:
-      "ما يدفعه العميل مقابل الشحن. تعرض صفحة الدفع هذا المبلغ نفسه بمجرد أن يختار العميل محافظته، ويُحاسَب الطلب عليه دون تغيير.",
     defaultRate: "سعر الشحن الافتراضي",
     defaultRateHint: "يُطبَّق على أي محافظة ليس لها سعر خاص. اتركه فارغًا لعدم احتساب أي مبلغ.",
     threshold: "الشحن مجاني ابتداءً من",
@@ -64,20 +60,20 @@ const STRINGS = {
     carrierManual: "يدوي (أحجز مع شركة الشحن بنفسي)",
     carrierNotConnected: "{name} (غير متصلة)",
     governorates: "السعر حسب المحافظة",
-    governoratesHint: "اترك المحافظة فارغة لاستخدام السعر الافتراضي، أو أدخل 0 لشحن مجاني إليها.",
+    governoratesHint: "اتركه فارغًا لاستخدام السعر الافتراضي. أدخل 0 لشحن مجاني إليها.",
     tierModeNote:
       "يحتسب هذا المتجر الشحن حسب شرائح الوزن، لذلك لا تُستخدم أسعار المحافظات أدناه حتى تعود إلى التسعير بالأسعار. يظل السعر الافتراضي وحد الشحن المجاني مطبقين.",
     invalidAmount: "أدخل مبلغًا يساوي 0 أو أكثر، أو اتركه فارغًا.",
     save: "حفظ أسعار الشحن",
     saving: "جارٍ الحفظ…",
     saved: "تم حفظ أسعار الشحن.",
-    productNote: "يمكن أيضًا جعل شحن منتج بعينه مجانيًا أو إضافة رسوم إضافية عليه — من بيانات كل منتج.",
+    productNote: "يمكن أيضًا جعل شحن منتج بعينه مجانيًا أو إضافة رسوم إضافية عليه، من بيانات كل منتج.",
     areas: "مناطق التوصيل",
     areasHint:
-      "للمتاجر التي توصّل بمندوبيها. تُرفض الطلبات من أي محافظة أخرى عند الدفع برسالة واضحة. أبقِ حقل المحافظة ظاهرًا في نموذج الدفع.",
+      "تُرفض الطلبات من أي محافظة أخرى عند الدفع. أبقِ حقل المحافظة ظاهرًا في نموذج الدفع.",
     areasOnly: "التوصيل إلى المحافظات التي أحددها فقط",
     areasNone: "حدّد محافظة واحدة على الأقل، أو أوقف هذا الخيار.",
-    minimumNote: "يُضبط الحد الأدنى للطلب من العروض ← قواعد الطلب.",
+    minimumNote: APPS_ENABLED ? "يُضبط الحد الأدنى للطلب من الخصومات ← الحد الأدنى للطلب." : "يُضبط الحد الأدنى للطلب من العروض ← قواعد الطلب.",
     pickup: "الاستلام من المتجر",
     pickupOn: "السماح للعملاء باستلام الطلب من المتجر",
     pickupHint: "تعرض صفحة الدفع خيار الاستلام بدون رسوم توصيل وبدون عنوان. حدِّد الطلب كمُسلَّم عندما يستلمه العميل.",
@@ -101,13 +97,10 @@ function parseAmount(input: string): number | null | "invalid" {
  */
 export function ShippingSettingsSection({ onSaved }: { onSaved?: () => Promise<void> | void }) {
   const workspaceId = useWorkspaceId();
-  const t = useT(STRINGS);
   const data = useAsync(() => apiClient.getShippingSettings(workspaceId), [workspaceId]);
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-search-anchor="shipping-prices">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
       <DataState loading={data.loading} error={data.error} empty={false} onRetry={() => data.refresh()}>
         {data.data && (
           <SettingsForm
@@ -197,7 +190,7 @@ function SettingsForm({
     <form onSubmit={submit} className="mt-4 space-y-5">
       {formError && <Alert variant="danger">{formError}</Alert>}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @md:grid-cols-2 @4xl:grid-cols-3">
         <MoneyInput
           label={t.defaultRate}
           value={defaultRate}
@@ -212,32 +205,34 @@ function SettingsForm({
           error={fieldErrors.freeShippingThresholdAmount}
           hint={t.thresholdHint}
         />
+        <Field label={t.carrier} hint={t.carrierHint} error={fieldErrors.defaultCarrierCode}>
+          {({ id, ...aria }) => (
+            <Select id={id} {...aria} value={carrier} onChange={(e) => setCarrier(e.target.value)}>
+              <option value="">{t.carrierNone}</option>
+              <option value="manual">{t.carrierManual}</option>
+              {/* Only what can book: a courier that is not connected would be passed over in silence. */}
+              {carriers.filter((c) => c.connected || c.code === settings.defaultCarrierCode).map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.connected ? c.name : fmt(t.carrierNotConnected, { name: c.name })}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
       </div>
 
-      <Field label={t.carrier} hint={t.carrierHint} error={fieldErrors.defaultCarrierCode} className="sm:max-w-[calc(50%-0.5rem)]">
-        {({ id, ...aria }) => (
-          <Select id={id} {...aria} value={carrier} onChange={(e) => setCarrier(e.target.value)}>
-            <option value="">{t.carrierNone}</option>
-            <option value="manual">{t.carrierManual}</option>
-            {carriers.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.connected ? c.name : fmt(t.carrierNotConnected, { name: c.name })}
-              </option>
-            ))}
-          </Select>
-        )}
-      </Field>
-
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium text-ink">{t.governorates}</legend>
-        <p className="text-xs text-ink-soft">{t.governoratesHint}</p>
+        <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+          {t.governorates}
+          <HelpMark>{t.governoratesHint}</HelpMark>
+        </legend>
         {settings.pricingMode === "weight_tiers" && <Alert variant="info">{t.tierModeNote}</Alert>}
         {fieldErrors.governorateRates && <p className="text-xs font-medium text-danger">{fieldErrors.governorateRates}</p>}
-        <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-4 gap-y-3 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-6">
           {governorates.map((g) => (
             <MoneyInput
               key={g.code}
-              label={g[locale]}
+              label={textIn(g, locale)}
               value={rates[g.code] ?? ""}
               onChange={(value) => setRates((prev) => ({ ...prev, [g.code]: value }))}
               error={fieldErrors[`governorateRates.${g.code}`]}
@@ -248,14 +243,16 @@ function SettingsForm({
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium text-ink">{t.areas}</legend>
-        <p className="text-xs text-ink-soft">{t.areasHint}</p>
+        <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+          {t.areas}
+          <HelpMark>{t.areasHint}</HelpMark>
+        </legend>
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={areasOnly} onChange={(e) => setAreasOnly(e.target.checked)} />
           {t.areasOnly}
         </label>
         {areasOnly && (
-          <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-4 gap-y-2 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-6">
             {governorates.map((g) => (
               <label key={g.code} className="flex items-center gap-2 text-sm text-ink">
                 <input
@@ -265,7 +262,7 @@ function SettingsForm({
                     setServed((prev) => (e.target.checked ? [...prev, g.code] : prev.filter((code) => code !== g.code)))
                   }
                 />
-                {g[locale]}
+                {textIn(g, locale)}
               </label>
             ))}
           </div>
@@ -275,8 +272,10 @@ function SettingsForm({
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium text-ink">{t.pickup}</legend>
-        <p className="text-xs text-ink-soft">{t.pickupHint}</p>
+        <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+          {t.pickup}
+          <HelpMark>{t.pickupHint}</HelpMark>
+        </legend>
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" checked={pickup.enabled} onChange={(e) => setPickup({ ...pickup, enabled: e.target.checked })} />
           {t.pickupOn}

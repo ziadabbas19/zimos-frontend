@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { IconSparkle } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { translationsAiApply, translationsAiStart, type ContentEntity, type StoreLocale, type TranslatableEntity } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -13,19 +13,19 @@ const STRINGS = {
     run: "Translate what's missing with AI",
     running: "Translating {n} texts…",
     nothing: "Everything here is already translated.",
-    done: "{n} texts translated with AI. Read them over — you can change any of them.",
+    done: "{n} texts translated with AI. Read them over. You can change any of them.",
     more: "{n} more are left: run it again for the next ones.",
     failed: "Some texts could not be translated. Try again later.",
     slow: "The translation is taking a while. Come back to this page in a minute.",
   },
   ar: {
     run: "ترجم الناقص بالذكاء الاصطناعي",
-    running: "بنترجم {n} نص…",
-    nothing: "كل حاجة هنا مترجمة بالفعل.",
-    done: "اتترجم {n} نص بالذكاء الاصطناعي. راجعهم — تقدر تعدّل أي واحد.",
-    more: "لسه فيه {n} — شغّلها تاني للباقي.",
-    failed: "فيه نصوص ماتترجمتش. جرّب تاني بعدين.",
-    slow: "الترجمة واخدة وقت. ارجع للصفحة دي بعد دقيقة.",
+    running: "جارٍ ترجمة {n} نص…",
+    nothing: "كل ما هنا مترجم بالفعل.",
+    done: "تُرجم {n} نص بالذكاء الاصطناعي. راجعها، ويمكنك تعديل أي منها.",
+    more: "بقي {n}: شغّلها مرة أخرى للباقي.",
+    failed: "تعذّرت ترجمة بعض النصوص. حاول مرة أخرى لاحقًا.",
+    slow: "تستغرق الترجمة بعض الوقت. ارجع إلى هذه الصفحة بعد دقيقة.",
   },
 } satisfies Messages;
 
@@ -86,7 +86,7 @@ export function AiTranslateButton({
 
   return (
     <Button type="button" variant="outline" size="sm" disabled={running !== null} onClick={() => void run()}>
-      <Sparkles className="size-4" aria-hidden />
+      <IconSparkle className="size-4" aria-hidden />
       {running !== null ? fmt(t.running, { n: running }) : t.run}
     </Button>
   );

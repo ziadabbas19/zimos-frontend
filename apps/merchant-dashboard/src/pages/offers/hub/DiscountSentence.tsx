@@ -1,10 +1,11 @@
 import type { DiscountAudience, DiscountSchedule, DiscountType } from "@store-builder/api-client";
 import { countOf, pluralOf } from "@/lib/plural";
 import { formatCount } from "@/lib/analytics";
-import { formatDate, formatDateTime, formatMinorMoney, formatPercent } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney, formatPercent } from "@/lib/format";
 import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { ALL_DAYS } from "./couponControls";
 import { weekdayName } from "./CouponControlFields";
+import { dateFormat } from "@/lib/dates";
 
 /*
  * The coupon in one plain sentence, redrawn as the form changes:
@@ -138,7 +139,7 @@ export interface SentenceInput {
 /** "6 PM" / «٦ م», with the minutes only when there are some. */
 function clock(minutes: number, intlLocale: string): string {
   const at = new Date(Date.UTC(2026, 0, 4, 0, minutes));
-  return new Intl.DateTimeFormat(intlLocale, { hour: "numeric", minute: minutes % 60 ? "2-digit" : undefined, timeZone: "UTC" }).format(at);
+  return dateFormat({ hour: "numeric", minute: minutes % 60 ? "2-digit" : undefined, timeZone: "UTC" }, intlLocale).format(at);
 }
 
 function list(items: string[], intlLocale: string): string {
@@ -157,10 +158,10 @@ function head(input: SentenceInput, t: SentenceStrings, currency: string): strin
     case "percentage": {
       if (input.value === null) return t.someOff;
       const base = fmt(t.percentOff, { percent: formatPercent(input.value) });
-      return input.maxDiscount ? `${base} ${fmt(t.cap, { amount: formatMinorMoney(input.maxDiscount, currency) })}` : base;
+      return input.maxDiscount ? `${base} ${fmt(t.cap, { amount: formatMoney(input.maxDiscount, currency) })}` : base;
     }
     case "fixed":
-      return input.value === null ? t.someOff : fmt(t.fixedOff, { amount: formatMinorMoney(input.value, currency) });
+      return input.value === null ? t.someOff : fmt(t.fixedOff, { amount: formatMoney(input.value, currency) });
     case "free_shipping":
       return t.freeShipping;
     default:
@@ -197,7 +198,7 @@ export function describeDiscount(input: SentenceInput, t: SentenceStrings, curre
   else if (input.startsAt) parts.push(fmt(t.startsOnly, { start: when(input.startsAt) }));
   else if (input.endsAt) parts.push(fmt(t.endsOnly, { end: when(input.endsAt) }));
 
-  if (input.minimumSubtotal) parts.push(fmt(t.minimum, { amount: formatMinorMoney(input.minimumSubtotal, currency) }));
+  if (input.minimumSubtotal) parts.push(fmt(t.minimum, { amount: formatMoney(input.minimumSubtotal, currency) }));
   if (input.minQuantity) parts.push(fmt(t.minQuantity, { pieces: countOf("piece", input.minQuantity) }));
   if (input.usageLimit) parts.push(pluralOf(t, "uses", input.usageLimit));
   if (input.perCustomerLimit) parts.push(pluralOf(t, "perCustomer", input.perCustomerLimit));

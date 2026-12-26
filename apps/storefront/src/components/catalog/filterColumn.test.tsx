@@ -152,11 +152,11 @@ describe("the filters in use, as chips over the grid", () => {
     expect(screen.getByRole("link", { name: "Remove filter: Up to 90" })).toBeTruthy();
   });
 
-  it("speaks to the shopper in Egyptian Arabic", () => {
+  it("speaks to the shopper in standard Arabic", () => {
     show(<ActiveFilterChips t={getDictionary("ar")} state={state} collections={COLLECTIONS} />, "ar");
-    expect(screen.getByRole("list", { name: "الفلاتر اللي اخترتها" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "شيل الفلتر: من ١٠٠ لحد ٤٥٠" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "امسح الكل" })).toBeTruthy();
+    expect(screen.getByRole("list", { name: "الفلاتر المختارة" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "إزالة الفلتر: من ١٠٠ إلى ٤٥٠" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "مسح الكل" })).toBeTruthy();
   });
 });
 
@@ -249,12 +249,12 @@ describe("the filter sheet on a phone", () => {
     expect(push.mock.calls[0][0]).toBe("/products?min=100&max=500");
   });
 
-  it("speaks to the shopper in Egyptian Arabic", () => {
+  it("speaks to the shopper in standard Arabic", () => {
     sheet({ tag: "summer" }, "ar");
-    fireEvent.click(screen.getByRole("button", { name: "فلترة (١)" }));
+    fireEvent.click(screen.getByRole("button", { name: "تصفية (١)" }));
     const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("button", { name: "طبّق" })).toBeTruthy();
-    expect(within(dialog).getByRole("button", { name: "امسح الكل" })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "تطبيق" })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "مسح الكل" })).toBeTruthy();
     expect(within(dialog).getByText("فلتر واحد مختار")).toBeTruthy();
   });
 });

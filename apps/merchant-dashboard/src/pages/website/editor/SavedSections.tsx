@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useCallback, useId, useMemo, useState, type FormEvent } from "react";
 import { IconBookmark, IconCaretDown, IconDelete, IconLink, IconLinkOff, IconPlus } from "@/components/icons";
 import { Alert, Button, Input, cn } from "@store-builder/ui";
@@ -20,6 +21,7 @@ import { SkeletonBar } from "@/components/DataState";
 import { Sheet } from "@/components/Sheet";
 import { sectionElements, sectionLabel } from "./blocks";
 import { SectionThumbnail } from "./BlockThumbnail";
+import { withOwnHtmlBlocks } from "./canvasTools";
 import { useEditorLocale } from "./editorLocale";
 import { leftUi } from "./library/strings";
 
@@ -63,7 +65,7 @@ const STRINGS = {
   },
   ar: {
     title: "السكاشن المحفوظة",
-    empty: "لا يوجد شيء محفوظ بعد. افتح قسما واحفظه لتستخدمه في أي صفحة.",
+    empty: "لا يوجد شيء محفوظ بعد. افتح قسمًا واحفظه لتستخدمه في أي صفحة.",
     insert: "إدراج نسخة",
     insertLinked: "إدراج مرتبط",
     saveTitle: "إعادة استخدام هذا القسم",
@@ -74,8 +76,8 @@ const STRINGS = {
     update: "تحديث القسم المحفوظ بهذا المحتوى",
     updated: "تم تحديث القسم المحفوظ. انشر الموقع لتطبيقه على كل النسخ المرتبطة.",
     detach: "فصل",
-    onlyThisFunnel: "في هذا الفانل فقط",
-    funnelOnly: "هذا الفانل",
+    onlyThisFunnel: "في مسار البيع هذا فقط",
+    funnelOnly: "مسار البيع هذا",
   },
 } as const;
 
@@ -84,7 +86,8 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 /** A fresh copy of a saved section: new ids throughout, so two copies never clash on a page. */
 export function instantiateSavedSection(saved: SavedSectionDto, linked: boolean): PageSection {
   const stamp = uid();
-  const renamed = JSON.parse(JSON.stringify(saved.tree)) as PageSection;
+  // A linked one shows the library's own code; a copy is changed on its own.
+  const renamed = linked ? (JSON.parse(JSON.stringify(saved.tree)) as PageSection) : withOwnHtmlBlocks(saved.tree as PageSection);
   const bump = (node: { id?: string }) => {
     node.id = `${typeof node.id === "string" && node.id ? node.id : "n"}-${stamp}`;
   };
@@ -200,7 +203,7 @@ function RemoveSavedDialog({
  */
 export function SavedSectionsLibrary({ onInsert, funnelId }: { onInsert: (section: PageSection) => void; funnelId?: string }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   const ui = leftUi(locale);
   const library = useSavedSections(funnelId);
   const [open, setOpen] = useState(false);
@@ -276,7 +279,7 @@ export function SavedSectionsLibrary({ onInsert, funnelId }: { onInsert: (sectio
                     title={ui.removeSaved}
                     onClick={() => setPendingRemove(saved)}
                   >
-                    <IconDelete className="size-4 text-danger" aria-hidden />
+                    <IconDelete className="size-4 text-ink-soft group-hover/button:text-danger" aria-hidden />
                   </Button>
                 </div>
               </div>
@@ -424,7 +427,7 @@ export function SavedSectionsGrid({
  */
 export function SaveSectionPanel({ section, onChange, funnelId }: { section: PageSection; onChange: (next: PageSection) => void; funnelId?: string }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();

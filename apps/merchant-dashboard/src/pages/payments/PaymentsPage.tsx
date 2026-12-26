@@ -1,11 +1,13 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, ExternalLink } from "lucide-react";
+import { Navigate, useSearchParams } from "react-router-dom";
+import { IconArrowDown, IconArrowUp, IconExternal } from "@/components/icons";
 import { Alert, Button, Input, Label, cn } from "@store-builder/ui";
 import {
   ApiError,
   type PaymentGatewayInfo,
   type PaymentMethodEntry,
 } from "@store-builder/api-client";
+import { providerLogo } from "@/lib/providers";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -14,7 +16,7 @@ import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { formatDateTime } from "@/lib/format";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { fmt, useCommon, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useCommon, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { SettingsLayout, SettingsPane, useSettingsSection, type SettingsSectionDef } from "@/components/settings";
 import { DataState } from "@/components/DataState";
@@ -23,20 +25,22 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CopyButton } from "@/components/CopyButton";
 import { ProviderLogo } from "@/components/ProviderLogo";
 import { useToast } from "@/components/Toast";
+import { SETUP_AT } from "@/lib/appPages";
+import { APPS_ENABLED } from "@/lib/features";
 import { ManualMethodsSection } from "./ManualMethodsSection";
-import { PAYMENT_ROLES, PAYMENT_SECTIONS, PAYMENT_SECTION_STRINGS } from "./paymentSections";
+import { PAYMENT_ROLES, PAYMENT_SECTION_STRINGS, SHOWN_PAYMENT_SECTIONS } from "./paymentSections";
 
 const STRINGS = {
   en: {
     ...PAYMENT_SECTION_STRINGS.en,
     title: "Payments",
-    description: "Connect your own payment gateway so shoppers can pay by card or wallet. The money goes straight to your gateway account.",
+    description: "Your own gateway for card and wallet payments. The money goes straight to your gateway account.",
     viewOnly: "Only the store owner or a workspace manager can manage payments.",
     viewOnlyForbidden: "Your role can't manage payments, so this is shown read-only.",
     notAvailableTitle: "Not available yet",
     notAvailable: "Online payments aren't switched on for this server yet. Your store keeps taking cash on delivery.",
     offlineNotice:
-      "Online checkout isn't live on the platform yet, so shoppers only see cash on delivery for now. You can connect and test your gateway already; nothing changes for shoppers until it goes live.",
+      "Online checkout isn't live on the platform yet: shoppers see cash on delivery only. You can connect and test your gateway now.",
     search: "Search the payment settings…",
     notConnected: "Not connected",
     connected: "Connected",
@@ -51,7 +55,7 @@ const STRINGS = {
     connectedSince: "Connected {date}",
     lastWebhook: "Last payment update received {date}",
     noWebhookYet: "No payment update received yet. Check that the webhook URL below is pasted into each integration.",
-    noWebhookYetAutomatic: "No payment update received yet. {name} is sent the webhook URL with every payment, so the first one arrives with the first payment.",
+    noWebhookYetAutomatic: "No payment update received yet. The first arrives with the first payment.",
     webhookTitle: "Webhook URL",
     webhookHint: "Paste this into \"{field}\" of each {name} integration you entered below.",
     webhookHintAutomatic:
@@ -64,10 +68,14 @@ const STRINGS = {
     setupTitle: "How to connect {name}",
     helpLinks: "Help",
     connect: "Connect {name}",
+    connectWord: "Connect",
     credentialsTitle: "Keys",
     credentialsHint: "Stored encrypted and never shown again.",
     methodsTitle: "Payment methods",
     methodsHint: "Enter the integration ID for each method you want to offer.",
+    keyMissing: "Fill this in.",
+    idNumbersOnly: "Numbers only.",
+    idMissing: "Add at least one integration ID.",
     submitConnect: "Check keys and connect",
     checking: "Checking with {name}…",
     replaceKeys: "Replace keys",
@@ -84,8 +92,6 @@ const STRINGS = {
     connectedToast: "{name} is connected.",
     savedToast: "{name} settings saved.",
     disconnectedToast: "{name} disconnected.",
-    methodListHint:
-      "Choose which methods shoppers see and in what order. One gateway per method: turning one on turns the other gateway's same method off. At least one must stay on.",
     methodCod: "Cash on delivery",
     methodCard: "{name}: card",
     methodWallet: "{name}: mobile wallet",
@@ -99,13 +105,13 @@ const STRINGS = {
   ar: {
     ...PAYMENT_SECTION_STRINGS.ar,
     title: "المدفوعات",
-    description: "اربط بوابة الدفع الخاصة بك لكي يدفع العملاء بالكارت أو المحفظة. الفلوس بتروح مباشرة لحساب البوابة بتاعك.",
+    description: "بوابة الدفع الخاصة بك للدفع بالبطاقة أو المحفظة. تصل الأموال مباشرة إلى حسابك لدى البوابة.",
     viewOnly: "مالك المتجر أو مدير مساحة العمل فقط يمكنه إدارة المدفوعات.",
     viewOnlyForbidden: "دورك لا يسمح بإدارة المدفوعات، لذلك تظهر للعرض فقط.",
     notAvailableTitle: "غير متاح بعد",
     notAvailable: "الدفع الإلكتروني غير مفعّل على هذا الخادم بعد. متجرك مستمر في الدفع عند الاستلام.",
     offlineNotice:
-      "الدفع الإلكتروني لم يُفعَّل على المنصة بعد، لذلك يرى العملاء الدفع عند الاستلام فقط حاليًا. يمكنك ربط البوابة وتجربتها من الآن، ولن يتغير شيء للعملاء قبل التفعيل.",
+      "الدفع الإلكتروني لم يُفعَّل على المنصة بعد: يرى العملاء الدفع عند الاستلام فقط. يمكنك ربط البوابة وتجربتها من الآن.",
     search: "ابحث في إعدادات الدفع…",
     notConnected: "غير مربوطة",
     connected: "مربوطة",
@@ -114,29 +120,33 @@ const STRINGS = {
     modeTest: "وضع التجربة",
     modeLive: "تشغيل فعلي",
     testNote:
-      "مفاتيح تجربة: الكارت والمحفظة يظهران في معاينة متجرك فقط وليس للعملاء الحقيقيين، والأوردرات المدفوعة في وضع التجربة لا يمكن شحنها.",
+      "مفاتيح تجربة: البطاقة والمحفظة تظهران في معاينة متجرك فقط وليس للعملاء الحقيقيين، والطلبات المدفوعة في وضع التجربة لا يمكن شحنها.",
     previewButton: "جرّب الدفع في معاينة المتجر",
     previewOpening: "جارٍ فتح المعاينة…",
     connectedSince: "مربوطة منذ {date}",
     lastWebhook: "آخر تحديث دفع وصل {date}",
-    noWebhookYet: "لم يصل أي تحديث دفع بعد. تأكد أن رابط الـ webhook بالأسفل ملصوق في كل تكامل.",
-    noWebhookYetAutomatic: "لم يصل أي تحديث دفع بعد. {name} يستلم رابط الـ webhook مع كل عملية دفع، فأول تحديث سيصل مع أول عملية دفع.",
-    webhookTitle: "رابط الـ Webhook",
+    noWebhookYet: "لم يصل أي تحديث دفع بعد. تأكد أن رابط الإشعارات (webhook) بالأسفل ملصوق في كل تكامل.",
+    noWebhookYetAutomatic: "لم يصل أي تحديث دفع بعد. أول تحديث يصل مع أول عملية دفع.",
+    webhookTitle: "رابط الإشعارات (Webhook)",
     webhookHint: "الصق هذا الرابط في خانة \"{field}\" لكل تكامل من تكاملات {name} التي أدخلتها بالأسفل.",
     webhookHintAutomatic:
-      "لا حاجة للصق أي شيء للمدفوعات: {name} يستلم هذا الرابط مع كل عملية دفع. لو تريد أن تظهر هنا الاستردادات التي تعملها من لوحة {name} نفسها، أضفه هناك في \"{field}\" (الأحداث: refund و partial_refund و void).",
-    webhookHintNothingToPaste: "لا حاجة للصق أي شيء: {name} يستلم هذا الرابط مع كل عملية دفع.",
+      "لا حاجة إلى لصق أي شيء للمدفوعات: يستلم {name} هذا الرابط مع كل عملية دفع. لتظهر هنا أيضًا الاستردادات التي تجريها من لوحة {name} نفسها، أضفه هناك في \"{field}\" (الأحداث: refund و partial_refund و void).",
+    webhookHintNothingToPaste: "لا حاجة إلى لصق أي شيء: يستلم {name} هذا الرابط مع كل عملية دفع.",
     refundsInDashboard: "استرداد مدفوعات {name} يتم من لوحة تحكم {name}، وليس من هنا.",
     notice_customer_pays_fees:
-      "حساب {name} يضيف رسومه على ما يدفعه العميل. إذا اختلف المبلغ المدفوع عن إجمالي الأوردر، يُعلَّم الأوردر لتراجعه. لتجنّب ذلك، اضبط {name} بحيث تتحمّل أنت الرسوم.",
-    copyWebhook: "نسخ رابط الـ webhook",
+      "حساب {name} يضيف رسومه على ما يدفعه العميل. إذا اختلف المبلغ المدفوع عن إجمالي الطلب، يُعلَّم الطلب لتراجعه. لتجنّب ذلك، اضبط {name} بحيث تتحمّل أنت الرسوم.",
+    copyWebhook: "نسخ رابط الإشعارات (webhook)",
     setupTitle: "طريقة ربط {name}",
     helpLinks: "مساعدة",
     connect: "ربط {name}",
+    connectWord: "ربط",
     credentialsTitle: "المفاتيح",
     credentialsHint: "تُحفظ مشفّرة ولا تظهر مرة أخرى.",
     methodsTitle: "طرق الدفع",
     methodsHint: "أدخل رقم التكامل لكل طريقة تريد تقديمها.",
+    keyMissing: "املأ هذه الخانة.",
+    idNumbersOnly: "أرقام فقط.",
+    idMissing: "أضف رقم تكامل واحدًا على الأقل.",
     submitConnect: "تحقق من المفاتيح واربط",
     checking: "جارٍ التحقق مع {name}…",
     replaceKeys: "تغيير المفاتيح",
@@ -145,18 +155,16 @@ const STRINGS = {
     recheck: "إعادة فحص الحساب",
     rechecking: "جارٍ الفحص…",
     recheckedToast: "تم فحص حساب {name}.",
-    methodNames: "كارت|محفظة إلكترونية",
+    methodNames: "بطاقة|محفظة إلكترونية",
     saveIds: "حفظ",
     disconnect: "إلغاء الربط",
     disconnectTitle: "إلغاء ربط {name}؟",
-    disconnectDescription: "لن يستطيع العملاء الدفع عبر {name}. المدفوعات والاستردادات السابقة تبقى على أوردراتها.",
+    disconnectDescription: "لن يستطيع العملاء الدفع عبر {name}. المدفوعات والاستردادات السابقة تبقى على طلباتها.",
     connectedToast: "تم ربط {name}.",
     savedToast: "تم حفظ إعدادات {name}.",
     disconnectedToast: "تم إلغاء ربط {name}.",
-    methodListHint:
-      "اختر الطرق التي يراها العملاء وترتيبها. بوابة واحدة لكل طريقة: تفعيل طريقة من بوابة يوقف نفس الطريقة من البوابة الأخرى. لازم تفضل طريقة واحدة على الأقل مفعّلة.",
     methodCod: "الدفع عند الاستلام",
-    methodCard: "{name}: كارت",
+    methodCard: "{name}: بطاقة",
     methodWallet: "{name}: محفظة إلكترونية",
     methodUnavailable: "غير مربوطة",
     moveUp: "تحريك لأعلى",
@@ -193,7 +201,7 @@ export function PaymentsPage() {
 
   const sections = useMemo<SettingsSectionDef[]>(
     () =>
-      PAYMENT_SECTIONS.map((section) => ({
+      SHOWN_PAYMENT_SECTIONS.map((section) => ({
         id: section.id,
         label: t[section.label],
         description: t[section.hint],
@@ -204,6 +212,7 @@ export function PaymentsPage() {
     [t]
   );
   const { current, select } = useSettingsSection(sections);
+  const [params] = useSearchParams();
   // What the pane holds: the section in the address, or the first.
   const shown = sections.find((section) => section.id === current) ?? sections[0];
 
@@ -217,8 +226,11 @@ export function PaymentsPage() {
     );
   }
 
-  return (
-    <SettingsLayout title={t.title} sections={sections} current={current} onSelect={select} searchPlaceholder={t.search} searchScope="payments">
+  // An old link to InstaPay and the wallets, or to the gateways.
+  const asked = params.get("tab");
+  if (APPS_ENABLED && (asked === "manual" || asked === "gateways")) return <Navigate to={SETUP_AT.payments} replace />;
+
+  const pane = (
       <SettingsPane title={shown.label} description={shown.description} icon={shown.icon} tone={shown.tone}>
         {/* The store's own InstaPay / wallet numbers: no gateway, and not behind the online-payments switch. */}
         {shown.id === "manual" && <ManualMethodsSection workspaceId={workspaceId} />}
@@ -261,18 +273,73 @@ export function PaymentsPage() {
           </DataState>
         )}
       </SettingsPane>
+  );
+  // With the gateways in the app library one section is left: a page of its own, with no list beside it.
+  if (APPS_ENABLED) {
+    return (
+      <div className="max-w-3xl">
+        <h1 className="sr-only">{t.title}</h1>
+        {pane}
+      </div>
+    );
+  }
+  return (
+    <SettingsLayout title={t.title} sections={sections} current={current} onSelect={select} searchPlaceholder={t.search} searchScope="payments">
+      {pane}
     </SettingsLayout>
   );
 }
 
 type CardMode = "view" | "connect" | "ids";
 
+/** One gateway's connection on its own: its page in the app library (pages/apps). */
+export function GatewayConnection({ code, onChanged }: { code: string; onChanged?: () => void }) {
+  const t = useT(STRINGS);
+  const workspaceId = useWorkspaceId();
+  const { currentWorkspace } = useWorkspace();
+  const roleAllows = PAYMENT_ROLES.has(currentWorkspace?.role ?? "");
+  const [forbidden, setForbidden] = useState(false);
+  const gateways = useAsync(
+    () => (roleAllows ? apiClient.listPaymentGateways(workspaceId) : Promise.resolve(null)),
+    [workspaceId, roleAllows]
+  );
+  const list = gateways.data;
+  const gateway = list?.configured ? list.gateways.find((item) => item.code === code) : undefined;
+
+  if (!roleAllows) return <Alert>{t.viewOnly}</Alert>;
+  return (
+    <DataState loading={gateways.loading} error={gateways.error} onRetry={() => gateways.refresh()}>
+      <div className="space-y-4">
+        {forbidden && <Alert>{t.viewOnlyForbidden}</Alert>}
+        {list && !list.onlineEnabled && <Alert>{t.offlineNotice}</Alert>}
+        {gateway ? (
+          <GatewayCard
+            alone
+            gateway={gateway}
+            canManage={!forbidden}
+            onForbidden={() => setForbidden(true)}
+            onChanged={() => {
+              void gateways.refresh({ silent: true });
+              onChanged?.();
+            }}
+          />
+        ) : (
+          <Alert>{t.notAvailable}</Alert>
+        )}
+      </div>
+    </DataState>
+  );
+}
+
 function GatewayCard({
+  alone = false,
   gateway,
   canManage,
   onForbidden,
   onChanged,
 }: {
+  /** Under its own name and logo already (pages/apps): neither is said again, and its form is open until it is connected. */
+  alone?: boolean;
   gateway: PaymentGatewayInfo;
   canManage: boolean;
   onForbidden: () => void;
@@ -290,11 +357,14 @@ function GatewayCard({
   const fromAccount = gateway.methodsFromAccount;
   const [cardName, walletName] = t.methodNames.split("|");
 
-  const [mode, setMode] = useState<CardMode>("view");
+  const [chosen, setMode] = useState<CardMode>("view");
+  const opensOnForm = alone && canManage && !connection;
+  const mode: CardMode = opensOnForm && chosen === "view" ? "connect" : chosen;
   const [credentials, setCredentials] = useState<Record<string, string>>({});
   const [ids, setIds] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tried, setTried] = useState(false);
   const [disconnecting, setDisconnecting] = useState(false);
   const [openingPreview, setOpeningPreview] = useState(false);
 
@@ -307,6 +377,7 @@ function GatewayCard({
   }
 
   function openForm(next: CardMode) {
+    setTried(false);
     setError(null);
     setIds(savedIds());
     setMode(next);
@@ -330,6 +401,8 @@ function GatewayCard({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    setTried(true);
+    if (noId || Object.keys(problems).length > 0) return;
     setBusy(true);
     setError(null);
     const wasConnected = Boolean(connection);
@@ -398,46 +471,53 @@ function GatewayCard({
     }
   }
 
-  const credentialsComplete = gateway.credentialFields.every((f) => (credentials[f.key] ?? "").trim().length > 0);
-  const anyId = gateway.settingFields.some((f) => /^\d+$/.test((ids[f.key] ?? "").trim()));
-  const idsValid = gateway.settingFields.every((f) => !(ids[f.key] ?? "").trim() || /^\d+$/.test(ids[f.key].trim()));
+  // What the form still needs, box by box; shown once it was sent.
+  const idOf = (key: string) => (ids[key] ?? "").trim();
+  const noId = !fromAccount && gateway.settingFields.length > 0 && gateway.settingFields.every((f) => !idOf(f.key));
+  const problems: Record<string, string> = {
+    ...(mode === "connect" ? Object.fromEntries(gateway.credentialFields.filter((f) => !(credentials[f.key] ?? "").trim()).map((f) => [f.key, t.keyMissing])) : {}),
+    ...(fromAccount ? {} : Object.fromEntries(gateway.settingFields.filter((f) => idOf(f.key) && !/^\d+$/.test(idOf(f.key))).map((f) => [f.key, t.idNumbersOnly]))),
+  };
+  const shown = (key: string) => (tried ? problems[key] : undefined);
 
   return (
-    <div className="rounded-[var(--radius-card)] border border-line p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <ProviderLogo code={gateway.code} name={name} />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-medium text-ink">{name}</h3>
-              {!connection ? (
-                <StatusBadge value="not_connected" tone="neutral" text={t.notConnected} />
-              ) : connection.status === "invalid" ? (
-                <StatusBadge value="invalid" tone="danger" text={t.invalid} />
-              ) : (
-                <StatusBadge value="connected" tone="success" text={t.connected} />
-              )}
+    <div className={alone ? undefined : "rounded-[var(--radius-card)] border border-line p-5"}>
+      {!opensOnForm && (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {!alone && <ProviderLogo code={gateway.code} name={name} />}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className={providerLogo(gateway.code) ? "sr-only" : "text-base font-medium text-ink"}>{name}</h3>
+                {!connection ? (
+                  <StatusBadge value="not_connected" tone="neutral" text={t.notConnected} />
+                ) : connection.status === "invalid" ? (
+                  <StatusBadge value="invalid" tone="danger" text={t.invalid} />
+                ) : (
+                  <StatusBadge value="connected" tone="success" text={t.connected} />
+                )}
+                {connection && (
+                  <StatusBadge
+                    value={connection.mode}
+                    tone={connection.mode === "live" ? "info" : "warning"}
+                    text={connection.mode === "live" ? t.modeLive : t.modeTest}
+                  />
+                )}
+              </div>
               {connection && (
-                <StatusBadge
-                  value={connection.mode}
-                  tone={connection.mode === "live" ? "info" : "warning"}
-                  text={connection.mode === "live" ? t.modeLive : t.modeTest}
-                />
+                <p className="mt-1 text-xs text-ink-soft">
+                  {fmt(t.connectedSince, { date: formatDateTime(connection.connectedAt) })}
+                </p>
               )}
             </div>
-            {connection && (
-              <p className="mt-1 text-xs text-ink-soft">
-                {fmt(t.connectedSince, { date: formatDateTime(connection.connectedAt) })}
-              </p>
-            )}
           </div>
+          {canManage && mode === "view" && !connection && (
+            <Button className="min-h-11" aria-label={fmt(t.connect, { name })} onClick={() => openForm("connect")}>
+              {t.connectWord}
+            </Button>
+          )}
         </div>
-        {canManage && mode === "view" && !connection && (
-          <Button className="min-h-11" onClick={() => openForm("connect")}>
-            {fmt(t.connect, { name })}
-          </Button>
-        )}
-      </div>
+      )}
 
       {connection?.status === "invalid" && mode === "view" && (
         <Alert variant="danger" className="mt-3">
@@ -451,7 +531,7 @@ function GatewayCard({
             <div className="rounded-[0.5rem] border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent-dark">
               <p>{t.testNote}</p>
               <Button variant="outline" className="mt-2 min-h-11" disabled={openingPreview} onClick={openPreview}>
-                <ExternalLink className="size-4" aria-hidden />
+                <IconExternal className="size-4" aria-hidden />
                 {openingPreview ? t.previewOpening : t.previewButton}
               </Button>
             </div>
@@ -460,7 +540,7 @@ function GatewayCard({
             {connection.lastWebhookAt
               ? fmt(t.lastWebhook, { date: formatDateTime(connection.lastWebhookAt) })
               : gateway.webhookSetup.automatic
-                ? fmt(t.noWebhookYetAutomatic, { name })
+                ? t.noWebhookYetAutomatic
                 : t.noWebhookYet}
           </p>
           {(connection.notices ?? []).includes("customer_pays_fees") && (
@@ -479,7 +559,7 @@ function GatewayCard({
                   .join(" · ")}`
               : gateway.settingFields
                   .filter((f) => connection.settings[f.key])
-                  .map((f) => `${f.label[locale]}: ${String(connection.settings[f.key])}`)
+                  .map((f) => `${textIn(f.label, locale)}: ${String(connection.settings[f.key])}`)
                   .join(" · ")}
           </p>
         </div>
@@ -524,7 +604,7 @@ function GatewayCard({
       )}
 
       {canManage && (mode === "connect" || mode === "ids") && (
-        <form onSubmit={submit} className="mt-4 space-y-5 border-t border-line pt-4">
+        <form onSubmit={submit} noValidate className="mt-4 space-y-5 border-t border-line pt-4">
           {mode === "connect" && (
             <fieldset className="space-y-3">
               <legend className="text-sm font-medium text-ink">{t.credentialsTitle}</legend>
@@ -532,12 +612,13 @@ function GatewayCard({
               {gateway.credentialFields.map((field) => (
                 <TextInput
                   key={field.key}
-                  label={field.label[locale]}
+                  label={textIn(field.label, locale)}
                   type={field.secret ? "password" : "text"}
                   placeholder={field.placeholder}
                   value={credentials[field.key] ?? ""}
                   onChange={(v) => setCredentials((c) => ({ ...c, [field.key]: v }))}
                   disabled={busy}
+                  error={shown(field.key)}
                 />
               ))}
             </fieldset>
@@ -550,30 +631,34 @@ function GatewayCard({
                 {gateway.settingFields.map((field) => (
                   <TextInput
                     key={field.key}
-                    label={field.label[locale]}
+                    label={textIn(field.label, locale)}
                     inputMode="numeric"
                     value={ids[field.key] ?? ""}
                     onChange={(v) => setIds((c) => ({ ...c, [field.key]: v }))}
                     disabled={busy}
+                    error={shown(field.key)}
                   />
                 ))}
               </div>
+              {tried && noId && <p className="text-xs font-medium text-danger">{t.idMissing}</p>}
             </fieldset>
           )}
           <div className="flex flex-wrap justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11"
-              disabled={busy}
-              onClick={() => { setMode("view"); setCredentials({}); setError(null); }}
-            >
-              {common.cancel}
-            </Button>
+            {!opensOnForm && (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                disabled={busy}
+                onClick={() => { setMode("view"); setCredentials({}); setError(null); }}
+              >
+                {common.cancel}
+              </Button>
+            )}
             <Button
               type="submit"
               className="min-h-11"
-              disabled={busy || (!fromAccount && (!anyId || !idsValid)) || (mode === "connect" && !credentialsComplete)}
+              disabled={busy}
             >
               {busy ? fmt(t.checking, { name }) : mode === "connect" ? t.submitConnect : t.saveIds}
             </Button>
@@ -629,7 +714,7 @@ function SetupGuide({ gateway, webhookUrl }: { gateway: PaymentGatewayInfo; webh
     <div className="mt-4 space-y-3 rounded-[0.5rem] bg-paper px-4 py-3">
       <p className="text-sm font-medium text-ink">{fmt(t.setupTitle, { name: gateway.name })}</p>
       <ol className="list-decimal space-y-1.5 ps-5 text-sm text-ink-soft">
-        {gateway.setupSteps[locale].map((step) => (
+        {textIn(gateway.setupSteps, locale).map((step) => (
           <li key={step}>{step}</li>
         ))}
       </ol>
@@ -644,8 +729,8 @@ function SetupGuide({ gateway, webhookUrl }: { gateway: PaymentGatewayInfo; webh
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-primary hover:underline"
           >
-            {link.label[locale]}
-            <ExternalLink className="size-3.5" aria-hidden />
+            {textIn(link.label, locale)}
+            <IconExternal className="size-3.5" aria-hidden />
           </a>
         ))}
       </div>
@@ -661,6 +746,7 @@ function TextInput({
   type = "text",
   placeholder,
   inputMode,
+  error,
 }: {
   label: string;
   value: string;
@@ -669,6 +755,7 @@ function TextInput({
   type?: "text" | "password";
   placeholder?: string;
   inputMode?: "numeric";
+  error?: string;
 }) {
   const id = useId();
   return (
@@ -683,10 +770,17 @@ function TextInput({
         inputMode={inputMode}
         placeholder={placeholder}
         value={value}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         className="h-11"
       />
+      {error && (
+        <p id={`${id}-error`} className="text-xs font-medium text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -751,10 +845,6 @@ function MethodList({
 
   return (
     <section className="space-y-3">
-      <div>
-        <h2 className="font-display text-lg font-medium text-ink">{t.methodListTitle}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{t.methodListHint}</p>
-      </div>
       <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line">
         {draft.map((m, index) => (
           <li key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
@@ -763,7 +853,8 @@ function MethodList({
                 type="checkbox"
                 className="size-4 accent-primary"
                 checked={m.enabled}
-                disabled={!canManage || busy}
+                // A method whose gateway is not connected cannot be switched on; one left on can be switched off.
+                disabled={!canManage || busy || (!m.available && !m.enabled)}
                 onChange={(e) => {
                   const on = e.target.checked;
                   // One gateway per method: switching this on switches off the
@@ -794,7 +885,7 @@ function MethodList({
                   disabled={busy || index === 0}
                   onClick={() => move(index, -1)}
                 >
-                  <ArrowUp className="size-4" aria-hidden />
+                  <IconArrowUp className="size-4" aria-hidden />
                 </Button>
                 <Button
                   variant="ghost"
@@ -803,7 +894,7 @@ function MethodList({
                   disabled={busy || index === draft.length - 1}
                   onClick={() => move(index, 1)}
                 >
-                  <ArrowDown className="size-4" aria-hidden />
+                  <IconArrowDown className="size-4" aria-hidden />
                 </Button>
               </div>
             )}

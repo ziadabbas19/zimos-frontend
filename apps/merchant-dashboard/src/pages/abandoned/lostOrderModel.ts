@@ -77,37 +77,6 @@ export interface LostOrderRowActions {
 }
 
 /* ---------------------------------------------------------------- *
- * Dates of the filter sheet, in the device's own days.
- * ---------------------------------------------------------------- */
-
-export function dayString(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-export type RangePreset = "today" | "7" | "30";
-const PRESETS: readonly RangePreset[] = ["today", "7", "30"];
-const PRESET_DAYS: Record<RangePreset, number> = { today: 0, "7": 7, "30": 30 };
-
-/** Today, the last 7 days or the last 30, as the two values of the date fields. */
-export function rangeOf(preset: RangePreset): { from: string; to: string } {
-  const days = PRESET_DAYS[preset];
-  const today = new Date();
-  const start = new Date(today);
-  start.setDate(today.getDate() - (days === 0 ? 0 : days - 1));
-  return { from: dayString(start), to: dayString(today) };
-}
-
-/** Which shortcut the two dates amount to today, if any. */
-export function presetOf(from: string, to: string): RangePreset | null {
-  if (!from || !to) return null;
-  for (const preset of PRESETS) {
-    const range = rangeOf(preset);
-    if (range.from === from && range.to === to) return preset;
-  }
-  return null;
-}
-
-/* ---------------------------------------------------------------- *
  * Search over the rows already on screen (the API has no text search).
  * ---------------------------------------------------------------- */
 

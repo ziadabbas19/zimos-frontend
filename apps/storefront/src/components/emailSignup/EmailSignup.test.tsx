@@ -105,12 +105,12 @@ describe("the footer signup", () => {
     request.mockRejectedValueOnce(Object.assign(Object.create(ApiError.prototype), { status: 429, message: "slow down" }));
     fireEvent.change(field, { target: { value: "a@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Subscribe" }));
-    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Too many tries. Please wait a minute and try again."));
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toBe("Too many attempts. Wait a minute and try again."));
   });
 
   it("speaks Arabic, right to left, with the address kept left to right", () => {
     renderIn(<FooterEmailSignup />, { ...OFF, footer: {} }, "ar");
-    expect(screen.getByText("خليك أول من يعرف بعروضنا على الإيميل")).toBeTruthy();
+    expect(screen.getByText("احصل على عروضنا بالبريد الإلكتروني")).toBeTruthy();
     const button = screen.getByRole("button", { name: "اشترك" });
     expect(button.closest("[dir]")?.getAttribute("dir")).toBe("rtl");
     expect((screen.getByLabelText("البريد الإلكتروني") as HTMLInputElement).getAttribute("dir")).toBe("ltr");

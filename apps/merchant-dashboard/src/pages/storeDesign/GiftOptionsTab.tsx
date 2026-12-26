@@ -26,14 +26,14 @@ import { GroupBlock, InputRow, STACK, SelectRow, SettingsSkeleton } from "./sect
 const STRINGS = {
   en: {
     title: "Gift options",
-    description: "Shoppers can mark the order as a gift, have it gift-wrapped and write a message. The message prints on the waybill and shows on the order page for whoever packs.",
+    description: "The gift message prints on the waybill and shows on the order page.",
     stateOn: "On",
     stateOff: "Off",
     enabled: "Offer gift options at checkout",
     enabledHint: "Adds “Is this a gift?” to the checkout.",
     wrap: "Gift-wrap product",
-    wrapNone: "No wrap — a message only",
-    wrapHint: "A normal product you make and price, like “Gift wrap”. Choosing it adds one at its price to the order.",
+    wrapNone: "No wrap, a message only",
+    wrapHint: "A product you price, like “Gift wrap”. Choosing it adds one at its price to the order.",
     wrapOff: "This product is not on sale, so shoppers won't see the wrap. Turn it on from its page.",
     wrapCreate: "Make a gift-wrap product",
     wrapRefused: "That product isn't in your store anymore. Choose another one.",
@@ -50,14 +50,14 @@ const STRINGS = {
   },
   ar: {
     title: "خيارات الهدايا",
-    description: "يستطيع العميل تحديد أن الطلب هدية، وطلب تغليفه، وكتابة رسالة. تُطبع الرسالة على البوليصة وتظهر في صفحة الطلب لمن يجهّزه.",
+    description: "تُطبع رسالة الإهداء على البوليصة وتظهر في صفحة الطلب.",
     stateOn: "مفعّلة",
     stateOff: "متوقفة",
     enabled: "عرض خيارات الهدايا في صفحة الدفع",
-    enabledHint: "تضيف خيار «ده هدية؟» إلى صفحة الدفع.",
+    enabledHint: "تضيف خيار «هل هذه هدية؟» إلى صفحة الدفع.",
     wrap: "منتج التغليف",
-    wrapNone: "بدون تغليف — رسالة فقط",
-    wrapHint: "منتج عادي تنشئه وتسعّره، مثل «تغليف هدية». إذا اختاره العميل أُضيفت قطعة منه إلى الطلب بسعره.",
+    wrapNone: "بدون تغليف، رسالة فقط",
+    wrapHint: "منتج تسعّره، مثل «تغليف هدية». إذا اختاره العميل أُضيفت قطعة منه إلى الطلب بسعره.",
     wrapOff: "هذا المنتج غير مفعّل، لذلك لن يرى العميل التغليف. فعّله من صفحته.",
     wrapCreate: "إنشاء منتج للتغليف",
     wrapRefused: "هذا المنتج لم يعد في متجرك. اختر غيره.",
@@ -68,7 +68,7 @@ const STRINGS = {
     previewGift: "ده هدية؟",
     previewWrap: "غلّفها كهدية (+{price})",
     previewMessage: "رسالة الإهداء",
-    previewCounter: "٠/{max}",
+    previewCounter: "0/{max}",
     previewHide: "اخفي الأسعار في الشحنة",
     saved: "تم الحفظ.",
   },
@@ -188,7 +188,7 @@ function GiftOptionsForm({ data, onSaved }: { data: GiftOptionsSettings; onSaved
         {!wrapVariantId && <SettingsLinkRow to="/catalog/new" label={t.wrapCreate} icon={IconGift} tone="pink" />}
         <InputRow
           label={t.messageLength}
-          hint={fmt(t.messageLengthHint, bounds)}
+          note={fmt(t.messageLengthHint, bounds)}
           error={lengthValid ? undefined : fmt(t.messageLengthInvalid, bounds)}
           type="number"
           inputMode="numeric"

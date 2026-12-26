@@ -1,14 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Button, ZLoader } from "@store-builder/ui";
-import { websiteRevisionsList, type PublishProblem, type Website, type WebsitePage } from "@store-builder/api-client";
+import { Alert, Button, ZLoader, cn } from "@store-builder/ui";
+import { dashboardSetupGuide, websiteRevisionsList, type PublishProblem, type Website, type WebsitePage } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
-import { IconHome, IconPage } from "@/components/icons";
+import { IconCaretDown, IconCaretRight, IconHome, IconPage } from "@/components/icons";
+import { HelpMark } from "@/components/HelpMark";
 import { Sheet } from "@/components/Sheet";
 import { StatusBadge } from "@/components/StatusBadge";
 import { pluralOf } from "@/lib/plural";
-import { useT } from "@/i18n/LocaleContext";
+import { useAsync } from "@/lib/useAsync";
+import { intlLocaleOf, useLocale, useT } from "@/i18n/LocaleContext";
 import { SHELL_STRINGS } from "./shellStrings";
+import { STORE_COPIES_ENABLED } from "@/lib/features";
+import { loadCollections } from "../storePlaces";
+import type { StoreLook } from "../storeLook";
+import { publishWarnings, type PublishWarning } from "./publishChecks";
+import { loadRunningOffers } from "./runningOffers";
 import { localPublishProblems, pageChange } from "./treeTools";
+import { numberFormat } from "@/lib/numbers";
 
 /**
  * How many pages the live version holds. Only the published-versions list
@@ -36,6 +44,63 @@ function useLivePageCount(active: boolean, workspaceId: string, website: Website
   return known && known.revisionId === revisionId ? known.pages : null;
 }
 
+/** The changed pages named one by one; the rest are counted. */
+const SHOWN_PAGES = 4;
+
+/**
+ * What is worth checking before customers see it: one line that says how many,
+ * and behind it each with the way to its place. None of it stops the publish.
+ */
+function Warnings({ warnings, onOpen }: { warnings: PublishWarning[]; onOpen: (warning: PublishWarning) => void }) {
+  const t = useT(SHELL_STRINGS);
+  const { locale } = useLocale();
+  const [shown, setShown] = useState(false);
+  return (
+    <section data-slot="publish-warnings" className="rounded-[0.875rem] ring-1 ring-line">
+      <button
+        type="button"
+        aria-expanded={shown}
+        onClick={() => setShown(!shown)}
+        className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-[0.875rem] px-3 text-start text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        <span className="min-w-0 flex-1">{pluralOf(t, "warningsTitle", warnings.length)}</span>
+        <span className="text-primary">{shown ? t.warningsHide : t.warningsShow}</span>
+        <IconCaretDown className={cn("size-4 text-ink-soft transition-transform motion-reduce:transition-none", shown && "rotate-180")} aria-hidden />
+      </button>
+      {shown && (
+        <ul className="border-t border-line p-1">
+          {warnings.map((warning) => (
+            <li key={`${warning.kind}-${warning.page?.id ?? warning.part ?? ""}`}>
+              <button
+                type="button"
+                onClick={() => onOpen(warning)}
+                className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-[0.625rem] px-2 py-1.5 text-start hover:bg-paper-sunken focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm text-ink">
+                    {t[`warning_${warning.kind}`]}
+                    {warning.count > 1 && <span className="text-ink-soft"> ({numberFormat({}, intlLocaleOf(locale)).format(warning.count)})</span>}
+                  </span>
+                  <span className="block truncate text-sm text-ink-soft">
+                    <bdi>{warning.page?.title ?? t[`warningPart_${warning.part ?? "header"}`]}</bdi>
+                    {warning.details.map((detail) => (
+                      <span key={detail}>
+                        {" · "}
+                        <bdi>{detail}</bdi>
+                      </span>
+                    ))}
+                  </span>
+                </span>
+                <IconCaretRight className="size-4 shrink-0 text-ink-soft rtl:-scale-x-100" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /**
  * "Publish" opens this instead of publishing at once: it says what will change,
  * what stands in the way, and holds the one button that does it.
@@ -60,8 +125,10 @@ export function PublishSheet({
   error,
   problems,
   lookDirty,
+  look = null,
   onPublish,
   onOpenPage,
+  onOpenWarning,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -77,8 +144,12 @@ export function PublishSheet({
   problems: PublishProblem[];
   /** The look has changes: they are saved by the publish itself (usePublishFlow). */
   lookDirty: boolean;
+  /** The store look as it will go live: its menu, footer and announcement are checked with the pages. */
+  look?: StoreLook | null;
   onPublish: () => void;
   onOpenPage: (pageId: string) => void;
+  /** «Show me»: closes the sheet and opens the very place a warning is about. */
+  onOpenWarning: (warning: PublishWarning) => void;
 }) {
   const t = useT(SHELL_STRINGS);
   const livePageCount = useLivePageCount(open, workspaceId, website);
@@ -88,9 +159,32 @@ export function PublishSheet({
     () => (open ? pages.map((page) => ({ page, change: pageChange(page) })).filter((row) => row.change !== "same") : []),
     [open, pages]
   );
+  // What a shopper would trip over (publishChecks): said here, never a refusal. The lists it needs are
+  // asked for when the sheet opens; until they come, or if they don't, only what needs none is said.
+  const lists = useAsync(
+    async () =>
+      open
+        ? Promise.all([loadCollections(workspaceId, { fresh: true }).catch(() => null), look?.announcement.enabled ? loadRunningOffers(workspaceId) : null])
+        : ([null, null] as const),
+    [open, workspaceId, look?.announcement.enabled]
+  );
+  const warnings = useMemo(
+    () => (open && !checking ? publishWarnings({ pages, look, collections: lists.data?.[0] ?? null, offers: lists.data?.[1] ?? null }) : []),
+    [open, checking, pages, look, lists.data]
+  );
+  // The store sells whatever the pages say: with no delivery price every order comes in with delivery at 0.
+  // Read on its own, so a slow or refused answer holds nothing else back.
+  const guide = useAsync(
+    () => (open ? dashboardSetupGuide(apiClient, workspaceId).catch(() => null) : Promise.resolve(null)),
+    [open, workspaceId]
+  );
+  const noShippingRate = guide.data?.steps.some((step) => step.key === "shipping" && !step.done) ?? false;
   const firstPublish = !website?.publishedRevisionId;
+  // A kept copy, or the store it once took the place of (gallery/StoreCopies.tsx).
+  const replaces = STORE_COPIES_ENABLED && website !== null && website.status !== "published" && Boolean(website.copyName || website.publishedRevisionId);
+  // Its own pages all go live then: the count is of a store that was live once.
   const removed =
-    livePageCount === null ? 0 : Math.max(0, livePageCount - pages.filter((page) => page.publishedData != null).length);
+    livePageCount === null || replaces ? 0 : Math.max(0, livePageCount - pages.filter((page) => page.publishedData != null).length);
   const blocked = publishing || checking || local.length > 0 || !website;
 
   return (
@@ -113,6 +207,8 @@ export function PublishSheet({
       }
     >
       <div className="space-y-4">
+        {replaces && <p className="rounded-[0.875rem] bg-primary-soft px-3 py-2.5 text-sm leading-6 text-ink">{t.publishReplaces}</p>}
+
         {checking ? (
           <p role="status" className="flex items-center gap-2 text-sm text-ink-soft">
             <ZLoader size="sm" className="shrink-0" aria-hidden />
@@ -123,12 +219,18 @@ export function PublishSheet({
             {t.publishFirst} <span className="text-ink-soft">({pluralOf(t, "pages", pages.length)})</span>
           </p>
         ) : changes.length === 0 && removed === 0 ? (
-          <p className="text-sm leading-6 text-ink">{t.publishNothing}</p>
+          // With only the look waiting, the line about it says all there is.
+          !lookDirty && <p className="text-sm leading-6 text-ink">{t.publishNothing}</p>
         ) : (
           <section>
-            <h3 className="text-sm font-semibold text-ink-soft">{t.publishWhat}</h3>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-ink-soft">{t.publishWhat}</h3>
+              <HelpMark>
+                {t.publishAll} {t.publishSeoNote}
+              </HelpMark>
+            </div>
             <ul className="mt-2 space-y-1">
-              {changes.map(({ page, change }) => {
+              {changes.slice(0, SHOWN_PAGES).map(({ page, change }) => {
                 const PageIcon = page.pageType === "home" ? IconHome : IconPage;
                 return (
                   <li key={page.id} className="flex min-h-11 items-center gap-2.5 rounded-[0.875rem] bg-paper-sunken px-2.5 py-1.5">
@@ -148,6 +250,7 @@ export function PublishSheet({
                 );
               })}
             </ul>
+            {changes.length > SHOWN_PAGES && <p className="mt-1.5 text-sm text-ink-soft">{pluralOf(t, "morePages", changes.length - SHOWN_PAGES)}</p>}
             {removed > 0 && <p className="mt-2 text-sm text-ink">{pluralOf(t, "removedPages", removed)}</p>}
           </section>
         )}
@@ -190,6 +293,18 @@ export function PublishSheet({
           </section>
         )}
 
+        {noShippingRate && (
+          <p data-slot="publish-shipping-note" className="rounded-[0.875rem] bg-accent-soft px-3 py-2.5 text-sm leading-6 text-ink">
+            {t.noShippingRate}{" "}
+            {/* In a tab of its own: the page being edited stays where it is. */}
+            <a href="/shipping" target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">
+              {t.setShippingRate}
+            </a>
+          </p>
+        )}
+
+        {warnings.length > 0 && <Warnings warnings={warnings} onOpen={onOpenWarning} />}
+
         {problems.length > 0 && (
           <Alert variant="danger">
             <p className="font-medium">{t.problemsTitle}</p>
@@ -210,10 +325,6 @@ export function PublishSheet({
         )}
 
         {error && <Alert variant="danger">{error}</Alert>}
-
-        <p className="text-sm leading-5 text-ink-soft">
-          {t.publishAll} {t.publishSeoNote}
-        </p>
       </div>
     </Sheet>
   );

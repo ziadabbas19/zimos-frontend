@@ -1,9 +1,11 @@
 import { useId, useMemo, useState } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import { ApiError, apiErrorCode, type OrderBumpSettings } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { OfferPicker } from "@/components/OfferPicker";
@@ -19,7 +21,7 @@ const STRINGS = {
   en: {
     title: "Checkout add-on offer",
     description:
-      "One of your offers, shown as an “Add to your order” tick box above the order button on product pages and at checkout. Ticked, it joins the same order: one confirmation, one shipment, and its price, weight and shipping counted with the rest.",
+      "An “Add to your order” tick box above the order button, on product pages and at checkout. Ticked, the offer joins the same order and shipment, its price, weight and shipping counted with the rest.",
     enabled: "Offer an add-on at checkout",
     enabledHint: "It is hidden while its offer is out of stock, and not shown on its own product's page or when that product is already in the cart.",
     offer: "The offer",
@@ -40,7 +42,7 @@ const STRINGS = {
   ar: {
     title: "العرض الإضافي عند الدفع",
     description:
-      "أحد عروضك يظهر كخانة «أضف لطلبك» فوق زر الطلب في صفحات المنتجات وصفحة إتمام الطلب. عند اختياره يُضاف إلى الطلب نفسه: تأكيد واحد وشحنة واحدة، ويُحسب سعره ووزنه وشحنه مع باقي الطلب.",
+      "خانة «أضف لطلبك» فوق زر الطلب في صفحات المنتجات وصفحة إتمام الطلب. عند اختيارها يُضاف العرض إلى الطلب والشحنة نفسيهما، ويُحسب سعره ووزنه وشحنه مع باقي الطلب.",
     enabled: "عرض إضافة عند الدفع",
     enabledHint: "يُخفى إذا نفد مخزون العرض، ولا يظهر في صفحة منتجه نفسه أو إذا كان المنتج في السلة بالفعل.",
     offer: "العرض",
@@ -89,6 +91,7 @@ export function OrderBumpSettingsSection() {
 
   const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  useReportDirty(editable && dirty);
   const set = (patch: Partial<Required<OrderBumpSettings>>) => {
     setDraft((current) => ({ ...current, ...patch }));
     setError(null);
@@ -141,41 +144,50 @@ export function OrderBumpSettingsSection() {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
 
       <div className="mt-4 space-y-5">
         {!editable && <Alert>{t.readOnly}</Alert>}
 
-        <label htmlFor={enabledId} className="flex min-h-11 cursor-pointer items-start gap-3">
-          <input
-            id={enabledId}
-            type="checkbox"
-            className="mt-1 size-4 shrink-0 accent-primary"
-            checked={draft.enabled}
-            disabled={!editable || saving}
-            onChange={(e) => set({ enabled: e.target.checked })}
-          />
-          <span>
-            <span className="block text-sm font-medium text-ink">{t.enabled}</span>
-            <span className="block text-sm text-ink-soft">{t.enabledHint}</span>
-          </span>
-        </label>
+        <div className="flex items-center gap-1.5">
+          <label htmlFor={enabledId} className="flex min-h-11 cursor-pointer items-start gap-3">
+            <input
+              id={enabledId}
+              type="checkbox"
+              className="mt-1 size-4 shrink-0 accent-primary"
+              checked={draft.enabled}
+              disabled={!editable || saving}
+              onChange={(e) => set({ enabled: e.target.checked })}
+            />
+            <span>
+              <span className="block text-sm font-medium text-ink">{t.enabled}</span>
+            </span>
+          </label>
+          <HelpMark>{t.enabledHint}</HelpMark>
+        </div>
 
-        <fieldset className="space-y-4" disabled={!editable || saving}>
-          <OfferPicker
-            workspaceId={workspaceId}
-            value={draft.offer_id}
-            onChange={(offerId) => set({ offer_id: offerId })}
-            disabled={!editable || saving}
-            label={t.offer}
-            hint={t.offerHint}
-          />
+        <fieldset className="grid gap-x-6 gap-y-4 @4xl:grid-cols-2" disabled={!editable || saving}>
+          <div className="min-w-0 @4xl:row-span-2">
+            <OfferPicker
+              workspaceId={workspaceId}
+              value={draft.offer_id}
+              onChange={(offerId) => set({ offer_id: offerId })}
+              disabled={!editable || saving}
+              label={t.offer}
+              hint={t.offerHint}
+            />
+          </div>
 
           <div className="space-y-1.5">
-            <label htmlFor={headingId} className="text-sm font-medium text-ink">
-              {t.heading}
-            </label>
+            <div className="flex items-center gap-1.5">
+              <label htmlFor={headingId} className="text-sm font-medium text-ink">
+                {t.heading}
+              </label>
+              <HelpMark>{t.headingHint}</HelpMark>
+            </div>
             <input
               id={headingId}
               value={draft.title ?? ""}
@@ -185,8 +197,7 @@ export function OrderBumpSettingsSection() {
               aria-describedby={`${headingId}-hint`}
               className="flex h-11 w-full rounded-[0.5rem] border border-line-strong bg-paper-raised px-3 text-sm text-ink focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50"
             />
-            <p id={`${headingId}-hint`} className="flex justify-between gap-3 text-xs text-ink-soft">
-              <span>{t.headingHint}</span>
+            <p id={`${headingId}-hint`} className="text-end text-xs text-ink-soft">
               <span>{counter(draft.title, TITLE_MAX)}</span>
             </p>
           </div>

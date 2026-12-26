@@ -1,6 +1,6 @@
 "use client";
 
-import { storefrontQuoteExtras, storefrontQuoteRewards, storefrontShippingQuoteFor, type StorefrontQuoteExtras } from "@store-builder/api-client";
+import { cartRewardsShipFree, storefrontQuoteExtras, storefrontQuoteRewards, storefrontShippingQuoteFor, type StorefrontQuoteExtras } from "@store-builder/api-client";
 import { useEffect, useState } from "react";
 import type { ApiClient, CartRewardsQuote, ComboSelection, FreeShippingProgress, ShippingQuote } from "@store-builder/api-client";
 import { CART_REWARDS_ENABLED } from "./features";
@@ -140,7 +140,9 @@ export function useShippingQuote({
     return { line: state.key === requestKey ? { kind: "on_confirmation" } : { kind: "calculating" }, amount: 0, freeShipping: null, extras, rewards: null, lineSavings: 0, stale };
   }
 
-  const line = shippingLineFor(state.quote, { hasGovernorate: Boolean(province), fresh: state.key === requestKey });
+  const priced = shippingLineFor(state.quote, { hasGovernorate: Boolean(province), fresh: state.key === requestKey });
+  // A store that confirms shipping on the call has still promised it free with this reward: the order is placed so.
+  const line: ShippingLine = priced.kind === "on_confirmation" && cartRewardsShipFree(rewards) ? { kind: "free" } : priced;
   const freeShipping = quotePricesShipping(state.quote) ? (state.quote.freeShipping ?? null) : null;
   const options = line.kind === "amount" || line.kind === "free" ? quoteOptionsOf(state.quote) : [];
   return { line, amount: line.kind === "amount" ? line.amount : 0, freeShipping, extras, options, rewards, lineSavings, stale };

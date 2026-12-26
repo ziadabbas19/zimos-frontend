@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { Cart } from "@store-builder/api-client";
+import { cartRewardsShipFree, type Cart } from "@store-builder/api-client";
 import { useTweenedNumber } from "@store-builder/ui/cart-rewards";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { GOVERNORATES } from "@/lib/egypt";
@@ -78,7 +78,7 @@ export function CartShippingSummary({
   const shownSubtotal = useTweenedNumber(Number(cart.subtotal));
   const shownTotal = useTweenedNumber(total);
   // A free-shipping reward: the fee it saves, struck through in the shipping row.
-  const waivedFee = rewards?.applied?.freeShipping && rewards.shippingFeeAmount ? rewards.shippingFeeAmount : 0;
+  const waivedFee = rewards && cartRewardsShipFree(rewards) && rewards.shippingFeeAmount ? rewards.shippingFeeAmount : 0;
 
   return (
     <div className="space-y-3">

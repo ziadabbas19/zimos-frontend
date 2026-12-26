@@ -140,7 +140,7 @@
                         "type": "xs_hero",
                         "props": {
                           "look": "08",
-                          "heading": "Nike New Collection!",
+                          "heading": "The New Collection!",
                           "text": "Discover the latest sneakers, designed to bring comfort, performance and style together. Your next step starts here.",
                           "image": "/xs/08/banner-img.png",
                           "buttonLabel": "Shop Now",

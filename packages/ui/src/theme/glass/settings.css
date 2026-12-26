@@ -9,21 +9,15 @@
    which is portalled outside it — is the same glass.
 
    Text: var(--color-ink) and var(--lg-ink-soft) on the panes, var(--lg-on-brand) on the
-   selection fill; the glyph on an icon tile is always white, and every tile colour holds
-   it at 3:1 or better at both ends of its gradient (worked out from the values: orange,
-   the weakest, is 3.4:1 at its light end; the brand is 5.2:1). The tiles do not change
-   with the theme, so the same holds in the dark one. */
+   selection fill; the glyph on an icon tile is its own colour, and holds 3:1 or better on
+   the tile in both themes. Without glass the tiles are solid, with a white glyph. */
 :root:not([data-glass="off"]) {
   /* A row of the list under the pointer: a lighter pane on the pane (the side menu's recipe). */
   --settings-row-hover: color-mix(in srgb, var(--color-paper-raised) 62%, transparent);
   --settings-row-press: color-mix(in srgb, var(--color-paper-raised) 84%, transparent);
   --settings-chip: var(--lg-rim-line), 0 0 0 1px var(--lg-edge), 0 1px 2px rgb(18 44 110 / 0.06);
-  /* The bead at a row's end (a count, «جديد»), and the same on the selection fill. */
-  --settings-badge: color-mix(in srgb, var(--color-ink) 8%, transparent);
-  --settings-badge-on-brand: rgb(8 16 48 / 0.24);
-  --settings-badge-on-brand-rim: inset 0 0 0 1px rgb(255 255 255 / 0.24);
-  /* An icon tile: light caught on its top edge, a shade along the bottom, a short shadow under it. */
-  --settings-tile-rim: inset 0 1px 0 0 rgb(255 255 255 / 0.34), inset 0 -1px 0 0 rgb(0 0 0 / 0.1), 0 1px 2px rgb(18 44 110 / 0.2);
+  /* The bead at a row's end (a count, «جديد»). */
+  --settings-badge: color-mix(in srgb, var(--wash) 8%, transparent);
   /* The switch: the grey well when off, the glow under it when on, the thumb's shadow. */
   --settings-track-off: color-mix(in srgb, var(--color-line-strong) 60%, transparent);
   --settings-track-well: inset 0 1px 2px 0 rgb(18 44 110 / 0.16), inset 0 0 0 1px var(--lg-edge);
@@ -35,53 +29,20 @@
     --settings-row-press: rgb(255 255 255 / 0.11);
     --settings-chip: var(--lg-rim-line), 0 0 0 1px var(--lg-edge);
     --settings-badge: rgb(255 255 255 / 0.1);
-    /* The selection fill is light in the dark theme and its text dark: the bead lifts instead of sinking. */
-    --settings-badge-on-brand: rgb(255 255 255 / 0.34);
-    --settings-badge-on-brand-rim: inset 0 0 0 1px rgb(255 255 255 / 0.3);
-    --settings-tile-rim: inset 0 1px 0 0 rgb(255 255 255 / 0.26), inset 0 -1px 0 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(0 0 0 / 0.4);
     --settings-track-well: inset 0 1px 2px 0 rgb(0 0 0 / 0.4), inset 0 0 0 1px var(--lg-edge);
     --settings-thumb-shadow: 0 1px 1px rgb(0 0 0 / 0.3), 0 2px 5px rgb(0 0 0 / 0.45);
   }
 
   /* ---------------------------------------------------------------- *
-   * Icon tiles. Eight colours, each a gradient of two close stops: the
-   * colour itself and a deeper one. Blue is the store's own colour, so
-   * a product with another brand gets its own tile; the other seven are
-   * fixed hues. The glyph on them is white.
+   * Icon tiles: the glyph in quiet ink on a breath of grey, the square of
+   * every other page (IconTile). The list's one colour is the open section.
    * ---------------------------------------------------------------- */
   .zimos-settings-tile {
-    --settings-tone-a: var(--brand);
-    --settings-tone-b: color-mix(in srgb, var(--brand) 80%, black);
-    background-image: linear-gradient(160deg, var(--settings-tone-a) 0%, var(--settings-tone-b) 100%);
-    box-shadow: var(--settings-tile-rim);
+    background-color: color-mix(in srgb, var(--wash) 5%, var(--color-paper-raised));
+    color: var(--color-ink-soft);
   }
-  .zimos-settings-tile[data-tone="green"] {
-    --settings-tone-a: #1f9d51;
-    --settings-tone-b: #147f3d;
-  }
-  .zimos-settings-tile[data-tone="orange"] {
-    --settings-tone-a: #e8620e;
-    --settings-tone-b: #cc4b06;
-  }
-  .zimos-settings-tile[data-tone="red"] {
-    --settings-tone-a: #e5443f;
-    --settings-tone-b: #c92a2a;
-  }
-  .zimos-settings-tile[data-tone="purple"] {
-    --settings-tone-a: #8b4ff0;
-    --settings-tone-b: #7034d4;
-  }
-  .zimos-settings-tile[data-tone="gray"] {
-    --settings-tone-a: #767d8a;
-    --settings-tone-b: #5f6673;
-  }
-  .zimos-settings-tile[data-tone="teal"] {
-    --settings-tone-a: #0e9597;
-    --settings-tone-b: #0a777e;
-  }
-  .zimos-settings-tile[data-tone="pink"] {
-    --settings-tone-a: #e6468e;
-    --settings-tone-b: #c92a73;
+  &.dark .zimos-settings-tile {
+    background-color: color-mix(in srgb, var(--wash) 9%, var(--color-paper-raised));
   }
 
   /* ---------------------------------------------------------------- *
@@ -140,22 +101,16 @@
       box-shadow: var(--settings-chip);
     }
 
-    /* Where you are: the shared selection fill — the one the main button, the
-       current side-menu row and the chosen segment have. */
+    /* Where you are: the shared selection tint — the one the current side-menu
+       row and the chosen segment have. */
     .zimos-settings-item[aria-current] {
-      background-color: var(--lg-brand-solid);
-      background-image: var(--lg-brand-grad);
-      color: var(--lg-on-brand);
-      box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.28), var(--lg-brand-glow);
-    }
-    /* Its tile keeps its own colour; a light rim sets it off the fill (a blue tile on the blue pill). */
-    .zimos-settings-item[aria-current] .zimos-settings-tile {
-      box-shadow: var(--settings-tile-rim), 0 0 0 1px rgb(255 255 255 / 0.42);
+      background-color: var(--lg-on-fill);
+      color: var(--lg-on-ink);
     }
     .zimos-settings-item[aria-current] .zimos-settings-badge {
-      background-color: var(--settings-badge-on-brand);
-      color: var(--lg-on-brand);
-      box-shadow: var(--settings-badge-on-brand-rim);
+      background-color: var(--color-paper-raised);
+      color: var(--lg-on-ink);
+      box-shadow: none;
     }
   }
 
@@ -237,7 +192,7 @@
   }
   .zimos-settings-switch-thumb {
     background-color: #fff;
-    background-image: linear-gradient(180deg, #fff 0%, #eef1f7 100%);
+    background-image: linear-gradient(180deg, #fff 0%, #eceffc 100%);
     box-shadow: var(--settings-thumb-shadow);
   }
   @media (prefers-reduced-motion: reduce) {

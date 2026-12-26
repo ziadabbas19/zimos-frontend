@@ -28,8 +28,8 @@
  * showing unsaved settings) read through the same functions.
  */
 
-// Type only: this file has no imports at run time, so node:test reads it as it is (storeShell.test.mjs).
 import type { PerDevice } from "./deviceValue";
+import { ALWAYS_LIGHT_ENABLED } from "./features";
 
 /** A link as the merchant wrote it. `href` is site-relative or absolute; see `shellHref`. */
 export interface ShellLink {
@@ -103,6 +103,12 @@ export interface FooterShell {
   /** Such a footer's columns and bottom row, as saved; read and checked by lib/xsLayout. */
   columns?: unknown;
   bottom?: unknown;
+  /** The strip along such a footer's top, as saved; read and checked by lib/xsLayout. */
+  features?: unknown;
+  /** Such a footer as a panel of its own: rounded at the top, lifted off the page. */
+  raised?: boolean;
+  /** Its link groups fold under their titles on a phone. */
+  fold?: boolean;
 }
 
 /** Caps applied on read, so a hand-edited blob can't blow the header up. */
@@ -119,7 +125,8 @@ export const DEFAULT_HEADER: HeaderShell = {
   logoAlign: "start",
   showCart: true,
   showLanguage: true,
-  showTheme: true,
+  // No light/dark switch where every store is light (lib/features ALWAYS_LIGHT_ENABLED).
+  showTheme: !ALWAYS_LIGHT_ENABLED,
   showTrackOrder: true,
   sticky: true,
   layout: "top",
@@ -207,7 +214,7 @@ export function readHeaderShell(themeSettings: Blob | null | undefined): HeaderS
     logoAlign: logo?.align === "center" ? "center" : "start",
     showCart: shown(show, "cart"),
     showLanguage: shown(show, "language"),
-    showTheme: shown(show, "theme"),
+    showTheme: !ALWAYS_LIGHT_ENABLED && shown(show, "theme"),
     showTrackOrder: shown(show, "trackOrder"),
     sticky: header.sticky !== false,
     // Only the one known value moves the navigation; anything else is the top bar.
@@ -250,6 +257,9 @@ export function readFooterShell(themeSettings: Blob | null | undefined): FooterS
     logoAsName: objectOf(footer.logo)?.name === true,
     columns: footer.columns,
     bottom: footer.bottom,
+    features: footer.features,
+    raised: footer.raised === true,
+    fold: footer.fold === true,
   };
 }
 

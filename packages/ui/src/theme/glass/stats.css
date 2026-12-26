@@ -41,9 +41,9 @@
      hairline of the same colour keeps the pill readable as a pill when the
      whole card takes that tint. */
   [data-kpi] [data-slot="kpi-chip"] {
-    background-color: color-mix(in srgb, var(--color-ink) 7%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 7%, transparent);
     color: var(--lg-ink-soft);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wash) 5%, transparent);
   }
   [data-kpi] [data-slot="kpi-chip"][data-tone="good"] {
     background-color: color-mix(in srgb, var(--color-success-soft) 88%, transparent);
@@ -58,7 +58,7 @@
   /* On dark glass the soft tokens are nearly black and would read as holes
      in the pane, so the tint is mixed from the colour itself. */
   &.dark [data-kpi] [data-slot="kpi-chip"] {
-    background-color: color-mix(in srgb, var(--color-ink) 10%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 10%, transparent);
     box-shadow:
       inset 0 1px 0 0 rgb(255 255 255 / 0.07),
       inset 0 0 0 1px rgb(255 255 255 / 0.04);
@@ -86,10 +86,10 @@
 
   /* The skeleton: frosted bars, not grey blocks. */
   [data-kpi] [data-slot="kpi-bone"] {
-    background-color: color-mix(in srgb, var(--color-ink) 9%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 9%, transparent);
   }
   [data-kpi] [data-slot="kpi-bone-wash"] {
-    background-image: linear-gradient(to top, color-mix(in srgb, var(--color-ink) 8%, transparent), transparent);
+    background-image: linear-gradient(to top, color-mix(in srgb, var(--wash) 8%, transparent), transparent);
   }
 
   /* A card rises and settles on the soft spring, and the tint it takes under

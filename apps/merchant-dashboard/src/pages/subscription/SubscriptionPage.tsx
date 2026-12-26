@@ -89,8 +89,8 @@ function SubscriptionView() {
   };
 
   return (
-    <div className="max-w-5xl space-y-6">
-      <PageHeader title={t.title} description={t.description} />
+    <div className="max-w-6xl space-y-6">
+      <PageHeader title={t.title} />
 
       <section className="rounded-[var(--radius-card)] border border-line bg-paper-raised p-5">
         <DataState loading={billing.loading && !billing.data} error={billing.error} onRetry={() => void billing.refresh()}>

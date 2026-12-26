@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 
 // The Mac switch of the dashboard (the one of the protection rules, pages/fraud/rules/RuleFields.tsx):
 // a 48x28 track and a thumb that slides along the reading direction — translate only, on the house
@@ -57,31 +58,43 @@ export interface SwitchRowProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   label: string;
+  /** What the switch does: behind a question mark beside the label. */
   hint?: string;
+  /** Read while filling it in (a format, a live figure, a consequence): always printed. */
+  note?: string;
   disabled?: boolean;
   className?: string;
 }
 
-/** A switch with its label and hint. The whole row is the target, at least 44px tall. */
-export function SwitchRow({ checked, onChange, label, hint, disabled = false, className }: SwitchRowProps) {
-  const hintId = useId();
+/** A switch with its label. The whole row is the target, at least 44px tall. */
+export function SwitchRow({ checked, onChange, label, hint, note, disabled = false, className }: SwitchRowProps) {
+  const id = useId();
+  const labelId = useId();
+  const noteId = useId();
   return (
-    <label className={cn("flex min-h-11 cursor-pointer items-center gap-3 py-1 has-[:disabled]:cursor-default", className)}>
+    <label htmlFor={id} className={cn("flex min-h-11 cursor-pointer items-center gap-3 py-1 has-[:disabled]:cursor-default", className)}>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm leading-6 font-medium text-ink">{label}</span>
-        {hint && (
-          <span id={hintId} className="block text-[13px] leading-5 text-ink-soft">
-            {hint}
+        <span className="flex items-center gap-1.5">
+          <span id={labelId} className="text-sm leading-6 font-medium text-ink">
+            {label}
+          </span>
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </span>
+        {note && (
+          <span id={noteId} className="block text-[13px] leading-5 text-ink-soft">
+            {note}
           </span>
         )}
       </span>
       <input
+        id={id}
         type="checkbox"
         role="switch"
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        aria-describedby={hint ? hintId : undefined}
+        aria-labelledby={labelId}
+        aria-describedby={note ? noteId : undefined}
         className={SWITCH}
       />
     </label>

@@ -2,8 +2,9 @@ import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEv
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, cn } from "@store-builder/ui";
 import { IconCaretDown } from "@/components/icons";
-import { fmt, getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { pluralOf } from "@/lib/plural";
+import { numberFormat } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -60,12 +61,12 @@ const MASK =
   "linear-gradient(to right, transparent, #000 var(--chip-fade-left, 0px), #000 calc(100% - var(--chip-fade-right, 0px)), transparent)";
 const MASK_STYLE: CSSProperties = { maskImage: MASK, WebkitMaskImage: MASK };
 
-// One chip: a full pill, 40px tall with a mouse and 44px under a finger.
+// One chip: the corner of a button, 38px tall with a mouse and 44px under a finger.
 const CHIP =
-  "zimos-chip inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full text-sm font-medium whitespace-nowrap select-none pointer-coarse:h-11 " +
+  "zimos-chip inline-flex h-9.5 shrink-0 cursor-pointer items-center gap-2 rounded-[var(--radius)] text-[13.5px] font-semibold whitespace-nowrap select-none pointer-coarse:h-11 " +
   "transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:active:scale-100";
-// The solid look, used when the glass layer is off; glass/list.css gives the pane and the brand gradient.
+// The solid look, used when the glass layer is off; glass/list.css gives the pane and the brand tint.
 const CHIP_ON = "bg-primary text-primary-foreground forced-colors:bg-[color:Highlight] forced-colors:text-[color:HighlightText]";
 const CHIP_OFF = "bg-paper-raised text-ink ring-1 ring-line hover:bg-paper-sunken";
 
@@ -148,7 +149,7 @@ export function ChipRow<T extends string>({
   // False until the first placement: on arrival the chosen chip is simply there, afterwards the row travels to it.
   const placed = useRef(false);
   // Figures in the viewer's digits.
-  const digits = new Intl.NumberFormat(getIntlLocale());
+  const digits = numberFormat();
 
   const tuckedAway = (item: ChipItem<T>) => collapseEmpty && item.count === 0 && item.value !== value;
   const inRow = items.filter((item) => !tuckedAway(item));

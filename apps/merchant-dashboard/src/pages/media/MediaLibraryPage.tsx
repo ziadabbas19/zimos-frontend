@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Image as ImageIcon, ImageOff, Trash2, Upload } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconImage, IconImageMissing, IconUpload } from "@/components/icons";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
 import type { MediaAsset } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -25,7 +26,7 @@ const STRINGS = {
   en: {
     title: "Media library",
     description:
-      "Every image you've uploaded to this store, newest first. Product photos and website images all land here.",
+      "Every image uploaded to this store, from products and website pages, newest first.",
     upload: "Upload images",
     uploading: "Uploading…",
     preparing: "Resizing… {done}/{total}",
@@ -35,12 +36,12 @@ const STRINGS = {
     uploadedMany: "{n} images uploaded.",
     empty: "No images yet",
     emptyDesc:
-      "Upload an image here, or add one to a product or a website page — they all end up in this library.",
+      "Upload one here, or add one to a product or a website page.",
     copyUrl: "Copy image link",
     delete: "Remove",
     deleteTitle: "Remove this image from the library?",
     deleteDesc:
-      "The file itself stays on the server, so a product or page already using it keeps working. It just stops being listed here.",
+      "The file stays on the server, so a product or page already using it keeps working. It just stops being listed here.",
     deleted: "Image removed from the library.",
     size: "{kb} KB",
     sizeMb: "{mb} MB",
@@ -50,26 +51,26 @@ const STRINGS = {
   ar: {
     title: "مكتبة الصور",
     description:
-      "كل الصور اللي رفعتها للمتجر ده، الأحدث الأول. صور المنتجات وصور الموقع كلها بتنزل هنا.",
+      "كل الصور المرفوعة إلى هذا المتجر، من المنتجات وصفحات الموقع، والأحدث أولًا.",
     upload: "ارفع صور",
-    uploading: "بنرفع…",
-    preparing: "بنصغّر الصور… {done}/{total}",
-    uploadingOf: "بنرفع… {done}/{total}",
+    uploading: "جارٍ الرفع…",
+    preparing: "جارٍ تصغير الصور… {done}/{total}",
+    uploadingOf: "جارٍ الرفع… {done}/{total}",
     saved: "التصغير وفّر {size}.",
-    uploaded: "اترفعت {n} صورة.",
-    uploadedMany: "اترفعت {n} صورة.",
-    empty: "مفيش صور لسه",
-    emptyDesc: "ارفع صورة من هنا، أو ضيف واحدة لمنتج أو صفحة في الموقع — كلهم بينزلوا في المكتبة دي.",
-    copyUrl: "انسخ لينك الصورة",
+    uploaded: "رُفعت {n} صورة.",
+    uploadedMany: "رُفعت {n} صورة.",
+    empty: "لا توجد صور بعد",
+    emptyDesc: "ارفع صورة من هنا، أو أضف واحدة إلى منتج أو صفحة في الموقع.",
+    copyUrl: "انسخ رابط الصورة",
     delete: "شيل",
-    deleteTitle: "تشيل الصورة دي من المكتبة؟",
+    deleteTitle: "إزالة هذه الصورة من المكتبة؟",
     deleteDesc:
-      "الملف نفسه هيفضل على السيرفر، يعني أي منتج أو صفحة شغالة بيها هتفضل شغالة. هي بس مش هتتعرض هنا تاني.",
-    deleted: "الصورة اتشالت من المكتبة.",
+      "يبقى الملف على الخادم، فأي منتج أو صفحة تستخدمه تظل تعمل. لكنه لن يُعرض هنا بعد الآن.",
+    deleted: "أُزيلت الصورة من المكتبة.",
     size: "{kb} كيلوبايت",
     sizeMb: "{mb} ميجابايت",
     preview: "صورة مرفوعة",
-    broken: "الصورة دي مش راضية تفتح",
+    broken: "تعذّر تحميل هذه الصورة",
   },
 } satisfies Messages;
 
@@ -91,16 +92,16 @@ function Thumb({
 }) {
   const [broken, setBroken] = useState(false);
   return (
-    <li className="group overflow-hidden rounded-xl bg-paper-raised shadow-xs ring-1 ring-foreground/10">
+    <li className="group overflow-hidden rounded-xl bg-paper-raised shadow-xs ring-1 ring-wash/10">
       <div className="flex aspect-square items-center justify-center bg-paper">
         {broken ? (
           <span className="flex flex-col items-center gap-1 px-2 text-center text-xs text-ink-soft">
-            <ImageOff className="size-5" aria-hidden />
+            <IconImageMissing className="size-5" aria-hidden />
             {t.broken}
           </span>
         ) : (
           <img
-            src={imageSrc(asset.url) ?? asset.url}
+            src={imageSrc(asset.thumbnailUrl ?? asset.url) ?? asset.url}
             alt={t.preview}
             loading="lazy"
             className="size-full object-cover"
@@ -113,16 +114,10 @@ function Thumb({
         <p className="tabular-nums text-xs text-ink-soft">{humanSize(asset.size, t)}</p>
         <div className="mt-1 flex items-center justify-between gap-1">
           <CopyButton value={asset.url} label={t.copyUrl} labelClassName="sr-only" />
-          <Button
-            size="xs"
-            variant="ghost"
+          <IconButton icon={IconDelete} label={`${t.delete} — ${formatDateTime(asset.createdAt)}`}
             className="text-danger hover:bg-danger-soft"
             onClick={onDelete}
-            aria-label={`${t.delete} — ${formatDateTime(asset.createdAt)}`}
-          >
-            <Trash2 aria-hidden />
-            {t.delete}
-          </Button>
+          />
         </div>
       </div>
     </li>
@@ -224,11 +219,14 @@ export function MediaLibraryPage() {
       <PageHeader
         title={t.title}
         description={t.description}
-        actions={
-          <Button disabled={uploading} onClick={() => inputRef.current?.click()}>
-            {uploading ? <ZLoader size="sm" /> : <Upload aria-hidden />}
-            {uploading ? (progressText ?? t.uploading) : t.upload}
-          </Button>
+        // The empty page offers it itself; it comes back while a first upload runs, to say how far it got.
+        primaryAction={
+          !list.loading && !list.error && list.items.length === 0 && !uploading ? undefined : (
+            <Button disabled={uploading} onClick={() => inputRef.current?.click()}>
+              {uploading ? <ZLoader size="sm" /> : <IconUpload aria-hidden />}
+              {uploading ? (progressText ?? t.uploading) : t.upload}
+            </Button>
+          )
         }
       />
 
@@ -260,12 +258,12 @@ export function MediaLibraryPage() {
       <DataState loading={list.loading} error={list.error} onRetry={list.reload}>
         {list.items.length === 0 ? (
           <EmptyState
-            icon={<ImageIcon />}
+            icon={<IconImage />}
             title={t.empty}
             description={t.emptyDesc}
             action={
               <Button disabled={uploading} onClick={() => inputRef.current?.click()}>
-                <Upload aria-hidden />
+                <IconUpload aria-hidden />
                 {t.upload}
               </Button>
             }

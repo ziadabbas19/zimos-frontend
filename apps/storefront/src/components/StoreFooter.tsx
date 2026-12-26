@@ -126,7 +126,7 @@ export function StoreFooter({ store, locale, year }: { store: StorefrontMeta; lo
         <div className={`${container} flex flex-col items-center justify-between gap-2 py-4 sm:flex-row`}>
           <p className="text-xs text-ink-soft">{t.footer.rights(store.name, year)}</p>
           {/* The store's own stars, to its reviews page; nothing before its first counted review. */}
-          <StoreRatingBadge store={store} locale={locale} className="text-xs text-ink-soft transition-colors hover:text-primary" starClass="text-primary" />
+          <StoreRatingBadge store={store} className="text-xs text-ink-soft transition-colors hover:text-primary" starClass="text-primary" />
           {/* Removed for stores whose plan includes it (Plan.features.remove_branding). */}
           {!brandingRemoved(store) && <PoweredByZimos label={t.footer.poweredBy} />}
         </div>

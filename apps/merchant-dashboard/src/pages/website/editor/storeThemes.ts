@@ -74,8 +74,8 @@ export const THEME_SPECS: Record<ThemeChoice, ThemeSpec> = {
     key: "original",
     name: { en: "Original", ar: "الأصلي" },
     description: {
-      en: "The standard Zimos look — you choose the font and corners.",
-      ar: "مظهر زيموس المعتاد — تختار الخط والحواف بنفسك.",
+      en: "The standard Zimos look. You choose the font and corners.",
+      ar: "مظهر زيموس المعتاد. تختار الخط والحواف بنفسك.",
     },
     palette: {
       light: { paper: "#F5F4EF", raised: "#FFFFFF", ink: "#16211F", inkSoft: "#3C4A46", line: "#DCDACE", accent: "#1F5D5B", secondary: "#E2A33D" },
@@ -130,8 +130,8 @@ export const THEME_SPECS: Record<ThemeChoice, ThemeSpec> = {
     key: "classic",
     name: { en: "Classic", ar: "كلاسيكي" },
     description: {
-      en: "A balanced serif and sans pairing with soft shadows — a trusted retail feel.",
-      ar: "مزيج متوازن من الخطوط وظلال ناعمة — طابع متجر موثوق.",
+      en: "A balanced serif and sans pairing with soft shadows, for a trusted retail feel.",
+      ar: "مزيج متوازن من الخطوط وظلال ناعمة، بطابع متجر موثوق.",
     },
     palette: {
       light: { paper: "#F7F4EE", raised: "#FFFFFF", ink: "#1B2433", inkSoft: "#4A5568", line: "#E2DCD0", accent: "#1F3A5F", secondary: "#B7793D" },

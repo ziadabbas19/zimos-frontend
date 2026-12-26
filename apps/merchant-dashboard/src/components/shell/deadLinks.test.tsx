@@ -1,10 +1,10 @@
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
 import type { Workspace } from "@store-builder/api-client";
 import appSource from "../../App.tsx?raw";
 import { CommandPalette } from "@/components/CommandPalette";
-import { KeyboardShortcuts, SHORTCUTS_HELP_EVENT } from "@/components/KeyboardShortcuts";
+import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { StoreSwitcher } from "@/components/shell/StoreSwitcher";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { fake, workspaceMock } from "@/test/mocks";
@@ -17,6 +17,9 @@ function store() {
   workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", slug: "nile", role: "owner" });
   workspaceMock.workspaces = [workspaceMock.currentWorkspace];
 }
+
+// The window is fetched by its first opening: read here once, so no test waits for the file itself.
+beforeAll(() => import("@/components/CommandPaletteWindow").then(() => undefined));
 
 describe("links that used to open nothing", () => {
   it("reads the routes out of App.tsx", () => {
@@ -34,7 +37,7 @@ describe("links that used to open nothing", () => {
     store();
     const { user } = renderWithProviders(<CommandPalette />);
     await user.click(screen.getByRole("button", { name: "Search" }));
-    const list = screen.getByRole("listbox");
+    const list = await screen.findByRole("listbox");
     expect(within(list).getByRole("option", { name: /New product/ })).toBeInTheDocument();
     expect(within(list).queryByRole("option", { name: /All my stores/ })).not.toBeInTheDocument();
 
@@ -60,7 +63,7 @@ describe("links that used to open nothing", () => {
     store();
     renderWithProviders(<KeyboardShortcuts />);
     act(() => {
-      window.dispatchEvent(new Event(SHORTCUTS_HELP_EVENT));
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "?", code: "Slash", shiftKey: true }));
     });
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Orders")).toBeInTheDocument();

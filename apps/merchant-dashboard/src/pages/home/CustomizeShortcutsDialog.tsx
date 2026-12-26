@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -22,15 +22,14 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { readHomeShortcuts, seedHomeShortcuts } from "@/lib/homeShortcuts";
 import { matchScore } from "@/lib/search/match";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
-import { fmt, useCommon, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useCommon, useLocale, useT, textIn, type Locale, type Messages } from "@/i18n/LocaleContext";
 import {
   SHORTCUT_CATALOG,
   SHORTCUT_CATEGORY_LABELS,
   categoriesOf,
   shortcutAllowed,
   shortcutsOf,
-  type ShortcutCategory,
-  type ShortcutEntry,
+  type RowEntry,
 } from "@/pages/home/shortcutCatalog";
 
 const STRINGS = {
@@ -102,24 +101,27 @@ const ICON_BUTTON =
 const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, i) => id === b[i]);
 
 interface RowProps {
-  entry: ShortcutEntry;
+  entry: RowEntry;
   index: number;
   total: number;
   onMove: (id: string, delta: -1 | 1) => void;
   onHide: (id: string) => void;
+  parts?: RowParts;
   t: EditorStrings;
 }
 
-function ShortcutRow({ entry, index, total, onMove, onHide, t }: RowProps) {
+function ShortcutRow({ entry, index, total, onMove, onHide, parts, t }: RowProps) {
   const { locale } = useLocale();
-  const title = entry.title[locale];
+  const title = textIn(entry.title, locale);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: entry.id });
   const Icon = entry.icon;
   return (
     <li
       ref={setNodeRef}
+      data-row={entry.id}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
+        parts?.after && "max-sm:flex-wrap",
         "flex items-center gap-1 rounded-xl bg-paper-raised py-0.5 pe-1 ring-1 ring-line",
         isDragging && "relative z-10 shadow-[var(--shadow-raised)]"
       )}
@@ -136,7 +138,9 @@ function ShortcutRow({ entry, index, total, onMove, onHide, t }: RowProps) {
         <IconDragHandle className="size-4" aria-hidden />
       </button>
       <Icon className="size-4 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
-      <span className="min-w-0 flex-1 ps-1.5 text-sm leading-tight text-ink">{title}</span>
+      <span className="min-w-0 flex-1 ps-1.5 text-sm leading-tight text-ink">{parts?.title ?? title}</span>
+      {/* On a phone the title keeps its line: this goes under it. */}
+      {parts?.after && <span className="max-sm:order-last max-sm:basis-full max-sm:ps-9 max-sm:pb-1">{parts.after}</span>}
       <button
         type="button"
         aria-label={fmt(t.moveUp, { title })}
@@ -171,7 +175,7 @@ function ShortcutRow({ entry, index, total, onMove, onHide, t }: RowProps) {
   );
 }
 
-function CatalogRow({ entry, on, full, onToggle }: { entry: ShortcutEntry; on: boolean; full: boolean; onToggle: (id: string) => void }) {
+function CatalogRow({ entry, on, full, onToggle }: { entry: RowEntry; on: boolean; full: boolean; onToggle: (id: string) => void }) {
   const { locale } = useLocale();
   const Icon = entry.icon;
   const locked = full && !on;
@@ -189,7 +193,7 @@ function CatalogRow({ entry, on, full, onToggle }: { entry: ShortcutEntry; on: b
         )}
       >
         <Icon className="size-4 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
-        <span className="min-w-0 flex-1 leading-tight">{entry.title[locale]}</span>
+        <span className="min-w-0 flex-1 leading-tight">{textIn(entry.title, locale)}</span>
         <State className={cn("size-4 shrink-0", on ? "text-primary" : "text-ink-soft")} aria-hidden />
       </button>
     </li>
@@ -203,20 +207,26 @@ function AddSection({
   max,
   onToggle,
   idPrefix,
+  groups,
   t,
 }: {
-  entries: readonly ShortcutEntry[];
+  entries: readonly RowEntry[];
   chosen: ReadonlySet<string>;
   full: boolean;
   max: number;
   onToggle: (id: string) => void;
   idPrefix: string;
+  groups?: RowGroups;
   t: EditorStrings;
 }) {
-  const labels = useT(SHORTCUT_CATEGORY_LABELS);
+  const { locale } = useLocale();
+  const labels: Record<string, string> = textIn((groups?.labels ?? SHORTCUT_CATEGORY_LABELS), locale);
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<ShortcutCategory | null>(null);
-  const categories = useMemo(() => categoriesOf(entries), [entries]);
+  const [category, setCategory] = useState<string | null>(null);
+  const categories = useMemo<string[]>(
+    () => (groups ? groups.order.filter((value) => entries.some((entry) => entry.category === value)) : categoriesOf(entries)),
+    [entries, groups]
+  );
 
   const searching = query.trim() !== "";
   const shown = entries.filter((entry) => (!category || entry.category === category) && (!searching || matchScore(query, entry.search) > 0));
@@ -310,13 +320,25 @@ export function CustomizeShortcutsDialog({ workspaceId, ...props }: CustomizeSho
 
 export type EditorStrings = (typeof STRINGS)["en"];
 
+/** The headings the catalogue is listed under, in order. Left out: the side menu's groups. */
+export interface RowGroups {
+  order: readonly string[];
+  labels: Record<Locale, Record<string, string>>;
+}
+
+/** What a row shows of its own: in place of its title, and after it. */
+export interface RowParts {
+  title?: ReactNode;
+  after?: ReactNode;
+}
+
 export interface ShortcutRowEditorProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   answer: HomeShortcuts;
   permissions?: readonly string[] | null;
   /** Every entry the row can hold in this build (the server's `available` narrows it). */
-  catalog: readonly ShortcutEntry[];
+  catalog: readonly RowEntry[];
   /** The ids of the two lists' headings start with it. */
   idPrefix: string;
   /** Reads the row again: when the editor opens, and after a refused save. */
@@ -326,20 +348,30 @@ export interface ShortcutRowEditorProps {
   onSaved: (answer: HomeShortcuts) => void;
   /** The words that differ from the Home row's. */
   words?: Partial<Record<Locale, Partial<EditorStrings>>>;
+  groups?: RowGroups;
+  row?: (entry: RowEntry) => RowParts | undefined;
+  /** Something other than the list was changed: Done saves even with the same list. */
+  changed?: boolean;
+  /** Entries made in the editor itself (a heading), which the server does not list. */
+  made?: readonly string[];
+  /** A button that makes one, at the end of the row; null when no more may be made. */
+  extra?: { label: string; make: (ids: string[]) => string | null };
+  /** The default list was put back: what else was changed goes with it. */
+  onRestore?: () => void;
 }
 
 /**
- * A row's editor (the Home shortcuts, the phone's bottom bar): the entries
+ * A row's editor (the Home shortcuts, the phone's bottom bar, the Analytics board): the entries
  * this member has, in order, to reorder (drag by the grip, or the up and down
  * buttons on a phone or with a keyboard) and hide, and the catalogue to add
  * from. Nothing is saved until Done, as one replacement of the whole row;
  * closing any other way leaves the row as it was.
  */
-export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, catalog, idPrefix, refresh, save, reset, onSaved, words }: ShortcutRowEditorProps) {
+export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, catalog, idPrefix, refresh, save, reset, onSaved, words, groups, row, changed = false, made, extra, onRestore }: ShortcutRowEditorProps) {
   const base = useT(STRINGS);
   const common = useCommon();
   const { locale } = useLocale();
-  const t: EditorStrings = { ...base, ...(words?.[locale] ?? {}) };
+  const t: EditorStrings = { ...base, ...(textIn(words, locale) ?? {}) };
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const { gated } = usePlanFeatures();
@@ -366,13 +398,13 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
     if (!touched) setDraft(answer.shortcuts);
   }
 
-  const access = { permissions, available: answer.available, gated };
+  const access = { permissions, available: made ? [...answer.available, ...made] : answer.available, gated };
   const entries = catalog.filter((entry) => shortcutAllowed(entry, access));
   const rows = shortcutsOf(draft, access, catalog);
   const ids = rows.map((entry) => entry.id as string);
   const chosen = new Set(ids);
   const full = rows.length >= answer.max;
-  const titleOf = (id: unknown) => rows.find((entry) => entry.id === id)?.title[locale] ?? "";
+  const titleOf = (id: unknown) => textIn(rows.find((entry) => entry.id === id)?.title, locale) ?? "";
   const positionOf = (id: unknown) => ids.indexOf(String(id)) + 1;
 
   function change(next: string[], message: string) {
@@ -399,8 +431,15 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
 
   function toggle(id: string) {
     const entry = entries.find((candidate) => candidate.id === id);
-    if (chosen.has(id)) change(ids.filter((other) => other !== id), fmt(t.hidden, { title: entry?.title[locale] ?? "" }));
-    else if (!full) change([...ids, id], fmt(t.added, { title: entry?.title[locale] ?? "" }));
+    if (chosen.has(id)) change(ids.filter((other) => other !== id), fmt(t.hidden, { title: textIn(entry?.title, locale) ?? "" }));
+    else if (!full) change([...ids, id], fmt(t.added, { title: textIn(entry?.title, locale) ?? "" }));
+  }
+
+  function addExtra() {
+    const id = full ? null : (extra?.make(ids) ?? null);
+    if (!id) return;
+    change([...ids, id], fmt(t.added, { title: extra?.label ?? "" }));
+    focusAfter(`[data-row="${id}"] input`);
   }
 
   function restore() {
@@ -409,6 +448,7 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
     setRestoring(true);
     setStatus(t.restored);
     setError(null);
+    onRestore?.();
   }
 
   function onDragEnd({ active, over }: DragEndEvent) {
@@ -434,14 +474,14 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
 
   async function done() {
     // The same row, and no arranged list to forget: nothing to tell the server.
-    if (sameList(ids, answer.shortcuts) && !(restoring && answer.customized)) {
+    if (sameList(ids, answer.shortcuts) && !changed && !(restoring && answer.customized)) {
       onOpenChange(false);
       return;
     }
     setSaving(true);
     setError(null);
     try {
-      const saved = restoring && sameList(ids, answer.defaults) ? await reset() : await save(ids);
+      const saved = restoring && !changed && sameList(ids, answer.defaults) ? await reset() : await save(ids);
       onSaved(saved);
       toast.success(t.saved);
       onOpenChange(false);
@@ -462,7 +502,7 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
     onDragCancel: ({ active }) => fmt(t.dragCancel, { title: titleOf(active.id) }),
   };
 
-  const atDefault = !answer.customized && sameList(ids, answer.defaults);
+  const atDefault = !answer.customized && !changed && sameList(ids, answer.defaults);
 
   return (
     <SheetFrame
@@ -471,7 +511,8 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
         if (!next && dragging.current) return;
         onOpenChange(next);
       }}
-      size="lg"
+      size={row ? undefined : "lg"}
+      className={row && "sm:max-w-[58rem]"}
       popupProps={{
         // The popup's own handler stops an Escape from going on, and the drag listens for it on the document.
         onKeyDown(event) {
@@ -481,7 +522,7 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
     >
       <SheetHeader title={t.title} description={t.description} />
       <SheetBody>
-        <div ref={bodyRef} className="grid gap-6 sm:grid-cols-2">
+        <div ref={bodyRef} className={cn("grid gap-6", row ? "sm:grid-cols-[3fr_2fr]" : "sm:grid-cols-2")}>
           <section aria-labelledby={`${idPrefix}-current`} className="min-w-0 sm:sticky sm:top-0 sm:self-start">
             <div className="flex items-center gap-2">
               <h3 id={`${idPrefix}-current`} tabIndex={-1} className="text-sm font-semibold text-ink outline-none">
@@ -514,14 +555,20 @@ export function ShortcutRowEditor({ open, onOpenChange, answer, permissions, cat
                 <SortableContext items={ids} strategy={verticalListSortingStrategy}>
                   <ol className="mt-2 space-y-1">
                     {rows.map((entry, index) => (
-                      <ShortcutRow key={entry.id} entry={entry} index={index} total={rows.length} onMove={move} onHide={hide} t={t} />
+                      <ShortcutRow key={entry.id} entry={entry} index={index} total={rows.length} onMove={move} onHide={hide} parts={row?.(entry)} t={t} />
                     ))}
                   </ol>
                 </SortableContext>
               </DndContext>
             )}
+            {extra && (
+              <Button type="button" variant="ghost" size="sm" disabled={full} onClick={addExtra} className="mt-2">
+                <IconPlus className="size-4" aria-hidden />
+                {extra.label}
+              </Button>
+            )}
           </section>
-          <AddSection entries={entries} chosen={chosen} full={full} max={answer.max} onToggle={toggle} idPrefix={idPrefix} t={t} />
+          <AddSection entries={entries} chosen={chosen} full={full} max={answer.max} onToggle={toggle} idPrefix={idPrefix} groups={groups} t={t} />
         </div>
         <p role="status" className="sr-only">
           {status}

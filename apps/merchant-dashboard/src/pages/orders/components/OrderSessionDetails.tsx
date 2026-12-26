@@ -6,6 +6,7 @@ import { formatDateTime, humanize } from "@/lib/format";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
+import { IconFootprints } from "@/components/icons";
 import { useOrderLabels } from "../orderLabels";
 
 const STRINGS = {
@@ -52,21 +53,21 @@ const STRINGS = {
   },
   ar: {
     title: "تفاصيل الجلسة",
-    description: "عمل إيه العميل في المتجر قبل ما يطلب.",
-    untracked: "تحليلات المتجر مشافتش العميل ده (أوردر متسجّل يدوي، أو متصفح بيمنع التتبع).",
-    pagesTitle: "الصفحات اللي شافها",
+    description: "ما فعله العميل في المتجر قبل الطلب.",
+    untracked: "لم ترصد تحليلات المتجر هذا العميل (طلب مُدخل يدويًا، أو متصفح يمنع التتبع).",
+    pagesTitle: "الصفحات التي شاهدها",
     pagesMore: "آخر {shown} من {total} صفحة.",
-    noPages: "مفيش صفحات متسجّلة.",
+    noPages: "لا توجد صفحات مسجّلة.",
     home: "الصفحة الرئيسية",
     firstVisit: "أول زيارة",
-    timeToPurchase: "الوقت لحد الطلب",
+    timeToPurchase: "الوقت حتى الطلب",
     pageViews: "عدد الصفحات",
-    customerOrders: "أوردرات العميل",
-    orderSequence: "الأوردر رقم {n} للعميل ده",
-    firstOrder: "أول أوردر",
+    customerOrders: "طلبات العميل",
+    orderSequence: "الطلب رقم {n} لهذا العميل",
+    firstOrder: "أول طلب",
     inAll: "{n} إجمالي",
     newCustomer: "عميل جديد",
-    returning: "عميل متكرر · {n} أوردر",
+    returning: "عميل متكرر · {n} طلب",
     sec: "{n} ث",
     min: "{n} د",
     hours: "{h} س {m} د",
@@ -74,17 +75,17 @@ const STRINGS = {
     lastAction: "آخر إجراء: {what}، {when}",
     lastActionBy: "آخر إجراء: {what}، {when} {by}",
     placed: "تم الطلب",
-    movedTo: "اتنقل لـ {stage}",
-    note: "اتضافت ملاحظة",
+    movedTo: "انتقل إلى {stage}",
+    note: "أُضيفت ملاحظة",
     automation: "أتمتة {trigger}",
     webhook: "ويب هوك {event}",
     courier: "تحديث من شركة الشحن",
-    "a_order.meta_update": "اتحدّثت بيانات الأوردر",
-    "a_order.update": "اتعدّل الأوردر",
-    "a_order.items_update": "اتعدّلت المنتجات",
-    "a_shipment.create": "اتعملت شحنة",
-    "a_shipment.update": "اتحدّثت الشحنة",
-    "a_refund.create": "اتسجّل استرداد",
+    "a_order.meta_update": "حُدّثت بيانات الطلب",
+    "a_order.update": "عُدّل الطلب",
+    "a_order.items_update": "عُدّلت المنتجات",
+    "a_shipment.create": "أُنشئت شحنة",
+    "a_shipment.update": "حُدّثت الشحنة",
+    "a_refund.create": "سُجّل استرداد",
     by_user: "بواسطة {name}",
     by_userUnknown: "بواسطة عضو في الفريق",
     by_carrier: "من شركة الشحن",
@@ -180,7 +181,7 @@ export function OrderSessionCard({ details }: { details: OrderSessionDetails | n
   const sequence = c && c.orderSequence !== null ? (c.orderSequence === 1 ? t.firstOrder : fmt(t.orderSequence, { n: c.orderSequence })) : null;
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconFootprints} tone="cyan" description={t.description}>
       <div className="space-y-4">
         <dl className="space-y-1 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:space-y-0">
           <Fact label={t.customerOrders} value={sequence && c ? `${sequence} · ${fmt(t.inAll, { n: c.totalOrders })}` : null} />
@@ -201,22 +202,24 @@ export function OrderSessionCard({ details }: { details: OrderSessionDetails | n
               <p className="text-sm text-ink-soft">{t.noPages}</p>
             ) : (
               <>
-                <ol className="max-h-72 space-y-1 overflow-y-auto border-s border-line ps-3 text-sm">
-                  {details.pages.map((page, i) => {
-                    const path = pagePath(page.path);
-                    return (
-                      <li key={`${page.at}-${i}`} className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="min-w-0 text-ink">{page.title || (path === "/" ? t.home : path)}</span>
-                        <bdi dir="ltr" className="min-w-0 break-all text-xs text-ink-soft">
-                          {path}
-                        </bdi>
-                        <time dateTime={page.at} className="ms-auto text-xs text-ink-soft">
-                          {formatDateTime(page.at)}
-                        </time>
-                      </li>
-                    );
-                  })}
-                </ol>
+                <div className="max-h-72 overflow-y-auto">
+                  <ol className="space-y-1 border-s border-line ps-3 text-sm">
+                    {details.pages.map((page, i) => {
+                      const path = pagePath(page.path);
+                      return (
+                        <li key={`${page.at}-${i}`} className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="min-w-0 text-ink">{page.title || (path === "/" ? t.home : path)}</span>
+                          <bdi dir="ltr" className="min-w-0 break-all text-xs text-ink-soft">
+                            {path}
+                          </bdi>
+                          <time dateTime={page.at} className="ms-auto text-xs text-ink-soft">
+                            {formatDateTime(page.at)}
+                          </time>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
                 {details.pageViews > details.pages.length && (
                   <p className="mt-1 text-xs text-ink-soft">{fmt(t.pagesMore, { shown: details.pages.length, total: details.pageViews })}</p>
                 )}

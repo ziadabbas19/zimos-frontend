@@ -1,11 +1,12 @@
 import { useId } from "react";
-import { Check } from "lucide-react";
+import { IconCheck } from "@/components/icons";
 import { cn } from "@store-builder/ui";
 import { yearlyBreakdown, yearlySaves } from "@store-builder/ui/plan-pricing";
 import type { BillingCycle, PlanFeatureKey, PublicPlan } from "@store-builder/api-client";
-import { useLocale, useT, fmt } from "@/i18n/LocaleContext";
+import { intlLocaleOf, useLocale, useT, fmt } from "@/i18n/LocaleContext";
 import { formatMinorMoney } from "@/lib/format";
 import { PLAN_STRINGS, featureLabel, formatDays } from "@/lib/planDisplay";
+import { numberFormat } from "@/lib/numbers";
 
 export interface PlanChoice {
   planId: string | null;
@@ -35,7 +36,7 @@ export function PlanSummary({ plan, billingCycle, compact = false }: { plan: Pla
   const { locale } = useLocale();
   const price = billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
   const yearly = billingCycle === "yearly" && price > 0 ? yearlyBreakdown(plan) : null;
-  const number = (n: number) => new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US").format(n);
+  const number = (n: number) => numberFormat({}, intlLocaleOf(locale)).format(n);
   const limit = (value: number | null | undefined) => (value === null || value === undefined ? t.unlimited : number(value));
 
   return (
@@ -76,7 +77,7 @@ export function PlanSummary({ plan, billingCycle, compact = false }: { plan: Pla
         <ul className="mt-3 space-y-1.5 border-t border-line pt-3">
           {plan.features.map((key) => (
             <li key={key} className="flex items-start gap-2 text-sm text-ink">
-              <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              <IconCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
               {featureLabel(key, t)}
             </li>
           ))}
@@ -105,14 +106,14 @@ export function CycleSwitch({
     { value: "yearly", label: t.yearly, note: saves ? t.yearlySave : undefined },
   ];
   return (
-    <fieldset className="inline-flex rounded-full border border-line bg-paper p-1" disabled={disabled}>
+    <fieldset className="inline-flex rounded-xl border border-line bg-paper-raised p-1" disabled={disabled}>
       <legend className="sr-only">{t.billingCycle}</legend>
       {options.map((option) => (
         <label
           key={option.value}
           className={cn(
-            "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
-            value === option.value ? "bg-primary text-primary-foreground" : "text-ink-soft hover:text-ink"
+            "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-4 pointer-fine:min-h-8 text-sm font-medium transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+            value === option.value ? "bg-primary-soft text-primary-dark" : "text-ink-soft hover:text-ink"
           )}
         >
           <input
@@ -177,7 +178,7 @@ export function PlanPicker({
               )}
             >
               <div className="flex items-start justify-between gap-3">
-                <span className="font-display text-lg font-medium text-ink">{plan.name}</span>
+                <span className="font-display text-base font-semibold text-ink">{plan.name}</span>
                 <input
                   type="radio"
                   name={name}

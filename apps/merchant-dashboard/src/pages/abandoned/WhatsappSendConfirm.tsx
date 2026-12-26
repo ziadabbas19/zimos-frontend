@@ -6,14 +6,15 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { IconWhatsApp } from "@/components/icons";
 import { Sheet } from "@/components/Sheet";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
-import { dayString, useLast } from "./lostOrderModel";
+import { dayString } from "@/lib/reportRange";
+import { useLast } from "./lostOrderModel";
 
 const STRINGS = {
   en: {
     title: "Send the recovery message?",
     toName: "It goes to {name} on WhatsApp, from your store's number, right away.",
     toNoName: "It goes to this customer on WhatsApp, from your store's number, right away.",
-    what: "It is your store's ready recovery message: the customer's name, your store's name and a link that takes them back to finish the order. Sending it marks the order as contacted.",
+    what: "Your store's recovery message, with a link back to the order. Sending it marks the order as contacted.",
     template: "The message as WhatsApp has it",
     templateNote: "The numbers in braces are filled in for each customer when it is sent.",
     dontAsk: "Don't ask me again today",
@@ -25,7 +26,7 @@ const STRINGS = {
     title: "إرسال رسالة الاسترجاع؟",
     toName: "ستُرسَل إلى {name} عبر واتساب من رقم المتجر، الآن.",
     toNoName: "ستُرسَل إلى هذا العميل عبر واتساب من رقم المتجر، الآن.",
-    what: "هذه رسالة الاسترجاع الجاهزة الخاصة بمتجرك: فيها اسم العميل واسم المتجر ورابط يعيده ليكمل الطلب. وعند إرسالها يُعلَّم الطلب بأنه تم التواصل.",
+    what: "رسالة الاسترجاع الخاصة بمتجرك، مع رابط يعيد العميل إلى الطلب. عند إرسالها يُعلَّم الطلب بأنه تم التواصل.",
     template: "نص الرسالة كما هو لدى واتساب",
     templateNote: "الأرقام بين الأقواس تُستبدل ببيانات كل عميل وقت الإرسال.",
     dontAsk: "لا تسألني مرة أخرى اليوم",
@@ -150,13 +151,11 @@ export function WhatsappSendConfirm({
         {template && (
           <figure>
             <figcaption className="mb-1.5 text-xs leading-4 font-medium text-ink-soft">{t.template}</figcaption>
-            <blockquote
-              dir="auto"
-              data-slot="lost-template"
-              className="max-h-48 overflow-y-auto rounded-[0.875rem] bg-paper-sunken px-3.5 py-3 text-sm leading-6 whitespace-pre-wrap text-ink"
-            >
-              {template}
-            </blockquote>
+            <div className="max-h-48 overflow-y-auto rounded-[0.875rem] bg-paper-sunken">
+              <blockquote dir="auto" data-slot="lost-template" className="px-3.5 py-3 text-sm leading-6 whitespace-pre-wrap text-ink">
+                {template}
+              </blockquote>
+            </div>
             <p className="mt-1.5 text-xs leading-4 text-ink-soft">{t.templateNote}</p>
           </figure>
         )}

@@ -69,6 +69,7 @@ describe("reviews from other sites", () => {
     api.request.mockResolvedValue({ review: fromFacebook });
     const { user } = renderWithProviders(<ReviewsPage />, { route: "/reviews" });
 
+    await screen.findByText("No reviews yet");
     await user.click((await screen.findAllByRole("button", { name: "Add a review from another site" }))[0]);
     const dialog = await screen.findByRole("dialog", { name: "Add a review from another site" });
     expect(within(dialog).getByText("Add only real reviews that actually reached you from your customers.")).toBeInTheDocument();
@@ -152,7 +153,7 @@ describe("reviews from other sites", () => {
     expect(sent.body).not.toHaveProperty("photos");
     expect(sent.body).not.toHaveProperty("status");
 
-    expect((await screen.findAllByText("From Google")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole("img", { name: "From Google" })).length).toBeGreaterThan(0);
     expect(screen.getByText("Review saved.")).toBeInTheDocument();
   });
 
@@ -232,10 +233,10 @@ describe("reviews from other sites", () => {
     api.listReviews.mockResolvedValue([fromFacebook, odd, shopper]);
     renderWithProviders(<ReviewsPage />, { route: "/reviews?status=all&source=external" });
 
-    expect((await screen.findAllByText("From Instagram")).length).toBeGreaterThan(0);
-    expect(screen.getAllByText("From Facebook").length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole("img", { name: "From Instagram" })).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("img", { name: "From Facebook" }).length).toBeGreaterThan(0);
     expect(screen.queryByText("Did not buy")).not.toBeInTheDocument();
-    expect(screen.queryByText("Bought — delivered")).not.toBeInTheDocument();
+    expect(screen.queryByText("Bought, delivered")).not.toBeInTheDocument();
     // The note about hand-added reviews is for those only.
     expect(screen.queryByText(/no longer count in your stars/)).not.toBeInTheDocument();
   });
@@ -245,7 +246,7 @@ describe("reviews from other sites", () => {
     renderWithProviders(<ReviewsPage />, { route: "/reviews?status=all", locale: "ar" });
 
     expect((await screen.findAllByText("من Jumia")).length).toBeGreaterThan(0);
-    expect(screen.getAllByText("من فيسبوك").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("img", { name: "من فيسبوك" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: "إضافة تقييم من مصدر خارجي" }).length).toBeGreaterThan(0);
   });
 });

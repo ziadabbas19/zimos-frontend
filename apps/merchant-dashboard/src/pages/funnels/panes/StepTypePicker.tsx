@@ -4,7 +4,7 @@ import { IconCheck } from "@/components/icons";
 import { TriggerPopover as Popover } from "@/components/TriggerPopover";
 import { Sheet } from "@/components/Sheet";
 import { PHONE_QUERY, useMediaQuery } from "@/components/report/useMediaQuery";
-import { useLocale } from "@/i18n/LocaleContext";
+import { useLocale, textIn } from "@/i18n/LocaleContext";
 import type { UiStepType } from "../funnelAdapter";
 import { STEP_TYPE_LABELS } from "../FunnelEditorPage.strings";
 import { STEP_TONE, STEP_TYPE_ORDER, StepIcon } from "../editor/funnelMeta";
@@ -61,11 +61,11 @@ export function StepTypeList({ onPick, detailed = false, current = null }: StepT
             {detailed ? <StepTypeTile type={type} /> : <StepIcon type={type} className="size-4 shrink-0 text-primary" />}
             {detailed ? (
               <span className="min-w-0 flex-1">
-                <span className="block text-sm leading-5 font-medium">{STEP_TYPE_LABELS[locale][type]}</span>
-                <span className="block text-xs leading-4 text-ink-soft">{STEP_TYPE_PURPOSE[locale][type]}</span>
+                <span className="block text-sm leading-5 font-medium">{textIn(STEP_TYPE_LABELS, locale)[type]}</span>
+                <span className="block text-xs leading-4 text-ink-soft">{textIn(STEP_TYPE_PURPOSE, locale)[type]}</span>
               </span>
             ) : (
-              STEP_TYPE_LABELS[locale][type]
+              textIn(STEP_TYPE_LABELS, locale)[type]
             )}
             {detailed && type === current && <IconCheck className="size-4 shrink-0 text-primary" aria-hidden />}
           </button>

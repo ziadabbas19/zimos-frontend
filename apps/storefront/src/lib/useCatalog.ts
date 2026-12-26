@@ -6,7 +6,7 @@ import { createStorefrontApiClient } from "./apiClient";
 import { LOCALE_COOKIE } from "./localeCookie";
 import { readStorePreviewCookie } from "./storePreview";
 
-/** A catalogue read this recently is reused, so the drawer and the cart or checkout page share one request. */
+/** A catalogue read this recently is reused, so two readers at once share one request. */
 export const CATALOG_REUSE_MS = 30_000;
 
 const shared = new Map<string, { at: number; products: Promise<StorefrontProduct[]> }>();
@@ -39,10 +39,9 @@ export function forgetCatalogs(): void {
 }
 
 /**
- * The public catalogue, fetched in the browser. Cart lines only carry a
- * variant, so this is how the cart/checkout pages show product names and
- * images, and how they pick an order-bump product. No `workspaceId` (yet):
- * nothing is fetched.
+ * The store's first products, fetched in the browser. Only for an API whose
+ * cart lines and funnel offers do not name their product yet (lib/cartLines).
+ * No `workspaceId`: nothing is fetched.
  */
 export function useCatalog(workspaceId: string | undefined, limit = 48) {
   const [products, setProducts] = useState<StorefrontProduct[] | null>(null);

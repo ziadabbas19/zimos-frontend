@@ -88,7 +88,7 @@ describe("the imported (xs) templates", () => {
       expect(arabic!.rtl).toBe(true);
       // Shown words only: settings, addresses, e-mail addresses and phone numbers stay as they are.
       const shown = (value: unknown, key = ""): string[] => {
-        if (/^(look|variant|layout|hanger|image|images|phoneImage|video|product|also|icon|kind|url|collection|align|headingWeight|imageRatio|imageFit|endsAt|xsLook|primaryColor|primaryColorSource|id|type|width|padding|pageType|path)$/.test(key) || /(Href|href|Color|Url)$/.test(key)) return [];
+        if (/^(look|variant|layout|hanger|image|images|phoneImage|video|product|also|icon|kind|url|collection|source|align|headingWeight|imageRatio|imageFit|endsAt|xsLook|primaryColor|primaryColorSource|id|type|width|padding|pageType|path)$/.test(key) || /(Href|href|Color|Url)$/.test(key)) return [];
         if (typeof value === "string") return [value];
         if (Array.isArray(value)) return value.flatMap((item) => shown(item, key));
         if (value && typeof value === "object") return Object.entries(value).flatMap(([k, v]) => shown(v, k));

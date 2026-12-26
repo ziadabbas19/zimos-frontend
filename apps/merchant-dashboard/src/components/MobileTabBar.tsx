@@ -5,11 +5,14 @@ import { IconMore, type IconComponent } from "@/components/icons";
 import { ViewLink } from "@/components/ViewLink";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { fmt, getIntlLocale, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useInstalledApps } from "@/lib/installedApps";
+import { findNavItem } from "@/lib/navigation";
 import { DEFAULT_DOCK_IDS, dockEntriesOf, dockLabel, useMobileNav } from "@/lib/mobileNav";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkCounts } from "@/lib/workCounts";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { numberFormat } from "@/lib/numbers";
 
 // Its own chunk, with the drag library: nothing of it loads until someone customizes the bar.
 const CustomizeDockDialog = lazy(() =>
@@ -44,22 +47,23 @@ interface Tab {
  * Home and the pages of the Home shortcuts' catalogue, each with its side menu
  * entry's address and icon. A slot shows only to a role that can open its page
  * (an editor has no orders slot), and one the plan or this deploy leaves out
- * goes too. A member who never arranged it gets the bar it always was: Today,
- * Orders, Confirm, Products.
+ * goes too, as does a feature the store removed. A member who never arranged it
+ * gets the bar it always was: Today, Orders, Confirm, Products.
  */
 export function useDockTabs(): Tab[] {
-  const { locale } = useLocale();
+  const { locale, dictionary } = useLocale();
   const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
   const { gated } = usePlanFeatures();
+  const { hides } = useInstalledApps();
   const { answer, hint } = useMobileNav(currentWorkspace?.id, user?.id);
   const ids = answer?.shortcuts ?? hint ?? DEFAULT_DOCK_IDS;
-  return dockEntriesOf(ids, { permissions: currentWorkspace?.permissions, available: answer?.available, gated }).map((entry) => ({
+  return dockEntriesOf(ids, { permissions: currentWorkspace?.permissions, available: answer?.available, gated, hides }).map((entry) => ({
     id: entry.id,
     to: entry.to,
     end: entry.to === "/",
     icon: entry.icon,
-    label: dockLabel(entry, locale),
+    label: dictionary?.[dockLabel(entry, "en")] ?? dockLabel(entry, locale),
   }));
 }
 
@@ -144,13 +148,17 @@ export function MobileTabBar({
   const { pathname } = useLocation();
   const morePress = usePressSwell<HTMLButtonElement>();
   const tabs = useDockTabs();
-  const showsConfirm = tabs.some((tab) => tab.id === "confirmation_queue");
+  // The calls waiting are counted on their own slot only: the queue is not a tab of Orders (lib/navigation, offTabs).
+  const confirmSlot = tabs.find((tab) => tab.id === "confirmation_queue")?.id;
   // Calls that are due now (not ones booked for later), from the shell's one shared poll.
-  // A role with no confirm slot asks for nothing; one that can't read the queue gets null: no badge.
-  const { toConfirm } = useWorkCounts(showsConfirm ? workspaceId : null);
+  // A role with neither slot asks for nothing; one that can't read the queue gets null: no badge.
+  const { toConfirm } = useWorkCounts(confirmSlot ? workspaceId : null);
   const waiting = toConfirm !== null && toConfirm > 0 ? toConfirm : 0;
   // On a page with no slot of its own, "More" is where you are.
-  const moreCurrent = moreOpen || !tabs.some((tab) => onTab(pathname, tab));
+  // A page opened as a tab of a slot's page (navigation.ts `under`) lights that slot.
+  const home = findNavItem(pathname)?.under;
+  const currentTab = tabs.find((tab) => onTab(pathname, tab)) ?? tabs.find((tab) => tab.to === home);
+  const moreCurrent = moreOpen || !currentTab;
 
   return (
     <nav
@@ -162,7 +170,7 @@ export function MobileTabBar({
       {/* Equal columns for however many slots the member has; a long label is cut short, never pushed into its neighbour. */}
       <div className="relative grid h-full auto-cols-[minmax(0,1fr)] grid-flow-col px-1">
         {tabs.map((tab) => {
-          const current = onTab(pathname, tab);
+          const current = tab === currentTab;
           return (
             <DockLink
               key={tab.id}
@@ -173,13 +181,13 @@ export function MobileTabBar({
               // One filled pill at a time: while the menu is open it sits on "More".
               lit={current && !moreOpen}
               badge={
-                tab.id === "confirmation_queue" && waiting > 0
+                tab.id === confirmSlot && waiting > 0
                   ? {
                       count: waiting,
                       text:
                         waiting > BADGE_MAX
                           ? fmt(t.overflow, { n: BADGE_MAX })
-                          : new Intl.NumberFormat(getIntlLocale()).format(waiting),
+                          : numberFormat().format(waiting),
                       label: fmt(t.waiting, { n: waiting }),
                     }
                   : undefined

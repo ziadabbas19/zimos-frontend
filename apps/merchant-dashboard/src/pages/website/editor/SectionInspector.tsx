@@ -1,8 +1,10 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   IconArrowDown,
   IconArrowUp,
   IconBookmark,
+  IconCaretLeft,
   IconCaretRight,
   IconClose,
   IconColumns,
@@ -32,7 +34,7 @@ import {
   sectionColumnCount,
   sectionElements,
   sectionIcon,
-  sectionLabel,
+  sectionName as nameOfSection,
   sectionSetting,
   setColumnSetting,
   setElementProp,
@@ -81,7 +83,7 @@ import { inspectorNumber, inspectorUi } from "./inspector/strings";
 /** The section's Font group (components/fonts). */
 const SECTION_FONT = {
   en: { title: "Section font", hint: "Arabic and English fonts for everything in this section. Left on default, it follows the page, then the store's fonts." },
-  ar: { title: "خط القسم", hint: "الخط العربي والإنجليزي لكل ما في هذا القسم. على الافتراضي بيتبع الصفحة، ثم خطوط المتجر." },
+  ar: { title: "خط القسم", hint: "الخط العربي والإنجليزي لكل ما في هذا القسم. على الافتراضي يتبع الصفحة، ثم خطوط المتجر." },
 } as const;
 
 function hasSectionFont(section: PageSection): boolean {
@@ -325,6 +327,7 @@ export function SectionInspector({
   tab: tabProp,
   onTabChange,
   onRequestImage,
+  pages,
   onFocusElementChange,
   variant,
 }: {
@@ -348,6 +351,8 @@ export function SectionInspector({
   onTabChange?: (tab: InspectorTab) => void;
   /** Fields that take a picture ask the shell for its media picker. Absent: they only upload, as before. */
   onRequestImage?: RequestImage;
+  /** The site's pages, for a link to pick one by name. */
+  pages?: InspectorEnv["pages"];
   /** Told when the panel itself moves to an element (tapped in the list) or back to the section (null). */
   onFocusElementChange?: (elementId: string | null) => void;
   /** Says outright where the panel sits. Left out, it is a sheet under 1024px and a panel above. */
@@ -372,8 +377,8 @@ export function SectionInspector({
   const pairImages = !compact && width !== null && width >= PAIR_IMAGES_FROM_PX;
   const [contentLanguage, setContentLanguage] = useState<ContentLanguage>("ar");
   const env = useMemo<InspectorEnv>(
-    () => ({ compact, pairImages, requestImage: onRequestImage ?? null, contentLanguage, setContentLanguage, focusItem }),
-    [compact, pairImages, onRequestImage, contentLanguage, focusItem]
+    () => ({ compact, pairImages, requestImage: onRequestImage ?? null, pages, contentLanguage, setContentLanguage, focusItem }),
+    [compact, pairImages, onRequestImage, pages, contentLanguage, focusItem]
   );
 
   // --- which page ------------------------------------------------------------
@@ -398,6 +403,9 @@ export function SectionInspector({
   }
   const active = activeId ? (elements.find((el) => el.id === activeId) ?? null) : null;
 
+  /** The section holds one thing only. */
+  const alone = elements.length === 1;
+
   const scrollRef = parentFocus.containerRef;
   const pendingNode = useRef<string | null>(null);
   const viewKey = `${section.id}:${active?.id ?? ""}:${tab}`;
@@ -420,7 +428,8 @@ export function SectionInspector({
   function stepUp() {
     if (!active) return;
     pendingNode.current = parentOf(section, active.id, locale)?.id ?? section.id;
-    open(null);
+    // With one element the section's own list says nothing new: straight to its settings.
+    open(null, alone ? "style" : undefined);
   }
 
   const changeSettings = (el: PageElement, settings: Record<string, unknown> | undefined) => {
@@ -430,7 +439,7 @@ export function SectionInspector({
   };
 
   // --- header ----------------------------------------------------------------
-  const sectionName = sectionLabel(section, locale);
+  const sectionName = nameOfSection(section, locale);
   const activeSpec = active ? ELEMENT_SPECS[active.type] : null;
   const activeName = active && activeSpec ? elementName(active.type, activeSpec.label, locale) : "";
   const position = active ? elementPosition(section, active.id) : null;
@@ -565,7 +574,7 @@ export function SectionInspector({
         />
       </Group>
       {/* The section's own fonts, over the page's and the store's (storefront page-renderer/fonts.ts). */}
-      <Group id="style:section-font" title={SECTION_FONT[locale].title} hint={SECTION_FONT[locale].hint} collapsible defaultOpen mark={hasSectionFont(section) ? 1 : 0}>
+      <Group id="style:section-font" title={textIn(SECTION_FONT, locale).title} hint={textIn(SECTION_FONT, locale).hint} collapsible defaultOpen mark={hasSectionFont(section) ? 1 : 0}>
         <FontPairField
           value={section.settings?.font}
           onChange={(pair) => onChange(setSectionFont(section, pair))}
@@ -697,26 +706,27 @@ export function SectionInspector({
           <span className="flex size-9 shrink-0 items-center justify-center rounded-[0.75rem] bg-primary-soft text-primary">
             <NodeGlyph icon={HeaderIcon} className="size-[18px]" />
           </span>
-          <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 flex-1 flex-col items-start">
             {active ? (
-              <nav aria-label={t.path} className="flex min-w-0 items-center gap-1 text-sm text-ink-soft">
-                <button
-                  type="button"
-                  onClick={stepUp}
-                  aria-label={t.backToSection(sectionName)}
-                  className="relative max-w-[60%] shrink-0 cursor-pointer break-words rounded-[0.375rem] font-medium text-primary before:absolute before:-inset-x-2 before:-inset-y-3.5 before:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  {sectionName}
-                </button>
-                <IconCaretRight className="size-3 shrink-0 rtl:-scale-x-100" aria-hidden />
-                {/* The way back keeps its name; the element's, written in full just below, gives way. */}
-                <span aria-current="true" className="min-w-0 break-words">
-                  {activeName}
-                </span>
-              </nav>
+              <button
+                type="button"
+                onClick={stepUp}
+                aria-label={t.backToSection(sectionName)}
+                className="relative order-last flex max-w-full cursor-pointer items-center gap-0.5 rounded-[0.375rem] text-start text-[13px] font-medium text-primary before:absolute before:-inset-x-2 before:-inset-y-2 before:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                {/* A section of one thing carries that thing's name: said once, and the way up says what is there. */}
+                {alone ? (
+                  t.sectionSettings
+                ) : (
+                  <>
+                    <IconCaretLeft className="size-3 shrink-0 rtl:-scale-x-100" aria-hidden />
+                    <span className="min-w-0 break-words">{sectionName}</span>
+                  </>
+                )}
+              </button>
             ) : null}
-            <h2 className="break-words font-display text-sm leading-5 font-semibold text-ink">{active ? activeName : sectionName}</h2>
-            {!active && <p className="break-words text-sm leading-5 text-ink-soft">{ui.elementCount(elements.length)}</p>}
+            <h2 className="break-words font-display text-sm leading-5 font-semibold text-ink">{active && !alone ? activeName : sectionName}</h2>
+            {!active && elements.length !== 1 && <p className="break-words text-sm leading-5 text-ink-soft">{ui.elementCount(elements.length)}</p>}
           </div>
           {menu}
           <Button type="button" size="icon" variant="ghost" aria-label={ui.closePanel} title={ui.closePanel} onClick={onClose}>

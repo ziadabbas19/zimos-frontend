@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { IconCheck, IconCopy } from "@/components/icons";
 import { cn } from "@store-builder/ui";
+import { useT, type Messages } from "@/i18n/LocaleContext";
+import { copyText } from "@/lib/clipboard";
+
+const STRINGS = {
+  en: { copy: "Copy link", copied: "Copied" },
+  ar: { copy: "نسخ الرابط", copied: "تم النسخ" },
+} satisfies Messages;
 
 /**
  * Copies `value`, and says so for a moment afterwards.
@@ -11,7 +18,7 @@ import { cn } from "@store-builder/ui";
  */
 export function CopyButton({
   value,
-  label = "Copy link",
+  label: givenLabel,
   className,
   labelClassName,
   iconOnly = false,
@@ -25,6 +32,8 @@ export function CopyButton({
   /** A round icon button; the words stay for screen readers. */
   iconOnly?: boolean;
 }) {
+  const t = useT(STRINGS);
+  const label = givenLabel ?? t.copy;
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
@@ -32,27 +41,8 @@ export function CopyButton({
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      // Denied permission, or an insecure origin — `navigator.clipboard` is
-      // undefined outside HTTPS and localhost. Fall back to the old selection
-      // trick so the button still works wherever the dashboard is served.
-      const field = document.createElement("textarea");
-      field.value = value;
-      field.setAttribute("readonly", "");
-      field.style.position = "fixed";
-      field.style.opacity = "0";
-      document.body.appendChild(field);
-      field.select();
-      try {
-        document.execCommand("copy");
-      } catch {
-        return;
-      } finally {
-        field.remove();
-      }
-    }
+    // lib/clipboard falls back to the old selection way where the clipboard API is missing.
+    if (!(await copyText(value))) return;
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 2000);
@@ -71,13 +61,13 @@ export function CopyButton({
       )}
     >
       {copied ? (
-        <Check className="size-3.5 text-success" aria-hidden />
+        <IconCheck className="size-3.5 text-success" aria-hidden />
       ) : (
-        <Copy className="size-3.5" aria-hidden />
+        <IconCopy className="size-3.5" aria-hidden />
       )}
       {/* Announced rather than only drawn, so the confirmation isn't visual-only. */}
       <span aria-live="polite" className={iconOnly ? "sr-only" : labelClassName}>
-        {copied ? "Copied" : label}
+        {copied ? t.copied : label}
       </span>
     </button>
   );

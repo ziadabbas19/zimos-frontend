@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, cn } from "@store-builder/ui";
 import {
   formSubmissionsDelete,
@@ -13,7 +13,7 @@ import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconCopy, IconDelete, IconEmail, IconEmailOpen, IconEye, IconPhone, IconSearch, IconTray, IconUser, IconWhatsApp } from "@/components/icons";
-import { ChipRow, ListRowCard, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListRowCard, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
 import { PageHeader } from "@/components/PageHeader";
 import { Select } from "@/components/Select";
@@ -52,7 +52,7 @@ const STRINGS = {
     unread_one: "1 unread",
     unread_other: "{n} unread",
     emptyTitle: "No messages yet",
-    emptyDescription: "Add a form to a page in the website editor. Whatever shoppers send through it lands here, and each sender becomes a contact.",
+    emptyDescription: "Add a form to a page in the website editor. Each sender becomes a contact.",
     emptyAction: "Open the website editor",
     emptyFiltered: "No message matches",
     emptyFilteredHint: "Try another word, another form, or show the read ones too.",
@@ -107,7 +107,7 @@ const STRINGS = {
     unread_few: "{n} رسائل غير مقروءة",
     unread_other: "{n} رسالة غير مقروءة",
     emptyTitle: "لا توجد رسائل بعد",
-    emptyDescription: "أضف نموذجًا إلى صفحة من محرر الموقع. كل ما يرسله الزوار يصل هنا، وكل مرسل يصبح جهة اتصال.",
+    emptyDescription: "أضف نموذجًا إلى صفحة من محرر الموقع. كل مرسل يصبح جهة اتصال.",
     emptyAction: "فتح محرر الموقع",
     emptyFiltered: "لا توجد رسالة مطابقة",
     emptyFilteredHint: "جرّب كلمة أخرى أو نموذجًا آخر، أو اعرض المقروءة أيضًا.",
@@ -197,12 +197,17 @@ export function FormSubmissionsPage() {
   const [removing, setRemoving] = useState<{ submission: FormSubmission; open: boolean } | null>(null);
   const filtered = Boolean(formName || unreadOnly || q);
 
+  // The filter on screen now: a further page asked for under an earlier one is dropped when it lands.
+  const onScreen = useRef(params);
+  onScreen.current = params;
+
   async function loadMore() {
     const cursor = list.data?.nextCursor;
     if (!cursor) return;
     setLoadingMore(true);
     try {
       const next = await formSubmissionsList(apiClient, workspaceId, { ...params, limit: 30, cursor });
+      if (onScreen.current !== params) return;
       list.setData((prev) => ({ ...prev, ...next, forms: prev?.forms, unread: prev?.unread, submissions: [...(prev?.submissions ?? []), ...next.submissions] }));
     } catch (err) {
       toast.error(errorMessage(err));
@@ -309,7 +314,7 @@ export function FormSubmissionsPage() {
         {formatRelativeTime(submission.createdAt)}
       </time>
     );
-    const contact = submission.phone ? <ContactActions phone={`+${submission.phone}`} name={submission.fullName} variant="icon" /> : null;
+    const contact = submission.phone ? <ContactActions phone={`+${submission.phone}`} name={submission.fullName} /> : null;
 
     if (compact) {
       return (
@@ -396,75 +401,83 @@ export function FormSubmissionsPage() {
       />
 
       <div className="flex flex-col gap-3">
-        <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }}>
-          {/* One form: nothing to choose between. */}
-          {(forms.length > 1 || formName) && (
-            <div className="w-full sm:w-56">
-              <label htmlFor={formSelectId} className="sr-only">
-                {t.formFilter}
-              </label>
-              <Select id={formSelectId} value={formName} onChange={(e) => setFormName(e.target.value)} className="h-11 rounded-full px-4 text-base md:text-sm">
-                <option value="">{t.anyForm}</option>
-                {forms.map((form) => (
-                  <option key={form.formName} value={form.formName}>
-                    {fmt(t.formOption, { form: form.formName, count: form.count })}
-                  </option>
-                ))}
-                {formName && !forms.some((form) => form.formName === formName) && <option value={formName}>{formName}</option>}
-              </Select>
-            </div>
-          )}
-        </ListToolbar>
         <ChipRow items={chips} value={read} onChange={setRead} label={t.chipsLabel} collapseEmpty={false} countsLoading={firstLoad} />
 
-        <DataState
-          // A new search keeps the rows on screen until its answer lands: only the first load is a skeleton.
-          loading={firstLoad}
-          error={list.data ? null : list.error}
-          onRetry={() => void list.refresh()}
-          skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+        {/* The search and its rows in one card, as on every list. */}
+        <ListSheet
+          tools={
+            <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }}>
+              {/* One form: nothing to choose between. */}
+              {(forms.length > 1 || formName) && (
+                <div className="w-full sm:w-56">
+                  <label htmlFor={formSelectId} className="sr-only">
+                    {t.formFilter}
+                  </label>
+                  <Select id={formSelectId} value={formName} onChange={(e) => setFormName(e.target.value)} className="h-11 rounded-full px-4 text-base md:text-sm">
+                    <option value="">{t.anyForm}</option>
+                    {forms.map((form) => (
+                      <option key={form.formName} value={form.formName}>
+                        {fmt(t.formOption, { form: form.formName, count: form.count })}
+                      </option>
+                    ))}
+                    {formName && !forms.some((form) => form.formName === formName) && <option value={formName}>{formName}</option>}
+                  </Select>
+                </div>
+              )}
+            </ListToolbar>
+          }
         >
-          <div aria-busy={list.loading || undefined} className={cn("transition-opacity duration-[var(--dur-fade)] motion-reduce:transition-none", list.loading && "opacity-60")}>
-            {submissions.length === 0 ? (
-              filtered ? (
-                <EmptyState
-                  icon={<IconSearch aria-hidden />}
-                  title={t.emptyFiltered}
-                  description={t.emptyFilteredHint}
-                  action={
-                    <Button type="button" variant="outline" className={PILL} onClick={clearFilters}>
-                      {t.clearFilters}
-                    </Button>
-                  }
-                />
+          <DataState
+            // A new search keeps the rows on screen until its answer lands: only the first load is a skeleton.
+            loading={firstLoad}
+            error={list.data ? null : list.error}
+            onRetry={() => void list.refresh()}
+            skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
+          >
+            <div aria-busy={list.loading || undefined} className={cn("transition-opacity duration-[var(--dur-fade)] motion-reduce:transition-none", list.loading && "opacity-60")}>
+              {submissions.length === 0 ? (
+                filtered ? (
+                  <EmptyState
+                    icon={<IconSearch aria-hidden />}
+                    title={t.emptyFiltered}
+                    description={t.emptyFilteredHint}
+                    action={
+                      <Button type="button" variant="outline" className={PILL} onClick={clearFilters}>
+                        {t.clearFilters}
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <EmptyState
+                    icon={<IconTray aria-hidden />}
+                    title={t.emptyTitle}
+                    description={t.emptyDescription}
+                    action={
+                      <Button asChild className={PILL}>
+                        <ViewLink to="/website">{t.emptyAction}</ViewLink>
+                      </Button>
+                    }
+                  />
+                )
+              ) : compact ? (
+                <ul aria-label={t.title} className="flex flex-col gap-2.5">
+                  {rows}
+                </ul>
               ) : (
-                <EmptyState
-                  icon={<IconTray aria-hidden />}
-                  title={t.emptyTitle}
-                  description={t.emptyDescription}
-                  action={
-                    <Button asChild className={PILL}>
-                      <ViewLink to="/website">{t.emptyAction}</ViewLink>
-                    </Button>
-                  }
-                />
-              )
-            ) : compact ? (
-              <ul aria-label={t.title} className="flex flex-col gap-2.5">
-                {rows}
-              </ul>
-            ) : (
-              <DeskList
-                columns={COLUMNS}
-                label={t.title}
-                head={[{ label: t.colSender }, { label: t.colMessage }, { label: t.colForm }, { label: t.colWhen }, { label: t.colActions, end: true }]}
-              >
-                {rows}
-              </DeskList>
-            )}
-          </div>
-          <LoadMore hasMore={Boolean(list.data?.nextCursor)} loading={loadingMore} onClick={() => void loadMore()} />
-        </DataState>
+                <DeskList
+                  columns={COLUMNS}
+                  label={t.title}
+                  head={[{ label: t.colSender }, { label: t.colMessage }, { label: t.colForm }, { label: t.colWhen }, { label: t.colActions, end: true }]}
+                >
+                  {rows}
+                </DeskList>
+              )}
+            </div>
+            <div className="pb-3 empty:hidden">
+              <LoadMore hasMore={Boolean(list.data?.nextCursor)} loading={loadingMore} onClick={() => void loadMore()} />
+            </div>
+          </DataState>
+        </ListSheet>
       </div>
 
       <MessageSheet

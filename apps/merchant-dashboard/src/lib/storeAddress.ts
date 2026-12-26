@@ -1,3 +1,4 @@
+import { latinLetters } from "./latinLetters";
 
 /**
  * A store's public address — the slug it is served on.
@@ -38,7 +39,7 @@ export function storeUrl(slug: string): string {
  * the address a store would be given anyway if the merchant left it alone.
  */
 export function suggestSlug(name: string): string {
-  return name
+  return latinLetters(name)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")

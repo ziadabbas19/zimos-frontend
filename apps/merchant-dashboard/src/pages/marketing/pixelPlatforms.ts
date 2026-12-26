@@ -1,5 +1,4 @@
-import { AD_PLATFORM_PIXEL_IDS, type TrackingPixelPlatform } from "@store-builder/api-client";
-import { siGoogle, siGoogletagmanager, siMeta, siPinterest, siReddit, siSnapchat, siTiktok, siX } from "simple-icons";
+import { AD_PLATFORM_PIXEL_IDS, isAdPlatformPixel, type TrackingPixelPlatform } from "@store-builder/api-client";
 
 /**
  * What each platform's ID looks like. The patterns are the backend's
@@ -17,45 +16,15 @@ export const PLATFORM_META: Record<TrackingPixelPlatform, { name: string; patter
   ...AD_PLATFORM_PIXEL_IDS,
 };
 
+/** The platforms behind the API's extra_pixels: offered only while their switch is on (lib/features AD_PIXELS_ENABLED). */
+export const isExtraPlatform = (platform: TrackingPixelPlatform) => platform === "pinterest" || isAdPlatformPixel(platform);
+
 /** A platform's name, or its id for one this dashboard does not know yet. */
 export function platformName(platform: string): string {
   return PLATFORM_META[platform as TrackingPixelPlatform]?.name ?? platform;
 }
 
-/**
- * How a platform is drawn beside its name:
- *  - `brand`: its logo from simple-icons (CC0, simpleicons.org), drawn in the
- *    text colour so it reads in the light and the dark theme alike;
- *  - `letter`: simple-icons 16.35.0 has no logo for it, so a circle with the
- *    platform's first letter, the same for every such platform.
- */
-export type PlatformMark = { kind: "brand"; path: string } | { kind: "letter"; letter: string };
-
-const brand = (icon: { path: string }): PlatformMark => ({ kind: "brand", path: icon.path });
-const letter = (initial: string): PlatformMark => ({ kind: "letter", letter: initial });
-
-/**
- * Every platform's mark, in one place: a new platform gets its line here
- * (pixelPlatforms.test.ts fails for a platform of PLATFORM_META without one).
- * Clarity is «C», not Microsoft's «M»: Microsoft Ads already has that letter.
- */
-export const PLATFORM_ICONS: Record<TrackingPixelPlatform, PlatformMark> = {
-  meta: brand(siMeta),
-  tiktok: brand(siTiktok),
-  snapchat: brand(siSnapchat),
-  google: brand(siGoogle),
-  gtm: brand(siGoogletagmanager),
-  clarity: letter("C"),
-  pinterest: brand(siPinterest),
-  x: brand(siX),
-  taboola: letter("T"),
-  outbrain: letter("O"),
-  kwai: letter("K"),
-  reddit: brand(siReddit),
-  microsoft: letter("M"),
-};
-
-/** The mark of a platform; one the dashboard does not know yet gets the circle with its id's first letter. */
-export function platformMark(platform: string): PlatformMark {
-  return PLATFORM_ICONS[platform as TrackingPixelPlatform] ?? letter(platform.charAt(0).toUpperCase() || "?");
+/** The letter a platform with no logo in components/brandIcons is drawn with: the first of its id. */
+export function platformLetter(platform: string): string {
+  return platform.charAt(0).toUpperCase() || "?";
 }

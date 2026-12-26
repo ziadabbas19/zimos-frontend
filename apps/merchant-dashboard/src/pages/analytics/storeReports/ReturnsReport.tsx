@@ -61,7 +61,6 @@ const STRINGS = {
     high: "High",
     noProducts: "Nothing was delivered or asked back in this period.",
     emptyTitle: "No returns in this period",
-    emptyHint: "Return requests and refunds appear here as they come in.",
   },
   ar: {
     question: "لماذا تُرجَع الطلبات؟",
@@ -102,7 +101,6 @@ const STRINGS = {
     high: "مرتفعة",
     noProducts: "لم يُسلَّم شيء أو يُطلب إرجاعه في هذه الفترة.",
     emptyTitle: "لا توجد مرتجعات في هذه الفترة",
-    emptyHint: "تظهر هنا طلبات الإرجاع والمبالغ المستردّة فور حدوثها.",
   },
 } satisfies Messages;
 
@@ -139,7 +137,7 @@ export function ReturnsReport() {
     >
       {(data) => {
         if (data.reasons.length === 0 && data.products.length === 0 && data.totals.refunds === 0) {
-          return <EmptyState icon={<IconReturns aria-hidden />} title={t.emptyTitle} description={t.emptyHint} action={<LongerPeriodButton range={range} />} />;
+          return <EmptyState icon={<IconReturns aria-hidden />} title={t.emptyTitle} action={<LongerPeriodButton range={range} />} />;
         }
 
         const reasonsOf = (row: StoreReportReturnProduct) => row.reasons.map(reasonLabel).join(listJoin);
@@ -172,12 +170,13 @@ export function ReturnsReport() {
         return (
           <>
             <ReportKpiStrip sparkline={false}>
-              <KpiCard label={t.rate} value={formatRate(data.totals.returnRate)} hint={t.rateHint} icon={<IconPercent />} goodWhen="down" />
+              <KpiCard label={t.rate} value={formatRate(data.totals.returnRate)} hint={t.rateHint} icon={<IconPercent />} tone="violet" goodWhen="down" />
               <KpiCard
                 label={t.requests}
                 value={formatCount(data.totals.requests)}
                 hint={data.totals.units > 0 ? fmt(t.requestsHint, { units: countOf("piece", data.totals.units) }) : t.requestsNone}
                 icon={<IconReturns />}
+                tone="red"
                 to="/returns"
               />
               <KpiCard
@@ -185,6 +184,7 @@ export function ReturnsReport() {
                 value={reportMoney(data.totals.refunded, data.currency)}
                 hint={data.totals.refunds > 0 ? pluralOf(t, "refunds", data.totals.refunds) : t.refundsNone}
                 icon={<IconCash />}
+                tone="green"
               />
             </ReportKpiStrip>
 

@@ -25,7 +25,7 @@ const sharedLayers = (source) => [...source.matchAll(/^import '(@store-builder\/
 const layers = (source) => [...source.matchAll(/^import '([^']+\.css)'/gm)].map((m) => m[1]);
 const script = (page) => /<script>([\s\S]*?)<\/script>/.exec(page)?.[1];
 
-/** The one stylesheet both apps take Tajawal, Plus Jakarta Sans and Fraunces from, as their main.tsx names it. */
+/** The one stylesheet both apps take their fonts from, as their main.tsx names it. */
 const FONTS_LAYER = "@store-builder/ui/fonts.css";
 const sharedFonts = read("../../../packages/ui/src/fonts.css");
 const uiPackage = JSON.parse(read("../../../packages/ui/package.json"));
@@ -106,11 +106,19 @@ describe("the console's theme is the merchant dashboard's", () => {
  */
 const SIGN_IN_ONLY = /\n {10}\/\/ Sign-in screens only[\s\S]*?\/\/ End of the sign-in screens\./;
 
+/**
+ * What each opens in while no look was chosen: the dashboard is dark on a computer
+ * (DARK_BY_DEFAULT in the same file), the console Light everywhere, as the shared store has it.
+ */
+const DASHBOARD_DEFAULT = /\n {10}\/\/ Nothing chosen: the dark look on a computer[\s\S]*?\n {10}\}/;
+const CONSOLE_DEFAULT = '\n          // Nothing chosen: Light, whatever the device is in.\n          if (!s) s = "light";';
+
 describe("the look before first paint", () => {
-  it("is set by the dashboard's own script, word for word", () => {
+  it("is set by the dashboard's own script, word for word but for what opens first", () => {
     assert.ok(script(adminPage), "no inline script in index.html");
     assert.match(script(dashboardPage), SIGN_IN_ONLY);
-    assert.equal(script(adminPage), script(dashboardPage).replace(SIGN_IN_ONLY, ""));
+    assert.match(script(dashboardPage), DASHBOARD_DEFAULT);
+    assert.equal(script(adminPage), script(dashboardPage).replace(SIGN_IN_ONLY, "").replace(DASHBOARD_DEFAULT, () => CONSOLE_DEFAULT));
   });
 
   it("leaves out what only the dashboard's sign-in screens read", () => {
@@ -119,12 +127,13 @@ describe("the look before first paint", () => {
 
   it("covers the three looks, the tone, the glass switch and the glow colours", () => {
     const text = script(adminPage);
-    for (const key of ["zimos.look", "zimos.darkLook", "zimos.darkTone", "zimos.glass", "zimos.glowLeft", "zimos.glowRight", "zimos.glowIntensity", "theme"]) {
+    for (const key of ["zimos.look", "zimos.darkTone", "zimos.glass", "zimos.glowLeft", "zimos.glowRight", "zimos.glowIntensity", "theme"]) {
       assert.ok(text.includes(`get("${key}")`), key);
     }
     assert.ok(text.includes('e.setAttribute("data-look", s)'));
     assert.ok(text.includes('e.setAttribute("data-glass", "off")'));
-    assert.ok(text.includes("(prefers-color-scheme: dark)"));
+    // Nothing chosen is the light look, whatever the device.
+    assert.ok(!text.includes("prefers-color-scheme"));
   });
 });
 
@@ -138,12 +147,29 @@ describe("the console's fonts", () => {
     assert.equal(realpathSync(fromConsole), realpathSync(new URL("../../../packages/ui/src/fonts.css", import.meta.url)));
   });
 
-  it("are the dashboard's, family for family and weight for weight (Tajawal draws the Arabic)", () => {
+  it("are the dashboard's, family for family and weight for weight (Alexandria draws both scripts)", () => {
     const fonts = loadedFonts("platform-admin");
-    assert.ok(fonts.tajawal, "no Tajawal: every Arabic word would fall back to a system font");
+    assert.ok(fonts["alexandria-variable"], "no Alexandria: every word and number would fall back to a system font");
     assert.deepEqual(fonts, loadedFonts("merchant-dashboard"));
-    // What the Google Fonts link of both apps asked for, before they were served with the apps.
-    assert.deepEqual(fonts, { tajawal: [400, 500, 700], "plus-jakarta-sans": [400, 500, 600, 700], fraunces: [500, 600, 700] });
+    // The last three are the website editor's: the store looks as a shopper sees them.
+    assert.deepEqual(fonts, {
+      "alexandria-variable": [400, 500, 600, 700],
+      tajawal: [400, 500, 700],
+      "plus-jakarta-sans": [400, 500, 600, 700],
+      fraunces: [500, 600, 700],
+    });
+  });
+
+  it("are one family on every screen: the theme names it once, and nothing beside it names another", () => {
+    const app = read("../../../packages/ui/src/theme/app.css");
+    const tokens = read("../../../packages/ui/src/theme/tokens.css");
+    assert.equal([...app.matchAll(/--font-app:/g)].length, 1);
+    assert.match(app, /--font-app: "Alexandria Variable", /);
+    for (const [where, css] of [["app.css", app], ["tokens.css", tokens]]) {
+      for (const [, name, value] of css.matchAll(/--font-(sans|display):\s*([^;]+);/g)) {
+        assert.ok(["var(--font-app)", `var(--font-${name})`].includes(value), `${where}: --font-${name} is ${value}`);
+      }
+    }
   });
 
   it("take nothing from Google: no stylesheet, no preconnect, no font file", () => {

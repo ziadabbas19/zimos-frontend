@@ -1,6 +1,6 @@
 {
   "globalStyles": {
-    "primaryColor": "#72AEC8",
+    "primaryColor": "#377A98",
     "themeSettings": {
       "xsLook": "12",
       "header": {
@@ -440,15 +440,15 @@
                           "items": [
                             {
                               "image": "/xs/12/post-1.jpg",
-                              "meta": "feb 22, 2023 - Gadgets",
-                              "title": "Get some cool gadgets in 2023",
+                              "meta": "feb 22 - Gadgets",
+                              "title": "Get some cool gadgets",
                               "text": "",
                               "linkLabel": "",
                               "href": ""
                             },
                             {
                               "image": "/xs/12/post-2.jpg",
-                              "meta": "feb 25, 2023 - Technology",
+                              "meta": "feb 25 - Technology",
                               "title": "Technology Hack You Won't Get",
                               "text": "",
                               "linkLabel": "",
@@ -456,7 +456,7 @@
                             },
                             {
                               "image": "/xs/12/post-3.jpg",
-                              "meta": "feb 22, 2023 - Camera",
+                              "meta": "feb 22 - Camera",
                               "title": "Top 10 Small Camera In The World",
                               "text": "",
                               "linkLabel": "",

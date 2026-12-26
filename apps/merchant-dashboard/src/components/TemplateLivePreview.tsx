@@ -10,6 +10,7 @@ import {
 import type { PageTree } from "@store-builder/api-client";
 import { cn, ZLoader } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
+import { getLocale, say } from "@/i18n/LocaleContext";
 import type { ColorMode, PreviewTheme } from "@/lib/previewBridge";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import {
@@ -85,8 +86,8 @@ type Outcome = "ready" | "failed";
  * itself, and the page is posted once, with the answer.
  *
  * A card is a 4:3 window onto the desktop layout unless told otherwise:
- * `aspect="3/4"` makes it a portrait box (the templates grid, the site's
- * thumbnail) and `cardLayout="mobile"` lays the page out at a phone's width
+ * `aspect="3/4"` makes it a portrait box (the templates
+ * grid), "9/16" a whole phone (the site's picture), and `cardLayout="mobile"` lays the page out at a phone's width
  * inside it, so what shows is the top of the store as a shopper's phone has it.
  */
 export function TemplateLivePreview({
@@ -120,7 +121,7 @@ export function TemplateLivePreview({
   variant?: "card" | "full";
   device?: "desktop" | "mobile";
   /** The card's box (card variant only): landscape as before, portrait, or the wider landscape of the website gallery's desktop cards. */
-  aspect?: "4/3" | "3/4" | "16/10";
+  aspect?: "4/3" | "3/4" | "16/10" | "9/16";
   /** The viewport a card lays the page out at (card variant only). The full variant follows `device`. */
   cardLayout?: "desktop" | "mobile";
   className?: string;
@@ -256,7 +257,8 @@ export function TemplateLivePreview({
   const scale = card && cardLayout === "mobile" ? fit : Math.min(1, fit);
   const portrait = aspect === "3/4";
   const wide = aspect === "16/10";
-  const cardHeight = portrait ? (layoutWidth * 4) / 3 : wide ? (layoutWidth * 10) / 16 : (layoutWidth * 3) / 4;
+  const phone = aspect === "9/16";
+  const cardHeight = phone ? (layoutWidth * 16) / 9 : portrait ? (layoutWidth * 4) / 3 : wide ? (layoutWidth * 10) / 16 : (layoutWidth * 3) / 4;
   const layoutHeight = card ? cardHeight : height > 0 ? height / scale : 800;
   const showFrame = slot && phase !== "failed";
 
@@ -265,7 +267,7 @@ export function TemplateLivePreview({
       ref={rootRef}
       className={cn(
         "relative w-full overflow-hidden bg-paper",
-        card ? (portrait ? "aspect-[3/4]" : wide ? "aspect-[16/10]" : "aspect-[4/3]") : "h-full",
+        card ? (phone ? "aspect-[9/16]" : portrait ? "aspect-[3/4]" : wide ? "aspect-[16/10]" : "aspect-[4/3]") : "h-full",
         className
       )}
     >
@@ -276,7 +278,7 @@ export function TemplateLivePreview({
       )}
       {!card && phase === "loading" && (
         <div className="pointer-events-none absolute inset-x-0 top-6 z-10 flex justify-center">
-          <ZLoader />
+          <ZLoader label={say(getLocale(), { en: "Loading", ar: "جارٍ التحميل" })} />
         </div>
       )}
 

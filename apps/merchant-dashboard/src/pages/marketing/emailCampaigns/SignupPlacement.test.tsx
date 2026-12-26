@@ -104,7 +104,7 @@ describe("the signup placement section", () => {
     fireEvent.click(within(preview).getByRole("button", { name: "Cart" }));
     expect(preview.querySelector("[data-preview-ticked='true']")).not.toBeNull();
     fireEvent.click(within(preview).getByRole("button", { name: "Popup" }));
-    expect(within(preview).getByText("Off — shoppers don't see this.")).toBeInTheDocument();
+    expect(within(preview).getByText("Off. Shoppers don't see this.")).toBeInTheDocument();
     // The words follow the form as they are typed.
     const english = screen.getByRole("group", { name: "English" });
     fireEvent.change(within(english).getByLabelText("Box text or heading"), { target: { value: "Join the list" } });

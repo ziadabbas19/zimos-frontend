@@ -14,7 +14,7 @@ import { Sheet, SheetBody, SheetFrame, SheetHeader } from "@/components/Sheet";
 import { useFunnelDraft } from "./FunnelDraft";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
-import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn } from "@/i18n/LocaleContext";
 // The store editor's shell (Phase 6): the same round tool button, the same breakpoint and the same leave guard.
 import { TOOL_BUTTON } from "../website/editor/shell/EditorToolbar";
 import { useLeaveGuard } from "../website/editor/shell/useEditorGuards";
@@ -64,7 +64,7 @@ export function FunnelEditorPage() {
   const toast = useToast();
   const t = useT(EDITOR_STRINGS);
   const listT = useT(FUNNEL_LIST_STRINGS);
-  const { locale } = useLocale();
+  const { language, locale } = useLocale();
   const describeError = useFunnelErrorMessage();
 
   const loaded = useAsync(() => loadUiFunnel(workspaceId, funnelId), [workspaceId, funnelId]);
@@ -133,7 +133,7 @@ export function FunnelEditorPage() {
 
   // What would stop a publish right now, re-checked on every edit, plus what
   // the server said on the last publish attempt — shown on the step they name.
-  const liveProblems = useMemo(() => (funnel ? collectFunnelProblems(funnel, locale) : []), [funnel, locale]);
+  const liveProblems = useMemo(() => (funnel ? collectFunnelProblems(funnel, locale) : []), [funnel, language, locale]);
   const allProblems = useMemo(() => mergeProblems(serverProblems, liveProblems), [serverProblems, liveProblems]);
   const grouped = useMemo(() => groupProblems(allProblems, funnel?.steps.map((s) => s.key) ?? []), [allProblems, funnel?.steps]);
 
@@ -613,7 +613,7 @@ export function FunnelEditorPage() {
         ) : (
           <div className="flex min-h-0 flex-1 items-center justify-center p-6">
             <p className="max-w-sm rounded-[1.5rem] bg-paper-raised px-6 py-8 text-center text-sm leading-6 text-ink-soft ring-1 ring-line">
-              {PAGE_STRINGS[locale].noSteps}
+              {textIn(PAGE_STRINGS, locale).noSteps}
             </p>
           </div>
         ))}
@@ -713,7 +713,7 @@ export function FunnelEditorPage() {
                     <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", STEP_TONE[type])}>
                       <StepIcon type={type} className="size-5" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate">{STEP_TYPE_LABELS[locale][type]}</span>
+                    <span className="min-w-0 flex-1 truncate">{textIn(STEP_TYPE_LABELS, locale)[type]}</span>
                     <IconPlus className="size-4 shrink-0 text-ink-soft" aria-hidden />
                   </button>
                 </li>
@@ -722,7 +722,7 @@ export function FunnelEditorPage() {
           </Sheet>
 
           <SheetFrame open={inFlow && detailsSheetOpen && selected !== null} onOpenChange={setDetailsSheetOpen} side="bottom" size="md">
-            <SheetHeader title={<span dir="auto">{selected?.name ?? t.detailsPanel}</span>} description={selected ? STEP_TYPE_LABELS[locale][selected.type] : undefined} />
+            <SheetHeader title={<span dir="auto">{selected?.name ?? t.detailsPanel}</span>} description={selected ? textIn(STEP_TYPE_LABELS, locale)[selected.type] : undefined} />
             <SheetBody className="p-0">{inspector}</SheetBody>
           </SheetFrame>
         </>

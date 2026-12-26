@@ -20,8 +20,8 @@
   --xs-display: "Marcellus", "XS Ar Amiri", var(--font-display), serif;
   --xs-script: "Cookie", "XS Ar Aref Ruqaa", var(--font-display), serif;
   --xs-ink: #fff;
-  --xs-ink-soft: rgba(255, 255, 255, 0.3);
-  --xs-muted: rgba(255, 255, 255, 0.3);
+  --xs-ink-soft: rgba(255, 255, 255, 0.62);
+  --xs-muted: rgba(255, 255, 255, 0.62);
   --xs-brand: #ea272d;
   --xs-accent: #ea272d;
   --xs-button: #ea272d;
@@ -465,6 +465,12 @@
   height: auto;
   margin: 0;
   border-radius: 0;
+}
+/* On a wide screen the words run over the picture: it stands back so they are read. */
+@media (min-width: 992px) {
+  .xs-quotes[data-xs-look="19"] .xs-quotes__face {
+    filter: brightness(0.6);
+  }
 }
 .xs-quotes[data-xs-look="19"] .xs-quotes__item :is(blockquote, .xs-quotes__name, .xs-quotes__role) {
   position: relative;

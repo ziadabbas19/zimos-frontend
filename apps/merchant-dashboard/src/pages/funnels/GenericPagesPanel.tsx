@@ -1,11 +1,13 @@
 import { useId, useState } from "react";
 import { IconCaretDown, IconCopy, IconDelete, IconDocument, IconDraft, IconMoreActions, IconPlus } from "@/components/icons";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { useToast } from "@/components/Toast";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import type { UiFunnel, UiStep } from "./funnelAdapter";
 import { genericPagePath, isGenericStep, type GenericPreset } from "./genericPageRules";
 import { PANE_STRINGS } from "./panes/paneStrings";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * The funnel's generic pages (genericPageRules.ts) — contact, about, policies:
@@ -40,7 +42,7 @@ export function GenericPagesPanel({
   async function copy(step: UiStep) {
     const path = genericPagePath(funnel, step.key);
     try {
-      await navigator.clipboard.writeText(path);
+      await copyOrThrow(path);
     } catch {
       // Clipboard blocked: the toast still shows the link to copy by hand.
     }
@@ -56,7 +58,7 @@ export function GenericPagesPanel({
           aria-expanded={open}
           aria-controls={listId}
           title={open ? t.pagesHide : t.pagesShow}
-          className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[0.75rem] px-2 text-start text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+          className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-[0.75rem] px-2 text-start text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         >
           <IconCaretDown
             className={cn(
@@ -70,6 +72,8 @@ export function GenericPagesPanel({
             {fmt("{n}", { n: pages.length })}
           </bdi>
         </button>
+        <HelpMark>{t.pagesHint}</HelpMark>
+        <span className="flex-1" aria-hidden />
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -105,7 +109,6 @@ export function GenericPagesPanel({
       </div>
 
       <div id={listId} hidden={!open}>
-        <p className="px-2 pb-2 text-xs leading-5 text-ink-soft">{t.pagesHint}</p>
         {pages.length === 0 ? (
           <p className="px-2 pb-1 text-xs text-ink-soft">{t.pagesEmpty}</p>
         ) : (

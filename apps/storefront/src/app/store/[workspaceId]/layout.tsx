@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { BackToTop } from "@/components/BackToTop";
 import { StoreAppInstall } from "@/components/StoreAppInstall";
 import { StoreCartSheet } from "@/components/cart/CartSheet";
-import { ExitDownsell } from "@/components/offers/StoreOffers";
+import { ExitDownsell, NewsletterSignup, SocialProofPopup } from "@/components/offers/lazy";
 import { CouponFromLink } from "@/components/offers/CouponBits";
-import { NewsletterSignup, SocialProofPopup } from "@/components/offers/Engagement";
 import { EmailSignupPopup, FooterEmailSignup } from "@/components/emailSignup/EmailSignup";
 import { HideInFunnel } from "@/components/HideInFunnel";
+import { ShopperOnly } from "@/components/ShopperOnly";
 import { MobileCategoryStrip } from "@/components/MobileCategoryStrip";
 import { PaymentsPreviewBanner } from "@/components/PaymentsPreviewBanner";
 import { HolidayBanner } from "@/components/holiday/HolidayBanner";
@@ -32,6 +32,7 @@ import {
   storefrontHolidayOf,
   storeCartSheetOf,
   storeEmailSignupOf,
+  storeOffersOn,
 } from "@store-builder/api-client";
 import { FloatingWhatsapp } from "@/components/FloatingWhatsapp";
 import { brandingRemoved } from "@/components/PoweredByZimos";
@@ -40,7 +41,7 @@ import { canonicalOrigin } from "@/lib/domains";
 import { dirFor, getDictionary, intlLocaleFor, arOrEn } from "@/lib/i18n";
 import { DocumentLocale, StoreContextProvider, type StoreInfo } from "@/lib/StoreContext";
 import { StoreShellProvider } from "@/lib/StoreShellContext";
-import { getStoreLocale, storePhone } from "@/lib/storeLocale";
+import { getStoreLocale, storePhone, storeWhatsapp } from "@/lib/storeLocale";
 import { brandStyle, getStoreCollections, getStoreState, type UnavailableStore } from "@/lib/storeMeta";
 import { storeThemeOf } from "@/lib/brandTheme";
 import { xsDarkAccentOf, xsOwnAccent, xsOwnAccentDark, xsShellOf } from "@/lib/xsShell";
@@ -50,6 +51,7 @@ import { XsFooter } from "@/components/xs/XsFooter";
 import { XsHeader } from "@/components/xs/XsHeader";
 import { XsDarkStyles, XsLookStyles, XsPhoneStyles } from "@/components/xs/XsLookStyles";
 import { getStoreColorMode, storeColorModeOptions } from "@/lib/storeColorMode";
+import { pageColorModeScript } from "@/lib/pageColorMode";
 import { lightenToRead } from "@/lib/xsDarkPalette.mjs";
 import { XsTokenStyles } from "@/components/xs/XsTokenStyles";
 import { StoreUnavailable } from "@/components/StoreUnavailable";
@@ -57,7 +59,9 @@ import { THEME_FONT_CSS } from "@/app/themeFonts";
 import { StoreFontFaces } from "@/components/fonts/StoreFontFaces";
 import { LiveStoreFonts } from "@/components/fonts/LiveStoreFonts";
 import { storeFontRules } from "@/lib/storeFonts";
+import { EARLY_TAPS_SCRIPT, EarlyTapsReady } from "@/lib/earlyTaps";
 import { ThemeChrome } from "@/components/shell/ThemeChrome";
+import { buyBarIsCard } from "@/lib/phoneBar";
 import { StoreNavFrame } from "@/components/shell/StoreNavFrame";
 
 /** An unavailable store has no themeSettings; its own default language still counts. */
@@ -162,6 +166,8 @@ export default async function StoreLayout({
   params: Promise<{ workspaceId: string }>;
 }) {
   const { workspaceId } = await params;
+  // Asked beside the store, not after it (a refusal is an empty list).
+  const collectionsAsked = getStoreCollections(workspaceId);
   const [state, basePath] = await Promise.all([
     getStoreState(workspaceId),
     getStoreBasePath(workspaceId),
@@ -177,7 +183,9 @@ export default async function StoreLayout({
 
   const locale = await getStoreLocale(store);
   const t = getDictionary(locale);
-  const collections = await getStoreCollections(workspaceId);
+  const collections = await collectionsAsked;
+  // The offers switched on: one that is off is neither drawn nor asked for.
+  const offersOn = storeOffersOn(store);
   const info: StoreInfo = {
     workspaceId,
     id: store.id,
@@ -188,6 +196,7 @@ export default async function StoreLayout({
     currencyFormat: (store as { currencyFormat?: StoreInfo["currencyFormat"] }).currencyFormat ?? null,
     logoUrl: store.logoUrl,
     phone: storePhone(store),
+    whatsapp: storeWhatsapp(store),
     // Offered languages: French joins the language switch when it is one (lib/i18n switchLocales).
     languages: (store as { languages?: string[] }).languages ?? [],
     // Re-resolved rather than trusted: an older API without `checkout` must
@@ -204,6 +213,7 @@ export default async function StoreLayout({
     holiday: storefrontHolidayOf(store),
     // A template's shop pages: the title strip, the product's pictures and tabs (lib/xsStorePages).
     xsPages: readXsStorePages(store.themeSettings),
+    buyBarCard: buyBarIsCard(store.themeSettings),
     // The store's own words on its shop pages (lib/storeWords).
     words: readAllStoreWords(store.themeSettings),
     // Whether the review forms show, and the store's stars (components/reviews).
@@ -211,6 +221,7 @@ export default async function StoreLayout({
     // Where shoppers may sign up for the store's emails (lib/emailSignup); undefined from an older API.
     emailSignup: storeEmailSignupOf(store),
     cartSheet: storeCartSheetOf(store),
+    offersOn,
   };
   // GET /store/:workspaceId doesn't name a websiteId yet; read it defensively
   // so events carry it as soon as the API sends one.
@@ -222,6 +233,8 @@ export default async function StoreLayout({
   const colorOptions = storeColorModeOptions(store.themeSettings);
   const colorMode = await getStoreColorMode(store);
   const dark = Boolean(xsShell) && colorMode === "dark";
+  // A store that does not follow the shopper's device never takes its dark mode (lib/pageColorMode).
+  const colorModeScript = pageColorModeScript(store.themeSettings, dark ? "dark" : "light");
   // The store's own brand colour as words on the dark ground (scripts/xs-dark.mjs reads it).
   const darkAccent = dark ? xsDarkAccentOf(store.themeSettings) : null;
   const ownAccentText = darkAccent ? lightenToRead(darkAccent) : null;
@@ -268,6 +281,10 @@ export default async function StoreLayout({
               data-color-mode={dark ? "dark" : undefined}
               suppressHydrationWarning
             >
+              {colorModeScript && <script dangerouslySetInnerHTML={{ __html: colorModeScript }} />}
+              {/* A press before the page can answer is kept and given back once it can (lib/earlyTaps). */}
+              <script dangerouslySetInnerHTML={{ __html: EARLY_TAPS_SCRIPT }} />
+              <EarlyTapsReady />
               {theme && <style dangerouslySetInnerHTML={{ __html: THEME_FONT_CSS }} />}
               {storeFonts.css && (
                 <>
@@ -321,7 +338,7 @@ export default async function StoreLayout({
                 )}
                 <HideInFunnel>
                   {/* The merchant's sign-up form: a band above the footer, or a popup (Offers → Newsletter). */}
-                  <NewsletterSignup workspaceId={store.id} />
+                  {offersOn.newsletter && <NewsletterSignup workspaceId={store.id} inEditor={Boolean(editorView)} />}
                   {/* The store's email signup above whichever footer is drawn (Marketing → Email campaigns → Signup placement). */}
                   <FooterEmailSignup />
                   {xsShell ? (
@@ -333,12 +350,14 @@ export default async function StoreLayout({
                       chose (Store settings → Cart behavior). Funnel pages have no cart, so it
                       steps aside with the rest of the store's chrome. */}
                   <StoreCartSheet />
-                  {/* The merchant's exit popup, once per visitor (Offers → Exit popup). */}
-                  <ExitDownsell workspaceId={store.id} />
-                  {/* Sales notifications from real orders (Offers → Sales notifications). */}
-                  <SocialProofPopup workspaceId={store.id} />
-                  {/* The email signup popup, once per visitor, never at checkout (Signup placement). */}
-                  <EmailSignupPopup />
+                  <ShopperOnly inEditor={Boolean(editorView)}>
+                    {/* The merchant's exit popup, once per visitor (Offers → Exit popup). */}
+                    {offersOn.exitDownsell && <ExitDownsell workspaceId={store.id} />}
+                    {/* Sales notifications from real orders (Offers → Sales notifications). */}
+                    {offersOn.socialProof && <SocialProofPopup workspaceId={store.id} />}
+                    {/* The email signup popup, once per visitor, never at checkout (Signup placement). */}
+                    <EmailSignupPopup />
+                  </ShopperOnly>
                   {floatingWhatsapp && <FloatingWhatsapp phone={floatingWhatsapp.phone} message={floatingWhatsapp.message} />}
                 </HideInFunnel>
                 {/* Remembers a ?coupon=CODE link so a checkout applies it — the store's or a funnel's. */}

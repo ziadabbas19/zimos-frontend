@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { ReportsCompare } from "@store-builder/api-client";
-import { getIntlLocale } from "@/i18n/LocaleContext";
+import type { ReportsCompare, ReportsCompareParams } from "@store-builder/api-client";
+import { dateFormat } from "@/lib/dates";
+import { numberFormat } from "./numbers";
 
 /**
  * The date range of the analytics reports: a preset or two picked dates, and
@@ -9,13 +10,40 @@ import { getIntlLocale } from "@/i18n/LocaleContext";
  * `?from=2026-09-01&to=2026-09-30`) so a report can be bookmarked and shared.
  */
 
-export type ReportPreset = "today" | "yesterday" | "7d" | "30d" | "90d" | "month" | "lastMonth" | "12m" | "custom";
+export type ReportPreset =
+  | "today"
+  | "yesterday"
+  | "7d"
+  | "30d"
+  | "90d"
+  | "12m"
+  | "week"
+  | "month"
+  | "quarter"
+  | "year"
+  | "lastWeek"
+  | "lastMonth"
+  | "lastQuarter"
+  | "lastYear"
+  | "whiteFriday"
+  | "custom";
 
-export const REPORT_PRESETS: ReportPreset[] = ["today", "yesterday", "7d", "30d", "90d", "month", "lastMonth", "12m", "custom"];
-export const REPORT_COMPARES: ReportsCompare[] = ["previous", "year", "none"];
+/** The presets as the picker lists them: the ones every page offers, then the rest. */
+export const MAIN_REPORT_PRESETS = ["today", "yesterday", "7d", "30d", "90d", "month", "lastMonth", "year"] as const;
+export const MORE_REPORT_PRESETS = ["week", "lastWeek", "quarter", "lastQuarter", "12m", "lastYear", "whiteFriday"] as const;
+export const REPORT_PRESETS: ReportPreset[] = [...MAIN_REPORT_PRESETS, ...MORE_REPORT_PRESETS, "custom"];
+export const REPORT_COMPARES: ReportsCompare[] = ["previous", "year", "year_weekday", "custom", "none"];
 
-const DAY_MS = 86_400_000;
 const DEFAULT_PRESET: ReportPreset = "30d";
+
+/** The API reads a year at most: a longer window would lose its first days without a word. */
+export const MAX_REPORT_DAYS = 366;
+
+/** Two calendar days, "YYYY-MM-DD", both included. */
+export interface Days {
+  fromDay: string;
+  toDay: string;
+}
 
 export interface ReportRange {
   preset: ReportPreset;
@@ -26,23 +54,67 @@ export interface ReportRange {
   /** The picked days as "YYYY-MM-DD" (local), for the date inputs. */
   fromDay: string;
   toDay: string;
+  /** The picked days of a custom comparison; null for the others. */
+  compareFromDay: string | null;
+  compareToDay: string | null;
 }
 
+/** The range as the reports' query: the dates, and what to compare with. */
+export function reportQuery(range: ReportRange): ReportsCompareParams {
+  const query: ReportsCompareParams = { from: range.from, to: range.to, compare: range.compare };
+  const first = parseDay(range.compareFromDay);
+  const last = parseDay(range.compareToDay);
+  if (range.compare !== "custom" || !first || !last) return query;
+  // Exclusive, as `to`: the day after the last one picked.
+  return { ...query, compareFrom: first.toISOString(), compareTo: addDays(last, 1).toISOString() };
+}
+
+/** What a report reloads on. */
+export const rangeKey = (range: ReportRange) => JSON.stringify(reportQuery(range));
+
+// By the calendar, not by 24 hours: a day is 23 or 25 of them when the clocks change.
+export const addDays = (d: Date, days: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const pad = (n: number) => String(n).padStart(2, "0");
-const dayString = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const dayString = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-function parseDay(text: string | null): Date | null {
+export function parseDay(text: string | null): Date | null {
   if (!text || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
   const [y, m, d] = text.split("-").map(Number);
   const date = new Date(y, m - 1, d);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/**
+ * Today on the store's own calendar (Workspace.timezone), as that day's
+ * midnight on this device, for what the server counts by the store's days; the
+ * device's own day when the zone is not known.
+ */
+export function storeToday(timeZone: string | undefined): Date {
+  const now = new Date();
+  try {
+    const parts = dateFormat({ timeZone, year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA").formatToParts(now);
+    const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+    return parseDay(`${pick("year")}-${pick("month")}-${pick("day")}`) ?? startOfDay(now);
+  } catch {
+    return startOfDay(now); // a zone this browser doesn't know
+  }
+}
+
+/** The Friday after November's fourth Thursday; the season's sale runs from it to the Monday. */
+function whiteFriday(year: number): Date {
+  const first = new Date(year, 10, 1);
+  return new Date(year, 10, 1 + ((4 - first.getDay() + 7) % 7) + 21 + 1);
+}
+
 /** First and last day (both inclusive, local) of a preset. */
-function presetDays(preset: ReportPreset, now: Date): [Date, Date] {
+export function presetDays(preset: ReportPreset, now: Date): [Date, Date] {
   const today = startOfDay(now);
-  const back = (days: number) => new Date(today.getTime() - days * DAY_MS);
+  const back = (days: number) => addDays(today, -days);
+  const [y, m] = [today.getFullYear(), today.getMonth()];
+  // The week starts on Saturday here.
+  const week = back((today.getDay() + 1) % 7);
+  const quarter = Math.floor(m / 3) * 3;
   switch (preset) {
     case "today":
       return [today, today];
@@ -53,9 +125,26 @@ function presetDays(preset: ReportPreset, now: Date): [Date, Date] {
     case "90d":
       return [back(89), today];
     case "month":
-      return [new Date(today.getFullYear(), today.getMonth(), 1), today];
+      return [new Date(y, m, 1), today];
     case "lastMonth":
-      return [new Date(today.getFullYear(), today.getMonth() - 1, 1), new Date(today.getFullYear(), today.getMonth(), 0)];
+      return [new Date(y, m - 1, 1), new Date(y, m, 0)];
+    case "week":
+      return [week, today];
+    case "lastWeek":
+      return [addDays(week, -7), addDays(week, -1)];
+    case "quarter":
+      return [new Date(y, quarter, 1), today];
+    case "lastQuarter":
+      return [new Date(y, quarter - 3, 1), new Date(y, quarter, 0)];
+    case "year":
+      return [new Date(y, 0, 1), today];
+    case "lastYear":
+      return [new Date(y - 1, 0, 1), new Date(y - 1, 11, 31)];
+    case "whiteFriday": {
+      const first = whiteFriday(y) <= today ? whiteFriday(y) : whiteFriday(y - 1);
+      const last = addDays(first, 3);
+      return [first, last < today ? last : today];
+    }
     case "12m":
       return [back(364), today];
     default:
@@ -65,7 +154,11 @@ function presetDays(preset: ReportPreset, now: Date): [Date, Date] {
 
 export function resolveReportRange(params: URLSearchParams, now = new Date()): ReportRange {
   const compareParam = params.get("compare") as ReportsCompare | null;
-  const compare = compareParam && REPORT_COMPARES.includes(compareParam) ? compareParam : "previous";
+  const compareFrom = parseDay(params.get("compareFrom"));
+  const compareTo = parseDay(params.get("compareTo"));
+  const customCompare = compareParam === "custom" && compareFrom !== null && compareTo !== null && compareFrom <= compareTo;
+  const known = compareParam && REPORT_COMPARES.includes(compareParam) ? compareParam : "previous";
+  const compare = known === "custom" && !customCompare ? "previous" : known;
   const customFrom = parseDay(params.get("from"));
   const customTo = parseDay(params.get("to"));
   let preset = (params.get("range") as ReportPreset | null) ?? DEFAULT_PRESET;
@@ -81,7 +174,7 @@ export function resolveReportRange(params: URLSearchParams, now = new Date()): R
     [first, last] = presetDays(preset, now);
   }
   // The API's `to` is exclusive: the day after the last picked day, never past now.
-  const end = new Date(Math.min(startOfDay(last).getTime() + DAY_MS, now.getTime()));
+  const end = new Date(Math.min(addDays(last, 1).getTime(), now.getTime()));
   return {
     preset,
     compare,
@@ -89,15 +182,18 @@ export function resolveReportRange(params: URLSearchParams, now = new Date()): R
     to: end.toISOString(),
     fromDay: dayString(first),
     toDay: dayString(last),
+    compareFromDay: compare === "custom" ? dayString(compareFrom!) : null,
+    compareToDay: compare === "custom" ? dayString(compareTo!) : null,
   };
 }
 
 export function useReportRange() {
   const [params, setParams] = useSearchParams();
-  // One `now` per mount: the range must not shift (and refetch) on every render.
-  const now = useRef(new Date());
+  // One `now` until asked for another: the range must not shift (and refetch) on every render.
+  const [now, setNow] = useState(() => new Date());
+  const refresh = useCallback(() => setNow(new Date()), []);
   const key = params.toString();
-  const range = useMemo(() => resolveReportRange(new URLSearchParams(key), now.current), [key]);
+  const range = useMemo(() => resolveReportRange(new URLSearchParams(key), now), [key, now]);
 
   const update = useCallback(
     (change: (next: URLSearchParams) => void) => {
@@ -140,15 +236,21 @@ export function useReportRange() {
   );
 
   const setCompare = useCallback(
-    (compare: ReportsCompare) =>
+    (compare: ReportsCompare, days?: { fromDay: string; toDay: string }) =>
       update((next) => {
         if (compare === "previous") next.delete("compare");
         else next.set("compare", compare);
+        next.delete("compareFrom");
+        next.delete("compareTo");
+        if (compare === "custom" && days) {
+          next.set("compareFrom", days.fromDay);
+          next.set("compareTo", days.toDay);
+        }
       }),
     [update]
   );
 
-  return { range, setPreset, setDays, setCompare };
+  return { range, setPreset, setDays, setCompare, refresh };
 }
 
 /** Loads one report and reloads it when its inputs change. */
@@ -189,10 +291,10 @@ export function formatBucket(bucket: string, unit: "hour" | "day" | "week" | "mo
       : unit === "month"
         ? { month: "short", year: "numeric" }
         : { day: "numeric", month: "short" };
-  return new Intl.DateTimeFormat(getIntlLocale(), { ...options, timeZone: "UTC" }).format(date);
+  return dateFormat({ ...options, timeZone: "UTC" }).format(date);
 }
 
 /** Money on a chart axis: "12K", "1.2M" — whole major units, no currency. */
 export function formatCompactMoney(minor: number): string {
-  return new Intl.NumberFormat(getIntlLocale(), { notation: "compact", maximumFractionDigits: 1 }).format(minor / 100);
+  return numberFormat({ notation: "compact", maximumFractionDigits: 1 }).format(minor / 100);
 }

@@ -1,5 +1,5 @@
 import { dashboardGetMobileNav } from "@store-builder/api-client";
-import type { Locale } from "@/i18n/LocaleContext";
+import { textIn, type Locale } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { createRowStore } from "@/lib/shortcutRows";
@@ -23,8 +23,8 @@ export const useMobileNav = store.useRow;
 /** At most this many slots before "More": each keeps room for its label on a phone. */
 export const MAX_DOCK_SLOTS = 4;
 
-/** The bar of a member who never arranged it: the one it always was. */
-export const DEFAULT_DOCK_IDS = ["home", "orders", "confirmation_queue", "products"] as const;
+/** The bar of a member who never arranged it: the first four of these their role can open, the store's own pages first. */
+export const DEFAULT_DOCK_IDS = ["home", "website", "products", "orders", "confirmation_queue"] as const;
 
 const overview = NAV_ITEMS.find((item) => item.key === "overview");
 
@@ -42,12 +42,12 @@ export const DOCK_CATALOG: readonly ShortcutEntry[] = [HOME_ENTRY, ...SHORTCUT_C
 
 /** The bar's own short words for the slots it always had; any other slot says its catalogue title. */
 const DOCK_LABELS: Record<Locale, Partial<Record<string, string>>> = {
-  en: { home: "Today", orders: "Orders", confirmation_queue: "Confirm", products: "Products" },
-  ar: { home: "اليوم", orders: "الطلبات", confirmation_queue: "التأكيد", products: "المنتجات" },
+  en: { home: "Today", orders: "Orders", website: "Store", confirmation_queue: "Confirm", products: "Products" },
+  ar: { home: "اليوم", orders: "الطلبات", website: "المتجر", confirmation_queue: "التأكيد", products: "المنتجات" },
 };
 
 export function dockLabel(entry: ShortcutEntry, locale: Locale): string {
-  return DOCK_LABELS[locale][entry.id] ?? entry.title[locale];
+  return textIn(DOCK_LABELS, locale)[entry.id] ?? textIn(entry.title, locale);
 }
 
 /** The slots of `ids` this member may open, in that order, four at most. Home is everyone's. */

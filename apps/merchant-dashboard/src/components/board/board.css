@@ -1,0 +1,74 @@
+/* The Analytics board's drawings (components/board). Everything is a shade of
+   the brand or a theme token, so dark mode and a changed brand follow. */
+
+/* The pane of every other card. Their own names (data-slot) keep the shared card's rules off them, so it is said again here. */
+.board-card {
+  --tw-ring-color: var(--lg-edge, var(--color-line));
+  --tw-shadow: var(--shadow-card);
+  background-image: var(--lg-sheen, none);
+  border-radius: var(--radius-card);
+}
+
+.board-plot {
+  --plot-line: var(--color-primary);
+  --plot-previous: color-mix(in srgb, var(--color-ink-soft) 45%, var(--color-line-strong));
+  --plot-grid: var(--color-line);
+  --plot-ink: var(--color-ink-soft);
+  --plot-surface: var(--color-paper-raised);
+  --plot-mark: var(--color-ink-soft);
+}
+
+/* The cohort cells, by --depth (0 to 1): pale blue up to the brand, then past
+   it into night blue. On the dark cards the scale rises to the brand instead. */
+.board-heat {
+  background-color: color-mix(in srgb, var(--brand) calc(6% + var(--depth) * 90%), var(--color-paper-raised));
+}
+.board-heat-deep {
+  background-color: color-mix(in srgb, #050a1c calc((var(--depth) - 0.6) * 90%), var(--brand));
+}
+.dark .board-heat,
+.dark .board-heat-deep {
+  background-color: color-mix(in srgb, var(--brand) calc(10% + var(--depth) * 90%), var(--color-paper-raised));
+}
+
+/* The live globe's card, lit from behind the ball. Its two dots are Globe.tsx's own (LOOKS): visits cyan, orders amber. */
+.board-globe {
+  --globe-visit: #0d9ee6;
+  --globe-order: #f59914;
+  background: radial-gradient(60% 65% at 50% 50%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 75%), var(--color-paper-raised);
+}
+.dark .board-globe {
+  --globe-visit: #5ce1ff;
+  --globe-order: #ffc24b;
+}
+
+@keyframes board-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes board-fade {
+  from {
+    opacity: 0;
+  }
+}
+.board-draw {
+  stroke-dasharray: 1;
+  animation: board-draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+.board-fade {
+  animation: board-fade 0.5s ease-out 0.55s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-draw,
+  .board-fade {
+    animation: none;
+  }
+  .board-draw {
+    stroke-dasharray: none;
+  }
+}

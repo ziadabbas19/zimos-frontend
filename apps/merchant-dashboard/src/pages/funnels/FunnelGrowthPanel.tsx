@@ -1,6 +1,7 @@
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { Button, cn } from "@store-builder/ui";
 import { IconSliders } from "@/components/icons";
+import { HelpMark } from "@/components/HelpMark";
 import { Segmented } from "@/components/Segmented";
 import { SheetFrame, SheetHeader } from "@/components/Sheet";
 import { PHONE_QUERY, useMediaQuery } from "@/components/report/useMediaQuery";
@@ -93,19 +94,26 @@ export function FunnelSettingsSheet({ funnelId, steps, open, onOpenChange, initi
   }, []);
   const guardValue = useMemo<SheetGuard>(() => ({ setDirty, guard, setWide }), [setDirty, guard]);
 
+  // What the open part is for, behind the question mark beside the parts.
+  const tabHelp = tab === "tests" ? t.testsIntro : tab === "geo" ? t.geoIntro : null;
   const nav = (
     <div data-funnel-sheet-nav="" className="shrink-0 px-5 pb-3">
-      <Segmented<FunnelSheetTab>
-        label={t.parts}
-        value={tab}
-        onChange={(next) => guard(() => setTab(next))}
-        className={SEGMENTS}
-        options={[
-          { value: "settings", label: t.tabSettings },
-          { value: "tests", label: phone ? t.tabTestsShort : t.tabTests },
-          { value: "geo", label: t.tabGeo },
-        ]}
-      />
+      <div className="flex items-center gap-1">
+        <div className="min-w-0 flex-1">
+          <Segmented<FunnelSheetTab>
+            label={t.parts}
+            value={tab}
+            onChange={(next) => guard(() => setTab(next))}
+            className={SEGMENTS}
+            options={[
+              { value: "settings", label: t.tabSettings },
+              { value: "tests", label: phone ? t.tabTestsShort : t.tabTests },
+              { value: "geo", label: t.tabGeo },
+            ]}
+          />
+        </div>
+        {tabHelp && <HelpMark>{tabHelp}</HelpMark>}
+      </div>
       <p className="mt-2 text-xs leading-5 text-ink-soft">{t.savesAlone}</p>
     </div>
   );

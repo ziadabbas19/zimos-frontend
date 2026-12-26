@@ -60,13 +60,20 @@ export function nextTier(tiers: readonly RewardTier[], subtotal: number): { tier
   return { tier: list[index], index, remainingAmount: Math.max(0, list[index].thresholdAmount - Math.max(0, Number(subtotal) || 0)) };
 }
 
+/** What the bar says is applied: the reward, or a discount and the free shipping given beside it, named together. */
+export function appliedTogether(applied: { label: RewardText } | null | undefined, shipping: { label: RewardText } | null | undefined): { label: RewardText } | null {
+  if (!applied || !shipping) return applied ?? shipping ?? null;
+  return { label: { ar: `${applied.label.ar} + ${shipping.label.ar}`, en: `${applied.label.en} + ${shipping.label.en}` } };
+}
+
 /**
  * For the dashboard's preview only, where there is no quote: the reached tier
  * that takes the most off a cart of `subtotal` (a percent of it, or the fixed
  * amount), else a reached free-shipping tier. The real choice — free shipping
- * against the actual fee, against a code — is the server's.
+ * against the actual fee, against a code — is the server's. With
+ * `stackFreeShipping` a reached free-shipping tier is given beside the discount.
  */
-export function previewApplied(tiers: readonly RewardTier[], subtotal: number): RewardTier | null {
+export function previewApplied(tiers: readonly RewardTier[], subtotal: number, { stackFreeShipping = false } = {}): { label: RewardText } | null {
   const hit = sortedTiers(tiers).filter((tier) => reached(tier, subtotal));
   let best: { tier: RewardTier; amount: number } | null = null;
   for (const tier of hit) {
@@ -74,5 +81,6 @@ export function previewApplied(tiers: readonly RewardTier[], subtotal: number): 
     const amount = tier.type === "percent" ? Math.round((subtotal * Number(tier.value)) / 100) : Math.min(subtotal, Number(tier.value));
     if (!best || amount >= best.amount) best = { tier, amount };
   }
-  return best ? best.tier : (hit.filter((tier) => tier.type === "free_shipping").pop() ?? null);
+  const free = hit.filter((tier) => tier.type === "free_shipping").pop() ?? null;
+  return best ? appliedTogether(best.tier, stackFreeShipping ? free : null) : free;
 }

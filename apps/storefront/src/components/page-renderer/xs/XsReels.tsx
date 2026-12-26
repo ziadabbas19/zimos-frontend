@@ -2,10 +2,21 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StoreLink } from "@/components/StoreRoute";
+import { useOneVideo } from "@/lib/oneVideo";
+
+/** Another site's player, loaded only when its card is pressed. */
+export interface XsReelEmbed {
+  src: string;
+  sandbox: string;
+  /** The video on its own site, for one that will not play here; null where there is nothing to link to. */
+  page: string | null;
+  site: string;
+}
 
 export interface XsReelCard {
   key: string;
   video: string | null;
+  embed: XsReelEmbed | null;
   poster: string | null;
   label: string;
   href: string | null;
@@ -20,6 +31,11 @@ export interface XsReelCard {
  * not asked to decode four at once. Posters are asked for only as the row
  * comes near (they are the heaviest thing on it). The speaker button turns one
  * video's sound on (and every other one's off).
+ *
+ * A card whose video lives on Facebook or Instagram (`embed`) shows its picture
+ * and a play button; that site's player loads on the press, over the picture,
+ * and the muted ones wait while it is there. Its product sits under the video,
+ * not over it: the player's own controls are there.
  */
 export function XsReels({
   heading,
@@ -30,13 +46,22 @@ export function XsReels({
   heading: string;
   text: string;
   cards: XsReelCard[];
-  labels: { prev: string; next: string; sound: string; open: string };
+  labels: { prev: string; next: string; sound: string; open: string; play: string; watchOn: string };
 }) {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const [near, setNear] = useState(false);
   const [sounding, setSounding] = useState<number | null>(null);
+  // The card whose player from another site is open.
+  const [open, setOpen] = useState<number | null>(null);
+  const opened = useRef(false);
+  const pickRef = useRef<() => void>(() => {});
+  useOneVideo(open !== null, () => setOpen(null));
+  useEffect(() => {
+    opened.current = open !== null;
+    pickRef.current();
+  }, [open]);
 
   // Posters (and video data) wait until the row is within a screen of the viewport.
   useEffect(() => {
@@ -67,10 +92,11 @@ export function XsReels({
       const first = [...shown].sort((a, b) => a - b)[0];
       videos.current.forEach((video, i) => {
         if (!video) return;
-        if (i === first && !reduced) void video.play().catch(() => {});
+        if (i === first && !reduced && !opened.current) void video.play().catch(() => {});
         else video.pause();
       });
     };
+    pickRef.current = pick;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -97,12 +123,22 @@ export function XsReels({
 
   function toggleSound(i: number) {
     const next = sounding === i ? null : i;
+    if (next !== null) setOpen(null);
     videos.current.forEach((video, at) => {
       if (!video) return;
       video.muted = at !== next;
       if (at === next) void video.play().catch(() => {});
     });
     setSounding(next);
+  }
+
+  function openPlayer(i: number) {
+    // Whatever had its sound on goes quiet.
+    videos.current.forEach((video) => {
+      if (video) video.muted = true;
+    });
+    setSounding(null);
+    setOpen(i);
   }
 
   return (
@@ -129,7 +165,7 @@ export function XsReels({
       </div>
       <div ref={track} className="xs-reels__track">
         {cards.map((card, i) => (
-          <article key={card.key} className="xs-reels__card">
+          <article key={card.key} className="xs-reels__card" data-embed={card.embed ? "" : undefined}>
             {/* The picture is named in the markup from the start (as the slider's later slides do), fetched only when near. */}
             <div className="xs-reels__media" data-poster={card.poster ?? undefined}>
               {card.video ? (
@@ -147,11 +183,30 @@ export function XsReels({
                   preload="none"
                   aria-label={card.label}
                 />
+              ) : card.embed && open === i ? (
+                <iframe
+                  className="xs-reels__video xs-reels__player"
+                  src={card.embed.src}
+                  title={card.label || labels.play}
+                  sandbox={card.embed.sandbox}
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                  allowFullScreen
+                />
               ) : card.poster && near ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="xs-reels__video" src={card.poster} alt="" loading="lazy" decoding="async" />
               ) : null}
-              <div className="xs-reels__actions">
+              {card.embed && open !== i ? (
+                <button type="button" className="xs-reels__play" onClick={() => openPlayer(i)} aria-label={card.label ? `${labels.play}: ${card.label}` : labels.play}>
+                  <span aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" />
+                    </svg>
+                  </span>
+                </button>
+              ) : null}
+              <div className="xs-reels__actions" hidden={open === i}>
                 {card.video ? (
                   <button
                     type="button"
@@ -175,8 +230,14 @@ export function XsReels({
                   </StoreLink>
                 ) : null}
               </div>
-              {card.chip}
+              {card.embed ? null : card.chip}
             </div>
+            {card.embed ? card.chip : null}
+            {card.embed?.page && open === i ? (
+              <a className="xs-reels__elsewhere" href={card.embed.page} target="_blank" rel="noopener noreferrer">
+                {labels.watchOn.replace("{site}", card.embed.site)}
+              </a>
+            ) : null}
           </article>
         ))}
       </div>

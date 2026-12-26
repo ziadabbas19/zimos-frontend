@@ -220,7 +220,7 @@ export function XsHeader({
         // The wish list lives in the shopper's account, so the heart shows only on a store that offers accounts.
         return accountLink ? (
           <span key={item.id} className="xs-part" data-xs-part={item.id}>
-            <StoreLink href="/account/wishlist" className="zt-icon-btn xs-header__wish" aria-label={locale === "ar" ? "المفضلة" : "Wish list"}>
+            <StoreLink href="/account/wishlist" className="zt-icon-btn xs-header__wish" aria-label={locale === "ar" ? "المفضلة" : "Wishlist"}>
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.400-7 10-7 10Z" />
               </svg>
@@ -271,7 +271,8 @@ export function XsHeader({
     <header className="xs-header" data-xs-look={look} data-logo-size={header.logoSize === "md" ? undefined : header.logoSize} data-zimos-shell="header" data-zf-part="header" data-scrolled={scrolled ? "" : undefined} style={own as CSSProperties}>
       {/* Whole numbers only, clamped by lib/storeShell (./shellSizes). */}
       {sizeCss ? <style dangerouslySetInnerHTML={{ __html: sizeCss }} /> : null}
-      <div className="xs-header__strip" data-zimos-shell={announcement ? "announcement" : undefined}>
+      {/* More than a phone's one line holds: the strip is two lines tall there for every message, so the page never moves as they take turns. */}
+      <div className="xs-header__strip" data-long={messages.some((message) => message.trim().length > 33) ? "" : undefined} data-zimos-shell={announcement ? "announcement" : undefined}>
         <div className="xs-header__strip-inner">
           <div className="xs-header__notice" data-xs-zone="notice">
             {zone("notice")}
@@ -286,7 +287,8 @@ export function XsHeader({
         <nav className="xs-header__bar-inner" aria-label={t.common.menu} data-xs-zone="brand">
           {zone("brand")}
 
-          <div className="xs-header__menu" data-xs-zone="menu">
+          {/* A long menu takes a second line rather than run under the icons (app/xs-shell.css). */}
+          <div className="xs-header__menu" data-xs-zone="menu" data-long={links.length > 7 ? "" : undefined}>
             {zone("menu")}
           </div>
 

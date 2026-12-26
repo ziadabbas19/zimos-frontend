@@ -100,6 +100,14 @@ export const STORE_SIDEBAR_ENABLED = process.env.NEXT_PUBLIC_STORE_SIDEBAR_ENABL
 export const DWELL_TRACKING_ENABLED = process.env.NEXT_PUBLIC_DWELL_TRACKING_ENABLED === "true";
 
 /**
+ * How fast the store's pages load and what a search found, for the Analytics
+ * reports (lib/pageSpeed.ts, components/SearchResultsReport.tsx). Off, neither
+ * is sent. Turn on after the API that keeps them (migration 760): an older one
+ * would store them as something the visitor did.
+ */
+export const STORE_MEASURES_ENABLED = process.env.NEXT_PUBLIC_STORE_MEASURES_ENABLED === "true";
+
+/**
  * Loading shapes while the store moves between its main pages: a click on a
  * link to the front page, all products, a product or the cart shows that
  * page's skeleton (components/Skeleton) in place of the page being left, until
@@ -129,3 +137,11 @@ export const CART_REWARDS_ENABLED = process.env.NEXT_PUBLIC_CART_REWARDS_ENABLED
  * dashboard's VITE_EMAIL_CAMPAIGNS_ENABLED.
  */
 export const EMAIL_CAMPAIGNS_ENABLED = process.env.NEXT_PUBLIC_EMAIL_CAMPAIGNS_ENABLED === "true";
+
+/**
+ * Every store light, whatever the shopper's phone is set to: no dark mode from
+ * the device, none from the merchant's default, and no light/dark button in
+ * a header or a phone menu. A template that is dark by its own design (XS 19,
+ * XS 22) stays as it is drawn. Off: light and dark as before.
+ */
+export const ALWAYS_LIGHT_ENABLED = process.env.NEXT_PUBLIC_ALWAYS_LIGHT_ENABLED === "true";

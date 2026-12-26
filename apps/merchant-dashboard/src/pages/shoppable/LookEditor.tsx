@@ -8,6 +8,7 @@ import {
   type ShoppableImage,
 } from "@store-builder/api-client";
 import { Field } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { IconClose, IconImageAdd, IconUpload } from "@/components/icons";
 import { Modal } from "@/components/Modal";
 import { Select } from "@/components/Select";
@@ -450,18 +451,20 @@ export function LookEditor({
             )}
 
             <div>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  className="size-5 shrink-0 cursor-pointer accent-primary"
-                  checked={isActive}
-                  disabled={busy}
-                  onChange={(event) => setIsActive(event.target.checked)}
-                />
-                {t.shown}
-              </label>
-              <p className="text-xs leading-5 text-ink-soft">{t.shownHint}</p>
+              <div className="flex items-center gap-1.5">
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    className="size-5 shrink-0 cursor-pointer accent-primary"
+                    checked={isActive}
+                    disabled={busy}
+                    onChange={(event) => setIsActive(event.target.checked)}
+                  />
+                  {t.shown}
+                </label>
+                <HelpMark>{t.shownHint}</HelpMark>
+              </div>
             </div>
           </div>
         </div>

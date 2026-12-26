@@ -1,12 +1,9 @@
+import { textIn } from "@/i18n/LocaleContext";
 /** The Visitors section, English and Arabic (MSA, as the rest of the dashboard). */
 export const VISITORS_STRINGS = {
   en: {
     title: "Visitors",
     description: "Your store's visitors: where they came from, what they looked at and for how long, and where they stopped.",
-    range_today: "Today",
-    range_7d: "7 days",
-    range_30d: "30 days",
-    range_90d: "90 days",
     tabOverview: "Overview",
     tabVisits: "Visits",
     tabCampaigns: "Campaigns",
@@ -17,6 +14,11 @@ export const VISITORS_STRINGS = {
     anyGovernorate: "Any governorate",
     device: "Device",
     anyDevice: "Any device",
+    device_mobile: "Mobile",
+    device_tablet: "Tablet",
+    device_laptop: "Laptop",
+    device_desktop: "Desktop",
+    unknown: "Unknown",
     source: "Source",
     anySource: "Any source",
     clear: "Clear filters",
@@ -103,10 +105,6 @@ export const VISITORS_STRINGS = {
   ar: {
     title: "الزوار",
     description: "زوار متجرك: من أين جاؤوا، وماذا شاهدوا وكم من الوقت، وأين توقفوا.",
-    range_today: "اليوم",
-    range_7d: "7 أيام",
-    range_30d: "30 يومًا",
-    range_90d: "90 يومًا",
     tabOverview: "نظرة عامة",
     tabVisits: "الزيارات",
     tabCampaigns: "الحملات",
@@ -116,6 +114,11 @@ export const VISITORS_STRINGS = {
     governorate: "المحافظة",
     anyGovernorate: "أي محافظة",
     device: "الجهاز",
+    device_mobile: "موبايل",
+    device_tablet: "تابلت",
+    device_laptop: "لابتوب",
+    device_desktop: "كمبيوتر",
+    unknown: "غير معروف",
     anyDevice: "أي جهاز",
     source: "المصدر",
     anySource: "أي مصدر",
@@ -238,14 +241,14 @@ export const GOVERNORATE_CODES = Object.keys(GOVERNORATE_NAMES);
 export function governorateName(code: string | null | undefined, locale: "en" | "ar", other = "—"): string {
   if (!code) return other;
   const names = GOVERNORATE_NAMES[code];
-  return names ? names[locale] : other;
+  return names ? textIn(names, locale) : other;
 }
 
 /** 75 000 ms → "1m 15s" (Arabic: د / ث); nothing reported → "—". */
 export function formatDwell(ms: number | null | undefined, locale: "en" | "ar"): string {
   if (ms === null || ms === undefined) return "—";
   const s = Math.max(0, Math.round(ms / 1000));
-  const u = locale === "ar" ? { h: "س", m: "د", s: "ث" } : { h: "h", m: "m", s: "s" };
+  const u = textIn({ en: { h: "h", m: "m", s: "s" }, ar: { h: "س", m: "د", s: "ث" } }, locale);
   if (s < 60) return `${s}${u.s}`;
   const m = Math.floor(s / 60);
   if (m < 60) return `${m}${u.m} ${s % 60}${u.s}`;

@@ -2,7 +2,9 @@
 
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import type { MoneyFormat } from "./moneyFormat";
+import { withDigits } from "./digits";
 import type { XsStorePages } from "./xsStorePages";
+import { feminine } from "./feminine";
 import { withStoreWords, type StoreWords } from "./storeWords";
 import type {
   CheckoutSettings,
@@ -13,6 +15,7 @@ import type {
   StorefrontHoliday,
   StoreEmailSignup,
   StorefrontCartSheet,
+  StoreOffersOn,
 } from "@store-builder/api-client";
 import {
   DEFAULT_LOCALE,
@@ -20,6 +23,8 @@ import {
   formatPrice,
   getDictionary,
   intlLocaleFor,
+  numberLocaleFor,
+  pickText,
   type Dictionary,
   type Locale,
 } from "./i18n";
@@ -35,8 +40,10 @@ export interface StoreInfo {
   /** Where the currency symbol goes and whether decimals show (GET /store/:ws `currencyFormat`). */
   currencyFormat?: MoneyFormat | null;
   logoUrl: string | null;
-  /** Merchant contact number from themeSettings, if saved. */
+  /** The number the store is reached on, if it gave one (lib/storeLocale storePhone). */
   phone: string | null;
+  /** The number to write to on WhatsApp, when the store gave one. */
+  whatsapp?: string | null;
   /** The languages the store offers (default first), as GET /store/:ws `languages` gives them; French joins the switch from here. */
   languages?: string[];
   /** Which optional checkout fields the merchant shows/requires (GET /store/:ws `checkout`). */
@@ -55,6 +62,8 @@ export interface StoreInfo {
   holiday?: StorefrontHoliday | null;
   /** On a store that wears an imported template, how its own pages are drawn (lib/xsStorePages.ts); null or absent otherwise. */
   xsPages?: XsStorePages | null;
+  /** The product page's buy bar as a card with the product on it (lib/phoneBar). */
+  buyBarCard?: boolean;
   /** The store's own words on its shop pages, by language (lib/storeWords.ts). */
   words?: Record<string, StoreWords>;
   /** Whether shoppers may send reviews now, and the store's own stars (GET /store/:ws `reviews`); absent from older APIs. */
@@ -71,6 +80,8 @@ export interface StoreInfo {
    * checkout button. Every store's; the defaults from an older API.
    */
   cartSheet?: StorefrontCartSheet | null;
+  /** Which offers with a request of their own are switched on (GET /store/:ws `offersOn`); absent, each one is asked for. */
+  offersOn?: StoreOffersOn;
 }
 
 /** How a store that delivers itself takes orders (GET /store/:ws `delivery`). */
@@ -117,12 +128,19 @@ export interface StoreContextValue {
   money: (amountMinor: number | string | null | undefined, currency?: string) => string;
 }
 
+/** The language's words; spoken to a woman when the store asks for it. The store's own words go over either. */
+const dictionaryOf = (locale: Locale, store: StoreInfo | null): Dictionary => {
+  const form = (store?.checkout as { form?: { address_feminine?: boolean } } | undefined)?.form;
+  const words = locale === "ar" && form?.address_feminine === true ? feminine(getDictionary(locale)) : getDictionary(locale);
+  return withDigits(words, store?.currencyFormat);
+};
+
 function build(locale: Locale, store: StoreInfo | null): StoreContextValue {
   return {
     locale,
     dir: dirFor(locale),
-    intlLocale: intlLocaleFor(locale),
-    t: withStoreWords(getDictionary(locale), store?.words?.[locale]),
+    intlLocale: numberLocaleFor(locale, store?.currencyFormat ?? null),
+    t: withStoreWords(dictionaryOf(locale, store), store?.words?.[locale]),
     store,
     money: (amount, currency) => formatPrice(amount, currency ?? store?.currency ?? "EGP", locale, store?.currencyFormat ?? null),
   };
@@ -152,6 +170,12 @@ export function StoreContextProvider({
 export function useStore(): StoreContextValue {
   const ctx = useContext(StoreContext);
   return useMemo(() => ctx ?? build(DEFAULT_LOCALE, null), [ctx]);
+}
+
+/** A component's own words ({ ar, en, fr? }) in the page's language and the store's digits. */
+export function useCopy<T extends { ar: object; en: object; fr?: object }>(texts: T): T["ar"] | T["en"] {
+  const { locale, store } = useStore();
+  return withDigits(pickText(texts, locale), store?.currencyFormat);
 }
 
 /**

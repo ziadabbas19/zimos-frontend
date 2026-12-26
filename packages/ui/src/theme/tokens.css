@@ -16,14 +16,20 @@
 :root {
   color-scheme: light;
 
-  /* Neutrals — cool grey, no brand tint, so every product sits on the same ground. */
-  --color-paper: #f5f6f8; /* page */
+  /* Neutrals — white first, and what has to be told apart from it is a pale shade of the brand, never a grey. */
+  --page-ground: #ffffff; /* behind everything: the page is white */
+  --color-paper: #f7faff; /* wells and tracks on a card */
   --color-paper-raised: #ffffff; /* cards, sheets, the side menu */
-  --color-paper-sunken: #eef0f3; /* wells, table heads, skeletons */
-  --color-ink: #14161a; /* 17.6:1 on white */
-  --color-ink-soft: #5a606b; /* 6.3:1 on white, 5.8:1 on paper */
-  --color-line: #e6e8ec; /* decorative hairlines, card edges */
-  --color-line-strong: #8b919c; /* control boundaries: 3.2:1 on white (WCAG 1.4.11) */
+  --color-paper-sunken: #eef4ff; /* wells, table heads, skeletons */
+  --color-ink: #0f1a33; /* the navy of the logo: 17.3:1 on white */
+  --color-ink-soft: #55607a; /* 6.3:1 on white, 6:1 on paper */
+  --color-line: #dce7fb; /* decorative hairlines, card edges */
+  --color-line-strong: #788fc4; /* control boundaries: 3.2:1 on white (WCAG 1.4.11) */
+
+  /* What a hover, a count's pill or a track is mixed from, a few percent at a time. */
+  --wash: #165dff;
+  /* Over the page while a dialog or a panel is open: the page fades back, and nothing tints it. */
+  --scrim: rgb(255 255 255 / 0.6);
 
   /* The one accent. */
   --color-primary: var(--brand);
@@ -42,14 +48,13 @@
   --color-accent-dark: #8a5300;
   --color-accent-soft: #fff3dc;
 
-  /* Type — Readex Pro draws Arabic and Latin from one family, so a mixed
-     Arabic/English line has one rhythm. Bundled via @fontsource/readex-pro. */
-  --font-sans: "Inter Variable", "Tajawal", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Inter Variable", "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  /* Type — one family for both scripts (`--font-app` in app.css). */
+  --font-sans: var(--font-app);
+  --font-display: var(--font-app);
 
-  /* Shape — big soft cards, comfortable controls. */
-  --radius: 0.75rem; /* controls: 12px */
-  --radius-card: 1.25rem; /* cards / bento tiles: 20px */
+  /* Shape — soft cards, comfortable controls. */
+  --radius: 0.6875rem; /* controls: 11px */
+  --radius-card: 1rem; /* cards / bento tiles: 16px */
   --radius-pill: 999px;
 
   /* Very soft elevation: a hairline plus a wide, faint shadow. */
@@ -58,7 +63,7 @@
   --shadow-pop: 0 24px 48px -16px rgb(20 22 26 / 0.22);
 
   /* Bento grid rhythm. */
-  --bento-gap: 0.75rem;
+  --bento-gap: 0.625rem;
   --page-gutter: 1rem;
 
   /* shadcn/Base UI tokens used by @store-builder/ui, pointed at the palette above. */
@@ -97,7 +102,7 @@
 
 @media (min-width: 40rem) {
   :root {
-    --bento-gap: 1rem;
+    --bento-gap: 0.875rem;
     --page-gutter: 1.5rem;
   }
 }
@@ -105,6 +110,7 @@
 .dark {
   color-scheme: dark;
 
+  --page-ground: var(--color-paper);
   --color-paper: #0e1014;
   --color-paper-raised: #171a20;
   --color-paper-sunken: #1e2229;
@@ -112,6 +118,8 @@
   --color-ink-soft: #a3a9b5;
   --color-line: #262a33;
   --color-line-strong: #666d7c;
+  --wash: var(--color-ink);
+  --scrim: rgb(0 0 0 / 0.58);
 
   /* The brand lifted toward white so it reads on the dark ground; text on it is dark. */
   --color-primary: color-mix(in srgb, var(--brand) 62%, white);

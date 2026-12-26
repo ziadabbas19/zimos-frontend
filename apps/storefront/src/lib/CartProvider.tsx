@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -133,7 +134,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const [client] = useState(() => createStorefrontApiClient());
   const [cart, setCart] = useState<Cart | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  // Loading from the first paint of a store page: until the cart answers, no page may call it empty.
+  const [isLoading, setIsLoading] = useState(Boolean(workspaceId));
   const [adding, setAdding] = useState(0);
   const [isDrawerOpen, setDrawerOpen] = useState(false);
   const [sheetView, setSheetView] = useState<"cart" | "quick">("cart");
@@ -147,34 +149,37 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
-  // Resolve the cart once per workspace: reuse a saved token when it still
-  // points at a live cart, otherwise create a fresh one and remember its token.
+  // Every answer about the cart is the whole cart as the server had it. Two
+  // changes at once (a quantity here, a removal there) may answer in the other
+  // order, so each question takes a number and the cart remembers the newest
+  // one it shows: `applied`.
+  const asked = useRef(0);
+  const applied = useRef(0);
+
+  // Ask for the saved cart, once per workspace. A visitor without one has an
+  // empty cart and nothing is asked: the first add makes it (ensureToken), so a
+  // visit that buys nothing leaves no cart behind.
   // (Nothing to do off the storefront routes, where there's no workspace.)
   useEffect(() => {
     if (!workspaceId) return;
 
     let cancelled = false;
     const saved = readStoredToken(workspaceId);
+    const turn = ++asked.current;
+    const show = (next: Cart | null) => {
+      if (cancelled || turn < applied.current) return;
+      applied.current = turn;
+      setCart(next);
+    };
 
     async function resolveCart(id: string) {
       setIsLoading(true);
       try {
-        if (saved) {
-          try {
-            const existing = await client.getCart(id, saved);
-            if (!cancelled) setCart(existing);
-            return;
-          } catch (err) {
-            if (!(err instanceof ApiError) || err.status !== 404) throw err;
-            // stale token — fall through and create a new cart
-          }
-        }
-        const created = await client.getOrCreateCart(id, saved ?? undefined);
-        if (cancelled) return;
-        writeStoredToken(id, created.guestToken);
-        setCart(created);
-      } catch {
-        if (!cancelled) setCart(null);
+        show(saved ? await client.getCart(id, saved) : null);
+      } catch (err) {
+        // An ended cart (ordered, or gone) is forgotten; the next add makes a new one.
+        if (err instanceof ApiError && err.status === 404 && readStoredToken(id) === saved) clearStoredToken(id);
+        show(null);
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -186,16 +191,72 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
   }, [workspaceId, client]);
 
-  /** Guarantee a usable cart token before a mutation, creating the cart lazily. */
+  /** Guarantee a usable cart token before a mutation, creating the cart lazily: one cart, however many adds ask at once. */
+  const creating = useRef<{ workspaceId: string; token: Promise<string> } | null>(null);
   const ensureToken = useCallback(async (): Promise<string> => {
     if (!workspaceId) throw new Error("No storefront workspace in scope");
     const saved = readStoredToken(workspaceId);
     if (saved) return saved;
-    const created = await client.getOrCreateCart(workspaceId);
-    writeStoredToken(workspaceId, created.guestToken);
-    setCart(created);
-    return created.guestToken;
+    if (creating.current?.workspaceId === workspaceId) return creating.current.token;
+    const token = client.getOrCreateCart(workspaceId).then((created) => {
+      writeStoredToken(workspaceId, created.guestToken);
+      return created.guestToken;
+    });
+    const entry = { workspaceId, token };
+    creating.current = entry;
+    try {
+      return await token;
+    } finally {
+      if (creating.current === entry) creating.current = null;
+    }
   }, [workspaceId, client]);
+
+  const refreshCart = useCallback(async () => {
+    if (!workspaceId) return;
+    const turn = ++asked.current;
+    const show = (next: Cart | null) => {
+      if (turn < applied.current) return;
+      applied.current = turn;
+      setCart(next);
+    };
+    const token = readStoredToken(workspaceId);
+    if (!token) {
+      show(null);
+      return;
+    }
+    try {
+      show(await client.getCart(workspaceId, token));
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) {
+        clearStoredToken(workspaceId);
+        show(null);
+        return;
+      }
+      throw err;
+    }
+  }, [workspaceId, client]);
+
+  /**
+   * Show what a change answered. One that comes back after a later change's
+   * answer may be missing that change, and that one missing this: the cart is
+   * asked once more, and says both.
+   */
+  const applyChange = useCallback(
+    async (change: () => Promise<Cart>): Promise<Cart> => {
+      const turn = ++asked.current;
+      const next = await change();
+      // An add to an ended cart is answered with a new one: from here on that is the cart.
+      if (workspaceId && next.guestToken && next.guestToken !== readStoredToken(workspaceId)) writeStoredToken(workspaceId, next.guestToken);
+      if (turn < applied.current) {
+        await refreshCart().catch(() => {});
+        return next;
+      }
+      applied.current = turn;
+      setCart(next);
+      return next;
+    },
+    [workspaceId, refreshCart]
+  );
 
   const addItem = useCallback(
     async (target: string | CartComboTarget, offerId?: string, quantity = 1, customizations?: CustomizationInput, options?: import("@store-builder/api-client").MenuOptionsInput) => {
@@ -206,20 +267,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
       let next: Cart;
       try {
         const token = await ensureToken();
-        next = await client.addCartItem(
-          workspaceId,
-          token,
-          // A combo is one line the server prices as a combo; it names no variant of its own.
-          combo
-            ? { comboId: combo.comboId, comboSelection: combo.comboSelection, quantity }
-            : { variantId, offerId, quantity, ...(customizations ? { customizations } : {}), ...(options && options.length ? { options } : {}) },
-          // The visitor owns any photo among the answers.
-          { visitorId: getVisitorId(workspaceId) }
+        next = await applyChange(() =>
+          client.addCartItem(
+            workspaceId,
+            token,
+            // A combo is one line the server prices as a combo; it names no variant of its own.
+            combo
+              ? { comboId: combo.comboId, comboSelection: combo.comboSelection, quantity }
+              : { variantId, offerId, quantity, ...(customizations ? { customizations } : {}), ...(options && options.length ? { options } : {}) },
+            // The visitor owns any photo among the answers.
+            { visitorId: getVisitorId(workspaceId) }
+          )
         );
       } finally {
         setAdding((n) => n - 1);
       }
-      setCart(next);
       // AddToCart for the store's own analytics: the line just added, valued at
       // its unit price × the quantity added (not the whole line, which may have
       // held the variant already).
@@ -241,7 +303,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         /* tracking never breaks the cart */
       }
     },
-    [workspaceId, client, ensureToken]
+    [workspaceId, client, ensureToken, applyChange]
   );
 
   const updateItem = useCallback(
@@ -249,9 +311,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!workspaceId) return;
       const token = readStoredToken(workspaceId);
       if (!token) return;
-      setCart(await client.updateCartItem(workspaceId, token, itemId, quantity));
+      await applyChange(() => client.updateCartItem(workspaceId, token, itemId, quantity));
     },
-    [workspaceId, client]
+    [workspaceId, client, applyChange]
   );
 
   const removeItem = useCallback(
@@ -259,32 +321,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (!workspaceId) return;
       const token = readStoredToken(workspaceId);
       if (!token) return;
-      setCart(await client.removeCartItem(workspaceId, token, itemId));
+      await applyChange(() => client.removeCartItem(workspaceId, token, itemId));
     },
-    [workspaceId, client]
+    [workspaceId, client, applyChange]
   );
-
-  const refreshCart = useCallback(async () => {
-    if (!workspaceId) return;
-    const token = readStoredToken(workspaceId);
-    if (!token) {
-      setCart(null);
-      return;
-    }
-    try {
-      setCart(await client.getCart(workspaceId, token));
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 404) {
-        clearStoredToken(workspaceId);
-        setCart(null);
-        return;
-      }
-      throw err;
-    }
-  }, [workspaceId, client]);
 
   const clearCart = useCallback(() => {
     if (workspaceId) clearStoredToken(workspaceId);
+    // Whatever is still on its way was asked before the order.
+    applied.current = ++asked.current;
     setCart(null);
   }, [workspaceId]);
 

@@ -27,7 +27,7 @@ export function ProtectedRoute() {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-paper">
+      <div className="min-h-screen">
         <PageLoader />
       </div>
     );
@@ -41,15 +41,9 @@ export function ProtectedRoute() {
   // session stays, and the page offers to try again.
   if (status === "unavailable") return <AccountUnavailable />;
 
-  // An account made through Google picks a username before anything else.
-  // `username === undefined` is an API from before usernames: let it through.
-  if (user && user.username === null && location.pathname !== "/choose-username") {
-    return <Navigate to="/choose-username" replace state={{ from: location }} />;
-  }
-
-  // Then, while the server requires a plan at sign-up, one made through Google
-  // chooses its plan (needsPlan from /auth/me).
-  if (user && user.username !== null && needsPlan && location.pathname !== "/choose-plan") {
+  // While the server requires a plan at sign-up, an account made through Google
+  // chooses its plan before anything else (needsPlan from /auth/me).
+  if (user && needsPlan && location.pathname !== "/choose-plan") {
     return <Navigate to="/choose-plan" replace state={{ from: location }} />;
   }
 
@@ -71,9 +65,9 @@ function AccountUnavailable() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-paper p-4">
+    <div className="flex min-h-screen items-center justify-center p-4">
       <div role="alert" className="w-full max-w-sm rounded-[var(--radius-card)] border border-line bg-paper-raised p-6 text-center shadow-sm">
-        <h1 className="font-display text-lg font-medium text-ink">{t.title}</h1>
+        <h1 className="font-display text-base font-semibold text-ink">{t.title}</h1>
         <p className="mt-2 text-sm text-ink-soft">{t.body}</p>
         <div className="mt-5 flex flex-col items-center gap-2">
           <Button onClick={tryAgain} disabled={busy} className="w-full">

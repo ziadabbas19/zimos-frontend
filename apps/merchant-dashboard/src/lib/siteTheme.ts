@@ -1,6 +1,8 @@
 import { preferScheme } from "@store-builder/ui/appearance";
 
 /**
+ * What the dashboard opens in while no look was chosen on this device.
+ *
  * The sign-in screens open in the theme the visitor chose on the marketing
  * site (zimos.co), which keeps it in a cookie on .zimos.co for this host to
  * read (apps/marketing/src/lib/theme-cookie.ts). Read only: nothing here
@@ -9,8 +11,8 @@ import { preferScheme } from "@store-builder/ui/appearance";
  * What opens, on those screens:
  *   1. a look chosen in this dashboard on this device (lib/appearance.ts);
  *   2. else the site's theme, from the cookie;
- *   3. else the device's scheme; 4. light.
- * Everywhere else the dashboard is as it was: 1, 3, 4.
+ *   3. else dark on a computer, Light on a phone or a tablet.
+ * Everywhere else in the dashboard: 1, 3.
  *
  * The pre-paint script in index.html does the same before the first frame,
  * with the same paths and the same cookie; a test compares the two.
@@ -18,12 +20,18 @@ import { preferScheme } from "@store-builder/ui/appearance";
 
 export type SiteTheme = "light" | "dark";
 
+/**
+ * A computer: its main pointer is a mouse or a trackpad. Asked of the pointer
+ * and not of the width, so a window made narrow does not change its look.
+ */
+export const DARK_BY_DEFAULT = "(hover: hover) and (pointer: fine)";
+
 export const SITE_THEME_COOKIE = "zimos-theme";
 
 /**
  * The screens in AuthShell's split layout, for someone signed out: sign in,
  * sign up, the password and email links, a team invite, the Google landing.
- * The steps after signing in (username, plan, the store picker, which is also
+ * The steps after signing in (plan, the store picker, which is also
  * the dashboard's store switcher) keep the dashboard's own look.
  */
 export const SITE_THEMED_PATHS = [
@@ -56,7 +64,8 @@ function cookies(): string {
   }
 }
 
-/** On those screens, open in the site's theme while nothing was chosen here; elsewhere, let go of it. */
+/** While nothing was chosen here: the site's theme on those screens, else dark on a computer and Light on the rest. */
 export function followSiteTheme(pathname: string, cookieString: string = cookies()): void {
-  preferScheme(isSiteThemedPath(pathname) ? readSiteTheme(cookieString) : null);
+  const site = isSiteThemedPath(pathname) ? readSiteTheme(cookieString) : null;
+  preferScheme(site ?? (window.matchMedia(DARK_BY_DEFAULT).matches ? "dark" : null));
 }

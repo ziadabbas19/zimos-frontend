@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
 import { cn } from "@store-builder/ui";
 import { IconCaretRight } from "@/components/icons";
+import { IconTile, type TileTone } from "@/components/IconTile";
 import { ViewLink } from "@/components/ViewLink";
 
 export interface OfferTool {
   to: string;
   icon: ReactNode;
+  /** The colour of its tile: the group's, so what a tool is for reads before its name. */
+  tone?: TileTone;
   title: string;
   hint: string;
   /** The tool's own numbers for the period, when it has any. */
@@ -14,7 +17,6 @@ export interface OfferTool {
   state?: string;
 }
 
-// Every tool's glyph is drawn in two tones on its tile, without touching the callers.
 /**
  * One tool of the offers hub: a link to the tool's own screen.
  *
@@ -22,8 +24,7 @@ export interface OfferTool {
  * tool's numbers when it has any, otherwise what it does) and a caret. From sm
  * up it is a card: the name, two lines of what it does, and its numbers.
  *
- * Material (the pane, the lift under the pointer, the tile's soft brand
- * gradient) is in glass/offers.css; without the glass layer it is a solid
+ * Material (the pane, the lift under the pointer, the count) is in glass/offers.css; without the glass layer it is a solid
  * raised card with a hairline.
  */
 export function OfferToolCard({ tool }: { tool: OfferTool }) {
@@ -38,12 +39,9 @@ export function OfferToolCard({ tool }: { tool: OfferTool }) {
         "pointer-fine:hover:-translate-y-0.5 motion-reduce:pointer-fine:hover:translate-y-0"
       )}
     >
-      <span
-        data-slot="offer-tile"
-        className="zimos-offer-tile flex size-11 shrink-0 items-center justify-center rounded-[0.875rem] bg-primary-soft text-primary sm:size-12 sm:rounded-2xl [&>svg]:size-6"
-      >
+      <IconTile tone={tool.tone} className="size-11 rounded-[0.875rem] sm:size-12 sm:rounded-2xl [&>svg]:size-6">
         {tool.icon}
-      </span>
+      </IconTile>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-2">
           <span className="min-w-0 truncate text-[15px] leading-[1.375rem] font-semibold text-ink">{tool.title}</span>

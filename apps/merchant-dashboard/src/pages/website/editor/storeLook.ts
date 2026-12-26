@@ -82,6 +82,12 @@ export interface StoreLook {
   announcement: StoreAnnouncementLook;
   header: HeaderLook;
   footer: FooterLook;
+  /**
+   * The imported template the store wears (`themeSettings.xsLook`): its header and
+   * footer. Nothing here edits it; a look kept as a draft or a copy goes with it
+   * (shell/lookDraft.ts).
+   */
+  xsLook?: string;
   /** An imported template's shop and product pages (StorePagesBlock.tsx), as saved; absent: the template's own. */
   storePages?: Record<string, unknown>;
   /** An imported template's Template look — faces, corners, words, spacing (TemplateLookBlock.tsx); absent: the template's own. */
@@ -161,6 +167,7 @@ export function readStoreLook(workspace: Pick<Workspace, "themeSettings" | "logo
     announcement: readAnnouncement(header.announcement),
     header: readHeaderLook(ts.header),
     footer: readFooterLook(ts.footer),
+    ...(typeof ts.xsLook === "string" && ts.xsLook !== "" ? { xsLook: ts.xsLook } : {}),
     ...(ts.storePages && typeof ts.storePages === "object" && !Array.isArray(ts.storePages) ? { storePages: ts.storePages as Record<string, unknown> } : {}),
     ...(ts.xsTokens && typeof ts.xsTokens === "object" && !Array.isArray(ts.xsTokens) ? { xsTokens: ts.xsTokens as Record<string, unknown> } : {}),
     ...(ts.storeWords && typeof ts.storeWords === "object" && !Array.isArray(ts.storeWords) ? { storeWords: ts.storeWords as Record<string, unknown> } : {}),

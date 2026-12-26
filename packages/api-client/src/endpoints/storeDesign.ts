@@ -63,6 +63,8 @@ export interface CheckoutForm {
   thank_you_message: string | null;
   auto_select_region: boolean;
   auto_select_variant: boolean;
+  /** The store's Arabic speaks to a woman ("اكتبي", "اختاري"). */
+  address_feminine: boolean;
 }
 
 const DEFAULT_FIELD_STATE: Record<CheckoutFormFixedKey, [enabled: boolean, required: boolean]> = {
@@ -71,7 +73,7 @@ const DEFAULT_FIELD_STATE: Record<CheckoutFormFixedKey, [enabled: boolean, requi
   phone_alt: [true, false],
   email: [true, false],
   country: [false, false],
-  government: [true, true],
+  government: [true, false],
   city: [true, true],
   address: [true, true],
   postal_code: [true, false],
@@ -158,6 +160,7 @@ export function resolveCheckoutForm(stored: unknown): CheckoutForm {
     thank_you_message: text(s.thank_you_message) || null,
     auto_select_region: bool("auto_select_region", true),
     auto_select_variant: bool("auto_select_variant", true),
+    address_feminine: bool("address_feminine", false),
   };
 }
 
@@ -195,6 +198,7 @@ export async function storeDesignSaveCheckoutForm(
           thank_you_message: form.thank_you_message?.trim() || null,
           auto_select_region: form.auto_select_region,
           auto_select_variant: form.auto_select_variant,
+          address_feminine: form.address_feminine,
         },
       },
     },

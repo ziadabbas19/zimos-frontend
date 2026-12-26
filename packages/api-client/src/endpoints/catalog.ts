@@ -169,6 +169,25 @@ export async function catalogGetProduct(client: ApiClient, workspaceId: string, 
   return product;
 }
 
+/**
+ * Renames one option of a product and its values, on the product and on every
+ * variant at once (stock, prices and past orders stay as they are). `values`
+ * maps the old words to the new ones; what is left out keeps its word. Two
+ * that would end up the same: OPTION_TAKEN (409).
+ */
+export async function catalogRenameOption(
+  client: ApiClient,
+  workspaceId: string,
+  productId: string,
+  rename: { option: string; name?: string; values?: Record<string, string> }
+): Promise<CatalogProduct> {
+  const { product } = await client.request<{ product: CatalogProduct }>(`${base(workspaceId)}/products/${productId}/options/rename`, {
+    method: "POST",
+    body: rename,
+  });
+  return product;
+}
+
 export async function catalogUpdateProduct(
   client: ApiClient,
   workspaceId: string,
@@ -499,6 +518,25 @@ export async function catalogCountProducts(
   filters: CatalogProductFilters = {}
 ): Promise<{ count: number; asOf: string }> {
   return client.request<{ count: number; asOf: string }>(`${base(workspaceId)}/products/count${filterQuery(filters)}`);
+}
+
+/** The numbers over the product list (GET /catalog/products/summary). `total` is active plus draft. */
+export interface CatalogProductSummary {
+  total: number;
+  active: number;
+  draft: number;
+  archived: number;
+  /** On sale with no variant that can still be sold. */
+  outOfStock: number;
+}
+
+/** The list's search and filters, counted across every status: the status itself is ignored. */
+export async function catalogProductSummary(
+  client: ApiClient,
+  workspaceId: string,
+  filters: CatalogProductFilters = {}
+): Promise<CatalogProductSummary> {
+  return client.request<CatalogProductSummary>(`${base(workspaceId)}/products/summary${filterQuery(filters)}`);
 }
 
 export type CatalogBulkDeleteMode = "archive" | "permanent";

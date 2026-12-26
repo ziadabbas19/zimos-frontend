@@ -4,11 +4,17 @@ import { useState } from "react";
 import {
   naturalAspect,
   parseVideoSource,
+  videoAutoplaySrc,
+  videoPage,
   videoPoster,
   videoSandbox,
   VIDEO_ASPECTS,
   type VideoAspect,
 } from "@store-builder/api-client/video-embed";
+import { useOneVideo } from "@/lib/oneVideo";
+
+/** The hosts whose player waits for a press: it is heavy, and the cover says more than its empty frame. */
+const WAITS = ["youtube", "vimeo", "facebook", "instagram"];
 
 export interface VideoSectionProps {
   url: string;
@@ -18,6 +24,10 @@ export interface VideoSectionProps {
   autoplay?: boolean;
   maxWidth?: string;
   rounded?: boolean;
+  /** The picture before it plays; without one, the host's own where it has one. */
+  cover?: string | null;
+  /** "Watch it on Instagram": under a player whose host may refuse to play it here. */
+  watchOnSites?: { facebook: string; instagram: string };
   /** The words for the play button and for a video with no title, in the store's language. */
   playLabel: string;
   videoLabel: string;
@@ -26,11 +36,15 @@ export interface VideoSectionProps {
 
 /**
  * A merchant's video. The address is read again here, whatever was saved: only a
- * known host's player or a direct video file is ever drawn. YouTube and Vimeo wait
- * for a press before their player loads, so a page with a video stays light.
+ * known host's player or a direct video file is ever drawn. YouTube, Vimeo, Facebook
+ * and Instagram wait for a press before their player loads, so a page with a video
+ * stays light, and one that starts stops the others (lib/oneVideo). A video its owner
+ * made private or deleted plays nowhere but on its host, if at all: the link under a
+ * Facebook or Instagram player leads there.
  */
-export function VideoSection({ url, title, caption, aspect, autoplay, maxWidth, rounded = true, playLabel, videoLabel, noVideoLabel }: VideoSectionProps) {
+export function VideoSection({ url, title, caption, aspect, autoplay, maxWidth, rounded = true, cover, watchOnSites, playLabel, videoLabel, noVideoLabel }: VideoSectionProps) {
   const [playing, setPlaying] = useState(false);
+  useOneVideo(playing, () => setPlaying(false));
   const video = parseVideoSource(url);
   if (!video.ok) return null;
 
@@ -39,8 +53,10 @@ export function VideoSection({ url, title, caption, aspect, autoplay, maxWidth, 
   const name = heading || videoLabel;
   const chosen = VIDEO_ASPECTS.includes(aspect as VideoAspect) ? (aspect as VideoAspect) : naturalAspect(video);
   const tall = chosen === "9:16";
-  const facade = video.kind === "iframe" && (video.provider === "youtube" || video.provider === "vimeo") && !playing;
-  const poster = videoPoster(video);
+  const facade = video.kind === "iframe" && WAITS.includes(video.provider) && !playing;
+  const poster = cover?.trim() || videoPoster(video);
+  const page = videoPage(video);
+  const pageLabel = video.provider === "facebook" ? watchOnSites?.facebook : watchOnSites?.instagram;
 
   return (
     <figure data-slot="video-section" data-width={maxWidth === "full" ? "full" : "container"} className={`m-0 w-full ${maxWidth === "full" ? "" : "mx-auto max-w-4xl"}`}>
@@ -53,6 +69,7 @@ export function VideoSection({ url, title, caption, aspect, autoplay, maxWidth, 
         {video.kind === "file" ? (
           <video
             src={video.src}
+            poster={cover?.trim() || undefined}
             title={name}
             controls={!autoplay}
             autoPlay={autoplay}
@@ -84,17 +101,24 @@ export function VideoSection({ url, title, caption, aspect, autoplay, maxWidth, 
           </button>
         ) : (
           <iframe
-            src={video.src}
+            src={video.provider === "facebook" ? videoAutoplaySrc(video) : video.src}
             title={name}
             loading="lazy"
             sandbox={videoSandbox(video.provider)}
             referrerPolicy="strict-origin-when-cross-origin"
-            allow="fullscreen; picture-in-picture"
+            allow={video.provider === "facebook" ? "autoplay; fullscreen; picture-in-picture" : "fullscreen; picture-in-picture"}
             allowFullScreen
             className="absolute inset-0 size-full border-0"
           />
         )}
       </div>
+      {page && pageLabel && (
+        <p className="m-0 mt-1 text-center text-xs">
+          <a href={page} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-2 text-[var(--store-muted,inherit)] underline">
+            {pageLabel}
+          </a>
+        </p>
+      )}
       {note && <figcaption className="mt-2 text-center text-sm text-[var(--store-muted,inherit)]">{note}</figcaption>}
     </figure>
   );

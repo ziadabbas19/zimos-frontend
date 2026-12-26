@@ -1,5 +1,7 @@
 import type { PlanSwitchPreview, PlanSwitchTiming, SubscriptionPlans } from "@store-builder/api-client";
+import { ARABIC_INTL } from "@/i18n/LocaleContext";
 import type { PlanSwitchText } from "./planSwitchStrings";
+import { numberFormat } from "@/lib/numbers";
 
 /**
  * The timings the merchant chooses between (an upgrade inside a paid period:
@@ -52,10 +54,10 @@ export function renewalLine(preview: Pick<PlanSwitchPreview, "kind" | "nextRenew
   return "amount";
 }
 
-/** A number of hours in words (as formatDays does for days): "48 hours", "٤٨ ساعة". */
+/** A number of hours in words (as formatDays does for days): "48 hours", "48 ساعة". */
 export function formatHours(hours: number, locale: "ar" | "en"): string {
   if (locale === "en") return hours === 1 ? "1 hour" : `${hours} hours`;
-  const n = new Intl.NumberFormat("ar-EG").format(hours);
+  const n = numberFormat({}, ARABIC_INTL).format(hours);
   if (hours === 1) return "ساعة واحدة";
   if (hours === 2) return "ساعتان";
   if (hours >= 3 && hours <= 10) return `${n} ساعات`;

@@ -9,6 +9,7 @@ import {
   type ReviewKind,
 } from "@store-builder/api-client";
 import { Field } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { IconInfo, IconPlus, IconStar } from "@/components/icons";
 import { FilterChoice } from "@/components/list";
 import { Modal } from "@/components/Modal";
@@ -88,6 +89,7 @@ const STRINGS = {
     cancel: "Cancel",
     add: "Add review",
     adding: "Adding…",
+    addAnother: "Add, then another",
     added: "Review added.",
     save: "Save changes",
     saving: "Saving…",
@@ -139,6 +141,7 @@ const STRINGS = {
     cancel: "إلغاء",
     add: "إضافة التقييم",
     adding: "جارٍ الإضافة…",
+    addAnother: "إضافة ثم تقييم آخر",
     added: "تمت إضافة التقييم.",
     save: "حفظ التغييرات",
     saving: "جارٍ الحفظ…",
@@ -196,7 +199,8 @@ export function AddReviewDialog({
   /** The review being edited (one the merchant added); absent for a new one. */
   review?: Review | null;
   onClose: () => void;
-  onSaved: (review: Review) => void;
+  /** `another`: the form stays open for the next one. */
+  onSaved: (review: Review, another?: boolean) => void;
 }) {
   const t = useT(STRINGS);
   const words = useT(REVIEW_WORDS);
@@ -261,8 +265,7 @@ export function AddReviewDialog({
 
   const today = latestWrittenOn();
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function submit(another = false) {
     if (busy) return;
     const cleanLink = readLink(link);
     const found: Errors = {};
@@ -316,7 +319,17 @@ export function AddReviewDialog({
         ? await reviewsUpdateContent(apiClient, workspaceId, editing.id, content)
         : await catalogCreateManualReview<Review>(apiClient, workspaceId, { ...content, status: publish ? "approved" : "pending" });
       toast.success(editing ? t.saved : t.added);
-      onSaved(saved);
+      onSaved(saved, another);
+      if (!another) return;
+      // Ten reviews copied from one page share where they were written and what they are about.
+      setLink("");
+      setAuthorName("");
+      setRating(MAX_RATING);
+      setComment("");
+      setWrittenOn("");
+      setPhotos([]);
+      setBusy(false);
+      fields.current.name?.focus();
     } catch (err) {
       setFormError(errorMessage(err));
       setBusy(false);
@@ -338,13 +351,21 @@ export function AddReviewDialog({
           <Button type="button" variant="outline" className="rounded-full px-5" disabled={busy} onClick={onClose}>
             {t.cancel}
           </Button>
+          {!editing && (
+            <Button type="button" variant="outline" className="rounded-full px-5" disabled={busy} onClick={() => void submit(true)}>
+              {t.addAnother}
+            </Button>
+          )}
           <Button type="submit" form={FORM_ID} className="rounded-full px-5" disabled={busy}>
             {editing ? (busy ? t.saving : t.save) : busy ? t.adding : t.add}
           </Button>
         </>
       }
     >
-      <form id={FORM_ID} noValidate className="space-y-4" onSubmit={(event) => void submit(event)}>
+      <form id={FORM_ID} noValidate className="space-y-4" onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          void submit();
+        }}>
         {formError && <Alert variant="danger">{formError}</Alert>}
 
         {!editing && (
@@ -379,7 +400,7 @@ export function AddReviewDialog({
         </div>
 
         {source === "other" && (
-          <Field label={t.sourceName} required hint={fmt(t.sourceNameHint, { n: MAX_SOURCE_NAME })} error={errors.sourceName}>
+          <Field label={t.sourceName} required note={fmt(t.sourceNameHint, { n: MAX_SOURCE_NAME })} error={errors.sourceName}>
             {({ id, ...aria }) => (
               <Input
                 ref={hold("sourceName")}
@@ -517,7 +538,7 @@ export function AddReviewDialog({
                   aria-pressed={rating === value}
                   disabled={busy}
                   onClick={() => setRating(value)}
-                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full transition-[scale,background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/6 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-safe:active:scale-[0.9] motion-reduce:transition-none"
+                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full transition-[scale,background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/6 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-safe:active:scale-[0.9] motion-reduce:transition-none"
                 >
                   <IconStar
                     data-lit={lit ? "" : undefined}
@@ -595,18 +616,20 @@ export function AddReviewDialog({
         {/* Whether it shows is decided once, here; after that it is the list's approve and hide. */}
         {!editing && (
           <div>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink">
-              <input
-                type="checkbox"
-                role="switch"
-                className="size-5 shrink-0 cursor-pointer accent-primary"
-                checked={publish}
-                disabled={busy}
-                onChange={(event) => setPublish(event.target.checked)}
-              />
-              {t.publish}
-            </label>
-            <p className="text-xs leading-5 text-ink-soft">{t.publishHint}</p>
+            <div className="flex items-center gap-1.5">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className="size-5 shrink-0 cursor-pointer accent-primary"
+                  checked={publish}
+                  disabled={busy}
+                  onChange={(event) => setPublish(event.target.checked)}
+                />
+                {t.publish}
+              </label>
+              <HelpMark>{t.publishHint}</HelpMark>
+            </div>
           </div>
         )}
       </form>

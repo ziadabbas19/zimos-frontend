@@ -47,26 +47,19 @@ describe("the settings menu", () => {
       "The store",
       "Messages",
       "Team",
-      "Plan",
       "My account",
       "For developers",
     ]);
     expect(rowNames()).toEqual([
       "Store identity",
-      "Store fonts",
       "Time zone and invoices",
-      "Product listing",
-      "Offer with the order",
-      "WhatsApp message",
-      "WhatsApp connection",
+      "WhatsApp",
       "Order emails",
       "Members and invites",
-      "Plan and billing",
-      "Profile",
+      // Its password and signing out of every device are always there (two-step sign-in is its part behind a switch).
+      "Profile and security",
       "Language and look",
       "Notifications",
-      // Always listed: the password and signing out of every device (two-step sign-in is its part behind a switch).
-      "Security",
       "API keys and webhooks",
     ]);
     const tones = Object.fromEntries(
@@ -74,7 +67,7 @@ describe("the settings menu", () => {
         .getAllByRole("button")
         .map((row) => [row.dataset.sectionId, row.querySelector('[data-slot="settings-tile"]')?.getAttribute("data-tone")])
     );
-    expect(tones).toMatchObject({ members: "blue", billing: "green", profile: "blue", appearance: "purple", notifications: "red", developers: "gray" });
+    expect(tones).toMatchObject({ members: "blue", profile: "blue", appearance: "purple", notifications: "red", developers: "gray" });
   });
 
   it("has no screens of his that this API has no route for", () => {
@@ -85,11 +78,25 @@ describe("the settings menu", () => {
     }
   });
 
-  it("leaves the plan out for a role that cannot open it", () => {
-    store("order_operator");
-    renderWithProviders(<SettingsPage />, { route: "/settings?tab=billing" });
-    expect(rowNames()).not.toContain("Plan and billing");
-    expect(screen.queryByRole("link", { name: "Open My Plan" })).not.toBeInTheDocument();
+  it.each([
+    ["fonts", "/settings?tab=identity", "Store identity"],
+    ["whatsapp-message", "/settings?tab=whatsapp", "WhatsApp"],
+    ["security", "/settings?tab=profile", "Profile and security"],
+  ])("opens the section that holds it now from an old link: %s", async (old, to, name) => {
+    store("owner");
+    renderWithProviders(<SettingsPage />, { route: `/settings?tab=${old}` });
+    await waitFor(() => expect(currentPath()).toBe(to));
+    expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["catalog", "/store-settings/product-listing"],
+    ["order-bump", "/store-settings/checkout-form"],
+    ["billing", "/subscription"],
+  ])("goes to the page that holds it now from an old link: %s", async (old, to) => {
+    store("owner");
+    renderWithProviders(<SettingsPage />, { route: `/settings?tab=${old}` });
+    await waitFor(() => expect(currentPath()).toBe(to));
   });
 
   it("opens Language and look from the list on a phone, with the glass switch in it", async () => {
@@ -102,7 +109,8 @@ describe("the settings menu", () => {
 
     expect(currentPath()).toBe("/settings?tab=appearance");
     expect(screen.getByRole("heading", { level: 2, name: "Language and look" })).toBeInTheDocument();
-    const glass = screen.getByRole("switch", { name: "Glass surfaces" });
+    // The section is a file of its own (lazyWindow): a busy machine takes over a second to bring it.
+    const glass = await screen.findByRole("switch", { name: "Glass surfaces" }, { timeout: 20_000 });
     expect(glass).toHaveAttribute("aria-checked", "true");
     await user.click(glass);
     expect(document.documentElement).toHaveAttribute("data-glass", "off");
@@ -121,7 +129,7 @@ describe("the settings menu", () => {
     store("owner");
     renderWithProviders(<SettingsPage />, { route: "/settings#whatsapp" });
     await waitFor(() => expect(currentPath()).toBe("/settings?tab=whatsapp"));
-    expect(screen.getByRole("heading", { level: 2, name: "WhatsApp connection" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "WhatsApp" })).toBeInTheDocument();
   });
 
   it("finds a section by a word in either language", async () => {
@@ -135,7 +143,7 @@ describe("the settings menu", () => {
     store("owner");
     renderWithProviders(<SettingsPage />, { route: "/settings", locale: "ar" });
     const menu = screen.getByRole("navigation", { name: "أقسام الإعدادات" });
-    expect(within(menu).getAllByRole("heading").map((heading) => heading.textContent)).toEqual(["المتجر", "الرسائل", "الفريق", "الخطة", "حسابي", "للمطوّرين"]);
+    expect(within(menu).getAllByRole("heading").map((heading) => heading.textContent)).toEqual(["المتجر", "الرسائل", "الفريق", "حسابي", "للمطوّرين"]);
     expect(within(menu).getByRole("button", { name: /اللغة والشكل/ })).toBeInTheDocument();
     expect(within(menu).getByRole("button", { name: /الأعضاء والدعوات/ })).toBeInTheDocument();
   });

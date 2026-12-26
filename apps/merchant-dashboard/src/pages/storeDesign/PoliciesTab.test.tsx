@@ -175,6 +175,18 @@ describe("PoliciesTab", () => {
     expect(screen.queryByText("Save with empty placeholders?")).not.toBeInTheDocument();
   });
 
+  it("saves a trust card alone, without the policies and without asking about them", async () => {
+    // A stored policy with a [placeholder] left in it: not this save's business.
+    const { user, patches } = setup({ refund_policy: "Returns within [14] days." });
+    const shipping = await screen.findByRole("group", { name: "Shipping" });
+    await user.type(within(shipping).getByLabelText("Title"), "Fast delivery");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(patches).toHaveLength(1));
+    const { settings } = patches[0] as { settings: Record<string, unknown> };
+    expect(Object.keys(settings)).toEqual(["store_info"]);
+    expect(settings.store_info).toMatchObject({ phone: "01000000000", shipping_policy: { enabled: true, title: "Fast delivery" } });
+  });
+
   it("speaks Arabic in an Arabic dashboard", async () => {
     setup({}, { locale: "ar" });
     expect(await screen.findAllByRole("button", { name: "استخدام قالب (عربي)" })).toHaveLength(3);

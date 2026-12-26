@@ -60,7 +60,7 @@ export function useSlugCheck(slug: string): SlugCheckState {
             status: "error",
             message:
               err instanceof ApiError && err.status === 0
-                ? "Couldn't check that address — check your connection."
+                ? "Couldn't check that address. Check your connection."
                 : "Couldn't check that address right now.",
           },
         });

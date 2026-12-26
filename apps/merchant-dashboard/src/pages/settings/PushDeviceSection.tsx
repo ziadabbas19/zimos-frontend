@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { BellRing, Download, Monitor, Send, Smartphone, Trash2 } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconBellRinging, IconDelete, IconDesktop, IconDownload, IconPhoneDevice, IconSend } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import { ApiError, pushRemoveDevice, pushSendTest, pushSetDeviceEnabled, type PushConfig, type PushDevice, type PushTestResult } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useAuth } from "@/context/AuthContext";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
@@ -25,10 +27,10 @@ const STRINGS = {
     testSent: "Test notification sent. It should appear within a few seconds.",
     testGone: "This device no longer receives notifications, so it was removed.",
     testFailed: "The notification could not be delivered. Try again later.",
-    dismissed: "Notifications were not allowed. Turn them on again when you are ready.",
+    dismissed: "Notifications were not allowed.",
     iosOld: "This iPhone or iPad cannot receive device notifications: they need iOS 16.4 or later.",
     unsupported: "This browser cannot receive device notifications. Use Chrome, Edge, Firefox or Safari (not a browser inside another app).",
-    installTip: "Tip: install the dashboard as an app, to open it in one tap.",
+    installTip: "Install the dashboard as an app to open it in one tap.",
     install: "Install the app",
     devices: "My devices",
     devicesHint: "Every browser where you turned notifications on, for this account.",
@@ -54,10 +56,10 @@ const STRINGS = {
     testSent: "أُرسل إشعار تجريبي. سيظهر خلال ثوانٍ.",
     testGone: "لم يعد هذا الجهاز يستقبل الإشعارات، فأُزيل.",
     testFailed: "تعذّر توصيل الإشعار. حاول مرة أخرى لاحقًا.",
-    dismissed: "لم يُسمح بالإشعارات. فعّلها مرة أخرى عندما تكون مستعدًا.",
+    dismissed: "لم يُسمح بالإشعارات.",
     iosOld: "هذا الجهاز لا يدعم إشعارات الجهاز: تحتاج إلى iOS 16.4 أو أحدث.",
     unsupported: "هذا المتصفح لا يستقبل إشعارات الجهاز. استخدم Chrome أو Edge أو Firefox أو Safari (وليس متصفحًا داخل تطبيق آخر).",
-    installTip: "نصيحة: ثبّت لوحة التحكم كتطبيق لتفتحها بضغطة واحدة.",
+    installTip: "ثبّت لوحة التحكم كتطبيق لتفتحها بضغطة واحدة.",
     install: "ثبّت التطبيق",
     devices: "أجهزتي",
     devicesHint: "كل متصفح فعّلت عليه الإشعارات لهذا الحساب.",
@@ -155,11 +157,13 @@ function PushDeviceView({ config }: { config: PushConfig }) {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-testid="push-device-section">
-      <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
-        <BellRing aria-hidden className="size-5 text-primary" />
-        {t.title}
-      </h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <IconBellRinging aria-hidden className="size-5 text-primary" />
+          {t.title}
+        </h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
 
       <div className="mt-4 space-y-4">
         {here.support === "ios-old" && <p className="text-sm text-ink">{t.iosOld}</p>}
@@ -172,7 +176,7 @@ function PushDeviceView({ config }: { config: PushConfig }) {
               <div className="flex flex-wrap items-center gap-2">
                 <p className="me-auto text-sm font-medium text-ink">{t.on}</p>
                 <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => void test()}>
-                  <Send aria-hidden />
+                  <IconSend aria-hidden />
                   {t.test}
                 </Button>
                 <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void turnOff()}>
@@ -183,7 +187,7 @@ function PushDeviceView({ config }: { config: PushConfig }) {
               <BlockedSteps platform={here.platform} />
             ) : (
               <Button className="min-h-11 w-full sm:w-auto" disabled={busy !== null} onClick={() => void turnOn()}>
-                <BellRing aria-hidden />
+                <IconBellRinging aria-hidden />
                 {busy === "on" ? t.turningOn : t.turnOn}
               </Button>
             )}
@@ -194,7 +198,7 @@ function PushDeviceView({ config }: { config: PushConfig }) {
           <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] bg-paper-sunken p-3 text-sm text-ink" data-testid="push-install-tip">
             <p className="min-w-0 flex-1">{t.installTip}</p>
             <Button size="sm" variant="outline" onClick={() => void installPrompt.install()}>
-              <Download aria-hidden />
+              <IconDownload aria-hidden />
               {t.install}
             </Button>
           </div>
@@ -202,8 +206,10 @@ function PushDeviceView({ config }: { config: PushConfig }) {
 
         {here.devices && (
           <div>
-            <h3 className="text-sm font-medium text-ink">{t.devices}</h3>
-            <p className="text-xs text-ink-soft">{t.devicesHint}</p>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-medium text-ink">{t.devices}</h3>
+              <HelpMark>{t.devicesHint}</HelpMark>
+            </div>
             {here.devices.length === 0 ? (
               <p className="mt-2 text-sm text-ink-soft">{t.noDevices}</p>
             ) : (
@@ -244,7 +250,7 @@ function DeviceRow({
   onRemove: () => void;
 }) {
   const t = useT(STRINGS);
-  const Icon = /Android|iOS/.test(label) ? Smartphone : Monitor;
+  const Icon = /Android|iOS/.test(label) ? IconPhoneDevice : IconDesktop;
   const fill = (template: string) => template.replace("{device}", label);
   return (
     <li className="flex flex-wrap items-center gap-3 py-3" data-testid="push-device">
@@ -259,7 +265,7 @@ function DeviceRow({
         </p>
       </div>
       <Button size="sm" variant="ghost" disabled={busy || !device.enabled} aria-label={fill(t.testLabel)} onClick={onTest}>
-        <Send aria-hidden />
+        <IconSend aria-hidden />
         <span className="sr-only sm:not-sr-only">{t.test}</span>
       </Button>
       <button
@@ -287,10 +293,7 @@ function DeviceRow({
           />
         </span>
       </button>
-      <Button size="sm" variant="ghost" disabled={busy} aria-label={fill(t.removeLabel)} onClick={onRemove}>
-        <Trash2 aria-hidden />
-        <span className="sr-only sm:not-sr-only">{t.remove}</span>
-      </Button>
+      <IconButton icon={IconDelete} label={fill(t.removeLabel)} disabled={busy} onClick={onRemove} />
     </li>
   );
 }

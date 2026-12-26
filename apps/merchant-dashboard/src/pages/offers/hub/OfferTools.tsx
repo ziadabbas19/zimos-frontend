@@ -4,6 +4,7 @@ import { IconSearch } from "@/components/icons";
 import { EmptyState } from "@/components/EmptyState";
 import { ListToolbar } from "@/components/list";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import type { TileTone } from "@/components/IconTile";
 import { OfferToolCard, type OfferTool } from "./OfferToolCard";
 import { matchesFolded } from "./foldText";
 
@@ -30,6 +31,8 @@ export interface OfferToolGroup {
   id: string;
   /** What the tools of the group are for: "Raise the order's value". */
   title: string;
+  /** What colour the group's tiles are (components/IconTile). */
+  tone?: TileTone;
   tools: OfferTool[];
 }
 
@@ -76,16 +79,16 @@ export function OfferTools({ groups, note }: { groups: OfferToolGroup[]; note?: 
       ) : (
         shown.map((group) => (
           <section key={group.id} aria-labelledby={`offer-group-${group.id}`} className="min-w-0">
-            <h2 id={`offer-group-${group.id}`} className="zimos-offer-group mb-2 flex items-center gap-2 px-1 text-[13px] leading-5 font-semibold text-ink-soft">
+            <h2 id={`offer-group-${group.id}`} className="zimos-offer-group mb-3 flex items-center gap-2 text-base font-semibold text-ink">
               <span>{group.title}</span>
-              <span className="tabular-nums" aria-hidden>
+              <span className="text-sm font-normal text-ink-soft tabular-nums" aria-hidden>
                 {fmt(t.count, { n: group.tools.length })}
               </span>
             </h2>
             <ul className="grid gap-2.5 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
               {group.tools.map((tool) => (
                 <li key={tool.to} className="min-w-0">
-                  <OfferToolCard tool={tool} />
+                  <OfferToolCard tool={{ tone: group.tone, ...tool }} />
                 </li>
               ))}
             </ul>

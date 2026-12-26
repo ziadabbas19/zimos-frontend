@@ -1,31 +1,34 @@
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { themesList } from "@store-builder/api-client";
-import { Button } from "@store-builder/ui";
+import { Button, ZLoader } from "@store-builder/ui";
 import { Sheet } from "@/components/Sheet";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
+import { lazyWindow } from "@/lib/lazyWindow";
 import { useCachedAsync } from "@/lib/useCachedAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { accentOf, readStoreLook } from "../editor/storeLook";
 import { THEME_SPECS } from "../editor/storeThemes";
 import { ThemeSketch } from "../editor/ThemeSketch";
-import { ThemeGallery } from "../ThemeGallery";
 
 const STRINGS = {
   en: {
     title: "Store look",
-    note: "How your whole store looks — fonts, corners, buttons and cards. A look goes live as soon as you use it.",
+    note: "How your whole store looks: fonts, corners, buttons and cards. A look goes live as soon as you use it.",
     change: "Change",
     changeLabel: "Change the store's look",
   },
   ar: {
     title: "مظهر المتجر",
-    note: "مظهر متجرك كله — الخطوط والحواف والأزرار والبطاقات. يُطبَّق المظهر على المتجر فور استخدامه.",
+    note: "مظهر متجرك كله: الخطوط والحواف والأزرار والبطاقات. يُطبَّق المظهر على المتجر فور استخدامه.",
     change: "تغيير",
     changeLabel: "تغيير مظهر المتجر",
   },
 } satisfies Messages;
+
+// The gallery draws its specimens with the page editor's blocks: fetched when the sheet opens.
+const ThemeGallery = lazyWindow<{ variant?: "section" | "sheet" }>(() => import("../ThemeGallery").then((m) => m.ThemeGallery));
 
 /**
  * The store looks (ThemeGallery) in a sheet: the same gallery as before — its
@@ -37,7 +40,9 @@ export function StoreThemeSheet({ open, onOpenChange }: { open: boolean; onOpenC
   const t = useT(STRINGS);
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={t.title} description={t.note} size="lg" className="max-sm:h-[92dvh]">
-      <ThemeGallery variant="sheet" />
+      <Suspense fallback={<ZLoader className="mx-auto my-16" />}>
+        <ThemeGallery variant="sheet" />
+      </Suspense>
     </Sheet>
   );
 }
@@ -63,8 +68,8 @@ export function StoreThemeRow({ className }: { className?: string }) {
   );
   const entry = catalog.data?.themes.find((theme) => theme.key === look.storeTheme);
   const spec = THEME_SPECS[look.storeTheme];
-  const name = entry?.name[locale] || spec.name[locale];
-  const description = entry?.description[locale] || spec.description[locale];
+  const name = textIn(entry?.name, locale) || textIn(spec.name, locale);
+  const description = textIn(entry?.description, locale) || textIn(spec.description, locale);
 
   return (
     <section

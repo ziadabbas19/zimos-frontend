@@ -1,31 +1,21 @@
 import type { Locale } from "@/lib/i18n";
 import { useStore } from "@/lib/StoreContext";
+import { withDigits } from "@/lib/digits";
+import { AR_ORDERS, AR_PIECES, arCount } from "@/lib/arabicCount";
 
 /**
  * The shopper's words for what a signed-in customer gets: their own price
  * list, their VIP level, and inviting a friend.
  * Kept beside the components that say them, like the tenders' copy. Arabic is
- * Egyptian, as the rest of the store.
+ * standard, as the rest of the store.
  */
 
 const AR = new Intl.NumberFormat("ar-EG");
 const EN = new Intl.NumberFormat("en-US");
 const FR = new Intl.NumberFormat("fr-FR");
 
-/** «قطعة واحدة / قطعتين / ٥ قطع / ١١ قطعة». */
-function piecesAr(n: number): string {
-  if (n === 1) return "قطعة واحدة";
-  if (n === 2) return "قطعتين";
-  const mod = n % 100;
-  return `${AR.format(n)} ${mod >= 3 && mod <= 10 ? "قطع" : "قطعة"}`;
-}
-/** «طلب واحد / طلبين / ٣ طلبات / ١١ طلب». */
-function ordersAr(n: number): string {
-  if (n === 1) return "طلب واحد";
-  if (n === 2) return "طلبين";
-  const mod = n % 100;
-  return `${AR.format(n)} ${mod >= 3 && mod <= 10 ? "طلبات" : "طلب"}`;
-}
+const piecesAr = (n: number) => arCount(n, AR_PIECES);
+const ordersAr = (n: number) => arCount(n, AR_ORDERS);
 const piecesEn = (n: number) => (n === 1 ? "1 piece" : `${EN.format(n)} pieces`);
 const ordersEn = (n: number) => (n === 1 ? "1 order" : `${EN.format(n)} orders`);
 const piecesFr = (n: number) => (n <= 1 ? `${n} pièce` : `${FR.format(n)} pièces`);
@@ -59,7 +49,7 @@ const en = {
   fromSpent: (amount: string) => `From ${amount}`,
   fromOrders: (n: number) => `From ${ordersEn(n)}`,
   yoursBadge: "Your level",
-  noPerks: "No perks set for this level yet",
+  noPerks: "No perks for this level yet",
   vipHow: "You get your level's perks when you order while signed in.",
   vipOff: "This store has no VIP levels right now.",
   // ---- checkout
@@ -67,17 +57,17 @@ const en = {
   vipLevel: (name: string) => `Your level: ${name}`,
   vipShipping: "Free shipping for VIP",
   shippingComesOff: "The shipping fee above comes off your order.",
-  atOrder: "Taken off the products' prices when you place the order: you'll see the final total right after.",
+  atOrder: "This comes off the products' prices when you place the order. You see the final total right after.",
   biggestWins: "With more than one discount on a product, the store applies the bigger one.",
   inviteApplied: (offer: string) => `Invite applied: ${offer}`,
   inviteOfferPercent: (n: number) => `${EN.format(n)}% off your first order`,
   inviteOfferShipping: "free shipping on your first order",
   inviteOfferBoth: (n: number) => `${EN.format(n)}% off and free shipping on your first order`,
   removeInvite: "Remove the invite",
-  refusedInvalid: "This invite code is not valid",
+  refusedInvalid: "This invite code isn't valid",
   refusedOwn: "You can't use your own invite",
   refusedNotFirst: "Invites are for a first order in this store",
-  refusedOff: "This store has no invite program",
+  refusedOff: "This store has no invite programme",
   refusedHint: "You can still place your order without the invite.",
   placeWithout: "Place the order without the invite",
   // ---- landing banner
@@ -124,85 +114,85 @@ const en = {
 export type RewardsCopy = typeof en;
 
 const ar: RewardsCopy = {
-  yourPrice: (price, base) => `سعرك: ${price} بدل ${base}`,
+  yourPrice: (price, base) => `سعرك: ${price} بدلًا من ${base}`,
   listPrices: (name) => `أسعار ${name}`,
   fromPieces: (n, price) => `من ${piecesAr(n)}: ${price}`,
   tiersTitle: "أسعارك حسب الكمية",
-  tierNow: "سعرك دلوقتي",
+  tierNow: "سعرك الآن",
   cartYourPrice: "سعرك",
-  insteadOf: (base) => `بدل ${base}`,
+  insteadOf: (base) => `بدلًا من ${base}`,
   vipTab: "مستواي",
   yourLevel: (name) => `مستواك: ${name}`,
-  noLevel: "لسه ما وصلتش لأي مستوى",
-  noLevelHint: "مستواك بيعلى مع طلباتك اللي بتتسلّم.",
+  noLevel: "لا يوجد لك مستوى بعد",
+  noLevelHint: "يرتفع مستواك مع طلباتك التي يتم تسليمها.",
   perkPercent: (n) => `خصم ${AR.format(n)}٪ على طلباتك`,
   perkShipping: "شحن مجاني",
-  perkPoints: (n) => `نقط ولاء ×${AR.format(n)}`,
-  nextSpent: (amount, name) => `فاضل ${amount} لـ ${name}`,
-  nextOrders: (n, name) => `فاضل ${ordersAr(n)} لـ ${name}`,
-  progressTo: (name) => `التقدّم لـ ${name}`,
-  topLevel: "إنت في أعلى مستوى.",
-  standingSpent: (amount) => `طلباتك اللي اتسلّمت لحد دلوقتي: ${amount}`,
-  standingOrders: (n) => `اللي اتسلّم لحد دلوقتي: ${ordersAr(n)}`,
+  perkPoints: (n) => `نقاط ولاء ×${AR.format(n)}`,
+  nextSpent: (amount, name) => `يتبقى ${amount} للوصول إلى ${name}`,
+  nextOrders: (n, name) => `بعد ${ordersAr(n)} تصل إلى ${name}`,
+  progressTo: (name) => `التقدّم نحو ${name}`,
+  topLevel: "أنت في أعلى مستوى.",
+  standingSpent: (amount) => `طلباتك التي تم تسليمها حتى الآن: ${amount}`,
+  standingOrders: (n) => `استلمت حتى الآن ${ordersAr(n)}`,
   allLevels: "مستويات المتجر",
   fromSpent: (amount) => `من ${amount}`,
   fromOrders: (n) => `من ${ordersAr(n)}`,
   yoursBadge: "مستواك",
-  noPerks: "لسه مفيش مميزات للمستوى ده",
-  vipHow: "بتاخد مميزات مستواك لما تطلب وانت مسجّل دخول.",
-  vipOff: "المتجر مفيهوش مستويات VIP دلوقتي.",
+  noPerks: "لا توجد مزايا لهذا المستوى بعد",
+  vipHow: "تحصل على مزايا مستواك عند الطلب بعد تسجيل الدخول.",
+  vipOff: "لا توجد مستويات VIP في المتجر حاليًا.",
   vipLine: (n) => `خصم VIP ${AR.format(n)}٪`,
   vipLevel: (name) => `مستواك: ${name}`,
   vipShipping: "شحن مجاني لعملاء VIP",
-  shippingComesOff: "مصاريف الشحن اللي فوق هتتشال من طلبك.",
-  atOrder: "بيتخصم من سعر المنتجات لما تأكّد الطلب: الإجمالي النهائي هيظهرلك بعدها على طول.",
-  biggestWins: "لو المنتج عليه أكتر من خصم، المتجر بيحسب الأكبر.",
-  inviteApplied: (offer) => `الدعوة متطبّقة: ${offer}`,
+  shippingComesOff: "ستُزال تكلفة الشحن أعلاه من طلبك.",
+  atOrder: "يُخصم من سعر المنتجات عند تأكيد الطلب، ويظهر لك الإجمالي النهائي بعدها مباشرة.",
+  biggestWins: "إذا كان على المنتج أكثر من خصم، يحتسب المتجر الخصم الأكبر.",
+  inviteApplied: (offer) => `تم تطبيق الدعوة: ${offer}`,
   inviteOfferPercent: (n) => `خصم ${AR.format(n)}٪ على أول طلب`,
   inviteOfferShipping: "شحن مجاني على أول طلب",
   inviteOfferBoth: (n) => `خصم ${AR.format(n)}٪ وشحن مجاني على أول طلب`,
-  removeInvite: "شيل الدعوة",
-  refusedInvalid: "كود الدعوة مش صحيح",
-  refusedOwn: "مينفعش تستخدم دعوتك لنفسك",
-  refusedNotFirst: "الدعوة لأول طلب بس في المتجر",
-  refusedOff: "المتجر مفيهوش برنامج دعوات",
-  refusedHint: "تقدر تكمّل طلبك من غير الدعوة.",
-  placeWithout: "كمّل الطلب من غير الدعوة",
-  bannerPercent: (n) => `معاك دعوة! خصم ${AR.format(n)}٪ على أول طلب`,
-  bannerShipping: "معاك دعوة! شحن مجاني على أول طلب",
-  bannerBoth: (n) => `معاك دعوة! خصم ${AR.format(n)}٪ وشحن مجاني على أول طلب`,
+  removeInvite: "إزالة الدعوة",
+  refusedInvalid: "كود الدعوة غير صحيح",
+  refusedOwn: "لا يمكنك استخدام دعوتك لنفسك",
+  refusedNotFirst: "الدعوة لأول طلب فقط في المتجر",
+  refusedOff: "لا يوجد برنامج دعوات في المتجر",
+  refusedHint: "يمكنك إكمال طلبك دون الدعوة.",
+  placeWithout: "أكمل الطلب دون الدعوة",
+  bannerPercent: (n) => `لديك دعوة! خصم ${AR.format(n)}٪ على أول طلب`,
+  bannerShipping: "لديك دعوة! شحن مجاني على أول طلب",
+  bannerBoth: (n) => `لديك دعوة! خصم ${AR.format(n)}٪ وشحن مجاني على أول طلب`,
   bannerLabel: "دعوتك",
-  bannerClose: "اخفي ده",
-  inviteTab: "ادعي صحابك",
-  inviteTitle: "ادعي صحابك",
-  offerCredit: (friend, amount) => `صاحبك ياخد ${friend}، وانت تاخد ${amount} رصيد لما يوصله`,
-  offerPoints: (friend, points) => `صاحبك ياخد ${friend}، وانت تاخد ${points} لما يوصله`,
+  bannerClose: "إخفاء",
+  inviteTab: "دعوة الأصدقاء",
+  inviteTitle: "دعوة الأصدقاء",
+  offerCredit: (friend, amount) => `يحصل صديقك على ${friend}، وتحصل على رصيد ${amount} عند تسليم طلبه`,
+  offerPoints: (friend, points) => `يحصل صديقك على ${friend}، وتحصل على ${points} عند تسليم طلبه`,
   friendPercent: (n) => `خصم ${AR.format(n)}٪ على أول طلب`,
   friendShipping: "شحن مجاني على أول طلب",
   friendBoth: (n) => `خصم ${AR.format(n)}٪ وشحن مجاني على أول طلب`,
-  minOrder: (amount) => `المكافأة بتتحسب لما طلب صاحبك يبقى ${amount} أو أكتر.`,
-  yourLink: "لينك دعوتك",
-  yourCode: "كودك",
-  copyLink: "انسخ اللينك",
-  copied: "اتنسخ",
-  copyFailed: "معرفناش ننسخ. علّم على اللينك وانسخه.",
-  shareWhatsapp: "شارك على واتساب",
-  shareText: (offer, store, url) => `بدعيك تشتري من ${store}: ${offer}. ${url}`,
+  minOrder: (amount) => `تُحتسب المكافأة عندما يبلغ طلب صديقك ${amount} أو أكثر.`,
+  yourLink: "رابط دعوتك",
+  yourCode: "كود الدعوة",
+  copyLink: "نسخ الرابط",
+  copied: "تم النسخ",
+  copyFailed: "تعذّر النسخ. حدّد الرابط وانسخه.",
+  shareWhatsapp: "مشاركة على واتساب",
+  shareText: (offer, store, url) => `أدعوك إلى الشراء من ${store}: ${offer}. ${url}`,
   shareOfferPercent: (n) => `خصم ${AR.format(n)}٪ على أول طلب`,
   shareOfferShipping: "شحن مجاني على أول طلب",
   shareOfferBoth: (n) => `خصم ${AR.format(n)}٪ وشحن مجاني على أول طلب`,
-  statPending: "مستنيين التوصيل",
-  statRewarded: "اتكافئت عليهم",
+  statPending: "في انتظار التوصيل",
+  statRewarded: "حصلت على مكافأتها",
   invitesTitle: "دعواتك",
-  invitesEmpty: "لسه محدش طلب بدعوتك",
-  invitesEmptyHint: "شارك اللينك بتاعك. بتتكافئ أول ما أول طلب لصاحبك يتسلّم.",
-  statusPending: "مستني التوصيل",
-  statusRewarded: "اتكافئ",
-  statusVoid: "اتلغى",
-  friendOrder: "طلب صاحبك",
-  youGotCredit: (amount) => `أخدت ${amount} رصيد`,
-  youGotPoints: (points) => `أخدت ${points}`,
-  inviteOff: "المتجر مفيهوش برنامج دعوات دلوقتي.",
+  invitesEmpty: "لم يطلب أحد بدعوتك بعد",
+  invitesEmptyHint: "شارك رابطك. تحصل على المكافأة عند تسليم أول طلب لصديقك.",
+  statusPending: "في انتظار التوصيل",
+  statusRewarded: "تمت المكافأة",
+  statusVoid: "ملغى",
+  friendOrder: "طلب صديقك",
+  youGotCredit: (amount) => `حصلت على رصيد ${amount}`,
+  youGotPoints: (points) => `حصلت على ${points}`,
+  inviteOff: "لا يوجد برنامج دعوات في المتجر حاليًا.",
   orders: ordersAr,
   pieces: piecesAr,
 };
@@ -299,5 +289,6 @@ export function rewardsCopy(locale: Locale): RewardsCopy {
 
 /** The copy in the page's language. */
 export function useRewardsCopy(): RewardsCopy {
-  return rewardsCopy(useStore().locale);
+  const { locale, store } = useStore();
+  return withDigits(rewardsCopy(locale), store?.currencyFormat);
 }

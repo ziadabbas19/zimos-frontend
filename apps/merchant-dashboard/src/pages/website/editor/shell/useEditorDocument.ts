@@ -9,12 +9,15 @@ import type {
   WebsitePage,
   WebsiteRevision,
 } from "@store-builder/api-client";
+import { websiteLookDraftSave } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { STORE_COPIES_ENABLED } from "@/lib/features";
 import { useAsync } from "@/lib/useAsync";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { ApiError, getErrorMessage, getFieldErrors } from "@/lib/errors";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { createStarterSections, normalizeTree } from "../blocks";
+import { withOwnHtmlBlocks } from "../canvasTools";
 import { copyPath } from "../pageAddress";
 import { useEditHistory } from "../editHistory";
 import { editorUi, useEditorLocale } from "../editorLocale";
@@ -28,7 +31,9 @@ import {
   type StoreLook,
 } from "../storeLook";
 import { THEME_SETTINGS_MAX_CHARS } from "../storeShell";
-import { useAutosave } from "./useAutosave";
+import { isCodeClashed, isCodeWaiting, leaveWaitingCode, storeWaitingCode, useCodeClashed, useCodeWaiting } from "../waitingCode";
+import { lookDraftOf, ownLookPatch, wholeLookDraft, withLookDraft } from "./lookDraft";
+import { useAutosave, type SaveState } from "./useAutosave";
 
 /**
  * The editor's document: the website and its pages, the open page's tree with
@@ -41,9 +46,18 @@ import { useAutosave } from "./useAutosave";
  *    through the same PATCH the old Save button made — `draftData` and nothing
  *    else. The rest of the tree (`version`, `globalStyles`) is carried through
  *    verbatim: dropping keys this editor can't edit would destroy template data.
- *  - the LOOK (theme, colours, logo, header, footer, announcement bar) is not
- *    drafted: the workspace PATCH puts it live at once. So it never saves by
- *    itself — `saveLook` runs only when the merchant asks.
+ *  - the LOOK (theme, colours, logo, header, footer, announcement bar) is
+ *    live the moment the workspace PATCH takes it. So it waits as a draft of
+ *    its own on the website (lookDraft.ts), saved by itself like the page, and
+ *    `saveLook` puts it live with the publish. An API without that draft
+ *    (`draftsLook` false) keeps the old way: the merchant saves the look.
+ *
+ * Both drafts are saved whole, so one open in another tab, or changed by an
+ * assistant, could put its old copy back over the newer one. Each save names
+ * the version it was made over and the server refuses it when a newer one is
+ * there. Nothing more is sent then until the merchant chooses (`changed`):
+ * the newer one, with an undo back to theirs, or theirs over it. Coming back
+ * to the tab with nothing unsaved takes the newer one by itself (`catchUp`).
  *
  * Undo / redo steps through `{ sections, look }` exactly as before; named
  * styles and the page product stay outside it.
@@ -62,10 +76,26 @@ export type PublishResult =
   | { ok: true; revision: WebsiteRevision }
   /** The draft could not be stored first, so nothing was published. */
   | { ok: false; reason: "save" }
+  /** The draft was changed somewhere else and the merchant has not chosen yet: nothing was published. */
+  | { ok: false; reason: "changed" }
   /** The server refused: its list of problems (one per offending page), or one message. */
   | { ok: false; reason: "refused"; problems: PublishProblem[]; error: string | null };
 
 const NO_PAGES: WebsitePage[] = [];
+
+/** What has a newer version on the server than the one edited here. */
+interface ChangedElsewhere {
+  page: boolean;
+  look: boolean;
+}
+
+const isNewerThere = (err: unknown, code: string) => err instanceof ApiError && err.code === code;
+
+/** The page's draft and the look's, said as one: the worse of the two. */
+function bothStates(page: SaveState, look: SaveState): SaveState {
+  for (const state of ["failed", "saving", "saved"] as const) if (page === state || look === state) return state;
+  return "idle";
+}
 
 /**
  * The pre-publish check's 422 body. Its `details[]` is page-scoped
@@ -86,8 +116,9 @@ export function pickEditablePage(pages: WebsitePage[]): WebsitePage | null {
   return pages.find((p) => p.pageType === "home") ?? pages.find((p) => p.path === "/") ?? pages[0];
 }
 
-export function useEditorDocument(workspaceId: string, websiteId: string) {
-  const { currentWorkspace } = useWorkspace();
+/** `startPageId`: the page to open on, when the address names one; else the home page. */
+export function useEditorDocument(workspaceId: string, websiteId: string, startPageId: string | null = null) {
+  const { currentWorkspace, applySavedWorkspace } = useWorkspace();
   const saveThemeSettings = useSaveThemeSettings();
   const locale = useEditorLocale();
   const ui = editorUi(locale);
@@ -95,12 +126,16 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   const site = useAsync(() => apiClient.getWebsite(workspaceId, websiteId), [workspaceId, websiteId]);
   const pages = site.data?.pages ?? NO_PAGES;
   const website = site.data?.website ?? null;
+  const draftsLook = website !== null && website.lookDraft !== undefined;
+  // A site shoppers are not served keeps a look of its own (kept copies, gallery/StoreCopies.tsx).
+  const keepsWholeLook = STORE_COPIES_ENABLED && website !== null && website.status !== "published";
 
   // Which page is open. Adjusted during render (below) whenever it no longer
   // names a real page — on first load, and after the open page is deleted.
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   if (pages.length > 0 && !pages.some((p) => p.id === selectedPageId)) {
-    setSelectedPageId(pickEditablePage(pages)!.id);
+    const asked = selectedPageId === null ? pages.find((p) => p.id === startPageId) : undefined;
+    setSelectedPageId((asked ?? pickEditablePage(pages)!).id);
   }
   const page = pages.find((p) => p.id === selectedPageId) ?? null;
 
@@ -118,6 +153,12 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [lookError, setLookError] = useState<string | null>(null);
   const [savingLook, setSavingLook] = useState(false);
+  /** The look as its draft was last stored (or opened), as JSON. */
+  const [lookStored, setLookStored] = useState<string>("");
+  /** Which stored draft each of the two was made over; undefined: the next save goes in whatever is there. */
+  const [pageVersion, setPageVersion] = useState<string | undefined>(undefined);
+  const [lookVersion, setLookVersion] = useState<string | undefined>(undefined);
+  const [changed, setChanged] = useState<ChangedElsewhere>({ page: false, look: false });
   /** How many times the look was saved in this visit (the first-run steps tick "brand it" on the first). */
   const [lookSaves, setLookSaves] = useState(0);
 
@@ -131,15 +172,20 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   // current selection (and undo history) every time the draft saves.
   const [seededPageId, setSeededPageId] = useState<string | null>(null);
   const [seededLookFor, setSeededLookFor] = useState<string | null>(null);
-  const needLook = currentWorkspace !== null && currentWorkspace.id !== seededLookFor;
+  // Seeded again once the site arrives: its look draft goes over what is live.
+  const lookFor = currentWorkspace ? `${currentWorkspace.id}:${website?.id ?? ""}` : null;
+  const needLook = lookFor !== null && lookFor !== seededLookFor;
   const needPage = page !== null && page.id !== seededPageId;
   if (needLook || needPage) {
     let nextSections = sections;
     let nextLook = look;
     if (needLook) {
-      nextLook = readStoreLook(currentWorkspace);
-      setSeededLookFor(currentWorkspace.id);
-      setLookBaseline(nextLook);
+      nextLook = withLookDraft(currentWorkspace, website?.lookDraft);
+      setSeededLookFor(lookFor);
+      setLookBaseline(readStoreLook(currentWorkspace));
+      setLookStored(JSON.stringify(nextLook));
+      setLookVersion(website?.lookDraftVersion);
+      setChanged((now) => ({ ...now, look: false }));
     }
     if (needPage) {
       const { sections: loaded, ...meta } = normalizeTree(page.draftData);
@@ -148,6 +194,8 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
       setTreeMeta(meta);
       setMetaBaseline(JSON.stringify(meta));
       setBaseline(JSON.stringify(loaded));
+      setPageVersion(page.draftVersion);
+      setChanged((now) => ({ ...now, page: false }));
       setSaveError(null);
     }
     historyReset({ sections: nextSections, look: nextLook });
@@ -156,7 +204,10 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   const sectionsJson = useMemo(() => JSON.stringify(sections), [sections]);
   const metaJson = useMemo(() => JSON.stringify(treeMeta), [treeMeta]);
   const pageDirty = sectionsJson !== baseline || metaJson !== metaBaseline;
+  /** The look differs from the live one. */
   const lookDirty = !sameLook(look, lookBaseline);
+  const lookJson = useMemo(() => JSON.stringify(look), [look]);
+  const lookUnstored = draftsLook && lookJson !== lookStored;
   /** Only the Store look panel's own fields. */
   const appearanceDirty = !sameAppearance(look, lookBaseline);
   /** The announcement bar, header or footer have unsaved changes the preview should show. */
@@ -175,6 +226,9 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     sections,
     treeMeta,
     look,
+    lookJson,
+    lookBaseline,
+    draftsLook,
     sectionsJson,
     metaJson,
     detail: site.data,
@@ -186,12 +240,19 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
   // very next "is there anything left to save?" is right without waiting for a render.
   const baselineRef = useRef(baseline);
   const metaBaselineRef = useRef(metaBaseline);
+  const lookStoredRef = useRef(lookStored);
+  const pageVersionRef = useRef(pageVersion);
+  const lookVersionRef = useRef(lookVersion);
+  const changedRef = useRef(changed);
   useEffect(() => {
     live.current = {
       page,
       sections,
       treeMeta,
       look,
+      lookJson,
+      lookBaseline,
+      draftsLook,
       sectionsJson,
       metaJson,
       detail: site.data,
@@ -201,6 +262,10 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     };
     baselineRef.current = baseline;
     metaBaselineRef.current = metaBaseline;
+    lookStoredRef.current = lookStored;
+    pageVersionRef.current = pageVersion;
+    lookVersionRef.current = lookVersion;
+    changedRef.current = changed;
   });
 
   const setSiteData = site.setData;
@@ -218,32 +283,57 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     []
   );
 
+  /** The page's stored draft, as text and version: what is dirty and what the next save is made over. */
+  const rebasePage = useCallback((sectionsText: string, metaText: string, version: string | undefined) => {
+    baselineRef.current = sectionsText;
+    metaBaselineRef.current = metaText;
+    pageVersionRef.current = version;
+    setBaseline(sectionsText);
+    setMetaBaseline(metaText);
+    setPageVersion(version);
+  }, []);
+
+  const rebaseLook = useCallback((lookText: string, version: string | undefined) => {
+    lookStoredRef.current = lookText;
+    lookVersionRef.current = version;
+    setLookStored(lookText);
+    setLookVersion(version);
+  }, []);
+
+  const markChanged = useCallback((which: Partial<ChangedElsewhere>) => {
+    changedRef.current = { ...changedRef.current, ...which };
+    setChanged(changedRef.current);
+  }, []);
+
   /** The same PATCH the Save button made: `{ draftData }` for the open page. Resolves to whether it was stored. */
   const savePage = useCallback(async (): Promise<boolean> => {
     const now = live.current;
     const target = now.page;
     if (!target) return true;
+    if (changedRef.current.page) return false;
+    const over = pageVersionRef.current;
     const sentMeta = now.treeMeta;
     const tree: PageTree = { ...sentMeta, sections: now.sections };
     try {
-      const updated = await apiClient.updateWebsitePage(workspaceId, websiteId, target.id, { draftData: tree });
+      const updated = await apiClient.updateWebsitePage(workspaceId, websiteId, target.id, { draftData: tree, ...(over ? { draftVersion: over } : {}) });
       patchSite((detail) => ({ ...detail, pages: detail.pages.map((p) => (p.id === updated.id ? updated : p)) }));
       // Another page is open by now: its state is not this save's to touch.
       if (live.current.page?.id !== target.id) return true;
       // Re-baseline off what the server stored, not off what we sent.
       const { sections: saved, ...savedMeta } = normalizeTree(updated.draftData);
-      const savedJson = JSON.stringify(saved);
-      const savedMetaJson = JSON.stringify(savedMeta);
-      baselineRef.current = savedJson;
-      metaBaselineRef.current = savedMetaJson;
-      setBaseline(savedJson);
-      setMetaBaseline(savedMetaJson);
+      rebasePage(JSON.stringify(saved), JSON.stringify(savedMeta), updated.draftVersion);
       // Named styles or the page product changed while the save was away: keep the newer ones, they save next.
       if (live.current.treeMeta === sentMeta) setTreeMeta(savedMeta);
       setSaveError(null);
       return true;
     } catch (err) {
       if (live.current.page?.id !== target.id) return true;
+      if (isNewerThere(err, "PAGE_CHANGED")) {
+        // What is stored is not what was loaded here: undoing back to that is a change to save too.
+        rebasePage("", "", over);
+        markChanged({ page: true });
+        return false;
+      }
       // A malformed tree comes back as a 422 whose details name the node path
       // (e.g. "data.sections[1].rows"); surface that instead of a bare message.
       const fields = getFieldErrors(err);
@@ -253,7 +343,7 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
       setSaveError(detail ?? getErrorMessage(err));
       return false;
     }
-  }, [workspaceId, websiteId, patchSite]);
+  }, [workspaceId, websiteId, patchSite, rebasePage, markChanged]);
 
   const autosave = useAutosave({
     signature: `${sectionsJson}|${metaJson}`,
@@ -262,11 +352,140 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     save: savePage,
     scope: seededPageId,
   });
-  const flush = autosave.flush;
+
+  const isLookUnstored = useCallback(() => live.current.draftsLook && live.current.lookJson !== lookStoredRef.current, []);
+
+  /** Keeps the look as it is now with the site; back to the live look, the draft is emptied. */
+  const storeLookDraft = useCallback(async (): Promise<boolean> => {
+    if (changedRef.current.look) return false;
+    const { look: storing, lookJson: json, lookBaseline: base, detail: known } = live.current;
+    // A publish or a going back can empty the draft on the server: that one is known from the site, not from a save here.
+    const over = known?.website.lookDraft === null && lookVersionRef.current ? known.website.lookDraftVersion : lookVersionRef.current;
+    try {
+      const draft = keepsWholeLook ? wholeLookDraft(storing) : sameLook(storing, base) ? null : lookDraftOf(storing, base);
+      const saved = await websiteLookDraftSave(apiClient, workspaceId, websiteId, draft, over);
+      patchSite((detail) => ({ ...detail, website: { ...detail.website, lookDraft: saved.lookDraft ?? null, lookDraftVersion: saved.lookDraftVersion } }));
+      rebaseLook(json, saved.lookDraftVersion);
+      setLookError(null);
+      return true;
+    } catch (err) {
+      if (isNewerThere(err, "LOOK_DRAFT_CHANGED")) {
+        rebaseLook("", over);
+        markChanged({ look: true });
+        return false;
+      }
+      setLookError(getErrorMessage(err));
+      return false;
+    }
+  }, [workspaceId, websiteId, patchSite, keepsWholeLook, rebaseLook, markChanged]);
+
+  const lookAutosave = useAutosave({
+    signature: lookJson,
+    dirty: lookUnstored,
+    isDirty: isLookUnstored,
+    save: storeLookDraft,
+    scope: draftsLook ? websiteId : null,
+  });
+
+  const flushPage = autosave.flush;
+  const flushLook = lookAutosave.flush;
+  const codeWaiting = useCodeWaiting();
+  const codeClashed = useCodeClashed();
+  useEffect(() => leaveWaitingCode, []);
+  /**
+   * Stores everything: the code of the "HTML code" sections, the page, the look.
+   * Again while something was changed meanwhile, since what follows a flush
+   * (another page, a publish) takes the place of what is on the canvas.
+   */
+  const flush = useCallback(async (): Promise<boolean> => {
+    for (let turn = 0; turn < 5; turn++) {
+      if (!(await storeWaitingCode())) return false;
+      const [page, look] = await Promise.all([flushPage(), flushLook()]);
+      if (!page || !look) return false;
+      if (!isPageDirty() && !isLookUnstored() && !isCodeWaiting()) return true;
+    }
+    return true;
+  }, [flushPage, flushLook, isPageDirty, isLookUnstored]);
+
+  /** Puts a newer stored draft on the canvas, as one undo step: undoing it is the merchant's own way back. */
+  const takePage = useCallback(
+    (fresh: WebsitePage) => {
+      const { sections: loaded, ...meta } = normalizeTree(fresh.draftData);
+      const [text, metaText] = [JSON.stringify(loaded), JSON.stringify(meta)];
+      // At once, not with the next render: a save that starts in between must not send the old tree over this one.
+      live.current = { ...live.current, sections: loaded, treeMeta: meta, sectionsJson: text, metaJson: metaText };
+      rebasePage(text, metaText, fresh.draftVersion);
+      setTreeMeta(meta);
+      setSaveError(null);
+      markChanged({ page: false });
+      historySet((doc) => ({ ...doc, sections: loaded }));
+    },
+    [historySet, rebasePage, markChanged]
+  );
+
+  /** The same for the look, over the store's live look as it is by now. */
+  const takeLook = useCallback(
+    async (fresh: WebsiteDetail["website"]) => {
+      const store = (await apiClient.listWorkspaces()).find((w) => w.id === workspaceId) ?? null;
+      const next = withLookDraft(store, fresh.lookDraft);
+      const text = JSON.stringify(next);
+      live.current = { ...live.current, look: next, lookJson: text };
+      if (store) applySavedWorkspace(store);
+      setLookBaseline(readStoreLook(store));
+      rebaseLook(text, fresh.lookDraftVersion);
+      setLookError(null);
+      markChanged({ look: false });
+      historySet((doc) => (JSON.stringify(doc.look) === text ? doc : { ...doc, look: next }));
+    },
+    [workspaceId, applySavedWorkspace, historySet, rebaseLook, markChanged]
+  );
+
+  /** "Show the newer version" of what was changed somewhere else. Throws when it can't be read: nothing moves then. */
+  const takeNewer = useCallback(async () => {
+    const fresh = await apiClient.getWebsite(workspaceId, websiteId);
+    const { page: pageMoved, look: lookMoved } = changedRef.current;
+    if (lookMoved) await takeLook(fresh.website);
+    setSiteData(fresh);
+    const open = fresh.pages.find((p) => p.id === live.current.page?.id);
+    // Deleted there: the render-time check above opens the home page instead.
+    if (pageMoved && open) takePage(open);
+  }, [workspaceId, websiteId, setSiteData, takePage, takeLook]);
+
+  /** "Keep mine": what is on the canvas goes over the newer one. */
+  const keepMine = useCallback(async (): Promise<boolean> => {
+    const { page: pageMoved, look: lookMoved } = changedRef.current;
+    if (pageMoved) rebasePage("", "", undefined);
+    if (lookMoved) rebaseLook("", undefined);
+    markChanged({ page: false, look: false });
+    return flush();
+  }, [rebasePage, rebaseLook, markChanged, flush]);
+
+  // Back in this tab, from another one or from an assistant: with nothing unsaved here, what was changed there is
+  // taken by itself. Not when anything was saved or typed while it was being read: that is newer than the answer.
+  const catchUp = useCallback(async () => {
+    const before = live.current.detail;
+    const settled = () =>
+      live.current.detail === before && !isPageDirty() && !isLookUnstored() && !changedRef.current.page && !changedRef.current.look;
+    if (!before || !pageVersionRef.current || !settled()) return;
+    const fresh = await apiClient.getWebsite(workspaceId, websiteId).catch(() => null);
+    if (!fresh || !settled()) return;
+    setSiteData(fresh);
+    const open = fresh.pages.find((p) => p.id === live.current.page?.id);
+    if (open && open.draftVersion !== pageVersionRef.current) takePage(open);
+    if (live.current.draftsLook && fresh.website.lookDraftVersion !== lookVersionRef.current) await takeLook(fresh.website).catch(() => undefined);
+  }, [workspaceId, websiteId, setSiteData, isPageDirty, isLookUnstored, takePage, takeLook]);
+  useEffect(() => {
+    const onShow = () => {
+      if (document.visibilityState === "visible") void catchUp();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
+  }, [catchUp]);
 
   /**
    * Saves the look to the workspace. It goes LIVE with this call — which is
-   * why nothing calls it but the merchant's own "save the look".
+   * why nothing calls it but the publish and, on an API that keeps no look
+   * draft, the merchant's own "save the look".
    */
   const saveLook = useCallback(async (): Promise<boolean> => {
     const now = live.current;
@@ -280,9 +499,15 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     setSavingLook(true);
     setLookError(null);
     try {
-      await now.saveThemeSettings((current) => lookToWorkspacePatch(current, saving));
+      await now.saveThemeSettings((current) => (keepsWholeLook ? lookToWorkspacePatch(current, saving) : ownLookPatch(current, saving, now.lookBaseline)));
       setLookBaseline(saving);
       setLookSaves((n) => n + 1);
+      if (now.draftsLook) {
+        // Live now, so nothing waits. A draft left behind by a failure here says the same as the store.
+        const emptied = await websiteLookDraftSave(apiClient, workspaceId, websiteId, null).catch(() => null);
+        patchSite((detail) => ({ ...detail, website: { ...detail.website, lookDraft: null, ...(emptied ? { lookDraftVersion: emptied.lookDraftVersion } : {}) } }));
+        rebaseLook(now.lookJson, emptied ? emptied.lookDraftVersion : lookVersionRef.current);
+      }
       return true;
     } catch (err) {
       setLookError(getErrorMessage(err));
@@ -290,7 +515,7 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     } finally {
       setSavingLook(false);
     }
-  }, []);
+  }, [workspaceId, websiteId, patchSite, keepsWholeLook, rebaseLook]);
 
   /** One tree edit; pass a `key` to fold a burst (typing in one section) into one undo step. */
   const setSections = useCallback(
@@ -366,7 +591,7 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
         title: `${source.title} (${copyWord})`.slice(0, 200),
         path: copyPath(source.path, taken),
         pageType: source.pageType === "home" ? "custom" : source.pageType,
-        draftData: fresh.draftData ?? { version: 1, sections: [] },
+        draftData: fresh.draftData ? withOwnHtmlBlocks(fresh.draftData) : { version: 1, sections: [] },
         seo: source.seo,
       });
       patchSite((detail) => ({ ...detail, pages: [...detail.pages, created] }));
@@ -412,14 +637,15 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
    */
   const publish = useCallback(async (): Promise<PublishResult> => {
     const stored = await flush();
-    if (!stored) return { ok: false, reason: "save" };
+    if (!stored) return { ok: false, reason: changedRef.current.page || changedRef.current.look || isCodeClashed() ? "changed" : "save" };
     try {
       const { website: published, revision } = await apiClient.publishWebsite(workspaceId, websiteId);
       // The server copies every draft into its live mirror; do the same here so
       // "what changed since the last publish" is right without a reload.
       patchSite((detail) => ({
         ...detail,
-        website: published,
+        // Not every API sends the look's draft back with the publish: what is known of it stays.
+        website: { ...detail.website, ...published },
         publishedRevision: revision,
         pages: detail.pages.map((p) => ({ ...p, publishedData: p.draftData, isLive: true })),
       }));
@@ -449,6 +675,8 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
     sections,
     look,
     lookBaseline,
+    /** Another site is live: this one is a kept copy (gallery/StoreCopies.tsx). */
+    isCopy: keepsWholeLook,
     treeMeta,
     setTreeMeta,
     setSections,
@@ -461,12 +689,23 @@ export function useEditorDocument(workspaceId: string, websiteId: string) {
 
     pageDirty,
     lookDirty,
+    /** The look waits as a draft and goes live with the publish; false: the merchant saves it. */
+    draftsLook,
+    /** Something would be lost by leaving now. */
+    unsaved: pageDirty || codeWaiting || (draftsLook ? lookUnstored : lookDirty),
     appearanceDirty,
     shellDirty,
     settingsUsage,
 
-    saveState: autosave.state,
-    saveError,
+    saveState: draftsLook ? bothStates(autosave.state, lookAutosave.state) : autosave.state,
+    /** A newer version of the page or the look is stored: the merchant chooses (`takeNewer`, `keepMine`). */
+    changedPage: changed.page,
+    changedLook: changed.look,
+    /** The same for the code of an "HTML code" section, which is chosen in its own field. */
+    changedCode: codeClashed,
+    takeNewer,
+    keepMine,
+    saveError: saveError ?? (draftsLook ? lookError : null),
     flush,
     saveLook,
     savingLook,

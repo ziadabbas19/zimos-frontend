@@ -15,8 +15,10 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Field } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
+import { IconReturns } from "@/components/icons";
 
 const REASON_CODES: ReturnReasonCode[] = [
   "damaged",
@@ -45,7 +47,7 @@ const STRINGS = {
     openTitle: "Open a return",
     reason: "Reason",
     detail: "Detail",
-    detailPlaceholder: "Optional — box crushed in transit",
+    detailPlaceholder: "Optional, e.g. box crushed in transit",
     items: "Items",
     ordered: "ordered {qty}",
     qtyLabel: "Quantity to return for {name}",
@@ -69,7 +71,7 @@ const STRINGS = {
   ar: {
     title: "المرتجعات",
     loading: "جارٍ تحميل المرتجعات…",
-    empty: "لا توجد مرتجعات على هذا الأوردر.",
+    empty: "لا توجد مرتجعات على هذا الطلب.",
     restocked: "أُعيد إلى المخزون {date}",
     approve: "قبول",
     reject: "رفض",
@@ -78,11 +80,11 @@ const STRINGS = {
     rejectedToast: "تم رفض المرتجع.",
     restockedToast: "تمت إعادة القطع المرتجعة إلى المخزون.",
     openedToast: "تم فتح المرتجع.",
-    notDelivered: "لا يمكن فتح مرتجع إلا بعد تسليم الأوردر.",
+    notDelivered: "لا يمكن فتح مرتجع إلا بعد تسليم الطلب.",
     openTitle: "فتح مرتجع",
     reason: "السبب",
     detail: "التفاصيل",
-    detailPlaceholder: "اختياري — الكرتونة اتضربت في الشحن",
+    detailPlaceholder: "اختياري، مثل: تلفت العلبة أثناء الشحن",
     items: "العناصر",
     ordered: "المطلوب {qty}",
     qtyLabel: "الكمية المرتجعة من {name}",
@@ -181,7 +183,10 @@ export function ReturnsSection({ order, onOrderMaybeChanged }: Props) {
   return (
     <Card>
       <CardContent className="pt-6">
-        <h2 className="mb-3 font-display text-lg font-medium text-ink">{t.title}</h2>
+        <h2 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconReturns} tone="red" />
+          {t.title}
+        </h2>
 
         {returns.loading ? (
           <div className="flex min-h-11 items-center">

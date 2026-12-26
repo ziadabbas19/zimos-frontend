@@ -5,25 +5,26 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { DateFilterField, filterDays } from "@/components/date/DateFilterField";
+import { useWorkspace } from "@/context/WorkspaceContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { useOrderLabels } from "../orderLabels";
+import { formatNumber } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
     title: "Export accepted orders",
     description:
-      "Accepted orders: cash-on-delivery orders once confirmed, online orders once paid. Cancelled orders are left out. The columns are always the same, ready for your accountant or a sheet.",
+      "Accepted orders: cash-on-delivery orders once confirmed, online orders once paid. Cancelled orders are left out. The columns are always the same.",
     columns:
       "Order number, date, customer, phone, address, products with quantities, options and prices, delivery, discount, total, currency, payment method, payment state.",
-    from: "From",
-    to: "To",
+    dates: "Dates",
     stage: "Stage",
     allStages: "All stages",
     format: "File format",
     masked: "Phone numbers are partly hidden in the file unless your role may see customers' full numbers.",
     direct: "Up to {days} days and {orders} orders download now; anything larger is prepared in the background and the link reaches your notifications.",
-    datesNeeded: "Pick a start and an end date.",
     datesOrder: "The start date must come before the end date.",
     cancel: "Cancel",
     download: "Export",
@@ -35,17 +36,15 @@ const STRINGS = {
   ar: {
     title: "تصدير الطلبات المؤكدة",
     description:
-      "الطلبات المؤكدة: طلبات الدفع عند الاستلام بعد تأكيدها، والطلبات المدفوعة أونلاين بعد الدفع. الطلبات الملغاة لا تدخل. الأعمدة ثابتة دائمًا، جاهزة للمحاسب أو لجدول بيانات.",
+      "الطلبات المؤكدة: طلبات الدفع عند الاستلام بعد تأكيدها، والطلبات المدفوعة أونلاين بعد الدفع. الطلبات الملغاة لا تدخل. الأعمدة ثابتة دائمًا.",
     columns:
-      "رقم الطلب، التاريخ، العميل، الموبايل، العنوان، المنتجات بالكميات والإضافات والأسعار، الشحن، الخصم، الإجمالي، العملة، طريقة الدفع، حالة الدفع.",
-    from: "من",
-    to: "إلى",
+      "رقم الطلب، التاريخ، العميل، الهاتف، العنوان، المنتجات بالكميات والإضافات والأسعار، الشحن، الخصم، الإجمالي، العملة، طريقة الدفع، حالة الدفع.",
+    dates: "التاريخ",
     stage: "المرحلة",
     allStages: "كل المراحل",
     format: "صيغة الملف",
-    masked: "أرقام الموبايل تظهر مخفية جزئيًا في الملف إلا إذا كان دورك يسمح برؤية أرقام العملاء كاملة.",
+    masked: "أرقام الهاتف تظهر مخفية جزئيًا في الملف إلا إذا كان دورك يسمح برؤية أرقام العملاء كاملة.",
     direct: "حتى {days} يومًا و{orders} طلب يُنزَّل الملف فورًا، وما هو أكبر يُجهَّز في الخلفية ويصلك رابطه في الإشعارات.",
-    datesNeeded: "اختر تاريخ البداية والنهاية.",
     datesOrder: "تاريخ البداية يجب أن يسبق تاريخ النهاية.",
     cancel: "إلغاء",
     download: "تصدير",
@@ -94,9 +93,10 @@ export function ExportAcceptedOrdersDialog({
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const weekAgo = isoDay(new Date(Date.now() - 6 * 24 * 60 * 60 * 1000));
-  const [from, setFrom] = useState(initial?.from?.slice(0, 10) || weekAgo);
-  const [to, setTo] = useState(initial?.to?.slice(0, 10) || isoDay(new Date()));
+  // The export reads the days on the store's clock, as the list does.
+  const timeZone = useWorkspace().currentWorkspace?.timezone;
+  const week = filterDays("7d", timeZone);
+  const [{ from, to }, setDates] = useState({ from: initial?.from?.slice(0, 10) || week.from, to: initial?.to?.slice(0, 10) || week.to });
   const [stage, setStage] = useState<OrderStage | "">(initial?.stage && STAGES.includes(initial.stage) ? initial.stage : "");
   const [format, setFormat] = useState<"csv" | "xlsx">("csv");
   const [busy, setBusy] = useState(false);
@@ -126,7 +126,6 @@ export function ExportAcceptedOrdersDialog({
 
   async function submit() {
     if (!supported) return;
-    if (!from || !to) return setError(t.datesNeeded);
     if (from > to) return setError(t.datesOrder);
     setBusy(true);
     setError(null);
@@ -182,15 +181,9 @@ export function ExportAcceptedOrdersDialog({
       ) : (
         <div className="space-y-4">
           <p className="text-sm text-ink-soft">{t.columns}</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm text-ink">
-              <span className="mb-1 block font-medium">{t.from}</span>
-              <input type="date" dir="ltr" className={field} value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
-            </label>
-            <label className="block text-sm text-ink">
-              <span className="mb-1 block font-medium">{t.to}</span>
-              <input type="date" dir="ltr" className={field} value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
-            </label>
+          <div>
+            <p className="mb-1 text-sm font-medium text-ink">{t.dates}</p>
+            <DateFilterField timeZone={timeZone} label={t.dates} value={{ from, to }} onChange={setDates} />
           </div>
           <label className="block text-sm text-ink">
             <span className="mb-1 block font-medium">{t.stage}</span>
@@ -214,7 +207,7 @@ export function ExportAcceptedOrdersDialog({
               ))}
             </div>
           </fieldset>
-          {direct && <p className="text-xs text-ink-soft">{fmt(t.direct, { days: direct.maxDays, orders: direct.maxOrders.toLocaleString() })}</p>}
+          {direct && <p className="text-xs text-ink-soft">{fmt(t.direct, { days: direct.maxDays, orders: formatNumber(direct.maxOrders) })}</p>}
           <p className="text-xs text-ink-soft">{t.masked}</p>
           {error && <Alert variant="destructive">{error}</Alert>}
         </div>

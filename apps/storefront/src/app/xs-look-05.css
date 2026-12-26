@@ -16,7 +16,7 @@
   --xs-display: "Nunito Sans", "XS Ar Almarai", var(--font-sans), sans-serif;
   --xs-ink: #111;
   --xs-ink-soft: #3d3d3d;
-  --xs-muted: #b7b7b7;
+  --xs-muted: #757575;
   --xs-brand: #e53637;
   --xs-accent: #e53637;
   --xs-button: #111;
@@ -201,6 +201,8 @@
 }
 .xs-banners[data-xs-look="05"] .xs-banners__text,
 .xs-banners[data-xs-look="05"] .xs-banners__item:hover .xs-banners__text {
+  /* Under the picture, not over it: the words start on the side the language does. */
+  direction: inherit;
   position: static;
   gap: 10px;
   padding: 22px 0 0;
@@ -259,7 +261,7 @@
 }
 .xs-products[data-xs-look="05"] .xs-products__tab {
   border: 0;
-  color: #b7b7b7;
+  color: #757575;
   font-size: 24px;
   font-weight: 700;
 }
@@ -384,4 +386,17 @@
 }
 .xs-contact[data-xs-look="05"] .xs-contact__value[data-accent] {
   color: var(--xs-ink-soft);
+}
+@media (max-width: 640px) {
+  /* On a phone the words run over the picture: a veil of its own ground keeps them read. */
+  .xs-slider[data-xs-look="05"] .xs-slider__slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(243, 242, 238, 0.6);
+  }
+  .xs-slider[data-xs-look="05"] .xs-slider__inner {
+    position: relative;
+    z-index: 1;
+  }
 }

@@ -190,7 +190,7 @@
                           "slides": [
                             {
                               "image": "/xs/01/slide-05.jpg",
-                              "eyebrow": "Women Collection 2018",
+                              "eyebrow": "Women Collection",
                               "heading": "New arrivals",
                               "buttonLabel": "Shop Now",
                               "buttonHref": "/products"
@@ -204,7 +204,7 @@
                             },
                             {
                               "image": "/xs/01/slide-07.jpg",
-                              "eyebrow": "Men Collection 2018",
+                              "eyebrow": "Men Collection",
                               "heading": "NEW SEASON",
                               "buttonLabel": "Shop Now",
                               "buttonHref": "/products"
@@ -293,21 +293,21 @@
                             {
                               "image": "/xs/01/banner-07.jpg",
                               "title": "Watches",
-                              "text": "Spring 2018",
+                              "text": "Spring Collection",
                               "linkLabel": "Shop Now",
                               "href": "/products"
                             },
                             {
                               "image": "/xs/01/banner-08.jpg",
                               "title": "Bags",
-                              "text": "Spring 2018",
+                              "text": "Spring Collection",
                               "linkLabel": "Shop Now",
                               "href": "/products"
                             },
                             {
                               "image": "/xs/01/banner-09.jpg",
                               "title": "Accessories",
-                              "text": "Spring 2018",
+                              "text": "Spring Collection",
                               "linkLabel": "Shop Now",
                               "href": "/products"
                             }

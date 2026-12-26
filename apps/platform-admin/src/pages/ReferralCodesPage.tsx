@@ -6,6 +6,7 @@ import type { AdminReferralCodeRow, ReferralAudience, ReferralCodeApproval, Refe
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { FilterChips, SearchInput, SelectField } from "@/components/forms";
+import { useSettledText } from "@/lib/useSettledText";
 import { Mono, Panel, Td, Th } from "@/components/Panel";
 import { StatusBadge, type Tone } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
@@ -53,7 +54,9 @@ export function ReferralCodesPage() {
   const toast = useToast();
   const navigate = useNavigate();
   const { can, user } = useAuth();
-  const [q, setQ] = useState("");
+  const [typed, setTyped] = useState("");
+  // The list is asked for once the typing rests, not on every letter.
+  const q = useSettledText(typed);
   const [state, setState] = useState<StateFilter>("all");
   const [agentId, setAgentId] = useState("");
   const [audience, setAudience] = useState<"" | ReferralAudience>("");
@@ -63,7 +66,7 @@ export function ReferralCodesPage() {
   const list = useAsync(
     () =>
       adminApi.listReferralCodes({
-        q: q.trim() || undefined,
+        q: q || undefined,
         state: state === "all" ? undefined : state,
         agentId: agentId || undefined,
         audience: audience || undefined,
@@ -110,7 +113,7 @@ export function ReferralCodesPage() {
       )}
 
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <SearchInput value={q} onChange={setQ} placeholder={t.listSearch} />
+        <SearchInput value={typed} onChange={setTyped} placeholder={t.listSearch} />
         <SelectField label={t.agent} value={agentId} onChange={(e) => setAgentId(e.target.value)}>
           <option value="">{t.listAnyAgent}</option>
           <option value="none">{t.noAgent}</option>

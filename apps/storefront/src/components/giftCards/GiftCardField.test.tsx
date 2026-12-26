@@ -90,7 +90,7 @@ describe("a gift card at checkout", () => {
     const { client, request } = clientWith("20000");
     show(client, COD);
     await apply("ABCD");
-    expect(await screen.findByText("This gift card code is not valid.")).toBeTruthy();
+    expect(await screen.findByText("This gift card code isn't valid.")).toBeTruthy();
     expect(request).not.toHaveBeenCalled();
     expect(latest.payload).toEqual({});
   });

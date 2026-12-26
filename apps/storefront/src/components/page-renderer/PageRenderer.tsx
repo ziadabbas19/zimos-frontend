@@ -64,8 +64,9 @@ import { btnPrimary } from "@/components/ui";
 import { pageStyleSheet, styleKey } from "./elementStyle";
 import { applyBindings, loadBindingData, pageProductId, type BindingData } from "./bindings";
 import { RepeaterElement } from "./repeater";
+import { HtmlBlockElement } from "./HtmlBlock";
 import { MasonryGridElement, ProductActionElement, productAction } from "./builderMore";
-import { StoryGalleryElement } from "./StoryGallery";
+import { StoryGalleryElement } from "./lazy";
 import { StoreFontFaces } from "@/components/fonts/StoreFontFaces";
 import { fontStyle, xsFontRules } from "@/lib/storeFonts";
 import { pageFontPairs, ownFont, type FontLevels } from "./fonts";
@@ -220,6 +221,8 @@ function ElementNode({ element, ctx }: { element: PageElement; ctx: Ctx }) {
       return <VideoElement props={props} t={t} />;
     case "embed":
       return <EmbedElement props={props} t={t} />;
+    case "html_block":
+      return <HtmlBlockElement props={props} workspaceId={ctx.workspaceId} t={t} dir={dirFor(ctx.locale)} editable={ctx.editable === true} />;
     case "spacer":
       return <SpacerElement props={props} />;
     case "divider":
@@ -388,6 +391,31 @@ function editableHiddenOn(element: PageElement): string | undefined {
   return on || undefined;
 }
 
+/**
+ * The sections a shopper is sent: an element hidden on every screen is left
+ * out of the page altogether, its pictures and videos with it, and so is a
+ * section with nothing else in it. One hidden on some screens only stays (the
+ * stylesheet hides it there: the server doesn't know the screen).
+ */
+export function shownSections(sections: PageSection[]): PageSection[] {
+  const gone = (element: PageElement) => editableHiddenOn(element) === "desktop tablet mobile";
+  const holds = (section: PageSection, test: (element: PageElement) => boolean) =>
+    (section?.rows ?? []).some((row) => (row?.columns ?? []).some((column) => (column?.elements ?? []).some(test)));
+  return sections.flatMap((section) => {
+    if (!holds(section, gone)) return [section];
+    if (!holds(section, (element) => !gone(element))) return [];
+    return [
+      {
+        ...section,
+        rows: section.rows.map((row) => ({
+          ...row,
+          columns: (row.columns ?? []).map((column) => ({ ...column, elements: (column.elements ?? []).filter((element) => !gone(element)) })),
+        })),
+      },
+    ];
+  });
+}
+
 function ColumnNode({ column, ctx }: { column: PageColumn; ctx: Ctx }) {
   const span = Number.isInteger(column.span) ? Math.min(12, Math.max(1, column.span!)) : 12;
   const elements = Array.isArray(column.elements) ? column.elements : [];
@@ -527,7 +555,7 @@ function EditableSectionNode({
 }
 
 export async function PageRenderer({
-  tree,
+  tree: stored,
   workspaceId,
   currency,
   locale,
@@ -550,7 +578,9 @@ export async function PageRenderer({
   /** The website's global styles: its named styles apply on every page (elementStyle.ts). */
   siteStyles?: unknown;
 }) {
-  const sections = Array.isArray(tree?.sections) ? tree.sections : [];
+  const all = Array.isArray(stored?.sections) ? stored.sections : [];
+  const sections = editable ? all : shownSections(all);
+  const tree: PageTree | null = stored && sections !== all ? { ...stored, sections } : stored;
   if (sections.length === 0) return null;
   const storeMeta = await getStoreMeta(workspaceId).catch(() => null);
   // The store's currency format, for the prices the elements below write on the server (lib/moneyFormat).

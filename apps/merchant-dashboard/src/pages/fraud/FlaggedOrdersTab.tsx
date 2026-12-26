@@ -109,7 +109,7 @@ export function FlaggedOrdersTab() {
     else await protectionBlockAndCancel(apiClient, workspaceId, order.id);
     toast.success(fmt(t.blocked, { order: order.orderNumber }));
     // A cancelled order leaves the calls that are due.
-    refreshWorkCounts();
+    refreshWorkCounts("orders");
     leave(order.id);
   }
 

@@ -103,7 +103,7 @@ export function Dock({
     <nav
       aria-label={t.quickNav}
       data-slot="dock"
-      className="zimos-dock fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto h-16 max-w-md rounded-[1.75rem] border border-transparent bg-paper-raised shadow-[var(--shadow-raised)] ring-1 ring-line md:hidden"
+      className="zimos-dock fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[35] mx-auto h-16 max-w-md rounded-[1.75rem] border border-transparent bg-paper-raised shadow-[var(--shadow-raised)] ring-1 ring-line md:hidden"
     >
       <DockLens />
       {/* Equal columns for however many slots the account has; a long label is cut short, never pushed into its neighbour. */}

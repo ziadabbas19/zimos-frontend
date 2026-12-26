@@ -12,7 +12,8 @@ import {
   type ProtectionRuleKey,
 } from "@store-builder/api-client";
 import { AccordionGroup, AccordionSection } from "@/components/Accordion";
-import { IconContacts, IconGlobe, IconKey, IconOrders, IconRobot, IconShield, type IconComponent } from "@/components/icons";
+import { IconContacts, IconGlobe, IconOrders, IconPhoneDevice, IconRobot, IconShield, type IconComponent } from "@/components/icons";
+import type { TileTone } from "@/components/IconTile";
 import { SaveBar } from "@/components/SaveBar";
 import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { Select } from "@/components/Select";
@@ -40,10 +41,10 @@ import {
 } from "./rules/rulesModel";
 import { RULES_STRINGS } from "./rules/rulesText";
 
-const GROUP_ICON: Record<RuleGroupKey, IconComponent> = {
-  orderRules: IconOrders,
-  visitorRules: IconGlobe,
-  customerRules: IconContacts,
+const GROUP_FACE: Record<RuleGroupKey, { icon: IconComponent; tone: TileTone }> = {
+  orderRules: { icon: IconOrders, tone: "orange" },
+  visitorRules: { icon: IconGlobe, tone: "blue" },
+  customerRules: { icon: IconContacts, tone: "cyan" },
 };
 
 /**
@@ -167,7 +168,7 @@ export function ProtectionRulesTab() {
   // ---- What has no effect on this platform right now. ----
 
   const botOn = effectiveBotProtection(draft, capabilities);
-  const botHint = draft.botProtection === null ? `${t.botProtectionHint} ${botOn ? t.botDefaultOn : t.botDefaultOff}` : t.botProtectionHint;
+  const botDefault = draft.botProtection === null ? (botOn ? t.botDefaultOn : t.botDefaultOff) : undefined;
   const captchaNote = capabilities && !capabilities.captcha.provider ? t.deadCaptcha : undefined;
   const blockedCountriesNote = !capabilities
     ? undefined
@@ -215,7 +216,8 @@ export function ProtectionRulesTab() {
             <AccordionSection
               key={group.title}
               title={t[group.title]}
-              icon={GROUP_ICON[group.title]}
+              icon={GROUP_FACE[group.title].icon}
+              tone={GROUP_FACE[group.title].tone}
               summary={on > 0 ? pluralOf(t, "rulesOn", on) : t.rulesOff}
               badge={chip(groupProblem(group), on > 0, fmt(t.chipCount, { on, total: group.rules.length }))}
               persistKey={`fraud:rules:${group.title}`}
@@ -259,7 +261,8 @@ export function ProtectionRulesTab() {
 
         <AccordionSection
           title={t.otpHeading}
-          icon={IconKey}
+          icon={IconPhoneDevice}
+          tone="green"
           summary={otpSummary}
           badge={chip(false, draft.otp.enabled, draft.otp.enabled ? t.chipOn : t.chipOff)}
           persistKey="fraud:rules:otp"
@@ -324,6 +327,7 @@ export function ProtectionRulesTab() {
         <AccordionSection
           title={t.visitorsHeading}
           icon={IconRobot}
+          tone="violet"
           summary={visitorsSummary}
           badge={chip(blockedCountriesProblem, botOn, botOn ? t.chipOn : t.chipOff)}
           persistKey="fraud:rules:visitors"
@@ -335,7 +339,8 @@ export function ProtectionRulesTab() {
               disabled={disabled}
               onChange={(botProtection) => patch({ botProtection })}
               label={t.botProtection}
-              hint={botHint}
+              hint={t.botProtectionHint}
+              state={botDefault}
             />
             {botOn && (
               <SwitchRow
@@ -362,6 +367,7 @@ export function ProtectionRulesTab() {
         <AccordionSection
           title={t.alwaysHeading}
           icon={IconShield}
+          tone="teal"
           summary={alwaysSummary}
           badge={chip(false, alwaysOn > 0, fmt(t.chipCount, { on: alwaysOn, total: 2 }))}
           persistKey="fraud:rules:always"

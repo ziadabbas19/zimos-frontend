@@ -15,7 +15,7 @@ type FraudTab = (typeof TABS)[number];
 
 const STRINGS = {
   en: {
-    title: "Protection",
+    title: "Fraud protection",
     description: "Decide which store orders get held for review or refused, and manage who is blocked.",
     tabsLabel: "Protection sections",
     rules: "Rules",

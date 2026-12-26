@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { IconClose, IconDelete, IconDraft, IconExternal, IconFileUnknown, IconPlus, IconSliders } from "@/components/icons";
+import { IconBlog, IconClose, IconDelete, IconDraft, IconExternal, IconFileUnknown, IconPlus, IconSliders, IconText } from "@/components/icons";
 import { Button, Input } from "@store-builder/ui";
 import {
   ApiError,
@@ -84,7 +84,7 @@ const STRINGS = {
     seoHidden: "Hidden from search engines",
     titleEdit: "Edit post",
     notFound: "This post isn't here anymore",
-    notFoundHint: "It may have been deleted. Your other posts are in the blog.",
+    notFoundHint: "It may have been deleted.",
     backToBlog: "Back to the blog",
     post: "The post",
     postTitle: "Title",
@@ -110,7 +110,7 @@ const STRINGS = {
     unpublishConfirm: "Back to draft",
     viewInStore: "View in store",
     cover: "Cover image",
-    coverHint: "Shown on the post's card and at the top of the post. A wide picture works best.",
+    coverHint: "Shown on the post's card and at its top. A wide picture works best.",
     organise: "Category and tags",
     category: "Category",
     noCategory: "No category",
@@ -143,8 +143,8 @@ const STRINGS = {
     unpublishedToast: "The post is a draft again",
     deletedToast: "Post deleted",
     fixTitle: "Write a title for the post.",
-    fixFields: "Some fields need fixing — they're marked.",
-    fixBlocks: "Some blocks need filling in — they're marked.",
+    fixFields: "Some fields need fixing. They're marked.",
+    fixBlocks: "Some blocks need filling in. They're marked.",
     dateRequired: "Pick a date and time.",
     dateFuture: "Pick a time that hasn't passed yet, or publish now.",
     slugTaken: "Another post already uses this link. Change it or leave it empty.",
@@ -171,13 +171,13 @@ const STRINGS = {
     seoHidden: "مخفي من محركات البحث",
     titleEdit: "تعديل المقال",
     notFound: "هذا المقال لم يعد موجودًا",
-    notFoundHint: "ربما حُذف. بقية مقالاتك في المدونة.",
+    notFoundHint: "ربما حُذف.",
     backToBlog: "العودة إلى المدونة",
     post: "المقال",
     postTitle: "العنوان",
-    titlePlaceholder: "مثلًا: ٥ نصائح للعناية ببشرتك في الشتاء",
+    titlePlaceholder: "مثلًا: 5 نصائح للعناية ببشرتك في الشتاء",
     excerpt: "ملخص قصير",
-    excerptHint: "يظهر تحت العنوان في صفحة المدونة وفي جوجل. حتى ٥٠٠ حرف.",
+    excerptHint: "يظهر تحت العنوان في صفحة المدونة وفي جوجل. حتى 500 حرف.",
     content: "المحتوى",
     contentHint: "ابنِ المقال من عناصر: عناوين وفقرات وصور وقوائم واقتباسات ومنتجات وأزرار.",
     publishing: "النشر",
@@ -230,8 +230,8 @@ const STRINGS = {
     unpublishedToast: "عاد المقال مسودة",
     deletedToast: "تم حذف المقال",
     fixTitle: "اكتب عنوانًا للمقال.",
-    fixFields: "توجد حقول تحتاج إلى تصحيح — مميّزة.",
-    fixBlocks: "توجد عناصر تحتاج إلى استكمال — مميّزة.",
+    fixFields: "توجد حقول مميّزة تحتاج إلى تصحيح.",
+    fixBlocks: "توجد عناصر مميّزة تحتاج إلى استكمال.",
     dateRequired: "اختر اليوم والساعة.",
     dateFuture: "اختر موعدًا لم يحن بعد، أو انشر الآن.",
     slugTaken: "يستخدم مقال آخر هذا الرابط. غيّره أو اتركه فارغًا.",
@@ -759,7 +759,7 @@ function PostForm({ t, initial }: { t: T; initial: Loaded }) {
 
       <div className={compact ? "space-y-4" : "grid grid-cols-[minmax(0,1fr)_21rem] items-start gap-4"}>
         <div className="min-w-0 space-y-4">
-          <Section title={t.post}>
+          <Section title={t.post} icon={IconBlog} tone="blue">
             <div className="space-y-4">
               <Field label={t.postTitle} required error={shownField("title")}>
                 {({ id, ...aria }) => (
@@ -783,7 +783,7 @@ function PostForm({ t, initial }: { t: T; initial: Loaded }) {
             </div>
           </Section>
 
-          <Section title={t.content} description={phone ? undefined : t.contentHint}>
+          <Section title={t.content} icon={IconText} tone="violet" description={phone ? undefined : t.contentHint}>
             <BlogBlockEditor
               blocks={draft.blocks}
               onChange={(blocks) => {

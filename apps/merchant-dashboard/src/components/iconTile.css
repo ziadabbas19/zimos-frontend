@@ -1,0 +1,18 @@
+/* The square an icon sits in beside a figure, and an icon on its own. Quiet on
+   every screen: a colour on this dashboard says that something needs a look
+   (StatusBadge.tsx, NavBadge.tsx), and an icon only says what a thing is. */
+.icon-tile,
+.icon-tone {
+  color: var(--color-ink-soft);
+}
+.icon-tile {
+  background-color: color-mix(in srgb, var(--wash) 5%, var(--color-paper-raised));
+}
+.dark .icon-tile {
+  background-color: color-mix(in srgb, var(--wash) 9%, var(--color-paper-raised));
+}
+/* The one that has something to say. */
+.icon-tile[data-alert] {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-dark);
+}

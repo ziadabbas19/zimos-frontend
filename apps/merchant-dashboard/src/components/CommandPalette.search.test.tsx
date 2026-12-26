@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { Workspace } from "@store-builder/api-client";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -22,7 +22,11 @@ function server({ plan, records }: { plan?: { features: string[]; enforced: bool
 
 function renderPalette(locale: "en" | "ar" = "en", route = "/") {
   const view = renderWithProviders(<CommandPalette />, { route, locale });
-  const open = async () => view.user.click(screen.getByRole("button", { name: locale === "ar" ? "بحث" : "Search" }));
+  const open = async () => {
+    await view.user.click(screen.getByRole("button", { name: locale === "ar" ? "بحث" : "Search" }));
+    // The window is in a file of its own: the first opening waits for it.
+    await screen.findByRole("combobox");
+  };
   const type = async (text: string) => {
     await view.user.clear(screen.getByRole("combobox"));
     await view.user.type(screen.getByRole("combobox"), text);
@@ -30,6 +34,9 @@ function renderPalette(locale: "en" | "ar" = "en", route = "/") {
   };
   return { ...view, open, type };
 }
+
+// The window is fetched by its first opening: read here once, so no test waits for the file itself.
+beforeAll(() => import("@/components/CommandPaletteWindow").then(() => undefined));
 
 describe("Spotlight finds every place in the dashboard", () => {
   it("opens the section of a single setting", async () => {
@@ -39,7 +46,7 @@ describe("Spotlight finds every place in the dashboard", () => {
     const list = await type("favicon");
     const option = within(list).getByRole("option", { name: /Tab icon \(favicon\)/ });
     // Where it is, under its name.
-    expect(option).toHaveTextContent("Store settings › General");
+    expect(option).toHaveTextContent("Site settings › General");
     await user.click(option);
     expect(currentPath()).toBe("/store-settings/general");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -61,7 +68,7 @@ describe("Spotlight finds every place in the dashboard", () => {
     await open();
     const list = await type("whatsapp");
     const headings = Array.from(list.querySelectorAll("p")).map((heading) => heading.textContent);
-    expect(headings).toEqual(expect.arrayContaining(["Customers", "Settings", "Online store"]));
+    expect(headings).toEqual(expect.arrayContaining(["Sales", "Settings"]));
     // Each heading once: a group is together.
     expect(new Set(headings).size).toBe(headings.length);
   });
@@ -71,11 +78,12 @@ describe("Spotlight finds every place in the dashboard", () => {
     const { open, type } = renderPalette("ar");
     await open();
     let list = await type("اعدادات المتجر");
-    expect(within(list).getAllByRole("option")[0]).toHaveAccessibleName(/إعدادات المتجر/);
+    // The tab's old name still finds it, under its new one.
+    expect(within(list).getAllByRole("option")[0]).toHaveAccessibleName(/إعدادات الموقع/);
     list = await type("الإِعْدَادَات");
     expect(within(list).getByRole("option", { name: /^الإعدادات/ })).toBeInTheDocument();
     list = await type("favicon");
-    expect(within(list).getByRole("option", { name: /أيقونة التبويب \(favicon\)/ })).toHaveTextContent("إعدادات المتجر › عام");
+    expect(within(list).getByRole("option", { name: /أيقونة التبويب \(favicon\)/ })).toHaveTextContent("إعدادات الموقع › عام");
   });
 
   it("forgives a slip of the finger", async () => {
@@ -86,11 +94,11 @@ describe("Spotlight finds every place in the dashboard", () => {
     expect(within(list).getByRole("option", { name: /^Password/ })).toBeInTheDocument();
   });
 
-  it("opens with Ctrl+K on an Arabic keyboard layout too", () => {
+  it("opens with Ctrl+K on an Arabic keyboard layout too", async () => {
     store();
     renderPalette("ar");
     fireEvent.keyDown(window, { key: "ن", code: "KeyK", ctrlKey: true });
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 
   it("walks the results with the arrows and closes with Escape", async () => {

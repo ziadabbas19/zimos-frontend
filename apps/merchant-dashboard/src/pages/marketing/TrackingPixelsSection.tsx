@@ -1,7 +1,6 @@
 import {
   PINTEREST_AD_ACCOUNT_ID,
   X_CAPI_TOKEN,
-  isAdPlatformPixel,
   pinterestAdAccountIdOf,
   pinterestPixelConfig,
   xEventIdProblems,
@@ -9,17 +8,22 @@ import {
   xPixelConfig,
   type XPixelEvent,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
+import { BrandMark } from "@/components/BrandMark";
 import { AD_PIXELS_ENABLED } from "@/lib/features";
-import { AdPlatformCapiFields, BrowserOnlyPixelNote, XEventIdsField, isServerAdPlatform, useAdPlatformIdField } from "./AdPlatformPixelFields";
+import { AdPlatformCapiFields, BrowserOnlyPixelNote, XEventIdsField, isServerAdPlatform } from "./AdPlatformPixelFields";
 import { PinterestCapiFields } from "./PinterestCapiFields";
 import { PlatformIcon } from "./PlatformIcon";
-import { PLATFORM_META, platformName } from "./pixelPlatforms";
-import { useMemo, useState, type FormEvent } from "react";
-import { Pencil, Plus, Radio, Send, Trash2 } from "lucide-react";
+import { isExtraPlatform, platformName } from "./pixelPlatforms";
+import { PixelRowsField } from "./PixelRowsField";
+import { MAX_ROWS, isAdsId, newRow, rowProblem, takesServerEvents, type PixelRow } from "./pixelRows";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { IconDelete, IconEdit, IconPlus, IconSend, IconTarget } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   funnelsList,
   trackingPixelsCreate,
+  trackingPixelsCreateMany,
   trackingPixelsDelete,
   trackingPixelsList,
   trackingPixelsSendTest,
@@ -39,31 +43,30 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { ListSkeleton } from "@/components/list";
 import { DataTable, type Column } from "@/components/DataTable";
-import { EmptyState } from "@/components/EmptyState";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field, TextField } from "@/components/Field";
+import { FilterTabs } from "@/components/FilterTabs";
 import { IconSelect } from "@/components/IconSelect";
 import { Select } from "@/components/Select";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 
-/** The platforms behind the API's extra_pixels: offered here only while their switch is on (lib/features). */
-const isExtraPlatform = (platform: TrackingPixelPlatform) => platform === "pinterest" || isAdPlatformPixel(platform);
-
 const STRINGS = {
   en: {
     title: "Pixels and tags",
     description:
-      "Add as many pixels as you need per platform. Each one can cover the whole store, or only some funnels or products.",
+      "Any number of pixels per platform, each on the whole store or only some funnels or products. The store sends page view, product view, add to cart, checkout started and purchase (with the real order total) by itself.",
     add: "Add pixel",
-    emptyTitle: "No pixels yet",
-    emptyBody: "Add your first pixel so your ad platforms can see visits and orders from this store.",
+    pickTitle: "Where do you advertise?",
+    pickBody: "Pick the platform and paste its pixel ID. The store sends it every visit, add to cart and order by itself.",
+    connect: "Connect",
+    more: "More platforms",
     capiWarning:
-      "If you are not sure what the Conversions API is, leave it off. Turning it on while the same pixel is also connected somewhere else can count every order twice.",
-    eventsNote:
-      "Your store sends the standard events on its own: page view, product view, add to cart, checkout started, and purchase with the real order total.",
-    colPlatform: "Platform",
+      "Not sure what the Conversions API is? Leave it off. If the same pixel is also connected somewhere else, turning it on can count every order twice.",
+    colPlatform: "Pixel",
+    filter: "Filter pixels by platform",
+    all: "All",
     colId: "ID",
     colCapi: "Server events",
     colScope: "Applies to",
@@ -83,12 +86,10 @@ const STRINGS = {
     pause: "Pause",
     resume: "Resume",
     addTitle: "Add a pixel",
-    editTitle: "Edit pixel",
+    connectTitle: "Connect {name}",
+    editTitle: "Edit {name}",
     platform: "Platform",
-    pixelId: "Pixel / tag ID",
-    invalid: "That doesn't look like a valid ID for this platform.",
-    label: "Note",
-    labelHint: "Only you see this — e.g. the ad account it belongs to.",
+    setEach: "Save the pixels, then press Edit on each one to set its server events.",
     capiEnabled: "Also send orders from the server (Conversions API)",
     capiToken: "Access token",
     capiTokenKeep: "A token is saved ({mask}). Leave empty to keep it.",
@@ -96,8 +97,6 @@ const STRINGS = {
     capiTokenRequired: "Paste the token to turn server events on.",
     testCode: "Test event code",
     testCodeHint: "Optional. While set, server events show up under Test events instead of counting as real ones.",
-    adsLabel: "Ads conversion label",
-    adsLabelHint: "For a Google Ads ID (AW-…): the label of the purchase conversion.",
     scope: "Applies to",
     chooseFunnels: "Choose funnels",
     chooseProducts: "Choose products",
@@ -107,6 +106,7 @@ const STRINGS = {
     saving: "Saving…",
     cancel: "Cancel",
     created: "Pixel added. It is live on your store now.",
+    createdMany: "Pixels added: {n}. They are live on your store now.",
     updated: "Pixel saved.",
     deleted: "Pixel removed.",
     deleteTitle: "Remove this pixel?",
@@ -114,20 +114,23 @@ const STRINGS = {
     deleting: "Removing…",
     test: "Send test event",
     testOk: "Test event accepted by {name}.",
-    testOkCode: "Test event accepted — look under Test events in {name}.",
+    testOkCode: "Test event accepted. Look under Test events in {name}.",
     testFailed: "{name} refused the test event: {error}",
   },
   ar: {
     title: "البيكسلات والأكواد",
-    description: "أضف أي عدد من البيكسلات لكل منصة. كل بيكسل يمكن أن يعمل على المتجر كله أو على قموع أو منتجات محددة فقط.",
+    description:
+      "أي عدد من البيكسلات لكل منصة، كل واحد على المتجر كله أو على قموع أو منتجات محددة فقط. يرسل المتجر وحده: فتح صفحة، مشاهدة منتج، إضافة للسلة، بدء الطلب، والشراء بقيمة الطلب الحقيقية.",
     add: "إضافة بيكسل",
-    emptyTitle: "لا توجد بيكسلات بعد",
-    emptyBody: "أضف أول بيكسل لتتمكن منصات الإعلانات من رؤية زيارات وطلبات متجرك.",
+    pickTitle: "أين تعلن؟",
+    pickBody: "اختر المنصة والصق رقم البيكسل الخاص بها. يرسل إليها المتجر تلقائيًا كل زيارة وإضافة إلى السلة وطلب.",
+    connect: "ربط",
+    more: "منصات أخرى",
     capiWarning:
-      "إذا لم تكن تعرف ما هو الـ Conversions API فاتركه مغلقًا. تشغيله والبيكسل نفسه مربوط في مكان آخر قد يحسب كل طلب مرتين.",
-    eventsNote:
-      "متجرك يرسل الأحداث المعروفة تلقائيًا: فتح صفحة، مشاهدة منتج، إضافة للسلة، بدء الطلب، والشراء بقيمة الطلب الحقيقية.",
-    colPlatform: "المنصة",
+      "لا تعرف ما هو الـ Conversions API؟ اتركه مغلقًا. إذا كان البيكسل نفسه مربوطًا في مكان آخر، فقد يحسب تشغيله كل طلب مرتين.",
+    colPlatform: "البيكسل",
+    filter: "تصفية البيكسلات حسب المنصة",
+    all: "الكل",
     colId: "المعرّف",
     colCapi: "أحداث السيرفر",
     colScope: "يعمل على",
@@ -147,21 +150,17 @@ const STRINGS = {
     pause: "إيقاف",
     resume: "تشغيل",
     addTitle: "إضافة بيكسل",
-    editTitle: "تعديل البيكسل",
+    connectTitle: "ربط {name}",
+    editTitle: "تعديل {name}",
     platform: "المنصة",
-    pixelId: "معرّف البيكسل / الكود",
-    invalid: "هذا المعرّف لا يبدو صحيحًا لهذه المنصة.",
-    label: "ملاحظة",
-    labelHint: "تظهر لك فقط — مثل الحساب الإعلاني التابع له.",
+    setEach: "احفظ البيكسلات، ثم اضغط «تعديل» على كل واحد لضبط أحداث السيرفر الخاصة به.",
     capiEnabled: "إرسال الطلبات من السيرفر أيضًا (Conversions API)",
     capiToken: "رمز الوصول (Access token)",
     capiTokenKeep: "يوجد رمز محفوظ ({mask}). اتركه فارغًا للإبقاء عليه.",
-    capiTokenGa4: "في GA4 هذا هو الـ API secret الخاص بـ Measurement Protocol.",
+    capiTokenGa4: "في GA4 هذا هو المفتاح السري (API secret) الخاص بـ Measurement Protocol.",
     capiTokenRequired: "الصق الرمز لتفعيل أحداث السيرفر.",
     testCode: "كود الأحداث التجريبية",
     testCodeHint: "اختياري. طالما هو موجود تظهر أحداث السيرفر في Test events ولا تُحسب كأحداث حقيقية.",
-    adsLabel: "Conversion label للإعلانات",
-    adsLabelHint: "لمعرّف Google Ads (AW-…): الـ label الخاص بتحويل الشراء.",
     scope: "يعمل على",
     chooseFunnels: "اختر القموع",
     chooseProducts: "اختر المنتجات",
@@ -171,6 +170,7 @@ const STRINGS = {
     saving: "جارٍ الحفظ…",
     cancel: "إلغاء",
     created: "تمت إضافة البيكسل وهو يعمل على متجرك الآن.",
+    createdMany: "عدد البيكسلات المضافة: {n}، وهي تعمل على متجرك الآن.",
     updated: "تم حفظ البيكسل.",
     deleted: "تم حذف البيكسل.",
     deleteTitle: "حذف هذا البيكسل؟",
@@ -178,7 +178,7 @@ const STRINGS = {
     deleting: "جارٍ الحذف…",
     test: "إرسال حدث تجريبي",
     testOk: "{name} قبل الحدث التجريبي.",
-    testOkCode: "تم قبول الحدث التجريبي — ستجده في Test events داخل {name}.",
+    testOkCode: "تم قبول الحدث التجريبي. ستجده في Test events داخل {name}.",
     testFailed: "{name} رفض الحدث التجريبي: {error}",
   },
 } satisfies Messages;
@@ -187,12 +187,11 @@ type T = Record<keyof (typeof STRINGS)["en"], string>;
 
 interface FormState {
   platform: TrackingPixelPlatform;
-  pixelId: string;
-  label: string;
+  /** The pixels being added, each with its name and ID; one when a saved pixel is edited. */
+  rows: PixelRow[];
   capiEnabled: boolean;
   capiToken: string;
   testEventCode: string;
-  adsConversionLabel: string;
   /** Pinterest's Conversions API needs the ad account (config.adAccountId). */
   adAccountId: string;
   /** X's event ID per standard event (config.eventIds). */
@@ -203,12 +202,10 @@ interface FormState {
 
 const emptyForm = (): FormState => ({
   platform: "meta",
-  pixelId: "",
-  label: "",
+  rows: [newRow()],
   capiEnabled: false,
   capiToken: "",
   testEventCode: "",
-  adsConversionLabel: "",
   adAccountId: "",
   xEventIds: xEventIdsOf(null),
   scopeType: "all",
@@ -217,31 +214,65 @@ const emptyForm = (): FormState => ({
 
 const formOf = (p: TrackingPixelDto): FormState => ({
   platform: p.platform,
-  pixelId: p.pixelId,
-  label: p.label ?? "",
+  rows: [newRow({ pixelId: p.pixelId, label: p.label ?? "", adsConversionLabel: p.config.adsConversionLabel ?? "" })],
   capiEnabled: p.capiEnabled,
   capiToken: "",
   testEventCode: p.testEventCode ?? "",
-  adsConversionLabel: p.config.adsConversionLabel ?? "",
   adAccountId: pinterestAdAccountIdOf(p),
   xEventIds: xEventIdsOf(p),
   scopeType: p.scope.type,
   scopeIds: p.scope.ids,
 });
 
+/** From this many pixels the table has a filter by platform. */
+const FILTER_FROM = 6;
+
 /** Marketing → Tracking tools: the store's pixels and tags. */
-export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: () => void } = {}) {
+export function TrackingPixelsSection({
+  onEventsChanged,
+  onCount,
+  onChanged,
+  platform,
+}: {
+  /** Only this platform's pixels, and a new one goes on it: its page in the app library (pages/apps). */
+  platform?: TrackingPixelPlatform;
+  onEventsChanged?: () => void;
+  /**
+   * How many pixels the store has, and how many send server events, once
+   * known: the page shows the rest of its tools only where they say something.
+   */
+  onCount?: (count: number, serverCount: number) => void;
+  /** A pixel was saved, switched on or off, or deleted. */
+  onChanged?: () => void;
+} = {}) {
   const t = useT(STRINGS);
   const toast = useToast();
   const workspaceId = useWorkspaceId();
   const errorMessage = useErrorMessage();
   const { data, error, loading, refresh } = useAsync(() => trackingPixelsList(apiClient, workspaceId), [workspaceId]);
-  const [editing, setEditing] = useState<TrackingPixelDto | "new" | null>(null);
+  // A pixel to edit, or a new one: "picked" when its platform was pressed on the page, so the form doesn't ask again.
+  const [editing, setEditing] = useState<TrackingPixelDto | { platform: TrackingPixelPlatform; picked: boolean } | null>(null);
+  const pixels = (data?.pixels ?? []).filter((p) => !platform || p.platform === platform);
+  const count = data ? pixels.length : undefined;
+  const serverCount = pixels.filter((p) => p.capiEnabled && p.capiSupported).length;
+  useEffect(() => {
+    if (count !== undefined) onCount?.(count, serverCount);
+  }, [count, serverCount, onCount]);
   const [deleting, setDeleting] = useState<TrackingPixelDto | null>(null);
+
+  // One platform's pixels stand together, in the order the platforms are offered.
+  const order = (data?.platforms ?? []).map((item) => item.name);
+  const used = order.filter((name) => pixels.some((p) => p.platform === name));
+  const [chosen, setChosen] = useState<TrackingPixelPlatform | "all">("all");
+  const filtered = used.length > 1 && pixels.length >= FILTER_FROM;
+  // A filter whose last pixel was deleted shows them all again.
+  const shown = filtered && chosen !== "all" && used.includes(chosen) ? chosen : null;
+  const rows = pixels.filter((p) => !shown || p.platform === shown).sort((a, b) => order.indexOf(a.platform) - order.indexOf(b.platform));
 
   async function toggleActive(pixel: TrackingPixelDto) {
     try {
       await trackingPixelsUpdate(apiClient, workspaceId, pixel.id, { isActive: !pixel.isActive });
+      onChanged?.();
       await refresh({ silent: true });
     } catch (err) {
       toast.error(errorMessage(err));
@@ -271,11 +302,19 @@ export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: (
       key: "platform",
       header: t.colPlatform,
       cell: (p) => (
-        <div className="flex items-start gap-2.5">
-          <PlatformIcon platform={p.platform} className="mt-px text-ink" />
+        <div className="flex items-center gap-2.5">
+          <BrandMark
+            code={p.platform}
+            label={platformName(p.platform)}
+            fallback={
+              <>
+                <PlatformIcon platform={p.platform} className="mt-px text-ink" />
+                <span className="font-medium text-ink">{platformName(p.platform)}</span>
+              </>
+            }
+          />
           <div className="min-w-0">
-            <div className="font-medium text-ink">{platformName(p.platform)}</div>
-            {p.label && <div className="text-xs text-ink-soft">{p.label}</div>}
+            {p.label && <div className="text-sm font-medium break-words text-ink">{p.label}</div>}
           </div>
         </div>
       ),
@@ -328,17 +367,17 @@ export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: (
         <div className="flex items-center justify-end gap-1">
           {p.capiEnabled && p.capiSupported && (
             <Button size="sm" variant="ghost" aria-label={t.test} title={t.test} disabled={testing === p.id} onClick={() => void sendTest(p)}>
-              <Send className="size-4" aria-hidden />
+              <IconSend className="size-4" aria-hidden />
             </Button>
           )}
           <Button size="sm" variant="ghost" onClick={() => void toggleActive(p)}>
             {p.isActive ? t.pause : t.resume}
           </Button>
           <Button size="sm" variant="ghost" aria-label={t.edit} onClick={() => setEditing(p)}>
-            <Pencil className="size-4" aria-hidden />
+            <IconEdit className="size-4" aria-hidden />
           </Button>
           <Button size="sm" variant="ghost" aria-label={t.delete} onClick={() => setDeleting(p)}>
-            <Trash2 className="size-4 text-danger" aria-hidden />
+            <IconDelete className="size-4 text-danger" aria-hidden />
           </Button>
         </div>
       ),
@@ -347,50 +386,100 @@ export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: (
 
   const atLimit = Boolean(data && data.pixels.length >= data.limit);
 
+  // The platforms a new pixel can go on: the extra ones only while their switch is on (lib/features).
+  const offered = (data?.platforms ?? []).filter((item) => AD_PIXELS_ENABLED || !isExtraPlatform(item.name));
+  const empty = Boolean(data && pixels.length === 0);
+
+  // On the platform's own page its name and what a pixel does are said above: the way in is one button.
+  const alone = empty && platform !== undefined;
+
   return (
-    <Card className="mb-6 gap-0 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-            <Radio className="size-4 text-primary" aria-hidden />
-            {t.title}
-          </h2>
-          <p className="mt-0.5 text-xs text-ink-soft">{t.description}</p>
+    <Card className="gap-0 p-4 sm:p-5">
+      {!alone && (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+                <IconTarget className="size-4 text-primary" aria-hidden />
+                {empty ? t.pickTitle : t.title}
+              </h2>
+              <HelpMark>{t.description}</HelpMark>
+            </div>
+            {empty && <p className="mt-1 text-sm text-ink-soft">{t.pickBody}</p>}
+          </div>
+          {!empty && (
+            <Button size="sm" onClick={() => setEditing({ platform: platform ?? "meta", picked: platform !== undefined })} disabled={!data || atLimit}>
+              <IconPlus className="size-4" aria-hidden />
+              {t.add}
+            </Button>
+          )}
         </div>
-        <Button size="sm" onClick={() => setEditing("new")} disabled={!data || atLimit}>
-          <Plus className="size-4" aria-hidden />
-          {t.add}
-        </Button>
-      </div>
+      )}
 
-      <Alert className="mt-3">{t.capiWarning}</Alert>
-
-      <div className="mt-3">
+      <div className={alone ? undefined : "mt-4"}>
         <DataState skeleton={<ListSkeleton rows={3} />} loading={loading} error={error} onRetry={() => void refresh()}>
-          {data && data.pixels.length === 0 ? (
-            <EmptyState
-              icon={<Radio className="size-6" aria-hidden />}
-              title={t.emptyTitle}
-              description={t.emptyBody}
-              action={<Button onClick={() => setEditing("new")}>{t.add}</Button>}
-            />
+          {alone ? (
+            <>
+              <p className="max-w-prose text-sm leading-6 text-ink">{t.description}</p>
+              <Button className="mt-4" onClick={() => setEditing({ platform, picked: true })}>
+                {fmt(t.connectTitle, { name: platformName(platform) })}
+              </Button>
+            </>
+          ) : empty ? (
+            // No pixel yet: the platforms themselves are the way in — one press opens the form on that platform.
+            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {offered.map((item) => (
+                <li key={item.name}>
+                  <button
+                    type="button"
+                    onClick={() => setEditing({ platform: item.name, picked: true })}
+                    aria-label={`${t.connect} ${platformName(item.name)}`}
+                    className="group flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-paper-raised px-3.5 py-2 text-start transition-[border-color,background-color,scale] duration-150 hover:border-primary/40 hover:bg-primary-soft/40 focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+                  >
+                    <PlatformIcon platform={item.name} className="size-4.5" />
+                    <span className="min-w-0 flex-1 text-sm leading-5 font-medium text-ink">
+                      <bdi>{platformName(item.name)}</bdi>
+                    </span>
+                    <span className="shrink-0 text-[13px] font-semibold text-primary">{t.connect}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           ) : (
-            <DataTable columns={columns} rows={data?.pixels ?? []} rowKey={(p) => p.id} minWidth="44rem" />
+            <>
+              {filtered && (
+                <FilterTabs
+                  className="mb-3"
+                  label={t.filter}
+                  value={shown ?? "all"}
+                  onChange={setChosen}
+                  tabs={[
+                    { value: "all", label: `${t.all} (${pixels.length})` },
+                    ...used.map((name) => ({ value: name, label: `${platformName(name)} (${pixels.filter((p) => p.platform === name).length})` })),
+                  ]}
+                />
+              )}
+              <DataTable columns={columns} rows={rows} rowKey={(p) => p.id} minWidth="44rem" />
+            </>
           )}
         </DataState>
       </div>
-      <p className="mt-3 text-xs text-ink-soft">{t.eventsNote}</p>
 
       {editing && data && (
         <PixelDialog
-          key={editing === "new" ? "new" : editing.id}
+          key={"id" in editing ? editing.id : `new-${editing.platform}`}
           t={t}
-          pixel={editing === "new" ? null : editing}
+          pixel={"id" in editing ? editing : null}
+          startPlatform={"id" in editing ? undefined : editing.platform}
+          platformPicked={"id" in editing || editing.picked}
           platforms={data.platforms}
+          existing={data.pixels}
+          room={data.limit - data.pixels.length}
           onClose={() => setEditing(null)}
           onSaved={async (created) => {
             setEditing(null);
-            toast.success(created ? t.created : t.updated);
+            toast.success(created > 1 ? fmt(t.createdMany, { n: created }) : created ? t.created : t.updated);
+            onChanged?.();
             await refresh({ silent: true });
           }}
         />
@@ -410,6 +499,7 @@ export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: (
           await trackingPixelsDelete(apiClient, workspaceId, deleting.id);
           setDeleting(null);
           toast.success(t.deleted);
+          onChanged?.();
           await refresh({ silent: true });
         }}
       />
@@ -420,42 +510,65 @@ export function TrackingPixelsSection({ onEventsChanged }: { onEventsChanged?: (
 function PixelDialog({
   t,
   pixel,
+  startPlatform,
+  platformPicked,
   platforms,
+  existing,
+  room,
   onClose,
   onSaved,
 }: {
   t: T;
   pixel: TrackingPixelDto | null;
+  /** The platform a new pixel's form opens on. */
+  startPlatform?: TrackingPixelPlatform;
+  /** The platform is settled (pressed on the page, or the pixel is saved): the title names it and the form doesn't ask. */
+  platformPicked: boolean;
   platforms: TrackingPixelPlatformInfo[];
+  /** The store's pixels: an ID already on one is not added again. */
+  existing: TrackingPixelDto[];
+  /** How many more the store may have. */
+  room: number;
   onClose: () => void;
-  onSaved: (created: boolean) => Promise<void>;
+  /** created: how many pixels were added, 0 for a change to a saved one. */
+  onSaved: (created: number) => Promise<void>;
 }) {
   const workspaceId = useWorkspaceId();
   const errorMessage = useErrorMessage();
-  const [form, setForm] = useState<FormState>(() => (pixel ? formOf(pixel) : emptyForm()));
+  const [form, setForm] = useState<FormState>(() => (pixel ? formOf(pixel) : { ...emptyForm(), platform: startPlatform ?? "meta" }));
   const [saving, setSaving] = useState(false);
+  // An empty ID is said only once Save is pressed: the greyed example in the box looks like a typed ID,
+  // so a Save that just stayed disabled left the merchant with nothing to go on.
+  const [tried, setTried] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((prev) => ({ ...prev, [key]: value }));
 
-  const meta = PLATFORM_META[form.platform];
   const info = platforms.find((p) => p.name === form.platform);
-  const id = form.pixelId.trim();
-  const idBad = id !== "" && !meta.pattern.test(id);
-  // GA4's server API only takes a G- id; an Ads id has a conversion label instead.
-  const isAdsId = form.platform === "google" && /^AW-/i.test(id);
-  const capiPossible = Boolean(info?.capi) && !(form.platform === "google" && id !== "" && !/^G-/i.test(id));
+  const id = form.rows[0].pixelId.trim();
+  const several = form.rows.length > 1;
+  // Clarity is one project per page: a second pixel of it would not be loaded.
+  const max = pixel || form.platform === "clarity" ? 1 : Math.min(MAX_ROWS, Math.max(room, 1));
+  const taken = useMemo(
+    () => new Set(existing.filter((p) => p.platform === form.platform && p.id !== pixel?.id).map((p) => p.pixelId)),
+    [existing, form.platform, pixel?.id]
+  );
+  const idMissing = form.rows.some((row) => row.pixelId.trim() === "");
+  const idBad = form.rows.some((_, index) => rowProblem(form.platform, form.rows, index, taken));
+  // The extra platforms' server events need more than a token (an ad account, event IDs): with several pixels they are set on each after.
+  const setEach = several && isExtraPlatform(form.platform);
+  const capiPossible = Boolean(info?.capi) && !setEach && form.rows.some((row) => takesServerEvents(form.platform, row.pixelId));
+  const tokenOf = (row: PixelRow) => row.capiToken.trim() || form.capiToken.trim();
   const tokenSaved = Boolean(pixel?.capiTokenSet);
-  const tokenMissing = form.capiEnabled && capiPossible && !tokenSaved && form.capiToken.trim() === "";
+  const tokenMissing = form.capiEnabled && capiPossible && !tokenSaved && form.rows.some((row) => takesServerEvents(form.platform, row.pixelId) && tokenOf(row) === "");
   const scopeMissing = form.scopeType !== "all" && form.scopeIds.length === 0;
   // X, Reddit and Microsoft Ads: X's token is four keys joined, and its event IDs have one shape.
-  const idField = useAdPlatformIdField(form.platform);
   const xTokenBad = form.platform === "x" && form.capiEnabled && capiPossible && form.capiToken !== "" && !X_CAPI_TOKEN.test(form.capiToken);
-  const adPlatformBad = xTokenBad || (form.platform === "x" && xEventIdProblems(form.xEventIds).length > 0);
+  const adPlatformBad = xTokenBad || (form.platform === "x" && !several && xEventIdProblems(form.xEventIds).length > 0);
   const pinterest = form.platform === "pinterest";
   const adAccount = form.adAccountId.trim();
   // Checked here before saving; the server's own refusal (config.adAccountId) shows the same words.
-  const adAccountBad: "missing" | "invalid" | null = !pinterest
+  const adAccountBad: "missing" | "invalid" | null = !pinterest || several
     ? null
     : adAccount !== "" && !PINTEREST_AD_ACCOUNT_ID.test(adAccount)
       ? "invalid"
@@ -484,34 +597,42 @@ function PixelDialog({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (id === "" || idBad || tokenMissing || scopeMissing || adAccountBad || adPlatformBad) return;
+    setTried(true);
+    if (idMissing || idBad || tokenMissing || scopeMissing || adAccountBad || adPlatformBad) return;
     setSaving(true);
     setFormError(null);
     setFieldErrors({});
-    // X's four keys are only sent whole: a half-typed set left behind a switched-off section is dropped.
-    const token = form.platform === "x" && !X_CAPI_TOKEN.test(form.capiToken) ? "" : form.capiToken.trim();
-    const shared = {
-      pixelId: id,
-      label: form.label.trim() || null,
-      capiEnabled: form.capiEnabled && capiPossible,
-      testEventCode: info?.testEventCode ? form.testEventCode.trim() || null : undefined,
-      scope: { type: form.scopeType, ids: form.scopeType === "all" ? [] : form.scopeIds },
-      config:
-        form.platform === "google"
-          ? { adsConversionLabel: isAdsId ? form.adsConversionLabel.trim() || null : null }
-          : pinterest
-            ? pinterestPixelConfig(form.adAccountId)
-            : form.platform === "x"
-              ? xPixelConfig(form.xEventIds)
-              : undefined,
-      ...(token ? { capiToken: token } : {}),
-    };
+    const payloads = form.rows.map((row) => {
+      const server = capiPossible && takesServerEvents(form.platform, row.pixelId);
+      // X's four keys are only sent whole: a half-typed set left behind a switched-off section is dropped.
+      const token = setEach || (form.platform === "x" && !X_CAPI_TOKEN.test(form.capiToken)) ? "" : tokenOf(row);
+      return {
+        pixelId: row.pixelId.trim(),
+        label: row.label.trim() || null,
+        capiEnabled: form.capiEnabled && server,
+        // A test code is one pixel's own.
+        testEventCode: info?.testEventCode ? (several ? null : form.testEventCode.trim() || null) : undefined,
+        scope: { type: form.scopeType, ids: form.scopeType === "all" ? [] : form.scopeIds },
+        config:
+          form.platform === "google"
+            ? { adsConversionLabel: isAdsId(form.platform, row.pixelId) ? row.adsConversionLabel.trim() || null : null }
+            : pinterest && !several
+              ? pinterestPixelConfig(form.adAccountId)
+              : form.platform === "x" && !several
+                ? xPixelConfig(form.xEventIds)
+                : undefined,
+        ...(token ? { capiToken: token } : {}),
+      };
+    });
     try {
-      if (pixel) await trackingPixelsUpdate(apiClient, workspaceId, pixel.id, shared);
-      else await trackingPixelsCreate(apiClient, workspaceId, { platform: form.platform, ...shared });
-      await onSaved(!pixel);
+      if (pixel) await trackingPixelsUpdate(apiClient, workspaceId, pixel.id, payloads[0]);
+      else if (several) await trackingPixelsCreateMany(apiClient, workspaceId, payloads.map((payload) => ({ platform: form.platform, ...payload })));
+      else await trackingPixelsCreate(apiClient, workspaceId, { platform: form.platform, ...payloads[0] });
+      await onSaved(pixel ? 0 : payloads.length);
     } catch (err) {
       const fields = getFieldErrors(err);
+      // The first pixel's fields are the form's own: "pixels.0.capiToken" is said under its token.
+      for (const [field, message] of Object.entries(fields)) if (field.startsWith("pixels.0.")) fields[field.slice("pixels.0.".length)] = message;
       setFieldErrors(fields);
       setFormError(Object.keys(fields).length ? null : errorMessage(err));
       setSaving(false);
@@ -522,7 +643,7 @@ function PixelDialog({
     <Modal
       open
       onClose={onClose}
-      title={pixel ? t.editTitle : t.addTitle}
+      title={platformPicked ? fmt(pixel ? t.editTitle : t.connectTitle, { name: platformName(form.platform) }) : t.addTitle}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={saving}>
@@ -531,7 +652,7 @@ function PixelDialog({
           <Button
             type="submit"
             form="tracking-pixel-form"
-            disabled={saving || id === "" || idBad || tokenMissing || scopeMissing || Boolean(adAccountBad) || adPlatformBad}
+            disabled={saving || idBad || tokenMissing || scopeMissing || Boolean(adAccountBad) || adPlatformBad}
           >
             {saving ? t.saving : t.save}
           </Button>
@@ -541,51 +662,42 @@ function PixelDialog({
       <form id="tracking-pixel-form" onSubmit={submit} noValidate className="space-y-4">
         {formError && <Alert variant="danger">{formError}</Alert>}
 
-        <Field label={t.platform}>
-          {({ id: fieldId }) => (
-            <IconSelect
-              id={fieldId}
-              label={t.platform}
-              value={form.platform}
-              disabled={Boolean(pixel)}
-              options={offered.map((p) => ({
-                value: p.name,
-                label: platformName(p.name),
-                icon: <PlatformIcon platform={p.name} />,
-              }))}
-              onChange={(platform) => setForm((prev) => ({ ...prev, platform, capiEnabled: false }))}
-            />
-          )}
-        </Field>
-
-        <TextField
-          label={t.pixelId}
-          dir="ltr"
-          required
-          autoComplete="off"
-          value={form.pixelId}
-          placeholder={meta.example}
-          hint={idField?.hint}
-          onChange={(e) => set("pixelId", e.target.value)}
-          error={idBad ? t.invalid : fieldErrors.pixelId}
-        />
-
-        <TextField label={t.label} value={form.label} maxLength={120} hint={t.labelHint} onChange={(e) => set("label", e.target.value)} />
-
-        {form.platform === "x" && (
-          <XEventIdsField pixelId={id} value={form.xEventIds} onChange={(next) => set("xEventIds", next)} serverErrors={fieldErrors} />
+        {!platformPicked && (
+          <Field label={t.platform}>
+            {({ id: fieldId }) => (
+              <IconSelect
+                id={fieldId}
+                label={t.platform}
+                value={form.platform}
+                options={offered.map((p) => ({
+                  value: p.name,
+                  label: platformName(p.name),
+                  icon: <PlatformIcon platform={p.name} />,
+                }))}
+                onChange={(platform) => setForm((prev) => ({ ...prev, platform, capiEnabled: false, rows: platform === "clarity" ? prev.rows.slice(0, 1) : prev.rows }))}
+              />
+            )}
+          </Field>
         )}
 
-        {isAdsId && (
-          <TextField
-            label={t.adsLabel}
-            dir="ltr"
-            autoComplete="off"
-            value={form.adsConversionLabel}
-            hint={t.adsLabelHint}
-            onChange={(e) => set("adsConversionLabel", e.target.value)}
-            error={fieldErrors.adsConversionLabel}
-          />
+        <PixelRowsField
+          platform={form.platform}
+          rows={form.rows}
+          onChange={(rows) => {
+            set("rows", rows);
+            // A refusal is said by the row's place: once the rows change it may be another's.
+            setFieldErrors({});
+          }}
+          max={max}
+          taken={taken}
+          tried={tried}
+          tokens={form.capiEnabled && capiPossible}
+          errors={fieldErrors}
+        />
+        {setEach && info?.capi && <p className="text-sm text-ink-soft">{t.setEach}</p>}
+
+        {form.platform === "x" && !several && (
+          <XEventIdsField pixelId={id} value={form.xEventIds} onChange={(next) => set("xEventIds", next)} serverErrors={fieldErrors} />
         )}
 
         {capiPossible && pinterest && (
@@ -659,7 +771,7 @@ function PixelDialog({
                         : undefined
                   }
                 />
-                {info?.testEventCode && (
+                {info?.testEventCode && !several && (
                   <TextField
                     label={t.testCode}
                     dir="ltr"

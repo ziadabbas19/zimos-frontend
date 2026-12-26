@@ -32,6 +32,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { countOf } from "@/lib/plural";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { APPS_ENABLED } from "@/lib/features";
 import { BulkShipDialog } from "../components/BulkShipDialog";
 import { ExportOrdersDialog } from "../components/ExportOrders";
 import { useOrderErrorMessage } from "../orderErrors";
@@ -47,7 +48,7 @@ const STRINGS = {
     invoicesSkipped: "Left out, no invoice yet: {orders}",
     resend: "Resend to webhook",
     resent: "Sent {orders} again ({deliveries} deliveries).",
-    noEndpoint: "No webhook listens to new orders. Add one under Settings → Webhooks.",
+    noEndpoint: APPS_ENABLED ? "No webhook listens to new orders. Add one in Apps, under “Any other app”." : "No webhook listens to new orders. Add one under Settings → Webhooks.",
     resendTooMany: "Pick at most {max} orders to resend.",
     export: "Export",
     exportTooMany: "Export takes up to {max} ticked orders. For more, filter the list and export it from Tools.",
@@ -63,7 +64,7 @@ const STRINGS = {
     invoicesSkipped: "لم تُطبع لعدم وجود فاتورة بعد: {orders}",
     resend: "إعادة الإرسال للويب هوك",
     resent: "أُعيد إرسال {orders} ({deliveries} عملية إرسال).",
-    noEndpoint: "لا يوجد ويب هوك يستقبل الطلبات الجديدة. أضفه من الإعدادات ← الويب هوك.",
+    noEndpoint: APPS_ENABLED ? "لا يوجد ويب هوك يستقبل الطلبات الجديدة. أضفه من التطبيقات، في «أي تطبيق آخر»." : "لا يوجد ويب هوك يستقبل الطلبات الجديدة. أضفه من الإعدادات ← الويب هوك.",
     resendTooMany: "اختر {max} طلبًا كحد أقصى لإعادة الإرسال.",
     export: "تصدير",
     exportTooMany: "يأخذ التصدير حتى {max} طلبًا محددًا. لأكثر من ذلك، صفِّ القائمة وصدّرها من «أدوات».",

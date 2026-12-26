@@ -18,9 +18,10 @@ import { useCachedAsync } from "@/lib/useCachedAsync";
 import { formatMoney } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
 import { CopyButton } from "@/components/CopyButton";
+import { HelpMark } from "@/components/HelpMark";
 import { OfferPicker } from "@/components/OfferPicker";
 import { Select } from "@/components/Select";
-import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn } from "@/i18n/LocaleContext";
 import { tempId, type UiEdge, type UiEdgeCondition, type UiFunnel, type UiStep, type UiStepType } from "../funnelAdapter";
 import { STEP_TYPE_LABELS } from "../FunnelEditorPage.strings";
 import { nextCondition } from "../funnelFlow";
@@ -80,14 +81,16 @@ export function StepInspector({ step, ...rest }: StepInspectorProps) {
   return <StepInspectorBody step={step} {...rest} />;
 }
 
-/** Nothing selected: what this pane is for, in two lines. */
+/** Nothing selected: pick a step, and what this pane is for behind the question mark. */
 export function StepInspectorEmpty({ className }: { className?: string }) {
   const t = useT(PANE_STRINGS);
   return (
     <div data-slot="funnel-inspector-empty" className={cn("flex flex-col items-center gap-2 px-6 py-10 text-center", className)}>
       <IconFlow className="size-10 text-ink-soft rtl:-scale-x-100" aria-hidden />
-      <p className="text-sm font-semibold text-ink">{t.emptyTitle}</p>
-      <p className="max-w-64 text-sm leading-6 text-ink-soft">{t.emptyBody}</p>
+      <div className="flex items-center gap-1">
+        <p className="text-sm font-semibold text-ink">{t.emptyTitle}</p>
+        <HelpMark>{t.emptyBody}</HelpMark>
+      </div>
     </div>
   );
 }
@@ -97,9 +100,9 @@ function Group({ title, hint, action, children }: { title: string; hint?: string
   return (
     <section className="zimos-funnel-group space-y-2.5">
       <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <h3 className="text-sm font-semibold text-ink">{title}</h3>
-          {hint && <p className="text-xs leading-5 text-ink-soft">{hint}</p>}
+          {hint && <HelpMark>{hint}</HelpMark>}
         </div>
         {action}
       </div>
@@ -213,7 +216,7 @@ function StepInspectorBody({
       const label = buttonLabelOf(step, edge.sourceElementId);
       if (label) return fmt(t.whenButton, { label });
     }
-    return CONDITION_WORDS[locale][condition];
+    return textIn(CONDITION_WORDS, locale)[condition];
   };
 
   const sameCondition = outgoing.some((a, i) =>
@@ -230,7 +233,7 @@ function StepInspectorBody({
           <StepTypeTile type={step.type} size="sm" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-ink">{t.stepSettings}</p>
-            <p className="truncate text-xs text-ink-soft">{STEP_TYPE_LABELS[locale][step.type]}</p>
+            <p className="truncate text-xs text-ink-soft">{textIn(STEP_TYPE_LABELS, locale)[step.type]}</p>
           </div>
           <button
             type="button"
@@ -303,7 +306,7 @@ function StepInspectorBody({
                 className="zimos-funnel-select flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-[0.875rem] border border-line-strong bg-paper-raised py-1 ps-1.5 pe-3 text-start text-base text-ink transition-[scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100 md:text-sm"
               >
                 <StepTypeTile type={step.type} size="sm" />
-                <span className="min-w-0 flex-1 truncate font-medium">{STEP_TYPE_LABELS[locale][step.type]}</span>
+                <span className="min-w-0 flex-1 truncate font-medium">{textIn(STEP_TYPE_LABELS, locale)[step.type]}</span>
                 <IconCaretDown className="size-3.5 shrink-0 text-ink-soft" aria-hidden />
               </button>
             }

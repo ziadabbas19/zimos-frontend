@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@store-builder/ui";
 import type { CreateWebsitePagePayload, PageSection, WebsitePage } from "@store-builder/api-client";
@@ -21,6 +21,8 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MediaPicker } from "@/components/MediaPicker";
 import { useToast } from "@/components/Toast";
 import { BlockLibrarySheet } from "./BlockLibrary";
+import { ChangedElsewhere } from "./shell/ChangedElsewhere";
+import { accentOf, lookToPreview } from "./storeLook";
 import { LayerList } from "./LayerList";
 import { SectionInspector, type InspectorTab } from "./SectionInspector";
 import { namedStylesOf } from "./ElementStylePanel";
@@ -31,12 +33,12 @@ import { PageDetailsDialog } from "./PageDetailsDialog";
 import { PageTabs, type PageManagement } from "./PageTabs";
 import { deepTextOf, inlineTextIds, sectionHidden } from "./canvasTools";
 import { ShellPanel } from "./ShellPanels";
-import { sectionElements, sectionLabel, soleElementId, type BlockPreset } from "./blocks";
+import { sectionElements, sectionName, soleElementId, type BlockPreset } from "./blocks";
 import { EditorLocaleContext, editorUi, useEditorLocale } from "./editorLocale";
 import { MAX_MENU_LINKS, newLink, shellPartLabel, withShellSize, type ShellPart } from "./storeShell";
 import { stepEdit, type CanvasEdit } from "@/lib/canvasDrag";
 import { EditorScreenProvider, ShellPartFocusProvider, screenOf } from "./editorScreen";
-import { StorePageList, storePageName, type StorePath } from "./StorePageList";
+import { StorePageList, storePageName, storePathOf, type StorePath } from "./StorePageList";
 import { HEADER_ZONES, movePartBeside, withZonesOn, zonesOn, type HeaderZone } from "./xsShellLayout";
 import { XS_ONLY } from "./xsBlocks";
 import type { ColorMode } from "./storeThemes";
@@ -49,29 +51,33 @@ import { EditorToolbar, type EditorMenuItem, type SiteStatus } from "./shell/Edi
 import { EndPanel, LookIntro } from "./shell/EndPanel";
 import { PageSwitcher } from "./shell/PageSwitcher";
 import { PhoneDock, PhoneInspectorSheet, PhoneSheets } from "./shell/PhoneBars";
+import { copyNameOf } from "../gallery/copyNames";
 import { PublishSheet } from "./shell/PublishSheet";
 import { StartPanel, type StartTab } from "./shell/StartPanel";
 import { VersionHistorySheet } from "./shell/VersionHistorySheet";
 import { SHELL_STRINGS } from "./shell/shellStrings";
 import { pageChange } from "./shell/treeTools";
-import { useEditorDocument } from "./shell/useEditorDocument";
+import { pickEditablePage, useEditorDocument } from "./shell/useEditorDocument";
 import { useEditorShortcuts, useLeaveGuard } from "./shell/useEditorGuards";
 import {
-  EDITOR_DEVICES,
   ROOMY_QUERY,
   WIDE_QUERY,
   useMediaQuery,
-  useStoredChoice,
+  deviceOfThisScreen,
   useStoredFlag,
   type EditorDevice,
   type PreviewControls,
 } from "./shell/useEditorLayout";
+import type { WarningPlace } from "./shell/publishChecks";
 import { usePublishFlow } from "./shell/usePublishFlow";
 import { useSectionEdits } from "./shell/useSectionEdits";
 import type { PageSettingsTab } from "./PageSettingsDialog";
 import { openGroup } from "./inspector/groupState";
 import { fontTarget, requestFontFocus } from "@/components/fonts/fontFocus";
 import { EditorFontsContext, editorFontsValue } from "@/lib/editorFonts";
+
+/** How long a selection on the page waits before the end panel takes its room. */
+const DOUBLE_CLICK_MS = 350;
 
 /**
  * The website editor — the real storefront, live, with the tools around it.
@@ -86,8 +92,8 @@ import { EditorFontsContext, editorFontsValue } from "@/lib/editorFonts";
  *  - centre (EditorStage + EditorCanvas): the storefront itself, where a click
  *    selects, a double-click types, an image opens the media library and a
  *    selected section carries its own small bar;
- *  - end (EndPanel): the inspector of whatever is selected — or, with nothing
- *    selected, the store look.
+ *  - end (EndPanel): the inspector of whatever is selected, or the store look
+ *    when it was opened; closed otherwise, so the store has that room.
  *
  * Below lg the stage fills the screen: the side panels become sheets opened
  * from a bottom bar (PhoneDock), and the inspector rises as a bottom sheet
@@ -120,7 +126,7 @@ function WebsiteEditor() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const workspaceId = useWorkspaceId();
-  const { currentWorkspace } = useWorkspace();
+  const { currentWorkspace, refresh: refreshStore } = useWorkspace();
   const xsLook = typeof currentWorkspace?.themeSettings?.xsLook === "string" && currentWorkspace.themeSettings.xsLook !== "" ? currentWorkspace.themeSettings.xsLook : null;
   // The imported templates' extras — their bands in the library, their tools on the page, the store's
   // own pages in the page list, copy and paste — on a store that wears one of those templates (or while
@@ -131,10 +137,11 @@ function WebsiteEditor() {
   const storeLanguage = shopperDisplay?.locale === "en" ? "en" : "ar";
   const toast = useToast();
   const locale = useEditorLocale();
+  const { language } = useLocale();
   const ui = editorUi(locale);
   const t = useT(SHELL_STRINGS);
 
-  const doc = useEditorDocument(workspaceId, websiteId);
+  const doc = useEditorDocument(workspaceId, websiteId, searchParams.get("page"));
 
   /**
    * A template logo resized on the canvas (lib/canvasDrag.ts): its height on
@@ -167,10 +174,14 @@ function WebsiteEditor() {
   const wide = useMediaQuery(WIDE_QUERY, true);
   /** From md the toolbar has the device switch; under it the phone IS the device. */
   const roomy = useMediaQuery(ROOMY_QUERY, true);
-  // Remembered in this browser: the device the stage shows (phone first), and each side panel shown or hidden.
-  const [device, setDevice] = useStoredChoice<EditorDevice>("zimos:website-editor:device", "phone", EDITOR_DEVICES);
+  // The stage opens on the screen the merchant is using (deviceOfThisScreen); each side panel shown or hidden is remembered in this browser.
+  const [device, setDevice] = useState<EditorDevice>(deviceOfThisScreen);
   const [startShown, setStartShown] = useStoredFlag("zimos:website-editor:start-panel", true);
-  const [endShown, setEndShown] = useStoredFlag("zimos:website-editor:end-panel", true);
+  /** The store look, opened in the end panel. Nothing selected and no look open: the store has that room. */
+  const [lookShown, setLookShown] = useState(false);
+  /** A click on the page opened the inspector: it waits out a possible second click, so the store does not move under it. */
+  const [inspectorHeld, setInspectorHeld] = useState(false);
+  const heldTimer = useRef<number | undefined>(undefined);
   const [tipsShown, setTipsShown] = useStoredFlag("zimos:website-editor:canvas-tips", true);
   const [startTab, setStartTab] = useState<StartTab>("sections");
 
@@ -185,7 +196,8 @@ function WebsiteEditor() {
   const [selectedShell, setSelectedShell] = useState<ShellPart | null>(null);
   const [shellPartFocus, setShellPartFocus] = useState<{ id: string; nonce: number } | null>(null);
   // One of the store's own pages in the preview instead of the open page (StorePageList.tsx).
-  const [storeView, setStoreView] = useState<StorePath | null>(null);
+  // `?store=/cart` (the store's list of pages) opens on it; the address forgets it at once, below.
+  const [storeView, setStoreView] = useState<StorePath | null>(() => storePathOf(searchParams.get("store")));
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>("content");
   /** Where "add a section here" pointed; the next block from the library lands there. */
   const [insertIndex, setInsertIndex] = useState<number | null>(null);
@@ -194,6 +206,7 @@ function WebsiteEditor() {
 
   // A freshly opened page starts with nothing selected (adjusted during render, like the seeding it follows).
   const [selectionFor, setSelectionFor] = useState<string | null>(null);
+  const [pendingPlace, setPendingPlace] = useState<({ pageId: string } & WarningPlace) | null>(null);
   if (doc.seededPageId !== selectionFor) {
     setSelectionFor(doc.seededPageId);
     setSelectedSectionId(null);
@@ -219,7 +232,8 @@ function WebsiteEditor() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<PageSettingsTab>("seo");
-  const [showNewPage, setShowNewPage] = useState(false);
+  // `?new=page` (the website page's «إضافة صفحة») opens on the dialog; the address forgets it at once, below.
+  const [showNewPage, setShowNewPage] = useState(searchParams.get("new") === "page");
   const [editingPageId, setEditingPageId] = useState<string | null>(null);
   /** Asked from the keyboard (Delete / Backspace): a stray key should not cost a section. */
   const [pendingDelete, setPendingDelete] = useState<PageSection | null>(null);
@@ -240,12 +254,14 @@ function WebsiteEditor() {
   // What Delete, Ctrl/⌘+C and Ctrl/⌘+D act on: the element the merchant picked, else the section.
   const keyElementId = elementId !== autoElementId ? elementId : null;
   const labels = useMemo(
-    () => Object.fromEntries(sections.map((s) => [s.id, sectionLabel(s, locale)])),
-    [sections, locale]
+    () => Object.fromEntries(sections.map((s) => [s.id, sectionName(s, locale)])),
+    [sections, language, locale]
   );
   const tree = useMemo(() => ({ ...treeMeta, sections }), [treeMeta, sections]);
   // What every font field falls back to: the unsaved Store look's fonts and the open page's own (lib/editorFonts).
   const editorFonts = useMemo(() => editorFontsValue(look.fonts, treeMeta.font, xsLook !== null), [look.fonts, treeMeta.font, xsLook]);
+  // What the library draws its sections in: the store's template, colour and look as the editor has them now.
+  const libraryStore = useMemo(() => ({ look: xsLook, accent: accentOf(look) ?? undefined, theme: lookToPreview(look), language: storeLanguage } as const), [xsLook, look, storeLanguage]);
   const inlineText = useMemo(() => inlineTextIds(sections), [sections]);
   // The words of each band with many (an imported template's), which a double-click edits where they stand.
   const deepText = useMemo(() => deepTextOf(sections), [sections]);
@@ -253,13 +269,24 @@ function WebsiteEditor() {
   const slug = currentWorkspace?.slug ?? "";
 
   function revealInspector() {
-    if (wide) setEndShown(true);
-    else setInspectorOpen(true);
+    window.clearTimeout(heldTimer.current);
+    setInspectorHeld(false);
+    if (!wide) setInspectorOpen(true);
+  }
+
+  /** For a selection made on the page itself: with the end panel closed, it opens once a double-click had its time. */
+  function holdInspector() {
+    if (!wide || selected || selectedShell || lookShown) return;
+    window.clearTimeout(heldTimer.current);
+    setInspectorHeld(true);
+    heldTimer.current = window.setTimeout(() => setInspectorHeld(false), DOUBLE_CLICK_MS);
   }
 
   /** Selecting from the editor side also brings the section into view in the preview. */
   function selectSection(sectionId: string, { scroll, reveal = true }: { scroll: boolean; reveal?: boolean }) {
     setSelectedSectionId(sectionId);
+    // One of the store's own pages may be showing: a section of this page brings this page back.
+    setStoreView(null);
     setFocusItem(null);
     // A section holding one element opens that element at once: no second click to reach its settings.
     const sole = soleElementId(sections.find((s) => s.id === sectionId));
@@ -274,6 +301,7 @@ function WebsiteEditor() {
   /** A click on an element of the selected section — in the preview, or in the section list. */
   function selectElement(target: { sectionId: string; elementId: string; item?: string }) {
     setSelectedSectionId(target.sectionId);
+    setStoreView(null);
     pickElement(target.elementId);
     const [list, at] = target.item ? target.item.split(".") : [];
     setFocusItem((prev) =>
@@ -326,6 +354,8 @@ function WebsiteEditor() {
   }
 
   function clearSelection() {
+    // The tips are for the first time something is selected; after it they are known.
+    if (tipsShown && (selected || selectedShell)) setTipsShown(false);
     setSelectedSectionId(null);
     setSelectedElementId(null);
     setSelectedShell(null);
@@ -334,7 +364,7 @@ function WebsiteEditor() {
 
   /** Escape: the element, then its section, then nothing. True when there was something to let go of. */
   function stepSelectionUp(): boolean {
-    if (elementId) {
+    if (keyElementId) {
       setSelectedElementId(null);
       return true;
     }
@@ -348,7 +378,7 @@ function WebsiteEditor() {
   /** The store look: the end panel shows it when nothing is selected; on a phone it is a sheet. */
   function showStoreLook() {
     clearSelection();
-    if (wide) setEndShown(true);
+    if (wide) setLookShown(true);
     else setLookOpen(true);
   }
 
@@ -356,6 +386,7 @@ function WebsiteEditor() {
   const edits = useSectionEdits({
     doc,
     selectedSectionId,
+    storeLanguage,
     // A section an edit made or landed in. On a phone it is shown first; its
     // inspector stays one tap away on the bottom bar instead of covering it.
     onSelect: (sectionId, how) => selectSection(sectionId, { scroll: how.scroll, reveal: wide }),
@@ -370,7 +401,7 @@ function WebsiteEditor() {
   }
 
   function addBlock(preset: BlockPreset) {
-    edits.addPreset(preset, insertIndex ?? sections.length);
+    void edits.addPreset(preset, insertIndex ?? sections.length);
     setInsertIndex(null);
     setLibraryOpen(false);
   }
@@ -398,14 +429,23 @@ function WebsiteEditor() {
 
   // --- saving -------------------------------------------------------------------
 
+  /** Why the draft can't be stored: a newer one is there and the merchant has not chosen (ChangedElsewhere), or the save failed. */
+  const notSaved = doc.changedPage ? t.changedPage : doc.changedLook ? t.changedLook : doc.changedCode ? t.changedCode : ui.saveFailed;
+
   /** Ctrl/⌘+S: everything now — the page draft, and the look if it has changes (what the old Save did). */
   async function saveNow() {
     const hadPage = doc.pageDirty;
     const hadLook = doc.lookDirty;
+    if (doc.draftsLook) {
+      if (!doc.unsaved) return;
+      if (await doc.flush()) toast.success(t.draftSaved);
+      else toast.error(notSaved);
+      return;
+    }
     if (!hadPage && !hadLook) return;
     const pageOk = await doc.flush();
     const lookOk = hadLook ? await doc.saveLook() : true;
-    if (!pageOk) toast.error(ui.saveFailed);
+    if (!pageOk) toast.error(notSaved);
     else if (!lookOk) toast.error(ui.lookSaveFailed);
     else toast.success(hadPage && hadLook ? ui.savedBoth : hadLook ? ui.lookSaved : ui.pageSaved);
   }
@@ -413,7 +453,7 @@ function WebsiteEditor() {
   /** "Try again" after a failed save of the draft. */
   async function retrySave() {
     const stored = await doc.flush();
-    if (!stored) toast.error(ui.saveFailed);
+    if (!stored) toast.error(notSaved);
   }
 
   async function saveLookNow() {
@@ -435,6 +475,37 @@ function WebsiteEditor() {
     setSelectedSectionId(null);
     setSelectedElementId(null);
   }
+
+  // A place the publish sheet pointed at: opened once its page is the one on the canvas.
+  useEffect(() => {
+    if (!pendingPlace || doc.seededPageId !== pendingPlace.pageId) return;
+    const { sectionId, elementId: placeElement, item } = pendingPlace;
+    setPendingPlace(null);
+    setStoreView(null);
+    selectElement({ sectionId, elementId: placeElement, item });
+    setScrollRequest((prev) => ({ sectionId, nonce: (prev?.nonce ?? 0) + 1 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectElement is the page's own, new each render
+  }, [pendingPlace, doc.seededPageId]);
+
+  // The address names the open page (none for home), so a refresh or a copied link opens the same one.
+  const openPage = pages.find((p) => p.id === doc.selectedPageId) ?? null;
+  const addressPage = openPage && openPage.id !== pickEditablePage(pages)?.id ? openPage.id : null;
+  const openPageId = openPage?.id ?? null;
+  useEffect(() => {
+    if (openPageId === null) return;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (addressPage) next.set("page", addressPage);
+        else next.delete("page");
+        next.delete("new");
+        next.delete("store");
+        return next;
+      },
+      { replace: true }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setSearchParams is new each time the address changes
+  }, [openPageId, addressPage]);
 
   async function requestPageSwitch(pageId: string) {
     if (pageId === doc.selectedPageId) return;
@@ -526,10 +597,10 @@ function WebsiteEditor() {
   async function leaveTo(to: string) {
     const stored = await doc.flush();
     if (!stored) setPendingLeave({ to, reason: "page" });
-    else if (doc.lookDirty) setPendingLeave({ to, reason: "look" });
+    else if (!doc.draftsLook && doc.lookDirty) setPendingLeave({ to, reason: "look" });
     else navigate(to);
   }
-  useLeaveGuard(doc.pageDirty || doc.lookDirty, (to) => void leaveTo(to));
+  useLeaveGuard(doc.unsaved, (to) => void leaveTo(to));
 
   useEditorShortcuts({
     save: () => void saveNow(),
@@ -561,7 +632,7 @@ function WebsiteEditor() {
       ? "suspended"
       : website.status !== "published"
         ? "draft"
-        : hasUnpublished || doc.pageDirty
+        : hasUnpublished || doc.pageDirty || (doc.draftsLook && doc.lookDirty)
           ? "changed"
           : "published";
 
@@ -627,6 +698,7 @@ function WebsiteEditor() {
       selectedShell={selectedShell}
       onSelectShell={(part) => selectShell(part, { scroll: true })}
       announcementOn={announcementOn}
+      pageTitle={xsEditor && storeView ? page?.title : undefined}
     />
   );
 
@@ -691,6 +763,7 @@ function WebsiteEditor() {
       tab={inspectorTab}
       onTabChange={setInspectorTab}
       onRequestImage={(apply) => requestImage({ kind: "apply", apply })}
+      pages={pages}
       onFocusElementChange={pickElement}
       variant={wide ? "panel" : "sheet"}
     />
@@ -709,7 +782,7 @@ function WebsiteEditor() {
     <ShellPartFocusProvider value={shellPartFocus}>
     <div data-slot="editor" className="flex size-full flex-col">
       <EditorToolbar
-        siteName={website ? website.name : ui.editorTitle}
+        siteName={website ? (website.status === "published" ? website.name : copyNameOf(website)) : ui.editorTitle}
         status={status}
         switcher={
           site.data && (
@@ -746,15 +819,15 @@ function WebsiteEditor() {
             ? {
                 start: startShown,
                 onStart: () => setStartShown(!startShown),
-                end: endShown,
-                onEnd: () => setEndShown(!endShown),
+                look: lookShown && !inspector,
+                onLook: () => (lookShown && !inspector ? setLookShown(false) : showStoreLook()),
               }
             : null
         }
       />
 
       {firstRun && (
-        <GuideStrip brandDone={doc.lookSaves > 0} onBrand={openBrand} onPublish={publish.start} onDismiss={dismissGuide} />
+        <GuideStrip brandDone={doc.lookSaves > 0 || (doc.draftsLook && doc.lookDirty)} onBrand={openBrand} onPublish={publish.start} onDismiss={dismissGuide} />
       )}
 
       {/* The template's sample words in the other language than the store's: one press puts them right. */}
@@ -769,8 +842,10 @@ function WebsiteEditor() {
         }}
       />
 
+      <ChangedElsewhere doc={doc} />
+
       {/* A failed save says so in words, with the reason and the way out. The changes stay in memory. */}
-      {doc.saveState === "failed" && (
+      {doc.saveState === "failed" && (doc.saveError !== null || (!doc.changedPage && !doc.changedLook)) && (
         <div
           role="alert"
           data-slot="editor-alert"
@@ -809,7 +884,7 @@ function WebsiteEditor() {
               onClear={clearSelection}
               tips={tipsShown && (selectedSectionId || selectedShell) ? <CanvasTips onDismiss={() => setTipsShown(false)} /> : null}
               bar={
-                doc.lookDirty ? (
+                doc.lookDirty && !doc.draftsLook ? (
                   <LookBar
                     saving={doc.savingLook}
                     error={doc.lookError}
@@ -832,6 +907,7 @@ function WebsiteEditor() {
               ) : (
                 <EditorCanvas
                   storePath={shownStoreView}
+                  pageKey={doc.seededPageId}
                   templateTools={xsEditor}
                   onPickLogo={(part) =>
                     // A click on the picked header's or footer's logo: the media library, then the store's logo
@@ -860,16 +936,29 @@ function WebsiteEditor() {
                   colorMode={previewMode}
                   onColorModeChange={setPreviewMode}
                   selectedSectionId={selectedSectionId}
-                  selectedElementId={elementId}
+                  // An element that only opened with its section is not picked on the page: the section keeps its bar.
+                  selectedElementId={keyElementId}
                   selectedShell={selectedShell}
                   labels={labels}
                   inlineText={inlineText}
                   deepText={deepText}
                   scrollRequest={scrollRequest}
                   shellScrollRequest={shellScrollRequest}
-                  onSelectSection={(id) => selectSection(id, { scroll: false })}
-                  onSelectElement={selectElement}
-                  onSelectShell={(part, xsPart) => selectShell(part, { scroll: false, xsPart })}
+                  onSelectSection={(id) => {
+                    // A store page's own bands are not sections of this page.
+                    if (shownStoreView) return;
+                    selectSection(id, { scroll: false });
+                    holdInspector();
+                  }}
+                  onSelectElement={(target) => {
+                    if (shownStoreView) return;
+                    selectElement(target);
+                    holdInspector();
+                  }}
+                  onSelectShell={(part, xsPart) => {
+                    selectShell(part, { scroll: false, xsPart });
+                    holdInspector();
+                  }}
                   onInsert={requestInsert}
                   onMoveSection={edits.moveBy}
                   onSectionAction={edits.act}
@@ -913,11 +1002,11 @@ function WebsiteEditor() {
               )}
             </EditorStage>
 
-            {wide && endShown && (
+            {wide && (inspector ? !inspectorHeld : lookShown) && (
               <EndPanel>
                 {inspector ?? (
                   <>
-                    <LookIntro />
+                    <LookIntro onRevert={doc.draftsLook && doc.lookDirty ? doc.revertLook : undefined} onClose={() => setLookShown(false)} />
                     {lookPanel("panel")}
                   </>
                 )}
@@ -960,7 +1049,8 @@ function WebsiteEditor() {
             }
             lookDirty={doc.lookDirty}
             savingLook={doc.savingLook}
-            onSaveLook={() => void saveLookNow()}
+            // A look that waits as a draft has nothing to save here: it goes live with the publish.
+            onSaveLook={doc.draftsLook ? undefined : () => void saveLookNow()}
             onRevertLook={doc.revertLook}
           />
           {/* Not a dialog: the store above it stays alive (see PhoneInspectorSheet). */}
@@ -984,6 +1074,7 @@ function WebsiteEditor() {
         onInsertSaved={insertSaved}
         insertIndex={insertIndex}
         templateBands={xsEditor}
+        store={libraryStore}
       />
 
       <MediaPicker
@@ -1007,10 +1098,17 @@ function WebsiteEditor() {
         error={publish.error}
         problems={publish.problems}
         lookDirty={doc.lookDirty}
+        look={doc.look}
         onPublish={() => void publish.publishNow()}
         onOpenPage={(pageId) => {
           publish.setOpen(false);
           void requestPageSwitch(pageId);
+        }}
+        onOpenWarning={(warning) => {
+          publish.setOpen(false);
+          if (!warning.page) return selectShell(warning.part ?? "header", { scroll: true });
+          if (warning.place) setPendingPlace({ pageId: warning.page.id, ...warning.place });
+          void requestPageSwitch(warning.page.id);
         }}
       />
 
@@ -1019,8 +1117,14 @@ function WebsiteEditor() {
         onOpenChange={setHistoryOpen}
         workspaceId={workspaceId}
         websiteId={websiteId}
-        liveRevisionId={website?.publishedRevisionId ?? null}
-        onRestored={doc.reloadSite}
+        // A copy that was live once still names the version it had then: shoppers do not see it now.
+        liveRevisionId={website && !doc.isCopy ? (website.publishedRevisionId ?? null) : null}
+        copy={doc.isCopy}
+        onRestored={async () => {
+          await doc.reloadSite();
+          // Its look went live with it.
+          if (doc.isCopy) await refreshStore({ silent: true });
+        }}
       />
 
       {settingsOpen && page && (
@@ -1061,7 +1165,7 @@ function WebsiteEditor() {
       <ConfirmDialog
         open={pendingDelete !== null}
         title={ui.deleteSectionTitle}
-        description={pendingDelete ? ui.deleteSectionBody(sectionLabel(pendingDelete, locale)) : undefined}
+        description={pendingDelete ? ui.deleteSectionBody(sectionName(pendingDelete, locale)) : undefined}
         confirmLabel={ui.deleteSection}
         destructive
         onCancel={() => setPendingDelete(null)}

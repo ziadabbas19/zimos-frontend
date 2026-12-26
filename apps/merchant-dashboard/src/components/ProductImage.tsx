@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { ImageIcon } from "lucide-react";
+import { IconImage } from "@/components/icons";
 import { cn } from "@store-builder/ui";
 import type { ProductMedia } from "@store-builder/api-client";
+import { useT, type Messages } from "@/i18n/LocaleContext";
 import { mediaSrc } from "@/lib/media";
 
+const STRINGS = { en: { none: "no image" }, ar: { none: "بدون صورة" } } satisfies Messages;
+
 interface ProductImageProps {
-  media: ProductMedia | null | undefined;
+  /** The picture; its address is enough where that is all the API sends. */
+  media: (Pick<ProductMedia, "url"> & Partial<ProductMedia>) | null | undefined;
   alt: string;
   /** Sizing / shape classes for the square container. */
   className?: string;
@@ -29,6 +33,7 @@ interface ProductImageProps {
  * the screen and decoded off the main thread.
  */
 export function ProductImage({ media, alt, className, iconClassName, size }: ProductImageProps) {
+  const t = useT(STRINGS);
   // Track which src failed so a prop change to a new src clears the error
   // without needing an effect.
   const [erroredSrc, setErroredSrc] = useState<string | null>(null);
@@ -41,8 +46,8 @@ export function ProductImage({ media, alt, className, iconClassName, size }: Pro
 
   if (!src || erroredSrc === src) {
     return (
-      <div className={box} aria-label={`${alt} (no image)`} role="img">
-        <ImageIcon className={cn("text-ink-soft/40", iconClassName ?? "size-5")} aria-hidden />
+      <div className={box} aria-label={`${alt} (${t.none})`} role="img">
+        <IconImage className={cn("text-ink-soft/40", iconClassName ?? "size-5")} aria-hidden />
       </div>
     );
   }

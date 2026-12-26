@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Upload, X } from "lucide-react";
+import { IconClose, IconUpload } from "@/components/icons";
 import { Button, Input, ZLoader } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -86,7 +86,7 @@ export function ImageUrlInput({
           disabled={disabled || busy}
           onClick={() => input.current?.click()}
         >
-          {busy ? <ZLoader size="sm" /> : <Upload className="size-4" aria-hidden />}
+          {busy ? <ZLoader size="sm" /> : <IconUpload className="size-4" aria-hidden />}
           {t.upload}
         </Button>
         {value && (
@@ -97,7 +97,7 @@ export function ImageUrlInput({
             onClick={() => onChange("")}
             className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[0.5rem] text-ink-soft hover:bg-danger-soft hover:text-danger"
           >
-            <X className="size-4" aria-hidden />
+            <IconClose className="size-4" aria-hidden />
           </button>
         )}
       </div>

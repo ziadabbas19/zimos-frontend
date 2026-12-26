@@ -1,4 +1,6 @@
-import type { EditorLocale } from "../editorLocale";
+import { inLanguage, textIn } from "@/i18n/LocaleContext";
+import type { EditorLocale } from "../editorUi";
+import { numberFormat } from "@/lib/numbers";
 
 /**
  * The inspector's own words, in the editor's two languages. Kept beside the
@@ -10,7 +12,7 @@ import type { EditorLocale } from "../editorLocale";
 /** A count in the language's own digits («٣», never a stray "3" in Arabic). */
 export function inspectorNumber(n: number, locale: EditorLocale): string {
   try {
-    return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US").format(n);
+    return numberFormat({}, locale === "ar" ? "ar-EG" : "en-US").format(n);
   } catch {
     return String(n);
   }
@@ -51,15 +53,15 @@ const NOUNS_EN: Record<CountNoun, { zero: string; one: string; other: string }> 
 const NOUNS_AR: Record<CountNoun, { zero: string; one: string; two: string; few: string; many: string }> = {
   picture: { zero: "لا توجد صور بعد", one: "صورة واحدة", two: "صورتان", few: "{n} صور", many: "{n} صورة" },
   question: { zero: "لا توجد أسئلة بعد", one: "سؤال واحد", two: "سؤالان", few: "{n} أسئلة", many: "{n} سؤالا" },
-  row: { zero: "لا توجد صفوف بعد", one: "صف واحد", two: "صفان", few: "{n} صفوف", many: "{n} صفا" },
-  point: { zero: "لم يكتب شيء بعد", one: "سطر واحد", two: "سطران", few: "{n} أسطر", many: "{n} سطرا" },
+  row: { zero: "لا توجد صفوف بعد", one: "صف واحد", two: "صفان", few: "{n} صفوف", many: "{n} صفًا" },
+  point: { zero: "لم يكتب شيء بعد", one: "سطر واحد", two: "سطران", few: "{n} أسطر", many: "{n} سطرًا" },
   tab: { zero: "لا توجد تبويبات بعد", one: "تبويب واحد", two: "تبويبان", few: "{n} تبويبات", many: "{n} تبويبا" },
   step: { zero: "لا توجد خطوات بعد", one: "خطوة واحدة", two: "خطوتان", few: "{n} خطوات", many: "{n} خطوة" },
-  link: { zero: "لا توجد روابط بعد", one: "رابط واحد", two: "رابطان", few: "{n} روابط", many: "{n} رابطا" },
+  link: { zero: "لا توجد روابط بعد", one: "رابط واحد", two: "رابطان", few: "{n} روابط", many: "{n} رابطًا" },
   slide: { zero: "لا توجد شرائح بعد", one: "شريحة واحدة", two: "شريحتان", few: "{n} شرائح", many: "{n} شريحة" },
   card: { zero: "لا توجد بطاقات بعد", one: "بطاقة واحدة", two: "بطاقتان", few: "{n} بطاقات", many: "{n} بطاقة" },
   video: { zero: "لا توجد مقاطع فيديو بعد", one: "مقطع فيديو واحد", two: "مقطعا فيديو", few: "{n} مقاطع فيديو", many: "{n} مقطع فيديو" },
-  category: { zero: "لا توجد أقسام بعد", one: "قسم واحد", two: "قسمان", few: "{n} أقسام", many: "{n} قسما" },
+  category: { zero: "لا توجد أقسام بعد", one: "قسم واحد", two: "قسمان", few: "{n} أقسام", many: "{n} قسمًا" },
   need: { zero: "لا توجد احتياجات بعد", one: "احتياج واحد", two: "احتياجان", few: "{n} احتياجات", many: "{n} احتياجا" },
   change: { zero: "لا توجد تغييرات", one: "تغيير واحد", two: "تغييران", few: "{n} تغييرات", many: "{n} تغييرا" },
 };
@@ -73,7 +75,7 @@ export function countWord(noun: CountNoun, n: number, locale: EditorLocale): str
     return text.replace("{n}", shown);
   }
   const forms = NOUNS_EN[noun];
-  return (n <= 0 ? forms.zero : n === 1 ? forms.one : forms.other).replace("{n}", shown);
+  return inLanguage(n <= 0 ? forms.zero : n === 1 ? forms.one : forms.other).replace("{n}", shown);
 }
 
 const UI_EN = {
@@ -82,7 +84,6 @@ const UI_EN = {
   content: "Content",
   style: "Style",
   visibility: "Visibility",
-  path: "Where this sits",
   backToSection: (name: string) => `Back to the section: ${name}`,
   sectionActions: "Section actions",
   elementActions: "Element actions",
@@ -96,6 +97,8 @@ const UI_EN = {
   // --- a section's content ---
   elementsTitle: "In this section",
   elementsHint: "Tap anything to edit it.",
+  more: "More",
+  sectionSettings: "Section settings",
   row: (n: string) => `Row ${n}`,
   emptyColumn: "Nothing in this column.",
   editElement: (name: string) => `Edit ${name}`,
@@ -120,7 +123,7 @@ const UI_EN = {
   screenTablet: "Tablet",
   screenMobile: "Phone",
   hiddenOn: (list: string) => `Hidden on: ${list}`,
-  hiddenEverywhere: "Hidden on every screen — shoppers won't see it.",
+  hiddenEverywhere: "Hidden on every screen. Shoppers won't see it.",
   whenUpright: "Hide when the phone is upright",
   whenSideways: "Hide when the phone is sideways",
   bindTitle: "Live store data",
@@ -138,7 +141,7 @@ const UI_EN = {
   decrease: (label: string) => `Decrease ${label}`,
   colourDefault: "Default",
   colourClear: "Back to the default",
-  colourInherits: "Not set here — it follows the default.",
+  colourInherits: "Not set here. It follows the default.",
 
   // --- where a link goes, in words ---
   linkHome: "Your home page",
@@ -158,6 +161,13 @@ const UI_EN = {
   linkEmail: (address: string) => `Writes an email to ${address}`,
   linkUnclear: "Start with / for a page of your store, or https:// for another website.",
   linkQuick: "Quick picks",
+  placePick: "Choose a page or a collection",
+  placePages: "Pages",
+  placeCollections: "Collections",
+  placeNewest: "The newest products",
+  placeEmpty: (name: string) => `${name} (no products yet)`,
+  placeGone: (name: string) => `${name} (not in your store)`,
+  placeMissing: "Your store has no such collection, so shoppers don't see this band. Choose another.",
   linkQuickHome: "Home",
   linkQuickProducts: "Products",
   linkQuickCart: "Cart",
@@ -203,7 +213,6 @@ const UI_AR: InspectorUi = {
   content: "المحتوى",
   style: "المظهر",
   visibility: "الظهور",
-  path: "موضعه في الصفحة",
   backToSection: (name) => `العودة إلى القسم: ${name}`,
   sectionActions: "إجراءات القسم",
   elementActions: "إجراءات العنصر",
@@ -216,6 +225,8 @@ const UI_AR: InspectorUi = {
 
   elementsTitle: "داخل هذا القسم",
   elementsHint: "اضغط على أي عنصر لتعديله.",
+  more: "المزيد",
+  sectionSettings: "إعدادات القسم",
   row: (n) => `الصف ${n}`,
   emptyColumn: "هذا العمود فارغ.",
   editElement: (name) => `تعديل ${name}`,
@@ -229,16 +240,16 @@ const UI_AR: InspectorUi = {
 
   savedTitle: "استخدام هذا القسم مرة أخرى",
   whoSees: "من يرى ماذا",
-  whoSeesHint: "القسم نفسه يظهر دائما. الشروط توضع على كل عنصر داخله على حدة.",
+  whoSeesHint: "القسم نفسه يظهر دائمًا. الشروط توضع على كل عنصر داخله على حدة.",
   showsToAll: "يظهر للجميع",
   showOnTitle: "الشاشات",
   showOnHint: "أوقف شاشة فيزال العنصر من الصفحة على ذلك المقاس.",
   showOnLabel: "يظهر على",
   screenDesktop: "الحاسوب",
-  screenTablet: "الجهاز اللوحي",
+  screenTablet: "اللوحي",
   screenMobile: "الهاتف",
   hiddenOn: (list) => `مخفي على: ${list}`,
-  hiddenEverywhere: "مخفي على كل الشاشات — لن يراه العملاء.",
+  hiddenEverywhere: "مخفي على كل الشاشات. لن يراه العملاء.",
   whenUpright: "إخفاؤه والهاتف في الوضع الرأسي",
   whenSideways: "إخفاؤه والهاتف في الوضع الأفقي",
   bindTitle: "بيانات حية من المتجر",
@@ -248,13 +259,13 @@ const UI_AR: InspectorUi = {
   english: "English",
   languageOf: (label) => `${label}: اللغة`,
   inLanguage: (label, language) => `${label} — ${language}`,
-  stillEmpty: (language) => `${language}: ما زال فارغا`,
+  stillEmpty: (language) => `${language}: ما زال فارغًا`,
 
   increase: (label) => `زيادة ${label}`,
   decrease: (label) => `تقليل ${label}`,
   colourDefault: "الافتراضي",
   colourClear: "إعادة الافتراضي",
-  colourInherits: "غير محدد هنا — يتبع الافتراضي.",
+  colourInherits: "غير محدد هنا: يتبع الافتراضي.",
 
   linkHome: "الصفحة الرئيسية",
   linkProducts: "كل المنتجات",
@@ -273,6 +284,13 @@ const UI_AR: InspectorUi = {
   linkEmail: (address) => `يكتب رسالة بريد إلى ${address}`,
   linkUnclear: "ابدأ بـ / لصفحة في متجرك، أو بـ https:// لموقع آخر.",
   linkQuick: "اختيارات سريعة",
+  placePick: "اختر صفحة أو مجموعة",
+  placePages: "الصفحات",
+  placeCollections: "المجموعات",
+  placeNewest: "أحدث المنتجات",
+  placeEmpty: (name: string) => `${name} (بدون منتجات)`,
+  placeGone: (name: string) => `${name} (غير موجودة)`,
+  placeMissing: "لا توجد مجموعة بهذا الاسم في متجرك، فلا يرى العملاء هذا القسم. اختر غيرها.",
   linkQuickHome: "الرئيسية",
   linkQuickProducts: "المنتجات",
   linkQuickCart: "السلة",
@@ -284,7 +302,7 @@ const UI_AR: InspectorUi = {
   itemUp: "للأعلى",
   itemCopy: "نسخة",
   itemCopyOf: (name) => `اعمل نسخة من ${name}`,
-  itemDrag: (name) => `اسحب ${name} لمكان تاني في القايمة`,
+  itemDrag: (name) => `اسحب ${name} إلى مكان آخر في القائمة`,
   itemDown: "للأسفل",
   itemDelete: "حذف",
   itemsFull: (max) => `هذا أقصى عدد (${max}).`,
@@ -309,5 +327,5 @@ const UI_AR: InspectorUi = {
 };
 
 export function inspectorUi(locale: EditorLocale): InspectorUi {
-  return locale === "ar" ? UI_AR : UI_EN;
+  return textIn({ en: UI_EN, ar: UI_AR }, locale);
 }

@@ -16,6 +16,8 @@ export interface TriggerPopoverProps {
   className?: string;
   /** Names the pane for screen readers. */
   label: string;
+  /** Opens under a resting pointer too, for help that is only read. */
+  openOnHover?: boolean;
   /** What takes focus when it opens. By default the first control inside (the pane itself after a tap, so the keyboard stays down). */
   initialFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
@@ -53,6 +55,7 @@ export function TriggerPopover({
   align = "center",
   className,
   label,
+  openOnHover,
   initialFocus,
   children,
 }: TriggerPopoverProps) {
@@ -61,7 +64,7 @@ export function TriggerPopover({
   return (
     <DirectionProvider direction={dir}>
       <PopoverPrimitive.Root open={open} onOpenChange={(next) => onOpenChange?.(next)}>
-        <PopoverPrimitive.Trigger render={trigger} nativeButton={isNativeButton(trigger)} />
+        <PopoverPrimitive.Trigger openOnHover={openOnHover} render={trigger} nativeButton={isNativeButton(trigger)} />
         <PopoverPrimitive.Portal>
           {/* Above sheets and dialogs (a popover may open from inside one), under toasts. */}
           <PopoverPrimitive.Positioner side={side} align={align} sideOffset={8} collisionPadding={12} className="z-[60]">

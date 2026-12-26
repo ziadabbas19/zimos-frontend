@@ -53,6 +53,41 @@ export function naturalAspect(video: ParsedVideo): VideoAspect {
   return video.provider === "instagram" || video.provider === "tiktok" ? "9:16" : "16:9";
 }
 
+/**
+ * The video's own page on its host, for "watch it on Instagram" under the
+ * player: the way through when the host will not play it here (made private,
+ * deleted, or embedding switched off). Null for the others.
+ */
+export function videoPage(video: ParsedVideo): string | null {
+  if (!video.ok || video.kind !== "iframe") return null;
+  if (video.provider === "instagram") return video.src.replace(/embed\/$/, "");
+  if (video.provider === "facebook") return new URL(video.src).searchParams.get("href");
+  return null;
+}
+
+/** The player's address once the shopper pressed play on its cover: it starts at once where the host can. */
+export function videoAutoplaySrc(video: Extract<ParsedVideo, { ok: true; kind: "iframe" }>): string {
+  const url = new URL(video.src);
+  if (video.provider === "facebook") url.searchParams.set("autoplay", "true");
+  else if (["youtube", "vimeo", "tiktok"].includes(video.provider)) url.searchParams.set("autoplay", "1");
+  return url.toString();
+}
+
+/** A link from a phone app's Share button, which only leads to the video: the server follows it (endpoints/videoLink.ts). */
+export function isVideoShareLink(input: string): boolean {
+  let url: URL;
+  try {
+    const text = input.trim();
+    url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`);
+  } catch {
+    return false;
+  }
+  const host = hostOf(url);
+  const first = segmentsOf(url)[0];
+  if (["fb.watch", "vm.tiktok.com", "vt.tiktok.com"].includes(host)) return true;
+  return (first === "share" && (isFacebook(host) || host === "instagram.com")) || (host === "tiktok.com" && first === "t");
+}
+
 function decodeEntities(value: string): string {
   return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);?/gi, (whole, body: string) => {
     if (body[0] !== "#") return ENTITIES[body.toLowerCase()] ?? whole;
@@ -158,11 +193,16 @@ function facebook(url: URL, host: string): ParsedVideo {
   const id = marker >= 0 ? clean(parts[marker + 1], /^[A-Za-z0-9_-]{5,40}$/) : null;
   if (!id) return fail("unreadable");
   const path = parts.slice(0, marker + 2);
-  return path.every((part) => /^[\w.-]+$/.test(part)) ? facebookFrame(`https://www.facebook.com/${path.join("/")}/`, id) : fail("unreadable");
+  if (!path.every((part) => /^[\w.-]+$/.test(part))) return fail("unreadable");
+  const video = facebookFrame(`https://www.facebook.com/${path.join("/")}/`, id);
+  // A reel is filmed upright; facebook.com/.../videos/ is not.
+  return video.ok && (parts[marker] === "reel" || parts[marker] === "r") ? { ...video, aspect: "9:16" } : video;
 }
 
 function instagram(url: URL): ParsedVideo {
   const parts = segmentsOf(url);
+  // The app's share link: its code is not the reel's (the server follows it, followVideoLink).
+  if (parts[0] === "share") return fail("short-link");
   const marker = parts.findIndex((part) => ["reel", "reels", "p", "tv"].includes(part));
   const code = marker >= 0 ? clean(parts[marker + 1], /^[A-Za-z0-9_-]{5,20}$/) : null;
   if (!code) return fail("unreadable");

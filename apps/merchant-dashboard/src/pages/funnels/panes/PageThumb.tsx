@@ -4,8 +4,8 @@ import { cn } from "@store-builder/ui";
 /** What each kind of block looks like in the miniature: text grey, pictures tinted, the things a shopper presses solid. */
 const TONE: Record<string, string> = {
   heading: "bg-ink/45",
-  text: "bg-ink/20",
-  rich_text: "bg-ink/20",
+  text: "bg-wash/20",
+  rich_text: "bg-wash/20",
   image: "bg-primary/30",
   video: "bg-primary/30",
   button: "bg-primary",
@@ -37,7 +37,7 @@ export function PageThumb({ tree, className }: { tree: PageTree; className?: str
             {types.length === 0 ? (
               <span className="h-1 w-full rounded-full bg-line" />
             ) : (
-              types.map((type, j) => <span key={j} className={cn("h-1.5 flex-1 rounded-full", TONE[type] ?? "bg-ink/15")} />)
+              types.map((type, j) => <span key={j} className={cn("h-1.5 flex-1 rounded-full", TONE[type] ?? "bg-wash/15")} />)
             )}
           </div>
         ))

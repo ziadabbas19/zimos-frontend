@@ -101,7 +101,7 @@ export function FlaggedQuickLook({ order, open, onOpenChange, canDecide, passing
 
         <div className="flex items-end justify-between gap-3">
           <p className="text-xs leading-4 font-medium text-ink-soft">{t.total}</p>
-          <p className="shrink-0 text-[22px] leading-7 font-semibold tracking-tight whitespace-nowrap text-ink tabular-nums">
+          <p className="shrink-0 text-xl leading-7 font-bold tracking-tight whitespace-nowrap text-ink tabular-nums">
             <bdi>{formatMoney(order.totalAmount, order.currency)}</bdi>
           </p>
         </div>

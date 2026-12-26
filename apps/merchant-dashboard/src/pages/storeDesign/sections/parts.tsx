@@ -14,6 +14,7 @@ export const FIELD = "min-h-11 text-base sm:text-sm";
 interface RowBase {
   label: string;
   hint?: string;
+  note?: string;
   error?: string;
   /** Put the control under the label at full width. */
   stacked?: boolean;
@@ -24,6 +25,7 @@ interface RowBase {
 export function InputRow({
   label,
   hint,
+  note,
   error,
   stacked,
   rowClassName,
@@ -44,6 +46,7 @@ export function InputRow({
     <SettingsRow
       label={label}
       hint={hint}
+      note={note}
       error={error}
       htmlFor={id}
       stacked={stacked}
@@ -66,6 +69,7 @@ export function InputRow({
 export function TextareaRow({
   label,
   hint,
+  note,
   error,
   rowClassName,
   className,
@@ -76,6 +80,7 @@ export function TextareaRow({
     <SettingsRow
       label={label}
       hint={hint}
+      note={note}
       error={error}
       htmlFor={id}
       stacked
@@ -89,6 +94,7 @@ export function TextareaRow({
 export function SelectRow({
   label,
   hint,
+  note,
   error,
   stacked,
   rowClassName,
@@ -101,6 +107,7 @@ export function SelectRow({
     <SettingsRow
       label={label}
       hint={hint}
+      note={note}
       error={error}
       htmlFor={id}
       stacked={stacked}

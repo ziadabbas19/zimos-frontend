@@ -5,7 +5,7 @@ import type { Column } from "@/components/DataTable";
 import { SkeletonBar } from "@/components/DataState";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney, formatPercentValue } from "@/lib/format";
+import { formatMoney, formatPercentValue } from "@/lib/format";
 import { STORE_REPORTS_ENABLED } from "@/lib/features";
 import { useReport } from "@/lib/reportRange";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -18,7 +18,7 @@ import {
   useStoreReportRange,
   type StoreReportRangeState,
 } from "@/pages/analytics/storeReports/storeReportParts";
-import { STORE_REPORT_STRINGS } from "@/pages/analytics/storeReports/storeReportStrings";
+import { useDatePresetNames } from "@/components/date/datePresets";
 
 /**
  * Discount code results (analytics.view): what each code and
@@ -115,7 +115,7 @@ export function useDiscountResults(workspaceId: string): DiscountResults {
     };
     // A discount with no orders in the window says nothing on a phone card.
     const phoneSkip = (discount: Discount) => !byId.has(discount.id);
-    const money = (minor: string) => <span className="whitespace-nowrap">{formatMinorMoney(minor, currency)}</span>;
+    const money = (minor: string) => <span className="whitespace-nowrap">{formatMoney(minor, currency)}</span>;
     // Four more columns in a list that was already full: a little less padding, and whole percents (the dialog keeps the decimal).
     const tight = { align: "end" as const, className: "px-2", headerClassName: "px-2", phoneSkip };
     return [
@@ -150,7 +150,7 @@ export function DiscountResultsBar({ results, hidden = false, bare = false }: { 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1">
           {!bare && <span className="flex h-11 items-center text-sm text-ink-soft md:h-9">{t.barLabel}</span>}
-          <StoreReportRangeBar range={range} refused={reportRangeRefused(results.error)} />
+          <StoreReportRangeBar inline={bare} range={range} refused={reportRangeRefused(results.error)} />
         </div>
         <StoreReportCsvButton
           report="discounts"
@@ -173,8 +173,8 @@ export function DiscountResultsBar({ results, hidden = false, bare = false }: { 
 
 /** "Last 90 days", or the two picked days. */
 export function useResultsWindowLabel(range: StoreReportRangeState): string {
-  const c = useT(STORE_REPORT_STRINGS);
-  if (range.preset !== "custom") return c[range.preset];
+  const names = useDatePresetNames();
+  if (range.preset !== "custom") return names[range.preset];
   const { from, to } = range.days;
   return from === to ? formatReportDay(from) : `${formatReportDay(from)} – ${formatReportDay(to)}`;
 }
@@ -189,7 +189,7 @@ export function DiscountResultsPanel({ results, discount }: { results: DiscountR
   const windowLabel = useResultsWindowLabel(results.range);
   if (results.denied) return null;
   const row = results.byId.get(discount.id);
-  const money = (minor: string) => formatMinorMoney(minor, results.currency);
+  const money = (minor: string) => formatMoney(minor, results.currency);
   const figures: Array<[string, string]> = row
     ? [
         [t.orders, formatCount(row.orders)],

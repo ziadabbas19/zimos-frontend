@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { IconButton } from "@/components/IconButton";
 import { Link } from "react-router-dom";
-import { LayoutGrid, List } from "lucide-react";
-import { Button, cn } from "@store-builder/ui";
+import { IconDashboard, IconDelete, IconEdit, IconEye, IconListView, IconPlus, IconProducts } from "@/components/icons";
+import { Button, Card, cn } from "@store-builder/ui";
 import type { CatalogProductFilters, Product, ProductStatus } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -14,13 +15,16 @@ import { primaryImage } from "@/lib/media";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
-import { ListSkeleton } from "@/components/list";
+import { EmptyState } from "@/components/EmptyState";
+import { DataTable, type Column } from "@/components/DataTable";
+import { ListSheet, ListSkeleton } from "@/components/list";
 import { FilterTabs } from "@/components/FilterTabs";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ProductImage } from "@/components/ProductImage";
 import { LoadMore } from "@/components/LoadMore";
 import { useToast } from "@/components/Toast";
 import { useCatalogLabels } from "./catalogLabels";
+import { ProductKpis } from "./components/ProductKpis";
 import { ProductRemoveDialog } from "./components/ProductRemoveDialog";
 import {
   DuplicateProductButton,
@@ -39,7 +43,6 @@ import { MostWishedCard } from "./components/MostWishedCard";
 const STRINGS = {
   en: {
     title: "Products",
-    description: "Everything you sell — with variants, offers, and stock.",
     newProduct: "New product",
     filterLabel: "Filter products by status",
     tabAll: "All",
@@ -48,12 +51,13 @@ const STRINGS = {
     tabArchived: "Archived",
     listView: "List view",
     gridView: "Grid view",
-    manageCollections: "Manage collections →",
     insights: "What your shoppers are telling you",
-    emptyAll: "No products yet. Create your first one.",
+    emptyAll: "No products yet",
+    emptyAllHint: "Add one, or import them from a file.",
+    addFirst: "Add your first product",
     emptyActive: "No active products.",
     emptyDraft: "No draft products.",
-    emptyArchived: "No archived products. Products you archive show up here.",
+    emptyArchived: "No archived products.",
     emptyFilter: "No products match your filter.",
     colProduct: "Product",
     colStatus: "Status",
@@ -79,7 +83,6 @@ const STRINGS = {
   },
   ar: {
     title: "المنتجات",
-    description: "كل ما تبيعه — مع المتغيرات والعروض والمخزون.",
     newProduct: "منتج جديد",
     filterLabel: "تصفية المنتجات حسب الحالة",
     tabAll: "الكل",
@@ -88,12 +91,13 @@ const STRINGS = {
     tabArchived: "المؤرشف",
     listView: "عرض القائمة",
     gridView: "عرض الشبكة",
-    manageCollections: "إدارة المجموعات ←",
     insights: "ما يخبرك به عملاؤك",
-    emptyAll: "لا توجد منتجات بعد. أنشئ أول منتج.",
+    emptyAll: "لا توجد منتجات بعد",
+    emptyAllHint: "أضف منتجًا، أو استوردها من ملف.",
+    addFirst: "أضف أول منتج",
     emptyActive: "لا توجد منتجات نشطة.",
     emptyDraft: "لا توجد منتجات في المسودة.",
-    emptyArchived: "لا توجد منتجات مؤرشفة. المنتجات التي تؤرشفها تظهر هنا.",
+    emptyArchived: "لا توجد منتجات مؤرشفة.",
     emptyFilter: "لا توجد منتجات مطابقة للبحث.",
     colProduct: "المنتج",
     colStatus: "الحالة",
@@ -205,6 +209,9 @@ export function CatalogProductsPage() {
   );
 
   const filtered = list.items;
+  const narrowedByFilter = Object.keys(filters.params).length > 0;
+  // Nothing in the store at all, not a tab or a filter that holds nothing.
+  const firstProduct = tab === "all" && !narrowedByFilter && !list.loading && !list.error && filtered.length === 0;
 
   async function restore(product: Product) {
     if (restoring.has(product.id)) return;
@@ -244,15 +251,9 @@ export function CatalogProductsPage() {
     const busy = restoring.has(product.id);
     return (
       <>
-        <Button asChild size="sm" variant="ghost">
-          <Link to={`/catalog/${product.id}`}>{t.edit}</Link>
-        </Button>
+        <IconButton icon={IconEdit} label={t.edit} to={`/catalog/${product.id}`} />
         {product.status !== "archived" && (
-          <Button asChild size="sm" variant="ghost" title={t.previewHint}>
-            <a href={`${STOREFRONT_URL}/store/${workspaceId}/products/${product.slug}`} target="_blank" rel="noreferrer">
-              {t.preview}
-            </a>
-          </Button>
+          <IconButton icon={IconEye} label={t.preview} href={`${STOREFRONT_URL}/store/${workspaceId}/products/${product.slug}`} title={t.previewHint} />
         )}
         <DuplicateProductButton product={product} />
         {product.status === "archived" ? (
@@ -277,14 +278,7 @@ export function CatalogProductsPage() {
             </Button>
           </>
         ) : (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-danger hover:bg-danger-soft"
-            onClick={() => setToRemove(product)}
-          >
-            {t.delete}
-          </Button>
+          <IconButton icon={IconDelete} label={t.delete} className="hover:bg-danger-soft hover:text-danger" onClick={() => setToRemove(product)} />
         )}
       </>
     );
@@ -296,50 +290,24 @@ export function CatalogProductsPage() {
     <div className="max-w-6xl">
       <PageHeader
         title={t.title}
-        description={t.description}
         actions={
           <>
             <ProductTransferButton onImported={list.reload} />
             <Button asChild>
-              <Link to="/catalog/new">{t.newProduct}</Link>
+              <Link to="/catalog/new">
+                <IconPlus className="size-4" aria-hidden />
+                {t.newProduct}
+              </Link>
             </Button>
           </>
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <FilterTabs tabs={tabs} value={tab} onChange={setTab} label={t.filterLabel} />
-        {filters.bar}
+      {/* The numbers count every status; the tabs under them sort the rows. */}
+      <ProductKpis workspaceId={workspaceId} filters={filters.params as CatalogProductFilters} filtersKey={filters.key} />
 
-        <div className="ms-auto flex items-center gap-3">
-          <div className="flex gap-1 rounded-[0.5rem] border border-line bg-paper-raised p-1">
-            <button
-              onClick={() => setView("list")}
-              aria-label={t.listView}
-              aria-pressed={view === "list"}
-              className={cn(
-                "cursor-pointer rounded-[0.375rem] p-1.5 transition-colors",
-                view === "list" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
-              )}
-            >
-              <List className="size-4" aria-hidden />
-            </button>
-            <button
-              onClick={() => setView("grid")}
-              aria-label={t.gridView}
-              aria-pressed={view === "grid"}
-              className={cn(
-                "cursor-pointer rounded-[0.375rem] p-1.5 transition-colors",
-                view === "grid" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
-              )}
-            >
-              <LayoutGrid className="size-4" aria-hidden />
-            </button>
-          </div>
-          <Link to="/catalog/collections" className="text-sm text-primary hover:underline">
-            {t.manageCollections}
-          </Link>
-        </div>
+      <div className="mb-4">
+        <FilterTabs tabs={tabs} value={tab} onChange={setTab} label={t.filterLabel} />
       </div>
 
       {/* What shoppers are waiting for and wishing for (lib/features): one slim row, gone when neither has anything to say. */}
@@ -362,21 +330,72 @@ export function CatalogProductsPage() {
         hasMore={list.hasMore}
         filters={listFilters}
         filtersKey={listKey}
-        narrowed={tab !== "all" || Object.keys(filters.params).length > 0}
+        narrowed={tab !== "all" || narrowedByFilter}
         archivedTab={tab === "archived"}
       />
 
-      <DataState
-        skeleton={view === "list" ? <ListSkeleton /> : undefined}
-        loading={list.loading}
-        error={list.items.length ? null : list.error}
-        empty={filtered.length === 0}
-        emptyMessage={list.items.length === 0 ? emptyByTab[tab] : t.emptyFilter}
-        onRetry={list.reload}
+      {/* The search and its rows in one card, as on every list. */}
+      <ListSheet
+        tools={
+          filters.bar(
+            <div className="flex h-11 items-center gap-1 rounded-[var(--radius)] pointer-fine:h-10 border border-line bg-paper-raised p-1">
+              <button
+                onClick={() => setView("list")}
+                aria-label={t.listView}
+                aria-pressed={view === "list"}
+                className={cn(
+                  "cursor-pointer rounded-[0.5625rem] p-2 transition-colors",
+                  view === "list" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
+                )}
+              >
+                <IconListView className="size-4" aria-hidden />
+              </button>
+              <button
+                onClick={() => setView("grid")}
+                aria-label={t.gridView}
+                aria-pressed={view === "grid"}
+                className={cn(
+                  "cursor-pointer rounded-[0.5625rem] p-2 transition-colors",
+                  view === "grid" ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink"
+                )}
+              >
+                <IconDashboard className="size-4" aria-hidden />
+              </button>
+            </div>
+          )
+        }
       >
-        {view === "list" ? <ProductTable {...rowProps} /> : <ProductGrid {...rowProps} />}
-        <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
-      </DataState>
+        <DataState
+          skeleton={view === "list" ? <ListSkeleton /> : undefined}
+          loading={list.loading}
+          error={list.items.length ? null : list.error}
+          empty={filtered.length === 0 && !firstProduct}
+          emptyMessage={narrowedByFilter ? t.emptyFilter : emptyByTab[tab]}
+          onRetry={list.reload}
+        >
+          {firstProduct ? (
+            <EmptyState
+              icon={<IconProducts aria-hidden />}
+              title={t.emptyAll}
+              description={t.emptyAllHint}
+              action={
+                <Button asChild>
+                  <Link to="/catalog/new">{t.addFirst}</Link>
+                </Button>
+              }
+            />
+          ) : view === "list" ? (
+            <ProductTable {...rowProps} />
+          ) : (
+            <div className="p-3">
+              <ProductGrid {...rowProps} />
+            </div>
+          )}
+          <div className="pb-3 empty:hidden">
+            <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
+          </div>
+        </DataState>
+      </ListSheet>
 
       {toRemove && (
         <ProductRemoveDialog
@@ -406,69 +425,65 @@ interface RowsProps {
 }
 
 function ProductTable({ products, t, statusLabel, renderActions, selection }: RowsProps) {
+  const columns: Column<Product>[] = [
+    {
+      key: "tick",
+      header: <SelectAllCheckbox selection={selection} products={products} />,
+      tick: true,
+      headerClassName: "w-10 ps-4",
+      className: "ps-4",
+      cell: (product) => <SelectRowCheckbox selection={selection} product={product} />,
+    },
+    {
+      key: "product",
+      header: t.colProduct,
+      cell: (product) => (
+        <div className="flex items-center gap-3">
+          <ProductImage media={primaryImage(product)} alt={product.name} className="size-10 shrink-0 rounded-[0.5625rem]" size={40} />
+          <div className="min-w-0">
+            <Link to={`/catalog/${product.id}`} className="font-medium text-ink hover:text-primary">
+              {product.name}
+            </Link>
+            <div className="text-xs text-ink-soft">
+              {formatProductCode(product.productCode) && <>{formatProductCode(product.productCode)} · </>}
+              {product.slug}
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "status",
+      header: t.colStatus,
+      cell: (product) => (
+        <span className="inline-flex flex-wrap items-center gap-y-1" title={missingWeight(product) ? t.noWeightHint : undefined}>
+          <StatusBadge value={product.status} text={statusLabel(product.status)} />
+          <NoWeightBadge product={product} t={t} />
+          {PREORDERS_ENABLED && <PreorderBadge product={product} className="ms-1.5" />}
+        </span>
+      ),
+    },
+    { key: "price", header: t.colPrice, className: "text-ink-soft", cell: (product) => priceRange(product) },
+    { key: "stock", header: t.colStock, className: "whitespace-nowrap text-ink-soft", cell: (product) => stockSummary(product, t) },
+    {
+      key: "created",
+      header: t.colCreated,
+      className: "whitespace-nowrap text-ink-soft",
+      phoneHidden: true,
+      cell: (product) => formatDate(product.createdAt),
+    },
+    {
+      key: "actions",
+      header: <span className="sr-only">{t.colActions}</span>,
+      align: "end",
+      className: "whitespace-nowrap",
+      cell: renderActions,
+    },
+  ];
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line">
-      <table className="w-full min-w-[820px] text-sm">
-        <thead>
-          <tr className="border-b border-line bg-paper-raised text-start text-xs uppercase tracking-wide text-ink-soft">
-            <th className="w-10 py-3 ps-4">
-              <SelectAllCheckbox selection={selection} products={products} />
-            </th>
-            <th className="w-14 px-4 py-3 font-medium" />
-            <th className="px-4 py-3 text-start font-medium">{t.colProduct}</th>
-            <th className="px-4 py-3 text-start font-medium">{t.colStatus}</th>
-            <th className="px-4 py-3 text-start font-medium">{t.colPrice}</th>
-            <th className="px-4 py-3 text-start font-medium">{t.colStock}</th>
-            <th className="px-4 py-3 text-start font-medium">{t.colCreated}</th>
-            <th className="px-4 py-3 font-medium">
-              <span className="sr-only">{t.colActions}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {products.map((product) => (
-            <tr key={product.id} className="border-b border-line last:border-0 hover:bg-paper-raised">
-              <td className="py-2 ps-4">
-                <SelectRowCheckbox selection={selection} product={product} />
-              </td>
-              <td className="py-2 ps-4">
-                <ProductImage
-                  media={primaryImage(product)}
-                  alt={product.name}
-                  className="size-10"
-                  size={40}
-                />
-              </td>
-              <td className="px-4 py-3">
-                <Link
-                  to={`/catalog/${product.id}`}
-                  className="font-medium text-ink hover:text-primary"
-                >
-                  {product.name}
-                </Link>
-                {formatProductCode(product.productCode) && (
-                  <span className="ms-1.5 text-xs text-ink-soft">
-                    · {formatProductCode(product.productCode)}
-                  </span>
-                )}
-                <div className="text-xs text-ink-soft">{product.slug}</div>
-              </td>
-              <td className="px-4 py-3">
-                <span className="inline-flex flex-wrap items-center gap-y-1" title={missingWeight(product) ? t.noWeightHint : undefined}>
-                  <StatusBadge value={product.status} text={statusLabel(product.status)} />
-                  <NoWeightBadge product={product} t={t} />
-                {PREORDERS_ENABLED && <PreorderBadge product={product} className="ms-1.5" />}
-                </span>
-              </td>
-              <td className="px-4 py-3 text-ink-soft">{priceRange(product)}</td>
-              <td className="px-4 py-3 text-ink-soft">{stockSummary(product, t)}</td>
-              <td className="px-4 py-3 whitespace-nowrap text-ink-soft">{formatDate(product.createdAt)}</td>
-              <td className="px-4 py-3 text-end whitespace-nowrap">{renderActions(product)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Card className="p-0">
+      <DataTable columns={columns} rows={products} rowKey={(product) => product.id} minWidth="820px" />
+    </Card>
   );
 }
 

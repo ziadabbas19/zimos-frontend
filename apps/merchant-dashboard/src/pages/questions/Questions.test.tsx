@@ -44,7 +44,7 @@ describe("QuestionsPage", () => {
 
     await waitFor(() => expect(callsTo(calls, "PATCH", "/product-questions/q_1")).toHaveLength(1));
     expect(callsTo(calls, "PATCH", "/product-questions/q_1")[0].body).toEqual({ answer: "No, it is pre-washed.", status: "published" });
-    expect(await screen.findByText("Published — it's on the product page now.")).toBeInTheDocument();
+    expect(await screen.findByText("Published. It's on the product page now.")).toBeInTheDocument();
   });
 
   it("says so when nothing is waiting, in formal Arabic too", async () => {

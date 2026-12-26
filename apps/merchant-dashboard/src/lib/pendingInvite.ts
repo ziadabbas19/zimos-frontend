@@ -1,3 +1,5 @@
+import { pendingAssistantPath } from "./pendingAssistant";
+
 /**
  * The team invite being accepted (pages/InviteAcceptPage), kept for this tab
  * while its owner leaves the page to sign in, sign up or go through Google:
@@ -51,8 +53,8 @@ export function clearPendingInvite(): void {
   }
 }
 
-/** Where a sign-in or sign-up goes next: back to the invite being accepted, else the store picker. */
+/** Where a sign-in or sign-up goes next: back to the invite being accepted or the assistant being connected, else the store picker. */
 export function afterSignInPath(): string {
   const pending = readPendingInvite();
-  return pending ? invitePath(pending.token) : "/workspaces";
+  return pending ? invitePath(pending.token) : (pendingAssistantPath() ?? "/workspaces");
 }
