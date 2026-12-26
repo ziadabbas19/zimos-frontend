@@ -101,7 +101,7 @@ describe("the protection page", () => {
     expect(vpn).toHaveAccessibleDescription(expect.stringContaining("No effect for now"));
     const networkRate = screen.getByRole("switch", { name: /Low delivery rate/ });
     expect(networkRate).toBeDisabled();
-    expect(networkRate).toHaveAccessibleDescription(expect.stringContaining("delivery rates across stores are not computed yet"));
+    expect(networkRate).toHaveAccessibleDescription(expect.stringContaining("orders are not checked against delivery rates across stores yet"));
     // Unset, the bot guard follows the platform default, here on — and says so.
     const bot = screen.getByRole("switch", { name: /Bot protection/ });
     expect(bot).toBeChecked();

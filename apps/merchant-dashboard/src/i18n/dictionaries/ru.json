@@ -5113,7 +5113,7 @@
   "Not set for this store, so it follows the platform default: on.": "Для этого магазина не задано, поэтому действует значение платформы по умолчанию: включено.",
   "Not set for this store, so it follows the platform default: off.": "Для этого магазина не задано, поэтому действует значение платформы по умолчанию: выключено.",
   "No effect for now: the platform has no service connected that tells a visitor's country or VPN, so this rule never fires. You can switch it off.": "Пока не действует: на платформе не подключён сервис, определяющий страну посетителя или VPN, поэтому это правило не срабатывает. Его можно выключить.",
-  "No effect for now: delivery rates across stores are not computed yet, so this rule never fires. You can switch it off.": "Пока не действует: доля доставленных по магазинам ещё не рассчитывается, поэтому это правило не срабатывает. Его можно выключить.",
+  "No effect for now: orders are not checked against delivery rates across stores yet, so this rule never fires. You can switch it off.": "Пока не действует: заказы ещё не проверяются по доле доставленных по магазинам, поэтому это правило не срабатывает. Его можно выключить.",
   "No effect for now: no challenge provider is connected to the platform.": "Пока не действует: к платформе не подключён провайдер проверки.",
   "No effect for now: hiding the store from visitors is not switched on for the platform.": "Пока не действует: скрытие магазина от посетителей не включено на платформе.",
   "No effect for now: the platform can't tell a visitor's country yet.": "Пока не действует: платформа пока не определяет страну посетителя.",

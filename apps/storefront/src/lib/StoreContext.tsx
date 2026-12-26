@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { createContext, use, useContext, useEffect, useMemo, type ReactNode } from "react";
 import type { MoneyFormat } from "./moneyFormat";
 import { withDigits } from "./digits";
 import type { XsStorePages } from "./xsStorePages";
@@ -22,6 +22,7 @@ import {
   dirFor,
   formatPrice,
   getDictionary,
+  hasFrench,
   intlLocaleFor,
   numberLocaleFor,
   pickText,
@@ -149,6 +150,17 @@ function build(locale: Locale, store: StoreInfo | null): StoreContextValue {
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 /**
+ * Asked once: `use` needs the same promise on every render. When the load
+ * fails the page goes on in English: a shopper on a weak network can still
+ * buy, where a thrown error would take the page away.
+ */
+let asked: Promise<unknown> | null = null;
+function frenchWords(): Promise<unknown> {
+  asked ??= import("./i18nFrWords").catch(() => undefined);
+  return asked;
+}
+
+/**
  * Hands the resolved locale and a few store facts to client components. Only
  * serialisable values cross the server→client boundary; the dictionary (which
  * holds functions) is looked up again on this side.
@@ -162,6 +174,9 @@ export function StoreContextProvider({
   store: StoreInfo;
   children: ReactNode;
 }) {
+  // A French page's client components wait for its words (the shopper reads the
+  // server's page meanwhile). Arabic and English come with the page.
+  if (locale === "fr" && !hasFrench()) use(frenchWords());
   const value = useMemo(() => build(locale, store), [locale, store]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

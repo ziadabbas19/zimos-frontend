@@ -11,7 +11,6 @@ import {
   arCount,
   type ArabicNoun,
 } from "./arabicCount";
-import { fr } from "./i18nFr";
 
 /**
  * Storefront UI strings. Every customer-facing label lives here, in both
@@ -1871,7 +1870,16 @@ const ar: Dictionary = {
   },
 };
 
-const DICTIONARIES: Record<Locale, Dictionary> = { ar, en, fr };
+const DICTIONARIES: Partial<Record<Locale, Dictionary>> = { ar, en };
+
+/** French is a file of its own, given by loading lib/i18nFrWords: few stores speak it, and every shopper would download it. */
+export function addFrench(words: Dictionary): void {
+  DICTIONARIES.fr = words;
+}
+
+export function hasFrench(): boolean {
+  return DICTIONARIES.fr !== undefined;
+}
 
 /**
  * Works anywhere — server components, client components, plain modules. On
@@ -1879,5 +1887,5 @@ const DICTIONARIES: Record<Locale, Dictionary> = { ar, en, fr };
  * takes its words from useStore(), which does the same.
  */
 export function getDictionary(locale: Locale): Dictionary {
-  return withDigits(DICTIONARIES[locale] ?? DICTIONARIES[DEFAULT_LOCALE], requestMoneyFormat());
+  return withDigits(DICTIONARIES[locale] ?? (locale === "fr" ? en : ar), requestMoneyFormat());
 }
