@@ -2321,7 +2321,6 @@
   "Previous period": "上一时间段",
   "No previous period to compare": "没有可对比的上一时间段",
   "Gross sales": "总销售额",
-  "Value of the orders placed, minus cancelled and rejected ones.": "已下单订单的金额，扣除已取消和已拒绝的订单。",
   "Orders placed in this period.": "此时间段内下的订单。",
   "Gross sales ÷ orders.": "总销售额 ÷ 订单数。",
   "Orders delivered": "已送达订单",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "每日订单数，与上一时间段对比。",
   "Sales breakdown": "销售明细",
   "Where the money in this period stands.": "此时间段内的资金情况。",
-  "All placed orders, minus cancelled and rejected": "所有已下单订单，扣除已取消和已拒绝的",
   "Orders that reached the customer": "已送到客户手中的订单",
   "Payments recorded": "已记录的付款",
   "Money given back": "已退还的款项",
@@ -13155,5 +13153,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "“{carrier}”不能作为手动快递名称。要用{carrier}发货，请先在“应用”中连接，然后选择{carrier}选项。",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "为每个订单记录一个手动发货单。请在“应用”中连接快递公司，以便在这里预约。",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "没有 Webhook 监听新订单。请在“应用”的“其他应用”下添加一个。",
-  "A minimum order amount is set in Discounts → Minimum order.": "最低订单金额在「折扣」→「最低订单金额」中设置。"
+  "A minimum order amount is set in Discounts → Minimum order.": "最低订单金额在「折扣」→「最低订单金额」中设置。",
+  "Cancelled orders": "已取消的订单",
+  "Every order placed, cancelled ones included.": "所有已下的订单，包括已取消的订单。"
 }

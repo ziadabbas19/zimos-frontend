@@ -2321,7 +2321,6 @@
   "Previous period": "Kipindi kilichotangulia",
   "No previous period to compare": "Hakuna kipindi kilichotangulia cha kulinganisha",
   "Gross sales": "Mauzo ya jumla",
-  "Value of the orders placed, minus cancelled and rejected ones.": "Thamani ya oda zilizowekwa, bila zilizoghairiwa na kukataliwa.",
   "Orders placed in this period.": "Oda zilizowekwa katika kipindi hiki.",
   "Gross sales ÷ orders.": "Mauzo ya jumla ÷ oda.",
   "Orders delivered": "Oda zilizowasilishwa",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "Oda kwa siku, dhidi ya kipindi kilichotangulia.",
   "Sales breakdown": "Mchanganuo wa mauzo",
   "Where the money in this period stands.": "Pesa za kipindi hiki zilipo.",
-  "All placed orders, minus cancelled and rejected": "Oda zote zilizowekwa, bila zilizoghairiwa na kukataliwa",
   "Orders that reached the customer": "Oda zilizomfikia mteja",
   "Payments recorded": "Malipo yaliyorekodiwa",
   "Money given back": "Pesa zilizorudishwa",
@@ -13155,5 +13153,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "“{carrier}” haiwezi kuwa jina la msafirishaji wa mkono. Ili kusafirisha na {carrier}, iunganishe kwenye Programu, kisha uchague chaguo la {carrier}.",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "Inarekodi usafirishaji wa mkono kwa kila oda. Unganisha msafirishaji kwenye Programu ili kuweka kutoka hapa.",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "Hakuna webhook inayosikiliza oda mpya. Ongeza moja kwenye Programu, chini ya “Programu nyingine yoyote”.",
-  "A minimum order amount is set in Discounts → Minimum order.": "Kiasi cha chini cha oda kinawekwa kwenye Mapunguzo → Oda ya chini kabisa."
+  "A minimum order amount is set in Discounts → Minimum order.": "Kiasi cha chini cha oda kinawekwa kwenye Mapunguzo → Oda ya chini kabisa.",
+  "Cancelled orders": "Oda zilizoghairiwa",
+  "Every order placed, cancelled ones included.": "Oda zote zilizowekwa, pamoja na zilizoghairiwa."
 }

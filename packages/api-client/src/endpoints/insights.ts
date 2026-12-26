@@ -17,6 +17,10 @@ export type InsightsMetricKey =
   | "visits"
   | "orders"
   | "sales"
+  | "cancelledSales"
+  | "returnedSales"
+  | "refunds"
+  | "netSales"
   | "averageOrderValue"
   | "addToCart"
   | "checkouts"
@@ -43,6 +47,7 @@ export interface InsightsDay {
   date: string;
   visits: number;
   orders: number;
+  /** Total sales: every order placed, the cancelled ones too. */
   sales: number;
   addToCart: number;
   checkouts: number;
@@ -52,7 +57,9 @@ export interface InsightsDay {
   confirmed: number;
   delivered: number;
   // What the day's average and rates are worked out from. Absent from an API older than them.
-  /** Orders that are not cancelled: sales ÷ these is the day's average order. */
+  /** Total sales less cancelled orders, orders that came back and refunds. */
+  netSales?: number;
+  /** Orders that are not cancelled. */
   liveOrders?: number;
   /** COD orders whose call ended: confirmed ÷ these. */
   decided?: number;

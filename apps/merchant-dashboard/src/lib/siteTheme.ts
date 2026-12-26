@@ -11,7 +11,7 @@ import { preferScheme } from "@store-builder/ui/appearance";
  * What opens, on those screens:
  *   1. a look chosen in this dashboard on this device (lib/appearance.ts);
  *   2. else the site's theme, from the cookie;
- *   3. else dark on a computer, Light on a phone or a tablet.
+ *   3. else what the device is set to, followed as it changes.
  * Everywhere else in the dashboard: 1, 3.
  *
  * The pre-paint script in index.html does the same before the first frame,
@@ -20,11 +20,8 @@ import { preferScheme } from "@store-builder/ui/appearance";
 
 export type SiteTheme = "light" | "dark";
 
-/**
- * A computer: its main pointer is a mouse or a trackpad. Asked of the pointer
- * and not of the width, so a window made narrow does not change its look.
- */
-export const DARK_BY_DEFAULT = "(hover: hover) and (pointer: fine)";
+/** The device's own setting; one that has none counts as light. */
+export const DEVICE_DARK = "(prefers-color-scheme: dark)";
 
 export const SITE_THEME_COOKIE = "zimos-theme";
 
@@ -64,8 +61,8 @@ function cookies(): string {
   }
 }
 
-/** While nothing was chosen here: the site's theme on those screens, else dark on a computer and Light on the rest. */
+/** While nothing was chosen here: the site's theme on those screens, else the device's. */
 export function followSiteTheme(pathname: string, cookieString: string = cookies()): void {
   const site = isSiteThemedPath(pathname) ? readSiteTheme(cookieString) : null;
-  preferScheme(site ?? (window.matchMedia(DARK_BY_DEFAULT).matches ? "dark" : null));
+  preferScheme(site ?? (window.matchMedia(DEVICE_DARK).matches ? "dark" : null));
 }

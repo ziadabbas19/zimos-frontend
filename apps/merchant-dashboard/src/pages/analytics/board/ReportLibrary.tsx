@@ -34,6 +34,7 @@ interface Listed extends ReportLinkItem {
 const EXPLORED: Array<[ListCategory, BoardMetric, ExploreBy]> = [
   ["sales", "grossSales", "time"],
   ["sales", "deliveredSales", "time"],
+  ["sales", "netSales", "product"],
   ["sales", "discounts", "product"],
   ["sales", "units", "product"],
   ["sales", "averageOrderValue", "channel"],

@@ -2321,7 +2321,6 @@
   "Previous period": "Предыдущий период",
   "No previous period to compare": "Нет предыдущего периода для сравнения",
   "Gross sales": "Валовые продажи",
-  "Value of the orders placed, minus cancelled and rejected ones.": "Сумма оформленных заказов за вычетом отменённых и отклонённых.",
   "Orders placed in this period.": "Заказы, оформленные за этот период.",
   "Gross sales ÷ orders.": "Валовые продажи ÷ заказы.",
   "Orders delivered": "Доставленные заказы",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "Заказы по дням в сравнении с предыдущим периодом.",
   "Sales breakdown": "Структура продаж",
   "Where the money in this period stands.": "Где находятся деньги за этот период.",
-  "All placed orders, minus cancelled and rejected": "Все оформленные заказы за вычетом отменённых и отклонённых",
   "Orders that reached the customer": "Заказы, дошедшие до клиента",
   "Payments recorded": "Записанные платежи",
   "Money given back": "Возвращённые деньги",
@@ -13213,5 +13211,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "«{carrier}» нельзя использовать как название курьера вручную. Чтобы отправлять через {carrier}, подключите его в «Приложениях», затем выберите вариант {carrier}.",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "Записывает отправление вручную для каждого заказа. Подключите службу доставки в «Приложениях», чтобы оформлять отсюда.",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "Ни один вебхук не слушает новые заказы. Добавьте его в «Приложениях», в «Любое другое приложение».",
-  "A minimum order amount is set in Discounts → Minimum order.": "Минимальная сумма заказа задаётся в «Скидки» → «Минимальный заказ»."
+  "A minimum order amount is set in Discounts → Minimum order.": "Минимальная сумма заказа задаётся в «Скидки» → «Минимальный заказ».",
+  "Cancelled orders": "Отменённые заказы",
+  "Every order placed, cancelled ones included.": "Все оформленные заказы, включая отменённые."
 }

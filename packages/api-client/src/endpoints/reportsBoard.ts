@@ -27,6 +27,7 @@ export interface ReportsBoardVisitNumbers {
 export interface ReportsBoardOrderNumbers {
   orders: number;
   sales: number;
+  netSales: number;
   grossSales: number;
   discounts: number;
   units: number;

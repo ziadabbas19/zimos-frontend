@@ -2321,7 +2321,6 @@
   "Previous period": "前の期間",
   "No previous period to compare": "比較できる前の期間がありません",
   "Gross sales": "総売上",
-  "Value of the orders placed, minus cancelled and rejected ones.": "受けた注文の金額から、キャンセルと拒否された分を引いたものです。",
   "Orders placed in this period.": "この期間に受けた注文数です。",
   "Gross sales ÷ orders.": "総売上 ÷ 注文数。",
   "Orders delivered": "配達済みの注文",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "1 日あたりの注文数を、前の期間と比較します。",
   "Sales breakdown": "売上の内訳",
   "Where the money in this period stands.": "この期間のお金の状況です。",
-  "All placed orders, minus cancelled and rejected": "受けた注文すべて(キャンセルと拒否を除く)",
   "Orders that reached the customer": "お客様に届いた注文",
   "Payments recorded": "記録された入金",
   "Money given back": "お客様へ戻した金額",
@@ -13155,5 +13153,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "「{carrier}」は手動の配送会社名にできません。{carrier} で発送するには、「アプリ」で接続してから {carrier} を選んでください。",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "各注文に手動の配送を記録します。ここから手配するには、「アプリ」で配送会社を接続してください。",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "新しい注文を受け取る Webhook がありません。「アプリ」の「その他のアプリ」で追加してください。",
-  "A minimum order amount is set in Discounts → Minimum order.": "最低注文額は「割引」→「最低注文額」で設定します。"
+  "A minimum order amount is set in Discounts → Minimum order.": "最低注文額は「割引」→「最低注文額」で設定します。",
+  "Cancelled orders": "キャンセルされた注文",
+  "Every order placed, cancelled ones included.": "キャンセル分を含む、受け付けたすべての注文。"
 }

@@ -2321,7 +2321,6 @@
   "Previous period": "Periodo anterior",
   "No previous period to compare": "No hay periodo anterior con el que comparar",
   "Gross sales": "Ventas brutas",
-  "Value of the orders placed, minus cancelled and rejected ones.": "Valor de los pedidos realizados, menos los cancelados y rechazados.",
   "Orders placed in this period.": "Pedidos realizados en este periodo.",
   "Gross sales ÷ orders.": "Ventas brutas ÷ pedidos.",
   "Orders delivered": "Pedidos entregados",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "Pedidos por día, frente al periodo anterior.",
   "Sales breakdown": "Desglose de ventas",
   "Where the money in this period stands.": "Cómo está el dinero de este periodo.",
-  "All placed orders, minus cancelled and rejected": "Todos los pedidos realizados, menos cancelados y rechazados",
   "Orders that reached the customer": "Pedidos que llegaron al cliente",
   "Payments recorded": "Pagos registrados",
   "Money given back": "Dinero devuelto",
@@ -13155,5 +13153,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "“{carrier}” no puede ser el nombre de un transportista manual. Para enviar con {carrier}, conéctalo en Apps y elige la opción {carrier}.",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "Registra un envío manual por cada pedido. Conecta un transportista en Apps para reservar desde aquí.",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "Ningún webhook escucha los pedidos nuevos. Añade uno en Apps, en «Cualquier otra app».",
-  "A minimum order amount is set in Discounts → Minimum order.": "El importe mínimo de pedido se define en Descuentos → Pedido mínimo."
+  "A minimum order amount is set in Discounts → Minimum order.": "El importe mínimo de pedido se define en Descuentos → Pedido mínimo.",
+  "Cancelled orders": "Pedidos cancelados",
+  "Every order placed, cancelled ones included.": "Todos los pedidos realizados, incluidos los cancelados."
 }

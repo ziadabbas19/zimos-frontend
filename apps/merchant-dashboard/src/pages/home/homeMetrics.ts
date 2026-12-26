@@ -48,8 +48,9 @@ const LOST = "/abandoned-carts";
 /** What each of Home's four numbers can be, in the order they are offered. */
 export const HOME_METRICS: readonly HomeMetric[] = [
   { id: "sales", title: { en: "Total sales", ar: "إجمالي المبيعات" }, kind: "money", icon: IconWallet, to: "/analytics", day: (d) => d.sales },
+  { id: "netSales", title: { en: "Net sales", ar: "صافي المبيعات" }, kind: "money", icon: IconConfirm, to: "/analytics", day: (d) => d.netSales ?? null },
   { id: "orders", title: { en: "Orders", ar: "الطلبات" }, kind: "count", icon: IconOrders, to: "/orders", day: (d) => d.orders },
-  { id: "averageOrderValue", title: { en: "Average order value", ar: "متوسط قيمة الطلب" }, kind: "money", icon: IconReceipt, to: "/analytics", day: (d) => per(d.sales, d.liveOrders) },
+  { id: "averageOrderValue", title: { en: "Average order value", ar: "متوسط قيمة الطلب" }, kind: "money", icon: IconReceipt, to: "/analytics", day: (d) => per(d.sales, d.orders) },
   { id: "conversionRate", title: { en: "Conversion rate", ar: "معدل التحويل" }, kind: "rate", icon: IconTarget, to: VISITS, day: (d) => per(d.purchases, d.visits, 100) },
   { id: "visits", title: { en: "Visits", ar: "الزيارات" }, kind: "count", icon: IconEye, to: VISITS, day: (d) => d.visits },
   { id: "netProfit", title: { en: "Net profit", ar: "صافي الربح" }, kind: "money", icon: IconTrendUp, to: "/analytics", day: (d) => d.netProfit ?? null },

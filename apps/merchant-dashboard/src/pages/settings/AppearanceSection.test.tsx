@@ -6,6 +6,7 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { GlassToggle } from "@/components/GlassToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { restoreAppearance, setGlow } from "@/lib/appearance";
+import { followSiteTheme } from "@/lib/siteTheme";
 import { AppearanceSection } from "./AppearanceSection";
 
 const html = document.documentElement;
@@ -66,6 +67,7 @@ const slide = (slider: HTMLElement, value: number) => fireEvent.change(slider, {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  followSiteTheme("/");
   blankPage();
 });
 
@@ -84,12 +86,13 @@ describe("Language and look: the three looks", () => {
     expect(kept()).toEqual({});
   });
 
-  it("opens in Light while nothing was chosen here, on a dark device too", () => {
+  it("opens as the device is set while nothing was chosen here", () => {
     device({ dark: true });
+    followSiteTheme("/settings");
     renderWithProviders(<AppearanceSection />);
-    expect(look("Light")).toHaveAttribute("aria-checked", "true");
-    expect(html).not.toHaveClass("dark");
-    expect(html).toHaveAttribute("data-look", "light");
+    expect(look("Dark")).toHaveAttribute("aria-checked", "true");
+    expect(html).toHaveClass("dark");
+    expect(html).toHaveAttribute("data-look", "dark");
     expect(html).not.toHaveAttribute("data-tone");
     expect(kept()).toEqual({});
   });
@@ -727,6 +730,7 @@ describe("before the first paint", () => {
       const byThePage = drawn();
 
       blankPage();
+      followSiteTheme("/");
       restoreAppearance();
       expect(drawn(), JSON.stringify([storage, settings ?? {}])).toEqual(byThePage);
     }

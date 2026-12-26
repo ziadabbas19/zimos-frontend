@@ -292,7 +292,7 @@ function OrderTableRow({
             ))}
           </div>
           <div className="mt-0.5 flex items-center gap-1.5 text-xs leading-5 whitespace-nowrap text-ink-soft">
-            <bdi dir="ltr" className="font-medium text-ink tabular-nums">
+            <bdi dir="ltr" className="tabular-nums">
               {order.orderNumber}
             </bdi>
             {rawPhone && (
@@ -335,12 +335,13 @@ function OrderTableRow({
                         />
                       )}
                     </span>
-                    <span className="min-w-0 text-xs leading-4">
-                      <bdi className="line-clamp-2 text-left text-ink rtl:text-right" title={item.productNameSnapshot}>
+                    {/* The page's side, not the name's: an Arabic name in an English table starts where its column does. */}
+                    <span className="min-w-0 text-left text-xs leading-4 rtl:text-right">
+                      <bdi className="line-clamp-2 text-ink" title={item.productNameSnapshot}>
                         {item.productNameSnapshot}
                       </bdi>
                       <span className="text-ink-soft">
-                        <b dir="ltr" className="font-semibold tabular-nums">
+                        <b dir="ltr" className="font-medium tabular-nums">
                           ×{item.quantity}
                         </b>
                         {variant && (
@@ -362,7 +363,7 @@ function OrderTableRow({
         {DELIVERY_ODDS_ENABLED && <td className="px-2">{odds ? <DeliveryOddsPill odds={odds} muted={closed} /> : null}</td>}
 
         <td className="px-2 whitespace-nowrap">
-          <span data-vt-part="amount" className="inline-block text-[15px] font-semibold text-ink tabular-nums">
+          <span data-vt-part="amount" className="inline-block text-sm font-medium text-ink tabular-nums">
             <bdi>{money}</bdi>
           </span>
         </td>
