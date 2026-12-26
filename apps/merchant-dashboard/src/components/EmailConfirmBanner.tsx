@@ -1,4 +1,4 @@
-import { MailWarning } from "lucide-react";
+import { IconMailWarning } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { useAuth } from "@/context/AuthContext";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
@@ -35,7 +35,7 @@ export function EmailConfirmBanner() {
       data-testid="email-confirm-banner"
       className="mb-4 flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-primary/30 bg-primary-soft px-4 py-3 text-sm text-ink"
     >
-      <MailWarning className="size-4 shrink-0 text-primary" aria-hidden />
+      <IconMailWarning className="size-4 shrink-0 text-primary" aria-hidden />
       <p className="min-w-0 flex-1">{fmt(t.text, { email: ltr(maskEmail(user.email)) })}</p>
       <Button size="sm" className="min-h-11 w-full sm:w-auto" onClick={openEmailConfirm}>
         {t.enterCode}

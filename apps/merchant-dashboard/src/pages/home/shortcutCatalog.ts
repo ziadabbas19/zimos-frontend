@@ -1,6 +1,6 @@
-import { PackagePlus, Plus, type LucideIcon } from "lucide-react";
+import { IconPackagePlus, IconPlus, type IconComponent } from "@/components/icons";
 import type { Permission, PlanFeatureKey } from "@store-builder/api-client";
-import type { Locale, Messages } from "@/i18n/LocaleContext";
+import { textIn, type Locale, type Messages } from "@/i18n/LocaleContext";
 import { hasAnyPermission } from "@/lib/permissions";
 import { NAV_GROUPS, NAV_GROUP_LABELS, NAV_ITEMS, NAV_LABELS, findNavItem, type NavGroupKey, type NavKey } from "@/lib/navigation";
 import type { Searchable } from "@/lib/search/match";
@@ -42,6 +42,8 @@ export type ShortcutId =
   | "automations"
   | "ai_studio"
   | "website"
+  | "store_pages"
+  | "collections"
   | "blog"
   | "funnels"
   | "shoppable_images"
@@ -71,21 +73,27 @@ export type ShortcutBadge = "awaiting" | "reviews" | "unread";
 /** The side menu's groups, and "more" for what sits under no heading there. */
 export type ShortcutCategory = NavGroupKey | "more";
 
-export interface ShortcutEntry {
-  id: ShortcutId;
-  to: string;
-  icon: LucideIcon;
+/** What a row's editor lists: a page of the Home row, or a card of the Analytics board. */
+export interface RowEntry {
+  id: string;
+  icon: IconComponent;
   title: Record<Locale, string>;
-  category: ShortcutCategory;
+  category: string;
   /** The role must hold one of these (lib/permissions). None: any member. */
   requires?: readonly Permission[];
   /** Out while the store's plan lacks it and the server refuses it. */
   plan?: PlanFeatureKey;
+  /** What the editor's search looks through. */
+  search: Searchable;
+}
+
+export interface ShortcutEntry extends RowEntry {
+  id: ShortcutId;
+  to: string;
+  category: ShortcutCategory;
   badge?: ShortcutBadge;
   /** Drawn as the row's main action. */
   primary?: boolean;
-  /** What the editor's search looks through. */
-  search: Searchable;
 }
 
 /** The row's own words where they differ from the side menu's. */
@@ -95,14 +103,14 @@ const OWN_TITLES = {
     add_product: "Add product",
     confirmation_queue: "Confirm orders",
     orders: "All orders",
-    website: "Edit website",
+    website: "Edit the store",
   },
   ar: {
     new_order: "طلب جديد",
     add_product: "إضافة منتج",
     confirmation_queue: "تأكيد الطلبات",
     orders: "كل الطلبات",
-    website: "تعديل الموقع",
+    website: "تعديل المتجر",
   },
 } satisfies Messages<"new_order" | "add_product" | "confirmation_queue" | "orders" | "website">;
 
@@ -142,6 +150,8 @@ const PAGES: PageDef[] = [
   { id: "automations", nav: "automations" },
   { id: "ai_studio", nav: "ai" },
   { id: "website", nav: "website" },
+  { id: "store_pages", nav: "storePages" },
+  { id: "collections", nav: "collections" },
   { id: "blog", nav: "blog" },
   { id: "funnels", nav: "funnels" },
   { id: "shoppable_images", nav: "shoppableImages" },
@@ -165,7 +175,7 @@ const PAGES: PageDef[] = [
 ];
 
 function ownTitle(id: ShortcutId, locale: Locale): string | undefined {
-  return (OWN_TITLES[locale] as Partial<Record<ShortcutId, string>>)[id];
+  return (textIn(OWN_TITLES, locale) as Partial<Record<ShortcutId, string>>)[id];
 }
 
 /** The side menu group of the page `to` opens, or "more" for what sits under no heading there. */
@@ -195,7 +205,7 @@ function page({ id, nav, plan, badge }: PageDef): ShortcutEntry | null {
 }
 
 /** An action opens to whoever may open the page it sits under, as the row always did. */
-function action(id: "new_order" | "add_product", to: string, icon: LucideIcon, primary = false): ShortcutEntry {
+function action(id: "new_order" | "add_product", to: string, icon: IconComponent, primary = false): ShortcutEntry {
   return withSearch({
     id,
     to,
@@ -209,8 +219,8 @@ function action(id: "new_order" | "add_product", to: string, icon: LucideIcon, p
 
 /** Every shortcut this build offers. */
 export const SHORTCUT_CATALOG: readonly ShortcutEntry[] = [
-  action("new_order", "/orders/new", Plus, true),
-  action("add_product", "/catalog/new", PackagePlus),
+  action("new_order", "/orders/new", IconPlus),
+  action("add_product", "/catalog/new", IconPackagePlus, true),
   ...PAGES.map(page).filter((entry): entry is ShortcutEntry => entry !== null),
 ];
 
@@ -218,18 +228,18 @@ const BY_ID = new Map<string, ShortcutEntry>(SHORTCUT_CATALOG.map((entry) => [en
 
 /** The row of a member who never arranged it: the row Home always had, in its order. */
 export const DEFAULT_SHORTCUT_IDS: readonly ShortcutId[] = [
-  "new_order",
   "add_product",
-  "confirmation_queue",
-  "orders",
-  "lost_orders",
+  "funnels",
   "discounts",
-  "website",
   "store_settings",
+  "new_order",
+  "orders",
+  "confirmation_queue",
+  "lost_orders",
 ];
 
 /** The categories in the menu's order, without those nothing in `entries` sits in. */
-export function categoriesOf(entries: readonly ShortcutEntry[]): ShortcutCategory[] {
+export function categoriesOf(entries: readonly RowEntry[]): ShortcutCategory[] {
   const order: ShortcutCategory[] = [...NAV_GROUPS.flatMap((group) => (group.labelKey ? [group.labelKey] : [])), "more"];
   return order.filter((category) => entries.some((entry) => entry.category === category));
 }
@@ -241,17 +251,22 @@ export interface ShortcutAccess {
   available?: readonly string[] | null;
   /** The plan refuses this key (lib/usePlanFeatures). */
   gated?: (feature: PlanFeatureKey) => boolean;
+  /** The page is of a feature the store removed (lib/installedApps). */
+  hides?: (path: string) => boolean;
 }
 
-export function shortcutAllowed(entry: ShortcutEntry, { permissions, available, gated }: ShortcutAccess): boolean {
+export function shortcutAllowed(entry: RowEntry & { to?: string }, { permissions, available, gated, hides }: ShortcutAccess): boolean {
   if (!hasAnyPermission(permissions, entry.requires)) return false;
   if (available && !available.includes(entry.id)) return false;
+  if (entry.to !== undefined && hides?.(entry.to)) return false;
   return !(entry.plan && gated?.(entry.plan));
 }
 
 /** The entries of `ids` this member may open, in that order, each once. An id `catalog` does not know is left out. */
-export function shortcutsOf(ids: readonly string[], access: ShortcutAccess, catalog: readonly ShortcutEntry[] = SHORTCUT_CATALOG): ShortcutEntry[] {
-  const byId = catalog === SHORTCUT_CATALOG ? BY_ID : new Map<string, ShortcutEntry>(catalog.map((entry) => [entry.id, entry]));
+export function shortcutsOf(ids: readonly string[], access: ShortcutAccess): ShortcutEntry[];
+export function shortcutsOf<E extends RowEntry>(ids: readonly string[], access: ShortcutAccess, catalog: readonly E[]): E[];
+export function shortcutsOf(ids: readonly string[], access: ShortcutAccess, catalog: readonly RowEntry[] = SHORTCUT_CATALOG): RowEntry[] {
+  const byId: ReadonlyMap<string, RowEntry> = catalog === SHORTCUT_CATALOG ? BY_ID : new Map(catalog.map((entry) => [entry.id, entry]));
   return [...new Set(ids)].flatMap((id) => {
     const entry = byId.get(id);
     return entry && shortcutAllowed(entry, access) ? [entry] : [];

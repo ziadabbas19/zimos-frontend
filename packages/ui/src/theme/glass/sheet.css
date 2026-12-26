@@ -4,13 +4,13 @@
    on its own solid Tailwind classes. Fills, blur and rims come from the --lg-* variables. */
 :root:not([data-glass="off"]) {
   /* ---------------------------------------------------------------- *
-   * The dimmed page behind a sheet. Ink at 32% on a light page, black
-   * at 55% on a dark one, and no blur: the pane above it does the
+   * The page behind a sheet: faded back to white on a light page, black
+   * at 58% on a dark one, and no blur: the pane above it does the
    * frosting, and a second blur over the whole screen would cost every
    * frame of the sheet's spring.
    * ---------------------------------------------------------------- */
   [data-slot="sheet-backdrop"] {
-    background-color: color-mix(in srgb, var(--color-ink) 32%, transparent);
+    background-color: var(--scrim);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -73,23 +73,23 @@
 
   /* The close button: a small bead of glass at the end of the title. */
   [data-slot="sheet"] [data-slot="sheet-close"] {
-    background-color: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 6%, transparent);
     box-shadow: var(--lg-rim-line);
     color: var(--lg-ink-soft);
   }
   [data-slot="sheet"] [data-slot="sheet-close"]:hover {
-    background-color: color-mix(in srgb, var(--color-ink) 11%, transparent);
+    background-color: color-mix(in srgb, var(--wash) 11%, transparent);
     color: var(--color-ink);
   }
 
   /* ---------------------------------------------------------------- *
    * What sits inside a sheet. A dialog is portalled out of .glass-app,
    * so the page's control rules never reach it: the same shapes are
-   * given here — pill buttons, the secondary one a small lit pane,
-   * fields with the 0.875rem corner.
+   * given here — the secondary button a small lit pane, buttons
+   * and fields with the one corner.
    * ---------------------------------------------------------------- */
   [data-slot="sheet"] [data-slot="button"] {
-    border-radius: 9999px;
+    border-radius: var(--radius);
   }
   [data-slot="sheet"] [data-slot="button"][data-variant="outline"]:not(.zimos-glass) {
     background-color: var(--lg-control);
@@ -112,7 +112,7 @@
     --tw-shadow: 0 0 #0000;
   }
   [data-slot="sheet"] :where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], select) {
-    border-radius: 0.875rem;
+    border-radius: var(--radius);
   }
   /* The comfortable field height of the pages, where a pointer is fine
      (index.css already gives every control 44px on a touch screen). */

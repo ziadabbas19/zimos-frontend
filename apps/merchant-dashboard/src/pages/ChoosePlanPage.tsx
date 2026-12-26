@@ -14,7 +14,7 @@ import { AUTH_SUBMIT, AuthHeading, AuthShell } from "./AuthShell";
 const STRINGS = {
   en: {
     title: "Choose your plan",
-    body: "Pick the plan for your first store. You subscribe when you're ready to publish it.",
+    body: "You subscribe when you're ready to publish.",
     save: "Continue",
     saving: "Saving…",
     choose: "Choose a plan to continue.",
@@ -25,7 +25,7 @@ const STRINGS = {
   },
   ar: {
     title: "اختر خطتك",
-    body: "اختر خطة متجرك الأول. ستشترك عندما تكون جاهزًا لنشره.",
+    body: "ستشترك عندما تكون جاهزًا للنشر.",
     save: "متابعة",
     saving: "جارٍ الحفظ…",
     choose: "اختر خطة للمتابعة.",
@@ -38,9 +38,8 @@ const STRINGS = {
 
 /**
  * The step an account made through Google goes through while the server
- * requires a plan at sign-up (ProtectedRoute sends it here after the
- * username step): the plans on offer, and the terms, which the Google
- * sign-in never showed it. Starts from the plan picked on the sign-up form
+ * requires a plan at sign-up (ProtectedRoute sends it here): the plans on
+ * offer, and the terms, which the Google sign-in never showed it. Starts from the plan picked on the sign-up form
  * before going to Google, if any.
  */
 export function ChoosePlanPage() {

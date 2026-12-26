@@ -1,4 +1,5 @@
-import { getIntlLocale } from "@/i18n/LocaleContext";
+import { inLanguage, textIn, getLocale, getIntlLocale } from "@/i18n/LocaleContext";
+import { numberFormat } from "./numbers";
 
 /**
  * Picks the wording for a count in the active language. Arabic has six
@@ -20,8 +21,20 @@ export function plural(count: number, forms: PluralForms): string {
   } catch {
     /* an engine without PluralRules: the general form */
   }
-  const text = forms[rule] ?? forms.other;
-  return text.replace("{n}", new Intl.NumberFormat(locale).format(count));
+  const shown = numberFormat({}, locale).format(count);
+  const text = forms[rule] ?? (rule === "few" ? fewOf(forms.other) : undefined) ?? forms.other;
+  // "1 order" is also the form of 0 in French and of 21 in Russian, and there it has to say its own number.
+  if (rule === "one" && count !== 1 && !text.includes("{n}")) {
+    return /(?<!\d)1(?!\d)/.test(text) ? text.replace(/(?<!\d)1(?!\d)/, shown) : forms.other.replace("{n}", shown);
+  }
+  return text.replace("{n}", shown);
+}
+
+/** Russian and Polish say 2, 3 and 4 their own way; English has no form to translate it from, so their dictionaries keep it beside the general one. */
+function fewOf(other: string): string | undefined {
+  const key = `few¦${other}`;
+  const few = inLanguage(key);
+  return few === key ? undefined : few;
 }
 
 /**
@@ -79,6 +92,5 @@ const UNITS = {
 export type CountUnit = keyof typeof UNITS;
 
 export function countOf(unit: CountUnit, count: number): string {
-  const language = getIntlLocale().toLowerCase().startsWith("ar") ? "ar" : "en";
-  return plural(count, UNITS[unit][language]);
+  return plural(count, textIn<PluralForms, PluralForms>(UNITS[unit], getLocale()));
 }

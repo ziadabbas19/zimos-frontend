@@ -5,7 +5,7 @@ import { IconDelete, IconDragHandle, IconEyeOff, type IconComponent } from "@/co
 import { cn } from "@store-builder/ui";
 import type { PageElement, PageSection } from "@store-builder/api-client";
 import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
-import { ELEMENT_SPECS, sectionElements, sectionIcon, sectionLabel } from "./blocks";
+import { ELEMENT_SPECS, sectionElements, sectionIcon, sectionLabel, sectionOwnWords } from "./blocks";
 import { editorUi, elementName, useEditorLocale, type EditorLocale } from "./editorLocale";
 import { RowMenu } from "./library/RowMenu";
 import { leftUi } from "./library/strings";
@@ -98,7 +98,7 @@ export function SectionCard({
 }) {
   const locale = useEditorLocale();
   const t = leftUi(locale);
-  const label = sectionLabel(section, locale);
+  const kind = sectionLabel(section, locale);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
     attributes: { roleDescription: t.sortableRole },
@@ -108,8 +108,14 @@ export function SectionCard({
 
   const elements = sectionElements(section);
   const icon = sectionIcon(section);
-  // Under the row's name: what a one-element section says (its heading, how many slides…), else how many elements it holds.
-  const detail = elements.length === 1 ? elementSummary(elements[0], locale) : elements.length > 1 ? t.elements(elements.length) : "";
+  // A merchant finds a band by what it says, not by what kind it is: three «شبكة منتجات»
+  // in a row read alike. So a section with a heading of its own is named by it, its icon
+  // saying the kind; one without keeps its kind as the name and its gist under it.
+  const own = sectionOwnWords(section);
+  const label = own || kind;
+  const gist = elements.length === 1 ? elementSummary(elements[0], locale) : elements.length > 1 ? t.elements(elements.length) : "";
+  // A line that only repeats the name above it is left out.
+  const detail = own || gist === kind ? "" : gist;
   const touch = variant === "sheet";
   /** The row is drawn on the brand fill: what sits on it takes the fill's own text colour. */
   const onBrand = selected && !showSummary;
@@ -179,8 +185,9 @@ export function SectionCard({
               )}
             >
               <span
+                title={own && own !== kind ? kind : undefined}
                 className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-[0.5rem]",
+                  "zimos-row-icon flex size-7 shrink-0 items-center justify-center rounded-[0.5rem]",
                   selected ? "bg-current/15" : "bg-primary-soft text-primary-dark dark:text-primary"
                 )}
               >

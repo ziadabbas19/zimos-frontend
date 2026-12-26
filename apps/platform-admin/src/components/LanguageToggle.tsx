@@ -6,12 +6,41 @@ import { SHELL_STRINGS } from "@/lib/shellStrings";
 /**
  * Arabic / English: flips the page direction and is remembered. Drawn like the
  * merchant dashboard's language switch — a bordered pill on the raised
- * surface that shows the language you would switch to. `compact` is the round
- * one of the toolbar.
+ * surface that shows the language you would switch to. `segmented` is the
+ * toolbar's: both languages in one track, the current one lifted.
  */
-export function LanguageToggle({ className = "", compact = false }: { className?: string; compact?: boolean }) {
+export function LanguageToggle({ className = "", segmented = false }: { className?: string; segmented?: boolean }) {
   const { locale, toggleLocale } = useLocale();
   const t = useT(SHELL_STRINGS);
+  if (segmented) {
+    return (
+      <button
+        type="button"
+        onClick={toggleLocale}
+        aria-label={t.switchLanguage}
+        title={t.switchLanguage}
+        className={cn(
+          "inline-flex h-9.5 shrink-0 cursor-pointer items-center gap-0.5 rounded-xl bg-paper-sunken p-[3px] text-[12.5px] font-semibold text-ink-soft focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:h-11",
+          className
+        )}
+      >
+        {(["ar", "en"] as const).map((language) => (
+          <span
+            key={language}
+            lang={language}
+            aria-hidden
+            className={cn(
+              "flex h-full min-w-8 items-center justify-center rounded-[0.5625rem] px-1.5 transition-colors motion-reduce:transition-none",
+              language === locale && "bg-paper-raised text-ink shadow-[0_1px_2px_rgb(15_23_42/0.12)]"
+            )}
+          >
+            {language === "ar" ? "ع" : "EN"}
+          </span>
+        ))}
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
@@ -19,12 +48,11 @@ export function LanguageToggle({ className = "", compact = false }: { className?
       aria-label={t.switchLanguage}
       title={t.switchLanguage}
       className={cn(
-        "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line bg-paper-raised text-sm font-medium text-ink-soft transition-colors hover:border-ink-soft hover:text-ink",
-        compact ? "w-9" : "px-3",
+        "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line bg-paper-raised px-3 text-sm font-medium text-ink-soft transition-colors hover:border-ink-soft hover:text-ink",
         className
       )}
     >
-      {!compact && <Languages className="size-4" aria-hidden />}
+      <Languages className="size-4" aria-hidden />
       <span lang={locale === "ar" ? "en" : "ar"}>{t.languageShort}</span>
     </button>
   );

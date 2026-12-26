@@ -20,7 +20,7 @@
   --orders-tint-brand: color-mix(in srgb, var(--color-primary) 14%, var(--lg-control-lit));
   --orders-tint-brand-lit: color-mix(in srgb, var(--color-primary) 20%, var(--lg-control-lit));
   /* A chip that only counts ("+3"): the neutral bead. */
-  --orders-tint-neutral: color-mix(in srgb, var(--color-ink) 7%, var(--lg-control-lit));
+  --orders-tint-neutral: color-mix(in srgb, var(--wash) 7%, var(--lg-control-lit));
   /* A selected row under the pointer: one step deeper than at rest (--list-selected). */
   --orders-selected-lit: color-mix(in srgb, var(--color-primary) 15%, var(--lg-control-lit));
 
@@ -65,17 +65,16 @@
     }
   }
 
-  /* The order number under the name: ink at rest, the deeper brand shade when pointed at. */
+  /* The customer's name, which opens the order: ink at rest, the deeper brand shade when pointed at. */
   @media (hover: hover) {
-    .zimos-order-number:hover {
+    .zimos-order-name:hover {
       color: var(--lg-text-primary);
     }
   }
 
   /* ---------------------------------------------------------------- *
    * The small chips beside a customer's name (and under a phone card):
-   * flagged and high risk in the danger tone, moderate risk, poor data
-   * and test in the attention tone, a new customer in the brand's. The
+   * locked in the danger tone, a test order in the attention tone. The
    * word carries the meaning; the tint only helps. With no tone it is
    * the neutral bead of the card's "+n".
    * ---------------------------------------------------------------- */

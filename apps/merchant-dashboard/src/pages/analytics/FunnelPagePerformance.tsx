@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -14,7 +16,7 @@ const STRINGS = {
   },
   ar: {
     title: "أداء الصفحات",
-    description: "زيارات كل صفحة، وكام واحد كمّل بعدها (نسبة النقر)، وكام واحد عمل اللي الصفحة معمولة له (نسبة التحويل): طلب في صفحة الدفع أو البيع، قبل العرض في الـ upsell، سجّل في صفحة جمع البيانات.",
+    description: "زيارات كل صفحة، ونسبة من انتقل منها إلى الخطوة التالية (نسبة النقر)، ونسبة من أتمّ هدف الصفحة (نسبة التحويل): الطلب في صفحة الدفع أو البيع، وقبول العرض في صفحة العرض الإضافي، والتسجيل في صفحة جمع البيانات.",
     page: "الصفحة",
     visits: "الزيارات",
     views: "مشاهدات الصفحة",
@@ -49,12 +51,14 @@ export function FunnelPagePerformance({
   const dash = <span className="text-ink-soft">—</span>;
   return (
     <section className="rounded-2xl border border-line bg-paper-raised p-5 lg:col-span-2">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[32rem] text-sm">
+        <table data-phone="cards" className="w-full min-w-[32rem] text-sm">
           <thead>
-            <tr className="border-b border-line text-start text-xs text-ink-soft">
+            <tr className={TABLE_HEAD}>
               <th scope="col" className="py-2 pe-3 text-start font-medium">{t.page}</th>
               <th scope="col" className="py-2 pe-3 text-end font-medium">{t.visits}</th>
               <th scope="col" className="py-2 pe-3 text-end font-medium">{t.views}</th>
@@ -69,11 +73,11 @@ export function FunnelPagePerformance({
                 <th scope="row" className="py-2 pe-3 text-start font-normal text-ink" dir="auto">
                   {s.name}
                 </th>
-                <td className="py-2 pe-3 text-end tabular-nums">{count(s.visits ?? 0)}</td>
-                <td className="py-2 pe-3 text-end tabular-nums">{count(s.views ?? 0)}</td>
-                <td className="py-2 pe-3 text-end tabular-nums">{s.ctr == null ? dash : percent(s.ctr)}</td>
-                <td className="py-2 pe-3 text-end tabular-nums">{s.cr == null ? dash : percent(s.cr)}</td>
-                <td className="py-2 text-end tabular-nums">{s.optIns == null ? dash : count(s.optIns)}</td>
+                <td data-label={t.visits} className="py-2 pe-3 text-end tabular-nums">{count(s.visits ?? 0)}</td>
+                <td data-label={t.views} className="py-2 pe-3 text-end tabular-nums">{count(s.views ?? 0)}</td>
+                <td data-label={t.ctr} className="py-2 pe-3 text-end tabular-nums">{s.ctr == null ? dash : percent(s.ctr)}</td>
+                <td data-label={t.cr} className="py-2 pe-3 text-end tabular-nums">{s.cr == null ? dash : percent(s.cr)}</td>
+                <td data-label={t.optIns} className="py-2 text-end tabular-nums">{s.optIns == null ? dash : count(s.optIns)}</td>
               </tr>
             ))}
           </tbody>

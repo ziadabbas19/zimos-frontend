@@ -29,6 +29,8 @@ export function GlobalSearch() {
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // The stores, read once for as long as the search is open: the letters only filter them.
+  const rows = useRef<Promise<AdminWorkspaceRow[]> | null>(null);
   const isMac = typeof navigator !== "undefined" && /mac/i.test(navigator.platform);
 
   useEffect(() => {
@@ -41,15 +43,17 @@ export function GlobalSearch() {
     setLoading(true);
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      adminApi
-        .searchWorkspaces(q, can)
-        .then((rows) => {
+      const asked = (rows.current ??= adminApi.listWorkspaceRows(can));
+      asked
+        .then((all) => {
           if (!cancelled) {
-            setResults(rows);
+            setResults(adminApi.searchWorkspaces(all, q));
             setActive(0);
           }
         })
         .catch(() => {
+          // Asked again at the next letter.
+          if (rows.current === asked) rows.current = null;
           if (!cancelled) setResults([]);
         })
         .finally(() => {
@@ -61,6 +65,10 @@ export function GlobalSearch() {
       window.clearTimeout(timer);
     };
   }, [query, can]);
+
+  useEffect(() => {
+    if (!open) rows.current = null;
+  }, [open, can]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -104,7 +112,7 @@ export function GlobalSearch() {
           "hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:active:scale-[0.97]",
           // A round button below lg (36px for a mouse), a search field from lg up.
           "pointer-fine:max-lg:size-9",
-          "lg:h-9 lg:w-[16.25rem] lg:justify-start lg:gap-2 lg:ps-3 lg:pe-1.5 motion-safe:lg:hover:-translate-y-0.5 lg:pointer-coarse:h-11"
+          "lg:h-9 lg:w-44 2xl:w-[16.25rem] lg:justify-start lg:gap-2 lg:ps-3 lg:pe-1.5 motion-safe:lg:hover:-translate-y-0.5 lg:pointer-coarse:h-11"
         )}
       >
         <Search className="size-5 shrink-0 lg:size-4" aria-hidden />
@@ -121,7 +129,7 @@ export function GlobalSearch() {
       {/* Mounted on <body>: the trigger sits in the frosted toolbar, which would hold a fixed pane to its own box. */}
       {open &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/40 p-4 pt-[12vh]" onMouseDown={close}>
+          <div className="fixed inset-0 z-50 flex items-start justify-center bg-scrim p-4 pt-[12vh]" onMouseDown={close}>
             <div
               role="dialog"
               aria-modal="true"

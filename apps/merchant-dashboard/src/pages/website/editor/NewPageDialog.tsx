@@ -14,7 +14,6 @@ import { PAGE_STARTERS, starterPageType, starterSections, type PageStarter } fro
 const STRINGS = {
   en: {
     title: "Add a page",
-    description: "Choose how the page starts. You can change everything later.",
     startFrom: "Start from",
     blank: "Blank page",
     blankNote: "An empty page to fill yourself.",
@@ -35,7 +34,7 @@ const STRINGS = {
     showHeader: "Show in the header menu",
     showFooter: "Show in the footer",
     productsTitle: "Your products page is ready",
-    productsBody: "Your store already has a products page at /products, with filters, search and sorting. Add it to your menu in one click.",
+    productsBody: "Your store already has a products page at /products, with filters, search and sorting.",
     inMenu: "It's already in your menu.",
     menuFull: "Your menu is full. Remove a link from the header first.",
     addToMenu: "Add to menu",
@@ -49,7 +48,6 @@ const STRINGS = {
   },
   ar: {
     title: "إضافة صفحة",
-    description: "اختر طريقة بداية الصفحة. يمكنك تغيير كل شيء لاحقا.",
     startFrom: "ابدأ من",
     blank: "صفحة فارغة",
     blankNote: "صفحة خالية تملؤها بنفسك.",
@@ -70,16 +68,16 @@ const STRINGS = {
     showHeader: "إظهارها في القائمة العلوية",
     showFooter: "إظهارها في أسفل المتجر",
     productsTitle: "صفحة المنتجات جاهزة",
-    productsBody: "متجرك فيه بالفعل صفحة منتجات على /products بها فلاتر وبحث وترتيب. أضفها إلى قائمتك بضغطة واحدة.",
+    productsBody: "متجرك فيه بالفعل صفحة منتجات على /products بها فلاتر وبحث وترتيب.",
     inMenu: "الصفحة موجودة في قائمتك بالفعل.",
-    menuFull: "قائمتك ممتلئة. احذف رابطا من القائمة العلوية أولا.",
+    menuFull: "قائمتك ممتلئة. احذف رابطًا من القائمة العلوية أولًا.",
     addToMenu: "إضافة إلى القائمة",
     cancel: "إلغاء",
     create: "إضافة الصفحة",
-    creating: "جار الإضافة…",
-    empty: "اكتب عنوانا لهذه الصفحة.",
-    format: "استخدم حروفا إنجليزية صغيرة وأرقاما وشرطات فقط.",
-    reserved: "متجرك يستخدم هذا العنوان لإحدى صفحاته الأساسية. اختر عنوانا آخر.",
+    creating: "جارٍ الإضافة…",
+    empty: "اكتب عنوانًا لهذه الصفحة.",
+    format: "استخدم حروفًا إنجليزية صغيرة وأرقامًا وشرطات فقط.",
+    reserved: "متجرك يستخدم هذا العنوان لإحدى صفحاته الأساسية. اختر عنوانًا آخر.",
     taken: "هناك صفحة أخرى تستخدم هذا العنوان.",
   },
 } satisfies Messages;
@@ -195,7 +193,6 @@ export function NewPageDialog({
       open={open}
       onClose={close}
       title={t.title}
-      description={t.description}
       className="max-w-2xl"
       footer={
         <>

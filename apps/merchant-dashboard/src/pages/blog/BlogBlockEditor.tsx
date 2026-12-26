@@ -48,7 +48,7 @@ const STRINGS = {
     alt: "Image description (for screen readers and Google)",
     caption: "Caption under the image",
     optional: "Optional",
-    items: "Items — one per line",
+    items: "Items, one per line",
     itemsHint: "Up to 50 items.",
     ordered: "Numbered list (1, 2, 3)",
     quoteText: "Quote",
@@ -60,14 +60,14 @@ const STRINGS = {
     productFailed: "We couldn't load your products. Try again in a moment.",
     productNoMatch: "No product matches.",
     productUnknown: "A product that isn't in your store anymore",
-    productOff: "{name} — not on sale now",
+    productOff: "{name}, not on sale now",
     productNote: "Shows with its picture, its price today and an add-to-cart button. If it stops selling, it disappears from the post.",
     buttonLabel: "Button text",
     buttonLink: "Link",
     buttonLinkHint: "A page of your store like /products, or a full link starting with https://",
     dividerNote: "A thin line between parts of the post.",
     emptyTitle: "No blocks yet",
-    emptyBody: "Start with a paragraph, then add headings, pictures and products as you go.",
+    emptyBody: "Start with a paragraph.",
     maxReached: "A post holds up to 200 blocks.",
     p_required: "Fill this in.",
     p_tooLong: "This is too long.",
@@ -103,9 +103,9 @@ const STRINGS = {
     alt: "وصف الصورة (لقارئات الشاشة وجوجل)",
     caption: "تعليق تحت الصورة",
     optional: "اختياري",
-    items: "العناصر — كل عنصر في سطر",
-    itemsHint: "حتى ٥٠ عنصرًا.",
-    ordered: "قائمة مرقّمة (١، ٢، ٣)",
+    items: "العناصر، كل عنصر في سطر",
+    itemsHint: "حتى 50 عنصرًا.",
+    ordered: "قائمة مرقّمة (1، 2، 3)",
     quoteText: "الاقتباس",
     cite: "صاحب الاقتباس",
     productPick: "المنتج",
@@ -115,21 +115,21 @@ const STRINGS = {
     productFailed: "تعذّر تحميل منتجاتك. حاول مرة أخرى بعد قليل.",
     productNoMatch: "لا يوجد منتج بهذا الاسم.",
     productUnknown: "منتج لم يعد في متجرك",
-    productOff: "{name} — غير معروض للبيع الآن",
+    productOff: "{name}، غير معروض للبيع الآن",
     productNote: "يظهر بصورته وسعره الحالي وزر الإضافة إلى السلة. إذا توقف بيع المنتج اختفى من المقال.",
     buttonLabel: "نص الزر",
     buttonLink: "الرابط",
     buttonLinkHint: "صفحة في متجرك مثل ‎/products، أو رابط كامل يبدأ بـ https://",
     dividerNote: "خط رفيع بين أجزاء المقال.",
     emptyTitle: "لا توجد عناصر بعد",
-    emptyBody: "ابدأ بفقرة، ثم أضف العناوين والصور والمنتجات تباعًا.",
-    maxReached: "يتسع المقال لـ ٢٠٠ عنصر على الأكثر.",
+    emptyBody: "ابدأ بفقرة.",
+    maxReached: "يتسع المقال لـ 200 عنصر على الأكثر.",
     p_required: "املأ هذا الحقل.",
     p_tooLong: "هذا النص أطول من اللازم.",
     p_imageUrl: "استخدم رابط صورة يبدأ بـ https://، أو اختر صورة من المكتبة.",
     p_link: "استخدم صفحة في متجرك تبدأ بـ /، أو رابطًا يبدأ بـ https://",
     p_product: "اختر منتجًا.",
-    p_tooMany: "تتسع القائمة لـ ٥٠ عنصرًا على الأكثر.",
+    p_tooMany: "تتسع القائمة لـ 50 عنصرًا على الأكثر.",
     p_server: "راجع هذا الحقل.",
   },
 } satisfies Messages;
@@ -432,7 +432,7 @@ function BlockCard({
               <Field label={t.alt} error={problemText(t, shown.alt)}>
                 {({ id, ...aria }) => <Input id={id} {...aria} dir="auto" maxLength={200} value={block.alt} onChange={(e) => onChange({ alt: e.target.value })} />}
               </Field>
-              <Field label={t.caption} hint={t.optional} error={problemText(t, shown.caption)}>
+              <Field label={t.caption} error={problemText(t, shown.caption)}>
                 {({ id, ...aria }) => (
                   <Input id={id} {...aria} dir="auto" maxLength={300} value={block.caption} onChange={(e) => onChange({ caption: e.target.value })} />
                 )}
@@ -442,7 +442,7 @@ function BlockCard({
 
           {block.type === "list" && (
             <>
-              <Field label={t.items} hint={t.itemsHint} error={problemText(t, shown.items)}>
+              <Field label={t.items} note={t.itemsHint} error={problemText(t, shown.items)}>
                 {({ id, ...aria }) => <Textarea id={id} {...aria} dir="auto" rows={5} value={block.items} onChange={(e) => onChange({ items: e.target.value })} />}
               </Field>
               <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
@@ -457,7 +457,7 @@ function BlockCard({
               <Field label={t.quoteText} error={problemText(t, shown.text)}>
                 {({ id, ...aria }) => <Textarea id={id} {...aria} dir="auto" rows={3} maxLength={10000} value={block.text} onChange={(e) => onChange({ text: e.target.value })} />}
               </Field>
-              <Field label={t.cite} hint={t.optional} error={problemText(t, shown.cite)}>
+              <Field label={t.cite} error={problemText(t, shown.cite)}>
                 {({ id, ...aria }) => <Input id={id} {...aria} dir="auto" maxLength={200} value={block.cite} onChange={(e) => onChange({ cite: e.target.value })} />}
               </Field>
             </>

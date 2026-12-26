@@ -172,14 +172,16 @@ export function TaxReport() {
                 value={money(data.totals.tax)}
                 hint={fmt(t.collectedHint, { amount: money(data.totals.taxable) })}
                 icon={<IconReceipt />}
+                tone="orange"
               />
-              <KpiCard label={t.refunded} value={money(data.totals.taxRefunded)} hint={t.refundedHint} icon={<IconUndo />} />
-              <KpiCard label={t.net} value={money(data.totals.netTax)} hint={t.netHint} icon={<IconScale />} />
+              <KpiCard label={t.refunded} value={money(data.totals.taxRefunded)} hint={t.refundedHint} icon={<IconUndo />} tone="red" />
+              <KpiCard label={t.net} value={money(data.totals.netTax)} hint={t.netHint} icon={<IconScale />} tone="violet" />
               <KpiCard
                 label={t.exempt}
                 value={money(data.totals.exemptSales)}
                 hint={data.totals.exemptOrders > 0 ? pluralOf(t, "exemptHint", data.totals.exemptOrders) : t.exemptNone}
                 icon={<IconCoins />}
+                tone="green"
               />
             </ReportKpiStrip>
 

@@ -1,16 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
-import type { PageTree, Website, WebsiteDetail, WebsitePage as SitePage } from "@store-builder/api-client";
-import { api, fake } from "@/test/mocks";
+import type { PageTree, Website, WebsiteDetail, WebsitePage as SitePage, WebsiteTemplateSummary, Workspace } from "@store-builder/api-client";
+import { api, fake, workspaceMock } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { invalidateCached } from "@/lib/useCachedAsync";
 import { currentSiteOf, siteFactsOf, siteStateOf } from "./gallery/siteFacts";
+import { StorePagesPage } from "./StorePagesPage";
 import { WebsitePage } from "./WebsitePage";
 
 /**
  * /website answers "where is my store and how do I edit it": the store's
  * site first, with whether shoppers see it and whether edits are waiting,
- * then its other sites, then the templates. A store without a site sees the
+ * then the templates, then its other sites. Its pages are the tab beside it. A store without a site sees the
  * three steps and the templates.
  */
 
@@ -49,6 +50,11 @@ describe("what the page works out about a site", () => {
     const draft = site("a", "Draft", "draft");
     const live = site("b", "Live", "published");
     expect(currentSiteOf([draft, live])).toBe(live);
+    // Several published: the last one touched, the one the server serves.
+    const at = (site: Website, updatedAt: string): Website => ({ ...site, publishedRevisionId: "rev", updatedAt });
+    const [older, newer] = [at(live, "2026-01-01T00:00:00Z"), at(live, "2026-03-01T00:00:00Z")];
+    expect(currentSiteOf([older, newer])).toBe(newer);
+    expect(currentSiteOf([newer, older])).toBe(newer);
     expect(currentSiteOf([draft])).toBe(draft);
     expect(currentSiteOf([])).toBeNull();
   });
@@ -77,8 +83,20 @@ describe("the store's site", () => {
     expect((await screen.findAllByText("Published")).length).toBeGreaterThan(0);
     const edit = screen.getAllByText("Edit the store")[0].closest("a");
     expect(edit?.getAttribute("href")).toBe("/website/w1/edit");
-    // The page count comes with the site's own read, a moment after the list.
-    expect(await screen.findByText("1 page")).toBeTruthy();
+  });
+
+  it("shows the templates to choose from under the store, and leaves the pages to their own tab", async () => {
+    const live = site("w1", "Nile Store", "published");
+    api.listWebsites.mockResolvedValue([live]);
+    const same = tree("a");
+    api.getWebsite.mockResolvedValue(fake<WebsiteDetail>({ website: live, pages: [page("home", same, same)], publishedRevision: null }));
+    api.listWebsiteTemplates.mockResolvedValue([fake<WebsiteTemplateSummary>({ id: "t1", name: "Hero Atelier", category: "fashion", thumbnailUrl: null, templateVersionId: "v1" })]);
+    renderWithProviders(<WebsitePage />, { route: "/website" });
+
+    const templates = await screen.findByRole("region", { name: "Templates" });
+    expect(await within(templates).findByRole("button", { name: "Preview Hero Atelier" })).toBeTruthy();
+    await waitFor(() => expect(api.getWebsite).toHaveBeenCalled());
+    expect(screen.queryByRole("region", { name: "Site pages" })).toBeNull();
   });
 
   it("says when saved edits are not published yet", async () => {
@@ -87,19 +105,8 @@ describe("the store's site", () => {
     api.getWebsite.mockResolvedValue(fake<WebsiteDetail>({ website: live, pages: [page("home", tree("new"), tree("old"))], publishedRevision: null }));
     renderWithProviders(<WebsitePage />, { route: "/website" });
 
-    expect(await screen.findByText("Unpublished changes")).toBeTruthy();
+    expect(await screen.findAllByText("Unpublished changes")).toHaveLength(1);
     expect(screen.getByText(/You saved changes that are not published yet/)).toBeTruthy();
-  });
-
-  it("keeps its links to what exists here: settings and pages, no store texts, no emails, no trash", async () => {
-    const live = site("w1", "Nile Store", "published");
-    api.listWebsites.mockResolvedValue([live, site("w2", "Winter", "draft")]);
-    api.getWebsite.mockResolvedValue(fake<WebsiteDetail>({ website: live, pages: [], publishedRevision: null }));
-    renderWithProviders(<WebsitePage />, { route: "/website" });
-
-    const more = await screen.findByRole("navigation", { name: "More for your store" });
-    expect(within(more).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/store-settings", "/store-settings/pages"]);
-    expect(document.body.textContent).not.toMatch(/Store texts|trash|emails/i);
   });
 
   it("asks before deleting a site, says it is for good, and warns when it is live", async () => {
@@ -121,6 +128,80 @@ describe("the store's site", () => {
     expect(await screen.findByText("Site “Nile Store” deleted.")).toBeTruthy();
     // Deleted for good: nothing offers to put it back.
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  });
+});
+
+describe("the store's pages, the tab beside the editor", () => {
+  it("lists the pages, each one tap from the editor open on it", async () => {
+    const live = site("w1", "Nile Store", "published");
+    api.listWebsites.mockResolvedValue([live]);
+    const same = tree("a");
+    api.getWebsite.mockResolvedValue(
+      fake<WebsiteDetail>({ website: live, pages: [page("offers", tree("x"), null), page("about", tree("new"), tree("old")), page("home", same, same)], publishedRevision: null })
+    );
+    renderWithProviders(<StorePagesPage />, { route: "/website/pages" });
+
+    const pages = await screen.findByRole("region", { name: "Site pages" });
+    const links = within(within(pages).getByRole("list")).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["home", "about", "offers"].map((id) => `/website/w1/edit?page=${id}`));
+    // Only a page shoppers do not have as it is wears a chip.
+    expect(links.map((a) => /Unpublished changes|Draft/.exec(a.textContent ?? "")?.[0] ?? null)).toEqual([null, "Unpublished changes", "Draft"]);
+  });
+
+  it("keeps its links to what exists here: the menus and a new page", async () => {
+    const live = site("w1", "Nile Store", "published");
+    api.listWebsites.mockResolvedValue([live, site("w2", "Winter", "draft")]);
+    api.getWebsite.mockResolvedValue(fake<WebsiteDetail>({ website: live, pages: [], publishedRevision: null }));
+    renderWithProviders(<StorePagesPage />, { route: "/website/pages" });
+
+    const pages = await screen.findByRole("region", { name: "Site pages" });
+    expect(within(pages).getByRole("link", { name: "Show in menus" })).toHaveAttribute("href", "/store-settings/pages");
+    expect(within(pages).getByRole("button", { name: "Add a page" })).toHaveAttribute("href", "/website/w1/edit?new=page");
+  });
+
+  it("lists the pages every shop has, each opening where it is changed", async () => {
+    workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", themeSettings: { xsLook: "01" } });
+    const live = site("w1", "Nile Store", "published");
+    api.listWebsites.mockResolvedValue([live]);
+    api.getWebsite.mockResolvedValue(fake<WebsiteDetail>({ website: live, pages: [], publishedRevision: null }));
+    renderWithProviders(<StorePagesPage />, { route: "/website/pages" });
+
+    const shop = await screen.findByRole("region", { name: "Shop pages" });
+    expect(within(shop).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
+      "/website/w1/edit?store=%2Fproducts",
+      "/website/w1/edit?store=%2Fproduct",
+      "/website/w1/edit?store=%2Fcart",
+      "/website/w1/edit?store=%2Fcheckout",
+      "/store-settings/thank-you",
+      "/store-settings/policies",
+    ]);
+  });
+
+  it("opens the shop's pages in their settings when the store's editor does not show them", async () => {
+    workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", themeSettings: {} });
+    const live = site("w1", "Nile Store", "published");
+    api.listWebsites.mockResolvedValue([live]);
+    api.getWebsite.mockResolvedValue(fake<WebsiteDetail>({ website: live, pages: [], publishedRevision: null }));
+    renderWithProviders(<StorePagesPage />, { route: "/website/pages" });
+
+    const shop = await screen.findByRole("region", { name: "Shop pages" });
+    expect(within(shop).getByRole("link", { name: /Cart/ })).toHaveAttribute("href", "/store-settings/cart");
+    expect(within(shop).getByRole("link", { name: /Checkout/ })).toHaveAttribute("href", "/store-settings/checkout-form");
+  });
+
+  it("still lists the shop's pages when the site's own cannot be read, and says so", async () => {
+    api.listWebsites.mockResolvedValue([site("w1", "Nile Store", "published")]);
+    api.getWebsite.mockRejectedValue(new Error("down"));
+    renderWithProviders(<StorePagesPage />, { route: "/website/pages" });
+    expect(await screen.findByRole("button", { name: /try again|retry/i })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Shop pages" })).toBeTruthy();
+  });
+
+  it("sends a store without a site to choose a template", async () => {
+    api.listWebsites.mockResolvedValue([]);
+    renderWithProviders(<StorePagesPage />, { route: "/website/pages", locale: "ar" });
+    expect(await screen.findByText("لا توجد صفحات بعد")).toBeTruthy();
+    expect(screen.getByText("اختر قالبًا").closest("a")).toHaveAttribute("href", "/website");
   });
 });
 

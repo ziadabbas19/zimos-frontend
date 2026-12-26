@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Bot } from "lucide-react";
+import { IconRobot } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { waBotGet, waBotPausedOf, waBotSetPaused } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -27,9 +27,9 @@ const STRINGS = {
     answering: "البوت بيرد",
     paused: "البوت ساكت هنا",
     takeOver: "استلم المحادثة",
-    letBot: "خلّي البوت يرد",
-    tookOver: "استلمت المحادثة. البوت مش هيرد فيها.",
-    handedBack: "البوت هيرد في المحادثة دي تاني.",
+    letBot: "دع البوت يرد",
+    tookOver: "استلمت هذه المحادثة. لن يرد البوت فيها.",
+    handedBack: "عاد البوت للرد في هذه المحادثة.",
   },
 } satisfies Messages;
 
@@ -38,7 +38,7 @@ export function BotSettingsLink() {
   const t = useT(STRINGS);
   return (
     <Link to="/inbox/bot" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium text-ink hover:border-primary">
-      <Bot className="size-4" aria-hidden />
+      <IconRobot className="size-4" aria-hidden />
       {t.settings}
     </Link>
   );
@@ -49,7 +49,7 @@ export function BotBadge() {
   const t = useT(STRINGS);
   return (
     <span className="mb-0.5 inline-flex items-center gap-1 rounded-full bg-paper px-1.5 text-[11px] font-medium text-ink-soft ring-1 ring-line">
-      <Bot className="size-3" aria-hidden />
+      <IconRobot className="size-3" aria-hidden />
       {t.badge}
     </span>
   );
@@ -85,7 +85,7 @@ export function BotToggle({ conversation, onChange }: { conversation: { id: stri
   return (
     <div className="flex items-center gap-2">
       <span className="hidden items-center gap-1 text-xs text-ink-soft 2xl:inline-flex">
-        <Bot className="size-3.5" aria-hidden />
+        <IconRobot className="size-3.5" aria-hidden />
         {paused ? t.paused : t.answering}
       </span>
       <Button size="sm" variant="outline" disabled={busy} onClick={() => void toggle()}>

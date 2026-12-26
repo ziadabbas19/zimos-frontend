@@ -114,7 +114,7 @@ export function SiteHeader() {
         <div className="lz-top__card">
           <div className="lz-top__in">
             <Link href={home} scroll={false} aria-label={nav.homeAria} className="lz-top__brand" onClick={onLogo}>
-              <ZimosLogo height={36} />
+              <ZimosLogo height={28} />
             </Link>
 
             <nav className="lz-top__links" aria-label={nav.primaryLabel}>

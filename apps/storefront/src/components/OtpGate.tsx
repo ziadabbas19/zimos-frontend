@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ApiError, protectionResendCheckoutOtp, protectionVerifyCheckoutOtp } from "@store-builder/api-client";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { registerOtpPrompt, type OtpPromptRequest } from "@/lib/checkoutOtp";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy } from "@/lib/StoreContext";
 import { btnGhost, btnPrimaryLg, input } from "./ui";
 
 const COPY = {
@@ -19,30 +19,30 @@ const COPY = {
     resendIn: (s: number) => `Send again in ${s}s`,
     resent: "A new code is on its way.",
     change: "Change number",
-    invalid: "That code is not right. Check it and try again.",
+    invalid: "That code isn't right. Check it and try again.",
     expired: "That code has expired. Ask for a new one.",
     tooMany: "Too many wrong attempts. Ask for a new code.",
-    wait: "Please wait a little before asking for another code.",
-    generic: "We could not check the code. Try again.",
-    cancelled: "The order was not placed: the phone number was not verified.",
+    wait: "Wait a little before asking for another code.",
+    generic: "We couldn't check the code. Try again.",
+    cancelled: "Your order wasn't placed because your phone number wasn't confirmed.",
   },
   ar: {
-    title: "أكّد رقم موبايلك",
-    sentWhatsapp: "بعتنالك كود على واتساب على",
-    sentSms: "بعتنالك كود في رسالة على",
+    title: "أكّد رقم هاتفك",
+    sentWhatsapp: "أرسلنا إليك كودًا على واتساب إلى",
+    sentSms: "أرسلنا إليك كودًا في رسالة نصية إلى",
     code: "كود التحقق",
     confirm: "تأكيد وإتمام الطلب",
     confirming: "جارٍ التحقق…",
-    resend: "ابعت الكود تاني",
-    resendIn: (s: number) => `ابعت تاني بعد ${s} ث`,
-    resent: "كود جديد في الطريق.",
+    resend: "أعد إرسال الكود",
+    resendIn: (s: number) => `إعادة الإرسال بعد ${new Intl.NumberFormat("ar-EG").format(s)} ث`,
+    resent: "تم إرسال كود جديد.",
     change: "تغيير الرقم",
-    invalid: "الكود مش صحيح. راجعه وحاول تاني.",
-    expired: "الكود انتهت صلاحيته. اطلب كود جديد.",
-    tooMany: "محاولات غلط كتير. اطلب كود جديد.",
-    wait: "استنى شوية قبل ما تطلب كود تاني.",
-    generic: "مقدرناش نتحقق من الكود. حاول تاني.",
-    cancelled: "الطلب ما اتسجلش: رقم الموبايل ما اتأكدش.",
+    invalid: "الكود غير صحيح. راجعه وحاول مرة أخرى.",
+    expired: "انتهت صلاحية الكود. اطلب كودًا جديدًا.",
+    tooMany: "محاولات خاطئة كثيرة. اطلب كودًا جديدًا.",
+    wait: "انتظر قليلًا قبل طلب كود آخر.",
+    generic: "تعذّر التحقق من الكود. حاول مرة أخرى.",
+    cancelled: "لم يُسجَّل طلبك لأن رقم هاتفك لم يُؤكَّد.",
   },
 };
 
@@ -56,8 +56,7 @@ interface Pending extends OtpPromptRequest {
  * OTP_REQUIRED, from whichever form placed the order.
  */
 export function OtpGate() {
-  const { locale } = useStore();
-  const t = locale === "ar" ? COPY.ar : COPY.en;
+  const t = useCopy(COPY);
   const client = useMemo(() => createStorefrontApiClient(), []);
   const [pending, setPending] = useState<Pending | null>(null);
   const [code, setCode] = useState("");

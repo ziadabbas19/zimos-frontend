@@ -89,7 +89,7 @@ export function useSelectMatching({
       const ids: string[] = [];
       let cursor: string | undefined;
       do {
-        const page = await apiClient.listOrders(workspaceId, { ...params, cursor, limit: 200 });
+        const page = await apiClient.listOrders(workspaceId, { ...params, cursor, limit: 200, view: "list" });
         ids.push(...page.orders.map((o) => o.id));
         cursor = page.nextCursor ?? undefined;
       } while (cursor && ids.length < MAX);

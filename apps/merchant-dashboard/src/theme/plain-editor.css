@@ -1,0 +1,142 @@
+/* ------------------------------------------------------------------ *
+ * The plain look in the store and funnel editors (theme/plain.css says what
+ * the look is). The editor lies on the same white as every page: the bar and
+ * the panels are clear glass over it, and the store's own page is told from it
+ * by a hairline. No grey fill, and no blue or amber light in the corners. The
+ * section list reads like the dashboard's tables: a line between rows, bare
+ * icons, and the row that is open lit softly with a bar at its start.
+ *
+ * Under `data-plain` only, after every glass layer (main.tsx).
+ * ------------------------------------------------------------------ */
+/* On the root, not the frame: the library, the menus and the sheets open outside the frame. */
+:root[data-plain]:not(.dark):has(.glass-editor) {
+  --color-paper: #fff;
+  --background: #fff;
+  --muted: color-mix(in srgb, var(--wash) 5%, #fff);
+  --color-paper-sunken: var(--muted);
+}
+:root[data-plain] .glass-editor {
+  background: var(--color-paper);
+}
+:root[data-plain]:not([data-glass="off"]) .glass-editor {
+  background: var(--lg-bg-base);
+}
+:root[data-plain]:not(.dark) .glass-editor [data-slot="editor-stage"],
+:root[data-plain]:not(.dark) .glass-editor [data-slot="editor-stage"] :is([data-slot="storefront-preview"], [data-slot="preview-stage"]) {
+  background-color: transparent;
+}
+/* The store's page on the stage: its edge alone, no shade. A phone keeps its frame. */
+:root[data-plain] .glass-editor [data-slot="editor-stage"]:not([data-device="mobile"]) [data-slot="preview-device"] {
+  --tw-ring-color: var(--lg-edge, var(--color-line-strong));
+  --tw-shadow: 0 0 #0000;
+}
+
+/* A tool that is on is blue, as the open page of the side menu is. */
+:root[data-plain] .glass-editor .zimos-editor-tool:is([aria-pressed="true"], [aria-expanded="true"]) {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+@media (hover: hover) {
+  :root[data-plain] .glass-editor .zimos-editor-tool:hover {
+    background-color: var(--color-primary-soft);
+  }
+}
+
+/* "Add a section": white, with an edge. */
+:root[data-plain] .glass-editor .zimos-editor-soft[data-slot="button"]:not(:disabled) {
+  background-color: var(--color-paper-raised);
+  border-color: var(--color-line-strong);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  :root[data-plain] .glass-editor .zimos-editor-soft[data-slot="button"]:hover:not(:disabled) {
+    background-color: var(--color-primary-soft);
+  }
+}
+:root[data-plain]:not(.dark) :is(.zimos-look-group, .zimos-look-target, [data-slot="funnel-page-thumb"], .zimos-inspector [data-slot="inspector-stepper"]) {
+  background-color: var(--color-paper-raised);
+}
+
+:root[data-plain]:has(.glass-editor) [data-slot="sheet-close"] {
+  background-color: transparent;
+}
+
+/* [the section list] ------------------------------------------------- */
+:root[data-plain] .zimos-layer-list .zimos-section-pill {
+  position: relative;
+  border-radius: 0;
+  min-height: 3.25rem;
+  height: auto;
+}
+:root[data-plain] .zimos-layer-list .zimos-section-pill[data-fixed] {
+  margin-block-start: 0;
+  border-block-end: 1px solid var(--color-line);
+}
+:root[data-plain] .zimos-layer-list .zimos-row-icon {
+  background-color: transparent;
+  color: var(--color-ink-soft);
+}
+:root[data-plain] .zimos-layer-list .zimos-row-icon > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+@media (hover: hover) {
+  :root[data-plain]:not(.dark) .zimos-layer-list .zimos-section-pill:not([data-selected], [data-dragging]):hover {
+    background-color: var(--color-paper-sunken);
+  }
+}
+:root[data-plain] .zimos-layer-list .zimos-section-pill[data-selected] {
+  background-color: var(--color-primary-soft);
+  background-image: none;
+  color: var(--color-ink);
+  box-shadow: none;
+}
+:root[data-plain] .zimos-layer-list .zimos-section-pill[data-selected]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background-color: var(--color-primary);
+}
+:root[data-plain] .zimos-layer-list .zimos-section-pill[data-selected] .zimos-row-icon {
+  color: var(--color-primary);
+}
+/* The line between two rows is the slot a section is added in: it still grows its "+". On touch the slot keeps its height. */
+@media (pointer: fine) {
+  :root[data-plain] .zimos-layer-list[data-variant="panel"] .zimos-insert-slot:not([data-active]) {
+    height: 1px;
+    background-color: var(--color-line);
+  }
+}
+/* Under a finger the slot stays tall, so the line is the row's own. */
+:root[data-plain] .zimos-layer-list[data-variant="sheet"] .zimos-section-row > .zimos-section-pill:not([data-dragging]) {
+  border-block-end: 1px solid var(--color-line);
+}
+@media (pointer: coarse) {
+  :root[data-plain] .zimos-layer-list .zimos-section-row > .zimos-section-pill:not([data-dragging]) {
+    border-block-end: 1px solid var(--color-line);
+  }
+}
+
+/* [the pages] The same rows: the store's own pages, then the ones it always has. */
+:root[data-plain] .glass-editor [data-slot="page-row"] {
+  position: relative;
+  border-radius: 0;
+  min-height: 3.25rem;
+  border-block-end: 1px solid var(--color-line);
+}
+:root[data-plain] .glass-editor ul:has(> [data-slot="page-row"]) > * {
+  margin-block: 0;
+}
+:root[data-plain] .glass-editor [data-slot="page-row"][data-active] {
+  background-color: var(--color-primary-soft);
+}
+:root[data-plain] .glass-editor [data-slot="page-row"][data-active]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background-color: var(--color-primary);
+}

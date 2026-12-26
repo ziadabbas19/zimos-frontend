@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import { ApiError, isApiErrorCode, ordersCancelWithOptions, type Order, type UpdateOrderPayload } from "@store-builder/api-client";
 import { formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
@@ -31,7 +31,7 @@ const STRINGS = {
     downloadWaybill: "Download waybill",
     cancelOrder: "Cancel order",
     cancelled: "Cancelled",
-    shippedNote: "Shipped — cancel and edit are disabled; open a return instead.",
+    shippedNote: "Shipped. Cancel and edit are disabled; open a return instead.",
     cancelTitle: "Cancel {number}?",
     cancelDescription:
       "Releases the stock reservation and marks the confirmation as rejected. A paid order can be refunded here too.",
@@ -45,7 +45,7 @@ const STRINGS = {
     reason_duplicate: "Duplicate order",
     reason_stock: "Out of stock",
     reason_other: "Other",
-    reasonPlaceholder: "Customer changed their mind",
+    reasonPlaceholder: "e.g. Customer changed their mind",
     reasonRequired: "Enter a reason for the cancellation.",
     cancelledToast: "Order cancelled. The stock reservation has been released.",
     refundOnCancel: "Refund {amount} the customer paid",
@@ -63,6 +63,7 @@ const STRINGS = {
     province: "Governorate",
     postalCode: "Postal code",
     addressLine: "Address",
+    addressIncomplete: "An address needs its country, its city and the address itself.",
     internalNotes: "Internal notes",
     cancel: "Cancel",
     saving: "Saving…",
@@ -72,40 +73,41 @@ const STRINGS = {
     editAddress: "تعديل العنوان / الملاحظات",
     preparing: "جارٍ التجهيز…",
     downloadWaybill: "تحميل بوليصة الشحن",
-    cancelOrder: "إلغاء الأوردر",
+    cancelOrder: "إلغاء الطلب",
     cancelled: "ملغي",
-    shippedNote: "تم الشحن — الإلغاء والتعديل غير متاحين؛ افتح مرتجعًا بدلًا من ذلك.",
+    shippedNote: "تم الشحن. الإلغاء والتعديل غير متاحين؛ افتح مرتجعًا بدلًا من ذلك.",
     cancelTitle: "إلغاء {number}؟",
     cancelDescription:
-      "يحرر حجز المخزون ويعلّم التأكيد كمرفوض. يمكن استرداد قيمة الأوردر المدفوع هنا أيضًا.",
-    cancelConfirm: "إلغاء هذا الأوردر",
-    keepOrder: "الإبقاء على الأوردر",
+      "يحرر حجز المخزون ويعلّم التأكيد كمرفوض. يمكن استرداد قيمة الطلب المدفوع هنا أيضًا.",
+    cancelConfirm: "إلغاء هذا الطلب",
+    keepOrder: "الإبقاء على الطلب",
     working: "جارٍ التنفيذ…",
     reason: "التفاصيل",
     reasonKind: "السبب",
     reason_customer: "العميل ألغى",
-    reason_fake: "أوردر وهمي",
-    reason_duplicate: "أوردر مكرر",
+    reason_fake: "طلب وهمي",
+    reason_duplicate: "طلب مكرر",
     reason_stock: "المنتج غير متوفر",
     reason_other: "سبب آخر",
-    reasonPlaceholder: "العميل غيّر رأيه",
+    reasonPlaceholder: "مثلًا: العميل غيّر رأيه",
     reasonRequired: "أدخل سبب الإلغاء.",
-    cancelledToast: "تم إلغاء الأوردر وتحرير حجز المخزون.",
+    cancelledToast: "تم إلغاء الطلب وتحرير حجز المخزون.",
     refundOnCancel: "رد {amount} دفعها العميل",
     refundAmount: "المبلغ المسترد",
     refundInvalid: "أدخل مبلغًا بين 0.01 و{max}.",
     refundFailed: "تم إلغاء الطلب، لكن الاسترداد فشل: {reason} استرده من بطاقة المدفوعات.",
     courierCancelNote:
-      "لهذا الأوردر شحنة مع شركة شحن لم تُستلم بعد أو حالتها «فشل». سيتم إلغاؤها لدى الشركة أولًا؛ وإذا رفضت الشركة، فلن يُلغى أي شيء ويبقى الأوردر نشطًا.",
-    notCancelled: "لم يتم إلغاء أي شيء: الأوردر ما زال نشطًا.",
+      "لهذا الطلب شحنة مع شركة شحن لم تُستلم بعد أو حالتها «فشل». سيتم إلغاؤها لدى الشركة أولًا؛ وإذا رفضت الشركة، فلن يُلغى أي شيء ويبقى الطلب نشطًا.",
+    notCancelled: "لم يتم إلغاء أي شيء: الطلب ما زال نشطًا.",
     editTitle: "تعديل {number}",
-    updatedToast: "تم تحديث الأوردر.",
+    updatedToast: "تم تحديث الطلب.",
     editNote: "يمكن تعديل عنوان الشحن والملاحظات الداخلية فقط. لا يُعاد حساب الإجماليات.",
     country: "الدولة (رمز من حرفين)",
     city: "المدينة / المنطقة",
     province: "المحافظة",
     postalCode: "الرمز البريدي",
     addressLine: "العنوان",
+    addressIncomplete: "العنوان يحتاج الدولة والمدينة ونص العنوان.",
     internalNotes: "ملاحظات داخلية",
     cancel: "إلغاء",
     saving: "جارٍ الحفظ…",
@@ -116,9 +118,20 @@ const STRINGS = {
 interface Props {
   order: Order;
   onChanged: () => void;
+  /** The other work on the order, beside editing its address. */
+  children?: ReactNode;
+  /** What is printed, copied or filed, beside the waybill. */
+  papers?: ReactNode;
 }
 
-export function OrderActions({ order, onChanged }: Props) {
+/** Still cancellable from the order's own "Cancel order": not cancelled, and not with the courier yet. */
+export const canCancelOrder = (order: Order) => !order.cancelledAt && !SHIPPED_STATES.includes(order.fulfillmentState);
+
+/**
+ * The order's buttons in one row, by what they are for: work on the order,
+ * then its papers, then cancelling at the far end, away from the rest.
+ */
+export function OrderActions({ order, onChanged, children, papers }: Props) {
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const t = useT(STRINGS);
@@ -138,7 +151,7 @@ export function OrderActions({ order, onChanged }: Props) {
 
   const isCancelled = Boolean(order.cancelledAt);
   const isShipped = SHIPPED_STATES.includes(order.fulfillmentState);
-  const canCancel = !isCancelled && !isShipped;
+  const canCancel = canCancelOrder(order);
   // A locked order's details come hidden: no form that would write "••••" over them.
   const canEdit = !isCancelled && !isShipped && !isLockedOrder(order);
   // The backend cancels 'created' and 'failed' courier deliveries at the
@@ -225,14 +238,16 @@ export function OrderActions({ order, onChanged }: Props) {
           {t.editAddress}
         </Button>
       )}
+      {children}
       <Button variant="outline" size="sm" className="min-h-11" onClick={downloadWaybill} disabled={waybillBusy}>
         {waybillBusy ? t.preparing : t.downloadWaybill}
       </Button>
+      {papers}
       {canCancel && (
         <Button
           variant="danger"
           size="sm"
-          className="min-h-11"
+          className="min-h-11 sm:ms-auto"
           onClick={() => {
             setReason("");
             setCancelling(true);
@@ -346,6 +361,17 @@ function EditOrderForm({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    // A half address used to be left out while the page said "Order updated".
+    const needed = { country, city, addressLine };
+    const missing = (Object.keys(needed) as Array<keyof typeof needed>).filter((key) => !needed[key].trim());
+    const parts = [country, city, province, addressLine, postalCode];
+    const opened = [addr.country ?? "EG", addr.city, addr.province, addr.addressLine, addr.postalCode].map(formValue);
+    // Left as it came, it is not asked for: a store whose checkout takes no city still writes its notes.
+    if (missing.length > 0 && parts.some((part, i) => part.trim() !== opened[i].trim())) {
+      setFormError(null);
+      setFieldErrors(Object.fromEntries(missing.map((key) => [`shippingAddress.${key}`, t.addressIncomplete])));
+      return;
+    }
     setSaving(true);
     setFormError(null);
     setFieldErrors({});

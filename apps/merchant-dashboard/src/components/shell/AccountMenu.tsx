@@ -1,24 +1,42 @@
 import { useRef, useState } from "react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@store-builder/ui";
-import { IconKeyboard, IconSettings, IconSignOut } from "@/components/icons";
-import { SHORTCUTS_HELP_EVENT } from "@/components/KeyboardShortcuts";
+import { IconAccount, IconCaretDown, IconCheck, IconEdit, IconPlus, IconSignOut } from "@/components/icons";
+import { cn, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@store-builder/ui";
 import { SignOutConfirmDialog } from "@/components/SignOutButton";
+import { AccountLine } from "@/components/shell/AccountLine";
+import { Avatar } from "@/components/shell/Avatar";
+import { StoreTile } from "@/components/shell/StoreTile";
+import { useAccountCard } from "@/components/shell/useAccountCard";
 import { useAuth } from "@/context/AuthContext";
+import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
+import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
+import { useWaitingAccounts } from "@/lib/savedAccounts";
+import { storeLogoOf } from "@/lib/storeIcon";
+import { switchAccount } from "@/lib/switchAccount";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { useGuardedLeave } from "@/lib/useUnsavedGuard";
 
 const STRINGS = {
   en: {
     accountMenu: "Account menu",
-    settings: "Settings",
-    shortcuts: "Keyboard shortcuts",
+    stores: "Stores",
+    openNow: "(open now)",
+    addStore: "Add a store",
+    editDetails: "Edit your details",
+    otherAccount: "Use another account",
+    otherAccounts: "Your other accounts",
+    addAccount: "Add another account",
     signOut: "Sign out",
   },
   ar: {
     accountMenu: "قائمة الحساب",
-    settings: "الإعدادات",
-    shortcuts: "اختصارات لوحة المفاتيح",
+    stores: "المتاجر",
+    openNow: "(مفتوح الآن)",
+    addStore: "إضافة متجر",
+    editDetails: "تعديل بياناتك",
+    otherAccount: "الدخول بحساب آخر",
+    otherAccounts: "حساباتك الأخرى",
+    addAccount: "إضافة حساب آخر",
     signOut: "تسجيل الخروج",
   },
 } satisfies Messages;
@@ -26,22 +44,13 @@ const STRINGS = {
 /** A menu line: 36px with a mouse, 44px under a finger; rounded to sit inside the menu's own corners. */
 const ITEM = "min-h-9 cursor-pointer gap-2.5 rounded-[0.625rem] px-2.5 pointer-coarse:min-h-11";
 
-/** The account's letter on the brand colour (an account has no picture here). */
-function Avatar({ letter, className }: { letter: string; className: string }) {
-  return (
-    <span
-      aria-hidden
-      className={`${className} zimos-store-tile flex shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground!`}
-    >
-      {letter}
-    </span>
-  );
-}
-
 /**
- * Who is signed in, at the end of the toolbar. The avatar opens the account
- * menu: settings, the keyboard shortcuts and sign out — which is why there is
- * no sign-out button on show anywhere.
+ * The store being worked on and who is signed in, at the end of the toolbar:
+ * the store's picture, with its name and the member's beside it from `lg` up.
+ * It opens the account menu: the account, the stores with their pictures and
+ * names (the open one ticked) and a way to add one, the member's own details,
+ * the other accounts signed in on this device and sign out. Settings, the language and light or dark
+ * are at the foot of the side menu.
  */
 export function AccountMenu() {
   const { user } = useAuth();
@@ -52,8 +61,9 @@ export function AccountMenu() {
   // returns to this trigger when the dialog closes.
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
-  const userLabel = user?.fullName ?? user?.email ?? "";
-  const letter = (Array.from(userLabel.trim())[0] ?? "?").toLocaleUpperCase();
+  const { name: userLabel, letter, role } = useAccountCard();
+  const { currentWorkspace, workspaces, selectWorkspace } = useWorkspace();
+  const waiting = useWaitingAccounts();
 
   return (
     <>
@@ -65,13 +75,29 @@ export function AccountMenu() {
               type="button"
               aria-label={t.accountMenu}
               title={t.accountMenu}
-              className="zimos-tool flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,scale] duration-150 hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-paper-sunken motion-reduce:transition-none motion-reduce:active:scale-100 max-md:size-11 pointer-coarse:size-11"
+              className="zimos-tool flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-[0.875rem] px-1.5 transition-[background-color,scale] duration-150 hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-paper-sunken motion-reduce:transition-none motion-reduce:active:scale-100 lg:pe-2.5"
             />
           }
         >
-          <Avatar letter={letter} className="size-8 text-sm" />
+          {currentWorkspace ? (
+            <StoreTile name={currentWorkspace.name} logo={storeLogoOf(currentWorkspace)} className="size-8 rounded-[0.625rem] text-sm" />
+          ) : (
+            <Avatar letter={letter} className="size-8 text-sm" />
+          )}
+          {/* On a wide screen the capsule says which store this is, and whose account, without being opened. */}
+          <span className="hidden max-w-32 min-w-0 text-start lg:block xl:max-w-40">
+            <span className="block truncate text-[13px] leading-4 font-semibold text-ink" dir="auto">
+              {currentWorkspace?.name ?? userLabel}
+            </span>
+            {currentWorkspace && (
+              <span className="mt-0.5 block truncate text-[11.5px] leading-4 text-ink-soft" dir="auto">
+                {userLabel}
+              </span>
+            )}
+          </span>
+          <IconCaretDown className="hidden size-3.5 shrink-0 text-ink-soft lg:block" aria-hidden />
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="bottom" align="end" sideOffset={10} className="min-w-64 rounded-[1.125rem] p-1.5">
+        <DropdownMenuContent side="bottom" align="end" sideOffset={10} className="w-80 max-w-[calc(100vw-1.5rem)] rounded-[1.125rem] p-1.5">
           <div className="flex items-center gap-2.5 px-2.5 py-2">
             <Avatar letter={letter} className="size-9 text-sm" />
             <div className="min-w-0 flex-1">
@@ -82,16 +108,75 @@ export function AccountMenu() {
                 </p>
               )}
             </div>
+            {role && <span className="shrink-0 rounded-full bg-paper-sunken px-2 py-0.5 text-[11px] font-medium text-ink-soft">{role}</span>}
           </div>
           <DropdownMenuSeparator className="mx-1.5" />
-          <DropdownMenuItem onClick={() => leave(() => navigate("/settings"))} className={ITEM}>
-            <IconSettings className="size-[18px] text-ink-soft" aria-hidden />
-            {t.settings}
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="px-2.5 pt-1.5 pb-1">{t.stores}</DropdownMenuLabel>
+            <div className="max-h-60 overflow-y-auto">
+              <div data-slot="account-stores" className="grid grid-cols-3 gap-1.5 p-1">
+                {workspaces.map((workspace) => {
+                  const isCurrent = workspace.id === currentWorkspace?.id;
+                  return (
+                    <DropdownMenuItem
+                      key={workspace.id}
+                      // Another store reloads the page for it: unsaved changes ask first.
+                      onClick={() => (isCurrent ? undefined : leave(() => selectWorkspace(workspace.id)))}
+                      title={workspace.name}
+                      className={cn(
+                        "min-w-0 cursor-pointer flex-col gap-1.5 rounded-[0.875rem] px-1.5 py-2.5 ring-1 ring-inset",
+                        isCurrent ? "bg-primary-soft ring-primary" : "ring-line"
+                      )}
+                    >
+                      <StoreTile name={workspace.name} logo={storeLogoOf(workspace)} className="size-10 rounded-[0.75rem] text-base" />
+                      <span className={cn("w-full truncate text-center text-xs text-ink", isCurrent && "font-semibold")} dir="auto">
+                        {workspace.name}
+                      </span>
+                      {isCurrent && (
+                        <>
+                          <IconCheck className="absolute end-1.5 top-1.5 size-3.5 text-primary" aria-hidden />
+                          <span className="sr-only">{t.openNow}</span>
+                        </>
+                      )}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </div>
+            </div>
+          </DropdownMenuGroup>
+          <DropdownMenuItem onClick={() => leave(() => navigate("/workspaces"))} className={ITEM}>
+            <IconPlus className="size-[18px] text-ink-soft" aria-hidden />
+            {t.addStore}
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => window.dispatchEvent(new Event(SHORTCUTS_HELP_EVENT))} className={ITEM}>
-            <IconKeyboard className="size-[18px] text-ink-soft" aria-hidden />
-            {t.shortcuts}
+          <DropdownMenuSeparator className="mx-1.5" />
+          <DropdownMenuItem onClick={() => leave(() => navigate("/settings?tab=profile"))} className={ITEM}>
+            <IconEdit className="size-[18px] text-ink-soft" aria-hidden />
+            {t.editDetails}
           </DropdownMenuItem>
+          {MULTI_ACCOUNT_ENABLED ? (
+            <>
+              <DropdownMenuSeparator className="mx-1.5" />
+              <DropdownMenuGroup>
+                {waiting.length > 0 && <DropdownMenuLabel className="px-2.5 pt-1.5 pb-1">{t.otherAccounts}</DropdownMenuLabel>}
+                {waiting.map((account) => (
+                  <DropdownMenuItem key={account.id} onClick={() => leave(() => void switchAccount(account.id))} className={`${ITEM} py-1.5`}>
+                    <AccountLine account={account} />
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+              {/* The sign-in page, with this account still open: signing in there keeps both. */}
+              <DropdownMenuItem onClick={() => leave(() => navigate("/login"))} className={ITEM}>
+                <IconAccount className="size-[18px] text-ink-soft" aria-hidden />
+                {t.addAccount}
+              </DropdownMenuItem>
+            </>
+          ) : (
+            // One account at a time: another one starts by signing this one out, which asks first.
+            <DropdownMenuItem onClick={() => setConfirmSignOut(true)} className={ITEM}>
+              <IconAccount className="size-[18px] text-ink-soft" aria-hidden />
+              {t.otherAccount}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator className="mx-1.5" />
           <DropdownMenuItem variant="destructive" onClick={() => setConfirmSignOut(true)} className={ITEM}>
             <IconSignOut className="size-[18px] rtl:-scale-x-100" aria-hidden />

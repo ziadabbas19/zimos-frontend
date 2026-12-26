@@ -71,6 +71,7 @@ export {
   Crown as IconCrown,
   Users as IconCustomers,
   LayoutGrid as IconDashboard,
+  Blocks as IconApps,
   Database as IconData,
   Trash2 as IconDelete,
   Monitor as IconDesktop,
@@ -123,8 +124,6 @@ export {
   Crosshair as IconInspect,
   ReceiptText as IconInvoice,
   KeyRound as IconKey,
-  Keyboard as IconKeyboard,
-  Languages as IconLanguage,
   Rocket as IconLaunch,
   Layers as IconLayers,
   LayoutTemplate as IconLayout,
@@ -227,6 +226,8 @@ export {
   Tablet as IconTablet,
   Tag as IconTag,
   Users as IconTeam,
+  VolumeX as IconSoundOff,
+  Volume2 as IconSoundOn,
   Type as IconText,
   Palette as IconTheme,
   Ticket as IconTicket,
@@ -253,5 +254,61 @@ export {
   TriangleAlert as IconWarning,
   WavesHorizontal as IconWaves,
   Globe as IconWebsite,
-  MessageCircle as IconWhatsApp,
+  // The rest of the dashboard's glyphs, under their lucide names, so no screen imports lucide-react itself.
+  AlertCircle as IconAlertCircle,
+  AlertTriangle as IconAlertTriangle,
+  Baby as IconBaby,
+  BarChart3 as IconBarChart3,
+  Radio as IconBroadcast,
+  Calculator as IconCalculator,
+  CheckCheck as IconCheckCheck,
+  CheckCircle2 as IconCheckCircle2,
+  Circle as IconCircle,
+  CircleDollarSign as IconCircleDollarSign,
+  Dumbbell as IconDumbbell,
+  PackageSearch as IconFindProduct,
+  Footprints as IconFootprints,
+  Gem as IconGem,
+  GraduationCap as IconGraduationCap,
+  History as IconHistory,
+  IndentDecrease as IconIndentDecrease,
+  IndentIncrease as IconIndentIncrease,
+  LineChart as IconLineChart,
+  Link2 as IconLink2,
+  MailCheck as IconMailCheck,
+  MailWarning as IconMailWarning,
+  PackageMinus as IconPackageMinus,
+  PackagePlus as IconPackagePlus,
+  PackageX as IconPackageX,
+  PencilLine as IconPencilLine,
+  PiggyBank as IconPiggyBank,
+  RotateCw as IconRotateCw,
+  ScanSearch as IconScanSearch,
+  Settings2 as IconSettings2,
+  Share as IconShareSheet,
+  Sofa as IconSofa,
+  Sprout as IconSprout,
+  SquarePlus as IconSquarePlus,
+  Boxes as IconStock,
+  Table2 as IconTable2,
+  Target as IconTarget,
+  TicketPercent as IconTicketPercent,
+  Unplug as IconUnplug,
+  UserCheck as IconUserCheck,
+  UserRound as IconUserRound,
+  UtensilsCrossed as IconUtensilsCrossed,
+  Warehouse as IconWarehouse,
 } from "lucide-react";
+
+// Logos in the text colour, for buttons and lists (components/brandIcons.tsx).
+export { IconClaude, IconWhatsApp } from "./brandIcons";
+export { IconLanguage } from "./glyphs";
+
+/**
+ * The line every icon is drawn with, set once around the app (App.tsx):
+ * 1.75, the weight the side menu and Home were already drawn in, lighter
+ * than lucide's 2. An icon that passes its own strokeWidth (the side menu's
+ * current page, a chart's line) keeps it.
+ */
+export const ICON_STROKE = 1.75;
+export { LucideProvider as IconLook } from "lucide-react";

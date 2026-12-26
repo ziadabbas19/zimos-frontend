@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { ChevronDown, ChevronUp, Star, Trash2, Upload } from "lucide-react";
+import { HelpMark } from "@/components/HelpMark";
+import { IconCaretDown, IconCaretUp, IconDelete, IconReviews, IconUpload } from "@/components/icons";
 import { Alert, Button, Card, CardContent, cn, ZLoader } from "@store-builder/ui";
 import type { ProductMedia } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -27,10 +28,10 @@ const STRINGS = {
     uploadingMany: "Uploading {n} images…",
     imageAlt: "Image {n}",
     primary: "Primary",
+    makePrimary: "Make it the primary image",
     moveEarlier: "Move image earlier",
     moveLater: "Move image later",
     remove: "Remove image",
-    empty: "No images yet.",
   },
   ar: {
     title: "الصور",
@@ -48,10 +49,10 @@ const STRINGS = {
     uploadingMany: "جارٍ رفع {n} صور…",
     imageAlt: "صورة {n}",
     primary: "رئيسية",
+    makePrimary: "اجعلها الصورة الرئيسية",
     moveEarlier: "نقل الصورة للأمام",
     moveLater: "نقل الصورة للخلف",
     remove: "إزالة الصورة",
-    empty: "لا توجد صور بعد.",
   },
 } satisfies Messages;
 
@@ -174,6 +175,10 @@ export function ProductImagesSection(props: Props) {
     commit(next);
   }
 
+  function makePrimary(index: number) {
+    commit([items[index], ...items.filter((_, i) => i !== index)]);
+  }
+
   function remove(index: number) {
     commit(items.filter((_, i) => i !== index));
   }
@@ -204,9 +209,12 @@ export function ProductImagesSection(props: Props) {
     <Card>
       <CardContent className="pt-6">
         <div className="mb-1 flex items-center justify-between">
-          <h2 className="font-display text-lg font-medium text-ink">
-            {t.title}{props.mode === "create" && <span className="text-danger"> *</span>}
-          </h2>
+          <div className="flex items-center gap-1.5">
+            <h2 className="font-display text-base font-semibold text-ink">
+              {t.title}{props.mode === "create" && <span className="text-danger"> *</span>}
+            </h2>
+            <HelpMark>{t.help}</HelpMark>
+          </div>
           {dirty && (
             <div className="flex gap-2">
               <Button size="sm" variant="ghost" onClick={() => setEditItems(savedMedia)} disabled={saving}>
@@ -218,7 +226,6 @@ export function ProductImagesSection(props: Props) {
             </div>
           )}
         </div>
-        <p className="mb-4 text-sm text-ink-soft">{t.help}</p>
 
         {props.mode === "create" && props.error && (
           <Alert variant="danger" className="mb-4">
@@ -248,7 +255,7 @@ export function ProductImagesSection(props: Props) {
             dragOver ? "border-primary bg-primary-soft" : "border-line hover:border-primary/60"
           )}
         >
-          <Upload className="size-5 text-ink-soft" aria-hidden />
+          <IconUpload className="size-5 text-ink-soft" aria-hidden />
           <span className="font-medium text-ink">{t.drop}</span>
           <span className="text-xs text-ink-soft">{t.multiple}</span>
           <input
@@ -277,7 +284,7 @@ export function ProductImagesSection(props: Props) {
           </p>
         )}
 
-        {items.length > 0 ? (
+        {items.length > 0 && (
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {items.map((m, i) => (
               <li
@@ -287,11 +294,22 @@ export function ProductImagesSection(props: Props) {
                 <ProductImage media={m} alt={fmt(t.imageAlt, { n: i + 1 })} className="aspect-square w-full" />
                 {i === 0 && (
                   <span className="absolute start-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-white">
-                    <Star className="size-3" aria-hidden /> {t.primary}
+                    <IconReviews className="size-3" aria-hidden /> {t.primary}
                   </span>
                 )}
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-black/60 px-1.5 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-black/60 px-1.5 py-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
                   <div className="flex gap-1">
+                    {i > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => makePrimary(i)}
+                        aria-label={t.makePrimary}
+                        title={t.makePrimary}
+                        className="cursor-pointer rounded p-1 text-white hover:bg-white/20"
+                      >
+                        <IconReviews className="size-4" aria-hidden />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => move(i, -1)}
@@ -299,7 +317,7 @@ export function ProductImagesSection(props: Props) {
                       aria-label={t.moveEarlier}
                       className="cursor-pointer rounded p-1 text-white hover:bg-white/20 disabled:opacity-30"
                     >
-                      <ChevronUp className="size-4" aria-hidden />
+                      <IconCaretUp className="size-4" aria-hidden />
                     </button>
                     <button
                       type="button"
@@ -308,7 +326,7 @@ export function ProductImagesSection(props: Props) {
                       aria-label={t.moveLater}
                       className="cursor-pointer rounded p-1 text-white hover:bg-white/20 disabled:opacity-30"
                     >
-                      <ChevronDown className="size-4" aria-hidden />
+                      <IconCaretDown className="size-4" aria-hidden />
                     </button>
                   </div>
                   <button
@@ -317,15 +335,12 @@ export function ProductImagesSection(props: Props) {
                     aria-label={t.remove}
                     className="cursor-pointer rounded p-1 text-white hover:bg-danger"
                   >
-                    <Trash2 className="size-4" aria-hidden />
+                    <IconDelete className="size-4" aria-hidden />
                   </button>
                 </div>
               </li>
             ))}
           </ul>
-        ) : (
-          uploading === 0 &&
-          preparing === 0 && <p className="mt-4 text-sm text-ink-soft">{t.empty}</p>
         )}
       </CardContent>
     </Card>

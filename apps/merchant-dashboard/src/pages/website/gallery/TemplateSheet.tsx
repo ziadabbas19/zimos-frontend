@@ -1,15 +1,18 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import type { CreateWebsitePayload, Website, WebsiteTemplateSummary } from "@store-builder/api-client";
+import { websiteCopyCreate, type CreateWebsitePayload, type Website, type WebsiteTemplateSummary } from "@store-builder/api-client";
 import { Alert, Button, cn, ZLoader } from "@store-builder/ui";
 import { IconCheck, IconFileAdd, IconStyle, IconWarning, type IconComponent } from "@/components/icons";
 import { TextField } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { Sheet } from "@/components/Sheet";
 import { useToast } from "@/components/Toast";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
-import { getErrorMessage, getFieldErrors } from "@/lib/errors";
+import { useErrorMessage } from "@/lib/errorMessages";
+import { getFieldErrors } from "@/lib/errors";
+import { STORE_COPIES_ENABLED } from "@/lib/features";
 import { pluralOf } from "@/lib/plural";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { useAsync } from "@/lib/useAsync";
@@ -27,8 +30,7 @@ const STRINGS = {
     use: "Use this template",
     livePreview: "Live preview of {name}",
     noPreview: "No preview yet",
-    catalogueNote:
-      "This is your store in this template, with your own products. Product sections say “coming soon” until you add some.",
+    catalogueNote: "The preview uses your own products. Product sections say “coming soon” until you add some.",
     inUseNote: "Your current site started from this template.",
     ownThemeNote: "The preview shows this template in its own theme. Your store keeps the look it has.",
     loadingDetails: "Loading the template's pages…",
@@ -41,16 +43,26 @@ const STRINGS = {
     confirmTitle: "Start with “{name}”?",
     happens: "What happens",
     makesFirst:
-      "We make your store's site from this template, with its pages. It stays a draft — shoppers see nothing until you publish.",
+      "We make your store's site from this template, with its pages. It stays a draft. Shoppers see nothing until you publish.",
     makesNew: "We make a new site from this template, with its pages, as a draft.",
     keepsSite: "Nothing is replaced: “{name}” and its pages stay exactly as they are.",
     keepsData: "Your products, orders and settings are not touched.",
-    takesLook: "Your store takes this template's colours — you can change them in the editor.",
+    takesLook: "Your store takes this template's colours. You can change them in the editor.",
     takesLookLive:
-      "Your store has no colours of its own yet, so it takes this template's right away — on the live store too. You can change them in the editor.",
-    takesTheme: "Your store takes this template's theme and colours — you can change them in the editor.",
+      "Your store has no colours of its own yet, so it takes this template's right away, on the live store too. You can change them in the editor.",
+    takesTheme: "Your store takes this template's theme and colours. You can change them in the editor.",
     takesThemeLive:
-      "Your store has no look of its own yet, so it takes this template's theme and colours right away — on the live store too. You can change them in the editor.",
+      "Your store has no look of its own yet, so it takes this template's theme and colours right away, on the live store too. You can change them in the editor.",
+    takesShellLive:
+      "Your live store takes this template's header, footer and colours right away, before you publish the new pages.",
+    takesShellKept:
+      "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.",
+    takesShell: "Your store takes this template's header, footer and colours. You can change them in the editor.",
+    copiesLimit: "You have reached the most copies a store can keep. Delete one you no longer need.",
+    leavesShellLive: "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.",
+    leavesShellKept:
+      "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.",
+    beforeTemplate: "Before {name}",
     keepsLook: "Your store's colours and theme stay as they are.",
     siteName: "Site name",
     siteNameHint: "A temporary address is made from it. You can change it later.",
@@ -58,9 +70,9 @@ const STRINGS = {
     back: "Back",
     create: "Start with this template",
     creating: "Setting up your site…",
-    created: "“{name}” is ready. Make it yours.",
+    created: "“{name}” is ready.",
     withProducts: "Add the template's products",
-    withProductsHint: "{n} products in {k} groups, with their pictures and prices — the store opens exactly like the template. Edit or delete them any time.",
+    withProductsHint: "{n} products in {k} groups, with their pictures and prices, so the store opens exactly like the template. Edit or delete them any time.",
     bringsProducts: "We add the template's {n} products to your catalogue. Products you already have stay as they are.",
     addingProducts: "Adding the template's products… {done} of {total}",
     productsAdded: "{n} of the template's products were added to your store.",
@@ -70,7 +82,7 @@ const STRINGS = {
     use: "استخدام هذا القالب",
     livePreview: "معاينة حيّة لقالب {name}",
     noPreview: "لا توجد معاينة بعد",
-    catalogueNote: "هذا متجرك بهذا القالب وبمنتجاتك أنت. أقسام المنتجات تقول «قريبًا» إلى أن تضيف منتجات.",
+    catalogueNote: "المعاينة بمنتجاتك أنت. أقسام المنتجات تقول «قريبًا» إلى أن تضيف منتجات.",
     inUseNote: "موقعك الحالي بدأ من هذا القالب.",
     ownThemeNote: "المعاينة تعرض القالب بمظهره الخاص. متجرك سيحتفظ بمظهره الحالي.",
     loadingDetails: "جارٍ تحميل صفحات القالب…",
@@ -84,16 +96,24 @@ const STRINGS = {
     pages_other: "{n} صفحة",
     confirmTitle: "البدء بقالب «{name}»؟",
     happens: "ما سيحدث",
-    makesFirst: "سننشئ موقع متجرك من هذا القالب بصفحاته. سيبقى مسودة — لن يرى العملاء شيئًا حتى تنشر.",
+    makesFirst: "سننشئ موقع متجرك من هذا القالب بصفحاته. سيبقى مسودة. لن يرى العملاء شيئًا حتى تنشر.",
     makesNew: "سننشئ موقعًا جديدًا من هذا القالب بصفحاته، كمسودة.",
     keepsSite: "لن يُستبدل شيء: «{name}» وصفحاته تبقى كما هي.",
     keepsData: "منتجاتك وطلباتك وإعداداتك تبقى كما هي.",
-    takesLook: "سيأخذ متجرك ألوان القالب — ويمكنك تغييرها من المحرر.",
+    takesLook: "سيأخذ متجرك ألوان القالب، ويمكنك تغييرها من المحرر.",
     takesLookLive:
-      "ليس لمتجرك ألوان خاصة بعد، فسيأخذ ألوان القالب فورًا — ويظهر ذلك على المتجر المنشور أيضًا. يمكنك تغييرها من المحرر.",
-    takesTheme: "سيأخذ متجرك مظهر هذا القالب وألوانه — ويمكنك تغييرهما من المحرر.",
+      "ليس لمتجرك ألوان خاصة بعد، فسيأخذ ألوان القالب فورًا، ويظهر ذلك على المتجر المنشور أيضًا. يمكنك تغييرها من المحرر.",
+    takesTheme: "سيأخذ متجرك مظهر هذا القالب وألوانه، ويمكنك تغييرهما من المحرر.",
     takesThemeLive:
-      "ليس لمتجرك مظهر خاص بعد، فسيأخذ مظهر القالب وألوانه فورًا — ويظهر ذلك على المتجر المنشور أيضًا. يمكنك تغييرهما من المحرر.",
+      "ليس لمتجرك مظهر خاص بعد، فسيأخذ مظهر القالب وألوانه فورًا، ويظهر ذلك على المتجر المنشور أيضًا. يمكنك تغييرهما من المحرر.",
+    takesShellLive: "سيأخذ متجرك المنشور رأس هذا القالب وتذييله وألوانه فورًا، قبل أن تنشر الصفحات الجديدة.",
+    takesShellKept:
+      "سيأخذ متجرك المنشور رأس هذا القالب وتذييله وألوانه فورًا، قبل أن تنشر الصفحات الجديدة. ويُحفظ متجرك كما هو الآن مع نسخك أولًا.",
+    takesShell: "سيأخذ متجرك رأس هذا القالب وتذييله وألوانه، ويمكنك تغييرها من المحرر.",
+    copiesLimit: "وصلت إلى أقصى عدد من النسخ. احذف نسخة لم تعد تحتاجها.",
+    leavesShellLive: "سيعود متجرك المنشور إلى رأس زيموس وتذييله فورًا، قبل أن تنشر الصفحات الجديدة.",
+    leavesShellKept: "سيعود متجرك المنشور إلى رأس زيموس وتذييله فورًا، قبل أن تنشر الصفحات الجديدة. ويُحفظ متجرك كما هو الآن مع نسخك أولًا.",
+    beforeTemplate: "قبل {name}",
     keepsLook: "ألوان متجرك ومظهره تبقى كما هي.",
     siteName: "اسم الموقع",
     siteNameHint: "ننشئ منه عنوانًا مؤقتًا، ويمكنك تغييره لاحقًا.",
@@ -101,13 +121,13 @@ const STRINGS = {
     back: "رجوع",
     create: "البدء بهذا القالب",
     creating: "جارٍ تجهيز موقعك…",
-    created: "موقع «{name}» جاهز. اجعله بهويتك.",
+    created: "موقع «{name}» جاهز.",
     withProducts: "أضف منتجات القالب",
-    withProductsHint: "{n} منتج في {k} أقسام، بصورها وأسعارها، عشان المتجر يفتح زي القالب بالظبط. تقدر تعدّلها أو تمسحها في أي وقت.",
-    bringsProducts: "هنضيف منتجات القالب ({n} منتج) لكتالوجك. منتجاتك الموجودة هتفضل زي ما هي.",
-    addingProducts: "بنضيف منتجات القالب… {done} من {total}",
-    productsAdded: "اتضاف {n} منتج من منتجات القالب لمتجرك.",
-    productsFailed: "في منتجات من القالب ما اتضافتش ({n}). تقدر تضيفها بنفسك من المنتجات.",
+    withProductsHint: "{n} منتج في {k} أقسام، بصورها وأسعارها، ليفتح المتجر مطابقًا للقالب. يمكنك تعديلها أو حذفها في أي وقت.",
+    bringsProducts: "نضيف منتجات القالب ({n} منتج) إلى كتالوجك. تبقى منتجاتك الموجودة كما هي.",
+    addingProducts: "جارٍ إضافة منتجات القالب… {done} من {total}",
+    productsAdded: "أُضيف {n} منتج من منتجات القالب إلى متجرك.",
+    productsFailed: "تعذّرت إضافة بعض منتجات القالب ({n}). يمكنك إضافتها بنفسك من «المنتجات».",
   },
 } satisfies Messages;
 
@@ -138,9 +158,10 @@ const ACTION = "rounded-full px-5";
  * which says exactly what using a template does. It never replaces anything —
  * `createWebsite` makes a NEW site (a draft) with a copy of the template's
  * pages; a site the store already has, its pages, the products and the orders
- * stay as they are. The one thing that can change on the store itself is its
- * colours, and only when it has none of its own (see applyTemplateColour) —
- * the confirmation says that too, and that it shows on a live store at once.
+ * stay as they are. What can change on the store itself is its colours, when
+ * it has none of its own, and with an imported template its header and footer
+ * too (see applyTemplateColour) — the confirmation says that, and that it shows
+ * on a live store at once, which is kept as a copy first where copies are on.
  * The site's name is asked for there, as before.
  *
  * Then the merchant lands in the editor with `?start=1`, where the shell's
@@ -168,6 +189,7 @@ export function TemplateSheet({
   const { currentWorkspace } = useWorkspace();
   const saveThemeSettings = useSaveThemeSettings();
   const toast = useToast();
+  const errorMessage = useErrorMessage();
   const navigate = useNavigate();
   const theme = useTemplatePreviewTheme(template);
   // Mounted by the press that opens it: closed for one frame, so it rises like every other sheet.
@@ -203,6 +225,13 @@ export function TemplateSheet({
   const ownLook = storeHasOwnLook(currentWorkspace?.themeSettings);
   // A template may bring a theme with its colour; the confirmation then says so.
   const bringsTheme = templateStoreTheme(styles) !== null;
+  // An imported template's header and footer replace the store's, whatever look it has (applyTemplateColour).
+  const bringsShell = templateXsLook(styles) !== null;
+  const live = currentSite?.status === "published";
+  // One of our own takes an imported template's off.
+  const leavesShell = !bringsShell && dropXsShell(currentWorkspace?.themeSettings ?? {}) !== null;
+  const kept = useRef(false);
+  const keepsCopy = STORE_COPIES_ENABLED && live && (bringsShell || leavesShell);
 
   /**
    * A template's colour lives in its `globalStyles`, which createWebsite copies
@@ -246,6 +275,11 @@ export function TemplateSheet({
       templateVersionId: template.templateVersionId,
     };
     try {
+      // The look it has now is nowhere else once the template's is on it: no copy, no template.
+      if (keepsCopy && currentSite && !kept.current) {
+        await websiteCopyCreate(apiClient, workspaceId, currentSite.id, fmt(t.beforeTemplate, { name: template.name }));
+        kept.current = true; // a second try after a failure below does not make a second copy
+      }
       const result = await apiClient.createWebsite(workspaceId, payload);
       await applyTemplateColour();
       if (catalog && withProducts) {
@@ -275,7 +309,7 @@ export function TemplateSheet({
     } catch (err) {
       const fields = getFieldErrors(err);
       setFieldErrors(fields);
-      if (Object.keys(fields).length === 0) setFormError(getErrorMessage(err));
+      if (Object.keys(fields).length === 0) setFormError(errorMessage(err, { STORE_COPIES_LIMIT: t.copiesLimit }));
     } finally {
       setSaving(false);
     }
@@ -296,13 +330,20 @@ export function TemplateSheet({
     ...(catalog && withProducts
       ? [{ id: "products", icon: IconFileAdd, tone: "brand" as const, text: fmt(t.bringsProducts, { n: String(catalog.products.length) }) }]
       : [{ id: "data", icon: IconCheck, tone: "kept" as const, text: t.keepsData }]),
-    ...(colour && !ownLook
-      ? currentSite?.status === "published"
-        ? [{ id: "look", icon: IconWarning, tone: "heed" as const, text: bringsTheme ? t.takesThemeLive : t.takesLookLive }]
-        : [{ id: "look", icon: IconStyle, tone: "brand" as const, text: bringsTheme ? t.takesTheme : t.takesLook }]
-      : ownLook
-        ? [{ id: "look", icon: IconCheck, tone: "kept" as const, text: t.keepsLook }]
-        : []),
+    ...(bringsShell
+      ? live
+        ? [{ id: "look", icon: IconWarning, tone: "heed" as const, text: keepsCopy ? t.takesShellKept : t.takesShellLive }]
+        : [{ id: "look", icon: IconStyle, tone: "brand" as const, text: t.takesShell }]
+      : colour && !ownLook
+        ? live
+          ? [{ id: "look", icon: IconWarning, tone: "heed" as const, text: bringsTheme ? t.takesThemeLive : t.takesLookLive }]
+          : [{ id: "look", icon: IconStyle, tone: "brand" as const, text: bringsTheme ? t.takesTheme : t.takesLook }]
+        : ownLook
+          ? [{ id: "look", icon: IconCheck, tone: "kept" as const, text: t.keepsLook }]
+          : []),
+    ...(leavesShell && live
+      ? [{ id: "shell", icon: IconWarning, tone: "heed" as const, text: keepsCopy ? t.leavesShellKept : t.leavesShellLive }]
+      : []),
   ];
 
   return (
@@ -314,7 +355,14 @@ export function TemplateSheet({
         onOpenChange(next);
       }}
       title={step === "preview" ? template.name : fmt(t.confirmTitle, { name: template.name })}
-      description={step === "preview" ? (kind ? `${kind} · ${goodFor}` : goodFor) : undefined}
+      description={
+        step === "preview" ? (
+          <>
+            {kind ? `${kind} · ${goodFor}` : goodFor}
+            <HelpMark className="ms-1 align-middle">{t.catalogueNote}</HelpMark>
+          </>
+        ) : undefined
+      }
       size="lg"
       // The whole height on a phone; a tall dialog from 640px, so the store has room.
       className="max-sm:h-[92dvh] sm:h-[min(85dvh,46rem)]"
@@ -359,7 +407,6 @@ export function TemplateSheet({
               {t.ownThemeNote}
             </p>
           )}
-          <p className="text-xs leading-5 text-ink-soft">{t.catalogueNote}</p>
           <div className="text-sm">
             {detail.loading ? (
               <ZLoader size="sm" label={t.loadingDetails} />

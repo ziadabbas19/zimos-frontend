@@ -5,7 +5,7 @@ import { StoreContextProvider, type StoreInfo } from "./StoreContext";
 import { getDictionary } from "./i18n";
 import { cartErrorMessage, orderErrorMessage } from "./placeOrder";
 import { snapshotFromOrder } from "./commerce";
-import { cartProductIds, cartQuoteLines, comboLineFullTotal, comboPriceFor, comboSelectionOf, comboSoldOut, initialComboPicks } from "./combos";
+import { cartProductIds, cartQuoteLines, comboLineFullTotal, comboLineImages, comboPriceFor, comboSelectionOf, comboSoldOut, initialComboPicks } from "./combos";
 import { OrderSnapshotSummary } from "@/components/OrderConfirmation";
 
 afterEach(cleanup);
@@ -87,6 +87,14 @@ describe("combo cart lines", () => {
       { variantId: "s", combo: { id: "c1", name: "Pair", items: [{ productId: "p1" }, { productId: "p2" }] } },
     ] as unknown as CartLine[];
     expect(cartProductIds(items, byVariant)).toEqual(["p9", "p1", "p2"]);
+    // A line that names its product needs no catalogue.
+    expect(cartProductIds([{ variantId: "v60", product: { id: "p60" }, combo: null }] as unknown as CartLine[], new Map())).toEqual(["p60"]);
+  });
+
+  it("pictures a combo's line with its products' own pictures, once each", () => {
+    const part = (variantId: string, imageUrl: string | null) => ({ variantId, imageUrl });
+    const line = { variantId: "s", combo: { items: [part("s", "https://cdn.example.com/a.webp"), part("m", null), part("l", "https://cdn.example.com/a.webp"), part("cap", "https://cdn.example.com/b.webp")] } };
+    expect(comboLineImages(line as unknown as CartLine, new Map())).toEqual(["https://cdn.example.com/a.webp", "https://cdn.example.com/b.webp"]);
   });
 });
 
@@ -106,10 +114,10 @@ describe("combo refusals in the shopper's language", () => {
     }
   });
 
-  it("says them in Egyptian Arabic", () => {
+  it("says them in standard Arabic", () => {
     const copy = getDictionary("ar").form.errors;
-    expect(copy.comboUnavailable).toContain("منتج من الطقم مبقاش متاح");
-    expect(copy.comboVariantRequired).toContain("اختار الاختيار لكل منتج في الطقم");
+    expect(copy.comboUnavailable).toContain("أحد منتجات الطقم لم يعد متاحًا");
+    expect(copy.comboVariantRequired).toContain("حدّد خيارات كل منتج في الطقم");
   });
 });
 

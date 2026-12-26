@@ -1,4 +1,5 @@
 import { Input, cn } from "@store-builder/ui";
+import { currencyLabel } from "@/lib/format";
 import { Field } from "./Field";
 
 interface MoneyInputProps {
@@ -8,6 +9,7 @@ interface MoneyInputProps {
   onChange: (value: string) => void;
   error?: string;
   hint?: string;
+  note?: string;
   required?: boolean;
   currency?: string;
   placeholder?: string;
@@ -22,6 +24,7 @@ export function MoneyInput({
   onChange,
   error,
   hint,
+  note,
   required,
   currency = "EGP",
   placeholder = "0.00",
@@ -29,11 +32,11 @@ export function MoneyInput({
   className,
 }: MoneyInputProps) {
   return (
-    <Field label={label} error={error} hint={hint} required={required} className={className}>
+    <Field label={label} error={error} hint={hint} note={note} required={required} className={className}>
       {({ id, ...aria }) => (
         <div className="relative">
           <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-sm text-ink-soft">
-            {currency}
+            {currencyLabel(currency)}
           </span>
           <Input
             id={id}

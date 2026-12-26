@@ -11,7 +11,7 @@ import { DataState } from "@/components/DataState";
 import { StatusBadge } from "@/components/StatusBadge";
 import { OrderSummary } from "./components/OrderSummary";
 import { OrderGiftCard } from "./components/OrderGiftCard";
-import { GIFT_OPTIONS_ENABLED, HOLIDAY_MODE_ENABLED } from "@/lib/features";
+import { GIFT_OPTIONS_ENABLED, HOLIDAY_MODE_ENABLED, PAYMENT_DISPUTES_ENABLED } from "@/lib/features";
 import { OrderFulfilmentPlan } from "./components/OrderFulfilmentPlan";
 import { OrderActions } from "./components/OrderActions";
 import { WhatsappConfirmButton } from "./components/WhatsappConfirmButton";
@@ -22,6 +22,7 @@ import { ConfirmationPanel } from "./components/ConfirmationPanel";
 import { ShipmentsSection } from "./components/ShipmentsSection";
 import { ReturnsSection } from "./components/ReturnsSection";
 import { PaymentsSection } from "./components/PaymentsSection";
+import { OrderDisputesSection } from "@/pages/disputes/OrderDisputesSection";
 import { StatusChanger } from "./components/StatusChanger";
 import { OrderTimelineSection } from "./components/OrderTimelineSection";
 import { OrderNotesCard } from "./components/OrderNotesCard";
@@ -29,7 +30,7 @@ import { EditItemsButton } from "./components/EditItemsDialog";
 import { FulfillButton } from "./components/FulfillAndRefundLines";
 import { OrderTagsCard } from "./components/OrderTagsCard";
 import { OrderMetaActions, OrderMetaBadges, OrderNeighborArrows, useMarkSeen } from "./components/OrderHeaderTools";
-import { STAGE_TONE, useOrderLabels } from "./orderLabels";
+import { STAGE_TONE, hasConfirmation, useOrderLabels } from "./orderLabels";
 import { OrderProtectionSection } from "@/pages/fraud/OrderProtectionSection";
 import { OrderAttributionSection } from "@/pages/marketing/OrderAttributionSection";
 import { CustomerHistoryBadge, OrderSessionCard, useLastActionText, useOrderSessionDetails } from "./components/OrderSessionDetails";
@@ -45,8 +46,8 @@ const STRINGS = {
     fulfillment: "Fulfillment",
   },
   ar: {
-    order: "الأوردر",
-    back: "الأوردرات",
+    order: "الطلب",
+    back: "الطلبات",
     placed: "تم الطلب {date}",
     confirmation: "التأكيد",
     payment: "الدفع",
@@ -82,7 +83,7 @@ export function OrderDetailPage() {
       <PageHeader
         title={data ? data.orderNumber : t.order}
         back={{ to: "/orders", label: t.back }}
-        description={data ? [fmt(t.placed, { date: formatDateTime(data.createdAt) }), lastAction].filter(Boolean).join(" · ") : undefined}
+        detail={data ? [fmt(t.placed, { date: formatDateTime(data.createdAt) }), lastAction].filter(Boolean).join(" · ") : undefined}
         titleBadge={
           data?.stage ? (
             <StatusBadge value={data.stage} tone={STAGE_TONE[data.stage]} text={labels.stage(data.stage)} />
@@ -105,11 +106,13 @@ export function OrderDetailPage() {
         {data && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge
-                label={t.confirmation}
-                value={data.confirmationState}
-                text={labels.confirmation(data.confirmationState)}
-              />
+              {hasConfirmation(data) && (
+                <StatusBadge
+                  label={t.confirmation}
+                  value={data.confirmationState}
+                  text={labels.confirmation(data.confirmationState)}
+                />
+              )}
               <StatusBadge label={t.payment} value={data.financialState} text={labels.financial(data.financialState)} />
               <StatusBadge
                 label={t.fulfillment}
@@ -121,15 +124,21 @@ export function OrderDetailPage() {
               {isLockedOrder(data) && <LockedBadge reason={data.lockReason} />}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <OrderActions order={data} onChanged={reload} />
+            <OrderActions
+              order={data}
+              onChanged={reload}
+              papers={
+                <>
+                  <OrderMetaActions order={data} onChanged={reload} />
+                  <ResendToWebhookButton orderId={data.id} />
+                </>
+              }
+            >
+              <EditItemsButton order={data} onChanged={reload} />
               {/* A locked order's customer is not messaged (the server refuses too). */}
               {!isLockedOrder(data) && <WhatsappConfirmButton order={data} onChanged={reload} />}
-              <EditItemsButton order={data} onChanged={reload} />
               <FulfillButton order={data} onChanged={reload} />
-              <OrderMetaActions order={data} onChanged={reload} />
-              <ResendToWebhookButton orderId={data.id} />
-            </div>
+            </OrderActions>
 
             {/* Paid by InstaPay / a wallet: the customer's proof, approved before the order can be confirmed. */}
             {data.manualPayment && (
@@ -153,6 +162,9 @@ export function OrderDetailPage() {
             <OrderSessionCard details={session.data} />
 
             <PaymentsSection order={data} onChanged={reload} />
+
+            {/* Chargebacks on its online payment, with their deadlines (lib/features). */}
+            {PAYMENT_DISPUTES_ENABLED && <OrderDisputesSection order={data} onChanged={reload} />}
 
             <OrderDigitalSection orderId={data.id} paid={data.financialState === "paid"} />
 

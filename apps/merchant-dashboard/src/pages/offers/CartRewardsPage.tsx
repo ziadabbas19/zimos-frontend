@@ -30,7 +30,7 @@ import { Select } from "@/components/Select";
 import { SettingsGroup, SettingsSwitch } from "@/components/settings";
 import { useToast } from "@/components/Toast";
 import { FormProblem, OfferPage, OfferPreview } from "./OfferKit";
-import { autoLabelOf, draftOf, emptyTier, payloadOf, storeAccentOf, type Draft, type TierDraft } from "./cartRewardsForm";
+import { autoLabelOf, draftOf, dropsFreeShipping, emptyTier, payloadOf, storeAccentOf, type Draft, type TierDraft } from "./cartRewardsForm";
 import { BarAppearanceSection, RewardIconPicker } from "./BarAppearanceSection";
 import { appearanceProblems, lookValid } from "./barAppearanceLook";
 
@@ -63,6 +63,11 @@ const STRINGS = {
     enabledHint: "The cart shows how much more unlocks the next reward. The checkout gives the reward the cart reached.",
     stacking: "Combine with coupon codes",
     stackingHint: "Off: the shopper gets whichever saves more, the reward or their code. On: both, the code on the amount after the reward.",
+    freeShippingStacking: "Keep free shipping with a discount",
+    bundleStacking: "Discount bundle items too",
+    bundleStackingHint: "Off, a reward's discount leaves out items already cheaper in a bundle or combo. They still count toward the reward.",
+    freeShippingStackingHint: "Off: a cart that reached both gets whichever saves more. On: both, so a bigger cart keeps the free shipping it unlocked.",
+    dropsFreeShipping: "A cart that reaches a discount may lose the free shipping it already had, because only the bigger reward is given. To give both, turn on “Keep free shipping with a discount”.",
     tiersGroup: "Rewards",
     tiersHint: "Thresholds are on the cart's subtotal after product prices and offers, before any coupon and shipping.",
     tier: "Reward {n}",
@@ -81,7 +86,7 @@ const STRINGS = {
     remove: "Remove reward {n}",
     add: "Add a reward",
     maxTiers: "Up to {max} rewards.",
-    noTiers: "No rewards yet. Add the first one: free shipping from an amount is a good start.",
+    noTiers: "No rewards yet. Add the first one.",
     previewTitle: "Preview",
     previewCart: "A cart of {amount}",
     previewLanguage: "Preview language",
@@ -106,6 +111,11 @@ const STRINGS = {
     enabledHint: "تعرض السلة المبلغ المتبقي للمكافأة التالية، ويمنح الدفع المكافأة التي وصلت إليها السلة.",
     stacking: "الجمع مع أكواد الخصم",
     stackingHint: "مغلق: يحصل العميل على الأوفر بين المكافأة والكود. مفعّل: الاثنان معًا، والكود على المبلغ بعد المكافأة.",
+    freeShippingStacking: "إبقاء الشحن المجاني مع الخصم",
+    bundleStacking: "خصم منتجات الباقات أيضًا",
+    bundleStackingHint: "عند الإيقاف، لا ينزل خصم المكافأة على المنتجات المخفضة بالفعل في باقة أو مجموعة. وتظل محسوبة في الوصول إلى المكافأة.",
+    freeShippingStackingHint: "مغلق: السلة التي وصلت إلى الاثنين تحصل على الأوفر منهما. مفعّل: الاثنان معًا، فتحتفظ السلة الأكبر بالشحن المجاني الذي وصلت إليه.",
+    dropsFreeShipping: "السلة التي تصل إلى الخصم قد تفقد الشحن المجاني الذي حصلت عليه، لأن المكافأة الأكبر وحدها تُمنح. لمنح الاثنين، فعّل «إبقاء الشحن المجاني مع الخصم».",
     tiersGroup: "المكافآت",
     tiersHint: "الحدود على إجمالي السلة بعد أسعار المنتجات والعروض، وقبل أي كوبون والشحن.",
     tier: "المكافأة {n}",
@@ -124,7 +134,7 @@ const STRINGS = {
     remove: "حذف المكافأة {n}",
     add: "إضافة مكافأة",
     maxTiers: "حتى {max} مكافآت.",
-    noTiers: "لا توجد مكافآت بعد. أضف الأولى: الشحن المجاني من مبلغ معيّن بداية جيدة.",
+    noTiers: "لا توجد مكافآت بعد. أضف الأولى.",
     previewTitle: "المعاينة",
     previewCart: "سلة بقيمة {amount}",
     previewLanguage: "لغة المعاينة",
@@ -260,6 +270,20 @@ function CartRewardsScreen() {
                 hint={t.stackingHint}
                 disabled={busy}
               />
+              <SettingsSwitch
+                checked={draft.allowFreeShippingStacking}
+                onChange={(allowFreeShippingStacking) => update((d) => ({ ...d, allowFreeShippingStacking }))}
+                label={t.freeShippingStacking}
+                hint={t.freeShippingStackingHint}
+                disabled={busy}
+              />
+              <SettingsSwitch
+                checked={draft.allowBundleStacking}
+                onChange={(allowBundleStacking) => update((d) => ({ ...d, allowBundleStacking }))}
+                label={t.bundleStacking}
+                hint={t.bundleStackingHint}
+                disabled={busy}
+              />
             </SettingsGroup>
 
             <SettingsGroup title={t.tiersGroup} description={t.tiersHint}>
@@ -281,6 +305,11 @@ function CartRewardsScreen() {
                     />
                   ))}
                 </ol>
+                {dropsFreeShipping(draft) && (
+                  <p role="status" className="text-xs leading-5 font-medium text-warning">
+                    {t.dropsFreeShipping}
+                  </p>
+                )}
                 {errorOf("tiers") && <p className="text-xs font-medium text-danger">{errorOf("tiers")}</p>}
                 <div className="flex flex-wrap items-center gap-3">
                   <Button
@@ -455,7 +484,7 @@ function CartRewardsPreview({ draft, currency, speed, accent }: { draft: Draft; 
               {/* The store's accent in place of the dashboard's, per light and dark look, as the store draws the bar. */}
               <style>{`[data-store-accent]{--color-primary:${accent.light};--color-on-primary:${iconColorOn(accent.light)}}.dark [data-store-accent]{--color-primary:${accent.dark};--color-on-primary:${iconColorOn(accent.dark)}}`}</style>
               <div dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} data-store-accent="" className="space-y-2">
-                <CartRewardsBar tiers={tiers} subtotal={amount} applied={previewApplied(tiers, amount)} locale={lang} formatMoney={money} appearance={look} speed={speed} />
+                <CartRewardsBar tiers={tiers} subtotal={amount} applied={previewApplied(tiers, amount, { stackFreeShipping: draft.allowFreeShippingStacking })} locale={lang} formatMoney={money} appearance={look} speed={speed} />
               </div>
             </OfferPreview>
             <p className="text-xs text-ink-soft">{t.previewNote}</p>

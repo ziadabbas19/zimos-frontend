@@ -2,23 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useGuardedLeave } from "@/lib/useUnsavedGuard";
-import {
-  AlertTriangle,
-  Bell,
-  BellRing,
-  Bot,
-  CheckCheck,
-  Download,
-  Megaphone,
-  PackageMinus,
-  ShoppingBag,
-  Star,
-  Truck,
-  Unplug,
-  Wallet,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { IconAlertTriangle, IconAnnounce, IconBag, IconBell, IconBellRinging, IconCheckCheck, IconClose, IconCourier, IconDownload, IconPackageMinus, IconReviews, IconRobot, IconUnplug, IconWallet, type IconComponent } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import {
   notificationsList,
@@ -29,7 +13,7 @@ import {
 } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { liveStatus, useLiveEvents } from "@/lib/liveUpdates";
+import { liveStatus, useLiveEvents, useLiveStatus } from "@/lib/liveUpdates";
 import { playChime, rememberSoundSetting } from "@/lib/newOrderChime";
 import { formatRelativeTime } from "@/lib/relativeTime";
 import { NOTIFICATION_STRINGS, notificationText } from "@/lib/notificationText";
@@ -49,7 +33,7 @@ const STRINGS = {
     all: "All",
     unread: "Unread",
     emptyTitle: "You're all caught up",
-    emptyBody: "New orders, low stock and anything that needs your attention will show up here.",
+    emptyBody: "New orders, low stock and other alerts show up here.",
     emptyUnread: "No unread notifications.",
     settings: "Notification settings",
     filterLabel: "Filter notifications",
@@ -63,7 +47,7 @@ const STRINGS = {
     all: "الكل",
     unread: "غير المقروءة",
     emptyTitle: "لا جديد حتى الآن",
-    emptyBody: "الطلبات الجديدة وتنبيهات المخزون وكل ما يحتاج انتباهك سيظهر هنا.",
+    emptyBody: "الطلبات الجديدة وتنبيهات المخزون وغيرها تظهر هنا.",
     emptyUnread: "لا توجد إشعارات غير مقروءة.",
     settings: "إعدادات الإشعارات",
     filterLabel: "تصفية الإشعارات",
@@ -72,26 +56,28 @@ const STRINGS = {
 
 /** How often the header asks for the unread count while the tab is visible. */
 const POLL_MS = 20_000;
+/** And while the live updates are connected: they say an order or low stock at once, the rest can wait a minute. */
+const LIVE_POLL_MS = 60_000;
 /** The live events that make a notification; the bell asks a moment later, once it is written. */
 const LIVE_TYPES = ["order.created", "stock.low"];
 const BELL_DELAY_MS = 1_500;
 const PAGE_SIZE = 20;
 
-const ICONS: Record<string, LucideIcon> = {
-  "order.new": ShoppingBag,
-  "order.suspicious": AlertTriangle,
-  "stock.low": PackageMinus,
-  "integration.failed": Unplug,
-  "export.ready": Download,
-  "shipping.batch_done": Truck,
-  "wallet.low": Wallet,
-  "wallet.limit_reached": Wallet,
-  "wallet.refund": Wallet,
-  "wallet.credit": Wallet,
-  "wallet.fallback": Wallet,
-  "review.new": Star,
-  announcement: Megaphone,
-  automation: Bot,
+const ICONS: Record<string, IconComponent> = {
+  "order.new": IconBag,
+  "order.suspicious": IconAlertTriangle,
+  "stock.low": IconPackageMinus,
+  "integration.failed": IconUnplug,
+  "export.ready": IconDownload,
+  "shipping.batch_done": IconCourier,
+  "wallet.low": IconWallet,
+  "wallet.limit_reached": IconWallet,
+  "wallet.refund": IconWallet,
+  "wallet.credit": IconWallet,
+  "wallet.fallback": IconWallet,
+  "review.new": IconReviews,
+  announcement: IconAnnounce,
+  automation: IconRobot,
 };
 
 /** The bell in the header: unread badge, new-order sound, and the drawer. */
@@ -125,20 +111,22 @@ export function NotificationsBell() {
     lastOrderAt.current = undefined;
     setUnreadCount(0);
     void poll();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void poll();
-    }, POLL_MS);
     const onVisible = () => {
       if (document.visibilityState === "visible") void poll();
     };
     document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, [poll]);
 
-  // A new order or low stock makes a notification: with the live updates on, ask at once (and keep the 20 s poll).
+  const live = useLiveStatus() === "live";
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void poll();
+    }, live ? LIVE_POLL_MS : POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [poll, live]);
+
+  // A new order or low stock makes a notification: with the live updates on, ask at once (and keep the poll).
   const asking = useRef<number | undefined>(undefined);
   useLiveEvents(
     workspaceId,
@@ -154,7 +142,7 @@ export function NotificationsBell() {
   if (!workspaceId) return null;
 
   // The bell rings while something is unread.
-  const Glyph = unreadCount > 0 ? BellRing : Bell;
+  const Glyph = unreadCount > 0 ? IconBellRinging : IconBell;
 
   return (
     <>
@@ -165,9 +153,9 @@ export function NotificationsBell() {
         aria-haspopup="dialog"
         aria-expanded={open}
         data-slot="notifications-bell"
-        className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-primary-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-primary-soft aria-expanded:text-primary-dark motion-reduce:transition-none dark:aria-expanded:text-primary pointer-coarse:size-11"
+        className="relative flex size-9.5 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-primary-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-primary-soft aria-expanded:text-primary-dark motion-reduce:transition-none dark:aria-expanded:text-primary pointer-coarse:size-11"
       >
-        <Glyph className="size-5" aria-hidden />
+        <Glyph className="size-[18px]" aria-hidden />
         {unreadCount > 0 && (
           <span
             data-testid="notifications-badge"
@@ -282,7 +270,7 @@ function NotificationsDrawer({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-primary-dark/40 dark:bg-black/60" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 bg-scrim" onMouseDown={onClose}>
       <aside
         role="dialog"
         aria-modal="true"
@@ -291,10 +279,10 @@ function NotificationsDrawer({
         className="absolute inset-y-0 end-0 flex w-full max-w-md flex-col border-s border-line bg-paper-raised shadow-xl"
       >
         <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
           <div className="flex items-center gap-1">
             <Button size="sm" variant="ghost" onClick={readAll} disabled={unread === 0}>
-              <CheckCheck className="size-4" aria-hidden />
+              <IconCheckCheck className="size-4" aria-hidden />
               {t.readAll}
             </Button>
             <button
@@ -303,7 +291,7 @@ function NotificationsDrawer({
               aria-label={t.close}
               className="cursor-pointer rounded-md p-1.5 text-ink-soft hover:bg-primary-soft hover:text-ink"
             >
-              <X className="size-4" aria-hidden />
+              <IconClose className="size-4" aria-hidden />
             </button>
           </div>
         </div>
@@ -325,14 +313,14 @@ function NotificationsDrawer({
             {items.length === 0 ? (
               <EmptyState
                 className="m-4"
-                icon={<Bell className="size-6" aria-hidden />}
+                icon={<IconBell className="size-6" aria-hidden />}
                 title={filter === "unread" ? t.emptyUnread : t.emptyTitle}
                 description={filter === "unread" ? undefined : t.emptyBody}
               />
             ) : (
               <ul className="divide-y divide-line">
                 {items.map((n) => {
-                  const Icon = ICONS[n.type] ?? Bell;
+                  const Icon = ICONS[n.type] ?? IconBell;
                   const text = notificationText(nt, n);
                   const warn = n.type === "order.suspicious" || n.type === "integration.failed";
                   return (

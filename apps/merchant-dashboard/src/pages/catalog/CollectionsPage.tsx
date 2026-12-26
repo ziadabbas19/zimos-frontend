@@ -18,19 +18,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-  ArrowDown,
-  ArrowUp,
-  Download,
-  ExternalLink,
-  Folder,
-  GripVertical,
-  IndentDecrease,
-  IndentIncrease,
-  ListOrdered,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconDelete, IconDownload, IconDragHandle, IconEdit, IconExternal, IconFolder, IconIndentDecrease, IconIndentIncrease, IconListNumbers, IconPlus } from "@/components/icons";
 import { Alert, Button, cn, ZLoader } from "@store-builder/ui";
 import type { CollectionDetail, CollectionSummary, CreateCollectionPayload } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -73,12 +61,13 @@ const INDENT = 28;
 const STRINGS = {
   en: {
     title: "Collections",
-    products: "Products",
     description:
-      "How your storefront groups products, up to three levels deep. Drag a collection to reorder it — pull it sideways to put it inside the one above — or use the arrows.",
+      "How your storefront groups products, up to three levels deep. Drag a collection to reorder it, pull it sideways to put it inside the one above, or use the arrows.",
     newCollection: "New collection",
     empty: "No collections yet. Create your first one.",
     noProducts: "No products in this collection yet.",
+    noProductsHow: "Tick them on the products page, press Edit, and choose this collection.",
+    toProducts: "Go to products",
     productCountOne: "1 product",
     productCountOther: "{n} products",
     reorder: "Reorder {name}",
@@ -98,14 +87,14 @@ const STRINGS = {
     editTitle: "Edit collection",
     deleteTitle: "Delete “{name}”?",
     deleteDescription:
-      "A collection is only a storefront grouping — deleting it is permanent, but the products in it are not affected. Collections inside it move up to the top level.",
+      "Deleting it is permanent. The products in it are not affected; collections inside it move up to the top level.",
     deleteConfirm: "Delete collection",
     deleting: "Deleting…",
     deletedToast: "“{name}” deleted. Products themselves are untouched.",
     name: "Name",
-    namePlaceholder: "Summer",
+    namePlaceholder: "e.g. Summer",
     descriptionLabel: "Description",
-    descriptionPlaceholder: "Warm-weather picks",
+    descriptionPlaceholder: "e.g. Warm-weather picks",
     parent: "Inside",
     topLevel: "Top level",
     parentHint: "Collections can be nested up to three levels deep.",
@@ -132,12 +121,13 @@ const STRINGS = {
   },
   ar: {
     title: "المجموعات",
-    products: "المنتجات",
     description:
-      "طريقة تجميع المنتجات في متجرك، حتى ثلاثة مستويات. اسحب المجموعة لإعادة ترتيبها — واسحبها جانبًا لوضعها داخل المجموعة التي فوقها — أو استخدم الأسهم.",
+      "طريقة تجميع المنتجات في متجرك، حتى ثلاثة مستويات. اسحب المجموعة لإعادة ترتيبها، أو اسحبها جانبًا لوضعها داخل المجموعة التي فوقها، أو استخدم الأسهم.",
     newCollection: "مجموعة جديدة",
     empty: "لا توجد مجموعات بعد. أنشئ أول مجموعة.",
     noProducts: "لا توجد منتجات في هذه المجموعة بعد.",
+    noProductsHow: "علّم عليها في صفحة المنتجات، ثم اضغط «تعديل» واختر هذه المجموعة.",
+    toProducts: "اذهب إلى المنتجات",
     productCountOne: "منتج واحد",
     productCountOther: "عدد المنتجات: {n}",
     reorder: "إعادة ترتيب {name}",
@@ -149,7 +139,7 @@ const STRINGS = {
     preview: "فتح {name} في المتجر",
     subcategories: "{n} تصنيف فرعي",
     subcategory: "تصنيف فرعي واحد",
-    inHeader: "في الهيدر",
+    inHeader: "في رأس الصفحة",
     hiddenBadge: "مخفي",
     exportCsv: "تصدير",
     edit: "تعديل {name}",
@@ -157,14 +147,14 @@ const STRINGS = {
     editTitle: "تعديل المجموعة",
     deleteTitle: "حذف “{name}”؟",
     deleteDescription:
-      "المجموعة مجرد تجميع في المتجر — حذفها نهائي، لكن المنتجات التي بداخلها لن تتأثر. وتنتقل المجموعات التي بداخلها إلى المستوى الأعلى.",
+      "الحذف نهائي. المنتجات التي بداخلها لن تتأثر، والمجموعات التي بداخلها تنتقل إلى المستوى الأعلى.",
     deleteConfirm: "حذف المجموعة",
     deleting: "جارٍ الحذف…",
     deletedToast: "تم حذف “{name}”. المنتجات نفسها لم تتغير.",
     name: "الاسم",
-    namePlaceholder: "الصيف",
+    namePlaceholder: "مثلًا: الصيف",
     descriptionLabel: "الوصف",
-    descriptionPlaceholder: "اختيارات للجو الحار",
+    descriptionPlaceholder: "مثلًا: اختيارات للجو الحار",
     parent: "داخل",
     topLevel: "المستوى الأعلى",
     parentHint: "يمكن وضع المجموعات بعضها داخل بعض حتى ثلاثة مستويات.",
@@ -312,7 +302,7 @@ function CollectionForm({
       </Field>
       <ImageField label={t.image} value={imageUrl} onChange={setImageUrl} />
       <CollectionVisibilityFields value={flags} onChange={setFlags} disabled={saving} />
-      <CollectionSeoFields value={seo} onChange={setSeo} placeholderTitle={name || t.namePlaceholder} disabled={saving} />
+      <CollectionSeoFields value={seo} onChange={setSeo} placeholderTitle={name || t.newCollection} disabled={saving} />
       <div className="flex justify-end gap-3">
         <Button type="button" variant="outline" onClick={onCancel} disabled={saving} className="min-h-11">
           {t.cancel}
@@ -368,7 +358,7 @@ function CollectionRow({
     >
       <div
         className={cn(
-          "flex flex-wrap items-center gap-x-1 gap-y-1 rounded-[0.5rem] border bg-paper-raised py-1.5 pe-1.5",
+          "group/row flex flex-wrap items-center gap-x-1 gap-y-1 rounded-[var(--radius-card)] border bg-paper-raised py-1.5 pe-1.5",
           isDragging ? "border-primary shadow-lg" : "border-line"
         )}
         style={{ marginInlineStart: depth * INDENT }}
@@ -381,13 +371,13 @@ function CollectionRow({
           aria-label={label("reorder")}
           className={cn(iconButton, "cursor-grab active:cursor-grabbing")}
         >
-          <GripVertical className="size-4" aria-hidden />
+          <IconDragHandle className="size-4" aria-hidden />
         </button>
         {c.imageUrl ? (
           <img src={c.imageUrl} alt="" loading="lazy" decoding="async" className="size-10 shrink-0 rounded-[0.375rem] border border-line object-cover" />
         ) : (
           <span className="flex size-10 shrink-0 items-center justify-center rounded-[0.375rem] bg-paper text-ink-soft" aria-hidden>
-            <Folder className="size-4" />
+            <IconFolder className="size-4" />
           </span>
         )}
         <div className="min-w-0 flex-1 px-2">
@@ -404,38 +394,41 @@ function CollectionRow({
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center">
+        <div className="flex items-center max-sm:w-full max-sm:justify-between max-sm:[&_a]:w-9 max-sm:[&_button]:w-9">
+          {/* With a mouse the row is dragged: the four moves wait until it is pointed at or tabbed into. A finger always has them. */}
+          <span className="flex items-center transition-opacity duration-[var(--dur-fade)] focus-within:opacity-100 group-hover/row:opacity-100 motion-reduce:transition-none pointer-fine:opacity-0 pointer-fine:focus-within:opacity-100 pointer-fine:group-hover/row:opacity-100">
           <button type="button" className={iconButton} aria-label={label("moveUp")} title={label("moveUp")}
             disabled={busy || !canMoveUp(flat, index)} onClick={() => onMove(moveAmongSiblings(flat, index, -1))}>
-            <ArrowUp className="size-4" aria-hidden />
+            <IconArrowUp className="size-4" aria-hidden />
           </button>
           <button type="button" className={iconButton} aria-label={label("moveDown")} title={label("moveDown")}
             disabled={busy || !canMoveDown(flat, index)} onClick={() => onMove(moveAmongSiblings(flat, index, 1))}>
-            <ArrowDown className="size-4" aria-hidden />
+            <IconArrowDown className="size-4" aria-hidden />
           </button>
           <button type="button" className={iconButton} aria-label={label("indent")} title={label("indent")}
             disabled={busy || !canIndent(flat, index)} onClick={() => onMove(indent(flat, index))}>
-            <IndentIncrease className="size-4 rtl:-scale-x-100" aria-hidden />
+            <IconIndentIncrease className="size-4 rtl:-scale-x-100" aria-hidden />
           </button>
           <button type="button" className={iconButton} aria-label={label("outdent")} title={label("outdent")}
             disabled={busy || !canOutdent(flat, index)} onClick={() => onMove(outdent(flat, index))}>
-            <IndentDecrease className="size-4 rtl:-scale-x-100" aria-hidden />
+            <IconIndentDecrease className="size-4 rtl:-scale-x-100" aria-hidden />
           </button>
+          </span>
           <button type="button" className={iconButton} aria-label={label("orderProducts")} title={label("orderProducts")}
             onClick={onOrderProducts}>
-            <ListOrdered className="size-4" aria-hidden />
+            <IconListNumbers className="size-4" aria-hidden />
           </button>
           {previewHref && (
             <a href={previewHref} target="_blank" rel="noreferrer" className={iconButton} aria-label={label("preview")} title={label("preview")}>
-              <ExternalLink className="size-4" aria-hidden />
+              <IconExternal className="size-4" aria-hidden />
             </a>
           )}
           <button type="button" className={iconButton} aria-label={label("edit")} title={label("edit")} onClick={onEdit}>
-            <Pencil className="size-4" aria-hidden />
+            <IconEdit className="size-4" aria-hidden />
           </button>
           <button type="button" className={cn(iconButton, "hover:bg-danger-soft hover:text-danger")}
             aria-label={label("delete")} title={label("delete")} onClick={onDelete}>
-            <Trash2 className="size-4" aria-hidden />
+            <IconDelete className="size-4" aria-hidden />
           </button>
         </div>
       </div>
@@ -472,7 +465,7 @@ function ProductOrderRow({
     >
       <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-label={label("reorderProduct")}
         className={cn(iconButton, "cursor-grab active:cursor-grabbing")}>
-        <GripVertical className="size-4" aria-hidden />
+        <IconDragHandle className="size-4" aria-hidden />
       </button>
       <span className="w-6 shrink-0 text-center text-xs tabular-nums text-ink-soft">{index + 1}</span>
       <div className="min-w-0 flex-1">
@@ -483,11 +476,11 @@ function ProductOrderRow({
       </div>
       <button type="button" className={iconButton} aria-label={label("moveProductUp")} disabled={index === 0}
         onClick={() => onMove(index, index - 1)}>
-        <ArrowUp className="size-4" aria-hidden />
+        <IconArrowUp className="size-4" aria-hidden />
       </button>
       <button type="button" className={iconButton} aria-label={label("moveProductDown")} disabled={index === total - 1}
         onClick={() => onMove(index, index + 1)}>
-        <ArrowDown className="size-4" aria-hidden />
+        <IconArrowDown className="size-4" aria-hidden />
       </button>
     </li>
   );
@@ -565,7 +558,14 @@ function ProductOrderDialog({ collection, onClose }: { collection: CollectionSum
       ) : detail.error ? (
         <Alert variant="danger">{errorMessage(detail.error)}</Alert>
       ) : products.length === 0 ? (
-        <p className="text-sm text-ink-soft">{t.noProducts}</p>
+        <div className="space-y-3 text-sm text-ink-soft">
+          <p>
+            {t.noProducts} {t.noProductsHow}
+          </p>
+          <Button asChild variant="outline" className="min-h-11">
+            <Link to="/catalog">{t.toProducts}</Link>
+          </Button>
+        </div>
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={products.map((p) => p.id)} strategy={verticalListSortingStrategy}>
@@ -583,7 +583,7 @@ function ProductOrderDialog({ collection, onClose }: { collection: CollectionSum
 
 export function CollectionsPage() {
   const t = useT(STRINGS);
-  const { locale } = useLocale();
+  const { dir } = useLocale();
   const errorMessage = useErrorMessage();
   const workspaceId = useWorkspaceId();
   const toast = useToast();
@@ -607,7 +607,7 @@ export function CollectionsPage() {
   }
 
   const reload = () => list.refresh({ silent: true });
-  const rtl = locale === "ar";
+  const rtl = dir === "rtl";
 
   async function commit(next: FlatNode<CollectionSummary>[]) {
     const items = reorderItems(next);
@@ -683,18 +683,18 @@ export function CollectionsPage() {
   };
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-6xl">
       <PageHeader
         title={t.title}
-        back={{ to: "/catalog", label: t.products }}
         description={t.description}
         actions={
           <>
             <Button variant="outline" className="min-h-11" disabled={flat.length === 0} onClick={() => downloadCollectionsCsv(flat)}>
-              <Download className="size-4" aria-hidden />
+              <IconDownload className="size-4" aria-hidden />
               {t.exportCsv}
             </Button>
             <Button onClick={() => setCreating(true)} className="min-h-11">
+              <IconPlus className="size-4" aria-hidden />
               {t.newCollection}
             </Button>
           </>

@@ -87,8 +87,9 @@ export async function ordersStatusHistory(
 
 // ------------------------------------------------ meta: tags, seen, test --
 
-export type OrderSource = "store" | "funnel" | "manual" | "api" | "import" | "upsell";
-export const ORDER_SOURCES: readonly OrderSource[] = ["store", "funnel", "manual", "api", "import", "upsell"];
+// "pos": rung up at the dashboard's till (endpoints/pos.ts).
+export type OrderSource = "store" | "funnel" | "manual" | "api" | "import" | "upsell" | "pos";
+export const ORDER_SOURCES: readonly OrderSource[] = ["store", "funnel", "manual", "api", "import", "upsell", "pos"];
 
 /** The SPEC §4.2 fields every order carries (list and GET one). */
 export interface OrderMeta {

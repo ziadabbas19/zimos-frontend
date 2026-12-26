@@ -1,3 +1,5 @@
+import { setRequestMoneyFormat, type MoneyFormat } from "./moneyFormat";
+import { numberFormatOf } from "./shopperDisplay";
 import { cache } from "react";
 import type { CSSProperties } from "react";
 import {
@@ -41,7 +43,11 @@ export const getStoreState = cache(async (workspaceId: string): Promise<StoreSta
     const store = await client.getStorefrontMeta(workspaceId);
     // The website editor showing this page in its frame: its unsaved look over the saved one (lib/editorView).
     const view = await getEditorView(workspaceId);
-    return { kind: "ok", store: view ? { ...store, themeSettings: withEditorLook(store.themeSettings, view.options) } : store };
+    const shown = view ? { ...store, themeSettings: withEditorLook(store.themeSettings, view.options) } : store;
+    // How this store writes its numbers (lib/shopperDisplay), known before anything of it is drawn.
+    const currencyFormat = { ...(shown as { currencyFormat?: MoneyFormat }).currencyFormat, ...numberFormatOf(shown.themeSettings) };
+    setRequestMoneyFormat(currencyFormat);
+    return { kind: "ok", store: { ...shown, currencyFormat } as StorefrontMeta };
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return { kind: "missing" };
     if (isStoreUnavailable(err)) {

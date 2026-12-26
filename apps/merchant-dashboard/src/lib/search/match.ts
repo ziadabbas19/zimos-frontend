@@ -1,3 +1,4 @@
+import { readsDictionary, inLanguage, getIntlLocale } from "@/i18n/LocaleContext";
 import { foldText } from "@/pages/offers/hub/foldText";
 
 /**
@@ -39,7 +40,9 @@ function stem(word: string): string {
 
 /** Folded words of a text, as the search compares them. */
 export function searchWords(text: string): string[] {
-  return foldText(text).split(SEPARATORS).filter(Boolean).map(stem);
+  // An accent is not always typed: "évaluation" is found by "evaluation".
+  const plain = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+  return foldText(plain).split(SEPARATORS).filter(Boolean).map(stem);
 }
 
 /**
@@ -103,13 +106,21 @@ interface Prepared {
   trailWords: string[];
 }
 
-const prepared = new WeakMap<Searchable, Prepared>();
+let prepared = new WeakMap<Searchable, Prepared>();
+let preparedIn = "";
+
+const said = (texts: readonly string[] | undefined) => (texts ? (readsDictionary() ? [...texts, ...inLanguage(texts)] : texts) : []);
 
 function prepare(item: Searchable): Prepared {
+  // In a language read from a dictionary an item is found by its name there too.
+  if (preparedIn !== getIntlLocale()) {
+    preparedIn = getIntlLocale();
+    prepared = new WeakMap();
+  }
   let ready = prepared.get(item);
   if (!ready) {
-    const words = (texts: readonly string[] | undefined) => (texts ?? []).flatMap(searchWords);
-    const phrases = (texts: readonly string[] | undefined) => (texts ?? []).map((text) => searchWords(text).join(" ")).filter(Boolean);
+    const words = (texts: readonly string[] | undefined) => said(texts).flatMap(searchWords);
+    const phrases = (texts: readonly string[] | undefined) => said(texts).map((text) => searchWords(text).join(" ")).filter(Boolean);
     ready = {
       titleWords: words(item.titles),
       titlePhrases: phrases(item.titles),

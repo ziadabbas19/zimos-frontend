@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import {
   CUSTOMER_REFERRALS_ENABLED,
   EMAIL_SUPPRESSIONS_ENABLED,
@@ -25,6 +26,7 @@ import { DataState } from "@/components/DataState";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TextField, Field } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -32,6 +34,8 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { useT, fmt, useCommon, type Messages } from "@/i18n/LocaleContext";
 import { ContactInsights } from "./ContactInsights";
 import { formValue } from "@/components/OrdersLock";
+import { IconContacts, IconOrders, IconPlace, IconUserBlocked } from "@/components/icons";
+import { hasConfirmation } from "@/pages/orders/orderLabels";
 
 const STRINGS = {
   en: {
@@ -58,13 +62,13 @@ const STRINGS = {
     fullName: "Full name",
     email: "Email",
     phone: "Phone",
-    phoneHint: "Set from the storefront / checkout — read-only here.",
+    phoneHint: "Set from the storefront / checkout. Read-only here.",
     alternatePhone: "Alternate phone",
     marketingConsent: "Has consented to marketing",
     customerUpdated: "Customer updated.",
     blacklistTitle: "Blacklist",
     blacklisted: "This customer is blacklisted.",
-    blacklistedReason: "This customer is blacklisted — {reason}.",
+    blacklistedReason: "This customer is blacklisted: {reason}.",
     removeFromBlacklist: "Remove from blacklist",
     blacklistNote: "Blacklisting stops this customer from checking out.",
     blacklistCustomer: "Blacklist customer",
@@ -73,7 +77,7 @@ const STRINGS = {
     blacklistConfirm: "Blacklist",
     working: "Working…",
     reason: "Reason",
-    reasonPlaceholder: "Repeated failed deliveries",
+    reasonPlaceholder: "e.g. Repeated failed deliveries",
     reasonRequired: "Enter a reason for blacklisting this customer.",
     customerBlacklisted: "Customer blacklisted.",
     unblacklistTitle: "Remove from blacklist?",
@@ -127,7 +131,7 @@ const STRINGS = {
     customerUpdated: "تم تحديث بيانات العميل.",
     blacklistTitle: "الحظر",
     blacklisted: "هذا العميل محظور.",
-    blacklistedReason: "هذا العميل محظور — {reason}.",
+    blacklistedReason: "هذا العميل محظور: {reason}.",
     removeFromBlacklist: "إلغاء الحظر",
     blacklistNote: "الحظر يمنع هذا العميل من إتمام أي طلب.",
     blacklistCustomer: "حظر العميل",
@@ -136,7 +140,7 @@ const STRINGS = {
     blacklistConfirm: "حظر",
     working: "جارٍ التنفيذ…",
     reason: "السبب",
-    reasonPlaceholder: "فشل التوصيل أكثر من مرة",
+    reasonPlaceholder: "مثلًا: فشل التوصيل أكثر من مرة",
     reasonRequired: "اكتب سبب حظر هذا العميل.",
     customerBlacklisted: "تم حظر العميل.",
     unblacklistTitle: "إلغاء حظر العميل؟",
@@ -175,7 +179,7 @@ export function CustomerDetailPage() {
   const reload = () => detail.refresh({ silent: true });
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-6xl space-y-6">
       <PageHeader
         title={
           customer
@@ -185,33 +189,38 @@ export function CustomerDetailPage() {
         back={{ to: "/customers", label: t.back }}
         // The order count only: customers.reliability_score is never
         // computed by the server (always 100), so it is not shown.
-        description={customer ? fmt(t.summary, { orders: customer.totalOrders }) : undefined}
+        detail={customer ? fmt(t.summary, { orders: customer.totalOrders }) : undefined}
       />
 
       <DataState loading={detail.loading} error={detail.error} onRetry={() => detail.refresh()}>
         {customer && (
-          <div className="space-y-6">
-            <ContactInsights customerId={customer.id} />
-            {/* No email reaches this address: it bounced, or the customer marked one as spam (lib/features). */}
-            {EMAIL_SUPPRESSIONS_ENABLED && <CustomerSuppressionBanner email={customer.email} />}
-            {/* The customer's credit, points, level and invites, each only while its programme is switched on (lib/features). */}
-            {STORE_CREDIT_ENABLED && <CustomerStoreCreditCard customerId={customer.id} />}
-            {LOYALTY_ENABLED && <CustomerLoyaltyCard customerId={customer.id} />}
-            {VIP_TIERS_ENABLED && <CustomerVipCard customerId={customer.id} />}
-            {CUSTOMER_REFERRALS_ENABLED && <CustomerInvitesCard customerId={customer.id} />}
-            {/* The customer's RFM group: how recently, how often and how much they buy (lib/features). */}
-            {STORE_REPORTS_ENABLED && <CustomerRfmCard customerId={customer.id} />}
-            {/* A hidden customer (locked orders): no form that would write "••••" over their details. */}
-            {customer.contactLocked === true ? (
-              <p role="note" className="rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-4 text-sm text-ink">
-                {t.lockedNote}
-              </p>
-            ) : (
-              <ContactForm customer={customer} onSaved={reload} />
-            )}
-            <OrderHistorySection customer={customer} />
-            {customer.contactLocked !== true && <BlacklistSection customer={customer} onChanged={reload} />}
-            <AddressesSection customer={customer} onChanged={reload} />
+          // Two columns on a wide screen: who the customer is and what they bought, and beside it what they hold with the store.
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
+            <div className="min-w-0 space-y-6">
+              <ContactInsights customerId={customer.id} />
+              {/* No email reaches this address: it bounced, or the customer marked one as spam (lib/features). */}
+              {EMAIL_SUPPRESSIONS_ENABLED && <CustomerSuppressionBanner email={customer.email} />}
+              {/* A hidden customer (locked orders): no form that would write "••••" over their details. */}
+              {customer.contactLocked === true ? (
+                <p role="note" className="rounded-[var(--radius-card)] border border-danger/30 bg-danger-soft p-4 text-sm text-ink">
+                  {t.lockedNote}
+                </p>
+              ) : (
+                <ContactForm customer={customer} onSaved={reload} />
+              )}
+              <OrderHistorySection customer={customer} />
+              <AddressesSection customer={customer} onChanged={reload} />
+            </div>
+            <div className="min-w-0 space-y-6">
+              {/* The customer's credit, points, level and invites, each only while its programme is switched on (lib/features). */}
+              {STORE_CREDIT_ENABLED && <CustomerStoreCreditCard customerId={customer.id} />}
+              {LOYALTY_ENABLED && <CustomerLoyaltyCard customerId={customer.id} />}
+              {VIP_TIERS_ENABLED && <CustomerVipCard customerId={customer.id} />}
+              {CUSTOMER_REFERRALS_ENABLED && <CustomerInvitesCard customerId={customer.id} />}
+              {/* The customer's RFM group: how recently, how often and how much they buy (lib/features). */}
+              {STORE_REPORTS_ENABLED && <CustomerRfmCard customerId={customer.id} />}
+              {customer.contactLocked !== true && <BlacklistSection customer={customer} onChanged={reload} />}
+            </div>
           </div>
         )}
       </DataState>
@@ -259,8 +268,13 @@ function OrderHistorySection({ customer }: { customer: Customer }) {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.ordersTitle}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.ordersDescription}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconOrders} tone="orange" />
+          {t.ordersTitle}
+        </h2>
+        <HelpMark>{t.ordersDescription}</HelpMark>
+      </div>
 
       <div className="mt-4">
         <DataState
@@ -280,7 +294,9 @@ function OrderHistorySection({ customer }: { customer: Customer }) {
                   <p className="text-xs text-ink-soft">{formatDate(order.createdAt)}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <StatusBadge label={t.confLabel} value={order.confirmationState} text={t[`conf_${order.confirmationState}`]} />
+                  {hasConfirmation(order) && (
+                    <StatusBadge label={t.confLabel} value={order.confirmationState} text={t[`conf_${order.confirmationState}`]} />
+                  )}
                   <StatusBadge label={t.shipLabel} value={order.fulfillmentState} text={t[`ful_${order.fulfillmentState}`]} />
                   <span className="text-sm font-medium text-ink">
                     {formatMoney(order.totalAmount, order.currency)}
@@ -338,7 +354,10 @@ function ContactForm({ customer, onSaved }: { customer: Customer; onSaved: () =>
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.contactDetails}</h2>
+      <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+        <ToneIcon icon={IconContacts} tone="cyan" />
+        {t.contactDetails}
+      </h2>
       <form onSubmit={submit} className="mt-4 space-y-4">
         {formError && <Alert variant="danger">{formError}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -421,7 +440,10 @@ function BlacklistSection({
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.blacklistTitle}</h2>
+      <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+        <ToneIcon icon={IconUserBlocked} tone="red" />
+        {t.blacklistTitle}
+      </h2>
       {customer.isBlacklisted ? (
         <div className="mt-3 space-y-3">
           <p className="text-sm text-ink-soft">
@@ -505,7 +527,10 @@ function AddressesSection({
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-medium text-ink">{t.addressesTitle}</h2>
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconPlace} tone="red" />
+          {t.addressesTitle}
+        </h2>
         {editable && (
           <Button size="sm" onClick={() => setTarget("new")}>
             {t.addAddress}
@@ -638,7 +663,7 @@ function AddressForm({
           value={country}
           onChange={(e) => setCountry(e.target.value)}
           error={fieldErrors.country}
-          hint={t.countryHint}
+          note={t.countryHint}
         />
         <TextField
           label={t.province}

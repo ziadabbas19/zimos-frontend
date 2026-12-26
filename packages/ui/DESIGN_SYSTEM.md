@@ -191,14 +191,19 @@ own palette:
 
 | Role | Family | Where |
 | --- | --- | --- |
-| UI text (Latin) | **Inter Variable** (`@fontsource-variable/inter`) | dashboard, admin |
-| Display headings `h1–h4` | **Fraunces** | dashboard, admin, storefront |
+| Text, headings and numbers (Latin and Arabic) | **Alexandria** 400–700, one variable file a script | dashboard, admin |
+| Display headings `h1–h4` | **Fraunces** | storefront |
 | Headings (English) | **Fraunces** | marketing `.lang-en` |
 | Body (English) | **Plus Jakarta Sans** | marketing `.lang-en`, storefront |
 | Headings + body (Arabic) | **Tajawal** 400 / 500 / 700 | marketing `.lang-ar` |
 | Arabic glyphs (fallback) | **Tajawal** 400 / 500 / 700 | storefront, after the Latin family in each stack |
-| Arabic glyphs (fallback) | **Tajawal** 400 / 500 / 700 | merchant-dashboard, after the Latin family in `--font-sans` / `--font-display` (the funnel builder's Arabic mode) |
 
+- **The dashboard and the console are one family.** `--font-app` in
+  `src/theme/app.css` names it, `--font-sans` and `--font-display` point at it,
+  and `src/fonts.css` serves the files. Changing the typeface is those two
+  files. Tajawal, Plus Jakarta Sans and Fraunces are still served there for the
+  website editor, which draws a store in the store's own look.
+- Tracking is off in Arabic (`:root[dir="rtl"]` in `app.css`): the letters join.
 - Tajawal replaces Noto Kufi Arabic (headings) and IBM Plex Sans Arabic (body)
   on the marketing site. It is loaded through `next/font/google` like the other
   families. Tajawal has no 600 weight; `font-semibold` renders at 700.
@@ -220,7 +225,7 @@ own palette:
   hierarchy, generous whitespace, content before decoration.
 - **Spacing:** Tailwind's 4px scale. Page gutters `p-6` in the apps; marketing
   sections `py-20`–`py-24` with a `max-w-6xl` container.
-- **Surfaces:** `paper` for the page, `paper-raised` for cards, sidebars and
+- **Surfaces:** `--page-ground` for the page (white in Light, `paper` in the dark looks), `paper` for wells on it, `paper-raised` for cards, sidebars and
   headers. Separate with a 1px `line` border or `ring-1 ring-foreground/10`
   rather than heavy shadows.
 - **Shadows:** `shadow-xs` on controls, `shadow-lg` only on floating layers
@@ -254,7 +259,7 @@ own palette:
 | Primary | Blue `#2563eb` / dark `#5b8df6` | Teal `#1f5d5b` / dark `#4db3ac` | Merchant's `primaryColor` (default teal) | Blue `#2563eb` / dark `#5b8df6` |
 | Accent | Amber `#e2a33d` | Amber `#e2a33d` | Merchant's `secondaryColor` (default amber) | Amber `#d9a441` |
 | Neutrals | Warm paper / navy | Warm paper / navy | Warm paper / navy | Cool paper / navy |
-| Fonts | Inter + Fraunces | Inter + Fraunces | Plus Jakarta Sans + Fraunces · Arabic: Tajawal | EN: Jakarta + Fraunces · AR: Tajawal |
+| Fonts | Alexandria | Alexandria | Plus Jakarta Sans + Fraunces · Arabic: Tajawal | EN: Jakarta + Fraunces · AR: Tajawal |
 | Uses `packages/ui` | Yes | Yes | No | Card, Badge (Features) |
 | Style | Base | Base | Base | Base + Bento Features |
 

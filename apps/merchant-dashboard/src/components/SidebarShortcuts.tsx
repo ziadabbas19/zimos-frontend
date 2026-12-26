@@ -6,6 +6,7 @@ import { dashboardGetShortcuts, dashboardSetShortcuts } from "@store-builder/api
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { NavRow } from "@/components/shell/SidebarNav";
+import { useInstalledApps } from "@/lib/installedApps";
 import { NAV_ITEMS, NAV_LABELS, findNavItem, isNavItemVisible } from "@/lib/navigation";
 import { useWorkCounts } from "@/lib/workCounts";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -51,6 +52,23 @@ function save(workspaceId: string, shortcuts: string[]) {
   });
 }
 
+/** One page's pin for this member: whether the menu has it, and the way to put it there or take it out. None for a page that is no entry of the menu. */
+export function usePinnedPage(to: string): { pinned: boolean; full: boolean; toggle: () => void } | null {
+  const { currentWorkspace } = useWorkspace();
+  const workspaceId = currentWorkspace?.id;
+  const { shortcuts } = useSyncExternalStore(subscribe, snapshot);
+  useEffect(() => {
+    if (workspaceId) load(workspaceId);
+  }, [workspaceId]);
+  if (!workspaceId || !NAV_ITEMS.some((item) => item.to === to)) return null;
+  const pinned = shortcuts.includes(to);
+  return {
+    pinned,
+    full: !pinned && shortcuts.length >= MAX,
+    toggle: () => save(workspaceId, pinned ? shortcuts.filter((page) => page !== to) : [...shortcuts, to]),
+  };
+}
+
 interface SidebarShortcutsProps {
   onNavigate?: () => void;
   /** `rail` — the side menu's rows. `sheet` — the phone menu's two-column tiles. */
@@ -59,7 +77,7 @@ interface SidebarShortcutsProps {
 
 /**
  * Sidebar shortcuts (SPEC §18.6): the pages this member pinned, as the first
- * group of the menu, and the pin/unpin control for the page they are on.
+ * group of the menu once there is one, and the pin/unpin control for the page they are on.
  *
  * A pinned row is a way to a page, not the page's place in the menu: the row
  * in its own group is the one that lights up, so there is only ever one
@@ -74,6 +92,7 @@ export function SidebarShortcuts({ onNavigate, variant = "rail" }: SidebarShortc
   const permissions = currentWorkspace?.permissions;
   const { shortcuts } = useSyncExternalStore(subscribe, snapshot);
   const counts = useWorkCounts(workspaceId);
+  const apps = useInstalledApps();
   const sheet = variant === "sheet";
 
   useEffect(() => {
@@ -85,7 +104,7 @@ export function SidebarShortcuts({ onNavigate, variant = "rail" }: SidebarShortc
   const current = findNavItem(location.pathname);
   const pinned = shortcuts
     .map((to) => NAV_ITEMS.find((item) => item.to === to))
-    .filter((item): item is (typeof NAV_ITEMS)[number] => Boolean(item && isNavItemVisible(item, permissions)));
+    .filter((item): item is (typeof NAV_ITEMS)[number] => Boolean(item && isNavItemVisible(item, permissions) && !apps.hides(item.to)));
   const isPinned = Boolean(current && shortcuts.includes(current.to));
   const canPin = Boolean(current && current.to !== "/" && (isPinned || shortcuts.length < MAX));
 
@@ -94,36 +113,18 @@ export function SidebarShortcuts({ onNavigate, variant = "rail" }: SidebarShortc
     save(workspaceId, isPinned ? shortcuts.filter((to) => to !== current.to) : [...shortcuts, current.to]);
   }
 
-  // Nothing pinned and nothing to pin (the home page): take no space at all.
-  if (pinned.length === 0 && !canPin) return null;
+  // Nothing pinned: the group takes no space. The "Pin this page" line that sat
+  // under the store switcher on every page is gone (the merchant asked): pages
+  // already pinned keep their group, and its button pins or unpins the page open.
+  if (pinned.length === 0) return null;
 
   const PinIcon = isPinned ? IconUnpin : IconPin;
   const pinLabel = isPinned ? t.unpin : t.pin;
 
-  // Nothing pinned yet: no heading over an empty group — one quiet line that is the invitation itself.
-  if (pinned.length === 0) {
-    return (
-      <div data-slot="menu-shortcuts">
-        <button
-          type="button"
-          onClick={toggle}
-          aria-pressed={isPinned}
-          className={cn(
-            "zimos-menu-pin-slot flex w-full cursor-pointer items-center gap-2.5 rounded-full border border-dashed border-line-strong/60 text-start text-[13px] font-medium text-ink-soft transition-[background-color,color,scale] duration-150 hover:bg-paper-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
-            sheet ? "min-h-12 ps-3.5 pe-3" : "h-9 px-3 pointer-coarse:h-11"
-          )}
-        >
-          <PinIcon className={cn("shrink-0", sheet ? "size-5" : "size-[18px]")} aria-hidden />
-          <span className="min-w-0 flex-1 truncate">{pinLabel}</span>
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <div data-slot="menu-shortcuts">
-      <div className={cn("flex items-center gap-1", sheet ? "min-h-8 ps-1 pb-1" : "h-7 ps-3 pe-0.5 pointer-coarse:h-11")}>
-        <span className={cn("min-w-0 flex-1 truncate font-semibold text-primary", sheet ? "text-[13px]" : "text-[12px]")}>{t.heading}</span>
+    <div data-slot="menu-shortcuts" className={cn(!sheet && "zimos-menu-group mb-2 border-b border-line pb-2")}>
+      <div className={cn("flex items-center gap-1", sheet ? "min-h-8 ps-1 pb-1" : "h-7 ps-3 pe-0.5 pointer-coarse:h-11 group-data-rail/menu:hidden")}>
+        <span className={cn("min-w-0 flex-1 truncate font-semibold text-ink-soft", sheet ? "text-[13px]" : "text-[12px]")}>{t.heading}</span>
         {current && current.to !== "/" && (
           <button
             type="button"

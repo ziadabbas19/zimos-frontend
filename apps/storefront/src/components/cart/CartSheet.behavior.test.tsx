@@ -155,13 +155,13 @@ describe("a store without rewards", () => {
   it("gets the sheet with no bar: the old price struck, what was saved, the totals, the way to checkout and its trust lines", async () => {
     withRewards = false;
     sheet({ rewards: false });
-    const dialog = await screen.findByRole("dialog", { name: /سلة المشتريات/ });
+    const dialog = await screen.findByRole("dialog", { name: /سلة التسوق/ });
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(dialog.querySelector("[data-rewards-sticky]")).toBeNull();
     expect(dialog.querySelector("s")).not.toBeNull();
     // Compare-at and bundle savings from the server's quote, rewards or not.
-    expect(await screen.findByText(/^وفّرت .* في الطلب ده$/)).toBeTruthy();
-    expect(within(dialog).getByRole("link", { name: "كمّل الطلب" }).getAttribute("href")).toBe("/checkout");
+    expect(await screen.findByText(/^وفّرت .* في هذا الطلب$/)).toBeTruthy();
+    expect(within(dialog).getByRole("link", { name: "إتمام الطلب" }).getAttribute("href")).toBe("/checkout");
     expect(within(dialog).getByText("الدفع عند الاستلام")).toBeTruthy();
   });
 });
@@ -198,7 +198,7 @@ describe("a store with rewards", () => {
   it("shows the bar on an empty cart too", async () => {
     Object.assign(cartState, { cart: { ...CART, items: [], subtotal: 0 }, itemCount: 0 });
     sheet();
-    expect(await screen.findByText("سلة التسوق فاضية.")).toBeTruthy();
+    expect(await screen.findByText("سلة التسوق فارغة.")).toBeTruthy();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("0");
   });
 });
@@ -281,7 +281,7 @@ describe("the keyboard", () => {
     await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
 
     const close = within(dialog).getByRole("button", { name: "إغلاق" });
-    const complete = within(dialog).getByRole("link", { name: "كمّل الطلب" });
+    const complete = within(dialog).getByRole("link", { name: "إتمام الطلب" });
     complete.focus();
     fireEvent.keyDown(document, { key: "Tab" });
     expect(document.activeElement).toBe(close);
@@ -318,7 +318,7 @@ describe("a product page's quick order", () => {
     sheet({ extra: <Form /> });
     const dialog = await screen.findByRole("dialog", { name: /اطلب الآن/ });
     expect(within(dialog).getByRole("form", { name: "quick order form" })).toBeTruthy();
-    expect(within(dialog).queryByRole("link", { name: "كمّل الطلب" })).toBeNull();
+    expect(within(dialog).queryByRole("link", { name: "إتمام الطلب" })).toBeNull();
     expect(dialog.querySelector("ul.divide-y")).toBeNull();
   });
 });

@@ -11,6 +11,7 @@
  * stricter symbol requirement — the safe direction (the form can only reject
  * more, never accept something the server would refuse).
  */
+import { textIn } from "@/i18n/LocaleContext";
 import type { Locale } from "@/i18n/LocaleContext";
 
 export interface PasswordRule {
@@ -25,7 +26,7 @@ export interface PasswordRule {
 export const MIN_PASSWORD_LENGTH = 8;
 
 export const PASSWORD_RULES: PasswordRule[] = [
-  { id: "length", label: "٨ حروف على الأقل", labelEn: "At least 8 characters", test: (v) => v.length >= MIN_PASSWORD_LENGTH },
+  { id: "length", label: "8 حروف على الأقل", labelEn: "At least 8 characters", test: (v) => v.length >= MIN_PASSWORD_LENGTH },
   { id: "lower", label: "حرف صغير واحد على الأقل (a–z)", labelEn: "One lowercase letter (a–z)", test: (v) => /[a-z]/.test(v) },
   { id: "upper", label: "حرف كبير واحد على الأقل (A–Z)", labelEn: "One uppercase letter (A–Z)", test: (v) => /[A-Z]/.test(v) },
   {
@@ -38,7 +39,7 @@ export const PASSWORD_RULES: PasswordRule[] = [
 
 /** A rule's helper text in the dashboard's language. */
 export function passwordRuleLabel(rule: PasswordRule, locale: Locale): string {
-  return locale === "en" ? rule.labelEn : rule.label;
+  return textIn({ en: rule.labelEn, ar: rule.label }, locale);
 }
 
 /** The rules `value` does not yet satisfy. Empty array ⇒ password is strong enough. */

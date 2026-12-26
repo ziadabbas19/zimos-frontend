@@ -41,17 +41,17 @@ export const STATUS_TONE: Record<FunnelStatus, "neutral" | "success" | "warning"
   paused: "warning",
 };
 
-/** Type chip colours on the flow map: pages in brand blue, checkout amber, offers green/amber, thank-you neutral. */
+/** The tile of a step on the flow map: its icon says the type. The colours of the map are the answers' (EDGE_TONE). */
 export const STEP_TONE: Record<UiStepType, string> = {
-  landing: "bg-primary-soft text-primary-dark dark:text-primary",
-  sales: "bg-primary-soft text-primary-dark dark:text-primary",
-  opt_in: "bg-primary-soft text-primary-dark dark:text-primary",
-  custom: "bg-primary-soft text-primary-dark dark:text-primary",
-  checkout: "bg-accent-soft text-accent-dark",
-  upsell: "bg-success-soft text-success",
-  downsell: "bg-accent-soft text-accent-dark",
-  thank_you: "bg-paper text-ink-soft ring-1 ring-line",
-  article: "bg-primary-soft text-primary-dark dark:text-primary",
+  landing: "bg-paper-sunken text-ink-soft",
+  sales: "bg-paper-sunken text-ink-soft",
+  opt_in: "bg-paper-sunken text-ink-soft",
+  custom: "bg-paper-sunken text-ink-soft",
+  checkout: "bg-paper-sunken text-ink-soft",
+  upsell: "bg-paper-sunken text-ink-soft",
+  downsell: "bg-paper-sunken text-ink-soft",
+  thank_you: "bg-paper-sunken text-ink-soft",
+  article: "bg-paper-sunken text-ink-soft",
 };
 
 /**

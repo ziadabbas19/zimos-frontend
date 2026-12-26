@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Button, cn } from "@store-builder/ui";
-import type { SettlementDetail, SettlementListItem } from "@store-builder/api-client";
+import type { FinancialState, SettlementDetail, SettlementListItem } from "@store-builder/api-client";
 import { CardSkeleton, DataState } from "@/components/DataState";
 import { SheetBody, SheetFooter, SheetFrame, SheetHeader } from "@/components/Sheet";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ViewLink } from "@/components/ViewLink";
 import { fmt, useT } from "@/i18n/LocaleContext";
+import { useOrderLabels } from "@/pages/orders/orderLabels";
 import { formatDate, formatMoney } from "@/lib/format";
 import { countOf } from "@/lib/plural";
 import { providerName } from "@/lib/providers";
@@ -70,6 +71,7 @@ export function SettlementSheet({
   onDelete: () => void;
 }) {
   const t = useT(SETTLEMENT_STRINGS);
+  const orderLabels = useOrderLabels();
   const head = detail ?? summary;
   const money = (minor: number) => formatMoney(minor, head?.currency ?? currency);
 
@@ -134,7 +136,7 @@ export function SettlementSheet({
                             ) : (
                               <span className="text-ink-soft">{t.orderGone}</span>
                             )}
-                            {line.financialState && <StatusBadge value={line.financialState} />}
+                            {line.financialState && <StatusBadge value={line.financialState} text={orderLabels.financial(line.financialState as FinancialState)} />}
                           </p>
                           <p className="truncate text-[13px] leading-5 text-ink-soft">
                             <bdi>{line.customerName ?? "—"}</bdi>

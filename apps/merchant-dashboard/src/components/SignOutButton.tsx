@@ -28,11 +28,20 @@ const STRINGS = {
  * the link when it closes. Rendered on document.body, so a drawer it is
  * opened from can't clip it.
  */
-export function SignOutButton({ className, children }: { className?: string; children: ReactNode }) {
+export function SignOutButton({
+  className,
+  label,
+  children,
+}: {
+  className?: string;
+  /** The button's name where it is only an icon. */
+  label?: string;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={className}>
+      <button type="button" aria-haspopup="dialog" aria-label={label} title={label} onClick={() => setOpen(true)} className={className}>
         {children}
       </button>
       {open && createPortal(<SignOutDialog onClose={() => setOpen(false)} />, document.body)}
@@ -117,7 +126,7 @@ function SignOutDialog({ onClose, returnFocusTo }: { onClose: () => void; return
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-ink/40 p-4" onMouseDown={close}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-scrim p-4" onMouseDown={close}>
       <div
         ref={dialogRef}
         role="alertdialog"
@@ -129,7 +138,7 @@ function SignOutDialog({ onClose, returnFocusTo }: { onClose: () => void; return
         className="w-full max-w-sm rounded-[var(--radius-card)] border border-line bg-paper-raised shadow-xl"
       >
         <div className="px-5 pt-5">
-          <h2 id={titleId} className="font-display text-lg font-medium text-ink">
+          <h2 id={titleId} className="font-display text-base font-semibold text-ink">
             {t.title}
           </h2>
           <p id={bodyId} className="mt-1 text-sm text-ink-soft">

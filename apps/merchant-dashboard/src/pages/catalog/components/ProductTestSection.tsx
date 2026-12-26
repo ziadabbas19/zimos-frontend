@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { FlaskConical, Pause, Play, Trash2, Upload } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconExperiment, IconPause, IconPlay, IconUpload } from "@/components/icons";
 import { Alert, Badge, Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import {
   ApiError,
@@ -14,6 +15,7 @@ import {
   type ProductTestMetric,
   type Variant,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -25,6 +27,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MoneyInput } from "@/components/MoneyInput";
 import { TextField } from "@/components/Field";
 import { Select } from "@/components/Select";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -41,13 +44,13 @@ const STRINGS = {
     namePlaceholder: "e.g. Lower price",
     share: "Visitors who see version B (%)",
     shareHint: "The rest see the product as it is (version A).",
-    priceB: "Version B price — {variant}",
+    priceB: "Version B price: {variant}",
     priceHint: "Now {price}. Leave empty to keep it.",
     pictures: "Try other pictures in version B",
     picturesHint: "Pick the pictures version B shows, in order. Add new ones with the button.",
     addPicture: "Add a picture",
     uploading: "Uploading…",
-    noPictures: "This product has no pictures yet — add one for version B.",
+    noPictures: "This product has no pictures yet. Add one for version B.",
     auto: "Pick the winner automatically",
     afterVisits: "After this many visits",
     metric: "By",
@@ -66,7 +69,7 @@ const STRINGS = {
     completed: "Finished",
     pause: "Pause",
     resume: "Resume",
-    paused_: "Test paused — everyone sees version A until you resume it.",
+    paused_: "Test paused. Everyone sees version A until you resume it.",
     remove: "Delete test",
     removeTitle: "Delete this test?",
     removeBody: "Its visits and results are deleted. The product keeps its current prices and pictures.",
@@ -90,35 +93,35 @@ const STRINGS = {
     winnerBodyA: "The test ends and every visitor sees the product as it is.",
     winnerBodyB: "The test ends and version {key}'s prices and pictures become the product's own.",
     winnerConfirm: "Make winner",
-    winnerDone: "Winner picked — the test is finished.",
+    winnerDone: "Winner picked. The test is finished.",
     confidence: "{pct}% sure the leader really converts better.",
     confidenceLow: "Not enough visits yet to tell the versions apart.",
     past: "Finished tests",
-    pastRow: "{name} — winner {key}",
+    pastRow: "{name}: winner {key}",
   },
   ar: {
     title: "اختبار A/B",
-    help: "اعرض على نص زوارك سعر تاني أو صور تانية، وخلّي اللي بيبيع أكتر. كل زائر بيشوف نفس النسخة دايمًا وبيدفع سعرها.",
+    help: "اعرض على نصف زوارك سعرًا آخر أو صورًا أخرى، واحتفظ بما يبيع أكثر. كل زائر يرى النسخة نفسها دائمًا ويدفع سعرها.",
     loading: "جارٍ تحميل الاختبار…",
-    loadFailed: "مقدرناش نحمّل الاختبار.",
-    retry: "حاول تاني",
-    noPermission: "محتاج صلاحية عرض المنتجات علشان تشوف اختبارات المنتج ده.",
-    noManage: "اللي يقدر يدير المنتجات بس يقدر يبدأ أو يغيّر اختبار.",
-    empty: "مفيش اختبار شغال على المنتج ده.",
+    loadFailed: "تعذّر تحميل الاختبار.",
+    retry: "حاول مرة أخرى",
+    noPermission: "تحتاج إلى صلاحية عرض المنتجات لترى اختبارات هذا المنتج.",
+    noManage: "لا يبدأ الاختبار أو يغيّره إلا من يستطيع إدارة المنتجات.",
+    empty: "لا يوجد اختبار يعمل على هذا المنتج.",
     start: "ابدأ اختبار",
     name: "اسم الاختبار",
     namePlaceholder: "مثلًا: سعر أقل",
-    share: "نسبة الزوار اللي يشوفوا النسخة B (%)",
-    shareHint: "الباقي يشوفوا المنتج زي ما هو (النسخة A).",
-    priceB: "سعر النسخة B — {variant}",
-    priceHint: "دلوقتي {price}. سيبه فاضي علشان يفضل زي ما هو.",
-    pictures: "جرّب صور تانية في النسخة B",
-    picturesHint: "اختار الصور اللي تظهر في النسخة B بالترتيب. ضيف صور جديدة بالزرار.",
-    addPicture: "ضيف صورة",
+    share: "نسبة الزوار الذين يرون النسخة B (%)",
+    shareHint: "يرى الباقون المنتج كما هو (النسخة A).",
+    priceB: "سعر النسخة B: {variant}",
+    priceHint: "السعر الآن {price}. اتركه فارغًا ليبقى كما هو.",
+    pictures: "جرّب صورًا أخرى في النسخة B",
+    picturesHint: "اختر الصور التي تظهر في النسخة B بالترتيب. أضف صورًا جديدة بالزر.",
+    addPicture: "أضف صورة",
     uploading: "جارٍ الرفع…",
-    noPictures: "المنتج ده مفيهوش صور لسه — ضيف صورة للنسخة B.",
-    auto: "اختار الفائز تلقائيًا",
-    afterVisits: "بعد عدد الزيارات ده",
+    noPictures: "لا توجد صور لهذا المنتج بعد. أضف صورة للنسخة B.",
+    auto: "اختر الفائز تلقائيًا",
+    afterVisits: "بعد هذا العدد من الزيارات",
     metric: "على حسب",
     metricRate: "معدل التحويل",
     metricRpv: "الإيراد لكل زيارة",
@@ -130,20 +133,20 @@ const STRINGS = {
     badPrice: "اكتب سعر صحيح.",
     noName: "اكتب اسم للاختبار.",
     started: "الاختبار بدأ.",
-    running: "شغال",
+    running: "يعمل",
     paused: "متوقف",
     completed: "خلص",
     pause: "إيقاف مؤقت",
     resume: "كمّل",
-    paused_: "الاختبار متوقف — كل الزوار بيشوفوا النسخة A لحد ما تكمّله.",
+    paused_: "الاختبار متوقف مؤقتًا. يرى الجميع النسخة A حتى تستأنفه.",
     remove: "احذف الاختبار",
-    removeTitle: "تحذف الاختبار ده؟",
-    removeBody: "زياراته ونتايجه هتتمسح. المنتج هيفضل بأسعاره وصوره الحالية.",
+    removeTitle: "حذف هذا الاختبار؟",
+    removeBody: "ستُحذف زياراته ونتائجه. يحتفظ المنتج بأسعاره وصوره الحالية.",
     removeConfirm: "احذف",
     working: "جارٍ التنفيذ…",
     removed: "تم حذف الاختبار.",
     version: "النسخة",
-    control: "A (زي ما هو)",
+    control: "A (كما هو)",
     changes: "التغيير",
     noChange: "—",
     newPictures: "{count} صور",
@@ -152,18 +155,18 @@ const STRINGS = {
     rate: "التحويل",
     revenue: "الإيراد",
     rpv: "لكل زيارة",
-    makeWinner: "اختاره فائز",
+    makeWinner: "اختره فائزًا",
     winner: "الفائز",
     leading: "متصدّر",
     winnerTitle: "تخلّي النسخة {key} هي الفائزة؟",
-    winnerBodyA: "الاختبار هيخلص وكل الزوار هيشوفوا المنتج زي ما هو.",
-    winnerBodyB: "الاختبار هيخلص وأسعار وصور النسخة {key} هتبقى بتاعة المنتج نفسه.",
-    winnerConfirm: "اختاره فائز",
-    winnerDone: "تم اختيار الفائز — الاختبار خلص.",
-    confidence: "{pct}% ثقة أن المتصدر بيحوّل أحسن فعلًا.",
-    confidenceLow: "الزيارات لسه مش كفاية علشان نفرّق بين النسختين.",
+    winnerBodyA: "ينتهي الاختبار ويرى كل الزوار المنتج كما هو.",
+    winnerBodyB: "ينتهي الاختبار وتصبح أسعار النسخة {key} وصورها أسعار المنتج وصوره.",
+    winnerConfirm: "اختره فائزًا",
+    winnerDone: "تم اختيار الفائز وانتهى الاختبار.",
+    confidence: "{pct}% ثقة بأن المتصدر يحقق تحويلًا أعلى فعلًا.",
+    confidenceLow: "الزيارات لا تكفي بعد للتفريق بين النسختين.",
     past: "اختبارات خلصت",
-    pastRow: "{name} — الفائز {key}",
+    pastRow: "{name}: الفائز {key}",
   },
 } satisfies Messages;
 
@@ -200,10 +203,12 @@ export function ProductTestSection({
     <Card>
       <CardContent className="space-y-4 pt-6">
         <div className="flex items-start gap-3">
-          <FlaskConical className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
+          <IconExperiment className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
           <div>
-            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-            <p className="mt-1 text-sm text-ink-soft">{t.help}</p>
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+              <HelpMark>{t.help}</HelpMark>
+            </div>
           </div>
         </div>
 
@@ -365,7 +370,7 @@ function NewTestForm({
           <MoneyInput
             key={v.id}
             label={fmt(t.priceB, { variant: variantLabel(v) })}
-            hint={fmt(t.priceHint, { price: formatMoney(v.priceAmount, v.currency) })}
+            note={fmt(t.priceHint, { price: formatMoney(v.priceAmount, v.currency) })}
             currency={v.currency}
             placeholder={minorToMajorInput(v.priceAmount)}
             value={prices[v.id] ?? ""}
@@ -402,7 +407,7 @@ function NewTestForm({
             })}
           </ul>
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[0.5rem] border border-line px-4 text-sm font-medium text-ink hover:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40">
-            {uploading ? <ZLoader size="sm" /> : <Upload className="size-4" aria-hidden />}
+            {uploading ? <ZLoader size="sm" /> : <IconUpload className="size-4" aria-hidden />}
             {uploading ? t.uploading : t.addPicture}
             <input
               type="file"
@@ -516,16 +521,14 @@ function OpenTest({
         <div className="flex flex-wrap gap-1">
           {test.status === "running" ? (
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => productTestUpdate(apiClient, workspaceId, test.id, { status: "paused" }), t.paused)}>
-              <Pause className="size-4" aria-hidden /> {t.pause}
+              <IconPause className="size-4" aria-hidden /> {t.pause}
             </Button>
           ) : (
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => productTestUpdate(apiClient, workspaceId, test.id, { status: "running" }), t.running)}>
-              <Play className="size-4" aria-hidden /> {t.resume}
+              <IconPlay className="size-4" aria-hidden /> {t.resume}
             </Button>
           )}
-          <Button size="sm" variant="ghost" className="text-danger hover:bg-danger-soft" disabled={busy} onClick={() => setDeleting(true)}>
-            <Trash2 className="size-4" aria-hidden /> {t.remove}
-          </Button>
+          <IconButton icon={IconDelete} label={t.remove} className="hover:bg-danger-soft hover:text-danger" disabled={busy} onClick={() => setDeleting(true)} />
         </div>
       </div>
       {test.status === "paused" && <p className="text-sm text-ink-soft">{t.paused_}</p>}
@@ -534,9 +537,9 @@ function OpenTest({
         <Alert variant="destructive">{forbidden(detail.error) ? t.noManage : t.loadFailed}</Alert>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[40rem] text-sm">
-            <thead className="text-xs text-ink-soft">
-              <tr>
+          <table data-phone="cards" className="w-full min-w-[40rem] text-sm">
+            <thead>
+              <tr className={TABLE_HEAD}>
                 <th className="pb-2 text-start font-medium">{t.version}</th>
                 <th className="pb-2 text-start font-medium">{t.changes}</th>
                 <th className="pb-2 text-end font-medium">{t.visits}</th>
@@ -556,12 +559,12 @@ function OpenTest({
                       {v.key === "A" ? t.control : v.key} <span className="text-xs font-normal text-ink-soft">({v.weight}%)</span>
                       {results?.leaderKey === v.key && <Badge className="ms-2" variant="secondary">{t.leading}</Badge>}
                     </td>
-                    <td className="py-2 text-ink-soft">{changesOf(v.key)}</td>
-                    <td className="py-2 text-end tabular-nums text-ink-soft">{detail.loading ? <ZLoader size="sm" className="ms-auto" aria-hidden /> : (r?.visits ?? 0)}</td>
-                    <td className="py-2 text-end tabular-nums text-ink-soft">{detail.loading ? <ZLoader size="sm" className="ms-auto" aria-hidden /> : (r?.orders ?? 0)}</td>
-                    <td className="py-2 text-end tabular-nums text-ink-soft">{r ? `${(r.conversionRateBp / 100).toFixed(2)}%` : "—"}</td>
-                    <td className="py-2 text-end tabular-nums text-ink-soft">{r ? formatMoney(r.revenueAmount, currency) : "—"}</td>
-                    <td className="py-2 text-end tabular-nums text-ink-soft">{r ? formatMoney(r.revenuePerVisitAmount, currency) : "—"}</td>
+                    <td data-label={t.changes} className="py-2 text-ink-soft">{changesOf(v.key)}</td>
+                    <td data-label={t.visits} className="py-2 text-end tabular-nums text-ink-soft">{detail.loading ? <ZLoader size="sm" className="ms-auto" aria-hidden /> : (r?.visits ?? 0)}</td>
+                    <td data-label={t.orders} className="py-2 text-end tabular-nums text-ink-soft">{detail.loading ? <ZLoader size="sm" className="ms-auto" aria-hidden /> : (r?.orders ?? 0)}</td>
+                    <td data-label={t.rate} className="py-2 text-end tabular-nums text-ink-soft">{r ? `${(r.conversionRateBp / 100).toFixed(2)}%` : "—"}</td>
+                    <td data-label={t.revenue} className="py-2 text-end tabular-nums text-ink-soft">{r ? formatMoney(r.revenueAmount, currency) : "—"}</td>
+                    <td data-label={t.rpv} className="py-2 text-end tabular-nums text-ink-soft">{r ? formatMoney(r.revenuePerVisitAmount, currency) : "—"}</td>
                     <td className="py-2 text-end">
                       <Button size="sm" variant="ghost" disabled={busy} onClick={() => setWinner(v.key)}>
                         {t.makeWinner}

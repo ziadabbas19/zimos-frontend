@@ -1,6 +1,8 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { IconArrowDown, IconArrowUp, IconCaretDown, IconCopy, IconDelete, IconDragHandle, IconPlus } from "@/components/icons";
 import { Button, Input, Label, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
 import { storePictureSrc } from "@/lib/media";
@@ -8,9 +10,11 @@ import { ImageField } from "./ImageField";
 import { useEditorLocale } from "./editorLocale";
 import { plainText } from "./plainText";
 import { ProductPickerField } from "./ProductPickerField";
+import { VideoSourceField } from "./VideoSourceField";
 import { VideoField } from "./VideoField";
 import { ChoiceField, NumberField } from "./inspector/controls";
 import { BilingualField, LinkTargetNote, isLinkKey, pairByLanguage, type LanguageSlot } from "./inspector/fields";
+import { CollectionSlugField, isCollectionSlugKey } from "./inspector/PlacePickers";
 import { useInspectorEnv } from "./inspector/env";
 import { inspectorNumber, inspectorUi } from "./inspector/strings";
 
@@ -59,6 +63,8 @@ export type ItemSubField =
     }
   // A background video from the media library (VideoField.tsx). Its size in bytes is kept under `sizeKey`;
   // `posterKey` names the entry's picture that stands in for the video.
+  // A pasted link (Facebook, Instagram, YouTube…) or an uploaded file; only the clean address is stored (VideoSourceField.tsx).
+  | { key: string; label: string; labelAr: string; kind: "videoSource" }
   | { key: string; label: string; labelAr: string; kind: "video"; sizeKey: string; posterKey: string; hint?: string; hintAr?: string };
 
 type Item = Record<string, unknown>;
@@ -109,11 +115,10 @@ export function ItemListField({
   listKey?: string;
 }) {
   const locale = useEditorLocale();
-  const ar = locale === "ar";
   const t = inspectorUi(locale);
   const uid = useId();
   const items = asItems(value);
-  const noun = ar ? itemLabelAr : itemLabel;
+  const noun = textIn({ en: itemLabel, ar: itemLabelAr }, locale);
   // An entry pressed in the preview (a slide, a card) opens here, and is brought into view.
   const pressed = useInspectorEnv().focusItem;
   const focus = pressed && listKey && pressed.list === listKey && pressed.index < items.length ? pressed : null;
@@ -182,7 +187,7 @@ export function ItemListField({
   /** One sub-field of one entry. `slot` is given for one language of a two-language field. */
   function control(i: number, item: Item, field: ItemSubField, slot?: LanguageSlot): ReactNode {
     const id = `${uid}-${i}-${field.key}`;
-    const name = slot?.label ?? (ar ? field.labelAr : field.label);
+    const name = slot?.label ?? (textIn({ en: field.label, ar: field.labelAr }, locale));
     const hidden = slot?.labelHidden ?? false;
 
     if (field.kind === "product") {
@@ -191,13 +196,16 @@ export function ItemListField({
     if (field.kind === "image") {
       return <ImageField key={field.key} label={name} labelHidden={hidden} value={str(item[field.key])} onChange={(url) => patch(i, field.key, url)} />;
     }
+    if (field.kind === "videoSource") {
+      return <VideoSourceField key={field.key} label={name} value={str(item[field.key])} onChange={(_, url) => patch(i, field.key, url)} />;
+    }
     if (field.kind === "video") {
       const size = item[field.sizeKey];
       return (
         <VideoField
           key={field.key}
           label={name}
-          hint={ar ? field.hintAr : field.hint}
+          hint={textIn({ en: field.hint, ar: field.hintAr }, locale)}
           value={str(item[field.key])}
           bytes={typeof size === "number" && Number.isFinite(size) ? size : null}
           posterMissing={!filled(item[field.posterKey])}
@@ -212,7 +220,7 @@ export function ItemListField({
         <NumberField
           key={field.key}
           label={name}
-          hint={ar ? field.hintAr : field.hint}
+          hint={textIn({ en: field.hint, ar: field.hintAr }, locale)}
           min={field.min}
           max={field.max}
           step={field.step}
@@ -229,14 +237,14 @@ export function ItemListField({
     if (field.kind === "choice") {
       const stored = str(item[field.key]);
       const known = field.options.some((option) => option.value === stored);
-      const options = field.options.map((option) => ({ value: option.value, label: ar ? option.labelAr : option.label }));
+      const options = field.options.map((option) => ({ value: option.value, label: textIn({ en: option.label, ar: option.labelAr }, locale) }));
       // "" is the choice that stores nothing; it is never written, the key is dropped instead.
-      if (field.unset) options.unshift({ value: "", label: ar ? field.unset.labelAr : field.unset.label });
+      if (field.unset) options.unshift({ value: "", label: textIn({ en: field.unset.label, ar: field.unset.labelAr }, locale) });
       return (
         <ChoiceField
           key={field.key}
           label={name}
-          hint={ar ? field.hintAr : field.hint}
+          hint={textIn({ en: field.hint, ar: field.hintAr }, locale)}
           value={known ? stored : field.unset ? "" : (field.fallback ?? field.options[0]?.value ?? "")}
           options={options}
           onChange={(v) => patch(i, field.key, v === "" ? undefined : v)}
@@ -252,7 +260,7 @@ export function ItemListField({
             <option value="">—</option>
             {field.options.map((option) => (
               <option key={option.value} value={option.value}>
-                {ar ? option.labelAr : option.label}
+                {textIn({ en: option.label, ar: option.labelAr }, locale)}
               </option>
             ))}
           </Select>
@@ -285,6 +293,9 @@ export function ItemListField({
         </div>
       );
     }
+    if (isCollectionSlugKey(field.key, field.kind)) {
+      return <CollectionSlugField key={field.key} label={name} value={str(item[field.key])} onChange={(slug) => patch(i, field.key, slug)} />;
+    }
     const link = isLinkKey(field.key);
     return (
       <div key={field.key} className="space-y-1.5">
@@ -299,7 +310,10 @@ export function ItemListField({
 
   return (
     <div data-slot="inspector-items" className="space-y-2">
-      <Label>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label>{label}</Label>
+        {hint && <HelpMark>{hint}</HelpMark>}
+      </div>
       {items.length === 0 ? (
         <p className="text-sm leading-5 text-ink-soft">{t.itemsEmpty}</p>
       ) : (
@@ -431,7 +445,7 @@ export function ItemListField({
                       english ? (
                         <BilingualField
                           key={field.key}
-                          label={ar ? field.labelAr : field.label}
+                          label={textIn({ en: field.label, ar: field.labelAr }, locale)}
                           images={field.kind === "image"}
                           filled={{ ar: filled(item[field.key]), en: filled(item[english.key]) }}
                         >
@@ -463,7 +477,6 @@ export function ItemListField({
         {t.itemAdd(noun)}
       </Button>
       {items.length >= max && <p className="text-sm leading-5 text-ink-soft">{t.itemsFull(inspectorNumber(max, locale))}</p>}
-      {hint && <p className="text-sm leading-5 text-ink-soft">{hint}</p>}
     </div>
   );
 }

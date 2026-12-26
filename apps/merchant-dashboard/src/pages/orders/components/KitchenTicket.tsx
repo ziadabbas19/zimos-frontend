@@ -75,11 +75,11 @@ function printHtml(html: string): Promise<void> {
 }
 
 /**
- * "Kitchen ticket" on the order page: the 80 mm ticket of this order, printed
- * now. Off while the order is locked (contactLocked): the kitchen waits for it
- * to open, as the till's feed does.
+ * The 80 mm ticket of this order, printed now: for the button below and for a
+ * line of the order page's "Tools" menu. Off while the order is locked
+ * (contactLocked): the kitchen waits for it to open, as the till's feed does.
  */
-export function KitchenTicketButton({ order }: { order: Order }) {
+export function useKitchenTicket(order: Order) {
   const t = useT(STRINGS);
   const { locale, dir } = useLocale();
   const labels = useOrderLabels();
@@ -110,9 +110,20 @@ export function KitchenTicketButton({ order }: { order: Order }) {
   }
 
   const locked = order.contactLocked === true;
+  return {
+    print: () => void print(),
+    label: busy ? t.printing : t.print,
+    disabled: busy || locked,
+    title: locked ? t.locked : undefined,
+  };
+}
+
+/** "Kitchen ticket" on the order page. */
+export function KitchenTicketButton({ order }: { order: Order }) {
+  const ticket = useKitchenTicket(order);
   return (
-    <Button variant="outline" size="sm" className="min-h-11" onClick={() => void print()} disabled={busy || locked} title={locked ? t.locked : undefined}>
-      {busy ? t.printing : t.print}
+    <Button variant="outline" size="sm" className="min-h-11" onClick={ticket.print} disabled={ticket.disabled} title={ticket.title}>
+      {ticket.label}
     </Button>
   );
 }

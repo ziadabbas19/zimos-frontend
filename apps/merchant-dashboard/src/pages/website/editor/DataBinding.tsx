@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import type { PageElement, PageElementType } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -24,18 +25,18 @@ const STRINGS = {
     bind: "Bind",
     typed: "Use what is written in Content",
     hint: "The store shows the live value. What you wrote stays as a fallback.",
-    "product.title": "Product — name",
-    "product.description": "Product — description",
-    "product.price": "Product — price",
-    "product.compare_at": "Product — price before discount",
-    "product.special_offer_text": "Product — special offer text",
-    "product.images[0]": "Product — first image",
-    "product.images[1]": "Product — second image",
-    "product.images[2]": "Product — third image",
-    "store.name": "Store — name",
-    "store.phone": "Store — phone",
-    "store.email": "Store — email",
-    "store.address": "Store — address",
+    "product.title": "Product: name",
+    "product.description": "Product: description",
+    "product.price": "Product: price",
+    "product.compare_at": "Product: price before discount",
+    "product.special_offer_text": "Product: special offer text",
+    "product.images[0]": "Product: first image",
+    "product.images[1]": "Product: second image",
+    "product.images[2]": "Product: third image",
+    "store.name": "Store: name",
+    "store.phone": "Store: phone",
+    "store.email": "Store: email",
+    "store.address": "Store: address",
     "legal.refund_policy": "Refund policy",
     "legal.privacy_policy": "Privacy policy",
     "legal.terms_of_service": "Terms of service",
@@ -52,18 +53,18 @@ const STRINGS = {
     bind: "ربط",
     typed: "استخدم ما هو مكتوب في تبويب المحتوى",
     hint: "المتجر يعرض القيمة الحقيقية. ما كتبته يبقى كبديل.",
-    "product.title": "المنتج — الاسم",
-    "product.description": "المنتج — الوصف",
-    "product.price": "المنتج — السعر",
-    "product.compare_at": "المنتج — السعر قبل الخصم",
-    "product.special_offer_text": "المنتج — نص العرض الخاص",
-    "product.images[0]": "المنتج — الصورة الأولى",
-    "product.images[1]": "المنتج — الصورة الثانية",
-    "product.images[2]": "المنتج — الصورة الثالثة",
-    "store.name": "المتجر — الاسم",
-    "store.phone": "المتجر — الهاتف",
-    "store.email": "المتجر — البريد",
-    "store.address": "المتجر — العنوان",
+    "product.title": "المنتج: الاسم",
+    "product.description": "المنتج: الوصف",
+    "product.price": "المنتج: السعر",
+    "product.compare_at": "المنتج: السعر قبل الخصم",
+    "product.special_offer_text": "المنتج: نص العرض الخاص",
+    "product.images[0]": "المنتج: الصورة الأولى",
+    "product.images[1]": "المنتج: الصورة الثانية",
+    "product.images[2]": "المنتج: الصورة الثالثة",
+    "store.name": "المتجر: الاسم",
+    "store.phone": "المتجر: الهاتف",
+    "store.email": "المتجر: البريد",
+    "store.address": "المتجر: العنوان",
     "legal.refund_policy": "سياسة الاسترجاع",
     "legal.privacy_policy": "سياسة الخصوصية",
     "legal.terms_of_service": "شروط الخدمة",
@@ -73,7 +74,7 @@ const STRINGS = {
     src: "الصورة",
     alt: "وصف الصورة",
     pageProduct: "منتج الصفحة",
-    pageProductHint: "الحقول المربوطة والـ repeater وعناصر المنتج التي لم يحدد لها منتج تستخدم هذا المنتج.",
+    pageProductHint: "الحقول المربوطة والقوائم المتكررة وعناصر المنتج التي لم يحدد لها منتج تستخدم هذا المنتج.",
     newest: "أحدث منتج في المتجر",
   },
 } as const;
@@ -131,7 +132,7 @@ export function BindingFields({
   onChange: (bindings: Record<string, string> | undefined) => void;
 }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale] as Record<string, string>;
+  const t = textIn(STRINGS, locale) as Record<string, string>;
   const slots = BINDABLE[element.type];
   if (!slots) return null;
 
@@ -172,7 +173,7 @@ export function BindingFields({
 
 export function PageProductField({ value, onChange }: { value: string; onChange: (productId: string) => void }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   const workspaceId = useWorkspaceId();
   // A role without catalogue access still edits the page; it just sees no list.
   const products = useAsync(

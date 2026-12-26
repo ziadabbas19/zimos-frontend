@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import type { StorefrontExternalReview, StorefrontRatingSummary, StorefrontReview } from "@store-builder/api-client";
-import { useStore } from "@/lib/StoreContext";
-import { pickText } from "@/lib/i18n";
+import { useCopy } from "@/lib/StoreContext";
 import { btnSecondary, card } from "../ui";
 import { ExternalReviews } from "./ExternalReviews";
 import { RatingSummary, ReviewCards } from "./ReviewBits";
@@ -26,8 +25,7 @@ export function StoreReviews({
   reviews: StorefrontReview[];
   externalReviews?: StorefrontExternalReview[];
 }) {
-  const { locale } = useStore();
-  const text = pickText(REVIEW_TEXT, locale);
+  const text = useCopy(REVIEW_TEXT);
   const open = useReviewsOpen();
   // A review request may link here too: the review is then tied to that order.
   const orderToken = useReviewLinkToken();

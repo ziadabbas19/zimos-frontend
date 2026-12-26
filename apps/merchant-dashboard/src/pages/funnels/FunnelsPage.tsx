@@ -1,9 +1,8 @@
-import { useMemo, useState, type FormEvent } from "react";
-import { Button, Input, Label, cn } from "@store-builder/ui";
+import { Suspense, useMemo, useState } from "react";
+import { Button } from "@store-builder/ui";
 import {
   funnelsDelete,
   funnelsList,
-  funnelsListSteps,
   funnelsPause,
   funnelsProblemsOf,
   funnelsPublish,
@@ -15,7 +14,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { formatMoney, formatPercentValue } from "@/lib/format";
-import { percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { percentToRatio, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { useViewNavigate } from "@/lib/viewTransition";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -43,73 +42,28 @@ import { DataState } from "@/components/DataState";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 import { EmptyState } from "@/components/EmptyState";
-import { ChipRow, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { useIsCompact, useIsPhone } from "@/pages/returns/rowkit/useScreen";
-import { fmt, getIntlLocale, useCommon, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
-import {
-  STARTER_TEMPLATE_IDS,
-  createFunnelFromStarter,
-  duplicateFunnel,
-  starterPlan,
-  useFunnelErrorMessage,
-  type StarterTemplateId,
-  type UiStepType,
-} from "./funnelAdapter";
-import { STARTER_TEMPLATE_TEXT } from "./FunnelEditorPage.strings";
-import { StepChain } from "./StepChain";
+import { fmt, useT } from "@/i18n/LocaleContext";
+import { partialFunnelIdOf, useFunnelErrorMessage } from "./funnelErrors";
 import { funnelPreviewUrl, useStoreBaseUrl } from "./FunnelPublicLink";
-import { FunnelShareDialog, FunnelWizardSheet } from "./FunnelWizard";
 import { FunnelDesk, FunnelRow } from "./list/FunnelRow";
 import { FunnelStats, type FunnelStat } from "./list/FunnelStats";
 import { FUNNEL_LIST_STRINGS } from "./list/funnelListStrings";
+import { numberFormat } from "@/lib/numbers";
+import { copyOrThrow } from "@/lib/clipboard";
+import { lazyWindow, useAskedFor, useWarmWindow } from "@/lib/lazyWindow";
 
-const FORM_STRINGS = {
-  en: {
-    name: "Name",
-    nameRequired: "Give the funnel a name.",
-    namePlaceholder: "Headphones Pro offer — Ramadan",
-    startFrom: "Start from",
-    toastCreated: "\"{name}\" created.",
-    toastCreatedPartial: "The funnel was created but its starter steps couldn't all be added: {message}",
-    creating: "Creating…",
-    createAndOpen: "Create and open editor",
-  },
-  ar: {
-    name: "الاسم",
-    nameRequired: "اكتب اسمًا لمسار البيع.",
-    namePlaceholder: "عرض السماعة Pro — رمضان",
-    startFrom: "ابدأ من",
-    toastCreated: "تم إنشاء «{name}».",
-    toastCreatedPartial: "تم إنشاء مسار البيع لكن تعذّرت إضافة كل الخطوات المبدئية: {message}",
-    creating: "جارٍ الإنشاء…",
-    createAndOpen: "إنشاء وفتح المحرر",
-  },
-} satisfies Messages;
+// The wizard brings the starters, and with them every block of the page editor: not needed to list funnels.
+const FunnelWizardSheet = lazyWindow(() => import("./FunnelWizard").then((m) => m.FunnelWizardSheet));
+const FunnelShareDialog = lazyWindow(
+  () => import("./FunnelWizard").then((m) => m.FunnelShareDialog),
+  ({ funnel }) => funnel !== null
+);
 
 type StatusFilter = "all" | FunnelStatus;
 const STATUS_ORDER: FunnelStatus[] = ["published", "draft", "paused"];
-
-interface StartTemplate {
-  id: StarterTemplateId;
-  name: string;
-  description: string;
-  types: UiStepType[];
-}
-
-/** Names/descriptions live in FunnelEditorPage.strings (the editor offers the same starters on an empty funnel). */
-function startTemplates(locale: Locale): StartTemplate[] {
-  return STARTER_TEMPLATE_IDS.map((id) => ({
-    id,
-    ...STARTER_TEMPLATE_TEXT[locale][id],
-    types: starterPlan(id, locale).steps.map((s) => s.type),
-  }));
-}
-
-function partialIdOf(err: unknown): string | null {
-  const id = (err as { partialFunnelId?: unknown } | null)?.partialFunnelId;
-  return typeof id === "string" ? id : null;
-}
 
 /**
  * /funnels on the list pattern: the header with "New funnel", four compact
@@ -137,6 +91,9 @@ export function FunnelsPage() {
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<FunnelDto | null>(null);
   const [sharing, setSharing] = useState<FunnelDto | null>(null);
+  const wizardNeeded = useAskedFor(creating);
+  const shareNeeded = useAskedFor(sharing !== null);
+  useWarmWindow(FunnelWizardSheet);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
@@ -152,19 +109,10 @@ export function FunnelsPage() {
   }, [funnels, query, status]);
   const filtered = query.trim() !== "" || status !== "all";
 
-  // The list endpoint has no step count; fetch each funnel's steps (read-only, parallel).
-  const idsKey = funnels.map((f) => f.id).join(",");
-  const stepCounts = useAsync(async () => {
-    const entries = await Promise.all(
-      funnels.map(async (f) => [f.id, (await funnelsListSteps(apiClient, workspaceId, f.id)).length] as const)
-    );
-    return new Map(entries);
-  }, [workspaceId, idsKey]);
-
   // Funnel stats need analytics.view; a role without it gets dashes and one sentence, not a 403.
   const { currentWorkspace } = useWorkspace();
   const analyticsAllowed = canViewAnalytics(currentWorkspace?.role);
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const stats = useAsync(
     () =>
       analyticsAllowed ? apiClient.getFunnelAnalytics(workspaceId, rangeWindows(range).current) : Promise.resolve(null),
@@ -173,7 +121,7 @@ export function FunnelsPage() {
   const statsById = new Map((stats.data?.funnels ?? []).map((row) => [row.id, row]));
   const currency = stats.data?.currency ?? "EGP";
   const totals = stats.data?.totals;
-  const digits = new Intl.NumberFormat(getIntlLocale());
+  const digits = numberFormat();
   const figure = (value: number | null | undefined, render: (v: number) => string) =>
     value === null || value === undefined ? null : <bdi dir="ltr">{render(value)}</bdi>;
   const statCards: FunnelStat[] = [
@@ -223,11 +171,12 @@ export function FunnelsPage() {
   async function duplicate(f: FunnelDto) {
     setBusyId(f.id);
     try {
+      const { duplicateFunnel } = await import("./funnelAdapter");
       const copy = await duplicateFunnel(workspaceId, f.id, (name) => fmt(t.copySuffix, { name }));
       toast.success(fmt(t.toastDuplicatedAs, { name: copy.name }));
       navigate(`/funnels/${copy.id}`);
     } catch (err) {
-      const partial = partialIdOf(err);
+      const partial = partialFunnelIdOf(err);
       if (partial) {
         toast.error(fmt(t.toastDuplicatePartial, { message: describeError(err) }));
         navigate(`/funnels/${partial}`);
@@ -242,7 +191,7 @@ export function FunnelsPage() {
 
   async function copyLink(url: string) {
     try {
-      await navigator.clipboard.writeText(url);
+      await copyOrThrow(url);
       toast.success(t.toastCopied);
     } catch {
       toast.error(t.toastCopyFailed);
@@ -305,7 +254,7 @@ export function FunnelsPage() {
       t={t}
       funnel={f}
       compact={compact}
-      stepCount={stepCounts.data?.get(f.id)}
+      stepCount={f.stepCount}
       stats={statsById.get(f.id)}
       showStats={analyticsAllowed}
       currency={currency}
@@ -324,7 +273,8 @@ export function FunnelsPage() {
         // A phone keeps the first screen for the funnels: the sentence is for wider screens.
         description={phone ? undefined : t.description}
         actions={analyticsAllowed && !nothingYet ? <RangeSwitch value={range} onChange={setRange} /> : undefined}
-        primaryAction={newFunnel}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={nothingYet ? undefined : newFunnel}
       />
 
       <DataState
@@ -342,7 +292,7 @@ export function FunnelsPage() {
           <EmptyState
             icon={<IconFunnels aria-hidden />}
             title={t.emptyTitle}
-            description={t.emptyDescription}
+            description={t.emptyBody}
             action={
               <Button className="min-h-11 rounded-full px-5" onClick={() => setCreating(true)}>
                 <IconPlus className="size-4" aria-hidden />
@@ -352,45 +302,48 @@ export function FunnelsPage() {
           />
         ) : (
           <div className="flex min-w-0 flex-col gap-3">
+            <ChipRow items={chips} value={status} onChange={setStatus} label={t.statuses} />
             <FunnelStats stats={statCards} label={t.stats} loading={analyticsAllowed && stats.loading && !stats.data} reason={noStatReason} />
 
-            <ListToolbar search={{ value: query, onChange: setQuery, placeholder: t.searchPlaceholder, label: t.search }} />
-            <ChipRow items={chips} value={status} onChange={setStatus} label={t.statuses} />
-
-            {shown.length === 0 ? (
-              <EmptyState
-                icon={<IconSearch aria-hidden />}
-                title={t.noMatchTitle}
-                description={filtered ? t.noMatchBody : undefined}
-                action={
-                  <Button
-                    variant="outline"
-                    className="min-h-11 rounded-full px-5"
-                    onClick={() => {
-                      setQuery("");
-                      setStatus("all");
-                    }}
-                  >
-                    {t.showAll}
-                  </Button>
-                }
-              />
-            ) : compact ? (
-              <ul aria-label={t.list} className="flex flex-col gap-2.5">
-                {lines}
-              </ul>
-            ) : (
-              <FunnelDesk t={t} showStats={analyticsAllowed}>
-                {lines}
-              </FunnelDesk>
-            )}
+            {/* The search and its rows in one card, as on every list. */}
+            <ListSheet tools={<ListToolbar search={{ value: query, onChange: setQuery, placeholder: t.searchPlaceholder, label: t.search }} />}>
+              {shown.length === 0 ? (
+                <EmptyState
+                  icon={<IconSearch aria-hidden />}
+                  title={t.noMatchTitle}
+                  description={filtered ? t.noMatchBody : undefined}
+                  action={
+                    <Button
+                      variant="outline"
+                      className="min-h-11 rounded-full px-5"
+                      onClick={() => {
+                        setQuery("");
+                        setStatus("all");
+                      }}
+                    >
+                      {t.showAll}
+                    </Button>
+                  }
+                />
+              ) : compact ? (
+                <ul aria-label={t.list} className="flex flex-col gap-2.5">
+                  {lines}
+                </ul>
+              ) : (
+                <FunnelDesk t={t} showStats={analyticsAllowed}>
+                  {lines}
+                </FunnelDesk>
+              )}
+            </ListSheet>
           </div>
         )}
       </DataState>
 
-      <FunnelWizardSheet open={creating} onOpenChange={setCreating} onCreated={(id) => navigate(`/funnels/${id}`)} />
-
-      <FunnelShareDialog funnel={sharing} onClose={() => setSharing(null)} />
+      {/* Each mounted by its first opening, and kept: it slides away with what it held. */}
+      <Suspense fallback={null}>
+        {wizardNeeded && <FunnelWizardSheet open={creating} onOpenChange={setCreating} onCreated={(id) => navigate(`/funnels/${id}`)} />}
+        {shareNeeded && <FunnelShareDialog funnel={sharing} onClose={() => setSharing(null)} />}
+      </Suspense>
 
       <ConfirmDialog
         open={deleting !== null}
@@ -402,86 +355,5 @@ export function FunnelsPage() {
         onConfirm={confirmDelete}
       />
     </div>
-  );
-}
-
-/** The one-screen form the wizard replaced; kept for callers that want name + template only. */
-export function CreateFunnelForm({ onCancel, onCreated }: { onCancel: () => void; onCreated: (id: string) => void }) {
-  const workspaceId = useWorkspaceId();
-  const toast = useToast();
-  const t = useT(FORM_STRINGS);
-  const c = useCommon();
-  const { locale } = useLocale();
-  const describeError = useFunnelErrorMessage();
-  const [name, setName] = useState("");
-  const [templateId, setTemplateId] = useState<StarterTemplateId>("blank");
-  const templates = useMemo(() => startTemplates(locale), [locale]);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) {
-      setError(t.nameRequired);
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    try {
-      const funnel = await createFunnelFromStarter(workspaceId, name.trim(), templateId, locale);
-      toast.success(fmt(t.toastCreated, { name: funnel.name }));
-      onCreated(funnel.id);
-    } catch (err) {
-      const partial = partialIdOf(err);
-      if (partial) {
-        toast.error(fmt(t.toastCreatedPartial, { message: describeError(err) }));
-        onCreated(partial);
-        return;
-      }
-      setError(describeError(err));
-      setSaving(false);
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="funnel-name">{t.name}</Label>
-        <Input id="funnel-name" dir="auto" maxLength={200} value={name} onChange={(e) => setName(e.target.value)} placeholder={t.namePlaceholder} autoFocus />
-        {error && <p className="text-xs font-medium text-danger">{error}</p>}
-      </div>
-
-      <div className="space-y-2">
-        <Label>{t.startFrom}</Label>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {templates.map((tpl) => {
-            const active = tpl.id === templateId;
-            return (
-              <label
-                key={tpl.id}
-                className={cn(
-                  "cursor-pointer rounded-2xl border p-3 transition-colors",
-                  active ? "border-primary bg-primary-soft ring-1 ring-primary/30" : "border-line hover:border-primary/50"
-                )}
-              >
-                <input type="radio" name="funnel-template" className="sr-only" checked={active} onChange={() => setTemplateId(tpl.id)} />
-                <p className={cn("text-sm font-semibold", active ? "text-primary-dark" : "text-ink")}>{tpl.name}</p>
-                <p className="mt-0.5 text-xs text-ink-soft">{tpl.description}</p>
-                <StepChain types={tpl.types} className="mt-2" />
-              </label>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex justify-end gap-3 pt-1">
-        <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
-          {c.cancel}
-        </Button>
-        <Button type="submit" disabled={saving}>
-          {saving ? t.creating : t.createAndOpen}
-        </Button>
-      </div>
-    </form>
   );
 }

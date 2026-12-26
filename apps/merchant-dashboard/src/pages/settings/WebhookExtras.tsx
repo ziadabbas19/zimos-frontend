@@ -19,9 +19,11 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Select } from "@/components/Select";
 import { FilterTabs } from "@/components/FilterTabs";
+import { HelpMark } from "@/components/HelpMark";
 import { DataState } from "@/components/DataState";
 import { LoadMore } from "@/components/LoadMore";
 import { StatusBadge } from "@/components/StatusBadge";
+import { formatDateTime } from "@/lib/dates";
 
 /**
  * The parts of the webhooks screen added for SPEC §16.1: the per-endpoint
@@ -62,35 +64,35 @@ const STRINGS = {
     resentNone: "No endpoint listens to new orders.",
   },
   ar: {
-    filterTitle: "ابعت الأحداث الخاصة بـ",
+    filterTitle: "إرسال الأحداث الخاصة بـ",
     filterAll: "المتجر كله",
-    filterProduct: "منتج واحد بس",
-    filterFunnel: "فانل واحد بس",
-    filterHint: "الأحداث اللي ملهاش علاقة بمنتج أو فانل (عميل جديد، نموذج تواصل) بتتبعت دايمًا.",
-    pickProduct: "اختار منتج",
-    pickFunnel: "اختار فانل",
+    filterProduct: "منتج واحد فقط",
+    filterFunnel: "مسار بيع واحد فقط",
+    filterHint: "الأحداث التي لا تخص منتجًا أو مسار بيع (عميل جديد، نموذج تواصل) تُرسل دائمًا.",
+    pickProduct: "اختر منتجًا",
+    pickFunnel: "اختر مسار بيع",
     onlyProducts: "{count} منتج فقط",
-    onlyFunnels: "{count} فانل فقط",
-    disabledNote: "اتوقف تلقائيًا بعد ٣ أيام من فشل الإرسال. صلّح العنوان المستقبِل وبعدين اضغط «تشغيل».",
-    failingNote: "الإرسال بيفشل من {when}. بعد ٣ أيام الـ endpoint هيتوقف.",
+    onlyFunnels: "{count} مسار بيع فقط",
+    disabledNote: "توقف تلقائيًا بعد 3 أيام من فشل الإرسال. أصلح العنوان المستقبِل، ثم اضغط «تشغيل».",
+    failingNote: "الإرسال يفشل منذ {when}. بعد 3 أيام يتوقف هذا الرابط.",
     logTitle: "سجل الإرسال",
-    logHint: "كل حدث اتبعت للـ endpoints بتاعتك، الأحدث أولًا.",
+    logHint: "كل حدث أُرسل إلى روابطك، الأحدث أولًا.",
     all: "الكل",
     succeeded: "نجح",
     failed: "فشل",
     filterLabel: "فلترة سجل الإرسال بالنتيجة",
-    empty: "لسه مفيش حاجة اتبعتت.",
+    empty: "لم يُرسل شيء بعد.",
     resend: "إعادة الإرسال",
     sending: "جارٍ الإرسال…",
     attempts: "{count} محاولة",
-    noAnswer: "مفيش رد",
+    noAnswer: "لا يوجد رد",
     pending: "في الانتظار",
     delivered: "وصل",
     failedStatus: "فشل",
     exhausted: "توقفت المحاولات",
-    resendOrder: "إعادة إرسال للـ webhook",
-    resentToast: "اتبعت تاني لـ {count} endpoint.",
-    resentNone: "مفيش endpoint بيستقبل الطلبات الجديدة.",
+    resendOrder: "إعادة الإرسال إلى رابط الربط (webhook)",
+    resentToast: "أُعيد الإرسال إلى {count} من الروابط.",
+    resentNone: "لا يوجد رابط يستقبل الطلبات الجديدة.",
   },
 } satisfies Messages;
 
@@ -159,7 +161,7 @@ export function WebhookFilterField({ value, onChange }: { value: WebhookFilter |
 export function WebhookEndpointNotes({ endpoint }: { endpoint: WebhookEndpointFull }) {
   const t = useT(STRINGS);
   const filter = endpoint.filter;
-  const when = (iso: string) => new Date(iso).toLocaleString();
+  const when = (iso: string) => formatDateTime(iso);
   return (
     <>
       {filter && (filter.productIds.length > 0 || filter.funnelIds.length > 0) && (
@@ -242,8 +244,10 @@ export function WebhookDeliveryLog() {
     <div className="mt-8" data-search-anchor="webhook-deliveries">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-medium text-ink">{t.logTitle}</h3>
-          <p className="text-sm text-ink-soft">{t.logHint}</p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-medium text-ink">{t.logTitle}</h3>
+            <HelpMark>{t.logHint}</HelpMark>
+          </div>
         </div>
         <FilterTabs
           label={t.filterLabel}
@@ -269,7 +273,7 @@ export function WebhookDeliveryLog() {
                     <StatusBadge value={row.status} tone={tone[row.status]} text={label[row.status]} />
                   </p>
                   <p className="mt-1 text-xs text-ink-soft">
-                    {new Date(row.createdAt).toLocaleString()} ·{" "}
+                    {formatDateTime(row.createdAt)} ·{" "}
                     <code dir="ltr" className="break-all font-mono">
                       {row.url ?? "—"}
                     </code>{" "}

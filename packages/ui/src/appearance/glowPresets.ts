@@ -7,8 +7,8 @@
  * so no pick can take the text over it under 4.5:1 (theme/theme.test.ts).
  */
 export interface GlowPreset {
-  id: "original" | "ocean" | "emerald" | "violet" | "sunset" | "grey" | "none";
-  /** null: the colours the backdrop always had on that side. */
+  id: "original" | "aurora" | "ocean" | "emerald" | "violet" | "sunset" | "grey" | "none";
+  /** null: the side's own ground, plain white in Light and the soft pools it always had in Dark. */
   left: string | null;
   right: string | null;
   /** 0 = no glows at all. */
@@ -16,14 +16,17 @@ export interface GlowPreset {
 }
 
 /**
- * What the two pickers show while a side still has the colours it always had:
- * the orange of the bottom-left pool and the magenta of the bottom-right one.
+ * What the two pickers show in Dark while a side still has the colours it
+ * always had: the orange of the bottom-left pool and the magenta of the
+ * bottom-right one. Together they are also the Aurora palette, for a merchant
+ * who wants those colours back on the white ground of Light.
  */
 export const ORIGINAL_GLOW_LEFT = "#ff7c30";
 export const ORIGINAL_GLOW_RIGHT = "#f03ab8";
 
 export const GLOW_PRESETS: ReadonlyArray<GlowPreset> = [
   { id: "original", left: null, right: null, intensity: 100 },
+  { id: "aurora", left: ORIGINAL_GLOW_LEFT, right: ORIGINAL_GLOW_RIGHT, intensity: 100 },
   { id: "ocean", left: "#2f7bff", right: "#14b8a6", intensity: 100 },
   { id: "emerald", left: "#10b981", right: "#a3e635", intensity: 100 },
   { id: "violet", left: "#8b5cf6", right: "#ec4899", intensity: 100 },

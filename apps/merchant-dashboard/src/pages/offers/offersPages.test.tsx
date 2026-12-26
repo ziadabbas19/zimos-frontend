@@ -108,6 +108,29 @@ describe("the bundles list", () => {
   });
 });
 
+describe("a bundle's editor", () => {
+  it("saves what was changed before it goes on to the products", async () => {
+    const bundle = {
+      id: "b1", name: "Buy more", displayStyle: "cards", isActive: true, productCount: 3,
+      tiers: [{ id: "t1", quantity: 2, discountType: "percentage", discountValue: 10, freeShipping: false }],
+    };
+    serve((path, init) => {
+      if (path === "/workspaces/ws_1/bundles" && !init?.method) return { bundles: [bundle] };
+      if (path === "/workspaces/ws_1/bundles/b1" && !init?.method) return { bundle: { ...bundle, products: [{ id: "p1", name: "Linen shirt" }] } };
+      if (path === "/workspaces/ws_1/bundles/b1" && init?.method === "PATCH") return { bundle: { ...bundle, ...(init.body as object) } };
+      return undefined;
+    });
+    const { user } = renderWithProviders(<BundlesPage />, { route: "/offers/bundles" });
+    await user.click(await screen.findByRole("button", { name: "Edit Buy more" }));
+    const name = await screen.findByDisplayValue("Buy more");
+    await user.type(name, " now");
+    await user.click(await screen.findByRole("button", { name: "Choose its products" }));
+    // Beside the editor's own preview calls.
+    await waitFor(() => expect(writes()).toContainEqual(expect.objectContaining({ method: "PATCH", body: expect.objectContaining({ name: "Buy more now" }) })));
+    await waitFor(() => expect(screen.queryByDisplayValue("Buy more now")).not.toBeInTheDocument());
+  });
+});
+
 describe("the minimum order page", () => {
   it("saves from one bar, and only what changed", async () => {
     serve((path, init) => {
@@ -153,9 +176,9 @@ describe("the product feed page", () => {
     });
     renderWithProviders(<ProductFeedPage />, { route: "/offers/feed" });
 
-    const meta = (await screen.findByLabelText("Meta (Facebook and Instagram)")) as HTMLInputElement;
+    const meta = (await screen.findByRole("textbox", { name: "Meta (Facebook and Instagram)" })) as HTMLInputElement;
     expect(meta.value.endsWith("/feeds/ws_1/meta.xml")).toBe(true);
-    expect(screen.getByLabelText("Snapchat")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Snapchat" })).toBeInTheDocument();
     for (const button of screen.getAllByRole("button", { name: "Copy XML link" })) expect(button).toBeDisabled();
     expect(screen.getByText("Switch the feed on and save to get working links.")).toBeInTheDocument();
   });

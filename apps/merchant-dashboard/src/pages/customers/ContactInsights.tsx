@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { MessageCircle, X } from "lucide-react";
+import { IconAccount, IconClose } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import { contactsGet, contactsSetTags } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { BrandMark } from "@/components/BrandMark";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAsync } from "@/lib/useAsync";
@@ -21,7 +22,7 @@ const STRINGS = {
   en: {
     title: "Contact",
     orders: "Orders",
-    spent: "Spent",
+    spent: "Order value",
     lastOrder: "Last order",
     never: "Never",
     source: "Came from",
@@ -34,12 +35,12 @@ const STRINGS = {
     forms: "Form submissions",
     noMessage: "No message",
     allForms: "All submissions",
-    inbox: "Open WhatsApp chat",
+    inbox: "Open chat",
   },
   ar: {
     title: "جهة الاتصال",
     orders: "الطلبات",
-    spent: "المدفوع",
+    spent: "قيمة الطلبات",
     lastOrder: "آخر طلب",
     never: "لم يطلب بعد",
     source: "المصدر",
@@ -52,7 +53,7 @@ const STRINGS = {
     forms: "رسائل النماذج",
     noMessage: "بدون رسالة",
     allForms: "كل الرسائل",
-    inbox: "فتح محادثة واتساب",
+    inbox: "فتح المحادثة",
   },
 } satisfies Messages;
 
@@ -106,7 +107,7 @@ export function ContactInsights({ customerId }: { customerId: string }) {
 
   return (
     <Section
-      title={t.title}
+      title={t.title} icon={IconAccount} tone="cyan"
       actions={
         <>
           <StatusBadge value={contact.type} tone={contact.type === "customer" ? "success" : "info"} text={c[`type_${contact.type}`]} />
@@ -141,7 +142,7 @@ export function ContactInsights({ customerId }: { customerId: string }) {
                 onClick={() => void saveTags(contact.tags.filter((other) => other !== tag))}
                 className="flex size-5 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-line hover:text-ink"
               >
-                <X className="size-3" aria-hidden />
+                <IconClose className="size-3" aria-hidden />
               </button>
             </span>
           ))}
@@ -189,7 +190,7 @@ export function ContactInsights({ customerId }: { customerId: string }) {
       {conversationId && (
         <div className="mt-5 border-t border-line pt-4">
           <Link to={`/inbox?conversation=${conversationId}`} className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
-            <MessageCircle className="size-4" aria-hidden />
+            <BrandMark code="whatsapp" className="size-4" />
             {t.inbox}
           </Link>
         </div>

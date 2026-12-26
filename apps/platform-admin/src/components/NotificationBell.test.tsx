@@ -151,4 +151,24 @@ describe("the console bell", () => {
     });
     expect(unread).toHaveBeenCalledTimes(1);
   });
+
+  it("asks nothing while the tab is in the background, and reads the count once it is looked at again", async () => {
+    let state: DocumentVisibilityState = "visible";
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockImplementation(() => state);
+    renderBell();
+    await flush();
+    expect(unread).toHaveBeenCalledTimes(1);
+    state = "hidden";
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(180_000);
+    });
+    expect(unread).toHaveBeenCalledTimes(1);
+    state = "visible";
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await flush();
+    expect(unread).toHaveBeenCalledTimes(2);
+    visibility.mockRestore();
+  });
 });

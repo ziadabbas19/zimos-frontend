@@ -13,8 +13,9 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
 import { EmptyState } from "@/components/EmptyState";
+import { HelpMark } from "@/components/HelpMark";
 import { FilterTabs, type FilterTab } from "@/components/FilterTabs";
-import { ListToolbar, type ChipItem } from "@/components/list";
+import { ListSheet, ListToolbar, type ChipItem } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
@@ -123,49 +124,57 @@ export function EmailSuppressionsTab() {
 
   return (
     <div className="space-y-4">
-      <p className="max-w-3xl text-sm text-ink-soft">{t.help}</p>
-
-      <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.search }}>
-        <div className="max-w-full overflow-x-auto">
-          <FilterTabs tabs={reasonTabs} value={reason} onChange={setReason} label={t.reasonFilter} buttonClassName="min-h-11 whitespace-nowrap md:min-h-0" />
-        </div>
-      </ListToolbar>
-
-      <DataState loading={list.loading} error={list.items.length === 0 ? list.error : null} onRetry={list.reload} skeleton="table">
-        {list.items.length === 0 ? (
-          filtered ? (
-            <EmptyState
-              title={t.emptyFiltered}
-              action={
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setReason("all");
-                    setSearch("");
-                  }}
-                >
-                  {t.showAll}
-                </Button>
-              }
-            />
-          ) : (
-            <EmptyState tone="success" icon={<IconEmail aria-hidden />} title={t.emptyTitle} />
-          )
-        ) : (
-          <>
-            <div className={TABLE_SHEET}>
-              <DataTable columns={columns} rows={list.items} rowKey={(row) => row.id} minWidth="44rem" />
+      {/* The search and its rows in one card, as on every list. */}
+      <ListSheet
+        tools={
+          <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.search }}>
+            <div className="flex max-w-full items-center gap-1.5">
+              <div className="max-w-full overflow-x-auto">
+                <FilterTabs tabs={reasonTabs} value={reason} onChange={setReason} label={t.reasonFilter} buttonClassName="min-h-11 whitespace-nowrap md:min-h-0" />
+              </div>
+              <HelpMark>{t.help}</HelpMark>
             </div>
-            {list.error ? (
-              <p role="alert" className="text-sm text-danger">
-                {errorMessage(list.error)}
-              </p>
-            ) : null}
-            <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
-          </>
-        )}
-      </DataState>
+          </ListToolbar>
+        }
+      >
+        <DataState loading={list.loading} error={list.items.length === 0 ? list.error : null} onRetry={list.reload} skeleton="table">
+          {list.items.length === 0 ? (
+            filtered ? (
+              <EmptyState
+                title={t.emptyFiltered}
+                action={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setReason("all");
+                      setSearch("");
+                    }}
+                  >
+                    {t.showAll}
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState tone="success" icon={<IconEmail aria-hidden />} title={t.emptyTitle} />
+            )
+          ) : (
+            <>
+              <div className={TABLE_SHEET}>
+                <DataTable columns={columns} rows={list.items} rowKey={(row) => row.id} minWidth="44rem" />
+              </div>
+              {list.error ? (
+                <p role="alert" className="m-3 text-sm text-danger">
+                  {errorMessage(list.error)}
+                </p>
+              ) : null}
+              <div className="pb-3 empty:hidden">
+                <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
+              </div>
+            </>
+          )}
+        </DataState>
+      </ListSheet>
 
       <ConfirmDialog
         open={lifting !== null}

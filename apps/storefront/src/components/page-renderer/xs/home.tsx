@@ -11,6 +11,7 @@ import { type Props, collectionProducts, items, linkOf, num, pricing, safeUrl, s
 import { XsCountdown, XsNewsletterForm, XsQuotes, XsStack } from "../lazy";
 import { ClothingRail } from "@/components/immersive/lazy";
 import { loadRail } from "../immersive";
+import { noProductsYet } from "./copy";
 import { listed } from "./listed";
 import type { XsQuote } from "./XsQuotes";
 
@@ -47,8 +48,6 @@ function Empty({ editable, message }: { editable: boolean; message: string }) {
     </div>
   );
 }
-
-const noProducts = (locale: Locale) => (locale === "ar" ? "لا توجد منتجات في هذه المجموعة بعد." : "No products in this collection yet.");
 
 /** A link drawn as one of the look's buttons; nothing without both a label and somewhere to go. */
 function Button({ label, href, tone }: { label: string; href: string | null; tone: "solid" | "accent" | "outline" }) {
@@ -110,7 +109,7 @@ function ProductLink({ product, currency, locale, children, className }: { produ
 /** `xs_showcase` — a few words on the start side, then the store's own products lifting on hover. */
 export async function XsShowcaseElement({ props, look, workspaceId, currency, locale, editable }: XsHomeProps): Promise<ReactNode> {
   const products = await collectionProducts(workspaceId, str(props, "collection"), num(props, "limit", 3, 1, 12));
-  if (!products || products.length === 0) return <Empty editable={editable} message={noProducts(locale)} />;
+  if (!products || products.length === 0) return <Empty editable={editable} message={noProductsYet(locale)} />;
   const heading = str(props, "heading");
   const intro = heading || str(props, "text");
   return (
@@ -229,7 +228,7 @@ export function XsSplitElement({ props, look, locale }: XsHomeProps): ReactNode 
 /** `xs_minis` — three of the store's products as small side-by-side cards with a link each. */
 export async function XsMinisElement({ props, look, workspaceId, locale, editable }: XsHomeProps): Promise<ReactNode> {
   const products = await collectionProducts(workspaceId, str(props, "collection"), num(props, "limit", 3, 1, 9));
-  if (!products || products.length === 0) return <Empty editable={editable} message={noProducts(locale)} />;
+  if (!products || products.length === 0) return <Empty editable={editable} message={noProductsYet(locale)} />;
   const more = str(props, "linkLabel") || (locale === "ar" ? "المزيد" : "Read More");
   return (
     <div className="xs-minis" data-xs-look={look}>
@@ -263,7 +262,8 @@ export function XsQuotesElement({ props, look, locale }: XsHomeProps): ReactNode
     .map(({ item, at }) => ({ key: `${at}`, quote: str(item, "quote"), name: str(item, "name"), role: str(item, "role"), image: safeUrl(str(item, "image")), size: pictureSize(item, "image") }))
     .filter((item) => item.quote);
   if (quotes.length === 0) return null;
-  return <XsQuotes look={look} heading={str(props, "heading")} quotes={quotes} prevLabel={locale === "ar" ? "السابق" : "Previous"} nextLabel={locale === "ar" ? "التالي" : "Next"} />;
+  const stars = typeof props.stars === "number" && props.stars > 0 ? Math.min(5, props.stars) : null;
+  return <XsQuotes look={look} heading={str(props, "heading")} text={str(props, "text")} stars={stars} quotes={quotes} prevLabel={locale === "ar" ? "السابق" : "Previous"} nextLabel={locale === "ar" ? "التالي" : "Next"} />;
 }
 
 /** `xs_gallery` — a row of pictures under an optional heading and line; each opens the same link when one is set. */
@@ -318,7 +318,7 @@ export function XsNewsletterElement({ props, look, workspaceId, locale, editable
           copy={
             ar
               ? { sending: "جارٍ الإرسال…", sent: str(props, "successMessage") || "تم اشتراكك. شكرًا لك.", error: "تعذّر الاشتراك. حاول مرة أخرى.", needEmail: "اكتب بريدًا إلكترونيًا صحيحًا." }
-              : { sending: "Sending…", sent: str(props, "successMessage") || "You are subscribed. Thank you.", error: "Could not subscribe. Please try again.", needEmail: "Enter a valid email address." }
+              : { sending: "Sending…", sent: str(props, "successMessage") || "You're subscribed. Thank you.", error: "We couldn't subscribe you. Try again.", needEmail: "Enter a valid email address." }
           }
         />
       </div>
@@ -334,7 +334,7 @@ export function XsNewsletterElement({ props, look, workspaceId, locale, editable
 export async function XsRailElement({ props, look, workspaceId, currency, locale, editable }: XsHomeProps): Promise<ReactNode> {
   const rail = await loadRail(props, workspaceId, currency, locale);
   if (!rail) return null;
-  if (rail.items.length === 0) return <Empty editable={editable} message={noProducts(locale)} />;
+  if (rail.items.length === 0) return <Empty editable={editable} message={noProductsYet(locale)} />;
   const { ctaLabel, ctaHref, ...drawn } = rail;
   return (
     <div className="xs-rail" data-xs-look={look}>

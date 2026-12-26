@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import type { Order, OrderPipeline } from "@store-builder/api-client";
 import { api, authMock, fake, testUser, testWorkspace, workspaceMock } from "@/test/mocks";
@@ -143,6 +143,37 @@ describe("OrdersListPage", () => {
     await user.click(within(dialog).getByRole("button", { name: "Apply" }));
     await waitFor(() => expect(callsTo(calls, "POST", "/orders/bulk")).toHaveLength(1));
     expect(callsTo(calls, "POST", "/orders/bulk")[0].body).toMatchObject({ action: "ship", orderIds: ["a1"], payload: { carrierCode: "Uncle Samir" } });
+  });
+
+  it("sorts and filters from the table's own headings, and ends each row with its date", async () => {
+    // The table is drawn from md up; without this the page draws its cards.
+    const wide = vi.spyOn(window, "matchMedia").mockImplementation((media) => fake<MediaQueryList>({ media, matches: media.includes("min-width"), addEventListener: () => undefined, removeEventListener: () => undefined }));
+    serve([order("a1")]);
+    const { user } = renderWithProviders(<OrdersListPage />);
+    await screen.findByText("Customer a1");
+
+    const heads = screen.getAllByRole("columnheader");
+    expect(heads.at(-1)).toHaveTextContent("Date");
+    // The order's number stands under the customer's name, which opens the order: it has no column of its own.
+    expect(screen.queryByRole("columnheader", { name: "Order" })).not.toBeInTheDocument();
+    const customer = screen.getByRole("link", { name: "Open order ORD-a1" }).closest("td")!;
+    expect(customer).toHaveTextContent("Customer a1");
+    expect(customer).toHaveTextContent("ORD-a1");
+    // Calling the customer is in Quick Look and the row's menu, not on every row.
+    expect(screen.queryByRole("link", { name: /WhatsApp/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Amount" }));
+    await user.click(await screen.findByRole("button", { name: "High to low" }));
+    await waitFor(() => expect(api.listOrders).toHaveBeenLastCalledWith("ws_1", expect.objectContaining({ sort: "total_desc" })));
+    expect(await screen.findByRole("columnheader", { name: "Amount" })).toHaveAttribute("aria-sort", "descending");
+
+    await user.click(screen.getByRole("button", { name: "Status" }));
+    const stages = await screen.findByRole("group", { name: "Status" });
+    await user.click(within(stages).getByRole("button", { name: /Ready to ship/ }));
+    await waitFor(() =>
+      expect(api.listOrders).toHaveBeenLastCalledWith("ws_1", expect.objectContaining({ sort: "total_desc", stage: "ready_to_ship" }))
+    );
+    wide.mockRestore();
   });
 
   it("lets go of the selection without touching the orders", async () => {

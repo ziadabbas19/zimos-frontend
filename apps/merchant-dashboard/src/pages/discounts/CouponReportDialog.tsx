@@ -10,12 +10,13 @@ import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { isPermissionError } from "@/lib/errors";
-import { formatDateTime, formatMinorMoney } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { saveBlob } from "@/pages/analytics/storeReports/storeReportParts";
 import { useIsDesktop } from "@/pages/orders/list/useIsDesktop";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 /**
  * One coupon's report (GET /discounts/:id/report): how many orders used it,
@@ -45,7 +46,7 @@ const STRINGS = {
     discount: "Discount",
     total: "Order total",
     state: "State",
-    state_open: "Open",
+    state_open: "Still open",
     state_delivered: "Delivered",
     state_returned: "Returned",
     state_cancelled: "Cancelled",
@@ -181,8 +182,8 @@ function Summary({ report }: { report: CouponReport }) {
   const currency = report.uses[0]?.currency ?? "EGP";
   const figures = [
     { key: "uses", label: t.uses, value: formatCount(report.summary.uses) },
-    { key: "discountGiven", label: t.discountGiven, value: formatMinorMoney(report.summary.discountGiven, currency) },
-    { key: "revenue", label: t.revenue, value: formatMinorMoney(report.summary.revenue, currency) },
+    { key: "discountGiven", label: t.discountGiven, value: formatMoney(report.summary.discountGiven, currency) },
+    { key: "revenue", label: t.revenue, value: formatMoney(report.summary.revenue, currency) },
     { key: "customers", label: t.customers, value: formatCount(report.summary.customers) },
     { key: "cancelled", label: t.cancelled, value: formatCount(report.summary.cancelled) },
   ];
@@ -234,9 +235,9 @@ function UsesTable({ uses }: { uses: Use[] }) {
   const head = "px-3 py-2.5 text-start font-medium whitespace-nowrap";
   return (
     <div className="overflow-x-auto rounded-[1rem] ring-1 ring-line">
-      <table className="w-full text-sm">
+      <table data-phone="cards" className="w-full text-sm">
         <thead>
-          <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
+          <tr className={TABLE_HEAD}>
             <th scope="col" className={head}>{t.order}</th>
             <th scope="col" className={head}>{t.date}</th>
             <th scope="col" className={head}>{t.customer}</th>
@@ -252,20 +253,20 @@ function UsesTable({ uses }: { uses: Use[] }) {
               <td className="px-3 py-2">
                 <OrderLink use={use} />
               </td>
-              <td className="px-3 py-2 whitespace-nowrap text-ink-soft">{formatDateTime(use.usedAt)}</td>
-              <td className="max-w-48 px-3 py-2 text-ink">
+              <td data-label={t.date} className="px-3 py-2 whitespace-nowrap text-ink-soft">{formatDateTime(use.usedAt)}</td>
+              <td data-label={t.customer} className="max-w-48 px-3 py-2 text-ink">
                 <Customer use={use} />
               </td>
-              <td className="px-3 py-2 whitespace-nowrap text-ink-soft">
+              <td data-label={t.phone} className="px-3 py-2 whitespace-nowrap text-ink-soft">
                 <bdi dir="ltr">{use.customerPhone || "—"}</bdi>
               </td>
-              <td className="px-3 py-2 text-end whitespace-nowrap text-ink tabular-nums">
-                <bdi>{formatMinorMoney(use.discountAmount, use.currency)}</bdi>
+              <td data-label={t.discount} className="px-3 py-2 text-end whitespace-nowrap text-ink tabular-nums">
+                <bdi>{formatMoney(use.discountAmount, use.currency)}</bdi>
               </td>
-              <td className="px-3 py-2 text-end whitespace-nowrap text-ink tabular-nums">
-                <bdi>{formatMinorMoney(use.orderTotal, use.currency)}</bdi>
+              <td data-label={t.total} className="px-3 py-2 text-end whitespace-nowrap text-ink tabular-nums">
+                <bdi>{formatMoney(use.orderTotal, use.currency)}</bdi>
               </td>
-              <td className="px-3 py-2">
+              <td data-label={t.state} className="px-3 py-2">
                 <StateBadge use={use} />
               </td>
             </tr>
@@ -297,7 +298,7 @@ function UsesList({ uses }: { uses: Use[] }) {
             <span>{formatDateTime(use.usedAt)}</span>
             <span className="tabular-nums">
               <bdi>
-                {t.discount} {formatMinorMoney(use.discountAmount, use.currency)} · {t.total} {formatMinorMoney(use.orderTotal, use.currency)}
+                {t.discount} {formatMoney(use.discountAmount, use.currency)} · {t.total} {formatMoney(use.orderTotal, use.currency)}
               </bdi>
             </span>
           </div>

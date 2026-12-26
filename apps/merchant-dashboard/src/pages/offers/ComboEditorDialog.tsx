@@ -51,16 +51,15 @@ const STRINGS = {
   en: {
     createTitle: "New combo",
     editTitle: "Edit combo",
-    description: "Different products sold together at one price. The customer adds the whole combo in one tap.",
     name: "Combo name",
-    namePlaceholder: "Breakfast for two",
+    namePlaceholder: "e.g. Breakfast for two",
     nameRequired: "Write a name for the combo.",
     about: "Description",
     aboutPlaceholder: "What is in it and why it is a good deal",
     picture: "Picture",
     status: "Status",
-    status_draft: "Draft — not in the store yet",
-    status_active: "Active — shown in the store",
+    status_draft: "Draft, not in the store yet",
+    status_active: "Active, shown in the store",
     status_archived: "Archived",
     items: "Products in the combo",
     itemsHint: "From 2 to 10, at least two different products.",
@@ -88,7 +87,7 @@ const STRINGS = {
     priceFix_percent_off: "Write a percentage from 0.01 to 100.",
     priceFix_amount_off: "Write the amount off.",
     preview: "The price",
-    previewLine: "Products apart: {full} — Combo: {total} — Saving: {saving}",
+    previewLine: "Products apart: {full}. Combo: {total}. Saving: {saving}",
     previewPick: "Where the customer picks the option, from its cheapest option.",
     previewIncomplete: "Choose the products and the price to see what the combo costs.",
     previewPricing: "Working out the price…",
@@ -110,16 +109,15 @@ const STRINGS = {
   ar: {
     createTitle: "باقة منتجات جديدة",
     editTitle: "تعديل الباقة",
-    description: "منتجات مختلفة تُباع معًا بسعر واحد. يضيف العميل الباقة كاملة بضغطة واحدة.",
     name: "اسم الباقة",
-    namePlaceholder: "فطور لشخصين",
+    namePlaceholder: "مثلًا: فطور لشخصين",
     nameRequired: "اكتب اسمًا للباقة.",
     about: "الوصف",
     aboutPlaceholder: "ما الذي تحتويه ولماذا هي صفقة جيدة",
     picture: "الصورة",
     status: "الحالة",
-    status_draft: "مسودة — لا تظهر في المتجر بعد",
-    status_active: "مفعّلة — تظهر في المتجر",
+    status_draft: "مسودة، لا تظهر في المتجر بعد",
+    status_active: "مفعّلة، تظهر في المتجر",
     status_archived: "مؤرشفة",
     items: "منتجات الباقة",
     itemsHint: "من 2 إلى 10، منها منتجان مختلفان على الأقل.",
@@ -147,7 +145,7 @@ const STRINGS = {
     priceFix_percent_off: "اكتب نسبة من 0.01 إلى 100.",
     priceFix_amount_off: "اكتب مبلغ الخصم.",
     preview: "السعر",
-    previewLine: "المنتجات منفصلة: {full} — الباقة: {total} — التوفير: {saving}",
+    previewLine: "المنتجات منفصلة: {full}. الباقة: {total}. التوفير: {saving}",
     previewPick: "حيث يختار العميل الخيار، يُحسب السعر من أرخص خيار.",
     previewIncomplete: "اختر المنتجات والسعر لعرض سعر الباقة.",
     previewPricing: "جارٍ حساب السعر…",
@@ -415,7 +413,6 @@ export function ComboEditorDialog({ combo, onClose, onSaved }: { combo?: ComboDt
       open
       onClose={busy ? () => {} : onClose}
       title={combo ? t.editTitle : t.createTitle}
-      description={t.description}
       className="max-w-[46rem]"
       footer={<SheetActions busy={busy} onCancel={onClose} onSave={() => void save()} saveLabel={t.save} />}
     >

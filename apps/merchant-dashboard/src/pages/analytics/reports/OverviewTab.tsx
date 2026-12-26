@@ -5,9 +5,10 @@ import { ComparisonLineChart } from "@/components/charts";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
 import { Section } from "@/components/Section";
+import { IconAnnounce, IconClock, IconCustomers, IconDevices, IconFilter, IconLineChart, IconLostOrders, IconReceipt, IconWallet } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { formatBucket, formatCompactMoney, useReport, type ReportRange } from "@/lib/reportRange";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { changePercent, FunnelChart, formatRate, KpiGrid, OrdersHeatmap, SplitBar, type KpiCell } from "./parts";
@@ -67,6 +68,7 @@ const STRINGS = {
     valu: "valU installments",
     kiosk: "Kiosk (Aman / Masary)",
     bank_transfer: "Bank transfer",
+    cash: "Cash",
     mobile: "Mobile",
     desktop: "Desktop",
     tablet: "Tablet",
@@ -79,12 +81,12 @@ const STRINGS = {
     sessions: "الزيارات",
     conversionRate: "معدل التحويل",
     deliveredSales: "المبيعات المُسلَّمة",
-    deliveredHint: "الفلوس اللي بتدخل فعلًا",
+    deliveredHint: "المبالغ التي تدخل فعلًا",
     overTime: "{metric} على مدار الفترة",
     thisPeriod: "هذه الفترة",
     comparison: "المقارنة",
     breakdown: "تفصيل إجمالي المبيعات",
-    breakdownHint: "الإجمالي متكوّن من إيه.",
+    breakdownHint: "مم يتكوّن الإجمالي.",
     grossSales: "المبيعات قبل الخصم",
     discounts: "الخصومات",
     refunds: "المبالغ المستردة",
@@ -126,7 +128,8 @@ const STRINGS = {
     valu: "تقسيط valU",
     kiosk: "الدفع في الكشك (أمان / مصاري)",
     bank_transfer: "تحويل بنكي",
-    mobile: "موبايل",
+    cash: "نقدًا",
+    mobile: "هاتف",
     desktop: "كمبيوتر",
     tablet: "تابلت",
     unknown: "غير معروف",
@@ -145,7 +148,8 @@ const SERIES_FIELD: Record<ChartMetric, keyof ReportsSeriesPoint> = {
 };
 const MONEY_METRICS = new Set<ChartMetric>(["totalSales", "averageOrderValue", "deliveredSales"]);
 const METRICS: ChartMetric[] = ["totalSales", "orders", "averageOrderValue", "sessions", "conversionRate", "deliveredSales"];
-const TONES = ["bg-primary", "bg-accent", "bg-success", "bg-primary-dark"];
+// Shades of one colour: amber and green would read as a warning and as good news.
+const TONES = ["bg-primary", "bg-primary/55", "bg-primary/30", "bg-ink-soft/55"];
 
 type ChannelRow = ReportsSales["channels"][number];
 
@@ -159,7 +163,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
 
   const view = useMemo(() => {
     if (!data) return null;
-    const money = (minor: number | null) => formatMinorMoney(minor ?? 0, data.currency);
+    const money = (minor: number | null) => formatMoney(minor ?? 0, data.currency);
     const display = (key: ChartMetric, value: number | null) =>
       MONEY_METRICS.has(key) ? money(value) : key === "conversionRate" ? formatRate(value) : formatCount(value);
     const numbers = (rows: ReportsSeriesPoint[] | null, key: ChartMetric) =>
@@ -218,7 +222,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
         <div className="space-y-5">
           <KpiGrid cells={view.cells} selected={metric} onSelect={(key) => setMetric(key as ChartMetric)} />
 
-          <Section title={t.overTime.replace("{metric}", t[metric])}>
+          <Section title={t.overTime.replace("{metric}", t[metric])} icon={IconLineChart} tone="blue">
             <ComparisonLineChart
               points={view.points}
               format={(value) => view.display(metric, value)}
@@ -237,7 +241,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
           </Section>
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <Section title={t.breakdown} description={t.breakdownHint}>
+            <Section title={t.breakdown} icon={IconReceipt} tone="green" description={t.breakdownHint}>
               <dl className="divide-y divide-line text-sm">
                 {(
                   [
@@ -266,7 +270,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
               </dl>
             </Section>
 
-            <Section title={t.funnel} description={t.funnelHint}>
+            <Section title={t.funnel} icon={IconFilter} tone="violet" description={t.funnelHint}>
               <FunnelChart
                 steps={data.funnel}
                 keptLabel={t.kept}
@@ -281,7 +285,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
             </Section>
           </div>
 
-          <Section title={t.channels} description={t.channelsHint} flush>
+          <Section title={t.channels} icon={IconAnnounce} tone="amber" description={t.channelsHint} flush>
             <DataTable
               phoneCards={false}
               columns={channelColumns}
@@ -293,7 +297,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
           </Section>
 
           <div className="grid gap-5 lg:grid-cols-3">
-            <Section title={t.devices}>
+            <Section title={t.devices} icon={IconDevices} tone="cyan">
               <SplitBar
                 parts={data.devices.map((row, i) => ({
                   label: label(row.device),
@@ -303,7 +307,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
                 }))}
               />
             </Section>
-            <Section title={t.payments}>
+            <Section title={t.payments} icon={IconWallet} tone="green">
               <SplitBar
                 parts={data.paymentMethods.map((row, i) => ({
                   label: label(row.method),
@@ -313,7 +317,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
                 }))}
               />
             </Section>
-            <Section title={t.customers}>
+            <Section title={t.customers} icon={IconCustomers} tone="cyan">
               <SplitBar
                 parts={[
                   {
@@ -326,7 +330,7 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
                     label: t.returningCustomers,
                     value: data.kpis.returningCustomerSales.value ?? 0,
                     display: view.money(data.kpis.returningCustomerSales.value),
-                    className: "bg-accent",
+                    className: "bg-primary/55",
                   },
                 ]}
               />
@@ -334,11 +338,11 @@ export function OverviewTab({ workspaceId, range }: { workspaceId: string; range
           </div>
 
           <div className="grid gap-5 lg:grid-cols-3">
-            <Section title={t.heatmap} description={t.heatmapHint} className="lg:col-span-2">
+            <Section title={t.heatmap} icon={IconClock} tone="amber" description={t.heatmapHint} className="lg:col-span-2">
               <OrdersHeatmap cells={data.heatmap} dayLabels={t.days.split(",")} summary={t.heatmap} />
             </Section>
             <Section
-              title={t.lost}
+              title={t.lost} icon={IconLostOrders} tone="red"
               description={t.lostHint}
               actions={
                 <Link to="/abandoned-carts" className="text-sm font-medium text-primary hover:underline">

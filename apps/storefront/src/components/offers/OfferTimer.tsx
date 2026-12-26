@@ -5,7 +5,7 @@ import { useStore } from "@/lib/StoreContext";
 import { pickText } from "@/lib/i18n";
 
 const TEXT = {
-  ar: { endsIn: "العرض بينتهي خلال", ended: "العرض ده انتهى." },
+  ar: { endsIn: "ينتهي العرض خلال", ended: "انتهى هذا العرض." },
   en: { endsIn: "Offer ends in", ended: "This offer has ended." },
 } as const;
 

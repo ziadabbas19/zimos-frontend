@@ -1,13 +1,13 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { BadgeCheck, Megaphone, Percent, PiggyBank, SlidersHorizontal, Target } from "lucide-react";
+import { IconLineChart, IconPercent, IconPiggyBank, IconReceipt, IconSliders, IconTable, IconTarget, IconVerified } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import { profitGetPnl, type ProfitGroupBy, type ProfitPnl, type ProfitRow, type ProfitStatement } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMoney, formatPercentValue } from "@/lib/format";
-import { formatAxisDate, formatCount, percentToRatio, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
+import { formatAxisDate, formatCount, percentToRatio, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
@@ -21,15 +21,14 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 const STRINGS = {
   en: {
     title: "Real profit",
-    description: "What is left after the product, both shipping legs, fees and ads — counted on delivered orders, not on placed ones.",
+    description: "What is left after the product, both shipping legs, fees and ads, counted on delivered orders, not on placed ones.",
     costs: "Costs",
-    adSpend: "Ad spend",
     actual: "Actual",
     projected: "Projected",
     versionLabel: "Profit version",
     actualHint: "Finished orders only: delivered or returned.",
     projectedHint: "Adds open orders, assuming {rate} of them get delivered (your delivery rate).",
-    projectedNoHistory: "Adds open orders, assuming all of them get delivered — no delivery history yet.",
+    projectedNoHistory: "Adds open orders, assuming all of them get delivered. No delivery history yet.",
     netProfit: "Net profit",
     margin: "Profit margin",
     maxCpa: "Max affordable CPA",
@@ -70,15 +69,14 @@ const STRINGS = {
   },
   ar: {
     title: "الأرباح الحقيقية",
-    description: "ما يتبقى بعد المنتج والشحن ذهابًا وعودة والرسوم والإعلانات — محسوبًا على الطلبات المسلَّمة لا المسجَّلة.",
+    description: "ما يتبقى بعد المنتج والشحن ذهابًا وعودة والرسوم والإعلانات، محسوبًا على الطلبات المسلَّمة لا المسجَّلة.",
     costs: "التكاليف",
-    adSpend: "الإنفاق الإعلاني",
     actual: "الفعلي",
     projected: "المتوقَّع",
     versionLabel: "نسخة الربح",
     actualHint: "الطلبات المنتهية فقط: المسلَّمة أو المرتجعة.",
     projectedHint: "يضيف الطلبات المفتوحة بافتراض تسليم {rate} منها (نسبة التسليم عندك).",
-    projectedNoHistory: "يضيف الطلبات المفتوحة بافتراض تسليمها كلها — لا يوجد سجل تسليم بعد.",
+    projectedNoHistory: "يضيف الطلبات المفتوحة بافتراض تسليمها كلها. لا يوجد سجل تسليم بعد.",
     netProfit: "صافي الربح",
     margin: "هامش الربح",
     maxCpa: "أقصى تكلفة إعلان للطلب",
@@ -130,14 +128,18 @@ const GROUPS: ProfitGroupBy[] = ["day", "product", "campaign"];
 export function RealProfitPage() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
-  const [range, setRange] = useState<AnalyticsRange>("30d");
+  const [range, setRange] = useState<AnalyticsPeriod>("30d");
   const [groupBy, setGroupBy] = useState<ProfitGroupBy>("day");
   const [version, setVersion] = useState<Version>("actual");
 
-  const report = useAsync<ProfitPnl>(
-    () => profitGetPnl(apiClient, workspaceId, { ...rangeWindows(range).current, groupBy }),
-    [workspaceId, range, groupBy]
-  );
+  // The chart is always by day: the report by day, once read, is the chart's too, whatever the table is grouped by next.
+  const byDay = useRef<{ key: string; pnl: ProfitPnl } | null>(null);
+  const period = `${workspaceId}:${range}`;
+  const report = useAsync<ProfitPnl>(async () => {
+    const pnl = await profitGetPnl(apiClient, workspaceId, { ...rangeWindows(range).current, groupBy });
+    if (groupBy === "day") byDay.current = { key: period, pnl };
+    return pnl;
+  }, [workspaceId, range, groupBy]);
   const data = report.data;
   const currency = data?.currency ?? "EGP";
   const money = (v: number | null) => (v === null ? "—" : formatMoney(v, currency));
@@ -204,20 +206,13 @@ export function RealProfitPage() {
         title={t.title}
         description={t.description}
         actions={
-          <>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/profit/costs">
-                <SlidersHorizontal className="size-4" aria-hidden />
-                {t.costs}
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/ads">
-                <Megaphone className="size-4" aria-hidden />
-                {t.adSpend}
-              </Link>
-            </Button>
-          </>
+          // Ad spend is a tab of this row already.
+          <Button asChild variant="outline" size="sm">
+            <Link to="/profit/costs">
+              <IconSliders className="size-4" aria-hidden />
+              {t.costs}
+            </Link>
+          </Button>
         }
       />
 
@@ -267,10 +262,11 @@ export function RealProfitPage() {
                     {money(statement.netProfit)}
                   </bdi>
                 }
-                icon={<PiggyBank aria-hidden />}
+                icon={<IconPiggyBank aria-hidden />}
+                tone="green"
               />
-              <KpiCard label={t.margin} value={<bdi dir="ltr">{pct(statement.margin)}</bdi>} icon={<Percent aria-hidden />} />
-              <KpiCard label={t.maxCpa} value={<bdi dir="ltr">{money(totals.maxCpa)}</bdi>} hint={t.maxCpaHint} icon={<Target aria-hidden />} />
+              <KpiCard label={t.margin} value={<bdi dir="ltr">{pct(statement.margin)}</bdi>} icon={<IconPercent aria-hidden />} tone="violet" />
+              <KpiCard label={t.maxCpa} value={<bdi dir="ltr">{money(totals.maxCpa)}</bdi>} hint={t.maxCpaHint} icon={<IconTarget aria-hidden />} tone="violet" />
               <KpiCard
                 label={t.deliveryRate}
                 value={<bdi dir="ltr">{pct(totals.deliveryRate)}</bdi>}
@@ -279,12 +275,13 @@ export function RealProfitPage() {
                   returned: formatCount(totals.orders.returned),
                   open: formatCount(totals.orders.open),
                 })}
-                icon={<BadgeCheck aria-hidden />}
+                icon={<IconVerified aria-hidden />}
+                tone="green"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-              <Section title={t.statement} className="lg:col-span-2">
+              <Section title={t.statement} icon={IconReceipt} tone="green" className="lg:col-span-2">
                 <dl className="text-sm">
                   <StatementLine label={t.revenue} value={money(statement.revenue)} strong />
                   <StatementLine label={t.costOfGoods} value={money(-statement.costOfGoods)} />
@@ -306,13 +303,13 @@ export function RealProfitPage() {
                   </div>
                 </dl>
               </Section>
-              <Section title={t.perDay} className="lg:col-span-3">
-                <ProfitByDay workspaceId={workspaceId} range={range} version={version} currency={currency} summary={t.chartSummary} />
+              <Section title={t.perDay} icon={IconLineChart} tone="blue" className="lg:col-span-3">
+                <ProfitByDay known={byDay.current?.key === period ? byDay.current.pnl : null} workspaceId={workspaceId} range={range} version={version} currency={currency} summary={t.chartSummary} />
               </Section>
             </div>
 
             <Section
-              title={groupBy === "day" ? t.byDay : groupBy === "product" ? t.byProduct : t.byCampaign}
+              title={groupBy === "day" ? t.byDay : groupBy === "product" ? t.byProduct : t.byCampaign} icon={IconTable} tone="violet"
               description={groupBy === "product" ? t.productAdsNote : undefined}
               flush
               actions={
@@ -355,20 +352,23 @@ function StatementLine({ label, value, strong }: { label: string; value: string;
 
 /** The per-day chart always needs the day grouping, whatever the table shows. */
 function ProfitByDay({
+  known,
   workspaceId,
   range,
   version,
   currency,
   summary,
 }: {
+  /** The page's own report, when it is this one. */
+  known: ProfitPnl | null;
   workspaceId: string;
-  range: AnalyticsRange;
+  range: AnalyticsPeriod;
   version: Version;
   currency: string;
   summary: string;
 }) {
   const days = useAsync(
-    () => profitGetPnl(apiClient, workspaceId, { ...rangeWindows(range).current, groupBy: "day" }),
+    () => (known ? Promise.resolve(known) : profitGetPnl(apiClient, workspaceId, { ...rangeWindows(range).current, groupBy: "day" })),
     [workspaceId, range]
   );
   if (!days.data) return <div className="h-[200px]" />;

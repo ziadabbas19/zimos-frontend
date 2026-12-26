@@ -16,7 +16,7 @@ describe("Store settings with gift options and redirects switched on", () => {
   it("opens the Redirects section and reads the redirects of the store", async () => {
     const calls = fakeBackend({ "GET /redirects": { redirects: [], total: 0 } });
     renderWithProviders(<StoreDesignPage />, { route: "/store-settings/redirects", path: "/store-settings/:tab" });
-    const tabs = await screen.findByRole("navigation", { name: "Store settings: sections" });
+    const tabs = await screen.findByRole("navigation", { name: "Site settings: sections" });
     expect(within(tabs).getByRole("button", { current: "page" })).toHaveTextContent("Redirects");
     expect(screen.getByRole("heading", { name: "Redirects" })).toBeInTheDocument();
     await waitFor(() => expect(callsTo(calls, "GET", "/workspaces/ws_1/redirects").length).toBeGreaterThan(0));
@@ -40,7 +40,7 @@ describe("Store settings with gift options and redirects switched on", () => {
   it("names the sections in formal Arabic, each under its group", async () => {
     fakeBackend({});
     renderWithProviders(<StoreDesignPage />, { route: "/store-settings", path: "/store-settings", locale: "ar" });
-    const tabs = await screen.findByRole("navigation", { name: "أقسام إعدادات المتجر" });
+    const tabs = await screen.findByRole("navigation", { name: "أقسام إعدادات الموقع" });
     expect(within(tabs).getByRole("heading", { name: "الأساسيات" })).toBeInTheDocument();
     expect(within(tabs).getByRole("heading", { name: "الوصول" })).toBeInTheDocument();
     expect(tabs).toHaveTextContent("خيارات الهدايا");

@@ -10,7 +10,7 @@ import { AuthBackdrop, AuthStage } from "./AuthScene";
 
 /**
  * The one composition of every screen outside the dashboard: sign in, sign up,
- * the password and email links, the username and plan steps, the Google
+ * the password and email links, the plan step, the Google
  * landing, the store picker.
  *
  * The wallpaper, the ZIMOS mark at the top, the language switch in the corner
@@ -25,7 +25,7 @@ import { AuthBackdrop, AuthStage } from "./AuthScene";
  * same pieces stand straight on the paper in one half of the screen — a way
  * back to the site and the language switch above them, the mark over the
  * title — and the other half is an animated scene (AuthScene.tsx: a phone
- * with a store on it, the site's 3D icons, the cards of an order on its way)
+ * with a store on it and the site's 3D icons)
  * under what ZIMOS does in three lines. Below 1024px the scene steps aside.
  * The layout is `.auth-split` in theme/auth.css.
  *
@@ -42,13 +42,6 @@ const STRINGS = {
     sideTemplates: "Build your store from a ready template",
     sideConfirm: "Confirm your orders before they ship",
     sideProfit: "See the real profit of every order",
-    // The scene's cards, in the marketing site's words for the same moments.
-    sceneNewOrder: "New order",
-    sceneNewOrderDetail: "In the confirmation queue",
-    sceneConfirmed: "Order confirmed",
-    sceneConfirmedDetail: "Tracking code ready",
-    sceneDelivered: "Delivered",
-    sceneDeliveredDetail: "Counted in your profit",
   },
   ar: {
     show: "إظهار كلمة المرور",
@@ -58,12 +51,6 @@ const STRINGS = {
     sideTemplates: "ابنِ متجرك من قالب جاهز",
     sideConfirm: "أكِّد طلباتك قبل الشحن",
     sideProfit: "اعرف الربح الحقيقي لكل طلب",
-    sceneNewOrder: "طلب جديد",
-    sceneNewOrderDetail: "دخل قائمة التأكيد",
-    sceneConfirmed: "تم تأكيد الطلب",
-    sceneConfirmedDetail: "رقم التتبع جاهز",
-    sceneDelivered: "تم التسليم",
-    sceneDeliveredDetail: "دخل في حساب أرباحك",
   },
 } satisfies Messages;
 
@@ -142,16 +129,7 @@ export function AuthShell({
                   </li>
                 </ul>
               </div>
-              <AuthStage
-                t={{
-                  newOrder: t.sceneNewOrder,
-                  newOrderDetail: t.sceneNewOrderDetail,
-                  confirmed: t.sceneConfirmed,
-                  confirmedDetail: t.sceneConfirmedDetail,
-                  delivered: t.sceneDelivered,
-                  deliveredDetail: t.sceneDeliveredDetail,
-                }}
-              />
+              <AuthStage />
             </div>
           </aside>
         </div>

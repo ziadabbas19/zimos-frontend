@@ -72,7 +72,7 @@ export default async function StorePreviewPage({
       {empty ? (
         <div className="px-6 py-16 text-center text-sm text-ink-soft">
           <p>
-            <span dir="rtl">الصفحة دي لسه فاضية.</span> · This page is empty.
+            <span dir="rtl">هذه الصفحة فارغة حتى الآن.</span> · This page is empty.
           </p>
           {editable && (
             <button
@@ -80,7 +80,7 @@ export default async function StorePreviewPage({
               data-zimos-insert="0"
               className="mt-4 inline-flex min-h-11 cursor-pointer items-center rounded-xl border-2 border-dashed border-line px-5 text-sm font-medium text-ink hover:border-primary hover:text-primary"
             >
-              + <span dir="rtl" className="mx-1">ضيف قسم</span> · Add a section
+              + <span dir="rtl" className="mx-1">أضف قسمًا</span> · Add a section
             </button>
           )}
         </div>

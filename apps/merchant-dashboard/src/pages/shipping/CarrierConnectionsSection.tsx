@@ -13,6 +13,8 @@ import {
   type CarrierPickupLocation,
   type ConnectCarrierPayload,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
+import { providerLogo } from "@/lib/providers";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -55,6 +57,7 @@ const STRINGS = {
     connectedSince: "Connected {date}",
     lastVerified: "Last checked {date}",
     connect: "Connect {name}",
+    connectWord: "Connect",
     step: "Step {n} of 2",
     keyStepTitle: "API key",
     keyLabel: "{name} API key",
@@ -62,6 +65,8 @@ const STRINGS = {
     fullAccessTitle: "Use a key with Full Access",
     fullAccess:
       "A Read/Write key can book deliveries but can't cancel them, so cancelling an order that has a {name} delivery would fail. We can't see a key's access level, so check it in {name}'s dashboard before you paste it.",
+    keyMissing: "Fill this in.",
+    keyTooShort: "Too short: this key has at least {n} characters.",
     verify: "Check key and continue",
     verifying: "Checking with {name}…",
     settingsStepTitle: "Pickup and labels",
@@ -111,7 +116,7 @@ const STRINGS = {
     summaryValue: "{label}: {value}",
     notSet: "not set",
     connectConflict:
-      "{name} was connected from another tab or by a teammate at the same moment, so this save didn't go through. The card now shows that connection. Check it, then save again if you need to.",
+      "{name} was connected from another tab or by a teammate, so this save didn't go through. Check the connection shown, then save again if needed.",
     webhookAccount:
       "For automatic status updates, paste this address into the webhook settings of your {name} dashboard:",
     webhookPolling: "We check {name} for status updates regularly. You can also press Sync on a shipment at any time.",
@@ -127,20 +132,20 @@ const STRINGS = {
     envSandbox: "Sandbox (test shipments only)",
     environmentHint: "The sandbox only creates test shipments and never delivers them. Use Production for real orders.",
     sandboxNotAllowed:
-      "The {name} sandbox only creates test shipments, so it's available to test stores only. A production {name} account is required: choose Production and enter your production {name} details.",
+      "The {name} sandbox is for test stores only. Choose Production and enter your production {name} details.",
     unverifiedTitle: "Customer code and password not checked yet",
     unverifiedNote:
-      "The {name} connection is saved, but {name} didn't let us check the customer code and password yet. They'll be checked on your first booking; if that booking is refused, replace them here.",
+      "The connection is saved. They'll be checked on your first booking; if that booking is refused, replace them here.",
     locationListTitle: "Addresses are typed by hand",
     locationListNote:
       "{name} hasn't enabled the location list for this account, so the governorate, city and area are typed by hand when booking. The pickup address was saved without being checked against {name}'s names.",
   },
   ar: {
     title: "شركات الشحن",
-    description: "اربط حساب شركة شحن لحجز الشحنات وطباعة البوالص ومتابعة حالتها من صفحة الأوردر.",
+    description: "اربط حساب شركة شحن لحجز الشحنات وطباعة البوالص ومتابعة حالتها من صفحة الطلب.",
     notAvailableTitle: "غير متاح بعد",
-    notAvailable: "ربط شركات الشحن غير مفعّل لمتجرك بعد. يمكنك الاستمرار في إضافة الشحنات يدويًا من كل أوردر.",
-    viewOnly: "يمكن لمالك المتجر أو مدير مساحة العمل أو مسؤول الأوردرات فقط ربط شركات الشحن.",
+    notAvailable: "ربط شركات الشحن غير مفعّل لمتجرك بعد. يمكنك الاستمرار في إضافة الشحنات يدويًا من كل طلب.",
+    viewOnly: "يمكن لمالك المتجر أو مدير مساحة العمل أو مسؤول الطلبات فقط ربط شركات الشحن.",
     viewOnlyForbidden: "دورك لا يسمح بإدارة شركات الشحن، لذلك تظهر للعرض فقط.",
     notConnected: "غير مربوط",
     connected: "مربوط",
@@ -149,13 +154,16 @@ const STRINGS = {
     connectedSince: "مربوط منذ {date}",
     lastVerified: "آخر تحقق {date}",
     connect: "ربط {name}",
+    connectWord: "ربط",
     step: "الخطوة {n} من 2",
     keyStepTitle: "مفتاح API",
     keyLabel: "مفتاح API الخاص بـ {name}",
     keyHint: "تجده في لوحة تحكم {name} من الإعدادات ← API integration. نحفظه مشفّرًا ولا نعرضه مرة أخرى.",
     fullAccessTitle: "استخدم مفتاحًا بصلاحية Full Access",
     fullAccess:
-      "المفتاح بصلاحية Read/Write يستطيع حجز الشحنات لكنه لا يستطيع إلغاءها، لذلك سيفشل إلغاء أي أوردر له شحنة مع {name}. لا يمكننا معرفة صلاحية المفتاح، فتأكد منها في لوحة تحكم {name} قبل لصقه.",
+      "المفتاح بصلاحية Read/Write يستطيع حجز الشحنات لكنه لا يستطيع إلغاءها، لذلك سيفشل إلغاء أي طلب له شحنة مع {name}. لا يمكننا معرفة صلاحية المفتاح، فتأكد منها في لوحة تحكم {name} قبل لصقه.",
+    keyMissing: "املأ هذه الخانة.",
+    keyTooShort: "قصير: هذا المفتاح لا يقل عن {n} أحرف.",
     verify: "تحقق من المفتاح وتابع",
     verifying: "جارٍ التحقق مع {name}…",
     settingsStepTitle: "الاستلام والبوالص",
@@ -203,25 +211,25 @@ const STRINGS = {
     summaryValue: "{label}: {value}",
     notSet: "غير محدد",
     connectConflict:
-      "تم ربط {name} من تبويب آخر أو بواسطة زميل في نفس اللحظة، لذلك لم يُحفظ هذا الطلب. البطاقة تعرض الآن ذلك الربط. راجعه، ثم احفظ مرة أخرى إذا احتجت.",
-    webhookAccount: "لتصلك تحديثات الحالة تلقائيًا، الصق هذا العنوان في إعدادات الـ webhook في لوحة تحكم {name}:",
+      "تم ربط {name} من تبويب آخر أو بواسطة زميل، لذلك لم يُحفظ هذا الطلب. راجع الربط المعروض، ثم احفظ مرة أخرى إذا احتجت.",
+    webhookAccount: "لتصلك تحديثات الحالة تلقائيًا، الصق هذا العنوان في إعدادات الإشعارات (webhook) في لوحة تحكم {name}:",
     webhookPolling: "نراجع حالة الشحنات مع {name} بانتظام. ويمكنك أيضًا الضغط على مزامنة في أي شحنة.",
     webhookNone: "{name} لا ترسل تحديثات الحالة. اضغط مزامنة في الشحنة لجلب آخر حالة لها.",
     copyWebhook: "نسخ العنوان",
     manualCancelNote:
-      "لا يمكن إلغاء شحنات {name} من هنا. لإلغاء شحنة، ألغِها من لوحة تحكم {name} أولًا، ثم أكّد ذلك هنا عند إلغاء الأوردر أو الشحنة.",
-    sandbox: "تجريبي (Sandbox)",
+      "لا يمكن إلغاء شحنات {name} من هنا. لإلغاء شحنة، ألغِها من لوحة تحكم {name} أولًا، ثم أكّد ذلك هنا عند إلغاء الطلب أو الشحنة.",
+    sandbox: "تجريبي",
     sandboxNote:
-      "هذا الربط يستخدم بيئة التجربة (Sandbox) الخاصة بـ {name}. هي تنشئ شحنات تجريبية فقط ولا يتم توصيل أي شيء. غيّر المفتاح إلى حساب إنتاج (Production) لدى {name} لحجز أوردرات حقيقية.",
+      "هذا الربط يستخدم بيئة التجربة (Sandbox) الخاصة بـ {name}. هي تنشئ شحنات تجريبية فقط ولا يتم توصيل أي شيء. غيّر المفتاح إلى حساب إنتاج (Production) لدى {name} لحجز طلبات حقيقية.",
     environment: "البيئة",
-    envProduction: "الإنتاج Production (شحنات حقيقية)",
-    envSandbox: "التجربة Sandbox (شحنات تجريبية فقط)",
-    environmentHint: "بيئة التجربة تنشئ شحنات تجريبية فقط ولا توصّلها أبدًا. استخدم الإنتاج للأوردرات الحقيقية.",
+    envProduction: "الإنتاج (شحنات حقيقية)",
+    envSandbox: "التجربة (شحنات تجريبية فقط)",
+    environmentHint: "بيئة التجربة تنشئ شحنات تجريبية فقط ولا توصّلها أبدًا. استخدم الإنتاج للطلبات الحقيقية.",
     sandboxNotAllowed:
-      "بيئة التجربة (Sandbox) لدى {name} تنشئ شحنات تجريبية فقط، لذلك هي متاحة لمتاجر الاختبار فقط. يلزم حساب إنتاج (Production) لدى {name}: اختر الإنتاج وأدخل بيانات حسابك الفعلي لدى {name}.",
+      "بيئة التجربة (Sandbox) لدى {name} لمتاجر الاختبار فقط. اختر الإنتاج (Production) وأدخل بيانات حسابك الفعلي لدى {name}.",
     unverifiedTitle: "لم يتم التحقق من كود العميل وكلمة المرور بعد",
     unverifiedNote:
-      "تم حفظ ربط {name}، لكن {name} لم تسمح لنا بالتحقق من كود العميل وكلمة المرور بعد. سيتم التحقق منهما عند حجز أول شحنة؛ وإذا رُفض الحجز، غيّرهما من هنا.",
+      "تم حفظ الربط. سيتم التحقق منهما عند حجز أول شحنة؛ وإذا رُفض الحجز، غيّرهما من هنا.",
     locationListTitle: "العناوين تُكتب يدويًا",
     locationListNote:
       "لم تفعّل {name} قائمة المواقع لهذا الحساب، لذلك تُكتب المحافظة والمدينة والمنطقة يدويًا عند الحجز. وحُفظ عنوان الاستلام دون مراجعته على أسماء {name}.",
@@ -311,8 +319,10 @@ export function CarrierConnectionsSection() {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
 
       <div className="mt-4 space-y-4">
         {!roleAllows ? (
@@ -351,12 +361,50 @@ export function CarrierConnectionsSection() {
 
 type Mode = "view" | "key" | "settings";
 
+/** One courier's connection on its own: its page in the app library (pages/apps). */
+export function CarrierConnection({ code, onChanged }: { code: string; onChanged?: () => void }) {
+  const t = useT(STRINGS);
+  const workspaceId = useWorkspaceId();
+  const { currentWorkspace } = useWorkspace();
+  const roleAllows = SHIPPING_ROLES.has(currentWorkspace?.role ?? "");
+  const [forbidden, setForbidden] = useState(false);
+  const carriers = useAsync(
+    () => (roleAllows ? apiClient.listCarriers(workspaceId) : Promise.resolve(null)),
+    [workspaceId, roleAllows]
+  );
+  const carrier = carriers.data?.configured ? carriers.data.carriers.find((item) => item.code === code) : undefined;
+
+  if (!roleAllows) return <Alert>{t.viewOnly}</Alert>;
+  return (
+    <DataState loading={carriers.loading} error={carriers.error} onRetry={() => carriers.refresh()}>
+      {forbidden && <Alert className="mb-4">{t.viewOnlyForbidden}</Alert>}
+      {carrier ? (
+        <CarrierCard
+          alone
+          carrier={carrier}
+          canManage={!forbidden}
+          onForbidden={() => setForbidden(true)}
+          onChanged={() => {
+            void carriers.refresh({ silent: true });
+            onChanged?.();
+          }}
+        />
+      ) : (
+        <Alert>{t.notAvailable}</Alert>
+      )}
+    </DataState>
+  );
+}
+
 function CarrierCard({
+  alone = false,
   carrier,
   canManage,
   onForbidden,
   onChanged,
 }: {
+  /** Under its own name and logo already (pages/apps): neither is said again, and its form is open until it is connected. */
+  alone?: boolean;
   carrier: CarrierInfo;
   canManage: boolean;
   onForbidden: () => void;
@@ -381,7 +429,9 @@ function CarrierCard({
   const hasSettings = settingFields.length > 0;
   const webhookSetup = carrier.capabilities?.webhook ?? carrier.webhookSetup;
 
-  const [mode, setMode] = useState<Mode>("view");
+  const [chosen, setMode] = useState<Mode>("view");
+  const opensOnForm = alone && canManage && !connection;
+  const mode: Mode = opensOnForm && chosen === "view" ? "key" : chosen;
   const [firstConnect, setFirstConnect] = useState(false);
   const [credentials, setCredentials] = useState<Record<string, string>>({});
   const [locations, setLocations] = useState<CarrierPickupLocation[] | null>(null);
@@ -463,7 +513,16 @@ function CarrierCard({
 
   async function submitKey(e: FormEvent) {
     e.preventDefault();
-    if (!credentialsReady) return;
+    if (!credentialsReady) {
+      setCredentialErrors(
+        Object.fromEntries(
+          credentialFields
+            .filter((f) => typed[f.key].length < (f.secret ? guide.minSecretLength : 1))
+            .map((f) => [f.key, typed[f.key] ? fmt(t.keyTooShort, { n: guide.minSecretLength }) : t.keyMissing])
+        )
+      );
+      return;
+    }
     setBusy("verify");
     setError(null);
     setCredentialErrors({});
@@ -604,30 +663,32 @@ function CarrierCard({
       : t.chosenLocation;
 
   return (
-    <div className="rounded-[0.5rem] border border-line p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <ProviderLogo code={carrier.code} name={name} />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-medium text-ink">{name}</h3>
-              {statusBadge}
-              {environment === "sandbox" && <StatusBadge value="sandbox" tone="warning" text={t.sandbox} />}
+    <div className={alone ? undefined : "rounded-[0.5rem] border border-line p-4"}>
+      {!opensOnForm && (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {!alone && <ProviderLogo code={carrier.code} name={name} />}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className={providerLogo(carrier.code) ? "sr-only" : "text-base font-medium text-ink"}>{name}</h3>
+                {statusBadge}
+                {environment === "sandbox" && <StatusBadge value="sandbox" tone="warning" text={t.sandbox} />}
+              </div>
+              {connection && (
+                <p className="mt-1 text-xs text-ink-soft">
+                  {fmt(t.connectedSince, { date: formatDateTime(connection.connectedAt) })}
+                  {connection.lastVerifiedAt && <> · {fmt(t.lastVerified, { date: formatDateTime(connection.lastVerifiedAt) })}</>}
+                </p>
+              )}
             </div>
-            {connection && (
-              <p className="mt-1 text-xs text-ink-soft">
-                {fmt(t.connectedSince, { date: formatDateTime(connection.connectedAt) })}
-                {connection.lastVerifiedAt && <> · {fmt(t.lastVerified, { date: formatDateTime(connection.lastVerifiedAt) })}</>}
-              </p>
-            )}
           </div>
+          {canManage && mode === "view" && !connection && (
+            <Button className="min-h-11" aria-label={fmt(t.connect, { name })} onClick={() => setMode("key")}>
+              {t.connectWord}
+            </Button>
+          )}
         </div>
-        {canManage && mode === "view" && !connection && (
-          <Button className="min-h-11" onClick={() => setMode("key")}>
-            {fmt(t.connect, { name })}
-          </Button>
-        )}
-      </div>
+      )}
 
       {environment === "sandbox" && mode === "view" && (
         <div className="mt-3 rounded-[0.5rem] border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent-dark">
@@ -746,7 +807,7 @@ function CarrierCard({
       )}
 
       {canManage && mode === "key" && (
-        <form onSubmit={submitKey} className="mt-4 space-y-4 border-t border-line pt-4">
+        <form onSubmit={submitKey} noValidate className={cn("space-y-4", !opensOnForm && "mt-4 border-t border-line pt-4")}>
           <StepHeading step={connection || !hasSettings ? null : 1} title={t.keyStepTitle} />
           {guide.fullAccessNotice && <FullAccessNotice name={name} />}
           <CredentialFields
@@ -767,10 +828,12 @@ function CarrierCard({
             disabled={busy !== null}
           />
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" className="min-h-11" disabled={busy !== null} onClick={cancelEditing}>
-              {common.cancel}
-            </Button>
-            <Button type="submit" className="min-h-11" disabled={busy !== null || !credentialsReady}>
+            {!opensOnForm && (
+              <Button type="button" variant="outline" className="min-h-11" disabled={busy !== null} onClick={cancelEditing}>
+                {common.cancel}
+              </Button>
+            )}
+            <Button type="submit" className="min-h-11" disabled={busy !== null}>
               {busy === "verify" ? fmt(t.verifying, { name }) : t.verify}
             </Button>
           </div>

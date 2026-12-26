@@ -19,13 +19,13 @@ import { useToast } from "@/components/Toast";
 const STRINGS = {
   en: {
     title: "How {name} books",
-    isDefault: "Default courier for this store",
+    isDefault: "Book with {name} when several couriers book on their own",
     autoCreateOn: "Book automatically",
-    never: "Never — I book each order myself",
+    never: "Never: I book each order myself",
     confirmed: "As soon as an order is confirmed",
     paid: "As soon as an order is paid",
     autoHint:
-      "Uses the default courier (or the only one set to book on its own). If an order can't be booked — its address isn't in {name}'s list, for example — you get a notification and book it from the order page.",
+      "If an order can't be booked, for example because its address isn't in {name}'s list, you get a notification and book it from the order page.",
     allowInspection: "Let the customer open the parcel before accepting it",
     courierNotes: "Notes for the courier",
     courierNotesHint:
@@ -36,16 +36,16 @@ const STRINGS = {
   },
   ar: {
     title: "طريقة الحجز مع {name}",
-    isDefault: "شركة الشحن الافتراضية للمتجر",
+    isDefault: "استخدم {name} إذا كانت أكثر من شركة تحجز تلقائيًا",
     autoCreateOn: "الحجز التلقائي",
-    never: "أبدًا — أحجز كل أوردر بنفسي",
-    confirmed: "بمجرد تأكيد الأوردر",
-    paid: "بمجرد دفع الأوردر",
+    never: "أبدًا: أحجز كل طلب بنفسي",
+    confirmed: "بمجرد تأكيد الطلب",
+    paid: "بمجرد دفع الطلب",
     autoHint:
-      "يستخدم شركة الشحن الافتراضية (أو الوحيدة المضبوطة على الحجز التلقائي). إذا تعذّر حجز أوردر — مثلًا عنوانه غير موجود في قائمة {name} — يصلك إشعار وتحجزه من صفحة الأوردر.",
+      "إذا تعذّر حجز طلب، مثلًا لأن عنوانه غير موجود في قائمة {name}، يصلك إشعار وتحجزه من صفحة الطلب.",
     allowInspection: "السماح للعميل بفتح الشحنة قبل الاستلام",
     courierNotes: "ملاحظات للمندوب",
-    courierNotesHint: "تُرسل مع كل حجز ما لم يكن للأوردر ملاحظات خاصة به.",
+    courierNotesHint: "تُرسل مع كل حجز ما لم يكن للطلب ملاحظات خاصة به.",
     save: "حفظ",
     saving: "جارٍ الحفظ…",
     saved: "تم حفظ إعدادات الحجز مع {name}.",
@@ -54,7 +54,7 @@ const STRINGS = {
 
 const MOMENTS: CarrierAutoCreateOn[] = ["never", "confirmed", "paid"];
 
-/** Default courier, automatic booking, inspection and courier notes of one connected courier. */
+/** Automatic booking (and who does it when several could), inspection and courier notes of one connected courier. */
 export function CarrierBookingSettings({
   carrierCode,
   name,
@@ -107,14 +107,6 @@ export function CarrierBookingSettings({
       className="mt-4 space-y-4 border-t border-line pt-4"
     >
       <p className="text-sm font-semibold text-ink">{fmt(t.title, { name })}</p>
-      <label className="flex items-center gap-2 text-sm text-ink">
-        <input
-          type="checkbox"
-          checked={draft.isDefault}
-          onChange={(e) => setDraft({ ...draft, isDefault: e.target.checked })}
-        />
-        {t.isDefault}
-      </label>
       <Field label={t.autoCreateOn} hint={fmt(t.autoHint, { name })}>
         {(field) => (
           <Select
@@ -135,6 +127,17 @@ export function CarrierBookingSettings({
           </Select>
         )}
       </Field>
+      {/* It decides who books on its own, and nothing else: the courier an order opens on is set with the prices. */}
+      {draft.autoCreateOn !== "never" && (
+        <label className="flex items-center gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            checked={draft.isDefault}
+            onChange={(e) => setDraft({ ...draft, isDefault: e.target.checked })}
+          />
+          {fmt(t.isDefault, { name })}
+        </label>
+      )}
       <label className="flex items-center gap-2 text-sm text-ink">
         <input
           type="checkbox"

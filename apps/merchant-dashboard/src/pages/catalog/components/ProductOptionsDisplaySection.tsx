@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconEdit, IconSliders } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Label } from "@store-builder/ui";
 import {
   PRODUCT_OPTION_DISPLAY_TYPES,
@@ -8,6 +10,8 @@ import {
   type ProductOptionDisplayType,
   type Variant,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
+import { ToneIcon } from "@/components/IconTile";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -15,6 +19,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Select } from "@/components/Select";
 import { ImageUrlInput } from "./ImageUrlInput";
+import { OptionRenameDialog } from "./OptionRenameDialog";
 
 /**
  * How each option of the product is drawn in the store (SPEC §7.2): buttons,
@@ -31,6 +36,8 @@ const STRINGS = {
     type_dropdown: "Dropdown",
     type_color: "Colour swatches",
     type_image: "Images",
+    rename: "Change the names",
+    renamed: "Names saved.",
     displayAs: "Show “{name}” as",
     colorOf: "Colour for {value}",
     imageOf: "Image for {value}",
@@ -46,6 +53,8 @@ const STRINGS = {
     type_dropdown: "قائمة منسدلة",
     type_color: "ألوان",
     type_image: "صور",
+    rename: "تغيير الأسماء",
+    renamed: "تم حفظ الأسماء.",
     displayAs: "عرض «{name}» كـ",
     colorOf: "لون {value}",
     imageOf: "صورة {value}",
@@ -113,6 +122,7 @@ export function ProductOptionsDisplaySection({
   const [baseline, setBaseline] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<string | null>(null);
 
   // Variants changed elsewhere on the page: start again from what is saved.
   if (JSON.stringify(initial) !== JSON.stringify(baseline)) {
@@ -144,8 +154,13 @@ export function ProductOptionsDisplaySection({
     <Card>
       <CardContent className="space-y-4 py-5">
         <div>
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+              <ToneIcon icon={IconSliders} tone="violet" />
+              {t.title}
+            </h2>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
         </div>
 
         {options.map((option, index) => (
@@ -166,7 +181,11 @@ export function ProductOptionsDisplaySection({
                   ))}
                 </Select>
               </div>
-              <p className="text-sm text-ink-soft">{(option.values ?? []).join(" · ")}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-ink-soft">{(option.values ?? []).join(" · ")}</p>
+                {/* Changes to the display are saved first: the names they hang on are about to change. */}
+                <IconButton icon={IconEdit} label={t.rename} variant="outline" disabled={busy || dirty} onClick={() => setRenaming(option.name)} />
+              </div>
             </div>
 
             {option.displayType === "color" && (
@@ -204,6 +223,20 @@ export function ProductOptionsDisplaySection({
             )}
           </div>
         ))}
+
+        {renaming !== null && (
+          <OptionRenameDialog
+            productId={product.id}
+            name={renaming}
+            values={options.find((option) => option.name === renaming)?.values ?? []}
+            onClose={() => setRenaming(null)}
+            onRenamed={() => {
+              setRenaming(null);
+              toast.success(t.renamed);
+              onChanged();
+            }}
+          />
+        )}
 
         {error && <Alert variant="danger">{error}</Alert>}
 

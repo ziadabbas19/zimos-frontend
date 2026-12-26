@@ -1,19 +1,18 @@
 import { useMemo } from "react";
 import { orderListExtrasOf, ordersMeta, type Order, type OrderListExtras, type OrderMeta } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
-import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useT, type Messages } from "@/i18n/LocaleContext";
 import { formatMoney } from "@/lib/format";
 import { providerName } from "@/lib/providers";
 import { toWhatsAppNumber } from "@/lib/whatsapp";
-import { useRiskLevelLabel, useRiskReasonLabel, type OrderRiskFields } from "@/pages/fraud/RiskBadge";
 import { dialablePhone, orderPlace } from "@/pages/home/today/OrderQuickLook";
 import { useOrderLabels } from "../orderLabels";
+import { copyOrThrow } from "@/lib/clipboard";
 
 const STRINGS = {
   en: {
     noName: "Customer without a name",
     test: "Test",
-    poorData: "Poor data",
     pickup: "Pickup from the store",
     hiddenName: "Customer details hidden",
     locked: "Locked",
@@ -23,7 +22,6 @@ const STRINGS = {
   ar: {
     noName: "عميل بدون اسم",
     test: "تجريبي",
-    poorData: "بيانات ضعيفة",
     pickup: "استلام من المتجر",
     hiddenName: "بيانات العميل مخفية",
     locked: "مقفل",
@@ -34,12 +32,12 @@ const STRINGS = {
 
 export type OrderFlagTone = "danger" | "attention" | "info";
 
-/** One of the small chips beside a customer's name: flagged, risk, poor data, test, new customer. */
+/** One of the small chips beside a customer's name: locked, or a test order. */
 export interface OrderFlagInfo {
   id: string;
   tone: OrderFlagTone;
   label: string;
-  /** Why, on hover: the risk reasons, the flags. */
+  /** Why, on hover. */
   title?: string;
 }
 
@@ -93,17 +91,13 @@ export interface OrderRowView {
 /** The rows of the list, worked out when the orders change — not on every tick of a checkbox. */
 export function useOrderRowViews(orders: readonly Order[]): OrderRowView[] {
   const t = useT(STRINGS);
-  const { locale } = useLocale();
   const labels = useOrderLabels();
-  const riskLevelLabel = useRiskLevelLabel();
-  const riskReasonLabel = useRiskReasonLabel();
 
   return useMemo(
     () =>
       orders.map((order): OrderRowView => {
         const meta = ordersMeta(order);
         const extras = orderListExtrasOf(order);
-        const risk = order as Order & OrderRiskFields;
         // Locked (locked orders on): the details come as "••••"; said as hidden, nothing to dial.
         const locked = order.contactLocked === true;
         const rawPhone = locked ? "" : order.contactSnapshot?.phone?.trim() || "";
@@ -120,23 +114,7 @@ export function useOrderRowViews(orders: readonly Order[]): OrderRowView[] {
             title: order.lockReason === "subscription" ? t.lockedSubscription : t.lockedBalance,
           });
         }
-        if (order.riskFlags.length > 0) {
-          flags.push({
-            id: "flagged",
-            tone: "danger",
-            label: labels.flagged,
-            title: order.riskFlags.map((flag) => labels.riskFlag(flag)).join(" · "),
-          });
-        }
-        // As pages/fraud/RiskBadge.tsx: low risk says nothing in a list; poor data is said at any level.
-        const level = risk.riskLevel;
-        const reasons = (risk.riskReasons ?? []).map(riskReasonLabel).join(" · ") || undefined;
-        if (level === "high" || level === "moderate") {
-          flags.push({ id: "risk", tone: level === "high" ? "danger" : "attention", label: riskLevelLabel(level), title: reasons });
-        }
-        if ((level === "low" || level === "moderate" || level === "high") && risk.dataQuality === "low") {
-          flags.push({ id: "data", tone: "attention", label: t.poorData, title: reasons });
-        }
+        // Risk and poor data are not said beside the name: the order's page and Fraud protection have them.
         if (meta.isTest) flags.push({ id: "test", tone: "attention", label: t.test });
 
         return {
@@ -159,7 +137,7 @@ export function useOrderRowViews(orders: readonly Order[]): OrderRowView[] {
       }),
     // The label helpers follow the language and nothing else.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [orders, locale]
+    [orders, t, labels]
   );
 }
 
@@ -171,7 +149,7 @@ export function orderRowElement(orderId: string): Element | null {
 /** Puts `value` on the clipboard; false when the browser would not. */
 export async function copyText(value: string): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(value);
+    await copyOrThrow(value);
     return true;
   } catch {
     // No permission, or an origin without the clipboard API: the old selection way still works there.

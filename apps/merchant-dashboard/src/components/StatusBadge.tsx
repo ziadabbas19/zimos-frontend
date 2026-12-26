@@ -3,11 +3,14 @@ import { humanize } from "@/lib/format";
 
 type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 
+/**
+ * Only what needs somebody is filled: amber waits, red went wrong. Work that is
+ * on its way or done is most of any list, so it says so with its dot alone.
+ */
 const TONE_CLASS: Record<Tone, string> = {
   neutral: "bg-paper text-ink-soft border-line",
-  // Dark primary-dark reads ~3:1 on primary-soft; the lifted primary holds 4.5:1.
-  info: "bg-primary-soft text-primary-dark dark:text-primary border-primary/30",
-  success: "bg-success-soft text-success border-success/30",
+  info: "bg-transparent text-ink border-line before:bg-primary",
+  success: "bg-transparent text-ink border-line before:bg-success",
   warning: "bg-accent-soft text-accent-dark border-accent/40",
   danger: "bg-danger-soft text-danger border-danger/30",
 };
@@ -70,7 +73,7 @@ export function StatusBadge({ value, tone, label, text, className }: StatusBadge
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-[7px] border px-[9px] py-0.5 text-[13px] leading-5 font-semibold whitespace-nowrap max-sm:px-2 max-sm:text-xs max-sm:leading-5 before:size-1.5 before:shrink-0 before:rounded-full before:bg-current before:content-['']",
         TONE_CLASS[resolved],
         className
       )}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Trash2 } from "lucide-react";
+import { IconAccount, IconDelete, IconPlace, IconProducts, IconReceipt, IconWallet } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import {
   ordersCustomerByPhone,
@@ -61,7 +61,7 @@ const STRINGS = {
     chooseProduct: "Choose a product…",
     variant: "Variant",
     offer: "Offer",
-    noOffer: "No offer — single price",
+    noOffer: "No offer, single price",
     quantity: "Quantity",
     add: "Add",
     remove: "Remove {name}",
@@ -87,15 +87,15 @@ const STRINGS = {
     noProducts: "You have no active products yet.",
   },
   ar: {
-    title: "إنشاء أوردر",
-    description: "أوردر تأخذه بالهاتف أو الشات أو وجهًا لوجه. الأسعار من الكتالوج.",
-    back: "الأوردرات",
+    title: "إنشاء طلب",
+    description: "طلب تأخذه بالهاتف أو الشات أو وجهًا لوجه. الأسعار من الكتالوج.",
+    back: "الطلبات",
     customer: "العميل",
-    phone: "رقم الموبايل",
+    phone: "رقم الهاتف",
     phoneHint: "اكتب الرقم للبحث عن عميل موجود.",
     name: "الاسم بالكامل",
     email: "البريد الإلكتروني (اختياري)",
-    known: "عميل موجود · {orders} أوردر، {rejected} مرفوض",
+    known: "عميل موجود · {orders} طلب، {rejected} مرفوض",
     knownHidden: "عميل موجود · بياناته مخفية حتى تجدّد الاشتراك أو تشحن الرصيد",
     knownBlocked: "هذا العميل محظور.",
     newCustomer: "عميل جديد",
@@ -110,7 +110,7 @@ const STRINGS = {
     chooseProduct: "اختر منتجًا…",
     variant: "النوع",
     offer: "العرض",
-    noOffer: "بدون عرض — السعر العادي",
+    noOffer: "بدون عرض، السعر العادي",
     quantity: "الكمية",
     add: "إضافة",
     remove: "حذف {name}",
@@ -129,9 +129,9 @@ const STRINGS = {
     total: "الإجمالي",
     pricing: "جارٍ الحساب…",
     addToSee: "أضف منتجًا لعرض الإجمالي.",
-    create: "إنشاء الأوردر",
+    create: "إنشاء الطلب",
     creating: "جارٍ الإنشاء…",
-    created: "تم إنشاء الأوردر {number}.",
+    created: "تم إنشاء الطلب {number}.",
     required: "هذا الحقل مطلوب.",
     noProducts: "لا توجد منتجات نشطة بعد.",
   },
@@ -361,7 +361,7 @@ export function ManualOrderPage() {
       <DataState loading={products.loading} error={products.error} onRetry={() => products.refresh()}>
         <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="space-y-6">
-            <Section title={t.customer}>
+            <Section title={t.customer} icon={IconAccount} tone="cyan">
               <div className="grid gap-4 sm:grid-cols-2">
                 <TextField
                   label={t.phone}
@@ -403,7 +403,7 @@ export function ManualOrderPage() {
               )}
             </Section>
 
-            <Section title={t.address}>
+            <Section title={t.address} icon={IconPlace} tone="red">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={t.governorate}>
                   {({ id }) => (
@@ -438,11 +438,11 @@ export function ManualOrderPage() {
               />
             </Section>
 
-            <Section title={t.items}>
+            <Section title={t.items} icon={IconProducts} tone="teal">
               {(products.data ?? []).length === 0 ? (
                 <p className="text-sm text-ink-soft">{t.noProducts}</p>
               ) : (
-                <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_5rem_auto]">
+                <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:[&>*]:min-w-44 sm:[&>*]:flex-1 sm:[&>*:nth-last-child(-n+2)]:min-w-20 sm:[&>*:nth-last-child(-n+2)]:flex-none">
                   <Field label={t.product}>
                     {({ id }) => (
                       <Select id={id} value={productId} onChange={(e) => setProductId(e.target.value)} className="h-11">
@@ -455,42 +455,45 @@ export function ManualOrderPage() {
                       </Select>
                     )}
                   </Field>
-                  <Field label={t.variant}>
-                    {({ id }) => (
-                      <Select
-                        id={id}
-                        value={variantId}
-                        disabled={!product}
-                        onChange={(e) => setVariantId(e.target.value)}
-                        className="h-11"
-                      >
-                        {variants.map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {variantLabel(v)} — {formatMoney(v.priceAmount, v.currency)}
-                          </option>
-                        ))}
-                      </Select>
-                    )}
-                  </Field>
-                  <Field label={t.offer}>
-                    {({ id }) => (
-                      <Select
-                        id={id}
-                        value={offerId}
-                        disabled={!product || offers.length === 0}
-                        onChange={(e) => setOfferId(e.target.value)}
-                        className="h-11"
-                      >
-                        <option value="">{t.noOffer}</option>
-                        {offers.map((o) => (
-                          <option key={o.id} value={o.id}>
-                            {o.name}
-                            {o.priceAmount ? ` — ${formatMoney(o.priceAmount, o.currency)}` : ""}
-                          </option>
-                        ))}
-                      </Select>
-                    )}
-                  </Field>
+                  {/* Asked only when there is something to choose: most products have one variant and no offer. */}
+                  {variants.length > 1 && (
+                    <Field label={t.variant}>
+                      {({ id }) => (
+                        <Select
+                          id={id}
+                          value={variantId}
+                          onChange={(e) => setVariantId(e.target.value)}
+                          className="h-11"
+                        >
+                          {variants.map((v) => (
+                            <option key={v.id} value={v.id}>
+                              {variantLabel(v)} — {formatMoney(v.priceAmount, v.currency)}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
+                    </Field>
+                  )}
+                  {offers.length > 0 && (
+                    <Field label={t.offer}>
+                      {({ id }) => (
+                        <Select
+                          id={id}
+                          value={offerId}
+                          onChange={(e) => setOfferId(e.target.value)}
+                          className="h-11"
+                        >
+                          <option value="">{t.noOffer}</option>
+                          {offers.map((o) => (
+                            <option key={o.id} value={o.id}>
+                              {o.name}
+                              {o.priceAmount ? ` — ${formatMoney(o.priceAmount, o.currency)}` : ""}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
+                    </Field>
+                  )}
                   <Field label={t.quantity}>
                     {({ id }) => (
                       <Input
@@ -526,7 +529,7 @@ export function ManualOrderPage() {
                           aria-label={fmt(t.remove, { name: line.label })}
                           className="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-ink-soft hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
                         >
-                          <Trash2 className="size-4" aria-hidden />
+                          <IconDelete className="size-4" aria-hidden />
                         </button>
                       </li>
                     );
@@ -535,7 +538,7 @@ export function ManualOrderPage() {
               )}
             </Section>
 
-            <Section title={t.payment}>
+            <Section title={t.payment} icon={IconWallet} tone="green">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={t.paymentMethod}>
                   {({ id }) => (
@@ -563,7 +566,7 @@ export function ManualOrderPage() {
           </div>
 
           <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-            <Section title={t.summary}>
+            <Section title={t.summary} icon={IconReceipt} tone="orange">
               <div className="space-y-4">
                 <TextField
                   label={t.coupon}

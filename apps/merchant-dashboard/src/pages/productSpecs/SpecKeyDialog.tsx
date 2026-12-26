@@ -5,6 +5,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useT } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Modal } from "@/components/Modal";
 import { TextField } from "@/components/Field";
 import { SPEC_STRINGS } from "./specStrings";
@@ -138,17 +139,19 @@ export function SpecKeyDialog({
           className="max-w-[12rem] [&_input]:h-11"
         />
         <div>
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink">
-            <input
-              type="checkbox"
-              className="size-5 shrink-0 cursor-pointer accent-primary"
-              checked={filterable}
-              disabled={saving}
-              onChange={(e) => setFilterable(e.target.checked)}
-            />
-            {t.filterable}
-          </label>
-          <p className="text-xs text-ink-soft">{t.filterableHint}</p>
+          <div className="flex items-center gap-1.5">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0 cursor-pointer accent-primary"
+                checked={filterable}
+                disabled={saving}
+                onChange={(e) => setFilterable(e.target.checked)}
+              />
+              {t.filterable}
+            </label>
+            <HelpMark>{t.filterableHint}</HelpMark>
+          </div>
         </div>
         {failure && <Alert variant="danger">{failure}</Alert>}
       </form>

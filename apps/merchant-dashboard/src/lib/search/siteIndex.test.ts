@@ -24,13 +24,15 @@ const TAB_PAGES: Record<string, string> = {
 
 /**
  * The index as the switches build it: every `*_ENABLED` switch of
- * lib/features set to `on`, so each entry behind a switch is in it.
+ * lib/features set to `on`, so each entry behind a switch is in it. The app
+ * library moves what it holds out of the settings: `apps` off is a build with
+ * everything but it.
  */
-async function indexWith(on: boolean): Promise<SiteIndex> {
+async function indexWith(on: boolean, apps = on): Promise<SiteIndex> {
   vi.resetModules();
   vi.doMock("@/lib/features", async (original) => {
     const real = await original<Record<string, unknown>>();
-    return Object.fromEntries(Object.entries(real).map(([key, value]) => [key, key.endsWith("_ENABLED") ? on : value]));
+    return Object.fromEntries(Object.entries(real).map(([key, value]) => [key, key === "APPS_ENABLED" ? apps : key.endsWith("_ENABLED") ? on : value]));
   });
   return import("./siteIndex");
 }
@@ -144,20 +146,20 @@ describe("the search index", () => {
   });
 
   it("puts a setting under its section and the menu heading of its page", async () => {
-    const index = await indexWith(true);
+    const index = await indexWith(true, false);
     const token = index.findEntry("setting:whatsappToken");
     expect(token?.to).toBe("/settings?tab=whatsapp");
     expect(token?.anchor).toBe("whatsapp-token");
-    expect(token?.trail.map((place) => place.en)).toEqual(["Settings", "WhatsApp connection"]);
+    expect(token?.trail.map((place) => place.en)).toEqual(["Settings", "WhatsApp"]);
     expect(token?.heading.en).toBe("Settings");
     const favicon = index.findEntry("setting:favicon");
     expect(favicon?.to).toBe("/store-settings/general");
-    expect(favicon?.heading).toEqual({ en: "Online store", ar: "المتجر" });
+    expect(favicon?.heading).toEqual({ en: "Settings", ar: "الإعدادات" });
   });
 
   it("finds order.accepted, the delivery log and — with its switch — the kitchen status key under Developers", async () => {
     for (const on of [true, false]) {
-      const index = await indexWith(on);
+      const index = await indexWith(on, false);
       for (const [id, anchor] of [
         ["setting:webhookAcceptedEvent", "webhook-accepted-event"],
         ["setting:webhookDeliveries", "webhook-deliveries"],
@@ -178,7 +180,7 @@ describe("what a build leaves out", () => {
       expect(index.findEntry(id), id).toBeUndefined();
     }
     // Always there.
-    expect(index.findEntry("settings:security")?.description?.en).toBe("Password and signed-in devices");
+    expect(index.findEntry("setting:password")?.to).toBe("/settings?tab=profile");
   });
 
   it("has each of them with its switch on", async () => {
@@ -191,7 +193,7 @@ describe("what a build leaves out", () => {
 
 describe("who sees what", () => {
   it("hides from a role what the side menu and the settings hide from it", async () => {
-    const index = await indexWith(true);
+    const index = await indexWith(true, false);
     // Each role with the permissions the store list sends for it.
     const shown = (id: string, role: string) => index.isEntryShown(index.findEntry(id)!, role, SYSTEM_ROLE_PERMISSIONS[role]);
 
@@ -204,10 +206,6 @@ describe("who sees what", () => {
     // My Plan and its tabs: not for a store manager.
     expect(shown("tab:/subscription?tab=invoices", "workspace_manager")).toBe(false);
     expect(shown("tab:/subscription?tab=invoices", "accountant")).toBe(true);
-
-    // Plan and billing in Settings: the owner and the accountant only.
-    expect(shown("settings:billing", "editor")).toBe(false);
-    expect(shown("settings:billing", "owner")).toBe(true);
 
     // Payments and its sections: the owner and the store manager (workspace.manage), as in the menu.
     expect(shown("payments:gateways", "accountant")).toBe(false);
@@ -244,14 +242,52 @@ describe("finding", () => {
     expect(ids("اعدادات المتجر")[0]).toBe("page:/store-settings");
     expect(ids("store settings")[0]).toBe("page:/store-settings");
     expect(ids("shiping")).toContain("page:/shipping");
+    // The amount an order ships free from is a line of the shipping prices.
+    expect(ids("free shipping")).toContain("shipping:rates");
+    expect(ids("شحن مجاني")).toContain("shipping:rates");
   });
 
   it("knows the entry an address is", async () => {
-    const index = await indexWith(true);
+    const index = await indexWith(true, false);
     expect(index.entryForLocation("/settings", "?tab=whatsapp")?.id).toBe("settings:whatsapp");
     expect(index.entryForLocation("/store-settings/seo", "")?.id).toBe("store-settings:seo");
     expect(index.entryForLocation("/fraud", "?tab=blocklist&x=1")?.id).toBe("tab:/fraud?tab=blocklist");
     expect(index.entryForLocation("/orders/ord_1", "")?.id).toBe("page:/orders");
     expect(index.entryForLocation("/settings", "")?.id).toBe("page:/settings");
+  });
+});
+
+describe("with the app library on", () => {
+  it("finds what became an app in the library, and nowhere else", async () => {
+    const index = await indexWith(true);
+    const at = (id: string) => index.findEntry(id)?.to;
+    expect(at("app:whatsapp")).toBe("/apps/whatsapp");
+    expect(at("app:pixel-meta")).toBe("/apps/pixel-meta");
+    expect(at("setting:whatsappToken")).toBe("/apps/whatsapp");
+    expect(at("setting:webhookDeliveries")).toBe("/apps/webhooks");
+    expect(at("setting:apiKeys")).toBe("/apps/api");
+    expect(at("setting:aiAssistants")).toBe("/apps/claude");
+    expect(at("apps:shipping")).toBe("/apps?type=shipping");
+    expect(at("apps:payments")).toBe("/apps?type=payments");
+    for (const id of ["settings:whatsapp", "settings:order-emails", "settings:developers", "shipping:carriers", "payments:manual", "payments:gateways", "page:/offers"]) {
+      expect(index.findEntry(id), id).toBeUndefined();
+    }
+  });
+
+  it("puts a feature's page under Apps", async () => {
+    const index = await indexWith(true);
+    for (const id of ["page:/blog", "page:/reviews", "page:/offers/bundles", "page:/gift-cards"]) {
+      expect(index.findEntry(id)?.trail.map((place) => place.en), id).toEqual(["Apps"]);
+    }
+    expect(index.findEntry("page:/offers/order-rules")?.trail.map((place) => place.en)).toEqual([]);
+  });
+
+  it("keeps an app from a role that may not open it", async () => {
+    const index = await indexWith(true);
+    const shown = (id: string, role: string) => index.isEntryShown(index.findEntry(id)!, role, SYSTEM_ROLE_PERMISSIONS[role]);
+    expect(shown("app:whatsapp", "accountant")).toBe(false);
+    expect(shown("setting:apiKeys", "editor")).toBe(false);
+    expect(shown("apps:payments", "accountant")).toBe(false);
+    expect(shown("app:whatsapp", "owner")).toBe(true);
   });
 });

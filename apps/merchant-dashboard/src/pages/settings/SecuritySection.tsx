@@ -23,8 +23,8 @@ import { DataState } from "@/components/DataState";
 import { Modal } from "@/components/Modal";
 import { TextField } from "@/components/Field";
 import { StatusBadge } from "@/components/StatusBadge";
-import { IconKey, IconShield } from "@/components/icons";
-import { SettingsGroup, SettingsLinkRow, SettingsPane, SettingsRow } from "@/components/settings";
+import { IconKey } from "@/components/icons";
+import { SettingsGroup, SettingsLinkRow, SettingsRow } from "@/components/settings";
 import { BackupCodesPanel } from "./BackupCodesPanel";
 import { PaneSkeleton } from "./sections/SettingsCard";
 
@@ -36,9 +36,6 @@ import { PaneSkeleton } from "./sections/SettingsCard";
 
 const STRINGS = {
   en: {
-    title: "Security",
-    description: "Two-step sign-in, your password and your signed-in devices",
-    descriptionBasic: "Your password and your signed-in devices",
     devicesTitle: "Signed-in devices",
     signOutAll: "Sign out of all devices",
     signOutAllHint: "Every phone and computer signed in to your account signs in again, this one included.",
@@ -85,9 +82,6 @@ const STRINGS = {
     resetPasswordHint: "We email you a link to set a new one.",
   },
   ar: {
-    title: "الأمان",
-    description: "تسجيل الدخول بخطوتين وكلمة المرور والأجهزة المسجَّل دخولها",
-    descriptionBasic: "كلمة المرور والأجهزة المسجَّل دخولها",
     devicesTitle: "الأجهزة المسجَّل دخولها",
     signOutAll: "تسجيل الخروج من كل الأجهزة",
     signOutAllHint: "كل هاتف وحاسوب مسجَّل دخوله إلى حسابك سيسجّل الدخول من جديد، وهذا الجهاز منها.",
@@ -125,7 +119,7 @@ const STRINGS = {
     appOn: "تم تفعيل تسجيل الدخول بخطوتين بالتطبيق.",
     turnedOff: "تم إيقاف تسجيل الدخول بخطوتين.",
     scanTitle: "إعداد تطبيق المصادقة",
-    scanBody: "امسح هذا الرمز بتطبيق Google Authenticator أو تطبيق مشابه، ثم اكتب الرمز المكوّن من ٦ أرقام الذي يعرضه.",
+    scanBody: "امسح هذا الرمز بتطبيق Google Authenticator أو تطبيق مشابه، ثم اكتب الرمز المكوّن من 6 أرقام الذي يعرضه.",
     manual: "أو اكتب هذا المفتاح في التطبيق:",
     code: "الرمز من التطبيق",
     confirm: "تفعيل",
@@ -137,10 +131,11 @@ const STRINGS = {
 
 type T = Record<keyof (typeof STRINGS)["en"], string>;
 
+/** How the account is kept safe, under the profile (Settings → Profile and security). */
 export function SecuritySection() {
   const t = useT(STRINGS);
   return (
-    <SettingsPane title={t.title} description={TWO_FACTOR_ENABLED ? t.description : t.descriptionBasic} icon={IconShield} tone="green">
+    <div id="security" className="flex scroll-mt-24 flex-col gap-[var(--bento-gap)]">
       {/* The part behind the switch: while it is off the API is not asked about the second step. */}
       {TWO_FACTOR_ENABLED && <TwoStepPanel t={t} />}
       {/* There is no change-password call: the way to a new password is the reset link (/forgot-password). */}
@@ -148,7 +143,7 @@ export function SecuritySection() {
         <SettingsLinkRow to="/forgot-password" icon={IconKey} tone="gray" label={t.resetPassword} hint={t.resetPasswordHint} />
       </SettingsGroup>
       <DevicesPanel t={t} />
-    </SettingsPane>
+    </div>
   );
 }
 
@@ -169,7 +164,7 @@ function DevicesPanel({ t }: { t: T }) {
       <SettingsGroup title={t.devicesTitle} searchAnchor="devices">
         <SettingsRow
           label={t.signOutAll}
-          hint={t.signOutAllHint}
+          note={t.signOutAllHint}
           control={
             <Button variant="ghost" className="min-h-11 text-danger hover:bg-danger-soft" onClick={() => setAsking(true)}>
               {t.signOut}
@@ -312,7 +307,7 @@ function TwoStepPanel({ t }: { t: T }) {
           <SettingsGroup title={t.twoTitle} description={t.twoHint} searchAnchor="two-step">
             <SettingsRow
               label={t.status}
-              hint={data.mode !== "off" && data.rememberedDevices > 0 ? fmt(t.remembered, { count: data.rememberedDevices }) : undefined}
+              note={data.mode !== "off" && data.rememberedDevices > 0 ? fmt(t.remembered, { count: data.rememberedDevices }) : undefined}
               control={
                 <div className="flex flex-wrap items-center justify-end gap-2">
                   <StatusBadge value={data.mode} tone={data.mode === "off" ? "neutral" : "success"} text={modeLabel[data.mode]} />

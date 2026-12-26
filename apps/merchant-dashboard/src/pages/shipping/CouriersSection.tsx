@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconEdit } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
   courierCreate,
@@ -8,6 +10,7 @@ import {
   couriersList,
   type Courier,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -152,9 +155,7 @@ export function CouriersSection() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditing({ id: c.id, name: c.name, phone: c.phone ?? "" })}>
-            {t.edit}
-          </Button>
+          <IconButton icon={IconEdit} label={t.edit} variant="outline" disabled={busy} onClick={() => setEditing({ id: c.id, name: c.name, phone: c.phone ?? "" })} />
           <Button
             size="sm"
             variant="outline"
@@ -163,17 +164,17 @@ export function CouriersSection() {
           >
             {c.active ? t.switchOff : t.switchOn}
           </Button>
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => run(async () => (await courierDelete(apiClient, workspaceId, c.id), t.removed))}>
-            {t.remove}
-          </Button>
+          <IconButton icon={IconDelete} label={t.remove} variant="outline" disabled={busy} onClick={() => run(async () => (await courierDelete(apiClient, workspaceId, c.id), t.removed))} />
         </div>
       </li>
     );
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-search-anchor="own-couriers">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
       {error && (
         <Alert variant="danger" className="mt-3">
           {error}

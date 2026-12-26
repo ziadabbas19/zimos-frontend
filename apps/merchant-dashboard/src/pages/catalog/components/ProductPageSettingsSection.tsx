@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { IconDelete, IconPage, IconPlus } from "@/components/icons";
 import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
 import {
   catalogUpdateProduct,
@@ -8,12 +8,14 @@ import {
   type ProductExternalRef,
   type ProductPageSettings,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { TextField } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { LandingPagePicker } from "./LandingPagePicker";
 import { FontPairField } from "@/components/fonts/FontPairField";
 import { useEditorFonts } from "@/lib/editorFonts";
@@ -27,7 +29,6 @@ import { useEditorFonts } from "@/lib/editorFonts";
 const STRINGS = {
   en: {
     title: "Product page",
-    description: "How this product's page looks and sells in your store.",
     priority: "Display priority",
     priorityHint: "Higher numbers come first in listings. 0 is the default.",
     specialOffer: "Special offer line",
@@ -37,7 +38,7 @@ const STRINGS = {
     selling: "Buying",
     display: "Display",
     inline_checkout: "Order form inside the product page",
-    inline_checkout_hint: "The shopper orders without leaving the page — the best setup for cash on delivery.",
+    inline_checkout_hint: "The shopper orders without leaving the page. This is the best setup for cash on delivery.",
     checkout_before_description: "Order form above the description",
     checkout_before_description_hint: "Off: the description is shown first, then the form.",
     skip_cart: "Buy now goes straight to checkout",
@@ -77,28 +78,27 @@ const STRINGS = {
   },
   ar: {
     title: "صفحة المنتج",
-    description: "شكل صفحة المنتج في متجرك وطريقة البيع منها.",
     priority: "أولوية الظهور",
     priorityHint: "الرقم الأعلى يظهر أولًا في القوائم. الافتراضي 0.",
     specialOffer: "سطر العرض الخاص",
-    specialOfferHint: "سطر قصير يظهر فوق زر الشراء، مثل «هدية مجانية مع كل أوردر».",
+    specialOfferHint: "سطر قصير يظهر فوق زر الشراء، مثل «هدية مجانية مع كل طلب».",
     buyNowText: "نص زر الشراء",
     buyNowTextHint: "حتى 40 حرفًا. اتركه فارغًا لاستخدام النص الافتراضي.",
     selling: "الشراء",
     display: "العرض",
     inline_checkout: "فورم الطلب داخل صفحة المنتج",
-    inline_checkout_hint: "العميل يطلب من غير ما يخرج من الصفحة — أفضل إعداد للدفع عند الاستلام.",
+    inline_checkout_hint: "يطلب العميل دون الخروج من الصفحة. هذا أفضل إعداد للدفع عند الاستلام.",
     checkout_before_description: "فورم الطلب فوق الوصف",
     checkout_before_description_hint: "عند الإيقاف: يظهر الوصف أولًا ثم الفورم.",
     skip_cart: "زر «اشترِ الآن» يذهب للدفع مباشرة",
     skip_cart_hint: "يُستخدم عندما لا يكون الفورم داخل الصفحة: يتخطى السلة.",
-    sticky_buy_button: "زر شراء ثابت على الموبايل",
+    sticky_buy_button: "زر شراء ثابت على الهاتف",
     sticky_buy_button_hint: "زر ثابت أسفل الشاشة أثناء التمرير.",
     hide_quantity_selector: "إخفاء اختيار الكمية",
-    hide_quantity_selector_hint: "كل أوردر بقطعة واحدة (أو باقة واحدة).",
+    hide_quantity_selector_hint: "كل طلب بقطعة واحدة (أو باقة واحدة).",
     reviews_enabled: "إظهار التقييمات",
     reviews_enabled_hint: "التقييمات المعتمدة وفورم إضافة تقييم في صفحة المنتج.",
-    hide_header: "إخفاء هيدر المتجر",
+    hide_header: "إخفاء رأس المتجر",
     hide_header_hint: "صفحة هبوط بدون قائمة، ليبقى العميل مع المنتج.",
     auto_select_variant: "اختيار أول نوع تلقائيًا",
     auto_select_variant_hint: "عند الإيقاف: العميل يختار المقاس واللون… قبل الطلب.",
@@ -246,10 +246,10 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
   return (
     <Card>
       <CardContent className="space-y-5 py-5">
-        <div>
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-          <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
-        </div>
+        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+          <ToneIcon icon={IconPage} tone="blue" />
+          {t.title}
+        </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
@@ -322,8 +322,10 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
 
         <div className="space-y-2 border-t border-line pt-4" data-slot="product-font">
           <div>
-            <h3 className="text-sm font-semibold text-ink">{t.font}</h3>
-            <p className="text-xs text-ink-soft">{t.fontHint}</p>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-ink">{t.font}</h3>
+              <HelpMark>{t.fontHint}</HelpMark>
+            </div>
           </div>
           <div className="max-w-xl">
             <FontPairField
@@ -343,8 +345,10 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
 
         <div className="space-y-2 border-t border-line pt-4">
           <div>
-            <h3 className="text-sm font-semibold text-ink">{t.external}</h3>
-            <p className="text-xs text-ink-soft">{t.externalHint}</p>
+            <div className="flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-ink">{t.external}</h3>
+              <HelpMark>{t.externalHint}</HelpMark>
+            </div>
           </div>
           {draft.refs.map((ref, index) => (
             <div key={index} className="flex flex-wrap items-center gap-2">
@@ -384,7 +388,7 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
                 onClick={() => setDraft((d) => ({ ...d, refs: d.refs.filter((_, i) => i !== index) }))}
                 className="inline-flex size-10 cursor-pointer items-center justify-center rounded-[0.5rem] text-ink-soft hover:bg-danger-soft hover:text-danger"
               >
-                <Trash2 className="size-4" aria-hidden />
+                <IconDelete className="size-4" aria-hidden />
               </button>
             </div>
           ))}
@@ -395,7 +399,7 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
             disabled={busy || draft.refs.length >= 10}
             onClick={() => setDraft((d) => ({ ...d, refs: [...d.refs, { platform: "", code: "" }] }))}
           >
-            <Plus className="size-4" aria-hidden />
+            <IconPlus className="size-4" aria-hidden />
             {t.addRef}
           </Button>
         </div>

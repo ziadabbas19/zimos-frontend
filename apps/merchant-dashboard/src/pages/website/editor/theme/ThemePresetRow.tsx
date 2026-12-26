@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useRef, useState } from "react";
 import { cn } from "@store-builder/ui";
 import { IconCaretLeft, IconCaretRight, IconUndo } from "@/components/icons";
@@ -98,7 +99,7 @@ export function ThemePresetRow({
         >
           {presets.map((preset) => {
             const active = matchesThemePreset(look, preset);
-            const name = preset.name[locale];
+            const name = textIn(preset.name, locale);
             const font = preset.fontFamily
               ? FONT_OPTIONS.find((option) => option.value === preset.fontFamily)
               : undefined;
@@ -108,7 +109,7 @@ export function ThemePresetRow({
                 type="button"
                 aria-pressed={active}
                 aria-label={t.presetUse(name)}
-                title={preset.note[locale]}
+                title={textIn(preset.note, locale)}
                 onClick={() => apply(preset)}
                 className={cn(lookCardClass, "shrink-0 snap-start", variant === "sheet" ? "w-[10.5rem]" : "w-32")}
               >
@@ -125,7 +126,7 @@ export function ThemePresetRow({
                   <span className="min-w-0 flex-1">
                     <span className="block break-words text-sm leading-tight font-semibold text-ink">{name}</span>
                     <span className="mt-0.5 block break-words text-xs leading-tight text-ink-soft">
-                      {preset.note[locale]}
+                      {textIn(preset.note, locale)}
                     </span>
                   </span>
                   {active && <LookCheck />}
@@ -158,7 +159,7 @@ export function ThemePresetRow({
 
       {undo && lastApplied && (
         <p aria-live="polite" className="flex min-h-8 items-center gap-2 text-sm text-ink-soft">
-          <span className="min-w-0 flex-1 break-words">{t.presetApplied(lastApplied.name[locale])}</span>
+          <span className="min-w-0 flex-1 break-words">{t.presetApplied(textIn(lastApplied.name, locale))}</span>
           <button
             type="button"
             onClick={() => {

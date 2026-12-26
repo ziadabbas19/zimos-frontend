@@ -20,7 +20,7 @@ import { TextField } from "@/components/Field";
 import { Sheet, SheetBody, SheetFooter, SheetFrame, SheetHeader } from "@/components/Sheet";
 import { useToast } from "@/components/Toast";
 import { ViewLink } from "@/components/ViewLink";
-import { useFunnelErrorMessage } from "./funnelAdapter";
+import { useFunnelErrorMessage } from "./funnelErrors";
 import { STARTER_TEMPLATE_TEXT } from "./FunnelEditorPage.strings";
 import { AI_FUNNEL_DEFAULTS, AiFunnelFields, AiTemplateCard, type AiFunnelSettings } from "./AiFunnelOption";
 import { FunnelTemplateGallery, defaultStarter, isStarterFor, type GalleryPick } from "./FunnelTemplateGallery";
@@ -28,6 +28,7 @@ import { buildFunnel, type WizardTemplate } from "./wizard/buildFunnel";
 import { OfferQuestion } from "./wizard/OfferQuestion";
 import { ProductQuestion, loadWizardProducts } from "./wizard/ProductQuestion";
 import { WIZARD_STRINGS } from "./wizard/wizardStrings";
+import { useMountedOpen } from "../website/gallery/useMountedOpen";
 
 /**
  * A new funnel in three questions — what you sell, which offer, which look —
@@ -343,7 +344,7 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
           </button>
           {moreOpen && (
             <div className="space-y-3">
-              <TextField label={t.link} dir="ltr" maxLength={63} value={link} disabled={busy} hint={t.linkHint} autoCapitalize="none" spellCheck={false} onChange={(e) => setLink(e.target.value)} />
+              <TextField label={t.link} dir="ltr" maxLength={63} value={link} disabled={busy} note={t.linkHint} autoCapitalize="none" spellCheck={false} onChange={(e) => setLink(e.target.value)} />
             </div>
           )}
         </section>
@@ -414,10 +415,12 @@ const SCREEN_IN = "motion-safe:animate-[funnel-wizard-in_var(--dur-move)_var(--e
  * answers; it cannot be closed while the funnel is being built.
  */
 export function FunnelWizardSheet({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (open: boolean) => void; onCreated: (id: string) => void }) {
+  // Mounted by the press that opens it (FunnelsPage): closed for one frame, so it rises like every other sheet.
+  const shown = useMountedOpen(open);
   const wizard = useFunnelWizard({ active: open, onCancel: () => onOpenChange(false), onCreated });
   return (
     <SheetFrame
-      open={open}
+      open={shown}
       onOpenChange={(next) => {
         if (next || !wizard.busy) onOpenChange(next);
       }}
@@ -450,6 +453,7 @@ export function FunnelShareDialog({ funnel, onClose }: { funnel: FunnelDto | nul
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const describeError = useFunnelErrorMessage();
+  const shown = useMountedOpen(funnel !== null);
   const code = useAsync(
     () => (funnel ? funnelExtrasShare(apiClient, workspaceId, funnel.id) : Promise.resolve(null)),
     [workspaceId, funnel?.id]
@@ -457,7 +461,7 @@ export function FunnelShareDialog({ funnel, onClose }: { funnel: FunnelDto | nul
 
   return (
     <Sheet
-      open={funnel !== null}
+      open={shown}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}

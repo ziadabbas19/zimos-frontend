@@ -30,6 +30,8 @@ export interface ToneSliderProps {
   /** 0 (midnight blue) … 100 (slate). */
   value: number;
   onChange: (tone: number) => void;
+  /** Its words in another language than the two they are written in. */
+  translate?: <T>(texts: T) => T;
 }
 
 /**
@@ -37,8 +39,8 @@ export interface ToneSliderProps {
  * end, and a line that says where the slider stands. The middle is the dark
  * look as it was before there was a tone.
  */
-export function ToneSlider({ locale, value, onChange }: ToneSliderProps) {
-  const t = STRINGS[locale];
+export function ToneSlider({ locale, value, onChange, translate = (texts) => texts }: ToneSliderProps) {
+  const t = translate(STRINGS[locale]);
   const words =
     value === TONE_MIDNIGHT ? t.atMidnight : value === TONE_SLATE ? t.atSlate : value === TONE_DEFAULT ? t.atDefault : fill(t.between, { n: value });
 

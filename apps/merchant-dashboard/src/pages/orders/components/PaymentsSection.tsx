@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconRefresh, IconWallet } from "@/components/icons";
 import { RefundLinesPicker } from "./FulfillAndRefundLines";
-import { RefreshCw } from "lucide-react";
 import { Alert, Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import type { Order, Payment, PaymentTimeline, Refund } from "@store-builder/api-client";
 import { ordersRefundWithNotify } from "@store-builder/api-client";
@@ -23,6 +24,7 @@ import { providerName } from "@/lib/providers";
 import { Modal } from "@/components/Modal";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Field } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
 import { useOrderLabels } from "../orderLabels";
@@ -59,7 +61,7 @@ const STRINGS = {
     fromPayment: "Refund from",
     paymentOption: "{method} payment of {amount}, {left} left",
     reason: "Reason",
-    reasonPlaceholder: "Optional — e.g. item out of stock",
+    reasonPlaceholder: "Optional, e.g. item out of stock",
     confirmRefund: "Refund {amount}",
     refunding: "Refunding…",
     amountInvalid: "Enter an amount between 0.01 and {max}.",
@@ -102,7 +104,7 @@ const STRINGS = {
   ar: {
     title: "المدفوعات والاستردادات",
     loading: "جارٍ تحميل المدفوعات…",
-    empty: "لا توجد مدفوعات مسجلة على هذا الأوردر.",
+    empty: "لا توجد مدفوعات مسجلة على هذا الطلب.",
     sync: "مزامنة حالة الدفع",
     syncing: "جارٍ التحقق مع البوابة…",
     synced: "حالة الدفع محدّثة.",
@@ -112,9 +114,9 @@ const STRINGS = {
     pendingRefunds: "استردادات جارية",
     refundable: "المتاح للاسترداد",
     refund: "استرداد",
-    refundTitle: "استرداد مبلغ من هذا الأوردر",
-    refundGateway: "المبلغ يرجع لكارت أو محفظة العميل عن طريق البوابة.",
-    refundManual: "هذا يسجل استردادًا ترجّعه بنفسك (كاش أو تحويل). لا يُرسل شيء لأي بوابة.",
+    refundTitle: "استرداد مبلغ من هذا الطلب",
+    refundGateway: "يعود المبلغ إلى بطاقة العميل أو محفظته عن طريق البوابة.",
+    refundManual: "يسجّل هذا استردادًا تعيده بنفسك (نقدًا أو بتحويل). لا يُرسل شيء إلى أي بوابة.",
     refundInDashboard: "مدفوعات {gateway} تُسترد من لوحة تحكم {gateway}. نفّذ الاسترداد هناك، فلا يُسترد شيء من هنا.",
     refundInDashboardButton: "الاسترداد من لوحة {gateway}",
     amount: "المبلغ",
@@ -122,7 +124,7 @@ const STRINGS = {
     fromPayment: "الاسترداد من",
     paymentOption: "دفعة {method} بمبلغ {amount}، متبقٍ {left}",
     reason: "السبب",
-    reasonPlaceholder: "اختياري — مثلًا المنتج غير متوفر",
+    reasonPlaceholder: "اختياري، مثلًا المنتج غير متوفر",
     confirmRefund: "استرداد {amount}",
     refunding: "جارٍ الاسترداد…",
     amountInvalid: "أدخل مبلغًا بين 0.01 و{max}.",
@@ -141,12 +143,12 @@ const STRINGS = {
     via_redirect: "رجوع العميل",
     via_inquiry: "فحص الحالة",
     test: "تجربة",
-    alert_duplicate_payment: "هذا الأوردر دُفع مرتين. استرد الدفعة الزيادة.",
-    alert_paid_after_expiry: "هذا الأوردر دُفع بعد انتهاء مهلته ونفاد مخزونه، لذلك يبقى ملغيًا. استرد المبلغ.",
-    alert_paid_after_cancel: "هذا الأوردر دُفع بعد إلغائه. استرد المبلغ.",
-    alert_paid_after_cod_switch: "العميل دفع إلكترونيًا بعد التحويل للدفع عند الاستلام: لا تحصّل منه كاش.",
-    alert_test_payment: "مدفوع في وضع التجربة: لم تُخصم فلوس حقيقية، ولا يمكن شحنه.",
-    alert_payment_amount_mismatch: "المبلغ المدفوع مختلف عن إجمالي الأوردر. راجعه في لوحة تحكم البوابة.",
+    alert_duplicate_payment: "هذا الطلب دُفع مرتين. استرد الدفعة الزيادة.",
+    alert_paid_after_expiry: "هذا الطلب دُفع بعد انتهاء مهلته ونفاد مخزونه، لذلك يبقى ملغيًا. استرد المبلغ.",
+    alert_paid_after_cancel: "هذا الطلب دُفع بعد إلغائه. استرد المبلغ.",
+    alert_paid_after_cod_switch: "دفع العميل إلكترونيًا بعد التحويل إلى الدفع عند الاستلام: لا تحصّل منه نقدًا.",
+    alert_test_payment: "مدفوع في وضع التجربة: لم يُخصم مال حقيقي، ولا يمكن شحنه.",
+    alert_payment_amount_mismatch: "المبلغ المدفوع مختلف عن إجمالي الطلب. راجعه في لوحة تحكم البوابة.",
     refundExtra: "استرداد الدفعة الزيادة",
     refundPayment: "استرداد الدفعة",
     expiresAt: "في انتظار الدفع حتى {date}.",
@@ -223,13 +225,13 @@ export function PaymentsSection({ order, onChanged }: { order: Order; onChanged:
     <Card>
       <CardContent className="space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
+          <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+            <ToneIcon icon={IconWallet} tone="green" />
+            {t.title}
+          </h2>
           <div className="flex flex-wrap gap-2">
             {hasGateway && (
-              <Button variant="outline" className="min-h-11" disabled={syncing} onClick={sync}>
-                <RefreshCw className="size-4" aria-hidden />
-                {syncing ? t.syncing : t.sync}
-              </Button>
+              <IconButton icon={IconRefresh} label={syncing ? t.syncing : t.sync} busy={syncing} variant="outline" disabled={syncing} onClick={sync} />
             )}
             {data && data.refundable > 0 && (
               <Button variant="outline" className="min-h-11" onClick={() => setDialog({})}>
@@ -544,7 +546,7 @@ function RefundDialog({
           value={amount}
           onChange={setAmount}
           currency={order.currency}
-          hint={fmt(t.amountHint, { max: money(max) })}
+          note={fmt(t.amountHint, { max: money(max) })}
           required
         />
         <Field label={t.reason} required={destination.reasonRequired}>
@@ -559,12 +561,14 @@ function RefundDialog({
           <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={onClose}>
             {common.cancel}
           </Button>
-          <Button type="submit" className="min-h-11" disabled={busy || !valid || Boolean(dashboardGateway)}>
+          <Button type="submit" className="min-h-11" disabled={busy || Boolean(dashboardGateway)}>
             {dashboardGateway
               ? fmt(t.refundInDashboardButton, { gateway: dashboardGateway })
               : busy
                 ? t.refunding
-                : fmt(t.confirmRefund, { amount: valid ? money(minor) : "" })}
+                : valid
+                  ? fmt(t.confirmRefund, { amount: money(minor) })
+                  : t.refundTitle}
           </Button>
         </div>
       </form>

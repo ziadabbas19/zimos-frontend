@@ -26,7 +26,7 @@ import { orderPages } from "./pageAddress";
 const STRINGS = {
   en: {
     pages: "Pages",
-    homeHint: "The home page can't be deleted — your store opens on it.",
+    homeHint: "The home page can't be deleted. Your store opens on it.",
     homeBadge: "Home",
     deletePage: "Delete “{name}”",
     newPage: "Add a page",
@@ -46,7 +46,7 @@ const STRINGS = {
   },
   ar: {
     pages: "الصفحات",
-    homeHint: "الصفحة الرئيسية لا تحذف — متجرك يفتح عليها.",
+    homeHint: "الصفحة الرئيسية لا تحذف. متجرك يفتح عليها.",
     homeBadge: "الرئيسية",
     deletePage: "حذف «{name}»",
     newPage: "إضافة صفحة",

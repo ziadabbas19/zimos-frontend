@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { IconWhatsApp } from "@/components/icons";
+import { BrandMark } from "@/components/BrandMark";
 import { cn } from "@store-builder/ui";
 import type { ConfirmationChannel } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -82,7 +83,7 @@ export function ChannelPicker({
                 onChange={() => onChange(channel)}
                 className="size-4 shrink-0 accent-primary"
               />
-              {labels[channel]}
+              {channel === "whatsapp" ? <BrandMark code="whatsapp" label={labels.whatsapp} /> : labels[channel]}
             </label>
           );
         })}
@@ -136,15 +137,15 @@ export function WhatsAppButton({
       rel="noopener noreferrer"
       onClick={onOpen}
       aria-label={label}
+      title={t.openWhatsApp}
       data-slot="contact-whatsapp"
       className={cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-full bg-success-soft px-4 text-sm font-semibold text-success transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] active:scale-[0.97] pointer-fine:min-h-9 motion-reduce:transition-none motion-reduce:active:scale-100",
+        "inline-flex size-11 items-center justify-center rounded-full bg-success-soft text-success transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] active:scale-[0.97] pointer-fine:size-9 motion-reduce:transition-none motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         className
       )}
     >
-      <IconWhatsApp className="size-4 shrink-0" aria-hidden />
-      {t.openWhatsApp}
+      <IconWhatsApp className="size-5 shrink-0" aria-hidden />
     </a>
   );
 }

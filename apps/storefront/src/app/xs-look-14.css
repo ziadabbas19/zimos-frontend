@@ -18,7 +18,7 @@
   --xs-display: "XS01 Display", "XS01 Display Fallback", "XS01 Display Fallback Android", "XS Ar El Messiri", var(--font-display), serif;
   --xs-ink: #0c0c0c;
   --xs-ink-soft: #0c0c0c;
-  --xs-muted: #999998;
+  --xs-muted: #737373;
   --xs-brand: #f7444e;
   --xs-accent: #f7444e;
   --xs-button: #f7444e;
@@ -229,7 +229,7 @@
   color: var(--xs-dark);
 }
 .xs-slider[data-xs-look="14"] .xs-slider__line {
-  max-width: 555px;
+  max-width: min(555px, 36vw);
   margin: 5px 0 24px;
   color: var(--xs-ink);
   font-size: 16px;
@@ -788,6 +788,9 @@
   .xs-slider[data-xs-look="14"] .xs-slider__slide {
     background-position: top center;
   }
+  .xs-slider[data-xs-look="14"] .xs-slider__line {
+    max-width: 555px;
+  }
   .xs-features[data-xs-look="14"] .xs-features__list {
     grid-template-columns: minmax(0, 1fr);
     gap: 45px;
@@ -849,5 +852,18 @@
   }
   .xs-quotes[data-xs-look="14"] .xs-quotes__arrow--next {
     margin-inline-start: 60px;
+  }
+}
+@media (max-width: 640px) {
+  /* On a phone the words run over the picture: a veil of its own ground keeps them read. */
+  .xs-slider[data-xs-look="14"] .xs-slider__slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(222, 220, 219, 0.66);
+  }
+  .xs-slider[data-xs-look="14"] .xs-slider__inner {
+    position: relative;
+    z-index: 1;
   }
 }

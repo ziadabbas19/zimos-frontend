@@ -1,20 +1,32 @@
-import { formatMoney as formatMoneyIn, formatMoneyRange, parseMoney } from "@store-builder/api-client";
+import { formatMoney as formatMoneyIn, parseMoney } from "@store-builder/api-client";
 import type { OrderAddressSnapshot, Variant } from "@store-builder/api-client";
-import { getIntlLocale, getLocale } from "@/i18n/LocaleContext";
+import { getIntlLocale, getLocale, say } from "@/i18n/LocaleContext";
+import { numberFormat } from "./numbers";
 
-export { formatMoneyRange, parseMoney };
+export { parseMoney };
+
+/** English money keeps the Egyptian region; every other language writes it its own way. */
+const moneyLocale = () => (getIntlLocale() === "en-US" ? "en-EG" : getIntlLocale());
 
 /**
- * Integer minor units -> display string, in the app's language: Arabic
- * digits under "ar", Latin digits under "en". Both use the Egyptian region
- * (ar-EG / en-EG). An explicit `locale` still wins.
+ * A store's amount (hundredths, whatever its currency) -> display string, in the app's language: Arabic
+ * words with Latin digits under "ar", as under "en", both of the Egyptian
+ * region. An explicit `locale` still wins. A whole amount shows no ".00", as
+ * every figure of the analytics does: 510 ج.م., and 510.50 ج.م. when it is not.
  */
 export function formatMoney(
   amountMinorUnits: number | string | null | undefined,
   currency = "EGP",
-  locale: string = getLocale() === "ar" ? "ar-EG" : "en-EG"
+  locale: string = moneyLocale()
 ): string {
-  return formatMoneyIn(amountMinorUnits, currency, locale);
+  // A cost of nothing is 0, not "-0".
+  const minor = parseMoney(amountMinorUnits) || 0;
+  if (minor % 100 !== 0) return formatMoneyIn(minor, currency, locale);
+  try {
+    return numberFormat({ style: "currency", currency, maximumFractionDigits: 0 }, locale).format(minor / 100);
+  } catch {
+    return formatMoneyIn(minor, currency, locale);
+  }
 }
 
 const minorDigits = new Map<string, number>();
@@ -24,7 +36,7 @@ function minorUnitDigits(currency: string): number {
   let digits = minorDigits.get(currency);
   if (digits === undefined) {
     try {
-      digits = new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+      digits = numberFormat({ style: "currency", currency }, "en").resolvedOptions().maximumFractionDigits ?? 2;
     } catch {
       digits = 2;
     }
@@ -33,20 +45,36 @@ function minorUnitDigits(currency: string): number {
   return digits;
 }
 
+/** A currency's short name beside an amount box: "EGP", «ج.م.» on an Arabic page. */
+export function currencyLabel(currency: string): string {
+  if (getLocale() !== "ar") return currency;
+  const part = numberFormat({ style: "currency", currency }).formatToParts(0).find((p) => p.type === "currency");
+  // Intl wraps the Arabic sign in a direction mark, of no use on its own.
+  return part ? part.value.replace(/\p{Cf}/gu, "") : currency;
+}
+
+/** A product's price across its variants, one figure when they are all the same, in the page's digits. */
+export function formatMoneyRange(low: number | string | null | undefined, high: number | string | null | undefined, currency = "EGP"): string {
+  const [from, to] = [parseMoney(low), parseMoney(high)];
+  return from === to ? formatMoney(from, currency) : `${formatMoney(from, currency)} – ${formatMoney(to, currency)}`;
+}
+
 /**
- * A plan price (minor units of its own currency, as the API sends every
- * amount) for display, divided by that currency's own unit rather than by a
- * fixed 100: "799 ج.م." / "EGP 799". Whole amounts show no decimals.
+ * What a merchant pays Zimos — a plan's price, an invoice, the wallet — for
+ * display. Those are kept in the currency's own unit, so they are divided by
+ * it rather than by a fixed 100: "799 ج.م." / "EGP 799". Whole amounts show no
+ * decimals. A store's own amounts (prices, orders, sales) are hundredths in
+ * every currency: `formatMoney`.
  */
 export function formatMinorMoney(minor: number | string | null | undefined, currency: string): string {
-  const value = parseMoney(minor) / 10 ** minorUnitDigits(currency);
-  const locale = getLocale() === "ar" ? "ar-EG" : "en-EG";
+  const value = (parseMoney(minor) || 0) / 10 ** minorUnitDigits(currency);
+  const locale = moneyLocale();
   try {
-    return new Intl.NumberFormat(locale, {
+    return numberFormat({
       style: "currency",
       currency,
       maximumFractionDigits: Number.isInteger(value) ? 0 : minorUnitDigits(currency),
-    }).format(value);
+    }, locale).format(value);
   } catch {
     return `${value} ${currency}`;
   }
@@ -64,25 +92,8 @@ export function formatProductCode(code: string | null | undefined): string | nul
   return digits ? `#${digits}` : null;
 }
 
-export function formatDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString(getIntlLocale(), { year: "numeric", month: "short", day: "numeric" });
-}
-
-export function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString(getIntlLocale(), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+// The dates are written in lib/dates, with every other date of the dashboard.
+export { formatDate, formatDateTime } from "./dates";
 
 /** { Size: "M", Color: "Red" } -> "Size: M · Color: Red" */
 export function formatOptions(options: Record<string, string> | null | undefined): string {
@@ -110,7 +121,7 @@ export function placeName(name: string | null | undefined): string {
 }
 
 export function formatAddress(address: OrderAddressSnapshot | null | undefined): string {
-  if (!address) return "No shipping address";
+  if (!address) return say(getLocale(), { en: "No shipping address", ar: "لا يوجد عنوان شحن" });
   return [address.addressLine, address.city, address.province, address.postalCode, address.country]
     .filter(Boolean)
     .join(", ");
@@ -200,7 +211,7 @@ export function formatPercent(bp: string | number | null | undefined): string {
  */
 export function formatPercentValue(ratio: number | null | undefined, digits = 1): string {
   if (ratio === null || ratio === undefined || !Number.isFinite(ratio)) return "—";
-  return new Intl.NumberFormat(getIntlLocale(), {
+  return numberFormat({
     style: "percent",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,

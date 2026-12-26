@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
+import { IconChart, IconPeople } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
 import { formatDateTime, formatPercentValue } from "@/lib/format";
@@ -112,7 +113,7 @@ export function CampaignResult({ campaign, overview, onChange }: { campaign: Ema
       <PageHeader
         title={campaign.name}
         titleBadge={<CampaignStatusBadge status={campaign.status} />}
-        description={campaign.subject}
+        detail={campaign.subject}
         back={{ to: "/marketing/email-campaigns", label: t.back }}
         actions={
           campaign.status === "sending" ? (
@@ -134,7 +135,7 @@ export function CampaignResult({ campaign, overview, onChange }: { campaign: Ema
         </Alert>
       )}
 
-      <Section title={t.results} description={engagement ? t.resultsHint : t.resultsBasic} className="mb-5">
+      <Section title={t.results} icon={IconChart} tone="violet" description={engagement ? t.resultsHint : t.resultsBasic} className="mb-5">
         <dl className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {figures.map(([label, value, share]) => (
             <div key={label} className="bg-paper-raised p-3">
@@ -148,7 +149,7 @@ export function CampaignResult({ campaign, overview, onChange }: { campaign: Ema
         </dl>
       </Section>
 
-      <Section title={t.recipientsList} flush>
+      <Section title={t.recipientsList} icon={IconPeople} tone="cyan" flush>
         <div className="px-4 pb-4">
           <FilterTabs
             label={t.recipientsList}

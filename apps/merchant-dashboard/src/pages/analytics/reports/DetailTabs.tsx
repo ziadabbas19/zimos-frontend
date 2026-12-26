@@ -11,12 +11,16 @@ import { cn } from "@store-builder/ui";
 import { DataState } from "@/components/DataState";
 import { DataTable, type Column } from "@/components/DataTable";
 import { Section } from "@/components/Section";
+import { IconCourier, IconOrders, IconPage, IconPeople, IconPlace, IconProducts, IconTable, IconTrophy } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
+import { providerName } from "@/lib/providers";
 import { useReport, type ReportRange } from "@/lib/reportRange";
-import { getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useT, type Messages } from "@/i18n/LocaleContext";
 import { ExportButton, formatRate, KpiGrid, RateBar, SplitBar } from "./parts";
+import { dateFormat } from "@/lib/dates";
+import { numberFormat } from "@/lib/numbers";
 
 interface TabProps {
   workspaceId: string;
@@ -76,7 +80,7 @@ export function ProductsTab({ workspaceId, range, onError }: TabProps) {
     () => reportsGetProducts(apiClient, workspaceId, { ...span(range), limit: 50 }),
     [workspaceId, range.from, range.to]
   );
-  const money = (minor: number) => formatMinorMoney(minor, data?.currency ?? "EGP");
+  const money = (minor: number) => formatMoney(minor, data?.currency ?? "EGP");
   const empty = <p className="px-4 pb-4 text-sm text-ink-soft">{t.empty}</p>;
 
   const productColumns: Column<ProductRow>[] = [
@@ -129,7 +133,7 @@ export function ProductsTab({ workspaceId, range, onError }: TabProps) {
       {data && (
         <div className="space-y-5">
           <Section
-            title={t.products}
+            title={t.products} icon={IconProducts} tone="teal"
             description={t.productsHint}
             flush
             actions={<ExportButton workspaceId={workspaceId} report="products" range={range} onError={onError} />}
@@ -137,7 +141,7 @@ export function ProductsTab({ workspaceId, range, onError }: TabProps) {
             <DataTable phoneCards={false} columns={productColumns} rows={data.products} rowKey={(row) => row.productId} minWidth="62rem" empty={empty} />
           </Section>
           <Section
-            title={t.landing}
+            title={t.landing} icon={IconPage} tone="blue"
             description={t.landingHint}
             flush
             actions={<ExportButton workspaceId={workspaceId} report="landing_pages" range={range} onError={onError} />}
@@ -155,11 +159,11 @@ export function ProductsTab({ workspaceId, range, onError }: TabProps) {
 const DELIVERY_STRINGS = {
   en: {
     confirmationRate: "Confirmation rate",
-    confirmationHint: "confirmed ÷ cash-on-delivery orders",
+    confirmationHint: "confirmed ÷ the orders that got an answer",
     deliveryRate: "Delivery rate",
-    deliveryHint: "delivered ÷ handed to a courier",
+    deliveryHint: "delivered ÷ parcels that ended",
     returnRate: "Return rate",
-    returnHint: "returned or failed ÷ handed to a courier",
+    returnHint: "returned or failed ÷ parcels that ended",
     deliveredSales: "Delivered sales",
     deliveredHint: "of {total} ordered",
     confirmTime: "Time to confirm",
@@ -195,11 +199,11 @@ const DELIVERY_STRINGS = {
   },
   ar: {
     confirmationRate: "معدل التأكيد",
-    confirmationHint: "المؤكَّد ÷ طلبات الدفع عند الاستلام",
+    confirmationHint: "المؤكَّد ÷ الطلبات التي تلقيت ردًّا عليها",
     deliveryRate: "معدل التسليم",
-    deliveryHint: "المُسلَّم ÷ ما خرج مع شركة الشحن",
+    deliveryHint: "المُسلَّم ÷ الشحنات المنتهية",
     returnRate: "معدل المرتجع",
-    returnHint: "المرتجع أو الفاشل ÷ ما خرج مع شركة الشحن",
+    returnHint: "المرتجع أو الفاشل ÷ الشحنات المنتهية",
     deliveredSales: "المبيعات المُسلَّمة",
     deliveredHint: "من {total} تم طلبها",
     confirmTime: "وقت التأكيد",
@@ -269,9 +273,9 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
     () => reportsGetDelivery(apiClient, workspaceId, span(range)),
     [workspaceId, range.from, range.to]
   );
-  const money = (minor: number) => formatMinorMoney(minor, data?.currency ?? "EGP");
+  const money = (minor: number) => formatMoney(minor, data?.currency ?? "EGP");
   const empty = <p className="px-4 pb-4 text-sm text-ink-soft">{t.empty}</p>;
-  const number = (n: number) => new Intl.NumberFormat(getIntlLocale(), { maximumFractionDigits: 1 }).format(n);
+  const number = (n: number) => numberFormat({ maximumFractionDigits: 1 }).format(n);
 
   const shared = <T extends PlaceRow | CarrierRow>(): Column<T>[] => [
     { key: "orders", header: t.orders, align: "end", cell: (row) => formatCount(row.orders) },
@@ -287,7 +291,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
     { key: "sales", header: t.sales, align: "end", cell: (row) => <span className="font-medium text-ink">{money(row.deliveredSales)}</span> },
   ];
   const carrierColumns: Column<CarrierRow>[] = [
-    { key: "name", header: t.courier, cell: (row) => <span className="font-medium text-ink capitalize">{row.name}</span> },
+    { key: "name", header: t.courier, cell: (row) => <span className="font-medium text-ink capitalize">{providerName(row.name)}</span> },
     ...shared<CarrierRow>(),
     {
       key: "speed",
@@ -326,7 +330,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
             ]}
           />
 
-          <Section title={t.pipeline} description={t.pipelineHint}>
+          <Section title={t.pipeline} icon={IconOrders} tone="orange" description={t.pipelineHint}>
             <SplitBar
               parts={STAGE_ORDER.flatMap((stage) => {
                 const row = data.stages.find((s) => s.stage === stage);
@@ -338,7 +342,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
           </Section>
 
           <Section
-            title={t.governorates}
+            title={t.governorates} icon={IconPlace} tone="red"
             description={t.governoratesHint}
             flush
             actions={<ExportButton workspaceId={workspaceId} report="governorates" range={range} onError={onError} />}
@@ -347,7 +351,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
           </Section>
 
           <Section
-            title={t.carriers}
+            title={t.carriers} icon={IconCourier} tone="teal"
             description={t.carriersHint}
             flush
             actions={<ExportButton workspaceId={workspaceId} report="carriers" range={range} onError={onError} />}
@@ -425,7 +429,7 @@ function cohortLabel(cohort: string): string {
   const date = new Date(`${cohort}-01T00:00:00Z`);
   return Number.isNaN(date.getTime())
     ? cohort
-    : new Intl.DateTimeFormat(getIntlLocale(), { month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+    : dateFormat({ month: "short", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
 export function CustomersTab({ workspaceId, range, onError }: TabProps) {
@@ -434,7 +438,7 @@ export function CustomersTab({ workspaceId, range, onError }: TabProps) {
     () => reportsGetCustomers(apiClient, workspaceId, span(range)),
     [workspaceId, range.from, range.to]
   );
-  const money = (minor: number) => formatMinorMoney(minor, data?.currency ?? "EGP");
+  const money = (minor: number) => formatMoney(minor, data?.currency ?? "EGP");
   const months = data ? Math.max(0, ...data.cohorts.map((c) => c.retention.length)) : 0;
 
   const topColumns: Column<TopRow>[] = [
@@ -480,7 +484,7 @@ export function CustomersTab({ workspaceId, range, onError }: TabProps) {
           />
 
           <div className="grid gap-5 lg:grid-cols-3">
-            <Section title={t.split} description={t.splitHint}>
+            <Section title={t.split} icon={IconPeople} tone="cyan" description={t.splitHint}>
               <SplitBar
                 parts={[
                   { label: t.newCustomers, value: data.window.newSales, display: money(data.window.newSales), className: "bg-primary" },
@@ -488,13 +492,13 @@ export function CustomersTab({ workspaceId, range, onError }: TabProps) {
                     label: t.returningCustomers,
                     value: data.window.returningSales,
                     display: money(data.window.returningSales),
-                    className: "bg-accent",
+                    className: "bg-primary/55",
                   },
                 ]}
               />
             </Section>
 
-            <Section title={t.cohorts} description={t.cohortsHint} className="lg:col-span-2">
+            <Section title={t.cohorts} icon={IconTable} tone="violet" description={t.cohortsHint} className="lg:col-span-2">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[30rem] border-separate border-spacing-1 text-sm">
                   <thead>
@@ -536,7 +540,7 @@ export function CustomersTab({ workspaceId, range, onError }: TabProps) {
           </div>
 
           <Section
-            title={t.top}
+            title={t.top} icon={IconTrophy} tone="amber"
             description={t.topHint}
             flush
             actions={<ExportButton workspaceId={workspaceId} report="customers" range={range} onError={onError} />}

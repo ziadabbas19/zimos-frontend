@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ListFilter, Pencil, Plus, Trash2 } from "lucide-react";
+import { IconDelete, IconEdit, IconFilter, IconPlus } from "@/components/icons";
 import { Alert, Button, Card } from "@store-builder/ui";
 import {
   segmentsCreate,
@@ -12,6 +12,7 @@ import {
   type SegmentPreview,
   type SegmentRules,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -34,7 +35,7 @@ const STRINGS = {
     intro: "A segment is a saved filter. It is worked out again every time you use it, so it always reflects today's orders.",
     add: "New segment",
     emptyTitle: "No segments yet",
-    emptyDescription: "Group contacts by what they bought, how much they spent or the tags they carry — then message the right people.",
+    emptyDescription: "Group contacts by what they bought, how much they spent or their tags.",
     contacts: "{count} contacts",
     consenting: "{count} accept marketing",
     view: "View contacts",
@@ -93,7 +94,7 @@ const STRINGS = {
     intro: "الشريحة فلتر محفوظ. تُحسب من جديد في كل مرة تستخدمها، فتعكس دائمًا طلبات اليوم.",
     add: "شريحة جديدة",
     emptyTitle: "لا توجد شرائح بعد",
-    emptyDescription: "قسّم جهات الاتصال حسب ما اشتروه أو ما دفعوه أو الوسوم التي يحملونها، ثم راسل الأشخاص المناسبين.",
+    emptyDescription: "قسّم جهات الاتصال حسب ما اشتروه أو ما دفعوه أو وسومهم.",
     contacts: "{count} جهة اتصال",
     consenting: "{count} موافق على التسويق",
     view: "عرض جهات الاتصال",
@@ -202,18 +203,18 @@ export function SegmentsTab({ onView }: { onView: (segmentId: string) => void })
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-sm text-ink-soft">{t.intro}</p>
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
         <Button className="min-h-10" onClick={() => setEditing("new")}>
-          <Plus className="size-4" aria-hidden />
+          <IconPlus className="size-4" aria-hidden />
           {t.add}
         </Button>
+        <HelpMark>{t.intro}</HelpMark>
       </div>
 
       <DataState skeleton={<ListSkeleton rows={4} />} loading={list.loading} error={list.error} onRetry={() => void list.refresh()}>
         {segments.length === 0 ? (
           <EmptyState
-            icon={<ListFilter className="size-6" aria-hidden />}
+            icon={<IconFilter className="size-6" aria-hidden />}
             title={t.emptyTitle}
             description={t.emptyDescription}
             action={<Button onClick={() => setEditing("new")}>{t.add}</Button>}
@@ -252,11 +253,11 @@ export function SegmentsTab({ onView }: { onView: (segmentId: string) => void })
                       {t.view}
                     </Button>
                     <Button size="sm" variant="outline" className="min-h-9" onClick={() => setEditing(segment)}>
-                      <Pencil className="size-4" aria-hidden />
+                      <IconEdit className="size-4" aria-hidden />
                       {common.edit}
                     </Button>
                     <Button size="sm" variant="outline" className="min-h-9" onClick={() => setRemoving(segment)}>
-                      <Trash2 className="size-4" aria-hidden />
+                      <IconDelete className="size-4" aria-hidden />
                       {common.delete}
                     </Button>
                   </div>
@@ -473,8 +474,10 @@ function SegmentEditor({
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-ink">{t.rules}</h3>
-          <p className="mt-0.5 text-xs text-ink-soft">{t.rulesHint}</p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-sm font-semibold text-ink">{t.rules}</h3>
+            <HelpMark>{t.rulesHint}</HelpMark>
+          </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t.type}>
@@ -495,8 +498,8 @@ function SegmentEditor({
               </Select>
             )}
           </Field>
-          <TextField label={t.includeTags} hint={t.tagsHint} value={form.includeTags} onChange={(e) => set("includeTags", e.target.value)} />
-          <TextField label={t.excludeTags} hint={t.tagsHint} value={form.excludeTags} onChange={(e) => set("excludeTags", e.target.value)} />
+          <TextField label={t.includeTags} note={t.tagsHint} value={form.includeTags} onChange={(e) => set("includeTags", e.target.value)} />
+          <TextField label={t.excludeTags} note={t.tagsHint} value={form.excludeTags} onChange={(e) => set("excludeTags", e.target.value)} />
           {number("minOrders", t.minOrders)}
           {number("maxOrders", t.maxOrders)}
           <TextField label={fmt(t.minSpent, { currency })} inputMode="decimal" dir="ltr" value={form.minSpent} onChange={(e) => set("minSpent", e.target.value)} />
@@ -508,12 +511,12 @@ function SegmentEditor({
           <TextField
             className="sm:col-span-2"
             label={t.governorates}
-            hint={t.governoratesHint}
+            note={t.governoratesHint}
             value={form.governorates}
             onChange={(e) => set("governorates", e.target.value)}
           />
           {products.length > 0 && (
-            <Field className="sm:col-span-2" label={t.products} hint={t.productsHint}>
+            <Field className="sm:col-span-2" label={t.products} note={t.productsHint}>
               {(props) => (
                 <select
                   {...props}

@@ -92,7 +92,7 @@ const STRINGS = {
     headerValue: "Value",
     headerNamePlaceholder: "Authorization",
     headerValuePlaceholder: "Bearer …",
-    headerValueHint: "Latin letters, digits and symbols only — like an API key",
+    headerValueHint: "Latin letters, digits and symbols only, like an API key",
     savedValue: "Saved value",
     addHeader: "Add header",
     removeHeader: "Remove {name}",
@@ -102,13 +102,13 @@ const STRINGS = {
     headersCount: "{count} of {max}",
     headersFull: "That's the most an endpoint can carry ({max}).",
     errNameMissing: "Type the header name.",
-    errNameInvalid: "Letters, numbers and dashes only — no spaces, up to 64 characters.",
+    errNameInvalid: "Letters, numbers and dashes only, no spaces, up to 64 characters.",
     errNameReserved: "Zimos sets this header itself, so it can't be changed.",
     errNameDuplicate: "This header is already in the list.",
     errValueMissing: "Type the value.",
     errValueLong: "The value is longer than {max} characters.",
     errValueLines: "The value must be on one line.",
-    errValueLatin: "Use Latin letters, digits and symbols only — Arabic and emoji can't be sent in a header.",
+    errValueLatin: "Use Latin letters, digits and symbols only. Arabic and emoji can't be sent in a header.",
     errValueGone: "No saved value for this header any more. Type it again.",
     errHeader: "Check this header.",
     // Edit dialog
@@ -173,7 +173,7 @@ const STRINGS = {
     headerValue: "القيمة",
     headerNamePlaceholder: "Authorization",
     headerValuePlaceholder: "Bearer …",
-    headerValueHint: "أحرف لاتينية وأرقام ورموز فقط — مثل مفتاح API",
+    headerValueHint: "أحرف لاتينية وأرقام ورموز فقط، مثل مفتاح API",
     savedValue: "القيمة المحفوظة",
     addHeader: "إضافة ترويسة",
     removeHeader: "إزالة {name}",
@@ -183,13 +183,13 @@ const STRINGS = {
     headersCount: "{count} من {max}",
     headersFull: "هذا أقصى عدد للعنوان الواحد ({max}).",
     errNameMissing: "اكتب اسم الترويسة.",
-    errNameInvalid: "أحرف لاتينية وأرقام وشرطة فقط — بدون مسافات، حتى ٦٤ حرفًا.",
+    errNameInvalid: "أحرف لاتينية وأرقام وشرطة فقط، بدون مسافات، حتى 64 حرفًا.",
     errNameReserved: "زيموس يضع هذه الترويسة بنفسه، لذلك لا يمكن تغييرها.",
     errNameDuplicate: "هذه الترويسة موجودة في القائمة بالفعل.",
     errValueMissing: "اكتب القيمة.",
     errValueLong: "القيمة أطول من {max} حرف.",
     errValueLines: "يجب أن تكون القيمة في سطر واحد.",
-    errValueLatin: "اكتب أحرفًا لاتينية وأرقامًا ورموزًا فقط — لا يمكن إرسال العربية والرموز التعبيرية في ترويسة.",
+    errValueLatin: "اكتب أحرفًا لاتينية وأرقامًا ورموزًا فقط. لا يمكن إرسال العربية والرموز التعبيرية في ترويسة.",
     errValueGone: "لا توجد قيمة محفوظة لهذه الترويسة الآن. اكتبها من جديد.",
     errHeader: "راجع هذه الترويسة.",
     editTitle: "تعديل الرابط",
@@ -717,7 +717,7 @@ export function EditWebhookEndpointModal({
       <form onSubmit={submit} className="space-y-5">
         <TextField
           label={t.url}
-          hint={t.urlHint}
+          note={t.urlHint}
           type="url"
           dir="ltr"
           placeholder="https://"

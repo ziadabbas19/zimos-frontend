@@ -1,11 +1,11 @@
 "use client";
 
-import { storefrontGeneralMeta, type StorefrontMeta } from "@store-builder/api-client";
+import { storefrontDesignMeta, storefrontGeneralMeta, type StorefrontMeta } from "@store-builder/api-client";
 import { Fragment, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { footerSizeCss, footerWidthCss } from "./shellSizes";
 import { XsNewsletterForm } from "@/components/page-renderer/xs/XsNewsletterForm";
 import { useStore } from "@/lib/StoreContext";
-import { DEFAULT_FOOTER_BOTTOM, defaultFooterColumns, readFooterBottom, readFooterColumns, type FooterColumn } from "@/lib/xsLayout";
+import { DEFAULT_FOOTER_BOTTOM, defaultFooterColumns, readFooterBottom, readFooterColumns, readFooterFeatures, type FooterColumn } from "@/lib/xsLayout";
 import { PoweredByZimos, brandingRemoved } from "@/components/PoweredByZimos";
 import { ShellLink } from "@/components/ShellLink";
 import { SocialLinks } from "@/components/SocialLinks";
@@ -16,6 +16,8 @@ import { getDictionary, type Locale } from "@/lib/i18n";
 import { resolveShellLinks, type ResolvedShellLink } from "@/lib/storeShell";
 import { useStoreShell } from "@/lib/StoreShellContext";
 import { XS_CREDITS, XS_LOGOS } from "@/lib/xsShell";
+import { XsFooterFold } from "./XsFooterFold";
+import { XsFooterStrip } from "./XsFooterStrip";
 
 /**
  * The footer of an imported template (an "xs" look), drawn in place of the
@@ -77,6 +79,10 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
   // The columns and the bottom line as arranged, else the template's own.
   const columns = readFooterColumns(footer.columns) ?? defaultFooterColumns(groups.length, footer.showBrand);
   const arranged = readFooterBottom(footer.bottom) ?? DEFAULT_FOOTER_BOTTOM;
+  const features = readFooterFeatures(footer.features);
+  // The policies or the social accounts in the bottom line make it a row across a wide screen, not a stack.
+  const acrossBottom = arranged.some((part) => part.type === "policies" || part.type === "social");
+  const legal = storefrontDesignMeta(store).legal;
   // ZIMOS's line is the plan's to hide (removeBranding), not the arrangement's: one saved without it still carries it, last.
   const bottom =
     brandingRemoved(store) || arranged.some((part) => part.type === "powered")
@@ -89,7 +95,7 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
   // footer's own colour (the look's or the merchant's), and nothing before the first counted review.
   const ratingPart = storeRatingOf(store) ? (
     <span className="xs-part" data-xs-part="rating">
-      <StoreRatingBadge store={store} locale={locale} />
+      <StoreRatingBadge store={store} />
     </span>
   ) : null;
 
@@ -119,8 +125,14 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
         if (!group) return null;
         return (
           <nav key={col.id} className="xs-footer__col" aria-label={group.title || t.footer.links} data-xs-col={col.id} style={style}>
-            {group.title && <h4 className="xs-footer__title">{group.title}</h4>}
-            {linkList(group.links)}
+            {footer.fold && group.title ? (
+              <XsFooterFold title={group.title}>{linkList(group.links)}</XsFooterFold>
+            ) : (
+              <>
+                {group.title && <h4 className="xs-footer__title">{group.title}</h4>}
+                {linkList(group.links)}
+              </>
+            )}
           </nav>
         );
       }
@@ -191,13 +203,13 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
               workspaceId={store.id}
               elementId={`footer-${col.id}`}
               formName={col.title ?? (ar ? "النشرة البريدية" : "Newsletter")}
-              placeholder={ar ? "بريدك الإلكتروني" : "Your email address"}
-              buttonLabel={ar ? "اشترك" : "Subscribe"}
+              placeholder={col.placeholder ?? (ar ? "بريدك الإلكتروني" : "Your email address")}
+              buttonLabel={col.button ?? (ar ? "اشترك" : "Subscribe")}
               disabled={false}
               copy={
                 ar
                   ? { sending: "جارٍ الإرسال…", sent: "تم اشتراكك. شكرًا لك.", error: "تعذّر الاشتراك. حاول مرة أخرى.", needEmail: "اكتب بريدًا إلكترونيًا صحيحًا." }
-                  : { sending: "Sending…", sent: "You are subscribed. Thank you.", error: "Could not subscribe. Please try again.", needEmail: "Enter a valid email address." }
+                  : { sending: "Sending…", sent: "You're subscribed. Thank you.", error: "We couldn't subscribe you. Try again.", needEmail: "Enter a valid email address." }
               }
             />
           </div>
@@ -217,36 +229,59 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
         return (
           <div key={col.id} className="xs-footer__col" data-xs-col={col.id} style={style}>
             <h4 className="xs-footer__title">{col.title ?? (ar ? "طرق الدفع" : "We accept")}</h4>
-            <ul className="xs-footer__pay">
-              {methods.map((method) => (
-                <li key={method}>{method}</li>
-              ))}
-            </ul>
+            {col.image ? (
+              // The merchant's own picture, as wide as it is up to the column; its words are the methods' names.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={col.image} alt={methods.join(ar ? "، " : ", ")} loading="lazy" decoding="async" className="xs-footer__pay-image" />
+            ) : (
+              <ul className="xs-footer__pay">
+                {methods.map((method) => (
+                  <li key={method}>{method}</li>
+                ))}
+              </ul>
+            )}
           </div>
         );
       }
     }
   }
 
+  /** A column as arranged: left off the screens it is hidden on (xs-shell.css [data-xs-hide]). */
+  const placed = (col: FooterColumn) => {
+    const node = column(col);
+    return col.hide && isValidElement(node) ? cloneElement(node as ReactElement<Record<string, unknown>>, { "data-xs-hide": col.hide.join(" ") }) : node;
+  };
+  // Each column with the ones that stand under it.
+  const stacks = columns.reduce<FooterColumn[][]>((out, col) => {
+    if (col.under && out.length > 0) out[out.length - 1].push(col);
+    else out.push([col]);
+    return out;
+  }, []);
+
   return (
-    <footer className="xs-footer" data-xs-look={look} data-zimos-shell="footer" data-zf-part="footer" style={own as CSSProperties}>
+    <footer className="xs-footer" data-raised={footer.raised ? "" : undefined} data-xs-look={look} data-zimos-shell="footer" data-zf-part="footer" style={own as CSSProperties}>
       {/* Whole numbers only, clamped by lib/storeShell (./shellSizes). */}
       {sizeCss ? <style dangerouslySetInnerHTML={{ __html: sizeCss }} /> : null}
+      {features.length > 0 && <XsFooterStrip features={features} />}
       <div className="xs-footer__grid">
-        {columns.map((col) => {
-          // A column left off some screens (xs-shell.css [data-xs-hide]).
-          const node = column(col);
-          return col.hide && isValidElement(node) ? cloneElement(node as ReactElement<Record<string, unknown>>, { "data-xs-hide": col.hide.join(" ") }) : node;
-        })}
+        {stacks.map((stack) =>
+          stack.length === 1 ? (
+            placed(stack[0])
+          ) : (
+            <div key={stack[0].id} className="xs-footer__stack">
+              {stack.map(placed)}
+            </div>
+          )
+        )}
       </div>
 
-      <div className="xs-footer__bottom" data-xs-zone="bottom">
+      <div className="xs-footer__bottom" data-xs-zone="bottom" data-across={acrossBottom ? "" : undefined}>
         {/* The licence's credit stays whatever the merchant arranges: after the rights line, else first. */}
         {!bottom.some((part) => part.type === "rights") && creditLine}
         {bottom.map((part) =>
           part.type === "rights" ? (
             <Fragment key={part.id}>
-              <p data-xs-part={part.id}>{t.footer.rights(store.name, year)}</p>
+              <p data-xs-part={part.id}>{part.label ? `© ${year} ${part.label}` : t.footer.rights(store.name, year)}</p>
               {creditLine}
             </Fragment>
           ) : part.type === "powered" ? (
@@ -258,6 +293,24 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
                 </span>
               )}
             </Fragment>
+          ) : part.type === "social" ? (
+            <div key={part.id} className="xs-footer__social" data-xs-part={part.id}>
+              <SocialLinks links={social} />
+            </div>
+          ) : part.type === "policies" ? (
+            legal.length > 0 && (
+              // The browser's own disclosure: it opens before the page's code arrives, and its links are in the page.
+              <details key={part.id} className="xs-footer__policies" data-xs-part={part.id}>
+                <summary>{part.label ?? t.policies.title}</summary>
+                <ul>
+                  {legal.map((key) => (
+                    <li key={key}>
+                      <StoreLink href={`/policies/${key.replace(/_/g, "-")}`}>{t.policies[key]}</StoreLink>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )
           ) : (
             <p key={part.id} data-xs-part={part.id}>
               {part.label}

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { ApiError, storeDownloadFileUrl, storeGetDownload, type PublicDownload } from "@store-builder/api-client";
 import { createStorefrontApiClient } from "@/lib/apiClient";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
+import { arCount } from "@/lib/arabicCount";
 import { btnPrimary, card, container } from "./ui";
 import { StoreLoader } from "@/components/StoreLoader";
 
@@ -12,16 +13,16 @@ const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:400
 const STRINGS = {
   en: {
     loading: "Loading your download…",
-    notFound: "This download link is not valid.",
-    error: "We could not load your download. Please try again.",
+    notFound: "This download link isn't valid.",
+    error: "We couldn't load your download. Try again.",
     retry: "Try again",
     download: "Download",
     openLink: "Open your product",
     codes: "Your codes",
     copy: "Copy",
     copied: "Copied",
-    codesPending: (n: number) => `${n} more code(s) will appear here as soon as the store adds stock.`,
-    downloadsLeft: (n: number) => `${n} download(s) left`,
+    codesPending: (n: number) => `${n} more ${n === 1 ? "code" : "codes"} will appear here as soon as the store adds stock.`,
+    downloadsLeft: (n: number) => `${n} ${n === 1 ? "download" : "downloads"} left`,
     expires: (when: string) => `Available until ${when}`,
     expired: "This link has expired. Contact the store to get a new one.",
     used_up: "This link has reached its download limit. Contact the store to get a new one.",
@@ -29,20 +30,22 @@ const STRINGS = {
   },
   ar: {
     loading: "جارٍ تحميل منتجك…",
-    notFound: "رابط التحميل ده مش صحيح.",
-    error: "مقدرناش نحمّل منتجك. حاول تاني.",
-    retry: "حاول تاني",
+    notFound: "رابط التحميل هذا غير صحيح.",
+    error: "تعذّر تحميل منتجك. حاول مرة أخرى.",
+    retry: "حاول مرة أخرى",
     download: "تحميل",
     openLink: "افتح منتجك",
-    codes: "الأكواد بتاعتك",
+    codes: "أكوادك",
     copy: "نسخ",
     copied: "تم النسخ",
-    codesPending: (n: number) => `باقي ${n} كود هيظهر هنا أول ما المتجر يضيف مخزون.`,
-    downloadsLeft: (n: number) => `متبقي ${n} مرة تحميل`,
+    codesPending: (n: number) => n === 1
+        ? "يتبقى كود واحد يظهر هنا فور أن يضيف المتجر مخزونًا."
+        : `يتبقى ${arCount(n, { one: "كود واحد", two: "كودان", few: "أكواد", many: "كودًا", single: "كود" })}، وتظهر هنا فور أن يضيف المتجر مخزونًا.`,
+    downloadsLeft: (n: number) => `مرات التحميل المتبقية: ${new Intl.NumberFormat("ar-EG").format(n)}`,
     expires: (when: string) => `متاح حتى ${when}`,
-    expired: "الرابط ده انتهت صلاحيته. تواصل مع المتجر للحصول على رابط جديد.",
-    used_up: "الرابط ده وصل للحد الأقصى من مرات التحميل. تواصل مع المتجر للحصول على رابط جديد.",
-    revoked: "الرابط ده لم يعد متاحًا. تواصل مع المتجر.",
+    expired: "انتهت صلاحية هذا الرابط. تواصل مع المتجر للحصول على رابط جديد.",
+    used_up: "وصل هذا الرابط إلى الحد الأقصى من مرات التحميل. تواصل مع المتجر للحصول على رابط جديد.",
+    revoked: "هذا الرابط لم يعد متاحًا. تواصل مع المتجر.",
   },
 };
 
@@ -58,7 +61,7 @@ function formatSize(bytes: number): string {
  */
 export function DigitalDownload({ workspaceId, token }: { workspaceId: string; token: string }) {
   const { intlLocale } = useStore();
-  const t = intlLocale.startsWith("ar") ? STRINGS.ar : STRINGS.en;
+  const t = useCopy(STRINGS);
   const [download, setDownload] = useState<PublicDownload | null>(null);
   const [problem, setProblem] = useState<"notFound" | "error" | null>(null);
   const [copied, setCopied] = useState<string | null>(null);

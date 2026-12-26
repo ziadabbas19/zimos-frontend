@@ -79,7 +79,7 @@ describe("the customer's messages on an order's timeline", () => {
   it("says in words when an email bounced, with the provider's reason", async () => {
     flags.messages = true;
     show([bounced]);
-    expect(await screen.findByText("Email bounced — the address doesn't work")).toBeInTheDocument();
+    expect(await screen.findByText("Email bounced: the address doesn't work")).toBeInTheDocument();
     expect(screen.getByText("Your order shipped")).toBeInTheDocument();
     expect(screen.getByText(/Mailbox does not exist/)).toBeInTheDocument();
   });
@@ -89,6 +89,6 @@ describe("the customer's messages on an order's timeline", () => {
     show([email, bounced], "ar");
     expect(await screen.findByText("بريد إلكتروني إلى العميل")).toBeInTheDocument();
     expect(screen.getByText("وصلت")).toBeInTheDocument();
-    expect(screen.getByText("ارتدّ بريد الطلب — العنوان غير صالح")).toBeInTheDocument();
+    expect(screen.getByText("ارتدّ بريد الطلب: العنوان غير صالح")).toBeInTheDocument();
   });
 });

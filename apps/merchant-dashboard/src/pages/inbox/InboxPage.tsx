@@ -1,17 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  AlertCircle,
-  ArrowLeft,
-  Check,
-  CheckCheck,
-  Clock,
-  MessageCircle,
-  Plus,
-  Search,
-  Trash2,
-  UserRound,
-} from "lucide-react";
+import { IconAlertCircle, IconArrowLeft, IconCheck, IconCheckCheck, IconClock, IconDelete, IconPlus, IconSearch, IconUserRound, IconWhatsApp } from "@/components/icons";
 import { Alert, Button, Input, cn, ZLoader } from "@store-builder/ui";
 import type {
   WhatsappConversation,
@@ -29,38 +18,42 @@ import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { LoadMore } from "@/components/LoadMore";
-import { useInboxLive } from "./useInboxLive";
+import { isInboxLive, useInboxLive } from "./useInboxLive";
 import { AssigneeSelect, CustomerPanel, CustomerPanelButton, InboxScopeTabs, QuickRepliesMenu, type InboxScope } from "./InboxExtras";
 import { Modal } from "@/components/Modal";
 import { TextField } from "@/components/Field";
 import { Textarea } from "@/components/Textarea";
-import { AI_ENABLED } from "@/lib/features";
+import { APPS_ENABLED, AI_ENABLED } from "@/lib/features";
 import { SuggestReplyButton } from "./SuggestReply";
 import { BotBadge, BotSettingsLink, BotToggle } from "./WaBot";
 import { waBotSentOf } from "@store-builder/api-client";
 import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { TemplatePicker } from "@/components/WhatsappTemplates";
+import { formatDateTime } from "@/lib/dates";
+import { SETUP_AT } from "@/lib/appPages";
 
-/** There is no realtime channel, so the inbox polls while the tab is visible. */
+/** The inbox polls while the tab is visible: often without the live stream, seldom beside it (a safety net). */
 const POLL_MS = 10_000;
+const LIVE_POLL_MS = 60_000;
+/** A busy store's live events come in bursts: one read answers all of a second's. */
+const LIVE_GAP_MS = 1_000;
 const LIST_LIMIT = 30;
 const MESSAGE_LIMIT = 50;
 
 const STRINGS = {
   en: {
-    title: "WhatsApp inbox",
+    title: "Messages",
     description: "Reply to your customers on WhatsApp.",
     notConnectedTitle: "WhatsApp isn't connected yet",
     notConnectedHint:
-      "Connect your WhatsApp Business number in Settings to start chatting with customers here.",
+      APPS_ENABLED ? "Connect your WhatsApp Business number in Apps." : "Connect your WhatsApp Business number in Settings.",
     goConnect: "Connect WhatsApp",
     newMessage: "New message",
     search: "Search name or phone",
-    open: "Open",
+    open: "Still open",
     closed: "Closed",
     noConversations: "No conversations here",
-    noConversationsHint: "New customer messages will show up here automatically.",
     noResults: "No conversations match your search.",
     selectConversation: "Pick a conversation to read it.",
     unread: "{count} unread",
@@ -84,8 +77,8 @@ const STRINGS = {
     sending: "Sending…",
     windowClosed:
       "The 24-hour window is closed. WhatsApp only lets you message this customer with an approved template until they reply.",
-    windowClosedToast: "The 24-hour window closed — send a template instead.",
-    notConnectedToast: "WhatsApp is disconnected. Reconnect it from Settings.",
+    windowClosedToast: "The 24-hour window closed. Send a template instead.",
+    notConnectedToast: APPS_ENABLED ? "WhatsApp is disconnected. Reconnect it from Apps." : "WhatsApp is disconnected. Reconnect it from Settings.",
     sendTemplate: "Send template",
     templateName: "Template name",
     templateNameHint: "Exactly as approved in Meta, e.g. order_confirmation",
@@ -106,83 +99,102 @@ const STRINGS = {
     retry: "Try again",
   },
   ar: {
-    title: "صندوق واتساب",
-    description: "رد على عملاءك على واتساب.",
-    notConnectedTitle: "واتساب لسه مش مربوط",
-    notConnectedHint: "اربط رقم واتساب بيزنس بتاعك من الإعدادات، وابدأ تكلّم عملاءك من هنا.",
+    title: "الرسائل",
+    description: "رد على عملائك على واتساب.",
+    notConnectedTitle: "واتساب غير مربوط بعد",
+    notConnectedHint: APPS_ENABLED ? "اربط رقم واتساب للأعمال من التطبيقات." : "اربط رقم واتساب للأعمال من الإعدادات.",
     goConnect: "اربط واتساب",
     newMessage: "رسالة جديدة",
     search: "دوّر بالاسم أو الرقم",
     open: "مفتوحة",
     closed: "مقفولة",
-    noConversations: "مفيش محادثات هنا",
-    noConversationsHint: "رسايل العملاء الجديدة هتظهر هنا لوحدها.",
-    noResults: "مفيش محادثات بالبحث ده.",
-    selectConversation: "اختار محادثة عشان تقراها.",
-    unread: "{count} مش مقروءة",
+    noConversations: "لا توجد محادثات هنا",
+    noResults: "لا توجد محادثات تطابق بحثك.",
+    selectConversation: "اختر محادثة لقراءتها.",
+    unread: "{count} غير مقروءة",
     back: "رجوع للمحادثات",
     viewCustomer: "صفحة العميل",
     closeConversation: "اقفل",
-    reopenConversation: "افتح تاني",
-    closedToast: "المحادثة اتقفلت.",
-    reopenedToast: "المحادثة اتفتحت تاني.",
+    reopenConversation: "إعادة فتح",
+    closedToast: "أُغلقت المحادثة.",
+    reopenedToast: "أُعيد فتح المحادثة.",
     loadOlder: "اعرض رسايل أقدم",
-    noMessages: "مفيش رسايل لسه.",
+    noMessages: "لا توجد رسائل بعد.",
     template: "قالب: {name}",
-    status_sent: "اتبعتت",
+    status_sent: "أُرسلت",
     status_delivered: "وصلت",
-    status_read: "اتقرت",
+    status_read: "قُرئت",
     status_failed: "فشلت",
     status_received: "مستلمة",
     failedWithError: "فشلت: {error}",
     typeMessage: "اكتب رسالة…",
-    send: "ابعت",
-    sending: "بنبعت…",
+    send: "إرسال",
+    sending: "جارٍ الإرسال…",
     windowClosed:
-      "فترة الـ ٢٤ ساعة خلصت. واتساب مش هيسمحلك تبعت للعميل ده غير بقالب متوافق عليه لحد ما يرد.",
-    windowClosedToast: "فترة الـ ٢٤ ساعة خلصت — ابعت قالب بدلها.",
-    notConnectedToast: "واتساب مفصول. اربطه تاني من الإعدادات.",
-    sendTemplate: "ابعت قالب",
+      "انتهت مهلة الـ 24 ساعة. لا يسمح لك واتساب بمراسلة هذا العميل إلا بقالب معتمد حتى يرد.",
+    windowClosedToast: "انتهت مهلة الـ 24 ساعة. أرسل قالبًا بدلًا من ذلك.",
+    notConnectedToast: APPS_ENABLED ? "واتساب مفصول. اربطه مرة أخرى من التطبيقات." : "واتساب مفصول. اربطه مرة أخرى من الإعدادات.",
+    sendTemplate: "إرسال قالب",
     templateName: "اسم القالب",
-    templateNameHint: "زي ما هو متوافق عليه في Meta، مثلًا order_confirmation",
-    invalidTemplateName: "استخدم حروف إنجليزي صغيرة وأرقام و _ بس.",
+    templateNameHint: "كما هو معتمد في Meta تمامًا، مثل order_confirmation",
+    invalidTemplateName: "استخدم حروفًا إنجليزية صغيرة وأرقامًا و _ فقط.",
     language: "كود اللغة",
     languageHint: "مثلًا ar أو en_US",
     params: "المتغيرات",
     paramsHint: "املى خانات القالب بالترتيب.",
     param: "متغير {n}",
-    addParam: "ضيف متغير",
+    addParam: "إضافة متغير",
     removeParam: "شيل متغير {n}",
-    sent: "الرسالة اتبعتت.",
+    sent: "أُرسلت الرسالة.",
     phone: "رقم العميل",
     phoneHint: "بكود الدولة، مثلًا 201012345678",
     invalidPhone: "اكتب رقم صحيح بكود الدولة.",
-    newMessageHint: "واتساب محتاج قالب متوافق عليه عشان تبدأ محادثة جديدة.",
+    newMessageHint: "يحتاج واتساب إلى قالب معتمد لبدء محادثة جديدة.",
     cancel: "إلغاء",
-    retry: "حاول تاني",
+    retry: "حاول مرة أخرى",
   },
 } satisfies Messages;
 
 type Strings = (typeof STRINGS)["en"];
 
-/** Runs `tick` every POLL_MS while the tab is visible, and again on return. */
-function usePolling(tick: () => void, enabled = true) {
+/**
+ * Runs `tick` while the tab is visible: every POLL_MS, or every LIVE_POLL_MS
+ * while the live stream is open, and again on return. The function it gives
+ * back is for a live event: it ticks at once, then at most every LIVE_GAP_MS
+ * however many come, and not at all in a hidden tab, whose return ticks (a
+ * chat nobody is looking at is not marked read).
+ */
+function usePolling(tick: () => void, workspaceId: string) {
   const ref = useRef(tick);
+  const last = useRef(0);
+  const waiting = useRef<number | undefined>(undefined);
   useEffect(() => {
     ref.current = tick;
   });
+  const run = useCallback(() => {
+    window.clearTimeout(waiting.current);
+    waiting.current = undefined;
+    if (document.visibilityState !== "visible") return;
+    last.current = Date.now();
+    ref.current();
+  }, []);
   useEffect(() => {
-    if (!enabled) return;
-    const run = () => {
-      if (document.visibilityState === "visible") ref.current();
-    };
-    const id = window.setInterval(run, POLL_MS);
+    const id = window.setInterval(() => {
+      if (!isInboxLive(workspaceId) || Date.now() - last.current >= LIVE_POLL_MS) run();
+    }, POLL_MS);
     document.addEventListener("visibilitychange", run);
     return () => {
       window.clearInterval(id);
+      window.clearTimeout(waiting.current);
       document.removeEventListener("visibilitychange", run);
     };
-  }, [enabled]);
+  }, [run, workspaceId]);
+  return useCallback(() => {
+    if (waiting.current !== undefined) return;
+    const wait = last.current + LIVE_GAP_MS - Date.now();
+    if (wait <= 0) run();
+    else waiting.current = window.setTimeout(run, wait);
+  }, [run]);
 }
 
 function sendErrorText(err: unknown, t: Strings): string {
@@ -209,10 +221,10 @@ export function InboxPage() {
       >
         {integration.data && !integration.data.connected ? (
           <EmptyState
-            icon={<MessageCircle />}
+            icon={<IconWhatsApp />}
             title={t.notConnectedTitle}
             description={t.notConnectedHint}
-            action={<Button onClick={() => navigate("/settings#whatsapp")}>{t.goConnect}</Button>}
+            action={<Button onClick={() => navigate(SETUP_AT.whatsapp)}>{t.goConnect}</Button>}
           />
         ) : integration.data ? (
           <InboxView key={workspaceId} />
@@ -294,12 +306,18 @@ function InboxView() {
     void loadFirstPage(false);
   }, [loadFirstPage]);
 
-  usePolling(() => void loadFirstPage(true));
-  // The live stream makes a new message show at once; the poll above stays as the safety net.
+  // The live stream makes a new message show at once; the poll stays as the safety net.
+  const onLive = usePolling(() => void loadFirstPage(true), workspaceId);
   useInboxLive(workspaceId, () => {
-    void loadFirstPage(true);
+    onLive();
     setActivity((n) => n + 1);
   });
+
+  // The list on screen now: a further page asked for under another status or
+  // search is dropped when it lands. Not reqId: the poll moves that on its own.
+  const filter = `${workspaceId}|${scope}|${status}|${search}`;
+  const onScreen = useRef(filter);
+  onScreen.current = filter;
 
   async function loadMore() {
     if (!nextCursor) return;
@@ -312,6 +330,7 @@ function InboxView() {
         limit: LIST_LIMIT,
         before: nextCursor,
       });
+      if (onScreen.current !== filter) return;
       loadedBeyondFirstPage.current = true;
       setConversations((prev) => {
         const seen = new Set(prev.map((c) => c.id));
@@ -343,13 +362,13 @@ function InboxView() {
     <div className="space-y-3">
       <div className="flex justify-end">
         <Button onClick={() => setComposing(true)}>
-          <Plus className="size-4" /> {t.newMessage}
+          <IconPlus className="size-4" /> {t.newMessage}
         </Button>
       </div>
 
       <div
         className={cn(
-          "grid h-[calc(100dvh-14rem)] min-h-[480px] overflow-hidden rounded-xl bg-paper-raised shadow-xs ring-1 ring-foreground/10 md:grid-cols-[320px_1fr]",
+          "grid h-[calc(100dvh-14rem)] min-h-[480px] overflow-hidden rounded-xl bg-paper-raised shadow-xs ring-1 ring-wash/10 md:grid-cols-[320px_1fr]",
           threadConversation && "xl:grid-cols-[320px_1fr_300px]"
         )}
       >
@@ -359,7 +378,7 @@ function InboxView() {
         >
           <div className="space-y-2 border-b border-line p-3">
             <div className="relative">
-              <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
+              <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
               <Input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -371,7 +390,7 @@ function InboxView() {
             <div
               role="radiogroup"
               aria-label={t.title}
-              className="inline-flex rounded-lg bg-paper p-1 ring-1 ring-foreground/10"
+              className="inline-flex rounded-lg bg-paper p-1 ring-1 ring-wash/10"
             >
               {(["open", "closed"] as const).map((s) => (
                 <button
@@ -406,7 +425,6 @@ function InboxView() {
             ) : conversations.length === 0 ? (
               <div className="p-6 text-center">
                 <p className="text-sm font-medium text-ink">{search ? t.noResults : t.noConversations}</p>
-                {!search && <p className="mt-1 text-xs text-ink-soft">{t.noConversationsHint}</p>}
               </div>
             ) : (
               <ul>
@@ -500,7 +518,7 @@ function ConversationRow({
       )}
     >
       <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-paper text-ink-soft">
-        <UserRound className="size-4" />
+        <IconUserRound className="size-4" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
@@ -590,9 +608,9 @@ function Thread({
     void loadLatest(false);
   }, [loadLatest]);
 
-  usePolling(() => void loadLatest(true));
+  const onLive = usePolling(() => void loadLatest(true), workspaceId);
   useInboxLive(workspaceId, (event) => {
-    if (!event.conversationId || event.conversationId === conversation.id) void loadLatest(true);
+    if (!event.conversationId || event.conversationId === conversation.id) onLive();
   });
   const [panelOpen, setPanelOpen] = useState(false);
 
@@ -655,7 +673,7 @@ function Thread({
     <>
       <header className="flex items-center gap-2 border-b border-line px-3 py-2">
         <Button size="icon-sm" variant="ghost" className="md:hidden" onClick={onBack} aria-label={t.back}>
-          <ArrowLeft className="rtl:rotate-180" />
+          <IconArrowLeft className="rtl:rotate-180" />
         </Button>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-semibold text-ink">
@@ -727,7 +745,7 @@ function Thread({
       <Composer conversation={conversation} onSent={afterSend} />
 
       {panelOpen && (
-        <div className="fixed inset-0 z-50 bg-primary-dark/40 xl:hidden dark:bg-black/60" onMouseDown={() => setPanelOpen(false)}>
+        <div className="fixed inset-0 z-50 bg-scrim xl:hidden" onMouseDown={() => setPanelOpen(false)}>
           <div
             onMouseDown={(e) => e.stopPropagation()}
             className="absolute inset-y-0 end-0 flex w-full max-w-sm flex-col border-s border-line bg-paper-raised shadow-xl"
@@ -748,7 +766,7 @@ function Bubble({ message: m }: { message: WhatsappMessage }) {
       <div
         className={cn(
           "max-w-[80%] rounded-xl px-3 py-2 text-sm shadow-xs",
-          out ? "rounded-ee-sm bg-primary-soft text-ink" : "rounded-es-sm bg-paper-raised text-ink ring-1 ring-foreground/10",
+          out ? "rounded-ee-sm bg-primary-soft text-ink" : "rounded-es-sm bg-paper-raised text-ink ring-1 ring-wash/10",
           m.status === "failed" && "ring-1 ring-danger/40"
         )}
       >
@@ -762,7 +780,7 @@ function Bubble({ message: m }: { message: WhatsappMessage }) {
           {m.body ?? (m.type !== "text" ? `[${m.type}]` : "")}
         </p>
         <div className="mt-1 flex items-center justify-end gap-1 text-[11px] text-ink-soft">
-          <time dateTime={m.createdAt} title={new Date(m.createdAt).toLocaleString()}>
+          <time dateTime={m.createdAt} title={formatDateTime(m.createdAt)}>
             {formatRelativeTime(m.createdAt)}
           </time>
           {out && <StatusTick status={m.status} error={m.error} />}
@@ -782,15 +800,15 @@ function StatusTick({ status, error }: { status: WhatsappMessage["status"]; erro
       : t[`status_${status}` as const];
   const icon =
     status === "failed" ? (
-      <AlertCircle className="size-3.5 text-danger" />
+      <IconAlertCircle className="size-3.5 text-danger" />
     ) : status === "read" ? (
-      <CheckCheck className="size-3.5 text-primary" />
+      <IconCheckCheck className="size-3.5 text-primary" />
     ) : status === "delivered" ? (
-      <CheckCheck className="size-3.5" />
+      <IconCheckCheck className="size-3.5" />
     ) : status === "sent" ? (
-      <Check className="size-3.5" />
+      <IconCheck className="size-3.5" />
     ) : (
-      <Clock className="size-3.5" />
+      <IconClock className="size-3.5" />
     );
   return (
     <span role="img" aria-label={label} title={label} className="inline-flex">
@@ -840,7 +858,7 @@ function Composer({
         >
           {t.windowClosed}
         </Alert>
-        <details className="rounded-lg bg-paper p-3 ring-1 ring-foreground/10">
+        <details className="rounded-lg bg-paper p-3 ring-1 ring-wash/10">
           <summary className="cursor-pointer text-sm font-medium text-ink">{t.sendTemplate}</summary>
           <div className="mt-3">
             <TemplateForm to={conversation.phone} onSent={() => void onSent()} />
@@ -939,7 +957,7 @@ function TemplateForm({
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           error={errors.phone}
-          hint={t.phoneHint}
+          note={t.phoneHint}
         />
       )}
       {/* A template synced from Meta fills the name, language and variable count. */}
@@ -951,26 +969,28 @@ function TemplateForm({
           setLanguage(tpl.language);
           setParams((prev) => Array.from({ length: tpl.paramsCount }, (_, i) => prev[i] ?? ""));
         }}
-      />
-      <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
-        <TextField
-          label={t.templateName}
-          required
-          dir="ltr"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          error={errors.name}
-          hint={t.templateNameHint}
-        />
-        <TextField
-          label={t.language}
-          required
-          dir="ltr"
-          value={language}
-          onChange={(e) => setLanguage(e.target.value)}
-          hint={t.languageHint}
-        />
-      </div>
+        error={errors.name}
+      >
+        <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
+          <TextField
+            label={t.templateName}
+            required
+            dir="ltr"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            error={errors.name}
+            hint={t.templateNameHint}
+          />
+          <TextField
+            label={t.language}
+            required
+            dir="ltr"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            note={t.languageHint}
+          />
+        </div>
+      </TemplatePicker>
       <div className="space-y-2">
         <div>
           <p className="text-sm font-medium text-ink">{t.params}</p>
@@ -991,12 +1011,12 @@ function TemplateForm({
               aria-label={fmt(t.removeParam, { n: i + 1 })}
               onClick={() => setParams((prev) => prev.filter((_, j) => j !== i))}
             >
-              <Trash2 />
+              <IconDelete />
             </Button>
           </div>
         ))}
         <Button type="button" size="sm" variant="outline" onClick={() => setParams((prev) => [...prev, ""])}>
-          <Plus className="size-4" /> {t.addParam}
+          <IconPlus className="size-4" /> {t.addParam}
         </Button>
       </div>
       <div className="flex justify-end gap-2">
@@ -1005,7 +1025,7 @@ function TemplateForm({
             {t.cancel}
           </Button>
         )}
-        <Button type="submit" disabled={sending || !name.trim() || (!to && !phone.trim())}>
+        <Button type="submit" disabled={sending}>
           {sending ? t.sending : t.sendTemplate}
         </Button>
       </div>

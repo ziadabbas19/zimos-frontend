@@ -91,7 +91,7 @@ export function StationOrder({
       {/* Who. */}
       <section>
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h2 className="max-w-full min-w-0 truncate text-[22px] leading-7 font-semibold text-ink">
+          <h2 className="max-w-full min-w-0 truncate text-xl leading-7 font-bold text-ink">
             <bdi>{name}</bdi>
           </h2>
           {rawPhone ? (

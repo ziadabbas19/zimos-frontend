@@ -44,7 +44,7 @@ const settingsOff = { enabled: false, windowDays: 14, photoRequiredFor: [], exch
 
 function page(returns: ReturnRequest[], routes: Parameters<typeof fakeBackend>[0] = {}) {
   api.listReturns.mockResolvedValue(returns);
-  api.getOrder.mockResolvedValue(order);
+  api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
   api.getProduct.mockResolvedValue(fake<Product>({ id: "prod_1", variants: [{ id: "var_L", optionValues: { Size: "L" } }] }));
   const calls = fakeBackend({ "GET /shopper-returns": settingsOff, ...routes });
   return { calls, ...renderWithProviders(<ReturnsPage />) };
@@ -104,7 +104,7 @@ describe("Returns with shopper returns switched on", () => {
 
   it("reads in formal Arabic", async () => {
     api.listReturns.mockResolvedValue([fromShopper]);
-    api.getOrder.mockResolvedValue(order);
+    api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
     fakeBackend({ "GET /shopper-returns": settingsOff });
     renderWithProviders(<ReturnsPage />, { locale: "ar" });
     expect(await screen.findByRole("button", { name: "المرتجعات من العملاء: متوقفة" })).toBeInTheDocument();

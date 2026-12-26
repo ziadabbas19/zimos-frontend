@@ -8,13 +8,14 @@ import { CopyButton } from "@/components/CopyButton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ListRowCard } from "@/components/list";
 import { formatCount } from "@/lib/analytics";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { countOf } from "@/lib/plural";
 import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
 import type { DiscountResults } from "@/pages/discounts/DiscountResults";
 import { DISCOUNT_STRINGS, STATUS_LABEL, TYPE_LABEL, dateRangeLabel, displayStatus, type DiscountStrings } from "./discountModel";
 // «اشترِ 2 واحصل على 1 مجانًا» for a buy-X-get-Y discount, the usual value otherwise.
 import { DiscountValueLabel } from "./BuyXGetYFields";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 interface ListProps {
   rows: readonly Discount[];
@@ -59,7 +60,7 @@ function RowMenu({ items, label }: { items: ContextMenuItem[]; label: string }) 
               type="button"
               aria-label={label}
               title={label}
-              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-ink/8 aria-expanded:text-ink motion-reduce:transition-none pointer-coarse:size-11"
+              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] aria-expanded:bg-wash/8 aria-expanded:text-ink motion-reduce:transition-none pointer-coarse:size-11"
             />
           }
         >
@@ -114,7 +115,7 @@ export function DiscountsTable({ rows, results, menuFor, onOpen }: ListProps) {
       <table className="w-full text-sm [&>tbody>tr>td]:py-2" style={{ minWidth: results.minWidth }}>
         <caption className="sr-only">{t.caption}</caption>
         <thead>
-          <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
+          <tr className={TABLE_HEAD}>
             <th scope="col" className={cn(head, "ps-5")}>
               {t.code}
             </th>
@@ -240,7 +241,7 @@ export function DiscountCards({ rows, results, menuFor, onOpen }: ListProps) {
                         <bdi>
                           {fmt(t.resultsLine, {
                             orders: countOf("order", brought.orders),
-                            revenue: formatMinorMoney(brought.revenue, results.currency),
+                            revenue: formatMoney(brought.revenue, results.currency),
                           })}
                         </bdi>
                       </span>

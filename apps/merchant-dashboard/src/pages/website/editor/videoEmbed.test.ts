@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { naturalAspect, parseVideoSource, videoPoster, videoSandbox } from "@store-builder/api-client/video-embed";
+import { isVideoShareLink, naturalAspect, parseVideoSource, videoPage, videoPoster, videoSandbox } from "@store-builder/api-client/video-embed";
 
 describe("reading a video address", () => {
   it.each([
@@ -20,6 +20,18 @@ describe("reading a video address", () => {
     expect(parsed).toMatchObject({ ok: true, kind: "iframe", provider, src });
     // What is stored reads the same every time it is drawn.
     expect(parseVideoSource(src)).toMatchObject({ ok: true, provider, src });
+  });
+
+  it("knows a share link from a phone app, and an upright Facebook reel", () => {
+    for (const link of ["https://www.facebook.com/share/r/1AbCdEf/", "https://fb.watch/abCD12/", "https://www.instagram.com/share/reel/BAabc123", "https://vm.tiktok.com/ZMabc123/", "https://www.tiktok.com/t/ZMabc123/"]) expect(isVideoShareLink(link)).toBe(true);
+    for (const link of ["https://www.instagram.com/reel/Cabc12345/", "https://www.loom.com/share/0123456789abcdef0123456789abcdef", "https://evil.example/share/r/1", "", "<iframe>"]) expect(isVideoShareLink(link)).toBe(false);
+    expect(parseVideoSource("https://www.instagram.com/share/reel/BAabc123")).toEqual({ ok: false, problem: "short-link" });
+    const reel = parseVideoSource("https://www.facebook.com/reel/1234567890123");
+    expect(naturalAspect(reel)).toBe("9:16");
+    expect(naturalAspect(parseVideoSource(reel.ok ? reel.src : ""))).toBe("9:16");
+    expect(naturalAspect(parseVideoSource("https://www.facebook.com/zimos/videos/1234567890/"))).toBe("16:9");
+    expect(videoPage(reel)).toBe("https://www.facebook.com/reel/1234567890123/");
+    expect(videoPage(parseVideoSource("https://www.instagram.com/reel/Cabc12345/"))).toBe("https://www.instagram.com/reel/Cabc12345/");
   });
 
   it("takes a direct video file", () => {

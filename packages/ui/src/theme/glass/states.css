@@ -167,12 +167,11 @@
   [data-slot="contact-whatsapp"] {
     --st-tone: var(--color-primary);
     --st-ink: var(--lg-text-primary);
-    --st-mix: 14%;
-    color: var(--st-ink);
+    /* White until pointed at, the icon in quiet ink: two on every row of a list. */
+    --st-mix: 0%;
+    color: var(--color-ink-soft);
     background-color: color-mix(in srgb, color-mix(in srgb, var(--st-tone) var(--st-mix), var(--color-paper-raised)) var(--st-pill-alpha), transparent);
-    box-shadow:
-      inset 0 1px 0 0 rgb(255 255 255 / 0.72),
-      inset 0 0 0 1px color-mix(in srgb, var(--st-tone) 16%, transparent);
+    box-shadow: inset 0 0 0 1px var(--lg-edge);
   }
   [data-slot="contact-whatsapp"] {
     --st-tone: var(--color-success);
@@ -188,7 +187,7 @@
   @media (hover: hover) {
     [data-slot="contact-call"]:hover,
     [data-slot="contact-whatsapp"]:hover {
-      --st-mix: 20%;
+      --st-mix: 12%;
       color: var(--st-ink);
     }
     &.dark [data-slot="contact-call"]:hover,
@@ -232,7 +231,7 @@
   /* A wash of ink under the pointer: a shade darker in light, a shade lighter in dark. */
   @media (hover: hover) {
     [data-slot="access-banner-link"]:hover {
-      background-color: color-mix(in srgb, var(--color-ink) 6%, var(--color-paper-raised));
+      background-color: color-mix(in srgb, var(--wash) 6%, var(--color-paper-raised));
     }
   }
 
@@ -250,7 +249,6 @@
     [data-slot="copy-button"]:hover {
       background-color: var(--lg-control-lit);
     }
-    [data-slot="store-link"] a:hover [data-slot="store-link-open"],
     [data-slot="store-link"] [data-slot="copy-button"]:hover {
       background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
       color: var(--lg-text-primary);

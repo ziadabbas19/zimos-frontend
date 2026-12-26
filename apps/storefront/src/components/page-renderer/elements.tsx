@@ -4,8 +4,7 @@ import { StoreLink } from "@/components/StoreRoute";
 import { btnPrimary, input } from "@/components/ui";
 import type { Dictionary } from "@/lib/i18n";
 import { Countdown } from "./Countdown";
-import { GallerySlideshow } from "./GallerySlideshow";
-import { PageForm } from "./PageForm";
+import { GallerySlideshow, PageForm } from "./lazy";
 import { VideoSection } from "./VideoSection";
 import { pictureFocus, pictureRatio } from "./pictureFrame";
 import {
@@ -214,6 +213,8 @@ export function VideoElement({ props, t }: { props: Props; t: Dictionary }) {
       autoplay={props.autoplay === true}
       maxWidth={str(props, "maxWidth")}
       rounded={props.rounded !== false}
+      cover={safeUrl(str(props, "image"))}
+      watchOnSites={{ facebook: t.renderer.watchOn("Facebook"), instagram: t.renderer.watchOn("Instagram") }}
       playLabel={t.renderer.playVideo}
       videoLabel={t.renderer.video}
       noVideoLabel={t.renderer.noVideo}

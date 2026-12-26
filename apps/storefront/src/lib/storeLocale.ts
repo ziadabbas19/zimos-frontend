@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import type { StorefrontMeta } from "@store-builder/api-client";
+import { storefrontDesignMeta, storefrontGeneralMeta, type StorefrontMeta } from "@store-builder/api-client";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, parseLocale, type Locale } from "./i18n";
 import { readShopperDisplay } from "./shopperDisplay";
 
@@ -26,12 +26,21 @@ export async function getStoreLocale(store: Pick<StorefrontMeta, "themeSettings"
   return parseLocale(jar.get(LOCALE_COOKIE)?.value) ?? storeDefaultLocale(store);
 }
 
-/** A contact number the merchant saved in themeSettings, if any. */
-export function storePhone(store: Pick<StorefrontMeta, "themeSettings">): string | null {
+/**
+ * The number shoppers reach the store on: one kept in themeSettings by an older
+ * store, else the store phone (Site settings → Contact and social links; null
+ * while the merchant hides the store's details), else the WhatsApp button's.
+ */
+export function storePhone(store: StorefrontMeta): string | null {
   const ts = store.themeSettings ?? {};
   for (const key of ["whatsapp", "whatsappNumber", "phone", "contactPhone", "supportPhone"]) {
     const v = ts[key];
     if (typeof v === "string" && v.trim()) return v.trim();
   }
-  return null;
+  return storefrontDesignMeta(store).storeInfo?.phone?.trim() || storefrontGeneralMeta(store).floatingWhatsapp?.phone || null;
+}
+
+/** The number to write to on WhatsApp: the WhatsApp button's own, else the store's. */
+export function storeWhatsapp(store: StorefrontMeta): string | null {
+  return storefrontGeneralMeta(store).floatingWhatsapp?.phone ?? storePhone(store);
 }

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { IconClose, IconDelete, IconEdit, IconEnter, IconExternal, IconFileUp, IconPlus, IconSearch } from "@/components/icons";
+import { IconClose, IconDelete, IconEdit, IconEnter, IconExternal, IconFileUp, IconLink, IconPlus, IconSearch } from "@/components/icons";
 import { Button, Input } from "@store-builder/ui";
 import { urlRedirectDelete, urlRedirectsList, type UrlRedirect, type UrlRedirectSource } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -23,6 +23,7 @@ import { ImportRedirectsDialog } from "./ImportRedirectsDialog";
 import { RedirectDialog } from "./RedirectDialog";
 import { REDIRECT_STRINGS, SOURCE_KEY, STATUS_KEY } from "./redirectStrings";
 import { STACK } from "../sections/parts";
+import { numberFormat } from "@/lib/numbers";
 
 type Filter = "all" | UrlRedirectSource;
 
@@ -87,7 +88,7 @@ export function RedirectsTab() {
   const [pendingDelete, setPendingDelete] = useState<UrlRedirect | null>(null);
 
   const filtered = filter !== "all" || q !== "";
-  const number = (n: number) => new Intl.NumberFormat(intlLocale).format(n);
+  const number = (n: number) => numberFormat({}, intlLocale).format(n);
   const tabs: FilterTab<Filter>[] = [
     { value: "all", label: t.filterAll },
     { value: "manual", label: t.source_manual },
@@ -210,7 +211,7 @@ export function RedirectsTab() {
     <DataState loading={list.loading && !ready} error={list.items.length === 0 ? list.error : null} onRetry={list.reload} skeleton="table">
       <div className={STACK}>
         <Section
-          title={t.title}
+          title={t.title} icon={IconLink} tone="violet"
           description={t.description}
           actions={
             nothingYet ? undefined : (

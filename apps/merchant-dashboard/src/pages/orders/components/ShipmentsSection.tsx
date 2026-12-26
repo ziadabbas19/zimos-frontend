@@ -1,4 +1,6 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconCourier, IconRefresh } from "@/components/icons";
 import { Link } from "react-router-dom";
 import { Alert, Button, Input, cn } from "@store-builder/ui";
 import {
@@ -32,6 +34,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { ProviderLogo } from "@/components/ProviderLogo";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field } from "@/components/Field";
+import { ToneIcon } from "@/components/IconTile";
 import { Select } from "@/components/Select";
 import {
   COURIER_BOOKING_LIMITS,
@@ -55,9 +58,10 @@ import { CityDistrictPicker, LevelAddressPicker, type PickerSource } from "./Car
 import { TypedAddressNames, type TypedNamesProblem } from "./TypedAddressNames";
 import { useLevelLabel } from "./useLevelLabel";
 import { ShipmentDraftNote, ShipmentDraftSaveButton } from "./ShipmentDraftBar";
-import { TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
+import { APPS_ENABLED, TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
 import { ManualShipmentTracking } from "./ManualShipmentTracking";
 import { isLockedOrder } from "@/components/OrdersLock";
+import { SETUP_AT } from "@/lib/appPages";
 
 const STATUSES: ShipmentStatus[] = [
   "created",
@@ -127,20 +131,20 @@ const STRINGS = {
     methodManualHint: "You book it yourself and type the tracking number in.",
     methodCourierHint: "Booked in your {carrier} account, with label and status updates.",
     methodCourierHintNoLabel: "Booked in your {carrier} account, with status updates.",
-    methodNotConnectedHint: "Not connected. Connect it under Shipping to book from here.",
+    methodNotConnectedHint: APPS_ENABLED ? "Not connected. Connect it in Apps to book from here." : "Not connected. Connect it under Shipping to book from here.",
     courierGeneric: "Courier",
     courierGenericHint: "Booked through a connected courier account.",
     chooseMethod: "Choose how this order is shipped.",
-    courierNotConnected: "Connect {carrier} under Shipping to book from here.",
+    courierNotConnected: APPS_ENABLED ? "Connect {carrier} in Apps to book from here." : "Connect {carrier} under Shipping to book from here.",
     courierUnavailable: "Courier booking isn't available on your store yet.",
     or: " or ",
-    goToShipping: "Open Shipping settings",
+    goToShipping: "Connect a shipping company",
     carrierName: "Courier name",
     carrierNamePlaceholder: "e.g. Aramex",
     carrierNameHint: "Optional. Leave empty for your own delivery.",
     useCourierOption: "{carrier} is connected. Choose the {carrier} option above to book it through your account.",
     connectCourierFirst:
-      "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it under Shipping, then choose the {carrier} option.",
+      APPS_ENABLED ? "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option." : "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it under Shipping, then choose the {carrier} option.",
     alreadyExistsToast: "This order already has an active shipment, now shown above. Cancel it before adding another.",
     trackingUrl: "Tracking link",
     create: "Add shipment",
@@ -195,9 +199,9 @@ const STRINGS = {
     failedNote:
       "الفشل ليس نهائيًا: قد تعيد شركة الشحن محاولة التوصيل. إذا انتهت الشحنة فعلًا، علّمها كملغاة لتتمكن من حجز شحنة جديدة.",
     carrierCreatedNote:
-      "لإلغاء هذه الشحنة، ألغِ الأوردر: سيتم إلغاؤها لدى {carrier} أولًا. وإذا ألغيتها من لوحة تحكم {carrier} بدلًا من ذلك، اضغط مزامنة. ستظهر كفاشلة، ويمكنك بعدها تعليمها كملغاة هنا.",
+      "لإلغاء هذه الشحنة، ألغِ الطلب: سيتم إلغاؤها لدى {carrier} أولًا. وإذا ألغيتها من لوحة تحكم {carrier} بدلًا من ذلك، اضغط مزامنة. ستظهر كفاشلة، ويمكنك بعدها تعليمها كملغاة هنا.",
     manualCarrierCreatedNote:
-      "لا يمكن إلغاء شحنات {carrier} من هنا. لإلغاء هذه الشحنة، ألغِها من لوحة تحكم {carrier}، ثم اضغط إلغاء الشحنة (أو ألغِ الأوردر) وأكّد ذلك.",
+      "لا يمكن إلغاء شحنات {carrier} من هنا. لإلغاء هذه الشحنة، ألغِها من لوحة تحكم {carrier}، ثم اضغط إلغاء الشحنة (أو ألغِ الطلب) وأكّد ذلك.",
     markCancelled: "تعليم كملغاة",
     markCancelledTitle: "تعليم شحنة {carrier} هذه كملغاة؟",
     markCancelledBody:
@@ -213,10 +217,10 @@ const STRINGS = {
     unconfirmedBody:
       "ألغيت {numbers} من لوحة تحكم {carrier}، لكن {carrier} ما زالت تُظهر الطرد كمُستلَم أو في الطريق أو تم تسليمه. افتح لوحة تحكم {carrier} وراجعه: إذا كان الطرد ما زال يتحرك، ألغِه هناك مرة أخرى أو تواصل مع {carrier}.",
     theCourier: "شركة الشحن",
-    orderCancelled: "هذا الأوردر ملغي، لذلك لا يمكن شحنه.",
-    orderLocked: "بيانات عميل هذا الأوردر مخفية، لذلك لا يمكن شحنه أو تجهيز شحنته حتى يُفتح.",
-    activeBlocks: "لهذا الأوردر شحنة نشطة بالفعل ({status}). يمكنك حجز شحنة جديدة بعد إلغائها أو إرجاعها.",
-    viewOnly: "يمكن لمالك المتجر أو مدير مساحة العمل أو مسؤول الأوردرات فقط إدارة الشحنات.",
+    orderCancelled: "هذا الطلب ملغي، لذلك لا يمكن شحنه.",
+    orderLocked: "بيانات عميل هذا الطلب مخفية، لذلك لا يمكن شحنه أو تجهيز شحنته حتى يُفتح.",
+    activeBlocks: "لهذا الطلب شحنة نشطة بالفعل ({status}). يمكنك حجز شحنة جديدة بعد إلغائها أو إرجاعها.",
+    viewOnly: "يمكن لمالك المتجر أو مدير مساحة العمل أو مسؤول الطلبات فقط إدارة الشحنات.",
     viewOnlyForbidden: "دورك لا يسمح بإدارة الشحنات، لذلك تظهر للعرض فقط.",
     newShipment: "شحنة جديدة",
     method: "كيف سيتم الشحن؟",
@@ -224,40 +228,40 @@ const STRINGS = {
     methodManualHint: "تحجزها بنفسك وتكتب رقم التتبع.",
     methodCourierHint: "تُحجز في حسابك على {carrier}، مع البوليصة وتحديثات الحالة.",
     methodCourierHintNoLabel: "تُحجز في حسابك على {carrier}، مع تحديثات الحالة.",
-    methodNotConnectedHint: "غير مربوطة. اربطها من صفحة الشحن لتحجز من هنا.",
+    methodNotConnectedHint: APPS_ENABLED ? "غير مربوطة. اربطها من التطبيقات لتحجز من هنا." : "غير مربوطة. اربطها من صفحة الشحن لتحجز من هنا.",
     courierGeneric: "شركة شحن",
     courierGenericHint: "تُحجز عبر حساب شركة شحن مربوط.",
-    chooseMethod: "اختر طريقة شحن هذا الأوردر.",
-    courierNotConnected: "اربط {carrier} من صفحة الشحن لتحجز من هنا.",
+    chooseMethod: "اختر طريقة شحن هذا الطلب.",
+    courierNotConnected: APPS_ENABLED ? "اربط {carrier} من التطبيقات لتحجز من هنا." : "اربط {carrier} من صفحة الشحن لتحجز من هنا.",
     courierUnavailable: "الحجز مع شركات الشحن غير متاح لمتجرك بعد.",
     or: " أو ",
-    goToShipping: "فتح إعدادات الشحن",
+    goToShipping: "اربط شركة شحن",
     carrierName: "اسم شركة الشحن",
     carrierNamePlaceholder: "مثلًا: أرامكس",
     carrierNameHint: "اختياري. اتركه فارغًا إذا كنت توصّل بنفسك.",
     useCourierOption: "{carrier} مربوطة. اختر {carrier} بالأعلى لحجزها عبر حسابك.",
     connectCourierFirst:
-      "لا يمكن استخدام «{carrier}» كاسم شركة شحن يدوي. للشحن مع {carrier}، اربطها من صفحة الشحن ثم اختر خيار {carrier}.",
-    alreadyExistsToast: "لهذا الأوردر شحنة نشطة بالفعل، وتظهر الآن بالأعلى. ألغِها قبل إضافة شحنة أخرى.",
+      APPS_ENABLED ? "لا يمكن استخدام «{carrier}» كاسم شركة شحن يدوي. للشحن مع {carrier}، اربطها من التطبيقات ثم اختر خيار {carrier}." : "لا يمكن استخدام «{carrier}» كاسم شركة شحن يدوي. للشحن مع {carrier}، اربطها من صفحة الشحن ثم اختر خيار {carrier}.",
+    alreadyExistsToast: "لهذا الطلب شحنة نشطة بالفعل، وتظهر الآن بالأعلى. ألغِها قبل إضافة شحنة أخرى.",
     trackingUrl: "رابط التتبع",
     create: "إضافة الشحنة",
     creating: "جارٍ الإضافة…",
     createdToast: "تمت إضافة الشحنة.",
     codToCollect: "المبلغ المطلوب تحصيله",
-    noCod: "لا يوجد مبلغ للتحصيل: هذا الأوردر مدفوع مسبقًا.",
+    noCod: "لا يوجد مبلغ للتحصيل: هذا الطلب مدفوع مسبقًا.",
     codOverLimit:
-      "أقصى مبلغ تحصّله {carrier} عند الاستلام هو {limit}، ومبلغ هذا الأوردر {amount}. لا يمكن حجزه مع {carrier}؛ اشحنه يدويًا.",
+      "أقصى مبلغ تحصّله {carrier} عند الاستلام هو {limit}، ومبلغ هذا الطلب {amount}. لا يمكن حجزه مع {carrier}؛ اشحنه يدويًا.",
     // Only Bosta declares a currency limit today (EGP), so this names it.
-    currencyBlocked: "{carrier} تحصّل بالجنيه المصري فقط، وهذا الأوردر بعملة {currency}.",
-    notConfirmed: "أكّد أوردر الدفع عند الاستلام قبل حجز شركة الشحن.",
-    notConfirmedManual: "أكّد أوردر الدفع عند الاستلام قبل شحنه.",
-    notPaidManual: "يجب دفع هذا الأوردر المدفوع مسبقًا قبل شحنه.",
-    notPaid: "يجب دفع هذا الأوردر المدفوع مسبقًا قبل حجز شركة الشحن.",
-    noAddress: "لا يوجد عنوان شحن لهذا الأوردر.",
+    currencyBlocked: "{carrier} تحصّل بالجنيه المصري فقط، وهذا الطلب بعملة {currency}.",
+    notConfirmed: "أكّد طلب الدفع عند الاستلام قبل حجز شركة الشحن.",
+    notConfirmedManual: "أكّد طلب الدفع عند الاستلام قبل شحنه.",
+    notPaidManual: "يجب دفع هذا الطلب المدفوع مسبقًا قبل شحنه.",
+    notPaid: "يجب دفع هذا الطلب المدفوع مسبقًا قبل حجز شركة الشحن.",
+    noAddress: "لا يوجد عنوان شحن لهذا الطلب.",
     deliverTo: "التوصيل إلى",
     chooseAddress: "اختيار المدينة والمنطقة بنفسي",
     chooseArea: "اختيار منطقة التوصيل بنفسي",
-    useOrderAddress: "مطابقة عنوان الأوردر تلقائيًا",
+    useOrderAddress: "مطابقة عنوان الطلب تلقائيًا",
     notes: "ملاحظة للمندوب",
     notesHint: "اختياري، حتى 500 حرف.",
     book: "احجز مع {carrier}",
@@ -267,7 +271,7 @@ const STRINGS = {
     timeoutNote: "إذا انتهت مهلة محاولة حجز سابقة، راجع لوحة تحكم {carrier} أولًا: قد تكون الشحنة موجودة هناك بالفعل.",
     notSavedTitle: "ألغِ {number} من لوحة تحكم {carrier}",
     notSaved:
-      "أنشأت {carrier} الشحنة {number}، لكن تعذّر حفظها هنا، ولا يمكن إلغاؤها لدى {carrier} من هنا. ألغِها من لوحة تحكم {carrier} أولًا، ثم احجز هذا الأوردر مرة أخرى.",
+      "أنشأت {carrier} الشحنة {number}، لكن تعذّر حفظها هنا، ولا يمكن إلغاؤها لدى {carrier} من هنا. ألغِها من لوحة تحكم {carrier} أولًا، ثم احجز هذا الطلب مرة أخرى.",
   },
 } satisfies Messages;
 
@@ -334,7 +338,10 @@ export function ShipmentsSection({ order, onChanged }: Props) {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="mb-3 font-display text-lg font-medium text-ink">{t.title}</h2>
+      <h2 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-ink">
+        <ToneIcon icon={IconCourier} tone="teal" />
+        {t.title}
+      </h2>
 
       {unconfirmed && (
         <UnconfirmedCancelAlert shipments={acknowledgedCancels} carrierByCode={carrierByCode} />
@@ -658,9 +665,7 @@ function ShipmentRow({
 
         {canManage && booked && (
           <>
-            <Button variant="outline" className="min-h-11" disabled={busy !== null} onClick={sync}>
-              {busy === "sync" ? t.syncing : t.sync}
-            </Button>
+            <IconButton icon={IconRefresh} label={busy === "sync" ? t.syncing : t.sync} busy={busy === "sync"} variant="outline" disabled={busy !== null} onClick={sync} />
             {carrier?.supportsLabel !== false && (
               <Button variant="outline" className="min-h-11" disabled={busy !== null} onClick={downloadLabel}>
                 {busy === "label" ? t.labelLoading : t.label}
@@ -1133,19 +1138,22 @@ function CreateShipmentForm({
       <h3 className="text-sm font-medium text-ink">{t.newShipment}</h3>
       <ShipmentDraftNote order={order} onDiscarded={onCreated} />
 
-      <MethodPicker
-        legend={t.method}
-        value={method}
-        onChange={chooseMethod}
-        options={[...courierOptions, { value: MANUAL, label: t.methodManual, hint: t.methodManualHint }]}
-      />
+      {/* Booking by hand is the only way with no courier connected: nothing to choose, only where to connect one. */}
+      {connected.length > 0 && (
+        <MethodPicker
+          legend={t.method}
+          value={method}
+          onChange={chooseMethod}
+          options={[...courierOptions, { value: MANUAL, label: t.methodManual, hint: t.methodManualHint }]}
+        />
+      )}
       {connected.length === 0 && (
         <p className="text-xs text-ink-soft">
           {carriersConfigured && carriers.length > 0
             ? fmt(t.courierNotConnected, { carrier: carriers.map((c) => c.name).join(t.or) })
             : t.courierUnavailable}{" "}
           {carriersConfigured && carriers.length > 0 && (
-            <Link to="/shipping" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+            <Link to={SETUP_AT.couriers} className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
               {t.goToShipping}
             </Link>
           )}

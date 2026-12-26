@@ -56,7 +56,7 @@ describe("MediaLibraryPage", () => {
     await user.click(await screen.findByRole("button", { name: /^Remove —/ }));
     const dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText(/The file itself stays on the server/)
+      within(dialog).getByText(/The file stays on the server/)
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Remove" }));
 

@@ -6,6 +6,7 @@ import { ListRowCard } from "@/components/list";
 import { formatDate, formatMoney } from "@/lib/format";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { GIFT_CARD_STRINGS, STATE_KEY, STATE_TONE, type GiftCardStrings } from "@/pages/giftCards/giftCardStrings";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 interface ListProps {
   rows: readonly GiftCard[];
@@ -52,7 +53,7 @@ export function GiftCardsTable({ rows, onOpen }: ListProps) {
       <table className="w-full min-w-[40rem] text-sm [&>tbody>tr>td]:py-2">
         <caption className="sr-only">{t.title}</caption>
         <thead>
-          <tr className="border-b border-line bg-paper-sunken/60 text-xs text-ink-soft">
+          <tr className={TABLE_HEAD}>
             <th scope="col" className={`${head} ps-5`}>
               {t.colCard}
             </th>

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
-import { MailCheck, X } from "lucide-react";
+import { IconClose, IconMailCheck } from "@/components/icons";
 import type { VerificationChallenge } from "@store-builder/api-client";
 import { VerifyCodePanel } from "@/components/VerifyCodePanel";
 import { useToast } from "@/components/Toast";
@@ -82,7 +82,7 @@ function ConfirmEmailPanel({ email, holding, sent }: { email: string; holding: b
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-ink/40 p-4 py-8 sm:py-12"
+      className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-scrim p-4 py-8 sm:py-12"
       onMouseDown={() => closeEmailConfirm(false)}
     >
       <div
@@ -94,10 +94,10 @@ function ConfirmEmailPanel({ email, holding, sent }: { email: string; holding: b
       >
         <div className="flex items-start gap-3 border-b border-line px-5 py-4">
           <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-            <MailCheck className="size-4" aria-hidden />
+            <IconMailCheck className="size-4" aria-hidden />
           </span>
           <div className="flex-1">
-            <h2 id={titleId} className="font-display text-lg font-medium text-ink">
+            <h2 id={titleId} className="font-display text-base font-semibold text-ink">
               {t.title}
             </h2>
             <p className="mt-1 text-sm text-ink-soft">{holding ? t.held : t.intro}</p>
@@ -108,7 +108,7 @@ function ConfirmEmailPanel({ email, holding, sent }: { email: string; holding: b
             aria-label={t.close}
             className="-me-2 -mt-1 flex size-11 cursor-pointer items-center justify-center rounded-md text-ink-soft hover:text-ink"
           >
-            <X className="size-4" aria-hidden />
+            <IconClose className="size-4" aria-hidden />
           </button>
         </div>
         <div className="px-5 py-4">

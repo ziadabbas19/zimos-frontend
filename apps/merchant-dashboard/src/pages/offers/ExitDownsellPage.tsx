@@ -49,7 +49,7 @@ const STRINGS = {
     message: "Message",
     messagePlaceholder: "Take 10% off your first order.",
     coupon: "Coupon",
-    couponNone: "No coupon — message only",
+    couponNone: "No coupon, message only",
     couponHint: "One of your discount codes. If it expires or is switched off, the popup stops showing until you choose another.",
     previewCode: "Code",
     saved: "Exit popup saved.",
@@ -79,8 +79,8 @@ const STRINGS = {
     message: "الرسالة",
     messagePlaceholder: "خصم 10% على أول طلب.",
     coupon: "الكوبون",
-    couponNone: "بدون كوبون — رسالة فقط",
-    couponHint: "أحد أكواد الخصم عندك. لو انتهى أو توقف، النافذة تتوقف عن الظهور حتى تختار غيره.",
+    couponNone: "بدون كوبون، رسالة فقط",
+    couponHint: "أحد أكواد الخصم لديك. إذا انتهى أو توقف، تتوقف النافذة عن الظهور حتى تختار غيره.",
     previewCode: "الكود",
     saved: "تم حفظ نافذة الخروج.",
   },
@@ -181,7 +181,7 @@ export function ExitDownsellPage() {
               {draft.trigger === "delay" && (
                 <SettingsRow
                   label={t.delay}
-                  hint={t.delayHint}
+                  note={t.delayHint}
                   htmlFor={`${ids}-delay`}
                   control={
                     <Input

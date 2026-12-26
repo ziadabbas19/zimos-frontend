@@ -55,6 +55,9 @@
   --color-line: #e6edf2;
   --color-line-strong: #b9c6d0;
   --color-danger: #e8415b;
+  /* The bars pinned to the bottom and the footer's strip (store-sections.css, xs-shell.css) wear the look's pink. */
+  --zs-accent: #e8415b;
+  --zs-on-accent: #fff;
   background: #fff;
 }
 
@@ -108,6 +111,19 @@
   }
   .brand-theme[data-xs-shell="24"] .xs-header__bar {
     position: absolute;
+  }
+  .brand-theme[data-xs-shell="24"] .xs-header__strip[data-long] {
+    height: 44px;
+    line-height: 20px;
+  }
+  .brand-theme[data-xs-shell="24"] .xs-header__strip[data-long] :is(.xs-header__notice, .xs-notice__text) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+  .brand-theme[data-xs-shell="24"] .xs-header:not([data-scrolled]) .xs-header__strip[data-long] + .xs-header__bar {
+    top: 44px;
   }
   .brand-theme[data-xs-shell="24"] .xs-header[data-scrolled] .xs-header__bar {
     position: fixed;
@@ -189,6 +205,87 @@
   font-size: 12px;
 }
 
+/* The sign-up field in the footer: one pill with its button inside, an envelope before its title. */
+.brand-theme[data-xs-shell="24"] .xs-footer__col:has(.xs-newsletter__form) .xs-footer__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  font-size: 19px;
+}
+.brand-theme[data-xs-shell="24"] .xs-footer__col:has(.xs-newsletter__form) .xs-footer__title::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  flex: none;
+  background: var(--uo-pink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5.5' width='18' height='13' rx='2.5'/%3E%3Cpath d='m4 7.5 8 5.5 8-5.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5.5' width='18' height='13' rx='2.5'/%3E%3Cpath d='m4 7.5 8 5.5 8-5.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.brand-theme[data-xs-shell="24"] .xs-footer .xs-newsletter__form {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  max-width: none;
+  margin: 0;
+  padding: 6px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+.brand-theme[data-xs-shell="24"] .xs-footer .xs-newsletter__form:focus-within {
+  border-color: rgba(0, 0, 0, 0.45);
+}
+.brand-theme[data-xs-shell="24"] .xs-footer .xs-newsletter__form input[type="email"] {
+  width: auto;
+  min-width: 0;
+  height: 44px;
+  flex: 1;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: #21303b;
+  outline: none;
+  text-align: start;
+}
+.brand-theme[data-xs-shell="24"] .xs-footer .xs-newsletter__form button {
+  width: auto;
+  height: 44px;
+  flex: none;
+  margin: 0;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--uo-pink);
+  box-shadow: 0 6px 16px rgba(232, 65, 91, 0.28);
+  color: #fff;
+  font-weight: 700;
+}
+.brand-theme[data-xs-shell="24"] .xs-footer .xs-newsletter__error {
+  position: absolute;
+  top: 100%;
+  margin: 4px 14px 0;
+  font-size: 13px;
+}
+/* Under it, the payment methods: a small line over their picture. */
+.brand-theme[data-xs-shell="24"] .xs-footer__stack .xs-footer__col {
+  padding-bottom: 24px;
+}
+.brand-theme[data-xs-shell="24"] .xs-footer__col:has(> .xs-footer__pay-image) .xs-footer__title {
+  padding-bottom: 10px;
+  font-size: 13px;
+}
+.brand-theme[data-xs-shell="24"] .xs-footer__bottom[data-across] a,
+.brand-theme[data-xs-shell="24"] .xs-footer__bottom .xs-footer__social a {
+  color: var(--xs-ink);
+  text-decoration: none;
+}
+
 /* --- the big pictures: the hero (two slides or more) and the banner (one) ---- */
 
 /* Both: a merchant's picture drawn whole across the screen, with the wave under it. */
@@ -214,7 +311,7 @@
   background-position: center;
 }
 /* The hero: as tall as its pictures are (2020 × 779), the words are in them. */
-.xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) {
+.xs-slider[data-xs-look="24"][data-hero] {
   aspect-ratio: 2020 / 779;
   background: #fff7f3;
 }
@@ -269,7 +366,7 @@
   background: var(--uo-pink);
 }
 /* The banner: a fixed height, its words on the start side over the picture. */
-.xs-slider[data-xs-look="24"]:not(:has(> .xs-slider__slide + .xs-slider__slide)) {
+.xs-slider[data-xs-look="24"]:not([data-hero]) {
   height: 490px;
   margin-block: 40px;
 }
@@ -318,7 +415,7 @@
 /* The hero's own words, where its pictures leave room for them: the left part on a computer
    (the template's pictures keep a light, empty ground there), the top on a phone. The pictures
    are never mirrored for Arabic: what is printed on the products would read backwards. */
-.xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__inner {
+.xs-slider[data-xs-look="24"][data-hero] .xs-slider__inner {
   position: absolute;
   top: 0;
   bottom: 9%;
@@ -331,7 +428,7 @@
   align-items: center;
   text-align: center;
 }
-.xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__heading {
+.xs-slider[data-xs-look="24"][data-hero] .xs-slider__heading {
   max-width: none;
   margin: 0 0 0.25em;
   color: var(--uo-sky);
@@ -341,7 +438,7 @@
   line-height: 1.08;
   text-shadow: none;
 }
-.xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__line {
+.xs-slider[data-xs-look="24"][data-hero] .xs-slider__line {
   max-width: none;
   margin: 0 0 1.2em;
   color: var(--uo-ink-deep);
@@ -433,6 +530,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 34px 16px;
   max-width: 1392px;
+}
+/* A last card alone on its row stands in the middle of it, not at its start. */
+.xs-banners[data-xs-look="24"] .xs-banners__item:last-child:nth-child(3n + 1):not(:first-child) {
+  grid-column: 2;
 }
 .xs-banners[data-xs-look="24"] .xs-banners__item {
   border: 0;
@@ -754,10 +855,10 @@
   .xs-slider[data-xs-look="24"]::after {
     height: 36px;
   }
-  .xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) {
+  .xs-slider[data-xs-look="24"][data-hero] {
     aspect-ratio: 1100 / 1430;
   }
-  .xs-slider[data-xs-look="24"]:not(:has(> .xs-slider__slide + .xs-slider__slide)) {
+  .xs-slider[data-xs-look="24"]:not([data-hero]) {
     height: 390px;
   }
   .xs-slider[data-xs-look="24"] .xs-slider__arrow {
@@ -769,7 +870,7 @@
   .xs-slider[data-xs-look="24"] .xs-slider__inner {
     padding-inline: 20px;
   }
-  .xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__inner {
+  .xs-slider[data-xs-look="24"][data-hero] .xs-slider__inner {
     top: 4%;
     bottom: auto;
     left: 8%;
@@ -777,14 +878,14 @@
     height: 23%;
     padding: 0;
   }
-  .xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__heading {
+  .xs-slider[data-xs-look="24"][data-hero] .xs-slider__heading {
     font-size: clamp(24px, 7.4vw, 44px);
   }
-  .xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__line {
+  .xs-slider[data-xs-look="24"][data-hero] .xs-slider__line {
     margin-bottom: 0.7em;
     font-size: clamp(14px, 3.9vw, 22px);
   }
-  .xs-slider[data-xs-look="24"]:has(> .xs-slider__slide + .xs-slider__slide) .xs-slider__button {
+  .xs-slider[data-xs-look="24"][data-hero] .xs-slider__button {
     height: 36px;
     padding: 0 20px;
     font-size: 13px;

@@ -1,6 +1,5 @@
 import { useState, type ReactNode, useRef } from "react";
-import { Link } from "react-router-dom";
-import { Activity, Eye, Globe, MousePointerClick, Users } from "lucide-react";
+import { IconClick, IconCustomers, IconEye, IconGlobe, IconRealtime } from "@/components/icons";
 import { Card, cn } from "@store-builder/ui";
 import type { WebAnalyticsRealtimeActivity } from "@store-builder/api-client";
 import { PageHeader } from "@/components/PageHeader";
@@ -10,16 +9,18 @@ import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useVisibleInterval } from "@/lib/useVisibleInterval";
 import { LivePanel, useLiveView } from "./LiveView";
+import { LiveWorld } from "./LiveWorld";
+import { ANALYTICS_BOARD_ENABLED } from "@/lib/features";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatCount } from "@/lib/analytics";
 import { countryName, flagOf } from "@/lib/webAnalytics";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { dateFormat } from "@/lib/dates";
 
 const STRINGS = {
   en: {
     title: "Realtime",
     description: "The last 30 minutes, refreshed every 10 seconds.",
-    back: "Web analytics",
     active: "Active now",
     activeHint: "Visitors in the last 5 minutes",
     views: "Views",
@@ -35,7 +36,7 @@ const STRINGS = {
     paths: "Pages",
     referrers: "Referrers",
     countriesTitle: "Countries",
-    empty: "Nothing yet — the log fills as visitors arrive.",
+    empty: "No activity yet.",
     direct: "Direct",
     viewed: "viewed {path}",
     fired: "fired {event}",
@@ -45,7 +46,6 @@ const STRINGS = {
   ar: {
     title: "مباشر الآن",
     description: "آخر 30 دقيقة، ويُحدَّث كل 10 ثوانٍ.",
-    back: "زيارات الموقع",
     active: "المتصفحون الآن",
     activeHint: "الزوار خلال آخر 5 دقائق",
     views: "المشاهدات",
@@ -61,7 +61,7 @@ const STRINGS = {
     paths: "الصفحات",
     referrers: "المواقع المُحيلة",
     countriesTitle: "الدول",
-    empty: "لا يوجد نشاط بعد — يمتلئ السجل مع وصول الزوار.",
+    empty: "لا يوجد نشاط بعد.",
     direct: "مباشر",
     viewed: "شاهد {path}",
     fired: "نفّذ {event}",
@@ -87,7 +87,7 @@ function List({ title, rows, render }: { title: string; rows: Array<{ x: string;
   const max = Math.max(1, ...rows.map((r) => r.y));
   return (
     <Card className="gap-0 p-4">
-      <h2 className="mb-3 text-sm font-semibold text-ink">{title}</h2>
+      <h2 className="mb-3 text-base font-semibold text-ink">{title}</h2>
       {rows.length === 0 ? (
         <p className="text-sm text-ink-soft">—</p>
       ) : (
@@ -146,8 +146,8 @@ export function RealtimePage() {
     a.type === "event" ? fmt(t.fired, { event: a.eventName ?? "" }) : fmt(t.viewed, { path: a.urlPath ?? "/" });
 
   return (
-    <div ref={frame} className="min-w-0 max-w-7xl bg-paper [&:fullscreen]:max-w-none [&:fullscreen]:overflow-y-auto [&:fullscreen]:p-6">
-      <PageHeader back={{ to: "/analytics/web", label: t.back }} title={t.title} description={t.description} />
+    <div ref={frame} className="min-w-0 max-w-7xl [&:fullscreen]:max-w-none [&:fullscreen]:bg-paper [&:fullscreen]:overflow-y-auto [&:fullscreen]:p-6">
+      <PageHeader title={t.title} description={t.description} />
 
       <div className="mb-4">
         <LivePanel
@@ -157,28 +157,30 @@ export function RealtimePage() {
           funnelId={funnelId}
           onFunnelChange={setFunnelId}
           fullscreenTarget={frame}
-        />
+        >
+          {ANALYTICS_BOARD_ENABLED && live.snapshot && <LiveWorld live={live.snapshot.live} />}
+        </LivePanel>
       </div>
 
       <DataState loading={data.loading && !d} error={data.error} onRetry={() => data.refresh()}>
         {d && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <Tile icon={<Activity />} label={t.active} value={<bdi dir="ltr">{formatCount(d.activeVisitors)}</bdi>} hint={t.activeHint} />
-              <Tile icon={<Eye />} label={t.views} value={<bdi dir="ltr">{formatCount(d.totals.views)}</bdi>} />
-              <Tile icon={<Users />} label={t.visitors} value={<bdi dir="ltr">{formatCount(d.totals.visitors)}</bdi>} />
-              <Tile icon={<MousePointerClick />} label={t.events} value={<bdi dir="ltr">{formatCount(d.totals.events)}</bdi>} />
-              <Tile icon={<Globe />} label={t.countries} value={<bdi dir="ltr">{formatCount(d.totals.countries)}</bdi>} />
+              <Tile icon={<IconRealtime />} label={t.active} value={<bdi dir="ltr">{formatCount(d.activeVisitors)}</bdi>} hint={t.activeHint} />
+              <Tile icon={<IconEye />} label={t.views} value={<bdi dir="ltr">{formatCount(d.totals.views)}</bdi>} />
+              <Tile icon={<IconCustomers />} label={t.visitors} value={<bdi dir="ltr">{formatCount(d.totals.visitors)}</bdi>} />
+              <Tile icon={<IconClick />} label={t.events} value={<bdi dir="ltr">{formatCount(d.totals.events)}</bdi>} />
+              <Tile icon={<IconGlobe />} label={t.countries} value={<bdi dir="ltr">{formatCount(d.totals.countries)}</bdi>} />
             </div>
 
             <Card className="gap-0 p-4">
-              <h2 className="mb-3 text-sm font-semibold text-ink">{t.minute}</h2>
+              <h2 className="mb-3 text-base font-semibold text-ink">{t.minute}</h2>
               <div dir="ltr">
                 <BarChart
-                  summary={t.minute}
+                  summary={d.series.some((p) => p.pageviews > 0) ? t.minute : t.empty}
                   height={140}
                   points={d.series.map((p) => ({
-                    label: new Intl.DateTimeFormat(intlLocale, { hour: "numeric", minute: "2-digit" }).format(new Date(p.t)),
+                    label: dateFormat({ hour: "numeric", minute: "2-digit" }, intlLocale).format(new Date(p.t)),
                     value: p.pageviews,
                   }))}
                   format={(v) => formatCount(v)}
@@ -189,9 +191,9 @@ export function RealtimePage() {
             <div className="grid gap-4 lg:grid-cols-3">
               <Card className="gap-0 p-4 lg:col-span-2">
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <h2 className="me-auto text-sm font-semibold text-ink">{t.activity}</h2>
+                  <h2 className="me-auto text-base font-semibold text-ink">{t.activity}</h2>
                   {(["all", "pageview", "event"] as const).map((k) => (
-                    <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className={cn("cursor-pointer rounded-md px-2 py-1 text-xs font-medium", kind === k ? "bg-paper text-ink" : "text-ink-soft hover:text-ink")}>
+                    <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className={cn("cursor-pointer rounded-md px-2 py-1 text-xs font-medium", kind === k ? "bg-primary-soft text-primary-dark dark:text-primary" : "text-ink-soft hover:text-ink")}>
                       {{ all: t.all, pageview: t.onlyViews, event: t.onlyEvents }[k]}
                     </button>
                   ))}
@@ -204,7 +206,7 @@ export function RealtimePage() {
                     {activity.map((a, i) => (
                       <li key={`${a.sessionId}-${a.createdAt}-${i}`} className="flex items-center gap-3 py-2 text-sm">
                         <span className={cn("rounded-md p-1.5 [&>svg]:size-3.5", a.type === "event" ? "bg-accent-soft text-accent-dark" : "bg-primary-soft text-primary-dark dark:text-primary")}>
-                          {a.type === "event" ? <MousePointerClick /> : <Eye />}
+                          {a.type === "event" ? <IconClick /> : <IconEye />}
                         </span>
                         <span className="min-w-0 flex-1 truncate text-ink" dir="auto">
                           {describe(a)}
@@ -229,11 +231,6 @@ export function RealtimePage() {
                 <List title={t.countriesTitle} rows={d.countries} render={(x) => `${flagOf(x)} ${countryName(x, intlLocale)}`} />
               </div>
             </div>
-            <p className="text-xs text-ink-soft">
-              <Link to="/analytics/web" className="text-primary hover:underline">
-                {t.back}
-              </Link>
-            </p>
           </div>
         )}
       </DataState>

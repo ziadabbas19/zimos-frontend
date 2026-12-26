@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Input, cn } from "@store-builder/ui";
 import type {
   ShippingRate,
@@ -6,6 +7,7 @@ import type {
   ShippingZone,
   TaxRate,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -39,8 +41,10 @@ import { ShippingProfilesSection } from "./ShippingProfilesSection";
 import { ShippingOptionsSection } from "./ShippingOptionsSection";
 import { shippingTabOf, useShippingSections } from "./ShippingTabs";
 import { WeightTiersSection } from "./WeightTiersSection";
-import { TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
+import { SETUP_AT } from "@/lib/appPages";
+import { APPS_ENABLED, TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
 import { ManualTrackingCard } from "./ManualTrackingCard";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 // Read as `tr` (not `t`) in this file: the tax-rate and tier loops below
 // already use `t` for their item.
@@ -74,7 +78,7 @@ const STRINGS = {
     zoneSaved: "Zone saved.",
     zoneActive: "Active",
     zoneInactive: "Inactive",
-    zoneNamePlaceholder: "Domestic",
+    zoneNamePlaceholder: "e.g. Domestic",
     countries: "Countries",
     countriesHint: "Two-letter codes separated by commas, e.g. EG, SA.",
     noCountries: "No countries",
@@ -84,6 +88,7 @@ const STRINGS = {
     // rates
     ratesEmpty: "No rates in this zone yet.",
     addRate: "Add rate",
+    addRateTo: "Add rate to {zone}",
     editRate: "Edit rate",
     saveRate: "Save rate",
     rateSaved: "Rate saved.",
@@ -112,7 +117,7 @@ const STRINGS = {
     daysFrom: "from {days}",
     daysUpTo: "up to {days}",
     // rate form
-    rateNamePlaceholder: "Standard",
+    rateNamePlaceholder: "e.g. Standard",
     rateType: "Rate type",
     freeRateNote: "A free rate has no extra settings.",
     tiers: "Tiers",
@@ -124,9 +129,9 @@ const STRINGS = {
     overflowAmount: "Overflow amount",
     overflowHint: "Charged when the order is heavier / larger than every tier.",
     carrierCode: "Carrier code",
-    estMinDays: "Est. delivery — min days",
+    estMinDays: "Est. delivery, min days",
     estMinDaysHint: "Optional. Shown to shoppers at checkout.",
-    estMaxDays: "Est. delivery — max days",
+    estMaxDays: "Est. delivery, max days",
     errAmount: "Enter a valid amount.",
     errNoTiers: "Add at least one tier.",
     errTierAmount: "Every tier needs a valid amount.",
@@ -138,7 +143,7 @@ const STRINGS = {
     // tax rates
     taxHeading: "Tax rates",
     taxOffNote:
-      "Tax is turned off for this store — these rates aren’t applied at checkout. Turn it on above to use them.",
+      "Tax is turned off for this store. These rates aren’t applied at checkout. Turn it on above to use them.",
     taxEmpty: "No tax rates yet. Add your first one.",
     addTax: "Add tax rate",
     editTax: "Edit tax rate",
@@ -148,7 +153,7 @@ const STRINGS = {
     appliesToShipping: "Applies to shipping",
     colPricesIncludeTax: "Prices include tax",
     pricesAlreadyIncludeTax: "Prices already include tax",
-    taxNamePlaceholder: "VAT",
+    taxNamePlaceholder: "e.g. VAT",
     countryHint: "Optional, two-letter code.",
     region: "Region",
     taxRateHint: "Percentage, e.g. 14 for 14%.",
@@ -184,13 +189,13 @@ const STRINGS = {
     deleteTitle: "حذف «{name}»؟",
     zonesHeading: "مناطق الشحن",
     zonesEmpty: "لا توجد مناطق شحن بعد. أضف أول منطقة.",
-    addZone: "إضافة منطقة",
+    addZone: "إضافة نطاق شحن",
     editZone: "تعديل المنطقة",
     saveZone: "حفظ المنطقة",
     zoneSaved: "تم حفظ المنطقة.",
     zoneActive: "نشطة",
     zoneInactive: "غير نشطة",
-    zoneNamePlaceholder: "داخل مصر",
+    zoneNamePlaceholder: "مثلًا: داخل مصر",
     countries: "الدول",
     countriesHint: "أكواد من حرفين مفصولة بفواصل، مثل EG, SA.",
     noCountries: "بدون دول",
@@ -198,6 +203,7 @@ const STRINGS = {
     deleteZoneConfirm: "حذف المنطقة",
     ratesEmpty: "لا توجد أسعار في هذه المنطقة بعد.",
     addRate: "إضافة سعر",
+    addRateTo: "إضافة سعر إلى {zone}",
     editRate: "تعديل السعر",
     saveRate: "حفظ السعر",
     rateSaved: "تم حفظ السعر.",
@@ -225,7 +231,7 @@ const STRINGS = {
     dayRange: "من {min} إلى {max} أيام",
     daysFrom: "ابتداءً من {days}",
     daysUpTo: "حتى {days}",
-    rateNamePlaceholder: "شحن عادي",
+    rateNamePlaceholder: "مثلًا: شحن عادي",
     rateType: "نوع السعر",
     freeRateNote: "السعر المجاني ليس له إعدادات إضافية.",
     tiers: "الشرائح",
@@ -237,9 +243,9 @@ const STRINGS = {
     overflowAmount: "المبلغ عند تجاوز الشرائح",
     overflowHint: "يُحتسب عندما يكون الطلب أثقل / أكبر من كل الشرائح.",
     carrierCode: "كود شركة الشحن",
-    estMinDays: "مدة التوصيل المتوقعة — أقل عدد أيام",
+    estMinDays: "مدة التوصيل المتوقعة، أقل عدد أيام",
     estMinDaysHint: "اختياري. يظهر للعملاء في صفحة الدفع.",
-    estMaxDays: "مدة التوصيل المتوقعة — أقصى عدد أيام",
+    estMaxDays: "مدة التوصيل المتوقعة، أقصى عدد أيام",
     errAmount: "أدخل مبلغًا صحيحًا.",
     errNoTiers: "أضف شريحة واحدة على الأقل.",
     errTierAmount: "كل شريحة تحتاج مبلغًا صحيحًا.",
@@ -249,7 +255,7 @@ const STRINGS = {
     errDays: "عدد صحيح من الأيام، من 0 إلى 3650.",
     errDaysOrder: "لا يمكن أن يكون أقصى عدد أيام أقل من أقل عدد أيام.",
     taxHeading: "نسب الضريبة",
-    taxOffNote: "الضريبة متوقفة في هذا المتجر — هذه النسب لا تُطبَّق في صفحة الدفع. فعّل الضريبة من الأعلى لاستخدامها.",
+    taxOffNote: "الضريبة متوقفة في هذا المتجر. هذه النسب لا تُطبَّق في صفحة الدفع. فعّل الضريبة من الأعلى لاستخدامها.",
     taxEmpty: "لا توجد نسب ضريبة بعد. أضف أول نسبة.",
     addTax: "إضافة نسبة ضريبة",
     editTax: "تعديل نسبة الضريبة",
@@ -259,7 +265,7 @@ const STRINGS = {
     appliesToShipping: "تُطبَّق على الشحن",
     colPricesIncludeTax: "الأسعار شاملة الضريبة",
     pricesAlreadyIncludeTax: "الأسعار شاملة الضريبة بالفعل",
-    taxNamePlaceholder: "ضريبة القيمة المضافة",
+    taxNamePlaceholder: "مثلًا: ضريبة القيمة المضافة",
     countryHint: "اختياري، كود من حرفين.",
     region: "المحافظة",
     taxRateHint: "نسبة مئوية، مثل 14 لـ 14%.",
@@ -409,22 +415,30 @@ function ShippingTaxBody() {
 
   const { sections, searchPlaceholder } = useShippingSections();
   const { current, select } = useSettingsSection(sections);
+  const [params] = useSearchParams();
   // What the pane holds: the section in the address, or the first.
   const tab = shippingTabOf(current);
   const shown = sections.find((section) => section.id === tab) ?? sections[0];
 
+  // An old link to the shipping companies.
+  if (APPS_ENABLED && params.get("tab") === "carriers") return <Navigate to={SETUP_AT.couriers} replace />;
+
   return (
     <SettingsLayout title={tr.title} sections={sections} current={current} onSelect={select} searchPlaceholder={searchPlaceholder} searchScope="shipping">
       <SettingsPane title={shown.label} description={shown.description} icon={shown.icon} tone={shown.tone}>
-        <div className="space-y-12">
+        <div className="space-y-6">
 
       {tab === "rates" && <ShippingSettingsSection onSaved={refreshWorkspace} />}
 
       {tab === "rates" && <DeliveryZonesSection currency={currentWorkspace?.defaultCurrency ?? "EGP"} />}
 
-      {tab === "rates" && <CouriersSection />}
-
-      {tab === "rates" && <StoreHoursSection />}
+      {tab === "rates" && (
+        <div className="grid gap-6 @4xl:grid-cols-2 @4xl:items-start">
+          {/* The store's own couriers are an app while the library is on (lib/features). */}
+          {!APPS_ENABLED && <CouriersSection />}
+          <StoreHoursSection />
+        </div>
+      )}
 
       {tab === "rates" && <ShippingProfilesSection />}
 
@@ -455,7 +469,7 @@ function ShippingTaxBody() {
       {tab === "rates" && (
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-lg font-medium text-ink">{tr.zonesHeading}</h2>
+          <h2 className="font-display text-base font-semibold text-ink">{tr.zonesHeading}</h2>
           <Button onClick={() => setZoneForm("new")}>{tr.addZone}</Button>
         </div>
 
@@ -491,7 +505,7 @@ function ShippingTaxBody() {
       <section className={cn("transition-opacity", !taxEnabled && "opacity-60")}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-medium text-ink">{tr.taxHeading}</h2>
+            <h2 className="font-display text-base font-semibold text-ink">{tr.taxHeading}</h2>
             {!taxEnabled && (
               <p className="mt-1 text-xs text-ink-soft">
                 {tr.taxOffNote}
@@ -510,9 +524,9 @@ function ShippingTaxBody() {
           onRetry={() => taxRates.refresh()}
         >
           <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line">
-            <table className="w-full min-w-[640px] text-sm">
+            <table data-phone="cards" className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-paper-raised text-start text-xs uppercase tracking-wide text-ink-soft">
+                <tr className={TABLE_HEAD}>
                   <th className="px-4 py-3 font-medium">{tr.name}</th>
                   <th className="px-4 py-3 font-medium">{tr.country}</th>
                   <th className="px-4 py-3 font-medium">{tr.taxRate}</th>
@@ -525,10 +539,10 @@ function ShippingTaxBody() {
                 {taxList.map((t) => (
                   <tr key={t.id} className="border-b border-line last:border-0 hover:bg-paper-raised">
                     <td className="px-4 py-3 font-medium text-ink">{t.name}</td>
-                    <td className="px-4 py-3 text-ink-soft">{t.country || "—"}</td>
-                    <td className="px-4 py-3 text-ink-soft">{formatPercent(t.rateBasisPoints)}</td>
-                    <td className="px-4 py-3 text-ink-soft">{t.appliesToShipping ? "✓" : "—"}</td>
-                    <td className="px-4 py-3 text-ink-soft">{t.pricesIncludeTax ? "✓" : "—"}</td>
+                    <td data-label={tr.country} className="px-4 py-3 text-ink-soft">{t.country || "—"}</td>
+                    <td data-label={tr.taxRate} className="px-4 py-3 text-ink-soft">{formatPercent(t.rateBasisPoints)}</td>
+                    <td data-label={tr.appliesToShipping} className="px-4 py-3 text-ink-soft">{t.appliesToShipping ? "✓" : "—"}</td>
+                    <td data-label={tr.colPricesIncludeTax} className="px-4 py-3 text-ink-soft">{t.pricesIncludeTax ? "✓" : "—"}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-end">
                       <Button size="sm" variant="ghost" onClick={() => setTaxForm(t)}>
                         {tr.edit}
@@ -572,7 +586,7 @@ function ShippingTaxBody() {
       <Modal
         open={rateForm !== null}
         onClose={() => setRateForm(null)}
-        title={rateForm?.rate ? tr.editRate : tr.addRate}
+        title={rateForm?.rate ? tr.editRate : fmt(tr.addRateTo, { zone: zoneList.find((zone) => zone.id === rateForm?.zoneId)?.name ?? "" })}
       >
         {rateForm !== null && (
           <RateForm
@@ -711,9 +725,9 @@ function ZoneCard({
           <p className="text-sm text-ink-soft">{tr.ratesEmpty}</p>
         ) : (
           <div className="overflow-x-auto rounded-[0.5rem] border border-line">
-            <table className="w-full min-w-[640px] text-sm">
+            <table data-phone="cards" className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="border-b border-line bg-paper-raised text-start text-xs uppercase tracking-wide text-ink-soft">
+                <tr className={TABLE_HEAD}>
                   <th className="px-3 py-2 font-medium">{tr.colRate}</th>
                   <th className="px-3 py-2 font-medium">{tr.colType}</th>
                   <th className="px-3 py-2 font-medium">{tr.colDetail}</th>
@@ -733,11 +747,11 @@ function ZoneCard({
                     )}
                   >
                     <td className="px-3 py-2 text-ink">{rate.name}</td>
-                    <td className="px-3 py-2 text-ink-soft">{tr[RATE_TYPE_LABEL[rate.rateType]]}</td>
-                    <td className="px-3 py-2 text-ink-soft">{rateSummary(rate, tr)}</td>
-                    <td className="px-3 py-2 text-ink-soft">{rateDeliveryLabel(rate, tr)}</td>
-                    <td className="px-3 py-2 text-ink-soft">{rate.carrierCode || "—"}</td>
-                    <td className="px-3 py-2">
+                    <td data-label={tr.colType} className="px-3 py-2 text-ink-soft">{tr[RATE_TYPE_LABEL[rate.rateType]]}</td>
+                    <td data-label={tr.colDetail} className="px-3 py-2 text-ink-soft">{rateSummary(rate, tr)}</td>
+                    <td data-label={tr.colDelivery} className="px-3 py-2 text-ink-soft">{rateDeliveryLabel(rate, tr)}</td>
+                    <td data-label={tr.colCarrier} className="px-3 py-2 text-ink-soft">{rate.carrierCode || "—"}</td>
+                    <td data-label={tr.colStatus} className="px-3 py-2">
                       <StatusBadge
                         value={rate.isActive ? "active" : "inactive"}
                         text={rate.isActive ? tr.rateActive : tr.rateInactive}
@@ -838,7 +852,7 @@ function ZoneForm({
         value={countries}
         onChange={(e) => setCountries(e.target.value)}
         error={fieldErrors.countries}
-        hint={tr.countriesHint}
+        note={tr.countriesHint}
         placeholder="EG, SA"
       />
       <div className="flex justify-end gap-3">
@@ -1147,7 +1161,6 @@ function RateForm({
         value={carrierCode}
         onChange={(e) => setCarrierCode(e.target.value)}
         error={fieldErrors.carrierCode}
-        hint={tr.optional}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -1171,7 +1184,6 @@ function RateForm({
         <Field
           label={tr.estMaxDays}
           error={fieldErrors.estimatedDeliveryMaxDays}
-          hint={tr.optional}
         >
           {({ id, ...aria }) => (
             <Input
@@ -1293,7 +1305,6 @@ function TaxRateForm({
           value={region}
           onChange={(e) => setRegion(e.target.value)}
           error={fieldErrors.region}
-          hint={tr.optional}
         />
       </div>
 
@@ -1301,7 +1312,7 @@ function TaxRateForm({
         label={tr.taxRate}
         required
         error={fieldErrors.rateBasisPoints}
-        hint={tr.taxRateHint}
+        note={tr.taxRateHint}
       >
         {({ id, ...aria }) => (
           <div className="relative">
@@ -1391,10 +1402,10 @@ function StoreShippingTaxSettings({
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{tr.taxSettingTitle}</h2>
-      <p className="mt-1 text-sm text-ink-soft">
-        {tr.taxSettingDescription}
-      </p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-base font-semibold text-ink">{tr.taxSettingTitle}</h2>
+        <HelpMark>{tr.taxSettingDescription}</HelpMark>
+      </div>
 
       <form onSubmit={submit} className="mt-4 space-y-4">
         {formError && <Alert variant="danger">{formError}</Alert>}

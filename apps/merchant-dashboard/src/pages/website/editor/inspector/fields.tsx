@@ -1,9 +1,11 @@
 import { forwardRef, useId, useState, type ReactNode } from "react";
 import { cn } from "@store-builder/ui";
 import { IconLink, IconWarning, type Icon, type IconProps } from "@/components/icons";
+import { HelpMark } from "@/components/HelpMark";
 import { Segmented } from "@/components/Segmented";
-import { useEditorLocale } from "../editorLocale";
+import { useEditorLocale } from "../editorUi";
 import { useInspectorEnv, type ContentLanguage } from "./env";
+import { LinkPlaceSelect } from "./PlacePickers";
 import { inspectorUi, type InspectorUi } from "./strings";
 
 /**
@@ -74,9 +76,12 @@ export function BilingualField({
   if (!single) {
     return (
       <div role="group" aria-labelledby={groupId} data-slot="inspector-bilingual" className="space-y-1.5">
-        <p id={groupId} className="text-sm leading-5 font-medium text-ink">
-          {label}
-        </p>
+        <div className="flex items-center gap-1.5">
+          <p id={groupId} className="text-sm leading-5 font-medium text-ink">
+            {label}
+          </p>
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </div>
         <div className={cn("grid grid-cols-2 gap-2", images ? "items-start" : "items-end")}>
           {LANGUAGES.map((l) => (
             <div key={l} className="min-w-0">
@@ -84,7 +89,6 @@ export function BilingualField({
             </div>
           ))}
         </div>
-        {hint && <p className="text-sm leading-5 text-ink-soft">{hint}</p>}
       </div>
     );
   }
@@ -93,9 +97,12 @@ export function BilingualField({
   return (
     <div role="group" aria-labelledby={groupId} data-slot="inspector-bilingual" className="space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <p id={groupId} className="min-w-0 text-sm leading-5 font-medium text-ink">
-          {label}
-        </p>
+        <div className="flex min-w-0 items-center gap-1.5">
+          <p id={groupId} className="min-w-0 text-sm leading-5 font-medium text-ink">
+            {label}
+          </p>
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </div>
         <Segmented
           size="sm"
           value={language}
@@ -106,7 +113,6 @@ export function BilingualField({
       </div>
       {children(language, { label: t.inLanguage(label, name(language)), labelHidden: true, dir: dirOf(language) })}
       {empty.length > 0 && <p className="sr-only">{empty.map((l) => t.stillEmpty(name(l))).join(t.joiner)}</p>}
-      {hint && <p className="text-sm leading-5 text-ink-soft">{hint}</p>}
     </div>
   );
 }
@@ -189,16 +195,20 @@ export function describeLink(raw: string, t: InspectorUi): { words: string; uncl
 export function LinkTargetNote({ href, onPick }: { href: string; onPick?: (href: string) => void }) {
   const t = inspectorUi(useEditorLocale());
   const described = describeLink(href, t);
+  const places = onPick && <LinkPlaceSelect href={href} onPick={onPick} />;
 
   if (described) {
     const Glyph = described.unclear ? IconWarning : IconLink;
     return (
-      <p className={cn("flex items-start gap-1.5 text-sm leading-5", described.unclear ? "text-accent-dark" : "text-ink-soft")}>
-        <Glyph className="mt-[3px] size-3.5 shrink-0" aria-hidden />
-        <span className="min-w-0 break-words" dir="auto">
-          {described.words}
-        </span>
-      </p>
+      <>
+        <p className={cn("flex items-start gap-1.5 text-sm leading-5", described.unclear ? "text-accent-dark" : "text-ink-soft")}>
+          <Glyph className="mt-[3px] size-3.5 shrink-0" aria-hidden />
+          <span className="min-w-0 break-words" dir="auto">
+            {described.words}
+          </span>
+        </p>
+        {places}
+      </>
     );
   }
   if (!onPick) return null;
@@ -209,17 +219,20 @@ export function LinkTargetNote({ href, onPick }: { href: string; onPick?: (href:
     ["/cart", t.linkQuickCart],
   ];
   return (
-    <div role="group" aria-label={t.linkQuick} className="flex flex-wrap gap-1.5">
-      {quick.map(([target, words]) => (
-        <button
-          key={target}
-          type="button"
-          onClick={() => onPick(target)}
-          className="inline-flex min-h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-ink-soft ring-1 ring-line-strong transition-colors duration-[var(--dur-fade)] ease-[var(--ease-out)] ring-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
-        >
-          {words}
-        </button>
-      ))}
-    </div>
+    <>
+      <div role="group" aria-label={t.linkQuick} className="flex flex-wrap gap-1.5">
+        {quick.map(([target, words]) => (
+          <button
+            key={target}
+            type="button"
+            onClick={() => onPick(target)}
+            className="inline-flex min-h-8 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-ink-soft ring-1 ring-line-strong transition-colors duration-[var(--dur-fade)] ease-[var(--ease-out)] ring-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+          >
+            {words}
+          </button>
+        ))}
+      </div>
+      {places}
+    </>
   );
 }

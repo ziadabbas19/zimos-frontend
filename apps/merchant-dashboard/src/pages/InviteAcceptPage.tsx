@@ -8,6 +8,7 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { apiBaseUrl, apiClient } from "@/lib/apiClient";
 import { clearPendingInvite, isInviteToken, readPendingInvite, rememberPendingInvite } from "@/lib/pendingInvite";
 import { useLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
+import { roleName } from "@/lib/roleName";
 import { AUTH_SUBMIT, AuthBusy, AuthDivider, AuthHeading, AuthLink, AuthShell, GoogleMark } from "./AuthShell";
 
 const STRINGS = {
@@ -18,7 +19,7 @@ const STRINGS = {
     sentTo: "The invitation was sent to {email}.",
     accept: "Accept the invitation",
     accepting: "Joining…",
-    signIn: "I have an account — sign in",
+    signIn: "I have an account. Sign in",
     signUp: "Create an account",
     google: "Continue with Google",
     or: "or",
@@ -48,7 +49,7 @@ const STRINGS = {
     sentTo: "أُرسلت الدعوة إلى {email}.",
     accept: "قبول الدعوة",
     accepting: "جارٍ الانضمام…",
-    signIn: "لدي حساب — تسجيل الدخول",
+    signIn: "لدي حساب، تسجيل الدخول",
     signUp: "إنشاء حساب",
     google: "المتابعة بحساب جوجل",
     or: "أو",
@@ -72,26 +73,6 @@ const STRINGS = {
     back: "العودة إلى تسجيل الدخول",
   },
 } satisfies Messages;
-
-/** The six system roles by key (core/security/permissions.js); a custom role keeps its own name. */
-const ROLE_LABELS = {
-  en: {
-    owner: "Owner",
-    workspace_manager: "Store manager",
-    editor: "Editor",
-    order_operator: "Order operator",
-    confirmation_agent: "Confirmation agent",
-    accountant: "Accountant",
-  },
-  ar: {
-    owner: "المالك",
-    workspace_manager: "مدير المتجر",
-    editor: "المحرر",
-    order_operator: "مسؤول الطلبات",
-    confirmation_agent: "موظف التأكيد",
-    accountant: "المحاسب",
-  },
-} as const;
 
 const sameEmail = (a: string | null | undefined, b: string | null | undefined) =>
   Boolean(a && b && a.trim().toLowerCase() === b.trim().toLowerCase());
@@ -242,8 +223,7 @@ export function InviteAcceptPage() {
     );
   }
 
-  const labels = ROLE_LABELS[locale === "ar" ? "ar" : "en"];
-  const roleLabel = (labels as Record<string, string>)[ready.role.key] ?? ready.role.name;
+  const roleLabel = roleName(ready.role, locale);
   const email = ready.email ?? "";
 
   return (

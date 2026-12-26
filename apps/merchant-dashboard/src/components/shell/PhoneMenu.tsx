@@ -13,7 +13,8 @@ import { StoreSwitcher } from "@/components/shell/StoreSwitcher";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
-import { NAV_GROUPS, NAV_GROUP_LABELS, NAV_LABELS, findNavItem, sidebarHome } from "@/lib/navigation";
+import { NAV_GROUPS, NAV_GROUP_LABELS, NAV_LABELS, findNavItem, isNavItemVisible, rowBadges, sidebarRow, type NavGroup, type NavItem } from "@/lib/navigation";
+import { useInstalledApps } from "@/lib/installedApps";
 import { useMobileNav } from "@/lib/mobileNav";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkCounts } from "@/lib/workCounts";
@@ -99,8 +100,10 @@ interface PhoneMenuProps {
  * It is drawn on <body>, under the overlay root's own layer: the store
  * switcher's list and any dialog opened from here lie over it.
  *
- * The dock's own pages are not listed a second time, and the groups are
- * always open here: a sheet is opened to see everything at once.
+ * The dock's own pages are not listed a second time. The tiles are the side
+ * menu's rows, under the same rule (lib/navigation.ts): a page that is a tab
+ * of another (`under`) opens from that page's tabs, not from a tile of its
+ * own, so the sheet stays short enough to take in at a glance.
  */
 export function PhoneMenu({ open, onClose, onCustomizeDock }: PhoneMenuProps) {
   // Rotated or resized onto the desktop layout while open: step aside for the side menu.
@@ -132,6 +135,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
   const counts = useWorkCounts(currentWorkspace?.id);
   const permissions = currentWorkspace?.permissions;
   const plan = usePlanFeatures();
+  const apps = useInstalledApps();
   const sheet = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -159,15 +163,23 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
   }, [onClose]);
 
   const onDock = new Set(dockRoutes);
-  const activeTo = sidebarHome(findNavItem(location.pathname));
-  const groups = NAV_GROUPS.map((group) => ({ group, items: visibleNavItems(group, permissions, onDock, plan.gated) })).filter(({ items }) => items.length > 0);
+  const canSee = (item: NavItem) => isNavItemVisible(item, permissions) && !(item.plan && plan.gated(item.plan)) && !apps.hides(item.to);
+  const here = findNavItem(location.pathname);
+  const activeTo = here && sidebarRow(here, canSee)?.to;
+  // A tab's tile is its row's; a row on the dock takes its tabs with it.
+  const groups: { group: NavGroup; items: NavItem[] }[] = [];
+  for (const group of NAV_GROUPS) {
+    const items = visibleNavItems(group, permissions, onDock, plan.gated).filter((item) => canSee(item) && sidebarRow(item, canSee) === item);
+    if (items.length === 0) continue;
+    groups.push({ group, items });
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-end md:hidden">
       <div
         aria-hidden
         onClick={onClose}
-        className="zimos-phone-menu-backdrop absolute inset-0 bg-black/40 motion-safe:animate-[phone-menu-dim_var(--dur-move)_var(--ease-out)_backwards] dark:bg-black/60"
+        className="zimos-phone-menu-backdrop absolute inset-0 bg-scrim motion-safe:animate-[phone-menu-dim_var(--dur-move)_var(--ease-out)_backwards]"
       />
       <div
         ref={sheet}
@@ -205,7 +217,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
         </div>
 
         <div className="shrink-0 px-4 pb-3">
-          <StoreSwitcher size="lg" onNavigate={onClose} />
+          <StoreSwitcher onNavigate={onClose} />
           {currentWorkspace?.slug && <StoreLinkBar slug={currentWorkspace.slug} className="mt-2" />}
           {/* On a phone the toolbar has no room for these two: here, and in Settings → Language and look. */}
           <div className="mt-2 flex items-center justify-end gap-2">
@@ -241,7 +253,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
                 className={cn("mt-5 first:mt-0", !heading && index > 0 && "border-t border-line pt-5")}
               >
                 {heading && (
-                  <h3 id={headingId} className="flex h-8 items-center ps-1 pb-1 font-sans text-[13px] font-semibold tracking-normal text-primary">
+                  <h3 id={headingId} className="flex h-8 items-center ps-1 pb-1 font-sans text-[13px] font-semibold tracking-normal text-ink-soft">
                     {heading}
                   </h3>
                 )}
@@ -252,6 +264,7 @@ function PhoneMenuSheet({ onClose, onCustomizeDock }: { onClose: () => void; onC
                       item={item}
                       label={navLabels[item.key]}
                       counts={counts}
+                      badges={rowBadges(item, canSee)}
                       current={item.to === activeTo}
                       variant="sheet"
                       onNavigate={onClose}

@@ -66,7 +66,7 @@ export function QuestionsPage() {
   const empty =
     filter === "pending" ? (
       // The inbox, when clear, says so as good news — and where the answered ones went.
-      <EmptyState icon={<IconQuestions aria-hidden />} tone="success" title={t.emptyPending} description={t.emptyPendingBody} action={seeAll} />
+      <EmptyState icon={<IconQuestions aria-hidden />} tone="success" title={t.emptyPending} action={seeAll} />
     ) : filter === "all" ? (
       <EmptyState icon={<IconQuestions aria-hidden />} title={t.emptyAll} description={t.emptyAllBody} />
     ) : (

@@ -4,7 +4,6 @@ import { ApiError } from "@store-builder/api-client";
 import { api, fake } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { ChoosePlanPage } from "./ChoosePlanPage";
-import { ChooseUsernamePage } from "./ChooseUsernamePage";
 import { VerifyEmailPage } from "./VerifyEmailPage";
 import { WorkspacePickerPage } from "./WorkspacePickerPage";
 
@@ -55,15 +54,6 @@ describe("the email confirmation link", () => {
 });
 
 describe("the pages before the dashboard", () => {
-  it("put the username choice in the sign-in card", async () => {
-    api.getUsernameSuggestion.mockResolvedValue("nile-store");
-    renderWithProviders(<ChooseUsernamePage />, { route: "/choose-username", locale: "ar" });
-
-    const title = await screen.findByRole("heading", { name: "اختر اسم المستخدم" });
-    expect(card()).toContainElement(title);
-    expect(screen.getByRole("button", { name: "متابعة" })).toBeInTheDocument();
-  });
-
   it("put the plan choice in the sign-in card, with the plans and the terms as before", async () => {
     api.listPublicPlans.mockResolvedValue([]);
     renderWithProviders(<ChoosePlanPage />, { route: "/choose-plan" });

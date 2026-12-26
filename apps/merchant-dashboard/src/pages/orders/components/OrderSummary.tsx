@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@store-builder/ui";
 import { menuOptionsLabel, type Order, type OrderItem, type ShippingRule } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
+import { ToneIcon } from "@/components/IconTile";
 import { formatMoney, formatOptions } from "@/lib/format";
 import { providerName } from "@/lib/providers";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -11,6 +13,8 @@ import { ShippingOptionNote } from "./ShippingOptionNote";
 import { PreorderLineNote } from "./PreorderLineNote";
 import { PREORDERS_ENABLED } from "@/lib/features";
 import { HiddenValue, LockedOrderNotice, isHidden, isLockedOrder } from "@/components/OrdersLock";
+import { IconProducts } from "@/components/icons";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
@@ -57,6 +61,7 @@ const STRINGS = {
     rule_zone_tier_price: "Zone price for the weight tier",
     rule_default_rate: "Default shipping price",
     rule_no_rate: "No shipping price was set",
+    setRates: "Set delivery prices",
     ruleExtras: "{rule} + {amount} in product extra fees",
   },
   ar: {
@@ -103,6 +108,7 @@ const STRINGS = {
     rule_zone_tier_price: "سعر المنطقة حسب شريحة الوزن",
     rule_default_rate: "سعر الشحن الافتراضي",
     rule_no_rate: "لم يكن هناك سعر شحن محدد",
+    setRates: "حدّد أسعار الشحن",
     ruleExtras: "{rule} + {amount} رسوم إضافية للمنتجات",
   },
 } satisfies Messages;
@@ -201,9 +207,9 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
         {/* Sold beyond stock as a pre-order: when it ships (lib/features). */}
         {PREORDERS_ENABLED && <PreorderLineNote item={item} />}
       </td>
-      <td className="py-2 pe-3 text-ink-soft">{item.quantity}</td>
-      <td className="py-2 pe-3 text-ink-soft">{formatMoney(item.unitPriceAmount, c)}</td>
-      <td className="py-2 text-end text-ink-soft">{formatMoney(item.lineTotalAmount, c)}</td>
+      <td data-label={t.qty} className="py-2 pe-3 text-ink-soft">{item.quantity}</td>
+      <td data-label={t.unitPrice} className="py-2 pe-3 text-ink-soft">{formatMoney(item.unitPriceAmount, c)}</td>
+      <td data-label={t.lineTotal} className="py-2 text-end text-ink-soft">{formatMoney(item.lineTotalAmount, c)}</td>
     </tr>
   );
 
@@ -212,11 +218,14 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
       {/* Items — every field is the snapshot taken at purchase, not live catalog data. */}
       <Card>
         <CardContent className="pt-6">
-          <h2 className="mb-3 font-display text-lg font-medium text-ink">{t.items}</h2>
+          <h2 className="mb-3 flex items-center gap-2 font-display text-base font-semibold text-ink">
+            <ToneIcon icon={IconProducts} tone="teal" />
+            {t.items}
+          </h2>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px] text-sm">
+            <table data-phone="cards" className="w-full min-w-[480px] text-sm">
               <thead>
-                <tr className="border-b border-line text-start text-xs uppercase tracking-wide text-ink-soft">
+                <tr className={TABLE_HEAD}>
                   <th scope="col" className="py-2 pe-3 text-start font-medium">
                     {t.product}
                   </th>
@@ -272,6 +281,11 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
                       amount: formatMoney(order.shippingSnapshot.extraFeesAmount, c),
                     })
                   : t[`rule_${order.shippingSnapshot.rule as ShippingRule}`]}
+                {order.shippingSnapshot.rule === "no_rate" && (
+                  <Link to="/shipping" className="ms-2 font-medium text-primary hover:underline">
+                    {t.setRates}
+                  </Link>
+                )}
               </p>
             )}
             <ShippingOptionNote order={order} />
@@ -295,10 +309,12 @@ export function OrderSummary({ order, onChanged }: { order: Order; onChanged?: (
 
           {order.linkedOrders && order.linkedOrders.length > 0 && (
             <section className="mt-4 space-y-2 border-t border-line pt-3" aria-labelledby={`linked-${order.id}`}>
-              <h3 id={`linked-${order.id}`} className="text-sm font-medium text-ink">
-                {t.linkedOrders}
-              </h3>
-              <p className="text-xs text-ink-soft">{t.linkedOrdersHint}</p>
+              <div className="flex items-center gap-1.5">
+                <h3 id={`linked-${order.id}`} className="text-sm font-medium text-ink">
+                  {t.linkedOrders}
+                </h3>
+                <HelpMark>{t.linkedOrdersHint}</HelpMark>
+              </div>
               <ul className="space-y-1">
                 {order.linkedOrders.map((linked) => (
                   <li key={linked.id} className="flex items-center justify-between gap-3 text-sm">

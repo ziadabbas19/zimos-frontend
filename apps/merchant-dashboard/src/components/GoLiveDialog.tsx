@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Rocket, X } from "lucide-react";
+import { IconClose, IconExternal, IconLaunch } from "@/components/icons";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
 import { ApiError, apiErrorDetails, type WorkspaceBilling } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -10,12 +10,12 @@ import { useToast } from "@/components/Toast";
 import { PlanSummary } from "@/components/plans/PlanPicker";
 import { legalUrl } from "@/lib/legalLinks";
 import { formatDays } from "@/lib/planDisplay";
-import { useLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
+import { getLocale, say, useLocale, useT, fmt, textIn, type Messages } from "@/i18n/LocaleContext";
 
 const STRINGS = {
   en: {
     title: "Subscribe to publish your store",
-    intro: "Your store is in draft mode: build as much as you like, and subscribe to publish it.",
+    intro: "Your store is a draft. Subscribe to publish it.",
     held: "Publishing needs an active subscription. Start it here and we'll finish what you were doing.",
     yourPlan: "Your plan",
     startTrial: "Start the free trial ({days})",
@@ -30,7 +30,7 @@ const STRINGS = {
     refundLink: "Refund policy",
     sentPayment: "I've sent the payment",
     sending: "Sending…",
-    sentDone: "Thanks — we've opened a ticket for your payment. We'll activate your store once it's confirmed.",
+    sentDone: "Thanks. We've opened a ticket for your payment. We'll activate your store once it's confirmed.",
     viewTicket: "View the ticket",
     later: "Not now",
     close: "Close",
@@ -48,7 +48,7 @@ const STRINGS = {
   },
   ar: {
     title: "اشترك لنشر متجرك",
-    intro: "متجرك في وضع المسودة: ابنِ كما تشاء، واشترك لتنشره.",
+    intro: "متجرك مسودة. اشترك لتنشره.",
     held: "يتطلب النشر اشتراكًا فعّالًا. فعّله من هنا وسنكمل ما كنت تفعله.",
     yourPlan: "خطتك",
     startTrial: "ابدأ التجربة المجانية ({days})",
@@ -63,7 +63,7 @@ const STRINGS = {
     refundLink: "سياسة الاسترجاع",
     sentPayment: "أرسلت الدفع",
     sending: "جارٍ الإرسال…",
-    sentDone: "شكرًا لك — فتحنا تذكرة بخصوص دفعتك، وسنفعّل متجرك فور التحقق منها.",
+    sentDone: "شكرًا لك. فتحنا تذكرة بخصوص دفعتك، وسنفعّل متجرك فور التحقق منها.",
     viewTicket: "عرض التذكرة",
     later: "ليس الآن",
     close: "إغلاق",
@@ -180,10 +180,10 @@ function GoLivePanel({ holding }: { holding: boolean }) {
 
   const plan = billing?.subscription.plan ?? null;
   const goLiveInfo = billing?.goLive ?? null;
-  const instructions = goLiveInfo?.paymentInstructions ? goLiveInfo.paymentInstructions[locale] ?? goLiveInfo.paymentInstructions.ar ?? goLiveInfo.paymentInstructions.en : null;
+  const instructions = goLiveInfo?.paymentInstructions ? textIn(goLiveInfo.paymentInstructions, locale) ?? goLiveInfo.paymentInstructions.ar ?? goLiveInfo.paymentInstructions.en : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 py-8 sm:py-12" onMouseDown={() => !busy && closeGoLive(false)}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-scrim p-4 py-8 sm:py-12" onMouseDown={() => !busy && closeGoLive(false)}>
       <div
         ref={dialogRef}
         tabIndex={-1}
@@ -195,10 +195,10 @@ function GoLivePanel({ holding }: { holding: boolean }) {
       >
         <div className="flex items-start gap-3 border-b border-line px-5 py-4">
           <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-            <Rocket className="size-4" aria-hidden />
+            <IconLaunch className="size-4" aria-hidden />
           </span>
           <div className="flex-1">
-            <h2 id={titleId} className="font-display text-lg font-medium text-ink">
+            <h2 id={titleId} className="font-display text-base font-semibold text-ink">
               {t.title}
             </h2>
             <p className="mt-1 text-sm text-ink-soft">{holding ? t.held : t.intro}</p>
@@ -210,7 +210,7 @@ function GoLivePanel({ holding }: { holding: boolean }) {
             aria-label={t.close}
             className="-me-2 -mt-1 flex size-11 cursor-pointer items-center justify-center rounded-md text-ink-soft hover:text-ink"
           >
-            <X className="size-4" aria-hidden />
+            <IconClose className="size-4" aria-hidden />
           </button>
         </div>
 
@@ -232,7 +232,7 @@ function GoLivePanel({ holding }: { holding: boolean }) {
             </div>
           ) : !billing ? (
             <div className="flex justify-center py-6">
-              <ZLoader />
+              <ZLoader label={say(getLocale(), { en: "Loading", ar: "جارٍ التحميل" })} />
             </div>
           ) : !plan ? (
             <p className="text-sm text-ink">{t.noPlan}</p>
@@ -240,7 +240,7 @@ function GoLivePanel({ holding }: { holding: boolean }) {
             <>
               <section className="rounded-[var(--radius-card)] border border-line p-4" aria-label={t.yourPlan}>
                 <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">{t.yourPlan}</p>
-                <p className="mt-1 font-display text-lg font-medium text-ink">{plan.name}</p>
+                <p className="mt-1 font-display text-base font-semibold text-ink">{plan.name}</p>
                 <div className="mt-2">
                   <PlanSummary plan={{ ...plan, features: plan.features ?? billing.features }} billingCycle={billing.subscription.billingCycle} />
                 </div>
@@ -276,7 +276,7 @@ function GoLivePanel({ holding }: { holding: boolean }) {
                       className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary underline underline-offset-2"
                     >
                       {t.refundLink}
-                      <ExternalLink className="size-3.5" aria-hidden />
+                      <IconExternal className="size-3.5" aria-hidden />
                     </a>
                     {ticketId ? (
                       <Alert variant="success" className="mt-2">

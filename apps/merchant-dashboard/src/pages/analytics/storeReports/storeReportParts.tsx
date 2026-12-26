@@ -1,28 +1,32 @@
-import { useCallback, useId, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { IconCalendar, IconDownload, IconMoreReports, IconWarning } from "@/components/icons";
+import { HelpMark } from "@/components/HelpMark";
+import { IconDownload, IconMoreReports, IconWarning } from "@/components/icons";
 import { Button, Card, cn, ZLoader } from "@store-builder/ui";
 import { storeReportCsv, storeReportRangeRefused, type StoreReportName, type StoreReportQuery } from "@store-builder/api-client";
 import { PageHeader } from "@/components/PageHeader";
+import { DateRangePicker } from "@/components/date/DateRangePicker";
+import { useDatePresetNames } from "@/components/date/datePresets";
 import { ReportLinks, ReportTab, ReportTabState } from "@/components/report";
 import { PHONE_QUERY, useMediaQuery } from "@/components/report/useMediaQuery";
-import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { apiClient } from "@/lib/apiClient";
 import { isPermissionError } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { formatMinorMoney, formatOptions, formatPercentValue } from "@/lib/format";
+import { formatMoney, formatOptions, formatPercentValue } from "@/lib/format";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { fmt, getIntlLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useT } from "@/i18n/LocaleContext";
 import { REPORT_TAB_LABELS, REPORT_TAB_PATHS, type ReportTabKey } from "@/pages/reports/reportTabs";
 import { STORE_REPORT_STRINGS, STORE_REPORTS_INDEX, type StoreReportSlug } from "./storeReportStrings";
+import { dateFormat } from "@/lib/dates";
+import { dayString, storeToday } from "@/lib/reportRange";
 
 // ------------------------------------------------------------ date range --
 
-export type StoreReportPreset = "today" | "yesterday" | "7d" | "30d" | "90d" | "month" | "lastMonth" | "12m" | "custom";
+const PRESETS = ["today", "yesterday", "7d", "30d", "90d", "month", "lastMonth", "year", "12m"] as const;
+export type StoreReportPreset = (typeof PRESETS)[number] | "custom";
 
-const PRESETS: StoreReportPreset[] = ["today", "yesterday", "7d", "30d", "90d", "month", "lastMonth", "12m", "custom"];
 /** The reports' own default window when no dates are sent. */
 const DEFAULT_PRESET: StoreReportPreset = "90d";
 const DAY_MS = 86_400_000;
@@ -45,20 +49,6 @@ function isDay(text: string | null): text is string {
   return !!text && DAY_PATTERN.test(text) && utcToDay(dayToUtc(text)) === text;
 }
 
-/** Today on the store's own calendar (the reports count days in its time zone), or the browser's when unknown. */
-function storeToday(timeZone: string | undefined): string {
-  const now = new Date();
-  try {
-    const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
-    const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
-    const day = `${pick("year")}-${pick("month")}-${pick("day")}`;
-    if (isDay(day)) return day;
-  } catch {
-    /* a zone this browser doesn't know: fall through to its own day */
-  }
-  return utcToDay(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-}
-
 /** First and last day of a preset, both included. */
 function presetDays(preset: StoreReportPreset, today: string): [string, string] {
   const [year, month] = today.split("-").map(Number);
@@ -75,6 +65,8 @@ function presetDays(preset: StoreReportPreset, today: string): [string, string] 
       return [utcToDay(Date.UTC(year, month - 1, 1)), today];
     case "lastMonth":
       return [utcToDay(Date.UTC(year, month - 2, 1)), utcToDay(Date.UTC(year, month - 1, 0))];
+    case "year":
+      return [utcToDay(Date.UTC(year, 0, 1)), today];
     case "12m":
       return [shiftDay(today, -364), today];
     default:
@@ -106,14 +98,14 @@ export function useStoreReportRange(): StoreReportRangeState {
   const [params, setParams] = useSearchParams();
   const timeZone = currentWorkspace?.timezone;
   // One "today" per store and page: the window must not move (and refetch) while the page is open.
-  const today = useMemo(() => storeToday(timeZone), [timeZone]);
+  const today = useMemo(() => dayString(storeToday(timeZone)), [timeZone]);
 
   const rangeParam = params.get("range");
   const fromParam = params.get("from");
   const toParam = params.get("to");
   const shown = useMemo(() => {
     if (isDay(fromParam) && isDay(toParam)) return { preset: "custom" as StoreReportPreset, fromDay: fromParam, toDay: toParam };
-    const known = PRESETS.find((preset) => preset === rangeParam && preset !== "custom");
+    const known = PRESETS.find((preset) => preset === rangeParam);
     const preset = known ?? DEFAULT_PRESET;
     const [fromDay, toDay] = presetDays(preset, today);
     return { preset, fromDay, toDay };
@@ -195,76 +187,26 @@ export function useAddressValue<T>(inAddress: T, write: (next: T) => void): [T, 
   ];
 }
 
-const DATE_INPUT =
-  "h-11 rounded-[0.5rem] border border-line-strong bg-paper-raised px-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary md:h-9";
-
 /**
- * A day typed to the end. A date field hands over a value as soon as its three
- * parts are filled, so a year typed digit by digit arrives as 0002, 0020, 0202
- * before 2026: those wait in the field and ask for nothing.
+ * The period of a store report (DateRangePicker). An address written by hand
+ * with its start after its end is said under the control, and the report
+ * keeps the window it had; `refused` shows the same line when the server said
+ * so itself.
  */
-const wholeDay = (day: string) => day >= "2000-01-01" && day <= "2100-12-31";
-
-/**
- * The presets, and two date inputs once "custom" is picked. A start after the
- * end is said under the inputs and the report keeps the window
- * it had; `refused` shows the same line when the server said so itself.
- */
-export function StoreReportRangeBar({ range, refused = false, className }: { range: StoreReportRangeState; refused?: boolean; className?: string }) {
+export function StoreReportRangeBar({ range, refused = false, inline, className }: { range: StoreReportRangeState; refused?: boolean; /** Inside a sheet. */ inline?: boolean; className?: string }) {
   const t = useT(STORE_REPORT_STRINGS);
-  const errorId = useId();
-  const wrong = range.invalid || refused;
-  const [preset, setPreset] = useAddressValue(range.preset, range.setPreset);
-  // The two days as typed. A date being retyped is empty for a moment: the window waits for a whole day.
-  const [typed, setTyped] = useState({ from: range.fromDay, to: range.toDay });
-  const [seen, setSeen] = useState({ from: range.fromDay, to: range.toDay });
-  if (seen.from !== range.fromDay || seen.to !== range.toDay) {
-    setSeen({ from: range.fromDay, to: range.toDay });
-    setTyped({ from: range.fromDay, to: range.toDay });
-  }
-  function type(part: "from" | "to", day: string) {
-    const next = { ...typed, [part]: day };
-    setTyped(next);
-    if (wholeDay(next.from) && wholeDay(next.to)) range.setDays(next.from, next.to);
-  }
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative">
-          <IconCalendar className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
-          <Select
-            aria-label={t.rangeLabel}
-            value={preset}
-            onChange={(e) => setPreset(e.target.value as StoreReportPreset)}
-            className="h-11 w-auto ps-9 font-medium md:h-9"
-          >
-            {PRESETS.map((option) => (
-              <option key={option} value={option}>
-                {t[option]}
-              </option>
-            ))}
-          </Select>
-        </div>
-        {range.preset === "custom" && (
-          <>
-            <input
-              type="date"
-              aria-label={t.from}
-              aria-invalid={wrong || undefined}
-              aria-describedby={wrong ? errorId : undefined}
-              value={typed.from}
-              onChange={(e) => type("from", e.target.value)}
-              className={cn(DATE_INPUT, wrong && "border-danger")}
-            />
-            <span className="text-sm text-ink-soft" aria-hidden>
-              –
-            </span>
-            <input type="date" aria-label={t.to} value={typed.to} onChange={(e) => type("to", e.target.value)} className={DATE_INPUT} />
-          </>
-        )}
-      </div>
-      {wrong && (
-        <p id={errorId} role="alert" className="text-xs font-medium text-danger">
+      <DateRangePicker
+        inline={inline}
+        presets={PRESETS}
+        value={range.preset}
+        onPreset={range.setPreset}
+        days={range}
+        onDays={(days) => range.setDays(days.fromDay, days.toDay)}
+      />
+      {(range.invalid || refused) && (
+        <p role="alert" className="text-xs font-medium text-danger">
           {t.rangeInvalid}
         </p>
       )}
@@ -360,7 +302,7 @@ export function useHubBack(slug: StoreReportSlug): { to: string; label: string }
   if (isDay(from) && isDay(to)) {
     keep.set("from", from);
     keep.set("to", to);
-  } else if (range && PRESETS.some((preset) => preset === range && preset !== "custom")) {
+  } else if (range && PRESETS.some((preset) => preset === range)) {
     keep.set("range", range);
   }
   const query = keep.toString();
@@ -469,12 +411,16 @@ export function StoreReportShell<T>({
 export function StoreReportCard({
   title,
   note,
+  detail,
   aside,
   children,
   className,
 }: {
   title: string;
+  /** Behind the question mark beside the title. */
   note?: ReactNode;
+  /** A line that stays in view under the title: a unit, a count. */
+  detail?: ReactNode;
   /** At the end of the title line: a figure, a small switch. */
   aside?: ReactNode;
   children: ReactNode;
@@ -484,8 +430,11 @@ export function StoreReportCard({
     <Card data-report-chart="" className={cn("min-w-0 gap-0 p-4", className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h3 className="text-[15px] leading-6 font-semibold text-ink">{title}</h3>
-          {note && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{note}</p>}
+          <div className="flex items-center gap-1.5">
+            <h3 className="min-w-0 text-[15px] leading-6 font-semibold text-ink">{title}</h3>
+            {note && <HelpMark>{note}</HelpMark>}
+          </div>
+          {detail && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{detail}</p>}
         </div>
         {aside && <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-2">{aside}</div>}
       </div>
@@ -523,10 +472,11 @@ export function useStoreReportCsv(report: StoreReportName, params: StoreReportQu
 /** «اعرض آخر ١٢ شهر»: the one action of a report with nothing in its window. Nothing once the widest window is on. */
 export function LongerPeriodButton({ range }: { range: StoreReportRangeState }) {
   const c = useT(STORE_REPORT_STRINGS);
+  const names = useDatePresetNames();
   if (range.preset === "12m") return null;
   return (
     <Button type="button" className="min-h-11 rounded-full px-5" onClick={() => range.setPreset("12m")}>
-      {fmt(c.showPeriod, { period: c["12m"] })}
+      {fmt(c.showPeriod, { period: names["12m"] })}
     </Button>
   );
 }
@@ -557,7 +507,7 @@ export function ReportEmptyLine({ children }: { children: ReactNode }) {
 
 /** Minor units of the store currency, for display. */
 export function reportMoney(amountMinor: string | number | null | undefined, currency: string): string {
-  return formatMinorMoney(amountMinor, currency);
+  return formatMoney(amountMinor, currency);
 }
 
 /** A share of a whole, as the API sends it (83.3): "83%", and one decimal only below 10%. */
@@ -568,7 +518,7 @@ export function formatShare(percent: number): string {
 /** A day of the window, "2026-09-01" → "Sep 1, 2026" / «١ سبتمبر ٢٠٢٦» (the day as written, whatever the browser's zone). */
 export function formatReportDay(day: string): string {
   if (!isDay(day)) return day;
-  return new Intl.DateTimeFormat(getIntlLocale(), { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(
+  return dateFormat({ year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(
     new Date(dayToUtc(day))
   );
 }
@@ -578,7 +528,7 @@ export function monthLabel(month: string): string {
   const [year, index] = month.split("-").map(Number);
   const date = new Date(Date.UTC(year, (index || 1) - 1, 1));
   if (Number.isNaN(date.getTime())) return month;
-  return new Intl.DateTimeFormat(getIntlLocale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  return dateFormat({ month: "long", year: "numeric", timeZone: "UTC" }).format(date);
 }
 
 /** A variant in a report table: the product (a link to it), then its options and SKU. */

@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { Download } from "lucide-react";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
 import { exportFileStartOrders, type OrderExportCatalogue, type OrderExportParams } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { IconDownload } from "@/components/icons";
+import { IconButton } from "@/components/IconButton";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { textIn, fmt, useLocale, useT, say, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
+import { formatNumber } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -42,7 +44,7 @@ const STRINGS = {
     scopeFiltered: "يصدّر الطلبات المطابقة للبحث والتواريخ والتبويب الحالي.",
     scopeSelected: "يصدّر الطلبات المحددة ({count}).",
     scopeAll: "يصدّر كل طلبات المتجر. اختر تبويبًا أو تواريخ أولًا لتحديد جزء منها.",
-    masked: "أرقام الموبايل بتظهر مخفية جزئيًا في الملف إلا لو دورك يسمح بشوف أرقام العملاء كاملة.",
+    masked: "تظهر أرقام الهواتف مخفية جزئيًا في الملف، إلا إذا كان دورك يسمح برؤية أرقام العملاء كاملة.",
     rowPer: "الصفوف",
     rowPerOrder: "صف لكل طلب",
     rowPerItem: "صف لكل منتج",
@@ -98,10 +100,7 @@ export function ExportOrders({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="outline" size={size} className={size ? "min-h-11" : undefined} onClick={() => setOpen(true)}>
-        <Download className="size-4" aria-hidden />
-        {label ?? t.open}
-      </Button>
+      <IconButton icon={IconDownload} label={label ?? t.open} variant="outline" className={size ? undefined : "size-9"} onClick={() => setOpen(true)} />
       {open && <ExportOrdersDialog filters={filters} onClose={() => setOpen(false)} />}
     </>
   );
@@ -217,13 +216,13 @@ export function ExportOrdersDialog({ filters, onClose }: { filters: ExportOrders
       ) : (
         <div className="space-y-5">
           <p className="text-sm text-ink-soft">
-            {picked ? fmt(t.scopeSelected, { count: picked }) : filtered ? t.scopeFiltered : t.scopeAll} {fmt(t.limit, { max: catalogue.maxOrders.toLocaleString() })}
+            {picked ? fmt(t.scopeSelected, { count: picked }) : filtered ? t.scopeFiltered : t.scopeAll} {fmt(t.limit, { max: formatNumber(catalogue.maxOrders) })}
           </p>
           {background && <p className="text-sm text-ink-soft">{t.background}</p>}
           <p className="text-xs text-ink-soft">{t.masked}</p>
 
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-ink">{locale === "ar" ? "صيغة الملف" : "File format"}</legend>
+            <legend className="mb-2 text-sm font-medium text-ink">{say(locale, { en: "File format", ar: "صيغة الملف" })}</legend>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
               {(["csv", "xlsx"] as const).map((kind) => (
                 <label key={kind} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
@@ -258,14 +257,16 @@ export function ExportOrdersDialog({ filters, onClose }: { filters: ExportOrders
                 </button>
               </div>
             </div>
-            <div className="grid max-h-64 grid-cols-1 gap-x-6 gap-y-1.5 overflow-y-auto rounded-lg border border-line p-3 sm:grid-cols-2">
-              {visible.map((column) => (
-                <label key={column.key} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
-                  <input type="checkbox" checked={selected.includes(column.key)} onChange={() => toggle(column.key)} />
-                  <span>{locale === "ar" ? column.label.ar : column.label.en}</span>
-                  {column.perItem && <span className="text-xs text-ink-soft">· {t.perItemGroup}</span>}
-                </label>
-              ))}
+            <div className="max-h-64 overflow-y-auto rounded-lg border border-line">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-1.5 p-3 sm:grid-cols-2">
+                {visible.map((column) => (
+                  <label key={column.key} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+                    <input type="checkbox" checked={selected.includes(column.key)} onChange={() => toggle(column.key)} />
+                    <span>{textIn(column.label, locale)}</span>
+                    {column.perItem && <span className="text-xs text-ink-soft">· {t.perItemGroup}</span>}
+                  </label>
+                ))}
+              </div>
             </div>
             {chosen === 0 && <p className="mt-2 text-xs text-danger">{t.none}</p>}
           </fieldset>

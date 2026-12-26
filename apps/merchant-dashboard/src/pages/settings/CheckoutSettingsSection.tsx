@@ -6,6 +6,7 @@ import {
   type CheckoutFieldMode,
   type CheckoutSettings,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -39,7 +40,7 @@ const STRINGS = {
       "Choose which extra details shoppers are asked for at checkout. Name, phone and address are always required.",
     readOnlyTitle: "View only",
     readOnly: "Only the store owner, a workspace manager or an editor can change checkout fields.",
-    readOnlyForbidden: "Your role can't change checkout fields, so they're shown read-only. Ask the store owner if they need changing.",
+    readOnlyForbidden: "Your role can't change checkout fields. Ask the store owner if they need changing.",
     email: "Email",
     emailHint: "Used for order updates by email.",
     postal_code: "Postal code",
@@ -49,8 +50,7 @@ const STRINGS = {
     hidden: "Hidden",
     optional: "Optional",
     required: "Required",
-    quickFormNote:
-      "The quick order form on product pages stays short: it shows email and postal code only when you make them required.",
+    quickFormNote: "The quick order form on product pages shows email and postal code only when they are required.",
     save: "Save checkout fields",
     saving: "Saving…",
     reset: "Discard changes",
@@ -62,7 +62,7 @@ const STRINGS = {
       "اختر البيانات الإضافية التي تُطلب من المشتري عند إتمام الطلب. الاسم والهاتف والعنوان مطلوبة دائمًا.",
     readOnlyTitle: "عرض فقط",
     readOnly: "يمكن لمالك المتجر أو مدير مساحة العمل أو المحرر فقط تغيير حقول إتمام الطلب.",
-    readOnlyForbidden: "دورك لا يسمح بتغيير حقول إتمام الطلب، لذلك تظهر للعرض فقط. اطلب من مالك المتجر إذا احتاجت إلى تعديل.",
+    readOnlyForbidden: "دورك لا يسمح بتغيير حقول إتمام الطلب. اطلب من مالك المتجر إذا احتاجت إلى تعديل.",
     email: "البريد الإلكتروني",
     emailHint: "يُستخدم لإرسال تحديثات الطلب بالبريد.",
     postal_code: "الرمز البريدي",
@@ -72,8 +72,7 @@ const STRINGS = {
     hidden: "مخفي",
     optional: "اختياري",
     required: "مطلوب",
-    quickFormNote:
-      "نموذج الطلب السريع في صفحات المنتجات يظل مختصرًا: يعرض البريد الإلكتروني والرمز البريدي فقط عندما تجعلهما مطلوبين.",
+    quickFormNote: "نموذج الطلب السريع في صفحات المنتجات يعرض البريد الإلكتروني والرمز البريدي فقط عندما يكونان مطلوبين.",
     save: "حفظ حقول إتمام الطلب",
     saving: "جارٍ الحفظ…",
     reset: "تجاهل التغييرات",
@@ -137,8 +136,10 @@ export function CheckoutSettingsSection() {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
 
       <div className="mt-4 space-y-4">
         {!editable && (
@@ -214,21 +215,17 @@ function ModeField({
   onChange: (mode: CheckoutFieldMode) => void;
 }) {
   const labelId = useId();
-  const hintId = useId();
   return (
     <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0">
+      <div className="flex min-w-0 items-center gap-1.5">
         <p id={labelId} className="text-sm font-medium text-ink">
           {label}
         </p>
-        <p id={hintId} className="text-sm text-ink-soft">
-          {hint}
-        </p>
+        <HelpMark>{hint}</HelpMark>
       </div>
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        aria-describedby={hintId}
         className="flex shrink-0 flex-wrap gap-2"
       >
         {modes.map((mode) => {

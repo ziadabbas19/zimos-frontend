@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { Button, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { IconCaretDown } from "@/components/icons";
 import { Sheet } from "@/components/Sheet";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -110,7 +111,7 @@ export function FilterGroup({ label, hint, children, collapsible = false, defaul
               setPressed(true);
             }}
             // Drawn 8px wider than the column on each side, so its words line up with the other labels.
-            className="-mx-2 flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[0.75rem] px-2 py-1.5 text-start transition-[background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none"
+            className="-mx-2 flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[0.75rem] px-2 py-1.5 text-start transition-[background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/5 focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none"
           >
             <span className="block min-w-0 flex-1">
               <span className="block text-[13px] leading-5 font-semibold text-ink">{label}</span>
@@ -131,12 +132,10 @@ export function FilterGroup({ label, hint, children, collapsible = false, defaul
         </h3>
       ) : (
         <>
-          <h3 className="text-[13px] leading-5 font-semibold text-ink">{label}</h3>
-          {hint && (
-            <p data-slot="filter-hint" className="mt-0.5 text-xs leading-4 text-ink-soft">
-              {hint}
-            </p>
-          )}
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-[13px] leading-5 font-semibold text-ink">{label}</h3>
+            {hint && <HelpMark>{hint}</HelpMark>}
+          </div>
         </>
       )}
       <div
@@ -166,7 +165,7 @@ export interface FilterChoiceProps<T extends string> {
 // The same pill as a chip of the row over the list (ChipRow), so one filter looks the same in both places:
 // glass/list.css styles `.zimos-chip` once.
 const CHOICE =
-  "zimos-chip inline-flex h-10 max-w-full cursor-pointer items-center rounded-full px-3.5 text-sm font-medium select-none pointer-coarse:h-11 " +
+  "zimos-chip inline-flex h-9.5 max-w-full cursor-pointer items-center rounded-[var(--radius)] px-3.5 text-[13.5px] font-semibold select-none pointer-coarse:h-11 " +
   "transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:active:scale-100";
 const CHOICE_ON = "bg-primary text-primary-foreground forced-colors:bg-[color:Highlight] forced-colors:text-[color:HighlightText]";

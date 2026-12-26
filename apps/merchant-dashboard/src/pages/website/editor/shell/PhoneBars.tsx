@@ -261,11 +261,12 @@ export function PhoneSheets({
   presets: ReactNode;
   lookDirty: boolean;
   savingLook: boolean;
-  onSaveLook: () => void;
+  /** Absent when the look waits as a draft: only the way back is offered. */
+  onSaveLook?: () => void;
   onRevertLook: () => void;
 }) {
   const t = useT(SHELL_STRINGS);
-  const saveLook = (
+  const saveLook = onSaveLook && (
     <Button type="button" variant="secondary" className="rounded-full px-5" disabled={savingLook} onClick={onSaveLook}>
       {savingLook ? t.lookSaving : t.lookSave}
     </Button>

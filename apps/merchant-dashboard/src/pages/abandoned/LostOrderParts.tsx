@@ -11,7 +11,7 @@ import { RECOVERY_TONE, isMasked, reachable, type LostOrderRowActions } from "./
 
 const STRINGS = {
   en: {
-    send: "Send WhatsApp",
+    sendWord: "Send",
     sendTo: "Send the store's recovery message to {name} on WhatsApp",
     sending: "Sending…",
     reveal: "Show number",
@@ -24,7 +24,7 @@ const STRINGS = {
     openOrder: "Open order {order}",
   },
   ar: {
-    send: "إرسال واتساب",
+    sendWord: "إرسال",
     sendTo: "إرسال رسالة الاسترجاع الخاصة بالمتجر إلى {name} عبر واتساب",
     sending: "جارٍ الإرسال…",
     reveal: "إظهار الرقم",
@@ -54,7 +54,7 @@ export const PILL =
 export const PILL_LABELLED = "h-11 gap-1.5 px-4 text-sm pointer-fine:h-9 pointer-fine:px-3.5 pointer-fine:text-[13px]";
 export const PILL_ICON = "size-11 pointer-fine:size-9";
 export const PILL_CALL = "bg-primary-soft text-primary-dark hover:bg-primary hover:text-primary-foreground";
-export const PILL_WHATSAPP = "bg-success-soft text-success hover:bg-success hover:text-paper-raised";
+export const PILL_WHATSAPP = "bg-paper-sunken text-ink hover:bg-success hover:text-paper-raised";
 /** A quiet pane: «اظهر الرقم», the link to the order a checkout became. Its glass is `.zimos-lost-pill` (glass/recovery.css). */
 export const PILL_QUIET = "zimos-lost-pill bg-paper-raised text-ink ring-1 ring-line hover:bg-paper-sunken";
 
@@ -185,7 +185,7 @@ export function LostOrderAction({ session, actions }: { session: LostOrder; acti
         ) : (
           <IconWhatsApp className="size-4" aria-hidden />
         )}
-        <span aria-hidden>{t.send}</span>
+        <span aria-hidden>{t.sendWord}</span>
         {busy && <span className="sr-only">{t.sending}</span>}
       </button>
     );

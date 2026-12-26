@@ -1,14 +1,16 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
-import { ExternalLink, PartyPopper, PencilRuler } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { IconCaretRight, IconCelebrate, IconDraft, IconExternal } from "@/components/icons";
 import { Button, Card, CardContent, Input, Label, Alert, ZLoader } from "@store-builder/ui";
 import { apiErrorDetails, isApiErrorCode, type BusinessType, type PublicPlan, type Workspace } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAuth } from "@/context/AuthContext";
 import { useSlugCheck } from "@/lib/useSlugCheck";
+import { HelpMark } from "@/components/HelpMark";
 import { suggestSlug, storeHost, storeUrl } from "@/lib/storeAddress";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { apiClient } from "@/lib/apiClient";
+import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
 import { StoreAddressField } from "@/components/StoreAddressField";
 import { CopyButton } from "@/components/CopyButton";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -21,9 +23,10 @@ import { PlansStep } from "./subscription/PlansStep";
 const STRINGS = {
   en: {
     choose: "Choose a store",
-    setUp: "Let's set up your store",
+    setUp: "Set up your store",
     signedInAs: "Signed in as {email}.",
     signOut: "Sign out",
+    switchAccount: "Switch account",
     open: "Open",
     createTitle: "Create a new store",
     storeName: "Store name",
@@ -36,21 +39,21 @@ const STRINGS = {
     planGone: "That plan is no longer available. Choose another one.",
     planRequired: "Choose a plan for this store.",
     liveTitle: "{name} is live",
-    liveBody: "Your store has its own address. This is the link to share with customers.",
+    liveBody: "Share this link with customers.",
     draftTitle: "{name} is ready to build",
-    draftBody:
-      "Your store is in draft mode: add your products and design your website as you like. When you're ready, subscribe to publish it at this address.",
-    addressError: "We couldn't give your store the address you picked — {error} It was created at the address below instead.",
+    draftBody: "Your store is a draft. Subscribe when you're ready to publish it at this address.",
+    addressError: "We couldn't give your store the address you picked. {error} It was created at the address below instead.",
     linkLabel: "Your store link",
-    linkHint: "You can always find this link at the top of your dashboard.",
+    linkHint: "It's also at the top of your dashboard.",
     visit: "Visit store",
     copyLink: "Copy link",
   },
   ar: {
     choose: "اختر متجرًا",
-    setUp: "لنُعدّ متجرك",
+    setUp: "إعداد متجرك",
     signedInAs: "مسجّل الدخول باسم {email}.",
     signOut: "تسجيل الخروج",
+    switchAccount: "تبديل الحساب",
     open: "فتح",
     createTitle: "إنشاء متجر جديد",
     storeName: "اسم المتجر",
@@ -63,13 +66,12 @@ const STRINGS = {
     planGone: "هذه الخطة لم تعد متاحة. اختر خطة أخرى.",
     planRequired: "اختر خطة لهذا المتجر.",
     liveTitle: "{name} يعمل الآن",
-    liveBody: "أصبح لمتجرك عنوانه الخاص. هذا هو الرابط الذي تشاركه مع عملائك.",
+    liveBody: "شارك هذا الرابط مع عملائك.",
     draftTitle: "{name} جاهز للبناء",
-    draftBody:
-      "متجرك في وضع المسودة: أضف منتجاتك وصمّم موقعك كما تشاء. وعندما تكون جاهزًا، اشترك لنشره على هذا العنوان.",
-    addressError: "تعذّر منح متجرك العنوان الذي اخترته — {error} وأُنشئ على العنوان أدناه بدلًا منه.",
+    draftBody: "متجرك مسودة. اشترك عندما تكون جاهزًا لنشره على هذا العنوان.",
+    addressError: "تعذّر منح متجرك العنوان الذي اخترته. {error} وأُنشئ على العنوان أدناه بدلًا منه.",
     linkLabel: "رابط متجرك",
-    linkHint: "تجد هذا الرابط دائمًا أعلى لوحة التحكم.",
+    linkHint: "تجده أيضًا أعلى لوحة التحكم.",
     visit: "زيارة المتجر",
     copyLink: "نسخ الرابط",
   },
@@ -180,10 +182,16 @@ export function WorkspacePickerPage() {
     <AuthShell size="lg">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="font-display text-3xl font-medium text-ink">{workspaces.length > 0 ? t.choose : t.setUp}</h1>
+            <h1 className="font-display text-2xl font-bold text-ink">{workspaces.length > 0 ? t.choose : t.setUp}</h1>
             <p className="mt-2 text-sm text-ink-soft">
               {fmt(t.signedInAs, { email: user?.email ?? "" })}{" "}
               <SignOutButton className="min-h-11 cursor-pointer text-primary hover:underline">{t.signOut}</SignOutButton>
+              {/* No account menu on this page: the sign-in page lists the accounts of this device. */}
+              {MULTI_ACCOUNT_ENABLED && (
+                <Link to="/login" className="ms-4 inline-flex min-h-11 items-center text-primary hover:underline">
+                  {t.switchAccount}
+                </Link>
+              )}
             </p>
           </div>
         </div>
@@ -202,23 +210,27 @@ export function WorkspacePickerPage() {
                     onClick={() => goToDashboard(workspace.id)}
                     className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-[var(--radius-card)] border border-line bg-paper-raised px-5 py-4 text-start transition-colors hover:border-primary"
                   >
-                    <div>
-                      <p className="font-medium text-ink">{workspace.name}</p>
-                      <p className="text-xs text-ink-soft" dir="ltr">
-                        {storeHost(workspace.slug)}
+                    <span aria-hidden className="me-3 flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-base font-semibold text-primary">
+                      {(workspace.name || "?").charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium text-ink">{workspace.name}</p>
+                      <p className="truncate text-xs text-ink-soft">
+                        <bdi dir="ltr">{storeHost(workspace.slug)}</bdi>
                       </p>
                     </div>
-                    <span className="text-sm text-primary">
-                      {t.open} <span aria-hidden className="inline-block rtl:rotate-180">→</span>
+                    <span className="ms-3 inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+                      {t.open}
+                      <IconCaretRight className="size-4 rtl:-scale-x-100" aria-hidden />
                     </span>
                   </button>
                 ))}
               </div>
             )}
 
-            <Card className="mt-8">
-              <CardContent className="pt-6">
-                <h2 className="font-display text-lg font-medium text-ink">{t.createTitle}</h2>
+            <Card className="mt-6">
+              <CardContent>
+                <h2 className="font-display text-base font-semibold text-ink">{t.createTitle}</h2>
                 <form onSubmit={handleCreate} className="mt-4 space-y-4">
                   {error && <Alert variant="danger">{error}</Alert>}
                   <div className="space-y-1.5">
@@ -289,7 +301,7 @@ function StoreCreated({
     <AuthShell size="lg" className="max-w-5xl">
       <div className="max-w-2xl">
         <div className={draft ? "flex size-12 items-center justify-center rounded-full bg-primary-soft" : "flex size-12 items-center justify-center rounded-full bg-success-soft"}>
-          {draft ? <PencilRuler className="size-6 text-primary" aria-hidden /> : <PartyPopper className="size-6 text-success" aria-hidden />}
+          {draft ? <IconDraft className="size-6 text-primary" aria-hidden /> : <IconCelebrate className="size-6 text-success" aria-hidden />}
         </div>
         <h1 className="mt-4 font-display text-3xl font-medium text-ink">
           {fmt(draft ? t.draftTitle : t.liveTitle, { name: workspace.name })}
@@ -303,7 +315,10 @@ function StoreCreated({
         )}
 
         <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-paper-raised p-5">
-          <Label>{t.linkLabel}</Label>
+          <div className="flex items-center gap-1.5">
+            <Label>{t.linkLabel}</Label>
+            <HelpMark>{t.linkHint}</HelpMark>
+          </div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             {draft ? (
               <span className="font-display text-lg font-medium break-all text-ink" dir="ltr">
@@ -318,13 +333,12 @@ function StoreCreated({
             {!draft && (
               <Button variant="outline" className="min-h-11" asChild>
                 <a href={url} target="_blank" rel="noreferrer">
-                  <ExternalLink className="size-4" aria-hidden />
+                  <IconExternal className="size-4" aria-hidden />
                   {t.visit}
                 </a>
               </Button>
             )}
           </div>
-          <p className="mt-3 text-xs text-ink-soft">{t.linkHint}</p>
         </div>
       </div>
 

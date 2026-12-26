@@ -108,6 +108,6 @@ describe("the account settings", () => {
     setup({ locale: "ar" });
     expect(screen.getByRole("button", { name: "حفظ الاسم" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "تغيير البريد الإلكتروني" })).toBeInTheDocument();
-    expect(screen.getByText("رقم الموبايل")).toBeInTheDocument();
+    expect(screen.getByText("رقم الهاتف")).toBeInTheDocument();
   });
 });

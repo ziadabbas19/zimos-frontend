@@ -25,13 +25,14 @@ import { Section } from "@/components/Section";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
+import { IconGlobe, IconText } from "@/components/icons";
 import { ContentTranslationRows } from "./ContentTranslationRows";
 import { ShopperLanguageSection } from "./ShopperLanguageSection";
 
 const STRINGS = {
   en: {
     title: "Languages",
-    description: "Offer your store in more than one language. Shoppers switch language in the store; anything you have not translated shows in your store's own language.",
+    description: "Shoppers switch language in the store; anything you have not translated shows in your store's own language.",
     yourLanguage: "Store language",
     offer: "Offer",
     done: "{pct}% translated",
@@ -42,9 +43,9 @@ const STRINGS = {
     es: "Spanish",
     it: "Italian",
     de: "German",
-    interfaceNote: "The store's own buttons and labels are available in Arabic and English today; other languages translate your products, collections, pages and funnels.",
+    interfaceNote: "The store's buttons and labels come in Arabic and English only; other languages translate your products, collections, pages and funnels.",
     translate: "Translate your content",
-    translateDescription: "Write each text in the chosen language. Leave a box empty to keep the original. Pages and funnels show what is published.",
+    translateDescription: "Leave a box empty to keep the original. Pages and funnels show what is published.",
     language: "Language",
     products: "Products",
     collections: "Collections",
@@ -63,7 +64,7 @@ const STRINGS = {
   },
   ar: {
     title: "اللغات",
-    description: "اعرض متجرك بأكثر من لغة. المشتري يغيّر اللغة من المتجر؛ وما لم تترجمه يظهر بلغة متجرك الأصلية.",
+    description: "المشتري يغيّر اللغة من المتجر؛ وما لم تترجمه يظهر بلغة متجرك الأصلية.",
     yourLanguage: "لغة المتجر",
     offer: "تفعيل",
     done: "تمت ترجمة {pct}%",
@@ -74,14 +75,14 @@ const STRINGS = {
     es: "الإسبانية",
     it: "الإيطالية",
     de: "الألمانية",
-    interfaceNote: "أزرار وعناوين المتجر نفسها متاحة بالعربية والإنجليزية حاليًا؛ اللغات الأخرى تترجم منتجاتك وتصنيفاتك وصفحاتك والفانلز.",
+    interfaceNote: "أزرار المتجر وعناوينه بالعربية والإنجليزية فقط؛ اللغات الأخرى تترجم منتجاتك ومجموعاتك وصفحاتك ومسارات البيع.",
     translate: "ترجمة محتواك",
-    translateDescription: "اكتب كل نص باللغة المختارة. اترك الخانة فارغة للإبقاء على الأصل. الصفحات والفانلز بتظهر زي ما هي منشورة.",
+    translateDescription: "اترك الخانة فارغة للإبقاء على الأصل. تعرض الصفحات ومسارات البيع ما هو منشور.",
     language: "اللغة",
     products: "المنتجات",
     collections: "التصنيفات",
     pages: "الصفحات",
-    funnels: "الفانلز",
+    funnels: "مسارات البيع",
     shell: "الرأس والتذييل",
     kind: "ما الذي تترجمه",
     original: "الأصل",
@@ -136,7 +137,7 @@ export function LanguagesTab() {
     <DataState loading={overview.loading} error={overview.error} onRetry={() => void overview.refresh()}>
       {data && (
         <div className="space-y-5">
-          <Section title={t.title} description={t.description}>
+          <Section title={t.title} icon={IconGlobe} tone="green" description={t.description}>
             <ul className="divide-y divide-line">
               {data.available.map((code) => {
                 const row = data.languages.find((l) => l.locale === code);
@@ -181,24 +182,29 @@ export function LanguagesTab() {
 
           <ShopperLanguageSection />
 
-          <Section title={t.translate} description={t.translateDescription}>
+          <Section title={t.translate} icon={IconText} tone="violet" description={t.translateDescription}>
             {active === "" ? (
               <Alert>{t.noLanguage}</Alert>
             ) : (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  <Select
-                    aria-label={t.language}
-                    className="w-auto"
-                    value={active}
-                    onChange={(e) => setLocale(e.target.value as StoreLocale)}
-                  >
-                    {extra.map((l) => (
-                      <option key={l.locale} value={l.locale}>
-                        {t[l.locale]}
-                      </option>
-                    ))}
-                  </Select>
+                  {/* One extra language is not a choice: its name is enough. */}
+                  {extra.length === 1 ? (
+                    <span className="text-sm font-semibold text-ink">{t[active]}</span>
+                  ) : (
+                    <Select
+                      aria-label={t.language}
+                      className="w-auto"
+                      value={active}
+                      onChange={(e) => setLocale(e.target.value as StoreLocale)}
+                    >
+                      {extra.map((l) => (
+                        <option key={l.locale} value={l.locale}>
+                          {t[l.locale]}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
                   <FilterTabs
                     label={t.kind}
                     value={kind}

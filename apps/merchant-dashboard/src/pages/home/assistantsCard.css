@@ -1,0 +1,64 @@
+/* Home's assistants card (AssistantsCard): a pane of frosted glass with the brand's own
+   light behind it, so it is seen beside the white chart. The light is drawn already soft
+   (no blur to pay for), stands still, and is strongest in the corners the text leaves
+   empty. */
+.assistants-card {
+  --light: color-mix(in srgb, var(--brand) 40%, transparent);
+  --light-low: color-mix(in srgb, var(--brand) 30%, transparent);
+  --pane: rgb(255 255 255 / 0.3);
+  --pane-rim: rgb(255 255 255 / 0.9);
+  --pane-shade: color-mix(in srgb, var(--brand) 22%, transparent);
+  --reflection: rgb(255 255 255 / 0.32);
+}
+.dark .assistants-card {
+  --light: color-mix(in srgb, var(--brand) 60%, transparent);
+  --light-low: color-mix(in srgb, var(--brand) 42%, transparent);
+  --pane: rgb(255 255 255 / 0.04);
+  --pane-rim: rgb(255 255 255 / 0.18);
+  --pane-shade: rgb(0 0 0 / 0.3);
+  --reflection: rgb(255 255 255 / 0.05);
+}
+.glass-app main .home-numbers .assistants-card[data-slot] {
+  background-color: color-mix(in srgb, var(--brand) 9%, var(--color-paper-raised));
+  background-image: radial-gradient(circle at 0% 0%, var(--light), transparent 58%), radial-gradient(circle at 100% 100%, var(--light-low), transparent 62%);
+  --tw-ring-color: color-mix(in srgb, var(--brand) 34%, transparent);
+  box-shadow: 0 0 0 1px var(--tw-ring-color), 0 22px 44px -26px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+.assistants-glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background-color: var(--pane);
+  box-shadow:
+    inset 0 0 0 1px var(--pane-rim),
+    inset 0 2px 1px -1px var(--pane-rim),
+    inset 0 -18px 28px -20px var(--pane-shade);
+}
+/* The reflection of a window, over the corner the text leaves empty. */
+.assistants-glass::before {
+  content: "";
+  position: absolute;
+  inset-block: -30%;
+  inset-inline-end: -12%;
+  width: 34%;
+  background-color: var(--reflection);
+  transform: rotate(24deg);
+}
+.assistants-tile {
+  background-color: rgb(255 255 255 / 0.85);
+  box-shadow:
+    inset 0 0 0 1px var(--pane-rim),
+    0 6px 14px -10px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+.dark .assistants-tile {
+  background-color: rgb(255 255 255 / 0.1);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .assistants-glass {
+    background-color: var(--color-paper-raised);
+  }
+  .assistants-glass::before {
+    display: none;
+  }
+}

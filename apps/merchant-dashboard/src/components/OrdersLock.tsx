@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Lock, Wallet } from "lucide-react";
+import { IconLock, IconWallet } from "@/components/icons";
 import { Button, cn } from "@store-builder/ui";
 import { LOCKED_MASK, type LockedOrdersSummary, type Order, type OrderLockReason } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMinorMoney, formatMoney } from "@/lib/format";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useToast } from "@/components/Toast";
 import { LOW_ORDERS, ordersCovered, useWorkspaceAccess } from "@/lib/workspaceAccess";
@@ -38,12 +38,12 @@ const STRINGS = {
     coversNone: "Balance used up",
     lowTitle: "Your balance covers fewer than {count} orders. Top it up so new orders keep their customer details.",
     emptyTitle: "Your balance can't pay the next order's fee: new orders' customer details are hidden until you top up.",
-    okTitle: "Your balance pays {fee} for each order you confirm; free orders go first.",
+    okTitle: "Your balance pays {fee} for every order that comes in; free orders go first.",
     topUp: "Top up",
     renew: "Renew",
     lockedBalance: "You have {orders} worth {amount} whose customer details are hidden. Top up your balance to see them.",
     lockedSubscription: "You have {orders} worth {amount} whose customer details are hidden. Renew your subscription to see them.",
-    dueReady: "Paid online and waiting for their fee: {orders}. Your balance can pay it now.",
+    dueReady: "Waiting for their fee: {orders}. Your balance can pay it now.",
     settle: "Pay the fees and open them",
     settling: "Opening…",
     settled: "Opened: {orders}.",
@@ -64,12 +64,12 @@ const STRINGS = {
     coversNone: "نفد الرصيد",
     lowTitle: "رصيدك يكفي أقل من {count} طلبات. اشحنه حتى تظهر بيانات العملاء في الطلبات الجديدة.",
     emptyTitle: "رصيدك لا يكفي لرسم الطلب التالي: بيانات العملاء في الطلبات الجديدة مخفية حتى تشحنه.",
-    okTitle: "يُخصم {fee} من رصيدك عن كل طلب تؤكده، وتُستخدم الطلبات المجانية أولًا.",
+    okTitle: "يُخصم {fee} من رصيدك عن كل طلب يصلك، وتُستخدم الطلبات المجانية أولًا.",
     topUp: "اشحن الرصيد",
     renew: "جدّد الاشتراك",
     lockedBalance: "لديك {orders} بقيمة {amount} بيانات عملائها مخفية. اشحن رصيدك لتظهر.",
     lockedSubscription: "لديك {orders} بقيمة {amount} بيانات عملائها مخفية. جدّد اشتراكك لتظهر.",
-    dueReady: "المدفوع منها إلكترونيًا وينتظر رسومه: {orders}، ورصيدك يكفي الآن.",
+    dueReady: "ينتظر رسومه: {orders}، ورصيدك يكفي الآن.",
     settle: "ادفع الرسوم وافتحها",
     settling: "جارٍ الفتح…",
     settled: "تم فتح {orders}.",
@@ -128,7 +128,7 @@ export function BalanceWidget({ className }: { className?: string }) {
   const label = `${t.balanceLabel}: ${formatMinorMoney(wallet.balance, wallet.currency)} · ${coverText}`;
   const pill = cn(
     "flex h-9 shrink-0 items-center gap-1.5 rounded-full border ps-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-primary",
-    canTopUp ? "pe-2.5 sm:pe-1" : "pe-2.5",
+    canTopUp ? "pe-2.5 xl:pe-1" : "pe-2.5",
     tone === "danger"
       ? "border-danger/40 bg-danger-soft text-danger"
       : tone === "low"
@@ -138,13 +138,14 @@ export function BalanceWidget({ className }: { className?: string }) {
   );
   const body = (
     <>
-      <Wallet className="size-4 shrink-0" aria-hidden />
-      {/* On a phone: the orders it covers only; the whole pill opens the top-up. */}
-      <span className="tabular hidden whitespace-nowrap sm:inline">{formatMinorMoney(wallet.balance, wallet.currency)}</span>
-      <span className="hidden opacity-60 sm:inline" aria-hidden>
+      <IconWallet className="size-4 shrink-0" aria-hidden />
+      {/* The balance and its button stand on a wide screen, and the orders it covers with them where the bar
+          has room for all three. Narrower: those orders, on a phone their number only; the whole pill opens the top-up. */}
+      <span className="tabular hidden whitespace-nowrap xl:inline">{formatMinorMoney(wallet.balance, wallet.currency)}</span>
+      <span className="hidden opacity-60 min-[85rem]:inline" aria-hidden>
         ·
       </span>
-      <span className="whitespace-nowrap">
+      <span className="whitespace-nowrap xl:max-[85rem]:hidden">
         <span className="sm:hidden" aria-hidden>
           {count}
         </span>
@@ -153,8 +154,9 @@ export function BalanceWidget({ className }: { className?: string }) {
       {canTopUp && (
         <span
           className={cn(
-            "ms-0.5 hidden h-7 items-center rounded-full px-2.5 font-semibold whitespace-nowrap text-white sm:inline-flex",
-            tone === "danger" ? "bg-danger" : "bg-primary"
+            "ms-0.5 hidden h-7 items-center rounded-full px-2.5 font-semibold whitespace-nowrap xl:inline-flex",
+            // Filled once the balance is running out; until then it is one more thing in the bar.
+            tone === "danger" ? "bg-danger text-white" : tone === "low" ? "bg-primary text-primary-foreground" : "bg-paper-sunken text-ink"
           )}
         >
           {t.topUp}
@@ -177,7 +179,7 @@ export function BalanceWidget({ className }: { className?: string }) {
 /**
  * The banner above home, the orders list and the confirmation queue while
  * some open orders are locked: how many and what they are worth, the way to
- * open them, and — when orders paid online wait for their fee and the
+ * open them, and — when orders wait for their fee and the
  * balance can pay it now — the button that takes it.
  */
 export function LockedOrdersBanner({ className, onChanged }: { className?: string; onChanged?: () => void }) {
@@ -211,7 +213,7 @@ export function LockedOrdersBanner({ className, onChanged }: { className?: strin
   if (!on || !summary || summary.count === 0 || !workspaceId) return null;
   const subscription = summary.reason === "subscription";
   const main = summary.totals[0];
-  const amount = summary.totals.map((x) => formatMinorMoney(x.amount, x.currency)).join(" + ") || formatMinorMoney(0, main?.currency ?? "EGP");
+  const amount = summary.totals.map((x) => formatMoney(x.amount, x.currency)).join(" + ") || formatMoney(0, main?.currency);
   const canAct = BILLING_ROLES.includes(currentWorkspace?.role ?? "");
   // Settling confirms orders: POST /orders/locked/settle needs orders.manage, which the accountant lacks.
   const canSettle = canManageOrderFulfilment(currentWorkspace?.role) && !subscription && summary.due > 0 && summary.canPay;
@@ -240,7 +242,7 @@ export function LockedOrdersBanner({ className, onChanged }: { className?: strin
         className
       )}
     >
-      <Lock className="size-4 shrink-0 text-danger" aria-hidden />
+      <IconLock className="size-4 shrink-0 text-danger" aria-hidden />
       <div className="min-w-0 flex-1 space-y-1">
         <p>{fmt(subscription ? t.lockedSubscription : t.lockedBalance, { orders: countOf("order", summary.count), amount })}</p>
         {canSettle && <p className="text-ink-soft">{fmt(t.dueReady, { orders: countOf("order", summary.due) })}</p>}
@@ -274,7 +276,7 @@ export function LockedBadge({ reason, className }: { reason?: OrderLockReason; c
         className
       )}
     >
-      <Lock className="size-3" aria-hidden />
+      <IconLock className="size-3" aria-hidden />
       {t.badge}
     </span>
   );
@@ -285,7 +287,7 @@ export function HiddenValue({ className }: { className?: string }) {
   const t = useT(STRINGS);
   return (
     <span title={t.hiddenTitle} className={cn("inline-flex items-center gap-1 text-ink-soft", className)}>
-      <Lock className="size-3.5 shrink-0" aria-hidden />
+      <IconLock className="size-3.5 shrink-0" aria-hidden />
       <span>{t.hidden}</span>
     </span>
   );
@@ -304,7 +306,7 @@ export function LockedOrderNotice({ order, className }: { order: Pick<Order, "co
       data-testid="locked-order-notice"
       className={cn("flex flex-wrap items-start gap-2 rounded-[0.5rem] border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-ink", className)}
     >
-      <Lock className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+      <IconLock className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
       <p className="min-w-0 flex-1">{subscription ? t.noticeSubscription : t.noticeBalance}</p>
       {canAct && (
         <Link to={subscription ? RENEW_PATH : TOP_UP_PATH} className="inline-flex min-h-11 items-center font-semibold text-danger underline underline-offset-2">

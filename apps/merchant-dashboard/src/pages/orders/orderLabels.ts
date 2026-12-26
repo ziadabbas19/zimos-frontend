@@ -3,6 +3,7 @@ import type {
   ConfirmationState,
   FinancialState,
   FulfillmentState,
+  Order,
   OrderStage,
   PaymentMethod,
   RiskFlag,
@@ -64,6 +65,7 @@ const LABELS = {
     pay_valu: "valU installments",
     pay_kiosk: "Kiosk (Aman / Masary)",
     pay_bank_transfer: "Bank transfer",
+    pay_cash: "Cash",
     // risk flags
     risk_blacklisted_customer: "Blocked customer",
     risk_duplicate_order: "Possible duplicate order",
@@ -125,12 +127,13 @@ const LABELS = {
     pay_valu: "تقسيط valU",
     pay_kiosk: "الدفع في الكشك (أمان / مصاري)",
     pay_bank_transfer: "تحويل بنكي",
+    pay_cash: "نقدًا",
     risk_blacklisted_customer: "عميل محظور",
-    risk_duplicate_order: "أوردر مكرر محتمل",
-    risk_phone_daily_limit: "أوردرات كثيرة اليوم",
-    risk_high_rejection_customer: "يرفض الأوردرات كثيرًا",
+    risk_duplicate_order: "طلب مكرر محتمل",
+    risk_phone_daily_limit: "طلبات كثيرة اليوم",
+    risk_high_rejection_customer: "يرفض الطلبات كثيرًا",
     risk_max_items_exceeded: "قطع كثيرة من نفس المنتج",
-    risk_ip_order_rate: "أوردرات متقاربة من نفس العنوان",
+    risk_ip_order_rate: "طلبات متقاربة من نفس العنوان",
     risk_outside_country: "طلب من دولة أخرى",
     risk_vpn_ip: "عنوان VPN أو سيرفر",
     risk_low_delivery_rate: "نسبة استلام منخفضة",
@@ -162,8 +165,18 @@ export const STAGE_TONE: Record<OrderStage, BadgeTone> = {
   delivery_failed: "danger",
   delivered: "success",
   returned: "danger",
+  // Closed, and nothing left to do about it.
   cancelled: "neutral",
 };
+
+/**
+ * Whether the confirmation call is part of this order's story: cash on
+ * delivery, a hand transfer, or an order somebody already answered for. One
+ * paid online or at the till waits for no call.
+ */
+export function hasConfirmation(order: Pick<Order, "paymentMethod" | "confirmationState" | "manualPayment">): boolean {
+  return order.paymentMethod === "cod" || Boolean(order.manualPayment) || order.confirmationState !== "pending";
+}
 
 function pick(t: Record<LabelKey, string>, prefix: string, value: string | null | undefined): string {
   if (!value) return "—";

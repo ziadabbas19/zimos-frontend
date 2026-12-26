@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { FileText, Languages, LayoutTemplate, Megaphone, PackagePlus, ScanSearch, Sparkles, Store } from "lucide-react";
+import { IconAnnounce, IconDocument, IconLanguage, IconLayout, IconPackagePlus, IconScanSearch, IconSparkle, IconStore } from "@/components/icons";
 import { Alert, Button, Card, ZLoader } from "@store-builder/ui";
 import {
   AI_DIALECTS,
@@ -40,7 +40,7 @@ import { AdCreativesTool, PageReviewTool, StoreBuilderTool } from "./AiStudioP2"
 const STRINGS = {
   en: {
     title: "AI studio",
-    description: "Draft product listings, landing pages, translations, policies, ads and a whole store, and review your pages. Everything it writes is a draft until you publish it.",
+    description: "Drafts product listings, landing pages, translations, policies, ads and a whole store, and reviews your pages. Nothing goes live until you publish it.",
     tabs: "AI tool",
     tab_product: "Product",
     tab_page: "Landing page",
@@ -50,7 +50,7 @@ const STRINGS = {
     tab_ad_creatives: "Ad creatives",
     tab_store_builder: "Build a store",
     testProvider: "Test provider",
-    testProviderHint: "The test provider returns sample text so you can try the flow. Real generation starts when an AI provider is connected.",
+    testProviderHint: "You get sample text for now. Real generation starts once an AI provider is connected.",
     unavailable: "AI is not available on this store yet.",
     usage: "{used} requests this month",
     usageOf: "{used} of {limit} requests this month",
@@ -61,6 +61,10 @@ const STRINGS = {
     dialect_english: "English",
     dialect_french: "French",
     generate: "Generate",
+    needsName: "Write the product's name first.",
+    needsProduct: "Choose a product first.",
+    needsProducts: "You have no products yet. Add one, then come back.",
+    needsText: "Write the text to translate first.",
     generating: "Generating…",
     again: "Generate again",
     failed: "The generation failed: {error}",
@@ -94,7 +98,7 @@ const STRINGS = {
     template_short: "Short: hero, features, order",
     sections: "{count} sections",
     pagePath: "Page address",
-    pagePathHint: "Letters, numbers and dashes — e.g. summer-offer.",
+    pagePathHint: "Letters, numbers and dashes, e.g. summer-offer.",
     createPage: "Add as a draft page",
     pageCreated: "Draft page added to your website.",
     openEditor: "Open it in the website editor",
@@ -116,7 +120,7 @@ const STRINGS = {
   },
   ar: {
     title: "استوديو الذكاء الاصطناعي",
-    description: "جهّز مسودات للمنتجات وصفحات الهبوط والترجمة والسياسات والإعلانات ومتجر كامل، وقيّم صفحاتك. كل ما يكتبه يبقى مسودة حتى تنشره أنت.",
+    description: "مسودات للمنتجات وصفحات الهبوط والترجمة والسياسات والإعلانات ومتجر كامل، وتقييم لصفحاتك. لا يظهر شيء في المتجر حتى تنشره أنت.",
     tabs: "أداة الذكاء الاصطناعي",
     tab_product: "منتج",
     tab_page: "صفحة هبوط",
@@ -126,7 +130,7 @@ const STRINGS = {
     tab_ad_creatives: "إعلانات",
     tab_store_builder: "بناء متجر",
     testProvider: "مزوّد تجريبي",
-    testProviderHint: "المزوّد التجريبي يرجّع نصًا نموذجيًا لتجربة الخطوات. التوليد الحقيقي يبدأ عند ربط مزوّد ذكاء اصطناعي.",
+    testProviderHint: "النتيجة الآن نص نموذجي. التوليد الحقيقي يبدأ عند ربط مزوّد ذكاء اصطناعي.",
     unavailable: "الذكاء الاصطناعي غير متاح على هذا المتجر بعد.",
     usage: "{used} طلب هذا الشهر",
     usageOf: "{used} من {limit} طلب هذا الشهر",
@@ -137,6 +141,10 @@ const STRINGS = {
     dialect_english: "الإنجليزية",
     dialect_french: "الفرنسية",
     generate: "ولّد",
+    needsName: "اكتب اسم المنتج أولًا.",
+    needsProduct: "اختر منتجًا أولًا.",
+    needsProducts: "لا توجد لديك منتجات بعد. أضف منتجًا ثم عد إلى هنا.",
+    needsText: "اكتب النص المراد ترجمته أولًا.",
     generating: "جارٍ التوليد…",
     again: "ولّد مرة أخرى",
     failed: "فشل التوليد: {error}",
@@ -170,7 +178,7 @@ const STRINGS = {
     template_short: "قصير: واجهة، مميزات، طلب",
     sections: "{count} أقسام",
     pagePath: "عنوان الصفحة",
-    pagePathHint: "حروف إنجليزية وأرقام وشرطات — مثل summer-offer.",
+    pagePathHint: "حروف إنجليزية وأرقام وشرطات، مثل summer-offer.",
     createPage: "أضفها كصفحة مسودة",
     pageCreated: "أُضيفت الصفحة كمسودة إلى موقعك.",
     openEditor: "افتحها في محرر الموقع",
@@ -195,15 +203,15 @@ const STRINGS = {
 type T = Record<keyof (typeof STRINGS)["en"], string>;
 /** The studio's tools; the suggested WhatsApp reply lives in the inbox. */
 type StudioTab = Exclude<AiFeature, "wa_reply">;
-const TABS: { value: StudioTab; icon: typeof Sparkles }[] = [
-  { value: "product", icon: PackagePlus },
-  { value: "page", icon: LayoutTemplate },
-  { value: "translate", icon: Languages },
-  { value: "policies", icon: FileText },
+const TABS: { value: StudioTab; icon: typeof IconSparkle }[] = [
+  { value: "product", icon: IconPackagePlus },
+  { value: "page", icon: IconLayout },
+  { value: "translate", icon: IconLanguage },
+  { value: "policies", icon: IconDocument },
   // P2 (AiStudioP2.tsx).
-  { value: "page_review", icon: ScanSearch },
-  { value: "ad_creatives", icon: Megaphone },
-  { value: "store_builder", icon: Store },
+  { value: "page_review", icon: IconScanSearch },
+  { value: "ad_creatives", icon: IconAnnounce },
+  { value: "store_builder", icon: IconStore },
 ];
 
 /** Runs one generation and keeps its job: start → poll → result or error. */
@@ -259,7 +267,7 @@ export function ToolLayout({ form, result, busy, error }: { form: ReactNode; res
     <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <Card className="gap-0 self-start p-4">{form}</Card>
       <Card className="min-h-64 gap-0 p-4">
-        <h2 className="text-sm font-semibold text-ink">{t.result}</h2>
+        <h2 className="text-base font-semibold text-ink">{t.result}</h2>
         <div className="mt-3">
           {error && <Alert variant="danger">{error}</Alert>}
           {busy && (
@@ -275,13 +283,17 @@ export function ToolLayout({ form, result, busy, error }: { form: ReactNode; res
   );
 }
 
-export function SubmitRow({ busy, hasResult, disabled }: { busy: boolean; hasResult: boolean; disabled?: boolean }) {
+/** Generate. `needs` is what is still missing above it, said under the button that waits for it. */
+export function SubmitRow({ busy, hasResult, needs }: { busy: boolean; hasResult: boolean; needs?: string | false }) {
   const t = useT(STRINGS);
   return (
-    <Button type="submit" className="w-full" disabled={busy || disabled}>
-      <Sparkles className="size-4" aria-hidden />
-      {busy ? t.generating : hasResult ? t.again : t.generate}
-    </Button>
+    <div className="space-y-1.5">
+      <Button type="submit" className="w-full" disabled={busy || Boolean(needs)}>
+        <IconSparkle className="size-4" aria-hidden />
+        {busy ? t.generating : hasResult ? t.again : t.generate}
+      </Button>
+      {needs && !busy && <p className="text-center text-xs text-ink-soft">{needs}</p>}
+    </div>
   );
 }
 
@@ -344,7 +356,7 @@ function ProductTool({ onDone }: { onDone: () => void }) {
           {/* §19.2: the photos go to the model and become the draft's media. */}
           <ImageListField label={t.photos} hint={t.photosHint} value={form.imageUrls} onChange={(imageUrls) => setForm({ ...form, imageUrls: imageUrls.slice(0, 6) })} />
           <DialectField value={form.dialect} onChange={(dialect) => setForm({ ...form, dialect })} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={form.name.trim().length < 2} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={form.name.trim().length < 2 && t.needsName} />
         </form>
       }
       result={
@@ -468,7 +480,7 @@ function PageTool({ onDone }: { onDone: () => void }) {
             )}
           </Field>
           <DialectField value={dialect} onChange={setDialect} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={!productId} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={!productId && (products.data?.length === 0 ? t.needsProducts : t.needsProduct)} />
         </form>
       }
       result={
@@ -493,7 +505,7 @@ function PageTool({ onDone }: { onDone: () => void }) {
               ))}
             </ol>
             {applied ? (
-              <Link to={`/website/${applied.websiteId}/edit`} className="inline-block text-sm font-medium text-primary hover:underline">
+              <Link to={`/website/${applied.websiteId}/edit?page=${applied.id}`} className="inline-block text-sm font-medium text-primary hover:underline">
                 {t.openEditor} (<bdi dir="ltr">{applied.path}</bdi>) →
               </Link>
             ) : (
@@ -541,7 +553,7 @@ function TranslateTool({ onDone }: { onDone: () => void }) {
             {(props) => <Textarea {...props} rows={8} maxLength={5000} value={source} onChange={(e) => setSource(e.target.value)} />}
           </Field>
           <DialectField value={target} onChange={setTarget} label={t.target} />
-          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} disabled={!source.trim()} />
+          <SubmitRow busy={gen.busy} hasResult={Boolean(gen.job)} needs={!source.trim() && t.needsText} />
         </form>
       }
       result={

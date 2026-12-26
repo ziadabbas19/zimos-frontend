@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Image as ImageIcon, Trash2, Upload } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconImage, IconUpload } from "@/components/icons";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
 import type { MediaAsset } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -16,7 +17,7 @@ const LIBRARY_LIMIT = 60;
 const STRINGS = {
   en: {
     favicon: "Icon link (favicon)",
-    faviconHint: "A square PNG or ICO, at least 32×32. Upload one, pick one from your media library, or paste a link.",
+    faviconHint: "A square PNG or ICO, at least 32×32.",
     upload: "Upload icon",
     preparing: "Preparing…",
     uploading: "Uploading…",
@@ -24,7 +25,6 @@ const STRINGS = {
     remove: "Remove",
     preview: "Icon preview",
     libraryTitle: "Choose an icon",
-    libraryDescription: "Pick one of the images you've uploaded to this store.",
     libraryEmpty: "No images in the library yet.",
     libraryError: "The library could not be loaded.",
     use: "Use this image",
@@ -34,7 +34,7 @@ const STRINGS = {
   },
   ar: {
     favicon: "رابط الأيقونة (favicon)",
-    faviconHint: "صورة مربعة PNG أو ICO بحجم 32×32 على الأقل. ارفع صورة أو اخترها من مكتبة الصور أو الصق رابطًا.",
+    faviconHint: "صورة مربعة PNG أو ICO بحجم 32×32 على الأقل.",
     upload: "رفع أيقونة",
     preparing: "جارٍ التجهيز…",
     uploading: "جارٍ الرفع…",
@@ -42,7 +42,6 @@ const STRINGS = {
     remove: "إزالة",
     preview: "معاينة الأيقونة",
     libraryTitle: "اختر أيقونة",
-    libraryDescription: "اختر إحدى الصور التي رفعتها لهذا المتجر.",
     libraryEmpty: "لا توجد صور في المكتبة بعد.",
     libraryError: "تعذّر تحميل المكتبة.",
     use: "استخدام هذه الصورة",
@@ -128,18 +127,15 @@ export function FaviconField({
 
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" disabled={locked} onClick={() => inputRef.current?.click()}>
-          {busy ? <ZLoader size="sm" /> : <Upload aria-hidden />}
+          {busy ? <ZLoader size="sm" /> : <IconUpload aria-hidden />}
           {busy === "preparing" ? t.preparing : busy === "uploading" ? t.uploading : t.upload}
         </Button>
         <Button size="sm" variant="outline" disabled={locked} onClick={() => setLibraryOpen(true)}>
-          <ImageIcon aria-hidden />
+          <IconImage aria-hidden />
           {t.library}
         </Button>
         {value && (
-          <Button size="sm" variant="ghost" disabled={locked} onClick={() => onChange("")}>
-            <Trash2 aria-hidden />
-            {t.remove}
-          </Button>
+          <IconButton icon={IconDelete} label={t.remove} disabled={locked} onClick={() => onChange("")} />
         )}
       </div>
 
@@ -206,7 +202,7 @@ function LibraryPicker({
   }, [open, workspaceId]);
 
   return (
-    <Modal open={open} onClose={onClose} title={t.libraryTitle} description={t.libraryDescription}>
+    <Modal open={open} onClose={onClose} title={t.libraryTitle}>
       {failed ? (
         <Alert variant="danger">{t.libraryError}</Alert>
       ) : images === null ? (

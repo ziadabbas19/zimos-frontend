@@ -1,27 +1,21 @@
+import { inLanguage } from "@/i18n/LocaleContext";
 import { EXTRA_AR } from "./builderExtraBlocks";
-import { createContext, useContext } from "react";
 import type { PageElementType } from "@store-builder/api-client";
+import type { EditorLocale } from "./editorUi";
 import { SHOWCASE_LABEL_AR } from "./showcaseBlocks";
 import { XS_CONTENT_AR, XS_FIELD_AR, XS_HINT_AR, XS_LABEL_AR, XS_OPTION_AR, XS_PRESET_AR, XS_TYPES } from "./xsBlocks";
 
 /**
- * Language for the shared page-editor pieces — the field inspector, the block
- * library, the image pickers. The website editor provides the dashboard's own
- * language (LocaleContext); the funnel builder provides the language its
- * merchant picked.
+ * The Arabic of the page editor's blocks: their names, fields, hints, options
+ * and ready content.
  *
  * English strings stay where they are (ELEMENT_SPECS, BLOCK_PRESETS, the
  * components); this module only holds the Arabic side and falls back to the
- * English value for anything it doesn't know.
+ * English value for anything it doesn't know. That English goes through the
+ * dictionary of the language the dashboard is read in (LocaleContext).
  */
 
-export type EditorLocale = "en" | "ar";
-
-export const EditorLocaleContext = createContext<EditorLocale>("en");
-
-export function useEditorLocale(): EditorLocale {
-  return useContext(EditorLocaleContext);
-}
+export { EditorLocaleContext, editorUi, useEditorLocale, type EditorLocale, type EditorUi } from "./editorUi";
 
 const ELEMENT_LABEL_AR: Record<PageElementType, string> = {
   heading: "عنوان",
@@ -67,6 +61,7 @@ const ELEMENT_LABEL_AR: Record<PageElementType, string> = {
   upsell_accept_button: "زر قبول العرض",
   upsell_decline_link: "رابط رفض العرض",
   repeater: "مكرر",
+  html_block: "كود HTML",
   ...SHOWCASE_LABEL_AR,
   ...XS_LABEL_AR,
 };
@@ -163,36 +158,36 @@ const FIELD_LABEL_AR: Record<string, string> = {
   "gallery.layout": "شكل العرض",
   "hero_slider.height": "الارتفاع على الكمبيوتر (بكسل)",
   "hero_slider.heightTablet": "الارتفاع على التابلت (بكسل)",
-  "hero_slider.heightMobile": "الارتفاع على الموبايل (بكسل)",
+  "hero_slider.heightMobile": "الارتفاع على الهاتف (بكسل)",
 };
 
 const FIELD_HINT_AR: Record<string, string> = {
-  "countdown.endsAt": "تاريخ ووقت ثابتين — نفس الموعد لكل زائر.",
+  "countdown.endsAt": "تاريخ ووقت ثابتان، والموعد نفسه لكل زائر.",
   "countdown.endsInHours": "إذا لم تحدد تاريخا: يحوله النشر إلى تاريخ ثابت.",
   "button.contactTags": "في مسار البيع: تضاف إلى العميل الذي يضغطه بعد أن يطلب.",
   "upsell_accept_button.contactTags": "في مسار البيع: تضاف إلى العميل الذي يضغطه بعد أن يطلب.",
   "upsell_decline_link.contactTags": "في مسار البيع: تضاف إلى العميل الذي يضغطه بعد أن يطلب.",
-  "cod_form.contactTags": "في الفانل: تضاف للعميل لما يطلب.",
-  "rich_text.text": "نص عادي فقط في هذا المحرر — أدوات التنسيق قادمة لاحقا.",
-  "video.aspect": "اتركه فارغا لاستخدام شكل الفيديو الأصلي.",
-  "image.alt": "بيوصف الصورة لقارئات الشاشة.",
-  "image.width": "نسبة من عرض العمود — أو اسحب ركن الصورة في المعاينة. يحل محل الحجم؛ اتركه فارغا لاستخدام الحجم.",
-  "image.ratio": "إطار ثابت للصورة: أي صورة ترفعها تملؤه وتقص على مقاسه. اتركه فارغا لتحتفظ الصورة بشكلها الأصلي.",
-  "image.focusY": "يستخدم مع شكل الصورة: الجزء الذي يبقى ظاهرا عند قص الصورة. اتركه فارغا للوسط.",
+  "cod_form.contactTags": "في مسار البيع: تُضاف إلى العميل عندما يطلب.",
+  "rich_text.text": "نص عادي فقط في هذا المحرر. أدوات التنسيق قادمة لاحقًا.",
+  "video.aspect": "اتركه فارغًا لاستخدام شكل الفيديو الأصلي.",
+  "image.alt": "يصف الصورة لقارئات الشاشة.",
+  "image.width": "نسبة من عرض العمود، أو اسحب ركن الصورة في المعاينة. يحل محل الحجم؛ اتركه فارغًا لاستخدام الحجم.",
+  "image.ratio": "إطار ثابت للصورة: أي صورة ترفعها تملؤه وتقص على مقاسه. اتركه فارغًا لتحتفظ الصورة بشكلها الأصلي.",
+  "image.focusY": "يستخدم مع شكل الصورة: الجزء الذي يبقى ظاهرًا عند قص الصورة. اتركه فارغًا للوسط.",
   "image.focusX": "البداية هي الجهة اليمنى في الصفحة العربية واليسرى في الصفحة الإنجليزية.",
-  "image_banner.focusY": "مساحة البانر لا تطابق شكل الصورة غالبا، فيقتطع جزء من الصورة. اختر الجزء الذي يجب أن يبقى ظاهرا، أو اتركه فارغا للوسط.",
+  "image_banner.focusY": "مساحة البانر لا تطابق شكل الصورة غالبًا، فيقتطع جزء من الصورة. اختر الجزء الذي يجب أن يبقى ظاهرًا، أو اتركه فارغًا للوسط.",
   "image_banner.focusX": "البداية هي الجهة اليمنى في الصفحة العربية واليسرى في الصفحة الإنجليزية.",
-  "product_cards.tabs": "تبويب لكل مجموعة: اكتب اسم المجموعة كما يظهر في رابطها، أو اتركه فارغا لتبويب يعرض أحدث المنتجات. مع وجود تبويبات لا يستخدم حقل «المجموعة» أعلاه. التبويب الذي لا يحتوي على منتجات لا يظهر للعملاء.",
-  "embed.url": "رابط للتضمين. السيرفر بيرفض الـ HTML الخام.",
-  "product_card.productId": "اتركه فارغا ليعرض أحدث منتج.",
+  "product_cards.tabs": "تبويب لكل مجموعة: اكتب اسم المجموعة كما يظهر في رابطها، أو اتركه فارغًا لتبويب يعرض أحدث المنتجات. مع وجود تبويبات لا يستخدم حقل «المجموعة» أعلاه. التبويب الذي لا يحتوي على منتجات لا يظهر للعملاء.",
+  "embed.url": "رابط للتضمين. يرفض الخادم كود HTML الخام.",
+  "product_card.productId": "اتركه فارغًا ليعرض أحدث منتج.",
   "shoppable_image.imageId": "انسخه من الكتالوج ← الصور التفاعلية.",
   "shader_hero.height": "تتحرك الخلفية بألوان متجرك نفسه.",
-  "hero_slider.heightMobile": "اتركه فارغا ليأخذ السلايدر شكله المعتاد على الموبايل: ٤ عرضا إلى ٥ ارتفاعا، وبحد أقصى ٥٦٠ بكسل.",
-  "product_3d.productId": "اتركه فارغا ليعرض أحدث منتج.",
+  "hero_slider.heightMobile": "اتركه فارغًا ليأخذ السلايدر شكله المعتاد على الهاتف: 4 عرضًا إلى 5 ارتفاعًا، وبحد أقصى 560 بكسل.",
+  "product_3d.productId": "اتركه فارغًا ليعرض أحدث منتج.",
   "product_3d.modelUrl":
-    "اتركه فارغا لاستخدام ملف GLB المرفوع مع صور المنتج. بدون ملف يخفى هذا القسم.",
-  "orbit_gallery.collectionId": "اتركه فارغا ليعمل على الكتالوج كله.",
-  "xs_rail.collectionId": "اتركه فارغا ليعمل على الكتالوج كله.",
+    "اتركه فارغًا لاستخدام ملف GLB المرفوع مع صور المنتج. بدون ملف يخفى هذا القسم.",
+  "orbit_gallery.collectionId": "اتركه فارغًا ليعمل على الكتالوج كله.",
+  "xs_rail.collectionId": "اتركه فارغًا ليعمل على الكتالوج كله.",
   "xs_rail.caption": "يظهر حتى يدير العميل قطعة إلى الأمام، فيظهر اسمها مكانه.",
   "xs_rail.hanger":
     "يعلق كل منتج بصورته الأولى، وصورته الثانية هي ظهره. أجمل ما يكون بصور بخلفية شفافة، والمنتج الذي بلا صورة يرسم بلونه.",
@@ -201,7 +196,7 @@ const FIELD_HINT_AR: Record<string, string> = {
   "scroll_story.steps": "لكل خطوة صورتها، وتظهر مع تمرير العميل.",
   "marquee.items":
     "كل عبارة بضع كلمات فقط. يتوقف الشريط عندما يمرر العميل المؤشر فوقه أو يصل إليه بلوحة المفاتيح، ويبقى ثابتا لمن يطلب حركة أقل.",
-  "comparison.rows": "كلام قصير في كل خانة — أو اكتب yes أو no لتظهر علامة صح أو خطأ.",
+  "comparison.rows": "كلام قصير في كل خانة، أو اكتب yes أو no لتظهر علامة صح أو خطأ.",
   "gallery.layout": "يتجاهل العرض التلقائي عدد الأعمدة، ويعرض الصور بعرض الصفحة واحدة تلو الأخرى.",
 };
 
@@ -250,33 +245,33 @@ const OPTION_LABEL_AR: Record<string, string> = {
 
 /** Keyed by BlockPreset.key. */
 const PRESET_AR: Record<string, { label: string; description: string }> = {
-  repeater: { label: "مكرر", description: "كارت لكل ميزة أو رأي أو سؤال أو تقييم من منتج الصفحة." },
-  "cod-form": { label: "نموذج الطلب", description: "اختيارات المنتج ونموذج الشراء — العميل يطلب من غير ما يسيب الصفحة." },
+  repeater: { label: "مكرر", description: "بطاقة لكل ميزة أو رأي أو سؤال أو تقييم من منتج الصفحة." },
+  "cod-form": { label: "نموذج الطلب", description: "اختيارات المنتج ونموذج الشراء. يطلب العميل دون مغادرة الصفحة." },
   "product-price": { label: "سعر المنتج", description: "السعر الحقيقي للمنتج ومعاه السعر قبل الخصم." },
   "reviews-list": { label: "تقييمات العملاء", description: "التقييمات المعتمدة للمنتج بنجومها." },
   "stars-display": { label: "تقييم بالنجوم", description: "صف نجوم وجنبه سطر قصير." },
   "currency-converter": { label: "محول العملة", description: "يعرض الأسعار تقريبيا بعملة أخرى من عملات متجرك (الإعدادات ← العملات)." },
   "cart-summary": { label: "ملخص السلة", description: "محتوى سلة العميل والطريق لإتمام الطلب." },
-  "order-summary": { label: "ملخص الطلب", description: "الطلب الذي أتمه العميل للتو — لصفحة الشكر." },
-  "upsell-actions": { label: "أزرار العرض", description: "«نعم، أضفه» و«لا شكرا» لصفحة العرض في مسار البيع." },
+  "order-summary": { label: "ملخص الطلب", description: "الطلب الذي أتمه العميل للتو، لصفحة الشكر." },
+  "upsell-actions": { label: "أزرار العرض", description: "«نعم، أضفه» و«لا شكرًا» لصفحة العرض في مسار البيع." },
   tabs: { label: "تبويبات", description: "أكتر من جزء نص ورا صف عناوين." },
   toggle: { label: "عنصر قابل للفتح", description: "عنوان واحد يتفتح ويظهر نص أكتر." },
-  carousel: { label: "صور متحركة", description: "صور بتتحرك واحدة ورا التانية." },
+  carousel: { label: "صور متحركة", description: "صور تتحرك واحدة بعد الأخرى." },
   "text-link": { label: "رابط نصي", description: "رابط بسيط لصفحة أو لعنوان خارجي." },
   // Ready-made store sections (BLOCK_PRESETS: the "store" group).
   "store-hero-slideshow": { label: "واجهة المتجر مع شرائح", description: "شريط عروض متحرك، وشرائح صور بعرض الشاشة، وأول زر شراء." },
-  "store-departments": { label: "تسوق حسب القسم", description: "صف صور للأقسام وتحت كل صورة اسمها — ومن هنا يبدأ التصفح." },
+  "store-departments": { label: "تسوق حسب القسم", description: "صف صور للأقسام وتحت كل صورة اسمها. ومن هنا يبدأ التصفح." },
   "store-product-floor": { label: "قسم منتجات", description: "عنوان وسطر وشبكة منتجات من الكتالوج الخاص بك." },
   "store-promo-duo": { label: "لافتتا عروض", description: "لافتتان متجاورتان، لكل منهما عنوانها ورابطها." },
   "store-feature-banner": { label: "صورة كبيرة مع عرض", description: "صورة في جانب، وعنوان وفقرة وزر في الجانب الآخر." },
   "store-brand-strip": { label: "شريط العلامات التجارية", description: "صف لشعارات العلامات التجارية لديك تحت عنوان واحد." },
   "store-journal": { label: "صف المدونة", description: "أربع بطاقات مقالات، في كل بطاقة صورة وعنوان وسطر." },
   "store-service-row": { label: "صف الخدمات", description: "الأمور الأربعة التي يسأل عنها العميل: الشحن، والخدمة، والاسترجاع، والدفع." },
-  "store-banner-wide": { label: "لافتة بعرض الصفحة", description: "صورة واحدة بعرض الصفحة كلها — لموسم أو تشكيلة أو تخفيضات." },
+  "store-banner-wide": { label: "لافتة بعرض الصفحة", description: "صورة واحدة بعرض الصفحة كلها، لموسم أو تشكيلة أو تخفيضات." },
   "store-banner-duo": { label: "لافتتان", description: "صورتان متجاورتان، لكل منهما رابطها." },
   "store-banner-trio": { label: "ثلاث لافتات", description: "ثلاث صور متساوية في صف واحد." },
   "store-lookbook-quad": { label: "أربع صور مربعة", description: "عنوان فوق أربع صور، وتحت كل صورة اسمها." },
-  "store-mosaic": { label: "فسيفساء صور", description: "صورة طويلة بجانبها صورتان فوق بعضهما — كتالوج إطلالات بلا شرائح." },
+  "store-mosaic": { label: "فسيفساء صور", description: "صورة طويلة بجانبها صورتان فوق بعضهما، كتالوج إطلالات بلا شرائح." },
   "store-footer": { label: "تذييل المتجر", description: "القسم الأخير: كلمة عن المتجر، وثلاثة أعمدة روابط، وأيقونات الدفع." },
   hero: { label: "واجهة ترحيبية", description: "عنوان كبير وسطر نص وزر يدعو للشراء." },
   heading: { label: "عنوان", description: "عنوان قسم منفرد." },
@@ -286,19 +281,20 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   button: { label: "زر", description: "زر واحد يدعو إلى إجراء." },
   testimonial: { label: "رأي عميل", description: "كلام عميل مع تقييم." },
   faq: { label: "أسئلة شائعة", description: "أسئلة وإجاباتها." },
-  accordion: { label: "أكورديون", description: "صفوف بتتفتح وتتقفل." },
+  accordion: { label: "أكورديون", description: "صفوف تُفتح وتُغلق." },
   form: { label: "نموذج", description: "نموذج تواصل أو تسجيل." },
   image: { label: "صورة", description: "صورة واحدة، وممكن تبقى رابط." },
   gallery: { label: "معرض صور", description: "مجموعة صور في شبكة." },
   video: { label: "فيديو أو كود تضمين", description: "الصق رابط فيديو أو كود تضمين، أو ارفع ملف MP4." },
   embed: { label: "تضمين", description: "تضمين صفحة خارجية برابط." },
-  "html-code": { label: "كود HTML", description: "كود HTML الخاص بك في هذا المكان من الصفحة — يعمل على دومين متجرك فقط." },
+  "html-code": { label: "كود HTML", description: "كود HTML الخاص بك في هذا المكان من الصفحة. يعمل على دومين متجرك فقط." },
   map: { label: "خريطة", description: "اعرض عنوانك على الخريطة." },
   icon: { label: "أيقونة", description: "أيقونة زخرفية واحدة." },
   social: { label: "روابط التواصل", description: "روابط حساباتك على السوشيال ميديا." },
+  html: { label: "كود HTML", description: "كود HTML و CSS الخاص بك، في إطار مستقل." },
   products: { label: "شبكة منتجات", description: "شبكة منتجات من الكتالوج." },
   offer: { label: "منتج واحد", description: "ركز على منتج واحد بزر شراء." },
-  collections: { label: "المجموعات", description: "خلي العميل يتصفح بالمجموعة." },
+  collections: { label: "المجموعات", description: "دع العميل يتصفح حسب المجموعة." },
   countdown: { label: "عداد تنازلي", description: "عداد يحمس على عرض لفترة محدودة." },
   cart: { label: "السلة", description: "محتويات سلة العميل." },
   divider: { label: "فاصل", description: "خط أفقي بين الأقسام." },
@@ -308,7 +304,7 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   "living-hero": { label: "واجهة متحركة", description: "شاشة افتتاحية تتحرك بهدوء بألوان متجرك." },
   "product-3d": { label: "منتج مجسم", description: "يدير العميل المنتج بإصبعه. يتطلب ملف ‎.glb‎." },
   "orbit-gallery": { label: "عرض دوار", description: "منتجات على أسطوانة دوارة بدل الشبكة العادية." },
-  "scroll-story": { label: "قصة مع التمرير", description: "قبل وبعد، أو كيف يصنع — خطوة بخطوة مع التمرير." },
+  "scroll-story": { label: "قصة مع التمرير", description: "قبل وبعد، أو كيف يصنع، خطوة بخطوة مع التمرير." },
   "hero-trust": {
     label: "واجهة مع أسباب الثقة",
     description: "شاشة افتتاحية ومعها الأسباب التي تجعل العميل الجديد يثق بك.",
@@ -319,17 +315,17 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   "hero-slideshow": {
     label: "عرض تلقائي للصور",
-    description: "صورك بعرض الصفحة وتتبدل تلقائيا — مع زر إيقاف وتشغيل ونقاط للتنقل.",
+    description: "صورك بعرض الصفحة وتتبدل تلقائيًا، مع زر إيقاف وتشغيل ونقاط للتنقل.",
   },
   features: { label: "مميزاتك", description: "عنوان قصير والمميزات التي تريد أن يتذكرها العميل." },
   "why-us": {
     label: "لماذا تشتري منا",
-    description: "إجابات عما يمنع العميل من الشراء — صف لكل مخاوف.",
+    description: "إجابات عما يمنع العميل من الشراء، صف لكل تساؤل.",
   },
   "bundle-offer": { label: "عروض وباقات", description: "سطر عن الباقة، والمنتجات التي تتضمنها، وزر لباقي العروض." },
   "before-after": {
     label: "قبل وبعد",
-    description: "خطوتان مع التمرير — الحال قبل وبعد. أضف صورة لكل منهما.",
+    description: "خطوتان مع التمرير: الحال قبل وبعد. أضف صورة لكل منهما.",
   },
   "product-showcase-3d": {
     label: "عرض منتج مجسم",
@@ -341,7 +337,7 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   "flash-offer": { label: "عرض لفترة محدودة", description: "عداد تنازلي فوق شروط العرض وزر شراء." },
   "shipping-returns": {
     label: "الشحن والاستبدال",
-    description: "أين تشحن، وكيف تستبدل، وماذا تقبل — بكلماتك أنت.",
+    description: "أين تشحن، وكيف تستبدل، وماذا تقبل، بكلماتك أنت.",
   },
   "claims-strip": {
     label: "شريط عبارات متحرك",
@@ -349,17 +345,17 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   comparison: {
     label: "جدول مقارنة",
-    description: "عمودك بجانب البديل، صفا بصف — بكلماتك أنت ودون ذكر أسماء.",
+    description: "عمودك بجانب البديل، صفًا بصف، بكلماتك أنت ودون ذكر أسماء.",
   },
   testimonials: {
     label: "آراء العملاء",
-    description: "ثلاث بطاقات آراء فارغة — املأها بآراء عملاء حقيقيين لديك.",
+    description: "ثلاث بطاقات آراء فارغة. املأها بآراء عملاء حقيقيين لديك.",
   },
 
   // مكتبة الأقسام — أقسام موزعة على أعمدة، جاهزة لتضاف إلى الصفحة كما هي.
   "announcement-bar": {
     label: "شريط إعلان",
-    description: "سطر واحد بلون علامتك أعلى الصفحة — عرض، أو ملاحظة عن الشحن، أو تاريخ.",
+    description: "سطر واحد بلون علامتك أعلى الصفحة: عرض، أو ملاحظة عن الشحن، أو تاريخ.",
   },
   "hero-split": {
     label: "واجهة بصورة",
@@ -375,15 +371,15 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   bento: {
     label: "شبكة بينتو",
-    description: "أربع بطاقات بمقاسين — صورة وسطر في كل منها، كما تعرض مواقع التطبيقات مميزاتها.",
+    description: "أربع بطاقات بمقاسين: صورة وسطر في كل منها، كما تعرض مواقع التطبيقات مميزاتها.",
   },
   "footer-links": {
     label: "روابط التذييل",
-    description: "قائمتا روابط وحساباتك على وسائل التواصل جنبا إلى جنب، لأسفل الصفحة.",
+    description: "قائمتا روابط وحساباتك على وسائل التواصل جنبًا إلى جنب، لأسفل الصفحة.",
   },
   "feature-grid-3": {
     label: "ثلاث بطاقات مميزات",
-    description: "ثلاث بطاقات، في كل منها أيقونة وعنوان قصير وسطر — صف المميزات الكلاسيكي.",
+    description: "ثلاث بطاقات، في كل منها أيقونة وعنوان قصير وسطر، وهو صف المميزات المعتاد.",
   },
   "feature-grid-4": {
     label: "أربع مميزات",
@@ -395,15 +391,15 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   "text-image": {
     label: "نص وصورة",
-    description: "الاثنان نفسهما بالعكس: النص أولا ثم الصورة — بدل بينهما على طول الصفحة.",
+    description: "الاثنان نفسهما بالعكس: النص أولًا ثم الصورة. بدل بينهما على طول الصفحة.",
   },
   multirow: {
     label: "قصة متبادلة",
-    description: "خطوتان أو ثلاث، صورة ونص في كل منها بالتناوب — كيف يصنع أو كيف يعمل، خطوة بخطوة.",
+    description: "خطوتان أو ثلاث، صورة ونص في كل منها بالتناوب، كيف يصنع أو كيف يعمل، خطوة بخطوة.",
   },
   "related-products": {
     label: "منتجات أخرى قد تعجبك",
-    description: "صف صغير تحت المحتوى الأساسي — منتجات مشابهة يراها العميل.",
+    description: "صف صغير تحت المحتوى الأساسي، منتجات مشابهة يراها العميل.",
   },
   "newsletter-banner": {
     label: "نشرة بريدية بصورة",
@@ -411,7 +407,7 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   "rich-text-band": {
     label: "شريط نص طويل",
-    description: "عنوان فوق نص طويل — قصتك، أو طريقتك، أو وعدك للعميل.",
+    description: "عنوان فوق نص طويل: قصتك، أو طريقتك، أو وعدك للعميل.",
   },
   "faq-split": {
     label: "أسئلة شائعة في عمودين",
@@ -427,7 +423,7 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   "trust-badges": {
     label: "علامات ثقة",
-    description: "أربع رسائل طمأنة صغيرة في صف ضيق — الشحن، والاستبدال، والدفع، والدعم.",
+    description: "أربع رسائل طمأنة صغيرة في صف ضيق: الشحن، والاستبدال، والدفع، والدعم.",
   },
   "comparison-pitch": {
     label: "مقارنة بكلمة",
@@ -435,11 +431,11 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   "pricing-tiers": {
     label: "باقات",
-    description: "ثلاث بطاقات — اسم، وسطر، وما تتضمنه، وزر. الأسعار تكتبها أنت.",
+    description: "ثلاث بطاقات: اسم، وسطر، وما تتضمنه، وزر. الأسعار تكتبها أنت.",
   },
   "video-hero": {
     label: "افتتاحية بفيديو",
-    description: "الفيديو الخاص بك أولا، ثم عنوان وسطر وزر في المنتصف.",
+    description: "الفيديو الخاص بك أولًا، ثم عنوان وسطر وزر في المنتصف.",
   },
   "logo-strip": {
     label: "شريط شعارات",
@@ -447,11 +443,11 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   collage: {
     label: "كولاج صور",
-    description: "أربع صور في صفين بعروض مختلفة — واحدة عريضة بجانب أخرى ضيقة، ثم العكس.",
+    description: "أربع صور في صفين بعروض مختلفة: واحدة عريضة بجانب أخرى ضيقة، ثم العكس.",
   },
   "stats-row": {
     label: "صف أرقام",
-    description: "أربعة أرقام كبيرة وتحت كل منها كلمة — طلبات، سنوات، مدن. الأرقام تكتبها أنت.",
+    description: "أربعة أرقام كبيرة وتحت كل منها كلمة: طلبات، سنوات، مدن. الأرقام تكتبها أنت.",
   },
   steps: {
     label: "كيف يعمل",
@@ -459,15 +455,15 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   timeline: {
     label: "خط زمني",
-    description: "عنوان، ثم محطاتك في قائمتين متجاورتين — الأقدم أولا.",
+    description: "عنوان، ثم محطاتك في قائمتين متجاورتين، الأقدم أولًا.",
   },
   team: {
     label: "الفريق",
-    description: "ثلاثة أشخاص — صورة واسم وسطر لكل منهم. املأها من فريقك أنت.",
+    description: "ثلاثة أشخاص: صورة واسم وسطر لكل منهم. املأها من فريقك أنت.",
   },
   "testimonial-wall": {
     label: "جدار الآراء",
-    description: "عنوان وثلاث بطاقات آراء فارغة متجاورة — املأها بآراء عملاء حقيقيين.",
+    description: "عنوان وثلاث بطاقات آراء فارغة متجاورة. املأها بآراء عملاء حقيقيين.",
   },
   "testimonial-spotlight": {
     label: "رأي واحد بارز",
@@ -479,7 +475,7 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   "process-story": {
     label: "كيف يصنع",
-    description: "عنوان وسطر، ثم ثلاث خطوات مع التمرير — أضف صورة لكل منها.",
+    description: "عنوان وسطر، ثم ثلاث خطوات مع التمرير. أضف صورة لكل منها.",
   },
   "collection-tiles": {
     label: "بلاطات المجموعات",
@@ -495,7 +491,7 @@ const PRESET_AR: Record<string, { label: string; description: string }> = {
   },
   "bundle-tiers": {
     label: "ثلاثة عروض",
-    description: "ثلاثة منتجات متجاورة، لكل منها زر شراء — اختر منتجا لكل عمود.",
+    description: "ثلاثة منتجات متجاورة، لكل منها زر شراء. اختر منتجًا لكل عمود.",
   },
   "countdown-band": {
     label: "شريط العداد",
@@ -528,7 +524,7 @@ const SECTION_SETTING_OPTION_AR: Record<string, string> = {
   "aspect.4:3": "كلاسيكي (4:3)",
   "maxWidth.container": "متوسط",
   "maxWidth.full": "العرض الكامل",
-  "padding.tight": "ضيقة جدا",
+  "padding.tight": "ضيقة جدًا",
   "padding.compact": "ضيقة",
   "padding.normal": "عادية",
   "padding.roomy": "واسعة",
@@ -585,7 +581,7 @@ Object.assign(PRESET_AR, {
   "showcase-trust-strip": { label: SHOWCASE_LABEL_AR.trust_strip, description: "أربعة أسباب للثقة بك، كل سبب في بطاقة." },
   "showcase-bundle-cards": { label: SHOWCASE_LABEL_AR.bundle_cards, description: "منتجات مجموعة في بطاقات صغيرة مناسبة للهاتف." },
   "showcase-need-picker": { label: SHOWCASE_LABEL_AR.need_picker, description: "تبويبات يختار منها المتسوق احتياجه، ولكل احتياج منتج." },
-  "showcase-product-rail": { label: SHOWCASE_LABEL_AR.product_rail, description: "منتجات مجموعة تتحرك أمام المتسوق تلقائيا." },
+  "showcase-product-rail": { label: SHOWCASE_LABEL_AR.product_rail, description: "منتجات مجموعة تتحرك أمام المتسوق تلقائيًا." },
   "showcase-video-reels": { label: SHOWCASE_LABEL_AR.video_reels, description: "مقاطع طولية متجاورة، مع المنتج الظاهر في كل مقطع." },
   "showcase-product-shelf": { label: SHOWCASE_LABEL_AR.product_shelf, description: "مجموعة منتجات في صف واحد بأسهم ونقاط." },
   "showcase-product-cards": { label: SHOWCASE_LABEL_AR.product_cards, description: "مجموعة منتجات في شبكة بطاقات مع زر الإضافة إلى السلة." },
@@ -604,7 +600,7 @@ Object.assign(SECTION_SETTING_LABEL_AR, EXTRA_AR.sectionLabels);
 Object.assign(SECTION_SETTING_OPTION_AR, EXTRA_AR.sectionOptions);
 
 export function elementLabel(type: PageElementType, fallback: string, locale: EditorLocale): string {
-  return locale === "ar" ? (ELEMENT_LABEL_AR[type] ?? fallback) : fallback;
+  return locale === "ar" ? (ELEMENT_LABEL_AR[type] ?? fallback) : inLanguage(fallback);
 }
 
 /**
@@ -613,7 +609,8 @@ export function elementLabel(type: PageElementType, fallback: string, locale: Ed
  * Zimos's own blocks in the library, where elementLabel keeps it.
  */
 export function elementName(type: PageElementType, fallback: string, locale: EditorLocale): string {
-  return elementLabel(type, fallback, locale).replace(/\s*\((?:template look|شكل قالب)\)$/u, "");
+  const name = elementLabel(type, fallback, locale);
+  return /\((?:template look|شكل قالب)\)$/u.test(locale === "ar" ? name : fallback) ? name.replace(/\s*[(（][^()（）]*[)）]$/u, "") : name;
 }
 
 export function fieldLabel(
@@ -622,7 +619,7 @@ export function fieldLabel(
   fallback: string,
   locale: EditorLocale
 ): string {
-  if (locale !== "ar") return fallback;
+  if (locale !== "ar") return inLanguage(fallback);
   return FIELD_LABEL_AR[`${type}.${key}`] ?? FIELD_LABEL_AR[key] ?? fallback;
 }
 
@@ -632,12 +629,12 @@ export function fieldHint(
   fallback: string | undefined,
   locale: EditorLocale
 ): string | undefined {
-  if (locale !== "ar" || fallback === undefined) return fallback;
+  if (locale !== "ar" || fallback === undefined) return inLanguage(fallback);
   return FIELD_HINT_AR[`${type}.${key}`] ?? fallback;
 }
 
 export function optionLabel(key: string, value: string, fallback: string, locale: EditorLocale): string {
-  return locale === "ar" ? (OPTION_LABEL_AR[`${key}.${value}`] ?? fallback) : fallback;
+  return locale === "ar" ? (OPTION_LABEL_AR[`${key}.${value}`] ?? fallback) : inLanguage(fallback);
 }
 
 export function presetText(
@@ -645,11 +642,11 @@ export function presetText(
   fallback: { label: string; description: string },
   locale: EditorLocale
 ): { label: string; description: string } {
-  return locale === "ar" ? (PRESET_AR[key] ?? fallback) : fallback;
+  return locale === "ar" ? (PRESET_AR[key] ?? fallback) : inLanguage(fallback);
 }
 
 export function sectionSettingLabel(key: string, fallback: string, locale: EditorLocale): string {
-  return locale === "ar" ? (SECTION_SETTING_LABEL_AR[key] ?? fallback) : fallback;
+  return locale === "ar" ? (SECTION_SETTING_LABEL_AR[key] ?? fallback) : inLanguage(fallback);
 }
 
 export function sectionSettingOption(
@@ -658,616 +655,9 @@ export function sectionSettingOption(
   fallback: string,
   locale: EditorLocale
 ): string {
-  return locale === "ar" ? (SECTION_SETTING_OPTION_AR[`${key}.${value}`] ?? fallback) : fallback;
+  return locale === "ar" ? (SECTION_SETTING_OPTION_AR[`${key}.${value}`] ?? fallback) : inLanguage(fallback);
 }
 
 export function groupLabel(group: string, locale: EditorLocale): string {
-  return (locale === "ar" ? GROUP_AR[group] : GROUP_EN[group]) ?? group;
-}
-
-const UI_EN = {
-  addBlock: "Add a block",
-  addBlockHint: "Appended to the bottom of the page.",
-  closePanel: "Close panel",
-  collapsePanel: "Collapse panel",
-  expandPanel: "Expand panel",
-  popularBlocks: "Commonly used",
-  deleteSection: "Delete section",
-  duplicateSection: "Duplicate section",
-  duplicateElement: (label: string) => `Duplicate ${label}`,
-  selectParent: (parent: string) => `Select its parent: ${parent}`,
-  previewXray: "Show outlines",
-  canvasEditText: "Double-click to edit the text",
-  noElements: "This section has no elements to edit.",
-  elementCount: (n: number) => `${n} ${n === 1 ? "element" : "elements"}`,
-  emptySection: "Empty section",
-  andMore: (label: string, n: number) => `${label} + ${n} more`,
-  listItem: "Item",
-  addItem: (item: string) => `Add ${item.toLowerCase()}`,
-  itemAria: (item: string, i: number) => `${item} ${i}`,
-  removeItem: (item: string, i: number) => `Remove ${item.toLowerCase()} ${i}`,
-  addQuestion: "Add question",
-  question: "Question",
-  answer: "Answer",
-  questionAria: (i: number) => `Question ${i}`,
-  answerAria: (i: number) => `Answer ${i}`,
-  removeQuestion: (i: number) => `Remove question ${i}`,
-  addStep: "Add step",
-  stepTitle: "Step title",
-  stepBody: "Step text",
-  stepTitleAria: (i: number) => `Step ${i} title`,
-  stepBodyAria: (i: number) => `Step ${i} text`,
-  stepImageAria: (i: number) => `Step ${i} picture`,
-  removeStep: (i: number) => `Remove step ${i}`,
-  addRow: "Add row",
-  rowLabel: "What you're comparing",
-  rowUs: "Your column",
-  rowThem: "Other column",
-  rowLabelAria: (i: number) => `Row ${i}`,
-  rowUsAria: (i: number) => `Row ${i} — your column`,
-  rowThemAria: (i: number) => `Row ${i} — other column`,
-  removeRow: (i: number) => `Remove row ${i}`,
-  addLink: "Add link",
-  platformAria: (i: number) => `Platform ${i}`,
-  linkAria: (i: number) => `Link ${i}`,
-  removeLink: (i: number) => `Remove link ${i}`,
-  upload: "Upload",
-  replace: "Replace",
-  removeImage: "Remove image",
-  addImages: "Add images",
-  clear: "Clear",
-  prepareFailed: "Could not prepare the selected image.",
-  moveElementUp: (label: string) => `Move ${label} up`,
-  moveElementDown: (label: string) => `Move ${label} down`,
-  sectionStyle: "Section style",
-  sectionStyleHint: "How this whole section sits on the page.",
-  column: (n: number) => `Column ${n}`,
-  columnHint: "This column's own look. Columns stack on phones.",
-  rowGap: (n: number) => `Row ${n}`,
-
-  // --- the website editor's own frame (header, panes, dialogs) ---
-  editorTitle: "Website editor",
-  backToWebsite: "Back to website",
-  editingPage: (title: string) => `Editing "${title}"`,
-  unsavedChanges: "Unsaved changes",
-  allSaved: "All changes saved",
-  undo: "Undo",
-  redo: "Redo",
-  save: "Save",
-  saving: "Saving…",
-  publish: "Publish",
-  publishing: "Publishing…",
-  publishSaveFirst: "Save your changes first — publishing ships the last saved version.",
-  publishHint: "Publish the saved draft of every page",
-  cantPublish: "This site can't be published yet:",
-  pageSaved: "Page saved.",
-  lookSaved: "Store look saved.",
-  savedBoth: "Page and store look saved.",
-  saveFailed: "Couldn't save the page.",
-  lookSaveFailed: "Couldn't save the store look.",
-  published: (n: number) => `Site published — revision ${n} is live.`,
-  publishFailed: "Couldn't publish the site.",
-  noPagesToEdit: "This site has no pages to edit yet.",
-  noPages: "This site has no pages yet. Use “New page” above to add one.",
-  pageCreated: (title: string) => `"${title}" created.`,
-  pageDetailsSaved: (title: string) => `"${title}" saved.`,
-  pageMoved: (from: string, to: string) => `Page moved. ${from} now opens ${to}.`,
-  pageCopyWord: "copy",
-  productsAdded: "Products page added to your menu. Publish to show it on your store.",
-  pageDeleted: (title: string) => `"${title}" deleted.`,
-
-  layersTitle: "Page sections",
-  layersHint: "Drag to reorder, click to edit.",
-  showLayers: "Show page sections",
-  hideLayers: "Hide page sections",
-  resizeSplit: "Resize page sections and blocks",
-  resizeSplitHint: "Drag, or use the arrow keys. Double-click to reset.",
-  emptyPage: "This page is empty. Pick a block below to start.",
-  addHere: "Add a section here",
-  addAbove: "Add a section above",
-  addBelow: "Add a section below",
-  moveSectionUp: "Move this section up",
-  moveSectionDown: "Move this section down",
-  insertingAt: (n: number) => `Adding as section ${n} of the page.`,
-  cancelInsert: "Cancel",
-  searchBlocks: "Search blocks",
-  noBlocksFound: "No blocks match that search.",
-  allGroups: "All",
-
-  previewTitle: "Live preview",
-  previewHint: "Your real storefront, unsaved changes included. Click a section to edit it.",
-  previewRefresh: "Refresh preview",
-  previewDesktop: "Desktop width",
-  previewTablet: "Tablet width",
-  previewMobile: "Mobile width",
-  previewClose: "Close preview",
-  previewFrame: "Storefront preview",
-  previewLightMode: "Preview in light mode",
-  previewDarkMode: "Preview in dark mode",
-
-  tabSection: "Section",
-  tabLook: "Store look",
-  pickSection: "Click a section in the preview or in the list to edit it here.",
-
-  deleteSectionTitle: "Delete this section?",
-  deleteSectionBody: (label: string) =>
-    `"${label}" and its content will be removed from the page. Nothing is deleted until you save.`,
-  deletePageTitle: "Delete this page?",
-  deletePageBody: (title: string, path: string) =>
-    `"${title}" (${path}) and everything on it will be permanently deleted. This can't be undone.`,
-  deletePage: "Delete page",
-  leaveTitle: "Leave without saving?",
-  switchBody: "This page has changes you haven't saved. Switching pages will discard them.",
-  switchConfirm: "Discard and switch",
-  leaveBody: "You have changes you haven't saved. Leaving the editor will discard them.",
-  leaveConfirm: "Discard and leave",
-
-  lookHint:
-    "Theme, colours and logo for your whole store. They go live on your store as soon as you save — no publishing needed.",
-  theme: "Theme",
-  themeHint: "A theme sets the fonts, corners, buttons, cards, spacing and main banner layout. You pick the main colour.",
-  themeOriginalHint: "On the Original look you also choose the font and corners below.",
-  accentColors: "Accent colour",
-  accentColorsHint: "Buttons, links and highlights. Choose one for light mode and one for dark mode.",
-  lightMode: "Light mode",
-  darkMode: "Dark mode",
-  accentLightHint: "Used in light mode.",
-  accentDarkHint: "Used in dark mode.",
-  accentDarkFollows: "Same as light mode until you pick one.",
-  themeDefaultColor: "Not set yet — your store uses the theme's own colour.",
-  matchLightMode: "Use the light-mode colour",
-  contrastOk: (label: string, text: string) => `Easy to read. Button text ${label}, links ${text}.`,
-  contrastLow: (mode: "light" | "dark"): string =>
-    mode === "dark" ? "This colour is hard to read in dark mode" : "This colour is hard to read in light mode",
-  contrastLabel: (ratio: string) => `Text on buttons: ${ratio}. It needs 4.5 : 1.`,
-  contrastText: (ratio: string) => `Links and prices on your page: ${ratio}. They need 4.5 : 1.`,
-  contrastTarget: "You can keep this colour, but some shoppers may not be able to read it.",
-  contrastUse: "Use the suggested colour",
-  contrastUseAria: (hex: string, mode: "light" | "dark") =>
-    `Use the suggested colour ${hex} in ${mode === "dark" ? "dark" : "light"} mode`,
-  contrastNoSuggestion: "Try a darker colour for light mode, or a lighter one for dark mode.",
-  palettes: "Ready palettes",
-  paletteName: (key: string) =>
-    ((
-      {
-        nile: "Nile",
-        midnight: "Midnight",
-        rose: "Rose",
-        forest: "Forest",
-        violet: "Violet",
-        ocean: "Ocean",
-        charcoal: "Charcoal",
-      } as Record<string, string>
-    )[key] ?? key),
-  usePalette: (name: string) => `Use the ${name} palette`,
-  primaryColor: "Main colour",
-  primaryColorHint: "Buttons, links and highlights.",
-  secondColor: "Second colour",
-  secondColorHint: "Badges and small touches.",
-  storeDefaultColor: "Not set yet — your store uses the default colour.",
-  font: "Font",
-  fontName: (key: string) =>
-    (({ classic: "Classic", modern: "Modern", tajawal: "Tajawal", system: "System" }) as Record<string, string>)[
-      key
-    ] ?? key,
-  corners: "Corners",
-  radiusName: (key: string) =>
-    (({ sharp: "Sharp", soft: "Soft", round: "Round" }) as Record<string, string>)[key] ?? key,
-  logo: "Logo",
-  logoHint: "PNG, JPG or WEBP, up to 2 MB. Best: a transparent background, at least 400 px wide, or a square of 192×192 or more. It is also your browser tab icon.",
-  logoBadType: "Use a PNG, JPG or WEBP picture for your logo.",
-  logoTooHeavy: "This logo is over 2 MB. Save it smaller and try again.",
-  logoTooSmall: (width: number, height: number) => `This logo is ${width}×${height} px and would look blurry. Use one at least 64 px on each side.`,
-  logoUnreadable: "This file could not be opened as a picture.",
-  logoPreviewDesktop: (height: number) => `On a computer it is ${height} px tall.`,
-  logoPreviewPhone: (height: number) => `On a phone it is ${height} px tall.`,
-
-  canvasDragSection: "Drag to move this section (or use the arrow keys)",
-  canvasDragElement: "Drag to move this block (or use the arrow keys)",
-  canvasResizeHeight: "Drag to change the section's height. Shift: no snapping. Arrow keys: 8px steps.",
-  canvasResizeColumns: "Drag to change the column widths (or use the arrow keys)",
-  canvasResizeImage: "Drag to resize the picture. Shift: no snapping. Arrow keys: 5% steps.",
-  canvasResizePicture: "Drag to resize this picture. Shift: keep its shape. Alt: from the centre. Ctrl/⌘: every picture of the band. Arrow keys: step by step (Shift: 1px).",
-  canvasResizeLogo: "Drag to resize the logo. Arrow keys: 2px steps (Shift: 1px).",
-  canvasChangeLogo: "Click to change the logo",
-  canvasMoveShellPart: "Drag to move this part of the header. Arrow keys: along its row; up and down: to the row above or below.",
-  canvasFocalPoint: "Drag to set what the picture centres on. Arrow keys: 5% steps (Shift: 1%).",
-  canvasMoveItem: "Drag to move this item. Keyboard: Space to pick it up, the arrow keys to move it, Space to put it down.",
-  canvasDuplicateItem: "Duplicate this item",
-  canvasDeleteItem: "Delete this item",
-  canvasOriginal: "template size",
-  canvasEveryPicture: "every picture",
-  canvasAuto: "Auto",
-  minHeight: "Minimum height (px)",
-  minHeightHint: "Empty is the section's natural height. You can also drag the handle under the section in the preview.",
-  shellHeader: "Header",
-  shellFooter: "Footer",
-  shellFixedHint: "On every page",
-  announcementOff: "Off · on every page when switched on",
-  shellEditHint: "The announcement bar, header and footer are the same on every page. Click one in the preview or in Page sections to edit it.",
-  headerHint: "The bar at the top of every page of your store.",
-  footerHint: "The bottom of every page of your store.",
-  announcementHint: "One line above your header, on every page.",
-  menuLinks: "Menu links",
-  menuDefaultNote: "Your header shows the standard links: Home, Cart and Track order.",
-  customiseLinks: "Customise links",
-  useStandardLinks: "Use the standard links",
-  menuLinksHint: "Shown in the header on wide screens and in the menu on phones. Drag to reorder.",
-  linkLabel: "Label",
-  linkLabelAuto: "Named for the shopper's language",
-  linkLabelRequired: "Add a label, or this link won't show.",
-  submenuKept: (n: number) => `Has a dropdown of ${n === 1 ? "1 link" : `${n} links`}, kept as it is.`,
-  linkTarget: "Links to",
-  linkKind: (kind: string) =>
-    (
-      ({
-        home: "Home page",
-        cart: "Cart",
-        track: "Track order",
-        page: "A page of your site",
-        product: "A product",
-        collection: "A collection",
-        url: "A web address",
-      }) as Record<string, string>
-    )[kind] ?? kind,
-  choosePage: "Choose a page",
-  chooseProduct: "Choose a product",
-  chooseCollection: "Choose a collection",
-  listLoading: "Loading…",
-  listFailed: "Couldn't load the list.",
-  noProductsYet: "No active products yet.",
-  noCollectionsYet: "No collections yet.",
-  webAddress: "Web address",
-  webAddressHint: "Opens in a new tab.",
-  dragLink: (i: number) => `Drag link ${i} to reorder`,
-  maxLinks: (n: number) => `Up to ${n} links.`,
-  logoSize: "Logo size",
-  logoSizeName: (size: string) => (({ sm: "Small", md: "Medium", lg: "Large" }) as Record<string, string>)[size] ?? size,
-  logoPlacement: "Logo position",
-  logoPlacementName: (align: string): string => (align === "center" ? "Centre" : "Start"),
-  showInHeader: "Show in the header",
-  showCart: "Cart",
-  showLanguage: "Language switch (ع / EN)",
-  showTheme: "Dark mode switch",
-  showTrackOrder: "Track order link",
-  stickyHeader: "Keep the header in view while scrolling",
-  navLayout: "Navigation",
-  navLayoutName: (layout: string): string => (layout === "side" ? "Side bar" : "Top bar"),
-  navLayoutHint:
-    "Where the menu, the search, the cart and the account sit on a computer screen: a bar across the top, or a column beside the page. On a phone the store keeps the top bar and its menu.",
-  footerBrand: "Store name and text",
-  footerText: "Text under the store name",
-  footerTextHint: "Leave it empty to show your store's tagline.",
-  footerLinks: "Link groups",
-  footerDefaultNote: "Your footer shows the standard group: Home, Cart and Track order.",
-  customiseGroups: "Customise link groups",
-  useStandardGroup: "Use the standard group",
-  footerStandardTitle: "Store",
-  groupTitle: "Group title",
-  groupAria: (i: number) => `Link group ${i}`,
-  addGroup: "Add a group",
-  removeGroup: (i: number) => `Remove link group ${i}`,
-  maxGroups: (n: number) => `Up to ${n} groups.`,
-  footerHelp: "Help column (cash on delivery, delivery, returns)",
-  shellTooLarge:
-    "Your store settings are too long to save (the limit is about 5,000 characters). Remove a few links or shorten some text.",
-  shellSizeWarning: (pct: number) => `Store settings are ${pct}% of the space they can use.`,
-  announcementBar: "Announcement bar",
-  announcementBarHint: "One line above your header — a promo, a shipping note, a closure date.",
-  announcementMessages: "Messages",
-  announcementMessagePlaceholder: "e.g. Free shipping over $50",
-  announcementMessageAria: (i: number) => `Message ${i}`,
-  announcementAddMessage: "Add message",
-  announcementRemoveMessage: (i: number) => `Remove message ${i}`,
-  announcementMoveUp: (i: number) => `Move message ${i} up`,
-  announcementMoveDown: (i: number) => `Move message ${i} down`,
-  announcementNeedsMessage: "Add at least one message — otherwise this saves as turned off.",
-  announcementLink: "Link (optional)",
-  announcementLinkHint: "Where the bar sends shoppers who click it.",
-  announcementBackground: "Bar background",
-  announcementTextColor: "Bar text colour",
-  announcementColorSetHint: "Applies to the announcement bar only.",
-};
-
-export type EditorUi = typeof UI_EN;
-
-const UI_AR: EditorUi = {
-  addBlock: "إضافة بلوك",
-  addBlockHint: "بيتضاف في آخر الصفحة.",
-  closePanel: "إغلاق اللوحة",
-  collapsePanel: "طي اللوحة",
-  expandPanel: "فتح اللوحة",
-  popularBlocks: "الأكثر استخداما",
-  deleteSection: "حذف القسم",
-  duplicateSection: "تكرار القسم",
-  duplicateElement: (label) => `تكرار ${label}`,
-  selectParent: (parent) => `تحديد العنصر الحاوي: ${parent}`,
-  previewXray: "إظهار الحدود",
-  canvasEditText: "انقر مرتين لتعديل النص",
-  noElements: "لا يحتوي هذا القسم على عناصر للتعديل.",
-  elementCount: (n) => (n === 1 ? "عنصر واحد" : n === 2 ? "عنصرين" : `${n} عناصر`),
-  emptySection: "قسم فارغ",
-  andMore: (label, n) => `${label} + ${n} كمان`,
-  listItem: "عنصر",
-  addItem: (item) => `إضافة ${item}`,
-  itemAria: (item, i) => `${item} ${i}`,
-  removeItem: (item, i) => `حذف ${item} ${i}`,
-  addQuestion: "إضافة سؤال",
-  question: "السؤال",
-  answer: "الإجابة",
-  questionAria: (i) => `السؤال ${i}`,
-  answerAria: (i) => `الإجابة ${i}`,
-  removeQuestion: (i) => `حذف السؤال ${i}`,
-  addStep: "إضافة خطوة",
-  stepTitle: "عنوان الخطوة",
-  stepBody: "نص الخطوة",
-  stepTitleAria: (i) => `عنوان الخطوة ${i}`,
-  stepBodyAria: (i) => `نص الخطوة ${i}`,
-  stepImageAria: (i) => `صورة الخطوة ${i}`,
-  removeStep: (i) => `حذف الخطوة ${i}`,
-  addRow: "إضافة صف",
-  rowLabel: "ما الذي تقارنه",
-  rowUs: "عمودك",
-  rowThem: "العمود الثاني",
-  rowLabelAria: (i) => `الصف ${i}`,
-  rowUsAria: (i) => `الصف ${i} — عمودك`,
-  rowThemAria: (i) => `الصف ${i} — العمود الثاني`,
-  removeRow: (i) => `حذف الصف ${i}`,
-  addLink: "إضافة رابط",
-  platformAria: (i) => `المنصة ${i}`,
-  linkAria: (i) => `الرابط ${i}`,
-  removeLink: (i) => `حذف الرابط ${i}`,
-  upload: "رفع",
-  replace: "تغيير",
-  removeImage: "حذف الصورة",
-  addImages: "إضافة صور",
-  clear: "مسح الكل",
-  prepareFailed: "تعذر تجهيز الصورة التي اخترتها.",
-  moveElementUp: (label) => `تحريك ${label} لفوق`,
-  moveElementDown: (label) => `تحريك ${label} لتحت`,
-  sectionStyle: "شكل القسم",
-  sectionStyleHint: "كيف يظهر القسم كله في الصفحة.",
-  column: (n) => `العمود ${n}`,
-  columnHint: "مظهر هذا العمود وحده. تظهر الأعمدة فوق بعضها على الهاتف.",
-  rowGap: (n) => `الصف ${n}`,
-
-  editorTitle: "محرر الموقع",
-  backToWebsite: "العودة إلى الموقع",
-  editingPage: (title) => `أنت تعدل "${title}"`,
-  unsavedChanges: "توجد تعديلات غير محفوظة",
-  allSaved: "كل التعديلات محفوظة",
-  undo: "تراجع",
-  redo: "إعادة",
-  save: "حفظ",
-  saving: "جار الحفظ…",
-  publish: "نشر",
-  publishing: "جار النشر…",
-  publishSaveFirst: "احفظ تعديلاتك أولا — ينشر النشر آخر نسخة محفوظة.",
-  publishHint: "انشر آخر نسخة محفوظة من كل الصفحات",
-  cantPublish: "لا يمكن نشر الموقع بعد:",
-  pageSaved: "حفظت الصفحة.",
-  lookSaved: "حفظ مظهر المتجر.",
-  savedBoth: "حفظت الصفحة ومظهر المتجر.",
-  saveFailed: "تعذر حفظ الصفحة.",
-  lookSaveFailed: "تعذر حفظ مظهر المتجر.",
-  published: (n) => `نشر الموقع — النسخة ${n} تعمل الآن.`,
-  publishFailed: "تعذر نشر الموقع.",
-  noPagesToEdit: "لا توجد في هذا الموقع صفحات لتعديلها بعد.",
-  noPages: "لا توجد في هذا الموقع صفحات بعد. استخدم «صفحة جديدة» في الأعلى لإضافة صفحة.",
-  pageCreated: (title) => `أنشئت "${title}".`,
-  pageDetailsSaved: (title) => `حفظت "${title}".`,
-  pageMoved: (from, to) => `نقلت الصفحة. العنوان ${from} يفتح الآن ${to}.`,
-  pageCopyWord: "نسخة",
-  productsAdded: "أضيفت صفحة المنتجات إلى قائمتك. انشر لتظهر في متجرك.",
-  pageDeleted: (title) => `حذفت "${title}".`,
-
-  layersTitle: "أقسام الصفحة",
-  layersHint: "اسحب لإعادة الترتيب، وانقر للتعديل.",
-  showLayers: "إظهار أقسام الصفحة",
-  hideLayers: "إخفاء أقسام الصفحة",
-  resizeSplit: "تغيير مساحة أقسام الصفحة والبلوكات",
-  resizeSplitHint: "اسحب أو استخدم مفاتيح الأسهم. انقر مرتين للرجوع للوضع الافتراضي.",
-  emptyPage: "هذه الصفحة فارغة. اختر قسما من الأسفل للبدء.",
-  addHere: "أضف قسما هنا",
-  addAbove: "أضف قسما أعلاه",
-  addBelow: "أضف قسما أسفله",
-  moveSectionUp: "حرك هذا القسم لأعلى",
-  moveSectionDown: "حرك هذا القسم لأسفل",
-  insertingAt: (n) => `سيضاف بوصفه القسم رقم ${n} في الصفحة.`,
-  cancelInsert: "إلغاء",
-  searchBlocks: "ابحث عن قسم",
-  noBlocksFound: "لا توجد أقسام بهذا الاسم.",
-  allGroups: "الكل",
-
-  previewTitle: "معاينة حية",
-  previewHint: "هذا متجرك الحقيقي بالتعديلات التي لم تحفظها بعد. انقر أي قسم لتعديله.",
-  previewRefresh: "تحديث المعاينة",
-  previewDesktop: "عرض الكمبيوتر",
-  previewTablet: "عرض الجهاز اللوحي",
-  previewMobile: "عرض الهاتف",
-  previewClose: "إغلاق المعاينة",
-  previewFrame: "معاينة المتجر",
-  previewLightMode: "معاينة بالوضع الفاتح",
-  previewDarkMode: "معاينة بالوضع الداكن",
-
-  tabSection: "القسم",
-  tabLook: "مظهر المتجر",
-  pickSection: "انقر أي قسم في المعاينة أو في القائمة لتعديله هنا.",
-
-  deleteSectionTitle: "حذف هذا القسم؟",
-  deleteSectionBody: (label) => `سيزال "${label}" بكل محتواه من الصفحة. لا يحذف شيء إلا عند الحفظ.`,
-  deletePageTitle: "حذف هذه الصفحة؟",
-  deletePageBody: (title, path) => `ستحذف "${title}" (${path}) وكل محتواها نهائيا. لا يمكن التراجع عن هذه الخطوة.`,
-  deletePage: "احذف الصفحة",
-  leaveTitle: "الخروج دون حفظ؟",
-  switchBody: "في هذه الصفحة تعديلات غير محفوظة، وستضيع إذا انتقلت إلى صفحة أخرى.",
-  switchConfirm: "تجاهلها وانتقل",
-  leaveBody: "لديك تعديلات غير محفوظة، وستضيع إذا خرجت من المحرر.",
-  leaveConfirm: "تجاهلها واخرج",
-
-  lookHint: "الثيم والألوان والشعار لمتجرك كله. تطبق على متجرك فور الحفظ — دون نشر.",
-  theme: "الثيم",
-  themeHint: "يحدد الثيم الخطوط والحواف والأزرار والبطاقات والمسافات وشكل الواجهة، وأنت تختار لون التمييز.",
-  themeOriginalHint: "في المظهر الأصلي تختار أيضا الخط والحواف بالأسفل.",
-  accentColors: "لون التمييز",
-  accentColorsHint: "للأزرار والروابط والعناصر البارزة. اختر لونا للوضع الفاتح ولونا للوضع الداكن.",
-  lightMode: "الوضع الفاتح",
-  darkMode: "الوضع الداكن",
-  accentLightHint: "يستخدم في الوضع الفاتح.",
-  accentDarkHint: "يستخدم في الوضع الداكن.",
-  accentDarkFollows: "نفس لون الوضع الفاتح إلى أن تختار لونا.",
-  themeDefaultColor: "لم يحدد بعد — يستخدم متجرك لون الثيم نفسه.",
-  matchLightMode: "استخدم لون الوضع الفاتح",
-  contrastOk: (label, text) => `سهل القراءة. نص الأزرار ${label}، والروابط ${text}.`,
-  contrastLow: (mode) => (mode === "dark" ? "اللون ده صعب في القراءة في الوضع الداكن" : "اللون ده صعب في القراءة في الوضع الفاتح"),
-  contrastLabel: (ratio) => `نص الأزرار: ${ratio}. المطلوب 4.5 : 1.`,
-  contrastText: (ratio) => `الروابط والأسعار على صفحتك: ${ratio}. المطلوب 4.5 : 1.`,
-  contrastTarget: "تقدر تحتفظ باللون ده، بس ممكن بعض العملاء ما يقدروش يقروه.",
-  contrastUse: "استخدم اللون المقترح",
-  contrastUseAria: (hex, mode) => `استخدم اللون المقترح ${hex} في ${mode === "dark" ? "الوضع الداكن" : "الوضع الفاتح"}`,
-  contrastNoSuggestion: "جرب لونا أغمق للوضع الفاتح، أو أفتح للوضع الداكن.",
-  palettes: "ألوان جاهزة",
-  paletteName: (key) =>
-    ((
-      {
-        nile: "النيل",
-        midnight: "منتصف الليل",
-        rose: "ورد",
-        forest: "غابة",
-        violet: "بنفسجي",
-        ocean: "بحر",
-        charcoal: "فحم",
-      } as Record<string, string>
-    )[key] ?? key),
-  usePalette: (name) => `استخدم ألوان ${name}`,
-  primaryColor: "اللون الأساسي",
-  primaryColorHint: "الأزرار والروابط والعناصر البارزة.",
-  secondColor: "اللون الثاني",
-  secondColorHint: "الشارات واللمسات الصغيرة.",
-  storeDefaultColor: "لم يحدد بعد — يستخدم متجرك اللون الافتراضي.",
-  font: "الخط",
-  fontName: (key) =>
-    (({ classic: "كلاسيكي", modern: "عصري", tajawal: "تجوال", system: "خط الجهاز" }) as Record<string, string>)[key] ??
-    key,
-  corners: "الحواف",
-  radiusName: (key) => (({ sharp: "حادة", soft: "ناعمة", round: "مدورة" }) as Record<string, string>)[key] ?? key,
-  logo: "الشعار",
-  logoHint: "PNG أو JPG أو WEBP، حتى 2 ميجابايت. الأفضل: خلفية شفافة، وعرض 400 بكسل على الأقل، أو صورة مربعة 192×192 أو أكبر. يظهر كمان كأيقونة متجرك في تبويب المتصفح.",
-  logoBadType: "استخدم صورة PNG أو JPG أو WEBP للشعار.",
-  logoTooHeavy: "الشعار ده أكبر من 2 ميجابايت. احفظه بحجم أصغر وجرب تاني.",
-  logoTooSmall: (width, height) => `الشعار ده ${width}×${height} بكسل وهيظهر مش واضح. استخدم شعار 64 بكسل على الأقل من كل ناحية.`,
-  logoUnreadable: "الملف ده ما اتفتحش كصورة.",
-  logoPreviewDesktop: (height) => `على الكمبيوتر ارتفاعه ${height} بكسل.`,
-  logoPreviewPhone: (height) => `على الموبايل ارتفاعه ${height} بكسل.`,
-
-  canvasDragSection: "اسحب لنقل هذا القسم (أو استخدم مفاتيح الأسهم)",
-  canvasDragElement: "اسحب لنقل هذا البلوك (أو استخدم مفاتيح الأسهم)",
-  canvasResizeHeight: "اسحب لتغيير ارتفاع القسم. Shift: بدون محاذاة. الأسهم: خطوات ٨ بكسل.",
-  canvasResizeColumns: "اسحب لتغيير عرض الأعمدة (أو استخدم مفاتيح الأسهم)",
-  canvasResizeImage: "اسحب لتغيير حجم الصورة. Shift: بدون محاذاة. الأسهم: خطوات ٥٪.",
-  canvasResizePicture: "اسحب لتغيير حجم هذه الصورة. Shift: يحافظ على شكلها. Alt: من المنتصف. Ctrl/⌘: كل صور القسم. الأسهم: خطوة بخطوة (Shift: بكسل واحد).",
-  canvasResizeLogo: "اسحب لتغيير حجم الشعار. الأسهم: خطوات ٢ بكسل (Shift: بكسل واحد).",
-  canvasChangeLogo: "انقر لتغيير الشعار",
-  canvasMoveShellPart: "اسحب لنقل هذا الجزء من رأس الصفحة. الأسهم: داخل صفه؛ لأعلى ولأسفل: إلى الصف السابق أو التالي.",
-  canvasFocalPoint: "اسحب لتحديد النقطة التي تتمركز عليها الصورة. الأسهم: خطوات ٥٪ (Shift: ١٪).",
-  canvasMoveItem: "اسحب لنقل هذا العنصر. بلوحة المفاتيح: المسافة للإمساك به، والأسهم لتحريكه، والمسافة مرة أخرى لتركه.",
-  canvasDuplicateItem: "تكرار هذا العنصر",
-  canvasDeleteItem: "حذف هذا العنصر",
-  canvasOriginal: "مقاس القالب",
-  canvasEveryPicture: "كل الصور",
-  canvasAuto: "تلقائي",
-  minHeight: "أقل ارتفاع (بكسل)",
-  minHeightHint: "اتركه فارغا ليأخذ القسم ارتفاعه الطبيعي. ويمكنك أيضا سحب المقبض أسفل القسم في المعاينة.",
-  shellHeader: "الترويسة",
-  shellFooter: "التذييل",
-  shellFixedHint: "في كل الصفحات",
-  announcementOff: "متوقف · يظهر في كل الصفحات عند تشغيله",
-  shellEditHint: "شريط الإعلان والترويسة والتذييل ثابتة في كل صفحات متجرك. انقر أيا منها في المعاينة أو في أقسام الصفحة لتعديله.",
-  headerHint: "الشريط أعلى كل صفحة في متجرك.",
-  footerHint: "أسفل كل صفحة في متجرك.",
-  announcementHint: "سطر واحد فوق الترويسة، في كل الصفحات.",
-  menuLinks: "روابط القائمة",
-  menuDefaultNote: "الترويسة تعرض الروابط الافتراضية: الرئيسية والسلة وتتبع الطلب.",
-  customiseLinks: "تخصيص الروابط",
-  useStandardLinks: "استخدام الروابط الافتراضية",
-  menuLinksHint: "تظهر في الترويسة على الشاشات الواسعة وفي القائمة على الموبايل. اسحب لإعادة الترتيب.",
-  linkLabel: "النص",
-  linkLabelAuto: "يكتب بلغة العميل تلقائيا",
-  linkLabelRequired: "اكتب نصا للرابط، وإلا لن يظهر.",
-  submenuKept: (n) =>
-    `تتفرع منه قائمة فيها ${n === 1 ? "رابط واحد" : n === 2 ? "رابطان" : n <= 10 ? `${n} روابط` : `${n} رابطا`}، وستبقى كما هي.`,
-  linkTarget: "يفتح",
-  linkKind: (kind) =>
-    (
-      ({
-        home: "الصفحة الرئيسية",
-        cart: "السلة",
-        track: "تتبع الطلب",
-        page: "صفحة من موقعك",
-        product: "منتج",
-        collection: "مجموعة",
-        url: "عنوان ويب",
-      }) as Record<string, string>
-    )[kind] ?? kind,
-  choosePage: "اختر صفحة",
-  chooseProduct: "اختر منتجا",
-  chooseCollection: "اختر مجموعة",
-  listLoading: "جار التحميل…",
-  listFailed: "تعذر تحميل القائمة.",
-  noProductsYet: "لا توجد منتجات نشطة بعد.",
-  noCollectionsYet: "لا توجد مجموعات بعد.",
-  webAddress: "عنوان الويب",
-  webAddressHint: "يفتح في تبويب جديد.",
-  dragLink: (i) => `اسحب الرابط ${i} لإعادة الترتيب`,
-  maxLinks: (n) => `حتى ${n} روابط.`,
-  logoSize: "حجم الشعار",
-  logoSizeName: (size) => (({ sm: "صغير", md: "متوسط", lg: "كبير" }) as Record<string, string>)[size] ?? size,
-  logoPlacement: "مكان الشعار",
-  logoPlacementName: (align) => (align === "center" ? "في المنتصف" : "في البداية"),
-  showInHeader: "إظهار في الترويسة",
-  showCart: "السلة",
-  showLanguage: "تبديل اللغة (ع / EN)",
-  showTheme: "تبديل الوضع الداكن",
-  showTrackOrder: "رابط تتبع الطلب",
-  stickyHeader: "إبقاء الترويسة ظاهرة أثناء التمرير",
-  navLayout: "التنقل",
-  navLayoutName: (layout) => (layout === "side" ? "شريط جانبي" : "شريط علوي"),
-  navLayoutHint:
-    "موضع القائمة والبحث والسلة والحساب على شاشة الحاسوب: شريط أعلى الصفحة، أو عمود بجانبها. على الهاتف يبقى الشريط العلوي وقائمته كما هما.",
-  footerBrand: "اسم المتجر والنص",
-  footerText: "النص أسفل اسم المتجر",
-  footerTextHint: "اتركه فارغا لعرض الشعار النصي لمتجرك.",
-  footerLinks: "مجموعات الروابط",
-  footerDefaultNote: "التذييل يعرض المجموعة الافتراضية: الرئيسية والسلة وتتبع الطلب.",
-  customiseGroups: "تخصيص مجموعات الروابط",
-  useStandardGroup: "استخدام المجموعة الافتراضية",
-  footerStandardTitle: "المتجر",
-  groupTitle: "عنوان المجموعة",
-  groupAria: (i) => `مجموعة الروابط ${i}`,
-  addGroup: "إضافة مجموعة",
-  removeGroup: (i) => `حذف مجموعة الروابط ${i}`,
-  maxGroups: (n) => `حتى ${n} مجموعات.`,
-  footerHelp: "عمود المساعدة (الدفع عند الاستلام، التوصيل، الاسترجاع)",
-  shellTooLarge:
-    "إعدادات متجرك أطول من المسموح بحفظه (الحد حوالي ٥٠٠٠ حرف). احذف بعض الروابط أو اختصر بعض النصوص.",
-  shellSizeWarning: (pct) => `إعدادات المتجر تستخدم ${pct}% من المساحة المتاحة لها.`,
-  announcementBar: "شريط الإعلان",
-  announcementBarHint: "سطر واحد فوق الترويسة — عرض، أو ملاحظة عن الشحن، أو موعد إغلاق.",
-  announcementMessages: "الرسائل",
-  announcementMessagePlaceholder: "مثلا: شحن مجاني للطلبات فوق 500 جنيه",
-  announcementMessageAria: (i) => `الرسالة ${i}`,
-  announcementAddMessage: "إضافة رسالة",
-  announcementRemoveMessage: (i) => `حذف الرسالة ${i}`,
-  announcementMoveUp: (i) => `تحريك الرسالة ${i} لأعلى`,
-  announcementMoveDown: (i) => `تحريك الرسالة ${i} لأسفل`,
-  announcementNeedsMessage: "أضف رسالة واحدة على الأقل — وإلا سيحفظ الشريط معطلا.",
-  announcementLink: "الرابط (اختياري)",
-  announcementLinkHint: "الصفحة التي يصل إليها العميل عند النقر على الشريط.",
-  announcementBackground: "خلفية الشريط",
-  announcementTextColor: "لون نص الشريط",
-  announcementColorSetHint: "يطبق على شريط الإعلان فقط.",
-};
-
-export function editorUi(locale: EditorLocale): EditorUi {
-  return locale === "ar" ? UI_AR : UI_EN;
+  return (locale === "ar" ? GROUP_AR[group] : inLanguage(GROUP_EN[group])) ?? group;
 }

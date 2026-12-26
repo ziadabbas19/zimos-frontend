@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { Input, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { PROTECTION_ACTIONS, type ProtectionAction, type ProtectionRuleKey } from "@store-builder/api-client";
 import { Select } from "@/components/Select";
 import { NUMBER_BOUNDS, isNumberRule, type Draft } from "./rulesModel";
@@ -18,8 +19,8 @@ const SWITCH =
   "checked:before:translate-x-5 checked:before:bg-primary-foreground rtl:checked:before:-translate-x-5 forced-colors:checked:bg-[color:Highlight]";
 
 /**
- * A switch with its label and hint. The whole row is the target, at least 44px tall.
- * `note`: a warning under the hint (the rule has no effect on this platform right now, and why).
+ * A switch with its label, and what it does behind a question mark. The whole row is the target, at least 44px tall.
+ * `note`: a warning under the label (the rule has no effect on this platform right now, and why).
  */
 export function SwitchRow({
   checked,
@@ -27,6 +28,7 @@ export function SwitchRow({
   onChange,
   label,
   hint,
+  state,
   note,
 }: {
   checked: boolean;
@@ -34,18 +36,26 @@ export function SwitchRow({
   onChange: (checked: boolean) => void;
   label: string;
   hint?: string;
+  /** Where the switch stands when that is not plain from it (a default it follows): always printed. */
+  state?: string;
   note?: string;
 }) {
-  const hintId = useId();
+  const id = useId();
+  const labelId = useId();
+  const stateId = useId();
   const noteId = useId();
-  const describedBy = [hint ? hintId : null, note ? noteId : null].filter(Boolean).join(" ") || undefined;
   return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1 has-[:disabled]:cursor-default">
+    <label htmlFor={id} className="flex min-h-11 cursor-pointer items-start gap-3 py-1 has-[:disabled]:cursor-default">
       <span className="min-w-0 flex-1">
-        <span className="block text-sm leading-6 font-medium text-ink">{label}</span>
-        {hint && (
-          <span id={hintId} className="block text-[13px] leading-5 text-ink-soft">
-            {hint}
+        <span className="flex items-center gap-1.5">
+          <span id={labelId} className="text-sm leading-6 font-medium text-ink">
+            {label}
+          </span>
+          {hint && <HelpMark className="-my-1">{hint}</HelpMark>}
+        </span>
+        {state && (
+          <span id={stateId} className="block text-[13px] leading-5 text-ink-soft">
+            {state}
           </span>
         )}
         {note && (
@@ -55,12 +65,14 @@ export function SwitchRow({
         )}
       </span>
       <input
+        id={id}
         type="checkbox"
         role="switch"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        aria-describedby={describedBy}
+        aria-labelledby={labelId}
+        aria-describedby={[state ? stateId : null, note ? noteId : null].filter(Boolean).join(" ") || undefined}
         className={SWITCH}
       />
     </label>
@@ -200,13 +212,16 @@ export function CountriesField({
   onChange: (value: string) => void;
 }) {
   const id = useId();
-  const hintId = useId();
+  const errorId = useId();
   const noteId = useId();
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-ink">
-        {label}
-      </label>
+      <div className="flex items-center gap-1.5">
+        <label htmlFor={id} className="text-sm font-medium text-ink">
+          {label}
+        </label>
+        <HelpMark className="-my-1">{hint}</HelpMark>
+      </div>
       <Input
         id={id}
         dir="ltr"
@@ -215,12 +230,14 @@ export function CountriesField({
         placeholder="EG, SA"
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined}
-        aria-describedby={note ? `${hintId} ${noteId}` : hintId}
+        aria-describedby={[error ? errorId : null, note ? noteId : null].filter(Boolean).join(" ") || undefined}
         className={cn("h-11 max-w-sm", error && "border-danger")}
       />
-      <p id={hintId} className={cn("text-xs leading-5", error ? "font-medium text-danger" : "text-ink-soft")}>
-        {error ?? hint}
-      </p>
+      {error && (
+        <p id={errorId} className="text-xs leading-5 font-medium text-danger">
+          {error}
+        </p>
+      )}
       {note && (
         <p id={noteId} data-slot="rule-note" className="text-xs leading-5 font-medium text-warning">
           {note}

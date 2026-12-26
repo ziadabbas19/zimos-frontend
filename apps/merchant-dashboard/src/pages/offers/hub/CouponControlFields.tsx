@@ -2,6 +2,7 @@ import { useId, useMemo, useState, type ReactNode, type SyntheticEvent } from "r
 import { Input, ZLoader } from "@store-builder/ui";
 import { vipTiersGet, type Discount, type DiscountAudience, type DiscountType } from "@store-builder/api-client";
 import { Field } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Textarea } from "@/components/Textarea";
 import { apiClient } from "@/lib/apiClient";
@@ -12,6 +13,7 @@ import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { DISCOUNT_STRINGS } from "./discountModel";
 import { WEEK_DAYS, controlsDraftOf, takesShipping, type ControlsDraft, type ControlsProblem } from "./couponControls";
 import { matchesFolded } from "./foldText";
+import { dateFormat } from "@/lib/dates";
 
 /*
  * The coupon controls' fields (couponControls.ts holds the model): who may use
@@ -28,7 +30,7 @@ export const CONTROL_STRINGS = {
     sectionWho: "For whom",
     sectionLimits: "Limits",
     maxDiscount: "Maximum discount",
-    maxDiscountHint: "Optional — the most this percentage takes off one order.",
+    maxDiscountHint: "Optional. The most this percentage takes off one order.",
     maxInvalid: "Enter an amount above zero, or leave it empty.",
     active: "Active",
     activeHintNew: "Off: it is saved paused, and shoppers can't use it until you turn it on.",
@@ -50,12 +52,11 @@ export const CONTROL_STRINGS = {
     specificCollections: "Specific collections",
     collectionsRequired: "Select at least one collection, or switch to all products.",
     filterCollections: "Filter collections…",
-    noCollections: "No collections yet — create one in Catalog first.",
+    noCollections: "No collections yet. Create one in Catalog first.",
     noCollectionMatch: "No collections match.",
     excludeOn: "Leave some products out",
     excludedRequired: "Select the products to leave out, or turn this off.",
     appliesToShipping: "Take it off the shipping fee too",
-    appliesToShippingHint: "The discount also covers the delivery fee.",
     appliesToDiscounted: "Apply to items already on sale",
     appliesToDiscountedHint: "Items with a sale price or a quantity discount.",
     combinesWithOffers: "Apply to offers, bumps, upsells and bundles",
@@ -67,19 +68,19 @@ export const CONTROL_STRINGS = {
     audience_existing: "Returning customers only",
     audienceHint: "A first order means no earlier order in your store that wasn't cancelled.",
     phones: "Only these phone numbers",
-    phonesHint: "Optional — one per line or separated by commas. Empty: any number.",
+    phonesHint: "Optional. One per line or separated by commas. Empty: any number.",
     phoneInvalid: "“{phone}” is not a phone number.",
     phonesTooMany: "Up to 500 numbers.",
     phonesServer: "One of the numbers is not a phone number.",
     vipTiers: "Only these VIP tiers",
-    vipTiersHint: "Optional — with none chosen, every customer.",
+    vipTiersHint: "Optional. With none chosen, every customer.",
     minQuantity: "Minimum quantity",
-    minQuantityHint: "Optional — pieces of the covered products in the cart.",
+    minQuantityHint: "Optional. Pieces of the covered products in the cart.",
     minQuantityInvalid: "Enter a whole number from 1 to 10,000.",
     strict: "Count the same e-mail and device as the same customer",
     strictHint: "The per-customer limit then can't be dodged with another phone number.",
     moreRules: "More rules",
-    moreRulesHint: "Who, when and on what — the same as for one code.",
+    moreRulesHint: "Who, when and on what, the same as for one code.",
   },
   ar: {
     sectionTypeValue: "النوع والقيمة",
@@ -88,7 +89,7 @@ export const CONTROL_STRINGS = {
     sectionWho: "لمن",
     sectionLimits: "الحدود",
     maxDiscount: "الحد الأقصى للخصم",
-    maxDiscountHint: "اختياري — أكبر مبلغ تخصمه هذه النسبة من الطلب الواحد.",
+    maxDiscountHint: "اختياري. أكبر مبلغ تخصمه هذه النسبة من الطلب الواحد.",
     maxInvalid: "أدخل مبلغًا أكبر من صفر، أو اتركه فارغًا.",
     active: "مفعّل",
     activeHintNew: "عند الإيقاف يُحفظ الخصم متوقفًا، ولا يستطيع العملاء استخدامه حتى تفعّله.",
@@ -110,12 +111,11 @@ export const CONTROL_STRINGS = {
     specificCollections: "مجموعات محددة",
     collectionsRequired: "اختر مجموعة واحدة على الأقل، أو اختر «كل المنتجات».",
     filterCollections: "ابحث في المجموعات…",
-    noCollections: "لا توجد مجموعات بعد — أنشئ مجموعة من صفحة المنتجات أولًا.",
+    noCollections: "لا توجد مجموعات بعد. أنشئ مجموعة من صفحة المنتجات أولًا.",
     noCollectionMatch: "لا توجد مجموعات مطابقة.",
     excludeOn: "استثناء بعض المنتجات",
     excludedRequired: "اختر المنتجات المستثناة، أو أوقف هذا الخيار.",
     appliesToShipping: "يشمل رسوم الشحن أيضًا",
-    appliesToShippingHint: "يُخصم من رسوم التوصيل كذلك.",
     appliesToDiscounted: "يشمل المنتجات المخفّضة بالفعل",
     appliesToDiscountedHint: "المنتجات التي لها سعر تخفيض أو خصم على الكمية.",
     combinesWithOffers: "يشمل العروض والإضافات والباقات",
@@ -127,19 +127,19 @@ export const CONTROL_STRINGS = {
     audience_existing: "العملاء العائدون فقط",
     audienceHint: "أول طلب يعني ألا يكون للعميل طلب سابق في متجرك غير ملغى.",
     phones: "هذه الأرقام فقط",
-    phonesHint: "اختياري — رقم في كل سطر أو مفصولة بفواصل. إن تُرك فارغًا: أي رقم.",
+    phonesHint: "اختياري. رقم في كل سطر أو مفصولة بفواصل. إن تُرك فارغًا: أي رقم.",
     phoneInvalid: "«{phone}» ليس رقم هاتف.",
     phonesTooMany: "500 رقم كحد أقصى.",
     phonesServer: "أحد الأرقام ليس رقم هاتف.",
     vipTiers: "مستويات VIP هذه فقط",
-    vipTiersHint: "اختياري — إن لم تختر شيئًا: كل العملاء.",
+    vipTiersHint: "اختياري. إن لم تختر شيئًا: كل العملاء.",
     minQuantity: "الحد الأدنى للكمية",
-    minQuantityHint: "اختياري — عدد قطع المنتجات المشمولة في السلة.",
+    minQuantityHint: "اختياري. عدد قطع المنتجات المشمولة في السلة.",
     minQuantityInvalid: "أدخل رقمًا صحيحًا من 1 إلى 10000.",
     strict: "احتساب البريد الإلكتروني والجهاز نفسيهما كعميل واحد",
     strictHint: "فلا يمكن التحايل على الحد لكل عميل برقم هاتف آخر.",
     moreRules: "قواعد إضافية",
-    moreRulesHint: "لمن ومتى وعلى ماذا — كما في الكود الواحد.",
+    moreRulesHint: "لمن ومتى وعلى ماذا، كما في الكود الواحد.",
   },
 } satisfies Messages;
 
@@ -182,7 +182,7 @@ const SWITCH =
   "before:transition-[translate] before:duration-[var(--dur-move)] before:ease-[var(--ease-spring)] motion-reduce:before:transition-none " +
   "checked:before:translate-x-5 checked:before:bg-primary-foreground rtl:checked:before:-translate-x-5 forced-colors:checked:bg-[color:Highlight]";
 
-/** A switch with its label and hint; the whole row is the target, at least 44px tall. */
+/** A switch with its label, and what it does behind a question mark; the whole row is the target, at least 44px tall. */
 export function SwitchRow({
   checked,
   onChange,
@@ -196,24 +196,26 @@ export function SwitchRow({
   hint?: string;
   disabled?: boolean;
 }) {
-  const hintId = useId();
+  const id = useId();
+  const labelId = useId();
   return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1 has-[:disabled]:cursor-default">
+    <label htmlFor={id} className="flex min-h-11 cursor-pointer items-start gap-3 py-1 has-[:disabled]:cursor-default">
       <span className="min-w-0 flex-1">
-        <span className="block text-sm leading-6 font-medium text-ink">{label}</span>
-        {hint && (
-          <span id={hintId} className="block text-[13px] leading-5 text-ink-soft">
-            {hint}
+        <span className="flex items-center gap-1.5">
+          <span id={labelId} className="text-sm leading-6 font-medium text-ink">
+            {label}
           </span>
-        )}
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </span>
       </span>
       <input
+        id={id}
         type="checkbox"
         role="switch"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        aria-describedby={hint ? hintId : undefined}
+        aria-labelledby={labelId}
         className={SWITCH}
       />
     </label>
@@ -369,7 +371,7 @@ export function MaxDiscountField({ controls, currency, error }: { controls: Coup
 /** The weekday's name in the dashboard's language (0 = Sunday). */
 export function weekdayName(day: number, intlLocale: string): string {
   // 4 January 2026 was a Sunday.
-  return new Intl.DateTimeFormat(intlLocale, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 4 + day)));
+  return dateFormat({ weekday: "long", timeZone: "UTC" }, intlLocale).format(new Date(Date.UTC(2026, 0, 4 + day)));
 }
 
 /** «في أيام وساعات محددة فقط»: the switch, the days and the two times. */
@@ -439,7 +441,7 @@ export function CoverageSwitches({ controls, type }: { controls: CouponControls;
   return (
     <div className="space-y-1">
       {takesShipping(type) && (
-        <SwitchRow checked={draft.appliesToShipping} onChange={(on) => set("appliesToShipping", on)} label={t.appliesToShipping} hint={t.appliesToShippingHint} />
+        <SwitchRow checked={draft.appliesToShipping} onChange={(on) => set("appliesToShipping", on)} label={t.appliesToShipping} />
       )}
       <SwitchRow
         checked={draft.appliesToDiscounted}
@@ -470,14 +472,16 @@ export function AudienceFields({ controls, errors }: { controls: CouponControls;
   return (
     <div className="space-y-4">
       <div role="radiogroup" aria-label={t.audience} className="space-y-0.5">
-        <p className="text-sm font-medium text-ink">{t.audience}</p>
+        <div className="flex items-center gap-1.5">
+          <p className="text-sm font-medium text-ink">{t.audience}</p>
+          <HelpMark>{t.audienceHint}</HelpMark>
+        </div>
         {AUDIENCES.map((audience) => (
           <label key={audience} className={CHOICE}>
             <input type="radio" name={name} className={CHECK} checked={draft.audience === audience} onChange={() => set("audience", audience)} />
             {t[`audience_${audience}`]}
           </label>
         ))}
-        <p className="text-xs text-ink-soft">{t.audienceHint}</p>
       </div>
 
       <Field label={t.phones} error={errors.customerPhones} hint={t.phonesHint}>
@@ -523,14 +527,16 @@ function VipTierPicker({ controls }: { controls: CouponControls }) {
 
   return (
     <div role="group" aria-label={t.vipTiers} className="space-y-0.5">
-      <p className="text-sm font-medium text-ink">{t.vipTiers}</p>
+      <div className="flex items-center gap-1.5">
+        <p className="text-sm font-medium text-ink">{t.vipTiers}</p>
+        <HelpMark>{t.vipTiersHint}</HelpMark>
+      </div>
       {tiers.map((tier) => (
         <label key={tier.id} className={CHOICE}>
           <input type="checkbox" className={CHECK} checked={selected.has(tier.id)} onChange={() => toggle(tier.id)} />
           <bdi>{tier.name[locale] || tier.name.ar || tier.name.en || tier.id}</bdi>
         </label>
       ))}
-      <p className="text-xs text-ink-soft">{t.vipTiersHint}</p>
     </div>
   );
 }

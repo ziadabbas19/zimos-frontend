@@ -5,14 +5,14 @@ import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { SiteTheme } from "@/components/SiteTheme";
 import { adoptAppearance, keptAppearance, restoreAppearance } from "@/lib/appearance";
-import { followSiteTheme, isSiteThemedPath, readSiteTheme, SITE_THEMED_PATHS } from "./siteTheme";
+import { DARK_BY_DEFAULT, followSiteTheme, isSiteThemedPath, readSiteTheme, SITE_THEMED_PATHS } from "./siteTheme";
 
 const html = document.documentElement;
 
-/** The device's light / dark. */
-function device(dark: boolean) {
+/** The device's light / dark, and whether it is a computer (a mouse or a trackpad) or a phone. */
+function device(dark: boolean, computer = false) {
   vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
-    matches: dark && query.includes("prefers-color-scheme: dark"),
+    matches: query === DARK_BY_DEFAULT ? computer : dark && query.includes("prefers-color-scheme: dark"),
     media: query,
     onchange: null,
     addListener: () => undefined,
@@ -99,7 +99,7 @@ describe("the sign-in screens", () => {
   });
 
   it("are not the dashboard, nor the steps after signing in", () => {
-    for (const path of ["/", "/orders", "/settings", "/choose-username", "/choose-plan", "/workspaces", "/login/x", "/loginx", "/auth", "//login", "/register//"]) {
+    for (const path of ["/", "/orders", "/settings", "/choose-plan", "/workspaces", "/login/x", "/loginx", "/auth", "//login", "/register//"]) {
       expect(isSiteThemedPath(path), path).toBe(false);
     }
   });
@@ -141,14 +141,12 @@ describe("what a sign-in screen opens in", () => {
     expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
   });
 
-  it("the device's, with no cookie or one that holds anything else", () => {
+  it("light, with no cookie or one that holds anything else, whatever the device", () => {
     expect(open("/login")).toMatchObject({ dark: false, look: "light" });
     device(true);
-    expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
+    expect(open("/login")).toMatchObject({ dark: false, look: "light" });
 
     document.cookie = "zimos-theme=sepia; Path=/";
-    expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
-    device(false);
     expect(open("/login")).toMatchObject({ dark: false, look: "light" });
   });
 
@@ -180,6 +178,32 @@ describe("the rest of the dashboard", () => {
     expect(open("/login")).toMatchObject({ dark: true });
     followSiteTheme("/");
     expect(drawn()).toMatchObject({ dark: false, look: "light" });
+  });
+});
+
+describe("on a computer, with nothing chosen", () => {
+  beforeEach(() => device(false, true));
+
+  it("opens dark, in the dark look chosen last", () => {
+    expect(open("/")).toEqual({ dark: true, scheme: "dark", look: "dark" });
+    expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
+    localStorage.setItem("zimos.darkLook", "black");
+    expect(open("/orders")).toMatchObject({ dark: true, look: "black" });
+  });
+
+  it("gives way to a look chosen here and, on the sign-in screens, to the site's", () => {
+    setCookie("light");
+    expect(open("/login")).toMatchObject({ dark: false, look: "light" });
+    expect(open("/")).toMatchObject({ dark: true, look: "dark" });
+
+    localStorage.setItem("zimos.look", "light");
+    expect(open("/")).toMatchObject({ dark: false, look: "light" });
+  });
+
+  it("keeps nothing of it, here or for the account", () => {
+    open("/");
+    expect(keptAppearance().look).toBeNull();
+    expect(Object.keys(localStorage)).toEqual([]);
   });
 });
 
@@ -236,24 +260,24 @@ describe("before the first paint", () => {
       window.history.replaceState(null, "", path);
       for (const cookie of cookies) {
         for (const storage of stored) {
-          for (const dark of [false, true]) {
+          for (const [dark, computer] of [[false, false], [true, false], [false, true], [true, true]]) {
             localStorage.clear();
             for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
             setCookie(cookie);
-            device(dark);
+            device(dark, computer);
 
             blankPage();
             new Function(script)();
             const byThePage = drawn();
 
-            expect(open(path), JSON.stringify({ path, cookie, storage, dark })).toEqual(byThePage);
+            expect(open(path), JSON.stringify({ path, cookie, storage, dark, computer })).toEqual(byThePage);
             followSiteTheme("/");
             compared += 1;
           }
         }
       }
     }
-    expect(compared).toBe(paths.length * cookies.length * stored.length * 2);
+    expect(compared).toBe(paths.length * cookies.length * stored.length * 4);
     window.history.replaceState(null, "", "/");
   });
 

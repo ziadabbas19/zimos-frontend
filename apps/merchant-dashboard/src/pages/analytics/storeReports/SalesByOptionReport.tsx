@@ -40,7 +40,6 @@ const STRINGS = {
     colProducts: "Products",
     note: "Capitals and spaces around a name don't count (“M” and “ m ” are one value); different words stay apart (“Color” and “Colour”). Cancelled, rejected and test orders are left out.",
     emptyTitle: "Nothing sold with options in this period",
-    emptyHint: "Sizes and colours appear here once products that have them are ordered.",
   },
   ar: {
     question: "كم بيع من كل مقاس ولون؟",
@@ -55,7 +54,6 @@ const STRINGS = {
     colProducts: "منتجات",
     note: "لا فرق بين الحروف الكبيرة والصغيرة ولا بالمسافات حول الاسم («M» و« m » قيمة واحدة)، لكن الكلمات المختلفة تبقى منفصلة («Color» و«Colour»). الملغاة والمرفوضة والتجريبية غير محتسبة.",
     emptyTitle: "لا توجد مبيعات بخيارات في هذه الفترة",
-    emptyHint: "تظهر المقاسات والألوان هنا فور طلب المنتجات التي لها خيارات.",
   },
 } satisfies Messages;
 
@@ -125,7 +123,7 @@ export function SalesByOptionReport() {
     >
       {(data) => {
         if (data.options.length === 0) {
-          return <EmptyState icon={<IconRuler aria-hidden />} title={t.emptyTitle} description={t.emptyHint} action={<LongerPeriodButton range={range} />} />;
+          return <EmptyState icon={<IconRuler aria-hidden />} title={t.emptyTitle} action={<LongerPeriodButton range={range} />} />;
         }
         const shown = picked ? data.options.filter((group) => group.option === picked) : data.options;
         const money = (minor: string | number) => reportMoney(minor, data.currency);
@@ -134,7 +132,7 @@ export function SalesByOptionReport() {
           const open = expanded.has(group.option);
           const values = open ? group.values : group.values.slice(0, VALUES_SHOWN);
           return (
-            <StoreReportCard key={group.option} title={group.option} note={countOf("piece", group.units)}>
+            <StoreReportCard key={group.option} title={group.option} detail={countOf("piece", group.units)}>
               <ul className="space-y-3">
                 {values.map((value) => (
                   <li key={value.value}>

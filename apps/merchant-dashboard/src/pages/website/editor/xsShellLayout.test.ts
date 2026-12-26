@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readCanvasDrag, readCanvasStep, resolveDrag, shellDropTarget, type ShellPartGeometry } from "@/lib/canvasDrag";
-import { addPart, findPart, hasOwnZones, missingParts, movePart, movePartBeside, removePart, templateZones, withZonesOn, zonesOn, type HeaderZones } from "./xsShellLayout";
+import { addPart, findPart, hasOwnZones, missingParts, movePart, movePartBeside, readBottom, readColumns, readFeatures, removePart, templateZones, withZonesOn, zonesOn, type HeaderZones } from "./xsShellLayout";
 
 const ZONES: HeaderZones = {
   notice: [{ id: "notice", type: "notice" }],
@@ -140,5 +140,19 @@ const step = { kind: "shell-part", sectionId: "header", partId: "cart", device: 
     expect(readCanvasStep({ ...step, sectionId: "footer" })).toBeNull();
     expect(readCanvasStep({ ...step, zone: "Menu!" })).toBeNull();
     expect(readCanvasStep({ ...step, after: "<b>" })).toBeNull();
+  });
+});
+
+describe("the footer's added parts", () => {
+  it("are read back as saved, so a save from the panel never drops them", () => {
+    const columns = [
+      { id: "news", type: "newsletter", placeholder: "Mail", button: "Join" },
+      { id: "pay", type: "payments", image: "/pay.png", under: true },
+    ];
+    const bottom = [{ id: "rights", type: "rights", label: "Nile" }, { id: "policies", type: "policies" }, { id: "social", type: "social" }];
+    const features = [{ icon: "eye", label: "Look first" }, { icon: "chat", label: "Chat", href: "/contact" }];
+    expect(readColumns(columns)).toEqual(columns);
+    expect(readBottom(bottom)).toEqual(bottom);
+    expect(readFeatures(features)).toEqual(features);
   });
 });

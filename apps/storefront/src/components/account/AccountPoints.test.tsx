@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("«نقطي»", () => {
+describe("«نقاطي»", () => {
   it("says frozen points wait in the account, with the balance still shown", async () => {
     show({ balance: 450, worth: "4500", currency: "EGP", expiresAt: null, frozen: true, history: [], program: null });
     expect(await screen.findByText(/Your points are paused for now/)).toBeTruthy();
@@ -58,8 +58,8 @@ describe("«نقطي»", () => {
     expect(await screen.findByText("One order takes up to 300 points.")).toBeTruthy();
   });
 
-  it("reads the frozen note in Egyptian Arabic", async () => {
+  it("reads the frozen note in Arabic", async () => {
     show({ balance: 450, worth: "4500", currency: "EGP", expiresAt: null, frozen: true, history: [], program: null }, "ar");
-    expect(await screen.findByText(/نقطك متوقفة مؤقتًا/)).toBeTruthy();
+    expect(await screen.findByText(/نقاطك متوقفة مؤقتًا/)).toBeTruthy();
   });
 });

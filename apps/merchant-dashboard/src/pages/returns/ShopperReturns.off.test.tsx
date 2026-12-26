@@ -25,7 +25,7 @@ describe("Returns while shopper returns are switched off", () => {
 
   it("is the page it was: no setting, no badge, no photos, and approving is one tap", async () => {
     api.listReturns.mockResolvedValue([ret]);
-    api.getOrder.mockResolvedValue(order);
+    api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
     api.moderateReturn.mockResolvedValue({ ...ret, status: "approved" });
     const calls = fakeBackend({});
     const { user } = renderWithProviders(<ReturnsPage />);
@@ -43,7 +43,7 @@ describe("Returns while shopper returns are switched off", () => {
 
   it("has «View order» beside the return's buttons: the order's page, in the same tab", async () => {
     api.listReturns.mockResolvedValue([ret]);
-    api.getOrder.mockResolvedValue(order);
+    api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
     const { user } = renderWithProviders(<ReturnsPage />, { route: "/returns", path: "/returns" });
 
     const link = await screen.findByRole("link", { name: "View order #1024" });

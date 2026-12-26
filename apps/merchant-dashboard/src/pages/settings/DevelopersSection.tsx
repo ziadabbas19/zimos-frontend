@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconCheck, IconCopy, IconDelete, IconEdit } from "@/components/icons";
 import { Alert, Button, cn } from "@store-builder/ui";
 import {
   ApiError,
@@ -21,6 +23,7 @@ import {
   webhooksCreateEndpoint,
   webhooksCreateFiltered,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient, apiBaseUrl } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -35,10 +38,14 @@ import { DataState } from "@/components/DataState";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { WebhookDeliveryLog, WebhookEndpointNotes, WebhookFilterField } from "./WebhookExtras";
 import { EditWebhookEndpointModal, WebhookHeadersField, WebhookHeadersNote, useWebhookHeaders } from "./WebhookEndpointFields";
-import { PUBLIC_API_ACK_ENABLED, WEBHOOK_HEADERS_ENABLED } from "@/lib/features";
+import { MCP_ENABLED, PUBLIC_API_ACK_ENABLED, WEBHOOK_HEADERS_ENABLED } from "@/lib/features";
+import { isAssistantKey } from "@/lib/assistantKeys";
+import { AssistantsPanel } from "./AssistantsPanel";
 import { ApiKeyAccessPicker, EMPTY_ACCESS, countExtraResources, scopesForAccess, type AccessMap } from "./ApiKeyAccessPicker";
 import { TextField } from "@/components/Field";
 import { StatusBadge } from "@/components/StatusBadge";
+import { formatDateTime } from "@/lib/dates";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * Settings → Developers: the API keys and webhook endpoints a merchant hands
@@ -66,11 +73,11 @@ const STRINGS = {
   en: {
     title: "Developers",
     description:
-      "Connect your store to another system — a fulfilment partner, a warehouse, a call centre. It receives your orders as they change and sends their statuses back.",
+      "Connect your store to another system: a fulfilment partner, a warehouse, a call centre. It receives your orders as they change and sends their statuses back.",
     readOnly: "Only the store owner or a workspace manager can manage API keys and webhooks.",
     // API keys
     keysTitle: "API keys",
-    keysHint: "A key lets another system read your orders and update their status. It acts with the role of the teammate who creates it.",
+    keysHint: "Lets another system read your orders and update their status, with the role of the teammate who creates it.",
     newKey: "New API key",
     noKeys: "No API keys yet.",
     keyName: "Name",
@@ -87,7 +94,7 @@ const STRINGS = {
     cancel: "Cancel",
     done: "Done",
     keyCreatedTitle: "Copy your API key",
-    keyCreatedBody: "This is the only time the key is shown. Store it somewhere safe and give it to the developer — if it's lost, revoke it and create another.",
+    keyCreatedBody: "The key is shown only this once. Store it safely and give it to the developer. If it's lost, revoke it and create another.",
     copy: "Copy",
     copied: "Copied",
     revoke: "Revoke",
@@ -105,7 +112,7 @@ const STRINGS = {
     apiDocs: "API reference",
     // Webhooks
     hooksTitle: "Webhooks",
-    hooksHint: "We send a signed request to your URL within seconds of a new order or any status change — confirmation, payment, shipping, delivery.",
+    hooksHint: "We send a signed request to your URL within seconds of a new order or a status change.",
     addEndpoint: "Add endpoint",
     noEndpoints: "No webhook endpoints yet.",
     url: "Endpoint URL",
@@ -124,7 +131,7 @@ const STRINGS = {
     resume: "Resume",
     sendTest: "Send test",
     testing: "Sending…",
-    testDelivered: "Test delivered — your server answered {status}.",
+    testDelivered: "Test delivered. Your server answered {status}.",
     testFailed: "Test not delivered: {error}",
     deliveries: "Deliveries",
     editEndpoint: "Edit",
@@ -164,91 +171,91 @@ const STRINGS = {
   ar: {
     title: "المطوّرين",
     description:
-      "اربط متجرك بسيستم تاني — شركة فولفيلمنت، مخزن، كول سنتر. بيوصله أوردراتك أول ما تتغير، وبيرجّع حالتها.",
-    readOnly: "صاحب المتجر أو مدير المتجر بس هو اللي يقدر يدير مفاتيح الـ API والويب هوكس.",
+      "اربط متجرك بنظام آخر: شركة تجهيز طلبات، أو مخزن، أو مركز اتصال. تصله طلباتك فور تغيّرها، ويعيد إليك حالتها.",
+    readOnly: "لا يدير مفاتيح الـ API والـ webhooks إلا صاحب المتجر أو مديره.",
     keysTitle: "مفاتيح الـ API",
-    keysHint: "المفتاح بيخلّي سيستم تاني يقرأ أوردراتك ويحدّث حالتها. وبيشتغل بصلاحيات الشخص اللي عمله.",
+    keysHint: "يتيح لنظام آخر قراءة طلباتك وتحديث حالتها، بصلاحيات عضو الفريق الذي أنشأه.",
     newKey: "مفتاح جديد",
-    noKeys: "مفيش مفاتيح لسه.",
+    noKeys: "لا توجد مفاتيح API بعد.",
     keyName: "الاسم",
-    keyNameHint: "مين أو إيه اللي هيستخدمه، مثلاً «شاركس فولفيلمنت».",
+    keyNameHint: "من أو ما الذي يستخدمه، مثل «شاركس فولفيلمنت».",
     access: "الصلاحية",
-    readOnlyAccess: "قراءة الأوردرات",
-    readOnlyAccessHint: "يشوف الأوردرات وشحناتها. مابيغيّرش حاجة.",
-    readWriteAccess: "قراءة وتحديث الأوردرات",
-    readWriteAccessHint: "وكمان يأكد ويلغي ويشحن ويسلّم ويسجل تحصيل الكاش.",
+    readOnlyAccess: "قراءة الطلبات",
+    readOnlyAccessHint: "يعرض الطلبات وشحناتها، ولا يغيّر شيئًا.",
+    readWriteAccess: "قراءة وتحديث الطلبات",
+    readWriteAccessHint: "ويؤكد أيضًا ويلغي ويشحن ويسلّم ويسجل تحصيل مبلغ الدفع عند الاستلام.",
     posAccess: "حالة المطبخ (نظام الكاشير)",
     posAccessHint: "يتيح لنظام الكاشير أن يسجّل أن الطلب استُلم أو قيد التحضير أو جاهز أو اكتمل. لا يغيّر مرحلة الطلب.",
     create: "إنشاء",
-    creating: "بيتعمل…",
+    creating: "جارٍ الإنشاء…",
     cancel: "إلغاء",
-    done: "تمام",
+    done: "تم",
     keyCreatedTitle: "انسخ المفتاح",
-    keyCreatedBody: "دي المرة الوحيدة اللي المفتاح هيظهر فيها. احفظه في مكان آمن وابعته للمبرمج — لو ضاع، الغيه واعمل واحد جديد.",
+    keyCreatedBody: "يظهر المفتاح هذه المرة فقط. احفظه في مكان آمن وأرسله إلى المطوّر. إذا ضاع، فألغِه وأنشئ مفتاحًا آخر.",
     copy: "نسخ",
-    copied: "اتنسخ",
+    copied: "تم النسخ",
     revoke: "إلغاء المفتاح",
     revoked: "ملغي",
-    revokeTitle: "تلغي المفتاح ده؟",
-    revokeBody: "«{name}» هيبطّل يشتغل فوراً، وأي سيستم بيستخدمه هيتقفل. مينفعش ترجع فيها.",
-    revoking: "بيتلغي…",
-    keyRevoked: "المفتاح اتلغى.",
+    revokeTitle: "إلغاء هذا المفتاح؟",
+    revokeBody: "يتوقف «{name}» عن العمل فورًا، ويفقد كل ما يستخدمه صلاحية الوصول. لا يمكن التراجع عن ذلك.",
+    revoking: "جارٍ الإلغاء…",
+    keyRevoked: "أُلغي مفتاح الـ API.",
     lastUsed: "آخر استخدام {when}",
-    neverUsed: "لسه ماتستخدمش",
+    neverUsed: "لم يُستخدم بعد",
     createdBy: "عمله {name}",
     scopeRead: "قراءة",
     scopeWrite: "تحديث",
     scopeMore: "+{count} أنواع بيانات",
     apiDocs: "توثيق الـ API",
     hooksTitle: "الويب هوكس",
-    hooksHint: "بنبعت طلب موقّع للرابط بتاعك في خلال ثواني من أي أوردر جديد أو أي تغيير في حالته — تأكيد، دفع، شحن، تسليم.",
+    hooksHint: "نرسل طلبًا موقّعًا إلى رابطك خلال ثوانٍ من أي طلب جديد أو تغيّر في حالته.",
     addEndpoint: "إضافة رابط",
-    noEndpoints: "مفيش روابط ويب هوك لسه.",
+    noEndpoints: "لا توجد روابط webhook بعد.",
     url: "الرابط",
     urlHint: "لازم يبدأ بـ https://",
     events: "الأحداث",
     allEvents: "كل الأحداث",
-    allEventsHint: "حتى اللي هتتضاف بعدين.",
+    allEventsHint: "بما فيها الأحداث التي تُضاف لاحقًا.",
     alsoExplicit: "«كل الأحداث» لا تشمل هذه الأحداث. حدّدها إن أردت أن تصلك أيضًا:",
     customerDataMasked: "تصل بيانات العملاء مخفية لأن من حفظ هذا العنوان آخر مرة لا يملك صلاحية عرضها كاملة. وتصل كاملة إذا حفظه من جديد عضو يملك هذه الصلاحية.",
-    pickEvents: "اختار الأحداث",
+    pickEvents: "اختر الأحداث",
     endpointCreatedTitle: "انسخ مفتاح التوقيع",
-    endpointCreatedBody: "السيرفر بتاعك بيستخدمه عشان يتأكد إن كل طلب جاي مننا فعلاً. بيظهر دلوقتي بس، ولما تغيّره.",
-    active: "شغال",
+    endpointCreatedBody: "يستخدمه خادمك ليتحقق من أن كل طلب صادر منا فعلًا. يظهر الآن فقط، وعند تغييره.",
+    active: "يعمل",
     paused: "متوقف",
     pause: "إيقاف",
     resume: "تشغيل",
     sendTest: "إرسال تجربة",
-    testing: "بيتبعت…",
-    testDelivered: "التجربة وصلت — السيرفر رد بـ {status}.",
-    testFailed: "التجربة موصلتش: {error}",
+    testing: "جارٍ الإرسال…",
+    testDelivered: "وصلت التجربة، ورد خادمك بـ {status}.",
+    testFailed: "لم تصل التجربة: {error}",
     deliveries: "سجل الإرسال",
     editEndpoint: "تعديل",
     rotate: "تغيير مفتاح التوقيع",
     rotateTitle: "تغيّر مفتاح التوقيع؟",
-    rotateBody: "المفتاح الحالي هيبطّل يشتغل فوراً. حدّث السيرفر بتاعك بالجديد على طول.",
-    rotating: "بيتغير…",
+    rotateBody: "يتوقف المفتاح السري الحالي عن العمل فورًا. حدّث خادمك بالمفتاح الجديد بعدها مباشرة.",
+    rotating: "جارٍ التغيير…",
     remove: "حذف",
-    removeTitle: "تحذف الرابط ده؟",
-    removeBody: "هنبطّل نبعت لـ {url}، وسجل الإرسال بتاعه هيتمسح.",
-    removing: "بيتحذف…",
-    endpointRemoved: "الرابط اتحذف.",
+    removeTitle: "حذف هذا الرابط؟",
+    removeBody: "نتوقف عن الإرسال إلى {url}، ويُحذف سجل إرساله.",
+    removing: "جارٍ الحذف…",
+    endpointRemoved: "حُذف الرابط.",
     deliveriesTitle: "سجل الإرسال",
-    deliveriesHint: "آخر ٥٠. اللي مابيوصلش بنعيد إرساله لحد يومين تقريباً، و«إعادة الإرسال» بتبعته تاني دلوقتي.",
-    noDeliveries: "مفيش حاجة اتبعتت لسه.",
+    deliveriesHint: "آخر 50 عملية. نعيد محاولة ما لم يصل لمدة يومين تقريبًا، ويرسل «إعادة الإرسال» العملية مرة أخرى الآن.",
+    noDeliveries: "لم يُرسل شيء بعد.",
     attempts: "{count} محاولات",
     answered: "رد بـ {status}",
     nextTry: "المحاولة الجاية {when}",
     redeliver: "إعادة الإرسال",
-    redelivering: "بيتبعت…",
+    redelivering: "جارٍ الإرسال…",
     payload: "المحتوى",
     close: "إغلاق",
     status_pending: "في الانتظار",
     status_delivered: "وصل",
-    status_failed: "بيتعاد",
+    status_failed: "تُعاد المحاولة",
     status_exhausted: "وقفنا المحاولة",
     badge_revoked: "ملغي",
-    badge_active: "شغال",
+    badge_active: "يعمل",
     badge_inactive: "متوقف",
     badge_pending: "في الانتظار",
     badge_delivered: "وصل",
@@ -259,7 +266,7 @@ const STRINGS = {
 
 type T = (typeof STRINGS)["en"];
 
-const when = (iso: string) => new Date(iso).toLocaleString();
+const when = (iso: string) => formatDateTime(iso);
 
 const DELIVERY_TONE = { pending: "warning", delivered: "success", failed: "warning", exhausted: "danger" } as const;
 
@@ -271,12 +278,13 @@ export function DevelopersSection() {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
-      <div className="mt-3">
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
       </div>
       {canManage ? (
         <div className="mt-6 space-y-8">
+          {MCP_ENABLED && <AssistantsPanel onForbidden={() => setForbidden(true)} />}
           <ApiKeysPanel t={t} onForbidden={() => setForbidden(true)} />
           <WebhooksPanel t={t} onForbidden={() => setForbidden(true)} />
         </div>
@@ -287,12 +295,25 @@ export function DevelopersSection() {
   );
 }
 
+/** The store's API keys on their own: their page in the app library (pages/apps). */
+export function StoreApiKeys(props: { onForbidden: () => void; onChanged?: () => void }) {
+  return <ApiKeysPanel t={useT(STRINGS)} {...props} />;
+}
+
+/**
+ * The webhook addresses of one app of the library (pages/apps), told apart by
+ * `match`. `adding` off: the app's own form adds them (Google Sheets).
+ */
+export function StoreWebhooks(props: { onForbidden: () => void; match: (url: string) => boolean; adding?: boolean; onChanged?: () => void }) {
+  return <WebhooksPanel t={useT(STRINGS)} {...props} />;
+}
+
 /** A secret shown once, with a copy button. */
 function SecretBox({ t, value }: { t: T; value: string }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value);
+      await copyOrThrow(value);
       setCopied(true);
     } catch {
       // No clipboard permission: the text is selectable, so it can still be copied by hand.
@@ -303,9 +324,7 @@ function SecretBox({ t, value }: { t: T; value: string }) {
       <code dir="ltr" className="min-w-0 flex-1 select-all break-all font-mono text-xs text-ink" data-testid="secret-value">
         {value}
       </code>
-      <Button size="sm" variant="outline" onClick={copy}>
-        {copied ? t.copied : t.copy}
-      </Button>
+      <IconButton icon={copied ? IconCheck : IconCopy} label={copied ? t.copied : t.copy} onClick={() => void copy()} />
     </div>
   );
 }
@@ -314,13 +333,15 @@ function SecretBox({ t, value }: { t: T; value: string }) {
 // API keys
 // ---------------------------------------------------------------------
 
-function ApiKeysPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
+function ApiKeysPanel({ t, onForbidden, onChanged }: { t: T; onForbidden: () => void; /** A key was made or revoked. */ onChanged?: () => void }) {
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const keys = useAsync(async () => {
     try {
-      return (await developersListApiKeys(apiClient, workspaceId)).apiKeys;
+      const { apiKeys } = await developersListApiKeys(apiClient, workspaceId);
+      // A connected assistant is listed in its own panel above.
+      return MCP_ENABLED ? apiKeys.filter((key) => !isAssistantKey(key)) : apiKeys;
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) onForbidden();
       throw err;
@@ -332,14 +353,21 @@ function ApiKeysPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
   const [creating, setCreating] = useState(false);
   const [revoking, setRevoking] = useState<ApiKeyDto | null>(null);
 
+  function reread() {
+    onChanged?.();
+    void keys.refresh({ silent: true });
+  }
+
   return (
     <div data-search-anchor="api-keys">
       {/* The search's "kitchen status key" lands here: the new-key form offers orders:pos_status. */}
       <div className="flex flex-wrap items-start justify-between gap-3" data-search-anchor="api-key-pos-status">
         <div className="min-w-0">
-          <h3 className="font-medium text-ink">{t.keysTitle}</h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-medium text-ink">{t.keysTitle}</h3>
+            <HelpMark>{t.keysHint}</HelpMark>
+          </div>
           <p className="text-sm text-ink-soft">
-            {t.keysHint}{" "}
             <a
               href={`${apiBaseUrl.replace(/\/api\/v\d+\/?$/, "")}/public-docs`}
               target="_blank"
@@ -401,7 +429,7 @@ function ApiKeysPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
         t={t}
         open={creating}
         onClose={() => setCreating(false)}
-        onCreated={() => void keys.refresh({ silent: true })}
+        onCreated={reread}
       />
 
       <ConfirmDialog
@@ -422,7 +450,7 @@ function ApiKeysPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
           }
           setRevoking(null);
           toast.success(t.keyRevoked);
-          void keys.refresh({ silent: true });
+          reread();
         }}
       />
     </div>
@@ -512,13 +540,15 @@ function NewKeyModal({ t, open, onClose, onCreated }: { t: T; open: boolean; onC
             </label>
           ))}
           {PUBLIC_API_ACK_ENABLED && (
-            <label className="flex cursor-pointer items-start gap-2 rounded-md border border-line p-3">
-              <input type="checkbox" className="mt-1" checked={pos} onChange={(e) => setPos(e.target.checked)} />
-              <span>
-                <span className="block text-sm font-medium text-ink">{t.posAccess}</span>
-                <span className="block text-xs text-ink-soft">{t.posAccessHint}</span>
-              </span>
-            </label>
+            <div className="flex items-center gap-1.5">
+              <label className="flex cursor-pointer items-start gap-2 rounded-md border border-line p-3">
+                <input type="checkbox" className="mt-1" checked={pos} onChange={(e) => setPos(e.target.checked)} />
+                <span>
+                  <span className="block text-sm font-medium text-ink">{t.posAccess}</span>
+                </span>
+              </label>
+              <HelpMark>{t.posAccessHint}</HelpMark>
+            </div>
           )}
         </fieldset>
         <ApiKeyAccessPicker value={access} onChange={setAccess} />
@@ -540,7 +570,19 @@ function NewKeyModal({ t, open, onClose, onCreated }: { t: T; open: boolean; onC
 // Webhooks
 // ---------------------------------------------------------------------
 
-function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
+function WebhooksPanel({
+  t,
+  onForbidden,
+  match = () => true,
+  adding: mayAdd = true,
+  onChanged,
+}: {
+  t: T;
+  onForbidden: () => void;
+  match?: (url: string) => boolean;
+  adding?: boolean;
+  onChanged?: () => void;
+}) {
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -561,7 +603,11 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
   // Editing an endpoint's address, topics and custom headers (WEBHOOK_HEADERS_ENABLED).
   const [editing, setEditing] = useState<WebhookEndpointDto | null>(null);
 
-  const endpoints = hooks.data?.endpoints ?? [];
+  const endpoints = (hooks.data?.endpoints ?? []).filter((endpoint) => match(endpoint.url));
+  function changed() {
+    void hooks.refresh({ silent: true });
+    onChanged?.();
+  }
   // "*" may sit beside the events it leaves out (order.accepted): "All events + order.accepted".
   const eventLabel = (events: string[]) =>
     events.includes("*") ? [t.allEvents, ...events.filter((e) => e !== "*")].join(" + ") : events.join(", ");
@@ -585,7 +631,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
   async function setActive(endpoint: WebhookEndpointDto, isActive: boolean) {
     try {
       await developersUpdateWebhook(apiClient, workspaceId, endpoint.id, { isActive });
-      void hooks.refresh({ silent: true });
+      changed();
     } catch (err) {
       toast.error(errorMessage(err));
     }
@@ -596,10 +642,12 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
       {/* The search's "order.accepted" lands here: the add-endpoint form offers it beside "All events". */}
       <div className="flex flex-wrap items-start justify-between gap-3" data-search-anchor="webhook-accepted-event">
         <div className="min-w-0">
-          <h3 className="font-medium text-ink">{t.hooksTitle}</h3>
-          <p className="text-sm text-ink-soft">{t.hooksHint}</p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="font-medium text-ink">{t.hooksTitle}</h3>
+            <HelpMark>{t.hooksHint}</HelpMark>
+          </div>
         </div>
-        <Button onClick={() => setAdding(true)}>{t.addEndpoint}</Button>
+        {mayAdd && <Button onClick={() => setAdding(true)}>{t.addEndpoint}</Button>}
       </div>
 
       <div className="mt-3">
@@ -640,9 +688,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
                     {t.deliveries}
                   </Button>
                   {WEBHOOK_HEADERS_ENABLED && (
-                    <Button size="sm" variant="outline" onClick={() => setEditing(endpoint)}>
-                      {t.editEndpoint}
-                    </Button>
+                    <IconButton icon={IconEdit} label={t.editEndpoint} variant="outline" onClick={() => setEditing(endpoint)} />
                   )}
                   <Button size="sm" variant="outline" onClick={() => setActive(endpoint, !endpoint.isActive)}>
                     {endpoint.isActive ? t.pause : t.resume}
@@ -650,9 +696,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
                   <Button size="sm" variant="ghost" onClick={() => setRotating(endpoint)}>
                     {t.rotate}
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setRemoving(endpoint)}>
-                    {t.remove}
-                  </Button>
+                  <IconButton icon={IconDelete} label={t.remove} onClick={() => setRemoving(endpoint)} />
                 </div>
               </li>
             ))}
@@ -671,7 +715,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
-            void hooks.refresh({ silent: true });
+            changed();
           }}
         />
       )}
@@ -682,7 +726,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
         events={hooks.data?.events ?? []}
         explicitOnly={hooks.data?.explicitOnly ?? []}
         onClose={() => setAdding(false)}
-        onCreated={() => void hooks.refresh({ silent: true })}
+        onCreated={() => changed()}
       />
 
       <ConfirmDialog
@@ -702,7 +746,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
             throw new Error(errorMessage(err));
           }
           setRotating(null);
-          void hooks.refresh({ silent: true });
+          changed();
         }}
       />
 
@@ -734,7 +778,7 @@ function WebhooksPanel({ t, onForbidden }: { t: T; onForbidden: () => void }) {
           }
           setRemoving(null);
           toast.success(t.endpointRemoved);
-          void hooks.refresh({ silent: true });
+          changed();
         }}
       />
 
@@ -824,7 +868,7 @@ function NewEndpointModal({
       <form onSubmit={submit} className="space-y-4">
         <TextField
           label={t.url}
-          hint={t.urlHint}
+          note={t.urlHint}
           type="url"
           dir="ltr"
           placeholder="https://"

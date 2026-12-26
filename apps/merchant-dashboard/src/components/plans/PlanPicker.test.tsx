@@ -42,7 +42,7 @@ describe("PlanPicker's yearly price", () => {
     expect(basic.querySelector("s")).toBeNull();
     expect(within(basic).queryByText(/^= /)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("radio", { name: "Yearly · Save" }));
+    await user.click(screen.getByRole("radio", { name: "Yearly · Save money" }));
     // EGP 3,190 a year: 12 × 319 = 3,828 struck out, 3,190 / 12 = 265.83 → 266 a month.
     expect(basic.querySelector("s")?.textContent).toMatch(/3,828/);
     expect(within(basic).getByText(/^= .*266 \/ month$/)).toBeInTheDocument();
@@ -58,12 +58,12 @@ describe("PlanPicker's yearly price", () => {
     expect(within(basic).getByText(/^= .*100 \/ month$/)).toBeInTheDocument();
   });
 
-  it("writes Arabic digits under Arabic", async () => {
+  it("writes the digits a price is read in under Arabic", async () => {
     const { user } = renderWithProviders(<Picker plans={[plan()]} />, { locale: "ar" });
     await user.click(screen.getByRole("radio", { name: "سنوي · وفّر" }));
     const basic = cardOf("Basic");
-    expect(basic.querySelector("s")?.textContent).toMatch(/٣٬٨٢٨/);
-    expect(within(basic).getByText(/^= .*٢٦٦.* \/ شهر$/)).toBeInTheDocument();
+    expect(basic.querySelector("s")?.textContent).toMatch(/3,828/);
+    expect(within(basic).getByText(/^= .*266.* \/ شهر$/)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/شهران مجان/);
   });
 });

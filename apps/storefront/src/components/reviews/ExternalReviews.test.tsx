@@ -85,8 +85,8 @@ describe("reviews from other sites", () => {
     const badges = () => [...document.querySelectorAll("[data-review-source]")].map((el) => el.textContent);
 
     inStore(<ExternalReviews reviews={list} />, "ar");
-    expect(screen.getByRole("heading", { name: "آراء من مواقع تانية" })).toBeTruthy();
-    expect(badges()).toEqual(["من فيسبوك", "من جوجل", "من إنستجرام", "من واتساب", "من Jumia", "من موقع تاني", "من موقع تاني"]);
+    expect(screen.getByRole("heading", { name: "آراء من مواقع أخرى" })).toBeTruthy();
+    expect(badges()).toEqual(["من فيسبوك", "من جوجل", "من إنستجرام", "من واتساب", "من Jumia", "من موقع آخر", "من موقع آخر"]);
     cleanup();
 
     inStore(<ExternalReviews reviews={list} />, "en");
@@ -122,7 +122,7 @@ describe("reviews from other sites", () => {
 
     cleanup();
     inStore(<ExternalReviews reviews={[external({ url: "https://maps.google.com/x" })]} />, "ar");
-    expect(screen.getByRole("link", { name: new RegExp(`^${ar.seeOriginal}`) }).textContent).toBe("شوف التقييم الأصلي");
+    expect(screen.getByRole("link", { name: new RegExp(`^${ar.seeOriginal}`) }).textContent).toBe("عرض التقييم الأصلي");
   });
 
   it("dates it by the day the merchant gave, else by when it was added", () => {

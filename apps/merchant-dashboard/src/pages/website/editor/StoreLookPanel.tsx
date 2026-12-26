@@ -1,21 +1,32 @@
 import { XS_ONLY } from "./xsBlocks";
-import type { CSSProperties } from "react";
+import { useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import {
   IconAnnounce,
   IconArrowDown,
   IconArrowUp,
+  IconBag,
+  IconCaretLeft,
   IconCheck,
   IconClose,
+  IconEdit,
+  IconImage,
   IconLock,
+  IconMagic,
   IconMoon,
   IconPanelBottom,
   IconPanelTop,
   IconPlus,
+  IconRuler,
+  IconSidebar,
   IconSuccess,
   IconSun,
+  IconText,
+  IconTheme,
   IconWarning,
 } from "@/components/icons";
 import { Button, Input, cn } from "@store-builder/ui";
+import { useWorkspace } from "@/context/WorkspaceContext";
+import { HelpMark } from "@/components/HelpMark";
 import { TextField } from "@/components/Field";
 import { Segmented } from "@/components/Segmented";
 import { BRAND_COLOR_PRESETS, DEFAULT_PRIMARY, DEFAULT_SECONDARY } from "@/lib/brandColors";
@@ -42,11 +53,12 @@ import { ThemeSketch } from "./ThemeSketch";
 import { ColorWell, SwatchRow } from "./theme/ColorWell";
 import { LogoField } from "./theme/LogoField";
 import { IconCornerRound, IconCornerSharp, IconCornerSoft } from "./theme/CornerIcons";
-import { LookBlock, LookCheck, SwitchRow, lookCardClass, lookIconButtonClass, lookTextButtonClass } from "./theme/parts";
+import { LookBlock, LookCheck, LookGroup, LookPageContext, LookRow, SwitchRow, lookCardClass, lookIconButtonClass, lookTextButtonClass } from "./theme/parts";
 import { FontPairList } from "./theme/FontPairList";
 import { ThemePresetRow } from "./theme/ThemePresetRow";
 import { useThemeCatalog } from "./theme/themeCatalog";
 import { lookUi, themeUi } from "./theme/themeLocale";
+import { numberFormat } from "@/lib/numbers";
 
 // The ready styles, for the first-run "brand it" step and anything else that offers them.
 export { THEME_PRESETS, applyThemePreset, matchesThemePreset, type ThemePreset } from "./theme/presets";
@@ -59,29 +71,24 @@ export { ThemePresetRow } from "./theme/ThemePresetRow";
  * written to the workspace only when the editor saves the look — see
  * storeLook.ts for the keys. The panel itself saves nothing.
  *
- * Top to bottom, each a compact block:
- *  1. Ready styles — a theme, both accents, font and corners in one tap
- *     (theme/presets.ts); one change, so one undo step.
- *  2. Brand colour — the accent for light and for dark mode, each checked for
- *     contrast against the theme's own grounds (storeThemes.ts `accentGrounds`,
- *     lib/contrast.ts): a colour that is hard to read gets a warning and the
- *     nearest readable suggestion — never a block. Ready colours, and on the
- *     original look the ready pairs and the second colour.
- *  3. Font pair — pairs drawn in their own face, the store's uploaded fonts
- *     among them; any Google font and uploading under «خطوط أكتر».
- *  4. Corners — the original look only; a theme brings its own corners and
- *     its own button shape (the storefront reads no button setting).
- *  5. Logo.
- *  6. Theme — the layout families as drawn cards.
- *  7. Navigation — top bar or side bar on a wide screen, only while
- *     lib/features STORE_SIDEBAR_ENABLED is on.
+ * It opens as a short menu, and each row opens one page of controls:
+ *  - Ready styles — a theme, both accents, font and corners in one tap
+ *    (theme/presets.ts), and the themes themselves; hidden under XS_ONLY.
+ *  - Logo.
+ *  - Brand colour — the accent for light and for dark mode, each checked for
+ *    contrast against the theme's own grounds (storeThemes.ts `accentGrounds`,
+ *    lib/contrast.ts): a colour that is hard to read gets a warning and the
+ *    nearest readable suggestion — never a block.
+ *  - Fonts — the store's own faces, and on the original look its pairs.
+ *  - Corners and spacing — the original look's corners (a theme brings its
+ *    own) and a template's one look.
+ *  - Announcement bar, header, footer: each has its own panel
+ *    (ShellPanels.tsx), also opened by clicking it in the preview. Navigation
+ *    joins them while lib/features STORE_SIDEBAR_ENABLED is on.
+ *  - The shop pages and their words, on a store that wears a template.
  *
  * `onChange` takes a history key so a burst of typing in a colour box, or a
  * drag across the native colour picker, is one undo step.
- *
- * The announcement bar, header and footer are part of the look too, but each
- * has its own panel (ShellPanels.tsx), opened by clicking it in the preview or
- * in the section list; the foot of this panel points there.
  */
 
 const CORNERS: Array<{ value: RadiusKey; icon: typeof IconCornerSharp }> = [
@@ -136,6 +143,7 @@ export function StoreLookPanel({
   const ui = lookUi(locale);
   const t = themeUi(locale);
   const catalog = useThemeCatalog();
+  const { currentWorkspace } = useWorkspace();
   useThemeFonts();
 
   const sheet = variant === "sheet";
@@ -159,22 +167,33 @@ export function StoreLookPanel({
     "--look-bleed": sheet ? "1.25rem" : "1rem",
   } as CSSProperties;
 
-  return (
-    <div data-slot="store-look" data-variant={variant} style={gutters} className="zimos-look">
-      <p className="px-[var(--look-gutter)] pt-3 text-sm text-ink-soft">{ui.lookHint}</p>
+  const [open, setOpen] = useState<LookPage | null>(null);
+  /** The page just left: its row takes the focus back. */
+  const [left, setLeft] = useState<LookPage | null>(null);
+  const wearsTemplate = typeof currentWorkspace?.themeSettings?.xsLook === "string" && currentWorkspace.themeSettings.xsLook !== "";
 
-      {/* The store's identity first: its logo (the same one the header's panel changes), then its colour and type. */}
-      <LookBlock title={ui.logo}>
-        <LogoField
-          value={look.logoUrl}
-          size={look.header.logoSize}
-          onChange={(logoUrl) => onChange({ ...look, logoUrl })}
-          onSize={(logoSize) => onChange({ ...look, header: { ...look.header, logoSize } })}
-        />
-      </LookBlock>
+  const pageTitle: Record<LookPage, string> = {
+    styles: t.presets,
+    logo: ui.logo,
+    colors: t.brandColor,
+    fonts: t.fonts,
+    shapes: t.shapes,
+    navigation: ui.navLayout,
+    shopPages: t.shopPages,
+    shopWords: t.shopWords,
+  };
+  const pageHint: Partial<Record<LookPage, string>> = { colors: ui.accentColorsHint, navigation: ui.navLayoutHint };
 
-      {/* Zimos's own ready styles and themes: not offered while the editor offers only the imported templates (XS_ONLY). */}
-      {!XS_ONLY && (
+  const row = (page: LookPage, icon: ComponentType<{ className?: string }>, end?: ReactNode) => (
+    <LookRow key={page} icon={icon} label={pageTitle[page]} end={end} autoFocus={left === page} onClick={() => setOpen(page)} />
+  );
+
+  function pageBody(page: LookPage): ReactNode {
+    switch (page) {
+      // Zimos's own ready styles and themes: not offered while the editor offers only the imported templates (XS_ONLY).
+      case "styles":
+        return (
+          <>
       <LookBlock title={t.presets} hint={t.presetsHint} defaultOpen={false}>
         <ThemePresetRow
           look={look}
@@ -184,8 +203,75 @@ export function StoreLookPanel({
           variant={variant}
         />
       </LookBlock>
-      )}
-
+      <LookBlock title={ui.theme} defaultOpen={false}>
+        <div
+          role="radiogroup"
+          aria-label={ui.theme}
+          className={cn("grid gap-2", sheet ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")}
+        >
+          {THEME_CHOICES.filter((key) => catalog.offered(key, theme)).map((key) => {
+            const active = theme === key;
+            const name = catalog.name(key, locale);
+            // Paid and not this store's: a save would be refused, so it cannot be picked here.
+            const price = active ? null : catalog.price(key);
+            return (
+              <button
+                key={key}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                aria-label={name}
+                aria-disabled={price ? true : undefined}
+                title={price ? t.themePaidNote : catalog.description(key, locale)}
+                onClick={() => {
+                  if (!active && !price) onChange({ ...look, storeTheme: key });
+                }}
+                className={lookCardClass}
+              >
+                <ThemeSketch
+                  theme={key}
+                  mode={previewMode}
+                  accent={previewMode === "light" ? accentOf(look, key) : (look.primaryColorDark ?? accentOf(look, key))}
+                  title={storeName || name}
+                  corners={look.cornerRadius}
+                  secondary={look.secondaryColor}
+                />
+                <span className="flex min-h-9 items-center gap-1.5 border-t border-line px-2.5 py-1.5 text-sm font-medium text-ink">
+                  <span className="min-w-0 flex-1 break-words">{name}</span>
+                  {price && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-ink">
+                      <IconLock className="size-3" aria-hidden />
+                      {formatMoney(price.amount, price.currency)}
+                    </span>
+                  )}
+                  {active && <LookCheck />}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-sm text-ink-soft">
+          <span className="font-medium text-ink">{catalog.name(theme, locale)}</span> —{" "}
+          {catalog.description(theme, locale)}
+        </p>
+        <p className="text-sm text-ink-soft">{original ? ui.themeOriginalHint : ui.themeHint}</p>
+      </LookBlock>
+          </>
+        );
+      case "logo":
+        // The same logo the header's panel changes.
+        return (
+      <LookBlock title={ui.logo}>
+        <LogoField
+          value={look.logoUrl}
+          size={look.header.logoSize}
+          onChange={(logoUrl) => onChange({ ...look, logoUrl })}
+          onSize={(logoSize) => onChange({ ...look, header: { ...look.header, logoSize } })}
+        />
+      </LookBlock>
+        );
+      case "colors":
+        return (
       <LookBlock title={t.brandColor} hint={ui.accentColorsHint}>
         {original ? (
           <div
@@ -297,8 +383,11 @@ export function StoreLookPanel({
           </div>
         )}
       </LookBlock>
-
-      {/* The store's own faces over the theme's (or the template's), live on the canvas. */}
+        );
+      case "fonts":
+        // The store's own faces over the theme's (or the template's), live on the canvas.
+        return (
+          <>
       <StoreFontsBlock look={look} onChange={onChange} onEditPageFont={onEditPageFont} />
 
       {/* A theme brings its own type; the original look chooses one of its pairings. */}
@@ -307,7 +396,11 @@ export function StoreLookPanel({
           <FontPairList look={look} onChange={onChange} variant={variant} />
         </LookBlock>
       )}
-
+          </>
+        );
+      case "shapes":
+        return (
+          <>
       <LookBlock title={ui.corners} defaultOpen={false}>
         {original ? (
           <Segmented
@@ -327,65 +420,20 @@ export function StoreLookPanel({
           <p className="text-sm text-ink-soft">{t.cornersFromTheme(catalog.name(theme, locale))}</p>
         )}
       </LookBlock>
-
-      {!XS_ONLY && (
-      <LookBlock title={ui.theme} defaultOpen={false}>
-        <div
-          role="radiogroup"
-          aria-label={ui.theme}
-          className={cn("grid gap-2", sheet ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")}
-        >
-          {THEME_CHOICES.filter((key) => catalog.offered(key, theme)).map((key) => {
-            const active = theme === key;
-            const name = catalog.name(key, locale);
-            // Paid and not this store's: a save would be refused, so it cannot be picked here.
-            const price = active ? null : catalog.price(key);
-            return (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                aria-label={name}
-                aria-disabled={price ? true : undefined}
-                title={price ? t.themePaidNote : catalog.description(key, locale)}
-                onClick={() => {
-                  if (!active && !price) onChange({ ...look, storeTheme: key });
-                }}
-                className={lookCardClass}
-              >
-                <ThemeSketch
-                  theme={key}
-                  mode={previewMode}
-                  accent={previewMode === "light" ? accentOf(look, key) : (look.primaryColorDark ?? accentOf(look, key))}
-                  title={storeName || name}
-                  corners={look.cornerRadius}
-                  secondary={look.secondaryColor}
-                />
-                <span className="flex min-h-9 items-center gap-1.5 border-t border-line px-2.5 py-1.5 text-sm font-medium text-ink">
-                  <span className="min-w-0 flex-1 break-words">{name}</span>
-                  {price && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-ink">
-                      <IconLock className="size-3" aria-hidden />
-                      {formatMoney(price.amount, price.currency)}
-                    </span>
-                  )}
-                  {active && <LookCheck />}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <p className="text-sm text-ink-soft">
-          <span className="font-medium text-ink">{catalog.name(theme, locale)}</span> —{" "}
-          {catalog.description(theme, locale)}
-        </p>
-        <p className="text-sm text-ink-soft">{original ? ui.themeOriginalHint : ui.themeHint}</p>
-      </LookBlock>
-      )}
-
-      {/* Where the store's navigation sits on a wide screen (lib/features); saved with the header, as `header.layout`. */}
-      {STORE_SIDEBAR_ENABLED && (
+            {/* A template's one look — faces, corners, words, spacing; nothing on a store that wears none. */}
+      <TemplateLookBlock
+        saved={look.xsTokens}
+        onChange={(xsTokens, key) => {
+          const { xsTokens: _old, ...rest } = look;
+          void _old;
+          onChange(xsTokens ? { ...rest, xsTokens } : rest, key);
+        }}
+      />
+          </>
+        );
+      case "navigation":
+        // Where the store's navigation sits on a wide screen; saved with the header, as `header.layout`.
+        return (
         <LookBlock title={ui.navLayout} hint={ui.navLayoutHint}>
           <Segmented<NavLayout>
             value={look.header.layout}
@@ -396,19 +444,9 @@ export function StoreLookPanel({
             className="w-full"
           />
         </LookBlock>
-      )}
-
-      {/* A template's one look — faces, corners, words, spacing; nothing on a store that wears none. */}
-      <TemplateLookBlock
-        saved={look.xsTokens}
-        onChange={(xsTokens, key) => {
-          const { xsTokens: _old, ...rest } = look;
-          void _old;
-          onChange(xsTokens ? { ...rest, xsTokens } : rest, key);
-        }}
-      />
-
-      {/* A template's own shop pages; nothing on a store that wears none. */}
+        );
+      case "shopPages":
+        return (
       <StorePagesBlock
         saved={look.storePages}
         onChange={(storePages, key) => {
@@ -417,8 +455,9 @@ export function StoreLookPanel({
           onChange(storePages ? { ...rest, storePages } : rest, key);
         }}
       />
-
-      {/* The words on the shop pages, the merchant's way; nothing on a store that wears no template (unless XS_ONLY). */}
+        );
+      case "shopWords":
+        return (
       <StoreWordsBlock
         saved={look.storeWords}
         onChange={(storeWords, key) => {
@@ -427,37 +466,94 @@ export function StoreLookPanel({
           onChange(storeWords ? { ...rest, storeWords } : rest, key);
         }}
       />
+        );
+    }
+  }
 
-      {onEditShell && (
-        <LookBlock title={t.shellTitle} hint={ui.shellEditHint}>
-          <div className="grid grid-cols-3 gap-2">
-            {SHELL_PARTS.map(([part, PartIcon]) => (
-              <button
-                key={part}
-                type="button"
-                onClick={() => onEditShell(part)}
-                className={cn(
-                  lookCardClass,
-                  "flex min-h-[4.25rem] flex-col items-center justify-center gap-1.5 px-1.5 py-2 text-center text-sm font-medium text-ink"
-                )}
-              >
-                <PartIcon className="size-5 text-ink-soft" aria-hidden />
-                <span className="max-w-full break-words">
-                  {part === "header" ? ui.shellHeader : part === "footer" ? ui.shellFooter : ui.announcementBar}
-                </span>
-              </button>
+  if (open) {
+    return (
+      <div data-slot="store-look" data-page={open} data-variant={variant} style={gutters} className="zimos-look">
+        <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
+          <button
+            type="button"
+            autoFocus
+            aria-label={t.back}
+            title={t.back}
+            onClick={() => {
+              setLeft(open);
+              setOpen(null);
+            }}
+            className={lookIconButtonClass}
+          >
+            <IconCaretLeft className="size-4 rtl:-scale-x-100" aria-hidden />
+          </button>
+          <h3 className="min-w-0 text-base leading-6 font-semibold break-words text-ink">{pageTitle[open]}</h3>
+          {pageHint[open] && <HelpMark>{pageHint[open]}</HelpMark>}
+        </div>
+        <LookPageContext value={pageTitle[open]}>{pageBody(open)}</LookPageContext>
+      </div>
+    );
+  }
+
+  return (
+    <div data-slot="store-look" data-variant={variant} style={gutters} className="zimos-look">
+      <LookGroup>
+        {!XS_ONLY && row("styles", IconMagic)}
+        {row(
+          "logo",
+          IconImage,
+          look.logoUrl ? <img src={look.logoUrl} alt="" className="h-6 max-w-16 object-contain" /> : undefined
+        )}
+        {row(
+          "colors",
+          IconTheme,
+          <span className="flex -space-x-1.5 rtl:space-x-reverse" aria-hidden>
+            {(["light", "dark"] as const).map((mode) => (
+              <span
+                key={mode}
+                className="size-5 rounded-full ring-2 ring-paper-raised"
+                style={{ backgroundColor: accentFor(mode) ?? spec.palette[mode].accent }}
+              />
             ))}
-          </div>
-        </LookBlock>
+          </span>
+        )}
+        {row("fonts", IconText)}
+        {row("shapes", IconRuler)}
+      </LookGroup>
+
+      {(onEditShell || STORE_SIDEBAR_ENABLED) && (
+        <LookGroup title={t.shellTitle}>
+          {onEditShell &&
+            SHELL_PARTS.map(([part, PartIcon]) => (
+              <LookRow
+                key={part}
+                icon={PartIcon}
+                label={part === "header" ? ui.shellHeader : part === "footer" ? ui.shellFooter : ui.announcementBar}
+                onClick={() => onEditShell(part)}
+              />
+            ))}
+          {STORE_SIDEBAR_ENABLED && row("navigation", IconSidebar)}
+        </LookGroup>
+      )}
+
+      {/* The shop pages of a template; the words are offered whenever only templates are. */}
+      {(wearsTemplate || XS_ONLY) && (
+        <LookGroup title={t.shopTitle}>
+          {wearsTemplate && row("shopPages", IconBag)}
+          {row("shopWords", IconEdit)}
+        </LookGroup>
       )}
     </div>
   );
 }
 
+/** The panel's own pages; the announcement bar, header and footer open theirs in ShellPanels. */
+type LookPage = "styles" | "logo" | "colors" | "fonts" | "shapes" | "navigation" | "shopPages" | "shopWords";
+
 function ratio(value: number, locale: EditorLocale): string {
   const tag = locale === "ar" ? "ar-EG" : "en-US";
-  const tenths = new Intl.NumberFormat(tag, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return `${tenths.format(Math.floor(value * 10) / 10)} : ${new Intl.NumberFormat(tag).format(1)}`;
+  const tenths = numberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 1 }, tag);
+  return `${tenths.format(Math.floor(value * 10) / 10)} : ${numberFormat({}, tag).format(1)}`;
 }
 
 /**
@@ -496,11 +592,7 @@ function ContrastNote({
         <IconWarning className="mt-1 size-4 shrink-0 text-accent-dark" aria-hidden />
         <span className="min-w-0">{ui.contrastLow(mode)}</span>
       </p>
-      <ul className="list-disc space-y-1 ps-5">
-        {check.failing.includes("label") && <li>{ui.contrastLabel(ratio(check.label, locale))}</li>}
-        {check.failing.includes("text") && <li>{ui.contrastText(ratio(Math.min(check.onPage, check.onCard), locale))}</li>}
-      </ul>
-      <p>{ui.contrastTarget}</p>
+      {/* The fix first; the measures behind the warning open for whoever asks why. */}
       {suggestion ? (
         <button
           type="button"
@@ -518,6 +610,14 @@ function ContrastNote({
       ) : (
         <p>{ui.contrastNoSuggestion}</p>
       )}
+      <details className="group">
+        <summary className="cursor-pointer text-ink-soft hover:text-ink">{ui.contrastWhy}</summary>
+        <ul className="mt-1 list-disc space-y-1 ps-5">
+          {check.failing.includes("label") && <li>{ui.contrastLabel(ratio(check.label, locale))}</li>}
+          {check.failing.includes("text") && <li>{ui.contrastText(ratio(Math.min(check.onPage, check.onCard), locale))}</li>}
+        </ul>
+        <p className="mt-1">{ui.contrastTarget}</p>
+      </details>
     </div>
   );
 }
@@ -605,6 +705,9 @@ export function AnnouncementSection({
  * buttons are a thumb wide on touch; with a single message there is nothing to
  * reorder, so the arrows are not drawn.
  */
+/** About what two lines of the bar hold on a small phone; a longer message is cut there. */
+const ANNOUNCEMENT_PHONE_CHARS = 70;
+
 function AnnouncementMessages({
   messages,
   ui,
@@ -686,6 +789,9 @@ function AnnouncementMessages({
           </li>
         ))}
       </ul>
+      {list.some((message) => message.trim().length > ANNOUNCEMENT_PHONE_CHARS) && (
+        <p className="text-sm leading-6 text-ink-soft">{ui.announcementLong(Math.max(...list.map((message) => message.trim().length)), ANNOUNCEMENT_PHONE_CHARS)}</p>
+      )}
       <Button
         type="button"
         size="sm"

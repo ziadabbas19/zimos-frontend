@@ -1,8 +1,10 @@
+import { textIn, inLanguage, say } from "@/i18n/LocaleContext";
 import { useMemo, type FocusEvent, type ReactNode } from "react";
-import { IconClick, IconClose, IconContrast, IconHeading, IconImage, IconLayout, IconMessage, IconParagraph, IconPlus, type IconComponent } from "@/components/icons";
+import { IconClick, IconClose, IconContrast, IconHeading, IconImage, IconLayout, IconMessage, IconParagraph, IconPlus, IconSliders, type IconComponent } from "@/components/icons";
 import { Button, Input, Label } from "@store-builder/ui";
 import type { PageElement, PageElementType } from "@store-builder/api-client";
 import { Field, TextField } from "@/components/Field";
+import { HelpMark } from "@/components/HelpMark";
 import { Textarea } from "@/components/Textarea";
 import { Select } from "@/components/Select";
 import { ELEMENT_SPECS, type FieldSpec } from "../blocks";
@@ -13,14 +15,17 @@ import { plainText } from "../plainText";
 import { ColorWell } from "../theme/ColorWell";
 import { ProductPickerField } from "../ProductPickerField";
 import { VideoSourceField } from "../VideoSourceField";
+import { HtmlCodeField } from "../HtmlCodeField";
 import { locateOnCanvas } from "@/lib/previewBridge";
 import { XS_FIELD_GROUPS, isXsType, xsFieldGroup, type XsFieldGroup } from "../xsBlocks";
 import { Group, NumberField, SwitchRow } from "./controls";
 import { InspectorEnvProvider, useInspectorEnv } from "./env";
+import { inspectorUi } from "./strings";
 import { deviceParts, valueOnDevice, withDeviceValue } from "@/lib/deviceValue";
 import type { ScreenDevice } from "@/lib/canvasDrag";
 import { useEditorScreen } from "../editorScreen";
 import { BilingualField, LinkTargetNote, isLinkKey, pairByLanguage, type LanguageSlot } from "./fields";
+import { CollectionSlugField, isCollectionSlugKey } from "./PlacePickers";
 
 /**
  * An element's own fields, drawn from its `FieldSpec[]` (blocks.ts): the
@@ -128,13 +133,15 @@ function ListShell({
 }) {
   return (
     <div data-slot="inspector-items" className="space-y-2">
-      <Label>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label>{label}</Label>
+        {hint && <HelpMark>{hint}</HelpMark>}
+      </div>
       {children}
       <Button type="button" size="sm" variant="outline" className="w-full" onClick={onAdd}>
         <IconPlus className="size-4" aria-hidden />
         {addLabel}
       </Button>
-      {hint && <p className="text-sm leading-5 text-ink-soft">{hint}</p>}
     </div>
   );
 }
@@ -448,12 +455,14 @@ export function ElementField({
 
   switch (spec.kind) {
     case "text":
+      if (isCollectionSlugKey(spec.key, spec.kind)) return <CollectionSlugField label={label} value={asString(raw)} standIn={props.source === "offers"} onChange={(slug) => onChange(spec.key, slug)} />;
       if (link) {
-        // The address, then where it goes in words, then the hint.
+        // The address, then where it goes in words.
         return (
           <div className="space-y-1.5">
             <TextField
               label={label}
+              hint={hint}
               labelHidden={labelHidden}
               placeholder={spec.placeholder}
               dir={dir}
@@ -461,7 +470,6 @@ export function ElementField({
               onChange={(e) => onChange(spec.key, e.target.value)}
             />
             <LinkTargetNote href={asString(raw)} onPick={(href) => onChange(spec.key, href)} />
-            {hint && <p className="text-sm leading-5 text-ink-soft">{hint}</p>}
           </div>
         );
       }
@@ -552,7 +560,7 @@ export function ElementField({
           {({ id }) => (
             <Select
               id={id}
-              value={asString(raw)}
+              value={asString(raw) || (spec.unset ?? "")}
               onChange={(e) => {
                 const v = e.target.value;
                 // "level" on a heading is an int in the seeded trees; keep it one.
@@ -562,7 +570,7 @@ export function ElementField({
                 onChange(spec.key, numeric ? Number(v) : v === "" ? undefined : v);
               }}
             >
-              <option value="">—</option>
+              {!spec.unset && <option value="">—</option>}
               {spec.options.map((o) => (
                 <option key={o.value} value={o.value}>
                   {optionLabel(spec.key, o.value, o.label, locale)}
@@ -580,8 +588,11 @@ export function ElementField({
     case "image":
       return <ImageField label={label} labelHidden={labelHidden} hint={hint} value={asString(raw)} onChange={(url) => onChange(spec.key, url)} />;
 
+    case "htmlCode":
+      return <HtmlCodeField key={asString(raw)} blockId={asString(raw)} copyOf={asString(props.copyOf) || undefined} onChange={onChange} />;
+
     case "videoSource":
-      return <VideoSourceField label={label} value={asString(raw)} autoplay={props.autoplay === true} onChange={onChange} />;
+      return <VideoSourceField label={label} value={asString(raw)} autoplay={spec.key === "url" && elementType === "video" ? props.autoplay === true : undefined} onChange={(key, next) => onChange(key === "url" ? spec.key : key, next)} />;
 
     case "imageList":
       return <ImageListField label={label} hint={hint} value={asStringList(raw)} onChange={(urls) => onChange(spec.key, urls)} />;
@@ -591,7 +602,7 @@ export function ElementField({
         <StringListEditor
           label={label}
           hint={hint}
-          itemLabel={locale === "ar" ? ui.listItem : spec.itemLabel}
+          itemLabel={locale === "ar" ? ui.listItem : inLanguage(spec.itemLabel)}
           value={asStringList(raw)}
           ui={ui}
           onChange={(next) => onChange(spec.key, next)}
@@ -635,6 +646,14 @@ function filled(v: unknown): boolean {
   return asString(v).trim() !== "";
 }
 
+/** Content that names, writes or points: what a merchant opens a band for. Anything else waits under «المزيد». */
+const MAIN_KINDS: ReadonlySet<FieldSpec["kind"]> = new Set(["text", "textarea", "image", "imageList", "itemList", "stringList", "product", "collection", "videoSource", "datetime"]);
+/** Written fields that are small print all the same, and the one choice that is not. */
+const SMALL_TEXT = new Set(["discountLabel", "linkLabel", "linkHref", "saveLabel", "moreLabel", "cartLabel", "fallbackHref"]);
+const isMainField = (field: FieldSpec) => field.key === "source" || (MAIN_KINDS.has(field.kind) && !SMALL_TEXT.has(field.key));
+/** So few that folding them away would only cost a press. */
+const FEW_FIELDS = 2;
+
 const XS_GROUP_ICON: Record<XsFieldGroup, IconComponent> = {
   content: IconParagraph,
   layout: IconLayout,
@@ -669,8 +688,9 @@ function locateField(elementId: string, event: FocusEvent<HTMLElement>) {
  * an English twin (`title` + `titleEn`) is drawn once, as a two-language field.
  *
  * A band of an imported template has many (its content, then everything about
- * its look), so its fields come in titled groups that fold — Content open,
- * the rest showing how many of their choices are set (xsBlocks.ts).
+ * its look): its words, pictures and products stand first on their own, the
+ * rest of the content is under «المزيد», and the look comes in titled groups
+ * that fold, showing how many of their choices are set (xsBlocks.ts).
  */
 /** Narrows the list entry the preview pressed (InspectorEnv.focusItem) to this band, so only its lists open one. */
 function XsFocus({ elementId, children }: { elementId: string; children: ReactNode }) {
@@ -692,22 +712,38 @@ export function ElementFields({
   const props = (element.props ?? {}) as Record<string, unknown>;
 
   if (isXsType(element.type)) {
+    const content = spec.fields.filter((field) => xsFieldGroup(field.key) === "content");
+    const main = content.filter(isMainField);
+    const more = content.filter((field) => !isMainField(field));
+    const few = more.length <= FEW_FIELDS;
     return (
       <XsFocus elementId={element.id}>
       <div className="-mx-4 -my-4" onFocusCapture={(event) => locateField(element.id, event)}>
+        <div className="space-y-3 border-b border-line px-4 py-4">
+          {(few ? content : main).map((field) => (
+            <ElementField key={field.key} elementType={element.type} spec={field} props={props} onChange={onPropChange} />
+          ))}
+        </div>
+        {!few && (
+          <Group id="xs:more" title={inspectorUi(locale).more} icon={IconSliders} collapsible defaultOpen={false}>
+            {more.map((field) => (
+              <ElementField key={field.key} elementType={element.type} spec={field} props={props} onChange={onPropChange} />
+            ))}
+          </Group>
+        )}
         {XS_FIELD_GROUPS.map((group) => {
           const fields = spec.fields.filter((field) => xsFieldGroup(field.key) === group.id);
-          if (fields.length === 0) return null;
+          if (group.id === "content" || fields.length === 0) return null;
           return (
             <Group
               key={group.id}
               id={`xs:${group.id}`}
-              title={locale === "ar" ? group.titleAr : group.title}
-              hint={locale === "ar" ? group.hintAr : group.hint}
+              title={textIn({ en: group.title, ar: group.titleAr }, locale)}
+              hint={textIn({ en: group.hint, ar: group.hintAr }, locale)}
               icon={XS_GROUP_ICON[group.id]}
-              mark={group.id === "content" ? undefined : fields.filter((field) => chosen(props[field.key])).length}
+              mark={fields.filter((field) => chosen(props[field.key])).length}
               collapsible
-              defaultOpen={group.id === "content"}
+              defaultOpen={false}
             >
               {fields.map((field) => (
                 <ElementField key={field.key} elementType={element.type} spec={field} props={props} onChange={onPropChange} />
@@ -755,12 +791,12 @@ const SCREEN_WORDS = {
   },
   ar: {
     tablet: "التابلت",
-    mobile: "الموبايل",
-    own: (screen: string) => `مضبوط لـ${screen} بس`,
-    same: (from: string, value: string) => (value ? `زي ${from} (${value})` : `زي ${from}`),
+    mobile: "الهاتف",
+    own: (screen: string) => `مضبوط لـ${screen} فقط`,
+    same: (from: string, value: string) => (value ? `مثل ${from} (${value})` : `مثل ${from}`),
     reset: (from: string) => `ارجع لقيمة ${from}`,
     computer: "الكمبيوتر",
-    others: (screens: string) => `${screens} ليه قيمة خاصة`,
+    others: (screens: string) => `لـ${screens} قيمة خاصة`,
   },
 };
 
@@ -783,7 +819,7 @@ function PerScreenField({
   onChange: (key: string, value: unknown) => void;
   screen: ScreenDevice;
 }) {
-  const w = SCREEN_WORDS[useEditorLocale() === "ar" ? "ar" : "en"];
+  const w = textIn(SCREEN_WORDS, useEditorLocale());
   const raw = props[spec.key];
   const parts = deviceParts(raw);
   const own = parts[screen];
@@ -822,10 +858,10 @@ function ColorField({ label, hint, value, onChange }: { label: string; hint?: st
   const locale = useEditorLocale();
   const chosen = typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : null;
   return (
-    <ColorWell label={label} hint={hint} value={chosen} fallback="#ffffff" onChange={onChange}>
+    <ColorWell label={label} hint={hint} value={chosen} fallback="#ffffff" unset={say(locale, { en: "Template's colour", ar: "لون القالب" })} onChange={onChange}>
       {chosen ? (
         <button type="button" className="text-sm text-ink-soft underline underline-offset-2 hover:text-ink" onClick={() => onChange(undefined)}>
-          {locale === "ar" ? "رجع لون القالب" : "Back to the template's colour"}
+          {say(locale, { en: "Back to the template's colour", ar: "رجع لون القالب" })}
         </button>
       ) : null}
     </ColorWell>

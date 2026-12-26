@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { cn } from "@store-builder/ui";
 import { IconCaretDown, type IconComponent } from "@/components/icons";
+import { IconTile, type TileTone } from "@/components/IconTile";
 
 /**
  * A titled section that folds. Closed, it is one 56px row — icon, title, a one-line summary
@@ -20,6 +21,8 @@ interface AccordionSectionProps {
   /** One line on the closed row: what is inside, in words or numbers («٣ شحنات · آخرها اتسلّمت»). */
   summary?: ReactNode;
   icon?: IconComponent;
+  /** What the section is about, by the colours of `IconTile`; left out, the brand's blue. */
+  tone?: TileTone;
   /** A small figure at the end of the row (a count, a status chip). */
   badge?: ReactNode;
   /** Controls on the title line that work without opening (a small button, a link). They do not toggle. */
@@ -67,6 +70,7 @@ export function AccordionSection({
   title,
   summary,
   icon: Icon,
+  tone,
   badge,
   actions,
   defaultOpen = false,
@@ -124,9 +128,9 @@ export function AccordionSection({
           className="group/acc flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[var(--radius-card)] text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {Icon && (
-            <span className="zimos-accordion-chip flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-              <Icon className="size-[18px]" aria-hidden />
-            </span>
+            <IconTile tone={tone}>
+              <Icon />
+            </IconTile>
           )}
           <span className="min-w-0 flex-1">
             <span id={headingId} className="block truncate text-[15px] font-semibold text-ink">

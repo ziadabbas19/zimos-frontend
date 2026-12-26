@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Table2 } from "lucide-react";
+import { IconTable2 } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import {
   catalogBulkUpdateVariants,
@@ -15,6 +15,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 /**
  * "Variant control" (SPEC §7.2): every variant of the product in one table —
@@ -27,7 +28,7 @@ const STRINGS = {
   en: {
     open: "Edit all variants in a table",
     title: "Variant control",
-    description: "Edit every variant at once. Tick rows to fill a column for all of them.",
+    description: "Tick rows to fill a column for all of them.",
     variant: "Variant",
     price: "Price",
     compareAt: "Compare-at",
@@ -55,7 +56,7 @@ const STRINGS = {
   ar: {
     open: "تعديل كل المتغيرات في جدول",
     title: "التحكم في المتغيرات",
-    description: "عدّل كل المتغيرات مرة واحدة. حدّد صفوفًا لملء عمود لها كلها.",
+    description: "حدّد صفوفًا لملء عمود لها كلها.",
     variant: "المتغير",
     price: "السعر",
     compareAt: "قبل الخصم",
@@ -164,7 +165,7 @@ export function VariantBulkEditor({
   return (
     <div className="-mt-3 flex justify-end">
       <Button type="button" variant="outline" className="min-h-10" onClick={() => setOpen(true)}>
-        <Table2 className="size-4" aria-hidden />
+        <IconTable2 className="size-4" aria-hidden />
         {t.open}
       </Button>
       {open && (
@@ -327,7 +328,7 @@ function EditorDialog({
         <div className="overflow-x-auto rounded-[0.5rem] border border-line">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="border-b border-line bg-paper text-xs uppercase tracking-wide text-ink-soft">
+              <tr className={TABLE_HEAD}>
                 <th className="w-10 px-3 py-2">
                   <input
                     type="checkbox"

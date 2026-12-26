@@ -101,7 +101,7 @@ describe("switching to cash on delivery", () => {
     fireEvent.change(screen.getByLabelText("Code"), { target: { value: "12a34" } });
     fireEvent.click(screen.getByRole("button", { name: "Confirm and pay on delivery" }));
     await waitFor(() => expect(switchOrderToCod).toHaveBeenLastCalledWith("ws1", "o1", "pay-token", undefined, "1234"));
-    expect(await screen.findByText("Done — you'll pay cash on delivery.")).toBeTruthy();
+    expect(await screen.findByText("Done. You'll pay cash on delivery.")).toBeTruthy();
   });
 
   it("says when the code is wrong, and keeps the code step open", async () => {

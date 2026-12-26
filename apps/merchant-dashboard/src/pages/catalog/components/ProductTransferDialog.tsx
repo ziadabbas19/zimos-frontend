@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, FileUp, Link2 } from "lucide-react";
+import { IconDownload, IconFileUp, IconLink2 } from "@/components/icons";
 import { Alert, Button, Input, Label, ZLoader } from "@store-builder/ui";
 import {
   catalogExportProducts,
@@ -53,7 +53,7 @@ const STRINGS = {
       "Copies the name, description, images, options and prices of one product from a Shopify store. It is created as a draft with no stock. Only import products you have the right to sell.",
     importLink: "Import product",
     exportHint:
-      "Downloads every product that is not archived — with variants, offers, collections and page content — as one JSON file. Import it in another ZIMOS store to copy your catalog.",
+      "Downloads every product that is not archived as one JSON file, with variants, offers, collections and page content. Import it in another ZIMOS store to copy your catalog.",
     exportButton: "Download JSON",
     exporting: "Preparing…",
     uploading: "Uploading…",
@@ -97,7 +97,7 @@ const STRINGS = {
       "ينسخ اسم ووصف وصور وخيارات وأسعار منتج واحد من متجر Shopify. يُنشأ كمسودة بدون مخزون. استورد فقط المنتجات التي يحق لك بيعها.",
     importLink: "استيراد المنتج",
     exportHint:
-      "يحمّل كل المنتجات غير المؤرشفة — بالمتغيرات والعروض والمجموعات ومحتوى الصفحة — في ملف JSON واحد. استورده في متجر ZIMOS آخر لنسخ منتجاتك.",
+      "يحمّل كل المنتجات غير المؤرشفة في ملف JSON واحد، بالمتغيرات والعروض والمجموعات ومحتوى الصفحة. استورده في متجر ZIMOS آخر لنسخ منتجاتك.",
     exportButton: "تحميل JSON",
     exporting: "جارٍ التجهيز…",
     uploading: "جارٍ الرفع…",
@@ -333,7 +333,7 @@ export function ProductTransferDialog({ onClose, onImported }: { onClose: () => 
               />
               <div className="flex flex-wrap gap-2">
                 <Button type="button" disabled={busy} onClick={() => fileInput.current?.click()}>
-                  {busy ? <ZLoader size="sm" /> : <FileUp className="size-4" aria-hidden />}
+                  {busy ? <ZLoader size="sm" /> : <IconFileUp className="size-4" aria-hidden />}
                   {busy ? t.uploading : t.chooseFile}
                 </Button>
                 <Button
@@ -342,7 +342,7 @@ export function ProductTransferDialog({ onClose, onImported }: { onClose: () => 
                   disabled={busy}
                   onClick={() => download(() => catalogImportTemplate(apiClient, workspaceId), "products-template.csv")}
                 >
-                  <Download className="size-4" aria-hidden />
+                  <IconDownload className="size-4" aria-hidden />
                   {t.template}
                 </Button>
               </div>
@@ -372,7 +372,7 @@ export function ProductTransferDialog({ onClose, onImported }: { onClose: () => 
                 <p className="text-xs text-ink-soft">{t.linkHint}</p>
               </div>
               <Button type="submit" disabled={busy || !link.trim()}>
-                {busy ? <ZLoader size="sm" /> : <Link2 className="size-4" aria-hidden />}
+                {busy ? <ZLoader size="sm" /> : <IconLink2 className="size-4" aria-hidden />}
                 {t.importLink}
               </Button>
             </form>
@@ -391,7 +391,7 @@ export function ProductTransferDialog({ onClose, onImported }: { onClose: () => 
                   )
                 }
               >
-                {busy ? <ZLoader size="sm" /> : <Download className="size-4" aria-hidden />}
+                {busy ? <ZLoader size="sm" /> : <IconDownload className="size-4" aria-hidden />}
                 {busy ? t.exporting : t.exportButton}
               </Button>
             </div>

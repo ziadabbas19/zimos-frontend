@@ -12,7 +12,7 @@ import {
 import { useCart } from "@/lib/CartProvider";
 import { STICKY_BAR_CLASS, useCartSheet, useQuickOrderSlot } from "@/lib/cartSheet";
 import { barTiers, rewardsLocale, useCartRewardsConfig } from "@/lib/cartRewards";
-import { CartRewardsBar } from "@store-builder/ui/cart-rewards";
+import { CartRewardsBar, appliedTogether, cartRewardsNoteText } from "@store-builder/ui/cart-rewards";
 import { RewardDiscountRow } from "../cart/RewardRows";
 import { storeHref } from "@/lib/storeHref";
 import { createStorefrontApiClient } from "@/lib/apiClient";
@@ -46,12 +46,14 @@ import { manualIdOf, placeManualOrder, useManualMethods, type ProofDraft } from 
 import { PaymentMethodPicker } from "@/components/checkout/PaymentMethodPicker";
 import { ProofFields, proofErrors, useManualText } from "@/components/checkout/ManualPayment";
 import type { CheckoutPayload } from "@store-builder/api-client";
+import dynamic from "next/dynamic";
 import { useCheckoutAutosave } from "@/lib/useCheckoutAutosave";
 import { useOrderFormFields } from "@/lib/useOrderFormFields";
 import {
   defaultOfferOf,
   discountPercent,
   findVariant,
+  firstImage,
   offerAppliesTo,
   optionGroups,
   variantUnitPrice,
@@ -76,7 +78,7 @@ import { QuantityStepper } from "../QuantityStepper";
 import { OrderBumpCard } from "../checkout/OrderBumpCard";
 import { OrderFormFields, fieldId } from "../checkout/OrderFormFields";
 import { CashIcon, CheckIcon } from "../Icons";
-import { customFieldsDelta, storefrontProductBundle } from "@store-builder/api-client";
+import { cartRewardsShipFree, customFieldsDelta, storefrontProductBundle } from "@store-builder/api-client";
 import { readPick, usePick } from "@/lib/pagePicks";
 import { useProductTest } from "@/lib/productTest";
 import { track } from "@/lib/track";
@@ -84,7 +86,8 @@ import { contentIdOf } from "@/lib/contentId";
 import { emptyOrderFormFor, useStoreCountry } from "@/lib/storeCountry";
 import { BundleAddToCartButton, BundlePicker, useBundleSelection } from "./BundlePicker";
 import { ProductBumpCards, useProductBumps } from "../offers/StoreOffers";
-import { DiscountRows, MinimumOrderNotice, discountOff, useCouponPreview, useStoredCoupon } from "../offers/CouponBits";
+import { CouponField } from "../offers/CouponField";
+import { DiscountRows, MinimumOrderNotice, clearStoredCoupon, codeToSend, discountOff, useCouponPreview, useStoredCoupon } from "../offers/CouponBits";
 import { OfferCountdown } from "./OfferCountdown";
 import { OptionPicker } from "./OptionPicker";
 import { setChosenVariantImage, variantImageOf } from "@/lib/variantImage";
@@ -92,6 +95,9 @@ import { productPageText } from "./productPageText";
 import { btnPrimary, btnPrimaryLg, card } from "../ui";
 import { MarketingConsentField } from "../checkout/MarketingConsentField";
 import { quickFormEmailMode, signupCopy, signupPlaces } from "@/lib/emailSignup";
+
+// Its code only reaches a store that chose the card.
+const BuyBarCard = dynamic(() => import("./BuyBarCard"));
 
 const FORM_PREFIX = "quick";
 
@@ -287,8 +293,34 @@ export function ProductLanding({
   if (bumpOn && bump) autosaveLines.push({ variantId: bump.variantId, offerId: bump.offerId, quantity: 1 });
   for (const b of productBumps.selected) autosaveLines.push({ variantId: b.variantId, offerId: b.offerId, quantity: 1 });
   const autosave = useCheckoutAutosave({ client, workspaceId, values, lines: autosaveLines });
+  // A discount code: typed in the form, or from the link (?coupon=CODE); previewed by the server.
+  // With none, the store's automatic discount.
+  const allowCodes = formOptionsOf(fields).allow_discount_codes;
+  const linkCoupon = useStoredCoupon(workspaceId);
+  const [typedCode, setTypedCode] = useState<string | null>(null);
+  const couponCode = allowCodes ? (typedCode ?? linkCoupon) : "";
+  const coupon = useCouponPreview(client, workspaceId, couponCode, autosaveLines);
   // The shopper's shipping option, when the store offers more than one (shippingChoice.ts).
-  const shippingChoice = useShippingChoice(useShippingQuote({ client, workspaceId, governorate: values.governorate, country: values.country, lines: autosaveLines }));
+  // With cart rewards on, the quote also hears the code and the delivery chosen here, as on /checkout.
+  const shippingChoice = useShippingChoice(
+    useShippingQuote({
+      client,
+      workspaceId,
+      governorate: values.governorate,
+      country: values.country,
+      lines: autosaveLines,
+      choices: {
+        discountCode: coupon?.valid ? coupon.code : null,
+        deliveryMethod: values.deliveryMethod === "pickup" ? "pickup" : null,
+        deliveryZoneId: values.deliveryZoneId || null,
+      },
+    })
+  );
+  // The reward and the code as the server weighed them: a code the reward replaced takes nothing off.
+  const weighedCode = coupon?.valid ? (shippingChoice.state.rewards?.coupon ?? null) : null;
+  const codeReplaced = Boolean(weighedCode && !weighedCode.applied);
+  const codeShipsFree = Boolean(coupon?.valid && coupon.type === "free_shipping" && !codeReplaced);
+  const shipsFree = cartRewardsShipFree(shippingChoice.state.rewards) || codeShipsFree;
   // Delivery zones (when the store prices by them): the chosen area's fee, unless the free-shipping
   // threshold is reached. Display only — the server prices the order from the zone itself.
   // Pickup from the store (when offered): no delivery fee; the server charges none either.
@@ -296,23 +328,23 @@ export function ProductLanding({
   const pickingUp = Boolean(storePickup) && values.deliveryMethod === "pickup";
   const storeZones = store?.delivery?.zones ?? null;
   const zoneChosen = !pickingUp && storeZones ? (storeZones.find((z) => z.id === values.deliveryZoneId) ?? null) : null;
-  const zoneFee = zoneChosen ? (shippingChoice.state.freeShipping?.qualified ? 0 : zoneChosen.feeAmount) : 0;
+  const zoneFee = zoneChosen ? (shippingChoice.state.freeShipping?.qualified || shipsFree ? 0 : zoneChosen.feeAmount) : 0;
   const shipping = pickingUp
     ? { ...shippingChoice.state, amount: 0, line: { kind: "free" as const } }
     : zoneChosen
       ? { ...shippingChoice.state, amount: zoneFee, line: zoneFee > 0 ? { kind: "amount" as const, amount: zoneFee } : { kind: "free" as const } }
-      : shippingChoice.state;
-
-  // A coupon from the link (?coupon=CODE), previewed by the server; with none, the store's automatic discount.
-  const linkCoupon = useStoredCoupon(workspaceId);
-  const coupon = useCouponPreview(client, workspaceId, formOptionsOf(fields).allow_discount_codes ? linkCoupon : "", autosaveLines);
+      : codeShipsFree && shippingChoice.state.line.kind === "amount"
+        ? { ...shippingChoice.state, amount: 0, line: { kind: "free" as const } }
+        : shippingChoice.state;
   // Priced fields the shopper filled in, on every unit of the line they ride on (as the server charges them).
   const fieldsExtra = (customFieldsDelta(product.customFields, custom.toInput()) + menu.deltaPerUnit) * (mainLine?.quantity ?? 0);
   // The items as the order prices them, before shipping and discounts: what the rewards bar measures.
   const itemsSubtotal = pricing.total + fieldsExtra + (bumpOn && bump ? bump.priceAmount : 0) + productBumpsAmount;
   // The store's cart reward these lines reach (the quote's, priced by the server as the order is; 0 without rewards).
   const rewardOff = shipping.rewards && shipping.rewards.applied && !shipping.rewards.applied.freeShipping ? shipping.rewards.discountAmount : 0;
-  const total = itemsSubtotal + shipping.amount - discountOff(shipping.extras, coupon) - rewardOff;
+  // The code's amount as weighed with the reward when there is one (it may apply to what the reward left).
+  const couponOff = weighedCode ? (weighedCode.applied ? weighedCode.amount : 0) : discountOff(shipping.extras, coupon);
+  const total = itemsSubtotal + shipping.amount - (codeShipsFree ? 0 : couponOff) - rewardOff;
 
   // The product's view and the start of its order form, for the store's pixels and analytics
   // (SPEC §13.2), once each per page view; ids as the product feed gives them (lib/contentId).
@@ -397,8 +429,7 @@ export function ProductLanding({
     const checkoutSessionId = await autosave.stop();
     // A ticked bump names its offer only; the server adds it to this order.
     const payload = {
-      // Only a coupon the server said applies is sent: a stale link must not fail the order.
-      ...toCheckoutPayload(values, fields, { item: orderLine, ...(coupon?.valid ? { discountCode: coupon.code } : {}) }),
+      ...toCheckoutPayload(values, fields, { item: orderLine, ...codeToSend(coupon, allowCodes ? typedCode : null) }),
       ...(pickingUp || storeZones ? {} : shippingChoice.payload),
       ...(bundleExtraLines.length > 0 ? { extraItems: bundleExtraLines } : {}),
       ...(bumpOn && bump ? { orderBump: { offerId: bump.offerId } } : {}),
@@ -476,7 +507,7 @@ export function ProductLanding({
         focusField(fieldId(FORM_PREFIX, invalid[0]));
       } else {
         // A code the store refused says why (lib/couponRefusals).
-        setFormError(orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n) }));
+        setFormError(orderErrorMessage(err, t.form.errors, { locale, money: (n) => money(n), format: store?.currencyFormat }));
         setSubmitting(false);
       }
       autosave.resume();
@@ -484,6 +515,8 @@ export function ProductLanding({
   }
 
   // --- sticky mobile bar ---------------------------------------------------
+  // The page's own buy buttons, which the buy bar's card (themeSettings.buyBar) stands in for once they are off screen.
+  const buyButtonsRef = useRef<HTMLDivElement | null>(null);
   // The form's element, watched wherever it is drawn (on the page, or in the cart sheet).
   const formRef = useRef<HTMLElement | null>(null);
   const [formEl, setFormEl] = useState<HTMLElement | null>(null);
@@ -595,6 +628,21 @@ export function ProductLanding({
           )}
           {!pickingUp && !storeZones && <ShippingOptionPicker choice={shippingChoice} idPrefix={FORM_PREFIX} />}
 
+          {allowCodes && (
+            <div>
+              <CouponField
+                id={`${FORM_PREFIX}-discount-code`}
+                code={couponCode}
+                note={coupon?.valid && codeReplaced ? (cartRewardsNoteText("reward_over_coupon", rewardsLocale(locale)) ?? couponCode) : coupon ? couponCode : t.checkout.discountPending(couponCode)}
+                onApply={setTypedCode}
+                onRemove={() => {
+                  setTypedCode("");
+                  clearStoredCoupon(workspaceId);
+                }}
+              />
+            </div>
+          )}
+
           <dl className="space-y-2 rounded-xl bg-paper p-4 text-sm ">
             <div className="flex justify-between gap-3">
               <dt className="text-ink-soft">
@@ -626,7 +674,7 @@ export function ProductLanding({
                 <dd className="shrink-0 text-ink">{money(b.priceAmount)}</dd>
               </div>
             ))}
-            <DiscountRows extras={shipping.extras} coupon={coupon} />
+            {!codeReplaced && <DiscountRows extras={shipping.extras} coupon={coupon?.valid ? { ...coupon, amount: codeShipsFree ? 0 : couponOff } : coupon} />}
             <RewardDiscountRow rewards={shipping.rewards} />
             <div className="flex justify-between gap-3">
               <dt className="text-ink-soft">{t.checkout.shippingFee}</dt>
@@ -690,7 +738,7 @@ export function ProductLanding({
           <CartRewardsBar
             tiers={rewardTiers}
             subtotal={itemsSubtotal}
-            applied={shipping.rewards?.applied ?? null}
+            applied={appliedTogether(shipping.rewards?.applied, shipping.rewards?.appliedShipping)}
             notes={shipping.rewards?.notes ?? []}
             locale={rewardsLocale(locale)}
             formatMoney={(n) => money(n)}
@@ -702,6 +750,26 @@ export function ProductLanding({
       {orderForm}
     </>
   );
+
+  /** Add to cart with everything picked on the page: beside "Order now", and on the buy bar's card. */
+  const addButton = (look: "primary" | "secondary") =>
+    bundleChoice && custom.fields.length === 0 && !hasMenu ? (
+      <BundleAddToCartButton selection={bundleChoice} disabled={!available || !bundleChoice.available} />
+    ) : (
+    <AddToCartButton
+      variant={look}
+      variantId={mainLine?.variantId}
+      offerId={mainLine?.offerId}
+      defaultQuantity={mainLine?.quantity ?? 1}
+      disabled={!available}
+      customizations={custom.fields.length > 0 ? custom.toInput() : undefined}
+      options={hasMenu ? menu.toInput() : undefined}
+      beforeAdd={
+        custom.fields.length > 0 || hasMenu ? () => (custom.fields.length === 0 || custom.check()) && (!hasMenu || menu.check()) : undefined
+      }
+      onAddError={custom.fields.length > 0 ? custom.showServerProblems : undefined}
+    />
+    );
 
   return (
     <div className="zt-pdp-info flex min-w-0 flex-col gap-6">
@@ -838,7 +906,7 @@ export function ProductLanding({
       )}
       {/* Sold out with no pre-order: the sign-up to hear when it is back takes the buttons' place (STOCK_ALERTS_ENABLED). */}
       <RestockOrButtons product={product} variant={variant}>
-      <div className="zt-pdp-buy grid gap-3 sm:grid-cols-2">
+      <div ref={buyButtonsRef} className="zt-pdp-buy grid gap-3 sm:grid-cols-2">
         <button
           type="button"
           onClick={orderNow}
@@ -847,23 +915,7 @@ export function ProductLanding({
         >
           {holiday.pausedLabel ?? (buying ? text.buying : preorder ? t.buyInfo.preorder : buyLabel)}
         </button>
-        {bundleChoice && custom.fields.length === 0 && !hasMenu ? (
-          <BundleAddToCartButton selection={bundleChoice} disabled={!available || !bundleChoice.available} />
-        ) : (
-        <AddToCartButton
-          variant="secondary"
-          variantId={mainLine?.variantId}
-          offerId={mainLine?.offerId}
-          defaultQuantity={mainLine?.quantity ?? 1}
-          disabled={!available}
-          customizations={custom.fields.length > 0 ? custom.toInput() : undefined}
-          options={hasMenu ? menu.toInput() : undefined}
-          beforeAdd={
-            custom.fields.length > 0 || hasMenu ? () => (custom.fields.length === 0 || custom.check()) && (!hasMenu || menu.check()) : undefined
-          }
-          onAddError={custom.fields.length > 0 ? custom.showServerProblems : undefined}
-        />
-        )}
+        {addButton("secondary")}
       </div>
       </RestockOrButtons>
 
@@ -879,7 +931,19 @@ export function ProductLanding({
       {orderForm && (formInSheet && quickSlot ? createPortal(quickSheetContent, quickSlot) : orderForm)}
 
       {/* Sticky mobile bar: clears the home indicator, and steps aside while the form is on screen. Off when the product page says so. */}
-      {ps.sticky_buy_button && (
+      {ps.sticky_buy_button && store?.buyBarCard && available && !holiday.paused ? (
+        <BuyBarCard
+          watch={buyButtonsRef}
+          hidden={formVisible}
+          image={chosenImage ?? firstImage(product)}
+          name={product.name}
+          choice={groups.map((g) => selection[g.name]).filter(Boolean).join(" / ")}
+          price={money(pricing.total)}
+          compareAt={compareAtUnit && pricing.total === unit ? money(compareAtUnit) : null}
+        >
+          {addButton("primary")}
+        </BuyBarCard>
+      ) : ps.sticky_buy_button && (
       <StickyActionBar hidden={formVisible}>
         <div className="flex items-center gap-3">
           <div className="min-w-0">

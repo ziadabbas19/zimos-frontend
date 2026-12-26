@@ -187,17 +187,51 @@ export interface FooterColumn {
   at?: number;
   title?: string;
   text?: string;
+  /** One picture of the payment methods in place of their names (payments). */
+  image?: string;
+  /** The words in the field and on the button (newsletter). */
+  placeholder?: string;
+  button?: string;
+  /** Stands under the column before it instead of beside it. */
+  under?: boolean;
   /** Parts of the row (1–4), one value or one per screen. */
   width?: unknown;
   align?: "start" | "center" | "end";
   /** The screens it is left off. */
   hide?: ScreenDevice[];
 }
-export type FooterBottomType = "rights" | "powered" | "text";
+export const FOOTER_BOTTOM_TYPES = ["rights", "powered", "text", "policies", "social"] as const;
+export type FooterBottomType = (typeof FOOTER_BOTTOM_TYPES)[number];
 export interface FooterBottomPart {
   id: string;
   type: FooterBottomType;
+  /** The words (text), the store's name after the year (rights), the list's title (policies). */
   label?: string;
+}
+
+/** The strip along the footer's top (themeSettings.footer.features): up to four promises, each with an icon. */
+export const FOOTER_FEATURE_ICONS = ["truck", "eye", "swap", "chat", "shield", "gift"] as const;
+export type FooterFeatureIcon = (typeof FOOTER_FEATURE_ICONS)[number];
+export const MAX_FOOTER_FEATURES = 4;
+export interface FooterFeature {
+  icon: FooterFeatureIcon;
+  label: string;
+  href?: string;
+}
+
+export function readFeatures(raw: unknown): FooterFeature[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, MAX_FOOTER_FEATURES).flatMap((item): FooterFeature[] => {
+    const o = objectOf(item);
+    if (!o) return [];
+    return [
+      {
+        icon: FOOTER_FEATURE_ICONS.find((name) => name === o.icon) ?? "truck",
+        label: typeof o.label === "string" ? o.label : "",
+        ...(typeof o.href === "string" ? { href: o.href } : {}),
+      },
+    ];
+  });
 }
 
 /** The template's footer: the link groups, the pages and policies, then the brand. */
@@ -226,6 +260,10 @@ export function readColumns(raw: unknown): FooterColumn[] | null {
         ...(typeof c.at === "number" ? { at: c.at } : {}),
         ...(typeof c.title === "string" ? { title: c.title } : {}),
         ...(typeof c.text === "string" ? { text: c.text } : {}),
+        ...(typeof c.image === "string" ? { image: c.image } : {}),
+        ...(typeof c.placeholder === "string" ? { placeholder: c.placeholder } : {}),
+        ...(typeof c.button === "string" ? { button: c.button } : {}),
+        ...(c.under === true ? { under: true } : {}),
         ...(c.width !== undefined ? { width: c.width } : {}),
         ...(c.align === "start" || c.align === "center" || c.align === "end" ? { align: c.align } : {}),
         ...(Array.isArray(c.hide) && c.hide.length > 0 ? { hide: (["base", "tablet", "mobile"] as const).filter((d) => (c.hide as unknown[]).includes(d)) } : {}),
@@ -238,7 +276,7 @@ export function readBottom(raw: unknown): FooterBottomPart[] | null {
   if (!Array.isArray(raw)) return null;
   return raw.flatMap((item): FooterBottomPart[] => {
     const p = objectOf(item);
-    if (!p || typeof p.id !== "string" || !["rights", "powered", "text"].includes(p.type as string)) return [];
+    if (!p || typeof p.id !== "string" || !FOOTER_BOTTOM_TYPES.includes(p.type as FooterBottomType)) return [];
     return [{ id: p.id, type: p.type as FooterBottomType, ...(typeof p.label === "string" ? { label: p.label } : {}) }];
   });
 }

@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { IconExternal } from "@/components/icons";
 import { storeDesignDomainsOverview, type FunnelStatus, type StoreDomain } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
@@ -10,7 +10,7 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { CopyButton } from "@/components/CopyButton";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { funnelEntryPath } from "./genericPageRules";
-import { funnelPublicUrl } from "./funnelAdapter";
+import { funnelPublicUrl } from "./funnelUrl";
 
 const STRINGS = {
   en: {
@@ -22,12 +22,12 @@ const STRINGS = {
     pausedHint: "Resume to make the link live.",
   },
   ar: {
-    label: "رابط الفانل",
+    label: "رابط مسار البيع",
     copy: "نسخ الرابط",
     open: "فتح",
-    openLabel: "فتح الفانل في تبويب جديد",
-    draftHint: "انشر الفانل للحصول على الرابط.",
-    pausedHint: "استأنف الفانل ليعمل الرابط.",
+    openLabel: "فتح مسار البيع في تبويب جديد",
+    draftHint: "انشر مسار البيع للحصول على الرابط.",
+    pausedHint: "استأنف مسار البيع ليعمل الرابط.",
   },
 } satisfies Messages;
 
@@ -117,7 +117,7 @@ export function FunnelPublicLink({
           aria-label={t.openLabel}
           className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
         >
-          <ExternalLink className="size-3.5 rtl:-scale-x-100" aria-hidden /> {t.open}
+          <IconExternal className="size-3.5 rtl:-scale-x-100" aria-hidden /> {t.open}
         </a>
       </span>
     </div>

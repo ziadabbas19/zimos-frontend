@@ -60,7 +60,9 @@ function sheet(rules: Record<string, Rule>, sizes: Record<string, PerDevice<numb
  * when no column names a width — the look's own grid stands. The pages and
  * policies column stands for as many columns as it draws.
  */
-export function footerWidthCss(columns: Array<{ type: string; width?: unknown }>, pageColumns: number): string {
+export function footerWidthCss(all: Array<{ type: string; width?: unknown; under?: boolean }>, pageColumns: number): string {
+  // A column under another is in that one's track.
+  const columns = all.filter((col) => !col.under);
   const share = (raw: unknown, device: "base" | "tablet" | "mobile"): number | undefined => {
     const ok = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 4;
     if (ok(raw)) return device === "base" ? raw : undefined;

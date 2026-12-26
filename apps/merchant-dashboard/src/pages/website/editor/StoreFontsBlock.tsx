@@ -1,3 +1,4 @@
+import { inLanguage, textIn } from "@/i18n/LocaleContext";
 import { FontPicker } from "@store-builder/ui/font-picker";
 import { readStoreFonts, storeFontsValue, type FontRole, type StoreFonts } from "@store-builder/ui/fonts";
 import { Button } from "@store-builder/ui";
@@ -11,15 +12,15 @@ const STRINGS = {
   en: {
     title: "Store fonts",
     hint: "One font for Arabic text and one for English text, across the whole store. Default keeps the theme's fonts. A page, a section or an element can have its own (Style → Font).",
-    template: "One font for Arabic text and one for English text, across the whole store — the template's bands, header and footer too. Default keeps the template's fonts.",
+    template: "One font for Arabic text and one for English text, across the whole store, including the template's bands, header and footer. Default keeps the template's fonts.",
     ar: "Arabic font",
     en: "English font",
     pageFont: "This page's font…",
   },
   ar: {
     title: "خطوط المتجر",
-    hint: "خط للنص العربي وخط للنص الإنجليزي في المتجر كله. الافتراضي بيحتفظ بخطوط الثيم. الصفحة أو القسم أو العنصر ممكن يكون ليه خط خاص (التنسيق ← الخط).",
-    template: "خط للنص العربي وخط للنص الإنجليزي في المتجر كله، وأقسام القالب ورأسه وتذييله كمان. الافتراضي بيحتفظ بخطوط القالب.",
+    hint: "خط للنص العربي وخط للنص الإنجليزي في المتجر كله. الافتراضي يحتفظ بخطوط الثيم. ويمكن أن يكون للصفحة أو القسم أو العنصر خط خاص (التنسيق ← الخط).",
+    template: "خط للنص العربي وخط للنص الإنجليزي في المتجر كله، بما فيه أقسام القالب ورأسه وتذييله. الافتراضي يحتفظ بخطوط القالب.",
     ar: "الخط العربي",
     en: "الخط الإنجليزي",
     pageFont: "خط هذه الصفحة…",
@@ -57,7 +58,7 @@ export function StoreFontsBlock({
   onEditPageFont?: () => void;
 }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   const fonts = useFontCatalog();
   const { template } = useEditorFonts();
   const primary = readStoreFonts({ fonts: look.fonts }).primary;
@@ -66,6 +67,7 @@ export function StoreFontsBlock({
       <div className="space-y-3" data-slot="store-fonts-block">
         {(["ar", "en"] as const).map((role) => (
           <FontPicker
+            translate={inLanguage}
             key={role}
             fonts={fonts}
             role={role}

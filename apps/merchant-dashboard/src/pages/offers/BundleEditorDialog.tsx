@@ -6,6 +6,7 @@ import {
   BUNDLE_DISPLAY_STYLES,
   BUNDLE_MAX_TIERS,
   bundlesCreate,
+  bundlesGet,
   bundlesPreview,
   bundlesUpdate,
   type BundleDiscountType,
@@ -15,6 +16,7 @@ import {
   type BundleTierInput,
 } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
@@ -37,9 +39,11 @@ const STRINGS = {
   en: {
     createTitle: "New bundle",
     editTitle: "Edit bundle",
-    description: "Shoppers pay less per piece when they buy more. One bundle can be used on many products.",
+    products: "Its products",
+    noProducts: "Not on any product yet.",
+    chooseProducts: "Choose its products",
     name: "Bundle name",
-    namePlaceholder: "Buy more, save more",
+    namePlaceholder: "e.g. Buy more, save more",
     display: "Shown in the store as",
     display_cards: "Cards",
     display_radio: "List",
@@ -60,9 +64,9 @@ const STRINGS = {
     type_buy_x_get_y: "Free pieces",
     value: "Value",
     title: "Title in the store",
-    titlePlaceholder: "Buy 2 and save 5%",
+    titlePlaceholder: "e.g. Buy 2 and save 5%",
     label: "Highlight",
-    labelPlaceholder: "Best seller",
+    labelPlaceholder: "e.g. Best seller",
     freeShipping: "Free shipping",
     isDefault: "Selected by default",
     remove: "Remove tier {n}",
@@ -87,9 +91,11 @@ const STRINGS = {
   ar: {
     createTitle: "باقة جديدة",
     editTitle: "تعديل الباقة",
-    description: "العميل يدفع أقل للقطعة كلما اشترى أكثر. الباقة الواحدة تُستخدم على منتجات كثيرة.",
+    products: "منتجاتها",
+    noProducts: "غير مستخدمة على أي منتج بعد.",
+    chooseProducts: "اختيار منتجاتها",
     name: "اسم الباقة",
-    namePlaceholder: "اشترِ أكثر ووفّر أكثر",
+    namePlaceholder: "مثلًا: اشترِ أكثر ووفّر أكثر",
     display: "شكلها في المتجر",
     display_cards: "بطاقات",
     display_radio: "قائمة",
@@ -110,9 +116,9 @@ const STRINGS = {
     type_buy_x_get_y: "قطع مجانية",
     value: "القيمة",
     title: "العنوان في المتجر",
-    titlePlaceholder: "اشترِ 2 ووفّر 5%",
+    titlePlaceholder: "مثلًا: اشترِ 2 ووفّر 5%",
     label: "تمييز",
-    labelPlaceholder: "الأكثر مبيعًا",
+    labelPlaceholder: "مثلًا: الأكثر مبيعًا",
     freeShipping: "شحن مجاني",
     isDefault: "محددة افتراضيًا",
     remove: "حذف شريحة {n}",
@@ -220,8 +226,12 @@ export function BundleEditorDialog({
   bundle,
   onClose,
   onSaved,
+  onProducts,
 }: {
   bundle?: BundleDto;
+  /** Opens the list its products are chosen from. */
+  /** On to its products, once what was changed here is saved. */
+  onProducts?: (bundle: BundleDto) => void;
   onClose: () => void;
   onSaved: (bundle: BundleDto) => void;
 }) {
@@ -275,7 +285,10 @@ export function BundleEditorDialog({
   const patch = (index: number, change: Partial<TierDraft>) =>
     setTiers((current) => current.map((tier, i) => (i === index ? { ...tier, ...change } : tier)));
 
-  async function save() {
+  const form = JSON.stringify([name, displayStyle, isActive, tiers]);
+  const [opened] = useState(form);
+
+  async function save(then: (saved: BundleDto) => void = onSaved) {
     if (!name.trim()) {
       setNameError(t.nameRequired);
       focusFirstInvalid(formRef.current);
@@ -297,12 +310,15 @@ export function BundleEditorDialog({
         ? await bundlesUpdate(apiClient, workspaceId, bundle.id, payload)
         : await bundlesCreate(apiClient, workspaceId, payload);
       toast.success(bundle ? t.saved : t.created);
-      onSaved(saved);
+      then(saved);
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
     }
   }
+
+  // Which products it is on, by name: the list only counts them.
+  const products = useAsync(async () => (bundle ? ((await bundlesGet(apiClient, workspaceId, bundle.id)).products ?? []) : []), [workspaceId, bundle?.id]);
 
   const tierBox = "h-11 text-base tabular-nums md:h-10 md:text-sm";
 
@@ -311,7 +327,6 @@ export function BundleEditorDialog({
       open
       onClose={busy ? () => {} : onClose}
       title={bundle ? t.editTitle : t.createTitle}
-      description={t.description}
       className="max-w-[46rem]"
       footer={<SheetActions busy={busy} onCancel={onClose} onSave={() => void save()} saveLabel={t.save} />}
     >
@@ -352,6 +367,29 @@ export function BundleEditorDialog({
             <SettingsSwitch checked={isActive} onChange={setIsActive} label={t.active} disabled={busy} />
           </SettingsGroup>
         </div>
+
+        {bundle && products.data && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-ink">{t.products}</p>
+            <div className="max-h-28 overflow-y-auto">
+              <p className="text-sm leading-6 text-ink-soft">
+                {products.data.length === 0
+                  ? t.noProducts
+                  : products.data.map((product, i) => (
+                      <span key={product.id}>
+                        {i > 0 && " · "}
+                        <bdi>{product.name}</bdi>
+                      </span>
+                    ))}
+              </p>
+            </div>
+            {onProducts && (
+              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => (form === opened ? onProducts(bundle) : void save(onProducts))}>
+                {t.chooseProducts}
+              </Button>
+            )}
+          </div>
+        )}
 
         {!bundle && (
           <div className="space-y-2">

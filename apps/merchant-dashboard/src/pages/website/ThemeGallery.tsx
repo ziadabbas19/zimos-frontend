@@ -6,7 +6,8 @@ import { useThemeFonts } from "@/lib/themeFonts";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
+import { HelpMark } from "@/components/HelpMark";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { accentOf, lookToPreview, readStoreLook } from "./editor/storeLook";
@@ -26,16 +27,16 @@ import { useMountedOpen } from "./gallery/useMountedOpen";
 const STRINGS = {
   en: {
     title: "Store theme",
-    note: "How your whole store looks — fonts, corners, buttons, cards and the opening section. Your accent colours stay yours.",
+    note: "How your whole store looks: fonts, corners, buttons, cards and the opening section. Your accent colours stay yours.",
     modes: "Show the themes in",
     light: "Light mode",
     dark: "Dark mode",
     current: "Current",
     previewOf: "Try the {name} theme",
     livePreview: "Your store in the {name} theme",
-    fixed: "Fonts, corners, buttons, cards, spacing and the opening section come from the theme.",
-    yours: "Your accent colour — one for light mode, one for dark — stays yours. Set it in the editor, under Store look.",
-    previewNote: "Your store's name and products, in this theme. It goes live as soon as you use it — no publishing needed.",
+    themeHelp:
+      "The theme sets the fonts, corners, buttons, cards, spacing and opening section. Your accent colour (one for light mode, one for dark) stays yours; set it in the editor under Store look.",
+    previewNote: "It goes live as soon as you use it, with no publishing needed.",
     use: "Use this theme",
     using: "Applying…",
     inUse: "This is your store's theme",
@@ -47,7 +48,7 @@ const STRINGS = {
     paid: "Paid",
     category: "Category",
     anyCategory: "All kinds",
-    paidNote: "Paid themes can't be bought yet — they will be soon.",
+    paidNote: "Paid themes can't be bought yet.",
     noMatch: "No themes match these filters.",
     showAll: "Show all themes",
     cat_general: "General",
@@ -60,16 +61,16 @@ const STRINGS = {
   },
   ar: {
     title: "ثيم المتجر",
-    note: "شكل متجرك كله — الخطوط والحواف والأزرار والبطاقات وقسم الواجهة. وتبقى ألوان التمييز من اختيارك.",
+    note: "شكل متجرك كله: الخطوط والحواف والأزرار والبطاقات وقسم الواجهة. وتبقى ألوان التمييز من اختيارك.",
     modes: "اعرض الثيمات في",
     light: "الوضع الفاتح",
     dark: "الوضع الداكن",
     current: "الحالي",
     previewOf: "جرّب ثيم {name}",
     livePreview: "متجرك بثيم {name}",
-    fixed: "الخطوط والحواف والأزرار والبطاقات والمسافات وقسم الواجهة يحددها الثيم.",
-    yours: "لون التمييز — واحد للوضع الفاتح وآخر للداكن — يبقى من اختيارك، وتضبطه من المحرر في «مظهر المتجر».",
-    previewNote: "اسم متجرك ومنتجاتك بهذا الثيم. يُطبَّق على متجرك فور استخدامه — دون نشر.",
+    themeHelp:
+      "الثيم يحدد الخطوط والحواف والأزرار والبطاقات والمسافات وقسم الواجهة. لون التمييز (واحد للوضع الفاتح وآخر للداكن) يبقى من اختيارك، وتضبطه من المحرر في «مظهر المتجر».",
+    previewNote: "يُطبَّق على متجرك فور استخدامه، دون نشر.",
     use: "استخدم هذا الثيم",
     using: "جارٍ التطبيق…",
     inUse: "هذا ثيم متجرك الحالي",
@@ -81,7 +82,7 @@ const STRINGS = {
     paid: "مدفوعة",
     category: "النوع",
     anyCategory: "كل الأنواع",
-    paidNote: "الثيمات المدفوعة مش متاحة للشراء لسه — قريب.",
+    paidNote: "لا يمكن شراء الثيمات المدفوعة بعد.",
     noMatch: "لا توجد ثيمات بهذه الفلاتر.",
     showAll: "عرض كل الثيمات",
     cat_general: "عام",
@@ -109,7 +110,7 @@ const STRINGS = {
  * (the website page opens it from «شكل المتجر» → «غيّر»). Two cards to a row
  * on a phone either way.
  */
-export function ThemeGallery({ variant = "section" }: { variant?: "section" | "sheet" } = {}) {
+export function ThemeGallery({ variant = "section" }: { variant?: "section" | "sheet" }) {
   const t = useT(STRINGS);
   const { locale } = useLocale();
   const { currentWorkspace } = useWorkspace();
@@ -141,8 +142,8 @@ export function ThemeGallery({ variant = "section" }: { variant?: "section" | "s
     if (tag && !(e?.tags ?? []).includes(tag)) return false;
     return !category || e?.category === category;
   });
-  const nameOf = (k: ThemeChoice) => entries.get(k)?.name[locale] || THEME_SPECS[k].name[locale];
-  const descriptionOf = (k: ThemeChoice) => entries.get(k)?.description[locale] || THEME_SPECS[k].description[locale];
+  const nameOf = (k: ThemeChoice) => textIn(entries.get(k)?.name, locale) || textIn(THEME_SPECS[k].name, locale);
+  const descriptionOf = (k: ThemeChoice) => textIn(entries.get(k)?.description, locale) || textIn(THEME_SPECS[k].description, locale);
   useThemeFonts();
 
   const look = useMemo(() => readStoreLook(currentWorkspace), [currentWorkspace]);
@@ -162,11 +163,11 @@ export function ThemeGallery({ variant = "section" }: { variant?: "section" | "s
       className={section ? "mb-10" : undefined}
     >
       {section && (
-        <div className="mb-3 max-w-2xl">
+        <div className="mb-3 flex max-w-2xl items-center gap-1.5">
           <h2 id="store-theme-title" className="font-display text-base font-medium text-ink">
             {t.title}
           </h2>
-          <p className="mt-1 text-xs text-ink-soft">{t.note}</p>
+          <HelpMark>{t.note}</HelpMark>
         </div>
       )}
 
@@ -405,7 +406,7 @@ function ThemePreview({
         else themeSettings.storeTheme = theme;
         return { themeSettings };
       });
-      toast.success(fmt(t.applied, { name: spec.name[locale] }));
+      toast.success(fmt(t.applied, { name: textIn(spec.name, locale) }));
       onDone();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -441,8 +442,8 @@ function ThemePreview({
           page={page}
           theme={previewTheme}
           colorMode={mode}
-          title={fmt(t.livePreview, { name: spec.name[locale] })}
-          fallback={<ThemeSketch theme={theme} mode={mode} title={currentWorkspace?.name || spec.name[locale]} className="h-full" />}
+          title={fmt(t.livePreview, { name: textIn(spec.name, locale) })}
+          fallback={<ThemeSketch theme={theme} mode={mode} title={currentWorkspace?.name || textIn(spec.name, locale)} className="h-full" />}
           controls={<ModeSwitch mode={mode} onChange={setMode} label={t.modes} light={t.light} dark={t.dark} />}
           stageClassName="h-[min(56dvh,34rem)] min-h-[20rem]"
         />
@@ -450,12 +451,11 @@ function ThemePreview({
         <div className="space-y-3 text-sm">
           {error && <Alert variant="danger">{error}</Alert>}
           {locked && <Alert>{t.paidNote}</Alert>}
-          <p className="leading-6 text-ink-soft">{t.previewNote}</p>
+          <p className="flex items-start gap-1.5 leading-6 text-ink-soft">
+            <span className="min-w-0">{t.previewNote}</span>
+            <HelpMark className="mt-0.5">{t.themeHelp}</HelpMark>
+          </p>
           <ThemeTags tags={entry?.tags ?? []} />
-          <ul className="space-y-2 text-ink-soft">
-            <li className="rounded-2xl bg-paper-sunken px-3 py-2 leading-6">{t.fixed}</li>
-            <li className="rounded-2xl bg-paper-sunken px-3 py-2 leading-6">{t.yours}</li>
-          </ul>
         </div>
       </div>
     </Modal>

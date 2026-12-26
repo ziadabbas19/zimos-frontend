@@ -4,7 +4,7 @@ import { SERVICE_CATEGORIES, serviceListingsList, type ServiceCategory, type Ser
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconEmail, IconExternal, IconSearch, IconServices, IconWhatsApp, type Icon } from "@/components/icons";
-import { ChipRow, ListRowCard, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListRowCard, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { PageHeader } from "@/components/PageHeader";
 import { Sheet } from "@/components/Sheet";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -18,7 +18,7 @@ import { useIsPhone } from "@/pages/returns/rowkit/useScreen";
 const STRINGS = {
   en: {
     title: "Services",
-    description: "Freelancers and agencies who help merchants. You agree the work and the payment with the provider directly — Zimos is not a party to it.",
+    description: "Freelancers and agencies who help merchants. You agree the work and the payment with the provider directly. Zimos is not a party to it.",
     searchLabel: "Search the services",
     searchPlaceholder: "Service or provider",
     filter: "Service category",
@@ -45,14 +45,14 @@ const STRINGS = {
     emailName: "Email {name}",
     open: "See the details of {title}",
     emptyTitle: "No services listed yet",
-    emptyDescription: "Providers show up here as the Zimos team adds them: page managers, designers, video makers and more.",
+    emptyDescription: "Providers show up here as the Zimos team adds them.",
     emptyFiltered: "No service matches this search or category",
     clearAll: "Clear the search and category",
     hello: "Hello, I found your service “{title}” on Zimos.",
   },
   ar: {
     title: "الخدمات",
-    description: "مستقلون وشركات يساعدون التجار. تتفق على العمل والدفع مع مقدم الخدمة مباشرة — زيموس ليست طرفًا في الاتفاق.",
+    description: "مستقلون وشركات يساعدون التجار. تتفق على العمل والدفع مع مقدم الخدمة مباشرة. زيموس ليست طرفًا في الاتفاق.",
     searchLabel: "ابحث في الخدمات",
     searchPlaceholder: "الخدمة أو مقدّم الخدمة",
     filter: "تصنيف الخدمة",
@@ -79,7 +79,7 @@ const STRINGS = {
     emailName: "إرسال بريد إلكتروني إلى {name}",
     open: "عرض تفاصيل {title}",
     emptyTitle: "لا توجد خدمات بعد",
-    emptyDescription: "يظهر مقدمو الخدمات هنا عندما يضيفهم فريق Zimos: مديرو صفحات، مصممون، صانعو فيديو وغيرهم.",
+    emptyDescription: "يظهر مقدمو الخدمات هنا عندما يضيفهم فريق Zimos.",
     emptyFiltered: "لا توجد خدمة مطابقة لهذا البحث أو التصنيف",
     clearAll: "مسح البحث والتصنيف",
     hello: "مرحبًا، وجدت خدمتك «{title}» على زيموس.",
@@ -179,72 +179,76 @@ export function ServicesPage() {
           <EmptyState icon={<IconServices aria-hidden />} title={t.emptyTitle} description={t.emptyDescription} />
         ) : (
           <div className="flex flex-col gap-3">
-            <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />
             <ChipRow items={chips} value={category} onChange={setCategory} label={t.filter} />
 
-            {shown.length === 0 ? (
-              <EmptyState
-                icon={<IconSearch aria-hidden />}
-                title={t.emptyFiltered}
-                action={
-                  <Button
-                    variant="outline"
-                    className="min-h-11 rounded-full px-5"
-                    onClick={() => {
-                      setSearch("");
-                      setCategory("all");
-                    }}
-                  >
-                    {t.clearAll}
-                  </Button>
-                }
-              />
-            ) : (
-              <ul aria-label={t.listLabel} className="grid gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
-                {shown.map((listing) => {
-                  const title = titleOf(listing);
-                  return (
-                    <li key={listing.id} className="min-w-0">
-                      <ListRowCard
-                        className="h-full items-start"
-                        leading={
-                          <span data-slot="service-logo" className="flex size-full items-center justify-center bg-primary-soft text-primary">
-                            {listing.providerLogoUrl ? (
-                              <img src={listing.providerLogoUrl} alt="" loading="lazy" className="size-full object-cover" />
-                            ) : (
-                              <IconServices className="size-5" aria-hidden />
-                            )}
-                          </span>
-                        }
-                        title={<span dir="auto">{title}</span>}
-                        amount={priceOf(listing) ?? <span className="text-xs font-normal text-ink-soft">{t.quote}</span>}
-                        status={<StatusBadge value={listing.category} tone="info" text={t[`cat_${listing.category}`]} />}
-                        meta={
-                          <>
-                            <bdi>{listing.providerName}</bdi>
-                            {listing.priceUnit && listing.priceAmount !== null && (
+            {/* The search and its rows in one card, as on every list. */}
+            <ListSheet tools={<ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />}>
+              {shown.length === 0 ? (
+                <EmptyState
+                  icon={<IconSearch aria-hidden />}
+                  title={t.emptyFiltered}
+                  action={
+                    <Button
+                      variant="outline"
+                      className="min-h-11 rounded-full px-5"
+                      onClick={() => {
+                        setSearch("");
+                        setCategory("all");
+                      }}
+                    >
+                      {t.clearAll}
+                    </Button>
+                  }
+                />
+              ) : (
+                <div className="p-3">
+                  <ul aria-label={t.listLabel} className="grid gap-2.5 md:grid-cols-2 md:gap-3 xl:grid-cols-3">
+                    {shown.map((listing) => {
+                      const title = titleOf(listing);
+                      return (
+                        <li key={listing.id} className="min-w-0">
+                          <ListRowCard
+                            className="h-full items-start"
+                            leading={
+                              <span data-slot="service-logo" className="flex size-full items-center justify-center bg-primary-soft text-primary">
+                                {listing.providerLogoUrl ? (
+                                  <img src={listing.providerLogoUrl} alt="" loading="lazy" className="size-full object-cover" />
+                                ) : (
+                                  <IconServices className="size-5" aria-hidden />
+                                )}
+                              </span>
+                            }
+                            title={<span dir="auto">{title}</span>}
+                            amount={priceOf(listing) ?? <span className="text-xs font-normal text-ink-soft">{t.quote}</span>}
+                            status={<StatusBadge value={listing.category} tone="info" text={t[`cat_${listing.category}`]} />}
+                            meta={
                               <>
-                                {" · "}
-                                <bdi>{listing.priceUnit}</bdi>
+                                <bdi>{listing.providerName}</bdi>
+                                {listing.priceUnit && listing.priceAmount !== null && (
+                                  <>
+                                    {" · "}
+                                    <bdi>{listing.priceUnit}</bdi>
+                                  </>
+                                )}
                               </>
-                            )}
-                          </>
-                        }
-                        action={actionOf(listing)}
-                        footer={
-                          <p dir="auto" className="line-clamp-2 basis-full text-[13px] leading-5 text-ink-soft md:line-clamp-3">
-                            {descriptionOf(listing)}
-                          </p>
-                        }
-                        onOpen={() => setReading({ listing, open: true })}
-                        openLabel={fmt(t.open, { title })}
-                        aria-haspopup="dialog"
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+                            }
+                            action={actionOf(listing)}
+                            footer={
+                              <p dir="auto" className="line-clamp-2 basis-full text-[13px] leading-5 text-ink-soft md:line-clamp-3">
+                                {descriptionOf(listing)}
+                              </p>
+                            }
+                            onOpen={() => setReading({ listing, open: true })}
+                            openLabel={fmt(t.open, { title })}
+                            aria-haspopup="dialog"
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+            </ListSheet>
 
             <p className="text-[13px] leading-5 text-ink-soft md:hidden">{t.description}</p>
           </div>

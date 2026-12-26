@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useEffect, useMemo, useState } from "react";
 import { IconExternal, IconSearch } from "@/components/icons";
 import { Input, ZLoader } from "@store-builder/ui";
@@ -7,7 +8,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { Field } from "@/components/Field";
 import { Select } from "@/components/Select";
-import { useEditorLocale } from "./editorLocale";
+import { useEditorLocale } from "./editorUi";
 
 const STRINGS = {
   en: {
@@ -29,7 +30,7 @@ const STRINGS = {
     none: "غير محدد",
     draft: "مسودة",
     archived: "مؤرشف",
-    loading: "جار التحميل…",
+    loading: "جارٍ التحميل…",
     failed: "تعذر تحميل القائمة. القيمة الحالية محفوظة كما هي.",
     noMatch: "لا توجد نتائج.",
     unknown: "القيمة المحفوظة: {value}",
@@ -63,7 +64,7 @@ export function ProductPickerField({
   onChange: (value: string) => void;
 }) {
   const locale = useEditorLocale();
-  const t = locale === "ar" ? STRINGS.ar : STRINGS.en;
+  const t = textIn(STRINGS, locale);
   const workspaceId = useWorkspaceId();
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");

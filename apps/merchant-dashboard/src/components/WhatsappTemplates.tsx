@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
-import { Alert, Button, ZLoader } from "@store-builder/ui";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconRefresh } from "@/components/icons";
+import { Alert, ZLoader } from "@store-builder/ui";
 import { whatsappTemplatesList, whatsappTemplatesSync, type WhatsappTemplateRow } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { isPermissionError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
-import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { getLocale, say, fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Field } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -60,7 +62,7 @@ const TONE: Record<string, "success" | "warning" | "danger" | "neutral"> = { APP
 /**
  * WhatsApp message templates synced from Meta (SPEC §14.1; backend
  * whatsapp/whatsappTemplates.js): the list with its statuses for the WhatsApp
- * settings, and the picker the automation editor and the inbox put above
+ * settings, and the picker the automation editor and the inbox put in place of
  * their template name field.
  */
 
@@ -92,18 +94,36 @@ function useStatusText() {
 
 /**
  * Picks a synced template: hands back its name, language and variable count.
- * Renders nothing when the store has none synced — the name field stays the way in.
+ * The boxes to type them by hand (`children`) show only where the list cannot
+ * answer: none synced, or a name that is not in it. Beside a picked template
+ * they would ask the same question twice.
  */
-export function TemplatePicker({ name, language, onPick }: { name: string; language: string; onPick: (template: WhatsappTemplateRow) => void }) {
+export function TemplatePicker({
+  name,
+  language,
+  onPick,
+  error,
+  children,
+}: {
+  name: string;
+  language: string;
+  onPick: (template: WhatsappTemplateRow) => void;
+  /** Said under the list while nothing is picked from it. */
+  error?: string;
+  children: ReactNode;
+}) {
   const t = useT(STRINGS);
   const statusText = useStatusText();
   const { templates } = useWhatsappTemplates();
-  if (!templates || templates.length === 0) return null;
+  // A name that was there from the start and is not in the list keeps its boxes, also while it is being cleared.
+  const [byHand] = useState(name !== "");
+  if (!templates) return null;
+  if (templates.length === 0) return <>{children}</>;
   const key = (tpl: { name: string; language: string }) => `${tpl.name}|${tpl.language}`;
   const current = templates.find((tpl) => key(tpl) === key({ name, language }));
   return (
-    <div className="space-y-2">
-      <Field label={t.pick} hint={t.pickHint}>
+    <div className="space-y-3">
+      <Field label={t.pick} hint={t.pickHint} error={name ? undefined : error}>
         {(props) => (
           <Select
             {...props}
@@ -128,6 +148,7 @@ export function TemplatePicker({ name, language, onPick }: { name: string; langu
           <span className="mt-1 block text-xs text-ink-soft">{fmt(t.params, { n: current.paramsCount })}</span>
         </p>
       )}
+      {!current && byHand && children}
     </div>
   );
 }
@@ -160,19 +181,18 @@ export function WhatsappTemplatesPanel() {
     <div className="mt-6 space-y-3 border-t border-line pt-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold text-ink">{t.title}</h3>
-          <p className="text-sm text-ink-soft">{t.description}</p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-base font-semibold text-ink">{t.title}</h3>
+            <HelpMark>{t.description}</HelpMark>
+          </div>
           <p className="mt-1 text-xs text-ink-soft">{syncedAt ? fmt(t.synced, { at: formatDateTime(syncedAt) }) : t.neverSynced}</p>
         </div>
-        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void sync()}>
-          {busy ? <ZLoader size="sm" /> : <RefreshCw className="size-4" aria-hidden />}
-          {busy ? t.syncing : t.sync}
-        </Button>
+        <IconButton icon={IconRefresh} label={busy ? t.syncing : t.sync} busy={busy} variant="outline" disabled={busy} onClick={() => void sync()} />
       </div>
       {syncError && <Alert variant="danger">{syncError}</Alert>}
       {templates === null ? (
         <div className="flex justify-center py-4 text-ink-soft">
-          <ZLoader />
+          <ZLoader label={say(getLocale(), { en: "Loading", ar: "جارٍ التحميل" })} />
         </div>
       ) : error && isPermissionError(error) ? (
         <p className="text-sm text-ink-soft">{t.noPermission}</p>

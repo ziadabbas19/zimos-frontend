@@ -1,5 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, Card, cn } from "@store-builder/ui";
+import { IconButton } from "@/components/IconButton";
+import { Card, cn } from "@store-builder/ui";
+import { HelpMark } from "@/components/HelpMark";
 import { SkeletonBar } from "@/components/DataState";
 import { IconCaretDown, IconCaretUp, IconCaretUpDown, IconDownload } from "@/components/icons";
 import { useToast } from "@/components/Toast";
@@ -44,8 +46,10 @@ export interface ReportTableProps<T> {
   caption: string;
   /** The card's visible title, when it should differ from the caption. */
   title?: string;
-  /** A quiet line under the title: which orders are counted, how a rate is worked out. */
+  /** Behind the question mark beside the title: which orders are counted, how a rate is worked out. */
   note?: ReactNode;
+  /** A line that stays in view under the title: a unit, a count. */
+  detail?: ReactNode;
   /** On the title line, before the export button: a `Segmented` that switches what the table breaks down by. */
   toolbar?: ReactNode;
   /** The sentence shown in place of the table when there are no rows. */
@@ -73,8 +77,9 @@ export interface ReportTableProps<T> {
 }
 
 // The head's tint as a solid colour, so the cell that stays put while the table scrolls matches the rest of the head.
-const HEAD_FILL = "bg-[color-mix(in_srgb,var(--color-paper-sunken)_60%,var(--color-paper-raised))]";
-const TH = `border-b border-line px-3 py-3 text-xs leading-4 font-medium whitespace-nowrap first:ps-4 last:pe-4 ${HEAD_FILL}`;
+// Solid, for the sticky column, and the same tint as every table head (components/tableHead).
+const HEAD_FILL = "bg-[color-mix(in_srgb,var(--color-primary-soft)_70%,var(--color-paper-raised))]";
+const TH = `border-b border-line px-3 py-[11px] text-[13px] leading-4 font-medium text-ink-soft whitespace-nowrap first:ps-4 last:pe-4 ${HEAD_FILL}`;
 const TD = "border-b border-line px-3 py-3 whitespace-nowrap text-ink tabular-nums first:ps-4 last:pe-4";
 /**
  * The first column stays at the start edge while the rest scrolls sideways. A
@@ -157,6 +162,7 @@ export function ReportTable<T>({
   caption,
   title,
   note,
+  detail,
   toolbar,
   empty,
   rowTo,
@@ -253,25 +259,25 @@ export function ReportTable<T>({
     <>
       <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 pt-4 pb-3">
         <div className="min-w-0">
-          <h3 id={titleId} className={embedded ? "sr-only" : "text-[15px] leading-6 font-semibold text-ink"}>
-            {title ?? caption}
-          </h3>
-          {note && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{note}</p>}
+          <div className="flex items-center gap-1.5">
+            <h3 id={titleId} className={embedded ? "sr-only" : "min-w-0 text-base font-semibold text-ink"}>
+              {title ?? caption}
+            </h3>
+            {note && <HelpMark>{note}</HelpMark>}
+          </div>
+          {detail && <p className="mt-0.5 text-[13px] leading-5 text-pretty text-ink-soft">{detail}</p>}
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {toolbar}
-          <Button
-            type="button"
+          <IconButton
+            icon={IconDownload}
+            label={t.export}
             variant="outline"
-            size="sm"
             onClick={() => void exportNow()}
             disabled={!canExport}
             aria-busy={exporting || undefined}
-            className="h-10 rounded-full px-3.5 pointer-coarse:h-11"
-          >
-            <IconDownload className="size-4" aria-hidden />
-            {t.export}
-          </Button>
+            className="size-9.5"
+          />
         </div>
       </div>
 

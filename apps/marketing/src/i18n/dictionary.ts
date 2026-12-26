@@ -73,12 +73,6 @@ export interface Dictionary {
     /** Under the buttons, each with a tick. */
     ticks: [string, string, string];
     imageAlt: string;
-    /** The cards floating over the stores — illustration, generic labels. */
-    chips: {
-      order: Chip;
-      confirmed: Chip;
-      delivered: Chip;
-    };
     caption: string;
     /** The objects around the hero (components/hero-scene.tsx): decoration, hidden from screen readers. */
     scene: HeroScene;
@@ -275,9 +269,8 @@ export interface Dictionary {
       perOrder: string;
       /** "{orders}" (lib/format formatOrderCount). */
       freeOrders: string;
-      /** One of the two, as the API says the fee is taken. */
-      feeAtConfirmation: string;
-      feeAtPlacement: string;
+      /** One of the three, as the API says the fee is taken (lib/plan-offer feeTiming). */
+      feeTaken: Record<"confirmation" | "arrival" | "placement", string>;
       noExpiry: string;
       topUp: string;
       cta: string;
@@ -292,8 +285,7 @@ export interface Dictionary {
         /** "{orders}", "{fee}" */
         afterFreeAnswer: string;
         whenQuestion: string;
-        whenAtConfirmation: string;
-        whenAtPlacement: string;
+        whenTaken: Record<"confirmation" | "arrival" | "placement", string>;
         expiryQuestion: string;
         expiryAnswer: string;
         chooseQuestion: string;
@@ -368,12 +360,6 @@ export interface Dictionary {
     registration: string;
     taxRegistration: string;
   };
-}
-
-/** A two-line label: a bold title and a small line under it. */
-export interface Chip {
-  title: string;
-  detail: string;
 }
 
 /** A line of a sum: what it is, and its figure as written ("−310"). */

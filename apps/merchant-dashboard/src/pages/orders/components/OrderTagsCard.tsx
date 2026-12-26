@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
-import { X } from "lucide-react";
+import { IconClose, IconTag } from "@/components/icons";
 import { Button, Input } from "@store-builder/ui";
 import { ordersListTags, ordersMeta, ordersUpdateMeta, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -23,12 +23,12 @@ const STRINGS = {
   },
   ar: {
     title: "التاجز",
-    description: "تسميات لتنظيم الأوردرات والبحث عنها. يمكنك تصفية قائمة الأوردرات بأي منها.",
+    description: "تسميات لتنظيم الطلبات والبحث عنها. يمكنك تصفية قائمة الطلبات بأي منها.",
     placeholder: "أضف تاج",
     label: "تاج جديد",
     add: "إضافة",
     remove: "حذف التاج {tag}",
-    empty: "لا توجد تاجز على هذا الأوردر.",
+    empty: "لا توجد تاجز على هذا الطلب.",
     suggestions: "مستخدمة من قبل",
   },
 } satisfies Messages;
@@ -68,7 +68,7 @@ export function OrderTagsCard({ order, onChanged }: { order: Order; onChanged: (
   }
 
   return (
-    <Section title={t.title} description={t.description}>
+    <Section title={t.title} icon={IconTag} tone="pink" description={t.description}>
       {tags.length === 0 ? (
         <p className="text-sm text-ink-soft">{t.empty}</p>
       ) : (
@@ -86,7 +86,7 @@ export function OrderTagsCard({ order, onChanged }: { order: Order; onChanged: (
                 aria-label={fmt(t.remove, { tag })}
                 className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full hover:bg-paper-raised focus-visible:outline-2 focus-visible:outline-primary"
               >
-                <X className="size-3.5" aria-hidden />
+                <IconClose className="size-3.5" aria-hidden />
               </button>
             </li>
           ))}

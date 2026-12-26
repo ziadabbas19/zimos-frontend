@@ -4,7 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@store-builder/ui/styles.css'
 import './index.css'
-// Tajawal, Plus Jakarta Sans and Fraunces, served with the app (they came from Google Fonts);
+// Alexandria, and the families the website editor's looks draw in, served with the app;
 // the console loads the same file.
 import '@store-builder/ui/fonts.css'
 // The theme: token values first, then the glass material of the shell and of the shared parts.
@@ -38,11 +38,22 @@ import '@store-builder/ui/theme/glass/motion.css'
 import './theme/view-transitions.css'
 import '@store-builder/ui/theme/shell.css'
 import '@store-builder/ui/theme/auth.css'
+// The plain look, over every glass layer above: it only sets what they read (theme/plain.css).
+import './theme/plain.css'
+import './theme/plain-editor.css'
+// One scale of type and one rhythm of space on every page (theme/type.css).
+import './theme/type.css'
+// The whole dashboard at 90%, on a computer and on a phone (theme/compact.css).
+import './theme/compact.css'
+import { COMPACT_VIEW_ENABLED, PLAIN_LOOK_ENABLED } from './lib/features'
 // The look kept on this device: a choice from before the three looks is carried over on any page, the sign-in ones too.
 import './lib/appearance'
 // Page chunks are fetched on hover / touch-start of a menu item (lib/prefetch.ts).
 import './routes/prefetch'
 import App from './App.tsx'
+
+if (PLAIN_LOOK_ENABLED) document.documentElement.setAttribute('data-plain', '')
+if (COMPACT_VIEW_ENABLED) document.documentElement.setAttribute('data-compact', '')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

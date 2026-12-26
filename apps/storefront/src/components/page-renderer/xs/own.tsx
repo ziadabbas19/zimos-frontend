@@ -92,8 +92,8 @@ const FLEX: Record<string, string> = { start: "flex-start", center: "center", en
 
 /** prop → the rules one value makes, given the band's wrapper (`o`) and the band itself (`b`). */
 const SCREEN_RULES: Record<string, (o: string, b: string, value: string) => string> = {
-  headingColor: (_o, b, c) => `${b}{--xs-ink:${c}}${b} :is(h1,h2,h3,h4,h5){color:${c}}`,
-  textColor: (_o, b, c) => `${b}{--xs-ink-soft:${c};--xs-muted:${c};color:${c}}${b} :is(p,li,blockquote,figcaption span){color:${c}}`,
+  headingColor: (_o, b, c) => `${b}{--xs-ink:${c}}${b} :is(h1,h2,h3,h4,h5){color:${c}}${b} .xs-slider__heading{color:${c}!important}`,
+  textColor: (_o, b, c) => `${b}{--xs-ink-soft:${c};--xs-muted:${c};color:${c}}${b} :is(p,li,blockquote,figcaption span){color:${c}}${b} .xs-slider__line{color:${c}!important}`,
   accentColor: (_o, b, c) => `${b}{--xs-accent:${c};--xs-brand:${c};--xs-button:${c};--xs-highlight:${c};--xs-badge:${c};--xs-grad:${c}}`,
   backgroundColor: (_o, b, c) => `${b}{--xs-ground:${c};background:${c}}`,
   columns: (_o, b, n) => `${b} :is(${GRIDS}){grid-template-columns:repeat(${n},minmax(0,1fr))!important}`,
@@ -102,8 +102,8 @@ const SCREEN_RULES: Record<string, (o: string, b: string, value: string) => stri
     `${o}>:is(.xs-title,.xs-newsletter){box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:${h};padding-block:16px}` +
     `${o}>.xs-hero{box-sizing:border-box;display:flex;align-items:center;min-height:${h}}${o}>.xs-hero>.xs-hero__inner{width:100%}`,
   width: (_o, b, w) => `${b}{--xs-container:${w}}`,
-  paddingTop: (_o, b, p) => `${b}{padding-top:${p}!important}`,
-  paddingBottom: (_o, b, p) => `${b}{padding-bottom:${p}!important}`,
+  paddingTop: (o, b, p) => `${b}{padding-top:${p}!important}${o}>.xs-slider{margin-top:0!important}`,
+  paddingBottom: (o, b, p) => `${b}{padding-bottom:${p}!important}${o}>.xs-slider{margin-bottom:0!important}`,
   gap: (_o, b, g) => `${b} :is(${GAPS}){gap:${g}!important}`,
   align: (_o, b, a) =>
     `${b},${b} :is(h1,h2,h3,h4,p,[class*="__intro"],[class*="__head"],[class*="__body"],[class*="__copy"],[class*="__text"]){text-align:${a}!important}` +

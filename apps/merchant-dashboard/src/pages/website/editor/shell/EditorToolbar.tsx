@@ -20,7 +20,7 @@ import {
   IconPhoneDevice,
   IconRedo,
   IconSections,
-  IconSliders,
+  IconTheme,
   IconTablet,
   IconUndo,
   IconWarning,
@@ -106,7 +106,7 @@ export function EditorToolbar({
   onPublish: () => void;
   publishDisabled?: boolean;
   /** The two side panels' switches; null where the layout has no side panels (below lg). */
-  panels: { start: boolean; onStart: () => void; end: boolean; onEnd: () => void } | null;
+  panels: { start: boolean; onStart: () => void; /** The store look is open in the end panel. */ look: boolean; onLook: () => void } | null;
 }) {
   const t = useT(SHELL_STRINGS);
   const { dir } = useLocale();
@@ -239,13 +239,14 @@ export function EditorToolbar({
         {panels && (
           <button
             type="button"
-            aria-pressed={panels.end}
-            aria-label={panels.end ? t.hideEditPanel : t.showEditPanel}
-            title={panels.end ? t.hideEditPanel : t.showEditPanel}
-            onClick={panels.onEnd}
-            className={cn(TOOL_BUTTON, panels.end && "bg-paper-sunken text-ink")}
+            aria-pressed={panels.look}
+            aria-label={t.lookTitle}
+            title={t.lookTitle}
+            onClick={panels.onLook}
+            className={cn(TOOL_BUTTON, "xl:w-auto xl:gap-2 xl:px-3.5", panels.look && "bg-paper-sunken text-ink")}
           >
-            <IconSliders className="size-5" aria-hidden />
+            <IconTheme className="size-5" aria-hidden />
+            <span className="hidden text-sm font-medium xl:inline">{t.lookTitle}</span>
           </button>
         )}
 

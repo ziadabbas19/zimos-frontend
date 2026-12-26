@@ -26,7 +26,7 @@ const STRINGS = {
     description: "One picture, several products: put a point on each product and customers tap it to buy.",
     add: "New image",
     emptyTitle: "No shoppable images yet",
-    emptyDescription: "Upload a picture of your products in use — a room, an outfit, a table — and mark each product on it.",
+    emptyDescription: "Upload a picture of your products in use and mark each product on it.",
     searchLabel: "Search the shoppable images",
     searchPlaceholder: "Search by title",
     chipsLabel: "Shoppable images by visibility",
@@ -41,7 +41,7 @@ const STRINGS = {
     copyLink: "Copy its link",
     copyId: "Copy its ID for the page builder",
     linkCopied: "The link is copied",
-    idCopied: "The ID is copied — paste it in the page builder's block",
+    idCopied: "The ID is copied. Paste it in the page builder's block",
     hide: "Hide from the store",
     show: "Show in the store",
     toastHidden: "“{title}” is off your store.",
@@ -57,7 +57,7 @@ const STRINGS = {
     description: "صورة واحدة وعدة منتجات: ضع نقطة على كل منتج والعميل يضغط عليها ليشتري.",
     add: "صورة جديدة",
     emptyTitle: "لا توجد صور تفاعلية بعد",
-    emptyDescription: "ارفع صورة لمنتجاتك وهي مستخدمة — غرفة، طقم ملابس، سفرة — وحدّد كل منتج عليها.",
+    emptyDescription: "ارفع صورة لمنتجاتك وهي مستخدمة وحدّد كل منتج عليها.",
     searchLabel: "ابحث في الصور التفاعلية",
     searchPlaceholder: "ابحث بالعنوان",
     chipsLabel: "الصور التفاعلية حسب ظهورها",
@@ -72,7 +72,7 @@ const STRINGS = {
     copyLink: "نسخ الرابط",
     copyId: "نسخ المعرّف لمحرر الصفحات",
     linkCopied: "تم نسخ الرابط",
-    idCopied: "تم نسخ المعرّف — الصقه في العنصر داخل محرر الصفحات",
+    idCopied: "تم نسخ المعرّف. الصقه في العنصر داخل محرر الصفحات",
     hide: "إخفاؤها من المتجر",
     show: "إظهارها في المتجر",
     toastHidden: "أُخفيت «{title}» من متجرك.",
@@ -215,7 +215,8 @@ export function ShoppableImagesPage() {
         title={t.title}
         // A phone keeps the first screen for the pictures: the sentence is for wider screens.
         description={phone ? undefined : t.description}
-        primaryAction={addButton}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={list.data && images.length === 0 ? undefined : addButton}
       />
 
       <DataState

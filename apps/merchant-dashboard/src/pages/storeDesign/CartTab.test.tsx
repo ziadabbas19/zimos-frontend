@@ -22,11 +22,10 @@ const view = (change: Record<string, unknown> = {}) => ({ cartSheet: { ...CART_S
 beforeEach(() => storeWith());
 
 describe("the cart behavior section", () => {
-  it("starts from the defaults for a store that never chose, and says so", async () => {
+  it("starts from the defaults for a store that never chose", async () => {
     fakeBackend({ "GET /cart-sheet": view() });
     renderWithProviders(<CartTab />);
-    expect(await screen.findByText(/Your store uses the default cart/)).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: /After “Add to cart”/ })).toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: /After “Add to cart”/ })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: /When the shopper taps the cart icon/ })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: /From the “Order now” button/ })).not.toBeChecked();
     expect(screen.getByRole("checkbox", { name: /Off for all/ })).not.toBeChecked();
@@ -157,7 +156,7 @@ describe("the lines under the checkout button", () => {
       "PATCH /workspaces/ws_1": { workspace: { id: "ws_1", settings: { cart_sheet: { ...CART_SHEET_DEFAULTS, trustItems: OLD } } } },
     });
     const { user } = renderWithProviders(<CartTab />);
-    expect(await screen.findByText(/were written on the Cart rewards page/)).toBeInTheDocument();
+    expect(await screen.findByText(/moved here from the Cart rewards page/)).toBeInTheDocument();
     expect(screen.getByDisplayValue("Fast delivery")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Add a line" }));
     const arabic = screen.getAllByRole("textbox", { name: "In Arabic" });

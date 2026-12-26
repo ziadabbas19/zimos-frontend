@@ -6,7 +6,7 @@ import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconEye, IconLock, IconPlus, IconSearch, IconSend, IconSuccess, IconSupport, IconTicket } from "@/components/icons";
-import { ChipRow, ListRowCard, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListRowCard, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { PageHeader } from "@/components/PageHeader";
 import { useMediaQuery } from "@/components/report/useMediaQuery";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -35,7 +35,7 @@ const STRINGS = {
   en: {
     socialHeading: "Other ways to reach us",
     title: "Contact support",
-    description: "Ask the Zimos team for help. We reply here, in the ticket.",
+    description: "The Zimos team replies here, in the ticket.",
     newTicket: "New ticket",
     searchLabel: "Search your tickets",
     searchPlaceholder: "Subject or topic",
@@ -53,7 +53,7 @@ const STRINGS = {
     menuOpen: "Open the ticket",
     menuPeek: "Quick look",
     empty: "You haven't contacted support yet",
-    emptyHint: "Write your question or your problem, and the Zimos team answers you here.",
+    emptyHint: "Open a ticket and the Zimos team replies here.",
     emptyFiltered: "No ticket matches this search",
     clearSearch: "Clear the search",
     emptyPending: "No ticket is waiting for your reply",
@@ -77,7 +77,7 @@ const STRINGS = {
   ar: {
     socialHeading: "طرق أخرى للتواصل معنا",
     title: "تواصل مع الدعم",
-    description: "اطلب المساعدة من فريق زيموس. سنرد عليك هنا داخل التذكرة.",
+    description: "يرد فريق زيموس هنا داخل التذكرة.",
     newTicket: "تذكرة جديدة",
     searchLabel: "ابحث في تذاكرك",
     searchPlaceholder: "الموضوع أو النوع",
@@ -95,7 +95,7 @@ const STRINGS = {
     menuOpen: "فتح التذكرة",
     menuPeek: "معاينة سريعة",
     empty: "لم تتواصل مع الدعم بعد",
-    emptyHint: "اكتب سؤالك أو مشكلتك، وسيرد عليك فريق زيموس هنا.",
+    emptyHint: "افتح تذكرة، وسيرد عليك فريق زيموس هنا.",
     emptyFiltered: "لا توجد تذكرة مطابقة لهذا البحث",
     clearSearch: "مسح البحث",
     emptyPending: "لا توجد تذكرة تنتظر ردك",
@@ -264,53 +264,52 @@ export function SupportPage() {
   ));
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-6xl">
       <PageHeader
         title={t.title}
         // A phone keeps the first screen for the tickets: the sentence is for wider screens.
         description={compact ? undefined : t.description}
-        primaryAction={noAccess ? undefined : newTicketButton}
+        // The empty page offers it itself: one button, not the same one twice.
+        primaryAction={noAccess || (list.data && tickets.length === 0) ? undefined : newTicketButton}
       />
 
       <div className="flex flex-col gap-3">
-        {!noAccess && (
-          <>
-            <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />
-            <ChipRow items={chips} value={tab} onChange={selectTab} label={t.chipsLabel} countsLoading={list.loading} />
-          </>
-        )}
+        {!noAccess && <ChipRow items={chips} value={tab} onChange={selectTab} label={t.chipsLabel} countsLoading={list.loading} />}
 
         {noAccess ? (
           <EmptyState icon={<IconLock aria-hidden />} tone="attention" title={t.noAccessTitle} description={t.noAccess} />
         ) : (
-          <DataState
-            loading={list.loading}
-            // A refresh that failed behind tickets already on screen leaves them there.
-            error={list.data ? null : list.error}
-            onRetry={() => void list.refresh()}
-            skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={4} />}
-          >
-            {visible.length === 0 ? (
-              empty
-            ) : compact ? (
-              <ul aria-label={t.listLabel} className="flex flex-col gap-2.5">
-                {rows}
-              </ul>
-            ) : (
-              <DeskList
-                columns={TICKET_COLUMNS}
-                label={t.listLabel}
-                head={[{ label: t.colSubject }, { label: t.colStatus }, { label: t.colMessages, end: true }, { label: t.colUpdated, end: true }]}
-              >
-                {rows}
-              </DeskList>
-            )}
-          </DataState>
+          /* The search and its rows in one card, as on every list. */
+          <ListSheet tools={<ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />}>
+            <DataState
+              loading={list.loading}
+              // A refresh that failed behind tickets already on screen leaves them there.
+              error={list.data ? null : list.error}
+              onRetry={() => void list.refresh()}
+              skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={4} />}
+            >
+              {visible.length === 0 ? (
+                empty
+              ) : compact ? (
+                <ul aria-label={t.listLabel} className="flex flex-col gap-2.5">
+                  {rows}
+                </ul>
+              ) : (
+                <DeskList
+                  columns={TICKET_COLUMNS}
+                  label={t.listLabel}
+                  head={[{ label: t.colSubject }, { label: t.colStatus }, { label: t.colMessages, end: true }, { label: t.colUpdated, end: true }]}
+                >
+                  {rows}
+                </DeskList>
+              )}
+            </DataState>
+          </ListSheet>
         )}
       </div>
 
       {/* ZIMOS's own social accounts and email (packages/ui/src/social-links, or the console's): the other ways to reach us. */}
-      <SocialLinks locale={locale} links={socialLinks} heading={t.socialHeading} headingClassName="mt-8 font-display text-lg font-medium text-ink" />
+      <SocialLinks locale={locale} links={socialLinks} heading={t.socialHeading} headingClassName="mt-8 font-display text-base font-semibold text-ink" />
 
       <TicketQuickLook
         ticket={peeked}
@@ -492,7 +491,7 @@ function TicketView({ ticketId }: { ticketId: string }) {
         titleBadge={
           ticket ? <StatusBadge value={ticket.status} tone={SUPPORT_STATUS_TONE[ticket.status]} text={labels.status(ticket.status)} /> : undefined
         }
-        description={
+        detail={
           ticket
             ? `${labels.category(ticket.category)} · ${fmt(t.opened, {
                 date: formatDateTime(ticket.createdAt),

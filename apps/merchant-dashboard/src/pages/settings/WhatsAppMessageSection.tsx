@@ -10,6 +10,7 @@ import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
 import {
   DEFAULT_WHATSAPP_TEMPLATE,
+  ENGLISH_WHATSAPP_TEMPLATE,
   WHATSAPP_PLACEHOLDERS,
   WHATSAPP_TEMPLATE_MAX,
   fillWhatsAppTemplate,
@@ -26,9 +27,9 @@ const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager"]
 
 const STRINGS = {
   en: {
-    title: "WhatsApp confirmation message",
-    description:
-      "The message WhatsApp opens with when an agent taps WhatsApp in the confirmation queue. The agent still sends it from their own WhatsApp.",
+    language: "Your customer reads this message, so it is in their language, not the dashboard's.",
+    toEnglish: "Write it in English",
+    toArabic: "Write it in Arabic",
     placeholders: "Insert a detail:",
     placeholder_store: "Store name",
     placeholder_orderNumber: "Order number",
@@ -37,7 +38,7 @@ const STRINGS = {
     placeholder_customerName: "Customer name",
     message: "Message",
     count: "{n} / {max} characters",
-    preview: "Preview with a sample order",
+    preview: "What your customer reads (a sample order)",
     usingDefault: "This store uses the default message.",
     readOnlyTitle: "View only",
     readOnly: "Only the store owner or a workspace manager can change this message.",
@@ -46,14 +47,11 @@ const STRINGS = {
     restore: "Use the default message",
     saved: "WhatsApp message saved.",
     restored: "The default message is back.",
-    sampleCustomer: "Mona Ali",
-    sampleItems: "2 × Linen shirt (Blue, L)",
-    sampleTotal: "EGP 850.00",
   },
   ar: {
-    title: "رسالة التأكيد عبر واتساب",
-    description:
-      "النص الذي يُفتح به واتساب عندما يضغط الموظف زر واتساب في قائمة التأكيد. يرسلها الموظف من حسابه على واتساب.",
+    language: "يقرأ عميلك هذه الرسالة، فهي بلغته هو لا بلغة لوحة التحكم.",
+    toEnglish: "اكتبها بالإنجليزية",
+    toArabic: "اكتبها بالعربية",
     placeholders: "أدرج بيانًا:",
     placeholder_store: "اسم المتجر",
     placeholder_orderNumber: "رقم الطلب",
@@ -62,7 +60,7 @@ const STRINGS = {
     placeholder_customerName: "اسم العميل",
     message: "الرسالة",
     count: "{n} / {max} حرفًا",
-    preview: "معاينة على طلب تجريبي",
+    preview: "ما يقرأه عميلك (طلب تجريبي)",
     usingDefault: "يستخدم هذا المتجر الرسالة الافتراضية.",
     readOnlyTitle: "عرض فقط",
     readOnly: "يمكن لمالك المتجر أو مدير مساحة العمل فقط تغيير هذه الرسالة.",
@@ -71,11 +69,14 @@ const STRINGS = {
     restore: "استخدام الرسالة الافتراضية",
     saved: "تم حفظ رسالة واتساب.",
     restored: "عادت الرسالة الافتراضية.",
-    sampleCustomer: "منى علي",
-    sampleItems: "2 × قميص كتان (أزرق، L)",
-    sampleTotal: "‏850٫00 ج.م.‏",
   },
 } satisfies Messages;
+
+/** The sample order, in the language of the message rather than the dashboard's. */
+const SAMPLES = {
+  ar: { items: "2 × قميص كتان (أزرق، L)", total: "850 ج.م.", customerName: "منى علي" },
+  en: { items: "2 × Linen shirt (Blue, L)", total: "EGP 850", customerName: "Mona Ali" },
+};
 
 export function WhatsAppMessageSection() {
   const t = useT(STRINGS);
@@ -97,17 +98,15 @@ export function WhatsAppMessageSection() {
   const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
   const current = saved ?? DEFAULT_WHATSAPP_TEMPLATE;
   const dirty = draft.trim() !== current.trim();
+  // One direction for the whole message: a line that is only "{items}" does not jump to the other side.
+  const language = /[\u0600-\u06FF]/.test(draft) ? "ar" : "en";
+  const dir = language === "ar" ? "rtl" : "ltr";
   const preview = useMemo(
-    () =>
-      fillWhatsAppTemplate(draft, {
-        store: currentWorkspace?.name ?? "",
-        orderNumber: "ORD-1042",
-        items: t.sampleItems,
-        total: t.sampleTotal,
-        customerName: t.sampleCustomer,
-      }),
-    [draft, currentWorkspace?.name, t]
+    () => fillWhatsAppTemplate(draft, { store: currentWorkspace?.name ?? "", orderNumber: "ORD-1042", ...SAMPLES[language] }),
+    [draft, currentWorkspace?.name, language]
   );
+  // The other language's ready message is offered while the box holds a ready one, so nobody's own words are replaced.
+  const isReady = [DEFAULT_WHATSAPP_TEMPLATE, ENGLISH_WHATSAPP_TEMPLATE].some((ready) => ready === draft.trim());
 
   function insert(key: WhatsAppPlaceholder) {
     const el = textarea.current;
@@ -155,10 +154,7 @@ export function WhatsAppMessageSection() {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
-
-      <div className="mt-4 space-y-4">
+      <div className="space-y-4">
         {!editable && (
           <Alert>
             <p className="font-medium">{t.readOnlyTitle}</p>
@@ -166,51 +162,67 @@ export function WhatsAppMessageSection() {
           </Alert>
         )}
 
-        {editable && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-ink-soft">{t.placeholders}</span>
-            {WHATSAPP_PLACEHOLDERS.map((key) => (
-              <Button
-                key={key}
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-11"
-                onClick={() => insert(key)}
-                disabled={saving}
-              >
-                {t[`placeholder_${key}`]}
-              </Button>
-            ))}
-          </div>
-        )}
-
-        <div className="space-y-1.5">
-          <label htmlFor={textareaId} className="text-sm font-medium text-ink">
-            {t.message}
-          </label>
-          <Textarea
-            ref={textarea}
-            id={textareaId}
-            dir="auto"
-            rows={6}
-            value={draft}
-            maxLength={WHATSAPP_TEMPLATE_MAX}
-            readOnly={!editable}
-            aria-describedby={countId}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-          <p id={countId} className="text-xs text-ink-soft">
-            {fmt(t.count, { n: draft.length, max: WHATSAPP_TEMPLATE_MAX })}
-            {saved === null && <> · {t.usingDefault}</>}
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="min-w-0 text-sm text-ink-soft">{t.language}</p>
+          {editable && isReady && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              disabled={saving}
+              onClick={() => setDraft(language === "ar" ? ENGLISH_WHATSAPP_TEMPLATE : DEFAULT_WHATSAPP_TEMPLATE)}
+            >
+              {language === "ar" ? t.toEnglish : t.toArabic}
+            </Button>
+          )}
         </div>
 
-        <div className="space-y-1.5">
-          <p className="text-sm font-medium text-ink">{t.preview}</p>
-          <p dir="auto" className="whitespace-pre-line rounded-[0.5rem] bg-paper px-4 py-3 text-sm text-ink">
-            {preview}
-          </p>
+        {/* The message and what the customer reads, side by side where there is room. */}
+        <div className="grid gap-5 @3xl:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <label htmlFor={textareaId} className="text-sm font-medium text-ink">
+              {t.message}
+            </label>
+            <Textarea
+              ref={textarea}
+              id={textareaId}
+              dir={dir}
+              rows={7}
+              value={draft}
+              maxLength={WHATSAPP_TEMPLATE_MAX}
+              readOnly={!editable}
+              aria-describedby={countId}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+            <p id={countId} className="text-xs text-ink-soft">
+              {fmt(t.count, { n: draft.length, max: WHATSAPP_TEMPLATE_MAX })}
+              {saved === null && !dirty && <> · {t.usingDefault}</>}
+            </p>
+            {editable && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <span className="text-sm text-ink-soft">{t.placeholders}</span>
+                {WHATSAPP_PLACEHOLDERS.map((key) => (
+                  <Button key={key} type="button" variant="outline" size="sm" className="min-h-11" onClick={() => insert(key)} disabled={saving}>
+                    {t[`placeholder_${key}`]}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <p className="text-sm font-medium text-ink">{t.preview}</p>
+            {/* As it sits in the chat: a sent bubble on the chat's ground. */}
+            <div className="flex-1 rounded-[0.75rem] bg-paper-sunken p-4" dir={dir}>
+              <p
+                data-slot="whatsapp-preview"
+                lang={language}
+                className="ms-auto w-fit max-w-[26rem] rounded-2xl rounded-se-sm bg-success-soft px-4 py-3 text-sm leading-6 break-words whitespace-pre-line text-ink"
+              >
+                {preview}
+              </p>
+            </div>
+          </div>
         </div>
 
         {error && <Alert variant="danger">{error}</Alert>}

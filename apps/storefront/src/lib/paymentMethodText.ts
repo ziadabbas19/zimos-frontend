@@ -10,13 +10,13 @@ import { useStore } from "./StoreContext";
 const TEXT = {
   ar: {
     valu: "تقسيط valU",
-    valuHint: "قسّط المبلغ مع valU — هتكمل على صفحة الدفع الآمنة.",
+    valuHint: "قسّط المبلغ مع valU على صفحة الدفع الآمنة.",
     kiosk: "الدفع في أقرب كشك",
-    kioskHint: "هتاخد رقم مرجعي وتدفع كاش في أمان أو مصاري خلال يومين.",
+    kioskHint: "ستحصل على رقم مرجعي للدفع نقدًا في أمان أو مصاري خلال يومين.",
   },
   en: {
     valu: "valU installments",
-    valuHint: "Split the amount with valU — you finish on the secure payment page.",
+    valuHint: "Split the amount with valU. You finish on the secure payment page.",
     kiosk: "Pay at a kiosk",
     kioskHint: "You get a reference number and pay cash at Aman or Masary within two days.",
   },

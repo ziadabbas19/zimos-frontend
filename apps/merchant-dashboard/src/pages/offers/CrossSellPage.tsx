@@ -51,14 +51,14 @@ const STRINGS = {
     createTitle: "New cross-sell rule",
     editTitle: "Edit cross-sell rule",
     name: "Rule name",
-    namePlaceholder: "Accessories with phones",
+    namePlaceholder: "e.g. Accessories with phones",
     triggers: "When the cart has any of",
     triggersHint: "Leave empty to suggest with every cart.",
     suggestions: "Suggest these products",
     placement: "Where",
     maxItems: "How many to show",
     maxItemsHint: "From 1 to 8.",
-    nameRequired: "Write a name for the rule, so you can tell it from the others.",
+    nameRequired: "Write a name for the rule.",
     suggestionsRequired: "Tick at least one product to suggest.",
     previewWith: "{place}, with {names} the shopper is offered {suggested}.",
     previewAny: "{place}, every shopper is offered {suggested}.",
@@ -92,14 +92,14 @@ const STRINGS = {
     createTitle: "قاعدة اقتراح جديدة",
     editTitle: "تعديل قاعدة الاقتراح",
     name: "اسم القاعدة",
-    namePlaceholder: "إكسسوارات مع الهواتف",
+    namePlaceholder: "مثلًا: إكسسوارات مع الهواتف",
     triggers: "عندما تحتوي السلة على أي من",
     triggersHint: "اتركها فارغة للاقتراح مع كل سلة.",
     suggestions: "اقترح هذه المنتجات",
     placement: "المكان",
     maxItems: "عدد المنتجات المعروضة",
     maxItemsHint: "من 1 إلى 8.",
-    nameRequired: "اكتب اسمًا للقاعدة لتميّزها عن غيرها.",
+    nameRequired: "اكتب اسمًا للقاعدة.",
     suggestionsRequired: "حدّد منتجًا واحدًا على الأقل للاقتراح.",
     previewWith: "{place}، مع {names} يُعرض على العميل {suggested}.",
     previewAny: "{place}، يُعرض على كل عميل {suggested}.",
@@ -338,7 +338,7 @@ function CrossSellDialog({
           </div>
           <TextField
             label={t.maxItems}
-            hint={t.maxItemsHint}
+            note={t.maxItemsHint}
             type="number"
             inputMode="numeric"
             min={1}

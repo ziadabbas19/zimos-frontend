@@ -17,7 +17,8 @@ interface SectionTabsProps<T extends string> {
  * them. On a phone they stay on one row that scrolls sideways, with the
  * current one scrolled into view, instead of wrapping into 2–4 rows before
  * any content (re-audit N-17). From lg up they wrap: a mouse cannot swipe the
- * row, and it has no scrollbar to drag. Every tab is 44 px tall.
+ * row, and it has no scrollbar to drag. Every tab is 44 px tall
+ * under a finger and 38 with a mouse.
  *
  * FilterTabs stays for filters that re-query a list (toggle buttons).
  */
@@ -68,9 +69,9 @@ export function SectionTabs<T extends string>({ tabs, value, onChange, label, cl
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.value)}
             className={cn(
-              "inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+              "inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-[var(--radius)] px-3.5 text-[13.5px] font-semibold md:pointer-fine:min-h-9.5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
               selected
-                ? "bg-primary-soft font-semibold text-primary-dark dark:text-primary"
+                ? "bg-primary-soft text-primary-dark dark:text-primary"
                 : "text-ink-soft ring-1 ring-line ring-inset hover:bg-paper-sunken hover:text-ink"
             )}
           >

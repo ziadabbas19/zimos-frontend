@@ -214,7 +214,7 @@ function BulkPane({ open, label, onClear, actions, maxInline, extra, busy }: Bul
           aria-label={t.clear}
           title={t.clear}
           // 36px to the eye, 44px to the thumb: the ring of air around it is part of the target.
-          className="zimos-bulk-clear relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink/6 text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] before:absolute before:-inset-1 hover:bg-ink/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
+          className="zimos-bulk-clear relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-wash/6 text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] before:absolute before:-inset-1 hover:bg-wash/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
         >
           <IconClose className="size-4" aria-hidden />
         </button>

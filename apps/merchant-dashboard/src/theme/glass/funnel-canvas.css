@@ -180,7 +180,8 @@
     }
   }
   /* The period: a quiet well inside the bar, not a second bordered field. */
-  .zimos-flow-bar .zimos-flow-period {
+  .zimos-flow-bar .zimos-flow-period > button {
+    border-radius: 9999px;
     border-color: transparent;
     background-color: var(--lg-control);
     box-shadow: var(--lg-rim-line);

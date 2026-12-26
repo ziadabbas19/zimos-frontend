@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { type StorefrontExternalReview, type StorefrontRatingSummary, type StorefrontReview } from "@store-builder/api-client";
-import { useStore } from "@/lib/StoreContext";
-import { pickText } from "@/lib/i18n";
+import { useCopy } from "@/lib/StoreContext";
 import { ExternalReviews } from "../reviews/ExternalReviews";
 import { RatingSummary, ReviewCards } from "../reviews/ReviewBits";
 import { ReviewForm, useReviewLinkToken, useReviewsOpen } from "../reviews/ReviewForm";
@@ -42,8 +41,7 @@ export function ProductReviews({
   /** The builder's review_form element: the form alone, and nothing while the store takes no reviews. */
   formOnly?: boolean;
 }) {
-  const { locale } = useStore();
-  const text = pickText(REVIEW_TEXT, locale);
+  const text = useCopy(REVIEW_TEXT);
   const open = useReviewsOpen();
   const orderToken = useReviewLinkToken();
   // Opened by the button, or by the store's review link; null until the shopper chooses.

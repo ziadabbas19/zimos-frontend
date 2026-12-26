@@ -1,12 +1,16 @@
 import { useState } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconEdit, IconOffers } from "@/components/icons";
 import { Button, Card, CardContent } from "@store-builder/ui";
 import type { Offer, Variant } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatMoney, variantLabel } from "@/lib/format";
 import { useToast } from "@/components/Toast";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ToneIcon } from "@/components/IconTile";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -23,11 +27,11 @@ const STRINGS = {
     variantFallback: "Variant {id}",
     archivedWithProduct: "Archived with product",
     edit: "Edit",
-    delete: "Delete",
+    delete: "Archive",
     createTitle: "Create offer",
     editTitle: "Edit offer",
-    deleteTitle: "Delete “{name}”?",
-    deleteDescription: "It's archived, not removed, so any order placed through this offer keeps its record.",
+    deleteTitle: "Archive “{name}”?",
+    deleteDescription: "It stops being sold, and nothing is removed: any order placed through this offer keeps its record.",
     deleteConfirm: "Archive offer",
     working: "Archiving…",
     cancel: "Cancel",
@@ -44,11 +48,11 @@ const STRINGS = {
     variantFallback: "متغير {id}",
     archivedWithProduct: "مؤرشف مع المنتج",
     edit: "تعديل",
-    delete: "حذف",
+    delete: "أرشفة",
     createTitle: "إنشاء عرض",
     editTitle: "تعديل العرض",
-    deleteTitle: "حذف “{name}”؟",
-    deleteDescription: "تتم أرشفته وليس حذفه، لذلك يحتفظ أي أوردر تم من خلال هذا العرض بسجله.",
+    deleteTitle: "أرشفة “{name}”؟",
+    deleteDescription: "يتوقف بيعه ولا يُحذف شيء: يحتفظ أي طلب تم من خلال هذا العرض بسجله.",
     deleteConfirm: "أرشفة العرض",
     working: "جارٍ الأرشفة…",
     cancel: "إلغاء",
@@ -97,8 +101,13 @@ export function OffersSection({ productId, offers, variants, onChanged }: Props)
       <CardContent className="pt-6">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-            <p className="text-sm text-ink-soft">{t.description}</p>
+            <div className="flex items-center gap-1.5">
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+                <ToneIcon icon={IconOffers} tone="pink" />
+                {t.title}
+              </h2>
+              <HelpMark>{t.description}</HelpMark>
+            </div>
           </div>
           <Button size="sm" onClick={() => setAdding(true)}>
             {t.create}
@@ -134,17 +143,8 @@ export function OffersSection({ productId, offers, variants, onChanged }: Props)
                   </div>
                 </div>
                 <div className="whitespace-nowrap">
-                  <Button size="sm" variant="ghost" onClick={() => setEditing(offer)}>
-                    {t.edit}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-danger hover:bg-danger-soft"
-                    onClick={() => setDeleting(offer)}
-                  >
-                    {t.delete}
-                  </Button>
+                  <IconButton icon={IconEdit} label={t.edit} onClick={() => setEditing(offer)} />
+                  <IconButton icon={IconDelete} label={t.delete} className="hover:bg-danger-soft hover:text-danger" onClick={() => setDeleting(offer)} />
                 </div>
               </li>
             ))}

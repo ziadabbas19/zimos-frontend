@@ -119,7 +119,7 @@ export function PinterestCapiFields({
             value={token}
             onChange={(e) => onTokenChange(e.target.value)}
             error={tokenMissing ? t.tokenRequired : tokenError}
-            hint={tokenMask ? fmt(t.tokenKeep, { mask: tokenMask }) : undefined}
+            note={tokenMask ? fmt(t.tokenKeep, { mask: tokenMask }) : undefined}
           />
           <SwitchRow
             checked={testEventCode.trim() !== ""}

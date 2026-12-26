@@ -16,7 +16,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { LoadMore } from "@/components/LoadMore";
-import { ChipRow, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
+import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
 import { useIsDesktop } from "@/pages/orders/list/useIsDesktop";
 import { OffersHub } from "@/pages/offers/hub/OffersHub";
 import { GiftCardCards, GiftCardsTable } from "@/pages/offers/hub/GiftCardsList";
@@ -89,17 +89,18 @@ export function GiftCardsPage() {
 
   // No discounts.manage: the page says so, and offers nothing it would refuse.
   const denied = isPermissionError(list.error);
+  const nothingYet = !list.loading && !list.error && !filtered && list.items.length === 0;
   const balancePage = currentWorkspace?.slug ? `${storeUrl(currentWorkspace.slug)}/gift-card` : null;
   const open = (card: GiftCard) => navigate(`/gift-cards/${card.id}`);
 
   return (
-    <OffersHub tab="giftCards" primaryAction={denied ? undefined : issueButton}>
+    <OffersHub tab="giftCards" primaryAction={denied || nothingYet ? undefined : issueButton}>
       <DataState loading={false} error={list.error && list.items.length === 0 ? list.error : null} onRetry={list.reload}>
         <div className="flex flex-col gap-3">
-          <ListToolbar search={{ value: draft, onChange: setDraft, placeholder: t.searchPlaceholder, label: t.searchLabel }} />
           <ChipRow items={chips} value={filter} onChange={setFilter} label={t.filterLabel} />
 
-          <div className="min-w-0">
+          {/* The search and its rows in one card, as on every list. */}
+          <ListSheet tools={<ListToolbar search={{ value: draft, onChange: setDraft, placeholder: t.searchPlaceholder, label: t.searchLabel }} />}>
             {list.loading ? (
               <ListSkeleton rows={5} />
             ) : list.items.length === 0 ? (
@@ -130,15 +131,17 @@ export function GiftCardsPage() {
               <>
                 {/* A later page that failed: what is on screen stays, with the reason and the way to try again. */}
                 {list.error != null && (
-                  <Alert variant="danger" className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                  <Alert variant="danger" className="m-3 flex flex-wrap items-center justify-between gap-3">
                     <span>{errorMessage(list.error)}</span>
                   </Alert>
                 )}
                 {desktop ? <GiftCardsTable rows={list.items} onOpen={open} /> : <GiftCardCards rows={list.items} onOpen={open} />}
               </>
             )}
-            <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
-          </div>
+            <div className="pb-3 empty:hidden">
+              <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
+            </div>
+          </ListSheet>
 
           {/* Used rarely: one row each until opened. */}
           <AccordionGroup className="mt-3">

@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconArrowDown, IconArrowUp, IconDelete, IconEdit } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
   deliveryZoneCreate,
@@ -8,6 +10,7 @@ import {
   deliveryZonesReorder,
   type DeliveryZone,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -28,8 +31,8 @@ const STRINGS = {
     name: "Area name",
     fee: "Delivery fee",
     minimum: "Minimum order (optional)",
-    eta: "Estimated minutes (optional)",
-    add: "Add zone",
+    eta: "Minutes (optional)",
+    add: "Add area",
     save: "Save",
     cancel: "Cancel",
     edit: "Edit",
@@ -56,7 +59,7 @@ const STRINGS = {
     fee: "رسوم التوصيل",
     minimum: "الحد الأدنى للطلب (اختياري)",
     eta: "الوقت التقديري بالدقائق (اختياري)",
-    add: "إضافة منطقة",
+    add: "إضافة منطقة توصيل",
     save: "حفظ",
     cancel: "إلغاء",
     edit: "تعديل",
@@ -161,8 +164,10 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5" data-search-anchor="delivery-zones">
-      <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-      <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
+      <div className="flex items-center gap-1.5">
+        <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
       {error && (
         <Alert variant="danger" className="mt-3">
           {error}
@@ -189,7 +194,7 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
               <ul className="mt-2 divide-y divide-line">
                 {data.data.zones.map((z, index, zones) =>
                   editing?.id === z.id ? (
-                    <li key={z.id} className="grid gap-3 py-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <li key={z.id} className="grid gap-3 py-3 @md:grid-cols-2 @3xl:grid-cols-4">
                       {fields(editing.draft, (d) => setEditing({ id: z.id, draft: d }))}
                       <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
                         <Button
@@ -227,13 +232,14 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <Button size="sm" variant="outline" disabled={busy || index === 0} aria-label={t.up} onClick={() => move(zones, index, -1)}>
-                          ↑
+                          <IconArrowUp className="size-4" aria-hidden />
                         </Button>
                         <Button size="sm" variant="outline" disabled={busy || index === zones.length - 1} aria-label={t.down} onClick={() => move(zones, index, 1)}>
-                          ↓
+                          <IconArrowDown className="size-4" aria-hidden />
                         </Button>
-                        <Button
-                          size="sm"
+                        <IconButton
+                          icon={IconEdit}
+                          label={t.edit}
                           variant="outline"
                           disabled={busy}
                           onClick={() =>
@@ -246,16 +252,11 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
                                 eta: z.etaMinutes ? String(z.etaMinutes) : "",
                               },
                             })
-                          }
-                        >
-                          {t.edit}
-                        </Button>
+                          } />
                         <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => deliveryZoneUpdate(apiClient, workspaceId, z.id, { active: !z.active }))}>
                           {z.active ? t.switchOff : t.switchOn}
                         </Button>
-                        <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => deliveryZoneDelete(apiClient, workspaceId, z.id))}>
-                          {t.remove}
-                        </Button>
+                        <IconButton icon={IconDelete} label={t.remove} variant="outline" disabled={busy} onClick={() => run(() => deliveryZoneDelete(apiClient, workspaceId, z.id))} />
                       </div>
                     </li>
                   )
@@ -263,7 +264,7 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
               </ul>
             )}
 
-            <form onSubmit={add} className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
+            <form onSubmit={add} className="mt-4 grid gap-3 border-t border-line pt-4 @md:grid-cols-2 @3xl:grid-cols-4">
               {fields(draft, setDraft)}
               <div className="sm:col-span-2 lg:col-span-4">
                 <Button type="submit" disabled={busy || !draft.name.trim()}>

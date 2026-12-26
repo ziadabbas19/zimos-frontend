@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import type {
   CreateOfferPayload,
@@ -24,15 +26,15 @@ const STRINGS = {
     needsVariant: "Add an active variant to this product before creating an offer.",
     close: "Close",
     name: "Offer name",
-    namePlaceholder: "3-pack bundle",
+    namePlaceholder: "e.g. 3-pack bundle",
     pricingMode: "Pricing mode",
     fixed: "Fixed price",
     computed: "Computed from variants",
     bundlePrice: "Bundle price",
     badge: "Badge",
-    badgeHint: "Optional — e.g. “Best value”.",
+    badgeHint: "Optional, e.g. “Best value”.",
     countdown: "Countdown (minutes)",
-    countdownHint: "Optional. As a one-click upsell, the time the shopper has to take it — shown as a timer and enforced. Empty: no countdown.",
+    countdownHint: "Optional. As a one-click upsell, this is how long the shopper has to take it. It shows as a timer and is enforced. Empty: no countdown.",
     contents: "Bundle contents",
     addLine: "+ Add line",
     quantity: "Quantity",
@@ -49,15 +51,15 @@ const STRINGS = {
     needsVariant: "أضف متغيرًا نشطًا لهذا المنتج قبل إنشاء عرض.",
     close: "إغلاق",
     name: "اسم العرض",
-    namePlaceholder: "باقة 3 قطع",
+    namePlaceholder: "مثلًا: باقة 3 قطع",
     pricingMode: "طريقة التسعير",
     fixed: "سعر ثابت",
     computed: "محسوب من المتغيرات",
     bundlePrice: "سعر الباقة",
     badge: "الشارة",
-    badgeHint: "اختياري — مثل “الأوفر”.",
+    badgeHint: "اختياري، مثل “الأوفر”.",
     countdown: "عدّاد تنازلي (بالدقائق)",
-    countdownHint: "اختياري. كعرض بضغطة واحدة بعد الطلب، الوقت اللي قدام العميل ياخده — بيظهر كعدّاد وبيتطبّق فعلاً. فاضي: من غير عدّاد.",
+    countdownHint: "اختياري. في عرض الضغطة الواحدة بعد الطلب، هو الوقت المتاح للعميل لقبوله، ويظهر كعدّاد ويُطبَّق فعلًا. إذا تركته فارغًا فلا عدّاد.",
     contents: "محتويات الباقة",
     addLine: "+ إضافة بند",
     quantity: "الكمية",
@@ -278,15 +280,11 @@ export function OfferForm({ productId, variants, offer, onDone, onCancel }: Prop
               aria-label={t.quantity}
             />
             {lines.length > 1 && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
+              <IconButton
+                icon={IconDelete}
+                label={t.remove}
                 className="text-danger hover:bg-danger-soft"
-                onClick={() => setLines((prev) => prev.filter((_, idx) => idx !== i))}
-              >
-                {t.remove}
-              </Button>
+                onClick={() => setLines((prev) => prev.filter((_, idx) => idx !== i))} />
             )}
           </div>
         ))}

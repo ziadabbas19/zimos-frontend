@@ -5,13 +5,11 @@ import type { StorefrontCollection, StorefrontMeta } from "@store-builder/api-cl
 import { AccountHeaderLink } from "@/components/account/AccountHeaderLink";
 import { CartIcon } from "@/components/CartIcon";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { brandingRemoved } from "@/components/PoweredByZimos";
 import { SearchCombobox } from "@/components/SearchBox";
 import { ShellLink } from "@/components/ShellLink";
 import { StoreImage } from "@/components/StoreImage";
 import { StoreLink } from "@/components/StoreRoute";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ZimosLogo } from "@/components/ZimosLogo";
 import { focusRing } from "@/components/ui";
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { useStoreShell } from "@/lib/StoreShellContext";
@@ -47,7 +45,6 @@ const MAX_SUB_COLLECTIONS = 12;
 
 const LOGO_IMG_CLASS: Record<LogoSize, string> = { sm: "h-8 w-auto max-w-32", md: "h-10 w-auto max-w-36", lg: "h-12 w-auto max-w-40" };
 const LOGO_IMG_PX: Record<LogoSize, number> = { sm: 32, md: 40, lg: 48 };
-const LOGO_MARK_PX: Record<LogoSize, number> = { sm: 26, md: 32, lg: 40 };
 
 const row = `flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-ink transition-colors hover:bg-primary-soft hover:text-primary ${focusRing}`;
 const subRow = `flex min-h-11 items-center rounded-lg px-3 text-sm text-ink-soft transition-colors hover:bg-primary-soft hover:text-primary ${focusRing}`;
@@ -101,9 +98,7 @@ export function StoreSideNav({
               sizes={`${LOGO_IMG_PX[size]}px`}
               className={`zt-logo-img ${LOGO_IMG_CLASS[size]} shrink-0 rounded-xl object-contain`}
             />
-          ) : brandingRemoved(store) ? null : (
-            <ZimosLogo height={LOGO_MARK_PX[size]} surface="auto" className="shrink-0" />
-          )}
+          ) : null}
           <span className="zt-logo-name line-clamp-2 min-w-0 font-display text-lg font-bold leading-snug text-ink">{store.name}</span>
         </StoreLink>
 

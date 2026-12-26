@@ -34,6 +34,7 @@ export function StickyActionBar({
         until === "lg" ? "lg:hidden" : "md:hidden"
       } ${hidden ? "translate-y-full" : "translate-y-0"}`}
       style={!hidden && keyboard > 0 ? { transform: `translateY(-${keyboard}px)` } : undefined}
+      data-sticky-action=""
       aria-hidden={hidden}
       inert={hidden}
     >

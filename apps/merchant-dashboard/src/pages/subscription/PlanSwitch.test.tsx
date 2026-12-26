@@ -136,7 +136,7 @@ describe("with the switch off, or support deciding: today's page", () => {
       expect(within(await cardOf("Basic")).getByRole("button", { name: "Contact support to switch" })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Switch to this plan" })).not.toBeInTheDocument();
       expect(screen.queryByRole("heading", { name: "Plan change" })).not.toBeInTheDocument();
-      expect(screen.getByText(/Annual — .* a year · Save$/)).toBeInTheDocument();
+      expect(screen.getByText(/Annual: .* a year · Save$/)).toBeInTheDocument();
       expect(api.previewPlanSwitch).not.toHaveBeenCalled();
       unmount();
     }
@@ -454,7 +454,7 @@ describe("how long the charge lives (preview.chargeExpiry)", () => {
 
   it("in Arabic", async () => {
     const dialog = await confirmationFor("Pro", upgrade({ chargeExpiry: { hours: 48, expiresAt: "2030-01-19T12:00:00.000Z" } }), { locale: "ar" });
-    expect(within(dialog).getByText(/\(خلال ٤٨ ساعة من الآن\)/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/\(خلال 48 ساعة من الآن\)/)).toBeInTheDocument();
   });
 });
 

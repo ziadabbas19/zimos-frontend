@@ -1,6 +1,8 @@
+import { useId } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useReportDirty } from "@/lib/useUnsavedGuard";
+import { HelpMark } from "@/components/HelpMark";
 
 const STRINGS = {
   en: {
@@ -83,14 +85,22 @@ export function ToggleRow({
   disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
+  const id = useId();
+  const labelId = useId();
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+    <label htmlFor={id} className="flex cursor-pointer items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
       <span className="min-w-0">
-        <span className="block text-sm font-medium text-ink">{label}</span>
-        {hint && <span className="block text-xs text-ink-soft">{hint}</span>}
+        <span className="flex items-center gap-1.5">
+          <span id={labelId} className="text-sm font-medium text-ink">
+            {label}
+          </span>
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </span>
       </span>
       <input
+        id={id}
         type="checkbox"
+        aria-labelledby={labelId}
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}

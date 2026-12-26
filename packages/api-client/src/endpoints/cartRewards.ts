@@ -107,6 +107,10 @@ export interface CartRewardsSettings {
   enabled: boolean;
   /** A coupon (or automatic discount) and the reward both apply; off, only the bigger one. */
   allowCouponStacking: boolean;
+  /** The discount and free shipping both given once both are reached; off, the bigger one. Absent from an API older than it (= off). */
+  allowFreeShippingStacking?: boolean;
+  /** A reward's discount also comes off items a bundle or combo already made cheaper (on unless switched off). Absent from an API older than it (= on). */
+  allowBundleStacking?: boolean;
   /** The store's currency, which thresholds and fixed amounts are in. */
   currency: string;
   /** Lowest threshold first. */
@@ -121,6 +125,10 @@ export interface CartRewardsSettings {
 export interface CartRewardsSettingsPayload {
   enabled: boolean;
   allowCouponStacking: boolean;
+  /** Left out, what is saved is kept. */
+  allowFreeShippingStacking?: boolean;
+  /** Left out, what is saved is kept. */
+  allowBundleStacking?: boolean;
   tiers: CartRewardTierInput[];
   /**
    * Moved to the store's cart behavior (endpoints/cartSheet.ts); the server
@@ -155,7 +163,7 @@ export interface StorefrontCartRewards {
 }
 
 /** Why the shopper got what they got. */
-export type CartRewardNote = "discount_over_free_shipping" | "reward_over_coupon" | "coupon_over_reward";
+export type CartRewardNote = "discount_over_free_shipping" | "reward_over_coupon" | "coupon_over_reward" | "offer_over_reward";
 
 export interface CartRewardApplied {
   type: CartRewardType;
@@ -174,6 +182,8 @@ export interface CartRewardsQuote {
   tiers: Array<CartRewardMilestone & { reached: boolean }>;
   next: (CartRewardMilestone & { index: number; remainingAmount: number }) | null;
   applied: CartRewardApplied | null;
+  /** Free shipping given beside the discount in `applied` (allowFreeShippingStacking); null or absent otherwise. */
+  appliedShipping?: CartRewardApplied | null;
   /** What the reward takes off the items (0 for free shipping). */
   discountAmount: number;
   /** The code (or automatic discount) weighed against the reward. */
@@ -207,6 +217,9 @@ export function storefrontQuoteRewards(quote: ShippingQuote | null | undefined):
   const raw = (quote ?? {}) as { rewards?: CartRewardsQuote | null };
   return raw.rewards ?? null;
 }
+
+/** Whether the store's rewards ship this order free: on their own, or beside a discount. */
+export const cartRewardsShipFree = (rewards: CartRewardsQuote | null | undefined): boolean => Boolean(rewards?.applied?.freeShipping || rewards?.appliedShipping);
 
 /** The most tiers a store may list, and the most trust lines. */
 export const CART_REWARDS_MAX_TIERS = 6;

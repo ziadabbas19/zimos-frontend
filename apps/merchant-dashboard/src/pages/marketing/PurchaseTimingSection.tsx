@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Timer } from "lucide-react";
+import { IconTimer } from "@/components/icons";
 import { Alert, Card } from "@store-builder/ui";
 import {
   trackingPixelsGetSettings,
   trackingPixelsUpdateSettings,
   type TrackingPurchaseEventTiming,
 } from "@store-builder/api-client";
+import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -30,7 +31,7 @@ const STRINGS = {
   },
   ar: {
     title: "متى يُسجَّل الشراء",
-    description: "اختر اللحظة التي يُحسب فيها الطلب كـ Purchase عند منصات الإعلانات، لتتعلم من الطلبات الحقيقية.",
+    description: "اختر اللحظة التي يُحسب فيها الطلب عملية شراء (Purchase) عند منصات الإعلانات، لتتعلم من الطلبات الحقيقية.",
     on_order: "عند إنشاء الطلب",
     on_order_hint: "الإعداد المعتاد. يُرسل من المتصفح ومن السيرفر في نفس الوقت.",
     on_confirmed: "عند تأكيد الطلب",
@@ -69,12 +70,14 @@ export function PurchaseTimingSection() {
   }
 
   return (
-    <Card className="mb-6 gap-0 p-4">
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-        <Timer className="size-4 text-primary" aria-hidden />
-        {t.title}
-      </h2>
-      <p className="mt-0.5 text-xs text-ink-soft">{t.description}</p>
+    <Card className="gap-0 p-4 sm:p-5">
+      <div className="flex items-center gap-1.5">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+          <IconTimer className="size-4 text-primary" aria-hidden />
+          {t.title}
+        </h2>
+        <HelpMark>{t.description}</HelpMark>
+      </div>
       <div className="mt-3">
         <DataState loading={loading} error={error} onRetry={() => void refresh()}>
           {data && (

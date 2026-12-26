@@ -25,7 +25,7 @@ const STRINGS = {
     slugHint: "Empty: made from the name. Arabic letters are fine.",
     description: "Description",
     descriptionHint: "Optional. Shown at the top of the category's page.",
-    position: "Order",
+    position: "Display order",
     positionHint: "Smaller numbers show first.",
     cancel: "Cancel",
     add: "Add category",

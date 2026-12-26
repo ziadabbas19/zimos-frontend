@@ -259,7 +259,7 @@ export function SheetFrame({
           ref={backdropRef}
           forceRender
           data-slot="sheet-backdrop"
-          className="fixed inset-0 z-40 bg-ink/32 transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none dark:bg-black/55"
+          className="fixed inset-0 z-40 bg-scrim transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none"
         />
         {/* overflow: clip, not hidden — a hidden box can still be scrolled by the browser when focus lands on a
             field while the sheet is rising, which left the sheet shifted up with a gap under it. */}
@@ -358,7 +358,7 @@ export function SheetHeader({ title, description, subtitle, status, className }:
       <DialogPrimitive.Close
         data-slot="sheet-close"
         aria-label={t.close}
-        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink/6 text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-ink/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none"
+        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-wash/6 text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-wash/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none"
       >
         <IconClose className="size-4" aria-hidden />
       </DialogPrimitive.Close>

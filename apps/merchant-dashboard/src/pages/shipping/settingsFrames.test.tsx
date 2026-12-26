@@ -43,6 +43,17 @@ describe("the shipping page", () => {
     expect(await screen.findByRole("heading", { name: "Taxes", level: 2 })).toBeInTheDocument();
   });
 
+  it("gives the section the whole width, and keeps the page's name for a screen reader", async () => {
+    const { container } = renderWithProviders(<ShippingTaxPage />, { route: "/shipping?tab=rates", workspace: owner });
+
+    await screen.findByRole("navigation", { name: "Shipping & Tax: sections" });
+    // On a wide screen the tab above already says it; a phone still shows it.
+    expect(screen.getByRole("heading", { name: "Shipping & Tax", level: 1 })).toHaveClass("lg:sr-only");
+    const pane = container.querySelector(".zimos-settings-detail");
+    expect(pane).toHaveClass("@container");
+    expect(pane?.className).not.toContain("max-w-");
+  });
+
   it("names the sections in the dashboard's own Arabic", async () => {
     renderWithProviders(<ShippingTaxPage />, { route: "/shipping", workspace: owner, locale: "ar" });
 

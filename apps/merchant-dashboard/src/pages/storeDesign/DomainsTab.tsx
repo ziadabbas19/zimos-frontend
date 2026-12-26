@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Globe, Star, Trash2 } from "lucide-react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete, IconGlobe, IconReviews } from "@/components/icons";
 import { Alert, Badge, Button, Input, cn } from "@store-builder/ui";
 import {
   apiErrorCode,
@@ -33,10 +34,13 @@ import { DOMAIN_REDIRECT_ENABLED } from "@/lib/features";
 import { DomainGuides } from "./DomainGuides";
 import { DomainRedirectSwitch } from "./DomainRedirectSwitch";
 import { cleanHostname, isApex, registrableDomain, relativeName } from "./domainNames";
+import { TABLE_HEAD } from "@/components/tableHead";
 
 const STRINGS = {
   en: {
     addTitle: "Connect a domain",
+    hostnameExample: "e.g. www.example.com",
+    hostnameMissing: "Type the address you want to connect.",
     addDescription: "Connect a subdomain of a domain you own, such as www.example.com or shop.example.com.",
     hostname: "Domain",
     add: "Connect",
@@ -44,7 +48,7 @@ const STRINGS = {
     apexNotice:
       "Only a subdomain can be connected, so we filled in {www}: press Connect. Then forward {apex} to https://{www} at your registrar (the steps are shown after you connect).",
     emptyTitle: "No domain connected yet",
-    emptyBody: "Your store already works on its free address. Connect your own domain to use it instead.",
+    emptyBody: "Connect your own domain to use it instead of the free address.",
     waiting: "Waiting for DNS",
     verified: "Verified",
     issuing: "Issuing certificate",
@@ -73,7 +77,7 @@ const STRINGS = {
     makePrimary: "Make primary",
     remove: "Remove",
     homeFunnel: "Home funnel",
-    homeFunnelHint: "The funnel that opens on this domain's root instead of the store home. Only published funnels are listed.",
+    homeFunnelHint: "Opens on this domain's root instead of the store home. Only published funnels are listed.",
     storeHome: "Store home page",
     verifiedToast: "Domain verified.",
     savedToast: "Domain updated.",
@@ -82,7 +86,7 @@ const STRINGS = {
     removeBody: "Shoppers opening it will no longer reach your store. Your free store address keeps working.",
     noProvider: "No certificate provider is configured yet; certificates cannot be requested.",
     unavailableTitle: "Custom domains are not available right now",
-    unavailableBody: "This feature is not switched on yet. Your store keeps working on its free address.",
+    unavailableBody: "Your store keeps working on its free address.",
     DOMAIN_TAKEN: "That domain is already connected to another store.",
     DOMAIN_ALREADY_ADDED: "That domain is already on this store.",
     DOMAIN_LIMIT_REACHED: "Your store has reached its number of domains. Remove one to connect another.",
@@ -93,6 +97,8 @@ const STRINGS = {
   },
   ar: {
     addTitle: "ربط دومين",
+    hostnameExample: "مثلًا: www.example.com",
+    hostnameMissing: "اكتب العنوان الذي تريد ربطه.",
     addDescription: "اربط دومينًا فرعيًا من دومين تملكه، مثل www.example.com أو shop.example.com.",
     hostname: "الدومين",
     add: "ربط",
@@ -100,7 +106,7 @@ const STRINGS = {
     apexNotice:
       "يمكن ربط الدومين الفرعي فقط، لذلك كتبنا لك {www}: اضغط ربط. بعد ذلك وجّه {apex} إلى https://{www} عند مزوّد الدومين (تظهر الخطوات بعد الربط).",
     emptyTitle: "لا يوجد دومين مربوط بعد",
-    emptyBody: "متجرك يعمل بالفعل على عنوانه المجاني. اربط دومينك الخاص لاستخدامه بدلًا منه.",
+    emptyBody: "اربط دومينك الخاص لاستخدامه بدل العنوان المجاني.",
     waiting: "في انتظار الـ DNS",
     verified: "تم التحقق",
     issuing: "جارٍ إصدار الشهادة",
@@ -129,7 +135,7 @@ const STRINGS = {
     makePrimary: "اجعله الأساسي",
     remove: "حذف",
     homeFunnel: "مسار البيع الرئيسي",
-    homeFunnelHint: "مسار البيع الذي يفتح على جذر هذا الدومين بدل الصفحة الرئيسية للمتجر. تظهر المسارات المنشورة فقط.",
+    homeFunnelHint: "يفتح على جذر هذا الدومين بدل الصفحة الرئيسية للمتجر. تظهر المسارات المنشورة فقط.",
     storeHome: "الصفحة الرئيسية للمتجر",
     verifiedToast: "تم التحقق من الدومين.",
     savedToast: "تم تحديث الدومين.",
@@ -138,7 +144,7 @@ const STRINGS = {
     removeBody: "من يفتحه لن يصل إلى متجرك. عنوان متجرك المجاني يظل يعمل.",
     noProvider: "لم يُضبط مزود شهادات بعد؛ لا يمكن طلب شهادات.",
     unavailableTitle: "ميزة الدومينات غير متاحة حاليًا",
-    unavailableBody: "لم تُفعَّل هذه الميزة بعد. متجرك يعمل على عنوانه المجاني كالمعتاد.",
+    unavailableBody: "متجرك يظل يعمل على عنوانه المجاني.",
     DOMAIN_TAKEN: "هذا الدومين مربوط بمتجر آخر بالفعل.",
     DOMAIN_ALREADY_ADDED: "هذا الدومين مضاف إلى هذا المتجر بالفعل.",
     DOMAIN_LIMIT_REACHED: "وصل متجرك إلى الحد الأقصى من الدومينات. احذف دومينًا لربط آخر.",
@@ -213,7 +219,8 @@ export function DomainsTab() {
   async function add(e: FormEvent) {
     e.preventDefault();
     const host = cleanHostname(hostname);
-    if (!host || adding) return;
+    if (adding) return;
+    if (!host) return setAddError(t.hostnameMissing);
     setAddError(null);
     if (isApex(host)) {
       offerWww(host);
@@ -292,7 +299,7 @@ export function DomainsTab() {
   // The API answers every domains route with its 404 for an unknown path until
   // its own CUSTOM_DOMAINS_ENABLED is on: the feature is off, nothing failed.
   if (!state.loading && apiErrorCode(state.error) === "ROUTE_NOT_FOUND") {
-    return <StateMessage role="status" icon={<Globe aria-hidden />} title={t.unavailableTitle} description={t.unavailableBody} />;
+    return <StateMessage role="status" icon={<IconGlobe aria-hidden />} title={t.unavailableTitle} description={t.unavailableBody} />;
   }
 
   return (
@@ -300,15 +307,15 @@ export function DomainsTab() {
       <div className="space-y-5">
         {state.data && state.data.certificateProvider === null && <Alert variant="danger">{t.noProvider}</Alert>}
 
-        <Section title={t.addTitle} description={t.addDescription} searchAnchor="connect-domain">
+        <Section title={t.addTitle} icon={IconGlobe} tone="green" description={t.addDescription} searchAnchor="connect-domain">
           <form onSubmit={add} className="flex flex-wrap items-start gap-2">
-            <Field label={t.hostname} error={addError ?? undefined} labelHidden className="min-w-0 flex-1">
+            <Field label={t.hostname} error={addError ?? undefined} className="min-w-0 flex-1">
               {({ id, ...aria }) => (
                 <Input
                   id={id}
                   {...aria}
                   dir="ltr"
-                  placeholder="www.example.com"
+                  placeholder={t.hostnameExample}
                   value={hostname}
                   disabled={adding}
                   onChange={(e) => {
@@ -318,7 +325,7 @@ export function DomainsTab() {
                 />
               )}
             </Field>
-            <Button type="submit" disabled={adding || !hostname.trim()}>
+            <Button type="submit" className="mt-5.5" disabled={adding}>
               {adding ? t.adding : t.add}
             </Button>
           </form>
@@ -330,7 +337,7 @@ export function DomainsTab() {
         </Section>
 
         {state.data && domains.length === 0 ? (
-          <EmptyState icon={<Globe />} title={t.emptyTitle} description={t.emptyBody} />
+          <EmptyState icon={<IconGlobe />} title={t.emptyTitle} description={t.emptyBody} />
         ) : (
           domains.map((domain) => {
             const usable = domain.status === "verified" || domain.status === "active";
@@ -356,7 +363,7 @@ export function DomainsTab() {
                   <>
                     {domain.isPrimary && (
                       <Badge>
-                        <Star className="size-3" />
+                        <IconReviews className="size-3" />
                         {t.primary}
                       </Badge>
                     )}
@@ -378,9 +385,9 @@ export function DomainsTab() {
                       <p className="text-sm font-medium text-ink">{t.stepsTitle}</p>
                       <p className="mt-0.5 text-xs text-ink-soft">{t.stepsHint}</p>
                       <div className="mt-3 overflow-x-auto">
-                        <table className="w-full min-w-[36rem] text-start text-sm">
-                          <thead className="text-xs text-ink-soft">
-                            <tr>
+                        <table data-phone="cards" className="w-full min-w-[36rem] text-start text-sm">
+                          <thead>
+                            <tr className={TABLE_HEAD}>
                               <th className="pb-2 pe-3 text-start font-medium">{t.type}</th>
                               <th className="pb-2 pe-3 text-start font-medium">{t.name}</th>
                               <th className="pb-2 pe-3 text-start font-medium">{t.value}</th>
@@ -394,7 +401,7 @@ export function DomainsTab() {
                               return (
                                 <tr key={record.type}>
                                   <td className="py-2 pe-3 font-medium text-ink">{record.type}</td>
-                                  <td className="py-2 pe-3">
+                                  <td data-label={t.name} className="py-2 pe-3">
                                     <span className="inline-flex items-center gap-1">
                                       <bdi dir="ltr" className="font-mono text-xs">
                                         {short}
@@ -407,7 +414,7 @@ export function DomainsTab() {
                                       </bdi>
                                     )}
                                   </td>
-                                  <td className="py-2 pe-3">
+                                  <td data-label={t.value} className="py-2 pe-3">
                                     <span className="inline-flex items-center gap-1">
                                       <bdi dir="ltr" className="break-all font-mono text-xs">
                                         {record.value}
@@ -420,7 +427,7 @@ export function DomainsTab() {
                                       </span>
                                     )}
                                   </td>
-                                  <td className="py-2 pe-3 text-ink-soft">{record.ttl}</td>
+                                  <td data-label={t.ttl} className="py-2 pe-3 text-ink-soft">{record.ttl}</td>
                                 </tr>
                               );
                             })}
@@ -444,7 +451,8 @@ export function DomainsTab() {
                     />
                   )}
 
-                  {usable && (
+                  {/* With no funnel published there is one place the domain can open, so nothing to ask. */}
+                  {usable && (domain.homeFunnel || publishedFunnels.length > 0) && (
                     <Field label={t.homeFunnel} hint={t.homeFunnelHint}>
                       {({ id }) => (
                         <Select
@@ -537,10 +545,7 @@ export function DomainsTab() {
                         {t.makePrimary}
                       </Button>
                     )}
-                    <Button variant="ghost" size="sm" onClick={() => setRemoving(domain)}>
-                      <Trash2 className="size-4 text-danger" />
-                      {t.remove}
-                    </Button>
+                    <IconButton icon={IconDelete} label={t.remove} onClick={() => setRemoving(domain)} />
                   </div>
                 </div>
               </Section>

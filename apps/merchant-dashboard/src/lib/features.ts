@@ -44,6 +44,29 @@ export const PRODUCT_SPECS_ENABLED = import.meta.env.VITE_PRODUCT_SPECS_ENABLED 
 /** "Tell me when it is back" sign-ups on sold-out products (email only, no push). */
 export const STOCK_ALERTS_ENABLED = import.meta.env.VITE_STOCK_ALERTS_ENABLED === "true";
 
+/**
+ * Stock locations and transfers between them (Products → Locations, Transfers, and
+ * "Stock by location" on a product). Turn on with the API's STORE_FEATURES
+ * stock_locations; off, none of it shows and the API answers 404.
+ */
+export const STOCK_LOCATIONS_ENABLED = import.meta.env.VITE_STOCK_LOCATIONS_ENABLED === "true";
+
+/**
+ * The "HTML code" section in the store and funnel editors: the merchant's own
+ * HTML and CSS, drawn in a frame of its own. Turn on with the API's
+ * STORE_FEATURES html_blocks; off, the library does not offer it and the API
+ * answers 404.
+ */
+export const HTML_BLOCKS_ENABLED = import.meta.env.VITE_HTML_BLOCKS_ENABLED === "true";
+
+/**
+ * Kept copies of the store beside it in the Store editor: each edited on its
+ * own and published in the live one's place. Turn on with the API's
+ * STORE_FEATURES store_copies; off, a store's other sites are listed as before
+ * and the API answers 404.
+ */
+export const STORE_COPIES_ENABLED = import.meta.env.VITE_STORE_COPIES_ENABLED === "true";
+
 /** Taking orders for products not in stock yet. */
 export const PREORDERS_ENABLED = import.meta.env.VITE_PREORDERS_ENABLED === "true";
 
@@ -84,6 +107,12 @@ export const WEBHOOK_HEADERS_ENABLED = import.meta.env.VITE_WEBHOOK_HEADERS_ENAB
 export const PUBLIC_API_ACK_ENABLED = import.meta.env.VITE_PUBLIC_API_ACK_ENABLED === "true";
 
 /**
+ * AI assistants connected to the store (Settings → Developers, and the page
+ * they send the merchant to). Turn on with the API's MCP_ENABLED.
+ */
+export const MCP_ENABLED = import.meta.env.VITE_MCP_ENABLED === "true";
+
+/**
  * Each menu choice's code in the merchant's till, sent with the order's
  * options to integrations. Turn on with the API's ORDER_PAYLOAD_OPTIONS_ENABLED.
  */
@@ -118,6 +147,25 @@ export const CART_REWARDS_ENABLED = import.meta.env.VITE_CART_REWARDS_ENABLED ==
  * once the API runs with STORE_FEATURES order_product_reports.
  */
 export const ORDER_PRODUCT_REPORTS_ENABLED = import.meta.env.VITE_ORDER_PRODUCT_REPORTS_ENABLED === "true";
+
+/**
+ * The Analytics page as a board of cards (pages/analytics/board): the numbers
+ * and charts a member arranges, "All reports" with its explorer, and the
+ * store's monthly targets. Off: the page keeps its six figures and their
+ * chart, no search entry, and /analytics/explore goes to /analytics. Turn on
+ * once the API runs with STORE_FEATURES analytics_board.
+ */
+export const ANALYTICS_BOARD_ENABLED = import.meta.env.VITE_ANALYTICS_BOARD_ENABLED === "true";
+
+/**
+ * Reading the analytics in another currency at the store's own rates: the
+ * rates under Settings → Time zone and invoices, and a currency switch on the
+ * board, "All reports" and each list report, kept in the address (?currency=)
+ * as the dates are. It takes the place of each member's own rate on the board.
+ * Off: the board keeps that member's rate and Settings shows no rates. Turn on
+ * once the API runs with STORE_FEATURES report_currencies.
+ */
+export const REPORT_CURRENCIES_ENABLED = import.meta.env.VITE_REPORT_CURRENCIES_ENABLED === "true";
 
 /**
  * Email campaigns (Marketing → Email campaigns): emails to the store's own
@@ -155,7 +203,7 @@ export const TRACKING_PROVIDERS_ENABLED = import.meta.env.VITE_TRACKING_PROVIDER
 /** The X, Reddit, Microsoft and Pinterest pixels, and the GTM container. */
 export const AD_PIXELS_ENABLED = import.meta.env.VITE_AD_PIXELS_ENABLED === "true";
 
-/** Store reports, scheduled reports, and customer segments (RFM). */
+/** Store reports, scheduled reports, and customer segments (RFM): the backend's store_reports, scheduled_reports and rfm, all three on. */
 export const STORE_REPORTS_ENABLED = import.meta.env.VITE_STORE_REPORTS_ENABLED === "true";
 
 /**
@@ -176,6 +224,26 @@ export const LOST_ORDER_TIMING_ENABLED = import.meta.env.VITE_LOST_ORDER_TIMING_
  * result is pressed.
  */
 export const CONFIRMATION_STATION_ENABLED = import.meta.env.VITE_CONFIRMATION_STATION_ENABLED === "true";
+
+/**
+ * Payment disputes (Orders → Disputes): chargebacks on online payments as the
+ * merchant records them from the gateway's dashboard — the list with each
+ * deadline, recording one from the order page, its status until it is won or
+ * lost, and the disputes reports and board card in Analytics. Off: no tab, no
+ * route, nothing on the order page, no report. Turn on once the API runs with
+ * STORE_FEATURES payment_disputes.
+ */
+export const PAYMENT_DISPUTES_ENABLED = import.meta.env.VITE_PAYMENT_DISPUTES_ENABLED === "true";
+
+/**
+ * Point of sale (Orders → Point of sale): a till in the dashboard. A member picks
+ * the location they sell from, rings up the products, takes cash or records a
+ * card taken on the shop's own machine, and prints the receipt. The sale is an
+ * order (source "pos"), paid and handed over, its units taken from that location.
+ * Analytics gains till sales by location and by member, and a board card. Off: no
+ * entry, no route, no report. Turn on once the API runs with STORE_FEATURES pos.
+ */
+export const POS_ENABLED = import.meta.env.VITE_POS_ENABLED === "true";
 
 /*
  * Our own additions to the website builder. No API switch pairs with this one:
@@ -270,3 +338,94 @@ export const PUSH_ENABLED = import.meta.env.VITE_PUSH_ENABLED === "true";
  * the console's Site visits. Turn on with the API's SITE_VISITOR_DETAILS_ENABLED.
  */
 export const SITE_VISITOR_DETAILS_ENABLED = import.meta.env.VITE_SITE_VISITOR_DETAILS_ENABLED === "true";
+
+/**
+ * Orders list: how likely each order is to be delivered, from its phone's
+ * record on every store and in the orders kept from before Zimos. Turn on
+ * with the API's STORE_FEATURES delivery_odds. Off: the list as before.
+ */
+export const DELIVERY_ODDS_ENABLED = import.meta.env.VITE_DELIVERY_ODDS_ENABLED === "true";
+
+/**
+ * A product's page: every change to its stock, newest first (the order it
+ * was for, who did it). Turn on with the API's STORE_FEATURES stock_history.
+ */
+export const STOCK_HISTORY_ENABLED = import.meta.env.VITE_STOCK_HISTORY_ENABLED === "true";
+
+/**
+ * Products: the row of tabs over the products shows what most stores sell
+ * from. Digital products, courses and shoppable images leave the row; their
+ * pages stay, opened from search or a link, and the row names one while it
+ * is the page open. Dashboard only, no API switch. Off: every tab as before.
+ */
+export const FEWER_PRODUCT_TABS_ENABLED = import.meta.env.VITE_FEWER_PRODUCT_TABS_ENABLED === "true";
+
+/**
+ * The plain look: a white page, cards in one colour with no shadow, and no
+ * glow colours to pick in Settings → Language and look (theme/plain.css).
+ * Dashboard only, no API switch. Off: the glass with its pools and shades.
+ */
+export const PLAIN_LOOK_ENABLED = import.meta.env.VITE_PLAIN_LOOK_ENABLED === "true";
+
+/**
+ * Every store light: the storefront's NEXT_PUBLIC_ALWAYS_LIGHT_ENABLED. Set it
+ * together with that one, so Site settings stops offering a dark look and a
+ * light/dark button the store no longer draws. Off: both are offered.
+ */
+export const STORE_ALWAYS_LIGHT_ENABLED = import.meta.env.VITE_STORE_ALWAYS_LIGHT_ENABLED === "true";
+
+/**
+ * The compact view: the dashboard opens at 90% of its size, on a computer and
+ * on a phone, so more of a page is in sight (theme/compact.css).
+ * Dashboard only, no API switch. Off: full size everywhere.
+ */
+export const COMPACT_VIEW_ENABLED = import.meta.env.VITE_COMPACT_VIEW_ENABLED === "true";
+
+/**
+ * The help assistant (components/help/HelpChat.tsx): a button in the corner of
+ * every page that answers the merchant's common questions with the steps, a
+ * picture of the page and the page itself. Dashboard only, no API switch.
+ */
+export const HELP_CHAT_ENABLED = import.meta.env.VITE_HELP_CHAT_ENABLED === "true";
+
+/**
+ * The help assistant answering typed questions itself (modules/assistant in the
+ * API): it understands them however they are written, remembers the
+ * conversation and reads the store. Shown only with HELP_CHAT_ENABLED. Off, or
+ * while the API cannot answer, the written answers do. Turn on only once the
+ * API runs with ASSISTANT_ENABLED and its key.
+ */
+export const ASSISTANT_ENABLED = import.meta.env.VITE_ASSISTANT_ENABLED === "true";
+
+/**
+ * The assistant's game, "Run, Zimo!" (components/help/game): he offers it in his
+ * conversation, to a merchant who is bored or asks to play. Shown only with
+ * HELP_CHAT_ENABLED. The best score stays on the device. Dashboard only, no API
+ * switch. Off: he never speaks of it.
+ */
+export const HELP_GAME_ENABLED = import.meta.env.VITE_HELP_GAME_ENABLED === "true";
+
+/**
+ * Fewer requests for the same answers (lib/requestCache): the plan's features,
+ * read on every page, are kept like the store's access; the setup guide and the
+ * funnels, read by three parts of the home page one after the other, for a
+ * minute. A save still forgets everything kept. Dashboard only, no API switch.
+ * Off: those reads ask the server each time, as before.
+ */
+export const FEWER_REQUESTS_ENABLED = import.meta.env.VITE_FEWER_REQUESTS_ENABLED === "true";
+
+/**
+ * The app library (pages/apps): every courier, gateway, pixel, assistant and
+ * outside system the store can connect, and the features of Zimos it can add
+ * or remove, in one place. Turn on only once the API runs with STORE_FEATURES
+ * apps. Off: no Apps in the menu, and every feature shows as before.
+ */
+export const APPS_ENABLED = import.meta.env.VITE_APPS_ENABLED === "true";
+
+/**
+ * Several accounts signed in on one device (lib/savedAccounts): signing in to
+ * another keeps the first, and the account menu and the sign-in page switch
+ * between them. Dashboard only, no API switch; how long an unused account stays
+ * signed in is the API's SESSION_TTL_DAYS. Off: one account at a time.
+ */
+export const MULTI_ACCOUNT_ENABLED = import.meta.env.VITE_MULTI_ACCOUNT_ENABLED === "true";

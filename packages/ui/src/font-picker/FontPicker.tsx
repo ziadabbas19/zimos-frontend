@@ -45,6 +45,8 @@ export interface FontPickerProps {
   resetLabel?: string;
   disabled?: boolean;
   className?: string;
+  /** Its words in another language than the two they are written in. */
+  translate?: <T>(texts: T) => T;
 }
 
 type ScriptFilter = "all" | "only" | "both";
@@ -64,8 +66,9 @@ export function FontPicker({
   resetLabel,
   disabled = false,
   className,
+  translate = (texts) => texts,
 }: FontPickerProps) {
-  const t = FONT_PICKER_STRINGS[locale];
+  const t = translate(FONT_PICKER_STRINGS[locale]);
   const resetText = resetLabel ?? t.useDefault;
   const baseId = useId();
   const labelId = `${baseId}-label`;

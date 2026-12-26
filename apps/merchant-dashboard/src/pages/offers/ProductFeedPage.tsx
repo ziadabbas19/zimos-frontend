@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
-import { IconChecklist, IconError, IconSuccess } from "@/components/icons";
+import { IconCopy, IconChecklist, IconError, IconSuccess } from "@/components/icons";
+import { BrandMark } from "@/components/BrandMark";
 import { Button, Input, cn } from "@store-builder/ui";
 import {
   FEED_CHANNELS,
@@ -25,6 +26,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { ViewLink } from "@/components/ViewLink";
 import { FormProblem, OfferPage, TOUCH_FIELD } from "./OfferKit";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * The product feed: one fixed link per ad channel that always
@@ -77,7 +79,7 @@ const STRINGS = {
     check_privacy_policy: "A privacy policy",
     check_products: "At least one product in the feed",
     check_feed_enabled: "The feed is published",
-    fix_store_info: "Store information",
+    fix_store_info: "Contact and social links",
     fix_legal: "Policies",
     fix_catalog: "Products",
   },
@@ -130,7 +132,7 @@ const STRINGS = {
 } satisfies Messages;
 
 /** Where each kind of gap is fixed. Store info and policies are on the store settings screen. */
-const FIX_ROUTE: Record<string, string | null> = { store_info: "/store-settings", legal: "/store-settings", catalog: "/catalog", feed: null };
+const FIX_ROUTE: Record<string, string | null> = { store_info: "/store-settings/store-info", legal: "/store-settings/policies", catalog: "/catalog", feed: null };
 
 /** The API base as an absolute URL: the dashboard may be configured with a relative one. */
 function absoluteApiBase(): string {
@@ -190,7 +192,7 @@ export function ProductFeedPage() {
 
   async function copy(path: string) {
     try {
-      await navigator.clipboard.writeText(`${absoluteApiBase()}${path}`);
+      await copyOrThrow(`${absoluteApiBase()}${path}`);
       toast.success(t.copied);
     } catch {
       /* the link is on screen to select */
@@ -219,7 +221,7 @@ export function ProductFeedPage() {
                 checked={draft.enabled}
                 onChange={(next) => set("enabled", next)}
                 label={t.enabled}
-                hint={state.itemCount > 0 ? fmt(t.count, { items: state.itemCount, products: state.productCount }) : t.countEmpty}
+                note={state.itemCount > 0 ? fmt(t.count, { items: state.itemCount, products: state.productCount }) : t.countEmpty}
                 disabled={busy}
               />
               <SettingsRow
@@ -262,7 +264,14 @@ export function ProductFeedPage() {
                 <SettingsRow
                   key={channel}
                   stacked
-                  label={t[`channel_${channel}`]}
+                  label={
+                    <span className="inline-flex items-center gap-2">
+                      <span aria-hidden className="inline-flex">
+                        <BrandMark code={channel} className="size-5" />
+                      </span>
+                      {t[`channel_${channel}`]}
+                    </span>
+                  }
                   htmlFor={`${ids}-link-${channel}`}
                   control={
                     <div className="flex flex-wrap gap-2">
@@ -274,8 +283,9 @@ export function ProductFeedPage() {
                         onFocus={(e) => e.target.select()}
                         className={cn(TOUCH_FIELD, "min-w-0 flex-1")}
                       />
-                      <Button type="button" variant="outline" className="min-h-11 shrink-0" disabled={!state.feed.enabled} onClick={() => void copy(state.links[channel].xml)}>
-                        {t.copyXml}
+                      <Button type="button" variant="outline" className="min-h-11 shrink-0" aria-label={t.copyXml} title={t.copyXml} disabled={!state.feed.enabled} onClick={() => void copy(state.links[channel].xml)}>
+                        <IconCopy aria-hidden />
+                        XML
                       </Button>
                       <Button type="button" variant="ghost" className="min-h-11 shrink-0" disabled={!state.feed.enabled} onClick={() => void copy(state.links[channel].csv)}>
                         {t.copyCsv}

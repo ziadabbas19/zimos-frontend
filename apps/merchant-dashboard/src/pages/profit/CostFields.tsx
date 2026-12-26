@@ -1,4 +1,5 @@
 import { Input, cn } from "@store-builder/ui";
+import { currencyLabel } from "@/lib/format";
 import { toLatinDigits } from "./costsModel";
 
 /** Brings a field into view and puts the cursor in it: the first one a save could not accept. */
@@ -28,7 +29,7 @@ export function AmountInput({
   id: string;
   value: string;
   onChange: (value: string) => void;
-  /** "EGP", "%". */
+  /** The currency's code, or "%". */
   adornment: string;
   invalid?: boolean;
   describedBy?: string;
@@ -38,7 +39,7 @@ export function AmountInput({
   return (
     <div className={cn("relative", className)}>
       <span aria-hidden className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-sm text-ink-soft">
-        {adornment}
+        {adornment === "%" ? adornment : currencyLabel(adornment)}
       </span>
       <Input
         id={id}

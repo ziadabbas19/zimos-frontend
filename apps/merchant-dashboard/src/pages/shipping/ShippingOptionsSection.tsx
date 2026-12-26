@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { IconButton } from "@/components/IconButton";
+import { IconDelete } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
 import {
   shippingOptionsGet,
@@ -20,9 +22,6 @@ import { useToast } from "@/components/Toast";
 
 const STRINGS = {
   en: {
-    title: "Shipping options",
-    description:
-      "Let customers choose how their order arrives — standard, express, branch pickup. Standard always costs your normal shipping price; with no other option the checkout shows no choice.",
     standard: "Standard delivery",
     nameAr: "Name (Arabic)",
     nameEn: "Name (English)",
@@ -43,9 +42,6 @@ const STRINGS = {
     saved: "Shipping options saved.",
   },
   ar: {
-    title: "خيارات الشحن",
-    description:
-      "خلّي العميل يختار طريقة وصول طلبه — عادي، سريع، استلام من الفرع. الشحن العادي دايمًا بسعر الشحن المعتاد؛ ومن غير خيارات تانية صفحة الطلب مش هتعرض اختيار.",
     standard: "التوصيل العادي",
     nameAr: "الاسم (عربي)",
     nameEn: "الاسم (إنجليزي)",
@@ -118,11 +114,7 @@ export function ShippingOptionsSection({ currency = "EGP" }: { currency?: string
 
   return (
     <section>
-      <div className="max-w-2xl">
-        <h2 className="font-display text-lg font-medium text-ink">{t.title}</h2>
-        <p className="mt-1 text-sm text-ink-soft">{t.description}</p>
-      </div>
-      <div className="mt-4">
+      <div>
         <DataState loading={loaded.loading && !standard} error={loaded.error} onRetry={() => void loaded.refresh()}>
           {standard && (
             <form onSubmit={save} className="space-y-4">
@@ -157,9 +149,7 @@ export function ShippingOptionsSection({ currency = "EGP" }: { currency?: string
                     </label>
                   </div>
                   <div className="mt-2 text-end">
-                    <Button type="button" size="sm" variant="ghost" className="min-h-11 text-danger" onClick={() => setExtra((list) => list.filter((_, j) => j !== i))}>
-                      {t.remove}
-                    </Button>
+                    <IconButton icon={IconDelete} label={t.remove} className="hover:bg-danger-soft hover:text-danger" onClick={() => setExtra((list) => list.filter((_, j) => j !== i))} />
                   </div>
                 </fieldset>
               ))}

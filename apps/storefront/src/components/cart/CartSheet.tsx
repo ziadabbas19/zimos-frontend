@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useParams, usePathname } from "next/navigation";
 import type { Cart, CartLine, StorefrontCartRewards, StorefrontCartSheet } from "@store-builder/api-client";
-import { CART_EASE, CartRewardsBar, reducedMotion, useTweenedNumber } from "@store-builder/ui/cart-rewards";
+import { CART_EASE, CartRewardsBar, appliedTogether, reducedMotion, useTweenedNumber } from "@store-builder/ui/cart-rewards";
 import { useCart } from "@/lib/CartProvider";
 import { variantLabel } from "@/lib/product";
-import { lineImage } from "@/lib/variantImage";
 import { useStore } from "@/lib/StoreContext";
 import { cartErrorMessage } from "@/lib/placeOrder";
-import { useCatalog } from "@/lib/useCatalog";
+import { lineProduct, useCartCatalog } from "@/lib/cartLines";
 import { useDialog, useSheetPresence } from "@/lib/useDialog";
 import { pickText, type Locale } from "@/lib/i18n";
 import { barTiers, rewardsLocale, useCartRewardsConfig } from "@/lib/cartRewards";
@@ -74,8 +73,8 @@ import { SavedBanner } from "./RewardRows";
 const REMOVE_MS = 200;
 
 const TEXT = {
-  en: { title: "Shopping cart", quickTitle: "Order now", completeOrder: "Complete order", trust: "Why shop with us" },
-  ar: { title: "سلة المشتريات", quickTitle: "اطلب الآن", completeOrder: "كمّل الطلب", trust: "ليه تشتري مننا" },
+  en: { title: "Your cart", quickTitle: "Order now", completeOrder: "Checkout", trust: "Why shop with us" },
+  ar: { title: "سلة التسوق", quickTitle: "اطلب الآن", completeOrder: "إتمام الطلب", trust: "لماذا تشتري منا" },
 };
 
 /**
@@ -148,8 +147,8 @@ function trustTexts(items: ReadonlyArray<{ text: { ar: string; en: string } }>, 
 
 export function CartSheet({ config, settings }: { config: StorefrontCartRewards | null; settings?: StorefrontCartSheet }) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const { cart, isLoading, isAdding, itemCount, updateItem, removeItem, isDrawerOpen: drawerOpen, closeDrawer, sheetView } = useCart();
-  const { t, locale, money, store } = useStore();
+  const { cart, isLoading, itemCount, updateItem, removeItem, isDrawerOpen: drawerOpen, closeDrawer, sheetView } = useCart();
+  const { t, locale, intlLocale, money, store } = useStore();
   const text = pickText(TEXT, locale);
   const lang = rewardsLocale(locale);
   const sheet = settings ?? cartSheetOf(store);
@@ -162,12 +161,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
   // The bar, only for a store whose cart rewards are on (and only over the cart's own lines).
   const withBar = Boolean(config && config.tiers.length > 0);
 
-  // The catalogue names and pictures the lines; read once the cart has a line, the sheet opens or a line is on its way in.
-  const [catalogWanted, setCatalogWanted] = useState(false);
-  const wantsCatalog = catalogWanted || itemCount > 0 || isDrawerOpen || isAdding;
-  // Once wanted, kept (adjusted while rendering, not in an effect: no second pass).
-  if (wantsCatalog && !catalogWanted) setCatalogWanted(true);
-  const { byVariant, loaded } = useCatalog(wantsCatalog ? workspaceId : undefined);
+  const { byVariant, loaded } = useCartCatalog(workspaceId, cart?.items);
 
   const pathname = usePathname();
   const dialogRef = useDialog<HTMLDivElement>({ open: isDrawerOpen, onClose: closeDrawer });
@@ -407,7 +401,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
                 <span className="truncate">{quick ? text.quickTitle : text.title}</span>
                 {!quick && itemCount > 0 && (
                   <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold tabular-nums text-primary">
-                    {new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en").format(itemCount)}
+                    {new Intl.NumberFormat(intlLocale).format(itemCount)}
                   </span>
                 )}
               </h2>
@@ -463,7 +457,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
                         <CartRewardsBar
                           tiers={tiers}
                           subtotal={Number(cart?.subtotal ?? 0)}
-                          applied={rewards?.applied ?? null}
+                          applied={appliedTogether(rewards?.applied, rewards?.appliedShipping)}
                           notes={rewards?.notes ?? []}
                           locale={lang}
                           formatMoney={moneyOf}
@@ -520,10 +514,10 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
     const leavingNow = Boolean(leaving[line.id]);
     const quantity = wanted[line.id] ?? line.quantity;
     const lineTotal = quantity === line.quantity ? line.lineTotal : Number(line.currentUnitPrice) * quantity;
-    const product = byVariant.get(line.variantId);
+    const product = lineProduct(line, byVariant);
     const combo = isComboLine(line);
     const comboImages = combo ? comboLineImages(line, byVariant) : [];
-    const image = product ? lineImage(product, line.variantId) : null;
+    const image = product?.imageUrl ?? null;
     const options = variantLabel(line.variant);
     const lineName = combo ? line.combo?.name : product?.name;
     const compareAt = line.variant?.compareAtAmount ?? null;

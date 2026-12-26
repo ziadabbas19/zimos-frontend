@@ -9,8 +9,8 @@ const COPY = {
     hint: "You can unsubscribe from any email, in one click.",
   },
   ar: {
-    label: (store: string) => `ابعتلي العروض والأخبار من ${store} على الإيميل`,
-    hint: "تقدر تلغي الاشتراك من أي رسالة بضغطة واحدة.",
+    label: (store: string) => `أرسلوا إليّ عروض وأخبار ${store} بالبريد الإلكتروني`,
+    hint: "يمكنك إلغاء الاشتراك من أي رسالة بضغطة واحدة.",
   },
   fr: {
     label: (store: string) => `Recevoir par e-mail les offres et nouveautés de ${store}`,

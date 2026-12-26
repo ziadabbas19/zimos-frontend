@@ -6,8 +6,11 @@ import {
   resolveLegal,
   resolveStoreInfo,
   storeDesignSaveLegal,
+  storeDesignSaveStoreInfo,
   type LegalPolicyKey,
   type LegalSettings,
+  type StoreInfoSettings,
+  type Workspace,
 } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
@@ -21,13 +24,13 @@ import { Field } from "@/components/Field";
 import { Textarea } from "@/components/Textarea";
 import { ReadOnlyNotice, SettingsFormFooter } from "./SettingsFormFooter";
 import { buildPolicyTemplate, findPlaceholders, paymentsFrom, type PolicyLang } from "./policyTemplates";
-import { useSettingsEditor } from "./useSettingsEditor";
+import { TrustCards } from "./TrustCards";
+import { differs, useSettingsEditor } from "./useSettingsEditor";
 
 const STRINGS = {
   en: {
-    intro:
-      "Written once, linked from the store footer, every funnel and the checkout. Shipping, returns and privacy policies are required for TikTok ads.",
-    variables: "You can use {{store.name}}, {{store.address}}, {{store.email}} and {{store.phone}} — they are filled in from Store information.",
+    intro: "Shipping, returns and privacy policies are required for TikTok ads.",
+    variables: "You can use {{store.name}}, {{store.address}}, {{store.email}} and {{store.phone}}. They are filled in from Contact and social links.",
     disclaimer: "Templates are general, not legal advice; review them before publishing.",
     basedOn: "Templates follow your payment options:",
     cod: "cash on delivery",
@@ -57,9 +60,8 @@ const STRINGS = {
     saved: "Policies saved.",
   },
   ar: {
-    intro:
-      "تُكتب مرة واحدة وتظهر في فوتر المتجر وكل مسارات البيع وصفحة إتمام الطلب. سياسات الشحن والاسترجاع والخصوصية مطلوبة لإعلانات تيك توك.",
-    variables: "يمكنك استخدام {{store.name}} و {{store.address}} و {{store.email}} و {{store.phone}} — تُملأ من بيانات المتجر.",
+    intro: "سياسات الشحن والاسترجاع والخصوصية مطلوبة لإعلانات تيك توك.",
+    variables: "يمكنك استخدام {{store.name}} و {{store.address}} و {{store.email}} و {{store.phone}}. تُملأ من «التواصل والسوشيال».",
     disclaimer: "القوالب عامة وليست استشارة قانونية؛ راجعها قبل النشر.",
     basedOn: "تتبع القوالب طرق الدفع في متجرك:",
     cod: "الدفع عند الاستلام",
@@ -111,12 +113,20 @@ export function PoliciesTab() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
-  const editor = useSettingsEditor<LegalSettings>(
-    (settings) => resolveLegal(settings.legal),
-    (draft) => storeDesignSaveLegal(apiClient, workspaceId, draft),
+  const editor = useSettingsEditor<{ legal: LegalSettings; info: StoreInfoSettings }>(
+    (settings) => ({ legal: resolveLegal(settings.legal), info: resolveStoreInfo(settings.store_info) }),
+    async (draft, saved) => {
+      // Two settings of the API's; only what changed is sent. Save is off while neither did.
+      let workspace: Workspace | null = null;
+      if (differs(draft.info, saved.info)) workspace = await storeDesignSaveStoreInfo(apiClient, workspaceId, draft.info);
+      if (workspace === null || differs(draft.legal, saved.legal)) workspace = await storeDesignSaveLegal(apiClient, workspaceId, draft.legal);
+      return workspace;
+    },
     t.saved
   );
-  const { draft, setDraft, editable, saving } = editor;
+  const { editable, saving } = editor;
+  const draft = editor.draft.legal;
+  const setPolicy = (key: LegalPolicyKey, body: string) => editor.setDraft((prev) => ({ ...prev, legal: { ...prev.legal, [key]: body } }));
   const locked = !editable || saving;
   const [pending, setPending] = useState<{ key: LegalPolicyKey; lang: PolicyLang } | null>(null);
   const [confirmSave, setConfirmSave] = useState(false);
@@ -133,20 +143,21 @@ export function PoliciesTab() {
   const info = resolveStoreInfo((currentWorkspace?.settings as Record<string, unknown> | undefined)?.store_info);
 
   const apply = (key: LegalPolicyKey, lang: PolicyLang) =>
-    setDraft((prev) => ({
-      ...prev,
-      [key]: buildPolicyTemplate(key, lang, {
+    setPolicy(
+      key,
+      buildPolicyTemplate(key, lang, {
         payments: payments.data ?? { online: false, manual: false },
         hasPhone: info.phone !== "",
         hasEmail: info.email !== "",
-      }),
-    }));
+      })
+    );
   // An empty policy takes the template at once; a written one asks first.
   const fromTemplate = (key: LegalPolicyKey, lang: PolicyLang) =>
     draft[key].trim() ? setPending({ key, lang }) : apply(key, lang);
 
   const unfilled = [...new Set(LEGAL_POLICY_KEYS.flatMap((key) => findPlaceholders(draft[key])))];
-  const save = () => (unfilled.length > 0 ? setConfirmSave(true) : void editor.save());
+  // Only the policies are asked about: a card saved alone has no [placeholders].
+  const save = () => (unfilled.length > 0 && differs(draft, editor.saved.legal) ? setConfirmSave(true) : void editor.save());
 
   const options = payments.data
     ? [t.cod, payments.data.online && t.online, payments.data.manual && t.manual].filter(Boolean).join(t.listSep)
@@ -169,50 +180,55 @@ export function PoliciesTab() {
           )}
         </Alert>
 
-        {LEGAL_POLICY_KEYS.map((key) => (
-          <Section
-            key={key}
-            title={t[key]}
-            description={key === "terms_of_service" ? t.termsNote : undefined}
-            actions={
-              editable ? (
-                <>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={saving || payments.loading}
-                    onClick={() => fromTemplate(key, "ar")}
-                  >
-                    {t.templateAr}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={saving || payments.loading}
-                    onClick={() => fromTemplate(key, "en")}
-                  >
-                    {t.templateEn}
-                  </Button>
-                </>
-              ) : undefined
-            }
-          >
-            <Field label={t.body} hint={t.bodyHint} labelHidden>
-              {({ id }) => (
-                <Textarea
-                  id={id}
-                  rows={10}
-                  dir="auto"
-                  maxLength={30000}
-                  disabled={locked}
-                  value={draft[key]}
-                  onChange={(e) => setDraft((prev) => ({ ...prev, [key]: e.target.value }))}
-                />
-              )}
-            </Field>
-            <Placeholders items={findPlaceholders(draft[key])} label={t.toFill} />
-          </Section>
-        ))}
+        <div className="grid gap-5 @4xl:grid-cols-2 @4xl:[&>*:last-child:nth-child(odd)]:col-span-2">
+          {LEGAL_POLICY_KEYS.map((key) => (
+            <Section
+              key={key}
+              title={t[key]}
+              detail={key === "terms_of_service" ? t.termsNote : undefined}
+              actions={
+                editable ? (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={saving || payments.loading}
+                      onClick={() => fromTemplate(key, "ar")}
+                    >
+                      {t.templateAr}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={saving || payments.loading}
+                      onClick={() => fromTemplate(key, "en")}
+                    >
+                      {t.templateEn}
+                    </Button>
+                  </>
+                ) : undefined
+              }
+            >
+              <Field label={t.body} hint={t.bodyHint} labelHidden>
+                {({ id }) => (
+                  <Textarea
+                    id={id}
+                    rows={10}
+                    dir="auto"
+                    maxLength={30000}
+                    disabled={locked}
+                    value={draft[key]}
+                    onChange={(e) => setPolicy(key, e.target.value)}
+                  />
+                )}
+              </Field>
+              <Placeholders items={findPlaceholders(draft[key])} label={t.toFill} />
+            </Section>
+          ))}
+
+        </div>
+
+        <TrustCards info={editor.draft.info} locked={locked} onChange={(patch) => editor.setDraft((prev) => ({ ...prev, info: { ...prev.info, ...patch } }))} />
 
         <SettingsFormFooter
           editable={editable}

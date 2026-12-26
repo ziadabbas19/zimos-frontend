@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { XsPicture, type XsPictureSize } from "@/components/xs/XsPicture";
 
 export interface XsQuote {
@@ -15,10 +15,11 @@ export interface XsQuote {
 
 /**
  * `xs_quotes` — customers' words, one at a time, with arrows at the sides and
- * dots underneath. Every quote is in the markup from the server; this only
+ * dots underneath. Under the heading, the merchant's own summary: a line ("4.9 of
+ * 5, from 134 reviews") and stars, neither of them drawn until it is written. Every quote is in the markup from the server; this only
  * moves `data-active` between them.
  */
-export function XsQuotes({ look, heading, quotes, prevLabel, nextLabel }: { look: string; heading: string; quotes: XsQuote[]; prevLabel: string; nextLabel: string }) {
+export function XsQuotes({ look, heading, text = "", stars = null, quotes, prevLabel, nextLabel }: { look: string; heading: string; text?: string; stars?: number | null; quotes: XsQuote[]; prevLabel: string; nextLabel: string }) {
   const [active, setActive] = useState(0);
   const count = quotes.length;
   const go = (step: number) => setActive((i) => (i + step + count) % count);
@@ -26,6 +27,17 @@ export function XsQuotes({ look, heading, quotes, prevLabel, nextLabel }: { look
   return (
     <div className="xs-quotes" data-xs-look={look}>
       {heading ? <h2 className="xs-quotes__heading">{heading}</h2> : null}
+      {stars || text ? (
+        <p className="xs-quotes__summary">
+          {stars ? (
+            // The gold ones are laid over the faint ones as far as the rating goes. The words beside them say it.
+            <span className="xs-quotes__stars" dir="ltr" aria-hidden style={{ "--xs-stars": `${(stars / 5) * 100}%` } as CSSProperties}>
+              ★★★★★
+            </span>
+          ) : null}
+          {text}
+        </p>
+      ) : null}
       <div className="xs-quotes__stage">
         {count > 1 ? (
           <>

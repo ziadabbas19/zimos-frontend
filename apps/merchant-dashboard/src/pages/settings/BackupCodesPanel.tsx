@@ -15,6 +15,7 @@ import { Modal } from "@/components/Modal";
 import { TextField } from "@/components/Field";
 import { SettingsRow } from "@/components/settings";
 import { formatDate } from "@/lib/format";
+import { copyOrThrow } from "@/lib/clipboard";
 
 /**
  * Backup codes for two-step sign-in (backend: auth/twoFactorRecovery.js):
@@ -25,7 +26,7 @@ import { formatDate } from "@/lib/format";
 const STRINGS = {
   en: {
     title: "Backup codes",
-    none: "No backup codes yet. Make some and keep them somewhere safe: each one signs you in once if you can't get your code.",
+    none: "No backup codes yet. Each one signs you in once if you can't get your code.",
     left: "{count} of 10 backup codes left, made on {date}.",
     low: "Few codes left. Make new ones.",
     make: "Make backup codes",
@@ -43,7 +44,7 @@ const STRINGS = {
   },
   ar: {
     title: "الرموز الاحتياطية",
-    none: "لا توجد رموز احتياطية بعد. أنشئ رموزًا واحفظها في مكان آمن: كل رمز يسجّل دخولك مرة واحدة إذا لم يصلك رمز تسجيل الدخول.",
+    none: "لا توجد رموز احتياطية بعد. كل رمز يسجّل دخولك مرة واحدة إذا لم يصلك رمز الدخول.",
     left: "بقي {count} من 10 رموز احتياطية، أُنشئت في {date}.",
     low: "الرموز أوشكت على النفاد. أنشئ رموزًا جديدة.",
     make: "إنشاء رموز احتياطية",
@@ -102,7 +103,7 @@ export function BackupCodesPanel({ status, onChanged }: { status: TwoFactorStatu
     <>
       <SettingsRow
         label={t.title}
-        hint={backupCodesCreatedAt ? fmt(t.left, { count: backupCodesLeft, date: formatDate(backupCodesCreatedAt) }) : t.none}
+        note={backupCodesCreatedAt ? fmt(t.left, { count: backupCodesLeft, date: formatDate(backupCodesCreatedAt) }) : t.none}
         error={backupCodesCreatedAt && backupCodesLeft <= 3 ? t.low : undefined}
         control={
           <Button variant="outline" className="min-h-11" disabled={busy} onClick={start}>
@@ -122,7 +123,7 @@ export function BackupCodesPanel({ status, onChanged }: { status: TwoFactorStatu
           {error && <Alert variant="danger">{error}</Alert>}
           <TextField
             label={t.password}
-            hint={t.passwordHint}
+            note={t.passwordHint}
             type="password"
             autoComplete="current-password"
             required
@@ -154,7 +155,7 @@ export function BackupCodesPanel({ status, onChanged }: { status: TwoFactorStatu
                 variant="outline"
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(text);
+                    await copyOrThrow(text);
                     toast.success(t.copied);
                   } catch {
                     /* the codes are on screen to copy by hand */

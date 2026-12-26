@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { HelpMark } from "@/components/HelpMark";
 import { IconLock } from "@/components/icons";
 import { Alert, Button, Input, ZLoader } from "@store-builder/ui";
 import {
@@ -14,10 +15,11 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { isPermissionError } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/components/Toast";
 import { RETURN_REASON_TEXT } from "./ReturnExtras";
+import { numberFormat } from "@/lib/numbers";
 
 const STRINGS = {
   en: {
@@ -57,7 +59,7 @@ const STRINGS = {
     hintOn: "يجد العميل «إرجاع منتجات» في صفحة تتبع الطلب بعد الاستلام، ويصلك طلبه هنا «من العميل» لتقبله أو ترفضه.",
     days: "عدد الأيام بعد الاستلام",
     daysHint: "يُغلق طلب المرتجع بعد هذا العدد من الأيام من يوم الاستلام.",
-    daysError: "أدخل عدد أيام من ١ إلى ٣٦٥.",
+    daysError: "أدخل عدد أيام من 1 إلى 365.",
     photoTitle: "تلزم صورة إذا كان السبب",
     photoHint: "يجب أن يضيف العميل صورة للمشكلة إذا اختار أحد هذه الأسباب.",
     exchanges: "السماح بالاستبدال (مقاس أو لون آخر)",
@@ -134,14 +136,13 @@ export function ReturnSettingsSheet({ open, onClose, settings }: { open: boolean
   const workspaceId = useWorkspaceId();
   const t = useT(STRINGS);
   const { locale, intlLocale } = useLocale();
-  const reasonText = RETURN_REASON_TEXT[locale];
+  const reasonText = textIn(RETURN_REASON_TEXT, locale);
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const formId = useId();
   const switchHint = useId();
   const daysId = useId();
   const daysHint = useId();
-  const exchangesHint = useId();
 
   const stored = settings.data;
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -164,7 +165,7 @@ export function ReturnSettingsSheet({ open, onClose, settings }: { open: boolean
   if (stored?.enabled) {
     const days = stored.windowDays;
     const daysLine = fmt(days === 1 ? t.days1 : days === 2 ? t.days2 : days <= 10 ? t.daysFew : t.daysMany, {
-      days: new Intl.NumberFormat(intlLocale).format(days),
+      days: numberFormat({}, intlLocale).format(days),
     });
     const photoLine = stored.photoRequiredFor.length
       ? fmt(t.photoFor, { reasons: stored.photoRequiredFor.map((code) => reasonText[code]).join(t.listSep) })
@@ -307,8 +308,10 @@ export function ReturnSettingsSheet({ open, onClose, settings }: { open: boolean
               </div>
 
               <fieldset>
-                <legend className="text-sm font-medium text-ink">{t.photoTitle}</legend>
-                <p className="mt-0.5 text-xs text-ink-soft">{t.photoHint}</p>
+                <legend className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                  {t.photoTitle}
+                  <HelpMark>{t.photoHint}</HelpMark>
+                </legend>
                 <div className="mt-2 grid grid-cols-2 gap-x-3 sm:grid-cols-3">
                   {RETURN_REASON_CODES.map((code) => (
                     <label key={code} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
@@ -325,20 +328,19 @@ export function ReturnSettingsSheet({ open, onClose, settings }: { open: boolean
               </fieldset>
 
               <div>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink">
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    className="size-5 shrink-0 cursor-pointer accent-primary"
-                    checked={draft.exchanges}
-                    aria-describedby={exchangesHint}
-                    onChange={(e) => setDraft((d) => (d ? { ...d, exchanges: e.target.checked } : d))}
-                  />
-                  {t.exchanges}
-                </label>
-                <p id={exchangesHint} className="text-xs leading-5 text-ink-soft">
-                  {t.exchangesHint}
-                </p>
+                <div className="flex items-center gap-1.5">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-ink">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      className="size-5 shrink-0 cursor-pointer accent-primary"
+                      checked={draft.exchanges}
+                      onChange={(e) => setDraft((d) => (d ? { ...d, exchanges: e.target.checked } : d))}
+                    />
+                    {t.exchanges}
+                  </label>
+                  <HelpMark>{t.exchangesHint}</HelpMark>
+                </div>
               </div>
             </>
           )}

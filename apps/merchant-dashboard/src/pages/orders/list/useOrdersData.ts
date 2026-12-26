@@ -44,7 +44,7 @@ export function useOrdersData(query: OrdersQuery) {
       const key = listKey;
       const first = cursor === undefined;
       const mine = first ? ++firstPageRequest.current : 0;
-      return apiClient.listOrders(workspaceId, { cursor, limit: pageSize, ...listParams }).then(
+      return apiClient.listOrders(workspaceId, { cursor, limit: pageSize, view: "list", ...listParams }).then(
         (r) => {
           if (first) {
             rememberOrdersPage(key, { orders: r.orders, nextCursor: r.nextCursor });
@@ -127,7 +127,7 @@ export function useOrdersData(query: OrdersQuery) {
     afterChange: () => {
       forgetOrdersOf(workspaceId, [listKey, countsKey]);
       reload();
-      refreshWorkCounts();
+      refreshWorkCounts("orders");
     },
   };
 }

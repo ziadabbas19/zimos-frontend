@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Baby, Dumbbell, Ellipsis, Gem, Handshake, Shirt, Smartphone, Sofa, Sparkles, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { IconBaby, IconDumbbell, IconGem, IconMoreActions, IconPhoneDevice, IconServices, IconShirt, IconSofa, IconSparkle, IconUtensilsCrossed, type IconComponent } from "@/components/icons";
 import { Input, Label, cn } from "@store-builder/ui";
 import { BUSINESS_TYPES, type BusinessType } from "@store-builder/api-client";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -25,7 +25,7 @@ const STRINGS = {
     legend: "ماذا يبيع متجرك؟",
     optional: "اختياري. ضغطة واحدة تكفي.",
     fashion: "أزياء وملابس",
-    electronics: "إلكترونيات وموبايلات",
+    electronics: "إلكترونيات وهواتف",
     beauty: "تجميل وعناية",
     food: "أطعمة ومشروبات",
     home: "منزل وأثاث",
@@ -39,17 +39,17 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-const ICONS: Record<BusinessType, LucideIcon> = {
-  fashion: Shirt,
-  electronics: Smartphone,
-  beauty: Sparkles,
-  food: UtensilsCrossed,
-  home: Sofa,
-  accessories: Gem,
-  kids: Baby,
-  sports: Dumbbell,
-  services: Handshake,
-  other: Ellipsis,
+const ICONS: Record<BusinessType, IconComponent> = {
+  fashion: IconShirt,
+  electronics: IconPhoneDevice,
+  beauty: IconSparkle,
+  food: IconUtensilsCrossed,
+  home: IconSofa,
+  accessories: IconGem,
+  kids: IconBaby,
+  sports: IconDumbbell,
+  services: IconServices,
+  other: IconMoreActions,
 };
 
 /**

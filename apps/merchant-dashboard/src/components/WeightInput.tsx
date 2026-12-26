@@ -10,15 +10,16 @@ interface WeightInputProps {
   unit: string;
   error?: string;
   hint?: string;
+  note?: string;
   required?: boolean;
   disabled?: boolean;
   className?: string;
 }
 
 /** Text input for a weight in kilograms, with a unit adornment. */
-export function WeightInput({ label, value, onChange, unit, error, hint, required, disabled, className }: WeightInputProps) {
+export function WeightInput({ label, value, onChange, unit, error, hint, note, required, disabled, className }: WeightInputProps) {
   return (
-    <Field label={label} error={error} hint={hint} required={required} className={className}>
+    <Field label={label} error={error} hint={hint} note={note} required={required} className={className}>
       {({ id, ...aria }) => (
         <div className="relative">
           <Input

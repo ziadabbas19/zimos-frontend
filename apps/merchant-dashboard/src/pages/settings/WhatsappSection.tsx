@@ -1,25 +1,27 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Copy, MessageCircle, RefreshCw } from "lucide-react";
+import { IconCopy, IconRefresh } from "@/components/icons";
 import { Alert, Button, Card, cn, ZLoader } from "@store-builder/ui";
 import type { WhatsappIntegrationConnected } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { BrandMark } from "@/components/BrandMark";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { ApiError, getErrorMessage, getFieldErrors } from "@/lib/errors";
 import { formatRelativeTime } from "@/lib/relativeTime";
 import { DataState } from "@/components/DataState";
+import { HelpMark } from "@/components/HelpMark";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TextField } from "@/components/Field";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { WhatsappTemplatesPanel } from "@/components/WhatsappTemplates";
+import { copyOrThrow } from "@/lib/clipboard";
 
 const STRINGS = {
   en: {
     waTitle: "WhatsApp Cloud API",
-    waHint:
-      "Chat with your customers on WhatsApp from the Inbox page, using your own WhatsApp Business number.",
+    waHint: "Chat with customers on WhatsApp from the Inbox, on your own WhatsApp Business number.",
     notConnected: "Not connected",
     connected: "Connected",
     errorStatus: "Needs attention",
@@ -30,8 +32,7 @@ const STRINGS = {
       "Open WhatsApp → API Setup. Copy the “Phone number ID” (and the “WhatsApp Business Account ID” if you want).",
     step4:
       "Create a permanent access token: Business Settings → System users → add a system user → Generate token with the whatsapp_business_messaging and whatsapp_business_management permissions.",
-    step5:
-      "Open App settings → Basic and copy the “App Secret”. We use it to make sure webhook messages really come from Meta.",
+    step5: "Open App settings → Basic and copy the “App Secret”.",
     step6: "Paste everything below and press Connect. We check it with Meta right away.",
     phoneNumberId: "Phone number ID",
     phoneNumberIdHint: "Digits only, from WhatsApp → API Setup.",
@@ -40,7 +41,7 @@ const STRINGS = {
     wabaId: "WhatsApp Business Account ID (optional)",
     appSecret: "App Secret",
     appSecretHint:
-      "From App settings → Basic, at least 16 characters. Required: Meta signs every message with it, and without it we refuse them all — no customer reply or Confirm / Cancel tap would reach you.",
+      "From App settings → Basic, at least 16 characters. Required: without it no customer reply or Confirm / Cancel tap reaches you.",
     appSecretKeepHint: "Leave it empty to keep the saved App Secret.",
     appSecretRequired: "The App Secret is required: without it no customer reply reaches you.",
     connect: "Connect",
@@ -58,7 +59,7 @@ const STRINGS = {
     token: "Access token",
     appSecretSet: "App Secret",
     secretYes: "Saved",
-    secretNo: "Not set — no customer reply reaches you",
+    secretNo: "Not set, so no customer reply reaches you",
     noSecretTitle: "Add your App Secret",
     noSecretBody:
       "Meta signs every message it sends us with your App Secret. Without it we refuse them all, so your customers' replies and their taps on Confirm / Cancel never arrive.",
@@ -73,7 +74,7 @@ const STRINGS = {
     webhookUrl: "Callback URL",
     verifyToken: "Verify token",
     copied: "Copied.",
-    copyFailed: "Could not copy — select the text manually.",
+    copyFailed: "Could not copy. Select the text manually.",
     copyLabel: "Copy {label}",
     disconnect: "Disconnect",
     disconnectTitle: "Disconnect WhatsApp?",
@@ -86,67 +87,67 @@ const STRINGS = {
   },
   ar: {
     waTitle: "واتساب Cloud API",
-    waHint: "كلّم عملاءك على واتساب من صفحة صندوق الرسائل، برقم واتساب بيزنس بتاعك.",
-    notConnected: "مش مربوط",
+    waHint: "تحدث مع العملاء على واتساب من صندوق الرسائل، برقم واتساب للأعمال الخاص بك.",
+    notConnected: "غير مربوط",
     connected: "مربوط",
     errorStatus: "محتاج مراجعة",
-    guideTitle: "إزاي تجيب البيانات من Meta",
-    step1: "ادخل developers.facebook.com وسجّل دخول، واعمل App جديد نوعه “Business”.",
-    step2: "جوه الـ App ضيف منتج “WhatsApp” واربطه بحساب واتساب بيزنس بتاعك.",
-    step3: "افتح WhatsApp ← API Setup وانسخ “Phone number ID” (و“WhatsApp Business Account ID” لو حابب).",
+    guideTitle: "كيف تحصل على بياناتك من Meta",
+    step1: "افتح developers.facebook.com وسجّل الدخول، ثم أنشئ تطبيقًا (App) جديدًا من نوع “Business”.",
+    step2: "داخل التطبيق، أضف منتج “WhatsApp” واربط حساب واتساب للأعمال الخاص بك.",
+    step3: "افتح WhatsApp ← API Setup وانسخ “Phone number ID” (و“WhatsApp Business Account ID” إن أردت).",
     step4:
-      "اعمل Access token دايم: Business Settings ← System users ← ضيف System user ← Generate token بصلاحيات whatsapp_business_messaging و whatsapp_business_management.",
-    step5: "افتح App settings ← Basic وانسخ “App Secret”. بنستخدمه عشان نتأكد إن الرسايل جاية فعلًا من Meta.",
-    step6: "الصق كل ده تحت ودوس «اربط». هنتأكد من البيانات مع Meta على طول.",
-    phoneNumberId: "Phone number ID",
-    phoneNumberIdHint: "أرقام بس، من WhatsApp ← API Setup.",
-    accessToken: "Access token الدايم",
-    accessTokenHint: "بيتحفظ مشفّر، ومش هنعرضه غير متخبّي.",
-    wabaId: "WhatsApp Business Account ID (اختياري)",
-    appSecret: "App Secret",
+      "أنشئ رمز وصول دائمًا (Access token): Business Settings ← System users ← أضف System user ← Generate token بصلاحيات whatsapp_business_messaging و whatsapp_business_management.",
+    step5: "افتح App settings ← Basic وانسخ “App Secret”.",
+    step6: "الصق كل البيانات أدناه واضغط «اربط». نتحقق منها مع Meta فورًا.",
+    phoneNumberId: "رقم الهاتف التعريفي (Phone number ID)",
+    phoneNumberIdHint: "أرقام فقط، من WhatsApp ← API Setup.",
+    accessToken: "رمز الوصول الدائم (Access token)",
+    accessTokenHint: "يُحفظ مشفّرًا، ولا نعرض منه إلا نسخة مخفية.",
+    wabaId: "رقم حساب واتساب للأعمال (WhatsApp Business Account ID)، اختياري",
+    appSecret: "المفتاح السري (App Secret)",
     appSecretHint:
-      "من App settings ← Basic، و١٦ حرفًا على الأقل. مطلوب: تُوقّع Meta به كل رسالة، وبدونه نرفض الرسائل كلها، فلن تصلك ردود العملاء ولا ضغطاتهم على «تأكيد» أو «إلغاء».",
-    appSecretKeepHint: "اتركه فارغًا للإبقاء على الـ App Secret المحفوظ.",
-    appSecretRequired: "الـ App Secret مطلوب: بدونه لن يصلك أي رد من العملاء.",
+      "من App settings ← Basic، و16 حرفًا على الأقل. مطلوب: بدونه لن تصلك ردود العملاء ولا ضغطاتهم على «تأكيد» أو «إلغاء».",
+    appSecretKeepHint: "اتركه فارغًا للإبقاء على المفتاح السري (App Secret) المحفوظ.",
+    appSecretRequired: "المفتاح السري (App Secret) مطلوب: بدونه لن يصلك أي رد من العملاء.",
     connect: "اربط",
-    connecting: "بنتأكد مع Meta…",
-    connectedToast: "واتساب اتربط.",
-    invalidPhoneId: "Phone number ID لازم يكون أرقام بس.",
-    invalidToken: "الـ Access token شكله قصير أوي.",
-    invalidSecret: "الـ App Secret لازم يكون ١٦ حرف على الأقل.",
-    authFailed: "Meta رفضت البيانات دي. راجع الـ Access token والـ Phone number ID.",
+    connecting: "جارٍ التحقق مع Meta…",
+    connectedToast: "تم ربط واتساب.",
+    invalidPhoneId: "رقم الهاتف التعريفي (Phone number ID) يجب أن يكون أرقامًا فقط.",
+    invalidToken: "رمز الوصول (Access token) أقصر من المتوقع.",
+    invalidSecret: "المفتاح السري (App Secret) يجب ألا يقل عن 16 حرفًا.",
+    authFailed: "رفضت Meta هذه البيانات. راجع رمز الوصول (Access token) ورقم الهاتف التعريفي (Phone number ID).",
     apiError: "Meta رجّعت خطأ: {message}",
-    unreachable: "مش قادرين نوصل لـ Meta دلوقتي. جرّب كمان دقيقة.",
-    permission: "صاحب المتجر أو المدير بس يقدر يغيّر الربط.",
+    unreachable: "تعذّر الوصول إلى Meta الآن. حاول مرة أخرى بعد دقيقة.",
+    permission: "لا يغيّر الربط إلا صاحب المتجر أو مديره.",
     number: "الرقم",
     verifiedName: "اسم النشاط",
     token: "Access token",
-    appSecretSet: "App Secret",
+    appSecretSet: "المفتاح السري (App Secret)",
     secretYes: "متسجّل",
-    secretNo: "غير محفوظ — لن تصلك ردود العملاء",
-    noSecretTitle: "أضف الـ App Secret",
+    secretNo: "غير محفوظ، لذلك لن تصلك ردود العملاء",
+    noSecretTitle: "أضف المفتاح السري (App Secret)",
     noSecretBody:
-      "تُوقّع Meta كل رسالة ترسلها إلينا بالـ App Secret الخاص بك. بدونه نرفض الرسائل كلها، فلا تصلك ردود العملاء ولا ضغطاتهم على «تأكيد» أو «إلغاء».",
-    addSecret: "أضف الـ App Secret",
+      "تُوقّع Meta كل رسالة ترسلها إلينا بالمفتاح السري (App Secret) الخاص بك. بدونه نرفض الرسائل كلها، فلا تصلك ردود العملاء ولا ضغطاتهم على «تأكيد» أو «إلغاء».",
+    addSecret: "أضف المفتاح السري (App Secret)",
     lastVerified: "آخر تأكيد",
     lastError: "آخر خطأ",
-    reconnect: "اربط تاني",
+    reconnect: "إعادة الربط",
     cancelReconnect: "إلغاء",
-    webhookTitle: "الـ Webhook (عشان توصلك الردود)",
+    webhookTitle: "رابط استقبال الردود (Webhook)",
     webhookHint:
-      "في الـ App بتاعك افتح WhatsApp ← Configuration ← Webhook ← Edit. الصق الـ Callback URL والـ Verify token اللي تحت، دوس “Verify and save”، وبعدين “Manage” واشترك في خانة “messages”.",
+      "في تطبيقك افتح WhatsApp ← Configuration ← Webhook ← Edit. الصق Callback URL وVerify token الموجودين بالأسفل، واضغط “Verify and save”، ثم “Manage” واشترك في خانة “messages”.",
     webhookUrl: "Callback URL",
     verifyToken: "Verify token",
-    copied: "اتنسخ.",
-    copyFailed: "مش قادرين ننسخ — حدّد النص وانسخه بإيدك.",
+    copied: "تم النسخ.",
+    copyFailed: "تعذّر النسخ. حدّد النص وانسخه يدويًا.",
     copyLabel: "انسخ {label}",
     disconnect: "افصل",
-    disconnectTitle: "تفصل واتساب؟",
+    disconnectTitle: "فصل واتساب؟",
     disconnectDescription:
-      "مش هتقدر تبعت أو تستقبل رسايل واتساب لحد ما تربط تاني. المحادثات القديمة هتفضل موجودة.",
+      "لن تتمكن من إرسال رسائل واتساب أو استقبالها حتى تربطه مرة أخرى. تبقى محادثاتك المحفوظة.",
     disconnectPlanNote:
       "خطتك الحالية لا تشمل تأكيد الطلبات عبر واتساب: بعد الفصل لن تتمكن من الربط مرة أخرى إلا بعد ترقية خطتك.",
-    disconnected: "واتساب اتفصل.",
+    disconnected: "تم فصل واتساب.",
     working: "جارٍ التنفيذ…",
   },
 } satisfies Messages;
@@ -154,8 +155,9 @@ const STRINGS = {
 /**
  * The WhatsApp Cloud API card on the Settings page. Its `id` is the anchor the
  * Inbox and Automations screens link to when the integration is missing.
+ * `onChanged`: the number was connected or disconnected.
  */
-export function WhatsappSection() {
+export function WhatsappSection({ onChanged }: { onChanged?: () => void } = {}) {
   const workspaceId = useWorkspaceId();
   const t = useT(STRINGS);
   const toast = useToast();
@@ -174,6 +176,7 @@ export function WhatsappSection() {
     toast.success(t.disconnected);
     setConfirmDisconnect(false);
     setReconnecting(false);
+    onChanged?.();
     await integration.refresh({ silent: true });
   }
 
@@ -181,12 +184,12 @@ export function WhatsappSection() {
     <Card id="whatsapp" className="gap-0 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-            <MessageCircle className="size-5" />
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-paper-sunken">
+            <BrandMark code="whatsapp" className="size-6" />
           </div>
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-ink">{t.waTitle}</h2>
-            <p className="mt-0.5 text-xs text-ink-soft">{t.waHint}</p>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h2 className="text-base font-semibold text-ink">{t.waTitle}</h2>
+            <HelpMark>{t.waHint}</HelpMark>
           </div>
         </div>
         {data && <StatusPill integration={data.connected ? data : null} />}
@@ -211,13 +214,15 @@ export function WhatsappSection() {
           ) : data && !isConnected && planLocked ? (
             <PlanFeatureNotice feature="whatsapp_confirmation" />
           ) : data ? (
-            <div className="space-y-5">
+            <div className={cn("grid gap-5", !isConnected && "@4xl:grid-cols-2 @4xl:items-start")}>
               {!isConnected && <SetupGuide />}
               <ConnectForm
                 appSecretSaved={appSecretSaved}
+                connected={isConnected ? integration.data as WhatsappIntegrationConnected : undefined}
                 onCancel={reconnecting ? () => setReconnecting(false) : undefined}
                 onDone={() => {
                   setReconnecting(false);
+                  onChanged?.();
                   void integration.refresh({ silent: true });
                 }}
               />
@@ -269,7 +274,7 @@ function SetupGuide() {
   const t = useT(STRINGS);
   const steps = [t.step1, t.step2, t.step3, t.step4, t.step5, t.step6];
   return (
-    <div className="rounded-lg bg-paper p-4 ring-1 ring-foreground/10">
+    <div className="rounded-lg bg-paper p-4 ring-1 ring-wash/10">
       <h3 className="text-sm font-medium text-ink">{t.guideTitle}</h3>
       <ol className="mt-3 space-y-2">
         {steps.map((s, i) => (
@@ -287,15 +292,17 @@ function SetupGuide() {
 
 /**
  * The App Secret is required unless one is saved already (a reconnect may
- * leave it empty to keep it): without it every webhook is refused.
+ * leave it empty to keep it): without it every webhook is refused. A reconnect
+ * opens on the number that is connected; only the token is asked for again,
+ * because it is never sent back to the browser.
  */
-function ConnectForm({ appSecretSaved, onCancel, onDone }: { appSecretSaved: boolean; onCancel?: () => void; onDone: () => void }) {
+function ConnectForm({ appSecretSaved, connected, onCancel, onDone }: { appSecretSaved: boolean; connected?: WhatsappIntegrationConnected; onCancel?: () => void; onDone: () => void }) {
   const workspaceId = useWorkspaceId();
   const t = useT(STRINGS);
   const toast = useToast();
-  const [phoneNumberId, setPhoneNumberId] = useState("");
+  const [phoneNumberId, setPhoneNumberId] = useState(connected?.phoneNumberId ?? "");
   const [accessToken, setAccessToken] = useState("");
-  const [businessAccountId, setBusinessAccountId] = useState("");
+  const [businessAccountId, setBusinessAccountId] = useState(connected?.businessAccountId ?? "");
   const [appSecret, setAppSecret] = useState("");
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -352,7 +359,7 @@ function ConnectForm({ appSecretSaved, onCancel, onDone }: { appSecretSaved: boo
     <form onSubmit={submit} className="space-y-4" noValidate>
       {planRefused && <PlanFeatureNotice feature="whatsapp_confirmation" />}
       {formError && <Alert variant="danger">{formError}</Alert>}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-end gap-4 sm:grid-cols-2">
         <TextField
           label={t.phoneNumberId}
           required
@@ -392,7 +399,7 @@ function ConnectForm({ appSecretSaved, onCancel, onDone }: { appSecretSaved: boo
         value={appSecret}
         onChange={(e) => setAppSecret(e.target.value)}
         error={errors.appSecret}
-        hint={appSecretSaved ? t.appSecretKeepHint : t.appSecretHint}
+        note={appSecretSaved ? t.appSecretKeepHint : t.appSecretHint}
       />
       <div className="flex justify-end gap-3">
         {onCancel && (
@@ -400,10 +407,7 @@ function ConnectForm({ appSecretSaved, onCancel, onDone }: { appSecretSaved: boo
             {t.cancelReconnect}
           </Button>
         )}
-        <Button
-          type="submit"
-          disabled={saving || !phoneNumberId.trim() || !accessToken.trim() || (!appSecretSaved && !appSecret.trim())}
-        >
+        <Button type="submit" disabled={saving}>
           {saving ? (
             <>
               <ZLoader size="sm" aria-hidden /> {t.connecting}
@@ -436,7 +440,7 @@ function ConnectedView({
             <p className="text-sm">{integration.lastError ?? "—"}</p>
           </div>
           <Button size="sm" onClick={onReconnect}>
-            <RefreshCw className="size-4" /> {t.reconnect}
+            <IconRefresh className="size-4" /> {t.reconnect}
           </Button>
         </Alert>
       )}
@@ -483,7 +487,7 @@ function ConnectedView({
         <Info label={t.lastVerified} value={formatRelativeTime(integration.lastVerifiedAt)} />
       </dl>
 
-      <div className="space-y-3 rounded-lg bg-paper p-4 ring-1 ring-foreground/10" data-search-anchor="whatsapp-webhook">
+      <div className="space-y-3 rounded-lg bg-paper p-4 ring-1 ring-wash/10" data-search-anchor="whatsapp-webhook">
         <div>
           <h3 className="text-sm font-medium text-ink">{t.webhookTitle}</h3>
           <p className="mt-1 text-xs text-ink-soft">{t.webhookHint}</p>
@@ -520,7 +524,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
   const t = useT(STRINGS);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value);
+      await copyOrThrow(value);
       toast.success(t.copied);
     } catch {
       toast.error(t.copyFailed);
@@ -536,7 +540,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
         {value}
       </code>
       <Button size="icon-sm" variant="ghost" onClick={copy} aria-label={fmt(t.copyLabel, { label })}>
-        <Copy className="size-4" />
+        <IconCopy className="size-4" />
       </Button>
     </div>
   );

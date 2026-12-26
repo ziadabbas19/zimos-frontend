@@ -1,17 +1,7 @@
 import { cn } from "@store-builder/ui";
 import { IconWallet } from "@/components/icons";
 import { ProviderLogo } from "@/components/ProviderLogo";
-import instapay from "@/assets/payments/instapay.png";
-import orange from "@/assets/payments/orange.png";
-import vodafone from "@/assets/payments/vodafone.png";
-import we from "@/assets/payments/we.png";
-
-/** The wallets a mobile-wallet transfer can be sent from, most used first. */
-const WALLETS = [
-  { src: vodafone, name: "Vodafone Cash" },
-  { src: orange, name: "Orange Cash" },
-  { src: we, name: "WE Pay" },
-];
+import { INSTAPAY_LOGO, WALLET_LOGOS } from "@/lib/paymentLogos";
 
 /**
  * A way of paying, recognised by its mark before its name is read: InstaPay's
@@ -23,12 +13,12 @@ const WALLETS = [
 export function PaymentMark({ code, kind, className }: { code: string; kind?: "manual" | "gateway"; className?: string }) {
   const key = code.toLowerCase().replace(/[-_\s]/g, "");
   if (key.includes("instapay")) {
-    return <img src={instapay} alt="" aria-hidden draggable={false} className={cn("h-9 w-auto shrink-0 object-contain", className)} />;
+    return <img src={INSTAPAY_LOGO} alt="" aria-hidden draggable={false} className={cn("h-9 w-auto shrink-0 object-contain", className)} />;
   }
   if (key.includes("wallet") || key.includes("cash")) {
     return (
       <span aria-hidden data-payment-mark="wallet" className={cn("flex shrink-0 items-center gap-1", className)}>
-        {WALLETS.map((wallet) => (
+        {WALLET_LOGOS.map((wallet) => (
           <img
             key={wallet.name}
             src={wallet.src}

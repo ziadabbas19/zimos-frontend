@@ -8,7 +8,6 @@ import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 const STRINGS = {
   en: {
     title: "Reset your password",
-    intro: "Enter your account's email and we'll send you a link to set a new password.",
     email: "Email",
     send: "Send reset link",
     sending: "Sending…",
@@ -21,7 +20,6 @@ const STRINGS = {
   },
   ar: {
     title: "إعادة تعيين كلمة المرور",
-    intro: "أدخل البريد الإلكتروني لحسابك وسنرسل إليك رابطًا لتعيين كلمة مرور جديدة.",
     email: "البريد الإلكتروني",
     send: "إرسال رابط إعادة التعيين",
     sending: "جارٍ الإرسال…",
@@ -82,7 +80,7 @@ export function ForgotPasswordPage() {
         </>
       ) : (
         <>
-          <AuthHeading title={t.title}>{t.intro}</AuthHeading>
+          <AuthHeading title={t.title} />
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {error && (

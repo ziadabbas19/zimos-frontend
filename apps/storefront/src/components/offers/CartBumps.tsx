@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { storefrontProductBumps, type ApiClient, type StorefrontProductBump } from "@store-builder/api-client";
 import { orderBumpOf, type OrderBumpOffer } from "@/lib/commerce";
 import type { ProductBumpsState } from "./StoreOffers";
@@ -18,6 +18,8 @@ export function useCartBumps(client: ApiClient, workspaceId: string, productIds:
   const [rows, setRows] = useState<StorefrontProductBump[]>([]);
   const [on, setOn] = useState<Record<string, boolean>>({});
   const [version, setVersion] = useState(0);
+  // Each product's add-ons, asked once: a change to the cart asks for the new product alone. A refusal is not kept.
+  const answers = useRef(new Map<string, Promise<StorefrontProductBump[]>>());
 
   useEffect(() => {
     if (!key) {
@@ -25,7 +27,17 @@ export function useCartBumps(client: ApiClient, workspaceId: string, productIds:
       return;
     }
     let cancelled = false;
-    Promise.all(key.split(",").map((id) => storefrontProductBumps(client, workspaceId, id).catch(() => [] as StorefrontProductBump[])))
+    const bumpsOf = (id: string) => {
+      const known = answers.current.get(id);
+      if (known) return known;
+      const asked = storefrontProductBumps(client, workspaceId, id).catch(() => {
+        answers.current.delete(id);
+        return [] as StorefrontProductBump[];
+      });
+      answers.current.set(id, asked);
+      return asked;
+    };
+    Promise.all(key.split(",").map(bumpsOf))
       .then((lists) => {
         if (cancelled) return;
         const byOffer = new Map<string, StorefrontProductBump>();
@@ -54,6 +66,9 @@ export function useCartBumps(client: ApiClient, workspaceId: string, productIds:
     isOn: (offerId) => Boolean(on[offerId]),
     toggle: (offerId, value) => setOn((current) => ({ ...current, [offerId]: value })),
     selected: bumps.filter((b) => on[b.offerId]),
-    reset: () => setVersion((v) => v + 1),
+    reset: () => {
+      answers.current.clear();
+      setVersion((v) => v + 1);
+    },
   };
 }

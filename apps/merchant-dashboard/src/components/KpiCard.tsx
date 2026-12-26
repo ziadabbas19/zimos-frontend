@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Card, cn } from "@store-builder/ui";
 import { useT } from "@/i18n/LocaleContext";
-import { formatPercentValue } from "@/lib/format";
+import { Change } from "@/components/board";
+import { IconTile, type TileTone } from "@/components/IconTile";
 
 const STRINGS = {
   en: { vsPrevious: "vs previous period", loading: "Loading…" },
@@ -18,6 +19,10 @@ interface KpiCardProps {
   hint?: string;
   to?: string;
   icon?: ReactNode;
+  /** The icon's colour, by what the figure is about (IconTile). */
+  tone?: TileTone;
+  /** The figure needs a look now (products that sold out): the one case where the icon is coloured. */
+  alert?: boolean;
   className?: string;
   /** The card as a skeleton of its own shape while the figure loads, so nothing moves when the number arrives. */
   loading?: boolean;
@@ -32,39 +37,34 @@ function Bone({ className }: { className?: string }) {
   return <span aria-hidden data-slot="kpi-bone" className={cn("block max-w-full animate-pulse rounded-full bg-paper-sunken motion-reduce:animate-none", className)} />;
 }
 
-export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, icon, className, loading = false, goodWhen = "up" }: KpiCardProps) {
+export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, icon, tone, alert = false, className, loading = false, goodWhen = "up" }: KpiCardProps) {
   const t = useT(STRINGS);
   const delta = deltaBasisPoints ?? null;
-  const up = delta !== null && delta > 0;
-  const down = delta !== null && delta < 0;
-  const good = goodWhen === "down" ? down : up;
-  const bad = goodWhen === "down" ? up : down;
   const body = (
-    <Card aria-busy={loading || undefined} className={cn("h-full gap-0 p-4", to && "transition-colors hover:border-primary/40", className)}>
+    <Card aria-busy={loading || undefined} className={cn("h-full min-h-24.5 gap-0 p-5 max-sm:p-3.5", to && "transition-colors hover:border-primary/40", className)}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium text-ink-soft">{label}</p>
+        <p className="text-[13px] leading-5 text-ink-soft">{label}</p>
         {icon && (
-          <span className="flex size-8 items-center justify-center rounded-[10px] bg-primary-soft text-primary [&>svg]:size-4">
+          <IconTile tone={tone} alert={alert} className="-mb-4.5 max-sm:-mb-2.5 max-sm:size-7.5 max-sm:[&>svg]:size-4">
             {icon}
-          </span>
+          </IconTile>
         )}
       </div>
       {loading ? (
         <>
-          <div className="mt-1 flex h-8 items-center">
+          <div className="mt-1 flex h-9 items-center">
             <Bone className="h-6 w-24" />
           </div>
           <Bone className="mt-2 h-3 w-28" />
           <span className="sr-only">{t.loading}</span>
         </>
       ) : (
-        <p className="tabular-nums mt-1 text-2xl font-semibold tracking-tight text-ink">{value}</p>
+        <p data-slot="figure" className="mt-1 text-2xl font-semibold text-ink tabular-nums">{value}</p>
       )}
       {loading ? null : delta !== null ? (
         <p className="mt-1 flex flex-wrap items-center gap-1 text-xs">
-          <span className={cn("font-medium", good && "text-success", bad && "text-danger", !up && !down && "text-ink-soft")}>
-            {up ? "▲" : down ? "▼" : "•"} {formatPercentValue(Math.abs(delta) / 10000)}
-          </span>
+          {/* The same arrow and colours as every other figure's change, the board's and the home's. */}
+          <Change pill percent={delta / 100} inverted={goodWhen === "down"} />
           <span className="text-ink-soft">{deltaLabel ?? t.vsPrevious}</span>
         </p>
       ) : hint ? (

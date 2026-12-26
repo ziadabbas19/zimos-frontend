@@ -456,7 +456,7 @@ function ActivateDialog({
       open
       onClose={onClose}
       title="Activate or change the plan"
-      description="Set this store's subscription by hand — for a payment received outside the platform, a partner or a test store."
+      description="Set this store's subscription by hand, for a payment received outside the platform, a partner or a test store."
       footer={
         <DialogFooter
           step={step}
@@ -484,7 +484,7 @@ function ActivateDialog({
           </Field>
           <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
             <input type="checkbox" className="size-4" checked={keepDates} onChange={(e) => setKeepDates(e.target.checked)} />
-            Only change the plan — keep the current period
+            Only change the plan and keep the current period
           </label>
           {!keepDates && (
             <>
@@ -879,7 +879,7 @@ function AddFeatureDialog({
           value={keys}
           onChange={setKeys}
           legend="Features"
-          disabled={live.map((key) => ({ key, reason: "Has an override — revoke it first" }))}
+          disabled={live.map((key) => ({ key, reason: "Has an override. Revoke it first" }))}
         />
         <TextField label="Until (optional)" type="date" min={tomorrow} value={until} onChange={(e) => setUntil(e.target.value)} hint="Leave empty for no end date. It stops applying by itself after this day." />
         <TextAreaField label="Reason" required value={reason} onChange={(e) => setReason(e.target.value)} rows={3} />

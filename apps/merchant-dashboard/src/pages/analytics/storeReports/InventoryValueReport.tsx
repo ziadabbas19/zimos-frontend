@@ -40,7 +40,7 @@ const STRINGS = {
     tableHint: "Units on hand × the variant's cost.",
     onHand: "On hand",
     reservedColumn: "Reserved",
-    free: "Free",
+    free: "Available",
     unitCost: "Unit cost",
     valueColumn: "Value",
     noCostHelp: "Open a product and add its cost to count it:",
@@ -299,9 +299,10 @@ export function InventoryValueReport() {
                 value={money(data.totals.value)}
                 hint={fmt(t.valueHint, { amount: money(data.totals.freeValue) })}
                 icon={<IconCoins />}
+                tone="green"
               />
-              <KpiCard label={t.reserved} value={money(reservedValue)} hint={t.reservedHint} icon={<IconLock />} />
-              <KpiCard label={t.units} value={formatCount(data.totals.units)} hint={pluralOf(t, "variants", data.totals.variants)} icon={<IconBoxes />} />
+              <KpiCard label={t.reserved} value={money(reservedValue)} hint={t.reservedHint} icon={<IconLock />} tone="amber" />
+              <KpiCard label={t.units} value={formatCount(data.totals.units)} hint={pluralOf(t, "variants", data.totals.variants)} icon={<IconBoxes />} tone="teal" />
             </ReportKpiStrip>
 
             {data.totals.withoutCost > 0 && <WithoutCostWarning data={data} t={t} />}

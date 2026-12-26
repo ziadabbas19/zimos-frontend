@@ -18,7 +18,7 @@
   --xs-display: "XS01 Display", "XS01 Display Fallback", "XS01 Display Fallback Android", var(--font-display), serif;
   --xs-ink: #333;
   --xs-ink-soft: #555;
-  --xs-muted: #999;
+  --xs-muted: #737373;
   --xs-accent: #6c7ae0;
   --xs-button: #717fe0;
   --xs-brand: #717fe0;
@@ -211,6 +211,28 @@
   }
   .xs-slider__arrow {
     display: none;
+  }
+}
+/* Where the words stand on a phone, when the merchant says: the same three places in every look,
+   clear of the dots and of a look's edge at the bottom. */
+@media (max-width: 767px) {
+  .xs-slider[data-phone-text] .xs-slider__inner {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 24px 20px 56px !important;
+  }
+  .xs-slider[data-phone-text="top"] .xs-slider__inner {
+    justify-content: flex-start !important;
+  }
+  .xs-slider[data-phone-text="middle"] .xs-slider__inner {
+    justify-content: center !important;
+  }
+  .xs-slider[data-phone-text="bottom"] .xs-slider__inner {
+    justify-content: flex-end !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -660,6 +682,59 @@ section:has(.xs-banners[data-xs-look="01"]) + section .xs-banners[data-xs-look="
 .xs-credit a {
   color: inherit;
   text-decoration: underline;
+}
+
+/* --- xs_banners as one row (XsBannerRow), over whatever columns a look gives its grid ---- */
+
+.xs-banners .xs-banners__grid.xs-banners__grid[data-layout="slider"] {
+  grid-template-columns: none !important;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 5 * 20px) / 6);
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Room for a picture that lifts under the pointer. */
+  padding-block: 4px;
+}
+.xs-banners__grid[data-layout="slider"]::-webkit-scrollbar {
+  display: none;
+}
+.xs-banners__grid[data-layout="slider"] > * {
+  scroll-snap-align: start;
+}
+.xs-banners__bar {
+  display: block;
+  width: 86px;
+  height: 5px;
+  margin: 22px auto 0;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--xs-ink) 12%, transparent);
+}
+.xs-banners__bar[hidden] {
+  display: none;
+}
+.xs-banners__bar::before {
+  content: "";
+  display: block;
+  width: var(--xs-share);
+  height: 100%;
+  margin-inline-start: var(--xs-at);
+  border-radius: inherit;
+  background: var(--xs-accent);
+}
+@media (max-width: 991px) {
+  .xs-banners .xs-banners__grid.xs-banners__grid[data-layout="slider"] {
+    grid-auto-columns: calc((100% - 3 * 16px) / 4);
+    gap: 16px;
+  }
+}
+@media (max-width: 639px) {
+  .xs-banners .xs-banners__grid.xs-banners__grid[data-layout="slider"] {
+    grid-auto-columns: 34%;
+    gap: 12px;
+  }
 }
 
 /* --- xs_products as a slider: one row, moved with the arrows or by swiping ---- */

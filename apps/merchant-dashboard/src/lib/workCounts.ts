@@ -24,7 +24,6 @@ const REFRESH_MS = 60_000;
 let state: { workspaceId: string | null; counts: WorkCounts } = { workspaceId: null, counts: EMPTY };
 const listeners = new Set<() => void>();
 let timer: number | undefined;
-let inFlight: Promise<void> | null = null;
 
 function emit() {
   listeners.forEach((fn) => fn());
@@ -42,63 +41,89 @@ const snapshot = () => state.counts;
 // Stores whose plan lacks reviews (403 PLAN_FEATURE_REQUIRED): not asked again until the dashboard reloads.
 const reviewsLocked = new Set<string>();
 
-function setReviews(workspaceId: string, reviews: number | null) {
-  if (state.workspaceId !== workspaceId || state.counts.reviews === reviews) return;
-  state = { workspaceId, counts: { ...state.counts, reviews } };
+/** The counts that are read together: an order that moved changes the first two, a thread or a review its own. */
+export type WorkCountsPart = "orders" | "unread" | "reviews";
+const PARTS: readonly WorkCountsPart[] = ["orders", "unread", "reviews"];
+
+const READERS: Record<WorkCountsPart, (workspaceId: string) => Promise<Partial<WorkCounts>>> = {
+  async orders(workspaceId) {
+    const [confirm, pipeline] = await Promise.allSettled([apiClient.getConfirmationQueueCounts(workspaceId), apiClient.getOrderPipeline(workspaceId)]);
+    return {
+      toConfirm: confirm.status === "fulfilled" ? (confirm.value?.pendingDue ?? null) : null,
+      toShip: pipeline.status === "fulfilled" ? (pipeline.value?.stages?.ready_to_ship ?? null) : null,
+    };
+  },
+  async unread(workspaceId) {
+    try {
+      return { unread: (await inboxListConversations(apiClient, workspaceId, INBOX_UNREAD_PARAMS))?.counts?.unread ?? null };
+    } catch {
+      return { unread: null };
+    }
+  },
+  async reviews(workspaceId) {
+    if (reviewsLocked.has(workspaceId)) return {};
+    try {
+      return { reviews: (await reviewsSummary(apiClient, workspaceId))?.pending ?? null };
+    } catch (err) {
+      if (apiErrorCode(err) === "PLAN_FEATURE_REQUIRED") reviewsLocked.add(workspaceId);
+      return { reviews: null };
+    }
+  },
+};
+
+const KEYS = Object.keys(EMPTY) as Array<keyof WorkCounts>;
+
+function show(workspaceId: string, read: Partial<WorkCounts>) {
+  if (state.workspaceId !== workspaceId) return;
+  const next = { ...state.counts, ...read };
+  if (KEYS.every((key) => next[key] === state.counts[key])) return;
+  state = { workspaceId, counts: next };
   emit();
 }
 
-async function load(workspaceId: string) {
-  if (inFlight) return inFlight;
-  inFlight = (async () => {
-    // Reviews waiting are asked alongside and written when they come: a slow answer never holds back the other counts.
-    if (!reviewsLocked.has(workspaceId)) {
-      void reviewsSummary(apiClient, workspaceId).then(
-        (counts) => setReviews(workspaceId, counts?.pending ?? null),
-        (err: unknown) => {
-          if (apiErrorCode(err) === "PLAN_FEATURE_REQUIRED") reviewsLocked.add(workspaceId);
-          setReviews(workspaceId, null);
-        }
-      );
-    }
-    const [confirm, pipeline, inbox] = await Promise.allSettled([
-      apiClient.getConfirmationQueueCounts(workspaceId),
-      apiClient.getOrderPipeline(workspaceId),
-      inboxListConversations(apiClient, workspaceId, INBOX_UNREAD_PARAMS),
-    ]);
-    if (state.workspaceId !== workspaceId) return;
-    const next: WorkCounts = {
-      toConfirm: confirm.status === "fulfilled" ? (confirm.value?.pendingDue ?? null) : null,
-      toShip: pipeline.status === "fulfilled" ? (pipeline.value?.stages?.ready_to_ship ?? null) : null,
-      unread: inbox.status === "fulfilled" ? (inbox.value?.counts?.unread ?? null) : null,
-      reviews: state.counts.reviews,
-    };
-    const prev = state.counts;
-    if (prev.toConfirm !== next.toConfirm || prev.toShip !== next.toShip || prev.unread !== next.unread || prev.reviews !== next.reviews) {
-      state = { workspaceId, counts: next };
-      emit();
-    }
-  })().finally(() => {
-    inFlight = null;
-  });
-  return inFlight;
+/** Each part being read, and whether something changed since it was asked. */
+const reading = new Map<string, { again: boolean }>();
+
+/**
+ * Reads one part and shows it when it comes, so a slow answer never holds back
+ * the others. Asked while it is already being read: one request, unless
+ * `changed` — that answer may have left before the change, so it is read once more.
+ */
+async function load(workspaceId: string, part: WorkCountsPart, changed = false) {
+  const key = `${workspaceId}:${part}`;
+  const running = reading.get(key);
+  if (running) {
+    running.again ||= changed;
+    return;
+  }
+  const entry = { again: false };
+  reading.set(key, entry);
+  try {
+    show(workspaceId, await READERS[part](workspaceId));
+  } finally {
+    reading.delete(key);
+    if (entry.again && state.workspaceId === workspaceId) void load(workspaceId, part);
+  }
 }
+
+const loadAll = (workspaceId: string) => PARTS.forEach((part) => void load(workspaceId, part));
 
 function start(workspaceId: string) {
   if (state.workspaceId !== workspaceId) {
     state = { workspaceId, counts: EMPTY };
     emit();
   }
-  void load(workspaceId);
+  loadAll(workspaceId);
   window.clearInterval(timer);
   timer = window.setInterval(() => {
-    if (document.visibilityState === "visible" && state.workspaceId) void load(state.workspaceId);
+    if (document.visibilityState === "visible" && state.workspaceId) loadAll(state.workspaceId);
   }, REFRESH_MS);
 }
 
-/** Ask for fresh counts now — after confirming an order, booking a courier, reading a thread. */
-export function refreshWorkCounts() {
-  if (state.workspaceId) void load(state.workspaceId);
+/** Ask for fresh counts now — after confirming an order, booking a courier, reading a thread: `parts`, or all of them. */
+export function refreshWorkCounts(...parts: WorkCountsPart[]) {
+  const { workspaceId } = state;
+  if (workspaceId) (parts.length > 0 ? parts : PARTS).forEach((part) => void load(workspaceId, part, true));
 }
 
 /**
@@ -121,7 +146,7 @@ export function useWorkCounts(workspaceId: string | null | undefined): WorkCount
     if (!workspaceId) return;
     start(workspaceId);
     const onVisible = () => {
-      if (document.visibilityState === "visible") refreshWorkCounts();
+      if (document.visibilityState === "visible") loadAll(workspaceId);
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);

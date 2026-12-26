@@ -47,12 +47,12 @@ export function PageSwitcher({
   const [open, setOpen] = useState(false);
   if (!page) return null;
 
-  const PageIcon = page.pageType === "home" ? IconHome : IconPage;
+  const PageIcon = !title && page.pageType === "home" ? IconHome : IconPage;
   const list = (
     <PageTabs
       variant="list"
       pages={pages}
-      selectedId={page.id}
+      selectedId={title ? null : page.id}
       onSelect={(pageId) => {
         setOpen(false);
         onSelect(pageId);

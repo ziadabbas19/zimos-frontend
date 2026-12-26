@@ -51,6 +51,33 @@ describe("a merchant's video on the store", () => {
     expect(box().className).not.toContain("rounded-2xl");
   });
 
+  it("shows the cover of a Facebook reel first, upright, then plays it with a way to its own page", () => {
+    const { container } = render(
+      <VideoSection {...words} url="https://www.facebook.com/reel/1234567890123" title="Reel" cover="https://cdn.example.com/cover.jpg" watchOnSites={{ facebook: "Watch it on Facebook", instagram: "Watch it on Instagram" }} />
+    );
+    expect((container.querySelector('[data-slot="video-frame"]') as HTMLElement).style.aspectRatio).toBe("9 / 16");
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(container.querySelector("img")?.getAttribute("src")).toBe("https://cdn.example.com/cover.jpg");
+    fireEvent.click(screen.getByRole("button", { name: "Play video: Reel" }));
+    expect(screen.getByTitle("Reel").getAttribute("src")).toMatch(/^https:\/\/www\.facebook\.com\/plugins\/video\.php\?href=.*autoplay=true$/);
+    expect(screen.getByRole("link", { name: "Watch it on Facebook" }).getAttribute("href")).toBe("https://www.facebook.com/reel/1234567890123/");
+  });
+
+  it("plays one at a time: starting one brings the other's cover back", () => {
+    render(
+      <>
+        <VideoSection {...words} url="https://www.instagram.com/reel/Cabc12345/" title="One" />
+        <VideoSection {...words} url="https://www.instagram.com/reel/Cabc67890/" title="Two" />
+      </>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Play video: One" }));
+    expect(screen.getByTitle("One")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Play video: Two" }));
+    expect(screen.getByTitle("Two")).toBeTruthy();
+    expect(screen.queryByTitle("One")).toBeNull();
+    expect(screen.getByRole("button", { name: "Play video: One" })).toBeTruthy();
+  });
+
   it("shows the caption under the video", () => {
     render(<VideoSection {...words} url="https://cdn.example.com/film.mp4" caption="Made in Cairo" />);
     expect(screen.getByText("Made in Cairo").tagName).toBe("FIGCAPTION");

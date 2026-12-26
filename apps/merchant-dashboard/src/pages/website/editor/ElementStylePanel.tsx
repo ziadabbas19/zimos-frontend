@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useState, type ReactNode } from "react";
 import { Button, Input, cn } from "@store-builder/ui";
 import type { PageElement } from "@store-builder/api-client";
@@ -12,6 +13,7 @@ import { fontTarget } from "@/components/fonts/fontFocus";
 import { pageLevels, useEditorFonts } from "@/lib/editorFonts";
 import { elementTakesFont } from "@store-builder/ui/fonts";
 import { withFont } from "./canvasEdits";
+import { BUTTON_TYPES } from "./xsBlocks";
 
 /**
  * The look of one element.
@@ -49,6 +51,7 @@ const STRINGS = {
     style: "Style",
     layout: "Layout",
     color: "Text colour",
+    buttonColor: "Text colour on buttons",
     background: "Background colour",
     fontSize: "Text size (px)",
     fontWeight: "Text weight",
@@ -96,6 +99,7 @@ const STRINGS = {
     style: "الشكل",
     layout: "التخطيط",
     color: "لون النص",
+    buttonColor: "لون النص على الأزرار",
     background: "لون الخلفية",
     fontSize: "حجم النص (px)",
     fontWeight: "سمك النص",
@@ -118,7 +122,7 @@ const STRINGS = {
     marginBottom: "الخارجية: أسفل",
     unset: "الافتراضي",
     fontGroup: "الخط",
-    fontHint: "الخط العربي والإنجليزي لهذا العنصر. على الافتراضي بيتبع القسم، ثم الصفحة، ثم خطوط المتجر.",
+    fontHint: "الخط العربي والإنجليزي لهذا العنصر. على الافتراضي يتبع القسم، ثم الصفحة، ثم خطوط المتجر.",
     start: "البداية",
     center: "الوسط",
     end: "النهاية",
@@ -145,7 +149,8 @@ type Key = keyof T;
 /** Which of the two old tabs a field belonged to. */
 type Half = "style" | "layout";
 
-type Spec = { key: Key; half: Half } & (
+/** `only`: the element types a field is offered on; left out, every one. */
+type Spec = { key: Key; half: Half; only?: (type: string) => boolean } & (
   | { kind: "number"; min: number; max: number; step?: number; narrow?: boolean }
   | { kind: "colour" }
   | { kind: "select"; options: Array<{ value: string; label: Key }>; numeric?: boolean }
@@ -165,6 +170,8 @@ const GROUPS: GroupSpec[] = [
     title: "groupText",
     fields: [
       { key: "color", kind: "colour", half: "style" },
+      // A template band's buttons keep their own words' colour: "color" doesn't reach them (storefront elementStyle.ts).
+      { key: "buttonColor", kind: "colour", half: "style", only: (type) => (BUTTON_TYPES as readonly string[]).includes(type) },
       { key: "fontSize", kind: "number", min: 8, max: 160, half: "style" },
       {
         key: "fontWeight",
@@ -349,7 +356,7 @@ export function ElementStylePanel({
   showHide?: boolean;
 }) {
   const locale = useEditorLocale();
-  const t: T = STRINGS[locale] as unknown as T;
+  const t: T = textIn(STRINGS, locale) as unknown as T;
   const ti = inspectorUi(locale);
   const editorFonts = useEditorFonts();
   const [device, setDevice] = useState<StyleDevice>("base");
@@ -461,7 +468,7 @@ export function ElementStylePanel({
   const changed = (["tablet", "mobile"] as const).filter((d) => Object.keys(styles[d] ?? {}).length > 0);
 
   const groups = GROUPS.map((group) => {
-    const specs = group.fields.filter((spec) => shows(spec.half));
+    const specs = group.fields.filter((spec) => shows(spec.half) && (!spec.only || spec.only(element.type)));
     if (specs.length === 0) return null;
     const keys = specs.map((spec) => spec.key as string);
     const setHere = keys.filter((key) => own[key] !== undefined).length;
@@ -614,7 +621,7 @@ export function ElementTabs({
   onChange: (tab: ElementTab) => void;
 }) {
   const locale = useEditorLocale();
-  const t = STRINGS[locale];
+  const t = textIn(STRINGS, locale);
   return (
     <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {(["content", "style", "layout"] as const).map((tab) => (

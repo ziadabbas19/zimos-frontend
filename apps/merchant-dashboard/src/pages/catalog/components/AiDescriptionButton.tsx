@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { IconSparkle } from "@/components/icons";
 import { Button } from "@store-builder/ui";
 import type { AiDialect, AiProductOutput } from "@store-builder/api-client";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -13,14 +13,14 @@ const STRINGS = {
     writing: "Writing…",
     language: "AI language",
     needName: "Type the product name first.",
-    hint: "The AI fills the description from the name; nothing is saved until you save the product.",
+    hint: "Written from the name. Nothing is saved until you save the product.",
   },
   ar: {
     write: "اكتب بالذكاء الاصطناعي",
     writing: "جارٍ الكتابة…",
     language: "لغة الذكاء الاصطناعي",
     needName: "اكتب اسم المنتج أولًا.",
-    hint: "الذكاء الاصطناعي يملأ الوصف من الاسم؛ لا يُحفظ شيء حتى تحفظ المنتج.",
+    hint: "يُكتب من الاسم. لا يُحفظ شيء حتى تحفظ المنتج.",
   },
 } satisfies Messages;
 
@@ -63,7 +63,7 @@ export function AiDescriptionButton({ name, onWritten }: { name: string; onWritt
           ))}
         </Select>
         <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => void write()} disabled={busy}>
-          <Sparkles className="size-4" aria-hidden />
+          <IconSparkle className="size-4" aria-hidden />
           {busy ? t.writing : t.write}
         </Button>
       </div>

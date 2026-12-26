@@ -60,7 +60,7 @@ function Rows({
         const body = (
           <>
             <div className="absolute inset-y-0.5 start-0 rounded bg-primary/10" style={{ width: `${Math.round((row.y / max) * 100)}%` }} aria-hidden />
-            <span className="relative min-w-0 flex-1 truncate text-sm text-ink" dir="auto">
+            <span className="relative min-w-0 flex-1 truncate text-sm text-ink ltr:text-left rtl:text-right" dir="auto">
               {render ? render(row.x) : row.x || "—"}
             </span>
             <span className="tabular-nums relative shrink-0 text-sm font-medium text-ink">

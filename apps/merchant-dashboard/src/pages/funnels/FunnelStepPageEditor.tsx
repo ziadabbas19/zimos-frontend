@@ -38,8 +38,7 @@ import { SHELL_STRINGS } from "../website/editor/shell/shellStrings";
 import type { EditorDocument } from "../website/editor/shell/useEditorDocument";
 import { useEditorShortcuts } from "../website/editor/shell/useEditorGuards";
 import {
-  EDITOR_DEVICES,
-  useStoredChoice,
+  deviceOfThisScreen,
   useStoredFlag,
   type EditorDevice,
   type PreviewControls,
@@ -183,6 +182,7 @@ function StepPageEditor({
   const shell = useT(SHELL_STRINGS);
   const page = useT(PAGE_STRINGS);
   const locale = useEditorLocale();
+  const { language } = useLocale();
   const ui = editorUi(locale);
   const toast = useToast();
 
@@ -199,8 +199,9 @@ function StepPageEditor({
   const wide = width >= WIDE_BOX;
   /** Room for the device switch; under it the box IS the phone. */
   const roomy = width >= ROOMY_BOX;
-  // Remembered in this browser, apart from the store editor's own choices.
-  const [device, setDevice] = useStoredChoice<EditorDevice>("zimos:funnel-page-editor:device", "phone", EDITOR_DEVICES);
+  // The stage opens on the screen the merchant is using, like the store editor's;
+  // the panels are remembered in this browser, apart from the store editor's own choices.
+  const [device, setDevice] = useState<EditorDevice>(deviceOfThisScreen);
   const [startShown, setStartShown] = useStoredFlag("zimos:funnel-page-editor:start-panel", true);
   const [endShown, setEndShown] = useStoredFlag("zimos:funnel-page-editor:end-panel", true);
   const shownDevice: EditorDevice = roomy ? device : "phone";
@@ -251,7 +252,7 @@ function StepPageEditor({
     selected && selectedElementId && sectionElements(selected).some((el) => el.id === selectedElementId) ? selectedElementId : null;
   // What Delete acts on: the element the merchant picked, else the section.
   const keyElementId = elementId !== autoElementId ? elementId : null;
-  const labels = useMemo(() => Object.fromEntries(sections.map((s) => [s.id, sectionLabel(s, locale)])), [sections, locale]);
+  const labels = useMemo(() => Object.fromEntries(sections.map((s) => [s.id, sectionLabel(s, locale)])), [sections, language, locale]);
   const inlineText = useMemo(() => inlineTextIds(sections), [sections]);
   const hasSettings = onSeoChange !== undefined;
 
@@ -306,7 +307,7 @@ function StepPageEditor({
 
   /** Escape: the element, then its section, then nothing. True when there was something to let go of. */
   function stepSelectionUp(): boolean {
-    if (elementId) {
+    if (keyElementId) {
       setSelectedElementId(null);
       return true;
     }
@@ -643,7 +644,8 @@ function StepPageEditor({
               device={shownDevice}
               onDeviceChange={setDevice}
               fit
-              selectedElementId={elementId}
+              // An element that only opened with its section is not picked on the page: the section keeps its bar.
+              selectedElementId={keyElementId}
               onSelectElement={selectElement}
               onSectionAction={edits.act}
               onPickFont={pickFont}

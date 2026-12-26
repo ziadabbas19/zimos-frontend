@@ -21,7 +21,7 @@ const TEXT = {
   ar: {
     reward: (label: string) => `مكافأة: ${label}`,
     automatic: "خصم تلقائي",
-    saved: (amount: string) => `وفّرت ${amount} في الطلب ده`,
+    saved: (amount: string) => `وفّرت ${amount} في هذا الطلب`,
   },
 };
 

@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/LocaleContext";
 import { useEffect, useState } from "react";
 import { themesList, type CatalogTheme } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -75,7 +76,7 @@ export function useThemeCatalog(): ThemeCatalog {
     },
     locked: (theme) => lockedPrice(theme) !== null,
     price: lockedPrice,
-    name: (theme, locale) => entry(theme)?.name[locale] || THEME_SPECS[theme].name[locale],
-    description: (theme, locale) => entry(theme)?.description[locale] || THEME_SPECS[theme].description[locale],
+    name: (theme, locale) => textIn(entry(theme)?.name, locale) || textIn(THEME_SPECS[theme].name, locale),
+    description: (theme, locale) => textIn(entry(theme)?.description, locale) || textIn(THEME_SPECS[theme].description, locale),
   };
 }

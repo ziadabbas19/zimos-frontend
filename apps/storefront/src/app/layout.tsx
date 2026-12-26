@@ -3,6 +3,7 @@ import "./globals.css";
 // The original look's Fraunces, Plus Jakarta Sans and Tajawal, self-hosted (baseFonts.ts).
 import "./baseFonts";
 import { CartProvider } from "@/lib/CartProvider";
+import { ALWAYS_LIGHT_ENABLED } from "@/lib/features";
 
 export const metadata: Metadata = {
   title: "Zimos Store",
@@ -10,7 +11,9 @@ export const metadata: Metadata = {
 };
 
 /** Set the theme class before first paint — no flash of the wrong theme. */
-const themeScript = `(function(){try{var e=document.documentElement,s=null;try{s=localStorage.getItem("theme")}catch(_){}var d=s==="dark"||(s!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);e.classList.toggle("dark",d);e.style.colorScheme=d?"dark":"light"}catch(_){}})();`;
+const deviceThemeScript = `(function(){try{var e=document.documentElement,s=null;try{s=localStorage.getItem("theme")}catch(_){}var d=s==="dark"||(s!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);e.classList.toggle("dark",d);e.style.colorScheme=d?"dark":"light"}catch(_){}})();`;
+/** With ALWAYS_LIGHT_ENABLED the device is not asked: every page opens light, and the browser draws its own parts light too. */
+const themeScript = ALWAYS_LIGHT_ENABLED ? `(function(){try{document.documentElement.style.colorScheme="light"}catch(_){}})();` : deviceThemeScript;
 
 /**
  * The root layout can't know which store (or which locale) a request is for, so

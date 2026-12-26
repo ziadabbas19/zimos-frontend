@@ -14,11 +14,11 @@ import { useSearchParams } from "react-router-dom";
 import { cn } from "@store-builder/ui";
 import { IconCaretLeft, IconCaretRight, IconClose, IconSearch, type IconComponent } from "@/components/icons";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { matchScore, type Searchable } from "@/lib/search/match";
 import { revealSearchTarget } from "@/lib/search/reveal";
 import { SEARCH_UI_STRINGS } from "@/lib/search/searchStrings";
-import { entriesInScope, isEntryShown, type SearchEntry, type SearchScope } from "@/lib/search/siteIndex";
+import type { SearchEntry, SearchScope } from "@/lib/search/siteIndex";
 import { usePlanLocks } from "@/lib/search/usePlanLocks";
 import { SettingsIconTile, type SettingsTone } from "./SettingsPane";
 
@@ -142,6 +142,35 @@ function groupSections(sections: ReadonlyArray<SettingsSectionDef>): ListGroup[]
   return groups;
 }
 
+type SiteIndex = typeof import("@/lib/search/siteIndex");
+// Kept once fetched: the next settings page searches with it from its first letter.
+let siteIndex: SiteIndex | null = null;
+
+/**
+ * The dashboard's search index, for the search of one settings page. It holds
+ * every page, tab and setting with the words of their pages, so a page opens
+ * without it: it is fetched when the search field is entered. Until it is here
+ * (or if it does not come: the next visit to the field asks again) the search
+ * reads the sections' own words.
+ */
+function useSiteIndex(): [SiteIndex | null, () => void] {
+  const [index, setIndex] = useState(siteIndex);
+  const ask = useCallback(() => {
+    if (siteIndex) {
+      setIndex(siteIndex);
+      return;
+    }
+    import("@/lib/search/siteIndex").then(
+      (loaded) => {
+        siteIndex = loaded;
+        setIndex(loaded);
+      },
+      () => undefined
+    );
+  }, []);
+  return [index, ask];
+}
+
 function shown(node: ReactNode): boolean {
   return node !== null && node !== undefined && node !== false && node !== "";
 }
@@ -150,7 +179,7 @@ function shown(node: ReactNode): boolean {
 function ListBadge({ value }: { value: ReactNode }) {
   if (typeof value === "number" || typeof value === "string") {
     return (
-      <span className="zimos-settings-badge inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-ink/8 px-1.5 text-[11px] leading-none font-semibold text-ink-soft tabular-nums lg:group-aria-[current=page]/item:bg-white/25 lg:group-aria-[current=page]/item:text-current">
+      <span className="zimos-settings-badge inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-wash/8 px-1.5 text-[11px] leading-none font-semibold text-ink-soft tabular-nums lg:group-aria-[current=page]/item:bg-white/25 lg:group-aria-[current=page]/item:text-current">
         {typeof value === "number" ? fmt("{n}", { n: value }) : value}
       </span>
     );
@@ -166,9 +195,11 @@ type Entrance = "none" | "push" | "list" | "swap";
  * settings, Shipping, Payments, Apps): a searchable list of sections and one
  * section in the pane.
  *
- * From `lg` up: two columns inside the page — the list as a pane 17rem wide
- * that stays under the toolbar and scrolls by itself, and the section beside
- * it (46rem at most). With no section chosen the first one is shown, and
+ * From `lg` up: two columns as wide as every other page — the list as a pane
+ * 17rem wide that stays under the toolbar and scrolls by itself, and the
+ * section beside it in all the room that is left. The section is a size
+ * container, so its cards and forms take a second column by the room they
+ * have (`@4xl:`), not by the window's. With no section chosen the first one is shown, and
  * asked for through `onSelect` so the URL says so too.
  *
  * Below `lg`: one column, like Settings on an iPhone. With no section chosen
@@ -236,10 +267,11 @@ export function SettingsLayout({
   }
 
   // This page's part of the index, for this role: each section, and the single settings in it.
+  const [searchIndex, askSearchIndex] = useSiteIndex();
   const targets = useMemo(() => {
-    const entries = searchScope ? entriesInScope(searchScope).filter((entry) => isEntryShown(entry, role, permissions)) : [];
+    const entries = searchScope && searchIndex ? searchIndex.entriesInScope(searchScope).filter((entry) => searchIndex.isEntryShown(entry, role, permissions)) : [];
     return entries.map((entry) => ({ entry, searchable: withinPage(entry) }));
-  }, [searchScope, role, permissions]);
+  }, [searchScope, searchIndex, role, permissions]);
   const searching = query.trim() !== "";
   const locked = usePlanLocks(currentWorkspace?.id, searching && targets.some(({ entry }) => entry.plan));
 
@@ -408,11 +440,13 @@ export function SettingsLayout({
       data-view={listIsPage ? "list" : "section"}
       className={cn(
         // --settings-dir: which way "the end side" is, for the two slides (glass/settings.css keyframes).
-        "zimos-settings mx-auto w-full max-w-[46rem] [--settings-dir:1] rtl:[--settings-dir:-1]",
-        "lg:grid lg:max-w-[64.5rem] lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-6",
+        "zimos-settings w-full max-w-6xl [--settings-dir:1] rtl:[--settings-dir:-1]",
+        "lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-5 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-6",
         className
       )}
     >
+      {/* From lg the open tab over the page already says it, so there it is only read out and the columns start at the top. */}
+      <h1 className={cn("mb-4 px-1 font-display text-2xl font-semibold text-balance text-ink lg:sr-only", !listIsPage && "max-lg:hidden")}>{title}</h1>
       <div
         data-slot="settings-list"
         className={cn(
@@ -421,19 +455,15 @@ export function SettingsLayout({
           entrance === "list" &&
             "max-lg:motion-safe:animate-[settings-list-in_var(--dur-move)_var(--ease-spring)_backwards]",
           // From lg: a pane that stays under the toolbar; its header is fixed and the sections scroll inside it.
-          "lg:sticky lg:top-22 lg:flex lg:max-h-[calc(100dvh-7.5rem)] lg:flex-col lg:rounded-3xl lg:bg-paper-raised lg:shadow-[var(--shadow-card)] lg:ring-1 lg:ring-line"
+          "lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-8rem)] lg:flex-col lg:rounded-[var(--radius-card)] lg:bg-paper-raised lg:shadow-[var(--shadow-card)] lg:ring-1 lg:ring-line"
         )}
       >
-        <div className="lg:px-3 lg:pt-4">
-          {/* The dashboard sizes every h1 in a page at 1.75rem; in the 17rem pane it is one step smaller. */}
-          <h1 className="px-1 font-display text-2xl font-semibold text-balance text-ink lg:px-2 lg:text-[1.375rem]! lg:leading-7!">
-            {title}
-          </h1>
+        <div className="lg:px-3 lg:pt-3">
           {/* A label, so a press anywhere on the pill lands in the field. */}
           <label
             data-slot="settings-search"
             className={cn(
-              "zimos-settings-search mt-3 flex h-11 cursor-text items-center rounded-full bg-paper-raised text-ink ring-1 ring-line lg:h-10 lg:bg-paper-sunken lg:pointer-coarse:h-11",
+              "zimos-settings-search flex h-11 cursor-text items-center rounded-[var(--radius)] bg-paper-raised text-ink ring-1 ring-line lg:h-10 lg:bg-paper-sunken lg:pointer-coarse:h-11",
               "transition-[background-color,box-shadow] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
               "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-primary"
             )}
@@ -448,6 +478,7 @@ export function SettingsLayout({
               autoCorrect="off"
               spellCheck={false}
               value={query}
+              onFocus={searchScope ? askSearchIndex : undefined}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={onSearchKeyDown}
               placeholder={searchPlaceholder ?? t.search}
@@ -469,7 +500,7 @@ export function SettingsLayout({
                   searchRef.current?.focus();
                 }}
                 // 32px to the eye, 44px to the thumb: the ring of air around it is part of the target.
-                className="relative me-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] before:absolute before:-inset-1.5 before:content-[''] hover:bg-ink/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
+                className="relative me-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-[scale,background-color,color] duration-[var(--dur-fade)] ease-[var(--ease-out)] before:absolute before:-inset-1.5 before:content-[''] hover:bg-wash/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100"
               >
                 <IconClose className="size-4" aria-hidden />
               </button>
@@ -493,7 +524,7 @@ export function SettingsLayout({
                 {group.heading !== null && (
                   <h2
                     id={headingId}
-                    className="zimos-settings-heading mb-1.5 px-4 text-[13px] leading-5 font-semibold text-ink-soft lg:mb-1 lg:px-2.5 lg:text-[11px] lg:leading-4"
+                    className="zimos-settings-heading mb-1.5 px-4 text-[13px] leading-5 font-semibold text-ink-soft lg:mb-1 lg:px-2.5 lg:text-xs lg:leading-4"
                   >
                     {group.heading}
                   </h2>
@@ -502,7 +533,7 @@ export function SettingsLayout({
                 <ul
                   role="list"
                   aria-labelledby={group.heading !== null ? headingId : undefined}
-                  className="zimos-settings-list-group max-lg:rounded-[1.25rem] max-lg:bg-card max-lg:shadow-[var(--shadow-card)] max-lg:ring-1 max-lg:ring-line lg:flex lg:flex-col lg:gap-0.5"
+                  className="zimos-settings-list-group max-lg:rounded-[var(--radius-card)] max-lg:bg-card max-lg:shadow-[var(--shadow-card)] max-lg:ring-1 max-lg:ring-line lg:flex lg:flex-col lg:gap-0.5"
                 >
                   {group.items.map((section) => {
                     const selected = section.id === shownId;
@@ -531,14 +562,14 @@ export function SettingsLayout({
                           className={cn(
                             "zimos-settings-item group/item relative flex w-full cursor-pointer items-center gap-3 text-start select-none",
                             // Phone: a 52px row of the card.
-                            "min-h-13 px-4 py-2 max-lg:group-first/li:rounded-t-[1.25rem] max-lg:group-last/li:rounded-b-[1.25rem]",
+                            "min-h-13 px-4 py-2 max-lg:group-first/li:rounded-t-[var(--radius-card)] max-lg:group-last/li:rounded-b-[var(--radius-card)]",
                             // From lg: a 40px pill, the tile tucked into its start.
-                            "lg:h-10 lg:min-h-0 lg:gap-2.5 lg:rounded-full lg:py-0 lg:pe-3 lg:pointer-coarse:h-11",
+                            "lg:h-10 lg:min-h-0 lg:gap-2.5 lg:rounded-[var(--radius)] lg:py-0 lg:pe-3 lg:pointer-coarse:h-11",
                             section.icon ? "lg:ps-1.5" : "lg:ps-3.5",
                             "transition-[background-color,color,scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
                             "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:focus-visible:outline-offset-2",
-                            "max-lg:hover:bg-ink/4 max-lg:active:bg-ink/8 lg:active:scale-[0.97] motion-reduce:active:scale-100",
-                            selected ? "text-ink lg:bg-primary lg:text-primary-foreground" : "text-ink lg:hover:bg-ink/5"
+                            "max-lg:hover:bg-wash/4 max-lg:active:bg-wash/8 lg:active:scale-[0.97] motion-reduce:active:scale-100",
+                            selected ? "text-ink lg:bg-primary lg:text-primary-foreground" : "text-ink lg:hover:bg-wash/5"
                           )}
                         >
                           {section.icon && (
@@ -554,7 +585,7 @@ export function SettingsLayout({
                             {via ? (
                               // The setting the search found in this section, at every width.
                               <span className="mt-0.5 block truncate text-[13px] leading-[1.125rem] text-ink-soft lg:text-xs lg:leading-4 lg:group-aria-[current=page]/item:text-primary-foreground/80">
-                                {via.title[locale]}
+                                {textIn(via.title, locale)}
                               </span>
                             ) : (
                               section.description && (
@@ -595,7 +626,7 @@ export function SettingsLayout({
           key={shownId ?? "none"}
           data-slot="settings-detail"
           className={cn(
-            "zimos-settings-detail min-w-0 lg:max-w-[46rem]",
+            "zimos-settings-detail @container min-w-0",
             listIsPage && "max-lg:hidden",
             entrance === "push" &&
               "max-lg:motion-safe:animate-[settings-pane-in_var(--dur-move)_var(--ease-spring)_backwards]",

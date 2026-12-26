@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { HelpMark } from "@/components/HelpMark";
 import { EmptyState } from "@/components/EmptyState";
 import { IconQuestions } from "@/components/icons";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -58,7 +59,7 @@ export function ProductQuestionsSection({ productId }: { productId: string }) {
           context="product"
           compact
           label={t.productTitle}
-          empty={<EmptyState icon={<IconQuestions aria-hidden />} title={t.productEmpty} description={t.productEmptyBody} className="py-8" />}
+          empty={<EmptyState icon={<IconQuestions aria-hidden />} title={t.productEmpty} className="py-8" />}
         />
       </ProductPageCard>
     );
@@ -68,13 +69,15 @@ export function ProductQuestionsSection({ productId }: { productId: string }) {
     <section ref={section} id="questions" className="scroll-mt-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-display text-lg font-medium text-ink">
-            {t.productTitle}
-            {waiting > 0 && (
-              <StatusBadge value="pending" tone="warning" text={fmt(t.pendingBadge, { count: waiting })} className="ms-2 align-middle" />
-            )}
-          </h2>
-          <p className="mt-0.5 text-sm text-ink-soft">{t.productHint}</p>
+          <div className="flex items-center gap-1.5">
+            <h2 className="font-display text-base font-semibold text-ink">
+              {t.productTitle}
+              {waiting > 0 && (
+                <StatusBadge value="pending" tone="warning" text={fmt(t.pendingBadge, { count: waiting })} className="ms-2 align-middle" />
+              )}
+            </h2>
+            <HelpMark>{t.productHint}</HelpMark>
+          </div>
         </div>
         <ViewLink
           to="/questions"
@@ -90,7 +93,7 @@ export function ProductQuestionsSection({ productId }: { productId: string }) {
           context="product"
           compact
           label={t.productTitle}
-          empty={<EmptyState icon={<IconQuestions aria-hidden />} title={t.productEmpty} description={t.productEmptyBody} className="py-8" />}
+          empty={<EmptyState icon={<IconQuestions aria-hidden />} title={t.productEmpty} className="py-8" />}
         />
       </div>
     </section>

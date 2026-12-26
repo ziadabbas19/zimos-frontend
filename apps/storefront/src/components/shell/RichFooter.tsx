@@ -154,7 +154,7 @@ export function RichFooter({
           </div>
         )}
         {/* The store's own stars, to its reviews page; nothing before its first counted review. */}
-        <StoreRatingBadge store={store} locale={locale} className="transition-colors hover:text-primary" starClass="text-primary" />
+        <StoreRatingBadge store={store} className="transition-colors hover:text-primary" starClass="text-primary" />
         {!brandingRemoved(store) && <PoweredByZimos label={t.footer.poweredBy} />}
       </div>
     </footer>

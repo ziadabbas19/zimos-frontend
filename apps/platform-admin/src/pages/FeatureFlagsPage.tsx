@@ -372,7 +372,7 @@ function TargetsModal({
             {unknownIds.length} targeted id{unknownIds.length === 1 ? " is" : "s are"} not in the current workspace list and will be kept.
           </p>
         )}
-        <ul className="scroll-thin max-h-72 divide-y divide-line overflow-y-auto rounded-[0.875rem] border border-line">
+        <ul className="max-h-72 divide-y divide-line overflow-y-auto rounded-[0.875rem] border border-line">
           {visible.length === 0 ? (
             <li className="px-3 py-4 text-center text-sm text-ink-soft">No workspaces match.</li>
           ) : (

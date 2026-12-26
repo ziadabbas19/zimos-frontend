@@ -12,8 +12,10 @@ import { apiClient } from "@/lib/apiClient";
 import { startBootstrap } from "@/lib/bootstrap";
 import { listenForConfirmation, noteCodeSent } from "@/lib/emailConfirm";
 import { leavePushOnSignOut } from "@/lib/push/pushClient";
-import { SITE_VISITOR_DETAILS_ENABLED } from "@/lib/features";
+import { MULTI_ACCOUNT_ENABLED, SITE_VISITOR_DETAILS_ENABLED } from "@/lib/features";
+import { accountOf, noteAccount } from "@/lib/savedAccounts";
 import { writeSignedInHint } from "@/lib/signedInHint";
+import { openAfresh } from "@/lib/switchAccount";
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -68,6 +70,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatusState(next);
   }, []);
 
+  // The account this page is showing; a guest page has none.
+  const openId = useRef<string | null>(null);
+
   const loadUser = async () => {
     if (!apiClient.isAuthenticated()) {
       setUser(null);
@@ -81,6 +86,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     startBootstrap();
     try {
       const me = await apiClient.meDetails();
+      if (MULTI_ACCOUNT_ENABLED) {
+        noteAccount({ id: me.user.id, name: me.user.fullName ?? "", email: me.user.email ?? "" });
+        // Signed in to another account over an open one: the page starts again as that
+        // account, and whoever waits on this read is not sent anywhere before it does.
+        if (openId.current && openId.current !== me.user.id) {
+          openAfresh("/");
+          return new Promise<void>(() => undefined);
+        }
+        openId.current = me.user.id;
+      }
       setUser(me.user);
       setNeedsPlan(me.needsPlan);
       setConfirmed(me.confirmed);
@@ -124,6 +139,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loadUser();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Another tab opened another account: the tokens this page would send are that account's
+  // now, so it starts again as that account too.
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    if (!MULTI_ACCOUNT_ENABLED) return;
+    openId.current = userId;
+    if (!userId) return;
+    const onStorage = (event: StorageEvent) => {
+      const opened = event.key === "sb.accessToken" ? accountOf(event.newValue) : null;
+      if (opened && opened !== userId) openAfresh("/");
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [userId]);
 
   // Signed in or not, for the marketing site's visit counts (lib/signedInHint); off, nothing.
   useEffect(() => {
@@ -182,7 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (result.user.status !== "active") {
         apiClient.clearSession();
         throw new ApiError(
-          "Please verify your email address before signing in — check your inbox for the verification link.",
+          "Please verify your email address before signing in. Check your inbox for the verification link.",
           403,
           "ACCOUNT_INACTIVE"
         );

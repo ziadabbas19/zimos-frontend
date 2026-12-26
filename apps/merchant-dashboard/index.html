@@ -41,13 +41,11 @@
             else if (site === "dark") s = get("zimos.darkLook") === "black" ? "black" : "dark";
           }
           // End of the sign-in screens.
-          // Nothing chosen: follow the device, into the dark look that was chosen last.
-          if (!s)
-            s = window.matchMedia("(prefers-color-scheme: dark)").matches
-              ? get("zimos.darkLook") === "black"
-                ? "black"
-                : "dark"
-              : "light";
+          // Nothing chosen: the dark look on a computer, Light on a phone or a tablet (DARK_BY_DEFAULT in src/lib/siteTheme.ts).
+          if (!s) {
+            s = "light";
+            if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) s = get("zimos.darkLook") === "black" ? "black" : "dark";
+          }
           var d = s !== "light";
           e.classList.toggle("dark", d);
           e.style.colorScheme = d ? "dark" : "light";

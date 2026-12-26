@@ -63,7 +63,7 @@ function show(store: StorefrontMeta, locale: Locale = "en") {
 
 /** The phone menu, opened; it is drawn into the store wrapper. */
 function openPhoneMenu(locale: Locale = "en") {
-  fireEvent.click(screen.getByRole("button", { name: locale === "ar" ? "افتح القائمة" : "Open menu" }));
+  fireEvent.click(screen.getByRole("button", { name: locale === "ar" ? "فتح القائمة" : "Open menu" }));
   return screen.getByRole("dialog");
 }
 
@@ -100,7 +100,7 @@ describe("an imported template's language button", () => {
   it("leaves the Arabic copy's word out too", () => {
     const { strip } = show(aStore("xs-01-ar"), "ar");
     expect(within(strip).queryByText("العربية")).toBeNull();
-    expect(screen.queryByRole("button", { name: "التبديل للإنجليزية" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "التبديل إلى الإنجليزية" })).toBeNull();
   });
 
   it("stands where XS 01 wrote EN, switches the shopper's language and keeps their pick", () => {
@@ -118,7 +118,7 @@ describe("an imported template's language button", () => {
 
   it("is in the phone menu when it is on", () => {
     show(aStore("xs-01-ar", { localeSwitch: true }), "ar");
-    expect(within(openPhoneMenu("ar")).getByRole("button", { name: "التبديل للإنجليزية" })).toBeTruthy();
+    expect(within(openPhoneMenu("ar")).getByRole("button", { name: "التبديل إلى الإنجليزية" })).toBeTruthy();
   });
 
   it("goes at the end of the strip's links on a template that wrote no word for it", () => {

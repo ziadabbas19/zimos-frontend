@@ -40,11 +40,11 @@ const TEXT = {
   },
   ar: {
     gallery: "الصور",
-    open: (name: string) => `افتح الصورة أكبر: ${name}`,
-    openNth: (n: number) => `افتح الصورة رقم ${n} أكبر`,
-    close: "اقفل الصورة",
-    previous: "الصورة اللي قبلها",
-    next: "الصورة اللي بعدها",
+    open: (name: string) => `تكبير الصورة: ${name}`,
+    openNth: (n: number) => `تكبير الصورة رقم ${n}`,
+    close: "إغلاق الصورة",
+    previous: "الصورة السابقة",
+    next: "الصورة التالية",
   },
   fr: {
     gallery: "Photos",

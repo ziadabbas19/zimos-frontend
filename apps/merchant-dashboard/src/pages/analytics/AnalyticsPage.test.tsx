@@ -164,7 +164,7 @@ describe("AnalyticsPage", () => {
     // 40 of 200 sessions added to cart.
     expect(screen.getByText("20.0% of sessions")).toBeInTheDocument();
     expect(screen.getByText("Mobile")).toBeInTheDocument();
-    expect(screen.getByText("facebook")).toBeInTheDocument();
+    expect(screen.getByText("Facebook")).toBeInTheDocument();
     expect(screen.getByText("/products/linen-shirt")).toBeInTheDocument();
   });
 
@@ -184,8 +184,8 @@ describe("AnalyticsPage", () => {
 
     await screen.findAllByText("Gross sales");
     api.getAnalyticsSummary.mockClear();
-    // The range is the dashboard's native select (RangeSwitch).
-    await user.selectOptions(screen.getByRole("combobox", { name: "Date range" }), "7d");
+    await user.click(screen.getByRole("button", { name: /^Date range/ }));
+    await user.click(screen.getByRole("button", { name: "Last 7 days" }));
 
     expect(api.getAnalyticsSummary).toHaveBeenCalledTimes(2);
     const [call] = api.getAnalyticsSummary.mock.calls;

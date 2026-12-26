@@ -14,14 +14,14 @@ import { DataState, SkeletonBar } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { IconCoins, IconCopy, IconPeople, IconPhone, IconSearch, IconUser, IconWhatsApp } from "@/components/icons";
 import { KpiCard } from "@/components/KpiCard";
-import { ListRowCard, ListSkeleton, ListToolbar } from "@/components/list";
+import { ListRowCard, ListSheet, ListSkeleton, ListToolbar } from "@/components/list";
 import { PageHeader } from "@/components/PageHeader";
 import { QuickLook } from "@/components/QuickLook";
 import { ReportKpiStrip } from "@/components/report/ReportKpiStrip";
 import { SettingsGroup, SettingsSwitch } from "@/components/settings";
 import { useToast } from "@/components/Toast";
 import { ViewLink } from "@/components/ViewLink";
-import { fmt, getIntlLocale, useCommon, useT } from "@/i18n/LocaleContext";
+import { fmt, useCommon, useT } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatDate, formatMoney, parseMoney } from "@/lib/format";
@@ -38,6 +38,7 @@ import { DeskList, DeskRow } from "@/pages/returns/rowkit/DeskList";
 import { rowKeyProps } from "@/pages/returns/rowkit/RowBits";
 import { useIsCompact, useIsPhone } from "@/pages/returns/rowkit/useScreen";
 import { STORE_CREDIT_KIND_KEY, STORE_CREDIT_STRINGS } from "./storeCreditStrings";
+import { numberFormat } from "@/lib/numbers";
 
 /** The API lists at most this many holders (the biggest balances first). */
 const LIST_CAP = 500;
@@ -160,7 +161,7 @@ export function StoreCreditPage() {
               title={<bdi data-vt-part="title">{name}</bdi>}
               amount={balance}
               meta={contact ? <bdi dir="ltr">{contact}</bdi> : undefined}
-              action={number ? <ContactActions phone={number} name={c.fullName} variant="icon" /> : undefined}
+              action={number ? <ContactActions phone={number} name={c.fullName} /> : undefined}
               onOpen={onPeek}
               openLabel={peekLabel}
               aria-haspopup="dialog"
@@ -191,7 +192,7 @@ export function StoreCreditPage() {
           )}
         </div>
         <div className="text-end text-[15px] font-semibold whitespace-nowrap text-ink tabular-nums">{balance}</div>
-        <div className="flex min-w-20 items-center justify-end">{number && <ContactActions phone={number} name={c.fullName} variant="icon" />}</div>
+        <div className="flex min-w-20 items-center justify-end">{number && <ContactActions phone={number} name={c.fullName} />}</div>
       </DeskRow>
     );
   });
@@ -221,13 +222,14 @@ export function StoreCreditPage() {
         }
       >
         {data && (
-          <div className="max-w-4xl space-y-4">
+          <div className="space-y-4">
             <ReportKpiStrip sparkline={false}>
-              <KpiCard label={t.statOutstanding} value={formatMoney(data.outstanding, currency)} icon={<IconCoins aria-hidden />} />
+              <KpiCard label={t.statOutstanding} value={formatMoney(data.outstanding, currency)} icon={<IconCoins aria-hidden />} tone="green" />
               <KpiCard
                 label={t.statCustomers}
-                value={`${new Intl.NumberFormat(getIntlLocale()).format(data.customers.length)}${data.customers.length >= LIST_CAP ? "+" : ""}`}
+                value={`${numberFormat().format(data.customers.length)}${data.customers.length >= LIST_CAP ? "+" : ""}`}
                 icon={<IconPeople aria-hidden />}
+                tone="cyan"
               />
             </ReportKpiStrip>
 
@@ -260,9 +262,8 @@ export function StoreCreditPage() {
                 }
               />
             ) : (
-              <>
-                <ListToolbar search={{ value: q, onChange: setQ, placeholder: t.searchPlaceholder, label: t.searchLabel }} />
-
+              /* The search and its rows in one card, as on every list. */
+              <ListSheet tools={<ListToolbar search={{ value: q, onChange: setQ, placeholder: t.searchPlaceholder, label: t.searchLabel }} />}>
                 {shown.length === 0 ? (
                   <EmptyState
                     icon={<IconSearch aria-hidden />}
@@ -283,8 +284,8 @@ export function StoreCreditPage() {
                     {rows}
                   </DeskList>
                 )}
-                {data.customers.length >= LIST_CAP && <p className="px-1 text-[13px] leading-5 text-ink-soft">{fmt(t.capped, { n: LIST_CAP })}</p>}
-              </>
+                {data.customers.length >= LIST_CAP && <p className="m-3 px-1 text-[13px] leading-5 text-ink-soft">{fmt(t.capped, { n: LIST_CAP })}</p>}
+              </ListSheet>
             )}
           </div>
         )}

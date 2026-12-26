@@ -556,6 +556,15 @@ export class ApiClient {
     this.tokenStorage.clear();
   }
 
+  /**
+   * Runs `change` while no tab of this site is refreshing the tokens: for
+   * putting another account's in their place, so the ones taken out are the
+   * last the server gave and no refresh on its way writes over the new ones.
+   */
+  inRefreshTurn<T>(change: () => T): Promise<T> {
+    return inRefreshTurn(async () => change());
+  }
+
   /** Low-level request used by every typed method below. Handles one
    * transparent retry after a silent refresh if the server returns 401. */
   async request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
@@ -960,12 +969,6 @@ export class ApiClient {
   async confirmPhoneChange(code: string) {
     const { user } = await this.request<{ user: AuthUser }>("/auth/me/phone-change/confirm", { method: "POST", body: { code } });
     return user;
-  }
-
-  /** A free username to offer an account that has none yet (made through Google); null when it has one. */
-  async getUsernameSuggestion() {
-    const body = await this.request<{ user: AuthUser; suggestedUsername?: string }>("/auth/me");
-    return body.suggestedUsername ?? null;
   }
 
   /** Public, and tightly rate limited (429) — call it debounced. */
@@ -3698,6 +3701,7 @@ export class ApiClient {
     query.set("page", String(params.page ?? 1));
     if (params.limit) query.set("limit", String(params.limit));
     if (params.facets) query.set("facets", "true");
+    if (params.onOffer) query.set("onOffer", "true");
     return this.request<StorefrontListing>(`/store/${workspaceId}/products?${query.toString()}`, { auth: false });
   }
 

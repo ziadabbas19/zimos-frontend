@@ -13,6 +13,18 @@ export const ROOMY_QUERY = "(min-width: 48rem)";
 export type EditorDevice = "phone" | "tablet" | "desktop";
 export const EDITOR_DEVICES: readonly EditorDevice[] = ["phone", "tablet", "desktop"];
 
+/**
+ * The stage's first width: the screen the merchant is working on. A computer
+ * (a mouse, and room for the three zones) opens on the desktop store, a phone
+ * on the phone, a tablet on the tablet. Each opening starts from it again, so
+ * a phone tried once is not where the next visit lands.
+ */
+export function deviceOfThisScreen(): EditorDevice {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "desktop";
+  if (!window.matchMedia(ROOMY_QUERY).matches) return "phone";
+  return window.matchMedia("(pointer: fine)").matches || window.matchMedia(WIDE_QUERY).matches ? "desktop" : "tablet";
+}
+
 /** What the preview's imperative handle offers (StorefrontPreview's `controlsRef`). */
 export interface PreviewControls {
   refresh(): void;

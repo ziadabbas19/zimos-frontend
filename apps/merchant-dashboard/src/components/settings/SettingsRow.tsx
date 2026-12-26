@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import { cn, ZLoader } from "@store-builder/ui";
 import { IconCaretRight, IconExternal, type IconComponent } from "@/components/icons";
+import { HelpMark } from "@/components/HelpMark";
 import { ViewLink } from "@/components/ViewLink";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { SettingsIconTile, type SettingsTone } from "./SettingsPane";
@@ -18,7 +19,7 @@ const STRINGS = {
  * switch's glow must not be cut.)
  */
 const ROW =
-  "zimos-settings-row relative min-h-13 px-4 py-3 first:rounded-t-[1.25rem] last:rounded-b-[1.25rem] " +
+  "zimos-settings-row relative min-h-13 px-4 py-3 first:rounded-t-[var(--radius-card)] last:rounded-b-[var(--radius-card)] " +
   "before:pointer-events-none before:absolute before:end-0 before:top-0 before:h-px before:bg-line before:content-[''] first:before:hidden";
 
 /** A row that is pressed as a whole (a link, a switch). The focus ring is drawn inside it, so the card never cuts it. */
@@ -33,7 +34,7 @@ function shown(node: ReactNode): boolean {
 export interface SettingsGroupProps {
   /** A small heading over the card. */
   title?: string;
-  /** One or two quiet lines under the heading: what these settings are for. */
+  /** What these settings are for: behind a question mark beside the heading (printed when there is no heading). */
   description?: string;
   /** A quiet line under the card: a consequence, a link to learn more. */
   footer?: ReactNode;
@@ -50,7 +51,7 @@ export interface SettingsGroupProps {
  * heading over it and a quiet line under it.
  *
  * The card is a pane like every other (`data-slot="card"`: the glass layer
- * gives it its material) with a 1.25rem corner, and it is the container the
+ * gives it its material) with the corner of every card, and it is the container the
  * rows measure themselves against: in a narrow card a row with a text field
  * puts the field under its label by itself.
  */
@@ -65,19 +66,22 @@ export function SettingsGroup({ title, description, footer, children, className,
       className={cn("min-w-0", title && "[&:not(:first-child)]:pt-2", className)}
     >
       {(title || description) && (
-        <div className="mb-2 px-4">
+        <div className="mb-3">
           {title && (
-            <h3 id={titleId} className="text-[13px] leading-5 font-semibold text-ink-soft">
-              {title}
-            </h3>
+            <div className="flex items-center gap-1.5">
+              <h3 id={titleId} className="text-base font-semibold text-ink">
+                {title}
+              </h3>
+              {description && <HelpMark>{description}</HelpMark>}
+            </div>
           )}
-          {description && <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">{description}</p>}
+          {description && !title && <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">{description}</p>}
         </div>
       )}
       <div
         data-slot="card"
         // --radius-card is set on the card itself: the dashboard rounds every card to that variable.
-        className="zimos-settings-card @container flex flex-col rounded-[var(--radius-card)] bg-card text-card-foreground shadow-[var(--shadow-card)] ring-1 ring-line [--radius-card:1.25rem]"
+        className="zimos-settings-card @container flex flex-col rounded-[var(--radius-card)] bg-card text-card-foreground shadow-[var(--shadow-card)] ring-1 ring-line "
       >
         {children}
       </div>
@@ -87,9 +91,11 @@ export function SettingsGroup({ title, description, footer, children, className,
 }
 
 export interface SettingsRowProps {
-  label: string;
-  /** A quiet line under the label. */
+  label: ReactNode;
+  /** What the setting does: behind a question mark beside the label. */
   hint?: string;
+  /** Read while filling it in (a format, a live figure, a consequence): always printed. */
+  note?: string;
   /** The id of the control, so the label is its `<label>`. Without it the row is a group named by the label. */
   htmlFor?: string;
   /** What changes the setting: a field, a select, a segmented control, a button. */
@@ -116,7 +122,7 @@ export interface SettingsRowProps {
  * ("a control that holds a text field"); Tailwind reads class names as whole
  * literals, so they cannot be built from a shared piece.
  */
-export function SettingsRow({ label, hint, htmlFor, control, stacked = false, error, className, searchAnchor }: SettingsRowProps) {
+export function SettingsRow({ label, hint, note, htmlFor, control, stacked = false, error, className, searchAnchor }: SettingsRowProps) {
   const labelId = useId();
   return (
     <div
@@ -129,16 +135,19 @@ export function SettingsRow({ label, hint, htmlFor, control, stacked = false, er
       className={cn(ROW, "flex flex-wrap items-center gap-x-4 gap-y-2 before:start-4", className)}
     >
       <div className="min-w-0 flex-1">
-        {htmlFor ? (
-          <label htmlFor={htmlFor} className="block text-sm leading-5 font-medium text-ink">
-            {label}
-          </label>
-        ) : (
-          <p id={labelId} className="text-sm leading-5 font-medium text-ink">
-            {label}
-          </p>
-        )}
-        {hint && <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">{hint}</p>}
+        <div className="flex items-center gap-1.5">
+          {htmlFor ? (
+            <label htmlFor={htmlFor} className="block min-w-0 text-sm leading-5 font-medium text-ink">
+              {label}
+            </label>
+          ) : (
+            <p id={labelId} className="min-w-0 text-sm leading-5 font-medium text-ink">
+              {label}
+            </p>
+          )}
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </div>
+        {note && <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">{note}</p>}
       </div>
       <div
         data-slot="settings-row-control"
@@ -173,7 +182,7 @@ export interface SettingsLinkRowProps {
   label: string;
   hint?: string;
   icon?: IconComponent;
-  /** The icon tile's colour. Default "blue" (the brand). */
+  /** What the setting is about (SettingsTone). */
   tone?: SettingsTone;
   /** What the setting is now, in quiet ink before the caret («٣ أعضاء», «شغّال»). */
   value?: ReactNode;
@@ -192,7 +201,7 @@ export function SettingsLinkRow({ to, label, hint, icon, tone = "blue", value, c
   const rowClass = cn(
     ROW,
     PRESSABLE,
-    "flex items-center gap-3 hover:bg-ink/4 active:bg-ink/8",
+    "flex items-center gap-3 hover:bg-wash/4 active:bg-wash/8",
     // The hairline starts where the words do: past the tile when there is one.
     icon ? "before:start-14" : "before:start-4",
     className
@@ -238,7 +247,10 @@ export interface SettingsSwitchProps {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
+  /** What the switch does: behind a question mark beside the label. */
   hint?: string;
+  /** Read while filling it in (a format, a live figure, a consequence): always printed. */
+  note?: string;
   /** Cannot be changed here (a role without the right, a plan without the feature): dimmed, out of the Tab order. */
   disabled?: boolean;
   /** The change is being saved: the thumb shows the Z loader and a second press waits. The row keeps the focus. */
@@ -249,67 +261,76 @@ export interface SettingsSwitchProps {
 }
 
 /**
- * A setting that is on or off, as a full row: the label and hint at the start,
- * the switch at the end, and the whole row is the switch (`role="switch"`,
- * Space or Enter). The thumb slides on `--ease-pop`; the track clips it, so at
+ * A setting that is on or off, as a full row: the label at the start, the
+ * switch at the end, and the whole row is the switch (`role="switch"`, Space
+ * or Enter). The button lies under the words and fills the row, so the
+ * question mark beside the label can be a button of its own. The thumb slides on `--ease-pop`; the track clips it, so at
  * the end of the slide it presses into the wall instead of leaving the track.
  *
  * The track is off = a grey well, on = the selection fill (the brand).
  */
-export function SettingsSwitch({ checked, onChange, label, hint, disabled = false, busy = false, className, searchAnchor }: SettingsSwitchProps) {
+export function SettingsSwitch({ checked, onChange, label, hint, note, disabled = false, busy = false, className, searchAnchor }: SettingsSwitchProps) {
   const labelId = useId();
-  const hintId = useId();
+  const noteId = useId();
+  const buttonId = useId();
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-labelledby={labelId}
-      aria-describedby={hint ? hintId : undefined}
-      aria-busy={busy || undefined}
-      aria-disabled={busy || undefined}
-      disabled={disabled}
-      onClick={() => {
-        if (!busy) onChange(!checked);
-      }}
+    <div
       data-slot="settings-switch"
       data-search-anchor={searchAnchor}
-      className={cn(
-        ROW,
-        PRESSABLE,
-        "group/switch flex w-full items-center gap-4 select-none before:start-4",
-        "enabled:hover:bg-ink/4 enabled:active:bg-ink/8 disabled:cursor-not-allowed aria-busy:cursor-progress",
-        className
-      )}
+      // The end padding keeps the words clear of the switch: 48px of track, its 16px margin and a 16px gap.
+      className={cn(ROW, "flex w-full items-center pe-20 select-none before:start-4", className)}
     >
-      <span className="min-w-0 flex-1 group-disabled/switch:opacity-55">
-        <span id={labelId} className="block text-sm leading-5 font-medium text-ink">
-          {label}
-        </span>
-        {hint && (
-          <span id={hintId} className="mt-0.5 block text-[13px] leading-5 text-ink-soft">
-            {hint}
-          </span>
-        )}
-      </span>
-      <span
-        aria-hidden
+      <button
+        id={buttonId}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={labelId}
+        aria-describedby={note ? noteId : undefined}
+        aria-busy={busy || undefined}
+        aria-disabled={busy || undefined}
+        disabled={disabled}
+        onClick={() => {
+          if (!busy) onChange(!checked);
+        }}
         className={cn(
-          "zimos-settings-switch-track relative h-7 w-12 shrink-0 overflow-hidden rounded-full transition-[background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] group-disabled/switch:opacity-55 motion-reduce:transition-none forced-colors:border forced-colors:border-[color:ButtonText]",
-          checked ? "bg-primary forced-colors:bg-[color:Highlight]" : "bg-line-strong"
+          PRESSABLE,
+          "zimos-settings-row group/switch absolute inset-0 flex items-center justify-end rounded-[inherit] px-4",
+          "enabled:hover:bg-wash/4 enabled:active:bg-wash/8 disabled:cursor-not-allowed aria-busy:cursor-progress"
         )}
       >
         <span
+          aria-hidden
           className={cn(
-            // 24px in a 28 × 48 track with 2px of air: it travels 20px, toward the end side.
-            "zimos-settings-switch-thumb absolute start-0.5 top-0.5 flex size-6 items-center justify-center rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.3)] transition-transform duration-[var(--dur-pop)] ease-[var(--ease-pop)] motion-reduce:transition-none forced-colors:bg-[color:ButtonText]",
-            checked && "translate-x-5 rtl:-translate-x-5"
+            "zimos-settings-switch-track relative h-7 w-12 shrink-0 overflow-hidden rounded-full transition-[background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] group-disabled/switch:opacity-55 motion-reduce:transition-none forced-colors:border forced-colors:border-[color:ButtonText]",
+            checked ? "bg-primary forced-colors:bg-[color:Highlight]" : "bg-line-strong"
           )}
         >
-          {/* The thumb is white in both themes, so the Z loader is a fixed dark grey, not a theme ink. */}
-          {busy && <ZLoader size="sm" className="size-3.5 text-black/55" aria-hidden />}
+          <span
+            className={cn(
+              // 24px in a 28 × 48 track with 2px of air: it travels 20px, toward the end side.
+              "zimos-settings-switch-thumb absolute start-0.5 top-0.5 flex size-6 items-center justify-center rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.3)] transition-transform duration-[var(--dur-pop)] ease-[var(--ease-pop)] motion-reduce:transition-none forced-colors:bg-[color:ButtonText]",
+              checked && "translate-x-5 rtl:-translate-x-5"
+            )}
+          >
+            {/* The thumb is white in both themes, so the Z loader is a fixed dark grey, not a theme ink. */}
+            {busy && <ZLoader size="sm" className="size-3.5 text-black/55" aria-hidden />}
+          </span>
         </span>
-      </span>
-    </button>
+      </button>
+      <div className={cn("relative min-w-0", disabled && "opacity-55")}>
+        <div className="flex items-center gap-1.5">
+          <label htmlFor={buttonId} id={labelId} className={cn("block min-w-0 text-sm leading-5 font-medium text-ink", disabled ? "cursor-not-allowed" : "cursor-pointer")}>
+            {label}
+          </label>
+          {hint && <HelpMark>{hint}</HelpMark>}
+        </div>
+        {note && (
+          <label htmlFor={buttonId} id={noteId} className="mt-0.5 block text-[13px] leading-5 text-ink-soft">
+            {note}
+          </label>
+        )}
+      </div>
+    </div>
   );
 }

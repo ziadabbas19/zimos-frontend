@@ -22,7 +22,8 @@ import { BulkProgress } from "./BulkProgress";
 const STRINGS = {
   en: {
     title: "Edit {count} products",
-    description: "Only what you change here is applied. Everything else stays as it is.",
+    titleOne: "Edit 1 product",
+    description: "Only what you change here is applied.",
     status: "Status",
     keep: "Don't change",
     status_draft: "Draft",
@@ -44,13 +45,16 @@ const STRINGS = {
     nothing: "Choose at least one change.",
     cancel: "Cancel",
     apply: "Apply to {count} products",
+    applyOne: "Apply to 1 product",
     applying: "Applying…",
     updating: "Updating {count} products…",
     done: "{count} products updated.",
+    doneOne: "1 product updated.",
   },
   ar: {
     title: "تعديل {count} منتج",
-    description: "يُطبَّق فقط ما تغيّره هنا. كل شيء آخر يبقى كما هو.",
+    titleOne: "تعديل منتج واحد",
+    description: "يُطبَّق فقط ما تغيّره هنا.",
     status: "الحالة",
     keep: "بدون تغيير",
     status_draft: "مسودة",
@@ -72,9 +76,11 @@ const STRINGS = {
     nothing: "اختر تغييرًا واحدًا على الأقل.",
     cancel: "إلغاء",
     apply: "تطبيق على {count} منتج",
+    applyOne: "تطبيق على منتج واحد",
     applying: "جارٍ التطبيق…",
     updating: "جارٍ تحديث {count} منتج…",
     done: "تم تحديث {count} منتج.",
+    doneOne: "تم تحديث منتج واحد.",
   },
 } satisfies Messages;
 
@@ -127,7 +133,7 @@ export function ProductBulkEditDialog({
     setError(null);
     try {
       const result = await catalogBulkEditProducts(apiClient, workspaceId, productIds, changes);
-      toast.success(fmt(t.done, { count: result.updated }));
+      toast.success(result.updated === 1 ? t.doneOne : fmt(t.done, { count: result.updated }));
       onDone();
     } catch (err) {
       setError(errorMessage(err));
@@ -139,7 +145,7 @@ export function ProductBulkEditDialog({
     <Modal
       open
       onClose={busy ? () => {} : onClose}
-      title={fmt(t.title, { count })}
+      title={count === 1 ? t.titleOne : fmt(t.title, { count })}
       description={t.description}
       footer={
         <>
@@ -147,7 +153,7 @@ export function ProductBulkEditDialog({
             {t.cancel}
           </Button>
           <Button type="button" disabled={busy} onClick={() => void apply()}>
-            {busy ? t.applying : fmt(t.apply, { count })}
+            {busy ? t.applying : count === 1 ? t.applyOne : fmt(t.apply, { count })}
           </Button>
         </>
       }
