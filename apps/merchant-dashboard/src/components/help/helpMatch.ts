@@ -42,7 +42,10 @@ const SAME = [
   "رسايل رسائل رساله مسجات message messages",
   "صوره صور pictures picture photos photo images image",
   "كارت بطاقه فيزا ماستركارد card visa",
-].map((group) => new Set(group.split(" ")));
+].map((group) => group.split(" "));
+/** Each of those words with all it can stand for: looked up once a word, not searched for at every pair. */
+const MEANS = new Map<string, Set<string>>();
+for (const group of SAME) for (const word of group) MEANS.set(word, new Set([...(MEANS.get(word) ?? []), ...group]));
 
 /** A word without the article and the letters Arabic joins to its front: وبالاوردرات is اوردرات. */
 const bare = (word: string) => {
@@ -66,11 +69,12 @@ export function oneSlip(a: string, b: string): boolean {
  */
 function hitIn(list: readonly string[], word: string): number {
   let best = 0;
+  const means = MEANS.get(word);
   for (const other of list) {
     if (other === word) return 1;
     const [short, long] = other.length < word.length ? [other, word] : [word, other];
     if (short.length >= 3 && long.length - short.length <= 3 && long.startsWith(short) && long.length >= 4) best = Math.max(best, 0.95);
-    else if (best < 0.9 && SAME.some((group) => group.has(word) && group.has(other))) best = 0.9;
+    else if (best < 0.9 && means?.has(other)) best = 0.9;
     else if (best < 0.7 && word.length >= 5 && other.length >= 5 && oneSlip(word, other)) best = 0.7;
   }
   return best;

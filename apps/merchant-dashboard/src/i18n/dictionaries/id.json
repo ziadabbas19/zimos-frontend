@@ -5113,7 +5113,7 @@
   "Not set for this store, so it follows the platform default: on.": "Belum diatur untuk toko ini, jadi mengikuti default platform: aktif.",
   "Not set for this store, so it follows the platform default: off.": "Belum diatur untuk toko ini, jadi mengikuti default platform: nonaktif.",
   "No effect for now: the platform has no service connected that tells a visitor's country or VPN, so this rule never fires. You can switch it off.": "Belum berpengaruh: platform belum punya layanan yang mengetahui negara atau VPN pengunjung, jadi aturan ini tidak pernah aktif. Anda bisa menonaktifkannya.",
-  "No effect for now: delivery rates across stores are not computed yet, so this rule never fires. You can switch it off.": "Belum berpengaruh: tingkat terkirim antar toko belum dihitung, jadi aturan ini tidak pernah aktif. Anda bisa menonaktifkannya.",
+  "No effect for now: orders are not checked against delivery rates across stores yet, so this rule never fires. You can switch it off.": "Belum berpengaruh: pesanan belum diperiksa dengan tingkat terkirim antar toko, jadi aturan ini tidak pernah aktif. Anda bisa menonaktifkannya.",
   "No effect for now: no challenge provider is connected to the platform.": "Belum berpengaruh: belum ada penyedia tantangan yang terhubung ke platform.",
   "No effect for now: hiding the store from visitors is not switched on for the platform.": "Belum berpengaruh: menyembunyikan toko dari pengunjung belum diaktifkan untuk platform.",
   "No effect for now: the platform can't tell a visitor's country yet.": "Belum berpengaruh: platform belum bisa mengetahui negara pengunjung.",

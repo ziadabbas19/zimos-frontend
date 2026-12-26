@@ -5113,7 +5113,7 @@
   "Not set for this store, so it follows the platform default: on.": "Non impostato per questo negozio, quindi segue l'impostazione predefinita della piattaforma: attivo.",
   "Not set for this store, so it follows the platform default: off.": "Non impostato per questo negozio, quindi segue l'impostazione predefinita della piattaforma: disattivato.",
   "No effect for now: the platform has no service connected that tells a visitor's country or VPN, so this rule never fires. You can switch it off.": "Nessun effetto per ora: la piattaforma non ha un servizio collegato che riconosca il paese o la VPN di un visitatore, quindi questa regola non scatta mai. Puoi disattivarla.",
-  "No effect for now: delivery rates across stores are not computed yet, so this rule never fires. You can switch it off.": "Nessun effetto per ora: i tassi di consegna tra i negozi non sono ancora calcolati, quindi questa regola non scatta mai. Puoi disattivarla.",
+  "No effect for now: orders are not checked against delivery rates across stores yet, so this rule never fires. You can switch it off.": "Nessun effetto per ora: gli ordini non sono ancora controllati in base ai tassi di consegna tra i negozi, quindi questa regola non scatta mai. Puoi disattivarla.",
   "No effect for now: no challenge provider is connected to the platform.": "Nessun effetto per ora: nessun fornitore di verifica è collegato alla piattaforma.",
   "No effect for now: hiding the store from visitors is not switched on for the platform.": "Nessun effetto per ora: nascondere il negozio ai visitatori non è attivo sulla piattaforma.",
   "No effect for now: the platform can't tell a visitor's country yet.": "Nessun effetto per ora: la piattaforma non riconosce ancora il paese di un visitatore.",

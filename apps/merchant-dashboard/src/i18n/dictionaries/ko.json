@@ -5113,7 +5113,7 @@
   "Not set for this store, so it follows the platform default: on.": "이 스토어에는 설정되지 않아서 플랫폼 기본값인 켜짐을 따라요.",
   "Not set for this store, so it follows the platform default: off.": "이 스토어에는 설정되지 않아서 플랫폼 기본값인 꺼짐을 따라요.",
   "No effect for now: the platform has no service connected that tells a visitor's country or VPN, so this rule never fires. You can switch it off.": "지금은 효과가 없어요. 방문자의 국가나 VPN을 알려 주는 서비스가 플랫폼에 연결되어 있지 않아서 이 규칙은 작동하지 않아요. 꺼도 괜찮아요.",
-  "No effect for now: delivery rates across stores are not computed yet, so this rule never fires. You can switch it off.": "지금은 효과가 없어요. 스토어 간 배달 완료율이 아직 계산되지 않아서 이 규칙은 작동하지 않아요. 꺼도 괜찮아요.",
+  "No effect for now: orders are not checked against delivery rates across stores yet, so this rule never fires. You can switch it off.": "지금은 효과가 없어요. 아직 스토어 간 배달 완료율로 주문을 확인하지 않아서 이 규칙은 작동하지 않아요. 꺼도 괜찮아요.",
   "No effect for now: no challenge provider is connected to the platform.": "지금은 효과가 없어요. 확인 절차 제공업체가 플랫폼에 연결되어 있지 않아요.",
   "No effect for now: hiding the store from visitors is not switched on for the platform.": "지금은 효과가 없어요. 방문자에게 스토어를 숨기는 기능이 플랫폼에서 켜져 있지 않아요.",
   "No effect for now: the platform can't tell a visitor's country yet.": "지금은 효과가 없어요. 플랫폼이 아직 방문자의 국가를 알 수 없어요.",
