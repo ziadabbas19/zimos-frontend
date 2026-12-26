@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { storefrontDesignMeta, storefrontGeneralMeta, type StorefrontMeta } from "@store-builder/api-client";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, parseLocale, type Locale } from "./i18n";
+import "./i18nFrWords";
 import { readShopperDisplay } from "./shopperDisplay";
 
 /**

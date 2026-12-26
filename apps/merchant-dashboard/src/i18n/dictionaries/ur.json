@@ -5113,7 +5113,7 @@
   "Not set for this store, so it follows the platform default: on.": "اس اسٹور کے لیے سیٹ نہیں، اس لیے پلیٹ فارم کی ڈیفالٹ پر چلتا ہے: آن۔",
   "Not set for this store, so it follows the platform default: off.": "اس اسٹور کے لیے سیٹ نہیں، اس لیے پلیٹ فارم کی ڈیفالٹ پر چلتا ہے: آف۔",
   "No effect for now: the platform has no service connected that tells a visitor's country or VPN, so this rule never fires. You can switch it off.": "فی الحال اثر نہیں: پلیٹ فارم پر کوئی ایسی سروس نہیں جڑی جو وزیٹر کا ملک یا VPN بتائے، اس لیے یہ اصول کبھی نہیں چلتا۔ آپ اسے آف کر سکتے ہیں۔",
-  "No effect for now: delivery rates across stores are not computed yet, so this rule never fires. You can switch it off.": "فی الحال اثر نہیں: اسٹورز میں ڈیلیوری کی شرح ابھی نہیں نکالی جاتی، اس لیے یہ اصول کبھی نہیں چلتا۔ آپ اسے آف کر سکتے ہیں۔",
+  "No effect for now: orders are not checked against delivery rates across stores yet, so this rule never fires. You can switch it off.": "فی الحال اثر نہیں: آرڈرز ابھی اسٹورز کی ڈیلیوری کی شرح سے نہیں جانچے جاتے، اس لیے یہ اصول کبھی نہیں چلتا۔ آپ اسے آف کر سکتے ہیں۔",
   "No effect for now: no challenge provider is connected to the platform.": "فی الحال اثر نہیں: پلیٹ فارم سے کوئی چیلنج فراہم کنندہ نہیں جڑا۔",
   "No effect for now: hiding the store from visitors is not switched on for the platform.": "فی الحال اثر نہیں: پلیٹ فارم کے لیے وزیٹرز سے اسٹور چھپانا آن نہیں ہے۔",
   "No effect for now: the platform can't tell a visitor's country yet.": "فی الحال اثر نہیں: پلیٹ فارم ابھی وزیٹر کا ملک نہیں بتا سکتا۔",

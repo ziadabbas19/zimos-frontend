@@ -5113,7 +5113,7 @@
   "Not set for this store, so it follows the platform default: on.": "Niet ingesteld voor deze winkel, dus de standaard van het platform geldt: aan.",
   "Not set for this store, so it follows the platform default: off.": "Niet ingesteld voor deze winkel, dus de standaard van het platform geldt: uit.",
   "No effect for now: the platform has no service connected that tells a visitor's country or VPN, so this rule never fires. You can switch it off.": "Voorlopig zonder effect: het platform heeft geen gekoppelde dienst die het land of de VPN van een bezoeker herkent, dus deze regel wordt nooit geactiveerd. Je kunt hem uitzetten.",
-  "No effect for now: delivery rates across stores are not computed yet, so this rule never fires. You can switch it off.": "Voorlopig zonder effect: bezorgpercentages bij alle winkels worden nog niet berekend, dus deze regel wordt nooit geactiveerd. Je kunt hem uitzetten.",
+  "No effect for now: orders are not checked against delivery rates across stores yet, so this rule never fires. You can switch it off.": "Voorlopig zonder effect: bestellingen worden nog niet gecontroleerd op bezorgpercentages bij alle winkels, dus deze regel wordt nooit geactiveerd. Je kunt hem uitzetten.",
   "No effect for now: no challenge provider is connected to the platform.": "Voorlopig zonder effect: er is geen uitdagingsprovider met het platform verbonden.",
   "No effect for now: hiding the store from visitors is not switched on for the platform.": "Voorlopig zonder effect: het verbergen van de winkel voor bezoekers is niet ingeschakeld voor het platform.",
   "No effect for now: the platform can't tell a visitor's country yet.": "Voorlopig zonder effect: het platform kan het land van een bezoeker nog niet bepalen.",

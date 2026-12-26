@@ -5113,7 +5113,7 @@
   "Not set for this store, so it follows the platform default: on.": "Bu mağaza için ayarlanmamış, bu yüzden platform varsayılanını izler: açık.",
   "Not set for this store, so it follows the platform default: off.": "Bu mağaza için ayarlanmamış, bu yüzden platform varsayılanını izler: kapalı.",
   "No effect for now: the platform has no service connected that tells a visitor's country or VPN, so this rule never fires. You can switch it off.": "Şimdilik etkisi yok: platformda ziyaretçinin ülkesini veya VPN'ini bildiren bir hizmet bağlı değil, bu yüzden bu kural hiç çalışmaz. Kapatabilirsiniz.",
-  "No effect for now: delivery rates across stores are not computed yet, so this rule never fires. You can switch it off.": "Şimdilik etkisi yok: mağazalar arası teslimat oranları henüz hesaplanmıyor, bu yüzden bu kural hiç çalışmaz. Kapatabilirsiniz.",
+  "No effect for now: orders are not checked against delivery rates across stores yet, so this rule never fires. You can switch it off.": "Şimdilik etkisi yok: siparişler henüz mağazalar arası teslimat oranlarına göre kontrol edilmiyor, bu yüzden bu kural hiç çalışmaz. Kapatabilirsiniz.",
   "No effect for now: no challenge provider is connected to the platform.": "Şimdilik etkisi yok: platforma bağlı bir sınama sağlayıcısı yok.",
   "No effect for now: hiding the store from visitors is not switched on for the platform.": "Şimdilik etkisi yok: mağazayı ziyaretçilerden gizleme platform için açık değil.",
   "No effect for now: the platform can't tell a visitor's country yet.": "Şimdilik etkisi yok: platform henüz ziyaretçinin ülkesini bilemiyor.",

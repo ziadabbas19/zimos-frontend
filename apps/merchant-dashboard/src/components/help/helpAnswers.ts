@@ -31,17 +31,16 @@ const AHEAD = 0.03;
 const HOW = /(?:^| )(?:ازاي|كيف|how)(?: |$)/;
 const WHERE = /(?:^| )(?:فين|اين|where)(?: |$)/;
 
-/** The one answer a question clearly means, or null. */
-function clearMatch(text: string): HelpMatch | null {
-  const [best, second] = matchHelp(text, 2);
+/** The one of these answers a question clearly means, or null. */
+function clearMatch([best, second]: HelpMatch[]): HelpMatch | null {
   return best && best.score >= SURE && best.score - (second?.score ?? 0) >= AHEAD ? best : null;
 }
 
 /** A short answer that fits the question better than any guide does: it is said at once, without asking the API. */
-export function clearReply(text: string, locale: Locale, openPage: string): Extract<Written, { kind: "reply" }> | null {
+export function clearReply(text: string, locale: Locale, openPage: string, found?: HelpMatch[]): Extract<Written, { kind: "reply" }> | null {
   // One of our own questions, pressed under an answer.
   const asked = replyAsked(text);
-  const best = asked ? null : clearMatch(text);
+  const best = asked ? null : clearMatch(found ?? matchHelp(text));
   const reply = asked ?? (best?.kind === "reply" ? best.reply : null);
   return reply && { kind: "reply", answer: replyAnswer(reply, locale, openPage) };
 }
@@ -51,11 +50,12 @@ export function writtenAnswer(text: string, locale: Locale, openPage: string, as
   const place = (at: number): Written => ({ kind: "reply", answer: placeAnswer(places[at].entry, locale, openPage) });
   if (places.length > 0 && asksForPlace(text)) return place(0);
 
-  const reply = clearReply(text, locale, openPage);
-  if (reply) return reply;
-  const clear = clearMatch(text);
-  if (clear?.kind === "guide") return { kind: "answer", question: clear.question };
+  // Weighed once: every answer is read for each word of the question.
   const found = matchHelp(text);
+  const reply = clearReply(text, locale, openPage, found);
+  if (reply) return reply;
+  const clear = clearMatch(found);
+  if (clear?.kind === "guide") return { kind: "answer", question: clear.question };
   // The exact name of a page, unless it is how to do something there that is asked, or an answer is as good.
   if (places.length > 0 && places[0].score >= 100 && !HOW.test(foldText(text)) && (WHERE.test(foldText(text)) || !found[0] || found[0].score < SURE)) return place(0);
   if (found.length === 0) return places.length > 0 ? place(0) : { kind: "unknown" };

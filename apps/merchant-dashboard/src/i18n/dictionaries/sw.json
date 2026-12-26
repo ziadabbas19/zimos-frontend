@@ -5113,7 +5113,7 @@
   "Not set for this store, so it follows the platform default: on.": "Haijawekwa kwa duka hili, kwa hiyo inafuata chaguomsingi la jukwaa: imewashwa.",
   "Not set for this store, so it follows the platform default: off.": "Haijawekwa kwa duka hili, kwa hiyo inafuata chaguomsingi la jukwaa: imezimwa.",
   "No effect for now: the platform has no service connected that tells a visitor's country or VPN, so this rule never fires. You can switch it off.": "Haina athari kwa sasa: jukwaa halina huduma iliyounganishwa inayotambua nchi ya mgeni au VPN, kwa hiyo kanuni hii haifanyi kazi kamwe. Unaweza kuizima.",
-  "No effect for now: delivery rates across stores are not computed yet, so this rule never fires. You can switch it off.": "Haina athari kwa sasa: viwango vya kupokea katika maduka yote bado havijakokotolewa, kwa hiyo kanuni hii haifanyi kazi kamwe. Unaweza kuizima.",
+  "No effect for now: orders are not checked against delivery rates across stores yet, so this rule never fires. You can switch it off.": "Haina athari kwa sasa: oda bado hazikaguliwi kwa viwango vya kupokea katika maduka yote, kwa hiyo kanuni hii haifanyi kazi kamwe. Unaweza kuizima.",
   "No effect for now: no challenge provider is connected to the platform.": "Haina athari kwa sasa: hakuna mtoa huduma wa jaribio aliyeunganishwa na jukwaa.",
   "No effect for now: hiding the store from visitors is not switched on for the platform.": "Haina athari kwa sasa: kuficha duka kwa wageni hakujawashwa kwa jukwaa.",
   "No effect for now: the platform can't tell a visitor's country yet.": "Haina athari kwa sasa: jukwaa bado haliwezi kutambua nchi ya mgeni.",

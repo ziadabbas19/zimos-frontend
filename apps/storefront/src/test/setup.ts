@@ -1,5 +1,8 @@
 import { vi } from "vitest";
 
+// The French words, as the store layout loads them on the server (lib/i18nFrWords).
+import "@/lib/i18nFrWords";
+
 /**
  * The imported templates' and the builder's interactive parts are split into chunks with
  * next/dynamic (components/page-renderer/lazy.tsx). Next's own server render

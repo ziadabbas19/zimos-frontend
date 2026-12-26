@@ -5113,7 +5113,7 @@
   "Not set for this store, so it follows the platform default: on.": "לא הוגדר לחנות הזו, ולכן היא עוקבת אחרי ברירת המחדל של הפלטפורמה: פעיל.",
   "Not set for this store, so it follows the platform default: off.": "לא הוגדר לחנות הזו, ולכן היא עוקבת אחרי ברירת המחדל של הפלטפורמה: כבוי.",
   "No effect for now: the platform has no service connected that tells a visitor's country or VPN, so this rule never fires. You can switch it off.": "אין השפעה כרגע: לפלטפורמה אין שירות מחובר שמזהה את המדינה או ה-VPN של מבקר, ולכן הכלל הזה אף פעם לא מופעל. אפשר לכבות אותו.",
-  "No effect for now: delivery rates across stores are not computed yet, so this rule never fires. You can switch it off.": "אין השפעה כרגע: שיעורי מסירה בין חנויות עדיין לא מחושבים, ולכן הכלל הזה אף פעם לא מופעל. אפשר לכבות אותו.",
+  "No effect for now: orders are not checked against delivery rates across stores yet, so this rule never fires. You can switch it off.": "אין השפעה כרגע: הזמנות עדיין לא נבדקות לפי שיעורי מסירה בין חנויות, ולכן הכלל הזה אף פעם לא מופעל. אפשר לכבות אותו.",
   "No effect for now: no challenge provider is connected to the platform.": "אין השפעה כרגע: לפלטפורמה לא מחובר ספק אתגרים.",
   "No effect for now: hiding the store from visitors is not switched on for the platform.": "אין השפעה כרגע: הסתרת החנות ממבקרים לא מופעלת בפלטפורמה.",
   "No effect for now: the platform can't tell a visitor's country yet.": "אין השפעה כרגע: הפלטפורמה עדיין לא יכולה לזהות את המדינה של מבקר.",
