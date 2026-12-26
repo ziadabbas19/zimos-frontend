@@ -2321,7 +2321,6 @@
   "Previous period": "이전 기간",
   "No previous period to compare": "비교할 이전 기간이 없어요",
   "Gross sales": "총매출",
-  "Value of the orders placed, minus cancelled and rejected ones.": "접수된 주문 금액에서 취소·거절된 주문을 뺀 값입니다.",
   "Orders placed in this period.": "이 기간에 접수된 주문입니다.",
   "Gross sales ÷ orders.": "총매출 ÷ 주문 수.",
   "Orders delivered": "배달 완료 주문",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "이전 기간과 비교한 일별 주문 수입니다.",
   "Sales breakdown": "매출 내역",
   "Where the money in this period stands.": "이 기간 금액의 현황입니다.",
-  "All placed orders, minus cancelled and rejected": "접수된 모든 주문에서 취소·거절된 주문을 뺀 값",
   "Orders that reached the customer": "고객에게 도착한 주문",
   "Payments recorded": "기록된 결제",
   "Money given back": "돌려준 금액",
@@ -13155,5 +13153,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "“{carrier}”은(는) 수동 택배사 이름으로 쓸 수 없어요. {carrier}(으)로 발송하려면 앱에서 연결한 뒤 {carrier} 옵션을 선택하세요.",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "주문마다 수동 배송을 기록해요. 여기서 예약하려면 앱에서 택배사를 연결하세요.",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "새 주문을 받는 웹훅이 없어요. 앱의 «다른 앱»에서 추가하세요.",
-  "A minimum order amount is set in Discounts → Minimum order.": "최소 주문 금액은 할인 → 최소 주문 금액에서 설정해요."
+  "A minimum order amount is set in Discounts → Minimum order.": "최소 주문 금액은 할인 → 최소 주문 금액에서 설정해요.",
+  "Cancelled orders": "취소된 주문",
+  "Every order placed, cancelled ones included.": "취소된 주문을 포함하여 접수된 모든 주문입니다."
 }

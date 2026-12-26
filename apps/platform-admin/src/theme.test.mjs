@@ -107,10 +107,10 @@ describe("the console's theme is the merchant dashboard's", () => {
 const SIGN_IN_ONLY = /\n {10}\/\/ Sign-in screens only[\s\S]*?\/\/ End of the sign-in screens\./;
 
 /**
- * What each opens in while no look was chosen: the dashboard is dark on a computer
- * (DARK_BY_DEFAULT in the same file), the console Light everywhere, as the shared store has it.
+ * What each opens in while no look was chosen: the dashboard as the device is set
+ * (DEVICE_DARK in the same file), the console Light everywhere, as the shared store has it.
  */
-const DASHBOARD_DEFAULT = /\n {10}\/\/ Nothing chosen: the dark look on a computer[\s\S]*?\n {10}\}/;
+const DASHBOARD_DEFAULT = /\n {10}\/\/ Nothing chosen: the device's own light or dark[\s\S]*?\n {10}\}/;
 const CONSOLE_DEFAULT = '\n          // Nothing chosen: Light, whatever the device is in.\n          if (!s) s = "light";';
 
 describe("the look before first paint", () => {

@@ -43,8 +43,10 @@ const KPIS: Record<string, [number | null, number | null]> = {
   taxes: [0, 0],
   otherCharges: [0, 0],
   totalSales: [95_000, 50_000],
+  cancelledSales: [20_000, 0],
+  returnedSales: [5_000, 0],
   refunds: [0, 0],
-  netSales: [90_000, 45_000],
+  netSales: [70_000, 50_000],
   returnRate: [10, 20],
 };
 
@@ -168,7 +170,11 @@ describe("the board", () => {
     renderWithProviders(<ReportsPage />, { route: "/analytics" });
     await screen.findByRole("link", { name: /Gross sales.+/ });
     const lines = within(cardNamed("sales_breakdown")).getAllByRole("term").map((term) => term.textContent);
-    expect(lines).toHaveLength(7);
+    expect(lines).toEqual(["Gross sales", "Discounts", "Shipping charged", "Taxes", "Total sales", "Cancelled orders", "Returned orders", "Refunds", "Net sales"]);
+    const amounts = within(cardNamed("sales_breakdown")).getAllByRole("definition").map((amount) => amount.textContent);
+    // What is taken off total sales carries its minus.
+    expect(amounts[5]).toMatch(/^−.*200/);
+    expect(amounts[8]).toMatch(/700/);
     expect(within(cardNamed("sales_breakdown")).getByRole("link", { name: "Discounts" })).toHaveAttribute("href", "/analytics/explore?metric=discounts&by=product");
   });
 

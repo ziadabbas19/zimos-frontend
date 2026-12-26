@@ -47,6 +47,8 @@ export type ReportsKpiKey =
   | "conversionRate"
   | "grossSales"
   | "discounts"
+  | "cancelledSales"
+  | "returnedSales"
   | "refunds"
   | "netSales"
   | "shipping"
@@ -77,7 +79,10 @@ export interface ReportsKpi {
 export interface ReportsSeriesPoint {
   /** Start of the bucket in the store's time zone, "YYYY-MM-DDTHH:mm". */
   bucket: string;
+  /** Total sales: every order placed, the cancelled ones too. */
   sales: number;
+  /** What is left of them without cancelled orders, orders that came back and refunds. */
+  netSales: number;
   grossSales: number;
   deliveredSales: number;
   orders: number;

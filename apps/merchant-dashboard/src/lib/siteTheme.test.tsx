@@ -5,20 +5,23 @@ import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import { SiteTheme } from "@/components/SiteTheme";
 import { adoptAppearance, keptAppearance, restoreAppearance } from "@/lib/appearance";
-import { DARK_BY_DEFAULT, followSiteTheme, isSiteThemedPath, readSiteTheme, SITE_THEMED_PATHS } from "./siteTheme";
+import { DEVICE_DARK, followSiteTheme, isSiteThemedPath, readSiteTheme, SITE_THEMED_PATHS } from "./siteTheme";
 
 const html = document.documentElement;
 
-/** The device's light / dark, and whether it is a computer (a mouse or a trackpad) or a phone. */
-function device(dark: boolean, computer = false) {
+/** Who is told when the device goes from light to dark. */
+const watching = new Set<() => void>();
+
+/** The device's light / dark, on a computer or a phone alike. */
+function device(dark: boolean) {
   vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
-    matches: query === DARK_BY_DEFAULT ? computer : dark && query.includes("prefers-color-scheme: dark"),
+    matches: dark && query === DEVICE_DARK,
     media: query,
     onchange: null,
     addListener: () => undefined,
     removeListener: () => undefined,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
+    addEventListener: (_type: string, listener: unknown) => void (query === DEVICE_DARK && watching.add(listener as () => void)),
+    removeEventListener: (_type: string, listener: unknown) => void watching.delete(listener as () => void),
     dispatchEvent: () => false,
   }));
 }
@@ -141,12 +144,14 @@ describe("what a sign-in screen opens in", () => {
     expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
   });
 
-  it("light, with no cookie or one that holds anything else, whatever the device", () => {
+  it("the device's, with no cookie or one that holds anything else", () => {
     expect(open("/login")).toMatchObject({ dark: false, look: "light" });
     device(true);
-    expect(open("/login")).toMatchObject({ dark: false, look: "light" });
+    expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
 
     document.cookie = "zimos-theme=sepia; Path=/";
+    expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
+    device(false);
     expect(open("/login")).toMatchObject({ dark: false, look: "light" });
   });
 
@@ -181,14 +186,19 @@ describe("the rest of the dashboard", () => {
   });
 });
 
-describe("on a computer, with nothing chosen", () => {
-  beforeEach(() => device(false, true));
+describe("on a device set to dark, with nothing chosen", () => {
+  beforeEach(() => device(true));
 
   it("opens dark, in the dark look chosen last", () => {
     expect(open("/")).toEqual({ dark: true, scheme: "dark", look: "dark" });
     expect(open("/login")).toMatchObject({ dark: true, look: "dark" });
     localStorage.setItem("zimos.darkLook", "black");
     expect(open("/orders")).toMatchObject({ dark: true, look: "black" });
+  });
+
+  it("opens light on one set to light", () => {
+    device(false);
+    expect(open("/")).toEqual({ dark: false, scheme: "light", look: "light" });
   });
 
   it("gives way to a look chosen here and, on the sign-in screens, to the site's", () => {
@@ -216,6 +226,29 @@ describe("<SiteTheme />, moving between pages", () => {
       </button>
     );
   }
+
+  it("follows the device as it changes, until a look is chosen here", () => {
+    blankPage();
+    restoreAppearance();
+    render(
+      <MemoryRouter initialEntries={["/orders"]}>
+        <SiteTheme />
+      </MemoryRouter>
+    );
+    const turn = (dark: boolean) => {
+      device(dark);
+      act(() => watching.forEach((listener) => listener()));
+    };
+    expect(drawn()).toMatchObject({ dark: false, look: "light" });
+    turn(true);
+    expect(drawn()).toMatchObject({ dark: true, look: "dark" });
+    turn(false);
+    expect(drawn()).toMatchObject({ dark: false, look: "light" });
+
+    act(() => adoptAppearance({ ...keptAppearance(), look: "light" }));
+    turn(true);
+    expect(drawn()).toMatchObject({ dark: false, look: "light" });
+  });
 
   it("takes the site's theme on a sign-in screen and lets go of it after", () => {
     setCookie("dark");
@@ -260,24 +293,24 @@ describe("before the first paint", () => {
       window.history.replaceState(null, "", path);
       for (const cookie of cookies) {
         for (const storage of stored) {
-          for (const [dark, computer] of [[false, false], [true, false], [false, true], [true, true]]) {
+          for (const dark of [false, true]) {
             localStorage.clear();
             for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
             setCookie(cookie);
-            device(dark, computer);
+            device(dark);
 
             blankPage();
             new Function(script)();
             const byThePage = drawn();
 
-            expect(open(path), JSON.stringify({ path, cookie, storage, dark, computer })).toEqual(byThePage);
+            expect(open(path), JSON.stringify({ path, cookie, storage, dark })).toEqual(byThePage);
             followSiteTheme("/");
             compared += 1;
           }
         }
       }
     }
-    expect(compared).toBe(paths.length * cookies.length * stored.length * 4);
+    expect(compared).toBe(paths.length * cookies.length * stored.length * 2);
     window.history.replaceState(null, "", "/");
   });
 

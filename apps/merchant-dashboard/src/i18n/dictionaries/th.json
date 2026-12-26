@@ -2321,7 +2321,6 @@
   "Previous period": "ช่วงก่อนหน้า",
   "No previous period to compare": "ไม่มีช่วงก่อนหน้าให้เทียบ",
   "Gross sales": "ยอดขายรวม",
-  "Value of the orders placed, minus cancelled and rejected ones.": "มูลค่าของคำสั่งซื้อที่สั่งเข้ามา หักคำสั่งซื้อที่ยกเลิกและถูกปฏิเสธ",
   "Orders placed in this period.": "คำสั่งซื้อที่สั่งเข้ามาในช่วงนี้",
   "Gross sales ÷ orders.": "ยอดขายรวม ÷ คำสั่งซื้อ",
   "Orders delivered": "คำสั่งซื้อที่ส่งสำเร็จ",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "คำสั่งซื้อต่อวัน เทียบกับช่วงก่อนหน้า",
   "Sales breakdown": "รายละเอียดยอดขาย",
   "Where the money in this period stands.": "เงินในช่วงนี้อยู่ตรงไหนบ้าง",
-  "All placed orders, minus cancelled and rejected": "คำสั่งซื้อที่สั่งเข้ามาทั้งหมด หักที่ยกเลิกและถูกปฏิเสธ",
   "Orders that reached the customer": "คำสั่งซื้อที่ถึงมือลูกค้าแล้ว",
   "Payments recorded": "การชำระเงินที่บันทึกไว้",
   "Money given back": "เงินที่คืนให้ลูกค้า",
@@ -13155,5 +13153,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "“{carrier}” ใช้เป็นชื่อบริษัทขนส่งแบบแมนนวลไม่ได้ หากต้องการจัดส่งกับ {carrier} ให้เชื่อมต่อที่แอป แล้วเลือกตัวเลือก {carrier}",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "บันทึกการจัดส่งแบบแมนนวลสำหรับแต่ละคำสั่งซื้อ เชื่อมต่อบริษัทขนส่งที่แอปเพื่อจองจากที่นี่",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "ไม่มี webhook ที่รับฟังคำสั่งซื้อใหม่ เพิ่มได้ที่แอป ใน «แอปอื่น ๆ»",
-  "A minimum order amount is set in Discounts → Minimum order.": "ตั้งค่ายอดสั่งซื้อขั้นต่ำได้ที่ ส่วนลด → คำสั่งซื้อขั้นต่ำ"
+  "A minimum order amount is set in Discounts → Minimum order.": "ตั้งค่ายอดสั่งซื้อขั้นต่ำได้ที่ ส่วนลด → คำสั่งซื้อขั้นต่ำ",
+  "Cancelled orders": "คำสั่งซื้อที่ยกเลิก",
+  "Every order placed, cancelled ones included.": "คำสั่งซื้อทั้งหมดที่สั่งเข้ามา รวมถึงรายการที่ยกเลิก"
 }

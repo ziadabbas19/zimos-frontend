@@ -2321,7 +2321,6 @@
   "Previous period": "Giai đoạn trước",
   "No previous period to compare": "Không có giai đoạn trước để so sánh",
   "Gross sales": "Tổng doanh số",
-  "Value of the orders placed, minus cancelled and rejected ones.": "Giá trị các đơn đã đặt, trừ đơn đã hủy và bị từ chối.",
   "Orders placed in this period.": "Đơn hàng đã đặt trong giai đoạn này.",
   "Gross sales ÷ orders.": "Tổng doanh số ÷ số đơn hàng.",
   "Orders delivered": "Đơn hàng đã giao",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "Số đơn mỗi ngày, so với giai đoạn trước.",
   "Sales breakdown": "Chi tiết doanh số",
   "Where the money in this period stands.": "Tình hình dòng tiền trong giai đoạn này.",
-  "All placed orders, minus cancelled and rejected": "Tất cả đơn đã đặt, trừ đơn đã hủy và bị từ chối",
   "Orders that reached the customer": "Đơn hàng đã đến tay khách",
   "Payments recorded": "Thanh toán đã ghi nhận",
   "Money given back": "Tiền đã hoàn lại",
@@ -13155,5 +13153,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "“{carrier}” không thể dùng làm tên đơn vị vận chuyển thủ công. Để gửi với {carrier}, hãy kết nối trong Ứng dụng, rồi chọn tùy chọn {carrier}.",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "Ghi nhận vận đơn thủ công cho từng đơn hàng. Hãy kết nối một đơn vị vận chuyển trong Ứng dụng để đặt từ đây.",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "Chưa có webhook nào nhận đơn hàng mới. Hãy thêm một webhook trong Ứng dụng, ở “Ứng dụng khác”.",
-  "A minimum order amount is set in Discounts → Minimum order.": "Số tiền đơn hàng tối thiểu được đặt trong Giảm giá → Đơn tối thiểu."
+  "A minimum order amount is set in Discounts → Minimum order.": "Số tiền đơn hàng tối thiểu được đặt trong Giảm giá → Đơn tối thiểu.",
+  "Cancelled orders": "Đơn hàng đã hủy",
+  "Every order placed, cancelled ones included.": "Mọi đơn hàng đã đặt, kể cả đơn đã hủy."
 }

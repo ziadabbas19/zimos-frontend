@@ -2321,7 +2321,6 @@
   "Previous period": "Periode sebelumnya",
   "No previous period to compare": "Tidak ada periode sebelumnya untuk dibandingkan",
   "Gross sales": "Penjualan kotor",
-  "Value of the orders placed, minus cancelled and rejected ones.": "Nilai pesanan yang masuk, dikurangi yang dibatalkan dan ditolak.",
   "Orders placed in this period.": "Pesanan yang masuk pada periode ini.",
   "Gross sales ÷ orders.": "Penjualan kotor ÷ pesanan.",
   "Orders delivered": "Pesanan terkirim",
@@ -2342,7 +2341,6 @@
   "Orders per day, against the previous period.": "Pesanan per hari, dibandingkan periode sebelumnya.",
   "Sales breakdown": "Rincian penjualan",
   "Where the money in this period stands.": "Posisi uang pada periode ini.",
-  "All placed orders, minus cancelled and rejected": "Semua pesanan masuk, dikurangi yang dibatalkan dan ditolak",
   "Orders that reached the customer": "Pesanan yang sampai ke pelanggan",
   "Payments recorded": "Pembayaran tercatat",
   "Money given back": "Uang yang dikembalikan",
@@ -13155,5 +13153,7 @@
   "“{carrier}” can't be a manual courier name. To ship with {carrier}, connect it in Apps, then choose the {carrier} option.": "“{carrier}” tidak bisa dipakai sebagai nama kurir manual. Untuk mengirim dengan {carrier}, hubungkan di Aplikasi, lalu pilih opsi {carrier}.",
   "Records a manual shipment for each order. Connect a courier in Apps to book from here.": "Mencatat pengiriman manual untuk setiap pesanan. Hubungkan kurir di Aplikasi untuk memesan dari sini.",
   "No webhook listens to new orders. Add one in Apps, under “Any other app”.": "Tidak ada webhook yang mendengarkan pesanan baru. Tambahkan di Aplikasi, di «Aplikasi lainnya».",
-  "A minimum order amount is set in Discounts → Minimum order.": "Jumlah minimum pesanan diatur di Diskon → Pesanan minimum."
+  "A minimum order amount is set in Discounts → Minimum order.": "Jumlah minimum pesanan diatur di Diskon → Pesanan minimum.",
+  "Cancelled orders": "Pesanan dibatalkan",
+  "Every order placed, cancelled ones included.": "Semua pesanan yang dibuat, termasuk yang dibatalkan."
 }

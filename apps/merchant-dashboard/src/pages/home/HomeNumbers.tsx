@@ -21,8 +21,8 @@ import { MetricPicker } from "./MetricPicker";
 import type { StorePeriod } from "./StoreOverview";
 
 const STRINGS = {
-  en: { title: "Your store's numbers", change: "change this number", report: "Open report", now: "This period", past: "The period before" },
-  ar: { title: "أرقام متجرك", change: "تغيير هذا الرقم", report: "افتح التقرير", now: "هذه الفترة", past: "الفترة السابقة" },
+  en: { title: "Your store's numbers", change: "change this number", report: "Open report", now: "This period", past: "The period before", cancelledSales: "Cancelled orders", returnedSales: "Returned orders", refunds: "Refunds" },
+  ar: { title: "أرقام متجرك", change: "تغيير هذا الرقم", report: "افتح التقرير", now: "هذه الفترة", past: "الفترة السابقة", cancelledSales: "الطلبات الملغية", returnedSales: "الطلبات المرتجعة", refunds: "المبالغ المستردة" },
 } satisfies Messages;
 
 const changeOf = (value: number | null, previous: number | null) =>
@@ -100,10 +100,38 @@ function Numbers({ data, busy, aside }: { data: InsightsOverview; busy: boolean;
             previousLabel={t.past}
             height={260}
           />
+          {(metric.id === "sales" || metric.id === "netSales") && data.metrics.netSales && <DownToNet data={data} />}
         </Card>
         {aside}
       </div>
     </section>
+  );
+}
+
+/** Why total sales and net sales are two figures: what lies between them, taken off one at a time. */
+function DownToNet({ data }: { data: InsightsOverview }) {
+  const t = useT(STRINGS);
+  const { locale } = useLocale();
+  const amount = (id: InsightsMetricKey) => data.metrics[id].value ?? 0;
+  const lines = [
+    { id: "sales", name: textIn(metricOf("sales").title, locale), strong: true },
+    ...(["cancelledSales", "returnedSales", "refunds"] as const).map((id) => ({ id, name: t[id], strong: false })),
+    { id: "netSales", name: textIn(metricOf("netSales").title, locale), strong: true },
+  ] as const;
+  return (
+    <dl data-slot="down-to-net" className="mt-4 flex justify-between gap-x-6 gap-y-2 border-t border-line pt-4 text-sm max-md:flex-col">
+      {lines.map(({ id, name, strong }) => (
+        <div key={id} className="flex min-w-0 justify-between gap-3 md:flex-col md:gap-0.5">
+          <dt className="min-w-0 text-ink-soft">{name}</dt>
+          <dd className={cn("text-ink tabular-nums", strong && "font-semibold")}>
+            <bdi>
+              {!strong && amount(id) > 0 ? "−" : ""}
+              {formatMoney(amount(id), data.currency)}
+            </bdi>
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -137,7 +165,8 @@ function NumberCard({
   const { locale } = useLocale();
   const [picking, setPicking] = useState(false);
   const name = useRef<HTMLButtonElement>(null);
-  const { value, previous } = data.metrics[metric.id];
+  // An API older than this figure does not send it.
+  const { value, previous } = data.metrics[metric.id] ?? { value: null, previous: null };
   const Glyph = metric.icon;
   const title = textIn(metric.title, locale);
   const close = () => {

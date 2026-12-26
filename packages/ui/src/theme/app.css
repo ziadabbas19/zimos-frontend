@@ -868,7 +868,7 @@ html {
 }
 .glass-app [data-slot="label"] {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 @media (min-width: 48rem) {
   .glass-app main [data-slot="input"],

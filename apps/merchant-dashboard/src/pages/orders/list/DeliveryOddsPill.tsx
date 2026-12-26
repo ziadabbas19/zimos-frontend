@@ -75,7 +75,7 @@ export function DeliveryOddsPill({
         className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs whitespace-nowrap", tone.box, tone.text, className)}
       >
         <IconCourier aria-hidden className="size-3.5 shrink-0" />
-        <b dir="ltr" className="font-bold tabular-nums">
+        <b dir="ltr" className="font-medium tabular-nums">
           {odds.pct}%
         </b>
         <span>{word}</span>
@@ -87,7 +87,7 @@ export function DeliveryOddsPill({
     <span data-level={odds.level} title={tip} className={cn("inline-flex flex-col whitespace-nowrap", muted && "text-ink-soft", className)}>
       <span className="flex items-center gap-1.5">
         <IconCourier aria-hidden className={cn("size-4 shrink-0", tone.text)} />
-        <b dir="ltr" className={cn("text-sm leading-6 font-bold tabular-nums", !muted && "text-ink")}>
+        <b dir="ltr" className={cn("text-sm leading-6 font-medium tabular-nums", !muted && "text-ink")}>
           {odds.pct}%
         </b>
       </span>
