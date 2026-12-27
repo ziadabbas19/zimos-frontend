@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PageSection } from "@store-builder/api-client";
-import { applyCanvasEdit, moveElementTo, setImageWidth, setSectionMinHeight } from "./canvasEdits";
+import { applyCanvasEdit, moveElementTo, sectionColour, setImageWidth, setSectionColour, setSectionMinHeight, showsSectionColour } from "./canvasEdits";
 
 /** Two sections: `s1` with two columns (a, b | c), `s2` with one column (d). */
 function page(): PageSection[] {
@@ -79,6 +79,23 @@ describe("applyCanvasEdit", () => {
     expect(tall.settings).toEqual({ minHeight: 480 });
     expect(setSectionMinHeight(tall, null)).not.toHaveProperty("settings");
     expect(setSectionMinHeight(s1, null)).toBe(s1);
+  });
+
+  it("gives a section a colour of its own and takes it back, keeping the rest", () => {
+    const [s1] = page();
+    const coloured = setSectionColour(setSectionMinHeight(s1, 480), "#F4EDE4");
+    expect(sectionColour(coloured)).toBe("#F4EDE4");
+    expect(setSectionColour(coloured, null).settings).toEqual({ minHeight: 480 });
+    expect(setSectionColour(setSectionColour(s1, "#F4EDE4"), null)).not.toHaveProperty("settings");
+    expect(sectionColour({ ...s1, settings: { backgroundColor: "red" } })).toBeNull();
+  });
+
+  it("offers a section's own colour only where it would show, not behind a template's section", () => {
+    const [s1] = page();
+    expect(showsSectionColour(s1)).toBe(true);
+    const row = s1.rows[0];
+    const band = { ...s1, rows: [{ ...row, columns: [{ ...row.columns[0], elements: [{ id: "x", type: "xs_products" as const, props: {} }] }] }] };
+    expect(showsSectionColour(band)).toBe(false);
   });
 
   it("sets two neighbouring column spans", () => {

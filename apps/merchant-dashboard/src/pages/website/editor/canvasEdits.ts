@@ -46,6 +46,28 @@ export function setSectionFont(section: PageSection, pair: { ar: string | null; 
   return next;
 }
 
+/** A section's own ground (`settings.backgroundColor`, "#rrggbb"), or null while it uses one of the named ones. */
+export function sectionColour(section: PageSection): string | null {
+  const raw = section.settings?.backgroundColor;
+  return typeof raw === "string" && /^#[0-9a-f]{6}$/i.test(raw) ? raw : null;
+}
+
+/** Whether a section's own ground would show: a template's section paints its own over it, and has "Colour: background" for that. */
+export function showsSectionColour(section: PageSection): boolean {
+  return !section.rows.some((row) => row.columns.some((column) => column.elements.some((element) => element.type.startsWith("xs_"))));
+}
+
+/** Sets or clears it; the section's other settings stay. */
+export function setSectionColour(section: PageSection, hex: string | null): PageSection {
+  const settings: Record<string, unknown> = { ...(section.settings ?? {}) };
+  if (hex) settings.backgroundColor = hex;
+  else delete settings.backgroundColor;
+  const next: PageSection = { ...section };
+  if (Object.keys(settings).length === 0) delete next.settings;
+  else next.settings = settings;
+  return next;
+}
+
 export function setSectionMinHeight(section: PageSection, px: number | null): PageSection {
   if (sectionMinHeight(section) === px) return section;
   const settings: Record<string, unknown> = { ...(section.settings ?? {}) };

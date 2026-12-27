@@ -14,6 +14,12 @@ describe("TemplateLookBlock: one look for every section", () => {
     expect(readTemplateTokens({ display: "nope", radius: 12, space: 140 })).toEqual({ radius: 12, space: 140 });
   });
 
+  it("keeps the colours and card parts it knows, and drops what is not one", () => {
+    expect(readTemplateTokens({ ground: "#F4EDE4", badge: "red", cardButton: true, cardStars: "yes" })).toEqual({ ground: expect.stringMatching(/^#f4ede4$/i), cardButton: true });
+    expect(writeTemplateTokens({ ground: "#F4EDE4", cardButton: true, cardSaving: undefined })).toEqual({ ground: "#F4EDE4", cardButton: true });
+    expect(writeTemplateTokens({ cardButton: undefined })).toBeUndefined();
+  });
+
   it("travels to the preview with the header and footer, and counts as a change to them", () => {
     const saved = readStoreLook({ themeSettings: { xsLook: "05" }, logoUrl: null });
     const changed = { ...saved, xsTokens: { display: "cookie" } };

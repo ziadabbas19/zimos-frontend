@@ -91,12 +91,15 @@ export const SECTION_PADDING: Record<string, string> = {
   tight: "py-3 sm:py-4",
   compact: "py-6 sm:py-8",
   roomy: "py-16 sm:py-24",
+  none: "",
 };
 
 export const SECTION_WIDTH: Record<string, string> = {
   normal: "max-w-6xl",
   wide: "max-w-7xl",
   full: "max-w-none",
+  // The one width that gives up the page's side margins too: what is in the section touches both edges of the screen.
+  edge: "max-w-none px-0",
 };
 
 // --- row ---------------------------------------------------------------------
@@ -170,6 +173,19 @@ export function settingClass(
   return typeof value === "string" && value in table ? table[value] : table[fallback];
 }
 
+/**
+ * A ground of the merchant's own (`settings.backgroundColor`, "#rrggbb"), in
+ * place of the named ones; null for every section without one. On a dark one
+ * the section speaks in the tones of the `ink` band, so the words stay readable.
+ */
+export function sectionGround(settings: unknown): { colour: string; dark: boolean } | null {
+  if (!settings || typeof settings !== "object" || Array.isArray(settings)) return null;
+  const raw = (settings as Record<string, unknown>).backgroundColor;
+  if (typeof raw !== "string" || !/^#[0-9a-f]{6}$/i.test(raw)) return null;
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(raw.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return { colour: raw.toLowerCase(), dark: 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.18 };
+}
+
 /** The tallest minimum height a section may ask for, in px. */
 export const MAX_SECTION_MIN_HEIGHT = 2000;
 
@@ -194,13 +210,15 @@ export function sectionMinHeight(settings: unknown): number | null {
  * a section that holds a full-width band).
  */
 export function sectionClasses(settings: unknown, minHeight: number | null = sectionMinHeight(settings)): { outer: string; inner: string } {
-  const background = settingClass(settings, "background", SECTION_BACKGROUND, "none");
-  const tone = settingClass(settings, "background", SECTION_TONE, "none");
+  const own = sectionGround(settings);
+  const background = own ? (own.dark ? "[--zs-bg:var(--zs-own)] [--zs-fg:#fff] [--zs-primary:var(--color-primary)]" : "") : settingClass(settings, "background", SECTION_BACKGROUND, "none");
+  const tone = own ? (own.dark ? SECTION_TONE.ink : "") : settingClass(settings, "background", SECTION_TONE, "none");
   const padding = settingClass(settings, "padding", SECTION_PADDING, "normal");
   const width = settingClass(settings, "width", SECTION_WIDTH, "normal");
+  const sides = settingKey(settings, "width", SECTION_WIDTH, "normal") === "edge" ? "" : "px-4 sm:px-6";
   const tall = minHeight !== null ? " flex flex-col justify-center" : "";
   return {
-    outer: `px-4 sm:px-6 ${padding} ${background}`.trimEnd() + tall,
+    outer: `${`${sides} ${padding} ${background}`.replace(/\s+/g, " ").trim()}${tall}`.trimStart(),
     inner: `mx-auto flex flex-col gap-6 ${width} ${tone}`.trimEnd(),
   };
 }
@@ -228,7 +246,8 @@ export function sectionHooks(settings: unknown): Record<string, string> {
     "data-zt-width": settingKey(settings, "width", SECTION_WIDTH, "normal"),
   };
   const background = settingKey(settings, "background", SECTION_BACKGROUND, "none");
-  if (background !== "none") hooks["data-zt-bg"] = background;
+  if (sectionGround(settings)) hooks["data-zt-bg"] = "own";
+  else if (background !== "none") hooks["data-zt-bg"] = background;
   return hooks;
 }
 

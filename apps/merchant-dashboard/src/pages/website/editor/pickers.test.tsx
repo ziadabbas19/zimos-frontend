@@ -113,6 +113,20 @@ describe("the media library", () => {
     await waitFor(() => expect(onPick).toHaveBeenCalledWith({ url: "https://cdn.zimos.test/m2.png", id: "m2" }));
   });
 
+  it("adds an uploaded picture to the grid and uses it only when it is pressed, one or several", async () => {
+    api.listMedia.mockResolvedValue({ media: [], nextCursor: null });
+    api.uploadMedia.mockResolvedValue(fake<Awaited<ReturnType<typeof api.uploadMedia>>>({ id: "m9", url: "https://cdn.zimos.test/m9.png", mimeType: "image/png", size: 10, createdAt: "2026-12-27T00:00:00Z" }));
+    const onPick = vi.fn();
+    const { user } = renderWithProviders(<MediaPicker open onOpenChange={vi.fn()} onPick={onPick} accept="image" />);
+    await screen.findByText("No pictures yet");
+    await user.upload(document.querySelector<HTMLInputElement>('input[type="file"]')!, new File([new Uint8Array(10)], "a.png", { type: "image/png" }));
+    const tile = await screen.findByRole("button", { name: /Use the picture uploaded/ });
+    expect(screen.getByText("Uploaded. Press it to use it.")).toBeTruthy();
+    expect(onPick).not.toHaveBeenCalled();
+    await user.click(tile);
+    await waitFor(() => expect(onPick).toHaveBeenCalledWith({ url: "https://cdn.zimos.test/m9.png", id: "m9" }));
+  });
+
   it("says in words when the role cannot open the library", async () => {
     api.listMedia.mockRejectedValue(new ApiError("Forbidden", 403, "FORBIDDEN"));
     renderWithProviders(<MediaPicker open onOpenChange={vi.fn()} onPick={vi.fn()} accept="image" />);

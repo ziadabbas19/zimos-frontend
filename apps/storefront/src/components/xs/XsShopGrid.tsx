@@ -29,6 +29,9 @@ export function XsShopGrid({
 }) {
   return (
     <XsProductGrid
+      // The grid keeps the products it opened with (its own tabs and "load more" change them). Another page of
+      // results, a filter, a sort or another category is another grid, not the same one with new props.
+      key={products.map((p) => p.id).join()}
       eagerRow={opening ? 4 : 0}
       look={look}
       workspaceId={workspaceId}

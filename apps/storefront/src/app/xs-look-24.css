@@ -756,6 +756,16 @@
   box-shadow: 0 6px 18px rgba(35, 93, 144, 0.14);
 }
 
+/* The merchant's own button takes the place of this one. */
+.xs-products[data-xs-look="24"][data-card-button] .xs-products__view {
+  display: none;
+}
+.xs-products[data-xs-look="24"] .xs-products__extras {
+  --xs-card-pad: 14px;
+  order: 3;
+  padding-bottom: 14px;
+}
+
 /* --- what do you need now? (xs_journey) ------------------------------------- */
 
 .xs-journey[data-xs-look="24"] {

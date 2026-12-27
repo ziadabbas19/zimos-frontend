@@ -115,6 +115,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
           { value: "mosaic", label: "One large picture beside smaller ones" },
         ],
       },
+      { key: "veil", label: "Shade over the picture", kind: "boolean", unsetOn: true, hint: "Some templates lay a shade or a colour over the picture so the words on it can be read. Off, the picture keeps its own colours." },
       { key: "wide", label: "Edge to edge, with no gap between the pictures", kind: "boolean" },
       {
         key: "layout",
@@ -782,6 +783,7 @@ export const XS_CONTENT_AR: Record<string, string> = {
   showSearch: "إظهار زر البحث",
   showMore: "إظهار زر «تحميل المزيد»",
   veil: "طبقة فاتحة فوق الصورة",
+  "xs_banners.veil": "تظليل فوق الصورة",
   layout: "طريقة العرض",
   quickView: "فتح المنتج في نافذة «نظرة سريعة»",
   linkLabel: "نص الرابط بجانب العنوان",
@@ -845,6 +847,7 @@ export const XS_HINT_AR: Record<string, string> = {
   collection: "اسم القسم كما يظهر في الرابط (slug). اتركه فارغًا لعرض أحدث المنتجات.",
   limit: "حتى 24 منتجًا. زر «تحميل المزيد» يعرض المنتجات التالية.",
   showMore: "عند إيقافه، يرى العملاء المنتجات الظاهرة فقط.",
+  "xs_banners.veil": "بعض القوالب تضع ظلًا أو لونًا فوق الصورة لتسهل قراءة الكلام عليها. عند إيقافه تبقى الصورة بألوانها.",
   veil: "بعض القوالب تفتّح الصورة لتسهل قراءة الكلام الغامق فوقها. عند إيقافها تبقى الصورة بألوانها.",
   layout: "طريقة واحدة لكل الشاشات، أيًا كانت الشاشة التي تعدّل لها الآن.",
   quickView: "عند إيقافه، يفتح النص الموجود على البطاقة صفحة المنتج.",

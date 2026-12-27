@@ -12,7 +12,15 @@
  *     space:   50–150,                         the space above and below each section, %
  *     readable: true,                           the template's too-light text colours darkened
  *                                               just enough for 4.5:1 (lib/xsReadable.ts)
+ *     ground:   "#rrggbb",                      the page behind every section and every shop page
+ *     cardLine: "#rrggbb",                      the line round a product card
+ *     badge:    "#rrggbb",                      the discount badge
+ *     button:   "#rrggbb",                      the sections' own buttons (a slide's, a card's, the contact form's, a video's cart)
+ *     cardButton, cardSaving, cardColours, cardStars: true   what a product card also shows (lib/xsCard.ts)
  *   }
+ *
+ * The three small colours follow the brand colour until they are given one of
+ * their own; the page colour is for light mode, dark mode keeps its night.
  *
  * Anything left out is the template's own. The values are written as the
  * look's own custom properties (xsTokenCss), at the specificity of the look's
@@ -47,6 +55,7 @@ export const FACES: Record<string, XsFace> = {
   lalezar: { label: "Nunito Sans · لاله‌زار", stack: '"Nunito Sans", "XS Ar Lalezar", sans-serif', via: "20" },
 };
 
+import { onColor } from "./brandTheme";
 import { XS_READABLE } from "./xsReadable";
 
 export interface XsTokens {
@@ -56,7 +65,14 @@ export interface XsTokens {
   radius?: number;
   scale?: number;
   space?: number;
+  ground?: string;
+  cardLine?: string;
+  badge?: string;
+  button?: string;
 }
+
+const COLOURS = ["ground", "cardLine", "badge", "button"] as const;
+const HEX = /^#[0-9a-f]{6}$/i;
 
 const objectOf = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
@@ -82,6 +98,10 @@ export function readXsTokens(raw: unknown): XsTokens {
   if (scale !== undefined && scale !== 100) out.scale = scale;
   if (space !== undefined && space !== 100) out.space = space;
   if (saved.readable === true) out.readable = true;
+  for (const key of COLOURS) {
+    const value = saved[key];
+    if (typeof value === "string" && HEX.test(value)) out[key] = value.toLowerCase();
+  }
   return out;
 }
 
@@ -91,9 +111,27 @@ export function xsTokenLooks(tokens: XsTokens): string[] {
 }
 
 /** The buttons and fields a band rounds (the same list as a band's own corners, own.tsx). */
-const CORNERED = '.xs-btn,.xs-slider__button,.xs-contact__submit,.xs-products__more-btn,button[type="submit"],input:not([type="checkbox"]):not([type="radio"])';
+const CORNERED = '.xs-btn,.xs-slider__button,.xs-contact__submit,.xs-products__more-btn,.xs-products__buy>*,button[type="submit"],input:not([type="checkbox"]):not([type="radio"])';
 /** The words: the outermost of each kind, so nothing is enlarged twice. */
 const WORDS = "h1,h2,h3,h4,h5,h6,p,li,blockquote,dt,dd";
+
+/** The looks whose picture grounds and hairlines are shades of their page: they follow the page's new colour. */
+const SHADED_FROM_GROUND = new Set(["23"]);
+
+/** 0 for black to 1 for white (WCAG's relative luminance). */
+function lightness(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The page's colour and what stands on it: a card is a step lighter than the page, never darker (a white page has no lighter). */
+function groundVars(ground: string, look: string | undefined): string[] {
+  const vars = [`--xs-ground:${ground}`];
+  if (lightness(ground) < 0.9) vars.push(`--xs-raised:color-mix(in oklab,${ground} ${lightness(ground) < 0.18 ? 92 : 35}%,#fff)`);
+  else vars.push("--xs-raised:initial");
+  if (look && SHADED_FROM_GROUND.has(look)) vars.push(`--xs-tint:color-mix(in oklab,${ground} 94%,var(--xs-ink))`, `--xs-line:color-mix(in oklab,${ground} 87%,var(--xs-ink))`);
+  return vars;
+}
 
 /** The store's tokens as CSS for the look it wears, or "" when it keeps every one of the template's. */
 export function xsTokenCss(tokens: XsTokens, look?: string): string {
@@ -111,6 +149,17 @@ export function xsTokenCss(tokens: XsTokens, look?: string): string {
   if (tokens.sans) css += `:where(.brand-theme[data-xs-shell]) [data-xs-look]{font-family:var(--xs-sans)}`;
   if (tokens.display) css += `:where(.brand-theme[data-xs-shell]) [data-xs-look] :is(h1,h2){font-family:var(--xs-display)}`;
   if (tokens.radius !== undefined) css += `:where(.brand-theme[data-xs-shell]) [data-xs-look] :is(${CORNERED}){border-radius:${tokens.radius}px!important}`;
+  if (tokens.ground) {
+    css += `.brand-theme[data-xs-shell]:not([data-color-mode="dark"]),:where(.brand-theme[data-xs-shell]:not([data-color-mode="dark"])) [data-xs-look]{${groundVars(tokens.ground, look).join(";")}}`;
+  }
+  // A look paints these three each in its own way, some as plain colours: they are set where they show. A band
+  // given an accent of its own keeps it.
+  const bands = ":where(.brand-theme[data-xs-shell]) [data-xs-look]:not(.xs-own[data-own-accent] > *)";
+  if (tokens.cardLine) css += `${bands} .xs-products__card{--xs-card-pad:12px;border:1px solid ${tokens.cardLine}!important}`;
+  if (tokens.badge) css += `${bands} .xs-products__badge{border-color:${tokens.badge}!important;background:${tokens.badge}!important;color:${onColor(tokens.badge)}!important}`;
+  if (tokens.button) {
+    css += `${bands} :is(.xs-btn:not([data-tone="outline"]),.xs-slider__button,.xs-contact__submit,.xs-reels__cart,.xs-products__buy>*,.xs-products[data-xs-look="24"] .xs-products__view){border-color:${tokens.button}!important;background:${tokens.button}!important;color:${onColor(tokens.button)}!important}`;
+  }
   if (tokens.scale !== undefined) {
     css += `:where(.brand-theme[data-xs-shell]) [data-xs-look] :is(${WORDS}):not(:is(${WORDS}) *){zoom:${tokens.scale / 100}}`;
   }

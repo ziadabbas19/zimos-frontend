@@ -3,6 +3,8 @@ import { lookToShellPreview, lookToWorkspacePatch, readStoreLook, sameLook, them
 import {
   DEFAULT_FOOTER_LOOK,
   DEFAULT_HEADER_LOOK,
+  collectionHref,
+  collectionOf,
   readFooterLook,
   readHeaderLook,
   sameFooter,
@@ -20,6 +22,15 @@ import {
  * NavDropdown draws `menu[i].children`) has to come back out of a save exactly
  * as it went in.
  */
+
+describe("a link to a collection", () => {
+  it("opens the shop on it by its name in the address, and one saved the old way is still known", () => {
+    expect(collectionHref("evening-dresses")).toBe("/products?collection=evening-dresses");
+    expect(collectionOf(collectionHref("فساتين"))).toBe("فساتين");
+    expect(collectionOf("/?collection=abc#products")).toBe("abc");
+    expect(collectionOf("/products")).toBeNull();
+  });
+});
 
 const ANNOUNCEMENT = { enabled: false };
 

@@ -9,4 +9,5 @@ import dynamic from "next/dynamic";
  */
 export const NewsletterSignup = dynamic(() => import("./Engagement").then((m) => m.NewsletterSignup));
 export const SocialProofPopup = dynamic(() => import("./Engagement").then((m) => m.SocialProofPopup));
+export const CrossSellStrip = dynamic(() => import("./StoreOffers").then((m) => m.CrossSellStrip));
 export const ExitDownsell = dynamic(() => import("./StoreOffers").then((m) => m.ExitDownsell));

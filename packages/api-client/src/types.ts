@@ -881,6 +881,8 @@ export interface StorefrontProduct {
   hasOptionGroups?: boolean;
   /** On an `onOffer` list: the most its quantity bundle saves, for how many pieces (minor units). */
   bundleSaving?: { quantity: number; fullAmount: number; totalAmount: number } | null;
+  /** On a list: its average and how many counted reviews stand behind it; absent before the first one. */
+  stars?: { average: number; count: number };
 }
 
 export interface StorefrontProductDetail extends StorefrontProduct {

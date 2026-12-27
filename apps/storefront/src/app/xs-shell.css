@@ -62,12 +62,19 @@
   --color-ink: var(--xs-ink);
   --color-ink-soft: var(--xs-ink-soft, var(--xs-ink));
   --color-paper: var(--xs-ground);
-  --color-paper-raised: color-mix(in oklab, var(--xs-ground) 96%, var(--xs-ink));
+  /* A look on a tinted page names its lighter card (--xs-raised); on a white page there is none, and a card is a shade under it. */
+  --color-paper-raised: var(--xs-raised, color-mix(in oklab, var(--xs-ground) 96%, var(--xs-ink)));
   --color-line: var(--xs-line);
   --color-line-strong: color-mix(in oklab, var(--xs-line) 45%, var(--xs-ink));
   --color-accent: var(--xs-accent, var(--color-accent));
   --radius-card: min(var(--xs-btn-radius, 0.625rem), 14px);
   font-family: var(--xs-sans);
+}
+
+/* Dark mode has its own grounds (scripts/xs-dark.mjs): a card there is a step up from them. */
+.brand-theme[data-xs-shell][data-color-mode="dark"],
+.brand-theme[data-color-mode="dark"] [data-xs-look] {
+  --xs-raised: initial;
 }
 
 /* The store's colours (globals.css) as the look it wears paints them. */

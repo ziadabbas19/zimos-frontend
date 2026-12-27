@@ -1,4 +1,5 @@
 import { safeUrl } from "@/components/page-renderer/props";
+import { xsPicturePath } from "@/lib/xsPicture";
 import { HIDDEN_ATTR, elementNode, inlineTextNode, styleBox } from "./canvasGeometry";
 import { OWN_KEYS, ownPatchCss } from "@/components/page-renderer/xs/own";
 
@@ -206,13 +207,18 @@ function setPictures(marker: HTMLElement, pictures: Record<string, string>): boo
       if (!img || img.getAttribute("src") === url) continue;
       for (const source of Array.from(img.parentElement?.querySelectorAll("source") ?? [])) source.remove();
       img.removeAttribute("srcset");
+      // Only a template's own picture is drawn mirrored on a right-to-left store (lib/xsPicture).
+      if (node === img && !xsPicturePath(url)) img.removeAttribute("data-xs-tpl");
       img.src = url;
       changed = true;
     }
     for (const node of Array.from(marker.querySelectorAll<HTMLElement>(`[data-xs-bg="${CSS.escape(path)}"]`))) {
       const ground = `url(${JSON.stringify(url)})`;
       node.style.setProperty("background-image", ground, "important");
-      node.style.setProperty("--xs-bg", ground);
+      // `--xs-bg` marks a template's own photograph, which a right-to-left store draws mirrored; a merchant's
+      // picture put in its place is drawn as it is, as the page will render it.
+      if (xsPicturePath(url)) node.style.setProperty("--xs-bg", ground);
+      else node.style.removeProperty("--xs-bg");
       node.style.setProperty("--xs-bg-phone", ground);
       changed = true;
     }

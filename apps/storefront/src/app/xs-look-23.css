@@ -26,6 +26,7 @@
   --xs-dark: #1d1b18;
   --xs-line: #ddd6c9;
   --xs-ground: #f5f1ea;
+  --xs-raised: #fffdf9;
   --xs-footer-ink: #cfc8bb;
   --xs-badge: #a4482a;
   --xs-btn-radius: 0;
@@ -608,7 +609,7 @@
   transition: transform 0.7s var(--xs-ease), opacity 0.45s var(--xs-ease);
 }
 /* The back of the piece on hover, faded over the front — where there is a
-   pointer to hover with; a phone never draws it, so never fetches it. */
+   pointer to hover with, and only once it has loaded (XsProductGrid asks for it on the first hover). */
 @media (hover: hover) {
   .xs-products[data-xs-look="23"] .xs-products__img--alt {
     display: block;
@@ -617,11 +618,11 @@
     opacity: 0;
     transition: opacity 0.45s var(--xs-ease), transform 0.7s var(--xs-ease);
   }
-  .xs-products[data-xs-look="23"] .xs-products__media:hover .xs-products__img--alt {
+  .xs-products[data-xs-look="23"] .xs-products__media:hover .xs-products__img--alt[data-loaded] {
     opacity: 1;
   }
   /* Cut-outs are see-through: the front gives way rather than showing behind the back. */
-  .xs-products[data-xs-look="23"] .xs-products__media:has(.xs-products__img--alt):hover .xs-products__img:not(.xs-products__img--alt) {
+  .xs-products[data-xs-look="23"] .xs-products__media:has(.xs-products__img--alt[data-loaded]):hover .xs-products__img:not(.xs-products__img--alt) {
     opacity: 0;
   }
 }

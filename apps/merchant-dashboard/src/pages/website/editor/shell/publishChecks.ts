@@ -4,6 +4,7 @@ import { isSectionHidden } from "../LayerList";
 import { sectionHidden } from "../canvasTools";
 import { RESERVED_PAGE_WORDS } from "../pageAddress";
 import { emptyCollections } from "../storePlaces";
+import { collectionOf } from "../storeShell";
 import type { StoreLook } from "../storeLook";
 
 /**
@@ -49,12 +50,6 @@ const SAMPLE = /\bWrite (?:here\b|your [^.\n]{1,40} here\b)|(?:^|[^\u0621-\u064A
 const TEMPLATE_PICTURE = /^\/(?:xs\/\d\d|template-art)\//;
 const PROMISES_FREE_SHIPPING = /free (?:shipping|delivery)|(?:شحن|توصيل)\S* مجان/i;
 const PROMISES_DISCOUNT = /\d\s*[%٪]|[%٪]\s*\d|خصم|\b(?:discount|sale)\b|\boff\b/i;
-
-/** The collection an address opens (`/?collection=<id or slug>#products`), or null. */
-function collectionOf(href: string): string | null {
-  const query = href.split("#")[0]?.split("?")[1];
-  return query ? new URLSearchParams(query).get("collection") : null;
-}
 
 function whatsappWithoutNumber(href: string): boolean {
   const match = /^(?:https?:\/\/)?(?:wa\.me|(?:api\.|www\.)?whatsapp\.com\/send)(.*)$/i.exec(href);

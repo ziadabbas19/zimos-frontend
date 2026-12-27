@@ -1,6 +1,7 @@
 import { VIDEO_EMBED_MIME, type StorefrontProduct } from "@store-builder/api-client";
 import { parseVideoSource } from "@store-builder/api-client/video-embed";
 import { VideoSection } from "../page-renderer/lazy";
+import { OwnVideo } from "./OwnVideo";
 
 /**
  * The product's videos (media entries of type video/*, http(s) only), in order:
@@ -52,9 +53,7 @@ export function ProductVideos({
             watchOnSites={{ facebook: words.watchOn("Facebook"), instagram: words.watchOn("Instagram") }}
           />
         ) : (
-        <video key={v.url} controls playsInline preload="metadata" aria-label={label} className="aspect-video w-full rounded-2xl border border-line bg-black">
-          <source src={v.url} type={v.type} />
-        </video>
+          <OwnVideo key={v.url} src={v.url} type={v.type} label={label} />
         )
       )}
     </div>

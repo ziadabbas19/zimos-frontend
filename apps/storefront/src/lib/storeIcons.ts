@@ -21,10 +21,11 @@ export function httpUrlOrNull(value: unknown): string | null {
  * logo stands in there. A favicon that is not an absolute http(s) URL (a
  * relative path, data:, javascript:) is ignored, as if unset. Without one, the
  * store's logo is all three icons, as its plain URL — no image optimisation.
- * Without either, undefined: the storefront's default icons (app/icon.png,
- * favicon.ico, apple-icon.png) stay as they are — unless the store hides the
- * platform branding (`neutral`), when a plain shop glyph stands in for the
- * ZIMOS mark.
+ * Any of these takes the place of the defaults, none of which is sent beside
+ * it. Without either, undefined: the storefront's default icons
+ * (app/layout.tsx: public/favicon.ico, icon.png, apple-icon.png) stay as they
+ * are — unless the store hides the platform branding (`neutral`), when a plain
+ * shop glyph stands in for the ZIMOS mark.
  */
 export function storeIcons({
   faviconUrl,

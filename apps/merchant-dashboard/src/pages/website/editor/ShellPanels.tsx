@@ -69,6 +69,7 @@ import {
   MAX_MENU_LINKS,
   builtinHref,
   collectionHref,
+  collectionOf,
   newLink,
   productHref,
   shellId,
@@ -924,7 +925,7 @@ function LinkTargetField({
     place = pages.find((p) => p.path === link.href)?.title ?? (link.href.trim() || null);
     placeIsAddress = place === link.href.trim();
   } else if (link.kind === "product" || link.kind === "collection") {
-    place = catalog.options?.find((o) => o.href === link.href)?.name ?? null;
+    place = catalog.options?.find((o) => opensSame(o, link.href))?.name ?? null;
   } else if (link.kind === "url") {
     place = link.href.trim() || null;
     placeIsAddress = true;
@@ -1252,6 +1253,9 @@ interface CatalogOption {
   href: string;
 }
 
+/** Whether a saved link opens this choice; a collection's may still be written the old way, by its id (collectionOf). */
+const opensSame = (option: CatalogOption, href: string) => option.href === href || option.value === collectionOf(href);
+
 /**
  * Products and collections, loaded once per workspace and kind while the
  * editor is open — a menu with three product links asks the API once, not
@@ -1270,7 +1274,7 @@ function loadCatalog(workspaceId: string, kind: "product" | "collection"): Promi
             .then(({ products }) =>
               products.map((p) => ({ value: p.slug || p.id, name: p.name, href: productHref(p.slug || p.id) }))
             )
-        : loadCollections(workspaceId).then((collections) => collections.map((c) => ({ value: c.id, name: c.name, href: collectionHref(c.id) })));
+        : loadCollections(workspaceId).then((collections) => collections.map((c) => ({ value: c.id, name: c.name, href: collectionHref(c.slug) })));
     pending.catch(() => catalogCache.delete(key));
     catalogCache.set(key, pending);
   }
@@ -1356,7 +1360,7 @@ function CatalogPick({
   return (
     <PickList
       items={catalog.options.map((option) => ({ key: option.value, name: option.name, href: option.href }))}
-      currentHref={currentHref}
+      currentHref={currentHref === null ? null : (catalog.options.find((option) => opensSame(option, currentHref))?.href ?? null)}
       query={query}
       onQuery={onQuery}
       empty={kind === "product" ? ui.noProductsYet : ui.noCollectionsYet}

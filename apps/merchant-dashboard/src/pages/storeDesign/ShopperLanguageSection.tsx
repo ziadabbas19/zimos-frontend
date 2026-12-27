@@ -44,6 +44,10 @@ const STRINGS = {
     saveOffer: "Save the button",
     buyBar: "Buy bar with the product on it",
     buyBarHint: "On the product page: its picture, name and price beside “Add to cart”, on computers too.",
+    cartSuggestions: "“You may also like” in the side cart",
+    cartSuggestionsHint: "A row under the cart's lines: what your cross-sell rules say, or what is often bought together.",
+    deliveryDays: "Delivery days on the product page",
+    deliveryDaysHint: "The days written on your shipping rates, under the price. A store with none written shows nothing.",
     ownMode: "Your store's current header has its own light/dark switch.",
     darkAlready: "Your store's template is dark already, so it has no light look to switch to.",
     lookTitle: "The store on a phone",
@@ -82,6 +86,10 @@ const STRINGS = {
     saveOffer: "حفظ الزر",
     buyBar: "شريط شراء عليه المنتج",
     buyBarHint: "في صفحة المنتج: صورته واسمه وسعره بجانب «أضف للسلة»، وعلى الكمبيوتر أيضًا.",
+    cartSuggestions: "«قد يعجبك أيضًا» في السلة الجانبية",
+    cartSuggestionsHint: "صف تحت منتجات السلة: ما تحدده قواعد المنتجات المقترحة، أو ما يُشترى معًا عادةً.",
+    deliveryDays: "أيام التوصيل في صفحة المنتج",
+    deliveryDaysHint: "الأيام المكتوبة في أسعار الشحن لديك، تحت السعر. إذا لم تكتبها فلن يظهر شيء.",
     ownMode: "رأس متجرك الحالي له زر فاتح/داكن خاص به.",
     darkAlready: "قالب متجرك داكن أصلًا، فليس له مظهر فاتح يُبدَّل إليه.",
     lookTitle: "المتجر على الهاتف",
@@ -107,7 +115,9 @@ type Blob = Record<string, unknown>;
  * and, beside it, `mobileToolbar`: the bar along the bottom of a phone
  * (storefront components/shell/ThemeChrome). `toolbar` ({ style: "floating",
  * offer }) draws it as a card, `buyBar` ({ style: "card" }) the product page's
- * buy bar with the product on it (storefront lib/phoneBar).
+ * buy bar with the product on it (storefront lib/phoneBar). `cartSuggestions`
+ * puts the cart page's suggestions in the side cart too, and `deliveryDays`
+ * the shipping rates' days under a product's price.
  *
  * A store that never saved it reads as Arabic, light and no buttons: exactly
  * how every store worked before.
@@ -355,6 +365,8 @@ export function ShopperLookSection() {
           busy={busy}
           rows={[
             [t.buyBar, t.buyBarHint, objectOf((themeSettings as Blob | undefined)?.buyBar).style === "card", (on) => write((current) => ({ ...current, buyBar: { ...objectOf(current.buyBar), style: on ? "card" : "plain" } }))],
+            [t.cartSuggestions, t.cartSuggestionsHint, (themeSettings as Blob | undefined)?.cartSuggestions === true, (on) => write((current) => ({ ...current, cartSuggestions: on }))],
+            [t.deliveryDays, t.deliveryDaysHint, (themeSettings as Blob | undefined)?.deliveryDays === true, (on) => write((current) => ({ ...current, deliveryDays: on }))],
             [t.toolbar, t.toolbarHint, bar, (on) => write((current) => ({ ...current, mobileToolbar: on }))],
             ...(bar
               ? ([[t.floating, t.floatingHint, floating, (on) => write((current) => ({ ...current, toolbar: { ...objectOf(current.toolbar), style: on ? "floating" : "plain" } }))]] satisfies SwitchRow[])

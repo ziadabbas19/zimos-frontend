@@ -14,6 +14,7 @@ import {
   openingSectionIndex,
   rowClasses,
   sectionClasses,
+  sectionGround,
   sectionHooks,
   settingClass,
 } from "./layout.ts";
@@ -114,6 +115,23 @@ describe("a chosen value lands where the renderer expects it", () => {
     for (const background of ["paper", "raised", "primary-soft"]) {
       assert.equal(sectionClasses({ background }).inner, SECTION_INNER);
     }
+  });
+
+  it("a section with no spacing, edge to edge, leaves nothing round what is in it", () => {
+    const { outer, inner } = sectionClasses({ padding: "none", width: "edge" });
+    assert.equal(outer, "");
+    assert.doesNotMatch(inner, /max-w-\dxl/);
+    // Full width keeps the page's side margins, as it always did.
+    assert.match(sectionClasses({ width: "full" }).outer, /px-4/);
+  });
+
+  it("a colour of the section's own takes the place of the named ones", () => {
+    assert.equal(sectionGround({ backgroundColor: "red" }), null);
+    assert.deepEqual(sectionGround({ backgroundColor: "#F4EDE4" }), { colour: "#f4ede4", dark: false });
+    assert.equal(sectionClasses({ background: "primary", backgroundColor: "#F4EDE4" }).inner, SECTION_INNER);
+    // On a dark one the words turn light, as on the ink band.
+    assert.match(sectionClasses({ backgroundColor: "#101010" }).inner, /\[--color-ink:var\(--zs-fg\)\]/);
+    assert.equal(sectionHooks({ background: "primary", backgroundColor: "#101010" })["data-zt-bg"], "own");
   });
 
   it("every table option is a distinct class string", () => {

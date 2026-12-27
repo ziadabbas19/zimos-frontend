@@ -46,7 +46,6 @@ export interface StoreShell {
   announcement: StoreAnnouncement | null;
 }
 
-/** The Template look this store shows right now (lib/xsTokens.ts): the editor's unsaved one in its preview, else the saved one. */
 /**
  * The editor's unsaved store fonts (`themeSettings.fonts`, lib/storeFonts.ts):
  * undefined while nothing overrides them — every page a shopper sees — and
@@ -57,9 +56,15 @@ export function useStoreFontsOverride(): Record<string, unknown> | null | undefi
   return override && override.fonts !== undefined ? override.fonts : undefined;
 }
 
+/** The Template look this store shows right now (lib/xsTokens.ts): the editor's unsaved one in its preview, else the saved one. */
 export function useXsTokensSource(store: StorefrontMeta): unknown {
-  const override = useContext(ShellOverrideContext)?.override ?? null;
-  return override && override.tokens !== undefined ? override.tokens : store.themeSettings?.xsTokens;
+  const live = useXsTokensOverride();
+  return live !== undefined ? live : store.themeSettings?.xsTokens;
+}
+
+/** The editor's unsaved Template look: undefined on every page a shopper sees, null for "the template's own". */
+export function useXsTokensOverride(): unknown {
+  return useContext(ShellOverrideContext)?.override?.tokens;
 }
 
 /** The header, footer and announcement bar this store shows right now. */
