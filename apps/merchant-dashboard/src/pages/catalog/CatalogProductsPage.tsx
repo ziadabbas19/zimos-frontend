@@ -71,6 +71,9 @@ const STRINGS = {
     noVariants: "No variants",
     stock: "{total} in stock · {count} variants",
     stockOne: "{total} in stock · 1 variant",
+    noDescription: "No description",
+    codeName: "Name is a code",
+    wordsHint: "Shoppers and Google read the name and the description. Tick products to write several at once.",
     noWeight: "No weight",
     noWeightHint: "A variant has no weight. Shipping uses your default item weight for it.",
     edit: "Edit",
@@ -111,6 +114,9 @@ const STRINGS = {
     noVariants: "بدون متغيرات",
     stock: "المخزون: {total} · المتغيرات: {count}",
     stockOne: "المخزون: {total} · متغير واحد",
+    noDescription: "بدون وصف",
+    codeName: "الاسم كود",
+    wordsHint: "العميل وجوجل يقرآن الاسم والوصف. حدّد أكثر من منتج لكتابتها معًا.",
     noWeight: "بدون وزن",
     noWeightHint: "يوجد متغير بدون وزن. الشحن يستخدم الوزن الافتراضي للمنتج بدلًا منه.",
     edit: "تعديل",
@@ -162,6 +168,24 @@ function missingWeight(product: Product): boolean {
 function NoWeightBadge({ product, t }: { product: Product; t: Strings }) {
   if (!missingWeight(product)) return null;
   return <StatusBadge value="no_weight" tone="warning" text={t.noWeight} className="ms-1.5" />;
+}
+
+/** "NR-1042", "IMG_2231", "120": what a supplier or a camera called it, not a name a shopper can read. */
+export function looksLikeCode(name: string): boolean {
+  const text = name.trim();
+  return /\d/.test(text) && !/[\p{L}]{4,}/u.test(text) && !/\s\p{L}{2,}/u.test(text);
+}
+
+/** On sale with nothing written for the shopper to read. A draft is still being made, so it says nothing. */
+function MissingWordsBadge({ product, t }: { product: Product; t: Strings }) {
+  if (product.status !== "active") return null;
+  const text = looksLikeCode(product.name) ? t.codeName : (product.description ?? "").trim() === "" ? t.noDescription : null;
+  if (!text) return null;
+  return (
+    <span title={t.wordsHint}>
+      <StatusBadge value="missing_words" tone="warning" text={text} className="ms-1.5" />
+    </span>
+  );
 }
 
 function stockSummary(product: Product, t: Strings): string {
@@ -459,6 +483,7 @@ function ProductTable({ products, t, statusLabel, renderActions, selection }: Ro
         <span className="inline-flex flex-wrap items-center gap-y-1" title={missingWeight(product) ? t.noWeightHint : undefined}>
           <StatusBadge value={product.status} text={statusLabel(product.status)} />
           <NoWeightBadge product={product} t={t} />
+          <MissingWordsBadge product={product} t={t} />
           {PREORDERS_ENABLED && <PreorderBadge product={product} className="ms-1.5" />}
         </span>
       ),
@@ -521,6 +546,7 @@ function ProductGrid({ products, t, statusLabel, renderActions }: RowsProps) {
               <span className="flex shrink-0 flex-col items-end gap-1" title={missingWeight(product) ? t.noWeightHint : undefined}>
                 <StatusBadge value={product.status} text={statusLabel(product.status)} />
                 <NoWeightBadge product={product} t={t} />
+                <MissingWordsBadge product={product} t={t} />
                 {PREORDERS_ENABLED && <PreorderBadge product={product} className="ms-1.5" />}
               </span>
             </div>

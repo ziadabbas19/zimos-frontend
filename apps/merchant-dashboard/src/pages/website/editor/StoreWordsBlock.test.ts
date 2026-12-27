@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { STORE_WORD_DEFAULTS, readStoreWordsOf, withStoreWord } from "./StoreWordsBlock";
 
 describe("StoreWordsBlock: the shop pages' words, per language", () => {
-  it("knows the storefront's 27 words in both languages", () => {
-    expect(Object.keys(STORE_WORD_DEFAULTS)).toHaveLength(27);
+  it("knows the storefront's 29 words in both languages", () => {
+    expect(Object.keys(STORE_WORD_DEFAULTS)).toHaveLength(29);
     for (const [en, ar] of Object.values(STORE_WORD_DEFAULTS)) {
       expect(en.length).toBeGreaterThan(0);
       expect(ar).toMatch(/[\u0600-\u06FF]/);

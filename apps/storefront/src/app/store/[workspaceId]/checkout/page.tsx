@@ -87,7 +87,8 @@ import { EmptyCart } from "@/components/cart/EmptyCart";
 import { comboText } from "@/components/combos/comboText";
 import { CartRewardsBar, appliedTogether } from "@store-builder/ui/cart-rewards";
 import { cartTotal, rewardsLocale } from "@/lib/cartRewards";
-import { RewardDiscountRow, SavedBanner } from "@/components/cart/RewardRows";
+import { roundingOff } from "@/lib/roundTotal";
+import { RewardDiscountRow, RoundingRow, SavedBanner } from "@/components/cart/RewardRows";
 import { cartProductIds, cartQuoteLines, isComboLine, isUnavailableLine } from "@/lib/combos";
 
 const FORM_PREFIX = "checkout";
@@ -267,7 +268,9 @@ export default function CheckoutPage() {
   const automaticOff = appliedCode ? 0 : (shipping.extras.automaticDiscount?.amount ?? 0);
   // The same sum the cart drawer and the cart page make (lib/cartRewards); the reward's part only while it is on.
   const rewards = CART_REWARDS_ENABLED ? shipping.rewards : null;
-  const total = cartTotal({ subtotal, extras: bumpInTotals + gift.wrapAmount, shipping: shipping.amount, automaticOff, rewards });
+  const exact = cartTotal({ subtotal, extras: bumpInTotals + gift.wrapAmount, shipping: shipping.amount, automaticOff, rewards });
+  const rounding = roundingOff(exact, store);
+  const total = exact - rounding;
   // A gift card pays part of a cash-on-delivery order (lib/features; inert while off: no method, so no card).
   const giftCard = useGiftCard({ client, workspaceId, method: GIFT_CARDS_ENABLED && !manualChosen ? method : undefined, total, currency });
   // A signed-in shopper's points and store credit pay part of a cash-on-delivery order (inert while off: no method, nothing read).
@@ -699,6 +702,7 @@ export default function CheckoutPage() {
                   <ShippingFee line={shipping.line} currency={currency} />
                 </dd>
               </div>
+              <RoundingRow amount={rounding} currency={currency} />
               <div className="flex justify-between gap-3 border-t border-line pt-3 text-base font-bold text-ink">
                 <dt>{t.checkout.totalEstimate}</dt>
                 <dd>{cart ? money(total, currency) : "—"}</dd>

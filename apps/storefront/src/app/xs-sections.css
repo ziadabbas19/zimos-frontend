@@ -64,6 +64,13 @@
   inset: 0;
   z-index: 1;
 }
+/* A slide's video: over its picture, under the look's veil and the words. */
+.xs-slider__slide:has(> .zs-hero__video) {
+  isolation: isolate;
+}
+.xs-slider__slide > .zs-hero__video {
+  z-index: -1;
+}
 /* The merchant took the look's veil off the pictures (the band's "Veil over the picture"). */
 .xs-slider[data-clear] .xs-slider__slide::before,
 .xs-slider[data-clear] .xs-slider__slide::after {
@@ -829,6 +836,19 @@ section:has(.xs-banners[data-xs-look="01"]) + section .xs-banners[data-xs-look="
 }
 
 /* --- xs_banners as one row (XsBannerRow), over whatever columns a look gives its grid ---- */
+
+/* Banners laid out one way on a phone and another on a wider screen (xs/index.tsx). */
+.xs-only-phone {
+  display: none;
+}
+@media (max-width: 767px) {
+  .xs-only-phone {
+    display: block;
+  }
+  .xs-only-wide {
+    display: none;
+  }
+}
 
 .xs-banners .xs-banners__grid.xs-banners__grid[data-layout="slider"] {
   grid-template-columns: none !important;

@@ -19,6 +19,13 @@ describe("a section from the library", () => {
     expect(itemsOf(await sectionToAdd(reels, "ar"))).toEqual([]);
   });
 
+  it("leaves out a products band's sample button words, so the store's own are shown", async () => {
+    const products = BLOCK_PRESETS.find((preset) => preset.elements.includes("xs_products") && JSON.stringify(preset).includes('"Load More"'))!;
+    const props = sectionElements(await sectionToAdd(products, "ar")).find((e) => e.type === "xs_products")!.props as Record<string, unknown>;
+    expect(props.loadMoreLabel).toBeUndefined();
+    expect(props.look).toBeTruthy();
+  });
+
   it("adds a plain section as it is", async () => {
     expect((await createStoreSection(presetByKey("heading"), "ar")).rows).toHaveLength(1);
   });

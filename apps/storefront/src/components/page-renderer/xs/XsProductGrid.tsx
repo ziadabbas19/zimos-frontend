@@ -8,9 +8,11 @@ import { createStorefrontApiClient } from "@/lib/apiClient";
 import { formatNumber, formatPrice, type Locale } from "@/lib/i18n";
 import { compareAtOf, discountPercent, priceOf, productImages } from "@/lib/product";
 import type { MoneyFormat } from "@/lib/moneyFormat";
+import { isArabic } from "@/lib/optionWords";
 import { useStore } from "@/lib/StoreContext";
 import { useXsTokensOverride } from "@/lib/StoreShellContext";
-import { PLAIN_CARD, readCardExtras } from "@/lib/xsCard";
+import { XsLookStyles } from "@/components/xs/XsLookStyles";
+import { FRAMED_CARD_LOOK, PLAIN_CARD, readCardExtras } from "@/lib/xsCard";
 import dynamic from "next/dynamic";
 
 export interface XsGridTab {
@@ -51,7 +53,8 @@ const XsQuickView = dynamic(() => import("./XsQuickView").then((m) => m.XsQuickV
 const XsCardExtras = dynamic(() => import("./XsCardExtras").then((m) => m.XsCardExtras));
 
 export function XsProductGrid({
-  look,
+  look: ownLook,
+  shopPage = false,
   workspaceId,
   currency,
   locale,
@@ -61,6 +64,7 @@ export function XsProductGrid({
   linkHref,
   tabs,
   onOffer = false,
+  bestSelling = false,
   showSearch,
   showDiscount,
   discountLabel = "",
@@ -74,6 +78,8 @@ export function XsProductGrid({
   copy,
 }: {
   look: string;
+  /** A grid on the store's own pages: its card is the one the merchant chose for them (lib/xsCard `framed`). */
+  shopPage?: boolean;
   workspaceId: string;
   currency: string;
   locale: Locale;
@@ -86,6 +92,8 @@ export function XsProductGrid({
   tabs: XsGridTab[];
   /** Only the products on a running offer (the band's "On an offer now"). */
   onOffer?: boolean;
+  /** Most sold first, in every tab, in place of the collection's own order. */
+  bestSelling?: boolean;
   showSearch: boolean;
   showDiscount: boolean;
   /** The badge's wording: "{percent}" and "{amount}" (what it saves, in whole units) are filled in. Empty: "-{percent}%". */
@@ -108,6 +116,8 @@ export function XsProductGrid({
   const format = store?.currencyFormat ?? null;
   const live = useXsTokensOverride();
   const extras = live === undefined ? (store?.cardExtras ?? PLAIN_CARD) : readCardExtras(live);
+  const framed = shopPage && extras.framed;
+  const look = framed ? FRAMED_CARD_LOOK : ownLook;
   const extended = extras.button || extras.saving || extras.colours || extras.stars;
   const [tab, setTab] = useState(0);
   const [query, setQuery] = useState("");
@@ -139,7 +149,8 @@ export function XsProductGrid({
     setLoading(true);
     try {
       const listing = await createStorefrontApiClient().searchStorefrontProducts(workspaceId, {
-        ...(collection ? { collection, sort: "position" as const } : { sort: "newest" as const }),
+        ...(collection ? { collection } : {}),
+        sort: bestSelling ? "best_selling" : collection ? "position" : "newest",
         ...(search ? { search } : {}),
         ...(onOffer ? { onOffer: true } : {}),
         page: nextPage,
@@ -171,7 +182,8 @@ export function XsProductGrid({
   }
 
   return (
-    <div className="xs-products" data-xs-look={look} data-card-button={extras.button ? "" : undefined}>
+    <div className="xs-products" data-xs-look={look} data-card-button={extras.button ? "" : undefined} data-framed={framed ? "" : undefined}>
+      {framed && look !== ownLook ? <XsLookStyles looks={[look]} /> : null}
       {heading || text || (linkLabel && linkHref) ? (
         <div className="xs-products__head">
           {heading || text ? (
@@ -340,10 +352,9 @@ export function XsProductGrid({
  */
 export function viewLabel(label: string, option: string, locale: Locale, format: MoneyFormat | null = null): string {
   if (!label.includes("{option}")) return label;
-  const arabic = (text: string) => /[\u0621-\u064A]/.test(text);
   const words = label.replace(/\s*\{option\}\s*/, " ").trim();
   if (!option) return words;
-  if (words && arabic(words) !== arabic(option)) return locale === "ar" ? (format?.addressee === "woman" ? "اختاري" : "اختر") : locale === "fr" ? "Choisir" : "Choose options";
+  if (words && isArabic(words) !== isArabic(option)) return locale === "ar" ? (format?.addressee === "woman" ? "اختاري" : "اختر") : locale === "fr" ? "Choisir" : "Choose options";
   return label.replace("{option}", option);
 }
 

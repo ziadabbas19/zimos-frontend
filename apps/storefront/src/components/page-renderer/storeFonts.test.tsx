@@ -63,6 +63,7 @@ describe("which pick wins", () => {
     expect(resolveFontPair({ ar: 'x"}body{', en: "Comic Sans" }, { ar: "cairo" })).toEqual({ ar: "cairo", en: null });
     expect(readStoreFonts({ fonts: { primaryAr: "</style>", primaryEn: 7, header: "inter", footer: { ar: "x;}" } } })).toEqual({
       primary: { ar: null, en: null },
+      headings: { ar: null, en: null },
       header: { ar: null, en: null },
       footer: { ar: null, en: null },
       products: { ar: null, en: null },
@@ -108,8 +109,8 @@ describe("the store's rules (layout)", () => {
   it("sets the store's pair on the wrapper's children, and its picks alone on the wrapper for imported bands", () => {
     const { css } = storeFontRules(store);
     expect(css).toContain('.brand-theme:not([data-xs-shell])>*{--font-sans:"zf-en-inter", "zf-ar-cairo", var(--zf-base-sans);');
-    expect(css).toContain('--font-display:"zf-en-inter", "zf-ar-cairo", var(--zf-base-display);font-family:var(--font-sans);--zf-xs-pick:"zf-en-inter", "zf-ar-cairo", }');
-    expect(css).toContain('.brand-theme{--zf-xs-pick:"zf-en-inter", "zf-ar-cairo", }');
+    expect(css).toContain('--font-display:"zf-en-inter", "zf-ar-cairo", var(--zf-base-display);font-family:var(--font-sans);--zf-xs-heads:initial;--zf-xs-pick:"zf-en-inter", "zf-ar-cairo", }');
+    expect(css).toContain('.brand-theme{--zf-xs-heads:initial;--zf-xs-pick:"zf-en-inter", "zf-ar-cairo", }');
     // The template's bands, header and footer: the picks in front of the look's own faces, one level down.
     expect(css).toContain(xsFontRules("store"));
   });
@@ -118,7 +119,7 @@ describe("the store's rules (layout)", () => {
     const rules = xsFontRules("store");
     expect(rules).toContain(".brand-theme[data-xs-shell],.brand-theme [data-xs-look]{--zf-xs-sans:var(--xs-sans);--zf-xs-display:var(--xs-display,var(--xs-sans))}");
     expect(rules).toContain(
-      ".brand-theme[data-xs-shell]>:not([data-xs-look]),.brand-theme [data-xs-look]>:not([data-xs-look]){--xs-sans:var(--zf-xs-pick,) var(--zf-xs-sans);--xs-display:var(--zf-xs-pick,) var(--zf-xs-display)}"
+      ".brand-theme[data-xs-shell]>:not([data-xs-look]),.brand-theme [data-xs-look]>:not([data-xs-look]){--xs-sans:var(--zf-xs-pick,) var(--zf-xs-sans);--xs-display:var(--zf-xs-heads,var(--zf-xs-pick,)) var(--zf-xs-display)}"
     );
     // The band's children take the face again, at no specificity: a look's own rule for a part still wins.
     expect(rules).toContain(":where(.brand-theme [data-xs-look])>:not([data-xs-look]){font-family:var(--xs-sans)}");
@@ -136,8 +137,8 @@ describe("the store's rules (layout)", () => {
     expect(css).toContain('.brand-theme [data-zf-part="footer"]:not([data-xs-look]){--font-sans:"zf-en-lora", "zf-ar-cairo", var(--zf-base-sans)');
     expect(css).toContain('.brand-theme [data-zf-part="product"]:not([data-zf-node] *){--font-sans:"zf-ar-amiri", var(--zf-base-sans)');
     // A template's header and footer are bands: only the picks go on them, the look's faces stay behind them.
-    expect(css).toContain('.brand-theme [data-zf-part="header"][data-xs-look]{--zf-xs-pick:"zf-en-bebas-neue", "zf-ar-cairo", }');
-    expect(css).toContain('.brand-theme [data-zf-part="footer"][data-xs-look]{--zf-xs-pick:"zf-en-lora", "zf-ar-cairo", }');
+    expect(css).toContain('.brand-theme [data-zf-part="header"][data-xs-look]{--zf-xs-heads:initial;--zf-xs-pick:"zf-en-bebas-neue", "zf-ar-cairo", }');
+    expect(css).toContain('.brand-theme [data-zf-part="footer"][data-xs-look]{--zf-xs-heads:initial;--zf-xs-pick:"zf-en-lora", "zf-ar-cairo", }');
     expect(pairs).toEqual([
       { ar: "cairo", en: null },
       { ar: "cairo", en: "bebas-neue" },
@@ -146,11 +147,18 @@ describe("the store's rules (layout)", () => {
     ]);
   });
 
+  it("gives the headings a line of their own, everywhere a heading is drawn, and nothing where none was picked", () => {
+    const { css, pairs } = storeFontRules({ fonts: { primaryAr: "cairo", headings: { ar: "amiri" } } });
+    expect(css).toContain('--zf-xs-heads:"zf-ar-amiri", ');
+    expect(pairs).toContainEqual(expect.objectContaining({ ar: "amiri" }));
+    expect(storeFontRules({ fonts: { primaryAr: "cairo" } }).css).not.toContain('--zf-xs-heads:"');
+  });
+
   it("writes every part in the editor's live preview, undoing a pick just removed", () => {
     const { css } = storeFontRules({ fonts: { footer: { ar: "amiri" } } }, { complete: true });
-    expect(css).toContain(".brand-theme{--zf-xs-pick:initial}");
-    expect(css).toContain('.brand-theme [data-zf-part="header"]:not([data-xs-look]){--font-sans:var(--zf-base-sans);--font-display:var(--zf-base-display);font-family:var(--font-sans);--zf-xs-pick:initial}');
-    expect(css).toContain('.brand-theme [data-zf-part="footer"][data-xs-look]{--zf-xs-pick:"zf-ar-amiri", }');
+    expect(css).toContain(".brand-theme{--zf-xs-heads:initial;--zf-xs-pick:initial}");
+    expect(css).toContain('.brand-theme [data-zf-part="header"]:not([data-xs-look]){--font-sans:var(--zf-base-sans);--font-display:var(--zf-base-display);font-family:var(--font-sans);--zf-xs-heads:initial;--zf-xs-pick:initial}');
+    expect(css).toContain('.brand-theme [data-zf-part="footer"][data-xs-look]{--zf-xs-heads:initial;--zf-xs-pick:"zf-ar-amiri", }');
     // Saved, a store with a footer font only touches the footer.
     const saved = storeFontRules({ fonts: { footer: { ar: "amiri" } } }).css;
     expect(saved).not.toContain('[data-zf-part="header"]');

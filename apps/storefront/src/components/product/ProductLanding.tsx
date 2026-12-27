@@ -12,8 +12,9 @@ import {
 import { useCart } from "@/lib/CartProvider";
 import { STICKY_BAR_CLASS, useCartSheet, useQuickOrderSlot } from "@/lib/cartSheet";
 import { barTiers, rewardsLocale, useCartRewardsConfig } from "@/lib/cartRewards";
+import { roundingOff } from "@/lib/roundTotal";
 import { CartRewardsBar, appliedTogether, cartRewardsNoteText } from "@store-builder/ui/cart-rewards";
-import { RewardDiscountRow } from "../cart/RewardRows";
+import { RewardDiscountRow, RoundingRow } from "../cart/RewardRows";
 import { storeHref } from "@/lib/storeHref";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { useShippingQuote } from "@/lib/useShippingQuote";
@@ -345,7 +346,10 @@ export function ProductLanding({
   const rewardOff = shipping.rewards && shipping.rewards.applied && !shipping.rewards.applied.freeShipping ? shipping.rewards.discountAmount : 0;
   // The code's amount as weighed with the reward when there is one (it may apply to what the reward left).
   const couponOff = weighedCode ? (weighedCode.applied ? weighedCode.amount : 0) : discountOff(shipping.extras, coupon);
-  const total = itemsSubtotal + shipping.amount - (codeShipsFree ? 0 : couponOff) - rewardOff;
+  const exact = itemsSubtotal + shipping.amount - (codeShipsFree ? 0 : couponOff) - rewardOff;
+  // Whole pounds, where the store asks for them: the same cut the order gets.
+  const rounding = roundingOff(exact, store);
+  const total = exact - rounding;
 
   // More pieces than the store can sell: said here and at the stepper, before the form is filled in.
   const stock = useStockCheck({
@@ -692,6 +696,7 @@ export function ProductLanding({
                 <ShippingFee line={shipping.line} />
               </dd>
             </div>
+            <RoundingRow amount={rounding} />
             <div className="flex justify-between gap-3 border-t border-line pt-2 text-base font-bold text-ink">
               <dt>{t.form.total}</dt>
               <dd className="shrink-0">{money(total)}</dd>
@@ -949,8 +954,9 @@ export function ProductLanding({
           image={chosenImage ?? firstImage(product)}
           name={product.name}
           choice={groups.map((g) => selection[g.name]).filter(Boolean).join(" / ")}
-          price={money(pricing.total)}
-          compareAt={compareAtUnit && pricing.total === unit ? money(compareAtUnit) : null}
+          // What the order form asks for, as the other bar says it; an old price only beside the plain price it was for.
+          price={money(ps.inline_checkout ? total : pricing.total)}
+          compareAt={compareAtUnit && pricing.total === unit && (!ps.inline_checkout || total === unit) ? money(compareAtUnit) : null}
         >
           {addButton("primary")}
         </BuyBarCard>

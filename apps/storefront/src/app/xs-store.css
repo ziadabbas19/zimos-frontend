@@ -260,6 +260,35 @@ main[data-page="catalog"] .zt-catalog-head {
   margin-top: 0;
 }
 
+/* --- the framed card on the store's own pages (lib/xsCard `framed`) -------- */
+
+/* Look 24's card in a store of another look: the store's faces, words and accent, not that look's own. */
+.xs-products[data-framed][data-framed][data-framed] {
+  --xs-sans: inherit;
+  --xs-display: inherit;
+  --xs-ink: inherit;
+  --xs-muted: inherit;
+  --xs-line: inherit;
+  --xs-accent: inherit;
+  --xs-button: inherit;
+  --uo-navy: var(--xs-ink);
+  --uo-pink: var(--xs-button, var(--xs-accent, var(--xs-ink)));
+  --uo-pink-soft: color-mix(in oklab, var(--uo-pink) 12%, var(--xs-ground, #fff));
+}
+.xs-products[data-framed][data-framed][data-framed] .xs-products__card {
+  border-color: var(--xs-line, rgb(0 0 0 / 0.1));
+  box-shadow: none;
+}
+.xs-products[data-framed][data-framed][data-framed] .xs-products__badge {
+  color: color-mix(in oklab, var(--uo-pink) 85%, var(--xs-ink, #000));
+}
+.xs-products[data-framed][data-framed][data-framed] .xs-products__grid {
+  margin-top: 0;
+}
+main[data-page] .zt-related .xs-products[data-framed][data-framed][data-framed] .xs-products__grid {
+  margin-top: 20px;
+}
+
 /* --- the cart and checkout ------------------------------------------------ */
 
 main[data-page="cart"][data-xs-strip],

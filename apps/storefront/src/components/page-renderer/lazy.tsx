@@ -10,6 +10,8 @@ import dynamic from "next/dynamic";
  * server (next/dynamic's default), so nothing pops in after load.
  */
 export const XsSlider = dynamic(() => import("./xs/XsSlider").then((m) => m.XsSlider));
+// A slide's background video: only a slider that has one loads it.
+export const HeroVideo = dynamic(() => import("./showcase/HeroVideo").then((m) => m.HeroVideo));
 export const XsProductGrid = dynamic(() => import("./xs/XsProductGrid").then((m) => m.XsProductGrid));
 export const XsBannerRow = dynamic(() => import("./xs/XsBannerRow").then((m) => m.XsBannerRow));
 export const XsQuotes = dynamic(() => import("./xs/XsQuotes").then((m) => m.XsQuotes));

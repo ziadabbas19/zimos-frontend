@@ -15,11 +15,14 @@
  *     ground:   "#rrggbb",                      the page behind every section and every shop page
  *     cardLine: "#rrggbb",                      the line round a product card
  *     badge:    "#rrggbb",                      the discount badge
+ *     price:    "#rrggbb",                      the price on a product card
+ *     badgeRadius: 0–40,                        the discount badge's corners, px
+ *     cardFit:  "cover",                        a card's picture fills its frame, where the template leaves a margin round it
  *     button:   "#rrggbb",                      the sections' own buttons (a slide's, a card's, the contact form's, a video's cart)
  *     cardButton, cardSaving, cardColours, cardStars: true   what a product card also shows (lib/xsCard.ts)
  *   }
  *
- * The three small colours follow the brand colour until they are given one of
+ * The small colours follow the brand colour until they are given one of
  * their own; the page colour is for light mode, dark mode keeps its night.
  *
  * Anything left out is the template's own. The values are written as the
@@ -68,10 +71,13 @@ export interface XsTokens {
   ground?: string;
   cardLine?: string;
   badge?: string;
+  price?: string;
+  badgeRadius?: number;
+  cardFit?: "cover";
   button?: string;
 }
 
-const COLOURS = ["ground", "cardLine", "badge", "button"] as const;
+const COLOURS = ["ground", "cardLine", "badge", "price", "button"] as const;
 const HEX = /^#[0-9a-f]{6}$/i;
 
 const objectOf = (value: unknown): Record<string, unknown> | null =>
@@ -97,6 +103,9 @@ export function readXsTokens(raw: unknown): XsTokens {
   if (radius !== undefined) out.radius = radius;
   if (scale !== undefined && scale !== 100) out.scale = scale;
   if (space !== undefined && space !== 100) out.space = space;
+  const badgeRadius = within(saved.badgeRadius, 0, 40);
+  if (badgeRadius !== undefined) out.badgeRadius = badgeRadius;
+  if (saved.cardFit === "cover") out.cardFit = "cover";
   if (saved.readable === true) out.readable = true;
   for (const key of COLOURS) {
     const value = saved[key];
@@ -157,8 +166,12 @@ export function xsTokenCss(tokens: XsTokens, look?: string): string {
   const bands = ":where(.brand-theme[data-xs-shell]) [data-xs-look]:not(.xs-own[data-own-accent] > *)";
   if (tokens.cardLine) css += `${bands} .xs-products__card{--xs-card-pad:12px;border:1px solid ${tokens.cardLine}!important}`;
   if (tokens.badge) css += `${bands} .xs-products__badge{border-color:${tokens.badge}!important;background:${tokens.badge}!important;color:${onColor(tokens.badge)}!important}`;
+  if (tokens.badgeRadius !== undefined) css += `${bands} .xs-products__badge{border-radius:${tokens.badgeRadius}px!important}`;
+  // The old price keeps its own quieter shade.
+  if (tokens.price) css += `${bands} .xs-products__price{color:${tokens.price}!important}`;
+  if (tokens.cardFit) css += `${bands} .xs-products__img{padding:0!important;object-fit:cover!important}`;
   if (tokens.button) {
-    css += `${bands} :is(.xs-btn:not([data-tone="outline"]),.xs-slider__button,.xs-contact__submit,.xs-reels__cart,.xs-products__buy>*,.xs-products[data-xs-look="24"] .xs-products__view){border-color:${tokens.button}!important;background:${tokens.button}!important;color:${onColor(tokens.button)}!important}`;
+    css += `${bands} :is(.xs-btn:not([data-tone="outline"]),.xs-slider__button,.xs-contact__submit,.xs-reels__cart,.xs-products__more-btn,.xs-products__buy>*,.xs-products[data-xs-look="24"] .xs-products__view){border-color:${tokens.button}!important;background:${tokens.button}!important;color:${onColor(tokens.button)}!important}`;
   }
   if (tokens.scale !== undefined) {
     css += `:where(.brand-theme[data-xs-shell]) [data-xs-look] :is(${WORDS}):not(:is(${WORDS}) *){zoom:${tokens.scale / 100}}`;

@@ -749,6 +749,23 @@
   overflow: hidden;
   border-radius: var(--xs-own-img-radius) !important;
 }
+/* Round pictures: the picture alone is round, and the box it shares with its words stays square, so none of them is cut. */
+.xs-own[data-own-imgratio="circle"] > [data-xs-look] :is(.xs-banners__img, .xs-products__media, .xs-showcase__img, .xs-features__art img, .xs-split__pic img, .xs-minis__thumb img, .xs-gallery__item img, .xs-posts__pic img, .xs-story__zoom img, .xs-team__person img) {
+  border-radius: 50% !important;
+}
+.xs-own[data-own-imgratio="circle"] > [data-xs-look] .xs-banners__item {
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+/* Rounded corners belong to the picture where the words stand under it: a rounded card would cut them. */
+.xs-own[data-own-imgradius] > .xs-banners[data-variant="card"]:not([data-xs-look="03"], [data-xs-look="05"], [data-xs-look="06"], [data-xs-look="07"], [data-xs-look="18"], [data-xs-look="22"]) .xs-banners__item,
+.xs-own[data-own-imgradius] > .xs-banners[data-xs-look="24"] .xs-banners__item {
+  overflow: visible;
+  border-radius: 0 !important;
+}
 .xs-own[data-own-imgw] > [data-xs-look] :is(.xs-split__pic img, .xs-features__art img, .xs-story__frame) {
   width: var(--xs-own-img-w) !important;
   max-width: 100% !important;

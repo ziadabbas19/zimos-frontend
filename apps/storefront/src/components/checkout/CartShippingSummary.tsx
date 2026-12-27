@@ -12,8 +12,9 @@ import { cartQuoteLines } from "@/lib/combos";
 import { useStoreCountry } from "@/lib/storeCountry";
 import { CART_REWARDS_ENABLED } from "@/lib/features";
 import { cartTotal } from "@/lib/cartRewards";
+import { roundingOff } from "@/lib/roundTotal";
 import { input } from "@/components/ui";
-import { AutomaticDiscountRow, RewardDiscountRow } from "@/components/cart/RewardRows";
+import { AutomaticDiscountRow, RewardDiscountRow, RoundingRow } from "@/components/cart/RewardRows";
 import { FreeShippingHint, ShippingFee } from "./ShippingFee";
 import { arOrEn } from "@/lib/i18n";
 
@@ -62,7 +63,7 @@ export function CartShippingSummary({
   enabled?: boolean;
   quote?: CartQuote;
 }) {
-  const { t, money, locale } = useStore();
+  const { t, money, locale, store } = useStore();
   const own = useCartQuote({ workspaceId, cart, enabled: enabled && !quote });
   const { shipping, shipTo, setShipTo } = quote ?? own;
   const selectId = useId();
@@ -72,9 +73,11 @@ export function CartShippingSummary({
   const currency = cart.currency;
   const rewards = CART_REWARDS_ENABLED ? shipping.rewards : null;
   const automaticOff = CART_REWARDS_ENABLED ? (shipping.extras.automaticDiscount?.amount ?? 0) : 0;
-  const total = CART_REWARDS_ENABLED
+  const exact = CART_REWARDS_ENABLED
     ? cartTotal({ subtotal: Number(cart.subtotal), shipping: shipping.amount, automaticOff, rewards })
     : Number(cart.subtotal) + shipping.amount;
+  const rounding = roundingOff(exact, store);
+  const total = exact - rounding;
   const shownSubtotal = useTweenedNumber(Number(cart.subtotal));
   const shownTotal = useTweenedNumber(total);
   // A free-shipping reward: the fee it saves, struck through in the shipping row.
@@ -118,6 +121,7 @@ export function CartShippingSummary({
             {unpriced ? t.cart.shippingAtCheckout : <ShippingFee line={shipping.line} currency={currency} />}
           </dd>
         </div>
+        {known && <RoundingRow amount={rounding} currency={currency} />}
         {known && (
           <div className="flex justify-between gap-3 border-t border-line pt-2 text-base font-bold text-ink">
             <dt>{t.checkout.totalEstimate}</dt>

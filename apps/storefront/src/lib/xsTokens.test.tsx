@@ -25,6 +25,16 @@ describe("xsTokens: easier-to-read text", () => {
   });
 });
 
+describe("xsTokens: the product card's price, badge and picture", () => {
+  it("writes each only when it was chosen", () => {
+    const css = xsTokenCss(readXsTokens({ price: "#c93a3a", badgeRadius: 6, cardFit: "cover" }));
+    expect(css).toContain(".xs-products__price{color:#c93a3a!important}");
+    expect(css).toContain(".xs-products__badge{border-radius:6px!important}");
+    expect(css).toContain(".xs-products__img{padding:0!important;object-fit:cover!important}");
+    expect(readXsTokens({ price: "red", badgeRadius: 90, cardFit: "fill" })).toEqual({});
+  });
+});
+
 describe("xsTokens: a store's Template look", () => {
   it("keeps the template's own when nothing (or nothing sound) was chosen", () => {
     expect(readXsTokens(undefined)).toEqual({});

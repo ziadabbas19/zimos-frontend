@@ -19,7 +19,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Select } from "@/components/Select";
 import { ImageUrlInput } from "./ImageUrlInput";
-import { OptionRenameDialog } from "./OptionRenameDialog";
+import { OptionRenameDialog, looksLikeColours } from "./OptionRenameDialog";
 
 /**
  * How each option of the product is drawn in the store (SPEC §7.2): buttons,
@@ -41,6 +41,7 @@ const STRINGS = {
     displayAs: "Show “{name}” as",
     colorOf: "Colour for {value}",
     imageOf: "Image for {value}",
+    noPicture: "No picture yet for: {values}. The product keeps showing its first picture when one of them is chosen.",
     save: "Save option display",
     saving: "Saving…",
     saved: "Option display saved.",
@@ -58,6 +59,7 @@ const STRINGS = {
     displayAs: "عرض «{name}» كـ",
     colorOf: "لون {value}",
     imageOf: "صورة {value}",
+    noPicture: "بدون صورة حتى الآن: {values}. يبقى المنتج على صورته الأولى عند اختيارها.",
     save: "حفظ شكل الخيارات",
     saving: "جارٍ الحفظ…",
     saved: "تم حفظ شكل الخيارات.",
@@ -78,6 +80,21 @@ function optionsFromVariants(variants: Variant[]): { name: string; values: strin
     }
   }
   return [...groups.entries()].map(([name, values]) => ({ name, values }));
+}
+
+/**
+ * A colour option's values with no picture of their own, neither on a variant
+ * nor on the option: the shopper picks the colour and sees another one. Said
+ * only once some values do have one, so a product without any is left alone.
+ */
+export function valuesWithoutPicture(option: ProductOptionDisplay, variants: Variant[]): string[] {
+  const values = option.values ?? [];
+  if (option.displayType !== "color" && !/لون|colou?r/i.test(option.name) && !looksLikeColours(option.name, values)) return [];
+  const pictured = (value: string) =>
+    Boolean(option.images?.[value]) ||
+    variants.some((v) => v.status === "active" && String(v.optionValues?.[option.name] ?? "") === value && Boolean((v as { imageUrl?: string | null }).imageUrl));
+  const missing = values.filter((value) => !pictured(value));
+  return missing.length < values.length ? missing : [];
 }
 
 function build(product: CatalogProduct, variants: Variant[]): ProductOptionDisplay[] {
@@ -187,6 +204,12 @@ export function ProductOptionsDisplaySection({
                 <IconButton icon={IconEdit} label={t.rename} variant="outline" disabled={busy || dirty} onClick={() => setRenaming(option.name)} />
               </div>
             </div>
+
+            {valuesWithoutPicture(option, variants).length > 0 && (
+              <p className="text-sm text-warning" role="status">
+                {fmt(t.noPicture, { values: valuesWithoutPicture(option, variants).join(" · ") })}
+              </p>
+            )}
 
             {option.displayType === "color" && (
               <div className="flex flex-wrap gap-3">

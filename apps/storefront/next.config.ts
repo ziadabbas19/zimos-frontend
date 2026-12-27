@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
       port: url.port,
       pathname: "/**",
     })),
+    // An upload never changes under its address, so its copies are kept a month (Next's own answer is four hours).
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     // One quality, so the optimizer can't be asked for any other (Next 16 requires the list).
     qualities: [75],
     // The dashboard lets through uploads of up to 5 MB untouched.

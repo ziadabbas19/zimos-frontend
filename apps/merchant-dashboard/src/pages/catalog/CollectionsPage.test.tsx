@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
-import type { CollectionSummary, Workspace } from "@store-builder/api-client";
+import type { CollectionSummary, Product, Workspace } from "@store-builder/api-client";
 import { api, fake, workspaceMock } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { CollectionsPage } from "./CollectionsPage";
@@ -61,6 +61,46 @@ describe("CollectionsPage", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     const names = screen.getAllByRole("listitem").map((row) => row.textContent);
     expect(names[0]).toContain("Men");
+  });
+
+  it("deletes the empty collections together, once asked, and leaves one that holds another", async () => {
+    workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner" });
+    api.listCollections.mockResolvedValue([...tree, collection("kids", "Kids", null, 2), collection("toys", "Toys", "kids", 0)]);
+    api.deleteCollection.mockResolvedValue(undefined as never);
+    const { user } = renderWithProviders(<CollectionsPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Delete empty ones (2)" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Women");
+    expect(dialog).toHaveTextContent("Toys");
+    expect(dialog).not.toHaveTextContent("Kids");
+    expect(api.deleteCollection).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole("button", { name: /delete/i }));
+    await waitFor(() => expect(api.deleteCollection.mock.calls.map((c) => c[1])).toEqual(["women", "toys"]));
+  });
+
+  it("chooses the products of a collection from here, sending only what changed", async () => {
+    workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner" });
+    const product = (id: string, name: string) => fake<Product>({ id, name, slug: id, status: "active" });
+    api.listCollections.mockResolvedValue(tree);
+    api.getCollection.mockResolvedValue(fake({ ...tree[0], products: [product("p1", "Linen shirt")] }));
+    api.listProducts.mockResolvedValue(fake({ products: [product("p1", "Linen shirt"), product("p2", "Oxford shirt")] }));
+    const sent: unknown[] = [];
+    api.request.mockImplementation((async (_path: string, init: { body?: unknown } = {}) => {
+      if (init.body) sent.push(init.body);
+      return { updated: 1, failed: [] };
+    }) as never);
+    const { user } = renderWithProviders(<CollectionsPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Order the products in Men" }));
+    await user.click(await screen.findByRole("button", { name: "Choose products" }));
+    expect(await screen.findByRole("checkbox", { name: "Linen shirt" })).toBeChecked();
+    await user.click(screen.getByRole("checkbox", { name: "Oxford shirt" }));
+    await user.click(screen.getByRole("checkbox", { name: "Linen shirt" }));
+    await user.click(screen.getByRole("button", { name: "Save products" }));
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(JSON.stringify(sent)).toContain("p2");
+    expect(JSON.stringify(sent)).toContain("p1");
   });
 
   it("orders the products inside a collection", async () => {

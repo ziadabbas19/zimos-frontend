@@ -55,12 +55,15 @@ export function ProductPickerField({
   label,
   hint,
   value,
+  by = "id",
   onChange,
 }: {
   kind: "product" | "collection";
   label: string;
   hint?: string;
   value: string;
+  /** What is stored for a product: its id, or its address name where the store reads that (a reel, "Shop by need"). */
+  by?: "id" | "slug";
   onChange: (value: string) => void;
 }) {
   const locale = useEditorLocale();
@@ -82,10 +85,10 @@ export function ProductPickerField({
     // The catalogue's own search (name or a variant's SKU).
     const { products } = await apiClient.listProducts(workspaceId, { limit: 50, status: ["active", "draft"], q: debounced || undefined } as ProductListParams);
     return products.map((p) => ({
-      value: p.id,
+      value: by === "slug" ? p.slug || p.id : p.id,
       label: p.status === "active" ? p.name : `${p.name} (${p.status === "draft" ? t.draft : t.archived})`,
     }));
-  }, [workspaceId, kind, kind === "product" ? debounced : ""]);
+  }, [workspaceId, kind, by, kind === "product" ? debounced : ""]);
 
   // The saved product when the list (first 50, or a search) does not hold it.
   const current = useAsync<Option | null>(async () => {

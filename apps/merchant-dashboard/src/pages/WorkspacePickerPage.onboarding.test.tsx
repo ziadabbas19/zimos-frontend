@@ -40,6 +40,8 @@ const plansView = fake<SubscriptionPlans>({
 function setUp(locale?: "ar") {
   workspaceMock.workspaces = [];
   api.getSignupOptions.mockResolvedValue(fake({}));
+  // The country, saved once the store is there.
+  api.request.mockResolvedValue({ workspace: testWorkspace } as never);
   api.listPublicPlans.mockResolvedValue([]);
   api.checkWorkspaceSlug.mockResolvedValue(fake({ available: true }));
   api.getWorkspaceAccess.mockResolvedValue(fake({ draft: true }));
@@ -98,6 +100,19 @@ describe("the store setup", () => {
       businessType: "other",
       businessTypeOther: "handmade candles",
     });
+  });
+});
+
+describe("the country the store sells in", () => {
+  it("is asked for in the form and saved on the store, which is made without it too", async () => {
+    workspaceMock.createWorkspace.mockResolvedValue({ workspace: fake<Workspace>({ ...testWorkspace, slug: "nile-shop" }) });
+    api.getSubscriptionPlans.mockResolvedValue(plansView);
+    setUp();
+    api.request.mockRejectedValue(new Error("network"));
+    fireEvent.change(await screen.findByLabelText("Country it sells in"), { target: { value: "SA" } });
+    await create();
+    expect(await screen.findByRole("article", { name: "Basic" })).toBeInTheDocument();
+    expect(api.request).toHaveBeenCalledWith(`/workspaces/${testWorkspace.id}`, { method: "PATCH", body: { settings: { general: { country: "SA" } } } });
   });
 });
 

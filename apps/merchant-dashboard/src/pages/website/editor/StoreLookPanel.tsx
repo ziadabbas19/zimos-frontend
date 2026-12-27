@@ -53,6 +53,7 @@ import { ColorWell, SwatchRow } from "./theme/ColorWell";
 import { LogoField } from "./theme/LogoField";
 import { IconCornerRound, IconCornerSharp, IconCornerSoft } from "./theme/CornerIcons";
 import { LookBlock, LookCheck, LookGroup, LookPageContext, LookRow, SwitchRow, lookCardClass, lookIconButtonClass, lookTextButtonClass } from "./theme/parts";
+import { LinkPlaceSelect } from "./inspector/PlacePickers";
 import { FontPairList } from "./theme/FontPairList";
 import { ThemePresetRow } from "./theme/ThemePresetRow";
 import { useThemeCatalog } from "./theme/themeCatalog";
@@ -673,6 +674,7 @@ export function AnnouncementSection({
               onChange({ ...announcement, href: e.target.value.trim() ? e.target.value : null }, "look:announcement:href")
             }
           />
+          <LinkPlaceSelect href={announcement.href ?? ""} onPick={(href) => onChange({ ...announcement, href }, "look:announcement:href")} />
 
           <ColorWell
             label={ui.announcementBackground}

@@ -8,6 +8,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { formatDate, formatMinorMoney } from "@/lib/format";
 import { useT, fmt } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
+import { PaymentMark } from "@/components/PaymentMark";
 import { useToast } from "@/components/Toast";
 import { REFUND_STRINGS, type RefundText } from "./refundStrings";
 import { toMinor } from "./WalletSection";
@@ -209,7 +210,8 @@ function RefundForm({ quote, onClose, onSent }: { quote: WalletRefundQuote; onCl
               )}
             >
               <input type="radio" name="refund-method" value={m} checked={method === m} onChange={() => setMethod(m)} />
-              {t[`method_${m}` as keyof RefundText]}
+              <span className="min-w-0 flex-1">{t[`method_${m}` as keyof RefundText]}</span>
+              <PaymentMark code={m} />
             </label>
           ))}
         </div>

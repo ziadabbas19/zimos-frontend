@@ -751,7 +751,7 @@ export interface StorefrontOrderBump {
 }
 
 /** How a product listing may be sorted. "relevance" only means something with a search. */
-export type StorefrontSort = "relevance" | "newest" | "price_asc" | "price_desc" | "name" | "position";
+export type StorefrontSort = "relevance" | "newest" | "price_asc" | "price_desc" | "name" | "position" | "best_selling";
 export type CatalogDefaultSort = Exclude<StorefrontSort, "relevance">;
 
 /**
@@ -1362,6 +1362,10 @@ export interface ProductListParams {
   /** One status, or several (sent comma-separated, e.g. "draft,active"). */
   status?: ProductStatus | ProductStatus[];
   collectionId?: string;
+  /** Part of the name. */
+  q?: string;
+  /** Can still be sold, or not. */
+  stock?: string;
   limit?: number;
   cursor?: string;
 }

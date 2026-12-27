@@ -6,6 +6,7 @@ import { RESERVED_PAGE_WORDS } from "../pageAddress";
 import { emptyCollections } from "../storePlaces";
 import { collectionOf } from "../storeShell";
 import type { StoreLook } from "../storeLook";
+import { readFeatures, readZones } from "../xsShellLayout";
 
 /**
  * What a shopper would trip over, read off the draft before it is published:
@@ -140,11 +141,27 @@ export function publishWarnings({
   if (look) {
     part = "header";
     for (const link of look.header.menu ?? []) checkLink(link.href, null);
+    const shellText = (words: string | undefined) => {
+      if (words && SAMPLE.test(words)) add("sample-text", null, words.trim().slice(0, 50));
+    };
+    // The header's own parts, one arrangement or one a screen: a link left empty opens nothing.
+    const zones = look.header.zones as Record<string, unknown> | undefined;
+    for (const arranged of [zones, zones?.base, zones?.tablet, zones?.mobile]) {
+      for (const link of Object.values(readZones(arranged) ?? {}).flat()) {
+        shellText(link.label);
+        if (link.type === "link" && link.href?.trim()) checkLink(link.href, null);
+      }
+    }
     part = "footer";
     for (const link of (look.footer.groups ?? []).flatMap((group) => group.links)) checkLink(link.href, null);
+    for (const feature of readFeatures(look.footer.features)) {
+      shellText(feature.label);
+      if (feature.href?.trim()) checkLink(feature.href, null);
+    }
     part = "announcement";
     const { announcement } = look;
     if (announcement.enabled) {
+      if (announcement.href?.trim()) checkLink(announcement.href, null);
       for (const message of announcement.messages) {
         const freeShipping = PROMISES_FREE_SHIPPING.test(message);
         if (freeShipping && offers?.freeShipping === false) add("free-shipping", null, message.trim());

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Button } from "@store-builder/ui";
+import { Alert, Button, Input } from "@store-builder/ui";
 import {
   LEGAL_POLICY_KEYS,
   listManualPaymentMethods,
@@ -16,7 +16,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Section } from "@/components/Section";
@@ -48,6 +48,8 @@ const STRINGS = {
     templateAr: "Use a template (Arabic)",
     templateEn: "Use a template (English)",
     toFill: "Still to fill in:",
+    fillWith: "Instead of {item}",
+    fillIn: "Fill in",
     replaceTitle: "Replace the current text?",
     replaceBody: "The template will replace what is written in this policy. Nothing is saved until you press Save.",
     current: "Current text:",
@@ -79,6 +81,8 @@ const STRINGS = {
     templateAr: "استخدام قالب (عربي)",
     templateEn: "استخدام قالب (إنجليزي)",
     toFill: "متبقٍ للتعبئة:",
+    fillWith: "بدل {item}",
+    fillIn: "تعبئة",
     replaceTitle: "استبدال النص الحالي؟",
     replaceBody: "سيستبدل القالب ما هو مكتوب في هذه السياسة. لا يُحفظ شيء حتى تضغط حفظ.",
     current: "النص الحالي:",
@@ -91,6 +95,45 @@ const STRINGS = {
     saved: "تم حفظ السياسات.",
   },
 } satisfies Messages;
+
+/**
+ * A box for each [placeholder] left in a policy: the answer takes its place
+ * everywhere in the text, so nobody hunts for brackets in thirty lines.
+ */
+function FillPlaceholders({ text, disabled, onChange }: { text: string; disabled: boolean; onChange: (next: string) => void }) {
+  const t = useT(STRINGS);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const items = findPlaceholders(text);
+  if (items.length === 0) return null;
+  const answered = items.filter((item) => answers[item]?.trim());
+  const fill = () => {
+    onChange(answered.reduce((next, item) => next.split(item).join(answers[item].trim()), text));
+    setAnswers({});
+  };
+  return (
+    <div className="mt-2 space-y-2">
+      <Placeholders items={items} label={t.toFill} />
+      <div className="flex flex-wrap items-end gap-2">
+        {items.map((item) => (
+          <Input
+            key={item}
+            dir="auto"
+            maxLength={200}
+            disabled={disabled}
+            aria-label={fmt(t.fillWith, { item })}
+            placeholder={fmt(t.fillWith, { item })}
+            value={answers[item] ?? ""}
+            onChange={(e) => setAnswers((prev) => ({ ...prev, [item]: e.target.value }))}
+            className="h-11 w-44 text-sm"
+          />
+        ))}
+        <Button type="button" variant="outline" className="min-h-11" disabled={disabled || answered.length === 0} onClick={fill}>
+          {t.fillIn}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 /** The list of [placeholders] still in a text, highlighted so the merchant fills them. */
 function Placeholders({ items, label }: { items: string[]; label?: string }) {
@@ -222,7 +265,7 @@ export function PoliciesTab() {
                   />
                 )}
               </Field>
-              <Placeholders items={findPlaceholders(draft[key])} label={t.toFill} />
+              <FillPlaceholders text={draft[key]} disabled={locked} onChange={(text) => setPolicy(key, text)} />
             </Section>
           ))}
 

@@ -4,7 +4,7 @@ import { FontPicker, loadSampleFont, sampleStack } from "@store-builder/ui/font-
 import { FONT_ROLES, readStoreFonts, storeFontsValue, storeLevel, type ResolvedFontPair, type StoreFonts } from "@store-builder/ui/fonts";
 import { ApiError } from "@store-builder/api-client";
 import { AccordionSection } from "@/components/Accordion";
-import { IconPackage, IconPanelBottom, IconPanelTop } from "@/components/icons";
+import { IconHeading, IconPackage, IconPanelBottom, IconPanelTop } from "@/components/icons";
 import { HelpMark } from "@/components/HelpMark";
 import { useFontCatalog } from "@/lib/fontCatalog";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
@@ -17,7 +17,7 @@ import { FontPairField } from "@/components/fonts/FontPairField";
 
 /**
  * Store settings → Fonts: the store's Arabic and English faces, and, folded
- * under them, the faces of its header, its footer and its products for the few
+ * under them, the faces of its headings, its header, its footer and its products for the few
  * stores that want one part different, each from the store font catalog
  * (GET /fonts). Saved to `themeSettings.fonts` (@store-builder/ui/fonts);
  * "store default" everywhere means the store keeps the look it had.
@@ -51,6 +51,8 @@ const STRINGS = {
     parts: "A different font for one part",
     partsHint: "Optional. Most stores read better with the same fonts everywhere.",
     asStore: "Same as the whole store",
+    headings: "Headings",
+    headingsHint: "The headings of every section and page. The rest of the words keep the fonts above.",
     header: "Header",
     headerHint: "The store name, the menu and the announcement bar.",
     footer: "Footer",
@@ -75,6 +77,8 @@ const STRINGS = {
     parts: "خط مختلف لجزء معيّن",
     partsHint: "اختياري. معظم المتاجر تُقرأ أسهل بنفس الخطوط في كل مكان.",
     asStore: "مثل المتجر كله",
+    headings: "العناوين",
+    headingsHint: "عناوين كل الأقسام والصفحات. ويبقى باقي الكلام بالخطوط المحددة بالأعلى.",
     header: "رأس الصفحة",
     headerHint: "اسم المتجر والقائمة وشريط الإعلان.",
     footer: "تذييل الصفحة",
@@ -91,6 +95,7 @@ const STRINGS = {
 
 /** The parts of the store that can wear fonts of their own. */
 const PARTS = [
+  { key: "headings", icon: IconHeading, tone: "blue" },
   { key: "header", icon: IconPanelTop, tone: "blue" },
   { key: "footer", icon: IconPanelBottom, tone: "blue" },
   { key: "products", icon: IconPackage, tone: "blue" },

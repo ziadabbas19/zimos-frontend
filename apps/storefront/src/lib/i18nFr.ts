@@ -54,6 +54,7 @@ export const fr: Dictionary = {
   },
   catalog: {
     allProducts: "Tous les produits",
+    onOffer: "Offres",
     breadcrumbs: "Vous êtes ici",
     searchTitle: (q: string) => `Résultats pour « ${q} »`,
     count: (n: number) => (n === 1 ? "1 produit" : `${n} produits`),
@@ -80,6 +81,7 @@ export const fr: Dictionary = {
     sort_price_desc: "Prix décroissant",
     sort_name: "Nom",
     sort_position: "En vedette",
+    sort_best_selling: "Meilleures ventes",
     pagination: "Pages",
     previous: "Page précédente",
     next: "Page suivante",

@@ -10,6 +10,10 @@ import { colourOf } from "./railGarment";
  *   cardSaving   "You save 120 EGP" under a reduced price
  *   cardColours  a dot for each colour the product comes in
  *   cardStars    its stars, once it has a counted review
+ *   card         "button": on the store's own pages (all products, search,
+ *                similar products) the card a "Savings offers" band draws — a
+ *                frame, a soft badge, the price in the brand's colour and a wide
+ *                button — so those pages match a home page built from it
  *
  * A store that chose none keeps the card its template drew.
  */
@@ -18,14 +22,18 @@ export interface CardExtras {
   saving: boolean;
   colours: boolean;
   stars: boolean;
+  framed: boolean;
 }
 
+/** The look whose card a framed one is (app/xs-look-24.css), in the store's own colours and faces (app/xs-store.css). */
+export const FRAMED_CARD_LOOK = "24";
+
 /** The card as its template drew it. */
-export const PLAIN_CARD: CardExtras = { button: false, saving: false, colours: false, stars: false };
+export const PLAIN_CARD: CardExtras = { button: false, saving: false, colours: false, stars: false, framed: false };
 
 export function readCardExtras(raw: unknown): CardExtras {
   const saved = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
-  return { button: saved.cardButton === true, saving: saved.cardSaving === true, colours: saved.cardColours === true, stars: saved.cardStars === true };
+  return { button: saved.cardButton === true, saving: saved.cardSaving === true, colours: saved.cardColours === true, stars: saved.cardStars === true, framed: saved.card === "button" };
 }
 
 const COLOUR_OPTION = /colou?r|لون/i;
