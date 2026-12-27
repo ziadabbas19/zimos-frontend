@@ -16,6 +16,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { ProductBulkEditDialog } from "./ProductBulkEditDialog";
+import { ProductTextEditor } from "./ProductTextEditor";
 import { ProductBulkDeleteDialog } from "./ProductBulkDeleteDialog";
 import { ProductTransferDialog } from "./ProductTransferDialog";
 import type { BulkDeleteTarget } from "./bulkDelete";
@@ -33,6 +34,7 @@ const STRINGS = {
     selected: "{count} selected",
     selectedEverything: "All {count} selected",
     bulkEdit: "Bulk edit",
+    texts: "Names and descriptions",
     delete: "Delete",
     clear: "Clear selection",
     selectAll: "Select all products on this page",
@@ -49,6 +51,7 @@ const STRINGS = {
     selected: "تم تحديد {count}",
     selectedEverything: "تم تحديد كل المنتجات ({count})",
     bulkEdit: "تعديل جماعي",
+    texts: "الأسماء والأوصاف",
     delete: "حذف",
     clear: "إلغاء التحديد",
     selectAll: "تحديد كل المنتجات في هذه الصفحة",
@@ -165,12 +168,14 @@ interface BulkBarProps {
 /** Shown above the list while anything is ticked. */
 export function ProductBulkBar({ selection, onDone, products, hasMore, filters, filtersKey, narrowed, archivedTab }: BulkBarProps) {
   const t = useT(STRINGS);
-  const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "texts" | "delete" | null>(null);
   const everything = selection.everything;
   const size = everything ? everything.count : selection.ids.size;
   if (size === 0) return null;
 
   const pageSelected = products.length > 0 && products.every((p) => selection.ids.has(p.id));
+  // The ticked rows that are loaded: the table shows what each says now.
+  const ticked = products.filter((p) => selection.ids.has(p.id));
   const target: BulkDeleteTarget = everything
     ? { kind: "filter", filter: filters, count: everything.count, asOf: everything.asOf }
     : { kind: "ids", ids: [...selection.ids] };
@@ -189,6 +194,11 @@ export function ProductBulkBar({ selection, onDone, products, hasMore, filters, 
         {!everything && (
           <Button type="button" size="sm" onClick={() => setDialog("edit")}>
             {t.bulkEdit}
+          </Button>
+        )}
+        {ticked.length > 0 && !everything && !archivedTab && (
+          <Button type="button" size="sm" variant="outline" onClick={() => setDialog("texts")}>
+            {t.texts}
           </Button>
         )}
         <Button type="button" size="sm" variant="danger" onClick={() => setDialog("delete")}>
@@ -210,6 +220,7 @@ export function ProductBulkBar({ selection, onDone, products, hasMore, filters, 
       {dialog === "edit" && (
         <ProductBulkEditDialog productIds={[...selection.ids]} onClose={() => setDialog(null)} onDone={finish} />
       )}
+      {dialog === "texts" && <ProductTextEditor products={ticked} onClose={() => setDialog(null)} onDone={finish} />}
       {dialog === "delete" && (
         <ProductBulkDeleteDialog target={target} archivedOnly={archivedTab} onClose={() => setDialog(null)} onDone={finish} />
       )}

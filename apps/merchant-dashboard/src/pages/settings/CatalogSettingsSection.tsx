@@ -26,7 +26,7 @@ import { useToast } from "@/components/Toast";
  */
 const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager", "editor"]);
 
-const SORTS: readonly CatalogDefaultSort[] = ["newest", "price_asc", "price_desc", "name", "position"];
+const SORTS: readonly CatalogDefaultSort[] = ["newest", "price_asc", "price_desc", "name", "position", "best_selling"];
 
 const STRINGS = {
   en: {
@@ -38,6 +38,7 @@ const STRINGS = {
     sort_price_desc: "Price: high to low",
     sort_name: "Name",
     sort_position: "Featured (your collection order)",
+    sort_best_selling: "Best selling (last 90 days)",
     filters: "Filters in the sidebar",
     filtersHint: "Tick the filters to show; the arrows set their order. All product options shows every option together; tick one option to give it a place of its own.",
     notShown: "Not shown",
@@ -67,6 +68,7 @@ const STRINGS = {
     sort_price_desc: "السعر: من الأعلى إلى الأقل",
     sort_name: "الاسم",
     sort_position: "المميزة (ترتيبك داخل المجموعة)",
+    sort_best_selling: "الأكثر مبيعًا (آخر 90 يومًا)",
     filters: "المرشحات في الشريط الجانبي",
     filtersHint: "حدّد المرشحات التي تظهر، واستخدم الأسهم لترتيبها. «كل خيارات المنتجات» يعرض الخيارات معًا؛ حدّد خيارًا بعينه ليظهر في مكان خاص به.",
     notShown: "غير ظاهرة",

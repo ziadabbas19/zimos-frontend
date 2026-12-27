@@ -9,6 +9,7 @@ import { formatDate, formatDateTime, formatMinorMoney } from "@/lib/format";
 import { useLocale, useT, fmt, textIn } from "@/i18n/LocaleContext";
 import { HelpMark } from "@/components/HelpMark";
 import { Modal } from "@/components/Modal";
+import { PaymentMark } from "@/components/PaymentMark";
 import { useToast } from "@/components/Toast";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { TransferPay } from "./PayDialog";
@@ -416,7 +417,8 @@ function TopupBody({ wallet, onClose, onSent }: { wallet: WalletSummary; onClose
               )}
             >
               <input type="radio" name="topup-method" value={m.code} checked={chosen?.code === m.code} onChange={() => setCode(m.code)} />
-              {textIn(m.label, locale) || m.label.en}
+              <span className="min-w-0 flex-1">{textIn(m.label, locale) || m.label.en}</span>
+              <PaymentMark code={m.code} kind={m.kind} />
             </label>
           ))}
         </div>

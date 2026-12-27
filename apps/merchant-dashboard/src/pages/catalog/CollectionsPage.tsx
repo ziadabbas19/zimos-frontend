@@ -1,4 +1,4 @@
-import { catalogCollectionFlags } from "@store-builder/api-client";
+import { catalogBulkEditProducts, catalogCollectionFlags } from "@store-builder/api-client";
 import { CollectionVisibilityFields } from "./components/CollectionVisibilityFields";
 import { CollectionSeoFields, collectionSeoOf, collectionSeoPayload, downloadCollectionsCsv } from "./components/CollectionSeoFields";
 import { storeUrl } from "@/lib/storeAddress";
@@ -26,6 +26,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { getFieldErrors } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { pluralOf } from "@/lib/plural";
 import { useLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { useCatalogLabels } from "./catalogLabels";
 import { PageHeader } from "@/components/PageHeader";
@@ -33,6 +34,7 @@ import { DataState } from "@/components/DataState";
 import { ListSkeleton } from "@/components/list";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ProductChecklist } from "@/components/ProductChecklist";
 import { TextField, Field } from "@/components/Field";
 import { Textarea } from "@/components/Textarea";
 import { Select } from "@/components/Select";
@@ -58,6 +60,9 @@ import {
 /** Pixels per level, on screen and for the sideways pull while dragging. */
 const INDENT = 28;
 
+/** The most products one bulk edit takes. */
+const BULK_EDIT_MAX = 200;
+
 const STRINGS = {
   en: {
     title: "Collections",
@@ -66,8 +71,18 @@ const STRINGS = {
     newCollection: "New collection",
     empty: "No collections yet. Create your first one.",
     noProducts: "No products in this collection yet.",
-    noProductsHow: "Tick them on the products page, press Edit, and choose this collection.",
-    toProducts: "Go to products",
+    noProductsHow: "Press Choose products and tick the ones it should hold.",
+    chooseProducts: "Choose products",
+    chooseTitle: "Products in “{name}”",
+    chooseDescription: "Ticked products are in this collection. A product can be in several.",
+    saveProducts: "Save products",
+    productsSaved: "Products saved.",
+    deleteEmpty: "Delete empty ones ({n})",
+    deleteEmptyTitle_one: "Delete {n} empty collection?",
+    deleteEmptyTitle_other: "Delete {n} empty collections?",
+    deleteEmptyDescription: "They hold no product and no collection inside them. This is permanent, and a link to one of them opens all products: {names}",
+    emptyDeleted_one: "{n} empty collection deleted.",
+    emptyDeleted_other: "{n} empty collections deleted.",
     productCountOne: "1 product",
     productCountOther: "{n} products",
     reorder: "Reorder {name}",
@@ -126,8 +141,24 @@ const STRINGS = {
     newCollection: "مجموعة جديدة",
     empty: "لا توجد مجموعات بعد. أنشئ أول مجموعة.",
     noProducts: "لا توجد منتجات في هذه المجموعة بعد.",
-    noProductsHow: "علّم عليها في صفحة المنتجات، ثم اضغط «تعديل» واختر هذه المجموعة.",
-    toProducts: "اذهب إلى المنتجات",
+    noProductsHow: "اضغط «اختيار المنتجات» وحدّد ما تريده فيها.",
+    chooseProducts: "اختيار المنتجات",
+    chooseTitle: "منتجات «{name}»",
+    chooseDescription: "المنتجات المحددة هي الموجودة في المجموعة. ويمكن للمنتج أن يكون في أكثر من مجموعة.",
+    saveProducts: "حفظ المنتجات",
+    productsSaved: "تم حفظ المنتجات.",
+    deleteEmpty: "حذف الفارغة ({n})",
+    deleteEmptyTitle_one: "حذف مجموعة فارغة واحدة؟",
+    deleteEmptyTitle_two: "حذف مجموعتين فارغتين؟",
+    deleteEmptyTitle_few: "حذف {n} مجموعات فارغة؟",
+    deleteEmptyTitle_many: "حذف {n} مجموعة فارغة؟",
+    deleteEmptyTitle_other: "حذف {n} مجموعة فارغة؟",
+    deleteEmptyDescription: "ليس فيها منتجات ولا مجموعات داخلها. الحذف نهائي، وأي رابط لإحداها يفتح كل المنتجات: {names}",
+    emptyDeleted_one: "تم حذف مجموعة فارغة واحدة.",
+    emptyDeleted_two: "تم حذف مجموعتين فارغتين.",
+    emptyDeleted_few: "تم حذف {n} مجموعات فارغة.",
+    emptyDeleted_many: "تم حذف {n} مجموعة فارغة.",
+    emptyDeleted_other: "تم حذف {n} مجموعة فارغة.",
     productCountOne: "منتج واحد",
     productCountOther: "عدد المنتجات: {n}",
     reorder: "إعادة ترتيب {name}",
@@ -486,7 +517,7 @@ function ProductOrderRow({
   );
 }
 
-function ProductOrderDialog({ collection, onClose }: { collection: CollectionSummary; onClose: () => void }) {
+function ProductOrderDialog({ collection, onClose, onProducts }: { collection: CollectionSummary; onClose: () => void; onProducts: () => void }) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const toast = useToast();
@@ -495,6 +526,8 @@ function ProductOrderDialog({ collection, onClose }: { collection: CollectionSum
   const [order, setOrder] = useState<CollectionDetail["products"] | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The ticks while its products are being chosen; null while they are being ordered.
+  const [ticked, setTicked] = useState<ReadonlySet<string> | null>(null);
   const products = order ?? detail.data?.products ?? [];
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -535,6 +568,67 @@ function ProductOrderDialog({ collection, onClose }: { collection: CollectionSum
     }
   }
 
+  /** Sends only what was ticked or unticked, in the chunks the bulk edit takes. */
+  async function saveProducts() {
+    if (!ticked) return;
+    const had = (detail.data?.products ?? []).map((p) => p.id);
+    const added = [...ticked].filter((id) => !had.includes(id));
+    const removed = had.filter((id) => !ticked.has(id));
+    setSaving(true);
+    setError(null);
+    try {
+      for (const [ids, action] of [
+        [added, "add"],
+        [removed, "remove"],
+      ] as const) {
+        for (let at = 0; at < ids.length; at += BULK_EDIT_MAX) {
+          await catalogBulkEditProducts(apiClient, workspaceId, ids.slice(at, at + BULK_EDIT_MAX), { collection: { id: collection.id, action } });
+        }
+      }
+      toast.success(t.productsSaved);
+      setOrder(null);
+      setTicked(null);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSaving(false);
+      // Also after a failure: an earlier chunk may have gone through.
+      void detail.refresh({ silent: true });
+      onProducts();
+    }
+  }
+
+  if (ticked) {
+    return (
+      <Modal
+        open
+        onClose={saving ? () => {} : () => setTicked(null)}
+        title={fmt(t.chooseTitle, { name: collection.name })}
+        description={t.chooseDescription}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setTicked(null)} disabled={saving} className="min-h-11">
+              {t.cancel}
+            </Button>
+            <Button onClick={() => void saveProducts()} disabled={saving} className="min-h-11">
+              {saving ? t.saving : t.saveProducts}
+            </Button>
+          </>
+        }
+      >
+        {error && <Alert variant="danger" className="mb-3">{error}</Alert>}
+        <ProductChecklist selected={ticked} onChange={setTicked} disabled={saving} />
+      </Modal>
+    );
+  }
+
+  const chooseButton = (
+    <Button type="button" variant="outline" className="min-h-11" disabled={saving} onClick={() => setTicked(new Set((detail.data?.products ?? []).map((p) => p.id)))}>
+      <IconPlus className="size-4" aria-hidden />
+      {t.chooseProducts}
+    </Button>
+  );
+
   return (
     <Modal
       open
@@ -562,11 +656,11 @@ function ProductOrderDialog({ collection, onClose }: { collection: CollectionSum
           <p>
             {t.noProducts} {t.noProductsHow}
           </p>
-          <Button asChild variant="outline" className="min-h-11">
-            <Link to="/catalog">{t.toProducts}</Link>
-          </Button>
+          {chooseButton}
         </div>
       ) : (
+        <div className="space-y-3">
+          {chooseButton}
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={products.map((p) => p.id)} strategy={verticalListSortingStrategy}>
             <ol className="max-h-[60vh] space-y-1.5 overflow-y-auto">
@@ -576,6 +670,7 @@ function ProductOrderDialog({ collection, onClose }: { collection: CollectionSum
             </ol>
           </SortableContext>
         </DndContext>
+        </div>
       )}
     </Modal>
   );
@@ -595,6 +690,7 @@ export function CollectionsPage() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<CollectionSummary | null>(null);
   const [deleting, setDeleting] = useState<CollectionSummary | null>(null);
+  const [clearing, setClearing] = useState(false);
   const [ordering, setOrdering] = useState<CollectionSummary | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [offsetX, setOffsetX] = useState(0);
@@ -675,6 +771,25 @@ export function CollectionsPage() {
     reload();
   }
 
+  // Nothing in them and nothing inside them: a template's collections the store never filled.
+  const empties = flat.map((n) => n.item).filter((c) => c.productCount === 0 && !flat.some((n) => n.item.parentId === c.id));
+
+  async function deleteEmpties() {
+    let done = 0;
+    try {
+      for (const c of empties) {
+        await apiClient.deleteCollection(workspaceId, c.id);
+        done += 1;
+      }
+    } catch (err) {
+      throw new Error(errorMessage(err));
+    } finally {
+      if (done > 0) toast.success(pluralOf(t, "emptyDeleted", done));
+      void reload();
+    }
+    setClearing(false);
+  }
+
   const activeDepth = (node: FlatNode<CollectionSummary>, index: number) => {
     if (node.item.id !== activeId) return node.depth;
     // Shows where the sideways pull would put it, within what is allowed.
@@ -693,6 +808,12 @@ export function CollectionsPage() {
               <IconDownload className="size-4" aria-hidden />
               {t.exportCsv}
             </Button>
+            {empties.length > 0 && (
+              <Button variant="outline" className="min-h-11" onClick={() => setClearing(true)}>
+                <IconDelete className="size-4" aria-hidden />
+                {fmt(t.deleteEmpty, { n: empties.length })}
+              </Button>
+            )}
             <Button onClick={() => setCreating(true)} className="min-h-11">
               <IconPlus className="size-4" aria-hidden />
               {t.newCollection}
@@ -784,7 +905,19 @@ export function CollectionsPage() {
         )}
       </Modal>
 
-      {ordering && <ProductOrderDialog collection={ordering} onClose={() => setOrdering(null)} />}
+      {ordering && <ProductOrderDialog collection={ordering} onClose={() => setOrdering(null)} onProducts={() => void reload()} />}
+
+      <ConfirmDialog
+        open={clearing}
+        title={pluralOf(t, "deleteEmptyTitle", empties.length)}
+        description={fmt(t.deleteEmptyDescription, { names: empties.map((c) => c.name).join(" · ") })}
+        confirmLabel={t.deleteConfirm}
+        busyLabel={t.deleting}
+        cancelLabel={t.cancel}
+        destructive
+        onCancel={() => setClearing(false)}
+        onConfirm={deleteEmpties}
+      />
 
       <ConfirmDialog
         open={deleting !== null}

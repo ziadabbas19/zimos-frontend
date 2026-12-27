@@ -64,6 +64,16 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
         fields: [
           { key: "image", label: "Picture", labelAr: "الصورة", kind: "image" },
           { key: "phoneImage", label: "Picture on a phone (an upright one; empty uses the one above)", labelAr: "صورة للموبايل (طولية؛ الفارغة تستخدم الصورة السابقة)", kind: "image" },
+          {
+            key: "video",
+            label: "Background video",
+            labelAr: "فيديو الخلفية",
+            kind: "video",
+            sizeKey: "videoBytes",
+            posterKey: "image",
+            hint: "Plays without sound over the picture on a computer. A phone, a slow connection and anyone who asks for less motion get the picture.",
+            hintAr: "يعمل بلا صوت فوق الصورة على الكمبيوتر. على الهاتف وعلى الاتصال البطيء ولمن يطلب تقليل الحركة تظهر الصورة.",
+          },
           { key: "eyebrow", label: "Small line above the heading", labelAr: "سطر صغير فوق العنوان", kind: "text" },
           { key: "heading", label: "Heading", labelAr: "العنوان", kind: "text" },
           { key: "text", label: "Sentence under the heading", labelAr: "جملة تحت العنوان", kind: "textarea" },
@@ -126,7 +136,17 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
           { value: "slider", label: "One row to slide along" },
           { value: "moving", label: "One row that moves by itself" },
         ],
-        hint: "The same on every screen, whichever one you are editing for.",
+      },
+      {
+        key: "phoneLayout",
+        label: "Laid out on a phone",
+        kind: "select",
+        options: [
+          { value: "grid", label: "A grid that wraps" },
+          { value: "slider", label: "One row to slide along" },
+          { value: "moving", label: "One row that moves by itself" },
+        ],
+        hint: "—: same as above",
       },
       {
         key: "items",
@@ -160,9 +180,10 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
         options: [
           { value: "collection", label: "A collection" },
           { value: "offers", label: "On an offer now" },
+          { value: "best", label: "Best sellers" },
         ],
         unset: "collection",
-        hint: "On an offer now: the products of your running bundles and combos, with what they save. While none runs, the collection below shows.",
+        hint: "On an offer now: the products of your running bundles and combos, with what they save. While none runs, the collection below shows. Best sellers: most sold first over the last 90 days, from the collection below or from every product without one.",
       },
       {
         key: "collection",
@@ -258,6 +279,10 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
               { value: "address", label: "Address", labelAr: "عنوان" },
               { value: "phone", label: "Phone", labelAr: "هاتف" },
               { value: "email", label: "Email", labelAr: "بريد" },
+              { value: "hours", label: "Opening hours", labelAr: "مواعيد العمل" },
+              { value: "shipping", label: "Delivery", labelAr: "توصيل" },
+              { value: "returns", label: "Returns", labelAr: "استرجاع" },
+              { value: "payment", label: "Payment", labelAr: "دفع" },
             ],
           },
           { key: "title", label: "Title", labelAr: "العنوان", kind: "text" },
@@ -521,7 +546,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
           },
           { key: "pain", label: "The worry, in one line", labelAr: "المشكلة في سطر", kind: "text" },
           { key: "name", label: "Name of the need", labelAr: "اسم الاحتياج", kind: "text" },
-          { key: "product", label: "The product (its address name, slug)", labelAr: "المنتج (اسمه في الرابط)", kind: "text", ltr: true },
+          { key: "product", label: "The product", labelAr: "المنتج", kind: "product", by: "slug" },
           { key: "also", label: "Other products for it (slugs, separated by commas)", labelAr: "منتجات أخرى له (أسماؤها في الرابط، بينها فاصلة)", kind: "text", ltr: true },
           { key: "image", label: "Picture (empty: the product's)", labelAr: "الصورة (الفارغة: صورة المنتج)", kind: "image" },
           { key: "text", label: "Why it helps", labelAr: "كيف يساعد", kind: "textarea" },
@@ -550,7 +575,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
         fields: [
           { key: "video", label: "Video: an Instagram or Facebook link, or an uploaded file", labelAr: "الفيديو: رابط إنستجرام أو فيسبوك، أو ملف مرفوع", kind: "videoSource" },
           { key: "image", label: "Picture before it plays (empty: the product's)", labelAr: "صورة قبل التشغيل (الفارغة: صورة المنتج)", kind: "image" },
-          { key: "product", label: "The product in it (its address name, slug)", labelAr: "المنتج الذي فيه (اسمه في الرابط)", kind: "text", ltr: true },
+          { key: "product", label: "The product in it", labelAr: "المنتج الذي فيه", kind: "product", by: "slug" },
         ],
       },
     ],
@@ -604,15 +629,15 @@ for (const type of XS_TYPES) {
   const fields = XS_ELEMENT_SPECS[type].fields;
   const ownFrom = fields.length;
   // Layout
-  if (GRID_TYPES.includes(type)) fields.push({ key: "columns", label: "Columns on a wide screen", kind: "number", min: 1, max: 6, hint: "Empty keeps the template's own. Phones and tablets always use fewer." });
-  if (HEIGHT_TYPES.includes(type)) fields.push({ key: "height", label: "Height of the section (pixels)", kind: "number", min: 120, max: 1200, hint: KEEPS });
+  if (GRID_TYPES.includes(type)) fields.push({ key: "columns", label: "Columns on a wide screen", kind: "number", min: 1, max: 6, strict: true, hint: "Empty keeps the template's own. Phones and tablets always use fewer." });
+  if (HEIGHT_TYPES.includes(type)) fields.push({ key: "height", label: "Height of the section (pixels)", kind: "number", min: 120, max: 1200, strict: true, hint: KEEPS });
   if (SIDED_TYPES.includes(type)) fields.push({ key: "flip", label: "Swap the picture and the words", kind: "boolean" });
   fields.push(
-    { key: "width", label: "Width of the content (pixels)", kind: "number", min: 480, max: 2400, hint: "How far the content runs from side to side on a wide screen." },
-    { key: "paddingTop", label: "Space above (pixels)", kind: "number", min: 0, max: 400, hint: KEEPS },
-    { key: "paddingBottom", label: "Space below (pixels)", kind: "number", min: 0, max: 400, hint: KEEPS }
+    { key: "width", label: "Width of the content (pixels)", kind: "number", min: 480, max: 2400, strict: true, hint: "How far the content runs from side to side on a wide screen." },
+    { key: "paddingTop", label: "Space above (pixels)", kind: "number", min: 0, max: 400, strict: true, hint: KEEPS },
+    { key: "paddingBottom", label: "Space below (pixels)", kind: "number", min: 0, max: 400, strict: true, hint: KEEPS }
   );
-  if (GRID_TYPES.includes(type)) fields.push({ key: "gap", label: "Gap between items (pixels)", kind: "number", min: 0, max: 160, hint: KEEPS });
+  if (GRID_TYPES.includes(type)) fields.push({ key: "gap", label: "Gap between items (pixels)", kind: "number", min: 0, max: 160, strict: true, hint: KEEPS });
   fields.push({
     key: "align",
     label: "Words line up",
@@ -625,7 +650,7 @@ for (const type of XS_TYPES) {
   });
   // Type
   fields.push(
-    { key: "headingSize", label: "Size of the heading (pixels)", kind: "number", min: 12, max: 160, hint: "The large heading of the section. " + KEEPS },
+    { key: "headingSize", label: "Size of the heading (pixels)", kind: "number", min: 12, max: 160, strict: true, hint: "The large heading of the section. " + KEEPS },
     {
       key: "headingWeight",
       label: "Weight of the heading",
@@ -640,8 +665,8 @@ for (const type of XS_TYPES) {
       ],
     }
   );
-  if (ITEM_TITLE_TYPES.includes(type)) fields.push({ key: "titleSize", label: "Size of the items' titles (pixels)", kind: "number", min: 10, max: 80, hint: "The title of each card or item in the section." });
-  fields.push({ key: "textSize", label: "Size of the text (pixels)", kind: "number", min: 10, max: 40, hint: "Sentences and small lines." });
+  if (ITEM_TITLE_TYPES.includes(type)) fields.push({ key: "titleSize", label: "Size of the items' titles (pixels)", kind: "number", min: 10, max: 80, strict: true, hint: "The title of each card or item in the section." });
+  fields.push({ key: "textSize", label: "Size of the text (pixels)", kind: "number", min: 10, max: 40, strict: true, hint: "Sentences and small lines." });
   // Pictures
   if (PICTURE_TYPES.includes(type)) {
     fields.push(
@@ -658,10 +683,11 @@ for (const type of XS_TYPES) {
           { value: "3:4", label: "Portrait (3:4)" },
           { value: "4:5", label: "Portrait (4:5)" },
           { value: "2:3", label: "Tall (2:3)" },
+          { value: "circle", label: "Circle" },
         ],
         hint: "Every picture in the section takes this shape.",
       },
-      { key: "imageHeight", label: "Height of the pictures (pixels)", kind: "number", min: 40, max: 1400, hint: "An exact height instead of a shape. Leave the shape empty to use it." },
+      { key: "imageHeight", label: "Height of the pictures (pixels)", kind: "number", min: 40, max: 1400, strict: true, hint: "An exact height instead of a shape. Leave the shape empty to use it." },
       {
         key: "imageFit",
         label: "A picture in its box",
@@ -671,15 +697,15 @@ for (const type of XS_TYPES) {
           { value: "contain", label: "Shows whole (may leave room)" },
         ],
       },
-      { key: "imageRadius", label: "Rounded corners of the pictures (pixels)", kind: "number", min: 0, max: 400 }
+      { key: "imageRadius", label: "Rounded corners of the pictures (pixels)", kind: "number", min: 0, max: 400, strict: true }
     );
   }
-  if (LONE_PICTURE_TYPES.includes(type)) fields.push({ key: "imageWidth", label: "Width of the picture (pixels)", kind: "number", min: 60, max: 1800, hint: "The picture that stands beside the words." });
+  if (LONE_PICTURE_TYPES.includes(type)) fields.push({ key: "imageWidth", label: "Width of the picture (pixels)", kind: "number", min: 60, max: 1800, strict: true, hint: "The picture that stands beside the words." });
   // Buttons
   if (BUTTON_TYPES.includes(type)) {
     fields.push(
-      { key: "buttonSize", label: "Size of the words on buttons (pixels)", kind: "number", min: 10, max: 32 },
-      { key: "buttonRadius", label: "Rounded corners of buttons (pixels)", kind: "number", min: 0, max: 100, hint: "0 is square; 30 or more is a pill." }
+      { key: "buttonSize", label: "Size of the words on buttons (pixels)", kind: "number", min: 10, max: 32, strict: true },
+      { key: "buttonRadius", label: "Rounded corners of buttons (pixels)", kind: "number", min: 0, max: 100, strict: true, hint: "0 is square; 30 or more is a pill." }
     );
   }
   // Colours
@@ -710,7 +736,7 @@ export const XS_FIELD_GROUPS: ReadonlyArray<{ id: XsFieldGroup; title: string; t
 ];
 const GROUP_OF_KEY: Record<string, XsFieldGroup> = {
   columns: "layout", height: "layout", flip: "layout", width: "layout", paddingTop: "layout", paddingBottom: "layout", gap: "layout", align: "layout",
-  wide: "layout", arrange: "layout", phoneText: "layout", layout: "layout", variant: "layout", showMore: "layout", veil: "pictures",
+  wide: "layout", arrange: "layout", phoneText: "layout", layout: "layout", phoneLayout: "layout", variant: "layout", showMore: "layout", veil: "pictures",
   headingSize: "type", headingWeight: "type", titleSize: "type", textSize: "type",
   imageRatio: "pictures", imageHeight: "pictures", imageFit: "pictures", imageRadius: "pictures", imageWidth: "pictures",
   buttonSize: "buttons", buttonRadius: "buttons",
@@ -785,6 +811,7 @@ export const XS_CONTENT_AR: Record<string, string> = {
   veil: "طبقة فاتحة فوق الصورة",
   "xs_banners.veil": "تظليل فوق الصورة",
   layout: "طريقة العرض",
+  phoneLayout: "طريقة العرض على الموبايل",
   quickView: "فتح المنتج في نافذة «نظرة سريعة»",
   linkLabel: "نص الرابط بجانب العنوان",
   "xs_minis.linkLabel": "نص الرابط",
@@ -849,7 +876,7 @@ export const XS_HINT_AR: Record<string, string> = {
   showMore: "عند إيقافه، يرى العملاء المنتجات الظاهرة فقط.",
   "xs_banners.veil": "بعض القوالب تضع ظلًا أو لونًا فوق الصورة لتسهل قراءة الكلام عليها. عند إيقافه تبقى الصورة بألوانها.",
   veil: "بعض القوالب تفتّح الصورة لتسهل قراءة الكلام الغامق فوقها. عند إيقافها تبقى الصورة بألوانها.",
-  layout: "طريقة واحدة لكل الشاشات، أيًا كانت الشاشة التي تعدّل لها الآن.",
+  phoneLayout: "—: كما في الأعلى",
   quickView: "عند إيقافه، يفتح النص الموجود على البطاقة صفحة المنتج.",
   endsAt: "يظهر العداد حتى هذا الموعد. اتركه فارغًا إذا لم ترد عدادا.",
   discountLabel: "{percent} هي نسبة الخصم، و{amount} هو المبلغ الذي يوفره.",
@@ -861,6 +888,7 @@ export const XS_HINT_AR: Record<string, string> = {
 export const XS_OPTION_AR: Record<string, string> = {
   "source.collection": "قسم من المتجر",
   "source.offers": "عليها عرض الآن",
+  "source.best": "الأكثر مبيعًا",
   "arrange.hero": "صور الواجهة، حتى مع شريحة واحدة",
   "arrange.banner": "بانر واحد عريض",
   "phoneText.top": "فوق",
@@ -883,6 +911,7 @@ export const XS_OPTION_AR: Record<string, string> = {
   "imageRatio.3:4": "طولي (3:4)",
   "imageRatio.4:5": "طولي (4:5)",
   "imageRatio.2:3": "طويل (2:3)",
+  "imageRatio.circle": "دائرة",
   "imageFit.cover": "تملأ المكان (قد تقص الأطراف)",
   "imageFit.contain": "تظهر كاملة (قد يبقى فراغ)",
   "variant.frame": "على الصورة، في الركن",
@@ -894,6 +923,9 @@ export const XS_OPTION_AR: Record<string, string> = {
   "layout.grid": "شبكة على عدة صفوف",
   "layout.slider": "صف واحد يمرر جانبيا",
   "layout.moving": "صف واحد يتحرك من تلقاء نفسه",
+  "phoneLayout.grid": "شبكة على عدة صفوف",
+  "phoneLayout.slider": "صف واحد يمرر جانبيا",
+  "phoneLayout.moving": "صف واحد يتحرك من تلقاء نفسه",
 };
 
 export const XS_LABEL_AR: Record<XsType, string> = {
@@ -4288,7 +4320,7 @@ const XS_TEMPLATES: XsTemplate[] = [
           quickView: false,
           viewLabel: "Choose {option}",
           linkLabel: "View all offers",
-          linkHref: "/products?collection=bundles",
+          linkHref: "/products?offers=1",
         },
       },
       {

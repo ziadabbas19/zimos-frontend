@@ -86,11 +86,12 @@ import {
   type ShellSizes,
   withShellSize,
 } from "./storeShell";
-import { loadCollections } from "./storePlaces";
+import { emptyCollections, loadCollections } from "./storePlaces";
 import { valueOnDevice } from "@/lib/deviceValue";
 import { storePictureSrc } from "@/lib/media";
 import { FooterLayoutBlock, HeaderLayoutBlock } from "./ShellLayoutBlocks";
 import { NumberField } from "./inspector/controls";
+import { InspectorEnvProvider, useInspectorEnv } from "./inspector/env";
 import { ImageField } from "./ImageField";
 import { ColorWell } from "./theme/ColorWell";
 import { LookBlock, SwitchRow, lookIconButtonClass, lookTextButtonClass } from "./theme/parts";
@@ -159,8 +160,10 @@ export function ShellPanel({
   const sheet = variant === "sheet";
   const gutters = { "--look-gutter": sheet ? "0px" : "1rem" } as CSSProperties;
 
+  const env = useInspectorEnv();
   const fields = (
-    <>
+    // The links of the announcement, the header's parts and the footer's strip pick a page by its name.
+    <InspectorEnvProvider value={{ ...env, pages }}>
       {usage > 1 ? (
         <p
           role="alert"
@@ -189,7 +192,7 @@ export function ShellPanel({
           <ShellFontBlock part="announcement" look={look} onChange={onChange} />
         </>
       )}
-    </>
+    </InspectorEnvProvider>
   );
 
   if (sheet) {
@@ -1162,6 +1165,8 @@ interface PickItem {
   /** A second, quieter line part — a page's path. */
   detail?: string;
   href: string;
+  /** Said after the name in the list, never saved as the link's words. */
+  note?: string;
 }
 
 /** How many rows a list shows before it is worth a search box. */
@@ -1229,6 +1234,7 @@ function PickList({
                   <span className="min-w-0 flex-1">
                     <span className="block break-words" dir="auto">
                       {item.name}
+                      {item.note && <span className="text-ink-soft"> ({item.note})</span>}
                     </span>
                     {item.detail && (
                       <bdi dir="ltr" className="block break-all text-start text-xs text-ink-soft">
@@ -1251,6 +1257,8 @@ interface CatalogOption {
   value: string;
   name: string;
   href: string;
+  /** A collection with no products in it. */
+  empty?: boolean;
 }
 
 /** Whether a saved link opens this choice; a collection's may still be written the old way, by its id (collectionOf). */
@@ -1274,7 +1282,13 @@ function loadCatalog(workspaceId: string, kind: "product" | "collection"): Promi
             .then(({ products }) =>
               products.map((p) => ({ value: p.slug || p.id, name: p.name, href: productHref(p.slug || p.id) }))
             )
-        : loadCollections(workspaceId).then((collections) => collections.map((c) => ({ value: c.id, name: c.name, href: collectionHref(c.slug) })));
+        : loadCollections(workspaceId).then((collections) => {
+            // As in the inspector's lists (PlacePickers): the ones nobody filled come last, and say so.
+            const empty = emptyCollections(collections);
+            return [...collections]
+              .sort((a, b) => Number(empty.has(a.id)) - Number(empty.has(b.id)))
+              .map((c) => ({ value: c.id, name: c.name, href: collectionHref(c.slug), empty: empty.has(c.id) }));
+          });
     pending.catch(() => catalogCache.delete(key));
     catalogCache.set(key, pending);
   }
@@ -1359,7 +1373,7 @@ function CatalogPick({
   }
   return (
     <PickList
-      items={catalog.options.map((option) => ({ key: option.value, name: option.name, href: option.href }))}
+      items={catalog.options.map((option) => ({ key: option.value, name: option.name, href: option.href, note: option.empty ? say(locale, { en: "empty", ar: "فارغة" }) : undefined }))}
       currentHref={currentHref === null ? null : (catalog.options.find((option) => opensSame(option, currentHref))?.href ?? null)}
       query={query}
       onQuery={onQuery}

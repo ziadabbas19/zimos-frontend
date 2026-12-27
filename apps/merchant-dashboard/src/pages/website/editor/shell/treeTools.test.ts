@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PageTree, WebsitePage } from "@store-builder/api-client";
 import { BLOCK_PRESETS, createSection } from "../blocks";
-import { localPublishProblems, pageChange } from "./treeTools";
+import { localPublishProblems, pageChange, pageEdits } from "./treeTools";
 
 /**
  * What the publish sheet reads off the pages: which of them differ from what
@@ -48,6 +48,19 @@ describe("how a page stands against what is live", () => {
     const draft = tree(2);
     expect(pageChange(page({ draftData: draft, publishedData: JSON.parse(JSON.stringify(draft)) }))).toBe("same");
     expect(pageChange(page({ draftData: draft, publishedData: reordered(draft) }))).toBe("same");
+  });
+
+  it("says which sections were added, edited, removed or moved", () => {
+    const live = tree(3);
+    const [a, b, c] = live.sections;
+    const added = createSection(preset, "en");
+    const edits = pageEdits(page({ draftData: { ...live, sections: [c, { ...a, settings: { ...(a.settings ?? {}), label: "Renamed" } }, added] }, publishedData: live }));
+    expect(edits?.added.map((s) => s.id)).toEqual([added.id]);
+    expect(edits?.edited.map((s) => s.id)).toEqual([a.id]);
+    expect(edits?.removed.map((s) => s.id)).toEqual([b.id]);
+    expect(edits?.moved).toBe(true);
+    expect(pageEdits(page({ publishedData: null }))).toBeNull();
+    expect(pageEdits(page({ draftData: live, publishedData: live }))).toEqual({ added: [], edited: [], removed: [], moved: false });
   });
 
   it("is changed when a section was added or a word was edited", () => {

@@ -79,6 +79,31 @@ export function pageChange(page: WebsitePage): PageChange {
   return stableTree(page.draftData) === stableTree(page.publishedData) ? "same" : "changed";
 }
 
+export interface PageEdits {
+  added: PageSection[];
+  edited: PageSection[];
+  removed: PageSection[];
+  /** The same sections, in another order. */
+  moved: boolean;
+}
+
+/** What is different inside an edited page, section by section; null for a page that was never live. */
+export function pageEdits(page: WebsitePage): PageEdits | null {
+  if (page.publishedData == null) return null;
+  const now = normalizeTree(page.draftData).sections;
+  const live = normalizeTree(page.publishedData).sections;
+  const before = new Map(live.map((section) => [section.id, section]));
+  const kept = new Set(now.map((section) => section.id));
+  const stays = now.filter((section) => before.has(section.id));
+  const order = live.filter((section) => kept.has(section.id));
+  return {
+    added: now.filter((section) => !before.has(section.id)),
+    edited: stays.filter((section) => stable(section) !== stable(before.get(section.id))),
+    removed: live.filter((section) => !kept.has(section.id)),
+    moved: stays.some((section, i) => section.id !== order[i]?.id),
+  };
+}
+
 export interface LocalPublishProblem {
   kind: "no-home" | "empty";
   /** The page to fix, when the problem is one page's. */

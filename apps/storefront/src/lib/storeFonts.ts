@@ -13,6 +13,12 @@ import { fontPick, fontStack, readStoreFonts, resolveFontPair, type FontPair, ty
  *   font-family:    var(--font-sans)
  *   --zf-xs-pick:   "zf-en-…", "zf-ar-…",
  *
+ * The store's headings can have a pair of their own (`fonts.headings`): then
+ * --font-display starts with it, and an imported band reads it as
+ * --zf-xs-heads. A header, a footer, the products, a page, a section or an
+ * element with its own font keeps that font for its headings too, so each of
+ * them clears --zf-xs-heads.
+ *
  * `--zf-base-*` (globals.css) are the store's own stacks — its theme's, or
  * the original look's — captured on the store wrapper, so a script left on
  * "store default" and every letter a pick has no glyph for fall through to
@@ -40,13 +46,14 @@ import { fontPick, fontStack, readStoreFonts, resolveFontPair, type FontPair, ty
 const BASE_SANS = "var(--zf-base-sans)";
 const BASE_DISPLAY = "var(--zf-base-display)";
 const NO_PICK = "--zf-xs-pick:initial";
+const NO_HEADS = "--zf-xs-heads:initial";
 
 /** The declarations for one resolved pair; null when it picks nothing. */
 function declarations(pair: ResolvedFontPair): string[] | null {
   const sans = fontStack(pair, BASE_SANS);
   const display = fontStack(pair, BASE_DISPLAY);
   if (!sans || !display) return null;
-  return [`--font-sans:${sans}`, `--font-display:${display}`, "font-family:var(--font-sans)", `--zf-xs-pick:${fontPick(pair)}`];
+  return [`--font-sans:${sans}`, `--font-display:${display}`, "font-family:var(--font-sans)", `${NO_HEADS};--zf-xs-pick:${fontPick(pair)}`];
 }
 
 /** The same declarations as an inline style, for one element, section, page or product. */
@@ -54,11 +61,11 @@ export function fontStyle(pair: ResolvedFontPair): CSSProperties | undefined {
   const sans = fontStack(pair, BASE_SANS);
   const display = fontStack(pair, BASE_DISPLAY);
   if (!sans || !display) return undefined;
-  return { "--font-sans": sans, "--font-display": display, fontFamily: "var(--font-sans)", "--zf-xs-pick": fontPick(pair) } as CSSProperties;
+  return { "--font-sans": sans, "--font-display": display, fontFamily: "var(--font-sans)", "--zf-xs-heads": "initial", "--zf-xs-pick": fontPick(pair) } as CSSProperties;
 }
 
 /** The store's own stacks, for a part that picks nothing (the editor's live preview only). */
-const BASE = [`--font-sans:${BASE_SANS}`, `--font-display:${BASE_DISPLAY}`, "font-family:var(--font-sans)", NO_PICK];
+const BASE = [`--font-sans:${BASE_SANS}`, `--font-display:${BASE_DISPLAY}`, "font-family:var(--font-sans)", `${NO_HEADS};${NO_PICK}`];
 
 /**
  * The imported bands' half (see above), for every band of the store
@@ -76,7 +83,7 @@ export function xsFontRules(scope: "store" | "node"): string {
   const inside = scope === "store" ? `.brand-theme[data-xs-shell]>:not([data-xs-look]),${band}>:not([data-xs-look])` : `${band}>:not([data-xs-look])`;
   return (
     `${capture}{--zf-xs-sans:var(--xs-sans);--zf-xs-display:var(--xs-display,var(--xs-sans))}` +
-    `${inside}{--xs-sans:var(--zf-xs-pick,) var(--zf-xs-sans);--xs-display:var(--zf-xs-pick,) var(--zf-xs-display)}` +
+    `${inside}{--xs-sans:var(--zf-xs-pick,) var(--zf-xs-sans);--xs-display:var(--zf-xs-heads,var(--zf-xs-pick,)) var(--zf-xs-display)}` +
     `:where(${band})>:not([data-xs-look]){font-family:var(--xs-sans)}`
   );
 }
@@ -104,6 +111,13 @@ export function storeFontRules(
     // The tokens on the wrapper's children, never the wrapper: there `--zf-base-*` is read from the very tokens this sets.
     css += `.brand-theme:not([data-xs-shell])>*{${primary.join(";")}}`;
   }
+  // The headings' own pair, a script it leaves out from the store's: right after the store's, so every nearer part still wins.
+  const headings = resolveFontPair(fonts.headings, fonts.primary);
+  const display = own(fonts.headings) ? fontStack(headings, BASE_DISPLAY) : null;
+  if (display) {
+    css += `.brand-theme{--zf-xs-heads:${fontPick(headings)}}`;
+    css += `.brand-theme:not([data-xs-shell])>*{--font-display:${display}}`;
+  }
   // The header and the footer: the store's own (a box around them), or a template's (its <header>/<footer>, a band).
   for (const [part, pair, picked] of [
     ["header", header, own(fonts.header)],
@@ -117,7 +131,7 @@ export function storeFontRules(
   const product = own(fonts.products) || complete ? (declarations(products) ?? BASE) : null;
   if (product) css += `.brand-theme [data-zf-part="product"]:not([data-zf-node] *){${product.join(";")}}`;
   if (css) css += xsFontRules("store");
-  return { css, pairs: [fonts.primary, header, footer, products], fonts };
+  return { css, pairs: [fonts.primary, header, footer, products, ...(display ? [headings] : [])], fonts };
 }
 
 /** A product page's pair: the product's own font, then the store's product font, then the store's. */

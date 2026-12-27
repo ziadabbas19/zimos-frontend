@@ -19,6 +19,7 @@ import { Select } from "@/components/Select";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { useCatalogLabels } from "../catalogLabels";
 import { ImageField } from "@/pages/website/editor/ImageField";
+import { colourWord, looksLikeColours } from "./OptionRenameDialog";
 
 const STRINGS = {
   en: {
@@ -32,6 +33,7 @@ const STRINGS = {
     stockHint: "Set once here. Later changes go through Inventory.",
     options: "Option values",
     optionsHint: "e.g. Size=M, Color=Red",
+    optionsColour: "The value is a colour: name the option “{word}” instead of “{name}”",
     optionsInvalid: "Write each one as name=value. Not understood: {text}",
     stockLine: "Stock: {onHand} on hand",
     reserved: ", {reserved} reserved",
@@ -69,6 +71,7 @@ const STRINGS = {
     stockHint: "يُحدد مرة واحدة هنا. أي تغيير لاحق يتم من المخزون.",
     options: "قيم الخيارات",
     optionsHint: "مثال: المقاس=M، اللون=أحمر",
+    optionsColour: "القيمة لون: سمّ الخيار «{word}» بدل «{name}»",
     optionsInvalid: "اكتب كل خيار بصيغة الاسم=القيمة. غير مفهوم: {text}",
     stockLine: "المخزون: {onHand} متاح",
     reserved: "، {reserved} محجوز",
@@ -126,6 +129,11 @@ export function parseOptionValues(input: string): { options: Record<string, stri
   return { options, bad };
 }
 
+/** The same text with one option under another name. */
+function renameOption(input: string, from: string, to: string): string {
+  return stringifyOptionValues(Object.fromEntries(Object.entries(parseOptionValues(input).options).map(([name, value]) => [name === from ? to : name, value])));
+}
+
 function stringifyOptionValues(values: Record<string, string> | undefined): string {
   if (!values) return "";
   return Object.entries(values)
@@ -163,6 +171,11 @@ export function VariantForm({ productId, variant, like, onAdded, onDone, onCance
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // "الخيار=أحمر": the shopper reads the option's name, so a colour is offered its own.
+  const colourOption = Object.entries(parseOptionValues(options).options)
+    .filter(([name, value]) => looksLikeColours(name, [value]))
+    .map(([name, value]) => ({ name, word: colourWord([value]) }))[0];
 
   async function submit(another: boolean) {
     if (saving) return;
@@ -329,6 +342,11 @@ export function VariantForm({ productId, variant, like, onAdded, onDone, onCance
             error={fieldErrors.optionValues}
             note={t.optionsHint}
           />
+          {colourOption && (
+            <button type="button" className="min-h-11 text-sm font-medium text-primary hover:underline" onClick={() => setOptions(renameOption(options, colourOption.name, colourOption.word))}>
+              {fmt(t.optionsColour, colourOption)}
+            </button>
+          )}
         </>
       )}
 

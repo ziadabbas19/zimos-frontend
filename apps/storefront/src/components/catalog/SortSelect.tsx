@@ -16,7 +16,7 @@ export function SortSelect({ state, current }: { state: CatalogState; current: S
   const { t } = useStore();
   const id = useId();
   const { go, pending } = useCatalogNavigate();
-  const sorts = sortChoices(state);
+  const sorts = sortChoices(state, current);
   const value = sorts.includes(current) ? current : sorts[0];
 
   return (

@@ -34,6 +34,7 @@ export function XsShopGrid({
       key={products.map((p) => p.id).join()}
       eagerRow={opening ? 4 : 0}
       look={look}
+      shopPage
       workspaceId={workspaceId}
       currency={currency}
       locale={locale}

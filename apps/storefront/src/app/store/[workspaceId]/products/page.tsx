@@ -20,7 +20,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { StoreImage } from "@/components/StoreImage";
 import { StoreLink } from "@/components/StoreRoute";
 import { btnSecondary, container, focusRing } from "@/components/ui";
-import { activeFilterCount, catalogHref, readCatalogState, toListingParams, type CatalogState } from "@/lib/catalogQuery";
+import { NO_FILTERS, activeFilterCount, catalogHref, readCatalogState, toListingParams, type CatalogState } from "@/lib/catalogQuery";
 import { getDictionary, type Dictionary, type Locale } from "@/lib/i18n";
 import { pageTitle } from "@/lib/publishedPage";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
@@ -31,6 +31,7 @@ import { addressOf, redirectTarget } from "@/lib/urlRedirects";
 import { redirectIfMoved } from "@/lib/urlRedirectsServer";
 import { XsPageStrip } from "@/components/xs/XsPageStrip";
 import { XsShopGrid } from "@/components/xs/XsShopGrid";
+import { readCardExtras } from "@/lib/xsCard";
 import { readXsStorePages, storePageAttrs, stripHoldsTitle } from "@/lib/xsStorePages";
 import { readStoreWords, withStoreWords } from "@/lib/storeWords";
 
@@ -131,8 +132,8 @@ export default async function ProductsPage({ params, searchParams }: { params: P
   const filterCount = activeFilterCount(state);
   const sidebar = catalog.sidebar_enabled && listing.facets !== undefined;
   const refined = STORE_SIDEBAR_ENABLED && sidebar;
-  const title = state.q ? t.catalog.searchTitle(state.q) : (listing.collection?.name ?? t.catalog.allProducts);
-  const clearHref = catalogHref(state, { collection: null, tags: [], min: null, max: null, options: {} });
+  const title = state.q ? t.catalog.searchTitle(state.q) : (listing.collection?.name ?? (state.offers ? t.catalog.onOffer : t.catalog.allProducts));
+  const clearHref = catalogHref(state, NO_FILTERS);
 
   // On a store that wears a template, its shop's strip holds the title and the trail (lib/xsStorePages).
   const xsPages = readXsStorePages(store.themeSettings);
@@ -140,7 +141,19 @@ export default async function ProductsPage({ params, searchParams }: { params: P
   const results = (
     <>
       {state.q ? (
-        <SearchResults t={t} state={state} listing={listing} currency={store.currency} locale={locale} />
+        <SearchResults
+          t={t}
+          state={state}
+          listing={listing}
+          // A search keeps the catalogue's card until the merchant chooses one for the store's pages.
+          grid={(products, opening) =>
+            xsPages && readCardExtras(store.themeSettings?.xsTokens).framed ? (
+              <XsShopGrid opening={opening} look={xsPages.look} workspaceId={workspaceId} products={products} currency={store.currency} locale={locale} />
+            ) : (
+              <ProductGrid products={products} currency={store.currency} locale={locale} />
+            )
+          }
+        />
       ) : listing.products.length === 0 ? (
         <EmptyState message={filterCount > 0 ? t.catalog.empty : t.home.empty}>
           {filterCount > 0 && (
@@ -172,7 +185,7 @@ export default async function ProductsPage({ params, searchParams }: { params: P
   ) : null;
 
   const stripped = stripHoldsTitle(xsPages);
-  const stripTitle = !state.q && !listing.collection && xsPages?.titles.catalog ? xsPages.titles.catalog : title;
+  const stripTitle = !state.q && !listing.collection && !state.offers && xsPages?.titles.catalog ? xsPages.titles.catalog : title;
 
   return (
     <main className="flex-1" {...storePageAttrs("catalog", xsPages)}>
@@ -312,14 +325,12 @@ function SearchResults({
   t,
   state,
   listing,
-  currency,
-  locale,
+  grid,
 }: {
   t: Dictionary;
   state: CatalogState;
   listing: StorefrontListing;
-  currency: string;
-  locale: Locale;
+  grid: (products: StorefrontProduct[], opening: boolean) => React.ReactNode;
 }) {
   const related = listing.related ?? [];
   return (
@@ -333,7 +344,7 @@ function SearchResults({
             <p className="max-w-md text-sm text-ink-soft">{t.catalog.noResultsHint}</p>
           </EmptyState>
         ) : (
-          <ProductGrid products={listing.products} currency={currency} locale={locale} />
+          grid(listing.products, true)
         )}
       </section>
       {related.length > 0 && (
@@ -341,7 +352,7 @@ function SearchResults({
           <h2 id="search-related-title" className="mb-4 font-display text-xl font-bold text-ink">
             {t.catalog.related}
           </h2>
-          <ProductGrid products={related} currency={currency} locale={locale} />
+          {grid(related, false)}
         </section>
       )}
     </div>

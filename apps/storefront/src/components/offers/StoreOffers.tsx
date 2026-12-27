@@ -40,7 +40,6 @@ import { StoreImage } from "@/components/StoreImage";
 const TEXT = {
   en: {
     crossSell: "Goes well with your order",
-    mayLike: "You may also like",
     upsellEyebrow: "One more thing before we ship",
     upsellAdd: (price: string) => `Add to my order: ${price}`,
     upsellAdding: "Adding…",
@@ -62,7 +61,6 @@ const TEXT = {
   },
   ar: {
     crossSell: "يناسب طلبك",
-    mayLike: "قد يعجبك أيضًا",
     upsellEyebrow: "إضافة أخيرة قبل الشحن",
     upsellAdd: (price: string) => `أضف إلى طلبي: ${price}`,
     upsellAdding: "جارٍ الإضافة…",
@@ -178,7 +176,7 @@ export function CrossSellStrip({
   /** One row to slide along, for the side cart. */
   compact?: boolean;
 }) {
-  const { locale, store } = useStore();
+  const { locale, store, t } = useStore();
   const text = useCopy(TEXT, locale);
   const key = [...productIds].sort().join(",");
   const [products, setProducts] = useState<StorefrontProduct[]>([]);
@@ -213,7 +211,7 @@ export function CrossSellStrip({
     return (
       <section aria-labelledby={`cross-sell-row-${placement}`} data-no-drag="">
         <h3 id={`cross-sell-row-${placement}`} className="text-sm font-semibold text-ink">
-          {text.mayLike}
+          {t.thankYou.moreProducts}
         </h3>
         <ul className="mt-3 flex snap-x gap-3 overflow-x-auto pb-2" onClickCapture={() => markAddSource("cross_sell", ruleId)}>
           {products.map((product) => (

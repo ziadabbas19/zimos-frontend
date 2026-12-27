@@ -14,7 +14,9 @@ import { Field } from "@/components/Field";
 import { HelpMark } from "@/components/HelpMark";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Select } from "@/components/Select";
+import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
+import { parseRates } from "./pasteRates";
 
 const STRINGS = {
   en: {
@@ -28,6 +30,13 @@ const STRINGS = {
     carrierManual: "Manual (I book the courier myself)",
     carrierNotConnected: "{name} (not connected)",
     governorates: "Price per governorate",
+    fillAll: "One price for all",
+    fillAllApply: "Fill",
+    paste: "Paste a price list",
+    pasteLabel: "A line for each governorate: its name, then the price",
+    pasteApply: "Read the prices",
+    pasteDone: "Prices filled: {n}. Check them, then save.",
+    pasteUnread: "Not understood: {lines}",
     governoratesHint: "Leave blank to use the default price. 0 ships there free.",
     tierModeNote:
       "This store prices shipping by weight tier, so the prices per governorate below are not used until you switch back to rate pricing. The default price and free-shipping threshold still apply.",
@@ -60,6 +69,13 @@ const STRINGS = {
     carrierManual: "يدوي (أحجز مع شركة الشحن بنفسي)",
     carrierNotConnected: "{name} (غير متصلة)",
     governorates: "السعر حسب المحافظة",
+    fillAll: "سعر واحد للكل",
+    fillAllApply: "تعبئة",
+    paste: "لصق قائمة أسعار",
+    pasteLabel: "سطر لكل محافظة: اسمها ثم السعر",
+    pasteApply: "قراءة الأسعار",
+    pasteDone: "الأسعار التي تمت تعبئتها: {n}. راجعها ثم احفظ.",
+    pasteUnread: "غير مفهوم: {lines}",
     governoratesHint: "اتركه فارغًا لاستخدام السعر الافتراضي. أدخل 0 لشحن مجاني إليها.",
     tierModeNote:
       "يحتسب هذا المتجر الشحن حسب شرائح الوزن، لذلك لا تُستخدم أسعار المحافظات أدناه حتى تعود إلى التسعير بالأسعار. يظل السعر الافتراضي وحد الشحن المجاني مطبقين.",
@@ -141,9 +157,20 @@ function SettingsForm({
   const [rates, setRates] = useState<Record<string, string>>(() =>
     Object.fromEntries(governorates.map((g) => [g.code, minorToMajorInput(settings.governorateRates[g.code])]))
   );
+  const [fillAll, setFillAll] = useState("");
+  // The pasted list while its box is open, and what reading it came to.
+  const [pasted, setPasted] = useState<string | null>(null);
+  const [pasteResult, setPasteResult] = useState<{ n: number; unread: string[] } | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  function readPasted() {
+    const { rates: read, unread } = parseRates(pasted ?? "", governorates);
+    setRates((prev) => ({ ...prev, ...read }));
+    setPasteResult({ n: Object.keys(read).length, unread });
+    if (unread.length === 0) setPasted(null);
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -227,6 +254,38 @@ function SettingsForm({
           <HelpMark>{t.governoratesHint}</HelpMark>
         </legend>
         {settings.pricingMode === "weight_tiers" && <Alert variant="info">{t.tierModeNote}</Alert>}
+        {/* 27 boxes by hand is an afternoon: one price for all of them, or the list the merchant already has. */}
+        <div className="flex flex-wrap items-end gap-2">
+          <MoneyInput label={t.fillAll} value={fillAll} onChange={setFillAll} className="w-40" />
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            disabled={parseAmount(fillAll) === null || parseAmount(fillAll) === "invalid"}
+            onClick={() => setRates(Object.fromEntries(governorates.map((g) => [g.code, fillAll.trim()])))}
+          >
+            {t.fillAllApply}
+          </Button>
+          <Button type="button" variant="outline" className="min-h-11" aria-expanded={pasted !== null} onClick={() => setPasted(pasted === null ? "" : null)}>
+            {t.paste}
+          </Button>
+        </div>
+        {pasted !== null && (
+          <div className="space-y-2">
+            <Field label={t.pasteLabel}>
+              {({ id }) => <Textarea id={id} dir="auto" rows={6} value={pasted} onChange={(e) => setPasted(e.target.value)} />}
+            </Field>
+            <Button type="button" className="min-h-11" disabled={!pasted.trim()} onClick={readPasted}>
+              {t.pasteApply}
+            </Button>
+          </div>
+        )}
+        {pasteResult && (
+          <p role="status" className="text-sm text-ink-soft">
+            {fmt(t.pasteDone, { n: pasteResult.n })}
+            {pasteResult.unread.length > 0 && <span className="block text-danger">{fmt(t.pasteUnread, { lines: pasteResult.unread.join(" · ") })}</span>}
+          </p>
+        )}
         {fieldErrors.governorateRates && <p className="text-xs font-medium text-danger">{fieldErrors.governorateRates}</p>}
         <div className="grid gap-x-4 gap-y-3 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4 @6xl:grid-cols-6">
           {governorates.map((g) => (

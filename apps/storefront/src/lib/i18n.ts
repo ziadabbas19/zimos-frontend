@@ -156,6 +156,7 @@ const en = {
   },
   catalog: {
     allProducts: "All products",
+    onOffer: "Offers",
     breadcrumbs: "You are here",
     searchTitle: (q: string) => `Search results for “${q}”`,
     count: (n: number) => (n === 1 ? "1 product" : `${n} products`),
@@ -182,6 +183,7 @@ const en = {
     sort_price_desc: "Price: high to low",
     sort_name: "Name",
     sort_position: "Featured",
+    sort_best_selling: "Best selling",
     pagination: "Pages",
     previous: "Previous page",
     next: "Next page",
@@ -1036,6 +1038,7 @@ const ar: Dictionary = {
   },
   catalog: {
     allProducts: "كل المنتجات",
+    onOffer: "العروض",
     breadcrumbs: "أنت هنا",
     searchTitle: (q: string) => `نتائج البحث عن «${q}»`,
     count: (n: number) => arCount(n, AR_PRODUCTS_SUBJECT),
@@ -1062,6 +1065,7 @@ const ar: Dictionary = {
     sort_price_desc: "السعر: من الأعلى إلى الأقل",
     sort_name: "الاسم",
     sort_position: "المميزة",
+    sort_best_selling: "الأكثر مبيعًا",
     pagination: "الصفحات",
     previous: "الصفحة السابقة",
     next: "الصفحة التالية",

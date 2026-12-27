@@ -21,7 +21,7 @@ const STRINGS = {
     savedToast: "Images saved.",
     notSaved: "These changes are not saved yet. Your store shows them after you save.",
     help:
-      "PNG, JPEG, GIF or WEBP. Anything over 5\u00a0MB is resized automatically before upload. The first image is the primary one shown in the catalog and storefront.",
+      "PNG, JPEG, GIF or WEBP. Anything over 5\u00a0MB is resized automatically before upload. The first image is the primary one shown in the catalog and storefront. Drag an image to move it.",
     drop: "Drop images here or click to choose",
     multiple: "Multiple files supported",
     preparingOne: "Preparing 1 image…",
@@ -43,7 +43,7 @@ const STRINGS = {
     savedToast: "تم حفظ الصور.",
     notSaved: "لم تُحفظ هذه التغييرات بعد. تظهر في متجرك بعد الحفظ.",
     help:
-      "PNG أو JPEG أو GIF أو WEBP. أي صورة أكبر من 5\u00a0ميجابايت يتم تصغيرها تلقائيًا قبل الرفع. الصورة الأولى هي الصورة الرئيسية في الكتالوج والمتجر.",
+      "PNG أو JPEG أو GIF أو WEBP. أي صورة أكبر من 5\u00a0ميجابايت يتم تصغيرها تلقائيًا قبل الرفع. الصورة الأولى هي الصورة الرئيسية في الكتالوج والمتجر. اسحب الصورة لتغيير مكانها.",
     drop: "اسحب الصور هنا أو اضغط للاختيار",
     multiple: "يمكن رفع أكثر من ملف",
     preparingOne: "جارٍ تجهيز صورة واحدة…",
@@ -105,6 +105,8 @@ export function ProductImagesSection(props: Props) {
   const [preparing, setPreparing] = useState(0);
   const [errors, setErrors] = useState<string[]>([]);
   const [dragOver, setDragOver] = useState(false);
+  // The picture being dragged to another place in the row; the arrows on it do the same without a mouse.
+  const [dragged, setDragged] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
 
   const items = props.mode === "create" ? props.value : editItems;
@@ -175,6 +177,17 @@ export function ProductImagesSection(props: Props) {
     const target = index + dir;
     if (target < 0 || target >= next.length) return;
     [next[index], next[target]] = [next[target], next[index]];
+    commit(next);
+  }
+
+  /** A picture dragged onto another takes its place, and the ones between move along. */
+  function dropOn(target: number) {
+    const from = dragged;
+    setDragged(null);
+    if (from === null || from === target) return;
+    const next = [...items];
+    const [row] = next.splice(from, 1);
+    next.splice(target, 0, row);
     commit(next);
   }
 
@@ -294,7 +307,21 @@ export function ProductImagesSection(props: Props) {
             {items.map((m, i) => (
               <li
                 key={m.path || m.url}
-                className="group relative overflow-hidden rounded-[0.5rem] border border-line"
+                draggable={items.length > 1}
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = "move";
+                  setDragged(i);
+                }}
+                onDragEnd={() => setDragged(null)}
+                onDragOver={(e) => {
+                  if (dragged !== null) e.preventDefault();
+                }}
+                onDrop={(e) => {
+                  if (dragged === null) return;
+                  e.preventDefault();
+                  dropOn(i);
+                }}
+                className={cn("group relative overflow-hidden rounded-[0.5rem] border border-line", items.length > 1 && "cursor-grab", dragged === i && "opacity-50")}
               >
                 <ProductImage media={m} alt={fmt(t.imageAlt, { n: i + 1 })} className="aspect-square w-full" />
                 {i === 0 && (

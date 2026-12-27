@@ -13,7 +13,7 @@ import { INSTAPAY_LOGO, WALLET_LOGOS } from "@/lib/paymentLogos";
 export function PaymentMark({ code, kind, className }: { code: string; kind?: "manual" | "gateway"; className?: string }) {
   const key = code.toLowerCase().replace(/[-_\s]/g, "");
   if (key.includes("instapay")) {
-    return <img src={INSTAPAY_LOGO} alt="" aria-hidden draggable={false} className={cn("h-9 w-auto shrink-0 object-contain", className)} />;
+    return <img src={INSTAPAY_LOGO} alt="" aria-hidden draggable={false} className={cn("h-8 w-auto shrink-0 rounded-[9px] bg-white object-contain px-1.5 py-1 ring-1 ring-line", className)} />;
   }
   if (key.includes("wallet") || key.includes("cash")) {
     return (

@@ -28,12 +28,14 @@ function wallet(overrides: Partial<WalletSummary> = {}): WalletSummary {
     onFeePlan: true,
     totalToppedUp: 50000,
     month: { fees: 1500, orders: 30, timeZone: "Africa/Cairo" },
-    limits: { minTopup: 10000, maxTopup: 2000000, maxOpenTopups: 3, lowOrders: 20 },
+    limits: { minTopup: 20000, maxTopup: 2000000, maxOpenTopups: 3, lowOrders: 20 },
     ...overrides,
   };
 }
 
 const instapay: BillingPaymentMethod = { code: "instapay", kind: "manual", label: { ar: "إنستا باي", en: "InstaPay" }, accountNumber: "zimos@instapay", note: { ar: null, en: null } };
+
+const mobileWallet: BillingPaymentMethod = { ...instapay, code: "wallet", label: { ar: "محفظة إلكترونية", en: "Mobile wallet" }, accountNumber: "01000000001" };
 
 function setupUsage({ w = wallet(), locale = "en" as "en" | "ar" } = {}) {
   workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", role: "owner" });
@@ -50,7 +52,7 @@ function setupUsage({ w = wallet(), locale = "en" as "en" | "ar" } = {}) {
     total: 2,
   });
   api.listBillingPaymentProofs.mockResolvedValue({ proofs: [] });
-  api.getPaymentMethods.mockResolvedValue({ methods: [instapay], currency: "EGP", contactSupport: false });
+  api.getPaymentMethods.mockResolvedValue({ methods: [instapay, mobileWallet], currency: "EGP", contactSupport: false });
   return renderWithProviders(<SubscriptionPage />, { route: "/subscription?tab=usage", path: "/subscription", locale });
 }
 
@@ -87,7 +89,7 @@ describe("the prepaid balance on the Usage tab", () => {
     await user.click(await screen.findByRole("button", { name: "Top up" }));
     const dialog = await screen.findByRole("dialog", { name: "Top up your balance" });
 
-    await user.type(within(dialog).getByLabelText("Amount you'll send (EGP)"), "50");
+    await user.type(within(dialog).getByLabelText("Amount you'll send (EGP)"), "199");
     await user.click(within(dialog).getByRole("button", { name: "Continue" }));
     expect(within(dialog).getByText(/Enter an amount between/)).toBeInTheDocument();
 
@@ -95,6 +97,10 @@ describe("the prepaid balance on the Usage tab", () => {
     await user.type(within(dialog).getByLabelText("Amount you'll send (EGP)"), "250.50");
     await user.click(within(dialog).getByRole("button", { name: "Continue" }));
     expect(await within(dialog).findByText("zimos@instapay")).toBeInTheDocument();
+    // Each way to pay carries its mark; its name is still what is read.
+    const instapayChoice = within(dialog).getByRole("radio", { name: "InstaPay" });
+    expect(instapayChoice.closest("label")!.querySelector("img")).toBeInTheDocument();
+    expect(within(dialog).getByRole("radio", { name: "Mobile wallet" }).closest("label")!.querySelectorAll('[data-payment-mark="wallet"] img')).toHaveLength(3);
 
     await user.type(within(dialog).getByLabelText("The mobile number you sent from"), "01012345678");
     const file = new File([new Uint8Array([0x89, 0x50])], "t.png", { type: "image/png" });

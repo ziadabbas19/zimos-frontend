@@ -15,11 +15,13 @@ const TEXT = {
   en: {
     reward: (label: string) => `Reward: ${label}`,
     automatic: "Automatic discount",
+    rounding: "Rounded down",
     saved: (amount: string) => `You saved ${amount} on this order`,
   },
   ar: {
     reward: (label: string) => `مكافأة: ${label}`,
     automatic: "خصم تلقائي",
+    rounding: "تقريب",
     saved: (amount: string) => `وفّرت ${amount} في هذا الطلب`,
   },
 };
@@ -48,6 +50,19 @@ export function AutomaticDiscountRow({ amount, currency }: { amount: number; cur
     <div className="flex justify-between gap-3 text-success">
       <dt>{text.automatic}</dt>
       <dd className="shrink-0 font-semibold tabular-nums">−{money(shown, currency)}</dd>
+    </div>
+  );
+}
+
+/** What a store that rounds its totals drops from this one (lib/roundTotal), so the rows still add up to it. */
+export function RoundingRow({ amount, currency }: { amount: number; currency?: string }) {
+  const { locale, money } = useStore();
+  const text = useCopy(TEXT, locale);
+  if (amount <= 0) return null;
+  return (
+    <div className="flex justify-between gap-3 text-ink-soft">
+      <dt>{text.rounding}</dt>
+      <dd className="shrink-0 tabular-nums">−{money(amount, currency)}</dd>
     </div>
   );
 }

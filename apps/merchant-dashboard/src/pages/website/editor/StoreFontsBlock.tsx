@@ -15,6 +15,9 @@ const STRINGS = {
     template: "One font for Arabic text and one for English text, across the whole store, including the template's bands, header and footer. Default keeps the template's fonts.",
     ar: "Arabic font",
     en: "English font",
+    headingsAr: "Arabic font of the headings",
+    headingsEn: "English font of the headings",
+    headingsDefault: "Same as the text",
     pageFont: "This page's font…",
   },
   ar: {
@@ -23,18 +26,22 @@ const STRINGS = {
     template: "خط للنص العربي وخط للنص الإنجليزي في المتجر كله، بما فيه أقسام القالب ورأسه وتذييله. الافتراضي يحتفظ بخطوط القالب.",
     ar: "الخط العربي",
     en: "الخط الإنجليزي",
+    headingsAr: "الخط العربي للعناوين",
+    headingsEn: "الخط الإنجليزي للعناوين",
+    headingsDefault: "مثل باقي الكلام",
     pageFont: "خط هذه الصفحة…",
   },
 } as const;
 
-/** The look with the store's own face for one script (`themeSettings.fonts.primaryAr|En`) set, or dropped for null. */
-function withPrimary(look: StoreLook, role: FontRole, id: string | null): StoreLook {
+/** The look with the store's own face for one script set (`themeSettings.fonts.primaryAr|En`, or `.headings` for the headings alone), or dropped for null. */
+function withFace(look: StoreLook, part: "primary" | "headings", role: FontRole, id: string | null): StoreLook {
   const current: StoreFonts = readStoreFonts({ fonts: look.fonts });
-  const next = storeFontsValue({ ...current, primary: { ...current.primary, [role]: id } });
+  const next = storeFontsValue({ ...current, [part]: { ...current[part], [role]: id } });
   // Keys a newer dashboard may have written stay (storeFontsValue knows only its own).
   const kept = { ...(look.fonts ?? {}) };
   delete kept.primaryAr;
   delete kept.primaryEn;
+  delete kept.headings;
   const fonts = { ...kept, ...(next ?? {}) };
   const { fonts: _old, ...rest } = look;
   void _old;
@@ -61,7 +68,7 @@ export function StoreFontsBlock({
   const t = textIn(STRINGS, locale);
   const fonts = useFontCatalog();
   const { template } = useEditorFonts();
-  const primary = readStoreFonts({ fonts: look.fonts }).primary;
+  const { primary, headings } = readStoreFonts({ fonts: look.fonts });
   return (
     <LookBlock title={t.title} hint={template ? t.template : t.hint}>
       <div className="space-y-3" data-slot="store-fonts-block">
@@ -72,9 +79,22 @@ export function StoreFontsBlock({
             fonts={fonts}
             role={role}
             value={primary[role]}
-            onChange={(id) => onChange(withPrimary(look, role, id), `look:font:${role}`)}
+            onChange={(id) => onChange(withFace(look, "primary", role, id), `look:font:${role}`)}
             locale={locale}
             label={t[role]}
+          />
+        ))}
+        {(["ar", "en"] as const).map((role) => (
+          <FontPicker
+            translate={inLanguage}
+            key={`headings-${role}`}
+            fonts={fonts}
+            role={role}
+            value={headings[role]}
+            onChange={(id) => onChange(withFace(look, "headings", role, id), `look:font:headings:${role}`)}
+            locale={locale}
+            label={role === "ar" ? t.headingsAr : t.headingsEn}
+            defaultLabel={t.headingsDefault}
           />
         ))}
         {onEditPageFont && (

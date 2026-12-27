@@ -17,6 +17,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { majorToMinor, minorToMajorInput } from "@/lib/format";
 import { AI_ENABLED } from "@/lib/features";
 import { AiDescriptionButton } from "./AiDescriptionButton";
+import { isVideoMedia } from "./ProductVideoSection";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Field, TextField } from "@/components/Field";
@@ -429,7 +430,17 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
                 />
               )}
             </Field>
-            {AI_ENABLED && <AiDescriptionButton name={name} onWritten={(output) => setDescription(output.description)} />}
+            {AI_ENABLED && (
+              <AiDescriptionButton
+                name={name}
+                imageUrls={(isCreate ? media : (product?.media ?? [])).filter((m) => !isVideoMedia(m)).map((m) => m.url)}
+                onWritten={(output) => {
+                  setDescription(output.description);
+                  // The merchant's own name is never replaced.
+                  if (!name.trim()) setName(output.name);
+                }}
+              />
+            )}
 
             {!isCreate && placement}
           </div>

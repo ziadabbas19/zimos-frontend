@@ -1,6 +1,7 @@
 import { withDigits } from "@/lib/digits";
 import { pickText, type Locale } from "@/lib/i18n";
 import type { MoneyFormat } from "@/lib/moneyFormat";
+import { chooseWords } from "@/lib/optionWords";
 
 /**
  * The shopper's words for combos (products sold together at one price): the
@@ -12,7 +13,7 @@ const TEXT = {
     title: "Buy it as a combo",
     badge: "Combo",
     contents: "In this combo",
-    choose: (names: string[]) => (names.length > 0 ? `Choose ${names.join(" and ")}` : "Choose an option"),
+    choose: (names: string[]) => chooseWords(`Choose ${names.join(" and ")}`, names.join(""), "Choose an option"),
     chooseFor: (product: string) => `Option for ${product}`,
     missingProduct: "A product that's no longer available",
     soldOut: "Out of stock",
@@ -32,7 +33,7 @@ const TEXT = {
     title: "اشترِه ضمن طقم",
     badge: "طقم",
     contents: "محتويات الطقم",
-    choose: (names: string[]) => (names.length > 0 ? `اختر ${names.join(" و")}` : "اختر"),
+    choose: (names: string[]) => chooseWords(`اختر ${names.join(" و")}`, names.join(""), "اختر"),
     chooseFor: (product: string) => `اختيارك من ${product}`,
     missingProduct: "منتج لم يعد متاحًا",
     soldOut: "نفدت الكمية",
@@ -52,7 +53,7 @@ const TEXT = {
     title: "Achetez-le en pack",
     badge: "Pack",
     contents: "Dans ce pack",
-    choose: (names: string[]) => (names.length > 0 ? `Choisissez ${names.join(" et ")}` : "Choisissez une option"),
+    choose: (names: string[]) => chooseWords(`Choisissez ${names.join(" et ")}`, names.join(""), "Choisissez une option"),
     chooseFor: (product: string) => `Option pour ${product}`,
     missingProduct: "Un produit qui n'est plus disponible",
     soldOut: "Épuisé",

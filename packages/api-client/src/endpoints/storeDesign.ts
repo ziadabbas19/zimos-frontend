@@ -65,6 +65,8 @@ export interface CheckoutForm {
   auto_select_variant: boolean;
   /** The store's Arabic speaks to a woman ("اكتبي", "اختاري"). */
   address_feminine: boolean;
+  /** A shopper's total drops its piastres. */
+  round_total: boolean;
 }
 
 const DEFAULT_FIELD_STATE: Record<CheckoutFormFixedKey, [enabled: boolean, required: boolean]> = {
@@ -161,6 +163,7 @@ export function resolveCheckoutForm(stored: unknown): CheckoutForm {
     auto_select_region: bool("auto_select_region", true),
     auto_select_variant: bool("auto_select_variant", true),
     address_feminine: bool("address_feminine", false),
+    round_total: bool("round_total", false),
   };
 }
 
@@ -199,6 +202,7 @@ export async function storeDesignSaveCheckoutForm(
           auto_select_region: form.auto_select_region,
           auto_select_variant: form.auto_select_variant,
           address_feminine: form.address_feminine,
+          round_total: form.round_total,
         },
       },
     },
@@ -482,6 +486,15 @@ export function resolveGeneralStoreSettings(settings: unknown): GeneralStoreSett
     >,
     floating_whatsapp: { enabled: wa.enabled === true, phone: text(wa.phone), message: text(wa.message) },
   };
+}
+
+/** The country alone, for a store just made: the rest of its general settings is not there to be sent yet. */
+export async function storeDesignSaveCountry(client: ApiClient, workspaceId: string, country: string): Promise<Workspace> {
+  const { workspace } = await client.request<{ workspace: Workspace }>("/workspaces/" + workspaceId, {
+    method: "PATCH",
+    body: { settings: { general: { country } } },
+  });
+  return workspace;
 }
 
 export async function storeDesignSaveGeneral(

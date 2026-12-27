@@ -99,6 +99,31 @@ const ICONS: Record<string, ReactNode> = {
       <path d="m3 7 9 6 9-6" />
     </>
   ),
+  hours: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  shipping: (
+    <>
+      <path d="M2 6h12v10H2zM14 10h4l4 3v3h-8" />
+      <circle cx="7" cy="18" r="2" />
+      <circle cx="17" cy="18" r="2" />
+    </>
+  ),
+  returns: (
+    <>
+      <path d="M4 9h11a5 5 0 0 1 0 10H8" />
+      <path d="M8 5 4 9l4 4" />
+    </>
+  ),
+  payment: (
+    <>
+      <rect x="2.5" y="5" width="19" height="14" rx="2" />
+      <path d="M2.5 10h19M6 15h4" />
+    </>
+  ),
 };
 
 const CONTACT = {

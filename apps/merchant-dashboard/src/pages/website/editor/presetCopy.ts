@@ -257,3 +257,24 @@ export function localizePresetContent<T>(value: T, locale: EditorLocale): T {
   }
   return value;
 }
+
+/** What the store itself says in the shopper's language where a products band leaves these empty. */
+const STORE_WORDS: Record<string, readonly string[]> = {
+  allLabel: ["all", "all products", "all categories"],
+  searchLabel: ["search"],
+  searchPlaceholder: ["search", "search..", "search...", "search here", "search here.....", "search keyword"],
+  loadMoreLabel: ["load more"],
+  viewLabel: ["quick view"],
+  openLabel: ["add to cart"],
+};
+
+/**
+ * A template's plain English "Load More" and "Add to cart", dropped from a new
+ * band: written in, they stay English on an Arabic store. Words that are the
+ * template's own ("Pre Order", "Shop All") stay.
+ */
+export function dropStoreWords(props: Record<string, unknown>): void {
+  for (const [key, plain] of Object.entries(STORE_WORDS)) {
+    if (typeof props[key] === "string" && plain.includes((props[key] as string).trim().toLowerCase())) delete props[key];
+  }
+}

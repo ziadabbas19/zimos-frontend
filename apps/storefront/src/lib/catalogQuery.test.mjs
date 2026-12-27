@@ -32,9 +32,26 @@ describe("catalog URL state", () => {
       min: 100,
       max: 450.5,
       options: { Size: ["M", "L"], Color: ["Blue"] },
+      offers: false,
       sort: "price_asc",
       page: 2,
     });
+  });
+
+  it("lists what is on offer from ?offers=1, as a filter of its own", () => {
+    const state = readCatalogState({ offers: "1" });
+    assert.equal(state.offers, true);
+    assert.equal(toListingParams(state).onOffer, true);
+    assert.equal(activeFilterCount(state), 1);
+    assert.equal(catalogHref(state, { page: 2 }), "/products?offers=1&page=2");
+    assert.equal(catalogHref(state, NO_FILTERS), "/products");
+    assert.equal("onOffer" in toListingParams(readCatalogState({})), false);
+  });
+
+  it("offers best selling only where the store sorts by it", () => {
+    const state = readCatalogState({});
+    assert.equal(sortChoices(state).includes("best_selling"), false);
+    assert.equal(sortChoices(state, "best_selling").includes("best_selling"), true);
   });
 
   it("ignores what it cannot use", () => {

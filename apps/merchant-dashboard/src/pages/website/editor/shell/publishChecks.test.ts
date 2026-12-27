@@ -63,4 +63,20 @@ describe("the check before publishing", () => {
     expect(check({ freeShipping: true, discount: null })).toEqual(["broken-link"]);
     expect(check(null)).toEqual(["broken-link"]);
   });
+
+  it("follows the links of the announcement, the header's own parts and the footer's strip", () => {
+    const look = readStoreLook({
+      logoUrl: null,
+      themeSettings: {
+        header: { announcement: { enabled: true, messages: ["Hello"], href: "/gone" }, zones: { base: { links: [{ id: "l1", type: "link", label: "Sale", href: "/no-page" }, { id: "l2", type: "link", label: "Empty" }] } } },
+        footer: { features: [{ icon: "truck", label: "Fast", href: "/nowhere" }] },
+      },
+    });
+    const found = publishWarnings({ pages: [about], look, collections, offers: null });
+    expect(found.map((w) => [w.kind, w.part, w.details])).toEqual([
+      ["broken-link", "header", ["/no-page"]],
+      ["broken-link", "footer", ["/nowhere"]],
+      ["broken-link", "announcement", ["/gone"]],
+    ]);
+  });
 });

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { StoreLink } from "@/components/StoreRoute";
 import { storePictureAt } from "@/lib/storePicture";
 import { xsBackground } from "@/lib/xsPicture";
+import { HeroVideo } from "../lazy";
 
 export interface XsSlide {
   key: string;
@@ -18,6 +19,8 @@ export interface XsSlide {
   focal?: string | null;
   /** A picture of its own for a phone (an upright one); null shows the wide one there too. */
   phoneImage?: string | null;
+  /** An uploaded MP4 or WebM that plays, silent, over the picture on a computer (showcase/HeroVideo.tsx). */
+  video?: string | null;
 }
 
 /**
@@ -100,6 +103,7 @@ export function XsSlider({
           data-xs-bg-src={slide.image}
           data-xs-bg-phone-src={slide.phoneImage ?? undefined}
         >
+          {slide.video ? <HeroVideo src={slide.video} active={index === active} /> : null}
           {/* The template's photograph mirrored, on a right-to-left store only (app/xs-sections.css). */}
           <span className="xs-slider__photo" aria-hidden />
           <div className="xs-slider__inner">

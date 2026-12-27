@@ -204,7 +204,7 @@ describe("the store templates on the storefront", () => {
   it.each(byKey)("%s: every link it writes leads to one of its own pages or the catalogue", (_key, template) => {
     // A template whose catalogue's groups are made with it (`linkedGroups`) may also link to those groups.
     const groups = groupsOf(template).map((slug) => `/products?collection=${slug}`);
-    const paths = new Set([...template.version.pages.map((p) => p.path), "/products", ...groups]);
+    const paths = new Set([...template.version.pages.map((p) => p.path), "/products", "/products?offers=1", ...groups]);
     const links: string[] = [];
     const walk = (value: unknown, key = ""): void => {
       if (typeof value === "string") {
