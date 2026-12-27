@@ -417,6 +417,13 @@ section:has(.xs-features[data-xs-look="17"]) + section .xs-products[data-xs-look
 .xs-products[data-xs-look="17"] .xs-products__more {
   padding: 0 0 45px;
 }
+/* What the merchant added goes under the words, its button as wide as its label. */
+.xs-products[data-xs-look="17"] .xs-products__extras {
+  grid-column: 1;
+}
+.xs-products[data-xs-look="17"] .xs-products__buy {
+  align-self: flex-start;
+}
 /* Laid out as one row to slide along: the picture over the words. */
 .xs-products[data-xs-look="17"] .xs-products__grid[data-layout="slider"] .xs-products__card {
   grid-template: "shot" auto "meta" auto "view" auto / minmax(0, 1fr);
@@ -427,8 +434,11 @@ section:has(.xs-features[data-xs-look="17"]) + section .xs-products[data-xs-look
     grid-template: "meta" auto "view" auto "shot" auto / minmax(0, 1fr);
     text-align: center;
   }
-  .xs-products[data-xs-look="17"] .xs-products__meta {
+  .xs-products[data-xs-look="17"] :is(.xs-products__meta, .xs-products__extras) {
     align-items: center;
+  }
+  .xs-products[data-xs-look="17"] .xs-products__buy {
+    align-self: center;
   }
   .xs-products[data-xs-look="17"] .xs-products__view {
     justify-self: center;

@@ -3,7 +3,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { Field } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { useEditorLocale } from "../editorUi";
-import { collectionHref } from "../storeShell";
+import { collectionHref, collectionOf } from "../storeShell";
 import { emptyCollections, loadCollections } from "../storePlaces";
 import { useInspectorEnv } from "./env";
 import { inspectorUi } from "./strings";
@@ -30,9 +30,11 @@ export function LinkPlaceSelect({ href, onPick }: { href: string; onPick: (href:
   const { pages = [] } = useInspectorEnv();
   const { collections, empty } = useCollections();
   if (pages.length + collections.length === 0) return null;
-  const places = [...pages.map((page) => page.path), ...collections.map((c) => collectionHref(c.id))];
+  const linked = collectionOf(href.trim());
+  const collection = linked ? collections.find((c) => c.slug === linked || c.id === linked) : undefined;
+  const picked = collection ? collectionHref(collection.slug) : pages.some((page) => page.path === href.trim()) ? href.trim() : "";
   return (
-    <Select aria-label={t.placePick} value={places.includes(href.trim()) ? href.trim() : ""} onChange={(e) => e.target.value && onPick(e.target.value)}>
+    <Select aria-label={t.placePick} value={picked} onChange={(e) => e.target.value && onPick(e.target.value)}>
       <option value="">{t.placePick}</option>
       {pages.length > 0 && (
         <optgroup label={t.placePages}>
@@ -46,7 +48,7 @@ export function LinkPlaceSelect({ href, onPick }: { href: string; onPick: (href:
       {collections.length > 0 && (
         <optgroup label={t.placeCollections}>
           {collections.map((c) => (
-            <option key={c.id} value={collectionHref(c.id)}>
+            <option key={c.id} value={collectionHref(c.slug)}>
               {empty.has(c.id) ? t.placeEmpty(c.name) : c.name}
             </option>
           ))}

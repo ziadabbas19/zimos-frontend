@@ -42,6 +42,12 @@ describe("FaviconField", () => {
     expect(canvas.drawImage).toHaveBeenCalledWith(canvas.bitmap, 100, 0, 600, 600, 0, 0, 512, 512);
   });
 
+  it("says it is for the tab only, and where the picture for sharing is", () => {
+    render();
+    expect(screen.getByText(/cut to a square/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /link is shared/ }).getAttribute("href")).toBe("/store-settings/seo");
+  });
+
   it("refuses a picture under 32×32 with a message, uploading nothing", async () => {
     canvas.bitmap = { width: 16, height: 16, close: vi.fn() };
     const { onChange } = render();

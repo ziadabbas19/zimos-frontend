@@ -524,6 +524,7 @@ const SECTION_SETTING_OPTION_AR: Record<string, string> = {
   "aspect.4:3": "كلاسيكي (4:3)",
   "maxWidth.container": "متوسط",
   "maxWidth.full": "العرض الكامل",
+  "padding.none": "بدون",
   "padding.tight": "ضيقة جدًا",
   "padding.compact": "ضيقة",
   "padding.normal": "عادية",
@@ -531,6 +532,7 @@ const SECTION_SETTING_OPTION_AR: Record<string, string> = {
   "width.normal": "عادي",
   "width.wide": "عريض",
   "width.full": "بعرض الشاشة",
+  "width.edge": "من الحافة إلى الحافة",
   "surface.none": "بدون",
   "surface.card": "بطاقة",
   "align.start": "من البداية",
@@ -594,7 +596,7 @@ for (const [key, value] of Object.entries(XS_FIELD_AR)) FIELD_LABEL_AR[key] ??= 
 for (const [key, value] of Object.entries(XS_CONTENT_AR)) if (key.includes(".")) FIELD_LABEL_AR[key] = value;
 for (const type of XS_TYPES) for (const [key, value] of Object.entries(XS_CONTENT_AR)) if (!key.includes(".")) FIELD_LABEL_AR[`${type}.${key}`] ??= value;
 // A hint is looked up by element type, so each xs band gets its own entry for the shared ones.
-for (const type of XS_TYPES) for (const [key, value] of Object.entries(XS_HINT_AR)) FIELD_HINT_AR[`${type}.${key}`] ??= value;
+for (const type of XS_TYPES) for (const [key, value] of Object.entries(XS_HINT_AR)) FIELD_HINT_AR[key.includes(".") ? key : `${type}.${key}`] ??= value;
 for (const [key, value] of Object.entries(XS_OPTION_AR)) OPTION_LABEL_AR[key] ??= value;
 Object.assign(SECTION_SETTING_LABEL_AR, EXTRA_AR.sectionLabels);
 Object.assign(SECTION_SETTING_OPTION_AR, EXTRA_AR.sectionOptions);

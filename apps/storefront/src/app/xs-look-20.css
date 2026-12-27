@@ -562,8 +562,15 @@
   align-self: end;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0 0 0.5rem;
+  padding: 0 var(--xs-card-pad, 0px) 0.5rem;
   border-bottom: 1px solid var(--xs-line);
+}
+/* What the merchant added goes under the words, beside the picture. */
+.xs-products[data-xs-look="20"] .xs-products__extras {
+  grid-column: 2;
+}
+.xs-products[data-xs-look="20"] .xs-products__buy {
+  align-self: flex-start;
 }
 .xs-products[data-xs-look="20"] .xs-products__name {
   min-width: 0;

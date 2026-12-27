@@ -96,6 +96,11 @@ export default async function StoreHomePage({
 
   if (!store) notFound();
 
+  // The home page's own category address, from a link shared or saved before categories had their listing.
+  if (typeof query.collection === "string" && query.collection) {
+    redirect(storeHref(basePath, `/?collection=${encodeURIComponent(query.collection)}`));
+  }
+
   if (published.kind === "redirect") {
     redirect(storeHref(basePath, published.to));
   }
@@ -119,9 +124,8 @@ export default async function StoreHomePage({
     );
   }
 
-  const activeCollection = typeof query.collection === "string" ? query.collection : undefined;
   const [productList, collections] = await Promise.all([
-    client.listStorefrontProducts(workspaceId, { limit: 24, collectionId: activeCollection }),
+    client.listStorefrontProducts(workspaceId, { limit: 24 }),
     client.listStorefrontCollections(workspaceId).catch((): StorefrontCollection[] => []),
   ]);
 
@@ -190,8 +194,8 @@ export default async function StoreHomePage({
               <li>
                 <StoreLink
                   href="/#products"
-                  className={chip(!activeCollection)}
-                  aria-current={!activeCollection ? "page" : undefined}
+                  className={chip(true)}
+                  aria-current="page"
                 >
                   {t.home.allCollections}
                 </StoreLink>
@@ -199,9 +203,8 @@ export default async function StoreHomePage({
               {collections.map((c) => (
                 <li key={c.id}>
                   <StoreLink
-                    href={`/?collection=${encodeURIComponent(c.id)}#products`}
-                    className={chip(activeCollection === c.id)}
-                    aria-current={activeCollection === c.id ? "page" : undefined}
+                    href={`/products?collection=${encodeURIComponent(c.slug)}`}
+                    className={chip(false)}
                   >
                     {c.name}
                   </StoreLink>
@@ -213,7 +216,7 @@ export default async function StoreHomePage({
 
         {productList.products.length === 0 ? (
           <p className="mt-8 rounded-2xl border border-dashed border-line bg-paper-raised py-16 text-center text-sm text-ink-soft">
-            {activeCollection ? t.home.emptyCollection : t.home.empty}
+            {t.home.empty}
           </p>
         ) : (
           <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, use, useContext, useEffect, useMemo, type ReactNode } from "react";
+import type { CardExtras } from "./xsCard";
 import type { MoneyFormat } from "./moneyFormat";
 import { withDigits } from "./digits";
 import type { XsStorePages } from "./xsStorePages";
@@ -64,6 +65,12 @@ export interface StoreInfo {
   xsPages?: XsStorePages | null;
   /** The product page's buy bar as a card with the product on it (lib/phoneBar). */
   buyBarCard?: boolean;
+  /** What the merchant added to the template's product cards (lib/xsCard). */
+  cardExtras?: CardExtras;
+  /** "You may also like" in the side cart (Store settings → General). */
+  cartSuggestions?: boolean;
+  /** The delivery days under a product's price (Store settings → General). */
+  deliveryDays?: boolean;
   /** The store's own words on its shop pages, by language (lib/storeWords.ts). */
   words?: Record<string, StoreWords>;
   /** Whether shoppers may send reviews now, and the store's own stars (GET /store/:ws `reviews`); absent from older APIs. */
@@ -102,6 +109,8 @@ export interface StoreDelivery {
   } | null;
   /** The usual delivery time in minutes, or null. */
   etaMinutes?: number | null;
+  /** The days on the store's shipping rates, fastest to slowest; null while none says. */
+  days?: { min: number; max: number } | null;
 }
 
 export interface StoreNextOpening {

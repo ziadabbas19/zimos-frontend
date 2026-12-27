@@ -115,10 +115,10 @@ function storeWith(cartSheet: StorefrontCartSheet) {
   return { workspaceId: "ws1", id: "ws1", slug: "shop", name: "Shop", currency: "EGP", logoUrl: null, phone: null, checkout: { email: "optional", postal_code: "hidden", notes: "optional" }, orderBump: null, cartSheet } as never;
 }
 
-function sheet({ rewards = true, settings = {}, locale = "ar" as "ar" | "en", extra = null as ReactNode } = {}) {
+function sheet({ rewards = true, settings = {}, locale = "ar" as "ar" | "en", extra = null as ReactNode, store = {} } = {}) {
   const cartSheet = { ...SETTINGS, ...settings } as StorefrontCartSheet;
   return render(
-    <StoreContextProvider locale={locale} store={storeWith(cartSheet)}>
+    <StoreContextProvider locale={locale} store={{ ...(storeWith(cartSheet) as object), ...store } as never}>
       <div dir={locale === "ar" ? "rtl" : "ltr"}>
         <button type="button">opener</button>
         <CartSheet config={rewards ? (CONFIG as never) : null} />
@@ -163,6 +163,29 @@ describe("a store without rewards", () => {
     expect(await screen.findByText(/^وفّرت .* في هذا الطلب$/)).toBeTruthy();
     expect(within(dialog).getByRole("link", { name: "إتمام الطلب" }).getAttribute("href")).toBe("/checkout");
     expect(within(dialog).getByText("الدفع عند الاستلام")).toBeTruthy();
+  });
+});
+
+describe("«You may also like» in the sheet", () => {
+  const lamp = { id: "p9", slug: "lamp", name: "Desk lamp", images: [], offers: [], variants: [{ id: "v9", sku: "L", optionValues: {}, priceAmount: 9000, compareAtAmount: null, currency: "EGP", weightGrams: null, inStock: true }] };
+  const suggest = async (path: string) => {
+    if (path.includes("/shipping-quote")) return { quote: quoteFor(100000) };
+    if (path.includes("/cross-sell") || path.includes("bought-together")) return { products: [lamp], ruleId: null };
+    return new Promise(() => undefined);
+  };
+
+  it("is a row under the lines once the merchant switches it on", async () => {
+    request.mockImplementation(suggest);
+    sheet({ locale: "en", store: { cartSuggestions: true } });
+    expect(await screen.findByRole("heading", { name: "You may also like" })).toBeTruthy();
+    expect(screen.getAllByText("Desk lamp").length).toBeGreaterThan(0);
+  });
+
+  it("asks for nothing while it is off", async () => {
+    request.mockImplementation(suggest);
+    sheet({ locale: "en" });
+    await screen.findByRole("dialog");
+    expect(request.mock.calls.some(([path]) => String(path).includes("cross-sell"))).toBe(false);
   });
 });
 

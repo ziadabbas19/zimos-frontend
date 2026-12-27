@@ -51,6 +51,23 @@ describe("xsTokens: a store's Template look", () => {
     expect(xsTokenLooks({ display: "poppins", sans: "playfair" })).toEqual(["01"]);
   });
 
+  it("gives the page, the card's line, the badge and the buttons a colour of their own", () => {
+    expect(readXsTokens({ ground: "#F4EDE4", badge: "red", button: "#12", cardLine: 4 })).toEqual({ ground: "#f4ede4" });
+    const css = xsTokenCss(readXsTokens({ ground: "#F4EDE4", cardLine: "#D8C7B5", badge: "#101010", button: "#FFE14D" }), "23");
+    expect(css).toContain("--xs-ground:#f4ede4");
+    expect(css).toContain(".xs-products__card{--xs-card-pad:12px;border:1px solid #d8c7b5!important}");
+    // Words on them that can be read: light on the dark badge, dark on the yellow button.
+    expect(css).toMatch(/xs-products__badge\{[^}]*color:#f[^}]*\}/i);
+    expect(css).toMatch(/background:#ffe14d!important;color:#(?!f)/i);
+  });
+
+  it("raises a card lighter than the page, and leaves dark mode its own page", () => {
+    const css = xsTokenCss(readXsTokens({ ground: "#f4ede4" }), "23");
+    expect(css).toContain(':not([data-color-mode="dark"])');
+    expect(css).toMatch(/--xs-raised:color-mix\(in oklab,#f4ede4 \d+%,#fff\)/);
+    expect(xsTokenCss(readXsTokens({ ground: "#ffffff" }), "23")).toContain("--xs-raised:initial");
+  });
+
   it("rounds the buttons, sizes the words and spaces the sections", () => {
     const css = xsTokenCss(readXsTokens({ radius: 24, scale: 115, space: 60 }));
     expect(css).toContain("--xs-btn-radius:24px");

@@ -1,13 +1,16 @@
 import { Button } from "@store-builder/ui";
+import { contrastRatio, MIN_TEXT_CONTRAST } from "@/lib/contrast";
 import { useWornLook } from "./wornLook";
 import { useEditorLocale } from "./editorLocale";
-import { LookBlock } from "./theme/parts";
+import { ColorWell } from "./theme/ColorWell";
+import { LookBlock, lookTextButtonClass } from "./theme/parts";
 
 /**
  * One "Template look" for a store that wears an imported template: the
  * heading face, the text face (each a Latin face with its Arabic partner),
- * the buttons' corners, the size of the words and the space between
- * sections — every band, the header and the footer at once, live in the
+ * the buttons' corners, the size of the words, the space between sections,
+ * the page's colour and the small colours that otherwise follow the brand's —
+ * every band, the header and the footer at once, live in the
  * preview (storefront lib/xsTokens.ts, the same keys and ranges). Saved as
  * `themeSettings.xsTokens`; only what the merchant changes is kept, and a
  * band's own look still wins. The colour is the store's brand colour above.
@@ -42,7 +45,24 @@ export interface TemplateTokens {
   radius?: number;
   scale?: number;
   space?: number;
+  ground?: string;
+  cardLine?: string;
+  badge?: string;
+  button?: string;
+  cardButton?: boolean;
+  cardSaving?: boolean;
+  cardColours?: boolean;
+  cardStars?: boolean;
 }
+
+/** What a product card can also show (storefront lib/xsCard.ts). */
+const CARD_PARTS = ["cardButton", "cardSaving", "cardColours", "cardStars"] as const;
+
+const COLOURS = ["ground", "cardLine", "badge", "button"] as const;
+type TokenColour = (typeof COLOURS)[number];
+
+/** The templates whose page is dark and whose words are light (storefront NATIVE_DARK_LOOKS); the rest write in near-black. */
+const DARK_TEMPLATES = ["19", "22"];
 
 type Blob = Record<string, unknown>;
 
@@ -58,6 +78,8 @@ export function readTemplateTokens(saved: unknown): TemplateTokens {
   if (num(o.scale, 85, 125) !== undefined && o.scale !== 100) out.scale = o.scale as number;
   if (num(o.space, 50, 150) !== undefined && o.space !== 100) out.space = o.space as number;
   if (o.readable === true) out.readable = true;
+  for (const key of COLOURS) if (typeof o[key] === "string" && /^#[0-9a-f]{6}$/i.test(o[key])) out[key] = o[key];
+  for (const key of CARD_PARTS) if (o[key] === true) out[key] = true;
   return out;
 }
 
@@ -79,6 +101,23 @@ const WORDS = {
     words: "Size of the words",
     spacing: "Space between sections",
     reset: "Back to the template's look",
+    colours: {
+      ground: "Page background",
+      cardLine: "Line around product cards",
+      badge: "Discount badge",
+      button: "Buttons inside sections",
+    },
+    groundHint: "Behind every section and on the shop's own pages: products, cart, questions, about. A section set to Raised shows a lighter shade of it.",
+    groundWarning: "This template's words are hard to read on this colour. Choose a shade closer to the template's own.",
+    followsBrand: "Follows the brand colour",
+    card: "On the product card",
+    cardParts: {
+      cardButton: "“Add to cart” button",
+      cardSaving: "“You save …” on a reduced product",
+      cardColours: "Dots for the colours it comes in",
+      cardStars: "Stars, once it has reviews from delivered orders",
+    },
+    clear: "Use the template's",
     readable: "Easier-to-read text",
     readableHint: (n: number) => `${n} of this template's text colours are lighter than the 4.5:1 contrast easy reading needs. This darkens them just enough, keeping their hue.`,
   },
@@ -93,6 +132,23 @@ const WORDS = {
     words: "حجم الكلام",
     spacing: "المسافة بين الأقسام",
     reset: "رجوع لشكل القالب",
+    colours: {
+      ground: "خلفية الصفحة",
+      cardLine: "الإطار حول بطاقات المنتجات",
+      badge: "شارة الخصم",
+      button: "الأزرار داخل الأقسام",
+    },
+    groundHint: "تظهر خلف كل الأقسام وفي صفحات المتجر نفسها: المنتجات والسلة والأسئلة ومن نحن. القسم الذي خلفيته «لون بارز» يظهر بدرجة أفتح منها.",
+    groundWarning: "كلام هذا القالب صعب القراءة على هذا اللون. اختر درجة أقرب إلى لون القالب.",
+    followsBrand: "يتبع لون العلامة",
+    card: "على بطاقة المنتج",
+    cardParts: {
+      cardButton: "زر «أضف إلى السلة»",
+      cardSaving: "سطر «وفّرت …» على المنتج المخفّض",
+      cardColours: "دوائر بالألوان المتاحة",
+      cardStars: "النجوم، عندما تصله تقييمات من طلبات تم توصيلها",
+    },
+    clear: "ارجع إلى لون القالب",
     readable: "كلام أسهل في القراية",
     readableHint: (n: number) => `${n} من ألوان النصوص في هذا القالب أفتح من نسبة التباين 4.5:1 اللازمة لقراءة مريحة. يغمّقها هذا بالقدر الكافي فقط مع الحفاظ على درجتها.`,
   },
@@ -143,8 +199,42 @@ export function TemplateLookBlock({ saved, onChange }: { saved: unknown; onChang
     );
   };
 
+  const colour = (name: TokenColour) => (
+    <ColorWell
+      key={name}
+      label={w.colours[name]}
+      hint={name === "ground" ? w.groundHint : undefined}
+      value={tokens[name] ?? null}
+      fallback="#FFFFFF"
+      unset={name === "ground" ? w.template : w.followsBrand}
+      onChange={(hex) => set({ [name]: hex }, `template-look:${name}`)}
+    >
+      {name === "ground" && tokens.ground && contrastRatio(tokens.ground, DARK_TEMPLATES.includes(look) ? "#FFFFFF" : "#2B2B2B") < MIN_TEXT_CONTRAST ? <p className="text-sm text-danger">{w.groundWarning}</p> : null}
+      {tokens[name] ? (
+        <button type="button" className={lookTextButtonClass} onClick={() => set({ [name]: undefined })}>
+          {w.clear}
+        </button>
+      ) : null}
+    </ColorWell>
+  );
+
   return (
     <LookBlock title={w.title} hint={w.hint}>
+      {COLOURS.map(colour)}
+      <fieldset className="space-y-2">
+        <legend className="mb-1 text-sm font-medium text-ink-soft">{w.card}</legend>
+        {CARD_PARTS.map((name) => (
+          <label key={name} className="flex items-start gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-[var(--color-primary)]"
+              checked={tokens[name] === true}
+              onChange={(e) => set({ [name]: e.target.checked || undefined })}
+            />
+            {w.cardParts[name]}
+          </label>
+        ))}
+      </fieldset>
       {face("display", w.heading)}
       {face("sans", w.body)}
       <label className="block space-y-1">

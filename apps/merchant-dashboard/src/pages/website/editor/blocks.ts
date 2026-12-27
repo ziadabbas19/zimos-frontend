@@ -890,6 +890,7 @@ export const SECTION_SETTING_SPECS: SectionSettingSpec[] = [
     label: "Vertical space",
     defaultValue: "normal",
     options: [
+      { value: "none", label: "None" },
       { value: "tight", label: "Tight" },
       { value: "compact", label: "Compact" },
       { value: "normal", label: "Normal" },
@@ -904,6 +905,7 @@ export const SECTION_SETTING_SPECS: SectionSettingSpec[] = [
       { value: "normal", label: "Normal" },
       { value: "wide", label: "Wide" },
       { value: "full", label: "Full width" },
+      { value: "edge", label: "Edge to edge" },
     ],
   },
 ];

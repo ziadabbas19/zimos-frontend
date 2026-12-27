@@ -48,7 +48,7 @@ afterEach(() => {
 describe("which page a link opens", () => {
   it("knows the front page, all products, a product and the cart, and nothing else", () => {
     expect(skeletonKindOf("/")).toBe("home");
-    expect(skeletonKindOf("/?collection=bags")).toBe("home");
+    expect(skeletonKindOf("/?collection=bags")).toBe("products");
     expect(skeletonKindOf("/products")).toBe("products");
     expect(skeletonKindOf("/products?sort=price")).toBe("products");
     expect(skeletonKindOf("/products/mug")).toBe("product");

@@ -1,5 +1,5 @@
 import { textIn } from "@/i18n/LocaleContext";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   IconArrowDown,
   IconArrowUp,
@@ -58,7 +58,9 @@ import {
   type EditorUi,
 } from "./editorLocale";
 import { MAX_SECTION_HEIGHT_PX } from "@/lib/canvasDrag";
-import { sectionMinHeight, setSectionFont, setSectionMinHeight } from "./canvasEdits";
+import { sectionColour, sectionMinHeight, setSectionColour, setSectionFont, setSectionMinHeight, showsSectionColour } from "./canvasEdits";
+import { ColorWell } from "./theme/ColorWell";
+import { lookTextButtonClass } from "./theme/parts";
 import { FontPairField } from "@/components/fonts/FontPairField";
 import { fontTarget } from "@/components/fonts/fontFocus";
 import { pageLevels, useEditorFonts } from "@/lib/editorFonts";
@@ -84,6 +86,11 @@ import { inspectorNumber, inspectorUi } from "./inspector/strings";
 const SECTION_FONT = {
   en: { title: "Section font", hint: "Arabic and English fonts for everything in this section. Left on default, it follows the page, then the store's fonts." },
   ar: { title: "خط القسم", hint: "الخط العربي والإنجليزي لكل ما في هذا القسم. على الافتراضي يتبع الصفحة، ثم خطوط المتجر." },
+} as const;
+
+const OWN_COLOUR = {
+  en: { label: "A colour of your own", hint: "In place of the background above. On a dark one the words turn light by themselves.", unset: "Not set", clear: "Remove the colour" },
+  ar: { label: "لون من اختيارك", hint: "بدل الخلفية المحددة أعلاه. إذا كان غامقًا تتحول الكلمات إلى الفاتح تلقائيًا.", unset: "غير محدد", clear: "إزالة اللون" },
 } as const;
 
 function hasSectionFont(section: PageSection): boolean {
@@ -548,17 +555,36 @@ export function SectionInspector({
   );
 
   const columns: PageColumn[] = rows.flatMap((row) => row.columns ?? []);
+  const ownColour = textIn(OWN_COLOUR, locale);
   const sectionStyle = (
     <>
       <Group title={ui.sectionStyle} hint={ui.sectionStyleHint} icon={IconTheme} nodeId={section.id} flash={parentFocus.flashId === section.id}>
         {SECTION_SETTING_SPECS.map((spec) => (
-          <SettingChoice
-            key={spec.key}
-            spec={spec}
-            locale={locale}
-            value={sectionSetting(section, spec.key)}
-            onChange={(value) => onChange(setSectionSetting(section, spec.key, value))}
-          />
+          <Fragment key={spec.key}>
+            <SettingChoice
+              spec={spec}
+              locale={locale}
+              value={sectionSetting(section, spec.key)}
+              // One of the named backgrounds takes the place of the section's own colour.
+              onChange={(value) => onChange(setSectionSetting(spec.key === "background" ? setSectionColour(section, null) : section, spec.key, value))}
+            />
+            {spec.key === "background" && (showsSectionColour(section) || sectionColour(section)) && (
+              <ColorWell
+                label={ownColour.label}
+                hint={ownColour.hint}
+                unset={ownColour.unset}
+                value={sectionColour(section)}
+                fallback="#FFFFFF"
+                onChange={(hex) => onChange(setSectionColour(section, hex))}
+              >
+                {sectionColour(section) ? (
+                  <button type="button" className={lookTextButtonClass} onClick={() => onChange(setSectionColour(section, null))}>
+                    {ownColour.clear}
+                  </button>
+                ) : null}
+              </ColorWell>
+            )}
+          </Fragment>
         ))}
         <NumberField
           label={ui.minHeight}

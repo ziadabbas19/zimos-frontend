@@ -9,6 +9,8 @@ import { formatNumber, formatPrice, type Locale } from "@/lib/i18n";
 import { compareAtOf, discountPercent, priceOf, productImages } from "@/lib/product";
 import type { MoneyFormat } from "@/lib/moneyFormat";
 import { useStore } from "@/lib/StoreContext";
+import { useXsTokensOverride } from "@/lib/StoreShellContext";
+import { PLAIN_CARD, readCardExtras } from "@/lib/xsCard";
 import dynamic from "next/dynamic";
 
 export interface XsGridTab {
@@ -45,6 +47,8 @@ const CARD_SIZES = "(max-width: 767px) 50vw, 25vw";
 
 /** The quick-view panel: its code is fetched the first time a shopper opens one. */
 const XsQuickView = dynamic(() => import("./XsQuickView").then((m) => m.XsQuickView), { ssr: false });
+/** What the merchant added to the card; a store that added nothing downloads none of it. */
+const XsCardExtras = dynamic(() => import("./XsCardExtras").then((m) => m.XsCardExtras));
 
 export function XsProductGrid({
   look,
@@ -100,7 +104,11 @@ export function XsProductGrid({
   copy: XsGridCopy;
 }) {
   // How the store writes its numbers (lib/moneyFormat).
-  const format = useStore().store?.currencyFormat ?? null;
+  const { store } = useStore();
+  const format = store?.currencyFormat ?? null;
+  const live = useXsTokensOverride();
+  const extras = live === undefined ? (store?.cardExtras ?? PLAIN_CARD) : readCardExtras(live);
+  const extended = extras.button || extras.saving || extras.colours || extras.stars;
   const [tab, setTab] = useState(0);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -109,6 +117,8 @@ export function XsProductGrid({
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [viewing, setViewing] = useState<StorefrontProduct | null>(null);
+  // The products a mouse has rested on: only their second pictures are asked for.
+  const [turned, setTurned] = useState<ReadonlySet<string>>(new Set());
   const track = useRef<HTMLDivElement>(null);
 
   /** Moves the slider along by about one screenful, in the direction the arrow points on this page. */
@@ -161,7 +171,7 @@ export function XsProductGrid({
   }
 
   return (
-    <div className="xs-products" data-xs-look={look}>
+    <div className="xs-products" data-xs-look={look} data-card-button={extras.button ? "" : undefined}>
       {heading || text || (linkLabel && linkHref) ? (
         <div className="xs-products__head">
           {heading || text ? (
@@ -237,7 +247,9 @@ export function XsProductGrid({
         <div ref={track} className="xs-products__grid" data-layout={layout === "slider" ? "slider" : undefined} aria-busy={loading || undefined}>
           {products.map((product, index) => {
             // The second picture (the back, by the clothing rail's convention): a look
-            // that wants it shows it on hover; the rest leave it undrawn, and unfetched.
+            // that wants it shows it on hover; the rest leave it undrawn, and unfetched. It joins the
+            // card when a mouse first enters it: a page of these used to arrive with the page itself,
+            // and a phone, which has nothing to hover with, never asks for one.
             const [image, second] = productImages(product);
             // A product on an offer shows what its best quantity saves; the rest, their own old price.
             const price = priceOf(product);
@@ -250,10 +262,22 @@ export function XsProductGrid({
             const view = viewLabel(copy.view, option, locale, format);
             return (
               <article key={product.id} className="xs-products__card">
-                <div className="xs-products__media">
+                <div
+                  className="xs-products__media"
+                  onPointerEnter={second && !turned.has(product.id) ? (e) => e.pointerType === "mouse" && setTurned((ids) => new Set(ids).add(product.id)) : undefined}
+                >
                   <StoreLink href={href} className="xs-products__shot" tabIndex={-1} aria-hidden>
                     {image ? <XsPicture src={image} alt={product.name} className="xs-products__img" sizes={look === "14" ? undefined : CARD_SIZES} loading={index < eagerRow ? "eager" : undefined} /> : null}
-                    {image && second ? <XsPicture src={second} alt="" className="xs-products__img xs-products__img--alt" sizes={look === "14" ? undefined : CARD_SIZES} /> : null}
+                    {image && second && turned.has(product.id) ? (
+                      <XsPicture
+                        src={second}
+                        alt=""
+                        className="xs-products__img xs-products__img--alt"
+                        sizes={look === "14" ? undefined : CARD_SIZES}
+                        // The front gives way only to a back that has arrived.
+                        onLoad={(e) => e.currentTarget.toggleAttribute("data-loaded", true)}
+                      />
+                    ) : null}
                     {showDiscount && saving ? (
                       <span className="xs-products__badge">
                         {badgeText(discountLabel, discountPercent(saving.totalAmount, saving.fullAmount) ?? 0, saving.totalAmount, saving.fullAmount, locale, format)} {piecesText(saving.quantity, locale, format)}
@@ -281,6 +305,7 @@ export function XsProductGrid({
                     <span>{price !== undefined ? formatPrice(price, currency, locale, format) : "—"}</span>
                   </span>
                 </div>
+                {extended ? <XsCardExtras product={product} extras={extras} currency={currency} locale={locale} /> : null}
               </article>
             );
           })}

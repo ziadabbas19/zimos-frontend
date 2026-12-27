@@ -29,7 +29,8 @@ const SHOW_AFTER_MS = 150;
 export function skeletonKindOf(path: string): PageSkeletonKind | null {
   if (!path.startsWith("/")) return null;
   const clean = path.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
-  if (clean === "/") return "home";
+  // A category link saved the old way opens the listing (lib/storeHref).
+  if (clean === "/") return /[?&]collection=/.test(path) ? "products" : "home";
   if (clean === "/products") return "products";
   if (/^\/products\/[^/]+$/.test(clean)) return "product";
   if (clean === "/cart") return "cart";

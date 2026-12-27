@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { BuilderExtraElement, EXTRA_ELEMENT_TYPES } from "./builderExtras";
 import type {
   PageColumn,
@@ -58,7 +59,7 @@ import {
 } from "./builderElements";
 import { ShowcaseElement, isShowcaseElement } from "./showcase";
 import { XsCredit, XsElement, XsPageStyles, isXsElement } from "./xs";
-import { columnClasses, heroSectionIndex, openingSectionIndex, rowClasses, sectionClasses, sectionHooks, sectionMinHeight } from "./layout";
+import { columnClasses, heroSectionIndex, openingSectionIndex, rowClasses, sectionClasses, sectionGround, sectionHooks, sectionMinHeight } from "./layout";
 import { SPAN_CLASS, propsOf, resolveHref, str } from "./props";
 import { btnPrimary } from "@/components/ui";
 import { pageStyleSheet, styleKey } from "./elementStyle";
@@ -496,6 +497,7 @@ function SectionNode({ section, ctx, hero = false }: { section: PageSection; ctx
   const { outer, inner } = sectionClasses(section.settings, minHeight);
   // The section's own font (the inspector's Font group), over the page's and the store's (./fonts).
   const font = ownFont(section.settings, ctx.fontLevels);
+  const ground = sectionGround(section.settings);
   const inside: Ctx = font ? { ...ctx, fontLevels: [font, ...ctx.fontLevels] } : ctx;
 
   // The hooks a store theme lays the section out by — its spacing, width and,
@@ -506,7 +508,11 @@ function SectionNode({ section, ctx, hero = false }: { section: PageSection; ctx
   return (
     <section
       className={outer}
-      style={minHeight === null && !font ? undefined : { ...(font ? fontStyle(font) : {}), ...(minHeight === null ? {} : { minHeight }) }}
+      style={
+        minHeight === null && !font && !ground
+          ? undefined
+          : { ...(font ? fontStyle(font) : {}), ...(minHeight === null ? {} : { minHeight }), ...(ground ? ({ backgroundColor: ground.colour, "--zs-own": ground.colour } as CSSProperties) : {}) }
+      }
       {...sectionHooks(section.settings)}
       data-zimos-hero={hero && !band ? "" : undefined}
       data-zf-node={font ? "" : undefined}

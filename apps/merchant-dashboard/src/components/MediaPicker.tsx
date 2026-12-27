@@ -18,8 +18,9 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
  * The store's media library as a sheet to pick from: every file uploaded to
  * the store, newest first, in a grid of square thumbnails. A tap picks — the
  * tile shows a check and the sheet closes. A new file can be uploaded without
- * leaving it (the same call, shrinking and checks the image fields use); a
- * single upload is picked straight away.
+ * leaving it (the same call, shrinking and checks the image fields use); it
+ * joins the grid first, one file or several, and nothing is used until it is
+ * tapped.
  *
  * The library keeps no names for its files, so the search box looks where
  * names do exist: it finds the photos of a product by the product's name
@@ -48,6 +49,7 @@ const STRINGS = {
     uploadVideo: "Upload a video",
     preparing: "Getting it ready…",
     uploading: "Uploading {i} of {n}…",
+    uploadedOne: "Uploaded. Press it to use it.",
     uploadedMany: "{n} files uploaded. Pick one.",
     pickImage: "Use the picture uploaded {when}",
     pickVideo: "Use the video uploaded {when}",
@@ -83,6 +85,7 @@ const STRINGS = {
     uploadVideo: "رفع مقطع فيديو",
     preparing: "جارٍ التجهيز…",
     uploading: "جارٍ رفع {i} من {n}…",
+    uploadedOne: "تم الرفع. اضغط على الملف لاستخدامه.",
     uploadedMany: "رُفعت {n} ملفات. اختر واحدًا.",
     pickImage: "استخدام الصورة المرفوعة {when}",
     pickVideo: "استخدام مقطع الفيديو المرفوع {when}",
@@ -359,12 +362,7 @@ function PickerBody({ accept, onPick, onDone }: { accept: Accept; onPick: MediaP
     // Newest first, as the server lists them; the paging cursor is the last row and is untouched.
     library.setItems((prev) => [...[...uploaded].reverse(), ...prev]);
     setQuery("");
-    if (uploaded.length === 1 && failed.length === 0) {
-      const only = uploaded[0];
-      choose({ key: `m:${only.id}`, url: only.url, id: only.id, mimeType: only.mimeType, label: "", size: only.size });
-    } else {
-      setNote(fmt(t.uploadedMany, { n: uploaded.length }));
-    }
+    setNote(uploaded.length === 1 ? t.uploadedOne : fmt(t.uploadedMany, { n: uploaded.length }));
   }
 
   const denied = isPermissionError(library.error) || uploadDenied;

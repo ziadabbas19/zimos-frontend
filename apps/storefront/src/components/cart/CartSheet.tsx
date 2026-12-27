@@ -25,6 +25,7 @@ import { BoxIcon, CartGlyph, CrossIcon } from "@/components/Icons";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { StoreImage } from "@/components/StoreImage";
 import { btnPrimaryLg, btnSecondary, focusRing, iconBtn, modalLayer, skeleton } from "@/components/ui";
+import { CrossSellStrip } from "@/components/offers/lazy";
 import { SavedBanner } from "./RewardRows";
 
 /**
@@ -266,6 +267,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
     lines.splice(Math.min(entry.index, lines.length), 0, entry.line);
   }
   const isEmpty = lines.length === 0;
+  const suggestFor = (cart?.items ?? []).flatMap((line) => lineProduct(line, byVariant)?.id ?? []);
   const currency = cart?.currency;
   const moneyOf = (amount: number) => money(amount, currency);
 
@@ -473,6 +475,11 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
                         <SavedBanner rewards={rewards} lineSavings={quote.shipping.lineSavings} currency={currency} />
 
                         {cart && <CartShippingSummary workspaceId={workspaceId} cart={cart} quote={quote} />}
+
+                        {/* "You may also like", when the merchant switched it on: the cart page's own suggestions. */}
+                        {store?.cartSuggestions && (
+                          <CrossSellStrip workspaceId={workspaceId} productIds={suggestFor} placement="cart" compact />
+                        )}
                       </div>
                     </div>
                   )}
