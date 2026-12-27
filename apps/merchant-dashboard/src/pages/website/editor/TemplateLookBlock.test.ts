@@ -14,6 +14,12 @@ describe("TemplateLookBlock: one look for every section", () => {
     expect(readTemplateTokens({ display: "nope", radius: 12, space: 140 })).toEqual({ radius: 12, space: 140 });
   });
 
+  it("keeps a light page colour, and drops one the template's words could not be read on", () => {
+    expect(writeTemplateTokens({ ground: "#FFFFFF" })).toEqual({ ground: "#ffffff" });
+    expect(writeTemplateTokens({ ground: "#6b1229" })).toBeUndefined();
+    expect(readTemplateTokens({ ground: "white", radius: 8 })).toEqual({ radius: 8 });
+  });
+
   it("travels to the preview with the header and footer, and counts as a change to them", () => {
     const saved = readStoreLook({ themeSettings: { xsLook: "05" }, logoUrl: null });
     const changed = { ...saved, xsTokens: { display: "cookie" } };

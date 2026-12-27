@@ -6,8 +6,8 @@ import { LookBlock } from "./theme/parts";
 /**
  * One "Template look" for a store that wears an imported template: the
  * heading face, the text face (each a Latin face with its Arabic partner),
- * the buttons' corners, the size of the words and the space between
- * sections — every band, the header and the footer at once, live in the
+ * the buttons' corners, the size of the words, the space between sections
+ * and the page's colour — every band, the header and the footer at once, live in the
  * preview (storefront lib/xsTokens.ts, the same keys and ranges). Saved as
  * `themeSettings.xsTokens`; only what the merchant changes is kept, and a
  * band's own look still wins. The colour is the store's brand colour above.
@@ -42,9 +42,22 @@ export interface TemplateTokens {
   radius?: number;
   scale?: number;
   space?: number;
+  ground?: string;
 }
 
 type Blob = Record<string, unknown>;
+
+/** The templates drawn on a dark ground keep it (storefront lib/xsTokens.ts DARK_GROUND). */
+const DARK_GROUND = new Set(["19", "22"]);
+/** Quiet page colours to start from; any other light one is the picker's. */
+const GROUNDS = ["#ffffff", "#f7f7f7", "#faf8f5", "#fdf6f6"];
+
+/** A page colour the storefront will paint: "#rrggbb" and light enough for the templates' dark words (its groundOf). */
+export function readGround(value: unknown): string | undefined {
+  if (typeof value !== "string" || !/^#[0-9a-f]{6}$/i.test(value)) return undefined;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b >= 0.7 ? value.toLowerCase() : undefined;
+}
 
 /** The saved tokens as the panel edits them. */
 export function readTemplateTokens(saved: unknown): TemplateTokens {
@@ -58,6 +71,8 @@ export function readTemplateTokens(saved: unknown): TemplateTokens {
   if (num(o.scale, 85, 125) !== undefined && o.scale !== 100) out.scale = o.scale as number;
   if (num(o.space, 50, 150) !== undefined && o.space !== 100) out.space = o.space as number;
   if (o.readable === true) out.readable = true;
+  const ground = readGround(o.ground);
+  if (ground) out.ground = ground;
   return out;
 }
 
@@ -71,6 +86,11 @@ const WORDS = {
   en: {
     title: "Template look",
     hint: "Changes every section, the header and the footer at once. Anything a section sets for itself still wins. The colour is the one under Brand colour.",
+    ground: "Page colour",
+    groundHint: "Behind every page of the store: products, cart, questions. Light colours only, so the words stay easy to read. A section with its own background keeps it.",
+    groundTemplate: "The template's",
+    groundPick: "Another page colour",
+    groundUse: (hex: string) => `Page colour ${hex}`,
     heading: "Heading font",
     body: "Text font",
     template: "The template's own",
@@ -85,6 +105,11 @@ const WORDS = {
   ar: {
     title: "شكل القالب",
     hint: "يغيّر كل الأقسام ورأس الصفحة وتذييلها مرة واحدة. ما يحدده القسم لنفسه يبقى كما هو. اللون هو المحدد في «لون العلامة».",
+    ground: "لون الصفحة",
+    groundHint: "خلفية كل صفحات المتجر: المنتج والسلة والأسئلة. ألوان فاتحة فقط ليبقى الكلام سهل القراءة. القسم الذي له خلفية خاصة يحتفظ بها.",
+    groundTemplate: "لون القالب",
+    groundPick: "لون آخر للصفحة",
+    groundUse: (hex: string) => `لون الصفحة ${hex}`,
     heading: "خط العناوين",
     body: "خط الكلام",
     template: "خط القالب الأصلي",
@@ -100,6 +125,9 @@ const WORDS = {
 
 const selectClass =
   "h-10 w-full rounded-[0.75rem] bg-paper-sunken px-2 text-sm ring-1 ring-line focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:h-11";
+
+const groundClass =
+  "h-9 min-w-9 shrink-0 cursor-pointer rounded-[0.5rem] border border-line-strong aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:h-11 pointer-coarse:min-w-11";
 
 export function TemplateLookBlock({ saved, onChange }: { saved: unknown; onChange: (next: Blob | undefined, historyKey?: string) => void }) {
   const w = WORDS[useEditorLocale() === "ar" ? "ar" : "en"];
@@ -145,6 +173,38 @@ export function TemplateLookBlock({ saved, onChange }: { saved: unknown; onChang
 
   return (
     <LookBlock title={w.title} hint={w.hint}>
+      {!DARK_GROUND.has(look) && (
+        <fieldset className="space-y-1">
+          <legend className="text-sm font-medium text-ink-soft">{w.ground}</legend>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" aria-pressed={!tokens.ground} onClick={() => set({ ground: undefined })} className={groundClass}>
+              <span className="px-3 text-sm text-ink">{w.groundTemplate}</span>
+            </button>
+            {GROUNDS.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                aria-pressed={tokens.ground === hex}
+                aria-label={w.groundUse(hex)}
+                title={hex}
+                onClick={() => set({ ground: hex })}
+                className={groundClass}
+                style={{ backgroundColor: hex }}
+              />
+            ))}
+            <input
+              type="color"
+              aria-label={w.groundPick}
+              title={w.groundPick}
+              value={tokens.ground ?? "#ffffff"}
+              // A colour too dark for the template's words is not taken.
+              onChange={(e) => readGround(e.target.value) && set({ ground: e.target.value }, "template-look:ground")}
+              className="size-9 shrink-0 cursor-pointer rounded-[0.5rem] border border-line-strong bg-paper-raised p-1 pointer-coarse:size-11"
+            />
+          </div>
+          <p className="text-sm text-ink-soft">{w.groundHint}</p>
+        </fieldset>
+      )}
       {face("display", w.heading)}
       {face("sans", w.body)}
       <label className="block space-y-1">

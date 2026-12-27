@@ -25,6 +25,34 @@ describe("xsTokens: easier-to-read text", () => {
   });
 });
 
+describe("xsTokens: the page's own colour", () => {
+  it("paints the store's pages and the worn look's bands, with panels and lines shaded from it", () => {
+    const css = xsTokenCss(readXsTokens({ ground: "#FFFFFF" }), "23");
+    expect(css).toContain("--xs-ground:#ffffff");
+    expect(css).toContain("--color-paper:var(--xs-ground)");
+    expect(css).toContain('[data-xs-look="23"]{');
+    // The panels' shade wins over the one a look makes of the brand's colour; the ground stays under a band's own.
+    expect(css).toContain('.brand-theme[data-xs-shell]:not([data-color-mode="dark"]) [data-xs-look="23"]{--xs-tint:');
+    expect(css).toContain(':where(.brand-theme[data-xs-shell]:not([data-color-mode="dark"])) [data-xs-look="23"]{--xs-ground:#ffffff}');
+    // Not every band: one of another look keeps the ground its words were drawn for.
+    expect(css).not.toMatch(/\[data-xs-look\]\{--xs-ground/);
+  });
+
+  it("leaves dark mode, and a template drawn on a dark ground, as they are", () => {
+    expect(xsTokenCss(readXsTokens({ ground: "#ffffff" }), "23").match(/\{/g)).toHaveLength(3);
+    for (const rule of xsTokenCss(readXsTokens({ ground: "#ffffff" }), "23").split("}").filter(Boolean)) {
+      expect(rule).toContain(':not([data-color-mode="dark"])');
+    }
+    expect(xsTokenCss(readXsTokens({ ground: "#ffffff" }), "19")).toBe("");
+    expect(xsTokenCss(readXsTokens({ ground: "#ffffff" }), "22")).toBe("");
+  });
+
+  it("keeps the template's own for what is no colour, or too dark for the template's words", () => {
+    for (const ground of ["white", "#fff", "#1d1b18", "#6b1229", "#ffffff;}body{display:none", 7, null]) expect(readXsTokens({ ground })).toEqual({});
+    expect(readXsTokens({ ground: "#F5F1EA" })).toEqual({ ground: "#f5f1ea" });
+  });
+});
+
 describe("xsTokens: a store's Template look", () => {
   it("keeps the template's own when nothing (or nothing sound) was chosen", () => {
     expect(readXsTokens(undefined)).toEqual({});
