@@ -43,6 +43,7 @@ export function ownLookPatch(current: Record<string, unknown>, look: StoreLook, 
 const LOOK_KEYS = [
   "storeTheme", "primaryColor", "primaryColorSource", "primaryColorDark", "secondaryColor", "fontFamily", "cornerRadius",
   "header", "footer", "storePages", "xsLook", "xsTokens", "storeWords", "fonts",
+  "mobileToolbar", "toolbar",
 ];
 
 /**

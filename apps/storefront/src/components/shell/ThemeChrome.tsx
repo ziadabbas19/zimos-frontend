@@ -10,6 +10,7 @@ import { useCartSheet } from "@/lib/cartSheet";
 import { floatingToolbarOf, whatsappHrefOf } from "@/lib/phoneBar";
 import { LOCALE_COOKIE, nextLocale, switchLabel } from "@/lib/i18n";
 import { useCopy, useStore } from "@/lib/StoreContext";
+import { usePhoneBarSettings } from "@/lib/StoreShellContext";
 
 /**
  * Two optional pieces of store chrome a merchant can switch on in
@@ -37,7 +38,7 @@ const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeL
 const TEXT = { ar: { shop: "تسوق", search: "البحث" }, en: { shop: "Shop", search: "Search" } };
 
 export function ThemeChrome({ store }: { store: StorefrontMeta }) {
-  const settings = (store.themeSettings ?? {}) as Blob;
+  const settings = usePhoneBarSettings(store);
   const floating = (settings.floating && typeof settings.floating === "object" ? settings.floating : {}) as Blob;
   const toolbar = settings.mobileToolbar === true;
   const floatingBar = toolbar ? floatingToolbarOf(settings) : null;

@@ -4,6 +4,7 @@ import { cache } from "react";
 import type { CSSProperties } from "react";
 import {
   ApiError,
+  resolveCheckoutForm,
   type StorefrontCollection,
   type StorefrontMeta,
   type StorefrontProductDetail,
@@ -31,9 +32,9 @@ export function isStoreUnavailable(err: unknown): boolean {
 }
 
 /** "Speak to a woman in Arabic" (dashboard → Purchase form), as part of how the store writes (lib/digits). */
-function addresseeOf(store: StorefrontMeta): Pick<MoneyFormat, "addressee"> {
-  const form = (store.checkout as { form?: { address_feminine?: boolean } } | null | undefined)?.form;
-  return form?.address_feminine === true ? { addressee: "woman" } : {};
+export function addresseeOf(store: Pick<StorefrontMeta, "checkout">): Pick<MoneyFormat, "addressee"> {
+  // The API sends the form's switches beside the fields, not under a `form` of their own.
+  return resolveCheckoutForm(store.checkout).address_feminine ? { addressee: "woman" } : {};
 }
 
 /**

@@ -13265,5 +13265,14 @@
   "The product": "پروڈکٹ",
   "The product in it": "اس میں موجود پروڈکٹ",
   "Country it sells in": "وہ ملک جہاں یہ فروخت کرتا ہے",
-  "Choose later": "بعد میں منتخب کریں"
+  "Choose later": "بعد میں منتخب کریں",
+  "{n} working day": "{n} کاروباری دن",
+  "{n} working days": "{n} کاروباری دن",
+  "{min}–{max} working days": "{min}–{max} کاروباری دن",
+  "Working days": "کاروباری دن",
+  "Shoppers read “3 to 7 working days”.": "گاہک “3 سے 7 کاروباری دن” پڑھتے ہیں۔",
+  "Product video after the price on phones": "فون پر مصنوع کی ویڈیو قیمت کے بعد",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "نام، قیمت اور خریدنے کے بٹن تصویروں کے فوراً بعد آتے ہیں، پھر ویڈیو۔ کمپیوٹر پر وہ تصویروں کے نیچے ہی رہتی ہے۔",
+  "Show the bar": "بار دکھائیں",
+  "The offers button's name and link are in Site settings, under General.": "آفرز کے بٹن کا نام اور لنک سائٹ کی ترتیبات میں، عمومی کے تحت ہیں۔"
 }

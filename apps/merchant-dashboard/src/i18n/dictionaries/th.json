@@ -13265,5 +13265,14 @@
   "The product": "สินค้า",
   "The product in it": "สินค้าที่อยู่ในนั้น",
   "Country it sells in": "ประเทศที่ขาย",
-  "Choose later": "เลือกภายหลัง"
+  "Choose later": "เลือกภายหลัง",
+  "{n} working day": "{n} วันทำการ",
+  "{n} working days": "{n} วันทำการ",
+  "{min}–{max} working days": "{min}–{max} วันทำการ",
+  "Working days": "วันทำการ",
+  "Shoppers read “3 to 7 working days”.": "ลูกค้าจะเห็น “3 ถึง 7 วันทำการ”",
+  "Product video after the price on phones": "วิดีโอสินค้าอยู่หลังราคาบนโทรศัพท์",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "ชื่อ ราคา และปุ่มซื้อจะอยู่ถัดจากรูปภาพทันที แล้วจึงเป็นวิดีโอ บนคอมพิวเตอร์วิดีโอยังอยู่ใต้รูปภาพ",
+  "Show the bar": "แสดงแถบ",
+  "The offers button's name and link are in Site settings, under General.": "ชื่อและลิงก์ของปุ่มข้อเสนออยู่ในการตั้งค่าเว็บไซต์ ในส่วนทั่วไป"
 }

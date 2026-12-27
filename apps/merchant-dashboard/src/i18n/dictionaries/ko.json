@@ -13265,5 +13265,14 @@
   "The product": "상품",
   "The product in it": "영상 속 상품",
   "Country it sells in": "판매 국가",
-  "Choose later": "나중에 선택"
+  "Choose later": "나중에 선택",
+  "{n} working day": "{n}영업일",
+  "{n} working days": "{n}영업일",
+  "{min}–{max} working days": "{min}–{max}영업일",
+  "Working days": "영업일",
+  "Shoppers read “3 to 7 working days”.": "고객에게는 “3~7영업일”로 표시됩니다.",
+  "Product video after the price on phones": "휴대폰에서 상품 동영상을 가격 뒤에 표시",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "이름, 가격, 구매 버튼이 사진 바로 뒤에 오고 그다음에 동영상이 나옵니다. 컴퓨터에서는 사진 아래에 그대로 있습니다.",
+  "Show the bar": "바 표시",
+  "The offers button's name and link are in Site settings, under General.": "혜택 버튼의 이름과 링크는 사이트 설정의 일반에 있습니다."
 }

@@ -18,12 +18,18 @@ export function OptionPicker({
   selected,
   isAvailable,
   onSelect,
+  id,
+  missing = false,
 }: {
   group: ProductOptionGroup;
   display: ProductOptionDisplay | undefined;
   selected: string | undefined;
   isAvailable: (value: string) => boolean;
   onSelect: (value: string) => void;
+  /** Where the page leads a shopper who wants to buy before choosing. */
+  id?: string;
+  /** They were led here: the option says it is still to be chosen, until it is. */
+  missing?: boolean;
 }) {
   const { locale, store } = useStore();
   const text = productPageText(locale, store?.currencyFormat);
@@ -41,9 +47,15 @@ export function OptionPicker({
     </legend>
   );
 
+  const ask = (
+    <p role="alert" className="mt-2 text-sm font-medium text-danger empty:hidden">
+      {missing && !selected ? text.choose(group.name) : null}
+    </p>
+  );
+
   if (type === "dropdown") {
     return (
-      <fieldset className="zt-option">
+      <fieldset id={id} className="zt-option">
         {legend}
         <select
           aria-label={text.choose(group.name)}
@@ -61,12 +73,13 @@ export function OptionPicker({
             );
           })}
         </select>
+        {ask}
       </fieldset>
     );
   }
 
   return (
-    <fieldset className="zt-option">
+    <fieldset id={id} className="zt-option">
       {legend}
       <div className="flex flex-wrap gap-2">
         {group.values.map((value) => {
@@ -127,6 +140,7 @@ export function OptionPicker({
           );
         })}
       </div>
+      {ask}
     </fieldset>
   );
 }

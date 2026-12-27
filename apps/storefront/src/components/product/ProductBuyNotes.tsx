@@ -32,7 +32,7 @@ export function ProductBuyNotes({ product, preorder }: { product: unknown; preor
         </div>
       )}
       {limits.length > 0 && <p className="mt-2 text-sm text-ink-soft">{limits.join(" · ")}</p>}
-      {days && <p className="mt-2 text-sm text-ink-soft">{t.buyInfo.deliveryDays(days.min, days.max)}</p>}
+      {days && <p className="mt-2 text-sm text-ink-soft">{t.buyInfo.deliveryDays(days.min, days.max, days.workingDays === true)}</p>}
       {/* A store on holiday: «الطلبات هتتشحن من …», or «الطلبات موقوفة مؤقتًا» while orders are paused. */}
       <HolidayNote className="mt-2" />
     </>

@@ -13265,5 +13265,14 @@
   "The product": "商品",
   "The product in it": "動画内の商品",
   "Country it sells in": "販売する国",
-  "Choose later": "あとで選ぶ"
+  "Choose later": "あとで選ぶ",
+  "{n} working day": "{n} 営業日",
+  "{n} working days": "{n} 営業日",
+  "{min}–{max} working days": "{min}〜{max} 営業日",
+  "Working days": "営業日",
+  "Shoppers read “3 to 7 working days”.": "お客様には「3〜7 営業日」と表示されます。",
+  "Product video after the price on phones": "スマホでは商品動画を価格の後に表示",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "商品名、価格、購入ボタンが画像のすぐ後に来て、その次に動画が表示されます。パソコンでは画像の下のままです。",
+  "Show the bar": "バーを表示",
+  "The offers button's name and link are in Site settings, under General.": "オファーボタンの名前とリンクは、サイト設定の「一般」にあります。"
 }

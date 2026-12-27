@@ -13265,5 +13265,14 @@
   "The product": "Het product",
   "The product in it": "Het product erin",
   "Country it sells in": "Land waarin wordt verkocht",
-  "Choose later": "Later kiezen"
+  "Choose later": "Later kiezen",
+  "{n} working day": "{n} werkdag",
+  "{n} working days": "{n} werkdagen",
+  "{min}–{max} working days": "{min}–{max} werkdagen",
+  "Working days": "Werkdagen",
+  "Shoppers read “3 to 7 working days”.": "Klanten lezen ‘3 tot 7 werkdagen’.",
+  "Product video after the price on phones": "Productvideo na de prijs op telefoons",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "De naam, de prijs en de koopknoppen komen direct na de foto's, daarna de video. Op een computer blijft hij onder de foto's.",
+  "Show the bar": "Balk tonen",
+  "The offers button's name and link are in Site settings, under General.": "De naam en link van de aanbiedingenknop staan in Site-instellingen, onder Algemeen."
 }

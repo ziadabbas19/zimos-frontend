@@ -128,6 +128,8 @@ export interface ShellPreview {
   storeWords?: Record<string, unknown> | null;
   /** The store's fonts (themeSettings.fonts — the header's among them); null is "none picked". */
   fonts?: Record<string, unknown> | null;
+  /** The bar along the bottom of a phone (themeSettings.mobileToolbar and toolbar). */
+  phoneBar?: { mobileToolbar: boolean; toolbar: Record<string, unknown> | null };
   /** The imported template the look wears (themeSettings.xsLook), null for none: the frame's server draws its header and footer. */
   xsLook?: string | null;
 }

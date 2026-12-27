@@ -302,6 +302,7 @@ describe("store look", () => {
         storePages: saved.storePages ?? null,
         storeWords: saved.storeWords ?? null,
         fonts: saved.fonts ?? null,
+        phoneBar: { mobileToolbar: saved.mobileToolbar === true, toolbar: saved.toolbar ?? null },
         xsLook: null,
       });
     });
@@ -314,6 +315,17 @@ describe("store look", () => {
       // No fonts in the look: the key goes, as every other key this panel owns.
       expect(lookToWorkspacePatch({ fonts: { primaryAr: "amiri" } }, baseLook()).themeSettings).not.toHaveProperty("fonts");
       expect(sameLook(look, { ...look, fonts: { ...fonts, header: { en: "inter" } } })).toBe(false);
+    });
+
+    it("carries the bar along the bottom of a phone, with what Site settings wrote beside its style", () => {
+      const toolbar = { style: "floating", offer: { label: "Offers", href: "/products" } };
+      const look = readStoreLook({ logoUrl: null, themeSettings: { mobileToolbar: true, toolbar } });
+      expect(lookToShellPreview({}, look).phoneBar).toEqual({ mobileToolbar: true, toolbar });
+      expect(lookToWorkspacePatch({}, look).themeSettings).toMatchObject({ mobileToolbar: true, toolbar });
+      expect(sameLook(look, { ...look, toolbar: { ...toolbar, style: "plain" } })).toBe(false);
+      // A store that never chose one saves nothing about it.
+      expect(lookToWorkspacePatch({}, baseLook()).themeSettings).not.toHaveProperty("mobileToolbar");
+      expect(lookToWorkspacePatch({}, baseLook()).themeSettings).not.toHaveProperty("toolbar");
     });
   });
 });

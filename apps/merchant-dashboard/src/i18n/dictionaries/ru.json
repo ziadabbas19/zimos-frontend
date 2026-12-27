@@ -13323,5 +13323,14 @@
   "The product": "Товар",
   "The product in it": "Товар в видео",
   "Country it sells in": "Страна продаж",
-  "Choose later": "Выбрать позже"
+  "Choose later": "Выбрать позже",
+  "{n} working day": "{n} рабочий день",
+  "{n} working days": "{n} рабочих дней",
+  "{min}–{max} working days": "{min}–{max} раб. дн.",
+  "Working days": "Рабочие дни",
+  "Shoppers read “3 to 7 working days”.": "Покупатели видят «от 3 до 7 рабочих дней».",
+  "Product video after the price on phones": "Видео товара после цены на телефоне",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Название, цена и кнопки покупки идут сразу после фото, затем видео. На компьютере оно остаётся под фото.",
+  "Show the bar": "Показывать панель",
+  "The offers button's name and link are in Site settings, under General.": "Название и ссылка кнопки предложений находятся в настройках сайта, в разделе «Общие»."
 }

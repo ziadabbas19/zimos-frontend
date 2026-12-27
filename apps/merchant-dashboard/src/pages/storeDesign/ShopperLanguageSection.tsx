@@ -48,6 +48,8 @@ const STRINGS = {
     cartSuggestionsHint: "A row under the cart's lines: what your cross-sell rules say, or what is often bought together.",
     deliveryDays: "Delivery days on the product page",
     deliveryDaysHint: "The days written on your shipping rates, under the price. A store with none written shows nothing.",
+    videoAfterBuy: "Product video after the price on phones",
+    videoAfterBuyHint: "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.",
     ownMode: "Your store's current header has its own light/dark switch.",
     darkAlready: "Your store's template is dark already, so it has no light look to switch to.",
     lookTitle: "The store on a phone",
@@ -90,6 +92,8 @@ const STRINGS = {
     cartSuggestionsHint: "صف تحت منتجات السلة: ما تحدده قواعد المنتجات المقترحة، أو ما يُشترى معًا عادةً.",
     deliveryDays: "أيام التوصيل في صفحة المنتج",
     deliveryDaysHint: "الأيام المكتوبة في أسعار الشحن لديك، تحت السعر. إذا لم تكتبها فلن يظهر شيء.",
+    videoAfterBuy: "فيديو المنتج بعد السعر على الجوال",
+    videoAfterBuyHint: "الاسم والسعر وأزرار الشراء بعد الصور مباشرة، ثم الفيديو. على الكمبيوتر يبقى تحت الصور.",
     ownMode: "رأس متجرك الحالي له زر فاتح/داكن خاص به.",
     darkAlready: "قالب متجرك داكن أصلًا، فليس له مظهر فاتح يُبدَّل إليه.",
     lookTitle: "المتجر على الهاتف",
@@ -117,7 +121,8 @@ type Blob = Record<string, unknown>;
  * offer }) draws it as a card, `buyBar` ({ style: "card" }) the product page's
  * buy bar with the product on it (storefront lib/phoneBar). `cartSuggestions`
  * puts the cart page's suggestions in the side cart too, and `deliveryDays`
- * the shipping rates' days under a product's price.
+ * the shipping rates' days under a product's price. `videoAfterBuy` moves a
+ * product's videos after its price and buy buttons on a phone.
  *
  * A store that never saved it reads as Arabic, light and no buttons: exactly
  * how every store worked before.
@@ -367,6 +372,7 @@ export function ShopperLookSection() {
             [t.buyBar, t.buyBarHint, objectOf((themeSettings as Blob | undefined)?.buyBar).style === "card", (on) => write((current) => ({ ...current, buyBar: { ...objectOf(current.buyBar), style: on ? "card" : "plain" } }))],
             [t.cartSuggestions, t.cartSuggestionsHint, (themeSettings as Blob | undefined)?.cartSuggestions === true, (on) => write((current) => ({ ...current, cartSuggestions: on }))],
             [t.deliveryDays, t.deliveryDaysHint, (themeSettings as Blob | undefined)?.deliveryDays === true, (on) => write((current) => ({ ...current, deliveryDays: on }))],
+            [t.videoAfterBuy, t.videoAfterBuyHint, (themeSettings as Blob | undefined)?.videoAfterBuy === true, (on) => write((current) => ({ ...current, videoAfterBuy: on }))],
             [t.toolbar, t.toolbarHint, bar, (on) => write((current) => ({ ...current, mobileToolbar: on }))],
             ...(bar
               ? ([[t.floating, t.floatingHint, floating, (on) => write((current) => ({ ...current, toolbar: { ...objectOf(current.toolbar), style: on ? "floating" : "plain" } }))]] satisfies SwitchRow[])

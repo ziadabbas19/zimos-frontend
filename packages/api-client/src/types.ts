@@ -2496,6 +2496,8 @@ export interface ShippingRate {
    */
   estimatedDeliveryMinDays: number | null;
   estimatedDeliveryMaxDays: number | null;
+  /** The estimate counts working days, not every day. Missing from an older API. */
+  estimatedDeliveryWorkingDays?: boolean;
 }
 
 export interface ShippingZone {
@@ -2723,6 +2725,8 @@ export interface CreateShippingRatePayload {
   /** Whole days; send `null` to leave unset (or to clear on update). */
   estimatedDeliveryMinDays?: number | null;
   estimatedDeliveryMaxDays?: number | null;
+  /** Those days are working days. */
+  estimatedDeliveryWorkingDays?: boolean;
 }
 
 export interface UpdateShippingRatePayload {
@@ -2734,6 +2738,8 @@ export interface UpdateShippingRatePayload {
   /** Whole days; send `null` to clear a previously set estimate. */
   estimatedDeliveryMinDays?: number | null;
   estimatedDeliveryMaxDays?: number | null;
+  /** Those days are working days. */
+  estimatedDeliveryWorkingDays?: boolean;
 }
 
 // ---------------------------------------------------------------------

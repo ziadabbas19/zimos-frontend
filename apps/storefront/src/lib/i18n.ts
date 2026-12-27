@@ -683,7 +683,10 @@ const en = {
     preorderNote: "Out of stock. Order it now and it ships as soon as it's back.",
     preorderLine: (date: string) => `Pre-order, ships by ${date}`,
     preorderLineNoDate: "Pre-order",
-    deliveryDays: (min: number, max: number) => (min === max ? `Delivered within ${max} ${max === 1 ? "day" : "days"}` : `Delivered in ${min} to ${max} days`),
+    deliveryDays: (min: number, max: number, working = false) => {
+      const unit = `${working ? "working " : ""}${max === 1 ? "day" : "days"}`;
+      return min === max ? `Delivered within ${max} ${unit}` : `Delivered in ${min} to ${max} ${unit}`;
+    },
     maxPerOrder: (n: number) => `Max ${n} per order`,
     minPerOrder: (n: number) => `Min ${n} per order`,
     maxPerCustomer: (n: number) => `Max ${n} per customer`,
@@ -1571,9 +1574,10 @@ const ar: Dictionary = {
     preorderNote: "نفدت الكمية. اطلبه الآن ويُشحن إليك فور توفره.",
     preorderLine: (date) => `طلب مسبق، يُشحن قبل ${date}`,
     preorderLineNoDate: "طلب مسبق",
-    deliveryDays: (min, max) => {
-      const until = max === 1 ? "يوم واحد" : max === 2 ? "يومين" : `${arNum(max)} ${max <= 10 ? "أيام" : "يومًا"}`;
-      return min === max ? `التوصيل خلال ${until}` : `التوصيل خلال ${arNum(min)} إلى ${arNum(max)} ${max <= 10 ? "أيام" : "يومًا"}`;
+    deliveryDays: (min, max, working = false) => {
+      const many = working ? (max <= 10 ? "أيام عمل" : "يوم عمل") : max <= 10 ? "أيام" : "يومًا";
+      const until = max === 1 ? (working ? "يوم عمل واحد" : "يوم واحد") : max === 2 ? (working ? "يومي عمل" : "يومين") : `${arNum(max)} ${many}`;
+      return min === max ? `التوصيل خلال ${until}` : `التوصيل خلال ${arNum(min)} إلى ${arNum(max)} ${many}`;
     },
     maxPerOrder: (n) => `بحد أقصى ${arNum(n)} في الطلب`,
     minPerOrder: (n) => `الحد الأدنى في الطلب: ${arNum(n)}`,

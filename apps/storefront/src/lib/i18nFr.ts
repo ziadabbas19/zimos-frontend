@@ -574,7 +574,10 @@ export const fr: Dictionary = {
     preorderNote: "Épuisé — commandez-le maintenant, il sera expédié dès son retour.",
     preorderLine: (date) => `Précommande — expédiée avant le ${date}`,
     preorderLineNoDate: "Précommande",
-    deliveryDays: (min, max) => (min === max ? `Livré sous ${max} ${max === 1 ? "jour" : "jours"}` : `Livré en ${min} à ${max} jours`),
+    deliveryDays: (min, max, working = false) => {
+      const unit = max === 1 ? (working ? "jour ouvré" : "jour") : working ? "jours ouvrés" : "jours";
+      return min === max ? `Livré sous ${max} ${unit}` : `Livré en ${min} à ${max} ${unit}`;
+    },
     maxPerOrder: (n) => `${n} maximum par commande`,
     minPerOrder: (n) => `${n} minimum par commande`,
     maxPerCustomer: (n) => `${n} maximum par client`,
