@@ -148,7 +148,6 @@ const en = {
     collections: "Collections",
     allCollections: "All",
     empty: "No products yet. Check back soon.",
-    emptyCollection: "No products in this collection yet.",
     heroCta: "Shop now",
     pages: "Pages",
     firstPage: "Back to the first page",
@@ -682,6 +681,7 @@ const en = {
     preorderNote: "Out of stock. Order it now and it ships as soon as it's back.",
     preorderLine: (date: string) => `Pre-order, ships by ${date}`,
     preorderLineNoDate: "Pre-order",
+    deliveryDays: (min: number, max: number) => (min === max ? `Delivered within ${max} ${max === 1 ? "day" : "days"}` : `Delivered in ${min} to ${max} days`),
     maxPerOrder: (n: number) => `Max ${n} per order`,
     minPerOrder: (n: number) => `Min ${n} per order`,
     maxPerCustomer: (n: number) => `Max ${n} per customer`,
@@ -1028,7 +1028,6 @@ const ar: Dictionary = {
     collections: "الأقسام",
     allCollections: "الكل",
     empty: "لا توجد منتجات بعد. عد إلينا قريبًا.",
-    emptyCollection: "لا توجد منتجات في هذا القسم حاليًا.",
     heroCta: "تسوّق الآن",
     pages: "الصفحات",
     firstPage: "العودة إلى الصفحة الأولى",
@@ -1568,6 +1567,10 @@ const ar: Dictionary = {
     preorderNote: "نفدت الكمية. اطلبه الآن ويُشحن إليك فور توفره.",
     preorderLine: (date) => `طلب مسبق، يُشحن قبل ${date}`,
     preorderLineNoDate: "طلب مسبق",
+    deliveryDays: (min, max) => {
+      const until = max === 1 ? "يوم واحد" : max === 2 ? "يومين" : `${arNum(max)} ${max <= 10 ? "أيام" : "يومًا"}`;
+      return min === max ? `التوصيل خلال ${until}` : `التوصيل خلال ${arNum(min)} إلى ${arNum(max)} ${max <= 10 ? "أيام" : "يومًا"}`;
+    },
     maxPerOrder: (n) => `بحد أقصى ${arNum(n)} في الطلب`,
     minPerOrder: (n) => `الحد الأدنى في الطلب: ${arNum(n)}`,
     maxPerCustomer: (n) => `بحد أقصى ${arNum(n)} للعميل الواحد`,

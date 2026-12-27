@@ -110,6 +110,7 @@
 [data-store-theme] [data-zt-pad="normal"] { --zt-pad: 2.5rem; }
 [data-store-theme] [data-zt-pad="roomy"] { --zt-pad: 4rem; }
 [data-store-theme] [data-zt-pad="tight"] { --zt-pad: 0.75rem; padding-block: var(--zt-pad); }
+[data-store-theme] [data-zt-pad="none"] { --zt-pad: 0rem; }
 
 @media (min-width: 40rem) {
   [data-store-theme] [data-zt-pad="compact"] { --zt-pad: 2rem; }

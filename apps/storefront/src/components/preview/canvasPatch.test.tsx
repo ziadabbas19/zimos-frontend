@@ -43,6 +43,16 @@ describe("patches on an imported template's band", () => {
     expect(document.querySelector("span")!.textContent).toBe(" Tees ");
   });
 
+  it("draws a merchant's picture as it is where the template's own was mirrored for a right-to-left store", () => {
+    page(BAND.replace('style="background', 'style="--xs-bg:url(/xs/05/bg.jpg);background').replace('<img data-xs-pic', '<img data-xs-tpl="" data-xs-pic'));
+    const url = "https://media.example.com/mine.jpg";
+    applyPatch(readPatch([{ elementId: "e1", pictures: { image: url, "items.0.image": url } }]));
+    const ground = document.querySelector<HTMLElement>(".xs-banners__bg")!;
+    expect(ground.style.getPropertyValue("--xs-bg")).toBe("");
+    expect(ground.style.getPropertyValue("--xs-bg-phone")).toContain(url);
+    expect(document.querySelector("img")!.hasAttribute("data-xs-tpl")).toBe(false);
+  });
+
   it("swaps a picture and a painted ground by their place", () => {
     page(BAND);
     applyPatch(readPatch([{ elementId: "e1", pictures: { "items.0.image": "/xs/05/b.jpg", image: "/xs/05/bg2.jpg" } }]));

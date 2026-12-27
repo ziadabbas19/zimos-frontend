@@ -40,6 +40,7 @@ import { StoreImage } from "@/components/StoreImage";
 const TEXT = {
   en: {
     crossSell: "Goes well with your order",
+    mayLike: "You may also like",
     upsellEyebrow: "One more thing before we ship",
     upsellAdd: (price: string) => `Add to my order: ${price}`,
     upsellAdding: "Adding…",
@@ -61,6 +62,7 @@ const TEXT = {
   },
   ar: {
     crossSell: "يناسب طلبك",
+    mayLike: "قد يعجبك أيضًا",
     upsellEyebrow: "إضافة أخيرة قبل الشحن",
     upsellAdd: (price: string) => `أضف إلى طلبي: ${price}`,
     upsellAdding: "جارٍ الإضافة…",
@@ -168,10 +170,13 @@ export function CrossSellStrip({
   workspaceId,
   productIds,
   placement,
+  compact = false,
 }: {
   workspaceId: string;
   productIds: string[];
   placement: CrossSellPlacement;
+  /** One row to slide along, for the side cart. */
+  compact?: boolean;
 }) {
   const { locale, store } = useStore();
   const text = useCopy(TEXT, locale);
@@ -204,6 +209,22 @@ export function CrossSellStrip({
   useOfferView(workspaceId, "cross_sell", products.length > 0 ? ruleId : null);
 
   if (products.length === 0) return null;
+  if (compact) {
+    return (
+      <section aria-labelledby={`cross-sell-row-${placement}`} data-no-drag="">
+        <h3 id={`cross-sell-row-${placement}`} className="text-sm font-semibold text-ink">
+          {text.mayLike}
+        </h3>
+        <ul className="mt-3 flex snap-x gap-3 overflow-x-auto pb-2" onClickCapture={() => markAddSource("cross_sell", ruleId)}>
+          {products.map((product) => (
+            <li key={product.id} className="w-40 shrink-0 snap-start">
+              <ProductCard product={product} currency={store?.currency ?? "EGP"} locale={locale} from="cross_sell" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby={`cross-sell-${placement}`} className="mt-10">
       <h2 id={`cross-sell-${placement}`} className="text-lg font-semibold text-ink">

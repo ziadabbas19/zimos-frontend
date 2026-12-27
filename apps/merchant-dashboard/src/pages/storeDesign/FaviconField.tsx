@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { IconButton } from "@/components/IconButton";
 import { IconDelete, IconImage, IconUpload } from "@/components/icons";
 import { Alert, Button, ZLoader } from "@store-builder/ui";
@@ -18,6 +19,8 @@ const STRINGS = {
   en: {
     favicon: "Icon link (favicon)",
     faviconHint: "A square PNG or ICO, at least 32×32.",
+    onlyIcon: "Only for the small icon on the browser's tab: a picture uploaded here is cut to a square.",
+    shareLink: "Looking for the picture shown when your store's link is shared?",
     upload: "Upload icon",
     preparing: "Preparing…",
     uploading: "Uploading…",
@@ -35,6 +38,8 @@ const STRINGS = {
   ar: {
     favicon: "رابط الأيقونة (favicon)",
     faviconHint: "صورة مربعة PNG أو ICO بحجم 32×32 على الأقل.",
+    onlyIcon: "لأيقونة تبويب المتصفح الصغيرة فقط: الصورة المرفوعة هنا تُقص مربعة.",
+    shareLink: "تبحث عن الصورة التي تظهر عند مشاركة رابط متجرك؟",
     upload: "رفع أيقونة",
     preparing: "جارٍ التجهيز…",
     uploading: "جارٍ الرفع…",
@@ -138,6 +143,13 @@ export function FaviconField({
           <IconButton icon={IconDelete} label={t.remove} disabled={locked} onClick={() => onChange("")} />
         )}
       </div>
+
+      <p className="text-sm text-ink-soft">
+        {t.onlyIcon}{" "}
+        <Link to="/store-settings/seo" className="font-medium text-primary underline-offset-2 hover:underline">
+          {t.shareLink}
+        </Link>
+      </p>
 
       <input
         ref={inputRef}

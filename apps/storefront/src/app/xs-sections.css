@@ -349,6 +349,57 @@
 .xs-banners__item:hover .xs-banners__info {
   color: #fff;
 }
+/*
+ * "Under the picture" (`variant: "card"`) for the looks that only ever wrote
+ * their words over it: the picture keeps the look's shape, and the words stand
+ * below in the page's ink, with nothing laid over the picture. 03, 05, 06, 07,
+ * 18, 22 and 24 draw their own. `!important`: a look places these parts with
+ * four classes, and this is the merchant's choice.
+ */
+.xs-banners[data-variant="card"]:not([data-xs-look="03"], [data-xs-look="05"], [data-xs-look="06"], [data-xs-look="07"], [data-xs-look="18"], [data-xs-look="22"], [data-xs-look="24"]) {
+  & .xs-banners__item {
+    border: 0 !important;
+    background: none !important;
+  }
+  & .xs-banners__item::before,
+  & .xs-banners__item::after {
+    display: none !important;
+  }
+  & .xs-banners__text {
+    direction: inherit !important;
+    position: static !important;
+    width: auto !important;
+    gap: 6px !important;
+    padding: 16px 0 0 !important;
+    background: none !important;
+    opacity: 1 !important;
+  }
+  & .xs-banners__title {
+    padding: 0 !important;
+    background: none !important;
+    color: var(--xs-ink) !important;
+  }
+  & .xs-banners__info {
+    color: var(--xs-ink-soft) !important;
+  }
+  & .xs-banners__more {
+    border-color: currentColor !important;
+    color: var(--xs-ink) !important;
+    transform: none !important;
+  }
+  & .xs-banners__link {
+    color: inherit !important;
+    transform: none !important;
+  }
+}
+/* "Shade over the picture" off: the picture in its own colours, whatever its look lays over it. */
+.xs-banners[data-clear] .xs-banners__text.xs-banners__text.xs-banners__text {
+  background: none !important;
+}
+.xs-banners[data-clear] .xs-banners__item::before,
+.xs-banners[data-clear] .xs-banners__item::after {
+  display: none !important;
+}
 /* Two rows of banners, one band after the other (two pictures over three): they sit as one block. */
 section:has(.xs-banners[data-xs-look="01"]):has(+ section .xs-banners[data-xs-look="01"]) .xs-banners {
   padding-bottom: 30px;
@@ -636,7 +687,8 @@ section:has(.xs-banners[data-xs-look="01"]) + section .xs-banners[data-xs-look="
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding-top: 14px;
+  /* "Line around product cards" gives the words some room beside it (lib/xsTokens). */
+  padding: 14px var(--xs-card-pad, 0px) 0;
 }
 .xs-products__name {
   padding-bottom: 6px;
@@ -657,6 +709,93 @@ section:has(.xs-banners[data-xs-look="01"]) + section .xs-banners[data-xs-look="
 }
 .xs-products__price s {
   color: var(--xs-muted);
+}
+/* What the merchant added under it (components/page-renderer/xs/XsCardExtras). */
+.xs-products__extras {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px var(--xs-card-pad, 0px) var(--xs-card-pad, 4px);
+  font-size: 13px;
+}
+.xs-products__extras:empty {
+  display: none;
+}
+.xs-products__stars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--xs-muted);
+}
+.xs-products__saving {
+  color: var(--xs-accent);
+  font-weight: 600;
+}
+.xs-products__colours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--xs-muted);
+}
+.xs-products__colours > li:not([data-more]) {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+}
+/* In line with the look's own words: as far in as they are, and in the middle where they are. */
+.xs-products[data-xs-look="06"] .xs-products__extras {
+  --xs-card-pad: 12px;
+}
+.xs-products[data-xs-look="07"] .xs-products__extras {
+  --xs-card-pad: 24px;
+}
+.xs-products:is([data-xs-look="14"], [data-xs-look="16"]) :is(.xs-products__meta, .xs-products__extras) {
+  --xs-card-pad: 0px;
+}
+.xs-products[data-xs-look="15"] .xs-products__extras {
+  --xs-card-pad: 15px;
+}
+.xs-products[data-xs-look="18"] .xs-products__extras {
+  --xs-card-pad: 25px;
+}
+.xs-products[data-xs-look="21"] .xs-products__extras {
+  --xs-card-pad: 10px;
+}
+.xs-products:is([data-xs-look="04"], [data-xs-look="06"], [data-xs-look="09"], [data-xs-look="10"], [data-xs-look="15"], [data-xs-look="21"], [data-xs-look="22"]) .xs-products__extras {
+  align-items: center;
+}
+/* Level along the row, whatever the names above it took. */
+.xs-products__card:has(> .xs-products__extras) {
+  display: flex;
+  flex-direction: column;
+}
+.xs-products__extras {
+  flex: 1;
+}
+.xs-products__buy {
+  align-self: stretch;
+  margin-top: auto;
+}
+.xs-products__buy > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--xs-button, var(--color-primary));
+  color: var(--color-on-primary, #fff);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
 }
 @media (max-width: 1199px) {
   .xs-products__grid {

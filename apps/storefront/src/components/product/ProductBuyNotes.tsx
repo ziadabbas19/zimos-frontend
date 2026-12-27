@@ -10,14 +10,16 @@ import { HolidayNote } from "../holiday/HolidayNote";
 /**
  * Under the product page's price: what buying the chosen variant means — a
  * pre-order with its ship date and the merchant's message, the product's
- * purchase limits, and a store on holiday. Each line shows only when its
- * feature is switched on and the API says so; all of them are known when the
- * page arrives.
+ * purchase limits, the days delivery takes, and a store on holiday. Each line
+ * shows only when its feature is switched on and the API says so; all of them
+ * are known when the page arrives.
  */
 export function ProductBuyNotes({ product, preorder }: { product: unknown; preorder: StorefrontPreorder | null }) {
-  const { t, intlLocale } = useStore();
+  const { t, intlLocale, store } = useStore();
   const limits = PURCHASE_LIMITS_ENABLED ? limitLines(product, t.buyInfo) : [];
   const date = preorder ? formatShopDay(preorder.shipsAt, intlLocale) : "";
+  // The days on the store's own shipping rates; a pre-order goes by its ship date instead.
+  const days = store?.deliveryDays && !preorder ? store.delivery?.days : null;
   return (
     <>
       {preorder && (
@@ -30,6 +32,7 @@ export function ProductBuyNotes({ product, preorder }: { product: unknown; preor
         </div>
       )}
       {limits.length > 0 && <p className="mt-2 text-sm text-ink-soft">{limits.join(" · ")}</p>}
+      {days && <p className="mt-2 text-sm text-ink-soft">{t.buyInfo.deliveryDays(days.min, days.max)}</p>}
       {/* A store on holiday: «الطلبات هتتشحن من …», or «الطلبات موقوفة مؤقتًا» while orders are paused. */}
       <HolidayNote className="mt-2" />
     </>

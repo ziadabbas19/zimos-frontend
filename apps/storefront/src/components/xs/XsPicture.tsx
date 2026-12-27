@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactEventHandler } from "react";
 import { DEVICES, perDevice, wholeIn, type Device, type PerDevice } from "@/lib/deviceValue";
 import { storePictureAt, storeSrcSet } from "@/lib/storePicture";
 import { xsCopy, xsPicturePath, xsSources } from "@/lib/xsPicture";
@@ -81,6 +81,7 @@ export function XsPicture({
   size,
   loading,
   sizes,
+  onLoad,
 }: {
   src: string;
   alt: string;
@@ -96,6 +97,8 @@ export function XsPicture({
   loading?: "eager" | "lazy";
   /** How wide the band draws it at each screen, for the browser to pick a copy of a merchant's upload. */
   sizes?: string;
+  /** For a client component that waits for the picture (a card's second one). */
+  onLoad?: ReactEventHandler<HTMLImageElement>;
 }) {
   const path = xsPicturePath(src);
   const own = sizeAttributes(size);
@@ -117,6 +120,7 @@ export function XsPicture({
       loading={loading ?? (eager ? undefined : "lazy")}
       decoding="async"
       fetchPriority={eager ? "high" : undefined}
+      onLoad={onLoad}
       data-xs-pic={pic}
       data-xs-tpl={path ? "" : undefined}
       style={own.style}

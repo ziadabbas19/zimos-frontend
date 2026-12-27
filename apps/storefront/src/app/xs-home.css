@@ -1800,7 +1800,7 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: #0d0d0d;
+  background: var(--xs-own-accent, #0d0d0d);
   color: #fff;
   cursor: pointer;
 }

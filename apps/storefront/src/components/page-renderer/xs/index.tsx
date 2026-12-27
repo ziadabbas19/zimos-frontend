@@ -162,7 +162,7 @@ function XsBannersElement({ props, locale, editable, eager }: ElementProps) {
     );
   });
   return (
-    <div className="xs-banners" data-xs-look={look} data-variant={variant} data-wide={props.wide === true ? "" : undefined}>
+    <div className="xs-banners" data-xs-look={look} data-variant={variant} data-wide={props.wide === true ? "" : undefined} data-clear={bool(props, "veil", true) ? undefined : ""}>
       {heading || intro ? (
         <div className="xs-banners__intro">
           {heading ? <h2>{heading}</h2> : null}

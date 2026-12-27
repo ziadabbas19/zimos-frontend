@@ -215,8 +215,18 @@ export function productHref(slugOrId: string): string {
   return `/products/${encodeURIComponent(slugOrId)}`;
 }
 
-export function collectionHref(collectionId: string): string {
-  return `/?collection=${encodeURIComponent(collectionId)}#products`;
+export function collectionHref(slugOrId: string): string {
+  return `/products?collection=${encodeURIComponent(slugOrId)}`;
+}
+
+/**
+ * The collection an address opens, or null: `/products?collection=<slug>`, or
+ * `/?collection=<id>#products` as links were written until now (the storefront
+ * sends both to the same listing).
+ */
+export function collectionOf(href: string): string | null {
+  const query = href.split("#")[0]?.split("?")[1];
+  return query ? new URLSearchParams(query).get("collection") : null;
 }
 
 /** What a saved link points at, for a link saved without a `kind` (hand-edited data). */

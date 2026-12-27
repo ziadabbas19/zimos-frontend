@@ -9,6 +9,15 @@ import { ALWAYS_LIGHT_ENABLED } from "@/lib/features";
 export const metadata: Metadata = {
   title: "Zimos Store",
   description: "Storefront powered by Zimos",
+  // Named here and kept in public/, not as Next's icon files in app/: those are written into every page beside
+  // whatever a store names, and a browser given a 48px .ico next to the merchant's picture took the .ico.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/icon.png", type: "image/png" },
+    ],
+    apple: "/apple-icon.png",
+  },
 };
 
 /** Set the theme class before first paint — no flash of the wrong theme. */

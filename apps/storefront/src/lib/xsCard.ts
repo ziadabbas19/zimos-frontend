@@ -1,0 +1,52 @@
+import type { StorefrontProduct } from "@store-builder/api-client";
+import { colourOf } from "./railGarment";
+
+/**
+ * What a template's product card may carry beside its picture, name and price.
+ * Each is the merchant's to switch on (Store look → Template look), saved with
+ * the look's other choices in `themeSettings.xsTokens`:
+ *
+ *   cardButton   "Add to cart" on the card, or "Choose options" for a product with some
+ *   cardSaving   "You save 120 EGP" under a reduced price
+ *   cardColours  a dot for each colour the product comes in
+ *   cardStars    its stars, once it has a counted review
+ *
+ * A store that chose none keeps the card its template drew.
+ */
+export interface CardExtras {
+  button: boolean;
+  saving: boolean;
+  colours: boolean;
+  stars: boolean;
+}
+
+/** The card as its template drew it. */
+export const PLAIN_CARD: CardExtras = { button: false, saving: false, colours: false, stars: false };
+
+export function readCardExtras(raw: unknown): CardExtras {
+  const saved = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  return { button: saved.cardButton === true, saving: saved.cardSaving === true, colours: saved.cardColours === true, stars: saved.cardStars === true };
+}
+
+const COLOUR_OPTION = /colou?r|لون/i;
+
+/**
+ * The colours a product still sells in, in the merchant's order: the swatch
+ * picked for each, else a name we can paint. One with neither is left out.
+ */
+export function cardColours(product: Pick<StorefrontProduct, "variants"> & { options?: unknown }): Array<{ name: string; hex: string }> {
+  const key = product.variants.flatMap((variant) => Object.keys(variant.optionValues ?? {})).find((name) => COLOUR_OPTION.test(name));
+  if (!key) return [];
+  const display = (Array.isArray(product.options) ? product.options : []).find((option) => option && typeof option === "object" && (option as { name?: unknown }).name === key) as
+    | { values?: unknown; swatches?: Record<string, unknown> }
+    | undefined;
+  const sold = new Set(product.variants.filter((variant) => variant.inStock).map((variant) => variant.optionValues?.[key]).filter(Boolean) as string[]);
+  const order = Array.isArray(display?.values) ? display.values.filter((value): value is string => typeof value === "string") : [];
+  return [...new Set([...order, ...sold])]
+    .filter((name) => sold.has(name))
+    .flatMap((name) => {
+      const swatch = display?.swatches?.[name];
+      const hex = typeof swatch === "string" && /^#[0-9a-f]{6}$/i.test(swatch) ? swatch : colourOf(name);
+      return hex ? [{ name, hex }] : [];
+    });
+}
