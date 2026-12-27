@@ -25,7 +25,6 @@ import {
   IconWarning,
 } from "@/components/icons";
 import { Button, Input, cn } from "@store-builder/ui";
-import { useWorkspace } from "@/context/WorkspaceContext";
 import { HelpMark } from "@/components/HelpMark";
 import { TextField } from "@/components/Field";
 import { Segmented } from "@/components/Segmented";
@@ -143,7 +142,6 @@ export function StoreLookPanel({
   const ui = lookUi(locale);
   const t = themeUi(locale);
   const catalog = useThemeCatalog();
-  const { currentWorkspace } = useWorkspace();
   useThemeFonts();
 
   const sheet = variant === "sheet";
@@ -170,7 +168,7 @@ export function StoreLookPanel({
   const [open, setOpen] = useState<LookPage | null>(null);
   /** The page just left: its row takes the focus back. */
   const [left, setLeft] = useState<LookPage | null>(null);
-  const wearsTemplate = typeof currentWorkspace?.themeSettings?.xsLook === "string" && currentWorkspace.themeSettings.xsLook !== "";
+  const wearsTemplate = look.xsLook !== undefined;
 
   const pageTitle: Record<LookPage, string> = {
     styles: t.presets,
@@ -681,6 +679,7 @@ export function AnnouncementSection({
             hint={announcement.background ? ui.announcementColorSetHint : ui.storeDefaultColor}
             value={announcement.background}
             fallback={DEFAULT_PRIMARY}
+            unset={ui.storeColor}
             onChange={(hex) => onChange({ ...announcement, background: hex }, "look:announcement:background")}
             swatches={BRAND_COLOR_PRESETS}
           />
@@ -689,6 +688,7 @@ export function AnnouncementSection({
             hint={announcement.color ? ui.announcementColorSetHint : ui.storeDefaultColor}
             value={announcement.color}
             fallback="#FFFFFF"
+            unset={ui.storeColor}
             onChange={(hex) => onChange({ ...announcement, color: hex }, "look:announcement:color")}
             swatches={BAR_TEXT_SWATCHES}
           />

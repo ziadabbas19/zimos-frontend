@@ -25,8 +25,8 @@ export function OptionPicker({
   isAvailable: (value: string) => boolean;
   onSelect: (value: string) => void;
 }) {
-  const { locale } = useStore();
-  const text = productPageText(locale);
+  const { locale, store } = useStore();
+  const text = productPageText(locale, store?.currencyFormat);
   const type = display?.displayType ?? "buttons";
 
   const legend = (

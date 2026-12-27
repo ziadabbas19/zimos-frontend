@@ -2,9 +2,8 @@
 
 import type { CartRewardsQuote } from "@store-builder/api-client";
 import { useTweenedNumber } from "@store-builder/ui/cart-rewards";
-import { pickText } from "@/lib/i18n";
 import { rewardsLocale } from "@/lib/cartRewards";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 
 /**
  * The cart rewards' rows in an order summary (the drawer, the cart page, the
@@ -28,7 +27,7 @@ const TEXT = {
 /** The reward's row ("Reward: 5% off  −EGP 75"); a free-shipping reward shows in the shipping row instead. */
 export function RewardDiscountRow({ rewards, currency }: { rewards: CartRewardsQuote | null; currency?: string }) {
   const { locale, money } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const amount = useTweenedNumber(rewards && rewards.applied && !rewards.applied.freeShipping ? rewards.discountAmount : 0);
   if (!rewards || !rewards.applied || rewards.applied.freeShipping || rewards.discountAmount <= 0) return null;
   return (
@@ -42,7 +41,7 @@ export function RewardDiscountRow({ rewards, currency }: { rewards: CartRewardsQ
 /** The store's automatic discount, as the quote says the order gets it (none when the reward replaced it). */
 export function AutomaticDiscountRow({ amount, currency }: { amount: number; currency?: string }) {
   const { locale, money } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const shown = useTweenedNumber(amount);
   if (amount <= 0) return null;
   return (
@@ -60,7 +59,7 @@ export function AutomaticDiscountRow({ amount, currency }: { amount: number; cur
  */
 export function SavedBanner({ rewards, lineSavings = 0, currency, className = "" }: { rewards: CartRewardsQuote | null; lineSavings?: number; currency?: string; className?: string }) {
   const { locale, money } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const target = rewards ? rewards.savedAmount : lineSavings;
   const amount = useTweenedNumber(target);
   if (target <= 0) return null;

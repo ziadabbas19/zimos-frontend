@@ -1729,6 +1729,21 @@
 [dir="rtl"] .xs-reels__product {
   direction: rtl;
 }
+/* A video from another site keeps its own buttons at its foot: its product stands under it, in the card. */
+.xs-reels__card[data-embed] .xs-reels__product {
+  position: relative;
+  inset: auto;
+  margin-top: 10px;
+  border-color: color-mix(in srgb, var(--xs-ink) 12%, transparent);
+  background: color-mix(in srgb, var(--xs-ink) 5%, var(--xs-ground));
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.xs-reels__card[data-embed] :is(.xs-reels__name, .xs-reels__price) {
+  color: var(--xs-ink);
+  text-shadow: none;
+}
 .xs-reels__thumb {
   width: 52px;
   height: 52px;

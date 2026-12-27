@@ -1,4 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
@@ -32,6 +34,13 @@ describe("reels from another site", () => {
     fireEvent.click(screen.getByRole("button", { name: "Play video: b" }));
     expect(container.querySelectorAll("iframe")).toHaveLength(1);
     expect(screen.getByTitle("b")).toBeTruthy();
+  });
+
+  it("marks the card, whose product then stands under the player and not over the page", () => {
+    const { container } = render(<XsReels heading="" text="" labels={labels} cards={[card("a", { embed: embed("Caaaaa1") }), card("f", { video: "https://cdn.example.com/f.mp4" })]} />);
+    expect(Array.from(container.querySelectorAll(".xs-reels__card")).map((el) => el.hasAttribute("data-embed"))).toEqual([true, false]);
+    const css = readFileSync(resolve(__dirname, "../../../app/xs-home.css"), "utf8");
+    expect(css).toMatch(/\.xs-reels__card\[data-embed\] \.xs-reels__product \{[^}]*position: relative/);
   });
 
   it("turning a file's sound on closes the player", () => {

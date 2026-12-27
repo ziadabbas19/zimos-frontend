@@ -137,6 +137,13 @@
   border-color: var(--xs-highlight, var(--xs-accent, var(--xs-button)));
   background: var(--xs-highlight, var(--xs-accent, var(--xs-button)));
 }
+/* On a band in the brand's colour the button turns to the band's own pair (page-renderer/layout.ts), or it is lost in it. */
+.brand-theme[data-xs-shell] [data-zt-bg="primary"] .zt-btn-primary,
+.brand-theme[data-xs-shell] [data-zt-bg="primary"] .zt-btn-primary:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
 .brand-theme[data-xs-shell] .zt-btn-secondary {
   border: 1px solid var(--xs-ink);
   border-radius: var(--xs-btn-radius, 0);

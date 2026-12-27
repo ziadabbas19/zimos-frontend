@@ -1,7 +1,8 @@
 "use client";
 
 import { useId } from "react";
-import { pickText, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
+import { useCopy } from "@/lib/StoreContext";
 
 const COPY = {
   en: {
@@ -50,7 +51,7 @@ export function MarketingConsentField({
   incentive?: string | null;
   className?: string;
 }) {
-  const t = pickText(COPY, locale);
+  const t = useCopy(COPY, locale);
   const id = useId();
   const hintId = `${id}-hint`;
   return (

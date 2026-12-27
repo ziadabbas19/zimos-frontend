@@ -42,7 +42,8 @@ export function BackToTop({ label }: { label: string }) {
       title={label}
       tabIndex={shown ? 0 : -1}
       aria-hidden={!shown}
-      className={`${iconBtn} fixed bottom-24 end-4 z-30 shadow-md transition-opacity duration-200 motion-reduce:transition-none md:bottom-6 ${
+      // `!`: the shared icon button is `relative`, which would leave this one a strip of its own under the footer.
+      className={`${iconBtn} !fixed bottom-24 end-4 z-30 shadow-md transition-opacity duration-200 motion-reduce:transition-none md:bottom-6 ${
         shown ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
     >

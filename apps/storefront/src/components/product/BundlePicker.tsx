@@ -32,7 +32,6 @@ const TEXT = {
     piece: (n: number) => `Piece ${n}`,
     pickEach: "Choose each piece",
     soldOut: "out of stock",
-    addToCart: "Add to cart",
     adding: "Adding…",
     added: "Added to cart",
     addFailed: "Couldn't add it to your cart.",
@@ -46,7 +45,6 @@ const TEXT = {
     piece: (n: number) => `القطعة ${new Intl.NumberFormat("ar-EG").format(n)}`,
     pickEach: "اختر كل قطعة",
     soldOut: "نفدت الكمية",
-    addToCart: "أضف إلى السلة",
     adding: "جارٍ الإضافة…",
     added: "تمت الإضافة إلى السلة",
     addFailed: "تعذّرت الإضافة إلى السلة.",
@@ -319,7 +317,7 @@ export function BundleAddToCartButton({ selection, disabled }: { selection: Bund
     <div>
       <button type="button" onClick={() => void add()} disabled={disabled || status === "loading"} className={`${btnSecondary} w-full`}>
         {status === "added" ? <CheckIcon /> : <CartGlyph />}
-        {status === "loading" ? text.adding : status === "added" ? text.added : text.addToCart}
+        {status === "loading" ? text.adding : status === "added" ? text.added : t.product.addToCart}
       </button>
       <p aria-live="polite" className="mt-2 text-sm text-danger empty:hidden">
         {status === "error" ? problem : ""}

@@ -7,6 +7,7 @@ import { FilterTabs } from "@/components/FilterTabs";
 import { Modal } from "@/components/Modal";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
+import { ImageUrlInput } from "@/pages/catalog/components/ImageUrlInput";
 
 const STRINGS = {
   en: {
@@ -206,8 +207,8 @@ function SeoForm({ seo, showNoindex, hint, onSave }: { seo: Record<string, unkno
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="ps-image">{t.image}</Label>
-        <Input id="ps-image" type="url" dir="ltr" maxLength={1000} value={image} aria-describedby="ps-image-hint" onChange={(e) => setImage(e.target.value)} />
-        <p id="ps-image-hint" className="text-sm text-ink-soft">
+        <ImageUrlInput id="ps-image" value={image} onChange={setImage} />
+        <p className="text-sm text-ink-soft">
           {t.imageHint}
         </p>
       </div>

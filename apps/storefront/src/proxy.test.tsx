@@ -48,6 +48,18 @@ describe("proxy with merchant domains off (the default)", () => {
     expect(plain.headers.get("x-middleware-request-x-zimos-view")).toBeNull();
     const junk = await proxy(request("localhost:3000", "/store/8a890c19-3e54-4ed1-8dca-74e98b638f9b/cart?zimos-view=../x"));
     expect(junk.headers.get("x-middleware-request-x-zimos-view")).toBeNull();
+    // The page being edited has it in its path.
+    const edited = await proxy(request("localhost:3000", `/store/8a890c19-3e54-4ed1-8dca-74e98b638f9b/preview/${token}`));
+    expect(edited.headers.get("x-middleware-request-x-zimos-view")).toBe(token);
+  });
+
+  it("names the store of the page for <html>'s language, whatever a visitor sends", async () => {
+    vi.stubGlobal("fetch", vi.fn());
+    const ref = async (url: string, host: string) =>
+      (await proxy(new NextRequest(url, { headers: { host, "x-store-ref": "other" } }))).headers.get("x-middleware-request-x-store-ref");
+    expect(await ref("http://shop.zimos.co/cart", "shop.zimos.co")).toBe("shop");
+    expect(await ref("http://localhost:3000/store/8a890c19-3e54-4ed1-8dca-74e98b638f9b/cart", "localhost:3000")).toBe("8a890c19-3e54-4ed1-8dca-74e98b638f9b");
+    expect(await ref("http://localhost:3000/about", "localhost:3000")).toBeNull();
   });
 
   it("stays off for any value but exactly \"true\"", async () => {

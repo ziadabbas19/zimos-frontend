@@ -17,8 +17,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * time left computed on the server would be stale for later visitors.
  */
 export function OfferCountdown({ endsAt }: { endsAt: string }) {
-  const { locale } = useStore();
-  const text = productPageText(locale);
+  const { locale, store } = useStore();
+  const text = productPageText(locale, store?.currencyFormat);
   const router = useRouter();
   const end = new Date(endsAt).getTime();
   const [left, setLeft] = useState<number | null>(null);

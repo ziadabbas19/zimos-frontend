@@ -146,6 +146,10 @@ describe("the console's words", () => {
     assert.equal(SIGN_OUT_STRINGS.en.title, "Sign out?");
     assert.equal(SIGN_OUT_STRINGS.en.body, "You'll need to sign in again to open the console.");
     assert.equal(NAV_LABELS_AR.Overview, "نظرة عامة");
+    const nav = read("../../lib/nav.ts");
+    const labels = [...nav.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(labels.length > 20);
+    assert.deepEqual(labels.filter((label) => !NAV_LABELS_AR[label]), [], "menu entries with no Arabic name");
   });
 
   it("the look's rows say what the dashboard's say", () => {

@@ -3,10 +3,9 @@
 import { useEffect, useId, useState } from "react";
 import type { StorefrontProduct, StorefrontVariant } from "@store-builder/api-client";
 import { createStorefrontApiClient } from "@/lib/apiClient";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { variantLabel } from "@/lib/product";
 import { input, label as labelClass } from "../ui";
-import { pickText } from "@/lib/i18n";
 
 const TEXT = {
   ar: { choose: "اختر أحد الخيارات", soldOut: "نفدت الكمية" },
@@ -32,7 +31,7 @@ export function OfferVariantPicker({
   disabled?: boolean;
 }) {
   const { locale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const id = useId();
   const variants = (product?.variants ?? []).filter((v) => variantLabel(v));
   if (variants.length < 2) return null;

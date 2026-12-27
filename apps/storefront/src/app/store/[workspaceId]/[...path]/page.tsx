@@ -1,31 +1,17 @@
 import type { Metadata } from "next";
 import { decodeSegment } from "@/lib/urlRedirects";
 import { redirectIfMoved } from "@/lib/urlRedirectsServer";
-import { cache } from "react";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { PageRenderer } from "@/components/page-renderer";
-import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
+import { getPublishedPage, hasMainHeading, pageTitle, seoText } from "@/lib/publishedPage";
 import { storeHref } from "@/lib/storeHref";
 import { getStoreLocale } from "@/lib/storeLocale";
-import { getStoreMeta, isStoreUnavailable } from "@/lib/storeMeta";
-import type { StorefrontPageResult } from "@store-builder/api-client";
+import { getStoreMeta } from "@/lib/storeMeta";
 import { getStoreBasePath } from "@/lib/storeRoute";
 
 export const revalidate = 60;
 
 type Params = Promise<{ workspaceId: string; path: string[] }>;
-
-/** Deduped so generateMetadata and the page share one API call. */
-const getPublishedPage = cache(async (workspaceId: string, pagePath: string): Promise<StorefrontPageResult> => {
-  const client = await createServerStorefrontApiClient();
-  try {
-    return await client.getStorefrontPage(workspaceId, pagePath);
-  } catch (err) {
-    // The store layout draws the unavailable page; nothing to render here.
-    if (isStoreUnavailable(err)) return { kind: "notFound" };
-    throw err;
-  }
-});
 
 function pathOf(path: string[] | undefined) {
   // Next hands the segments already URL-decoded; the API normalises casing and
@@ -47,7 +33,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { page } = result.data;
   const title = page.og?.title || page.title;
   return {
-    title,
+    title: pageTitle(seoText(page.seo, "ogTitle") ?? seoText(page.seo, "title"), title),
     description: page.og?.description || undefined,
     alternates: { canonical },
     // "Hide from search engines" in the page settings.
@@ -104,6 +90,7 @@ export default async function CustomStorePage({ params }: { params: Params }) {
 
   return (
     <main className="flex-1">
+        {hasMainHeading(page.tree) ? null : <h1 className="sr-only">{page.title}</h1>}
         <PageRenderer
           tree={page.tree}
           workspaceId={workspaceId}

@@ -8,9 +8,10 @@ import { firstImage } from "@/lib/product";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { ProductAction, type Props, linkOf, pricing, safeUrl, str } from "../showcase/shared";
 import { XsJourney, XsReels } from "../lazy";
-import type { XsHomeProps } from "./home";
+import { Empty, type XsHomeProps } from "./home";
 import type { XsReelEmbed } from "./XsReels";
 import { listed } from "./listed";
+import { emptyBandHint, xsCopy } from "./copy";
 
 /**
  * Bands built around products the merchant names one by one (by their address
@@ -103,7 +104,7 @@ export async function XsJourneyElement({ props, look, workspaceId, currency, loc
       <article key={stage.key} className="xs-journey__card">
         <div className="xs-journey__media">
           {image ? (
-            <XsPicture src={image} alt={product?.name ?? ""} className="xs-journey__img" />
+            <XsPicture src={image} alt={product?.name ?? ""} className="xs-journey__img" sizes="(max-width: 767px) 100vw, 50vw" />
           ) : (
             <span className="xs-journey__placeholder" aria-hidden="true" />
           )}
@@ -163,7 +164,7 @@ export async function XsJourneyElement({ props, look, workspaceId, currency, loc
         {str(props, "text") ? <p>{str(props, "text")}</p> : null}
       </header>
       <XsJourney
-        label={heading || (locale === "ar" ? "تسوّق حسب احتياجك" : "Shop by need")}
+        label={heading || xsCopy(locale).byNeed}
         tabs={stages.map(({ key, icon, pain, name }) => ({ key, icon, pain, name }))}
         panels={panels}
       />
@@ -195,7 +196,7 @@ function reelVideo(source: string): { file: string | null; embed: XsReelEmbed | 
  * else the product page). The row scrolls sideways; only one video plays.
  * A video kept on another site shows its picture until it is pressed.
  */
-export async function XsReelsElement({ props, look, workspaceId, currency, locale }: XsHomeProps): Promise<ReactNode> {
+export async function XsReelsElement({ props, look, workspaceId, currency, locale, editable }: XsHomeProps): Promise<ReactNode> {
   const items = listed(props, "items", 12).map(({ item, at }) => ({
     key: `${at}`,
     video: reelVideo(str(item, "video")),
@@ -244,7 +245,7 @@ export async function XsReelsElement({ props, look, workspaceId, currency, local
       };
     })
     .filter((card): card is NonNullable<typeof card> => card !== null);
-  if (cards.length === 0) return null;
+  if (cards.length === 0) return <Empty editable={editable} message={emptyBandHint("reels", locale)} />;
   const ar = locale === "ar";
   return (
     <div className="xs-reels" data-xs-look={look}>
@@ -256,9 +257,9 @@ export async function XsReelsElement({ props, look, workspaceId, currency, local
           prev: ar ? "السابق" : "Previous",
           next: ar ? "التالي" : "Next",
           sound: ar ? "تشغيل الصوت" : "Turn the sound on",
-          open: ar ? "افتح المنتج" : "Open the product",
+          open: xsCopy(locale).openProduct,
           play: getDictionary(locale).renderer.playVideo,
-          watchOn: ar ? "شاهده على {site}" : "Watch it on {site}",
+          watchOn: xsCopy(locale).watchOn,
         }}
       />
     </div>

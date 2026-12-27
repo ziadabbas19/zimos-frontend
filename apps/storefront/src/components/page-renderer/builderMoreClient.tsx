@@ -8,9 +8,8 @@ import { useStoreBasePath } from "@/components/StoreRoute";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { useCart } from "@/lib/CartProvider";
 import { useCartSheet } from "@/lib/cartSheet";
-import { pickText } from "@/lib/i18n";
 import { readPick, usePick } from "@/lib/pagePicks";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { storeHref } from "@/lib/storeHref";
 import { getVisitorId } from "@/lib/visitorId";
 import { btnSecondary, focusRing } from "../ui";
@@ -67,7 +66,7 @@ export function CartActionButton({
   const { addItem, openDrawer } = useCart();
   const { afterAdd } = useCartSheet(openDrawer);
   const { locale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const router = useRouter();
   const basePath = useStoreBasePath();
   const [picked, setPicked] = useState<string | null>(null);
@@ -155,7 +154,7 @@ export function PickedPrice({
 /** 1–5 stars as a radio group: arrow keys move, the pick is the value. */
 export function StarsInput({ label, value, onChange, id }: { label: string; value: number; onChange: (n: number) => void; id: string }) {
   const { locale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   return (
     <fieldset>
       <legend className="mb-1.5 block text-sm font-medium text-ink" id={`${id}-legend`}>

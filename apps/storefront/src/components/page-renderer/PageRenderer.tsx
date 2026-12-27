@@ -112,6 +112,11 @@ function isBand(element: PageElement): boolean {
   return typeof element?.type === "string" && (isShowcaseElement(element.type) || isXsElement(element.type));
 }
 
+/** Whether a section holds the merchant's own HTML: its frame has no width of its own either. */
+function holdsFrame(section: PageSection): boolean {
+  return (section.rows ?? []).some((row) => (row.columns ?? []).some((column) => (column.elements ?? []).some((element) => element.type === "html_block")));
+}
+
 function holdsBand(section: PageSection): boolean {
   const rows = Array.isArray(section.rows) ? section.rows : [];
   return rows.some((row) => (Array.isArray(row?.columns) ? row.columns : []).some((column) => (Array.isArray(column?.elements) ? column.elements : []).some(isBand)));
@@ -507,7 +512,7 @@ function SectionNode({ section, ctx, hero = false }: { section: PageSection; ctx
       data-zf-node={font ? "" : undefined}
     >
       {/* `data-zt-band`: a wrapper that its section centres as a flex item (the preview does that while a section's height is being dragged) would be only as wide as its content (store-sections.css). */}
-      <div className={inner} data-zt-band={band ? "" : undefined}>
+      <div className={inner} data-zt-band={band || holdsFrame(section) ? "" : undefined}>
         {rows.map((row) => (
           <RowNode key={row.id} row={row} ctx={inside} />
         ))}

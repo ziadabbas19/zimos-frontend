@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { DEVICES, perDevice, wholeIn, type Device, type PerDevice } from "@/lib/deviceValue";
+import { storePictureAt, storeSrcSet } from "@/lib/storePicture";
 import { xsCopy, xsPicturePath, xsSources } from "@/lib/xsPicture";
 
 /** A picture's own size, in pixels, per screen — set by dragging its corner on the editor's canvas. */
@@ -54,8 +55,10 @@ function sizeAttributes(size: XsPictureSize | null | undefined): { style?: CSSPr
 /**
  * A picture in an imported template's band. A template picture comes as its
  * AVIF or WebP copy — a smaller one on a phone — at the size it always had
- * (lib/xsPicture xsSources); anything else — a merchant's upload — is the
- * plain <img> it always was. The <picture> takes no
+ * (lib/xsPicture xsSources). A merchant's upload comes in resized copies when
+ * the caller says how wide it is drawn (`sizes`, for a picture its band sizes,
+ * never one left at its own size); without it, it is the plain <img> it always
+ * was. The <picture> takes no
  * box of its own (`.xs-pic`, display: contents), so every rule written for the
  * <img> still holds.
  *
@@ -77,6 +80,7 @@ export function XsPicture({
   pic,
   size,
   loading,
+  sizes,
 }: {
   src: string;
   alt: string;
@@ -90,13 +94,19 @@ export function XsPicture({
   size?: XsPictureSize | null;
   /** "eager" for a picture lazy loading never reaches (one under another, as in a stack of cards), without the first-paint priority `eager` gives. */
   loading?: "eager" | "lazy";
+  /** How wide the band draws it at each screen, for the browser to pick a copy of a merchant's upload. */
+  sizes?: string;
 }) {
   const path = xsPicturePath(src);
   const own = sizeAttributes(size);
-  // Bundled or merchant media: arbitrary URLs (no next/image allowlist).
-  // eslint-disable-next-line @next/next/no-img-element
+  const copies = !path && sizes ? storeSrcSet(src, sizes) : null;
+  // Bundled or merchant media: arbitrary URLs (no next/image allowlist). `srcSet` stands before `src`,
+  // so the browser never starts on the full upload.
   const img = (
+    // eslint-disable-next-line @next/next/no-img-element
     <img
+      sizes={copies?.sizes}
+      srcSet={copies?.srcSet}
       src={src}
       alt={alt}
       className={className}
@@ -128,11 +138,23 @@ export function XsPicture({
  * Asks for a band's background picture (a slide, a page-title banner) ahead
  * of the stylesheet that names it: the copy lib/xsPicture's xsBackground
  * gives a wider screen, or the one it gives a phone. For the page's opening
- * band only — its picture is the page's largest paint.
+ * band only — its picture is the page's largest paint. `phone` is the picture a
+ * phone has of its own, when it has one.
  */
-export function XsBackgroundPreload({ src }: { src: string }) {
-  const path = xsPicturePath(src);
-  if (!path) return <link rel="preload" as="image" href={src} fetchPriority="high" />;
+export function XsBackgroundPreload({ src, phone }: { src: string; phone?: string | null }) {
+  const path = phone ? null : xsPicturePath(src);
+  if (!path) {
+    const wide = storePictureAt(src, 1920) ?? src;
+    const small = phone ? (storePictureAt(phone, 1200) ?? phone) : (storePictureAt(src, 1200) ?? src);
+    if (small === wide) return <link rel="preload" as="image" href={wide} fetchPriority="high" />;
+    return (
+      <>
+        {/* A template's picture beside a phone picture of its own: its copies are named by the stylesheet alone. */}
+        {xsPicturePath(src) ? null : <link rel="preload" as="image" href={wide} media="(min-width: 768px)" fetchPriority="high" />}
+        <link rel="preload" as="image" href={small} media="(max-width: 767px)" fetchPriority="high" />
+      </>
+    );
+  }
   return (
     <>
       <link rel="preload" as="image" href={xsCopy(path, 1600, "avif")} type="image/avif" media="(min-width: 768px)" fetchPriority="high" />

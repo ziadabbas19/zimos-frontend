@@ -102,6 +102,8 @@ export interface PreviewCanvas {
   shellLabels?: Record<ShellPart, string>;
   /** Unsaved header/footer settings, applied in the frame without a reload. Null shows the saved ones. */
   shell?: ShellPreview | null;
+  /** The imported template the look wears: the storefront's server draws it, so another one renders the frame again. */
+  xsLook?: string | null;
   /** The header, footer or announcement bar was clicked in the frame. */
   /** `xsPart`: the template header's part that was clicked (xsShellLayout.ts). */
   onSelectShell?: (part: ShellPart, xsPart?: string) => void;
@@ -492,16 +494,18 @@ export function StorefrontPreview({
 
   // The store's own pages are drawn by the storefront from the look (storePath): another page, or a
   // change to the unsaved look while one shows, renders the frame again — a page at once, a look after a pause.
-  const lastStoreView = useRef<{ path: string; shell: string } | null>(null);
+  // So does another template under any page (the way back to the live look, and undoing it).
+  const wornLook = canvas?.xsLook ?? "";
+  const lastStoreView = useRef<{ path: string; shell: string; worn: string } | null>(null);
   useEffect(() => {
     if (!editing) return;
-    const now = { path: storePath ?? "", shell: storePath ? shellJson : "" };
+    const now = { path: storePath ?? "", shell: storePath ? shellJson : "", worn: wornLook };
     const was = lastStoreView.current;
     lastStoreView.current = now;
-    if (!was || (was.path === now.path && was.shell === now.shell)) return;
+    if (!was || (was.path === now.path && was.shell === now.shell && was.worn === now.worn)) return;
     const handle = window.setTimeout(() => void post(serializedRef.current), was.path !== now.path ? 0 : 300);
     return () => window.clearTimeout(handle);
-  }, [storePath, shellJson, editing, post]);
+  }, [storePath, shellJson, wornLook, editing, post]);
 
   // A drag on the canvas (lib/canvasDrag.ts): held here in a ref, so the
   // pointer moving re-renders nothing. A release that changes the page is one

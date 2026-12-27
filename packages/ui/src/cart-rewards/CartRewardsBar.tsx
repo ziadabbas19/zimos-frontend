@@ -60,9 +60,9 @@ const TEXT = {
   ar: {
     title: "مكافآتك",
     progress: "التقدم نحو المكافآت",
-    appliedNext: (applied: string, amount: string, next: string) => `تم تطبيق ${applied} تلقائيًا، أضف ${amount} لتحصل على ${next}`,
+    appliedNext: (applied: string, amount: string, next: string) => `تم تطبيق ${applied} تلقائيًا، ويتبقى ${amount} للحصول على ${next}`,
     appliedAll: (applied: string) => `تم تطبيق ${applied} تلقائيًا. حصلت على كل المكافآت`,
-    next: (amount: string, next: string) => `أضف ${amount} لتحصل على ${next}`,
+    next: (amount: string, next: string) => `يتبقى ${amount} للحصول على ${next}`,
     allReached: "حصلت على كل المكافآت",
     unlocked: (label: string) => `حصلت على ${label}`,
     notes: {

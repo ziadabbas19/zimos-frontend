@@ -40,6 +40,7 @@ import { stepEdit, type CanvasEdit } from "@/lib/canvasDrag";
 import { EditorScreenProvider, ShellPartFocusProvider, screenOf } from "./editorScreen";
 import { StorePageList, storePageName, storePathOf, type StorePath } from "./StorePageList";
 import { HEADER_ZONES, movePartBeside, withZonesOn, zonesOn, type HeaderZone } from "./xsShellLayout";
+import { WornLookContext } from "./wornLook";
 import { XS_ONLY } from "./xsBlocks";
 import type { ColorMode } from "./storeThemes";
 import { EditorCanvas } from "./shell/EditorCanvas";
@@ -127,11 +128,6 @@ function WebsiteEditor() {
   const [searchParams, setSearchParams] = useSearchParams();
   const workspaceId = useWorkspaceId();
   const { currentWorkspace, refresh: refreshStore } = useWorkspace();
-  const xsLook = typeof currentWorkspace?.themeSettings?.xsLook === "string" && currentWorkspace.themeSettings.xsLook !== "" ? currentWorkspace.themeSettings.xsLook : null;
-  // The imported templates' extras — their bands in the library, their tools on the page, the store's
-  // own pages in the page list, copy and paste — on a store that wears one of those templates (or while
-  // XS_ONLY is on). Any other store's editor is as it was.
-  const xsEditor = xsLook !== null || XS_ONLY;
   // The language shoppers get first: the merchant's choice, else the store's own, Arabic (storefront lib/shopperDisplay).
   const shopperDisplay = currentWorkspace?.themeSettings?.shopperDisplay as { locale?: unknown } | undefined;
   const storeLanguage = shopperDisplay?.locale === "en" ? "en" : "ar";
@@ -142,6 +138,12 @@ function WebsiteEditor() {
   const t = useT(SHELL_STRINGS);
 
   const doc = useEditorDocument(workspaceId, websiteId, searchParams.get("page"));
+  // The look being edited says which template is worn: a site not published yet may wear another than the live store.
+  const xsLook = doc.look.xsLook ?? null;
+  // The imported templates' extras — their bands in the library, their tools on the page, the store's
+  // own pages in the page list, copy and paste — on a store that wears one of those templates (or while
+  // XS_ONLY is on). Any other store's editor is as it was.
+  const xsEditor = xsLook !== null || XS_ONLY;
 
   /**
    * A template logo resized on the canvas (lib/canvasDrag.ts): its height on
@@ -239,6 +241,7 @@ function WebsiteEditor() {
   const [pendingDelete, setPendingDelete] = useState<PageSection | null>(null);
   const [pendingPageDelete, setPendingPageDelete] = useState<WebsitePage | null>(null);
   /** Page the merchant asked to switch to while this page's last changes could not be saved. */
+  const [pendingLookRevert, setPendingLookRevert] = useState(false);
   const [pendingSwitchId, setPendingSwitchId] = useState<string | null>(null);
   /** In-app address the merchant tried to leave for with something unsaved, and what it was. */
   const [pendingLeave, setPendingLeave] = useState<{ to: string; reason: "page" | "look" } | null>(null);
@@ -779,6 +782,7 @@ function WebsiteEditor() {
     // The screen the preview shows: what a per-screen setting is set for (editorScreen.tsx).
     <EditorScreenProvider value={screenOf(roomy ? device : "phone")}>
     <EditorFontsContext.Provider value={editorFonts}>
+    <WornLookContext.Provider value={xsLook}>
     <ShellPartFocusProvider value={shellPartFocus}>
     <div data-slot="editor" className="flex size-full flex-col">
       <EditorToolbar
@@ -889,7 +893,7 @@ function WebsiteEditor() {
                     saving={doc.savingLook}
                     error={doc.lookError}
                     onSave={() => void saveLookNow()}
-                    onRevert={doc.revertLook}
+                    onRevert={() => setPendingLookRevert(true)}
                   />
                 ) : null
               }
@@ -928,7 +932,7 @@ function WebsiteEditor() {
                   workspaceId={workspaceId}
                   tree={tree}
                   look={look}
-                  savedThemeSettings={currentWorkspace?.themeSettings}
+                  savedThemeSettings={doc.isCopy ? undefined : currentWorkspace?.themeSettings}
                   shellDirty={doc.shellDirty}
                   device={roomy ? device : "phone"}
                   onDeviceChange={setDevice}
@@ -1006,7 +1010,7 @@ function WebsiteEditor() {
               <EndPanel>
                 {inspector ?? (
                   <>
-                    <LookIntro onRevert={doc.draftsLook && doc.lookDirty ? doc.revertLook : undefined} onClose={() => setLookShown(false)} />
+                    <LookIntro onRevert={doc.draftsLook && doc.lookDirty ? () => setPendingLookRevert(true) : undefined} onClose={() => setLookShown(false)} />
                     {lookPanel("panel")}
                   </>
                 )}
@@ -1051,7 +1055,7 @@ function WebsiteEditor() {
             savingLook={doc.savingLook}
             // A look that waits as a draft has nothing to save here: it goes live with the publish.
             onSaveLook={doc.draftsLook ? undefined : () => void saveLookNow()}
-            onRevertLook={doc.revertLook}
+            onRevertLook={() => setPendingLookRevert(true)}
           />
           {/* Not a dialog: the store above it stays alive (see PhoneInspectorSheet). */}
           {inspectorOpen && inspector && (
@@ -1185,6 +1189,19 @@ function WebsiteEditor() {
         onConfirm={() => pendingPageDelete && deletePage(pendingPageDelete)}
       />
 
+      <ConfirmDialog
+        open={pendingLookRevert}
+        title={t.lookRevertTitle}
+        description={t.lookRevertBody}
+        confirmLabel={t.lookBack}
+        destructive
+        onCancel={() => setPendingLookRevert(false)}
+        onConfirm={() => {
+          doc.revertLook();
+          setPendingLookRevert(false);
+        }}
+      />
+
       {/* Reached only when the page's last changes could not be stored. */}
       <ConfirmDialog
         open={pendingSwitchId !== null}
@@ -1214,6 +1231,7 @@ function WebsiteEditor() {
       />
     </div>
     </ShellPartFocusProvider>
+    </WornLookContext.Provider>
     </EditorFontsContext.Provider>
     </EditorScreenProvider>
   );

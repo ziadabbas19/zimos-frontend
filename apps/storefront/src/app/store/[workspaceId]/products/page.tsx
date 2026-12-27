@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import {
   ApiError,
   DEFAULT_CATALOG_SETTINGS,
+  storefrontGeneralMeta,
   type StorefrontListing,
   type StorefrontProduct,
 } from "@store-builder/api-client";
@@ -21,6 +22,7 @@ import { StoreLink } from "@/components/StoreRoute";
 import { btnSecondary, container, focusRing } from "@/components/ui";
 import { activeFilterCount, catalogHref, readCatalogState, toListingParams, type CatalogState } from "@/lib/catalogQuery";
 import { getDictionary, type Dictionary, type Locale } from "@/lib/i18n";
+import { pageTitle } from "@/lib/publishedPage";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { getStoreLocale } from "@/lib/storeLocale";
 import { getStoreCollections, getStoreMeta } from "@/lib/storeMeta";
@@ -57,11 +59,11 @@ export async function generateMetadata({ params, searchParams }: { params: Param
       const seo = (found.seo ?? {}) as Record<string, unknown>;
       const seoText = (key: string) => (typeof seo[key] === "string" && (seo[key] as string).trim() ? (seo[key] as string).trim() : undefined);
       const title = seoText("title") ?? found.name;
-      const description = seoText("description") ?? (found.description || undefined);
+      const description = seoText("description") ?? (found.description || t.meta.storeDescription(store.name));
       const image = seoText("imageUrl") ?? found.imageUrl ?? undefined;
       const url = `/products?collection=${encodeURIComponent(found.slug)}`;
       return {
-        title,
+        title: pageTitle(seoText("title"), found.name),
         description,
         ...(seo.noindex === true ? { robots: { index: false, follow: true } } : {}),
         alternates: { canonical: url },
@@ -70,7 +72,13 @@ export async function generateMetadata({ params, searchParams }: { params: Param
       };
     }
   }
-  return { title: t.catalog.allProducts, alternates: { canonical: "/products" } };
+  const title = t.catalog.allProducts;
+  const image = storefrontGeneralMeta(store).seo.ogImageUrl ?? store.logoUrl;
+  return {
+    title,
+    alternates: { canonical: "/products" },
+    openGraph: { type: "website", siteName: store.name, title, url: "/products", ...(image ? { images: [{ url: image, alt: store.name }] } : {}) },
+  };
 }
 
 /**
@@ -143,7 +151,7 @@ export default async function ProductsPage({ params, searchParams }: { params: P
         </EmptyState>
       ) : xsPages ? (
         // A template's own product cards (components/xs/XsShopGrid); the pages below stay the catalogue's.
-        <XsShopGrid look={xsPages.look} workspaceId={workspaceId} products={listing.products} currency={store.currency} locale={locale} />
+        <XsShopGrid opening look={xsPages.look} workspaceId={workspaceId} products={listing.products} currency={store.currency} locale={locale} />
       ) : (
         <ProductGrid products={listing.products} currency={store.currency} locale={locale} />
       )}

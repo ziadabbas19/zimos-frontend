@@ -6,9 +6,8 @@ import { storefrontSizeChart, type SizeChartUnit, type StorefrontSizeChart } fro
 import { CrossIcon } from "@/components/Icons";
 import { backdrop, focusRing, iconBtn, modalLayer, pill, sheet } from "@/components/ui";
 import { createStorefrontApiClient } from "@/lib/apiClient";
-import { pickText } from "@/lib/i18n";
 import { convertSizeCell, sizeChartText } from "@/lib/sizeChart";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { useDialog, useSheetPresence } from "@/lib/useDialog";
 
 /**
@@ -99,7 +98,7 @@ export function SizeGuideLink({
   placement?: "inline" | "corner";
 }) {
   const { locale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const [found, setFound] = useState<{ productId: string; chart: StorefrontSizeChart | null } | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -137,7 +136,7 @@ export function SizeGuideLink({
 
 function SizeGuideSheet({ chart, open, onClose }: { chart: StorefrontSizeChart; open: boolean; onClose: () => void }) {
   const { locale, t } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const titleId = useId();
   const dialogRef = useDialog<HTMLDivElement>({ open, onClose });
   const { present, shown } = useSheetPresence(open);

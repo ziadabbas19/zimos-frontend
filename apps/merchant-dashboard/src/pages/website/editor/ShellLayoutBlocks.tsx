@@ -14,12 +14,12 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { Button, Input, cn } from "@store-builder/ui";
 import { IconClose, IconDragHandle, IconPlus } from "@/components/icons";
-import { useWorkspace } from "@/context/WorkspaceContext";
 import { valueOnDevice, withDeviceValue } from "@/lib/deviceValue";
 import { useEditorLocale } from "./editorLocale";
 import { useEditorScreen, useShellPartFocus } from "./editorScreen";
 import { ImageField } from "./ImageField";
 import { LookBlock, lookIconButtonClass } from "./theme/parts";
+import { useWornLook } from "./wornLook";
 import {
   HEADER_ZONES,
   FOOTER_FEATURE_ICONS,
@@ -91,12 +91,6 @@ const PART_NAMES: Record<HeaderPartType, [string, string]> = {
 
 const SCREEN_NAMES = { base: ["computer", "الكمبيوتر"], tablet: ["tablet", "التابلت"], mobile: ["phone", "الهاتف"] } as const;
 
-function useXsLook(): string | null {
-  const { currentWorkspace } = useWorkspace();
-  const look = currentWorkspace?.themeSettings?.xsLook;
-  return typeof look === "string" && look !== "" ? look : null;
-}
-
 function useListSensors() {
   return useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 }
@@ -167,7 +161,7 @@ function ZoneBox({ zone, children }: { zone: HeaderZone; children: ReactNode }) 
 
 export function HeaderLayoutBlock({ saved, onChange }: { saved: unknown; onChange: (zones: unknown, historyKey?: string) => void }) {
   const locale = useEditorLocale();
-  const look = useXsLook();
+  const look = useWornLook();
   const screen = useEditorScreen();
   const sensors = useListSensors();
   const zones = useMemo(() => zonesOn(saved, screen, look), [saved, screen, look]);
@@ -381,7 +375,7 @@ export function FooterLayoutBlock({
   onChange: (patch: { columns?: unknown; bottom?: unknown; features?: unknown; raised?: boolean; fold?: boolean }, historyKey?: string) => void;
 }) {
   const locale = useEditorLocale();
-  const look = useXsLook();
+  const look = useWornLook();
   const screen = useEditorScreen();
   const sensors = useListSensors();
   if (!look) return null;

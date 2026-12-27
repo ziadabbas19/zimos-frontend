@@ -86,6 +86,8 @@ export const SHELL_STRINGS = {
     lookRevert: "Undo them",
     lookWaiting: "Not published yet",
     lookBack: "Back to the live look",
+    lookRevertTitle: "Go back to the live look?",
+    lookRevertBody: "The colours, header, footer and wording you changed since the last publish go back to what shoppers see now. Undo brings them back until you leave the editor.",
     draftSaved: "Draft saved.",
 
     // --- saving ---
@@ -289,6 +291,8 @@ export const SHELL_STRINGS = {
     lookRevert: "تراجع",
     lookWaiting: "لم ينشر بعد",
     lookBack: "العودة إلى المظهر المنشور",
+    lookRevertTitle: "العودة إلى المظهر المنشور؟",
+    lookRevertBody: "الألوان والرأس والتذييل والكلمات التي غيّرتها منذ آخر نشر تعود كما يراها العملاء الآن. ويمكنك استرجاعها بزر التراجع ما دمت في المحرر.",
     draftSaved: "حفظت المسودة.",
 
     // --- saving ---

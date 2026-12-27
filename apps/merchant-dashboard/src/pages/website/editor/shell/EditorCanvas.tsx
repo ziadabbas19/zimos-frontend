@@ -72,7 +72,7 @@ export function EditorCanvas({
   workspaceId: string;
   tree: PageTree;
   look: StoreLook;
-  /** The workspace's saved themeSettings, which an unsaved header / footer is laid over. */
+  /** The workspace's saved themeSettings, which an unsaved header / footer is laid over; none for a kept copy, whose look is its own. */
   savedThemeSettings: Record<string, unknown> | undefined;
   /** The announcement bar, header or footer have unsaved changes to show. */
   shellDirty: boolean;
@@ -177,6 +177,7 @@ export function EditorCanvas({
         // Only while there is something unsaved to show: otherwise
         // the frame draws the saved header and footer untouched.
         shell: shellDirty ? lookToShellPreview(savedThemeSettings, look) : null,
+        xsLook: look.xsLook ?? null,
         shellScrollRequest,
         onSelectShell,
         onSelect: onSelectSection,

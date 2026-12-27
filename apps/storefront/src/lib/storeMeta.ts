@@ -10,7 +10,7 @@ import {
 } from "@store-builder/api-client";
 import { brandVars } from "./brandTheme";
 import { createServerStorefrontApiClient } from "./serverApiClient";
-import { getEditorView, withEditorLook } from "./editorView";
+import { editorSettings } from "./editorView";
 
 /** What the API tells an unavailable store's page: just enough to name it. */
 export interface UnavailableStore {
@@ -30,6 +30,12 @@ export function isStoreUnavailable(err: unknown): boolean {
   return err instanceof ApiError && err.status === 423 && err.code === "STORE_UNAVAILABLE";
 }
 
+/** "Speak to a woman in Arabic" (dashboard → Purchase form), as part of how the store writes (lib/digits). */
+function addresseeOf(store: StorefrontMeta): Pick<MoneyFormat, "addressee"> {
+  const form = (store.checkout as { form?: { address_feminine?: boolean } } | null | undefined)?.form;
+  return form?.address_feminine === true ? { addressee: "woman" } : {};
+}
+
 /**
  * The store, whether it is serving, and whether it exists — deduped per
  * request. The layout reads this to draw either the store or the "currently
@@ -42,10 +48,9 @@ export const getStoreState = cache(async (workspaceId: string): Promise<StoreSta
   try {
     const store = await client.getStorefrontMeta(workspaceId);
     // The website editor showing this page in its frame: its unsaved look over the saved one (lib/editorView).
-    const view = await getEditorView(workspaceId);
-    const shown = view ? { ...store, themeSettings: withEditorLook(store.themeSettings, view.options) } : store;
+    const shown = { ...store, themeSettings: await editorSettings(workspaceId, store.themeSettings) };
     // How this store writes its numbers (lib/shopperDisplay), known before anything of it is drawn.
-    const currencyFormat = { ...(shown as { currencyFormat?: MoneyFormat }).currencyFormat, ...numberFormatOf(shown.themeSettings) };
+    const currencyFormat = { ...(shown as { currencyFormat?: MoneyFormat }).currencyFormat, ...numberFormatOf(shown.themeSettings), ...addresseeOf(shown) };
     setRequestMoneyFormat(currencyFormat);
     return { kind: "ok", store: { ...shown, currencyFormat } as StorefrontMeta };
   } catch (err) {

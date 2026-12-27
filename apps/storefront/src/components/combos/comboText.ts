@@ -1,4 +1,6 @@
+import { withDigits } from "@/lib/digits";
 import { pickText, type Locale } from "@/lib/i18n";
+import type { MoneyFormat } from "@/lib/moneyFormat";
 
 /**
  * The shopper's words for combos (products sold together at one price): the
@@ -70,6 +72,7 @@ const TEXT = {
 
 export type ComboText = (typeof TEXT)["en"];
 
-export function comboText(locale: Locale): ComboText {
-  return pickText(TEXT, locale);
+/** `format` is how the store writes (lib/digits), from `useStore()`; a server component leaves it out. */
+export function comboText(locale: Locale, format?: MoneyFormat | null): ComboText {
+  return withDigits(pickText(TEXT, locale), format);
 }

@@ -81,6 +81,7 @@ import { CashIcon, CheckIcon } from "../Icons";
 import { cartRewardsShipFree, customFieldsDelta, storefrontProductBundle } from "@store-builder/api-client";
 import { readPick, usePick } from "@/lib/pagePicks";
 import { useProductTest } from "@/lib/productTest";
+import { useStockCheck } from "@/lib/stockCheck";
 import { track } from "@/lib/track";
 import { contentIdOf } from "@/lib/contentId";
 import { emptyOrderFormFor, useStoreCountry } from "@/lib/storeCountry";
@@ -146,7 +147,7 @@ export function ProductLanding({
   const { t, money, locale, store } = useStore();
   // A running A/B test: this visitor's prices (lib/productTest); the price waits until it is known.
   const { product, pending: testPending } = useProductTest(workspaceId, listedProduct);
-  const text = productPageText(locale);
+  const text = productPageText(locale, store?.currencyFormat);
   // The product page's settings (SPEC §7.3), defaults filled in.
   const page = useMemo(() => storefrontProductPage(product), [product]);
   // The store's purchase form layout (settings → purchase form) outranks the
@@ -346,6 +347,15 @@ export function ProductLanding({
   const couponOff = weighedCode ? (weighedCode.applied ? weighedCode.amount : 0) : discountOff(shipping.extras, coupon);
   const total = itemsSubtotal + shipping.amount - (codeShipsFree ? 0 : couponOff) - rewardOff;
 
+  // More pieces than the store can sell: said here and at the stepper, before the form is filled in.
+  const stock = useStockCheck({
+    short: shipping.shortVariantIds ?? null,
+    variantIds: product.variants.map((v) => v.id),
+    variantId: variant?.id,
+    quantity: tier || bundleChoice ? null : quantity,
+  });
+  const stepperMax = Math.min(quantityLimits.max ?? 99, stock.max ?? 99);
+
   // The product's view and the start of its order form, for the store's pixels and analytics
   // (SPEC §13.2), once each per page view; ids as the product feed gives them (lib/contentId).
   const viewTracked = useRef<string | null>(null);
@@ -386,7 +396,7 @@ export function ProductLanding({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || stock.tooMany) return;
 
     const found = validateOrderForm(values, t, fields, { requireZone: Boolean(storeZones && storeZones.length > 0) });
     setErrors(found);
@@ -707,12 +717,12 @@ export function ProductLanding({
           )}
 
           <div role="alert" aria-live="assertive" className="empty:hidden">
-            {formError && (
-              <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">{formError}</p>
+            {(formError || stock.tooMany) && (
+              <p className="rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">{stock.tooMany ? t.form.errors.notEnoughStock : formError}</p>
             )}
           </div>
 
-          <button type="submit" disabled={submitting || !available || holiday.paused} className={btnPrimaryLg}>
+          <button type="submit" disabled={submitting || !available || stock.tooMany || holiday.paused} className={btnPrimaryLg}>
             {redirecting
               ? t.payment.redirecting
               : submitting
@@ -885,12 +895,13 @@ export function ProductLanding({
       )}
 
       {tiers.length === 0 && !bundleChoice && !ps.hide_quantity_selector && (
-        <div className="zt-pdp-qty flex items-center justify-between gap-4">
+        <div className="zt-pdp-qty flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <span id="qty-label" className="text-sm font-semibold text-ink">
             {t.product.quantity}
           </span>
           {/* The same stepper the cart page and the cart drawer use. */}
-          <QuantityStepper value={quantity} onChange={setQuantity} labelledBy="qty-label" {...quantityLimits} />
+          <QuantityStepper value={quantity} onChange={setQuantity} labelledBy="qty-label" {...quantityLimits} max={stepperMax} />
+          {stock.tooMany && <p className="w-full text-sm font-medium text-danger">{t.form.errors.notEnoughStock}</p>}
         </div>
       )}
 
@@ -948,7 +959,8 @@ export function ProductLanding({
         <div className="flex items-center gap-3">
           <div className="min-w-0">
             <p className="text-xs text-ink-soft">{t.form.total}</p>
-            <p className="truncate text-base font-bold text-ink">{money(pricing.total)}</p>
+            {/* The form's own total, discounts and shipping counted; without the form, the price of what is picked. */}
+            <p className="truncate text-base font-bold text-ink">{money(ps.inline_checkout ? total : pricing.total)}</p>
           </div>
           <button
             type="button"

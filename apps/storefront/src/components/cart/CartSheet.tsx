@@ -6,11 +6,11 @@ import type { Cart, CartLine, StorefrontCartRewards, StorefrontCartSheet } from 
 import { CART_EASE, CartRewardsBar, appliedTogether, reducedMotion, useTweenedNumber } from "@store-builder/ui/cart-rewards";
 import { useCart } from "@/lib/CartProvider";
 import { variantLabel } from "@/lib/product";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { cartErrorMessage } from "@/lib/placeOrder";
 import { lineProduct, useCartCatalog } from "@/lib/cartLines";
 import { useDialog, useSheetPresence } from "@/lib/useDialog";
-import { pickText, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { barTiers, rewardsLocale, useCartRewardsConfig } from "@/lib/cartRewards";
 import { STICKY_BAR_CLASS, cartSheetOf, setQuickOrderSlot, sheetDuration, useMediaQuery } from "@/lib/cartSheet";
 import { comboLineImages, isComboLine } from "@/lib/combos";
@@ -73,8 +73,8 @@ import { SavedBanner } from "./RewardRows";
 const REMOVE_MS = 200;
 
 const TEXT = {
-  en: { title: "Your cart", quickTitle: "Order now", completeOrder: "Checkout", trust: "Why shop with us" },
-  ar: { title: "سلة التسوق", quickTitle: "اطلب الآن", completeOrder: "إتمام الطلب", trust: "لماذا تشتري منا" },
+  en: { title: "Your cart", quickTitle: "Order now", trust: "Why shop with us" },
+  ar: { title: "سلة التسوق", quickTitle: "اطلب الآن", trust: "لماذا تشتري منا" },
 };
 
 /**
@@ -149,7 +149,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const { cart, isLoading, itemCount, updateItem, removeItem, isDrawerOpen: drawerOpen, closeDrawer, sheetView } = useCart();
   const { t, locale, intlLocale, money, store } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const lang = rewardsLocale(locale);
   const sheet = settings ?? cartSheetOf(store);
   // Off for all: nothing opens (every trigger checks the same settings first, lib/cartSheet).
@@ -487,7 +487,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
                 <CartConsentBox className="mb-2" />
                 <HolidayCheckoutGate buttonClassName={btnPrimaryLg}>
                   <StoreLink href="/checkout" className={btnPrimaryLg} data-autofocus="">
-                    {text.completeOrder}
+                    {t.cart.checkout}
                   </StoreLink>
                 </HolidayCheckoutGate>
                 {trust.length > 0 && (

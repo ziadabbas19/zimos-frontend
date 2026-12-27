@@ -158,6 +158,8 @@ export const NAV_LABELS_AR: Record<string, string> = {
   Subscriptions: "الاشتراكات",
   Plans: "الخطط",
   "Transfer proofs": "إثباتات التحويل",
+  "Balance refunds": "استرداد الرصيد",
+  Suggestions: "الاقتراحات",
   "Payment methods": "طرق الدفع",
   Referrals: "الإحالات",
   Agents: "الوكلاء",

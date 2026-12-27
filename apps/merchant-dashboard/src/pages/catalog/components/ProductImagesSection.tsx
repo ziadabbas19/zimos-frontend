@@ -5,6 +5,7 @@ import { Alert, Button, Card, CardContent, cn, ZLoader } from "@store-builder/ui
 import type { ProductMedia } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { ACCEPTED_IMAGE_ACCEPT, compressImageIfNeeded, validateImageFile } from "@/lib/media";
@@ -18,6 +19,7 @@ const STRINGS = {
     saving: "Saving…",
     save: "Save images",
     savedToast: "Images saved.",
+    notSaved: "These changes are not saved yet. Your store shows them after you save.",
     help:
       "PNG, JPEG, GIF or WEBP. Anything over 5\u00a0MB is resized automatically before upload. The first image is the primary one shown in the catalog and storefront.",
     drop: "Drop images here or click to choose",
@@ -39,6 +41,7 @@ const STRINGS = {
     saving: "جارٍ الحفظ…",
     save: "حفظ الصور",
     savedToast: "تم حفظ الصور.",
+    notSaved: "لم تُحفظ هذه التغييرات بعد. تظهر في متجرك بعد الحفظ.",
     help:
       "PNG أو JPEG أو GIF أو WEBP. أي صورة أكبر من 5\u00a0ميجابايت يتم تصغيرها تلقائيًا قبل الرفع. الصورة الأولى هي الصورة الرئيسية في الكتالوج والمتجر.",
     drop: "اسحب الصور هنا أو اضغط للاختيار",
@@ -184,6 +187,8 @@ export function ProductImagesSection(props: Props) {
   }
 
   const dirty = props.mode === "edit" && JSON.stringify(editItems) !== savedJson;
+  // An upload under way counts: left now, its pictures reach the library and no product.
+  useReportDirty(dirty || (props.mode === "edit" && uploading + preparing > 0));
 
   async function save() {
     if (props.mode !== "edit") return;
@@ -341,6 +346,16 @@ export function ProductImagesSection(props: Props) {
               </li>
             ))}
           </ul>
+        )}
+
+        {/* Under the pictures too: that is where the merchant is looking once they are in. */}
+        {dirty && (
+          <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[0.5rem] bg-accent-soft px-3 py-2.5">
+            <p className="min-w-0 text-sm font-medium text-ink">{t.notSaved}</p>
+            <Button size="sm" onClick={save} disabled={saving || uploading > 0 || preparing > 0}>
+              {saving ? t.saving : t.save}
+            </Button>
+          </div>
         )}
       </CardContent>
     </Card>

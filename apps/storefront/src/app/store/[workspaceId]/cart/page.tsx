@@ -3,17 +3,18 @@
 import { CrossSellStrip } from "@/components/offers/StoreOffers";
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { BoxIcon, CartGlyph } from "@/components/Icons";
+import { BoxIcon } from "@/components/Icons";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { StoreImage } from "@/components/StoreImage";
 import { CartBodyBones, SkeletonStatus } from "@/components/Skeleton";
 import { StoreLink } from "@/components/StoreRoute";
 import { TrustStrip } from "@/components/TrustStrip";
 import { storeCards } from "@/lib/storePromises";
+import { EmptyCart } from "@/components/cart/EmptyCart";
 import { CartPageMoney } from "@/components/cart/CartPageSummary";
 import { HolidayCheckoutGate } from "@/components/holiday/HolidayCheckoutGate";
 import { CartConsentBox } from "@/components/emailSignup/CartConsentBox";
-import { btnPrimaryLg, btnSecondary, card, container } from "@/components/ui";
+import { btnPrimaryLg, card, container } from "@/components/ui";
 import { useCart } from "@/lib/CartProvider";
 import { variantLabel } from "@/lib/product";
 import { useStore } from "@/lib/StoreContext";
@@ -74,16 +75,7 @@ export default function CartPage() {
           <CartBodyBones />
         </SkeletonStatus>
       ) : isEmpty ? (
-        <div className={`${card} mt-8 flex flex-col items-center px-6 py-16 text-center`}>
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-            <CartGlyph size={32} />
-          </span>
-          <p className="mt-4 text-lg font-semibold text-ink">{t.cart.empty}</p>
-          <p className="mt-1 text-sm text-ink-soft">{t.cart.emptyHint}</p>
-          <StoreLink href="/" className={`${btnSecondary} mt-6`}>
-            {t.common.continueShopping}
-          </StoreLink>
-        </div>
+        <EmptyCart />
       ) : (
         // minmax(0, …): a long name or a wide price row must not widen the
         // column past the screen (a bare `1fr` grows to its content).

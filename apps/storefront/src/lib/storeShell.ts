@@ -344,6 +344,11 @@ export interface ShellOverride {
   storeWords?: Record<string, unknown> | null;
   /** The unsaved store fonts (`themeSettings.fonts`, lib/storeFonts.ts), the same way. */
   fonts?: Record<string, unknown> | null;
+  /**
+   * The imported template the look being edited wears (`themeSettings.xsLook`), null for none. It decides
+   * which header, footer and stylesheet the server draws, so it is read there alone (lib/editorView.ts).
+   */
+  xsLook?: string | null;
 }
 
 /**
@@ -361,5 +366,6 @@ export function readShellOverride(raw: unknown): ShellOverride | null {
     ...("storePages" in input ? { storePages: objectOf(input.storePages) } : {}),
     ...("storeWords" in input ? { storeWords: objectOf(input.storeWords) } : {}),
     ...("fonts" in input ? { fonts: objectOf(input.fonts) } : {}),
+    ...("xsLook" in input ? { xsLook: typeof input.xsLook === "string" && input.xsLook !== "" ? input.xsLook : null } : {}),
   };
 }

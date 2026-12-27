@@ -1,3 +1,4 @@
+import { feminine } from "./feminine";
 import type { MoneyFormat } from "./moneyFormat";
 
 /**
@@ -20,8 +21,9 @@ function turn(value: unknown): unknown {
   return value;
 }
 
-/** A set of words in the store's digits; the very same object for a store that never chose. Made once. */
-export function withDigits<T extends object>(words: T, format: MoneyFormat | null | undefined): T {
+/** A set of words the way the store writes: its digits, and spoken to a woman when it asks for that. The very same object for a store that chose neither. Made once. */
+export function withDigits<T extends object>(texts: T, format: MoneyFormat | null | undefined): T {
+  const words = format?.addressee === "woman" ? feminine(texts) : texts;
   if (format?.digits !== "latin") return words;
   const known = done.get(words);
   if (known) return known as T;

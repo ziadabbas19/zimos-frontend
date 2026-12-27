@@ -54,6 +54,17 @@ function isCompressible(file: File): boolean {
   return byMime || (!file.type && byExt);
 }
 
+/** A WebP that moves: its extended header (VP8X) has the animation flag. A canvas would keep its first frame only. */
+export async function isAnimatedWebp(file: Blob): Promise<boolean> {
+  try {
+    const head = new Uint8Array(await file.slice(0, 21).arrayBuffer());
+    const word = (at: number) => String.fromCharCode(...head.subarray(at, at + 4));
+    return head.length === 21 && word(0) === "RIFF" && word(8) === "WEBP" && word(12) === "VP8X" && (head[20] & 0x02) !== 0;
+  } catch {
+    return false;
+  }
+}
+
 function sourceSize(src: Drawable): { width: number; height: number } {
   return typeof HTMLImageElement !== "undefined" && src instanceof HTMLImageElement
     ? { width: src.naturalWidth, height: src.naturalHeight }
@@ -142,7 +153,7 @@ function drawScaled(src: Drawable, maxEdge: number, opaque: boolean): HTMLCanvas
 /**
  * Shrinks an image over `maxBytes` in the browser. Files already under it —
  * the common case — come back untouched, as do formats a canvas round-trip
- * would damage (GIF), and anything that cannot be decoded here.
+ * would damage (GIF, a WebP that moves), and anything that cannot be decoded here.
  *
  * Walks down the edge caps, trying each quality, and stops at the first
  * encoding under `maxBytes`. If nothing gets there, the original comes back.
@@ -151,7 +162,7 @@ export async function compressImageIfNeeded(file: File, options: CompressOptions
   const { maxBytes, maxEdgeSteps = DEFAULT_EDGES, qualitySteps = DEFAULT_QUALITIES } = options;
   const debug = options.debug ?? developmentBuild();
   if (file.size === 0 || file.size <= maxBytes) return file;
-  if (!isCompressible(file)) return file;
+  if (!isCompressible(file) || (await isAnimatedWebp(file))) return file;
   if (typeof document === "undefined") return file;
 
   let source: Drawable;

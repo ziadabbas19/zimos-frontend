@@ -4,7 +4,7 @@ import { StoreLink } from "@/components/StoreRoute";
 import type { Locale } from "@/lib/i18n";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { EmptyBlock } from "../commerce";
-import { type Props, bool, items, linkOf, num, safeUrl, str } from "../showcase/shared";
+import { type Props, bool, linkOf, num, safeUrl, str } from "../showcase/shared";
 import { XS_CREDITS } from "@/lib/xsShell";
 import { XsLookStyles } from "@/components/xs/XsLookStyles";
 import { XsBackgroundPreload, XsPicture, pictureSize } from "@/components/xs/XsPicture";
@@ -15,7 +15,7 @@ import { XsJourneyElement, XsReelsElement } from "./picked";
 import { XsContactElement, XsStoryElement, XsTeamElement, XsTitleElement, XsVideoElement, type XsPageProps } from "./pages";
 import { XsOwn } from "./own";
 import type { XsGridTab } from "./XsProductGrid";
-import { noProductsYet, xsCopy } from "./copy";
+import { emptyBandHint, noProductsYet, xsCopy } from "./copy";
 import type { XsSlide } from "./XsSlider";
 import { XsBannerRow, XsProductGrid, XsSlider } from "../lazy";
 import { xsFocal } from "@/lib/xsPicture";
@@ -83,24 +83,25 @@ function XsSliderElement({ props, locale, editable, eager }: ElementProps) {
       phoneImage: safeUrl(str(slide, "phoneImage")),
     }))
     .filter((slide) => slide.image);
-  if (!look || slides.length === 0) return <Empty editable={editable} message={t.noSlides} />;
+  if (!look || slides.length === 0) return <Empty editable={editable} message={emptyBandHint("slides", locale)} />;
   const seconds = num(props, "seconds", 6, 2, 30);
   const arrange = str(props, "arrange");
   const phoneText = str(props, "phoneText");
   return (
     <>
       {/* The first slide is what a shopper sees first: asked for before anything else on the page. */}
-      {eager ? <XsBackgroundPreload src={slides[0].image} /> : null}
+      {eager ? <XsBackgroundPreload src={slides[0].image} phone={slides[0].phoneImage} /> : null}
       <XsSlider
         look={look}
         slides={slides}
         hero={arrange === "hero" || (arrange !== "banner" && slides.length > 1)}
         phoneText={phoneText === "top" || phoneText === "middle" || phoneText === "bottom" ? phoneText : undefined}
+        clear={!bool(props, "veil", true)}
         autoplay={bool(props, "autoplay", true)}
         seconds={seconds}
         prevLabel={t.prev}
         nextLabel={t.next}
-        openLabel={locale === "ar" ? "افتح" : "Open"}
+        openLabel={t.openSlide}
         dotLabel={locale === "ar" ? "الشريحة {n}" : "Slide {n}"}
       />
     </>
@@ -109,7 +110,6 @@ function XsSliderElement({ props, locale, editable, eager }: ElementProps) {
 
 function XsBannersElement({ props, locale, editable, eager }: ElementProps) {
   const look = lookOf(props);
-  const t = copy(locale);
   const banners = listed(props, "items", 8)
     .map(({ item, at }) => ({
       at,
@@ -121,7 +121,7 @@ function XsBannersElement({ props, locale, editable, eager }: ElementProps) {
       href: linkOf(item, "href"),
     }))
     .filter((banner) => banner.image);
-  if (!look || banners.length === 0) return <Empty editable={editable} message={t.noBanners} />;
+  if (!look || banners.length === 0) return <Empty editable={editable} message={emptyBandHint("banners", locale)} />;
   const heading = str(props, "heading");
   const intro = str(props, "text");
   const variant = ["card", "tile", "mosaic"].includes(str(props, "variant")) ? str(props, "variant") : undefined;
@@ -136,7 +136,7 @@ function XsBannersElement({ props, locale, editable, eager }: ElementProps) {
           className="xs-banners__img"
           pic={`items.${banner.at}.image`}
           size={banner.size}
-         
+          sizes={look === "22" ? undefined : "(max-width: 767px) 100vw, 50vw"}
         />
         <span className="xs-banners__text">
           <span className="xs-banners__top">
@@ -237,6 +237,7 @@ async function XsProductsElement({ props, workspaceId, currency, locale, editabl
       discountLabel={str(props, "discountLabel")}
       layout={str(props, "layout") === "slider" ? "slider" : "grid"}
       quickView={bool(props, "quickView", true)}
+      showMore={bool(props, "showMore", true)}
       pageSize={limit}
       initial={page.products}
       initialHasMore={page.hasMore}

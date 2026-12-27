@@ -94,6 +94,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
         ],
         hint: "Empty keeps the template's place.",
       },
+      { key: "veil", label: "Light veil over the picture", kind: "boolean", unsetOn: true, hint: "Some templates lighten the picture so dark words can be read on it. Off, the picture keeps its own colours." },
     ],
   },
   xs_banners: {
@@ -124,6 +125,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
           { value: "slider", label: "One row to slide along" },
           { value: "moving", label: "One row that moves by itself" },
         ],
+        hint: "The same on every screen, whichever one you are editing for.",
       },
       {
         key: "items",
@@ -168,7 +170,8 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
         placeholder: "best-seller",
         hint: "The collection's address name (slug). Leave empty for the newest products.",
       },
-      { key: "limit", label: "How many at a time", kind: "number", min: 1, max: 24, hint: "A Load more button brings the next ones." },
+      { key: "limit", label: "How many at a time", kind: "number", min: 1, max: 24, strict: true, hint: "Up to 24. A Load more button brings the next ones." },
+      { key: "showMore", label: "Show the load-more button", kind: "boolean", unsetOn: true, hint: "Off, shoppers see only the products above." },
       { key: "showDiscount", label: "Show the discount", kind: "boolean" },
       { key: "discountLabel", label: "Wording: the discount badge", kind: "text", placeholder: "-{percent}%", hint: "{percent} is the discount, {amount} what it saves." },
       { key: "showTabs", label: "Show your collections as tabs", kind: "boolean" },
@@ -286,7 +289,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
       { key: "buttonLabel", label: "Button text", kind: "text" },
       { key: "buttonHref", label: "Button links to", kind: "text", placeholder: "/products" },
       { key: "collection", label: "Collection", kind: "text", placeholder: "best-seller", hint: "The collection's address name (slug). Leave empty for the newest products." },
-      { key: "limit", label: "How many", kind: "number", min: 1, max: 12 },
+      { key: "limit", label: "How many", kind: "number", min: 1, max: 12, strict: true },
     ],
   },
   xs_features: {
@@ -346,7 +349,7 @@ export const XS_ELEMENT_SPECS: Record<XsType, XsSpec> = {
     defaultProps: { look: "02", collection: "", limit: 3 },
     fields: [
       { key: "collection", label: "Collection", kind: "text", placeholder: "best-seller", hint: "The collection's address name (slug). Leave empty for the newest products." },
-      { key: "limit", label: "How many", kind: "number", min: 1, max: 9 },
+      { key: "limit", label: "How many", kind: "number", min: 1, max: 9, strict: true },
       { key: "linkLabel", label: "Link text", kind: "text" },
     ],
   },
@@ -706,7 +709,7 @@ export const XS_FIELD_GROUPS: ReadonlyArray<{ id: XsFieldGroup; title: string; t
 ];
 const GROUP_OF_KEY: Record<string, XsFieldGroup> = {
   columns: "layout", height: "layout", flip: "layout", width: "layout", paddingTop: "layout", paddingBottom: "layout", gap: "layout", align: "layout",
-  wide: "layout", arrange: "layout", phoneText: "layout", layout: "layout", variant: "layout",
+  wide: "layout", arrange: "layout", phoneText: "layout", layout: "layout", variant: "layout", showMore: "layout", veil: "pictures",
   headingSize: "type", headingWeight: "type", titleSize: "type", textSize: "type",
   imageRatio: "pictures", imageHeight: "pictures", imageFit: "pictures", imageRadius: "pictures", imageWidth: "pictures",
   buttonSize: "buttons", buttonRadius: "buttons",
@@ -777,6 +780,8 @@ export const XS_CONTENT_AR: Record<string, string> = {
   showDiscount: "إظهار الخصم",
   showTabs: "إظهار أقسامك كتبويبات",
   showSearch: "إظهار زر البحث",
+  showMore: "إظهار زر «تحميل المزيد»",
+  veil: "طبقة فاتحة فوق الصورة",
   layout: "طريقة العرض",
   quickView: "فتح المنتج في نافذة «نظرة سريعة»",
   linkLabel: "نص الرابط بجانب العنوان",
@@ -838,7 +843,10 @@ export const XS_HINT_AR: Record<string, string> = {
   phoneText: "الحقل الفارغ يبقي مكان القالب.",
   backgroundColor: "لون واحد بدلًا من لون القالب أو صورته.",
   collection: "اسم القسم كما يظهر في الرابط (slug). اتركه فارغًا لعرض أحدث المنتجات.",
-  limit: "زر «تحميل المزيد» يعرض المنتجات التالية.",
+  limit: "حتى 24 منتجًا. زر «تحميل المزيد» يعرض المنتجات التالية.",
+  showMore: "عند إيقافه، يرى العملاء المنتجات الظاهرة فقط.",
+  veil: "بعض القوالب تفتّح الصورة لتسهل قراءة الكلام الغامق فوقها. عند إيقافها تبقى الصورة بألوانها.",
+  layout: "طريقة واحدة لكل الشاشات، أيًا كانت الشاشة التي تعدّل لها الآن.",
   quickView: "عند إيقافه، يفتح النص الموجود على البطاقة صفحة المنتج.",
   endsAt: "يظهر العداد حتى هذا الموعد. اتركه فارغًا إذا لم ترد عدادا.",
   discountLabel: "{percent} هي نسبة الخصم، و{amount} هو المبلغ الذي يوفره.",

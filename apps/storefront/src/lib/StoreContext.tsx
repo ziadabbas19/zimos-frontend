@@ -4,7 +4,6 @@ import { createContext, use, useContext, useEffect, useMemo, type ReactNode } fr
 import type { MoneyFormat } from "./moneyFormat";
 import { withDigits } from "./digits";
 import type { XsStorePages } from "./xsStorePages";
-import { feminine } from "./feminine";
 import { withStoreWords, type StoreWords } from "./storeWords";
 import type {
   CheckoutSettings,
@@ -129,12 +128,8 @@ export interface StoreContextValue {
   money: (amountMinor: number | string | null | undefined, currency?: string) => string;
 }
 
-/** The language's words; spoken to a woman when the store asks for it. The store's own words go over either. */
-const dictionaryOf = (locale: Locale, store: StoreInfo | null): Dictionary => {
-  const form = (store?.checkout as { form?: { address_feminine?: boolean } } | undefined)?.form;
-  const words = locale === "ar" && form?.address_feminine === true ? feminine(getDictionary(locale)) : getDictionary(locale);
-  return withDigits(words, store?.currencyFormat);
-};
+/** The language's words the way the store writes them (lib/digits). The store's own words go over them. */
+const dictionaryOf = (locale: Locale, store: StoreInfo | null): Dictionary => withDigits(getDictionary(locale), store?.currencyFormat);
 
 function build(locale: Locale, store: StoreInfo | null): StoreContextValue {
   return {
@@ -187,10 +182,15 @@ export function useStore(): StoreContextValue {
   return useMemo(() => ctx ?? build(DEFAULT_LOCALE, null), [ctx]);
 }
 
-/** A component's own words ({ ar, en, fr? }) in the page's language and the store's digits. */
-export function useCopy<T extends { ar: object; en: object; fr?: object }>(texts: T): T["ar"] | T["en"] {
+/** A component's own words ({ ar, en, fr? }) in the page's language (or the one it was given), the way the store writes them. */
+export function useCopy<T extends { ar: object; en: object; fr?: object }>(texts: T, given?: Locale): T["ar"] | T["en"] {
   const { locale, store } = useStore();
-  return withDigits(pickText(texts, locale), store?.currencyFormat);
+  return withDigits(pickText(texts, given ?? locale), store?.currencyFormat);
+}
+
+/** The dictionary in the language a component was given, the way the store writes it. */
+export function useDictionary(locale: Locale): Dictionary {
+  return withDigits(getDictionary(locale), useStore().store?.currencyFormat);
 }
 
 /**

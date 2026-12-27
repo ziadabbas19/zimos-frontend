@@ -1,17 +1,17 @@
 import type { StorefrontProduct } from "@store-builder/api-client";
 import type { ReactNode } from "react";
 import { StoreLink } from "@/components/StoreRoute";
-import type { Locale } from "@/lib/i18n";
+import { pickText, type Locale } from "@/lib/i18n";
 import { firstImage } from "@/lib/product";
 import { xsBackground, xsFocal } from "@/lib/xsPicture";
 import { xsBox } from "@/lib/xsImages";
 import { XsPicture, listPictureSize, pictureSize } from "@/components/xs/XsPicture";
 import { EmptyBlock } from "../commerce";
-import { type Props, collectionProducts, items, linkOf, num, pricing, safeUrl, str } from "../showcase/shared";
+import { type Props, collectionProducts, linkOf, num, pricing, safeUrl, str } from "../showcase/shared";
 import { XsCountdown, XsNewsletterForm, XsQuotes, XsStack } from "../lazy";
 import { ClothingRail } from "@/components/immersive/lazy";
 import { loadRail } from "../immersive";
-import { noProductsYet } from "./copy";
+import { NEWSLETTER, noProductsYet } from "./copy";
 import { listed } from "./listed";
 import type { XsQuote } from "./XsQuotes";
 
@@ -40,7 +40,7 @@ export interface XsHomeProps {
   eager: boolean;
 }
 
-function Empty({ editable, message }: { editable: boolean; message: string }) {
+export function Empty({ editable, message }: { editable: boolean; message: string }) {
   if (!editable) return null;
   return (
     <div className="px-4 py-6 sm:px-6">
@@ -302,7 +302,7 @@ export function XsGalleryElement({ props, look }: XsHomeProps): ReactNode {
 export function XsNewsletterElement({ props, look, workspaceId, locale, editable, elementId }: XsHomeProps): ReactNode {
   const heading = str(props, "heading");
   const image = safeUrl(str(props, "image"));
-  const ar = locale === "ar";
+  const words = pickText(NEWSLETTER, locale);
   return (
     <div className="xs-newsletter" data-xs-look={look} data-picture={image ? "" : undefined} style={image ? xsBackground(image, xsFocal(props.imagePosition)) : undefined} data-xs-bg={image ? "image" : undefined} data-xs-bg-src={image ?? undefined}>
       <div className="xs-newsletter__inner">
@@ -312,14 +312,10 @@ export function XsNewsletterElement({ props, look, workspaceId, locale, editable
           workspaceId={workspaceId}
           elementId={elementId}
           formName={str(props, "formName") || heading}
-          placeholder={str(props, "placeholder") || (ar ? "بريدك الإلكتروني" : "Your email address")}
-          buttonLabel={str(props, "buttonLabel") || (ar ? "اشترك" : "Subscribe")}
+          placeholder={str(props, "placeholder") || words.placeholder}
+          buttonLabel={str(props, "buttonLabel") || words.subscribe}
           disabled={editable}
-          copy={
-            ar
-              ? { sending: "جارٍ الإرسال…", sent: str(props, "successMessage") || "تم اشتراكك. شكرًا لك.", error: "تعذّر الاشتراك. حاول مرة أخرى.", needEmail: "اكتب بريدًا إلكترونيًا صحيحًا." }
-              : { sending: "Sending…", sent: str(props, "successMessage") || "You're subscribed. Thank you.", error: "We couldn't subscribe you. Try again.", needEmail: "Enter a valid email address." }
-          }
+          copy={{ ...words.form, ...(str(props, "successMessage") ? { sent: str(props, "successMessage") } : {}) }}
         />
       </div>
     </div>

@@ -108,6 +108,8 @@ export function KeyboardShortcuts() {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      // A letter typed on an open list finds its option.
+      if (target?.closest?.('[role="combobox"], [role="listbox"], [role="switch"], [role="tab"]')) return;
       if (state.current.open || document.querySelector('[role="dialog"], [role="menu"]')) return;
 
       if (e.code === "Slash") {

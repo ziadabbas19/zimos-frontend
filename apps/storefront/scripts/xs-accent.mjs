@@ -140,6 +140,11 @@ const inkTo = (value, fill) =>
     })
     .replace(/var\(--xs-(ink|dark)\b[^)]*\)/g, fill);
 
+/** A badge drawn on a card: the store's badge colour, whichever colour the template gave it. */
+const BADGE = /__badge$/;
+/** A main button on the look's hairline grey reads as switched off beside a store's own colour. */
+const onLine = (value) => /^var\(--xs-line\)$/.test(value.trim());
+
 /** What a selector paints, without its states: `[data-xs-look="24"] .a:hover` is `.a`. */
 const paintedPart = (selector) => selector.trim().split(/[\s>+~]+/).pop().replace(/::?[a-z-]+(\([^)]*\))?/g, "");
 
@@ -159,7 +164,9 @@ export function accentPartsOf(css, accents) {
   postcss.parse(css).walkRules((rule) => {
     const decls = rule.nodes.filter((node) => node.type === "decl");
     for (const selector of rule.selectors) {
-      const filled = isButton(selector) && decls.some((d) => /^background(-color)?$/.test(d.prop) && inkOf(d.value));
+      // A line or a veil drawn before or after a part is not the ground its words stand on.
+      if (/::?(before|after)\b/.test(selector)) continue;
+      const filled = isButton(selector) && decls.some((d) => /^background(-color)?$/.test(d.prop) && (inkOf(d.value) || onLine(d.value)));
       if (filled || isAccentGround(decls, accents)) parts.add(paintedPart(selector) + stateOf(selector));
     }
   });
@@ -170,19 +177,24 @@ export function accentPartsOf(css, accents) {
  * The declarations one rule needs for a store's own colour; [] when it needs
  * none. `hued` names the look's own colour tokens (--uo-navy): in the dark a
  * word drawn in one takes the store's readable colour too. `button` marks a
- * look's main button, `hover` that button under the pointer, and `onPart` a
- * part filled with the accent by another rule.
+ * look's main button, `hover` that button under the pointer, `onPart` a part
+ * filled with the accent by another rule, and `badge` a card's discount badge.
  */
-export function ownDeclarations(decls, accents, { dark = false, hued = new Set(), button = false, hover = false, onPart = false } = {}) {
+export function ownDeclarations(decls, accents, { dark = false, hued = new Set(), button = false, hover = false, onPart = false, badge = false } = {}) {
   const out = [];
-  const filled = button && decls.some((d) => /^background(-color)?$/.test(d.prop) && inkOf(d.value));
+  if (badge) {
+    const ground = decls.find((d) => /^background(-color)?$/.test(d.prop) && (d.value.match(COLOUR) ?? []).some((match) => ownColour(match, accents)));
+    if (ground) return [{ prop: ground.prop, value: "var(--xs-badge)", important: ground.important }, { prop: "color", value: "var(--color-on-primary)", important: false }];
+  }
+  const filled = button && decls.some((d) => /^background(-color)?$/.test(d.prop) && (inkOf(d.value) || onLine(d.value)));
   const ownGround = decls.some((d) => /^background(-color)?$/.test(d.prop));
   const onAccent = filled || isAccentGround(decls, accents) || (onPart && !ownGround);
   const wordBase = "var(--xs-brand-text, var(--xs-brand))";
   if (filled && !hover && !decls.some((d) => d.prop === "color")) out.push({ prop: "color", value: "var(--color-on-primary)", important: false });
   for (const decl of decls) {
-    if (filled && /^(background(-color)?|border(-color)?)$/.test(decl.prop) && inkOf(decl.value)) {
-      out.push({ prop: decl.prop, value: inkTo(decl.value, hover ? BUTTON_HOVER : BUTTON_FILL), important: decl.important });
+    if (filled && /^(background(-color)?|border(-color)?)$/.test(decl.prop) && (inkOf(decl.value) || onLine(decl.value))) {
+      const fill = hover ? BUTTON_HOVER : BUTTON_FILL;
+      out.push({ prop: decl.prop, value: onLine(decl.value) ? fill : inkTo(decl.value, fill), important: decl.important });
       continue;
     }
     if (decl.prop === "color" && onAccent) {
@@ -239,13 +251,14 @@ export function ownRulesOf(css, accents, { scope = OWN_LIGHT, dark = false, hued
       return;
     }
     const wanted = rule.selectors.filter((s) => !MEANS_SOMETHING.test(s));
-    // A rule naming a button beside something else is read once for each.
-    for (const group of [wanted.filter(isButton), wanted.filter((s) => !isButton(s))]) {
+    const isBadge = (s) => BADGE.test(s.trim());
+    // A rule naming a button or a badge beside something else is read once for each.
+    for (const group of [wanted.filter(isButton), wanted.filter(isBadge), wanted.filter((s) => !isButton(s) && !isBadge(s))]) {
       const selectors = group.map((s) => scoped(scope, s)).filter(Boolean);
       if (selectors.length === 0) continue;
       const button = isButton(group[0]);
       const onPart = group.every((s) => parts.has(paintedPart(s)) || parts.has(paintedPart(s) + stateOf(s)));
-      const own = ownDeclarations(decls, accents, { dark, hued, button, onPart, hover: button && group.every((s) => /:(hover|focus|active)/.test(s)) });
+      const own = ownDeclarations(decls, accents, { dark, hued, button, onPart, badge: isBadge(group[0]), hover: button && group.every((s) => /:(hover|focus|active)/.test(s)) });
       for (const [list, target] of [
         [own.filter((d) => !needsHue(d)), plain],
         [own.filter(needsHue), hue],

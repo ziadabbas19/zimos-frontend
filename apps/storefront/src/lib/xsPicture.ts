@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { storePictureAt } from "./storePicture";
 
 /**
  * The smaller, modern copies of the imported templates' pictures
@@ -73,6 +74,11 @@ export function xsSources(path: string, natural?: number | null): { media?: stri
   return sources;
 }
 
+/** A picture's focal point as saved ("30% 60%", each 0–100), or null. */
+export function xsFocal(value: unknown): string | null {
+  return typeof value === "string" && /^(?:100|[1-9]?\d)% (?:100|[1-9]?\d)%$/.test(value) ? value : null;
+}
+
 /** A picture as a CSS background, its smallest-format copy first, the original last for an older browser. */
 function imageSet(path: string, original: string, width: (typeof XS_PICTURE_WIDTHS)[number]): string {
   const type = /\.png$/i.test(path) ? "image/png" : "image/jpeg";
@@ -83,19 +89,19 @@ function imageSet(path: string, original: string, width: (typeof XS_PICTURE_WIDT
  * The inline style of a box whose picture is its background (a slide, a
  * page-title banner): the 1600-wide copies, and the 1200-wide ones a phone
  * takes instead (`--xs-bg-phone`, applied by app/xs-sections.css) — a
- * cover-cropped slide is drawn far wider than the phone. Any other address is
- * the plain `url()` it always was.
+ * cover-cropped slide is drawn far wider than the phone. A merchant's upload on
+ * the store's media address comes at 1920 and 1200 wide the same way
+ * (lib/storePicture). Any other address is the plain `url()` it always was.
  */
-/** A picture's focal point as saved ("30% 60%", each 0–100), or null. */
-export function xsFocal(value: unknown): string | null {
-  return typeof value === "string" && /^(?:100|[1-9]?\d)% (?:100|[1-9]?\d)%$/.test(value) ? value : null;
-}
-
 export function xsBackground(src: string, focal?: string | null): CSSProperties {
   // The point the merchant set the picture on (the canvas's dot, components/preview/BackgroundHandles), else the look's own.
   const at: CSSProperties = focal ? { backgroundPosition: focal } : {};
   const path = xsPicturePath(src);
-  if (!path) return { backgroundImage: `url("${src}")`, ...at };
+  if (!path) {
+    const own = storePictureAt(src, 1920);
+    if (!own) return { backgroundImage: `url("${src}")`, ...at };
+    return { backgroundImage: `url("${own}")`, ["--xs-bg-phone" as string]: `url("${storePictureAt(src, 1200) ?? own}")`, ...at };
+  }
   const wide = imageSet(path, src, WIDE_COPY);
   // `--xs-bg` too: a right-to-left store draws a template's own photograph mirrored (app/xs-sections.css).
   return { backgroundImage: wide, ["--xs-bg" as string]: wide, ["--xs-bg-phone" as string]: imageSet(path, src, PHONE_COPY), ...at };

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { StoreLink } from "@/components/StoreRoute";
+import { storePictureAt } from "@/lib/storePicture";
 import { xsBackground } from "@/lib/xsPicture";
 
 export interface XsSlide {
@@ -39,6 +40,7 @@ export function XsSlider({
   slides,
   hero = slides.length > 1,
   phoneText,
+  clear = false,
   autoplay,
   seconds,
   prevLabel,
@@ -50,6 +52,8 @@ export function XsSlider({
   slides: XsSlide[];
   hero?: boolean;
   phoneText?: "top" | "middle" | "bottom";
+  /** The merchant took the look's veil off the pictures. */
+  clear?: boolean;
   autoplay: boolean;
   seconds: number;
   prevLabel: string;
@@ -83,7 +87,7 @@ export function XsSlider({
   const go = (step: number) => setActive((i) => (i + step + count) % count);
 
   return (
-    <div className="xs-slider" data-xs-look={look} data-hero={hero ? "" : undefined} data-phone-text={phoneText}>
+    <div className="xs-slider" data-xs-look={look} data-hero={hero ? "" : undefined} data-phone-text={phoneText} data-clear={clear ? "" : undefined}>
       {slides.map((slide, index) => (
         <div
           key={slide.key}
@@ -147,5 +151,5 @@ export function XsSlider({
 /** The slide's picture, and its phone picture when it has one (the phone rule in app/xs-sections.css reads `--xs-bg-phone`). */
 function slideBackground(slide: XsSlide) {
   const style = xsBackground(slide.image, slide.focal);
-  return slide.phoneImage ? { ...style, ["--xs-bg-phone" as string]: `url("${slide.phoneImage}")` } : style;
+  return slide.phoneImage ? { ...style, ["--xs-bg-phone" as string]: `url("${storePictureAt(slide.phoneImage, 1200) ?? slide.phoneImage}")` } : style;
 }

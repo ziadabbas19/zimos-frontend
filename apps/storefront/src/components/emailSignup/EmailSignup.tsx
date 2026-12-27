@@ -4,9 +4,9 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { ApiError, storefrontEmailSignup, type StoreEmailSignup } from "@store-builder/api-client";
 import { createStorefrontApiClient } from "@/lib/apiClient";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { useDialog } from "@/lib/useDialog";
-import { pickText, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { looksLikeEmail, popupSeen, rememberPopup, signupCopy, signupPlaces, signupQuietPath } from "@/lib/emailSignup";
 import { CheckIcon, CrossIcon } from "../Icons";
 import { btnPrimary, card, container, input } from "../ui";
@@ -61,7 +61,7 @@ const TEXT = {
 };
 
 type Words = (typeof TEXT)["en"];
-export const signupWords = (locale: Locale): Words => pickText(TEXT, locale) as Words;
+export const useSignupWords = (locale: Locale): Words => useCopy(TEXT, locale) as Words;
 
 /** The email field, the button and what the server said. */
 export function EmailSignupForm({
@@ -79,7 +79,7 @@ export function EmailSignupForm({
   autoFocus?: boolean;
   onDone?: () => void;
 }) {
-  const t = signupWords(locale);
+  const t = useSignupWords(locale);
   const id = useId();
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
@@ -163,7 +163,7 @@ export function EmailSignupForm({
 }
 
 function Heading({ signup, locale, as: Tag = "p", id }: { signup: StoreEmailSignup; locale: Locale; as?: "p" | "h2"; id?: string }) {
-  const t = signupWords(locale);
+  const t = useSignupWords(locale);
   const copy = signupCopy(signup, locale);
   return (
     <div className="min-w-0">
@@ -181,10 +181,10 @@ function Heading({ signup, locale, as: Tag = "p", id }: { signup: StoreEmailSign
  */
 export function FooterEmailSignup() {
   const { store, locale } = useStore();
+  const t = useSignupWords(locale);
   const signup = signupPlaces(store?.emailSignup);
   if (!store || !signup || !signup.footer) return null;
   const copy = signupCopy(signup, locale);
-  const t = signupWords(locale);
   return (
     <section aria-label={copy.label || t.heading} data-email-signup="footer" className="border-t border-line bg-paper-raised">
       <div className={`${container} flex flex-col gap-3 py-6 md:flex-row md:items-center md:justify-between md:gap-8`}>
@@ -247,8 +247,9 @@ export function EmailSignupPopup() {
   const visible = open && !quiet;
   const dialogRef = useDialog<HTMLDivElement>({ open: visible, onClose: () => setOpen(false) });
 
+  const t = useSignupWords(locale);
+
   if (!store || !signup || !popup || !visible) return null;
-  const t = signupWords(locale);
   const copy = signupCopy(signup, locale);
   const titleId = `email-signup-popup-title-${store.id}`;
   return (
