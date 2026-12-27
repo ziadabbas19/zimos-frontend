@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { feminine, feminineText } from "./feminine";
 import { withDigits } from "./digits";
 import { getDictionary } from "./i18n";
+import { addresseeOf } from "./storeMeta";
 import { headerZonesByDevice, type HeaderZones } from "./xsLayout";
 import { viewLabel } from "@/components/page-renderer/xs/XsProductGrid";
 
@@ -34,6 +35,15 @@ describe("the Arabic spoken to a woman", () => {
     expect(withDigits(words, { addressee: "woman" }).more(3)).toBe("اختاري ٣ قطع");
     expect(withDigits(words, { addressee: "woman", digits: "latin" }).more(3)).toBe("اختاري 3 قطع");
     expect(withDigits(words, { digits: "latin" }).more(3)).toBe("اختر 3 قطع");
+  });
+});
+
+describe("the \"Speak to a woman\" switch", () => {
+  it("is read where the API writes it: on the checkout itself, beside the fields", () => {
+    const asked = { email: "hidden", notes: "optional", address_feminine: true } as never;
+    expect(addresseeOf({ checkout: asked })).toEqual({ addressee: "woman" });
+    expect(addresseeOf({ checkout: { email: "hidden" } as never })).toEqual({});
+    expect(addresseeOf({ checkout: undefined as never })).toEqual({});
   });
 });
 

@@ -13265,5 +13265,14 @@
   "The product": "Ürün",
   "The product in it": "İçindeki ürün",
   "Country it sells in": "Satış yaptığı ülke",
-  "Choose later": "Sonra seç"
+  "Choose later": "Sonra seç",
+  "{n} working day": "{n} iş günü",
+  "{n} working days": "{n} iş günü",
+  "{min}–{max} working days": "{min}–{max} iş günü",
+  "Working days": "İş günü",
+  "Shoppers read “3 to 7 working days”.": "Müşteriler “3 ila 7 iş günü” görür.",
+  "Product video after the price on phones": "Telefonda ürün videosu fiyattan sonra",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Ad, fiyat ve satın alma düğmeleri görsellerin hemen ardından gelir, sonra video. Bilgisayarda görsellerin altında kalır.",
+  "Show the bar": "Çubuğu göster",
+  "The offers button's name and link are in Site settings, under General.": "Teklifler düğmesinin adı ve bağlantısı Site ayarlarında, Genel bölümündedir."
 }

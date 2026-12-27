@@ -100,6 +100,12 @@ export interface StoreLook {
    * writes them, the header panel edits `header` here. Absent: none picked.
    */
   fonts?: Record<string, unknown>;
+  /**
+   * The bar along the bottom of a phone and how it is drawn (`{ style: "floating", offer }`,
+   * storefront lib/phoneBar.ts): Site settings → General writes them too. Absent: no bar, the plain one.
+   */
+  mobileToolbar?: true;
+  toolbar?: Record<string, unknown>;
 }
 
 /** Font pairings, each drawn in its own face in the panel. Only fonts the storefront already loads. */
@@ -173,6 +179,8 @@ export function readStoreLook(workspace: Pick<Workspace, "themeSettings" | "logo
     ...(ts.xsTokens && typeof ts.xsTokens === "object" && !Array.isArray(ts.xsTokens) ? { xsTokens: ts.xsTokens as Record<string, unknown> } : {}),
     ...(ts.storeWords && typeof ts.storeWords === "object" && !Array.isArray(ts.storeWords) ? { storeWords: ts.storeWords as Record<string, unknown> } : {}),
     ...(ts.fonts && typeof ts.fonts === "object" && !Array.isArray(ts.fonts) ? { fonts: ts.fonts as Record<string, unknown> } : {}),
+    ...(ts.mobileToolbar === true ? { mobileToolbar: true as const } : {}),
+    ...(ts.toolbar && typeof ts.toolbar === "object" && !Array.isArray(ts.toolbar) ? { toolbar: ts.toolbar as Record<string, unknown> } : {}),
   };
 }
 
@@ -269,6 +277,10 @@ export function lookToWorkspacePatch(
   else delete themeSettings.storeWords;
   if (look.fonts && Object.keys(look.fonts).length > 0) themeSettings.fonts = look.fonts;
   else delete themeSettings.fonts;
+  if (look.mobileToolbar) themeSettings.mobileToolbar = true;
+  else delete themeSettings.mobileToolbar;
+  if (look.toolbar) themeSettings.toolbar = look.toolbar;
+  else delete themeSettings.toolbar;
 
   return { logoUrl: look.logoUrl, themeSettings };
 }
@@ -291,6 +303,7 @@ export function lookToShellPreview(existing: Record<string, unknown> | undefined
     storeWords: look.storeWords ?? null,
     // The header's font travels with the header; the frame draws it at once (storefront LiveStoreFonts).
     fonts: look.fonts ?? null,
+    phoneBar: { mobileToolbar: look.mobileToolbar === true, toolbar: look.toolbar ?? null },
     xsLook: look.xsLook ?? null,
   };
 }
@@ -353,8 +366,13 @@ export function sameLook(a: StoreLook, b: StoreLook): boolean {
     sameFooter(a.footer, b.footer) &&
     JSON.stringify(a.storePages ?? null) === JSON.stringify(b.storePages ?? null) &&
     JSON.stringify(a.storeWords ?? null) === JSON.stringify(b.storeWords ?? null) &&
+    samePhoneBar(a, b) &&
     sameTokens(a, b)
   );
+}
+
+function samePhoneBar(a: StoreLook, b: StoreLook): boolean {
+  return a.mobileToolbar === b.mobileToolbar && JSON.stringify(a.toolbar ?? null) === JSON.stringify(b.toolbar ?? null);
 }
 
 function sameTokens(a: StoreLook, b: StoreLook): boolean {
@@ -373,6 +391,7 @@ export function sameShellParts(a: StoreLook, b: StoreLook): boolean {
     sameAnnouncement(a.announcement, b.announcement) &&
     sameHeader(a.header, b.header) &&
     sameFooter(a.footer, b.footer) &&
+    samePhoneBar(a, b) &&
     sameTokens(a, b) &&
     JSON.stringify([a.storePages ?? null, a.storeWords ?? null]) === JSON.stringify([b.storePages ?? null, b.storeWords ?? null])
   );

@@ -88,6 +88,10 @@ export function withEditorLook(themeSettings: Record<string, unknown> | null | u
   put("storePages", shell.storePages);
   put("storeWords", shell.storeWords);
   put("fonts", shell.fonts);
+  if (shell.phoneBar) {
+    next.mobileToolbar = shell.phoneBar.mobileToolbar;
+    put("toolbar", shell.phoneBar.toolbar);
+  }
   if (shell.xsLook) next.xsLook = shell.xsLook;
   else if (shell.xsLook === null) delete next.xsLook;
   return next;

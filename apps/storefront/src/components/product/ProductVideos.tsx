@@ -24,7 +24,11 @@ export function productVideos(product: Pick<StorefrontProduct, "media">): Array<
   return out;
 }
 
-/** The merchant's product video(s), under the gallery: inline, muted until played, never autoplaying. */
+/**
+ * The merchant's product video(s), under the gallery: inline, muted until played, never autoplaying.
+ * A phone may show them after the price and the buy buttons instead (`themeSettings.videoAfterBuy`,
+ * app/store-sections.css), several as a row to swipe.
+ */
 export function ProductVideos({
   product,
   label,
@@ -40,7 +44,7 @@ export function ProductVideos({
   const videos = productVideos(product);
   if (videos.length === 0) return null;
   return (
-    <div className="mt-4 space-y-3">
+    <div className="zt-pdp-videos mt-4 space-y-3">
       {videos.map((v) =>
         v.embed ? (
           <VideoSection

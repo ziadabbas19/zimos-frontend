@@ -94,7 +94,7 @@ import { OfferCountdown } from "./OfferCountdown";
 import { OptionPicker } from "./OptionPicker";
 import { setChosenVariantImage, variantImageOf } from "@/lib/variantImage";
 import { productPageText } from "./productPageText";
-import { btnPrimary, btnPrimaryLg, card } from "../ui";
+import { btnPrimary, btnPrimaryLg, btnSecondary, card } from "../ui";
 import { MarketingConsentField } from "../checkout/MarketingConsentField";
 import { quickFormEmailMode, signupCopy, signupPlaces } from "@/lib/emailSignup";
 
@@ -102,6 +102,7 @@ import { quickFormEmailMode, signupCopy, signupPlaces } from "@/lib/emailSignup"
 const BuyBarCard = dynamic(() => import("./BuyBarCard"));
 
 const FORM_PREFIX = "quick";
+const optionId = (index: number) => `pdp-option-${index}`;
 
 /**
  * The buy box of the product page, built as a cash-on-delivery landing:
@@ -202,6 +203,16 @@ export function ProductLanding({
   );
   // Options left to choose (auto_select_variant off): no variant yet, and not "out of stock".
   const choosing = !autoSelect && groups.some((g) => !selection[g.name]);
+  // Then a buy button asks for what is left: it leads to the first option not chosen yet and says so there.
+  const canChoose = choosing && product.variants.some((v) => v.inStock || (PREORDERS_ENABLED && takesPreorders(product)));
+  const [asked, setAsked] = useState(false);
+  function askForOptions() {
+    setAsked(true);
+    const el = document.getElementById(optionId(groups.findIndex((g) => !selection[g.name])));
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+    el?.querySelector<HTMLElement>("button:not(:disabled), select")?.focus({ preventScroll: true });
+  }
   const variant = groups.length > 0 ? (choosing ? undefined : findVariant(product.variants, selection)) : initialVariant;
   // Sold out, but taken as a pre-order with its ship date (PREORDERS_ENABLED; never while it is off).
   const preorder = PREORDERS_ENABLED ? preorderFor(product, variant) : null;
@@ -401,6 +412,7 @@ export function ProductLanding({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (submitting || stock.tooMany) return;
+    if (canChoose) return askForOptions();
 
     const found = validateOrderForm(values, t, fields, { requireZone: Boolean(storeZones && storeZones.length > 0) });
     setErrors(found);
@@ -556,6 +568,7 @@ export function ProductLanding({
   const formInSheet = Boolean(quickSlot) && cart.sheetView === "quick" && ps.inline_checkout;
   const rewardsConfig = useCartRewardsConfig(workspaceId);
   function orderNow() {
+    if (canChoose) return askForOptions();
     if (!ps.inline_checkout) return void buyNow();
     if (quickInSheet) {
       onFormStart();
@@ -691,8 +704,9 @@ export function ProductLanding({
             {!codeReplaced && <DiscountRows extras={shipping.extras} coupon={coupon?.valid ? { ...coupon, amount: codeShipsFree ? 0 : couponOff } : coupon} />}
             <RewardDiscountRow rewards={shipping.rewards} />
             <div className="flex justify-between gap-3">
-              <dt className="text-ink-soft">{t.checkout.shippingFee}</dt>
-              <dd className="shrink-0 text-ink">
+              <dt className="shrink-0 text-ink-soft">{t.checkout.shippingFee}</dt>
+              {/* A sentence until the fee is known: it takes a second line on a phone. */}
+              <dd className="min-w-0 text-end text-ink">
                 <ShippingFee line={shipping.line} />
               </dd>
             </div>
@@ -727,7 +741,7 @@ export function ProductLanding({
             )}
           </div>
 
-          <button type="submit" disabled={submitting || !available || stock.tooMany || holiday.paused} className={btnPrimaryLg}>
+          <button type="submit" disabled={submitting || (!available && !canChoose) || stock.tooMany || holiday.paused} className={btnPrimaryLg}>
             {redirecting
               ? t.payment.redirecting
               : submitting
@@ -768,7 +782,11 @@ export function ProductLanding({
 
   /** Add to cart with everything picked on the page: beside "Order now", and on the buy bar's card. */
   const addButton = (look: "primary" | "secondary") =>
-    bundleChoice && custom.fields.length === 0 && !hasMenu ? (
+    canChoose ? (
+      <button type="button" onClick={askForOptions} className={`${look === "primary" ? btnPrimary : btnSecondary} w-full`}>
+        {t.shop.chooseOptions}
+      </button>
+    ) : bundleChoice && custom.fields.length === 0 && !hasMenu ? (
       <BundleAddToCartButton selection={bundleChoice} disabled={!available || !bundleChoice.available} />
     ) : (
     <AddToCartButton
@@ -813,11 +831,11 @@ export function ProductLanding({
         </div>
         {/* What one unit of this product earns in points, on a store with a loyalty programme (lib/features). */}
         {LOYALTY_ENABLED && <EarnPointsNote unitMinor={unit} />}
-        <p className={`mt-2 flex items-center gap-1.5 text-sm font-medium ${available ? "text-success" : choosing ? "text-ink-soft" : "text-danger"}${preorder ? " hidden" : ""}`}>
+        <p className={`mt-2 flex items-center gap-1.5 text-sm font-medium ${available ? "text-success" : canChoose ? "text-ink-soft" : "text-danger"}${preorder ? " hidden" : ""}`}>
           {available && <CheckIcon size={16} />}
           {available
             ? t.common.inStock
-            : choosing
+            : canChoose
               ? t.shop.chooseOptions
             : product.variants.length === 0
               ? t.common.unavailable
@@ -830,9 +848,11 @@ export function ProductLanding({
       {ps.countdown ? <OfferCountdown endsAt={ps.countdown.ends_at} /> : null}
 
       {/* Variant options */}
-      {groups.map((group) => (
+      {groups.map((group, i) => (
         <OptionPicker
           key={group.name}
+          id={optionId(i)}
+          missing={asked}
           group={group}
           display={page.options.find((o) => o.name === group.name)}
           selected={selection[group.name]}
@@ -926,7 +946,7 @@ export function ProductLanding({
         <button
           type="button"
           onClick={orderNow}
-          disabled={!available || buying || holiday.paused}
+          disabled={(!available && !canChoose) || buying || holiday.paused}
           className={`${btnPrimary} w-full`}
         >
           {holiday.pausedLabel ?? (buying ? text.buying : preorder ? t.buyInfo.preorder : buyLabel)}
@@ -938,7 +958,7 @@ export function ProductLanding({
       <p role="alert" className="text-sm font-medium text-danger empty:hidden">{buyError}</p>
 
       {ps.inline_checkout && !ps.checkout_before_description && description ? (
-        <div className="whitespace-pre-line rounded-2xl border border-line bg-paper-raised p-5 text-base leading-relaxed text-ink-soft sm:p-6">
+        <div className="zt-pdp-about whitespace-pre-line rounded-2xl border border-line bg-paper-raised p-5 text-base leading-relaxed text-ink-soft sm:p-6">
           {description}
         </div>
       ) : null}
@@ -947,7 +967,7 @@ export function ProductLanding({
       {orderForm && (formInSheet && quickSlot ? createPortal(quickSheetContent, quickSlot) : orderForm)}
 
       {/* Sticky mobile bar: clears the home indicator, and steps aside while the form is on screen. Off when the product page says so. */}
-      {ps.sticky_buy_button && store?.buyBarCard && available && !holiday.paused ? (
+      {ps.sticky_buy_button && store?.buyBarCard && (available || canChoose) && !holiday.paused ? (
         <BuyBarCard
           watch={buyButtonsRef}
           hidden={formVisible}
@@ -971,7 +991,7 @@ export function ProductLanding({
           <button
             type="button"
             onClick={orderNow}
-            disabled={!available || buying || holiday.paused}
+            disabled={(!available && !canChoose) || buying || holiday.paused}
             tabIndex={formVisible ? -1 : 0}
             className={`${btnPrimary} flex-1`}
           >

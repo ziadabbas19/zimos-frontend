@@ -13265,5 +13265,14 @@
   "The product": "Bidhaa",
   "The product in it": "Bidhaa iliyomo",
   "Country it sells in": "Nchi inakouza",
-  "Choose later": "Chagua baadaye"
+  "Choose later": "Chagua baadaye",
+  "{n} working day": "Siku {n} ya kazi",
+  "{n} working days": "Siku {n} za kazi",
+  "{min}–{max} working days": "Siku {min}–{max} za kazi",
+  "Working days": "Siku za kazi",
+  "Shoppers read “3 to 7 working days”.": "Wateja husoma “siku 3 hadi 7 za kazi”.",
+  "Product video after the price on phones": "Video ya bidhaa baada ya bei kwenye simu",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Jina, bei na vitufe vya kununua huja mara baada ya picha, kisha video. Kwenye kompyuta hubaki chini ya picha.",
+  "Show the bar": "Onyesha upau",
+  "The offers button's name and link are in Site settings, under General.": "Jina na kiungo cha kitufe cha ofa vipo kwenye Mipangilio ya tovuti, chini ya Jumla."
 }
