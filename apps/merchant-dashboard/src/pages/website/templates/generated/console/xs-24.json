@@ -353,7 +353,7 @@
                           "discountLabel": "Save {amount} EGP",
                           "viewLabel": "Choose {option}",
                           "linkLabel": "View all offers",
-                          "linkHref": "/products?collection=bundles"
+                          "linkHref": "/products?offers=1"
                         }
                       }
                     ]

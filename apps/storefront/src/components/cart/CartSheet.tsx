@@ -74,8 +74,8 @@ import { SavedBanner } from "./RewardRows";
 const REMOVE_MS = 200;
 
 const TEXT = {
-  en: { title: "Your cart", quickTitle: "Order now", trust: "Why shop with us" },
-  ar: { title: "سلة التسوق", quickTitle: "اطلب الآن", trust: "لماذا تشتري منا" },
+  en: { quickTitle: "Order now", trust: "Why shop with us" },
+  ar: { quickTitle: "اطلب الآن", trust: "لماذا تشتري منا" },
 };
 
 /**
@@ -400,7 +400,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
             <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-4 sm:h-16 sm:px-5">
               <h2 id="cart-sheet-title" className="flex min-w-0 items-center gap-2 font-display text-lg font-bold text-ink">
                 <CartGlyph className="shrink-0 text-primary" />
-                <span className="truncate">{quick ? text.quickTitle : text.title}</span>
+                <span className="truncate">{quick ? text.quickTitle : t.cart.title}</span>
                 {!quick && itemCount > 0 && (
                   <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold tabular-nums text-primary">
                     {new Intl.NumberFormat(intlLocale).format(itemCount)}

@@ -99,7 +99,10 @@ describe("the bundles list", () => {
     });
     const { user } = renderWithProviders(<BundlesPage />, { route: "/offers/bundles" });
 
+    // Its products lose the offer at once, so it is asked about first.
     await user.click(await screen.findByRole("switch", { name: "Turn off Buy more" }));
+    expect(writes()).toEqual([]);
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Turn off" }));
     await waitFor(() => expect(writes()).toEqual([{ path: "/workspaces/ws_1/bundles/b1", method: "PATCH", body: { isActive: false } }]));
 
     await user.click(await screen.findByRole("button", { name: "Undo" }));

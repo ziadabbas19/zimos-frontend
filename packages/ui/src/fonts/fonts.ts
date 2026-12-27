@@ -61,6 +61,8 @@ export interface ResolvedFontPair {
 
 export interface StoreFonts {
   primary: ResolvedFontPair;
+  /** The headings alone; a script left out keeps the primary face. */
+  headings: ResolvedFontPair;
   header: ResolvedFontPair;
   footer: ResolvedFontPair;
   products: ResolvedFontPair;
@@ -112,13 +114,14 @@ export function resolveFontPair(...levels: Array<FontPair | null | undefined>): 
 /** `themeSettings.fonts`, read defensively: anything missing or malformed is "the store's own". */
 export function readStoreFonts(themeSettings: Record<string, unknown> | null | undefined): StoreFonts {
   const fonts = objectOf(themeSettings?.fonts);
-  if (!fonts) return { primary: NONE, header: NONE, footer: NONE, products: NONE };
+  if (!fonts) return { primary: NONE, headings: NONE, header: NONE, footer: NONE, products: NONE };
   const primary: ResolvedFontPair = {
     ar: isFontId(fonts.primaryAr) ? fonts.primaryAr : null,
     en: isFontId(fonts.primaryEn) ? fonts.primaryEn : null,
   };
   return {
     primary,
+    headings: readFontPair(fonts.headings) ?? NONE,
     header: readFontPair(fonts.header) ?? NONE,
     footer: readFontPair(fonts.footer) ?? NONE,
     products: readFontPair(fonts.products) ?? NONE,
@@ -131,9 +134,11 @@ export function storeFontsValue(fonts: StoreFonts): Record<string, unknown> | nu
   if (fonts.primary.ar) out.primaryAr = fonts.primary.ar;
   if (fonts.primary.en) out.primaryEn = fonts.primary.en;
   const pair = (p: ResolvedFontPair) => (p.ar || p.en ? { ...(p.ar ? { ar: p.ar } : {}), ...(p.en ? { en: p.en } : {}) } : null);
+  const headings = pair(fonts.headings ?? NONE);
   const header = pair(fonts.header);
   const footer = pair(fonts.footer ?? NONE);
   const products = pair(fonts.products);
+  if (headings) out.headings = headings;
   if (header) out.header = header;
   if (footer) out.footer = footer;
   if (products) out.products = products;
@@ -306,7 +311,7 @@ export function fontPick(pair: ResolvedFontPair): string {
  * store part (header, footer, products) in the store; one product in the
  * store's product font, then the store.
  */
-export type FontLevel = "element" | "section" | "page" | "store" | "header" | "footer" | "products" | "product";
+export type FontLevel = "element" | "section" | "page" | "store" | "headings" | "header" | "footer" | "products" | "product";
 
 export interface FontLevelPair {
   level: FontLevel;

@@ -62,6 +62,9 @@ const NUMBERS: Record<string, [string, string, number, number, string]> = {
   imageRadius: ["imgradius", "--xs-own-img-radius", 0, 400, "px"],
 };
 
+/** A round picture: a square's ratio, written so that a screen's own rule can tell it from a square one. */
+const ROUND = "1/1";
+
 /** prop → [marker, custom property, what each choice is in CSS] */
 const CHOICES: Record<string, [string, string, Record<string, string>]> = {
   align: ["align", "--xs-own-align", { start: "start", center: "center", end: "end" }],
@@ -69,7 +72,7 @@ const CHOICES: Record<string, [string, string, Record<string, string>]> = {
   imageRatio: [
     "imgratio",
     "--xs-own-img-ratio",
-    { "1:1": "1 / 1", "4:3": "4 / 3", "3:2": "3 / 2", "16:9": "16 / 9", "21:9": "21 / 9", "3:4": "3 / 4", "4:5": "4 / 5", "2:3": "2 / 3" },
+    { "1:1": "1 / 1", "4:3": "4 / 3", "3:2": "3 / 2", "16:9": "16 / 9", "21:9": "21 / 9", "3:4": "3 / 4", "4:5": "4 / 5", "2:3": "2 / 3", circle: ROUND },
   ],
   imageFit: ["imgfit", "--xs-own-img-fit", { cover: "cover", contain: "contain" }],
 };
@@ -89,6 +92,14 @@ const PICS = ".xs-banners__img,.xs-products__media,.xs-showcase__img,.xs-feature
 const BUTTONS = '.xs-btn,.xs-slider__button,.xs-contact__submit,.xs-products__more-btn,.xs-banners__link,.xs-posts__more,.xs-posts__all,.xs-products__all,.xs-minis__more,button[type="submit"]';
 const CORNERED = '.xs-btn,.xs-slider__button,.xs-contact__submit,.xs-products__more-btn,button[type="submit"],input:not([type="checkbox"]):not([type="radio"])';
 const FLEX: Record<string, string> = { start: "flex-start", center: "center", end: "flex-end" };
+
+/** The banners whose words stand under the picture with nothing round both (app/xs-sections.css): a rounded card would cut them. */
+const WORDS_UNDER = `:is(.xs-banners[data-xs-look="24"],.xs-banners[data-variant="card"]${["03", "05", "06", "07", "18", "22"].map((look) => `:not([data-xs-look="${look}"])`).join("")})`;
+
+/** The picture alone is round: the box it shares with its words stays square, so none of them is cut. */
+const roundRules = (b: string) =>
+  `${b} :is(${PICS}):is(${PICS}){border-radius:50%!important}` +
+  `${b} .xs-banners__item{overflow:visible!important;border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}`;
 
 /** prop → the rules one value makes, given the band's wrapper (`o`) and the band itself (`b`). */
 const SCREEN_RULES: Record<string, (o: string, b: string, value: string) => string> = {
@@ -119,12 +130,14 @@ const SCREEN_RULES: Record<string, (o: string, b: string, value: string) => stri
   textSize: (_o, b, s) => `${b} :is(p,li,blockquote,dd,.xs-banners__info,.xs-slider__eyebrow,.xs-posts__meta,.xs-products__price){font-size:${s}!important;line-height:1.7!important}`,
   buttonSize: (_o, b, s) => `${b} :is(${BUTTONS}){font-size:${s}!important}`,
   buttonRadius: (_o, b, r) => `${b}{--xs-btn-radius:${r}}${b} :is(${CORNERED}){border-radius:${r}!important}`,
-  imageRatio: (_o, b, r) => `${b} :is(${PICS}){height:auto!important;aspect-ratio:${r}!important;object-fit:var(--xs-own-img-fit,cover)!important}`,
+  imageRatio: (o, b, r) => `${b} :is(${PICS}){height:auto!important;aspect-ratio:${r}!important;object-fit:var(--xs-own-img-fit,cover)!important}` +
+    // Round on this screen, or square again on it where the computer's are round.
+    (r === ROUND ? roundRules(b) : `${o}[data-own-imgratio="circle"]>[data-xs-look] :is(${PICS}){border-radius:var(--xs-own-img-radius,0)!important}`),
   imageHeight: (_o, b, h) => `${b} :is(${PICS}){height:${h}!important;aspect-ratio:auto!important;object-fit:var(--xs-own-img-fit,cover)!important}`,
   imageWidth: (_o, b, w) =>
     `${b} :is(.xs-split__pic img,.xs-features__art img,.xs-story__frame){width:${w}!important;max-width:100%!important}${b} .xs-hero__art img{width:min(${w},92vw)!important;max-width:none!important}`,
   imageFit: (_o, b, f) => `${b} :is(${PICS},.xs-products__img){object-fit:${f}!important}`,
-  imageRadius: (_o, b, r) => `${b} :is(${PICS},.xs-banners__item,.xs-posts__pic,.xs-story__zoom,.xs-gallery__item){overflow:hidden;border-radius:${r}!important}`,
+  imageRadius: (_o, b, r) => `${b} :is(${PICS},.xs-banners__item,.xs-posts__pic,.xs-story__zoom,.xs-gallery__item){overflow:hidden;border-radius:${r}!important}${b}${WORDS_UNDER} .xs-banners__item{overflow:visible;border-radius:0!important}`,
   flip: (_o, b, on) => `${b} :is(.xs-hero__inner,.xs-split__inner)>:first-child{order:${on === "true" ? 2 : 0}}`,
 };
 

@@ -1,3 +1,4 @@
+import { STORE_COUNTRIES } from "@/lib/storeCountries";
 import {
   resolveGeneralStoreSettings,
   storeDesignSaveGeneral,
@@ -19,7 +20,6 @@ import { useSettingsEditor } from "./useSettingsEditor";
 import { FaviconField } from "./FaviconField";
 import { ShopperLookSection } from "./ShopperLanguageSection";
 
-const COUNTRIES = ["EG", "SA", "AE", "KW", "QA", "BH", "OM", "JO", "IQ", "LY", "MA", "DZ", "TN"] as const;
 
 const STRINGS = {
   en: {
@@ -113,7 +113,7 @@ export function GeneralTab() {
                       onChange={(e) => setDraft((prev) => ({ ...prev, country: e.target.value }))}
                     >
                       <option value="">{t.countryNone}</option>
-                      {COUNTRIES.map((code) => (
+                      {STORE_COUNTRIES.map((code) => (
                         <option key={code} value={code}>
                           {t[code]}
                         </option>

@@ -16,6 +16,7 @@ export const STORE_WORDS = [
   "product.stickyOrder",
   "product.quantity",
   "common.inStock",
+  "shop.chooseOptions",
   "form.title",
   "form.subtitle",
   "form.phone",
@@ -36,6 +37,7 @@ export const STORE_WORDS = [
   "cart.empty",
   "cart.emptyHint",
   "cart.checkout",
+  "thankYou.moreProducts",
   "checkout.title",
   "common.continueShopping",
 ] as const;

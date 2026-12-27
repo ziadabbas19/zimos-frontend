@@ -9,6 +9,7 @@ import { formatMinorMoney } from "@/lib/format";
 import { useLocale, useT, fmt, textIn } from "@/i18n/LocaleContext";
 import { PAY_STRINGS } from "./payStrings";
 import { Modal } from "@/components/Modal";
+import { PaymentMark } from "@/components/PaymentMark";
 import { CopyButton } from "@/components/CopyButton";
 
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -106,7 +107,8 @@ function PayBody({
               )}
             >
               <input type="radio" name="pay-method" value={m.code} checked={m.code === code} onChange={() => setCode(m.code)} />
-              {textIn(m.label, locale) || m.label.en}
+              <span className="min-w-0 flex-1">{textIn(m.label, locale) || m.label.en}</span>
+              <PaymentMark code={m.code} kind={m.kind} />
             </label>
           ))}
         </div>

@@ -99,6 +99,8 @@ const MARKED: Record<string, string> = {
   حوّل: "حوّلي",
   صحّحه: "صحّحيه",
   غلّفها: "غلّفيها",
+  قيّم: "قيّمي",
+  تحوّل: "تحوّلي",
 };
 
 /** "Send again" beside "no longer": the same letters, told apart by what follows. */

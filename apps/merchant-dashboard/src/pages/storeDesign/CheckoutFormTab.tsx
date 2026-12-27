@@ -70,6 +70,8 @@ const STRINGS = {
     autoRegionHint: "Start the form on the region the shopper chose earlier.",
     autoVariant: "Pre-select a product variant",
     autoVariantHint: "Open product pages with the first available variant chosen.",
+    roundTotal: "Round totals down to a whole pound",
+    roundTotalHint: "A total of 1,614.90 is asked for as 1,614. The part dropped shows on the order as a discount.",
     feminine: "Speak to a woman in Arabic",
     feminineHint: "The order form, cart and checkout say «اكتبي» and «اختاري» instead of «اكتب» and «اختر».",
     thankYouMessage: "Short thank-you message",
@@ -123,6 +125,8 @@ const STRINGS = {
     autoRegionHint: "يبدأ النموذج بالمنطقة التي اختارها المشتري من قبل.",
     autoVariant: "اختيار نوع المنتج تلقائيًا",
     autoVariantHint: "تفتح صفحة المنتج وأول نوع متاح مختار.",
+    roundTotal: "تقريب الإجمالي لأقل جنيه صحيح",
+    roundTotalHint: "إجمالي 1,614.90 يُطلب 1,614. ويظهر الفرق على الطلب كخصم.",
     feminine: "مخاطبة العميلة بالمؤنث",
     feminineHint: "نموذج الطلب والسلة وإتمام الطلب تقول «اكتبي» و«اختاري» بدل «اكتب» و«اختر».",
     thankYouMessage: "رسالة شكر قصيرة",
@@ -414,6 +418,13 @@ export function CheckoutFormTab() {
                   checked={draft.auto_select_variant}
                   disabled={locked}
                   onChange={(v) => setDraft((prev) => ({ ...prev, auto_select_variant: v }))}
+                />
+                <ToggleRow
+                  label={t.roundTotal}
+                  hint={t.roundTotalHint}
+                  checked={draft.round_total}
+                  disabled={locked}
+                  onChange={(v) => setDraft((prev) => ({ ...prev, round_total: v }))}
                 />
                 <ToggleRow
                   label={t.feminine}

@@ -2,6 +2,7 @@ import { withDigits } from "@/lib/digits";
 import type { Locale } from "@/lib/i18n";
 import { pickText } from "@/lib/i18n";
 import type { MoneyFormat } from "@/lib/moneyFormat";
+import { chooseWords } from "@/lib/optionWords";
 
 /**
  * Strings of the product page pieces added (countdown, option
@@ -15,7 +16,7 @@ const TEXT = {
     hours: "hrs",
     minutes: "min",
     seconds: "sec",
-    choose: (name: string) => `Choose ${name}`,
+    choose: (name: string) => chooseWords(`Choose ${name}`, name, "Choose"),
     soldOut: "out of stock",
     buyNow: "Buy now",
     buying: "One moment…",
@@ -29,7 +30,7 @@ const TEXT = {
     hours: "ساعة",
     minutes: "دقيقة",
     seconds: "ثانية",
-    choose: (name: string) => `اختر ${name}`,
+    choose: (name: string) => chooseWords(`اختر ${name}`, name, "اختر"),
     soldOut: "نفدت الكمية",
     buyNow: "اشترِ الآن",
     buying: "لحظة واحدة…",

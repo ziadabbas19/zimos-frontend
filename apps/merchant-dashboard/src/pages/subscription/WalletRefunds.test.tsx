@@ -30,7 +30,7 @@ const wallet = fake<WalletSummary>({
   onFeePlan: true,
   totalToppedUp: 150000,
   month: { fees: 0, orders: 0, timeZone: "Africa/Cairo" },
-  limits: { minTopup: 10000, maxTopup: 2000000, maxOpenTopups: 3, lowOrders: 20 },
+  limits: { minTopup: 20000, maxTopup: 2000000, maxOpenTopups: 3, lowOrders: 20 },
   hasEntries: true,
 });
 

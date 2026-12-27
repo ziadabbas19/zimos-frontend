@@ -38,7 +38,7 @@ export type ItemSubField =
   // `plain` and `maxLength` (words only): as on an element's own field (blocks.ts FieldSpec, plainText.ts).
   | { key: string; label: string; labelAr: string; kind: "text" | "textarea" | "image" | "lines"; ltr?: boolean; plain?: boolean; maxLength?: number }
   // Picked from the catalogue, stored as the product's id (ProductPickerField.tsx).
-  | { key: string; label: string; labelAr: string; kind: "product" }
+  | { key: string; label: string; labelAr: string; kind: "product"; by?: "slug" }
   | {
       key: string;
       label: string;
@@ -191,7 +191,7 @@ export function ItemListField({
     const hidden = slot?.labelHidden ?? false;
 
     if (field.kind === "product") {
-      return <ProductPickerField key={field.key} kind="product" label={name} value={str(item[field.key])} onChange={(v) => patch(i, field.key, v)} />;
+      return <ProductPickerField key={field.key} kind="product" by={field.by} label={name} value={str(item[field.key])} onChange={(v) => patch(i, field.key, v)} />;
     }
     if (field.kind === "image") {
       return <ImageField key={field.key} label={name} labelHidden={hidden} value={str(item[field.key])} onChange={(url) => patch(i, field.key, url)} />;

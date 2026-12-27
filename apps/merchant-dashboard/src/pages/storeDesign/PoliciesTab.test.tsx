@@ -129,6 +129,13 @@ describe("PoliciesTab", () => {
     expect(refund.value).toContain("contact us on {{store.phone}} with your order number");
     expect(screen.getByText("Still to fill in:")).toBeInTheDocument();
     expect(screen.getByText("[14]")).toBeInTheDocument();
+
+    // Each is filled from a box of its own, wherever it stands in the text.
+    await user.type(screen.getByRole("textbox", { name: "Instead of [14]" }), "30");
+    await user.click(screen.getByRole("button", { name: "Fill in" }));
+    expect(textareas()[0].value).toContain("30 days");
+    expect(textareas()[0].value).not.toContain("[14]");
+    expect(screen.queryByText("[14]")).not.toBeInTheDocument();
   });
 
   it("asks before replacing a written policy, showing the current text", async () => {

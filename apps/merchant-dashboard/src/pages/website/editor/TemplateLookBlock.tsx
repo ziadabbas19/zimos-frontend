@@ -48,7 +48,15 @@ export interface TemplateTokens {
   ground?: string;
   cardLine?: string;
   badge?: string;
+  /** The price on a product card. */
+  price?: string;
+  /** The discount badge's corners, px. */
+  badgeRadius?: number;
+  /** A card's picture fills its frame, where the template leaves a margin round it. */
+  cardFit?: "cover";
   button?: string;
+  /** The card on the store's own pages: the template's, or framed with a wide button (storefront lib/xsCard.ts). */
+  card?: "button";
   cardButton?: boolean;
   cardSaving?: boolean;
   cardColours?: boolean;
@@ -58,7 +66,7 @@ export interface TemplateTokens {
 /** What a product card can also show (storefront lib/xsCard.ts). */
 const CARD_PARTS = ["cardButton", "cardSaving", "cardColours", "cardStars"] as const;
 
-const COLOURS = ["ground", "cardLine", "badge", "button"] as const;
+const COLOURS = ["ground", "cardLine", "badge", "price", "button"] as const;
 type TokenColour = (typeof COLOURS)[number];
 
 /** The templates whose page is dark and whose words are light (storefront NATIVE_DARK_LOOKS); the rest write in near-black. */
@@ -77,8 +85,11 @@ export function readTemplateTokens(saved: unknown): TemplateTokens {
   if (num(o.radius, 0, 40) !== undefined) out.radius = o.radius as number;
   if (num(o.scale, 85, 125) !== undefined && o.scale !== 100) out.scale = o.scale as number;
   if (num(o.space, 50, 150) !== undefined && o.space !== 100) out.space = o.space as number;
+  if (num(o.badgeRadius, 0, 40) !== undefined) out.badgeRadius = o.badgeRadius as number;
+  if (o.cardFit === "cover") out.cardFit = "cover";
   if (o.readable === true) out.readable = true;
   for (const key of COLOURS) if (typeof o[key] === "string" && /^#[0-9a-f]{6}$/i.test(o[key])) out[key] = o[key];
+  if (o.card === "button") out.card = "button";
   for (const key of CARD_PARTS) if (o[key] === true) out[key] = true;
   return out;
 }
@@ -105,11 +116,18 @@ const WORDS = {
       ground: "Page background",
       cardLine: "Line around product cards",
       badge: "Discount badge",
+      price: "Price on the card",
       button: "Buttons inside sections",
     },
     groundHint: "Behind every section and on the shop's own pages: products, cart, questions, about. A section set to Raised shows a lighter shade of it.",
     groundWarning: "This template's words are hard to read on this colour. Choose a shade closer to the template's own.",
     followsBrand: "Follows the brand colour",
+    badgeCorners: "Corners of the discount badge",
+    cardFit: "Pictures fill the product card",
+    cardFitHint: "Without the margin some templates leave round a picture. A picture of another shape loses its edges.",
+    cardShape: "Product card on the shop's own pages",
+    cardShapes: { template: "The template's own", button: "Framed, with a wide button" },
+    cardShapeHint: "All products, search and similar products. Framed is the card of a “Savings offers” section, in your colours.",
     card: "On the product card",
     cardParts: {
       cardButton: "“Add to cart” button",
@@ -136,11 +154,18 @@ const WORDS = {
       ground: "خلفية الصفحة",
       cardLine: "الإطار حول بطاقات المنتجات",
       badge: "شارة الخصم",
+      price: "السعر على البطاقة",
       button: "الأزرار داخل الأقسام",
     },
     groundHint: "تظهر خلف كل الأقسام وفي صفحات المتجر نفسها: المنتجات والسلة والأسئلة ومن نحن. القسم الذي خلفيته «لون بارز» يظهر بدرجة أفتح منها.",
     groundWarning: "كلام هذا القالب صعب القراءة على هذا اللون. اختر درجة أقرب إلى لون القالب.",
     followsBrand: "يتبع لون العلامة",
+    badgeCorners: "استدارة شارة الخصم",
+    cardFit: "الصور تملأ بطاقة المنتج",
+    cardFitHint: "بدون الهامش الذي تتركه بعض القوالب حول الصورة. الصورة بمقاس مختلف تُقص أطرافها.",
+    cardShape: "بطاقة المنتج في صفحات المتجر",
+    cardShapes: { template: "بطاقة القالب الأصلية", button: "بإطار وزر عريض" },
+    cardShapeHint: "في «كل المنتجات» والبحث والمنتجات المشابهة. البطاقة ذات الإطار هي بطاقة قسم «عروض التوفير»، بألوان متجرك.",
     card: "على بطاقة المنتج",
     cardParts: {
       cardButton: "زر «أضف إلى السلة»",
@@ -199,6 +224,30 @@ export function TemplateLookBlock({ saved, onChange }: { saved: unknown; onChang
     );
   };
 
+  const corners = (name: "radius" | "badgeRadius", label: string, hint?: string) => (
+    <label className="block space-y-1">
+      <span className="flex items-center justify-between text-sm font-medium text-ink-soft">
+        {label}
+        <output className="tabular-nums text-ink">{tokens[name] === undefined ? "—" : `${tokens[name]}px`}</output>
+      </span>
+      <input
+        type="range"
+        min={0}
+        max={40}
+        step={1}
+        value={tokens[name] ?? 0}
+        aria-describedby={hint ? `template-look-${name}` : undefined}
+        className="w-full accent-[var(--color-primary)]"
+        onChange={(e) => set({ [name]: Number(e.target.value) }, `template-look:${name}`)}
+      />
+      {hint && (
+        <span id={`template-look-${name}`} className="block text-sm text-ink-soft">
+          {hint}
+        </span>
+      )}
+    </label>
+  );
+
   const colour = (name: TokenColour) => (
     <ColorWell
       key={name}
@@ -206,7 +255,7 @@ export function TemplateLookBlock({ saved, onChange }: { saved: unknown; onChang
       hint={name === "ground" ? w.groundHint : undefined}
       value={tokens[name] ?? null}
       fallback="#FFFFFF"
-      unset={name === "ground" ? w.template : w.followsBrand}
+      unset={name === "ground" || name === "price" ? w.template : w.followsBrand}
       onChange={(hex) => set({ [name]: hex }, `template-look:${name}`)}
     >
       {name === "ground" && tokens.ground && contrastRatio(tokens.ground, DARK_TEMPLATES.includes(look) ? "#FFFFFF" : "#2B2B2B") < MIN_TEXT_CONTRAST ? <p className="text-sm text-danger">{w.groundWarning}</p> : null}
@@ -221,6 +270,16 @@ export function TemplateLookBlock({ saved, onChange }: { saved: unknown; onChang
   return (
     <LookBlock title={w.title} hint={w.hint}>
       {COLOURS.map(colour)}
+      <label className="block space-y-1">
+        <span className="text-sm font-medium text-ink-soft">{w.cardShape}</span>
+        <select className={selectClass} value={tokens.card ?? ""} aria-describedby="template-look-card" onChange={(e) => set({ card: e.target.value === "button" ? "button" : undefined })}>
+          <option value="">{w.cardShapes.template}</option>
+          <option value="button">{w.cardShapes.button}</option>
+        </select>
+        <span id="template-look-card" className="block text-sm text-ink-soft">
+          {w.cardShapeHint}
+        </span>
+      </label>
       <fieldset className="space-y-2">
         <legend className="mb-1 text-sm font-medium text-ink-soft">{w.card}</legend>
         {CARD_PARTS.map((name) => (
@@ -234,28 +293,23 @@ export function TemplateLookBlock({ saved, onChange }: { saved: unknown; onChang
             {w.cardParts[name]}
           </label>
         ))}
+        <label className="flex items-start gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 accent-[var(--color-primary)]"
+            checked={tokens.cardFit === "cover"}
+            onChange={(e) => set({ cardFit: e.target.checked ? "cover" : undefined })}
+          />
+          <span>
+            {w.cardFit}
+            <span className="block text-ink-soft">{w.cardFitHint}</span>
+          </span>
+        </label>
       </fieldset>
       {face("display", w.heading)}
       {face("sans", w.body)}
-      <label className="block space-y-1">
-        <span className="flex items-center justify-between text-sm font-medium text-ink-soft">
-          {w.corners}
-          <output className="tabular-nums text-ink">{tokens.radius === undefined ? "—" : `${tokens.radius}px`}</output>
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={40}
-          step={1}
-          value={tokens.radius ?? 0}
-          aria-describedby="template-look-corners"
-          className="w-full accent-[var(--color-primary)]"
-          onChange={(e) => set({ radius: Number(e.target.value) }, "template-look:radius")}
-        />
-        <span id="template-look-corners" className="block text-sm text-ink-soft">
-          {w.cornersHint}
-        </span>
-      </label>
+      {corners("radius", w.corners, w.cornersHint)}
+      {corners("badgeRadius", w.badgeCorners)}
       {(TOO_LIGHT[look] ?? 0) > 0 && (
         <label className="flex items-start gap-2 text-sm text-ink">
           <input

@@ -18,6 +18,7 @@ import { valueOnDevice, withDeviceValue } from "@/lib/deviceValue";
 import { useEditorLocale } from "./editorLocale";
 import { useEditorScreen, useShellPartFocus } from "./editorScreen";
 import { ImageField } from "./ImageField";
+import { LinkPlaceSelect } from "./inspector/PlacePickers";
 import { LookBlock, lookIconButtonClass } from "./theme/parts";
 import { useWornLook } from "./wornLook";
 import {
@@ -262,15 +263,18 @@ export function HeaderLayoutBlock({ saved, onChange }: { saved: unknown; onChang
                             onChange={(e) => patchPart(part.id, { label: e.target.value }, "label")}
                           />
                           {part.type === "link" && (
-                            <Input
-                              value={part.href ?? ""}
-                              dir="ltr"
-                              maxLength={500}
-                              aria-label={say(locale, { en: "Link", ar: "الرابط" })}
-                              placeholder="/products"
-                              className="h-9 text-sm"
-                              onChange={(e) => patchPart(part.id, { href: e.target.value }, "href")}
-                            />
+                            <>
+                              <Input
+                                value={part.href ?? ""}
+                                dir="ltr"
+                                maxLength={500}
+                                aria-label={say(locale, { en: "Link", ar: "الرابط" })}
+                                placeholder="/products"
+                                className="h-9 text-sm"
+                                onChange={(e) => patchPart(part.id, { href: e.target.value }, "href")}
+                              />
+                              <LinkPlaceSelect href={part.href ?? ""} onPick={(href) => patchPart(part.id, { href }, "href")} />
+                            </>
                           )}
                         </>
                       ) : (
@@ -472,6 +476,7 @@ export function FooterLayoutBlock({
             className="h-9 text-sm"
             onChange={(e) => patchFeature(i, { href: e.target.value || undefined }, "href")}
           />
+          <LinkPlaceSelect href={feature.href ?? ""} onPick={(href) => patchFeature(i, { href }, "href")} />
         </div>
       ))}
       {features.length < MAX_FOOTER_FEATURES && (

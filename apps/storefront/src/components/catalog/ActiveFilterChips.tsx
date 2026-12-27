@@ -39,6 +39,8 @@ export function ActiveFilterChips({
           collections.find((c) => c.slug === chip.value || c.id === chip.value)?.name ||
           chip.value
         );
+      case "offers":
+        return t.catalog.onOffer;
       case "price":
         return t.catalog.priceChip(state.min, state.max);
       case "option":

@@ -12,24 +12,27 @@ const STRINGS = {
     write: "Write with AI",
     writing: "Writing…",
     language: "AI language",
-    needName: "Type the product name first.",
-    hint: "Written from the name. Nothing is saved until you save the product.",
+    needName: "Type the product name, or add its picture first.",
+    hint: "Written from the name and the pictures; a missing name is written too. Nothing is saved until you save the product.",
   },
   ar: {
     write: "اكتب بالذكاء الاصطناعي",
     writing: "جارٍ الكتابة…",
     language: "لغة الذكاء الاصطناعي",
-    needName: "اكتب اسم المنتج أولًا.",
-    hint: "يُكتب من الاسم. لا يُحفظ شيء حتى تحفظ المنتج.",
+    needName: "اكتب اسم المنتج أو أضف صورته أولًا.",
+    hint: "يُكتب من الاسم والصور، ويُكتب الاسم أيضًا إن لم يكن موجودًا. لا يُحفظ شيء حتى تحفظ المنتج.",
   },
 } satisfies Messages;
 
+/** The most pictures the API takes for one product (ai/features.js). */
+const AI_PICTURES_MAX = 6;
+
 /**
  * The product form's AI entry point (SPEC §19 "Create product with AI"):
- * writes the description from the product's name, in the chosen dialect,
- * into the form — a draft until the merchant saves.
+ * writes the description from the product's name and its pictures, in the
+ * chosen dialect, into the form — a draft until the merchant saves.
  */
-export function AiDescriptionButton({ name, onWritten }: { name: string; onWritten: (output: AiProductOutput) => void }) {
+export function AiDescriptionButton({ name, imageUrls = [], onWritten }: { name: string; imageUrls?: string[]; onWritten: (output: AiProductOutput) => void }) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const dialects = useAiDialects();
@@ -39,11 +42,13 @@ export function AiDescriptionButton({ name, onWritten }: { name: string; onWritt
   const [error, setError] = useState<string | null>(null);
 
   async function write() {
-    if (!name.trim()) return setError(t.needName);
+    // The model reads pictures over the web: one that is only on this computer, or still uploading, is not sent.
+    const pictures = imageUrls.filter((url) => /^https?:\/\//i.test(url)).slice(0, AI_PICTURES_MAX);
+    if (name.trim().length < 2 && pictures.length === 0) return setError(t.needName);
     setBusy(true);
     setError(null);
     try {
-      const job = await runAiJob(workspaceId, "product", { name: name.trim(), dialect });
+      const job = await runAiJob(workspaceId, "product", { name: name.trim(), dialect, ...(pictures.length > 0 ? { imageUrls: pictures } : {}) });
       if (job.output) onWritten(job.output);
     } catch (err) {
       setError(aiError(err));

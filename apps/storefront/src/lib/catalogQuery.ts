@@ -3,7 +3,7 @@
  * shared, bookmarked and reloaded, and the back button undoes a filter:
  *
  *   /products?q=shirt&collection=men&tag=summer&tag=linen
- *            &min=100&max=450&option[Size]=M&option[Size]=L&sort=price_asc&page=2
+ *            &offers=1&min=100&max=450&option[Size]=M&option[Size]=L&sort=price_asc&page=2
  *
  * Prices in the URL are whole pounds (what a shopper reads); the API takes
  * minor units. Pure — no React, no Next — so it is tested on its own
@@ -12,13 +12,15 @@
  */
 import type { StorefrontListingParams, StorefrontSort } from "@store-builder/api-client";
 
-export const SORTS: readonly StorefrontSort[] = ["relevance", "newest", "price_asc", "price_desc", "name", "position"];
+export const SORTS: readonly StorefrontSort[] = ["relevance", "newest", "price_asc", "price_desc", "name", "position", "best_selling"];
 
 export interface CatalogState {
   q: string;
   /** A collection slug (or id). */
   collection: string | null;
   tags: string[];
+  /** Only what is on a running bundle or combo. */
+  offers: boolean;
   /** Whole currency units, as typed. */
   min: number | null;
   max: number | null;
@@ -62,6 +64,7 @@ export function readCatalogState(params: SearchParams): CatalogState {
     q: first(params.q).replace(/\s+/g, " ").slice(0, 100),
     collection: first(params.collection) || null,
     tags: [...new Set(all(params.tag))].slice(0, 20),
+    offers: first(params.offers) === "1",
     min: amount(params.min),
     max: amount(params.max),
     options,
@@ -78,6 +81,7 @@ export function catalogHref(state: CatalogState, change: Partial<CatalogState> =
   if (next.q) qs.set("q", next.q);
   if (next.collection) qs.set("collection", next.collection);
   for (const tag of next.tags) qs.append("tag", tag);
+  if (next.offers) qs.set("offers", "1");
   if (next.min !== null) qs.set("min", String(next.min));
   if (next.max !== null) qs.set("max", String(next.max));
   for (const [name, values] of Object.entries(next.options)) {
@@ -106,21 +110,25 @@ export function activeFilterCount(state: CatalogState): number {
   return (
     (state.collection ? 1 : 0) +
     state.tags.length +
+    (state.offers ? 1 : 0) +
     (state.min !== null || state.max !== null ? 1 : 0) +
     Object.values(state.options).reduce((n, values) => n + values.length, 0)
   );
 }
 
 /** Every filter off. The search and the sort are not filters: they stay. */
-export const NO_FILTERS = { collection: null, tags: [], min: null, max: null, options: {} } satisfies Partial<CatalogState>;
+export const NO_FILTERS = { collection: null, tags: [], offers: false, min: null, max: null, options: {} } satisfies Partial<CatalogState>;
 
 /**
  * The sorts a shopper is offered: "best match" only while searching and the
  * merchant's own order only inside a collection, where there is one to follow.
+ * "Best selling" joins them where the list is sorted by it: the store opens on
+ * it, or the page's address asks for it (`current`).
  */
-export function sortChoices(state: Pick<CatalogState, "q" | "collection">): StorefrontSort[] {
+export function sortChoices(state: Pick<CatalogState, "q" | "collection">, current?: StorefrontSort): StorefrontSort[] {
   return [
     ...(state.q ? (["relevance"] as const) : []),
+    ...(current === "best_selling" ? (["best_selling"] as const) : []),
     "newest",
     "price_asc",
     "price_desc",
@@ -133,8 +141,8 @@ export function sortChoices(state: Pick<CatalogState, "q" | "collection">): Stor
 export interface FilterChip {
   /** Unique within one state. */
   key: string;
-  kind: "collection" | "tag" | "price" | "option";
-  /** The collection's slug (or id), the tag, or the option's value; empty for the price range. */
+  kind: "collection" | "tag" | "offers" | "price" | "option";
+  /** The collection's slug (or id), the tag, or the option's value; empty for the price range and the offers. */
   value: string;
   /** The option's name, for an option value. */
   name?: string;
@@ -155,6 +163,7 @@ export function activeFilterChips(state: CatalogState, path = "/products"): Filt
   for (const tag of state.tags) {
     chips.push({ key: `tag:${tag}`, kind: "tag", value: tag, href: catalogHref(state, { tags: toggle(state.tags, tag) }, path) });
   }
+  if (state.offers) chips.push({ key: "offers", kind: "offers", value: "", href: catalogHref(state, { offers: false }, path) });
   if (state.min !== null || state.max !== null) {
     chips.push({ key: "price", kind: "price", value: "", href: catalogHref(state, { min: null, max: null }, path) });
   }
@@ -188,6 +197,7 @@ export function toListingParams(state: CatalogState, defaultSort: StorefrontSort
     ...(state.q ? { search: state.q } : {}),
     ...(state.collection ? { collection: state.collection } : {}),
     ...(state.tags.length > 0 ? { tags: state.tags } : {}),
+    ...(state.offers ? { onOffer: true } : {}),
     minPrice: toMinor(state.min),
     maxPrice: toMinor(state.max),
     ...(Object.keys(state.options).length > 0 ? { options: state.options } : {}),

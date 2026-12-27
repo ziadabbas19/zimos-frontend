@@ -36,6 +36,10 @@ export const STORE_WORD_DEFAULTS: Record<string, [string, string]> = {
     "In stock",
     "متوفر"
   ],
+  "shop.chooseOptions": [
+    "Choose options",
+    "حدّد الخيارات"
+  ],
   "form.title": [
     "Order now, pay on delivery",
     "اطلب الآن، والدفع عند الاستلام"
@@ -116,6 +120,10 @@ export const STORE_WORD_DEFAULTS: Record<string, [string, string]> = {
     "Checkout",
     "إتمام الطلب"
   ],
+  "thankYou.moreProducts": [
+    "You may also like",
+    "قد يعجبك أيضًا"
+  ],
   "checkout.title": [
     "Checkout",
     "إتمام الطلب"
@@ -133,6 +141,7 @@ const GROUPS = {
     "product.stickyOrder",
     "product.quantity",
     "common.inStock",
+    "shop.chooseOptions",
     "shop.details",
     "shop.shippingReturns"
   ],
@@ -159,6 +168,7 @@ const GROUPS = {
     "cart.empty",
     "cart.emptyHint",
     "cart.checkout",
+    "thankYou.moreProducts",
     "checkout.title",
     "common.continueShopping"
   ]

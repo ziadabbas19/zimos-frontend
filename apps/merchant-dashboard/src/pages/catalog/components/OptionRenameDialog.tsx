@@ -40,7 +40,7 @@ export function looksLikeColours(name: string, values: string[]): boolean {
 }
 
 /** The word for it in the language the values are written in: shoppers read it, whatever the dashboard speaks. */
-const colourWord = (values: string[]) => (/[\u0621-\u064A]/.test(values.join("")) ? "اللون" : "Colour");
+export const colourWord = (values: string[]) => (/[\u0621-\u064A]/.test(values.join("")) ? "اللون" : "Colour");
 
 /** The option's name and its values' words, changed everywhere the product uses them. */
 export function OptionRenameDialog({

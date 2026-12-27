@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Button, ZLoader, cn } from "@store-builder/ui";
-import { dashboardSetupGuide, websiteRevisionsList, type PublishProblem, type Website, type WebsitePage } from "@store-builder/api-client";
+import { dashboardSetupGuide, websiteRevisionsList, type PageSection, type PublishProblem, type Website, type WebsitePage } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { IconCaretDown, IconCaretRight, IconHome, IconPage } from "@/components/icons";
 import { HelpMark } from "@/components/HelpMark";
@@ -11,11 +11,13 @@ import { useAsync } from "@/lib/useAsync";
 import { intlLocaleOf, useLocale, useT } from "@/i18n/LocaleContext";
 import { SHELL_STRINGS } from "./shellStrings";
 import { STORE_COPIES_ENABLED } from "@/lib/features";
+import { sectionLabel } from "../blocks";
+import { useEditorLocale } from "../editorLocale";
 import { loadCollections } from "../storePlaces";
 import type { StoreLook } from "../storeLook";
 import { publishWarnings, type PublishWarning } from "./publishChecks";
 import { loadRunningOffers } from "./runningOffers";
-import { localPublishProblems, pageChange } from "./treeTools";
+import { localPublishProblems, pageChange, pageEdits } from "./treeTools";
 import { numberFormat } from "@/lib/numbers";
 
 /**
@@ -99,6 +101,23 @@ function Warnings({ warnings, onOpen }: { warnings: PublishWarning[]; onOpen: (w
       )}
     </section>
   );
+}
+
+/** "Edited: Slider, Products · Removed: Banner": what the page's «Edited» is about, by the names the layers list uses. */
+function EditsLine({ page }: { page: WebsitePage }) {
+  const t = useT(SHELL_STRINGS);
+  const locale = useEditorLocale();
+  const edits = pageEdits(page);
+  if (!edits) return null;
+  const names = (sections: PageSection[]) => [...new Set(sections.map((section) => sectionLabel(section, locale)))].join(t.editsSep);
+  const parts = [
+    edits.added.length > 0 && `${t.editsAdded} ${names(edits.added)}`,
+    edits.edited.length > 0 && `${t.editsEdited} ${names(edits.edited)}`,
+    edits.removed.length > 0 && `${t.editsRemoved} ${names(edits.removed)}`,
+    edits.moved && t.editsMoved,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return <span className="mt-0.5 block text-sm leading-5 text-ink-soft">{parts.join(" · ")}</span>;
 }
 
 /**
@@ -240,6 +259,7 @@ export function PublishSheet({
                       <span className="block break-all text-sm text-ink-soft">
                         <bdi dir="ltr">{page.path}</bdi>
                       </span>
+                      {change === "changed" && <EditsLine page={page} />}
                     </span>
                     <StatusBadge
                       value={change}

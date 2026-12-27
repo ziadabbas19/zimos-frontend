@@ -5,6 +5,7 @@ import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { URL_REDIRECTS_ENABLED } from "@/lib/features";
 import { storeHost } from "@/lib/storeAddress";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -21,7 +22,10 @@ const STRINGS = {
     seoTitle: "Page title",
     seoDescription: "Description",
     slug: "Product address",
-    slugHint: "Small English letters, numbers and dashes. The old address keeps working and leads here.",
+    // Only a store that keeps redirects (STORE_FEATURES url_redirects) sends the old address on.
+    slugHint: URL_REDIRECTS_ENABLED
+      ? "Small English letters, numbers and dashes. The old address keeps working and leads here."
+      : "Small English letters, numbers and dashes. Links shared with the old address stop working.",
     image: "Sharing image (link)",
     imageHint: "Shown when the link is shared on WhatsApp or Facebook. 1200×630 works best.",
     noindex: "Hide from search engines",
@@ -38,7 +42,9 @@ const STRINGS = {
     seoTitle: "عنوان الصفحة",
     seoDescription: "الوصف",
     slug: "عنوان المنتج في الرابط",
-    slugHint: "حروف إنجليزية صغيرة وأرقام وشرطات. يبقى العنوان القديم يعمل وينقل إلى هنا.",
+    slugHint: URL_REDIRECTS_ENABLED
+      ? "حروف إنجليزية صغيرة وأرقام وشرطات. يبقى العنوان القديم يعمل وينقل إلى هنا."
+      : "حروف إنجليزية صغيرة وأرقام وشرطات. الروابط المنشورة بالعنوان القديم ستتوقف عن العمل.",
     image: "صورة المشاركة (رابط)",
     imageHint: "تظهر عند مشاركة الرابط على واتساب أو فيسبوك. المقاس الأفضل 1200×630.",
     noindex: "إخفاء من محركات البحث",

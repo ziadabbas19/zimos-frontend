@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/i18n";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { EmptyBlock } from "../commerce";
 import { type Props, bool, linkOf, num, safeUrl, str } from "../showcase/shared";
+import { videoTypeOf } from "../showcase/videoRules";
 import { XS_CREDITS } from "@/lib/xsShell";
 import { XsLookStyles } from "@/components/xs/XsLookStyles";
 import { XsBackgroundPreload, XsPicture, pictureSize } from "@/components/xs/XsPicture";
@@ -81,6 +82,7 @@ function XsSliderElement({ props, locale, editable, eager }: ElementProps) {
       buttonHref: linkOf(slide, "buttonHref"),
       focal: xsFocal(slide.imagePosition),
       phoneImage: safeUrl(str(slide, "phoneImage")),
+      video: videoTypeOf(str(slide, "video")) ? safeUrl(str(slide, "video")) : null,
     }))
     .filter((slide) => slide.image);
   if (!look || slides.length === 0) return <Empty editable={editable} message={emptyBandHint("slides", locale)} />;
@@ -161,6 +163,10 @@ function XsBannersElement({ props, locale, editable, eager }: ElementProps) {
       </div>
     );
   });
+  const onWide = str(props, "layout") || "grid";
+  const onPhone = str(props, "phoneLayout") || onWide;
+  const laidOut = (layout: string) =>
+    layout === "slider" || layout === "moving" ? <XsBannerRow autoplay={layout === "moving"}>{items}</XsBannerRow> : <div className="xs-banners__grid">{items}</div>;
   return (
     <div className="xs-banners" data-xs-look={look} data-variant={variant} data-wide={props.wide === true ? "" : undefined} data-clear={bool(props, "veil", true) ? undefined : ""}>
       {heading || intro ? (
@@ -169,18 +175,27 @@ function XsBannersElement({ props, locale, editable, eager }: ElementProps) {
           {intro ? <p>{intro}</p> : null}
         </div>
       ) : null}
-      {props.layout === "slider" || props.layout === "moving" ? <XsBannerRow autoplay={props.layout === "moving"}>{items}</XsBannerRow> : <div className="xs-banners__grid">{items}</div>}
+      {onPhone === onWide ? (
+        laidOut(onWide)
+      ) : (
+        // Each drawn for its own screens and hidden on the others: the two are different markup, and the page is cached for both.
+        <>
+          <div className="xs-only-wide">{laidOut(onWide)}</div>
+          <div className="xs-only-phone">{laidOut(onPhone)}</div>
+        </>
+      )}
     </div>
   );
 }
 
 /** One page of a collection (or of the whole catalogue), and whether more follow. Null when the call failed. */
-async function firstPage(workspaceId: string, collection: string, limit: number, onOffer = false) {
+async function firstPage(workspaceId: string, collection: string, limit: number, { onOffer = false, bestSelling = false } = {}) {
   try {
     const client = await createServerStorefrontApiClient();
     const ref = collection.trim();
     const listing = await client.searchStorefrontProducts(workspaceId, {
-      ...(ref ? { collection: ref, sort: "position" as const } : { sort: "newest" as const }),
+      ...(ref ? { collection: ref } : {}),
+      sort: bestSelling ? "best_selling" : ref ? "position" : "newest",
       ...(onOffer ? { onOffer: true } : {}),
       limit,
     });
@@ -212,11 +227,13 @@ async function XsProductsElement({ props, workspaceId, currency, locale, editabl
   const allLabel = str(props, "allLabel") || t.all;
   // "On an offer now": what is on a running bundle or combo, whatever its collection. A store
   // with no offer running shows the band's collection as before.
-  const offers = str(props, "source") === "offers" ? await firstPage(workspaceId, "", limit, true) : null;
+  const offers = str(props, "source") === "offers" ? await firstPage(workspaceId, "", limit, { onOffer: true }) : null;
   const onOffer = (offers?.products.length ?? 0) > 0;
+  // "Best sellers": the collection's products (or all of them), most sold first.
+  const bestSelling = str(props, "source") === "best";
   const own: XsGridTab[] = [{ key: "all", label: allLabel, collection: onOffer ? "" : base }];
   const [page, tabs] = await Promise.all([
-    onOffer ? offers : firstPage(workspaceId, base, limit),
+    onOffer ? offers : firstPage(workspaceId, base, limit, { bestSelling }),
     showTabs && !onOffer ? collectionTabs(workspaceId, base, allLabel) : Promise.resolve(own),
   ]);
   if (!page || page.products.length === 0) return <Empty editable={editable} message={noProductsYet(locale)} />;
@@ -232,6 +249,7 @@ async function XsProductsElement({ props, workspaceId, currency, locale, editabl
       linkHref={linkOf(props, "linkHref")}
       tabs={tabs}
       onOffer={onOffer}
+      bestSelling={bestSelling}
       showSearch={bool(props, "showSearch", true)}
       showDiscount={bool(props, "showDiscount", true)}
       discountLabel={str(props, "discountLabel")}

@@ -364,7 +364,7 @@
                             "discountLabel": "وفّري {amount} جنيه",
                             "viewLabel": "اختاري {option}",
                             "linkLabel": "شوفي كل العروض",
-                            "linkHref": "/products?collection=bundles"
+                            "linkHref": "/products?offers=1"
                           }
                         }
                       ]

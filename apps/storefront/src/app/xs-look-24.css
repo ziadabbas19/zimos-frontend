@@ -532,12 +532,12 @@
   max-width: var(--xs-own-width, 1392px);
 }
 /* A last card alone on its row stands in the middle of it, not at its start. */
-.xs-banners[data-xs-look="24"] .xs-banners__item:last-child:nth-child(3n + 1):not(:first-child) {
+.xs-banners[data-xs-look="24"] .xs-banners__grid:not([data-layout="slider"]) .xs-banners__item:last-child:nth-child(3n + 1):not(:first-child) {
   grid-column: 2;
 }
 @media (min-width: 992px) {
   /* Three columns are the look's; with another number the last card is alone in none of them. */
-  .xs-own[data-own-cols]:not([data-own-cols="3"]) > .xs-banners[data-xs-look="24"] .xs-banners__item:last-child {
+  .xs-own[data-own-cols]:not([data-own-cols="3"]) > .xs-banners[data-xs-look="24"] .xs-banners__grid .xs-banners__item.xs-banners__item:last-child {
     grid-column: auto;
   }
 }

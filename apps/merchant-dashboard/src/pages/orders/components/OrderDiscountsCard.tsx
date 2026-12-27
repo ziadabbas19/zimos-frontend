@@ -19,6 +19,7 @@ const STRINGS = {
     comboNamed: "Combo saving: {name}",
     cartReward: "Cart reward: {name}",
     cartRewardHint: "Unlocked by the cart's total.",
+    rounding: "Rounded down to a whole pound",
     freeShipping: "Free shipping",
     type_percentage: "Percentage",
     type_fixed: "Fixed amount",
@@ -37,6 +38,7 @@ const STRINGS = {
     comboNamed: "توفير الباقة: {name}",
     cartReward: "مكافأة السلة: {name}",
     cartRewardHint: "حصل عليها العميل بإجمالي سلته.",
+    rounding: "تقريب لأقل جنيه صحيح",
     freeShipping: "شحن مجاني",
     type_percentage: "نسبة مئوية",
     type_fixed: "مبلغ ثابت",
@@ -103,6 +105,8 @@ export function OrderDiscountsCard({ order }: { order: Order }) {
                 : t.combo
               : bundle
               ? fmt(t.bundle, { name: e.name ?? "—" })
+              : e.kind === "rounding"
+              ? t.rounding
               : e.code
                 ? fmt(t.coupon, { code: e.code })
                 : t.automatic;

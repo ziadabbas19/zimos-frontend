@@ -177,7 +177,8 @@ describe("«You may also like» in the sheet", () => {
   it("is a row under the lines once the merchant switches it on", async () => {
     request.mockImplementation(suggest);
     sheet({ locale: "en", store: { cartSuggestions: true } });
-    expect(await screen.findByRole("heading", { name: "You may also like" })).toBeTruthy();
+    // The row is code of its own, fetched when it is first drawn: on a busy machine that takes longer than a second.
+    expect(await screen.findByRole("heading", { name: "You may also like" }, { timeout: 5000 })).toBeTruthy();
     expect(screen.getAllByText("Desk lamp").length).toBeGreaterThan(0);
   });
 

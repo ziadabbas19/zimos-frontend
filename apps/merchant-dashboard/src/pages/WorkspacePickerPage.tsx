@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { IconCaretRight, IconCelebrate, IconDraft, IconExternal } from "@/components/icons";
 import { Button, Card, CardContent, Input, Label, Alert, ZLoader } from "@store-builder/ui";
-import { apiErrorDetails, isApiErrorCode, type BusinessType, type PublicPlan, type Workspace } from "@store-builder/api-client";
+import { apiErrorDetails, isApiErrorCode, storeDesignSaveCountry, type BusinessType, type PublicPlan, type Workspace } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAuth } from "@/context/AuthContext";
 import { useSlugCheck } from "@/lib/useSlugCheck";
@@ -16,7 +16,9 @@ import { CopyButton } from "@/components/CopyButton";
 import { SignOutButton } from "@/components/SignOutButton";
 import { PlanPicker, type PlanChoice } from "@/components/plans/PlanPicker";
 import { BusinessTypeField } from "@/components/BusinessTypeField";
-import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
+import { Select } from "@/components/Select";
+import { STORE_COUNTRIES, countryHere, countryName } from "@/lib/storeCountries";
+import { useLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { AuthShell } from "./AuthShell";
 import { PlansStep } from "./subscription/PlansStep";
 
@@ -30,6 +32,8 @@ const STRINGS = {
     open: "Open",
     createTitle: "Create a new store",
     storeName: "Store name",
+    country: "Country it sells in",
+    countryNone: "Choose later",
     planTitle: "Plan for this store",
     create: "Create store",
     creating: "Creating…",
@@ -57,6 +61,8 @@ const STRINGS = {
     open: "فتح",
     createTitle: "إنشاء متجر جديد",
     storeName: "اسم المتجر",
+    country: "الدولة التي يبيع فيها",
+    countryNone: "الاختيار لاحقًا",
     planTitle: "خطة هذا المتجر",
     create: "إنشاء المتجر",
     creating: "جارٍ الإنشاء…",
@@ -79,6 +85,7 @@ const STRINGS = {
 
 export function WorkspacePickerPage() {
   const t = useT(STRINGS);
+  const { locale } = useLocale();
   const { user } = useAuth();
   const { workspaces, loading, selectWorkspace, createWorkspace } = useWorkspace();
   const navigate = useNavigate();
@@ -95,6 +102,8 @@ export function WorkspacePickerPage() {
   // What the store sells: optional, one tap ("other" adds a few words).
   const [businessType, setBusinessType] = useState<BusinessType | null>(null);
   const [businessOther, setBusinessOther] = useState("");
+  // Where it sells: this device's own country to start with, so a store is never left without one.
+  const [country, setCountry] = useState(countryHere);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ workspace: Workspace; addressError?: string; draft: boolean } | null>(null);
@@ -159,6 +168,8 @@ export function WorkspacePickerPage() {
         businessType,
         businessTypeOther: businessType === "other" ? businessOther.trim() || null : null,
       });
+      // Store settings → General; the store is made either way, and it can be set there.
+      if (country) await storeDesignSaveCountry(apiClient, result.workspace.id, country).catch(() => null);
       // A store made while subscriptions are required starts as a draft.
       const access = await apiClient.getWorkspaceAccess(result.workspace.id).catch(() => null);
       setCreated({ ...result, draft: Boolean(access?.draft) });
@@ -254,6 +265,18 @@ export function WorkspacePickerPage() {
                     onOtherChange={setBusinessOther}
                     disabled={creating}
                   />
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="workspaceCountry">{t.country}</Label>
+                    <Select id="workspaceCountry" value={country} disabled={creating} onChange={(e) => setCountry(e.target.value)} className="min-h-11">
+                      <option value="">{t.countryNone}</option>
+                      {STORE_COUNTRIES.map((code) => (
+                        <option key={code} value={code}>
+                          {countryName(code, locale)}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
 
                   {askForPlan && (
                     <div className="space-y-2">

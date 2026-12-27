@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { IconDelete, IconEdit, IconLayers, IconPlus, IconPower, IconProducts } from "@/components/icons";
-import { Button, Input, cn } from "@store-builder/ui";
+import { Button } from "@store-builder/ui";
 import {
   bundlesDelete,
   bundlesGet,
@@ -18,15 +18,15 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { formatMoney } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
-import { DataState } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
 import { Modal } from "@/components/Modal";
+import { ProductChecklist } from "@/components/ProductChecklist";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 import { useToast } from "@/components/Toast";
 import { BundleEditorDialog } from "./BundleEditorDialog";
 import { OfferNumbers, useOfferStats } from "./OfferNumbers";
-import { FormProblem, OfferList, OfferListState, OfferPage, OfferRow, SheetActions, TOUCH_BUTTON, TOUCH_FIELD } from "./OfferKit";
+import { FormProblem, OfferList, OfferListState, OfferPage, OfferRow, SheetActions, TOUCH_BUTTON } from "./OfferKit";
 
 /**
  * Quantity bundles: the list of the store's bundles — each with
@@ -53,6 +53,9 @@ const STRINGS = {
     deleteTitle: "Delete “{name}”?",
     deleteHint: "Its products go back to their normal price. Orders already placed keep theirs.",
     deleted: "“{name}” was deleted.",
+    pauseTitle: "Turn off “{name}”?",
+    pauseHint_one: "{n} product goes back to its normal price for every shopper, until you turn it on again.",
+    pauseHint_other: "{n} products go back to their normal price for every shopper, until you turn it on again.",
     turnedOn: "“{name}” is on.",
     turnedOff: "“{name}” is off.",
     pieces_one: "{n} piece",
@@ -66,11 +69,6 @@ const STRINGS = {
     withFreeShipping: "{tier} + free shipping",
     productsTitle: "Products of “{name}”",
     productsDescription: "A product has one bundle. Ticking a product here takes it off any other bundle.",
-    search: "Search products",
-    noMatch: "No products match.",
-    picked: "{count} picked",
-    all: "Select all shown",
-    none: "Clear all shown",
     productsSaved: "Products saved.",
   },
   ar: {
@@ -94,6 +92,12 @@ const STRINGS = {
     deleteTitle: "حذف «{name}»؟",
     deleteHint: "ستعود منتجاتها إلى سعرها العادي. الطلبات التي تمت بها تبقى كما هي.",
     deleted: "تم حذف «{name}».",
+    pauseTitle: "إيقاف «{name}»؟",
+    pauseHint_one: "سيعود منتج واحد إلى سعره العادي لكل العملاء، إلى أن تفعّلها من جديد.",
+    pauseHint_two: "سيعود منتجان إلى سعرهما العادي لكل العملاء، إلى أن تفعّلها من جديد.",
+    pauseHint_few: "ستعود {n} منتجات إلى سعرها العادي لكل العملاء، إلى أن تفعّلها من جديد.",
+    pauseHint_many: "سيعود {n} منتجًا إلى سعره العادي لكل العملاء، إلى أن تفعّلها من جديد.",
+    pauseHint_other: "سيعود {n} منتج إلى سعره العادي لكل العملاء، إلى أن تفعّلها من جديد.",
     turnedOn: "تم تفعيل «{name}».",
     turnedOff: "تم إيقاف «{name}».",
     pieces_one: "قطعة واحدة",
@@ -110,11 +114,6 @@ const STRINGS = {
     withFreeShipping: "{tier} + شحن مجاني",
     productsTitle: "منتجات «{name}»",
     productsDescription: "للمنتج باقة واحدة. تحديد منتج هنا ينقله من أي باقة أخرى.",
-    search: "ابحث في المنتجات",
-    noMatch: "لا توجد منتجات مطابقة.",
-    picked: "تم اختيار {count}",
-    all: "اختيار كل الظاهر",
-    none: "إلغاء كل الظاهر",
     productsSaved: "تم حفظ المنتجات.",
   },
 } satisfies Messages;
@@ -149,6 +148,7 @@ export function BundlesPage() {
   const [editing, setEditing] = useState<BundleDto | "new" | null>(null);
   const [assigning, setAssigning] = useState<BundleDto | null>(null);
   const [deleting, setDeleting] = useState<BundleDto | null>(null);
+  const [pausing, setPausing] = useState<BundleDto | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const bundles = list.data ?? [];
   const reload = () => list.refresh({ silent: true });
@@ -171,6 +171,12 @@ export function BundlesPage() {
     }
   }
 
+  /** Turning off a bundle that products use changes their prices in the store at once: asked first. */
+  function toggle(bundle: BundleDto, next: boolean) {
+    if (!next && bundle.productCount > 0) setPausing(bundle);
+    else void setActive(bundle, next);
+  }
+
   const newButton = (
     <Button type="button" className={TOUCH_BUTTON} onClick={() => setEditing("new")}>
       <IconPlus className="size-4" aria-hidden />
@@ -181,7 +187,7 @@ export function BundlesPage() {
   const menuFor = (bundle: BundleDto): ContextMenuItem[] => [
     { id: "edit", label: t.edit, icon: IconEdit, onSelect: () => setEditing(bundle) },
     { id: "products", label: t.chooseProducts, icon: IconProducts, onSelect: () => setAssigning(bundle) },
-    { id: "toggle", label: bundle.isActive ? t.turnOff : t.turnOn, icon: IconPower, onSelect: () => void setActive(bundle, !bundle.isActive) },
+    { id: "toggle", label: bundle.isActive ? t.turnOff : t.turnOn, icon: IconPower, onSelect: () => toggle(bundle, !bundle.isActive) },
     { id: "delete", label: t.delete, icon: IconDelete, destructive: true, separatorBefore: true, onSelect: () => setDeleting(bundle) },
   ];
 
@@ -206,7 +212,7 @@ export function BundlesPage() {
                   </>
                 }
                 onOpen={() => setEditing(bundle)}
-                toggle={{ checked: bundle.isActive, busy: busyId === bundle.id, onChange: (next) => void setActive(bundle, next) }}
+                toggle={{ checked: bundle.isActive, busy: busyId === bundle.id, onChange: (next) => toggle(bundle, next) }}
                 menu={menuFor(bundle)}
               />
             ))}
@@ -247,6 +253,17 @@ export function BundlesPage() {
         />
       )}
       <ConfirmDialog
+        open={pausing !== null}
+        title={fmt(t.pauseTitle, { name: pausing?.name ?? "" })}
+        description={pluralOf(t, "pauseHint", pausing?.productCount ?? 0)}
+        confirmLabel={t.turnOff}
+        onCancel={() => setPausing(null)}
+        onConfirm={() => {
+          if (pausing) void setActive(pausing, false);
+          setPausing(null);
+        }}
+      />
+      <ConfirmDialog
         open={deleting !== null}
         title={fmt(t.deleteTitle, { name: deleting?.name ?? "" })}
         description={t.deleteHint}
@@ -271,22 +288,13 @@ function BundleProductsDialog({ bundle, onClose, onSaved }: { bundle: BundleDto;
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const [selected, setSelected] = useState<ReadonlySet<string> | null>(null);
-  const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const data = useAsync(async () => {
-    const [full, products] = await Promise.all([
-      bundlesGet(apiClient, workspaceId, bundle.id),
-      apiClient.listProducts(workspaceId, { status: ["draft", "active"], limit: 200 }),
-    ]);
+  const own = useAsync(async () => {
+    const full = await bundlesGet(apiClient, workspaceId, bundle.id);
     setSelected(new Set((full.products ?? []).map((p) => p.id)));
-    return products.products;
   }, [workspaceId, bundle.id]);
-
-  const q = search.trim().toLowerCase();
-  const shown = (data.data ?? []).filter((p) => !q || p.name.toLowerCase().includes(q));
-  const allShown = selected !== null && shown.length > 0 && shown.every((p) => selected.has(p.id));
 
   async function save() {
     if (!selected) return;
@@ -311,62 +319,8 @@ function BundleProductsDialog({ bundle, onClose, onSaved }: { bundle: BundleDto;
       footer={<SheetActions busy={busy} disabled={!selected} onCancel={onClose} onSave={() => void save()} />}
     >
       <div className="space-y-3">
-        <div className="flex items-center gap-3">
-          <Input
-            type="search"
-            aria-label={t.search}
-            placeholder={t.search}
-            value={search}
-            // Looking for a product is not an edit: closing after a search alone asks nothing.
-            onInput={(e) => e.stopPropagation()}
-            onChange={(e) => {
-              e.stopPropagation();
-              setSearch(e.target.value);
-            }}
-            className={cn("min-w-0 flex-1", TOUCH_FIELD)}
-          />
-          {selected && selected.size > 0 && <span className="shrink-0 text-xs text-ink-soft tabular-nums">{fmt(t.picked, { count: selected.size })}</span>}
-        </div>
-        {selected && shown.length > 1 && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className={TOUCH_BUTTON}
-            disabled={busy}
-            onClick={() => setSelected(new Set(allShown ? [...selected].filter((id) => !shown.some((p) => p.id === id)) : [...selected, ...shown.map((p) => p.id)]))}
-          >
-            {allShown ? t.none : t.all}
-          </Button>
-        )}
-        <DataState loading={data.loading} error={data.error} onRetry={() => data.refresh()} empty={shown.length === 0} emptyMessage={t.noMatch}>
-          <ul className="zimos-offer-checklist max-h-80 divide-y divide-line overflow-y-auto overscroll-contain rounded-[0.875rem] bg-paper-raised ring-1 ring-line">
-            {shown.map((product) => (
-              <li key={product.id}>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-sm text-ink transition-[background-color] duration-[var(--dur-fade)] hover:bg-wash/4 motion-reduce:transition-none">
-                  <input
-                    type="checkbox"
-                    className="size-5 shrink-0 cursor-pointer accent-primary"
-                    checked={selected?.has(product.id) ?? false}
-                    disabled={busy}
-                    onChange={() =>
-                      setSelected((current) => {
-                        const next = new Set(current ?? []);
-                        if (next.has(product.id)) next.delete(product.id);
-                        else next.add(product.id);
-                        return next;
-                      })
-                    }
-                  />
-                  <span className="min-w-0 truncate">
-                    <bdi>{product.name}</bdi>
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </DataState>
-        <FormProblem>{error}</FormProblem>
+        <ProductChecklist selected={selected} onChange={setSelected} disabled={busy} />
+        <FormProblem>{error ?? (own.error ? errorMessage(own.error) : null)}</FormProblem>
       </div>
     </Modal>
   );
