@@ -83,6 +83,7 @@ import { PolicyLinks } from "@/components/PolicyLinks";
 import { XsPageStrip } from "@/components/xs/XsPageStrip";
 import { storePageAttrs, stripHoldsTitle } from "@/lib/xsStorePages";
 import { ComboLineFullTotal, ComboLineInfo } from "@/components/combos/ComboLine";
+import { EmptyCart } from "@/components/cart/EmptyCart";
 import { comboText } from "@/components/combos/comboText";
 import { CartRewardsBar, appliedTogether } from "@store-builder/ui/cart-rewards";
 import { cartTotal, rewardsLocale } from "@/lib/cartRewards";
@@ -461,16 +462,31 @@ export default function CheckoutPage() {
   // The estimated delivery time: the chosen zone's, else the store's.
   const etaMinutes = pickingUp ? null : (zoneChosen?.etaMinutes ?? store?.delivery?.etaMinutes ?? null);
 
+  const strip = xsPages && (
+    <XsPageStrip
+      pages={xsPages}
+      title={stripHoldsTitle(xsPages) ? (xsPages.titles.checkout ?? t.checkout.title) : undefined}
+      label={t.catalog.breadcrumbs}
+      crumbs={[{ label: t.common.home, href: "/" }, { label: xsPages.titles.cart ?? t.cart.title, href: "/cart" }, { label: xsPages.titles.checkout ?? t.checkout.title }]}
+    />
+  );
+
+  // Nothing to buy: no form to fill in. An order just placed empties the cart too, and is on its way to its own page.
+  if (!isLoading && items.length === 0 && !submitting && !redirecting) {
+    return (
+      <main className="flex-1" {...storePageAttrs("checkout", xsPages)}>
+        {strip}
+        <div className={`${container} py-8 sm:py-10`}>
+          {!stripHoldsTitle(xsPages) && <h1 className="zt-page-title font-display text-2xl font-bold text-ink sm:text-3xl">{t.checkout.title}</h1>}
+          <EmptyCart />
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="flex-1" {...storePageAttrs("checkout", xsPages)}>
-      {xsPages && (
-        <XsPageStrip
-          pages={xsPages}
-          title={stripHoldsTitle(xsPages) ? (xsPages.titles.checkout ?? t.checkout.title) : undefined}
-          label={t.catalog.breadcrumbs}
-          crumbs={[{ label: t.common.home, href: "/" }, { label: xsPages.titles.cart ?? t.cart.title, href: "/cart" }, { label: xsPages.titles.checkout ?? t.checkout.title }]}
-        />
-      )}
+      {strip}
       <div className={`${container} py-8 sm:py-10`}>
       {!xsPages && (
         <StoreLink
@@ -714,7 +730,7 @@ export default function CheckoutPage() {
           {/* Why the button is off while the cart holds a combo that can no longer be bought. */}
           {blockedByCombo && (
             <p role="status" className="rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
-              {comboText(locale).checkoutBlocked}
+              {comboText(locale, store?.currencyFormat).checkoutBlocked}
             </p>
           )}
           <div role="alert" aria-live="assertive" className="empty:hidden">

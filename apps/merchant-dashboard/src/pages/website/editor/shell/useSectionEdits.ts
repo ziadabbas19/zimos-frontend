@@ -7,7 +7,7 @@ import { insertSection, moveSection, sectionName, type BlockPreset } from "../bl
 import { applyCanvasEdit, nudgeElement } from "../canvasEdits";
 import { cloneElement, duplicateElement, duplicateSection, replaceDeepAddress, sectionHidden, setElementText, setSectionHidden } from "../canvasTools";
 import { useEditorLocale } from "../editorLocale";
-import { createStoreSection } from "../library/storeSection";
+import { sectionToAdd } from "../library/storeSection";
 import { SHELL_STRINGS } from "./shellStrings";
 import { setElementField } from "./treeTools";
 import type { EditorDocument } from "./useEditorDocument";
@@ -167,7 +167,7 @@ export function useSectionEdits({
 
   /** Creates a section from `preset` and drops it at `index`, then selects and scrolls to it. */
   async function addPreset(preset: BlockPreset, index: number) {
-    const section = await createStoreSection(preset, storeLanguage ?? locale);
+    const section = await sectionToAdd(preset, storeLanguage ?? locale);
     setSections((prev) => insertSection(prev, section, index));
     onSelect(section.id, { scroll: true });
   }

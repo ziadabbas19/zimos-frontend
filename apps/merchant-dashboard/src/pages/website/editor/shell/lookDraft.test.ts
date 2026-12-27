@@ -48,4 +48,30 @@ describe("the store look's draft", () => {
     expect(withLookDraft(wearing("atlas"), kept).xsLook).toBe("nova");
     expect(withLookDraft(wearing("atlas"), wholeLookDraft(readStoreLook(live))).xsLook).toBeUndefined();
   });
+
+  it("puts live the template it wears, and never one another tab took off or on since", () => {
+    const base = readStoreLook(live);
+    expect(ownLookPatch({}, { ...base, xsLook: "nova" }, base).themeSettings.xsLook).toBe("nova");
+    expect(ownLookPatch({ xsLook: "atlas" }, { ...base, secondaryColor: "#445566" }, base).themeSettings.xsLook).toBe("atlas");
+    expect(ownLookPatch({}, { ...base, xsLook: "nova", secondaryColor: "#445566" }, { ...base, xsLook: "nova" }).themeSettings).not.toHaveProperty("xsLook");
+  });
+
+  it("keeps all an imported template brings to the header, the footer and the rest", () => {
+    const files = import.meta.glob<{ default: unknown }>("../../templates/generated/console/xs-*.json", { eager: true });
+    const shellIn = (value: unknown): Record<string, unknown> | null => {
+      if (!value || typeof value !== "object") return null;
+      const settings = (value as { themeSettings?: Record<string, unknown> }).themeSettings;
+      if (typeof settings?.xsLook === "string") return settings;
+      for (const inner of Object.values(value)) {
+        const found = shellIn(inner);
+        if (found) return found;
+      }
+      return null;
+    };
+    const shells = Object.entries(files).map(([file, json]) => [file, shellIn(json.default)] as const).filter((entry) => entry[1] !== null);
+    expect(shells.length).toBeGreaterThan(20);
+    for (const [file, themeSettings] of shells) {
+      expect(wholeLookDraft(readStoreLook({ logoUrl: null, themeSettings: themeSettings! })).look.themeSettings, file).toMatchObject(themeSettings!);
+    }
+  });
 });

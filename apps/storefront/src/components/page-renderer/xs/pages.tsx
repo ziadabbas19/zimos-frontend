@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Locale } from "@/lib/i18n";
+import { pickText, type Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n";
 import { VideoElement } from "../elements";
 import { type Props, items, safeUrl, str } from "../showcase/shared";
@@ -101,10 +101,10 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
-const contactCopy = (locale: Locale) =>
-  locale === "ar"
-    ? { sending: "جارٍ الإرسال…", sent: "وصلتنا رسالتك، وسنرد عليك قريبًا.", error: "تعذّر إرسال رسالتك. حاول مرة أخرى.", needContact: "اكتب بريدك الإلكتروني أو رقم هاتفك.", invalidPhone: "رقم الهاتف غير صحيح." }
-    : { sending: "Sending…", sent: "Your message reached us. We'll get back to you soon.", error: "We couldn't send your message. Try again.", needContact: "Enter your email address or phone number.", invalidPhone: "That phone number isn't valid." };
+const CONTACT = {
+  ar: { sending: "جارٍ الإرسال…", sent: "وصلتنا رسالتك، وسنرد عليك قريبًا.", error: "تعذّر إرسال رسالتك. حاول مرة أخرى.", needContact: "اكتب بريدك الإلكتروني أو رقم هاتفك.", invalidPhone: "رقم الهاتف غير صحيح." },
+  en: { sending: "Sending…", sent: "Your message reached us. We'll get back to you soon.", error: "We couldn't send your message. Try again.", needContact: "Enter your email address or phone number.", invalidPhone: "That phone number isn't valid." },
+};
 
 /** `xs_contact` — a message form beside the store's address, phone and email. */
 export function XsContactElement({ props, look, workspaceId, locale, editable, elementId }: XsPageProps): ReactNode {
@@ -121,7 +121,7 @@ export function XsContactElement({ props, look, workspaceId, locale, editable, e
             messagePlaceholder={str(props, "messagePlaceholder") || (locale === "ar" ? "كيف نساعدك؟" : "How Can We Help?")}
             buttonLabel={str(props, "buttonLabel") || (locale === "ar" ? "إرسال" : "Submit")}
             disabled={editable}
-            copy={{ ...contactCopy(locale), ...(str(props, "successMessage") ? { sent: str(props, "successMessage") } : {}) }}
+            copy={{ ...pickText(CONTACT, locale), ...(str(props, "successMessage") ? { sent: str(props, "successMessage") } : {}) }}
           />
         </div>
         {info.length > 0 ? (

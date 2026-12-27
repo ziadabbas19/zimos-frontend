@@ -17,7 +17,7 @@ import {
 } from "@/lib/storePreview";
 import { resolveCustomHost, type ResolvedHost } from "@/lib/customDomains";
 import { STORE_REF_HEADER } from "@/lib/documentLocale";
-import { EDITOR_VIEW_HEADER, EDITOR_VIEW_PARAM, isViewToken } from "@/lib/editorView";
+import { EDITOR_VIEW_HEADER, EDITOR_VIEW_PARAM, isViewToken, previewTokenOf } from "@/lib/editorView";
 import {
   EDGE_CACHE_HEADER,
   EDGE_CLIENT_IP_HEADER,
@@ -63,7 +63,7 @@ async function route(request: NextRequest) {
 /** The website editor's view token (lib/editorView): from the address, never from a header a visitor sent. */
 function passEditorView(headers: Headers, request: NextRequest) {
   headers.delete(EDITOR_VIEW_HEADER);
-  const token = request.nextUrl.searchParams.get(EDITOR_VIEW_PARAM);
+  const token = request.nextUrl.searchParams.get(EDITOR_VIEW_PARAM) ?? previewTokenOf(request.nextUrl.pathname);
   if (isViewToken(token)) headers.set(EDITOR_VIEW_HEADER, token);
 }
 
@@ -169,6 +169,7 @@ function platformProxy(request: NextRequest, visitor: VisitorHost = { host: requ
   const preview = fromLink ?? (isTokenShaped(stored) ? stored : null);
   const headers = new Headers(request.headers);
   headers.delete(STORE_PREVIEW_HEADER);
+  headers.delete(STORE_REF_HEADER);
   passEdgeHeaders(headers, visitor);
   passEditorView(headers, request);
   if (preview) headers.set(STORE_PREVIEW_HEADER, preview);
@@ -177,6 +178,9 @@ function platformProxy(request: NextRequest, visitor: VisitorHost = { host: requ
     if (fromLink) response.cookies.set(STORE_PREVIEW_COOKIE, fromLink, storePreviewCookieOptions(secure));
     return response;
   };
+  // An internal path names its store: <html> takes that store's language (lib/documentLocale).
+  const named = /^\/store\/([^/]+)/.exec(pathname)?.[1];
+  if (named) headers.set(STORE_REF_HEADER, named);
   const next = () => keep(NextResponse.next({ request: { headers } }));
 
   const host = visitor.host;
@@ -204,6 +208,7 @@ function platformProxy(request: NextRequest, visitor: VisitorHost = { host: requ
     const url = request.nextUrl.clone();
     url.pathname = `/store/${slug}${pathname === "/" ? "" : pathname}`;
     headers.set(STORE_SLUG_HEADER, slug);
+    headers.set(STORE_REF_HEADER, slug);
     return keep(NextResponse.rewrite(url, { request: { headers } }));
   }
 

@@ -10,6 +10,7 @@ import { getErrorMessage, isPermissionError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import { ACCEPTED_IMAGE_ACCEPT, ACCEPTED_IMAGE_MIMES, MAX_IMAGE_BYTES, compressImageIfNeeded, imageSrc, validateImageFile } from "@/lib/media";
 import { useCursorList } from "@/lib/useCursorList";
+import { useHevcNotice } from "@/lib/useHevcNotice";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 
@@ -316,6 +317,7 @@ function PickerBody({ accept, onPick, onDone }: { accept: Accept; onPick: MediaP
     closing.current = window.setTimeout(onDone, still ? 0 : 240);
   }
 
+  const hevcNotice = useHevcNotice();
   async function upload(files: File[]) {
     if (files.length === 0 || progress) return;
     setProblems([]);
@@ -343,6 +345,7 @@ function PickerBody({ accept, onPick, onDone }: { accept: Accept; onPick: MediaP
       for (const [i, file] of ready.entries()) {
         setProgress({ done: i, total: ready.length, stage: "upload" });
         const media = await apiClient.uploadMedia(workspaceId, file);
+        void hevcNotice(file);
         uploaded.push({ id: media.id, url: media.url, mimeType: media.mimeType, size: media.size, createdAt: new Date().toISOString() });
       }
     } catch (err) {

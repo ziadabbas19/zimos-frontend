@@ -1,5 +1,5 @@
 import { Button } from "@store-builder/ui";
-import { useWorkspace } from "@/context/WorkspaceContext";
+import { useWornLook } from "./wornLook";
 import { useEditorLocale } from "./editorLocale";
 import { LookBlock } from "./theme/parts";
 
@@ -103,9 +103,8 @@ const selectClass =
 
 export function TemplateLookBlock({ saved, onChange }: { saved: unknown; onChange: (next: Blob | undefined, historyKey?: string) => void }) {
   const w = WORDS[useEditorLocale() === "ar" ? "ar" : "en"];
-  const { currentWorkspace } = useWorkspace();
-  const look = currentWorkspace?.themeSettings?.xsLook;
-  if (typeof look !== "string" || look === "") return null;
+  const look = useWornLook();
+  if (look === null) return null;
   const tokens = readTemplateTokens(saved);
   const set = (patch: Partial<TemplateTokens>, key?: string) => onChange(writeTemplateTokens({ ...tokens, ...patch }), key);
 

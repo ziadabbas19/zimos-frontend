@@ -52,6 +52,14 @@ describe("shrinkForUpload", () => {
     expect(canvas.toBlob).not.toHaveBeenCalled();
   });
 
+  it("leaves a WebP that moves alone: a canvas would keep one frame", async () => {
+    const head = [..."RIFF....WEBPVP8X...."].map((c) => c.charCodeAt(0));
+    const moving = new File([new Uint8Array([...head, 0x02, ...new Array(5000).fill(0)])], "a.webp", { type: "image/webp" });
+    const still = new File([new Uint8Array([...head, 0x10, ...new Array(5000).fill(0)])], "b.webp", { type: "image/webp" });
+    expect((await shrinkForUpload(moving)).file).toBe(moving);
+    expect((await shrinkForUpload(still)).file).not.toBe(still);
+  });
+
   it("skips SVG and GIF without decoding them", async () => {
     const svg = file("a.svg", "image/svg+xml");
     const gif = file("a.gif", "image/gif");

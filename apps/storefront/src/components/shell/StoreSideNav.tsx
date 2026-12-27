@@ -11,7 +11,8 @@ import { StoreImage } from "@/components/StoreImage";
 import { StoreLink } from "@/components/StoreRoute";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { focusRing } from "@/components/ui";
-import { getDictionary, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
+import { useDictionary } from "@/lib/StoreContext";
 import { useStoreShell } from "@/lib/StoreShellContext";
 import type { LogoSize, ResolvedShellLink } from "@/lib/storeShell";
 import { headerMenuOf } from "./headerMenu";
@@ -60,7 +61,7 @@ export function StoreSideNav({
   locale: Locale;
   collections: StorefrontCollection[];
 }) {
-  const t = getDictionary(locale);
+  const t = useDictionary(locale);
   const { header } = useStoreShell(store);
   const categoriesId = useId();
   const size = header.logoSize;

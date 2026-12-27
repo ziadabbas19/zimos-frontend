@@ -140,7 +140,7 @@ export function XsStack({ look, slides, prevLabel, nextLabel }: { look: string; 
   const card = (slide: XsStackSlide, i: number, inStack: boolean) => {
     const body = (
       <>
-        <XsPicture src={slide.image} alt={slide.title} className="xs-stack__img" eager={i === 0} loading="eager" />
+        <XsPicture src={slide.image} alt={slide.title} className="xs-stack__img" eager={i === 0} loading="eager" sizes="(max-width: 767px) 100vw, 50vw" />
         <span className="xs-stack__shade" ref={inStack ? (node) => { shades.current[i] = node; } : undefined} aria-hidden="true" />
         <span className="xs-stack__fade" aria-hidden="true" />
         {slide.badge ? <span className="xs-stack__badge">{slide.badge}</span> : null}

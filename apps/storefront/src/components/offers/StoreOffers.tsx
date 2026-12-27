@@ -20,7 +20,7 @@ import {
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { markAddSource } from "@/lib/addSource";
 import { orderBumpOf, type OrderBumpOffer } from "@/lib/commerce";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { OrderBumpCard } from "../checkout/OrderBumpCard";
 import { CheckIcon } from "../Icons";
 import { ProductCard } from "../ProductCard";
@@ -28,7 +28,6 @@ import { btnPrimary, btnSecondary, card } from "../ui";
 import { OfferVariantPicker, useOfferProduct } from "./OfferVariantPicker";
 import { OfferTimer, useOfferCountdown } from "./OfferTimer";
 import { trackOfferView, useOfferView } from "@/lib/offerViews";
-import { pickText } from "@/lib/i18n";
 import { StoreImage } from "@/components/StoreImage";
 
 /*
@@ -175,7 +174,7 @@ export function CrossSellStrip({
   placement: CrossSellPlacement;
 }) {
   const { locale, store } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const key = [...productIds].sort().join(",");
   const [products, setProducts] = useState<StorefrontProduct[]>([]);
   // The rule that filled the strip (null: bought together), for its numbers (lib/offerViews).
@@ -239,7 +238,7 @@ export function ThankYouUpsell({
   onAccepted?: (order: StorefrontUpsellAccepted) => void;
 }) {
   const { locale, money } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const [offer, setOffer] = useState<StorefrontUpsell | null>(null);
   const [state, setState] = useState<"idle" | "busy" | "declined">("idle");
   const [accepted, setAccepted] = useState<StorefrontUpsellAccepted | null>(null);
@@ -368,7 +367,7 @@ function pageMatches(pages: StorefrontExitDownsell["pages"], pathname: string): 
  */
 export function ExitDownsell({ workspaceId }: { workspaceId: string }) {
   const { locale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const pathname = usePathname() ?? "";
   const [config, setConfig] = useState<StorefrontExitDownsell | null>(null);
   const [open, setOpen] = useState(false);

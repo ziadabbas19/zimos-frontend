@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, Input } from "@store-builder/ui";
 import { Segmented } from "@/components/Segmented";
-import { useWorkspace } from "@/context/WorkspaceContext";
+import { useWornLook } from "./wornLook";
 import { useEditorLocale } from "./editorLocale";
 import { LookBlock } from "./theme/parts";
 import { XS_ONLY } from "./xsBlocks";
@@ -207,9 +207,8 @@ const UI = {
  * those templates (or while XS_ONLY is on). Any other store's look panel is as it was.
  */
 export function StoreWordsBlock(props: { saved: unknown; onChange: (next: Blob | undefined, historyKey?: string) => void }) {
-  const { currentWorkspace } = useWorkspace();
-  const look = currentWorkspace?.themeSettings?.xsLook;
-  if (!XS_ONLY && (typeof look !== "string" || look === "")) return null;
+  const look = useWornLook();
+  if (!XS_ONLY && look === null) return null;
   return <StoreWordsFields {...props} />;
 }
 

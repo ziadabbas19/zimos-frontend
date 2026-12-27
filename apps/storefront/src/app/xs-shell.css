@@ -534,7 +534,8 @@
   color: var(--xs-own-heading);
 }
 /* A slider's, which a look may draw in a colour of its own for one of its layouts. */
-.xs-own[data-own-heading] > .xs-slider .xs-slider__heading {
+.xs-own[data-own-heading] > .xs-slider .xs-slider__heading,
+.xs-own[data-own-heading] > .xs-banners :is(.xs-banners__intro h2, .xs-banners__title) {
   color: var(--xs-own-heading) !important;
 }
 .xs-own[data-own-text] > .xs-slider .xs-slider__line {
@@ -558,6 +559,14 @@
   --xs-badge: var(--xs-own-accent);
   --xs-grad: var(--xs-own-accent);
 }
+/* A product's discount badge and "load more", which the shared cards write as a plain colour. */
+.xs-own[data-own-accent] > .xs-products .xs-products__badge {
+  background: var(--xs-own-accent);
+}
+:where(.xs-own[data-own-accent] > .xs-products) .xs-products__more-btn {
+  background: var(--xs-own-accent);
+  color: #fff;
+}
 /* The band's ground: a flat colour, in place of the look's colour or photograph. */
 .xs-own[data-own-ground] > [data-xs-look] {
   --xs-ground: var(--xs-own-ground);
@@ -569,8 +578,12 @@
 }
 @media (min-width: 992px) {
   /* Columns on a wide screen; narrower screens keep the look's own steps down. */
-  .xs-own[data-own-cols] > [data-xs-look] :is(.xs-banners__grid, .xs-products__grid:not([data-layout="slider"]), .xs-features__list, .xs-team__grid, .xs-gallery__row, .xs-minis__inner, .xs-posts__grid) {
+  .xs-own[data-own-cols] > [data-xs-look] :is(.xs-banners__grid:not([data-layout="slider"]), .xs-products__grid:not([data-layout="slider"]), .xs-features__list, .xs-team__grid, .xs-gallery__row, .xs-minis__inner, .xs-posts__grid) {
     grid-template-columns: repeat(var(--xs-own-cols), minmax(0, 1fr)) !important;
+  }
+  /* A row that moves: that many at once. */
+  .xs-own[data-own-cols] > [data-xs-look] .xs-banners__grid[data-layout="slider"] {
+    grid-auto-columns: calc((100% - (var(--xs-own-cols) - 1) * 20px) / var(--xs-own-cols)) !important;
   }
 }
 
@@ -608,7 +621,8 @@
 .xs-footer[style*="--xs-own-foot-text"] :is(p, a, li, span) {
   color: var(--xs-own-foot-text) !important;
 }
-.xs-footer[style*="--xs-own-foot-heading"] .xs-footer__title {
+.xs-footer[style*="--xs-own-foot-heading"] .xs-footer__title,
+.xs-footer[style*="--xs-own-foot-heading"] .xs-footer__title :is(span, button) {
   color: var(--xs-own-foot-heading) !important;
 }
 
@@ -630,12 +644,14 @@
 .xs-own[data-own-padbottom] > [data-xs-look] {
   padding-bottom: var(--xs-own-pad-bottom) !important;
 }
-/* The space a look keeps outside its slider is replaced by the one the merchant named, not added to it. */
+/* A slider's slides fill it whole, so padding moves nothing in it: its space stands outside, in place of the look's own. */
 .xs-own[data-own-padtop] > .xs-slider {
-  margin-top: 0 !important;
+  margin-top: var(--xs-own-pad-top) !important;
+  padding-top: 0 !important;
 }
 .xs-own[data-own-padbottom] > .xs-slider {
-  margin-bottom: 0 !important;
+  margin-bottom: var(--xs-own-pad-bottom) !important;
+  padding-bottom: 0 !important;
 }
 .xs-own[data-own-gap] > [data-xs-look] :is(.xs-banners__grid, .xs-products__grid, .xs-features__list, .xs-team__grid, .xs-gallery__row, .xs-minis__inner, .xs-posts__grid, .xs-hero__inner, .xs-split__inner, .xs-features__inner) {
   gap: var(--xs-own-gap) !important;

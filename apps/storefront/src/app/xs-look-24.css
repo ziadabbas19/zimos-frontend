@@ -371,7 +371,7 @@
   margin-block: 40px;
 }
 .xs-slider[data-xs-look="24"] .xs-slider__inner {
-  max-width: 1360px;
+  max-width: var(--xs-own-width, 1360px);
   margin-inline: auto;
   padding: 40px 80px 60px;
 }
@@ -458,7 +458,7 @@
 }
 .xs-features[data-xs-look="24"] .xs-features__inner {
   display: block;
-  max-width: 1392px;
+  max-width: var(--xs-own-width, 1392px);
 }
 .xs-features[data-xs-look="24"] .xs-features__list {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -515,7 +515,7 @@
   padding: 52px 24px 60px;
 }
 .xs-banners[data-xs-look="24"] .xs-banners__intro {
-  max-width: 1392px;
+  max-width: var(--xs-own-width, 1392px);
   margin-bottom: 34px;
 }
 .xs-banners[data-xs-look="24"] .xs-banners__intro h2 {
@@ -529,11 +529,17 @@
 .xs-banners[data-xs-look="24"] .xs-banners__grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 34px 16px;
-  max-width: 1392px;
+  max-width: var(--xs-own-width, 1392px);
 }
 /* A last card alone on its row stands in the middle of it, not at its start. */
 .xs-banners[data-xs-look="24"] .xs-banners__item:last-child:nth-child(3n + 1):not(:first-child) {
   grid-column: 2;
+}
+@media (min-width: 992px) {
+  /* Three columns are the look's; with another number the last card is alone in none of them. */
+  .xs-own[data-own-cols]:not([data-own-cols="3"]) > .xs-banners[data-xs-look="24"] .xs-banners__item:last-child {
+    grid-column: auto;
+  }
 }
 .xs-banners[data-xs-look="24"] .xs-banners__item {
   border: 0;
@@ -586,7 +592,7 @@
 }
 .xs-products[data-xs-look="24"] .xs-products__intro {
   width: 100%;
-  max-width: 1360px;
+  max-width: var(--xs-own-width, 1360px);
   margin: 0 auto;
 }
 .xs-products[data-xs-look="24"] .xs-products__heading {
@@ -608,7 +614,7 @@
 .xs-products[data-xs-look="24"] > .xs-products__grid {
   order: 1;
   width: 100%;
-  max-width: 1360px;
+  max-width: var(--xs-own-width, 1360px);
   margin-inline: auto;
 }
 .xs-products[data-xs-look="24"] .xs-products__grid {

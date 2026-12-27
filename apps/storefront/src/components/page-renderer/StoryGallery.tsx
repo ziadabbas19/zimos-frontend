@@ -4,8 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowIcon, CrossIcon } from "@/components/Icons";
 import { focusRing, iconBtn } from "@/components/ui";
-import { pickText } from "@/lib/i18n";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { swipeStep } from "@/lib/swipe";
 import { useDialog } from "@/lib/useDialog";
 import { num, safeUrl, str, type Props } from "./props";
@@ -90,7 +89,7 @@ const FRAME = "zt-img relative block aspect-[4/3] w-full overflow-hidden rounded
 
 export function StoryGalleryElement({ props, editable = false }: { props: Props; editable?: boolean }) {
   const { locale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const [open, setOpen] = useState<number | null>(null);
   const photos = storyPhotos(props);
   if (photos.length === 0) return null;
@@ -178,7 +177,7 @@ function StoryLightbox({
   onClose: () => void;
 }) {
   const { locale, dir } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   const [index, setIndex] = useState(start);
   const dialogRef = useDialog<HTMLDivElement>({ open: true, onClose });
   const many = photos.length > 1;

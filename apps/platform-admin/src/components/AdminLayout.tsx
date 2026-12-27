@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Maximize2, Minimize2, PanelLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { PageLoader } from "@/components/DataState";
+import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationBell } from "@/components/NotificationBell";
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -194,7 +196,17 @@ export function AdminLayout() {
                   <HomeShortcuts className="mb-6" />
                 </>
               )}
-              <Outlet />
+              <RouteErrorBoundary resetKey={location.pathname}>
+                <Suspense
+                  fallback={
+                    <div className="flex min-h-[40vh] items-center justify-center">
+                      <PageLoader />
+                    </div>
+                  }
+                >
+                  <Outlet />
+                </Suspense>
+              </RouteErrorBoundary>
             </div>
           </div>
           <OverlayRoot />

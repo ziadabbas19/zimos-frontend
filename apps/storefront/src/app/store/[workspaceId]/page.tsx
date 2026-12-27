@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import type { StorefrontCollection } from "@store-builder/api-client";
+import { storefrontGeneralMeta, type StorefrontCollection } from "@store-builder/api-client";
 import { LatestPosts } from "@/components/blog/LatestPosts";
 import { ArrowIcon } from "@/components/Icons";
 import { PageRenderer } from "@/components/page-renderer";
@@ -11,7 +11,8 @@ import { TrustStrip } from "@/components/TrustStrip";
 import { storeCards } from "@/lib/storePromises";
 import { btnPrimary, btnSecondary, container } from "@/components/ui";
 import { BLOG_ENABLED } from "@/lib/features";
-import { getDictionary } from "@/lib/i18n";
+import { getDictionary, intlLocaleFor } from "@/lib/i18n";
+import { getPublishedPage, hasMainHeading, seoText } from "@/lib/publishedPage";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { storeHref } from "@/lib/storeHref";
 import { getStoreLocale } from "@/lib/storeLocale";
@@ -24,7 +25,42 @@ export const revalidate = 60;
  * The store's own address is its subdomain, whichever host actually served
  * this request — the layout's `metadataBase` turns this into that absolute URL.
  */
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export async function generateMetadata({ params }: { params: Promise<{ workspaceId: string }> }): Promise<Metadata> {
+  const { workspaceId } = await params;
+  const alternates = { canonical: "/" };
+  const [store, published] = await Promise.all([getStoreMeta(workspaceId).catch(() => null), getPublishedPage(workspaceId, "/").catch(() => null)]);
+  if (!store || published?.kind !== "page") return { alternates };
+
+  // What the merchant wrote for the home page (editor, "Page name and Google search");
+  // anything left empty stays the store's own, from the layout.
+  const { seo } = published.data.page;
+  const title = seoText(seo, "ogTitle") ?? seoText(seo, "title");
+  const description = seoText(seo, "ogDescription") ?? seoText(seo, "description");
+  const image = seoText(seo, "ogImage") ?? seoText(seo, "image");
+  const noindex = (seo as { noindex?: unknown } | undefined)?.noindex === true;
+  if (!title && !description && !image && !noindex) return { alternates };
+
+  // A page's openGraph takes the place of the layout's as a whole, so the store's parts are said again.
+  const general = storefrontGeneralMeta(store).seo;
+  const locale = await getStoreLocale(store);
+  const said = description ?? (general.description || store.tagline || getDictionary(locale).meta.storeDescription(store.name));
+  const picture = image ?? general.ogImageUrl ?? store.logoUrl;
+  return {
+    alternates,
+    ...(title ? { title: { absolute: title } } : {}),
+    description: said,
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
+    openGraph: {
+      type: "website",
+      siteName: store.name,
+      title: title ?? store.name,
+      description: said,
+      url: "/",
+      locale: intlLocaleFor(locale).replace("-", "_"),
+      ...(picture ? { images: [{ url: picture, alt: store.name }] } : {}),
+    },
+  };
+}
 
 /**
  * The store's front page.
@@ -54,7 +90,7 @@ export default async function StoreHomePage({
   // getStoreMeta is React-cached, so this shares the layout's single fetch.
   const [store, published, basePath] = await Promise.all([
     getStoreMeta(workspaceId),
-    client.getStorefrontPage(workspaceId, "/"),
+    getPublishedPage(workspaceId, "/"),
     getStoreBasePath(workspaceId),
   ]);
 
@@ -71,6 +107,7 @@ export default async function StoreHomePage({
   if ((tree?.sections?.length ?? 0) > 0) {
     return (
       <main className="flex-1">
+          {hasMainHeading(tree) ? null : <h1 className="sr-only">{(published.kind === "page" && seoText(published.data.page.seo, "title")) || store.name}</h1>}
           <PageRenderer
             tree={tree}
             workspaceId={workspaceId}

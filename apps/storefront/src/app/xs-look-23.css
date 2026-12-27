@@ -257,6 +257,10 @@
   font-size: 26px;
   color: #fff;
 }
+/* The line under it too, on the same fall of ink. */
+.xs-banners[data-xs-look="23"] .xs-banners__info {
+  color: rgba(255, 255, 255, 0.92);
+}
 .xs-banners[data-xs-look="23"] .xs-banners__more {
   border-bottom: 1px solid rgba(255, 255, 255, 0.7);
   transform: none;

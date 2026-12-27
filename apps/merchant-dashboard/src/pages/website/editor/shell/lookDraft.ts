@@ -13,7 +13,7 @@ type Live = Pick<Workspace, "themeSettings" | "logoUrl"> | null;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-const partOf = (look: StoreLook): WebsiteLookPart => lookToWorkspacePatch(look.xsLook ? { xsLook: look.xsLook } : {}, look);
+const partOf = (look: StoreLook): WebsiteLookPart => lookToWorkspacePatch({}, look);
 
 export function lookDraftOf(look: StoreLook, live: StoreLook): WebsiteLookDraft {
   return { look: partOf(look), base: partOf(live) };

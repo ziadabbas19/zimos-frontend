@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { websiteCopyCreate, type CreateWebsitePayload, type Website, type WebsiteTemplateSummary } from "@store-builder/api-client";
+import { websiteLookDraftSave, type CreateWebsitePayload, type Website, type WebsiteTemplateSummary } from "@store-builder/api-client";
 import { Alert, Button, cn, ZLoader } from "@store-builder/ui";
 import { IconCheck, IconFileAdd, IconStyle, IconWarning, type IconComponent } from "@/components/icons";
 import { TextField } from "@/components/Field";
@@ -18,6 +18,8 @@ import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { useAsync } from "@/lib/useAsync";
 import { invalidateCached } from "@/lib/useCachedAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { wholeLookDraft } from "../editor/shell/lookDraft";
+import { readStoreLook } from "../editor/storeLook";
 import { useCodeLabel } from "./codes";
 import { DevicePreview } from "./DevicePreview";
 import { TemplatePlaceholder } from "./TemplatePlaceholder";
@@ -55,14 +57,11 @@ const STRINGS = {
       "Your store has no look of its own yet, so it takes this template's theme and colours right away, on the live store too. You can change them in the editor.",
     takesShellLive:
       "Your live store takes this template's header, footer and colours right away, before you publish the new pages.",
-    takesShellKept:
-      "Your live store takes this template's header, footer and colours right away, before you publish the new pages. The store as it is now is saved with your copies first.",
     takesShell: "Your store takes this template's header, footer and colours. You can change them in the editor.",
-    copiesLimit: "You have reached the most copies a store can keep. Delete one you no longer need.",
     leavesShellLive: "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages.",
-    leavesShellKept:
-      "Your live store goes back to Zimos's own header and footer right away, before you publish the new pages. The store as it is now is saved with your copies first.",
-    beforeTemplate: "Before {name}",
+    leavesShell: "The new site goes back to Zimos's own header and footer.",
+    waitsForPublish: "Shoppers keep seeing your store as it is now until you publish the new site. Then it is kept with your copies.",
+    lookNotSaved: "The site is ready, but it did not take the template's header, footer and colours. Delete it and start with the template again.",
     keepsLook: "Your store's colours and theme stay as they are.",
     siteName: "Site name",
     siteNameHint: "A temporary address is made from it. You can change it later.",
@@ -107,13 +106,11 @@ const STRINGS = {
     takesThemeLive:
       "ليس لمتجرك مظهر خاص بعد، فسيأخذ مظهر القالب وألوانه فورًا، ويظهر ذلك على المتجر المنشور أيضًا. يمكنك تغييرهما من المحرر.",
     takesShellLive: "سيأخذ متجرك المنشور رأس هذا القالب وتذييله وألوانه فورًا، قبل أن تنشر الصفحات الجديدة.",
-    takesShellKept:
-      "سيأخذ متجرك المنشور رأس هذا القالب وتذييله وألوانه فورًا، قبل أن تنشر الصفحات الجديدة. ويُحفظ متجرك كما هو الآن مع نسخك أولًا.",
     takesShell: "سيأخذ متجرك رأس هذا القالب وتذييله وألوانه، ويمكنك تغييرها من المحرر.",
-    copiesLimit: "وصلت إلى أقصى عدد من النسخ. احذف نسخة لم تعد تحتاجها.",
     leavesShellLive: "سيعود متجرك المنشور إلى رأس زيموس وتذييله فورًا، قبل أن تنشر الصفحات الجديدة.",
-    leavesShellKept: "سيعود متجرك المنشور إلى رأس زيموس وتذييله فورًا، قبل أن تنشر الصفحات الجديدة. ويُحفظ متجرك كما هو الآن مع نسخك أولًا.",
-    beforeTemplate: "قبل {name}",
+    leavesShell: "سيعود الموقع الجديد إلى رأس زيموس وتذييله.",
+    waitsForPublish: "سيبقى متجرك أمام العملاء كما هو الآن إلى أن تنشر الموقع الجديد، ثم يُحفظ مع نسخك.",
+    lookNotSaved: "الموقع جاهز، لكنه لم يأخذ رأس القالب وتذييله وألوانه. احذفه وابدأ بالقالب من جديد.",
     keepsLook: "ألوان متجرك ومظهره تبقى كما هي.",
     siteName: "اسم الموقع",
     siteNameHint: "ننشئ منه عنوانًا مؤقتًا، ويمكنك تغييره لاحقًا.",
@@ -160,8 +157,10 @@ const ACTION = "rounded-full px-5";
  * pages; a site the store already has, its pages, the products and the orders
  * stay as they are. What can change on the store itself is its colours, when
  * it has none of its own, and with an imported template its header and footer
- * too (see applyTemplateColour) — the confirmation says that, and that it shows
- * on a live store at once, which is kept as a copy first where copies are on.
+ * too (see applyTemplateLook). While another site is live they wait with the
+ * new one and go live with its publish, which keeps the site it replaces as a
+ * copy (Backend siteCopies.js); where copies are off they show on the live
+ * store at once, and the confirmation says so.
  * The site's name is asked for there, as before.
  *
  * Then the merchant lands in the editor with `?start=1`, where the shell's
@@ -225,13 +224,13 @@ export function TemplateSheet({
   const ownLook = storeHasOwnLook(currentWorkspace?.themeSettings);
   // A template may bring a theme with its colour; the confirmation then says so.
   const bringsTheme = templateStoreTheme(styles) !== null;
-  // An imported template's header and footer replace the store's, whatever look it has (applyTemplateColour).
+  // An imported template's header and footer replace the store's, whatever look it has (applyTemplateLook).
   const bringsShell = templateXsLook(styles) !== null;
   const live = currentSite?.status === "published";
   // One of our own takes an imported template's off.
   const leavesShell = !bringsShell && dropXsShell(currentWorkspace?.themeSettings ?? {}) !== null;
-  const kept = useRef(false);
-  const keepsCopy = STORE_COPIES_ENABLED && live && (bringsShell || leavesShell);
+  // The new site keeps the look it takes until it is published: the live store is not touched.
+  const waits = STORE_COPIES_ENABLED && live;
 
   /**
    * A template's colour lives in its `globalStyles`, which createWebsite copies
@@ -241,24 +240,32 @@ export function TemplateSheet({
    * theme nor an accent of its own, so a merchant's look is never overwritten
    * by picking a template. It is marked as the template's
    * (`primaryColorSource`), so a theme picked later still shows its own accent.
-   * Best effort: the site exists either way, so a failure here is not surfaced.
+   * On the live store it is best effort: the site exists either way, so a
+   * failure is not surfaced. A look that waits with the new site is (submit):
+   * without it the pages would open under the old template's header.
    */
-  async function applyTemplateColour() {
+  async function applyTemplateLook(siteId: string) {
     // An imported template is its header and footer too, so it is taken whole whatever the store wore.
     const xs = templateXsLook(styles);
     // Nothing to carry across, and no imported shell to take off: no need to ask the server.
     if (!xs && (!colour || ownLook) && !dropXsShell(currentWorkspace?.themeSettings ?? {})) return;
+    const taken = (current: Record<string, unknown>) => {
+      if (xs) return { themeSettings: takeXsShell(current, styles, colour) };
+      // One of our own templates: an imported template's shell does not stay on over it.
+      const bare = dropXsShell(current);
+      const base = bare ?? current;
+      // A template may bring its whole look — theme, header, footer (globalStyles.themeSettings).
+      if (colour && !storeHasOwnLook(base)) return { themeSettings: takeTemplateLook(base, styles, colour) };
+      return bare ? { themeSettings: bare } : null;
+    };
+    if (waits) {
+      const next = taken(currentWorkspace?.themeSettings ?? {});
+      if (next) await websiteLookDraftSave(apiClient, workspaceId, siteId, wholeLookDraft(readStoreLook({ ...next, logoUrl: currentWorkspace?.logoUrl ?? null })));
+      return;
+    }
     try {
       // Asked again of the server's copy: another tab may have picked a look since.
-      await saveThemeSettings((current) => {
-        if (xs) return { themeSettings: takeXsShell(current, styles, colour) };
-        // One of our own templates: an imported template's shell does not stay on over it.
-        const bare = dropXsShell(current);
-        const base = bare ?? current;
-        // A template may bring its whole look — theme, header, footer (globalStyles.themeSettings).
-        if (colour && !storeHasOwnLook(base)) return { themeSettings: takeTemplateLook(base, styles, colour) };
-        return bare ? { themeSettings: bare } : null;
-      });
+      await saveThemeSettings(taken);
     } catch {
       /* the site was created; the merchant can still pick a colour in the editor */
     }
@@ -275,13 +282,8 @@ export function TemplateSheet({
       templateVersionId: template.templateVersionId,
     };
     try {
-      // The look it has now is nowhere else once the template's is on it: no copy, no template.
-      if (keepsCopy && currentSite && !kept.current) {
-        await websiteCopyCreate(apiClient, workspaceId, currentSite.id, fmt(t.beforeTemplate, { name: template.name }));
-        kept.current = true; // a second try after a failure below does not make a second copy
-      }
       const result = await apiClient.createWebsite(workspaceId, payload);
-      await applyTemplateColour();
+      await applyTemplateLook(result.website.id).catch(() => toast.error(t.lookNotSaved));
       if (catalog && withProducts) {
         try {
           // An Arabic template brings the catalogue's Arabic names and descriptions.
@@ -309,7 +311,7 @@ export function TemplateSheet({
     } catch (err) {
       const fields = getFieldErrors(err);
       setFieldErrors(fields);
-      if (Object.keys(fields).length === 0) setFormError(errorMessage(err, { STORE_COPIES_LIMIT: t.copiesLimit }));
+      if (Object.keys(fields).length === 0) setFormError(errorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -331,19 +333,22 @@ export function TemplateSheet({
       ? [{ id: "products", icon: IconFileAdd, tone: "brand" as const, text: fmt(t.bringsProducts, { n: String(catalog.products.length) }) }]
       : [{ id: "data", icon: IconCheck, tone: "kept" as const, text: t.keepsData }]),
     ...(bringsShell
-      ? live
-        ? [{ id: "look", icon: IconWarning, tone: "heed" as const, text: keepsCopy ? t.takesShellKept : t.takesShellLive }]
+      ? live && !waits
+        ? [{ id: "look", icon: IconWarning, tone: "heed" as const, text: t.takesShellLive }]
         : [{ id: "look", icon: IconStyle, tone: "brand" as const, text: t.takesShell }]
       : colour && !ownLook
-        ? live
+        ? live && !waits
           ? [{ id: "look", icon: IconWarning, tone: "heed" as const, text: bringsTheme ? t.takesThemeLive : t.takesLookLive }]
           : [{ id: "look", icon: IconStyle, tone: "brand" as const, text: bringsTheme ? t.takesTheme : t.takesLook }]
         : ownLook
           ? [{ id: "look", icon: IconCheck, tone: "kept" as const, text: t.keepsLook }]
           : []),
     ...(leavesShell && live
-      ? [{ id: "shell", icon: IconWarning, tone: "heed" as const, text: keepsCopy ? t.leavesShellKept : t.leavesShellLive }]
+      ? waits
+        ? [{ id: "shell", icon: IconStyle, tone: "brand" as const, text: t.leavesShell }]
+        : [{ id: "shell", icon: IconWarning, tone: "heed" as const, text: t.leavesShellLive }]
       : []),
+    ...(waits ? [{ id: "waits", icon: IconCheck, tone: "kept" as const, text: t.waitsForPublish }] : []),
   ];
 
   return (

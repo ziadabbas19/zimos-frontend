@@ -3,8 +3,9 @@
 import { storefrontDesignMeta, storefrontGeneralMeta, type StorefrontMeta } from "@store-builder/api-client";
 import { Fragment, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { footerSizeCss, footerWidthCss } from "./shellSizes";
+import { NEWSLETTER } from "@/components/page-renderer/xs/copy";
 import { XsNewsletterForm } from "@/components/page-renderer/xs/XsNewsletterForm";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useDictionary, useStore } from "@/lib/StoreContext";
 import { DEFAULT_FOOTER_BOTTOM, defaultFooterColumns, readFooterBottom, readFooterColumns, readFooterFeatures, type FooterColumn } from "@/lib/xsLayout";
 import { PoweredByZimos, brandingRemoved } from "@/components/PoweredByZimos";
 import { ShellLink } from "@/components/ShellLink";
@@ -12,12 +13,14 @@ import { SocialLinks } from "@/components/SocialLinks";
 import { StoreLink } from "@/components/StoreRoute";
 import { StoreRatingBadge, storeRatingOf } from "@/components/reviews/StoreRatingBadge";
 import { pageAndPolicyGroups } from "@/lib/footerLinks";
-import { getDictionary, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { resolveShellLinks, type ResolvedShellLink } from "@/lib/storeShell";
 import { useStoreShell } from "@/lib/StoreShellContext";
 import { XS_CREDITS, XS_LOGOS } from "@/lib/xsShell";
 import { XsFooterFold } from "./XsFooterFold";
 import { XsFooterStrip } from "./XsFooterStrip";
+
+const TEXT = { ar: { contact: "تواصل معنا", follow: "تابعنا" }, en: { contact: "Get in touch", follow: "Follow us" } };
 
 /**
  * The footer of an imported template (an "xs" look), drawn in place of the
@@ -39,7 +42,9 @@ import { XsFooterStrip } from "./XsFooterStrip";
  * it is the template's own footer, exactly as above.
  */
 export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta; locale: Locale; year: number; look: string }) {
-  const t = getDictionary(locale);
+  const t = useDictionary(locale);
+  const words = useCopy(TEXT, locale);
+  const newsletter = useCopy(NEWSLETTER, locale);
   const { footer } = useStoreShell(store);
   const { store: info } = useStore();
 
@@ -179,7 +184,7 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
       case "contact":
         return (
           <div key={col.id} className="xs-footer__col" data-xs-col={col.id} style={style}>
-            <h4 className="xs-footer__title">{col.title ?? (ar ? "تواصل معنا" : "Get in touch")}</h4>
+            <h4 className="xs-footer__title">{col.title ?? words.contact}</h4>
             {info?.phone && (
               <p className="xs-footer__text">
                 <a href={`tel:${info.phone}`} className="xs-footer__link" dir="ltr">
@@ -203,21 +208,17 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
               workspaceId={store.id}
               elementId={`footer-${col.id}`}
               formName={col.title ?? (ar ? "النشرة البريدية" : "Newsletter")}
-              placeholder={col.placeholder ?? (ar ? "بريدك الإلكتروني" : "Your email address")}
-              buttonLabel={col.button ?? (ar ? "اشترك" : "Subscribe")}
+              placeholder={col.placeholder ?? newsletter.placeholder}
+              buttonLabel={col.button ?? newsletter.subscribe}
               disabled={false}
-              copy={
-                ar
-                  ? { sending: "جارٍ الإرسال…", sent: "تم اشتراكك. شكرًا لك.", error: "تعذّر الاشتراك. حاول مرة أخرى.", needEmail: "اكتب بريدًا إلكترونيًا صحيحًا." }
-                  : { sending: "Sending…", sent: "You're subscribed. Thank you.", error: "We couldn't subscribe you. Try again.", needEmail: "Enter a valid email address." }
-              }
+              copy={newsletter.form}
             />
           </div>
         );
       case "social":
         return (
           <div key={col.id} className="xs-footer__col" data-xs-col={col.id} style={style}>
-            <h4 className="xs-footer__title">{col.title ?? (ar ? "تابعنا" : "Follow us")}</h4>
+            <h4 className="xs-footer__title">{col.title ?? words.follow}</h4>
             <div className="xs-footer__social">
               <SocialLinks links={social} />
             </div>

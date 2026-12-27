@@ -7,13 +7,14 @@
  *  - never upscales; pictures of SMALL_IMAGE_EDGE or less (icons, favicons)
  *    are sent exactly as they are;
  *  - JPEG and WebP are re-encoded at `quality`; PNG stays PNG (transparency
- *    kept) and is only scaled; SVG, GIF and anything else are skipped (a
+ *    kept) and is only scaled; SVG, GIF, a WebP that moves and anything else are skipped (a
  *    canvas would flatten an animation or rasterise a vector);
  *  - createImageBitmap with imageOrientation "from-image" draws a phone photo
  *    upright, so dropping its EXIF tag leaves nothing on its side;
  *  - a result that is not actually smaller, or in another type than asked
  *    (an encoder without WebP), is thrown away for the original.
  */
+import { isAnimatedWebp } from "@store-builder/image-tools";
 
 export const UPLOAD_MAX_EDGE = 2000;
 export const UPLOAD_QUALITY = 0.85;
@@ -49,6 +50,7 @@ export async function shrinkForUpload(
   if (!type || file.size === 0 || typeof document === "undefined" || typeof createImageBitmap !== "function") {
     return untouched;
   }
+  if (type === "image/webp" && (await isAnimatedWebp(file))) return untouched;
 
   let bitmap: ImageBitmap | null = null;
   try {

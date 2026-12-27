@@ -31,8 +31,8 @@ import { comboText } from "./comboText";
  * line. The cart and the checkout price it again.
  */
 export function ProductCombos({ combos }: { combos: StorefrontCombo[] }) {
-  const { locale } = useStore();
-  const text = comboText(locale);
+  const { locale, store } = useStore();
+  const text = comboText(locale, store?.currencyFormat);
   if (combos.length === 0) return null;
   return (
     <section aria-labelledby="product-combos-title" className="zt-combos mt-12">
@@ -50,8 +50,8 @@ export function ProductCombos({ combos }: { combos: StorefrontCombo[] }) {
 
 /** One combo, drawn as a product card with a "Combo" badge. */
 export function ComboCard({ combo }: { combo: StorefrontCombo }) {
-  const { locale, money, t } = useStore();
-  const text = comboText(locale);
+  const { locale, money, t, store } = useStore();
+  const text = comboText(locale, store?.currencyFormat);
   const { addItem, openDrawer } = useCart();
   const { afterAdd } = useCartSheet(openDrawer);
   const [picks, setPicks] = useState<ComboPicks>(() => initialComboPicks(combo));

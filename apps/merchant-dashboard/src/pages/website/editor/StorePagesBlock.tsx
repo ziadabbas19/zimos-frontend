@@ -1,7 +1,7 @@
 import { textIn } from "@/i18n/LocaleContext";
 import { Button, Input } from "@store-builder/ui";
 import { Segmented } from "@/components/Segmented";
-import { useWorkspace } from "@/context/WorkspaceContext";
+import { useWornLook } from "./wornLook";
 import { ImageField } from "./ImageField";
 import { useEditorLocale } from "./editorLocale";
 import { LookBlock } from "./theme/parts";
@@ -122,9 +122,8 @@ const WORDS = {
 export function StorePagesBlock({ saved, onChange }: { saved: unknown; onChange: (next: Blob | undefined, historyKey?: string) => void }) {
   const locale = useEditorLocale();
   const w = textIn(WORDS, locale);
-  const { currentWorkspace } = useWorkspace();
-  const look = currentWorkspace?.themeSettings?.xsLook;
-  if (typeof look !== "string" || look === "") return null;
+  const look = useWornLook();
+  if (look === null) return null;
   const pages = readStorePages(saved, look);
   const set = (patch: Partial<StorePages>, key?: string) => onChange(writeStorePages({ ...pages, ...patch }, look), key);
   const field = (name: keyof StorePages["titles"], label: string) => (

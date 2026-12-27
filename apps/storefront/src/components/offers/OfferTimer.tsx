@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useStore } from "@/lib/StoreContext";
-import { pickText } from "@/lib/i18n";
+import { useCopy, useStore } from "@/lib/StoreContext";
 
 const TEXT = {
   ar: { endsIn: "ينتهي العرض خلال", ended: "انتهى هذا العرض." },
@@ -38,7 +37,7 @@ const two = (n: number) => String(n).padStart(2, "0");
 /** "Offer ends in 09:41", or "This offer has ended." */
 export function OfferTimer({ left, ended }: { left: number | null; ended: boolean }) {
   const { locale } = useStore();
-  const text = pickText(TEXT, locale);
+  const text = useCopy(TEXT, locale);
   if (left === null) return null;
   if (ended) {
     return (

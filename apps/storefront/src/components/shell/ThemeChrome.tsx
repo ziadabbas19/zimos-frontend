@@ -9,7 +9,7 @@ import { useCart } from "@/lib/CartProvider";
 import { useCartSheet } from "@/lib/cartSheet";
 import { floatingToolbarOf, whatsappHrefOf } from "@/lib/phoneBar";
 import { LOCALE_COOKIE, nextLocale, switchLabel } from "@/lib/i18n";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 
 /**
  * Two optional pieces of store chrome a merchant can switch on in
@@ -34,12 +34,15 @@ type Blob = Record<string, unknown>;
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
+const TEXT = { ar: { shop: "تسوق", search: "البحث" }, en: { shop: "Shop", search: "Search" } };
+
 export function ThemeChrome({ store }: { store: StorefrontMeta }) {
   const settings = (store.themeSettings ?? {}) as Blob;
   const floating = (settings.floating && typeof settings.floating === "object" ? settings.floating : {}) as Blob;
   const toolbar = settings.mobileToolbar === true;
   const floatingBar = toolbar ? floatingToolbarOf(settings) : null;
   const { t, locale, intlLocale } = useStore();
+  const words = useCopy(TEXT);
   const { itemCount, openDrawer } = useCart();
   const { onCartLinkClick } = useCartSheet(openDrawer);
   const pathname = usePathname();
@@ -96,7 +99,7 @@ export function ThemeChrome({ store }: { store: StorefrontMeta }) {
               <rect x="14" y="14" width="7" height="7" />
               <rect x="3" y="14" width="7" height="7" />
             </svg>
-            <span>{locale === "ar" ? "تسوق" : "Shop"}</span>
+            <span>{words.shop}</span>
           </StoreLink>
           {/* The cart sheet when the merchant has the cart icon open it (lib/cartSheet), else the cart page. */}
           <StoreLink href="/cart" onClick={onCartLinkClick}>
@@ -115,7 +118,7 @@ export function ThemeChrome({ store }: { store: StorefrontMeta }) {
               <circle cx="11" cy="11" r="8" />
               <path d="m21 21-4.35-4.35" />
             </svg>
-            <span>{locale === "ar" ? "البحث" : "Search"}</span>
+            <span>{words.search}</span>
           </StoreLink>
         </nav>
       )}

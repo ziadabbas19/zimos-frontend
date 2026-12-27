@@ -83,7 +83,7 @@ const isBool = (value: unknown): value is boolean => typeof value === "boolean";
 // --- a tablet's and a phone's own values -----------------------------------------
 // The same parts the rules at the end of app/xs-shell.css reach, with the value set as it is.
 
-const GRIDS = `.xs-banners__grid,.xs-products__grid:not([data-layout="slider"]),.xs-features__list,.xs-team__grid,.xs-gallery__row,.xs-minis__inner,.xs-posts__grid`;
+const GRIDS = `.xs-banners__grid:not([data-layout="slider"]),.xs-products__grid:not([data-layout="slider"]),.xs-features__list,.xs-team__grid,.xs-gallery__row,.xs-minis__inner,.xs-posts__grid`;
 const GAPS = ".xs-banners__grid,.xs-products__grid,.xs-features__list,.xs-team__grid,.xs-gallery__row,.xs-minis__inner,.xs-posts__grid,.xs-hero__inner,.xs-split__inner,.xs-features__inner";
 const PICS = ".xs-banners__img,.xs-products__media,.xs-showcase__img,.xs-features__art img,.xs-split__pic img,.xs-minis__thumb img,.xs-gallery__item img,.xs-posts__pic img,.xs-story__zoom img,.xs-team__person img";
 const BUTTONS = '.xs-btn,.xs-slider__button,.xs-contact__submit,.xs-products__more-btn,.xs-banners__link,.xs-posts__more,.xs-posts__all,.xs-products__all,.xs-minis__more,button[type="submit"]';
@@ -92,18 +92,22 @@ const FLEX: Record<string, string> = { start: "flex-start", center: "center", en
 
 /** prop → the rules one value makes, given the band's wrapper (`o`) and the band itself (`b`). */
 const SCREEN_RULES: Record<string, (o: string, b: string, value: string) => string> = {
-  headingColor: (_o, b, c) => `${b}{--xs-ink:${c}}${b} :is(h1,h2,h3,h4,h5){color:${c}}${b} .xs-slider__heading{color:${c}!important}`,
+  headingColor: (_o, b, c) => `${b}{--xs-ink:${c}}${b} :is(h1,h2,h3,h4,h5){color:${c}}${b} :is(.xs-slider__heading,.xs-banners__intro h2,.xs-banners__title){color:${c}!important}`,
   textColor: (_o, b, c) => `${b}{--xs-ink-soft:${c};--xs-muted:${c};color:${c}}${b} :is(p,li,blockquote,figcaption span){color:${c}}${b} .xs-slider__line{color:${c}!important}`,
   accentColor: (_o, b, c) => `${b}{--xs-accent:${c};--xs-brand:${c};--xs-button:${c};--xs-highlight:${c};--xs-badge:${c};--xs-grad:${c}}`,
   backgroundColor: (_o, b, c) => `${b}{--xs-ground:${c};background:${c}}`,
-  columns: (_o, b, n) => `${b} :is(${GRIDS}){grid-template-columns:repeat(${n},minmax(0,1fr))!important}`,
+  // A row that moves shows that many at once; a look's own place for a last picture left alone is for the look's own columns.
+  columns: (_o, b, n) =>
+    `${b} :is(${GRIDS}){grid-template-columns:repeat(${n},minmax(0,1fr))!important}` +
+    `${b} .xs-banners__grid[data-layout="slider"]{grid-auto-columns:calc((100% - ${Number(n) - 1} * 16px) / ${n})!important;gap:16px}` +
+    `${b} .xs-banners__item:last-child{grid-column:auto!important}`,
   height: (o, _b, h) =>
     `${o}>.xs-slider{height:${h}!important;min-height:0;max-height:none}` +
     `${o}>:is(.xs-title,.xs-newsletter){box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:${h};padding-block:16px}` +
     `${o}>.xs-hero{box-sizing:border-box;display:flex;align-items:center;min-height:${h}}${o}>.xs-hero>.xs-hero__inner{width:100%}`,
-  width: (_o, b, w) => `${b}{--xs-container:${w}}`,
-  paddingTop: (o, b, p) => `${b}{padding-top:${p}!important}${o}>.xs-slider{margin-top:0!important}`,
-  paddingBottom: (o, b, p) => `${b}{padding-bottom:${p}!important}${o}>.xs-slider{margin-bottom:0!important}`,
+  width: (_o, b, w) => `${b}{--xs-container:${w};--xs-own-width:${w}}`,
+  paddingTop: (o, b, p) => `${b}{padding-top:${p}!important}${o}>.xs-slider{margin-top:${p}!important;padding-top:0!important}`,
+  paddingBottom: (o, b, p) => `${b}{padding-bottom:${p}!important}${o}>.xs-slider{margin-bottom:${p}!important;padding-bottom:0!important}`,
   gap: (_o, b, g) => `${b} :is(${GAPS}){gap:${g}!important}`,
   align: (_o, b, a) =>
     `${b},${b} :is(h1,h2,h3,h4,p,[class*="__intro"],[class*="__head"],[class*="__body"],[class*="__copy"],[class*="__text"]){text-align:${a}!important}` +
@@ -147,7 +151,8 @@ export function XsOwn({ props, children, id }: { props: Props; children: ReactNo
     keep(key, values && mapValues(values, (value) => `${value}${unit}`));
     if (values?.base === undefined) continue;
     vars[property] = unit ? `${values.base}${unit}` : values.base;
-    markers[`data-own-${marker}`] = "";
+    // How many columns, for the look that places a last card by its own three (app/xs-look-24.css).
+    markers[`data-own-${marker}`] = marker === "cols" ? `${values.base}` : "";
   }
   for (const [key, [marker, property, choices]] of Object.entries(CHOICES)) {
     const values = perDevice(props[key], isChoice(choices));

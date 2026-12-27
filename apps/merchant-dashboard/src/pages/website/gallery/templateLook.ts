@@ -21,7 +21,7 @@ export function templateColour(raw: unknown): string | null {
 /**
  * Has the store a look of its own — a theme, or an accent the merchant chose?
  * Then a template's colour never replaces it (see TemplateSheet's
- * applyTemplateColour).
+ * applyTemplateLook).
  */
 export function storeHasOwnLook(themeSettings: Record<string, unknown> | undefined): boolean {
   const set = (key: string) => {

@@ -14,6 +14,11 @@ import { getPreview, type PreviewOptions } from "./previewStore";
  * every read of the store's settings (lib/storeMeta getStoreState) lays the
  * unsaved look over the saved one for that request only. A shopper's request
  * carries no token and is never touched.
+ *
+ * The page being edited is drawn at `/preview/<token>`, whose bridge shows the
+ * unsaved header and footer itself. Only a look that wears another imported
+ * template than the live store needs the server for it: a template taken for a
+ * new site is not on the live store until that site is published.
  */
 
 export const EDITOR_VIEW_PARAM = "zimos-view";
@@ -30,8 +35,13 @@ export interface EditorView {
   options: PreviewOptions;
 }
 
-/** The editor's view of this request, when it is one: a live token for this store, from an editor window. */
-export const getEditorView = cache(async (workspaceId: string): Promise<EditorView | null> => {
+/** The preview a path draws (`/store/<id>/preview/<token>`), else null. */
+export function previewTokenOf(pathname: string): string | null {
+  return /^\/store\/[^/]+\/preview\/([^/]+)$/.exec(pathname)?.[1] ?? null;
+}
+
+/** What an editor window posted for this request: a live token for this store. */
+const getPosted = cache(async (workspaceId: string): Promise<EditorView | null> => {
   let token: string | null = null;
   try {
     token = (await headers()).get(EDITOR_VIEW_HEADER);
@@ -40,13 +50,27 @@ export const getEditorView = cache(async (workspaceId: string): Promise<EditorVi
   }
   if (!isViewToken(token)) return null;
   const entry = getPreview(token, workspaceId);
-  if (!entry?.options?.parentOrigin || !entry.options.storePath) return null;
-  return { token, options: entry.options };
+  return entry?.options?.parentOrigin ? { token, options: entry.options } : null;
 });
+
+/** The editor's view of this request, when it shows one of the store's own pages. */
+export async function getEditorView(workspaceId: string): Promise<EditorView | null> {
+  const posted = await getPosted(workspaceId);
+  return posted?.options.storePath ? posted : null;
+}
+
+/** The store's settings as this request draws them: the saved ones, or with the editor's look over them. */
+export async function editorSettings<T extends Record<string, unknown> | null | undefined>(workspaceId: string, saved: T): Promise<T | Record<string, unknown>> {
+  const posted = await getPosted(workspaceId);
+  if (!posted) return saved;
+  const worn = posted.options.shell?.xsLook;
+  const otherTemplate = worn !== undefined && worn !== (saved?.xsLook || null);
+  return posted.options.storePath || otherTemplate ? withEditorLook(saved, posted.options) : saved;
+}
 
 /**
  * The store's settings with the editor's unsaved look laid over them: its
- * header and footer, its Template look, its shop pages and their words — the
+ * template, header and footer, its Template look, its shop pages and their words — the
  * same keys a save would write (dashboard storeLook.ts lookToWorkspacePatch).
  */
 export function withEditorLook(themeSettings: Record<string, unknown> | null | undefined, options: PreviewOptions): Record<string, unknown> {
@@ -64,5 +88,7 @@ export function withEditorLook(themeSettings: Record<string, unknown> | null | u
   put("storePages", shell.storePages);
   put("storeWords", shell.storeWords);
   put("fonts", shell.fonts);
+  if (shell.xsLook) next.xsLook = shell.xsLook;
+  else if (shell.xsLook === null) delete next.xsLook;
   return next;
 }

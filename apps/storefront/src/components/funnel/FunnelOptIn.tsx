@@ -5,8 +5,7 @@ import { ApiError, apiErrorCode, funnelOptInSubmit } from "@store-builder/api-cl
 import { btnPrimaryLg, container, input, label as labelClass } from "@/components/ui";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { botGuardAutosaveFields } from "@/lib/botGuard";
-import { pickText } from "@/lib/i18n";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { track } from "@/lib/track";
 
 /**
@@ -86,7 +85,7 @@ export function FunnelOptIn({
   onSignedUp: () => void;
 }) {
   const { locale, store } = useStore();
-  const t = pickText(TEXT, locale);
+  const t = useCopy(TEXT, locale);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");

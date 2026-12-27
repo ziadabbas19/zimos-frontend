@@ -13,7 +13,8 @@ import { NavDropdown } from "@/components/shell/NavDropdown";
 import { ShellLink } from "@/components/ShellLink";
 import { StoreImage } from "@/components/StoreImage";
 import { StoreLink } from "@/components/StoreRoute";
-import { getDictionary, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
+import { useDictionary } from "@/lib/StoreContext";
 import type { ResolvedShellLink } from "@/lib/storeShell";
 import { useStoreShell } from "@/lib/StoreShellContext";
 import { XS_LOGOS } from "@/lib/xsShell";
@@ -24,6 +25,15 @@ import { storefrontGeneralMeta } from "@store-builder/api-client";
 import { SocialLinks } from "@/components/SocialLinks";
 import { XsPhoneMenu } from "./XsPhoneMenu";
 import { headerSizeCss } from "./shellSizes";
+
+/**
+ * A menu that needs a second line on a small laptop: more than seven links, or
+ * fewer with long names. A letter is about 8px and a link's own space 28px;
+ * beside a logo and the icons a 1024-wide bar leaves the menu some 560.
+ */
+export function isLongMenu(links: readonly { label: string }[]): boolean {
+  return links.length > 7 || links.reduce((width, link) => width + 28 + link.label.length * 8, 0) > 560;
+}
 
 /**
  * The header of an imported template (an "xs" look), drawn in place of the
@@ -65,7 +75,7 @@ export function XsHeader({
   colorMode?: ColorMode;
   colorModeButton?: boolean;
 }) {
-  const t = getDictionary(locale);
+  const t = useDictionary(locale);
   const { header, announcement } = useStoreShell(store);
   const [scrolled, setScrolled] = useState(false);
 
@@ -288,7 +298,7 @@ export function XsHeader({
           {zone("brand")}
 
           {/* A long menu takes a second line rather than run under the icons (app/xs-shell.css). */}
-          <div className="xs-header__menu" data-xs-zone="menu" data-long={links.length > 7 ? "" : undefined}>
+          <div className="xs-header__menu" data-xs-zone="menu" data-long={isLongMenu(links) ? "" : undefined}>
             {zone("menu")}
           </div>
 

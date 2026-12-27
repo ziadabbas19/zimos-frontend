@@ -40,6 +40,9 @@ export interface XsGridCopy {
  * without JavaScript); choosing a tab, searching or loading more asks the
  * storefront API from here. A call that fails leaves what was showing.
  */
+/** Two cards across on a phone, four on a wide screen; look 14 leaves a picture at its own size, so it is not told a width. */
+const CARD_SIZES = "(max-width: 767px) 50vw, 25vw";
+
 /** The quick-view panel: its code is fetched the first time a shopper opens one. */
 const XsQuickView = dynamic(() => import("./XsQuickView").then((m) => m.XsQuickView), { ssr: false });
 
@@ -59,6 +62,8 @@ export function XsProductGrid({
   discountLabel = "",
   layout,
   quickView,
+  showMore = true,
+  eagerRow = 0,
   pageSize,
   initial,
   initialHasMore,
@@ -85,6 +90,10 @@ export function XsProductGrid({
   layout: "grid" | "slider";
   /** The label on a card opens the product in a panel on this page; otherwise it is part of the link to the product's page. */
   quickView: boolean;
+  /** "Load more" under the products while more follow. */
+  showMore?: boolean;
+  /** How many of the first cards are on the opening screen: fetched with the page, not as they are scrolled to. */
+  eagerRow?: number;
   pageSize: number;
   initial: StorefrontProduct[];
   initialHasMore: boolean;
@@ -226,7 +235,7 @@ export function XsProductGrid({
             </>
           ) : null}
         <div ref={track} className="xs-products__grid" data-layout={layout === "slider" ? "slider" : undefined} aria-busy={loading || undefined}>
-          {products.map((product) => {
+          {products.map((product, index) => {
             // The second picture (the back, by the clothing rail's convention): a look
             // that wants it shows it on hover; the rest leave it undrawn, and unfetched.
             const [image, second] = productImages(product);
@@ -238,13 +247,13 @@ export function XsProductGrid({
             const href = `/products/${product.slug}`;
             // "Choose {option}": the product's first option by name ("Colour"), else the plain label without it.
             const option = Object.keys(product.variants[0]?.optionValues ?? {})[0] ?? "";
-            const view = viewLabel(copy.view, option, locale);
+            const view = viewLabel(copy.view, option, locale, format);
             return (
               <article key={product.id} className="xs-products__card">
                 <div className="xs-products__media">
                   <StoreLink href={href} className="xs-products__shot" tabIndex={-1} aria-hidden>
-                    {image ? <XsPicture src={image} alt={product.name} className="xs-products__img" /> : null}
-                    {image && second ? <XsPicture src={second} alt="" className="xs-products__img xs-products__img--alt" /> : null}
+                    {image ? <XsPicture src={image} alt={product.name} className="xs-products__img" sizes={look === "14" ? undefined : CARD_SIZES} loading={index < eagerRow ? "eager" : undefined} /> : null}
+                    {image && second ? <XsPicture src={second} alt="" className="xs-products__img xs-products__img--alt" sizes={look === "14" ? undefined : CARD_SIZES} /> : null}
                     {showDiscount && saving ? (
                       <span className="xs-products__badge">
                         {badgeText(discountLabel, discountPercent(saving.totalAmount, saving.fullAmount) ?? 0, saving.totalAmount, saving.fullAmount, locale, format)} {piecesText(saving.quantity, locale, format)}
@@ -283,7 +292,7 @@ export function XsProductGrid({
         <XsQuickView look={look} product={viewing} currency={currency} locale={locale} showDiscount={showDiscount} labels={{ close: copy.close, open: copy.open }} onClose={() => setViewing(null)} />
       ) : null}
 
-      {hasMore && (
+      {hasMore && showMore && (
         <div className="xs-products__more">
           <button
             type="button"
@@ -299,18 +308,17 @@ export function XsProductGrid({
   );
 }
 
-/** A discount badge in the band's own words ("{percent}", "{amount}"), "-{percent}%" by default. */
 /**
  * "Choose {option}" with the product's own option. An option named in the
  * other language ("Choose الخيار") reads as neither: the page's own plain
  * words take its place.
  */
-export function viewLabel(label: string, option: string, locale: Locale): string {
+export function viewLabel(label: string, option: string, locale: Locale, format: MoneyFormat | null = null): string {
   if (!label.includes("{option}")) return label;
   const arabic = (text: string) => /[\u0621-\u064A]/.test(text);
   const words = label.replace(/\s*\{option\}\s*/, " ").trim();
   if (!option) return words;
-  if (words && arabic(words) !== arabic(option)) return locale === "ar" ? "اختر" : locale === "fr" ? "Choisir" : "Choose options";
+  if (words && arabic(words) !== arabic(option)) return locale === "ar" ? (format?.addressee === "woman" ? "اختاري" : "اختر") : locale === "fr" ? "Choisir" : "Choose options";
   return label.replace("{option}", option);
 }
 
@@ -318,6 +326,7 @@ export function viewLabel(label: string, option: string, locale: Locale): string
 const piecesText = (n: number, locale: Locale, format: MoneyFormat | null) =>
   locale === "ar" ? (n === 2 ? "على قطعتين" : `على ${formatNumber(n, locale, format)} ${n <= 10 ? "قطع" : "قطعة"}`) : locale === "fr" ? `pour ${n}` : `on ${n}`;
 
+/** A discount badge in the band's own words ("{percent}", "{amount}"), "-{percent}%" by default. */
 function badgeText(label: string, percent: number, price: number | undefined, compareAt: number | null, locale: Locale, format: MoneyFormat | null): string {
   if (!label.trim()) return `-${percent}%`;
   const amount = price !== undefined && compareAt ? formatNumber(Math.round((compareAt - price) / 100), locale, format) : "";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useStore } from "./StoreContext";
+import { useCopy } from "./StoreContext";
 
 /**
  * Names for the ways to pay that the store dictionary does not have yet:
@@ -23,6 +23,5 @@ const TEXT = {
 };
 
 export function usePaymentMethodText() {
-  const { locale } = useStore();
-  return TEXT[locale as keyof typeof TEXT] ?? TEXT.ar;
+  return useCopy(TEXT);
 }

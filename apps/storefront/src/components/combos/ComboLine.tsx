@@ -14,8 +14,8 @@ import { comboText } from "./comboText";
  * server can no longer sell it — the request to remove it.
  */
 export function ComboLineInfo({ line }: { line: CartLine }) {
-  const { locale } = useStore();
-  const text = comboText(locale);
+  const { locale, store } = useStore();
+  const text = comboText(locale, store?.currencyFormat);
   return (
     <>
       <span className="flex flex-wrap items-center gap-1.5">
@@ -43,12 +43,12 @@ export function ComboLineInfo({ line }: { line: CartLine }) {
 
 /** The combo's products bought apart, struck through beside the line's total, when that is more. */
 export function ComboLineFullTotal({ line, currency, className = "" }: { line: CartLine; currency?: string; className?: string }) {
-  const { locale, money } = useStore();
+  const { locale, money, store } = useStore();
   const full = comboLineFullTotal(line);
   if (full === null) return null;
   return (
     <span className={`text-xs text-ink-soft line-through ${className}`}>
-      <span className="sr-only">{comboText(locale).separately} </span>
+      <span className="sr-only">{comboText(locale, store?.currencyFormat).separately} </span>
       {money(full, currency)}
     </span>
   );

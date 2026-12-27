@@ -68,7 +68,7 @@ export function OrderSnapshotSummary({
   headingLevel?: "h2" | "h3";
   footnote?: ReactNode;
 }) {
-  const { t, money, locale } = useStore();
+  const { t, money, locale, store } = useStore();
   const titleId = `summary-title-${snapshot.id}`;
 
   return (
@@ -87,7 +87,7 @@ export function OrderSnapshotSummary({
             <span className="min-w-0 text-ink">
               {item.name}
               {/* A product bought in a combo: the combo's name under it. */}
-              {item.combo && <span className="block text-xs font-medium text-primary">{comboText(locale).partOf(item.combo)}</span>}
+              {item.combo && <span className="block text-xs font-medium text-primary">{comboText(locale, store?.currencyFormat).partOf(item.combo)}</span>}
               {item.options && <span className="block text-xs text-ink-soft">{item.options}</span>}
               <span className="text-xs text-ink-soft"> × {item.quantity}</span>
             </span>
