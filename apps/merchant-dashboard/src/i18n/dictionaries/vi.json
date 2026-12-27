@@ -13265,5 +13265,14 @@
   "The product": "Sản phẩm",
   "The product in it": "Sản phẩm có trong đó",
   "Country it sells in": "Quốc gia bán hàng",
-  "Choose later": "Chọn sau"
+  "Choose later": "Chọn sau",
+  "{n} working day": "{n} ngày làm việc",
+  "{n} working days": "{n} ngày làm việc",
+  "{min}–{max} working days": "{min}–{max} ngày làm việc",
+  "Working days": "Ngày làm việc",
+  "Shoppers read “3 to 7 working days”.": "Khách hàng đọc thấy “3 đến 7 ngày làm việc”.",
+  "Product video after the price on phones": "Video sản phẩm sau giá trên điện thoại",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Tên, giá và các nút mua nằm ngay sau hình ảnh, rồi đến video. Trên máy tính, video vẫn ở dưới hình ảnh.",
+  "Show the bar": "Hiện thanh",
+  "The offers button's name and link are in Site settings, under General.": "Tên và liên kết của nút ưu đãi nằm trong Cài đặt trang, mục Chung."
 }

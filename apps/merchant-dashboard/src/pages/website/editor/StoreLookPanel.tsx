@@ -15,6 +15,7 @@ import {
   IconMoon,
   IconPanelBottom,
   IconPanelTop,
+  IconPhoneDevice,
   IconPlus,
   IconRuler,
   IconSidebar,
@@ -178,10 +179,11 @@ export function StoreLookPanel({
     fonts: t.fonts,
     shapes: t.shapes,
     navigation: ui.navLayout,
+    phoneBar: t.phoneBar,
     shopPages: t.shopPages,
     shopWords: t.shopWords,
   };
-  const pageHint: Partial<Record<LookPage, string>> = { colors: ui.accentColorsHint, navigation: ui.navLayoutHint };
+  const pageHint: Partial<Record<LookPage, string>> = { colors: ui.accentColorsHint, navigation: ui.navLayoutHint, phoneBar: t.phoneBarHint };
 
   const row = (page: LookPage, icon: ComponentType<{ className?: string }>, end?: ReactNode) => (
     <LookRow key={page} icon={icon} label={pageTitle[page]} end={end} autoFocus={left === page} onClick={() => setOpen(page)} />
@@ -444,6 +446,31 @@ export function StoreLookPanel({
           />
         </LookBlock>
         );
+      case "phoneBar": {
+        const floating = look.toolbar?.style === "floating";
+        return (
+          <LookBlock title={t.phoneBar}>
+            <SwitchRow
+              label={t.phoneBarShow}
+              checked={look.mobileToolbar === true}
+              onChange={(on) => {
+                const { mobileToolbar: _old, ...rest } = look;
+                void _old;
+                onChange(on ? { ...rest, mobileToolbar: true } : rest);
+              }}
+            />
+            {look.mobileToolbar && (
+              <SwitchRow
+                label={t.phoneBarFloating}
+                hint={t.phoneBarFloatingHint}
+                checked={floating}
+                onChange={(on) => onChange({ ...look, toolbar: { ...look.toolbar, style: on ? "floating" : "plain" } })}
+              />
+            )}
+            {look.mobileToolbar && floating && <p className="text-sm text-ink-soft">{t.phoneBarOffer}</p>}
+          </LookBlock>
+        );
+      }
       case "shopPages":
         return (
       <StorePagesBlock
@@ -520,7 +547,6 @@ export function StoreLookPanel({
         {row("shapes", IconRuler)}
       </LookGroup>
 
-      {(onEditShell || STORE_SIDEBAR_ENABLED) && (
         <LookGroup title={t.shellTitle}>
           {onEditShell &&
             SHELL_PARTS.map(([part, PartIcon]) => (
@@ -532,8 +558,8 @@ export function StoreLookPanel({
               />
             ))}
           {STORE_SIDEBAR_ENABLED && row("navigation", IconSidebar)}
+          {row("phoneBar", IconPhoneDevice)}
         </LookGroup>
-      )}
 
       {/* The shop pages of a template; the words are offered whenever only templates are. */}
       {(wearsTemplate || XS_ONLY) && (
@@ -547,7 +573,7 @@ export function StoreLookPanel({
 }
 
 /** The panel's own pages; the announcement bar, header and footer open theirs in ShellPanels. */
-type LookPage = "styles" | "logo" | "colors" | "fonts" | "shapes" | "navigation" | "shopPages" | "shopWords";
+type LookPage = "styles" | "logo" | "colors" | "fonts" | "shapes" | "navigation" | "phoneBar" | "shopPages" | "shopWords";
 
 function ratio(value: number, locale: EditorLocale): string {
   const tag = locale === "ar" ? "ar-EG" : "en-US";

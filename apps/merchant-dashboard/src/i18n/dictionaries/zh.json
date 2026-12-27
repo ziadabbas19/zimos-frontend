@@ -13265,5 +13265,14 @@
   "The product": "商品",
   "The product in it": "其中的商品",
   "Country it sells in": "销售国家/地区",
-  "Choose later": "稍后选择"
+  "Choose later": "稍后选择",
+  "{n} working day": "{n} 个工作日",
+  "{n} working days": "{n} 个工作日",
+  "{min}–{max} working days": "{min}–{max} 个工作日",
+  "Working days": "工作日",
+  "Shoppers read “3 to 7 working days”.": "顾客会看到“3 至 7 个工作日”。",
+  "Product video after the price on phones": "手机上将商品视频放在价格之后",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "名称、价格和购买按钮紧跟在图片之后，然后是视频。在电脑上仍位于图片下方。",
+  "Show the bar": "显示底栏",
+  "The offers button's name and link are in Site settings, under General.": "优惠按钮的名称和链接在网站设置的“常规”中。"
 }

@@ -13265,5 +13265,14 @@
   "The product": "Produk",
   "The product in it": "Produk di dalamnya",
   "Country it sells in": "Negara tempat toko berjualan",
-  "Choose later": "Pilih nanti"
+  "Choose later": "Pilih nanti",
+  "{n} working day": "{n} hari kerja",
+  "{n} working days": "{n} hari kerja",
+  "{min}–{max} working days": "{min}–{max} hari kerja",
+  "Working days": "Hari kerja",
+  "Shoppers read “3 to 7 working days”.": "Pembeli membaca “3 sampai 7 hari kerja”.",
+  "Product video after the price on phones": "Video produk setelah harga di ponsel",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Nama, harga, dan tombol beli muncul tepat setelah gambar, lalu videonya. Di komputer video tetap di bawah gambar.",
+  "Show the bar": "Tampilkan bilah",
+  "The offers button's name and link are in Site settings, under General.": "Nama dan tautan tombol penawaran ada di Pengaturan situs, di bagian Umum."
 }

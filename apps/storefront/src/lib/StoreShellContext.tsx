@@ -56,6 +56,13 @@ export function useStoreFontsOverride(): Record<string, unknown> | null | undefi
   return override && override.fonts !== undefined ? override.fonts : undefined;
 }
 
+/** The settings of the bar along the bottom of a phone (lib/phoneBar.ts): the editor's unsaved ones in its preview, else the saved ones. */
+export function usePhoneBarSettings(store: StorefrontMeta): Record<string, unknown> {
+  const live = useContext(ShellOverrideContext)?.override?.phoneBar;
+  const saved = (store.themeSettings ?? {}) as Record<string, unknown>;
+  return live ? { ...saved, ...live } : saved;
+}
+
 /** The Template look this store shows right now (lib/xsTokens.ts): the editor's unsaved one in its preview, else the saved one. */
 export function useXsTokensSource(store: StorefrontMeta): unknown {
   const live = useXsTokensOverride();

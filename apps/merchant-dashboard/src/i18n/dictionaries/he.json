@@ -13265,5 +13265,14 @@
   "The product": "המוצר",
   "The product in it": "המוצר שמופיע בו",
   "Country it sells in": "המדינה שבה היא מוכרת",
-  "Choose later": "בחירה מאוחר יותר"
+  "Choose later": "בחירה מאוחר יותר",
+  "{n} working day": "{n} יום עסקים",
+  "{n} working days": "{n} ימי עסקים",
+  "{min}–{max} working days": "{min}–{max} ימי עסקים",
+  "Working days": "ימי עסקים",
+  "Shoppers read “3 to 7 working days”.": "הלקוחות קוראים ״3 עד 7 ימי עסקים״.",
+  "Product video after the price on phones": "סרטון המוצר אחרי המחיר בטלפון",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "השם, המחיר וכפתורי הקנייה באים מיד אחרי התמונות, ואז הסרטון. במחשב הוא נשאר מתחת לתמונות.",
+  "Show the bar": "הצגת הסרגל",
+  "The offers button's name and link are in Site settings, under General.": "השם והקישור של כפתור המבצעים נמצאים בהגדרות האתר, תחת כללי."
 }

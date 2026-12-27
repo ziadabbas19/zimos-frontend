@@ -13265,5 +13265,14 @@
   "The product": "Le produit",
   "The product in it": "Le produit présenté",
   "Country it sells in": "Pays où elle vend",
-  "Choose later": "Choisir plus tard"
+  "Choose later": "Choisir plus tard",
+  "{n} working day": "{n} jour ouvré",
+  "{n} working days": "{n} jours ouvrés",
+  "{min}–{max} working days": "{min}–{max} jours ouvrés",
+  "Working days": "Jours ouvrés",
+  "Shoppers read “3 to 7 working days”.": "Les clients lisent « 3 à 7 jours ouvrés ».",
+  "Product video after the price on phones": "Vidéo du produit après le prix sur téléphone",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Le nom, le prix et les boutons d'achat viennent juste après les photos, puis la vidéo. Sur ordinateur, elle reste sous les photos.",
+  "Show the bar": "Afficher la barre",
+  "The offers button's name and link are in Site settings, under General.": "Le nom et le lien du bouton des offres sont dans Paramètres du site, sous Général."
 }

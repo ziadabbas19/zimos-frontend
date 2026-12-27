@@ -44,6 +44,26 @@ describe("StoreLookPanel — menu", () => {
   });
 });
 
+describe("StoreLookPanel — the bar along the bottom of a phone", () => {
+  it("is off until switched on, and floats keeping its offers button", async () => {
+    const { user, onChange } = renderPanel(look({}));
+    await openPage(user, "Bottom bar on phones");
+    expect(screen.queryByRole("switch", { name: /Floating bar/ })).toBeNull();
+    await user.click(screen.getByRole("switch", { name: /Show the bar/ }));
+    expect(onChange.mock.lastCall![0]).toMatchObject({ mobileToolbar: true });
+  });
+
+  it("floats, keeping the offers button Site settings wrote", async () => {
+    const offer = { label: "Offers", href: "/products" };
+    const { user, onChange } = renderPanel(look({ mobileToolbar: true, toolbar: { offer } }));
+    await openPage(user, "Bottom bar on phones");
+    await user.click(screen.getByRole("switch", { name: /Floating bar/ }));
+    expect(onChange.mock.lastCall![0].toolbar).toEqual({ offer, style: "floating" });
+    await user.click(screen.getByRole("switch", { name: /Show the bar/ }));
+    expect(onChange.mock.lastCall![0]).not.toHaveProperty("mobileToolbar");
+  });
+});
+
 describe("StoreLookPanel — theme", () => {
   it("offers the original look and the six themes, and switches between them", async () => {
     const { user, onChange } = renderPanel(look({}));

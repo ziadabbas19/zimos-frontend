@@ -18,6 +18,14 @@ describe("editorView: the store's own pages in the editor's unsaved look", () =>
     expect(saved.footer).toEqual({ text: "old" });
   });
 
+  it("lays the unsaved bar of a phone over the saved one, and takes it off", () => {
+    const saved = { mobileToolbar: true, toolbar: { style: "floating" } };
+    const shell = { header: null, footer: null };
+    expect(withEditorLook({}, options({ ...shell, phoneBar: { mobileToolbar: true, toolbar: { style: "floating" } } }))).toEqual(saved);
+    expect(withEditorLook(saved, options({ ...shell, phoneBar: { mobileToolbar: false, toolbar: null } }))).toEqual({ mobileToolbar: false });
+    expect(withEditorLook(saved, options(shell))).toEqual(saved);
+  });
+
   it("keeps what the editor did not send", () => {
     const saved = { xsLook: "05", storePages: { thumbs: "below" } };
     expect(withEditorLook(saved, options({ header: { menu: [] }, footer: null }))).toEqual({ xsLook: "05", header: { menu: [] }, storePages: { thumbs: "below" } });

@@ -114,6 +114,9 @@ const STRINGS = {
     dayOne: "{n} day",
     dayMany: "{n} days",
     dayRange: "{min}–{max} days",
+    workingDayOne: "{n} working day",
+    workingDayMany: "{n} working days",
+    workingDayRange: "{min}–{max} working days",
     daysFrom: "from {days}",
     daysUpTo: "up to {days}",
     // rate form
@@ -132,6 +135,8 @@ const STRINGS = {
     estMinDays: "Est. delivery, min days",
     estMinDaysHint: "Optional. Shown to shoppers at checkout.",
     estMaxDays: "Est. delivery, max days",
+    workingDays: "Working days",
+    workingDaysHint: "Shoppers read “3 to 7 working days”.",
     errAmount: "Enter a valid amount.",
     errNoTiers: "Add at least one tier.",
     errTierAmount: "Every tier needs a valid amount.",
@@ -229,6 +234,9 @@ const STRINGS = {
     dayOne: "يوم واحد",
     dayMany: "{n} أيام",
     dayRange: "من {min} إلى {max} أيام",
+    workingDayOne: "يوم عمل واحد",
+    workingDayMany: "{n} أيام عمل",
+    workingDayRange: "من {min} إلى {max} أيام عمل",
     daysFrom: "ابتداءً من {days}",
     daysUpTo: "حتى {days}",
     rateNamePlaceholder: "مثلًا: شحن عادي",
@@ -246,6 +254,8 @@ const STRINGS = {
     estMinDays: "مدة التوصيل المتوقعة، أقل عدد أيام",
     estMinDaysHint: "اختياري. يظهر للعملاء في صفحة الدفع.",
     estMaxDays: "مدة التوصيل المتوقعة، أقصى عدد أيام",
+    workingDays: "أيام عمل",
+    workingDaysHint: "يقرأ العميل «3 إلى 7 أيام عمل».",
     errAmount: "أدخل مبلغًا صحيحًا.",
     errNoTiers: "أضف شريحة واحدة على الأقل.",
     errTierAmount: "كل شريحة تحتاج مبلغًا صحيحًا.",
@@ -316,8 +326,9 @@ function rateSummary(r: ShippingRate, tr: Strings): string {
 function rateDeliveryLabel(r: ShippingRate, tr: Strings): string {
   const min = r.estimatedDeliveryMinDays;
   const max = r.estimatedDeliveryMaxDays;
-  const unit = (n: number) => fmt(n === 1 ? tr.dayOne : tr.dayMany, { n });
-  if (min != null && max != null) return min === max ? unit(min) : fmt(tr.dayRange, { min, max });
+  const working = r.estimatedDeliveryWorkingDays === true;
+  const unit = (n: number) => fmt(working ? (n === 1 ? tr.workingDayOne : tr.workingDayMany) : n === 1 ? tr.dayOne : tr.dayMany, { n });
+  if (min != null && max != null) return min === max ? unit(min) : fmt(working ? tr.workingDayRange : tr.dayRange, { min, max });
   if (min != null) return fmt(tr.daysFrom, { days: unit(min) });
   if (max != null) return fmt(tr.daysUpTo, { days: unit(max) });
   return "—";
@@ -912,6 +923,7 @@ function RateForm({
   const [estMaxDays, setEstMaxDays] = useState(
     rate?.estimatedDeliveryMaxDays != null ? String(rate.estimatedDeliveryMaxDays) : ""
   );
+  const [workingDays, setWorkingDays] = useState(rate?.estimatedDeliveryWorkingDays === true);
 
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -1022,6 +1034,8 @@ function RateForm({
         carrierCode: carrierCode.trim() || null,
         estimatedDeliveryMinDays: minDays === "invalid" ? null : minDays,
         estimatedDeliveryMaxDays: maxDays === "invalid" ? null : maxDays,
+        // Sent only when it says something new: an API from before it refuses the field.
+        ...(workingDays !== (rate?.estimatedDeliveryWorkingDays === true) ? { estimatedDeliveryWorkingDays: workingDays } : {}),
       };
       if (rate) {
         await apiClient.updateShippingRate(workspaceId, rate.id, payload);
@@ -1198,6 +1212,13 @@ function RateForm({
           )}
         </Field>
       </div>
+      <label className="flex items-start gap-2 text-sm text-ink">
+        <input type="checkbox" className="mt-0.5" checked={workingDays} onChange={(e) => setWorkingDays(e.target.checked)} />
+        <span>
+          {tr.workingDays}
+          <span className="block text-ink-soft">{tr.workingDaysHint}</span>
+        </span>
+      </label>
 
       <div className="flex justify-end gap-3 pt-1">
         <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>

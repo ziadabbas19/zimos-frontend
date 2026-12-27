@@ -13265,5 +13265,14 @@
   "The product": "उत्पाद",
   "The product in it": "इसमें दिखाया गया उत्पाद",
   "Country it sells in": "वह देश जहाँ यह बेचता है",
-  "Choose later": "बाद में चुनें"
+  "Choose later": "बाद में चुनें",
+  "{n} working day": "{n} कार्य दिवस",
+  "{n} working days": "{n} कार्य दिवस",
+  "{min}–{max} working days": "{min}–{max} कार्य दिवस",
+  "Working days": "कार्य दिवस",
+  "Shoppers read “3 to 7 working days”.": "ग्राहक “3 से 7 कार्य दिवस” पढ़ते हैं।",
+  "Product video after the price on phones": "फ़ोन पर उत्पाद का वीडियो कीमत के बाद",
+  "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "नाम, कीमत और खरीदने के बटन तस्वीरों के ठीक बाद आते हैं, फिर वीडियो। कंप्यूटर पर वह तस्वीरों के नीचे ही रहता है।",
+  "Show the bar": "बार दिखाएँ",
+  "The offers button's name and link are in Site settings, under General.": "ऑफ़र बटन का नाम और लिंक साइट सेटिंग में, सामान्य के अंतर्गत हैं।"
 }

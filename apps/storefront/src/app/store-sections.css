@@ -2747,6 +2747,39 @@ section[data-zt-section]:has(.zs),
   }
 }
 
+/* The product's videos after its price and buy buttons on a phone (themeSettings.videoAfterBuy): both columns
+   open into one, and the order form and what follows the buttons come after the videos. */
+@media (max-width: 767px) {
+  .zt-pdp[data-video-after] {
+    gap: 1.5rem;
+  }
+  .zt-pdp[data-video-after] > :is(.zt-pdp-media, .zt-pdp-info) {
+    display: contents;
+  }
+  .zt-pdp[data-video-after] > * > * {
+    min-width: 0;
+  }
+  .zt-pdp[data-video-after] .zt-pdp-videos {
+    order: 1;
+    margin-top: 0;
+  }
+  .zt-pdp[data-video-after] .zt-pdp-info > :is(.zt-pdp-about, .zt-pdp-order) {
+    order: 2;
+  }
+  /* More than one: a row to swipe, the next one showing, so the form stays near. */
+  .zt-pdp[data-video-after] .zt-pdp-videos:has(> :nth-child(2)) {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .zt-pdp[data-video-after] .zt-pdp-videos > :nth-child(n):not(:only-child) {
+    flex: 0 0 72%;
+    margin-block: 0;
+    scroll-snap-align: start;
+  }
+}
+
 /* The product page's buy bar as a card (components/product/BuyBarCard; themeSettings.buyBar.style "card"). */
 .zs-buybar {
   position: fixed;

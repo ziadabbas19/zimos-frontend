@@ -109,8 +109,8 @@ export interface StoreDelivery {
   } | null;
   /** The usual delivery time in minutes, or null. */
   etaMinutes?: number | null;
-  /** The days on the store's shipping rates, fastest to slowest; null while none says. */
-  days?: { min: number; max: number } | null;
+  /** The days on the store's shipping rates, fastest to slowest, `workingDays` when they count those; null while none says. */
+  days?: { min: number; max: number; workingDays?: boolean } | null;
 }
 
 export interface StoreNextOpening {
