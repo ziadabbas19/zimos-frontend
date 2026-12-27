@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, shopperEmailCode, shopperEmailVerified, shopperEmailVerify, type ShopperEmailCodeSent } from "@store-builder/api-client";
 import { btnGhost, btnSecondary, input, label } from "@/components/ui";
-import { pickText } from "@/lib/i18n";
 import { codeCooldownOf, shopperErrorMessage } from "@/lib/shopperSession";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { useAccount } from "./AccountShell";
 
 const CODE_LENGTH = 6;
@@ -52,7 +51,7 @@ const COPY = {
 export function EmailVerification({ typed }: { typed: string }) {
   const { t, locale } = useStore();
   const a = t.account;
-  const c = pickText(COPY, locale);
+  const c = useCopy(COPY, locale);
   const { api, me, setMe } = useAccount();
   const saved = (me.customer.email ?? "").trim();
   const verified = Boolean(saved) && shopperEmailVerified(me.customer);

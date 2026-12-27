@@ -55,12 +55,17 @@ describe("the slider's layout", () => {
     expect(draw(1, { hero: true })).toContain("data-hero");
     expect(draw(2, { hero: false })).not.toContain("data-hero");
     expect(draw(1, { phoneText: "bottom" })).toContain('data-phone-text="bottom"');
+    // The veil a look lays over its pictures goes when the merchant takes it off.
+    expect(draw(1)).not.toContain("data-clear");
+    expect(draw(1, { clear: true })).toContain("data-clear");
+    expect(readFileSync(resolve(__dirname, "../../app/xs-sections.css"), "utf8")).toMatch(/\.xs-slider\[data-clear\] \.xs-slider__slide::before,\s*\.xs-slider\[data-clear\] \.xs-slider__slide::after \{\s*display: none !important/);
   });
 
   it("gives way to the merchant's heading colour and the space above it", () => {
     const shell = readFileSync(resolve(__dirname, "../../app/xs-shell.css"), "utf8");
-    expect(shell).toMatch(/\[data-own-heading\] > \.xs-slider \.xs-slider__heading \{\s*color: var\(--xs-own-heading\) !important/);
-    expect(shell).toMatch(/\[data-own-padtop\] > \.xs-slider \{\s*margin-top: 0 !important/);
+    expect(shell).toMatch(/\[data-own-heading\] > \.xs-slider \.xs-slider__heading,[^{]*\{\s*color: var\(--xs-own-heading\) !important/);
+    // Room around the band, not inside it: its pictures are laid over the padding.
+    expect(shell).toMatch(/\[data-own-padtop\] > \.xs-slider \{\s*margin-top: var\(--xs-own-pad-top\) !important;\s*padding-top: 0 !important/);
     expect(readFileSync(resolve(__dirname, "../../app/xs-look-24.css"), "utf8")).not.toContain(":has(> .xs-slider__slide");
   });
 });

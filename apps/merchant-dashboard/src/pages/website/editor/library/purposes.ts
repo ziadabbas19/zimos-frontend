@@ -124,10 +124,15 @@ const BY_KEY: Record<string, Purpose | readonly Purpose[]> = {
   social: ["footer", "content"],
 };
 
+/** A template's band whose group does not say what it is for, by its element. */
+const BY_BAND: Record<string, Purpose> = { xs_contact: "form", xs_newsletter: "form", xs_quotes: "reviews" };
+
 export function purposesOf(preset: BlockPreset): readonly Purpose[] {
   const own = BY_KEY[preset.key];
   // A template's offers are filed by their group like any band of products or banners; their name says what they are for.
   if (isXsPreset(preset) && /\b(offers?|deals?|sale|savings?)\b/i.test(preset.label)) return ["offers", BY_GROUP[preset.group] ?? "content"];
+  const band = isXsPreset(preset) ? preset.elements.map((type) => BY_BAND[type]).find(Boolean) : undefined;
+  if (band) return [band];
   if (own === undefined) return [BY_GROUP[preset.group] ?? "content"];
   return typeof own === "string" ? [own] : own;
 }

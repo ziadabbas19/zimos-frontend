@@ -16,6 +16,7 @@ export function XsShopGrid({
   heading = "",
   currency,
   locale,
+  opening = false,
 }: {
   look: string;
   workspaceId: string;
@@ -23,9 +24,12 @@ export function XsShopGrid({
   heading?: string;
   currency: string;
   locale: Locale;
+  /** The page opens on this grid (the catalogue): its first row's pictures come with the page. */
+  opening?: boolean;
 }) {
   return (
     <XsProductGrid
+      eagerRow={opening ? 4 : 0}
       look={look}
       workspaceId={workspaceId}
       currency={currency}

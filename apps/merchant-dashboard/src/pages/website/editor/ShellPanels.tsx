@@ -53,7 +53,6 @@ import { Segmented } from "@/components/Segmented";
 import { Sheet } from "@/components/Sheet";
 import { Textarea } from "@/components/Textarea";
 import { apiClient } from "@/lib/apiClient";
-import { useWorkspace } from "@/context/WorkspaceContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useEditorLocale } from "./editorLocale";
 import { AnnouncementSection } from "./StoreLookPanel";
@@ -95,6 +94,7 @@ import { ImageField } from "./ImageField";
 import { ColorWell } from "./theme/ColorWell";
 import { LookBlock, SwitchRow, lookIconButtonClass, lookTextButtonClass } from "./theme/parts";
 import { lookUi, themeUi } from "./theme/themeLocale";
+import { useWornLook } from "./wornLook";
 
 /**
  * The inspector for the store's fixed parts — the announcement bar, the
@@ -404,9 +404,7 @@ function ShellColours({
   wells: Array<[key: string, label: string, labelAr: string]>;
 }) {
   const locale = useEditorLocale();
-  const { currentWorkspace } = useWorkspace();
-  const look = currentWorkspace?.themeSettings?.xsLook;
-  if (typeof look !== "string" || look === "") return null;
+  if (useWornLook() === null) return null;
 
   function setColour(key: string, hex: string | undefined) {
     const next = { ...(colors ?? {}) };
@@ -440,9 +438,7 @@ function ShellColours({
 function HeaderLogo({ look, onChange }: { look: StoreLook; onChange: OnLookChange }) {
   const locale = useEditorLocale();
   const ui = lookUi(locale);
-  const { currentWorkspace } = useWorkspace();
-  const xsLook = currentWorkspace?.themeSettings?.xsLook;
-  const template = typeof xsLook === "string" && xsLook !== "";
+  const template = useWornLook() !== null;
   const header = look.header;
   const set = (patch: Partial<StoreLook["header"]>) => onChange({ ...look, header: { ...header, ...patch } }, "shell:header:logo");
   const asName = template && header.logoAsName === true;
@@ -503,9 +499,7 @@ function ShellLogo({
   onAsName: (asName: boolean) => void;
 }) {
   const locale = useEditorLocale();
-  const { currentWorkspace } = useWorkspace();
-  const look = currentWorkspace?.themeSettings?.xsLook;
-  if (typeof look !== "string" || look === "") return null;
+  if (useWornLook() === null) return null;
   return (
     <>
     <SwitchRow
@@ -546,9 +540,7 @@ function ShellSizesBlock({
   fields: Array<[key: string, label: string, labelAr: string]>;
 }) {
   const locale = useEditorLocale();
-  const { currentWorkspace } = useWorkspace();
-  const look = currentWorkspace?.themeSettings?.xsLook;
-  if (typeof look !== "string" || look === "") return null;
+  if (useWornLook() === null) return null;
 
   function setSize(key: string, value: number | "") {
     onChange(withShellSize(sizes, key, "base", value === "" ? null : value));

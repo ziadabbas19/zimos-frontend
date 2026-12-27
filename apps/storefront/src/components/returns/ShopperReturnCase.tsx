@@ -9,8 +9,7 @@ import {
   type ShopperReturnLine,
   type ShopperReturnSummary,
 } from "@store-builder/api-client";
-import { pickText } from "@/lib/i18n";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { input } from "../ui";
 
 /**
@@ -90,7 +89,7 @@ export type ReturnCaseCopy = (typeof COPY)["en"];
 
 export function useReturnCaseCopy(): ReturnCaseCopy {
   const { locale } = useStore();
-  return pickText(COPY, locale);
+  return useCopy(COPY, locale);
 }
 
 /** The values of a variant, as the shopper reads them: "L", "L / Blue". */

@@ -85,7 +85,8 @@ export interface StoreLook {
   /**
    * The imported template the store wears (`themeSettings.xsLook`): its header and
    * footer. Nothing here edits it; a look kept as a draft or a copy goes with it
-   * (shell/lookDraft.ts).
+   * (shell/lookDraft.ts), so a site not published yet may wear another one than
+   * the live store. What the editor offers follows this one (wornLook.ts).
    */
   xsLook?: string;
   /** An imported template's shop and product pages (StorePagesBlock.tsx), as saved; absent: the template's own. */
@@ -258,6 +259,8 @@ export function lookToWorkspacePatch(
   const footer = writeFooter(existing?.footer, look.footer);
   if (footer) themeSettings.footer = footer;
   else delete themeSettings.footer;
+  if (look.xsLook) themeSettings.xsLook = look.xsLook;
+  else delete themeSettings.xsLook;
   if (look.storePages) themeSettings.storePages = look.storePages;
   else delete themeSettings.storePages;
   if (look.xsTokens) themeSettings.xsTokens = look.xsTokens;
@@ -288,6 +291,7 @@ export function lookToShellPreview(existing: Record<string, unknown> | undefined
     storeWords: look.storeWords ?? null,
     // The header's font travels with the header; the frame draws it at once (storefront LiveStoreFonts).
     fonts: look.fonts ?? null,
+    xsLook: look.xsLook ?? null,
   };
 }
 
@@ -343,6 +347,7 @@ export function sameLook(a: StoreLook, b: StoreLook): boolean {
     a.fontFamily === b.fontFamily &&
     a.cornerRadius === b.cornerRadius &&
     a.logoUrl === b.logoUrl &&
+    a.xsLook === b.xsLook &&
     sameAnnouncement(a.announcement, b.announcement) &&
     sameHeader(a.header, b.header) &&
     sameFooter(a.footer, b.footer) &&
@@ -364,6 +369,7 @@ export function sameAppearance(a: StoreLook, b: StoreLook): boolean {
 /** Only the announcement bar, header and footer — what the preview's `shell` carries. */
 export function sameShellParts(a: StoreLook, b: StoreLook): boolean {
   return (
+    a.xsLook === b.xsLook &&
     sameAnnouncement(a.announcement, b.announcement) &&
     sameHeader(a.header, b.header) &&
     sameFooter(a.footer, b.footer) &&

@@ -222,5 +222,9 @@ describe("the summary before there is a cart", () => {
     const t = getDictionary("en");
     expect(screen.getByText(t.cart.empty)).toBeTruthy();
     expect(screen.getByRole("link", { name: t.common.continueShopping })).toBeTruthy();
+    // Nothing to buy: no form to fill in, no button, no total of zero.
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByText(t.checkout.place)).toBeNull();
+    expect(screen.queryByText(/0\.00/)).toBeNull();
   });
 });

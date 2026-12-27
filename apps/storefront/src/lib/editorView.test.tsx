@@ -1,7 +1,11 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
-import { isViewToken, withEditorLook } from "./editorView";
-import type { PreviewOptions } from "./previewStore";
+import { describe, expect, it, vi } from "vitest";
+
+const asked = vi.hoisted(() => ({ token: null as string | null }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(asked.token ? { "x-zimos-view": asked.token } : {}) }));
+
+import { editorSettings, getEditorView, isViewToken, previewTokenOf, withEditorLook } from "./editorView";
+import { putPreview, type PreviewOptions } from "./previewStore";
 
 const options = (shell: PreviewOptions["shell"]): PreviewOptions => ({ editable: true, parentOrigin: "http://localhost:5173", theme: null, shell, storePath: "/cart" });
 
@@ -24,5 +28,45 @@ describe("editorView: the store's own pages in the editor's unsaved look", () =>
     expect(isViewToken("8a890c19-3e54-4ed1-8dca-74e98b638f9b")).toBe(true);
     expect(isViewToken("../../etc")).toBe(false);
     expect(isViewToken(null)).toBe(false);
+  });
+});
+
+describe("editorView: the page being edited, in a look with another template than the live store", () => {
+  const live = { xsLook: "05", header: { menu: ["live"] } };
+  const shell = (xsLook?: string | null) => ({ header: { menu: ["draft"] }, footer: null, ...(xsLook === undefined ? {} : { xsLook }) });
+  const post = (token: string, given: PreviewOptions["shell"], parentOrigin: string | null = "http://localhost:5173") => {
+    putPreview(token, "store_1", { version: 1, sections: [] }, { editable: true, parentOrigin, theme: null, shell: given });
+    asked.token = token;
+  };
+
+  it("is drawn by the server in that template, or in none", async () => {
+    post("8a890c19-3e54-4ed1-8dca-74e98b638f01", shell("12"));
+    expect(await editorSettings("store_1", live)).toEqual({ xsLook: "12", header: { menu: ["draft"] } });
+    // It is not one of the store's own pages: the preview page brings its own bridge.
+    expect(await getEditorView("store_1")).toBeNull();
+    post("8a890c19-3e54-4ed1-8dca-74e98b638f02", shell(null));
+    expect(await editorSettings("store_1", live)).toEqual({ header: { menu: ["draft"] } });
+  });
+
+  it("is left to the bridge in the same template, and from an editor that names none", async () => {
+    post("8a890c19-3e54-4ed1-8dca-74e98b638f03", shell("05"));
+    expect(await editorSettings("store_1", live)).toBe(live);
+    post("8a890c19-3e54-4ed1-8dca-74e98b638f04", shell());
+    expect(await editorSettings("store_1", live)).toBe(live);
+  });
+
+  it("never touches another store, a frame outside an editor, or a shopper", async () => {
+    post("8a890c19-3e54-4ed1-8dca-74e98b638f05", shell("12"));
+    expect(await editorSettings("store_2", live)).toBe(live);
+    post("8a890c19-3e54-4ed1-8dca-74e98b638f06", shell("12"), null);
+    expect(await editorSettings("store_1", live)).toBe(live);
+    asked.token = null;
+    expect(await editorSettings("store_1", live)).toBe(live);
+  });
+
+  it("finds the token in a preview's own address alone", () => {
+    expect(previewTokenOf("/store/shop/preview/8a890c19-3e54-4ed1-8dca-74e98b638f9b")).toBe("8a890c19-3e54-4ed1-8dca-74e98b638f9b");
+    expect(previewTokenOf("/store/shop/products/preview")).toBeNull();
+    expect(previewTokenOf("/preview/8a890c19-3e54-4ed1-8dca-74e98b638f9b")).toBeNull();
   });
 });

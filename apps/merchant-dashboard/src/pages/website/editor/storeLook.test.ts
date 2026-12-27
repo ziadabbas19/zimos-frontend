@@ -302,6 +302,7 @@ describe("store look", () => {
         storePages: saved.storePages ?? null,
         storeWords: saved.storeWords ?? null,
         fonts: saved.fonts ?? null,
+        xsLook: null,
       });
     });
 

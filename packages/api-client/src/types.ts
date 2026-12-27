@@ -2630,6 +2630,8 @@ export interface ShippingQuote {
   destinationRequired?: boolean;
   /** false: the store prices no shipping (every order is charged 0). */
   configured?: boolean;
+  /** The variants these items ask more pieces of than can be sold ([] = none); never how many are left. */
+  shortVariantIds?: string[];
   /** Cart rewards (endpoints/cartRewards.ts): absent while off for the store; read with storefrontQuoteRewards. */
   rewards?: import("./endpoints/cartRewards").CartRewardsQuote | null;
 }

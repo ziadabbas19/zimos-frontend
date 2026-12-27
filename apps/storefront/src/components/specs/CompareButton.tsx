@@ -5,8 +5,7 @@ import { CheckIcon, CrossIcon } from "@/components/Icons";
 import { StoreLink } from "@/components/StoreRoute";
 import { btnPrimary, btnSecondary, focusRing } from "@/components/ui";
 import { COMPARE_MAX, useCompareList, type ComparedProduct } from "@/lib/compareList";
-import { pickText } from "@/lib/i18n";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { SPEC_TEXT } from "./specText";
 
 /**
@@ -17,7 +16,7 @@ import { SPEC_TEXT } from "./specText";
  */
 export function CompareButton({ product }: { product: ComparedProduct }) {
   const { locale, intlLocale, store } = useStore();
-  const text = pickText(SPEC_TEXT, locale);
+  const text = useCopy(SPEC_TEXT, locale);
   const list = useCompareList(store?.id);
   const [full, setFull] = useState(false);
   const inList = list.has(product.id);

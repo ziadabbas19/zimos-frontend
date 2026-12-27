@@ -64,6 +64,11 @@
   inset: 0;
   z-index: 1;
 }
+/* The merchant took the look's veil off the pictures (the band's "Veil over the picture"). */
+.xs-slider[data-clear] .xs-slider__slide::before,
+.xs-slider[data-clear] .xs-slider__slide::after {
+  display: none !important;
+}
 /* The dots under the slides: drawn for every look, shown by the looks that have them. */
 .xs-slider__dots {
   display: none;

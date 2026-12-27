@@ -14,7 +14,7 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers(),
   cookies: async () => ({ get: (name: string) => (name === "zimos_store_locale" && jar.locale ? { name, value: jar.locale } : undefined) }),
 }));
-vi.mock("./editorView", () => ({ getEditorView: async () => null, withEditorLook: (settings: unknown) => settings }));
+vi.mock("./editorView", () => ({ editorSettings: async (_store: string, settings: unknown) => settings }));
 
 import { getStoreState } from "./storeMeta";
 

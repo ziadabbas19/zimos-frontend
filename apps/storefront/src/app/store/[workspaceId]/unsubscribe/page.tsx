@@ -7,8 +7,7 @@ import { CheckIcon } from "@/components/Icons";
 import { StoreLink } from "@/components/StoreRoute";
 import { btnPrimary, btnSecondary, card, container } from "@/components/ui";
 import { createStorefrontApiClient } from "@/lib/apiClient";
-import { pickText } from "@/lib/i18n";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { StorePageLoader } from "@/components/StoreLoader";
 
 const COPY = {
@@ -59,7 +58,7 @@ function UnsubscribePage() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const token = useSearchParams().get("t") ?? "";
   const { locale, store } = useStore();
-  const t = pickText(COPY, locale);
+  const t = useCopy(COPY, locale);
   const [state, setState] = useState<"ready" | "working" | "done" | "invalid" | "failed">(token ? "ready" : "invalid");
 
   async function confirm() {

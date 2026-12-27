@@ -16,10 +16,10 @@ import { compareAtOf, discountPercent, priceOf, productImages } from "@/lib/prod
  *
  * A modal dialog: it takes the focus, Escape or a click outside closes it, the
  * page behind does not scroll, and the focus goes back where it was. Drawn
- * straight under <body>: a section of the page may be a containing block for
- * fixed boxes (a transform, a filter), which would pin the panel inside it.
- * The store's own wrapper is what carries the reading direction, so that is
- * read off the page and set here.
+ * straight under the store's own wrapper, not where it is opened: a section of
+ * the page may be a containing block for fixed boxes (a transform, a filter),
+ * which would pin the panel inside it. The wrapper carries the store's
+ * colours, its fonts and the reading direction.
  */
 export function XsQuickView({
   look,
@@ -68,21 +68,21 @@ export function XsQuickView({
     .replace(/\s+/g, " ")
     .trim();
 
-  const dir = typeof document === "undefined" ? undefined : (document.querySelector(".brand-theme")?.getAttribute("dir") ?? undefined);
+  const store = document.querySelector<HTMLElement>(".brand-theme");
 
   return createPortal(
-    <div className="xs-quick" data-xs-look={look} dir={dir} onClick={onClose}>
+    <div className="xs-quick" data-xs-look={look} dir={store?.dir || undefined} onClick={onClose}>
       <div ref={panel} className="xs-quick__panel" role="dialog" aria-modal="true" aria-label={product.name} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="xs-quick__close" aria-label={labels.close} onClick={onClose}>
           <span aria-hidden>×</span>
         </button>
         <div className="xs-quick__media">
-          {pictures[shown] ? <XsPicture key={pictures[shown]} src={pictures[shown]} alt={product.name} className="xs-quick__img" eager /> : null}
+          {pictures[shown] ? <XsPicture key={pictures[shown]} src={pictures[shown]} alt={product.name} className="xs-quick__img" eager sizes="(max-width: 767px) 100vw, 460px" /> : null}
           {pictures.length > 1 ? (
             <div className="xs-quick__thumbs">
               {pictures.map((src, index) => (
                 <button key={src} type="button" data-active={index === shown ? "" : undefined} aria-label={`${index + 1}`} onClick={() => setShown(index)}>
-                  <XsPicture src={src} alt="" />
+                  <XsPicture src={src} alt="" sizes="64px" />
                 </button>
               ))}
             </div>
@@ -102,6 +102,6 @@ export function XsQuickView({
         </div>
       </div>
     </div>,
-    document.body
+    store ?? document.body
   );
 }

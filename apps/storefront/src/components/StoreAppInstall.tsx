@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { StorefrontStoreApp } from "@store-builder/api-client";
 import { useStoreBasePath } from "@/components/StoreRoute";
+import { useCopy } from "@/lib/StoreContext";
 import { storeHref } from "@/lib/storeHref";
 import { btnPrimary } from "./ui";
 
@@ -32,7 +33,7 @@ function remembered(): boolean {
  */
 export function StoreAppInstall({ app, locale }: { app: StorefrontStoreApp | null; locale: "ar" | "en" }) {
   const base = useStoreBasePath();
-  const t = TEXT[locale];
+  const t = useCopy(TEXT, locale);
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [ios, setIos] = useState(false);
   const [hidden, setHidden] = useState(true);

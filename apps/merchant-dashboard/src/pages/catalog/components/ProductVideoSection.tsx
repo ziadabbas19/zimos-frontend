@@ -7,12 +7,14 @@ import { Button, Card, CardContent, ZLoader } from "@store-builder/ui";
 import { VIDEO_EMBED_MIME, type ProductMedia } from "@store-builder/api-client";
 import { parseVideoSource, videoPage } from "@store-builder/api-client/video-embed";
 import { apiClient } from "@/lib/apiClient";
+import { useHevcNotice } from "@/lib/useHevcNotice";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { MediaPicker } from "@/components/MediaPicker";
 import { VideoSourceField } from "@/pages/website/editor/VideoSourceField";
+import { EditorLocaleContext } from "@/pages/website/editor/editorUi";
 
 const STRINGS = {
   en: {
@@ -77,6 +79,7 @@ export const isVideoMedia = (m: ProductMedia) => typeof (m as { mimeType?: unkno
  */
 export function ProductVideoSection({ productId, media, onChanged }: { productId: string; media: ProductMedia[]; onChanged: () => void }) {
   const t = useT(STRINGS);
+  const { language } = useLocale();
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -93,6 +96,7 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
     onChanged();
   }
 
+  const hevcNotice = useHevcNotice();
   async function upload(file: File) {
     if (!ACCEPT.split(",").includes(file.type)) return toast.error(t.wrongType);
     if (file.size > MAX_MB * 1024 * 1024) return toast.error(fmt(t.tooBig, { mb: MAX_MB }));
@@ -100,6 +104,7 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
     try {
       const uploaded = await apiClient.uploadMedia(workspaceId, file);
       await save([...videos, uploaded as ProductMedia], t.saved);
+      void hevcNotice(file);
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -171,7 +176,10 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
           />
         </label>
         <div className="space-y-3 border-t border-line pt-4">
-          <VideoSourceField label={t.link} hint={t.linkHint} value={link} upload={false} onChange={(_, url) => setLink(String(url))} />
+          {/* The field is the editor's, which asks this context for its language. */}
+          <EditorLocaleContext.Provider value={language === "ar" ? "ar" : "en"}>
+            <VideoSourceField label={t.link} hint={t.linkHint} value={link} upload={false} onChange={(_, url) => setLink(String(url))} />
+          </EditorLocaleContext.Provider>
           {link && (
             <Button type="button" className="min-h-11" disabled={busy} onClick={() => void addLink()}>
               {t.addLink}

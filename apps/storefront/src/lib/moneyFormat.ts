@@ -19,6 +19,8 @@ export interface MoneyFormat {
   decimals?: "auto" | "always" | "never" | "whole" | string;
   /** "latin": 1, 2, 3 on the Arabic store too, in prices and in every other number (lib/digits). Else the language's own. */
   digits?: "auto" | "latin" | string;
+  /** "woman": the Arabic speaks to a woman (lib/feminine). Carried here because it reaches every text the digits do. */
+  addressee?: "woman" | null;
 }
 
 const requestSlot = cache((): { value: MoneyFormat | null } => ({ value: null }));

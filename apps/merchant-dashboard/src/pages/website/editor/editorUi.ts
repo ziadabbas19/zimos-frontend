@@ -200,6 +200,7 @@ const UI_EN = {
   primaryColorHint: "Buttons, links and highlights.",
   secondColor: "Second colour",
   secondColorHint: "Badges and small touches.",
+  storeColor: "Store's colour",
   storeDefaultColor: "Not set yet. Your store uses the default colour.",
   font: "Font",
   fontName: (key: string) =>
@@ -502,6 +503,7 @@ const UI_AR: EditorUi = {
   primaryColorHint: "الأزرار والروابط والعناصر البارزة.",
   secondColor: "اللون الثاني",
   secondColorHint: "الشارات واللمسات الصغيرة.",
+  storeColor: "لون المتجر",
   storeDefaultColor: "لم يحدد بعد. يستخدم متجرك اللون الافتراضي.",
   font: "الخط",
   fontName: (key) =>

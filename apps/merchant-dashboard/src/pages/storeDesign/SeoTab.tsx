@@ -1,6 +1,7 @@
 import { resolveStoreSeo, storeDesignSaveSeo, type StoreSeoSettings } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { ImageUrlInput } from "@/pages/catalog/components/ImageUrlInput";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
@@ -90,17 +91,11 @@ export function SeoTab() {
                   />
                 )}
               </Field>
-              <TextField
-                label={t.ogImage}
-                hint={t.ogImageHint}
-                type="url"
-                dir="ltr"
-                maxLength={1000}
-                placeholder="https://"
-                value={draft.og_image_url}
-                disabled={locked}
-                onChange={(e) => setDraft((prev) => ({ ...prev, og_image_url: e.target.value }))}
-              />
+              <Field label={t.ogImage} hint={t.ogImageHint}>
+                {({ id }) => (
+                  <ImageUrlInput id={id} value={draft.og_image_url} disabled={locked} onChange={(url) => setDraft((prev) => ({ ...prev, og_image_url: url }))} />
+                )}
+              </Field>
               <TextField
                 label={t.verification}
                 hint={t.verificationHint}

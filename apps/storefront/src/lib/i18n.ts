@@ -52,8 +52,9 @@ export function intlLocaleFor(locale: Locale): string {
  * it has no strings for reads English, except Arabic itself.
  */
 export function pickText<T extends { ar: unknown; en: unknown; fr?: unknown }>(texts: T, locale: Locale): T["ar"] | T["en"] {
-  if (locale === "fr" && texts.fr !== undefined) return texts.fr as T["en"];
-  return locale === "ar" ? texts.ar : texts.en;
+  const words = locale === "fr" && texts.fr !== undefined ? (texts.fr as T["en"]) : locale === "ar" ? texts.ar : texts.en;
+  // On the server, the way the store writes; a client component asks for it itself (StoreContext's useCopy).
+  return words && typeof words === "object" ? withDigits(words as object, requestMoneyFormat()) as T["en"] : words;
 }
 
 /**
@@ -1571,7 +1572,7 @@ const ar: Dictionary = {
     minPerOrder: (n) => `الحد الأدنى في الطلب: ${arNum(n)}`,
     maxPerCustomer: (n) => `بحد أقصى ${arNum(n)} للعميل الواحد`,
     limitMax: (n, name) => (name ? `بحد أقصى ${arNum(n)} من «${name}» في الطلب` : `بحد أقصى ${arNum(n)} في الطلب`),
-    limitMin: (n, name) => (name ? `اطلب ${arNum(n)} على الأقل من «${name}»` : `اطلب ${arNum(n)} على الأقل`),
+    limitMin: (n, name) => (name ? `بحد أدنى ${arNum(n)} من «${name}» في الطلب` : `بحد أدنى ${arNum(n)} في الطلب`),
     limitLeft: (n, name) => (name ? `يمكنك شراء ${arNum(n)} أخرى فقط من «${name}»` : `يمكنك شراء ${arNum(n)} أخرى فقط`),
     limitDone: (name) =>
       name ? `سبق أن اشتريت الحد الأقصى المسموح للعميل الواحد من «${name}»` : "سبق أن اشتريت الحد الأقصى المسموح للعميل الواحد",

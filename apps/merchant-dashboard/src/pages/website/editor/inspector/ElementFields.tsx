@@ -552,7 +552,7 @@ export function ElementField({
       return <ColorField label={label} hint={hint} value={raw} onChange={(hex) => onChange(spec.key, hex)} />;
 
     case "boolean":
-      return <SwitchRow label={label} hint={hint} checked={raw === true} onChange={(checked) => onChange(spec.key, checked)} />;
+      return <SwitchRow label={label} hint={hint} checked={spec.unsetOn ? raw !== false : raw === true} onChange={(checked) => onChange(spec.key, checked)} />;
 
     case "select":
       return (

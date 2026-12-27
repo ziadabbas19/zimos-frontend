@@ -33,6 +33,8 @@ vi.mock("@/components/StoreRoute", () => ({
     </a>
   ),
 }));
+// Its code is read from the API; here only its place in the page counts.
+vi.mock("./HtmlBlock", () => ({ HtmlBlockElement: () => <iframe title="html" /> }));
 // No store behind the page: the renderer asks only for its money format.
 vi.mock("@/lib/storeMeta", () => ({ getStoreMeta: async () => null }));
 
@@ -248,6 +250,13 @@ describe("a slider in a section that was given a minimum height", () => {
     const root = await draw(page(section("s1", { width: "full", padding: "tight" }, [column("c1", 12, [slider()])]), section("s2", null, [column("c2", 12, [heading, button])])));
     const wrappers = Array.from(root.querySelectorAll("[data-zt-section]")).map((el) => el.firstElementChild!);
     expect(wrappers.map((el) => el.hasAttribute("data-zt-band"))).toEqual([true, false]);
+  });
+
+  it("keeps a section of the merchant's own HTML as wide as its limit when it has a minimum height", async () => {
+    const root = await draw(page(section("s1", { minHeight: 500 }, [column("c1", 12, [{ id: "h", type: "html_block", props: {} }])])), true);
+    const sectionEl = root.querySelector<HTMLElement>("[data-zt-section]")!;
+    expect(sectionEl.style.minHeight).toBe("500px");
+    expect(sectionEl.firstElementChild!.getAttribute("data-zt-band")).toBe("");
   });
 
   it("leaves a section with a minimum height and no band exactly as it was", async () => {

@@ -341,10 +341,11 @@ function LibraryBrowser({
     const savedChip: ChipItem<View> = { value: "saved", label: t.saved, count: savedCount > 0 ? savedCount : undefined };
     // With something saved, «محفوظاتي» sits right after «الكل»; with nothing, it waits at the end.
     if (onInsertSaved && savedCount > 0) items.push(savedChip);
-    for (const purpose of PURPOSES) items.push({ value: purpose, label: purposeLabel(purpose, t) });
+    // A purpose nothing here serves opens on an empty list: it is not offered.
+    for (const purpose of PURPOSES) if (offer(PRESETS_BY_PURPOSE[purpose]).length > 0) items.push({ value: purpose, label: purposeLabel(purpose, t) });
     if (onInsertSaved && savedCount === 0) items.push(savedChip);
     return items;
-  }, [t, onInsertSaved, savedCount]);
+  }, [t, onInsertSaved, savedCount, offer]);
 
   const results = useMemo(() => {
     if (!searching || view === "saved") return [];

@@ -48,6 +48,8 @@ export interface ShippingQuoteState {
    * saved" when the store gives no rewards. 0 until there is an answer.
    */
   lineSavings: number;
+  /** The variants the lines ask too many of, from the answer for these very lines; null while there is none (lib/stockCheck). */
+  shortVariantIds?: string[] | null;
   /** The last answer is for older lines or choices: the numbers on screen are about to change. */
   stale: boolean;
 }
@@ -143,9 +145,12 @@ export function useShippingQuote({
   const priced = shippingLineFor(state.quote, { hasGovernorate: Boolean(province), fresh: state.key === requestKey });
   // A store that confirms shipping on the call has still promised it free with this reward: the order is placed so.
   const line: ShippingLine = priced.kind === "on_confirmation" && cartRewardsShipFree(rewards) ? { kind: "free" } : priced;
-  const freeShipping = quotePricesShipping(state.quote) ? (state.quote.freeShipping ?? null) : null;
+  // The rewards bar already says how far free shipping is when a reward gives it: one line for it, not two.
+  const rewarded = (rewards?.tiers ?? []).some((tier) => tier.type === "free_shipping");
+  const freeShipping = quotePricesShipping(state.quote) && !rewarded ? (state.quote.freeShipping ?? null) : null;
   const options = line.kind === "amount" || line.kind === "free" ? quoteOptionsOf(state.quote) : [];
-  return { line, amount: line.kind === "amount" ? line.amount : 0, freeShipping, extras, options, rewards, lineSavings, stale };
+  const shortVariantIds = stale ? null : (state.quote.shortVariantIds ?? []);
+  return { line, amount: line.kind === "amount" ? line.amount : 0, freeShipping, extras, options, rewards, lineSavings, shortVariantIds, stale };
 }
 
 /** Only the choices that say something, so an empty one does not change the request. */

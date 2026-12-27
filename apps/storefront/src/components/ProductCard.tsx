@@ -3,10 +3,9 @@
 import { useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { StorefrontProduct } from "@store-builder/api-client";
 import { StoreLink } from "@/components/StoreRoute";
-import { useStore } from "@/lib/StoreContext";
-import { dirFor, formatPrice, getDictionary, type Locale } from "@/lib/i18n";
+import { useDictionary, useStore } from "@/lib/StoreContext";
+import { dirFor, formatPrice, type Locale } from "@/lib/i18n";
 import { compareAtOf, defaultOfferOf, discountPercent, needsProductPage, offerAppliesTo, priceOf, productImages } from "@/lib/product";
-import { withDigits } from "@/lib/digits";
 import { swipeStep } from "@/lib/swipe";
 import { ArrowIcon, BoxIcon } from "./Icons";
 import { QuickAddButton } from "./QuickAddButton";
@@ -32,7 +31,7 @@ export function ProductCard({
 }) {
   // The store's currency format and its digits (lib/moneyFormat), from the store context.
   const storeFormat = useStore().store?.currencyFormat ?? null;
-  const t = withDigits(getDictionary(locale), storeFormat);
+  const t = useDictionary(locale);
   const price = priceOf(product);
   const compareAt = compareAtOf(product);
   const pct = price !== undefined ? discountPercent(price, compareAt) : null;

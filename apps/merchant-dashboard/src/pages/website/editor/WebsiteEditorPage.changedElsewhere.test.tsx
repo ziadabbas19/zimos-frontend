@@ -147,6 +147,9 @@ describe("a store look changed in another tab", () => {
     at += 1;
     await user.click(screen.getByRole("button", { name: "Look" }));
     await user.click(await screen.findByRole("button", { name: "Undo them" }));
+    // One press would put away every colour and word changed since the last publish: it asks first.
+    expect(sent).toHaveLength(0);
+    await user.click(within(await screen.findByRole("dialog", { name: "Go back to the live look?" })).getByRole("button", { name: "Back to the live look" }));
     await says(/^The store look was changed somewhere else/);
     expect(sent.map((body) => body.lookDraftVersion)).toEqual(["l1"]);
     expect(look?.look.logoUrl).toBe("https://cdn.test/b.png");

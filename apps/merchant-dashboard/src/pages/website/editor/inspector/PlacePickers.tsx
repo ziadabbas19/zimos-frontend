@@ -18,7 +18,10 @@ import { inspectorUi } from "./strings";
 function useCollections() {
   const workspaceId = useWorkspaceId();
   const { data } = useAsync(() => loadCollections(workspaceId), [workspaceId]);
-  return { collections: data ?? [], empty: emptyCollections(data ?? []), ready: Boolean(data) };
+  const empty = emptyCollections(data ?? []);
+  // The ready-made ones a template brought and nobody filled come after the merchant's own.
+  const collections = [...(data ?? [])].sort((a, b) => Number(empty.has(a.id)) - Number(empty.has(b.id)));
+  return { collections, empty, ready: Boolean(data) };
 }
 
 /** Beside a link's address: the site's pages and the store's collections, one choice fills it in. */

@@ -50,7 +50,8 @@ export type FieldSpec = (
   | { key: string; label: string; kind: "datetime"; hint?: string }
   // A colour as #rrggbb ("" or absent = not chosen: the element keeps its own).
   | { key: string; label: string; kind: "color"; hint?: string }
-  | { key: string; label: string; kind: "boolean"; hint?: string }
+  // `unsetOn`: a section saved before the setting existed is on.
+  | { key: string; label: string; kind: "boolean"; hint?: string; unsetOn?: boolean }
   | {
       key: string;
       label: string;

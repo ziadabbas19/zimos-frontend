@@ -37,6 +37,7 @@ import { orderBumpOf } from "@/lib/commerce";
 import { firstImage } from "@/lib/product";
 import { getStoreLocale } from "@/lib/storeLocale";
 import { getStoreMeta, getStorefrontProduct } from "@/lib/storeMeta";
+import { pageTitle } from "@/lib/publishedPage";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { PageRenderer } from "@/components/page-renderer";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
@@ -79,7 +80,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const noindex = (product.seo as Record<string, unknown> | undefined)?.noindex === true;
 
   return {
-    title,
+    title: pageTitle(seoString(product.seo, "title") ?? undefined, product.name),
     description,
     ...(noindex ? { robots: { index: false, follow: true } } : {}),
     alternates: { canonical: `/products/${product.slug}` },

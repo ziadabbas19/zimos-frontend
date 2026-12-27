@@ -1,5 +1,7 @@
+import { withDigits } from "@/lib/digits";
 import type { Locale } from "@/lib/i18n";
 import { pickText } from "@/lib/i18n";
+import type { MoneyFormat } from "@/lib/moneyFormat";
 
 /**
  * Strings of the product page pieces added (countdown, option
@@ -39,6 +41,7 @@ const TEXT = {
 
 export type ProductPageText = (typeof TEXT)["en"];
 
-export function productPageText(locale: Locale): ProductPageText {
-  return pickText(TEXT, locale);
+/** `format` is how the store writes (lib/digits), from `useStore()`; a server component leaves it out. */
+export function productPageText(locale: Locale, format?: MoneyFormat | null): ProductPageText {
+  return withDigits(pickText(TEXT, locale), format);
 }
