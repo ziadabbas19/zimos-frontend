@@ -81,6 +81,13 @@ describe("the shop's grid in a template's look", () => {
     expect(container.querySelector(".xs-products__extras")).toBeNull();
   });
 
+  it("says the merchant's own words on the card, with the product's option in them", () => {
+    const { container, rerender } = render(shop([product("a", { variants: [{ id: "v", optionValues: { Colour: "Navy" }, priceAmount: 40000, inStock: true }] })], { view: "Choose {option}" }));
+    expect(container.querySelector(".xs-products__view")?.textContent).toBe("Choose Colour");
+    rerender(shop([product("b")], { view: "" }));
+    expect(container.querySelector(".xs-products__view")?.textContent).toBe("Quick View");
+  });
+
   it("adds what the merchant switched on: the saving, the stars and a button", async () => {
     const sizes = [
       { id: "m", sku: "m", optionValues: { Size: "M" }, priceAmount: 40000, compareAtAmount: null, currency: "EGP", weightGrams: null, inStock: true },

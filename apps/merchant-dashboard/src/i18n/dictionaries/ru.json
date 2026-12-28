@@ -13332,5 +13332,15 @@
   "Product video after the price on phones": "Видео товара после цены на телефоне",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Название, цена и кнопки покупки идут сразу после фото, затем видео. На компьютере оно остаётся под фото.",
   "Show the bar": "Показывать панель",
-  "The offers button's name and link are in Site settings, under General.": "Название и ссылка кнопки предложений находятся в настройках сайта, в разделе «Общие»."
+  "The offers button's name and link are in Site settings, under General.": "Название и ссылка кнопки предложений находятся в настройках сайта, в разделе «Общие».",
+  "Some of these variants are not on this product. Refresh the page and try again.": "Некоторые из этих вариантов не относятся к этому товару. Обновите страницу и попробуйте ещё раз.",
+  "reorder variants": "порядок вариантов изменён",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "Магазин открывается на первом варианте и показывает цвета и размеры в этом порядке. Перетащите строку, чтобы переместить её.",
+  "Drag to reorder": "Перетащите, чтобы изменить порядок",
+  "Move variant up": "Переместить вариант выше",
+  "Move variant down": "Переместить вариант ниже",
+  "The new order is not saved yet. Your store shows it after you save.": "Новый порядок ещё не сохранён. Магазин покажет его после сохранения.",
+  "Variant order saved.": "Порядок вариантов сохранён.",
+  "Words on the card's button": "Текст на кнопке карточки",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "На тех же страницах. {option} — первая опция товара: «Выбрать {option}» станет «Выбрать Цвет». Оставьте пустым, чтобы было «Быстрый просмотр»."
 }

@@ -274,13 +274,27 @@ main[data-page="catalog"] .zt-catalog-head {
   --uo-navy: var(--xs-ink);
   --uo-pink: var(--xs-button, var(--xs-accent, var(--xs-ink)));
   --uo-pink-soft: color-mix(in oklab, var(--uo-pink) 12%, var(--xs-ground, #fff));
+  --xs-framed-badge: color-mix(in oklab, var(--uo-pink) 12%, var(--xs-ground, #fff));
+  /* The cards stand on the page's own colour, not on a white band across it. */
+  background: none;
 }
 .xs-products[data-framed][data-framed][data-framed] .xs-products__card {
   border-color: var(--xs-line, rgb(0 0 0 / 0.1));
   box-shadow: none;
 }
+/* The two looks that are dark by day too: their words are white, so the card and its badge take their ground. */
+.brand-theme:is([data-xs-shell="19"], [data-xs-shell="22"]) .xs-products[data-framed][data-framed][data-framed] {
+  --xs-ground: inherit;
+}
+.brand-theme:is([data-xs-shell="19"], [data-xs-shell="22"]) .xs-products[data-framed][data-framed][data-framed] .xs-products__card {
+  background: color-mix(in oklab, var(--xs-ink) 5%, var(--xs-ground));
+}
+/* Its ground and its words together: with the words alone, a store's own colour (scripts/xs-accent.mjs) took them
+   for words on a filled badge and wrote them in white. The page's ground and ink carry the two, so a pale brand
+   colour reads too, by day and in the dark. */
 .xs-products[data-framed][data-framed][data-framed] .xs-products__badge {
-  color: color-mix(in oklab, var(--uo-pink) 85%, var(--xs-ink, #000));
+  background: var(--xs-framed-badge);
+  color: color-mix(in oklab, var(--uo-pink) 35%, var(--xs-ink, #000));
 }
 .xs-products[data-framed][data-framed][data-framed] .xs-products__grid {
   margin-top: 0;

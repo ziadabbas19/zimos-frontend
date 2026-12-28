@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "手机上将商品视频放在价格之后",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "名称、价格和购买按钮紧跟在图片之后，然后是视频。在电脑上仍位于图片下方。",
   "Show the bar": "显示底栏",
-  "The offers button's name and link are in Site settings, under General.": "优惠按钮的名称和链接在网站设置的“常规”中。"
+  "The offers button's name and link are in Site settings, under General.": "优惠按钮的名称和链接在网站设置的“常规”中。",
+  "Some of these variants are not on this product. Refresh the page and try again.": "其中一些规格不属于此商品。请刷新页面后重试。",
+  "reorder variants": "已重新排序规格",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "店铺默认打开第一个规格，并按此顺序显示颜色和尺码。拖动行即可调整位置。",
+  "Drag to reorder": "拖动以排序",
+  "Move variant up": "上移规格",
+  "Move variant down": "下移规格",
+  "The new order is not saved yet. Your store shows it after you save.": "新的顺序尚未保存。保存后店铺才会显示。",
+  "Variant order saved.": "规格顺序已保存。",
+  "Words on the card's button": "卡片按钮上的文字",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "用于上述页面。{option} 是商品的第一个选项：“选择{option}”会显示为“选择颜色”。留空则显示“快速查看”。"
 }

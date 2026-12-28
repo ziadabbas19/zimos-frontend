@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "Video produk setelah harga di ponsel",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Nama, harga, dan tombol beli muncul tepat setelah gambar, lalu videonya. Di komputer video tetap di bawah gambar.",
   "Show the bar": "Tampilkan bilah",
-  "The offers button's name and link are in Site settings, under General.": "Nama dan tautan tombol penawaran ada di Pengaturan situs, di bagian Umum."
+  "The offers button's name and link are in Site settings, under General.": "Nama dan tautan tombol penawaran ada di Pengaturan situs, di bagian Umum.",
+  "Some of these variants are not on this product. Refresh the page and try again.": "Beberapa varian ini bukan milik produk ini. Muat ulang halaman lalu coba lagi.",
+  "reorder variants": "urutan varian diubah",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "Toko Anda terbuka pada varian pertama dan menampilkan warna serta ukuran dalam urutan ini. Seret baris untuk memindahkannya.",
+  "Drag to reorder": "Seret untuk mengurutkan",
+  "Move variant up": "Naikkan varian",
+  "Move variant down": "Turunkan varian",
+  "The new order is not saved yet. Your store shows it after you save.": "Urutan baru belum tersimpan. Toko Anda menampilkannya setelah Anda menyimpan.",
+  "Variant order saved.": "Urutan varian tersimpan.",
+  "Words on the card's button": "Teks pada tombol kartu",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "Di halaman yang sama. {option} adalah opsi pertama produk: “Pilih {option}” menjadi “Pilih Warna”. Kosongkan untuk “Lihat Cepat”."
 }

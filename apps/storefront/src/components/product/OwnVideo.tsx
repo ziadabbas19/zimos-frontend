@@ -6,7 +6,9 @@ import { useState } from "react";
  * A video the merchant uploaded, in a frame of its own shape: one filmed
  * upright stands upright, as a reel does (../page-renderer/VideoSection), not
  * small between two black bars. The file says its size with its first bytes;
- * until then the frame is the usual wide one.
+ * until then the frame is the usual wide one. An upright one is no taller than
+ * most of the screen, and narrows with that limit: held to the height alone it
+ * would keep its width and stand between the bars again.
  */
 export function OwnVideo({ src, type, label }: { src: string; type: string; label: string }) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -25,8 +27,8 @@ export function OwnVideo({ src, type, label }: { src: string; type: string; labe
         const { videoWidth: width, videoHeight: height } = e.currentTarget;
         if (width > 0 && height > 0) setSize({ width, height });
       }}
-      style={size ? { aspectRatio: `${size.width} / ${size.height}`, maxHeight: tall ? "80vh" : undefined } : undefined}
-      className={`mx-auto block w-full rounded-2xl border border-line bg-black ${size ? "" : "aspect-video"} ${tall ? "max-w-sm" : ""}`}
+      style={size ? { aspectRatio: `${size.width} / ${size.height}`, maxWidth: tall ? `min(24rem, ${((80 * size.width) / size.height).toFixed(2)}vh)` : undefined } : undefined}
+      className={`mx-auto block w-full rounded-2xl border border-line bg-black ${size ? "" : "aspect-video"}`}
     >
       <source src={src} type={type} />
     </video>

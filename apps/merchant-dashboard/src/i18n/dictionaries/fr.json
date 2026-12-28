@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "Vidéo du produit après le prix sur téléphone",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Le nom, le prix et les boutons d'achat viennent juste après les photos, puis la vidéo. Sur ordinateur, elle reste sous les photos.",
   "Show the bar": "Afficher la barre",
-  "The offers button's name and link are in Site settings, under General.": "Le nom et le lien du bouton des offres sont dans Paramètres du site, sous Général."
+  "The offers button's name and link are in Site settings, under General.": "Le nom et le lien du bouton des offres sont dans Paramètres du site, sous Général.",
+  "Some of these variants are not on this product. Refresh the page and try again.": "Certaines de ces variantes n'appartiennent pas à ce produit. Actualisez la page et réessayez.",
+  "reorder variants": "variantes réordonnées",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "Votre boutique s'ouvre sur la première variante et affiche les couleurs et les tailles dans cet ordre. Faites glisser une ligne pour la déplacer.",
+  "Drag to reorder": "Faire glisser pour réordonner",
+  "Move variant up": "Monter la variante",
+  "Move variant down": "Descendre la variante",
+  "The new order is not saved yet. Your store shows it after you save.": "Le nouvel ordre n'est pas encore enregistré. Votre boutique l'affiche après l'enregistrement.",
+  "Variant order saved.": "Ordre des variantes enregistré.",
+  "Words on the card's button": "Texte du bouton de la carte",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "Sur ces mêmes pages. {option} est la première option du produit : « Choisir {option} » devient « Choisir Couleur ». Laissez vide pour « Aperçu rapide »."
 }

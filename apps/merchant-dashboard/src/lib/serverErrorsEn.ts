@@ -58,6 +58,7 @@ export const SERVER_ERRORS_EN: Readonly<Record<string, string>> = {
   STORE_CREDIT_CURRENCY: "Store credit is in the store's currency only.",
   GIFT_CARD_NOT_FOUND: "This gift card code isn't right.",
   PRODUCT_NOT_FOUND: "Some products aren't in this store.",
+  VARIANT_NOT_IN_PRODUCT: "Some of these variants are not on this product. Refresh the page and try again.",
   PRODUCT_NOT_IN_COLLECTION: "Some products aren't in this collection.",
   PRODUCT_NOT_DIGITAL: "Digital delivery is for digital products only. Change the product's type first.",
   COLLECTION_NOT_FOUND: "Some collections aren't in this store.",

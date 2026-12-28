@@ -62,6 +62,7 @@ export const SERVER_ERRORS_AR: Readonly<Record<string, string>> = {
   GIFT_CARD_NOT_FOUND: "كود بطاقة الهدية غير صحيح.",
   // catalog, pages and funnels
   PRODUCT_NOT_FOUND: "بعض المنتجات غير موجودة في هذا المتجر.",
+  VARIANT_NOT_IN_PRODUCT: "بعض المتغيرات ليست من هذا المنتج. حدّث الصفحة وحاول مرة أخرى.",
   PRODUCT_NOT_IN_COLLECTION: "بعض المنتجات ليست في هذه المجموعة.",
   PRODUCT_NOT_DIGITAL: "التسليم الرقمي للمنتجات الرقمية فقط. غيّر نوع المنتج أولًا.",
   COLLECTION_NOT_FOUND: "بعض المجموعات غير موجودة في هذا المتجر.",

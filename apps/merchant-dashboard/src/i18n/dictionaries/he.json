@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "סרטון המוצר אחרי המחיר בטלפון",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "השם, המחיר וכפתורי הקנייה באים מיד אחרי התמונות, ואז הסרטון. במחשב הוא נשאר מתחת לתמונות.",
   "Show the bar": "הצגת הסרגל",
-  "The offers button's name and link are in Site settings, under General.": "השם והקישור של כפתור המבצעים נמצאים בהגדרות האתר, תחת כללי."
+  "The offers button's name and link are in Site settings, under General.": "השם והקישור של כפתור המבצעים נמצאים בהגדרות האתר, תחת כללי.",
+  "Some of these variants are not on this product. Refresh the page and try again.": "חלק מהווריאציות האלה לא שייכות למוצר הזה. רעננו את הדף ונסו שוב.",
+  "reorder variants": "שינוי סדר הווריאציות",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "החנות נפתחת על הווריאציה הראשונה ומציגה צבעים ומידות בסדר הזה. גררו שורה כדי להזיז אותה.",
+  "Drag to reorder": "גררו לשינוי הסדר",
+  "Move variant up": "הזזת הווריאציה למעלה",
+  "Move variant down": "הזזת הווריאציה למטה",
+  "The new order is not saved yet. Your store shows it after you save.": "הסדר החדש עדיין לא נשמר. החנות תציג אותו אחרי השמירה.",
+  "Variant order saved.": "סדר הווריאציות נשמר.",
+  "Words on the card's button": "הטקסט על כפתור הכרטיס",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "באותם העמודים. {option} היא האפשרות הראשונה של המוצר: ”בחירת {option}“ תופיע כ”בחירת צבע“. השאירו ריק עבור ”צפייה מהירה“."
 }

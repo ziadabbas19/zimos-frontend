@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "วิดีโอสินค้าอยู่หลังราคาบนโทรศัพท์",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "ชื่อ ราคา และปุ่มซื้อจะอยู่ถัดจากรูปภาพทันที แล้วจึงเป็นวิดีโอ บนคอมพิวเตอร์วิดีโอยังอยู่ใต้รูปภาพ",
   "Show the bar": "แสดงแถบ",
-  "The offers button's name and link are in Site settings, under General.": "ชื่อและลิงก์ของปุ่มข้อเสนออยู่ในการตั้งค่าเว็บไซต์ ในส่วนทั่วไป"
+  "The offers button's name and link are in Site settings, under General.": "ชื่อและลิงก์ของปุ่มข้อเสนออยู่ในการตั้งค่าเว็บไซต์ ในส่วนทั่วไป",
+  "Some of these variants are not on this product. Refresh the page and try again.": "ตัวเลือกบางรายการไม่ใช่ของสินค้านี้ รีเฟรชหน้าแล้วลองอีกครั้ง",
+  "reorder variants": "จัดเรียงตัวเลือกสินค้าใหม่แล้ว",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "ร้านของคุณเปิดที่ตัวเลือกแรก และแสดงสีกับขนาดตามลำดับนี้ ลากแถวเพื่อย้าย",
+  "Drag to reorder": "ลากเพื่อจัดเรียง",
+  "Move variant up": "ย้ายตัวเลือกขึ้น",
+  "Move variant down": "ย้ายตัวเลือกลง",
+  "The new order is not saved yet. Your store shows it after you save.": "ยังไม่ได้บันทึกลำดับใหม่ ร้านของคุณจะแสดงหลังจากบันทึก",
+  "Variant order saved.": "บันทึกลำดับตัวเลือกสินค้าแล้ว",
+  "Words on the card's button": "ข้อความบนปุ่มของการ์ด",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "ในหน้าเดียวกันนั้น {option} คือตัวเลือกแรกของสินค้า “เลือก {option}” จะแสดงเป็น “เลือก สี” เว้นว่างไว้เพื่อใช้ “ดูด่วน”"
 }

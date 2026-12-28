@@ -17,13 +17,15 @@ describe("a video on the product page", () => {
   it("stands upright when it was filmed upright", () => {
     const video = load(1080, 1920);
     expect(video.style.aspectRatio).toBe("1080 / 1920");
-    expect(video.className).toContain("max-w-sm");
+    // Narrow enough for its own height to fit on the screen: no bars beside it.
+    expect(video.style.maxWidth).toBe("min(24rem, 45.00vh)");
+    expect(video.style.maxHeight).toBe("");
     expect(video.className).not.toContain("aspect-video");
   });
 
   it("keeps the page's width when it is wide", () => {
     const video = load(1920, 1080);
     expect(video.style.aspectRatio).toBe("1920 / 1080");
-    expect(video.className).not.toContain("max-w-sm");
+    expect(video.style.maxWidth).toBe("");
   });
 });

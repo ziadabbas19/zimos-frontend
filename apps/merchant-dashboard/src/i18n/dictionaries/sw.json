@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "Video ya bidhaa baada ya bei kwenye simu",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Jina, bei na vitufe vya kununua huja mara baada ya picha, kisha video. Kwenye kompyuta hubaki chini ya picha.",
   "Show the bar": "Onyesha upau",
-  "The offers button's name and link are in Site settings, under General.": "Jina na kiungo cha kitufe cha ofa vipo kwenye Mipangilio ya tovuti, chini ya Jumla."
+  "The offers button's name and link are in Site settings, under General.": "Jina na kiungo cha kitufe cha ofa vipo kwenye Mipangilio ya tovuti, chini ya Jumla.",
+  "Some of these variants are not on this product. Refresh the page and try again.": "Baadhi ya aina hizi si za bidhaa hii. Onyesha ukurasa upya kisha ujaribu tena.",
+  "reorder variants": "aina zimepangwa upya",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "Duka lako hufunguka kwenye aina ya kwanza, na huonyesha rangi na saizi kwa mpangilio huu. Buruta safu ili kuihamisha.",
+  "Drag to reorder": "Buruta ili kupanga upya",
+  "Move variant up": "Sogeza aina juu",
+  "Move variant down": "Sogeza aina chini",
+  "The new order is not saved yet. Your store shows it after you save.": "Mpangilio mpya bado haujahifadhiwa. Duka lako litauonyesha baada ya kuhifadhi.",
+  "Variant order saved.": "Mpangilio wa aina umehifadhiwa.",
+  "Words on the card's button": "Maneno kwenye kitufe cha kadi",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "Kwenye kurasa hizo hizo. {option} ni chaguo la kwanza la bidhaa: “Chagua {option}” husomeka “Chagua Rangi”. Acha tupu kwa “Tazama Haraka”."
 }
