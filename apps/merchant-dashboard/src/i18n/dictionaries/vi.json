@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "Video sản phẩm sau giá trên điện thoại",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Tên, giá và các nút mua nằm ngay sau hình ảnh, rồi đến video. Trên máy tính, video vẫn ở dưới hình ảnh.",
   "Show the bar": "Hiện thanh",
-  "The offers button's name and link are in Site settings, under General.": "Tên và liên kết của nút ưu đãi nằm trong Cài đặt trang, mục Chung."
+  "The offers button's name and link are in Site settings, under General.": "Tên và liên kết của nút ưu đãi nằm trong Cài đặt trang, mục Chung.",
+  "Some of these variants are not on this product. Refresh the page and try again.": "Một số biến thể này không thuộc sản phẩm này. Tải lại trang rồi thử lại.",
+  "reorder variants": "đã sắp xếp lại biến thể",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "Cửa hàng mở ở biến thể đầu tiên và hiển thị màu sắc, kích cỡ theo thứ tự này. Kéo một hàng để di chuyển.",
+  "Drag to reorder": "Kéo để sắp xếp",
+  "Move variant up": "Chuyển biến thể lên",
+  "Move variant down": "Chuyển biến thể xuống",
+  "The new order is not saved yet. Your store shows it after you save.": "Thứ tự mới chưa được lưu. Cửa hàng sẽ hiển thị sau khi bạn lưu.",
+  "Variant order saved.": "Đã lưu thứ tự biến thể.",
+  "Words on the card's button": "Chữ trên nút của thẻ",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "Trên chính các trang đó. {option} là tùy chọn đầu tiên của sản phẩm: “Chọn {option}” hiển thị thành “Chọn Màu sắc”. Để trống để dùng “Xem nhanh”."
 }

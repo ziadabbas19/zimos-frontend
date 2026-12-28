@@ -137,7 +137,10 @@ export function useBundleSelection({
     pricing = { full: quoted.full, total: quoted.total, saving: Math.max(0, quoted.full - quoted.total) };
   } else {
     // One variant: the tier's own price. Mixed and not quoted yet: each piece at its variant's share.
-    for (const id of unitVariantIds) {
+    // None chosen yet (the product waits for the shopper's choice): the price the tiers below already
+    // show, never 0. There are still no lines, so nothing can be ordered at it.
+    const pricedIds = unitVariantIds.length > 0 ? unitVariantIds : Array.from({ length: tier.quantity }, () => product.variants[0]?.id ?? "");
+    for (const id of pricedIds) {
       const price = tier.prices[id];
       if (!price) continue;
       pricing.full += price.full / tier.quantity;

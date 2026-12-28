@@ -275,6 +275,14 @@ export async function catalogBulkUpdateVariants(
   });
 }
 
+/** The product's variants first to last, as its page lists them; any left out follow. 422 VARIANT_NOT_IN_PRODUCT. */
+export async function catalogReorderVariants(client: ApiClient, workspaceId: string, productId: string, variantIds: string[]): Promise<{ variantIds: string[] }> {
+  return client.request<{ variantIds: string[] }>(`${base(workspaceId)}/products/${productId}/variants/order`, {
+    method: "PUT",
+    body: { variantIds },
+  });
+}
+
 // ----------------------------------------------------------------- reviews --
 
 /** An approved review as the storefront shows it. */

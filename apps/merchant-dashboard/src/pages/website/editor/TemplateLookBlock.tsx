@@ -57,11 +57,16 @@ export interface TemplateTokens {
   button?: string;
   /** The card on the store's own pages: the template's, or framed with a wide button (storefront lib/xsCard.ts). */
   card?: "button";
+  /** The words on that card's button there, in place of "Quick View". */
+  cardView?: string;
   cardButton?: boolean;
   cardSaving?: boolean;
   cardColours?: boolean;
   cardStars?: boolean;
 }
+
+/** The longest the card's button may say (storefront lib/xsCard.ts). */
+const MAX_VIEW = 40;
 
 /** What a product card can also show (storefront lib/xsCard.ts). */
 const CARD_PARTS = ["cardButton", "cardSaving", "cardColours", "cardStars"] as const;
@@ -90,6 +95,7 @@ export function readTemplateTokens(saved: unknown): TemplateTokens {
   if (o.readable === true) out.readable = true;
   for (const key of COLOURS) if (typeof o[key] === "string" && /^#[0-9a-f]{6}$/i.test(o[key])) out[key] = o[key];
   if (o.card === "button") out.card = "button";
+  if (typeof o.cardView === "string" && o.cardView.trim()) out.cardView = o.cardView.slice(0, MAX_VIEW);
   for (const key of CARD_PARTS) if (o[key] === true) out[key] = true;
   return out;
 }
@@ -128,6 +134,9 @@ const WORDS = {
     cardShape: "Product card on the shop's own pages",
     cardShapes: { template: "The template's own", button: "Framed, with a wide button" },
     cardShapeHint: "All products, search and similar products. Framed is the card of a “Savings offers” section, in your colours.",
+    cardView: "Words on the card's button",
+    cardViewPlaceholder: "Quick View",
+    cardViewHint: "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.",
     card: "On the product card",
     cardParts: {
       cardButton: "“Add to cart” button",
@@ -166,6 +175,9 @@ const WORDS = {
     cardShape: "بطاقة المنتج في صفحات المتجر",
     cardShapes: { template: "بطاقة القالب الأصلية", button: "بإطار وزر عريض" },
     cardShapeHint: "في «كل المنتجات» والبحث والمنتجات المشابهة. البطاقة ذات الإطار هي بطاقة قسم «عروض التوفير»، بألوان متجرك.",
+    cardView: "الكلام على زر البطاقة",
+    cardViewPlaceholder: "نظرة سريعة",
+    cardViewHint: "في الصفحات نفسها. {option} هو أول خيار في المنتج: «اختر {option}» تظهر «اختر اللون». اتركه فارغًا ليظهر «نظرة سريعة».",
     card: "على بطاقة المنتج",
     cardParts: {
       cardButton: "زر «أضف إلى السلة»",
@@ -278,6 +290,22 @@ export function TemplateLookBlock({ saved, onChange }: { saved: unknown; onChang
         </select>
         <span id="template-look-card" className="block text-sm text-ink-soft">
           {w.cardShapeHint}
+        </span>
+      </label>
+      <label className="block space-y-1">
+        <span className="text-sm font-medium text-ink-soft">{w.cardView}</span>
+        <input
+          type="text"
+          dir="auto"
+          className={selectClass}
+          value={tokens.cardView ?? ""}
+          maxLength={MAX_VIEW}
+          placeholder={w.cardViewPlaceholder}
+          aria-describedby="template-look-view"
+          onChange={(e) => set({ cardView: e.target.value }, "template-look:cardView")}
+        />
+        <span id="template-look-view" className="block text-sm text-ink-soft">
+          {w.cardViewHint}
         </span>
       </label>
       <fieldset className="space-y-2">

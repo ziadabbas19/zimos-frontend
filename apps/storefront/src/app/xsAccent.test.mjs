@@ -55,6 +55,11 @@ describe("the rules a store's own colour adds", () => {
     assert.doesNotMatch(own, /\.xs-other/);
   });
 
+  it("leaves the framed card's badge its own pale ground and dark words", () => {
+    const own = ownRulesOf(read("./xs-sections.css") + "\n" + read("./xs-store.css"), ACCENTS);
+    assert.doesNotMatch(own, /\[data-framed\] \.xs-products__badge/);
+  });
+
   it("knows an accent by the look's own name for it", () => {
     const accents = accentsOf({ "--xs-brand": "#e8415b", "--uo-pink": "#e8415b", "--uo-teal": "#0bb3b8" });
     assert.deepEqual(accents.names, ["--xs-brand", "--uo-pink"]);

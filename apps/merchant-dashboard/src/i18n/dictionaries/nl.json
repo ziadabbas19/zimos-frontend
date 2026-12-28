@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "Productvideo na de prijs op telefoons",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "De naam, de prijs en de koopknoppen komen direct na de foto's, daarna de video. Op een computer blijft hij onder de foto's.",
   "Show the bar": "Balk tonen",
-  "The offers button's name and link are in Site settings, under General.": "De naam en link van de aanbiedingenknop staan in Site-instellingen, onder Algemeen."
+  "The offers button's name and link are in Site settings, under General.": "De naam en link van de aanbiedingenknop staan in Site-instellingen, onder Algemeen.",
+  "Some of these variants are not on this product. Refresh the page and try again.": "Sommige van deze varianten horen niet bij dit product. Vernieuw de pagina en probeer het opnieuw.",
+  "reorder variants": "varianten opnieuw gerangschikt",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "Je winkel opent met de eerste variant en toont kleuren en maten in deze volgorde. Sleep een rij om die te verplaatsen.",
+  "Drag to reorder": "Sleep om te sorteren",
+  "Move variant up": "Variant omhoog",
+  "Move variant down": "Variant omlaag",
+  "The new order is not saved yet. Your store shows it after you save.": "De nieuwe volgorde is nog niet opgeslagen. Je winkel toont die na het opslaan.",
+  "Variant order saved.": "Volgorde van varianten opgeslagen.",
+  "Words on the card's button": "Tekst op de knop van de kaart",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "Op diezelfde pagina's. {option} is de eerste optie van het product: “Kies {option}” wordt “Kies Kleur”. Laat leeg voor “Snel bekijken”."
 }

@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "फ़ोन पर उत्पाद का वीडियो कीमत के बाद",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "नाम, कीमत और खरीदने के बटन तस्वीरों के ठीक बाद आते हैं, फिर वीडियो। कंप्यूटर पर वह तस्वीरों के नीचे ही रहता है।",
   "Show the bar": "बार दिखाएँ",
-  "The offers button's name and link are in Site settings, under General.": "ऑफ़र बटन का नाम और लिंक साइट सेटिंग में, सामान्य के अंतर्गत हैं।"
+  "The offers button's name and link are in Site settings, under General.": "ऑफ़र बटन का नाम और लिंक साइट सेटिंग में, सामान्य के अंतर्गत हैं।",
+  "Some of these variants are not on this product. Refresh the page and try again.": "इनमें से कुछ वैरिएंट इस उत्पाद के नहीं हैं। पेज रीफ़्रेश करें और फिर कोशिश करें।",
+  "reorder variants": "वैरिएंट का क्रम बदला गया",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "आपका स्टोर पहले वैरिएंट पर खुलता है और रंग व साइज़ इसी क्रम में दिखाता है। किसी पंक्ति को खींचकर उसकी जगह बदलें।",
+  "Drag to reorder": "क्रम बदलने के लिए खींचें",
+  "Move variant up": "वैरिएंट ऊपर ले जाएँ",
+  "Move variant down": "वैरिएंट नीचे ले जाएँ",
+  "The new order is not saved yet. Your store shows it after you save.": "नया क्रम अभी सेव नहीं हुआ है। सेव करने के बाद आपका स्टोर इसे दिखाएगा।",
+  "Variant order saved.": "वैरिएंट का क्रम सेव हो गया।",
+  "Words on the card's button": "कार्ड के बटन पर शब्द",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "उन्हीं पेजों पर। {option} उत्पाद का पहला विकल्प है: “{option} चुनें” की जगह “रंग चुनें” दिखेगा। “क्विक व्यू” के लिए खाली छोड़ें।"
 }

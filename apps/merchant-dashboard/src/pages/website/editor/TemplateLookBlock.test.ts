@@ -18,6 +18,9 @@ describe("TemplateLookBlock: one look for every section", () => {
     expect(readTemplateTokens({ ground: "#F4EDE4", badge: "red", cardButton: true, cardStars: "yes" })).toEqual({ ground: expect.stringMatching(/^#f4ede4$/i), cardButton: true });
     expect(writeTemplateTokens({ ground: "#F4EDE4", cardButton: true, cardSaving: undefined })).toEqual({ ground: "#F4EDE4", cardButton: true });
     expect(writeTemplateTokens({ cardButton: undefined })).toBeUndefined();
+    // Typed with a space at its end, as a word is on its way to the next.
+    expect(writeTemplateTokens({ cardView: "Choose " })).toEqual({ cardView: "Choose " });
+    expect(writeTemplateTokens({ cardView: "  " })).toBeUndefined();
   });
 
   it("travels to the preview with the header and footer, and counts as a change to them", () => {
