@@ -1,4 +1,4 @@
-import { ZimosLogo } from "./ZimosLogo";
+import { GroundedZimosLogo } from "./GroundedZimosLogo";
 
 /**
  * The only place ZIMOS appears inside a merchant's store. The store's own
@@ -14,7 +14,7 @@ export function PoweredByZimos({ label }: { label: string }) {
       className="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-xs text-ink-soft transition-opacity hover:opacity-80"
     >
       <span>{label}</span>
-      <ZimosLogo height={18} loading="lazy" />
+      <GroundedZimosLogo height={18} />
     </a>
   );
 }

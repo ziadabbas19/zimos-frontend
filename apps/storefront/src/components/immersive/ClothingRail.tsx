@@ -4,6 +4,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import { useOptionalCart } from "@/lib/CartProvider";
 import { useCartSheet } from "@/lib/cartSheet";
+import { useStore } from "@/lib/StoreContext";
 import type { BuyGroup, GarmentKind } from "@/lib/railGarment";
 import { ArtDefs, Defs, DrawnMask, Fabric, GarmentTop, Hanger, Photo, SideArt, SideHanger } from "./railParts";
 import { clamp, HOOK_TOP, mix, SIDE, VB_H, VB_W } from "./railGeometry";
@@ -26,6 +27,10 @@ const Detail = dynamic(() => loadDetail().then((m) => m.Detail), { ssr: false })
  * On reduced motion or a weak device (useImmersive) nothing swings or glides:
  * pieces snap to their place, and every product, price and link is the same.
  * Narrow screens get a swipeable carousel with dots instead of the full rail.
+ *
+ * The rail runs the way the page reads: in Arabic the first piece hangs at the
+ * right. Every place and speed below is counted from the start edge; only
+ * `paint` and the pointer turn them to and from the screen's left.
  */
 
 export type { GarmentKind };
@@ -171,6 +176,7 @@ export function ClothingRail({
   const count = items.length;
   // The cart where the rail stands on a store page; without one (a page drawn on its own) adding is simply not offered.
   const cart = useOptionalCart();
+  const rtl = useStore().dir === "rtl";
   const sheet = useCartSheet(cart?.openDrawer);
   const sectionRef = React.useRef(null as HTMLElement | null);
   const stageRef = React.useRef(null as HTMLDivElement | null);
@@ -197,9 +203,9 @@ export function ClothingRail({
   const pointer = React.useRef({ id: -1, index: -1, x: 0, y: 0, t: 0, moved: false, kind: "", swipe: 0, lastX: 0, lastT: 0, v: 0 });
   const sideWidths = React.useMemo(() => items.map((item) => (item.image ? (item.sideImage ? 0.3 : 0.4) : SIDE[item.kind ?? "tee"].width)), [items]);
   // What the animation loop and the pointer handlers read between renders.
-  const live = React.useRef({ active: null as number | null, size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths });
+  const live = React.useRef({ active: null as number | null, size, reduced, count, openIndex: null as number | null, carouselIndex: 0, sideWidths, rtl });
   React.useLayoutEffect(() => {
-    live.current = { ...live.current, active, size, reduced, count, openIndex, sideWidths, carouselIndex: carouselAt };
+    live.current = { ...live.current, active, size, reduced, count, openIndex, sideWidths, rtl, carouselIndex: carouselAt };
   });
 
   const carouselIndex = size.carousel ? (active ?? carouselAt) : null;
@@ -246,13 +252,15 @@ export function ClothingRail({
 
   const paint = React.useCallback((i: number) => {
     const s = sim.current;
-    const { h } = live.current.size;
+    const { h, width } = live.current.size;
+    const way = live.current.rtl ? -1 : 1;
     const w = h * ASPECT;
     const slot = slots.current[i];
     if (!slot) return;
     const angle = s.turn[i] ?? REST;
-    const swing = s.swing[i] ?? 0;
-    slot.style.transform = `translate3d(${((s.x[i] ?? 0) - w / 2).toFixed(2)}px,0,0)`;
+    const swing = way * (s.swing[i] ?? 0);
+    const x = live.current.rtl ? width - (s.x[i] ?? 0) : (s.x[i] ?? 0);
+    slot.style.transform = `translate3d(${(x - w / 2).toFixed(2)}px,0,0)`;
     const sw = swings.current[i];
     if (sw) sw.style.transform = `rotate(${swing.toFixed(3)}deg)`;
     const e = clamp(1 - angle / REST, 0, 1);
@@ -266,7 +274,7 @@ export function ClothingRail({
       sd.style.opacity = clamp((0.56 - e) / 0.12, 0, 1).toFixed(3);
       sd.style.transform = `perspective(${PERSPECTIVE}px) rotateY(${(Math.min(1, e * 2) * -84).toFixed(2)}deg)`;
     }
-    const lag = clamp(-(s.vswing[i] ?? 0) * 0.018, -5, 5);
+    const lag = clamp(-way * (s.vswing[i] ?? 0) * 0.018, -5, 5);
     const dr = drapes.current[i];
     if (dr) dr.style.setProperty("--drape", `${lag.toFixed(3)}deg`);
     const sh = shades.current[i];
@@ -274,7 +282,7 @@ export function ClothingRail({
     const shadow = shadows.current[i];
     if (shadow) shadow.style.transform = `translate3d(${(w * 0.05).toFixed(1)}px, ${(h * 0.035).toFixed(1)}px, 0) scaleX(${Math.max(0.12, Math.abs(Math.cos((angle * Math.PI) / 180))).toFixed(3)})`;
     const tag = tags.current[i];
-    if (tag) tag.style.transform = `rotate(${(-12 + (s.tag[i] ?? 0)).toFixed(2)}deg)`;
+    if (tag) tag.style.transform = `rotate(${(-12 + way * (s.tag[i] ?? 0)).toFixed(2)}deg)`;
   }, []);
 
   const stepRef = React.useRef((now: number) => { void now; });
@@ -369,7 +377,7 @@ export function ClothingRail({
     if (!size.width) return;
     const s = sim.current;
     // The effect above that copies state into `live` runs first, so the loop reads this render's values.
-    live.current = { ...live.current, active, size, reduced, count, openIndex, sideWidths, carouselIndex: carouselAt };
+    live.current = { ...live.current, active, size, reduced, count, openIndex, sideWidths, rtl, carouselIndex: carouselAt };
     const front = size.carousel ? (active ?? carouselAt) : active;
     const xs = targets(size.h, size.width, size.carousel, front);
     const fresh = s.x.length !== count;
@@ -384,7 +392,7 @@ export function ClothingRail({
     }
     if (fresh) { s.x.length = count; for (let i = 0; i < count; i++) paint(i); }
     kick();
-  }, [size, active, count, reduced, openIndex, sideWidths, carouselAt, targets, paint, kick]);
+  }, [size, active, count, reduced, openIndex, sideWidths, rtl, carouselAt, targets, paint, kick]);
 
   const brushed = React.useRef(false);
   React.useEffect(() => {
@@ -456,11 +464,18 @@ export function ClothingRail({
     onOpenChange?.(null);
   }, [onOpenChange]);
 
+  /** How far along the rail a pointer is, from the edge the page reads from. */
+  function along(stage: HTMLElement, clientX: number) {
+    const box = stage.getBoundingClientRect();
+    return rtl ? box.right - clientX : clientX - box.left;
+  }
+  const way = rtl ? -1 : 1;
+
   function nearest(clientX: number, clientY: number) {
     const stage = stageRef.current;
     if (!stage) return null;
     const box = stage.getBoundingClientRect();
-    const x = clientX - box.left;
+    const x = along(stage, clientX);
     const y = clientY - box.top;
     const { h } = live.current.size;
     if (y < 0 || y > h + 46) return null;
@@ -489,23 +504,23 @@ export function ClothingRail({
         if (stage.isConnected) stage.setPointerCapture(event.pointerId);
         if (!live.current.size.carousel && p.index >= 0) {
           s.drag = p.index;
-          s.grab = (event.clientX - stage.getBoundingClientRect().left) - (s.x[p.index] ?? 0);
+          s.grab = along(stage, event.clientX) - (s.x[p.index] ?? 0);
         }
       }
       if (p.moved) {
-        const v = (event.clientX - p.lastX) / Math.max(1, now - p.lastT);
+        const v = (way * (event.clientX - p.lastX)) / Math.max(1, now - p.lastT);
         p.v = p.v * 0.6 + v * 0.4;
         p.lastX = event.clientX; p.lastT = now;
         if (s.drag >= 0) {
-          const x = event.clientX - stage.getBoundingClientRect().left - s.grab;
+          const x = along(stage, event.clientX) - s.grab;
           s.vx[s.drag] = p.v * 1000;
           s.x[s.drag] = x;
           s.free = now + 900;
           kick();
         } else if (live.current.size.carousel) {
-          p.swipe = dx;
+          p.swipe = way * dx;
           const xs = targets(live.current.size.h, live.current.size.width, true, live.current.active ?? live.current.carouselIndex);
-          for (let i = 0; i < live.current.count; i++) s.tx[i] = (xs[i] ?? 0) + dx;
+          for (let i = 0; i < live.current.count; i++) s.tx[i] = (xs[i] ?? 0) + p.swipe;
           kick();
         }
       }
@@ -516,7 +531,7 @@ export function ClothingRail({
     const current = live.current.active;
     if (current !== null && hit !== current) {
       const box = stage?.getBoundingClientRect();
-      const keep = box ? Math.abs(event.clientX - box.left - (s.x[current] ?? 0)) < footprint(live.current.size.h, 0) / 2 + 14 : false;
+      const keep = stage ? Math.abs(along(stage, event.clientX) - (s.x[current] ?? 0)) < footprint(live.current.size.h, 0) / 2 + 14 : false;
       if (keep && (hit === null || Math.abs(event.clientY - (box?.top ?? 0)) < live.current.size.h + 40)) return;
     }
     if (hit !== null) { stop(); choose(hit); }
@@ -543,7 +558,7 @@ export function ClothingRail({
       return;
     }
     if (p.moved && live.current.size.carousel) {
-      const dx = event.clientX - p.x;
+      const dx = way * (event.clientX - p.x);
       const current = live.current.active ?? live.current.carouselIndex;
       const step = Math.abs(dx) > 40 || Math.abs(p.v) > 0.45 ? (dx < 0 ? 1 : -1) : 0;
       pointer.current.swipe = 0;
@@ -567,7 +582,7 @@ export function ClothingRail({
     event.preventDefault();
     stop();
     const from = active ?? focusIndex;
-    const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1 : clamp(from + (event.key === "ArrowRight" ? 1 : -1), 0, count - 1);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1 : clamp(from + (event.key === "ArrowRight" ? way : -way), 0, count - 1);
     setFocusIndex(next);
     choose(next);
     slots.current[next]?.focus({ preventScroll: true });
@@ -653,7 +668,7 @@ export function ClothingRail({
               aria-describedby={`${uid}-caption`}
               aria-pressed={turned}
               className="absolute left-0 cursor-pointer rounded-xl outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-              style={{ top: railY - (HOOK_TOP / VB_H) * h, width: boxW, height: h, zIndex: turned ? 30 : 10 + i, visibility: lifted === i ? "hidden" : undefined }}
+              style={{ top: railY - (HOOK_TOP / VB_H) * h, width: boxW, height: h, zIndex: turned ? 30 : 10 + (rtl ? count - 1 - i : i), visibility: lifted === i ? "hidden" : undefined }}
               onFocus={() => { setFocusIndex(i); if (pointer.current.id < 0) { stop(); choose(i); } }}
               // A keyboard press opens this piece; a pointer opens it on release (finishPointer).
               onClick={(event) => { if (event.detail === 0) open(i); }}

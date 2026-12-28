@@ -25,6 +25,8 @@ export function ConfirmationHeading({
   phone?: string | null;
 }) {
   const { t } = useStore();
+  // The number stands inside the sentence, where each language puts it.
+  const [beforePhone, afterPhone] = t.thankYou.callNoticeOn.split("{phone}");
 
   return (
     <div className="flex flex-col items-center text-center">
@@ -41,15 +43,16 @@ export function ConfirmationHeading({
         </p>
       )}
       <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
-        {t.thankYou.callNotice}
-        {phone && (
+        {phone ? (
           <>
-            {" "}
-            {t.thankYou.onPhone}{" "}
+            {beforePhone}
             <bdi dir="ltr" className="font-semibold text-ink">
               {phone}
             </bdi>
+            {afterPhone}
           </>
+        ) : (
+          t.thankYou.callNotice
         )}
       </p>
     </div>

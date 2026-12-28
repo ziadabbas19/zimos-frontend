@@ -381,7 +381,7 @@ export const fr: Dictionary = {
     orderNumber: "Numéro de commande",
     received: "Nous avons bien reçu votre commande.",
     callNotice: "Nous vous appellerons ou vous écrirons sur WhatsApp pour confirmer avant l'expédition.",
-    onPhone: "au",
+    callNoticeOn: "Nous vous appellerons ou vous écrirons sur WhatsApp au {phone} pour confirmer avant l'expédition.",
     summary: "Récapitulatif",
     subtotal: "Sous-total",
     shipping: "Livraison",

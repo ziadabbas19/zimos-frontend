@@ -231,9 +231,13 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
             }}
             className="block h-full w-full cursor-zoom-in touch-pan-y select-none"
           >
+            {/* Under the photo, never over it: the server draws this too, and a photo that arrived before the
+                page's scripts stayed grey until they did. */}
             {!loaded.has(current) && <span aria-hidden className={`absolute inset-0 ${skeleton}`} />}
-            {/* The page's largest image: fetched first, never lazily. */}
+            {/* The page's largest image: fetched first, never lazily. A new element per photo, so the last one
+                does not stand over the skeleton while the next is on its way. */}
             <StoreImage
+              key={current}
               src={current}
               alt={name}
               width={900}
@@ -251,7 +255,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
                   ? { transform: "scale(1.9)", transformOrigin: `${zoom.x}% ${zoom.y}%` }
                   : undefined
               }
-              className="h-full w-full object-cover transition-transform duration-200 motion-reduce:transition-none"
+              className="relative h-full w-full object-cover transition-transform duration-200 motion-reduce:transition-none"
             />
             <span
               aria-hidden
