@@ -118,6 +118,8 @@ export function XsProductGrid({
   const extras = live === undefined ? (store?.cardExtras ?? PLAIN_CARD) : readCardExtras(live);
   const framed = shopPage && extras.framed;
   const look = framed ? FRAMED_CARD_LOOK : ownLook;
+  // On the store's own pages the button says the merchant's words; a band has its own (`viewLabel`).
+  const viewWords = (shopPage && extras.view) || copy.view;
   const extended = extras.button || extras.saving || extras.colours || extras.stars;
   const [tab, setTab] = useState(0);
   const [query, setQuery] = useState("");
@@ -271,7 +273,7 @@ export function XsProductGrid({
             const href = `/products/${product.slug}`;
             // "Choose {option}": the product's first option by name ("Colour"), else the plain label without it.
             const option = Object.keys(product.variants[0]?.optionValues ?? {})[0] ?? "";
-            const view = viewLabel(copy.view, option, locale, format);
+            const view = viewLabel(viewWords, option, locale, format);
             return (
               <article key={product.id} className="xs-products__card">
                 <div

@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "Telefonda ürün videosu fiyattan sonra",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "Ad, fiyat ve satın alma düğmeleri görsellerin hemen ardından gelir, sonra video. Bilgisayarda görsellerin altında kalır.",
   "Show the bar": "Çubuğu göster",
-  "The offers button's name and link are in Site settings, under General.": "Teklifler düğmesinin adı ve bağlantısı Site ayarlarında, Genel bölümündedir."
+  "The offers button's name and link are in Site settings, under General.": "Teklifler düğmesinin adı ve bağlantısı Site ayarlarında, Genel bölümündedir.",
+  "Some of these variants are not on this product. Refresh the page and try again.": "Bu varyantların bazıları bu ürüne ait değil. Sayfayı yenileyip tekrar deneyin.",
+  "reorder variants": "varyantlar yeniden sıralandı",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "Mağazanız ilk varyantla açılır, renkleri ve bedenleri bu sırayla gösterir. Taşımak için bir satırı sürükleyin.",
+  "Drag to reorder": "Sıralamak için sürükleyin",
+  "Move variant up": "Varyantı yukarı taşı",
+  "Move variant down": "Varyantı aşağı taşı",
+  "The new order is not saved yet. Your store shows it after you save.": "Yeni sıra henüz kaydedilmedi. Mağazanız kaydettikten sonra gösterir.",
+  "Variant order saved.": "Varyant sırası kaydedildi.",
+  "Words on the card's button": "Kart düğmesindeki yazı",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "Aynı sayfalarda. {option}, ürünün ilk seçeneğidir: “{option} seç”, “Renk seç” olarak görünür. “Hızlı Bakış” için boş bırakın."
 }

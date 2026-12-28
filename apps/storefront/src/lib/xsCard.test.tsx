@@ -9,9 +9,11 @@ describe("what a product card also shows", () => {
   it("is the template's own card until the merchant switches something on", () => {
     expect(readCardExtras(undefined)).toEqual(PLAIN_CARD);
     expect(readCardExtras({ cardButton: "yes", cardStars: 1 })).toEqual(PLAIN_CARD);
-    expect(readCardExtras({ cardButton: true, cardStars: true })).toEqual({ button: true, saving: false, colours: false, stars: true, framed: false });
+    expect(readCardExtras({ cardButton: true, cardStars: true })).toEqual({ button: true, saving: false, colours: false, stars: true, framed: false, view: "" });
     expect(readCardExtras({ card: "button" }).framed).toBe(true);
     expect(readCardExtras({ card: "round" })).toEqual(PLAIN_CARD);
+    expect(readCardExtras({ cardView: " Choose {option} " }).view).toBe("Choose {option}");
+    expect(readCardExtras({ cardView: 7 })).toEqual(PLAIN_CARD);
   });
 
   it("takes the colours from the swatches picked for them, else from their names, in the merchant's order", () => {

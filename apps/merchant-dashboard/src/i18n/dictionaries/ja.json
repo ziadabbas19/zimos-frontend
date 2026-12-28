@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "スマホでは商品動画を価格の後に表示",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "商品名、価格、購入ボタンが画像のすぐ後に来て、その次に動画が表示されます。パソコンでは画像の下のままです。",
   "Show the bar": "バーを表示",
-  "The offers button's name and link are in Site settings, under General.": "オファーボタンの名前とリンクは、サイト設定の「一般」にあります。"
+  "The offers button's name and link are in Site settings, under General.": "オファーボタンの名前とリンクは、サイト設定の「一般」にあります。",
+  "Some of these variants are not on this product. Refresh the page and try again.": "この商品のものではないバリエーションが含まれています。ページを再読み込みして、もう一度お試しください。",
+  "reorder variants": "バリエーションを並べ替えました",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "ストアは最初のバリエーションを表示し、色とサイズをこの順番で並べます。行をドラッグして移動できます。",
+  "Drag to reorder": "ドラッグして並べ替え",
+  "Move variant up": "バリエーションを上へ移動",
+  "Move variant down": "バリエーションを下へ移動",
+  "The new order is not saved yet. Your store shows it after you save.": "新しい順番はまだ保存されていません。保存するとストアに表示されます。",
+  "Variant order saved.": "バリエーションの順番を保存しました。",
+  "Words on the card's button": "カードのボタンの文字",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "同じページに表示されます。{option} は商品の最初のオプションです。「{option}を選ぶ」は「カラーを選ぶ」と表示されます。空欄なら「クイックビュー」になります。"
 }

@@ -13274,5 +13274,15 @@
   "Product video after the price on phones": "فون پر مصنوع کی ویڈیو قیمت کے بعد",
   "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.": "نام، قیمت اور خریدنے کے بٹن تصویروں کے فوراً بعد آتے ہیں، پھر ویڈیو۔ کمپیوٹر پر وہ تصویروں کے نیچے ہی رہتی ہے۔",
   "Show the bar": "بار دکھائیں",
-  "The offers button's name and link are in Site settings, under General.": "آفرز کے بٹن کا نام اور لنک سائٹ کی ترتیبات میں، عمومی کے تحت ہیں۔"
+  "The offers button's name and link are in Site settings, under General.": "آفرز کے بٹن کا نام اور لنک سائٹ کی ترتیبات میں، عمومی کے تحت ہیں۔",
+  "Some of these variants are not on this product. Refresh the page and try again.": "ان میں سے کچھ ویریئنٹس اس پروڈکٹ کے نہیں ہیں۔ صفحہ ریفریش کریں اور دوبارہ کوشش کریں۔",
+  "reorder variants": "ویریئنٹس کی ترتیب بدلی گئی",
+  "Your store opens on the first variant, and lists colours and sizes in this order. Drag a row to move it.": "آپ کا اسٹور پہلے ویریئنٹ پر کھلتا ہے اور رنگ اور سائز اسی ترتیب سے دکھاتا ہے۔ جگہ بدلنے کے لیے قطار کو گھسیٹیں۔",
+  "Drag to reorder": "ترتیب بدلنے کے لیے گھسیٹیں",
+  "Move variant up": "ویریئنٹ اوپر کریں",
+  "Move variant down": "ویریئنٹ نیچے کریں",
+  "The new order is not saved yet. Your store shows it after you save.": "نئی ترتیب ابھی محفوظ نہیں ہوئی۔ محفوظ کرنے کے بعد آپ کا اسٹور اسے دکھائے گا۔",
+  "Variant order saved.": "ویریئنٹس کی ترتیب محفوظ ہو گئی۔",
+  "Words on the card's button": "کارڈ کے بٹن پر الفاظ",
+  "On those same pages. {option} is the product's first option: “Choose {option}” reads “Choose Colour”. Leave it empty for “Quick View”.": "انہی صفحات پر۔ {option} پروڈکٹ کا پہلا آپشن ہے: “{option} منتخب کریں” کی جگہ “رنگ منتخب کریں” نظر آئے گا۔ “فوری جائزہ” کے لیے خالی چھوڑ دیں۔"
 }

@@ -17,9 +17,23 @@ vi.mock("@/lib/apiClient", () => ({ createStorefrontApiClient: () => new Proxy({
 import { ProductLanding } from "./ProductLanding";
 
 const INFO = { workspaceId: "shop", id: "shop", slug: "shop", name: "Shop", currency: "EGP", logoUrl: null, phone: null, checkout: {}, orderBump: null } as unknown as StoreInfo;
-const variant = (color: string, inStock = true) => ({ id: `v-${color}`, sku: color, price: 100000, compareAtPrice: null, currency: "EGP", inStock, optionValues: { Colour: color }, imageUrl: null });
+const variant = (color: string, inStock = true) => ({ id: `v-${color}`, sku: color, price: 37900, compareAtPrice: null, priceAmount: 37900, compareAtAmount: null, currency: "EGP", inStock, optionValues: { Colour: color }, imageUrl: null });
 
-function show({ autoSelect = false, stock = [true, true] } = {}) {
+/** A quantity bundle: one piece at the product's price, two for less. */
+const tier = (quantity: number, total: number) => ({
+  id: `t${quantity}`,
+  title: null,
+  quantity,
+  discountType: "percent",
+  label: null,
+  stickerText: null,
+  freeShipping: false,
+  isDefault: quantity === 1,
+  prices: Object.fromEntries(["v-Navy", "v-Pink"].map((id) => [id, { full: quantity * 37900, total, discount: quantity * 37900 - total }])),
+});
+const BUNDLE = { id: "b1", name: "More for less", displayStyle: "list", tiers: [tier(1, 37900), tier(2, 68200)] };
+
+function show({ autoSelect = false, stock = [true, true], bundle = null as unknown, form = false } = {}) {
   const product = {
     id: "p1",
     name: "Dress",
@@ -28,7 +42,8 @@ function show({ autoSelect = false, stock = [true, true] } = {}) {
     images: [],
     offers: [],
     variants: [variant("Navy", stock[0]), variant("Pink", stock[1])],
-    pageSettings: { auto_select_variant: autoSelect },
+    pageSettings: { auto_select_variant: autoSelect, ...(form ? { inline_checkout: true, sticky_buy_button: true } : {}) },
+    ...(bundle ? { bundle } : {}),
   };
   const checkout = { ...resolveCheckoutSettings(undefined), form: resolveCheckoutForm(undefined) };
   return render(
@@ -76,6 +91,22 @@ describe("the product page before a colour is chosen (auto-select off)", () => {
     expect(within(colour()).getByRole("alert").textContent).toBe("");
     expect(screen.queryByRole("button", { name: "Choose options" })).toBeNull();
     expect(screen.getByRole("button", { name: /Add to cart/ })).toHaveProperty("disabled", false);
+  });
+
+  it("prices a quantity bundle as its first choice until one is made, never at 0", () => {
+    show({ bundle: BUNDLE, form: true });
+    const totals = () => (document.body.textContent ?? "").match(/EGP\s?[\d,.]+/g) ?? [];
+    expect(totals().length).toBeGreaterThan(0);
+    expect(totals().filter((sum) => /EGP\s?0(?![\d.,]*[1-9])/.test(sum))).toEqual([]);
+    const form = screen.getByText(/Dress × 1/).closest("dl") as HTMLElement;
+    expect(form.textContent).toMatch(/379/);
+
+    // Two pieces: their own price, still before a colour, and still only a lead to the colours.
+    fireEvent.click(screen.getByRole("radio", { name: /2 pieces/ }));
+    expect((screen.getByText(/Dress × 2/).closest("dl") as HTMLElement).textContent).toMatch(/682/);
+    fireEvent.click(screen.getAllByRole("button", { name: /Order now/ })[0]);
+    expect(within(colour()).getByRole("alert").textContent).toBe("Choose Colour");
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("still says a product with nothing left is unavailable", () => {

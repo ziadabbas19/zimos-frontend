@@ -436,6 +436,7 @@ const VERBS: Record<string, Name> = {
   add_product: { en: "add product", ar: "إضافة منتج" },
   remove_product: { en: "remove product", ar: "إزالة منتج" },
   reorder_products: { en: "reorder products", ar: "إعادة ترتيب المنتجات" },
+  reorder_variants: { en: "reorder variants", ar: "إعادة ترتيب المتغيرات" },
   set_products: { en: "set products", ar: "تحديد المنتجات" },
   billing_plan_set: { en: "billing plan set", ar: "تحديد خطة الاشتراك" },
   create_manual: { en: "create manual", ar: "إضافة يدوية" },

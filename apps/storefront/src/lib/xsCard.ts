@@ -14,6 +14,8 @@ import { colourOf } from "./railGarment";
  *                similar products) the card a "Savings offers" band draws — a
  *                frame, a soft badge, the price in the brand's colour and a wide
  *                button — so those pages match a home page built from it
+ *   cardView     the words on that card's button or label there, in place of
+ *                "Quick View"; "{option}" is the product's first option
  *
  * A store that chose none keeps the card its template drew.
  */
@@ -23,17 +25,22 @@ export interface CardExtras {
   colours: boolean;
   stars: boolean;
   framed: boolean;
+  /** "" for the store's own words. */
+  view: string;
 }
+
+/** The longest a card's button may say (the editor's field stops there too). */
+const MAX_VIEW = 40;
 
 /** The look whose card a framed one is (app/xs-look-24.css), in the store's own colours and faces (app/xs-store.css). */
 export const FRAMED_CARD_LOOK = "24";
 
 /** The card as its template drew it. */
-export const PLAIN_CARD: CardExtras = { button: false, saving: false, colours: false, stars: false, framed: false };
+export const PLAIN_CARD: CardExtras = { button: false, saving: false, colours: false, stars: false, framed: false, view: "" };
 
 export function readCardExtras(raw: unknown): CardExtras {
   const saved = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
-  return { button: saved.cardButton === true, saving: saved.cardSaving === true, colours: saved.cardColours === true, stars: saved.cardStars === true, framed: saved.card === "button" };
+  return { button: saved.cardButton === true, saving: saved.cardSaving === true, colours: saved.cardColours === true, stars: saved.cardStars === true, framed: saved.card === "button", view: typeof saved.cardView === "string" ? saved.cardView.trim().slice(0, MAX_VIEW) : "" };
 }
 
 const COLOUR_OPTION = /colou?r|لون/i;

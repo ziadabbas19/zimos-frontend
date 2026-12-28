@@ -765,6 +765,15 @@
   order: 3;
   padding-bottom: 14px;
 }
+/* Without it, what the merchant added stands with the words, above this button, and takes the row's spare room:
+   the buttons stay level whichever cards have it. */
+.xs-products[data-xs-look="24"]:not([data-card-button]) .xs-products__extras {
+  order: 1;
+  padding-top: 0;
+}
+.xs-products[data-xs-look="24"]:not([data-card-button]) .xs-products__card:has(> .xs-products__extras:not(:empty)) .xs-products__meta {
+  flex-grow: 0;
+}
 
 /* --- what do you need now? (xs_journey) ------------------------------------- */
 
