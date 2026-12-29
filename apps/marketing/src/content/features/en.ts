@@ -58,7 +58,7 @@ export const en: FeaturesCopy = {
         },
         {
           title: "Your brand",
-          body: "Your logo, colours and fonts on every page, with a light look and a dark one.",
+          body: "Your logo, colors and fonts on every page, with a light look and a dark one.",
           also: "colors theme dark mode",
         },
         {
@@ -105,9 +105,9 @@ export const en: FeaturesCopy = {
       items: [
         { title: "Unlimited products", body: "No plan limits how many you add.", also: "catalog catalogue" },
         {
-          title: "Sizes and colours",
+          title: "Sizes and colors",
           body: "Every variant has its own price, cost, SKU, weight, picture and stock.",
-          also: "variants options colors inventory",
+          also: "variants options colours inventory",
         },
         {
           title: "Photos and video",
@@ -356,7 +356,7 @@ export const en: FeaturesCopy = {
         { title: "Referral links", body: "A link for each marketer you work with, and the orders it brought.", also: "affiliate influencer" },
         {
           title: "Product feed",
-          body: "A link that keeps your catalogue up to date on Meta, Google, TikTok and Snapchat.",
+          body: "A link that keeps your catalog up to date on Meta, Google, TikTok and Snapchat.",
           also: "facebook catalog",
         },
         {
@@ -454,6 +454,11 @@ export const en: FeaturesCopy = {
         },
         { title: "Webhooks", body: "Signed, and sent again when your server doesn't answer.", also: "integration zapier" },
         { title: "API keys", body: "Each one opens only what you allow it to read or change." },
+        {
+          title: "Claude and ChatGPT",
+          body: "Connect your store to either one, then ask in the chat to add a product, change a price or a page, or tell you your sales.",
+          also: "mcp gpt assistant",
+        },
       ],
     },
   },
