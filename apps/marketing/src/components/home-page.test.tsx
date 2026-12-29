@@ -141,6 +141,8 @@ describe("the opening", () => {
       expect(img.alt).toContain(en.templates.names[first.look]);
       expect(Number(img.getAttribute("width")) * Number(img.getAttribute("height"))).toBeGreaterThan(0);
     }
+    // Nothing lies over the store: its two pictures are all there is.
+    expect(container.querySelector(".zm-stage__store")!.textContent).toBe("");
     // Each goes by what it sells, and no two by the same name; a merchant's own is shown as it is live.
     expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(HERO_STORES.map(({ look, kind, byKind }) => (byKind ? en.templates.kinds[kind] : en.templates.names[look])));
     expect(new Set(screen.getAllByRole("button").map((b) => b.textContent)).size).toBe(HERO_STORES.length);

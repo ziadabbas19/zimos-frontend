@@ -62,9 +62,6 @@ export const SAMPLE_ORDER = {
   returnShipping: 100,
 } as const;
 
-/** An order come in, over the opening's stores: an amount any of them could sell for. */
-export const HERO_ORDER = 1_250;
-
 /** What the courier transfers once it has taken its fees. */
 export const ORDER_RECEIVED = SAMPLE_ORDER.price - SAMPLE_ORDER.shipping - SAMPLE_ORDER.collection;
 /** What the order leaves after every cost above. */
