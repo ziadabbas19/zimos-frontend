@@ -483,7 +483,7 @@
 /* On the home page the bar floats over the page's grounds, in the colours of
    the one behind it (`dark` over the dark ones). */
 .lz-top--float {
-  padding: var(--s-2) clamp(0.75rem, 2vw, 1.5rem) 0;
+  padding: var(--bar-gap) clamp(0.75rem, 2vw, 1.5rem) 0;
   background: none;
   pointer-events: none;
 }
@@ -507,10 +507,13 @@
   min-block-size: 3.5rem;
   padding-inline: clamp(0.9rem, 2vw, 1.5rem) 0.4rem;
   border-radius: 2rem;
+  box-shadow: var(--shadow-lift);
 }
 
-.lz-top--float.is-scrolled:not(.dark) > .lz-top__in {
-  box-shadow: var(--shadow-lift);
+/* Over a dark ground a shadow is not seen: the bar stands off it by being lighter. */
+.lz-top--float.dark > :is(.lz-top__in, .lz-sheet) {
+  border-color: color-mix(in srgb, #fff 20%, var(--color-panel));
+  background: color-mix(in srgb, #fff 10%, var(--color-panel));
 }
 
 .lz-top--float .lz-btn--sm {
@@ -523,7 +526,7 @@
 
 .lz-top--float > .lz-sheet {
   inset-inline: clamp(0.75rem, 2vw, 1.5rem);
-  max-block-size: calc(100dvh - 6rem);
+  max-block-size: calc(100dvh - 5rem - var(--bar-gap));
   margin-block-start: var(--s-2);
   padding-inline: 1.25rem;
   border-radius: 1.5rem;

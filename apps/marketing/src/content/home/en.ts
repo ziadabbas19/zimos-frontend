@@ -10,7 +10,7 @@ export const en: HomeCopy = {
 
   hero: {
     title: ["Build your store.", "Connect your tools."],
-    body: "Choose a template, add products and make it yours **without code**. Connect your ads and WhatsApp, then set up payments and shipping.",
+    body: "Choose a template, add products and make it yours **without code**. Connect your ads, then set up payments and shipping.",
     primaryCta: "Create your store",
     secondaryCta: "Browse templates",
     terms: {
@@ -236,7 +236,7 @@ export const en: HomeCopy = {
     drawn: { phone: "iPhone 17 Pro", case: "iPhone case", charger: "Fast charger", counts: ["One case", "Two cases", "Three cases"], save: "Save", total: "Total", ordered: "We have your order", add: "Add to my order" },
     lost: {
       title: "Recover abandoned carts",
-      body: "If they typed a phone number, the order waits in your dashboard. **Message them on WhatsApp**, or turn it into an order after a call.",
+      body: "If they typed a phone number, the order waits in your dashboard. **Call them** and turn it into an order.",
       plan: "abandoned_cart",
     },
     link: "All the marketing tools",
@@ -368,7 +368,7 @@ export const en: HomeCopy = {
   pricing: {
     heading: "What does it cost to publish?",
     lead: "Build for free. Choose how to pay ZIMOS when you publish each store.",
-    talk: { question: "Already selling thousands of orders a month?", link: "Message us on WhatsApp" },
+    talk: { question: "Already selling thousands of orders a month?", link: "Contact us" },
   },
 
   features: {
@@ -401,7 +401,7 @@ export const en: HomeCopy = {
         id: "grow",
         title: "Grow",
         gain: "Bring back your ads' visitors.",
-        alt: "The ad and message platforms around your store: Meta, TikTok, Snapchat, Google and WhatsApp.",
+        alt: "The ad platforms around your store: Meta, TikTok, Snapchat and Google.",
         section: "marketing",
       },
       {
@@ -437,12 +437,11 @@ export const en: HomeCopy = {
         example: ["Viewed the product", "Added it to the cart", "Placed the order"],
       },
       {
-        name: "WhatsApp",
-        mark: "whatsapp.svg",
-        title: "Confirm orders from your number",
-        body: "Connect your number and confirm with **a template Meta approved**.",
-        example: ["New order 1042", "A confirmation on WhatsApp", "The customer confirms"],
-        plan: "whatsapp_confirmation",
+        name: "Snapchat",
+        mark: "snapchat.svg",
+        title: "Measure what your ad sold",
+        body: "Connect tracking directly, so **a purchase in your store** reaches your ad account.",
+        example: ["Tapped the ad", "Bought from your store", "The purchase reached Snapchat"],
       },
       {
         name: "Google Analytics",
@@ -514,11 +513,7 @@ export const en: HomeCopy = {
       {
         title: "Messages",
         rows: [
-          {
-            way: "direct",
-            items: [{ name: "WhatsApp messages from your own number, with templates Meta approves", mark: "whatsapp.svg" }],
-            plan: "whatsapp_confirmation",
-          },
+          { way: "builtin", items: [{ name: "Email campaigns to your customers" }], plan: "email_campaigns" },
         ],
       },
       {
@@ -624,7 +619,7 @@ export const en: HomeCopy = {
       },
       {
         question: "How do I reach you?",
-        answer: "Open a ticket from your dashboard, or write to us on WhatsApp or by email.",
+        answer: "Open a ticket from your dashboard, or write to us by email.",
         link: { label: "Contact us", href: "/contact" },
       },
     ],

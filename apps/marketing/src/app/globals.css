@@ -113,6 +113,8 @@
   /* Width of the page's column: a screen of the dashboard at its own size. */
   --w-page: 75rem;
   --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 2.5rem);
+  /* How far the home page's bar floats under the window's top. */
+  --bar-gap: clamp(0.75rem, 1.4vw, 1.25rem);
 
   --r-sm: 0.5rem;
   --r-md: 0.75rem;

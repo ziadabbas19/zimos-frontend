@@ -447,16 +447,14 @@ describe("what it does, works with and keeps safe", () => {
     expect(shape(ar)).toEqual(shape(en));
   });
 
-  it("opens a tool at a time, with the plans that have it beside its title, and holds every tool's words in the HTML", () => {
-    const whatsapp = { ...offer, plans: [{ ...offer.plans[0], features: ["whatsapp_confirmation"] }, offer.plans[1]] } as PublicOffer;
-    const { container } = render(createElement(Integrations, { copy: en.integrations, notes: { ...NOTES, offer: whatsapp } }));
+  it("opens a tool at a time, and holds every tool's words in the HTML", () => {
+    const { container } = render(createElement(Integrations, { copy: en.integrations, notes: NOTES }));
     const open = () => container.querySelectorAll<HTMLElement>(".zm-tools__answer > div:not([hidden])");
     for (const tool of en.integrations.tools) {
       for (const words of [tool.body.replaceAll("**", ""), ...tool.example]) expect(container.textContent).toContain(words);
       fireEvent.click(screen.getByRole("button", { name: tool.name }));
       expect(open()).toHaveLength(1);
       expect(open()[0].textContent).toContain(tool.title);
-      expect(open()[0].querySelector(".lz-plans")?.textContent).toBe(tool.plan ? "On Pro" : undefined);
     }
   });
 
@@ -534,13 +532,13 @@ describe("the closing band", () => {
 describe("the home page's plans", () => {
   it("are the API's, with the short list only, and said kindly when there is none", () => {
     const pricing = getDictionary("en").pricing;
-    const { container } = render(createElement(HomePricing, { copy: en.pricing, words: pricing, offer, locale: "en", talkHref: "https://wa.me/1" }));
-    expect(screen.getByRole("link", { name: en.pricing.talk.link }).getAttribute("href")).toBe("https://wa.me/1");
+    const { container } = render(createElement(HomePricing, { copy: en.pricing, words: pricing, offer, locale: "en" }));
+    expect(screen.getByRole("link", { name: en.pricing.talk.link }).getAttribute("href")).toBe("/en/contact");
     expect(screen.getAllByRole("heading", { level: 3 }).map((el) => el.textContent)).toEqual(["Pro", "Starter", pricing.payPerOrder.name]);
     expect(container.querySelector(".zp-compare, .zp-cost")).toBeNull();
     expect([...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')].map((radio) => radio.name)).toEqual(["home-pricing-cycle", "home-pricing-cycle"]);
     cleanup();
-    render(createElement(HomePricing, { copy: en.pricing, words: pricing, offer: null, locale: "en", talkHref: "https://wa.me/1" }));
+    render(createElement(HomePricing, { copy: en.pricing, words: pricing, offer: null, locale: "en" }));
     expect(screen.getByText(pricing.comingSoon)).toBeTruthy();
   });
 });

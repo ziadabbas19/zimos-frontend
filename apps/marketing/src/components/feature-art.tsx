@@ -5,7 +5,7 @@ import { Good } from "./deal-parts";
 import { Banknote, House, Package, PhoneCall, Truck } from "./signs";
 
 const WALLETS = ["instapay", "vodafone", "orange", "we"] as const;
-const PLATFORMS = ["meta.svg", "tiktok.svg", "google.png", "snapchat.svg", "whatsapp.svg"] as const;
+const PLATFORMS = ["meta.svg", "tiktok.svg", "google.png", "snapchat.svg"] as const;
 const STAGES = [Package, PhoneCall, Truck, House] as const;
 /** The heights of the bars, in % of the picture. */
 const WEEKS = [28, 40, 34, 52, 60, 56, 82] as const;

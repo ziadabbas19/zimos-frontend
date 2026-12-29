@@ -48,7 +48,7 @@ Light/dark via a `.dark` class on `<html>`. The palette is defined as CSS
 custom properties in `src/app/globals.css` that flip under `.dark`, exposed
 to Tailwind through `@theme inline`. An inline script in the root layout
 sets the class before first paint (no flash); the choice is persisted to
-`localStorage` and defaults to the system `prefers-color-scheme`.
+`localStorage` and defaults to light on every device.
 
 The same file holds the site's other tokens: type, space, corners, shadows and
 motion. The dashboard and the stores have their own; nothing here reaches them.
