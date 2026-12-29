@@ -11,7 +11,8 @@ import { ZimosLogo } from "./zimos-logo";
 /**
  * The footer of every page. The logo and the tagline, and across from
  * them the two ways to reach ZIMOS and its accounts
- * (packages/ui/src/social-links); under them the links, grouped; then the ©
+ * (packages/ui/src/social-links), but for WhatsApp, which the contact page
+ * has (the owner, 2026-12-29); under them the links, grouped; then the ©
  * line, the language and the theme, and last the legal entity with its
  * address and registrations (src/lib/policies.ts). The commercial
  * registration shows once it has a number: until then the contact and terms
@@ -61,7 +62,7 @@ export async function SiteFooter({
                 </a>
               ) : null}
             </div>
-            <SocialLinks locale={locale} links={socialLinksOf(settings)} />
+            <SocialLinks locale={locale} links={socialLinksOf(settings).filter((link) => link.platform !== "whatsapp")} />
           </div>
 
         </div>

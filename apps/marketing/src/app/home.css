@@ -48,15 +48,17 @@
 }
 
 /* ══ The opening ═════════════════════════════════════════════════════
-   A dark ground from the window's top: the words, the threads gathered at the
+   A dark ground over the whole window, edge to edge from its top (the owner,
+   2026-12-29), where the grounds after it are set in: the words, the threads gathered at the
    mark, and a whole store come up over its lower edge. */
 .zm-hero__ground {
   /* Behind the bar that floats over it, and as far under the store as it stands over. */
   --under: clamp(4rem, 8vw, 7rem);
 
   isolation: isolate;
-  margin-block: -3.5rem 0;
-  padding-block: clamp(6.25rem, 5.5rem + 1.8vw, 8rem) var(--under);
+  margin: calc(-3.5rem - var(--bar-gap)) 0 0;
+  padding-block: calc(clamp(5.75rem, 5rem + 1.8vw, 7.5rem) + var(--bar-gap)) var(--under);
+  border-radius: 0;
   overflow: clip;
 }
 
@@ -2270,7 +2272,7 @@ html:has(.zm-viewer[open]) {
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--s-3);
-  max-inline-size: 15rem;
+  max-inline-size: 9rem;
 }
 
 .zm-art__marks i {
@@ -2324,7 +2326,7 @@ html:has(.zm-viewer[open]) {
 
   .zm-art__marks {
     gap: var(--s-2);
-    max-inline-size: 10rem;
+    max-inline-size: 6.5rem;
   }
 
   .zm-art__marks i {

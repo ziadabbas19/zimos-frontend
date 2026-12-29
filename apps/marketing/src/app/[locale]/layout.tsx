@@ -59,13 +59,8 @@ export async function generateMetadata({
   };
 }
 
-// Matches the page background in each theme.
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0d11" },
-  ],
-};
+// The light page's ground: the site opens light on every device (lib/theme-script.ts).
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default async function LocaleLayout({
   children,

@@ -77,7 +77,6 @@ export default async function MarketingHome({ params }: Params) {
   // The same social accounts the footer shows (the console's when saved).
   const [settings, offer] = await Promise.all([getPlatformSettings(), getPublicOffer()]);
   const socialLinks = socialLinksOf(settings);
-  const whatsapp = socialLinks.find((link) => link.platform === "whatsapp");
   const jsonLd = homeJsonLd({ description: copy.meta.description, socialLinks });
   // Beside a thing only some plans have, their names (components/plan-tag.tsx).
   const notes = { offer, label: dict.pricing.onPlans, locale };
@@ -103,7 +102,7 @@ export default async function MarketingHome({ params }: Params) {
         <DataSafety copy={copy.safety} locale={locale} notes={notes} />
         <Stories copy={copy.stories} />
         <StartSteps copy={copy.start} />
-        <HomePricing copy={copy.pricing} words={dict.pricing} offer={offer} locale={locale} talkHref={whatsapp?.url ?? `/${locale}/contact`} />
+        <HomePricing copy={copy.pricing} words={dict.pricing} offer={offer} locale={locale} />
         <Faq heading={copy.faq.heading} contactLink={copy.faq.contactLink} items={questionsOf(copy.faq, offer, dict.pricing)} locale={locale} />
         <FinalCta copy={copy.final} locale={locale} />
       </main>
