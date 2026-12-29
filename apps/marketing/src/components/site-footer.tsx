@@ -3,25 +3,25 @@ import { SocialLinks } from "@store-builder/ui/social-links";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { getPlatformSettings } from "@/lib/platform-settings";
-import { companyDetails } from "@/lib/policies";
+import { companyDetails, isFilledIn } from "@/lib/policies";
 import { LocaleSwitcher } from "./locale-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { ZimosLogo } from "./zimos-logo";
 
 /**
- * Two slim rows. Logo and tagline, then the links — pricing, contact and the
- * refund, terms and privacy pages among them; below, the © line, the legal
- * entity (name and commercial registration from src/content/policies.json,
- * tax registration number from src/lib/policies.ts), ZIMOS's social accounts
- * (packages/ui/src/social-links), the language switch and the light/dark
- * switch (on a computer the header has neither). Every link is
- * prefixed with the active locale; `#section` links go to the home page's
- * sections. The © year is computed at render.
+ * The footer of every page. The logo and the tagline, and across from
+ * them the two ways to reach ZIMOS and its accounts
+ * (packages/ui/src/social-links); under them the links, grouped; then the ©
+ * line, the language and the theme, and last the legal entity with its
+ * address and registrations (src/lib/policies.ts). The commercial
+ * registration shows once it has a number: until then the contact and terms
+ * pages say how it stands. `#section` links go to the home page's sections in
+ * the active language. The © year is computed at render.
  *
- * With PLATFORM_SETTINGS_ENABLED on, the tagline, the social accounts, the
- * name in the © line, its words and the legal entity come from the console
- * (lib/platform-settings.ts), each falling back to the values above when it
- * was never saved or the API can't be reached.
+ * With PLATFORM_SETTINGS_ENABLED on, the tagline, the contact details, the
+ * social accounts, the name in the © line, its words and the legal entity
+ * come from the console (lib/platform-settings.ts), each falling back to the
+ * values above when it was never saved or the API can't be reached.
  */
 export async function SiteFooter({
   copy,
@@ -38,39 +38,68 @@ export async function SiteFooter({
   const tagline = textIn(settings?.footer?.tagline, locale, brand.tomorrow);
   const rights = textIn(settings?.footer?.rights, locale, copy.rights);
   const name = settings?.company?.platformName ?? brand.name;
+  const registered = /\p{Nd}/u.test(company.registration);
 
   return (
     <footer className="lz-foot">
       <div className="lz-in">
-        <div className="lz-foot__row">
+        <div className="lz-foot__top">
           <div className="lz-foot__brand">
-            <ZimosLogo height={26} />
-            <span>{tagline}</span>
+            <ZimosLogo height={32} />
+            <p>{tagline}</p>
           </div>
-          <span className="lz-foot__spacer" />
-          <nav aria-label={copy.navLabel}>
-            <ul>
-              {copy.links.map((link) => (
-                <li key={link.href}>
-                  <a href={`/${locale}${link.href}`}>{link.label}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="lz-foot__say">
+            <div className="lz-foot__reach">
+              {isFilledIn(company.email) ? (
+                <a href={`mailto:${company.email}`} dir="ltr">
+                  {company.email}
+                </a>
+              ) : null}
+              {isFilledIn(company.phone) ? (
+                <a href={`tel:${company.phone.replace(/[^\d+]/g, "")}`} dir="ltr">
+                  {company.phone}
+                </a>
+              ) : null}
+            </div>
+            <SocialLinks locale={locale} links={socialLinksOf(settings)} />
+          </div>
+
         </div>
 
-        <div className="lz-foot__row">
-          <p className="m-0">
+        <nav className="lz-foot__nav" aria-label={copy.navLabel}>
+          {copy.groups.map((group) => (
+            <div key={group.title}>
+              <h2 className="lz-foot__t">{group.title}</h2>
+              <ul>
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href.startsWith("http") ? link.href : `/${locale}${link.href}`}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <div className="lz-foot__end">
+          <p>
             © {year} {name} · {rights}
           </p>
-          <p className="m-0">
-            {company.legalName} · {copy.registration}: <span dir="ltr">{company.registration}</span> ·{" "}
-            {copy.taxRegistration}: <span dir="ltr">{company.taxRegistration}</span>
+          <div className="lz-foot__set">
+            <LocaleSwitcher />
+            <ThemeToggle />
+          </div>
+          <p className="lz-foot__legal">
+            <span>{company.legalName}</span> <span>{company.address}</span>{" "}
+            {registered ? (
+              <span>
+                {copy.registration} <bdi>{company.registration}</bdi>
+              </span>
+            ) : null}{" "}
+            <span>
+              {copy.taxRegistration} <bdi>{company.taxRegistration}</bdi>
+            </span>
           </p>
-          <span className="lz-foot__spacer" />
-          <SocialLinks locale={locale} links={socialLinksOf(settings)} />
-          <LocaleSwitcher />
-          <ThemeToggle />
         </div>
       </div>
     </footer>

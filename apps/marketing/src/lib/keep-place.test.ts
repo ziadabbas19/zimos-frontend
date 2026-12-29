@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { keepPlace, keepTop, notePlaceBeforeMenu, restorePlace } from "./keep-place";
+import { keepPlace, keepTop, restorePlace } from "./keep-place";
 
 /**
  * The place kept across a language switch (lib/keep-place.ts), on a page
  * drawn by hand: jsdom lays nothing out, so every element gets a top and a
  * height in the page, and the window scrolls over them. `units` stands for a
- * page drawn at a zoom, where the window's scroll steps and the drawn
- * positions disagree (landing.css: html zoom 0.9).
+ * page the reader has zoomed, where the window's scroll steps and the drawn
+ * positions can disagree.
  */
 
 type Box = { y: number; h: number };
@@ -24,17 +24,15 @@ function page(html: string, layout: Record<string, Box>) {
   for (const [selector, box] of Object.entries(layout)) boxes.set(document.querySelector(selector)!, box);
 }
 
-const SHEET = 420; // the phone sheet, open under the bar
-
-/** An open sheet grows the sticky header, which pushes the whole page down. */
-const pushed = () => (document.querySelector(".lz-sheet")?.hasAttribute("hidden") === false ? SHEET : 0);
+const SHEET = 420; // the phone sheet, open under the bar and over the page
+const sheetOpen = () => document.querySelector(".lz-sheet")?.hasAttribute("hidden") === false;
 
 function rectOf(el: Element): DOMRect {
   if (el.classList.contains("lz-top__in")) return new DOMRect(0, 16, viewport.width, BAR);
-  if (el.classList.contains("lz-sheet")) return new DOMRect(0, 16 + BAR, viewport.width, pushed());
+  if (el.classList.contains("lz-sheet")) return new DOMRect(0, 16 + BAR, viewport.width, sheetOpen() ? SHEET : 0);
   const box = boxes.get(el);
   if (!box) return new DOMRect(0, 0, 0, 0);
-  return new DOMRect(0, box.y + pushed() - scroll, viewport.width, box.h);
+  return new DOMRect(0, box.y - scroll, viewport.width, box.h);
 }
 
 function depth(el: Element): number {
@@ -54,7 +52,7 @@ beforeEach(() => {
   Object.defineProperty(window, "innerHeight", { configurable: true, value: viewport.height });
   Object.defineProperty(window, "innerWidth", { configurable: true, value: viewport.width });
   document.elementsFromPoint = (_x: number, y: number) =>
-    [...boxes.keys(), document.querySelector(".lz-top__in")!]
+    [...boxes.keys(), document.querySelector(".lz-top__in")!, document.querySelector(".lz-sheet")!]
       .filter((el) => {
         const r = rectOf(el);
         return y >= r.top && y < r.bottom;
@@ -145,32 +143,18 @@ describe("keepPlace / restorePlace", () => {
     expect(Math.abs(third.top + 0.2 * third.height - LINE)).toBeLessThan(1);
   });
 
-  for (const anchored of [false, true]) {
-    it(`on a phone, a language picked in the menu keeps the place from before the menu opened (${anchored ? "the browser makes up for the sheet" : "the sheet pushes the page down"})`, () => {
-      Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 }); // a phone held upright
-      arabic();
-      scroll = 1600 + 250 - LINE; // reading the second step, halfway in
-      notePlaceBeforeMenu(); // the menu button, before the sheet opens
-      document.querySelector(".lz-sheet")!.removeAttribute("hidden");
-      if (anchored) scroll += SHEET; // scroll anchoring keeps the page still under the sheet
-      keepPlace("/en");
-
-      english(); // the new page opens with the sheet closed
-      scroll = 1600 + 250 - LINE;
-      restorePlace("/en");
-
-      const second = rectOf(document.querySelector("#how li:nth-child(2)")!);
-      expect(second.top + 0.5 * second.height).toBeCloseTo(LINE, 0);
-    });
-  }
-
-  it("the place noted for the menu is not used once the sheet is closed again", () => {
+  it("on a phone, a language picked in the open menu keeps the place under the menu", () => {
     arabic();
-    scroll = 0;
-    notePlaceBeforeMenu(); // opened at the top, then closed
-    scroll = 1600 + 250 - LINE;
+    scroll = 1600 + 250 - LINE; // reading the second step, halfway in
+    document.querySelector(".lz-sheet")!.removeAttribute("hidden"); // it lies over the page and moves nothing
     keepPlace("/en");
-    expect(JSON.parse(sessionStorage.getItem("lz-place") ?? "null")).toMatchObject({ root: "#how", trail: [1, 1] });
+
+    english();
+    scroll = 1600 + 250 - LINE;
+    restorePlace("/en");
+
+    const second = rectOf(document.querySelector("#how li:nth-child(2)")!);
+    expect(second.top + 0.5 * second.height).toBeCloseTo(LINE, 0);
   });
 
   it("keeps the top of the page as the top", () => {

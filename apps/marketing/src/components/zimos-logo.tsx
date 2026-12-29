@@ -28,6 +28,9 @@ import * as React from "react";
 const cn = (...classes: Array<string | undefined | false>) =>
   classes.filter(Boolean).join(" ");
 
+/** Both exports' own size: it keeps the logo's place in the header until the picture is in. */
+const EXPORT = { width: 750, height: 256 } as const;
+
 export type ZimosLogoSurface = "auto" | "light" | "dark";
 
 interface ZimosLogoProps {
@@ -63,6 +66,8 @@ export function ZimosLogo({
         <img
           className="zimos-logo-on-light"
           src={`${basePath}/zimos-logo-light.png`}
+          width={EXPORT.width}
+          height={EXPORT.height}
           alt=""
           draggable={false}
           style={{ height }}
@@ -73,6 +78,8 @@ export function ZimosLogo({
         <img
           className="zimos-logo-on-dark"
           src={`${basePath}/zimos-logo-dark.png`}
+          width={EXPORT.width}
+          height={EXPORT.height}
           alt=""
           draggable={false}
           style={{ height }}

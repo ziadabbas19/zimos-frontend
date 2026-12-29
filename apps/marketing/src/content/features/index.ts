@@ -3,8 +3,8 @@ import { ar } from "./ar";
 import { en } from "./en";
 import type { FeaturesCopy } from "./types";
 
-export { FEATURE_SECTION_IDS, HOME_CARD_IDS } from "./types";
-export type { FeatureItem, FeatureSection, FeatureSectionId, FeaturesCopy, HomeCardId } from "./types";
+export { FEATURE_SECTION_IDS } from "./types";
+export type { FeatureItem, FeatureSection, FeatureSectionId, FeaturesCopy } from "./types";
 
 const copies: Record<Locale, FeaturesCopy> = { ar, en };
 

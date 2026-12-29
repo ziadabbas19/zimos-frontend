@@ -1,0 +1,776 @@
+/* ------------------------------------------------------------------ *
+ * The three sections on an order's money: the orders that may come back
+ * (components/risky-orders.tsx), one order followed (order-journey.tsx) and a
+ * month's sum (profit-statement.tsx). The home page shows the second; a page
+ * that shows one imports this after home.css.
+ * ------------------------------------------------------------------ */
+
+/* ══ The orders that may come back ═══════════════════════════════════ */
+.zm-risk {
+  overflow-x: clip;
+}
+
+.zm-risk__in {
+  display: grid;
+  gap: var(--s-5) var(--s-7);
+}
+
+.zm-risk ul {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zm-risk h3 {
+  margin: 0;
+  font-size: var(--t-h3);
+}
+
+.zm-risk li p {
+  margin: 0.15rem 0 0;
+  color: var(--color-ink-soft);
+}
+
+.zm-risk .lz-link {
+  margin-block-start: var(--s-3);
+}
+
+.zm-risk figure {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.zm-risk figcaption {
+  max-inline-size: 40rem;
+  margin-block-start: var(--s-3);
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
+}
+
+.zm-risk__table {
+  display: none;
+}
+
+.zm-risk__cards {
+  max-inline-size: 23.875rem;
+}
+
+@media (max-width: 639px) {
+  /* A phone sees the orders first, then reads where the chance comes from. */
+  .zm-risk__words {
+    display: contents;
+  }
+
+  .zm-risk .lz-head {
+    margin-block-end: 0;
+  }
+
+  .zm-risk figure {
+    order: 1;
+  }
+
+  .zm-risk ul {
+    order: 2;
+  }
+
+  .zm-risk .lz-link {
+    order: 3;
+    justify-self: start;
+    margin: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  .zm-risk__in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 23.875rem);
+    align-items: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zm-risk__in {
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+
+  .zm-risk__cards {
+    display: none;
+  }
+
+  /* Never so small that its rows can't be read: it runs off the page's end instead. */
+  .zm-risk__table {
+    display: block;
+    min-inline-size: 50rem;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-window);
+  }
+}
+
+/* ══ One order, followed ═════════════════════════════════════════════
+   A dark ground (landing.css `.lz-panel`), so its colours are the dark
+   theme's in either. The steps, and the order's card that goes along. */
+.zm-road {
+  padding-block: var(--s-section) clamp(2.5rem, 1.5rem + 4vw, 5rem);
+}
+
+.zm-steps,
+.zm-money ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zm-steps li {
+  display: grid;
+  gap: var(--s-5);
+  padding-block-end: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+}
+
+.zm-steps li > * {
+  min-inline-size: 0;
+}
+
+.zm-steps p {
+  max-inline-size: 36rem;
+  margin: var(--s-2) 0 0;
+  color: var(--color-ink-soft);
+}
+
+.zm-steps h3 {
+  margin: var(--s-1) 0 0;
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.375rem);
+}
+
+.zm-steps .zm-steps__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-3);
+  margin: 0;
+  font-size: var(--t-sm);
+}
+
+.zm-steps__meta b {
+  color: var(--color-primary);
+  font-weight: var(--w-title);
+}
+
+.zm-steps .zm-steps__money {
+  margin-block-start: var(--s-3);
+  color: var(--color-ink);
+  font-weight: var(--w-label);
+}
+
+.zm-steps .zm-deal {
+  max-inline-size: 24rem;
+  margin: 0;
+}
+
+/* The store's ink on the store's paper, not the dark ground's. */
+.zm-steps .zm-deal .zm-deal__row {
+  max-inline-size: none;
+  margin: 0;
+  color: var(--shop-ink);
+}
+
+.zm-steps .zm-deal .zm-deal__add {
+  max-inline-size: none;
+  margin: 0;
+  color: #fff;
+}
+
+/* The deliveries' stops, close together as on a tracking page. */
+.zm-deal.is-deliver {
+  gap: 0;
+}
+
+.zm-deal .zm-deal__row > img {
+  inline-size: auto;
+  block-size: 2.25rem;
+}
+
+.zm-deal__box {
+  block-size: 6.5rem;
+  fill: color-mix(in srgb, var(--shop-buy) 10%, #fff);
+  stroke: var(--shop-buy);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.zm-deal__box path + path {
+  fill: none;
+}
+
+/* The order's sum: a cost hangs from the end of what was left before it. */
+.zm-order-sum {
+  --side-start: left;
+  --side-end: right;
+
+  display: grid;
+  gap: var(--s-3);
+  max-inline-size: 28rem;
+  margin: 0;
+}
+
+[dir="rtl"] .zm-order-sum {
+  --side-start: right;
+  --side-end: left;
+}
+
+.zm-order-sum > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem var(--s-4);
+}
+
+.zm-order-sum dt {
+  color: var(--color-ink-soft);
+}
+
+.zm-order-sum dd {
+  display: contents;
+}
+
+.zm-order-sum b {
+  grid-area: 1 / 2;
+  color: var(--color-danger);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--w-label);
+}
+
+.zm-order-sum dd::after,
+.zm-order-sum i {
+  grid-area: 2 / 1 / auto / -1;
+  block-size: 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.zm-order-sum dd::after {
+  content: "";
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+
+.zm-order-sum i {
+  z-index: 1;
+  inline-size: max(3px, var(--size));
+  margin-inline-start: var(--from);
+  background: var(--color-danger);
+}
+
+.zm-order-sum .is-sum :is(dt, b) {
+  color: var(--color-ink);
+}
+
+.zm-order-sum .is-sum i {
+  background: var(--night-bar);
+}
+
+.zm-order-sum .is-end {
+  align-items: baseline;
+  margin-block-start: var(--s-2);
+  padding-block-start: var(--s-3);
+  border-block-start: 1px solid var(--color-line);
+}
+
+.zm-order-sum .is-end :is(dt, b) {
+  color: var(--color-ink);
+  font-weight: var(--w-title);
+}
+
+.zm-order-sum .is-end b {
+  padding-block-end: 0.2rem;
+  font-size: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
+  line-height: 1.2;
+}
+
+/* What is left when all is paid was earned: green, as everywhere on the page. */
+.zm-order-sum .is-end b {
+  color: var(--color-success);
+}
+
+.zm-order-sum .is-end i {
+  background: var(--color-success);
+}
+
+/* The card. On a phone it is a strip at the window's foot, for as long as the steps are read. */
+.zm-money {
+  position: sticky;
+  inset-block-end: var(--s-3);
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background: var(--color-paper-raised);
+  box-shadow: var(--shadow-window);
+}
+
+.zm-money__order {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 var(--s-3);
+}
+
+.zm-money__order img {
+  grid-row: span 2;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0.2rem;
+  border-radius: var(--r-sm);
+  background: #fff;
+  object-fit: contain;
+}
+
+.zm-money__order p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.zm-money__order p b {
+  white-space: nowrap;
+  font-size: var(--t-sm);
+  font-weight: var(--w-title);
+}
+
+.zm-money__order p span,
+.zm-money ol {
+  display: none;
+}
+
+/* Where the order is now. */
+.zm-money em {
+  justify-self: start;
+  color: var(--night-blue);
+  font-size: var(--t-xs);
+  font-style: normal;
+  font-weight: var(--w-label);
+  line-height: 1.4;
+}
+
+.zm-money__left {
+  display: contents;
+}
+
+/* The smallest phones: the amount needs the picture's room. */
+@media (max-width: 359px) {
+  .zm-money__order {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zm-money__order img {
+    display: none;
+  }
+}
+
+.zm-money__left p {
+  display: grid;
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  text-align: end;
+}
+
+.zm-money__left b {
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--w-title);
+  white-space: nowrap;
+}
+
+.is-before .zm-money__left b {
+  color: var(--color-danger);
+}
+
+.zm-money__bar {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 2px;
+  block-size: 0.25rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+}
+
+.zm-money__bar i {
+  flex: 1 0 0;
+  background: var(--night-bar);
+  transition: background-color var(--d-enter) var(--ease);
+}
+
+.is-before .zm-money__bar i {
+  background: var(--color-line);
+}
+
+.is-before .zm-money__bar i.is-spent {
+  background: var(--color-danger);
+}
+
+:is(.is-due, .is-paid) .zm-money__bar i.is-spent {
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+
+.zm-back {
+  display: grid;
+  gap: var(--s-3) var(--s-6);
+  margin-block-start: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  padding: var(--s-5);
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background: var(--color-paper-raised);
+}
+
+.zm-back h3 {
+  margin: 0;
+  font-size: var(--t-h3);
+}
+
+.zm-back p {
+  max-inline-size: 44rem;
+  margin: var(--s-1) 0 0;
+  color: var(--color-ink-soft);
+}
+
+.zm-back b {
+  color: var(--color-danger);
+  font-size: 1.5rem;
+  font-weight: var(--w-title);
+  white-space: nowrap;
+}
+
+.zm-note {
+  margin: var(--s-4) 0 0;
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
+}
+
+@media (min-width: 640px) {
+  .zm-back {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .zm-steps li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--s-6);
+    align-items: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zm-road__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--s-8);
+  }
+
+  .zm-steps li:last-child {
+    padding-block-end: 0;
+  }
+
+  /* The whole card, in sight from the first step to the last. */
+  .zm-money {
+    inset-block: 6.5rem auto;
+    grid-template-columns: minmax(0, 1fr);
+    align-self: start;
+    gap: 0;
+    padding: var(--s-5);
+    border-radius: 1.5rem;
+  }
+
+  .zm-money__order {
+    align-items: start;
+    padding-block-end: var(--s-4);
+    border-block-end: 1px solid var(--color-line);
+  }
+
+  .zm-money__order img {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  .zm-money__order p span {
+    display: block;
+    color: var(--color-ink-soft);
+    font-size: var(--t-xs);
+  }
+
+  .zm-money em {
+    margin-block-start: 0.4rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 1rem;
+    background: var(--color-primary-soft);
+  }
+
+  .zm-money ol {
+    display: grid;
+    padding-block: var(--s-3);
+  }
+
+  .zm-money li {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding-block: 0.4rem;
+    padding-inline-start: 1.5rem;
+    color: var(--color-ink-soft);
+    font-size: var(--t-sm);
+    transition: color var(--d-enter) var(--ease);
+  }
+
+  .zm-money li::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0.95rem;
+    inset-inline-start: 0;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border: 1.5px solid var(--color-line-strong);
+    border-radius: 50%;
+    transition:
+      background-color var(--d-enter) var(--ease),
+      border-color var(--d-enter) var(--ease),
+      box-shadow var(--d-enter) var(--ease);
+  }
+
+  .zm-money li.is-read {
+    color: var(--color-ink);
+  }
+
+  .zm-money li.is-read::before {
+    border-color: var(--night-bar);
+    background: var(--night-bar);
+  }
+
+  .zm-money li.is-at::before {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--night-bar) 26%, transparent);
+  }
+
+  /* When a step was, once it has been. */
+  .zm-money small {
+    color: var(--color-ink-soft);
+    font-size: 0.75rem;
+    opacity: 0;
+    transition: opacity var(--d-enter) var(--ease);
+  }
+
+  .zm-money .is-read small {
+    opacity: 1;
+  }
+
+  .zm-money__left {
+    display: block;
+    padding: var(--s-4);
+    border-radius: 1rem;
+    background: var(--color-paper);
+    transition: background-color var(--d-enter) var(--ease);
+  }
+
+  .zm-money__left p {
+    font-size: var(--t-xs);
+    text-align: start;
+  }
+
+  .zm-money__left b {
+    font-size: 2rem;
+    line-height: 1.3;
+  }
+
+  .zm-money__bar {
+    block-size: 0.5rem;
+    margin-block-start: var(--s-3);
+  }
+
+  /* The profit: the one filled thing on the card. */
+  .is-end .zm-money__left {
+    background: var(--color-success-soft);
+  }
+
+  .is-end .zm-money__left b {
+    color: var(--color-success);
+  }
+
+  .is-end .zm-money__bar i:not(.is-spent) {
+    background: var(--color-success);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The amount and the state change with a step, and are seen to. */
+  .zm-money__left b,
+  .zm-money em {
+    animation: zm-left var(--d-enter) var(--ease);
+  }
+
+  @keyframes zm-left {
+    from {
+      opacity: 0;
+      transform: translateY(0.35rem);
+    }
+  }
+}
+
+/* ══ A month's sum ═══════════════════════════════════════════════════ */
+.zm-profit {
+  background: var(--color-night);
+  color: #fff;
+}
+
+.zm-profit .lz-h {
+  color: #fff;
+  font-size: clamp(1.5rem, 0.95rem + 3.1vw, 3rem);
+}
+
+.zm-profit .lz-h em {
+  color: var(--night-blue);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.zm-profit .lz-lead {
+  color: var(--night-text);
+}
+
+.zm-sum {
+  --side-start: left;
+  --side-end: right;
+
+  margin: 0;
+}
+
+[dir="rtl"] .zm-sum {
+  --side-start: right;
+  --side-end: left;
+}
+
+.zm-sum > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-1) var(--s-4);
+  padding-block: 0.55rem;
+}
+
+.zm-sum dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-3);
+  color: var(--night-text);
+}
+
+.zm-sum small {
+  white-space: nowrap;
+  color: var(--night-quiet);
+  font-size: var(--t-xs);
+}
+
+.zm-sum dd {
+  display: contents;
+}
+
+.zm-sum b {
+  grid-area: 1 / 2;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--w-text);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.zm-sum i {
+  grid-column: 1 / -1;
+  block-size: 0.5rem;
+  margin-inline-start: var(--from);
+  inline-size: max(3px, var(--size));
+  border-radius: 0.25rem;
+  background: var(--night-off);
+}
+
+/* What a line is, where it is easily taken for another. */
+.zm-sum p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--night-quiet);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+.zm-sum .is-sum dt,
+.zm-sum .is-sum b {
+  color: #fff;
+  font-weight: var(--w-title);
+}
+
+.zm-sum .is-sum i {
+  background: var(--night-bar);
+}
+
+.zm-sum .is-end dt,
+.zm-sum .is-end b {
+  font-size: 1.25rem;
+}
+
+.zm-sum .is-end i {
+  background: #fff;
+}
+
+.zm-profit .lz-link {
+  margin-block-start: var(--s-4);
+  color: var(--night-blue);
+}
+
+.zm-profit :focus-visible {
+  outline-color: var(--night-blue);
+}
+
+@media (min-width: 768px) {
+  .zm-sum > div {
+    grid-template-columns: clamp(16rem, 32%, 24rem) minmax(0, 1fr) 9rem;
+    column-gap: var(--s-6);
+    align-items: center;
+    padding-block: 0.65rem;
+  }
+
+  .zm-sum p {
+    grid-area: 2 / 1;
+  }
+
+  .zm-sum i {
+    grid-area: 1 / 2;
+    block-size: 0.75rem;
+  }
+
+  .zm-sum b {
+    grid-area: 1 / 3;
+  }
+}
+
+/* As its line comes in, a sum is drawn from its start, and a cost from where it was taken off. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .zm-sum i,
+    .zm-order-sum i {
+      transform-origin: var(--side-end);
+      animation: zm-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .zm-sum .is-sum i,
+    .zm-order-sum .is-sum i {
+      transform-origin: var(--side-start);
+    }
+
+    @keyframes zm-draw {
+      from {
+        transform: scaleX(0);
+      }
+    }
+  }
+}

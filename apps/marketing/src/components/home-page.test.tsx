@@ -1,303 +1,546 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createElement } from "react";
-import type { ReactNode } from "react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FEATURE_SECTION_IDS, getFeatures } from "@/content/features";
+import { GROWTH_SCREENS, getHome } from "@/content/home";
+import { JOURNEY_STEPS, PAY_METHODS, SHOP_COLOURS, TOUR_SCREENS } from "@/content/home/types";
 import { getDictionary } from "@/i18n/dictionaries";
-import { I18nProvider } from "@/i18n/provider";
+import { formatPrice } from "@/lib/format";
 import type { PublicOffer } from "@/lib/plan-offer";
-import { GALLERY, GALLERY_FIRST } from "@/lib/store-shots";
-import { HomeEffects } from "./home-effects";
-import { HomeFaq } from "./home-faq";
-import { HomeHeader } from "./home-header";
-import { HomePlans } from "./home-plans";
+import { LAB_PRICE, MONTH_LINES, ORDER_LINES, ORDER_PROFIT, ORDER_RECEIVED, ORDER_RETURN_LOSS, SAMPLE_MONTH, SAMPLE_ORDER } from "@/lib/sample-store";
+import { ROLE_AREAS, TEAM_ROLES } from "@/lib/team-roles";
+import { GALLERY, GALLERY_FIRST, GALLERY_LOOKS, HERO_STORES, LIVE_STORES, heroShot } from "@/lib/store-shots";
+import { DataSafety } from "./data-safety";
+import { Faq } from "./faq";
+import { FeatureIndex } from "./feature-index";
+import { FinalCta } from "./final-cta";
+import { GrowthTools } from "./growth-tools";
+import { Hero } from "./hero";
+import { HomePricing } from "./home-pricing";
+import { Integrations } from "./integrations";
 import { OrderJourney } from "./order-journey";
+import type { PlanNotes } from "./plan-tag";
+import { ProductTour } from "./product-tour";
+import { ProfitStatement } from "./profit-statement";
+import { StartSteps } from "./start-steps";
+import { StoreLab } from "./store-lab";
 import { StoreShowcase } from "./store-showcase";
+import { StoreViewer } from "./store-viewer";
+import { Stories } from "./stories";
 
 /**
- * The home page's own parts (app/[locale]/page.tsx): the plans with both
- * cycles in the HTML, the header, the stores gallery, the questions, and the
- * motion that starts once the page is idle.
+ * The home page's sections (app/[locale]/page.tsx), each on its own: what is
+ * in the HTML before any script, where its links and buttons go, and that
+ * every figure is the API's or the sample store's.
  */
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/en" }));
 // Next's Link needs the app router: a plain link, without the props an <a> has no use for.
 vi.mock("next/link", () => ({
-  default: ({ href, children, onClick, className, "aria-label": label }: { href: string; children: ReactNode; onClick?: () => void; className?: string; "aria-label"?: string }) =>
-    createElement("a", { href, onClick, className, "aria-label": label }, children),
+  default: ({ href, className, children }: { href: string; className?: string; children: ReactNode }) => createElement("a", { href, className }, children),
 }));
 
-const en = getDictionary("en");
+const en = getHome("en");
+const ar = getHome("ar");
+const pounds = (amount: number) => formatPrice(amount * 100, "EGP", "en");
+const REGISTER = "https://app.zimos.co/register";
 
-let media: Record<string, boolean>;
 beforeEach(() => {
-  media = {};
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: media[query] ?? false, media: query, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
   vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })));
 });
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  document.documentElement.className = "";
-  document.body.innerHTML = "";
+  document.documentElement.removeAttribute("dir");
 });
 
+const plan = { currency: "EGP", trialDays: 0, maxStores: 1, maxFunnelsPerMonth: 5, softOrderQuota: 1000, features: ["funnels", "custom_domain"] } satisfies Partial<PublicOffer["plans"][number]>;
 const offer: PublicOffer = {
   plans: [
-    { id: "starter", name: "Starter", currency: "EGP", monthlyPrice: 31900, yearlyPrice: 319000, trialDays: 0, maxStores: 1, maxFunnelsPerMonth: 5, softOrderQuota: 1000, features: ["funnels", "custom_domain"] },
-    { id: "max", name: "Max", currency: "EGP", monthlyPrice: 111900, yearlyPrice: 1119000, trialDays: 0, maxStores: null, maxFunnelsPerMonth: null, softOrderQuota: null, features: ["email_campaigns"] },
+    { ...plan, id: "pro", name: "Pro", monthlyPrice: 91900, yearlyPrice: 919000 },
+    { ...plan, id: "starter", name: "Starter", monthlyPrice: 51900, yearlyPrice: 519000 },
   ],
-  payPerOrder: { id: "payg", name: "Pay per order", currency: "EGP", feePerOrder: 75, freeOrders: 50, feeChargedAt: "confirmation" },
+  payPerOrder: { id: "payg", name: "Pay per order", currency: "EGP", feePerOrder: 100, freeOrders: 0, feeChargedAt: "placement", feeGivenBack: false },
 };
 
-describe("the home page's plans", () => {
-  it("puts both cycles' prices in the HTML, for a reader without script", () => {
-    const { container } = render(createElement(HomePlans, { initial: offer, copy: en.pricing, locale: "en" }));
-    const text = container.textContent ?? "";
-    for (const figure of ["319", "3,190", "1,119", "11,190"]) expect(text).toContain(figure);
-    expect(container.querySelectorAll(".zm-m").length).toBeGreaterThan(0);
-    expect(container.querySelectorAll(".zm-y").length).toBeGreaterThan(0);
-  });
+const NOTES: PlanNotes = { offer, label: getDictionary("en").pricing.onPlans, locale: "en" };
 
-  it("switches the cycle with two radios the tag manager knows, and signs up for the plan and cycle", () => {
-    const { container } = render(createElement(HomePlans, { initial: offer, copy: en.pricing, locale: "en" }));
-    const radios = [...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
-    expect(radios.map((r) => r.name)).toEqual(["home-pricing-cycle", "home-pricing-cycle"]);
-    expect(radios[1].classList.contains("cycle-yearly")).toBe(true);
-    const starter = screen.getByRole("heading", { name: "Starter" }).closest("li")!;
-    expect(starter.getAttribute("aria-labelledby")).toBe(screen.getByRole("heading", { name: "Starter" }).id);
-    const links = [...starter.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["https://app.zimos.co/register?plan=starter&cycle=monthly", "https://app.zimos.co/register?plan=starter&cycle=yearly"]);
-    fireEvent.click(radios[1]);
-    expect(radios[1].checked).toBe(true);
-  });
+/** A line of the copy as it reads, without the marks of its key words. */
+const words = (text: string) => text.replaceAll("**", "");
 
-  it("marks the middle of three plans, with its badge and the sky button, and no other", () => {
-    const three: PublicOffer = {
-      plans: [offer.plans[0], { ...offer.plans[0], id: "pro", name: "Pro", monthlyPrice: 71900, yearlyPrice: 719000 }, offer.plans[1]],
-      payPerOrder: offer.payPerOrder,
-    };
-    const { container } = render(createElement(HomePlans, { initial: three, copy: en.pricing, locale: "en" }));
-    const hot = container.querySelectorAll(".zp-plan--hot");
-    expect(hot).toHaveLength(1);
-    expect([...container.querySelectorAll(".zp-plan")].indexOf(hot[0])).toBe(1);
-    expect(hot[0].getAttribute("aria-labelledby")).toBe(screen.getByRole("heading", { name: "Pro" }).id);
-    expect(hot[0].querySelector(".zp-badge")?.textContent).toBe(en.pricing.mostPopular);
-    expect([...hot[0].querySelectorAll("a")].every((a) => a.classList.contains("zp-btn--hot"))).toBe(true);
-    expect(container.querySelectorAll(".zp-badge")).toHaveLength(1);
-    // The others keep the blue button.
-    expect([...container.querySelectorAll(".zp-plan:not(.zp-plan--hot) a")].every((a) => a.className === "zp-btn")).toBe(true);
-    cleanup();
-    // Two plans: no badge at all.
-    const { container: two } = render(createElement(HomePlans, { initial: offer, copy: en.pricing, locale: "en" }));
-    expect(two.querySelector(".zp-plan--hot, .zp-badge")).toBeNull();
-  });
-
-  it("writes the price large between its currency and its period, billed monthly under it", () => {
-    const { container } = render(createElement(HomePlans, { initial: offer, copy: en.pricing, locale: "en" }));
-    const monthly = container.querySelector(".zp-plan .zm-m")!;
-    const price = monthly.querySelector(".zp-price")!;
-    expect([...price.children].map((part) => part.textContent)).toEqual(["EGP", "319", en.pricing.perMonth]);
-    expect(price.querySelector("strong")?.textContent).toBe("319");
-    expect(monthly.querySelector(".zp-psub")?.textContent).toBe(en.pricing.billedMonthly);
-    // The limits as chips, the button at the card's foot.
-    expect([...container.querySelectorAll(".zp-plan")[0].querySelectorAll(".zp-lim span")].map((chip) => chip.textContent)).toEqual(["Stores: 1", "Funnels a month: 5", "Orders a month: 1,000"]);
-    expect(container.querySelectorAll(".zp-plan")[0].lastElementChild?.classList.contains("zp-buy")).toBe(true);
-  });
-
-  it("offers pay per order as its own wide card, and says so kindly when there is no plan", () => {
-    render(createElement(HomePlans, { initial: offer, copy: en.pricing, locale: "en" }));
-    const ppo = screen.getByRole("listitem", { name: "Pay per order" });
-    expect(ppo.classList.contains("zp-ppo--wide")).toBe(true);
-    expect(ppo.querySelector(".zp-ppo-price")?.textContent?.replace(/\s+/g, " ")).toBe("EGP 0.75 / order");
-    expect(screen.getByRole("heading", { name: en.pricing.payPerOrder.title }).closest("li")).toBe(ppo);
-    const link = ppo.querySelector("a")!;
-    expect(link.getAttribute("href")).toBe("https://app.zimos.co/register?plan=payg");
-    expect(link.className).toBe("zp-btn zp-btn--dark");
-    cleanup();
-    render(createElement(HomePlans, { initial: null, copy: en.pricing, locale: "en" }));
-    expect(screen.getByText(en.pricing.comingSoon)).toBeTruthy();
-  });
-});
-
-describe("the order's journey", () => {
-  const ar = getDictionary("ar");
-  const phone = (container: HTMLElement) => container.querySelector<HTMLElement>(".zm-jph")!;
-  const open = (name: string) => fireEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
-
-  it("fills the confirmation queue: its three counts, the order on the call and three more", () => {
-    const { container } = render(createElement(OrderJourney, { copy: en.journey }));
-    open(en.journey.steps[2].title);
-    const screenText = phone(container).textContent ?? "";
-    for (const count of en.journey.demo.counts) expect(screenText).toContain(`${count.value}${count.label}`);
-    expect(phone(container).querySelectorAll(".zm-qcount > span")).toHaveLength(3);
-    expect(phone(container).querySelector(".zm-q:not(.zm-q--slim)")?.textContent).toContain(en.journey.demo.orderNumber);
-    const next = [...phone(container).querySelectorAll<HTMLElement>(".zm-q--slim")];
-    expect(next.map((card) => card.querySelector("b")?.textContent)).toEqual(["Order 1043", "Order 1044", "Order 1045"]);
-    // One after the other: each waits a little longer.
-    expect(next.map((card) => card.style.getPropertyValue("--k"))).toEqual(["0", "1", "2"]);
-  });
-
-  it("gives the shipment its courier, the sum to collect, the address, the code, the road and when it arrives", () => {
-    const { container } = render(createElement(OrderJourney, { copy: ar.journey }));
-    open(ar.journey.steps[3].title);
-    const screenText = phone(container).textContent ?? "";
-    const { courier, collect, deliverTo, expected, statuses, statusTimes } = ar.journey.demo;
-    for (const line of [courier, collect, deliverTo, expected]) expect(screenText).toContain(`${line.label}${line.value}`);
-    expect(screenText).toContain("ZM-20481-EG");
-    expect([...phone(container).querySelectorAll(".zm-tl li")].map((li) => li.textContent)).toEqual(statuses.map((status, k) => `${status}${statusTimes[k]}`));
-  });
-
-  it("draws the profit with the week's seven bars and how the week went", () => {
-    const { container } = render(createElement(OrderJourney, { copy: en.journey }));
-    open(en.journey.steps[4].title);
-    const bars = [...phone(container).querySelectorAll<HTMLElement>(".zm-bars i")];
-    expect(bars).toHaveLength(7);
-    expect(bars.every((bar) => /^\d+%$/.test(bar.style.getPropertyValue("--h")))).toBe(true);
-    expect(phone(container).textContent).toContain(`${en.journey.demo.week.label}${en.journey.demo.week.value}`);
-  });
-
-  it("keeps the phone's tab bar on every screen, the first tab open, and the phone out of the reading order", () => {
-    const { container } = render(createElement(OrderJourney, { copy: en.journey }));
-    for (const step of en.journey.steps) {
-      open(step.title);
-      const tabs = [...phone(container).querySelectorAll(".zm-tabbar > i")];
-      expect(tabs).toHaveLength(4);
-      expect(tabs.map((tab) => tab.classList.contains("on"))).toEqual([true, false, false, false]);
+describe("the words to read first", () => {
+  it("are marked in pairs, twice in a line at most, and never shown with their marks", () => {
+    for (const copy of [ar, en]) {
+      const lines: string[] = [];
+      JSON.stringify(copy, (_, value) => (typeof value === "string" ? (lines.push(value), value) : value));
+      const marked = lines.filter((line) => line.includes("**"));
+      expect(marked.length).toBeGreaterThan(5);
+      for (const line of marked) expect([2, 4], line).toContain(line.split("**").length - 1);
+      // These go out as plain text, where a mark would be read as it is written.
+      expect(JSON.stringify([copy.meta, copy.faq, copy.final])).not.toContain("**");
     }
-    expect(phone(container).closest("[aria-hidden]")).not.toBeNull();
-  });
-
-  it("writes every word of the drawings in both languages", () => {
-    const keys = (value: unknown): string[] =>
-      value && typeof value === "object" ? Object.entries(value).flatMap(([key, inner]) => [key, ...keys(inner).map((k) => `${key}.${k}`)]) : [];
-    expect(keys(ar.journey.demo)).toEqual(keys(en.journey.demo));
-  });
-});
-
-describe("the home page's header", () => {
-  const renderHeader = () => render(createElement(I18nProvider, { value: { locale: "en", dir: "ltr", dict: { nav: en.nav } } }, createElement(HomeHeader)));
-
-  it("links each section by the id the other pages' header uses", () => {
-    renderHeader();
-    const nav = screen.getAllByRole("navigation", { name: en.nav.primaryLabel })[0];
-    expect([...nav.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["#templates", "#benefits", "#how", "#growth", "#pricing", "#faq"]);
-    expect([...nav.querySelectorAll("a")].every((a) => a.dataset.nav === a.getAttribute("href")!.slice(1))).toBe(true);
-  });
-
-  it("opens its sheet from the menu button and closes it on Escape", () => {
-    renderHeader();
-    const menu = screen.getByRole("button", { name: en.nav.openMenu });
-    fireEvent.click(menu);
-    expect(menu.getAttribute("aria-expanded")).toBe("true");
-    expect(document.getElementById(menu.getAttribute("aria-controls")!)!.hidden).toBe(false);
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.getByRole("button", { name: en.nav.openMenu }).getAttribute("aria-expanded")).toBe("false");
+    const { container } = render(createElement(DataSafety, { copy: en.safety, locale: "en", notes: NOTES }));
+    for (const { body } of en.safety.facts) expect(container.textContent).toContain(words(body));
+    expect(container.textContent).not.toContain("**");
+    expect(container.querySelectorAll(".lz-key")).toHaveLength(en.safety.facts.length);
+    // Each is known by its sign before it is read.
+    expect(container.querySelectorAll(".lz-sign svg")).toHaveLength(en.safety.facts.length);
   });
 });
 
-describe("the stores gallery", () => {
-  it("shows the first six, every store on asking, and a kind on its own", () => {
+describe("the page", () => {
+  // Behind such a boundary React writes a section at the end of the document, hidden: a link to it found it too late.
+  it("holds every section in its own place, none of them waiting behind a boundary", () => {
+    const code = readFileSync(join(__dirname, "../app/[locale]/page.tsx"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(code).not.toMatch(/Suspense|lazy\(|dynamic\(/);
+  });
+});
+
+describe("the opening", () => {
+  it("says what is made here in the page's title, and leads to the sign-up and to the templates", () => {
+    render(createElement(Hero, { copy: en.hero, templates: en.templates, locale: "en", offer }));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en.hero.title.join(" "));
+    expect(screen.getByRole("link", { name: en.hero.primaryCta }).getAttribute("href")).toBe(REGISTER);
+    expect(screen.getByRole("link", { name: en.hero.secondaryCta }).getAttribute("href")).toBe("#templates");
+  });
+
+  it("states the lowest monthly price and one order's fee as the console has them, and no price when it can't be asked", () => {
+    const terms = (given: PublicOffer | null) => {
+      const { container, unmount } = render(createElement(Hero, { copy: en.hero, templates: en.templates, locale: "en", offer: given }));
+      const text = container.querySelector(".zm-hero__terms")!.textContent!.replace(/\s+/g, " ");
+      unmount();
+      return text;
+    };
+    const free = words(en.hero.terms.free);
+    expect(terms(offer)).toBe(`${free}from EGP 519 a month or EGP 1 an order`);
+    expect(terms({ ...offer, payPerOrder: null })).toBe(`${free}from EGP 519 a month`);
+    expect(terms(null)).toBe(free);
+    expect(free).not.toMatch(/\d/);
+  });
+
+  it("keeps the wall of stores behind it a decoration, never ahead of the store in front", () => {
+    const { container } = render(createElement(Hero, { copy: en.hero, templates: en.templates, locale: "en", offer }));
+    expect(container.querySelector(".zm-wall")!.getAttribute("aria-hidden")).toBe("true");
+    for (const img of container.querySelectorAll<HTMLImageElement>(".zm-wall img")) {
+      expect(img.alt).toBe("");
+      expect(img.getAttribute("loading")).toBe("lazy");
+    }
+  });
+
+  it("shows one store on both devices, asked for ahead of the page's other pictures, and another kind on a press", () => {
+    const { container } = render(createElement(Hero, { copy: en.hero, templates: en.templates, locale: "en", offer }));
+    const shown = () => [...container.querySelectorAll(".zm-stage img")].map((img) => img.getAttribute("src"));
+    const first = HERO_STORES[0];
+    expect(shown()).toEqual([heroShot(first.look, "en", "desk"), heroShot(first.look, "en", "phone")]);
+    for (const img of container.querySelectorAll<HTMLImageElement>(".zm-stage img")) {
+      expect(img.getAttribute("fetchpriority")).toBe("high");
+      expect(img.alt).toContain(en.templates.names[first.look]);
+      expect(Number(img.getAttribute("width")) * Number(img.getAttribute("height"))).toBeGreaterThan(0);
+    }
+    // Each goes by what it sells, and no two by the same name; a merchant's own is shown as it is live.
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(HERO_STORES.map(({ look, kind, byKind }) => (byKind ? en.templates.kinds[kind] : en.templates.names[look])));
+    expect(new Set(screen.getAllByRole("button").map((b) => b.textContent)).size).toBe(HERO_STORES.length);
+    const { look } = HERO_STORES.find((store) => LIVE_STORES[store.look])!;
+    fireEvent.click(screen.getByRole("button", { name: en.templates.names[look] }));
+    expect(shown()).toEqual(["desk", "phone"].map((device) => `/stores/live/${LIVE_STORES[look].id}-${device}.webp`));
+    // A template shown here is one of the gallery's, so its credit is on the credits page.
+    for (const { look } of HERO_STORES) expect(GALLERY_LOOKS).toContain(look);
+  });
+});
+
+describe("the product tour", () => {
+  const shown = (container: HTMLElement) => container.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])')!;
+
+  it("has every screen's words in the HTML, one screen shown at a time", () => {
+    const { container } = render(createElement(ProductTour, { copy: en.tour, locale: "en" }));
+    for (const name of TOUR_SCREENS) {
+      const text = en.tour.screens[name];
+      expect(container.textContent).toContain(text.title);
+      for (const point of text.points) expect(container.textContent).toContain(point.body);
+    }
+    expect(container.querySelectorAll('[role="tabpanel"]:not([hidden])')).toHaveLength(1);
+    fireEvent.click(screen.getByRole("tab", { name: en.tour.screens.orders.tab }));
+    expect(within(shown(container)).getByRole("heading", { level: 3 }).textContent).toBe(en.tour.screens.orders.title);
+  });
+
+  it("changes windows from the tab's own side, and only for someone who takes the motion", async () => {
+    const doc = document as unknown as { startViewTransition?: unknown };
+    const page = document.documentElement;
+    const sides: (string | undefined)[] = [];
+    let end = () => {};
+    doc.startViewTransition = (change: () => void) => {
+      sides.push(page.dataset.tour);
+      change();
+      return { ready: Promise.resolve(), finished: new Promise<void>((done) => (end = done)) };
+    };
+    const media = vi.spyOn(window, "matchMedia");
+    const motion = (less: boolean) => media.mockReturnValue({ matches: less } as MediaQueryList);
+    try {
+      motion(false);
+      const { container } = render(createElement(ProductTour, { copy: en.tour, locale: "en" }));
+      const tabs = screen.getAllByRole("tab");
+      fireEvent.click(tabs[2]);
+      expect(shown(container).id).toBe(tabs[2].getAttribute("aria-controls"));
+      fireEvent.click(tabs[1]);
+      page.dir = "rtl";
+      fireEvent.click(tabs[3]);
+      fireEvent.keyDown(screen.getByRole("tablist"), { key: "Home" });
+      expect(shown(container).id).toBe(tabs[0].getAttribute("aria-controls"));
+      expect(sides).toEqual(["from-right", "from-left", "from-left"]);
+      end();
+      await vi.waitFor(() => expect(page.dataset.tour).toBeUndefined());
+
+      motion(true);
+      fireEvent.click(tabs[4]);
+      expect(sides).toHaveLength(3);
+      expect(shown(container).id).toBe(tabs[4].getAttribute("aria-controls"));
+    } finally {
+      media.mockRestore();
+      page.dir = "";
+      delete doc.startViewTransition;
+    }
+  });
+
+  it("is one stop for Tab, and its arrows go the way the page reads", () => {
+    render(createElement(ProductTour, { copy: en.tour, locale: "en" }));
+    const tab = (at: number) => screen.getAllByRole("tab")[at];
+    const press = (key: string) => fireEvent.keyDown(screen.getByRole("tablist"), { key });
+    expect(screen.getAllByRole("tab").map((el) => el.tabIndex)).toEqual(TOUR_SCREENS.map((_, i) => (i === 0 ? 0 : -1)));
+    press("ArrowRight");
+    expect(tab(1).getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(tab(1));
+    press("End");
+    press("ArrowRight");
+    expect(tab(0).getAttribute("aria-selected")).toBe("true");
+    document.documentElement.dir = "rtl";
+    press("ArrowLeft");
+    expect(tab(1).getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("keeps a chosen place lit and close, until it is chosen again or the whole screen is asked for", () => {
+    const { container } = render(createElement(ProductTour, { copy: en.tour, locale: "en" }));
+    const point = within(shown(container)).getByRole("button", { name: new RegExp(en.tour.screens[TOUR_SCREENS[0]].points[1].title) });
+    fireEvent.click(point);
+    expect(point.getAttribute("aria-pressed")).toBe("true");
+    expect([...shown(container).querySelectorAll(".zm-place")].map((el) => el.classList.contains("is-lit"))).toEqual([false, true, false]);
+    expect(shown(container).querySelector(".zm-view__stage")!.classList.contains("is-close")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: en.tour.whole }));
+    expect(point.getAttribute("aria-pressed")).toBe("false");
+    expect(shown(container).querySelector(".is-lit, .is-close")).toBeNull();
+    // Its number on the screen does the same for a pointer, and is no stop for the keyboard.
+    const pin = shown(container).querySelectorAll<HTMLButtonElement>(".zm-pin")[1];
+    expect(pin.tabIndex).toBe(-1);
+    fireEvent.click(pin);
+    expect(point.getAttribute("aria-pressed")).toBe("true");
+  });
+});
+
+describe("the templates", () => {
+  const cards = (container: HTMLElement) => container.querySelectorAll(".zm-stores__grid > li:not([hidden])").length;
+
+  it("show the first six, every one on asking, and a kind on its own", () => {
     const { container } = render(createElement(StoreShowcase, { copy: en.templates, locale: "en" }));
-    const shown = () => container.querySelectorAll(".zm-sgrid > li:not([hidden])").length;
-    expect(container.querySelectorAll(".zm-sgrid > li")).toHaveLength(GALLERY.length);
-    expect(shown()).toBe(GALLERY_FIRST);
+    expect(container.querySelectorAll(".zm-stores__grid > li")).toHaveLength(GALLERY.length);
+    expect(cards(container)).toBe(GALLERY_FIRST);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${en.templates.kinds.food}`) }));
+    expect(cards(container)).toBe(GALLERY.filter((store) => store.kind === "food").length);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${en.templates.kinds.all}`) }));
     fireEvent.click(screen.getByRole("button", { name: en.templates.showAll.replace("{n}", String(GALLERY.length)) }));
-    expect(shown()).toBe(GALLERY.length);
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(en.templates.kinds.food) }));
-    expect(shown()).toBe(GALLERY.filter((store) => store.kind === "food").length);
+    expect(cards(container)).toBe(GALLERY.length);
   });
 
-  it("links each card to the store's whole page, for a reader without script", () => {
-    render(createElement(StoreShowcase, { copy: en.templates, locale: "en" }));
-    const first = screen.getAllByRole("link", { name: en.templates.view })[0];
+  it("are links to the whole page of each store, for a reader without script", () => {
+    const { container } = render(createElement(StoreShowcase, { copy: en.templates, locale: "en" }));
+    const first = container.querySelector<HTMLAnchorElement>(".zm-store[data-template]")!;
     expect(first.getAttribute("href")).toBe(`/stores/full/look-${GALLERY[0].look}-en-desk.webp`);
+    expect(first.dataset.template).toBe(GALLERY[0].look);
+    expect(first.textContent).toContain(en.templates.names[GALLERY[0].look]);
+  });
+
+  it("say which are merchants' own live stores, and the viewer leads to them", () => {
+    const { container } = render(createElement(StoreShowcase, { copy: en.templates, locale: "en" }));
+    for (const card of container.querySelectorAll<HTMLAnchorElement>(".zm-store")) {
+      const live = Boolean(LIVE_STORES[card.dataset.template!]);
+      expect(card.textContent!.includes(en.templates.liveBadge), card.dataset.template).toBe(live);
+    }
+    cleanup();
+    const open = (look: string) => render(createElement(StoreViewer, { copy: en.templates, locale: "en", list: [], at: GALLERY_LOOKS.indexOf(look), onMove() {}, onClose() {} }));
+    open("25");
+    expect(screen.getByRole("link", { name: en.templates.visit, hidden: true }).getAttribute("href")).toBe("https://www.nare-eg.store");
+    cleanup();
+    open("12");
+    expect(screen.queryByRole("link", { name: en.templates.visit, hidden: true })).toBeNull();
+  });
+
+  it("open large on either device, and go to the one beside them within the kind", () => {
+    const onMove = vi.fn();
+    const { container } = render(createElement(StoreViewer, { copy: en.templates, locale: "en", list: [0, 5, 6], at: 5, onMove, onClose() {} }));
+    const picture = () => container.querySelector(".zm-viewer__page img")!.getAttribute("src");
+    expect(picture()).toBe(`/stores/full/look-${GALLERY[5].look}-en-desk.webp`);
+    fireEvent.click(screen.getByRole("button", { name: en.templates.onPhone, hidden: true }));
+    expect(picture()).toBe(`/stores/full/look-${GALLERY[5].look}-en-phone.webp`);
+    fireEvent.click(screen.getByRole("button", { name: en.templates.next, hidden: true }));
+    fireEvent.click(screen.getByRole("button", { name: en.templates.previous, hidden: true }));
+    expect(onMove.mock.calls).toEqual([[6], [0]]);
+    expect(screen.getByRole("link", { name: en.templates.cta, hidden: true }).getAttribute("href")).toBe(REGISTER);
+  });
+});
+
+describe("the small store to try", () => {
+  const lab = () => render(createElement(StoreLab, { lab: en.lab, payments: en.payments, locale: "en" }));
+
+  it("takes the name and the colour typed and picked, in both its sections", () => {
+    const { container } = lab();
+    const names = () => [...container.querySelectorAll(".zm-shop__bar b")].map((el) => el.textContent);
+    const grounds = () => [...container.querySelectorAll<HTMLElement>(".zm-lab__ground")].map((el) => el.style.getPropertyValue("--shop"));
+    expect(names()).toEqual([en.lab.namePlaceholder, en.lab.namePlaceholder]);
+    fireEvent.change(screen.getByLabelText(en.lab.nameLabel), { target: { value: "Dar Sara" } });
+    expect(names()).toEqual(["Dar Sara", "Dar Sara"]);
+    fireEvent.change(screen.getByLabelText(en.lab.nameLabel), { target: { value: "  " } });
+    expect(names()).toEqual([en.lab.namePlaceholder, en.lab.namePlaceholder]);
+
+    const before = grounds()[0];
+    fireEvent.click(screen.getByRole("radio", { name: en.lab.colours.green }));
+    expect(grounds()[0]).not.toBe(before);
+    expect(new Set(grounds()).size).toBe(1);
+    expect(screen.getAllByRole("radio")).toHaveLength(SHOP_COLOURS.length + PAY_METHODS.length);
+  });
+
+  it("goes from its button to the ways to pay, one explained at a time, at the price of what it sells", () => {
+    const { container } = lab();
+    expect(screen.getByRole("link", { name: en.lab.buy }).getAttribute("href")).toBe("#payments");
+    const how = () => [...container.querySelectorAll('[aria-live] > div:not([hidden])')].map((el) => el.querySelector("h3")!.textContent);
+    expect(how()).toEqual([en.payments.methods.cash.title]);
+    fireEvent.click(screen.getByRole("radio", { name: new RegExp(`^${en.payments.methods.wallet.title}`) }));
+    expect(how()).toEqual([en.payments.methods.wallet.title]);
+    for (const price of container.querySelectorAll(".zm-shop__item p, .zm-shop__line b")) expect(price.textContent).toBe(pounds(LAB_PRICE));
+    // The ways known by a logo wear it, on the choice and in the summary.
+    expect([...container.querySelectorAll(".zm-pay .zm-pay__logos img")].map((img) => img.getAttribute("src"))).toEqual(["instapay", "vodafone", "orange", "we"].map((logo) => `/payments/${logo}.png`));
+    expect(container.querySelectorAll('[aria-live] > div:not([hidden]) .zm-pay__logos img')).toHaveLength(3);
+  });
+});
+
+describe("the way to a live store", () => {
+  it("is five steps, and says which cost nothing and which one is paid for", () => {
+    const { container } = render(createElement(StartSteps, { copy: en.start }));
+    const steps = [...container.querySelectorAll(".zm-start li")];
+    expect(steps.map((li) => li.querySelector("h3")!.textContent)).toEqual(en.start.steps.map((step) => step.title));
+    expect(steps.map((li) => li.classList.contains("is-paid"))).toEqual([false, false, false, false, true]);
+    expect(steps[0].textContent).toContain(en.start.free);
+    expect(steps[4].textContent).toContain(en.start.paid);
+    expect(screen.getByRole("link", { name: en.start.cta }).getAttribute("href")).toBe(REGISTER);
+  });
+});
+
+describe("the offers on the customer's phone", () => {
+  it("are three screens, each described, and the way to every marketing tool", () => {
+    const { container } = render(createElement(GrowthTools, { copy: en.growth, locale: "en", notes: NOTES }));
+    for (const id of GROWTH_SCREENS) {
+      expect(screen.getByRole("heading", { level: 3, name: en.growth.screens[id].title })).toBeTruthy();
+      expect(screen.getByRole("img", { name: en.growth.screens[id].alt })).toBeTruthy();
+    }
+    // What each adds is the difference its own picture shows.
+    const adds = [...container.querySelectorAll(".zm-grow__adds strong")].map((el) => el.textContent);
+    expect(adds).toEqual(["+360", "+350", "+950"]);
+    expect(en.growth.screens.offer.alt).toMatch(/EGP 450, two for 810/);
+    expect(en.growth.screens.form.alt).toMatch(/79,900, a case added for 350 .* 80,250/);
+    expect(en.growth.screens.after.alt).toContain("EGP 950 instead of 1,100");
+    expect(screen.getByRole("link", { name: en.growth.link }).getAttribute("href")).toBe("/en/features#marketing");
+  });
+});
+
+describe("one order, followed", () => {
+  it("is whole in the HTML: its steps in order, who does each, and the sum down to the profit", () => {
+    const { container } = render(createElement(OrderJourney, { copy: en.journey, locale: "en" }));
+    expect([...container.querySelectorAll(".zm-steps h3")].map((el) => el.textContent)).toEqual(JOURNEY_STEPS.map((id) => en.journey.steps[id].title));
+    for (const id of JOURNEY_STEPS) if (id !== "profit") expect(screen.getByRole("img", { name: en.journey.steps[id].alt })).toBeTruthy();
+    // The transfer's drawing says what its words are worked out from.
+    expect(en.journey.steps.transfer.alt).toContain(ORDER_RECEIVED.toLocaleString("en"));
+    const lines = [...container.querySelectorAll(".zm-order-sum > div")];
+    const kept = ["value", "profit"];
+    expect(lines.map((line) => line.querySelector("dd")!.textContent)).toEqual(ORDER_LINES.map(({ id, amount }) => `${kept.includes(id) ? "" : "−"}${pounds(amount)}`));
+    expect(container.querySelector(".zm-steps li:last-child .zm-steps__money")!.textContent).toContain(pounds(ORDER_PROFIT));
+    expect(container.querySelector(".zm-back")!.textContent).toContain(pounds(ORDER_RETURN_LOSS));
+    // Its card says the same without script: every step done, and the profit in hand.
+    const card = screen.getByRole("complementary", { name: en.journey.cardLabel });
+    expect(card.textContent).toContain(SAMPLE_ORDER.number);
+    expect(card.textContent).toContain(en.journey.steps.profit.status);
+    expect([...card.querySelectorAll("li")].every((step) => step.classList.contains("is-read"))).toBe(true);
+    expect(card.querySelector(".zm-money__left b")!.textContent).toBe(pounds(ORDER_PROFIT));
+  });
+
+  it("draws the order's sum on one scale: a cost hangs from the end of what was left before it", () => {
+    const { container } = render(createElement(OrderJourney, { copy: en.journey, locale: "en" }));
+    let left = 100;
+    for (const [i, bar] of [...container.querySelectorAll<HTMLElement>(".zm-order-sum i")].entries()) {
+      const from = parseFloat(bar.style.getPropertyValue("--from"));
+      const size = parseFloat(bar.style.getPropertyValue("--size"));
+      if (["value", "profit"].includes(ORDER_LINES[i].id)) {
+        expect(from).toBe(0);
+        expect(size).toBeCloseTo(left, 1);
+      } else {
+        expect(from + size).toBeCloseTo(left, 1);
+        left = from;
+      }
+    }
+  });
+
+  it("leaves no amount unfilled, in either language", () => {
+    for (const [locale, copy] of [["en", en], ["ar", ar]] as const) {
+      const { container, unmount } = render(createElement(OrderJourney, { copy: copy.journey, locale }));
+      expect(container.textContent).not.toMatch(/[{}]/);
+      unmount();
+    }
+  });
+});
+
+describe("a month's sum", () => {
+  it("draws each line from where the one above it stopped, on one scale", () => {
+    const { container } = render(createElement(ProfitStatement, { copy: en.profit, locale: "en" }));
+    const heading = screen.getByRole("heading", { level: 2 }).textContent;
+    expect(heading).toBe(en.profit.heading.replace("{sales}", pounds(SAMPLE_MONTH.total.amount)).replace("{profit}", pounds(SAMPLE_MONTH.profit.amount)));
+    const bars = [...container.querySelectorAll<HTMLElement>(".zm-sum i")].map((bar) => ({
+      from: parseFloat(bar.style.getPropertyValue("--from")),
+      size: parseFloat(bar.style.getPropertyValue("--size")),
+    }));
+    expect(bars).toHaveLength(MONTH_LINES.length);
+    let end = 0;
+    bars.forEach(({ from, size }, i) => {
+      if (!MONTH_LINES[i].sum) expect(from + size, MONTH_LINES[i].id).toBeCloseTo(end, 1);
+      else expect(from).toBe(0);
+      end = MONTH_LINES[i].sum ? size : from;
+    });
+  });
+
+  it("says under the lines merchants mix up what each is, and under the last what it leaves out", () => {
+    const { container } = render(createElement(ProfitStatement, { copy: en.profit, locale: "en" }));
+    for (const note of Object.values(en.profit.notes)) expect(screen.getByText(note)).toBeTruthy();
+    expect(container.querySelector(".zm-sum > div:last-child p")!.textContent).toBe(en.profit.notes.profit);
+  });
+});
+
+describe("what it does, works with and keeps safe", () => {
+  it("opens each outcome's own part of the features page", () => {
+    render(createElement(FeatureIndex, { copy: en.features, locale: "en" }));
+    expect(en.features.groups.map((group) => group.id)).toEqual(["build", "sell", "manage", "grow", "analyze"]);
+    for (const { title, section } of en.features.groups) {
+      expect(FEATURE_SECTION_IDS).toContain(section);
+      expect(screen.getByRole("link", { name: title }).getAttribute("href")).toBe(`/en/features#${section}`);
+    }
+    // Each is a picture, told whole to whoever does not see it.
+    for (const { alt } of en.features.groups) expect(screen.getByRole("img", { name: alt })).toBeTruthy();
+    expect(ar.features.groups.map((group) => group.section)).toEqual(en.features.groups.map((group) => group.section));
+  });
+
+  it("says of each thing how it is joined, so nothing done by hand reads as a connection", () => {
+    render(createElement(Integrations, { copy: en.integrations, notes: NOTES }));
+    // The whole list is in sight, with nothing to press.
+    expect(screen.getByRole("heading", { level: 3, name: en.integrations.all }).closest("details")).toBeNull();
+    const shipping = screen.getByRole("heading", { level: 4, name: "Shipping" }).parentElement!;
+    const rows = within(shipping).getAllByRole("listitem");
+    expect(rows.map((row) => row.querySelector("small")!.textContent)).toEqual([en.integrations.ways.direct, en.integrations.ways.manual]);
+    // The same things, joined the same way, in both languages.
+    const shape = (copy: typeof en) => copy.integrations.groups.map(({ rows }) => rows.map(({ way, plan, items }) => [way, plan, items.map((item) => item.mark ?? null)]));
+    expect(shape(ar)).toEqual(shape(en));
+  });
+
+  it("opens a tool at a time, with the plans that have it beside its title, and holds every tool's words in the HTML", () => {
+    const whatsapp = { ...offer, plans: [{ ...offer.plans[0], features: ["whatsapp_confirmation"] }, offer.plans[1]] } as PublicOffer;
+    const { container } = render(createElement(Integrations, { copy: en.integrations, notes: { ...NOTES, offer: whatsapp } }));
+    const open = () => container.querySelectorAll<HTMLElement>(".zm-tools__answer > div:not([hidden])");
+    for (const tool of en.integrations.tools) {
+      for (const words of [tool.body.replaceAll("**", ""), ...tool.example]) expect(container.textContent).toContain(words);
+      fireEvent.click(screen.getByRole("button", { name: tool.name }));
+      expect(open()).toHaveLength(1);
+      expect(open()[0].textContent).toContain(tool.title);
+      expect(open()[0].querySelector(".lz-plans")?.textContent).toBe(tool.plan ? "On Pro" : undefined);
+    }
+  });
+
+  it("says what is true of the data, and leads to what each role opens", () => {
+    render(createElement(DataSafety, { copy: en.safety, locale: "en", notes: NOTES }));
+    for (const { title } of en.safety.facts) expect(screen.getByRole("heading", { level: 3, name: title })).toBeTruthy();
+    const { link } = en.safety.facts.find((fact) => fact.link)!;
+    expect(screen.getByRole("link", { name: link!.label }).getAttribute("href")).toBe("/en/features#team");
+  });
+
+  it("draws which parts of the store each role opens, as the API gives the roles", () => {
+    render(createElement(DataSafety, { copy: en.safety, locale: "en", notes: NOTES }));
+    const { names, areas } = getFeatures("en").roles;
+    for (const { id, opens } of TEAM_ROLES) {
+      const row = screen.getByRole("rowheader", { name: names[id] }).parentElement!;
+      expect([...row.querySelectorAll(".is-open")].map((cell) => cell.textContent)).toEqual(ROLE_AREAS.filter((area) => (opens as readonly string[]).includes(area)).map((area) => areas[area]));
+    }
+  });
+
+  it("names beside a thing the plans that have it, as the API lists them, and nothing when all do or none can be read", () => {
+    const team = (given: PublicOffer | null) => {
+      const { container, unmount } = render(createElement(DataSafety, { copy: en.safety, locale: "en", notes: { ...NOTES, offer: given } }));
+      const tags = [...container.querySelectorAll(".lz-plans")].map((el) => el.textContent);
+      unmount();
+      return tags;
+    };
+    const [pro, starter] = offer.plans;
+    const withTeam = { ...pro, features: [...pro.features, "staff_accounts"] };
+    expect(team({ ...offer, plans: [withTeam, starter] })).toEqual(["On Pro"]);
+    expect(team({ ...offer, plans: [withTeam] })).toEqual([]);
+    expect(team(null)).toEqual([]);
+  });
+});
+
+describe("merchants' own words", () => {
+  it("are not there while there are none, and nothing stands in for them", () => {
+    expect(en.stories.items).toEqual([]);
+    expect(ar.stories.items).toEqual([]);
+    expect(render(createElement(Stories, { copy: en.stories })).container.innerHTML).toBe("");
+  });
+
+  it("are printed under the merchant's name with a link to the store", () => {
+    const story = { quote: "Words of the merchant.", name: "A merchant", store: "store.example", href: "https://store.example" };
+    render(createElement(Stories, { copy: { heading: en.stories.heading, items: [story] } }));
+    const figure = screen.getByRole("figure");
+    expect(within(figure).getByText(story.quote).closest("blockquote")).not.toBeNull();
+    expect(within(figure).getByRole("link", { name: story.store }).getAttribute("href")).toBe(story.href);
   });
 });
 
 describe("the questions", () => {
-  it("are native disclosures, one open at a time, the first open", () => {
-    const { container } = render(createElement(HomeFaq, { copy: en.faq, locale: "en" }));
+  it("are native disclosures with their answers in the HTML, and links that keep the language", () => {
+    const { container } = render(createElement(Faq, { heading: en.faq.heading, contactLink: en.faq.contactLink, items: en.faq.items, locale: "en" }));
     const details = [...container.querySelectorAll("details")];
     expect(details).toHaveLength(en.faq.items.length);
-    expect(new Set(details.map((d) => d.getAttribute("name")))).toEqual(new Set(["zm-faq"]));
-    expect(details.map((d) => d.open)).toEqual(details.map((_, i) => i === 0));
+    expect(details.some((el) => el.open)).toBe(false);
+    for (const item of en.faq.items) expect(container.textContent).toContain(item.answer);
+    expect(screen.getByRole("link", { name: en.faq.contactLink }).getAttribute("href")).toBe("/en/contact");
+    for (const { link } of en.faq.items) if (link) expect(container.querySelector(`a[href="/en${link.href}"]`)).not.toBeNull();
+    expect(ar.faq.items).toHaveLength(en.faq.items.length);
   });
 });
 
-describe("the home page's motion", () => {
-  type Entry = { target: Element; isIntersecting: boolean };
-  let observers: { cb: (entries: Entry[]) => void; observed: Element[] }[];
-
-  beforeEach(() => {
-    observers = [];
-    vi.stubGlobal(
-      "IntersectionObserver",
-      class {
-        observed: Element[] = [];
-        cb: (entries: Entry[]) => void;
-        constructor(cb: (entries: Entry[]) => void) {
-          this.cb = cb;
-          observers.push(this);
-        }
-        observe(el: Element) {
-          this.observed.push(el);
-        }
-        unobserve() {}
-        disconnect() {}
-      },
-    );
-    vi.stubGlobal("requestIdleCallback", (fn: () => void) => {
-      fn();
-      return 1;
-    });
-    vi.stubGlobal("cancelIdleCallback", () => {});
+describe("the closing band", () => {
+  it("says what an account asks for, and has the way in and the way back", () => {
+    render(createElement(FinalCta, { copy: en.final, locale: "en" }));
+    // Its stores are a picture of the answer: nothing for a screen reader to stop at.
+    expect(screen.queryAllByRole("img")).toHaveLength(0);
+    expect(screen.getByText(en.final.body)).toBeTruthy();
+    expect(screen.getByRole("link", { name: en.final.primaryCta }).getAttribute("href")).toBe(REGISTER);
+    expect(screen.getByRole("link", { name: en.final.secondaryCta }).getAttribute("href")).toBe("https://app.zimos.co/login");
   });
+});
 
-  const page = () => {
-    document.body.innerHTML = `<div class="zm"><section class="zm-sec"><p class="rv" id="up"></p><p class="rv" id="down"></p><a class="zm-btn" data-mag id="mag" href="#"></a></section></div>`;
-    const at = (id: string, top: number) =>
-      vi.spyOn(document.getElementById(id)!, "getBoundingClientRect").mockReturnValue({ top, bottom: top + 40, left: 100, right: 300, width: 200, height: 40, x: 100, y: top, toJSON() {} } as DOMRect);
-    at("up", 100);
-    at("down", 5000);
-    at("mag", 200);
-  };
-
-  it("shows at once what is on screen, and reveals the rest as it comes into view", () => {
-    page();
-    render(createElement(HomeEffects));
-    expect(document.documentElement.classList.contains("zm-fx")).toBe(true);
-    expect(document.getElementById("up")!.classList.contains("is-in")).toBe(true);
-    expect(document.getElementById("down")!.classList.contains("is-in")).toBe(false);
-    act(() => observers[0].cb([{ target: document.getElementById("down")!, isIntersecting: true }]));
-    expect(document.getElementById("down")!.classList.contains("is-in")).toBe(true);
-  });
-
-  it("moves nothing for someone who asked for less motion", () => {
-    media["(prefers-reduced-motion: reduce)"] = true;
-    media["(hover: hover) and (pointer: fine)"] = true;
-    page();
-    render(createElement(HomeEffects));
-    expect(document.documentElement.classList.contains("zm-fx")).toBe(false);
-    expect(observers[0].observed.some((el) => el.id === "mag")).toBe(false);
-  });
-
-  it("lets a button follow a mouse a few pixels at most", async () => {
-    media["(hover: hover) and (pointer: fine)"] = true;
-    page();
-    vi.stubGlobal("requestAnimationFrame", (fn: FrameRequestCallback) => {
-      fn(0);
-      return 1;
-    });
-    render(createElement(HomeEffects));
-    const mag = document.getElementById("mag")!;
-    act(() => observers[0].cb([{ target: mag, isIntersecting: true }]));
-    const move = new MouseEvent("pointermove", { clientX: 260, clientY: 230 }) as MouseEvent & { pointerType: string };
-    Object.defineProperty(move, "pointerType", { value: "mouse" });
-    window.dispatchEvent(move);
-    await waitFor(() => expect(mag.style.translate).not.toBe(""));
-    const [x, y] = mag.style.translate.split(" ").map((v) => Math.abs(parseFloat(v)));
-    expect(x).toBeLessThanOrEqual(4);
-    expect(y).toBeLessThanOrEqual(3);
+describe("the home page's plans", () => {
+  it("are the API's, with the short list only, and said kindly when there is none", () => {
+    const pricing = getDictionary("en").pricing;
+    const { container } = render(createElement(HomePricing, { copy: en.pricing, words: pricing, offer, locale: "en", talkHref: "https://wa.me/1" }));
+    expect(screen.getByRole("link", { name: en.pricing.talk.link }).getAttribute("href")).toBe("https://wa.me/1");
+    expect(screen.getAllByRole("heading", { level: 3 }).map((el) => el.textContent)).toEqual(["Pro", "Starter", pricing.payPerOrder.name]);
+    expect(container.querySelector(".zp-compare, .zp-cost")).toBeNull();
+    expect([...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')].map((radio) => radio.name)).toEqual(["home-pricing-cycle", "home-pricing-cycle"]);
+    cleanup();
+    render(createElement(HomePricing, { copy: en.pricing, words: pricing, offer: null, locale: "en", talkHref: "https://wa.me/1" }));
+    expect(screen.getByText(pricing.comingSoon)).toBeTruthy();
   });
 });

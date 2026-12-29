@@ -1,4235 +1,2901 @@
-/* ══ The home page ═════════════════════════════════════════════════════
-   Everything here is scoped under `.zm` (the page's wrapper in
-   app/[locale]/page.tsx). Sizes are in rem, so one factor, `--s`, scales
-   the whole page through the root font size, only while `.zm` is on the
-   page (another page reached from here keeps its own sizes).
+/* ------------------------------------------------------------------ *
+ * The home page's own sections (`zm-*`), in the page's order, on the kit of
+ * landing.css and the tokens of globals.css. The stores and the product's
+ * screens are the pictures of this page; what is around them stays plain:
+ * hairlines, one blue, and space.
+ *
+ * Logical properties, so one stylesheet serves both languages. The places on
+ * the tour's screens are the exception: they are measured from a picture's
+ * left (components/product-tour.tsx).
+ * ------------------------------------------------------------------ */
 
-   Every other page is drawn at 0.9 from 601px up (landing.css, `zoom`). The
-   home page leaves that zoom off, since a zoomed page also shrinks its
-   viewport units and the hero would no longer fill the screen, and takes
-   the same 0.9 into `--s` instead: tablets look as they did. From 1024px up
-   the factor is 0.67 of that, so at 100% the page looks as the site did at
-   the browser's 67% (the owner, 2026-11-15). Phones keep full size. Text
-   that would get too small has a floor in px (`--t-*`).
-
-   Logical properties throughout: Arabic mirrors without extra rules, except
-   the few directional motions below. Entrance animations are written as
-   `from` keyframes, so with reduced motion everything simply stands still
-   where it belongs. Only transform and opacity are animated. */
-
-@import "./hero-scene.css";
-
-html:has(.zm) {
-  --s: 1;
-  zoom: 1;
-  font-size: calc(var(--s) * 100%);
-  scroll-padding-top: 6.5rem;
+/* ══ A screen in a phone, a screen in a window ═══════════════════════
+   `:where` keeps these below landing.css's `.lz-when-*`, which shows one of
+   a picture's two themes. */
+:where(.zm-window, .zm-phone, .zm-view__stage, .zm-store) picture {
+  display: block;
 }
 
-@media (min-width: 601px) {
-  html:has(.zm) {
-    --s: 0.9;
+:where(.zm-window, .zm-phone, .zm-view__stage) img {
+  inline-size: 100%;
+  /* A box rounded to the pixel never stretches the screen in it. */
+  object-fit: cover;
+}
+
+.zm-phone {
+  margin: 0;
+  padding: 0.4rem;
+  border-radius: 2.4rem;
+  background: var(--color-device);
+  box-shadow: var(--shadow-window);
+}
+
+.zm-phone img {
+  border-radius: 2rem;
+}
+
+/* A part of a screen, on a card of its own: the picture's edges are square. */
+.zm-cut {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-md);
+  background: var(--color-paper-raised);
+  box-shadow: var(--shadow-lift);
+}
+
+.zm-cut img {
+  inline-size: 100%;
+}
+
+/* ══ The opening ═════════════════════════════════════════════════════
+   A dark ground from the window's top: the words, the threads gathered at the
+   mark, and a whole store come up over its lower edge. */
+.zm-hero__ground {
+  /* Behind the bar that floats over it, and as far under the store as it stands over. */
+  --under: clamp(4rem, 8vw, 7rem);
+
+  isolation: isolate;
+  margin-block: -3.5rem 0;
+  padding-block: clamp(6.25rem, 5.5rem + 1.8vw, 8rem) var(--under);
+  overflow: clip;
+}
+
+/* The wall leans, and is wider and taller than the ground, so no corner of it shows. */
+.zm-wall {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: clip;
+}
+
+.zm-wall > div {
+  position: absolute;
+  inset: -12% -8%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1vw, 0.875rem);
+  transform: rotate(-9deg) scale(1.12);
+}
+
+.zm-wall > div > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: inherit;
+}
+
+.zm-wall img {
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--r-md);
+}
+
+/* The ground's own colour over it: nearly whole behind the words, thinner to the sides. */
+.zm-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 43rem 95% at 50% 46%,
+    color-mix(in srgb, var(--color-panel) 97%, transparent) 58%,
+    color-mix(in srgb, var(--color-panel) 62%, transparent)
+  );
+}
+
+@media (max-width: 899px) {
+  .zm-wall > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    inset-inline: -30%;
+  }
+
+  .zm-wall > div > div:nth-child(n + 4) {
+    display: none;
+  }
+
+  .zm-wall::after {
+    background: linear-gradient(
+      color-mix(in srgb, var(--color-panel) 91%, transparent) 55%,
+      color-mix(in srgb, var(--color-panel) 78%, transparent)
+    );
+  }
+}
+
+.zm-streams {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.zm-hero__copy {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.zm-hero h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.6rem + 2.9vw, 4.25rem);
+  line-height: var(--lh-display);
+  letter-spacing: var(--track-display);
+}
+
+.zm-hero h1 span {
+  display: block;
+  color: var(--color-primary);
+}
+
+.zm-hero__body {
+  max-inline-size: 38rem;
+  margin: var(--s-lead) 0 0;
+  color: var(--night-text);
+  font-size: var(--t-lg);
+}
+
+.zm-hero .lz-ctas {
+  justify-content: center;
+  margin-block-start: var(--s-5);
+}
+
+.zm-hero .lz-btn {
+  border-radius: 2rem;
+}
+
+.zm-hero .lz-btn--line {
+  background: var(--color-paper-raised);
+}
+
+/* What comes in, the mark, and what leaves it: across on a wide window, down on a phone. */
+.zm-throat {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  padding: var(--s-6) var(--gutter);
+}
+
+.zm-throat p {
+  margin: 0;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--color-line);
+  border-radius: 2rem;
+  background: var(--color-panel);
+  color: var(--night-text);
+  font-size: var(--t-sm);
+}
+
+.zm-throat p:last-child {
+  color: #fff;
+}
+
+@media (max-width: 899px) {
+  /* Who comes is said over the threads, where they are still apart; the mark is where they meet. */
+  .zm-throat p:first-child {
+    margin-block-end: clamp(7rem, 32vw, 9.5rem);
+    color: #fff;
+    font-size: var(--t-md);
+    font-weight: var(--w-label);
+    text-align: center;
+  }
+}
+
+/* On white, as on the app's own icon: the mark's fold is navy, and would be lost on the ground. */
+.zm-throat span {
+  display: grid;
+  place-items: center;
+  padding: 1.15rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5rem color-mix(in srgb, var(--night-bar) 16%, transparent),
+    0 0 0 1.1rem color-mix(in srgb, var(--night-bar) 7%, transparent);
+}
+
+/* Room for the threads at the sides of the words (components/order-streams.tsx turns them at the same width). */
+@media (min-width: 900px) {
+  .zm-throat {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    padding: 2.25rem clamp(1.5rem, 4vw, 4rem) 2.5rem;
+  }
+
+  .zm-throat p:first-child {
+    justify-self: start;
+  }
+
+  .zm-throat p:last-child {
+    justify-self: end;
+  }
+}
+
+/* What is free in a line, and the two prices as large as they matter. */
+.zm-hero__terms {
+  margin-block-start: var(--s-5);
+  color: var(--night-text);
+  font-size: var(--t-sm);
+}
+
+.zm-hero__terms p {
+  margin: 0;
+}
+
+.zm-hero__terms > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.6rem;
+  margin-block-start: var(--s-1);
+}
+
+.zm-hero__terms .zp-amount {
+  color: var(--color-ink);
+}
+
+.zm-hero__terms .lz-key {
+  color: var(--color-success);
+}
+
+.zm-hero__terms .zp-amount strong {
+  color: var(--color-accent);
+  font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem);
+}
+
+/* The sections' titles are one step larger here than on the other pages:
+   read alone, from the first to the last, they tell the whole offer. */
+.zm-hero ~ * {
+  --t-h2: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+}
+
+/* The page's buttons are as round as the bar over it. */
+.zm-hero ~ * .lz-btn {
+  border-radius: 2rem;
+}
+
+/* A light band among the dark grounds is set in as they are. */
+.zm-hero ~ .lz-band {
+  margin-inline: clamp(0.375rem, 1vw, 0.875rem);
+  border-radius: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem);
+}
+
+/* The kinds, as one switch. */
+.zm-stage__kinds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem;
+  inline-size: fit-content;
+  max-inline-size: min(100%, 70rem);
+  margin: 0 auto var(--s-4);
+  padding: 0.2rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1.6rem;
+  background: var(--color-paper-raised);
+}
+
+/* Where they are too many for one line they stand in rows, all in sight. */
+@media (max-width: 1099px) {
+  .zm-stage__kinds {
+    max-inline-size: 42rem;
+  }
+}
+
+.zm-stage__kinds button {
+  flex: 1 0 auto;
+  min-block-size: 2.75rem;
+  padding-inline: 0.9rem;
+  border: 0;
+  border-radius: 2rem;
+  background: none;
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: var(--w-label);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--d-press) var(--ease),
+    color var(--d-press) var(--ease);
+}
+
+.zm-stage__kinds button:hover {
+  color: var(--color-ink);
+}
+
+.zm-stage__kinds button[aria-pressed="true"] {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+/* An order comes in over the store. */
+.zm-stage__order {
+  position: absolute;
+  inset-block-end: 2%;
+  inset-inline-start: -0.5rem;
+  display: grid;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-radius: 1rem;
+  background: var(--color-device);
+  color: var(--night-text);
+  font-size: var(--t-xs);
+  line-height: 1.5;
+  rotate: -2deg;
+  box-shadow: var(--shadow-window);
+}
+
+.zm-stage__order b {
+  color: #fff;
+  font-size: var(--t-lg);
+  font-weight: var(--w-title);
+}
+
+/* The store stands over the ground's edge. */
+.zm-stage {
+  position: relative;
+  max-inline-size: 64rem;
+  margin: calc(-1 * clamp(4rem, 8vw, 7rem)) auto 0;
+  padding-block-end: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* The window, and the phone over its lower corner at the line's end: a store's
+   own words begin at its start. */
+.zm-stage__store {
+  position: relative;
+  padding-block-end: 7%;
+}
+
+.zm-stage img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.zm-stage__desk > img {
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  object-position: top;
+}
+
+.zm-stage__desk {
+  inline-size: 91%;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  background: var(--color-paper-raised);
+  box-shadow: var(--shadow-window);
+}
+
+/* The window's bar: its three lights. */
+.zm-stage__desk > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  block-size: 1.75rem;
+  padding-inline: 1.5rem;
+}
+
+.zm-stage__desk > div::before {
+  content: "";
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
+  background: var(--color-line-strong);
+  box-shadow:
+    -0.75rem 0 var(--color-line-strong),
+    0.75rem 0 var(--color-line-strong);
+  opacity: 0.6;
+}
+
+.zm-stage__phone {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: 25%;
+  padding: 0.25rem;
+  border-radius: clamp(0.9rem, 2vw, 1.5rem);
+  background: var(--color-device);
+  box-shadow: var(--shadow-window);
+}
+
+.zm-stage__phone img {
+  border-radius: clamp(0.7rem, 1.7vw, 1.3rem);
+}
+
+@media (max-width: 639px) {
+  /* The two ways side by side, each the whole width where they don't fit. */
+  .zm-hero .lz-btn {
+    flex: 1 0 auto;
+    padding-inline: 1rem;
+    font-size: var(--t-sm);
+  }
+
+  .zm-stage__kinds button {
+    padding-inline: 0.6rem;
+    font-size: var(--t-xs);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The wall's columns pass each other slowly, there and back, for as long as
+     the page is open (the owner, 2026-12-29). */
+  .zm-wall > div > div {
+    animation: zm-drift 40s ease-in-out infinite alternate both;
+  }
+
+  .zm-wall > div > div:nth-child(even) {
+    animation-direction: alternate-reverse;
+  }
+
+  @keyframes zm-drift {
+    from {
+      transform: translateY(-7%);
+    }
+
+    to {
+      transform: translateY(7%);
+    }
+  }
+
+  /* Once, as the page opens: the store comes up, then its order. */
+  .zm-stage {
+    animation: zm-come 900ms var(--ease) both;
+  }
+
+  .zm-stage__order {
+    animation: zm-drop var(--d-enter) var(--ease) 1500ms both;
+  }
+
+  @keyframes zm-come {
+    from {
+      transform: translateY(4.5rem) scale(0.98);
+    }
+  }
+
+  @keyframes zm-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-1rem) scale(0.92);
+    }
+  }
+}
+
+/* ══ A small store to try, and how it is paid ════════════════════════ */
+.zm-lab {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.zm-lab > * {
+  min-inline-size: 0;
+}
+
+.zm-lab .lz-head {
+  margin-block-end: var(--s-5);
+}
+
+.zm-lab__name {
+  display: grid;
+  gap: var(--s-2);
+  max-inline-size: 28rem;
+  font-weight: var(--w-label);
+}
+
+.zm-lab__name input {
+  min-block-size: 3.25rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--r-md);
+  background: var(--color-paper-raised);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: var(--w-text);
+}
+
+.zm-lab__name input::placeholder {
+  color: var(--color-ink-soft);
+}
+
+.zm-lab__ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s-3) var(--s-6);
+  margin-block-start: var(--s-5);
+}
+
+.zm-lab__ways button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--w-label);
+  cursor: pointer;
+}
+
+.zm-lab fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.zm-lab__colours {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.zm-lab__colours legend {
+  margin-block-end: var(--s-1);
+  font-weight: var(--w-label);
+}
+
+/* A finger's target around each colour. */
+.zm-lab__colours label {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  cursor: pointer;
+}
+
+.zm-lab__colours label:first-of-type {
+  margin-inline-start: -0.4rem;
+}
+
+.zm-lab__colours input {
+  appearance: none;
+  inline-size: 1.85rem;
+  block-size: 1.85rem;
+  margin: 0;
+  border: 2px solid var(--color-paper);
+  border-radius: 50%;
+  background: var(--shop);
+  box-shadow: 0 0 0 1px var(--color-line);
+  cursor: pointer;
+}
+
+.zm-lab__colours input:checked {
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+/* The store stands on a breath of its own colour. */
+.zm-lab__ground {
+  display: grid;
+  align-content: center;
+  padding: clamp(1rem, 4vw, 2.75rem);
+  border-radius: calc(var(--r-lg) * 1.5);
+  background: color-mix(in srgb, var(--shop) 9%, var(--color-paper));
+  transition: background-color var(--d-state) var(--ease);
+}
+
+.zm-lab__note {
+  margin: var(--s-4) 0 0;
+  color: var(--color-ink-soft);
+  font-size: var(--t-xs);
+  text-align: center;
+}
+
+.zm-shop {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border-radius: var(--r-lg);
+  background: #fff;
+  color: var(--shop-ink);
+  box-shadow: var(--shadow-lift);
+}
+
+.zm-shop p,
+.zm-shop h3 {
+  margin: 0;
+}
+
+.zm-shop__bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block-end: var(--s-3);
+  border-block-end: 1px solid var(--shop-line);
+}
+
+.zm-shop__bar b {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.25rem;
+  font-weight: var(--w-title);
+}
+
+.zm-shop__bar span {
+  flex: none;
+  color: var(--shop-quiet);
+  font-size: var(--t-sm);
+}
+
+.zm-shop__item {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2.5rem);
+  padding-block-start: clamp(1rem, 3vw, 1.75rem);
+}
+
+.zm-shop__item.is-flipped {
+  flex-direction: row-reverse;
+}
+
+.zm-shop__item img {
+  inline-size: 42%;
+  max-block-size: 15rem;
+  object-fit: contain;
+}
+
+.zm-shop__item > div {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.zm-shop__item small {
+  color: var(--shop);
+  font-size: var(--t-xs);
+  font-weight: var(--w-label);
+}
+
+.zm-shop__item h3 {
+  font-size: clamp(1.0625rem, 0.9rem + 0.8vw, 1.5rem);
+}
+
+.zm-shop__item p {
+  margin-block-start: var(--s-1);
+  font-weight: var(--w-label);
+}
+
+.zm-shop__item a {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  margin-block-start: var(--s-4);
+  border-radius: var(--r-sm);
+  background: var(--shop);
+  color: #fff;
+  font-size: var(--t-sm);
+  font-weight: var(--w-title);
+  text-decoration: none;
+  transition: background-color var(--d-state) var(--ease);
+}
+
+.zm-shop__line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-block: var(--s-4);
+  font-size: var(--t-sm);
+}
+
+.zm-shop__line img {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  object-fit: contain;
+}
+
+.zm-shop__line b {
+  margin-inline-start: auto;
+  font-weight: var(--w-title);
+  white-space: nowrap;
+}
+
+.zm-shop__how {
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--shop) 6%, #fff);
+}
+
+.zm-shop__how > svg,
+.zm-shop__how .zm-pay__logos {
+  margin-block-end: var(--s-2);
+}
+
+.zm-shop__how > svg {
+  display: block;
+  color: var(--shop);
+}
+
+.zm-shop__how .zm-pay__logos img {
+  block-size: 2.75rem;
+}
+
+.zm-shop__how h3 {
+  font-size: var(--t-md);
+}
+
+.zm-shop__how p {
+  margin-block-start: var(--s-1);
+  color: var(--shop-quiet);
+  font-size: var(--t-sm);
+}
+
+/* The last line closes the card. */
+.zm-shop__how + .zm-shop__line {
+  padding-block-end: 0;
+}
+
+.zm-pay {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.zm-pay label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-block-size: 3.5rem;
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-md);
+  background: var(--color-paper-raised);
+  cursor: pointer;
+  transition: border-color var(--d-press) var(--ease);
+}
+
+.zm-pay label:hover {
+  border-color: var(--color-line-strong);
+}
+
+.zm-pay label:has(:checked) {
+  border-color: var(--color-primary);
+}
+
+.zm-pay svg {
+  flex: none;
+  color: var(--color-ink-soft);
+}
+
+.zm-pay label:has(:checked) svg {
+  color: var(--color-primary);
+}
+
+/* Each on its own white tile, as its brand is drawn for. */
+.zm-pay__logos {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+}
+
+.zm-pay__logos img {
+  inline-size: auto;
+  block-size: 2.125rem;
+  padding: 0.25rem;
+  border: 1px solid var(--shop-line);
+  border-radius: var(--r-sm);
+  background: #fff;
+}
+
+.zm-pay span {
+  font-weight: var(--w-label);
+}
+
+.zm-pay small {
+  margin-inline-start: auto;
+  color: var(--color-ink-soft);
+  font-size: var(--t-xs);
+}
+
+.zm-pay input {
+  flex: none;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  margin: 0;
+  accent-color: var(--color-brand);
+}
+
+/* On a phone how the money is taken stands under the way's name, clear of the logos. */
+@media (max-width: 479px) {
+  .zm-pay label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .zm-pay :is(svg, .zm-pay__logos, input) {
+    grid-row: 1 / span 2;
+  }
+
+  .zm-pay small {
+    grid-area: 2 / 2;
+    margin: 0;
+  }
+
+  .zm-pay input {
+    grid-column: 3;
+  }
+}
+
+@media (min-width: 900px) {
+  .zm-lab {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+}
+
+/* ══ The product tour ════════════════════════════════════════════════ */
+.zm-tabs {
+  display: flex;
+  gap: clamp(1.25rem, 2.4vw, 2.25rem);
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.zm-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.zm-tabs button {
+  position: relative;
+  flex: none;
+  min-block-size: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: var(--t-lg);
+  font-weight: var(--w-label);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--d-press) var(--ease);
+}
+
+.zm-tabs button[aria-selected="true"] {
+  color: var(--color-ink);
+}
+
+@media (hover: hover) {
+  .zm-tabs button:hover {
+    color: var(--color-ink);
+  }
+}
+
+.zm-tabs button::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--color-primary);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    opacity var(--d-state) var(--ease),
+    transform var(--d-state) var(--ease);
+}
+
+.zm-tabs button[aria-selected="true"]::after {
+  opacity: 1;
+  transform: none;
+}
+
+.zm-tabs button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* One hairline under the tabs, the width of the column. */
+.zm-tabs + .zm-view,
+.zm-view {
+  border-block-start: 1px solid var(--color-line);
+}
+
+.zm-view {
+  display: grid;
+  gap: var(--s-4) var(--s-7);
+  padding-block: var(--s-5) var(--s-4);
+}
+
+.zm-view[hidden] {
+  display: none;
+}
+
+.zm-view h3 {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+}
+
+.zm-view__copy > p {
+  margin: var(--s-2) 0 0;
+  color: var(--color-ink-soft);
+}
+
+.zm-view__copy > .zm-view__hint {
+  margin-block-start: var(--s-4);
+  font-size: var(--t-sm);
+}
+
+.zm-points {
+  margin: var(--s-2) calc(-1 * var(--s-3)) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: place;
+}
+
+.zm-points li {
+  counter-increment: place;
+}
+
+.zm-points button {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: var(--s-3);
+  inline-size: 100%;
+  padding: var(--s-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--d-press) var(--ease);
+}
+
+/* One number for a place: beside its words, and on the screen. */
+.zm-points button::before,
+.zm-pin {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: #fff;
+  font-size: var(--t-xs);
+  font-weight: var(--w-title);
+  line-height: 1;
+}
+
+.zm-points button::before {
+  content: counter(place);
+  grid-row: 1 / span 2;
+}
+
+.zm-points b,
+.zm-points span {
+  grid-column: 2;
+}
+
+.zm-points b {
+  font-weight: var(--w-title);
+}
+
+.zm-points span {
+  margin-block-start: 0.125rem;
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
+}
+
+.zm-points button[aria-pressed="true"] {
+  background: var(--color-primary-soft);
+}
+
+@media (hover: hover) {
+  .zm-points button:hover {
+    background: var(--color-sunken);
+  }
+
+  .zm-points button[aria-pressed="true"]:hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+/* The screen: a phone here, a window from 1024px (the picture changes with it). */
+.zm-view__screen {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 19.5rem;
+  margin-inline: auto;
+  padding: 0.4rem;
+  border-radius: 2.4rem;
+  background: var(--color-device);
+  box-shadow: var(--shadow-window);
+}
+
+.zm-view__stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2rem;
+  transform-origin: 0 0;
+}
+
+/* The windows change places (product-tour.tsx): the one left steps back, and
+   the one opened comes over it from its tab's side. The header stays over both,
+   and the rest of the page is not part of it. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-tour] .zm-view:not([hidden]) .zm-view__screen {
+    animation: none;
+    view-transition-name: tour-window;
+  }
+
+  [data-tour] .lz-top {
+    view-transition-name: tour-header;
+  }
+
+  [data-tour]::view-transition-group(tour-header) {
+    z-index: 1;
+  }
+
+  [data-tour="from-left"] {
+    --from: -1;
+  }
+
+  [data-tour="from-right"] {
+    --from: 1;
+  }
+
+  [data-tour]::view-transition-old(root),
+  [data-tour]::view-transition-new(root),
+  [data-tour]::view-transition-old(tour-header),
+  [data-tour]::view-transition-new(tour-header) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  [data-tour]::view-transition-old(tour-window) {
+    animation: zm-window-back var(--d-enter) var(--ease) both;
+    mix-blend-mode: normal;
+  }
+
+  [data-tour]::view-transition-new(tour-window) {
+    animation: zm-window-front var(--d-enter) var(--ease) both;
+    mix-blend-mode: normal;
+  }
+
+  @keyframes zm-window-back {
+    60% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(calc(var(--from) * -4%), -2%) scale(0.93);
+    }
+  }
+
+  @keyframes zm-window-front {
+    from {
+      opacity: 0;
+      transform: translate(calc(var(--from) * 14%), 3%) scale(0.95);
+    }
+    35% {
+      opacity: 1;
+    }
+  }
+}
+
+/* A place on the screen: lit, and the rest of it dimmed. */
+.zm-place {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--w) * 1%);
+  height: calc(var(--h) * 1%);
+  border-radius: 0.6rem;
+  box-shadow:
+    0 0 0 3px var(--night-bar),
+    0 0 0 100rem rgb(9 16 34 / 0.55);
+  opacity: 0;
+  pointer-events: none;
+  scroll-margin-block: 1rem;
+  transition: opacity var(--d-state) var(--ease);
+}
+
+.zm-place.is-lit {
+  z-index: 1;
+  opacity: 1;
+}
+
+/* Its number hangs on the phone's edge beside the place, over nothing on the screen. */
+.zm-pin {
+  position: absolute;
+  inset-inline-start: 0.4rem;
+  top: calc(0.4rem + (100% - 0.8rem) * var(--y) / 100);
+  padding: 0;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 5px rgb(9 16 34 / 0.4);
+  translate: -50% -50%;
+  cursor: pointer;
+  transition:
+    opacity var(--d-state) var(--ease),
+    scale var(--d-state) var(--ease);
+}
+
+[dir="rtl"] .zm-pin {
+  translate: 50% -50%;
+}
+
+/* A finger's target around it. */
+.zm-pin::before {
+  content: "";
+  position: absolute;
+  inset: -0.65rem;
+  border-radius: 50%;
+}
+
+.zm-pin.is-lit {
+  z-index: 2;
+  scale: 1.15;
+}
+
+@media (max-width: 639px) {
+  /* A phone reads the title, the screen, then the three places. */
+  .zm-view__copy {
+    display: contents;
+  }
+
+  .zm-view__copy > p {
+    margin-block-start: calc(-1 * var(--s-2));
+  }
+
+  .zm-view__screen {
+    order: 1;
+    max-inline-size: 17.5rem;
+    margin-block: var(--s-2);
+  }
+
+  .zm-points,
+  .zm-view__copy > .zm-view__hint {
+    order: 2;
+    margin-block: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  .zm-view {
+    grid-template-columns: minmax(0, 1fr) 19.5rem;
+    align-items: start;
+    padding-block-start: var(--s-6);
   }
 }
 
 @media (min-width: 1024px) {
-  html:has(.zm) {
-    --s: calc(0.9 * 0.67);
+  /* The screen as wide as the page, the three places in a row over it. */
+  .zm-view {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-5);
+  }
+
+  .zm-points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  .zm-view__screen {
+    max-inline-size: none;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--r-lg);
+    background: var(--color-paper-raised);
+  }
+
+  .dark .zm-view__screen {
+    background: var(--color-paper-raised);
+  }
+
+  .zm-view__stage {
+    border-radius: 0;
+  }
+
+  .zm-place {
+    left: calc(var(--dx) * 1%);
+    top: calc(var(--dy) * 1%);
+    width: calc(var(--dw) * 1%);
+    height: calc(var(--dh) * 1%);
+  }
+
+  /* On the place's first corner, mostly outside it, so its first word can be read. */
+  .zm-pin {
+    inset-inline: auto;
+    left: clamp(1.6rem, calc(var(--dx) * 1%), calc(100% - 1.6rem));
+    top: clamp(1.1rem, calc(var(--dy) * 1%), calc(100% - 1.1rem));
+    translate: -80% -50%;
+  }
+
+  [dir="rtl"] .zm-pin {
+    translate: -20% -50%;
+  }
+
+  .zm-view__stage.is-close {
+    transform: translate(var(--tx), var(--ty)) scale(var(--zoom));
+  }
+
+  /* Drawn close, the place fills the window: its number would only cover it. */
+  .is-close ~ .zm-pin {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zm-view__stage {
+      transition: transform var(--d-enter) var(--ease);
+    }
   }
 }
 
-.zm {
-  --night: #070b14;
-  --navy: #0d1b3e;
-  --blue: #165dff;
-  --blue2: #0b46cc;
-  --cyan: #6fdcff;
-  --volt: #4fc3ff;
-  --ok: #357150;
-  --bg: var(--color-paper);
-  --card: var(--color-paper-raised);
-  --text: var(--color-ink);
-  --muted: var(--color-ink-soft);
-  --line: var(--color-line);
-  --soft: var(--color-primary-soft);
-  --shadow: rgb(13 27 62 / 0.14);
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  /* The margin around the night panels. */
-  --gut: 0.625rem;
-  /* Between two buttons side by side: never under 12px. */
-  --gap-btn: max(12px, 1rem);
-  /* Text floors, so the scaled page stays readable. */
-  --t-body: max(12px, 1rem);
-  --t-small: max(11px, 0.875rem);
-  --t-tiny: max(10.5px, 0.78rem);
+@media (min-width: 1280px) {
+  /* The words beside the screen, which grows with the window past the page's column. */
+  .zm-view {
+    grid-template-columns: 19rem minmax(0, 1fr);
+    column-gap: var(--s-6);
+  }
 
-  min-height: 100dvh;
-  overflow-x: clip;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: var(--t-body);
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
+  .zm-points {
+    display: block;
+  }
+
+  .zm-view__screen {
+    inline-size: min(75rem, 100% + max(0px, (100vw - var(--w-page)) / 2 - var(--gutter)));
+  }
 }
 
-.dark .zm {
-  --shadow: rgb(0 0 0 / 0.5);
+.zm-view__whole {
+  display: none;
 }
 
-.zm *,
-.zm *::before,
-.zm *::after {
-  box-sizing: border-box;
+@media (min-width: 1024px) {
+  .zm-view__whole {
+    position: absolute;
+    inset-block-end: var(--s-4);
+    inset-inline-end: var(--s-4);
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: var(--s-4);
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--color-device);
+    color: #fff;
+    font: inherit;
+    font-size: var(--t-sm);
+    font-weight: var(--w-label);
+    cursor: pointer;
+  }
+
+  .zm-view__whole:focus-visible {
+    outline-color: #fff;
+    outline-offset: -5px;
+  }
 }
 
-/* Resets at zero specificity (:where), so every component rule below wins over them. */
-.zm :where(a) {
-  color: inherit;
-  text-decoration: none;
+/* ══ The templates ═══════════════════════════════════════════════════ */
+.zm-kinds {
+  display: flex;
+  gap: var(--s-2);
+  margin-block: calc(-1 * (var(--s-head) - var(--s-5))) var(--s-5);
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 0.25rem var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.zm :where(h1, h2, h3, h4, p, figure, ul, ol, dl, dd) {
+.zm-kinds::-webkit-scrollbar {
+  display: none;
+}
+
+.zm-kinds button {
+  flex: none;
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 2rem;
+  background: var(--color-paper-raised);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: var(--w-label);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--d-press) var(--ease),
+    border-color var(--d-press) var(--ease),
+    color var(--d-press) var(--ease);
+}
+
+.zm-kinds button:hover {
+  border-color: var(--color-line-strong);
+}
+
+.zm-kinds button[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.zm-stores__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-5) var(--s-4);
   margin: 0;
-}
-
-.zm :where(h1, h2, h3) {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.06;
-  text-wrap: balance;
-}
-
-/* Arabic letters join: no tracking, and taller lines for the marks. */
-.zm:is([dir="rtl"] *) :where(h1, h2, h3) {
-  letter-spacing: 0;
-  line-height: 1.3;
-}
-
-.zm :where(ul, ol) {
   padding: 0;
   list-style: none;
 }
 
-.zm :where(img) {
+.zm-stores__grid li[hidden] {
+  display: none;
+}
+
+.zm-store {
   display: block;
-  max-width: 100%;
-}
-
-.zm :where(button) {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-.zm :focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 3px;
-}
-
-.zm-in {
-  position: relative;
-  max-width: 73.75rem;
-  margin-inline: auto;
-  padding-inline: 1.5rem;
-}
-
-.zm-sec {
-  position: relative;
-  padding-block: 6.5rem;
-}
-
-.zm-sec--tight {
-  padding-block-start: 2.5rem;
-}
-
-/* The bar across the top that fills as the page is read. */
-.zm-prog {
-  position: fixed;
-  inset-block-start: 0;
-  inset-inline: 0;
-  z-index: 100;
-  height: 3px;
-  background: linear-gradient(90deg, var(--blue), var(--cyan));
-  transform: scaleX(0);
-  transform-origin: left;
-  pointer-events: none;
-}
-
-.zm:is([dir="rtl"] *) .zm-prog {
-  transform-origin: right;
-}
-
-/* Reveal on scroll: transform only, and only once the effects run (html.zm-fx). */
-.zm-fx .rv {
-  transition: transform 0.9s var(--ease);
-  transition-delay: calc(var(--d, 0) * 70ms);
-}
-
-.zm-fx .rv:not(.is-in) {
-  transform: translateY(2.375rem) scale(0.985);
-}
-
-/* ── Section titles ── */
-.zm .zx-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--muted);
-  font-size: var(--t-small);
-  font-weight: 600;
-}
-
-.zm .zx-label b {
-  color: var(--blue);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.zm-end .zx-label b {
-  color: var(--cyan);
-}
-
-.zm-night .zx-label b {
-  color: var(--n-accent);
-}
-
-.zm-night .zx-label {
-  color: var(--n-label);
-}
-
-.zm-sh {
-  margin-block-end: 3.5rem;
-  text-align: center;
-}
-
-.zm-sh h2 {
-  max-width: 18ch;
-  margin: 1rem auto 0;
-  font-size: clamp(2rem, 4.2vw, 3.625rem);
-}
-
-.zm-sh > p:not(.zx-label) {
-  max-width: 60ch;
-  margin: 1.125rem auto 0;
-  color: var(--muted);
-  font-size: max(14px, clamp(1rem, 1.3vw, 1.1875rem));
-}
-
-.zm-night .zm-sh > p:not(.zx-label) {
-  color: var(--n-soft);
-}
-
-/* A title on one side and its action on the other. */
-.zm-sh--split {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
-  text-align: start;
-}
-
-.zm-sh--split h2 {
-  margin-inline: 0;
-}
-
-/* ── Buttons ──
-   A row of buttons wraps, with at least 12px between them; on a phone they
-   stack, each the row's whole width. A button never wraps its words, never
-   grows on hover, and the magnetic pull (data-mag, home-effects.tsx) is
-   held within --mag, under half the gap. */
-.zm-ctas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gap-btn);
-}
-
-.zm-btn {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 0.625rem;
-  min-height: 3rem;
-  padding: 0.875rem 1.625rem;
-  border: 0;
-  border-radius: 999px;
-  font-size: max(13px, 0.97rem);
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
+  color: var(--color-ink);
   text-decoration: none;
+}
+
+.zm-store__pic {
   overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-md);
+  background: var(--color-sunken);
   transition:
-    translate 0.25s var(--ease),
-    box-shadow 0.25s,
-    background-color 0.25s,
-    border-color 0.25s;
+    box-shadow var(--d-state) var(--ease),
+    transform var(--d-state) var(--ease);
 }
 
-.zm-btn--sm {
-  min-height: 2.625rem;
-  padding: 0.625rem 1.25rem;
-  font-size: max(12.5px, 0.875rem);
+.zm-store__pic img {
+  inline-size: 100%;
+  aspect-ratio: 260 / 400;
+  object-fit: cover;
+  object-position: top;
 }
 
-.zm-arr {
-  flex: none;
-  transition: transform 0.25s var(--ease);
-}
-
-.zm:is([dir="rtl"] *) .zm-arr {
-  transform: scaleX(-1);
-}
-
-.zm-btn:hover .zm-arr {
-  transform: translateX(0.25rem);
-}
-
-.zm:is([dir="rtl"] *) .zm-btn:hover .zm-arr {
-  transform: translateX(-0.25rem) scaleX(-1);
-}
-
-.zm-btn--volt {
-  background: linear-gradient(180deg, #7dd6ff, #3aa8ff);
-  box-shadow:
-    0 12px 34px -8px rgb(79 195 255 / 0.7),
-    inset 0 1px 0 rgb(255 255 255 / 0.6);
-  color: #05132e;
-}
-
-.zm-btn--volt::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.7) 50%, transparent 70%);
-  transform: translateX(-120%);
-  animation: zm-shine 4.5s 1.5s infinite;
-  pointer-events: none;
-}
-
-@keyframes zm-shine {
-  0%,
-  60% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(120%);
-  }
-}
-
-/* In Arabic the light crosses the other way, as the words are read. */
-.zm:is([dir="rtl"] *) .zm-btn--volt::after {
-  transform: translateX(120%);
-  animation-name: zm-shine-rtl;
-}
-
-@keyframes zm-shine-rtl {
-  0%,
-  60% {
-    transform: translateX(120%);
-  }
-  100% {
-    transform: translateX(-120%);
-  }
-}
-
-.zm-btn--glass {
-  border: 1px solid rgb(255 255 255 / 0.22);
-  background: rgb(255 255 255 / 0.09);
-  color: #fff;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-.zm-btn--glass:hover {
-  background: rgb(255 255 255 / 0.18);
-}
-
-.zm-btn--blue {
-  background: var(--blue);
-  box-shadow: 0 12px 28px -10px rgb(22 93 255 / 0.8);
-  color: #fff;
-}
-
-.zm-btn--blue:hover {
-  background: var(--blue2);
-}
-
-.zm-btn--line {
-  border: 1.5px solid var(--line);
-  background: var(--card);
-  color: var(--text);
-}
-
-.zm-btn--line:hover {
-  border-color: var(--blue);
-}
-
-@media (max-width: 639.98px) {
-  .zm-ctas {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .zm-ctas > .zm-btn {
-    width: 100%;
-  }
-}
-
-/* ══ Header ══════════════════════════════════════════════════════════
-   A pill floating over the page: logo · the sections · language, theme,
-   sign in and the way in. Nothing in it wraps; from 1021px up it is one
-   line in both languages, below that the sections fold into a sheet. */
-.zm-hdr {
-  position: fixed;
-  inset-block-start: 0.875rem;
-  inset-inline: 0;
-  z-index: 60;
-  display: flex;
-  justify-content: center;
-  padding-inline: 0.875rem;
-  pointer-events: none;
-}
-
-/* Out of sight until the keyboard reaches it. */
-.zm-skip {
-  position: absolute;
-  inset-inline-start: 1rem;
-  inset-block-start: 0;
-  z-index: 2;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  background: var(--card);
-  color: var(--text);
-  font-weight: 700;
-  pointer-events: auto;
-}
-
-.zm-skip:not(:focus) {
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.zm-hdr-in {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: clamp(0.75rem, 1.6vw, 1.5rem);
-  width: max-content;
-  min-width: min(100%, 75rem);
-  max-width: 100%;
-  padding-block: 0.5rem;
-  padding-inline: 1.25rem 0.5rem;
-  border: 1px solid rgb(255 255 255 / 0.7);
-  border-radius: 999px;
-  background: rgb(245 248 253 / 0.86);
-  box-shadow: 0 18px 40px -18px var(--shadow);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  backdrop-filter: blur(18px) saturate(1.6);
-  white-space: nowrap;
-  pointer-events: auto;
-  transition:
-    background-color 0.4s,
-    border-color 0.4s,
-    box-shadow 0.4s;
-}
-
-.dark .zm-hdr-in {
-  border-color: rgb(255 255 255 / 0.08);
-  background: rgb(17 24 39 / 0.8);
-}
-
-.zm-hdr.is-scrolled .zm-hdr-in {
-  box-shadow: 0 22px 48px -18px rgb(13 27 62 / 0.32);
-}
-
-.zm-logo {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-}
-
-/* The logo's pictures carry the height they were drawn at (zimos-logo.tsx), so each size here is set on them too. */
-.zm-logo .zimos-logo,
-.zm-logo .zimos-logo img {
-  height: 1.75rem !important;
-}
-
-.zm-nav {
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
-  gap: 0.125rem;
-}
-
-.zm-nav a {
-  flex: none;
-  padding: 0.5rem clamp(0.5rem, 0.9vw, 0.875rem);
-  border-radius: 999px;
-  color: var(--text);
-  font-size: clamp(12px, 0.55vw + 5px, 14.5px);
-  font-weight: 600;
-  opacity: 0.8;
-  transition:
-    background-color 0.2s,
-    color 0.2s,
-    opacity 0.2s;
-}
-
-.zm-nav a:hover {
-  background: var(--soft);
-  opacity: 1;
-}
-
-.zm-nav a.on {
-  background: var(--soft);
-  color: var(--blue);
-  opacity: 1;
-}
-
-.dark .zm-nav a.on {
-  color: #8db1ff;
-}
-
-.zm-hact {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 0.5rem;
-  margin-inline-start: auto;
-}
-
-.zm-hdr .lz-lang-pill,
-.zm-ic,
-.zm-menu {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  min-inline-size: 2.5rem;
-  block-size: 2.5rem;
-  min-block-size: 32px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--text);
-  transition:
-    border-color 0.2s,
-    transform 0.3s var(--ease);
-}
-
-.zm-hdr .lz-lang-pill {
-  display: inline-flex;
-  gap: 0.375rem;
-  padding: 0 0.875rem;
-  font-size: clamp(12px, 0.55vw + 5px, 14px);
-}
-
-.zm-ic,
-.zm-menu {
-  inline-size: 2.5rem;
-  min-inline-size: 32px;
-  padding: 0;
-}
-
-.zm-hdr .lz-lang-pill:hover,
-.zm-ic:hover,
-.zm-menu:hover {
-  border-color: var(--blue);
-}
-
-.zm-ic:hover {
-  transform: rotate(18deg);
-}
-
-.zm-hdr .ci {
-  inline-size: max(14px, 1.125rem) !important;
-  block-size: max(14px, 1.125rem) !important;
-}
-
-.zm-signin {
-  flex: none;
-  padding-inline: 0.625rem;
-  font-size: clamp(12px, 0.55vw + 5px, 14.5px);
-  font-weight: 700;
-}
-
-.zm-signin:hover {
-  color: var(--blue);
-}
-
-.zm-menu {
-  display: none;
-}
-
-.zm-menu .zm-menu-close,
-.zm-hdr.is-open .zm-menu .zm-menu-open {
-  display: none;
-}
-
-.zm-hdr.is-open .zm-menu .zm-menu-close {
-  display: block;
-}
-
-.zm-sheet {
-  position: absolute;
-  inset-block-start: calc(100% + 0.5rem);
-  inset-inline: 0;
+.zm-store__name {
   display: grid;
-  gap: 0.25rem;
-  padding: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 1.5rem;
-  background: var(--card);
-  box-shadow: 0 30px 60px -24px var(--shadow);
-  white-space: normal;
-  animation: zm-drop 0.25s var(--ease);
+  margin-block-start: var(--s-3);
+  font-weight: var(--w-title);
+  line-height: 1.5;
 }
 
-.zm-sheet[hidden] {
-  display: none;
+.zm-store__name span {
+  color: var(--color-primary);
+  font-size: var(--t-sm);
+  font-weight: var(--w-label);
 }
 
-@keyframes zm-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-0.5rem);
-  }
+.zm-store__name b {
+  font-weight: inherit;
 }
 
-.zm-sheet nav {
-  display: grid;
-}
-
-.zm-sheet nav a,
-.zm-sheet__login {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding-inline: 1rem;
-  border-radius: 0.875rem;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.zm-sheet nav a:hover,
-.zm-sheet__login:hover {
-  background: var(--soft);
-}
-
-.zm-sheet__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 52px;
-  padding-inline: 1rem;
-  border-block-start: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.zm-sheet__row .zm-ic {
-  inline-size: 44px;
-  block-size: 44px;
-}
-
-.zm-sheet__login {
-  border-block-start: 1px solid var(--line);
-  border-radius: 0 0 0.875rem 0.875rem;
-  color: var(--blue);
-}
-
-/* Computers: a larger bar (the owner, 2026-11-16), about 78px tall and
-   1240px wide, in px so the page's scale leaves it alone; one line in both
-   languages from 1021px up, the narrowest of them without "Sign in". */
-@media (min-width: 1021px) {
-  .zm-hdr {
-    inset-block-start: 14px;
-    padding-inline: 14px;
-  }
-
-  .zm-hdr-in {
-    gap: 28px;
-    width: min(100%, 1240px);
-    min-width: 0;
-    min-height: 78px;
-    padding: 12px;
-    padding-inline: 28px 14px;
-  }
-
-  .zm-logo .zimos-logo,
-  .zm-logo .zimos-logo img {
-    height: 28px !important;
-  }
-
-  .zm-nav {
-    gap: 2px;
-  }
-
-  .zm-nav a {
-    padding: 11px 15px;
-    font-size: 15.5px;
-  }
-
-  .zm-hdr .lz-lang-pill,
-  .zm-ic {
-    block-size: 46px;
-    min-inline-size: 46px;
-  }
-
-  .zm-ic {
-    inline-size: 46px;
-  }
-
-  .zm-hdr .lz-lang-pill {
-    padding: 0 15px;
-    font-size: 14.5px;
-  }
-
-  .zm-hdr .ci {
-    inline-size: 18px !important;
-    block-size: 18px !important;
-  }
-
-  .zm-signin {
-    padding-inline: 12px;
-    font-size: 15.5px;
-  }
-
-  .zm-hact > .zm-btn {
-    min-height: 46px;
-    padding: 14px 26px;
-    font-size: 15.5px;
-  }
-}
-
-@media (min-width: 1021px) and (max-width: 1180px) {
-  .zm-hdr-in {
-    gap: 14px;
-    padding-inline-start: 20px;
-  }
-
-  .zm-nav a {
-    padding: 10px 11px;
-    font-size: 14.5px;
-  }
-
-  .zm-signin {
-    display: none;
-  }
-}
-
-/* Tablets and phones: a 64px bar, the sections in the sheet, and no blur
-   behind the bar (opaque instead), so the scene under it costs nothing. */
-@media (max-width: 1020.98px) {
-  .zm-nav {
-    display: none;
-  }
-
-  .zm-menu {
-    display: inline-grid;
-    inline-size: 44px;
-    block-size: 44px;
-  }
-
-  .zm-hdr .lz-lang-pill,
-  .zm-ic {
-    block-size: 44px;
-    min-inline-size: 44px;
-  }
-
-  .zm-hdr-in {
-    gap: 0.75rem;
-    min-height: 64px;
-    padding-block: 9px;
-    background: rgb(245 248 253 / 0.96);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .dark .zm-hdr-in {
-    background: rgb(17 24 39 / 0.96);
-  }
-
-  .zm-logo .zimos-logo,
-  .zm-logo .zimos-logo img {
-    height: 24px !important;
-  }
-}
-
-@media (max-width: 639.98px) {
-  .zm-hdr {
-    inset-block-start: 0.625rem;
-    padding-inline: 0.625rem;
-  }
-
-  .zm-hdr-in {
-    padding-inline: 1rem 0.375rem;
-  }
-
-  .zm-hact > .zm-signin,
-  .zm-hact > .zm-ic {
-    display: none;
-  }
-
-  .zm-hdr .lz-lang-pill {
-    padding: 0;
-  }
-
-  .zm-hdr .lz-lang-pill .ci {
-    display: none;
-  }
-}
-
-/* Narrow phones (English's "Get started" is the longest): the pill keeps
-   everything inside it down to 360px. */
-@media (max-width: 399.98px) {
-  .zm-hdr-in {
-    gap: 0.5rem;
-    padding-inline: 0.875rem 0.375rem;
-  }
-
-  .zm-hact {
-    gap: 0.375rem;
-  }
-
-  .zm-hact > .zm-btn {
-    padding-inline: 0.875rem;
-  }
-}
-
-/* ══ Hero ════════════════════════════════════════════════════════════
-   The page's opening, edge to edge and from the very top (the header
-   floats over it): the scene behind and around (hero-scene.css), the
-   words in their own block, then the stage of devices in the space left
-   under them (a size container, so the laptop and the phones are drawn to
-   fit it), then a line of caption. The scene fades into the page at its
-   foot, the devices sink into it over a glow, and the strip under the hero
-   has no background of its own: no box, no seam. Light by day and night
-   blue by night, through the hero's own tokens (`--h-*`). */
-.zm-hero {
-  --h-ink: var(--color-ink);
-  --h-soft: #46557a;
-  --h-faint: var(--color-ink-soft);
-  --h-accent: #165dff;
-  --h-glow: #165dff1f;
-  --h-under: rgb(22 93 255 / 0.2);
-  --h-card: rgb(255 255 255 / 0.85);
-  --h-line: rgb(22 93 255 / 0.25);
-  --h-title: linear-gradient(95deg, #165dff, #0b46cc 55%, #2f7bff);
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  height: max(100svh, 40rem);
-  color: var(--h-ink);
-}
-
-.dark .zm-hero {
-  --h-ink: #fff;
-  --h-soft: rgb(255 255 255 / 0.82);
-  --h-faint: rgb(255 255 255 / 0.6);
-  --h-accent: #6fdcff;
-  --h-glow: #6fdcff1f;
-  --h-under: rgb(79 163 255 / 0.36);
-  --h-card: rgb(14 26 62 / 0.9);
-  --h-line: rgb(130 180 255 / 0.3);
-  --h-title: linear-gradient(95deg, #7dd6ff, #4fa3ff 55%, #7dd6ff);
-}
-
-.zm-hero-copy {
-  position: relative;
-  z-index: 3;
-  flex: none;
-  width: 100%;
-  max-width: 82rem;
-  margin-inline: auto;
-  padding: 7.25rem 1.5rem 0;
-  text-align: center;
-}
-
-.zm-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.5rem 1.125rem;
-  border: 1px solid var(--h-line);
-  border-radius: 999px;
-  background: var(--h-card);
-  font-size: var(--t-small);
-  font-weight: 600;
-  animation: zm-fade 1s 0.05s both;
-}
-
-.dark .zm-pill {
-  border-color: rgb(255 255 255 / 0.2);
-  background: rgb(255 255 255 / 0.08);
-}
-
-.zm-pill i {
-  position: relative;
-  width: 0.5625rem;
-  height: 0.5625rem;
-  flex: none;
-  border-radius: 50%;
-  background: var(--h-accent);
-}
-
-.zm-pill i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--h-accent);
-  opacity: 0;
-  animation: zm-pulse 2s infinite;
-}
-
-@keyframes zm-pulse {
-  0% {
-    opacity: 0.7;
-    transform: scale(1);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(3.2);
-  }
-}
-
-/* Two lines from 1024px up, in both languages: each line stays whole and
-   the size is held to what the narrowest screen of that range can fit. */
-.zm-h1 {
-  margin-block-start: 1.375rem;
-  font-size: clamp(2.25rem, 7.6vw, 3.5rem);
-  line-height: 1.04;
-}
-
-.zm-h1 .ln {
+/* What tells a merchant's own store from a template. */
+.zm-store__name small {
   display: block;
-  padding-block-end: 0.06em;
-  overflow: hidden;
+  color: var(--color-success);
+  font-size: var(--t-xs);
+  font-weight: var(--w-label);
 }
 
-/* The bold Arabic face is narrower than the title sizes were set for: a little larger keeps the same weight on the page. */
-.zm:is([dir="rtl"] *) .zm-h1 .ln {
-  margin-block-end: -0.3em;
-  font-size: 1.12em;
-}
+@media (hover: hover) {
+  .zm-store:hover .zm-store__pic {
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-3px);
+  }
 
-/* Room under the line for the dots of ي, which hang below it; the margin above gives the space back. */
-.zm:is([dir="rtl"] *) .zm-h1 .ln > span {
-  padding-block-end: 0.3em;
-}
-
-.zm-h1 .ln > span {
-  display: inline-block;
-  animation: zm-up 1s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 0.14s + 0.15s);
-}
-
-@keyframes zm-up {
-  from {
-    transform: translateY(110%);
+  .zm-store:hover .zm-store__name span {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
 }
 
-.zm-h1 .acc {
-  background: var(--h-title);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.zm-stores__foot {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  margin-block-start: var(--s-6);
 }
 
-.zm-hero-sub {
-  max-width: 62ch;
-  margin: 1.25rem auto 0;
-  color: var(--h-soft);
-  font-size: max(14px, clamp(0.9375rem, 1.25vw, 1.125rem));
-  animation: zm-fade 1s 0.7s both;
+.zm-stores__foot p {
+  max-inline-size: 46rem;
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
 }
 
-@keyframes zm-fade {
-  from {
-    opacity: 0;
-    transform: translateY(0.875rem);
+@media (max-width: 599px) {
+  /* Four on a phone, until all are asked for. */
+  .zm-stores__grid:not(.is-whole) li:nth-child(n + 5) {
+    display: none;
   }
 }
 
-.zm-hero .zm-ctas {
-  margin-block-start: 1.75rem;
-  animation: zm-fade 1s 0.85s both;
-}
+@media (min-width: 600px) {
+  .zm-store__pic img {
+    aspect-ratio: 720 / 450;
+  }
 
-/* By day the glass button is white glass on the light; by night as in the closing band. */
-.zm-hero .zm-btn--glass {
-  border-color: rgb(13 27 62 / 0.18);
-  background: rgb(255 255 255 / 0.8);
-  color: var(--h-ink);
-}
+  .zm-store__name {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
 
-.dark .zm-hero .zm-btn--glass {
-  border-color: rgb(255 255 255 / 0.22);
-  background: rgb(255 255 255 / 0.09);
-}
+  .zm-store__name span {
+    flex: none;
+  }
 
-.zm-ticks {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.375rem 1.375rem;
-  margin-block-start: 1.375rem;
-  color: var(--h-soft);
-  font-size: var(--t-small);
-  animation: zm-fade 1s 1s both;
-}
-
-.zm-ticks li {
-  display: flex;
-  align-items: center;
-  gap: 0.4375rem;
-}
-
-.zm-ticks svg {
-  flex: none;
-  color: var(--h-accent);
+  .zm-stores__grid {
+    gap: var(--s-6) var(--s-5);
+  }
 }
 
 @media (min-width: 1024px) {
-  /* Clear of the header (14px from the top, 78px tall). */
-  .zm-hero-copy {
-    padding-block-start: 116px;
+  .zm-stores__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .zm-h1 {
-    /* Arabic line one is the widest: about 20em of the bold Arabic. */
-    font-size: min(4.6rem, 4.3vw);
+  /* The best one first, as large as four: the eye has a place to begin. */
+  .zm-stores__grid.is-all li:first-child {
+    grid-area: span 2 / span 2;
   }
 
-  .zm-h1 .ln {
-    white-space: nowrap;
+  .is-all li:first-child .zm-store {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
   }
-}
 
-.zm-stage {
-  position: relative;
-  z-index: 2;
-  flex: 1 1 0;
-  min-height: 9rem;
-  margin-block-start: 2.25rem;
-  container-type: size;
-}
+  .is-all li:first-child .zm-store__pic {
+    flex: 1;
+  }
 
-/* Half the laptop's width: the phones and the cards stand from its edges. */
-.zm-stage {
-  --lap: min(84rem, 62cqw, calc((100cqh - 1.5rem) * 1.6));
-  --half: calc(var(--lap) / 2);
-}
-
-/* The glow the devices stand in: a light on the page, no shadow box. */
-.zm-stage::before {
-  content: "";
-  position: absolute;
-  inset: 30% 6% -10%;
-  background: radial-gradient(closest-side, var(--h-under), #0000);
-}
-
-.zm-laptop {
-  position: absolute;
-  inset-block-end: 0;
-  left: 50%;
-  z-index: 2;
-  width: var(--lap);
-  translate: calc(-50% + var(--mx, 0) * 10px) calc(var(--my, 0) * 6px);
-  animation: zm-rise 1.4s 0.5s var(--ease) both;
-}
-
-@keyframes zm-rise {
-  from {
-    opacity: 0;
-    transform: translateY(7.5rem);
+  .is-all li:first-child .zm-store__pic img {
+    block-size: 100%;
   }
 }
 
-.zm-lid {
-  padding: 0.6875rem 0.6875rem 0;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  border-radius: 1.25rem 1.25rem 0 0;
-  background: #0a0f1c;
-  box-shadow:
-    0 -30px 90px -20px rgb(79 163 255 / 0.45),
-    0 0 0 1px rgb(255 255 255 / 0.05);
-}
-
-.zm-scr {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: 0.625rem 0.625rem 0 0;
-  background: #111;
-}
-
-/* Three stores, one after the other: each shows for a third of the turn. */
-.zm-scr img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  opacity: 0;
-  animation: zm-turn 12.6s ease infinite;
-  animation-delay: calc((var(--k, 0) - 3) * 4.2s);
-}
-
-.zm-scr img:first-child {
-  opacity: 1;
-}
-
-/* Each picture is seen for its third of the turn and fades into the next. */
-@keyframes zm-turn {
-  0% {
-    opacity: 1;
-    transform: scale(1.025);
-  }
-  27% {
-    opacity: 1;
-  }
-  33% {
-    opacity: 0;
-    transform: scale(1);
-  }
-  94% {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1.025);
-  }
-}
-
-/* The laptop's base sinks into the page. */
-.zm-base {
-  height: 0.875rem;
-  margin-inline: -3%;
-  border-radius: 0 0 1.125rem 1.125rem;
-  background: linear-gradient(#cfd6e4, #8d97ad 45%, #8d97ad00);
-}
-
-/* A phone: its frame is its border, its foot fades into the page (mask). */
-.zm-ph {
-  --ph: min(11.875rem, 15cqw, calc(100cqh * 0.42));
-  position: absolute;
-  inset-block-end: 0.5rem;
-  z-index: 1;
-  width: var(--ph);
-  overflow: hidden;
-  padding: 0.25rem;
-  border: 1px solid rgb(255 255 255 / 0.22);
-  border-radius: 1.75rem;
-  background: #0a0f1c;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 1.5rem), #0000);
-  mask-image: linear-gradient(#000 calc(100% - 1.5rem), #0000);
-  translate: calc(var(--mx, 0) * 22px) calc(var(--my, 0) * 10px);
-  rotate: var(--rot, 0deg);
-}
-
-.zm-ph img {
-  width: 100%;
-  height: auto;
-  border-radius: 1.45rem;
-}
-
-.zm-ph--l {
-  --rot: -5deg;
-  inset-inline-end: calc(50% + var(--half) - var(--ph) * 0.35);
-  animation: zm-rise 1.4s 0.7s var(--ease) both;
-}
-
-.zm-ph--r {
-  --rot: 5deg;
-  inset-inline-start: calc(50% + var(--half) - var(--ph) * 0.35);
-  animation: zm-rise 1.4s 0.9s var(--ease) both;
-}
-
-.zm:is([dir="rtl"] *) .zm-ph--l {
-  --rot: 5deg;
-}
-
-.zm:is([dir="rtl"] *) .zm-ph--r {
-  --rot: -5deg;
-}
-
-.zm-hero-foot {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: flex-end;
-  min-height: 2.5rem;
-  padding-inline: 1.75rem;
-  text-align: end;
-  color: var(--h-faint);
-  font-size: var(--t-tiny);
-}
-
-.zm-scroll {
-  position: absolute;
-  inset-block-start: 50%;
-  left: 50%;
-  width: 1.25rem;
-  height: 2rem;
-  margin: -1rem 0 0 -0.625rem;
-  border: 2px solid var(--h-line);
-  border-radius: 0.75rem;
-}
-
-.zm-scroll::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 0.375rem;
-  left: 50%;
-  width: 3px;
-  height: 0.4375rem;
-  margin-left: -1.5px;
-  border-radius: 3px;
-  background: var(--h-accent);
-  animation: zm-sc 1.8s infinite;
-}
-
-@keyframes zm-sc {
-  0% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-}
-
-/* Phones and tablets: the hero is as tall as what it holds. The words,
-   then a shelf for the scene's five objects (hero-scene.css, from the
-   floor these variables give), then the laptop between its two phones,
-   tucked behind its edges as on a computer, then the caption. No floating
-   cards, and no glass: what floats over the scene is opaque. */
-@media (max-width: 1023.98px) {
-  .zm-hero {
-    --u: clamp(9px, 2.56vw, 13px);
-    --stage: min(56vw, 30rem);
-    --foot: 3rem;
-    height: auto;
-  }
-
-  .zm-hero .zm-btn--glass {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .dark .zm-hero .zm-btn--glass {
-    background: rgb(255 255 255 / 0.14);
-  }
-
-  .zm-stage {
-    --lap: min(62vw, 33rem);
-    flex: none;
-    height: var(--stage);
-    min-height: 0;
-    margin-block-start: calc(var(--u) * 12);
-  }
-
-  .zm-laptop {
-    inset-block-end: -2%;
-  }
-
-  .zm-ph {
-    --ph: min(25vw, 13.5rem);
-    inset-block-end: 0;
-    padding: 3px;
-    border-radius: 16px;
-  }
-
-  .zm-ph img {
-    border-radius: 13px;
-  }
-
-  .zm-scroll {
-    display: none;
-  }
-
-  .zm-hero-foot {
-    height: var(--foot);
-    min-height: 0;
-    line-height: 1.35;
-  }
-}
-
-/* Phones: the words compact, so the hero is a screen and a little more, not two. */
-@media (max-width: 780px) {
-  .zm-hero-copy {
-    padding: 100px 18px 0;
-  }
-
-  .zm-pill {
-    gap: 8px;
-    padding: 7px 14px;
-    font-size: 12.5px;
-    white-space: nowrap;
-  }
-
-  .zm-h1 {
-    margin-block-start: 16px;
-    font-size: clamp(1.75rem, 7.4vw, 2.6rem);
-  }
-
-  .zm-hero-sub {
-    margin-block-start: 14px;
-    font-size: 14.5px;
-    line-height: 1.55;
-  }
-
-  /* The two ways in side by side, on one row. */
-  .zm-hero .zm-ctas {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    margin-block-start: 20px;
-  }
-
-  .zm-hero .zm-ctas > .zm-btn {
-    width: auto;
-    min-width: 0;
-    padding: 13px 16px;
-    font-size: 15px;
-  }
-
-  .zm-ticks {
-    gap: 6px 14px;
-    margin-block-start: 16px;
-    font-size: 12.5px;
-  }
-}
-
-@media (max-width: 639.98px) {
-  /* Clear of the WhatsApp button at the start corner. */
-  .zm-hero-foot {
-    padding-inline: 4.75rem 1rem;
-  }
-}
-
-/* ══ The platforms strip ═════════════════════════════════════════════ */
-.zm-works {
-  position: relative;
-  padding: 2.125rem 0 0.5rem;
-  overflow: hidden;
-}
-
-/* One centred block, as wide as the page's text (1100px at full size,
-   scaled with it): the label, then the moving track, clipped and faded at
-   both ends so the marks come and go softly. */
-.zm-works-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2rem;
-  max-width: 68.75rem;
-  margin-inline: auto;
-  padding-inline: 1.5rem;
-}
-
-.zm-works-l {
-  flex: none;
-  color: var(--muted);
-  font-size: var(--t-small);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.zm-works-vp {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.zm-works-t {
-  display: flex;
-  gap: 2.625rem;
-  width: max-content;
-  animation: zm-m 48s linear infinite;
-}
-
-.zm-works-vp:hover .zm-works-t {
-  animation-play-state: paused;
-}
-
-.zm:is([dir="rtl"] *) .zm-works-t {
-  animation-name: zm-m-rtl;
-}
-
-@keyframes zm-m {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes zm-m-rtl {
-  to {
-    transform: translateX(50%);
-  }
-}
-
-.zm-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-size: var(--t-body);
-  font-weight: 700;
-  white-space: nowrap;
-  opacity: 0.65;
-  filter: grayscale(1);
-  transition:
-    filter 0.3s,
-    opacity 0.3s,
-    transform 0.3s;
-}
-
-.zm-brand:hover {
-  opacity: 1;
-  filter: none;
-  transform: translateY(-3px);
-}
-
-.zm-brand img {
-  width: 1.625rem;
-  height: 1.625rem;
-  object-fit: contain;
-}
-
-.zm-brand--word img {
-  width: auto;
-  height: 1.375rem;
-}
-
-.zm-note {
-  margin-block-start: 0.875rem;
-  color: var(--muted);
-  font-size: var(--t-tiny);
-  text-align: center;
-  opacity: 0.85;
-}
-
-/* Without motion the strip is one still list; the copies are not shown. */
-@media (prefers-reduced-motion: reduce) {
-  .zm-works-t > [aria-hidden="true"] {
-    display: none;
-  }
-
-  .zm-works-t {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1rem 1.75rem;
-    width: auto;
-  }
-}
-
-/* ══ Stores ══════════════════════════════════════════════════════════ */
-.zm-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: max(8px, 0.625rem);
-  margin-block-end: 2.375rem;
-}
-
-.zm-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.625rem 1.125rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-  font-size: var(--t-small);
-  font-weight: 600;
-  white-space: nowrap;
-  transition:
-    transform 0.25s var(--ease),
-    border-color 0.25s,
-    background-color 0.25s,
-    color 0.25s;
-}
-
-.zm-chip em {
-  padding: 1px 0.5rem;
-  border-radius: 999px;
-  background: var(--soft);
-  color: var(--blue);
-  font-size: var(--t-tiny);
-  font-style: normal;
-}
-
-.dark .zm-chip em {
-  color: #8db1ff;
-}
-
-.zm-chip:hover {
-  border-color: var(--blue);
-  transform: translateY(-2px);
-}
-
-.zm-chip[aria-pressed="true"] {
-  border-color: var(--blue);
-  background: var(--blue);
-  box-shadow: 0 12px 24px -10px rgb(22 93 255 / 0.8);
-  color: #fff;
-}
-
-.zm-chip[aria-pressed="true"] em {
-  background: rgb(255 255 255 / 0.22);
-  color: #fff;
-}
-
-.zm-sgrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.375rem;
-}
-
-.zm-sgrid > [hidden] {
-  display: none;
-}
-
-.zm-sc {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 1.625rem;
-  background: var(--card);
-  transition:
-    transform 0.45s var(--ease),
-    box-shadow 0.45s,
-    border-color 0.3s;
-  animation: zm-card 0.6s var(--ease) both;
-  animation-delay: calc(var(--n, 0) * 60ms);
-}
-
-@keyframes zm-card {
-  from {
-    opacity: 0;
-    transform: translateY(1.5rem) scale(0.97);
-  }
-}
-
-.zm-sc:hover {
-  border-color: rgb(22 93 255 / 0.4);
-  box-shadow: 0 40px 60px -30px var(--shadow);
-  transform: translateY(-0.5rem);
-}
-
-.zm-sc-pic {
-  position: relative;
-  aspect-ratio: 16 / 11;
-  padding: 1.375rem 1.375rem 0;
-  overflow: hidden;
-  background: linear-gradient(160deg, var(--soft), transparent 80%);
-}
-
-.zm-sc-lap {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-block-end: 0;
-  border-radius: 0.625rem 0.625rem 0 0;
-  background: #fff;
-  box-shadow: 0 20px 40px -22px var(--shadow);
-}
-
-.zm-sc-lap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transition: transform 0.6s var(--ease);
-}
-
-.zm-sc:hover .zm-sc-lap img {
-  transform: scale(1.04);
-}
-
-.zm-sc-ph {
-  position: absolute;
-  inset-block-end: -0.875rem;
-  inset-inline-end: 1.25rem;
-  width: 22%;
-  overflow: hidden;
-  border: 3px solid var(--navy);
-  border-radius: 0.75rem;
-  box-shadow: 0 14px 26px -8px rgb(0 0 0 / 0.45);
-  transform: translateY(0.5rem) rotate(3deg);
-  transition: transform 0.5s var(--ease);
-}
-
-.zm:is([dir="rtl"] *) .zm-sc-ph {
-  transform: translateY(0.5rem) rotate(-3deg);
-}
-
-.zm-sc:hover .zm-sc-ph {
-  transform: translateY(-0.5rem) rotate(-2deg);
-}
-
-.zm:is([dir="rtl"] *) .zm-sc:hover .zm-sc-ph {
-  transform: translateY(-0.5rem) rotate(2deg);
-}
-
-.zm-sc-ph img {
-  width: 100%;
-  height: auto;
-}
-
-.zm-sc-bd {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 1.125rem 1.25rem 1.25rem;
-}
-
-/* The name keeps room to read; when the card is too narrow for both, the button goes under it. */
-.zm-sc-bd > div {
-  flex: 1 1 max(9.5rem, 130px);
-  min-width: 0;
-}
-
-.zm-sc-bd h3 {
-  font-size: max(14px, 1.0625rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.zm-sc-bd small {
-  display: block;
-  margin-block-start: 0.1875rem;
-  color: var(--muted);
-  font-size: var(--t-tiny);
-}
-
-.zm-sc-bd .own {
-  color: var(--blue);
-  font-weight: 700;
-}
-
-.dark .zm-sc-bd .own {
-  color: #8db1ff;
-}
-
-.zm-more {
-  display: grid;
-  justify-items: center;
-  gap: 1.375rem;
-  margin-block-start: 2.75rem;
-}
-
-/* ── The store viewer (a native dialog, store-viewer.tsx) ── */
+/* One store, large (store-viewer.tsx). */
 .zm-viewer {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
+  inline-size: min(72rem, 100vw - 2rem);
+  max-inline-size: none;
+  block-size: min(56rem, 100dvh - 2rem);
+  max-block-size: none;
+  margin: auto;
   padding: 0;
+  overflow: hidden;
   border: 0;
-  background: transparent;
-  color: var(--text);
-}
-
-.zm-viewer[open] {
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
+  border-radius: var(--r-lg);
+  background: var(--color-paper-raised);
+  color: var(--color-ink);
 }
 
 .zm-viewer::backdrop {
-  background: rgb(5 9 20 / 0.82);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  animation: zm-fadein 0.3s both;
+  background: rgb(9 16 34 / 0.62);
 }
 
-@keyframes zm-fadein {
-  from {
-    opacity: 0;
-  }
-}
-
-.zm-mbox {
-  display: flex;
-  flex-direction: column;
-  width: min(68.75rem, 100%);
-  max-height: calc(100dvh - 3rem);
-  overflow: hidden;
-  border-radius: 1.75rem;
-  background: var(--card);
-  box-shadow: 0 60px 120px -30px #000;
-  animation: zm-pop 0.45s var(--ease) both;
-}
-
-@keyframes zm-pop {
-  from {
-    opacity: 0;
-    transform: translateY(1.875rem) scale(0.96);
-  }
-}
-
-.zm-mtop,
-.zm-mfoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.875rem;
-  padding: 1rem 1.25rem;
-}
-
-.zm-mtop {
-  border-block-end: 1px solid var(--line);
-}
-
-.zm-mfoot {
-  justify-content: space-between;
-  border-block-start: 1px solid var(--line);
-}
-
-.zm-mtop h3 {
-  margin-inline-end: auto;
-  font-size: max(15px, 1.125rem);
-}
-
-.zm-mtop h3 small {
-  display: block;
-  color: var(--muted);
-  font-size: var(--t-tiny);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-.zm-seg {
-  display: inline-flex;
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: var(--soft);
-}
-
-.zm-seg button {
-  min-height: 2.5rem;
-  padding: 0.5rem 1rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  font-size: var(--t-small);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.zm-seg button[aria-pressed="true"] {
-  background: var(--card);
-  box-shadow: 0 4px 12px -4px var(--shadow);
-  color: var(--blue);
-}
-
-.zm-mbody {
-  position: relative;
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  padding: 1.625rem;
-  overflow: auto;
-  background: var(--soft);
-  overscroll-behavior: contain;
-}
-
-.zm-shot {
-  width: 100%;
-  max-width: 60rem;
-  height: fit-content;
-  border-radius: 0.75rem;
-  background: #fff;
-  box-shadow: 0 30px 60px -30px var(--shadow);
-  animation: zm-fadein 0.5s both;
-}
-
-.zm-shot--phone {
-  max-width: 21.25rem;
-  border: 6px solid var(--navy);
-  border-radius: 1.875rem;
-}
-
-.zm-shot img {
-  width: 100%;
-  height: auto;
-  border-radius: inherit;
-}
-
-.zm-mfoot > div {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.zm-mfoot span {
-  color: var(--muted);
-  font-size: var(--t-small);
-}
-
-.zm-navbtn {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.625rem;
-  height: 2.625rem;
-  min-width: 36px;
-  min-height: 36px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--card);
-  color: var(--text);
-  transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s;
-}
-
-.zm-navbtn:hover {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
-}
-
-.zm .zm-arr--back {
-  transform: scaleX(-1);
-}
-
-.zm:is([dir="rtl"] *) .zm-arr.zm-arr--back {
-  transform: none;
-}
-
-/* The page behind the open viewer holds still. */
 html:has(.zm-viewer[open]) {
   overflow: hidden;
 }
 
-/* ══ Features ════════════════════════════════════════════════════════ */
-.zm-fgrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.125rem;
-}
-
-.zm-fc {
-  position: relative;
+.zm-viewer__box {
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
-  height: 100%;
-  min-height: 15.625rem;
-  padding: 1.625rem 1.5rem 1.75rem;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 1.5rem;
-  background: var(--card);
-  transition:
-    transform 0.4s var(--ease),
-    box-shadow 0.4s,
-    border-color 0.3s;
+  block-size: 100%;
 }
 
-.zm-fc:hover {
-  border-color: rgb(22 93 255 / 0.4);
-  box-shadow: 0 36px 50px -28px var(--shadow);
-  transform: translateY(-0.5rem);
-}
-
-.zm-spot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(16rem circle at var(--sx, 50%) var(--sy, 0%), rgb(22 93 255 / 0.14), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.3s;
-  pointer-events: none;
-}
-
-.zm-spot:hover::before {
-  opacity: 1;
-}
-
-.zm-i3 {
-  width: 4rem;
-  height: 4rem;
-  object-fit: contain;
-  filter: drop-shadow(0 14px 12px rgb(13 27 62 / 0.25));
-  transition: transform 0.5s var(--ease);
-}
-
-.zm-fc:hover .zm-i3 {
-  transform: translateY(-0.5rem) rotate(-8deg) scale(1.12);
-}
-
-.zm-fc h3 {
-  margin-block-start: auto;
-  font-size: max(15px, 1.25rem);
-  font-weight: 700;
-}
-
-.zm-fc p,
-.zm-gc p,
-.zm-step p {
-  color: var(--muted);
-  font-size: var(--t-small);
-}
-
-.zm-fc .zm-go {
-  position: absolute;
-  inset-block-start: 1.375rem;
-  inset-inline-end: 1.25rem;
-  opacity: 0.5;
-  rotate: -45deg;
-  transition:
-    transform 0.3s,
-    opacity 0.3s,
-    color 0.3s;
-}
-
-.zm:is([dir="rtl"] *) .zm-fc .zm-go {
-  rotate: 45deg;
-}
-
-.zm-fc:hover .zm-go {
-  color: var(--blue);
-  opacity: 1;
-  transform: translateX(0.25rem);
-}
-
-.zm:is([dir="rtl"] *) .zm-fc:hover .zm-go {
-  transform: translateX(-0.25rem) scaleX(-1);
-}
-
-.zm-fgrid + .zm-ctas,
-.zm-ggrid + .zm-ctas {
-  margin-block-start: 2.75rem;
-}
-
-/* ══ Steps ═══════════════════════════════════════════════════════════ */
-.zm-steps-wrap {
-  position: relative;
-}
-
-.zm-steps {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.375rem;
-}
-
-.zm-stepline {
-  position: absolute;
-  inset-block-start: 3.75rem;
-  inset-inline: 12%;
-  z-index: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--blue), var(--cyan));
-  opacity: 0.35;
-  transform-origin: left;
-}
-
-.zm:is([dir="rtl"] *) .zm-stepline {
-  transform-origin: right;
-}
-
-.zm-fx .zm-stepline {
-  transition: transform 1.8s 0.4s var(--ease);
-}
-
-.zm-fx .zm-stepline:not(.is-in) {
-  transform: scaleX(0);
-}
-
-.zm-step {
-  position: relative;
-  min-height: 15.625rem;
-  padding: 1.875rem 1.75rem 2rem;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 1.625rem;
-  background: var(--card);
-  transition:
-    transform 0.4s var(--ease),
-    box-shadow 0.4s;
-}
-
-.zm-step:hover {
-  box-shadow: 0 36px 50px -28px var(--shadow);
-  transform: translateY(-0.375rem);
-}
-
-.zm-step .n {
-  position: absolute;
-  inset-block-start: -0.375rem;
-  inset-inline-end: 1.125rem;
-  color: var(--blue);
-  font-family: var(--font-display);
-  font-size: 8.125rem;
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: -0.06em;
-  line-height: 1;
-  opacity: 0.08;
-  transition:
-    transform 0.6s var(--ease),
-    opacity 0.4s;
-}
-
-.zm-step:hover .n {
-  opacity: 0.16;
-  transform: translateY(0.5rem) scale(1.06);
-}
-
-.zm-step .zm-i3 {
-  animation: zm-bob 5s ease-in-out infinite;
-  animation-delay: calc(var(--d, 0) * 0.5s);
-}
-
-@keyframes zm-bob {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0);
-  }
-  50% {
-    transform: translateY(-0.4375rem) rotate(-4deg);
-  }
-}
-
-.zm-step h3 {
-  margin: 1.625rem 0 0.5rem;
-  font-size: max(16px, 1.375rem);
-  font-weight: 700;
-}
-
-/* ══ Night panels (the order's journey, the dashboard) ═══════════════
-   They follow the theme: a very light blue with navy type in the light
-   one, the night blue in the dark one (the closing band, .zm-end, stays
-   night blue in both). Every colour in them is one of the tokens below,
-   set once per theme. The phone in the journey is a device: white screen
-   and dark bezel in both. */
-.zm-night {
-  --n-bg: linear-gradient(180deg, var(--color-primary-soft), var(--bg));
-  --n-edge: color-mix(in srgb, var(--navy) 7%, transparent);
-  --n-glow: color-mix(in srgb, var(--blue) 16%, transparent);
-  --n-glow-2: color-mix(in srgb, var(--volt) 12%, transparent);
-  --n-ink: var(--navy);
-  --n-soft: var(--muted);
-  --n-label: var(--muted);
-  --n-cap: var(--muted);
-  --n-faint: color-mix(in srgb, var(--navy) 45%, transparent);
-  --n-hover: color-mix(in srgb, var(--navy) 85%, transparent);
-  --n-line: color-mix(in srgb, var(--navy) 14%, transparent);
-  --n-accent: var(--blue);
-  --n-stage: linear-gradient(160deg, color-mix(in srgb, var(--card) 90%, transparent), color-mix(in srgb, var(--card) 50%, transparent));
-  --n-stage-line: color-mix(in srgb, var(--navy) 10%, transparent);
-  --n-blob: color-mix(in srgb, var(--blue) 20%, transparent);
-  --n-phone: 0 40px 70px -26px color-mix(in srgb, var(--navy) 45%, transparent), 0 0 0 1px color-mix(in srgb, var(--navy) 10%, transparent);
-  --n-btn: var(--card);
-  --n-btn-line: color-mix(in srgb, var(--navy) 18%, transparent);
-  --n-hover-bg: color-mix(in srgb, var(--blue) 8%, transparent);
-  --n-on: var(--navy);
-  --n-on-ink: #fff;
-  --n-win-line: color-mix(in srgb, var(--navy) 12%, transparent);
-  --n-win-shadow: 0 50px 90px -40px color-mix(in srgb, var(--navy) 45%, transparent);
-
-  position: relative;
-  isolation: isolate;
-  margin: var(--gut);
-  overflow: hidden;
-  border-radius: 2.5rem;
-  background: var(--n-bg);
-  box-shadow: inset 0 0 0 1px var(--n-edge);
-  color: var(--n-ink);
-}
-
-.dark .zm-night {
-  --n-bg: var(--night);
-  --n-edge: transparent;
-  --n-glow: rgb(43 108 255 / 0.38);
-  --n-glow-2: rgb(0 190 255 / 0.16);
-  --n-ink: #fff;
-  --n-soft: rgb(231 236 245 / 0.72);
-  --n-label: rgb(231 236 245 / 0.62);
-  --n-cap: rgb(231 236 245 / 0.55);
-  --n-faint: rgb(255 255 255 / 0.5);
-  --n-hover: rgb(255 255 255 / 0.85);
-  --n-line: rgb(255 255 255 / 0.14);
-  --n-accent: var(--cyan);
-  --n-stage: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
-  --n-stage-line: rgb(255 255 255 / 0.12);
-  --n-blob: rgb(43 108 255 / 0.35);
-  --n-phone: 0 40px 80px -20px #000, 0 0 0 1px rgb(255 255 255 / 0.2);
-  --n-btn: rgb(255 255 255 / 0.08);
-  --n-btn-line: rgb(255 255 255 / 0.2);
-  --n-hover-bg: rgb(255 255 255 / 0.1);
-  --n-on: #fff;
-  --n-on-ink: var(--navy);
-  --n-win-line: rgb(255 255 255 / 0.16);
-  --n-win-shadow: 0 60px 100px -30px #000;
-}
-
-.zm-night::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(60% 40% at 50% 0%, var(--n-glow), transparent 70%),
-    radial-gradient(40% 30% at 90% 100%, var(--n-glow-2), transparent 70%);
-}
-
-.zm-cap {
-  margin-block-start: 2.5rem;
-  color: var(--n-cap);
-  font-size: var(--t-tiny);
-  text-align: center;
-}
-
-/* ── The order's journey ── */
-.zm-jgrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+.zm-viewer__top,
+.zm-viewer__foot {
+  display: flex;
   align-items: center;
-  gap: 3.5rem;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-4);
+  padding: var(--s-3) var(--s-4);
 }
 
-.zm-jlist {
-  border-block-start: 1px solid var(--n-line);
+.zm-viewer__top h3 {
+  margin: 0;
+  font-size: var(--t-md);
 }
 
-.zm-js {
-  position: relative;
-  border-block-end: 1px solid var(--n-line);
+.zm-viewer__top small {
+  display: block;
+  color: var(--color-ink-soft);
+  font-size: var(--t-xs);
+  font-weight: var(--w-text);
 }
 
-.zm-js > button {
-  display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1fr);
-  gap: 0.25rem 0.5rem;
-  width: 100%;
-  padding: 1.375rem 0.25rem;
+.zm-viewer__on {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline-start: auto;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--color-sunken);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.zm-viewer__on button {
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
   border: 0;
+  border-radius: calc(var(--r-md) - 3px);
   background: transparent;
-  color: var(--n-faint);
-  text-align: start;
-  transition: color 0.3s;
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: var(--w-label);
+  cursor: pointer;
 }
 
-.zm-js > button:hover {
-  color: var(--n-hover);
+.zm-viewer__on button[aria-pressed="true"] {
+  background: var(--color-brand);
+  color: #fff;
 }
 
-.zm-js .n {
-  padding-block-start: 0.375rem;
-  font-size: var(--t-small);
-  font-weight: 700;
-}
-
-.zm-js small {
-  display: block;
-  color: inherit;
-  font-size: var(--t-tiny);
-  font-weight: 600;
-}
-
-.zm-js b {
-  display: block;
-  font-family: var(--font-display);
-  font-size: max(17px, clamp(1.25rem, 2vw, 1.75rem));
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.zm:is([dir="rtl"] *) .zm-js b {
-  letter-spacing: 0;
-}
-
-.zm-js p {
-  margin-inline-start: 3.25rem;
-  padding: 0.625rem 0.25rem 1.375rem;
-  color: var(--n-soft);
-  font-size: var(--t-small);
-  animation: zm-fade 0.5s both;
-}
-
-.zm-js p[hidden] {
-  display: none;
-}
-
-.zm-js.on > button {
-  padding-block-end: 0;
-  color: var(--n-ink);
-}
-
-.zm-js.on .n {
-  color: var(--n-accent);
-}
-
-.zm-js .bar {
-  position: absolute;
-  inset-block-start: -1px;
-  inset-inline: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--blue), var(--cyan));
-  transform-origin: left;
-  animation: zm-bar var(--dur, 6.5s) linear both;
-}
-
-.zm:is([dir="rtl"] *) .zm-js .bar {
-  transform-origin: right;
-}
-
-.zm-jlist:hover .bar,
-.zm-jlist:focus-within .bar,
-.zm-jlist.is-held .bar {
-  animation-play-state: paused;
-}
-
-@keyframes zm-bar {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-.zm-jstage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 44rem;
-  padding: 2.125rem 1.25rem;
-  overflow: hidden;
-  border: 1px solid var(--n-stage-line);
-  border-radius: 1.75rem;
-  background: var(--n-stage);
-}
-
-.zm-jstage::before {
-  content: "";
-  position: absolute;
-  inset-block-start: -6rem;
-  inset-inline-end: -5rem;
-  width: 26rem;
-  height: 26rem;
-  border-radius: 50%;
-  background: var(--n-blob);
-  filter: blur(80px);
-}
-
-/* The phone. Its screen is a size container: what is drawn on it is in em
-   of one font size set in cqi, so the drawing scales with the phone as one
-   picture and fills it the same at every width. One part of each screen
-   (the picture, the timeline, the chart) takes the height that is left. */
-.zm-jph {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: min(100%, max(21.5rem, 252px));
-  aspect-ratio: 9 / 18.5;
-  overflow: hidden;
-  container-type: inline-size;
-  border: 7px solid #0a0f1c;
-  border-radius: 2.375rem;
-  background: #fff;
-  box-shadow: var(--n-phone);
-  color: #0d1b3e;
-  animation: zm-bob2 7s ease-in-out infinite;
-}
-
-@keyframes zm-bob2 {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-0.5rem);
-  }
-}
-
-.zm-jph::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 2.4cqi;
-  left: 50%;
-  z-index: 3;
-  width: 24cqi;
-  height: 6cqi;
-  margin-left: -12cqi;
-  border-radius: 999px;
-  background: #0a0f1c;
-}
-
-.zm-jin,
-.zm-tabbar {
-  font-size: max(10.5px, 0.8rem);
-  font-size: max(10px, 4.4cqi);
-}
-
-.zm-jin {
-  display: flex;
+.zm-viewer__page {
   flex: 1;
-  flex-direction: column;
-  gap: 0.7em;
-  min-height: 0;
-  padding: 2.7em 1.1em 4.7em;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--color-line);
+  background: var(--color-sunken);
+}
+
+.zm-viewer__page:focus-visible {
+  outline-offset: -3px;
+}
+
+.zm-viewer__page img {
+  inline-size: 100%;
+}
+
+.zm-viewer__page .is-phone {
+  max-inline-size: 24.375rem;
+  margin: var(--s-5) auto;
   overflow: hidden;
-  line-height: 1.45;
-  animation: zm-fade 0.6s both;
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-window);
 }
 
-.zm-jin .who {
+.zm-viewer__foot > div {
   display: flex;
   align-items: center;
-  gap: 0.65em;
+  gap: var(--s-1);
 }
 
-.zm-jin .who i {
-  width: 2.3em;
-  height: 2.3em;
-  flex: none;
-  border-radius: 50%;
-  background: var(--blue);
+.zm-viewer__foot span {
+  margin-inline-start: var(--s-2);
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
 }
 
-.zm-jin .who b {
-  display: block;
-}
-
-.zm-jin .who small,
-.zm-jin .site {
-  color: #7a859e;
-  font-size: 0.88em;
-}
-
-/* The picture takes the height the screen has left. */
-.zm-jin .img {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 6em;
-  overflow: hidden;
-  border-radius: 0.9em;
-  background: #eaf0ff;
-}
-
-.zm-jin .img img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* The store's own page is left to right: its headline stays in view. */
-  object-position: left top;
-}
-
-.zm-jin .cta {
-  display: flex;
+/* A merchant's own store, beside the way in. */
+.zm-viewer__visit {
+  display: inline-grid;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6em;
-  padding: 0.65em 0.75em;
-  border-radius: 0.9em;
-  background: #f0f4fb;
+  min-block-size: 2.75rem;
+  margin-inline-start: auto;
+  font-size: var(--t-sm);
+  font-weight: var(--w-label);
 }
 
-.zm-jin .cta > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* The way back points the other way. */
+.lz-arrow--back,
+:where(a, button):hover > .lz-arrow--back {
+  transform: scaleX(-1);
 }
 
-.zm-jin .cta em {
-  flex: none;
-  padding: 0.45em 0.9em;
-  border-radius: 0.6em;
-  background: #0d1b3e;
-  color: #fff;
-  font-style: normal;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.zm-jin .row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6em;
-}
-
-.zm-jin .title {
-  font-size: 1.12em;
-  font-weight: 700;
-}
-
-.zm-fld {
-  position: relative;
-  overflow: hidden;
-  padding: 0.7em 0.85em;
-  border: 1px solid #d8e0ee;
-  border-radius: 0.7em;
-  color: #56627e;
-}
-
-.zm-fld::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgb(22 93 255 / 0.1);
-  transform-origin: left;
-  animation: zm-fill 1.2s calc(var(--k, 0) * 0.55s + 0.3s) both;
-}
-
-.zm:is([dir="rtl"] *) .zm-fld::after {
-  transform-origin: right;
-}
-
-@keyframes zm-fill {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-.zm-bump {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.7em;
-  border: 1.5px dashed var(--blue);
-  border-radius: 0.75em;
-  background: #eaf0ff;
-  font-weight: 600;
-}
-
-.zm-bump i {
-  display: grid;
-  width: 1.2em;
-  height: 1.2em;
-  flex: none;
-  place-items: center;
-  border-radius: 0.3em;
-  background: var(--blue);
-  color: #fff;
-  animation: zm-tickp 2.2s 1.5s both;
-}
-
-.zm-bump i svg {
-  width: 0.8em;
-  height: 0.8em;
-}
-
-@keyframes zm-tickp {
-  from {
-    transform: scale(0);
-  }
-}
-
-.zm-order {
-  padding: 0.85em;
-  border-radius: 0.8em;
-  background: var(--blue);
-  color: #fff;
-  font-weight: 700;
-  text-align: center;
-}
-
-/* The confirmation queue: its three counts, the order on the call, and the
-   next three coming in one after the other. */
-/* The queue spreads its cards over the whole screen. */
-.zm-jin--queue {
-  justify-content: space-between;
-  gap: 0.85em;
-}
-
-.zm-qcount {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5em;
-}
-
-.zm-qcount span {
-  display: grid;
-  gap: 0.1em;
-  padding: 0.75em 0.8em;
-  border-radius: 0.85em;
-  background: #f0f4fb;
-  color: #56627e;
-  font-size: 0.9em;
-}
-
-.zm-qcount b {
-  color: #0d1b3e;
-  font-size: 1.8em;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-}
-
-.zm-q {
-  display: grid;
-  gap: 0.75em;
-  padding: 1em 0.95em;
-  border: 1px solid #e3e9f3;
-  border-radius: 0.9em;
-}
-
-.zm-q--slim {
-  gap: 0.35em;
-  padding: 0.85em 0.95em;
-  animation: zm-in 0.5s calc(var(--k, 0) * 0.25s + 1s) var(--ease) both;
-}
-
-.zm-q .soft {
-  color: #56627e;
-}
-
-/* An entrance with both ends written out: the element itself is never
-   hidden, so with no animation (reduced motion) it simply stands there. */
-@keyframes zm-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.9em);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.zm-risk {
-  padding: 0.2em 0.65em;
-  border-radius: 999px;
-  background: #e5f0e9;
-  color: #357150;
-  font-size: 0.85em;
-  font-style: normal;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.zm-acts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45em;
-}
-
-.zm-acts span {
-  overflow: hidden;
-  padding: 0.75em 0.2em;
-  border: 1px solid #d8e0ee;
-  border-radius: 0.65em;
-  background: #fff;
-  font-size: 0.9em;
-  font-weight: 700;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.zm-acts .ok {
-  border-color: #357150;
-  background: #357150;
-  color: #fff;
-  animation: zm-okp 1.2s 0.8s both;
-}
-
-@keyframes zm-okp {
-  from {
-    opacity: 0.35;
-    transform: scale(0.92);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-}
-
-/* A label and its value, on one dashed line. */
-.zm-kv {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75em;
-  padding-block: 0.7em;
-  border-block-end: 1px dashed #d8e0ee;
-  color: #56627e;
-}
-
-.zm-kv b {
-  color: #0d1b3e;
-  text-align: end;
-}
-
-.zm-kv .up {
-  color: #357150;
-}
-
-.zm-trk {
-  padding: 0.8em;
-  border-radius: 0.65em;
-  background: #f0f4fb;
-  font-family: ui-monospace, monospace;
-  letter-spacing: 0.08em;
-  text-align: center;
-}
-
-/* The shipment's road, each step with its time: it spreads over the height
-   the screen has left, its line from the first dot to the last. */
-.zm-tl {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.8em;
-  min-height: 9em;
-  padding-block: 0.5em;
-  padding-inline-start: 1.6em;
-}
-
-.zm-tl::before,
-.zm-tl::after {
-  content: "";
-  position: absolute;
-  inset-block: 1.2em 2.4em;
-  inset-inline-start: 0.45em;
-  width: 2px;
-  background: #e3e9f3;
-}
-
-.zm-tl::after {
-  background: var(--blue);
-  transform-origin: top;
-  animation: zm-tlg 3.2s 0.4s both;
-}
-
-@keyframes zm-tlg {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-.zm-tl li {
-  position: relative;
-  font-weight: 600;
-}
-
-.zm-tl small {
-  display: block;
-  color: #7a859e;
-  font-size: 0.88em;
-  font-weight: 500;
-}
-
-.zm-tl li::before,
-.zm-tl li::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 0.2em;
-  inset-inline-start: -1.6em;
-  z-index: 1;
-  width: 1em;
-  height: 1em;
-  border-radius: 50%;
-}
-
-.zm-tl li::before {
-  border: 2px solid #d8e0ee;
-  background: #fff;
-}
-
-.zm-tl li::after {
-  background: var(--blue);
-  animation: zm-dot 0.4s calc(var(--k, 0) * 1.4s + 0.4s) both;
-}
-
-@keyframes zm-dot {
-  from {
-    transform: scale(0);
-  }
-}
-
-.zm-pf {
-  display: grid;
-}
-
-.zm-pf .row {
-  padding-block: 0.65em;
-  border-block-end: 1px dashed #d8e0ee;
-  animation: zm-in 0.5s calc(var(--k, 0) * 0.28s + 0.2s) var(--ease) both;
-}
-
-.zm-pf .net {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-block-start: 0.6em;
-  font-weight: 700;
-}
-
-.zm-pf .net strong {
-  color: #357150;
-  font-size: 2.2em;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.zm-pf .net small {
-  font-size: 0.4em;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-/* The week's profit, day by day: the bars grow from the floor. */
-.zm-bars {
-  display: flex;
-  flex: 1 1 0;
-  align-items: flex-end;
-  gap: 0.45em;
-  min-height: 4.5em;
-  padding-block-start: 0.5em;
-}
-
-.zm-bars i {
-  flex: 1;
-  height: var(--h);
-  border-radius: 0.45em 0.45em 0.2em 0.2em;
-  background: linear-gradient(180deg, #5b8df6, #165dff);
-  transform-origin: bottom;
-  animation: zm-grow 0.6s calc(var(--k, 0) * 0.08s + 0.6s) var(--ease) both;
-}
-
-@keyframes zm-grow {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-/* The phone's own tab bar, fixed at its foot; the first tab is open. */
-.zm-tabbar {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  height: 3.9em;
-  padding-block-end: 0.35em;
-  border-block-start: 1px solid #e3e9f3;
-  background: #fff;
-  color: #9aa6bd;
-  --duo: transparent;
-}
-
-.zm-tabbar i {
-  display: grid;
-  width: 2.4em;
-  height: 2.4em;
-  place-items: center;
-  border-radius: 0.75em;
-}
-
-.zm-tabbar i.on {
-  background: #eaf0ff;
-  color: var(--blue);
-  --duo: rgb(22 93 255 / 0.22);
-}
-
-.zm-tabbar svg {
-  width: 1.4em;
-  height: 1.4em;
-}
-
-/* ── The dashboard ── */
-.zm-dhead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-block-end: 2.125rem;
-}
-
-.zm-dhead h2 {
-  max-width: 15ch;
-  margin-block-start: 0.875rem;
-  font-size: clamp(2rem, 4.2vw, 3.5rem);
-}
-
-.zm-dhead > div > p:not(.zx-label) {
-  max-width: 46ch;
-  margin-block-start: 1rem;
-  color: var(--n-soft);
-}
-
-.zm-dnav {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-btn);
-  color: var(--n-soft);
-  font-weight: 700;
-}
-
-.zm-dnav .zm-navbtn {
-  border-color: var(--n-btn-line);
-  background: var(--n-btn);
-  color: var(--n-ink);
-}
-
-.zm-dnav .zm-navbtn--w {
-  border-color: var(--n-on);
-  background: var(--n-on);
-  color: var(--n-on-ink);
-}
-
-.zm-dnav .zm-navbtn:hover {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
-}
-
-.zm-dtabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: max(8px, 0.625rem);
-  margin-block-end: 1.5rem;
-}
-
-.zm-dtab {
-  flex: none;
-  min-height: 2.75rem;
-  padding: 0.6875rem 1.375rem;
-  border: 1px solid var(--n-btn-line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--n-ink);
-  font-size: var(--t-small);
-  font-weight: 700;
-  white-space: nowrap;
-  transition:
-    background-color 0.25s,
-    color 0.25s,
-    border-color 0.25s;
-}
-
-.zm-dtab:hover {
-  background: var(--n-hover-bg);
-}
-
-.zm-dtab[aria-selected="true"] {
-  border-color: var(--n-on);
-  background: var(--n-on);
-  color: var(--n-on-ink);
-}
-
-.zm-dwin {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--n-win-line);
-  border-radius: 1.25rem;
-  background: #eef2fa;
-  box-shadow: var(--n-win-shadow);
-  transform: perspective(1800px) rotateX(calc(var(--ry, 0) * -1deg)) rotateY(calc(var(--rx, 0) * 1deg));
-  transition: transform 0.25s ease-out;
-}
-
-.zm-dbar {
-  display: flex;
-  align-items: center;
-  gap: 0.4375rem;
-  padding: 0.6875rem 0.875rem;
-  background: #e5eaf5;
-}
-
-.zm-dbar i {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: #c3cde2;
-}
-
-.zm-dbar span {
-  margin-inline: auto;
-  padding: 0.1875rem 2.5rem;
-  border-radius: 999px;
-  background: #fff;
-  color: #56627e;
-  font-size: max(10px, 0.6875rem);
-}
-
-.zm-dview {
-  position: relative;
-  aspect-ratio: 16 / 10;
-}
-
-.zm-dview img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  opacity: 0;
-  transform: scale(1.02);
-  transition:
-    opacity 0.6s,
-    transform 0.8s var(--ease);
-}
-
-.zm-dview img.on {
-  opacity: 1;
+[dir="rtl"] .lz-arrow--back,
+[dir="rtl"] :where(a, button):hover > .lz-arrow--back {
   transform: none;
 }
 
-/* The timer of the tabs' own turn: an invisible line that runs out. */
-.zm-dclock {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--blue), var(--cyan));
-  transform-origin: left;
-  animation: zm-bar 7s linear both;
+@media (max-width: 639px) {
+  .zm-viewer {
+    inline-size: 100vw;
+    block-size: 100dvh;
+    border-radius: 0;
+  }
+
+  .zm-viewer__top {
+    flex-wrap: wrap;
+  }
+
+  .zm-viewer__top h3 {
+    flex: 1;
+  }
+
+  .zm-viewer__on {
+    order: 1;
+    inline-size: 100%;
+  }
+
+  .zm-viewer__on button {
+    flex: 1;
+  }
+
+  .zm-viewer__foot span {
+    display: none;
+  }
 }
 
-.zm:is([dir="rtl"] *) .zm-dclock {
-  transform-origin: right;
+@media (prefers-reduced-motion: no-preference) {
+  .zm-viewer[open] {
+    animation: zm-viewer var(--d-state) var(--ease);
+  }
+
+  @keyframes zm-viewer {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
 }
 
-.zm-dwin:hover .zm-dclock,
-.zm-dwrap:focus-within .zm-dclock {
-  animation-play-state: paused;
-}
-
-.zm-dcap {
-  display: flex;
-  align-items: center;
-  gap: 1.125rem;
-  margin-block-start: 1.375rem;
-}
-
-.zm-dcap .n {
-  color: var(--n-accent);
-  font-size: max(24px, 2.125rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
-.zm-dcap b {
-  display: block;
-  font-size: max(15px, 1.25rem);
-}
-
-.zm-dcap span {
-  color: var(--n-soft);
-  font-size: var(--t-small);
-}
-
-.zm-dcap > div {
-  animation: zm-fade 0.5s both;
-}
-
-/* ══ Growth tools ════════════════════════════════════════════════════ */
-.zm-ggrid {
+/* ══ Five steps to a live store ══════════════════════════════════════ */
+.zm-start {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  margin: 0 0 var(--s-5);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
 }
 
-.zm-gc {
+/* One line over them all: green as far as it is free, and ink where it is paid for. */
+.zm-start li {
+  padding-block-end: var(--s-4);
+  padding-inline-start: var(--s-4);
+  border-inline-start: 3px solid var(--color-success);
+  counter-increment: step;
+}
+
+.zm-start li:nth-last-child(2) {
+  padding-block-end: 0;
+}
+
+.zm-start li.is-paid {
+  margin-block-start: var(--s-3);
+  padding-block-end: 0;
+  border-color: var(--color-ink);
+}
+
+@media (max-width: 1023px) {
+  /* The sign on one side and its words on the other, under the line that is over them. */
+  .zm-start li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--s-4);
+  }
+
+  .zm-start li .zm-start__line {
+    grid-column: 1 / -1;
+    margin-block-end: var(--s-3);
+  }
+
+  .zm-start .lz-sign {
+    grid-row: span 2;
+  }
+
+  .zm-start h3 {
+    align-self: end;
+  }
+}
+
+/* The step's sign, with its number on the corner: the five are seen before they are read. */
+.zm-start .lz-sign {
   position: relative;
-  height: 100%;
-  padding: 0.875rem 0.875rem 1.75rem;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 1.625rem;
-  background: var(--card);
-  transition:
-    transform 0.4s var(--ease),
-    box-shadow 0.4s;
 }
 
-.zm-gc:hover {
-  box-shadow: 0 36px 50px -28px var(--shadow);
-  transform: translateY(-0.5rem);
-}
-
-.zm-gpic {
-  position: relative;
+.zm-start .lz-sign::after {
+  content: counter(step);
+  position: absolute;
+  inset-block-start: -0.4rem;
+  inset-inline-end: -0.4rem;
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: 0.875rem;
-  height: 11.875rem;
-  overflow: hidden;
-  border-radius: 1.125rem;
-  background:
-    radial-gradient(70% 90% at 50% 20%, var(--soft), transparent 80%),
-    var(--soft);
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: #fff;
+  font-size: var(--t-xs);
+  font-weight: var(--w-title);
 }
 
-.zm-gpic .zm-i3 {
-  width: 4.875rem;
-  height: 4.875rem;
+.zm-start h3 {
+  margin: 0;
+  font-size: var(--t-h3);
 }
 
-.zm-gc:hover .zm-gpic .zm-i3 {
-  transform: scale(1.2) rotate(-8deg);
+.zm-start p {
+  margin: 0.15rem 0 0;
+  color: var(--color-ink-soft);
 }
 
-.zm-tag {
-  position: relative;
-  padding: 0.4375rem 1rem;
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: 0 8px 18px -8px var(--shadow);
-  font-size: var(--t-small);
-  font-weight: 700;
-  white-space: nowrap;
+.zm-start .zm-start__line {
+  margin: 0;
+  color: var(--color-success);
+  font-size: var(--t-sm);
+  font-weight: var(--w-title);
 }
 
-.zm-gc h3 {
-  margin: 1.375rem 0.625rem 0.5rem;
-  font-size: max(15px, 1.1875rem);
-  font-weight: 700;
+.zm-start .is-paid .zm-start__line {
+  color: var(--color-ink);
 }
 
-.zm-gc p {
-  margin-inline: 0.625rem;
-}
-
-.zm-gpic .prog {
-  position: relative;
-  width: 9.375rem;
-  height: 0.4375rem;
-  overflow: hidden;
-  border-radius: 0.5625rem;
-  background: rgb(13 27 62 / 0.12);
-}
-
-.dark .zm-gpic .prog {
-  background: rgb(255 255 255 / 0.12);
-}
-
-.zm-gpic .prog i {
-  position: absolute;
-  inset: 0;
-  border-radius: 0.5625rem;
-  background: linear-gradient(90deg, var(--blue), var(--cyan));
-  transform: scaleX(0.75);
-  transform-origin: left;
-  transition: transform 1.4s var(--ease);
-}
-
-.zm:is([dir="rtl"] *) .zm-gpic .prog i {
-  transform-origin: right;
-}
-
-.zm-fx .zm-gc:not(.is-in) .prog i {
-  transform: scaleX(0.3);
-}
-
-.zm-gc:hover .prog i {
-  transform: scaleX(0.9);
-}
-
-.a-ring {
-  transform-origin: 50% 0;
-  animation: zm-ringb 2.6s ease-in-out infinite;
-}
-
-@keyframes zm-ringb {
-  0%,
-  60%,
-  100% {
-    transform: rotate(0);
+@media (min-width: 640px) and (max-width: 1023px) {
+  /* The title and the way in on one side, the steps on the other. */
+  #start .lz-in {
+    display: grid;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: var(--s-5) var(--s-7);
+    justify-items: start;
   }
-  10% {
-    transform: rotate(14deg);
+
+  #start .lz-head,
+  .zm-start {
+    margin: 0;
   }
-  20% {
-    transform: rotate(-12deg);
+
+  #start .lz-btn {
+    align-self: start;
   }
-  30% {
-    transform: rotate(9deg);
-  }
-  40% {
-    transform: rotate(-6deg);
+
+  .zm-start {
+    grid-area: 1 / 2 / span 2;
   }
 }
 
-.a-float {
-  animation: zm-bob 4s ease-in-out infinite;
-}
-
-.a-tick {
-  animation: zm-tk 3s ease-in-out infinite;
-}
-
-@keyframes zm-tk {
-  0%,
-  100% {
-    transform: rotate(-6deg) scale(1);
+@media (min-width: 1024px) {
+  .zm-start {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-block-end: var(--s-6);
+    padding-block-start: 2rem;
   }
-  50% {
-    transform: rotate(6deg) scale(1.08);
+
+  .zm-start li,
+  .zm-start li.is-paid {
+    position: relative;
+    margin: 0;
+    padding-block: var(--s-4) 0;
+    padding-inline: 0 var(--s-5);
+    border-block-start: 3px solid var(--color-success);
+    border-inline-start: 0;
+  }
+
+  .zm-start li.is-paid {
+    margin-inline-start: 0.375rem;
+    border-color: var(--color-ink);
+  }
+
+  .zm-start .lz-sign {
+    margin-block-end: var(--s-3);
+  }
+
+  .zm-start .zm-start__line {
+    position: absolute;
+    inset-block-end: calc(100% + 3px + var(--s-1));
+    inset-inline-start: 0;
+    white-space: nowrap;
   }
 }
 
-.a-roll {
-  animation: zm-roll 5s ease-in-out infinite;
+/* ══ Three offers, as the customer's phone shows them ════════════════ */
+.zm-grow__band {
+  margin: calc(var(--s-section) / 2) clamp(0.375rem, 1vw, 0.875rem) 0;
+  border-radius: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem);
+  padding-block: var(--s-section) var(--s-6);
+  overflow: clip;
+  background: var(--color-primary-soft);
 }
 
-@keyframes zm-roll {
-  0%,
-  100% {
-    transform: translateX(-0.625rem);
-  }
-  50% {
-    transform: translateX(0.625rem);
-  }
+.dark .zm-grow__band {
+  background: var(--color-panel);
 }
 
-.zm-gnote,
-.zm-pnote {
-  margin-block-start: 2.125rem;
-  color: var(--muted);
-  font-size: var(--t-small);
-  text-align: center;
+.zm-grow h3 {
+  margin: 0;
+  font-size: var(--t-h3);
 }
 
-.zm-gnote a,
-.zm-pnote a,
-.zm-tp a {
-  color: var(--blue);
-  font-weight: 600;
+.zm-grow figure {
+  margin: 0;
 }
 
-.dark :is(.zm-gnote, .zm-pnote, .zm-tp) a {
-  color: #8db1ff;
+/* What the offer adds, before what it is. */
+.zm-grow figcaption .zm-grow__adds {
+  margin: 0;
+  font-size: var(--t-sm);
 }
 
-/* ══ Pricing ═════════════════════════════════════════════════════════ */
-.zm-tog {
-  position: relative;
+.zm-grow__adds strong {
+  display: inline-block;
+  color: var(--color-success);
+  font-size: clamp(2.25rem, 1.9rem + 1.5vw, 3.25rem);
+  font-weight: var(--w-title);
+  line-height: 1.25;
+}
+
+.zm-grow figcaption p,
+.zm-grow__lost p {
+  margin: var(--s-1) 0 0;
+  color: var(--color-ink-soft);
+}
+
+/* An offer: the store's own paper in both looks, and little on it. */
+.zm-deal {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: fit-content;
-  margin: 1.75rem auto 0;
-  padding: 0.3125rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--soft);
+  align-content: start;
+  gap: var(--s-2);
+  margin-block-start: var(--s-4);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: #fff;
+  color: var(--shop-ink);
+  box-shadow: var(--shadow-lift);
 }
 
-.zm-tog legend {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.zm-tog label {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
+.zm-deal__goods {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.625rem 1.625rem;
-  border-radius: 999px;
-  font-size: var(--t-small);
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.3s;
+  gap: var(--s-4);
+  margin-block-end: var(--s-2);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--shop-ink) 5%, #fff);
 }
 
-.zm-tog input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
+.zm-deal__goods img {
+  inline-size: auto;
+  block-size: clamp(8rem, 6.5rem + 4vw, 11rem);
 }
 
-.zm-tog label:has(:focus-visible) {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
+/* More than one of the same thing is a pile of it. */
+.zm-deal__goods img + img {
+  margin-inline-start: calc(-1 * var(--s-3));
 }
 
-.zm-tog label:has(:checked) {
-  color: #fff;
+.zm-deal__goods img + img + img {
+  margin-inline-start: -5rem;
+  rotate: 8deg;
 }
 
-.zm-tog .pill {
-  position: absolute;
-  inset-block: 0.3125rem;
-  inset-inline-start: 0.3125rem;
-  width: calc(50% - 0.3125rem);
-  border-radius: 999px;
-  background: var(--blue);
-  transition: transform 0.45s var(--ease);
-}
-
-.zm-pricing:has(.cycle-yearly:checked) .zm-tog .pill {
-  transform: translateX(100%);
-}
-
-.zm:is([dir="rtl"] *) .zm-pricing:has(.cycle-yearly:checked) .zm-tog .pill {
-  transform: translateX(-100%);
-}
-
-.zm-tog em {
-  padding: 2px 0.5rem;
-  border-radius: 999px;
-  background: rgb(79 195 255 / 0.28);
-  font-size: var(--t-tiny);
+.zm-deal__goods em {
+  color: var(--shop-quiet);
+  font-size: 2rem;
   font-style: normal;
-}
-
-/* Monthly by default; the yearly figures once that switch is on. Both are in the HTML. */
-.zm-y {
-  display: none;
-}
-
-.zm-pricing:has(.cycle-yearly:checked) .zm-m {
-  display: none;
-}
-
-.zm-pricing:has(.cycle-yearly:checked) .zm-y {
-  display: block;
-}
-
-/* The cards themselves are app/plans.css, shared with /pricing. */
-.zm-plans {
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
-  align-items: stretch;
-  gap: 1.375rem;
-  margin-block-start: 3rem;
-}
-
-.zm-pwrap .zp-ppo {
-  margin-block-start: 1.5rem;
-}
-
-.zm-trust {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.375rem;
-  margin-block-start: 4rem;
-}
-
-.zm-tp {
-  position: relative;
-  padding-block-start: 1.375rem;
-  border-block-start: 1px solid var(--line);
-}
-
-.zm-tp::before {
-  content: "";
-  position: absolute;
-  inset-block-start: -1px;
-  inset-inline: 0;
-  height: 2px;
-  background: var(--blue);
-  transform-origin: left;
-  transition: transform 1s 0.3s var(--ease);
-}
-
-.zm:is([dir="rtl"] *) .zm-tp::before {
-  transform-origin: right;
-}
-
-.zm-fx .zm-tp:not(.is-in)::before {
-  transform: scaleX(0);
-}
-
-.zm-tp .zm-i3 {
-  width: 3rem;
-  height: 3rem;
-  margin-block-end: 0.875rem;
-}
-
-.zm-tp h3 {
-  margin-block-end: 0.5rem;
-  font-size: max(14px, 1rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.zm-tp p {
-  color: var(--muted);
-  font-size: var(--t-small);
-}
-
-/* ══ Questions ═══════════════════════════════════════════════════════ */
-.zm-faqg {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  align-items: start;
-  gap: 4rem;
-}
-
-.zm-faqg h2 {
-  max-width: 11ch;
-  margin-block-start: 0.875rem;
-  font-size: clamp(2rem, 4vw, 3.25rem);
-}
-
-.zm-faqg .t {
-  display: inline-block;
-  margin-block-start: 1.375rem;
-  border-block-end: 2px solid var(--blue);
-  font-weight: 700;
-}
-
-.zm-fq {
-  border-block-start: 1px solid var(--line);
-}
-
-.zm-fq:last-child {
-  border-block-end: 1px solid var(--line);
-}
-
-.zm-fq summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-  padding: 1.375rem 0;
-  font-size: max(15px, 1.125rem);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  list-style: none;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.zm:is([dir="rtl"] *) .zm-fq summary {
-  letter-spacing: 0;
-}
-
-.zm-fq summary::-webkit-details-marker {
-  display: none;
-}
-
-.zm-fq summary:hover {
-  color: var(--blue);
-}
-
-.zm-fq .pm {
-  display: grid;
-  width: 2.125rem;
-  height: 2.125rem;
-  min-width: 28px;
-  min-height: 28px;
-  flex: none;
-  place-items: center;
-  border: 1.5px solid var(--line);
-  border-radius: 50%;
-  transition:
-    transform 0.4s var(--ease),
-    background-color 0.3s,
-    color 0.3s,
-    border-color 0.3s;
-}
-
-.zm-fq[open] .pm {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #fff;
-  transform: rotate(135deg);
-}
-
-.zm-fq p {
-  padding-block-end: 1.5rem;
-  padding-inline-end: 3.375rem;
-  color: var(--muted);
-  font-size: var(--t-body);
-}
-
-/* An answer comes in softly as it opens. */
-.zm-fq[open] p {
-  animation: zm-fade 0.45s var(--ease) both;
-}
-
-/* ══ The closing band ════════════════════════════════════════════════ */
-.zm-end {
-  position: relative;
-  isolation: isolate;
-  margin: 2.5rem var(--gut) var(--gut);
-  overflow: hidden;
-  border-radius: 2.5rem;
-  background: var(--night);
-  color: #fff;
-}
-
-.zm-end-photo {
-  position: absolute;
-  inset: -6% 0;
-  z-index: -2;
-  width: 100%;
-  max-width: none !important;
-  height: 112%;
-  object-fit: cover;
-  opacity: 0.55;
-  translate: 0 var(--py, 0px);
-}
-
-.zm-end::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(180deg, rgb(10 30 100 / 0.7), rgb(7 11 20 / 0.88)),
-    radial-gradient(50% 60% at 50% 0%, rgb(43 108 255 / 0.5), transparent 70%);
-}
-
-.zm-end-c {
-  max-width: 50rem;
-  margin-inline: auto;
-  padding: 7.5rem 1.5rem;
-  text-align: center;
-}
-
-.zm-end h2 {
-  font-size: clamp(2.25rem, 5.4vw, 4.75rem);
   line-height: 1;
 }
 
-.zm-end-c > p {
-  max-width: 52ch;
-  margin: 1.375rem auto 0;
-  color: rgb(255 255 255 / 0.82);
-  font-size: max(14px, clamp(1rem, 1.4vw, 1.1875rem));
-}
-
-.zm-end .zm-ctas {
-  margin-block-start: 1.75rem;
-}
-
-.zm-orbit {
-  position: absolute;
-  inset-block-start: 50%;
-  left: 50%;
-  z-index: -1;
-  border: 1px dashed rgb(255 255 255 / 0.18);
-  border-radius: 50%;
-  translate: -50% -50%;
-}
-
-.zm-orbit--1 {
-  width: 56rem;
-  height: 56rem;
-  animation: zm-rot 80s linear infinite;
-}
-
-.zm-orbit--2 {
-  width: 38.75rem;
-  height: 38.75rem;
-  animation: zm-rot 55s linear infinite reverse;
-}
-
-@keyframes zm-rot {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.zm-orbit i {
-  position: absolute;
-  inset-block-start: -6px;
-  left: 50%;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--cyan);
-  box-shadow: 0 0 18px var(--cyan);
-}
-
-/* ══ Footer ══════════════════════════════════════════════════════════ */
-.zm-ft {
-  padding: 2.75rem 0 2.25rem;
-}
-
-.zm-ft-r {
+.zm-deal .zm-deal__row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 1.375rem;
-  padding-block-end: 1.625rem;
-  border-block-end: 1px solid var(--line);
+  gap: var(--s-2);
+  min-block-size: 3.25rem;
+  margin: 0;
+  padding-inline: var(--s-3);
+  line-height: 1.4;
+  border: 1.5px solid var(--shop-line);
+  border-radius: var(--r-md);
 }
 
-.zm-ft-r .zimos-logo {
-  height: 1.75rem !important;
+.zm-deal .is-on {
+  border-color: var(--shop-buy);
+  background: color-mix(in srgb, var(--shop-buy) 7%, #fff);
 }
 
-.zm-ft-r .t {
-  margin-inline-end: auto;
-  color: var(--muted);
-  font-size: var(--t-small);
+.zm-deal :is(.is-sum, .is-done) {
+  border-color: transparent;
 }
 
-.zm-ft-r nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  color: var(--muted);
-  font-size: var(--t-small);
+.zm-deal .is-sum {
+  font-size: var(--t-lg);
 }
 
-.zm-ft-r nav a:hover {
-  color: var(--blue);
+.zm-deal__row b {
+  margin-inline-start: auto;
+  font-weight: var(--w-title);
+  white-space: nowrap;
 }
 
-.zm-ft-b {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block-start: 1.375rem;
-  color: var(--muted);
-  font-size: var(--t-tiny);
+.zm-deal__row s {
+  margin-inline-start: auto;
+  color: var(--shop-quiet);
+  font-size: var(--t-sm);
+  white-space: nowrap;
 }
 
-.zm-ft-b > p {
-  max-width: 70ch;
+.zm-deal__row s + b {
+  margin-inline-start: 0;
 }
 
-.zm-ft-b > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.625rem;
+/* What is saved stands under the count, so the prices keep one column. */
+.zm-deal__row small {
+  display: block;
+  color: var(--shop-good);
+  font-size: var(--t-xs);
+  font-weight: var(--w-label);
+  white-space: nowrap;
 }
 
-.zm-ft-b .lz-top__icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  min-width: 36px;
-  min-height: 36px;
-  border: 1px solid var(--line);
+.zm-deal__dot {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border: 1.5px solid var(--shop-quiet);
   border-radius: 50%;
-  background: var(--card);
 }
 
-/* ══ Computers: the wide sections ════════════════════════════════════
-   From 1024px, where the page takes its computer scale, the stores, the
-   features and the plans spread to the header's width (the owner,
-   2026-11-16): 1240px with the bar's own 28px inside, so the cards' edges
-   line up with the bar's. In px, like the header, so the page's scale
-   leaves these alone: three stores of about 376px with a larger preview,
-   four features of about 281px with more room and larger type, and three
-   plans of about 378px that are wider than tall-ish instead of thin
-   strips. The headings above them keep their readable widths (.zm-sh).
-   Phones and tablets are untouched. */
-@media (min-width: 1024px) {
-  :where(#templates, #benefits, #pricing) > .zm-in {
-    max-width: 1240px;
-    padding-inline: 28px;
-  }
-
-  /* Stores */
-  .zm-sgrid {
-    gap: 28px 26px;
-  }
-
-  .zm-sc {
-    border-radius: 24px;
-  }
-
-  .zm-sc-pic {
-    padding: 24px 24px 0;
-  }
-
-  .zm-sc-lap {
-    border-radius: 10px 10px 0 0;
-  }
-
-  .zm-sc-ph {
-    inset-block-end: -14px;
-    inset-inline-end: 22px;
-    border-radius: 12px;
-  }
-
-  .zm-sc-bd {
-    gap: 12px;
-    padding: 18px 22px 20px;
-  }
-
-  .zm-sc-bd > div {
-    flex-basis: 150px;
-  }
-
-  .zm-sc-bd h3 {
-    font-size: 18px;
-  }
-
-  .zm-sc-bd small {
-    margin-block-start: 4px;
-    font-size: 13px;
-  }
-
-  .zm-sc-bd .zm-btn--sm {
-    min-height: 40px;
-    padding: 10px 18px;
-    font-size: 13.5px;
-  }
-
-  .zm-more {
-    gap: 18px;
-    margin-block-start: 40px;
-  }
-
-  :is(.zm-more, .zm-fgrid + .zm-ctas) > .zm-btn {
-    min-height: 46px;
-    padding: 12px 26px;
-    font-size: 15px;
-  }
-
-  /* Features */
-  .zm-fgrid {
-    gap: 20px;
-  }
-
-  .zm-fc {
-    gap: 12px;
-    min-height: 236px;
-    padding: 26px 26px 28px;
-    border-radius: 22px;
-  }
-
-  .zm-fc .zm-i3 {
-    width: 60px;
-    height: 60px;
-  }
-
-  .zm-fc h3 {
-    font-size: 19px;
-  }
-
-  .zm-fc p {
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  .zm-fc .zm-go {
-    inset-block-start: 22px;
-    inset-inline-end: 22px;
-  }
-
-  .zm-fgrid + .zm-ctas {
-    margin-block-start: 40px;
-  }
-
-  /* Plans: three side by side, shorter. The limits share a line where they
-     fit, and from 1200px the features stand in two columns (a long one
-     wraps under itself; nine features take five rows instead of nine). */
-  .zm-plans {
-    gap: 22px;
-    margin-block-start: 36px;
-  }
-
-  .zm-pwrap .zp-plan {
-    padding: 22px 22px 20px;
-    border-radius: 22px;
-  }
-
-  .zm-pwrap .zp-badge {
-    inset-inline-start: 22px;
-    padding: 5px 12px;
-    font-size: 11.5px;
-  }
-
-  .zm-pwrap .zp-name {
-    font-size: 21px;
-    line-height: 1.15;
-  }
-
-  .zm-pwrap .zp-price {
-    margin: 6px 0 0;
-  }
-
-  .zm-pwrap .zp-price strong {
-    font-size: 40px;
-  }
-
-  .zm-pwrap :is(.zp-price small, .zp-psub, .zp-trial) {
-    font-size: 13px;
-  }
-
-  .zm-pwrap .zp-psub {
-    min-height: 0;
-    line-height: 1.4;
-  }
-
-  .zm-pwrap .zp-trial {
-    margin-block-start: 4px;
-  }
-
-  .zm-pwrap .zp-lim {
-    gap: 6px;
-    margin-block: 12px;
-  }
-
-  .zm-pwrap .zp-lim span {
-    padding: 4px 10px;
-    font-size: 12px;
-  }
-
-  .zm-pwrap .zp-feats {
-    gap: 6px 12px;
-    margin-block-end: 16px;
-    font-size: 13px;
-    line-height: 1.3;
-  }
-
-  .zm-pwrap .zp-feats li {
-    gap: 7px;
-    text-wrap: balance;
-  }
-
-  .zm-pwrap .zp-feats svg {
-    width: 14px;
-    height: 14px;
-    margin-block-start: 2px;
-  }
-
-  .zm-pwrap .zp-btn {
-    min-height: 44px;
-    padding: 11px 22px;
-    font-size: 14.5px;
-  }
-
-  /* Pay per order: one wide row under them, its words at a width that reads. */
-  .zm-pwrap .zp-ppo {
-    margin-block-start: 24px;
-    padding: 26px 32px;
-    border-radius: 22px;
-  }
-
-  .zm-pwrap .zp-ppo--wide {
-    gap: 40px;
-  }
-
-  .zm-pwrap .zp-ppo-price {
-    font-size: 40px;
-  }
-
-  .zm-pwrap .zp-ppo-price small {
-    font-size: 13px;
-  }
-
-  .zm-pwrap .zp-ppo-tag {
-    padding: 3px 11px;
-    font-size: 12px;
-  }
-
-  .zm-pwrap .zp-ppo-name {
-    font-size: 20px;
-  }
-
-  .zm-pwrap .zp-ppo-body {
-    max-width: 62ch;
-  }
-
-  .zm-pwrap .zp-ppo-body > p {
-    font-size: 14px;
-  }
-
-  .zm-pwrap .zp-ppo-body > small {
-    font-size: 12.5px;
-  }
-
-  .zm-pwrap .zp-ppo--wide .zp-ppo-buy .zp-btn {
-    min-width: 170px;
-  }
-
-  .zm-pricing .zm-pnote {
-    margin-block-start: 28px;
-    font-size: 13.5px;
-  }
-
-  /* The reassurances under the plans: four across the same width. */
-  .zm-trust {
-    gap: 28px;
-    margin-block-start: 52px;
-  }
-
-  .zm-tp {
-    padding-block-start: 20px;
-  }
-
-  .zm-tp .zm-i3 {
-    width: 44px;
-    height: 44px;
-    margin-block-end: 12px;
-  }
-
-  .zm-tp h3 {
-    font-size: 16px;
-  }
-
-  .zm-tp p {
-    font-size: 13.5px;
-    line-height: 1.55;
-  }
+.is-on .zm-deal__dot {
+  border: 0.3125rem solid var(--shop-buy);
 }
 
-@media (min-width: 1200px) {
-  .zm-pwrap .zp-feats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.zm-deal__tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  border-radius: var(--r-sm);
+  background: var(--shop-buy);
+  color: #fff;
 }
 
-/* ══ Narrower screens ════════════════════════════════════════════════ */
-@media (max-width: 1023.98px) {
-  .zm-sgrid,
-  .zm-ggrid,
-  .zm-fgrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.is-done .zm-deal__tick {
+  border-radius: 50%;
+  background: var(--shop-good);
+}
 
-  .zm-steps,
-  .zm-plans {
+.zm-deal .zm-deal__add {
+  display: grid;
+  place-items: center;
+  min-block-size: 3.25rem;
+  margin: 0;
+  border-radius: var(--r-md);
+  background: var(--shop-buy);
+  color: #fff;
+  font-weight: var(--w-title);
+}
+
+@media (max-width: 400px) {
+  .zm-deal {
     grid-template-columns: minmax(0, 1fr);
+    padding: var(--s-3);
+    font-size: var(--t-sm);
   }
 
-  .zm-jgrid,
-  .zm-faqg {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.25rem;
+  .zm-deal .zm-deal__row {
+    gap: 0.375rem;
+    padding-inline: var(--s-2);
   }
 
-  .zm-trust {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .zm-deal__row s {
+    font-size: var(--t-xs);
   }
 
-  .zm-stepline {
-    display: none;
+  .zm-deal .zm-deal__goods {
+    gap: var(--s-2);
+    padding: var(--s-3);
   }
 
-  /* The journey's phone stands under the steps, with no tall box around it. */
-  .zm-jstage {
-    min-height: 0;
-    padding: 2rem 1.25rem;
-  }
-
-  /* A screen to touch: the dashboard's frame lies flat. */
-  .zm-dwin {
-    transform: none;
+  .zm-deal .zm-deal__goods img {
+    block-size: 7rem;
   }
 }
 
-/* Tablets: the plans one under the other at a width that reads, centred. */
-@media (min-width: 640px) and (max-width: 1023.98px) {
-  .zm-plans,
-  .zm-pwrap .zp-ppo {
-    max-width: 34rem;
-    margin-inline: auto;
-  }
-}
-
-/* Phones: a page that reads in a few screens, not twenty. Less air between
-   the sections; rows to swipe for the store kinds, the stores and the
-   dashboard's screens, the next one peeking in; the features in two
-   columns; the steps, the growth tools and the reassurances as compact
-   rows with the picture beside the words (the owner's phone pass of
-   2026-11-15, brought to this page). */
-@media (max-width: 639.98px) {
-  .zm-sec {
-    padding-block: 3.25rem;
-  }
-
-  .zm-sec--tight {
-    padding-block-start: 1.5rem;
-  }
-
-  .zm-sh {
-    margin-block-end: 2rem;
-  }
-
-  .zm-sh h2,
-  .zm-dhead h2 {
-    font-size: clamp(1.75rem, 8vw, 2rem);
-  }
-
-  .zm-sh > p:not(.zx-label),
-  .zm-dhead > div > p:not(.zx-label) {
-    font-size: 0.9375rem;
-  }
-
-  /* A row to swipe, edge to edge, with no bar. */
-  .zm-chips,
-  .zm-sgrid,
-  .zm-dtabs {
-    flex-wrap: nowrap;
-    margin-inline: -1.5rem;
-    padding-inline: 1.5rem;
+@media (max-width: 1099px) {
+  /* A row to swipe, each part of a screen near its own size. */
+  .zm-grow__row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82vw, 23.875rem);
+    gap: var(--s-5);
+    align-items: start;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0 var(--gutter) var(--s-4);
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-padding-inline: 1.5rem;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
 
-  .zm-chips::-webkit-scrollbar,
-  .zm-sgrid::-webkit-scrollbar,
-  .zm-dtabs::-webkit-scrollbar {
+  .zm-grow__row::-webkit-scrollbar {
     display: none;
   }
 
-  .zm-chips {
-    justify-content: flex-start;
-    margin-block-end: 1.25rem;
-    padding-block: 0.25rem 0.5rem;
-    scroll-snap-type: x proximity;
-  }
-
-  .zm-chip,
-  .zm-dtab {
-    flex: none;
+  .zm-grow__row figure {
     scroll-snap-align: start;
   }
+}
 
-  .zm-chip:hover {
-    transform: none;
+.zm-grow__lost {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  padding-block: var(--s-5) calc(var(--s-section) / 2);
+}
+
+.zm-grow__lost p {
+  margin: 0;
+}
+
+.zm-grow__lost .lz-plans {
+  margin-block-start: var(--s-1);
+}
+
+@media (min-width: 1100px) {
+  /* Their titles stand on one line and their words on another. */
+  .zm-grow__row {
+    display: grid;
+    grid-template: auto auto auto auto / repeat(3, minmax(0, 1fr));
+    column-gap: var(--s-7);
   }
 
-  .zm-sgrid {
-    display: flex;
-    gap: 0.75rem;
-    padding-block: 0.25rem 1rem;
-    scroll-snap-type: x mandatory;
+  .zm-grow__row :is(figure, figcaption) {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
   }
 
-  .zm-sgrid > li {
-    flex: 0 0 84%;
-    scroll-snap-align: start;
+  .zm-grow__row figure {
+    grid-row: span 4;
   }
 
-  .zm-sc-bd {
-    padding: 0.875rem 1rem 1rem;
+  .zm-grow__lost {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 var(--s-7);
+    align-items: start;
+    padding-block-start: var(--s-6);
   }
 
-  /* What a merchant gets: two columns, the picture on top. */
-  .zm-fgrid {
+  .zm-grow__lost .lz-link {
+    min-block-size: 1.75rem;
+  }
+}
+
+/* ══ What it does, by outcome ════════════════════════════════════════
+   Five pictures, two and then three, each with a line under it. */
+.zm-index {
+  display: grid;
+  gap: var(--s-5) var(--s-3);
+  margin-block-end: var(--s-5);
+}
+
+.zm-index > div {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.zm-index h3 {
+  margin: var(--s-3) 0 0;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+}
+
+.zm-index h3 a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+/* The whole card opens it. */
+.zm-index h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-lg);
+}
+
+.zm-index h3 a:focus-visible {
+  outline: none;
+}
+
+.zm-index h3 a:focus-visible::after {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.zm-index > div:hover h3 a {
+  color: var(--color-primary);
+}
+
+.zm-index h3 .lz-arrow {
+  color: var(--color-primary);
+}
+
+.zm-index p {
+  margin: 0;
+  color: var(--color-ink-soft);
+}
+
+.zm-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  block-size: clamp(13rem, 10rem + 9vw, 19rem);
+  border-radius: clamp(1rem, 0.8rem + 1vw, 1.75rem);
+  background: var(--color-sunken);
+}
+
+.zm-art img {
+  display: block;
+}
+
+/* A tile that holds a mark, white in both themes as the marks were drawn for. */
+.zm-art :is(.zm-art__pay, .zm-art__marks) i {
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-lg);
+  background: #fff;
+  color: var(--shop-good);
+  box-shadow: var(--shadow-lift);
+}
+
+.zm-art--build img {
+  position: absolute;
+  block-size: auto;
+  box-shadow: var(--shadow-window);
+}
+
+.zm-art--build img:first-child {
+  inset-block-start: 14%;
+  inset-inline-start: 7%;
+  inline-size: 78%;
+  border-radius: var(--r-md);
+}
+
+.zm-art--build img:last-child {
+  inset-block-start: 26%;
+  inset-inline-end: 6%;
+  inline-size: 25%;
+  border: 0.25rem solid var(--color-device);
+  border-radius: 1rem;
+}
+
+.zm-art--sell {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: clamp(1rem, 4vw, 3rem);
+}
+
+.zm-art--sell > img {
+  inline-size: auto;
+  block-size: clamp(10rem, 8rem + 6vw, 14.5rem);
+}
+
+.zm-art__pay {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: var(--s-2);
+}
+
+.zm-art__pay i {
+  inline-size: clamp(3.25rem, 2.6rem + 1.8vw, 4.25rem);
+  aspect-ratio: 1;
+}
+
+/* Cash is how most orders are paid: the wide one, over the wallets. */
+.zm-art__pay i:first-child {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  aspect-ratio: auto;
+  align-content: center;
+  gap: 0.1rem;
+  block-size: clamp(3.75rem, 3.2rem + 1.6vw, 4.5rem);
+  font-size: var(--t-xs);
+  font-style: normal;
+  font-weight: var(--w-title);
+  line-height: 1.4;
+}
+
+.zm-art__pay img {
+  inline-size: 62%;
+  block-size: auto;
+}
+
+.zm-art--manage ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  inline-size: 100%;
+  margin: 0;
+  padding: 0 var(--s-2);
+  font-size: var(--t-xs);
+  font-weight: var(--w-label);
+  line-height: 1.4;
+  list-style: none;
+}
+
+.zm-art--manage li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--s-2);
+  color: var(--color-ink);
+  text-align: center;
+}
+
+.zm-art--manage i {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: #fff;
+}
+
+/* The way from one stage to the next. */
+.zm-art--manage li + li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(1.625rem - 1.5px);
+  inset-inline: -50% 50%;
+  block-size: 3px;
+  background: var(--color-brand);
+}
+
+/* Delivered: the one the rest are for. */
+.zm-art--manage li:last-child i {
+  background: var(--shop-good);
+}
+
+.zm-art__marks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+  max-inline-size: 15rem;
+}
+
+.zm-art__marks i {
+  inline-size: 4rem;
+  aspect-ratio: 1;
+}
+
+.zm-art__marks img {
+  inline-size: 2.125rem;
+  block-size: 2.125rem;
+  object-fit: contain;
+}
+
+.zm-art__bars {
+  display: flex;
+  align-items: end;
+  gap: clamp(0.375rem, 1vw, 0.75rem);
+  inline-size: 72%;
+  block-size: 66%;
+  border-block-end: 2px solid var(--color-line);
+}
+
+.zm-art__bars i {
+  flex: 1;
+  block-size: var(--h);
+  border-radius: 0.375rem 0.375rem 0 0;
+  background: color-mix(in srgb, var(--color-brand) 28%, var(--color-sunken));
+}
+
+.zm-art__bars i:last-child {
+  background: var(--color-brand);
+}
+
+@media (max-width: 639px) {
+  .zm-index {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
   }
 
-  .zm-fc {
-    gap: 0.375rem;
-    min-height: 0;
-    padding: 1rem 0.875rem 1.125rem;
-    border-radius: 1.25rem;
+  .zm-index > div:nth-child(-n + 3) {
+    grid-column: 1 / -1;
   }
 
-  .zm-fc .zm-i3 {
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-block-end: 0.375rem;
+  /* An order's way is a line, not a scene. */
+  .zm-art--manage {
+    block-size: 9rem;
   }
 
-  .zm-fc h3 {
-    margin-block-start: 0;
-    font-size: 1rem;
+  .zm-index > div:nth-child(n + 4) .zm-art {
+    block-size: 11rem;
   }
 
-  .zm-fc p {
-    font-size: 0.84375rem;
-    line-height: 1.6;
+  .zm-art__marks {
+    gap: var(--s-2);
+    max-inline-size: 10rem;
   }
 
-  .zm-fc .zm-go {
-    inset-block-start: 0.875rem;
-    inset-inline-end: 0.75rem;
+  .zm-art__marks i {
+    inline-size: 2.75rem;
+    border-radius: var(--r-md);
   }
 
-  .zm-fgrid + .zm-ctas,
-  .zm-ggrid + .zm-ctas {
-    margin-block-start: 1.75rem;
+  .zm-art__marks img {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
   }
 
-  /* The three steps: the picture beside the words, the number small. */
-  .zm-steps {
-    gap: 0.625rem;
-  }
-
-  .zm-step {
+  .zm-facts li {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--s-4);
     align-items: start;
-    column-gap: 0.875rem;
-    min-height: 0;
-    padding: 1.125rem;
-    border-radius: 1.25rem;
   }
 
-  .zm-step .zm-i3 {
-    grid-row: span 2;
-    width: 3rem;
-    height: 3rem;
+  .zm-facts li > :not(.lz-sign) {
+    grid-column: 2;
+    justify-self: start;
   }
 
-  .zm-step h3 {
-    margin: 0.125rem 0 0.25rem;
-    padding-inline-end: 2.5rem;
-    font-size: 1.09375rem;
+  .zm-facts .lz-sign {
+    grid-row: 1 / span 4;
   }
 
-  .zm-step p {
-    font-size: 0.875rem;
-    line-height: 1.65;
+  .zm-facts li > h3 {
+    margin: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  .zm-index {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--s-6) var(--s-4);
   }
 
-  .zm-step .n {
-    inset-block-start: 0.375rem;
-    inset-inline-end: 0.875rem;
-    font-size: 3.5rem;
+  .zm-index > div {
+    grid-column: span 2;
   }
 
-  /* The growth tools: the picture on a small tile beside the words. */
-  .zm-ggrid {
-    gap: 0.625rem;
+  .zm-index > div:nth-child(-n + 2) {
+    grid-column: span 3;
   }
 
-  .zm-gc {
+  .zm-index > div:nth-child(n + 3) .zm-art {
+    block-size: clamp(12rem, 9rem + 5vw, 15rem);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 899px) {
+  .zm-art--manage i {
+    inline-size: 2.5rem;
+  }
+
+  .zm-art--manage li + li::before {
+    inset-block-start: calc(1.25rem - 1.5px);
+  }
+
+  .zm-art--manage li {
+    font-size: 0.6875rem;
+  }
+
+  .zm-art__marks i {
+    inline-size: 3.25rem;
+  }
+}
+
+/* ══ What it works with ══════════════════════════════════════════════ */
+.zm-hub {
+  padding-block: var(--s-section) clamp(2.5rem, 1.5rem + 4vw, 5rem);
+}
+
+.zm-tools {
+  display: grid;
+  gap: var(--s-6) var(--s-8);
+  align-items: center;
+}
+
+/* Three tools down each side, and the mark they are joined to between them. */
+.zm-tools__pick {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 5vw, 2.75rem) clamp(5.5rem, 26vw, 12rem);
+}
+
+.zm-tools__pick button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--s-2);
+  min-block-size: 5.5rem;
+  padding: var(--s-2);
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background: var(--color-paper-raised);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: var(--w-label);
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color var(--d-press) var(--ease);
+}
+
+.zm-tools__pick button:hover {
+  border-color: var(--color-line-strong);
+}
+
+.zm-tools__pick button[aria-pressed="true"] {
+  border-color: var(--night-bar);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--night-bar) 18%, transparent);
+}
+
+/* A mark is drawn for a white ground, in either theme. */
+.zm-tools__pick button img {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0.35rem;
+  border-radius: var(--r-sm);
+  background: #fff;
+  object-fit: contain;
+}
+
+.zm-tools__hub {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: clamp(3.75rem, 14vw, 5.5rem);
+  block-size: auto;
+  aspect-ratio: 1;
+  padding: clamp(0.8rem, 3vw, 1.2rem);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5rem color-mix(in srgb, var(--night-bar) 14%, var(--color-panel)),
+    0 0 0 1.1rem color-mix(in srgb, var(--night-bar) 6%, var(--color-panel));
+}
+
+.zm-tools__lines {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* The lines are drawn from the left: turned round, they follow the buttons' order in Arabic. */
+[dir="rtl"] .zm-tools__lines {
+  transform: scaleX(-1);
+}
+
+.zm-tools__lines path {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.zm-tools__lines .is-on path {
+  stroke: var(--night-bar);
+}
+
+/* The light that runs along the chosen tool's line to the mark. */
+.zm-tools__lines path + path {
+  opacity: 0;
+}
+
+.zm-tools__answer > div {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--color-line);
+  border-radius: 1.5rem;
+  background: var(--color-paper-raised);
+}
+
+.zm-tools__answer h3 {
+  margin: 0;
+  font-size: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
+}
+
+.zm-tools__answer p {
+  margin: var(--s-2) 0 0;
+  color: var(--color-ink-soft);
+}
+
+.zm-tools__answer .zm-tools__example {
+  margin-block-start: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--color-panel);
+  color: var(--color-ink);
+}
+
+/* The example's steps, one under the other on a line; where they lead stands out. */
+.zm-tools__example ol {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zm-tools__example li {
+  position: relative;
+  padding-inline-start: 1.625rem;
+}
+
+.zm-tools__example li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(0.5lh - 0.3125rem);
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-line-strong);
+}
+
+.zm-tools__example li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.25rem;
+  inset-block: calc(0.5lh + 0.5rem) calc(-0.5lh - var(--s-3) + 0.5rem);
+  inline-size: 0.125rem;
+  background: var(--color-line-strong);
+}
+
+.zm-tools__example li:last-child {
+  font-weight: 700;
+}
+
+.zm-tools__example li:last-child::before {
+  background: var(--color-accent);
+}
+
+.zm-tools__example small {
+  display: block;
+  color: var(--color-ink-soft);
+  font-size: var(--t-xs);
+}
+
+@media (min-width: 900px) {
+  .zm-tools {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  /* As tall as the longest answer reads, so the hub does not move as one is chosen. */
+  .zm-tools__answer {
+    min-block-size: 17rem;
+    align-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zm-tools__lines .is-on path + path {
+    stroke: #fff;
+    stroke-dasharray: 14 600;
+    stroke-linecap: round;
+    animation: zm-run 1400ms var(--ease) 3 both;
+  }
+
+  @keyframes zm-run {
+    0% {
+      opacity: 0;
+      stroke-dashoffset: 14;
+    }
+    15%,
+    75% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      stroke-dashoffset: -240;
+    }
+  }
+}
+
+.zm-worksall {
+  margin-block-start: var(--s-7);
+}
+
+.zm-worksall > h3 {
+  margin: 0 0 var(--s-4);
+  font-size: var(--t-h3);
+}
+
+.zm-works {
+  display: grid;
+  gap: var(--s-4) var(--s-7);
+}
+
+.zm-works > div {
+  padding-block-start: var(--s-3);
+  border-block-start: 1px solid var(--color-line);
+}
+
+.zm-works h4 {
+  margin: 0 0 var(--s-1);
+  font-size: var(--t-md);
+}
+
+.zm-works ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zm-works li {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block: 0.25rem;
+}
+
+.zm-works li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.zm-works li span {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.zm-works li a {
+  color: var(--color-primary);
+  text-underline-offset: 0.3em;
+}
+
+/* How it is joined, at the end of its line. */
+.zm-works li > small {
+  flex: none;
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
+}
+
+/* A mark stays beside the first line of its name, however many lines that takes. */
+.zm-works img {
+  flex: none;
+  align-self: start;
+  margin-block-start: calc((1lh - 20px) / 2);
+  object-fit: contain;
+}
+
+.zm-works img[src$="instapay.png"] {
+  margin-block-start: calc((1lh - 12px) / 2);
+}
+
+/* Marks that a dark page would hide: the black one and the written name turn white, a dark purple one is lit. */
+.dark .zm-works img[src$="tiktok.svg"] {
+  filter: invert(1);
+}
+
+.dark .zm-works img[src$="make.svg"] {
+  filter: brightness(1.7);
+}
+
+.dark .zm-works img[src$="instapay.png"] {
+  filter: brightness(0) invert(1);
+}
+
+@media (min-width: 640px) {
+  .zm-works {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--s-6);
+  }
+}
+
+@media (min-width: 1100px) {
+  .zm-works {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ══ Whose the data is ═══════════════════════════════════════════════ */
+.zm-facts {
+  display: grid;
+  gap: var(--s-5) var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zm-facts h3 {
+  margin: var(--s-3) 0 0;
+  font-size: 1.125rem;
+}
+
+.zm-facts p {
+  margin: var(--s-1) 0 0;
+  color: var(--color-ink-soft);
+}
+
+/* The roles against what they open. */
+.zm-roles {
+  inline-size: 100%;
+  margin-block-start: var(--s-6);
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+  table-layout: fixed;
+}
+
+.zm-roles th {
+  font-weight: var(--w-label);
+  text-align: start;
+}
+
+.zm-roles thead th {
+  padding: 0 var(--s-1) var(--s-3);
+  color: var(--color-ink-soft);
+  font-size: var(--t-xs);
+  text-align: center;
+  vertical-align: bottom;
+}
+
+.zm-roles thead svg {
+  display: block;
+  margin: 0 auto var(--s-1);
+  color: var(--color-primary);
+}
+
+.zm-roles td {
+  text-align: center;
+}
+
+/* The owner opens all of it: the one dark line. */
+.zm-roles tbody tr:first-child .ph {
+  background: var(--color-device);
+}
+
+.zm-roles td .ph {
+  padding: 0.3rem;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: #fff;
+}
+
+@media (max-width: 767px) {
+  .zm-roles,
+  .zm-roles tbody {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    column-gap: 0.875rem;
-    padding: 0.875rem;
-    border-radius: 1.25rem;
+    gap: var(--s-4);
   }
 
-  .zm-gpic {
-    grid-row: span 2;
-    width: 4rem;
-    height: 4rem;
-    border-radius: 1rem;
-  }
-
-  .zm-gpic .zm-i3 {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
-  .zm-gpic :is(.zm-tag, .prog) {
+  .zm-roles thead {
     display: none;
   }
 
-  .zm-gc h3 {
-    margin: 0.125rem 0 0.25rem;
-    font-size: 1.0625rem;
+  /* What each opens, and nothing where it opens nothing. */
+  .zm-roles tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
   }
 
-  .zm-gc p {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.65;
+  .zm-roles tbody th {
+    flex: 1 0 100%;
   }
 
-  .zm-gnote {
-    margin-block-start: 1.5rem;
+  .zm-roles tbody td {
+    display: none;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.35rem;
+    border-radius: 2rem;
+    background: var(--color-sunken);
+    font-size: var(--t-xs);
   }
 
-  /* The plans: one under the other, the same gap between them all, with
-     room for the badge over the marked one's edge. */
-  .zm-plans {
-    gap: 1.75rem;
-    margin-block-start: 2rem;
+  [dir="rtl"] .zm-roles tbody td {
+    padding: 0.25rem 0.35rem 0.25rem 0.75rem;
   }
 
-  .zm-pwrap .zp-ppo {
-    margin-block-start: 1.75rem;
+  .zm-roles tbody .is-open {
+    display: flex;
   }
 
-  /* What reassures you: the picture beside the words. */
-  .zm-trust {
-    gap: 0;
-    margin-block-start: 2.5rem;
-  }
-
-  .zm-tp {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.875rem;
-    padding-block: 1.125rem;
-  }
-
-  .zm-tp .zm-i3 {
-    grid-row: span 2;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin: 0;
-  }
-
-  .zm-tp h3 {
-    margin-block-end: 0.25rem;
-  }
-
-  /* The night panels: a little more width inside. */
-  .zm-night .zm-in {
-    padding-inline: 1rem;
-  }
-
-  .zm-jgrid {
-    gap: 1.75rem;
-  }
-
-  .zm-js > button {
-    padding-block: 1rem;
-  }
-
-  .zm-js p {
-    margin-inline-start: 3rem;
-    padding-block-end: 1rem;
-  }
-
-  .zm-cap {
-    margin-block-start: 1.75rem;
-  }
-
-  .zm-dhead {
-    margin-block-end: 1.5rem;
-  }
-
-  .zm-dtabs {
-    margin-block-end: 1rem;
-    margin-inline: -1rem;
-    padding-block: 0.125rem 0.375rem;
-    padding-inline: 1rem;
-    scroll-padding-inline: 1rem;
-    scroll-snap-type: x proximity;
-  }
-
-  .zm-dwin {
-    border-radius: 0.875rem;
-  }
-
-  .zm-dbar span {
-    padding-inline: 1.25rem;
-  }
-
-  .zm-dcap {
-    gap: 0.875rem;
-    margin-block-start: 1rem;
-  }
-
-  .zm-night,
-  .zm-end {
-    border-radius: 1.75rem;
-  }
-
-  .zm-ggrid,
-  .zm-trust {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* On a phone the label stands above the track, both centred. */
-  .zm-works-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-  }
-
-  .zm-works-l {
-    text-align: center;
-  }
-
-  .zm-jstage {
-    padding: 1.5rem 1rem;
-  }
-
-  .zm-jph {
-    width: min(100%, 18.125rem);
-  }
-
-  .zm-viewer[open] {
-    padding: 0.75rem;
-  }
-
-  .zm-mbox {
-    max-height: calc(100dvh - 1.5rem);
-    border-radius: 1.25rem;
-  }
-
-  .zm-mbody {
-    padding: 0.875rem;
-  }
-
-  .zm-fq p {
-    padding-inline-end: 0;
-  }
-
-  .zm-end {
-    margin-block-start: 0.5rem;
-  }
-
-  .zm-end-c {
-    padding-block: 4rem;
+  .zm-roles td .ph {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    padding: 0.2rem;
   }
 }
 
-/* ══ Motion: off when asked, held while out of view ══════════════════
-   The pseudo-elements inside a section too (the plans' glow, the closing
-   band's shine): left running out of view, Chrome ticks them on the main
-   thread at every frame. */
-.zm .is-off,
-.zm .is-off *,
-.zm .is-off::before,
-.zm .is-off::after,
-.zm .is-off *::before,
-.zm .is-off *::after {
-  animation-play-state: paused !important;
+@media (min-width: 768px) {
+  .zm-roles tbody tr {
+    border-block-start: 1px solid var(--color-line);
+  }
+
+  .zm-roles tbody :is(th, td) {
+    block-size: 3.25rem;
+  }
+
+  .zm-roles :is(tbody th, thead td) {
+    inline-size: 10rem;
+  }
+
+  .zm-roles td .ph {
+    display: block;
+    inline-size: 1.625rem;
+    block-size: 1.625rem;
+    margin-inline: auto;
+  }
+
+  /* The part is named over its line: a tick is enough, and nothing where it is closed. */
+  .zm-roles tbody span {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .zm *,
-  .zm *::before,
-  .zm *::after {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+.zm-facts .lz-plans {
+  display: table;
+  margin-block-start: var(--s-3);
+}
+
+@media (min-width: 640px) {
+  .zm-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .zm-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ══ Merchants' own words (components/stories.tsx) ════════════════════ */
+.zm-stories {
+  display: grid;
+  gap: var(--s-6) var(--s-7);
+}
+
+.zm-stories figure {
+  display: grid;
+  align-content: space-between;
+  gap: var(--s-4);
+  margin: 0;
+  padding-block-start: var(--s-4);
+  border-block-start: 1px solid var(--color-line);
+}
+
+.zm-stories :is(blockquote, p) {
+  margin: 0;
+}
+
+.zm-stories p {
+  font-size: var(--t-lg);
+  color: var(--color-ink);
+}
+
+.zm-stories b {
+  display: block;
+}
+
+.zm-stories a {
+  color: var(--color-ink-soft);
+}
+
+@media (min-width: 900px) {
+  .zm-stories {
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   }
 }

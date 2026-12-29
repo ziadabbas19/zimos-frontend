@@ -1,194 +1,118 @@
 /* ------------------------------------------------------------------ *
- * The features page (`ft-*`): a short hero, a bar of the sections that
- * stays under the floating header, and a section per area — its title on
- * the side on a computer, its cards beside it. Built on the landing's
- * tokens and pieces (app/landing.css), so `.dark` and both directions
- * follow. Loaded by this page only.
+ * The features page (`ft-*`): every feature by subject, to look one up in.
+ * On a computer the subjects and the search stay beside the list; below
+ * that they are a bar under the header, the subjects in a menu. Built on
+ * the kit (app/landing.css) and the tokens (app/globals.css), so the dark
+ * theme and both directions follow. Loaded by this page only.
  * ------------------------------------------------------------------ */
 
-.ft-page {
-  /* Right under the header: its 16px gap and its 70px card (landing.css). */
-  --ft-top: 86px;
-  /* The bar's own height, under which a section's title stays on a computer. */
-  --ft-bar: 74px;
-}
-
-/* The search hides cards and sections with `hidden`; nothing here shows them. */
+/* The search hides features and subjects with `hidden`; nothing here shows them. */
 .ft-page [hidden] {
   display: none !important;
 }
 
-/* ══ Hero ════════════════════════════════════════════════════════════ */
-.ft-hero {
-  padding-block: clamp(36px, 5vw, 64px) clamp(40px, 5vw, 64px);
+.ft-top .lz-link {
+  margin-block-start: var(--s-3);
 }
 
-.ft-hero .ft-hero__in {
-  position: relative;
-  z-index: 1;
-  max-inline-size: 54rem;
-  text-align: center;
-}
-
-.ft-hero .lz-eye::after {
-  content: "";
-  inline-size: 20px;
-  block-size: 2px;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-.ft-hero .lz-h1 {
-  font-size: clamp(34px, 4.4vw, 56px);
-  margin-block-end: 16px;
-}
-
-.ft-hero .lz-hero__body {
-  max-inline-size: 40rem;
-  margin-inline: auto;
-  margin-block-end: 28px;
-}
-
-.ft-hero .lz-ctas {
-  justify-content: center;
-}
-
-/* ══ The bar ═════════════════════════════════════════════════════════
-   A card like the header's, sticking right under it: the sections as a
-   row that scrolls sideways when it is too long, and the search. On a
-   phone the row becomes a menu and the search a button that opens the
-   field in the menu's place. */
+/* ══ The bar: a menu of the subjects and the search ══════════════════ */
 .ft-bar {
   position: sticky;
-  inset-block-start: var(--ft-top);
+  /* Under the header, whose height it is (landing.css). */
+  inset-block-start: 4rem;
   z-index: 40;
-  /* The header's own side gap, so the two cards line up. */
-  padding: 10px 20px;
-  pointer-events: none;
+  margin-block-start: var(--s-6);
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--s-2) var(--gutter);
+  border-block-end: 1px solid var(--color-line);
+  background: var(--color-paper);
 }
 
-.ft-bar__card {
+.ft-bar__in {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  max-inline-size: 76rem;
-  margin-inline: auto;
-  padding: 6px;
-  border: 1px solid var(--lz-line);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--lz-card) 94%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: 0 16px 36px -28px rgb(var(--lz-sh) / 0.5);
-  pointer-events: auto;
+  gap: var(--s-2);
 }
 
 .ft-bar__nav {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-}
-
-/* The edge the row continues past fades out (`data-more-*`, features-nav.tsx). */
-.ft-bar__links {
-  --ft-fade-start: #000;
-  --ft-fade-end: #000;
-  display: flex;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to right, var(--ft-fade-start), #000 44px, #000 calc(100% - 44px), var(--ft-fade-end));
-  mask-image: linear-gradient(to right, var(--ft-fade-start), #000 44px, #000 calc(100% - 44px), var(--ft-fade-end));
-}
-
-[dir="rtl"] .ft-bar__links {
-  -webkit-mask-image: linear-gradient(to left, var(--ft-fade-start), #000 44px, #000 calc(100% - 44px), var(--ft-fade-end));
-  mask-image: linear-gradient(to left, var(--ft-fade-start), #000 44px, #000 calc(100% - 44px), var(--ft-fade-end));
-}
-
-.ft-bar__links[data-more-start] {
-  --ft-fade-start: transparent;
-}
-
-.ft-bar__links[data-more-end] {
-  --ft-fade-end: transparent;
-}
-
-.ft-bar__links::-webkit-scrollbar {
   display: none;
 }
 
-.ft-bar__links a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 40px;
-  padding-inline: 12px;
-  border-radius: 10px;
-  color: var(--lz-text);
-  font-size: 14.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  text-decoration: none;
-  transition:
-    background 0.2s,
-    color 0.2s;
+.ft-bar__jump {
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 0;
 }
 
-.ft-bar__links a:hover,
-.ft-bar__links a[aria-current] {
-  background: var(--lz-soft);
-  color: var(--lz-accent);
+.ft-bar__jump select,
+.ft-bar__search {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--r-md);
+  background: var(--color-paper-raised);
+  color: var(--color-ink);
 }
 
-.ft-bar__links a[aria-current] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lz-accent) 22%, transparent);
+.ft-bar__jump select {
+  padding-inline: 0.9rem 2.5rem;
+  font: inherit;
+  font-weight: var(--w-label);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
 }
 
-.ft-bar__links a:focus-visible {
-  outline-offset: -2px;
+/* The menu's arrow, pointing down in both directions. */
+.ft-bar__jump::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 1.1rem;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-right: 1.5px solid var(--color-ink);
+  border-bottom: 1.5px solid var(--color-ink);
+  translate: 0 -70%;
+  rotate: 45deg;
+  pointer-events: none;
+}
+
+.ft-bar__open {
+  border: 1px solid var(--color-line-strong);
 }
 
 .ft-bar__search {
   display: flex;
-  flex: none;
   align-items: center;
-  gap: 8px;
-  inline-size: 14rem;
-  min-block-size: 40px;
-  padding-inline: 12px 4px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 10px;
-  background: var(--lz-paper);
-  color: var(--lz-text);
+  gap: var(--s-2);
+  padding-inline: 0.9rem 0;
+}
+
+.ft-bar__search .ph {
+  color: var(--color-ink-soft);
 }
 
 .ft-bar__search:focus-within {
-  border-color: var(--lz-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lz-accent) 18%, transparent);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
-.ft-bar__glass {
-  flex: none;
-}
-
-/* The field's ring is drawn by its box (`:focus-within` above). */
+/* The field's ring is drawn by its box. */
 .ft-bar__search input {
   flex: 1 1 auto;
   min-inline-size: 0;
+  align-self: stretch;
   padding: 0;
   border: 0;
   outline: none;
   background: transparent;
-  color: var(--lz-ink);
+  color: inherit;
   font: inherit;
-  font-size: 14.5px;
 }
 
 .ft-bar__search input::placeholder {
-  color: var(--lz-text);
+  color: var(--color-ink-soft);
+  opacity: 1;
 }
 
 .ft-bar__search input::-webkit-search-cancel-button {
@@ -197,341 +121,247 @@
 }
 
 .ft-bar__clear {
-  display: none;
-  place-items: center;
-  flex: none;
-  inline-size: 32px;
-  block-size: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--lz-text);
-  cursor: pointer;
+  visibility: hidden;
 }
 
-.ft-bar.has-query .ft-bar__clear {
-  display: inline-grid;
+.ft-bar.has-query .ft-bar__clear,
+.ft-bar.is-searching .ft-bar__clear {
+  visibility: visible;
 }
 
-.ft-bar__clear:hover {
-  background: var(--lz-soft);
-  color: var(--lz-accent);
-}
-
-.ft-bar__jump,
-.ft-bar__open {
-  display: none;
-}
-
-@media (max-width: 760px) {
-  .ft-bar__nav,
-  .ft-bar__search {
+@media (max-width: 639px) {
+  /* The search is a button, and its field takes the menu's place. */
+  .ft-bar:not(.is-searching) .ft-bar__search,
+  .ft-bar.is-searching :is(.ft-bar__jump, .ft-bar__open) {
     display: none;
   }
+}
 
-  .ft-bar__jump {
-    position: relative;
-    display: block;
-    flex: 1 1 auto;
-    min-inline-size: 0;
-  }
-
-  .ft-bar__jump select {
-    inline-size: 100%;
-    min-block-size: 44px;
-    padding-inline: 14px 40px;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 10px;
-    background: var(--lz-paper);
-    color: var(--lz-ink);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    -webkit-appearance: none;
-    appearance: none;
-    cursor: pointer;
-  }
-
-  /* The menu's arrow, pointing down in both directions. */
-  .ft-bar__jump::after {
-    content: "";
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-end: 16px;
-    inline-size: 8px;
-    block-size: 8px;
-    border-right: 2px solid var(--lz-ink);
-    border-bottom: 2px solid var(--lz-ink);
-    translate: 0 -70%;
-    rotate: 45deg;
-    pointer-events: none;
-  }
-
+@media (min-width: 640px) {
   .ft-bar__open {
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    inline-size: 44px;
-    block-size: 44px;
-    padding: 0;
-    border: 1px solid var(--color-line-strong);
-    border-radius: 10px;
-    background: var(--lz-paper);
-    color: var(--lz-ink);
-    cursor: pointer;
-  }
-
-  .ft-bar.is-searching .ft-bar__jump,
-  .ft-bar.is-searching .ft-bar__open {
     display: none;
   }
 
-  .ft-bar.is-searching .ft-bar__search {
-    display: flex;
-    flex: 1 1 auto;
-    inline-size: auto;
-    min-block-size: 44px;
-  }
-
-  .ft-bar.is-searching .ft-bar__clear {
-    display: inline-grid;
+  .ft-bar__search {
+    flex: 1 1 0;
   }
 }
 
-@media (max-width: 600px) {
-  .ft-page {
-    --ft-top: 72px;
-  }
-
-  .ft-bar {
-    padding: 8px 12px;
-  }
-}
-
-/* Nothing matches. */
-.ft-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding-block: 56px 72px;
-  text-align: center;
-  color: var(--lz-text);
-}
-
-.ft-empty p {
-  margin: 0;
-  font-size: 17px;
-}
-
-.ft-empty .lz-link {
-  border-inline: 0;
-  border-block-start: 0;
-  background: none;
-  font-family: inherit;
-  cursor: pointer;
-}
-
-/* ══ Sections ════════════════════════════════════════════════════════ */
+/* ══ The list ════════════════════════════════════════════════════════ */
 .ft-sec {
-  padding-block: clamp(44px, 6vw, 80px);
-  border-block-start: 1px solid var(--lz-line);
+  padding-block: clamp(2.5rem, 1.8rem + 3vw, 4rem);
   /* Added to the page's scroll-padding (the header): room for the bar. */
-  scroll-margin-block-start: 64px;
+  scroll-margin-block-start: 2.5rem;
 }
 
-.ft-sec__in {
-  display: grid;
-  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-  gap: clamp(28px, 4vw, 56px);
-  align-items: start;
+.ft-sec + .ft-sec {
+  border-block-start: 1px solid var(--color-line);
 }
 
-/* On a computer the title stays in view beside its cards. */
-.ft-sec__head {
-  position: sticky;
-  inset-block-start: calc(var(--ft-top) + var(--ft-bar) + 16px);
-}
-
-.ft-sec__head .ft-sec__pic {
-  margin-block-end: 16px;
-}
-
-.ft-sec__head h2 {
-  margin: 0 0 10px;
-  font-size: clamp(24px, 2.4vw, 32px);
-  font-weight: 800;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  color: var(--lz-ink);
-}
-
-[dir="rtl"] .ft-sec__head h2 {
-  line-height: 1.45;
-  letter-spacing: 0;
+.ft-sec h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  color: var(--color-ink);
 }
 
 .ft-sec__head p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.8;
-  color: var(--lz-text);
-  text-wrap: pretty;
+  max-inline-size: 38rem;
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-lg);
+  color: var(--color-ink-soft);
 }
 
-.ft-grid {
+.ft-shot {
+  margin: var(--s-5) 0 0;
+}
+
+.ft-shot > div {
+  overflow: hidden;
+  /* A phone's own screen, from its top down to here. */
+  aspect-ratio: 5 / 6;
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  background: var(--color-paper-raised);
+  box-shadow: var(--shadow-window);
+}
+
+.ft-shot img {
+  inline-size: 100%;
+}
+
+.ft-shot figcaption {
+  margin-block-start: var(--s-3);
+  font-size: var(--t-sm);
+  color: var(--color-ink-soft);
+}
+
+.ft-items {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin: 0;
+  gap: var(--s-4) var(--s-7);
+  margin: var(--s-5) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.ft-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 18px 20px;
-  border: 1px solid var(--lz-line);
-  border-radius: 18px;
-  background: var(--lz-card);
-  box-shadow: 0 1px 2px rgb(var(--lz-sh) / 0.04);
-  transition:
-    border-color 0.3s,
-    box-shadow 0.3s;
-}
-
-.ft-card:hover {
-  border-color: var(--lz-pin);
-  box-shadow: 0 18px 36px -28px rgb(var(--lz-sh) / 0.45);
-}
-
-.ft-card__tick {
-  margin-block-start: 4px;
-}
-
-.ft-card h3 {
-  margin: 0 0 4px;
-  font-size: 16.5px;
-  font-weight: 700;
-  line-height: 1.45;
-  letter-spacing: 0;
-  color: var(--lz-ink);
-}
-
-.ft-card p {
+.ft-items h3 {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.75;
-  color: var(--lz-text);
+  font-size: var(--t-md);
+  color: var(--color-ink);
 }
 
-.ft-shot {
-  margin: 22px 0 0;
+.ft-items p {
+  margin: 0.15rem 0 0;
+  color: var(--color-ink-soft);
 }
 
-.ft-shot img {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 1440 / 900;
-  border: 1px solid var(--lz-line);
-  border-radius: 18px;
-  background: var(--lz-paper);
-  box-shadow: 0 30px 60px -36px rgb(var(--lz-sh) / 0.5);
+/* The team's roles: a name, and beside it what it opens. */
+.ft-roles {
+  grid-column: 1 / -1;
 }
 
-.ft-shot figcaption {
-  margin-block-start: 10px;
-  font-size: 13px;
-  color: var(--lz-text);
+.ft-roles dl {
+  margin: var(--s-2) 0 0;
 }
 
-/* Below a computer: the title above its cards, the icon beside it. */
-@media (max-width: 1080px) {
-  .ft-sec__in {
-    grid-template-columns: minmax(0, 1fr);
+.ft-roles dl > div {
+  padding-block: var(--s-2);
+  border-block-start: 1px solid var(--color-line);
+}
+
+.ft-roles dl > div:last-child {
+  border-block-end: 1px solid var(--color-line);
+}
+
+.ft-roles dt {
+  color: var(--color-ink);
+  font-weight: var(--w-label);
+}
+
+.ft-roles dd {
+  margin: 0;
+  color: var(--color-ink-soft);
+}
+
+.ft-empty {
+  padding-block: var(--s-7);
+}
+
+.ft-empty p {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-lg);
+}
+
+.ft-empty .lz-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--w-label);
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .ft-shot > div {
+    aspect-ratio: 1200 / 750;
   }
 
-  .ft-sec__head {
-    position: static;
+  .ft-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--s-5);
+  }
+
+  .ft-roles dl > div {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 16px;
-    align-items: start;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ft-in {
+    display: grid;
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(3rem, 5vw, 5rem);
+    margin-block-start: var(--s-7);
   }
 
-  .ft-sec__head .ft-sec__pic {
-    grid-row: span 2;
-    inline-size: 48px;
-    block-size: 48px;
+  .ft-in > :not(.ft-bar) {
+    grid-column: 2;
+  }
+
+  /* The subjects in full, beside the one being read. */
+  .ft-bar {
+    grid-row: 1 / span 2;
+    align-self: start;
+    inset-block-start: 5.5rem;
     margin: 0;
+    padding: 0;
+    border: 0;
   }
 
-  .ft-sec__head h2 {
-    margin-block-end: 4px;
+  .ft-bar__in {
+    flex-direction: column;
+    gap: var(--s-4);
+    max-block-size: calc(100dvh - 7rem);
   }
-}
 
-@media (max-width: 680px) {
+  .ft-bar__search {
+    flex: none;
+    order: -1;
+  }
+
+  .ft-bar__jump {
+    display: none;
+  }
+
+  .ft-bar__nav {
+    display: block;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .ft-bar__nav ul {
+    margin: 0;
+    padding: 0;
+    border-inline-start: 1px solid var(--color-line);
+    list-style: none;
+  }
+
+  .ft-bar__nav a {
+    display: flex;
+    align-items: center;
+    min-block-size: 2.5rem;
+    margin-inline-start: -1px;
+    padding-inline-start: var(--s-4);
+    border-inline-start: 2px solid transparent;
+    color: var(--color-ink-soft);
+    font-size: var(--t-sm);
+    font-weight: var(--w-label);
+    text-decoration: none;
+    transition: color var(--d-press) var(--ease);
+  }
+
+  .ft-bar__nav a:hover {
+    color: var(--color-ink);
+  }
+
+  .ft-bar__nav a[aria-current] {
+    border-color: var(--color-primary);
+    color: var(--color-ink);
+  }
+
+  .ft-bar__nav a:focus-visible {
+    outline-offset: -2px;
+  }
+
   .ft-sec {
-    scroll-margin-block-start: 48px;
+    scroll-margin-block-start: 0;
   }
 
-  .ft-sec__head .lz-ico {
-    inline-size: 46px;
-    block-size: 46px;
-    border-radius: 14px;
-  }
-
-  .ft-sec__head h2 {
-    font-size: 22px;
-  }
-
-  .ft-sec__head p {
-    font-size: 15px;
-  }
-
-  .ft-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .ft-card {
-    padding: 16px;
-    border-radius: 16px;
-  }
-}
-
-/* Big screens: the bar widens with the header (landing.css). */
-@media (min-width: 1680px) {
-  .ft-bar__card {
-    max-inline-size: 86rem;
-  }
-
-  .ft-sec__in {
-    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
-  }
-
-  .ft-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .ft-card p {
-    font-size: 15.5px;
-  }
-}
-
-@media (min-width: 2200px) {
-  .ft-bar__card {
-    max-inline-size: 100rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ft-card {
-    transition: none;
+  .ft-sec:first-child {
+    padding-block-start: 0;
   }
 }
