@@ -1,30 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getHome } from "@/content/home";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { container } from "@/components/ui";
 import { pageMetadata, titleOf } from "@/lib/seo";
 import { GALLERY_LOOKS, SHOT_CREDITS } from "@/lib/store-shots";
 
 type Params = { params: Promise<{ locale: string }> };
 
-/**
- * The site's other free resources: the icons (components/duo-icons.tsx,
- * components/color-icon.tsx), the fonts (app/fonts.ts) and the photographs
- * (public/photos: behind the home page's closing band).
- */
+/** The site's other free resources: the icons (components/icons.tsx, signs.tsx) and the typeface (app/fonts.ts). */
 const RESOURCES = [
   { name: "Phosphor Icons", href: "https://phosphoricons.com", licence: "MIT" },
-  { name: "Fluent Emoji (Microsoft)", href: "https://github.com/microsoft/fluentui-emoji", licence: "MIT" },
-  { name: "Unsplash", href: "https://unsplash.com/license", licence: "Unsplash License" },
-  { name: "IBM Plex Sans", href: "https://fonts.google.com/specimen/IBM+Plex+Sans", licence: "SIL Open Font License 1.1" },
-  {
-    name: "IBM Plex Sans Arabic",
-    href: "https://fonts.google.com/specimen/IBM+Plex+Sans+Arabic",
-    licence: "SIL Open Font License 1.1",
-  },
+  { name: "Lucide", href: "https://lucide.dev", licence: "ISC" },
+  { name: "Alexandria", href: "https://fonts.google.com/specimen/Alexandria", licence: "SIL Open Font License 1.1" },
 ];
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -47,18 +37,19 @@ export default async function CreditsPage({ params }: Params) {
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
   const { credits } = dict;
+  const { templateLabel } = getHome(locale).templates;
 
   return (
     <>
       <SiteHeader />
-      <main id="main" className="bg-paper py-14 sm:py-20">
-        <div className={`${container} max-w-3xl`}>
+      <main id="main" className="lz-page">
+        <div className="lz-in lz-in--text">
           <article>
-            <h1 className="text-3xl font-bold text-ink sm:text-4xl">{credits.title}</h1>
+            <h1 className="lz-title">{credits.title}</h1>
             <p className="mt-6 text-lg leading-relaxed text-pretty text-ink">{credits.intro}</p>
 
             <section aria-labelledby="credits-templates" className="mt-10">
-              <h2 id="credits-templates" className="text-xl font-bold text-ink">
+              <h2 id="credits-templates" className="lz-h3">
                 {credits.templatesHeading}
               </h2>
               <p className="mt-3 leading-relaxed text-pretty text-ink-soft">{credits.templatesLead}</p>
@@ -67,7 +58,7 @@ export default async function CreditsPage({ params }: Params) {
                   const { name, author, href, licence, licenceHref } = SHOT_CREDITS[look];
                   return (
                     <li key={look}>
-                      {dict.templates.templateLabel.replace("{n}", look)}:{" "}
+                      {templateLabel.replace("{n}", look)}:{" "}
                       <bdi lang="en" dir="ltr">
                         {name} by{" "}
                         <a href={href} target="_blank" rel="noopener noreferrer" className={link}>
@@ -90,7 +81,7 @@ export default async function CreditsPage({ params }: Params) {
             </section>
 
             <section aria-labelledby="credits-resources" className="mt-10">
-              <h2 id="credits-resources" className="text-xl font-bold text-ink">
+              <h2 id="credits-resources" className="lz-h3">
                 {credits.resourcesHeading}
               </h2>
               <ul className="mt-3 grid gap-2 leading-relaxed text-ink-soft">

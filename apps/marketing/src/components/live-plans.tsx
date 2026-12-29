@@ -23,6 +23,7 @@ export function LivePlans({
   locale,
   idPrefix,
   headingLevel,
+  whole,
   empty = null,
 }: {
   initial: PublicOffer | null;
@@ -30,6 +31,7 @@ export function LivePlans({
   locale: Locale;
   idPrefix: string;
   headingLevel?: 2 | 3;
+  whole?: boolean;
   empty?: ReactNode;
 }) {
   const offer = useLiveOffer(initial);
@@ -37,5 +39,15 @@ export function LivePlans({
   const plans = offer?.plans ?? [];
   const payPerOrder = offer?.payPerOrder ?? null;
   if (plans.length === 0 && !payPerOrder) return <>{empty}</>;
-  return <PlanCards plans={plans} payPerOrder={payPerOrder} copy={copy} locale={locale} idPrefix={idPrefix} headingLevel={headingLevel} />;
+  return (
+    <PlanCards
+      plans={plans}
+      payPerOrder={payPerOrder}
+      copy={copy}
+      locale={locale}
+      idPrefix={idPrefix}
+      headingLevel={headingLevel}
+      whole={whole}
+    />
+  );
 }

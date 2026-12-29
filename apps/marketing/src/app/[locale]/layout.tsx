@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import "../landing.css";
 import { fontVariables } from "../fonts";
+import { getHome } from "@/content/home";
 import { directionOf, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { I18nProvider } from "@/i18n/provider";
@@ -30,7 +31,7 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
 
-  const { meta } = getDictionary(locale);
+  const { meta } = getHome(locale);
   // Icons come from src/app/favicon.ico; the brand PNGs in public/brand are
   // rendered in-page by <ZimosLogo />.
   //
@@ -61,8 +62,8 @@ export async function generateMetadata({
 // Matches the page background in each theme.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d11" },
   ],
 };
 

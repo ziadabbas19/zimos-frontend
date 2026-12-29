@@ -1,487 +1,1001 @@
-/* ══ Plan cards ═══════════════════════════════════════════════════════
-   The plans as cards, one look on the home page (components/home-plans.tsx)
-   and on /pricing (components/plan-cards.tsx), inside a `.zp` wrapper:
-   a card with large corners and a thin line on a soft gradient; the price
-   large, its currency small before it and the period small after; the
-   plan's limits as blue chips; its features with blue ticks; the button
-   at the card's foot, so the cards of a row are one height.
-
-   With exactly three plans the middle one, by its place in the console's
-   order, has a glowing blue edge, a soft glow around it that breathes
-   (and stands still under reduced motion), the "Most popular" badge over
-   its top edge and the light sky button. It is not raised or enlarged:
-   the cards of a row stay one height. The pay-per-order plan is a wide
-   card under them.
-
-   Sizes are in rem, so each page's own scale applies (home.css `--s`, the
-   site's 0.9 zoom elsewhere). Colours are the tokens below, set for the
-   light theme and again under the site's `.dark` class. */
-
+/* ------------------------------------------------------------------ *
+ * The plans (`zp-*`), one look on the home page and on /pricing
+ * (components/plan-cards.tsx): the plans side by side on one sheet, their
+ * rows on the same lines; pay per order under them, with what it comes to
+ * for a number of orders; then the comparison, line by line.
+ *
+ * The monthly / yearly switch is two radio buttons and the two rules below
+ * it: every price is in the HTML, and no script is needed to change them.
+ * ------------------------------------------------------------------ */
 .zp {
-  --zp-blue: #165dff;
-  --zp-blue-deep: #0b46cc;
-  --zp-cyan: #6fdcff;
-  --zp-navy: #0d1b3e;
-  --zp-ink: var(--color-ink);
-  --zp-soft-ink: var(--color-ink-soft);
-  --zp-card: var(--color-paper-raised);
-  --zp-line: var(--color-line);
-  --zp-tint: var(--color-primary-soft);
-  --zp-shadow: rgb(13 27 62 / 0.14);
-  /* Chips' text, ticks, a trial, the pay-per-order price. */
-  --zp-accent: var(--zp-blue);
-  --zp-chip: color-mix(in srgb, var(--zp-blue) 9%, transparent);
-  --zp-bg: linear-gradient(170deg, var(--zp-card) 35%, color-mix(in srgb, var(--zp-tint) 55%, var(--zp-card)));
-  /* The plan to look at. */
-  --zp-hot-bg: linear-gradient(170deg, var(--zp-card) 20%, color-mix(in srgb, var(--zp-tint) 90%, var(--zp-card)));
-  --zp-hot-ink: var(--zp-ink);
-  --zp-hot-soft: var(--zp-soft-ink);
-  --zp-hot-accent: var(--zp-blue);
-  --zp-hot-chip: var(--zp-chip);
-  --zp-glow: color-mix(in srgb, var(--zp-blue) 45%, transparent);
-  /* The pay-per-order card and its dark button. */
-  --zp-ppo-bg: linear-gradient(170deg, var(--zp-tint), color-mix(in srgb, var(--zp-tint) 35%, var(--zp-card)));
-  --zp-dark-btn: var(--zp-navy);
-  --zp-dark-btn-ink: #fff;
-  --zp-dark-btn-line: var(--zp-navy);
-}
-
-.dark .zp {
-  --zp-shadow: rgb(0 0 0 / 0.5);
-  --zp-accent: #8db1ff;
-  --zp-chip: rgb(91 141 246 / 0.14);
-  --zp-bg: linear-gradient(170deg, var(--zp-card) 35%, color-mix(in srgb, var(--zp-tint) 70%, var(--zp-card)));
-  --zp-hot-bg: linear-gradient(170deg, var(--zp-navy), #070b14);
-  --zp-hot-ink: #fff;
-  --zp-hot-soft: rgb(255 255 255 / 0.7);
-  --zp-hot-accent: var(--zp-cyan);
-  --zp-hot-chip: rgb(111 220 255 / 0.14);
-  --zp-glow: rgb(22 93 255 / 0.75);
-  --zp-ppo-bg: linear-gradient(170deg, var(--zp-tint), var(--zp-card));
-  --zp-dark-btn: var(--zp-card);
-  --zp-dark-btn-ink: var(--zp-ink);
-  --zp-dark-btn-line: var(--zp-line);
-}
-
-.zp-plan {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 2.125rem 1.75rem 1.75rem;
-  border: 1px solid var(--zp-line);
-  border-radius: 1.5rem;
-  background: var(--zp-bg);
-  color: var(--zp-ink);
-  transition:
-    translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 0.4s;
-}
-
-@media (hover: hover) {
-  .zp-plan:hover {
-    box-shadow: 0 40px 60px -30px var(--zp-shadow);
-    translate: 0 -0.375rem;
-  }
-}
-
-.zp-plan--hot {
-  z-index: 1;
-  border-color: transparent;
-  background: var(--zp-hot-bg);
-  box-shadow: 0 32px 70px -34px var(--zp-glow);
-  color: var(--zp-hot-ink);
-}
-
-/* The glowing edge: a gradient ring, cyan to blue. */
-.zp-plan--hot::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  padding: 1.5px;
-  border-radius: inherit;
-  background: linear-gradient(160deg, var(--zp-cyan), var(--zp-blue) 45%, var(--zp-blue) 70%, var(--zp-cyan));
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* The glow around it: a shadow outside the card only, so it never tints
-   what is on the card; it breathes by its opacity alone. */
-.zp-plan--hot::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  border-radius: inherit;
-  box-shadow: 0 0 2.75rem 0.25rem var(--zp-glow);
-  opacity: 0.55;
-  animation: zp-glow 4s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-@keyframes zp-glow {
-  from {
-    opacity: 0.35;
-  }
-  to {
-    opacity: 0.85;
-  }
-}
-
-@media (hover: hover) {
-  .zp-plan.zp-plan--hot:hover {
-    box-shadow: 0 40px 80px -34px var(--zp-glow);
-  }
-}
-
-.zp-plan--hot ::selection {
-  background: rgb(22 93 255 / 0.3);
-}
-
-/* Over the card's top edge, at the start of the line. */
-.zp-badge {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 1.75rem;
-  z-index: 2;
-  padding: 0.375rem 0.875rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--zp-blue), #17b6ff);
-  box-shadow: 0 8px 20px -8px rgb(22 93 255 / 0.75);
-  color: #fff;
-  font-size: max(10.5px, 0.75rem);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.3;
-  text-transform: uppercase;
-  white-space: nowrap;
-  translate: 0 -50%;
-}
-
-.zp:is([dir="rtl"] *) .zp-badge {
-  letter-spacing: 0;
-}
-
-.zp-name {
-  font-family: var(--font-display);
-  font-size: max(19px, 1.625rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.zp:is([dir="rtl"] *) .zp-name {
-  letter-spacing: 0;
-}
-
-.zp-price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
-  margin: 1.25rem 0 0.375rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
-.zp-price strong {
-  font-family: var(--font-display);
-  font-size: max(36px, 3.5rem);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.zp-price small {
-  color: var(--zp-soft-ink);
-  font-size: max(11px, 0.875rem);
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.zp-psub {
-  min-height: 1.3rem;
-  color: var(--zp-soft-ink);
-  font-size: max(11px, 0.875rem);
-}
-
-.zp-psub s {
-  text-decoration-thickness: 2px;
-}
-
-.zp-plan--hot :is(.zp-price small, .zp-psub) {
-  color: var(--zp-hot-soft);
-}
-
-.zp-trial {
-  margin-block-start: 0.5rem;
-  color: var(--zp-accent);
-  font-size: max(11px, 0.875rem);
-  font-weight: 600;
-}
-
-.zp-lim {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block: 1.25rem;
-}
-
-.zp-lim span {
-  padding: 0.375rem 0.75rem;
-  border-radius: 999px;
-  background: var(--zp-chip);
-  color: var(--zp-accent);
-  font-size: max(10.5px, 0.78rem);
-  font-weight: 700;
-}
-
-.zp-feats {
   display: grid;
-  gap: 0.625rem;
-  margin-block-end: 1.75rem;
-  font-size: max(11px, 0.875rem);
+  gap: var(--s-5);
 }
 
-.zp-feats li {
+.zp .zp-y {
+  display: none;
+}
+
+.zp:has(.cycle-yearly:checked) .zp-y {
+  display: block;
+}
+
+.zp:has(.cycle-yearly:checked) .zp-m {
+  display: none;
+}
+
+.zp:has(.cycle-yearly:checked) .lz-btn.zp-y {
   display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
 }
 
-.zp-feats svg {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  margin-block-start: 0.1875rem;
-  color: var(--zp-accent);
-}
-
-.zp-plan--hot :is(.zp-trial, .zp-feats svg) {
-  color: var(--zp-hot-accent);
-}
-
-.zp-plan--hot .zp-lim span {
-  background: var(--zp-hot-chip);
-  color: var(--zp-hot-accent);
-}
-
-/* The button sits at the card's foot, whatever is above it. */
-.zp-buy {
-  margin-block-start: auto;
-}
-
-.zp-btn {
+/* ══ Monthly or yearly ═══════════════════════════════════════════════ */
+.zp-cycle {
   display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--color-paper-raised);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.zp-cycle label {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.625rem;
-  width: 100%;
-  min-height: max(44px, 3rem);
-  padding: 0.75rem 1.5rem;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  background: var(--zp-blue);
-  box-shadow: 0 12px 28px -12px rgb(22 93 255 / 0.8);
-  color: #fff;
-  font-size: max(13px, 0.97rem);
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
-  text-decoration: none;
+  gap: 0 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.25rem 1.1rem;
+  border-radius: calc(var(--r-md) - 3px);
+  color: var(--color-ink);
+  font-size: var(--t-sm);
+  font-weight: var(--w-label);
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
   transition:
-    background-color 0.25s,
-    border-color 0.25s,
-    box-shadow 0.25s;
+    background-color var(--d-press) var(--ease),
+    color var(--d-press) var(--ease);
 }
 
-.zp-btn:hover {
-  background: var(--zp-blue-deep);
+.zp-cycle label span {
+  color: var(--color-success);
 }
 
-/* The plan to look at: light sky, navy type. */
-.zp-btn--hot {
-  background: linear-gradient(180deg, #8ddcff, #45adff);
-  box-shadow:
-    0 12px 34px -10px rgb(79 195 255 / 0.75),
-    inset 0 1px 0 rgb(255 255 255 / 0.6);
-  color: #05132e;
+.zp-cycle label:has(input:checked) {
+  background: var(--color-brand);
+  color: #fff;
 }
 
-.zp-btn--hot:hover {
-  background: linear-gradient(180deg, #a3e3ff, #5cb8ff);
+.zp-cycle label:has(input:checked) span {
+  color: inherit;
 }
 
-/* Pay per order: a dark pill (the card's own colour, edged, in the dark theme). */
-.zp-btn--dark {
-  border-color: var(--zp-dark-btn-line);
-  background: var(--zp-dark-btn);
-  box-shadow: 0 12px 26px -16px rgb(13 27 62 / 0.8);
-  color: var(--zp-dark-btn-ink);
+.zp-cycle label:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
-.zp-btn--dark:hover {
-  border-color: var(--zp-blue);
-  background: var(--zp-dark-btn);
-}
-
-.zp-arr {
-  flex: none;
-  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.zp-btn:hover .zp-arr {
-  transform: translateX(0.25rem);
-}
-
-.zp:is([dir="rtl"] *) .zp-arr {
-  transform: scaleX(-1);
-}
-
-.zp:is([dir="rtl"] *) .zp-btn:hover .zp-arr {
-  transform: translateX(-0.25rem) scaleX(-1);
-}
-
-/* ── Pay per order ──
-   A card of its own: on a computer, under three plans, one wide row (the
-   fee large on one side, what it is in the middle, the button on the other
-   side); anywhere else its parts stand one under the other. */
-.zp-ppo {
+/* ══ The plans ═══════════════════════════════════════════════════════ */
+.zp-plans {
   display: grid;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  background: var(--color-paper-raised);
+  list-style: none;
+}
+
+.zp-plans > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
   align-content: start;
-  gap: 1.25rem;
-  min-width: 0;
-  padding: 1.75rem;
-  border: 1px solid var(--zp-line);
-  border-radius: 1.5rem;
-  background: var(--zp-ppo-bg);
-  color: var(--zp-ink);
+  padding: var(--s-5);
 }
 
-.zp-ppo-price {
-  color: var(--zp-accent);
-  font-family: var(--font-display);
-  font-size: max(30px, 2.75rem);
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  white-space: nowrap;
+.zp-plans > li + li {
+  border-block-start: 1px solid var(--color-line);
 }
 
-.zp-ppo-price small {
-  color: var(--zp-soft-ink);
-  font-size: max(11px, 0.875rem);
-  font-weight: 600;
-  letter-spacing: 0;
+/* The way in: a dark card over the sheet, in the dark theme's colours. */
+.zp-plans > .zp-lead {
+  --color-line: color-mix(in srgb, #fff 14%, var(--color-panel));
+
+  position: relative;
+  margin: -1px;
+  border-radius: var(--r-lg);
+  background: var(--color-panel);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-window);
 }
 
-.zp-ppo-tag {
-  display: inline-block;
-  margin-block-end: 0.5rem;
-  padding: 0.1875rem 0.75rem;
-  border-radius: 999px;
-  background: var(--zp-chip);
-  color: var(--zp-accent);
-  font-size: max(10.5px, 0.78rem);
-  font-weight: 700;
+.zp-plans > .zp-lead + li {
+  border-color: transparent;
 }
 
-.zp-ppo-name {
-  font-family: var(--font-display);
-  font-size: max(16px, 1.3rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.zp-who :is(h2, h3) {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+/* Whom it is for, seen before the name is read. */
+.zp-who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--s-3);
+  align-items: center;
+}
+
+.zp-who .lz-sign {
+  grid-row: span 2;
+}
+
+.zp-who :is(h2, h3) {
+  align-self: end;
   line-height: 1.3;
-  text-wrap: balance;
 }
 
-.zp-ppo-body > p {
-  margin-block-start: 0.375rem;
-  color: var(--zp-soft-ink);
-  font-size: max(11px, 0.875rem);
-  line-height: 1.55;
+.zp .zp-who > p {
+  align-self: start;
+  margin: 0;
 }
 
-.zp-ppo-body > small {
-  display: block;
-  margin-block-start: 0.5rem;
-  color: var(--zp-soft-ink);
-  font-size: max(10.5px, 0.78rem);
-  line-height: 1.5;
+.zp-who p,
+.zp-price p {
+  margin: var(--s-1) 0 0;
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
 }
 
-.zp-ppo-body > .zp-ppo-free {
-  color: var(--zp-accent);
-  font-weight: 600;
+.zp .zp-amount {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--t-sm);
 }
 
-.zp-ppo-facts {
-  display: grid;
-  gap: 0.5rem;
-  margin-block-start: 0.875rem;
-  color: var(--zp-soft-ink);
-  font-size: max(11px, 0.875rem);
+.zp-amount strong {
+  font-size: clamp(2rem, 1.7rem + 1vw, 2.5rem);
+  font-weight: var(--w-title);
+  letter-spacing: var(--track-title);
+  line-height: 1.2;
 }
 
-.zp-ppo-facts li {
+.zp-amount small {
+  color: var(--color-ink-soft);
+  font-size: inherit;
+}
+
+.zp .zp-saves {
+  inline-size: fit-content;
+  margin-block-start: var(--s-2);
+  padding: 0.15rem 0.7rem;
+  border-radius: 2rem;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-size: var(--t-sm);
+  font-weight: var(--w-title);
+}
+
+.zp-buy .lz-btn {
   display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
 }
 
-.zp-ppo-facts svg {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  margin-block-start: 0.1875rem;
-  color: var(--zp-accent);
+.zp:has(.cycle-yearly:checked) .zp-buy .lz-btn.zp-m,
+.zp:not(:has(.cycle-yearly:checked)) .zp-buy .lz-btn.zp-y {
+  display: none;
 }
 
-.zp-ppo-buy {
+.zp-limits {
+  margin: 0;
+}
+
+.zp-limits > div {
   display: grid;
-  gap: 0.625rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 var(--s-2);
+  padding-block: 0.55rem;
+  border-block-start: 1px solid var(--color-line);
 }
 
-.zp-ppo-buy small {
-  color: var(--zp-soft-ink);
-  font-size: max(10.5px, 0.78rem);
+.zp-limits dt {
+  color: var(--color-ink-soft);
+}
+
+.zp-limits dt svg {
+  display: inline-block;
+  margin-inline-end: var(--s-2);
+  color: var(--color-primary);
+  vertical-align: -0.2em;
+}
+
+.zp-limits dd {
+  margin: 0;
+  font-size: var(--t-lg);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--w-title);
+}
+
+/* Under its line, from one side to the other. */
+.zp-limits .zp-note {
+  grid-column: 1 / -1;
+  color: var(--color-ink-soft);
+  font-size: var(--t-xs);
+  font-weight: var(--w-text);
+}
+
+/* Until the plans stand side by side, the three limits are read on one line: each number over its name. */
+@media (max-width: 1023px) {
+  .zp-limits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+
+  .zp-limits dt svg {
+    display: none;
+  }
+
+  .zp-limits > div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: start;
+    justify-content: start;
+    gap: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* The price says it already: a month, or a year, for each store. */
+  .zp-limits .zp-note {
+    display: none;
+  }
+
+  .zp-price .zp-amount small:last-child {
+    display: block;
+  }
+}
+
+/* A phone's button for the rest of a plan (plan-fold.tsx): a wider screen has the rest in its own rows. */
+.zp-fold {
+  display: none;
+}
+
+.zp-body {
+  display: contents;
+}
+
+.zp-has > p {
+  margin: 0 0 var(--s-2);
+  font-weight: var(--w-title);
+}
+
+.zp-has ul {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zp-has li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2);
   line-height: 1.5;
+}
+
+.zp-has .ph {
+  margin-block-start: 0.2em;
+  color: var(--color-primary);
+}
+
+.zp-has small {
+  display: block;
+  color: var(--color-ink-soft);
+  font-size: var(--t-xs);
+}
+
+@media (max-width: 639px) {
+  /* The names on one side and the prices on the other: all of them read together. */
+  .zp-plans > li {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-4) var(--s-3);
+    padding: var(--s-4);
+  }
+
+  .zp-who {
+    column-gap: var(--s-2);
+  }
+
+  .zp-who .lz-sign {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--r-md);
+  }
+
+  .zp-who p {
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .zp-price {
+    text-align: end;
+  }
+
+  .zp-price .zp-amount {
+    line-height: 1.4;
+  }
+
+  .zp-price strong {
+    font-size: 1.625rem;
+  }
+
+  /* A year's price by the month, and a month's by the year, are the switch's to say. */
+  .zp-price p:not(.zp-amount, .zp-saves) {
+    display: none;
+  }
+
+  .zp-body {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-column: 1 / -1;
+    gap: var(--s-4);
+  }
+
+  .zp-limits {
+    padding-block-start: var(--s-3);
+    border-block-start: 1px solid var(--color-line);
+  }
+
+  .zp-limits dt {
+    font-size: var(--t-xs);
+    line-height: 1.45;
+  }
+
+  .zp-limits dd {
+    font-size: clamp(0.8125rem, 0.3rem + 2.6vw, 1rem);
+    white-space: nowrap;
+  }
+
+  .zp-has ul {
+    gap: 0.3rem;
+    font-size: var(--t-sm);
+  }
+}
+
+@media (max-width: 639px) and (scripting: enabled) {
+  .zp-plans > li {
+    grid-template-columns: minmax(0, 1fr) auto 1.25rem;
+  }
+
+  .zp-fold {
+    display: grid;
+    align-self: center;
+    justify-content: end;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  /* The name and the price open it too. */
+  .zp-fold::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .zp-fold .ph {
+    transition: transform var(--d-state) var(--ease);
+  }
+
+  .zp-fold[aria-expanded="true"] .ph {
+    transform: rotate(45deg);
+  }
+
+  .zp-fold[aria-expanded="false"] + .zp-body {
+    display: none;
+  }
+}
+
+/* The smallest phones: the name and the price need the sign's room. */
+@media (max-width: 379px) {
+  .zp-who .lz-sign {
+    display: none;
+  }
+
+  .zp-who {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* On a tablet a plan is a row: what it is and costs, then what it holds. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .zp-plans > li {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: var(--s-4) var(--s-7);
+  }
+
+  .zp-who {
+    grid-area: 1 / 1;
+  }
+
+  .zp-price {
+    grid-area: 2 / 1;
+  }
+
+  .zp-buy {
+    grid-area: 3 / 1;
+  }
+
+  .zp-limits {
+    grid-area: 1 / 2;
+  }
+
+  .zp-limits dd {
+    font-size: var(--t-lg);
+  }
+
+  .zp-has {
+    grid-area: 2 / 2 / span 2;
+  }
+
+  .zp-has ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2) var(--s-4);
+  }
 }
 
 @media (min-width: 1024px) {
-  .zp-ppo--wide {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 2rem;
-    padding: 1.75rem 2rem;
+  .zp-plans {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, auto);
   }
 
-  .zp-ppo--wide .zp-ppo-buy {
-    justify-items: end;
-    max-width: 16rem;
+  /* Each plan's name, price, button, limits and features on the others' lines. */
+  .zp-plans > li {
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    padding: var(--s-6) clamp(1.25rem, 2.3vw, 2rem);
   }
 
-  .zp-ppo--wide .zp-ppo-buy .zp-btn {
-    width: auto;
-    min-width: 11rem;
+  .zp-plans > li + li {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--color-line);
   }
 
-  .zp-ppo--wide .zp-ppo-buy small {
-    text-align: end;
+  .zp-plans > .zp-lead {
+    margin-block: -0.75rem;
+    padding-block: calc(var(--s-6) + 0.75rem);
+  }
+
+  .zp-plans > .zp-lead + li {
+    border-color: transparent;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .zp-plan,
-  .zp-btn,
-  .zp-arr {
-    transition: none;
+/* ══ Pay per order ═══════════════════════════════════════════════════ */
+.zp-order {
+  display: grid;
+  gap: var(--s-6) var(--s-7);
+  padding: var(--s-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  background: var(--color-paper-raised);
+}
+
+@media (max-width: 639px) {
+  .zp-order {
+    padding-inline: var(--s-4);
+  }
+}
+
+.zp-order__what {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  align-content: start;
+}
+
+.zp-order__what :is(h2, h3) {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.zp-order__what p {
+  margin: 0;
+  color: var(--color-ink-soft);
+}
+
+.zp-order__what > p:last-child {
+  font-size: var(--t-sm);
+}
+
+.zp-order .zp-order__under {
+  color: var(--color-ink);
+  font-weight: var(--w-label);
+}
+
+.zp-order__how {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: way;
+}
+
+.zp-order__how li {
+  position: relative;
+  padding-inline-start: 2.5rem;
+  counter-increment: way;
+}
+
+.zp-order__how li::before {
+  content: counter(way);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  font-size: var(--t-xs);
+  font-weight: var(--w-title);
+  line-height: 1;
+}
+
+.zp-order__how b,
+.zp-order__how span {
+  display: block;
+}
+
+.zp-order__how b {
+  font-weight: var(--w-title);
+}
+
+.zp-order__how span {
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
+}
+
+/* As far as it costs less, and from there on: two lengths that meet at a number of orders. */
+.zp-until p {
+  margin: 0 0 var(--s-3);
+}
+
+.zp-until > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2) 2px;
+  font-size: var(--t-sm);
+  font-weight: var(--w-label);
+}
+
+.zp-until > div::before,
+.zp-until > div::after {
+  content: "";
+  grid-row: 1;
+  block-size: 0.875rem;
+}
+
+.zp-until > div::before {
+  grid-column: 1;
+  border-start-start-radius: 0.25rem;
+  border-end-start-radius: 0.25rem;
+  background: var(--color-primary);
+}
+
+.zp-until > div::after {
+  grid-column: 2;
+  border-start-end-radius: 0.25rem;
+  border-end-end-radius: 0.25rem;
+  background: color-mix(in srgb, var(--color-ink-soft) 34%, var(--color-paper-raised));
+}
+
+.zp-until :is(span, b) {
+  grid-row: 2;
+}
+
+.zp-until span:first-child {
+  grid-column: 1;
+  color: var(--color-primary);
+}
+
+.zp-until span:last-child {
+  grid-column: 2;
+  text-align: end;
+}
+
+/* The number itself, under the point where they meet. */
+.zp-until b {
+  grid-column: 1 / -1;
+  justify-self: center;
+  font-weight: var(--w-title);
+}
+
+.zp-cost {
+  padding-block-start: var(--s-5);
+  border-block-start: 1px solid var(--color-line);
+}
+
+.zp-cost :is(h3, h4) {
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-h3);
+}
+
+.zp-cost__pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 var(--s-4);
+}
+
+.zp-cost__pick label {
+  color: var(--color-ink-soft);
+}
+
+.zp-cost__pick output {
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--w-title);
+}
+
+/* The slider: a thin track filled as far as the thumb, and a target of 44px. */
+.zp-cost__pick input {
+  --fill: linear-gradient(var(--color-brand), var(--color-brand));
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  block-size: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zp-cost__pick input::-webkit-slider-runnable-track {
+  block-size: 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--fill) no-repeat left / var(--at) 100% var(--color-line);
+}
+
+.zp-cost__pick input::-moz-range-track {
+  block-size: 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--fill) no-repeat left / var(--at) 100% var(--color-line);
+}
+
+[dir="rtl"] .zp-cost__pick input::-webkit-slider-runnable-track {
+  background-position: right;
+}
+
+[dir="rtl"] .zp-cost__pick input::-moz-range-track {
+  background-position: right;
+}
+
+.zp-cost__pick input::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin-block-start: -0.5625rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color-brand);
+  box-shadow: 0 0 0 1px var(--color-line-strong), 0 2px 6px rgb(15 26 51 / 0.25);
+}
+
+.zp-cost__pick input::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color-brand);
+  box-shadow: 0 0 0 1px var(--color-line-strong), 0 2px 6px rgb(15 26 51 / 0.25);
+}
+
+/* One grid for the rows, so the bars start on one line whatever the plans are called. */
+.zp-cost ul {
+  display: grid;
+  grid-template-columns: fit-content(9rem) minmax(0, 1fr) max-content;
+  gap: var(--s-2) var(--s-3);
+  margin: var(--s-2) 0 var(--s-4);
+  padding: 0;
+  list-style: none;
+}
+
+.zp-cost li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 7rem minmax(0, 1fr) 5.75rem;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-sm);
+}
+
+.zp-cost li i {
+  inline-size: max(3px, var(--size));
+  block-size: 0.75rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--color-ink-soft) 55%, var(--color-paper-raised));
+}
+
+/* On a phone each bar has the whole line, under its plan and its price. */
+@media (max-width: 639px) {
+  .zp-cost ul {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    row-gap: var(--s-3);
   }
 
-  .zp-plan--hot::after {
-    animation: none;
+  .zp-cost li {
+    row-gap: var(--s-1);
   }
+
+  .zp-cost li i {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    block-size: 0.5rem;
+  }
+}
+
+.zp-cost li b {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--w-label);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.zp-cost .is-own {
+  font-weight: var(--w-title);
+}
+
+.zp-cost .is-own i {
+  background: var(--color-primary);
+}
+
+.zp-cost .is-own b {
+  font-weight: var(--w-title);
+}
+
+.zp-cost > p {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
+}
+
+@media (min-width: 640px) {
+  .zp-order {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--s-6) clamp(1.25rem, 2.3vw, 2rem);
+  }
+
+  /* No cost beside them: the three steps read across. */
+  .zp-order:not(.has-cost) {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+  }
+
+  .zp-order:not(.has-cost) .zp-order__what {
+    grid-row: span 2;
+  }
+
+  .zp-cost {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1100px) {
+  .zp-order.has-cost {
+    grid-template-columns: 15.5rem minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+
+  .zp-order:not(.has-cost) .zp-order__how {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-6);
+  }
+
+  .zp-order:not(.has-cost) .zp-order__how li {
+    padding: 2.5rem 0 0;
+  }
+
+  .zp-cost {
+    grid-column: auto;
+    padding-block-start: 0;
+    padding-inline-start: var(--s-7);
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--color-line);
+  }
+}
+
+/* ══ Line by line ════════════════════════════════════════════════════ */
+.zp-compare {
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  background: var(--color-paper-raised);
+}
+
+.zp-compare summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-block-size: 3.75rem;
+  padding-inline: clamp(1.25rem, 2.3vw, 2rem);
+  font-size: var(--t-h3);
+  font-weight: var(--w-title);
+  cursor: pointer;
+  list-style: none;
+}
+
+.zp-compare summary::-webkit-details-marker {
+  display: none;
+}
+
+.zp-compare summary:hover {
+  color: var(--color-primary);
+}
+
+.zp-compare summary .ph {
+  transition: transform var(--d-state) var(--ease);
+}
+
+.zp-compare[open] summary .ph {
+  transform: rotate(45deg);
+}
+
+.zp-compare table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--t-sm);
+}
+
+.zp-compare th,
+.zp-compare td {
+  padding: 0.7rem 0.35rem;
+  border-block-start: 1px solid var(--color-line);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.zp-compare tr > :first-child {
+  inline-size: 40%;
+  padding-inline-start: clamp(1.25rem, 2.3vw, 2rem);
+  text-align: start;
+}
+
+.zp-compare thead th {
+  font-weight: var(--w-title);
+}
+
+.zp-compare tbody th {
+  color: var(--color-ink-soft);
+  font-weight: var(--w-text);
+}
+
+.zp-compare td {
+  font-weight: var(--w-label);
+}
+
+.zp-compare td .ph {
+  margin-inline: auto;
+  color: var(--color-primary);
+}
+
+@media (max-width: 639px) {
+  .zp-compare table {
+    font-size: var(--t-xs);
+  }
+
+  /* The names give way, so "Unlimited" and a year's price fit in a column. */
+  .zp-compare tr > :first-child {
+    inline-size: 34%;
+    padding-inline-start: var(--s-4);
+  }
+
+  .zp-compare tr > :not(:first-child) {
+    padding-inline: 0.15rem;
+  }
+
+  /* The last column keeps off the card's edge. */
+  .zp-compare tr > :last-child {
+    padding-inline-end: var(--s-2);
+  }
+}
+
+@media (max-width: 359px) {
+  .zp-compare tr > :first-child {
+    inline-size: 30%;
+    padding-inline-start: var(--s-3);
+  }
+
+  .zp-compare td {
+    font-size: 0.75rem;
+  }
+
+  .lang-en .zp-compare td {
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ══ How it is paid; no prices yet ═══════════════════════════════════ */
+/* Under the home page's plans: the way to the whole price list, and a person to write to for a store that already sells a lot. */
+.zp-ends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s-6);
+  margin-block-start: var(--s-4);
+}
+
+.zp-ends p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-2);
+  margin: 0;
+  font-weight: var(--w-label);
+}
+
+.zp-pay {
+  max-inline-size: 52rem;
+  margin: var(--s-3) 0 0;
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
+}
+
+.zp-pay a {
+  color: var(--color-primary);
+  font-weight: var(--w-label);
+  text-underline-offset: 0.3em;
+}
+
+.zp-soon {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  padding: var(--s-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-lg);
+  background: var(--color-paper-raised);
+}
+
+.zp-soon p {
+  max-inline-size: 38rem;
+  margin: 0;
+  color: var(--color-ink-soft);
+}
+
+.zp-soon strong {
+  color: var(--color-ink);
+  font-size: var(--t-h3);
+}
+
+.zp-soon .lz-btn {
+  margin-block-start: var(--s-3);
+}
+
+/* The fee of one order is what this plan is: as large as it is small. */
+.zp-order .zp-amount strong {
+  color: var(--color-primary);
+  font-size: clamp(3rem, 2.4rem + 2.4vw, 4.25rem);
+  line-height: 1.1;
 }

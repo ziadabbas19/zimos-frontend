@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "../../plans.css";
+import { getHome } from "@/content/home";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { Faq } from "@/components/faq";
@@ -10,7 +11,6 @@ import { PaymentNote, payPerOrderQuestions } from "@/components/pricing";
 import { Service } from "@/components/service";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { container } from "@/components/ui";
 import { getPublicOffer } from "@/lib/plans";
 import { pageMetadata } from "@/lib/seo";
 
@@ -45,33 +45,33 @@ export default async function PricingPage({ params }: Params) {
     <>
       <SiteHeader />
       <main id="main">
-        <section aria-labelledby="pricing-page-heading" className="bg-paper py-16 sm:py-24" data-section="pricing">
-          <div className={container}>
-            <div className="mx-auto max-w-2xl text-center">
-              <p className="text-sm font-semibold text-primary">{dict.pricing.kicker}</p>
-              <h1 id="pricing-page-heading" className="mt-3 text-4xl font-bold text-ink sm:text-5xl">
+        <section className="lz-page" aria-labelledby="pricing-page-heading" data-section="pricing">
+          <div className="lz-in">
+            <header className="lz-head">
+              <h1 className="lz-title" id="pricing-page-heading">
                 {dict.pricing.pageHeading}
               </h1>
-              <p className="mt-4 text-lg leading-relaxed text-pretty text-ink-soft">
-                {payPerOrder ? dict.pricing.payPerOrder.pageIntro : dict.pricing.pageIntro}
-              </p>
-            </div>
-
-            <div className="mt-10">
-              <LivePlans
-                initial={offer}
-                copy={dict.pricing}
-                locale={locale}
-                idPrefix="pricing-page"
-                headingLevel={2}
-                empty={<PricesComingSoon copy={dict.pricing} />}
-              />
-            </div>
+              <p className="lz-lead">{payPerOrder ? dict.pricing.pageIntroPerOrder : dict.pricing.pageIntro}</p>
+            </header>
+            <LivePlans
+              initial={offer}
+              copy={dict.pricing}
+              locale={locale}
+              idPrefix="pricing-page"
+              headingLevel={2}
+              whole
+              empty={<PricesComingSoon copy={dict.pricing} />}
+            />
             <PaymentNote copy={dict.pricing} locale={locale} />
           </div>
         </section>
         {payPerOrder ? (
-          <Faq copy={payPerOrderQuestions(payPerOrder, dict.pricing, dict.faq.contactLink, locale)} locale={locale} />
+          <Faq
+            heading={dict.pricing.payPerOrder.faq.heading}
+            contactLink={getHome(locale).faq.contactLink}
+            items={payPerOrderQuestions(payPerOrder, dict.pricing, locale)}
+            locale={locale}
+          />
         ) : null}
         <Service copy={dict.service} payPerOrder={Boolean(payPerOrder)} />
       </main>

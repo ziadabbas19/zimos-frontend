@@ -106,6 +106,28 @@ describe("events", () => {
     });
   });
 
+  it("a sign-up from the pay-per-order panel names that plan, and no cycle", async () => {
+    const { lib } = await load("GTM-ABC1234");
+    mount(`<main><section data-section="pricing"><section aria-labelledby="ppo"><h3 id="ppo">Pay per order</h3>
+      <a id="go" href="https://app.zimos.co/register?plan=ppo-1">Start with pay per order</a></section></section></main>`);
+    expect(lib.clickEvent(el("#go"), page)).toMatchObject({
+      event: "sign_up_click",
+      cta_location: "pricing",
+      plan_id: "ppo-1",
+      plan_name: "Pay per order",
+      billing_cycle: "",
+    });
+  });
+
+  it("a template looked through, and one signed up from, say which it is", async () => {
+    const { lib } = await load("GTM-ABC1234");
+    mount(`<main><section data-section="stores">
+      <a id="card" data-template="23" href="/stores/full/look-23-en-desk.webp"><span>Look through it</span></a>
+      <dialog><a id="up" data-template="23" href="https://app.zimos.co/register">Create your store</a></dialog></section></main>`);
+    expect(lib.clickEvent(el("#card span"), page)).toEqual({ event: "template_preview", template: "23", cta_location: "stores" });
+    expect(lib.clickEvent(el("#up"), page)).toMatchObject({ event: "sign_up_click", cta_location: "stores", template: "23" });
+  });
+
   it("a sign-up without a plan, and a sign-in from the header", async () => {
     const { lib } = await load("GTM-ABC1234");
     mount(`<header class="lz-top"><a id="in" href="https://app.zimos.co/login">Sign in</a></header>
@@ -158,10 +180,18 @@ describe("events", () => {
     expect(lib.clickEvent(el("#sheet"), page)).toMatchObject({ event: "nav_click", cta_location: "header_menu" });
   });
 
+  it("a line of the tour is named by its title, not by the sentence under it", async () => {
+    const { lib } = await load("GTM-ABC1234");
+    mount(`<main><section data-section="tour"><button id="point"><b>Delivery rate</b> <span>How many were delivered.</span></button></section></main>`);
+    expect(lib.clickEvent(el("#point span"), page)).toEqual({ event: "ui_click", click_text: "Delivery rate", cta_location: "tour" });
+  });
+
   it("a FAQ question opened, the pricing cycle, the features search", async () => {
     const { lib } = await load("GTM-ABC1234");
-    mount(`<main><section id="faq"><div><details id="q1"><summary>One?</summary></details>
+    mount(`<main><section id="faq"><div class="lz-faq"><details id="q1"><summary>One?</summary></details>
       <details id="q2" open><summary> Two? </summary></details></div></section>
+      <section id="pricing"><details id="table" open><summary>Compare the plans</summary></details>
+      <input id="orders" type="range" min="0" max="2000" value="300" /></section>
       <input id="m" type="radio" name="p-cycle" /><input id="y" type="radio" name="p-cycle" class="cycle-yearly" checked />
       <input id="s" type="search" value=" sms " /></main>`);
     expect(lib.faqEvent(el("#q1"))).toBeNull();
@@ -169,6 +199,9 @@ describe("events", () => {
     expect(lib.changeEvent(el("#y"))).toEqual({ event: "pricing_cycle_change", billing_cycle: "yearly" });
     expect(lib.changeEvent(el("#m"))).toBeNull();
     expect(lib.changeEvent(el("#s"))).toEqual({ event: "search", search_term: "sms", cta_location: "page" });
+    // The table of the plans opens the same way, and is no question.
+    expect(lib.faqEvent(el("#table"))).toBeNull();
+    expect(lib.changeEvent(el("#orders"))).toEqual({ event: "order_cost", orders: 300, cta_location: "pricing" });
   });
 
   it("reads the sign-up the dashboard reports, keeping only plain words", async () => {
@@ -197,5 +230,21 @@ describe("events", () => {
     document.body.appendChild(a);
     a.click();
     expect((window as Win).dataLayer!.at(-1)).toMatchObject({ event: "sign_up_click", cta_location: "page", cta_text: "Start free" });
+  });
+
+  it("sends the calculator once, with the number it stopped at", async () => {
+    const { component } = await load("GTM-ABC1234");
+    render(createElement(component.Gtm));
+    mount(`<main><section id="pricing"><input id="orders" type="range" min="0" max="2000" value="300" /></section></main>`);
+    vi.useFakeTimers();
+    for (const orders of ["310", "320", "330"]) {
+      (el("#orders") as HTMLInputElement).value = orders;
+      el("#orders").dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const sent = () => (window as Win).dataLayer!.filter((entry) => (entry as { event?: string }).event === "order_cost");
+    expect(sent()).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    vi.useRealTimers();
+    expect(sent()).toEqual([{ event: "order_cost", orders: 330, cta_location: "pricing" }]);
   });
 });
