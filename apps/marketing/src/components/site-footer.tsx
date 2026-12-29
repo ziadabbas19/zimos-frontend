@@ -10,13 +10,10 @@ import { ZimosLogo } from "./zimos-logo";
 
 /**
  * The footer of every page. The logo and the tagline, and across from
- * them the two ways to reach ZIMOS and its accounts
- * (packages/ui/src/social-links), but for WhatsApp, which the contact page
- * has (the owner, 2026-12-29); under them the links, grouped; then the ©
- * line, the language and the theme, and last the legal entity with its
- * address and registrations (src/lib/policies.ts). The commercial
- * registration shows once it has a number: until then the contact and terms
- * pages say how it stands. `#section` links go to the home page's sections in
+ * them the email and the accounts (packages/ui/src/social-links), but for
+ * WhatsApp, which the site does not show (the owner, 2026-12-29); under them
+ * the links, grouped; then the © line, the language and the theme, and last
+ * the legal entity with its tax registration (src/lib/policies.ts). `#section` links go to the home page's sections in
  * the active language. The © year is computed at render.
  *
  * With PLATFORM_SETTINGS_ENABLED on, the tagline, the contact details, the
@@ -39,7 +36,6 @@ export async function SiteFooter({
   const tagline = textIn(settings?.footer?.tagline, locale, brand.tomorrow);
   const rights = textIn(settings?.footer?.rights, locale, copy.rights);
   const name = settings?.company?.platformName ?? brand.name;
-  const registered = /\p{Nd}/u.test(company.registration);
 
   return (
     <footer className="lz-foot">
@@ -54,11 +50,6 @@ export async function SiteFooter({
               {isFilledIn(company.email) ? (
                 <a href={`mailto:${company.email}`} dir="ltr">
                   {company.email}
-                </a>
-              ) : null}
-              {isFilledIn(company.phone) ? (
-                <a href={`tel:${company.phone.replace(/[^\d+]/g, "")}`} dir="ltr">
-                  {company.phone}
                 </a>
               ) : null}
             </div>
@@ -91,12 +82,7 @@ export async function SiteFooter({
             <ThemeToggle />
           </div>
           <p className="lz-foot__legal">
-            <span>{company.legalName}</span> <span>{company.address}</span>{" "}
-            {registered ? (
-              <span>
-                {copy.registration} <bdi>{company.registration}</bdi>
-              </span>
-            ) : null}{" "}
+            <span>{company.legalName}</span>{" "}
             <span>
               {copy.taxRegistration} <bdi>{company.taxRegistration}</bdi>
             </span>

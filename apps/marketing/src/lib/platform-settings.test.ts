@@ -85,14 +85,14 @@ describe("reading the settings", () => {
 
 describe("the company details the pages show", () => {
   it("are the file's while nothing is saved", () => {
-    expect(companyDetails("en")).toMatchObject({ email: "zimossupport@gmail.com", phone: "01023641956", legalName: "ZIMOS", taxRegistration: "783-889-615" });
+    expect(companyDetails("en")).toMatchObject({ email: "zimossupport@gmail.com", legalName: "ZIMOS", taxRegistration: "783-889-615" });
     expect(companyDetails("en", null)).toEqual(companyDetails("en"));
   });
 
   it("take the saved contact and company, field by field, in the page's language", () => {
     fetchMock.mockResolvedValue(answer(SAVED));
     const saved = { ...SAVED.settings, social: null } as never;
-    expect(companyDetails("ar", saved)).toMatchObject({ email: "help@zimos.co", address: "القاهرة", legalName: "زيموس", taxRegistration: "111-222-333", governingLaw: "القانون المصري والمحاكم المصرية المختصة" });
+    expect(companyDetails("ar", saved)).toMatchObject({ email: "help@zimos.co", legalName: "زيموس", taxRegistration: "111-222-333", governingLaw: "القانون المصري والمحاكم المصرية المختصة" });
   });
 
   it("fill the policies' text with the saved email", () => {

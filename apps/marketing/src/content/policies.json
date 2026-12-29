@@ -4,20 +4,14 @@
     "ar": {
       "brand": "ZIMOS",
       "legalName": "ZIMOS",
-      "registration": "قيد الإصدار",
-      "address": "طنطا، محافظة الغربية، مصر",
       "email": "zimossupport@gmail.com",
-      "phone": "01023641956",
       "hours": "24/7",
       "governingLaw": "القانون المصري والمحاكم المصرية المختصة"
     },
     "en": {
       "brand": "ZIMOS",
       "legalName": "ZIMOS",
-      "registration": "Being issued",
-      "address": "Tanta, Gharbia, Egypt",
       "email": "zimossupport@gmail.com",
-      "phone": "01023641956",
       "hours": "24/7",
       "governingLaw": "Egyptian law and the competent Egyptian courts"
     }
@@ -127,7 +121,7 @@
       "ar": {
         "title": "شروط الاستخدام",
         "description": "الشروط التي تحكم استخدامك لمنصة ZIMOS واشتراكك فيها.",
-        "intro": "باستخدامك منصة ZIMOS أو إنشاء حساب عليها فإنك توافق على هذه الشروط. تُقدَّم المنصة من {legalName}، سجل تجاري رقم {registration}.",
+        "intro": "باستخدامك منصة ZIMOS أو إنشاء حساب عليها فإنك توافق على هذه الشروط. تُقدَّم المنصة من {legalName}.",
         "sections": [
           {
             "heading": "وصف الخدمة",
@@ -186,8 +180,8 @@
           {
             "heading": "بيانات الشركة",
             "body": [
-              "{legalName} — سجل تجاري رقم {registration}.",
-              "العنوان: {address}. البريد الإلكتروني: {email}. الهاتف: {phone}."
+              "{legalName} — رقم التسجيل الضريبي {taxRegistration}.",
+              "البريد الإلكتروني: {email}."
             ]
           }
         ]
@@ -195,7 +189,7 @@
       "en": {
         "title": "Terms of Service",
         "description": "The terms that govern your use of, and subscription to, the ZIMOS platform.",
-        "intro": "By using the ZIMOS platform or creating an account on it you agree to these terms. The platform is provided by {legalName}, commercial registration {registration}.",
+        "intro": "By using the ZIMOS platform or creating an account on it you agree to these terms. The platform is provided by {legalName}.",
         "sections": [
           {
             "heading": "The service",
@@ -254,8 +248,8 @@
           {
             "heading": "Company details",
             "body": [
-              "{legalName} — commercial registration {registration}.",
-              "Address: {address}. Email: {email}. Phone: {phone}."
+              "{legalName} — tax registration no. {taxRegistration}.",
+              "Email: {email}."
             ]
           }
         ]
@@ -305,7 +299,7 @@
           },
           {
             "heading": "التواصل",
-            "body": ["لأي سؤال عن الخصوصية راسلنا على {email} أو اتصل بنا على {phone}."]
+            "body": ["لأي سؤال عن الخصوصية راسلنا على {email}."]
           }
         ]
       },
@@ -352,7 +346,7 @@
           },
           {
             "heading": "Contact",
-            "body": ["For any privacy question, email us at {email} or call {phone}."]
+            "body": ["For any privacy question, email us at {email}."]
           }
         ]
       }
