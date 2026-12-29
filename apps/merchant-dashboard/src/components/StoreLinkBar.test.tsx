@@ -31,6 +31,13 @@ describe("the way out to a store with a domain of its own", () => {
     for (const item of addresses) expect(item).toHaveAttribute("target", "_blank");
   });
 
+  it("asks without the session: a browser blocks the public store API's answer to a request that carries one", async () => {
+    ownDomain("www.nile.shop");
+    renderWithProviders(<StoreLinkBar slug="nile" />);
+    await screen.findByRole("button", { name: /View store/ });
+    expect(api.request).toHaveBeenCalledWith("/store/resolve-host?host=nile.zimos.co", { auth: false });
+  });
+
   it("asks a member who may not manage the domains too: the address is public", async () => {
     workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", slug: "nile", role: "order_operator", permissions: SYSTEM_ROLE_PERMISSIONS.order_operator });
     ownDomain("www.nile.shop");
