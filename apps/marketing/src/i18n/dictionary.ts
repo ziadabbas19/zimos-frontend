@@ -186,12 +186,9 @@ export interface Dictionary {
     lastUpdated: string;
     contactHeading: string;
     email: string;
-    phone: string;
-    address: string;
     hours: string;
     entityHeading: string;
     legalName: string;
-    registration: string;
     taxRegistration: string;
     relatedHeading: string;
     /** Above the social accounts on the contact page. */
@@ -214,7 +211,6 @@ export interface Dictionary {
     /** `#section` of the home page, `/path` of a page (the language is prefixed at render), or a whole address. */
     groups: { title: string; links: { label: string; href: string }[] }[];
     rights: string;
-    registration: string;
     taxRegistration: string;
   };
 }

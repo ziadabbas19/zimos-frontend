@@ -20,8 +20,9 @@ const SHEET_BELOW = 1024;
  * The bar on every page, across the top of the window and always in reach:
  * the logo, the links, then the language and the theme, sign in, and the way
  * in. It stays still as the page scrolls; a hairline under it says there is
- * something above. On the home page it is a bar of its own over the page's
- * grounds, dark over the dark ones. Below 1024px the links move into a sheet that opens over
+ * something above. On the home page it is a bar of its own that floats over the
+ * page's grounds in the page's own colours, so it is white over the dark ones
+ * too and seen at once (the owner, 2026-12-29). Below 1024px the links move into a sheet that opens over
  * the page from the menu button and closes on a choice, Esc, a click or a
  * focus outside, or the screen growing back; on a phone the theme waits
  * there too, and the language keeps its place in the bar (the owner,
@@ -46,7 +47,6 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [atOpening, setAtOpening] = useState(true);
   const [reading, setReading] = useState("");
-  const [overDark, setOverDark] = useState(true);
   const bar = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const sheetId = useId();
@@ -88,35 +88,6 @@ export function SiteHeader() {
     const observer = new IntersectionObserver(([entry]) => setAtOpening(entry.isIntersecting), { rootMargin: "-76px 0px 0px 0px" });
     observer.observe(ways);
     return () => observer.disconnect();
-  }, [atHome]);
-
-  // The home page's bar floats over its grounds, and takes the colours of the
-  // one behind it: the line watched runs through the bar's middle.
-  useEffect(() => {
-    if (!atHome || typeof IntersectionObserver === "undefined") return;
-    const grounds = document.querySelectorAll("[data-ground=dark]");
-    let observer: IntersectionObserver | null = null;
-    const watch = () => {
-      observer?.disconnect();
-      const under = new Set<Element>();
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const { isIntersecting, target } of entries) {
-            if (isIntersecting) under.add(target);
-            else under.delete(target);
-          }
-          setOverDark(under.size > 0);
-        },
-        { rootMargin: `-44px 0px ${45 - window.innerHeight}px 0px` }
-      );
-      grounds.forEach((ground) => observer?.observe(ground));
-    };
-    watch();
-    window.addEventListener("resize", watch);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", watch);
-    };
   }, [atHome]);
 
   // The section being read: the one crossing a line a third of the way down.
@@ -180,7 +151,7 @@ export function SiteHeader() {
   };
 
   return (
-    <header ref={bar} onBlur={onBlur} className={`lz-top${atHome ? " lz-top--float" : ""}${atHome && overDark ? " dark" : ""}${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
+    <header ref={bar} onBlur={onBlur} className={`lz-top${atHome ? " lz-top--float" : ""}${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
       <a className="lz-skip" href="#main">
         {nav.skipToContent}
       </a>

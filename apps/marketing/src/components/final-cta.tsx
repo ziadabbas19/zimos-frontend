@@ -9,7 +9,7 @@ const STORES = ["26", "19", "25"] as const;
 /** The closing band of a page: the way in once more, what an account asks for, and the way back for whoever has one; and three stores on phones, the answer to what it asks: the merchants' own two, and a café's between them. */
 export function FinalCta({ copy, locale }: { copy: HomeCopy["final"]; locale: Locale }) {
   return (
-    <section className="dark lz-panel lz-end" data-ground="dark" aria-labelledby="final-cta-heading" data-section="final-cta">
+    <section className="dark lz-panel lz-end" aria-labelledby="final-cta-heading" data-section="final-cta">
       <div className="lz-in lz-end__in">
         <div>
           <h2 id="final-cta-heading">{copy.heading}</h2>

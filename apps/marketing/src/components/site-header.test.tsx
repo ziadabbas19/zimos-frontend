@@ -145,6 +145,14 @@ describe("the phone sheet's AR | EN", () => {
 });
 
 describe("the header's two switches", () => {
+  it("floats on the home page in the page's own colours, white over the dark grounds too", () => {
+    pathname = "/en";
+    const { container } = renderHeader();
+    const bar = container.querySelector(".lz-top")!;
+    expect(bar.classList.contains("lz-top--float")).toBe(true);
+    expect(bar.classList.contains("dark")).toBe(false);
+  });
+
   it("holds the language switch and the light/dark switch, side by side in the bar", () => {
     pathname = "/en/pricing";
     const { container } = renderHeader();

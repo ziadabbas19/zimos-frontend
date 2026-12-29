@@ -95,7 +95,7 @@ export function OrderJourney({ copy, locale }: { copy: HomeCopy["journey"]; loca
   const step = JOURNEY_STEPS[at];
 
   return (
-    <section className="dark lz-panel zm-road" data-ground="dark" id="how" aria-labelledby="how-heading" data-section="journey">
+    <section className="dark lz-panel zm-road" id="how" aria-labelledby="how-heading" data-section="journey">
       <div className="lz-in">
         <SectionHead id="how-heading" heading={copy.heading} lead={copy.lead} />
 
