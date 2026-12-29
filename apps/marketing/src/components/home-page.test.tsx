@@ -135,22 +135,23 @@ describe("the opening", () => {
     const { container } = render(createElement(Hero, { copy: en.hero, templates: en.templates, locale: "en", offer }));
     const shown = () => [...container.querySelectorAll(".zm-stage img")].map((img) => img.getAttribute("src"));
     const first = HERO_STORES[0];
-    expect(shown()).toEqual([heroShot(first.look, "en", "desk"), heroShot(first.look, "en", "phone")]);
+    expect(shown()).toEqual([heroShot(first, "en", "desk"), heroShot(first, "en", "phone")]);
     for (const img of container.querySelectorAll<HTMLImageElement>(".zm-stage img")) {
       expect(img.getAttribute("fetchpriority")).toBe("high");
-      expect(img.alt).toContain(en.templates.names[first.look]);
+      expect(img.alt).toContain(en.templates.names[first]);
       expect(Number(img.getAttribute("width")) * Number(img.getAttribute("height"))).toBeGreaterThan(0);
     }
     // Nothing lies over the store: its two pictures are all there is.
     expect(container.querySelector(".zm-stage__store")!.textContent).toBe("");
-    // Each goes by what it sells, and no two by the same name; a merchant's own is shown as it is live.
-    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(HERO_STORES.map(({ look, kind, byKind }) => (byKind ? en.templates.kinds[kind] : en.templates.names[look])));
+    // Each goes by its trade in a word, so they stand in one line, and no two by the same; a merchant's own is shown as it is live.
+    for (const { stages } of [en.hero, ar.hero]) for (const trade of Object.values(stages)) expect(trade.length).toBeLessThanOrEqual(12);
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(HERO_STORES.map((look) => en.hero.stages[look]));
     expect(new Set(screen.getAllByRole("button").map((b) => b.textContent)).size).toBe(HERO_STORES.length);
-    const { look } = HERO_STORES.find((store) => LIVE_STORES[store.look])!;
-    fireEvent.click(screen.getByRole("button", { name: en.templates.names[look] }));
+    const look = HERO_STORES.find((store) => LIVE_STORES[store])!;
+    fireEvent.click(screen.getByRole("button", { name: en.hero.stages[look] }));
     expect(shown()).toEqual(["desk", "phone"].map((device) => `/stores/live/${LIVE_STORES[look].id}-${device}.webp`));
     // A template shown here is one of the gallery's, so its credit is on the credits page.
-    for (const { look } of HERO_STORES) expect(GALLERY_LOOKS).toContain(look);
+    for (const look of HERO_STORES) expect(GALLERY_LOOKS).toContain(look);
   });
 });
 
