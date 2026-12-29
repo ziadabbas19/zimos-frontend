@@ -85,6 +85,8 @@ export function LayerList({
   onDuplicate,
   onToggleHidden,
   isHidden = isSectionHidden,
+  hideHidden = false,
+  onHideHiddenChange,
   saveToLibrary = true,
   funnelId,
   onSelectElement,
@@ -119,6 +121,10 @@ export function LayerList({
   onToggleHidden?: (section: PageSection) => void;
   /** Which sections are hidden from shoppers. Default: `settings.hidden === true`. */
   isHidden?: (section: PageSection) => boolean;
+  /** The hidden sections are folded away. */
+  hideHidden?: boolean;
+  /** Given, the hidden sections are listed after the others, under a button that folds them; left out, each stays in its place. */
+  onHideHiddenChange?: (hide: boolean) => void;
   /** «احفظه في مكتبتي» in a row's menu (the list saves it itself). Default on. */
   saveToLibrary?: boolean;
   /** Inside a funnel: saving a section offers to keep it for that funnel only. */
@@ -142,6 +148,12 @@ export function LayerList({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
+  // The page's own order is never changed by this: a section shown again is back where it was.
+  const rowsOf = sections.map((section, index) => ({ section, index }));
+  const grouped = onHideHiddenChange !== undefined;
+  const placed = grouped ? rowsOf.filter(({ section }) => !isHidden(section)) : rowsOf;
+  const apart = grouped ? rowsOf.filter(({ section }) => isHidden(section)) : [];
+
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -156,12 +168,12 @@ export function LayerList({
     const section = sections.find((s) => s.id === id);
     return section ? sectionName(section, locale) : String(id);
   };
-  const placeOf = (id: UniqueIdentifier) => sections.findIndex((s) => s.id === id) + 1;
+  const placeOf = (id: UniqueIdentifier) => placed.findIndex(({ section }) => section.id === id) + 1;
   const announcements: Announcements = {
     onDragStart: ({ active }) => t.dragPicked(nameOf(active.id)),
-    onDragOver: ({ active, over }) => (over ? t.dragOver(nameOf(active.id), placeOf(over.id), sections.length) : undefined),
+    onDragOver: ({ active, over }) => (over ? t.dragOver(nameOf(active.id), placeOf(over.id), placed.length) : undefined),
     onDragEnd: ({ active, over }) =>
-      over ? t.dragDropped(nameOf(active.id), placeOf(over.id), sections.length) : t.dragCancelled(nameOf(active.id)),
+      over ? t.dragDropped(nameOf(active.id), placeOf(over.id), placed.length) : t.dragCancelled(nameOf(active.id)),
     onDragCancel: ({ active }) => t.dragCancelled(nameOf(active.id)),
   };
 
@@ -175,14 +187,18 @@ export function LayerList({
 
   function menuFor(section: PageSection, index: number): ContextMenuItem[] {
     const hidden = isHidden(section);
-    const items: ContextMenuItem[] = [
-      { id: "up", label: t.moveUp, icon: IconArrowUp, onSelect: () => onMove(index, index - 1), disabled: index === 0 },
+    // One step in the list, over any hidden section between the two.
+    const at = placed.findIndex((row) => row.index === index);
+    const before = placed[at - 1]?.index;
+    const after = placed[at + 1]?.index;
+    const items: ContextMenuItem[] = at < 0 ? [] : [
+      { id: "up", label: t.moveUp, icon: IconArrowUp, onSelect: () => before !== undefined && onMove(index, before), disabled: before === undefined },
       {
         id: "down",
         label: t.moveDown,
         icon: IconArrowDown,
-        onSelect: () => onMove(index, index + 1),
-        disabled: index === sections.length - 1,
+        onSelect: () => after !== undefined && onMove(index, after),
+        disabled: after === undefined,
       },
       { id: "add", label: t.addAfter, icon: IconPlus, onSelect: () => onInsertAt(index + 1), separatorBefore: true },
     ];
@@ -262,6 +278,30 @@ export function LayerList({
     );
   };
 
+  const row = (section: PageSection, index: number, movable = true) => (
+    <div
+      ref={(el) => {
+        if (el) rows.current.set(section.id, el);
+        else rows.current.delete(section.id);
+      }}
+    >
+      <SectionCard
+        section={section}
+        selected={section.id === selectedId}
+        showSummary={false}
+        outline={section.id === selectedId}
+        variant={variant}
+        hidden={isHidden(section)}
+          movable={movable}
+        menuItems={menuFor(section, index)}
+        onSelect={() => onSelect(section.id)}
+        onDelete={() => onDelete(section)}
+        onSelectElement={onSelectElement ? (elementId) => onSelectElement(section.id, elementId) : undefined}
+        selectedElementId={selectedElementId}
+      />
+    </div>
+  );
+
   return (
     <div
       data-slot="layer-list"
@@ -329,36 +369,33 @@ export function LayerList({
               accessibility={{ announcements, screenReaderInstructions: { draggable: t.dragHelp } }}
               onDragEnd={handleDragEnd}
             >
-              <SortableContext items={sections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
+              <SortableContext items={placed.map(({ section }) => section.id)} strategy={verticalListSortingStrategy}>
                 <div>
                   {slot(0)}
-                  {sections.map((section, index) => (
+                  {placed.map(({ section, index }) => (
                     <Fragment key={section.id}>
-                      <div
-                        ref={(el) => {
-                          if (el) rows.current.set(section.id, el);
-                          else rows.current.delete(section.id);
-                        }}
-                      >
-                        <SectionCard
-                          section={section}
-                          selected={section.id === selectedId}
-                          showSummary={false}
-                          outline={section.id === selectedId}
-                          variant={variant}
-                          hidden={isHidden(section)}
-                          menuItems={menuFor(section, index)}
-                          onSelect={() => onSelect(section.id)}
-                          onDelete={() => onDelete(section)}
-                          onSelectElement={onSelectElement ? (elementId) => onSelectElement(section.id, elementId) : undefined}
-                          selectedElementId={selectedElementId}
-                        />
-                      </div>
+                      {row(section, index)}
                       {slot(index + 1)}
                     </Fragment>
                   ))}
                 </div>
               </SortableContext>
+              {apart.length > 0 && (
+                <div data-slot="hidden-sections" className="mt-2 border-t border-line pt-1">
+                  <div className="flex items-center justify-between gap-2 ps-3">
+                    <span className="text-sm text-ink-soft tabular-nums">{t.hiddenSections(apart.length)}</span>
+                    <button
+                      type="button"
+                      onClick={() => onHideHiddenChange?.(!hideHidden)}
+                      aria-expanded={!hideHidden}
+                      className="min-h-11 cursor-pointer rounded-full px-3 text-sm font-medium text-primary outline-none hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                    >
+                      {hideHidden ? t.unfoldHidden : t.foldHidden}
+                    </button>
+                  </div>
+                  {!hideHidden && apart.map(({ section, index }) => <Fragment key={section.id}>{row(section, index, false)}</Fragment>)}
+                </div>
+              )}
             </DndContext>
           )}
           {onSelectShell && <GroupTitle>{t.groupBottom}</GroupTitle>}

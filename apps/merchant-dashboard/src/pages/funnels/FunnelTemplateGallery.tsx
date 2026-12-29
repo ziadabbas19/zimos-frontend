@@ -41,6 +41,7 @@ const STRINGS = {
     english: "English",
     templates: "Ready funnels",
     preview: "Preview",
+    best: "Best to start with",
     previewOf: "Preview “{name}”",
     close: "Close",
     chooseThis: "Choose this one",
@@ -65,6 +66,7 @@ const STRINGS = {
     english: "English",
     templates: "مسارات بيع جاهزة",
     preview: "معاينة",
+    best: "الأنسب للبداية",
     previewOf: "معاينة «{name}»",
     close: "إغلاق",
     chooseThis: "اختيار هذا",
@@ -147,16 +149,18 @@ export function FunnelTemplateGallery({
   const [preview, setPreview] = useState<StarterTemplateId | null>(null);
   const mine = useAsync(() => (tab === "mine" ? funnelsList(apiClient, workspaceId) : Promise.resolve(null)), [workspaceId, tab]);
 
-  const templates = useMemo(
-    () =>
-      STARTER_TEMPLATE_IDS.map((id) => ({ id, ...textIn(STARTER_TEMPLATE_TEXT, lang)[id], plan: starterPlan(id, lang) })).filter((tpl) => {
+  // In the wizard the look its answers point to comes first and the blank one last.
+  const best = upsell === undefined ? null : defaultStarter(goal, upsell);
+  const templates = useMemo(() => {
+    const rank = (id: StarterTemplateId) => (id === best ? 0 : id === "blank" ? 2 : 1);
+    const fitting = STARTER_TEMPLATE_IDS.map((id) => ({ id, ...textIn(STARTER_TEMPLATE_TEXT, lang)[id], plan: starterPlan(id, lang) })).filter((tpl) => {
         const types = tpl.plan.steps.map((s) => s.type);
         if (!starterFits(types, tpl.id, goal, upsell)) return false;
         if (upsell !== undefined) return true;
         return kind === "any" || tpl.id === "blank" || KIND_TEST[kind](types);
-      }),
-    [goal, kind, lang, upsell]
-  );
+      });
+    return best ? fitting.sort((a, b) => rank(a.id) - rank(b.id)) : fitting;
+  }, [best, goal, kind, lang, upsell]);
   // The preview reads the plan itself, so a template filtered out since it was opened still shows.
   const previewed = useMemo(() => (preview ? { id: preview, ...textIn(STARTER_TEMPLATE_TEXT, lang)[preview], plan: starterPlan(preview, lang) } : null), [preview, lang]);
 
@@ -208,9 +212,15 @@ export function FunnelTemplateGallery({
                   checked={active}
                   onSelect={() => onChange({ kind: "starter", id: tpl.id, lang })}
                   title={tpl.name}
-                  hint={<span dir="auto">{tpl.description}</span>}
+                  hint={
+                    <>
+                      {tpl.id === best && <span className="block font-medium text-primary">{t.best}</span>}
+                      <span dir="auto">{tpl.description}</span>
+                    </>
+                  }
                 >
-                  <StepChain types={tpl.plan.steps.map((s) => s.type)} className="mt-2" />
+                  {/* The wizard draws the chosen look's path once, over the list. */}
+                  {upsell === undefined && <StepChain types={tpl.plan.steps.map((s) => s.type)} className="mt-2" />}
                   <div className="-mb-1.5 flex justify-end">
                     <button type="button" className={PREVIEW_PILL} onClick={() => setPreview(tpl.id)} aria-label={fmt(t.previewOf, { name: tpl.name })}>
                       <IconEye className="size-4" aria-hidden /> {t.preview}

@@ -145,7 +145,12 @@ export default async function ProductPage({ params }: { params: Params }) {
   // The combos this product is in (sent only while the server's combos are on): none, no section.
   const combos = storefrontProductCombos(product);
   // With "form above the description" off, the buy box shows the description itself.
-  const descriptionInBuyBox = ps.inline_checkout && !ps.checkout_before_description;
+  // A store may keep every product's description by its buy buttons (themeSettings.productAbout: "before"
+  // the order form, or right "after" it); its look decides over the product's switch.
+  const aboutPlace = store.themeSettings?.productAbout === "before" || store.themeSettings?.productAbout === "after" ? store.themeSettings.productAbout : null;
+  const descriptionInBuyBox = aboutPlace !== null || (ps.inline_checkout && !ps.checkout_before_description);
+  // Reviews and questions with nothing in them yet take a line, not a section (themeSettings.quietReviews).
+  const quietReviews = store.themeSettings?.quietReviews === true;
   // The store's own shipping / returns / COD cards (lib/storePromises.ts): the
   // only promises this page makes about them.
   const cards = storeCards(store);
@@ -210,8 +215,10 @@ export default async function ProductPage({ params }: { params: Params }) {
   const productFont = ps.font ? productFontPair(store.themeSettings, ps.font) : null;
 
   return (
-    // Room at the end for the sticky order bar on a phone, home indicator included.
+    // Room at the end for the sticky order bar on a phone, home indicator included. With a footer
+    // after the page the room goes under the footer instead (globals.css), not as a gap above it.
     <main
+      data-buy-bar=""
       className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-0"
       {...storePageAttrs("product", xsPages)}
       data-zf-part="product"
@@ -239,6 +246,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         <XsPageStrip
           pages={xsPages}
           label={t.catalog.breadcrumbs}
+          namedBelow
           crumbs={[{ label: t.common.home, href: "/" }, { label: xsPages.titles.catalog ?? t.catalog.allProducts, href: "/products" }, { label: product.name }]}
         />
       )}
@@ -265,6 +273,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             product={product}
             bump={bump}
             description={descriptionInBuyBox ? product.description : null}
+            descriptionAfter={aboutPlace === "after"}
             checkoutSettings={{ ...resolveCheckoutSettings(store.checkout), form: resolveCheckoutForm(store.checkout) } as ReturnType<typeof resolveCheckoutSettings>}
           />
         </div>
@@ -289,6 +298,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             {...storefrontProductReviews(product)}
             // Brought from other sites by the merchant: shown apart, never in the stars.
             externalReviews={storefrontExternalReviews(product)}
+            quiet={quietReviews}
           />
         )}
 
@@ -305,7 +315,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         {/* The questions the store answered, and the form to ask one (PRODUCT_QUESTIONS_ENABLED). */}
         {PRODUCT_QUESTIONS_ENABLED && (
           <Suspense fallback={null}>
-            <ProductQuestions workspaceId={workspaceId} productId={product.id} />
+            <ProductQuestions workspaceId={workspaceId} productId={product.id} quiet={quietReviews} />
           </Suspense>
         )}
 

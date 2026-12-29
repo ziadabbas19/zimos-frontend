@@ -69,6 +69,8 @@ export interface HeaderShell {
   logoImage?: string;
   /** The store's name, in the template's lettering, instead of any logo picture (`logo.name`). */
   logoAsName?: boolean;
+  /** Never the template's own logo (`logo.template: false`): the store's, else its name. A template whose sections are not that look's asks for it. */
+  noTemplateLogo?: boolean;
   /** Where each part of such a header stands, as saved (`zones`); read and checked by lib/xsLayout. */
   zones?: unknown;
   /** Such a footer's columns and bottom row, as saved; read and checked by lib/xsLayout. */
@@ -98,6 +100,8 @@ export interface FooterShell {
   logoImage?: string;
   /** The store's name, in the template's lettering, instead of any logo picture (`logo.name`). */
   logoAsName?: boolean;
+  /** Never the template's own logo (`logo.template: false`): the store's, else its name. A template whose sections are not that look's asks for it. */
+  noTemplateLogo?: boolean;
   /** Where each part of such a header stands, as saved (`zones`); read and checked by lib/xsLayout. */
   zones?: unknown;
   /** Such a footer's columns and bottom row, as saved; read and checked by lib/xsLayout. */
@@ -223,6 +227,7 @@ export function readHeaderShell(themeSettings: Blob | null | undefined): HeaderS
     sizes: readSizes(header.sizes, { logo: [20, 140], bar: [48, 160], menu: [11, 26], strip: [10, 20] }),
     logoImage: readImage(logo?.image),
     logoAsName: logo?.name === true,
+    noTemplateLogo: logo?.template === false,
     zones: header.zones,
   };
 }
@@ -255,6 +260,7 @@ export function readFooterShell(themeSettings: Blob | null | undefined): FooterS
     sizes: readSizes(footer.sizes, { title: [12, 32], text: [11, 22], logo: [16, 200] }),
     logoImage: readImage(objectOf(footer.logo)?.image),
     logoAsName: objectOf(footer.logo)?.name === true,
+    noTemplateLogo: objectOf(footer.logo)?.template === false,
     columns: footer.columns,
     bottom: footer.bottom,
     features: footer.features,

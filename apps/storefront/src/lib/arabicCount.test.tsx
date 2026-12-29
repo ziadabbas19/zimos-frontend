@@ -26,7 +26,7 @@ describe("a counted noun in Arabic", () => {
     expect(t.catalog.count(2)).toBe("منتجان");
     expect(t.catalog.showResults(2)).toBe("عرض منتجين");
     expect(t.shop.itemsInCart(12)).toBe("١٢ منتجًا في سلتك");
-    expect(t.form.errors.summary(1)).toBe("راجع حقلًا واحدًا أدناه.");
+    expect(t.form.errors.summary(1)).toBe("راجع حقلًا واحدًا أعلاه.");
     expect(t.track.errors.rateLimitedIn(5)).toBe("محاولات كثيرة. حاول مرة أخرى بعد ٥ دقائق.");
     expect(withDigits(t, { digits: "latin" } as never).common.cartWithCount(12)).toBe("السلة: 12 منتجًا");
   });

@@ -2,8 +2,7 @@ import type { Messages } from "@/i18n/LocaleContext";
 
 /**
  * The words of a funnel step's page editor that are its own: the slim step
- * bar, the phone's bottom bar, the empty page and the hint about the offer's
- * product. Everything the editor shares with the store editor (the inspector,
+ * bar, the phone's bottom bar and the empty page. Everything the editor shares with the store editor (the inspector,
  * the library, the section list, undo / redo, the device switch) keeps the
  * store editor's words.
  */
@@ -25,9 +24,6 @@ export const STEP_PAGE_STRINGS = {
     emptyBody: "A step needs something on its page before the funnel can be published.",
     startReady: "Start with a ready page",
     readyApplied: "Ready page added.",
-    productHint: "This step's offer is on “{product}”. Product blocks with no product picked show your newest product.",
-    productUse: "Show “{product}”",
-    productBar: "This step's product",
   },
   ar: {
     bar: "صفحة هذه الخطوة",
@@ -46,8 +42,5 @@ export const STEP_PAGE_STRINGS = {
     emptyBody: "يجب أن تحتوي صفحة الخطوة على محتوى قبل نشر مسار البيع.",
     startReady: "ابدأ بصفحة جاهزة",
     readyApplied: "أُضيفت صفحة جاهزة.",
-    productHint: "عرض هذه الخطوة على «{product}». بلوكات المنتج التي لم تختر لها منتجًا تعرض أحدث منتجاتك.",
-    productUse: "اعرض «{product}»",
-    productBar: "منتج هذه الخطوة",
   },
 } satisfies Messages;

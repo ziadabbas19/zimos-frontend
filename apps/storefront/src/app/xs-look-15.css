@@ -137,6 +137,10 @@
   background: var(--xs-brand);
   color: #fff;
 }
+/* On its own colour it stays white, whatever colour the store gives the words of its bar (xs-shell.css). */
+.xs-header[data-xs-look="15"] form .zt-input .zt-icon-btn[type="submit"] {
+  color: #fff !important;
+}
 .xs-header[data-xs-look="15"] form .zt-input .zt-icon-btn svg {
   width: 16px;
   height: 16px;

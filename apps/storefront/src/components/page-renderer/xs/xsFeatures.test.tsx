@@ -27,3 +27,12 @@ describe("xs_features cards", () => {
     expect(container.querySelectorAll(".xs-features__item")).toHaveLength(1);
   });
 });
+
+describe("compact on a phone", () => {
+  it("is marked only when the merchant asked for it", () => {
+    const items = [{ title: "Fast delivery" }];
+    const band = (props: object) => render(<XsFeaturesElement props={{ items, ...props }} look="24" locale="en" />).container.querySelector(".xs-features")!;
+    expect(band({}).hasAttribute("data-compact")).toBe(false);
+    expect(band({ phoneCompact: true }).hasAttribute("data-compact")).toBe(true);
+  });
+});

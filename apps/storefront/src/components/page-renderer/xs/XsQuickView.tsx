@@ -7,7 +7,8 @@ import { StoreLink } from "@/components/StoreRoute";
 import { XsPicture } from "@/components/xs/XsPicture";
 import { formatPrice, type Locale } from "@/lib/i18n";
 import { useStore } from "@/lib/StoreContext";
-import { compareAtOf, discountPercent, priceOf, productImages } from "@/lib/product";
+import { useDiscountBadge } from "@/lib/discountBadge";
+import { compareAtOf, priceOf, productImages } from "@/lib/product";
 
 /**
  * A product in a panel over the page it was found on: its pictures, name,
@@ -61,7 +62,7 @@ export function XsQuickView({
 
   const price = priceOf(product);
   const compareAt = compareAtOf(product);
-  const percent = price !== undefined ? discountPercent(price, compareAt) : null;
+  const badge = useDiscountBadge(locale, currency)(price, compareAt, (percent) => `-${percent}%`);
   // The description may hold markup from the catalogue's editor; here it is read as plain words.
   const description = String(product.description ?? "")
     .replace(/<[^>]*>/g, " ")
@@ -93,7 +94,7 @@ export function XsQuickView({
           <p className="xs-quick__price">
             {compareAt ? <s>{formatPrice(compareAt, currency, locale, format)}</s> : null}
             <span>{price !== undefined ? formatPrice(price, currency, locale, format) : "—"}</span>
-            {showDiscount && percent ? <em>-{percent}%</em> : null}
+            {showDiscount && badge ? <em>{badge}</em> : null}
           </p>
           {description ? <p className="xs-quick__text">{description.slice(0, 420)}</p> : null}
           <StoreLink href={`/products/${product.slug}`} className="xs-quick__go">

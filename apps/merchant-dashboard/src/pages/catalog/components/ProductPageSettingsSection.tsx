@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { IconDelete, IconPage, IconPlus } from "@/components/icons";
-import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
+import { Alert, Button, Input, Label } from "@store-builder/ui";
 import {
   catalogUpdateProduct,
   resolveProductPageSettings,
@@ -15,10 +15,11 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { TextField } from "@/components/Field";
-import { ToneIcon } from "@/components/IconTile";
 import { LandingPagePicker } from "./LandingPagePicker";
 import { FontPairField } from "@/components/fonts/FontPairField";
 import { useEditorFonts } from "@/lib/editorFonts";
+import { ProductPageCard } from "./ProductPageCard";
+import { SectionSaveBar } from "../product/saveQueue";
 
 /**
  * How the product's storefront page behaves (SPEC §7.3) plus the three small
@@ -69,10 +70,7 @@ const STRINGS = {
     addRef: "Add platform",
     removeRef: "Remove",
     refIncomplete: "Fill in both the platform and the code, or remove the row.",
-    save: "Save page settings",
-    saving: "Saving…",
     saved: "Page settings saved.",
-    discard: "Discard changes",
     font: "Font on this product's page",
     fontHint: "Its own Arabic and English fonts. Store default uses the product fonts from Store settings → Fonts.",
   },
@@ -118,10 +116,7 @@ const STRINGS = {
     addRef: "إضافة منصة",
     removeRef: "حذف",
     refIncomplete: "اكتب المنصة والكود معًا، أو احذف السطر.",
-    save: "حفظ إعدادات الصفحة",
-    saving: "جارٍ الحفظ…",
     saved: "تم حفظ إعدادات الصفحة.",
-    discard: "تجاهل التغييرات",
     font: "خط صفحة هذا المنتج",
     fontHint: "خط عربي وإنجليزي خاص بالمنتج. الافتراضي يستخدم خطوط المنتجات من الإعدادات ← خطوط المتجر.",
   },
@@ -244,13 +239,8 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
   );
 
   return (
-    <Card>
-      <CardContent className="space-y-5 py-5">
-        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
-          <ToneIcon icon={IconPage} tone="blue" />
-          {t.title}
-        </h2>
-
+    <ProductPageCard title={t.title} icon={IconPage}>
+      <div className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label={t.specialOffer}
@@ -406,17 +396,18 @@ export function ProductPageSettingsSection({ product, onChanged }: { product: Ca
 
         {error && <Alert variant="danger">{error}</Alert>}
 
-        {dirty && (
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => setDraft(saved)}>
-              {t.discard}
-            </Button>
-            <Button type="button" className="min-h-11" disabled={busy} onClick={() => void save()}>
-              {busy ? t.saving : t.save}
-            </Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+        <SectionSaveBar
+          section={t.title}
+          dirty={dirty}
+          saving={busy}
+          error={error}
+          onSave={() => void save()}
+          onDiscard={() => {
+            setDraft(saved);
+            setError(null);
+          }}
+        />
+      </div>
+    </ProductPageCard>
   );
 }

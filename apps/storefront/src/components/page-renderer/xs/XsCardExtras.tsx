@@ -26,6 +26,9 @@ export function XsCardExtras({ product, extras, currency, locale }: { product: S
   const compareAt = compareAtOf(product);
   const stars = extras.stars && product.stars && product.stars.count > 0 ? product.stars : null;
   const colours = extras.colours ? cardColours(product) : [];
+  // One whose shade we do not know is counted, never left out: the card says how many there are.
+  const dots = colours.flatMap(({ name, hex }) => (hex ? [{ name, hex }] : [])).slice(0, DOTS);
+  const others = colours.filter((colour) => !dots.some((dot) => dot.name === colour.name));
 
   const only = product.variants.length === 1 ? product.variants[0] : undefined;
   const quickAdd = only && only.inStock && !needsProductPage(product) ? only : undefined;
@@ -41,14 +44,18 @@ export function XsCardExtras({ product, extras, currency, locale }: { product: S
         </span>
       ) : null}
       {extras.saving && compareAt && price !== undefined ? <span className="xs-products__saving">{t.product.youSave(formatPrice(compareAt - price, currency, locale, format))}</span> : null}
-      {colours.length > 1 ? (
+      {colours.length > 1 && dots.length > 0 ? (
         <ul className="xs-products__colours">
-          {colours.slice(0, DOTS).map((colour) => (
+          {dots.map((colour) => (
             <li key={colour.name} style={{ backgroundColor: colour.hex }} title={colour.name}>
               <span className="sr-only">{colour.name}</span>
             </li>
           ))}
-          {colours.length > DOTS ? <li data-more="">+{formatNumber(colours.length - DOTS, locale, format)}</li> : null}
+          {others.length > 0 ? (
+            <li data-more="" title={others.map((colour) => colour.name).join(" · ")}>
+              +{formatNumber(others.length, locale, format)}
+            </li>
+          ) : null}
         </ul>
       ) : null}
       {extras.button ? (

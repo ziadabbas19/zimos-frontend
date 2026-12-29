@@ -16,6 +16,7 @@ import { ViewLink } from "@/components/ViewLink";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatDateTime } from "@/lib/format";
+import { storeLanguageOf } from "@/lib/storeLanguage";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { accentOf, readStoreLook } from "../editor/storeLook";
 import { ThemeSketch } from "../editor/ThemeSketch";
@@ -91,6 +92,7 @@ function SiteThumb({ site, facts, phone = false }: { site: Website; facts: SiteF
           workspaceId={workspaceId}
           templateId={phone ? `site:${site.id}:phone` : `site:${site.id}`}
           page={home}
+          locale={storeLanguageOf(currentWorkspace)}
           title={site.name}
           aspect={phone ? "9/16" : "16/10"}
           cardLayout={phone ? "mobile" : "desktop"}

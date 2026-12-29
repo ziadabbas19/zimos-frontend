@@ -18,6 +18,8 @@ describe("TemplateLookBlock: one look for every section", () => {
     expect(readTemplateTokens({ ground: "#F4EDE4", badge: "red", cardButton: true, cardStars: "yes" })).toEqual({ ground: expect.stringMatching(/^#f4ede4$/i), cardButton: true });
     expect(writeTemplateTokens({ ground: "#F4EDE4", cardButton: true, cardSaving: undefined })).toEqual({ ground: "#F4EDE4", cardButton: true });
     expect(writeTemplateTokens({ cardButton: undefined })).toBeUndefined();
+    expect(readTemplateTokens({ cardAlign: "center", badgePlace: "under" })).toEqual({ cardAlign: "center", badgePlace: "under" });
+    expect(readTemplateTokens({ cardAlign: "left", badgePlace: "over" })).toEqual({});
     // Typed with a space at its end, as a word is on its way to the next.
     expect(writeTemplateTokens({ cardView: "Choose " })).toEqual({ cardView: "Choose " });
     expect(writeTemplateTokens({ cardView: "  " })).toBeUndefined();

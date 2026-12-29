@@ -68,6 +68,21 @@ interface Copy {
   closeText: string;
 }
 
+/** Example lines of this page that don't say "write here" themselves: the headline about a watch. */
+export const singleProductTitles = (): string[] => [COPY.ar.heroTitle, COPY.en.heroTitle];
+
+/** Every line of this page that tells the merchant what to write, in both languages. */
+export function singleProductExamples(): string[] {
+  const lines: string[] = singleProductTitles();
+  const visit = (value: unknown) => {
+    if (typeof value === "string") {
+      if (/\bwrite\b|^explain it/i.test(value) || /اكتب|^اشرحها/.test(value)) lines.push(value);
+    } else if (value && typeof value === "object") Object.values(value).forEach(visit);
+  };
+  visit(COPY);
+  return lines;
+}
+
 const COPY: Record<SingleProductLang, Copy> = {
   ar: {
     heroTitle: "ساعة تعيش معاك يومك كله",

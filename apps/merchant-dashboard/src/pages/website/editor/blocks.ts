@@ -279,6 +279,7 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
           { value: "outline", label: "Outline" },
         ],
       },
+      { key: "wide", label: "As wide as its column", kind: "boolean" },
     ],
   },
   video: {
@@ -467,7 +468,7 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
     defaultProps: { title: "", showPrice: true, showBuyButton: true },
     fields: [
       { key: "title", label: "Title", kind: "text" },
-      { key: "productId", label: "Product", kind: "product", hint: "Leave empty to use the newest product." },
+      { key: "productId", label: "Product", kind: "product", hint: "Leave empty to use the page's product, or the newest one when the page has none." },
       { key: "showPrice", label: "Show price", kind: "boolean" },
       { key: "showBuyButton", label: "Show buy button", kind: "boolean" },
     ],

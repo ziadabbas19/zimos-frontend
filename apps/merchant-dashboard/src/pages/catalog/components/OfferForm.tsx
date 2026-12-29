@@ -77,7 +77,8 @@ interface Props {
   /** Active variants of this product, to build the line picker. */
   variants: Variant[];
   offer?: Offer;
-  onDone: () => void;
+  /** Saved. A new offer comes with it; an edited one doesn't. */
+  onDone: (created?: Offer) => void;
   onCancel: () => void;
 }
 
@@ -153,6 +154,7 @@ export function OfferForm({ productId, variants, offer, onDone, onCancel }: Prop
           ...{ countdownMinutes: countdownMinutes },
         };
         await apiClient.updateOffer(workspaceId, offer.id, payload);
+        onDone();
       } else {
         const payload: CreateOfferPayload = {
           name: name.trim(),
@@ -163,9 +165,8 @@ export function OfferForm({ productId, variants, offer, onDone, onCancel }: Prop
           lines: cleanLines,
           ...{ countdownMinutes: countdownMinutes },
         };
-        await apiClient.createOffer(workspaceId, productId, payload);
+        onDone(await apiClient.createOffer(workspaceId, productId, payload));
       }
-      onDone();
     } catch (err) {
       const fields = getFieldErrors(err);
       setFieldErrors(fields);

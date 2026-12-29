@@ -236,7 +236,7 @@ export const fr: Dictionary = {
       required: "Ce champ est obligatoire.",
       phoneIntl: "Saisissez un numéro de mobile valide avec l'indicatif du pays.",
       notes: "Votre remarque est trop longue. Raccourcissez-la.",
-      summary: (n: number) => `Veuillez corriger ${n} champ${n > 1 ? "s" : ""} ci-dessous.`,
+      summary: (n: number) => `Veuillez corriger ${n} champ${n > 1 ? "s" : ""} ci-dessus.`,
       emptyCart: "Votre panier est vide.",
       generic: "Impossible d'enregistrer votre commande. Veuillez réessayer.",
       rejected: "Désolé, nous n'avons pas pu enregistrer cette commande en ligne. Contactez la boutique pour la finaliser.",

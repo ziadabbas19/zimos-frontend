@@ -1,9 +1,7 @@
 import { useId, useState } from "react";
 import { IconArrowDown, IconArrowUp, IconDelete, IconField, IconPlus } from "@/components/icons";
-import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
+import { Alert, Button, Input, Label } from "@store-builder/ui";
 import { CUSTOM_FIELD_LIMITS, customFieldPrice, type CustomField, type CustomFieldType, type PricedCustomField } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
-import { ToneIcon } from "@/components/IconTile";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -11,6 +9,8 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
 import { CustomFieldPriceInput } from "./CustomFieldPriceInput";
+import { ProductPageCard } from "./ProductPageCard";
+import { SectionSaveBar } from "../product/saveQueue";
 
 /**
  * The fields a shopper fills in when ordering this product — a name to
@@ -47,9 +47,6 @@ const STRINGS = {
     moveDown: "Move field {n} down",
     remove: "Remove field {n}",
     labelMissing: "Give field {n} a label in Arabic or English.",
-    save: "Save custom fields",
-    saving: "Saving…",
-    discard: "Discard changes",
     saved: "Custom fields saved.",
   },
   ar: {
@@ -76,9 +73,6 @@ const STRINGS = {
     moveDown: "تحريك الحقل {n} لأسفل",
     remove: "حذف الحقل {n}",
     labelMissing: "أضف عنوانًا للحقل {n} بالعربية أو الإنجليزية.",
-    save: "حفظ الحقول المخصصة",
-    saving: "جارٍ الحفظ…",
-    discard: "تجاهل التغييرات",
     saved: "تم حفظ الحقول المخصصة.",
   },
 } satisfies Messages;
@@ -155,18 +149,8 @@ export function CustomFieldsSection({
   }
 
   return (
-    <Card>
-      <CardContent className="space-y-4 py-5">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
-              <ToneIcon icon={IconField} tone="blue" />
-              {t.title}
-            </h2>
-            <HelpMark>{t.description}</HelpMark>
-          </div>
-        </div>
-
+    <ProductPageCard title={t.title} description={t.description} icon={IconField}>
+      <div className="space-y-4">
         {fields.length === 0 && <p className="text-sm text-ink-soft">{t.empty}</p>}
 
         <ol className="space-y-3">
@@ -205,27 +189,19 @@ export function CustomFieldsSection({
 
         {error && <Alert variant="danger">{error}</Alert>}
 
-        {dirty && (
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11"
-              disabled={busy}
-              onClick={() => {
-                setFields(saved);
-                setError(null);
-              }}
-            >
-              {t.discard}
-            </Button>
-            <Button type="button" className="min-h-11" disabled={busy} onClick={() => void save()}>
-              {busy ? t.saving : t.save}
-            </Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+        <SectionSaveBar
+          section={t.title}
+          dirty={dirty}
+          saving={busy}
+          error={error}
+          onSave={() => void save()}
+          onDiscard={() => {
+            setFields(saved);
+            setError(null);
+          }}
+        />
+      </div>
+    </ProductPageCard>
   );
 }
 

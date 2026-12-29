@@ -54,13 +54,14 @@ const onStorefront = (address: string) => existsSync(join(PUBLIC, decodeURI(addr
 const manifest = JSON.parse(read(join(STOREFRONT, "src", "lib", "xsLookCss.json"))) as { looks: Record<string, string>; phone: string };
 
 const sets = [
-  { name: "generated", dir: GENERATED },
-  { name: "generated/console", dir: CONSOLE },
+  { name: "generated", dir: GENERATED, count: 56 },
+  { name: "generated/console", dir: CONSOLE, count: 54 },
 ];
 
 describe("the generated templates' files", () => {
-  it.each(sets)("$name: hold the 52 templates", ({ dir }) => {
-    expect(jsonFiles(dir)).toHaveLength(52);
+  // Cradle is still built (stores wear it) and no longer offered: the console's folder leaves it out.
+  it.each(sets)("$name: hold $count templates", ({ dir, count }) => {
+    expect(jsonFiles(dir)).toHaveLength(count);
   });
 
   it.each(sets)("$name: name no file the storefront does not carry", ({ dir }) => {
@@ -77,7 +78,8 @@ describe("the generated templates' files", () => {
   it.each(sets)("$name: are drawn only in looks whose stylesheet the storefront carries", ({ dir }) => {
     for (const file of jsonFiles(dir)) {
       const used = new Set(looks(JSON.parse(read(join(dir, file)))));
-      expect(used.size, file).toBe(1);
+      // A merchant's store wears one look's header over the sections of another.
+      expect(used.size, file).toBe(/^xs-2[56]/.test(file) ? 2 : 1);
       for (const look of used) {
         const sheet = manifest.looks[look];
         expect(sheet, `${file}: look ${look} has no stylesheet in xsLookCss.json`).toBeDefined();

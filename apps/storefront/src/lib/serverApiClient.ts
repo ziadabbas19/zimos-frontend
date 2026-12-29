@@ -1,4 +1,5 @@
 import { cookies, headers } from "next/headers";
+import { postedLocale } from "./editorView";
 import { LOCALE_COOKIE, parseLocale } from "./i18n";
 import { ApiClient, createMemoryTokenStorage } from "@store-builder/api-client";
 import { serverApiBase, serverApiFetch } from "./serverApiBase";
@@ -43,7 +44,7 @@ export async function createServerStorefrontApiClient() {
   if (isTokenShaped(preview)) defaultHeaders["X-Store-Preview"] = preview;
   // The language the shopper chose: the API answers products and collections
   // in it where the store has them translated (the originals otherwise).
-  const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const locale = (await postedLocale()) ?? parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   if (locale) defaultHeaders["X-Store-Locale"] = locale;
   return new ApiClient({ baseUrl: serverApiBase(), tokenStorage: createMemoryTokenStorage(), defaultHeaders, fetch: serverApiFetch });
 }

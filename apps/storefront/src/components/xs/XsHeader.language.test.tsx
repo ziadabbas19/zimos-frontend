@@ -137,3 +137,31 @@ describe("an imported template's language button", () => {
     expect(screen.getByRole("button", { name: "Switch to Arabic" }).getAttribute("data-xs-part")).toBe("lang");
   });
 });
+
+describe("a template header's announcement on a phone", () => {
+  it("is kept there only when the merchant asked for it", () => {
+    const strip = (announcement: Record<string, unknown>) => {
+      const store = aStore("xs-01");
+      const settings = store.themeSettings as { header: Record<string, unknown> };
+      settings.header = { ...settings.header, announcement: { enabled: true, text: "Free delivery", ...announcement } };
+      show(store);
+      return document.querySelector(".xs-header__strip")!;
+    };
+    expect(strip({}).hasAttribute("data-on-phone")).toBe(false);
+    cleanup();
+    expect(strip({ onPhone: true }).hasAttribute("data-on-phone")).toBe(true);
+  });
+});
+
+describe("the header of a merchant's store carried over as a template", () => {
+  it("writes the store's name, not the logo of the look it is drawn in", () => {
+    // Khatab's wears look 15, whose own header has a logo picture.
+    show(aStore("xs-26"));
+    const header = document.querySelector<HTMLElement>(".xs-header")!;
+    expect(header.innerHTML).not.toContain("/xs/15/logo");
+    expect(header.textContent).toContain("Shop");
+    cleanup();
+    show(aStore("xs-15"));
+    expect(document.querySelector(".xs-header")!.innerHTML).toContain("/xs/15/logo");
+  });
+});

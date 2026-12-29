@@ -83,12 +83,12 @@ describe("the new-funnel wizard", () => {
     await user.click(await screen.findByRole("radio", { name: /Headphones Pro/ }));
     await user.click(screen.getByRole("button", { name: "Next" }));
 
-    expect(screen.getByRole("heading", { name: "Which offer?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "One more offer after the order?" })).toBeInTheDocument();
     await user.click(screen.getByRole("switch", { name: /Offer after the order/ }));
     await user.click(await screen.findByRole("radio", { name: /Carry case/ }));
     await user.click(screen.getByRole("button", { name: "Next" }));
 
-    expect(screen.getByRole("heading", { name: "Which look?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Choose how the pages look" })).toBeInTheDocument();
     // The name follows the product until the merchant types one.
     expect(screen.getByLabelText("Funnel name")).toHaveValue("Headphones Pro");
     // The answer to the second question chose the ready funnel that has an offer step.
@@ -123,6 +123,31 @@ describe("the new-funnel wizard", () => {
     await user.click(screen.getByRole("button", { name: "Link" }));
     expect(screen.getByLabelText("Link")).toBeInTheDocument();
     expect(screen.queryByLabelText(/Currency/)).not.toBeInTheDocument();
+  });
+
+  it("says a product is needed where the merchant is looking, over the buttons", async () => {
+    serve();
+    const { user } = openWizard();
+    await screen.findByRole("radio", { name: /Headphones Pro/ });
+    await user.click(screen.getByRole("button", { name: "Next" }));
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Choose a product, or continue without one.");
+    // Outside the answers, which scroll.
+    expect(alert.closest('[data-slot="sheet-body"]')).toBeNull();
+    expect(screen.getByRole("heading", { name: "What do you sell?" })).toBeInTheDocument();
+  });
+
+  it("draws the path the answers build, and changes it with the offer switch", async () => {
+    serve();
+    const { user } = openWizard();
+    await user.click(await screen.findByRole("radio", { name: /Headphones Pro/ }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+
+    const steps = () => document.querySelectorAll('[data-slot="wizard-path"] li:not([aria-hidden])').length;
+    const before = steps();
+    await user.click(screen.getByRole("switch", { name: /Offer after the order/ }));
+    expect(steps()).toBe(before + 1);
   });
 
   it("refuses a link that could not be a funnel's address", async () => {

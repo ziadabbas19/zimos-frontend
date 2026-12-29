@@ -2,6 +2,7 @@ import { FUNNEL_OFFER_STEP_TYPES, funnelsDuplicate, funnelsListSteps, funnelsUpd
 import { apiClient } from "@/lib/apiClient";
 import type { Locale } from "@/i18n/LocaleContext";
 import { createAiFunnel, type AiFunnelSettings } from "../AiFunnelOption";
+import { withProductName } from "../starterText";
 import { createFunnelFromStarter, type StarterTemplateId } from "../funnelAdapter";
 
 /**
@@ -27,6 +28,8 @@ export interface WizardAnswers {
   goal: "sell" | "leads";
   /** "" when none was chosen: the pages then follow the store's newest product, as before. */
   productId: string;
+  /** Its name: the opening headline of a ready funnel. */
+  productName?: string;
   /** The offer for the offer step (upsell); null when there is none to write. */
   offerId: string | null;
   template: WizardTemplate;
@@ -80,7 +83,7 @@ export async function buildFunnel(workspaceId: string, answers: WizardAnswers): 
       for (const s of steps) {
         const tree = s.builderData && typeof s.builderData === "object" ? (s.builderData as Record<string, unknown>) : null;
         if (!tree || !Array.isArray(tree.sections) || tree.sections.length === 0) continue;
-        await funnelsUpdateStep(apiClient, workspaceId, id, s.id, { builderData: { ...tree, productId: answers.productId } });
+        await funnelsUpdateStep(apiClient, workspaceId, id, s.id, { builderData: { ...withProductName(tree, answers.productName ?? ""), productId: answers.productId } });
       }
     }
     if (!wantsOffer) return { offerError: null };

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { IconButton } from "@/components/IconButton";
 import { IconDelete, IconExperiment, IconPause, IconPlay, IconUpload } from "@/components/icons";
-import { Alert, Badge, Button, Card, CardContent, ZLoader } from "@store-builder/ui";
+import { Alert, Badge, Button, ZLoader } from "@store-builder/ui";
 import {
   ApiError,
   productTestChooseWinner,
@@ -15,7 +15,6 @@ import {
   type ProductTestMetric,
   type Variant,
 } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -28,6 +27,7 @@ import { MoneyInput } from "@/components/MoneyInput";
 import { TextField } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { TABLE_HEAD } from "@/components/tableHead";
+import { ProductPageCard } from "./ProductPageCard";
 
 const STRINGS = {
   en: {
@@ -200,18 +200,8 @@ export function ProductTestSection({
   const past = (tests.data ?? []).filter((x) => x.status === "completed");
 
   return (
-    <Card>
-      <CardContent className="space-y-4 pt-6">
-        <div className="flex items-start gap-3">
-          <IconExperiment className="mt-1 size-5 shrink-0 text-primary" aria-hidden />
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h2 className="font-display text-base font-semibold text-ink">{t.title}</h2>
-              <HelpMark>{t.help}</HelpMark>
-            </div>
-          </div>
-        </div>
-
+    <ProductPageCard title={t.title} description={t.help} icon={IconExperiment}>
+      <div className="space-y-4">
         {tests.loading ? (
           <div className="flex min-h-11 items-center">
             <ZLoader label={t.loading} />
@@ -267,8 +257,8 @@ export function ProductTestSection({
             </ul>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </ProductPageCard>
   );
 }
 

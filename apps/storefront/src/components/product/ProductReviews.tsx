@@ -31,6 +31,7 @@ export function ProductReviews({
   reviews,
   externalReviews = [],
   formOnly = false,
+  quiet = false,
 }: {
   workspaceId: string;
   productId: string;
@@ -40,6 +41,8 @@ export function ProductReviews({
   externalReviews?: StorefrontExternalReview[];
   /** The builder's review_form element: the form alone, and nothing while the store takes no reviews. */
   formOnly?: boolean;
+  /** Until the first review: nothing, but for a shopper who came from the store's review link. */
+  quiet?: boolean;
 }) {
   const text = useCopy(REVIEW_TEXT);
   const open = useReviewsOpen();
@@ -53,6 +56,8 @@ export function ProductReviews({
     if (!open) return null;
     return <ReviewForm workspaceId={workspaceId} productId={productId} orderToken={orderToken || undefined} />;
   }
+
+  if (quiet && !orderToken && rating.count === 0 && reviews.length === 0 && externalReviews.length === 0) return null;
 
   const hasStars = rating.count > 0 && rating.average !== null;
 

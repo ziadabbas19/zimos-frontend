@@ -29,6 +29,10 @@ export const RING_OUTSIDE = `0 0 0 2px ${BLUE}, 0 0 0 3px #fff`;
 
 const STYLE_ID = "zimos-canvas-chrome";
 
+const HIDE_HIDDEN_ATTR = "data-zimos-hide-hidden";
+/** An element hidden on every screen (PageRenderer editableHiddenOn). */
+const GONE_EL = '[data-zimos-el][data-zimos-hidden="desktop tablet mobile"]';
+
 const CHIP_BASE =
   'content:var(--zimos-hidden-label,"Hidden");position:absolute;z-index:3;width:max-content;max-width:90%;padding:3px 10px;' +
   "border-radius:9999px;background:#14161a;color:#fff;font:600 11px/16px ui-sans-serif,system-ui,sans-serif;letter-spacing:0;" +
@@ -119,11 +123,20 @@ export const CHROME_CSS = [
   '[data-zimos-el][data-zimos-hidden=""]>[data-zs]{display:block!important}',
   "[data-zimos-section][data-zimos-hidden]{position:relative}",
   "[data-zimos-section][data-zimos-hidden]>*{opacity:.35!important}",
+  // The merchant asked not to see them at all (zimos:editor-state hideHidden): what no screen shows leaves the canvas.
+  `html[${HIDE_HIDDEN_ATTR}] [data-zimos-section][data-zimos-hidden],html[${HIDE_HIDDEN_ATTR}] ${GONE_EL},` +
+    `html[${HIDE_HIDDEN_ATTR}] [data-zimos-section]:has(${GONE_EL}):not(:has([data-zimos-el]:not([data-zimos-hidden="desktop tablet mobile"]))){display:none!important}`,
   `[data-zimos-section][data-zimos-hidden]::after{${CHIP_BASE};top:10px;inset-inline:0;margin-inline:auto}`,
 ].join("\n");
 
-/** Puts the stylesheet above on the page while the canvas is on, and names the "hidden" chip. */
-export function useCanvasChrome(editable: boolean, hiddenLabel: string) {
+/** Puts the stylesheet above on the page while the canvas is on, names the "hidden" chip, and takes the hidden parts away when asked. */
+export function useCanvasChrome(editable: boolean, hiddenLabel: string, hideHidden: boolean) {
+  useEffect(() => {
+    if (!editable) return;
+    document.documentElement.toggleAttribute(HIDE_HIDDEN_ATTR, hideHidden);
+    return () => document.documentElement.removeAttribute(HIDE_HIDDEN_ATTR);
+  }, [editable, hideHidden]);
+
   useEffect(() => {
     if (!editable) return;
     let style = document.getElementById(STYLE_ID);

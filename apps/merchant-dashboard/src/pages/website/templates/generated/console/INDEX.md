@@ -63,5 +63,7 @@ version, and Publish. The key only names the files.
 | 48 | xs-22-ar | XS 22 عربي | general | xs, ar | true | #937AFF | xs-22-ar.json |
 | 49 | xs-23 | Atelier | fashion | xs | false | #1D1B18 | xs-23.json |
 | 50 | xs-23-ar | Atelier عربي | fashion | xs, ar | true | #1D1B18 | xs-23-ar.json |
-| 51 | xs-24 | Cradle | kids_toys | xs | false | #E8415B | xs-24.json |
-| 52 | xs-24-ar | Cradle عربي | kids_toys | xs, ar | true | #E8415B | xs-24-ar.json |
+| 51 | xs-25 | Naré | fashion | xs | false | #6B1229 | xs-25.json |
+| 52 | xs-25-ar | Naré عربي | fashion | xs, ar | true | #6B1229 | xs-25-ar.json |
+| 53 | xs-26 | Khatab | home_living | xs | false | #0F5F78 | xs-26.json |
+| 54 | xs-26-ar | Khatab عربي | home_living | xs, ar | true | #0F5F78 | xs-26-ar.json |

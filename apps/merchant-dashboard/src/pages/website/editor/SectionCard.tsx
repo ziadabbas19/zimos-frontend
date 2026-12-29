@@ -7,7 +7,7 @@ import type { PageElement, PageSection } from "@store-builder/api-client";
 import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { ELEMENT_SPECS, sectionElements, sectionIcon, sectionLabel, sectionOwnWords } from "./blocks";
 import { editorUi, elementName, useEditorLocale, type EditorLocale } from "./editorLocale";
-import { RowMenu } from "./library/RowMenu";
+import { RowMenu } from "@/components/RowMenu";
 import { leftUi } from "./library/strings";
 import { elementSummary } from "./library/summary";
 
@@ -69,6 +69,7 @@ export function SectionCard({
   showSummary = true,
   variant = "panel",
   hidden = false,
+  movable = true,
   menuItems,
   outline = false,
   onSelectElement,
@@ -84,6 +85,8 @@ export function SectionCard({
   variant?: "panel" | "sheet";
   /** The section is hidden from shoppers: its row says so. */
   hidden?: boolean;
+  /** Row only: off for a row listed out of its place on the page, which there is nothing to drag. */
+  movable?: boolean;
   /**
    * What «…» (and a right-click or long press on the row) offers. Given, it
    * takes the place of the bare delete button; left out, the delete button
@@ -101,6 +104,7 @@ export function SectionCard({
   const kind = sectionLabel(section, locale);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
+    disabled: !movable,
     attributes: { roleDescription: t.sortableRole },
     // Nothing slides for people who asked for less motion.
     transition: prefersReducedMotion() ? null : MAKE_ROOM,
@@ -170,7 +174,7 @@ export function SectionCard({
             isDragging && "shadow-[var(--shadow-raised)]"
           )}
         >
-          {handle}
+          {movable ? handle : <span className="w-3 shrink-0" aria-hidden />}
           {/* A right-click or a long press on the name opens the same menu as «…». The handle stays out of it:
               a finger resting on the handle is about to drag, not asking for a menu. */}
           <ContextMenu items={menuItems ?? []} label={t.rowMenu(label)}>

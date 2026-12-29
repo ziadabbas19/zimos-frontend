@@ -394,6 +394,38 @@
   .brand-theme:is([data-xs-shell="01"], [data-xs-shell="05"]):has(.zt-sections > :first-child .xs-slider) .xs-header:not([data-scrolled]) .xs-header__bar {
     background: var(--xs-ground);
   }
+  /* The strip kept on a phone (header.announcement.onPhone): the announcement alone, its links are in the phone menu.
+     The bar stands under it and takes the top of the screen once the page is scrolled, as look 24's does. */
+  .xs-header .xs-header__strip[data-on-phone][data-on-phone] {
+    --xs-strip-h: 34px;
+    display: block;
+    height: var(--xs-strip-h);
+    line-height: 20px;
+  }
+  .xs-header .xs-header__strip[data-on-phone][data-long] {
+    height: 44px;
+  }
+  .xs-header .xs-header__strip[data-on-phone] .xs-header__strip-links {
+    display: none;
+  }
+  .xs-header .xs-header__strip[data-on-phone] .xs-header__notice {
+    display: block;
+    flex: 1;
+    text-align: center;
+  }
+  .xs-header .xs-header__strip[data-on-phone][data-long] :is(.xs-header__notice, .xs-notice__text) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+  .brand-theme .xs-header:not([data-scrolled]) .xs-header__strip[data-on-phone] + .xs-header__bar {
+    position: absolute;
+    top: 34px;
+  }
+  .brand-theme .xs-header:not([data-scrolled]) .xs-header__strip[data-on-phone][data-long] + .xs-header__bar {
+    top: 44px;
+  }
 }
 
 /* --- footer ---------------------------------------------------------------- */
@@ -789,6 +821,10 @@
 }
 .xs-own[data-own-btnradius] > [data-xs-look] :is(.xs-btn, .xs-slider__button, .xs-contact__submit, .xs-products__more-btn, button[type="submit"], input:not([type="checkbox"]):not([type="radio"])) {
   border-radius: var(--xs-own-btn-radius) !important;
+}
+/* The contact form's boxes to write in, over the square ones some looks draw (its frame: app/xs-pages.css). */
+.xs-own[data-own-boxradius] > .xs-contact[data-xs-look] :is(.xs-contact__field, .xs-contact__message) {
+  border-radius: min(var(--xs-box-r), 16px) !important;
 }
 
 /*

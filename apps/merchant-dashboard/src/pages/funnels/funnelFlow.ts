@@ -128,6 +128,33 @@ function freeSpot(steps: UiStep[], x: number, y: number): { x: number; y: number
   return { x, y: ny };
 }
 
+/**
+ * The steps as one line from top to bottom (editor/FlowPath.tsx): every step
+ * after the ones that lead to it, an offer's "yes" before its "no", the end
+ * last. `loose` are the steps no path from the start reaches. A loop back to
+ * an earlier step does not move that step down.
+ */
+export function pathOrder(steps: UiStep[], edges: UiEdge[], entryKey: string | null): { path: UiStep[]; loose: UiStep[] } {
+  const byKey = new Map(steps.map((s) => [s.key, s]));
+  const start = entryKey ?? entryKeysOf(steps.map((s) => s.key), edges)[0] ?? steps[0]?.key;
+  const seen = new Set<string>();
+  const path: UiStep[] = [];
+  const weight = (e: UiEdge) => e.priority * 2 + (e.condition === "accepted_offer" ? 1 : 0);
+  // Each step goes in front of everything it leads to; the way out that reads first is walked last.
+  const walk = (key: string) => {
+    const step = byKey.get(key);
+    if (!step || seen.has(key)) return;
+    seen.add(key);
+    edges
+      .filter((e) => e.fromStepKey === key)
+      .sort((a, b) => weight(a) - weight(b))
+      .forEach((e) => walk(e.toStepKey));
+    path.unshift(step);
+  };
+  if (start !== undefined) walk(start);
+  return { path, loose: steps.filter((s) => !seen.has(s.key)) };
+}
+
 // ----------------------------------------------------------- editing ops --
 
 /**

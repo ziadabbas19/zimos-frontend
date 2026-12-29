@@ -1,10 +1,14 @@
 import { ApiClient, createMemoryTokenStorage } from "@store-builder/api-client";
 import { LOCALE_COOKIE, parseLocale } from "./i18n";
+import { EDITOR_VIEW_PARAM, previewTokenOf } from "./editorViewUrl";
 import { readStorePreviewCookie } from "./storePreview";
 
 /** The shopper's chosen language from its cookie, for the API's X-Store-Locale. */
 function chosenLocale(): string | null {
   if (typeof document === "undefined") return null;
+  // In the dashboard's preview the page is drawn in the language it asked for (lib/editorView postedLocale), not the cookie's.
+  const { pathname, search } = window.location;
+  if (previewTokenOf(pathname) || new URLSearchParams(search).has(EDITOR_VIEW_PARAM)) return parseLocale(document.documentElement.lang);
   const match = document.cookie.split("; ").find((c) => c.startsWith(`${LOCALE_COOKIE}=`));
   return parseLocale(match ? decodeURIComponent(match.slice(LOCALE_COOKIE.length + 1)) : null);
 }

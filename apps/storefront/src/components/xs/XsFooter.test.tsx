@@ -30,7 +30,7 @@ const SHELL_CSS = readFileSync(resolve(__dirname, "../../app/xs-shell.css"), "ut
 
 function show(
   look: string,
-  { logoUrl = STORE_LOGO, footer = {}, removeBranding = false, dark = false }: { logoUrl?: string | null; footer?: Record<string, unknown>; removeBranding?: boolean; dark?: boolean } = {}
+  { logoUrl = STORE_LOGO, footer = {}, removeBranding = false, dark = false, navPages = [] }: { logoUrl?: string | null; footer?: Record<string, unknown>; removeBranding?: boolean; dark?: boolean; navPages?: Record<string, unknown>[] } = {}
 ) {
   const store = {
     id: "shop",
@@ -41,7 +41,7 @@ function show(
     currency: "EGP",
     removeBranding,
     themeSettings: { xsLook: look, footer },
-    navPages: [],
+    navPages,
     headerCollections: [],
   } as unknown as StorefrontMeta;
   render(
@@ -64,6 +64,14 @@ const onTile = (img: HTMLImageElement | null) => img !== null && getComputedStyl
 afterEach(cleanup);
 
 describe("an imported template footer's logo", () => {
+  it("is never the look's own where the template asks for that: the store's logo, else its name", () => {
+    const { title, img } = show("15", { logoUrl: null, footer: { logo: { template: false } } });
+    expect(img).toBeNull();
+    expect(title.textContent).toContain("Shop");
+    cleanup();
+    expect(show("15", { footer: { logo: { template: false } } }).img?.getAttribute("src")).toBe(STORE_LOGO);
+  });
+
   it("is the store's logo once the store has one, on every look", () => {
     for (const look of ["05", "15", "01", "04"]) {
       const { title, img } = show(look);
@@ -161,6 +169,19 @@ describe("what a merchant may add to an imported template's footer", () => {
     expect(stack.querySelector("img")?.getAttribute("alt")).toBe("Visa, Cash");
     expect(stack.querySelector('input[type="email"]')?.getAttribute("placeholder")).toBe("Your mail");
     expect(stack.querySelector('button[type="submit"]')?.textContent).toBe("Join");
+  });
+
+  it("folds the store's own pages and policies with the rest, and only where it folds", () => {
+    const navPages = [{ path: "/returns", title: "Returns", showInFooter: true }];
+    const columns = [{ id: "own", type: "pages" }];
+    show("24", { navPages, footer: { fold: true, columns } });
+    const nav = document.querySelector('[data-xs-col="own"]')!;
+    expect(nav.querySelector(".xs-footer__title--fold button")).not.toBeNull();
+    expect(nav.querySelector("a")?.textContent).toBe("Returns");
+    cleanup();
+    show("24", { navPages, footer: { columns } });
+    expect(document.querySelector('[data-xs-col="own"] .xs-footer__title')).not.toBeNull();
+    expect(document.querySelector(".xs-footer__title--fold")).toBeNull();
   });
 
   it("folds a link group under its title, and opens it on a tap", () => {

@@ -12,6 +12,7 @@ import {
   IconSliders,
   IconSun,
   IconTheme,
+  IconLanguage,
 } from "@/components/icons";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -28,6 +29,7 @@ import { SectionInspector, type InspectorTab } from "./SectionInspector";
 import { namedStylesOf } from "./ElementStylePanel";
 import { StoreLookPanel, ThemePresetRow } from "./StoreLookPanel";
 import { getErrorMessage } from "@/lib/errors";
+import { storeLanguageOf, type StoreLanguage } from "@/lib/storeLanguage";
 import { NewPageDialog } from "./NewPageDialog";
 import { PageDetailsDialog } from "./PageDetailsDialog";
 import { PageTabs, type PageManagement } from "./PageTabs";
@@ -128,9 +130,7 @@ function WebsiteEditor() {
   const [searchParams, setSearchParams] = useSearchParams();
   const workspaceId = useWorkspaceId();
   const { currentWorkspace, refresh: refreshStore } = useWorkspace();
-  // The language shoppers get first: the merchant's choice, else the store's own, Arabic (storefront lib/shopperDisplay).
-  const shopperDisplay = currentWorkspace?.themeSettings?.shopperDisplay as { locale?: unknown } | undefined;
-  const storeLanguage = shopperDisplay?.locale === "en" ? "en" : "ar";
+  const storeLanguage = storeLanguageOf(currentWorkspace);
   const toast = useToast();
   const locale = useEditorLocale();
   const { language } = useLocale();
@@ -221,6 +221,11 @@ function WebsiteEditor() {
   // switches it to the mode whose accent is being edited.
   const [previewMode, setPreviewMode] = useState<ColorMode | null>(null);
   const [xray, setXray] = useState(false);
+  /** The language the merchant asked to see the store in; until then it is the store's own. */
+  const [pickedLocale, setPickedLocale] = useState<StoreLanguage | null>(null);
+  const storeLocale = pickedLocale ?? storeLanguage;
+  /** Hidden sections fold away in the list and leave the canvas. */
+  const [hideHidden, setHideHidden] = useStoredFlag("zimos:website-editor:hide-hidden", false);
   const controlsRef = useRef<PreviewControls | null>(null);
 
   // --- sheets and dialogs -----------------------------------------------------
@@ -676,6 +681,17 @@ function WebsiteEditor() {
     ],
     [
       { id: "mode", label: dark ? t.menuLight : t.menuDark, icon: dark ? IconSun : IconMoon, onSelect: togglePreviewMode },
+      // The bar has the switch where it has room for it.
+      ...(wide
+        ? []
+        : [
+            {
+              id: "language",
+              label: storeLocale === "en" ? t.menuPreviewArabic : t.menuPreviewEnglish,
+              icon: IconLanguage,
+              onSelect: () => setPickedLocale(storeLocale === "en" ? "ar" : "en"),
+            },
+          ]),
       { id: "xray", label: xray ? t.menuXrayOff : t.menuXrayOn, icon: IconInspect, onSelect: toggleXray },
       { id: "refresh", label: t.menuRefresh, icon: IconRefresh, onSelect: () => controlsRef.current?.refresh() },
     ],
@@ -696,6 +712,12 @@ function WebsiteEditor() {
       onDuplicate={(section) => edits.duplicate(section.id)}
       onToggleHidden={(section) => edits.toggleHidden(section.id)}
       isHidden={sectionHidden}
+      hideHidden={hideHidden}
+      onHideHiddenChange={(hide) => {
+        setHideHidden(hide);
+        // What is no longer on the canvas is no longer picked either.
+        if (hide && selected && sectionHidden(selected)) clearSelection();
+      }}
       onSelectElement={(sectionId, id) => selectElement({ sectionId, elementId: id })}
       selectedElementId={elementId}
       selectedShell={selectedShell}
@@ -809,6 +831,8 @@ function WebsiteEditor() {
         }
         device={device}
         onDeviceChange={setDevice}
+        storeLocale={storeLocale}
+        onStoreLocaleChange={setPickedLocale}
         canUndo={doc.canUndo}
         canRedo={doc.canRedo}
         onUndo={doc.undo}
@@ -937,6 +961,8 @@ function WebsiteEditor() {
                   device={roomy ? device : "phone"}
                   onDeviceChange={setDevice}
                   controlsRef={controlsRef}
+                  storeLocale={storeLocale}
+                  hideHidden={hideHidden}
                   colorMode={previewMode}
                   onColorModeChange={setPreviewMode}
                   selectedSectionId={selectedSectionId}

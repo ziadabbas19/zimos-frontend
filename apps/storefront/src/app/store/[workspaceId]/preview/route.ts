@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { PageTree } from "@store-builder/api-client";
 import { readColorMode, readPreviewTheme, type PreviewTheme } from "@/lib/brandTheme";
+import { parseLocale } from "@/lib/i18n";
 import { previewOwner, putPreview, type PreviewOptions } from "@/lib/previewStore";
 import { readShellOverride, type ShellOverride } from "@/lib/storeShell";
 import { STORE_PREVIEW_COOKIE, storePreviewCookieOptions } from "@/lib/storePreview";
@@ -105,9 +106,10 @@ function readOptions(form: FormData): PreviewOptions | undefined {
     }
   }
   const colorMode = readColorMode(form.get("colorMode"));
+  const locale = parseLocale(form.get("locale"));
   const storePath = readStorePath(form.get("path"));
-  if (!editable && !parentOrigin && !theme && !shell && !colorMode) return undefined;
-  return { editable: editable && parentOrigin !== null, parentOrigin, theme, shell, colorMode, storePath };
+  if (!editable && !parentOrigin && !theme && !shell && !colorMode && !locale) return undefined;
+  return { editable: editable && parentOrigin !== null, parentOrigin, theme, shell, colorMode, locale, storePath };
 }
 
 /**

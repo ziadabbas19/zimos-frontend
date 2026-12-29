@@ -229,6 +229,15 @@ describe("store look", () => {
       expect(reopened.announcement.enabled).toBe(true);
     });
 
+    it("keeps the bar on phones only where that was asked for", () => {
+      const announcement = { enabled: true, messages: ["Hello"], href: null, background: null, color: null };
+      const saved = (look: StoreLook) => lookToWorkspacePatch({}, look).themeSettings.header as { announcement: Record<string, unknown> };
+      expect(saved(baseLook({ announcement })).announcement).not.toHaveProperty("onPhone");
+      const kept = saved(baseLook({ announcement: { ...announcement, onPhone: true } }));
+      expect(kept.announcement.onPhone).toBe(true);
+      expect(readStoreLook({ themeSettings: { header: kept }, logoUrl: null }).announcement.onPhone).toBe(true);
+    });
+
     it("blank lines mixed with real ones are dropped before saving", () => {
       const look = baseLook({
         announcement: { enabled: true, messages: ["  ", "Real message", ""], href: null, background: null, color: null },

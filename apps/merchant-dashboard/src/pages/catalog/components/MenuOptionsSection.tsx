@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import { menuOptionsGet, menuOptionsSave, type MenuOptionGroup } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -10,11 +9,12 @@ import { majorToMinor, minorToMajorInput } from "@/lib/format";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { TextField } from "@/components/Field";
-import { ToneIcon } from "@/components/IconTile";
 import { MoneyInput } from "@/components/MoneyInput";
 import { useToast } from "@/components/Toast";
 import { IconListView } from "@/components/icons";
 import { ORDER_PAYLOAD_OPTIONS_ENABLED } from "@/lib/features";
+import { ProductPageCard } from "./ProductPageCard";
+import { SectionSaveBar } from "../product/saveQueue";
 
 const STRINGS = {
   en: {
@@ -35,8 +35,6 @@ const STRINGS = {
     removeGroup: "Remove group",
     up: "Move up",
     down: "Move down",
-    save: "Save menu options",
-    saving: "Saving…",
     saved: "Menu options saved.",
     empty: "No option groups. The product sells as it is.",
     invalid: "Every group needs a name and at least one named choice; at least ≤ at most; prices 0 or more.",
@@ -58,8 +56,6 @@ const STRINGS = {
     removeGroup: "حذف المجموعة",
     up: "نقل لأعلى",
     down: "نقل لأسفل",
-    save: "حفظ خيارات المنيو",
-    saving: "جارٍ الحفظ…",
     saved: "تم حفظ خيارات المنيو.",
     empty: "لا توجد مجموعات خيارات. يُباع المنتج كما هو.",
     invalid: "كل مجموعة تحتاج اسمًا واختيارًا واحدًا على الأقل له اسم، وأقل عدد ≤ أقصى عدد، والأسعار 0 أو أكثر.",
@@ -129,18 +125,11 @@ export function MenuOptionsSection({ productId }: { productId: string }) {
   const t = useT(STRINGS);
   const data = useAsync(() => menuOptionsGet(apiClient, workspaceId, productId), [workspaceId, productId]);
   return (
-    <section className="rounded-[var(--radius-card)] border border-line p-5">
-      <div className="flex items-center gap-1.5">
-        <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
-          <ToneIcon icon={IconListView} tone="orange" />
-          {t.title}
-        </h2>
-        <HelpMark>{t.description}</HelpMark>
-      </div>
+    <ProductPageCard title={t.title} description={t.description} icon={IconListView}>
       <DataState loading={data.loading} error={data.error} empty={false} onRetry={() => data.refresh()}>
         {data.data && <Editor key={JSON.stringify(data.data)} productId={productId} initial={toDraft(data.data)} onSaved={() => data.refresh()} />}
       </DataState>
-    </section>
+    </ProductPageCard>
   );
 }
 
@@ -153,6 +142,7 @@ function Editor({ productId, initial, onSaved }: { productId: string; initial: D
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const dirty = JSON.stringify(groups) !== JSON.stringify(initial);
   const setGroup = (gi: number, patch: Partial<DraftGroup>) => setGroups((prev) => prev.map((g, i) => (i === gi ? { ...g, ...patch } : g)));
   const setChoice = (gi: number, ci: number, patch: Partial<DraftChoice>) =>
     setGroup(gi, { choices: groups[gi].choices.map((c, i) => (i === ci ? { ...c, ...patch } : c)) });
@@ -181,7 +171,7 @@ function Editor({ productId, initial, onSaved }: { productId: string; initial: D
   }
 
   return (
-    <div className="mt-4 space-y-4">
+    <div className="space-y-4">
       {error && <Alert variant="danger">{error}</Alert>}
       {groups.length === 0 && <p className="text-sm text-ink-soft">{t.empty}</p>}
       {groups.map((g, gi) => (
@@ -242,10 +232,18 @@ function Editor({ productId, initial, onSaved }: { productId: string; initial: D
         <Button variant="outline" onClick={() => setGroups((prev) => [...prev, { ...NEW_GROUP, choices: [...NEW_GROUP.choices] }])}>
           {t.addGroup}
         </Button>
-        <Button disabled={saving} onClick={save}>
-          {saving ? t.saving : t.save}
-        </Button>
       </div>
+      <SectionSaveBar
+        section={t.title}
+        dirty={dirty}
+        saving={saving}
+        error={error}
+        onSave={() => void save()}
+        onDiscard={() => {
+          setGroups(initial);
+          setError(null);
+        }}
+      />
     </div>
   );
 }

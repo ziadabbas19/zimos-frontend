@@ -12,6 +12,7 @@ import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useCachedAsync } from "@/lib/useCachedAsync";
+import { storeLanguageOf } from "@/lib/storeLanguage";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { withLookDraft } from "../editor/shell/lookDraft";
 import { accentOf, lookToPreview } from "../editor/storeLook";
@@ -106,7 +107,7 @@ function CopyRow({ site, onAsk }: { site: Website; onAsk: (asking: Asking) => vo
     <li className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0">
       <div className="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-xl bg-paper-sunken ring-1 ring-line" aria-hidden>
         {details.data ? (
-          <TemplateLivePreview workspaceId={workspaceId} templateId={`copy:${site.id}`} page={home} theme={theme} title={name} aspect="16/10" fallback={sketch} />
+          <TemplateLivePreview workspaceId={workspaceId} templateId={`copy:${site.id}`} page={home} theme={theme} locale={storeLanguageOf(currentWorkspace)} title={name} aspect="16/10" fallback={sketch} />
         ) : (
           <div className="absolute inset-0">{sketch}</div>
         )}

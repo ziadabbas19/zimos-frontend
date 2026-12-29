@@ -53,6 +53,43 @@ export function flattenTree<T extends TreeCollection>(items: readonly T[]): Flat
   return out;
 }
 
+/**
+ * The top-level collections with no product in them nor in anything under
+ * them, by id: the page folds these away. `productCount` left out by an older
+ * API is not an empty collection.
+ */
+export function emptyBranches(flat: readonly FlatNode<TreeCollection & { productCount?: number }>[]): Set<string> {
+  const empty = new Set<string>();
+  flat.forEach((node, index) => {
+    if (node.depth > 0) return;
+    const branch = flat.slice(...subtreeRange(flat, index));
+    if (branch.every((n) => n.item.productCount === 0)) empty.add(node.item.id);
+  });
+  return empty;
+}
+
+/**
+ * The whole tree again after a move among the rows that show: each branch left
+ * out goes back after the top-level collection it stood under, so a saved
+ * order never loses the place of what was folded away.
+ */
+export function withFolded<T extends TreeCollection>(next: readonly FlatNode<T>[], before: readonly FlatNode<T>[], folded: ReadonlySet<string>): FlatNode<T>[] {
+  const out = [...next];
+  let above: string | null = null;
+  before.forEach((node, index) => {
+    if (node.depth > 0) return;
+    if (folded.has(node.item.id)) {
+      const at = above === null ? -1 : out.findIndex((n) => n.item.id === above);
+      // The row above may have moved inside another: then after the branch that holds it.
+      let place = at < 0 ? 0 : at + 1;
+      while (at >= 0 && place < out.length && out[place].depth > 0) place += 1;
+      out.splice(place, 0, ...before.slice(...subtreeRange(before, index)));
+    }
+    above = node.item.id;
+  });
+  return out;
+}
+
 /** The index range [start, end) of the node at `index` and everything under it. */
 export function subtreeRange(flat: readonly FlatNode[], index: number): [number, number] {
   const depth = flat[index].depth;

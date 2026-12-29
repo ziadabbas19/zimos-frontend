@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { storefrontDesignMeta, storefrontGeneralMeta, type StorefrontMeta } from "@store-builder/api-client";
+import { postedLocale } from "./editorView";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, parseLocale, type Locale } from "./i18n";
 import "./i18nFrWords";
 import { readShopperDisplay } from "./shopperDisplay";
@@ -21,8 +22,10 @@ export function storeDefaultLocale(store: Pick<StorefrontMeta, "themeSettings"> 
   );
 }
 
-/** Server-only: the shopper's explicit choice (cookie) wins over the store default. */
+/** Server-only: the shopper's explicit choice (cookie) wins over the store default; the dashboard's preview names its own. */
 export async function getStoreLocale(store: Pick<StorefrontMeta, "themeSettings"> | null): Promise<Locale> {
+  const posted = await postedLocale();
+  if (posted) return posted;
   const jar = await cookies();
   return parseLocale(jar.get(LOCALE_COOKIE)?.value) ?? storeDefaultLocale(store);
 }

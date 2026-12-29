@@ -21,14 +21,14 @@ export function CheckoutProgress({ done, current }: { done: CheckoutStep[]; curr
   const currentIndex = steps.findIndex((s) => s.id === current);
 
   return (
-    <ol aria-label={t.shop.stepOf(currentIndex + 1, steps.length)} className="flex items-center gap-2 sm:gap-3">
+    <ol aria-label={t.shop.stepOf(currentIndex + 1, steps.length)} className="flex items-center gap-1.5 sm:gap-3">
       {steps.map((step, i) => {
         const isDone = done.includes(step.id);
         const isCurrent = step.id === current;
         return (
-          <li key={step.id} className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3" aria-current={isCurrent ? "step" : undefined}>
+          <li key={step.id} className="flex min-w-0 flex-auto items-center gap-1.5 last:flex-none sm:flex-1 sm:gap-3 sm:last:flex-1" aria-current={isCurrent ? "step" : undefined}>
             <span
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors ${
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors sm:h-8 sm:w-8 ${
                 isDone
                   ? "border-primary bg-primary text-on-primary"
                   : isCurrent
@@ -38,12 +38,12 @@ export function CheckoutProgress({ done, current }: { done: CheckoutStep[]; curr
             >
               {isDone ? <CheckIcon size={16} /> : i + 1}
             </span>
-            <span className={`truncate text-sm font-medium ${isDone || isCurrent ? "text-ink" : "text-ink-soft"}`}>
+            <span className={`truncate text-xs font-medium sm:text-sm ${isDone || isCurrent ? "text-ink" : "text-ink-soft"}`}>
               {step.label}
               {isDone && <span className="sr-only"> — {t.timeline.done}</span>}
             </span>
             {i < steps.length - 1 && (
-              <span aria-hidden className={`h-0.5 min-w-4 flex-1 rounded-full transition-colors ${isDone ? "bg-primary" : "bg-line"}`} />
+              <span aria-hidden className={`h-0.5 min-w-2 flex-1 sm:min-w-4 rounded-full transition-colors ${isDone ? "bg-primary" : "bg-line"}`} />
             )}
           </li>
         );

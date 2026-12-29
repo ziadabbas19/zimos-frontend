@@ -1,13 +1,14 @@
 import { useId, useMemo, useState } from "react";
-import { cn } from "@store-builder/ui";
-import type { Product, WorkspaceOfferOption } from "@store-builder/api-client";
+import { Button, cn } from "@store-builder/ui";
+import type { Offer, Product, WorkspaceOfferOption } from "@store-builder/api-client";
 import { formatMoney } from "@/lib/format";
 import { imageSrc } from "@/lib/media";
 import { fmt } from "@/i18n/LocaleContext";
-import { IconArrowRight, IconGift, IconOrders, IconTag } from "@/components/icons";
+import { IconArrowRight, IconGift, IconOrders, IconPlus, IconTag } from "@/components/icons";
 import { ListSkeleton, ListToolbar } from "@/components/list";
 import { ViewLink } from "@/components/ViewLink";
 import { SwitchTrack } from "@/pages/catalog/variants/SwitchTrack";
+import { NewOfferSheet } from "../NewOfferSheet";
 import { ChoiceCard } from "./ChoiceCard";
 import { activeOffersOf, productPriceText } from "./ProductQuestion";
 import type { WizardStrings } from "./wizardStrings";
@@ -27,7 +28,8 @@ function OfferThumb({ offer }: { offer: WorkspaceOfferOption }) {
 }
 
 /**
- * "Which offer?" — two things, both about offers.
+ * "One more offer after the order?" — the question first, then what the order
+ * form already sells with, as a note.
  *
  * The order form: a funnel's form sells the product with its main offer (the
  * storefront's rule), so this says which one that is and lists the product's
@@ -47,6 +49,7 @@ export function OfferQuestion({
   offers,
   offersLoading,
   offersError,
+  onOfferCreated,
 }: {
   t: WizardStrings;
   /** The product from the first question; null when the merchant went on without one. */
@@ -60,10 +63,13 @@ export function OfferQuestion({
   offers: WorkspaceOfferOption[] | null;
   offersLoading: boolean;
   offersError: unknown;
+  /** An offer was made here: choose it and read the list again. */
+  onOfferCreated: (offer: Offer) => void;
 }) {
   const switchLabel = useId();
   const switchHint = useId();
   const [query, setQuery] = useState("");
+  const [adding, setAdding] = useState(false);
   const own = activeOffersOf(product);
   const main = own[0] ?? null;
   const price = product ? productPriceText(product) : null;
@@ -104,36 +110,6 @@ export function OfferQuestion({
 
   return (
     <div className="space-y-4">
-      <section data-slot="wizard-note" className="zimos-wizard-note rounded-[1.25rem] bg-paper-raised p-3.5 ring-1 ring-line">
-        <h3 className="flex items-center gap-2 text-sm leading-5 font-semibold text-ink">
-          <IconOrders className="size-[18px] shrink-0 text-ink-soft" aria-hidden />
-          {t.orderForm}
-        </h3>
-        <p className="mt-1 text-sm leading-6 text-ink-soft">{formLine}</p>
-        {own.length > 1 && (
-          <ul aria-label={t.productOffers} className="mt-2 flex flex-col gap-1">
-            {own.map((o) => (
-              <li key={o.id} className="flex min-h-9 items-center gap-2 rounded-[0.75rem] bg-paper-sunken/70 px-3 text-sm text-ink">
-                <bdi className="min-w-0 flex-1 truncate">{o.name}</bdi>
-                {o.isDefault && <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] leading-4 font-medium text-primary-dark dark:text-primary">{t.mainOffer}</span>}
-                {o.priceAmount !== null && <span className="shrink-0 text-ink-soft tabular-nums">{formatMoney(o.priceAmount, o.currency)}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-        {product && (
-          <ViewLink
-            to={`/catalog/${product.id}`}
-            target="_blank"
-            rel="noreferrer"
-            className="-ms-2 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            {t.manageOffers}
-            <IconArrowRight className="size-4 rtl:rotate-180" aria-hidden />
-          </ViewLink>
-        )}
-      </section>
-
       <button
         type="button"
         role="switch"
@@ -176,7 +152,7 @@ export function OfferQuestion({
                 {t.offersFailed}
               </p>
             ) : all.length === 0 ? (
-              <p className="px-1 text-sm leading-6 text-ink-soft">{t.noOffers}</p>
+              <p className="px-1 text-sm leading-6 text-ink-soft">{product ? t.noOffersYet : t.noOffers}</p>
             ) : (
               <>
                 {mine.length > 0 && others.length > 0 && <p className="px-1 pt-1 text-xs leading-5 font-medium text-ink-soft">{t.fromThisProduct}</p>}
@@ -186,8 +162,47 @@ export function OfferQuestion({
               </>
             )}
           </div>
+          {product && (
+            <>
+              <Button type="button" variant="outline" className="h-11 rounded-full px-4" onClick={() => setAdding(true)}>
+                <IconPlus className="size-4" aria-hidden />
+                {t.newOffer}
+              </Button>
+              <NewOfferSheet product={product} open={adding} onOpenChange={setAdding} onCreated={onOfferCreated} />
+            </>
+          )}
         </section>
       )}
+
+      <section data-slot="wizard-note" className="zimos-wizard-note rounded-[1.25rem] bg-paper-raised p-3.5 ring-1 ring-line">
+        <h3 className="flex items-center gap-2 text-sm leading-5 font-semibold text-ink">
+          <IconOrders className="size-[18px] shrink-0 text-ink-soft" aria-hidden />
+          {t.orderForm}
+        </h3>
+        <p className="mt-1 text-sm leading-6 text-ink-soft">{formLine}</p>
+        {own.length > 1 && (
+          <ul aria-label={t.productOffers} className="mt-2 flex flex-col gap-1">
+            {own.map((o) => (
+              <li key={o.id} className="flex min-h-9 items-center gap-2 rounded-[0.75rem] bg-paper-sunken/70 px-3 text-sm text-ink">
+                <bdi className="min-w-0 flex-1 truncate">{o.name}</bdi>
+                {o.isDefault && <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] leading-4 font-medium text-primary-dark dark:text-primary">{t.mainOffer}</span>}
+                {o.priceAmount !== null && <span className="shrink-0 text-ink-soft tabular-nums">{formatMoney(o.priceAmount, o.currency)}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {product && (
+          <ViewLink
+            to={`/catalog/${product.id}`}
+            target="_blank"
+            rel="noreferrer"
+            className="-ms-2 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {t.manageOffers}
+            <IconArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+          </ViewLink>
+        )}
+      </section>
     </div>
   );
 }

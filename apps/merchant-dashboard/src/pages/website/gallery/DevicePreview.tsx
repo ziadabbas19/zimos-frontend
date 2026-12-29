@@ -5,7 +5,7 @@ import { IconDesktop, IconPhoneDevice } from "@/components/icons";
 import { Segmented } from "@/components/Segmented";
 import { TemplateLivePreview } from "@/components/TemplateLivePreview";
 import { useT, type Messages } from "@/i18n/LocaleContext";
-import type { ColorMode, PreviewTheme } from "@/lib/previewBridge";
+import type { ColorMode, PreviewTheme, ShellPreview } from "@/lib/previewBridge";
 import { deviceOfThisScreen } from "../editor/shell/useEditorLayout";
 
 const STRINGS = {
@@ -32,6 +32,7 @@ export function DevicePreview({
   page,
   theme = null,
   themeFrom,
+  lookFrom,
   colorMode = null,
   title,
   fallback,
@@ -48,6 +49,8 @@ export function DevicePreview({
   theme?: PreviewTheme | null;
   /** The look to draw once a fetched template's styles are known (TemplateLivePreview). */
   themeFrom?: (theme: PreviewTheme | null, globalStyles: Record<string, unknown>) => PreviewTheme | null;
+  /** Its whole look, header and footer too (TemplateLivePreview). */
+  lookFrom?: (globalStyles: Record<string, unknown>) => { theme: PreviewTheme; shell: ShellPreview } | null;
   colorMode?: ColorMode | null;
   /** Names the frame for screen readers. */
   title: string;
@@ -102,6 +105,7 @@ export function DevicePreview({
               page={page}
               theme={theme}
               themeFrom={themeFrom}
+              lookFrom={lookFrom}
               colorMode={colorMode}
               title={title}
               fallback={fallback}

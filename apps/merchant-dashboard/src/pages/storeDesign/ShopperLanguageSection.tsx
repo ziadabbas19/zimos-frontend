@@ -4,9 +4,10 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { HelpMark } from "@/components/HelpMark";
 import { Section } from "@/components/Section";
 import { Segmented } from "@/components/Segmented";
+import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
 import { IconGlobe, IconPhoneDevice } from "@/components/icons";
-import { useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { STORE_ALWAYS_LIGHT_ENABLED } from "@/lib/features";
 import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
@@ -50,6 +51,22 @@ const STRINGS = {
     deliveryDaysHint: "The days written on your shipping rates, under the price. A store with none written shows nothing.",
     videoAfterBuy: "Product video after the price on phones",
     videoAfterBuyHint: "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.",
+    about: "Product description",
+    aboutHint: "Where it stands on the product page, beside the order form or the buy buttons.",
+    aboutProduct: "As each product says",
+    aboutBefore: "Before the order form",
+    aboutAfter: "After the order form",
+    badge: "Discount badge",
+    badgeHint: "The same words on product cards and on the product page.",
+    badgeOwn: "As each page has it",
+    badgePercent: "The percent saved",
+    badgeAmount: "The amount saved",
+    badgeMin: "Show the badge from",
+    badgeMinHint: "A smaller discount has no badge. Its old price still shows.",
+    badgeAny: "Any discount",
+    badgeFrom: "{n}% and up",
+    quietReviews: "Hide empty reviews and questions",
+    quietReviewsHint: "Until the first one arrives, reviews are hidden and questions take one line. The review links you send still open the form.",
     ownMode: "Your store's current header has its own light/dark switch.",
     darkAlready: "Your store's template is dark already, so it has no light look to switch to.",
     lookTitle: "The store on a phone",
@@ -94,6 +111,22 @@ const STRINGS = {
     deliveryDaysHint: "الأيام المكتوبة في أسعار الشحن لديك، تحت السعر. إذا لم تكتبها فلن يظهر شيء.",
     videoAfterBuy: "فيديو المنتج بعد السعر على الجوال",
     videoAfterBuyHint: "الاسم والسعر وأزرار الشراء بعد الصور مباشرة، ثم الفيديو. على الكمبيوتر يبقى تحت الصور.",
+    about: "وصف المنتج",
+    aboutHint: "مكانه في صفحة المنتج، بجوار نموذج الطلب أو أزرار الشراء.",
+    aboutProduct: "حسب إعداد كل منتج",
+    aboutBefore: "قبل نموذج الطلب",
+    aboutAfter: "بعد نموذج الطلب",
+    badge: "شارة الخصم",
+    badgeHint: "الكلمات نفسها على بطاقات المنتجات وفي صفحة المنتج.",
+    badgeOwn: "حسب كل صفحة",
+    badgePercent: "نسبة التوفير",
+    badgeAmount: "مبلغ التوفير",
+    badgeMin: "تظهر الشارة ابتداءً من",
+    badgeMinHint: "الخصم الأقل من ذلك بلا شارة، ويبقى سعره القديم ظاهرًا.",
+    badgeAny: "أي خصم",
+    badgeFrom: "{n}% فأكثر",
+    quietReviews: "إخفاء التقييمات والأسئلة الفارغة",
+    quietReviewsHint: "حتى يصل أول تقييم أو سؤال، تختفي التقييمات وتأخذ الأسئلة سطرًا واحدًا. روابط التقييم التي ترسلها تفتح النموذج كما هي.",
     ownMode: "رأس متجرك الحالي له زر فاتح/داكن خاص به.",
     darkAlready: "قالب متجرك داكن أصلًا، فليس له مظهر فاتح يُبدَّل إليه.",
     lookTitle: "المتجر على الهاتف",
@@ -260,6 +293,39 @@ function SwitchRows({ rows, busy }: { rows: SwitchRow[]; busy: boolean }) {
   ));
 }
 
+/** One choice of a few, saved as it is picked. */
+function ChoiceRow({
+  label,
+  hint,
+  value,
+  options,
+  busy,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: string;
+  options: { value: string; label: string }[];
+  busy: boolean;
+  onChange: (value: string) => Promise<void>;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 first:pt-0">
+      <div className="min-w-0 flex-1 basis-56">
+        <p className="text-sm font-medium text-ink">{label}</p>
+        <p className="mt-0.5 text-xs text-ink-soft">{hint}</p>
+      </div>
+      <Select aria-label={label} className="min-h-11 w-full sm:w-52" value={value} disabled={busy} onChange={(e) => void onChange(e.target.value)}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </Select>
+    </div>
+  );
+}
+
 /** Site settings → Languages: the language the store opens in, its button, and how numbers read. Each change saves at once. */
 export function ShopperLanguageSection() {
   const { t, busy, display, templateHeader, change } = useShopperDisplay();
@@ -319,6 +385,14 @@ export function ShopperLookSection() {
   const bar = (themeSettings as Blob | undefined)?.mobileToolbar === true;
   const toolbar = objectOf((themeSettings as Blob | undefined)?.toolbar);
   const floating = toolbar.style === "floating";
+  const saved = objectOf(themeSettings);
+  const about = saved.productAbout === "before" || saved.productAbout === "after" ? saved.productAbout : "product";
+  const badge = objectOf(saved.discountBadge);
+  const badgeStyle = badge.style === "percent" || badge.style === "amount" ? badge.style : "own";
+  const badgeMin = typeof badge.min === "number" ? badge.min : 0;
+  /** With nothing chosen the badge leaves no trace in the settings. */
+  const setBadge = (style: string, min: number) =>
+    write((current) => ({ ...current, discountBadge: style === "own" && min === 0 ? undefined : { ...(style === "own" ? {} : { style }), min } }));
 
   return (
     <Section title={t.lookTitle} icon={IconPhoneDevice} tone="blue" description={t.lookDescription}>
@@ -366,6 +440,38 @@ export function ShopperLookSection() {
             )}
           </>
         )}
+        <ChoiceRow
+          label={t.about}
+          hint={t.aboutHint}
+          busy={busy}
+          value={about}
+          onChange={(place) => write((current) => ({ ...current, productAbout: place === "product" ? undefined : place }))}
+          options={[
+            { value: "product", label: t.aboutProduct },
+            { value: "before", label: t.aboutBefore },
+            { value: "after", label: t.aboutAfter },
+          ]}
+        />
+        <ChoiceRow
+          label={t.badge}
+          hint={t.badgeHint}
+          busy={busy}
+          value={badgeStyle}
+          onChange={(style) => setBadge(style, badgeMin)}
+          options={[
+            { value: "own", label: t.badgeOwn },
+            { value: "percent", label: t.badgePercent },
+            { value: "amount", label: t.badgeAmount },
+          ]}
+        />
+        <ChoiceRow
+          label={t.badgeMin}
+          hint={t.badgeMinHint}
+          busy={busy}
+          value={String(badgeMin)}
+          onChange={(min) => setBadge(badgeStyle, Number(min))}
+          options={[...new Set([0, 5, 10, 15, 20, badgeMin])].sort((a, b) => a - b).map((n) => ({ value: String(n), label: n === 0 ? t.badgeAny : fmt(t.badgeFrom, { n }) }))}
+        />
         <SwitchRows
           busy={busy}
           rows={[
@@ -373,6 +479,7 @@ export function ShopperLookSection() {
             [t.cartSuggestions, t.cartSuggestionsHint, (themeSettings as Blob | undefined)?.cartSuggestions === true, (on) => write((current) => ({ ...current, cartSuggestions: on }))],
             [t.deliveryDays, t.deliveryDaysHint, (themeSettings as Blob | undefined)?.deliveryDays === true, (on) => write((current) => ({ ...current, deliveryDays: on }))],
             [t.videoAfterBuy, t.videoAfterBuyHint, (themeSettings as Blob | undefined)?.videoAfterBuy === true, (on) => write((current) => ({ ...current, videoAfterBuy: on }))],
+            [t.quietReviews, t.quietReviewsHint, saved.quietReviews === true, (on) => write((current) => ({ ...current, quietReviews: on || undefined }))],
             [t.toolbar, t.toolbarHint, bar, (on) => write((current) => ({ ...current, mobileToolbar: on }))],
             ...(bar
               ? ([[t.floating, t.floatingHint, floating, (on) => write((current) => ({ ...current, toolbar: { ...objectOf(current.toolbar), style: on ? "floating" : "plain" } }))]] satisfies SwitchRow[])

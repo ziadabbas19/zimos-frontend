@@ -1,7 +1,8 @@
+import { useCallback } from "react";
 import type { WebsiteTemplateSummary } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import type { PreviewTheme } from "@/lib/previewBridge";
-import { TEMPLATE_COLOR_SOURCE } from "../editor/storeLook";
+import type { PreviewTheme, ShellPreview } from "@/lib/previewBridge";
+import { TEMPLATE_COLOR_SOURCE, lookToPreview, lookToShellPreview, readStoreLook } from "../editor/storeLook";
 import { ORIGINAL_LOOK, THEME_SPECS, readThemeChoice, type StoreThemeKey } from "../editor/storeThemes";
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -94,10 +95,27 @@ export function templateXsLook(globalStyles: unknown): string | null {
 }
 
 /**
+ * Whose sample products a template brings: its look's, unless it is a
+ * merchant's store that names its own (`globalStyles.xsCatalog`).
+ */
+export function templateCatalogKey(globalStyles: unknown): string | null {
+  return ownCatalogKey(globalStyles) ?? templateXsLook(globalStyles);
+}
+
+function ownCatalogKey(globalStyles: unknown): string | null {
+  const own = objectOf(globalStyles)?.xsCatalog;
+  return typeof own === "string" && own.trim() !== "" ? own : null;
+}
+
+/**
  * The store's theme settings after it takes an imported template: the
  * template's shell — its look, menu, notice and footer columns — laid over
  * the store's own, whatever look the store had. A store theme is dropped with
  * it: the two would both dress the same header and headings.
+ *
+ * A merchant's store carried over keeps its colour as the store's own choice,
+ * not as the template's: its sections come from another look, which would
+ * otherwise go on painting them in that look's accent (storefront xsOwnAccent).
  */
 export function takeXsShell(current: Record<string, unknown>, globalStyles: unknown, colour: string | null): Record<string, unknown> {
   const next = takeTemplateLook(current, globalStyles, colour ?? "");
@@ -107,8 +125,32 @@ export function takeXsShell(current: Record<string, unknown>, globalStyles: unkn
     if ("primaryColorSource" in current) next.primaryColorSource = current.primaryColorSource;
     else delete next.primaryColorSource;
   }
+  if (colour && ownCatalogKey(globalStyles)) delete next.primaryColorSource;
   delete next.storeTheme;
   return next;
+}
+
+/**
+ * What an imported template's preview is drawn in: the whole look the store
+ * would have after taking it (takeXsShell), header, footer and colours, so a
+ * store already wearing another template does not see its own header over
+ * this one's sections. Null for one of Zimos's own templates, whose preview
+ * keeps to the theme alone (withTemplateTheme).
+ */
+export function xsPreviewLook(
+  workspace: { themeSettings?: Record<string, unknown>; logoUrl?: string | null } | null,
+  globalStyles: Record<string, unknown>
+): { theme: PreviewTheme; shell: ShellPreview } | null {
+  if (!templateXsLook(globalStyles)) return null;
+  const taken = takeXsShell(workspace?.themeSettings ?? {}, globalStyles, templateColour(globalStyles.primaryColor));
+  const look = readStoreLook({ themeSettings: taken, logoUrl: workspace?.logoUrl ?? null });
+  return { theme: lookToPreview(look), shell: lookToShellPreview(taken, look) };
+}
+
+/** `xsPreviewLook` for the store on screen, as TemplateLivePreview's `lookFrom`. */
+export function useXsPreviewLook() {
+  const { currentWorkspace } = useWorkspace();
+  return useCallback((globalStyles: Record<string, unknown>) => xsPreviewLook(currentWorkspace, globalStyles), [currentWorkspace]);
 }
 
 /** The settings without an imported template's shell, or null when the store wears none. */

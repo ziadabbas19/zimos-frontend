@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { IconArrowDown, IconArrowUp, IconDelete, IconPlus, IconSections } from "@/components/icons";
-import { Alert, Button, Card, CardContent, Input, Label } from "@store-builder/ui";
+import { Alert, Button, Input, Label } from "@store-builder/ui";
 import {
   catalogUpdateProduct,
   resolveProductCms,
@@ -10,8 +10,6 @@ import {
   type ProductCmsFeature,
   type ProductCmsTestimonial,
 } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
-import { ToneIcon } from "@/components/IconTile";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -20,6 +18,8 @@ import { useToast } from "@/components/Toast";
 import { Textarea } from "@/components/Textarea";
 import { Select } from "@/components/Select";
 import { ImageUrlInput } from "./ImageUrlInput";
+import { ProductPageCard } from "./ProductPageCard";
+import { SectionSaveBar } from "../product/saveQueue";
 
 /**
  * The product's structured content (SPEC §7.4): features, testimonials and
@@ -57,10 +57,7 @@ const STRINGS = {
     moveDown: "Move down",
     remove: "Remove",
     incomplete: "Fill in the required fields of every item, or remove the empty ones.",
-    save: "Save content",
-    saving: "Saving…",
     saved: "Product content saved.",
-    discard: "Discard changes",
   },
   ar: {
     title: "محتوى المنتج",
@@ -89,10 +86,7 @@ const STRINGS = {
     moveDown: "تحريك لأسفل",
     remove: "حذف",
     incomplete: "أكمل الحقول المطلوبة في كل عنصر، أو احذف الفارغ منها.",
-    save: "حفظ المحتوى",
-    saving: "جارٍ الحفظ…",
     saved: "تم حفظ محتوى المنتج.",
-    discard: "تجاهل التغييرات",
   },
 } satisfies Messages;
 
@@ -219,18 +213,8 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
   );
 
   return (
-    <Card>
-      <CardContent className="space-y-4 py-5">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
-              <ToneIcon icon={IconSections} tone="violet" />
-              {t.title}
-            </h2>
-            <HelpMark>{t.description}</HelpMark>
-          </div>
-        </div>
-
+    <ProductPageCard title={t.title} description={t.description} icon={IconSections}>
+      <div className="space-y-4">
         <div role="tablist" className="flex flex-wrap gap-1 border-b border-line">
           {TABS.map((key) => (
             <button
@@ -404,26 +388,18 @@ export function ProductCmsSection({ product, onChanged }: { product: CatalogProd
 
         {error && <Alert variant="danger">{error}</Alert>}
 
-        {dirty && (
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="min-h-11"
-              disabled={busy}
-              onClick={() => {
-                setCms(saved);
-                setError(null);
-              }}
-            >
-              {t.discard}
-            </Button>
-            <Button type="button" className="min-h-11" disabled={busy} onClick={() => void save()}>
-              {busy ? t.saving : t.save}
-            </Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+        <SectionSaveBar
+          section={t.title}
+          dirty={dirty}
+          saving={busy}
+          error={error}
+          onSave={() => void save()}
+          onDiscard={() => {
+            setCms(saved);
+            setError(null);
+          }}
+        />
+      </div>
+    </ProductPageCard>
   );
 }

@@ -73,7 +73,7 @@ export async function BuilderExtraElement({
     return (
       <div>
         <Title text={title} />
-        <GalleryWithThumbs images={images} alt={title || product?.name || ""} side={str(props, "thumbnails") === "side"} />
+        <GalleryWithThumbs images={images} alt={title || product?.name || ""} side={str(props, "thumbnails") === "side"} tall={str(props, "shape") === "tall"} whole={str(props, "fit") === "whole"} />
       </div>
     );
   }

@@ -84,6 +84,7 @@ export function useShippingQuote({
   lines,
   enabled = true,
   choices,
+  funnelId,
 }: {
   client: ApiClient;
   workspaceId: string;
@@ -94,6 +95,8 @@ export function useShippingQuote({
   lines: QuoteLine[];
   enabled?: boolean;
   choices?: QuoteChoices;
+  /** Quoted for a funnel's checkout: the funnel's own shipping group applies, as it will on the order. */
+  funnelId?: string;
 }): ShippingQuoteState {
   const province = provinceFor(governorate);
   const items = lines
@@ -103,7 +106,7 @@ export function useShippingQuote({
         ? { comboId: l.comboId, comboSelection: l.comboSelection ?? [], quantity: l.quantity }
         : { variantId: l.variantId, ...(l.offerId ? { offerId: l.offerId } : {}), quantity: l.quantity }
     );
-  const extra = CART_REWARDS_ENABLED && choices ? pickChoices(choices) : {};
+  const extra = { ...(CART_REWARDS_ENABLED && choices ? pickChoices(choices) : {}), ...(funnelId ? { funnelId } : {}) };
   // The effect keys on content, not on the fresh array each render.
   const requestKey = JSON.stringify([workspaceId, country, province, items, extra]);
   const active = enabled && items.length > 0;

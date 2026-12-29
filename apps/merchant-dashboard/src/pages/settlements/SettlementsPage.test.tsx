@@ -208,6 +208,24 @@ describe("SettlementsPage", () => {
     expect(screen.getByRole("button", { name: "Settlement tools" })).toBeInTheDocument();
   });
 
+  it("keeps every amount and order number of a settlement whole on a phone", async () => {
+    serveLists([]);
+    api.listSettlements.mockResolvedValue(fake({ settlements: [draft], nextCursor: null }));
+    api.getSettlement.mockResolvedValue(fake({ ...draft, collectedAmount: 24691350, netAmount: 24001250 }));
+    const { user } = renderWithProviders(<SettlementsPage />, { route: "/settlements?tab=settlements" });
+
+    await user.click(await screen.findByRole("button", { name: /^Open the settlement of Bosta/ }));
+    const sheet = await screen.findByRole("dialog");
+    const number = await within(sheet).findByRole("link", { name: "Open order #1001" });
+    expect(number).toHaveClass("whitespace-nowrap");
+    expect(within(sheet).getByText(/246,913\.50/).parentElement).toHaveClass("whitespace-nowrap");
+    // The three tiles are as wide as their amounts and wrap, rather than three columns that cut them.
+    for (const tile of sheet.querySelectorAll("[data-slot=settlement-figure]")) {
+      expect(tile).toHaveClass("min-w-fit");
+      expect(tile.parentElement).toHaveClass("flex-wrap");
+    }
+  });
+
   it("reads in the dashboard's own Arabic", async () => {
     serveLists([{ carrierCode: "bosta", orders: 1, dueAmount: 25000 }]);
     renderWithProviders(<SettlementsPage />, { route: "/settlements", locale: "ar" });

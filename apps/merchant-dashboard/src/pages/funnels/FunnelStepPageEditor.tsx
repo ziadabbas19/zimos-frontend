@@ -7,7 +7,6 @@ import {
   IconLayout,
   IconMagic,
   IconMoon,
-  IconPacked,
   IconPlus,
   IconRefresh,
   IconSliders,
@@ -123,37 +122,6 @@ export interface FunnelStepPageEditorProps {
 type ImageRequest =
   | { kind: "field"; sectionId: string; elementId: string; field: string }
   | { kind: "apply"; apply: (url: string) => void };
-
-/** Sets `productId` on every product card that doesn't name a product yet. */
-function fillProductCards(tree: PageTree, productId: string): PageTree {
-  return {
-    ...tree,
-    sections: tree.sections.map((s) => ({
-      ...s,
-      rows: (s.rows ?? []).map((r) => ({
-        ...r,
-        columns: (r.columns ?? []).map((c) => ({
-          ...c,
-          elements: (c.elements ?? []).map((el) =>
-            el.type === "product_card" && !(typeof el.props?.productId === "string" && el.props.productId.trim())
-              ? { ...el, props: { ...el.props, productId } }
-              : el
-          ),
-        })),
-      })),
-    })),
-  };
-}
-
-function hasUnsetProductCard(tree: PageTree): boolean {
-  return tree.sections.some((s) =>
-    (s.rows ?? []).some((r) =>
-      (r.columns ?? []).some((c) =>
-        (c.elements ?? []).some((el) => el.type === "product_card" && !(typeof el.props?.productId === "string" && el.props.productId.trim()))
-      )
-    )
-  );
-}
 
 export function FunnelStepPageEditor(props: FunnelStepPageEditorProps) {
   // The shared editor pieces (inspector, library, section list) speak the dashboard's language here too.
@@ -384,7 +352,10 @@ function StepPageEditor({
     });
   }
 
-  const productField = <PageProductField value={pageProductId} onChange={setPageProduct} />;
+  // An offer step's page is about the product its offer sells, for shoppers too: nothing to choose, and the canvas shows that product.
+  const productField = offerProduct ? null : <PageProductField value={pageProductId} onChange={setPageProduct} />;
+  const offerProductId = offerProduct?.id ?? null;
+  const shownTree = useMemo(() => (offerProductId ? ({ ...tree, productId: offerProductId } as PageTree) : tree), [tree, offerProductId]);
 
   // --- the whole page's font (tree.font, under its sections' and elements') ---------
   function setPageFont(font: { ar: string | null; en: string | null } | null) {
@@ -501,31 +472,6 @@ function StepPageEditor({
   const selectionLabel = selected ? labels[selected.id] : "";
 
   // The step's offer names a product the page's product blocks do not show yet.
-  const productBar =
-    offerProduct && hasUnsetProductCard(tree) ? (
-      <div
-        data-slot="editor-lookbar"
-        role="region"
-        aria-label={t.productBar}
-        className="relative z-[1] flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line bg-accent-soft px-3 py-2"
-      >
-        <p className="min-w-0 flex-1 basis-48 text-sm font-medium text-ink" dir="auto">
-          {fmt(t.productHint, { product: offerProduct.name })}
-        </p>
-        <Button
-          type="button"
-          variant="secondary"
-          className="min-h-10 max-w-full shrink-0 rounded-full px-4 pointer-coarse:min-h-11"
-          onClick={() => update((current) => fillProductCards(current, offerProduct.id))}
-        >
-          <IconPacked className="size-4 shrink-0" aria-hidden />
-          <span className="truncate" dir="auto">
-            {fmt(t.productUse, { product: offerProduct.name })}
-          </span>
-        </Button>
-      </div>
-    ) : null;
-
   return (
     // `size-full`, not `h-full`: index.css has an old rule keyed on
     // `.flex.h-full.flex-col > .border-b.bg-paper-raised:first-child` that would catch the step bar.
@@ -589,7 +535,7 @@ function StepPageEditor({
           </aside>
         )}
 
-        <EditorStage device={shownDevice} onClear={clearSelection} bar={productBar}>
+        <EditorStage device={shownDevice} onClear={clearSelection}>
           {sections.length === 0 ? (
             // An empty page has nothing to tap: the two ways to start, instead of a blank store.
             <div className="flex h-full items-center justify-center overflow-y-auto p-4">
@@ -623,7 +569,7 @@ function StepPageEditor({
             <StorefrontPreview
               className="bg-transparent"
               workspaceId={workspaceId}
-              tree={tree}
+              tree={shownTree}
               labels={{
                 title: ui.previewTitle,
                 hint: page.previewHint,

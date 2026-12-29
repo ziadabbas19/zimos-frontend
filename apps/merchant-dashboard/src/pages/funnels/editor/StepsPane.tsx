@@ -53,6 +53,17 @@ function readNoteSeen(): boolean {
 /** The inspector's name field (editor/StepInspector.tsx) — where "Rename" sends the keyboard by default. */
 const NAME_FIELD_ID = "step-name";
 
+/** Puts the keyboard in that field. The inspector mounts (or its sheet rises) after the render that selects the step. */
+export function focusStepName() {
+  window.setTimeout(() => {
+    const field = document.getElementById(NAME_FIELD_ID);
+    if (field instanceof HTMLInputElement) {
+      field.focus();
+      field.select();
+    }
+  }, 160);
+}
+
 export interface StepsPaneProps {
   /** The funnel as it is being edited: its path steps fill the list, its off-path pages the panel below. */
   funnel: UiFunnel;
@@ -137,14 +148,7 @@ export function StepsPane({
       return;
     }
     onSelectStep(step.key);
-    // The inspector mounts (or its sheet rises) after this render: reach for its name field once it is there.
-    window.setTimeout(() => {
-      const field = document.getElementById(NAME_FIELD_ID);
-      if (field instanceof HTMLInputElement) {
-        field.focus();
-        field.select();
-      }
-    }, 160);
+    focusStepName();
   }
 
   return (

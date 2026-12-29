@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BLOCK_PRESETS } from "../../editor/blocks";
-import { buildXsTemplates, xsTemplateIndex } from "./xsTemplates";
+import { XS_CATALOGS } from "../../gallery/xsCatalog";
+import { templateCatalogKey } from "../../gallery/templateLook";
+import { buildXsTemplates, offeredXsTemplates, xsTemplateIndex } from "./xsTemplates";
 
 /**
  * The store templates as they are built, held equal to the files that are
@@ -22,6 +24,10 @@ const ART = fileURLToPath(new URL("../../../../../../storefront/public/xs/", imp
 const WRITE = process.env.UPDATE_STORE_TEMPLATES === "1";
 
 const templates = buildXsTemplates();
+/** What the console is given: every template but the retired. */
+const offered = offeredXsTemplates(templates);
+/** A merchant's store carried over (xsBlocks.ts XS_ALT_HOMES "25", "26"): it brings its own products, and bands of more than one look. */
+const isStore = (template: (typeof templates)[number]) => template.version.globalStyles.xsCatalog !== undefined;
 /** A checkout on Windows may hand the file back with CRLF line ends. */
 const read = (path: string) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 
@@ -54,12 +60,12 @@ describe("the imported (xs) templates", () => {
   it("each bring a home page made of their own look's bands, and that look as the store's shell", () => {
     for (const template of templates) {
       // "xs-01b" is another home page of look 01.
-      const look = template.key.replace(/^xs-/, "").slice(0, 2);
+      const look = isStore(template) ? String(template.version.globalStyles.themeSettings.xsLook) : template.key.replace(/^xs-/, "").slice(0, 2);
       const elements = elementsOf(template);
       expect(elements.length, template.key).toBeGreaterThan(0);
       for (const element of elements) {
         expect(element.type.startsWith("xs_"), `${template.key}: ${element.type}`).toBe(true);
-        expect((element.props as { look?: string }).look, template.key).toBe(look);
+        if (!isStore(template)) expect((element.props as { look?: string }).look, template.key).toBe(look);
       }
       expect(template.version.globalStyles.themeSettings.xsLook, template.key).toBe(look);
     }
@@ -88,7 +94,7 @@ describe("the imported (xs) templates", () => {
       expect(arabic!.rtl).toBe(true);
       // Shown words only: settings, addresses, e-mail addresses and phone numbers stay as they are.
       const shown = (value: unknown, key = ""): string[] => {
-        if (/^(look|variant|layout|hanger|image|images|phoneImage|video|product|also|icon|kind|url|collection|source|align|headingWeight|imageRatio|imageFit|endsAt|xsLook|primaryColor|primaryColorSource|id|type|width|padding|pageType|path)$/.test(key) || /(Href|href|Color|Url)$/.test(key)) return [];
+        if (/^(look|variant|layout|hanger|image|images|phoneImage|video|product|also|icon|kind|url|collection|source|align|headingWeight|imageRatio|imageFit|endsAt|xsLook|xsCatalog|xsTokens|fonts|storePages|colors|cornerRadius|phoneLayout|arrange|primaryColor|primaryColorSource|id|type|width|padding|pageType|path)$/.test(key) || /(Href|href|Color|Url)$/.test(key)) return [];
         if (typeof value === "string") return [value];
         if (Array.isArray(value)) return value.flatMap((item) => shown(item, key));
         if (value && typeof value === "object") return Object.entries(value).flatMap(([k, v]) => shown(v, k));
@@ -99,9 +105,35 @@ describe("the imported (xs) templates", () => {
     }
   });
 
-  it("are 52: 24 looks (22 imported, Zimos's own Atelier, a merchant's own Cradle) and look 01's two other home pages, each in English and in Arabic", () => {
-    expect(templates).toHaveLength(52);
-    expect(new Set(templates.map((t) => t.key)).size).toBe(52);
+  it("name no product or group a merchant's store does not bring", () => {
+    const stores = templates.filter(isStore);
+    expect(stores).toHaveLength(4);
+    for (const template of stores) {
+      const catalog = XS_CATALOGS[templateCatalogKey(template.version.globalStyles)!];
+      const slugs = catalog.products.map((product) => product.slug);
+      const groups = catalog.collections.map((collection) => collection.slug);
+      for (const value of strings(template.version)) {
+        const group = /[?&]collection=([\w-]+)/.exec(value);
+        if (group) expect(groups, `${template.key}: ${value}`).toContain(group[1]);
+      }
+      for (const { props } of elementsOf(template)) {
+        const band = props as { collection?: string; items?: Array<{ product?: string; also?: string }> };
+        if (band.collection) expect(groups, template.key).toContain(band.collection);
+        for (const { product, also } of band.items ?? []) for (const slug of [product, also]) if (slug) expect(slugs, template.key).toContain(slug);
+      }
+    }
+  });
+
+  it("carry nothing of the merchant a store was taken from: no name, no picture off its own shelf", () => {
+    for (const template of templates.filter(isStore)) {
+      const words = [...strings(template.version), JSON.stringify(XS_CATALOGS[templateCatalogKey(template.version.globalStyles)!])].join("\n");
+      expect(words, template.key).not.toMatch(/nar[eé]|khat+ab|ناري|خطاب|media\.zimos/i);
+    }
+  });
+
+  it("are 56: 24 looks, look 01's two other home pages and two merchants' stores, each in English and in Arabic", () => {
+    expect(templates).toHaveLength(56);
+    expect(new Set(templates.map((t) => t.key)).size).toBe(56);
     expect(templates.filter((t) => t.rtl).map((t) => t.key)).toEqual(templates.filter((t) => !t.rtl).map((t) => `${t.key}-ar`));
     for (const template of templates) {
       expect(template.kind, template.key).toBe("store");
@@ -112,14 +144,23 @@ describe("the imported (xs) templates", () => {
   });
 });
 
+describe("the templates on offer", () => {
+  it("leave out Cradle, which is still built for the stores that wear it", () => {
+    expect(templates.map((t) => t.key)).toEqual(expect.arrayContaining(["xs-24", "xs-24-ar"]));
+    expect(offered).toHaveLength(54);
+    expect(offered.map((t) => t.name)).not.toContain("Cradle");
+    expect(offered.map((t) => t.name)).toEqual(expect.arrayContaining(["Naré", "Naré عربي", "Khatab", "Khatab عربي"]));
+  });
+});
+
 describe("the generated files", () => {
   it("hold each template exactly as it is built", () => {
     holdFolder(GENERATED, templates.map((t) => ({ name: `${t.key}.json`, content: `${JSON.stringify(t, null, 2)}\n` })), ".json");
   });
 
   it("hold each template's version alone, ready to paste into the platform console", () => {
-    holdFolder(CONSOLE, templates.map((t) => ({ name: `${t.key}.json`, content: `${JSON.stringify(t.version, null, 2)}\n` })), ".json");
-    for (const template of templates) {
+    holdFolder(CONSOLE, offered.map((t) => ({ name: `${t.key}.json`, content: `${JSON.stringify(t.version, null, 2)}\n` })), ".json");
+    for (const template of offered) {
       const pasted = JSON.parse(read(join(CONSOLE, `${template.key}.json`))) as Record<string, unknown>;
       // Exactly the three keys the console's form expects.
       expect(Object.keys(pasted)).toEqual(["globalStyles", "pages", "sections"]);
@@ -127,8 +168,8 @@ describe("the generated files", () => {
   });
 
   it("list every template in INDEX.md, in the gallery's order, with its version file", () => {
-    holdFolder(CONSOLE, [{ name: "INDEX.md", content: xsTemplateIndex(templates) }], ".md");
+    holdFolder(CONSOLE, [{ name: "INDEX.md", content: xsTemplateIndex(offered) }], ".md");
     const index = read(join(CONSOLE, "INDEX.md"));
-    for (const template of templates) expect(index, template.key).toContain(`| ${template.key} | ${template.name} | ${template.category} |`);
+    for (const template of offered) expect(index, template.key).toContain(`| ${template.key} | ${template.name} | ${template.category} |`);
   });
 });
