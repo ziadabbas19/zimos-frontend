@@ -20,7 +20,7 @@ export const en: HomeCopy = {
       or: "or",
       order: "an order",
     },
-    flow: { from: "Customers from everywhere, one store", to: "Orders, and what they left you", order: "New order" },
+    flow: { from: "Customers from everywhere, one store", to: "Orders, and the profit on each one", order: "New order" },
     stagesLabel: "Store shown",
     deskAlt: "{store}: the store's home page on a computer",
     phoneAlt: "{store}: the same store on a phone",
@@ -61,7 +61,7 @@ export const en: HomeCopy = {
         body: "Edit text and images on the page and preview changes before publishing.",
         alt: "The store editor: the store's page in the middle, and beside it the list of its sections.",
         points: [
-          { title: "The page as customers see it", body: "Write and swap pictures right where they are." },
+          { title: "The page as customers see it", body: "Edit the text or change a picture right where it is." },
           { title: "Sections", body: "Add one, move it or hide it. There are more than 100 to choose from." },
           { title: "Saved as you work", body: "Every change is saved, and customers see it only after you publish." },
         ],
@@ -72,20 +72,20 @@ export const en: HomeCopy = {
         body: "They browse and order from their phone, and pay on delivery.",
         alt: "Khatab Group's home page: its logo and menu, and a kitchen sink with running water beside the way to its products.",
         points: [
-          { title: "Your name and menu", body: "Your logo, pages, search and cart, in the colours you choose." },
-          { title: "The product up front", body: "A picture of your own goods is the first thing they see." },
+          { title: "Your name and menu", body: "Your logo, pages, search and cart, in the colors you choose." },
+          { title: "The product up front", body: "A picture of your products is the first thing they see." },
           { title: "A clear way to buy", body: "One button takes them to your products." },
         ],
       },
       analytics: {
         tab: "Analytics",
-        title: "Know what your orders came to",
+        title: "See how your orders turned out",
         body: "Sales, confirmation, delivery and returns, on one page.",
         alt: "The analytics page: eight figures with their change from the period before, then total sales and what they are made of.",
         points: [
-          { title: "This period and the one before", body: "Every figure is compared for you." },
-          { title: "From the order to the delivery", body: "Orders, shipped, confirmed, delivered and returned." },
-          { title: "Reports of their own", body: "Orders, products, visits and where the sales came from." },
+          { title: "This period and the one before", body: "Every figure is compared with the period before." },
+          { title: "From the order to the delivery", body: "What was confirmed, shipped, delivered and returned." },
+          { title: "Separate reports", body: "Orders, products, visits and where the sales came from." },
         ],
       },
     },
@@ -93,8 +93,8 @@ export const en: HomeCopy = {
   },
 
   templates: {
-    heading: "Find a layout that fits your products",
-    lead: "Preview a template on mobile and desktop, then add your logo, colors and photography.",
+    heading: "Find a design that fits your products",
+    lead: "Preview a template on a phone and a computer, then add **your logo, colors and pictures**.",
     kindsLabel: "Kind of store",
     kinds: {
       all: "All",
@@ -149,8 +149,8 @@ export const en: HomeCopy = {
   },
 
   lab: {
-    heading: "Make the store yours",
-    lead: "Type your store's name and pick a button color to see the change at once.",
+    heading: "Try your store's design",
+    lead: "Type your store's name and pick a button color, **and see the change at once**.",
     nameLabel: "Store name",
     namePlaceholder: "Nova",
     colourLabel: "Button color",
@@ -165,7 +165,7 @@ export const en: HomeCopy = {
 
   payments: {
     heading: "How will customers pay?",
-    lead: "Choose a payment method to preview the last step of an order.",
+    lead: "Choose a payment method to try **the last step of an order**.",
     listLabel: "Payment methods",
     methods: {
       cash: {
@@ -200,12 +200,12 @@ export const en: HomeCopy = {
   start: {
     heading: "Launch your store in five steps",
     free: "Free setup. No card required.",
-    paid: "Pay to publish",
+    paid: "Pay when you publish",
     steps: [
       { title: "Create your account", body: "With Google or your email." },
-      { title: "Choose a template", body: "Preview it, and take the one that suits." },
-      { title: "Add your products", body: "One by one, or from Excel." },
-      { title: "Set up delivery and payment", body: "A price for each governorate." },
+      { title: "Choose a template", body: "Preview it before you choose." },
+      { title: "Add your products", body: "One by one, or from an Excel file." },
+      { title: "Set up delivery and payment", body: "Set a shipping price for each governorate." },
       { title: "Choose a plan and publish", body: "We check your transfer, usually within a working day." },
     ],
     cta: "Create your store",
@@ -213,7 +213,7 @@ export const en: HomeCopy = {
 
   growth: {
     heading: "Increase your average order value",
-    lead: "Offer something that goes with it **before the order, in it and after it**.",
+    lead: "Offer a matching product **before, during and after the order**.",
     adds: "on the order",
     rowLabel: "Three offers on the customer's phone",
     screens: {
@@ -224,19 +224,19 @@ export const en: HomeCopy = {
       },
       form: {
         title: "An add-on in the order form",
-        body: "A case with the iPhone, **in one tap**.",
+        body: "The customer adds a case **in one tap**.",
         alt: "The order form: an iPhone 17 Pro for EGP 79,900, a case added for 350 instead of 450, and a total of EGP 80,250.",
       },
       after: {
         title: "One more offer after the order",
-        body: "A charger added with **no new form**.",
+        body: "They add a charger **without filling in the form again**.",
         alt: "The page after ordering: a fast charger for EGP 950 instead of 1,100, with one button to add it to the order.",
       },
     },
     drawn: { phone: "iPhone 17 Pro", case: "iPhone case", charger: "Fast charger", counts: ["One case", "Two cases", "Three cases"], save: "Save", total: "Total", ordered: "We have your order", add: "Add to my order" },
     lost: {
       title: "Recover abandoned carts",
-      body: "If they typed a phone number, the order waits in your dashboard. **Call them** and turn it into an order.",
+      body: "If a customer typed a phone number and didn't finish, you find the order in your dashboard. **Call them** and complete it together.",
       plan: "abandoned_cart",
     },
     link: "All the marketing tools",
@@ -260,7 +260,7 @@ export const en: HomeCopy = {
 
   journey: {
     heading: "From ad click to payout",
-    lead: "Follow one order, **and what it leaves you**.",
+    lead: "Follow one order, **and see what you keep from it**.",
     who: { customer: "Customer", team: "Your team", courier: "Shipping company", zimos: "ZIMOS" },
     steps: {
       ad: {
@@ -283,7 +283,7 @@ export const en: HomeCopy = {
         time: "Day 2, 10:32 am",
         status: "Confirmed",
         title: "The call",
-        body: "Someone calls and records the answer. **Nothing ships before that**.",
+        body: "Your team calls her and records the answer. **Nothing ships before she confirms**.",
         money: "{price} confirmed",
         alt: "Sara Mahmoud's order of EGP 79,900, a button to call her, and the order confirmed.",
       },
@@ -301,28 +301,28 @@ export const en: HomeCopy = {
         title: "The delivery",
         body: "Sara follows it on your store, then **pays the courier**.",
         money: "The shipping company keeps {shipping} for delivery and {collection} for collecting the cash",
-        alt: "The order's road: ordered, confirmed, shipped, delivered.",
+        alt: "The order's progress: ordered, confirmed, shipped, delivered.",
       },
       transfer: {
         time: "Day 8",
         status: "Paid to you",
         title: "The transfer",
-        body: "You upload the company's statement, and **ZIMOS shows what reached you**.",
+        body: "You upload the shipping company's statement, and **ZIMOS shows how much you received**.",
         money: "{received} paid to you",
         alt: "The courier's statement: EGP 79,900 collected, 949 in fees, and EGP 78,951 paid to you.",
       },
       profit: {
         time: "On your Real profit page",
-        status: "Profit counted",
+        status: "Profit calculated",
         title: "The profit",
-        body: "What reached you, **less the product, packaging and ad**.",
+        body: "What you received, **less the product, packaging and ad**.",
         money: "{profit} left from this order",
       },
     },
-    leftLabel: "Left of this order so far",
+    leftLabel: "Left from this order so far",
     cardLabel: "The order as it moves",
     product: "iPhone 17 Pro",
-    sumLabel: "The order's sum",
+    sumLabel: "The order's figures",
     sum: {
       value: "Order value",
       ads: "Ad",
@@ -332,8 +332,8 @@ export const en: HomeCopy = {
     },
     drawn: { ad: "Instagram ad", campaign: "iPhone offers", cash: "Cash on delivery", buy: "Order now", customer: "Sara Mahmoud", call: "Call the customer", confirmed: "Order confirmed", waybill: "Waybill printed", shipped: "With the courier", track: ["Ordered", "Confirmed", "Shipped", "Delivered"], collected: "Collected", fees: "Courier fees", received: "Paid to you" },
     back: {
-      title: "If the order comes back",
-      body: "The phone returns to your stock, and you lose the shipping ({shipping}), the return ({returnShipping}) and the ad ({ads}).",
+      title: "What if the customer refuses the parcel?",
+      body: "The phone returns to your stock, and you lose the cost of shipping ({shipping}), the return ({returnShipping}) and the ad ({ads}).",
       result: "{loss} lost",
     },
     note: "A sample order. In your store the costs are the ones you enter.",
@@ -366,8 +366,8 @@ export const en: HomeCopy = {
   },
 
   pricing: {
-    heading: "What does it cost to publish?",
-    lead: "Build for free. Choose how to pay ZIMOS when you publish each store.",
+    heading: "What does it cost to publish your store?",
+    lead: "**Build your store for free**. When you publish, choose how to pay for each store.",
     talk: { question: "Already selling thousands of orders a month?", link: "Contact us" },
   },
 
@@ -379,7 +379,7 @@ export const en: HomeCopy = {
       {
         id: "build",
         title: "Build",
-        gain: "Open a store without code.",
+        gain: "Create your store without code.",
         alt: "A bathroom and kitchen store open on a computer, and a clothing store on a phone beside it.",
         section: "store",
       },
@@ -400,14 +400,14 @@ export const en: HomeCopy = {
       {
         id: "grow",
         title: "Grow",
-        gain: "Bring back your ads' visitors.",
+        gain: "Bring ad visitors back to your store.",
         alt: "The ad platforms around your store: Meta, TikTok, Snapchat and Google.",
         section: "marketing",
       },
       {
         id: "analyze",
         title: "Analyze",
-        gain: "Decide from delivered orders.",
+        gain: "Base your decisions on delivered orders.",
         alt: "Bars of sales rising week after week.",
         section: "reports",
       },
@@ -417,7 +417,7 @@ export const en: HomeCopy = {
 
   integrations: {
     heading: "What would you like to connect?",
-    lead: "Choose a tool to see how it works with your store.",
+    lead: "Choose a tool to see **how it works with your store**.",
     toolsLabel: "Choose a tool",
     exampleLabel: "Example",
     all: "Everything you can connect: payments, shipping, messages and more",
@@ -427,7 +427,7 @@ export const en: HomeCopy = {
         mark: "meta.svg",
         title: "Show your products in your ads",
         body: "Connect tracking directly, and add **your product link** in your ad account.",
-        example: ["You add a product", "The product link refreshes", "It shows in the catalogue"],
+        example: ["You add a product", "The product link refreshes", "It shows in the catalog"],
       },
       {
         name: "TikTok",
@@ -447,21 +447,21 @@ export const en: HomeCopy = {
         name: "Google Analytics",
         mark: "google.png",
         title: "Know where visitors come from",
-        body: "Connect Google Analytics 4 directly and compare **where visits come from**.",
+        body: "Connect Google Analytics 4 directly and compare **your traffic sources**.",
         example: ["Came from Google Search", "Opened the summer collection", "Went to a product page"],
       },
       {
         name: "Clarity",
         mark: "clarity.svg",
         title: "See where shoppers stop",
-        body: "Connect Microsoft Clarity directly and read **the click and scroll maps**.",
+        body: "Connect Microsoft Clarity directly and check **your click and scroll maps**.",
         example: ["Opened the product page", "Scrolled to the description", "Stopped before the buy button"],
       },
       {
         name: "Google Sheets",
         mark: "google-sheets.svg",
         title: "Share orders with your team",
-        body: "Send each order to your sheet by **a link you set up** in your automation tool.",
+        body: "Send each order to your sheet through **a link you create** in your automation tool.",
         example: ["New order 1042", "Reaches your link", "Shows in the team's sheet"],
       },
     ],
@@ -479,7 +479,7 @@ export const en: HomeCopy = {
               { name: "Google", mark: "google.png" },
             ],
           },
-          { way: "link", items: [{ name: "Your product catalogue on all four" }] },
+          { way: "link", items: [{ name: "Your product catalog on all four" }] },
         ],
       },
       {
@@ -506,8 +506,8 @@ export const en: HomeCopy = {
       {
         title: "Shipping",
         rows: [
-          { way: "direct", items: [{ name: "One shipping company: booking, waybill and status" }] },
-          { way: "manual", items: [{ name: "Any other shipping company, by tracking number" }] },
+          { way: "direct", items: [{ name: "With one shipping company: booking, waybill and status" }] },
+          { way: "manual", items: [{ name: "With any other company: by tracking number" }] },
         ],
       },
       {
@@ -520,6 +520,13 @@ export const en: HomeCopy = {
         title: "Automation and developers",
         rows: [
           { way: "builtin", items: [{ name: "REST API and webhooks", href: "https://api.zimos.co/public-docs/" }], plan: "api_access" },
+          {
+            way: "direct",
+            items: [
+              { name: "Claude", mark: "claude.svg" },
+              { name: "ChatGPT", mark: "chatgpt.svg" },
+            ],
+          },
           {
             way: "link",
             items: [
@@ -534,18 +541,67 @@ export const en: HomeCopy = {
     ],
   },
 
+  assistant: {
+    heading: "Run your store from Claude or ChatGPT",
+    lead: "Write what you need in the chat, **and it's done in your store**.",
+    plan: "api_access",
+    tasksLabel: "What you can ask for",
+    exampleLabel: "Example",
+    tasks: {
+      add: {
+        title: "Add a product",
+        body: "With its price, sizes, colors and pictures.",
+        ask: "Add an iPhone case for EGP 450, in blue, black and orange.",
+        reply: "Added as a draft. Shall I put it on sale?",
+      },
+      price: {
+        title: "Change a price",
+        body: "Or the stock, or the description.",
+        ask: "Make the fast charger EGP 950 instead of 1,100.",
+        reply: "Done. The new price is in your store now.",
+      },
+      page: {
+        title: "Edit a page",
+        body: "Its sections, text, colors and logo.",
+        ask: "Add a questions section to the home page, after the products.",
+        reply: "Added as a draft. Customers see it after you publish.",
+      },
+      sales: {
+        title: "Ask about your numbers",
+        body: "Sales, profit, delivery and best sellers.",
+        ask: "How much did I sell in the last 30 days, and what did I make?",
+        reply: "Here are your last 30 days:",
+      },
+    },
+    drawn: { case: "iPhone case", colours: "Blue, black, orange", charger: "Fast charger", draft: "Draft", home: "Home page", sections: ["Banner", "Products", "Questions"], orders: "Orders", total: "Total sales", profit: "Net profit" },
+    connect: {
+      heading: "Connected in three steps",
+      steps: [
+        { title: "Copy the connection link", body: "From your store's dashboard." },
+        { title: "Add it to Claude or ChatGPT", body: "On the page where it connects to other services." },
+        { title: "Choose what it may do", body: "Publishing stays off until you allow it." },
+      ],
+    },
+    facts: [
+      "Page edits stay drafts until they are published.",
+      "It doesn't see your customers' names, phones or addresses.",
+      "Disconnect it from your dashboard at any time.",
+    ],
+    note: "You need your own Claude or ChatGPT account. ChatGPT offers this on its Business, Enterprise and Edu plans.",
+  },
+
   safety: {
     heading: "Control your data and team access",
     facts: [
-      { id: "private", title: "Yours alone", body: "No other store can open it, and **we don't sell it**." },
-      { id: "export", title: "Take it with you", body: "Orders to Excel, customers to CSV, **whenever you want**." },
+      { id: "private", title: "Your data is yours alone", body: "No other store can open it, and **we don't sell it**." },
+      { id: "export", title: "Take it with you", body: "Orders in an Excel file and customers in a CSV file, **whenever you want**." },
       { id: "account", title: "Your account is protected", body: "**Two-step sign-in**, and one button to sign out everywhere." },
       {
         id: "team",
-        title: "Each person sees their part",
+        title: "A role for each person",
         body: "**Six ready roles**, and a log of every change.",
         plan: "staff_accounts",
-        link: { label: "What each role opens", href: "/features#team" },
+        link: { label: "What each role can open", href: "/features#team" },
       },
     ],
   },
@@ -559,7 +615,7 @@ export const en: HomeCopy = {
   faq: {
     heading: "Frequently asked questions",
     contactLink: "Another question? Message us",
-    orderFee: "On pay per order, when is the fee taken?",
+    orderFee: "With pay per order, when is the fee taken?",
     items: [
       {
         question: "Do I need technical experience?",
@@ -616,6 +672,12 @@ export const en: HomeCopy = {
         answer:
           "There is nothing to cancel. If you don't pay for the next period, your store keeps working until the end of the one you paid for. You can also ask for a refund within 14 days of paying, and the refund policy says when it is accepted.",
         link: { label: "Refund policy", href: "/refund-policy" },
+      },
+      {
+        question: "Can I run my store from Claude or ChatGPT?",
+        answer:
+          "Yes, on the plans that include it. You connect your store once, then ask in the chat: add products, change prices and stock, edit pages or ask about your sales. ChatGPT offers this on its Business, Enterprise and Edu plans.",
+        link: { label: "See an example", href: "/#assistant" },
       },
       {
         question: "How do I reach you?",

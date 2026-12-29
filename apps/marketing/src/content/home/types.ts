@@ -213,6 +213,32 @@ export interface HomeCopy {
     groups: { title: string; rows: IntegrationRow[] }[];
   };
 
+  /** The store run from a chat in Claude or ChatGPT (the owner, 2026-12-29): only what its tools do (backend modules/mcp/tools). The figures it answers with are the sample store's. */
+  assistant: {
+    heading: string;
+    lead: string;
+    plan: PlanFeatureKey;
+    tasksLabel: string;
+    exampleLabel: string;
+    tasks: Record<AssistantTask, Titled & { ask: string; reply: string }>;
+    drawn: {
+      case: string;
+      colours: string;
+      charger: string;
+      draft: string;
+      home: string;
+      /** The page's sections in order, the last of them the one just added. */
+      sections: readonly [string, string, string];
+      orders: string;
+      total: string;
+      profit: string;
+    };
+    connect: { heading: string; steps: Titled[] };
+    /** What it can't do, or does only when allowed. */
+    facts: string[];
+    note: string;
+  };
+
   safety: {
     heading: string;
     facts: (Titled & { id: SafetyFactId; plan?: PlanFeatureKey; link?: { label: string; href: string } })[];
@@ -259,6 +285,10 @@ export type GrowthScreen = (typeof GROWTH_SCREENS)[number];
 export const JOURNEY_STEPS = ["ad", "order", "confirm", "ship", "deliver", "transfer", "profit"] as const;
 export type JourneyStepId = (typeof JOURNEY_STEPS)[number];
 export type JourneyWho = "customer" | "team" | "courier" | "zimos";
+
+/** What to ask the store's chat for, each with its sign (components/ask-store.tsx). */
+export const ASSISTANT_TASKS = ["add", "price", "page", "sales"] as const;
+export type AssistantTask = (typeof ASSISTANT_TASKS)[number];
 
 export type FeatureGroupId = "build" | "sell" | "manage" | "grow" | "analyze";
 

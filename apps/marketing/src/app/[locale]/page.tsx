@@ -8,6 +8,7 @@ import { getHome, type HomeCopy, type Question } from "@/content/home";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Dictionary } from "@/i18n/dictionary";
+import { Assistant } from "@/components/assistant";
 import { DataSafety } from "@/components/data-safety";
 import { Faq } from "@/components/faq";
 import { FeatureIndex } from "@/components/feature-index";
@@ -32,7 +33,7 @@ import { homeJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
 
 /**
  * The landing, the store first: whole stores to look at, the tools a store is
- * joined to, every template, a small store to try a name and a colour on and
+ * joined to and the chat it can be run from, every template, a small store to try a name and a colour on and
  * how its customers pay; then what raises an order, one order followed from its
  * ad to its profit, the dashboard all of it is run from, what else it does and whose the data is; and last the steps to
  * open one, what it costs, and what is left to ask.
@@ -88,6 +89,7 @@ export default async function MarketingHome({ params }: Params) {
       <main id="main">
         <Hero copy={copy.hero} templates={copy.templates} locale={locale} offer={offer} />
         <Integrations copy={copy.integrations} notes={notes} />
+        <Assistant copy={copy.assistant} locale={locale} notes={notes} />
         <StoreShowcase copy={copy.templates} locale={locale} />
         <StoreLab lab={copy.lab} payments={copy.payments} locale={locale} />
         <GrowthTools copy={copy.growth} locale={locale} notes={notes} />

@@ -2680,8 +2680,8 @@ html:has(.zm-viewer[open]) {
   margin-block-start: calc((1lh - 12px) / 2);
 }
 
-/* Marks that a dark page would hide: the black one and the written name turn white, a dark purple one is lit. */
-.dark .zm-works img[src$="tiktok.svg"] {
+/* Marks that a dark page would hide: the black ones and the written name turn white, a dark purple one is lit. */
+.dark .zm-works img:is([src$="tiktok.svg"], [src$="chatgpt.svg"]) {
   filter: invert(1);
 }
 
@@ -2703,6 +2703,363 @@ html:has(.zm-viewer[open]) {
 @media (min-width: 1100px) {
   .zm-works {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ══ The store run from a chat ═══════════════════════════════════════ */
+.zm-ask {
+  display: grid;
+  gap: var(--s-5) var(--s-7);
+}
+
+.zm-ask__pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.zm-ask__pick button {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  min-block-size: 2.75rem;
+  padding: var(--s-3);
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background: var(--color-paper-raised);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--d-press) var(--ease);
+}
+
+.zm-ask__pick button:hover {
+  border-color: var(--color-line-strong);
+}
+
+.zm-ask__pick button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+
+.zm-ask__pick .lz-sign {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: var(--r-md);
+}
+
+.zm-ask__pick b {
+  display: block;
+  font-weight: var(--w-title);
+  line-height: 1.5;
+}
+
+/* On a phone the four stand two by two, by their names alone. */
+.zm-ask__pick small {
+  display: none;
+}
+
+.zm-ask__chat {
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: 1.5rem;
+  background: var(--color-primary-soft);
+}
+
+.zm-ask__who {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-5);
+}
+
+/* A mark is drawn for a white ground, in either theme. */
+.zm-ask__who img {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0.55rem;
+  border-radius: var(--r-md);
+  background: #fff;
+  box-shadow: var(--shadow-lift);
+}
+
+.zm-ask__who small {
+  margin-inline-start: auto;
+  color: var(--color-ink-soft);
+  font-size: var(--t-xs);
+}
+
+.zm-ask__talk:not([hidden]) {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.zm-ask__said,
+.zm-ask__reply {
+  max-inline-size: min(100%, 27rem);
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: 1.25rem;
+}
+
+.zm-ask__said {
+  justify-self: start;
+  border-start-start-radius: 0.375rem;
+  background: var(--color-brand);
+  color: #fff;
+}
+
+.zm-ask__reply {
+  display: grid;
+  gap: var(--s-3);
+  justify-self: end;
+  inline-size: 100%;
+  border-end-end-radius: 0.375rem;
+  background: var(--color-paper-raised);
+  box-shadow: var(--shadow-lift);
+}
+
+.zm-ask__reply > p {
+  margin: 0;
+}
+
+.zm-ask__made {
+  margin: 0;
+  padding: var(--s-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--r-md);
+}
+
+.zm-ask__good {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+
+.zm-ask__good img {
+  flex: none;
+  inline-size: 5rem;
+  block-size: 5.5rem;
+  padding: var(--s-2);
+  border-radius: var(--r-sm);
+  background: #fff;
+  object-fit: contain;
+}
+
+.zm-ask__good p {
+  margin: 0;
+  font-weight: var(--w-title);
+}
+
+.zm-ask__good span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-2);
+  margin-block-start: var(--s-1);
+}
+
+.zm-ask__good s {
+  color: var(--color-ink-soft);
+  font-size: var(--t-sm);
+  font-weight: var(--w-text);
+}
+
+.zm-ask__made small {
+  display: block;
+  color: var(--color-ink-soft);
+  font-size: var(--t-xs);
+  font-weight: var(--w-text);
+}
+
+/* Not in front of customers yet. */
+.zm-ask__made em {
+  padding-inline: 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-dark);
+  font-size: var(--t-xs);
+  font-style: normal;
+  font-weight: var(--w-label);
+}
+
+.zm-ask__made ol {
+  display: grid;
+  gap: 0.375rem;
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zm-ask__made li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.375rem var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--color-sunken);
+  font-size: var(--t-sm);
+}
+
+.zm-ask__made li:last-child {
+  outline: 1.5px solid var(--color-primary);
+  font-weight: var(--w-title);
+}
+
+.zm-ask__made > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block: 0.375rem;
+}
+
+.zm-ask__made > div + div {
+  border-block-start: 1px solid var(--color-line);
+}
+
+.zm-ask__made dt {
+  color: var(--color-ink-soft);
+}
+
+.zm-ask__made dd {
+  margin: 0;
+  font-weight: var(--w-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.zm-ask__made > div:last-child dd {
+  color: var(--color-success);
+}
+
+/* How it is connected, and what it is kept from. */
+.zm-join {
+  margin-block-start: var(--s-7);
+}
+
+.zm-join h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  margin: 0;
+  font-size: var(--t-h3);
+}
+
+.zm-join :is(ol, ul) {
+  display: grid;
+  gap: var(--s-4) var(--s-6);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zm-join ol {
+  counter-reset: join;
+}
+
+.zm-join ol li {
+  position: relative;
+  min-block-size: 2.5rem;
+  padding-inline-start: 3.25rem;
+  counter-increment: join;
+}
+
+.zm-join ol li::before {
+  content: counter(join);
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: #fff;
+  font-weight: var(--w-title);
+}
+
+.zm-join b {
+  display: block;
+  font-weight: var(--w-title);
+}
+
+.zm-join :is(ol span, ul li, p) {
+  color: var(--color-ink-soft);
+}
+
+.zm-join ul {
+  gap: var(--s-2) var(--s-6);
+  margin-block-start: var(--s-5);
+  padding-block-start: var(--s-4);
+  border-block-start: 1px solid var(--color-line);
+}
+
+.zm-join ul li {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.zm-join ul svg {
+  flex: none;
+  margin-block-start: calc((1lh - 18px) / 2);
+  color: var(--color-success);
+}
+
+.zm-join p {
+  margin: var(--s-4) 0 0;
+  font-size: var(--t-sm);
+}
+
+@media (min-width: 900px) {
+  .zm-ask {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .zm-ask__pick {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+  }
+
+  .zm-ask__pick button {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    gap: var(--s-4);
+    padding: var(--s-4);
+  }
+
+  .zm-ask__pick small {
+    display: block;
+    color: var(--color-ink-soft);
+    font-size: var(--t-sm);
+  }
+
+  /* As tall as the longest answer, so the page does not move as one is chosen. */
+  .zm-ask__chat {
+    min-block-size: 27.5rem;
+  }
+
+  .zm-join :is(ol, ul) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The answer comes after what was asked. */
+@media (prefers-reduced-motion: no-preference) {
+  .zm-ask__talk > * {
+    animation: zm-said var(--d-enter) var(--ease) both;
+  }
+
+  .zm-ask__reply {
+    animation-delay: var(--d-state);
+  }
+
+  @keyframes zm-said {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
   }
 }
 

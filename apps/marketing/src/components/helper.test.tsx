@@ -42,7 +42,8 @@ describe("the answer a typed question means", () => {
     ["الشحن بيتعمل ازاي", FAQ + 4],
     ["عندي دومين", FAQ + 5],
     ["انا على شوبيفاي وعايز انقل", FAQ + 7],
-    ["عايز اكلم الدعم", FAQ + 11],
+    ["ينفع اربط شات جي بي تي", FAQ + 11],
+    ["عايز اكلم الدعم", FAQ + 12],
   ])("in Egyptian: %s", (typed, at) => expect(find("ar", typed)).toBe(at));
 
   it.each([
