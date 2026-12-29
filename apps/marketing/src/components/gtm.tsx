@@ -22,8 +22,9 @@ let viewedPath: string | null = null;
 /**
  * Google Tag Manager (lib/gtm.ts): loads the container, then puts on its
  * dataLayer a page view per route, every section that comes into view, every
- * click (sign-up, sign-in, contact, links, tabs, buttons), the FAQ questions
- * opened, the pricing's monthly / yearly switch and the features search.
+ * click (sign-up, sign-in, contact, links, tabs, buttons, a template opened),
+ * the FAQ questions opened, the pricing's monthly / yearly switch, the cost
+ * of a number of orders and the features search.
  * Renders nothing; does nothing without NEXT_PUBLIC_GTM_ID.
  */
 export function Gtm() {
@@ -42,14 +43,20 @@ export function Gtm() {
       const data = e.target instanceof Element ? faqEvent(e.target) : null;
       if (data) pushEvent(data);
     };
+    // The slider changes at every press of an arrow key: only the number it stops at is sent.
+    let stopping: ReturnType<typeof setTimeout> | undefined;
     const onChange = (e: Event) => {
       const data = e.target instanceof Element ? changeEvent(e.target) : null;
-      if (data) pushEvent(data);
+      if (!data) return;
+      if (data.event !== "order_cost") return pushEvent(data);
+      clearTimeout(stopping);
+      stopping = setTimeout(() => pushEvent(data), 800);
     };
     document.addEventListener("click", onClick, true);
     document.addEventListener("toggle", onToggle, true);
     document.addEventListener("change", onChange, true);
     return () => {
+      clearTimeout(stopping);
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("toggle", onToggle, true);
       document.removeEventListener("change", onChange, true);

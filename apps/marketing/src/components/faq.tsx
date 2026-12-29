@@ -1,39 +1,52 @@
 import Link from "next/link";
+import type { Question } from "@/content/home";
 import type { Locale } from "@/i18n/config";
-import type { Dictionary } from "@/i18n/dictionary";
-import { Plus } from "./duo-icons";
-import { SectionLabel } from "./section-label";
+import { Plus } from "./icons";
 
 /**
- * The questions as native disclosures: each opens on its own, no script.
- * With `n` (the home page) the line above the title is the section's number.
+ * Questions beside the way to ask another, on the home page and on the
+ * pricing page. Native disclosures: each opens on its own, from the keyboard
+ * too, and the answers are in the HTML; where the browser can animate to an
+ * element's own height, an answer slides open (landing.css).
  */
-export function Faq({ copy, locale, n }: { copy: Dictionary["faq"]; locale: Locale; n?: string }) {
+export function Faq({
+  heading,
+  contactLink,
+  items,
+  locale,
+}: {
+  heading: string;
+  contactLink: string;
+  items: Question[];
+  locale: Locale;
+}) {
   return (
-    <section className="lz-sec lz-sec--line" id="faq" aria-labelledby="faq-heading">
+    <section className="lz-sec" id="faq" aria-labelledby="faq-heading">
       <div className="lz-in lz-faqwrap">
-        <header className="lz-head lz-r">
-          {n ? <SectionLabel n={n} text={copy.kicker} /> : <span className="lz-eye">{copy.kicker}</span>}
+        <header className="lz-head">
           <h2 className="lz-h" id="faq-heading">
-            {copy.heading}
+            {heading}
           </h2>
-          <p className="lz-faq__more">
-            <Link className="lz-link" href={`/${locale}/contact`}>
-              {copy.contactLink}
-            </Link>
-          </p>
+          <Link className="lz-link" href={`/${locale}/contact`}>
+            {contactLink}
+          </Link>
         </header>
 
-        <div className="lz-faq lz-r">
-          {copy.items.map((item) => (
+        <div className="lz-faq">
+          {items.map((item) => (
             <details key={item.question}>
               <summary>
-                <span>{item.question}</span>
-                <i aria-hidden>
-                  <Plus size={16} />
-                </i>
+                {item.question}
+                <Plus size={20} />
               </summary>
-              <p>{item.answer}</p>
+              <div className="lz-faq__a">
+                <p>{item.answer}</p>
+                {item.link ? (
+                  <Link className="lz-link" href={`/${locale}${item.link.href}`}>
+                    {item.link.label}
+                  </Link>
+                ) : null}
+              </div>
             </details>
           ))}
         </div>

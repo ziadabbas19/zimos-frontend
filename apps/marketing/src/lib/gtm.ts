@@ -91,8 +91,8 @@ export function pageSections(root: ParentNode = document): Element[] {
 
 /** Where on the page an element is: header, header_menu, footer, a section's name, or page. */
 export function placeOf(el: Element): string {
-  if (el.closest(".lz-sheet, .zm-sheet")) return "header_menu";
-  if (el.closest(".lz-top, .zm-hdr")) return "header";
+  if (el.closest(".lz-sheet")) return "header_menu";
+  if (el.closest(".lz-top")) return "header";
   if (el.closest("footer")) return "footer";
   const section = sectionOf(el);
   return section ? sectionName(section) : "page";
@@ -132,7 +132,9 @@ export function clickEvent(target: Element, page: URL): GtmEvent | null {
   const anchor = target.closest("a[href]");
   if (!anchor) {
     const button = target.closest('button, [role="button"]');
-    return button ? { event: "ui_click", click_text: text(button), cta_location: where } : null;
+    if (!button) return null;
+    // A line of the tour is a title and the sentence under it: its title names it.
+    return { event: "ui_click", click_text: text(button.querySelector("b") ?? button), cta_location: where };
   }
 
   const href = anchor.getAttribute("href") ?? "";
@@ -144,9 +146,11 @@ export function clickEvent(target: Element, page: URL): GtmEvent | null {
   }
 
   const cta = dashboardCta(url.href);
+  // A template's card and the button of its preview say which template it is.
+  const template = anchor.getAttribute("data-template");
   if (cta === "register") {
-    // A plan card's button names the plan it signs up for (?plan=&cycle=).
-    const card = anchor.closest("li[aria-labelledby]");
+    // A plan's button names the plan it signs up for (?plan=&cycle=): its card, or the pay-per-order panel.
+    const card = anchor.closest("li[aria-labelledby], section[aria-labelledby]");
     const heading = card ? document.getElementById(card.getAttribute("aria-labelledby") ?? "") : null;
     return {
       event: "sign_up_click",
@@ -155,6 +159,7 @@ export function clickEvent(target: Element, page: URL): GtmEvent | null {
       plan_id: url.searchParams.get("plan") ?? "",
       plan_name: url.searchParams.get("plan") ? text(heading) : "",
       billing_cycle: url.searchParams.get("cycle") ?? "",
+      ...(template ? { template } : null),
     };
   }
   if (cta === "login") return { event: "login_click", cta_location: where, cta_text: text(anchor) };
@@ -168,6 +173,7 @@ export function clickEvent(target: Element, page: URL): GtmEvent | null {
   if (SOCIAL[host]) return { event: "social_click", social_network: SOCIAL[host], cta_location: where };
 
   if (url.origin !== page.origin) return null;
+  if (template) return { event: "template_preview", template, cta_location: where };
   const to = languageOf(url.pathname);
   const from = languageOf(page.pathname);
   if (to && from && to !== from) return { event: "language_switch", language_to: to, cta_location: where };
@@ -176,9 +182,9 @@ export function clickEvent(target: Element, page: URL): GtmEvent | null {
 
 // ----------------------------------------------------- other interactions --
 
-/** A question of the FAQ opened (a <details> toggled open). */
+/** A question of the FAQ opened (a <details> toggled open); the plans' comparison is one too, and is no question. */
 export function faqEvent(details: Element): GtmEvent | null {
-  if (!(details instanceof HTMLDetailsElement) || !details.open) return null;
+  if (!(details instanceof HTMLDetailsElement) || !details.open || !details.closest(".lz-faq")) return null;
   const all = details.parentElement ? Array.from(details.parentElement.querySelectorAll(":scope > details")) : [];
   return {
     event: "faq_open",
@@ -202,11 +208,14 @@ export function signUpEvent(search: URLSearchParams): GtmEvent {
   };
 }
 
-/** The pricing's monthly / yearly switch (radio inputs named `…-cycle`), or the features search. */
+/** The pricing's monthly / yearly switch (radio inputs named `…-cycle`), the cost of a number of orders, or the features search. */
 export function changeEvent(target: Element): GtmEvent | null {
   if (!(target instanceof HTMLInputElement)) return null;
   if (target.type === "radio" && target.name.endsWith("-cycle") && target.checked) {
     return { event: "pricing_cycle_change", billing_cycle: target.classList.contains("cycle-yearly") ? "yearly" : "monthly" };
+  }
+  if (target.type === "range") {
+    return { event: "order_cost", orders: Number(target.value), cta_location: placeOf(target) };
   }
   if (target.type === "search" && target.value.trim().length >= 2) {
     return { event: "search", search_term: target.value.trim().slice(0, 100), cta_location: placeOf(target) };

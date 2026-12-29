@@ -11,7 +11,7 @@ import { generateMetadata as termsMetadata } from "@/app/[locale]/terms/page";
 import { generateMetadata as privacyMetadata } from "@/app/[locale]/privacy/page";
 import { generateMetadata as contactMetadata } from "@/app/[locale]/contact/page";
 import { generateMetadata as creditsMetadata } from "@/app/[locale]/credits/page";
-import { getDictionary } from "@/i18n/dictionaries";
+import { getHome } from "@/content/home";
 import { LOGO_URL, SITE_NAME, homeJsonLd, jsonLdScript } from "./seo";
 import { SITE_URL } from "./urls";
 
@@ -105,7 +105,7 @@ describe("the home page's structured data", () => {
     Object.fromEntries(data["@graph"].map((node) => [node["@type"], node as Record<string, unknown>]));
 
   it("is an Organization and a WebSite named Zimos, as valid JSON", () => {
-    const description = getDictionary("en").meta.description;
+    const description = getHome("en").meta.description;
     const parsed = JSON.parse(jsonLdScript(homeJsonLd({ description, socialLinks: SOCIAL_LINKS })));
     expect(parsed["@context"]).toBe("https://schema.org");
     const nodes = graph(parsed);

@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore, type MouseEvent } from "react";
 import { animateThemeChange } from "@store-builder/ui/theme-reveal";
 import { useI18n } from "@/i18n/provider";
 import { writeThemeCookie, type SiteTheme } from "@/lib/theme-cookie";
-import { ColorIcon } from "./color-icon";
+import { Moon, Sun } from "./icons";
 
 type Theme = SiteTheme;
 
@@ -66,8 +66,8 @@ export function restoreTheme(): void {
   emit();
 }
 
-/** The round light/dark switch of the header (`lz-top__icon` in landing.css). */
-export function ThemeToggle({ className = "lz-top__icon" }: { className?: string }) {
+/** The light/dark switch of the header, its sheet and the footer. */
+export function ThemeToggle({ className = "lz-icon" }: { className?: string }) {
   const { dict } = useI18n();
 
   // The server snapshot is a stable "light" so SSR and the first client render
@@ -94,9 +94,9 @@ export function ThemeToggle({ className = "lz-top__icon" }: { className?: string
 
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} className={className}>
-      <span suppressHydrationWarning>
-        <ColorIcon name={theme === "dark" ? "sun" : "moon"} size={20} ink />
-      </span>
+      {/* Both are drawn and CSS shows the one for the theme, so the icon is right in the first paint. */}
+      <Moon size={20} className="lz-when-light" />
+      <Sun size={20} className="lz-when-dark" />
     </button>
   );
 }

@@ -5,6 +5,7 @@
  * plan changed in the console is on the page as soon as it is opened. Kept
  * free of anything server-only so both can import it.
  */
+import type { Locale } from "@/i18n/config";
 
 /**
  * The plans on offer, from the API's public list (GET /plans/public): active
@@ -72,9 +73,24 @@ export function feeTiming(plan: Pick<PayPerOrderPlan, "feeChargedAt" | "feeGiven
   return plan.feeGivenBack ? "placement" : "arrival";
 }
 
+/**
+ * The least a balance is topped up by, in minor units: the public list does
+ * not send it, so it is written here as the API has it
+ * (src/modules/billing/walletService.js MIN_TOPUP_AMOUNT). Change both.
+ */
+export const LEAST_TOP_UP = 20000;
+
 export interface PublicOffer {
   plans: PublicPlan[];
   payPerOrder: PayPerOrderPlan | null;
+}
+
+/** The names of the plans that have a thing, as a list ("Pro and Max"). Null when every plan on offer has it, or none does or can be read. */
+export function plansWith(offer: PublicOffer | null, key: PlanFeatureKey, locale: Locale): string | null {
+  const plans = offer?.plans ?? [];
+  const having = plans.filter((plan) => plan.features.includes(key)).map((plan) => plan.name);
+  if (having.length === 0 || having.length === plans.length) return null;
+  return new Intl.ListFormat(locale, { type: "conjunction" }).format(having);
 }
 
 /**

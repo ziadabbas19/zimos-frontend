@@ -1,112 +1,85 @@
-/* eslint-disable @next/next/no-img-element -- the captures are already sized and compressed for the page. */
-import type { CSSProperties } from "react";
-import { preload } from "react-dom";
+import type { HomeCopy } from "@/content/home";
 import type { Locale } from "@/i18n/config";
-import type { Dictionary } from "@/i18n/dictionary";
+import type { PublicOffer } from "@/lib/plan-offer";
 import { REGISTER_URL } from "@/lib/urls";
-import { HERO_LOOKS, HERO_PHONES, galleryShot } from "@/lib/store-shots";
-import { Arrow, Check } from "./duo-icons";
-import { HeroScene } from "./hero-scene";
-
-const nth = (name: "--i" | "--k", i: number) => ({ [name]: i }) as CSSProperties;
-
-/** The phones at the laptop's two sides: the first and the last of HERO_PHONES. */
-const PHONES = [HERO_PHONES[0], HERO_PHONES[HERO_PHONES.length - 1]] as const;
+import { HeroThroat } from "./hero-throat";
+import { Keyed } from "./keyed";
+import { Price } from "./price";
+import { StoreStage } from "./store-stage";
+import { StoreWall } from "./store-wall";
 
 /**
- * The page's opening, one screen high on a computer, edge to edge under the
- * floating header: the scene (hero-scene.tsx) behind and around, the words
- * in their own block at the top — the pill, the title in two lines, one
- * paragraph, the two ways in, three ticks — and under them, in the space
- * left (home.css `.zm-stage`, a size container), real stores on real
- * devices: a laptop turning from one store to the next (CSS only), a store
- * on a phone at each side, and nothing over them: the stores are what is
- * shown, so no card covers them. The devices are drawn to fit that space,
- * so nothing ever covers the words or the buttons. The first capture's alt
- * says what they are; the rest is decoration. The pointer gives the stage
- * some depth (home-effects.tsx). On a phone the hero is as tall as what it
- * holds, and the laptop keeps its two phones.
+ * What it costs: what is free first, then the lowest monthly price and the
+ * fee of one order, as the console has them now, each large enough to be read
+ * before the words around it.
  */
-export function Hero({ copy, locale }: { copy: Dictionary["hero"]; locale: Locale }) {
-  // The laptop's first store is the page's largest picture: fetched first, and not on a phone, where the laptop is small.
-  preload(galleryShot(HERO_LOOKS[0], locale, "desk", "card"), { as: "image", fetchPriority: "high", media: "(min-width: 640px)" });
-  const lines = [...copy.lines, copy.accent];
-
+function Terms({ copy, offer, locale }: { copy: HomeCopy["hero"]["terms"]; offer: PublicOffer | null; locale: Locale }) {
+  const paid = (offer?.plans ?? []).filter((plan) => plan.monthlyPrice > 0);
+  const lowest = paid.length > 0 ? paid.reduce((a, b) => (b.monthlyPrice < a.monthlyPrice ? b : a)) : null;
+  const order = offer?.payPerOrder;
   return (
-    <section className="zm-hero" aria-labelledby="zm-h1" data-section="hero">
-      <HeroScene copy={copy.scene} />
-
-      <div className="zm-hero-copy">
-        <p className="zm-pill">
-          <i aria-hidden />
-          {copy.badge}
-        </p>
-        <h1 className="zm-h1" id="zm-h1">
-          {lines.map((line, i) => (
-            <span key={line} className="ln">
-              <span className={i === lines.length - 1 ? "acc" : undefined} style={nth("--i", i)}>
-                {line}
-              </span>
-            </span>
-          ))}
-        </h1>
-        <p className="zm-hero-sub">{copy.body}</p>
-
-        <div className="zm-ctas">
-          <a className="zm-btn zm-btn--volt" href={REGISTER_URL} data-mag="">
-            {copy.primaryCta}
-            <Arrow size={18} className="zm-arr" />
-          </a>
-          <a className="zm-btn zm-btn--glass" href="#templates" data-mag="">
-            {copy.secondaryCta}
-          </a>
+    <div className="zm-hero__terms">
+      <p>
+        <Keyed text={copy.free} />
+      </p>
+      {lowest ? (
+        <div>
+          <span>{copy.from}</span> <Price minor={lowest.monthlyPrice} currency={lowest.currency} locale={locale} per={copy.month} />
+          {order ? (
+            <>
+              {" "}
+              <span>{copy.or}</span> <Price minor={order.feePerOrder} currency={order.currency} locale={locale} per={copy.order} />
+            </>
+          ) : null}
         </div>
+      ) : null}
+    </div>
+  );
+}
 
-        <ul className="zm-ticks">
-          {copy.ticks.map((tick) => (
-            <li key={tick}>
-              <Check size={14} />
-              {tick}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="zm-stage">
-        {/* Lazy: the laptop's first store comes first. */}
-        <span className="zm-ph zm-ph--l" aria-hidden>
-          <img src={galleryShot(PHONES[0], locale, "phone", "card")} width={260} height={520} alt="" loading="lazy" decoding="async" />
-        </span>
-
-        <figure className="zm-laptop">
-          <div className="zm-lid">
-            <div className="zm-scr">
-              {HERO_LOOKS.map((look, i) => (
-                <img
-                  key={look}
-                  src={galleryShot(look, locale, "desk", "card")}
-                  width={720}
-                  height={450}
-                  alt={i === 0 ? copy.imageAlt : ""}
-                  fetchPriority={i === 0 ? "high" : "low"}
-                  loading={i === 0 ? undefined : "lazy"}
-                  decoding="async"
-                  style={nth("--k", i)}
-                />
-              ))}
-            </div>
+/**
+ * The page's opening, on a dark ground in both themes with a wall of stores
+ * behind it (store-wall.tsx): what a merchant makes here, the two ways on and what it comes to, then the threads of every place
+ * a customer comes from, gathered at the mark (hero-throat.tsx). Whole stores
+ * come up over the ground's edge, a kind at a time, each on a computer and on
+ * a phone (store-stage.tsx).
+ */
+export function Hero({
+  copy,
+  templates,
+  locale,
+  offer,
+}: {
+  copy: HomeCopy["hero"];
+  templates: HomeCopy["templates"];
+  locale: Locale;
+  offer: PublicOffer | null;
+}) {
+  return (
+    <section className="zm-hero" aria-labelledby="hero-heading" data-section="hero">
+      <div className="dark lz-panel zm-hero__ground" data-ground="dark">
+        <StoreWall locale={locale} />
+        <div className="lz-in zm-hero__copy">
+          <h1 id="hero-heading">
+            {copy.title[0]} <span>{copy.title[1]}</span>
+          </h1>
+          <p className="zm-hero__body">
+            <Keyed text={copy.body} />
+          </p>
+          <div className="lz-ctas">
+            <a className="lz-btn" href={REGISTER_URL}>
+              {copy.primaryCta}
+            </a>
+            <a className="lz-btn lz-btn--line" href="#templates">
+              {copy.secondaryCta}
+            </a>
           </div>
-          <div className="zm-base" aria-hidden />
-        </figure>
-
-        <span className="zm-ph zm-ph--r" aria-hidden>
-          <img src={galleryShot(PHONES[1], locale, "phone", "card")} width={260} height={520} alt="" loading="lazy" decoding="async" />
-        </span>
+          <Terms copy={copy.terms} offer={offer} locale={locale} />
+        </div>
+        <HeroThroat copy={copy.flow} />
       </div>
-
-      <div className="zm-hero-foot">
-        <p>{copy.caption}</p>
-        <span className="zm-scroll" aria-hidden />
+      <div className="lz-in">
+        <StoreStage copy={copy} templates={templates} locale={locale} />
       </div>
     </section>
   );

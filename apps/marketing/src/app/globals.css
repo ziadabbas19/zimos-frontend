@@ -5,38 +5,69 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ *
- * Palette — exact design tokens. The `--color-*` custom properties
- * hold the light values here and are overridden under `.dark`, so any
- * token-based utility (bg-paper, text-ink, border-line, …) flips with
- * the theme without needing `dark:` variants.
+ * Tokens of the marketing site, for this app alone: the dashboard and the
+ * stores have their own.
+ *
+ * The colours are the dashboard's (packages/ui/src/theme/tokens.css), so a
+ * screen of the product sits on the page as part of it. The `--color-*`
+ * properties hold the light values here and are overridden under `.dark`, so
+ * any token-based utility (bg-paper, text-ink, border-line, …) flips with the
+ * theme without needing `dark:` variants.
  * ------------------------------------------------------------------ */
 :root {
   color-scheme: light;
 
-  --color-ink: #0d1b3e;
-  --color-ink-soft: #56627e;
-  --color-paper: #f5f8fd;
+  --color-ink: #0f1a33;
+  --color-ink-soft: #55607a;
+  /* The page, the cards and windows on it, and a band across it. */
+  --color-paper: #ffffff;
   --color-paper-raised: #ffffff;
-  --color-line: #e3e9f3;
+  --color-sunken: #f4f8ff;
+  --color-line: #dce7fb;
   /* Border for interactive controls (inputs, selects, textareas, checkboxes).
      WCAG 1.4.11 requires 3:1 for the visual boundary of a UI component;
-     --color-line is a decorative hairline (~1.3:1) and fails that, so controls
-     use this darker step while cards/dividers keep the softer line. Same hue
-     ramp, so the palette identity is unchanged. */
-  --color-line-strong: #8a8e95;
+     --color-line is a decorative hairline and fails that, so controls use this
+     darker step while cards/dividers keep the softer line. */
+  --color-line-strong: #788fc4;
+  /* The brand's blue where it fills something, the same in both themes: white
+     on it holds 5:1. `--color-primary` is the blue for words, marks and
+     outlines, and lightens on dark. */
+  --color-brand: #165dff;
+  --color-brand-press: #0f4ad6;
   --color-primary: #165dff;
-  /* Small accents only: never text on white. */
-  --color-cyan: #12c8da;
-  --color-primary-dark: #081f5c;
-  --color-primary-soft: #eaf0ff;
-  --color-accent: #d9a441;
-  /* Badge text on accent-soft (Pricing, order-lifecycle code chip) — deep
-     enough to hold 4.5:1 there. Same value as the apps' accent-dark. */
-  --color-accent-dark: #91641c;
-  --color-accent-soft: #fbf0dc;
+  --color-primary-dark: #0b2f8f;
+  --color-primary-soft: #eaf1ff;
+  /* The blue field the page opens and closes on. */
+  --color-stage: var(--color-brand);
+  /* A phone's case around a screen. */
+  --color-device: #0f1a33;
+  /* The dark grounds the home page opens, works and closes on, dark in both
+     themes: what is on them wears the dark theme's colours. */
+  --color-panel: #12151d;
+  /* The one dark section of the home page, and what is written and drawn on
+     it: the words under the white ones, the quiet ones, the blue ones, and
+     the bars. Both themes read them on night. */
+  --color-night: #0b1738;
+  --night-text: #c3cde6;
+  --night-quiet: #9fadcf;
+  --night-blue: #9dbdff;
+  --night-bar: #5b8cff;
+  --night-off: #5a6b96;
+  /* A store's own page where the site draws one: light in both themes, as the
+     store is. */
+  --shop-ink: #0f1a33;
+  --shop-quiet: #55607a;
+  --shop-line: #dce7fb;
+  --shop-buy: #1654c9;
+  --shop-good: #1f7a4d;
+  --color-accent: #f0a020;
+  --color-accent-dark: #8a5300;
+  --color-accent-soft: #fff3dc;
   /* Functional status only, never decoration. Same values as the apps. */
-  --color-success: #357150;
-  --color-success-soft: #e5f0e9;
+  --color-success: #1f7a4d;
+  --color-success-soft: #e6f4ec;
+  --color-danger: #c0362c;
+  --color-danger-soft: #fcebea;
 
   /* Component tokens read by the shared Card and Badge. They point at the
      palette above, so those components use this site's colours and flip with
@@ -47,57 +78,117 @@
   --primary-foreground: #ffffff;
   --secondary: var(--color-primary-soft);
   --secondary-foreground: var(--color-primary-dark);
-  --muted: #edf1f8;
+  --muted: var(--color-sunken);
   --muted-foreground: var(--color-ink-soft);
   --border: var(--color-line);
   --input: var(--color-line-strong);
   --ring: var(--color-primary);
+
+  /* Type. Sizes grow with the window between a phone's and a computer's; the
+     family reads a step heavier than its number, so titles stop at 600. */
+  --t-display: clamp(1.875rem, 1.35rem + 3.1vw, 3.5rem);
+  --t-h2: clamp(1.625rem, 1.3rem + 1.35vw, 2.25rem);
+  --t-h3: 1.125rem;
+  --t-lg: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --t-md: 1rem;
+  --t-sm: 0.9375rem;
+  --t-xs: 0.8125rem;
+  --w-text: 400;
+  --w-label: 500;
+  --w-title: 600;
+
+  /* Space, in steps of 4 and 8. */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  /* Between two sections, and between a section's title and what it shows. */
+  --s-section: clamp(3.75rem, 2.4rem + 5.6vw, 7rem);
+  --s-head: clamp(1.75rem, 1.4rem + 1.4vw, 3rem);
+
+  /* Width of the page's column: a screen of the dashboard at its own size. */
+  --w-page: 75rem;
+  --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 2.5rem);
+
+  --r-sm: 0.5rem;
+  --r-md: 0.75rem;
+  --r-lg: 1rem;
+
+  --shadow-window: 0 1px 2px rgb(15 26 51 / 0.05), 0 28px 56px -28px rgb(15 26 51 / 0.28);
+  --shadow-lift: 0 1px 2px rgb(15 26 51 / 0.06), 0 10px 24px -12px rgb(15 26 51 / 0.2);
+
+  /* Motion: a press, a change of state, something arriving. */
+  --d-press: 140ms;
+  --d-state: 220ms;
+  --d-enter: 420ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .dark {
   color-scheme: dark;
 
-  --color-ink: #e7ecf5;
-  --color-ink-soft: #a9b4c9;
-  --color-paper: #090d16;
-  --color-paper-raised: #111827;
-  --color-line: #222c40;
-  --color-line-strong: #4f6a9d;
-  --color-primary: #5b8df6;
-  --color-primary-dark: #2563eb;
-  --color-primary-soft: #16233f;
-  --color-accent: #e8b96a;
-  --color-accent-dark: #d9a441;
-  --color-accent-soft: #2b2013;
+  --color-ink: #eceef2;
+  --color-ink-soft: #a9afbb;
+  --color-paper: #0b0d11;
+  --color-paper-raised: #15181f;
+  --color-sunken: #11141a;
+  --color-line: #272c37;
+  --color-line-strong: #6a7282;
+  --color-primary: #86acff;
+  --color-primary-dark: #b3caff;
+  --color-primary-soft: #182440;
+  --color-stage: #12307d;
+  --color-device: #343c4d;
+  --color-night: #101a33;
+  --color-accent: #f2b54a;
+  --color-accent-dark: #f2b54a;
+  --color-accent-soft: #2e2413;
   --color-success: #5cbf8f;
-  --color-success-soft: #132b1f;
+  --color-success-soft: #14291f;
+  --color-danger: #f08a7e;
+  --color-danger-soft: #301a18;
 
-  /* The lifted dark primary is light, so text on it is dark. The other
-     component tokens are palette references and follow the overrides above. */
-  --primary-foreground: #090d16;
-  --secondary-foreground: var(--color-primary);
-  --muted: #1a2540;
+  --primary-foreground: #0b0d11;
+
+  --shadow-window: 0 1px 2px rgb(0 0 0 / 0.4), 0 28px 56px -28px rgb(0 0 0 / 0.8);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 24px -12px rgb(0 0 0 / 0.7);
 }
 
 /* ------------------------------------------------------------------ *
- * Locale-driven type pairing. Font family variables come from
- * next/font (src/app/fonts.ts). The active heading/body pair is chosen
- * by the `lang-*` class the root layout puts on <html> — never per
- * component.
+ * The typeface: the dashboard's stack (`--font-app`, packages/ui/src/theme/
+ * app.css) for the text and the titles alike, in both languages. The family
+ * is named before next/font's variable: the variable ends in its stand-in, a
+ * local Arial, whose letters would otherwise be drawn first for a script the
+ * family's file has not loaded yet.
  * ------------------------------------------------------------------ */
-/*
- * The dashboard's stack (`--font-app`, packages/ui/src/theme/app.css): IBM
- * Plex Sans, then IBM Plex Sans Arabic, for the text and the titles alike, in
- * both languages. The titles are bold (700, the family's heaviest). Both are
- * named before next/font's variables: each variable ends in its stand-in, a
- * local Arial, whose Arabic letters would be drawn before IBM Plex Sans Arabic.
- */
 .lang-en,
 .lang-ar {
-  --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", var(--font-plex-sans), var(--font-plex-arabic), ui-sans-serif,
-    system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-body: "Alexandria", var(--font-alexandria), ui-sans-serif, system-ui, "Segoe UI", Tahoma, sans-serif;
   --font-heading: var(--font-body);
   --font-display: var(--font-body);
+}
+
+/* Latin letters close up at a title's size; Arabic ones are joined and never
+   tracked, and hang lower, so the line under a title stands further off. */
+.lang-en {
+  --track-display: -0.035em;
+  --track-title: -0.02em;
+  --lh-display: 1.12;
+  --lh-title: 1.26;
+  --lh-text: 1.62;
+  --s-lead: 1rem;
+}
+.lang-ar {
+  --track-display: 0;
+  --track-title: 0;
+  --lh-display: 1.32;
+  --lh-title: 1.44;
+  --lh-text: 1.8;
+  --s-lead: 1.25rem;
 }
 
 /* ------------------------------------------------------------------ *
@@ -112,6 +203,8 @@
   --color-paper-raised: var(--color-paper-raised);
   --color-line: var(--color-line);
   --color-line-strong: var(--color-line-strong);
+  --color-sunken: var(--color-sunken);
+  --color-brand: var(--color-brand);
   --color-primary: var(--color-primary);
   --color-primary-dark: var(--color-primary-dark);
   --color-primary-soft: var(--color-primary-soft);
@@ -120,6 +213,8 @@
   --color-accent-soft: var(--color-accent-soft);
   --color-success: var(--color-success);
   --color-success-soft: var(--color-success-soft);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
 
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -146,7 +241,7 @@
   html {
     -webkit-text-size-adjust: 100%;
     /* Keep in-page anchors clear of the sticky header. */
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 5.5rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -159,6 +254,8 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-body, ui-sans-serif, system-ui, sans-serif);
+    font-size: var(--t-md);
+    line-height: var(--lh-text);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -169,10 +266,10 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-heading, ui-serif, Georgia, serif);
-    font-weight: 600;
-    line-height: 1.12;
-    letter-spacing: -0.02em;
+    font-family: var(--font-heading, ui-sans-serif, system-ui, sans-serif);
+    font-weight: var(--w-title);
+    line-height: var(--lh-title);
+    letter-spacing: var(--track-title);
   }
 
   h1,
@@ -181,21 +278,15 @@
     text-wrap: balance;
   }
 
-  /* Arabic display type sets its own rhythm — no negative tracking, more leading. */
-  .lang-ar h1,
-  .lang-ar h2,
-  .lang-ar h3,
-  .lang-ar h4,
-  .lang-ar h5,
-  .lang-ar h6 {
-    line-height: 1.28;
-    letter-spacing: 0;
+  /* No word left alone on a paragraph's last line. */
+  p {
+    text-wrap: pretty;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-    border-radius: 3px;
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 }
 
