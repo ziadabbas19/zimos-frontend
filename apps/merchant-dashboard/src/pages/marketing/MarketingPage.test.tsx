@@ -302,8 +302,7 @@ describe("MarketingPage", () => {
   });
 
   it("builds the link on the store's own domain once that is live", async () => {
-    const domain = { id: "d1", hostname: "www.nile.store", status: "active", isPrimary: true, sslStatus: "issued" };
-    serve({ "GET /workspaces/ws_1/domains/overview": { domains: [domain], cnameTarget: "x", certificateProvider: null } });
+    serve({ "GET /store/resolve-host": { store: { primaryHost: "www.nile.store" } } });
     render();
     expect(await screen.findByText("https://www.nile.store?utm_source=facebook&utm_medium=paid_social")).toBeInTheDocument();
   });
