@@ -55,10 +55,11 @@ export function HelpChat() {
       aria-label={t.open}
       title={smart ? t.openHintSmart : t.openHint}
       data-slot="help-launcher"
+      // On a phone it steps aside while a field is being filled in: it would lie over the field's edge.
       // Over a page's own action on a phone (PageActionBar), never on top of it. Not where he is on the page himself (HelpHome).
-      className="group fixed [body:has([data-slot=help-home])_&]:hidden end-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[36] flex max-md:[body:has([data-page-action])_&]:bottom-[calc(9rem+env(safe-area-inset-bottom))] cursor-pointer items-center justify-center rounded-3xl drop-shadow-[0_6px_10px_rgb(10_42_128/0.28)] transition-[scale] duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-reduce:transition-none md:bottom-4 md:end-5 md:not-in-data-focus:hidden"
+      className="group fixed max-md:[body:has(main_:is(input,textarea,select):focus)_&]:hidden [body:has([data-slot=help-home])_&]:hidden end-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[36] flex max-md:[body:has([data-page-action])_&]:bottom-[calc(9rem+env(safe-area-inset-bottom))] cursor-pointer items-center justify-center rounded-3xl drop-shadow-[0_6px_10px_rgb(10_42_128/0.28)] transition-[scale] duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-95 motion-reduce:transition-none md:bottom-4 md:end-5 md:not-in-data-focus:hidden"
     >
-      <AssistantMark className="h-14 w-auto" />
+      <AssistantMark className="h-11 w-auto md:h-14" />
     </button>
   );
 

@@ -1,5 +1,6 @@
 import type { PageTree } from "@store-builder/api-client";
 import type { ColorMode, PreviewTheme } from "./brandTheme";
+import type { Locale } from "./i18n";
 import type { ShellOverride } from "./storeShell";
 
 /**
@@ -34,6 +35,12 @@ export interface PreviewOptions {
    * for it. Null leaves the preview on the shopper's stored or system choice.
    */
   colorMode?: ColorMode | null;
+  /**
+   * The language the dashboard asked to see the store in. It wins over the
+   * language cookie, which is what whoever is at this browser last chose as a
+   * shopper and says nothing about the store.
+   */
+  locale?: Locale | null;
   /**
    * One of the store's own pages to show instead of the posted tree ("/cart",
    * "/products/<slug>"…): the frame goes to that page in the unsaved look (lib/editorView.ts).
@@ -90,6 +97,12 @@ export function putPreview(
   entries.delete(token);
   entries.set(token, { workspaceId, tree, expiresAt: now + TTL_MS, ...(options ? { options } : {}) });
   sweep(now);
+}
+
+/** The language a live token was posted with (lib/editorView postedLocale), whichever store it is for. */
+export function previewLocale(token: string): Locale | null {
+  const entry = store().get(token);
+  return entry && entry.expiresAt > Date.now() ? (entry.options?.locale ?? null) : null;
 }
 
 export function getPreview(token: string, workspaceId: string): PreviewEntry | null {

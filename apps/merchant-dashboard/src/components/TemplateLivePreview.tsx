@@ -11,7 +11,8 @@ import type { PageTree } from "@store-builder/api-client";
 import { cn, ZLoader } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
 import { getLocale, say } from "@/i18n/LocaleContext";
-import type { ColorMode, PreviewTheme } from "@/lib/previewBridge";
+import type { ColorMode, PreviewTheme, ShellPreview } from "@/lib/previewBridge";
+import type { StoreLanguage } from "@/lib/storeLanguage";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import {
   CARD_MARGIN,
@@ -96,7 +97,9 @@ export function TemplateLivePreview({
   page,
   theme = null,
   themeFrom,
+  lookFrom,
   colorMode = null,
+  locale,
   title,
   fallback,
   variant = "card",
@@ -114,7 +117,11 @@ export function TemplateLivePreview({
   theme?: PreviewTheme | null;
   /** The look to draw, given the one asked for and the fetched template's styles. A function that never changes. */
   themeFrom?: (theme: PreviewTheme | null, globalStyles: Record<string, unknown>) => PreviewTheme | null;
+  /** The whole look to draw, header and footer too, for a fetched template that brings one; null leaves it to `theme`. */
+  lookFrom?: (globalStyles: Record<string, unknown>) => { theme: PreviewTheme; shell: ShellPreview } | null;
   colorMode?: ColorMode | null;
+  /** The language the page is drawn in. Left out, it is whatever this browser last chose in the store, or its default. */
+  locale?: StoreLanguage;
   /** Names the frame for screen readers (full variant only; the card's frame is decorative). */
   title: string;
   fallback: ReactNode;
@@ -208,7 +215,9 @@ export function TemplateLivePreview({
   // The frame and form mount with the slot; post into them (again, whenever
   // the look to render it in changes).
   // The tree and the styles arrive together, so the look is settled before the first post.
-  const drawn = themeFrom && loaded ? themeFrom(theme, loaded.globalStyles) : theme;
+  const whole = lookFrom && loaded ? lookFrom(loaded.globalStyles) : null;
+  const drawn = whole ? whole.theme : themeFrom && loaded ? themeFrom(theme, loaded.globalStyles) : theme;
+  const shellJson = whole ? JSON.stringify(whole.shell) : "";
   const themeJson = drawn ? JSON.stringify(drawn) : "";
   useEffect(() => {
     if (!slot || !tree) return;
@@ -220,7 +229,11 @@ export function TemplateLivePreview({
       (form.elements.namedItem("accessToken") as HTMLInputElement).value =
         apiClient.tokens.accessToken ?? "";
       (form.elements.namedItem("theme") as HTMLInputElement).value = themeJson;
+      (form.elements.namedItem("shell") as HTMLInputElement).value = shellJson;
+      // The storefront draws an unsaved header only for a window that names itself (its lib/editorView).
+      (form.elements.namedItem("parentOrigin") as HTMLInputElement).value = shellJson ? window.location.origin : "";
       (form.elements.namedItem("colorMode") as HTMLInputElement).value = colorMode ?? "";
+      (form.elements.namedItem("locale") as HTMLInputElement).value = locale ?? "";
       posted.current = true;
       form.submit();
     });
@@ -232,7 +245,7 @@ export function TemplateLivePreview({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [slot, tree, themeJson, colorMode]);
+  }, [slot, tree, themeJson, shellJson, colorMode, locale]);
 
   function onFrameLoad(e: SyntheticEvent<HTMLIFrameElement>) {
     // An empty iframe fires a load for its initial blank document too — some
@@ -311,7 +324,10 @@ export function TemplateLivePreview({
             <input type="hidden" name="accessToken" />
             <input type="hidden" name="token" value={token} />
             <input type="hidden" name="theme" />
+            <input type="hidden" name="shell" />
+            <input type="hidden" name="parentOrigin" />
             <input type="hidden" name="colorMode" />
+            <input type="hidden" name="locale" />
           </form>
         </div>
       )}

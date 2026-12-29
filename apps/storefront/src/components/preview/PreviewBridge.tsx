@@ -534,6 +534,7 @@ export function PreviewBridge({
   const [dragHoverIndex, setDragHoverIndex] = useState<number | null>(null);
   // X-ray outlines and the texts a double-click edits (useCanvasText.ts), from zimos:editor-state.
   const [xray, setXray] = useState(false);
+  const [hideHidden, setHideHidden] = useState(false);
   const [inlineText, setInlineText] = useState<string[]>([]);
   const [deepText, setDeepText] = useState<Record<string, string[]>>({});
   // Bumped on scroll/resize so the fixed outlines (and, mid-drag, the section
@@ -572,7 +573,7 @@ export function PreviewBridge({
   );
 
   // The overlay's fixed look, and the ghost of whatever shoppers don't see (canvasChrome.ts).
-  useCanvasChrome(editable, strings.hidden);
+  useCanvasChrome(editable, strings.hidden, hideHidden);
 
   // X-ray outlines and double-click text editing (useCanvasText.ts).
   useCanvasText({ editable, xray, inlineText, deepText, hint: strings.editText, post });
@@ -711,6 +712,7 @@ export function PreviewBridge({
           setStrings(next);
         }
         setXray(data.xray === true);
+        setHideHidden(data.hideHidden === true);
         if (Array.isArray(data.inlineText)) {
           const ids = data.inlineText.filter((id): id is string => typeof id === "string" && id.length <= 200).slice(0, 2000);
           setInlineText((prev) => (prev.length === ids.length && prev.every((id, i) => id === ids[i]) ? prev : ids));

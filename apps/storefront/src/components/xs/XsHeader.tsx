@@ -126,7 +126,7 @@ export function XsHeader({
   // The logo: the one set for this header, else the store's own, else the template's (lib/xsShell XS_LOGOS), else the name —
   // or the name straight away, when the merchant asked for it in place of any picture.
   const ownLogo = header.logoAsName ? null : (header.logoImage ?? store.logoUrl ?? null);
-  const templateLogo = ownLogo || header.logoAsName ? null : (XS_LOGOS[look]?.header ?? null);
+  const templateLogo = ownLogo || header.logoAsName || header.noTemplateLogo ? null : (XS_LOGOS[look]?.header ?? null);
   // Where that came from, for the editor's preview (components/preview/PreviewBridge applyLogo): it swaps
   // in the store's unsaved logo only where the store's logo is what shows.
   const logoSource = header.logoAsName ? "name" : header.logoImage ? "own" : ownLogo ? "store" : templateLogo ? "template" : "none";
@@ -195,7 +195,7 @@ export function XsHeader({
             data-store-logo=""
             data-logo-source={logoSource}
             data-logo-class="xs-header__logo-img"
-            data-template-logo={XS_LOGOS[look]?.header ?? undefined}
+            data-template-logo={(!header.noTemplateLogo && XS_LOGOS[look]?.header) || undefined}
             data-xs-part={item.id}
           >
             {brand}
@@ -282,7 +282,7 @@ export function XsHeader({
       {/* Whole numbers only, clamped by lib/storeShell (./shellSizes). */}
       {sizeCss ? <style dangerouslySetInnerHTML={{ __html: sizeCss }} /> : null}
       {/* More than a phone's one line holds: the strip is two lines tall there for every message, so the page never moves as they take turns. */}
-      <div className="xs-header__strip" data-long={messages.some((message) => message.trim().length > 33) ? "" : undefined} data-zimos-shell={announcement ? "announcement" : undefined}>
+      <div className="xs-header__strip" data-long={messages.some((message) => message.trim().length > 33) ? "" : undefined} data-on-phone={announcement?.onPhone ? "" : undefined} data-zimos-shell={announcement ? "announcement" : undefined}>
         <div className="xs-header__strip-inner">
           <div className="xs-header__notice" data-xs-zone="notice">
             {zone("notice")}

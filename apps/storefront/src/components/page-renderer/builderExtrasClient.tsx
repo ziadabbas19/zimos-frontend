@@ -8,14 +8,15 @@ import { readPick, writePick } from "@/lib/pagePicks";
 import { focusRing } from "../ui";
 
 /** A big picture and its thumbnails; a thumbnail shows its picture. */
-export function GalleryWithThumbs({ images, alt, side }: { images: string[]; alt: string; side: boolean }) {
+/** `tall` and `whole` are the merchant's choice; without them the picture is the square it always was, filled edge to edge. */
+export function GalleryWithThumbs({ images, alt, side, tall = false, whole = false }: { images: string[]; alt: string; side: boolean; tall?: boolean; whole?: boolean }) {
   const [index, setIndex] = useState(0);
   const current = images[Math.min(index, images.length - 1)];
   return (
     <div className={side ? "flex gap-3" : "space-y-3"}>
       <div className={side ? "order-2 min-w-0 flex-1" : undefined}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={current} alt={alt} className="aspect-square w-full rounded-2xl border border-line object-cover" />
+        <img src={current} alt={alt} className={`aspect-square w-full rounded-2xl border border-line ${tall ? "md:aspect-[4/5]" : ""} ${whole ? "bg-paper-raised object-contain p-[7%]" : "object-cover"}`} />
       </div>
       {images.length > 1 && (
         <ul className={side ? "order-1 flex w-20 shrink-0 flex-col gap-2" : "flex gap-2 overflow-x-auto"}>

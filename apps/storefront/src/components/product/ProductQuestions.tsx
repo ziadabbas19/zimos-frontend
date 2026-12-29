@@ -13,8 +13,8 @@ const FIRST_PAGE = 20;
  * the browser (ProductQuestionsList). A failed read shows the block empty —
  * the shopper can still ask.
  */
-export async function ProductQuestions({ workspaceId, productId }: { workspaceId: string; productId: string }) {
+export async function ProductQuestions({ workspaceId, productId, quiet = false }: { workspaceId: string; productId: string; quiet?: boolean }) {
   const client = await createServerStorefrontApiClient();
   const initial = await storefrontProductQuestions(client, workspaceId, productId, { limit: FIRST_PAGE }).catch(() => NONE);
-  return <ProductQuestionsList workspaceId={workspaceId} productId={productId} initial={initial} />;
+  return <ProductQuestionsList workspaceId={workspaceId} productId={productId} initial={initial} quiet={quiet} />;
 }

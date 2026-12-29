@@ -40,6 +40,7 @@ import { useAsync } from "@/lib/useAsync";
 import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { formatDate } from "@/lib/format";
 import { pluralOf } from "@/lib/plural";
+import { starterTextSteps } from "../starterText";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { DataState } from "@/components/DataState";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -123,6 +124,8 @@ export interface EditorHeaderProps {
   onShowProblemsChange: (open: boolean) => void;
   /** "Show step" on a problem: select that step on the flow map. */
   onShowStep: (key: string) => void;
+  /** A page still holds example text: open that page. */
+  onWriteStep: (key: string) => void;
   /** Bumped after each publish so the history menu reloads its list. */
   historyVersion: number;
   /** A rollback went through: fetch the saved funnel again. */
@@ -138,7 +141,8 @@ export interface EditorHeaderProps {
 /** The side panes' switches in the bar: the steps on the start side, the selected step's details on the end side. */
 export interface EditorPanels {
   start: boolean;
-  onStart: () => void;
+  /** Null while the view shown has no steps pane (the path): the button is not drawn. */
+  onStart: (() => void) | null;
   end: boolean;
   onEnd: () => void;
 }
@@ -210,6 +214,7 @@ export function EditorHeader({
   showProblems,
   onShowProblemsChange,
   onShowStep,
+  onWriteStep,
   historyVersion,
   onRolledBack,
   pageStepName = null,
@@ -280,6 +285,10 @@ export function EditorHeader({
         onShowProblemsChange(false);
         onShowStep(key);
       }}
+      onWriteStep={(key) => {
+        onShowProblemsChange(false);
+        onWriteStep(key);
+      }}
       issues={issues}
       stepNames={stepNames}
     />
@@ -305,7 +314,7 @@ export function EditorHeader({
               <IconArrowLeft className="size-5 rtl:-scale-x-100" aria-hidden />
             </Link>
           )}
-          {panels && !inPage && (
+          {panels?.onStart && !inPage && (
             <button
               type="button"
               aria-pressed={panels.start}
@@ -569,6 +578,8 @@ interface ReadinessProps {
   onOpenChange: (open: boolean) => void;
   /** «ورّيني الخطوة»: closes the list and selects the step. */
   onShowStep: (key: string) => void;
+  /** A page that still holds example text: closes the list and opens that page, where the text is. */
+  onWriteStep: (key: string) => void;
   issues: FunnelIssuesState;
   stepNames: Record<string, string>;
 }
@@ -631,9 +642,10 @@ function Readiness(props: ReadinessProps) {
 }
 
 /** Both groups: what the editor's own check found (it stops a publish), then what the server found in the saved version. */
-function ReadinessList({ funnel, problems, grouped, problemsFromServer, onShowStep, issues, stepNames }: ReadinessProps) {
+function ReadinessList({ funnel, problems, grouped, problemsFromServer, onShowStep, onWriteStep, issues, stepNames }: ReadinessProps) {
   const t = useT(EDITOR_STRINGS);
   const flagged = funnel.steps.filter((s) => grouped.byStep.has(s.key));
+  const examples = useMemo(() => starterTextSteps(funnel), [funnel]);
   return (
     <div className="space-y-4 text-sm">
       {problems.length === 0 ? (
@@ -647,25 +659,22 @@ function ReadinessList({ funnel, problems, grouped, problemsFromServer, onShowSt
           {problemsFromServer && <p className="mt-0.5 text-xs text-ink-soft">{t.serverSaid}</p>}
           <ul className="mt-2 space-y-2">
             {flagged.map((s) => (
-              <li key={s.key} data-slot="funnel-issue" data-severity="fatal" className="rounded-[0.875rem] bg-paper p-3 ring-1 ring-line">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex min-w-0 items-center gap-2 font-medium text-ink">
-                    <StepIcon type={s.type} className="size-4 shrink-0 text-ink-soft" />
-                    <span className="truncate" dir="auto">
+              // The whole row goes to its step: a button on every row was most of what the list showed.
+              <li key={s.key} data-slot="funnel-issue" data-severity="fatal">
+                <button type="button" onClick={() => onShowStep(s.key)} className="flex w-full cursor-pointer items-center gap-2.5 rounded-[0.875rem] p-3 text-start transition-[background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary bg-paper ring-1 ring-line">
+                  <StepIcon type={s.type} className="size-4 shrink-0 text-ink-soft" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium text-ink" dir="auto">
                       {s.name}
                     </span>
+                    {(grouped.byStep.get(s.key) ?? []).map((p, i) => (
+                      <span key={i} className="block leading-6 text-danger" dir="auto">
+                        {p.message}
+                      </span>
+                    ))}
                   </span>
-                  <Button type="button" size="sm" variant="outline" className="h-8 shrink-0 rounded-full px-3 pointer-coarse:h-11" onClick={() => onShowStep(s.key)}>
-                    {t.showStep}
-                  </Button>
-                </div>
-                <ul className="mt-1.5 list-disc space-y-0.5 ps-5 leading-6 text-danger">
-                  {(grouped.byStep.get(s.key) ?? []).map((p, i) => (
-                    <li key={i} dir="auto">
-                      {p.message}
-                    </li>
-                  ))}
-                </ul>
+                  <IconCaretRight className="size-4 shrink-0 text-ink-soft rtl:-scale-x-100" aria-hidden />
+                </button>
               </li>
             ))}
             {grouped.general.length > 0 && (
@@ -681,6 +690,25 @@ function ReadinessList({ funnel, problems, grouped, problemsFromServer, onShowSt
             )}
           </ul>
         </div>
+      )}
+
+      {examples.length > 0 && (
+        <section data-slot="funnel-example-text" className="border-t border-line pt-3">
+          <h3 className="text-xs font-semibold text-ink-soft">{t.examplesGroup}</h3>
+          <ul className="mt-2 space-y-1">
+            {examples.map((s) => (
+              <li key={s.key}>
+                <button type="button" onClick={() => onWriteStep(s.key)} className="flex w-full cursor-pointer items-center gap-2.5 rounded-[0.875rem] p-3 text-start transition-[background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-primary min-h-11 py-2">
+                  <span className="min-w-0 flex-1 truncate font-medium text-ink" dir="auto">
+                    {s.name}
+                  </span>
+                  <span className="shrink-0 text-xs text-ink-soft">{pluralOf(t, "examplesCount", s.count)}</span>
+                  <IconCaretRight className="size-4 shrink-0 text-ink-soft rtl:-scale-x-100" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section data-slot="funnel-server-issues" className="border-t border-line pt-3">

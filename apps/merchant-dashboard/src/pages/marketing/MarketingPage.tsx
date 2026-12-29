@@ -3,9 +3,9 @@ import { IconLink2 } from "@/components/icons";
 import { Card, cn } from "@store-builder/ui";
 import { trackingPixelsList } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
-import { useWorkspace } from "@/context/WorkspaceContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
+import { useStoreBaseUrl } from "@/lib/useStoreBaseUrl";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { TextField } from "@/components/Field";
@@ -84,7 +84,6 @@ const SOURCES = [
 export function MarketingPage() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
-  const { currentWorkspace } = useWorkspace();
   // A test event sent from the pixels table shows up in the log below.
   const [logVersion, setLogVersion] = useState(0);
   const bumpLog = useCallback(() => setLogVersion((n) => n + 1), []);
@@ -102,6 +101,9 @@ export function MarketingPage() {
       {server > 0 && <PixelEventLogSection key={`log-${workspaceId}`} reloadKey={logVersion} />}
     </div>
   );
+
+  // The store's own address: an ad that opens on it isn't sent on from ours first.
+  const store = useStoreBaseUrl() ?? `${STOREFRONT_URL}/store/${workspaceId}`;
 
   // Pure client-side tool; nothing here is stored or sent anywhere.
   const [utm, setUtm] = useState({
@@ -127,10 +129,10 @@ export function MarketingPage() {
     ] as const) {
       if (value.trim()) query.set(key, value.trim());
     }
-    const base = `${STOREFRONT_URL}/store/${currentWorkspace?.slug || workspaceId}${path}`;
+    const base = `${store}${path}`;
     const qs = query.toString();
     return qs ? `${base}?${qs}` : base;
-  }, [utm, workspaceId, currentWorkspace?.slug]);
+  }, [utm, store]);
 
   const chip = (selected: boolean) =>
     cn(

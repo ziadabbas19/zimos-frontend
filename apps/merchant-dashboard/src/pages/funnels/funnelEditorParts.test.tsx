@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import type { Offer, Product } from "@store-builder/api-client";
+import { api, fake } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import type { UiFunnel, UiStep, UiStepType } from "./funnelAdapter";
 import { stepPageTree } from "./funnelPages";
 import { StepDetailsForm } from "./StepDetailsForm";
-import { StepInspector } from "./editor/StepInspector";
+import { StepInspector, type StepInspectorProps } from "./editor/StepInspector";
 
 /**
  * Two parts of the funnel editor whose rules come from this API: a step's
@@ -74,7 +76,7 @@ function uiStep(key: string, type: UiStepType, name: string): UiStep {
   return { id: `step_${key}`, key, name, type, offerId: null, bumpOfferId: null, experimentId: null, seo: {}, tree: stepPageTree(type, "en"), x: 40, y: 64 };
 }
 
-function inspect(step: UiStep) {
+function inspect(step: UiStep, over: Partial<StepInspectorProps> = {}) {
   const funnel: UiFunnel = {
     id: "f1",
     name: "Headphones COD",
@@ -101,7 +103,9 @@ function inspect(step: UiStep) {
       onAddNext={vi.fn()}
       onDelete={vi.fn()}
       onClose={vi.fn()}
+      onOfferCreated={vi.fn()}
       runningTest={null}
+      {...over}
     />
   );
 }
@@ -116,5 +120,25 @@ describe("the step inspector", () => {
     inspect(uiStep("sales", "sales", "Sales page"));
     expect(screen.getByRole("heading", { name: "After this step" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Checkout add-on offer" })).not.toBeInTheDocument();
+  });
+
+  it("makes the offer an offer step is missing, and picks it", async () => {
+    const shirt = fake<Product>({ id: "p1", name: "Shirt", status: "active", variants: [{ id: "v1", sku: "S", status: "active", optionValues: { Size: "M" }, priceAmount: "95000", currency: "EGP" }] });
+    const made = fake<Offer>({ id: "o1", productId: "p1", name: "Second shirt", priceAmount: "50000", currency: "EGP", status: "active" });
+    api.createOffer.mockResolvedValue(made);
+    const onChange = vi.fn();
+    const onOfferCreated = vi.fn();
+    const { user } = inspect(uiStep("upsell", "upsell", "Extra offer"), { catalog: [{ product: shirt, offers: [] }], onChange, onOfferCreated });
+
+    await user.selectOptions(screen.getByLabelText("Product"), "p1");
+    expect(screen.getByText("This product has no active offer yet.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "New offer" }));
+    const dialog = await screen.findByRole("dialog", { name: "New offer" });
+    await user.type(within(dialog).getByLabelText(/Offer name/), "Second shirt");
+    await user.type(within(dialog).getByLabelText(/Bundle price/), "500");
+    await user.click(within(dialog).getByRole("button", { name: "Create offer" }));
+
+    await waitFor(() => expect(onOfferCreated).toHaveBeenCalledWith(made));
+    expect(onChange).toHaveBeenCalledWith({ offerId: "o1" });
   });
 });

@@ -81,6 +81,18 @@ describe("the shop's grid in a template's look", () => {
     expect(container.querySelector(".xs-products__extras")).toBeNull();
   });
 
+  it("centres the card's words and stands the discount badge under the picture only when asked to", () => {
+    const { container, rerender } = render(shop([product("a")]));
+    const badge = () => container.querySelector(".xs-products__badge")!;
+    expect(badge().closest(".xs-products__media")).not.toBeNull();
+    expect(container.querySelector("[data-card-centred]")).toBeNull();
+    rerender(shop([product("b")], { centred: true, badgeUnder: true }));
+    expect(container.querySelectorAll(".xs-products__badge")).toHaveLength(1);
+    expect(badge().closest(".xs-products__media")).toBeNull();
+    expect(badge().parentElement?.className).toBe("xs-products__under");
+    expect(container.querySelector("[data-card-centred]")).not.toBeNull();
+  });
+
   it("says the merchant's own words on the card, with the product's option in them", () => {
     const { container, rerender } = render(shop([product("a", { variants: [{ id: "v", optionValues: { Colour: "Navy" }, priceAmount: 40000, inStock: true }] })], { view: "Choose {option}" }));
     expect(container.querySelector(".xs-products__view")?.textContent).toBe("Choose Colour");

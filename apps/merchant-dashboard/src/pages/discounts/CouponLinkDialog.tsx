@@ -11,7 +11,8 @@ import { Sheet } from "@/components/Sheet";
 import { useToast } from "@/components/Toast";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useStoreProducts } from "../offers/OfferRuleParts";
-import { funnelPreviewUrl, useStoreBaseUrl } from "../funnels/FunnelPublicLink";
+import { useStoreBaseUrl } from "@/lib/useStoreBaseUrl";
+import { funnelPreviewUrl } from "../funnels/FunnelPublicLink";
 import { copyOrThrow } from "@/lib/clipboard";
 
 const STRINGS = {

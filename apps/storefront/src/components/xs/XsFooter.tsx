@@ -73,7 +73,7 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
   ) : null;
   // The footer's logo: its own picture, else the store's logo (the one the header shows too), else the template's
   // light one, else the name. Where it came from tells the editor's preview whether a new store logo shows here.
-  const templateFooterLogo = XS_LOGOS[look]?.footer ?? null;
+  const templateFooterLogo = footer.noTemplateLogo ? null : (XS_LOGOS[look]?.footer ?? null);
   const footerLogo = footer.logoAsName ? null : (footer.logoImage ?? store.logoUrl ?? templateFooterLogo);
   const footerLogoSource = footer.logoAsName ? "name" : footer.logoImage ? "own" : store.logoUrl ? "store" : templateFooterLogo ? "template" : "none";
   // The footer's own colours (the editor's Footer panel), as properties app/xs-shell.css reads.
@@ -120,6 +120,17 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
     </ul>
   );
 
+  /** A titled list of links: folded under its title on a phone where the merchant asked for that. */
+  const linkGroup = (title: string | undefined, links: ResolvedShellLink[]) =>
+    footer.fold && title ? (
+      <XsFooterFold title={title}>{linkList(links)}</XsFooterFold>
+    ) : (
+      <>
+        {title && <h4 className="xs-footer__title">{title}</h4>}
+        {linkList(links)}
+      </>
+    );
+
   /** One column of the footer, as the template draws a column. */
   function column(col: FooterColumn): ReactNode {
     const style = col.align ? ({ textAlign: col.align } as CSSProperties) : undefined;
@@ -130,14 +141,7 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
         if (!group) return null;
         return (
           <nav key={col.id} className="xs-footer__col" aria-label={group.title || t.footer.links} data-xs-col={col.id} style={style}>
-            {footer.fold && group.title ? (
-              <XsFooterFold title={group.title}>{linkList(group.links)}</XsFooterFold>
-            ) : (
-              <>
-                {group.title && <h4 className="xs-footer__title">{group.title}</h4>}
-                {linkList(group.links)}
-              </>
-            )}
+            {linkGroup(group.title, group.links)}
           </nav>
         );
       }
@@ -146,8 +150,7 @@ export function XsFooter({ store, locale, year, look }: { store: StorefrontMeta;
           <Fragment key={col.id}>
             {pageGroups.map((group, i) => (
               <nav key={i} className="xs-footer__col" aria-label={group.title || t.footer.links} data-xs-col={col.id} style={style}>
-                {group.title && <h4 className="xs-footer__title">{group.title}</h4>}
-                {linkList(group.links)}
+                {linkGroup(group.title, group.links)}
               </nav>
             ))}
           </Fragment>

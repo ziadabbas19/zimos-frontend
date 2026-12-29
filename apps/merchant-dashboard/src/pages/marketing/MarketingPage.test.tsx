@@ -1,10 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import type { TrackingPixelDto, TrackingPixelPlatformInfo, Workspace } from "@store-builder/api-client";
 import { api, fake } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { MarketingPage } from "./MarketingPage";
+
+vi.mock("@/lib/features", async (original) => ({
+  ...(await original<typeof import("@/lib/features")>()),
+  CUSTOM_DOMAINS_ENABLED: true,
+}));
 
 const workspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", slug: "nile-store" });
 
@@ -296,6 +301,13 @@ describe("MarketingPage", () => {
     expect(await screen.findByText("Pixel saved.")).toBeInTheDocument();
   });
 
+  it("builds the link on the store's own domain once that is live", async () => {
+    const domain = { id: "d1", hostname: "www.nile.store", status: "active", isPrimary: true, sslStatus: "issued" };
+    serve({ "GET /workspaces/ws_1/domains/overview": { domains: [domain], cnameTarget: "x", certificateProvider: null } });
+    render();
+    expect(await screen.findByText("https://www.nile.store?utm_source=facebook&utm_medium=paid_social")).toBeInTheDocument();
+  });
+
   it("builds a tracked store link from the UTM fields", async () => {
     serve();
     const { user } = render();
@@ -304,13 +316,13 @@ describe("MarketingPage", () => {
 
     expect(
       screen.getByText(
-        "http://localhost:3000/store/nile-store?utm_source=facebook&utm_medium=paid_social&utm_campaign=eid"
+        "https://nile-store.zimos.co?utm_source=facebook&utm_medium=paid_social&utm_campaign=eid"
       )
     ).toBeInTheDocument();
 
     // Where the ad runs fills the source and the medium; "Other" opens both fields, empty.
     await user.click(screen.getByRole("button", { name: /Google/ }));
-    expect(screen.getByText("http://localhost:3000/store/nile-store?utm_source=google&utm_medium=cpc&utm_campaign=eid")).toBeInTheDocument();
+    expect(screen.getByText("https://nile-store.zimos.co?utm_source=google&utm_medium=cpc&utm_campaign=eid")).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "Source (utm_source)" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Other" }));
     expect(screen.getByRole("textbox", { name: "Source (utm_source)" })).toHaveValue("");

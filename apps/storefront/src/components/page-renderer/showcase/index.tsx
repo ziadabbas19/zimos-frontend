@@ -32,6 +32,7 @@ import {
   str,
   toneOf,
 } from "./shared";
+import { SaleBadge } from "./SaleBadge";
 
 /**
  * The showcase sections — ten element types that each draw one full-width
@@ -800,13 +801,15 @@ async function ProductCardsElement(ctx: ElementProps) {
       <div className="zs-pgrid__grid">
         {products.map((product) => {
           const image = firstImage(product);
-          const { now, was, percent } = pricing(product, currency, locale);
+          const { now, was, percent, price, compareAt } = pricing(product, currency, locale);
           const href = `/products/${product.slug}`;
           return (
             <article key={product.id} className="zs-pgrid__card">
               <StoreLink className="zs-pgrid__media" href={href} aria-label={product.name} tabIndex={-1}>
                 <div className="zs-pgrid__box">
-                  {showDiscount && percent ? <span className="zs-pgrid__badge">{copy.discount(percent)}</span> : null}
+                  {showDiscount && percent ? (
+                    <SaleBadge className="zs-pgrid__badge" own={copy.discount(percent)} price={price} compareAt={compareAt} currency={currency} locale={locale} />
+                  ) : null}
                   {image ? (
                     // Merchant media are arbitrary remote URLs (no next/image allowlist).
                     // eslint-disable-next-line @next/next/no-img-element
@@ -850,6 +853,7 @@ function ImageBannerElement({ props, locale, editable, eager = false }: ElementP
   return (
     <section
       className="zs zs-banner"
+      data-phone-text={hasCopy && str(props, "phoneText") === "under" ? "under" : undefined}
       style={cssVars({
         "--zs-banner-h": `${num(props, "height", 490, 200, 900)}px`,
         "--zs-banner-h-tablet": `${num(props, "heightTablet", 430, 200, 900)}px`,

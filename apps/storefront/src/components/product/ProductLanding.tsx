@@ -52,14 +52,15 @@ import { useCheckoutAutosave } from "@/lib/useCheckoutAutosave";
 import { useOrderFormFields } from "@/lib/useOrderFormFields";
 import {
   defaultOfferOf,
-  discountPercent,
   findVariant,
   firstImage,
   offerAppliesTo,
   optionGroups,
+  sharedCompareAt,
   variantUnitPrice,
 } from "@/lib/product";
 import { useStore } from "@/lib/StoreContext";
+import { useDiscountBadge } from "@/lib/discountBadge";
 import { getVisitorId } from "@/lib/visitorId";
 import { focusField } from "@/lib/focusField";
 import { useStoreBasePath } from "../StoreRoute";
@@ -136,13 +137,15 @@ export function ProductLanding({
   product: listedProduct,
   bump: bumpOffer,
   description,
+  descriptionAfter = false,
   checkoutSettings,
 }: {
   workspaceId: string;
   product: StorefrontProductDetail;
   bump: OrderBumpOffer | null;
-  /** Shown above the order form when the product puts its description first. */
+  /** Shown in the buy box, above the order form or right after it (`descriptionAfter`); the page's own tab keeps it otherwise. */
   description?: string | null;
+  descriptionAfter?: boolean;
   /** From this page's own render, not the layout's — see useFreshCheckoutSettings. */
   checkoutSettings: CheckoutSettings;
 }) {
@@ -159,6 +162,7 @@ export function ProductLanding({
     formOptionsOf(checkoutSettings).layout === "one_step"
       ? { ...page.pageSettings, inline_checkout: false, skip_cart: true }
       : page.pageSettings;
+  const badgeOf = useDiscountBadge(locale, store?.currency ?? "EGP");
   const cart = useCart();
   const buyLabel = ps.buy_now_text || (ps.inline_checkout ? t.product.orderNow : text.buyNow);
   // "Email me offers" in this form, when the merchant switched it on (lib/emailSignup): the form
@@ -256,8 +260,13 @@ export function ProductLanding({
   const unit = variantUnitPrice(product, variant);
   const pricing = bundleChoice ? bundleChoice.pricing : bundlePricing(unit, quantity, tier);
   const compareAtUnit =
-    variant?.compareAtAmount && parseMoney(variant.compareAtAmount) > unit ? parseMoney(variant.compareAtAmount) : null;
-  const pct = discountPercent(unit, compareAtUnit);
+    variant?.compareAtAmount && parseMoney(variant.compareAtAmount) > unit
+      ? parseMoney(variant.compareAtAmount)
+      : // Nothing chosen yet, and every choice is reduced alike: the reduction shows from the start.
+        choosing
+        ? sharedCompareAt(product.variants)
+        : null;
+  const saving = badgeOf(unit, compareAtUnit, t.common.save);
 
   const defaultOffer = defaultOfferOf(product);
   // The bundle's pieces beyond the first line (another variant per piece).
@@ -780,11 +789,13 @@ export function ProductLanding({
     </>
   );
 
+  // The first option left, by name: "Choose Colour".
+  const chooseLabel = text.choose(groups.find((g) => !selection[g.name])?.name ?? "");
   /** Add to cart with everything picked on the page: beside "Order now", and on the buy bar's card. */
   const addButton = (look: "primary" | "secondary") =>
     canChoose ? (
       <button type="button" onClick={askForOptions} className={`${look === "primary" ? btnPrimary : btnSecondary} w-full`}>
-        {t.shop.chooseOptions}
+        {chooseLabel}
       </button>
     ) : bundleChoice && custom.fields.length === 0 && !hasMenu ? (
       <BundleAddToCartButton selection={bundleChoice} disabled={!available || !bundleChoice.available} />
@@ -803,6 +814,10 @@ export function ProductLanding({
       onAddError={custom.fields.length > 0 ? custom.showServerProblems : undefined}
     />
     );
+
+  const about = description ? (
+    <div className="zt-pdp-about whitespace-pre-line rounded-2xl border border-line bg-paper-raised p-5 text-base leading-relaxed text-ink-soft sm:p-6">{description}</div>
+  ) : null;
 
   return (
     <div className="zt-pdp-info flex min-w-0 flex-col gap-6">
@@ -823,20 +838,19 @@ export function ProductLanding({
               {money(compareAtUnit)}
             </span>
           )}
-          {pct && (
+          {saving && (
             <span className="zt-pdp-save rounded-full bg-primary-soft px-2.5 py-1 text-sm font-semibold text-primary">
-              {t.common.save(pct)}
+              {saving}
             </span>
           )}
         </div>
         {/* What one unit of this product earns in points, on a store with a loyalty programme (lib/features). */}
         {LOYALTY_ENABLED && <EarnPointsNote unitMinor={unit} />}
-        <p className={`mt-2 flex items-center gap-1.5 text-sm font-medium ${available ? "text-success" : canChoose ? "text-ink-soft" : "text-danger"}${preorder ? " hidden" : ""}`}>
+        {/* With an option still to choose, the button under the options is what says so. */}
+        <p className={`mt-2 flex items-center gap-1.5 text-sm font-medium ${available ? "text-success" : "text-danger"}${preorder || canChoose ? " hidden" : ""}`}>
           {available && <CheckIcon size={16} />}
           {available
             ? t.common.inStock
-            : canChoose
-              ? t.shop.chooseOptions
             : product.variants.length === 0
               ? t.common.unavailable
               : t.common.outOfStock}
@@ -942,29 +956,28 @@ export function ProductLanding({
       )}
       {/* Sold out with no pre-order: the sign-up to hear when it is back takes the buttons' place (STOCK_ALERTS_ENABLED). */}
       <RestockOrButtons product={product} variant={variant}>
-      <div ref={buyButtonsRef} className="zt-pdp-buy grid gap-3 sm:grid-cols-2">
-        <button
-          type="button"
-          onClick={orderNow}
-          disabled={(!available && !canChoose) || buying || holiday.paused}
-          className={`${btnPrimary} w-full`}
-        >
-          {holiday.pausedLabel ?? (buying ? text.buying : preorder ? t.buyInfo.preorder : buyLabel)}
-        </button>
-        {addButton("secondary")}
+      <div ref={buyButtonsRef} className={`zt-pdp-buy grid gap-3${canChoose && !holiday.paused ? "" : " sm:grid-cols-2"}`}>
+        {/* Before an option is chosen both would only lead to it: one button that says so. */}
+        {canChoose && !holiday.paused ? (
+          addButton("primary")
+        ) : (
+          <>
+            <button type="button" onClick={orderNow} disabled={!available || buying || holiday.paused} className={`${btnPrimary} w-full`}>
+              {holiday.pausedLabel ?? (buying ? text.buying : preorder ? t.buyInfo.preorder : buyLabel)}
+            </button>
+            {addButton("secondary")}
+          </>
+        )}
       </div>
       </RestockOrButtons>
 
       <p role="alert" className="text-sm font-medium text-danger empty:hidden">{buyError}</p>
 
-      {ps.inline_checkout && !ps.checkout_before_description && description ? (
-        <div className="zt-pdp-about whitespace-pre-line rounded-2xl border border-line bg-paper-raised p-5 text-base leading-relaxed text-ink-soft sm:p-6">
-          {description}
-        </div>
-      ) : null}
+      {descriptionAfter ? null : about}
 
       {/* Inline quick order form: on the page, or in the cart sheet while it shows this product's quick order. */}
       {orderForm && (formInSheet && quickSlot ? createPortal(quickSheetContent, quickSlot) : orderForm)}
+      {descriptionAfter ? about : null}
 
       {/* Sticky mobile bar: clears the home indicator, and steps aside while the form is on screen. Off when the product page says so. */}
       {ps.sticky_buy_button && store?.buyBarCard && (available || canChoose) && !holiday.paused ? (
@@ -995,7 +1008,7 @@ export function ProductLanding({
             tabIndex={formVisible ? -1 : 0}
             className={`${btnPrimary} flex-1`}
           >
-            {holiday.pausedLabel ?? (preorder ? t.buyInfo.preorder : ps.buy_now_text || (ps.inline_checkout ? t.product.stickyOrder : text.buyNow))}
+            {holiday.pausedLabel ?? (canChoose ? chooseLabel : preorder ? t.buyInfo.preorder : ps.buy_now_text || (ps.inline_checkout ? t.product.stickyOrder : text.buyNow))}
           </button>
         </div>
       </StickyActionBar>

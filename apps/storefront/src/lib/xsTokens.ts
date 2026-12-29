@@ -21,6 +21,7 @@
  *     button:   "#rrggbb",                      the sections' own buttons (a slide's, a card's, the contact form's, a video's cart)
  *     cardButton, cardSaving, cardColours, cardStars: true   what a product card also shows (lib/xsCard.ts)
  *     card: "button", cardView: "…"             the card on the store's own pages, and its button's words (lib/xsCard.ts)
+ *     cardAlign: "center", badgePlace: "under"   where the card's words and its discount badge stand (lib/xsCard.ts)
  *   }
  *
  * The small colours follow the brand colour until they are given one of

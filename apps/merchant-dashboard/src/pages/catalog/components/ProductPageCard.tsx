@@ -46,6 +46,8 @@ interface ProductPageCardProps {
   actions?: ReactNode;
   /** `fold` only: the row was opened for the first time (load what it shows). */
   onOpen?: () => void;
+  /** `fold` only: open from the start (a link that points at the section). */
+  defaultOpen?: boolean;
   id?: string;
   className?: string;
 }
@@ -55,13 +57,14 @@ interface ProductPageCardProps {
  * padding for every section, in the frame the page asked for (see
  * `ProductCardFrame`).
  */
-export function ProductPageCard({ title, description, children, icon: Icon, badge, actions, onOpen, id, className }: ProductPageCardProps) {
+export function ProductPageCard({ title, description, children, icon: Icon, badge, actions, onOpen, defaultOpen, id, className }: ProductPageCardProps) {
   const frame = useProductCardFrame();
   const headingId = useId();
 
   if (frame === "fold") {
     return (
-      <FoldRow title={title} description={description} icon={Icon} badge={badge} onOpen={onOpen} id={id} className={className}>
+      <FoldRow title={title} description={description} icon={Icon} badge={badge} onOpen={onOpen} defaultOpen={defaultOpen} id={id} className={className}>
+        {actions && <div className="mb-3 flex flex-wrap items-center gap-2">{actions}</div>}
         {children}
       </FoldRow>
     );
@@ -126,6 +129,7 @@ function FoldRow({
   icon: Icon,
   badge,
   onOpen,
+  defaultOpen = false,
   id,
   className,
   children,
@@ -135,12 +139,13 @@ function FoldRow({
   icon?: IconComponent;
   badge?: ReactNode;
   onOpen?: () => void;
+  defaultOpen?: boolean;
   id?: string;
   className?: string;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
-  const [seen, setSeen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
+  const [seen, setSeen] = useState(defaultOpen);
   const panelId = useId();
 
   function toggle() {

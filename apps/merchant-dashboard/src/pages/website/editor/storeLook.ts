@@ -55,6 +55,8 @@ export interface StoreAnnouncementLook {
   href: string | null;
   background: string | null;
   color: string | null;
+  /** Kept on a phone too, by a template that hides it there. */
+  onPhone?: boolean;
 }
 
 export interface StoreLook {
@@ -213,6 +215,7 @@ function readAnnouncement(raw: unknown): StoreAnnouncementLook {
     href: typeof a.href === "string" && a.href.trim() ? a.href.trim() : null,
     background: typeof a.background === "string" ? normalizeHex(a.background) : null,
     color: typeof a.color === "string" ? normalizeHex(a.color) : null,
+    ...(a.onPhone === true ? { onPhone: true } : {}),
   };
 }
 
@@ -336,6 +339,7 @@ function announcementPatch(a: StoreAnnouncementLook): Record<string, unknown> {
   if (a.href) patch.href = a.href;
   if (a.background) patch.background = a.background;
   if (a.color) patch.color = a.color;
+  if (a.onPhone) patch.onPhone = true;
   return patch;
 }
 
@@ -345,6 +349,7 @@ function sameAnnouncement(a: StoreAnnouncementLook, b: StoreAnnouncementLook): b
     a.href === b.href &&
     a.background === b.background &&
     a.color === b.color &&
+    Boolean(a.onPhone) === Boolean(b.onPhone) &&
     a.messages.length === b.messages.length &&
     a.messages.every((m, i) => m === b.messages[i])
   );

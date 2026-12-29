@@ -1,0 +1,154 @@
+{
+  "xsLook": "15",
+  "primaryColorDark": "#4A90AA",
+  "secondaryColor": "#C8963E",
+  "cornerRadius": "round",
+  "fonts": {
+    "header": {
+      "ar": "cairo"
+    },
+    "primaryAr": "alexandria"
+  },
+  "xsTokens": {
+    "scale": 115
+  },
+  "header": {
+    "announcement": {
+      "enabled": true,
+      "text": "A warranty on every product · Cash on delivery"
+    },
+    "menu": [
+      {
+        "label": "Home",
+        "href": "/",
+        "kind": "home"
+      },
+      {
+        "label": "Kitchen sinks",
+        "href": "/products?collection=sinks",
+        "kind": "url"
+      },
+      {
+        "label": "Showers",
+        "href": "/products?collection=showers",
+        "kind": "url"
+      },
+      {
+        "label": "Mixers",
+        "href": "/products?collection=mixers",
+        "kind": "url"
+      },
+      {
+        "label": "Bathroom accessories",
+        "href": "/products?collection=accessories",
+        "kind": "url"
+      },
+      {
+        "label": "Contact us",
+        "href": "/contact",
+        "kind": "page"
+      }
+    ],
+    "show": {
+      "theme": false,
+      "trackOrder": false,
+      "language": false
+    },
+    "colors": {
+      "text": "#1f3b45",
+      "background": "#ffffff"
+    },
+    "zones": {
+      "notice": [
+        {
+          "id": "notice",
+          "type": "notice"
+        }
+      ],
+      "links": [],
+      "brand": [
+        {
+          "id": "logo",
+          "type": "logo"
+        }
+      ],
+      "menu": [
+        {
+          "id": "menu",
+          "type": "menu"
+        }
+      ],
+      "icons": [
+        {
+          "id": "search",
+          "type": "search"
+        },
+        {
+          "id": "account",
+          "type": "account"
+        },
+        {
+          "id": "wishlist",
+          "type": "wishlist"
+        },
+        {
+          "id": "cart",
+          "type": "cart"
+        },
+        {
+          "id": "phone",
+          "type": "phone"
+        }
+      ]
+    },
+    "logo": {
+      "template": false
+    }
+  },
+  "footer": {
+    "groups": [
+      {
+        "title": "Information",
+        "links": [
+          {
+            "label": "Shop all",
+            "href": "/products",
+            "kind": "url"
+          },
+          {
+            "label": "Contact us",
+            "href": "/contact",
+            "kind": "page"
+          }
+        ]
+      },
+      {
+        "title": "Service",
+        "links": [
+          {
+            "label": "View cart",
+            "href": "/cart",
+            "kind": "cart"
+          },
+          {
+            "label": "Track your order",
+            "href": "/track",
+            "kind": "track"
+          }
+        ]
+      }
+    ],
+    "text": "Kitchen sinks, mixers, shower systems and bathroom accessories, with cash on delivery.",
+    "colors": {
+      "text": "#dce9ed",
+      "heading": "#ffffff",
+      "background": "#0b3b4c"
+    },
+    "show": {
+      "help": false
+    },
+    "logo": {
+      "template": false
+    }
+  }
+}

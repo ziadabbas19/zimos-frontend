@@ -15,6 +15,7 @@ import { IconClose, IconDesktop, IconInspect, IconMoon, IconPhoneDevice, IconRef
 import { Button, cn, ZLoader } from "@store-builder/ui";
 import type { PageElementType, PageTree } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import type { StoreLanguage } from "@/lib/storeLanguage";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import { getLocale, say, useLocale, useT } from "@/i18n/LocaleContext";
 import type { CanvasEdit, CanvasStep } from "@/lib/canvasDrag";
@@ -275,6 +276,8 @@ export function StorefrontPreview({
   onClose,
   className,
   canvas,
+  locale: storeLocale,
+  hideHidden = false,
   theme = null,
   storePath = null,
   pageKey = null,
@@ -309,6 +312,10 @@ export function StorefrontPreview({
   storePath?: string | null;
   /** Which page the tree is. Given, each page keeps its own place in the scroll; another one opens at its top. */
   pageKey?: string | null;
+  /** The language the store is drawn in. Left out, it is whatever this browser last chose in the store, or its default. */
+  locale?: StoreLanguage;
+  /** With a canvas: leave out what is hidden from shoppers instead of fading it. */
+  hideHidden?: boolean;
   /**
    * The preview's own light/dark mode, separate from the dashboard's. Null
    * (or leaving it out) shows the page in whatever mode it opens in — the
@@ -403,6 +410,7 @@ export function StorefrontPreview({
   const shownMode: ColorMode =
     chosen ?? frameMode ?? (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const chosenRef = useRef(chosen);
+  const storeLocaleRef = useRef(storeLocale);
   const pickMode = useCallback(
     (mode: ColorMode) => {
       if (controlledMode === undefined) setOwnMode(mode);
@@ -434,6 +442,7 @@ export function StorefrontPreview({
     serializedRef.current = serialized;
     treeRef.current = tree;
     chosenRef.current = chosen;
+    storeLocaleRef.current = storeLocale;
     pickModeRef.current = pickMode;
     handlersRef.current = { onSelectElement, onSectionAction, onPickImage, onPickFont };
   });
@@ -488,9 +497,18 @@ export function StorefrontPreview({
     const path = form.elements.namedItem("path") as HTMLInputElement | null;
     if (path) path.value = storePathRef.current;
     (form.elements.namedItem("colorMode") as HTMLInputElement).value = chosenRef.current ?? "";
+    (form.elements.namedItem("locale") as HTMLInputElement).value = storeLocaleRef.current ?? "";
     form.submit();
   }, [baseName, token]);
   useEffect(() => () => window.clearTimeout(watch.current), []);
+
+  // Another language is another page: its words, its direction and its products come from the storefront.
+  const lastStoreLocale = useRef(storeLocale);
+  useEffect(() => {
+    if (storeLocale === lastStoreLocale.current) return;
+    lastStoreLocale.current = storeLocale;
+    void post(serializedRef.current);
+  }, [storeLocale, post]);
 
   // The store's own pages are drawn by the storefront from the look (storePath): another page, or a
   // change to the unsaved look while one shows, renders the frame again — a page at once, a look after a pause.
@@ -682,6 +700,7 @@ export function StorefrontPreview({
         shell: canvas.shell ?? null,
         colorMode: chosen,
         xray,
+        hideHidden,
         inlineText: canvas.inlineText ?? [],
         deepText: canvas.deepText ?? {},
         can: {
@@ -1181,6 +1200,7 @@ export function StorefrontPreview({
         <input type="hidden" name="accessToken" />
         <input type="hidden" name="token" />
         <input type="hidden" name="colorMode" />
+        <input type="hidden" name="locale" />
         {!editing && theme && <input type="hidden" name="theme" />}
         {editing && (
           <>

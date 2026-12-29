@@ -14,13 +14,15 @@ import { useAsync } from "@/lib/useAsync";
 import { useAiErrorText } from "@/lib/aiRun";
 import { AI_ENABLED } from "@/lib/features";
 import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
-import { IconCaretDown, IconGift, IconProduct, IconShare } from "@/components/icons";
+import { IconCaretDown, IconShare } from "@/components/icons";
 import { CopyButton } from "@/components/CopyButton";
 import { TextField } from "@/components/Field";
 import { Sheet, SheetBody, SheetFooter, SheetFrame, SheetHeader } from "@/components/Sheet";
 import { useToast } from "@/components/Toast";
 import { ViewLink } from "@/components/ViewLink";
 import { useFunnelErrorMessage } from "./funnelErrors";
+import { starterPlan, type StarterTemplateId, type UiStepType } from "./funnelAdapter";
+import { StepChain } from "./StepChain";
 import { STARTER_TEMPLATE_TEXT } from "./FunnelEditorPage.strings";
 import { AI_FUNNEL_DEFAULTS, AiFunnelFields, AiTemplateCard, type AiFunnelSettings } from "./AiFunnelOption";
 import { FunnelTemplateGallery, defaultStarter, isStarterFor, type GalleryPick } from "./FunnelTemplateGallery";
@@ -61,7 +63,11 @@ interface WizardParts {
   /** 1–3 on a question; null on the code screen. */
   step: number | null;
   screen: Screen;
+  /** The path the answers so far build, first page to last; null where there is none to show. */
+  path: UiStepType[] | null;
   body: ReactNode;
+  /** What stops the merchant going on. Drawn over the buttons, outside the scrolling answers, so it is always in sight. */
+  error: ReactNode;
   footer: ReactNode;
   busy: boolean;
 }
@@ -170,6 +176,7 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
     const outcome = await buildFunnel(workspaceId, {
       goal,
       productId: goal === "sell" ? (product?.id ?? "") : "",
+      productName: goal === "sell" ? (product?.name ?? "") : "",
       offerId: goal === "sell" && upsell ? offerId : null,
       template,
       name: finalName,
@@ -235,7 +242,6 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
             className="h-12 font-mono text-lg tracking-widest"
           />
         </div>
-        {errorBox}
       </form>
     );
   } else if (screen === "product") {
@@ -265,7 +271,6 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
             toTemplate("leads", false);
           }}
         />
-        {errorBox}
       </div>
     );
   } else if (screen === "offer") {
@@ -282,6 +287,10 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
         offers={offers.data}
         offersLoading={upsell && offers.loading}
         offersError={offers.error}
+        onOfferCreated={(offer) => {
+          setOfferId(offer.id);
+          void offers.refresh({ silent: true });
+        }}
       />
     );
   } else {
@@ -289,22 +298,28 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
     description = goal === "leads" ? t.q3LeadsHint : t.q3Hint;
     body = (
       <div className="space-y-4">
-        <ul aria-label={t.summary} className="flex flex-wrap gap-1.5">
-          {goal === "leads" ? (
-            <li className="zimos-wizard-fact inline-flex min-h-7 items-center rounded-full bg-paper-sunken px-3 text-xs font-medium text-ink">{t.summaryLeads}</li>
-          ) : (
-            <>
-              <li className="zimos-wizard-fact inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-full bg-paper-sunken px-3 text-xs font-medium text-ink">
-                <IconProduct className="size-3.5 shrink-0 text-ink-soft" aria-hidden />
-                <bdi className="truncate">{product ? fmt(t.summaryProduct, { name: product.name }) : t.summaryNoProduct}</bdi>
-              </li>
-              <li className="zimos-wizard-fact inline-flex min-h-7 items-center gap-1.5 rounded-full bg-paper-sunken px-3 text-xs font-medium text-ink">
-                <IconGift className="size-3.5 shrink-0 text-ink-soft" aria-hidden />
-                {upsell ? t.summaryUpsell : t.summaryNoUpsell}
-              </li>
-            </>
+        <section className="space-y-1">
+          <TextField label={t.name} dir="auto" maxLength={200} value={name} disabled={busy} onChange={(e) => setTypedName(e.target.value)} />
+          <button
+            type="button"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((open) => !open)}
+            className="-ms-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2 text-sm font-medium text-ink-soft transition-[color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:text-ink focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none"
+          >
+            {t.moreDetails}
+            <IconCaretDown className={cn("size-4 transition-[rotate] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none", moreOpen && "rotate-180")} aria-hidden />
+          </button>
+          {moreOpen && (
+            <div className="space-y-3">
+              <TextField label={t.link} dir="ltr" maxLength={63} value={link} disabled={busy} note={t.linkHint} autoCapitalize="none" spellCheck={false} onChange={(e) => setLink(e.target.value)} />
+            </div>
           )}
-        </ul>
+        </section>
+
+        {!ai && pick.kind !== "starter" && (
+          // A copy keeps the product and the offers of the funnel it was made from: the answers before don't reach it.
+          <p className="zimos-wizard-fact rounded-2xl bg-paper-sunken px-3 py-2 text-xs leading-5 font-medium text-ink">{t.summaryCopy}</p>
+        )}
 
         <FunnelTemplateGallery
           goal={goal}
@@ -331,25 +346,6 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
 
         {ai && <AiFunnelFields value={aiSettings} onChange={setAiSettings} />}
 
-        <section className="space-y-3 border-t border-line pt-4">
-          <TextField label={t.name} dir="auto" maxLength={200} value={name} disabled={busy} onChange={(e) => setTypedName(e.target.value)} />
-          <button
-            type="button"
-            aria-expanded={moreOpen}
-            onClick={() => setMoreOpen((open) => !open)}
-            className="-ms-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-2 text-sm font-medium text-ink-soft transition-[color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:text-ink focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none"
-          >
-            {t.moreDetails}
-            <IconCaretDown className={cn("size-4 transition-[rotate] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none", moreOpen && "rotate-180")} aria-hidden />
-          </button>
-          {moreOpen && (
-            <div className="space-y-3">
-              <TextField label={t.link} dir="ltr" maxLength={63} value={link} disabled={busy} note={t.linkHint} autoCapitalize="none" spellCheck={false} onChange={(e) => setLink(e.target.value)} />
-            </div>
-          )}
-        </section>
-
-        {errorBox}
       </div>
     );
   }
@@ -382,7 +378,10 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
     );
 
   const index = ORDER.indexOf(screen);
-  return { title, description, step: index < 0 ? null : index + 1, screen, body, footer, busy };
+  const starter: StarterTemplateId | null =
+    screen === "offer" ? defaultStarter("sell", upsell) : screen === "template" && !ai && pick.kind === "starter" ? pick.id : null;
+  const path = starter ? starterPlan(starter, locale).steps.map((s) => s.type) : null;
+  return { title, description, step: index < 0 ? null : index + 1, screen, path: path && path.length > 0 ? path : null, body, error: errorBox || null, footer, busy };
 }
 
 /** The line over the questions: three segments, the ones answered and the current one lit. */
@@ -403,6 +402,17 @@ function WizardProgress({ step, className }: { step: number | null; className?: 
         />
       ))}
       <span className="ms-1.5 shrink-0 text-xs leading-4 font-medium text-ink-soft tabular-nums">{label}</span>
+    </div>
+  );
+}
+
+/** What the answers build, as the shopper will walk it: it changes with the offer switch and the chosen look. */
+function PathSoFar({ types }: { types: UiStepType[] }) {
+  const t = useT(WIZARD_STRINGS);
+  return (
+    <div data-slot="wizard-path" className="mx-5 mb-3 shrink-0 rounded-[1rem] bg-paper-sunken px-3 py-2">
+      <p className="mb-1.5 text-xs leading-4 font-medium text-ink-soft">{t.path}</p>
+      <StepChain types={types} />
     </div>
   );
 }
@@ -429,9 +439,11 @@ export function FunnelWizardSheet({ open, onOpenChange, onCreated }: { open: boo
     >
       <SheetHeader title={wizard.title} description={wizard.description} />
       <WizardProgress step={wizard.step} className="shrink-0 px-5 pb-3" />
+      {wizard.path && <PathSoFar types={wizard.path} />}
       <SheetBody key={wizard.screen} className={SCREEN_IN}>
         {wizard.body}
       </SheetBody>
+      {wizard.error && <div className="shrink-0 px-5 pt-3">{wizard.error}</div>}
       <SheetFooter>{wizard.footer}</SheetFooter>
     </SheetFrame>
   );

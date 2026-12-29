@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 /**
  * What the shopper picked on a page's own pickers (the builder's
@@ -40,4 +40,14 @@ export function usePick(kind: PickKind, productId: string, onPick: (value: strin
     window.addEventListener(EVENT, listener);
     return () => window.removeEventListener(EVENT, listener);
   }, [kind, productId, onPick]);
+}
+
+function onAnyPick(changed: () => void) {
+  window.addEventListener(EVENT, changed);
+  return () => window.removeEventListener(EVENT, changed);
+}
+
+/** The pick itself, now and after every change; null until there is one, and on the server. */
+export function usePicked(kind: PickKind, productId: string): string | null {
+  return useSyncExternalStore(onAnyPick, () => readPick(kind, productId), () => null);
 }

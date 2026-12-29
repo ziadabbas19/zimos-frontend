@@ -28,6 +28,7 @@ import {
 } from "@/components/icons";
 import { Segmented } from "@/components/Segmented";
 import { StatusBadge } from "@/components/StatusBadge";
+import type { StoreLanguage } from "@/lib/storeLanguage";
 import { useLocale, useT } from "@/i18n/LocaleContext";
 import { SHELL_STRINGS } from "./shellStrings";
 import type { SaveState } from "./useAutosave";
@@ -65,7 +66,8 @@ const STATUS_TONE: Record<SiteStatus, "success" | "neutral" | "warning" | "dange
  *
  *  start   back to the sites · (lg) hide / show the sections panel · (xl) the
  *          site's name and its status · the page switcher
- *  centre  (md) the device switch — on a phone the phone IS the device
+ *  centre  (md) the device switch — on a phone the phone IS the device · (lg)
+ *          the language the store is shown in, in «…» on a narrower screen
  *  end     undo / redo · (lg) the save state in words · «…» · (lg) hide / show
  *          the editing panel · «انشر», the one main button
  *
@@ -77,6 +79,8 @@ export function EditorToolbar({
   switcher,
   device,
   onDeviceChange,
+  storeLocale,
+  onStoreLocaleChange,
   canUndo,
   canRedo,
   onUndo,
@@ -94,6 +98,9 @@ export function EditorToolbar({
   switcher: ReactNode;
   device: EditorDevice;
   onDeviceChange: (device: EditorDevice) => void;
+  /** The language the store is shown in. */
+  storeLocale: StoreLanguage;
+  onStoreLocaleChange: (language: StoreLanguage) => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -184,6 +191,18 @@ export function EditorToolbar({
         ]}
         // Icons alone until there is room for the words; the words stay for a screen reader.
         className="hidden shrink-0 md:inline-grid [&_[role=radio]>span]:sr-only 2xl:[&_[role=radio]>span]:not-sr-only"
+      />
+      <Segmented<StoreLanguage>
+        value={storeLocale}
+        onChange={onStoreLocaleChange}
+        label={t.previewLanguage}
+        size="md"
+        // Each in its own language, whatever language the dashboard is in.
+        options={[
+          { value: "ar", label: "عربي" },
+          { value: "en", label: "English" },
+        ]}
+        className="hidden shrink-0 lg:inline-grid"
       />
 
       <div className="flex shrink-0 items-center justify-end gap-0.5 md:flex-1 md:basis-0 md:gap-1.5">

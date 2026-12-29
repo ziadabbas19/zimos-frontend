@@ -2,10 +2,14 @@
 import { describe, expect, it, vi } from "vitest";
 
 const asked = vi.hoisted(() => ({ token: null as string | null }));
-vi.mock("next/headers", () => ({ headers: async () => new Headers(asked.token ? { "x-zimos-view": asked.token } : {}) }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(asked.token ? { "x-zimos-view": asked.token } : {}),
+  cookies: async () => ({ get: () => ({ value: "ar" }) }),
+}));
 
-import { editorSettings, getEditorView, isViewToken, previewTokenOf, withEditorLook } from "./editorView";
+import { editorSettings, getEditorView, isViewToken, postedLocale, previewTokenOf, withEditorLook } from "./editorView";
 import { putPreview, type PreviewOptions } from "./previewStore";
+import { getStoreLocale } from "./storeLocale";
 
 const options = (shell: PreviewOptions["shell"]): PreviewOptions => ({ editable: true, parentOrigin: "http://localhost:5173", theme: null, shell, storePath: "/cart" });
 
@@ -76,5 +80,24 @@ describe("editorView: the page being edited, in a look with another template tha
     expect(previewTokenOf("/store/shop/preview/8a890c19-3e54-4ed1-8dca-74e98b638f9b")).toBe("8a890c19-3e54-4ed1-8dca-74e98b638f9b");
     expect(previewTokenOf("/store/shop/products/preview")).toBeNull();
     expect(previewTokenOf("/preview/8a890c19-3e54-4ed1-8dca-74e98b638f9b")).toBeNull();
+  });
+});
+
+describe("editorView: the language the dashboard asks for", () => {
+  const english = { themeSettings: { shopperDisplay: { locale: "en" } } };
+
+  it("wins over the language this browser last chose as a shopper", async () => {
+    putPreview("8a890c19-3e54-4ed1-8dca-74e98b638f21", "store_1", { version: 1, sections: [] }, { editable: false, parentOrigin: null, theme: null, locale: "en" });
+    asked.token = "8a890c19-3e54-4ed1-8dca-74e98b638f21";
+    expect(await postedLocale()).toBe("en");
+    expect(await getStoreLocale(null)).toBe("en");
+  });
+
+  it("is not there for a shopper, nor when none was asked for", async () => {
+    asked.token = null;
+    expect(await getStoreLocale(english)).toBe("ar");
+    putPreview("8a890c19-3e54-4ed1-8dca-74e98b638f22", "store_1", { version: 1, sections: [] }, options(null));
+    asked.token = "8a890c19-3e54-4ed1-8dca-74e98b638f22";
+    expect(await getStoreLocale(english)).toBe("ar");
   });
 });

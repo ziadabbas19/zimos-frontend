@@ -23,7 +23,7 @@ import { readStoreLook } from "../editor/storeLook";
 import { useCodeLabel } from "./codes";
 import { DevicePreview } from "./DevicePreview";
 import { TemplatePlaceholder } from "./TemplatePlaceholder";
-import { dropXsShell, storeHasOwnLook, takeTemplateLook, takeXsShell, templateColour, templateStoreTheme, templateXsLook, useTemplatePreviewTheme, withTemplateTheme } from "./templateLook";
+import { dropXsShell, storeHasOwnLook, takeTemplateLook, takeXsShell, templateCatalogKey, templateColour, templateStoreTheme, templateXsLook, useTemplatePreviewTheme, useXsPreviewLook, withTemplateTheme } from "./templateLook";
 import { useMountedOpen } from "./useMountedOpen";
 import { addXsCatalog, addXsGroups, xsCatalogOf } from "./xsCatalog";
 
@@ -191,6 +191,7 @@ export function TemplateSheet({
   const errorMessage = useErrorMessage();
   const navigate = useNavigate();
   const theme = useTemplatePreviewTheme(template);
+  const lookFrom = useXsPreviewLook();
   // Mounted by the press that opens it: closed for one frame, so it rises like every other sheet.
   const shown = useMountedOpen(open);
 
@@ -322,7 +323,7 @@ export function TemplateSheet({
   const goodFor = codeLabel("goodFor", template.category);
 
   // The template's own catalogue, when it is an imported template that has one.
-  const catalog = xsCatalogOf(templateXsLook(styles));
+  const catalog = xsCatalogOf(templateCatalogKey(styles));
 
   const outcomes: Outcome[] = [
     { id: "makes", icon: IconFileAdd, tone: "brand", text: currentSite ? t.makesNew : t.makesFirst },
@@ -401,6 +402,7 @@ export function TemplateSheet({
             templateId={template.id}
             theme={theme}
             themeFrom={withTemplateTheme}
+            lookFrom={lookFrom}
             title={fmt(t.livePreview, { name: template.name })}
             fallback={<TemplatePlaceholder color={template.primaryColor} title={template.name} label={t.noPreview} />}
             // What is left of the sheet once its header, the device switch and its footer are counted.

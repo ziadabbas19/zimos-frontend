@@ -113,6 +113,12 @@ describe("the four numbers", () => {
     expect(lines()).toHaveLength(0);
   });
 
+  it("says with total sales, and with no other figure, how much of it was cancelled", () => {
+    renderWithProviders(<HomeNumbers period={period} />);
+    expect(cards()[0]).toHaveTextContent(/600.* of it cancelled/);
+    expect(screen.getAllByText(/of it cancelled/)).toHaveLength(1);
+  });
+
   it("leaves out a day with nothing to work a rate out from, and draws a loss under zero", () => {
     const [first, second] = [day("2026-09-19", 90000, 4), day("2026-09-20", 160000, 6)];
     expect(metricOf("deliveryRate").day(first)).toBeCloseTo(66.67);

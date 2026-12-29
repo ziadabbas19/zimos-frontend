@@ -5,7 +5,8 @@ import type { StorefrontProduct } from "@store-builder/api-client";
 import { StoreLink } from "@/components/StoreRoute";
 import { useDictionary, useStore } from "@/lib/StoreContext";
 import { dirFor, formatPrice, type Locale } from "@/lib/i18n";
-import { compareAtOf, defaultOfferOf, discountPercent, needsProductPage, offerAppliesTo, priceOf, productImages } from "@/lib/product";
+import { compareAtOf, defaultOfferOf, needsProductPage, offerAppliesTo, priceOf, productImages } from "@/lib/product";
+import { useDiscountBadge } from "@/lib/discountBadge";
 import { swipeStep } from "@/lib/swipe";
 import { ArrowIcon, BoxIcon } from "./Icons";
 import { QuickAddButton } from "./QuickAddButton";
@@ -34,7 +35,7 @@ export function ProductCard({
   const t = useDictionary(locale);
   const price = priceOf(product);
   const compareAt = compareAtOf(product);
-  const pct = price !== undefined ? discountPercent(price, compareAt) : null;
+  const badge = useDiscountBadge(locale, currency)(price, compareAt, t.common.save);
   const anyInStock = product.variants.some((v) => v.inStock);
   const images = productImages(product);
   const many = images.length > 1;
@@ -166,9 +167,9 @@ export function ProductCard({
           </>
         )}
 
-        {pct && (
+        {badge && (
           <span className="absolute start-3 top-3 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-on-primary">
-            {t.common.save(pct)}
+            {badge}
           </span>
         )}
         {!anyInStock && (
@@ -211,7 +212,7 @@ export function ProductCard({
           // where the options are chosen.
           <span
             aria-hidden
-            className="zt-btn zt-btn-primary mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors group-hover:bg-primary/90 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:outline-offset-2 group-has-[a:focus-visible]:outline-primary"
+            className="zt-btn zt-btn-primary mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-2 text-center text-sm font-semibold text-on-primary transition-colors group-hover:bg-primary/90 group-has-[a:focus-visible]:outline-2 group-has-[a:focus-visible]:outline-offset-2 group-has-[a:focus-visible]:outline-primary"
           >
             {anyInStock ? t.shop.chooseOptions : t.product.viewDetails}
           </span>

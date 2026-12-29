@@ -478,6 +478,16 @@ export const SHOWCASE_ELEMENT_SPECS: Record<ShowcaseType, ShowcaseSpec> = {
       { key: "buttonHref", label: "Button links to", kind: "text", placeholder: "/products" },
       { key: "height", label: "Height on a computer (px)", kind: "number", min: 200, max: 900 },
       { key: "heightMobile", label: "Height on a phone (px)", kind: "number", min: 200, max: 900 },
+      {
+        key: "phoneText",
+        label: "Where the words stand on a phone",
+        kind: "select",
+        options: [
+          { value: "over", label: "On the picture" },
+          { value: "under", label: "Under the picture" },
+        ],
+        unset: "over",
+      },
       ...BANNER_FOCUS_FIELDS,
       { key: "wave", label: "Wave along the bottom", kind: "boolean" },
     ],

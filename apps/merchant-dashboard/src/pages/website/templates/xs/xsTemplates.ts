@@ -25,6 +25,8 @@ import xs21Shell from "./xs21.shell.json";
 import xs22Shell from "./xs22.shell.json";
 import xs23Shell from "./xs23.shell.json";
 import xs24Shell from "./xs24.shell.json";
+import xs25Shell from "./xs25.shell.json";
+import xs26Shell from "./xs26.shell.json";
 
 /**
  * The imported templates ("xs" looks) as whole store templates for the
@@ -59,7 +61,7 @@ export interface XsStoreTemplate {
   rtl: boolean;
   primaryColor: string;
   version: {
-    globalStyles: { primaryColor: string; themeSettings: Record<string, unknown> };
+    globalStyles: { primaryColor: string; themeSettings: Record<string, unknown>; xsCatalog?: string };
     pages: Array<{ path: string; title: string; pageType: "home" | "static"; builderData: PageTree; seo: Record<string, never> }>;
     sections: [];
   };
@@ -79,6 +81,8 @@ interface XsDraft {
   look: string;
   /** Another home page of the same look (editor/xsBlocks.ts XS_ALT_HOMES); absent, the look's first. */
   home?: string;
+  /** A merchant's store under its own number (`home`): it brings its own products and Arabic wording, not the look's. */
+  own?: true;
   name: string;
   category: string;
   primaryColor: string;
@@ -114,7 +118,22 @@ const DRAFTS: XsDraft[] = [
   { look: "23", name: "Atelier", category: "fashion", primaryColor: "#1D1B18", shell: xs23Shell },
   // A mother-and-baby store, from the merchant's own Shopify theme.
   { look: "24", name: "Cradle", category: "kids_toys", primaryColor: "#E8415B", shell: xs24Shell },
+  // Two stores that sell on Zimos, as anyone may start from them: their names, logos and contacts are left out.
+  { look: "23", home: "25", own: true, name: "Naré", category: "fashion", primaryColor: "#6B1229", shell: xs25Shell },
+  { look: "15", home: "26", own: true, name: "Khatab", category: "home_living", primaryColor: "#0F5F78", shell: xs26Shell },
 ];
+
+/**
+ * Templates the console is no longer given (the owner, 2026-12-29: Naré and
+ * Khatab took Cradle's place). They are still built, because stores already
+ * wear them: their bands stay in the editor and their words in the dictionary.
+ */
+const RETIRED: ReadonlySet<string> = new Set(["xs-24", "xs-24-ar"]);
+
+/** The templates the gallery is to offer, for the platform console. */
+export function offeredXsTemplates(templates: XsStoreTemplate[]): XsStoreTemplate[] {
+  return templates.filter((template) => !RETIRED.has(template.key));
+}
 
 /** A full-bleed section holding one band, with ids fixed by its place so a rebuild writes the same file. */
 function bandSection(look: string, page: number, index: number, band: { type: string; props: Record<string, unknown> }): PageSection {
@@ -143,7 +162,7 @@ function build(draft: XsDraft): XsStoreTemplate {
     rtl: false,
     primaryColor: draft.primaryColor,
     version: {
-      globalStyles: { primaryColor: draft.primaryColor, themeSettings: draft.shell },
+      globalStyles: { primaryColor: draft.primaryColor, themeSettings: draft.shell, ...(draft.own ? { xsCatalog: draft.home } : {}) },
       pages: xsTemplatePages(draft.look, draft.home).map((page, p) => ({
         path: page.path,
         title: page.title,
@@ -181,7 +200,10 @@ function inArabicTemplate(template: XsStoreTemplate, arabic: XsArabic): XsStoreT
 export function buildXsTemplates(): XsStoreTemplate[] {
   return DRAFTS.flatMap((draft) => {
     const template = build(draft);
-    const arabic = ARABIC[draft.look];
+    const look = ARABIC[draft.look];
+    const own = draft.own && draft.home ? ARABIC[draft.home] : undefined;
+    // Its other pages are the look's own, so the look's wording stands under its own.
+    const arabic = own ? { look: own.look, strings: { ...look?.strings, ...own.strings } } : look;
     return arabic ? [template, inArabicTemplate(template, arabic)] : [template];
   });
 }

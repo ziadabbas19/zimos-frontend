@@ -191,7 +191,8 @@ export function ButtonElement({ props }: { props: Props }) {
   const variant = str(props, "variant", "primary");
   // `self-start` because a column is a stretching flex container — without it a
   // button would run the full width of the column instead of hugging its label.
-  const className = `w-fit self-start ${BUTTON_CLASS[variant] ?? BUTTON_CLASS.primary}`;
+  // `wide` asks for exactly that.
+  const className = `${props.wide === true ? "w-full text-base" : "w-fit self-start"} ${BUTTON_CLASS[variant] ?? BUTTON_CLASS.primary}`;
 
   // A button with no destination is content, not a control — rendering a dead
   // anchor would just frustrate the shopper.

@@ -144,10 +144,10 @@ const PICTURE = /\/xs\/[A-Za-z0-9/_.-]+\.(?:jpe?g|png|webp|gif|svg)/g;
 const fromStore = (src: string) => src.startsWith("https://cdn.zimos.test/product-") || (src.startsWith("/") && existsSync(resolve(PUBLIC, decodeURI(src.split("?")[0]).slice(1))));
 
 describe("the store templates on the storefront", () => {
-  it("are the generated files: 52, each English one with its Arabic twin, right to left", () => {
-    expect(templates).toHaveLength(52);
+  it("are the generated files: 56, each English one with its Arabic twin, right to left", () => {
+    expect(templates).toHaveLength(56);
     const english = templates.filter((t) => !t.rtl);
-    expect(english).toHaveLength(26);
+    expect(english).toHaveLength(28);
     for (const template of english) expect(templates.find((t) => t.key === `${template.key}-ar`)?.rtl, template.key).toBe(true);
   });
 
@@ -191,7 +191,8 @@ describe("the store templates on the storefront", () => {
     // The design's attribution, which its licence asks for (page-renderer/xs XsCredit), is on every page
     // and names its author's site; every other link stays in the store. A look Zimos designed itself
     // (lib/xsShell XS_CREDITS null) owes no one a line, so it has none.
-    const look = String((template.version.globalStyles.themeSettings as { xsLook?: unknown } | undefined)?.xsLook ?? "");
+    // A merchant's store may wear one look's header over another's sections: the header's credit is then in the footer.
+    const look = String((elementsOf(page.builderData)[0]?.props as { look?: unknown } | undefined)?.look ?? "");
     if (XS_CREDITS[look]) expect(root.querySelector(".xs-credit"), "attribution").not.toBeNull();
     else expect(root.querySelector(".xs-credit"), "no attribution on Zimos's own look").toBeNull();
     for (const link of Array.from(root.querySelectorAll("a"))) {

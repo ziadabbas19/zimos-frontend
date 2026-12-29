@@ -46,6 +46,7 @@ import {
   canMoveDown,
   canMoveUp,
   canOutdent,
+  emptyBranches,
   flattenTree,
   indent,
   moveAmongSiblings,
@@ -54,6 +55,7 @@ import {
   projectedDepth,
   reorderItems,
   subtreeRange,
+  withFolded,
   type FlatNode,
 } from "./collectionTree";
 
@@ -77,6 +79,9 @@ const STRINGS = {
     chooseDescription: "Ticked products are in this collection. A product can be in several.",
     saveProducts: "Save products",
     productsSaved: "Products saved.",
+    showEmpty_one: "Show {n} empty collection",
+    showEmpty_other: "Show {n} empty collections",
+    hideEmpty: "Hide empty collections",
     deleteEmpty: "Delete empty ones ({n})",
     deleteEmptyTitle_one: "Delete {n} empty collection?",
     deleteEmptyTitle_other: "Delete {n} empty collections?",
@@ -147,6 +152,12 @@ const STRINGS = {
     chooseDescription: "المنتجات المحددة هي الموجودة في المجموعة. ويمكن للمنتج أن يكون في أكثر من مجموعة.",
     saveProducts: "حفظ المنتجات",
     productsSaved: "تم حفظ المنتجات.",
+    showEmpty_one: "عرض مجموعة فارغة واحدة",
+    showEmpty_two: "عرض مجموعتين فارغتين",
+    showEmpty_few: "عرض {n} مجموعات فارغة",
+    showEmpty_many: "عرض {n} مجموعة فارغة",
+    showEmpty_other: "عرض {n} مجموعة فارغة",
+    hideEmpty: "إخفاء المجموعات الفارغة",
     deleteEmpty: "حذف الفارغة ({n})",
     deleteEmptyTitle_one: "حذف مجموعة فارغة واحدة؟",
     deleteEmptyTitle_two: "حذف مجموعتين فارغتين؟",
@@ -684,7 +695,7 @@ export function CollectionsPage() {
   const toast = useToast();
   const list = useAsync(() => apiClient.listCollections(workspaceId), [workspaceId]);
 
-  const [flat, setFlat] = useState<FlatNode<CollectionSummary>[]>([]);
+  const [all, setAll] = useState<FlatNode<CollectionSummary>[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -694,22 +705,37 @@ export function CollectionsPage() {
   const [ordering, setOrdering] = useState<CollectionSummary | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [offsetX, setOffsetX] = useState(0);
+  const [showEmpty, setShowEmpty] = useState(false);
 
   // The server's tree is the truth; a move is shown at once and put back if the save fails.
   const [shown, setShown] = useState<typeof list.data>(null);
   if (list.data && list.data !== shown) {
     setShown(list.data);
-    setFlat(flattenTree(list.data));
+    setAll(flattenTree(list.data));
   }
+
+  // A template's collections the store never filled wait behind one button, so its own come first; a store with nothing else sees them.
+  const empty = useMemo(() => emptyBranches(all), [all]);
+  const foldable = empty.size > 0 && all.some((n) => n.depth === 0 && !empty.has(n.item.id));
+  const folding = foldable && !showEmpty;
+  const flat = useMemo(() => {
+    if (!folding) return all;
+    let hidden = false;
+    return all.filter((n) => {
+      if (n.depth === 0) hidden = empty.has(n.item.id);
+      return !hidden;
+    });
+  }, [all, empty, folding]);
 
   const reload = () => list.refresh({ silent: true });
   const rtl = dir === "rtl";
 
-  async function commit(next: FlatNode<CollectionSummary>[]) {
+  async function commit(moved: FlatNode<CollectionSummary>[]) {
+    const next = folding ? withFolded(moved, all, empty) : moved;
     const items = reorderItems(next);
     if (items.length === 0) return;
-    const previous = flat;
-    setFlat(next);
+    const previous = all;
+    setAll(next);
     setSaving(true);
     setError(null);
     try {
@@ -717,7 +743,7 @@ export function CollectionsPage() {
       toast.success(t.orderSaved);
       await reload();
     } catch (err) {
-      setFlat(previous);
+      setAll(previous);
       setError(errorMessage(err));
     } finally {
       setSaving(false);
@@ -772,7 +798,7 @@ export function CollectionsPage() {
   }
 
   // Nothing in them and nothing inside them: a template's collections the store never filled.
-  const empties = flat.map((n) => n.item).filter((c) => c.productCount === 0 && !flat.some((n) => n.item.parentId === c.id));
+  const empties = all.map((n) => n.item).filter((c) => c.productCount === 0 && !all.some((n) => n.item.parentId === c.id));
 
   async function deleteEmpties() {
     let done = 0;
@@ -804,7 +830,7 @@ export function CollectionsPage() {
         description={t.description}
         actions={
           <>
-            <Button variant="outline" className="min-h-11" disabled={flat.length === 0} onClick={() => downloadCollectionsCsv(flat)}>
+            <Button variant="outline" className="min-h-11" disabled={all.length === 0} onClick={() => downloadCollectionsCsv(all)}>
               <IconDownload className="size-4" aria-hidden />
               {t.exportCsv}
             </Button>
@@ -832,7 +858,7 @@ export function CollectionsPage() {
         skeleton={<ListSkeleton />}
         loading={list.loading}
         error={list.error}
-        empty={flat.length === 0}
+        empty={all.length === 0}
         emptyMessage={t.empty}
         onRetry={() => list.refresh()}
       >
@@ -878,14 +904,26 @@ export function CollectionsPage() {
             </ul>
           </SortableContext>
         </DndContext>
+        {foldable && (
+          <button
+            type="button"
+            aria-expanded={showEmpty}
+            onClick={() => setShowEmpty(!showEmpty)}
+            className="mt-2 inline-flex min-h-11 cursor-pointer items-center rounded-full px-3 text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {showEmpty ? t.hideEmpty : pluralOf(t, "showEmpty", empty.size)}
+          </button>
+        )}
       </DataState>
 
       <Modal open={creating} onClose={() => setCreating(false)} title={t.newCollection}>
         <CollectionForm
-          flat={flat}
+          flat={all}
           onCancel={() => setCreating(false)}
           onDone={() => {
             setCreating(false);
+            // The new one has no product yet: it shows.
+            setShowEmpty(true);
             reload();
           }}
         />
@@ -895,7 +933,7 @@ export function CollectionsPage() {
         {editing && (
           <CollectionForm
             collection={editing}
-            flat={flat}
+            flat={all}
             onCancel={() => setEditing(null)}
             onDone={() => {
               setEditing(null);

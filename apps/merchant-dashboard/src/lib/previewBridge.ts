@@ -276,6 +276,8 @@ export interface EditorStateMessage {
   colorMode: ColorMode | null;
   /** Outlines every section, row, column and element (item 95). */
   xray?: boolean;
+  /** Leaves out the sections and elements hidden on every screen, instead of fading them. */
+  hideHidden?: boolean;
   /** The elements whose text a double-click edits on the page. */
   inlineText?: string[];
   /** Element id → the words in it a double-click edits where they stand (a band with many). */

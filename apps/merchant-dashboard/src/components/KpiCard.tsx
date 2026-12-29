@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Card, cn } from "@store-builder/ui";
 import { useT } from "@/i18n/LocaleContext";
@@ -37,9 +37,28 @@ function Bone({ className }: { className?: string }) {
   return <span aria-hidden data-slot="kpi-bone" className={cn("block max-w-full animate-pulse rounded-full bg-paper-sunken motion-reduce:animate-none", className)} />;
 }
 
+/** A figure's own text: a string, a number, or either inside one `<bdi>`. */
+function textOf(value: ReactNode): string | null {
+  if (isValidElement<{ children?: ReactNode }>(value)) return value.type === "bdi" ? textOf(value.props.children) : null;
+  return typeof value === "string" || typeof value === "number" ? String(value) : null;
+}
+
+/** How wide a figure runs, in ems of the dashboard's font: a digit or a letter 0.7, a comma, a dot or a space 0.25. */
+function widthInEms(text: string): number {
+  let ems = 0;
+  for (const char of text.replace(/[\u200e\u200f\u061c]/g, "")) ems += /[\s.,]/.test(char) ? 0.25 : 0.73;
+  return ems;
+}
+
+/** A figure too long for its card is written smaller, whole and on one line, never past the card's edge. */
+function figureSize(text: string): string {
+  return `min(1.5rem, ${Math.floor(1000 / widthInEms(text)) / 10}cqi)`;
+}
+
 export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, icon, tone, alert = false, className, loading = false, goodWhen = "up" }: KpiCardProps) {
   const t = useT(STRINGS);
   const delta = deltaBasisPoints ?? null;
+  const figure = textOf(value);
   const body = (
     <Card aria-busy={loading || undefined} className={cn("h-full min-h-24.5 gap-0 p-5 max-sm:p-3.5", to && "transition-colors hover:border-primary/40", className)}>
       <div className="flex items-start justify-between gap-2">
@@ -59,7 +78,11 @@ export function KpiCard({ label, value, deltaBasisPoints, deltaLabel, hint, to, 
           <span className="sr-only">{t.loading}</span>
         </>
       ) : (
-        <p data-slot="figure" className="mt-1 text-2xl font-semibold text-ink tabular-nums">{value}</p>
+        <div className="@container mt-1 flex min-h-8 items-center">
+          <p data-slot="figure" className={cn("min-w-0 text-2xl font-semibold text-ink tabular-nums", figure && "whitespace-nowrap")} style={figure ? { fontSize: figureSize(figure) } : undefined}>
+            {value}
+          </p>
+        </div>
       )}
       {loading ? null : delta !== null ? (
         <p className="mt-1 flex flex-wrap items-center gap-1 text-xs">

@@ -42,6 +42,8 @@ export function ProductQuestionsSection({ productId }: { productId: string }) {
       <ProductPageCard
         id="questions"
         className="scroll-mt-24"
+        icon={IconQuestions}
+        defaultOpen={asked}
         title={t.productTitle}
         description={t.productHint}
         badge={waiting > 0 ? <StatusBadge value="pending" tone="warning" text={fmt(t.pendingBadge, { count: waiting })} /> : undefined}

@@ -1,20 +1,20 @@
 {
   "looks": {
-    "10": "/xs/10/look.9497bc8838.css",
+    "10": "/xs/10/look.a0f04f5518.css",
     "11": "/xs/11/look.f035c021d8.css",
     "12": "/xs/12/look.5f2adaf6a8.css",
     "13": "/xs/13/look.977341ff59.css",
     "14": "/xs/14/look.bfc74ffa52.css",
-    "15": "/xs/15/look.05b0e0788c.css",
+    "15": "/xs/15/look.2a8e4a9abc.css",
     "16": "/xs/16/look.ee6bacc49d.css",
     "17": "/xs/17/look.fc05919856.css",
     "18": "/xs/18/look.8769efbc42.css",
     "19": "/xs/19/look.90ccba2b4b.css",
     "20": "/xs/20/look.9bfe64148d.css",
     "21": "/xs/21/look.5425244c47.css",
-    "22": "/xs/22/look.524728a609.css",
+    "22": "/xs/22/look.d1c6a0a046.css",
     "23": "/xs/23/look.fa000c4115.css",
-    "24": "/xs/24/look.4caaafa2e5.css",
+    "24": "/xs/24/look.85884674ee.css",
     "01": "/xs/01/look.4ccfa49651.css",
     "02": "/xs/02/look.817615a1ba.css",
     "03": "/xs/03/look.eb8debc843.css",
@@ -26,5 +26,5 @@
     "09": "/xs/09/look.e8db4771cf.css"
   },
   "phone": "/xs/phone.b79ffc5dd1.css",
-  "dark": "/xs/dark.127fc42700.css"
+  "dark": "/xs/dark.9ce4758c80.css"
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { IconDashboard, IconDelete, IconEdit, IconEye, IconListView, IconPlus, IconProducts } from "@/components/icons";
 import { Button, Card, cn } from "@store-builder/ui";
 import type { CatalogProductFilters, Product, ProductStatus } from "@store-builder/api-client";
@@ -22,6 +22,7 @@ import { FilterTabs } from "@/components/FilterTabs";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ProductImage } from "@/components/ProductImage";
 import { LoadMore } from "@/components/LoadMore";
+import { RowMenu } from "@/components/RowMenu";
 import { useToast } from "@/components/Toast";
 import { useCatalogLabels } from "./catalogLabels";
 import { ProductKpis } from "./components/ProductKpis";
@@ -68,6 +69,9 @@ const STRINGS = {
     preview: "Preview",
     previewHint: "Open it in your store",
     colActions: "Actions",
+    more: "More for “{name}”",
+    lowStock: "Low",
+    soldOut: "Sold out",
     noVariants: "No variants",
     stock: "{total} in stock · {count} variants",
     stockOne: "{total} in stock · 1 variant",
@@ -111,6 +115,9 @@ const STRINGS = {
     preview: "معاينة",
     previewHint: "افتحه في متجرك",
     colActions: "إجراءات",
+    more: "المزيد لـ “{name}”",
+    lowStock: "أوشك على النفاد",
+    soldOut: "نفد المخزون",
     noVariants: "بدون متغيرات",
     stock: "المخزون: {total} · المتغيرات: {count}",
     stockOne: "المخزون: {total} · متغير واحد",
@@ -197,13 +204,33 @@ function stockSummary(product: Product, t: Strings): string {
   return fmt(variants.length === 1 ? t.stockOne : t.stock, { total, count: variants.length });
 }
 
+/** At or under this many units left the list says so: the number the products report uses when a variant has none of its own. */
+const LOW_STOCK = 5;
+
+/** The product's stock, coloured when it is running out or gone; a variant that sells past its stock never runs out. */
+function StockCell({ product, t }: { product: Product; t: Strings }) {
+  const words = stockSummary(product, t);
+  const variants = (product.variants ?? []).filter((v) => v.status === "active");
+  const counted = product.productType === "physical" && product.status !== "archived" && variants.length > 0 && variants.every((v) => !v.allowOverselling);
+  const left = variants.reduce((sum, v) => sum + v.stockOnHand, 0);
+  if (!counted || left > LOW_STOCK) return <>{words}</>;
+  const out = left <= 0;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span className={cn("font-medium", out ? "text-danger" : "text-accent-dark")}>{words}</span>
+      <StatusBadge value={out ? "out" : "low"} tone={out ? "danger" : "warning"} text={out ? t.soldOut : t.lowStock} />
+    </span>
+  );
+}
+
 export function CatalogProductsPage() {
   const t = useT(STRINGS);
   const labels = useCatalogLabels();
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const [tab, setTab] = useState<Tab>("all");
+  const [asked] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => (asked.get("tab") === "active" ? "active" : "all"));
   // Server-side search and filters (components/ProductFilterBar.tsx).
   const filters = useProductFilters();
   const [view, setView] = useState<CatalogView>(readView);
@@ -302,7 +329,11 @@ export function CatalogProductsPage() {
             </Button>
           </>
         ) : (
-          <IconButton icon={IconDelete} label={t.delete} className="hover:bg-danger-soft hover:text-danger" onClick={() => setToRemove(product)} />
+          // Away from Edit, one press further: a slip of the finger does not reach it.
+          <RowMenu
+            label={fmt(t.more, { name: product.name })}
+            items={[{ id: "delete", label: t.delete, icon: IconDelete, destructive: true, onSelect: () => setToRemove(product) }]}
+          />
         )}
       </>
     );
@@ -489,7 +520,7 @@ function ProductTable({ products, t, statusLabel, renderActions, selection }: Ro
       ),
     },
     { key: "price", header: t.colPrice, className: "text-ink-soft", cell: (product) => priceRange(product) },
-    { key: "stock", header: t.colStock, className: "whitespace-nowrap text-ink-soft", cell: (product) => stockSummary(product, t) },
+    { key: "stock", header: t.colStock, className: "whitespace-nowrap text-ink-soft", cell: (product) => <StockCell product={product} t={t} /> },
     {
       key: "created",
       header: t.colCreated,
@@ -552,7 +583,9 @@ function ProductGrid({ products, t, statusLabel, renderActions }: RowsProps) {
             </div>
             <div className="mt-auto space-y-0.5 text-sm text-ink-soft">
               <div>{priceRange(product)}</div>
-              <div className="text-xs">{stockSummary(product, t)}</div>
+              <div className="text-xs">
+                <StockCell product={product} t={t} />
+              </div>
             </div>
             <div className="flex flex-wrap justify-end gap-1">{renderActions(product)}</div>
           </div>

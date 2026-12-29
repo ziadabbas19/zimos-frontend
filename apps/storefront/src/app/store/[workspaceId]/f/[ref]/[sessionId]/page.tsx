@@ -10,7 +10,9 @@ import {
 } from "@store-builder/api-client";
 import { FunnelCurrencyProvider } from "@/components/funnel/FunnelCurrency";
 import { FunnelProgress } from "@/components/funnel/FunnelProgress";
-import { FUNNEL_ACTIONS_ID, FunnelOrders, FunnelStepActions } from "@/components/funnel/FunnelStep";
+import { FUNNEL_ACTIONS_ID } from "@/lib/funnelAnchor";
+import { lastCallOf } from "@/lib/funnelLastCall";
+import { FunnelOrders, FunnelStepActions } from "@/components/funnel/FunnelStep";
 import { FunnelUnavailable } from "@/components/funnel/FunnelUnavailable";
 import { StepTransition } from "@/components/funnel/StepTransition";
 import { PageRenderer } from "@/components/page-renderer";
@@ -162,8 +164,13 @@ export default async function FunnelStepPage({ params }: { params: Params }) {
   const { step } = data;
   const done = !!data.done;
   const locale = await getStoreLocale(store);
-  const tree = step.tree ?? null;
-  const product = !done && step.stepType === "checkout" ? await checkoutProduct(workspaceId, tree) : null;
+  // An offer step is about what it offers: product blocks that name no product show the
+  // offer's, not the one the shopper has just ordered (nor the store's newest).
+  const offerProductId = !done && (step.stepType === "upsell" || step.stepType === "downsell") ? data.offer?.productId : null;
+  const tree = step.tree && offerProductId ? ({ ...step.tree, productId: offerProductId } as PageTree) : (step.tree ?? null);
+  // A page that ends with its own button (lib/funnelLastCall): its bar shows the product's price.
+  const lastCall = !done && (step.stepType === "landing" || step.stepType === "sales" || step.stepType === "custom") ? lastCallOf(tree) : null;
+  const product = !done && (step.stepType === "checkout" || lastCall) ? await checkoutProduct(workspaceId, tree) : null;
   // A new step (or the same step reached again, or the journey ending on it)
   // starts with fresh state and its own entrance.
   const stepKey = `${step.key}:${session.path.length}:${done ? "done" : "open"}`;
@@ -173,7 +180,7 @@ export default async function FunnelStepPage({ params }: { params: Params }) {
   return (
     <main className="flex-1">
       {/* The funnel's own scripts (funnel settings → code). */}
-      {!done && <FunnelProgress completed={session.path.length} />}
+      {!done && !(lastCall && session.path.length === 0) && <FunnelProgress completed={session.path.length} />}
       <FunnelCurrencyProvider currency={currency}>
         <StepTransition key={stepKey}>
           {/* The page's own funnel elements (a COD form on a sales page) act on this session. */}
@@ -201,6 +208,7 @@ export default async function FunnelStepPage({ params }: { params: Params }) {
               offerJoinsOrder={data.offerJoinsOrder ?? false}
               bump={data.bump ?? null}
               product={product}
+              lastCall={lastCall}
               sessionOrderId={session.orderId}
             />
           )}

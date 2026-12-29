@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { headers } from "next/headers";
-import { getPreview, type PreviewOptions } from "./previewStore";
+import type { Locale } from "./i18n";
+import { getPreview, previewLocale, type PreviewOptions } from "./previewStore";
 
 /**
  * The website editor showing one of the store's own pages — the catalogue, a
@@ -21,7 +22,7 @@ import { getPreview, type PreviewOptions } from "./previewStore";
  * new site is not on the live store until that site is published.
  */
 
-export const EDITOR_VIEW_PARAM = "zimos-view";
+export { EDITOR_VIEW_PARAM, previewTokenOf } from "./editorViewUrl";
 export const EDITOR_VIEW_HEADER = "x-zimos-view";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -35,20 +36,25 @@ export interface EditorView {
   options: PreviewOptions;
 }
 
-/** The preview a path draws (`/store/<id>/preview/<token>`), else null. */
-export function previewTokenOf(pathname: string): string | null {
-  return /^\/store\/[^/]+\/preview\/([^/]+)$/.exec(pathname)?.[1] ?? null;
+async function requestToken(): Promise<string | null> {
+  try {
+    const token = (await headers()).get(EDITOR_VIEW_HEADER);
+    return isViewToken(token) ? token : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The language the dashboard's preview asked this request to be drawn in; null for a shopper. */
+export async function postedLocale(): Promise<Locale | null> {
+  const token = await requestToken();
+  return token ? previewLocale(token) : null;
 }
 
 /** What an editor window posted for this request: a live token for this store. */
 const getPosted = cache(async (workspaceId: string): Promise<EditorView | null> => {
-  let token: string | null = null;
-  try {
-    token = (await headers()).get(EDITOR_VIEW_HEADER);
-  } catch {
-    return null;
-  }
-  if (!isViewToken(token)) return null;
+  const token = await requestToken();
+  if (!token) return null;
   const entry = getPreview(token, workspaceId);
   return entry?.options?.parentOrigin ? { token, options: entry.options } : null;
 });

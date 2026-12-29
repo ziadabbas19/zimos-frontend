@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Input } from "@store-builder/ui";
 import type { ProductListParams } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
@@ -59,8 +60,11 @@ export function useProductFilters() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const collections = useAsync(() => apiClient.listCollections(workspaceId).catch(() => []), [workspaceId]);
-  const [draft, setDraft] = useState<Filters>(EMPTY);
-  const [applied, setApplied] = useState<Filters>(EMPTY);
+  // `?stock=out` opens the list on what ran out (Home's "Needs you today").
+  const [asked] = useSearchParams();
+  const [first] = useState<Filters>(() => ({ ...EMPTY, stock: asked.get("stock") === "out" ? "out" : "" }));
+  const [draft, setDraft] = useState(first);
+  const [applied, setApplied] = useState(first);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {

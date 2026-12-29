@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, use, useContext, useEffect, useMemo, type ReactNode } from "react";
+import type { DiscountBadge } from "./discountBadgeSetting";
 import type { CardExtras } from "./xsCard";
 import type { MoneyFormat } from "./moneyFormat";
 import { withDigits } from "./digits";
@@ -67,6 +68,8 @@ export interface StoreInfo {
   buyBarCard?: boolean;
   /** What the merchant added to the template's product cards (lib/xsCard). */
   cardExtras?: CardExtras;
+  /** One way of announcing a reduced price on every page (lib/discountBadge). */
+  discountBadge?: DiscountBadge;
   /** "You may also like" in the side cart (Store settings → General). */
   cartSuggestions?: boolean;
   /** The delivery days under a product's price (Store settings → General). */

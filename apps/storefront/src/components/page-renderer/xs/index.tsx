@@ -46,6 +46,8 @@ export interface XsCtx {
   elementId: string;
   /** In the page's opening section: its pictures are fetched first (the page's largest paint). */
   eager: boolean;
+  /** On a running funnel's step, where a button with no link of its own moves the shopper on. */
+  funnel?: boolean;
 }
 
 interface ElementProps extends XsCtx {
@@ -285,9 +287,9 @@ function pageBand(Band: (props: XsPageProps) => ReactNode) {
 
 /** A home-page band (./home), drawn once its look is known to be one of ours. */
 function homeBand(Band: (props: XsHomeProps) => ReactNode | Promise<ReactNode>) {
-  return function HomeBand({ props, workspaceId, currency, locale, editable, elementId, eager }: ElementProps) {
+  return function HomeBand({ props, workspaceId, currency, locale, editable, elementId, eager, funnel }: ElementProps) {
     const look = lookOf(props);
-    return look ? Band({ props, look, workspaceId, currency, locale, editable, elementId, eager }) : null;
+    return look ? Band({ props, look, workspaceId, currency, locale, editable, elementId, eager, funnel }) : null;
   };
 }
 

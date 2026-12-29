@@ -2,12 +2,13 @@ import { ordersSessionDetails, type OrderSessionDetails, type OrderStage, type O
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
-import { formatDateTime, humanize } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import { IconFootprints } from "@/components/icons";
 import { useOrderLabels } from "../orderLabels";
+import { useOrderActionLabel } from "./orderActionLabels";
 
 const STRINGS = {
   en: {
@@ -116,6 +117,7 @@ function duration(t: Strings, seconds: number): string {
 export function useLastActionText(): (event: OrderTimelineEvent | null | undefined) => string | null {
   const t = useT(STRINGS) as Strings;
   const labels = useOrderLabels();
+  const actionLabel = useOrderActionLabel();
   return (event) => {
     if (!event) return null;
     const d = event.data;
@@ -132,7 +134,7 @@ export function useLastActionText(): (event: OrderTimelineEvent | null | undefin
               ? fmt(t.webhook, { event: String(d.eventType ?? "") })
               : event.type === "courier"
                 ? t.courier
-                : ((t as Record<string, string>)[`a_${String(d.action)}`] ?? humanize(String(d.action ?? "").replace(/\./g, " ")));
+                : ((t as Record<string, string>)[`a_${String(d.action)}`] ?? actionLabel(String(d.action ?? "")));
     const a = event.actor;
     const by =
       a.type === "user"

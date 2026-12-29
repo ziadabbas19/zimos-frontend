@@ -1,6 +1,6 @@
-import { useId, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Alert, Button, Input } from "@store-builder/ui";
+import { Alert, Input } from "@store-builder/ui";
 import {
   SPEC_LIMITS,
   apiFieldProblems,
@@ -18,7 +18,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { canManageProducts, canViewProducts } from "@/lib/productAccess";
 import { useT } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
-import { useReportDirty } from "@/lib/useUnsavedGuard";
+import { SectionSaveBar } from "@/pages/catalog/product/saveQueue";
 import { ProductPageCard } from "@/pages/catalog/components/ProductPageCard";
 import { SPEC_STRINGS, specKeyName } from "./specStrings";
 
@@ -82,13 +82,12 @@ function SpecsForm({
   const [draft, setDraft] = useState<Record<string, string>>(initial);
   // The values already used for a specification, read the first time its field is focused.
   const [suggestions, setSuggestions] = useState<Record<string, string[]>>({});
+  const form = useRef<HTMLFormElement>(null);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
   const value = (table: Record<string, string>, keyId: string) => (table[keyId] ?? "").trim();
   const dirty = keys.some((k) => value(draft, k.id) !== value(saved, k.id));
-  // No guard mounted (any other screen): nothing happens.
-  useReportDirty(dirty);
 
   function suggest(keyId: string) {
     if (suggestions[keyId]) return;
@@ -126,7 +125,7 @@ function SpecsForm({
 
   return (
     <ProductPageCard title={t.productTitle} description={t.productHint}>
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form ref={form} onSubmit={submit} noValidate className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           {keys.map((k) => {
             const fieldId = `${ids}-${k.id}`;
@@ -172,26 +171,19 @@ function SpecsForm({
           <Link to="/catalog/specifications" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline md:min-h-0">
             {t.manage}
           </Link>
-          {(dirty || saving) && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-11"
-                disabled={saving}
-                onClick={() => {
-                  setDraft(saved);
-                  setFailure(null);
-                }}
-              >
-                {t.cancel}
-              </Button>
-              <Button type="submit" className="min-h-11" disabled={saving}>
-                {saving ? t.saving : t.saveValues}
-              </Button>
-            </div>
-          )}
         </div>
+
+        <SectionSaveBar
+          section={t.productTitle}
+          dirty={dirty}
+          saving={saving}
+          error={failure}
+          onSave={() => form.current?.requestSubmit()}
+          onDiscard={() => {
+            setDraft(saved);
+            setFailure(null);
+          }}
+        />
       </form>
     </ProductPageCard>
   );

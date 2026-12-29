@@ -17,7 +17,7 @@ vi.mock("@/lib/apiClient", () => ({ createStorefrontApiClient: () => new Proxy({
 import { ProductLanding } from "./ProductLanding";
 
 const INFO = { workspaceId: "shop", id: "shop", slug: "shop", name: "Shop", currency: "EGP", logoUrl: null, phone: null, checkout: {}, orderBump: null } as unknown as StoreInfo;
-const variant = (color: string, inStock = true) => ({ id: `v-${color}`, sku: color, price: 37900, compareAtPrice: null, priceAmount: 37900, compareAtAmount: null, currency: "EGP", inStock, optionValues: { Colour: color }, imageUrl: null });
+const variant = (color: string, inStock = true, was: number | null = null) => ({ id: `v-${color}`, sku: color, price: 37900, compareAtPrice: null, priceAmount: 37900, compareAtAmount: was, currency: "EGP", inStock, optionValues: { Colour: color }, imageUrl: null });
 
 /** A quantity bundle: one piece at the product's price, two for less. */
 const tier = (quantity: number, total: number) => ({
@@ -33,7 +33,7 @@ const tier = (quantity: number, total: number) => ({
 });
 const BUNDLE = { id: "b1", name: "More for less", displayStyle: "list", tiers: [tier(1, 37900), tier(2, 68200)] };
 
-function show({ autoSelect = false, stock = [true, true], bundle = null as unknown, form = false } = {}) {
+function show({ autoSelect = false, stock = [true, true], bundle = null as unknown, form = false, was = [null, null] as Array<number | null>, about = null as "before" | "after" | null } = {}) {
   const product = {
     id: "p1",
     name: "Dress",
@@ -41,7 +41,7 @@ function show({ autoSelect = false, stock = [true, true], bundle = null as unkno
     description: "",
     images: [],
     offers: [],
-    variants: [variant("Navy", stock[0]), variant("Pink", stock[1])],
+    variants: [variant("Navy", stock[0], was[0]), variant("Pink", stock[1], was[1])],
     pageSettings: { auto_select_variant: autoSelect, ...(form ? { inline_checkout: true, sticky_buy_button: true } : {}) },
     ...(bundle ? { bundle } : {}),
   };
@@ -50,7 +50,7 @@ function show({ autoSelect = false, stock = [true, true], bundle = null as unkno
     <StoreRouteProvider basePath="">
       <StoreContextProvider locale="en" store={INFO}>
         <CartProvider>
-          <ProductLanding workspaceId="shop" product={product as never} bump={null} checkoutSettings={checkout as never} />
+          <ProductLanding workspaceId="shop" product={product as never} bump={null} description={about && "Soft cotton"} descriptionAfter={about === "after"} checkoutSettings={checkout as never} />
         </CartProvider>
       </StoreContextProvider>
     </StoreRouteProvider>
@@ -76,12 +76,25 @@ describe("the product page before a colour is chosen (auto-select off)", () => {
   it("asks for the options in place of saying the product is unavailable", () => {
     show();
     expect(screen.queryByText("Currently unavailable")).toBeNull();
-    expect(screen.getByRole("button", { name: "Choose options" })).toHaveProperty("disabled", false);
+    expect(screen.getAllByRole("button", { name: "Choose Colour" })[0]).toHaveProperty("disabled", false);
   });
 
-  it("leads a press on Order now to the colour, and says so there until one is chosen", () => {
+  it("shows the reduction every colour shares from the start, and none when they differ", () => {
+    const { unmount } = show({ was: [49900, 49900] });
+    expect(document.querySelector(".zt-pdp-compare")?.textContent).toContain("499");
+    expect(document.querySelector(".zt-pdp-save")?.textContent).toBe("Save 24%");
+    unmount();
+    show({ was: [49900, 45900] });
+    expect(document.querySelector(".zt-pdp-compare")).toBeNull();
+  });
+
+  it("has one button that leads to the colour, and says so there until one is chosen", () => {
     show();
-    fireEvent.click(screen.getAllByRole("button", { name: /Order now/ })[0]);
+    expect(screen.queryByRole("button", { name: /Order now/ })).toBeNull();
+    // The bar that follows on a phone says the same.
+    const buttons = screen.getAllByRole("button", { name: "Choose Colour" });
+    expect(document.querySelectorAll(".zt-pdp-buy button")).toHaveLength(1);
+    fireEvent.click(buttons[0]);
     expect(scrolled.mock.contexts[0]).toBe(colour());
     expect(within(colour()).getByRole("alert").textContent).toBe("Choose Colour");
     expect(colour().contains(document.activeElement)).toBe(true);
@@ -89,7 +102,7 @@ describe("the product page before a colour is chosen (auto-select off)", () => {
 
     fireEvent.click(within(colour()).getAllByRole("button")[0]);
     expect(within(colour()).getByRole("alert").textContent).toBe("");
-    expect(screen.queryByRole("button", { name: "Choose options" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Choose Colour" })).toBeNull();
     expect(screen.getByRole("button", { name: /Add to cart/ })).toHaveProperty("disabled", false);
   });
 
@@ -104,20 +117,29 @@ describe("the product page before a colour is chosen (auto-select off)", () => {
     // Two pieces: their own price, still before a colour, and still only a lead to the colours.
     fireEvent.click(screen.getByRole("radio", { name: /2 pieces/ }));
     expect((screen.getByText(/Dress × 2/).closest("dl") as HTMLElement).textContent).toMatch(/682/);
-    fireEvent.click(screen.getAllByRole("button", { name: /Order now/ })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /Choose Colour/ })[0]);
     expect(within(colour()).getByRole("alert").textContent).toBe("Choose Colour");
     expect(push).not.toHaveBeenCalled();
   });
 
   it("still says a product with nothing left is unavailable", () => {
     show({ stock: [false, false] });
-    expect(screen.queryByRole("button", { name: "Choose options" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Choose Colour" })).toBeNull();
     expect(screen.getAllByRole("button", { name: /Order now/ })[0]).toHaveProperty("disabled", true);
   });
 
   it("leaves a product that picks its variant itself as it was", () => {
     show({ autoSelect: true });
-    expect(screen.queryByRole("button", { name: "Choose options" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Choose Colour" })).toBeNull();
     expect(screen.getByRole("button", { name: /Add to cart/ })).toHaveProperty("disabled", false);
+  });
+
+  it("keeps the description by the form, on the side the store chose", () => {
+    const before = () => document.querySelector(".zt-pdp-about")!.compareDocumentPosition(document.getElementById("order-form")!) & Node.DOCUMENT_POSITION_FOLLOWING;
+    const { unmount } = show({ form: true, about: "before" });
+    expect(before()).toBeTruthy();
+    unmount();
+    show({ form: true, about: "after" });
+    expect(before()).toBeFalsy();
   });
 });

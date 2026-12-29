@@ -1,0 +1,168 @@
+{
+  "look": "25",
+  "currency": "EGP",
+  "linkedGroups": true,
+  "collections": [
+    {
+      "name": "Best sellers",
+      "nameAr": "الأكثر مبيعا",
+      "slug": "best-sellers"
+    },
+    {
+      "name": "Nightdresses",
+      "nameAr": "قمصان نوم",
+      "slug": "nightdresses"
+    },
+    {
+      "name": "Pajamas",
+      "nameAr": "بيجامات",
+      "slug": "pajamas"
+    },
+    {
+      "name": "Dresses",
+      "nameAr": "فساتين",
+      "slug": "dresses"
+    },
+    {
+      "name": "Sets",
+      "nameAr": "أطقم",
+      "slug": "sets"
+    },
+    {
+      "name": "Jumpsuits",
+      "nameAr": "جمبسوت",
+      "slug": "jumpsuits"
+    }
+  ],
+  "products": [
+    {
+      "name": "Rose Print Dress & Robe",
+      "nameAr": "فستان وروب بنقشة ورد",
+      "slug": "rose-print-dress-robe",
+      "description": "A fitted rose-print dress with a long sheer robe in the same print.",
+      "descriptionAr": "فستان مجسم بنقشة ورد ومعه روب طويل شفاف بالنقشة نفسها.",
+      "price": 799,
+      "image": "/xs/25/products/rose-print-dress-robe.jpg",
+      "collections": [
+        "nightdresses",
+        "best-sellers"
+      ]
+    },
+    {
+      "name": "Green Marble Midi Dress",
+      "nameAr": "فستان ميدي أخضر بنقشة رخام",
+      "slug": "green-marble-midi-dress",
+      "description": "A fitted midi dress in an emerald marble print, with thin straps and ruching at the waist.",
+      "descriptionAr": "فستان ميدي مجسم بنقشة رخام زمردية، بحمالات رفيعة وكشكشة عند الخصر.",
+      "price": 669,
+      "image": "/xs/25/products/green-marble-midi-dress.jpg",
+      "collections": [
+        "nightdresses",
+        "dresses"
+      ]
+    },
+    {
+      "name": "Blue Floral Mini Dress",
+      "nameAr": "فستان قصير بورد أزرق",
+      "slug": "blue-floral-mini-dress",
+      "description": "A white mini dress with a blue floral print, ruching and tie straps.",
+      "descriptionAr": "فستان أبيض قصير بنقشة ورد زرقاء وكشكشة وحمالات تُربط.",
+      "price": 579,
+      "image": "/xs/25/products/blue-floral-mini-dress.jpg",
+      "collections": [
+        "dresses",
+        "best-sellers"
+      ]
+    },
+    {
+      "name": "Yellow Floral Maxi Dress",
+      "nameAr": "فستان طويل بورد أصفر",
+      "slug": "yellow-floral-maxi-dress",
+      "description": "A fitted white maxi dress with a yellow floral print and thin straps.",
+      "descriptionAr": "فستان أبيض طويل مجسم بنقشة ورد صفراء وحمالات رفيعة.",
+      "price": 799,
+      "image": "/xs/25/products/yellow-floral-maxi-dress.jpg",
+      "collections": [
+        "nightdresses",
+        "dresses"
+      ]
+    },
+    {
+      "name": "Striped Pajama & Robe Set",
+      "nameAr": "طقم بيجامة مخططة وروب",
+      "slug": "striped-pajama-robe-set",
+      "description": "A three-piece set: striped pants, an inner top and a matching robe.",
+      "descriptionAr": "طقم من ثلاث قطع: بنطلون مخطط وتوب داخلي وروب من اللون نفسه.",
+      "price": 689,
+      "image": "/xs/25/products/striped-pajama-robe-set.jpg",
+      "collections": [
+        "pajamas",
+        "best-sellers"
+      ]
+    },
+    {
+      "name": "Black Button Pajama Set",
+      "nameAr": "بيجامة سوداء بأزرار",
+      "slug": "black-button-pajama-set",
+      "description": "A long-sleeve button-front top with white piping and matching long pants.",
+      "descriptionAr": "قميص بأكمام طويلة وأزرار وحواف بيضاء، مع بنطلون طويل من اللون نفسه.",
+      "price": 1299,
+      "image": "/xs/25/products/black-button-pajama-set.jpg",
+      "collections": [
+        "pajamas",
+        "sets"
+      ]
+    },
+    {
+      "name": "Burgundy Butterfly Pajama Set",
+      "nameAr": "بيجامة نبيتي بفراشات",
+      "slug": "burgundy-butterfly-pajama-set",
+      "description": "A camisole top and wide-leg pants in burgundy, with white butterflies.",
+      "descriptionAr": "توب بحمالات وبنطلون واسع باللون النبيتي وعليهما فراشات بيضاء.",
+      "price": 549,
+      "image": "/xs/25/products/burgundy-butterfly-pajama-set.jpg",
+      "collections": [
+        "pajamas",
+        "best-sellers"
+      ]
+    },
+    {
+      "name": "Navy Star Pajama & Robe Set",
+      "nameAr": "طقم بيجامة كحلي بنجوم وروب",
+      "slug": "navy-star-pajama-robe-set",
+      "description": "A three-piece set in a small star print: robe, inner top and pants.",
+      "descriptionAr": "طقم من ثلاث قطع بنقشة نجوم صغيرة: روب وتوب داخلي وبنطلون.",
+      "price": 669,
+      "image": "/xs/25/products/navy-star-pajama-robe-set.jpg",
+      "collections": [
+        "pajamas",
+        "sets"
+      ]
+    },
+    {
+      "name": "Striped Wide-Leg Jumpsuit",
+      "nameAr": "جمبسوت مخطط واسع",
+      "slug": "striped-wide-leg-jumpsuit",
+      "description": "A striped jumpsuit with a fitted bodice and flowing wide legs.",
+      "descriptionAr": "جمبسوت مخطط مجسم من أعلى وواسع من أسفل.",
+      "price": 679,
+      "image": "/xs/25/products/striped-wide-leg-jumpsuit.jpg",
+      "collections": [
+        "jumpsuits"
+      ]
+    },
+    {
+      "name": "Tropical Top & Pants Set",
+      "nameAr": "طقم توب وبنطلون استوائي",
+      "slug": "tropical-top-pants-set",
+      "description": "A white cropped top with ruffle sleeves and floral wide-leg pants.",
+      "descriptionAr": "توب أبيض قصير بأكمام مكشكشة وبنطلون واسع مورد.",
+      "price": 869,
+      "image": "/xs/25/products/tropical-top-pants-set.jpg",
+      "collections": [
+        "sets",
+        "best-sellers"
+      ]
+    }
+  ]
+}

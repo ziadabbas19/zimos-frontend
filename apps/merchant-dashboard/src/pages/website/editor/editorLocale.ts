@@ -159,6 +159,7 @@ const FIELD_LABEL_AR: Record<string, string> = {
   "hero_slider.height": "الارتفاع على الكمبيوتر (بكسل)",
   "hero_slider.heightTablet": "الارتفاع على التابلت (بكسل)",
   "hero_slider.heightMobile": "الارتفاع على الهاتف (بكسل)",
+  "image_banner.phoneText": "مكان الكلام على الهاتف",
 };
 
 const FIELD_HINT_AR: Record<string, string> = {
@@ -179,7 +180,7 @@ const FIELD_HINT_AR: Record<string, string> = {
   "image_banner.focusX": "البداية هي الجهة اليمنى في الصفحة العربية واليسرى في الصفحة الإنجليزية.",
   "product_cards.tabs": "تبويب لكل مجموعة: اكتب اسم المجموعة كما يظهر في رابطها، أو اتركه فارغًا لتبويب يعرض أحدث المنتجات. مع وجود تبويبات لا يستخدم حقل «المجموعة» أعلاه. التبويب الذي لا يحتوي على منتجات لا يظهر للعملاء.",
   "embed.url": "رابط للتضمين. يرفض الخادم كود HTML الخام.",
-  "product_card.productId": "اتركه فارغًا ليعرض أحدث منتج.",
+  "product_card.productId": "اتركه فارغًا ليعرض منتج الصفحة، أو أحدث منتج إن لم يكن للصفحة منتج.",
   "shoppable_image.imageId": "انسخه من الكتالوج ← الصور التفاعلية.",
   "shader_hero.height": "تتحرك الخلفية بألوان متجرك نفسه.",
   "hero_slider.heightMobile": "اتركه فارغًا ليأخذ السلايدر شكله المعتاد على الهاتف: 4 عرضًا إلى 5 ارتفاعًا، وبحد أقصى 560 بكسل.",

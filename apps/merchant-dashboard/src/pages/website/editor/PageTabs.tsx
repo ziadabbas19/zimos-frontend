@@ -20,7 +20,7 @@ import { cn } from "@store-builder/ui";
 import type { WebsitePage } from "@store-builder/api-client";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
-import { RowMenu } from "./library/RowMenu";
+import { RowMenu } from "@/components/RowMenu";
 import { orderPages } from "./pageAddress";
 
 const STRINGS = {

@@ -28,6 +28,7 @@ const TEXT = {
   en: {
     title: "Questions & answers",
     ask: "Ask a question",
+    askHere: "Ask the store about this product",
     none: "No questions yet. Ask the store about this product.",
     anonymous: "A shopper",
     storeAnswer: "Store's answer",
@@ -51,6 +52,7 @@ const TEXT = {
   ar: {
     title: "أسئلة وأجوبة",
     ask: "اطرح سؤالًا",
+    askHere: "اسأل المتجر عن هذا المنتج",
     none: "لا توجد أسئلة بعد. اسأل المتجر عن هذا المنتج.",
     anonymous: "عميل",
     storeAnswer: "رد المتجر",
@@ -79,11 +81,14 @@ export function ProductQuestionsList({
   workspaceId,
   productId,
   initial,
+  quiet = false,
 }: {
   workspaceId: string;
   productId: string;
   /** The first page, read on the server so the answers are in the page as it arrives. */
   initial: StorefrontProductQuestions;
+  /** Until the first answered question: one line to ask from, no heading and no empty section. */
+  quiet?: boolean;
 }) {
   const { locale, intlLocale } = useStore();
   const text = useCopy(TEXT);
@@ -160,6 +165,16 @@ export function ProductQuestionsList({
     } finally {
       setBusy(false);
     }
+  }
+
+  if (quiet && questions.length === 0 && !open && !sent) {
+    return (
+      <p className="mt-8">
+        <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-primary underline underline-offset-4">
+          {text.askHere}
+        </button>
+      </p>
+    );
   }
 
   return (
