@@ -77,8 +77,8 @@ describe("the gallery's stores", () => {
   });
 
   it("open the page with men's fashion, the café and the two merchants' stores, every picture on disk", () => {
-    expect(HERO_STORES.slice(0, 4).map(({ look }) => look)).toEqual(["05", "19", "26", "25"]);
-    for (const { look } of HERO_STORES)
+    expect(HERO_STORES.slice(0, 4)).toEqual(["05", "19", "26", "25"]);
+    for (const look of HERO_STORES)
       for (const locale of locales)
         for (const shot of ["desk", "large", "phone"] as const) {
           const src = heroShot(look, locale, shot);

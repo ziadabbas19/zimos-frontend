@@ -1,7 +1,7 @@
 import type { FeatureSectionId } from "@/content/features";
 import type { PlanFeatureKey } from "@/lib/plan-offer";
 import type { MonthLine, OrderLine } from "@/lib/sample-store";
-import type { StoreKind } from "@/lib/store-shots";
+import type { HERO_STORES, StoreKind } from "@/lib/store-shots";
 
 /**
  * Every word of the home page, section by section in the order the page shows
@@ -41,8 +41,10 @@ export interface HomeCopy {
     terms: { free: string; from: string; month: string; or: string; order: string };
     /** The threads under the words: what comes in, and what leaves the mark. */
     flow: { from: string; to: string };
-    /** The stores to see under the words, named as the templates' are. "{store}": the one shown. */
+    /** The stores to see under the words, by look: each trade in a word, so they all stand in one line. */
     stagesLabel: string;
+    stages: Record<(typeof HERO_STORES)[number], string>;
+    /** "{store}": the one shown, by its template's name. */
     deskAlt: string;
     phoneAlt: string;
   };

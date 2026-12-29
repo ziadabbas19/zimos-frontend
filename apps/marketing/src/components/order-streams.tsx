@@ -5,14 +5,18 @@ import { useEffect, useRef, type RefObject } from "react";
 /** How many threads come in, and how many lights run along them. */
 const THREADS = 72;
 const LIGHTS = 40;
+/** How many lines leave the mark, and how far apart they run. */
+const TRACKS = 9;
+const APART = 9;
 /** The seconds the lights take to come up to their light and their pace. */
 const RISE = 1.2;
 
 type Point = [x: number, y: number];
+type Curve = [Point, Point, Point, Point];
 interface Thread {
-  curve: [Point, Point, Point, Point];
-  /** Where it goes on once it has passed the mark. */
-  out: Point;
+  curve: Curve;
+  /** The way it goes on once it has passed the mark. */
+  out: Curve;
   ink: string;
   strong: number;
 }
@@ -26,7 +30,7 @@ function scatter(seed: number) {
   };
 }
 
-function along([a, b, c, d]: Thread["curve"], t: number): Point {
+function along([a, b, c, d]: Curve, t: number): Point {
   const u = 1 - t;
   const at = (i: 0 | 1) => u * u * u * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * c[i] + t * t * t * d[i];
   return [at(0), at(1)];
@@ -34,9 +38,10 @@ function along([a, b, c, d]: Thread["curve"], t: number): Point {
 
 /**
  * The opening's picture of what the platform is for: threads from every place
- * a customer comes from, gathered at the ZIMOS mark (`mark`) and leaving it as
- * one line. On a wide screen they run with the language, from its first side
- * to its last; on a phone from top to bottom.
+ * a customer comes from, gathered at the ZIMOS mark (`mark`) and leaving it in
+ * order, side by side at one distance. On a wide screen they run with the
+ * language, from its first side to its last; on a phone from top to bottom,
+ * into the store.
  *
  * The threads are drawn once and kept; only the lights on them are drawn
  * again. They run for as long as the opening is on the screen (the owner,
@@ -87,9 +92,10 @@ export function OrderStreams({ mark }: { mark: RefObject<HTMLElement | null> }) 
         const near = (spot() - 0.5) * 14;
         const ink = inks[Math.floor(spot() * inks.length)];
         const strong = 0.18 + spot() * 0.42;
+        const track = ((i % TRACKS) - (TRACKS - 1) / 2) * APART;
         if (!wide) {
           const from = w * (place * 1.5 - 0.25);
-          return { curve: [[from, y - 235 - spot() * 30], [from, y - 130], [x + near, y - 130], [x + near * 0.3, y]], out: [x + near * 0.3, h], ink, strong } as Thread;
+          return { curve: [[from, y - 235 - spot() * 30], [from, y - 130], [x + near, y - 130], [x + near * 0.3, y]], out: [[x + near * 0.3, y], [x, y + 60], [x + track * 0.6, y + 60], [x + track * 0.6, h]], ink, strong } as Thread;
         }
         // Drawn from the left, then turned round for a page read from the right.
         const turn = (at: number) => (rtl ? w - at : at);
@@ -102,7 +108,12 @@ export function OrderStreams({ mark }: { mark: RefObject<HTMLElement | null> }) 
             [turn(throat * 0.55), y + near * 2.2],
             [x, y + near * 0.35],
           ],
-          out: [turn(w + 10), y + near * 1.6],
+          out: [
+            [x, y + near * 0.35],
+            [turn(throat + (w - throat) * 0.22), y + near * 0.35],
+            [turn(throat + (w - throat) * 0.2), y + track],
+            [turn(w + 10), y + track],
+          ],
           ink,
           strong,
         } as Thread;
@@ -125,13 +136,13 @@ export function OrderStreams({ mark }: { mark: RefObject<HTMLElement | null> }) 
         pen.bezierCurveTo(...b, ...c, ...d);
         pen.stroke();
       }
-      // One line out of them all.
+      // Out of them all, one line a track.
       pen.strokeStyle = inks[1];
-      for (const { curve, out } of threads.filter((_, i) => i % 6 === 0)) {
-        pen.globalAlpha = 0.5;
+      pen.globalAlpha = 0.5;
+      for (const { out: [a, b, c, d] } of threads.slice(0, TRACKS)) {
         pen.beginPath();
-        pen.moveTo(...curve[3]);
-        pen.lineTo(...out);
+        pen.moveTo(...a);
+        pen.bezierCurveTo(...b, ...c, ...d);
         pen.stroke();
       }
     };
@@ -149,10 +160,7 @@ export function OrderStreams({ mark }: { mark: RefObject<HTMLElement | null> }) 
       ctx.lineWidth = 1.75;
       const shown = risen;
       const spot = (thread: Thread, t: number): Point => {
-        if (t <= 1) return along(thread.curve, t);
-        const [from, to] = [thread.curve[3], thread.out];
-        const on = (t - 1) / 0.5;
-        return [from[0] + (to[0] - from[0]) * on, from[1] + (to[1] - from[1]) * on];
+        return t <= 1 ? along(thread.curve, t) : along(thread.out, (t - 1) / 0.5);
       };
       for (const { on, at } of lights) {
         const thread = threads[on];
