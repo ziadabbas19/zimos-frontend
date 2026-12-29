@@ -20,7 +20,7 @@ export const en: HomeCopy = {
       or: "or",
       order: "an order",
     },
-    flow: { from: "Customers from everywhere, one store", to: "Orders, and the profit on each one", order: "New order" },
+    flow: { from: "Customers from everywhere, one store", to: "Orders, and the profit on each one" },
     stagesLabel: "Store shown",
     deskAlt: "{store}: the store's home page on a computer",
     phoneAlt: "{store}: the same store on a phone",

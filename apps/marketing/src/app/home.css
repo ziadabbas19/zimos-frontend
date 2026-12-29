@@ -329,29 +329,6 @@
   color: #fff;
 }
 
-/* An order comes in over the store. */
-.zm-stage__order {
-  position: absolute;
-  inset-block-end: 2%;
-  inset-inline-start: -0.5rem;
-  display: grid;
-  margin: 0;
-  padding: 0.6rem 1rem;
-  border-radius: 1rem;
-  background: var(--color-device);
-  color: var(--night-text);
-  font-size: var(--t-xs);
-  line-height: 1.5;
-  rotate: -2deg;
-  box-shadow: var(--shadow-window);
-}
-
-.zm-stage__order b {
-  color: #fff;
-  font-size: var(--t-lg);
-  font-weight: var(--w-title);
-}
-
 /* The store stands over the ground's edge. */
 .zm-stage {
   position: relative;
@@ -459,25 +436,14 @@
     }
   }
 
-  /* Once, as the page opens: the store comes up, then its order. */
+  /* Once, as the page opens: the store comes up. */
   .zm-stage {
     animation: zm-come 900ms var(--ease) both;
-  }
-
-  .zm-stage__order {
-    animation: zm-drop var(--d-enter) var(--ease) 1500ms both;
   }
 
   @keyframes zm-come {
     from {
       transform: translateY(4.5rem) scale(0.98);
-    }
-  }
-
-  @keyframes zm-drop {
-    from {
-      opacity: 0;
-      transform: translateY(-1rem) scale(0.92);
     }
   }
 }
