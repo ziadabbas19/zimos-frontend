@@ -57,6 +57,16 @@ describe("General: the floating bar", () => {
   });
 });
 
+describe("General: the product page's choices", () => {
+  it("saves the description's place and one badge for the whole store, and clears the badge again", async () => {
+    const { user } = setupLook({});
+    await user.selectOptions(screen.getByRole("combobox", { name: "Product description" }), "after");
+    await waitFor(() => expect(api.updateWorkspace).toHaveBeenLastCalledWith("ws_1", { themeSettings: { productAbout: "after" } }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Discount badge" }), "amount");
+    await waitFor(() => expect(api.updateWorkspace).toHaveBeenLastCalledWith("ws_1", { themeSettings: { discountBadge: { style: "amount", min: 0 } } }));
+  });
+});
+
 describe("Languages: shoppers' language", () => {
   it("reads a store that never chose as Arabic, with no button", async () => {
     setup({});

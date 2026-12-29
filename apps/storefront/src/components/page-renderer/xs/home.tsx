@@ -38,6 +38,8 @@ export interface XsHomeProps {
   elementId: string;
   /** In the page's opening section: its pictures are fetched first. */
   eager: boolean;
+  /** On a running funnel's step (see XsCtx). */
+  funnel?: boolean;
 }
 
 export function Empty({ editable, message }: { editable: boolean; message: string }) {
@@ -49,8 +51,19 @@ export function Empty({ editable, message }: { editable: boolean; message: strin
   );
 }
 
-/** A link drawn as one of the look's buttons; nothing without both a label and somewhere to go. */
-function Button({ label, href, tone }: { label: string; href: string | null; tone: "solid" | "accent" | "outline" }) {
+/**
+ * A link drawn as one of the look's buttons; nothing without both a label and
+ * somewhere to go. `next` is the band's element id on a funnel's step: there a
+ * button with no link moves the shopper on, as a plain `button` element does.
+ */
+function Button({ label, href, tone, next }: { label: string; href: string | null; tone: "solid" | "accent" | "outline"; next?: string }) {
+  if (label && !href && next) {
+    return (
+      <button type="button" data-funnel-action="clicked_through" data-funnel-source={next} className="xs-btn" data-tone={tone}>
+        {label}
+      </button>
+    );
+  }
   if (!label || !href) return null;
   return (
     <StoreLink href={href} className="xs-btn" data-tone={tone}>
@@ -68,7 +81,7 @@ function pictureList(props: Props, max: number): { src: string; at: number }[] {
 }
 
 /** `xs_hero` — a heading, a line and two buttons on the look's colour, with a cut-out picture beside them. */
-export function XsHeroElement({ props, look, eager }: XsHomeProps): ReactNode {
+export function XsHeroElement({ props, look, eager, funnel, elementId }: XsHomeProps): ReactNode {
   const heading = str(props, "heading");
   const image = safeUrl(str(props, "image"));
   if (!heading && !image) return null;
@@ -79,7 +92,7 @@ export function XsHeroElement({ props, look, eager }: XsHomeProps): ReactNode {
           {heading ? <h1 className="xs-hero__heading">{heading}</h1> : null}
           {str(props, "text") ? <p className="xs-hero__line">{str(props, "text")}</p> : null}
           <p className="xs-hero__buttons">
-            <Button label={str(props, "buttonLabel")} href={linkOf(props, "buttonHref")} tone="accent" />
+            <Button label={str(props, "buttonLabel")} href={linkOf(props, "buttonHref")} tone="accent" next={funnel ? elementId : undefined} />
             <Button label={str(props, "button2Label")} href={linkOf(props, "button2Href")} tone="outline" />
           </p>
         </div>
@@ -149,7 +162,7 @@ export function XsFeaturesElement({ props, look }: XsHomeProps): ReactNode {
   const image = safeUrl(str(props, "image"));
   if (!heading && features.length === 0) return null;
   return (
-    <div className="xs-features" data-xs-look={look}>
+    <div className="xs-features" data-xs-look={look} data-compact={props.phoneCompact === true ? "" : undefined}>
       <div className="xs-features__inner">
         <div>
           {heading ? <h2 className="xs-heading">{heading}</h2> : null}

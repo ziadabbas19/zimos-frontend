@@ -130,6 +130,18 @@ export function variantLabel(variant: { optionValues?: Record<string, string> | 
   return Object.values(variant.optionValues ?? {}).filter(Boolean).join(" / ");
 }
 
+/**
+ * The old price every variant shares, at the one price they all sell for: what
+ * can be said before one is chosen. Null when they differ, or none is reduced.
+ */
+export function sharedCompareAt(variants: StorefrontVariant[]): number | null {
+  const [first] = variants;
+  if (!first?.compareAtAmount) return null;
+  if (variants.some((v) => v.priceAmount !== first.priceAmount || v.compareAtAmount !== first.compareAtAmount)) return null;
+  const old = parseMoney(first.compareAtAmount);
+  return old > parseMoney(first.priceAmount) ? old : null;
+}
+
 export function discountPercent(price: number, compareAt: number | null): number | null {
   if (!compareAt || compareAt <= price) return null;
   return Math.round(((compareAt - price) / compareAt) * 100);

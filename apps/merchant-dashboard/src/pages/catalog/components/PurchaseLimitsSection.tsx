@@ -195,7 +195,8 @@ function LimitsForm({
 
   return (
     <form ref={form} onSubmit={submit} noValidate className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* One under the other: the section stands in the page's narrow side column. */}
+      <div className="grid gap-4">
         {KEYS.map((k) => {
           const id = `${baseId}-${k}`;
           const error = errors[k];

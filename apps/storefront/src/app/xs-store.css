@@ -86,6 +86,17 @@
   color: var(--xs-ink);
   font-weight: 600;
 }
+/* On a phone a product's trail is one line: its name is the title right under it. */
+@media (max-width: 639px) {
+  .xs-crumbs[data-named-below] .xs-crumbs__trail {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .xs-crumbs[data-named-below] .xs-crumbs__crumb:not(:first-child):last-child {
+    display: none;
+  }
+}
 /* The look's picture band (.xs-title, xs-pages.css and the look's own file), a little lower than an about page's. */
 .xs-crumbs[data-variant="title"] {
   padding-block: 64px;
@@ -137,9 +148,9 @@
   border-color: var(--xs-highlight, var(--xs-accent, var(--xs-button)));
   background: var(--xs-highlight, var(--xs-accent, var(--xs-button)));
 }
-/* On a band in the brand's colour the button turns to the band's own pair (page-renderer/layout.ts), or it is lost in it. */
-.brand-theme[data-xs-shell] [data-zt-bg="primary"] .zt-btn-primary,
-.brand-theme[data-xs-shell] [data-zt-bg="primary"] .zt-btn-primary:hover:not(:disabled) {
+/* On a band in the brand's colour, or one whose buttons stand out by its own pair, the button turns to the band's own pair (page-renderer/layout.ts), or it is lost in it. */
+.brand-theme[data-xs-shell] :is([data-zt-bg="primary"], [data-zt-buttons="contrast"]) .zt-btn-primary,
+.brand-theme[data-xs-shell] :is([data-zt-bg="primary"], [data-zt-buttons="contrast"]) .zt-btn-primary:hover:not(:disabled) {
   border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-on-primary);
@@ -238,6 +249,13 @@ main[data-xs-tabs] .zt-tab {
   font-family: var(--xs-display, var(--xs-sans));
   font-size: 16px;
 }
+/* A phone shares its width among them, each on as many lines as it needs: none runs past the edge. */
+@media (max-width: 639px) {
+  main[data-xs-tabs] .zt-tab {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+}
 main[data-xs-tabs] .zt-tab[aria-selected="true"] {
   border-color: var(--xs-accent, var(--xs-ink));
   color: var(--xs-ink);
@@ -298,6 +316,13 @@ main[data-page="catalog"] .zt-catalog-head {
 }
 .xs-products[data-framed][data-framed][data-framed] .xs-products__grid {
   margin-top: 0;
+}
+/* On the product's page its heading is one of that page's own ("Customer reviews"), not a home band's. */
+main[data-page] .zt-related .xs-products[data-framed][data-framed][data-framed] .xs-products__heading {
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 main[data-page] .zt-related .xs-products[data-framed][data-framed][data-framed] .xs-products__grid {
   margin-top: 20px;

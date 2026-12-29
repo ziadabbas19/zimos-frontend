@@ -450,6 +450,29 @@
 [dir="rtl"] .xs-slider[data-xs-look="24"] .xs-slider__slide[style*="--xs-bg:"] > .xs-slider__photo {
   transform: none;
 }
+/* Template 26's photograph (Khatab) is the other way round: drawn for an Arabic store, its dark
+   ground on the right, with nothing printed on it. A left-to-right store sees it mirrored, or
+   its white words would lie on the bright sink. */
+[dir="ltr"] .xs-slider[data-xs-look="24"] .xs-slider__slide[style*="/xs/26/slide-1"] {
+  background-image: none !important;
+  isolation: isolate;
+}
+[dir="ltr"] .xs-slider[data-xs-look="24"] .xs-slider__slide[style*="/xs/26/slide-1"] > .xs-slider__photo {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--xs-bg);
+  background-size: inherit;
+  background-position: inherit;
+  background-repeat: no-repeat;
+  transform: scaleX(-1);
+}
+@media (max-width: 767px) {
+  [dir="ltr"] .xs-slider[data-xs-look="24"] .xs-slider__slide[style*="/xs/26/slide-1"] > .xs-slider__photo {
+    background-image: var(--xs-bg-phone, var(--xs-bg));
+  }
+}
 
 /* --- trust cards (xs_features without a heading or picture): four in a row ---- */
 
@@ -760,6 +783,10 @@
 .xs-products[data-xs-look="24"][data-card-button] .xs-products__view {
   display: none;
 }
+.xs-products[data-xs-look="24"] .xs-products__under {
+  --xs-card-pad: 14px;
+  order: 1;
+}
 .xs-products[data-xs-look="24"] .xs-products__extras {
   --xs-card-pad: 14px;
   order: 3;
@@ -941,7 +968,9 @@
     gap: 10px;
     margin-top: 20px;
   }
+  /* A row that slides has no columns of the grid's: they squeezed its first two cards to nothing. */
   .xs-products[data-xs-look="24"] .xs-products__grid[data-layout="slider"] {
+    grid-template-columns: none;
     grid-auto-columns: 64%;
     column-gap: 10px;
   }

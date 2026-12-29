@@ -448,3 +448,13 @@
     animation: none;
   }
 }
+
+/* A product page on a phone: the order bar covers the end of the page, so the room for it goes under the store's footer, not above it. */
+@media (max-width: 47.99rem) {
+  div:has(> main[data-buy-bar]):has(+ footer) > main[data-buy-bar] {
+    padding-bottom: 0;
+  }
+  div:has(> main[data-buy-bar]) + footer {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}

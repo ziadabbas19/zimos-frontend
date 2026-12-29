@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { arrayMove } from "@dnd-kit/sortable";
 import { Button, cn } from "@store-builder/ui";
+import { pluralOf } from "@/lib/plural";
+import { Modal } from "@/components/Modal";
 import { IconArrowLeft, IconFunnels, IconPlus, IconSections, IconSliders, type IconComponent } from "@/components/icons";
 import { useSessionBool } from "@/lib/useSessionState";
 import { funnelsPause, funnelsProblemsOf, funnelsPublish, funnelsResume, type FunnelProblem, type PageTree } from "@store-builder/api-client";
@@ -10,6 +12,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { DataState, SkeletonBar } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
+import { Segmented } from "@/components/Segmented";
 import { Sheet, SheetBody, SheetFrame, SheetHeader } from "@/components/Sheet";
 import { useFunnelDraft } from "./FunnelDraft";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -33,7 +36,9 @@ import {
   type UiStepType,
 } from "./funnelAdapter";
 import { EDITOR_STRINGS, PAGE_STRINGS, STEP_TYPE_LABELS } from "./FunnelEditorPage.strings";
-import { funnelPreviewUrl, useStoreBaseUrl } from "./FunnelPublicLink";
+import { useStoreBaseUrl } from "@/lib/useStoreBaseUrl";
+import { FunnelPublicLink, funnelPreviewUrl } from "./FunnelPublicLink";
+import { starterTextSteps } from "./starterText";
 import { FUNNEL_LIST_STRINGS } from "./list/funnelListStrings";
 import { addStepAfter, applyStarterPlan, collectFunnelProblems, duplicateStep, groupProblems, insertStepOnEdge, newStep, removeStep, tidyFunnel } from "./funnelFlow";
 import { FunnelStepPageEditor } from "./FunnelStepPageEditor";
@@ -41,15 +46,19 @@ import { flowSteps, genericPagePath, genericPageTree, isGenericStep, type Generi
 import { linkPoint } from "./FlowLinkPoints";
 import { EditorHeader } from "./editor/EditorHeader";
 import { FlowCanvas } from "./editor/FlowCanvas";
+import { FlowPath } from "./editor/FlowPath";
+import { MAP_STRINGS } from "./canvas/strings";
+import { GenericPagesPanel } from "./GenericPagesPanel";
 import { StepInspector } from "./editor/StepInspector";
-import { StepsPane } from "./editor/StepsPane";
+import { StepsPane, focusStepName } from "./editor/StepsPane";
 import { STEP_TONE, STEP_TYPE_ORDER, StepIcon, entryKeysOf, indexOffers, loadOfferCatalog, mergeProblems } from "./editor/funnelMeta";
 
 // The editor's zones live in ./editor: funnelMeta (shared tables and helpers),
 // EditorHeader, StepsPane, FlowCanvas and StepInspector. This file keeps the
-// state, the handlers and the layout that places them: one bar, the map under
-// it filling the window, the steps and the selected step's details in side
-// panes on a wide screen and in bottom sheets on a phone.
+// state, the handlers and the layout that places them: one bar, and under it
+// the funnel as a path from top to bottom (FlowPath) or, one press away, as the
+// map (FlowCanvas) with the steps list beside it. The selected step's details
+// are a side pane on a wide screen and a bottom sheet on a phone.
 export { STEP_TYPES, validateFunnel } from "./editor/funnelMeta";
 
 /** A sheet, dialog, menu or popover is open: Escape is its own. */
@@ -64,6 +73,7 @@ export function FunnelEditorPage() {
   const toast = useToast();
   const t = useT(EDITOR_STRINGS);
   const listT = useT(FUNNEL_LIST_STRINGS);
+  const mapT = useT(MAP_STRINGS);
   const { language, locale } = useLocale();
   const describeError = useFunnelErrorMessage();
 
@@ -87,6 +97,8 @@ export function FunnelEditorPage() {
   /** The 422 problem list from the last failed publish. Cleared by the next edit. */
   const [serverProblems, setServerProblems] = useState<FunnelProblem[]>([]);
   const [showProblems, setShowProblems] = useState(false);
+  const [askExamples, setAskExamples] = useState(false);
+  const [showLink, setShowLink] = useState(false);
   const [view, setView] = useState<"flow" | "page">("flow");
   const [editingName, setEditingName] = useState(false);
   const [statusBusy, setStatusBusy] = useState(false);
@@ -94,6 +106,8 @@ export function FunnelEditorPage() {
   /** Desktop only — collapses the step list / inspector to a slim rail so the flow canvas can use their width. */
   const [stepsCollapsed, setStepsCollapsed] = useSessionBool("zimos:funnel-editor:steps-collapsed", false);
   const [inspectorCollapsed, setInspectorCollapsed] = useSessionBool("zimos:funnel-editor:inspector-collapsed", false);
+  /** The map instead of the path. Kept for the session, like the panes. */
+  const [mapView, setMapView] = useSessionBool("zimos:funnel-editor:map", false);
   /** From lg up the editor is three zones side by side; under it the map is the whole screen, with a bottom bar and sheets. */
   const wide = useMediaQuery(WIDE_QUERY, true);
   /** Below lg the side panes are sheets: the step list, the step types to add, the selected step's details. */
@@ -295,7 +309,8 @@ export function FunnelEditorPage() {
     }
   }
 
-  async function publish() {
+  /** `asWritten`: the merchant has seen which pages still hold example text and publishes anyway. */
+  async function publish(asWritten = false) {
     if (!funnel) return;
     setServerProblems([]);
     if (collectFunnelProblems(funnel, locale).length > 0) {
@@ -303,6 +318,11 @@ export function FunnelEditorPage() {
       toast.error(t.toastFixProblems);
       return;
     }
+    if (!asWritten && starterTextSteps(funnel).length > 0) {
+      setAskExamples(true);
+      return;
+    }
+    const firstTime = funnel.publishedRevisionNumber === null;
     const saved = await save();
     if (!saved) return;
     setStatusBusy(true);
@@ -310,7 +330,9 @@ export function FunnelEditorPage() {
       await funnelsPublish(apiClient, workspaceId, saved.id);
       await reloadFromServer();
       setHistoryVersion((n) => n + 1);
-      toast.success(t.toastPublished);
+      // The first time, the link is what the merchant came for: it is shown, not just announced.
+      if (firstTime) setShowLink(true);
+      else toast.success(t.toastPublished);
     } catch (err) {
       const found = funnelsProblemsOf(err);
       if (found.length > 0) {
@@ -351,7 +373,9 @@ export function FunnelEditorPage() {
    * tap on the same card raises its details.
    */
   function pressStep(key: string) {
-    if (!wide && key === selectedKey) {
+    // On the path nothing is dragged, so one tap is enough there.
+    if (!wide && (key === selectedKey || !onMap)) {
+      selectStep(key);
       setDetailsSheetOpen(true);
       return;
     }
@@ -422,6 +446,9 @@ export function FunnelEditorPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // An empty funnel starts on the map's templates, whichever view is chosen.
+  const onMap = mapView || (funnel?.steps.length ?? 0) === 0;
+
   // The page view edits the selected step, or the first one when none is selected.
   const pageStep = selected ?? funnel?.steps[0] ?? null;
   const pageOffer = pageStep?.offerId ? offerIndex.get(pageStep.offerId) : undefined;
@@ -467,16 +494,34 @@ export function FunnelEditorPage() {
   }
 
   const inFlow = view === "flow";
-  // The details pane (wide) or sheet (phone) shows the selected step; it is the same StepInspector in both.
-  const inspector = selected ? (
+  const flowFunnel = { ...funnel, steps: flowSteps(funnel.steps, funnel.edges) };
+  // Outside the bars' own menus there is one switch, and nothing to switch while the funnel is empty.
+  const viewSwitch = (
+    <Segmented
+      size="sm"
+      label={mapT.views}
+      value={onMap ? "map" : "path"}
+      onChange={(next) => setMapView(next === "map")}
+      options={[
+        { value: "path", label: mapT.viewPath },
+        { value: "map", label: mapT.viewMap },
+      ]}
+    />
+  );
+  // The details pane (wide) or sheet (phone) shows the selected step; it is the same StepInspector in both. The sheet has its own title and close button.
+  const inspector = (hideHeader: boolean) => selected ? (
     <StepInspector
       key={selected.key}
+      hideHeader={hideHeader}
       funnel={funnel}
       step={selected}
       problems={grouped.byStep.get(selected.key) ?? []}
       catalog={catalog.data}
       catalogLoading={catalog.loading}
       catalogError={catalog.error}
+      onOfferCreated={(offer) =>
+        catalog.setData((entries) => (entries ?? []).map((e) => (e.product.id === offer.productId ? { ...e, offers: [...e.offers, offer] } : e)))
+      }
       onChange={(changes) => updateStep(selected.key, changes)}
       onEdgesChange={(edges) => patch((f) => ({ ...f, edges }))}
       onEditPage={() => {
@@ -567,6 +612,7 @@ export function FunnelEditorPage() {
         showProblems={showProblems}
         onShowProblemsChange={setShowProblems}
         onShowStep={showStep}
+        onWriteStep={openPage}
         historyVersion={historyVersion}
         onRolledBack={() => {
           void reloadFromServer().catch((err) => toast.error(describeError(err)));
@@ -576,7 +622,8 @@ export function FunnelEditorPage() {
           wide
             ? {
                 start: !stepsCollapsed,
-                onStart: () => setStepsCollapsed(!stepsCollapsed),
+                // The path is the list of steps: the pane beside it would say everything twice.
+                onStart: onMap ? () => setStepsCollapsed(!stepsCollapsed) : null,
                 end: !inspectorCollapsed,
                 onEnd: () => setInspectorCollapsed(!inspectorCollapsed),
               }
@@ -622,6 +669,7 @@ export function FunnelEditorPage() {
       {inFlow && (
         <div className="flex min-h-0 flex-1">
           {wide &&
+            onMap &&
             (stepsCollapsed ? (
               <div
                 data-slot="editor-panel"
@@ -634,15 +682,40 @@ export function FunnelEditorPage() {
                 </button>
               </div>
             ) : (
-              <div data-slot="editor-panel" data-side="start" className={cn("w-64 border-e", PANE, PANE_FILL)}>
+              <div data-slot="editor-panel" data-side="start" className={cn("w-72 border-e", PANE, PANE_FILL)}>
                 {stepsPane(false)}
               </div>
             ))}
 
           {/* The map fills what is left and scrolls inside its own box, whatever height it asks for. */}
           <div data-slot="funnel-stage" className="flex min-h-0 min-w-0 flex-1 flex-col *:min-h-0! *:flex-1">
-            <FlowCanvas
-              funnel={{ ...funnel, steps: flowSteps(funnel.steps, funnel.edges) }}
+            {!onMap && (
+              <FlowPath
+                funnel={flowFunnel}
+                entryKey={entryKeys.length === 1 ? entryKeys[0] : null}
+                selectedKey={selectedKey}
+                problemsByStep={grouped.byStep}
+                offerIndex={offerIndex}
+                catalogLoaded={catalog.data !== null}
+                onSelect={pressStep}
+                onAddAfter={addAfter}
+                onInsert={insertOnEdge}
+                onOpenPage={openPage}
+                onRenameStep={(step) => {
+                  selectStep(step.key);
+                  if (!wide) setDetailsSheetOpen(true);
+                  focusStepName();
+                }}
+                onDuplicateStep={copyStep}
+                onDeleteStep={setPendingDelete}
+                leading={viewSwitch}
+              >
+                <GenericPagesPanel funnel={funnel} selectedKey={selectedKey} onAdd={addGenericPage} onOpen={openPage} onDelete={setPendingDelete} />
+              </FlowPath>
+            )}
+            {onMap && funnel.steps.length > 0 && <div className="flex min-h-14 flex-none! items-center bg-paper px-3 py-2 md:px-5">{viewSwitch}</div>}
+            {onMap && <FlowCanvas
+              funnel={flowFunnel}
               entryKey={entryKeys.length === 1 ? entryKeys[0] : null}
               selectedKey={selectedKey}
               problemsByStep={grouped.byStep}
@@ -662,10 +735,10 @@ export function FunnelEditorPage() {
                 patch(() => linkPoint({ ...next, edges: next.edges.slice(0, -1) }, fromKey, key, point));
                 setSelectedKey(key);
               }}
-            />
+            />}
           </div>
 
-          {wide && inspector && !inspectorCollapsed && (
+          {wide && selected && !inspectorCollapsed && (
             <aside
               data-slot="editor-panel"
               data-side="end"
@@ -676,13 +749,13 @@ export function FunnelEditorPage() {
                 PANE
               )}
             >
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{inspector}</div>
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{inspector(false)}</div>
             </aside>
           )}
         </div>
       )}
 
-      {inFlow && !wide && (
+      {inFlow && !wide && onMap && (
         <EditorDock
           onSteps={() => setStepsSheetOpen(true)}
           onAdd={() => setAddSheetOpen(true)}
@@ -723,7 +796,7 @@ export function FunnelEditorPage() {
 
           <SheetFrame open={inFlow && detailsSheetOpen && selected !== null} onOpenChange={setDetailsSheetOpen} side="bottom" size="md">
             <SheetHeader title={<span dir="auto">{selected?.name ?? t.detailsPanel}</span>} description={selected ? textIn(STEP_TYPE_LABELS, locale)[selected.type] : undefined} />
-            <SheetBody className="p-0">{inspector}</SheetBody>
+            <SheetBody className="p-0">{inspector(true)}</SheetBody>
           </SheetFrame>
         </>
       )}
@@ -742,6 +815,41 @@ export function FunnelEditorPage() {
           deleteStep(pendingDelete);
         }}
       />
+
+      <ConfirmDialog
+        open={askExamples}
+        title={t.examplesTitle}
+        description={t.examplesBody}
+        confirmLabel={t.examplesPublish}
+        cancelLabel={t.examplesBack}
+        onCancel={() => setAskExamples(false)}
+        onConfirm={() => {
+          setAskExamples(false);
+          void publish(true);
+        }}
+      >
+        <ul className="list-disc space-y-1 ps-5 text-sm text-ink">
+          {starterTextSteps(funnel).map((s) => (
+            <li key={s.key}>
+              <bdi>{s.name}</bdi> <span className="text-ink-soft">({pluralOf(t, "examplesCount", s.count)})</span>
+            </li>
+          ))}
+        </ul>
+      </ConfirmDialog>
+
+      <Modal
+        open={showLink}
+        onClose={() => setShowLink(false)}
+        title={t.publishedTitle}
+        description={t.publishedBody}
+        footer={
+          <Button type="button" onClick={() => setShowLink(false)}>
+            {t.publishedDone}
+          </Button>
+        }
+      >
+        <FunnelPublicLink funnel={funnel} />
+      </Modal>
 
       {/* Leaving with unsaved work asks once: save and go, go without saving, or stay. */}
       <ConfirmDialog
@@ -876,35 +984,16 @@ function EditorSkeleton({ label }: { label: string }) {
         <SkeletonBar className="w-16" />
         <SkeletonBar className="ms-auto h-6 w-28" />
       </div>
-      <div aria-hidden className="flex min-h-0 flex-1">
-        <div data-slot="editor-panel" data-side="start" className="hidden w-64 shrink-0 flex-col gap-4 border-e border-line bg-paper-raised p-4 lg:flex">
-          <SkeletonBar className="w-20" />
-          {["w-4/5", "w-3/5", "w-2/3", "w-1/2", "w-3/4"].map((width, i) => (
-            <div key={i} className="flex items-center gap-3">
-              <SkeletonBar className="size-8 shrink-0" />
-              <SkeletonBar className={width} />
+      <div aria-hidden data-slot="funnel-stage" className="flex min-h-0 flex-1 flex-col items-center gap-14 overflow-hidden bg-paper px-3 pt-16">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} data-slot="funnel-ghost" className="h-28 w-full max-w-[520px] shrink-0 rounded-[1.25rem] bg-paper-raised p-4 shadow-[var(--shadow-card)] ring-1 ring-line">
+            <div className="flex items-center gap-2.5">
+              <SkeletonBar className="size-10 shrink-0" />
+              <SkeletonBar className="w-32" />
             </div>
-          ))}
-        </div>
-        <div data-slot="funnel-stage" className="flex min-w-0 flex-1 items-center gap-8 overflow-hidden bg-paper px-6 lg:gap-12 lg:px-10">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} data-slot="funnel-ghost" className="h-40 w-52 shrink-0 rounded-[1.25rem] bg-paper-raised p-4 shadow-[var(--shadow-card)] ring-1 ring-line">
-              <div className="flex items-center gap-2.5">
-                <SkeletonBar className="size-8 shrink-0" />
-                <SkeletonBar className="w-24" />
-              </div>
-              <SkeletonBar className="mt-4 h-14 w-full rounded-xl" />
-              <SkeletonBar className="mt-3 w-2/3" />
-            </div>
-          ))}
-        </div>
-      </div>
-      <div aria-hidden data-slot="editor-dock" className="shrink-0 border-t border-line bg-paper-raised px-3 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">
-        <div className="mx-auto grid h-12 max-w-md grid-cols-3 items-center justify-items-center gap-2">
-          <SkeletonBar className="h-7 w-12" />
-          <SkeletonBar className="h-7 w-12" />
-          <SkeletonBar className="h-7 w-12" />
-        </div>
+            <SkeletonBar className="mt-4 w-2/5" />
+          </div>
+        ))}
       </div>
     </div>
   );

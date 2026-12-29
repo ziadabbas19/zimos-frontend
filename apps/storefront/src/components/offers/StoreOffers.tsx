@@ -22,6 +22,7 @@ import { markAddSource } from "@/lib/addSource";
 import { orderBumpOf, type OrderBumpOffer } from "@/lib/commerce";
 import { useCopy, useStore } from "@/lib/StoreContext";
 import { OrderBumpCard } from "../checkout/OrderBumpCard";
+import { ShippingFee } from "../checkout/ShippingFee";
 import { CheckIcon } from "../Icons";
 import { ProductCard } from "../ProductCard";
 import { btnPrimary, btnSecondary, card } from "../ui";
@@ -215,7 +216,7 @@ export function CrossSellStrip({
         </h3>
         <ul className="mt-3 flex snap-x gap-3 overflow-x-auto pb-2" onClickCapture={() => markAddSource("cross_sell", ruleId)}>
           {products.map((product) => (
-            <li key={product.id} className="w-40 shrink-0 snap-start">
+            <li key={product.id} className="w-44 shrink-0 snap-start">
               <ProductCard product={product} currency={store?.currency ?? "EGP"} locale={locale} from="cross_sell" />
             </li>
           ))}
@@ -256,7 +257,7 @@ export function ThankYouUpsell({
   orderNumber: string | null;
   onAccepted?: (order: StorefrontUpsellAccepted) => void;
 }) {
-  const { locale, money } = useStore();
+  const { locale, money, t } = useStore();
   const text = useCopy(TEXT, locale);
   const [offer, setOffer] = useState<StorefrontUpsell | null>(null);
   const [state, setState] = useState<"idle" | "busy" | "declined">("idle");
@@ -351,7 +352,15 @@ export function ThankYouUpsell({
       </div>
       <OfferVariantPicker product={product} value={chosenId ?? offer.variantId} onChange={setChosenId} disabled={state === "busy"} />
       <OfferTimer {...countdown} />
-      {offer.followOn && <p className="mt-2 text-xs text-ink-soft">{text.upsellFollowOnHint}</p>}
+      {/* An order of its own, but the shipping was paid with the first one (backend offers/upsellFollowOn.js). */}
+      {offer.followOn && (
+        <>
+          <p className="mt-2 text-sm font-medium text-ink">
+            {t.checkout.shippingFee}: <ShippingFee line={{ kind: "free" }} currency={offer.currency} />
+          </p>
+          <p className="mt-1 text-xs text-ink-soft">{text.upsellFollowOnHint}</p>
+        </>
+      )}
       <p role="alert" className="mt-3 text-sm font-medium text-danger empty:hidden">
         {error}
       </p>

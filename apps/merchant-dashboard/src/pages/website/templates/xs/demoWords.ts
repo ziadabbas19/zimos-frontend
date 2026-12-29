@@ -39,8 +39,13 @@ export function demoWordCount(value: unknown, words: Record<string, string>, key
 
 const DICTIONARIES = import.meta.glob<{ look: string; strings: Record<string, string> }>("./ar/xs*.ar.json", { import: "default" });
 
+/** The merchants' stores offered as templates, under the look whose header they wear: a store only knows its look. */
+const OWN_TEMPLATES: Readonly<Record<string, string>> = { "23": "25", "15": "26" };
+
 /** A template's sample words, English to Arabic; null for a template that has none. */
 export async function loadDemoWords(look: string): Promise<Record<string, string> | null> {
-  const load = DICTIONARIES[`./ar/xs${look}.ar.json`];
-  return load ? (await load()).strings : null;
+  const loads = [OWN_TEMPLATES[look], look].flatMap((key) => (key && DICTIONARIES[`./ar/xs${key}.ar.json`]) || []);
+  if (loads.length === 0) return null;
+  // The look's own words last: they are the ones kept where both say the same thing.
+  return Object.assign({}, ...(await Promise.all(loads.map((load) => load()))).map((file) => file.strings));
 }

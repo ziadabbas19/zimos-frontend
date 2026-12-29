@@ -63,10 +63,16 @@ function bindingsOf(element: PageElement): Record<string, string> {
   return out;
 }
 
+/** The product the merchant chose for the whole page (the funnel wizard, the editor's "Page product"); "" when none. */
+export function chosenPageProductId(tree: PageTree | null): string {
+  const own = (tree as { productId?: unknown } | null)?.productId;
+  return typeof own === "string" && UUID.test(own) ? own : "";
+}
+
 /** The page's product id: the tree's own, else the first product element's; "" when none names one. */
 export function pageProductId(tree: PageTree | null): string {
-  const own = (tree as { productId?: unknown } | null)?.productId;
-  if (typeof own === "string" && UUID.test(own)) return own;
+  const own = chosenPageProductId(tree);
+  if (own) return own;
   for (const element of elementsOf(tree)) {
     if (!PRODUCT_TYPES.has(element.type)) continue;
     const id = (element.props as Record<string, unknown> | undefined)?.productId;

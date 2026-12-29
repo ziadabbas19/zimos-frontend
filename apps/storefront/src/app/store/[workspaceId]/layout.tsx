@@ -62,6 +62,7 @@ import { storeFontRules } from "@/lib/storeFonts";
 import { EARLY_TAPS_SCRIPT, EarlyTapsReady } from "@/lib/earlyTaps";
 import { ThemeChrome } from "@/components/shell/ThemeChrome";
 import { buyBarIsCard } from "@/lib/phoneBar";
+import { readDiscountBadge } from "@/lib/discountBadgeSetting";
 import { readCardExtras } from "@/lib/xsCard";
 import { StoreNavFrame } from "@/components/shell/StoreNavFrame";
 
@@ -216,6 +217,7 @@ export default async function StoreLayout({
     xsPages: readXsStorePages(store.themeSettings),
     buyBarCard: buyBarIsCard(store.themeSettings),
     cardExtras: readCardExtras(store.themeSettings?.xsTokens),
+    discountBadge: readDiscountBadge(store.themeSettings?.discountBadge),
     cartSuggestions: store.themeSettings?.cartSuggestions === true,
     deliveryDays: store.themeSettings?.deliveryDays === true,
     // The store's own words on its shop pages (lib/storeWords).

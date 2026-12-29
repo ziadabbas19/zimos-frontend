@@ -57,7 +57,7 @@ export function ChoiceCard({
         {leading && <span className="flex shrink-0 items-center justify-center">{leading}</span>}
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-2">
-            <span className="min-w-0 truncate text-[15px] leading-6 font-semibold text-ink" dir="auto">
+            <span className="line-clamp-2 min-w-0 break-words text-[15px] leading-6 font-semibold text-ink" dir="auto">
               {title}
             </span>
             {badge}

@@ -66,7 +66,7 @@ describe("ProductSpecsSection", () => {
     const field = await screen.findByDisplayValue("Cotton");
     await user.clear(field);
     await user.type(field, "Linen");
-    await user.click(await screen.findByRole("button", { name: "Save specifications" }));
+    await user.click(await screen.findByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(callsTo(calls, "PUT", "/product-specs/products/prod_1")).toHaveLength(1));
     expect(callsTo(calls, "PUT", "/product-specs/products/prod_1")[0].body).toMatchObject({ values: { key_1: "Linen" } });

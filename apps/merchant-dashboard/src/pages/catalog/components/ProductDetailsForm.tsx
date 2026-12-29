@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Card, CardContent, cn } from "@store-builder/ui";
 import {
   isApiErrorCode,
@@ -30,6 +30,7 @@ import { Select } from "@/components/Select";
 import { IconProduct, IconTag } from "@/components/icons";
 import { useCatalogLabels } from "../catalogLabels";
 import { ProductImagesSection } from "./ProductImagesSection";
+import { SectionSaveBar } from "../product/saveQueue";
 
 const STATUSES: ProductStatus[] = ["draft", "active", "archived"];
 const TYPES: ProductType[] = ["physical", "digital", "service"];
@@ -78,7 +79,6 @@ const STRINGS = {
     saving: "Saving…",
     uploading: "Uploading images…",
     create: "Create product",
-    saveBasics: "Save basics",
     createdToast: "“{name}” created.",
     savedToast: "Product details saved.",
     shippingMode: "Shipping",
@@ -133,7 +133,6 @@ const STRINGS = {
     saving: "جارٍ الحفظ…",
     uploading: "جارٍ رفع الصور…",
     create: "إنشاء المنتج",
-    saveBasics: "حفظ البيانات الأساسية",
     createdToast: "تم إنشاء “{name}”.",
     savedToast: "تم حفظ بيانات المنتج.",
     shippingMode: "الشحن",
@@ -157,11 +156,18 @@ const VARIANT_FIELD: Record<string, string> = {
   "variant.weightGrams": "weight",
 };
 
+/** The tags typed in the one box, split on an English or an Arabic comma. */
+const tagList = (text: string) =>
+  text
+    .split(/[,،]/)
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+
 interface Props {
   mode: "create" | "edit";
   product?: Product;
   onCreated?: (product: Product) => void;
-  onSaved?: () => void;
+  onSaved?: () => void | Promise<void>;
 }
 
 export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props) {
@@ -193,10 +199,43 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
   const [weight, setWeight] = useState("");
   const [allowOverselling, setAllowOverselling] = useState(false);
 
+  const form = useRef<HTMLFormElement>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [mediaError, setMediaError] = useState<string | null>(null);
+
+  /** What is saved, as the fields of an edit show it. */
+  const saved = {
+    name: product?.name ?? "",
+    description: product?.description ?? "",
+    status: product?.status ?? "active",
+    productType: product?.productType ?? "physical",
+    tags: (product?.tags ?? []).join(", "),
+    shippingMode: product?.shippingMode ?? "standard",
+    extraFee: minorToMajorInput(product?.shippingExtraAmount ?? null),
+  } as const;
+  const dirty =
+    !isCreate &&
+    (name.trim() !== saved.name.trim() ||
+      description.trim() !== saved.description.trim() ||
+      status !== saved.status ||
+      productType !== saved.productType ||
+      tagList(tags).join() !== tagList(saved.tags).join() ||
+      shippingMode !== saved.shippingMode ||
+      (shippingMode === "extra_fee" && extraFee.trim() !== saved.extraFee));
+
+  function discard() {
+    setName(saved.name);
+    setDescription(saved.description);
+    setStatus(saved.status);
+    setProductType(saved.productType);
+    setTags(saved.tags);
+    setShippingMode(saved.shippingMode);
+    setExtraFee(saved.extraFee);
+    setFieldErrors({});
+    setFormError(null);
+  }
 
   /** A draft put on sale on its own: what else is being typed in the form stays unsaved. */
   async function publishNow() {
@@ -260,10 +299,7 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
       description: description.trim(),
       status,
       productType,
-      tags: tags
-        .split(/[,،]/)
-        .map((tag) => tag.trim())
-        .filter(Boolean),
+      tags: tagList(tags),
       // The fee goes with "extra_fee" only; any other mode clears it server-side.
       shippingMode,
       shippingExtraAmount: extraFeeMinor,
@@ -289,7 +325,7 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
       } else if (product) {
         await apiClient.updateProduct(workspaceId, product.id, basics);
         toast.success(t.savedToast);
-        onSaved?.();
+        await onSaved?.();
       }
     } catch (err) {
       const fields: Record<string, string> = {};
@@ -387,7 +423,7 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
   );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form ref={form} onSubmit={handleSubmit} className="space-y-6">
       <div className={cn(isCreate && "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]")}>
       <div className="min-w-0 space-y-6">
       <Card>
@@ -543,17 +579,22 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
       )}
       </div>
 
-      <div className="flex justify-end">
-        <Button type="submit" disabled={saving || imagesUploading > 0}>
-          {saving
-            ? t.saving
-            : imagesUploading > 0
-              ? t.uploading
-              : isCreate
-                ? t.create
-                : t.saveBasics}
-        </Button>
-      </div>
+      {isCreate ? (
+        <div className="flex justify-end">
+          <Button type="submit" disabled={saving || imagesUploading > 0}>
+            {saving ? t.saving : imagesUploading > 0 ? t.uploading : t.create}
+          </Button>
+        </div>
+      ) : (
+        <SectionSaveBar
+          section={t.basics}
+          dirty={dirty}
+          saving={saving}
+          error={formError ?? Object.values(fieldErrors).find(Boolean) ?? null}
+          onSave={() => form.current?.requestSubmit()}
+          onDiscard={discard}
+        />
+      )}
     </form>
   );
 }

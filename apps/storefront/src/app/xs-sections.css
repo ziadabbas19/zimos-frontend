@@ -776,6 +776,29 @@ section:has(.xs-banners[data-xs-look="01"]) + section .xs-banners[data-xs-look="
 .xs-products:is([data-xs-look="04"], [data-xs-look="06"], [data-xs-look="09"], [data-xs-look="10"], [data-xs-look="15"], [data-xs-look="21"], [data-xs-look="22"]) .xs-products__extras {
   align-items: center;
 }
+/* The card's words in the middle, and the discount badge under the picture (lib/xsCard `centred`, `badgeUnder`). */
+.xs-products[data-card-centred][data-card-centred] :is(.xs-products__meta, .xs-products__extras) {
+  align-items: center;
+  text-align: center;
+}
+.xs-products[data-card-centred][data-card-centred] :is(.xs-products__price, .xs-products__colours) {
+  justify-content: center;
+}
+.xs-products[data-card-centred][data-card-centred] :is(.xs-products__name, .xs-products__price) {
+  align-self: stretch;
+  text-align: center;
+}
+.xs-products__under {
+  padding: 10px var(--xs-card-pad, 0px) 0;
+}
+.xs-products[data-card-centred] .xs-products__under {
+  text-align: center;
+}
+.xs-products[data-xs-look] .xs-products__under > .xs-products__badge {
+  position: static;
+  display: inline-block;
+  transform: none;
+}
 /* Level along the row, whatever the names above it took. */
 .xs-products__card:has(> .xs-products__extras) {
   display: flex;

@@ -198,7 +198,7 @@ export function EditInPlace({
             if (event.key === "Enter" || event.key === " ") event.stopPropagation();
           }}
           className={cn(
-            "group/eip relative -mx-1.5 inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-lg px-1.5 text-start",
+            "group/eip relative -mx-1.5 inline-flex max-w-[calc(100%+0.75rem)] cursor-pointer items-center gap-1.5 rounded-lg px-1.5 text-start",
             "transition-[scale] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
             "focus-visible:outline-2 focus-visible:outline-primary active:scale-[0.97] pointer-coarse:min-h-11 pointer-coarse:min-w-11",
             saving && "cursor-progress",

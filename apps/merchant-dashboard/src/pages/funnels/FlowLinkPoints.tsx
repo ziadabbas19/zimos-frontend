@@ -133,9 +133,9 @@ const DOT_TONE: Record<UiEdgeCondition, { dot: string; chip: string }> = {
 
 /**
  * A card's dots, on its end edge. Drag one to a card, or press it to pick a
- * step. An offer's two answers are always named beside their dots; the other
- * ways out are named while they lead nowhere yet, or when `showLabels` is on
- * (the card is selected).
+ * step. A way out is named while it leads
+ * nowhere yet, or when `showLabels` is on (the card is selected): once linked,
+ * its arrow carries the word and a second one would lie over it.
  */
 export function LinkPoints({
   step,
@@ -157,7 +157,7 @@ export function LinkPoints({
   onDrag: (drag: LinkDrag | null) => void;
   onDrop: (drag: LinkDrag) => void;
   onPick: (point: LinkPoint, toKey: string | null) => void;
-  /** Name every dot, not only an offer's answers and the dots that lead nowhere. Default false. */
+  /** Name every dot, not only the ones that lead nowhere yet. Default false. */
   showLabels?: boolean;
   /** The map's zoom: the list a dot opens is drawn at its real size whatever the zoom. Default 1. */
   zoom?: number;
@@ -208,8 +208,7 @@ export function LinkPoints({
         const target = edge ? steps.find((s) => s.key === edge.toStepKey) : undefined;
         const label = fmt(t.link, { label: point.label });
         const tone = DOT_TONE[point.condition];
-        const isAnswer = point.condition === "accepted_offer" || point.condition === "declined_offer";
-        const named = isAnswer || showLabels || !target;
+        const named = showLabels || !target;
         return (
           <div
             key={point.id}

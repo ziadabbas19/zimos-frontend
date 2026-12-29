@@ -80,6 +80,8 @@ export interface HeaderLook {
   logoImage?: string;
   /** The store's name in the template's lettering instead of any logo picture (`logo.name`). */
   logoAsName?: boolean;
+  /** Never the template's own logo (`logo.template: false`): the store's, else its name. Set by a template whose sections are another look's. */
+  noTemplateLogo?: boolean;
   /** Where each part of an imported template's header stands (xsShellLayout.ts), as saved; absent: the template's. */
   zones?: unknown;
   showCart: boolean;
@@ -118,6 +120,8 @@ export interface FooterLook {
   logoImage?: string;
   /** The store's name in the template's lettering instead of any logo picture (`logo.name`). */
   logoAsName?: boolean;
+  /** Never the template's own logo (`logo.template: false`): the store's, else its name. Set by a template whose sections are another look's. */
+  noTemplateLogo?: boolean;
   /** An imported template's footer columns and bottom line (xsShellLayout.ts), as saved; absent: the template's. */
   columns?: unknown;
   bottom?: unknown;
@@ -185,7 +189,7 @@ function restOf(saved: Blob | null, owned: readonly string[]): Blob {
 
 const LINK_KEYS = ["label", "href", "kind"] as const;
 const GROUP_KEYS = ["title", "links"] as const;
-const LOGO_KEYS = ["size", "align", "image", "name"] as const;
+const LOGO_KEYS = ["size", "align", "image", "name", "template"] as const;
 const HEADER_SHOW_KEYS = ["cart", "language", "theme", "trackOrder"] as const;
 const FOOTER_SHOW_KEYS = ["brand", "links", "help"] as const;
 
@@ -344,6 +348,7 @@ export function readHeaderLook(rawHeader: unknown): HeaderLook {
     logoAlign: logo?.align === "center" ? "center" : "start",
     ...(typeof logo?.image === "string" && logo.image.trim() ? { logoImage: logo.image.trim() } : {}),
     ...(logo?.name === true ? { logoAsName: true } : {}),
+    ...(logo?.template === false ? { noTemplateLogo: true } : {}),
     ...(header.zones !== undefined ? { zones: header.zones } : {}),
     showCart: readShow(show, "cart"),
     showLanguage: readShow(show, "language"),
@@ -387,6 +392,7 @@ export function readFooterLook(rawFooter: unknown): FooterLook {
       ? { logoImage: String(objectOf(footer.logo)?.image).trim() }
       : {}),
     ...(objectOf(footer.logo)?.name === true ? { logoAsName: true } : {}),
+    ...(objectOf(footer.logo)?.template === false ? { noTemplateLogo: true } : {}),
     ...(footer.columns !== undefined ? { columns: footer.columns } : {}),
     ...(footer.bottom !== undefined ? { bottom: footer.bottom } : {}),
     ...(footer.features !== undefined ? { features: footer.features } : {}),
@@ -449,6 +455,7 @@ export function writeHeader(existing: unknown, header: HeaderLook, announcement:
   if (header.logoAlign !== "start") logo.align = header.logoAlign;
   if (header.logoImage) logo.image = header.logoImage;
   if (header.logoAsName) logo.name = true;
+  if (header.noTemplateLogo) logo.template = false;
   if (Object.keys(logo).length > 0) next.logo = logo;
   delete next.zones;
   if (header.zones !== undefined) next.zones = header.zones;
@@ -480,10 +487,11 @@ export function writeFooter(existing: unknown, footer: FooterLook): Blob | undef
   delete next.sizes;
   const footerSizes = writeSizes(before?.sizes, FOOTER_SIZES, footer.sizes);
   if (footerSizes) next.sizes = footerSizes;
-  const footerLogo: Blob = restOf(objectOf(before?.logo), ["image", "name"]);
+  const footerLogo: Blob = restOf(objectOf(before?.logo), ["image", "name", "template"]);
   delete next.logo;
   if (footer.logoImage) footerLogo.image = footer.logoImage;
   if (footer.logoAsName) footerLogo.name = true;
+  if (footer.noTemplateLogo) footerLogo.template = false;
   if (Object.keys(footerLogo).length > 0) next.logo = footerLogo;
   delete next.columns;
   delete next.bottom;
@@ -540,6 +548,7 @@ export function sameHeader(a: HeaderLook, b: HeaderLook): boolean {
     a.logoAlign === b.logoAlign &&
     (a.logoImage ?? "") === (b.logoImage ?? "") &&
     Boolean(a.logoAsName) === Boolean(b.logoAsName) &&
+    Boolean(a.noTemplateLogo) === Boolean(b.noTemplateLogo) &&
     a.showCart === b.showCart &&
     a.showLanguage === b.showLanguage &&
     a.showTheme === b.showTheme &&
@@ -574,6 +583,7 @@ export function sameFooter(a: FooterLook, b: FooterLook): boolean {
     a.showHelp === b.showHelp &&
     (a.logoImage ?? "") === (b.logoImage ?? "") &&
     Boolean(a.logoAsName) === Boolean(b.logoAsName) &&
+    Boolean(a.noTemplateLogo) === Boolean(b.noTemplateLogo) &&
     sameColors(a.colors, b.colors) &&
     sameSizes(a.sizes, b.sizes)
   );

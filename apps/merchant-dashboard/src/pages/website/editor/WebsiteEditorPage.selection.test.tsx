@@ -161,3 +161,15 @@ describe("an element picked on the page", () => {
     expect(screen.queryByText("Delete this section?")).toBeNull();
   });
 });
+
+describe("the language the store is shown in", () => {
+  it("is the store's own, whatever the dashboard's is, until the merchant asks for the other", async () => {
+    serve();
+    const english = { currentWorkspace: { ...testWorkspace, themeSettings: { shopperDisplay: { locale: "en" } } } };
+    const { user } = renderWithProviders(<WebsiteEditorPage />, { route: "/website/w1/edit", path: "/website/:websiteId/edit", workspace: english });
+    await screen.findByRole("button", { name: "Sections" });
+    expect(preview.props.locale).toBe("en");
+    await user.click(screen.getByRole("radio", { name: "عربي" }));
+    expect(preview.props.locale).toBe("ar");
+  });
+});

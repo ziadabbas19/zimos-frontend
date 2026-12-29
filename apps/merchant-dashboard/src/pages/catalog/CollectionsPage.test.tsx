@@ -11,7 +11,7 @@ const collection = (id: string, name: string, parentId: string | null, position:
 const tree = [
   collection("men", "Men", null, 0, 3),
   collection("shirts", "Shirts", "men", 0, 2),
-  collection("women", "Women", null, 1),
+  collection("women", "Women", null, 1, 1),
 ];
 
 describe("CollectionsPage", () => {
@@ -50,6 +50,26 @@ describe("CollectionsPage", () => {
     );
   });
 
+  it("folds the empty ones away, and a move keeps their place", async () => {
+    workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner" });
+    api.listCollections.mockResolvedValue([collection("furniture", "Furniture", null, 0), collection("sets", "Sets", null, 1, 4), collection("food", "Food", null, 2), collection("robes", "Robes", null, 3, 2)]);
+    api.reorderCollections.mockResolvedValue({ changed: 1 });
+    const { user } = renderWithProviders(<CollectionsPage />);
+
+    await screen.findByText("Sets");
+    expect(screen.queryByText("Furniture")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Move Robes up" }));
+    await waitFor(() => expect(api.reorderCollections).toHaveBeenCalled());
+    // Food stays under Sets, Furniture stays first.
+    expect(api.reorderCollections.mock.calls[0][1]).toEqual([
+      { id: "robes", parentId: null, position: 1 },
+      { id: "sets", parentId: null, position: 2 },
+      { id: "food", parentId: null, position: 3 },
+    ]);
+    await user.click(screen.getByRole("button", { name: "Show 2 empty collections" }));
+    expect(screen.getByText("Furniture")).toBeInTheDocument();
+  });
+
   it("puts the tree back when the server refuses a move", async () => {
     workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner" });
     api.listCollections.mockResolvedValue(tree);
@@ -65,7 +85,7 @@ describe("CollectionsPage", () => {
 
   it("deletes the empty collections together, once asked, and leaves one that holds another", async () => {
     workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", role: "owner" });
-    api.listCollections.mockResolvedValue([...tree, collection("kids", "Kids", null, 2), collection("toys", "Toys", "kids", 0)]);
+    api.listCollections.mockResolvedValue([tree[0], tree[1], collection("women", "Women", null, 1), collection("kids", "Kids", null, 2), collection("toys", "Toys", "kids", 0)]);
     api.deleteCollection.mockResolvedValue(undefined as never);
     const { user } = renderWithProviders(<CollectionsPage />);
 

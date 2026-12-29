@@ -1,7 +1,6 @@
-import { useState, type FormEvent } from "react";
-import { Alert, Button, Card, CardContent } from "@store-builder/ui";
+import { useRef, useState, type FormEvent } from "react";
+import { Alert } from "@store-builder/ui";
 import type { Product } from "@store-builder/api-client";
-import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -10,10 +9,11 @@ import { storeHost } from "@/lib/storeAddress";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Field, TextField } from "@/components/Field";
-import { ToneIcon } from "@/components/IconTile";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
 import { IconSearch } from "@/components/icons";
+import { ProductPageCard } from "./ProductPageCard";
+import { SectionSaveBar } from "../product/saveQueue";
 
 const STRINGS = {
   en: {
@@ -32,8 +32,6 @@ const STRINGS = {
     noindexHint: "Google won't list this page and it leaves the sitemap; the link still works.",
     count: "{n} / {max}",
     preview: "Google preview",
-    save: "Save",
-    saving: "Saving…",
     saved: "Search settings saved.",
   },
   ar: {
@@ -51,8 +49,6 @@ const STRINGS = {
     noindexHint: "لن يعرض جوجل هذه الصفحة وستُزال من خريطة الموقع، ويبقى الرابط يعمل.",
     count: "{n} / {max}",
     preview: "معاينة جوجل",
-    save: "حفظ",
-    saving: "جارٍ الحفظ…",
     saved: "تم حفظ إعدادات البحث.",
   },
 } satisfies Messages;
@@ -63,23 +59,29 @@ const DESCRIPTION_MAX = 160;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
 /** The product's SEO (product.seo): read by the storefront's page metadata and sitemap. */
-export function ProductSeoSection({ product, onChanged }: { product: Product; onChanged: () => void }) {
+export function ProductSeoSection({ product, onChanged }: { product: Product; onChanged: () => void | Promise<void> }) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const stored = (product.seo ?? {}) as Record<string, unknown>;
-  const [seo, setSeo] = useState<Seo>({
+  const saved: Seo = {
     title: str(stored.title),
     description: str(stored.description),
     imageUrl: str(stored.imageUrl),
     noindex: stored.noindex === true,
-  });
+  };
+  const [seo, setSeo] = useState(saved);
   const [slug, setSlug] = useState(product.slug);
+  const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const dirty =
+    (slug !== "" && slug !== product.slug) ||
+    seo.noindex !== saved.noindex ||
+    (["title", "description", "imageUrl"] as const).some((key) => seo[key].trim() !== saved[key].trim());
   const set = (patch: Partial<Seo>) => setSeo((prev) => ({ ...prev, ...patch }));
   const shownTitle = seo.title.trim() || product.name;
   const shownDescription = seo.description.trim() || (product.description ?? "").replace(/\s+/g, " ").slice(0, DESCRIPTION_MAX);
@@ -87,17 +89,18 @@ export function ProductSeoSection({ product, onChanged }: { product: Product; on
 
   async function save(e: FormEvent) {
     e.preventDefault();
+    if (busy || !dirty) return;
     setBusy(true);
     setError(null);
     try {
-      const saved = await apiClient.updateProduct(workspaceId, product.id, {
+      const next = await apiClient.updateProduct(workspaceId, product.id, {
         ...(slug && slug !== product.slug ? { slug } : {}),
         // Keys this form doesn't edit stay as they were.
         seo: { ...stored, title: seo.title.trim(), description: seo.description.trim(), imageUrl: seo.imageUrl.trim(), noindex: seo.noindex },
       });
-      setSlug(saved.slug);
+      setSlug(next.slug);
       toast.success(t.saved);
-      onChanged();
+      await onChanged();
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -106,17 +109,8 @@ export function ProductSeoSection({ product, onChanged }: { product: Product; on
   }
 
   return (
-    <Card>
-      <CardContent className="space-y-4 p-5">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <h2 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
-              <ToneIcon icon={IconSearch} tone="blue" />
-              {t.title}
-            </h2>
-            <HelpMark>{t.description}</HelpMark>
-          </div>
-        </div>
+    <ProductPageCard title={t.title} description={t.description} icon={IconSearch}>
+      <div className="space-y-4">
         <div className="rounded-lg border border-line bg-paper p-3" aria-label={t.preview}>
           <p className="text-xs text-ink-soft">{t.preview}</p>
           <p dir="ltr" className="mt-1 truncate text-xs text-success">
@@ -129,7 +123,7 @@ export function ProductSeoSection({ product, onChanged }: { product: Product; on
             {shownDescription}
           </p>
         </div>
-        <form onSubmit={save} className="space-y-4">
+        <form ref={form} onSubmit={save} className="space-y-4">
           <TextField
             label={t.seoTitle}
             placeholder={product.name}
@@ -158,13 +152,20 @@ export function ProductSeoSection({ product, onChanged }: { product: Product; on
             </span>
           </label>
           {error && <Alert variant="danger">{error}</Alert>}
-          <div className="text-end">
-            <Button type="submit" className="min-h-11" disabled={busy}>
-              {busy ? t.saving : t.save}
-            </Button>
-          </div>
+          <SectionSaveBar
+            section={t.title}
+            dirty={dirty}
+            saving={busy}
+            error={error}
+            onSave={() => form.current?.requestSubmit()}
+            onDiscard={() => {
+              setSeo(saved);
+              setSlug(product.slug);
+              setError(null);
+            }}
+          />
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </ProductPageCard>
   );
 }

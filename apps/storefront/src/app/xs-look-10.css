@@ -276,6 +276,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 60px;
 }
+/* A row that slides has no columns of the grid's: they squeezed its first cards to nothing. */
+.xs-products[data-xs-look="10"] .xs-products__grid[data-layout="slider"] {
+  grid-template-columns: none;
+}
 .xs-products[data-xs-look="10"] .xs-products__media {
   aspect-ratio: 1;
 }

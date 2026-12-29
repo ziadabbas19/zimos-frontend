@@ -101,3 +101,15 @@ describe("the imported templates' stylesheets", () => {
     assert.match(read("../components/page-renderer/PageRenderer.tsx"), /<XsPageStyles tree=\{tree\} \/>/);
   });
 });
+
+describe("a row of products that slides", () => {
+  it("has no columns of a look's own grid: they shrank its first cards to nothing", () => {
+    for (const look of Object.keys(manifest.looks).filter((key) => key !== "01")) {
+      const css = read(`./xs-look-${look}.css`);
+      const grid = `.xs-products[data-xs-look="${look}"] .xs-products__grid`;
+      const bodies = (selector) => css.split(`${selector} {`).slice(1).map((rest) => rest.slice(0, rest.indexOf("}")));
+      if (!bodies(grid).some((body) => body.includes("grid-template-columns"))) continue;
+      assert.ok(bodies(`${grid}[data-layout="slider"]`).some((body) => body.includes("grid-template-columns: none")), `look ${look}`);
+    }
+  });
+});

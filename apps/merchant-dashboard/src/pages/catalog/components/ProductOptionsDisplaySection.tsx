@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { IconButton } from "@/components/IconButton";
 import { IconEdit, IconSliders } from "@/components/icons";
-import { Alert, Button, Card, CardContent, Label } from "@store-builder/ui";
+import { Alert, Card, CardContent, Label } from "@store-builder/ui";
 import {
   PRODUCT_OPTION_DISPLAY_TYPES,
   catalogUpdateProduct,
@@ -20,6 +20,7 @@ import { useToast } from "@/components/Toast";
 import { Select } from "@/components/Select";
 import { ImageUrlInput } from "./ImageUrlInput";
 import { OptionRenameDialog, looksLikeColours } from "./OptionRenameDialog";
+import { SectionSaveBar } from "../product/saveQueue";
 
 /**
  * How each option of the product is drawn in the store (SPEC §7.2): buttons,
@@ -42,10 +43,7 @@ const STRINGS = {
     colorOf: "Colour for {value}",
     imageOf: "Image for {value}",
     noPicture: "No picture yet for: {values}. The product keeps showing its first picture when one of them is chosen.",
-    save: "Save option display",
-    saving: "Saving…",
     saved: "Option display saved.",
-    discard: "Discard changes",
   },
   ar: {
     title: "شكل الخيارات",
@@ -60,10 +58,7 @@ const STRINGS = {
     colorOf: "لون {value}",
     imageOf: "صورة {value}",
     noPicture: "بدون صورة حتى الآن: {values}. يبقى المنتج على صورته الأولى عند اختيارها.",
-    save: "حفظ شكل الخيارات",
-    saving: "جارٍ الحفظ…",
     saved: "تم حفظ شكل الخيارات.",
-    discard: "تجاهل التغييرات",
   },
 } satisfies Messages;
 
@@ -263,16 +258,17 @@ export function ProductOptionsDisplaySection({
 
         {error && <Alert variant="danger">{error}</Alert>}
 
-        {dirty && (
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variant="outline" className="min-h-11" disabled={busy} onClick={() => setOptions(baseline)}>
-              {t.discard}
-            </Button>
-            <Button type="button" className="min-h-11" disabled={busy} onClick={() => void save()}>
-              {busy ? t.saving : t.save}
-            </Button>
-          </div>
-        )}
+        <SectionSaveBar
+          section={t.title}
+          dirty={dirty}
+          saving={busy}
+          error={error}
+          onSave={() => void save()}
+          onDiscard={() => {
+            setOptions(baseline);
+            setError(null);
+          }}
+        />
       </CardContent>
     </Card>
   );

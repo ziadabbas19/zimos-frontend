@@ -12,9 +12,10 @@ export interface Crumb {
  * The page-title strip of a store page on a store that wears a template
  * (lib/xsStorePages.ts): a tinted band with the title and the trail, the
  * look's picture band, or the trail alone. `title` is the page's heading
- * (an h1) when the strip holds it; a product keeps its own h1 and gives none.
+ * (an h1) when the strip holds it; a product keeps its own h1 and gives none:
+ * `namedBelow`, a phone leaves its name out of the trail, which is then one line.
  */
-export function XsPageStrip({ pages, title, crumbs, label }: { pages: XsStorePages; title?: string; crumbs: Crumb[]; label: string }) {
+export function XsPageStrip({ pages, title, crumbs, label, namedBelow }: { pages: XsStorePages; title?: string; crumbs: Crumb[]; label: string; namedBelow?: boolean }) {
   if (pages.strip === "none") return null;
   const trail = (
     // On the picture band it wears the title's class: the look's own title colour (app/xs-store.css).
@@ -39,21 +40,21 @@ export function XsPageStrip({ pages, title, crumbs, label }: { pages: XsStorePag
   );
   if (pages.strip === "inline") {
     return (
-      <div className="xs-crumbs" data-variant="inline" data-xs-look={pages.look}>
+      <div className="xs-crumbs" data-variant="inline" data-xs-look={pages.look} data-named-below={namedBelow ? "" : undefined}>
         <div className="xs-crumbs__inner">{trail}</div>
       </div>
     );
   }
   if (pages.strip === "title") {
     return (
-      <div className="xs-title xs-crumbs" data-variant="title" data-xs-look={pages.look} style={pages.image ? xsBackground(pages.image) : undefined}>
+      <div className="xs-title xs-crumbs" data-variant="title" data-xs-look={pages.look} data-named-below={namedBelow ? "" : undefined} style={pages.image ? xsBackground(pages.image) : undefined}>
         {title ? <h1 className="xs-title__heading">{title}</h1> : null}
         {trail}
       </div>
     );
   }
   return (
-    <div className="xs-crumbs" data-variant="band" data-xs-look={pages.look}>
+    <div className="xs-crumbs" data-variant="band" data-xs-look={pages.look} data-named-below={namedBelow ? "" : undefined}>
       <div className="xs-crumbs__inner">
         {title ? <h1 className="xs-crumbs__title">{title}</h1> : null}
         {trail}

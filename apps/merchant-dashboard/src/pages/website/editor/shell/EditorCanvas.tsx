@@ -2,6 +2,7 @@ import type { CanvasKey, DeepMatch } from "@/lib/previewBridge";
 import type { Ref } from "react";
 import type { PageTree } from "@store-builder/api-client";
 import { StorefrontPreview } from "@/components/StorefrontPreview";
+import type { StoreLanguage } from "@/lib/storeLanguage";
 import type { CanvasEdit, CanvasStep } from "@/lib/canvasDrag";
 import { editorUi, useEditorLocale } from "../editorLocale";
 import { lookToPreview, lookToShellPreview, type StoreLook } from "../storeLook";
@@ -34,6 +35,8 @@ export function EditorCanvas({
   device,
   onDeviceChange,
   controlsRef,
+  storeLocale,
+  hideHidden,
   colorMode,
   onColorModeChange,
   selectedSectionId,
@@ -79,6 +82,10 @@ export function EditorCanvas({
   device: EditorDevice;
   onDeviceChange: (device: EditorDevice) => void;
   controlsRef: Ref<PreviewControls>;
+  /** The language the store is shown in. */
+  storeLocale: StoreLanguage;
+  /** Leave out what is hidden from shoppers instead of fading it. */
+  hideHidden: boolean;
   colorMode: ColorMode | null;
   onColorModeChange: (mode: ColorMode) => void;
   selectedSectionId: string | null;
@@ -128,6 +135,8 @@ export function EditorCanvas({
         darkMode: ui.previewDarkMode,
         xray: ui.previewXray,
       }}
+      locale={storeLocale}
+      hideHidden={hideHidden}
       colorMode={colorMode}
       onColorModeChange={onColorModeChange}
       chrome="none"

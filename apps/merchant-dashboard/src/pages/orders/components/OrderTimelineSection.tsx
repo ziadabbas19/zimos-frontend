@@ -20,6 +20,7 @@ import { DataState } from "@/components/DataState";
 import { StatusBadge } from "@/components/StatusBadge";
 import { IconHistory } from "@/components/icons";
 import { STAGE_TONE, useOrderLabels } from "../orderLabels";
+import { useOrderActionLabel } from "./orderActionLabels";
 
 const STRINGS = {
   en: {
@@ -53,24 +54,6 @@ const STRINGS = {
     message_sms: "SMS to the customer",
     message_whatsapp: "WhatsApp to the customer",
     message_bot: "by the WhatsApp assistant",
-    "a_order.update": "Address or notes edited",
-    "a_order.meta_update": "Tags or flags changed",
-    "a_order.archive": "Order archived",
-    "a_order.unarchive": "Order restored from the archive",
-    "a_order.financial_state_change": "Payment status changed",
-    "a_order.payment_received": "Payment received",
-    "a_order.payment_expired": "Payment window expired",
-    "a_order.switched_to_cod": "Switched to cash on delivery",
-    "a_order.reopened_after_payment": "Reopened after a late payment",
-    "a_order.items_update": "Items edited",
-    "a_shipment.create": "Shipment created",
-    "a_shipment.update": "Shipment updated",
-    "a_refund.create": "Refund recorded",
-    "a_order.dispute_opened": "Payment dispute opened",
-    "a_order.dispute_won": "Payment dispute won",
-    "a_order.dispute_lost": "Payment dispute lost",
-    "a_order.dispute_accepted": "Payment dispute accepted",
-    "a_order.dispute_reopened": "Payment dispute reopened",
     waybill: "Tracking number {number}",
     courier: "Courier: {name}",
     tags: "Tags: {tags}",
@@ -106,24 +89,6 @@ const STRINGS = {
     message_sms: "رسالة SMS إلى العميل",
     message_whatsapp: "رسالة واتساب إلى العميل",
     message_bot: "من مساعد واتساب",
-    "a_order.update": "تعديل العنوان أو الملاحظات",
-    "a_order.meta_update": "تغيير التاجز أو العلامات",
-    "a_order.archive": "تمت أرشفة الطلب",
-    "a_order.unarchive": "تم استرجاع الطلب من الأرشيف",
-    "a_order.financial_state_change": "تغيّرت حالة الدفع",
-    "a_order.payment_received": "تم استلام دفعة",
-    "a_order.payment_expired": "انتهت مهلة الدفع",
-    "a_order.switched_to_cod": "تم التحويل إلى الدفع عند الاستلام",
-    "a_order.reopened_after_payment": "أُعيد فتحه بعد دفع متأخر",
-    "a_order.items_update": "تعديل المنتجات",
-    "a_shipment.create": "تم إنشاء شحنة",
-    "a_shipment.update": "تم تحديث الشحنة",
-    "a_refund.create": "تم تسجيل استرداد",
-    "a_order.dispute_opened": "فُتح نزاع على الدفع",
-    "a_order.dispute_won": "كسبت نزاع الدفع",
-    "a_order.dispute_lost": "خسرت نزاع الدفع",
-    "a_order.dispute_accepted": "قبلت نزاع الدفع",
-    "a_order.dispute_reopened": "أُعيد فتح نزاع الدفع",
     waybill: "رقم التتبع {number}",
     courier: "شركة الشحن: {name}",
     tags: "التاجز: {tags}",
@@ -160,6 +125,7 @@ export function OrderTimelineSection({ order, refreshKey }: { order: Order; refr
   const workspaceId = useWorkspaceId();
   const t = useT(STRINGS) as Strings;
   const labels = useOrderLabels();
+  const actionLabel = useOrderActionLabel();
   const timeline = useAsync(() => ordersTimeline(apiClient, workspaceId, order.id), [workspaceId, order.id, refreshKey]);
   // The customer's messages are part of the timeline only while their feature is on (lib/features).
   const events = (timeline.data ?? []).filter((event) => ORDER_MESSAGES_ENABLED || (event.type !== "message" && event.type !== "message_status"));
@@ -275,7 +241,7 @@ export function OrderTimelineSection({ order, refreshKey }: { order: Order; refr
     const detail = auditDetail(t, (d.after as Record<string, unknown> | null) ?? null);
     return (
       <>
-        <p className="text-sm font-medium text-ink">{lookup(t, `a_${action}`) ?? humanize(action.replace(/\./g, " "))}</p>
+        <p className="text-sm font-medium text-ink">{actionLabel(action)}</p>
         {detail && <p className="mt-1 text-sm text-ink-soft">{detail}</p>}
       </>
     );

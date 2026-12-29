@@ -1,0 +1,187 @@
+{
+  "look": "26",
+  "currency": "EGP",
+  "linkedGroups": true,
+  "collections": [
+    {
+      "name": "Best sellers",
+      "nameAr": "الأكثر مبيعا",
+      "slug": "best-sellers"
+    },
+    {
+      "name": "Kitchen sinks",
+      "nameAr": "أحواض المطبخ",
+      "slug": "sinks"
+    },
+    {
+      "name": "Showers",
+      "nameAr": "أنظمة الشاور",
+      "slug": "showers"
+    },
+    {
+      "name": "Mixers",
+      "nameAr": "الخلاطات",
+      "slug": "mixers"
+    },
+    {
+      "name": "Bathroom accessories",
+      "nameAr": "إكسسوارات الحمام",
+      "slug": "accessories"
+    }
+  ],
+  "products": [
+    {
+      "name": "Black Smart Kitchen Sink",
+      "nameAr": "حوض مطبخ ذكي أسود",
+      "slug": "black-smart-kitchen-sink",
+      "description": "A black stainless sink with a pull-out tap, a cutting board and a draining basket.",
+      "descriptionAr": "حوض استانلس أسود بخلاط قابل للسحب ولوح تقطيع وسلة تصفية.",
+      "price": 5400,
+      "compareAt": 7900,
+      "image": "/xs/26/products/black-smart-kitchen-sink.jpg",
+      "collections": [
+        "sinks",
+        "best-sellers"
+      ]
+    },
+    {
+      "name": "Steel Kitchen Sink Set",
+      "nameAr": "طقم حوض مطبخ استانلس",
+      "slug": "steel-kitchen-sink-set",
+      "description": "A 304 stainless sink with its tap, cutting board and draining basket.",
+      "descriptionAr": "حوض استانلس 304 مع خلاطه ولوح التقطيع وسلة التصفية.",
+      "price": 4000,
+      "image": "/xs/26/products/steel-kitchen-sink-set.jpg",
+      "collections": [
+        "sinks"
+      ]
+    },
+    {
+      "name": "Single Bowl Steel Sink",
+      "nameAr": "حوض استانلس عين واحدة",
+      "slug": "single-bowl-steel-sink",
+      "description": "A one-bowl stainless sink with its waste fittings and soap dispenser.",
+      "descriptionAr": "حوض استانلس بعين واحدة مع وصلات الصرف وموزع الصابون.",
+      "price": 2600,
+      "image": "/xs/26/products/single-bowl-steel-sink.jpg",
+      "collections": [
+        "sinks",
+        "best-sellers"
+      ]
+    },
+    {
+      "name": "Square Rain Shower Column",
+      "nameAr": "عمود دش برأس مربع",
+      "slug": "square-rain-shower-column",
+      "description": "A shower column with a wide square head and a hand shower.",
+      "descriptionAr": "عمود دش برأس مربع واسع وسماعة يدوية.",
+      "price": 1500,
+      "image": "/xs/26/products/square-rain-shower-column.jpg",
+      "collections": [
+        "showers",
+        "best-sellers"
+      ]
+    },
+    {
+      "name": "Shower Panel",
+      "nameAr": "شاور بانل",
+      "slug": "shower-panel",
+      "description": "A wall panel with an overhead shower, side jets and a hand shower.",
+      "descriptionAr": "لوحة حائط بدش علوي وفتحات جانبية وسماعة يدوية.",
+      "price": 3500,
+      "image": "/xs/26/products/shower-panel.jpg",
+      "collections": [
+        "showers"
+      ]
+    },
+    {
+      "name": "Black Shower Column",
+      "nameAr": "عمود دش أسود",
+      "slug": "black-shower-column",
+      "description": "A matt black shower column with a wide head and a hand shower.",
+      "descriptionAr": "عمود دش أسود مطفي برأس واسع وسماعة يدوية.",
+      "price": 1450,
+      "compareAt": 1700,
+      "image": "/xs/26/products/black-shower-column.jpg",
+      "collections": [
+        "showers"
+      ]
+    },
+    {
+      "name": "Spring Kitchen Mixer",
+      "nameAr": "خلاط مطبخ بزنبرك",
+      "slug": "spring-kitchen-mixer",
+      "description": "A stainless kitchen mixer with a spring neck that moves where you need the water.",
+      "descriptionAr": "خلاط مطبخ استانلس برقبة زنبركية تتحرك حيث تحتاج المياه.",
+      "price": 1650,
+      "compareAt": 2000,
+      "image": "/xs/26/products/spring-kitchen-mixer.jpg",
+      "collections": [
+        "mixers",
+        "best-sellers"
+      ]
+    },
+    {
+      "name": "Pull-Out Kitchen Mixer",
+      "nameAr": "خلاط مطبخ قابل للسحب",
+      "slug": "pull-out-kitchen-mixer",
+      "description": "A hot and cold kitchen mixer with a pull-out head and four spray modes.",
+      "descriptionAr": "خلاط مطبخ ساخن وبارد برأس قابل للسحب وأربعة أوضاع للرش.",
+      "price": 1050,
+      "image": "/xs/26/products/pull-out-kitchen-mixer.jpg",
+      "collections": [
+        "mixers"
+      ]
+    },
+    {
+      "name": "Waterfall Basin Mixer",
+      "nameAr": "خلاط حوض شلال",
+      "slug": "waterfall-basin-mixer",
+      "description": "A 30 cm hot and cold basin mixer with a waterfall spout.",
+      "descriptionAr": "خلاط حوض ساخن وبارد بارتفاع 30 سم ومخرج مياه كالشلال.",
+      "price": 950,
+      "image": "/xs/26/products/waterfall-basin-mixer.jpg",
+      "collections": [
+        "mixers",
+        "best-sellers"
+      ]
+    },
+    {
+      "name": "Tall Basin Mixer",
+      "nameAr": "خلاط حوض مرتفع",
+      "slug": "tall-basin-mixer",
+      "description": "A tall chrome basin mixer with a curved body.",
+      "descriptionAr": "خلاط حوض مرتفع من الكروم بجسم منحن.",
+      "price": 1300,
+      "image": "/xs/26/products/tall-basin-mixer.jpg",
+      "collections": [
+        "mixers"
+      ]
+    },
+    {
+      "name": "Classic Bathroom Set, 6 Pieces",
+      "nameAr": "طقم حمام كلاسيك 6 قطع",
+      "slug": "classic-bathroom-set-6",
+      "description": "Six matching pieces: towel bar and ring, hook, paper holder, soap dish and cup.",
+      "descriptionAr": "ست قطع متناسقة: حامل فوط وحلقة وعلاقة وحامل مناديل وصبانة وكوب.",
+      "price": 1050,
+      "image": "/xs/26/products/classic-bathroom-set-6.jpg",
+      "collections": [
+        "accessories",
+        "best-sellers"
+      ]
+    },
+    {
+      "name": "Chrome Bathroom Set, 6 Pieces",
+      "nameAr": "طقم حمام كروم 6 قطع",
+      "slug": "chrome-bathroom-set-6",
+      "description": "Six chrome pieces that cover the bathroom's everyday needs.",
+      "descriptionAr": "ست قطع كروم تغطي احتياجات الحمام اليومية.",
+      "price": 1550,
+      "image": "/xs/26/products/chrome-bathroom-set-6.jpg",
+      "collections": [
+        "accessories"
+      ]
+    }
+  ]
+}

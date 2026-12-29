@@ -2311,6 +2311,26 @@ section[data-zt-section]:has(.zs),
   .zs-banner__wave {
     height: 36px;
   }
+  /* The words under the picture (props.phoneText): nothing lies over it, and each is as tall as it needs. */
+  .zs-banner[data-phone-text="under"] {
+    height: auto;
+    background: none;
+  }
+  .zs-banner[data-phone-text="under"] .zs-banner__media {
+    position: relative;
+    height: var(--zs-banner-h-mobile, 390px);
+  }
+  .zs-banner[data-phone-text="under"] :is(.zs-banner__overlay, .zs-banner__wave) {
+    display: none;
+  }
+  .zs-banner[data-phone-text="under"] .zs-banner__content,
+  [dir="rtl"] .zs-banner[data-phone-text="under"] .zs-banner__content {
+    position: static;
+    width: auto;
+    padding: 20px 16px 0;
+    color: var(--color-ink);
+    transform: none;
+  }
 }
 
 /* ------------------------------------------------------------ store shell *
@@ -2991,5 +3011,22 @@ section[data-zt-section]:has(.zs),
   }
   .zs :is(a, button, article):hover {
     transform: none;
+  }
+}
+
+/*
+ * A band whose buttons and picked options take its own light and dark rather
+ * than a tint of the brand colour (settings.buttons, page-renderer/layout.ts):
+ * a dark brand colour is lost on a dark band.
+ */
+[data-zt-buttons="contrast"] > div {
+  --color-primary: var(--zs-fg, var(--color-ink));
+  --color-on-primary: var(--zs-bg, var(--color-paper));
+}
+
+/* A funnel page that ends with its own order button (lib/funnelLastCall): on a phone the way back up would lie over it. */
+@media (max-width: 767px) {
+  body:has([data-zt-last-call]) [data-back-to-top] {
+    display: none;
   }
 }

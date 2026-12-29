@@ -59,6 +59,7 @@ import { FontPairList } from "./theme/FontPairList";
 import { ThemePresetRow } from "./theme/ThemePresetRow";
 import { useThemeCatalog } from "./theme/themeCatalog";
 import { lookUi, themeUi } from "./theme/themeLocale";
+import { useWornLook } from "./wornLook";
 import { numberFormat } from "@/lib/numbers";
 
 // The ready styles, for the first-run "brand it" step and anything else that offers them.
@@ -669,6 +670,7 @@ export function AnnouncementSection({
   bare?: boolean;
 }) {
   const ui = lookUi(useEditorLocale());
+  const template = useWornLook();
 
   return (
     <section className={bare ? "space-y-3" : "space-y-3 border-t border-line pt-4"}>
@@ -701,6 +703,11 @@ export function AnnouncementSection({
             }
           />
           <LinkPlaceSelect href={announcement.href ?? ""} onPick={(href) => onChange({ ...announcement, href }, "look:announcement:href")} />
+
+          {/* Zimos's own bar and look 24's show on every screen. */}
+          {template !== null && template !== "24" && (
+            <SwitchRow label={ui.announcementOnPhone} hint={ui.announcementOnPhoneHint} checked={announcement.onPhone === true} onChange={(on) => onChange({ ...announcement, onPhone: on || undefined })} />
+          )}
 
           <ColorWell
             label={ui.announcementBackground}

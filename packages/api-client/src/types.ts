@@ -2606,6 +2606,8 @@ export interface ShippingQuotePayload {
   deliveryMethod?: "delivery" | "pickup" | null;
   deliveryZoneId?: string | null;
   shippingOption?: string | null;
+  /** Quoted for a funnel's checkout: the funnel's shipping group applies. */
+  funnelId?: string;
 }
 
 export interface FreeShippingProgress {

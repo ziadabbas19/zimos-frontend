@@ -248,6 +248,9 @@ export function sectionHooks(settings: unknown): Record<string, string> {
   const background = settingKey(settings, "background", SECTION_BACKGROUND, "none");
   if (sectionGround(settings)) hooks["data-zt-bg"] = "own";
   else if (background !== "none") hooks["data-zt-bg"] = background;
+  // The section a funnel page ends on, with its own order button (lib/funnelLastCall).
+  if ((settings as { lastCall?: unknown } | null | undefined)?.lastCall === true) hooks["data-zt-last-call"] = "";
+  if ((settings as { buttons?: unknown } | null | undefined)?.buttons === "contrast") hooks["data-zt-buttons"] = "contrast";
   return hooks;
 }
 

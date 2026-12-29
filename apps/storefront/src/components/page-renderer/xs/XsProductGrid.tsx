@@ -5,8 +5,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { StoreLink } from "@/components/StoreRoute";
 import { XsPicture } from "@/components/xs/XsPicture";
 import { createStorefrontApiClient } from "@/lib/apiClient";
+import { useDiscountBadge } from "@/lib/discountBadge";
 import { formatNumber, formatPrice, type Locale } from "@/lib/i18n";
-import { compareAtOf, discountPercent, priceOf, productImages } from "@/lib/product";
+import { compareAtOf, priceOf, productImages } from "@/lib/product";
 import type { MoneyFormat } from "@/lib/moneyFormat";
 import { isArabic } from "@/lib/optionWords";
 import { useStore } from "@/lib/StoreContext";
@@ -114,6 +115,7 @@ export function XsProductGrid({
   // How the store writes its numbers (lib/moneyFormat).
   const { store } = useStore();
   const format = store?.currencyFormat ?? null;
+  const badgeOf = useDiscountBadge(locale, currency);
   const live = useXsTokensOverride();
   const extras = live === undefined ? (store?.cardExtras ?? PLAIN_CARD) : readCardExtras(live);
   const framed = shopPage && extras.framed;
@@ -184,7 +186,7 @@ export function XsProductGrid({
   }
 
   return (
-    <div className="xs-products" data-xs-look={look} data-card-button={extras.button ? "" : undefined} data-framed={framed ? "" : undefined}>
+    <div className="xs-products" data-xs-look={look} data-card-button={extras.button ? "" : undefined} data-framed={framed ? "" : undefined} data-card-centred={extras.centred ? "" : undefined}>
       {framed && look !== ownLook ? <XsLookStyles looks={[look]} /> : null}
       {heading || text || (linkLabel && linkHref) ? (
         <div className="xs-products__head">
@@ -269,11 +271,19 @@ export function XsProductGrid({
             const price = priceOf(product);
             const compareAt = compareAtOf(product);
             const saving = onOffer ? product.bundleSaving : null;
-            const percent = price !== undefined ? discountPercent(price, compareAt) : null;
             const href = `/products/${product.slug}`;
             // "Choose {option}": the product's first option by name ("Colour"), else the plain label without it.
             const option = Object.keys(product.variants[0]?.optionValues ?? {})[0] ?? "";
             const view = viewLabel(viewWords, option, locale, format);
+            const words = (now: number, was: number) => (percent: number) => badgeText(discountLabel, percent, now, was, locale, format);
+            const [paid, full] = saving ? [saving.totalAmount, saving.fullAmount] : [price ?? 0, compareAt ?? 0];
+            const announced = showDiscount ? badgeOf(paid, full, words(paid, full)) : null;
+            const badge = announced ? (
+              <span className="xs-products__badge">
+                {announced}
+                {saving ? ` ${piecesText(saving.quantity, locale, format)}` : null}
+              </span>
+            ) : null;
             return (
               <article key={product.id} className="xs-products__card">
                 <div
@@ -292,13 +302,7 @@ export function XsProductGrid({
                         onLoad={(e) => e.currentTarget.toggleAttribute("data-loaded", true)}
                       />
                     ) : null}
-                    {showDiscount && saving ? (
-                      <span className="xs-products__badge">
-                        {badgeText(discountLabel, discountPercent(saving.totalAmount, saving.fullAmount) ?? 0, saving.totalAmount, saving.fullAmount, locale, format)} {piecesText(saving.quantity, locale, format)}
-                      </span>
-                    ) : showDiscount && percent ? (
-                      <span className="xs-products__badge">{badgeText(discountLabel, percent, price, compareAt, locale, format)}</span>
-                    ) : null}
+                    {extras.badgeUnder ? null : badge}
                   </StoreLink>
                   {quickView ? (
                     <button type="button" className="xs-products__view" aria-label={`${copy.open}: ${product.name}`} onClick={() => setViewing(product)}>
@@ -310,6 +314,7 @@ export function XsProductGrid({
                     </StoreLink>
                   )}
                 </div>
+                {extras.badgeUnder && badge ? <div className="xs-products__under">{badge}</div> : null}
                 <div className="xs-products__meta">
                   <StoreLink href={href} className="xs-products__name">
                     {product.name}

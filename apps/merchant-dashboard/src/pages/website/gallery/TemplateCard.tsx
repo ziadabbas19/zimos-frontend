@@ -8,7 +8,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useCodeLabel } from "./codes";
 import { TemplatePlaceholder } from "./TemplatePlaceholder";
-import { useTemplatePreviewTheme, withTemplateTheme } from "./templateLook";
+import { useTemplatePreviewTheme, useXsPreviewLook, withTemplateTheme } from "./templateLook";
 
 const STRINGS = {
   en: { previewOf: "Preview {name}", current: "Current" },
@@ -30,6 +30,7 @@ const WIDE_CARD_QUERY = "(min-width: 64rem)";
 function TemplateThumb({ template }: { template: WebsiteTemplateSummary }) {
   const workspaceId = useWorkspaceId();
   const theme = useTemplatePreviewTheme(template);
+  const lookFrom = useXsPreviewLook();
   const wide = useMediaQuery(WIDE_CARD_QUERY);
   const url = template.thumbnailUrl;
   const [image, setImage] = useState<"loading" | "ok" | "broken">(url ? "loading" : "broken");
@@ -67,6 +68,7 @@ function TemplateThumb({ template }: { template: WebsiteTemplateSummary }) {
           templateId={template.id}
           theme={theme}
           themeFrom={withTemplateTheme}
+          lookFrom={lookFrom}
           title={template.name}
           aspect={wide ? "16/10" : "3/4"}
           cardLayout={wide ? "desktop" : "mobile"}

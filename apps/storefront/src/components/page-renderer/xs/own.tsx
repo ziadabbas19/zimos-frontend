@@ -60,6 +60,8 @@ const NUMBERS: Record<string, [string, string, number, number, string]> = {
   imageHeight: ["imgh", "--xs-own-img-h", 40, 1400, "px"],
   imageWidth: ["imgw", "--xs-own-img-w", 60, 1800, "px"],
   imageRadius: ["imgradius", "--xs-own-img-radius", 0, 400, "px"],
+  // Read straight by the contact form's frame and boxes (app/xs-pages.css).
+  boxRadius: ["boxradius", "--xs-box-r", 0, 60, "px"],
 };
 
 /** A round picture: a square's ratio, written so that a screen's own rule can tell it from a square one. */
@@ -138,6 +140,7 @@ const SCREEN_RULES: Record<string, (o: string, b: string, value: string) => stri
     `${b} :is(.xs-split__pic img,.xs-features__art img,.xs-story__frame){width:${w}!important;max-width:100%!important}${b} .xs-hero__art img{width:min(${w},92vw)!important;max-width:none!important}`,
   imageFit: (_o, b, f) => `${b} :is(${PICS},.xs-products__img){object-fit:${f}!important}`,
   imageRadius: (_o, b, r) => `${b} :is(${PICS},.xs-banners__item,.xs-posts__pic,.xs-story__zoom,.xs-gallery__item){overflow:hidden;border-radius:${r}!important}${b}${WORDS_UNDER} .xs-banners__item{overflow:visible;border-radius:0!important}`,
+  boxRadius: (_o, b, r) => `${b}{--xs-box-r:${r}}`,
   flip: (_o, b, on) => `${b} :is(.xs-hero__inner,.xs-split__inner)>:first-child{order:${on === "true" ? 2 : 0}}`,
 };
 

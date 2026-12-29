@@ -141,7 +141,7 @@ describe("LocationStockSection", () => {
         variants: [{ variantId: "v1", sku: null, optionValues: { Size: "M" }, stockOnHand: 10, reservedStock: 2, inTransit: 3, quantities: { loc_main: 4, loc_shop: 3 } }],
       },
     });
-    renderWithProviders(<LocationStockSection productId="p1" stockKey="v1:10" />, { workspace: store });
+    renderWithProviders(<LocationStockSection productId="p1" stockKey="v1:10" order={["v1"]} />, { workspace: store });
     const table = await screen.findByRole("table");
     expect(within(table).getByText("Size: M")).toBeInTheDocument();
     expect(within(table).getByText("In transit")).toBeInTheDocument();

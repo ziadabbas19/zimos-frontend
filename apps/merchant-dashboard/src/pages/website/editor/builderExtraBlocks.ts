@@ -63,6 +63,24 @@ export const EXTRA_ELEMENT_SPECS: Record<string, Spec> = {
           { value: "side", label: "Beside the picture" },
         ],
       },
+      {
+        key: "shape",
+        label: "Picture shape",
+        kind: "select",
+        options: [
+          { value: "square", label: "Square" },
+          { value: "tall", label: "Tall on a computer" },
+        ],
+      },
+      {
+        key: "fit",
+        label: "Picture in its frame",
+        kind: "select",
+        options: [
+          { value: "crop", label: "Fill the frame" },
+          { value: "whole", label: "Show the whole picture" },
+        ],
+      },
     ],
   },
   variant_selector: {
@@ -300,6 +318,9 @@ export const EXTRA_AR = {
     "story_gallery.columns": "عدد الأعمدة على الكمبيوتر",
     "story_gallery.items": "الصور",
     "image_gallery.thumbnails": "المصغرات",
+    "image_gallery.shape": "شكل الصورة",
+    "image_gallery.fit": "الصورة داخل الإطار",
+    "button.wide": "بعرض العمود كله",
     "variant_selector.showPrice": "اعرض سعر ومخزون النوع المختار",
     "popup.key": "اسم النافذة",
     "popup.trigger": "تُفتح أيضًا",
@@ -331,6 +352,8 @@ export const EXTRA_AR = {
   options: {
     "thumbnails.below": "تحت الصورة",
     "thumbnails.side": "بجانب الصورة",
+    "shape.square": "مربع",
+    "shape.tall": "طويل على الكمبيوتر",
     "trigger.click": "من رابط فقط",
     "trigger.delay": "بعد كام ثانية (مرة في الزيارة)",
     "trigger.exit": "لما العميل يسيب الصفحة (مرة في الزيارة)",

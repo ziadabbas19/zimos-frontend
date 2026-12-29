@@ -1,0 +1,655 @@
+{
+  "globalStyles": {
+    "primaryColor": "#0F5F78",
+    "themeSettings": {
+      "xsLook": "15",
+      "primaryColorDark": "#4A90AA",
+      "secondaryColor": "#C8963E",
+      "cornerRadius": "round",
+      "fonts": {
+        "header": {
+          "ar": "cairo"
+        },
+        "primaryAr": "alexandria"
+      },
+      "xsTokens": {
+        "scale": 115
+      },
+      "header": {
+        "announcement": {
+          "enabled": true,
+          "text": "A warranty on every product · Cash on delivery"
+        },
+        "menu": [
+          {
+            "label": "Home",
+            "href": "/",
+            "kind": "home"
+          },
+          {
+            "label": "Kitchen sinks",
+            "href": "/products?collection=sinks",
+            "kind": "url"
+          },
+          {
+            "label": "Showers",
+            "href": "/products?collection=showers",
+            "kind": "url"
+          },
+          {
+            "label": "Mixers",
+            "href": "/products?collection=mixers",
+            "kind": "url"
+          },
+          {
+            "label": "Bathroom accessories",
+            "href": "/products?collection=accessories",
+            "kind": "url"
+          },
+          {
+            "label": "Contact us",
+            "href": "/contact",
+            "kind": "page"
+          }
+        ],
+        "show": {
+          "theme": false,
+          "trackOrder": false,
+          "language": false
+        },
+        "colors": {
+          "text": "#1f3b45",
+          "background": "#ffffff"
+        },
+        "zones": {
+          "notice": [
+            {
+              "id": "notice",
+              "type": "notice"
+            }
+          ],
+          "links": [],
+          "brand": [
+            {
+              "id": "logo",
+              "type": "logo"
+            }
+          ],
+          "menu": [
+            {
+              "id": "menu",
+              "type": "menu"
+            }
+          ],
+          "icons": [
+            {
+              "id": "search",
+              "type": "search"
+            },
+            {
+              "id": "account",
+              "type": "account"
+            },
+            {
+              "id": "wishlist",
+              "type": "wishlist"
+            },
+            {
+              "id": "cart",
+              "type": "cart"
+            },
+            {
+              "id": "phone",
+              "type": "phone"
+            }
+          ]
+        },
+        "logo": {
+          "template": false
+        }
+      },
+      "footer": {
+        "groups": [
+          {
+            "title": "Information",
+            "links": [
+              {
+                "label": "Shop all",
+                "href": "/products",
+                "kind": "url"
+              },
+              {
+                "label": "Contact us",
+                "href": "/contact",
+                "kind": "page"
+              }
+            ]
+          },
+          {
+            "title": "Service",
+            "links": [
+              {
+                "label": "View cart",
+                "href": "/cart",
+                "kind": "cart"
+              },
+              {
+                "label": "Track your order",
+                "href": "/track",
+                "kind": "track"
+              }
+            ]
+          }
+        ],
+        "text": "Kitchen sinks, mixers, shower systems and bathroom accessories, with cash on delivery.",
+        "colors": {
+          "text": "#dce9ed",
+          "heading": "#ffffff",
+          "background": "#0b3b4c"
+        },
+        "show": {
+          "help": false
+        },
+        "logo": {
+          "template": false
+        }
+      }
+    },
+    "xsCatalog": "26"
+  },
+  "pages": [
+    {
+      "path": "/",
+      "title": "Home",
+      "pageType": "home",
+      "builderData": {
+        "version": 1,
+        "sections": [
+          {
+            "id": "xs26-p1-s1",
+            "type": "section",
+            "settings": {
+              "width": "full",
+              "padding": "tight"
+            },
+            "rows": [
+              {
+                "id": "xs26-p1-s1-r1",
+                "type": "row",
+                "columns": [
+                  {
+                    "id": "xs26-p1-s1-c1",
+                    "type": "column",
+                    "span": 12,
+                    "elements": [
+                      {
+                        "id": "xs26-p1-s1-e1",
+                        "type": "xs_slider",
+                        "props": {
+                          "look": "24",
+                          "slides": [
+                            {
+                              "image": "/xs/26/slide-1.jpg",
+                              "phoneImage": "/xs/26/slide-1-phone.jpg",
+                              "heading": "Your home deserves fittings made with care",
+                              "text": "Sinks, mixers and shower systems in materials that last. Pay on delivery.",
+                              "buttonLabel": "Shop the categories",
+                              "buttonHref": "/products"
+                            }
+                          ],
+                          "autoplay": false,
+                          "seconds": 5,
+                          "headingSize": {
+                            "base": 38,
+                            "mobile": 26
+                          },
+                          "headingColor": "#FFFFFF",
+                          "textColor": "#FFFFFF"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "xs26-p1-s2",
+            "type": "section",
+            "settings": {
+              "width": "full",
+              "padding": "tight"
+            },
+            "rows": [
+              {
+                "id": "xs26-p1-s2-r1",
+                "type": "row",
+                "columns": [
+                  {
+                    "id": "xs26-p1-s2-c1",
+                    "type": "column",
+                    "span": 12,
+                    "elements": [
+                      {
+                        "id": "xs26-p1-s2-e1",
+                        "type": "xs_features",
+                        "props": {
+                          "look": "24",
+                          "heading": "",
+                          "text": "",
+                          "image": "",
+                          "items": [
+                            {
+                              "icon": "support",
+                              "image": "/xs/24/eye.svg",
+                              "title": "See it first",
+                              "text": "Open your parcel before you pay"
+                            },
+                            {
+                              "icon": "bag",
+                              "image": "/xs/24/card.svg",
+                              "title": "Cash on delivery",
+                              "text": "Nothing to pay upfront"
+                            },
+                            {
+                              "icon": "return",
+                              "image": "/xs/24/refresh.svg",
+                              "title": "14-day exchange",
+                              "text": "For any manufacturing fault"
+                            },
+                            {
+                              "icon": "support",
+                              "image": "/xs/24/chat.svg",
+                              "title": "Help choosing",
+                              "text": "We help you find the right fit"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "xs26-p1-s3",
+            "type": "section",
+            "settings": {
+              "width": "full",
+              "padding": "tight"
+            },
+            "rows": [
+              {
+                "id": "xs26-p1-s3-r1",
+                "type": "row",
+                "columns": [
+                  {
+                    "id": "xs26-p1-s3-c1",
+                    "type": "column",
+                    "span": 12,
+                    "elements": [
+                      {
+                        "id": "xs26-p1-s3-e1",
+                        "type": "xs_banners",
+                        "props": {
+                          "look": "24",
+                          "items": [
+                            {
+                              "image": "/xs/26/cat-showers.jpg",
+                              "title": "Showers",
+                              "href": "/products?collection=showers"
+                            },
+                            {
+                              "image": "/xs/26/cat-mixers.jpg",
+                              "title": "Mixers",
+                              "href": "/products?collection=mixers"
+                            },
+                            {
+                              "image": "/xs/26/cat-sinks.jpg",
+                              "title": "Kitchen sinks",
+                              "href": "/products?collection=sinks"
+                            },
+                            {
+                              "image": "/xs/26/cat-accessories.jpg",
+                              "title": "Bathroom accessories",
+                              "href": "/products?collection=accessories"
+                            },
+                            {
+                              "image": "/xs/26/cat-all.jpg",
+                              "title": "All products",
+                              "href": "/products"
+                            }
+                          ],
+                          "heading": "Categories",
+                          "variant": "card",
+                          "headingColor": "#0F5F78"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "xs26-p1-s4",
+            "type": "section",
+            "settings": {
+              "width": "full",
+              "padding": "tight"
+            },
+            "rows": [
+              {
+                "id": "xs26-p1-s4-r1",
+                "type": "row",
+                "columns": [
+                  {
+                    "id": "xs26-p1-s4-c1",
+                    "type": "column",
+                    "span": 12,
+                    "elements": [
+                      {
+                        "id": "xs26-p1-s4-e1",
+                        "type": "xs_products",
+                        "props": {
+                          "look": "24",
+                          "heading": "Kitchen sinks",
+                          "collection": "sinks",
+                          "limit": 4,
+                          "showDiscount": true,
+                          "showTabs": false,
+                          "showSearch": false,
+                          "layout": "grid",
+                          "quickView": false,
+                          "text": "",
+                          "discountLabel": "Save EGP {amount}",
+                          "viewLabel": "Order now",
+                          "linkLabel": "View all",
+                          "linkHref": "/products?collection=sinks",
+                          "headingColor": "#0F5F78"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "xs26-p1-s5",
+            "type": "section",
+            "settings": {
+              "width": "full",
+              "padding": "tight"
+            },
+            "rows": [
+              {
+                "id": "xs26-p1-s5-r1",
+                "type": "row",
+                "columns": [
+                  {
+                    "id": "xs26-p1-s5-c1",
+                    "type": "column",
+                    "span": 12,
+                    "elements": [
+                      {
+                        "id": "xs26-p1-s5-e1",
+                        "type": "xs_products",
+                        "props": {
+                          "look": "24",
+                          "heading": "Showers",
+                          "collection": "showers",
+                          "limit": 4,
+                          "showDiscount": true,
+                          "showTabs": false,
+                          "showSearch": false,
+                          "layout": "grid",
+                          "quickView": false,
+                          "text": "",
+                          "discountLabel": "Save EGP {amount}",
+                          "viewLabel": "Order now",
+                          "linkLabel": "View all",
+                          "linkHref": "/products?collection=showers",
+                          "headingColor": "#0F5F78"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "xs26-p1-s6",
+            "type": "section",
+            "settings": {
+              "width": "full",
+              "padding": "tight"
+            },
+            "rows": [
+              {
+                "id": "xs26-p1-s6-r1",
+                "type": "row",
+                "columns": [
+                  {
+                    "id": "xs26-p1-s6-c1",
+                    "type": "column",
+                    "span": 12,
+                    "elements": [
+                      {
+                        "id": "xs26-p1-s6-e1",
+                        "type": "xs_products",
+                        "props": {
+                          "look": "24",
+                          "heading": "Mixers",
+                          "collection": "mixers",
+                          "limit": 4,
+                          "showDiscount": true,
+                          "showTabs": false,
+                          "showSearch": false,
+                          "layout": "grid",
+                          "quickView": false,
+                          "text": "",
+                          "discountLabel": "Save EGP {amount}",
+                          "viewLabel": "Order now",
+                          "linkLabel": "View all",
+                          "linkHref": "/products?collection=mixers",
+                          "headingColor": "#0F5F78"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "xs26-p1-s7",
+            "type": "section",
+            "settings": {
+              "width": "full",
+              "padding": "tight"
+            },
+            "rows": [
+              {
+                "id": "xs26-p1-s7-r1",
+                "type": "row",
+                "columns": [
+                  {
+                    "id": "xs26-p1-s7-c1",
+                    "type": "column",
+                    "span": 12,
+                    "elements": [
+                      {
+                        "id": "xs26-p1-s7-e1",
+                        "type": "xs_products",
+                        "props": {
+                          "look": "24",
+                          "heading": "Bathroom accessories",
+                          "collection": "accessories",
+                          "limit": 4,
+                          "showDiscount": true,
+                          "showTabs": false,
+                          "showSearch": false,
+                          "layout": "grid",
+                          "quickView": false,
+                          "text": "",
+                          "discountLabel": "Save EGP {amount}",
+                          "viewLabel": "Order now",
+                          "linkLabel": "View all",
+                          "linkHref": "/products?collection=accessories",
+                          "headingColor": "#0F5F78"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "xs26-p1-s8",
+            "type": "section",
+            "settings": {
+              "width": "full",
+              "padding": "tight"
+            },
+            "rows": [
+              {
+                "id": "xs26-p1-s8-r1",
+                "type": "row",
+                "columns": [
+                  {
+                    "id": "xs26-p1-s8-c1",
+                    "type": "column",
+                    "span": 12,
+                    "elements": [
+                      {
+                        "id": "xs26-p1-s8-e1",
+                        "type": "xs_products",
+                        "props": {
+                          "look": "24",
+                          "heading": "All products",
+                          "collection": "",
+                          "limit": 8,
+                          "showDiscount": true,
+                          "showTabs": false,
+                          "showSearch": false,
+                          "layout": "grid",
+                          "quickView": false,
+                          "text": "Everything for the kitchen and the bathroom in one place.",
+                          "discountLabel": "Save EGP {amount}",
+                          "viewLabel": "Order now",
+                          "linkLabel": "View all",
+                          "linkHref": "/products",
+                          "headingColor": "#0F5F78"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seo": {}
+    },
+    {
+      "path": "/contact",
+      "title": "Contact",
+      "pageType": "static",
+      "builderData": {
+        "version": 1,
+        "sections": [
+          {
+            "id": "xs26-p2-s1",
+            "type": "section",
+            "settings": {
+              "width": "full",
+              "padding": "tight"
+            },
+            "rows": [
+              {
+                "id": "xs26-p2-s1-r1",
+                "type": "row",
+                "columns": [
+                  {
+                    "id": "xs26-p2-s1-c1",
+                    "type": "column",
+                    "span": 12,
+                    "elements": [
+                      {
+                        "id": "xs26-p2-s1-e1",
+                        "type": "xs_title",
+                        "props": {
+                          "look": "15",
+                          "heading": "Contact Us",
+                          "image": ""
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "xs26-p2-s2",
+            "type": "section",
+            "settings": {
+              "width": "full",
+              "padding": "tight"
+            },
+            "rows": [
+              {
+                "id": "xs26-p2-s2-r1",
+                "type": "row",
+                "columns": [
+                  {
+                    "id": "xs26-p2-s2-c1",
+                    "type": "column",
+                    "span": 12,
+                    "elements": [
+                      {
+                        "id": "xs26-p2-s2-e1",
+                        "type": "xs_contact",
+                        "props": {
+                          "look": "15",
+                          "heading": "Send Us a Message",
+                          "info": [
+                            {
+                              "icon": "address",
+                              "title": "Address",
+                              "text": "Nasr City, Cairo"
+                            },
+                            {
+                              "icon": "phone",
+                              "title": "Phone",
+                              "text": "Call us any day from 10 am to 10 pm"
+                            },
+                            {
+                              "icon": "email",
+                              "title": "Email",
+                              "text": "Send us a message and we reply within a day"
+                            }
+                          ],
+                          "contactPlaceholder": "Email",
+                          "messagePlaceholder": "Your Message",
+                          "buttonLabel": "Send Now"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seo": {}
+    }
+  ],
+  "sections": []
+}

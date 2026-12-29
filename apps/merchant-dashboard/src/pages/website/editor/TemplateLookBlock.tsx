@@ -63,6 +63,10 @@ export interface TemplateTokens {
   cardSaving?: boolean;
   cardColours?: boolean;
   cardStars?: boolean;
+  /** The card's words and price in the middle. */
+  cardAlign?: "center";
+  /** The discount badge under the picture, not on it. */
+  badgePlace?: "under";
 }
 
 /** The longest the card's button may say (storefront lib/xsCard.ts). */
@@ -97,6 +101,8 @@ export function readTemplateTokens(saved: unknown): TemplateTokens {
   if (o.card === "button") out.card = "button";
   if (typeof o.cardView === "string" && o.cardView.trim()) out.cardView = o.cardView.slice(0, MAX_VIEW);
   for (const key of CARD_PARTS) if (o[key] === true) out[key] = true;
+  if (o.cardAlign === "center") out.cardAlign = "center";
+  if (o.badgePlace === "under") out.badgePlace = "under";
   return out;
 }
 
@@ -144,6 +150,8 @@ const WORDS = {
       cardColours: "Dots for the colours it comes in",
       cardStars: "Stars, once it has reviews from delivered orders",
     },
+    cardAlign: "Name and price in the middle",
+    badgePlace: "Discount badge under the picture",
     clear: "Use the template's",
     readable: "Easier-to-read text",
     readableHint: (n: number) => `${n} of this template's text colours are lighter than the 4.5:1 contrast easy reading needs. This darkens them just enough, keeping their hue.`,
@@ -185,6 +193,8 @@ const WORDS = {
       cardColours: "دوائر بالألوان المتاحة",
       cardStars: "النجوم، عندما تصله تقييمات من طلبات تم توصيلها",
     },
+    cardAlign: "الاسم والسعر في المنتصف",
+    badgePlace: "شارة الخصم تحت الصورة",
     clear: "ارجع إلى لون القالب",
     readable: "كلام أسهل في القراية",
     readableHint: (n: number) => `${n} من ألوان النصوص في هذا القالب أفتح من نسبة التباين 4.5:1 اللازمة لقراءة مريحة. يغمّقها هذا بالقدر الكافي فقط مع الحفاظ على درجتها.`,
@@ -321,6 +331,24 @@ export function TemplateLookBlock({ saved, onChange }: { saved: unknown; onChang
             {w.cardParts[name]}
           </label>
         ))}
+        <label className="flex items-start gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 accent-[var(--color-primary)]"
+            checked={tokens.cardAlign === "center"}
+            onChange={(e) => set({ cardAlign: e.target.checked ? "center" : undefined })}
+          />
+          {w.cardAlign}
+        </label>
+        <label className="flex items-start gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 accent-[var(--color-primary)]"
+            checked={tokens.badgePlace === "under"}
+            onChange={(e) => set({ badgePlace: e.target.checked ? "under" : undefined })}
+          />
+          {w.badgePlace}
+        </label>
         <label className="flex items-start gap-2 text-sm text-ink">
           <input
             type="checkbox"

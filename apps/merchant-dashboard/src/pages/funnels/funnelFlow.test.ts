@@ -16,7 +16,7 @@ vi.mock("@store-builder/api-client", async (importOriginal) => ({
   ...api,
 }));
 
-import { STARTER_TEMPLATE_IDS, saveFunnelDiff, starterPlan, type StarterTemplateId, type UiFunnel, type UiStep } from "./funnelAdapter";
+import { STARTER_TEMPLATE_IDS, saveFunnelDiff, starterPlan, type StarterTemplateId, type UiEdge, type UiFunnel, type UiStep } from "./funnelAdapter";
 import {
   addStepAfter,
   applyStarterPlan,
@@ -24,11 +24,15 @@ import {
   groupProblems,
   insertStepOnEdge,
   layoutFlow,
+  newStep,
+  pathOrder,
   problemStepKey,
   removeStep,
   tidyFunnel,
 } from "./funnelFlow";
 import { pageElementCount, stepPageTree } from "./funnelPages";
+
+const elementsOf = (tree: PageTree) => tree.sections.flatMap((s) => s.rows.flatMap((r) => r.columns.flatMap((c) => c.elements)));
 
 /**
  * Every starter and every step the editor creates has to be something the
@@ -73,6 +77,13 @@ const ALLOWED_ELEMENT_TYPES = new Set([
   "comparison",
   // The order form a sales step can hold (the backend's builder elements): the one-product starter has one.
   "cod_form",
+  // On the one-product page (the backend's builderExtras.js and builder elements).
+  "price",
+  "image_gallery",
+  "variant_selector",
+  // The bands of the imported store looks (the backend's xsElements.js).
+  "xs_hero",
+  "xs_features",
 ]);
 
 const isObj = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -277,7 +288,8 @@ describe("step pages", () => {
       for (const type of TYPES) {
         const elements = stepPageTree(type, locale).sections.flatMap((s) => s.rows.flatMap((r) => r.columns.flatMap((c) => c.elements)));
         for (const el of elements) {
-          const { href, ...rest } = el.props ?? {};
+          // A picture's shape and the product data a prop follows are settings, not copy.
+          const { href, ratio: _ratio, bindings: _bindings, ...rest } = el.props ?? {};
           // Buttons either stay unlinked (the funnel decides what's next) or go back to the store.
           if (href !== undefined) expect(["", "/"]).toContain(href);
           for (const text of strings(rest)) expect(text, `${type}: ${text}`).not.toMatch(/[0-9٠-٩%]|EGP|ج\.م|جنيه|https?:/);
@@ -287,9 +299,40 @@ describe("step pages", () => {
   }
 
   it("carries the website editor's element defaults, so the shared inspector finds every field", () => {
-    const upsell = stepPageTree("upsell", "en");
-    const card = upsell.sections[0].rows[0].columns[0].elements.find((e) => e.type === "product_card");
+    const landing = stepPageTree("landing", "en", "simple");
+    const card = elementsOf(landing).find((e) => e.type === "product_card");
     expect(card?.props).toMatchObject({ productId: "", showPrice: true });
+  });
+
+  it("sells one product on a landing page: its own photos, price and options, and one way on at each end", () => {
+    for (const type of ["landing", "sales"] as const) {
+      const tree = stepPageTree(type, "ar");
+      const [opening, ...rest] = tree.sections;
+      const inOpening = elementsOf({ ...tree, sections: [opening] }).map((e) => e.type);
+      expect(inOpening).toEqual(["image_gallery", "heading", "price", "text", "variant_selector", "button"]);
+      // One button to open the page and one to end it, which the store reads as the page's way on.
+      const closing = rest[rest.length - 1];
+      expect(closing.settings).toMatchObject({ lastCall: true });
+      expect(elementsOf(tree).filter((e) => e.type === "button").map((e) => e.props?.href)).toEqual(["", ""]);
+      expect(elementsOf({ ...tree, sections: [closing] }).filter((e) => e.type === "button")).toHaveLength(1);
+      // Every picture is the product's: none is typed in, and each says where it comes from.
+      for (const picture of elementsOf(tree).filter((e) => e.type === "image")) {
+        expect(picture.props).toMatchObject({ src: "", bindings: { src: "product.images[0]" } });
+      }
+    }
+  });
+
+  it("keeps the earlier one-column page as a ready funnel of its own", () => {
+    const page = starterPlan("simple-page", "en").steps[0].tree;
+    expect(elementsOf(page).map((e) => e.type)).toEqual(["heading", "text", "button", "product_card", "heading", "list", "faq", "button"]);
+  });
+
+  it.each(["upsell", "downsell"] as const)("leaves the product off a new %s page, where the store draws the offer itself", (type) => {
+    expect(elementsOf(stepPageTree(type, "en")).map((e) => e.type)).toEqual(["heading", "text", "text"]);
+  });
+
+  it("leaves what happens next to the store on a new thank-you page", () => {
+    expect(elementsOf(stepPageTree("thank_you", "en")).map((e) => e.type)).toEqual(["heading", "text"]);
   });
 });
 
@@ -431,5 +474,29 @@ describe("saving step pages", () => {
 });
 
 // Keeps the list above honest if a starter is added without a test run over it.
-const _exhaustive: Record<StarterTemplateId, true> = { blank: true, "cod-single": true, "single-product": true, "cod-upsell": true, "cod-bundle": true, "upsell-downsell": true, "lead-magnet": true };
+const _exhaustive: Record<StarterTemplateId, true> = { blank: true, "cod-single": true, "blue-page": true, "simple-page": true, "single-product": true, "cod-upsell": true, "cod-bundle": true, "upsell-downsell": true, "lead-magnet": true };
 void _exhaustive;
+
+describe("the path from top to bottom", () => {
+  const at = (key: string, type: UiStep["type"] = "landing"): UiStep => ({ ...newStep(type, "en", [], { x: 0, y: 0 }), key });
+  const way = (fromStepKey: string, toStepKey: string, condition: UiEdge["condition"] = "always", priority = 0): UiEdge => ({ id: `${fromStepKey}-${toStepKey}-${condition}`, serverId: null, fromStepKey, toStepKey, condition, priority });
+
+  it("puts every step after the ones that lead to it, yes before no, and the end last", () => {
+    const steps = [at("thanks", "thank_you"), at("less", "downsell"), at("more", "upsell"), at("offer", "upsell"), at("pay", "checkout")];
+    const edges = [
+      way("pay", "offer", "completed_checkout"),
+      way("offer", "less", "declined_offer"),
+      way("offer", "more", "accepted_offer"),
+      way("more", "thanks", "accepted_offer"),
+      way("less", "thanks", "declined_offer"),
+    ];
+    expect(pathOrder(steps, edges, "pay").path.map((s) => s.key)).toEqual(["pay", "offer", "more", "less", "thanks"]);
+  });
+
+  it("keeps a loop from hanging or moving the steps, and sets apart what nothing leads to", () => {
+    const steps = [at("page"), at("pay", "checkout"), at("lost", "sales")];
+    const { path, loose } = pathOrder(steps, [way("page", "pay"), way("pay", "page", "declined_offer")], "page");
+    expect(path.map((s) => s.key)).toEqual(["page", "pay"]);
+    expect(loose.map((s) => s.key)).toEqual(["lost"]);
+  });
+});

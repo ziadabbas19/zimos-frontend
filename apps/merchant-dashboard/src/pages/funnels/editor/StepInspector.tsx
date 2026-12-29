@@ -11,7 +11,7 @@ import {
   IconWarning,
 } from "@/components/icons";
 import { Button, Input, Label, cn, ZLoader } from "@store-builder/ui";
-import { splitTestsList, type FunnelProblem, type SplitTest } from "@store-builder/api-client";
+import { splitTestsList, type FunnelProblem, type Offer, type SplitTest } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useCachedAsync } from "@/lib/useCachedAsync";
@@ -26,7 +26,7 @@ import { tempId, type UiEdge, type UiEdgeCondition, type UiFunnel, type UiStep, 
 import { STEP_TYPE_LABELS } from "../FunnelEditorPage.strings";
 import { nextCondition } from "../funnelFlow";
 import { pageElementCount } from "../funnelPages";
-import { PageThumb } from "../panes/PageThumb";
+import { NewOfferSheet } from "../NewOfferSheet";
 import { CONDITION_WORDS, PANE_STRINGS, SENSIBLE_CONDITIONS } from "../panes/paneStrings";
 import { StepTypePicker, StepTypeTile } from "../panes/StepTypePicker";
 import { CONDITION_ORDER, STEP_TYPES, type CatalogEntry } from "./funnelMeta";
@@ -46,6 +46,8 @@ export interface StepInspectorProps {
   catalogLoading: boolean;
   /** Set when the offer catalog failed to load. */
   catalogError: unknown;
+  /** An offer was made from here: put it in the catalog. */
+  onOfferCreated: (offer: Offer) => void;
   /** Change fields of this step (name, type, offer, order bump). */
   onChange: (changes: Partial<UiStep>) => void;
   /** Replace the funnel's whole list of edges (a path added, changed or removed). */
@@ -71,9 +73,9 @@ export interface StepInspectorProps {
 }
 
 /**
- * The selected step, as short stacked groups: what to fix, its name and key,
- * its type, its offer, where the shopper goes next, its page, and — at the
- * bottom — the next step and delete. It fills the box it is given and scrolls
+ * The selected step, as short stacked groups: what to fix, its name, its
+ * page, its type, its offer, where the shopper goes next, the advanced part
+ * (folded) and — at the bottom — the next step and delete. It fills the box it is given and scrolls
  * inside it.
  */
 export function StepInspector({ step, ...rest }: StepInspectorProps) {
@@ -124,7 +126,7 @@ const WAY_TONE: Record<UiEdgeCondition, string> = {
 };
 
 /** The label a page button carries, for "when they press «…»". */
-function buttonLabelOf(step: UiStep, elementId: string): string | null {
+export function buttonLabelOf(step: UiStep, elementId: string): string | null {
   for (const section of step.tree.sections) {
     for (const row of section.rows ?? []) {
       for (const column of row.columns ?? []) {
@@ -146,6 +148,7 @@ function StepInspectorBody({
   catalog,
   catalogLoading,
   catalogError,
+  onOfferCreated,
   onChange,
   onEdgesChange,
   onEditPage,
@@ -169,6 +172,8 @@ function StepInspectorBody({
   const entries = catalog ?? [];
   const owner = step.offerId ? entries.find((e) => e.offers.some((o) => o.id === step.offerId)) ?? null : null;
   const [productId, setProductId] = useState<string>(owner?.product.id ?? "");
+  const [addingOffer, setAddingOffer] = useState(false);
+  const [advanced, setAdvanced] = useState(false);
   const chosen = entries.find((e) => e.product.id === (owner?.product.id ?? productId)) ?? null;
   const currentOffer = owner?.offers.find((o) => o.id === step.offerId) ?? null;
   const offerMissing = Boolean(step.offerId) && catalog !== null && !catalogLoading && !catalogError && !owner;
@@ -226,6 +231,21 @@ function StepInspectorBody({
   const noAccept = offerStep && outgoing.length > 0 && !catchesAll && !outgoing.some((e) => e.condition === "accepted_offer");
   const noDecline = offerStep && outgoing.length > 0 && !catchesAll && !outgoing.some((e) => e.condition === "declined_offer");
 
+  const priorityOf = (edge: UiEdge, label: string) => (
+    <label key={edge.id} className="flex items-center gap-2 text-xs text-ink-soft" title={t.priorityHint}>
+      <span className="min-w-0 flex-1">{label}</span>
+      <Input
+        type="number"
+        inputMode="numeric"
+        dir="ltr"
+        min={0}
+        value={edge.priority}
+        onChange={(ev) => updateEdge(edge.id, { priority: Math.max(0, Math.floor(Number(ev.target.value)) || 0) })}
+        className={cn(FIELD, "w-20 text-center tabular-nums")}
+      />
+    </label>
+  );
+
   return (
     <div data-slot="funnel-inspector" className="zimos-funnel-pane flex h-full min-h-0 w-full min-w-0 flex-col">
       {!hideHeader && (
@@ -263,7 +283,7 @@ function StepInspectorBody({
           </div>
         )}
 
-        {/* Name and key */}
+        {/* Name */}
         <section className="zimos-funnel-group space-y-1.5">
           <Label htmlFor="step-name">{t.name}</Label>
           <Input
@@ -281,13 +301,18 @@ function StepInspectorBody({
               {t.nameEmpty}
             </p>
           )}
-          <div className="flex min-h-9 items-center gap-1 text-xs text-ink-soft">
-            <span className="shrink-0">{t.key}:</span>
-            <bdi dir="ltr" className="min-w-0 truncate font-mono text-ink">
-              {step.key}
-            </bdi>
-            <CopyButton value={step.key} label={t.copyKey} iconOnly className="ms-auto" />
-          </div>
+        </section>
+
+        {/* The page: what most visits to a step are for. */}
+        <section className="zimos-funnel-group space-y-1.5">
+          <Button type="button" className="min-h-11 w-full md:min-h-9" onClick={onEditPage}>
+            <IconDraft className="size-4" aria-hidden /> {t.openPage}
+          </Button>
+          <p className={cn("text-xs leading-5", elementCount === 0 ? "text-danger" : "text-ink-soft")}>
+            {elementCount === 0
+              ? t.pageEmpty
+              : fmt(t.pageCount, { sections: pluralOf(t, "section", sectionCount), elements: pluralOf(t, "element", elementCount) })}
+          </p>
         </section>
 
         {/* Type */}
@@ -356,6 +381,18 @@ function StepInspectorBody({
                         ))}
                       </Select>
                     )}
+                    <Button type="button" size="sm" variant="outline" className="h-9 rounded-full px-3 pointer-coarse:h-11" onClick={() => setAddingOffer(true)}>
+                      <IconPlus className="size-4" aria-hidden /> {t.newOffer}
+                    </Button>
+                    <NewOfferSheet
+                      product={chosen.product}
+                      open={addingOffer}
+                      onOpenChange={setAddingOffer}
+                      onCreated={(offer) => {
+                        onOfferCreated(offer);
+                        onChange({ offerId: offer.id });
+                      }}
+                    />
                   </div>
                 )}
                 {currentOffer && (
@@ -444,26 +481,12 @@ function StepInspectorBody({
                       </Select>
                     </div>
                     {targetGone && <p className="text-xs leading-5 text-danger">{t.wayGone}</p>}
-                    {outgoing.length > 1 && (
-                      <label className="flex items-center gap-2 text-xs text-ink-soft" title={t.priorityHint}>
-                        <span className="min-w-0 flex-1">{t.priority}</span>
-                        <Input
-                          type="number"
-                          inputMode="numeric"
-                          dir="ltr"
-                          min={0}
-                          value={e.priority}
-                          onChange={(ev) => updateEdge(e.id, { priority: Math.max(0, Math.floor(Number(ev.target.value)) || 0) })}
-                          className={cn(FIELD, "w-20 text-center tabular-nums")}
-                        />
-                      </label>
-                    )}
+                    {sameCondition && priorityOf(e, t.priority)}
                   </li>
                 );
               })}
             </ul>
           )}
-          {outgoing.length > 1 && <p className="text-xs leading-5 text-ink-soft">{t.priorityHint}</p>}
           {sameCondition && <p className="text-xs leading-5 text-accent-dark">{t.sameCondition}</p>}
           {noAccept && <p className="text-xs leading-5 text-accent-dark">{t.noAccept}</p>}
           {noDecline && <p className="text-xs leading-5 text-accent-dark">{t.noDecline}</p>}
@@ -471,21 +494,6 @@ function StepInspectorBody({
             <IconPlus className="size-4" aria-hidden /> {t.addWay}
           </Button>
           {others.length === 0 && <p className="text-xs leading-5 text-ink-soft">{t.needOtherStep}</p>}
-        </Group>
-
-        {/* The page */}
-        <Group title={t.page}>
-          <div className="zimos-funnel-way space-y-2.5 rounded-[1rem] border border-line bg-paper p-2.5">
-            <PageThumb tree={step.tree} />
-            <p className={cn("text-xs leading-5", elementCount === 0 ? "text-danger" : "text-ink-soft")}>
-              {elementCount === 0
-                ? t.pageEmpty
-                : fmt(t.pageCount, { sections: pluralOf(t, "section", sectionCount), elements: pluralOf(t, "element", elementCount) })}
-            </p>
-            <Button type="button" className="min-h-11 w-full md:min-h-9" onClick={onEditPage}>
-              <IconDraft className="size-4" aria-hidden /> {t.openPage}
-            </Button>
-          </div>
         </Group>
 
         {/* A running split test */}
@@ -507,6 +515,36 @@ function StepInspectorBody({
             )}
           </div>
         )}
+
+        {/* What most funnels never touch: the step's code, and which path wins when two fit. */}
+        <section className="zimos-funnel-group border-t border-line pt-2">
+          <button
+            type="button"
+            aria-expanded={advanced}
+            onClick={() => setAdvanced((open) => !open)}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[0.75rem] text-start text-sm font-medium text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {t.advanced}
+            <IconCaretDown className={cn("size-4 transition-[rotate] duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none", advanced && "rotate-180")} aria-hidden />
+          </button>
+          {advanced && (
+            <div className="space-y-2.5 pb-1">
+              <div className="flex min-h-9 items-center gap-1 text-xs text-ink-soft">
+                <span className="shrink-0">{t.key}:</span>
+                <bdi dir="ltr" className="min-w-0 truncate font-mono text-ink">
+                  {step.key}
+                </bdi>
+                <CopyButton value={step.key} label={t.copyKey} iconOnly className="ms-auto" />
+              </div>
+              {outgoing.length > 1 && !sameCondition && (
+                <div className="space-y-2">
+                  <p className="text-xs leading-5 text-ink-soft">{t.priorityHint}</p>
+                  {outgoing.map((e) => priorityOf(e, `${t.priority}: ${conditionWords(e, e.condition)}`))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
 
         {/* The next step, and delete */}
         <div className="space-y-2 border-t border-line pt-4">

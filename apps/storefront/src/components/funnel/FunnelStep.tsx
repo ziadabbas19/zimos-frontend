@@ -16,6 +16,7 @@ import {
 } from "@store-builder/api-client";
 import { OrderBumpCard } from "@/components/checkout/OrderBumpCard";
 import { OrderFormFields, fieldId } from "@/components/checkout/OrderFormFields";
+import { ShippingFee } from "@/components/checkout/ShippingFee";
 import { PaymentMethodPicker } from "@/components/checkout/PaymentMethodPicker";
 import type { CheckoutPayload } from "@store-builder/api-client";
 import { placeOnlineOrder, usePaymentMethods } from "@/lib/payments";
@@ -36,6 +37,8 @@ import {
   snapshotFromOrder,
   type OrderBumpOffer,
 } from "@/lib/commerce";
+import { FUNNEL_ACTIONS_ID } from "@/lib/funnelAnchor";
+import type { LastCall } from "@/lib/funnelLastCall";
 import { funnelErrorKind, isOutOfStock } from "@/lib/funnelErrors";
 import { focusField } from "@/lib/focusField";
 import {
@@ -57,6 +60,8 @@ import { isOrderBumpRefused, orderErrorMessage, placeCodOrder, serverFieldErrors
 import { defaultOfferOf, firstImage, offerAppliesTo, variantLabel } from "@/lib/product";
 import { useStore } from "@/lib/StoreContext";
 import { useFunnelCurrency } from "./FunnelCurrency";
+import { FunnelCheckoutTotal } from "./FunnelCheckoutTotal";
+import { FunnelLastCall } from "./FunnelLastCall";
 import { FunnelOptIn } from "./FunnelOptIn";
 import { StoreImage } from "@/components/StoreImage";
 import { readPick } from "@/lib/pagePicks";
@@ -92,13 +97,6 @@ import { variantImageOf } from "@/lib/variantImage";
  * After an advance the page is refreshed in place: the URL is the session's,
  * and the server reads its new current step.
  */
-
-/**
- * The id of the step's action island. The step page hands the renderer
- * `/f/<funnel>/<session>#<this>` as the funnel's next href, so "order now" on
- * the merchant's page scrolls to the real Continue / order form / offer.
- */
-export const FUNNEL_ACTIONS_ID = "funnel-actions";
 
 /** The action island: anchored for the page's own CTAs, clear of the sticky masthead. */
 const island = `${container} scroll-mt-24`;
@@ -258,6 +256,7 @@ export function FunnelStepActions({
   offerJoinsOrder = false,
   bump,
   product,
+  lastCall = null,
   sessionOrderId,
 }: {
   workspaceId: string;
@@ -270,6 +269,8 @@ export function FunnelStepActions({
   /** A checkout step's order bump, as the runtime sent it. */
   bump?: StorefrontOrderBump | null;
   product: StorefrontProduct | null;
+  /** The page's own closing button, when it ends with one: the store then adds no "Continue" under it. */
+  lastCall?: LastCall | null;
   sessionOrderId: string | null;
 }) {
   const flow = useAdvance(workspaceId, funnelId, sessionId, step.key);
@@ -346,6 +347,15 @@ export function FunnelStepActions({
   }
 
   // landing / sales / custom.
+  if (lastCall) {
+    const go = (sourceElementId?: string) => void flow.advance("clicked_through", undefined, sourceElementId);
+    return (
+      <div id={FUNNEL_ACTIONS_ID}>
+        <PageLinkActions pending={!!flow.pending} onClick={go} />
+        <FunnelLastCall call={lastCall} product={product} pending={!!flow.pending} error={flow.error} onGo={go} />
+      </div>
+    );
+  }
   return (
     <section id={FUNNEL_ACTIONS_ID} className={`${island} flex flex-col items-center gap-3 pb-16 pt-6`}>
       <PageLinkActions
@@ -479,7 +489,6 @@ export function FunnelCheckout({
   const [codeRemoved, setCodeRemoved] = useState(false);
   const appliedCode = allowCodes && !codeRemoved ? typedCode || linkCoupon : "";
   const coupon = useCouponPreview(client, workspaceId, appliedCode, autosaveLines, funnelId);
-  const couponOff = coupon?.valid ? coupon.amount : 0;
 
   useTrackOnce(() => {
     if (!product) return;
@@ -765,34 +774,28 @@ export function FunnelCheckout({
                 </button>
               </div>
             )}
-            {couponOff > 0 && variant && (
-              <p className="mt-2 text-sm font-semibold text-ink">
-                {t.checkout.subtotal}: {money(unit + (bumpOn && bump ? bump.priceAmount : 0) - couponOff, currency)}
-              </p>
-            )}
           </div>
         )}
 
         {bump && !placed && (
           <div className="mt-5 space-y-3">
             <OrderBumpCard bump={bump} checked={bumpOn} onChange={setBumpOn} idPrefix={FORM_PREFIX} />
-            {bumpOn && variant && (
-              <dl className="space-y-1.5 rounded-xl bg-paper px-4 py-3 text-sm">
-                <div className="flex justify-between gap-3">
-                  <dt className="text-ink-soft">{product.name}</dt>
-                  <dd className="shrink-0 text-ink">{money(unit, currency)}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-ink-soft">{bump.name}</dt>
-                  <dd className="shrink-0 text-ink">{money(bump.priceAmount, currency)}</dd>
-                </div>
-                <div className="flex justify-between gap-3 border-t border-line pt-1.5 font-semibold text-ink">
-                  <dt>{t.checkout.subtotal}</dt>
-                  <dd className="shrink-0">{money(unit + bump.priceAmount, currency)}</dd>
-                </div>
-              </dl>
-            )}
           </div>
+        )}
+
+        {line && !placed && (
+          <FunnelCheckoutTotal
+            client={client}
+            workspaceId={workspaceId}
+            funnelId={funnelId}
+            values={values}
+            lines={autosaveLines}
+            productName={product.name}
+            unit={unit}
+            bump={bumpOn ? bump : null}
+            coupon={coupon}
+            currency={currency}
+          />
         )}
 
         <div className="mt-5 space-y-3">
@@ -906,6 +909,12 @@ function FunnelOfferCard({
               )}
               {chosenVariantId && (
                 <OfferVariantPicker product={product} value={chosenVariantId} onChange={setChosenId} disabled={!!flow.pending} />
+              )}
+              {/* An order of its own, but the shipping was paid with the first one (funnelsService.createFollowOnOrder). */}
+              {!joinsOrder && canAccept && open && (
+                <p className="mt-2 text-sm font-medium text-ink">
+                  {t.checkout.shippingFee}: <ShippingFee line={{ kind: "free" }} currency={offer.currency} />
+                </p>
               )}
               <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">{joinsOrder ? t.funnel.offerJoinsHint : t.funnel.offerHint}</p>
               <OfferTimer {...countdown} />

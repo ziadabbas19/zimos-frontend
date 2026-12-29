@@ -338,9 +338,9 @@ export async function saveFunnelDiff(workspaceId: string, baseline: UiFunnel, dr
 
 // ------------------------------------------------- create / duplicate flows --
 
-export type StarterTemplateId = "blank" | "cod-single" | "single-product" | "cod-upsell" | "cod-bundle" | "upsell-downsell" | "lead-magnet";
+export type StarterTemplateId = "blank" | "cod-single" | "blue-page" | "simple-page" | "single-product" | "cod-upsell" | "cod-bundle" | "upsell-downsell" | "lead-magnet";
 
-export const STARTER_TEMPLATE_IDS: StarterTemplateId[] = ["blank", "cod-single", "single-product", "cod-upsell", "cod-bundle", "upsell-downsell", "lead-magnet"];
+export const STARTER_TEMPLATE_IDS: StarterTemplateId[] = ["blank", "cod-single", "blue-page", "simple-page", "single-product", "cod-upsell", "cod-bundle", "upsell-downsell", "lead-magnet"];
 
 interface StarterStep {
   key: string;
@@ -379,6 +379,30 @@ const STARTERS: Record<StarterTemplateId, { steps: StarterStep[]; edges: Starter
     ],
     edges: [
       { from: "sales", to: "checkout", condition: "always" },
+      { from: "checkout", to: "thank-you", condition: "completed_checkout" },
+    ],
+  },
+  // One product on the dark blue landing of the store template "Services".
+  "blue-page": {
+    steps: [
+      { key: "landing", type: "landing", name: N("Landing page", "صفحة الهبوط"), page: "blue" },
+      { key: "checkout", type: "checkout", name: N("Cash on delivery checkout", "الدفع عند الاستلام") },
+      { key: "thank-you", type: "thank_you", name: N("Thank you", "شكرًا لطلبك") },
+    ],
+    edges: [
+      { from: "landing", to: "checkout", condition: "always" },
+      { from: "checkout", to: "thank-you", condition: "completed_checkout" },
+    ],
+  },
+  // The page these funnels started with before the one-product page: one column, mostly words.
+  "simple-page": {
+    steps: [
+      { key: "landing", type: "landing", name: N("Landing page", "صفحة الهبوط"), page: "simple" },
+      { key: "checkout", type: "checkout", name: N("Cash on delivery checkout", "الدفع عند الاستلام") },
+      { key: "thank-you", type: "thank_you", name: N("Thank you", "شكرًا لطلبك") },
+    ],
+    edges: [
+      { from: "landing", to: "checkout", condition: "always" },
       { from: "checkout", to: "thank-you", condition: "completed_checkout" },
     ],
   },

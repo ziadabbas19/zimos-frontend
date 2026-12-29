@@ -157,6 +157,15 @@
 .xs-contact__box + .xs-contact__box {
   border-inline-start: 0;
 }
+/* The frame's own corners (props.boxRadius): the two boxes read as one, so each rounds its outer side. */
+.xs-contact__box:first-child {
+  border-start-start-radius: var(--xs-box-r, 0);
+  border-end-start-radius: var(--xs-box-r, 0);
+}
+.xs-contact__box:last-child {
+  border-start-end-radius: var(--xs-box-r, 0);
+  border-end-end-radius: var(--xs-box-r, 0);
+}
 .xs-contact__heading {
   margin: 0;
   padding-bottom: 30px;
@@ -172,7 +181,7 @@
   align-items: center;
   margin-bottom: 20px;
   border: 1px solid var(--xs-line);
-  border-radius: 2px;
+  border-radius: min(var(--xs-box-r, 2px), 16px);
   color: #999;
 }
 .xs-contact__field svg {
@@ -200,7 +209,7 @@
   margin-bottom: 30px;
   padding: 25px 28px;
   border: 1px solid var(--xs-line);
-  border-radius: 2px;
+  border-radius: min(var(--xs-box-r, 2px), 16px);
   resize: vertical;
 }
 .xs-contact__trap {
@@ -295,6 +304,14 @@
 @media (max-width: 767px) {
   .xs-contact__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .xs-contact__box:first-child:not(:last-child) {
+    border-start-end-radius: var(--xs-box-r, 0);
+    border-end-start-radius: 0;
+  }
+  .xs-contact__box:last-child:not(:first-child) {
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--xs-box-r, 0);
   }
   .xs-contact__box + .xs-contact__box {
     border-inline-start: 1px solid var(--xs-line);

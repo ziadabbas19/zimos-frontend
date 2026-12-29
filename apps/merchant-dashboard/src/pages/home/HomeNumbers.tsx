@@ -9,7 +9,7 @@ import { DataState } from "@/components/DataState";
 import { IconArrowOut, IconCaretDown } from "@/components/icons";
 import { ViewLink } from "@/components/ViewLink";
 import { useAuth } from "@/context/AuthContext";
-import { useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, textIn, type Messages } from "@/i18n/LocaleContext";
 import { formatAxisDate, formatCount, formatWindow, percentToRatio } from "@/lib/analytics";
 import { daysUntil } from "@/lib/dates";
 import { formatMoney, formatPercentValue } from "@/lib/format";
@@ -21,8 +21,8 @@ import { MetricPicker } from "./MetricPicker";
 import type { StorePeriod } from "./StoreOverview";
 
 const STRINGS = {
-  en: { title: "Your store's numbers", change: "change this number", report: "Open report", now: "This period", past: "The period before", cancelledSales: "Cancelled orders", returnedSales: "Returned orders", refunds: "Refunds" },
-  ar: { title: "أرقام متجرك", change: "تغيير هذا الرقم", report: "افتح التقرير", now: "هذه الفترة", past: "الفترة السابقة", cancelledSales: "الطلبات الملغية", returnedSales: "الطلبات المرتجعة", refunds: "المبالغ المستردة" },
+  en: { title: "Your store's numbers", change: "change this number", report: "Open report", now: "This period", past: "The period before", cancelledSales: "Cancelled orders", returnedSales: "Returned orders", refunds: "Refunds", ofWhichCancelled: "{amount} of it cancelled" },
+  ar: { title: "أرقام متجرك", change: "تغيير هذا الرقم", report: "افتح التقرير", now: "هذه الفترة", past: "الفترة السابقة", cancelledSales: "الطلبات الملغية", returnedSales: "الطلبات المرتجعة", refunds: "المبالغ المستردة", ofWhichCancelled: "منها {amount} ملغاة" },
 } satisfies Messages;
 
 const changeOf = (value: number | null, previous: number | null) =>
@@ -167,6 +167,8 @@ function NumberCard({
   const name = useRef<HTMLButtonElement>(null);
   // An API older than this figure does not send it.
   const { value, previous } = data.metrics[metric.id] ?? { value: null, previous: null };
+  // Total sales counts the cancelled orders too: said with the figure, so it is not read as money made.
+  const cancelled = metric.id === "sales" ? (data.metrics.cancelledSales?.value ?? 0) : 0;
   const Glyph = metric.icon;
   const title = textIn(metric.title, locale);
   const close = () => {
@@ -194,6 +196,11 @@ function NumberCard({
         <span className="sr-only">{title}</span>
         {/* A figure of its own per metric: it counts between periods, never from pounds to orders. */}
         <Figure key={metric.id} value={value} format={formatOf(metric.kind, data.currency)} />
+        {cancelled > 0 && (
+          <span data-slot="sales-cancelled" className="mb-1.5 block text-xs leading-4 font-medium opacity-80">
+            {fmt(t.ofWhichCancelled, { amount: formatMoney(cancelled, data.currency) })}
+          </span>
+        )}
         <Change pill percent={changeOf(value, previous)} inverted={metric.inverted} />
       </button>
       <Spark values={data.series.map(metric.day)} />

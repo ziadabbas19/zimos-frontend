@@ -298,6 +298,8 @@
   display: block;
   width: 100%;
   max-width: none;
+  /* Under the centred words also when it is given a width of its own. */
+  margin-inline: auto;
   border-radius: 32px;
 }
 .xs-hero[data-xs-look="22"] .xs-hero__art::after {

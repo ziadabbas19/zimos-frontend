@@ -1,0 +1,946 @@
+{
+  "key": "xs-25-ar",
+  "name": "Naré عربي",
+  "category": "fashion",
+  "kind": "store",
+  "tags": [
+    "xs",
+    "ar"
+  ],
+  "rtl": true,
+  "primaryColor": "#6B1229",
+  "version": {
+    "globalStyles": {
+      "primaryColor": "#6B1229",
+      "themeSettings": {
+        "xsLook": "23",
+        "primaryColorDark": "#D9C2A0",
+        "secondaryColor": "#8C2138",
+        "cornerRadius": "soft",
+        "xsTokens": {
+          "badge": "#fbe4e8",
+          "ground": "#ffffff",
+          "radius": 8,
+          "card": "button",
+          "cardButton": true,
+          "cardColours": true
+        },
+        "fonts": {
+          "primaryAr": "ibm-plex-sans-arabic",
+          "primaryEn": "montserrat"
+        },
+        "storePages": {
+          "strip": "inline",
+          "thumbs": "side"
+        },
+        "header": {
+          "announcement": {
+            "enabled": true,
+            "text": "شحن مجاني للطلبات من 1,500 جنيه",
+            "messages": [
+              "شحن مجاني للطلبات من 1,500 جنيه",
+              "افتح الطلب قبل أن تدفع",
+              "التوصيل خلال 2-3 أيام عمل"
+            ]
+          },
+          "menu": [
+            {
+              "label": "قمصان نوم",
+              "href": "/products?collection=nightdresses",
+              "kind": "url"
+            },
+            {
+              "label": "بيجامات",
+              "href": "/products?collection=pajamas",
+              "kind": "url"
+            },
+            {
+              "label": "فساتين",
+              "href": "/products?collection=dresses",
+              "kind": "url"
+            },
+            {
+              "label": "أطقم",
+              "href": "/products?collection=sets",
+              "kind": "url"
+            },
+            {
+              "label": "كل المنتجات",
+              "href": "/products",
+              "kind": "url"
+            }
+          ],
+          "show": {
+            "theme": false,
+            "trackOrder": false,
+            "language": false
+          },
+          "sizes": {
+            "bar": 84,
+            "menu": 15
+          },
+          "colors": {
+            "text": "#1d1b18",
+            "background": "#ffffff",
+            "stripText": "#ffffff",
+            "stripBackground": "#6b1229"
+          },
+          "zones": {
+            "notice": [
+              {
+                "id": "notice",
+                "type": "notice"
+              }
+            ],
+            "links": [],
+            "brand": [
+              {
+                "id": "logo",
+                "type": "logo"
+              }
+            ],
+            "menu": [
+              {
+                "id": "menu",
+                "type": "menu"
+              }
+            ],
+            "icons": [
+              {
+                "id": "search",
+                "type": "search"
+              },
+              {
+                "id": "account",
+                "type": "account"
+              },
+              {
+                "id": "cart",
+                "type": "cart"
+              }
+            ]
+          }
+        },
+        "footer": {
+          "groups": [
+            {
+              "title": "تسوق",
+              "links": [
+                {
+                  "label": "كل المنتجات",
+                  "href": "/products",
+                  "kind": "url"
+                },
+                {
+                  "label": "قمصان نوم",
+                  "href": "/products?collection=nightdresses",
+                  "kind": "url"
+                },
+                {
+                  "label": "بيجامات",
+                  "href": "/products?collection=pajamas",
+                  "kind": "url"
+                }
+              ]
+            },
+            {
+              "title": "المساعدة",
+              "links": [
+                {
+                  "label": "من نحن",
+                  "href": "/about",
+                  "kind": "page"
+                },
+                {
+                  "label": "تواصل معنا",
+                  "href": "/contact",
+                  "kind": "page"
+                },
+                {
+                  "label": "تتبع طلبك",
+                  "href": "/track",
+                  "kind": "track"
+                }
+              ]
+            }
+          ],
+          "text": "ملابس بيت ونوم صنعت للراحة.",
+          "colors": {
+            "text": "#1d1b18",
+            "heading": "#1d1b18",
+            "background": "#ffffff"
+          },
+          "show": {
+            "help": false
+          }
+        }
+      },
+      "xsCatalog": "25"
+    },
+    "pages": [
+      {
+        "path": "/",
+        "title": "الرئيسية",
+        "pageType": "home",
+        "builderData": {
+          "version": 1,
+          "sections": [
+            {
+              "id": "xs25-p1-s1",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p1-s1-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p1-s1-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p1-s1-e1",
+                          "type": "xs_slider",
+                          "props": {
+                            "look": "24",
+                            "slides": [
+                              {
+                                "image": "/xs/25/slide-1.jpg",
+                                "phoneImage": "/xs/25/slide-1-phone.jpg",
+                                "heading": "راحة وأناقة",
+                                "text": "قمصان نوم وبيجامات وملابس بيت",
+                                "buttonLabel": "تسوق المجموعة",
+                                "buttonHref": "/products"
+                              }
+                            ],
+                            "autoplay": false,
+                            "seconds": 5,
+                            "arrange": "hero",
+                            "headingColor": "#6B1229",
+                            "textColor": "#1D1B18"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xs25-p1-s2",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p1-s2-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p1-s2-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p1-s2-e1",
+                          "type": "xs_features",
+                          "props": {
+                            "look": "24",
+                            "heading": "",
+                            "text": "",
+                            "image": "",
+                            "items": [
+                              {
+                                "icon": "support",
+                                "image": "/xs/24/eye.svg",
+                                "title": "عاين قبل الدفع",
+                                "text": "افتح الطلب قبل أن تدفع"
+                              },
+                              {
+                                "icon": "bag",
+                                "image": "/xs/24/card.svg",
+                                "title": "الدفع عند الاستلام",
+                                "text": "لا تدفع شيئا مقدما"
+                              },
+                              {
+                                "icon": "return",
+                                "image": "/xs/24/refresh.svg",
+                                "title": "استبدال خلال 14 يوما",
+                                "text": "لأي عيب في الصناعة"
+                              },
+                              {
+                                "icon": "support",
+                                "image": "/xs/24/chat.svg",
+                                "title": "مساعدة على واتساب",
+                                "text": "نساعدك في اختيار المقاس"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xs25-p1-s3",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p1-s3-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p1-s3-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p1-s3-e1",
+                          "type": "xs_banners",
+                          "props": {
+                            "look": "24",
+                            "items": [
+                              {
+                                "image": "/xs/25/cat-nightdresses.jpg",
+                                "title": "قمصان نوم",
+                                "href": "/products?collection=nightdresses"
+                              },
+                              {
+                                "image": "/xs/25/cat-pajamas.jpg",
+                                "title": "بيجامات",
+                                "href": "/products?collection=pajamas"
+                              },
+                              {
+                                "image": "/xs/25/cat-dresses.jpg",
+                                "title": "فساتين",
+                                "href": "/products?collection=dresses"
+                              },
+                              {
+                                "image": "/xs/25/cat-sets.jpg",
+                                "title": "أطقم",
+                                "href": "/products?collection=sets"
+                              },
+                              {
+                                "image": "/xs/25/cat-jumpsuits.jpg",
+                                "title": "جمبسوت",
+                                "href": "/products?collection=jumpsuits"
+                              },
+                              {
+                                "image": "/xs/25/cat-offers.jpg",
+                                "title": "الأكثر مبيعا",
+                                "href": "/products?collection=best-sellers"
+                              }
+                            ],
+                            "heading": "تسوق حسب القسم",
+                            "variant": "card",
+                            "layout": "grid",
+                            "columns": {
+                              "base": 6,
+                              "mobile": 3
+                            },
+                            "imageRatio": "circle",
+                            "phoneLayout": "slider",
+                            "titleSize": {
+                              "base": 17,
+                              "mobile": 14
+                            },
+                            "headingSize": {
+                              "base": 34,
+                              "mobile": 28
+                            },
+                            "headingWeight": "bold",
+                            "paddingTop": {
+                              "base": 48,
+                              "mobile": 32
+                            },
+                            "paddingBottom": {
+                              "base": 32,
+                              "mobile": 20
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xs25-p1-s4",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p1-s4-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p1-s4-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p1-s4-e1",
+                          "type": "xs_products",
+                          "props": {
+                            "look": "24",
+                            "heading": "الأكثر مبيعا",
+                            "collection": "best-sellers",
+                            "limit": 4,
+                            "showDiscount": true,
+                            "showTabs": false,
+                            "showSearch": false,
+                            "layout": "grid",
+                            "quickView": false,
+                            "text": "ما يطلبه عملاؤنا أكثر",
+                            "discountLabel": "وفر {amount} جنيه",
+                            "viewLabel": "اطلب الآن",
+                            "linkLabel": "عرض الكل",
+                            "linkHref": "/products?collection=best-sellers",
+                            "headingSize": {
+                              "base": 34,
+                              "mobile": 28
+                            },
+                            "headingWeight": "bold",
+                            "paddingTop": {
+                              "base": 48,
+                              "mobile": 32
+                            },
+                            "paddingBottom": {
+                              "base": 32,
+                              "mobile": 20
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xs25-p1-s5",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p1-s5-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p1-s5-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p1-s5-e1",
+                          "type": "xs_products",
+                          "props": {
+                            "look": "24",
+                            "heading": "قمصان نوم",
+                            "collection": "nightdresses",
+                            "limit": 4,
+                            "showDiscount": true,
+                            "showTabs": false,
+                            "showSearch": false,
+                            "layout": "grid",
+                            "quickView": false,
+                            "text": "",
+                            "discountLabel": "وفر {amount} جنيه",
+                            "viewLabel": "اطلب الآن",
+                            "linkLabel": "عرض الكل",
+                            "linkHref": "/products?collection=nightdresses",
+                            "headingSize": {
+                              "base": 34,
+                              "mobile": 28
+                            },
+                            "headingWeight": "bold",
+                            "paddingTop": {
+                              "base": 48,
+                              "mobile": 32
+                            },
+                            "paddingBottom": {
+                              "base": 32,
+                              "mobile": 20
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xs25-p1-s6",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p1-s6-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p1-s6-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p1-s6-e1",
+                          "type": "xs_journey",
+                          "props": {
+                            "look": "24",
+                            "heading": "ما المناسبة؟",
+                            "items": [
+                              {
+                                "icon": "heart",
+                                "pain": "زفاف قريب؟",
+                                "name": "العروس",
+                                "product": "rose-print-dress-robe",
+                                "also": "green-marble-midi-dress",
+                                "image": "/xs/25/products/rose-print-dress-robe.jpg",
+                                "text": "فستان وروب من النقشة نفسها لصباحاتك الأولى.",
+                                "points": "قطعتان متناسقتان\nروب خفيف شفاف\nنقشة ورد ناعمة"
+                              },
+                              {
+                                "icon": "moon",
+                                "pain": "سهرة خاصة؟",
+                                "name": "السهرة",
+                                "product": "green-marble-midi-dress",
+                                "also": "yellow-floral-maxi-dress",
+                                "image": "/xs/25/products/green-marble-midi-dress.jpg",
+                                "text": "فستان ميدي مجسم بنقشة زمردية.",
+                                "points": "حمالات رفيعة\nكشكشة عند الخصر\nطول ميدي"
+                              },
+                              {
+                                "icon": "star",
+                                "pain": "في البيت؟",
+                                "name": "كل يوم",
+                                "product": "striped-pajama-robe-set",
+                                "also": "burgundy-butterfly-pajama-set",
+                                "image": "/xs/25/products/striped-pajama-robe-set.jpg",
+                                "text": "طقم مريح من ثلاث قطع لصباح هادئ.",
+                                "points": "بنطلون وتوب وروب\nقصة واسعة مريحة\nوردي ورمادي هادئان"
+                              },
+                              {
+                                "icon": "bag",
+                                "pain": "تبحث عن هدية؟",
+                                "name": "هدية لها",
+                                "product": "navy-star-pajama-robe-set",
+                                "also": "black-button-pajama-set",
+                                "image": "/xs/25/products/navy-star-pajama-robe-set.jpg",
+                                "text": "طقم ترتديه طوال العام.",
+                                "points": "ثلاث قطع متناسقة\nنقشة نجوم صغيرة\nقصة يسهل اختيار مقاسها"
+                              }
+                            ],
+                            "backgroundColor": "#F7F5F3",
+                            "kicker": "تسوق حسب المناسبة",
+                            "text": "اختر المناسبة وشاهد ما يناسبها.",
+                            "ctaLabel": "عرض القطعة",
+                            "moreLabel": "قد يعجبك أيضا",
+                            "saveLabel": "وفر [amount] جنيه",
+                            "fallbackHref": "/products"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xs25-p1-s7",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p1-s7-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p1-s7-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p1-s7-e1",
+                          "type": "xs_products",
+                          "props": {
+                            "look": "24",
+                            "heading": "بيجامات وأرواب",
+                            "collection": "pajamas",
+                            "limit": 4,
+                            "showDiscount": true,
+                            "showTabs": false,
+                            "showSearch": false,
+                            "layout": "grid",
+                            "quickView": false,
+                            "text": "",
+                            "discountLabel": "وفر {amount} جنيه",
+                            "viewLabel": "اطلب الآن",
+                            "linkLabel": "عرض الكل",
+                            "linkHref": "/products?collection=pajamas",
+                            "headingSize": {
+                              "base": 34,
+                              "mobile": 28
+                            },
+                            "headingWeight": "bold",
+                            "paddingTop": {
+                              "base": 48,
+                              "mobile": 32
+                            },
+                            "paddingBottom": {
+                              "base": 32,
+                              "mobile": 20
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xs25-p1-s8",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p1-s8-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p1-s8-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p1-s8-e1",
+                          "type": "xs_banners",
+                          "props": {
+                            "look": "24",
+                            "items": [
+                              {
+                                "image": "/xs/25/night-pajamas.jpg",
+                                "title": "بيجامات",
+                                "href": "/products?collection=pajamas"
+                              },
+                              {
+                                "image": "/xs/25/night-dresses.jpg",
+                                "title": "قمصان نوم",
+                                "href": "/products?collection=nightdresses"
+                              },
+                              {
+                                "image": "/xs/25/night-sets.jpg",
+                                "title": "أطقم",
+                                "href": "/products?collection=sets"
+                              },
+                              {
+                                "image": "/xs/25/night-jumpsuits.jpg",
+                                "title": "جمبسوت",
+                                "href": "/products?collection=jumpsuits"
+                              }
+                            ],
+                            "heading": "اختر إطلالتك",
+                            "variant": "card",
+                            "layout": "grid",
+                            "columns": {
+                              "base": 4,
+                              "mobile": 2
+                            },
+                            "imageRatio": "3:4",
+                            "gap": 20,
+                            "titleSize": 18,
+                            "headingSize": {
+                              "base": 34,
+                              "mobile": 28
+                            },
+                            "headingWeight": "bold",
+                            "paddingTop": {
+                              "base": 48,
+                              "mobile": 32
+                            },
+                            "paddingBottom": {
+                              "base": 32,
+                              "mobile": 20
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xs25-p1-s9",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p1-s9-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p1-s9-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p1-s9-e1",
+                          "type": "xs_products",
+                          "props": {
+                            "look": "24",
+                            "heading": "كل المنتجات",
+                            "collection": "",
+                            "limit": 8,
+                            "showDiscount": true,
+                            "showTabs": false,
+                            "showSearch": false,
+                            "layout": "grid",
+                            "quickView": false,
+                            "text": "الأحدث أولا",
+                            "discountLabel": "وفر {amount} جنيه",
+                            "viewLabel": "اطلب الآن",
+                            "linkLabel": "عرض الكل",
+                            "linkHref": "/products",
+                            "headingSize": {
+                              "base": 34,
+                              "mobile": 28
+                            },
+                            "headingWeight": "bold",
+                            "paddingTop": {
+                              "base": 48,
+                              "mobile": 32
+                            },
+                            "paddingBottom": {
+                              "base": 32,
+                              "mobile": 20
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "seo": {}
+      },
+      {
+        "path": "/about",
+        "title": "عن أتيليه",
+        "pageType": "static",
+        "builderData": {
+          "version": 1,
+          "sections": [
+            {
+              "id": "xs25-p2-s1",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p2-s1-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p2-s1-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p2-s1-e1",
+                          "type": "xs_title",
+                          "props": {
+                            "look": "23",
+                            "heading": "عن أتيليه",
+                            "image": ""
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xs25-p2-s2",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p2-s2-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p2-s2-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p2-s2-e1",
+                          "type": "xs_story",
+                          "props": {
+                            "look": "23",
+                            "items": [
+                              {
+                                "title": "حكايتنا",
+                                "body": "أتيليه بدأ بشمّاعة واحدة وقاعدة بسيطة: منعلّقش غير اللي نلبسه إحنا. كل قطعة بنختارها على قماشتها وقَصّتها وإحساسها بعد مية غسلة.\n\nاكتب هنا إزاي بدأ متجرك، ومين اللي بيختار اللي بيتعلّق على شمّاعتك.",
+                                "image": "/xs/23/story.jpg"
+                              },
+                              {
+                                "title": "بنختار إزاي",
+                                "body": "خامات طبيعية على قد ما نقدر، وأسعار عادلة دايمًا، وكميات صغيرة بدل أكوام مخزون. اكتب هنا اللي عملاءك يقدروا يعتمدوا عليه لما يطلبوا منك.",
+                                "image": "/xs/23/kind-knits.jpg"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "seo": {}
+      },
+      {
+        "path": "/contact",
+        "title": "تواصل معنا",
+        "pageType": "static",
+        "builderData": {
+          "version": 1,
+          "sections": [
+            {
+              "id": "xs25-p3-s1",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p3-s1-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p3-s1-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p3-s1-e1",
+                          "type": "xs_title",
+                          "props": {
+                            "look": "23",
+                            "heading": "تواصل معنا",
+                            "image": ""
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xs25-p3-s2",
+              "type": "section",
+              "settings": {
+                "width": "full",
+                "padding": "tight"
+              },
+              "rows": [
+                {
+                  "id": "xs25-p3-s2-r1",
+                  "type": "row",
+                  "columns": [
+                    {
+                      "id": "xs25-p3-s2-c1",
+                      "type": "column",
+                      "span": 12,
+                      "elements": [
+                        {
+                          "id": "xs25-p3-s2-e1",
+                          "type": "xs_contact",
+                          "props": {
+                            "look": "23",
+                            "heading": "ابعتلنا",
+                            "info": [
+                              {
+                                "icon": "address",
+                                "title": "زورنا",
+                                "text": "اكتب عنوان متجرك هنا"
+                              },
+                              {
+                                "icon": "phone",
+                                "title": "اتصل بينا",
+                                "text": "اكتب رقم تليفونك هنا"
+                              },
+                              {
+                                "icon": "email",
+                                "title": "ابعتلنا بريد",
+                                "text": "اكتب بريدك الإلكتروني هنا"
+                              }
+                            ],
+                            "contactPlaceholder": "بريدك أو تليفونك",
+                            "messagePlaceholder": "رسالتك",
+                            "buttonLabel": "ابعت",
+                            "successMessage": "شكرًا. هنرد عليك خلال يوم."
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "seo": {}
+      }
+    ],
+    "sections": []
+  }
+}

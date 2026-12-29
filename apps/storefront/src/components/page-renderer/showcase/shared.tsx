@@ -6,6 +6,7 @@ import { compareAtOf, defaultOfferOf, discountPercent, firstImage, needsProductP
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { type Props, bool, num, resolveHref, safeUrl, str } from "../props";
 import { CartButton } from "./CartButton";
+import { SaleBadge } from "./SaleBadge";
 
 /**
  * What the showcase sections share: reading their props, fetching the
@@ -199,7 +200,7 @@ export function ProductTile({
 }) {
   const t = getDictionary(locale);
   const image = firstImage(product);
-  const { now, was, percent } = pricing(product, currency, locale);
+  const { now, was, price, compareAt } = pricing(product, currency, locale);
   const href = `/products/${product.slug}`;
   const soldOut = !product.variants.some((v) => v.inStock);
 
@@ -207,7 +208,7 @@ export function ProductTile({
     <article className={`zs-pcard ${className}`} aria-hidden={inert || undefined} inert={inert || undefined}>
       <StoreLink href={href} className="zs-pcard__media" tabIndex={-1} aria-hidden>
         <div className="zs-pcard__box">
-          {showDiscount && percent ? <span className="zs-badge">-{percent}%</span> : null}
+          {showDiscount ? <SaleBadge price={price} compareAt={compareAt} currency={currency} locale={locale} /> : null}
           {showSoldOut && soldOut ? <span className="zs-soldout">{t.common.outOfStock}</span> : null}
           {image ? (
             // Merchant media are arbitrary remote URLs (no next/image allowlist).

@@ -68,7 +68,11 @@ async function openMore(user: ReturnType<typeof renderEditor>["user"]) {
   return (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
 }
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  // The chosen view is kept for the session.
+  sessionStorage.clear();
+});
 
 describe("FunnelEditorPage", () => {
   it("says what visitors get now and puts each publish problem on its step", async () => {
@@ -85,8 +89,8 @@ describe("FunnelEditorPage", () => {
     expect(within(panel).getByText("Extra offer")).toBeInTheDocument();
     expect(within(panel).getByText(/needs an offer/)).toBeInTheDocument();
 
-    // "Show step" opens that step's details, with the same problem inline.
-    await user.click(within(panel).getByRole("button", { name: "Show step" }));
+    // The row opens that step's details, with the same problem inline.
+    await user.click(within(panel).getByRole("button", { name: /Extra offer/ }));
     expect(await screen.findByLabelText("Name")).toHaveValue("Extra offer");
     expect(screen.getByText("Fix before publishing")).toBeInTheDocument();
   });
@@ -118,11 +122,12 @@ describe("FunnelEditorPage", () => {
     expect(await openMore(user)).toEqual(["Edit the step's page", "Preview", "History", "The funnel's report", "Tests and settings", "Pause"]);
   });
 
-  it("adds a step into a connector, from a menu that sits outside the map's zoom", async () => {
+  it("on the map, adds a step into a connector from a menu that sits outside the map's zoom", async () => {
     serve(liveFunnel);
     const { user } = renderEditor();
     await screen.findByText("Live · rev #3");
 
+    await user.click(screen.getByRole("radio", { name: "Map" }));
     await user.click(screen.getByRole("button", { name: "Add a step between Product page and COD checkout" }));
     const menu = screen.getByRole("dialog", { name: "Add which step?" });
     // A zoomed ancestor would scale the menu and trap it inside the map's box.
@@ -134,12 +139,28 @@ describe("FunnelEditorPage", () => {
     expect(screen.getByRole("button", { name: "Add a step between Sales page and COD checkout" })).toBeInTheDocument();
   });
 
-  it("copies a step from the steps list, as unsaved work", async () => {
+  it("opens on the shopper's path: the steps in order, with what leads from one to the next", async () => {
     serve(liveFunnel);
     const { user } = renderEditor();
     await screen.findByText("Live · rev #3");
 
-    await user.click(screen.getByRole("button", { name: "Steps" }));
+    const path = screen.getByRole("list", { name: "The shopper's path, step by step" });
+    const words = path.textContent ?? "";
+    const order = ["Product page", "After they order", "Extra offer", "If they accept", "If they refuse", "Thank you", "End of the funnel"].map((w) => words.indexOf(w));
+    expect(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]))).toBe(true);
+
+    // A step goes in between two others from the path as well.
+    await user.click(within(path).getByRole("button", { name: "Add a step between Product page and COD checkout" }));
+    await user.click(within(await screen.findByRole("dialog", { name: "Add which step?" })).getByRole("button", { name: /Sales page/ }));
+    expect(within(path).getByRole("button", { name: "Add a step between Sales page and COD checkout" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes");
+  });
+
+  it("copies a step from its card on the path, as unsaved work", async () => {
+    serve(liveFunnel);
+    const { user } = renderEditor();
+    await screen.findByText("Live · rev #3");
+
     await user.click(await screen.findByRole("button", { name: "Actions for Extra offer" }));
     expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent)).toEqual(["Open the page", "Rename", "Duplicate", "Delete"]);
     await user.click(screen.getByRole("menuitem", { name: "Duplicate" }));
@@ -184,8 +205,9 @@ describe("FunnelEditorPage", () => {
     expect(screen.getByRole("heading", { name: "ابدأ مسار البيع من قالب" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /منتج بالدفع عند الاستلام مع عرض إضافي بنقرة/ }));
 
-    expect(screen.getByRole("button", { name: "إضافة خطوة بعد صفحة المنتج" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "إضافة خطوة بعد عرض إضافي بنقرة" })).toBeInTheDocument();
+    const path = screen.getByRole("list", { name: "طريق العميل خطوة بخطوة" });
+    expect(within(path).getByText("إذا وافق")).toBeInTheDocument();
+    expect(within(path).getAllByRole("button", { name: /^إضافة خطوة بين / }).length).toBeGreaterThan(2);
     // Its upsell still needs an offer before it can go live.
     expect(screen.getByText("لم تختر عرضًا بعد")).toBeInTheDocument();
   });
@@ -208,5 +230,37 @@ describe("funnelPreviewUrl", () => {
     vi.stubEnv("VITE_FUNNEL_PUBLIC_BASE_URL", "https://{subdomain}.funnels.example");
     expect(funnelPreviewUrl(base, published)).toBe("https://headphones.funnels.example");
     expect(funnelPreviewUrl(base, { ...published, status: "draft" })).toBe("https://headphones.funnels.example");
+  });
+
+  it("asks before example text goes live, then hands over the link the first time", async () => {
+    const draft = fake<FunnelDetailDto>({
+      ...liveFunnel,
+      funnel: { ...liveFunnel.funnel, status: "draft", publishedRevisionId: null },
+      steps: [step("product", "landing", "Product page", 0), step("thank-you", "thank_you", "Thank you", 1)],
+      edges: [edge("e1", "product", "thank-you", "always")],
+      publishedRevision: null,
+    });
+    serve(draft);
+    const answer = api.request.getMockImplementation()!;
+    let published = false;
+    api.request.mockImplementation(async (path: string, init?: { method?: string; body?: unknown }) => {
+      if (init?.method === "POST" && path.endsWith("/publish")) {
+        published = true;
+        return { revision: { id: "rev_1", revisionNumber: 1 } };
+      }
+      if (published && !init?.method && path === "/workspaces/ws_1/funnels/f1") return liveFunnel;
+      return answer(path, init as never);
+    });
+    const { user } = renderEditor();
+
+    await user.click(await screen.findByRole("button", { name: "Publish" }));
+    const ask = await screen.findByRole("dialog", { name: "Publish with example text?" });
+    expect(within(ask).getByText("Product page")).toBeInTheDocument();
+    expect(published).toBe(false);
+
+    await user.click(within(ask).getByRole("button", { name: "Publish anyway" }));
+    const link = await screen.findByRole("dialog", { name: "Your funnel is live" });
+    expect(within(link).getByTestId("funnel-link-url")).toHaveAttribute("href", "https://nile.zimos.co/f/headphones");
+    expect(within(link).getByRole("button", { name: "Copy link" })).toBeInTheDocument();
   });
 });

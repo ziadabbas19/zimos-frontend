@@ -17,11 +17,12 @@ import { AppliedAmount, AppliedLessNote } from "./AppliedAmount";
 /** Deleting a draft is written in the danger colour here; the question it opens carries the full danger fill. */
 const DANGER_TEXT = "text-danger hover:text-danger";
 
+/** An amount and its name. The amount stays whole on one line: the tile is as wide as it needs, and the row wraps. */
 function Figure({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div data-slot="settlement-figure" className="min-w-0 rounded-2xl bg-paper-sunken px-3 py-2.5">
+    <div data-slot="settlement-figure" className="max-w-full min-w-fit flex-1 basis-24 rounded-2xl bg-paper-sunken px-3 py-2.5">
       <p className="truncate text-xs leading-5 text-ink-soft">{label}</p>
-      <p className={cn("text-[15px] leading-6 wrap-anywhere text-ink tabular-nums", strong ? "font-semibold" : "font-medium")}>
+      <p className={cn("text-[15px] leading-6 whitespace-nowrap text-ink tabular-nums", strong ? "font-semibold" : "font-medium")}>
         <bdi dir="ltr">{value}</bdi>
       </p>
     </div>
@@ -91,7 +92,7 @@ export function SettlementSheet({
         <div data-slot="settlement-peek" className="space-y-4">
           {head && (
             <>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Figure label={t.colCollected} value={money(head.collectedAmount)} />
                 <Figure label={t.colFees} value={money(head.feesAmount)} />
                 <Figure label={t.colNet} value={money(head.netAmount)} strong />
@@ -129,7 +130,7 @@ export function SettlementSheet({
                               <ViewLink
                                 to={`/orders/${line.orderId}`}
                                 aria-label={fmt(t.openOrder, { number: line.orderNumber })}
-                                className="inline-flex min-h-11 items-center rounded-sm text-primary tabular-nums hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-fine:min-h-0"
+                                className="inline-flex min-h-11 items-center rounded-sm whitespace-nowrap text-primary tabular-nums hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-fine:min-h-0"
                               >
                                 <bdi dir="ltr">{line.orderNumber}</bdi>
                               </ViewLink>
@@ -147,7 +148,7 @@ export function SettlementSheet({
                           <p className="text-sm leading-6 font-semibold text-ink tabular-nums">
                             <bdi dir="ltr">{money(line.collectedAmount)}</bdi>
                             {line.orderTotal !== null && (
-                              <span className="ms-1.5 text-xs font-normal text-ink-soft">
+                              <span className="ms-1.5 text-xs font-normal text-ink-soft max-sm:ms-0 max-sm:block max-sm:leading-5">
                                 {t.lineOf}{" "}
                                 <bdi dir="ltr">{money(line.orderTotal)}</bdi>
                               </span>

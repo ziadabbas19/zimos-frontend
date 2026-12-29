@@ -63,7 +63,7 @@ import { columnClasses, heroSectionIndex, openingSectionIndex, rowClasses, secti
 import { SPAN_CLASS, propsOf, resolveHref, str } from "./props";
 import { btnPrimary } from "@/components/ui";
 import { pageStyleSheet, styleKey } from "./elementStyle";
-import { applyBindings, loadBindingData, pageProductId, type BindingData } from "./bindings";
+import { applyBindings, chosenPageProductId, loadBindingData, pageProductId, type BindingData } from "./bindings";
 import { RepeaterElement } from "./repeater";
 import { HtmlBlockElement } from "./HtmlBlock";
 import { MasonryGridElement, ProductActionElement, productAction } from "./builderMore";
@@ -169,6 +169,8 @@ interface Ctx {
   data: BindingData | null;
   /** The page's product, for product elements that name none; "" when the page has none. */
   pageProductId: string;
+  /** Only the product chosen for the whole page: what a product card with no product shows; "" = the newest, as ever. */
+  chosenProductId: string;
   /**
    * Set for the page's opening section only: its pictures are what a shopper
    * sees first, so they load at once and ahead of the rest instead of lazily.
@@ -185,10 +187,9 @@ function ElementNode({ element, ctx }: { element: PageElement; ctx: Ctx }) {
   // Bound props are replaced by live data before the element ever sees them.
   const bound = ctx.data ? applyBindings(element, ctx.data) : propsOf(element);
   // A product element with no product of its own follows the page's product.
-  const props =
-    ctx.pageProductId && PAGE_PRODUCT_TYPES.has(element.type) && !bound.productId
-      ? { ...bound, productId: ctx.pageProductId }
-      : bound;
+  // A product card follows only the product chosen for the page: beside another card it stays the store's newest.
+  const follows = element.type === "product_card" ? ctx.chosenProductId : PAGE_PRODUCT_TYPES.has(element.type) ? ctx.pageProductId : "";
+  const props = follows && !bound.productId ? { ...bound, productId: follows } : bound;
   const { t } = ctx;
 
   switch (element.type) {
@@ -216,7 +217,7 @@ function ElementNode({ element, ctx }: { element: PageElement; ctx: Ctx }) {
             type="button"
             data-funnel-action="clicked_through"
             data-funnel-source={element.id}
-            className={`w-fit self-start ${btnPrimary}`}
+            className={`${props.wide === true ? "w-full text-base" : "w-fit self-start"} ${btnPrimary}`}
           >
             {str(props, "label")}
           </button>
@@ -331,7 +332,7 @@ function ElementNode({ element, ctx }: { element: PageElement; ctx: Ctx }) {
       }
       // Bands in the look of an imported template (./xs).
       if (isXsElement(element.type)) {
-        return <XsElement type={element.type} props={props} ctx={{ workspaceId: ctx.workspaceId, currency: ctx.currency, locale: ctx.locale, editable: ctx.editable === true, elementId: element.id, eager: ctx.opening === true }} />;
+        return <XsElement type={element.type} props={props} ctx={{ workspaceId: ctx.workspaceId, currency: ctx.currency, locale: ctx.locale, editable: ctx.editable === true, elementId: element.id, eager: ctx.opening === true, funnel: Boolean(ctx.funnel) }} />;
       }
       // The showcase sections (./showcase) draw their own types; anything
       // else is a type this renderer does not know, and a tree written for a
@@ -608,6 +609,7 @@ export async function PageRenderer({
     // One load for the whole page; null (and no call at all) when nothing is bound.
     data: await loadBindingData(tree, workspaceId, currency, locale),
     pageProductId: pageProductId(tree),
+    chosenProductId: chosenPageProductId(tree),
     fontLevels: fonts.levels,
   };
   const hero = heroSectionIndex(sections);
