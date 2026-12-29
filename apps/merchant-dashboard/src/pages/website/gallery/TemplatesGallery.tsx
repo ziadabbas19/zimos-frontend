@@ -24,6 +24,7 @@ import {
 } from "../templateGallery";
 import { useCodeLabel } from "./codes";
 import { TemplateCard } from "./TemplateCard";
+import { templateNamed } from "./templateNames";
 
 const STRINGS = {
   en: {
@@ -191,7 +192,7 @@ export function TemplatesGallery({
       ? list
       : list.filter(
           (template) =>
-            normalizeSearch(template.name).includes(needle) ||
+            templateNamed(template, needle) ||
             (template.category
               ? normalizeSearch(codeLabel("category", template.category)).includes(needle) ||
                 normalizeSearch(template.category.replace(/_/g, " ")).includes(needle)

@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { IconCaretRight, IconCelebrate, IconDraft, IconExternal } from "@/components/icons";
-import { Button, Card, CardContent, Input, Label, Alert, ZLoader } from "@store-builder/ui";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { IconCaretRight, IconCelebrate, IconDraft, IconExternal, IconPlus } from "@/components/icons";
+import { Button, Input, Label, Alert, ZLoader } from "@store-builder/ui";
 import { apiErrorDetails, isApiErrorCode, storeDesignSaveCountry, type BusinessType, type PublicPlan, type Workspace } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAuth } from "@/context/AuthContext";
@@ -14,12 +14,14 @@ import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
 import { StoreAddressField } from "@/components/StoreAddressField";
 import { CopyButton } from "@/components/CopyButton";
 import { SignOutButton } from "@/components/SignOutButton";
+import { StoreTile } from "@/components/shell/StoreTile";
+import { storeLogoOf } from "@/lib/storeIcon";
 import { PlanPicker, type PlanChoice } from "@/components/plans/PlanPicker";
 import { BusinessTypeField } from "@/components/BusinessTypeField";
 import { Select } from "@/components/Select";
 import { STORE_COUNTRIES, countryHere, countryName } from "@/lib/storeCountries";
 import { useLocale, useT, fmt, type Messages } from "@/i18n/LocaleContext";
-import { AuthShell } from "./AuthShell";
+import { AUTH_LINK, AuthLink, AuthShell } from "./AuthShell";
 import { PlansStep } from "./subscription/PlansStep";
 
 const STRINGS = {
@@ -35,6 +37,7 @@ const STRINGS = {
     country: "Country it sells in",
     countryNone: "Choose later",
     planTitle: "Plan for this store",
+    cancel: "Cancel",
     create: "Create store",
     creating: "Creating…",
     createFailed: "Couldn't create the store. Try again.",
@@ -64,6 +67,7 @@ const STRINGS = {
     country: "الدولة التي يبيع فيها",
     countryNone: "الاختيار لاحقًا",
     planTitle: "خطة هذا المتجر",
+    cancel: "إلغاء",
     create: "إنشاء المتجر",
     creating: "جارٍ الإنشاء…",
     createFailed: "تعذّر إنشاء المتجر. حاول مرة أخرى.",
@@ -92,6 +96,7 @@ export function WorkspacePickerPage() {
   const errorMessage = useErrorMessage();
   const addressId = useId();
   const planHeadingId = useId();
+  const createId = useId();
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -105,6 +110,10 @@ export function WorkspacePickerPage() {
   // Where it sells: this device's own country to start with, so a store is never left without one.
   const [country, setCountry] = useState(countryHere);
   const [creating, setCreating] = useState(false);
+  // With stores already, the page is for opening one: the form waits behind
+  // its button, or is open when the link asked for a new store (?new=1).
+  const [params] = useSearchParams();
+  const [adding, setAdding] = useState(params.get("new") === "1");
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ workspace: Workspace; addressError?: string; draft: boolean } | null>(null);
   // While the server requires plans, a store after the first is created on a
@@ -114,7 +123,10 @@ export function WorkspacePickerPage() {
   const [plan, setPlan] = useState<PlanChoice>({ planId: null, billingCycle: "monthly" });
 
   const slugCheck = useSlugCheck(slug);
-  const askForPlan = planRequired && plans.length > 0 && workspaces.length > 0;
+  const hasStores = workspaces.length > 0;
+  // Open while the first store is being made too: the list has it before the next screen shows.
+  const formOpen = adding || creating || !hasStores;
+  const askForPlan = planRequired && plans.length > 0 && hasStores;
 
   useEffect(() => {
     let cancelled = false;
@@ -180,6 +192,11 @@ export function WorkspacePickerPage() {
     }
   }
 
+  function closeForm() {
+    setAdding(false);
+    setError(null);
+  }
+
   // The address has to be known-good before the store is created: a store can
   // be moved afterwards, but the merchant should not find that out by being
   // given an address they didn't choose.
@@ -190,111 +207,121 @@ export function WorkspacePickerPage() {
   }
 
   return (
-    <AuthShell size="lg">
-        <div className="flex items-start justify-between">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-ink">{workspaces.length > 0 ? t.choose : t.setUp}</h1>
-            <p className="mt-2 text-sm text-ink-soft">
-              {fmt(t.signedInAs, { email: user?.email ?? "" })}{" "}
-              <SignOutButton className="min-h-11 cursor-pointer text-primary hover:underline">{t.signOut}</SignOutButton>
-              {/* No account menu on this page: the sign-in page lists the accounts of this device. */}
-              {MULTI_ACCOUNT_ENABLED && (
-                <Link to="/login" className="ms-4 inline-flex min-h-11 items-center text-primary hover:underline">
-                  {t.switchAccount}
-                </Link>
-              )}
-            </p>
-          </div>
-        </div>
+    <AuthShell size={formOpen ? "lg" : "md"}>
+      <h1 className="font-display text-2xl leading-8 font-semibold text-ink sm:text-[1.75rem] sm:leading-9">{hasStores ? t.choose : t.setUp}</h1>
+      <p className="mt-1 text-sm break-words text-ink-soft">{fmt(t.signedInAs, { email: user?.email ?? "" })}</p>
 
-        {loading ? (
-          <div className="mt-10 flex justify-center text-ink-soft">
-            <ZLoader />
-          </div>
-        ) : (
-          <>
-            {workspaces.length > 0 && (
-              <div className="mt-8 space-y-3">
-                {workspaces.map((workspace) => (
+      {loading ? (
+        <div className="mt-10 flex justify-center text-ink-soft">
+          <ZLoader />
+        </div>
+      ) : (
+        <>
+          {hasStores && (
+            <ul className="mt-6 divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper-raised">
+              {workspaces.map((workspace) => (
+                <li key={workspace.id}>
                   <button
-                    key={workspace.id}
+                    type="button"
                     onClick={() => goToDashboard(workspace.id)}
-                    className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-[var(--radius-card)] border border-line bg-paper-raised px-5 py-4 text-start transition-colors hover:border-primary"
+                    className="group flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
                   >
-                    <span aria-hidden className="me-3 flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-base font-semibold text-primary">
-                      {(workspace.name || "?").charAt(0).toUpperCase()}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-ink">{workspace.name}</p>
-                      <p className="truncate text-xs text-ink-soft">
+                    <StoreTile name={workspace.name} logo={storeLogoOf(workspace)} className="size-12 rounded-[0.75rem] text-lg" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-ink">{workspace.name}</span>
+                      <span className="block truncate text-xs text-ink-soft">
                         <bdi dir="ltr">{storeHost(workspace.slug)}</bdi>
-                      </p>
-                    </div>
-                    <span className="ms-3 inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+                      </span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
                       {t.open}
                       <IconCaretRight className="size-4 rtl:-scale-x-100" aria-hidden />
                     </span>
                   </button>
-                ))}
-              </div>
-            )}
+                </li>
+              ))}
+            </ul>
+          )}
 
-            <Card className="mt-6">
-              <CardContent>
-                <h2 className="font-display text-base font-semibold text-ink">{t.createTitle}</h2>
-                <form onSubmit={handleCreate} className="mt-4 space-y-4">
-                  {error && <Alert variant="danger">{error}</Alert>}
-                  <div className="space-y-1.5">
-                    <Label htmlFor="workspaceName">{t.storeName}</Label>
-                    <Input
-                      id="workspaceName"
-                      required
-                      value={name}
-                      onChange={(e) => onNameChange(e.target.value)}
-                      placeholder={t.storeName}
-                      className="min-h-11"
-                    />
-                  </div>
-
-                  <StoreAddressField id={addressId} value={slug} onChange={onSlugChange} state={slugCheck} disabled={creating} />
-
-                  <BusinessTypeField
-                    value={businessType}
-                    other={businessOther}
-                    onChange={setBusinessType}
-                    onOtherChange={setBusinessOther}
-                    disabled={creating}
+          {!formOpen ? (
+            <Button variant="outline" className="mt-4 min-h-12 w-full" onClick={() => setAdding(true)}>
+              <IconPlus className="size-4" aria-hidden />
+              {t.createTitle}
+            </Button>
+          ) : (
+            <section className={hasStores ? "mt-8 border-t border-line pt-6" : "mt-6"} aria-labelledby={hasStores ? createId : undefined}>
+              {hasStores && (
+                <h2 id={createId} className="font-display text-base font-semibold text-ink">
+                  {t.createTitle}
+                </h2>
+              )}
+              <form onSubmit={handleCreate} className={hasStores ? "mt-4 space-y-4" : "space-y-4"}>
+                {error && <Alert variant="danger">{error}</Alert>}
+                <div className="space-y-1.5">
+                  <Label htmlFor="workspaceName">{t.storeName}</Label>
+                  <Input
+                    id="workspaceName"
+                    required
+                    autoFocus={hasStores}
+                    value={name}
+                    onChange={(e) => onNameChange(e.target.value)}
+                    placeholder={t.storeName}
+                    className="min-h-11"
                   />
+                </div>
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor="workspaceCountry">{t.country}</Label>
-                    <Select id="workspaceCountry" value={country} disabled={creating} onChange={(e) => setCountry(e.target.value)} className="min-h-11">
-                      <option value="">{t.countryNone}</option>
-                      {STORE_COUNTRIES.map((code) => (
-                        <option key={code} value={code}>
-                          {countryName(code, locale)}
-                        </option>
-                      ))}
-                    </Select>
+                <StoreAddressField id={addressId} value={slug} onChange={onSlugChange} state={slugCheck} disabled={creating} />
+
+                <BusinessTypeField
+                  value={businessType}
+                  other={businessOther}
+                  onChange={setBusinessType}
+                  onOtherChange={setBusinessOther}
+                  disabled={creating}
+                />
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="workspaceCountry">{t.country}</Label>
+                  <Select id="workspaceCountry" value={country} disabled={creating} onChange={(e) => setCountry(e.target.value)} className="min-h-11">
+                    <option value="">{t.countryNone}</option>
+                    {STORE_COUNTRIES.map((code) => (
+                      <option key={code} value={code}>
+                        {countryName(code, locale)}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+
+                {askForPlan && (
+                  <div className="space-y-2">
+                    <h3 id={planHeadingId} className="text-sm font-medium text-ink">
+                      {t.planTitle}
+                    </h3>
+                    <PlanPicker plans={plans} value={plan} onChange={setPlan} disabled={creating} labelledBy={planHeadingId} />
                   </div>
+                )}
 
-                  {askForPlan && (
-                    <div className="space-y-2">
-                      <h3 id={planHeadingId} className="text-sm font-medium text-ink">
-                        {t.planTitle}
-                      </h3>
-                      <PlanPicker plans={plans} value={plan} onChange={setPlan} disabled={creating} labelledBy={planHeadingId} />
-                    </div>
-                  )}
-
+                <div className="flex flex-wrap gap-3">
                   <Button type="submit" className="min-h-11" disabled={!canSubmit}>
                     {creating ? t.creating : t.create}
                   </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </>
-        )}
+                  {hasStores && (
+                    <Button type="button" variant="outline" className="min-h-11" disabled={creating} onClick={closeForm}>
+                      {t.cancel}
+                    </Button>
+                  )}
+                </div>
+              </form>
+            </section>
+          )}
+        </>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6">
+        {/* No account menu on this page: the sign-in page lists the accounts of this device. */}
+        {MULTI_ACCOUNT_ENABLED && <AuthLink to="/login">{t.switchAccount}</AuthLink>}
+        <SignOutButton className={AUTH_LINK}>{t.signOut}</SignOutButton>
+      </div>
     </AuthShell>
   );
 }

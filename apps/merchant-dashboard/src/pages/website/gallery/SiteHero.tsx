@@ -1,4 +1,4 @@
-import { useId, useMemo, type ReactNode } from "react";
+import { useEffect, useId, useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import type { PageTree, Website } from "@store-builder/api-client";
@@ -17,6 +17,7 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { formatDateTime } from "@/lib/format";
 import { storeLanguageOf } from "@/lib/storeLanguage";
+import { ensureFreshSession } from "@/lib/templatePreview";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { accentOf, readStoreLook } from "../editor/storeLook";
 import { ThemeSketch } from "../editor/ThemeSketch";
@@ -96,6 +97,7 @@ function SiteThumb({ site, facts, phone = false }: { site: Website; facts: SiteF
           title={site.name}
           aspect={phone ? "9/16" : "16/10"}
           cardLayout={phone ? "mobile" : "desktop"}
+          prompt
           fallback={sketch}
         />
       )}
@@ -141,6 +143,9 @@ export function SiteHero({
   const hint =
     state === "draft" ? t.hintDraft : state === "changes" ? t.hintChanges : state === "suspended" ? t.hintSuspended : null;
   const slug = currentWorkspace?.slug ?? "";
+
+  // The pictures need a session the storefront accepts: checked while the page's facts are on their way, not after them.
+  useEffect(() => void ensureFreshSession(), []);
 
   const editLabel = (
     <>

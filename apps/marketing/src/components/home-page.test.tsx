@@ -25,6 +25,7 @@ import { OrderJourney } from "./order-journey";
 import type { PlanNotes } from "./plan-tag";
 import { ProductTour } from "./product-tour";
 import { ProfitStatement } from "./profit-statement";
+import { RoleGrid } from "./role-grid";
 import { StartSteps } from "./start-steps";
 import { StoreLab } from "./store-lab";
 import { StoreShowcase } from "./store-showcase";
@@ -97,6 +98,16 @@ describe("the page", () => {
   it("holds every section in its own place, none of them waiting behind a boundary", () => {
     const code = readFileSync(join(__dirname, "../app/[locale]/page.tsx"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(code).not.toMatch(/Suspense|lazy\(|dynamic\(/);
+  });
+
+  it("goes from the store's design to its orders, to what it is run with, to its price, with one dark ground among them", () => {
+    const code = readFileSync(join(__dirname, "../app/[locale]/page.tsx"), "utf8");
+    const order = ["Hero", "StoreShowcase", "StoreLab", "GrowthTools", "OrderJourney", "ProductTour", "Integrations", "Assistant", "DataSafety", "StartSteps", "HomePricing", "Faq", "FinalCta"];
+    const places = order.map((name) => code.indexOf(`<${name} `));
+    expect(places).not.toContain(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    const { container } = render(createElement(Integrations, { copy: en.integrations, notes: NOTES }));
+    expect(container.querySelector(".dark")).toBeNull();
   });
 });
 
@@ -367,7 +378,7 @@ describe("the store run from a chat", () => {
     fireEvent.click(screen.getByRole("button", { name: new RegExp(en.assistant.tasks.sales.title) }));
     expect(talks.map((talk) => talk.hidden)).toEqual([true, true, true, false]);
     expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
-    expect(container.querySelector(".zm-join .lz-plans")!.textContent).toBe("On Pro");
+    expect(container.querySelector(".lz-plans")!.textContent).toBe("On Pro");
   });
 
   it.each(["en", "ar"] as const)("answers with the sample store's own figures (%s)", (locale) => {
@@ -390,20 +401,38 @@ describe("one order, followed", () => {
   it("is whole in the HTML: its steps in order, who does each, and the sum down to the profit", () => {
     const { container } = render(createElement(OrderJourney, { copy: en.journey, locale: "en" }));
     expect([...container.querySelectorAll(".zm-steps h3")].map((el) => el.textContent)).toEqual(JOURNEY_STEPS.map((id) => en.journey.steps[id].title));
-    for (const id of JOURNEY_STEPS) if (id !== "profit") expect(screen.getByRole("img", { name: en.journey.steps[id].alt })).toBeTruthy();
+    for (const id of JOURNEY_STEPS) if (id !== "profit") expect(screen.getByRole("img", { name: en.journey.steps[id].alt, hidden: true })).toBeTruthy();
     // The transfer's drawing says what its words are worked out from.
     expect(en.journey.steps.transfer.alt).toContain(ORDER_RECEIVED.toLocaleString("en"));
     const lines = [...container.querySelectorAll(".zm-order-sum > div")];
     const kept = ["value", "profit"];
     expect(lines.map((line) => line.querySelector("dd")!.textContent)).toEqual(ORDER_LINES.map(({ id, amount }) => `${kept.includes(id) ? "" : "−"}${pounds(amount)}`));
-    expect(container.querySelector(".zm-steps li:last-child .zm-steps__money")!.textContent).toContain(pounds(ORDER_PROFIT));
+    expect(container.querySelector(".zm-steps [data-step=profit] .zm-steps__money")!.textContent).toContain(pounds(ORDER_PROFIT));
     expect(container.querySelector(".zm-back")!.textContent).toContain(pounds(ORDER_RETURN_LOSS));
-    // Its card says the same without script: every step done, and the profit in hand.
-    const card = screen.getByRole("complementary", { name: en.journey.cardLabel });
-    expect(card.textContent).toContain(SAMPLE_ORDER.number);
-    expect(card.textContent).toContain(en.journey.steps.profit.status);
-    expect([...card.querySelectorAll("li")].every((step) => step.classList.contains("is-read"))).toBe(true);
-    expect(card.querySelector(".zm-money__left b")!.textContent).toBe(pounds(ORDER_PROFIT));
+    // It opens at the result, every stop behind it, before any script.
+    expect(container.querySelectorAll(".zm-stops .is-read")).toHaveLength(JOURNEY_STEPS.length);
+    expect(container.querySelector(".zm-steps > div:not([hidden])")!.getAttribute("data-step")).toBe("profit");
+  });
+
+  it("opens one stop at a time, with what is left of the order by then beside it", () => {
+    const { container } = render(createElement(OrderJourney, { copy: en.journey, locale: "en" }));
+    const open = (id: (typeof JOURNEY_STEPS)[number]) => {
+      fireEvent.click(screen.getByRole("button", { name: en.journey.steps[id].title }));
+      const shown = [...container.querySelectorAll(".zm-steps > div:not([hidden])")].map((el) => el.getAttribute("data-step"));
+      expect(shown).toEqual([id]);
+      expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
+      expect(container.querySelectorAll(".zm-stops .is-read")).toHaveLength(JOURNEY_STEPS.indexOf(id) + 1);
+    };
+    const left = () => screen.getByRole("complementary", { name: en.journey.cardLabel }).querySelector(".zm-money__left b")!.textContent;
+    open("ad");
+    expect(left()).toBe(`−${pounds(SAMPLE_ORDER.ads)}`);
+    open("order");
+    expect(left()).toBe(pounds(SAMPLE_ORDER.price - SAMPLE_ORDER.ads));
+    open("transfer");
+    expect(left()).toBe(pounds(ORDER_PROFIT));
+    // At the last stop the sum says it, so nothing says it twice.
+    open("profit");
+    expect(screen.queryByRole("complementary")).toBeNull();
   });
 
   it("draws the order's sum on one scale: a cost hangs from the end of what was left before it", () => {
@@ -500,8 +529,8 @@ describe("what it does, works with and keeps safe", () => {
   });
 
   it("draws which parts of the store each role opens, as the API gives the roles", () => {
-    render(createElement(DataSafety, { copy: en.safety, locale: "en", notes: NOTES }));
     const { names, areas } = getFeatures("en").roles;
+    render(createElement(RoleGrid, { copy: getFeatures("en").roles }));
     for (const { id, opens } of TEAM_ROLES) {
       const row = screen.getByRole("rowheader", { name: names[id] }).parentElement!;
       expect([...row.querySelectorAll(".is-open")].map((cell) => cell.textContent)).toEqual(ROLE_AREAS.filter((area) => (opens as readonly string[]).includes(area)).map((area) => areas[area]));

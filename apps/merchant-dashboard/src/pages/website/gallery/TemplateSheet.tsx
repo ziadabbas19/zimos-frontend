@@ -24,6 +24,7 @@ import { useCodeLabel } from "./codes";
 import { DevicePreview } from "./DevicePreview";
 import { TemplatePlaceholder } from "./TemplatePlaceholder";
 import { dropXsShell, storeHasOwnLook, takeTemplateLook, takeXsShell, templateCatalogKey, templateColour, templateStoreTheme, templateXsLook, useTemplatePreviewTheme, useXsPreviewLook, withTemplateTheme } from "./templateLook";
+import { templateName } from "./templateNames";
 import { useMountedOpen } from "./useMountedOpen";
 import { addXsCatalog, addXsGroups, xsCatalogOf } from "./xsCatalog";
 
@@ -183,6 +184,7 @@ export function TemplateSheet({
 }) {
   const t = useT(STRINGS);
   const codeLabel = useCodeLabel();
+  const title = templateName(template);
   const formId = useId();
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
@@ -360,7 +362,7 @@ export function TemplateSheet({
         if (!next && saving) return;
         onOpenChange(next);
       }}
-      title={step === "preview" ? template.name : fmt(t.confirmTitle, { name: template.name })}
+      title={step === "preview" ? title : fmt(t.confirmTitle, { name: title })}
       description={
         step === "preview" ? (
           <>
@@ -403,8 +405,8 @@ export function TemplateSheet({
             theme={theme}
             themeFrom={withTemplateTheme}
             lookFrom={lookFrom}
-            title={fmt(t.livePreview, { name: template.name })}
-            fallback={<TemplatePlaceholder color={template.primaryColor} title={template.name} label={t.noPreview} />}
+            title={fmt(t.livePreview, { name: title })}
+            fallback={<TemplatePlaceholder color={template.primaryColor} title={title} label={t.noPreview} />}
             // What is left of the sheet once its header, the device switch and its footer are counted.
             stageClassName="h-[calc(92dvh_-_17.5rem)] min-h-[20rem] sm:h-[calc(min(85dvh,46rem)_-_15.5rem)]"
           />

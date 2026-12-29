@@ -52,12 +52,12 @@ export function useStorePeriod(enabled: boolean) {
 
 export type StorePeriod = ReturnType<typeof useStorePeriod>;
 
-/** The period and the store or funnel it is read for, at the head of the page. */
+/** The period and the store or funnel it is read for: items of the row at the head of the page (LiveHead). */
 export function PeriodControls({ period }: { period: StorePeriod }) {
   const t = useT(STRINGS);
   const { range, setRange, funnelId, setFunnelId, funnels } = period;
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       <PeriodPicker showDays value={range} onChange={setRange} />
       {funnels.length > 0 && (
         <Select
@@ -74,15 +74,20 @@ export function PeriodControls({ period }: { period: StorePeriod }) {
           ))}
         </Select>
       )}
-      <ViewLink
-        to="/analytics"
-        title={t.allReports}
-        className="inline-flex h-9 items-center gap-1.5 rounded-[0.5rem] border border-line bg-paper-raised px-3 text-sm font-medium text-ink hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:h-11"
-      >
-        <IconReports aria-hidden strokeWidth={1.75} className="size-4 text-ink-soft" />
-        {/* On a phone the icon alone, so the period and the funnel keep one line. */}
-        <span className="max-sm:sr-only">{t.allReports}</span>
-      </ViewLink>
-    </div>
+    </>
+  );
+}
+
+/** The way from the page's numbers to every report behind them, beside the live count (LiveHead). */
+export function AllReportsLink() {
+  const t = useT(STRINGS);
+  return (
+    <ViewLink
+      to="/analytics"
+      className="inline-flex h-9 items-center gap-1.5 rounded-[0.5rem] border border-line bg-paper-raised px-3 text-sm font-medium text-ink hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-coarse:h-11"
+    >
+      <IconReports aria-hidden strokeWidth={1.75} className="size-4 text-ink-soft" />
+      {t.allReports}
+    </ViewLink>
   );
 }

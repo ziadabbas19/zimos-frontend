@@ -1,10 +1,8 @@
-import { getFeatures } from "@/content/features";
 import type { HomeCopy } from "@/content/home";
 import type { Locale } from "@/i18n/config";
 import { Arrow } from "./icons";
 import { Keyed } from "./keyed";
 import { PlanTag, type PlanNotes } from "./plan-tag";
-import { RoleGrid } from "./role-grid";
 import { SectionHead } from "./section-head";
 import { FileDown, Lock, Shield, Team } from "./signs";
 
@@ -15,7 +13,7 @@ const SIGNS = {
   team: [Team, ""],
 } as const;
 
-/** Whose the data is and what keeps it: four facts that hold today, the last with the way to what each role of a team opens; and those roles, drawn. */
+/** Whose the data is and what keeps it: four facts that hold today, the last with the way to what each role of a team opens, on the features page. */
 export function DataSafety({ copy, locale, notes }: { copy: HomeCopy["safety"]; locale: Locale; notes: PlanNotes }) {
   return (
     <section className="lz-sec" id="security" aria-labelledby="security-heading" data-section="security">
@@ -45,7 +43,6 @@ export function DataSafety({ copy, locale, notes }: { copy: HomeCopy["safety"]; 
             );
           })}
         </ul>
-        <RoleGrid copy={getFeatures(locale).roles} />
       </div>
     </section>
   );

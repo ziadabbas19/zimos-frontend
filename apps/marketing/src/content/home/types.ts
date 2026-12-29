@@ -235,10 +235,8 @@ export interface HomeCopy {
       total: string;
       profit: string;
     };
-    connect: { heading: string; steps: Titled[] };
     /** What it can't do, or does only when allowed. */
     facts: string[];
-    note: string;
   };
 
   safety: {

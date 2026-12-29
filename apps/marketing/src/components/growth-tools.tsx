@@ -127,21 +127,21 @@ export function GrowthTools({ copy, locale, notes }: { copy: HomeCopy["growth"];
               </figure>
             ))}
           </SwipeRow>
-        </div>
-      </div>
 
-      <div className="lz-in zm-grow__lost">
-        <div>
-          <h3>{copy.lost.title}</h3>
-          <PlanTag plan={copy.lost.plan} notes={notes} />
+          <div className="zm-grow__lost">
+            <div>
+              <h3>{copy.lost.title}</h3>
+              <PlanTag plan={copy.lost.plan} notes={notes} />
+            </div>
+            <p>
+              <Keyed text={copy.lost.body} />
+            </p>
+            <a className="lz-link" href={`/${locale}/features#marketing`}>
+              {copy.link}
+              <Arrow size={18} className="lz-arrow" />
+            </a>
+          </div>
         </div>
-        <p>
-          <Keyed text={copy.lost.body} />
-        </p>
-        <a className="lz-link" href={`/${locale}/features#marketing`}>
-          {copy.link}
-          <Arrow size={18} className="lz-arrow" />
-        </a>
       </div>
     </section>
   );

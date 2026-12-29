@@ -56,7 +56,7 @@ describe("links that used to open nothing", () => {
     const list = await screen.findByTestId("store-switcher-list");
     expect(within(list).queryByRole("button", { name: "All my stores" })).not.toBeInTheDocument();
     await user.click(within(list).getByRole("button", { name: "New store" }));
-    expect(currentPath()).toBe("/workspaces");
+    expect(currentPath()).toBe("/workspaces?new=1");
   });
 
   it("lists no keyboard shortcut to a page that is not there", () => {

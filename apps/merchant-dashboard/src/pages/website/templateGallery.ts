@@ -49,7 +49,7 @@ export function isArabicLocale(value: unknown): boolean {
 }
 
 /** What the console adds to the name of a design's Arabic copy: «XS 01» and «XS 01 عربي». */
-const ARABIC_TWIN_SUFFIX = /\s+عربي$/;
+export const ARABIC_TWIN_SUFFIX = /\s+عربي$/;
 
 const taggedArabic = (template: WebsiteTemplateSummary) => (template.tags ?? []).includes("ar");
 
