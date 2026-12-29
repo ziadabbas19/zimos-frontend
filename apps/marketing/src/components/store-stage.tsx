@@ -4,8 +4,7 @@
 import { useRef, useState } from "react";
 import type { HomeCopy } from "@/content/home";
 import type { Locale } from "@/i18n/config";
-import { fill, formatPrice } from "@/lib/format";
-import { HERO_ORDER } from "@/lib/sample-store";
+import { fill } from "@/lib/format";
 import { HERO_STORES, heroShot } from "@/lib/store-shots";
 
 /** The larger picture is for a computer's window alone: a phone has the small one, sharp enough at its size. */
@@ -57,9 +56,6 @@ export function StoreStage({ copy, templates, locale }: { copy: HomeCopy["hero"]
         <div className="zm-stage__phone">
           <img src={store.phone} width={260} height={520} alt={fill(copy.phoneAlt, { store: store.name })} fetchPriority="high" />
         </div>
-        <p className="zm-stage__order" aria-hidden>
-          <span>{copy.flow.order}</span> <b>{formatPrice(HERO_ORDER * 100, "EGP", locale)}</b>
-        </p>
       </div>
     </div>
   );

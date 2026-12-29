@@ -39,8 +39,8 @@ export interface HomeCopy {
      * price alone, or neither when it can't be reached.
      */
     terms: { free: string; from: string; month: string; or: string; order: string };
-    /** The threads under the words: what comes in, and what leaves the mark; and the note of an order over the store. */
-    flow: { from: string; to: string; order: string };
+    /** The threads under the words: what comes in, and what leaves the mark. */
+    flow: { from: string; to: string };
     /** The stores to see under the words, named as the templates' are. "{store}": the one shown. */
     stagesLabel: string;
     deskAlt: string;
