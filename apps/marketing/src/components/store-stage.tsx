@@ -12,7 +12,7 @@ const SIZES = "(min-width: 1024px) 60rem, 15rem";
 
 /**
  * One store on a computer with the same store on a phone in front of it, and
- * the others to see, each under the name of what it sells. The first store's two pictures are the first
+ * the others to see, each under what it sells in a word. The first store's two pictures are the first
  * screen's own, so they are asked for ahead of the page's others; another's
  * are fetched once somebody reaches for it, so the change shows no empty
  * window.
@@ -21,9 +21,10 @@ export function StoreStage({ copy, templates, locale }: { copy: HomeCopy["hero"]
   const [at, setAt] = useState(0);
   const warmed = useRef(new Set([0]));
 
-  const stores = HERO_STORES.map(({ look, kind, byKind }) => ({
+  const stores = HERO_STORES.map((look) => ({
     id: look,
-    name: byKind ? templates.kinds[kind] : templates.names[look],
+    trade: copy.stages[look],
+    name: templates.names[look],
     desk: heroShot(look, locale, "desk"),
     // On a large window the top of the whole page, which is drawn wider than the card.
     large: `${heroShot(look, locale, "desk")} 720w, ${heroShot(look, locale, "large")} 1200w`,
@@ -42,9 +43,9 @@ export function StoreStage({ copy, templates, locale }: { copy: HomeCopy["hero"]
   return (
     <div className="zm-stage">
       <div className="zm-stage__kinds" role="group" aria-label={copy.stagesLabel}>
-        {stores.map(({ id, name }, i) => (
+        {stores.map(({ id, trade }, i) => (
           <button key={id} type="button" aria-pressed={i === at} onPointerEnter={() => warm(i)} onFocus={() => warm(i)} onClick={() => setAt(i)}>
-            {name}
+            {trade}
           </button>
         ))}
       </div>

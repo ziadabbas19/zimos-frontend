@@ -22,6 +22,7 @@ export const en: HomeCopy = {
     },
     flow: { from: "Customers from everywhere, one store", to: "Orders, and the profit on each one" },
     stagesLabel: "Store shown",
+    stages: { "05": "Menswear", "19": "Café", "26": "Kitchen", "25": "Fashion", "12": "Electronics", "02": "Furniture", "17": "Juices", "22": "Services" },
     deskAlt: "{store}: the store's home page on a computer",
     phoneAlt: "{store}: the same store on a phone",
   },

@@ -51,10 +51,14 @@
    A dark ground over the whole window, edge to edge from its top (the owner,
    2026-12-29), where the grounds after it are set in: the words, the threads gathered at the
    mark, and a whole store come up over its lower edge. */
-.zm-hero__ground {
-  /* Behind the bar that floats over it, and as far under the store as it stands over. */
-  --under: clamp(4rem, 8vw, 7rem);
+.zm-hero {
+  /* How far the ground goes on under the trades: the store only touches it with
+     its window's top, and leaves the opening its air (the owner, 2026-12-29). */
+  --under: clamp(10.25rem, 8.5rem + 2.4vw, 11rem);
+}
 
+.zm-hero__ground {
+  /* It begins behind the bar that floats over it. */
   isolation: isolate;
   margin: calc(-3.5rem - var(--bar-gap)) 0 0;
   padding-block: calc(clamp(5.75rem, 5rem + 1.8vw, 7.5rem) + var(--bar-gap)) var(--under);
@@ -92,16 +96,19 @@
   border-radius: var(--r-md);
 }
 
-/* The ground's own colour over it: nearly whole behind the words, thinner to the sides. */
+/* The ground's own colour over it: nearly whole behind the words, thinner to the
+   sides, and thicker again beside the store, which is the one to look at. */
 .zm-wall::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse 43rem 95% at 50% 46%,
-    color-mix(in srgb, var(--color-panel) 97%, transparent) 58%,
-    color-mix(in srgb, var(--color-panel) 62%, transparent)
-  );
+  background:
+    linear-gradient(transparent 45%, color-mix(in srgb, var(--color-panel) 72%, transparent) 88%),
+    radial-gradient(
+      ellipse 43rem 95% at 50% 46%,
+      color-mix(in srgb, var(--color-panel) 97%, transparent) 58%,
+      color-mix(in srgb, var(--color-panel) 66%, transparent)
+    );
 }
 
 @media (max-width: 899px) {
@@ -184,6 +191,7 @@
   background: var(--color-panel);
   color: var(--night-text);
   font-size: var(--t-sm);
+  text-align: center;
 }
 
 .zm-throat p:last-child {
@@ -197,7 +205,6 @@
     color: #fff;
     font-size: var(--t-md);
     font-weight: var(--w-label);
-    text-align: center;
   }
 }
 
@@ -218,7 +225,11 @@
   .zm-throat {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    padding: 2.25rem clamp(1.5rem, 4vw, 4rem) 2.5rem;
+    /* What is said of the threads stands under the bar's two ends. */
+    inline-size: 100%;
+    max-inline-size: calc(76rem + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-block: 3rem 4rem;
   }
 
   .zm-throat p:first-child {
@@ -280,36 +291,26 @@
   border-radius: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem);
 }
 
-/* The kinds, as one switch. */
+/* The trades, as one switch on the dark ground: a word each, all in one line. */
 .zm-stage__kinds {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.15rem;
+  gap: 0.25rem;
   inline-size: fit-content;
-  max-inline-size: min(100%, 70rem);
-  margin: 0 auto var(--s-4);
-  padding: 0.2rem;
-  border: 1px solid var(--color-line);
-  border-radius: 1.6rem;
-  background: var(--color-paper-raised);
-}
-
-/* Where they are too many for one line they stand in rows, all in sight. */
-@media (max-width: 1099px) {
-  .zm-stage__kinds {
-    max-inline-size: 42rem;
-  }
+  max-inline-size: 100%;
+  margin: 0 auto clamp(1.5rem, 3vw, 2.75rem);
+  padding: 0.3rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 2rem;
+  background: var(--color-panel);
 }
 
 .zm-stage__kinds button {
-  flex: 1 0 auto;
   min-block-size: 2.75rem;
-  padding-inline: 0.9rem;
+  padding-inline: clamp(0.8rem, 1.5vw, 1.35rem);
   border: 0;
   border-radius: 2rem;
   background: none;
-  color: var(--color-ink-soft);
+  color: var(--night-text);
   font: inherit;
   font-size: var(--t-sm);
   font-weight: var(--w-label);
@@ -321,19 +322,30 @@
 }
 
 .zm-stage__kinds button:hover {
-  color: var(--color-ink);
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
 }
 
 .zm-stage__kinds button[aria-pressed="true"] {
-  background: var(--color-brand);
-  color: #fff;
+  background: #fff;
+  color: var(--color-panel);
+}
+
+/* Too narrow for one line: four and four under each other, all in sight. */
+@media (max-width: 819px) {
+  .zm-stage__kinds {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    inline-size: min(100%, 34rem);
+    border-radius: 1.75rem;
+  }
 }
 
 /* The store stands over the ground's edge. */
 .zm-stage {
   position: relative;
   max-inline-size: 64rem;
-  margin: calc(-1 * clamp(4rem, 8vw, 7rem)) auto 0;
+  margin: calc(-1 * var(--under)) auto 0;
   padding-block-end: clamp(1rem, 3vw, 2.5rem);
 }
 
@@ -410,8 +422,19 @@
   }
 
   .zm-stage__kinds button {
-    padding-inline: 0.6rem;
+    padding-inline: 0.25rem;
     font-size: var(--t-xs);
+  }
+}
+
+@media (max-width: 359px) {
+  .zm-stage__kinds {
+    gap: 0;
+  }
+
+  .zm-stage__kinds button {
+    padding-inline: 0;
+    font-size: 0.75rem;
   }
 }
 

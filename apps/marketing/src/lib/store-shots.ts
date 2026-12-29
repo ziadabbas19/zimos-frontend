@@ -125,21 +125,11 @@ export function cardShot(look: string, locale: string, device: "desk" | "phone")
 
 /**
  * The opening's stores (components/store-stage.tsx), a different trade each and
- * under its name: men's fashion first, the café, then the two merchants'
+ * under it in a word (`hero.stages`): men's fashion first, the café, then the two merchants'
  * stores, Khatab's and Naré's, as they are live (the owner, 2026-12-29), and
- * after them the rest. `byKind` ones go by their kind's name, which is wider
- * than their template's own.
+ * after them the rest.
  */
-export const HERO_STORES: readonly { look: string; kind: StoreKind; byKind?: true }[] = [
-  { look: "05", kind: "fashion" },
-  { look: "19", kind: "food" },
-  { look: "26", kind: "home" },
-  { look: "25", kind: "fashion" },
-  { look: "12", kind: "electronics", byKind: true },
-  { look: "02", kind: "home", byKind: true },
-  { look: "17", kind: "food" },
-  { look: "22", kind: "other" },
-];
+export const HERO_STORES = ["05", "19", "26", "25", "12", "02", "17", "22"] as const;
 
 /**
  * An opening store's picture. `large` is for a computer's window alone, 1200
