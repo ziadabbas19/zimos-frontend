@@ -5,13 +5,14 @@ import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FEATURE_SECTION_IDS, getFeatures } from "@/content/features";
 import { GROWTH_SCREENS, getHome } from "@/content/home";
-import { JOURNEY_STEPS, PAY_METHODS, SHOP_COLOURS, TOUR_SCREENS } from "@/content/home/types";
+import { ASSISTANT_TASKS, JOURNEY_STEPS, PAY_METHODS, SHOP_COLOURS, TOUR_SCREENS } from "@/content/home/types";
 import { getDictionary } from "@/i18n/dictionaries";
 import { formatPrice } from "@/lib/format";
 import type { PublicOffer } from "@/lib/plan-offer";
-import { LAB_PRICE, MONTH_LINES, ORDER_LINES, ORDER_PROFIT, ORDER_RECEIVED, ORDER_RETURN_LOSS, SAMPLE_MONTH, SAMPLE_ORDER } from "@/lib/sample-store";
+import { LAB_PRICE, MONTH_LINES, ORDER_LINES, ORDER_PROFIT, ORDER_RECEIVED, ORDER_RETURN_LOSS, SAMPLE_MONTH, SAMPLE_OFFERS, SAMPLE_ORDER } from "@/lib/sample-store";
 import { ROLE_AREAS, TEAM_ROLES } from "@/lib/team-roles";
 import { GALLERY, GALLERY_FIRST, GALLERY_LOOKS, HERO_STORES, LIVE_STORES, heroShot } from "@/lib/store-shots";
+import { Assistant } from "./assistant";
 import { DataSafety } from "./data-safety";
 import { Faq } from "./faq";
 import { FeatureIndex } from "./feature-index";
@@ -349,6 +350,36 @@ describe("the offers on the customer's phone", () => {
     expect(en.growth.screens.form.alt).toMatch(/79,900, a case added for 350 .* 80,250/);
     expect(en.growth.screens.after.alt).toContain("EGP 950 instead of 1,100");
     expect(screen.getByRole("link", { name: en.growth.link }).getAttribute("href")).toBe("/en/features#marketing");
+  });
+});
+
+describe("the store run from a chat", () => {
+  it("has every chat in the HTML, shows the one chosen, and names the plans it comes with", () => {
+    const [pro, starter] = offer.plans;
+    const given = { ...offer, plans: [{ ...pro, features: [...pro.features, "api_access"] }, starter] };
+    const { container } = render(createElement(Assistant, { copy: en.assistant, locale: "en", notes: { ...NOTES, offer: given } }));
+    const talks = [...container.querySelectorAll<HTMLElement>(".zm-ask__talk")];
+    expect(talks.map((talk) => talk.querySelector(".zm-ask__said")!.textContent)).toEqual(ASSISTANT_TASKS.map((task) => en.assistant.tasks[task].ask));
+    expect(talks.map((talk) => talk.hidden)).toEqual([false, true, true, true]);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en.assistant.tasks.sales.title) }));
+    expect(talks.map((talk) => talk.hidden)).toEqual([true, true, true, false]);
+    expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
+    expect(container.querySelector(".zm-join .lz-plans")!.textContent).toBe("On Pro");
+  });
+
+  it.each(["en", "ar"] as const)("answers with the sample store's own figures (%s)", (locale) => {
+    const { assistant } = getHome(locale);
+    const { container } = render(createElement(Assistant, { copy: assistant, locale, notes: NOTES }));
+    const [add, price, , sales] = [...container.querySelectorAll(".zm-ask__talk")].map((talk) => talk.textContent!);
+    const { cases, charger } = SAMPLE_OFFERS;
+    // What is asked for, and what the store then shows.
+    expect(assistant.tasks.add.ask).toContain(String(cases[0]));
+    expect(add).toContain(formatPrice(cases[0] * 100, "EGP", locale));
+    for (const amount of [charger.now, charger.before]) {
+      expect(assistant.tasks.price.ask).toContain(amount.toLocaleString("en"));
+      expect(price).toContain(formatPrice(amount * 100, "EGP", locale));
+    }
+    for (const { amount } of [SAMPLE_MONTH.total, SAMPLE_MONTH.profit]) expect(sales).toContain(formatPrice(amount * 100, "EGP", locale));
   });
 });
 

@@ -65,7 +65,7 @@ export const HELPER_TOPICS: Record<Locale, Question[]> = {
     },
     {
       question: "أين أرى القوالب؟",
-      answer: "في الصفحة الرئيسية. اختر مجال متجرك وشاهد القالب على الكمبيوتر والموبايل، وتستطيع تغيير ألوانه وصوره ونصوصه.",
+      answer: "في الصفحة الرئيسية. اختر مجال متجرك وشاهد القالب على الكمبيوتر والهاتف، ثم غير ألوانه وصوره ونصوصه.",
       link: { label: "القوالب", href: "/#templates" },
     },
     {
@@ -87,7 +87,7 @@ export const HELPER_TOPICS: Record<Locale, Question[]> = {
     },
     {
       question: "Where can I see the templates?",
-      answer: "On the home page. Pick your kind of store and see its template on a computer and a phone. You can change its colours, pictures and words.",
+      answer: "On the home page. Pick your kind of store and see its template on a computer and a phone. You can change its colors, pictures and words.",
       link: { label: "Templates", href: "/#templates" },
     },
     {
@@ -102,7 +102,7 @@ export const HELPER_TOPICS: Record<Locale, Question[]> = {
 export const TOPIC_WORDS = [
   "ابدا ابتدي اعمل افتح اسجل تسجيل حساب جديد متجر استور موقع start begin open sign up register account build make store website",
   "سعر اسعار بكام كام تكلفه فلوس اشتراك باقه باقات خطه خطط شهري سنوي رخيص غالي price prices pricing plan plans monthly yearly fee fees cheap expensive",
-  "قالب قوالب ثيم ثيمات تصميم تصميمات شكل اشكال الوان template templates theme themes design look colours colors",
+  "قالب قوالب ثيم ثيمات تصميم تصميمات شكل اشكال الوان template templates theme themes design look colors colours",
   "اعلان اعلانات بيكسل كتالوج فيسبوك انستجرام ميتا تيك توك سناب جوجل تتبع ads ad pixel catalog facebook instagram meta tiktok snapchat google tracking",
 ];
 
@@ -119,5 +119,6 @@ export const FAQ_WORDS = [
   "فريق موظف موظفين صلاحيات دور ادوار حسابات team staff employee roles permissions accounts",
   "بيانات خصوصيه امان تصدير تنزيل data privacy safe security export download",
   "الغي الغاء استرجاع ارجع فلوسي refund cancel cancellation money back",
+  "كلود شات جي بي تي شاتجيبيتي محادثه claude chatgpt gpt chat",
   "تواصل دعم مساعده اكلمكم رقم تليفون ايميل contact support help phone email reach talk human",
 ];
