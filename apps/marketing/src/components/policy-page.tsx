@@ -23,7 +23,7 @@ export function policyMetadata(slug: PolicySlug, locale: string): Metadata {
  * A policy page (refund policy, terms, privacy) or the contact page: its
  * title, the "last updated" date, the text from src/content/policies.json,
  * and — on the contact page — the contact details, ZIMOS's social accounts
- * and the entity details. The contact and entity details, in the text too,
+ * but for WhatsApp, and the entity details. The contact and entity details, in the text too,
  * follow the console when PLATFORM_SETTINGS_ENABLED is on (lib/policies.ts).
  */
 export async function PolicyPage({ slug, params }: { slug: PolicySlug; params: Promise<{ locale: string }> }) {
@@ -109,28 +109,16 @@ function ContactDetails({ locale, settings }: { locale: Locale; settings: Public
               <span dir="ltr">{company.email}</span>
             )
           )}
-          {row(
-            legal.phone,
-            isFilledIn(company.phone) ? (
-              <a href={`tel:${company.phone.replace(/[^\d+]/g, "")}`} dir="ltr" className="text-primary underline underline-offset-2">
-                {company.phone}
-              </a>
-            ) : (
-              <span dir="ltr">{company.phone}</span>
-            )
-          )}
-          {row(legal.address, company.address)}
           {row(legal.hours, company.hours)}
         </dl>
       </section>
-      <SocialLinks locale={locale} links={socialLinksOf(settings)} heading={legal.socialHeading} headingClassName="lz-h3" />
+      <SocialLinks locale={locale} links={socialLinksOf(settings).filter((link) => link.platform !== "whatsapp")} heading={legal.socialHeading} headingClassName="lz-h3" />
       <section aria-labelledby="entity-heading">
         <h2 id="entity-heading" className="lz-h3">
           {legal.entityHeading}
         </h2>
         <dl className="mt-3">
           {row(legal.legalName, company.legalName)}
-          {row(legal.registration, company.registration)}
           {row(legal.taxRegistration, <span dir="ltr">{company.taxRegistration}</span>)}
         </dl>
       </section>

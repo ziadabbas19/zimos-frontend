@@ -57,7 +57,7 @@ export function Hero({
 }) {
   return (
     <section className="zm-hero" aria-labelledby="hero-heading" data-section="hero">
-      <div className="dark lz-panel zm-hero__ground" data-ground="dark">
+      <div className="dark lz-panel zm-hero__ground">
         <StoreWall locale={locale} />
         <div className="lz-in zm-hero__copy">
           <h1 id="hero-heading">

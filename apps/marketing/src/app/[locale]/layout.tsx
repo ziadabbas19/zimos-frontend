@@ -13,6 +13,7 @@ import { SITE_URL } from "@/lib/urls";
 import { themeScript } from "@/lib/theme-script";
 import { SiteAnalytics } from "@/components/site-analytics";
 import { Gtm } from "@/components/gtm";
+import { Helper } from "@/components/helper";
 
 type LocaleParams = { locale: string };
 
@@ -87,7 +88,10 @@ export default async function LocaleLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-dvh bg-paper text-ink">
-        <I18nProvider value={{ locale, dir, dict: { nav: dict.nav } }}>{children}</I18nProvider>
+        <I18nProvider value={{ locale, dir, dict: { nav: dict.nav } }}>
+          {children}
+          <Helper />
+        </I18nProvider>
         <SiteAnalytics />
         <Gtm />
       </body>

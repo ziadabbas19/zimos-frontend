@@ -4,6 +4,7 @@ import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Integrations } from "@/components/integrations";
+import { HELPER_TOPICS, HELPER_WORDS } from "@/content/helper";
 import { getHome } from "@/content/home";
 import { getDictionary } from "@/i18n/dictionaries";
 
@@ -64,7 +65,7 @@ afterEach(cleanup);
 
 describe("the home page's words", () => {
   it.each(LANGUAGES)("name no shipping company or gateway, and nothing not built or not so (%s)", (locale) => {
-    const all = [...strings(getHome(locale)), ...strings(getDictionary(locale))];
+    const all = [...strings(getHome(locale)), ...strings(getDictionary(locale)), ...strings(HELPER_WORDS[locale]), ...strings(HELPER_TOPICS[locale])];
     expect(hits(all, [...KEPT_OFF, ...NOT_SO])).toEqual([]);
   });
 
