@@ -4,6 +4,8 @@ import { getErrorMessage } from "@/lib/errors";
 import { apiClient } from "@/lib/apiClient";
 import { CURRENT_WORKSPACE_KEY } from "@/lib/currentWorkspace";
 import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
+import { noteStore } from "@/lib/savedAccounts";
+import { storeLogoOf } from "@/lib/storeIcon";
 import { useAuth } from "./AuthContext";
 
 /**
@@ -50,7 +52,7 @@ interface WorkspaceContextValue {
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [currentWorkspaceId, setCurrentWorkspaceId] = useState<string | null>(
     () => localStorage.getItem(CURRENT_WORKSPACE_KEY)
@@ -104,6 +106,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
+
+  // The sign-in page lists this device's accounts by their stores (AccountChooser).
+  const open = workspaces.find((w) => w.id === currentWorkspaceId);
+  const openName = open?.name;
+  const openLogo = storeLogoOf(open);
+  useEffect(() => {
+    if (MULTI_ACCOUNT_ENABLED && user && openName) noteStore(user.id, { name: openName, logo: openLogo });
+  }, [user, openName, openLogo]);
 
   const value = useMemo<WorkspaceContextValue>(
     () => ({

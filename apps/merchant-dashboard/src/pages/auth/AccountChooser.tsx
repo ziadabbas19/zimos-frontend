@@ -3,7 +3,7 @@ import { IconClose } from "@/components/icons";
 import { AccountLine } from "@/components/shell/AccountLine";
 import { useAuth } from "@/context/AuthContext";
 import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
-import { useWaitingAccounts } from "@/lib/savedAccounts";
+import { useSavedAccounts } from "@/lib/savedAccounts";
 import { openAfresh, signOutWaiting, switchAccount } from "@/lib/switchAccount";
 import { AuthDivider } from "../AuthShell";
 
@@ -16,14 +16,15 @@ const ROW = "flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 roun
 
 /**
  * On the sign-in page, the accounts already signed in on this device
- * (lib/savedAccounts): one press opens one, with no password. The open account
+ * (lib/savedAccounts), each by its store: one press opens one, with no password. The open account
  * is listed too, as the way back for whoever came to add another. Nothing is
  * drawn when there is none.
  */
 export function AccountChooser({ to }: { to: string }) {
   const t = useT(STRINGS);
   const { user } = useAuth();
-  const waiting = useWaitingAccounts();
+  const saved = useSavedAccounts();
+  const waiting = saved.filter((account) => account.tokens);
   const [busy, setBusy] = useState(false);
   if (!user && waiting.length === 0) return null;
 
@@ -42,7 +43,7 @@ export function AccountChooser({ to }: { to: string }) {
         {user && (
           <li className="flex items-center">
             <button type="button" className={ROW} onClick={() => openAfresh(to)}>
-              <AccountLine account={{ name: user.fullName ?? "", email: user.email ?? "" }} />
+              <AccountLine account={{ name: user.fullName ?? "", email: user.email ?? "", store: saved.find((account) => account.id === user.id)?.store }} />
             </button>
           </li>
         )}

@@ -18,12 +18,3 @@ function faviconOf(workspace: Pick<Workspace, "settings"> | null | undefined): s
 export function storeLogoOf(workspace: Pick<Workspace, "settings" | "logoUrl"> | null | undefined): string | null {
   return httpUrl(workspace?.logoUrl) ?? faviconOf(workspace);
 }
-
-/**
- * The browser tab's icon while a store is open: its tab icon, else its logo —
- * the order the storefront uses (storefront lib/storeIcons.ts). Null keeps
- * the ZIMOS icon.
- */
-export function storeTabIconOf(workspace: Pick<Workspace, "settings" | "logoUrl"> | null | undefined): string | null {
-  return faviconOf(workspace) ?? httpUrl(workspace?.logoUrl);
-}

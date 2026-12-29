@@ -17,7 +17,6 @@ import { AssistantsCard, useAssistantsCard } from "@/pages/home/AssistantsCard";
 import { HomeNumbers } from "@/pages/home/HomeNumbers";
 import { LiveHead } from "@/pages/home/LiveHead";
 import { HOME_RANGE, PeriodControls, useStorePeriod } from "@/pages/home/StoreOverview";
-import { NeedsYou } from "@/pages/home/NeedsYou";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
 import { StoreHealth } from "@/pages/home/StoreHealth";
@@ -69,11 +68,12 @@ function readFirstPeriod(workspaceId: string): Promise<InsightsOverview | null> 
 /**
  * The store at a glance. With analytics.view the period picker heads the page,
  * who is on the store now across from it with the globe behind them (LiveHead), then
- * what waits for the merchant (NeedsYou) and the four numbers this member chose (HomeNumbers) and, beside their days, Claude or ChatGPT working on the store (AssistantsCard). Around them only what
+ * the four numbers this member chose (HomeNumbers) and, beside their days, Claude or ChatGPT working on the store (AssistantsCard). Around them only what
  * asks for something: what stops shoppers buying (StoreHealth), the setup
  * guide while the store has no order, best sellers that ran out
  * (SoldOutSellers). Under them Zimos's own word to the merchant (ZimosBanner)
- * and the help assistant, open on the page (HelpHome). Every list and table is Analytics' to show. Without it — a role that can't read
+ * and the help assistant, open on the page (HelpHome). Every list and table is Analytics' to show, and the work
+ * that waits is on the menu's badges. Without it — a role that can't read
  * analytics, or a custom role the server refuses — the order roll-up this page
  * always showed, with the confirmation queue's own count.
  */
@@ -157,8 +157,6 @@ export function DashboardHomePage() {
       <h1 className="sr-only">{currentWorkspace?.name ?? t.home}</h1>
       {/* Its line is held while the summary is on its way, so nothing under it moves. */}
       {analyticsAllowed && (status || analytics) && <LiveHead>{analytics && <PeriodControls period={period} />}</LiveHead>}
-      {/* Once the page is there, so the numbers do not jump under it twice. */}
-      {!loading && <NeedsYou className="mt-4" />}
       {analytics && <StoreHealth className="mt-4" />}
       {analyticsAllowed && (status || analytics) && <div className="mt-4">{status ?? <HomeNumbers period={period} aside={assistants ? <AssistantsCard /> : undefined} />}</div>}
       {/* A store with no orders yet still has its steps, under the numbers they will move. */}

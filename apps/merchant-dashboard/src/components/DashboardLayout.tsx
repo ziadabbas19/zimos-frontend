@@ -24,7 +24,6 @@ import { SectionTabs } from "@/components/shell/SectionTabs";
 import { SidebarFold } from "@/components/shell/SidebarFold";
 import { SidebarNav } from "@/components/shell/SidebarNav";
 import { useScrollRestoration } from "@/lib/scrollRestore";
-import { storeTabIconOf } from "@/lib/storeIcon";
 import { HELP_CHAT_ENABLED } from "@/lib/features";
 
 // The assistant and its written answers in a file of their own: no page waits for them.
@@ -119,27 +118,13 @@ export function DashboardLayout() {
 
   // The tab names the store being worked on, not the product — a merchant with
   // several stores open in several tabs can tell them apart. Falls back to the
-  // product name until the workspace list resolves.
+  // product name until the workspace list resolves. Its icon stays index.html's
+  // ZIMOS one: the store's own icon is for the store's pages, so the two tabs
+  // are never taken for each other.
   const storeName = currentWorkspace?.name;
   useEffect(() => {
     document.title = storeName ? `${storeName} — Dashboard` : "Zimos — Merchant Dashboard";
   }, [storeName]);
-
-  // The tab's icon is the store's too (lib/storeIcon.ts): its tab icon, else its
-  // logo. A store with neither, and the moment before the list resolves, keep
-  // index.html's ZIMOS icon, which each link remembers to go back to.
-  const tabIcon = storeTabIconOf(currentWorkspace);
-  useEffect(() => {
-    for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')) {
-      link.dataset.zimosIcon ??= link.getAttribute("href") ?? "";
-      if (tabIcon) {
-        link.href = tabIcon;
-        link.removeAttribute("type");
-      } else {
-        link.setAttribute("href", link.dataset.zimosIcon);
-      }
-    }
-  }, [tabIcon]);
 
   // A menu left open across navigation would cover the page it just opened.
   useEffect(() => {
