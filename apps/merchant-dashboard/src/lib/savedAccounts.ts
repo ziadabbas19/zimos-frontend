@@ -20,6 +20,8 @@ export interface SavedAccount {
   email: string;
   /** The store last open in it, to come back to. */
   workspaceId: string | null;
+  /** That store's name and picture, which the account is listed by. Missing until a store has been open in it here. */
+  store?: { name: string; logo: string | null };
   /** Null while the account is the open one. */
   tokens: { accessToken: string; refreshToken: string } | null;
 }
@@ -82,6 +84,14 @@ export function noteAccount({ id, name, email }: Pick<SavedAccount, "id" | "name
   else write([...accounts, { id, name, email, workspaceId: null, tokens: null }]);
 }
 
+/** The store open in an account, kept so the account can be listed by it while no store can be read. */
+export function noteStore(id: string, store: NonNullable<SavedAccount["store"]>): void {
+  const accounts = savedAccounts();
+  const known = accounts.find((account) => account.id === id);
+  if (!known || (known.store?.name === store.name && known.store.logo === store.logo)) return;
+  write(accounts.map((account) => (account.id === id ? { ...account, store } : account)));
+}
+
 /** The account is signed out here: nothing of it is kept. */
 export function dropAccount(id: string | null): void {
   const accounts = savedAccounts();
@@ -132,7 +142,12 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
+/** Every account signed in on this device, the open one among them. */
+export function useSavedAccounts(): SavedAccount[] {
+  return useSyncExternalStore(subscribe, savedAccounts);
+}
+
 /** The accounts waiting on this device: signed in, and not the open one. */
 export function useWaitingAccounts(): SavedAccount[] {
-  return useSyncExternalStore(subscribe, savedAccounts).filter((account) => account.tokens);
+  return useSavedAccounts().filter((account) => account.tokens);
 }
