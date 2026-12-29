@@ -14,21 +14,19 @@ import { SectionHead } from "./section-head";
  * page shows them (plan-cards.tsx), read from the API with the page and read
  * again in the browser on every visit, so every figure is the platform's own;
  * then the way to the comparison and the cost of a number of orders, how
- * payment works and the refund policy, and a person to write to for a store
- * that already sells a lot (`talkHref`: the console's WhatsApp).
+ * payment works and the refund policy, and the contact page for a store that
+ * already sells a lot.
  */
 export function HomePricing({
   copy,
   words,
   offer,
   locale,
-  talkHref,
 }: {
   copy: HomeCopy["pricing"];
   words: Dictionary["pricing"];
   offer: PublicOffer | null;
   locale: Locale;
-  talkHref: string;
 }) {
   return (
     <section className="lz-band" id="pricing" aria-labelledby="pricing-heading">
@@ -42,9 +40,9 @@ export function HomePricing({
           </Link>
           <p>
             {copy.talk.question}{" "}
-            <a className="lz-link" href={talkHref}>
+            <Link className="lz-link" href={`/${locale}/contact`}>
               {copy.talk.link}
-            </a>
+            </Link>
           </p>
         </div>
         <PaymentNote copy={words} locale={locale} />

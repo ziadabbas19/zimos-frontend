@@ -7,7 +7,7 @@
  * parent domain: its sign-in and sign-up screens open in it
  * (apps/merchant-dashboard/src/lib/siteTheme.ts). The cookie holds the theme
  * and nothing else, and is written only for a choice the visitor made: with
- * none, both sites follow the device.
+ * none, this site is light and the dashboard follows the device.
  */
 
 export type SiteTheme = "light" | "dark";

@@ -34,23 +34,15 @@ const emit = () => listeners.forEach((fn) => fn());
 function subscribe(onStoreChange: () => void): () => void {
   listeners.add(onStoreChange);
 
-  const mq = window.matchMedia("(prefers-color-scheme: dark)");
-  const onMedia = () => {
-    if (storedTheme() !== null) return; // an explicit choice wins over the OS
-    apply(mq.matches ? "dark" : "light");
-    emit();
-  };
   const onStorage = (event: StorageEvent) => {
     if (event.key !== "theme") return;
-    apply(storedTheme() ?? (mq.matches ? "dark" : "light"));
+    apply(storedTheme() ?? "light");
     emit();
   };
 
-  mq.addEventListener("change", onMedia);
   window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(onStoreChange);
-    mq.removeEventListener("change", onMedia);
     window.removeEventListener("storage", onStorage);
   };
 }
@@ -59,10 +51,10 @@ function subscribe(onStoreChange: () => void): () => void {
  * Put the theme back on <html>. Switching the language mounts the other
  * language's root layout, and React rebuilds <html>'s attributes from its
  * props — the class the pre-paint script set is gone. Same choice as that
- * script: the stored one, else the system's.
+ * script: the stored one, else light.
  */
 export function restoreTheme(): void {
-  apply(storedTheme() ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  apply(storedTheme() ?? "light");
   emit();
 }
 
@@ -80,7 +72,7 @@ export function ThemeToggle({ className = "lz-icon" }: { className?: string }) {
     try {
       localStorage.setItem("theme", next);
     } catch {
-      /* private mode — the pre-paint script falls back to the system theme */
+      /* private mode — the pre-paint script falls back to light */
     }
     // The dashboard's sign-in and sign-up screens (another host) open in the same theme.
     writeThemeCookie(next);

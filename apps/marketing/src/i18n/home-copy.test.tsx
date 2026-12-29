@@ -68,6 +68,10 @@ describe("the home page's words", () => {
     expect(hits(all, [...KEPT_OFF, ...NOT_SO])).toEqual([]);
   });
 
+  it.each(LANGUAGES)("name WhatsApp nowhere: the features page says what it does there (the owner, 2026-12-29) (%s)", (locale) => {
+    expect(hits(strings(getHome(locale)), [/whatsapp|واتس/i])).toEqual([]);
+  });
+
   it.each(LANGUAGES)("name Zimos in the title and description, and call it no cash-on-delivery platform there or in the hero (%s)", (locale) => {
     const { meta, hero } = getHome(locale);
     for (const text of [meta.title, meta.description]) expect(text).toMatch(/^Zimos /);

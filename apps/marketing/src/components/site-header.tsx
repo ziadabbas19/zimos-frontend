@@ -85,7 +85,7 @@ export function SiteHeader() {
   useEffect(() => {
     const ways = atHome ? document.querySelector("[data-section=hero] .lz-ctas") : null;
     if (!ways || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => setAtOpening(entry.isIntersecting), { rootMargin: "-72px 0px 0px 0px" });
+    const observer = new IntersectionObserver(([entry]) => setAtOpening(entry.isIntersecting), { rootMargin: "-76px 0px 0px 0px" });
     observer.observe(ways);
     return () => observer.disconnect();
   }, [atHome]);
@@ -107,7 +107,7 @@ export function SiteHeader() {
           }
           setOverDark(under.size > 0);
         },
-        { rootMargin: `-40px 0px ${41 - window.innerHeight}px 0px` }
+        { rootMargin: `-44px 0px ${45 - window.innerHeight}px 0px` }
       );
       grounds.forEach((ground) => observer?.observe(ground));
     };

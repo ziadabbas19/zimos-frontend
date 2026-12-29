@@ -33,6 +33,9 @@ export function monthsPaid(plans: PublicPlan[]): number | null {
   return months.size === 1 && Number.isInteger(paid) && paid > 0 && paid < 12 ? paid : null;
 }
 
+/** The home page names WhatsApp nowhere (the owner, 2026-12-29); the pricing page still says which plans confirm orders by it. */
+const NOT_AT_HOME: PlanFeatureKey = "whatsapp_confirmation";
+
 /** The features this site has a name for, in the console's order. A key added to the platform after this page is left out rather than shown raw. */
 export const namedFeatures = (plan: PublicPlan, copy: Copy) => plan.features.filter((key): key is PlanFeatureKey => key in copy.features);
 
@@ -115,7 +118,7 @@ export function PlanCards({
             const both = showYearly && !free;
             const year = yearlyBreakdown(plan);
             const saved = saving(plan);
-            const features = namedFeatures(plan, copy);
+            const features = namedFeatures(plan, copy).filter((key) => whole || key !== NOT_AT_HOME);
             // The plan before it, when this one has all of its features and more.
             const before = i > 0 ? plans[i - 1] : null;
             const base = before && before.features.length > 0 && before.features.every((key) => plan.features.includes(key)) ? before : null;

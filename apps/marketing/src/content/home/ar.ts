@@ -16,7 +16,7 @@ export const ar: HomeCopy = {
 
   hero: {
     title: ["أنشئ متجرك", "واربط أدواتك"],
-    body: "صمم متجرك الإلكتروني **دون برمجة**. أضف منتجاتك، واربط إعلاناتك وواتساب، واختر كيف يدفع عملاؤك وكيف تصلهم طلباتهم.",
+    body: "صمم متجرك الإلكتروني **دون برمجة**. أضف منتجاتك، واربط إعلاناتك، واختر كيف يدفع عملاؤك وكيف تصلهم طلباتهم.",
     primaryCta: "أنشئ متجرك مجانا",
     secondaryCta: "تصفح القوالب",
     terms: {
@@ -242,7 +242,7 @@ export const ar: HomeCopy = {
     drawn: { phone: "iPhone 17 Pro", case: "جراب الآيفون", charger: "شاحن سريع", counts: ["جراب واحد", "جرابان", "3 جرابات"], save: "وفر", total: "الإجمالي", ordered: "تم استلام طلبك", add: "أضف إلى طلبي" },
     lost: {
       title: "استعد السلات المتروكة",
-      body: "إذا كان قد كتب رقم هاتفه، يبقى طلبه في لوحة التحكم. **راسله على واتساب**، أو أكمل له الطلب بعد مكالمة.",
+      body: "إذا كان قد كتب رقم هاتفه، يبقى طلبه في لوحة التحكم. **اتصل به** وأكمل له الطلب.",
       plan: "abandoned_cart",
     },
     link: "كل أدوات التسويق",
@@ -374,7 +374,7 @@ export const ar: HomeCopy = {
   pricing: {
     heading: "كم يكلف نشر متجرك؟",
     lead: "**جهز متجرك مجانا**. عند النشر، اختر طريقة سداد رسوم المنصة لكل متجر.",
-    talk: { question: "هل يستقبل متجرك آلاف الطلبات في الشهر؟", link: "راسلنا على واتساب" },
+    talk: { question: "هل يستقبل متجرك آلاف الطلبات في الشهر؟", link: "تواصل معنا" },
   },
 
   features: {
@@ -407,7 +407,7 @@ export const ar: HomeCopy = {
         id: "grow",
         title: "النمو",
         gain: "أعد زوار إعلاناتك.",
-        alt: "منصات الإعلان والرسائل حول متجرك: Meta وTikTok وSnapchat وGoogle وواتساب.",
+        alt: "منصات الإعلان حول متجرك: Meta وTikTok وSnapchat وGoogle.",
         section: "marketing",
       },
       {
@@ -443,12 +443,11 @@ export const ar: HomeCopy = {
         example: ["شاهد المنتج", "أضافه إلى السلة", "أتم الطلب"],
       },
       {
-        name: "WhatsApp",
-        mark: "whatsapp.svg",
-        title: "أكد الطلب من رقم متجرك",
-        body: "اربط رقمك، وأرسل التأكيد **بقالب معتمد من Meta**.",
-        example: ["طلب جديد رقم 1042", "رسالة تأكيد على WhatsApp", "العميل يؤكد الطلب"],
-        plan: "whatsapp_confirmation",
+        name: "Snapchat",
+        mark: "snapchat.svg",
+        title: "قس مبيعات إعلانك",
+        body: "اربط التتبع مباشرة، ليصل **الشراء من متجرك** إلى حسابك الإعلاني.",
+        example: ["ضغط على الإعلان", "اشترى من متجرك", "وصل الشراء إلى Snapchat"],
       },
       {
         name: "Google Analytics",
@@ -520,11 +519,7 @@ export const ar: HomeCopy = {
       {
         title: "الرسائل",
         rows: [
-          {
-            way: "direct",
-            items: [{ name: "رسائل واتساب من رقمك الخاص، بقوالب توافق عليها Meta", mark: "whatsapp.svg" }],
-            plan: "whatsapp_confirmation",
-          },
+          { way: "builtin", items: [{ name: "حملات البريد الإلكتروني إلى عملائك" }], plan: "email_campaigns" },
         ],
       },
       {
@@ -628,7 +623,7 @@ export const ar: HomeCopy = {
       },
       {
         question: "كيف أتواصل معكم؟",
-        answer: "افتح تذكرة من لوحة التحكم، أو راسلنا على واتساب أو بالبريد الإلكتروني.",
+        answer: "افتح تذكرة من لوحة التحكم، أو راسلنا بالبريد الإلكتروني.",
         link: { label: "تواصل معنا", href: "/contact" },
       },
     ],
