@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Workspace } from "@store-builder/api-client";
 import { AccountMenu } from "@/components/shell/AccountMenu";
 import { CURRENT_WORKSPACE_KEY } from "@/lib/currentWorkspace";
-import { accountOf, noteAccount, savedAccounts } from "@/lib/savedAccounts";
+import { accountOf, noteAccount, noteStore, savedAccounts } from "@/lib/savedAccounts";
 import { signOutWaiting, switchAccount } from "@/lib/switchAccount";
 import { LoginPage } from "@/pages/LoginPage";
 import { authMock, fake, workspaceMock } from "@/test/mocks";
@@ -131,5 +131,30 @@ describe("several accounts on one device", () => {
     await user.click(screen.getByRole("button", { name: /Mona Adel/ }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith("/"));
     expect(accountOf(apiClient.tokens.accessToken)).toBe("mona");
+  });
+
+  it("the sign-in page lists an account by its store's name and logo, not by its person", () => {
+    monaOpen();
+    noteStore("mona", { name: "Mona Home", logo: "https://cdn.example.com/mona.png" });
+    omarToo();
+    noteStore("omar", { name: "Omar Store", logo: null });
+    authMock.user = fake<NonNullable<typeof authMock.user>>({ id: "omar", fullName: "Omar Said", email: "omar@zimos.test" });
+    renderWithProviders(<LoginPage />, { route: "/login" });
+    const mona = screen.getByRole("button", { name: /^Mona Home\s*mona@zimos\.test$/ });
+    expect(mona.querySelector("img")).toHaveAttribute("src", "https://cdn.example.com/mona.png");
+    // The open account is listed the same way; a store with no logo has its letter.
+    expect(screen.getByRole("button", { name: /Omar Store\s*omar@zimos\.test$/ }).querySelector("img")).toBeNull();
+    expect(screen.queryByText("Mona Adel")).not.toBeInTheDocument();
+    expect(screen.queryByText("Omar Said")).not.toBeInTheDocument();
+  });
+
+  it("keeps an account's store while another is open, and forgets it when the account is signed out", async () => {
+    monaOpen();
+    noteStore("mona", { name: "Mona Home", logo: null });
+    noteStore("nobody", { name: "Not kept", logo: null });
+    omarToo();
+    expect(savedAccounts().map((account) => account.store?.name)).toEqual(["Mona Home", undefined]);
+    await signOutWaiting("mona");
+    expect(localStorage.getItem("sb.accounts")).not.toContain("Mona Home");
   });
 });

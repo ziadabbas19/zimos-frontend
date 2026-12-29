@@ -3,7 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import type { Workspace } from "@store-builder/api-client";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { NAV_GROUPS, NAV_LABELS, isNavItemVisible, sidebarRow, type NavItem } from "@/lib/navigation";
-import { api, authMock, fake, workspaceMock } from "@/test/mocks";
+import { api, authMock, fake, testWorkspace, workspaceMock } from "@/test/mocks";
 import { forgetMobileNav, seedMobileNav } from "@/lib/mobileNav";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { SYSTEM_ROLE_PERMISSIONS } from "@/test/systemRoles";
@@ -258,6 +258,19 @@ describe("the toolbar", () => {
 
     await user.click(screen.getByRole("button", { name: "Show the side menu" }));
     expect(frame).not.toHaveAttribute("data-focus");
+  });
+});
+
+describe("the browser tab", () => {
+  it("names the store but keeps the ZIMOS icon, whatever pictures the store has", () => {
+    const icon = document.head.appendChild(Object.assign(document.createElement("link"), { rel: "icon", type: "image/png" }));
+    icon.setAttribute("href", "/icon.png");
+    renderWithProviders(<DashboardLayout />, {
+      workspace: { currentWorkspace: { ...testWorkspace, logoUrl: "https://cdn.example.com/logo.png", settings: { general: { favicon_url: "https://cdn.example.com/fav.png" } } } as Workspace },
+    });
+    expect(document.title).toBe(`${testWorkspace.name} — Dashboard`);
+    expect(icon).toHaveAttribute("href", "/icon.png");
+    icon.remove();
   });
 });
 
