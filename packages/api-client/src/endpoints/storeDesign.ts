@@ -677,10 +677,12 @@ export function storeDesignDomainsOverview(client: ApiClient, workspaceId: strin
 
 /**
  * The store's own domain that shoppers are sent to from `host` (its platform
- * address), or null. Public, unlike the overview: any member may ask.
+ * address), or null. Public, unlike the overview: any member may ask. Sent
+ * without the session: the browser blocks a request to the public store API
+ * that carries an Authorization header (the API's core/middleware/cors.js).
  */
 export async function storePrimaryHost(client: ApiClient, host: string): Promise<string | null> {
-  const { store } = await client.request<{ store: { primaryHost: string | null } }>("/store/resolve-host?host=" + encodeURIComponent(host));
+  const { store } = await client.request<{ store: { primaryHost: string | null } }>("/store/resolve-host?host=" + encodeURIComponent(host), { auth: false });
   return store.primaryHost;
 }
 
