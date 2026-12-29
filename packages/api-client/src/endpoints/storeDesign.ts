@@ -675,6 +675,15 @@ export function storeDesignDomainsOverview(client: ApiClient, workspaceId: strin
   return client.request<StoreDomainsOverview>(domainsBase(workspaceId) + "/overview");
 }
 
+/**
+ * The store's own domain that shoppers are sent to from `host` (its platform
+ * address), or null. Public, unlike the overview: any member may ask.
+ */
+export async function storePrimaryHost(client: ApiClient, host: string): Promise<string | null> {
+  const { store } = await client.request<{ store: { primaryHost: string | null } }>("/store/resolve-host?host=" + encodeURIComponent(host));
+  return store.primaryHost;
+}
+
 export async function storeDesignAddDomain(client: ApiClient, workspaceId: string, hostname: string): Promise<void> {
   await client.request(domainsBase(workspaceId), { method: "POST", body: { hostname } });
 }
