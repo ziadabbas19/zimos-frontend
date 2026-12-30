@@ -10,7 +10,7 @@ import { API_BASE_URL } from "@/lib/urls";
  * HTML; then the browser asks the API again — on every visit, and each time
  * the tab comes back into view — and follows what it answers (the owner,
  * 2026-11-14). An answer that fails or is not the list leaves the plans as
- * they were. Used by live-plans.tsx, on the home page and the pricing page.
+ * they were. Used by live-plans.tsx (the pricing page) and home-plans.tsx.
  */
 export function useLiveOffer(initial: PublicOffer | null): PublicOffer | null {
   const [offer, setOffer] = useState<PublicOffer | null>(initial);

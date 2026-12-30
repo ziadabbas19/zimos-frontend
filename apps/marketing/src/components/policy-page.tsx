@@ -8,9 +8,10 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { formatLongDate } from "@/lib/format";
 import { getPlatformSettings } from "@/lib/platform-settings";
 import { pageMetadata, titleOf } from "@/lib/seo";
-import { POLICIES_LAST_UPDATED, POLICY_SLUGS, companyDetails, isFilledIn, policyPage, type PolicySlug } from "@/lib/policies";
+import { POLICIES_LAST_UPDATED, POLICY_SLUGS, companyDetails, policyPage, type PolicySlug } from "@/lib/policies";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { container } from "./ui";
 
 /** Title, description and the page's address in both languages. */
 export function policyMetadata(slug: PolicySlug, locale: string): Metadata {
@@ -23,7 +24,7 @@ export function policyMetadata(slug: PolicySlug, locale: string): Metadata {
  * A policy page (refund policy, terms, privacy) or the contact page: its
  * title, the "last updated" date, the text from src/content/policies.json,
  * and — on the contact page — the contact details, ZIMOS's social accounts
- * but for WhatsApp, and the entity details. The contact and entity details, in the text too,
+ * and the entity details. The contact and entity details, in the text too,
  * follow the console when PLATFORM_SETTINGS_ENABLED is on (lib/policies.ts).
  */
 export async function PolicyPage({ slug, params }: { slug: PolicySlug; params: Promise<{ locale: string }> }) {
@@ -37,10 +38,10 @@ export async function PolicyPage({ slug, params }: { slug: PolicySlug; params: P
   return (
     <>
       <SiteHeader />
-      <main id="main" className="lz-page">
-        <div className="lz-in lz-in--text">
+      <main id="main" className="bg-paper py-14 sm:py-20">
+        <div className={`${container} max-w-3xl`}>
           <article>
-            <h1 className="lz-title">{page.title}</h1>
+            <h1 className="text-3xl font-bold text-ink sm:text-4xl">{page.title}</h1>
             <p className="mt-3 text-sm text-ink-soft">
               <time dateTime={POLICIES_LAST_UPDATED}>
                 {dict.legal.lastUpdated.replace("{date}", formatLongDate(POLICIES_LAST_UPDATED, locale))}
@@ -52,7 +53,7 @@ export async function PolicyPage({ slug, params }: { slug: PolicySlug; params: P
 
             {page.sections.map((section) => (
               <section key={section.heading} className="mt-10">
-                <h2 className="lz-h3">{section.heading}</h2>
+                <h2 className="text-xl font-bold text-ink">{section.heading}</h2>
                 {section.body.map((paragraph) => (
                   <p key={paragraph} className="mt-3 leading-relaxed text-pretty text-ink-soft">
                     {paragraph}
@@ -83,6 +84,9 @@ export async function PolicyPage({ slug, params }: { slug: PolicySlug; params: P
   );
 }
 
+/** A value someone filled in, not a "[placeholder]" still waiting for one. */
+const isReal = (value: string) => !value.includes("[");
+
 function ContactDetails({ locale, settings }: { locale: Locale; settings: PublicPlatformSettings | null }) {
   const { legal } = getDictionary(locale);
   const company = companyDetails(locale, settings);
@@ -95,13 +99,13 @@ function ContactDetails({ locale, settings }: { locale: Locale; settings: Public
   return (
     <div className="mt-10 grid gap-8">
       <section aria-labelledby="contact-heading">
-        <h2 id="contact-heading" className="lz-h3">
+        <h2 id="contact-heading" className="text-xl font-bold text-ink">
           {legal.contactHeading}
         </h2>
         <dl className="mt-3">
           {row(
             legal.email,
-            isFilledIn(company.email) && company.email.includes("@") ? (
+            isReal(company.email) && company.email.includes("@") ? (
               <a href={`mailto:${company.email}`} dir="ltr" className="text-primary underline underline-offset-2">
                 {company.email}
               </a>
@@ -112,9 +116,9 @@ function ContactDetails({ locale, settings }: { locale: Locale; settings: Public
           {row(legal.hours, company.hours)}
         </dl>
       </section>
-      <SocialLinks locale={locale} links={socialLinksOf(settings).filter((link) => link.platform !== "whatsapp")} heading={legal.socialHeading} headingClassName="lz-h3" />
+      <SocialLinks locale={locale} links={socialLinksOf(settings).filter((link) => link.platform !== "whatsapp")} heading={legal.socialHeading} headingClassName="text-xl font-bold text-ink" />
       <section aria-labelledby="entity-heading">
-        <h2 id="entity-heading" className="lz-h3">
+        <h2 id="entity-heading" className="text-xl font-bold text-ink">
           {legal.entityHeading}
         </h2>
         <dl className="mt-3">

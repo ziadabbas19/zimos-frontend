@@ -1,21 +1,46 @@
+/* eslint-disable @next/next/no-img-element -- the captures are already sized and compressed for the page. */
 import type { Locale } from "@/i18n/config";
-import type { FeaturesCopy, FeatureSectionId } from "@/content/features";
-import { SCREENS, type Screen } from "@/lib/product-shots";
-import { ProductShot } from "./product-shot";
-import { TeamRoles } from "./team-roles";
+import type { FeaturesCopy, FeatureSectionId, HomeCardId } from "@/content/features";
+import { ColorIcon } from "./color-icon";
+import { Icon3D, type Icon3DName } from "./icon-3d";
 
-/** The subjects that have a screen of their own among the product's pictures (lib/product-shots.ts). */
-const SECTION_SHOT: Partial<Record<FeatureSectionId, Screen>> = {
-  store: "editor",
+export const SECTION_ICON: Record<FeatureSectionId, Icon3DName> = {
+  products: "package",
+  orders: "receipt",
+  shipping: "truck",
+  payments: "card",
+  fraud: "shield",
+  customers: "crown",
+  marketing: "megaphone",
+  store: "store",
+  reports: "chart",
+  notifications: "bell",
+  team: "team",
+  developers: "laptop",
+};
+
+/** The section of /features each home-page card opens. */
+export const HOME_CARD_SECTION: Record<HomeCardId, FeatureSectionId> = {
   orders: "orders",
-  marketing: "ads",
+  shipping: "shipping",
+  payments: "payments",
+  fraud: "fraud",
+  marketing: "marketing",
+  store: "store",
+  reports: "reports",
+  loyalty: "customers",
+};
+
+/** Real dashboard captures (public/product, one per language) under two sections. */
+const SECTION_SHOT: Partial<Record<FeatureSectionId, "orders" | "profit">> = {
+  orders: "orders",
   reports: "profit",
 };
 
 /**
- * One subject of /features: its name and a line, the screen it happens on
- * where there is one, then its features. The `data-ft-*` marks are what the
- * bar's search (features-nav.tsx) shows and hides.
+ * One section of /features: its icon, title and line, then a card per
+ * feature, and under two of them a real screen of the dashboard. The `data-ft-*`
+ * marks are what the bar's search (features-nav.tsx) shows and hides.
  */
 export function FeatureSection({ id, copy, locale }: { id: FeatureSectionId; copy: FeaturesCopy; locale: Locale }) {
   const section = copy.sections[id];
@@ -23,36 +48,45 @@ export function FeatureSection({ id, copy, locale }: { id: FeatureSectionId; cop
 
   return (
     <section id={id} className="ft-sec" aria-labelledby={`ft-${id}`} data-ft-section>
-      <header className="ft-sec__head" data-ft-head>
-        <h2 id={`ft-${id}`}>{section.title}</h2>
-        <p>{section.intro}</p>
-      </header>
+      <div className="lz-in ft-sec__in">
+        <header className="ft-sec__head" data-ft-head>
+          <Icon3D name={SECTION_ICON[id]} size={56} className="ft-sec__pic" />
+          <h2 id={`ft-${id}`}>{section.title}</h2>
+          <p>{section.intro}</p>
+        </header>
 
-      {shot && section.shot ? (
-        <figure className="ft-shot" data-ft-extra>
-          <div>
-            <ProductShot
-              screen={shot}
-              device="phone"
-              locale={locale}
-              alt={section.shot}
-              sizes="100vw"
-              deskFrom={{ media: "(min-width: 640px)", sizes: "(min-width: 1024px) 57rem, 95vw" }}
-            />
-          </div>
-          <figcaption>{copy.shotNote[SCREENS[shot].live ? "live" : "sample"]}</figcaption>
-        </figure>
-      ) : null}
+        <div className="ft-sec__body">
+          <ul className="ft-grid">
+            {section.items.map((item) => (
+              <li key={item.title} className="ft-card" data-ft-card>
+                <ColorIcon name="check" size={18} className="ft-card__tick" />
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
 
-      <ul className="ft-items">
-        {id === "team" ? <TeamRoles copy={copy.roles} /> : null}
-        {section.items.map((item) => (
-          <li key={item.title} data-ft-card data-ft-also={item.also}>
-            <h3>{item.title}</h3>
-            <p>{item.body}</p>
-          </li>
-        ))}
-      </ul>
+          {shot ? (
+            <figure className="ft-shot" data-ft-extra>
+              {/* 1440 wide, and the 2880 copy only for a screen that draws it that sharp;
+                  `sizes` follows the shot's column (features.css, .ft-sec__in, and .lz-in in landing.css). */}
+              <img
+                src={`/product/${shot}-${locale}-1440.webp`}
+                srcSet={`/product/${shot}-${locale}-1440.webp 1440w, /product/${shot}-${locale}.webp 2880w`}
+                sizes="(min-width: 2200px) 1200px, (min-width: 1680px) 980px, (min-width: 1081px) 850px, 100vw"
+                width={1440}
+                height={900}
+                alt={copy.shots[shot]}
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>{copy.shots.caption}</figcaption>
+            </figure>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }

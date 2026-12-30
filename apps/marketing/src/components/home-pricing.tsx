@@ -1,51 +1,67 @@
+/* eslint-disable @next/next/no-img-element -- small 3D icons, already sized and compressed. */
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import type { HomeCopy } from "@/content/home";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
-import type { PublicOffer } from "@/lib/plan-offer";
-import { Arrow } from "./icons";
-import { LivePlans } from "./live-plans";
-import { PricesComingSoon } from "./plan-cards";
-import { PaymentNote } from "./pricing";
-import { SectionHead } from "./section-head";
+import { getPublicOffer } from "@/lib/plans";
+import { HomePlans } from "./home-lazy";
+import type { Icon3DName } from "./icon-3d";
+import { SectionLabel } from "./section-label";
+
+/** A clear subscription, build before you pay, your data, the payment — in that order. */
+const POINT_ICON: Icon3DName[] = ["receipt", "tools", "lock", "bank"];
 
 /**
- * What it costs, on the home page itself: the plans on offer as the pricing
- * page shows them (plan-cards.tsx), read from the API with the page and read
- * again in the browser on every visit, so every figure is the platform's own;
- * then the way to the comparison and the cost of a number of orders, how
- * payment works and the refund policy, and the contact page for a store that
- * already sells a lot.
+ * What it costs, on the home page itself: the plans on offer with their
+ * prices, limits and features, read from the API as the pricing page reads
+ * them and read again in the browser on every visit (home-plans.tsx, its
+ * own chunk) — so every figure is the platform's own — and a line under
+ * them: how payment works, the refund policy and the way to the whole
+ * pricing page. Under that, what should reassure a merchant about
+ * paying: what is paid for, that the store is built before it is paid for,
+ * whose data it is, and how payment works; the last point ends with the
+ * refund policy link.
  */
-export function HomePricing({
-  copy,
-  words,
-  offer,
-  locale,
-}: {
-  copy: HomeCopy["pricing"];
-  words: Dictionary["pricing"];
-  offer: PublicOffer | null;
-  locale: Locale;
-}) {
+export async function HomePricing({ copy, trust, locale }: { copy: Dictionary["pricing"]; trust: Dictionary["trust"]; locale: Locale }) {
+  const offer = await getPublicOffer();
+  const last = trust.points.length - 1;
+
   return (
-    <section className="lz-band" id="pricing" aria-labelledby="pricing-heading">
-      <div className="lz-in">
-        <SectionHead id="pricing-heading" heading={copy.heading} lead={copy.lead} />
-        <LivePlans initial={offer} copy={words} locale={locale} idPrefix="home-pricing" empty={<PricesComingSoon copy={words} />} />
-        <div className="zp-ends">
-          <Link className="lz-link" href={`/${locale}/pricing`}>
-            {words.seeAll}
-            <Arrow size={18} className="lz-arrow" />
-          </Link>
-          <p>
-            {copy.talk.question}{" "}
-            <Link className="lz-link" href={`/${locale}/contact`}>
-              {copy.talk.link}
-            </Link>
-          </p>
+    <section className="zm-sec zm-sec--tight zm-pricing" id="pricing" aria-labelledby="zm-pricing" data-section="pricing">
+      <div className="zm-in">
+        <header className="zm-sh rv">
+          <SectionLabel n="07" text={copy.kicker} />
+          <h2 id="zm-pricing">{copy.heading}</h2>
+          <p>{copy.intro}</p>
+        </header>
+
+        <div className="zm-pwrap zp rv">
+          <HomePlans initial={offer} copy={copy} locale={locale} />
         </div>
-        <PaymentNote copy={words} locale={locale} />
+
+        {/* How payment works, the refund policy, and every plan on the pricing page. */}
+        <p className="zm-pnote rv">
+          {copy.paymentNote} <Link href={`/${locale}/refund-policy`}>{copy.refundLink}</Link>.{" "}
+          <Link href={`/${locale}/pricing`}>{copy.seeAll}</Link>
+        </p>
+
+        <div className="zm-trust">
+          {trust.points.map((point, i) => (
+            <article key={point.title} className="zm-tp rv" style={{ "--d": i } as CSSProperties}>
+              <img className="zm-i3" src={`/icons/3d/${POINT_ICON[i]}.webp`} width={48} height={48} alt="" loading="lazy" decoding="async" />
+              <h3>{point.title}</h3>
+              <p>
+                {point.body}
+                {i === last ? (
+                  <>
+                    {" "}
+                    <Link href={`/${locale}/refund-policy`}>{trust.refundLink}</Link>.
+                  </>
+                ) : null}
+              </p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

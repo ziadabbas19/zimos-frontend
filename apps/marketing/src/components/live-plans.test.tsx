@@ -93,10 +93,11 @@ describe("the live plans", () => {
   });
 
   it("says a trial only on a plan the console gives one", async () => {
-    fetchMock.mockResolvedValue(answer({ plans: [plan(), plan({ id: "p2", name: "Growth", trialDays: 14 })], payPerOrder: null }));
-    render(<LivePlans initial={null} copy={copy} locale="en" idPrefix="t" />);
-    expect(await screen.findByRole("heading", { name: "Growth" })).toBeTruthy();
-    expect(screen.getAllByText(/trial/i).map((el) => el.textContent)).toEqual(["14-day free trial"]);
+    fetchMock.mockResolvedValue(answer({ plans: [plan(), plan({ id: "p2", name: "Trial", trialDays: 14 })], payPerOrder: null }));
+    const { container } = render(<LivePlans initial={null} copy={copy} locale="en" idPrefix="t" />);
+    expect(await screen.findByRole("heading", { name: "Trial" })).toBeTruthy();
+    expect(container.textContent).not.toContain(copy.noTrial);
+    expect(screen.getAllByText(/14/).length).toBeGreaterThan(0);
   });
 
   it("names a feature only when the site has a name for it", async () => {

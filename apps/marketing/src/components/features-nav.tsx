@@ -3,22 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import type { FeaturesCopy } from "@/content/features";
 import { matchesQuery } from "@/lib/searchable";
-import { MagnifyingGlass, X } from "./icons";
+import { MagnifyingGlass, X } from "./duo-icons";
 
 type NavSection = { id: string; label: string; title: string };
 
 /**
- * The way through /features, always in reach: the subjects, the one being
- * read marked, and a search over the features. Beside the list on a
- * computer, a bar under the header below that, where the subjects are a menu
- * and, on a phone, the search a button whose field takes the menu's place
- * (features.css). The search hides what does not match in the page the
- * server drew (`data-ft-section`, `data-ft-head`, `data-ft-card`,
- * `data-ft-extra` in feature-section.tsx), so the words are sent once; a
- * feature is also found by the other words merchants use for it
- * (`data-ft-also`), and a subject whose name matches stays whole. Without the script the links still
- * work and every feature is shown. The page keys it by language: the other
- * language's page is drawn whole, so the search starts again empty.
+ * The bar that stays under the header on /features: the sections as a row of
+ * links (a menu on a phone), the one being read marked, and a search over the
+ * cards. The search hides what does not match in the page the server drew
+ * (`data-ft-section`, `data-ft-head`, `data-ft-card`, `data-ft-extra` in
+ * feature-section.tsx), so the words are sent once; a section whose title
+ * matches stays whole. Without the script the links still work and every
+ * card is shown. The page keys it by language: the other language's page is
+ * drawn whole, so the search starts again empty.
  */
 export function FeaturesNav({ sections, copy }: { sections: NavSection[]; copy: FeaturesCopy["bar"] }) {
   const [active, setActive] = useState(sections[0]?.id ?? "");
@@ -27,7 +24,7 @@ export function FeaturesNav({ sections, copy }: { sections: NavSection[]; copy: 
   const [searching, setSearching] = useState(false);
   // Sections with a match while searching; null when nothing is typed.
   const [found, setFound] = useState<string[] | null>(null);
-  const side = useRef<HTMLElement>(null);
+  const row = useRef<HTMLUListElement>(null);
   const field = useRef<HTMLInputElement>(null);
 
   // The section being read: the last shown one whose top has passed a third
@@ -60,16 +57,38 @@ export function FeaturesNav({ sections, copy }: { sections: NavSection[]; copy: 
     };
   }, [sections, found]);
 
-  // In a low window the subjects scroll in their own column: keep the marked one in sight.
+  // Keep the marked link inside the row when the row scrolls sideways. By
+  // the difference of the two boxes, so it holds in both directions.
   useEffect(() => {
-    const nav = side.current;
-    const link = nav?.querySelector<HTMLElement>(`[data-id="${active}"]`);
-    if (!nav || !link || nav.scrollHeight <= nav.clientHeight) return;
+    const bar = row.current;
+    const link = bar?.querySelector<HTMLElement>(`[data-id="${active}"]`);
+    if (!bar || !link || bar.scrollWidth <= bar.clientWidth) return;
     const a = link.getBoundingClientRect();
-    const b = nav.getBoundingClientRect();
-    if (a.top >= b.top && a.bottom <= b.bottom) return;
-    nav.scrollBy({ top: a.top + a.height / 2 - (b.top + b.height / 2) });
+    const b = bar.getBoundingClientRect();
+    if (a.left >= b.left && a.right <= b.right) return;
+    bar.scrollBy({ left: a.left + a.width / 2 - (b.left + b.width / 2) });
   }, [active]);
+
+  // A row longer than the bar fades out at the edge it continues past
+  // (`data-more-start` / `data-more-end`, features.css). The scroll offset
+  // runs negative in a right-to-left row, so its size is what counts.
+  useEffect(() => {
+    const bar = row.current;
+    if (!bar) return;
+    const mark = () => {
+      const max = bar.scrollWidth - bar.clientWidth;
+      const at = Math.abs(bar.scrollLeft);
+      bar.toggleAttribute("data-more-start", max > 1 && at > 1);
+      bar.toggleAttribute("data-more-end", max > 1 && at < max - 1);
+    };
+    mark();
+    bar.addEventListener("scroll", mark, { passive: true });
+    window.addEventListener("resize", mark);
+    return () => {
+      bar.removeEventListener("scroll", mark);
+      window.removeEventListener("resize", mark);
+    };
+  }, [found]);
 
   useEffect(() => {
     if (searching) field.current?.focus();
@@ -95,7 +114,7 @@ export function FeaturesNav({ sections, copy }: { sections: NavSection[]; copy: 
       const whole = !typed || matchesQuery(head, typed);
       let any = whole;
       section.querySelectorAll<HTMLElement>("[data-ft-card]").forEach((card) => {
-        card.hidden = !whole && !matchesQuery(`${head} ${card.textContent ?? ""} ${card.dataset.ftAlso ?? ""}`, typed);
+        card.hidden = !whole && !matchesQuery(`${head} ${card.textContent ?? ""}`, typed);
         if (!card.hidden) any = true;
       });
       section.querySelectorAll<HTMLElement>("[data-ft-extra]").forEach((extra) => {
@@ -119,9 +138,9 @@ export function FeaturesNav({ sections, copy }: { sections: NavSection[]; copy: 
   return (
     <>
       <div className={`ft-bar${searching ? " is-searching" : ""}${query ? " has-query" : ""}`}>
-        <div className="ft-bar__in">
-          <nav ref={side} className="ft-bar__nav" aria-label={copy.navLabel}>
-            <ul>
+        <div className="ft-bar__card">
+          <nav className="ft-bar__nav" aria-label={copy.navLabel}>
+            <ul ref={row} className="ft-bar__links">
               {shown.map((section) => (
                 <li key={section.id}>
                   <a
@@ -150,7 +169,7 @@ export function FeaturesNav({ sections, copy }: { sections: NavSection[]; copy: 
 
           <button
             type="button"
-            className="lz-icon ft-bar__open"
+            className="ft-bar__open"
             aria-label={copy.openSearch}
             onClick={() => setSearching(true)}
           >
@@ -158,7 +177,7 @@ export function FeaturesNav({ sections, copy }: { sections: NavSection[]; copy: 
           </button>
 
           <div className="ft-bar__search" role="search">
-            <MagnifyingGlass size={18} />
+            <MagnifyingGlass size={18} className="ft-bar__glass" />
             <input
               ref={field}
               type="search"
@@ -172,14 +191,14 @@ export function FeaturesNav({ sections, copy }: { sections: NavSection[]; copy: 
               enterKeyHint="search"
               autoComplete="off"
             />
-            <button type="button" className="lz-icon ft-bar__clear" aria-label={copy.clearSearch} onClick={clear}>
-              <X size={18} />
+            <button type="button" className="ft-bar__clear" aria-label={copy.clearSearch} onClick={clear}>
+              <X size={16} />
             </button>
           </div>
         </div>
       </div>
 
-      <div role="status">
+      <div role="status" className="lz-in">
         {found && found.length === 0 ? (
           <div className="ft-empty">
             <p>{copy.empty}</p>
