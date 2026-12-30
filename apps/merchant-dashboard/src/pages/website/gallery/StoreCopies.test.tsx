@@ -34,6 +34,32 @@ afterEach(() => {
 });
 
 describe("the store's kept copies", () => {
+  it("draws their pictures together, not in turns", async () => {
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        readonly callback: IntersectionObserverCallback;
+        constructor(callback: IntersectionObserverCallback) {
+          this.callback = callback;
+        }
+        observe(target: Element) {
+          this.callback([{ target, isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+        }
+        disconnect() {}
+      }
+    );
+    const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => undefined);
+    api.me.mockResolvedValue(fake({}));
+    const home = { version: 1, sections: [{ id: "s", type: "section", rows: [] }] };
+    api.getWebsite.mockImplementation(async (_ws, id) =>
+      fake<WebsiteDetail>({ website: site(id), pages: [fake({ id: `${id}-home`, title: "Home", path: "/", pageType: "home", draftData: home, publishedData: null })], publishedRevision: null })
+    );
+    show([site("a"), site("b"), site("c")]);
+    // No frame ever finishes loading here: in turns, the third would wait for good.
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(3));
+    submit.mockRestore();
+  });
+
   it("with none yet, says what one is for and saves the store as it is, under the name given", async () => {
     const { user } = show([]);
     expect(screen.getByText(/Save one before a big change/)).toBeInTheDocument();

@@ -298,13 +298,14 @@ export function AuthRules({ id, rules }: { id: string; rules: readonly string[] 
   );
 }
 
-const LINK =
+/** A text link of the card, for a control that brings its own element (SignOutButton). */
+export const AUTH_LINK =
   "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 /** A text link of the card, 44px tall. `back` puts the arrow of a way back before it. */
 export function AuthLink({ to, children, back = false, className }: { to: string; children: ReactNode; back?: boolean; className?: string }) {
   return (
-    <Link to={to} className={cn(LINK, className)}>
+    <Link to={to} className={cn(AUTH_LINK, className)}>
       {back && <IconArrowLeft className="size-4 shrink-0 rtl:rotate-180" aria-hidden />}
       {children}
     </Link>
@@ -313,7 +314,7 @@ export function AuthLink({ to, children, back = false, className }: { to: string
 
 /** The same look for something that is not a page: sign out, resend. */
 export function AuthLinkButton({ className, type = "button", ...props }: ComponentProps<"button">) {
-  return <button type={type} className={cn(LINK, "disabled:cursor-default disabled:opacity-50", className)} {...props} />;
+  return <button type={type} className={cn(AUTH_LINK, "disabled:cursor-default disabled:opacity-50", className)} {...props} />;
 }
 
 /** The last line of a card: a quiet question and the link that answers it. */

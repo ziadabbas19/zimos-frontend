@@ -26,6 +26,13 @@ describe("LiveHead", () => {
     expect(screen.getByText("the period")).toBeInTheDocument();
   });
 
+  it("keeps the count on the line of what it stands beside", async () => {
+    serve(3);
+    renderWithProviders(<LiveHead beside={<a href="/analytics">All reports</a>}>the period</LiveHead>);
+    const count = await screen.findByRole("link", { name: "Live visitors 3" });
+    expect(count.previousElementSibling).toBe(screen.getByRole("link", { name: "All reports" }));
+  });
+
   it("is quiet with nobody there", async () => {
     serve(0);
     const { container } = renderWithProviders(<LiveHead />, { locale: "ar" });
@@ -62,8 +69,9 @@ describe("LiveHead", () => {
 
   it("is the period alone on a server from before it", async () => {
     serve(new Error("404"));
-    const { container } = renderWithProviders(<LiveHead>the period</LiveHead>);
+    const { container } = renderWithProviders(<LiveHead beside={<b>the reports</b>}>the period</LiveHead>);
     await waitFor(() => expect(container.querySelector("[data-slot=live-head]")).toBeNull());
     expect(screen.getByText("the period")).toBeInTheDocument();
+    expect(screen.getByText("the reports")).toBeInTheDocument();
   });
 });

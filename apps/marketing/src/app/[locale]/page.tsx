@@ -11,7 +11,6 @@ import type { Dictionary } from "@/i18n/dictionary";
 import { Assistant } from "@/components/assistant";
 import { DataSafety } from "@/components/data-safety";
 import { Faq } from "@/components/faq";
-import { FeatureIndex } from "@/components/feature-index";
 import { FinalCta } from "@/components/final-cta";
 import { GrowthTools } from "@/components/growth-tools";
 import { Hero } from "@/components/hero";
@@ -32,11 +31,13 @@ import { getPlatformSettings } from "@/lib/platform-settings";
 import { homeJsonLd, jsonLdScript, pageMetadata } from "@/lib/seo";
 
 /**
- * The landing, the store first: whole stores to look at, the tools a store is
- * joined to and the chat it can be run from, every template, a small store to try a name and a colour on and
- * how its customers pay; then what raises an order, one order followed from its
- * ad to its profit, the dashboard all of it is run from, what else it does and whose the data is; and last the steps to
- * open one, what it costs, and what is left to ask.
+ * The landing, in the order a store is lived with (the owner, 2026-12-29):
+ * its design (every template, a name and a colour to try, how its customers
+ * pay), what it sells (what raises an order, one order from its ad to its
+ * profit), what it is run with (the dashboard, the tools it is joined to, a
+ * chat, whose the data is), and last how to open one, what it costs and what
+ * is left to ask. One dark ground among them, for the order's money; what the
+ * features page lists is left to it.
  *
  * Every word is in content/home, every figure of the sample store in
  * lib/sample-store.ts, and every price from the API. Mostly server-rendered:
@@ -88,8 +89,6 @@ export default async function MarketingHome({ params }: Params) {
       <SiteHeader />
       <main id="main">
         <Hero copy={copy.hero} templates={copy.templates} locale={locale} offer={offer} />
-        <Integrations copy={copy.integrations} notes={notes} />
-        <Assistant copy={copy.assistant} locale={locale} notes={notes} />
         <StoreShowcase copy={copy.templates} locale={locale} />
         <StoreLab lab={copy.lab} payments={copy.payments} locale={locale} />
         <GrowthTools copy={copy.growth} locale={locale} notes={notes} />
@@ -100,7 +99,8 @@ export default async function MarketingHome({ params }: Params) {
             <ProductTour copy={copy.tour} locale={locale} />
           </div>
         </section>
-        <FeatureIndex copy={copy.features} locale={locale} />
+        <Integrations copy={copy.integrations} notes={notes} />
+        <Assistant copy={copy.assistant} locale={locale} notes={notes} />
         <DataSafety copy={copy.safety} locale={locale} notes={notes} />
         <Stories copy={copy.stories} />
         <StartSteps copy={copy.start} />

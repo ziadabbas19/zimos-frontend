@@ -18,7 +18,7 @@ const WORDMARK = "instapay.png";
  */
 export function Integrations({ copy, notes }: { copy: HomeCopy["integrations"]; notes: PlanNotes }) {
   return (
-    <section className="dark lz-panel zm-hub" id="integrations" aria-labelledby="integrations-heading" data-section="integrations">
+    <section className="lz-band zm-hub" id="integrations" aria-labelledby="integrations-heading" data-section="integrations">
       <div className="lz-in">
         <SectionHead id="integrations-heading" heading={copy.heading} lead={copy.lead} />
 

@@ -5,10 +5,15 @@
   /* As tall as its row and no more: the numbers follow at once, and the globe shows between them. */
   position: relative;
 }
+/* One line of controls: the ball starts with it, or only a scrap of dots would show. */
+@media (min-width: 40rem) {
+  .live-head {
+    --ball-top: 0rem;
+  }
+}
 @media (min-width: 64rem) {
   .live-head {
     --ball: 44rem;
-    --ball-top: 0rem;
   }
 }
 /* Runs on under the first row of cards, so the ball is seen between them, and fades before their feet. */

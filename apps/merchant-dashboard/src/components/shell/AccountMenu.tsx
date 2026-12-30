@@ -144,7 +144,7 @@ export function AccountMenu() {
               </div>
             </div>
           </DropdownMenuGroup>
-          <DropdownMenuItem onClick={() => leave(() => navigate("/workspaces"))} className={ITEM}>
+          <DropdownMenuItem onClick={() => leave(() => navigate("/workspaces?new=1"))} className={ITEM}>
             <IconPlus className="size-[18px] text-ink-soft" aria-hidden />
             {t.addStore}
           </DropdownMenuItem>

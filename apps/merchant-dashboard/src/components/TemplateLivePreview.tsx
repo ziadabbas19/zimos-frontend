@@ -64,8 +64,10 @@ type Outcome = "ready" | "failed";
  * SETTLE_MS — a card scrolled past quickly is never loaded — renders wait
  * their turn in `previewQueue` so only a couple load at once, nearest the
  * middle of the screen first, and the frame takes no pointer or keyboard
- * input. Until its frame has loaded the card shows `fallback`, in the box's
- * own shape, and the frame fades in over it only then. `variant="full"` is the large preview in the
+ * input. `prompt` is for the few that are the merchant's own store: on the
+ * screen, they load at once and together, without the wait or the turn. Until
+ * its frame has loaded the card shows `fallback`, in the box's own shape, and
+ * the frame fades in over it only then. `variant="full"` is the large preview in the
  * modal: it loads straight away, can be scrolled, and switches between a
  * desktop and a phone-width layout without re-posting.
  *
@@ -106,6 +108,7 @@ export function TemplateLivePreview({
   device = "desktop",
   aspect = "4/3",
   cardLayout = "desktop",
+  prompt = false,
   className,
 }: {
   workspaceId: string;
@@ -131,6 +134,8 @@ export function TemplateLivePreview({
   aspect?: "4/3" | "3/4" | "16/10" | "9/16";
   /** The viewport a card lays the page out at (card variant only). The full variant follows `device`. */
   cardLayout?: "desktop" | "mobile";
+  /** Load as soon as it is on the screen, outside the queue (card variant only): for a handful of renders, never a gallery. */
+  prompt?: boolean;
   className?: string;
 }) {
   const card = variant === "card";
@@ -149,8 +154,8 @@ export function TemplateLivePreview({
   const tree = page !== undefined ? page : (loaded?.home ?? null);
   const [granted, setGranted] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  // The large preview skips the queue; a card waits for its turn.
-  const slot = card ? granted : tree !== null;
+  // The large preview skips the queue, and so does a prompt card once it is on the screen; any other card waits for its turn.
+  const slot = card ? granted || (prompt && inView && tree !== null) : tree !== null;
   const phase = page === null ? "failed" : (outcome ?? (slot ? "loading" : "idle"));
 
   // A card counts as in view once it has stayed on the screen (or just off it) for SETTLE_MS; leaving it counts at once.
@@ -162,8 +167,9 @@ export function TemplateLivePreview({
     const observer = new IntersectionObserver(
       (entries) => {
         window.clearTimeout(settle);
-        if (entries.some((e) => e.isIntersecting)) settle = window.setTimeout(() => setInView(true), SETTLE_MS);
-        else setInView(false);
+        if (entries.some((e) => e.isIntersecting)) settle = window.setTimeout(() => setInView(true), prompt ? 0 : SETTLE_MS);
+        // A prompt card has no turn to give back: once seen, it stays.
+        else if (!prompt) setInView(false);
       },
       { rootMargin: CARD_MARGIN }
     );
@@ -172,7 +178,7 @@ export function TemplateLivePreview({
       window.clearTimeout(settle);
       observer.disconnect();
     };
-  }, [card]);
+  }, [card, prompt]);
 
   useEffect(() => {
     if (page !== undefined || !inView || loaded || outcome === "failed") return;
@@ -196,7 +202,7 @@ export function TemplateLivePreview({
   // the queue, so the ones on screen go first, the nearest the middle of the
   // screen before the rest; once started, it finishes.
   useEffect(() => {
-    if (!card || !tree || granted || !inView) return;
+    if (!card || prompt || !tree || granted || !inView) return;
     const cancel = previewQueue.request(
       (release) => {
         releaseRef.current = release;
@@ -207,7 +213,7 @@ export function TemplateLivePreview({
     return () => {
       if (!releaseRef.current) cancel();
     };
-  }, [tree, granted, inView, card]);
+  }, [tree, granted, inView, card, prompt]);
 
   // Never hold a slot past unmount.
   useEffect(() => () => releaseRef.current?.(), []);

@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- the photograph is already sized and compressed for the page. */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import type { HomeCopy } from "@/content/home";
 import { JOURNEY_STEPS, type JourneyStepId, type JourneyWho } from "@/content/home/types";
 import type { Locale } from "@/i18n/config";
@@ -41,35 +41,19 @@ const share = (amount: number) => `${((amount / SAMPLE_ORDER.price) * 100).toFix
 
 /**
  * One order of the sample store from the ad that brought it to what it left,
- * on a dark ground in both themes. Seven steps, each with when, who, what
- * happens, where the money is and a drawing of it (order-scene.tsx); the last is the
- * order's sum, drawn. Beside them its card goes along: each step is ticked as
- * it is read, and every cost shortens the bar of what is left. Every amount
- * comes from lib/sample-store.ts, and sample-store.test.ts checks that they
- * add up.
+ * on a dark ground in both themes. Seven stops on one line, opened one at a
+ * time (the owner, 2026-12-29: followed down the page they were three windows
+ * long): each with when, who, what happens, where the money is, a drawing of
+ * it (order-scene.tsx) and what is left of the order so far; the last is the
+ * order's sum, drawn. Every amount comes from lib/sample-store.ts, and
+ * sample-store.test.ts checks that they add up.
  *
- * On a phone the card is a strip at the window's foot. The HTML holds the
- * last step, with every amount known: without script it reads as the result.
+ * It opens at the last stop, so the order's result is read with nothing
+ * pressed, and without script; every other stop is in the HTML.
  */
 export function OrderJourney({ copy, locale }: { copy: HomeCopy["journey"]; locale: Locale }) {
   const [at, setAt] = useState(LAST);
-  const list = useRef<HTMLOListElement>(null);
-
-  // The step being read: the last one whose top has passed the middle of the window.
-  useEffect(() => {
-    const steps = Array.from(list.current?.children ?? []);
-    if (steps.length === 0 || typeof IntersectionObserver === "undefined") return;
-    const read = () => {
-      const line = window.innerHeight * 0.55;
-      const passed = steps.filter((step) => step.getBoundingClientRect().top < line).length;
-      setAt(Math.max(0, passed - 1));
-    };
-    // Told whenever a step crosses the middle, in either direction.
-    const observer = new IntersectionObserver(read, { rootMargin: "-55% 0px -45% 0px" });
-    steps.forEach((step) => observer.observe(step));
-    read();
-    return () => observer.disconnect();
-  }, []);
+  const id = useId();
 
   const price = (pounds: number) => formatPrice(pounds * 100, "EGP", locale);
   const minus = (pounds: number) => formatDeduction(pounds * 100, "EGP", locale);
@@ -99,15 +83,25 @@ export function OrderJourney({ copy, locale }: { copy: HomeCopy["journey"]; loca
       <div className="lz-in">
         <SectionHead id="how-heading" heading={copy.heading} lead={copy.lead} />
 
-        <div className="zm-road__body">
-          <ol className="zm-steps" ref={list}>
-            {JOURNEY_STEPS.map((id) => {
-              const { title, body, time, money: line } = copy.steps[id];
+        <ol className="zm-stops" style={{ "--done": at / LAST } as CSSProperties}>
+          {JOURNEY_STEPS.map((stop, i) => (
+            <li key={stop} className={i <= at ? "is-read" : undefined}>
+              <button type="button" aria-pressed={i === at} aria-controls={id} onClick={() => setAt(i)}>
+                {copy.steps[stop].title}
+              </button>
+            </li>
+          ))}
+        </ol>
+
+        <div className={`zm-road__body${step === "profit" ? " is-end" : ""}`}>
+          <div className="zm-steps" id={id} aria-live="polite">
+            {JOURNEY_STEPS.map((stop) => {
+              const { title, body, time, money: line } = copy.steps[stop];
               return (
-                <li key={id}>
+                <div key={stop} data-step={stop} hidden={stop !== step}>
                   <div>
                     <p className="zm-steps__meta">
-                      <b>{copy.who[WHO[id]]}</b>
+                      <b>{copy.who[WHO[stop]]}</b>
                       <span>{time}</span>
                     </p>
                     <h3>{title}</h3>
@@ -116,7 +110,7 @@ export function OrderJourney({ copy, locale }: { copy: HomeCopy["journey"]; loca
                     </p>
                     <p className="zm-steps__money">{fill(line, money)}</p>
                   </div>
-                  {id === "profit" ? (
+                  {stop === "profit" ? (
                     <dl className="zm-order-sum" aria-label={copy.sumLabel}>
                       {BARS.map((bar) => (
                         <div key={bar.id} className={isSum(bar.id) ? `is-sum${bar.id === "profit" ? " is-end" : ""}` : undefined}>
@@ -129,14 +123,15 @@ export function OrderJourney({ copy, locale }: { copy: HomeCopy["journey"]; loca
                       ))}
                     </dl>
                   ) : (
-                    <OrderScene id={id} copy={copy} locale={locale} />
+                    <OrderScene id={stop} copy={copy} locale={locale} />
                   )}
-                </li>
+                </div>
               );
             })}
-          </ol>
+          </div>
 
-          <aside className={`zm-money ${stage}${step === "profit" ? " is-end" : ""}`} aria-label={copy.cardLabel}>
+          {/* The sum says it all at the last stop. */}
+          <aside className={`zm-money ${stage}`} aria-label={copy.cardLabel} hidden={step === "profit"}>
             <div className="zm-money__order">
               <img src="/product/iphone.webp" width={578} height={800} alt="" loading="lazy" decoding="async" />
               <p>
@@ -145,20 +140,13 @@ export function OrderJourney({ copy, locale }: { copy: HomeCopy["journey"]; loca
               </p>
               <em key={step}>{copy.steps[step].status}</em>
             </div>
-            <ol>
-              {JOURNEY_STEPS.map((id, i) => (
-                <li key={id} className={`${i <= at ? "is-read" : ""}${i === at ? " is-at" : ""}`}>
-                  {copy.steps[id].title} <small>{copy.steps[id].time}</small>
-                </li>
-              ))}
-            </ol>
             <div className="zm-money__left">
               <p>
                 {copy.leftLabel} <b key={left}>{left < 0 ? minus(-left) : price(left)}</b>
               </p>
               <div className="zm-money__bar" aria-hidden>
-                {PARTS.map((id) => (
-                  <i key={id} className={id !== "profit" && known(id) ? "is-spent" : undefined} style={{ flexGrow: LINE[id].amount }} />
+                {PARTS.map((part) => (
+                  <i key={part} className={part !== "profit" && known(part) ? "is-spent" : undefined} style={{ flexGrow: LINE[part].amount }} />
                 ))}
               </div>
             </div>
