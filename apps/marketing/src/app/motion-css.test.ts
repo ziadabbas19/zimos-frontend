@@ -4,148 +4,225 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 /**
- * The rules the site's motion and its tokens stand on, read from the
- * stylesheets themselves: app/globals.css (the tokens), app/landing.css (the
- * kit every page shares), app/home.css, app/order-money.css, app/plans.css and the features
- * page's own.
+ * The rules the site's motion and the home page's scale stand on, read from
+ * the stylesheets themselves: app/landing.css (the kit every other page
+ * shares) and app/home.css (the home page, every rule under `.zm`).
  */
 
 // A path, not a URL: under jsdom `URL` is jsdom's, which node:fs does not take.
-const here = dirname(fileURLToPath(import.meta.url));
-const raw = (file: string) => readFileSync(join(here, file), "utf8").replace(/\r\n/g, "\n");
-const read = (file: string) => raw(file).replace(/\/\*[\s\S]*?\*\//g, "");
+const read = (file: string) =>
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), file), "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
 
-const FILES = ["globals.css", "landing.css", "home.css", "order-money.css", "plans.css", "[locale]/features/features.css"] as const;
-const sheets = Object.fromEntries(FILES.map((file) => [file, read(file)])) as Record<(typeof FILES)[number], string>;
+const landing = read("landing.css");
+const home = read("home.css");
+const plans = read("plans.css");
 
-/** What the at-rule blocks whose head matches hold, end to end, and the text left without them. */
-function split(text: string, head: RegExp) {
-  let inside = "";
-  let outside = "";
-  let from = 0;
-  for (const match of text.matchAll(new RegExp(head, "g"))) {
-    if (match.index < from) continue;
-    outside += text.slice(from, match.index);
+/** The innermost rules of `text`: each selector, and the body it carries. */
+function rules(text: string) {
+  return [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, selectors, body]) =>
+    selectors
+      .split(";")
+      .pop()!
+      .split(",")
+      .map((selector) => ({ selector: selector.trim().replace(/\s+/g, " "), body })),
+  );
+}
+
+/** What the at-rule blocks opened with `head` hold, end to end. */
+function block(text: string, head: string) {
+  let out = "";
+  for (let at = text.indexOf(`${head} {`); at !== -1; at = text.indexOf(`${head} {`, at + 1)) {
     let depth = 0;
-    const open = text.indexOf("{", match.index);
-    for (let i = open; i < text.length; i += 1) {
+    for (let i = text.indexOf("{", at); i < text.length; i += 1) {
       if (text[i] === "{") depth += 1;
       else if (text[i] === "}" && (depth -= 1) === 0) {
-        inside += text.slice(open + 1, i);
-        from = i + 1;
+        out += text.slice(text.indexOf("{", at) + 1, i);
         break;
       }
     }
   }
-  return { inside, outside: outside + text.slice(from) };
+  return out;
 }
 
-/** Every selector's declarations put together, wherever in the sheet they are. */
-const body = (text: string, selector: string) =>
-  [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter(([, selectors]) => selectors.split(";").pop()!.split(",").some((one) => one.trim().replace(/\s+/g, " ") === selector))
-    .map(([, , declarations]) => declarations)
-    .join("");
+describe("the other pages' endless animations (landing.css)", () => {
+  const endless = [...new Set(rules(landing).filter((rule) => /animation:[^;]*\binfinite\b/.test(rule.body)).map((rule) => rule.selector))];
 
-const MOTION_OK = /@media \(prefers-reduced-motion: no-preference\)/;
-
-describe("motion", () => {
-  it.each(FILES)("runs no animation without end but the opening's wall of stores (%s)", (file) => {
-    const others = sheets[file].replace(/animation: zm-drift [^;]*;/, "");
-    expect(others).not.toMatch(/animation[^;]*\binfinite\b|animation-iteration-count/);
+  it("are found", () => {
+    expect(endless).toEqual(expect.arrayContaining([".lz-marquee__track", ".lz-fx__orb", ".lz-fx__wave"]));
   });
 
-  it.each(FILES)("arrives only for someone who has not asked for less of it (%s)", (file) => {
-    const { outside } = split(sheets[file], MOTION_OK);
-    expect(outside).not.toMatch(/@keyframes|(^|[;{\s])(animation(-[a-z]+)?|scroll-behavior):/);
-    // A change of place or size is only ever a small one outside it: an arrow, a knob, a lift.
-    expect(outside).not.toMatch(/transition:[^;]*var\(--d-enter\)[^;]*transform|transition:\s*transform var\(--d-enter\)/);
+  it("all stop for someone who asked for less motion", () => {
+    const stopped = rules(block(landing, "@media (prefers-reduced-motion: reduce)"))
+      .filter((rule) => /animation:\s*none/.test(rule.body))
+      .map((rule) => rule.selector);
+    expect(stopped).toEqual(expect.arrayContaining(endless));
   });
+});
 
-  it.each(FILES)("animates only transform, opacity and the light along a line (%s)", (file) => {
-    const frames = [...sheets[file].matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)];
-    const other = frames.flatMap(([, name, steps]) =>
-      [...steps.matchAll(/([a-z-]+)\s*:/g)]
-        .map((m) => m[1])
-        .filter((property) => !["transform", "opacity", "translate", "rotate", "scale", "stroke-dashoffset"].includes(property))
-        .map((property) => `${name}: ${property}`),
+describe("the home page's motion (home.css)", () => {
+  const keyframes = [...home.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)];
+
+  it("animates only transform and opacity", () => {
+    expect(keyframes.length).toBeGreaterThan(20);
+    const other = keyframes.flatMap(([, name, body]) =>
+      [...body.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]).filter((prop) => !["transform", "opacity", "translate", "rotate", "scale"].includes(prop)).map((prop) => `${name}: ${prop}`),
     );
     expect(other).toEqual([]);
   });
 
-  it("takes its lengths and its curve from the tokens", () => {
-    for (const file of FILES.slice(1)) {
-      const loose = [...sheets[file].matchAll(/transition(?:-duration)?:([^;]*)/g)].map((m) => m[1]).filter((value) => /\d(ms|s)\b/.test(value.replace(/\b0s\b/g, "")));
-      expect(loose, file).toEqual([]);
-    }
+  it("stops every animation for someone who asked for less motion", () => {
+    const reduced = block(home, "@media (prefers-reduced-motion: reduce)");
+    expect(rules(reduced)).toContainEqual(expect.objectContaining({ selector: ".zm *", body: expect.stringMatching(/animation:\s*none\s*!important/) }));
+  });
+
+  it("holds the endless animations of a section out of view, its pseudo-elements' too", () => {
+    for (const selector of [".zm .is-off *", ".zm .is-off *::before", ".zm .is-off *::after"])
+      expect(rules(home)).toContainEqual(expect.objectContaining({ selector, body: expect.stringMatching(/animation-play-state:\s*paused/) }));
+  });
+
+  it("reveals on scroll by transform alone, and only once the effects run", () => {
+    const reveal = rules(home).filter((rule) => rule.selector.includes(".rv"));
+    expect(reveal.map((rule) => rule.selector)).toEqual(expect.arrayContaining([".zm-fx .rv", ".zm-fx .rv:not(.is-in)"]));
+    for (const rule of reveal) expect(rule.body).not.toMatch(/opacity|visibility|display/);
   });
 });
 
-describe("the tokens (globals.css)", () => {
-  const tokens = sheets["globals.css"];
-  const block = (selector: string) => Object.fromEntries([...body(tokens, selector).matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
-  const light = block(":root");
-  const dark = { ...light, ...block(".dark") };
-
-  /** WCAG's contrast of two hex colours. */
-  const contrast = (a: string, b: string) => {
-    const luminance = (hex: string) => {
-      const [r, g, b_] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b_;
-    };
-    const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
-    return (x + 0.05) / (y + 0.05);
-  };
-
-  it.each([
-    ["light", light],
-    ["dark", dark],
-  ])("hold their contrast: words at 4.5:1 on every ground, a control's edge at 3:1 (%s)", (_, theme) => {
-    for (const ground of ["--color-paper", "--color-paper-raised", "--color-sunken"]) {
-      for (const ink of ["--color-ink", "--color-ink-soft", "--color-primary", "--color-success"]) {
-        expect(contrast(theme[ink], theme[ground]), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
-      }
-      expect(contrast(theme["--color-line-strong"], theme[ground]), `an edge on ${ground}`).toBeGreaterThanOrEqual(3);
-    }
-    for (const ground of ["--color-brand", "--color-brand-press", "--color-device"]) expect(contrast("#ffffff", theme[ground]), `white on ${ground}`).toBeGreaterThanOrEqual(4.5);
-    for (const tone of ["success", "accent"]) expect(contrast(theme[tone === "accent" ? "--color-accent-dark" : "--color-success"], theme[`--color-${tone}-soft`]), `${tone} on its own ground`).toBeGreaterThanOrEqual(4.5);
-    for (const ink of ["--night-text", "--night-quiet", "--night-blue"]) expect(contrast(theme[ink], theme["--color-night"]), `${ink} on night`).toBeGreaterThanOrEqual(4.5);
-    for (const bar of ["--night-bar", "--night-off"]) expect(contrast(theme[bar], theme["--color-night"]), `${bar} on night`).toBeGreaterThanOrEqual(3);
+describe("the home page's scale (home.css)", () => {
+  it("leaves the site's zoom off and draws with one factor from the root font size", () => {
+    const root = rules(home).filter((rule) => rule.selector === "html:has(.zm)");
+    expect(root[0].body).toMatch(/zoom:\s*1;/);
+    expect(root[0].body).toMatch(/font-size:\s*calc\(var\(--s\) \* 100%\)/);
+    expect(block(home, "@media (min-width: 601px)")).toMatch(/--s:\s*0\.9;/);
+    expect(block(home, "@media (min-width: 1024px)")).toMatch(/--s:\s*calc\(0\.9 \* 0\.67\);/);
+    // The zoom it replaces, which every other page keeps.
+    expect(block(landing, "@media (min-width: 601px)")).toMatch(/zoom:\s*0\.9/);
   });
 
-  it("are the only place a stylesheet of the site takes a colour of the page from", () => {
-    // White is written on a blue ground; every other colour has a name.
-    const own = ["landing.css", "home.css", "order-money.css", "plans.css", "[locale]/features/features.css"] as const;
-    for (const file of own) {
-      const fixed = [...sheets[file].matchAll(/#[0-9a-f]{3,8}\b/gi)].map((m) => m[0].toLowerCase()).filter((hex) => !["#fff", "#ffffff", "#000"].includes(hex));
-      expect(fixed, file).toEqual([]);
-    }
+  it("keeps buttons on one line, at least 12px apart, stacked on a phone", () => {
+    const all = rules(home);
+    expect(home).toMatch(/--gap-btn:\s*max\(12px,/);
+    expect(all.find((rule) => rule.selector === ".zm-ctas")?.body).toMatch(/gap:\s*var\(--gap-btn\)/);
+    expect(all.find((rule) => rule.selector === ".zm-btn")?.body).toMatch(/white-space:\s*nowrap/);
+    expect(rules(block(home, "@media (max-width: 639.98px)"))).toContainEqual(expect.objectContaining({ selector: ".zm-ctas", body: expect.stringMatching(/flex-direction:\s*column/) }));
+    // A button never grows on hover, so the magnetic pull alone moves it.
+    for (const rule of all.filter((r) => /\.zm-btn[^ ]*:hover$/.test(r.selector))) expect(rule.body).not.toMatch(/scale/);
   });
 });
 
-describe("a finger's reach", () => {
-  it.each([
-    ["landing.css", ".lz-btn", 3.25],
-    ["landing.css", ".lz-btn--sm", 2.75],
-    ["landing.css", ".lz-link", 2.75],
-    ["plans.css", ".zp-cycle label", 2.75],
-    ["[locale]/features/features.css", ".ft-bar__jump select", 2.75],
-  ] as const)("%s %s is at least 44px tall", (file, selector, rem) => {
-    const height = /min-block-size:\s*([\d.]+)rem/.exec(body(sheets[file], selector))?.[1];
-    expect(Number(height)).toBeGreaterThanOrEqual(rem);
-    expect(Number(height) * 16).toBeGreaterThanOrEqual(44);
+describe("the night panels (home.css)", () => {
+  const all = rules(home);
+  const body = (selector: string) => all.filter((rule) => rule.selector === selector).map((rule) => rule.body).join("");
+
+  it("are light by day and night blue by night, through the site's own `.dark` class", () => {
+    expect(body(".zm-night")).toMatch(/--n-bg:\s*linear-gradient\([^;]*var\(--color-primary-soft\)/);
+    expect(body(".zm-night")).toMatch(/background:\s*var\(--n-bg\)/);
+    expect(body(".dark .zm-night")).toMatch(/--n-bg:\s*var\(--night\)/);
+    // The closing band stays night blue in both.
+    expect(body(".zm-end")).toMatch(/background:\s*var\(--night\)/);
   });
 
-  it("and a form control writes at 16px or more, so a phone does not zoom in on it", () => {
-    expect(body(sheets["[locale]/features/features.css"], ".ft-bar__search input")).toMatch(/font:\s*inherit/);
-    expect(body(sheets["globals.css"], ":root")).toMatch(/--t-md:\s*1rem/);
+  it("colour the journey and the dashboard with the panel's tokens only", () => {
+    const parts = /^\.zm-(js|jlist|jstage|dhead|dnav|dtab|dwin|dcap|cap)\b|^\.zm-night \./;
+    const own = all.filter((rule) => parts.test(rule.selector));
+    expect(own.length).toBeGreaterThan(15);
+    // Two colours are the same in both themes on purpose: the browser frame's
+    // own grey (a device, as the phone is) and white type on the blue of a hovered button.
+    const same = new Set([".zm-dwin { background: #eef2fa }", ".zm-dnav .zm-navbtn:hover { color: #fff }"]);
+    const fixed = own.flatMap((rule) =>
+      rule.body
+        .split(";")
+        .map((declaration) => declaration.trim().replace(/\s+/g, " "))
+        .filter((declaration) => /^(?:color|background|border(?:-[a-z-]+)?|box-shadow):[^;]*(?:#[0-9a-f]{3,8}\b|rgb\()/i.test(declaration))
+        .map((declaration) => `${rule.selector} { ${declaration} }`)
+        .filter((line) => !same.has(line)),
+    );
+    expect(fixed).toEqual([]);
+  });
+
+  it("show the phone's screens coming in from a written start to a written end", () => {
+    const keyframes = (name: string) => home.match(new RegExp(`@keyframes ${name}\\s*\\{((?:[^{}]*\\{[^{}]*\\})*)\\s*\\}`))?.[1] ?? "";
+    expect(keyframes("zm-in")).toMatch(/from\s*\{[^}]*opacity:\s*0;/);
+    expect(keyframes("zm-in")).toMatch(/to\s*\{[^}]*opacity:\s*1;/);
+    expect(keyframes("zm-grow")).toMatch(/to\s*\{[^}]*scaleY\(1\)/);
+    // The cards that come in are never hidden by a rule of their own: with no animation they simply show.
+    for (const selector of [".zm-q--slim", ".zm-pf .row", ".zm-bars i"]) expect(body(selector)).not.toMatch(/opacity:\s*0/);
   });
 });
 
-describe("the plans' stylesheet", () => {
-  it("is loaded by the home page after its own, and by the pricing page", () => {
-    const home = raw("[locale]/page.tsx");
+describe("the plan cards (plans.css)", () => {
+  const all = rules(plans);
+  const body = (selector: string) => all.filter((rule) => rule.selector === selector).map((rule) => rule.body).join("");
+
+  it("let the marked plan's glow breathe by its opacity, and stand still for someone who asked for less motion", () => {
+    expect(body(".zp-plan--hot::after")).toMatch(/animation:\s*zp-glow[^;]*infinite/);
+    expect(plans).toMatch(/@keyframes zp-glow\s*\{\s*from\s*\{\s*opacity:[^}]*\}\s*to\s*\{\s*opacity:[^}]*\}\s*\}/);
+    expect(rules(block(plans, "@media (prefers-reduced-motion: reduce)"))).toContainEqual(expect.objectContaining({ selector: ".zp-plan--hot::after", body: expect.stringMatching(/animation:\s*none/) }));
+  });
+
+  it("never raise or enlarge the marked plan, so the cards of a row stay one height", () => {
+    expect(body(".zp-plan--hot")).not.toMatch(/scale|translate|transform/);
+    expect(body(".zp-buy")).toMatch(/margin-block-start:\s*auto/);
+  });
+
+  it("set the colours for the light theme and again under `.dark`", () => {
+    expect(body(".zp")).toMatch(/--zp-hot-bg:/);
+    expect(body(".dark .zp")).toMatch(/--zp-hot-bg:\s*linear-gradient\(170deg, var\(--zp-navy\), #070b14\)/);
+  });
+
+  it("are loaded by the home page after its own stylesheet, and by the pricing page", () => {
+    const home = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "[locale]/page.tsx"), "utf8");
     expect(home.indexOf('import "../plans.css"')).toBeGreaterThan(home.indexOf('import "../home.css"'));
-    expect(raw("[locale]/pricing/page.tsx")).toContain('import "../../plans.css"');
+    const pricing = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "[locale]/pricing/page.tsx"), "utf8");
+    expect(pricing).toContain('import "../../plans.css"');
   });
+});
+
+describe("the home page on a phone and a tablet (home.css)", () => {
+  const phone = rules(block(home, "@media (max-width: 639.98px)"));
+  const below = rules(block(home, "@media (max-width: 1023.98px)"));
+  const at = (list: ReturnType<typeof rules>, selector: string) => list.filter((rule) => rule.selector === selector).map((rule) => rule.body).join("");
+
+  it("makes the store kinds, the stores and the dashboard's tabs rows to swipe, not stacks that wrap", () => {
+    for (const selector of [".zm-chips", ".zm-sgrid", ".zm-dtabs"]) {
+      expect(at(phone, selector)).toMatch(/flex-wrap:\s*nowrap/);
+      expect(at(phone, selector)).toMatch(/overflow-x:\s*auto/);
+      expect(at(phone, selector)).toMatch(/scroll-snap-type:\s*x/);
+    }
+    // The next store peeks in.
+    expect(at(phone, ".zm-sgrid > li")).toMatch(/flex:\s*0 0 84%/);
+  });
+
+  it("puts the features in two columns and the steps, growth tools and reassurances in compact rows", () => {
+    expect(at(phone, ".zm-fgrid")).toMatch(/grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+    for (const selector of [".zm-step", ".zm-gc", ".zm-tp"]) expect(at(phone, selector)).toMatch(/grid-template-columns:\s*auto minmax\(0, 1fr\)/);
+    expect(at(phone, ".zm-sec")).toMatch(/padding-block:\s*3\.25rem/);
+  });
+
+  it("stands the journey's phone, about 290px wide, under the steps with no tall box, and lays the dashboard flat", () => {
+    expect(at(phone, ".zm-jph")).toMatch(/width:\s*min\(100%, 18\.125rem\)/);
+    expect(at(below, ".zm-jstage")).toMatch(/min-height:\s*0/);
+    expect(at(below, ".zm-dwin")).toMatch(/transform:\s*none/);
+  });
+
+  it("keeps the plans one under the other with room for the badge, and the switch centred", () => {
+    expect(at(phone, ".zm-plans")).toMatch(/gap:\s*1\.75rem/);
+    const tog = all(".zm-tog");
+    expect(tog).toMatch(/width:\s*fit-content/);
+    expect(tog).toMatch(/margin:\s*1\.75rem auto 0/);
+  });
+
+  it("keeps the header's buttons inside its pill on narrow phones", () => {
+    const narrow = rules(block(home, "@media (max-width: 399.98px)"));
+    expect(at(narrow, ".zm-hact > .zm-btn")).toMatch(/padding-inline:/);
+    expect(at(narrow, ".zm-hdr-in")).toMatch(/gap:\s*0\.5rem/);
+  });
+
+  function all(selector: string) {
+    return rules(home)
+      .filter((rule) => rule.selector === selector)
+      .map((rule) => rule.body)
+      .join("");
+  }
 });

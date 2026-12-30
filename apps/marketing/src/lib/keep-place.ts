@@ -21,12 +21,21 @@ const MAX_AGE_MS = 30_000;
 /** Where an anchor's position in the tree is counted from. */
 const ROOTS = "section[id], main, footer";
 
-/** The header lies over the page, its sheet with it; never an anchor. */
-const FLOATING = ".lz-top";
+/** The header and the corner buttons float over the page; never anchors. */
+const FLOATING = ".lz-top, .lz-corner, .zm-hdr";
 
 type Spot = { top: true } | { end: true } | { root: string; trail: number[]; fraction: number };
 
 type Place = Spot & { to: string; at: number };
+
+/**
+ * The place as it was when the phone menu opened. The header is sticky but
+ * still in the flow, so the open sheet pushes the page down by its height —
+ * or not, when the browser's scroll anchoring makes up for it — and the
+ * place under the line is no longer the reader's. Each opening replaces it;
+ * it is only used while the sheet is open.
+ */
+let beforeMenu: Spot | null = null;
 
 /** A plain left click that the link itself will follow, in this tab. */
 export function isPlainClick(event: {
@@ -49,12 +58,12 @@ export function isPlainClick(event: {
 
 /** The line just below the header's bar. */
 function lineY(): number {
-  const bar = document.querySelector(".lz-top__in");
+  const bar = document.querySelector(".lz-top__in, .zm-hdr-in");
   const y = bar ? bar.getBoundingClientRect().bottom + 8 : 0;
   return Math.min(Math.max(y, 0), window.innerHeight - 1);
 }
 
-/** The element under the line, past the header. */
+/** The element under the line, past the header and the corner buttons. */
 function anchorAt(y: number): Element | null {
   for (const el of document.elementsFromPoint(window.innerWidth / 2, y)) {
     if (!el.closest(FLOATING) && el.closest(ROOTS)) return el;
@@ -91,6 +100,11 @@ function atEnd(): boolean {
   return foot !== null && foot.getBoundingClientRect().bottom <= window.innerHeight + 1;
 }
 
+function sheetOpen(): boolean {
+  const sheet = document.querySelector(".lz-sheet, .zm-sheet");
+  return sheet !== null && !sheet.hasAttribute("hidden");
+}
+
 /** Where the reader is now. */
 function spotNow(): Spot {
   if (window.scrollY <= 1) return { top: true };
@@ -125,9 +139,15 @@ function take(): Place | null {
   }
 }
 
+/** The phone menu is about to open: note the place before the sheet moves the page. */
+export function notePlaceBeforeMenu(): void {
+  beforeMenu = spotNow();
+}
+
 /** Remember where the reader is, for the page at `to`. */
 export function keepPlace(to: string): void {
-  write({ ...spotNow(), to, at: Date.now() });
+  const spot = sheetOpen() && beforeMenu ? beforeMenu : spotNow();
+  write({ ...spot, to, at: Date.now() });
 }
 
 /** A language link's onClick: a plain click keeps the place for the page it opens. */
@@ -143,7 +163,7 @@ export function keepTop(to: string): void {
 /**
  * Put back the place kept for this page, if there is one. It scrolls in the
  * window's own steps and checks where the anchor landed, so a page drawn at
- * a zoom still lands on the line.
+ * a zoom (landing.css: 90% from 601px) still lands on the line.
  */
 export function restorePlace(path: string): void {
   const place = take();

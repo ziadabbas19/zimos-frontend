@@ -2,23 +2,19 @@
 
 /* eslint-disable @next/next/no-img-element -- the captures are already sized and compressed for the page. */
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import type { HomeCopy } from "@/content/home";
 import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionary";
 import { REGISTER_URL } from "@/lib/urls";
-import { GALLERY, LIVE_STORES, OWN_LOOKS, galleryShot } from "@/lib/store-shots";
-import { Arrow, X } from "./icons";
+import { GALLERY, OWN_LOOKS, galleryShot } from "@/lib/store-shots";
+import { Arrow, X } from "./duo-icons";
 
 type Device = "desk" | "phone";
-
-/** The picture to open on: on a phone, the store as a phone shows it. */
-const ownDevice = (): Device => (window.matchMedia?.("(max-width: 639px)").matches ? "phone" : "desk");
 
 /**
  * One store of the gallery, large (store-showcase.tsx opens it, and this
  * file is only fetched then): its whole home page on a computer or on a
  * phone to scroll through, the store before and after it among the ones the
- * gallery is filtered to, and the way in from it. A merchant's own store is
- * shown as the template it became, with the way to the store itself.
+ * gallery is filtered to, and the way in from it.
  *
  * A native modal <dialog>: the browser keeps the focus inside it, Esc
  * closes it and the page behind stays still (home.css). The arrow keys go
@@ -33,7 +29,7 @@ export function StoreViewer({
   onMove,
   onClose,
 }: {
-  copy: HomeCopy["templates"];
+  copy: Dictionary["templates"];
   locale: Locale;
   /** The gallery's stores the viewer goes through, by their place in GALLERY. */
   list: number[];
@@ -44,7 +40,7 @@ export function StoreViewer({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const [device, setDevice] = useState<Device>(ownDevice);
+  const [device, setDevice] = useState<Device>("desk");
   const titleId = useId();
 
   useEffect(() => {
@@ -68,12 +64,12 @@ export function StoreViewer({
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    if (!by || (event.target as HTMLElement).closest(".zm-viewer__page")) return;
+    if (!by || (event.target as HTMLElement).closest(".zm-mbody")) return;
     event.preventDefault();
     step(document.documentElement.dir === "rtl" ? -by : by);
   };
 
-  const label = (look: string) => (LIVE_STORES[look] ? copy.liveBadge : OWN_LOOKS.includes(look) ? copy.ownBadge : copy.templateLabel.replace("{n}", look));
+  const label = (look: string) => (OWN_LOOKS.includes(look) ? copy.ownBadge : copy.templateLabel.replace("{n}", look));
 
   return (
     <dialog
@@ -81,7 +77,7 @@ export function StoreViewer({
       className="zm-viewer"
       aria-labelledby={titleId}
       onClose={() => {
-        setDevice(ownDevice());
+        setDevice("desk");
         onClose();
       }}
       onKeyDown={onKeyDown}
@@ -90,15 +86,15 @@ export function StoreViewer({
       }}
     >
       {store ? (
-        <div className="zm-viewer__box">
-          <div className="zm-viewer__top">
+        <div className="zm-mbox">
+          <div className="zm-mtop">
             <h3 id={titleId}>
               {copy.names[store.look]}
               <small>
                 {copy.kinds[store.kind]} · {label(store.look)}
               </small>
             </h3>
-            <div className="zm-viewer__on" role="group" aria-label={copy.viewerLabel}>
+            <div className="zm-seg" role="group" aria-label={copy.viewerLabel}>
               <button type="button" aria-pressed={device === "desk"} onClick={() => setDevice("desk")}>
                 {copy.onComputer}
               </button>
@@ -106,13 +102,13 @@ export function StoreViewer({
                 {copy.onPhone}
               </button>
             </div>
-            <button type="button" className="lz-icon" aria-label={copy.close} onClick={() => dialog.current?.close()}>
-              <X size={22} />
+            <button type="button" className="zm-navbtn" aria-label={copy.close} onClick={() => dialog.current?.close()}>
+              <X size={18} />
             </button>
           </div>
 
-          <div className="zm-viewer__page" ref={scroller} tabIndex={0}>
-            <div key={`${store.look}-${device}`} className={device === "phone" ? "is-phone" : undefined}>
+          <div className="zm-mbody" ref={scroller} tabIndex={0}>
+            <div key={`${store.look}-${device}`} className={device === "phone" ? "zm-shot zm-shot--phone" : "zm-shot"}>
               <img
                 src={galleryShot(store.look, locale, device, "full")}
                 width={device === "phone" ? 520 : 1200}
@@ -122,23 +118,19 @@ export function StoreViewer({
             </div>
           </div>
 
-          <div className="zm-viewer__foot">
+          <div className="zm-mfoot">
             <div>
-              <button type="button" className="lz-icon" aria-label={copy.previous} onClick={() => step(-1)}>
-                <Arrow size={20} className="lz-arrow lz-arrow--back" />
+              <button type="button" className="zm-navbtn" aria-label={copy.previous} onClick={() => step(-1)}>
+                <Arrow size={18} className="zm-arr zm-arr--back" />
               </button>
-              <button type="button" className="lz-icon" aria-label={copy.next} onClick={() => step(1)}>
-                <Arrow size={20} className="lz-arrow" />
+              <button type="button" className="zm-navbtn" aria-label={copy.next} onClick={() => step(1)}>
+                <Arrow size={18} className="zm-arr" />
               </button>
               <span>{copy.scrollHint}</span>
             </div>
-            {LIVE_STORES[store.look] ? (
-              <a href={`https://${LIVE_STORES[store.look].host}`} className="zm-viewer__visit" target="_blank" rel="noopener">
-                {copy.visit}
-              </a>
-            ) : null}
-            <a href={REGISTER_URL} className="lz-btn lz-btn--sm" data-template={store.look}>
-              {copy.cta}
+            <a href={REGISTER_URL} className="zm-btn zm-btn--blue zm-btn--sm">
+              {copy.useTemplate}
+              <Arrow size={15} className="zm-arr" />
             </a>
           </div>
         </div>

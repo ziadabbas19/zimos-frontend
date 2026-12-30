@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore, type MouseEvent } from "react";
 import { animateThemeChange } from "@store-builder/ui/theme-reveal";
 import { useI18n } from "@/i18n/provider";
 import { writeThemeCookie, type SiteTheme } from "@/lib/theme-cookie";
-import { Moon, Sun } from "./icons";
+import { ColorIcon } from "./color-icon";
 
 type Theme = SiteTheme;
 
@@ -34,15 +34,23 @@ const emit = () => listeners.forEach((fn) => fn());
 function subscribe(onStoreChange: () => void): () => void {
   listeners.add(onStoreChange);
 
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const onMedia = () => {
+    if (storedTheme() !== null) return; // an explicit choice wins over the OS
+    apply(mq.matches ? "dark" : "light");
+    emit();
+  };
   const onStorage = (event: StorageEvent) => {
     if (event.key !== "theme") return;
-    apply(storedTheme() ?? "light");
+    apply(storedTheme() ?? (mq.matches ? "dark" : "light"));
     emit();
   };
 
+  mq.addEventListener("change", onMedia);
   window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(onStoreChange);
+    mq.removeEventListener("change", onMedia);
     window.removeEventListener("storage", onStorage);
   };
 }
@@ -51,15 +59,15 @@ function subscribe(onStoreChange: () => void): () => void {
  * Put the theme back on <html>. Switching the language mounts the other
  * language's root layout, and React rebuilds <html>'s attributes from its
  * props — the class the pre-paint script set is gone. Same choice as that
- * script: the stored one, else light.
+ * script: the stored one, else the system's.
  */
 export function restoreTheme(): void {
-  apply(storedTheme() ?? "light");
+  apply(storedTheme() ?? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
   emit();
 }
 
-/** The light/dark switch of the header, its sheet and the footer. */
-export function ThemeToggle({ className = "lz-icon" }: { className?: string }) {
+/** The round light/dark switch of the header (`lz-top__icon` in landing.css). */
+export function ThemeToggle({ className = "lz-top__icon" }: { className?: string }) {
   const { dict } = useI18n();
 
   // The server snapshot is a stable "light" so SSR and the first client render
@@ -72,7 +80,7 @@ export function ThemeToggle({ className = "lz-icon" }: { className?: string }) {
     try {
       localStorage.setItem("theme", next);
     } catch {
-      /* private mode — the pre-paint script falls back to light */
+      /* private mode — the pre-paint script falls back to the system theme */
     }
     // The dashboard's sign-in and sign-up screens (another host) open in the same theme.
     writeThemeCookie(next);
@@ -86,9 +94,9 @@ export function ThemeToggle({ className = "lz-icon" }: { className?: string }) {
 
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} className={className}>
-      {/* Both are drawn and CSS shows the one for the theme, so the icon is right in the first paint. */}
-      <Moon size={20} className="lz-when-light" />
-      <Sun size={20} className="lz-when-dark" />
+      <span suppressHydrationWarning>
+        <ColorIcon name={theme === "dark" ? "sun" : "moon"} size={20} ink />
+      </span>
     </button>
   );
 }

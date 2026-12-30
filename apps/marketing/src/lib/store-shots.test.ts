@@ -3,21 +3,20 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { XS_CREDITS } from "../../../storefront/src/lib/xsShell";
-import { getHome } from "@/content/home";
+import { getDictionary } from "@/i18n/dictionaries";
 import { locales } from "@/i18n/config";
 import {
   GALLERY,
   GALLERY_FIRST,
   GALLERY_LOOKS,
-  HERO_STORES,
-  HERO_WALL,
-  LIVE_STORES,
+  HERO_LOOKS,
+  HERO_PHONES,
+  JOURNEY_LOOK,
+  JOURNEY_SHOT,
   OWN_LOOKS,
   SHOT_CREDITS,
   STORE_KINDS,
-  cardShot,
   galleryShot,
-  heroShot,
 } from "./store-shots";
 
 /**
@@ -29,9 +28,8 @@ import {
  * own — and 07 and 11, whose pictures' licence is unclear, are shown nowhere
  * (the owner, 2026-10-23).
  */
+const ELSEWHERE = [...HERO_LOOKS, ...HERO_PHONES, JOURNEY_LOOK];
 const IMPORTED = GALLERY_LOOKS.filter((look) => !OWN_LOOKS.includes(look));
-/** A merchant's store wears another look's header and footer: that look's credit is its own. */
-const wornBy = (look: string) => ({ "25": "23", "26": "15" })[look] ?? look;
 const WITHHELD = ["07", "11"];
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "../../public");
 
@@ -42,33 +40,18 @@ describe("the gallery's stores", () => {
     for (const { look, kind } of GALLERY) expect(STORE_KINDS, `look ${look}`).toContain(kind);
   });
 
-  it("open on four kinds, one of each, the merchants' own stores second and third", () => {
-    expect(new Set(GALLERY.slice(0, 4).map((store) => store.kind)).size).toBe(4);
-    expect(GALLERY_LOOKS.slice(1, 3)).toEqual(Object.keys(LIVE_STORES));
-  });
-
-  it("stand behind the opening's words as templates alone, no merchant's store among them", () => {
-    for (const column of HERO_WALL) {
-      expect(new Set(column).size).toBe(column.length);
-      for (const look of column) {
-        expect(GALLERY_LOOKS, look).toContain(look);
-        expect(LIVE_STORES[look], look).toBeUndefined();
-      }
-    }
-  });
-
-  it("have, of each merchant's own, the live page on its card and its own address", () => {
-    for (const [look, { id, host }] of Object.entries(LIVE_STORES)) {
-      expect(host).toMatch(/^[a-z0-9.-]+$/);
-      expect(cardShot(look, "ar", "desk")).toBe(`/stores/live/${id}-desk.webp`);
-    }
+  it("open on six of more than one kind, an Arabic design of ZIMOS's own first", () => {
+    const first = GALLERY.slice(0, GALLERY_FIRST);
+    expect(OWN_LOOKS).toContain(first[0].look);
+    expect(new Set(first.map((store) => store.kind)).size).toBeGreaterThanOrEqual(4);
   });
 
   it("each have their four pictures on disk, in both languages", () => {
     for (const look of GALLERY_LOOKS) {
       for (const locale of locales) {
         for (const device of ["desk", "phone"] as const) {
-          for (const src of [cardShot(look, locale, device), galleryShot(look, locale, device, "full")]) {
+          for (const size of ["card", "full"] as const) {
+            const src = galleryShot(look, locale, device, size);
             expect(existsSync(join(PUBLIC, src)), src).toBe(true);
           }
         }
@@ -76,19 +59,9 @@ describe("the gallery's stores", () => {
     }
   });
 
-  it("open the page with men's fashion, the café and the two merchants' stores, every picture on disk", () => {
-    expect(HERO_STORES.slice(0, 4)).toEqual(["05", "19", "26", "25"]);
-    for (const look of HERO_STORES)
-      for (const locale of locales)
-        for (const shot of ["desk", "large", "phone"] as const) {
-          const src = heroShot(look, locale, shot);
-          expect(existsSync(join(PUBLIC, src)), src).toBe(true);
-        }
-  });
-
   it("each have a name, and every kind a name, in both languages", () => {
     for (const locale of locales) {
-      const { names, kinds } = getHome(locale).templates;
+      const { names, kinds } = getDictionary(locale).templates;
       for (const look of GALLERY_LOOKS) expect(names[look], `${locale} ${look}`).toBeTruthy();
       for (const kind of ["all", ...STORE_KINDS] as const) expect(kinds[kind], `${locale} ${kind}`).toBeTruthy();
     }
@@ -97,8 +70,24 @@ describe("the gallery's stores", () => {
   it("show neither 07 nor 11", () => {
     for (const look of WITHHELD) {
       expect(GALLERY_LOOKS, `look ${look}`).not.toContain(look);
+      expect(ELSEWHERE, `look ${look}`).not.toContain(look);
       expect(SHOT_CREDITS[look], `look ${look}`).toBeUndefined();
     }
+  });
+});
+
+describe("the hero's and the journey's stores", () => {
+  it("keeps three stores on the hero's laptop and three on its phones", () => {
+    expect(HERO_LOOKS).toHaveLength(3);
+    expect(HERO_PHONES).toHaveLength(3);
+  });
+
+  it("are gallery stores", () => {
+    for (const look of ELSEWHERE) expect(GALLERY_LOOKS, `look ${look}`).toContain(look);
+  });
+
+  it("has the journey's picture on disk", () => {
+    expect(existsSync(join(PUBLIC, JOURNEY_SHOT)), JOURNEY_SHOT).toBe(true);
   });
 });
 
@@ -110,7 +99,7 @@ describe("store shot credits", () => {
   it("counts as ZIMOS's own only the designs the storefront asks no credit for", () => {
     expect(OWN_LOOKS.length).toBeGreaterThan(0);
     for (const look of OWN_LOOKS) {
-      expect(XS_CREDITS[wornBy(look)], `look ${look}`).toBeNull();
+      expect(XS_CREDITS[look], `look ${look}`).toBeNull();
       expect(SHOT_CREDITS[look], `look ${look}`).toBeUndefined();
     }
   });
@@ -118,7 +107,7 @@ describe("store shot credits", () => {
   it("matches the storefront's credit for each look", () => {
     for (const [look, credit] of Object.entries(SHOT_CREDITS)) {
       const { name, author, href, licence } = credit;
-      expect({ name, author, href, licence }, `look ${look}`).toEqual(XS_CREDITS[wornBy(look)]);
+      expect({ name, author, href, licence }, `look ${look}`).toEqual(XS_CREDITS[look]);
     }
   });
 

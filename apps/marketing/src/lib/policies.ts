@@ -73,9 +73,6 @@ export function companyDetails(locale: Locale, settings?: PublicPlatformSettings
   };
 }
 
-/** A value someone filled in, not a "[placeholder]" still waiting for one. */
-export const isFilledIn = (value: string) => value !== "" && !value.includes("[");
-
 function fill(text: string, company: CompanyDetails): string {
   return text.replace(/\{(\w+)\}/g, (match, key: string) =>
     key in company ? company[key as keyof CompanyDetails] : match

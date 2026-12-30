@@ -1,8 +1,8 @@
 /**
  * How long a browser keeps the files of public/ (next.config.ts headers()).
  *
- * The folders the pages draw from: the logo, store and dashboard captures,
- * platform marks, sharing images. Their names carry no
+ * The folders the pages draw from: logos, icons, store and dashboard
+ * captures, photographs, platform marks, sharing images. Their names carry no
  * content hash, so they are kept a week, then served from cache while a fresh
  * copy is fetched for up to thirty days more — never `immutable`: a file
  * replaced under the same name reaches every browser within the week. Without
@@ -14,7 +14,7 @@
  * pages keep their ISR `s-maxage`. Cloudflare in front of Railway passes the
  * origin's Cache-Control through as it is (checked 2026-11-15).
  */
-export const PUBLIC_ASSET_DIRS = ["brand", "stores", "product", "integrations", "payments", "og"] as const;
+export const PUBLIC_ASSET_DIRS = ["brand", "icons", "stores", "photos", "product", "integrations", "og"] as const;
 
 export const PUBLIC_ASSET_CACHE = "public, max-age=604800, stale-while-revalidate=2592000";
 
