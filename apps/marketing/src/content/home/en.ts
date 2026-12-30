@@ -575,20 +575,11 @@ export const en: HomeCopy = {
       },
     },
     drawn: { case: "iPhone case", colours: "Blue, black, orange", charger: "Fast charger", draft: "Draft", home: "Home page", sections: ["Banner", "Products", "Questions"], orders: "Orders", total: "Total sales", profit: "Net profit" },
-    connect: {
-      heading: "Connected in three steps",
-      steps: [
-        { title: "Copy the connection link", body: "From your store's dashboard." },
-        { title: "Add it to Claude or ChatGPT", body: "On the page where it connects to other services." },
-        { title: "Choose what it may do", body: "Publishing stays off until you allow it." },
-      ],
-    },
     facts: [
       "Page edits stay drafts until they are published.",
       "It doesn't see your customers' names, phones or addresses.",
       "Disconnect it from your dashboard at any time.",
     ],
-    note: "You need your own Claude or ChatGPT account. ChatGPT offers this on its Business, Enterprise and Edu plans.",
   },
 
   safety: {
@@ -677,7 +668,7 @@ export const en: HomeCopy = {
       {
         question: "Can I run my store from Claude or ChatGPT?",
         answer:
-          "Yes, on the plans that include it. You connect your store once, then ask in the chat: add products, change prices and stock, edit pages or ask about your sales. ChatGPT offers this on its Business, Enterprise and Edu plans.",
+          "Yes, on the plans that include it. Copy the connection link from your store's dashboard, add it to your own Claude or ChatGPT account on the page where it connects to other services, then choose what it may do. Publishing stays off until you allow it. ChatGPT offers this on its Business, Enterprise and Edu plans.",
         link: { label: "See an example", href: "/#assistant" },
       },
       {

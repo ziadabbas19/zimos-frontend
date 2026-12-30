@@ -103,6 +103,43 @@ describe("the store setup", () => {
   });
 });
 
+describe("a merchant with stores", () => {
+  const stores = [
+    fake<Workspace>({ id: "ws_1", name: "Nile Store", slug: "nile", logoUrl: "https://cdn.example.com/nile.png" }),
+    fake<Workspace>({ id: "ws_2", name: "Delta", slug: "delta" }),
+  ];
+  function withStores(route = "/workspaces") {
+    setUp().unmount();
+    workspaceMock.workspaces = stores;
+    return renderWithProviders(<WorkspacePickerPage />, { route });
+  }
+
+  it("sees each store's logo, or its letter without one, and opens it", async () => {
+    withStores();
+    const nile = await screen.findByRole("button", { name: /Nile Store/ });
+    expect(nile.querySelector("img")).toHaveAttribute("src", "https://cdn.example.com/nile.png");
+    const delta = screen.getByRole("button", { name: /Delta/ });
+    expect(delta.querySelector("img")).toBeNull();
+    expect(delta.textContent).toMatch(/^D/);
+    fireEvent.click(delta);
+    expect(workspaceMock.selectWorkspace).toHaveBeenCalledWith("ws_2");
+    await waitFor(() => expect(currentPath()).toBe("/"));
+  });
+
+  it("finds the new store's form behind its button, and can close it again", async () => {
+    withStores();
+    fireEvent.click(await screen.findByRole("button", { name: "Create a new store" }));
+    expect(screen.getByLabelText("Store name")).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByLabelText("Store name")).not.toBeInTheDocument();
+  });
+
+  it("lands on the form when the link asked for a new store", async () => {
+    withStores("/workspaces?new=1");
+    expect(await screen.findByLabelText("Store name")).toBeInTheDocument();
+  });
+});
+
 describe("the country the store sells in", () => {
   it("is asked for in the form and saved on the store, which is made without it too", async () => {
     workspaceMock.createWorkspace.mockResolvedValue({ workspace: fake<Workspace>({ ...testWorkspace, slug: "nile-shop" }) });

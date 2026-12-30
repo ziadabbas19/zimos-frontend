@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import type { WebsiteTemplateDetail, WebsiteTemplateSummary, Workspace } from "@store-builder/api-client";
+import { SETTLE_MS } from "@/lib/templatePreview";
 import { invalidateCached } from "@/lib/useCachedAsync";
 import { api, fake, workspaceMock, type ListedWorkspace } from "@/test/mocks";
 import { currentPath, renderWithProviders } from "@/test/renderWithProviders";
@@ -156,6 +157,30 @@ describe("a template's theme in the gallery", () => {
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
     // No look posted: the store is drawn as it is saved, as before.
     expect(posted("theme")).toEqual([""]);
+  });
+});
+
+describe("a template the dashboard keeps a picture of", () => {
+  it("shows the picture, without rendering a store for it, and renders one if the picture can't be had", async () => {
+    api.listWebsiteTemplates.mockResolvedValue([fake<WebsiteTemplateSummary>({ ...card("pictured"), name: "XS 05", tags: ["xs"], rtl: false })]);
+    api.getWebsiteTemplate.mockResolvedValue(detail("pictured"));
+
+    renderWithProviders(<WebsitePage />, { route: "/website" });
+
+    const picture = await waitFor(() => {
+      const img = document.querySelector<HTMLImageElement>('[data-slot="template-card"] img');
+      expect(img).not.toBeNull();
+      return img!;
+    });
+    expect(picture.getAttribute("src")).toMatch(/^\/stores\/templates\/xs-05-(desk|phone)\.webp$/);
+    // Asked for with the page, not card by card as the page is scrolled.
+    expect(picture.getAttribute("loading")).toBeNull();
+    await act(() => new Promise((resolve) => setTimeout(resolve, SETTLE_MS + 50)));
+    expect(submit).not.toHaveBeenCalled();
+    expect(api.getWebsiteTemplate).not.toHaveBeenCalled();
+
+    fireEvent.error(picture);
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
   });
 });
 

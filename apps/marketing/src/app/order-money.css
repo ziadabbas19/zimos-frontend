@@ -109,25 +109,92 @@
 
 /* ══ One order, followed ═════════════════════════════════════════════
    A dark ground (landing.css `.lz-panel`), so its colours are the dark
-   theme's in either. The steps, and the order's card that goes along. */
+   theme's in either. Seven stops on a line, the one opened, and what is left
+   of the order by then. */
 .zm-road {
-  padding-block: var(--s-section) clamp(2.5rem, 1.5rem + 4vw, 5rem);
+  padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem);
 }
 
-.zm-steps,
-.zm-money ol {
-  margin: 0;
+.zm-stops {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0 0 clamp(2rem, 1.5rem + 2vw, 3.5rem);
   padding: 0;
   list-style: none;
 }
 
-.zm-steps li {
-  display: grid;
-  gap: var(--s-5);
-  padding-block-end: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+/* The way from the first stop's middle to the last's, and how much of it is behind the one opened. */
+.zm-stops::before,
+.zm-stops::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(0.75rem - 1px);
+  inset-inline-start: calc(100% / 14);
+  inline-size: calc(100% * 6 / 7);
+  block-size: 2px;
+  background: var(--color-line);
 }
 
-.zm-steps li > * {
+.zm-stops::after {
+  inline-size: calc(100% * 6 / 7 * var(--done));
+  background: var(--night-bar);
+  transition: inline-size var(--d-enter) var(--ease);
+}
+
+.zm-stops button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-soft);
+  font: inherit;
+  font-size: clamp(0.6875rem, 0.45rem + 1vw, 1.0625rem);
+  font-weight: var(--w-label);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.zm-stops button::before {
+  content: "";
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 2px solid var(--color-line-strong);
+  border-radius: 50%;
+  background: var(--color-paper);
+}
+
+.zm-stops .is-read button::before {
+  border-color: var(--night-bar);
+  background: var(--night-bar);
+}
+
+.zm-stops button:hover,
+.zm-stops button[aria-pressed="true"] {
+  color: var(--color-ink);
+}
+
+.zm-stops button[aria-pressed="true"]::before {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--night-bar) 28%, transparent);
+}
+
+.zm-road__body {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.zm-steps > div:not([hidden]) {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.zm-steps > div > * {
   min-inline-size: 0;
 }
 
@@ -292,21 +359,16 @@
   background: var(--color-success);
 }
 
-/* The card. On a phone it is a strip at the window's foot, for as long as the steps are read. */
-.zm-money {
-  position: sticky;
-  inset-block-end: var(--s-3);
-  z-index: 3;
+/* What is left of the order, beside the stop that is open. */
+.zm-money:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s-2) var(--s-3);
   padding: var(--s-3) var(--s-4);
-  overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: 1.25rem;
   background: var(--color-paper-raised);
-  box-shadow: var(--shadow-window);
 }
 
 .zm-money__order {
@@ -337,8 +399,7 @@
   font-weight: var(--w-title);
 }
 
-.zm-money__order p span,
-.zm-money ol {
+.zm-money__order p span {
   display: none;
 }
 
@@ -455,7 +516,7 @@
     align-items: center;
   }
 
-  .zm-steps li {
+  .zm-steps > div:not([hidden]) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     gap: var(--s-6);
     align-items: center;
@@ -463,22 +524,20 @@
 }
 
 @media (min-width: 1024px) {
+  /* As tall as its longest stop, so the page does not move as one is chosen. */
   .zm-road__body {
-    display: grid;
+    min-block-size: 21rem;
+    align-items: center;
+  }
+
+  .zm-road__body:not(.is-end) {
     grid-template-columns: minmax(0, 1fr) 20rem;
     gap: var(--s-8);
   }
 
-  .zm-steps li:last-child {
-    padding-block-end: 0;
-  }
-
-  /* The whole card, in sight from the first step to the last. */
-  .zm-money {
-    inset-block: 6.5rem auto;
+  .zm-money:not([hidden]) {
     grid-template-columns: minmax(0, 1fr);
-    align-self: start;
-    gap: 0;
+    gap: var(--s-4);
     padding: var(--s-5);
     border-radius: 1.5rem;
   }
@@ -507,64 +566,6 @@
     background: var(--color-primary-soft);
   }
 
-  .zm-money ol {
-    display: grid;
-    padding-block: var(--s-3);
-  }
-
-  .zm-money li {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-3);
-    padding-block: 0.4rem;
-    padding-inline-start: 1.5rem;
-    color: var(--color-ink-soft);
-    font-size: var(--t-sm);
-    transition: color var(--d-enter) var(--ease);
-  }
-
-  .zm-money li::before {
-    content: "";
-    position: absolute;
-    inset-block-start: 0.95rem;
-    inset-inline-start: 0;
-    inline-size: 0.625rem;
-    block-size: 0.625rem;
-    border: 1.5px solid var(--color-line-strong);
-    border-radius: 50%;
-    transition:
-      background-color var(--d-enter) var(--ease),
-      border-color var(--d-enter) var(--ease),
-      box-shadow var(--d-enter) var(--ease);
-  }
-
-  .zm-money li.is-read {
-    color: var(--color-ink);
-  }
-
-  .zm-money li.is-read::before {
-    border-color: var(--night-bar);
-    background: var(--night-bar);
-  }
-
-  .zm-money li.is-at::before {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--night-bar) 26%, transparent);
-  }
-
-  /* When a step was, once it has been. */
-  .zm-money small {
-    color: var(--color-ink-soft);
-    font-size: 0.75rem;
-    opacity: 0;
-    transition: opacity var(--d-enter) var(--ease);
-  }
-
-  .zm-money .is-read small {
-    opacity: 1;
-  }
-
   .zm-money__left {
     display: block;
     padding: var(--s-4);
@@ -586,19 +587,6 @@
   .zm-money__bar {
     block-size: 0.5rem;
     margin-block-start: var(--s-3);
-  }
-
-  /* The profit: the one filled thing on the card. */
-  .is-end .zm-money__left {
-    background: var(--color-success-soft);
-  }
-
-  .is-end .zm-money__left b {
-    color: var(--color-success);
-  }
-
-  .is-end .zm-money__bar i:not(.is-spent) {
-    background: var(--color-success);
   }
 }
 

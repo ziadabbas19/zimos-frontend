@@ -16,7 +16,7 @@ import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { AssistantsCard, useAssistantsCard } from "@/pages/home/AssistantsCard";
 import { HomeNumbers } from "@/pages/home/HomeNumbers";
 import { LiveHead } from "@/pages/home/LiveHead";
-import { HOME_RANGE, PeriodControls, useStorePeriod } from "@/pages/home/StoreOverview";
+import { AllReportsLink, HOME_RANGE, PeriodControls, useStorePeriod } from "@/pages/home/StoreOverview";
 import { SetupGuideCard } from "@/pages/home/SetupGuideCard";
 import { SoldOutSellers } from "@/pages/home/SoldOutSellers";
 import { StoreHealth } from "@/pages/home/StoreHealth";
@@ -67,7 +67,7 @@ function readFirstPeriod(workspaceId: string): Promise<InsightsOverview | null> 
 
 /**
  * The store at a glance. With analytics.view the period picker heads the page,
- * who is on the store now across from it with the globe behind them (LiveHead), then
+ * who is on the store now beside it with the globe behind them (LiveHead), then
  * the four numbers this member chose (HomeNumbers) and, beside their days, Claude or ChatGPT working on the store (AssistantsCard). Around them only what
  * asks for something: what stops shoppers buying (StoreHealth), the setup
  * guide while the store has no order, best sellers that ran out
@@ -156,9 +156,9 @@ export function DashboardHomePage() {
       <PushPrompt className="mb-6" />
       <h1 className="sr-only">{currentWorkspace?.name ?? t.home}</h1>
       {/* Its line is held while the summary is on its way, so nothing under it moves. */}
-      {analyticsAllowed && (status || analytics) && <LiveHead>{analytics && <PeriodControls period={period} />}</LiveHead>}
+      {analyticsAllowed && (status || analytics) && <LiveHead beside={analytics && <AllReportsLink />}>{analytics && <PeriodControls period={period} />}</LiveHead>}
       {analytics && <StoreHealth className="mt-4" />}
-      {analyticsAllowed && (status || analytics) && <div className="mt-4">{status ?? <HomeNumbers period={period} aside={assistants ? <AssistantsCard /> : undefined} />}</div>}
+      {analyticsAllowed && (status || analytics) && <div className="mt-3">{status ?? <HomeNumbers period={period} aside={assistants ? <AssistantsCard /> : undefined} />}</div>}
       {/* A store with no orders yet still has its steps, under the numbers they will move. */}
       {starting && <SetupGuideCard className="mt-4" />}
       {analytics && !starting && <SoldOutSellers className="mt-4" />}

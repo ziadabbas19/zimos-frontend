@@ -116,7 +116,7 @@ export function StoreSwitcher({ onNavigate, className }: StoreSwitcherProps) {
               <div className="mx-1.5 my-1 border-t border-line" />
             </>
           )}
-          <button type="button" onClick={() => go("/workspaces")} className={ITEM}>
+          <button type="button" onClick={() => go("/workspaces?new=1")} className={ITEM}>
             <span aria-hidden className="flex size-6 shrink-0 items-center justify-center">
               <IconPlus className="size-[18px] text-ink-soft" />
             </span>

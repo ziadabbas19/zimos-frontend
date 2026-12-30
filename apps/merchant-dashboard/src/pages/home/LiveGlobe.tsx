@@ -17,7 +17,7 @@ const NAMED = 3;
 /** The ball leans this far back, so the place it faces comes up over the edge of the numbers. */
 const LEAN = 59;
 /** How far the ground runs on under the numbers, less the gap above them (liveHead.css). */
-const UNDER = 64;
+const UNDER = 68;
 /** Where it faces with nobody on the store. */
 const REST: LonLat = [31, 27];
 /** It arrives from this far west: near enough that land, not ocean, is in sight from the first frame. */

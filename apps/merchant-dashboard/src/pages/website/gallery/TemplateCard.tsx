@@ -8,7 +8,9 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useCodeLabel } from "./codes";
 import { TemplatePlaceholder } from "./TemplatePlaceholder";
+import { templatePicture } from "./templatePicture";
 import { useTemplatePreviewTheme, useXsPreviewLook, withTemplateTheme } from "./templateLook";
+import { templateName } from "./templateNames";
 
 const STRINGS = {
   en: { previewOf: "Preview {name}", current: "Current" },
@@ -20,48 +22,51 @@ const WIDE_CARD_QUERY = "(min-width: 64rem)";
 
 /**
  * A template's picture in a box of a fixed shape, so the grid never moves
- * when a picture arrives: 3:4 below `lg`, 16:10 from it. The template's own
- * thumbnail when it has one and it loads (asked for only near the viewport,
- * cropped from the top to the box); otherwise the top of its home page as the
- * storefront renders it — on a phone in the 3:4 box, on a desktop in the
- * 16:10 one — lazily, a couple at a time (TemplateLivePreview), over a sketch
- * that stays if neither can be had.
+ * when a picture arrives: 3:4 below `lg`, 16:10 from it. The thumbnail the
+ * console gave it, else the picture kept with the dashboard (templatePicture),
+ * cropped from the top to the box; if neither can be had, the top of its home
+ * page as the storefront renders it — on a phone in the 3:4 box, on a desktop
+ * in the 16:10 one — lazily, a couple at a time (TemplateLivePreview), over a
+ * sketch that stays if that can't be had either.
+ *
+ * The pictures are small and are all asked for at once, on a quiet ground: a
+ * sketch that gives way a moment later is one more thing to watch change.
  */
 function TemplateThumb({ template }: { template: WebsiteTemplateSummary }) {
   const workspaceId = useWorkspaceId();
+  const name = templateName(template);
   const theme = useTemplatePreviewTheme(template);
   const lookFrom = useXsPreviewLook();
   const wide = useMediaQuery(WIDE_CARD_QUERY);
-  const url = template.thumbnailUrl;
-  const [image, setImage] = useState<"loading" | "ok" | "broken">(url ? "loading" : "broken");
+  const url = template.thumbnailUrl ?? templatePicture(template, wide);
+  // By address: turning the screen asks for the other picture, which has its own answer.
+  const [shown, setShown] = useState<string | null>(null);
+  const [broken, setBroken] = useState<string | null>(null);
   const imageRef = useRef<HTMLImageElement>(null);
 
   // A picture already in the browser's cache may have finished before React listened.
   useEffect(() => {
     const el = imageRef.current;
-    if (el && el.complete && el.naturalWidth > 0) setImage("ok");
-  }, []);
+    if (el && el.complete && el.naturalWidth > 0) setShown(url);
+  }, [url]);
 
   return (
     <div className="relative aspect-[3/4] w-full overflow-hidden bg-paper-sunken lg:aspect-[16/10]">
-      {url && image !== "broken" ? (
-        <>
-          {image === "loading" && <TemplatePlaceholder color={template.primaryColor} title={template.name} className="absolute inset-0" />}
-          {/* Decorative: the card's button names the template. */}
-          <img
-            ref={imageRef}
-            src={url}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            onLoad={() => setImage("ok")}
-            onError={() => setImage("broken")}
-            className={cn(
-              "absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
-              image === "ok" ? "opacity-100" : "opacity-0"
-            )}
-          />
-        </>
+      {url && broken !== url ? (
+        // Decorative: the card's button names the template.
+        <img
+          key={url}
+          ref={imageRef}
+          src={url}
+          alt=""
+          decoding="async"
+          onLoad={() => setShown(url)}
+          onError={() => setBroken(url)}
+          className={cn(
+            "absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none",
+            shown === url ? "opacity-100" : "opacity-0"
+          )}
+        />
       ) : (
         <TemplateLivePreview
           workspaceId={workspaceId}
@@ -69,10 +74,10 @@ function TemplateThumb({ template }: { template: WebsiteTemplateSummary }) {
           theme={theme}
           themeFrom={withTemplateTheme}
           lookFrom={lookFrom}
-          title={template.name}
+          title={name}
           aspect={wide ? "16/10" : "3/4"}
           cardLayout={wide ? "desktop" : "mobile"}
-          fallback={<TemplatePlaceholder color={template.primaryColor} title={template.name} />}
+          fallback={<TemplatePlaceholder color={template.primaryColor} title={name} />}
         />
       )}
     </div>
@@ -101,6 +106,7 @@ export function TemplateCard({
 }) {
   const t = useT(STRINGS);
   const codeLabel = useCodeLabel();
+  const name = templateName(template);
 
   return (
     <li
@@ -131,10 +137,10 @@ export function TemplateCard({
           type="button"
           onClick={onOpen}
           aria-haspopup="dialog"
-          aria-label={fmt(t.previewOf, { name: template.name })}
+          aria-label={fmt(t.previewOf, { name })}
           className="block w-full min-w-0 cursor-pointer truncate text-start text-sm leading-5 font-semibold text-ink outline-none after:absolute after:inset-0 after:content-['']"
         >
-          {template.name}
+          {name}
         </button>
         {template.category && (
           <span data-slot="template-kind" className="block truncate text-xs leading-4 text-ink-soft">
