@@ -1,6 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getDictionary } from "@/i18n/dictionaries";
 import PricingPage from "./page";
 
 /**
@@ -48,15 +47,15 @@ describe("the pricing page", () => {
     await renderPage("ar");
 
     expect(screen.getByRole("heading", { level: 2, name: "الدفع لكل طلب" })).toBeTruthy();
-    expect(screen.getByText("أول 10 طلبات مجانا")).toBeTruthy();
-    expect(screen.getByText(getDictionary("ar").pricing.pageIntroPerOrder)).toBeTruthy();
+    expect(screen.getByText("أول ١٠ طلبات مجانا")).toBeTruthy();
+    expect(screen.getByText(/أو تدفع لكل طلب فقط دون اشتراك/)).toBeTruthy();
 
     expect(screen.getByRole("heading", { level: 2, name: "أسئلة عن الدفع لكل طلب" })).toBeTruthy();
     expect(screen.getByText("ماذا يحدث بعد انتهاء الطلبات المجانية؟")).toBeTruthy();
-    expect(screen.getByText(/بعد أول 10 طلبات، نخصم/)).toBeTruthy();
+    expect(screen.getByText(/بعد أول ١٠ طلبات، يتم خصم/)).toBeTruthy();
     expect(screen.getByText("هل ينتهي رصيدي؟")).toBeTruthy();
     expect(screen.getByText("لا. رصيدك لا تنتهي صلاحيته ولا يقل بمرور الوقت.")).toBeTruthy();
-    expect(screen.getByText(/^عند تأكيد الطلب، أو عند وصول المبلغ/)).toBeTruthy();
+    expect(screen.getByText(/^عند تأكيد الطلب، أو عند وصول دفعه/)).toBeTruthy();
 
     expect(screen.getByText(/أو رسوما على كل طلب من رصيد مدفوع مسبقا/)).toBeTruthy();
   });
@@ -77,7 +76,7 @@ describe("the pricing page", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Plan a" })).toBeTruthy();
     expect(screen.queryByText(/لكل طلب/)).toBeNull();
     expect(screen.queryByText("أسئلة عن الدفع لكل طلب")).toBeNull();
-    expect(screen.getByText(getDictionary("ar").pricing.pageIntro)).toBeTruthy();
+    expect(screen.getByText("ZIMOS منصة SaaS لإنشاء المتاجر الإلكترونية. تشترك في المنصة شهريا أو سنويا، بالخطة التي تناسب متجرك.")).toBeTruthy();
     expect(screen.getByText("اشتراك في منصة ZIMOS، شهري أو سنوي.")).toBeTruthy();
   });
 

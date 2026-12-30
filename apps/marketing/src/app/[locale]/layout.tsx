@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import "../landing.css";
 import { fontVariables } from "../fonts";
-import { getHome } from "@/content/home";
 import { directionOf, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { I18nProvider } from "@/i18n/provider";
@@ -13,7 +12,6 @@ import { SITE_URL } from "@/lib/urls";
 import { themeScript } from "@/lib/theme-script";
 import { SiteAnalytics } from "@/components/site-analytics";
 import { Gtm } from "@/components/gtm";
-import { Helper } from "@/components/helper";
 
 type LocaleParams = { locale: string };
 
@@ -32,7 +30,7 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
 
-  const { meta } = getHome(locale);
+  const { meta } = getDictionary(locale);
   // Icons come from src/app/favicon.ico; the brand PNGs in public/brand are
   // rendered in-page by <ZimosLogo />.
   //
@@ -60,8 +58,13 @@ export async function generateMetadata({
   };
 }
 
-// The light page's ground: the site opens light on every device (lib/theme-script.ts).
-export const viewport: Viewport = { themeColor: "#ffffff" };
+// Matches the page background in each theme.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f7fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
+  ],
+};
 
 export default async function LocaleLayout({
   children,
@@ -88,10 +91,7 @@ export default async function LocaleLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-dvh bg-paper text-ink">
-        <I18nProvider value={{ locale, dir, dict: { nav: dict.nav } }}>
-          {children}
-          <Helper />
-        </I18nProvider>
+        <I18nProvider value={{ locale, dir, dict: { nav: dict.nav } }}>{children}</I18nProvider>
         <SiteAnalytics />
         <Gtm />
       </body>

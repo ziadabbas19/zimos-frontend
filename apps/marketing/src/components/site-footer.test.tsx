@@ -34,11 +34,9 @@ describe("the footer", () => {
     await renderFooter();
     expect(screen.getByText("Commerce for a brighter tomorrow.")).toBeTruthy();
     expect(screen.getByText(`© ${year} ZIMOS · All rights reserved.`)).toBeTruthy();
-    // Every account but WhatsApp.
     expect(within(screen.getByRole("list", { name: "ZIMOS accounts" })).getAllByRole("link")).toHaveLength(5);
-    // Nor a phone number or the address.
-    expect(document.querySelector("a[href^='tel:']")).toBeNull();
-    expect(screen.queryByText(/Tanta/)).toBeNull();
+    expect(document.querySelector('a[href*="wa.me"]')).toBeNull();
+    expect(screen.queryByText(/Commercial registration/)).toBeNull();
     expect(screen.getByText(/783-889-615/)).toBeTruthy();
   });
 

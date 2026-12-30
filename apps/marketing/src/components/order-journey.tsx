@@ -1,167 +1,259 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- the photograph is already sized and compressed for the page. */
+/* eslint-disable @next/next/no-img-element -- the captures are already sized and compressed for the page. */
 import { useId, useState, type CSSProperties } from "react";
-import type { HomeCopy } from "@/content/home";
-import { JOURNEY_STEPS, type JourneyStepId, type JourneyWho } from "@/content/home/types";
-import type { Locale } from "@/i18n/config";
-import { fill, formatDeduction, formatPrice } from "@/lib/format";
-import { ORDER_LINES, ORDER_PROFIT, ORDER_RECEIVED, ORDER_RETURN_LOSS, SAMPLE_ORDER, type OrderLine } from "@/lib/sample-store";
-import { Keyed } from "./keyed";
-import { OrderScene } from "./order-scene";
-import { SectionHead } from "./section-head";
+import type { Dictionary } from "@/i18n/dictionary";
+import { JOURNEY_SHOT } from "@/lib/store-shots";
+import { ChartBar, Check, House, Package, User } from "./duo-icons";
+import { SectionLabel } from "./section-label";
 
-/** Who does each step: ZIMOS what it does by itself, people the rest. */
-const WHO: Record<JourneyStepId, JourneyWho> = {
-  ad: "customer",
-  order: "customer",
-  confirm: "team",
-  ship: "team",
-  deliver: "courier",
-  transfer: "team",
-  profit: "zimos",
-};
+const two = (n: number) => String(n).padStart(2, "0");
+const kth = (k: number) => ({ "--k": k }) as CSSProperties;
 
-const LAST = JOURNEY_STEPS.length - 1;
+/** The week's profit, day by day, as each bar's height (an example's figures). */
+const WEEK = [38, 52, 44, 66, 58, 82, 96];
 
-/** The order's value as the bar cuts it, from what is kept to what is spent first: each cost shortens it from its end. */
-const PARTS: readonly OrderLine[] = ["profit", "delivery", "goods", "ads"];
-
-const LINE = Object.fromEntries(ORDER_LINES.map((line) => [line.id, line])) as Record<OrderLine, (typeof ORDER_LINES)[number]>;
-
-const isSum = (id: OrderLine) => id === "value" || id === "profit";
-
-/** The sum's bars, on the order's value: a cost hangs from the end of what was left before it. */
-const BARS = ORDER_LINES.reduce<{ id: OrderLine; amount: number; from: number; left: number }[]>((bars, { id, amount }) => {
-  const from = isSum(id) ? 0 : (bars.at(-1)?.left ?? 0) - amount;
-  return [...bars, { id, amount, from, left: isSum(id) ? amount : from }];
-}, []);
-
-const share = (amount: number) => `${((amount / SAMPLE_ORDER.price) * 100).toFixed(2)}%`;
+/** How long each step stays open while the journey plays by itself. */
+const STEP_MS = 6500;
 
 /**
- * One order of the sample store from the ad that brought it to what it left,
- * on a dark ground in both themes. Seven stops on one line, opened one at a
- * time (the owner, 2026-12-29: followed down the page they were three windows
- * long): each with when, who, what happens, where the money is, a drawing of
- * it (order-scene.tsx) and what is left of the order so far; the last is the
- * order's sum, drawn. Every amount comes from lib/sample-store.ts, and
- * sample-store.test.ts checks that they add up.
+ * An order's road on the panel that follows the theme (light blue by day,
+ * night blue by night), from the ad that brought it to the profit it left:
+ * five steps down one side, and beside them a phone showing the screen each
+ * one happens on — the ad, the sales page, the confirmation queue with its
+ * counts and the orders waiting, the shipment with its courier, its address
+ * and its road, the sum with the week's chart — drawn in HTML, animated in
+ * CSS, over the phone's own tab bar.
  *
- * It opens at the last stop, so the order's result is read with nothing
- * pressed, and without script; every other stop is in the HTML.
+ * The steps play one after the other by themselves: the open step's line
+ * fills, and when it is full the next one opens. The line is a CSS
+ * animation, so it holds while the pointer or the focus is on the list or
+ * the section is off screen, and never starts under reduced motion.
+ * Choosing a step stops the play there. Each step is a button that opens
+ * its own paragraph; the phone is decoration, and the words say the same.
  */
-export function OrderJourney({ copy, locale }: { copy: HomeCopy["journey"]; locale: Locale }) {
-  const [at, setAt] = useState(LAST);
-  const id = useId();
-
-  const price = (pounds: number) => formatPrice(pounds * 100, "EGP", locale);
-  const minus = (pounds: number) => formatDeduction(pounds * 100, "EGP", locale);
-  const money = {
-    price: price(SAMPLE_ORDER.price),
-    goods: price(SAMPLE_ORDER.goods),
-    packaging: price(SAMPLE_ORDER.packaging),
-    shipping: price(SAMPLE_ORDER.shipping),
-    collection: price(SAMPLE_ORDER.collection),
-    ads: price(SAMPLE_ORDER.ads),
-    returnShipping: price(SAMPLE_ORDER.returnShipping),
-    received: price(ORDER_RECEIVED),
-    profit: price(ORDER_PROFIT),
-    loss: price(ORDER_RETURN_LOSS),
-  };
-
-  const known = (line: OrderLine) => JOURNEY_STEPS.indexOf(LINE[line].from) <= at;
-  const spent = ORDER_LINES.filter(({ id }) => id !== "value" && id !== "profit" && known(id)).reduce((sum, { amount }) => sum + amount, 0);
-  const left = (known("value") ? SAMPLE_ORDER.price : 0) - spent;
-  // Before the order there is nothing to cut; after the transfer what is left is in the merchant's hands.
-  const stage = !known("value") ? "is-before" : at >= JOURNEY_STEPS.indexOf("transfer") ? "is-paid" : "is-due";
-
-  const step = JOURNEY_STEPS[at];
+export function OrderJourney({ copy }: { copy: Dictionary["journey"] }) {
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const baseId = useId();
+  const { steps, demo } = copy;
 
   return (
-    <section className="dark lz-panel zm-road" id="how" aria-labelledby="how-heading" data-section="journey">
-      <div className="lz-in">
-        <SectionHead id="how-heading" heading={copy.heading} lead={copy.lead} />
+    <section className="zm-night zm-sec" id="how" aria-labelledby="zm-how" data-section="journey">
+      <div className="zm-in">
+        <header className="zm-sh rv">
+          <SectionLabel n="04" text={copy.kicker} />
+          <h2 id="zm-how">{copy.heading}</h2>
+          <p>{copy.intro}</p>
+        </header>
 
-        <ol className="zm-stops" style={{ "--done": at / LAST } as CSSProperties}>
-          {JOURNEY_STEPS.map((stop, i) => (
-            <li key={stop} className={i <= at ? "is-read" : undefined}>
-              <button type="button" aria-pressed={i === at} aria-controls={id} onClick={() => setAt(i)}>
-                {copy.steps[stop].title}
-              </button>
-            </li>
-          ))}
-        </ol>
-
-        <div className={`zm-road__body${step === "profit" ? " is-end" : ""}`}>
-          <div className="zm-steps" id={id} aria-live="polite">
-            {JOURNEY_STEPS.map((stop) => {
-              const { title, body, time, money: line } = copy.steps[stop];
+        <div className="zm-jgrid">
+          <ol className={playing ? "zm-jlist" : "zm-jlist is-held"} style={{ "--dur": `${STEP_MS}ms` } as CSSProperties}>
+            {steps.map((item, i) => {
+              const open = i === step;
               return (
-                <div key={stop} data-step={stop} hidden={stop !== step}>
-                  <div>
-                    <p className="zm-steps__meta">
-                      <b>{copy.who[WHO[stop]]}</b>
-                      <span>{time}</span>
-                    </p>
-                    <h3>{title}</h3>
-                    <p>
-                      <Keyed text={body} />
-                    </p>
-                    <p className="zm-steps__money">{fill(line, money)}</p>
-                  </div>
-                  {stop === "profit" ? (
-                    <dl className="zm-order-sum" aria-label={copy.sumLabel}>
-                      {BARS.map((bar) => (
-                        <div key={bar.id} className={isSum(bar.id) ? `is-sum${bar.id === "profit" ? " is-end" : ""}` : undefined}>
-                          <dt>{copy.sum[bar.id]}</dt>
-                          <dd>
-                            <b>{isSum(bar.id) ? price(bar.amount) : minus(bar.amount)}</b>
-                            <i aria-hidden style={{ "--from": share(bar.from), "--size": share(bar.amount) } as CSSProperties} />
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : (
-                    <OrderScene id={stop} copy={copy} locale={locale} />
-                  )}
-                </div>
+                <li key={item.id} className={open ? "zm-js on" : "zm-js"}>
+                  {open && playing ? <i key={step} className="bar" aria-hidden onAnimationEnd={() => setStep((at) => (at + 1) % steps.length)} /> : null}
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={`${baseId}-${item.id}`}
+                    onClick={() => {
+                      setPlaying(false);
+                      setStep(i);
+                    }}
+                  >
+                    <span className="n ltr" aria-hidden>
+                      {two(i + 1)}
+                    </span>
+                    <span>
+                      <small>{item.label}</small>
+                      <b>{item.title}</b>
+                    </span>
+                  </button>
+                  <p id={`${baseId}-${item.id}`} hidden={!open}>
+                    {item.body}
+                  </p>
+                </li>
               );
             })}
-          </div>
+          </ol>
 
-          {/* The sum says it all at the last stop. */}
-          <aside className={`zm-money ${stage}`} aria-label={copy.cardLabel} hidden={step === "profit"}>
-            <div className="zm-money__order">
-              <img src="/product/iphone.webp" width={578} height={800} alt="" loading="lazy" decoding="async" />
-              <p>
-                <b className="ltr">{SAMPLE_ORDER.number}</b>
-                <span>{copy.product}</span>
-              </p>
-              <em key={step}>{copy.steps[step].status}</em>
-            </div>
-            <div className="zm-money__left">
-              <p>
-                {copy.leftLabel} <b key={left}>{left < 0 ? minus(-left) : price(left)}</b>
-              </p>
-              <div className="zm-money__bar" aria-hidden>
-                {PARTS.map((part) => (
-                  <i key={part} className={part !== "profit" && known(part) ? "is-spent" : undefined} style={{ flexGrow: LINE[part].amount }} />
-                ))}
+          <div className="zm-jstage rv" aria-hidden>
+            <div className="zm-jph">
+              <Demo step={step} demo={demo} />
+              <div className="zm-tabbar">
+                <i className="on">
+                  <House size={16} />
+                </i>
+                <i>
+                  <Package size={16} />
+                </i>
+                <i>
+                  <ChartBar size={16} />
+                </i>
+                <i>
+                  <User size={16} />
+                </i>
               </div>
             </div>
-          </aside>
+          </div>
         </div>
 
-        <div className="zm-back">
-          <div>
-            <h3>{copy.back.title}</h3>
-            <p>{fill(copy.back.body, money)}</p>
-          </div>
-          <b>{fill(copy.back.result, money)}</b>
-        </div>
-        <p className="zm-note">{copy.note}</p>
+        <p className="zm-cap">{copy.note}</p>
       </div>
     </section>
+  );
+}
+
+function Demo({ step, demo }: { step: number; demo: Dictionary["journey"]["demo"] }) {
+  if (step === 0) {
+    return (
+      <div className="zm-jin" key="ad">
+        <div className="who">
+          <i />
+          <span>
+            <b>{demo.storeName}</b>
+            <small>{demo.sponsored}</small>
+          </span>
+        </div>
+        <p>{demo.adText}</p>
+        <div className="img">
+          <img src={JOURNEY_SHOT} width={960} height={900} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div className="cta">
+          <span>
+            <b>{demo.product}</b>
+            <br />
+            <span className="site ltr">yourstore.zimos.co</span>
+          </span>
+          <em>{demo.shopNow}</em>
+        </div>
+      </div>
+    );
+  }
+  if (step === 1) {
+    return (
+      <div className="zm-jin" key="page">
+        <div className="img img--short">
+          <img src={JOURNEY_SHOT} width={960} height={900} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div className="row title">
+          <span>{demo.product}</span>
+          <span>{demo.price}</span>
+        </div>
+        {demo.fields.map((field, k) => (
+          <div key={field} className="zm-fld" style={kth(k)}>
+            {field}
+          </div>
+        ))}
+        <div className="zm-bump">
+          <i>
+            <Check size={10} />
+          </i>
+          {demo.bump}
+        </div>
+        <div className="zm-order">{demo.orderNow}</div>
+      </div>
+    );
+  }
+  if (step === 2) {
+    return (
+      <div className="zm-jin zm-jin--queue" key="confirm">
+        <b className="title">{demo.queue}</b>
+        <div className="zm-qcount">
+          {demo.counts.map((count) => (
+            <span key={count.label}>
+              <b className="ltr">{count.value}</b>
+              {count.label}
+            </span>
+          ))}
+        </div>
+        <div className="zm-q">
+          <div className="row">
+            <b>{demo.orderNumber}</b>
+            <em className="zm-risk">{demo.risk}</em>
+          </div>
+          <div className="row soft">
+            <span>{demo.product}</span>
+            <span>{demo.price}</span>
+          </div>
+          <div className="zm-acts">
+            <span className="ok">{demo.confirmed}</span>
+            <span>{demo.refused}</span>
+            <span>{demo.later}</span>
+          </div>
+        </div>
+        {demo.nextOrders.map((order, k) => (
+          <div key={order.number} className="zm-q zm-q--slim" style={kth(k)}>
+            <div className="row">
+              <b>{order.number}</b>
+              <em className="zm-risk">{demo.risk}</em>
+            </div>
+            <div className="row soft">
+              <span>{order.item}</span>
+              <span>{order.total}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (step === 3) {
+    return (
+      <div className="zm-jin" key="ship">
+        <b className="title">{demo.shipment}</b>
+        <div>
+          {[demo.courier, demo.collect, demo.deliverTo].map((line) => (
+            <div key={line.label} className="zm-kv">
+              <span>{line.label}</span>
+              <b>{line.value}</b>
+            </div>
+          ))}
+        </div>
+        <span className="site">{demo.tracking}</span>
+        <div className="zm-trk ltr">ZM-20481-EG</div>
+        <ul className="zm-tl">
+          {demo.statuses.map((status, k) => (
+            <li key={status} style={kth(k)}>
+              {status}
+              <small>{demo.statusTimes[k]}</small>
+            </li>
+          ))}
+        </ul>
+        <div className="zm-kv">
+          <span>{demo.expected.label}</span>
+          <b>{demo.expected.value}</b>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="zm-jin" key="profit">
+      <b className="title">{demo.profitTitle}</b>
+      <div className="zm-pf">
+        {demo.rows.map((row, k) => (
+          <div key={row.label} className="row" style={kth(k)}>
+            <span>{row.label}</span>
+            <b className="ltr">{row.value}</b>
+          </div>
+        ))}
+        <div className="net">
+          <span>{demo.net.label}</span>
+          <strong>
+            <span className="ltr">{demo.net.value}</span> <small>{demo.currency}</small>
+          </strong>
+        </div>
+      </div>
+      <div className="zm-bars">
+        {WEEK.map((height, k) => (
+          <i key={k} style={{ "--h": `${height}%`, "--k": k } as CSSProperties} />
+        ))}
+      </div>
+      <div className="zm-kv">
+        <span>{demo.week.label}</span>
+        <b className="up ltr">{demo.week.value}</b>
+      </div>
+    </div>
   );
 }

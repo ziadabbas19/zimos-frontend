@@ -42,12 +42,12 @@ function visit({ stored = null, storageBlocked = false, deviceDark = false, host
 }
 
 describe("the theme before the first paint", () => {
-  it("draws the stored choice, else light, whatever the device asks for", () => {
+  it("draws the stored choice, else the device's, as before", () => {
     expect(visit({ stored: "dark" })).toMatchObject({ dark: true, scheme: "dark" });
     expect(visit({ stored: "light", deviceDark: true })).toMatchObject({ dark: false, scheme: "light" });
-    expect(visit({ deviceDark: true })).toMatchObject({ dark: false, scheme: "light" });
+    expect(visit({ deviceDark: true })).toMatchObject({ dark: true, scheme: "dark" });
     expect(visit({})).toMatchObject({ dark: false, scheme: "light" });
-    expect(visit({ storageBlocked: true, deviceDark: true })).toMatchObject({ dark: false, scheme: "light" });
+    expect(visit({ storageBlocked: true, deviceDark: true })).toMatchObject({ dark: true, scheme: "dark" });
   });
 
   it("copies a stored choice to the cookie, exactly as the switch writes it", () => {

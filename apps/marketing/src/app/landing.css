@@ -1,20 +1,117 @@
 /* ------------------------------------------------------------------ *
- * The kit every page shares (`lz-*`): the column and the space between
- * sections, a section's title, buttons and links, the header and its
- * sheet, the questions, the closing band and the footer. The home page's
- * own sections are in home.css (`zm-*`), the plans in plans.css (`zp-*`),
- * the features page in features.css (`ft-*`).
- *
- * Sizes, colours, spaces and times are the tokens of globals.css, so the
- * dark theme needs no rules of its own here. Logical properties
- * throughout: one stylesheet serves Arabic and English.
+ * The kit every page shares (`lz-*`): the header and the footer, the
+ * buttons, the section titles, the strip of platforms, the questions,
+ * the closing band, the reveal on scroll — and the pieces the features
+ * page still draws with (its hero, the cards). The home page's own
+ * sections are in home.css (`zx-*`). Since 2026-11-14 the look follows
+ * Net Profit's landing, the reference the owner gave: a warm paper page,
+ * near-black ink, pill buttons, night-blue panels — in the ZIMOS blues
+ * and logo. Logical properties throughout, so one stylesheet serves
+ * Arabic and English; the colours come from the tokens in globals.css,
+ * so `.dark` flips them.
  * ------------------------------------------------------------------ */
 
-/* A number, a code or a Latin name inside an Arabic line. */
+:root {
+  --lz-bg: var(--color-paper);
+  --lz-card: var(--color-paper-raised);
+  --lz-paper: var(--color-paper);
+  --lz-line: var(--color-line);
+  --lz-ink: var(--color-ink);
+  --lz-text: var(--color-ink-soft);
+  --lz-accent: var(--color-primary);
+  --lz-accent-deep: #0b46cc;
+  --lz-soft: var(--color-primary-soft);
+  --lz-duo: #a3bcff;
+  --lz-pin: #9db8ff;
+  /* Buttons, the selected tab, the step tiles that ZIMOS runs. */
+  --lz-solid: #165dff;
+  --lz-solid-hover: #0b46cc;
+  --lz-on-solid: #ffffff;
+  /* The closing band and the dashboard frame. */
+  --lz-deep: #070b14;
+  --lz-deep-edge: #1c2740;
+  /* The night-blue panels (the home page's stage, its two dark sections,
+     the closing band): the same in both themes. On them the accent is the
+     logo's light blue. */
+  --zx-night: #070b14;
+  --zx-volt: #6fdcff;
+  /* The hairline between a section's parts, a step darker than a card's edge. */
+  --zx-rule: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  /* A warning inside a drawing (an order's high risk). */
+  --zx-warn: #c62b31;
+  --zx-warn-soft: #fdecec;
+  --lz-ok: var(--color-success);
+  --lz-ok-soft: var(--color-success-soft);
+  --lz-ok-duo: #b5dcc4;
+  /* Shadows: navy, as an rgb triplet. */
+  --lz-sh: 13 27 62;
+  --lz-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* The blue wash at the top of the page, the tinted bands, the moving ground. */
+  --lz-wash: #e6ecfa;
+  --lz-tint: var(--color-paper);
+  --lz-orb-a: rgb(43 108 255 / 0.2);
+  --lz-orb-b: rgb(0 170 255 / 0.16);
+  --lz-wave-a: #2b6cff;
+  --lz-wave-b: #1fc2ff;
+  --lz-dot: rgb(8 31 92 / 0.09);
+}
+
+.dark {
+  --lz-accent-deep: #8fb1fa;
+  --lz-duo: #2b4378;
+  --lz-pin: #3b5ba0;
+  --lz-solid: #5b8df6;
+  --lz-solid-hover: #7aa3f8;
+  --lz-on-solid: #0b1220;
+  --lz-deep: #070b14;
+  --lz-deep-edge: #2c3a5c;
+  --zx-warn: #ff8a8f;
+  --zx-warn-soft: #3a1518;
+  --lz-ok-duo: #1f4d36;
+  --lz-sh: 0 0 0;
+  --lz-wash: #15213b;
+  --lz-orb-a: rgb(64 120 255 / 0.2);
+  --lz-orb-b: rgb(0 170 255 / 0.12);
+  --lz-wave-a: #6f9bff;
+  --lz-wave-b: #5fd6ff;
+  --lz-dot: rgb(160 190 255 / 0.08);
+}
+
+/* The page is the paper, edge to edge; the cards on it are white. */
+body:has(main.lz-page) {
+  background: var(--lz-bg);
+}
+
+/* Every page opens at nine tenths of its drawn size, as a browser zoomed
+   to 90% shows it (the owner's pick, 2026-10-22). A phone keeps full size:
+   its text is already at the smallest that reads well. */
+@media (min-width: 601px) {
+  html {
+    zoom: 0.9;
+  }
+}
+
+/* Titles in the display face: the bold Arabic body face in Arabic, the body's grotesque in English. */
+.lz-page :is(h1, h2, h3),
+.lz-sec :is(h2, h3) {
+  font-family: var(--font-display);
+}
+
+.lz-top,
+.lz-foot {
+  font-family: var(--font-body);
+}
+
 .ltr {
   direction: ltr;
   unicode-bidi: isolate;
   font-variant-numeric: tabular-nums;
+}
+
+.lz-in {
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  padding-inline: 20px;
 }
 
 .ph {
@@ -22,525 +119,275 @@
   flex: none;
 }
 
-/* Two pictures or icons for the two themes, one of them shown. */
-.lz-when-dark,
-.dark .lz-when-light {
-  display: none;
+.ph .ph-duo {
+  fill: var(--duo, var(--lz-duo));
+  opacity: 1;
 }
 
-.dark .lz-when-dark {
+/* Line icons (components/color-icon.tsx): the icon file is the mask, the fill
+   the blue of the logo's Z, deep to bright. A tile changes the two ends. */
+.ci {
   display: block;
-}
-
-/* ══ The column, a section, its title ════════════════════════════════ */
-.lz-in {
-  inline-size: 100%;
-  max-inline-size: calc(var(--w-page) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-/* A page of text, at a comfortable line's length. */
-.lz-in--text {
-  max-inline-size: calc(46rem + 2 * var(--gutter));
-}
-
-/* A page that is not the home page: the space over its title and under its last line. */
-.lz-page {
-  padding-block: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem) calc(var(--s-section) / 2);
-}
-
-.lz-title {
-  margin: 0;
-  font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem);
-  line-height: calc(var(--lh-title) - 0.06);
-  letter-spacing: var(--track-title);
-  color: var(--color-ink);
-}
-
-.lz-h3 {
-  margin: 0;
-  font-size: 1.25rem;
-  color: var(--color-ink);
-}
-
-/* Half the space on each side: two sections make a whole one between them. */
-.lz-sec {
-  padding-block: calc(var(--s-section) / 2);
-}
-
-/* A coloured band holds the whole space inside it and stands half of it away. */
-.lz-band {
-  padding-block: var(--s-section);
-  margin-block: calc(var(--s-section) / 2);
-  background: var(--color-sunken);
-}
-
-.lz-head {
-  max-inline-size: 46rem;
-  margin-block-end: var(--s-head);
-}
-
-.lz-h {
-  margin: 0;
-  font-size: var(--t-h2);
-  color: var(--color-ink);
-}
-
-/* The words of a line to read first (components/keyed.tsx). */
-.lz-key {
-  color: var(--color-primary);
-  font-weight: var(--w-title);
-}
-
-.lz-lead {
-  max-inline-size: 40rem;
-  margin: var(--s-lead) 0 0;
-  font-size: var(--t-lg);
-  color: var(--color-ink-soft);
-}
-
-/* A dark ground, set in from the window's edges and round at its corners. It
-   comes with the class `dark`, so all that is on it wears that theme. */
-.lz-panel {
-  --color-paper: var(--color-panel);
-  --color-paper-raised: color-mix(in srgb, #fff 6%, var(--color-panel));
-  --color-line: color-mix(in srgb, #fff 13%, var(--color-panel));
-
-  position: relative;
-  margin: calc(var(--s-section) / 2) clamp(0.375rem, 1vw, 0.875rem);
-  border-radius: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem);
-  background: var(--color-panel);
-  color: var(--color-ink);
-}
-
-/* ══ Buttons and links ═══════════════════════════════════════════════ */
-.lz-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
-  min-block-size: 3.25rem;
-  padding: var(--s-2) 1.75rem;
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
-  background: var(--color-brand);
-  color: #fff;
-  font-size: var(--t-md);
-  font-weight: var(--w-title);
-  line-height: 1.3;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color var(--d-press) var(--ease),
-    border-color var(--d-press) var(--ease),
-    color var(--d-press) var(--ease),
-    transform var(--d-press) var(--ease);
-}
-
-.lz-btn:hover {
-  background: var(--color-brand-press);
-}
-
-.lz-btn:active {
-  transform: scale(0.98);
-}
-
-.lz-btn--sm {
-  min-block-size: 2.75rem;
-  padding-inline: 1.25rem;
-  font-size: var(--t-sm);
-}
-
-/* The second way beside a filled button. */
-.lz-btn--line {
-  border-color: var(--color-line-strong);
-  background: transparent;
-  color: var(--color-ink);
-}
-
-.lz-btn--line:hover {
-  border-color: var(--color-ink);
-  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
-}
-
-/* On the brand-blue ground, the same in both themes. */
-.lz-btn--white {
-  background: #fff;
-  color: var(--color-brand-press);
-}
-
-.lz-btn--white:hover {
-  background: color-mix(in srgb, var(--color-brand) 11%, #fff);
-}
-
-.lz-btn--clear {
-  border-color: rgb(255 255 255 / 0.75);
-  background: transparent;
-}
-
-.lz-btn--clear:hover {
-  border-color: #fff;
-  background: rgb(255 255 255 / 0.12);
-}
-
-.lz-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-block-size: 2.75rem;
-  color: var(--color-primary);
-  font-weight: var(--w-label);
-  text-decoration: none;
-  text-underline-offset: 0.3em;
-}
-
-.lz-link:hover {
-  text-decoration: underline;
-}
-
-/* The arrow after a link points where the text goes on. */
-.lz-arrow {
-  transition: transform var(--d-state) var(--ease);
-}
-
-:where(a, button):hover > .lz-arrow {
-  transform: translateX(3px);
-}
-
-[dir="rtl"] .lz-arrow {
-  transform: scaleX(-1);
-}
-
-[dir="rtl"] :where(a, button):hover > .lz-arrow {
-  transform: scaleX(-1) translateX(3px);
-}
-
-.lz-ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3);
-}
-
-/* A square button with an icon in it. */
-.lz-icon {
-  display: inline-grid;
-  place-items: center;
   flex: none;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--color-ink);
-  cursor: pointer;
-  transition: background-color var(--d-press) var(--ease);
+  background: linear-gradient(135deg, var(--lz-ic-a) 12%, var(--lz-ic-b) 92%);
+  -webkit-mask: var(--ci) center / contain no-repeat;
+  mask: var(--ci) center / contain no-repeat;
 }
 
-.lz-icon:hover {
-  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+/* The illustrated icons (components/icon-3d.tsx): a soft shadow under each, as if it stood on the page. */
+.i3d {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px rgb(var(--lz-sh) / 0.16));
+  user-select: none;
 }
 
-/* ══ The header ══════════════════════════════════════════════════════ */
-.lz-skip {
-  position: absolute;
-  inset-inline-start: var(--s-4);
-  inset-block-start: -10rem;
-  z-index: 2;
-  padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-sm);
-  background: var(--color-brand);
-  color: #fff;
-  font-weight: var(--w-title);
-  text-decoration: none;
+/* In the colour of the words around it (the header's switches). */
+.ci--ink {
+  background: currentColor;
 }
 
-.lz-skip:focus {
-  inset-block-start: var(--s-3);
+:root {
+  --lz-ic-a: #0a3cff;
+  --lz-ic-b: #0a9cff;
+}
+
+.dark {
+  --lz-ic-a: #7ea6ff;
+  --lz-ic-b: #5fd6ff;
+}
+
+/* ══ Header — a floating pill ═══════════════════════════════════════
+   A white pill a little below the top of the window: logo · links in the
+   middle · sign in as plain words · the way in as an ink pill. On the home
+   page it floats over the night-blue stage. The strip around it lets
+   clicks through to the page. */
+html {
+  scroll-padding-top: 112px;
 }
 
 .lz-top {
   position: sticky;
   inset-block-start: 0;
   z-index: 50;
-  background: var(--color-paper);
-}
-
-/* The hairline is a shadow: it takes no height, so nothing moves as it comes. */
-.lz-top::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 100%;
-  block-size: 1px;
-  background: var(--color-line);
-  opacity: 0;
-  transition: opacity var(--d-state) var(--ease);
+  padding: 16px 20px 0;
   pointer-events: none;
 }
 
-.lz-top.is-scrolled::after,
-.lz-top.is-open::after {
-  opacity: 1;
+.lz-top__card {
+  pointer-events: auto;
+  max-inline-size: 76rem;
+  margin-inline: auto;
+  background: color-mix(in srgb, var(--lz-card) 94%, transparent);
+  border: 1px solid var(--lz-line);
+  border-radius: 36px;
+  box-shadow: 0 12px 32px -24px rgb(var(--lz-sh) / 0.4);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.lz-top.is-scrolled .lz-top__card,
+.lz-top.is-open .lz-top__card {
+  box-shadow: 0 20px 44px -24px rgb(var(--lz-sh) / 0.55);
+}
+
+/* The sheet is open: the pill is a card. */
+.lz-top.is-open .lz-top__card {
+  border-radius: 26px;
+  background: var(--lz-card);
+}
+
+.lz-skip {
+  position: absolute;
+  inset-inline-start: -9999px;
+  z-index: 99;
+  padding: 10px 16px;
+  border-end-end-radius: 8px;
+  background: var(--lz-solid);
+  color: var(--lz-on-solid);
+  font-weight: 600;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.lz-skip:focus {
+  inset-inline-start: 0;
 }
 
 .lz-top__in {
   display: flex;
   align-items: center;
-  gap: clamp(0.75rem, 2.4vw, 2.25rem);
-  max-inline-size: calc(var(--w-page) + 2 * var(--gutter));
-  min-block-size: 4rem;
-  margin-inline: auto;
-  padding-inline: var(--gutter);
+  gap: 20px;
+  padding-block: 12px;
+  padding-inline: 26px 12px;
 }
 
 .lz-top__brand {
   display: inline-flex;
-  align-items: center;
   flex: none;
-  min-block-size: 2.75rem;
+  border-radius: 8px;
 }
 
 .lz-top__links {
-  display: none;
+  display: flex;
+  gap: 6px;
+  margin-inline: auto;
 }
 
 .lz-top__links a {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  color: var(--color-ink-soft);
-  font-size: var(--t-sm);
-  font-weight: var(--w-label);
+  padding: 9px 15px;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--lz-ink) 78%, transparent);
   text-decoration: none;
+  font-size: 15.5px;
+  font-weight: 500;
   white-space: nowrap;
-  transition: color var(--d-press) var(--ease);
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 
-.lz-top__links a:hover,
-.lz-top__links a[aria-current] {
-  color: var(--color-ink);
-}
-
-/* The section being read. */
-.lz-top__links a::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0.35rem;
-  block-size: 2px;
-  border-radius: 2px;
-  background: var(--color-primary);
-  opacity: 0;
-  transition: opacity var(--d-state) var(--ease);
-}
-
-.lz-top__links a[aria-current]::after {
-  opacity: 1;
+.lz-top__links a:hover {
+  background: color-mix(in srgb, var(--lz-ink) 6%, transparent);
+  color: var(--lz-ink);
 }
 
 .lz-top__end {
   display: flex;
   align-items: center;
-  gap: var(--s-1);
-  margin-inline-start: auto;
+  gap: 8px;
+  flex: none;
 }
 
-/* The language: a globe, and the other language in one short word. */
-.lz-lang-pill {
+.lz-top__end .lz-top__login {
+  margin-inline-start: 4px;
+}
+
+.lz-top__login,
+.lz-top__cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  min-block-size: 2.75rem;
-  min-inline-size: 2.75rem;
-  padding-inline: 0.6rem;
-  border-radius: var(--r-md);
-  color: var(--color-ink);
-  font-size: var(--t-sm);
-  font-weight: var(--w-label);
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 15.5px;
+  font-weight: 600;
   text-decoration: none;
-  transition: background-color var(--d-press) var(--ease);
-}
-
-.lz-lang-pill:hover {
-  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
-}
-
-.lz-top__theme,
-.lz-top__login {
-  display: none;
-}
-
-.lz-top__login {
-  align-items: center;
-  min-block-size: 2.75rem;
-  color: var(--color-ink);
-  font-size: var(--t-sm);
-  font-weight: var(--w-label);
-  text-decoration: none;
-  text-underline-offset: 0.3em;
   white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+
+.lz-top__login {
+  padding-inline: 14px;
+  border: 1px solid transparent;
+  color: var(--lz-ink);
 }
 
 .lz-top__login:hover {
-  text-decoration: underline;
+  background: color-mix(in srgb, var(--lz-ink) 6%, transparent);
 }
 
 .lz-top__cta {
-  margin-inline-start: var(--s-1);
-  white-space: nowrap;
+  border: 1px solid transparent;
+  background: var(--lz-solid);
+  color: var(--lz-on-solid);
 }
 
-@media (max-width: 359px) {
-  /* The narrowest phones: the language waits in the sheet. */
-  .lz-top .lz-lang-pill {
-    display: none;
-  }
+.lz-top__cta:hover {
+  background: var(--lz-solid-hover);
 }
 
-@media (max-width: 639px) {
-  .lz-top__in {
-    gap: var(--s-2);
-  }
-
-  .lz-top .lz-lang-pill {
-    padding-inline: 0.35rem;
-  }
-
-  /* One line, until a reader's own letter spacing leaves no room for it. */
-  .lz-top__cta {
-    margin-inline-start: 0;
-    padding-inline: 0.8rem;
-    font-size: 0.875rem;
-    white-space: normal;
-    text-wrap: balance;
-  }
-
-  /* The lines of the icon stand on the column's edge, not its box. */
-  .lz-top__menu {
-    margin-inline-end: -0.65rem;
-  }
+/* Square icon buttons: the theme switch (sheet and footer) and the phone menu. */
+.lz-top__icon,
+.lz-top__menu {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--lz-line);
+  background: var(--lz-card);
+  color: var(--lz-ink);
+  cursor: pointer;
+  transition: border-color 0.2s;
 }
 
-@media (max-width: 479px) {
-  /* The word alone, so the way in stays on one line in both languages. */
-  .lz-top .lz-lang-pill .ph {
-    display: none;
-  }
+.lz-top__icon:hover,
+.lz-top__menu:hover {
+  border-color: var(--lz-pin);
 }
 
-@media (max-width: 379px) {
-  /* A small phone keeps every part of the bar, closer together. */
-  .lz-top__in {
-    gap: var(--s-1);
-  }
-
-  .lz-top__cta {
-    padding-inline: 0.55rem;
-  }
-
-  .lz-top__menu {
-    margin-inline-end: -0.75rem;
-  }
-}
-
-@media (min-width: 640px) {
-  .lz-top__theme {
-    display: inline-grid;
-  }
-
-  /* Sign in stands apart from the two switches. */
-  .lz-top__login {
-    display: inline-flex;
-    margin-inline: var(--s-3) var(--s-2);
-    padding-inline-start: var(--s-4);
-    background: linear-gradient(var(--color-line), var(--color-line)) no-repeat left center / 1px 1.25rem;
-  }
-
-  [dir="rtl"] .lz-top__login {
-    background-position: right center;
-  }
-}
-
-@media (min-width: 1024px) {
-  .lz-top__in {
-    min-block-size: 4.5rem;
-  }
-
-  .lz-top__links {
-    display: flex;
-    gap: clamp(1.1rem, 1.9vw, 2rem);
-  }
-
-  .lz-top__menu {
-    display: none;
-  }
-}
-
-/* On the home page the bar floats over the page's grounds, in the page's own
-   colours: white over the dark ones too, so it is always seen. */
-.lz-top--float {
-  padding: var(--bar-gap) clamp(0.75rem, 2vw, 1.5rem) 0;
-  background: none;
-  pointer-events: none;
-}
-
-.lz-top--float::after {
+.lz-top__menu {
   display: none;
 }
 
-.lz-top--float > :is(.lz-top__in, .lz-sheet) {
-  max-inline-size: 76rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-paper-raised);
-  color: var(--color-ink);
-  pointer-events: auto;
+.lz-top__menu .lz-menu-close,
+.lz-top.is-open .lz-top__menu .lz-menu-open {
+  display: none;
 }
 
-.lz-top--float > .lz-top__in {
-  min-block-size: 3.5rem;
-  padding-inline: clamp(0.9rem, 2vw, 1.5rem) 0.4rem;
-  border-radius: 2rem;
-  box-shadow: var(--shadow-lift);
+.lz-top.is-open .lz-top__menu .lz-menu-close {
+  display: block;
 }
 
-/* In Dark a shadow is not seen: the bar stands off the ground by being lighter. */
-.dark .lz-top--float > :is(.lz-top__in, .lz-sheet) {
-  border-color: color-mix(in srgb, #fff 20%, var(--color-panel));
-  background: color-mix(in srgb, #fff 10%, var(--color-panel));
+/* AR | EN — the current language filled (in the phone sheet). */
+.lz-lseg {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--lz-line);
+  border-radius: 999px;
+  background: var(--lz-card);
+  white-space: nowrap;
+  direction: ltr;
 }
 
-.lz-top--float .lz-btn--sm {
-  border-radius: 2rem;
+.lz-lseg a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 36px;
+  block-size: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--lz-text);
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.lz-top--float .lz-top__menu {
-  margin-inline-end: 0;
+.lz-lseg a:hover {
+  color: var(--lz-ink);
+  background: var(--lz-paper);
 }
 
-.lz-top--float > .lz-sheet {
-  inset-inline: clamp(0.75rem, 2vw, 1.5rem);
-  max-block-size: calc(100dvh - 5rem - var(--bar-gap));
-  margin-block-start: var(--s-2);
-  padding-inline: 1.25rem;
-  border-radius: 1.5rem;
+.lz-lseg a[aria-current="true"] {
+  background: var(--lz-solid);
+  color: var(--lz-on-solid);
 }
 
-/* The sheet, over the page: nothing under it moves. */
+/* The phone sheet, inside the card under the bar. */
 .lz-sheet {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 100%;
-  max-block-size: calc(100dvh - 4rem);
-  padding: var(--s-2) var(--gutter) var(--s-5);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--color-paper);
-  border-block-end: 1px solid var(--color-line);
-  box-shadow: 0 32px 48px -32px rgb(15 26 51 / 0.35);
+  padding: 0 18px 16px;
+  border-block-start: 1px solid var(--lz-line);
 }
 
 .lz-sheet[hidden] {
@@ -554,724 +401,1170 @@
 .lz-sheet nav a {
   display: flex;
   align-items: center;
-  min-block-size: 3.25rem;
-  border-block-end: 1px solid var(--color-line);
-  color: var(--color-ink);
-  font-size: 1.0625rem;
-  font-weight: var(--w-label);
+  min-block-size: 50px;
+  color: var(--lz-ink);
   text-decoration: none;
-}
-
-.lz-sheet nav a[aria-current] {
-  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 16px;
+  border-block-end: 1px solid var(--lz-line);
 }
 
 .lz-sheet__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s-3);
-  min-block-size: 3.75rem;
-  color: var(--color-ink-soft);
-  font-size: var(--t-sm);
+  gap: 12px;
+  min-block-size: 58px;
+  border-block-end: 1px solid var(--lz-line);
+  color: var(--lz-text);
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.lz-sheet__row + .lz-sheet__row {
-  border-block-start: 1px solid var(--color-line);
-}
-
-.lz-sheet__ways {
-  display: grid;
-  gap: var(--s-2);
-  padding-block-start: var(--s-3);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .lz-sheet {
-    animation: lz-sheet var(--d-state) var(--ease);
-  }
-
-  @keyframes lz-sheet {
-    from {
-      opacity: 0;
-      transform: translateY(-0.5rem);
-    }
-  }
-}
-
-/* AR | EN, the current one filled. */
-.lz-lseg {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--r-md);
-  background: var(--color-sunken);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-  direction: ltr;
-}
-
-.lz-lseg a {
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 3.25rem;
-  min-block-size: 2.75rem;
-  border-radius: calc(var(--r-md) - 3px);
-  color: var(--color-ink-soft);
-  font-size: var(--t-sm);
-  font-weight: var(--w-label);
+.lz-sheet__login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 48px;
+  margin-block-start: 14px;
+  border: 1px solid color-mix(in srgb, var(--lz-ink) 24%, transparent);
+  border-radius: 999px;
+  color: var(--lz-ink);
+  font-weight: 600;
   text-decoration: none;
 }
 
-.lz-lseg a[aria-current="true"] {
-  background: var(--color-brand);
-  color: #fff;
+/* The language, in the bar: the translate mark and two letters at most. */
+.lz-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-inline-size: 44px;
+  block-size: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--lz-line);
+  border-radius: 999px;
+  background: var(--lz-card);
+  color: var(--lz-ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
 }
 
-/* ══ Questions ═══════════════════════════════════════════════════════
-   Native disclosures: each opens by itself, from the keyboard too, without
-   script. */
+.lz-lang-pill:hover,
+.lz-top__theme:hover {
+  border-color: color-mix(in srgb, var(--lz-ink) 45%, transparent);
+}
+
+.lz-lang-pill:focus-visible {
+  outline: 2px solid var(--lz-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1080px) {
+  .lz-top__links {
+    display: none;
+  }
+
+  .lz-top__end {
+    margin-inline-start: auto;
+  }
+
+  .lz-top__menu {
+    display: inline-grid;
+  }
+}
+
+@media (min-width: 1081px) {
+  .lz-sheet {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .lz-top {
+    padding: 10px 12px 0;
+  }
+
+  .lz-top__card {
+    border-radius: 31px;
+  }
+
+  .lz-top.is-open .lz-top__card {
+    border-radius: 22px;
+  }
+
+  .lz-top__in {
+    gap: 10px;
+    padding-block: 10px;
+    padding-inline: 18px 10px;
+  }
+
+  .lz-top__brand .zimos-logo,
+  .lz-top__brand .zimos-logo img {
+    height: 24px !important;
+  }
+
+  .lz-top__login {
+    display: none;
+  }
+
+  .lz-top__cta {
+    min-block-size: 40px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .lz-top__menu {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+
+  /* On a phone the theme switch waits in the sheet; the language stays in the bar, as its two letters. */
+  .lz-top__theme {
+    display: none;
+  }
+
+  .lz-lang-pill {
+    min-inline-size: 40px;
+    block-size: 40px;
+    padding: 0 10px;
+  }
+
+  .lz-lang-pill .ci {
+    display: none;
+  }
+}
+
+/* ══ The moving ground (components/backdrop.tsx) ═════════════════════
+   Two lights drifting and the logo's ribbon as lines flowing sideways.
+   Radial gradients and transforms only, so it costs the page almost
+   nothing; the drawing is pinned to the physical left so sliding it by
+   half its width loops in both languages. */
+.lz-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lz-fx__orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c), transparent);
+  animation: lz-drift 22s ease-in-out infinite alternate;
+}
+
+.lz-fx__orb--a {
+  --c: var(--lz-orb-a);
+  inline-size: 720px;
+  block-size: 720px;
+  inset-block-start: -260px;
+  right: -180px;
+}
+
+.lz-fx__orb--b {
+  --c: var(--lz-orb-b);
+  inline-size: 620px;
+  block-size: 620px;
+  inset-block-end: -240px;
+  left: -200px;
+  animation-duration: 27s;
+  animation-delay: -11s;
+}
+
+@keyframes lz-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-80px, 70px, 0) scale(1.14);
+  }
+}
+
+.lz-fx__wave {
+  position: absolute;
+  left: 0;
+  inset-block-end: 4%;
+  inline-size: max(200%, 2400px);
+  block-size: 300px;
+  animation: lz-flow 60s linear infinite;
+}
+
+.lz-fx__band {
+  stroke-width: 70px;
+  opacity: 0.07;
+}
+
+.lz-fx__line {
+  stroke-width: 2px;
+  opacity: 0.42;
+}
+
+.lz-fx__line--2 {
+  stroke-width: 1.5px;
+  opacity: 0.28;
+}
+
+.lz-fx__line--3 {
+  stroke-width: 1.2px;
+  opacity: 0.2;
+}
+
+@keyframes lz-flow {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* A fine dot grid, fading out from the middle. */
+.lz-fx--grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--lz-dot) 1.1px, transparent 1.5px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(75% 65% at 50% 30%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(75% 65% at 50% 30%, #000 20%, transparent 78%);
+}
+
+/* ══ A page's opening (the features page), and the buttons ══════════
+   Its ground reaches up behind the floating header to the top of the page,
+   blue at the top and gone by the page below. The home page's own opening
+   is the night-blue stage in home.css. */
+.lz-hero {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding-block: clamp(40px, 6vw, 80px) clamp(64px, 8vw, 110px);
+}
+
+.lz-hero > .lz-fx {
+  inset-block-start: -130px;
+  background: linear-gradient(180deg, var(--lz-wash) 0%, color-mix(in srgb, var(--lz-wash) 55%, transparent) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
+  mask-image: linear-gradient(180deg, #000 72%, transparent);
+}
+
+.lz-h1 {
+  margin: 0 0 20px;
+  font-size: clamp(38px, 4.6vw, 62px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--lz-ink);
+  text-wrap: balance;
+}
+
+[dir="rtl"] .lz-h1 {
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+}
+
+.lz-hero__body {
+  margin: 0 0 30px;
+  max-inline-size: 34rem;
+  font-size: clamp(16px, 1.25vw, 18.5px);
+  line-height: 1.85;
+  color: var(--lz-text);
+}
+
+.lz-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+.lz-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--lz-solid);
+  color: var(--lz-on-solid);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: 0 16px 32px -18px rgb(var(--lz-sh) / 0.7);
+  transition:
+    transform 0.3s var(--lz-ease),
+    box-shadow 0.3s var(--lz-ease),
+    background 0.2s;
+}
+
+.lz-btn:hover {
+  background: var(--lz-solid-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 20px 38px -16px rgb(var(--lz-sh) / 0.75);
+}
+
+.lz-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lz-ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15.5px;
+  padding: 4px 0;
+  border-block-end: 1.5px solid color-mix(in srgb, var(--lz-accent) 45%, transparent);
+}
+
+.lz-link:hover {
+  color: var(--lz-accent);
+}
+
+.lz-arrow {
+  flex: none;
+  transition: transform 0.3s var(--lz-ease);
+}
+
+[dir="rtl"] .lz-arrow {
+  transform: scaleX(-1);
+}
+
+.lz-btn:hover .lz-arrow,
+.lz-link:hover .lz-arrow {
+  transform: translateX(3px);
+}
+
+[dir="rtl"] .lz-btn:hover .lz-arrow,
+[dir="rtl"] .lz-link:hover .lz-arrow {
+  transform: scaleX(-1) translateX(3px);
+}
+
+@media (min-width: 901px) and (max-width: 1180px) {
+  .lz-h1 {
+    font-size: clamp(34px, 4.3vw, 50px);
+  }
+
+  .lz-hero__body {
+    font-size: 16px;
+  }
+}
+
+/* ══ Connects with — the strip that scrolls by itself ═══════════════ */
+.lz-strip {
+  border-block: 1px solid var(--zx-rule);
+}
+
+.lz-strip__in {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px 32px;
+  padding-block: 22px;
+}
+
+.lz-strip__t {
+  flex: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--lz-text);
+}
+
+/* The edges fade out (transparency, not a colour). */
+.lz-marquee {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+
+.lz-marquee__track {
+  display: flex;
+  align-items: center;
+  inline-size: max-content;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* 52s for one lap of the twelve platforms of 2026-10-23. Since 2026-10-29
+     the list is eight (the shipping companies and gateways gave way to two
+     words) and a half of the track is two laps (works-with.tsx), so a half
+     is about four thirds of the old one and the time grew with it: the
+     strip keeps its pace. */
+  animation: lz-marquee 70s linear infinite;
+}
+
+[dir="rtl"] .lz-marquee__track {
+  animation-name: lz-marquee-rtl;
+}
+
+.lz-marquee:hover .lz-marquee__track {
+  animation-play-state: paused;
+}
+
+.lz-marquee__track li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-inline-end: 44px;
+  font-weight: 600;
+  font-size: 14.5px;
+  color: var(--lz-ink);
+  white-space: nowrap;
+}
+
+/* Each platform's own mark on a white tile, as the reference shows them —
+   white in both themes, since the marks are drawn for white. */
+.lz-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 4px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(16 24 40 / 0.1);
+}
+
+.lz-logo img {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+
+/* Marks that are a filled square already (Snapchat). */
+.lz-logo--full {
+  padding: 0;
+}
+
+.lz-logo--full img {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Brands whose logo is the name itself (InstaPay). */
+.lz-logo--word {
+  inline-size: auto;
+  padding: 6px 10px;
+}
+
+.lz-logo--word img {
+  block-size: 16px;
+  inline-size: auto;
+  max-inline-size: none;
+}
+
+/* Track = the same two laps twice, so moving it by half lands on the same picture. */
+@keyframes lz-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes lz-marquee-rtl {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+.lz-strip__note {
+  margin: 0;
+  padding-block-end: 14px;
+  font-size: 11.5px;
+  color: var(--lz-text);
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .lz-strip__in {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+}
+
+/* ══ Bands ═══════════════════════════════════════════════════════════ */
+.lz-sec {
+  padding-block: clamp(70px, 9vw, 130px);
+  scroll-margin-block-start: 112px;
+}
+
+.lz-sec--line {
+  border-block-start: 1px solid var(--lz-line);
+}
+
+.lz-head {
+  max-inline-size: 46rem;
+  margin-block-end: clamp(32px, 4vw, 56px);
+}
+
+.lz-head--center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.lz-eye {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lz-accent);
+  letter-spacing: 0.02em;
+}
+
+.lz-eye::before,
+.lz-head--center .lz-eye::after {
+  content: "";
+  inline-size: 20px;
+  block-size: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.lz-h {
+  margin: 0 0 14px;
+  font-size: clamp(28px, 3.8vw, 50px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--lz-ink);
+  text-wrap: balance;
+}
+
+[dir="rtl"] .lz-h {
+  line-height: 1.38;
+  letter-spacing: 0;
+}
+
+.lz-lede {
+  margin: 0;
+  font-size: clamp(15.5px, 1.25vw, 18px);
+  line-height: 1.85;
+  color: var(--lz-text);
+  text-wrap: pretty;
+}
+
+.lz-ico {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 54px;
+  block-size: 54px;
+  border-radius: 16px;
+  flex: none;
+  color: var(--lz-solid);
+  background: linear-gradient(160deg, var(--lz-card) -30%, var(--lz-soft) 85%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--lz-accent) 16%, transparent),
+    0 10px 20px -14px rgb(var(--lz-sh) / 0.4);
+}
+
+/* ══ What the service is — four cards (the pricing page) ════════════ */
+.lz-trust {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.lz-trust article {
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--lz-card);
+  border: 1px solid var(--lz-line);
+  box-shadow:
+    0 1px 2px rgb(var(--lz-sh) / 0.04),
+    0 20px 40px -32px rgb(var(--lz-sh) / 0.45);
+}
+
+.lz-trust h3 {
+  margin: 16px 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--lz-ink);
+}
+
+.lz-trust p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--lz-text);
+}
+
+.lz-trust a {
+  color: var(--lz-accent);
+  font-weight: 600;
+}
+
+@media (max-width: 1180px) {
+  .lz-trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .lz-trust {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ══ Questions ═══════════════════════════════════════════════════════ */
 .lz-faqwrap {
   display: grid;
-  gap: var(--s-5) clamp(2.5rem, 6vw, 6rem);
-}
-
-.lz-faqwrap .lz-head {
-  margin-block-end: 0;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: start;
 }
 
 .lz-faq {
-  border-block-end: 1px solid var(--color-line);
+  display: grid;
+  border-block-end: 1px solid var(--zx-rule);
 }
 
 .lz-faq details {
-  border-block-start: 1px solid var(--color-line);
+  border-block-start: 1px solid var(--zx-rule);
 }
 
 .lz-faq summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s-4);
-  padding-block: 1rem;
-  color: var(--color-ink);
-  font-size: 1.0625rem;
-  font-weight: var(--w-label);
-  line-height: 1.55;
+  gap: 18px;
+  padding-block: 24px;
   cursor: pointer;
   list-style: none;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(16.5px, 1.5vw, 19.5px);
+  line-height: 1.6;
+  color: var(--lz-ink);
 }
 
 .lz-faq summary::-webkit-details-marker {
   display: none;
 }
 
-.lz-faq summary:hover {
-  color: var(--color-primary);
-}
-
-.lz-faq summary .ph {
-  color: var(--color-ink-soft);
-  transition: transform var(--d-state) var(--ease);
-}
-
-.lz-faq details[open] summary .ph {
-  transform: rotate(45deg);
-}
-
-.lz-faq__a {
-  max-inline-size: 42rem;
-  padding-block: 0 1.4rem;
-  color: var(--color-ink-soft);
-}
-
-.lz-faq__a p {
-  margin: 0;
-}
-
-@media (min-width: 900px) {
-  .lz-faqwrap {
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
-    align-items: start;
-  }
-
-  /* The title and the way to ask stay beside the questions. */
-  .lz-faqwrap .lz-head {
-    position: sticky;
-    inset-block-start: 7rem;
-  }
-}
-
-/* The answer slides open where the browser can animate to its own height. */
-@supports (interpolate-size: allow-keywords) {
-  @media (prefers-reduced-motion: no-preference) {
-    .lz-faq {
-      interpolate-size: allow-keywords;
-    }
-
-    .lz-faq details::details-content {
-      block-size: 0;
-      overflow: clip;
-      transition:
-        block-size var(--d-state) var(--ease),
-        content-visibility var(--d-state) allow-discrete;
-    }
-
-    .lz-faq details[open]::details-content {
-      block-size: auto;
-    }
-  }
-}
-
-/* ══ The closing band ════════════════════════════════════════════════ */
-.lz-end {
-  margin-block-start: calc(var(--s-section) / 2);
-  padding-block: clamp(4rem, 3rem + 4vw, 7rem);
-}
-
-.lz-end__in {
+.lz-faq summary i {
   display: grid;
-  gap: var(--s-6) var(--s-7);
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--lz-ink) 20%, transparent);
+  color: var(--lz-ink);
+  transition:
+    transform 0.25s var(--lz-ease),
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.lz-faq summary:hover i {
+  border-color: var(--lz-ink);
+}
+
+.lz-faq details[open] summary i {
+  transform: rotate(45deg);
+  border-color: transparent;
+  background: var(--lz-solid);
+  color: var(--lz-on-solid);
+}
+
+.lz-faq p {
+  max-inline-size: 44rem;
+  margin: -4px 0 26px;
+  font-size: 15.5px;
+  line-height: 1.9;
+  color: var(--lz-text);
+}
+
+.lz-faq__more {
+  margin: 18px 0 0;
+}
+
+@media (max-width: 900px) {
+  .lz-faqwrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ══ The closing band ════════════════════════════════════════════════
+   A night-blue panel, the words in its middle. */
+.lz-end {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(40px, 7vw, 104px) clamp(22px, 6vw, 84px);
+  border-radius: 30px;
+  color: #fff;
+  text-align: center;
+  background:
+    radial-gradient(56% 70% at 50% 0%, rgb(30 84 226 / 0.5), transparent 72%),
+    var(--zx-night);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+
+.lz-end__copy {
+  position: relative;
+  z-index: 2;
+  max-inline-size: 42rem;
 }
 
 .lz-end h2 {
-  max-inline-size: 22ch;
-  margin: 0;
-  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
-  line-height: calc(var(--lh-title) - 0.06);
+  margin: 0 0 12px;
+  font-size: clamp(30px, 4.2vw, 56px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+[dir="rtl"] .lz-end h2 {
+  line-height: 1.42;
+  letter-spacing: 0;
 }
 
 .lz-end p {
-  max-inline-size: 34rem;
-  margin: var(--s-3) 0 0;
-  font-size: var(--t-lg);
-  color: var(--color-ink-soft);
+  margin: 0 0 28px;
+  font-size: 17px;
+  line-height: 1.85;
+  color: rgb(255 255 255 / 0.82);
 }
 
-.lz-end__ways {
+.lz-end .lz-ctas {
+  justify-content: center;
+}
+
+.lz-btn--light {
+  background: linear-gradient(180deg, #97e8ff, #4fc4ff);
+  color: #04142e;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.3),
+    0 18px 40px -14px rgb(79 196 255 / 0.65);
+}
+
+.lz-btn--light:hover {
+  background: linear-gradient(180deg, #b4efff, #6fd0ff);
+  color: #04142e;
+}
+
+.lz-link--light {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.4);
+}
+
+.lz-link--light:hover {
+  color: #9dc0ff;
+}
+
+/* The ground, brighter on navy. */
+.lz-end > .lz-fx {
+  --lz-orb-a: rgb(43 108 255 / 0.5);
+  --lz-orb-b: rgb(0 190 255 / 0.3);
+  --lz-wave-a: #4d8dff;
+  --lz-wave-b: #8be6ff;
+}
+
+.lz-end .lz-fx__wave {
+  inset-block-end: 18%;
+}
+
+/* The home page's band: a photograph under the night blue, dark enough for the words. */
+.lz-end--photo {
+  min-block-size: clamp(380px, 38vw, 520px);
+}
+
+.lz-end__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.lz-end--photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 80% at 50% 0%, rgb(22 93 255 / 0.38), transparent 70%),
+    linear-gradient(180deg, rgb(5 9 18 / 0.74), rgb(5 9 18 / 0.9));
+}
+
+@media (max-width: 600px) {
+  .lz-end {
+    padding: 44px 22px;
+    border-radius: 24px;
+  }
+
+  .lz-end p {
+    font-size: 15.5px;
+    margin-block-end: 22px;
+  }
+
+  .lz-end .lz-ctas {
+    gap: 10px 22px;
+  }
+
+  .lz-end .lz-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .lz-end .lz-link {
+    margin-inline: auto;
+  }
+}
+
+/* ══ Footer ══════════════════════════════════════════════════════════ */
+.lz-foot {
+  border-block-start: 1px solid var(--zx-rule);
+  background: var(--lz-bg);
+  font-size: 14px;
+  color: var(--lz-text);
+}
+
+.lz-foot__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  align-content: start;
-  gap: var(--s-2) var(--s-5);
+  gap: 14px 28px;
+  padding-block: 26px;
 }
 
-.lz-end .lz-link {
-  color: #fff;
-  text-decoration: underline;
+.lz-foot__row + .lz-foot__row {
+  padding-block-start: 18px;
+  border-block-start: 1px solid var(--lz-line);
+  font-size: 13px;
 }
 
-@media (max-width: 639px) {
-  .lz-end__ways {
-    display: grid;
-  }
-
-  .lz-end__ways .lz-link {
-    justify-content: center;
-  }
-}
-
-.lz-end :focus-visible {
-  outline-color: #fff;
-}
-
-/* Three stores come up from behind the band's edge, the middle one the highest. */
-.lz-end {
-  padding-block-end: 0;
-  overflow: clip;
-}
-
-.lz-end__stores {
+.lz-foot__brand {
   display: flex;
-  justify-content: center;
-  gap: clamp(0.75rem, 2vw, 1.25rem);
-  inline-size: 100%;
-  max-inline-size: 44rem;
-  margin-inline: auto;
-  /* Less than a phone is high, at any width: none shows its foot. */
-  aspect-ratio: 1.7;
-  min-block-size: 0;
+  align-items: center;
+  gap: 14px;
 }
 
-.lz-end__stores img {
-  flex: 0 1 13rem;
-  min-inline-size: 0;
-  block-size: auto;
-  aspect-ratio: 1 / 2;
-  align-self: start;
-  margin-block-start: clamp(1.5rem, 4vw, 3rem);
-  padding: 0.3rem;
-  border-radius: clamp(1rem, 2vw, 1.6rem);
-  background: var(--color-device);
+.lz-foot__spacer {
+  flex: 1 1 auto;
 }
 
-.lz-end__stores img:nth-child(2) {
-  margin-block-start: 0;
-}
-
-@media (min-width: 900px) {
-  /* The words and the way in on one side, the stores on the other. */
-  .lz-end {
-    padding-block-start: var(--s-8);
-  }
-
-  .lz-end__in {
-    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.15fr);
-    column-gap: var(--s-7);
-  }
-
-  .lz-end__in > div:first-child {
-    padding-block-start: var(--s-6);
-  }
-
-  .lz-end__ways {
-    padding-block-end: var(--s-7);
-  }
-
-  .lz-end__stores {
-    grid-area: 1 / 2 / span 2;
-    align-self: end;
-  }
-}
-
-/* ══ The footer ══════════════════════════════════════════════════════ */
-.lz-foot {
-  background: var(--color-paper);
-  color: var(--color-ink-soft);
-  font-size: var(--t-sm);
-}
-
-/* Under a page that does not end on the closing band. */
-main:not(:has(.lz-end)) + .lz-foot {
-  border-block-start: 1px solid var(--color-line);
+.lz-foot nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .lz-foot a {
-  color: inherit;
+  color: var(--lz-text);
   text-decoration: none;
-  text-underline-offset: 0.3em;
 }
 
-.lz-foot a:hover {
-  color: var(--color-ink);
-  text-decoration: underline;
+.lz-foot nav a:hover {
+  color: var(--lz-accent);
 }
 
-/* Who it is, and across from it how to reach them. */
-.lz-foot__top {
-  display: grid;
-  gap: var(--s-5);
-  padding-block: clamp(2.5rem, 2rem + 2vw, 4rem) var(--s-6);
-}
-
-.lz-foot__brand p {
-  margin: var(--s-3) 0 0;
-}
-
-.lz-foot__reach {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--s-5);
-}
-
-.lz-foot__reach a {
-  color: var(--color-ink);
-  font-weight: var(--w-label);
-}
-
-.lz-foot__reach a,
-.lz-foot__nav a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-}
-
-.lz-foot__nav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-6) var(--s-5);
-  padding-block: var(--s-6);
-  border-block-start: 1px solid var(--color-line);
-}
-
-.lz-foot__t {
-  margin: 0 0 var(--s-1);
-  color: var(--color-ink);
-  font-weight: var(--w-title);
-}
-
-.lz-foot__nav ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* ZIMOS's accounts (packages/ui/src/social-links), here and on the contact page. */
-[data-slot="social-links"] ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-  margin: 0;
-  margin-inline-start: -0.75rem;
-  padding: 0;
-  list-style: none;
-}
-
-[data-slot="social-links"] a {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  border: 0;
-  border-radius: var(--r-md);
-  color: var(--color-ink-soft);
-}
-
-[data-slot="social-links"] a:hover {
-  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
-  color: var(--color-ink);
-}
-
-.lz-foot__end {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3) var(--s-6);
-  padding-block: var(--s-4) var(--s-5);
-  border-block-start: 1px solid var(--color-line);
-  font-size: var(--t-xs);
-}
-
-.lz-foot__end p {
-  margin: 0;
-}
-
-/* A line breaks between two details, never inside one. */
-/* Its parts, with a dot between two on one line: the dot before the first of a line falls outside, and is cut. */
-.lz-foot__legal {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1 0 100%;
-  gap: 0 1rem;
-  overflow: clip;
-}
-
-.lz-foot__legal span {
-  position: relative;
-  white-space: nowrap;
-}
-
-.lz-foot__legal span::before {
-  content: "·";
-  position: absolute;
-  inset-inline-start: -0.625rem;
-}
-
-.lz-foot__set {
-  display: flex;
-  align-items: center;
-  gap: var(--s-1);
-}
-
-.lz-foot__set a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: var(--s-3);
-  color: var(--color-ink);
-  font-size: var(--t-sm);
-  font-weight: var(--w-label);
-}
-
-@media (min-width: 640px) {
-  .lz-foot__nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .lz-foot__reach a,
-  .lz-foot__nav a {
-    min-block-size: 2.25rem;
+@media (max-width: 760px) {
+  .lz-foot nav ul a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 40px;
   }
 }
 
-@media (min-width: 768px) {
-  .lz-foot__top {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
+/* ══ Phones ══════════════════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  .lz-hero {
+    padding-block: 32px 64px;
   }
 
-  .lz-foot__say {
+  .lz-hero__body {
+    margin-block-end: 24px;
+    font-size: 16px;
+  }
+
+  .lz-hero .lz-ctas {
+    gap: 12px 22px;
+  }
+
+  .lz-hero .lz-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .lz-hero .lz-link {
+    margin-inline: auto;
+  }
+
+  .lz-strip__in {
+    padding-block: 18px;
+  }
+
+  .lz-marquee__track li {
+    margin-inline-end: 34px;
+  }
+
+  .lz-sec {
+    padding-block: 64px;
+  }
+
+  .lz-head {
+    margin-block-end: 28px;
+  }
+}
+
+/* The service's four cards: the icon beside the title, not above it. */
+@media (max-width: 680px) {
+  .lz-trust article {
     display: grid;
-    justify-items: end;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: start;
+    padding: 18px;
   }
 
-  .lz-foot__say [data-slot="social-links"] ul {
-    margin-inline: 0 -0.75rem;
+  .lz-trust article .i3d {
+    grid-row: span 2;
+    inline-size: 44px;
+    block-size: 44px;
   }
-}
 
-/* ══ What the service is: four facts (the pricing page) ══════════════ */
-.lz-facts {
-  display: grid;
-  gap: var(--s-5) var(--s-7);
-  margin: 0;
-}
+  .lz-trust article h3 {
+    margin: 1px 0 4px;
+    font-size: 16.5px;
+  }
 
-.lz-facts > div {
-  padding-block-start: var(--s-4);
-  border-block-start: 1px solid var(--color-line);
-}
+  .lz-trust p {
+    font-size: 14.5px;
+    line-height: 1.75;
+  }
 
-.lz-facts dt,
-.lz-facts h3 {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: var(--t-h3);
-  font-weight: var(--w-title);
-}
-
-.lz-facts dd,
-.lz-facts p {
-  margin: var(--s-1) 0 0;
-  color: var(--color-ink-soft);
-}
-
-@media (min-width: 640px) {
-  .lz-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .lz-trust {
+    gap: 12px;
   }
 }
 
-/* A thing by its sign (components/signs.tsx), on a tile of its own. */
-.lz-sign {
-  display: grid;
-  place-items: center;
-  inline-size: 3.25rem;
-  block-size: 3.25rem;
-  border-radius: var(--r-lg);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+/* ══ Big screens: wider and larger type, not a column in the middle ══ */
+@media (min-width: 1680px) {
+  .lz-in,
+  .lz-top__card {
+    max-inline-size: 86rem;
+  }
+
+  .lz-h1 {
+    font-size: 70px;
+  }
+
+  .lz-h,
+  .lz-end h2 {
+    font-size: 50px;
+  }
+
+  .lz-hero__body,
+  .lz-lede {
+    font-size: 19px;
+  }
+
+  .lz-trust p,
+  .lz-faq p {
+    font-size: 16px;
+  }
 }
 
-/* A colour says one thing all down the page: blue is what to know, green is
-   what is free, saved or earned, and gold is what is asked for or guarded. */
-.lz-sign.is-good {
-  background: var(--color-success-soft);
-  color: var(--color-success);
+@media (min-width: 2200px) {
+  .lz-in,
+  .lz-top__card {
+    max-inline-size: 100rem;
+  }
+
+  .lz-h1 {
+    font-size: 84px;
+  }
+
+  .lz-h,
+  .lz-end h2 {
+    font-size: 58px;
+  }
+
+  .lz-hero__body,
+  .lz-lede,
+  .lz-end p {
+    font-size: 21px;
+  }
+
+  .lz-trust h3 {
+    font-size: 21px;
+  }
+
+  .lz-trust p,
+  .lz-faq p,
+  .lz-faq summary {
+    font-size: 18px;
+  }
+
+  .lz-top__links a,
+  .lz-marquee__track li,
+  .lz-strip__t {
+    font-size: 16px;
+  }
+
+  .lz-btn,
+  .lz-link {
+    font-size: 17px;
+  }
 }
 
-.lz-sign.is-gold {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-dark);
+/* ══ Reveal on scroll — only once the script has run ═════════════════ */
+.lz-on .lz-r {
+  opacity: 0;
+  transform: translateY(18px);
 }
 
-/* Beside a thing only some plans have: their names (components/plan-tag.tsx). */
-.lz-plans {
-  display: inline-block;
-  padding: 0 0.5rem;
-  border-radius: 0.375rem;
-  background: var(--color-primary-soft);
-  color: var(--color-primary-dark);
-  font-size: var(--t-xs);
-  font-weight: var(--w-label);
-  line-height: 1.75;
-  white-space: nowrap;
+.lz-on .lz-r.in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s var(--lz-ease);
 }
 
-/* ══ The assistant in the corner ═════════════════════════════════════
-   His button on every page, and the small window over it (components/helper.tsx). */
-.lz-helper__open {
-  position: fixed;
-  inset-inline-end: clamp(0.75rem, 1.6vw, 1.5rem);
-  inset-block-end: calc(clamp(0.75rem, 1.6vw, 1.5rem) + env(safe-area-inset-bottom));
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  min-inline-size: 3.25rem;
-  min-block-size: 3.5rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--r-lg);
-  background: none;
-  filter: drop-shadow(0 6px 10px rgb(10 42 128 / 0.28));
-  cursor: pointer;
-  transition: scale var(--d-press) var(--ease);
+.lz-on :is(.zx-feats__grid, .zx-tools, .zx-steps) > .lz-r.in {
+  transition-delay: calc(var(--d, 0) * 70ms);
 }
 
-.lz-helper__open:hover {
-  scale: 1.06;
+.lz-page a:focus-visible,
+.lz-top a:focus-visible,
+.lz-top button:focus-visible,
+.lz-page button:focus-visible,
+.lz-faq summary:focus-visible {
+  outline: 2px solid var(--lz-accent);
+  outline-offset: 4px;
+  border-radius: 10px;
 }
 
-.lz-helper__open:active {
-  scale: 0.96;
+/* Round things keep their shape under the ring. */
+.lz-page :is(.zx-btn, .zx-kind, .zx-round):focus-visible,
+.lz-top :is(.lz-top__cta, .lz-top__login, .lz-top__links a):focus-visible {
+  border-radius: 999px;
 }
 
-.lz-helper__panel {
-  position: fixed;
-  inset-inline-end: clamp(0.75rem, 1.6vw, 1.5rem);
-  inset-block-end: calc(5rem + env(safe-area-inset-bottom));
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  inline-size: min(23rem, 100vw - 1.5rem);
-  block-size: min(34rem, 100dvh - 6.5rem);
-  overflow: hidden;
-  border: 1px solid var(--color-line);
-  border-radius: 1.5rem;
-  background: var(--color-paper-raised);
-  box-shadow: var(--shadow-window);
-  color: var(--color-ink);
-  outline: none;
+@media (prefers-reduced-motion: reduce) {
+  .lz-fx__orb,
+  .lz-fx__wave,
+  .lz-marquee__track {
+    animation: none;
+  }
+
+  /* Without the movement the copy would be read twice. */
+  .lz-marquee__track {
+    flex-wrap: wrap;
+    inline-size: auto;
+    row-gap: 12px;
+  }
+
+  .lz-marquee__track li[aria-hidden="true"] {
+    display: none;
+  }
+
+  .lz-btn,
+  .lz-arrow {
+    transition: none;
+  }
+
+  .lz-on .lz-r {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.lz-helper__panel[hidden] {
+/*
+ * A section scrolled out of view holds its endless animations still (the
+ * class is set by components/landing-motion.tsx): nothing on screen changes,
+ * and a phone stops redrawing what nobody sees. They go on from where they
+ * were when the section comes back.
+ */
+.lz-offscreen,
+.lz-offscreen *,
+.lz-offscreen *::before,
+.lz-offscreen *::after,
+.lz-offscreen::before,
+.lz-offscreen::after {
+  animation-play-state: paused !important;
+}
+
+/*
+ * On a phone. The lights and lines of a page's opening and of the closing
+ * band stand still where they rest, on every page that has them. On the home
+ * page (`.lz-home`), everything else that moves for good waits for the page
+ * to finish loading (`html.lz-loaded`, set by components/landing-motion.tsx),
+ * held on its first frame until then, so the first paint is the same. A
+ * computer is unchanged. The home page's own sections have the same rules in
+ * home.css.
+ */
+@media (max-width: 600px) {
+  .lz-hero .lz-fx__orb,
+  .lz-hero .lz-fx__wave,
+  .lz-end .lz-fx__orb,
+  .lz-end .lz-fx__wave {
+    animation: none;
+  }
+
+  html:not(.lz-loaded) .lz-home .lz-fx__orb,
+  html:not(.lz-loaded) .lz-home .lz-fx__wave,
+  html:not(.lz-loaded) .lz-home .lz-marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+/* A plan's features on a phone (components/plan-cards.tsx): the first six,
+   then "show all" opens the rest — a checkbox, so it needs no script. A
+   computer shows the list whole and no button. */
+.plan-more {
   display: none;
 }
 
-.lz-helper__head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-3) var(--s-4);
-  border-block-end: 1px solid var(--color-line);
-}
+@media (max-width: 600px) {
+  .zp-plan:not(:has(.plan-more__box:checked)) .plan-features li:nth-child(n + 7) {
+    display: none;
+  }
 
-.lz-helper__head p {
-  display: grid;
-  flex: 1;
-  margin: 0;
-  line-height: 1.5;
-}
+  .plan-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    margin-block: -14px 24px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
 
-.lz-helper__head strong {
-  font-weight: var(--w-title);
-}
+  .plan-more:has(.plan-more__box:checked) {
+    display: none;
+  }
 
-.lz-helper__head span {
-  color: var(--color-ink-soft);
-  font-size: var(--t-xs);
-}
-
-.lz-helper__log {
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: var(--s-4);
-  font-size: var(--t-sm);
-}
-
-.lz-helper__said {
-  display: grid;
-  gap: var(--s-3);
-}
-
-.lz-helper__said > div {
-  justify-self: start;
-  max-inline-size: 88%;
-}
-
-.lz-helper__said p {
-  margin: 0;
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-lg);
-  border-end-start-radius: 0.25rem;
-  background: var(--color-sunken);
-  overflow-wrap: anywhere;
-}
-
-.lz-helper__said > .is-me {
-  justify-self: end;
-}
-
-.lz-helper__said > .is-me p {
-  border-end-start-radius: var(--r-lg);
-  border-end-end-radius: 0.25rem;
-  background: var(--color-brand);
-  color: #fff;
-}
-
-.lz-helper__ask {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  margin-block-start: var(--s-4);
-}
-
-.lz-helper__ask button {
-  min-block-size: 2.75rem;
-  padding: var(--s-1) var(--s-4);
-  border: 1px solid var(--color-line-strong);
-  border-radius: 1.5rem;
-  background: transparent;
-  color: var(--color-primary);
-  font: inherit;
-  font-weight: var(--w-label);
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--d-press) var(--ease);
-}
-
-.lz-helper__ask button:hover {
-  background: var(--color-primary-soft);
-}
-
-.lz-helper__type {
-  display: flex;
-  gap: var(--s-2);
-  padding: var(--s-3);
-  border-block-start: 1px solid var(--color-line);
-}
-
-.lz-helper__type input {
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: 2.75rem;
-  padding-inline: var(--s-4);
-  border: 1px solid var(--color-line-strong);
-  border-radius: 1.5rem;
-  background: var(--color-paper-raised);
-  color: var(--color-ink);
-  font: inherit;
-}
-
-.lz-helper__type input::placeholder {
-  color: var(--color-ink-soft);
-}
-
-.lz-helper__type .lz-icon {
-  border-radius: 50%;
-  background: var(--color-brand);
-  color: #fff;
-}
-
-[dir="rtl"] .lz-helper__type .ph {
-  transform: scaleX(-1);
-}
-
-/* The footer's last line ends over the button, not under it. */
-.lz-foot {
-  padding-block-end: calc(4.5rem + env(safe-area-inset-bottom));
-}
-
-/* ══ Arriving ════════════════════════════════════════════════════════
-   A picture of the product comes up into place as it enters the window, by
-   the scroll itself: no script, and where the browser can't, or the visitor
-   asked for less motion, it is simply there. Never on what the first screen
-   holds, and never on text. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .lz-rise {
-      animation: lz-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 45%;
-    }
-
-    @keyframes lz-rise {
-      from {
-        opacity: 0.35;
-        transform: translateY(1.5rem);
-      }
-    }
+  .plan-more:has(.plan-more__box:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
   }
 }

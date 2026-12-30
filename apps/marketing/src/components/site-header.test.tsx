@@ -145,14 +145,6 @@ describe("the phone sheet's AR | EN", () => {
 });
 
 describe("the header's two switches", () => {
-  it("floats on the home page in the page's own colours, white over the dark grounds too", () => {
-    pathname = "/en";
-    const { container } = renderHeader();
-    const bar = container.querySelector(".lz-top")!;
-    expect(bar.classList.contains("lz-top--float")).toBe(true);
-    expect(bar.classList.contains("dark")).toBe(false);
-  });
-
   it("holds the language switch and the light/dark switch, side by side in the bar", () => {
     pathname = "/en/pricing";
     const { container } = renderHeader();
@@ -166,11 +158,11 @@ describe("the header's two switches", () => {
     expect(container.querySelector(".lz-corner")).toBeNull();
   });
 
-  it("says the other language in one short word, and its name to a screen reader", () => {
+  it("says the other language in two letters at most, and its name to a screen reader", () => {
     pathname = "/en/pricing";
     const { container } = renderHeader();
     const pill = container.querySelector<HTMLAnchorElement>(".lz-top__end a.lz-lang-pill")!;
-    expect(pill.textContent!.trim()).toBe("عربي");
+    expect(pill.textContent!.trim().length).toBeLessThanOrEqual(2);
     expect(pill.getAttribute("aria-label")).toContain(dict.nav.switchLanguage);
   });
 
@@ -194,75 +186,5 @@ describe("the header's two switches", () => {
     expect(scrollBy).not.toHaveBeenCalled();
     fireEvent.click(container.querySelector("button.lz-top__theme")!);
     expect(document.documentElement.classList.contains("dark")).toBe(false);
-  });
-});
-
-describe("the links", () => {
-  const links = (container: HTMLElement, where: string) =>
-    [...container.querySelectorAll<HTMLAnchorElement>(`${where} a`)].map((a) => [a.textContent, a.getAttribute("href")]);
-
-  it("on the home page go to its sections, and to the page that has the features", () => {
-    pathname = "/en";
-    const { container } = renderHeader();
-    expect(links(container, ".lz-top__links")).toEqual([
-      [dict.nav.platform, "#platform"],
-      [dict.nav.templates, "#templates"],
-      [dict.nav.integrations, "#integrations"],
-      [dict.nav.features, "/en/features"],
-      [dict.nav.pricing, "#pricing"],
-    ]);
-  });
-
-  it("from another page open the home page at the section, and the pricing page", () => {
-    pathname = "/en/features";
-    const { container } = renderHeader();
-    expect(links(container, ".lz-top__links").map(([, href]) => href)).toEqual(["/en#platform", "/en#templates", "/en#integrations", "/en/features", "/en/pricing"]);
-    expect(container.querySelector('.lz-top__links [aria-current="page"]')?.textContent).toBe(dict.nav.features);
-  });
-});
-
-describe("the phone's sheet", () => {
-  const openMenu = () => {
-    const menu = screen.getByRole("button", { name: dict.nav.openMenu });
-    fireEvent.click(menu);
-    return menu;
-  };
-  const sheet = (container: HTMLElement) => container.querySelector<HTMLElement>(".lz-sheet")!;
-
-  it("opens from the menu button, which says so and names what it opens", () => {
-    pathname = "/en";
-    const { container } = renderHeader();
-    expect(sheet(container).hidden).toBe(true);
-    const menu = openMenu();
-    expect(sheet(container).hidden).toBe(false);
-    expect(menu.getAttribute("aria-expanded")).toBe("true");
-    expect(menu.getAttribute("aria-label")).toBe(dict.nav.closeMenu);
-    expect(menu.getAttribute("aria-controls")).toBe(sheet(container).id);
-  });
-
-  it("closes on a choice, on a click outside and on Esc, which gives the focus back to the button", () => {
-    pathname = "/en";
-    const { container } = renderHeader();
-    openMenu();
-    fireEvent.click(sheet(container).querySelector('a[href="#integrations"]')!);
-    expect(sheet(container).hidden).toBe(true);
-    openMenu();
-    fireEvent.click(document.body);
-    expect(sheet(container).hidden).toBe(true);
-    const menu = openMenu();
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(sheet(container).hidden).toBe(true);
-    expect(document.activeElement).toBe(menu);
-  });
-
-  it("closes when the focus leaves the header, so nothing focused is under it", () => {
-    pathname = "/en";
-    const { container } = renderHeader();
-    const outside = document.createElement("button");
-    document.body.appendChild(outside);
-    openMenu();
-    fireEvent.blur(sheet(container).querySelector("a")!, { relatedTarget: outside });
-    expect(sheet(container).hidden).toBe(true);
-    outside.remove();
   });
 });

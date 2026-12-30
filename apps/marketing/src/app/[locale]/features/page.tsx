@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import "./features.css";
 import { FEATURE_SECTION_IDS, getFeatures } from "@/content/features";
-import { getHome } from "@/content/home";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { Backdrop } from "@/components/backdrop";
+import { Arrow } from "@/components/duo-icons";
 import { FeatureSection } from "@/components/feature-section";
 import { FeaturesNav } from "@/components/features-nav";
 import { FinalCta } from "@/components/final-cta";
-import { Arrow } from "@/components/icons";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { pageMetadata } from "@/lib/seo";
+import { REGISTER_URL } from "@/lib/urls";
 
 type Params = { params: Promise<{ locale: string }> };
 
-// Rebuilt at most every 5 minutes: the footer reads the platform's details
-// from the API (lib/platform-settings.ts).
+// Rebuilt at most every 5 minutes, like the home page: the footer reads the
+// platform's details from the API (lib/platform-settings.ts).
 export const revalidate = 300;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -28,9 +28,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 /**
- * Everything a merchant gets (content/features), to look something up in: the
- * subjects and a search that stay in reach, a list of features for each, and
- * the closing band.
+ * Everything a merchant gets (content/features): the promise and the way in,
+ * a bar of the sections that stays under the header with a search over the
+ * cards, a section per area with a card per feature, and the closing band.
  */
 export default async function FeaturesPage({ params }: Params) {
   const { locale } = await params;
@@ -46,28 +46,34 @@ export default async function FeaturesPage({ params }: Params) {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="ft-page">
-        <div className="lz-page">
-          <header className="lz-in ft-top">
-            <h1 className="lz-title">{copy.hero.heading}</h1>
-            <p className="lz-lead">{copy.hero.body}</p>
-            <Link className="lz-link" href={`/${locale}/pricing`}>
-              {copy.hero.plansLink}
-              <Arrow size={18} className="lz-arrow" />
-            </Link>
-          </header>
-
-          <div className="lz-in ft-in">
-            <FeaturesNav key={locale} sections={sections} copy={copy.bar} />
-            <div id="ft-list">
-              {FEATURE_SECTION_IDS.map((id) => (
-                <FeatureSection key={id} id={id} copy={copy} locale={locale} />
-              ))}
+      <main id="main" className="lz-page ft-page">
+        <section className="lz-hero ft-hero" aria-labelledby="ft-h1" data-section="hero">
+          <Backdrop id="lz-wave-features" grid />
+          <div className="lz-in ft-hero__in">
+            <span className="lz-eye">{copy.hero.kicker}</span>
+            <h1 className="lz-h1" id="ft-h1">
+              {copy.hero.heading}
+            </h1>
+            <p className="lz-hero__body">{copy.hero.body}</p>
+            <div className="lz-ctas">
+              <a className="lz-btn" href={REGISTER_URL}>
+                {copy.hero.cta}
+                <Arrow size={18} className="lz-arrow" />
+              </a>
             </div>
+          </div>
+        </section>
+
+        <div className="ft-body">
+          <FeaturesNav key={locale} sections={sections} copy={copy.bar} />
+          <div id="ft-list">
+            {FEATURE_SECTION_IDS.map((id) => (
+              <FeatureSection key={id} id={id} copy={copy} locale={locale} />
+            ))}
           </div>
         </div>
 
-        <FinalCta copy={getHome(locale).final} locale={locale} />
+        <FinalCta copy={copy.cta} />
       </main>
       <SiteFooter copy={dict.footer} brand={dict.brand} locale={locale} />
     </>
