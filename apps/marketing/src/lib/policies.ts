@@ -12,11 +12,9 @@ import type { Locale } from "@/i18n/config";
  * The tax registration number is the one company detail kept here instead
  * (TAX_REGISTRATION_NUMBER): it is the same in both languages.
  *
- * `{email}`, `{legalName}`, `{taxRegistration}` and `{governingLaw}` in the
- * text are filled in from the company details, so each is written once.
- *
- * The site shows no phone number, no address and no commercial registration
- * (the owner, 2026-12-29), even when the console has them.
+ * `{email}`, `{phone}`, `{address}`, `{legalName}`, `{registration}`,
+ * `{taxRegistration}` and `{governingLaw}` in the text are filled in from the
+ * company details, so each is written once.
  *
  * With PLATFORM_SETTINGS_ENABLED on, the contact and company details saved in
  * the console (lib/platform-settings.ts) take the place of these, field by
@@ -43,8 +41,11 @@ export interface PolicyPage {
 export interface CompanyDetails {
   brand: string;
   legalName: string;
+  registration: string;
   taxRegistration: string;
+  address: string;
   email: string;
+  phone: string;
   hours: string;
   governingLaw: string;
 }
@@ -63,11 +64,14 @@ export function companyDetails(locale: Locale, settings?: PublicPlatformSettings
     ...own,
     ...(contact && {
       email: contact.supportEmail ?? own.email,
+      phone: contact.phone ?? own.phone,
+      address: contact.address[locale],
       hours: contact.hours[locale],
     }),
     ...(company && {
       brand: company.platformName,
       legalName: company.legalName[locale],
+      registration: company.registration[locale],
       taxRegistration: company.taxRegistration ?? own.taxRegistration,
     }),
   };

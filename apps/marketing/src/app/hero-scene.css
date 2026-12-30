@@ -234,7 +234,7 @@
   bottom: 100%;
   padding: 7px 14px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 800;
   animation: zs-rise 1.6s both;
 }
 
@@ -720,7 +720,7 @@
   bottom: 8%;
   padding: 10px 16px;
   color: var(--h-ink);
-  font-weight: 700;
+  font-weight: 800;
   transition: opacity 0.3s;
 }
 

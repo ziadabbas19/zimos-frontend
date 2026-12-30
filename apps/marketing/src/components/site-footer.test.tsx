@@ -34,9 +34,7 @@ describe("the footer", () => {
     await renderFooter();
     expect(screen.getByText("Commerce for a brighter tomorrow.")).toBeTruthy();
     expect(screen.getByText(`© ${year} ZIMOS · All rights reserved.`)).toBeTruthy();
-    expect(within(screen.getByRole("list", { name: "ZIMOS accounts" })).getAllByRole("link")).toHaveLength(5);
-    expect(document.querySelector('a[href*="wa.me"]')).toBeNull();
-    expect(screen.queryByText(/Commercial registration/)).toBeNull();
+    expect(within(screen.getByRole("list", { name: "ZIMOS accounts" })).getAllByRole("link")).toHaveLength(6);
     expect(screen.getByText(/783-889-615/)).toBeTruthy();
   });
 

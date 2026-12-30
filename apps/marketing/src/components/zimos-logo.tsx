@@ -16,7 +16,7 @@ import * as React from "react";
  *   zimos-logo-light.png  full logo, for light surfaces
  *   zimos-logo-dark.png   full logo (white wordmark), for dark surfaces
  *   zimos-logo-*.webp     the same two, lossless, 72 px tall: twice the
- *                         tallest the site draws them (28 px, the headers)
+ *                         tallest the site draws them (36 px, the header)
  *   zimos-mark-tile.png   icon-only mark on its app-icon tile
  *
  * Each lockup is a <picture>: browsers take the small WebP, the PNG stays for

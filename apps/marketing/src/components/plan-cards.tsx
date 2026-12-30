@@ -2,7 +2,6 @@ import { yearlyBreakdown, yearlySaves } from "@store-builder/ui/plan-pricing";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { formatDays, formatNumber, formatOrderCount, formatPrice, priceParts } from "@/lib/format";
-import { feeTiming } from "@/lib/plan-offer";
 import type { PayPerOrderPlan, PublicPlan } from "@/lib/plans";
 import { REGISTER_URL, registerUrlFor, registerUrlForPayPerOrder } from "@/lib/urls";
 import { Arrow } from "./duo-icons";
@@ -266,7 +265,7 @@ function PayPerOrderCard({
 }) {
   const t = copy.payPerOrder;
   const headingId = `${idPrefix}-plan-${plan.id}`;
-  const facts = [t.feeTaken[feeTiming(plan)], t.noExpiry, t.topUp];
+  const facts = [plan.feeChargedAt === "confirmation" ? t.feeAtConfirmation : plan.feeGivenBack === false ? t.feeAtArrival : t.feeAtPlacement, t.noExpiry, t.topUp];
 
   return (
     <li aria-labelledby={headingId} className={`zp-ppo${wide ? " zp-ppo--wide col-span-full" : ""}`}>

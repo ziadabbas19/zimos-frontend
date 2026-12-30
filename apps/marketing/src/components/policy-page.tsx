@@ -113,16 +113,28 @@ function ContactDetails({ locale, settings }: { locale: Locale; settings: Public
               <span dir="ltr">{company.email}</span>
             )
           )}
+          {row(
+            legal.phone,
+            isReal(company.phone) ? (
+              <a href={`tel:${company.phone.replace(/[^\d+]/g, "")}`} dir="ltr" className="text-primary underline underline-offset-2">
+                {company.phone}
+              </a>
+            ) : (
+              <span dir="ltr">{company.phone}</span>
+            )
+          )}
+          {row(legal.address, company.address)}
           {row(legal.hours, company.hours)}
         </dl>
       </section>
-      <SocialLinks locale={locale} links={socialLinksOf(settings).filter((link) => link.platform !== "whatsapp")} heading={legal.socialHeading} headingClassName="text-xl font-bold text-ink" />
+      <SocialLinks locale={locale} links={socialLinksOf(settings)} heading={legal.socialHeading} headingClassName="text-xl font-bold text-ink" />
       <section aria-labelledby="entity-heading">
         <h2 id="entity-heading" className="text-xl font-bold text-ink">
           {legal.entityHeading}
         </h2>
         <dl className="mt-3">
           {row(legal.legalName, company.legalName)}
+          {row(legal.registration, company.registration)}
           {row(legal.taxRegistration, <span dir="ltr">{company.taxRegistration}</span>)}
         </dl>
       </section>

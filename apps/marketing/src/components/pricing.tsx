@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary, FaqItem } from "@/i18n/dictionary";
 import { formatOrderCount, formatPrice } from "@/lib/format";
-import { feeTiming } from "@/lib/plan-offer";
 import type { PayPerOrderPlan } from "@/lib/plans";
 
 /**
@@ -44,7 +43,7 @@ export function payPerOrderQuestions(
     });
   }
   items.push(
-    { question: t.whenQuestion, answer: t.whenTaken[feeTiming(plan)] },
+    { question: t.whenQuestion, answer: plan.feeChargedAt === "confirmation" ? t.whenAtConfirmation : plan.feeGivenBack === false ? t.whenAtArrival : t.whenAtPlacement },
     { question: t.expiryQuestion, answer: t.expiryAnswer },
     { question: t.chooseQuestion, answer: t.chooseAnswer }
   );

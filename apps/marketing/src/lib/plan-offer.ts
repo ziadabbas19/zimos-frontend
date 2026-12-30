@@ -62,14 +62,8 @@ export interface PayPerOrderPlan {
   freeOrders: number;
   /** When the fee leaves the balance: when the order is confirmed, or when it is placed. */
   feeChargedAt: "confirmation" | "placement";
-  /** Whether an order cancelled before it ships gets its fee back. An API from before it, charging at placement, always gave it back. */
-  feeGivenBack: boolean;
-}
-
-/** Which of the three sentences says when the fee is taken: at confirmation, as the order comes in, or as it comes in and back if cancelled. */
-export function feeTiming(plan: Pick<PayPerOrderPlan, "feeChargedAt" | "feeGivenBack">): "confirmation" | "arrival" | "placement" {
-  if (plan.feeChargedAt === "confirmation") return "confirmation";
-  return plan.feeGivenBack ? "placement" : "arrival";
+  /** Only on a fee taken as the order comes in: false when an order cancelled before shipping does not get it back. */
+  feeGivenBack?: boolean;
 }
 
 export interface PublicOffer {
@@ -99,7 +93,7 @@ function readPayPerOrder(value: unknown): PayPerOrderPlan | null {
     feePerOrder: plan.feePerOrder,
     freeOrders: plan.freeOrders,
     feeChargedAt: plan.feeChargedAt,
-    feeGivenBack: plan.feeChargedAt === "placement" && plan.feeGivenBack !== false,
+    ...(plan.feeGivenBack === false ? { feeGivenBack: false } : {}),
   };
 }
 

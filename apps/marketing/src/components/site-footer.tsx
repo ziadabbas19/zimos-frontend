@@ -11,8 +11,9 @@ import { ZimosLogo } from "./zimos-logo";
 /**
  * Two slim rows. Logo and tagline, then the links — pricing, contact and the
  * refund, terms and privacy pages among them; below, the © line, the legal
- * entity (its name and tax registration number), ZIMOS's social accounts but
- * WhatsApp (packages/ui/src/social-links), the language switch and the light/dark
+ * entity (name and commercial registration from src/content/policies.json,
+ * tax registration number from src/lib/policies.ts), ZIMOS's social accounts
+ * (packages/ui/src/social-links), the language switch and the light/dark
  * switch (on a computer the header has neither). Every link is
  * prefixed with the active locale; `#section` links go to the home page's
  * sections. The © year is computed at render.
@@ -63,10 +64,11 @@ export async function SiteFooter({
             © {year} {name} · {rights}
           </p>
           <p className="m-0">
-            {company.legalName} · {copy.taxRegistration}: <span dir="ltr">{company.taxRegistration}</span>
+            {company.legalName} · {copy.registration}: <span dir="ltr">{company.registration}</span> ·{" "}
+            {copy.taxRegistration}: <span dir="ltr">{company.taxRegistration}</span>
           </p>
           <span className="lz-foot__spacer" />
-          <SocialLinks locale={locale} links={socialLinksOf(settings).filter((link) => link.platform !== "whatsapp")} />
+          <SocialLinks locale={locale} links={socialLinksOf(settings)} />
           <LocaleSwitcher />
           <ThemeToggle />
         </div>

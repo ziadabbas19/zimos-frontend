@@ -95,7 +95,7 @@ html:has(.zm) {
 
 .zm :where(h1, h2, h3) {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.06;
   text-wrap: balance;
@@ -459,10 +459,8 @@ html:has(.zm) {
   align-items: center;
 }
 
-/* The logo's pictures carry the height they were drawn at (zimos-logo.tsx), so each size here is set on them too. */
-.zm-logo .zimos-logo,
-.zm-logo .zimos-logo img {
-  height: 1.75rem !important;
+.zm-logo .zimos-logo {
+  height: 2rem !important;
 }
 
 .zm-nav {
@@ -667,9 +665,8 @@ html:has(.zm) {
     padding-inline: 28px 14px;
   }
 
-  .zm-logo .zimos-logo,
-  .zm-logo .zimos-logo img {
-    height: 28px !important;
+  .zm-logo .zimos-logo {
+    height: 40px !important;
   }
 
   .zm-nav {
@@ -761,9 +758,8 @@ html:has(.zm) {
     background: rgb(17 24 39 / 0.96);
   }
 
-  .zm-logo .zimos-logo,
-  .zm-logo .zimos-logo img {
-    height: 24px !important;
+  .zm-logo .zimos-logo {
+    height: 34px !important;
   }
 }
 
@@ -921,17 +917,6 @@ html:has(.zm) {
   overflow: hidden;
 }
 
-/* The bold Arabic face is narrower than the title sizes were set for: a little larger keeps the same weight on the page. */
-.zm:is([dir="rtl"] *) .zm-h1 .ln {
-  margin-block-end: -0.3em;
-  font-size: 1.12em;
-}
-
-/* Room under the line for the dots of ي, which hang below it; the margin above gives the space back. */
-.zm:is([dir="rtl"] *) .zm-h1 .ln > span {
-  padding-block-end: 0.3em;
-}
-
 .zm-h1 .ln > span {
   display: inline-block;
   animation: zm-up 1s var(--ease) both;
@@ -1012,7 +997,7 @@ html:has(.zm) {
   }
 
   .zm-h1 {
-    /* Arabic line one is the widest: about 20em of the bold Arabic. */
+    /* Arabic line one is the widest: about 20em of Alexandria. */
     font-size: min(4.6rem, 4.3vw);
   }
 
@@ -1171,6 +1156,108 @@ html:has(.zm) {
   --rot: -5deg;
 }
 
+/* Opaque enough to read over the stores without a blur behind them. */
+.zm-fl {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.625rem;
+  padding-inline: 0.75rem 1.125rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 1rem;
+  background: rgb(13 22 48 / 0.92);
+  box-shadow: 0 20px 40px -14px rgb(0 0 0 / 0.6);
+  color: #fff;
+  white-space: nowrap;
+  animation: zm-fl 7s ease-in-out infinite;
+}
+
+@keyframes zm-fl {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.75rem);
+  }
+}
+
+.zm-fl img {
+  width: 2.375rem;
+  height: 2.375rem;
+  flex: none;
+}
+
+.zm-fl b {
+  display: block;
+  font-size: var(--t-small);
+}
+
+.zm-fl small {
+  font-size: var(--t-tiny);
+  opacity: 0.72;
+}
+
+.zm-fl--a {
+  inset-block-start: 14%;
+  inset-inline-end: calc(50% + var(--half) - 2.5rem);
+}
+
+.zm-fl--b {
+  inset-block-start: 6%;
+  inset-inline-start: calc(50% + var(--half) - 2.5rem);
+  animation-delay: -2.5s;
+}
+
+.zm-fl--c {
+  inset-block-end: 14%;
+  inset-inline-end: calc(50% + var(--half) - 4.5rem);
+  animation-delay: -4.5s;
+}
+
+.zm-fl::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid var(--volt);
+  border-radius: inherit;
+  opacity: 0;
+  animation: zm-ring 9s infinite;
+}
+
+.zm-fl--b::after {
+  animation-delay: 3s;
+}
+
+.zm-fl--c::after {
+  animation-delay: 6s;
+}
+
+@keyframes zm-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  28%,
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+/* A short stage keeps only the laptop and two cards. */
+@container (max-height: 15rem) {
+  .zm-fl--c {
+    display: none;
+  }
+}
+
 .zm-hero-foot {
   position: relative;
   z-index: 3;
@@ -1265,6 +1352,7 @@ html:has(.zm) {
     border-radius: 13px;
   }
 
+  .zm-fl,
   .zm-scroll {
     display: none;
   }
@@ -1998,7 +2086,7 @@ html:has(.zm-viewer[open]) {
   font-family: var(--font-display);
   font-size: 8.125rem;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.06em;
   line-height: 1;
   opacity: 0.08;
@@ -2945,7 +3033,7 @@ html:has(.zm-viewer[open]) {
 .zm-dcap .n {
   color: var(--n-accent);
   font-size: max(24px, 2.125rem);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.04em;
 }
 

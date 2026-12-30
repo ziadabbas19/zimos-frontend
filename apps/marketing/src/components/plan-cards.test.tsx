@@ -25,7 +25,7 @@ const plan = (id: string, monthlyPrice = 29900): PublicPlan => ({
   features: [],
 });
 
-const PPO: PayPerOrderPlan = { id: "ppo-1", name: "الدفع لكل طلب", currency: "EGP", feePerOrder: 500, freeOrders: 10, feeChargedAt: "confirmation", feeGivenBack: false };
+const PPO: PayPerOrderPlan = { id: "ppo-1", name: "الدفع لكل طلب", currency: "EGP", feePerOrder: 500, freeOrders: 10, feeChargedAt: "confirmation" };
 const THREE = [plan("a"), plan("b", 49900), plan("c", 99900)];
 
 function renderCards(locale: "ar" | "en", payPerOrder: PayPerOrderPlan | null, plans = THREE) {
@@ -73,15 +73,17 @@ describe("the pay-per-order card", () => {
     expect(within(card("الدفع لكل طلب")).getByText(/عند تأكيد الطلب/)).toBeTruthy();
     unmount();
 
-    const arrival = renderCards("ar", { ...PPO, feeChargedAt: "placement", feeGivenBack: false });
-    expect(within(card("الدفع لكل طلب")).getByText(/عن كل طلب يصل إلى متجرك، سواء تم تأكيده أم لا/)).toBeTruthy();
-    expect(card("الدفع لكل طلب").textContent).not.toMatch(/ردها/);
-    arrival.unmount();
-
-    renderCards("ar", { ...PPO, feeChargedAt: "placement", feeGivenBack: true });
+    renderCards("ar", { ...PPO, feeChargedAt: "placement" });
     const ppo = card("الدفع لكل طلب");
     expect(within(ppo).getByText(/عند استلامه، ويتم ردها إذا تم إلغاؤه قبل الشحن/)).toBeTruthy();
     expect(ppo.textContent).not.toMatch(/عند تأكيد الطلب/);
+  });
+
+  it("does not promise the fee back when the API says it is kept", () => {
+    renderCards("ar", { ...PPO, feeChargedAt: "placement", feeGivenBack: false });
+    const ppo = card("الدفع لكل طلب");
+    expect(within(ppo).getByText(/ولا يتم ردها إذا تم إلغاؤه/)).toBeTruthy();
+    expect(ppo.textContent).not.toMatch(/ويتم ردها/);
   });
 
   it("goes to the same sign-up as the other plans, naming this plan", () => {
@@ -231,9 +233,7 @@ describe("the pay-per-order words", () => {
   ])("hold no number of their own, and nothing not built (%s)", (_, dict) => {
     const texts = [
       ...Object.values(dict.pricing.payPerOrder).filter((v): v is string => typeof v === "string"),
-      ...Object.values(dict.pricing.payPerOrder.feeTaken),
-      ...Object.values(dict.pricing.payPerOrder.faq).filter((v): v is string => typeof v === "string"),
-      ...Object.values(dict.pricing.payPerOrder.faq.whenTaken),
+      ...Object.values(dict.pricing.payPerOrder.faq),
       dict.service.bodyWithPayPerOrder,
       ...dict.service.points.flatMap((p) => (p.withPayPerOrder ? [p.withPayPerOrder] : [])),
     ];

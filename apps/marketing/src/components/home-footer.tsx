@@ -11,7 +11,7 @@ import { ZimosLogo } from "./zimos-logo";
 /**
  * The home page's footer, in its look (site-footer.tsx is every other
  * page's), with the same facts from the same places: the tagline, the
- * links, the © line, the legal entity, ZIMOS's social accounts but WhatsApp, the
+ * links, the © line, the legal entity, ZIMOS's social accounts, the
  * language and the theme. With PLATFORM_SETTINGS_ENABLED on, the tagline,
  * the accounts, the name and the legal entity come from the console
  * (lib/platform-settings.ts), each falling back when never saved.
@@ -42,11 +42,11 @@ export async function HomeFooter({ copy, brand, locale }: { copy: Dictionary["fo
         </div>
         <div className="zm-ft-b">
           <p>
-            © {year} {name} · {rights} · {company.legalName} · {copy.taxRegistration}:{" "}
+            © {year} {name} · {rights} · {company.legalName} · {copy.registration}: <span dir="ltr">{company.registration}</span> · {copy.taxRegistration}:{" "}
             <span dir="ltr">{company.taxRegistration}</span>
           </p>
           <div>
-            <SocialLinks locale={locale} links={socialLinksOf(settings).filter((link) => link.platform !== "whatsapp")} />
+            <SocialLinks locale={locale} links={socialLinksOf(settings)} />
             <LocaleSwitcher />
             <ThemeToggle />
           </div>
