@@ -34,6 +34,13 @@ function isPassThrough(pathname: string): boolean {
   );
 }
 
+/**
+ * The way to the Arabic page is the same for everyone, so a browser keeps it an
+ * hour and the edge a day: whoever types the bare address waits for one answer
+ * and not for two.
+ */
+const REDIRECT_CACHE = "public, max-age=3600, s-maxage=86400";
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (isPassThrough(pathname)) return NextResponse.next();
@@ -45,5 +52,7 @@ export function proxy(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(url);
+  const redirect = NextResponse.redirect(url);
+  redirect.headers.set("Cache-Control", REDIRECT_CACHE);
+  return redirect;
 }

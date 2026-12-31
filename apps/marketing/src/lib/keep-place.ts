@@ -173,6 +173,8 @@ export function restorePlace(path: string): void {
     window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
+  // Heights that are still a guess would put the place elsewhere (lib/whole-page-script.ts).
+  document.documentElement.setAttribute("data-whole", "");
   if ("end" in place) {
     window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
     return;

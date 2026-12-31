@@ -403,27 +403,19 @@ export const en: FeaturesCopy = {
 
   home: {
     kicker: "Features",
-    heading: "The main tools in ZIMOS",
-    intro: "The full list is on the features page.",
+    heading: "Tools for every stage of a sale",
     cards: {
-      orders: {
-        title: "Orders & confirmation",
-        body: "A team confirmation queue, lost orders and bulk waybill printing.",
-      },
-      shipping: {
-        title: "Shipping",
-        body: "Works with every shipping company, connected directly or manually.",
-      },
-      payments: { title: "Payments", body: "Every payment method in one store." },
-      fraud: {
-        title: "Fraud protection",
-        body: "A risk level for every order, phone verification by code and a block list.",
-      },
-      marketing: { title: "Marketing", body: "Pixels, discount codes and one-tap automations." },
-      store: { title: "Store", body: "A visual editor where you edit the real store in front of you." },
-      reports: { title: "Reports", body: "Your real profit after product cost, shipping and ads." },
-      loyalty: { title: "Loyalty", body: "Points and VIP tiers, store credit and gift cards." },
+      build: { title: "Build", body: "Click any part of the page to change it." },
+      sell: { title: "Sell", body: "Customers pay the way that suits them." },
+      offers: { title: "Increase your average order value", body: "Offer a matching product before, during and after the order." },
+      recover: { title: "Recover abandoned carts", body: "Call whoever typed a phone number and didn't finish, and complete the order together." },
+      confirm: { title: "Prioritize confirmation calls", body: "Start with the orders least likely to be delivered." },
+      manage: { title: "Manage", body: "Know each order's next step." },
+      grow: { title: "Grow", body: "Bring ad visitors back to your store." },
+      analyze: { title: "Analyze", body: "Base your decisions on delivered orders." },
     },
     cta: "See all features",
+    note: "Tools differ by plan; the details are on the",
+    pricingLink: "pricing page",
   },
 };

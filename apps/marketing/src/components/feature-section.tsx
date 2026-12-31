@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- the captures are already sized and compressed for the page. */
 import type { Locale } from "@/i18n/config";
 import type { FeaturesCopy, FeatureSectionId, HomeCardId } from "@/content/features";
+import { asset } from "@/lib/asset";
 import { ColorIcon } from "./color-icon";
 import { Icon3D, type Icon3DName } from "./icon-3d";
 
@@ -21,14 +22,14 @@ export const SECTION_ICON: Record<FeatureSectionId, Icon3DName> = {
 
 /** The section of /features each home-page card opens. */
 export const HOME_CARD_SECTION: Record<HomeCardId, FeatureSectionId> = {
-  orders: "orders",
-  shipping: "shipping",
-  payments: "payments",
-  fraud: "fraud",
-  marketing: "marketing",
-  store: "store",
-  reports: "reports",
-  loyalty: "customers",
+  build: "store",
+  sell: "payments",
+  offers: "marketing",
+  recover: "marketing",
+  confirm: "fraud",
+  manage: "orders",
+  grow: "marketing",
+  analyze: "reports",
 };
 
 /** Real dashboard captures (public/product, one per language) under two sections. */
@@ -73,8 +74,8 @@ export function FeatureSection({ id, copy, locale }: { id: FeatureSectionId; cop
               {/* 1440 wide, and the 2880 copy only for a screen that draws it that sharp;
                   `sizes` follows the shot's column (features.css, .ft-sec__in, and .lz-in in landing.css). */}
               <img
-                src={`/product/${shot}-${locale}-1440.webp`}
-                srcSet={`/product/${shot}-${locale}-1440.webp 1440w, /product/${shot}-${locale}.webp 2880w`}
+                src={asset(`/product/${shot}-${locale}-1440.webp`)}
+                srcSet={`${asset(`/product/${shot}-${locale}-1440.webp`)} 1440w, ${asset(`/product/${shot}-${locale}.webp`)} 2880w`}
                 sizes="(min-width: 2200px) 1200px, (min-width: 1680px) 980px, (min-width: 1081px) 850px, 100vw"
                 width={1440}
                 height={900}

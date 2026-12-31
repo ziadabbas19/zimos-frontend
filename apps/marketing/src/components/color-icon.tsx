@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
+import { asset } from "@/lib/asset";
 
 /**
  * The site's content icons: Phosphor's icons (MIT, @phosphor-icons/core
  * 2.1.1), copied as they are into public/icons — the regular weight — and
  * public/icons/fill — the fill weight, for a glyph on a coloured tile. Drawn
- * as a CSS mask filled with the logo's blue gradient (`.ci` in landing.css),
+ * as a CSS mask filled with the logo's blue gradient (`.ci` in kit.css),
  * so a tile or a theme can recolour them with two custom properties; `ink`
  * fills them with the text colour instead. Decorative: the words beside them
  * carry the meaning. Add an icon by copying its two files from the package,
@@ -71,7 +72,7 @@ export function ColorIcon({
   ink?: boolean;
   className?: string;
 }) {
-  const style = { "--ci": `url(/icons/${fill ? "fill/" : ""}${name}.svg)`, inlineSize: size, blockSize: size } as CSSProperties;
+  const style = { "--ci": `url(${asset(`/icons/${fill ? "fill/" : ""}${name}.svg`)})`, inlineSize: size, blockSize: size } as CSSProperties;
   const classes = ["ci", ink && "ci--ink", className].filter(Boolean).join(" ");
   return <span aria-hidden className={classes} style={style} />;
 }

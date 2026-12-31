@@ -66,7 +66,7 @@ export function restoreTheme(): void {
   emit();
 }
 
-/** The round light/dark switch of the header (`lz-top__icon` in landing.css). */
+/** The round light/dark switch of the header (`lz-top__icon` in kit.css). */
 export function ThemeToggle({ className = "lz-top__icon" }: { className?: string }) {
   const { dict } = useI18n();
 

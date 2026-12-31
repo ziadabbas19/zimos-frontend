@@ -9,14 +9,15 @@ import { SectionLabel } from "./section-label";
  * side, the questions on the other. Native disclosures sharing one `name`,
  * so one is open at a time with no script; the first starts open. Where the
  * browser can animate to `auto`, an answer slides open (home.css). Each
- * question is a <summary>, so the keyboard and screen readers know it.
+ * question is a <summary>, so the keyboard and screen readers know it. An
+ * answer that is told in full elsewhere ends with the way there.
  */
 export function HomeFaq({ copy, locale }: { copy: Dictionary["faq"]; locale: Locale }) {
   return (
     <section className="zm-sec zm-sec--tight" id="faq" aria-labelledby="faq-heading" data-section="faq">
       <div className="zm-in zm-faqg">
         <header className="rv">
-          <SectionLabel n="08" text={copy.kicker} />
+          <SectionLabel n="09" text={copy.kicker} />
           <h2 id="faq-heading">{copy.heading}</h2>
           <Link className="t" href={`/${locale}/contact`}>
             {copy.contactLink}
@@ -32,7 +33,16 @@ export function HomeFaq({ copy, locale }: { copy: Dictionary["faq"]; locale: Loc
                   <Plus size={17} />
                 </span>
               </summary>
-              <p>{item.answer}</p>
+              <p>
+                {item.answer}
+                {item.link ? (
+                  <>
+                    {" "}
+                    {/* A section of this page by its id alone, anything else in the page's language. */}
+                    <a href={item.link.href.startsWith("/#") ? item.link.href.slice(1) : `/${locale}${item.link.href}`}>{item.link.label}</a>
+                  </>
+                ) : null}
+              </p>
             </details>
           ))}
         </div>

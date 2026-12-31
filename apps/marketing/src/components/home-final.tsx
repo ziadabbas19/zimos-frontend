@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- the photograph is already sized and compressed for the page. */
 import type { Dictionary } from "@/i18n/dictionary";
+import { asset } from "@/lib/asset";
 import { LOGIN_URL, REGISTER_URL } from "@/lib/urls";
 import { Arrow } from "./duo-icons";
 
@@ -15,8 +16,8 @@ export function HomeFinal({ copy }: { copy: Dictionary["finalCta"] }) {
     <section className="zm-end" aria-labelledby="final-cta-heading" data-section="final-cta">
       <img
         className="zm-end-photo"
-        src="/photos/parcel-handover-1600.webp"
-        srcSet="/photos/parcel-handover-800.webp 800w, /photos/parcel-handover-1600.webp 1600w"
+        src={asset("/photos/parcel-handover-1600.webp")}
+        srcSet={`${asset("/photos/parcel-handover-800.webp")} 800w, ${asset("/photos/parcel-handover-1600.webp")} 1600w`}
         sizes="100vw"
         width={1600}
         height={800}

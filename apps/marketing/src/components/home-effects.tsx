@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { whenQuiet } from "@/lib/when-quiet";
 
 /** The parts of the page whose animations never end: held still while out of view (`.is-off`, home.css). */
 const LOOPS = ".zm-hero, .zm-works, .zm-sec, .zm-night, .zm-end";
@@ -11,20 +12,9 @@ const PULL_Y = 3;
 
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 
-type Idle = { cancel: () => void };
-
-function whenIdle(run: () => void): Idle {
-  if (typeof window.requestIdleCallback === "function") {
-    const id = window.requestIdleCallback(run, { timeout: 1500 });
-    return { cancel: () => window.cancelIdleCallback(id) };
-  }
-  const id = window.setTimeout(run, 400);
-  return { cancel: () => window.clearTimeout(id) };
-}
-
 /**
- * The home page's motion, in one place and started late: once the page is
- * idle after hydration (or 1.5s at most), never before.
+ * The home page's motion, in one place and started late: once the page has
+ * loaded and gone idle, or at the first scroll, touch or key.
  *
  * - One IntersectionObserver: reveals each `.rv` the first time it enters
  *   the screen (only without reduced motion; elements already on screen or
@@ -44,11 +34,11 @@ function whenIdle(run: () => void): Idle {
 export function HomeEffects() {
   useEffect(() => {
     let stop = () => {};
-    const idle = whenIdle(() => {
+    const cancel = whenQuiet(() => {
       stop = start();
     });
     return () => {
-      idle.cancel();
+      cancel();
       stop();
     };
   }, []);
@@ -98,12 +88,16 @@ function start(): () => void {
   if (io) {
     loops.forEach((el) => io.observe(el));
     if (!reduce) {
-      // What is already on screen, or was scrolled past, is simply there.
+      // What is already on screen, or was scrolled past, is simply there. A
+      // section's own place is asked first, all of them at once: a part inside
+      // one that is still far below is not measured, since that would have the
+      // browser lay out the whole page here (home.css, content-visibility).
       const fold = window.innerHeight;
-      document.querySelectorAll<HTMLElement>(".rv").forEach((el) => {
-        if (el.getBoundingClientRect().top < fold) el.classList.add("is-in");
-        else io.observe(el);
-      });
+      const below = new Set([...loops].filter((el) => el.getBoundingClientRect().top >= fold));
+      const parts = [...document.querySelectorAll<HTMLElement>(".rv")];
+      const there = parts.filter((el) => !below.has(el.closest<HTMLElement>(LOOPS)!) && el.getBoundingClientRect().top < fold);
+      there.forEach((el) => el.classList.add("is-in"));
+      parts.filter((el) => !el.classList.contains("is-in")).forEach((el) => io.observe(el));
       html.classList.add("zm-fx");
     }
     if (pointer) document.querySelectorAll<HTMLElement>("[data-mag]").forEach((el) => io.observe(el));

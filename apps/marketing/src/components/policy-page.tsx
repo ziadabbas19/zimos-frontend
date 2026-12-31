@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import "@/app/landing.css";
 import { socialLinksOf, type PublicPlatformSettings } from "@store-builder/ui/platform-info";
 import { SocialLinks } from "@store-builder/ui/social-links";
 import { isLocale, type Locale } from "@/i18n/config";

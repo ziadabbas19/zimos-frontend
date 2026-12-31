@@ -4,14 +4,22 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDictionary } from "@/i18n/dictionaries";
 import { I18nProvider } from "@/i18n/provider";
-import type { PublicOffer } from "@/lib/plan-offer";
-import { GALLERY, GALLERY_FIRST } from "@/lib/store-shots";
+import { formatPrice } from "@/lib/format";
+import { plansWith, type PublicOffer } from "@/lib/plan-offer";
+import { ORDER_LINES, ORDER_PROFIT, ORDER_RETURN_LOSS, SAMPLE_ORDER } from "@/lib/sample-store";
+import { GALLERY, GALLERY_FIRST, LIVE_STORES } from "@/lib/store-shots";
+import { AskStore } from "./ask-store";
+import { ConnectTools } from "./connect-tools";
+import { DashboardShow } from "./dashboard-show";
 import { HomeEffects } from "./home-effects";
 import { HomeFaq } from "./home-faq";
 import { HomeHeader } from "./home-header";
 import { HomePlans } from "./home-plans";
 import { OrderJourney } from "./order-journey";
+import { OrderSum } from "./order-sum";
+import { StoreLab } from "./store-lab";
 import { StoreShowcase } from "./store-showcase";
+import { StoreViewer } from "./store-viewer";
 
 /**
  * The home page's own parts (app/[locale]/page.tsx): the plans with both
@@ -126,7 +134,7 @@ describe("the order's journey", () => {
   const open = (name: string) => fireEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
 
   it("fills the confirmation queue: its three counts, the order on the call and three more", () => {
-    const { container } = render(createElement(OrderJourney, { copy: en.journey }));
+    const { container } = render(createElement(OrderJourney, { copy: en.journey, locale: "en" }));
     open(en.journey.steps[2].title);
     const screenText = phone(container).textContent ?? "";
     for (const count of en.journey.demo.counts) expect(screenText).toContain(`${count.value}${count.label}`);
@@ -138,18 +146,19 @@ describe("the order's journey", () => {
     expect(next.map((card) => card.style.getPropertyValue("--k"))).toEqual(["0", "1", "2"]);
   });
 
-  it("gives the shipment its courier, the sum to collect, the address, the code, the road and when it arrives", () => {
-    const { container } = render(createElement(OrderJourney, { copy: ar.journey }));
+  it("gives the shipment its courier, the sum to collect, the address, the code and the road", () => {
+    const { container } = render(createElement(OrderJourney, { copy: ar.journey, locale: "ar" }));
     open(ar.journey.steps[3].title);
     const screenText = phone(container).textContent ?? "";
-    const { courier, collect, deliverTo, expected, statuses, statusTimes } = ar.journey.demo;
-    for (const line of [courier, collect, deliverTo, expected]) expect(screenText).toContain(`${line.label}${line.value}`);
+    const { courier, collect, deliverTo, statuses, statusTimes } = ar.journey.demo;
+    const due = { label: collect, value: formatPrice(SAMPLE_ORDER.price * 100, "EGP", "ar") };
+    for (const line of [courier, due, deliverTo]) expect(screenText).toContain(`${line.label}${line.value}`);
     expect(screenText).toContain("ZM-20481-EG");
     expect([...phone(container).querySelectorAll(".zm-tl li")].map((li) => li.textContent)).toEqual(statuses.map((status, k) => `${status}${statusTimes[k]}`));
   });
 
   it("draws the profit with the week's seven bars and how the week went", () => {
-    const { container } = render(createElement(OrderJourney, { copy: en.journey }));
+    const { container } = render(createElement(OrderJourney, { copy: en.journey, locale: "en" }));
     open(en.journey.steps[4].title);
     const bars = [...phone(container).querySelectorAll<HTMLElement>(".zm-bars i")];
     expect(bars).toHaveLength(7);
@@ -158,7 +167,7 @@ describe("the order's journey", () => {
   });
 
   it("keeps the phone's tab bar on every screen, the first tab open, and the phone out of the reading order", () => {
-    const { container } = render(createElement(OrderJourney, { copy: en.journey }));
+    const { container } = render(createElement(OrderJourney, { copy: en.journey, locale: "en" }));
     for (const step of en.journey.steps) {
       open(step.title);
       const tabs = [...phone(container).querySelectorAll(".zm-tabbar > i")];
@@ -168,10 +177,93 @@ describe("the order's journey", () => {
     expect(phone(container).closest("[aria-hidden]")).not.toBeNull();
   });
 
+  it("says at each step what it does to the order's money, with every figure filled in", () => {
+    const { container } = render(createElement(OrderJourney, { copy: en.journey, locale: "en" }));
+    const lines = [...container.querySelectorAll(".zm-js p em")].map((line) => line.textContent ?? "");
+    expect(lines).toHaveLength(5);
+    expect(lines.join(" ")).not.toMatch(/[{}]/);
+    expect(lines[4]).toContain(formatPrice(ORDER_PROFIT * 100, "EGP", "en"));
+  });
+
+  it("adds the order up under the road, on the server's own lines, and says what a refusal costs", () => {
+    const { container } = render(createElement(OrderSum, { copy: en.journey, locale: "en" }));
+    const lines = [...container.querySelectorAll(".zm-osum > div")].map((line) => line.className);
+    expect(lines).toEqual(ORDER_LINES.map((line) => line.id));
+    expect(container.querySelector(".zm-osum .profit dd")?.textContent).toBe(formatPrice(ORDER_PROFIT * 100, "EGP", "en"));
+    expect(container.querySelector(".zm-oback")?.textContent).toContain(formatPrice(ORDER_RETURN_LOSS * 100, "EGP", "en"));
+    expect(container.textContent).not.toMatch(/[{}]/);
+  });
+
   it("writes every word of the drawings in both languages", () => {
     const keys = (value: unknown): string[] =>
       value && typeof value === "object" ? Object.entries(value).flatMap(([key, inner]) => [key, ...keys(inner).map((k) => `${key}.${k}`)]) : [];
     expect(keys(ar.journey.demo)).toEqual(keys(en.journey.demo));
+  });
+});
+
+describe("the store to try", () => {
+  const lab = en.lab;
+
+  it("wears the visitor's name and colour, and turns its picture round", () => {
+    const { container } = render(createElement(StoreLab, { copy: lab, locale: "en" }));
+    const name = () => container.querySelector(".zm-shop-bar b")?.textContent;
+    expect(name()).toBe(lab.namePlaceholder);
+    fireEvent.change(screen.getByRole("textbox", { name: lab.nameLabel }), { target: { value: "  Sara's shop " } });
+    expect(name()).toBe("Sara's shop");
+    const ground = container.querySelector<HTMLElement>(".zm-lab-r")!;
+    const before = ground.style.getPropertyValue("--shop");
+    fireEvent.click(screen.getByRole("radio", { name: lab.colours.green }));
+    expect(ground.style.getPropertyValue("--shop")).not.toBe(before);
+    fireEvent.click(screen.getByRole("button", { name: lab.flip }));
+    expect(container.querySelector(".zm-shop-item")?.classList.contains("is-flipped")).toBe(true);
+  });
+
+  it("turns into its own checkout and back, keeping one of the two in reach", () => {
+    const { container } = render(createElement(StoreLab, { copy: lab, locale: "en" }));
+    const shown = () => [".zm-shop-item", ".zm-shop-pay"].map((part) => container.querySelector<HTMLElement>(part)!.dataset.shown);
+    expect(shown()).toEqual(["true", "false"]);
+    fireEvent.click(screen.getByRole("button", { name: lab.buy }));
+    expect(shown()).toEqual(["false", "true"]);
+    fireEvent.click(screen.getByRole("radio", { name: new RegExp(lab.pay.methods.instapay.title) }));
+    expect(container.querySelector(".zm-shop-pay .how [data-shown='true']")?.textContent).toBe(lab.pay.methods.instapay.body);
+    fireEvent.click(screen.getByRole("button", { name: lab.pay.back }));
+    expect(shown()).toEqual(["true", "false"]);
+  });
+});
+
+describe("what a store is joined to", () => {
+  it("answers for one tool at a time, all six in the HTML", () => {
+    const { container } = render(createElement(ConnectTools, { copy: en.connect }));
+    const open = () => [...container.querySelectorAll<HTMLElement>(".zm-hub-say > div")].map((say) => say.dataset.shown);
+    expect(open()).toEqual(["true", "false", "false", "false", "false", "false"]);
+    fireEvent.click(screen.getByRole("button", { name: en.connect.tools[3].name }));
+    expect(open().indexOf("true")).toBe(3);
+    expect(open().filter((shown) => shown === "true")).toHaveLength(1);
+  });
+
+  it("shows the chat of the request chosen, with its figures filled in", () => {
+    const { container } = render(createElement(AskStore, { copy: en.connect.assistant, exampleLabel: en.connect.exampleLabel, locale: "en" }));
+    expect(container.textContent).not.toMatch(/[{}]/);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en.connect.assistant.tasks.sales.title) }));
+    const shown = container.querySelectorAll<HTMLElement>(".talks [data-shown='true']");
+    expect(shown).toHaveLength(1);
+    expect(shown[0].textContent).toContain(en.connect.assistant.tasks.sales.reply);
+  });
+
+  it("names the plans that have the chat only where some have it and some have not", () => {
+    const having = (features: PublicOffer["plans"][number]["features"][]) => ({ ...offer, plans: features.map((list, i) => ({ ...offer.plans[0], name: `Plan ${i + 1}`, features: list })) });
+    expect(plansWith(having([["funnels"], ["api_access"], ["api_access"]]), "api_access", "en")).toBe("Plan 2 and Plan 3");
+    expect(plansWith(having([["api_access"], ["api_access"]]), "api_access", "en")).toBeNull();
+    expect(plansWith(null, "api_access", "en")).toBeNull();
+  });
+});
+
+describe("the dashboard's screens", () => {
+  it("come in the page's two themes, the first screen alone until another is opened", () => {
+    const { container } = render(createElement(DashboardShow, { copy: en.dashboard, locale: "en" }));
+    const pictures = [...container.querySelectorAll<HTMLImageElement>(".zm-dview img")];
+    expect(pictures).toHaveLength(8);
+    expect(pictures.filter((picture) => !picture.hidden).map((picture) => picture.className)).toEqual(["is-light on", "is-dark on"]);
   });
 });
 
@@ -181,7 +273,7 @@ describe("the home page's header", () => {
   it("links each section by the id the other pages' header uses", () => {
     renderHeader();
     const nav = screen.getAllByRole("navigation", { name: en.nav.primaryLabel })[0];
-    expect([...nav.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["#templates", "#benefits", "#how", "#growth", "#pricing", "#faq"]);
+    expect([...nav.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["#templates", "#benefits", "#how", "#integrations", "#pricing", "#faq"]);
     expect([...nav.querySelectorAll("a")].every((a) => a.dataset.nav === a.getAttribute("href")!.slice(1))).toBe(true);
   });
 
@@ -212,6 +304,29 @@ describe("the stores gallery", () => {
     render(createElement(StoreShowcase, { copy: en.templates, locale: "en" }));
     const first = screen.getAllByRole("link", { name: en.templates.view })[0];
     expect(first.getAttribute("href")).toBe(`/stores/full/look-${GALLERY[0].look}-en-desk.webp`);
+  });
+});
+
+describe("the store viewer", () => {
+  const open = (look: string) => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    const at = GALLERY.findIndex((store) => store.look === look);
+    return render(createElement(StoreViewer, { copy: en.templates, locale: "en", list: [at], at, onMove() {}, onClose() {} })).container;
+  };
+
+  it("leads to a merchant's own store, and does not offer it as a template", () => {
+    const text = open("26");
+    expect(text.querySelector('a[target="_blank"]')?.getAttribute("href")).toBe(`https://${LIVE_STORES["26"].host}`);
+    expect(text.textContent).toContain(en.templates.liveBadge);
+    expect(text.textContent).not.toContain(en.templates.useTemplate);
+  });
+
+  it("offers a template to start with", () => {
+    const text = open("19");
+    expect(text.querySelector('a[target="_blank"]')).toBeNull();
+    expect(text.textContent).toContain(en.templates.useTemplate);
   });
 });
 

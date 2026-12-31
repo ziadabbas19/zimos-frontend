@@ -11,12 +11,13 @@ import {
   GALLERY_LOOKS,
   HERO_LOOKS,
   HERO_PHONES,
-  JOURNEY_LOOK,
-  JOURNEY_SHOT,
+  LIVE_STORES,
   OWN_LOOKS,
   SHOT_CREDITS,
   STORE_KINDS,
+  cardShot,
   galleryShot,
+  heroShot,
 } from "./store-shots";
 
 /**
@@ -25,11 +26,11 @@ import {
  * the credits page writes SHOT_CREDITS, copied from the storefront's
  * XS_CREDITS, for the imported ones. So every look shown anywhere on the
  * page must be one of the gallery's, with its credit unless it is ZIMOS's
- * own — and 07 and 11, whose pictures' licence is unclear, are shown nowhere
+ * own or a merchant's (LIVE_STORES) — and 07 and 11, whose pictures' licence is unclear, are shown nowhere
  * (the owner, 2026-10-23).
  */
-const ELSEWHERE = [...HERO_LOOKS, ...HERO_PHONES, JOURNEY_LOOK];
-const IMPORTED = GALLERY_LOOKS.filter((look) => !OWN_LOOKS.includes(look));
+const ELSEWHERE = [...HERO_LOOKS, ...HERO_PHONES];
+const IMPORTED = GALLERY_LOOKS.filter((look) => !OWN_LOOKS.includes(look) && !LIVE_STORES[look]);
 const WITHHELD = ["07", "11"];
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), "../../public");
 
@@ -40,18 +41,17 @@ describe("the gallery's stores", () => {
     for (const { look, kind } of GALLERY) expect(STORE_KINDS, `look ${look}`).toContain(kind);
   });
 
-  it("open on six of more than one kind, an Arabic design of ZIMOS's own first", () => {
+  it("open on six of more than one kind, the merchants' own stores among them", () => {
     const first = GALLERY.slice(0, GALLERY_FIRST);
-    expect(OWN_LOOKS).toContain(first[0].look);
+    for (const look of Object.keys(LIVE_STORES)) expect(first.map((store) => store.look)).toContain(look);
     expect(new Set(first.map((store) => store.kind)).size).toBeGreaterThanOrEqual(4);
   });
 
-  it("each have their four pictures on disk, in both languages", () => {
+  it("each have their pictures on disk, in both languages", () => {
     for (const look of GALLERY_LOOKS) {
       for (const locale of locales) {
         for (const device of ["desk", "phone"] as const) {
-          for (const size of ["card", "full"] as const) {
-            const src = galleryShot(look, locale, device, size);
+          for (const src of [cardShot(look, locale, device), galleryShot(look, locale, device, "full")]) {
             expect(existsSync(join(PUBLIC, src)), src).toBe(true);
           }
         }
@@ -76,22 +76,35 @@ describe("the gallery's stores", () => {
   });
 });
 
-describe("the hero's and the journey's stores", () => {
-  it("keeps three stores on the hero's laptop and three on its phones", () => {
+describe("the hero's stores", () => {
+  it("are three on the laptop and one on each phone, no store twice", () => {
     expect(HERO_LOOKS).toHaveLength(3);
-    expect(HERO_PHONES).toHaveLength(3);
+    expect(HERO_PHONES).toHaveLength(2);
+    expect(new Set(ELSEWHERE).size).toBe(ELSEWHERE.length);
+  });
+
+  it("have their pictures on disk, in both languages and both widths", () => {
+    for (const locale of locales) {
+      const pictures = [
+        ...HERO_LOOKS.flatMap((look) => heroShot(look, locale).srcSet.split(", ").map((part) => part.split(" ")[0])),
+        ...HERO_PHONES.map((look) => cardShot(look, locale, "phone")),
+        ...Object.keys(LIVE_STORES).map((look) => cardShot(look, locale, "desk")),
+      ];
+      for (const src of pictures) expect(existsSync(join(PUBLIC, src)), src).toBe(true);
+    }
   });
 
   it("are gallery stores", () => {
     for (const look of ELSEWHERE) expect(GALLERY_LOOKS, `look ${look}`).toContain(look);
   });
-
-  it("has the journey's picture on disk", () => {
-    expect(existsSync(join(PUBLIC, JOURNEY_SHOT)), JOURNEY_SHOT).toBe(true);
-  });
 });
 
 describe("store shot credits", () => {
+  it("cover the design a merchant's store is dressed in: Khatab's is 15's", () => {
+    expect(SHOT_CREDITS["15"].name).toBe("Electro");
+    expect(GALLERY_LOOKS).toContain("15");
+  });
+
   it("cover every imported look shown, and nothing else", () => {
     expect(Object.keys(SHOT_CREDITS).sort()).toEqual([...IMPORTED].sort());
   });

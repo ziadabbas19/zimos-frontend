@@ -3,14 +3,23 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
+import { asset } from "@/lib/asset";
 import { Arrow } from "./duo-icons";
+import { Keyed } from "./keyed";
 import { SectionLabel } from "./section-label";
 
 const two = (n: number) => String(n).padStart(2, "0");
 
+const THEMES = ["light", "dark"] as const;
+/** The day the screens were captured, in their names: new ones get a new name, so no page shows an old one. */
+const TAKEN = "20261229";
+
+/** One screen of the dashboard, 1200 or 1640 wide. */
+const shot = (id: string, locale: Locale, theme: string, width: number) => asset(`/product/${id}-desk-${locale}-${theme}-${TAKEN}-${width}.webp`);
+
 /**
- * Real screens of the dashboard (public/product, one set per language) on
- * the panel that follows the theme (light blue by day, night blue by
+ * Real screens of the dashboard (public/product, one set per language and
+ * theme: the page's own shows, the other is not fetched) on the panel that follows the theme (light blue by day, night blue by
  * night), one at a time in a browser frame: the screens' names are tabs,
  * a counter with two arrows moves through them too, and under the frame
  * are the open screen's number, name and line.
@@ -56,9 +65,11 @@ export function DashboardShow({ copy, locale }: { copy: Dictionary["dashboard"];
       <div className="zm-in zm-dwrap">
         <header className="zm-dhead rv">
           <div>
-            <SectionLabel n="05" text={copy.kicker} />
+            <SectionLabel n="06" text={copy.kicker} />
             <h2 id="zm-show">{copy.heading}</h2>
-            <p>{copy.intro}</p>
+            <p>
+              <Keyed text={copy.intro} />
+            </p>
           </div>
           <div className="zm-dnav">
             <span className="ltr" aria-hidden>
@@ -103,25 +114,26 @@ export function DashboardShow({ copy, locale }: { copy: Dictionary["dashboard"];
               <span className="ltr">app.zimos.co</span>
             </div>
             <div className="zm-dview" role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${open.id}`}>
-              {tabs.map((tab, i) => (
-                // A plain img: the captures are already sized and compressed, 1440 wide,
-                // and the 2880 one only for a screen that draws them that sharp.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={tab.id}
-                  className={i === at ? "on" : undefined}
-                  src={`/product/${tab.id}-${locale}-1440.webp`}
-                  srcSet={`/product/${tab.id}-${locale}-1440.webp 1440w, /product/${tab.id}-${locale}.webp 2880w`}
-                  sizes="(min-width: 1024px) 760px, 100vw"
-                  width={1440}
-                  height={900}
-                  alt={i === at ? tab.alt : ""}
-                  aria-hidden={i === at ? undefined : true}
-                  hidden={!seen.includes(i)}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ))}
+              {tabs.map((tab, i) =>
+                THEMES.map((theme) => (
+                  // A plain img: the captures are already sized and compressed.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={`${tab.id}-${theme}`}
+                    className={i === at ? `is-${theme} on` : `is-${theme}`}
+                    src={shot(tab.id, locale, theme, 1200)}
+                    srcSet={`${shot(tab.id, locale, theme, 1200)} 1200w, ${shot(tab.id, locale, theme, 1640)} 1640w`}
+                    sizes="(min-width: 1296px) 1184px, 100vw"
+                    width={1200}
+                    height={750}
+                    alt={i === at ? tab.alt : ""}
+                    aria-hidden={i === at ? undefined : true}
+                    hidden={!seen.includes(i)}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )),
+              )}
               {playing ? <i key={at} className="zm-dclock" aria-hidden onAnimationEnd={() => show((at + 1) % count)} /> : null}
             </div>
           </div>
@@ -130,13 +142,11 @@ export function DashboardShow({ copy, locale }: { copy: Dictionary["dashboard"];
               {two(at + 1)}
             </span>
             <div key={at}>
-              <b>{open.label}</b>
+              <b>{open.title}</b>
               <span>{open.blurb}</span>
             </div>
           </figcaption>
         </figure>
-
-        <p className="zm-cap">{copy.caption}</p>
       </div>
     </section>
   );

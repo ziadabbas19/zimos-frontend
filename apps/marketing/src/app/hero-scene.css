@@ -97,8 +97,11 @@
   mask: radial-gradient(120% 100% at 50% 0, #000 62%, #0000);
 }
 
+/* Its top edge is a fixed way over the hero, not a share of its height: the
+   words taking their own font make the hero a little taller, and nothing
+   that was on screen moves for it. */
 .zs-mesh {
-  inset: -10%;
+  inset: -90px -10%;
   background:
     radial-gradient(40% 45% at 20% 25%, var(--m1), #0000 70%),
     radial-gradient(35% 40% at 80% 20%, var(--m2), #0000 70%),

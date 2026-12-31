@@ -47,12 +47,12 @@ describe("the pricing page", () => {
     await renderPage("ar");
 
     expect(screen.getByRole("heading", { level: 2, name: "الدفع لكل طلب" })).toBeTruthy();
-    expect(screen.getByText("أول ١٠ طلبات مجانا")).toBeTruthy();
+    expect(screen.getByText("أول 10 طلبات مجانا")).toBeTruthy();
     expect(screen.getByText(/أو تدفع لكل طلب فقط دون اشتراك/)).toBeTruthy();
 
     expect(screen.getByRole("heading", { level: 2, name: "أسئلة عن الدفع لكل طلب" })).toBeTruthy();
     expect(screen.getByText("ماذا يحدث بعد انتهاء الطلبات المجانية؟")).toBeTruthy();
-    expect(screen.getByText(/بعد أول ١٠ طلبات، يتم خصم/)).toBeTruthy();
+    expect(screen.getByText(/بعد أول 10 طلبات، يتم خصم/)).toBeTruthy();
     expect(screen.getByText("هل ينتهي رصيدي؟")).toBeTruthy();
     expect(screen.getByText("لا. رصيدك لا تنتهي صلاحيته ولا يقل بمرور الوقت.")).toBeTruthy();
     expect(screen.getByText(/^عند تأكيد الطلب، أو عند وصول دفعه/)).toBeTruthy();

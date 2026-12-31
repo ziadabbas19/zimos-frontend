@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import "../../landing.css";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { SiteFooter } from "@/components/site-footer";
@@ -19,12 +20,7 @@ const RESOURCES = [
   { name: "Phosphor Icons", href: "https://phosphoricons.com", licence: "MIT" },
   { name: "Fluent Emoji (Microsoft)", href: "https://github.com/microsoft/fluentui-emoji", licence: "MIT" },
   { name: "Unsplash", href: "https://unsplash.com/license", licence: "Unsplash License" },
-  { name: "IBM Plex Sans", href: "https://fonts.google.com/specimen/IBM+Plex+Sans", licence: "SIL Open Font License 1.1" },
-  {
-    name: "IBM Plex Sans Arabic",
-    href: "https://fonts.google.com/specimen/IBM+Plex+Sans+Arabic",
-    licence: "SIL Open Font License 1.1",
-  },
+  { name: "Alexandria", href: "https://fonts.google.com/specimen/Alexandria", licence: "SIL Open Font License 1.1" },
 ];
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

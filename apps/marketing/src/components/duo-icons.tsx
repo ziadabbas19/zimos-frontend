@@ -5,7 +5,7 @@ import type { ReactNode, SVGProps } from "react";
  * phosphoricons.com), duotone weight where there is a light layer. The content
  * icons are the colour set in color-icon.tsx. On a 256 grid, filled with
  * currentColor; the light layer carries `ph-duo` and takes its colour from
- * `--duo` (landing.css).
+ * `--duo` (kit.css).
  * Generated from @phosphor-icons/core 2.1.1 — add an icon the same way rather
  * than drawing one.
  */

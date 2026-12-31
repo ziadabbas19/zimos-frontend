@@ -4,20 +4,21 @@ import { preload } from "react-dom";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { REGISTER_URL } from "@/lib/urls";
-import { HERO_LOOKS, HERO_PHONES, galleryShot } from "@/lib/store-shots";
+import { HERO_LOOKS, HERO_PHONES, cardShot, heroShot } from "@/lib/store-shots";
 import { Arrow, Check } from "./duo-icons";
 import { HeroScene } from "./hero-scene";
+import { Keyed } from "./keyed";
 
 const nth = (name: "--i" | "--k", i: number) => ({ [name]: i }) as CSSProperties;
 
-/** The phones at the laptop's two sides: the first and the last of HERO_PHONES. */
-const PHONES = [HERO_PHONES[0], HERO_PHONES[HERO_PHONES.length - 1]] as const;
+/** How wide the laptop is drawn (home.css `--lap`): it is held by the hero's height on a computer. */
+const LAPTOP = "(min-width: 1600px) 56vw, (min-width: 1024px) 45vw, 62vw";
 
 /**
  * The page's opening, one screen high on a computer, edge to edge under the
  * floating header: the scene (hero-scene.tsx) behind and around, the words
- * in their own block at the top — the pill, the title in two lines, one
- * paragraph, the two ways in, three ticks — and under them, in the space
+ * in their own block at the top — the title in two lines, one paragraph,
+ * the two ways in, three ticks — and under them, in the space
  * left (home.css `.zm-stage`, a size container), real stores on real
  * devices: a laptop turning from one store to the next (CSS only), a store
  * on a phone at each side, and nothing over them: the stores are what is
@@ -28,8 +29,9 @@ const PHONES = [HERO_PHONES[0], HERO_PHONES[HERO_PHONES.length - 1]] as const;
  * holds, and the laptop keeps its two phones.
  */
 export function Hero({ copy, locale }: { copy: Dictionary["hero"]; locale: Locale }) {
-  // The laptop's first store is the page's largest picture: fetched first, and not on a phone, where the laptop is small.
-  preload(galleryShot(HERO_LOOKS[0], locale, "desk", "card"), { as: "image", fetchPriority: "high", media: "(min-width: 640px)" });
+  // The laptop's first store is the page's largest picture: fetched first.
+  const first = heroShot(HERO_LOOKS[0], locale);
+  preload(first.src, { as: "image", fetchPriority: "high", imageSrcSet: first.srcSet, imageSizes: LAPTOP });
   const lines = [...copy.lines, copy.accent];
 
   return (
@@ -37,10 +39,6 @@ export function Hero({ copy, locale }: { copy: Dictionary["hero"]; locale: Local
       <HeroScene copy={copy.scene} />
 
       <div className="zm-hero-copy">
-        <p className="zm-pill">
-          <i aria-hidden />
-          {copy.badge}
-        </p>
         <h1 className="zm-h1" id="zm-h1">
           {lines.map((line, i) => (
             <span key={line} className="ln">
@@ -50,7 +48,9 @@ export function Hero({ copy, locale }: { copy: Dictionary["hero"]; locale: Local
             </span>
           ))}
         </h1>
-        <p className="zm-hero-sub">{copy.body}</p>
+        <p className="zm-hero-sub">
+          <Keyed text={copy.body} />
+        </p>
 
         <div className="zm-ctas">
           <a className="zm-btn zm-btn--volt" href={REGISTER_URL} data-mag="">
@@ -75,7 +75,7 @@ export function Hero({ copy, locale }: { copy: Dictionary["hero"]; locale: Local
       <div className="zm-stage">
         {/* Lazy: the laptop's first store comes first. */}
         <span className="zm-ph zm-ph--l" aria-hidden>
-          <img src={galleryShot(PHONES[0], locale, "phone", "card")} width={260} height={520} alt="" loading="lazy" decoding="async" />
+          <img src={cardShot(HERO_PHONES[0], locale, "phone")} width={260} height={520} alt="" loading="lazy" decoding="async" />
         </span>
 
         <figure className="zm-laptop">
@@ -84,7 +84,8 @@ export function Hero({ copy, locale }: { copy: Dictionary["hero"]; locale: Local
               {HERO_LOOKS.map((look, i) => (
                 <img
                   key={look}
-                  src={galleryShot(look, locale, "desk", "card")}
+                  {...heroShot(look, locale)}
+                  sizes={LAPTOP}
                   width={720}
                   height={450}
                   alt={i === 0 ? copy.imageAlt : ""}
@@ -100,7 +101,7 @@ export function Hero({ copy, locale }: { copy: Dictionary["hero"]; locale: Local
         </figure>
 
         <span className="zm-ph zm-ph--r" aria-hidden>
-          <img src={galleryShot(PHONES[1], locale, "phone", "card")} width={260} height={520} alt="" loading="lazy" decoding="async" />
+          <img src={cardShot(HERO_PHONES[1], locale, "phone")} width={260} height={520} alt="" loading="lazy" decoding="async" />
         </span>
       </div>
 
