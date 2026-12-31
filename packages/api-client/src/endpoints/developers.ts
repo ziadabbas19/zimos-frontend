@@ -48,6 +48,9 @@ export type ApiKeyScope =
   | "analytics:read"
   // An AI assistant's key, and what only one of those does (endpoints/assistants.ts).
   | "mcp"
+  | "profit:read"
+  | "reviews:read"
+  | "reviews:write"
   | "store:edit"
   | "store:publish";
 

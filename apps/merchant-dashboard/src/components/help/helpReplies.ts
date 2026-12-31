@@ -524,8 +524,8 @@ export const ALL_HELP_REPLIES: readonly HelpReply[] = [
     topic: "settings",
     question: { en: "Can I connect Claude or ChatGPT to my store?", ar: "هل أستطيع ربط Claude أو ChatGPT بمتجري؟" },
     answer: {
-      en: "Yes. In Settings, open «API keys and webhooks»: copy the connection address under «AI assistants» into your assistant, press Connect, and choose what it may do. It never sees customers' details, and you can disconnect it there at any time.",
-      ar: "نعم. في الإعدادات افتح «مفاتيح API وروابط الربط»: انسخ رابط الاتصال تحت «مساعدات الذكاء الاصطناعي» إلى المساعد، واضغط ربط، واختر المسموح له. لا يرى بيانات العملاء، ويمكنك فصله من هناك في أي وقت.",
+      en: "Yes. In Settings, open «API keys and webhooks»: copy the connection address under «AI assistants» into your assistant, press Connect, and choose what it may do. It never sees customers' details, and you can change what it may do or disconnect it there at any time.",
+      ar: "نعم. في الإعدادات افتح «مفاتيح API وروابط الربط»: انسخ رابط الاتصال تحت «مساعدات الذكاء الاصطناعي» إلى المساعد، واضغط ربط، واختر المسموح له. لا يرى بيانات العملاء، ويمكنك تغيير المسموح له أو فصله من هناك في أي وقت.",
     },
     to: "/settings?tab=developers",
     when: MCP_ENABLED,

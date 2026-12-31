@@ -1,16 +1,19 @@
 import { useState } from "react";
-import { ApiError, assistantsServer, developersListApiKeys, developersRevokeApiKey, type ApiKeyDto } from "@store-builder/api-client";
+import { Alert, Button } from "@store-builder/ui";
+import { ApiError, assistantsServer, assistantsSetAccess, developersListApiKeys, developersRevokeApiKey, type ApiKeyDto, type ApiKeyScope } from "@store-builder/api-client";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { IconCheck, IconCopy, IconLinkOff, IconSparkle } from "@/components/icons";
+import { IconCheck, IconCopy, IconLinkOff, IconSliders, IconSparkle } from "@/components/icons";
 import { IconButton } from "@/components/IconButton";
 import { BrandMark } from "@/components/BrandMark";
 import { DataState } from "@/components/DataState";
 import { HelpMark } from "@/components/HelpMark";
+import { Modal } from "@/components/Modal";
 import { PlanFeatureNotice } from "@/components/PlanFeatureNotice";
 import { Segmented } from "@/components/Segmented";
 import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
+import { ACCESS_AREAS, accessOf, scopesOf } from "@/lib/assistantAccess";
 import { isAssistantKey } from "@/lib/assistantKeys";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useAsync } from "@/lib/useAsync";
@@ -18,6 +21,7 @@ import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatDateTime } from "@/lib/dates";
 import { copyOrThrow } from "@/lib/clipboard";
+import { ACCESS_STRINGS, AssistantAccessPicker } from "./AssistantAccessPicker";
 
 const STRINGS = {
   en: {
@@ -48,6 +52,14 @@ const STRINGS = {
     neverUsed: "Never used",
     by: "connected by {name}",
     mayPublish: "may publish",
+    reaches: "Reaches: {areas}",
+    and: ", ",
+    change: "Change what it may do",
+    accessTitle: "What {name} may do",
+    accessNote: "Saved changes apply right away. To use access you add, start a new chat with the assistant.",
+    save: "Save",
+    saving: "Saving…",
+    saved: "Access saved",
     disconnect: "Disconnect",
     disconnecting: "Disconnecting…",
     cancel: "Cancel",
@@ -83,6 +95,14 @@ const STRINGS = {
     neverUsed: "لم يُستخدم",
     by: "ربطه {name}",
     mayPublish: "يمكنه النشر",
+    reaches: "يصل إلى: {areas}",
+    and: "، ",
+    change: "تغيير المسموح له",
+    accessTitle: "المسموح لـ {name}",
+    accessNote: "يُطبَّق التغيير فور حفظه. لاستخدام صلاحية أضفتها، ابدأ محادثة جديدة مع المساعد.",
+    save: "حفظ",
+    saving: "جارٍ الحفظ…",
+    saved: "تم حفظ الصلاحيات",
     disconnect: "فصل",
     disconnecting: "جارٍ الفصل…",
     cancel: "إلغاء",
@@ -129,6 +149,7 @@ const codeSteps = (url: string): Step[] => [{ say: "run", screen: `claude mcp ad
  */
 export function AssistantsPanel({ onForbidden, onChanged, start = "claude" }: { onForbidden: () => void; /** An assistant was disconnected. */ onChanged?: () => void; /** Whose steps are open first. */ start?: Assistant }) {
   const t = useT(STRINGS);
+  const areas = useT(ACCESS_STRINGS);
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
@@ -136,18 +157,24 @@ export function AssistantsPanel({ onForbidden, onChanged, start = "claude" }: { 
   const data = useAsync(async () => {
     try {
       const [server, { apiKeys }] = await Promise.all([assistantsServer(apiClient, workspaceId), developersListApiKeys(apiClient, workspaceId)]);
-      return { url: server.url, assistants: apiKeys.filter((key) => isAssistantKey(key) && !key.revokedAt) };
+      return { url: server.url, offered: server.scopes, assistants: apiKeys.filter((key) => isAssistantKey(key) && !key.revokedAt) };
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) onForbidden();
       throw err;
     }
   }, [workspaceId]);
+  const [changing, setChanging] = useState<ApiKeyDto | null>(null);
   const [leaving, setLeaving] = useState<ApiKeyDto | null>(null);
   const [copied, setCopied] = useState(false);
   const [assistant, setAssistant] = useState<Assistant>(start);
 
   const url = data.data?.url ?? "";
   const assistants = data.data?.assistants ?? [];
+
+  function reaches(key: ApiKeyDto) {
+    const access = accessOf(key.scopes);
+    return ACCESS_AREAS.filter((area) => access[area] !== "none").map((area) => areas[area]);
+  }
 
   async function copy() {
     try {
@@ -244,7 +271,9 @@ export function AssistantsPanel({ onForbidden, onChanged, start = "claude" }: { 
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
+                    {reaches(key).length > 0 && <p className="mt-0.5 text-xs text-ink-soft">{fmt(t.reaches, { areas: reaches(key).join(t.and) })}</p>}
                   </div>
+                  <IconButton icon={IconSliders} label={t.change} onClick={() => setChanging(key)} />
                   <IconButton icon={IconLinkOff} label={t.disconnect} className="text-danger hover:bg-danger-soft" onClick={() => setLeaving(key)} />
                 </li>
               ))}
@@ -252,6 +281,19 @@ export function AssistantsPanel({ onForbidden, onChanged, start = "claude" }: { 
           )}
         </DataState>
       </div>
+
+      {changing && (
+        <AccessDialog
+          assistant={changing}
+          offered={data.data?.offered ?? []}
+          onClose={() => setChanging(null)}
+          onSaved={() => {
+            setChanging(null);
+            toast.success(t.saved);
+            void data.refresh({ silent: true });
+          }}
+        />
+      )}
 
       <ConfirmDialog
         open={leaving !== null}
@@ -276,5 +318,56 @@ export function AssistantsPanel({ onForbidden, onChanged, start = "claude" }: { 
         }}
       />
     </div>
+  );
+}
+
+/** Changes what a connected assistant may do. The connection stays. */
+function AccessDialog({ assistant, offered, onClose, onSaved }: { assistant: ApiKeyDto; offered: ApiKeyScope[]; onClose: () => void; onSaved: () => void }) {
+  const t = useT(STRINGS);
+  const workspaceId = useWorkspaceId();
+  const errorMessage = useErrorMessage();
+  const [access, setAccess] = useState(() => accessOf(assistant.scopes));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const before = accessOf(assistant.scopes);
+  const dirty = ACCESS_AREAS.some((area) => access[area] !== before[area]);
+  const scopes = scopesOf(access, offered);
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    try {
+      await assistantsSetAccess(apiClient, workspaceId, assistant.id, scopes);
+      onSaved();
+    } catch (err) {
+      setError(errorMessage(err));
+      setBusy(false);
+    }
+  }
+
+  const title = fmt(t.accessTitle, { name: assistant.name });
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={title}
+      dirty={dirty}
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose} disabled={busy}>
+            {t.cancel}
+          </Button>
+          <Button onClick={() => void save()} disabled={busy || !dirty || scopes.length === 0}>
+            {busy ? t.saving : t.save}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-3">
+        <AssistantAccessPicker label={title} hideLabel value={access} onChange={setAccess} offered={offered} />
+        <p className="text-xs text-ink-soft">{t.accessNote}</p>
+        {error && <Alert variant="danger">{error}</Alert>}
+      </div>
+    </Modal>
   );
 }

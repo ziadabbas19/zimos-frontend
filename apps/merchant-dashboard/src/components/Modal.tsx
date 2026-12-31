@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@store-builder/ui";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -25,6 +25,9 @@ interface ModalProps {
   /** Something in it is not saved: Escape and a click beside it ask before it goes. The dialog's own Cancel does not. */
   dirty?: boolean;
 }
+
+/** Where the dialog this one was opened from is drawn, or null when there is none. */
+const Around = createContext<HTMLElement | null>(null);
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]';
 
@@ -58,12 +61,15 @@ function keepFocusInside(event: ReactKeyboardEvent<HTMLDivElement>) {
  * a bar, panel or dialog around it with backdrop-filter or a transform would
  * otherwise hold the fixed backdrop to its own box and cut the dialog off.
  * The target is picked once per instance, on first open, so the dialog's
- * content is never remounted under the merchant. Focus moves into the dialog
- * when it opens, stays there, and goes back where it was when it closes.
+ * content is never remounted under the merchant. A dialog opened from another
+ * uses the same target: a dialog that opens with the page is drawn in <body>,
+ * above the overlay root, and would cover the second one. Focus moves into the
+ * dialog when it opens, stays there, and goes back where it was when it closes.
  * Of two dialogs one over the other, Escape closes the one on top.
  */
 export function Modal({ open, onClose, title, header, description, children, footer, className, holdOpen = false, dirty = false }: ModalProps) {
   const [asking, setAsking] = useState(false);
+  const around = useContext(Around);
   const target = useRef<HTMLElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   // Read while rendering: by the time an effect runs, a field with autoFocus has taken the focus.
@@ -103,7 +109,7 @@ export function Modal({ open, onClose, title, header, description, children, foo
   }, [open, onClose, dirty]);
 
   if (!open) return null;
-  target.current ??= overlayTarget();
+  target.current ??= around ?? overlayTarget();
 
   const dialog = createPortal(
     <div
@@ -140,7 +146,7 @@ export function Modal({ open, onClose, title, header, description, children, foo
     target.current
   );
   return (
-    <>
+    <Around.Provider value={target.current}>
       {dialog}
       {dirty && (
         <AskDiscard
@@ -152,7 +158,7 @@ export function Modal({ open, onClose, title, header, description, children, foo
           }}
         />
       )}
-    </>
+    </Around.Provider>
   );
 }
 

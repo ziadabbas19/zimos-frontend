@@ -70,6 +70,25 @@ describe("overlay root", () => {
     expect(document.body).toContainElement(dialog);
   });
 
+  it("draws a dialog over the one it was opened from, also when the first opened with the page", () => {
+    const page = (second: boolean) => (
+      <>
+        <Modal open onClose={() => undefined} title="Claude">
+          <Modal open={second} onClose={() => undefined} title="What it may do">
+            body
+          </Modal>
+        </Modal>
+        <OverlayRoot />
+      </>
+    );
+    const { rerender } = render(page(false));
+    rerender(page(true));
+    const [under, over] = screen.getAllByRole("dialog");
+    expect(under).toHaveAccessibleName("Claude");
+    expect(over).toHaveAccessibleName("What it may do");
+    expect(over.parentElement?.parentElement).toBe(under.parentElement?.parentElement);
+  });
+
   it("draws a Popover outside its bar, closes on Escape and on a click outside", () => {
     const onClose = vi.fn();
     function Harness() {
