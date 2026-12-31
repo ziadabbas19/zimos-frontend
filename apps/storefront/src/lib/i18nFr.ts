@@ -164,6 +164,8 @@ export const fr: Dictionary = {
     back: "Retour à la boutique",
     compareAt: "Avant",
     stickyOrder: "Commander — paiement à la livraison",
+    sample: "Exemple, non disponible à la vente",
+    sampleNote: "Ce produit est un exemple. Il ne peut pas être commandé.",
     gallery: "Photos du produit",
     zoomImage: "Agrandir la photo",
     previousImage: "Photo précédente",

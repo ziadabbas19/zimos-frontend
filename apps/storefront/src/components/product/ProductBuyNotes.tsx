@@ -1,6 +1,6 @@
 "use client";
 
-import type { StorefrontPreorder } from "@store-builder/api-client";
+import { isSampleProduct, type StorefrontPreorder } from "@store-builder/api-client";
 import { useStore } from "@/lib/StoreContext";
 import { formatShopDay, limitLines } from "@/lib/buyInfo";
 import { PURCHASE_LIMITS_ENABLED } from "@/lib/features";
@@ -22,6 +22,12 @@ export function ProductBuyNotes({ product, preorder }: { product: unknown; preor
   const days = store?.deliveryDays && !preorder ? store.delivery?.days : null;
   return (
     <>
+      {/* One the store opened with (gallery/starterStore in the dashboard): shown, not sold. */}
+      {isSampleProduct(product) && (
+        <p className="mt-2 rounded-xl border border-primary/25 bg-primary-soft px-3.5 py-2.5 text-sm text-ink" role="status">
+          {t.product.sampleNote}
+        </p>
+      )}
       {preorder && (
         <div className="mt-2 rounded-xl border border-primary/25 bg-primary-soft px-3.5 py-2.5 text-sm" role="status">
           <p className="flex items-center gap-1.5 font-semibold text-primary">

@@ -36,6 +36,7 @@ import {
 } from "@/lib/features";
 import type { CatalogProduct } from "@store-builder/api-client";
 import { ProductPageSettingsSection } from "./components/ProductPageSettingsSection";
+import { SampleProductCard } from "./components/SampleProducts";
 import { ProductSeoSection } from "./components/ProductSeoSection";
 import { ProductOptionsDisplaySection } from "./components/ProductOptionsDisplaySection";
 import { ProductCmsSection } from "./components/ProductCmsSection";
@@ -130,6 +131,7 @@ export function ProductEditPage() {
                   {data.status === "archived" ? t.noActiveVariantArchived : t.noActiveVariant}
                 </p>
               )}
+              <SampleProductCard product={data as unknown as CatalogProduct} onChanged={reload} />
               <ProductDetailsForm mode="edit" product={data} onSaved={reload} />
               <ProductImagesSection
                 mode="edit"

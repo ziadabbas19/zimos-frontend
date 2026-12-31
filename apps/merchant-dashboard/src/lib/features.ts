@@ -429,3 +429,11 @@ export const APPS_ENABLED = import.meta.env.VITE_APPS_ENABLED === "true";
  * signed in is the API's SESSION_TTL_DAYS. Off: one account at a time.
  */
 export const MULTI_ACCOUNT_ENABLED = import.meta.env.VITE_MULTI_ACCOUNT_ENABLED === "true";
+
+/**
+ * A new store opens on the template of its trade with sample products,
+ * already published (pages/website/gallery/starterStore.ts), instead of the
+ * bare page that stands in for a store with no site. No API switch, but turn
+ * on once the API knows sample products (its catalog/sampleProducts.js).
+ */
+export const STARTER_STORE_ENABLED = import.meta.env.VITE_STARTER_STORE_ENABLED === "true";

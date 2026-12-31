@@ -3,7 +3,7 @@ import type {
   StorefrontProduct,
   StorefrontVariant,
 } from "@store-builder/api-client";
-import { parseMoney } from "@store-builder/api-client";
+import { isSampleProduct, parseMoney } from "@store-builder/api-client";
 
 /**
  * Pure helpers over the public product shapes. Safe on server and client.
@@ -49,10 +49,12 @@ export function defaultOfferOf(product: StorefrontProduct): StorefrontOffer | un
 
 /**
  * Something to fill in or pick before it goes into the cart — custom fields or
- * menu options — so a one-tap add sends the shopper to the product page instead.
+ * menu options — so a one-tap add sends the shopper to the product page instead. So does a
+ * sample, which can't be added: its page says why.
  */
 export function needsProductPage(product: Pick<StorefrontProduct, "customFields" | "optionGroups" | "hasOptionGroups">): boolean {
   return Boolean(
+    isSampleProduct(product) ||
     (product.customFields && product.customFields.length > 0) ||
       product.hasOptionGroups ||
       (product.optionGroups && product.optionGroups.length > 0)

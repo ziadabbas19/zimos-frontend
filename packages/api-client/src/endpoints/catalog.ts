@@ -48,6 +48,8 @@ export interface ProductPageSettings {
   hide_quantity_selector: boolean;
   /** Left out of every listing; opens by its link only. */
   hidden: boolean;
+  /** Came with the store to fill its first page: shown, but nobody can order it (422 SAMPLE_PRODUCT). */
+  sample: boolean;
   hide_related_products: boolean;
   landing_page_id: string | null;
   /** A real deadline: after it the server sells at the compare-at price. */
@@ -67,6 +69,7 @@ export const PRODUCT_PAGE_SETTINGS_DEFAULTS: ProductPageSettings = {
   hide_header: false,
   hide_quantity_selector: false,
   hidden: false,
+  sample: false,
   hide_related_products: false,
   landing_page_id: null,
   countdown: null,
@@ -503,13 +506,15 @@ export interface CatalogProductFilters {
   sku?: string;
   productType?: string;
   stock?: string;
+  /** Only the samples the store opened with, or only what is not one. */
+  sample?: boolean;
 }
 
 function filterQuery(filters: CatalogProductFilters): string {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
     const text = Array.isArray(value) ? value.join(",") : value;
-    if (text) query.set(key, String(text));
+    if (text != null && text !== "") query.set(key, String(text));
   }
   const qs = query.toString();
   return qs ? `?${qs}` : "";
@@ -571,6 +576,19 @@ export interface CatalogBulkDeleteResult {
 export type CatalogBulkDeleteRequest =
   | { mode: CatalogBulkDeleteMode; productIds: string[] }
   | { mode: CatalogBulkDeleteMode; filter: CatalogProductFilters & { createdBefore: string }; cursor?: string };
+
+/** A sample the store opened with, on the staff's product and on the shopper's. */
+export function isSampleProduct(product: unknown): boolean {
+  return (product as CatalogProductExtras | null)?.pageSettings?.sample === true;
+}
+
+/**
+ * Removes every sample for good, with the categories that held nothing else.
+ * `kept`: samples an order or a funnel holds.
+ */
+export async function catalogRemoveSamples(client: ApiClient, workspaceId: string): Promise<{ deleted: number; kept: number; collections: number }> {
+  return client.request(`${base(workspaceId)}/products/samples`, { method: "DELETE" });
+}
 
 /** The most product ids one bulk-delete request takes, and the size of a filter's chunk. */
 export const CATALOG_BULK_DELETE_CHUNK = 100;

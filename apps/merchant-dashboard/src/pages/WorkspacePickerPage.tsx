@@ -11,7 +11,7 @@ import { suggestSlug, storeHost, storeUrl } from "@/lib/storeAddress";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { StoresUnavailable } from "@/routes/RequireWorkspace";
 import { apiClient } from "@/lib/apiClient";
-import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
+import { MULTI_ACCOUNT_ENABLED, STARTER_STORE_ENABLED } from "@/lib/features";
 import { StoreAddressField } from "@/components/StoreAddressField";
 import { CopyButton } from "@/components/CopyButton";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -41,6 +41,7 @@ const STRINGS = {
     cancel: "Cancel",
     create: "Create store",
     creating: "Creating…",
+    opening: "Setting up your store…",
     createFailed: "Couldn't create the store. Try again.",
     limitStores: "You've reached your plan's store limit ({used} of {max}). Upgrade one of your stores' plans to add another.",
     limitDrafts: "Subscribe to one of your stores before starting another.",
@@ -48,6 +49,7 @@ const STRINGS = {
     planRequired: "Choose a plan for this store.",
     liveTitle: "{name} is live",
     liveBody: "Share this link with customers.",
+    samplesBody: "It opened with sample products of what you sell. Replace them with yours from Products; nobody can order a sample.",
     draftTitle: "{name} is ready to build",
     draftBody: "Your store is a draft. Subscribe when you're ready to publish it at this address.",
     addressError: "We couldn't give your store the address you picked. {error} It was created at the address below instead.",
@@ -71,6 +73,7 @@ const STRINGS = {
     cancel: "إلغاء",
     create: "إنشاء المتجر",
     creating: "جارٍ الإنشاء…",
+    opening: "نجهّز متجرك…",
     createFailed: "تعذّر إنشاء المتجر. حاول مرة أخرى.",
     limitStores: "بلغت الحد الأقصى لعدد المتاجر في خطتك ({used} من {max}). رقِّ خطة أحد متاجرك لإضافة متجر آخر.",
     limitDrafts: "اشترك في أحد متاجرك قبل بدء متجر جديد.",
@@ -78,6 +81,7 @@ const STRINGS = {
     planRequired: "اختر خطة لهذا المتجر.",
     liveTitle: "{name} يعمل الآن",
     liveBody: "شارك هذا الرابط مع عملائك.",
+    samplesBody: "فتحناه بمنتجات تجريبية من مجالك. ضع منتجاتك مكانها من صفحة المنتجات؛ ولا يمكن لأحد طلب منتج تجريبي.",
     draftTitle: "{name} جاهز للبناء",
     draftBody: "متجرك مسودة. اشترك عندما تكون جاهزًا لنشره على هذا العنوان.",
     addressError: "تعذّر منح متجرك العنوان الذي اخترته. {error} وأُنشئ على العنوان أدناه بدلًا منه.",
@@ -91,8 +95,8 @@ const STRINGS = {
 export function WorkspacePickerPage() {
   const t = useT(STRINGS);
   const { locale } = useLocale();
-  const { user } = useAuth();
-  const { workspaces, loading, error: listError, selectWorkspace, createWorkspace } = useWorkspace();
+  const { user, confirmed } = useAuth();
+  const { workspaces, loading, error: listError, selectWorkspace, createWorkspace, applySavedWorkspace } = useWorkspace();
   const navigate = useNavigate();
   const errorMessage = useErrorMessage();
   const addressId = useId();
@@ -105,7 +109,7 @@ export function WorkspacePickerPage() {
   // case needs no thought. Once they have edited it, it is theirs and the name
   // stops overwriting it.
   const [slugEdited, setSlugEdited] = useState(false);
-  // What the store sells: optional, one tap ("other" adds a few words).
+  // What the store sells: one tap ("other" adds a few words). Needed when the store opens by it.
   const [businessType, setBusinessType] = useState<BusinessType | null>(null);
   const [businessOther, setBusinessOther] = useState("");
   // Where it sells: this device's own country to start with, so a store is never left without one.
@@ -116,7 +120,7 @@ export function WorkspacePickerPage() {
   const [params] = useSearchParams();
   const [adding, setAdding] = useState(params.get("new") === "1");
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<{ workspace: Workspace; addressError?: string; draft: boolean } | null>(null);
+  const [created, setCreated] = useState<{ workspace: Workspace; addressError?: string; draft: boolean; samples: boolean } | null>(null);
   // While the server requires plans, a store after the first is created on a
   // plan chosen here (the first one takes the plan chosen at sign-up).
   const [plans, setPlans] = useState<PublicPlan[]>([]);
@@ -185,7 +189,18 @@ export function WorkspacePickerPage() {
       if (country) await storeDesignSaveCountry(apiClient, result.workspace.id, country).catch(() => null);
       // A store made while subscriptions are required starts as a draft.
       const access = await apiClient.getWorkspaceAccess(result.workspace.id).catch(() => null);
-      setCreated({ ...result, draft: Boolean(access?.draft) });
+      const draft = Boolean(access?.draft);
+      // The store is made either way; without its first site, its page asks for a template as before.
+      let samples = false;
+      if (STARTER_STORE_ENABLED) {
+        const publish = confirmed && access !== null && !draft;
+        const saved = await import("./website/gallery/starterStore")
+          .then(({ startStore }) => startStore(result.workspace, businessType, { publish }))
+          .catch(() => null);
+        if (saved) applySavedWorkspace(saved);
+        samples = publish && Boolean(saved);
+      }
+      setCreated({ ...result, draft, samples });
     } catch (err) {
       setError(describe(err));
     } finally {
@@ -201,7 +216,7 @@ export function WorkspacePickerPage() {
   // The address has to be known-good before the store is created: a store can
   // be moved afterwards, but the merchant should not find that out by being
   // given an address they didn't choose.
-  const canSubmit = name.trim().length > 0 && slugCheck.status === "available" && !creating;
+  const canSubmit = name.trim().length > 0 && slugCheck.status === "available" && (!STARTER_STORE_ENABLED || businessType !== null) && !creating;
 
   if (created) {
     return <StoreCreated {...created} onOpenDashboard={() => goToDashboard(created.workspace.id)} />;
@@ -282,6 +297,7 @@ export function WorkspacePickerPage() {
                   onChange={setBusinessType}
                   onOtherChange={setBusinessOther}
                   disabled={creating}
+                  starter={STARTER_STORE_ENABLED}
                 />
 
                 <div className="space-y-1.5">
@@ -307,7 +323,7 @@ export function WorkspacePickerPage() {
 
                 <div className="flex flex-wrap gap-3">
                   <Button type="submit" className="min-h-11" disabled={!canSubmit}>
-                    {creating ? t.creating : t.create}
+                    {creating ? (STARTER_STORE_ENABLED ? t.opening : t.creating) : t.create}
                   </Button>
                   {hasStores && (
                     <Button type="button" variant="outline" className="min-h-11" disabled={creating} onClick={closeForm}>
@@ -341,11 +357,14 @@ function StoreCreated({
   workspace,
   addressError,
   draft,
+  samples,
   onOpenDashboard,
 }: {
   workspace: Workspace;
   addressError?: string;
   draft: boolean;
+  /** It has its trade's sample products on it. */
+  samples: boolean;
   onOpenDashboard: () => void;
 }) {
   const t = useT(STRINGS);
@@ -361,6 +380,7 @@ function StoreCreated({
           {fmt(draft ? t.draftTitle : t.liveTitle, { name: workspace.name })}
         </h1>
         <p className="mt-2 text-sm text-ink-soft">{draft ? t.draftBody : t.liveBody}</p>
+        {samples && <p className="mt-1 text-sm text-ink-soft">{t.samplesBody}</p>}
 
         {addressError && (
           <Alert variant="danger" className="mt-6">
