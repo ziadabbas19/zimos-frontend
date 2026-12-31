@@ -91,6 +91,7 @@ export default async function StorePreviewPage({
           currency={store.currency}
           locale={locale}
           editable={editable}
+          funnelPreview={options?.funnel === true}
         />
       )}
       {options?.parentOrigin && (

@@ -133,6 +133,8 @@ function rules(selector: string, styles: DeviceStyles): string {
   );
 }
 
+const namesWidth = (styles: DeviceStyles) => Object.values(styles).some((style) => intIn(style?.width, 5, 100) !== null);
+
 function deviceStyles(raw: unknown): DeviceStyles | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const r = raw as Record<string, unknown>;
@@ -190,6 +192,8 @@ export function pageStyleSheet(tree: PageTree | null, siteStyles?: unknown): str
           if (ref) css += rules(selector, ref);
           const own = deviceStyles(s.style);
           if (own) css += rules(selector, own);
+          // A button hugs its words: given a width of its own, it takes it, not only the box around it.
+          if (element.type === "button" && [ref, own].some((styles) => styles && namesWidth(styles))) css += `${selector}>*{width:100%}`;
         }
       }
     }

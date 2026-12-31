@@ -7,6 +7,8 @@ export interface StoreGoods {
   pictures: readonly string[];
   /** The store's main colour as the editor has it now; undefined draws in the dashboard's own. */
   accent?: string;
+  /** The language the store is written in, for the pictures; undefined takes the editor's own. */
+  language?: "ar" | "en";
 }
 
 const NONE: StoreGoods = { pictures: [] };

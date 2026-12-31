@@ -252,6 +252,8 @@
   position: relative;
   order: -1;
   align-self: center;
+  /* Room for the two rules, so a long line wraps between them instead of widening the page. */
+  max-width: calc(100% - 110px);
   margin: 0 0 0.5rem;
   color: color-mix(in srgb, var(--xs-brand) 60%, var(--xs-ink));
   font-family: var(--xs-script);

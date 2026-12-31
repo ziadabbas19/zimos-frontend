@@ -523,9 +523,9 @@ export function draftOver(stored: UiFunnel, draft: UiFunnel): UiFunnel {
 
 // ------------------------------------------------- create / duplicate flows --
 
-export type StarterTemplateId = "blank" | "cod-single" | "blue-page" | "simple-page" | "single-product" | "cod-upsell" | "cod-bundle" | "upsell-downsell" | "lead-magnet";
+export type StarterTemplateId = "blank" | "cod-single" | "soft-page" | "home-page" | "cod-upsell" | "upsell-downsell" | "lead-magnet";
 
-export const STARTER_TEMPLATE_IDS: StarterTemplateId[] = ["blank", "cod-single", "blue-page", "simple-page", "single-product", "cod-upsell", "cod-bundle", "upsell-downsell", "lead-magnet"];
+export const STARTER_TEMPLATE_IDS: StarterTemplateId[] = ["blank", "cod-single", "soft-page", "home-page", "cod-upsell", "upsell-downsell", "lead-magnet"];
 
 interface StarterStep {
   key: string;
@@ -543,6 +543,21 @@ interface StarterEdge {
 }
 
 const N = (en: string, ar: string) => ({ en, ar });
+
+/** Landing → cash on delivery checkout → thank you, on one of the ready landings. */
+function oneLanding(page: StepPageVariant): { steps: StarterStep[]; edges: StarterEdge[] } {
+  return {
+    steps: [
+      { key: "landing", type: "landing", name: N("Landing page", "صفحة الهبوط"), page },
+      { key: "checkout", type: "checkout", name: N("Cash on delivery checkout", "الدفع عند الاستلام") },
+      { key: "thank-you", type: "thank_you", name: N("Thank you", "شكرًا لطلبك") },
+    ],
+    edges: [
+      { from: "landing", to: "checkout", condition: "always" },
+      { from: "checkout", to: "thank-you", condition: "completed_checkout" },
+    ],
+  };
+}
 
 const STARTERS: Record<StarterTemplateId, { steps: StarterStep[]; edges: StarterEdge[] }> = {
   blank: {
@@ -567,46 +582,9 @@ const STARTERS: Record<StarterTemplateId, { steps: StarterStep[]; edges: Starter
       { from: "checkout", to: "thank-you", condition: "completed_checkout" },
     ],
   },
-  // One product on the dark blue landing of the store template "Services".
-  "blue-page": {
-    steps: [
-      { key: "landing", type: "landing", name: N("Landing page", "صفحة الهبوط"), page: "blue" },
-      { key: "checkout", type: "checkout", name: N("Cash on delivery checkout", "الدفع عند الاستلام") },
-      { key: "thank-you", type: "thank_you", name: N("Thank you", "شكرًا لطلبك") },
-    ],
-    edges: [
-      { from: "landing", to: "checkout", condition: "always" },
-      { from: "checkout", to: "thank-you", condition: "completed_checkout" },
-    ],
-  },
-  // The page these funnels started with before the one-product page: one column, mostly words.
-  "simple-page": {
-    steps: [
-      { key: "landing", type: "landing", name: N("Landing page", "صفحة الهبوط"), page: "simple" },
-      { key: "checkout", type: "checkout", name: N("Cash on delivery checkout", "الدفع عند الاستلام") },
-      { key: "thank-you", type: "thank_you", name: N("Thank you", "شكرًا لطلبك") },
-    ],
-    edges: [
-      { from: "landing", to: "checkout", condition: "always" },
-      { from: "checkout", to: "thank-you", condition: "completed_checkout" },
-    ],
-  },
-  // One product sold on a full page: the one-product page of the store template
-  // of the same name, with the order form on the page itself. An order placed
-  // there goes straight to the thank-you page; the page's buttons, which carry
-  // no link, lead to the checkout step, where the same form stands alone.
-  "single-product": {
-    steps: [
-      { key: "sales", type: "sales", name: N("Sales page", "صفحة البيع"), page: "single-product" },
-      { key: "checkout", type: "checkout", name: N("Cash on delivery checkout", "الدفع عند الاستلام") },
-      { key: "thank-you", type: "thank_you", name: N("Thank you", "شكرًا لطلبك") },
-    ],
-    edges: [
-      { from: "sales", to: "thank-you", condition: "completed_checkout", priority: 1 },
-      { from: "sales", to: "checkout", condition: "always" },
-      { from: "checkout", to: "thank-you", condition: "completed_checkout" },
-    ],
-  },
+  // One product in the look of a store template (funnelPages.ts LANDING_LOOKS).
+  "soft-page": oneLanding("soft"),
+  "home-page": oneLanding("home"),
   // Egyptian COD: one product, a cash-on-delivery checkout, then a one-click
   // extra offer. Accepting and declining both end on the thank-you page. The
   // upsell's offer is picked in the editor — publish is blocked until it is.
@@ -622,19 +600,6 @@ const STARTERS: Record<StarterTemplateId, { steps: StarterStep[]; edges: Starter
       { from: "checkout", to: "upsell", condition: "completed_checkout" },
       { from: "upsell", to: "thank-you", condition: "accepted_offer", priority: 1 },
       { from: "upsell", to: "thank-you", condition: "declined_offer" },
-    ],
-  },
-  // Egyptian COD bundle: a landing page that sells a bundle (a product grid the
-  // merchant points at the bundle's products), then checkout and thank-you.
-  "cod-bundle": {
-    steps: [
-      { key: "bundle", type: "landing", name: N("Bundle page", "صفحة الباقة"), page: "bundle" },
-      { key: "checkout", type: "checkout", name: N("Cash on delivery checkout", "الدفع عند الاستلام") },
-      { key: "thank-you", type: "thank_you", name: N("Thank you", "شكرًا لطلبك") },
-    ],
-    edges: [
-      { from: "bundle", to: "checkout", condition: "always" },
-      { from: "checkout", to: "thank-you", condition: "completed_checkout" },
     ],
   },
   "upsell-downsell": {
@@ -673,8 +638,24 @@ export interface StarterPlan {
  * editor's "start from a template" on an empty funnel, and by the tests that
  * hold every starter to the backend's publish rules.
  */
-export function starterPlan(templateId: StarterTemplateId, locale: Locale): StarterPlan {
-  const starter = STARTERS[templateId];
+/** The starter with one extra offer between the order and the thank-you page; one that has an offer step already stays as it is. */
+function withOfferStep(starter: { steps: StarterStep[]; edges: StarterEdge[] }): { steps: StarterStep[]; edges: StarterEdge[] } {
+  const last = starter.steps.find((s) => s.type === "thank_you");
+  if (!last || starter.steps.some((s) => s.type === "upsell") || !starter.edges.some((e) => e.condition === "completed_checkout")) return starter;
+  const offer: StarterStep = { key: "upsell", type: "upsell", name: N("One-click extra offer", "عرض إضافي بنقرة") };
+  return {
+    steps: starter.steps.flatMap((s) => (s === last ? [offer, s] : [s])),
+    edges: [
+      ...starter.edges.map((e) => (e.condition === "completed_checkout" && e.to === last.key ? { ...e, to: offer.key } : e)),
+      { from: offer.key, to: last.key, condition: "accepted_offer", priority: 1 },
+      { from: offer.key, to: last.key, condition: "declined_offer" },
+    ],
+  };
+}
+
+/** `withOffer`: the merchant asked for an extra offer after the order, whichever look they choose. */
+export function starterPlan(templateId: StarterTemplateId, locale: Locale, withOffer = false): StarterPlan {
+  const starter = withOffer ? withOfferStep(STARTERS[templateId]) : STARTERS[templateId];
   const edges = starter.edges.map((e) => ({ from: e.from, to: e.to, condition: e.condition, priority: e.priority ?? 0 }));
   const positions = layoutFlow(
     starter.steps.map((s) => s.key),
@@ -699,10 +680,11 @@ export async function createFunnelFromStarter(
   templateId: StarterTemplateId,
   locale: Locale,
   /** The funnel's link, when the merchant chose one (otherwise made from the name). */
-  subdomain?: string
+  subdomain?: string,
+  withOffer = false
 ): Promise<FunnelDto> {
   const funnel = await funnelsCreate(apiClient, workspaceId, subdomain ? { name, subdomain } : { name });
-  const plan = starterPlan(templateId, locale);
+  const plan = starterPlan(templateId, locale, withOffer);
   try {
     for (const [i, s] of plan.steps.entries()) {
       await funnelsCreateStep(apiClient, workspaceId, funnel.id, {

@@ -184,15 +184,26 @@ export const BUTTON_CLASS: Record<string, string> = {
     "zt-btn zt-btn-outline inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line bg-transparent px-5 py-3 text-sm font-semibold text-ink transition-colors hover:border-primary hover:text-primary",
 };
 
+/** The two bigger sizes of a button; any other value is the size it always had. */
+const BUTTON_ROOM = "px-5 py-3 text-sm";
+const BUTTON_SIZE: Record<string, string> = { large: "px-8 py-4 text-lg", xl: "px-10 py-5 text-xl" };
+
+/** A button's whole class: its look, its size and whether it fills its column. */
+export function buttonClass(props: Props, look: string): string {
+  // `self-start` because a column is a stretching flex container — without it a
+  // button would run the full width of the column instead of hugging its label.
+  // `wide` asks for exactly that.
+  const size = BUTTON_SIZE[str(props, "buttonSize")];
+  const wide = props.wide === true;
+  return `${wide ? "w-full" : "w-fit self-start"} ${wide && !size ? "text-base " : ""}${size ? look.replace(BUTTON_ROOM, size) : look}`;
+}
+
 export function ButtonElement({ props }: { props: Props }) {
   const label = str(props, "label");
   if (!label.trim()) return null;
   const href = resolveHref(str(props, "href"));
   const variant = str(props, "variant", "primary");
-  // `self-start` because a column is a stretching flex container — without it a
-  // button would run the full width of the column instead of hugging its label.
-  // `wide` asks for exactly that.
-  const className = `${props.wide === true ? "w-full text-base" : "w-fit self-start"} ${BUTTON_CLASS[variant] ?? BUTTON_CLASS.primary}`;
+  const className = buttonClass(props, BUTTON_CLASS[variant] ?? BUTTON_CLASS.primary);
 
   // A button with no destination is content, not a control — rendering a dead
   // anchor would just frustrate the shopper.

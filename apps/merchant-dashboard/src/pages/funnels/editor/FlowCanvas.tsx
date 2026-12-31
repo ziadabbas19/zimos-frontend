@@ -29,6 +29,7 @@ import {
 } from "../funnelAdapter";
 import { CONDITION_LABELS, EDITOR_STRINGS, STARTER_TEMPLATE_TEXT } from "../FunnelEditorPage.strings";
 import { FLOW_CARD_H, FLOW_CARD_W } from "../funnelFlow";
+import { StarterPicture } from "../StarterPicture";
 import { StepChain } from "../StepChain";
 import { MAX_ZOOM, MIN_ZOOM, useFlowZoom, useStepStats } from "../FlowMapTools";
 import { LinkPoints, linkPointsOf, pointOfEdge, pointY, useLinkLabels, type LinkDrag, type LinkPoint } from "../FlowLinkPoints";
@@ -73,7 +74,7 @@ export interface TemplatePickerProps {
   onApply: (id: StarterTemplateId) => void;
 }
 
-/** What an empty map shows: what the map is for, one button that starts it, and the other five starters. */
+/** What an empty map shows: what the map is for, one button that starts it, and the other starters. */
 export function TemplatePicker({ onApply }: TemplatePickerProps) {
   const t = useT(MAP_STRINGS);
   const { locale, dir } = useLocale();
@@ -103,6 +104,7 @@ export function TemplatePicker({ onApply }: TemplatePickerProps) {
                 data-first={id === FIRST_STARTER ? "" : undefined}
                 className="zimos-flow-starter flex min-h-11 w-full cursor-pointer flex-col rounded-2xl bg-paper-raised p-3.5 text-start ring-1 ring-line transition-transform duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:ring-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none"
               >
+                <StarterPicture id={id} locale={locale} className="mb-3" />
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="text-sm font-semibold text-ink">{text.name}</span>
                   {id === FIRST_STARTER && <span data-slot="flow-best" className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary-dark dark:text-primary">{t.emptyBest}</span>}

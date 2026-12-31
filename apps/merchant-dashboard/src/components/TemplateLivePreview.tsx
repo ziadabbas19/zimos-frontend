@@ -109,6 +109,7 @@ export function TemplateLivePreview({
   aspect = "4/3",
   cardLayout = "desktop",
   prompt = false,
+  funnelStep = false,
   className,
 }: {
   workspaceId: string;
@@ -136,6 +137,8 @@ export function TemplateLivePreview({
   cardLayout?: "desktop" | "mobile";
   /** Load as soon as it is on the screen, outside the queue (card variant only): for a handful of renders, never a gallery. */
   prompt?: boolean;
+  /** The page is a funnel's step: its bands draw the button that moves the shopper on. */
+  funnelStep?: boolean;
   className?: string;
 }) {
   const card = variant === "card";
@@ -334,6 +337,7 @@ export function TemplateLivePreview({
             <input type="hidden" name="parentOrigin" />
             <input type="hidden" name="colorMode" />
             <input type="hidden" name="locale" />
+            {funnelStep && <input type="hidden" name="funnel" value="1" />}
           </form>
         </div>
       )}

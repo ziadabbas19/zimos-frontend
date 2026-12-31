@@ -17,6 +17,7 @@ export const WIZARD_STRINGS = {
     // 1. Product
     q1: "What do you sell?",
     q1Hint: "The funnel's pages follow this product. You can change it later, page by page.",
+    chosenReady: "Ready funnel: {name}",
     searchProducts: "Search your products",
     searchProductsPlaceholder: "Product name",
     products: "Your products",
@@ -106,6 +107,7 @@ export const WIZARD_STRINGS = {
     building: "جارٍ الإنشاء…",
     q1: "ماذا تبيع؟",
     q1Hint: "صفحات مسار البيع تتبع هذا المنتج. يمكنك تغييره لاحقًا لكل صفحة.",
+    chosenReady: "المسار الجاهز: {name}",
     searchProducts: "ابحث في منتجاتك",
     searchProductsPlaceholder: "اسم المنتج",
     products: "منتجاتك",

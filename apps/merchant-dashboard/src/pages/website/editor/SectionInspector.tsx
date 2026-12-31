@@ -45,7 +45,7 @@ import {
 import { MoveButtons } from "./MoveButtons";
 import { parentOf, useParentFocus } from "./selectParent";
 import { duplicateElement } from "./canvasTools";
-import { ElementStylePanel, ElementTabs, type ElementTab, type NamedStyle } from "./ElementStylePanel";
+import { ElementPlace, ElementStylePanel, ElementTabs, type ElementTab, type NamedStyle } from "./ElementStylePanel";
 import { SaveSectionPanel } from "./SavedSections";
 import { BindingFields, boundCount, canBind } from "./DataBinding";
 import {
@@ -600,7 +600,7 @@ export function SectionInspector({
         />
       </Group>
       {/* The section's own fonts, over the page's and the store's (storefront page-renderer/fonts.ts). */}
-      <Group id="style:section-font" title={textIn(SECTION_FONT, locale).title} hint={textIn(SECTION_FONT, locale).hint} collapsible defaultOpen mark={hasSectionFont(section) ? 1 : 0}>
+      <Group id="style:section-font" title={textIn(SECTION_FONT, locale).title} hint={textIn(SECTION_FONT, locale).hint} collapsible defaultOpen={hasSectionFont(section)} mark={hasSectionFont(section) ? 1 : 0}>
         <FontPairField
           value={section.settings?.font}
           onChange={(pair) => onChange(setSectionFont(section, pair))}
@@ -609,6 +609,7 @@ export function SectionInspector({
           inherits={pageLevels(editorFonts)}
           template={editorFonts.template}
           focusTarget={fontTarget.section(section.id)}
+          sourceLines={false}
         />
       </Group>
       {multiColumn &&
@@ -680,6 +681,8 @@ export function SectionInspector({
   );
 
   // --- the element's pages ---------------------------------------------------
+  const activeColumn = active && columns.find((column) => (column.elements ?? []).some((element) => element.id === active.id));
+  const columnAlign = activeColumn ? columnSetting(activeColumn, "align") || "start" : "start";
   const elementPages = active && activeSpec && (
     <div key={active.id}>
       {tab === "content" && (
@@ -687,7 +690,15 @@ export function SectionInspector({
           {activeSpec.fields.length === 0 ? (
             <p className="text-sm leading-6 text-ink-soft">{t.noFields}</p>
           ) : (
-            <ElementFields element={active} onPropChange={(key, value) => onChange(setElementProp(section, active, key, value))} />
+            <ElementFields
+              element={active}
+              onPropChange={(key, value) => onChange(setElementProp(section, active, key, value))}
+              after={
+                active.type === "button"
+                  ? { key: "buttonSize", control: <ElementPlace element={active} fallback={columnAlign} onSettingsChange={(settings) => changeSettings(active, settings)} /> }
+                  : undefined
+              }
+            />
           )}
         </div>
       )}

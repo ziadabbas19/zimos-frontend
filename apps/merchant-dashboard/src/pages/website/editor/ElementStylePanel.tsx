@@ -1,12 +1,12 @@
 import { textIn } from "@/i18n/LocaleContext";
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Button, Input, cn } from "@store-builder/ui";
 import type { PageElement } from "@store-builder/api-client";
 import { Field } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { Segmented } from "@/components/Segmented";
 import { useEditorLocale } from "./editorLocale";
-import { ColourControl, Group, NumberField, SwitchRow } from "./inspector/controls";
+import { ChoiceField, ColourControl, Group, NumberField, SwitchRow } from "./inspector/controls";
 import { inspectorUi, type InspectorUi } from "./inspector/strings";
 import { FontPairField } from "@/components/fonts/FontPairField";
 import { fontTarget } from "@/components/fonts/fontFocus";
@@ -28,7 +28,7 @@ import { BUTTON_TYPES } from "./xsBlocks";
  * and may still override it.
  *
  * `tab="all"` is the inspector's Style page: one screen switch, then the
- * fields in foldable groups (Text, Background, Border, Shadow, Size,
+ * fields in foldable groups (Place and size, Text, Font, Background, Border, Shadow,
  * Spacing, Advanced, Entrance, Shared style). `tab="style"` and
  * `tab="layout"` keep the two halves the old element tabs showed.
  *
@@ -153,10 +153,10 @@ type Half = "style" | "layout";
 type Spec = { key: Key; half: Half; only?: (type: string) => boolean } & (
   | { kind: "number"; min: number; max: number; step?: number; narrow?: boolean }
   | { kind: "colour" }
-  | { kind: "select"; options: Array<{ value: string; label: Key }>; numeric?: boolean }
+  | { kind: "select"; options: Array<{ value: string; label: Key }>; numeric?: boolean; segmented?: boolean }
 );
 
-type GroupId = "text" | "background" | "border" | "shadow" | "size" | "spacing" | "advanced";
+type GroupId = "place" | "text" | "background" | "border" | "shadow" | "spacing" | "advanced";
 
 interface GroupSpec {
   id: GroupId;
@@ -165,6 +165,25 @@ interface GroupSpec {
 }
 
 const GROUPS: GroupSpec[] = [
+  {
+    id: "place",
+    title: "groupPlace",
+    fields: [
+      {
+        key: "align",
+        kind: "select",
+        segmented: true,
+        half: "layout",
+        options: [
+          { value: "start", label: "start" },
+          { value: "center", label: "center" },
+          { value: "end", label: "end" },
+        ],
+      },
+      { key: "width", kind: "number", min: 5, max: 100, step: 5, half: "layout" },
+      { key: "maxWidth", kind: "number", min: 50, max: 2000, step: 50, half: "layout" },
+    ],
+  },
   {
     id: "text",
     title: "groupText",
@@ -181,16 +200,6 @@ const GROUPS: GroupSpec[] = [
         options: [300, 400, 500, 600, 700, 800, 900].map((w) => ({ value: String(w), label: String(w) as Key })),
       },
       { key: "lineHeight", kind: "number", min: 80, max: 300, step: 10, half: "style" },
-      {
-        key: "align",
-        kind: "select",
-        half: "layout",
-        options: [
-          { value: "start", label: "start" },
-          { value: "center", label: "center" },
-          { value: "end", label: "end" },
-        ],
-      },
     ],
   },
   {
@@ -234,14 +243,6 @@ const GROUPS: GroupSpec[] = [
         ],
       },
       { key: "opacity", kind: "number", min: 0, max: 100, step: 5, half: "style" },
-    ],
-  },
-  {
-    id: "size",
-    title: "groupSize",
-    fields: [
-      { key: "width", kind: "number", min: 5, max: 100, step: 5, half: "layout" },
-      { key: "maxWidth", kind: "number", min: 50, max: 2000, step: 50, half: "layout" },
     ],
   },
   {
@@ -334,6 +335,24 @@ export function patchElementStyles(element: PageElement, patch: Partial<Record<S
   return withStyles(element, next, styleRefOf(element) || undefined);
 }
 
+/**
+ * Where the element sits in its column, for the Content page of an element that
+ * is mostly moved (a button): the same setting as the Style page's, for every
+ * screen at once.
+ */
+export function ElementPlace({ element, fallback, onSettingsChange }: { element: PageElement; /** Where it sits with nothing set. */ fallback: string; onSettingsChange: (settings: Record<string, unknown> | undefined) => void }) {
+  const t = textIn(STRINGS, useEditorLocale());
+  const own = elementStyles(element).base?.align;
+  return (
+    <ChoiceField
+      label={t.align}
+      value={typeof own === "string" ? own : fallback}
+      options={(["start", "center", "end"] as const).map((value) => ({ value, label: t[value] }))}
+      onChange={(align) => onSettingsChange(patchElementStyles(element, { base: { align }, tablet: { align: undefined }, mobile: { align: undefined } }))}
+    />
+  );
+}
+
 export function ElementStylePanel({
   element,
   tab,
@@ -414,6 +433,18 @@ export function ElementStylePanel({
         />
       );
     }
+    if (spec.segmented) {
+      const shown = value ?? fallback ?? "";
+      return (
+        <ChoiceField
+          key={reactKey}
+          label={t[spec.key]}
+          value={String(shown)}
+          options={spec.options.map((o) => ({ value: o.value, label: t[o.label] }))}
+          onChange={(next) => setValue(spec.key, next)}
+        />
+      );
+    }
     return (
       <Field key={reactKey} label={t[spec.key]}>
         {({ id }) => (
@@ -467,23 +498,41 @@ export function ElementStylePanel({
   const hasOwn = Object.keys(own).length > 0;
   const changed = (["tablet", "mobile"] as const).filter((d) => Object.keys(styles[d] ?? {}).length > 0);
 
+  // Every element with words (a heading, a button, a price, a form…). Folded until it is set; the canvas's "Aa" opens it.
+  const fontGroup = shows("style") && elementTakesFont(element.type) && (
+    <Group id="style:font" title={t.fontGroup} hint={t.fontHint} mark={hasOwnFont(element) ? 1 : 0} collapsible defaultOpen={hasOwnFont(element)}>
+      <FontPairField
+        value={isObject(element.settings) ? element.settings.font : null}
+        onChange={(pair) => onSettingsChange(withFont(element, pair))}
+        locale={locale}
+        level="element"
+        inherits={pageLevels(editorFonts, sectionFont)}
+        template={editorFonts.template}
+        focusTarget={fontTarget.element(element.id)}
+        sourceLines={false}
+      />
+    </Group>
+  );
+
   const groups = GROUPS.map((group) => {
     const specs = group.fields.filter((spec) => shows(spec.half) && (!spec.only || spec.only(element.type)));
-    if (specs.length === 0) return null;
+    if (specs.length === 0) return group.id === "text" ? <Fragment key={group.id}>{fontGroup}</Fragment> : null;
     const keys = specs.map((spec) => spec.key as string);
     const setHere = keys.filter((key) => own[key] !== undefined).length;
     return (
-      <Group
-        key={group.id}
-        id={`style:${group.id}`}
-        title={ti[group.title]}
-        hint={group.id === "spacing" ? ti.groupSpacingHint : undefined}
-        mark={setHere}
-        collapsible
-        defaultOpen={group.id === "text" || setHere > 0}
-      >
-        {fieldsOf(specs)}
-      </Group>
+      <Fragment key={group.id}>
+        <Group
+          id={`style:${group.id}`}
+          title={ti[group.title]}
+          hint={group.id === "spacing" ? ti.groupSpacingHint : undefined}
+          mark={setHere}
+          collapsible
+          defaultOpen={group.id === "place" || group.id === "text" || setHere > 0}
+        >
+          {fieldsOf(specs)}
+        </Group>
+        {group.id === "text" && fontGroup}
+      </Fragment>
     );
   });
 
@@ -503,22 +552,6 @@ export function ElementStylePanel({
           <p className="text-sm leading-5 text-ink-soft">{ti.ownChanges(changed.map((d) => screenName[d]).join(ti.joiner))}</p>
         )}
       </div>
-
-      {/* Every element with words (a heading, a button, a price, a form…): first, and open — the font is one tap away. */}
-      {shows("style") && elementTakesFont(element.type) && (
-        <Group id="style:font" title={t.fontGroup} mark={hasOwnFont(element) ? 1 : 0} collapsible defaultOpen>
-          <FontPairField
-            value={isObject(element.settings) ? element.settings.font : null}
-            onChange={(pair) => onSettingsChange(withFont(element, pair))}
-            locale={locale}
-            hint={t.fontHint}
-            level="element"
-            inherits={pageLevels(editorFonts, sectionFont)}
-            template={editorFonts.template}
-            focusTarget={fontTarget.element(element.id)}
-          />
-        </Group>
-      )}
 
       {groups}
 

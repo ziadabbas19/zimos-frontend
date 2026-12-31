@@ -14,6 +14,7 @@ import { Sheet } from "@/components/Sheet";
 import { StatusBadge } from "@/components/StatusBadge";
 import { STARTER_TEMPLATE_IDS, starterPlan, type StarterTemplateId, type UiStepType } from "./funnelAdapter";
 import { STARTER_TEMPLATE_TEXT, STATUS_LABELS, STEP_TYPE_LABELS } from "./FunnelEditorPage.strings";
+import { StarterPicture } from "./StarterPicture";
 import { StepChain } from "./StepChain";
 import { ChoiceCard } from "./wizard/ChoiceCard";
 import { TemplatePages } from "./wizard/TemplatePages";
@@ -102,17 +103,21 @@ export function defaultStarter(goal: "sell" | "leads", upsell: boolean): Starter
  * Whether a ready funnel is one of the choices for these answers: it suits the
  * goal (an order form to sell, a sign-up form for leads; the blank one suits
  * selling only by its steps) and, when the wizard asked about an offer after
- * the order, it has an offer step exactly when the answer was yes.
+ * the order, it has an offer step exactly when the answer was yes. Any look can
+ * take that step (starterPlan `withOffer`), so a "yes" hides none but the
+ * single-product one, which "cod-upsell" already is with its offer.
  */
 export function starterFits(types: UiStepType[], id: StarterTemplateId, goal: "sell" | "leads", upsell: boolean | undefined): boolean {
   if (id !== "blank" && !(goal === "leads" ? KIND_TEST.leads(types) : KIND_TEST.cod(types))) return false;
   if (upsell === undefined || goal === "leads") return true;
-  return KIND_TEST.upsell(types) === upsell;
+  return KIND_TEST.upsell(types) === upsell && !(upsell && id === "cod-single");
 }
+
+const wantsOffer = (goal: "sell" | "leads", upsell: boolean | undefined) => goal === "sell" && upsell === true;
 
 /** The same, for a ready funnel named by its id. */
 export function isStarterFor(id: StarterTemplateId, goal: "sell" | "leads", upsell: boolean, locale: Locale): boolean {
-  return starterFits(starterPlan(id, locale).steps.map((s) => s.type), id, goal, upsell);
+  return starterFits(starterPlan(id, locale, wantsOffer(goal, upsell)).steps.map((s) => s.type), id, goal, upsell);
 }
 
 const PREVIEW_PILL =
@@ -125,6 +130,7 @@ export function FunnelTemplateGallery({
   onChange,
   locale,
   leading,
+  first,
   upsell,
 }: {
   goal: "sell" | "leads";
@@ -133,6 +139,8 @@ export function FunnelTemplateGallery({
   locale: Locale;
   /** Cards that always come first (the AI template). */
   leading?: ReactNode;
+  /** The ready funnel that brought the merchant here: ahead of the others, so the chosen one is in sight. */
+  first?: StarterTemplateId;
   /**
    * The wizard's answer to "an offer after the order?". Given, the ready
    * funnels are the ones that match it and the kind chips are not drawn (the
@@ -152,17 +160,17 @@ export function FunnelTemplateGallery({
   // In the wizard the look its answers point to comes first and the blank one last.
   const best = upsell === undefined ? null : defaultStarter(goal, upsell);
   const templates = useMemo(() => {
-    const rank = (id: StarterTemplateId) => (id === best ? 0 : id === "blank" ? 2 : 1);
-    const fitting = STARTER_TEMPLATE_IDS.map((id) => ({ id, ...textIn(STARTER_TEMPLATE_TEXT, lang)[id], plan: starterPlan(id, lang) })).filter((tpl) => {
+    const rank = (id: StarterTemplateId) => (id === first ? 0 : id === best ? 1 : id === "blank" ? 3 : 2);
+    const fitting = STARTER_TEMPLATE_IDS.map((id) => ({ id, ...textIn(STARTER_TEMPLATE_TEXT, lang)[id], plan: starterPlan(id, lang, wantsOffer(goal, upsell)) })).filter((tpl) => {
         const types = tpl.plan.steps.map((s) => s.type);
         if (!starterFits(types, tpl.id, goal, upsell)) return false;
         if (upsell !== undefined) return true;
         return kind === "any" || tpl.id === "blank" || KIND_TEST[kind](types);
       });
     return best ? fitting.sort((a, b) => rank(a.id) - rank(b.id)) : fitting;
-  }, [best, goal, kind, lang, upsell]);
+  }, [best, first, goal, kind, lang, upsell]);
   // The preview reads the plan itself, so a template filtered out since it was opened still shows.
-  const previewed = useMemo(() => (preview ? { id: preview, ...textIn(STARTER_TEMPLATE_TEXT, lang)[preview], plan: starterPlan(preview, lang) } : null), [preview, lang]);
+  const previewed = useMemo(() => (preview ? { id: preview, ...textIn(STARTER_TEMPLATE_TEXT, lang)[preview], plan: starterPlan(preview, lang, wantsOffer(goal, upsell)) } : null), [preview, lang, goal, upsell]);
 
   function changeLang(next: Locale) {
     setLang(next);
@@ -211,6 +219,7 @@ export function FunnelTemplateGallery({
                   name="funnel-template"
                   checked={active}
                   onSelect={() => onChange({ kind: "starter", id: tpl.id, lang })}
+                  picture={tpl.id === "blank" ? undefined : <StarterPicture id={tpl.id} locale={lang} />}
                   title={tpl.name}
                   hint={
                     <>

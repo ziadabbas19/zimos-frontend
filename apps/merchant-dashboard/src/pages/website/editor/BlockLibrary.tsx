@@ -33,7 +33,7 @@ import { XS_ONLY } from "./xsBlocks";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 
 /**
- * The library of sections. Every preset is a card with a schematic of the
+ * The library of sections. Every preset is a card with a picture of the
  * section it creates (BlockThumbnail), searchable in either language.
  *
  * Two shapes:
@@ -413,6 +413,7 @@ function LibraryBrowser({
           {kind.designs.map((preset, i) => (
             <DesignCard
               key={preset.key}
+              preset={preset}
               name={t.design(i + 1)}
               description={presetText(preset.key, preset, locale).description}
               pressed={preview ? chosen?.key === preset.key : undefined}
@@ -556,14 +557,16 @@ function LibraryCard({
   );
 }
 
-/** One design of a section in words: how it looks shows in the live preview. */
+/** One design of a section: its picture, and what it is in words. */
 function DesignCard({
+  preset,
   name,
   description,
   pressed,
   onPick,
   onConsider,
 }: {
+  preset: BlockPreset;
   name: string;
   description: string;
   pressed?: boolean;
@@ -579,10 +582,11 @@ function DesignCard({
         onFocus={onConsider}
         aria-pressed={pressed}
         data-slot="library-design"
-        className="flex h-full w-full cursor-pointer flex-col gap-0.5 rounded-[1rem] bg-paper-raised px-3 py-2.5 text-start ring-1 ring-line transition-shadow duration-[var(--dur-fade)] hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:ring-2 aria-pressed:ring-primary motion-reduce:transition-none"
+        className="flex h-full w-full cursor-pointer flex-col gap-0.5 rounded-[1.25rem] bg-paper-raised p-2 text-start ring-1 ring-line transition-shadow duration-[var(--dur-fade)] hover:ring-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:ring-2 aria-pressed:ring-primary motion-reduce:transition-none"
       >
-        <span className="text-sm font-medium text-ink">{name}</span>
-        <span className="text-sm leading-5 text-ink-soft">{description}</span>
+        <PresetThumbnail preset={preset} />
+        <span className="mt-1.5 px-1 text-sm font-medium text-ink">{name}</span>
+        <span className="line-clamp-2 px-1 pb-1 text-sm leading-5 text-ink-soft">{description}</span>
       </button>
     </li>
   );
@@ -627,7 +631,8 @@ export function BlockLibrarySheet({ open, onOpenChange, onPick, insertIndex = nu
   const wide = useMediaQuery(WIDE_QUERY);
   const pictures = useStorePictures(useWorkspaceId(), open);
   const accent = store?.accent;
-  const goods = useMemo(() => ({ pictures, accent }), [pictures, accent]);
+  const language = store?.language;
+  const goods = useMemo(() => ({ pictures, accent, language }), [pictures, accent, language]);
   // The card pointed at, once the pointer has rested on it: passing over ten cards draws one.
   const [pointed, setPointed] = useState<BlockPreset | null>(null);
   const [previewed, setPreviewed] = useState<BlockPreset | null>(null);

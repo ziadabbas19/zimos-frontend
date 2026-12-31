@@ -215,6 +215,9 @@ export const EXTRA_PRESETS: BlockPreset[] = [
   },
 ];
 
+/** What names a product is asked only of a button that sells one. */
+const SELLS = { key: "action", values: ["add_to_cart", "buy_now"] };
+
 /**
  * Item 93: what a button does (follow its link, add the product to the cart,
  * or buy it now) and a form's photo and stars inputs — appended to the
@@ -225,14 +228,15 @@ export const BUTTON_ACTION_FIELDS: FieldSpec[] = [
     key: "action",
     label: "When pressed",
     kind: "select",
+    unset: "link",
     options: [
       { value: "link", label: "Open its link" },
       { value: "add_to_cart", label: "Add the product to the cart" },
       { value: "buy_now", label: "Buy now (add and go to checkout)" },
     ],
   },
-  { ...PRODUCT_FIELD, hint: "For add to cart / buy now. Leave empty for the page's product. The variant is the one picked on the page." },
-  { key: "variantId", label: "Variant ID", kind: "text", hint: "Optional: the variant added when the shopper picked none. Else the first in stock." },
+  { ...PRODUCT_FIELD, needs: SELLS, hint: "For add to cart / buy now. Leave empty for the page's product. The variant is the one picked on the page." },
+  { key: "variantId", label: "Variant ID", kind: "text", needs: SELLS, hint: "Optional: the variant added when the shopper picked none. Else the first in stock." },
 ];
 
 export const FORM_INPUT_FIELDS: FieldSpec[] = [
@@ -328,7 +332,7 @@ export const EXTRA_AR = {
     "popup.buttonHref": "رابط الزرار",
     "masonry_grid.items": "الصور",
     "masonry_grid.columns": "الأعمدة على الكمبيوتر",
-    "button.action": "لما يتضغط",
+    "button.action": "عند الضغط",
     "button.productId": "المنتج",
     "button.variantId": "معرف النوع",
     "form.ratingLabel": "تقييم بالنجوم — عنوانه",
@@ -344,8 +348,8 @@ export const EXTRA_AR = {
     "bundle_selector.productId": "بيعرض عروض الكمية بتاعة المنتج (العروض ← عروض الكمية). سيبه فاضي لمنتج الصفحة.",
     "review_form.productId": "يقيّم المنتجَ العملاء الذين استلموه، برقم الطلب ورقم الهاتف. تنتظر التقييمات موافقتك.",
     "popup.key": "حروف إنجليزية صغيرة وأرقام وشرطات. أي زر أو رابط إلى #popup-<الاسم> يفتحها.",
-    "button.productId": "لزر «أضف إلى السلة» أو «اشترِ الآن». اتركه فارغًا لمنتج الصفحة. المتغير هو ما اختاره العميل في الصفحة.",
-    "button.variantId": "اختياري: المتغير الذي يُضاف إذا لم يختر العميل. وإلا فأول متغير متوفر.",
+    "button.productId": "اتركه فارغًا لبيع منتج الصفحة، بالنوع الذي اختاره العميل.",
+    "button.variantId": "اختياري: النوع الذي يُضاف إذا لم يختر العميل. اتركه فارغًا لأول نوع متوفر.",
     "form.ratingLabel": "من 1 لـ 5 نجوم. فاضي = من غير تقييم.",
     "form.fileLabel": "العميل يرفق صورة واحدة (JPEG أو PNG أو WebP). فاضي = من غير رفع صورة.",
   } as Record<string, string>,

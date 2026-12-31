@@ -125,6 +125,24 @@ describe("the new-funnel wizard", () => {
     expect(screen.queryByLabelText(/Currency/)).not.toBeInTheDocument();
   });
 
+  it("starts on the ready funnel pressed on the list, and keeps it through the questions", async () => {
+    serve();
+    const { user } = renderWithProviders(<FunnelWizardSheet open starter={{ id: "home-page" }} onOpenChange={() => undefined} onCreated={() => undefined} />);
+    expect(await screen.findByText("Ready funnel: Home")).toBeInTheDocument();
+    await user.click(await screen.findByRole("radio", { name: /Headphones Pro/ }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("radio", { name: /^Home/ })).toBeChecked();
+  });
+
+  it("answers the offer question for a ready funnel that has one", async () => {
+    serve();
+    const { user } = renderWithProviders(<FunnelWizardSheet open starter={{ id: "upsell-downsell" }} onOpenChange={() => undefined} onCreated={() => undefined} />);
+    await user.click(await screen.findByRole("radio", { name: /Headphones Pro/ }));
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("switch", { name: /Offer after the order/ })).toBeChecked();
+  });
+
   it("says a product is needed where the merchant is looking, over the buttons", async () => {
     serve();
     const { user } = openWizard();

@@ -20,6 +20,7 @@ import {
 import {
   AccordionElement,
   ButtonElement,
+  buttonClass,
   CountdownElement,
   DividerElement,
   EmbedElement,
@@ -159,6 +160,8 @@ interface Ctx {
   locale: Locale;
   t: Dictionary;
   funnel?: PageRendererFunnel;
+  /** A preview of a funnel's step: drawn with the button that moves the shopper on, which goes nowhere here. */
+  funnelPreview?: boolean;
   /**
    * The editor's preview: rows, columns and elements carry `data-zimos-*`
    * markers so the canvas can drag and resize them (components/preview). The
@@ -217,7 +220,7 @@ function ElementNode({ element, ctx }: { element: PageElement; ctx: Ctx }) {
             type="button"
             data-funnel-action="clicked_through"
             data-funnel-source={element.id}
-            className={`${props.wide === true ? "w-full text-base" : "w-fit self-start"} ${btnPrimary}`}
+            className={buttonClass(props, btnPrimary)}
           >
             {str(props, "label")}
           </button>
@@ -332,7 +335,7 @@ function ElementNode({ element, ctx }: { element: PageElement; ctx: Ctx }) {
       }
       // Bands in the look of an imported template (./xs).
       if (isXsElement(element.type)) {
-        return <XsElement type={element.type} props={props} ctx={{ workspaceId: ctx.workspaceId, currency: ctx.currency, locale: ctx.locale, editable: ctx.editable === true, elementId: element.id, eager: ctx.opening === true, funnel: Boolean(ctx.funnel) }} />;
+        return <XsElement type={element.type} props={props} ctx={{ workspaceId: ctx.workspaceId, currency: ctx.currency, locale: ctx.locale, editable: ctx.editable === true, elementId: element.id, eager: ctx.opening === true, funnel: Boolean(ctx.funnel) || ctx.funnelPreview === true }} />;
       }
       // The showcase sections (./showcase) draw their own types; anything
       // else is a type this renderer does not know, and a tree written for a
@@ -573,6 +576,7 @@ export async function PageRenderer({
   locale,
   editable = false,
   funnel,
+  funnelPreview = false,
   siteStyles,
 }: {
   tree: PageTree | null;
@@ -587,6 +591,8 @@ export async function PageRenderer({
   editable?: boolean;
   /** A running funnel's step page — see PageRendererFunnel. */
   funnel?: PageRendererFunnel;
+  /** The dashboard's preview of a funnel step that is not running. */
+  funnelPreview?: boolean;
   /** The website's global styles: its named styles apply on every page (elementStyle.ts). */
   siteStyles?: unknown;
 }) {
@@ -605,6 +611,7 @@ export async function PageRenderer({
     locale,
     t: getDictionary(locale),
     funnel,
+    funnelPreview,
     editable,
     // One load for the whole page; null (and no call at all) when nothing is bound.
     data: await loadBindingData(tree, workspaceId, currency, locale),

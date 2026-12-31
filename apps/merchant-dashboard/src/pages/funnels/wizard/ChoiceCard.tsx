@@ -18,6 +18,7 @@ export function ChoiceCard({
   title,
   hint,
   leading,
+  picture,
   badge,
   children,
   disabled = false,
@@ -32,6 +33,8 @@ export function ChoiceCard({
   hint?: ReactNode;
   /** A thumbnail or an icon at the start. */
   leading?: ReactNode;
+  /** A picture across the top of the card. */
+  picture?: ReactNode;
   /** A small chip after the title. */
   badge?: ReactNode;
   /** More under the two lines (a step chain, a preview button). Buttons and links in it stay their own controls. */
@@ -52,10 +55,11 @@ export function ChoiceCard({
         className
       )}
     >
-      <label className={cn("flex min-w-0 items-center gap-3", disabled ? "cursor-not-allowed" : "cursor-pointer")}>
+      <label className={cn("flex min-w-0 flex-wrap items-center gap-3", disabled ? "cursor-not-allowed" : "cursor-pointer")}>
         <input type="radio" name={name} className="sr-only" checked={checked} disabled={disabled} onChange={onSelect} />
+        {picture && <span className="-mx-1.5 -mt-1 block w-[calc(100%+0.75rem)]">{picture}</span>}
         {leading && <span className="flex shrink-0 items-center justify-center">{leading}</span>}
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 basis-0">
           <span className="flex min-w-0 items-center gap-2">
             <span className="line-clamp-2 min-w-0 break-words text-[15px] leading-6 font-semibold text-ink" dir="auto">
               {title}

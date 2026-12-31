@@ -60,7 +60,7 @@ describe("«—» in a list of choices", () => {
     expect(names).toEqual(expect.arrayContaining(["hero_slider.slides.side", "hero_slider.slides.vertical", "trust_strip.items.icon", "need_picker.stages.icon"]));
     // The slider has no list of words among its own fields: its lists are all inside a slide.
     expect(ON_ELEMENTS.some((entry) => entry.type === "hero_slider")).toBe(false);
-    expect(ON_ELEMENTS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["product_rail.tone", "product_rail.speed", "button.action"]));
+    expect(ON_ELEMENTS.map((entry) => entry.name)).toEqual(expect.arrayContaining(["product_rail.tone", "product_rail.speed"]));
   });
 
   it("takes the value out of an entry instead of storing an empty one", async () => {

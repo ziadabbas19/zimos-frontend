@@ -210,6 +210,27 @@ describe("starter templates", () => {
     }
   }
 
+  it("any cash-on-delivery look can take an extra offer after the order, and one with an offer already stays as it is", () => {
+    for (const locale of LOCALES) {
+      for (const id of STARTER_TEMPLATE_IDS) {
+        const plain = starterPlan(id, locale);
+        const plan = starterPlan(id, locale, true);
+        const types = plan.steps.map((s) => s.type);
+        if (!plain.steps.some((s) => s.type === "checkout") || plain.steps.some((s) => s.type === "upsell")) {
+          expect(plan).toEqual(plain);
+          continue;
+        }
+        expect(types.slice(-2)).toEqual(["upsell", "thank_you"]);
+        expect(plan.steps).toHaveLength(plain.steps.length + 1);
+        // Its first page is the same, and an order never skips the offer.
+        expect(plan.steps[0].tree).toEqual(plain.steps[0].tree);
+        expect(plan.edges.filter((e) => e.condition === "completed_checkout").map((e) => e.to)).toEqual(expect.arrayContaining(["upsell"]));
+        expect(plan.edges.some((e) => e.condition === "completed_checkout" && e.to === "thank-you")).toBe(false);
+        expect(publishProblems(plan)).toEqual(["offer:upsell"]);
+      }
+    }
+  });
+
   it("the COD upsell template is product → COD checkout → upsell → thank-you, with a yes and a no path", () => {
     const plan = starterPlan("cod-upsell", "ar");
     expect(plan.steps.map((s) => s.type)).toEqual(["landing", "checkout", "upsell", "thank_you"]);
@@ -217,46 +238,6 @@ describe("starter templates", () => {
     expect(out("checkout")).toEqual([expect.objectContaining({ to: "upsell", condition: "completed_checkout" })]);
     const answers = out("upsell").map((e) => [e.condition, e.to]);
     expect(answers).toEqual(expect.arrayContaining([["accepted_offer", "thank-you"], ["declined_offer", "thank-you"]]));
-  });
-
-  it("the one-product template takes the order on its sales page and keeps a checkout step for the page's buttons", () => {
-    for (const locale of LOCALES) {
-      const plan = starterPlan("single-product", locale);
-      expect(plan.steps.map((s) => s.type)).toEqual(["sales", "checkout", "thank_you"]);
-      const out = (from: string) => plan.edges.filter((e) => e.from === from).map((e) => [e.condition, e.to, e.priority]);
-      // An order placed on the page outranks the plain way on, which the page's buttons take.
-      expect(out("sales")).toEqual([
-        ["completed_checkout", "thank-you", 1],
-        ["always", "checkout", 0],
-      ]);
-      expect(out("checkout")).toEqual([["completed_checkout", "thank-you", 0]]);
-
-      const elements = plan.steps[0].tree.sections.flatMap((s) => s.rows.flatMap((r) => r.columns.flatMap((c) => c.elements)));
-      const types = elements.map((e) => e.type);
-      // The order form is on the page, and no countdown: nothing hurries the shopper for an offer the merchant never made.
-      expect(types.filter((t) => t === "cod_form")).toHaveLength(1);
-      expect(types).not.toContain("countdown");
-      // Nothing leads out of the funnel: no catalogue grid, no sign-up form, no button with a link of its own.
-      for (const type of ["product_cards", "product_list", "form"]) expect(types).not.toContain(type);
-      const buttons = elements.filter((e) => e.type === "button");
-      expect(buttons.length).toBeGreaterThan(0);
-      for (const button of buttons) expect(button.props?.href).toBe("");
-      // Every picture has a box of its own, as in the store template.
-      const pictures = elements.filter((e) => e.type === "image");
-      expect(pictures.length).toBeGreaterThan(0);
-      for (const picture of pictures) expect(picture.props?.ratio).toMatch(/^[0-9]+:[0-9]+$/);
-      // No review is made up: the cards say what to write, with no name and no stars.
-      for (const review of elements.filter((e) => e.type === "testimonial")) expect(review.props).toMatchObject({ author: "", rating: 0 });
-      const ids = elements.map((e) => e.id);
-      expect(new Set(ids).size).toBe(ids.length);
-    }
-  });
-
-  it("the COD bundle template sells a bundle through a product grid", () => {
-    const plan = starterPlan("cod-bundle", "en");
-    expect(plan.steps.map((s) => s.type)).toEqual(["landing", "checkout", "thank_you"]);
-    const types = plan.steps[0].tree.sections.flatMap((s) => s.rows.flatMap((r) => r.columns.flatMap((c) => c.elements.map((e) => e.type))));
-    expect(types).toContain("product_list");
   });
 
   it("lays yes above no, left to right in flow order", () => {
@@ -281,7 +262,6 @@ describe("step pages", () => {
         expect(treeProblems(tree), type).toEqual([]);
         expect(pageElementCount(tree)).toBeGreaterThan(0);
       }
-      expect(treeProblems(stepPageTree("landing", locale, "bundle"))).toEqual([]);
     });
 
     it(`starting copy invents no prices, numbers or links out (${locale})`, () => {
@@ -297,12 +277,6 @@ describe("step pages", () => {
       }
     });
   }
-
-  it("carries the website editor's element defaults, so the shared inspector finds every field", () => {
-    const landing = stepPageTree("landing", "en", "simple");
-    const card = elementsOf(landing).find((e) => e.type === "product_card");
-    expect(card?.props).toMatchObject({ productId: "", showPrice: true });
-  });
 
   it("sells one product on a landing page: its own photos, price and options, and one way on at each end", () => {
     for (const type of ["landing", "sales"] as const) {
@@ -320,11 +294,6 @@ describe("step pages", () => {
         expect(picture.props).toMatchObject({ src: "", bindings: { src: "product.images[0]" } });
       }
     }
-  });
-
-  it("keeps the earlier one-column page as a ready funnel of its own", () => {
-    const page = starterPlan("simple-page", "en").steps[0].tree;
-    expect(elementsOf(page).map((e) => e.type)).toEqual(["heading", "text", "button", "product_card", "heading", "list", "faq", "button"]);
   });
 
   it.each(["upsell", "downsell"] as const)("leaves the product off a new %s page, where the store draws the offer itself", (type) => {
@@ -474,7 +443,7 @@ describe("saving step pages", () => {
 });
 
 // Keeps the list above honest if a starter is added without a test run over it.
-const _exhaustive: Record<StarterTemplateId, true> = { blank: true, "cod-single": true, "blue-page": true, "simple-page": true, "single-product": true, "cod-upsell": true, "cod-bundle": true, "upsell-downsell": true, "lead-magnet": true };
+const _exhaustive: Record<StarterTemplateId, true> = { blank: true, "cod-single": true, "soft-page": true, "home-page": true, "cod-upsell": true, "upsell-downsell": true, "lead-magnet": true };
 void _exhaustive;
 
 describe("the path from top to bottom", () => {

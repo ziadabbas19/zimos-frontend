@@ -5,10 +5,9 @@ import { starterTextCount, starterTextSteps, withProductName } from "./starterTe
 
 /** A ready page tells the merchant what to write; the editor has to know which pages still do. */
 describe("a ready page's example text", () => {
-  it("is found in both languages and in the one-product page", () => {
+  it("is found in both languages", () => {
     for (const locale of ["en", "ar"] as const) {
       expect(starterTextCount(stepPageTree("landing", locale))).toBeGreaterThan(5);
-      expect(starterTextCount(stepPageTree("sales", locale, "single-product"))).toBeGreaterThan(5);
     }
   });
 

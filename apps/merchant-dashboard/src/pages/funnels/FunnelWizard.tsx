@@ -22,6 +22,7 @@ import { useToast } from "@/components/Toast";
 import { ViewLink } from "@/components/ViewLink";
 import { useFunnelErrorMessage } from "./funnelErrors";
 import { starterPlan, type StarterTemplateId, type UiStepType } from "./funnelAdapter";
+import { StarterPicture } from "./StarterPicture";
 import { StepChain } from "./StepChain";
 import { STARTER_TEMPLATE_TEXT } from "./FunnelEditorPage.strings";
 import { AI_FUNNEL_DEFAULTS, AiFunnelFields, AiTemplateCard, type AiFunnelSettings } from "./AiFunnelOption";
@@ -49,6 +50,11 @@ type Screen = "product" | "offer" | "template" | "code";
 const LINK = /^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$/;
 const ORDER: Screen[] = ["product", "offer", "template"];
 
+/** The ready funnel pressed on the list. A new object each press, so pressing the same one again chooses it again. */
+export interface StarterAsk {
+  id: StarterTemplateId;
+}
+
 interface WizardError {
   message: string;
   /** The plan's monthly funnels are used up: the box also offers the way to a bigger plan. */
@@ -72,7 +78,7 @@ interface WizardParts {
   busy: boolean;
 }
 
-function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onCancel: () => void; onCreated: (id: string) => void }): WizardParts {
+function useFunnelWizard({ active, starter: ask, onCancel, onCreated }: { active: boolean; starter: StarterAsk | null; onCancel: () => void; onCreated: (id: string) => void }): WizardParts {
   const t = useT(WIZARD_STRINGS);
   const { locale } = useLocale();
   const workspaceId = useWorkspaceId();
@@ -98,6 +104,20 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<WizardError | null>(null);
+
+  // A ready funnel pressed on the list is the answer to "which look?": the questions before it are still asked.
+  const [asked, setAsked] = useState<StarterAsk | null>(null);
+  if (active && ask !== asked) {
+    setAsked(ask);
+    if (ask) {
+      setPick({ kind: "starter", id: ask.id, lang: locale });
+      setAi(false);
+      setGoal("sell");
+      if (!isStarterFor(ask.id, "sell", upsell, locale)) setUpsell(!upsell);
+      setScreen("product");
+      setError(null);
+    }
+  }
 
   // Nothing is fetched until the wizard is first opened.
   const [opened, setOpened] = useState(active);
@@ -169,7 +189,7 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
     const template: WizardTemplate = ai
       ? { kind: "ai", settings: aiSettings }
       : pick.kind === "starter"
-        ? pick
+        ? { ...pick, withOffer: goal === "sell" && upsell }
         : { kind: "copy", funnelId: pick.funnelId };
     setBusy(true);
     setError(null);
@@ -247,6 +267,12 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
   } else if (screen === "product") {
     body = (
       <div className="space-y-3">
+        {asked && !ai && pick.kind === "starter" && pick.id === asked.id && (
+          <p className="flex items-center gap-3 rounded-[1.125rem] bg-paper-sunken p-2 text-sm leading-5 font-medium text-ink">
+            <StarterPicture id={pick.id} locale={pick.lang} className="w-16 shrink-0" />
+            {fmt(t.chosenReady, { name: STARTER_TEMPLATE_TEXT[pick.lang][pick.id].name })}
+          </p>
+        )}
         <ProductQuestion
           t={t}
           products={products.data}
@@ -331,6 +357,7 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
             setPick(next);
             setError(null);
           }}
+          first={asked?.id}
           leading={
             AI_ENABLED && goal === "sell" ? (
               <AiTemplateCard
@@ -379,8 +406,8 @@ function useFunnelWizard({ active, onCancel, onCreated }: { active: boolean; onC
 
   const index = ORDER.indexOf(screen);
   const starter: StarterTemplateId | null =
-    screen === "offer" ? defaultStarter("sell", upsell) : screen === "template" && !ai && pick.kind === "starter" ? pick.id : null;
-  const path = starter ? starterPlan(starter, locale).steps.map((s) => s.type) : null;
+    screen === "offer" ? (!ai && pick.kind === "starter" && isStarterFor(pick.id, "sell", upsell, pick.lang) ? pick.id : defaultStarter("sell", upsell)) : screen === "template" && !ai && pick.kind === "starter" ? pick.id : null;
+  const path = starter ? starterPlan(starter, locale, goal === "sell" && upsell).steps.map((s) => s.type) : null;
   return { title, description, step: index < 0 ? null : index + 1, screen, path: path && path.length > 0 ? path : null, body, error: errorBox || null, footer, busy };
 }
 
@@ -424,10 +451,10 @@ const SCREEN_IN = "motion-safe:animate-[funnel-wizard-in_var(--dur-move)_var(--e
  * It stays mounted while the page is, so closing it and coming back keeps the
  * answers; it cannot be closed while the funnel is being built.
  */
-export function FunnelWizardSheet({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (open: boolean) => void; onCreated: (id: string) => void }) {
+export function FunnelWizardSheet({ open, starter = null, onOpenChange, onCreated }: { open: boolean; /** The ready funnel to start on (the list's cards). */ starter?: StarterAsk | null; onOpenChange: (open: boolean) => void; onCreated: (id: string) => void }) {
   // Mounted by the press that opens it (FunnelsPage): closed for one frame, so it rises like every other sheet.
   const shown = useMountedOpen(open);
-  const wizard = useFunnelWizard({ active: open, onCancel: () => onOpenChange(false), onCreated });
+  const wizard = useFunnelWizard({ active: open, starter, onCancel: () => onOpenChange(false), onCreated });
   return (
     <SheetFrame
       open={shown}

@@ -4,7 +4,7 @@ import { formatPrice, type Locale } from "@/lib/i18n";
 import { needsProductPage, variantUnitPrice } from "@/lib/product";
 import { createServerStorefrontApiClient } from "@/lib/serverApiClient";
 import { CartActionButton, type PriceTag } from "./builderMoreClient";
-import { BUTTON_CLASS } from "./elements";
+import { BUTTON_CLASS, buttonClass } from "./elements";
 import { type Props, num, resolveHref, safeUrl, str } from "./props";
 
 /**
@@ -106,7 +106,8 @@ export async function ProductActionElement({
       productHref={needsProductPage(product) ? `/products/${product.slug}` : null}
       mode={mode}
       label={label}
-      className={BUTTON_CLASS[variant] ?? BUTTON_CLASS.primary}
+      className={buttonClass(props, BUTTON_CLASS[variant] ?? BUTTON_CLASS.primary)}
+      wide={props.wide === true}
       editable={editable}
     />
   );

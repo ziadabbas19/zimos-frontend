@@ -24,6 +24,9 @@ export const STEP_PAGE_STRINGS = {
     emptyBody: "A step needs something on its page before the funnel can be published.",
     startReady: "Start with a ready page",
     readyApplied: "Ready page added.",
+    readyPages: "Ready pages",
+    readyReplaces: "Choosing a page replaces everything on this one. You can undo it.",
+    readyOne: "One product",
   },
   ar: {
     bar: "صفحة هذه الخطوة",
@@ -42,5 +45,8 @@ export const STEP_PAGE_STRINGS = {
     emptyBody: "يجب أن تحتوي صفحة الخطوة على محتوى قبل نشر مسار البيع.",
     startReady: "ابدأ بصفحة جاهزة",
     readyApplied: "أُضيفت صفحة جاهزة.",
+    readyPages: "صفحات جاهزة",
+    readyReplaces: "اختيار صفحة يستبدل كل المحتوى الحالي، ويمكنك التراجع.",
+    readyOne: "منتج واحد",
   },
 } satisfies Messages;

@@ -95,6 +95,15 @@ describe("POST /store/:workspaceId/preview", () => {
     expect(await (await post(undefined)).text()).not.toContain("<script>");
   });
 
+  it("knows a funnel's step from a store page", async () => {
+    fetchMock.mockImplementation(async () => answer(200, { token: "view" }));
+    const { getPreview } = await import("@/lib/previewStore");
+    await post(undefined, { funnel: "1" });
+    expect(getPreview(TOKEN, WS)?.options?.funnel).toBe(true);
+    await post(undefined, { locale: "ar" });
+    expect(getPreview(TOKEN, WS)?.options?.funnel).toBe(false);
+  });
+
   it("does not try again after a 401: the session is refused", async () => {
     fetchMock.mockResolvedValueOnce(answer(401, { error: { code: "UNAUTHORIZED" } }));
     const res = await post(PRIVATE);
