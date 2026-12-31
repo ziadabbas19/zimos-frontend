@@ -19,18 +19,12 @@
 import type { PageElement, PageElementType, PageSection, PageTree } from "@store-builder/api-client";
 import type { Locale } from "@/i18n/LocaleContext";
 import { ELEMENT_SPECS } from "../website/editor/blocks";
-import { singleProductExamples, singleProductSections, singleProductTitles } from "../website/templates/singleProduct";
+import { singleProductExamples, singleProductTitles } from "../website/templates/singleProduct";
 import { band, buildPage, col, custom, el, row, type SectionDraft } from "../website/templates/templateTree";
 import type { UiStepType } from "./funnelAdapter";
 
-/**
- * Alternative starting pages for one step type. "single-product" is the
- * one-product page of the store template of the same name, laid out in columns
- * and written once for both (website/templates/singleProduct.ts). "simple" is
- * the one-column page a landing step started with before the one-product page;
- * "blue" is the dark blue landing of the store template "Services" (look 22).
- */
-export type StepPageVariant = "blue" | "bundle" | "simple" | "single-product";
+/** Alternative starting pages for one step type: the landings in the store templates' looks (LANDING_LOOKS). */
+export type StepPageVariant = LandingLookId;
 
 type ElementSpec = [PageElementType, Record<string, unknown>?];
 
@@ -72,7 +66,6 @@ const COPY = {
     heroTitle: "Write your product's name and the one thing it does best",
     heroText: "Two lines: who it's for and the problem it solves.",
     orderNow: "Order now",
-    productTitle: "",
     benefitsTitle: "Why you'll like it",
     benefits: ["Write the first benefit", "Write the second benefit", "Write the third benefit"],
     faqTitle: "Questions before you order",
@@ -88,26 +81,26 @@ const COPY = {
       { title: "Write the second detail", text: "The material, a pocket, a seam: something they can check in the photo." },
       { title: "Write the third detail", text: "How it fits, how it is used, or how it is cared for." },
     ],
-    // The blue landing.
-    blueReasonsTitle: "Write what makes this product worth ordering",
-    blueReasonsText: "One line that sums up the four points below.",
-    blueReasons: [
+    // The landings in the store templates' looks.
+    reasonsTitle: "Write what makes this product worth ordering",
+    reasonsText: "One line that sums up the four points below.",
+    reasons: [
       { title: "First reason", text: "Write it in one or two lines." },
       { title: "Second reason", text: "Something the shopper can check for themselves." },
       { title: "Third reason", text: "What it saves them, or what it makes easier." },
       { title: "Fourth reason", text: "How you look after them once the order is placed." },
     ],
-    blueStepsTitle: "How to order",
-    blueSteps: [
+    stepsTitle: "How to order",
+    steps: [
       { title: "Choose", text: "Pick what suits you on this page." },
       { title: "Confirm", text: "Write your name, phone number and address." },
       { title: "Receive", text: "Write here how the order reaches the shopper and how they pay." },
     ],
     closingText: "Write the last line before the order. For example, how they pay and who calls to confirm.",
     storyText: "Tell the product's story here: what it is, what it's made of, and how it's used. Keep it short and honest.",
+    // The bundle page is no longer offered; funnels made with it are still told what is left to write.
     bundleTitle: "Write the bundle's name here",
     bundleText: "Explain in one line what's inside the bundle and any conditions on it. The price comes from your offer.",
-    bundleProducts: "What's in the bundle",
     optInTitle: "Write here what the visitor gets for leaving their details",
     optInText: "One line on what happens after they sign up.",
     optInForm: "Leave your details",
@@ -133,7 +126,6 @@ const COPY = {
     heroTitle: "اكتب هنا اسم المنتج وأهم ما يقدّمه",
     heroText: "في سطرين: لمن هذا المنتج وما المشكلة التي يحلّها.",
     orderNow: "اطلب الآن",
-    productTitle: "",
     benefitsTitle: "لماذا ستحبّه",
     benefits: ["اكتب الميزة الأولى", "اكتب الميزة الثانية", "اكتب الميزة الثالثة"],
     faqTitle: "أسئلة قبل الطلب",
@@ -148,16 +140,16 @@ const COPY = {
       { title: "اكتب التفصيلة الثانية", text: "الخامة أو الجيب أو الخياطة: شيء يستطيع أن يتأكد منه في الصورة." },
       { title: "اكتب التفصيلة الثالثة", text: "كيف يكون مقاسه، أو كيف يُستخدم، أو كيف يُعتنى به." },
     ],
-    blueReasonsTitle: "اكتب ما الذي يجعل هذا المنتج يستحق الطلب",
-    blueReasonsText: "سطر واحد يلخص النقاط الأربع التالية.",
-    blueReasons: [
+    reasonsTitle: "اكتب ما الذي يجعل هذا المنتج يستحق الطلب",
+    reasonsText: "سطر واحد يلخص النقاط الأربع التالية.",
+    reasons: [
       { title: "السبب الأول", text: "اكتبه في سطر أو سطرين." },
       { title: "السبب الثاني", text: "شيء يستطيع العميل أن يتأكد منه بنفسه." },
       { title: "السبب الثالث", text: "ما الذي يوفّره عليه، أو يسهّله له." },
       { title: "السبب الرابع", text: "كيف تهتم به بعد أن يطلب." },
     ],
-    blueStepsTitle: "كيف تطلب",
-    blueSteps: [
+    stepsTitle: "كيف تطلب",
+    steps: [
       { title: "اختر", text: "اختر ما يناسبك من هذه الصفحة." },
       { title: "أكّد", text: "اكتب اسمك ورقم هاتفك وعنوانك." },
       { title: "استلم", text: "اكتب هنا كيف يصل الطلب إلى العميل وكيف يدفع." },
@@ -166,7 +158,6 @@ const COPY = {
     storyText: "احكِ هنا قصة المنتج: ما هو، ومِمَّ صُنع، وكيف يُستخدم. اجعلها قصيرة وصادقة.",
     bundleTitle: "اكتب هنا اسم الباقة",
     bundleText: "اشرح في سطر ما تتضمنه الباقة وما شروطها. يأتي السعر من العرض الخاص بك.",
-    bundleProducts: "ماذا تتضمن الباقة",
     optInTitle: "اكتب هنا ما سيحصل عليه الزائر عندما يترك بياناته",
     optInText: "سطر واحد عمّا سيحدث بعد التسجيل.",
     optInForm: "اترك بياناتك",
@@ -194,16 +185,14 @@ type Copy = (typeof COPY)["en"];
 /** Lines a shopper can read as they are; every other line above is written to the merchant. */
 const FINISHED_LINES: ReadonlySet<string> = new Set([
   "orderNow",
-  "productTitle",
   "benefitsTitle",
   "faqTitle",
-  "bundleProducts",
   "optInForm",
   "optInSubmit",
   "checkoutTitle",
   "checkoutCart",
   "backToStore",
-  "blueStepsTitle",
+  "stepsTitle",
 ] satisfies Array<keyof Copy>);
 
 const textsIn = (value: unknown): string[] =>
@@ -245,10 +234,6 @@ function benefits(c: Copy): SectionSpec {
       ["list", { title: "", items: c.benefits }],
     ],
   };
-}
-
-function faq(c: Copy): SectionSpec {
-  return { id: "faq", elements: [["faq", { title: c.faqTitle, items: c.faq }]] };
 }
 
 function closingCta(c: Copy): SectionSpec {
@@ -332,20 +317,34 @@ function oneProduct(c: Copy): SectionDraft[] {
   ];
 }
 
-/** The ground of look 22 (storefront app/xs-look-22.css), for the sections between its bands. */
-const BLUE_GROUND = "#03010e";
-const BLUE_LIGHT = "#4d36d0";
+/** How a landing in one of the store templates' looks differs from the others. */
+interface LandingLook {
+  /** The store template whose bands open the page. */
+  look: string;
+  /** The colour behind the last call. */
+  closing: string;
+  /** Its reasons stand beside a picture (the product's), so its steps take another look's plain cards. */
+  photo?: boolean;
+}
+
+/** The landings made of the store templates' bands, which carry their colours with them into any store. */
+const LANDING_LOOKS = {
+  soft: { look: "09", closing: "#f3ebf1" },
+  home: { look: "02", photo: true, closing: "#dfe9e6" },
+} satisfies Record<string, LandingLook>;
+
+export type LandingLookId = keyof typeof LANDING_LOOKS;
+
+const ICONS = ["bag", "support", "return", "truck"];
 
 /**
- * The dark blue landing: the bands of the store template "Services" (look 22),
- * which carry their colours with them into any store. What the template says
- * about itself (its customers, its reviews, its dashboard's figures, other
- * companies' logos) stays out: the pictures are the product's own.
+ * One product on a store template's bands. What the template says about itself
+ * (its customers, its reviews, its figures, other companies' logos) stays out:
+ * the pictures are the product's own.
  */
-function blue(c: Copy): SectionDraft[] {
-  const look = "22";
-  const icons = [1, 2, 3, 4].map((n) => `/xs/22/ico-${n}.svg`);
-  const cards = (items: Array<{ title: string; text: string }>) => items.map((item, i) => ({ icon: "bag", image: icons[i], ...item }));
+function landing(c: Copy, { look, closing, photo }: LandingLook): SectionDraft[] {
+  const cards = (items: Array<{ title: string; text: string }>) => items.map((item, i) => ({ icon: ICONS[i], ...item }));
+  const beside = photo ? { bindings: { image: "product.images[0]" } } : {};
   return [
     band("xs_hero", {
       look,
@@ -356,9 +355,6 @@ function blue(c: Copy): SectionDraft[] {
       buttonHref: "",
       button2Label: "",
       button2Href: "",
-      // A product photo stands taller than the wide picture the template has here.
-      imageWidth: 460,
-      paddingBottom: 40,
       bindings: { text: "product.description", image: "product.images[0]" },
     }),
     custom(
@@ -375,12 +371,11 @@ function blue(c: Copy): SectionDraft[] {
           ),
         ]),
       ],
-      { backgroundColor: BLUE_GROUND, padding: "normal", buttons: "contrast" }
+      { padding: "normal" }
     ),
-    band("xs_features", { look, heading: c.blueReasonsTitle, text: c.blueReasonsText, image: "", items: cards(c.blueReasons) }, "reasons"),
-    band("xs_features", { look, heading: c.blueStepsTitle, text: "", image: "", items: cards(c.blueSteps) }, "steps"),
+    band("xs_features", { look, heading: c.reasonsTitle, text: c.reasonsText, image: "", items: cards(c.reasons), ...beside }, "reasons"),
+    band("xs_features", { look: photo ? "12" : look, heading: c.stepsTitle, text: "", image: "", items: cards(c.steps) }, "steps"),
     custom("faq", [row([col(4, [el("heading", { text: c.faqTitle, level: 2 })]), col(8, [el("faq", { title: "", items: c.faq })])], { gap: "loose" })], {
-      backgroundColor: BLUE_GROUND,
       padding: "roomy",
     }),
     custom(
@@ -403,7 +398,7 @@ function blue(c: Copy): SectionDraft[] {
           { gap: "loose" }
         ),
       ],
-      { backgroundColor: BLUE_LIGHT, padding: "roomy", buttons: "contrast", lastCall: true }
+      { backgroundColor: closing, padding: "roomy", lastCall: true }
     ),
   ];
 }
@@ -478,44 +473,10 @@ const PAGES: Record<Exclude<UiStepType, OneProductStep>, (c: Copy) => SectionSpe
   ],
 };
 
-const VARIANTS: Record<Exclude<StepPageVariant, "single-product" | "blue">, (c: Copy) => SectionSpec[]> = {
-  simple: (c) => [
-    hero(c),
-    { id: "product", elements: [["product_card", { title: c.productTitle, productId: "", showPrice: true, showBuyButton: false }]] },
-    benefits(c),
-    faq(c),
-    closingCta(c),
-  ],
-  // Bundle landing: the products that make up the bundle, shown as a grid the
-  // merchant points at their own featured products.
-  bundle: (c) => [
-    {
-      id: "hero",
-      settings: { padding: "roomy" },
-      elements: [
-        ["heading", { text: c.bundleTitle, level: 1 }],
-        ["text", { text: c.bundleText }],
-        ["button", { label: c.orderNow, href: "", variant: "primary" }],
-      ],
-    },
-    {
-      id: "bundle",
-      settings: { background: "paper" },
-      elements: [["product_list", { title: c.bundleProducts, source: "featured", limit: 3, columns: 3 }]],
-    },
-    benefits(c),
-    faq(c),
-    closingCta(c),
-  ],
-};
-
 /** The page a new step of this type starts with. Always has content, so it passes the publish check. */
 export function stepPageTree(type: UiStepType, locale: Locale, variant?: StepPageVariant): PageTree {
-  // Ids named by place under the same "fs" prefix as every other starting page.
-  if (variant === "single-product") return buildPage("fs", singleProductSections("funnel", locale));
   const c = COPY[locale];
-  if (variant === "blue") return buildPage("fs", blue(c));
-  if (variant) return tree(VARIANTS[variant](c));
+  if (variant) return buildPage("fs", landing(c, LANDING_LOOKS[variant]));
   if (type === "landing" || type === "sales") return buildPage("fs", oneProduct(c));
   return tree(PAGES[type](c));
 }

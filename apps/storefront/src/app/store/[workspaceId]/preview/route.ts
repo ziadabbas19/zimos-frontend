@@ -108,8 +108,9 @@ function readOptions(form: FormData): PreviewOptions | undefined {
   const colorMode = readColorMode(form.get("colorMode"));
   const locale = parseLocale(form.get("locale"));
   const storePath = readStorePath(form.get("path"));
-  if (!editable && !parentOrigin && !theme && !shell && !colorMode && !locale) return undefined;
-  return { editable: editable && parentOrigin !== null, parentOrigin, theme, shell, colorMode, locale, storePath };
+  const funnel = form.get("funnel") === "1";
+  if (!editable && !parentOrigin && !theme && !shell && !colorMode && !locale && !funnel) return undefined;
+  return { editable: editable && parentOrigin !== null, parentOrigin, theme, shell, colorMode, locale, storePath, funnel };
 }
 
 /**

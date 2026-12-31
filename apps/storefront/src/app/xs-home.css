@@ -16,6 +16,10 @@
   font-weight: 500;
   line-height: 1.2;
 }
+/* Their pictures reach past the band; sideways, the page must not grow with them. */
+.xs-hero:is([data-xs-look="02"], [data-xs-look="20"]) {
+  overflow-x: clip;
+}
 .xs-btn {
   display: inline-block;
   padding: 12px 30px;

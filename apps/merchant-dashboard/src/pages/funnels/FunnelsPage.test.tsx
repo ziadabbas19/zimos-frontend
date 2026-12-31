@@ -96,6 +96,24 @@ describe("the funnels list", () => {
     expect(await names()).toHaveLength(4);
   });
 
+  it("shows the ready funnels as pictures, and starts a new one on the one pressed", async () => {
+    serve();
+    const { user } = renderPage();
+    const ready = within(await screen.findByRole("region", { name: "Start from a ready funnel" }));
+    expect(ready.queryByRole("button", { name: "Blank" })).toBeNull();
+    expect(ready.getAllByRole("button")).toHaveLength(3);
+    await user.click(ready.getByRole("button", { name: "Home" }));
+    expect(await screen.findByRole("heading", { name: "What do you sell?" }, { timeout: 15000 })).toBeTruthy();
+    expect(screen.getByText("Ready funnel: Home")).toBeTruthy();
+  });
+
+  it("offers the ready funnels to a store that has none yet", async () => {
+    serve([]);
+    renderPage();
+    expect(await screen.findByRole("button", { name: "Make your first funnel" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Start from a ready funnel" })).toBeTruthy();
+  });
+
   it("keeps the rest behind the row's menu: no tick boxes, no bulk bar, no template market", async () => {
     serve();
     const { user } = renderPage();

@@ -140,19 +140,24 @@ describe("the element's Font group", () => {
   const element = (type: string): PageElement => ({ id: `${type}-1`, type, props: {} }) as unknown as PageElement;
   const editor = editorFontsValue({ primaryAr: "amiri" }, { en: "inter" }, false);
 
-  it("is first and open for an element with words, over its section, the page and the store", async () => {
+  it("waits folded under the element's place and words, and is open where a font is already chosen", async () => {
     const onSettings = vi.fn();
-    const { user } = renderWithProviders(
+    const panel = (settings?: Record<string, unknown>) => (
       <EditorFontsContext.Provider value={editor}>
-        <ElementStylePanel element={element("button")} tab="all" named={[]} onSettingsChange={onSettings} sectionFont={{ ar: "cairo" }} />
+        <ElementStylePanel element={{ ...element("button"), settings } as PageElement} tab="all" named={[]} onSettingsChange={onSettings} sectionFont={{ ar: "cairo" }} />
       </EditorFontsContext.Provider>
     );
+    const chosen = renderWithProviders(panel({ font: { en: "lora" } }));
+    expect(await screen.findByRole("button", { name: /^English font/ })).toBeInTheDocument();
+    chosen.unmount();
+
+    const { user } = renderWithProviders(panel());
     const group = (await screen.findByText("Font")).closest("section")!;
-    expect(group).toBe(document.querySelector('[data-slot="inspector-group"]'));
-    const [ar, en] = within(group as HTMLElement).getAllByText(/^Source:/).map((label) => label.parentElement!);
-    await waitFor(() => expect(ar).toHaveTextContent("Cairo"));
-    expect(ar).toHaveAttribute("data-level", "section");
-    expect(en).toHaveAttribute("data-level", "page");
+    expect(group).not.toBe(document.querySelector('[data-slot="inspector-group"]'));
+    expect(within(group as HTMLElement).queryByRole("button", { name: /^English font/ })).toBeNull();
+    await user.click(within(group as HTMLElement).getByRole("button", { name: /^Font/ }));
+    // Where its fonts come from is not written under them: the names are enough here.
+    expect(within(group as HTMLElement).queryByText(/^Source:/)).toBeNull();
 
     await user.click(within(group as HTMLElement).getByRole("button", { name: /^English font/ }));
     await user.click(await screen.findByRole("option", { name: /Lora/ }));

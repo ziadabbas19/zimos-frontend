@@ -103,6 +103,7 @@ export function TemplatePages({
                   <div className="pointer-events-none bg-paper-sunken">
                     <TemplateLivePreview
                       variant="card"
+                      funnelStep
                       aspect="3/4"
                       cardLayout="mobile"
                       workspaceId={workspaceId}
@@ -159,6 +160,7 @@ export function TemplatePages({
         <TemplateLivePreview
           key={page.key}
           variant="full"
+          funnelStep
           device={device}
           workspaceId={workspaceId}
           templateId={`${previewId}-${page.key}`}

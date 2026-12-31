@@ -2,10 +2,10 @@ import { artUrl, drawArt, type ArtSpec } from "./templateArt";
 import { band, col, custom, el, fromPreset, row, type SectionDraft } from "./templateTree";
 
 /**
- * The one-product page, written once and used twice: as the home page of the
- * "one product" store template (no longer offered: the store templates are
- * now the imported ones, templates/xs), and as the sales page of the funnel
- * starter of the same name (pages/funnels/funnelAdapter.ts).
+ * The one-product page, as the home page of the "one product" store template
+ * and as the sales page of the funnel starter of the same name. Neither is
+ * offered any more: the words stay so that a funnel made from it is still told
+ * what is left to write (pages/funnels/starterText.ts).
  *
  * The two share every section that sells the product — the opening, the idea,
  * the highlights around a picture, the details, the reasons, the reviews, the

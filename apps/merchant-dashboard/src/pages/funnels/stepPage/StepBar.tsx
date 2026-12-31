@@ -109,7 +109,7 @@ export function StepBar({
         <span className="truncate text-sm font-semibold text-ink" dir="auto">
           {step.name}
         </span>
-        <span className="truncate text-[11px] text-ink-soft">{types[step.type]}</span>
+        {step.name.trim() !== types[step.type] && <span className="truncate text-[11px] text-ink-soft">{types[step.type]}</span>}
       </span>
     </>
   );
@@ -195,7 +195,7 @@ export function StepBar({
                       <span className="truncate text-sm text-ink" dir="auto">
                         {s.name}
                       </span>
-                      <span className="truncate text-xs text-ink-soft">{types[s.type]}</span>
+                      {s.name.trim() !== types[s.type] && <span className="truncate text-xs text-ink-soft">{types[s.type]}</span>}
                     </span>
                     {s.key === step.key && <IconCheck className="size-4 shrink-0 text-primary-dark dark:text-primary" aria-hidden />}
                   </DropdownMenuItem>

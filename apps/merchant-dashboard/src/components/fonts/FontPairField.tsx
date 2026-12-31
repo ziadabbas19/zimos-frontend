@@ -98,6 +98,7 @@ export function FontPairField({
   template = false,
   focusTarget,
   sideBySide = false,
+  sourceLines = !sideBySide,
   disabled = false,
 }: {
   value: unknown;
@@ -114,6 +115,8 @@ export function FontPairField({
   focusTarget?: string;
   /** A full page has the room: the two pickers share a line, and the closed row around them says where the face comes from. */
   sideBySide?: boolean;
+  /** Off where room is short: the picker itself already names the face it inherits. */
+  sourceLines?: boolean;
   disabled?: boolean;
 }) {
   const t = textIn(STRINGS, locale);
@@ -155,7 +158,7 @@ export function FontPairField({
   }, [flash]);
 
   function sourceLine(role: FontRole) {
-    if (!inherits || sideBySide) return null;
+    if (!inherits || !sourceLines) return null;
     const own = pair[role];
     const from = own ? { level, id: own } : above[role];
     const label = from ? names[from.level] : template ? t.template : t.theme;

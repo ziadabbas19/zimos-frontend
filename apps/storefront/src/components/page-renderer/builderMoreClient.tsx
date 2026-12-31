@@ -50,6 +50,7 @@ export function CartActionButton({
   mode,
   label,
   className,
+  wide = false,
   editable,
   productHref = null,
 }: {
@@ -59,6 +60,8 @@ export function CartActionButton({
   mode: "add_to_cart" | "buy_now";
   label: string;
   className: string;
+  /** As wide as its column. */
+  wide?: boolean;
   editable: boolean;
   /** Set when the product has options or fields to fill in first: the tap opens its page instead. */
   productHref?: string | null;
@@ -98,7 +101,7 @@ export function CartActionButton({
   }
 
   return (
-    <div className="w-fit self-start">
+    <div className={wide ? "w-full" : "w-fit self-start"}>
       <button type="button" onClick={() => void run()} disabled={soldOut || busy} className={className}>
         {soldOut ? text.soldOut : busy ? text.adding : label}
       </button>

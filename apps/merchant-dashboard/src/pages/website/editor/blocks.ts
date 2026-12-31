@@ -59,6 +59,8 @@ export type FieldSpec = (
       options: Array<{ value: string; label: string }>;
       /** The option a block with nothing chosen already behaves as: shown for it, in place of "—". */
       unset?: string;
+      /** Two or three short words shown side by side instead of a list (needs `unset`). */
+      segmented?: boolean;
       hint?: string;
     }
   | { key: string; label: string; kind: "image"; hint?: string }
@@ -90,6 +92,8 @@ export type FieldSpec = (
       arrange?: boolean;
     }
 ) & {
+  /** Only means something while another field holds one of these: hidden otherwise, unless it was filled already. */
+  needs?: { key: string; values: readonly string[] };
   /**
    * Set apart for each screen (lib/deviceValue.ts): the inspector edits the
    * value of the screen being previewed, and a tablet or a phone without one
@@ -270,6 +274,19 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
       { key: "label", label: "Button text", kind: "text" },
       { key: "href", label: "Links to", kind: "text", placeholder: "/products" },
       {
+        key: "buttonSize",
+        label: "Size",
+        kind: "select",
+        segmented: true,
+        unset: "normal",
+        options: [
+          { value: "normal", label: "Normal" },
+          { value: "large", label: "Large" },
+          { value: "xl", label: "Larger" },
+        ],
+      },
+      { key: "wide", label: "As wide as its column", kind: "boolean" },
+      {
         key: "variant",
         label: "Style",
         kind: "select",
@@ -279,7 +296,6 @@ export const ELEMENT_SPECS: Record<PageElementType, ElementSpec> = {
           { value: "outline", label: "Outline" },
         ],
       },
-      { key: "wide", label: "As wide as its column", kind: "boolean" },
     ],
   },
   video: {
@@ -3498,12 +3514,14 @@ export function sectionLabel(section: PageSection, locale: EditorLocale = "en"):
   return types.length === 1 ? first : ui.andMore(first, types.length - 1);
 }
 
-/** The words a section's one element says of itself (its heading, else its title), short enough for a row. */
+/** What a section says of itself — its first heading, or the title of its one element — short enough for a row. */
 export function sectionOwnWords(section: PageSection): string {
   const elements = sectionElements(section);
-  if (elements.length !== 1) return "";
-  const props = (elements[0].props ?? {}) as Record<string, unknown>;
-  const words = [props.heading, props.title].find((value): value is string => typeof value === "string" && value.trim() !== "");
+  const said = elements.flatMap(({ type, props }) => {
+    const { text, heading, title } = (props ?? {}) as Record<string, unknown>;
+    return [type === "heading" ? text : heading, elements.length === 1 ? title : undefined];
+  });
+  const words = said.find((value): value is string => typeof value === "string" && value.trim() !== "");
   if (!words) return "";
   const clean = words.replace(/\s+/g, " ").trim();
   return clean.length > 60 ? `${clean.slice(0, 59).trimEnd()}…` : clean;

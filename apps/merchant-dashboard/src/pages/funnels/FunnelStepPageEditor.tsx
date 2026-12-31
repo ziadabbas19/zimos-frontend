@@ -48,6 +48,7 @@ import type { UiStep } from "./funnelAdapter";
 import { stepPageTree } from "./funnelPages";
 import { StepDetailsForm } from "./StepDetailsForm";
 import { StepBar } from "./stepPage/StepBar";
+import { hasReadyPages, ReadyPagesSheet } from "./stepPage/ReadyPagesSheet";
 import { StepDock } from "./stepPage/StepDock";
 import { STEP_PAGE_STRINGS } from "./stepPage/strings";
 import { ROOMY_BOX, WIDE_BOX, useBoxWidth } from "./stepPage/useBoxWidth";
@@ -191,6 +192,7 @@ function StepPageEditor({
 
   // --- sheets and dialogs -------------------------------------------------------
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [readyOpen, setReadyOpen] = useState(false);
   /** In a narrow box the section list and the inspector are sheets. */
   const [sectionsOpen, setSectionsOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
@@ -333,12 +335,16 @@ function StepPageEditor({
     setLibraryOpen(false);
   }
 
-  /** «ابدأ بصفحة جاهزة»: the page a new step of this type starts with. One undo step. */
-  function startReady() {
-    const ready = stepPageTree(step.type, locale);
+  /** A ready page takes the place of this one. One undo step. */
+  function applyReady(ready: PageTree) {
+    clearSelection();
     update((current) => ({ ...current, sections: ready.sections }));
     toast.success(t.readyApplied);
   }
+
+  /** «ابدأ بصفحة جاهزة»: a landing page is chosen from the ready ones, any other step takes the page it starts with. */
+  const landingPages = hasReadyPages(step.type);
+  const startReady = () => (landingPages ? setReadyOpen(true) : applyReady(stepPageTree(step.type, locale)));
 
   // --- the page's product (what bindings read when an element names none) -------
   const pageProductId =
@@ -418,7 +424,10 @@ function StepPageEditor({
   }
 
   const menu: EditorMenuItem[][] = [
-    hasSettings ? [{ id: "settings", label: t.menuPageSettings, icon: IconSliders, onSelect: () => setSettingsOpen(true) }] : [],
+    [
+      ...(landingPages ? [{ id: "ready", label: t.readyPages, icon: IconLayout, onSelect: () => setReadyOpen(true) }] : []),
+      ...(hasSettings ? [{ id: "settings", label: t.menuPageSettings, icon: IconSliders, onSelect: () => setSettingsOpen(true) }] : []),
+    ],
     [
       { id: "mode", label: dark ? shell.menuLight : shell.menuDark, icon: dark ? IconSun : IconMoon, onSelect: togglePreviewMode },
       { id: "xray", label: xray ? shell.menuXrayOff : shell.menuXrayOn, icon: IconInspect, onSelect: toggleXray },
@@ -521,16 +530,22 @@ function StepPageEditor({
               {!hasSettings && productField}
               {!hasSettings && <div className="border-t border-line px-4 py-3">{pageFontField}</div>}
             </div>
-            <div className="flex shrink-0 items-center gap-2 border-t border-line p-3">
+            <div className="flex shrink-0 flex-col gap-2 border-t border-line p-3">
               <Button
                 type="button"
                 variant="secondary"
                 onClick={() => requestInsert(null)}
-                className="zimos-editor-soft h-11 min-w-0 flex-1 rounded-full"
+                className="zimos-editor-soft h-11 w-full rounded-full"
               >
                 <IconPlus className="size-4" aria-hidden />
                 <span className="truncate">{shell.addSection}</span>
               </Button>
+              {landingPages && (
+                <Button type="button" variant="ghost" onClick={() => setReadyOpen(true)} className="h-11 w-full rounded-full">
+                  <IconLayout className="size-4" aria-hidden />
+                  <span className="truncate">{t.readyPages}</span>
+                </Button>
+              )}
             </div>
           </aside>
         )}
@@ -570,6 +585,7 @@ function StepPageEditor({
               className="bg-transparent"
               workspaceId={workspaceId}
               tree={shownTree}
+              funnelStep
               labels={{
                 title: ui.previewTitle,
                 hint: page.previewHint,
@@ -684,6 +700,8 @@ function StepPageEditor({
         funnelId={funnelId}
         insertIndex={insertIndex}
       />
+
+      {landingPages && <ReadyPagesSheet open={readyOpen} onOpenChange={setReadyOpen} replaces={sections.length > 0} onPick={applyReady} />}
 
       <MediaPicker
         open={imageOpen}

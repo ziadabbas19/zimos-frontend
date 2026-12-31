@@ -52,6 +52,8 @@ import { useStoreBaseUrl } from "@/lib/useStoreBaseUrl";
 import { funnelPreviewUrl } from "./FunnelPublicLink";
 import { FunnelDesk, FunnelRow } from "./list/FunnelRow";
 import { FunnelStats, type FunnelStat } from "./list/FunnelStats";
+import { ReadyFunnels } from "./list/ReadyFunnels";
+import type { StarterAsk } from "./FunnelWizard";
 import { FUNNEL_LIST_STRINGS } from "./list/funnelListStrings";
 import { numberFormat } from "@/lib/numbers";
 import { copyOrThrow } from "@/lib/clipboard";
@@ -91,6 +93,7 @@ export function FunnelsPage() {
   const storeBase = useStoreBaseUrl();
 
   const [creating, setCreating] = useState(false);
+  const [starter, setStarter] = useState<StarterAsk | null>(null);
   const [deleting, setDeleting] = useState<FunnelDto | null>(null);
   const [sharing, setSharing] = useState<FunnelDto | null>(null);
   const wizardNeeded = useAskedFor(creating);
@@ -243,6 +246,11 @@ export function FunnelsPage() {
     </Button>
   );
 
+  const startFrom = (id: StarterAsk["id"]) => {
+    setStarter({ id });
+    setCreating(true);
+  };
+
   const count = (s: FunnelStatus) => funnels.filter((f) => f.status === s).length;
   const statusLabels: Record<FunnelStatus, string> = { draft: t.statusDraft, published: t.statusPublished, paused: t.statusPaused };
   const chips: ChipItem<StatusFilter>[] = [
@@ -340,11 +348,12 @@ export function FunnelsPage() {
             </ListSheet>
           </div>
         )}
+        <ReadyFunnels onPick={startFrom} />
       </DataState>
 
       {/* Each mounted by its first opening, and kept: it slides away with what it held. */}
       <Suspense fallback={null}>
-        {wizardNeeded && <FunnelWizardSheet open={creating} onOpenChange={setCreating} onCreated={(id) => navigate(`/funnels/${id}`)} />}
+        {wizardNeeded && <FunnelWizardSheet open={creating} starter={starter} onOpenChange={setCreating} onCreated={(id) => navigate(`/funnels/${id}`)} />}
         {shareNeeded && <FunnelShareDialog funnel={sharing} onClose={() => setSharing(null)} />}
       </Suspense>
 

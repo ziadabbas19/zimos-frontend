@@ -1,4 +1,4 @@
-import type { FunnelStatus, StarterTemplateId, UiEdgeCondition, UiStepType } from "./funnelAdapter";
+import type { FunnelStatus, UiEdgeCondition, UiStepType } from "./funnelAdapter";
 import type { Locale, Messages } from "@/i18n/LocaleContext";
 
 export const EDITOR_STRINGS = {
@@ -477,51 +477,7 @@ export const VALIDATION_STRINGS = {
   },
 } satisfies Messages;
 
-/** Starter flows offered when creating a funnel, and on an empty funnel in the editor. */
-export const STARTER_TEMPLATE_TEXT: Record<Locale, Record<StarterTemplateId, { name: string; description: string }>> = {
-  en: {
-    blank: { name: "Blank", description: "Landing → checkout → thank you. Build the rest yourself." },
-    "cod-single": { name: "COD single product", description: "One product, cash on delivery, phone-first checkout." },
-    "blue-page": { name: "Dark blue landing", description: "A dark page with blue light: the product up front, four reasons, how to order and questions → cash on delivery checkout → thank you." },
-    "simple-page": { name: "Simple page", description: "A short page in one column: a headline, the product's card, benefits and questions → cash on delivery checkout → thank you." },
-    "single-product": {
-      name: "COD single product, full sales page",
-      description:
-        "A full page for one product (pictures, highlights, reasons to buy, reviews, questions) with the order form on the page → cash on delivery checkout → thank you.",
-    },
-    "cod-upsell": {
-      name: "COD product + one-click upsell",
-      description: "Product page → cash on delivery checkout → one extra offer → thank you. Pick the upsell's offer in the editor.",
-    },
-    "cod-bundle": {
-      name: "COD bundle",
-      description: "A page that sells a bundle → cash on delivery checkout → thank you. Point the product grid at the bundle's products.",
-    },
-    "upsell-downsell": { name: "Upsell + downsell", description: "Post-purchase offer with a fallback if declined." },
-    "lead-magnet": { name: "Lead magnet", description: "Collect a phone number first, sell on the thank-you page." },
-  },
-  ar: {
-    blank: { name: "فارغ", description: "صفحة الهبوط ← صفحة الدفع ← صفحة الشكر. وأكمل الباقي بنفسك." },
-    "cod-single": { name: "منتج واحد بالدفع عند الاستلام", description: "منتج واحد، دفع عند الاستلام، وصفحة دفع تبدأ برقم الهاتف." },
-    "blue-page": { name: "لاند زرقاء داكنة", description: "صفحة داكنة بإضاءة زرقاء: المنتج أولًا، ثم أربعة أسباب، وكيفية الطلب، والأسئلة ← الدفع عند الاستلام ← صفحة الشكر." },
-    "simple-page": { name: "صفحة بسيطة", description: "صفحة قصيرة بعمود واحد: عنوان وبطاقة المنتج ومميزات وأسئلة ← الدفع عند الاستلام ← صفحة الشكر." },
-    "single-product": {
-      name: "منتج واحد بصفحة بيع كاملة",
-      description:
-        "صفحة كاملة لمنتج واحد (صور ومميزات وأسباب الشراء وآراء وأسئلة) بها نموذج الطلب ← الدفع عند الاستلام ← صفحة الشكر.",
-    },
-    "cod-upsell": {
-      name: "منتج بالدفع عند الاستلام مع عرض إضافي بنقرة",
-      description: "صفحة المنتج ← الدفع عند الاستلام ← عرض إضافي ← صفحة الشكر. اختر عرض الخطوة الإضافية من المحرر.",
-    },
-    "cod-bundle": {
-      name: "باقة بالدفع عند الاستلام",
-      description: "صفحة تبيع باقة ← الدفع عند الاستلام ← صفحة الشكر. اربط شبكة المنتجات بمنتجات الباقة.",
-    },
-    "upsell-downsell": { name: "عرض بعد الشراء + عرض بديل", description: "عرض بعد الشراء مع عرض بديل إذا رفضه العميل." },
-    "lead-magnet": { name: "جذب العملاء المحتملين", description: "اجمع رقم الهاتف أولًا، ثم اعرض البيع في صفحة الشكر." },
-  },
-};
+export { STARTER_TEMPLATE_TEXT } from "./starterNames";
 
 export const STEP_TYPE_LABELS: Record<Locale, Record<UiStepType, string>> = {
   en: {

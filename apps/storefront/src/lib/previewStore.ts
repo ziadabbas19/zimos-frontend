@@ -46,6 +46,8 @@ export interface PreviewOptions {
    * "/products/<slug>"…): the frame goes to that page in the unsaved look (lib/editorView.ts).
    */
   storePath?: string | null;
+  /** The tree is a funnel's step: a band's order button is drawn though it has no link of its own. */
+  funnel?: boolean;
 }
 
 export interface PreviewEntry {

@@ -1,5 +1,5 @@
 import { textIn, inLanguage, say } from "@/i18n/LocaleContext";
-import { useMemo, type FocusEvent, type ReactNode } from "react";
+import { Fragment, useMemo, type FocusEvent, type ReactNode } from "react";
 import { IconClick, IconClose, IconContrast, IconHeading, IconImage, IconLayout, IconMessage, IconParagraph, IconPlus, IconSliders, type IconComponent } from "@/components/icons";
 import { Button, Input, Label } from "@store-builder/ui";
 import type { PageElement, PageElementType } from "@store-builder/api-client";
@@ -18,7 +18,7 @@ import { VideoSourceField } from "../VideoSourceField";
 import { HtmlCodeField } from "../HtmlCodeField";
 import { locateOnCanvas } from "@/lib/previewBridge";
 import { XS_FIELD_GROUPS, isXsType, xsFieldGroup, type XsFieldGroup } from "../xsBlocks";
-import { Group, NumberField, SwitchRow } from "./controls";
+import { ChoiceField, Group, NumberField, SwitchRow } from "./controls";
 import { InspectorEnvProvider, useInspectorEnv } from "./env";
 import { inspectorUi } from "./strings";
 import { deviceParts, valueOnDevice, withDeviceValue } from "@/lib/deviceValue";
@@ -555,6 +555,17 @@ export function ElementField({
       return <SwitchRow label={label} hint={hint} checked={spec.unsetOn ? raw !== false : raw === true} onChange={(checked) => onChange(spec.key, checked)} />;
 
     case "select":
+      if (spec.segmented) {
+        return (
+          <ChoiceField
+            label={label}
+            hint={hint}
+            value={asString(raw) || (spec.unset ?? "")}
+            options={spec.options.map((o) => ({ value: o.value, label: optionLabel(spec.key, o.value, o.label, locale) }))}
+            onChange={(v) => onChange(spec.key, v === spec.unset ? undefined : v)}
+          />
+        );
+      }
       return (
         <Field label={label} hint={hint}>
           {({ id }) => (
@@ -703,9 +714,12 @@ function XsFocus({ elementId, children }: { elementId: string; children: ReactNo
 export function ElementFields({
   element,
   onPropChange,
+  after,
 }: {
   element: PageElement;
   onPropChange: (key: string, value: unknown) => void;
+  /** A control that belongs under one of the fields (a button's place, under its size). */
+  after?: { key: string; control: ReactNode };
 }) {
   const locale = useEditorLocale();
   const spec = ELEMENT_SPECS[element.type];
@@ -758,7 +772,7 @@ export function ElementFields({
 
   return (
     <>
-      {pairByLanguage(spec.fields, PAIRABLE).map(({ field, english }) =>
+      {pairByLanguage(spec.fields.filter((field) => !field.needs || field.needs.values.includes(String(props[field.needs.key] ?? "")) || filled(props[field.key])), PAIRABLE).map(({ field, english }) =>
         english ? (
           <BilingualField
             key={field.key}
@@ -772,7 +786,10 @@ export function ElementFields({
             )}
           </BilingualField>
         ) : (
-          <ElementField key={field.key} elementType={element.type} spec={field} props={props} onChange={onPropChange} />
+          <Fragment key={field.key}>
+            <ElementField elementType={element.type} spec={field} props={props} onChange={onPropChange} />
+            {after?.key === field.key && after.control}
+          </Fragment>
         )
       )}
     </>

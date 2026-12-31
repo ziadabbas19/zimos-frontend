@@ -4,6 +4,9 @@ import type { PageElementType, PageSection } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
 import { IconCode, IconImage, IconPlace, IconPlay, IconStar } from "@/components/icons";
 import { BLOCK_PRESETS, type BlockPreset, type ColumnWithSettings, type PresetRow } from "./blocks";
+import { ReadyPicture } from "@/components/ReadyPicture";
+import { useEditorLocale } from "./editorLocale";
+import { sectionPicture } from "./library/sectionPictures";
 import { useStoreGoods } from "./library/storeGoods";
 
 /**
@@ -1256,8 +1259,17 @@ function XsThumb({ preset, className }: { preset: BlockPreset; className?: strin
   );
 }
 
-/** The thumbnail of a library preset, read straight off it. */
+/** A library preset as the storefront draws it (library/sectionPictures), or its drawing where there is no picture. */
 export function PresetThumbnail({ preset, className }: { preset: BlockPreset; className?: string }) {
+  const locale = useEditorLocale();
+  const { language } = useStoreGoods();
+  const src = sectionPicture(preset.key, language ?? locale);
+  const drawing = <PresetDrawing preset={preset} className={className} />;
+  return src ? <ReadyPicture src={src} fallback={drawing} className={className} /> : drawing;
+}
+
+/** The drawing of a preset, read straight off it. */
+function PresetDrawing({ preset, className }: { preset: BlockPreset; className?: string }) {
   if (preset.key.startsWith("xs-")) return <XsThumb preset={preset} className={className} />;
   return <Thumb elements={preset.elements} rows={preset.rows} settings={preset.settings} content={preset.content} className={className} />;
 }

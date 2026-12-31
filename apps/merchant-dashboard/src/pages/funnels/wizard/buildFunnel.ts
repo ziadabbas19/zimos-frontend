@@ -20,7 +20,7 @@ import { createFunnelFromStarter, type StarterTemplateId } from "../funnelAdapte
  */
 
 export type WizardTemplate =
-  | { kind: "starter"; id: StarterTemplateId; lang: Locale }
+  | { kind: "starter"; id: StarterTemplateId; lang: Locale; /** An extra offer after the order was asked for. */ withOffer?: boolean }
   | { kind: "copy"; funnelId: string }
   | { kind: "ai"; settings: AiFunnelSettings };
 
@@ -119,7 +119,7 @@ export async function buildFunnel(workspaceId: string, answers: WizardAnswers): 
   let id: string;
   let funnelName: string;
   try {
-    const funnel = await createFunnelFromStarter(workspaceId, name, template.id, template.lang, subdomain || undefined);
+    const funnel = await createFunnelFromStarter(workspaceId, name, template.id, template.lang, subdomain || undefined, template.withOffer);
     id = funnel.id;
     funnelName = funnel.name;
   } catch (error) {

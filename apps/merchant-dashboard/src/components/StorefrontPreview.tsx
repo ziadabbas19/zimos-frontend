@@ -277,6 +277,7 @@ export function StorefrontPreview({
   className,
   canvas,
   locale: storeLocale,
+  funnelStep = false,
   hideHidden = false,
   theme = null,
   storePath = null,
@@ -314,6 +315,8 @@ export function StorefrontPreview({
   pageKey?: string | null;
   /** The language the store is drawn in. Left out, it is whatever this browser last chose in the store, or its default. */
   locale?: StoreLanguage;
+  /** The tree is a funnel's step: its bands draw the button that moves the shopper on. */
+  funnelStep?: boolean;
   /** With a canvas: leave out what is hidden from shoppers instead of fading it. */
   hideHidden?: boolean;
   /**
@@ -1201,6 +1204,7 @@ export function StorefrontPreview({
         <input type="hidden" name="token" />
         <input type="hidden" name="colorMode" />
         <input type="hidden" name="locale" />
+        {funnelStep && <input type="hidden" name="funnel" value="1" />}
         {!editing && theme && <input type="hidden" name="theme" />}
         {editing && (
           <>

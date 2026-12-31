@@ -83,3 +83,18 @@ describe("a funnel step's section holding one element", () => {
     expect(onTree).not.toHaveBeenCalled();
   });
 });
+
+describe("a landing step's ready pages", () => {
+  it("puts the page picked on the step in one edit that undo takes back", async () => {
+    const { user, onTree } = renderStep();
+    await user.click(await screen.findByRole("button", { name: "More" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Ready pages" }));
+    const sheet = await screen.findByRole("dialog", { name: "Ready pages" });
+    await user.click(within(sheet).getByRole("button", { name: /^Home/ }));
+    await waitFor(() => expect(onTree).toHaveBeenCalledTimes(1));
+    const types = onTree.mock.lastCall?.[0].sections.flatMap((s) => sectionElements(s).map((e) => e.type));
+    expect(types).toContain("xs_hero");
+    await user.keyboard("{Control>}z{/Control}");
+    await waitFor(() => expect(onTree.mock.lastCall?.[0].sections.map((s) => s.id)).toEqual(["s_band", "s_other"]));
+  });
+});
