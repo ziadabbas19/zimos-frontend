@@ -5,14 +5,15 @@
  * one is developersListApiKeys / developersRevokeApiKey.
  *
  * Mounted at /workspaces/:workspaceId/mcp (api_keys.manage). Codes:
- * ASSISTANT_LIMIT (409), PLAN_FEATURE_REQUIRED (403), FEATURE_UNAVAILABLE (404).
+ * ASSISTANT_LIMIT (409), NOT_FOUND (404, the assistant was disconnected), PLAN_FEATURE_REQUIRED (403), FEATURE_UNAVAILABLE (404).
  */
 import type { ApiClient } from "../client";
-import type { ApiKeyScope } from "./developers";
+import type { ApiKeyDto, ApiKeyScope } from "./developers";
 
 export interface AssistantServer {
   /** The one address an assistant is given. */
   url: string;
+  /** Every scope an assistant can be given. */
   scopes: ApiKeyScope[];
 }
 
@@ -51,4 +52,9 @@ export async function assistantsDescribeClient(
 /** The merchant pressed Allow: where to send the browser next. */
 export async function assistantsAllow(client: ApiClient, workspaceId: string, payload: AssistantAllowPayload): Promise<{ redirectTo: string }> {
   return client.request<{ redirectTo: string }>(`${base(workspaceId)}/allow`, { method: "POST", body: payload });
+}
+
+/** Replaces what a connected assistant may do. Its key stays the same, so it stays connected. */
+export async function assistantsSetAccess(client: ApiClient, workspaceId: string, keyId: string, scopes: ApiKeyScope[]): Promise<ApiKeyDto> {
+  return (await client.request<{ apiKey: ApiKeyDto }>(`${base(workspaceId)}/assistants/${keyId}`, { method: "PATCH", body: { scopes } })).apiKey;
 }

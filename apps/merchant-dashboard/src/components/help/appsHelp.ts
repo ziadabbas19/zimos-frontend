@@ -117,8 +117,8 @@ const REPLIES: Readonly<Record<string, { answer: Text; to: string }>> = {
   },
   "ai-assistant": {
     answer: {
-      en: "Yes. In «Apps», open «Claude» or «ChatGPT»: copy the connection address into your assistant, press Connect, and choose what it may do. It never sees customers' details, and you can disconnect it there at any time.",
-      ar: "نعم. في «التطبيقات» افتح «Claude» أو «ChatGPT»: انسخ رابط الاتصال إلى المساعد، واضغط ربط، واختر المسموح له. لا يرى بيانات العملاء، ويمكنك فصله من هناك في أي وقت.",
+      en: "Yes. In «Apps», open «Claude» or «ChatGPT»: copy the connection address into your assistant, press Connect, and choose what it may do. It never sees customers' details, and you can change what it may do or disconnect it there at any time.",
+      ar: "نعم. في «التطبيقات» افتح «Claude» أو «ChatGPT»: انسخ رابط الاتصال إلى المساعد، واضغط ربط، واختر المسموح له. لا يرى بيانات العملاء، ويمكنك تغيير المسموح له أو فصله من هناك في أي وقت.",
     },
     to: "/apps?type=ai",
   },

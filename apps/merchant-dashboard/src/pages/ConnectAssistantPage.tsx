@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Alert, Button, Label, ZLoader } from "@store-builder/ui";
-import { assistantsAllow, assistantsDescribeClient, type ApiKeyScope } from "@store-builder/api-client";
+import { assistantsAllow, assistantsDescribeClient, assistantsServer } from "@store-builder/api-client";
 import { IconLinkOff, IconVerified } from "@/components/icons";
 import { brandOf } from "@/components/brandIcons";
 import { BrandLogo } from "@/components/BrandMark";
@@ -9,6 +9,7 @@ import { Select } from "@/components/Select";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { apiClient } from "@/lib/apiClient";
+import { FIRST_ACCESS, scopesOf } from "@/lib/assistantAccess";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { clearPendingAssistant } from "@/lib/pendingAssistant";
 import { hasPermission } from "@/lib/permissions";
@@ -16,6 +17,7 @@ import { useAsync } from "@/lib/useAsync";
 import { APPS_ENABLED } from "@/lib/features";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { StoresUnavailable } from "@/routes/RequireWorkspace";
+import { AssistantAccessPicker } from "./settings/AssistantAccessPicker";
 import { AUTH_SUBMIT, AuthBusy, AuthHeading, AuthShell } from "./AuthShell";
 
 const STRINGS = {
@@ -28,20 +30,10 @@ const STRINGS = {
     signedInAs: "Signed in as {email}",
     store: "Store",
     may: "What it may do",
-    products: "Products and collections",
-    productsHint: "Add and edit products, prices and stock. Never deletes one.",
-    design: "Store pages and look",
-    designHint: "Edits wait as a draft until they are published.",
-    publish: "Publish the store",
-    publishHint: "Puts the drafts in front of shoppers. Leave it off to publish yourself.",
-    numbers: "Sales and reports",
-    numbersHint: "Reads your numbers. Changes nothing.",
-    orders: "Orders",
-    ordersHint: "Reads orders without customers' names, phones or addresses.",
     allow: "Allow",
     allowing: "Connecting…",
     cancel: "Cancel",
-    revoke: APPS_ENABLED ? "You can disconnect it at any time from its page in Apps." : "You can disconnect it at any time from Settings → API keys and webhooks.",
+    revoke: APPS_ENABLED ? "You can change this or disconnect it at any time from its page in Apps." : "You can change this or disconnect it at any time from Settings → API keys and webhooks.",
     doneTitle: "Connected",
     done: "Go back to {name}. You can close this page.",
     badTitle: "This connection link isn't valid",
@@ -58,20 +50,10 @@ const STRINGS = {
     signedInAs: "مسجّل الدخول باسم {email}",
     store: "المتجر",
     may: "ما المسموح له",
-    products: "المنتجات والتصنيفات",
-    productsHint: "يضيف المنتجات ويعدّل بياناتها وأسعارها ومخزونها. لا يحذف أي منتج.",
-    design: "صفحات المتجر وشكله",
-    designHint: "تبقى التعديلات مسودة حتى تُنشر.",
-    publish: "نشر المتجر",
-    publishHint: "يُظهر المسودات للعملاء. اتركه مغلقًا لتنشر بنفسك.",
-    numbers: "المبيعات والتقارير",
-    numbersHint: "يقرأ أرقامك ولا يغيّر شيئًا.",
-    orders: "الطلبات",
-    ordersHint: "يقرأ الطلبات دون أسماء العملاء أو أرقامهم أو عناوينهم.",
     allow: "سماح",
     allowing: "جارٍ الربط…",
     cancel: "إلغاء",
-    revoke: APPS_ENABLED ? "يمكنك فصله في أي وقت من صفحته في التطبيقات." : "يمكنك فصله في أي وقت من الإعدادات ← مفاتيح API وروابط الربط.",
+    revoke: APPS_ENABLED ? "يمكنك تغيير هذا أو فصله في أي وقت من صفحته في التطبيقات." : "يمكنك تغيير هذا أو فصله في أي وقت من الإعدادات ← مفاتيح API وروابط الربط.",
     doneTitle: "تم الربط",
     done: "ارجع إلى {name}. يمكنك إغلاق هذه الصفحة.",
     badTitle: "رابط الربط غير صالح",
@@ -81,19 +63,7 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-type Access = "products" | "design" | "publish" | "numbers" | "orders";
-
-const SCOPES: Record<Access, ApiKeyScope[]> = {
-  products: ["products:read", "products:create", "products:update", "categories:read", "categories:create"],
-  design: ["store:edit"],
-  publish: ["store:publish"],
-  numbers: ["analytics:read"],
-  orders: ["orders:read"],
-};
-const ORDER: Access[] = ["products", "design", "publish", "numbers", "orders"];
-
 const TRUSTED_SITES = ["claude.ai", "claude.com", "chatgpt.com"];
-
 
 /**
  * /connect/assistant: where Claude, ChatGPT or another assistant sends the
@@ -122,13 +92,17 @@ export function ConnectAssistantPage() {
   const store = stores.find((w) => w.id === (picked ?? currentWorkspace?.id)) ?? stores[0];
   const anyStoreId = stores[0]?.id;
 
-  // Any store of theirs may ask who this is: the answer is the same.
+  // Who is asking and what it can be allowed are the same for every store of theirs.
   const client = useAsync(
-    async () => (complete && anyStoreId ? assistantsDescribeClient(apiClient, anyStoreId, { clientId, redirectUri }) : null),
+    async () => {
+      if (!complete || !anyStoreId) return null;
+      const [asking, { scopes: offered }] = await Promise.all([assistantsDescribeClient(apiClient, anyStoreId, { clientId, redirectUri }), assistantsServer(apiClient, anyStoreId)]);
+      return { ...asking, offered };
+    },
     [complete, anyStoreId, clientId, redirectUri]
   );
 
-  const [access, setAccess] = useState<Record<Access, boolean>>({ products: true, design: true, publish: false, numbers: true, orders: true });
+  const [access, setAccess] = useState(FIRST_ACCESS);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -145,21 +119,11 @@ export function ConnectAssistantPage() {
   if (!store) return <Problem title={t.noStoreTitle} body={t.noStore} />;
   if (client.error || !client.data) return <Problem title={t.badTitle} body={t.bad} />;
 
-  const { name, returnsTo, local } = client.data;
+  const { name, returnsTo, local, offered } = client.data;
   // By the address it goes back to, never by the name it gives itself: a logo says "this is really them".
   const site = local ? undefined : TRUSTED_SITES.find((host) => returnsTo === host || returnsTo.endsWith(`.${host}`));
   const known = site ? brandOf(site) : undefined;
-  const scopes = ORDER.filter((key) => access[key]).flatMap((key) => SCOPES[key]);
-
-  function set(key: Access, on: boolean) {
-    setAccess((now) => ({
-      ...now,
-      [key]: on,
-      // Publishing is publishing its edits: neither makes sense the other way round.
-      ...(key === "publish" && on ? { design: true } : {}),
-      ...(key === "design" && !on ? { publish: false } : {}),
-    }));
-  }
+  const scopes = scopesOf(access, offered);
 
   async function allow() {
     setBusy(true);
@@ -211,20 +175,7 @@ export function ConnectAssistantPage() {
           {user?.email && <p className="text-xs text-ink-soft">{fmt(t.signedInAs, { email: user.email })}</p>}
         </div>
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium text-ink">{t.may}</legend>
-          <div className="divide-y divide-line rounded-md border border-line">
-            {ORDER.map((key) => (
-              <label key={key} className="flex cursor-pointer items-start gap-3 p-3">
-                <input type="checkbox" className="mt-1" checked={access[key]} onChange={(e) => set(key, e.target.checked)} />
-                <span>
-                  <span className="block text-sm font-medium text-ink">{t[key]}</span>
-                  <span className="block text-xs text-ink-soft">{t[`${key}Hint`]}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <AssistantAccessPicker label={t.may} value={access} onChange={setAccess} offered={offered} />
 
         {error && <Alert variant="danger">{error}</Alert>}
 

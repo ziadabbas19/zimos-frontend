@@ -59,4 +59,39 @@ describe("AssistantsPanel", () => {
     await user.click(screen.getByRole("radio", { name: "Terminal" }));
     expect(screen.getByText("claude mcp add --transport http zimos https://api.zimos.test/api/v1/mcp")).toBeInTheDocument();
   });
+
+  it("changes what a connected assistant may do without connecting it again", async () => {
+    workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", role: "owner" });
+    let scopes = ["mcp", "orders:read", "analytics:read"];
+    const calls = fakeBackend({
+      "GET /workspaces/ws_1/mcp": { url: "https://api.zimos.test/api/v1/mcp", scopes: ["orders:read", "analytics:read", "profit:read", "reviews:read", "reviews:write"] },
+      "GET /workspaces/ws_1/api-keys": () => ({ apiKeys: [key({ id: "k1", name: "Claude", scopes })], scopes: [] }),
+      "PATCH /workspaces/ws_1/mcp/assistants/k1": () => {
+        scopes = ["mcp", "analytics:read", "profit:read", "reviews:read", "reviews:write"];
+        return { apiKey: key({ id: "k1", scopes }) };
+      },
+      "GET /workspaces/ws_1/plan-features": { planFeatures: { features: ["api_access"], enforced: true } },
+    });
+    const { user } = renderWithProviders(<AssistantsPanel onForbidden={vi.fn()} />);
+    expect(await screen.findByText("Reaches: Sales and visitors, Orders")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Change what it may do" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "What Claude may do" }));
+    const save = dialog.getByRole("button", { name: "Save" });
+    expect(save).toBeDisabled();
+    const pick = (area: string, level: string) => user.selectOptions(dialog.getByRole("combobox", { name: area }), level);
+    expect(dialog.getByRole("combobox", { name: "Orders" })).toHaveDisplayValue("Read");
+    await pick("Orders", "No access");
+    await pick("Sales and visitors", "No access");
+    // With no access left there is nothing to save: that is what Disconnect is for.
+    expect(save).toBeDisabled();
+    await pick("Sales and visitors", "Read");
+    await pick("Costs and profit", "Read");
+    await pick("Reviews", "Read and change");
+    await user.click(save);
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ scopes: ["analytics:read", "profit:read", "reviews:read", "reviews:write"] });
+    expect(await screen.findByText("Reaches: Sales and visitors, Costs and profit, Reviews")).toBeInTheDocument();
+  });
 });
