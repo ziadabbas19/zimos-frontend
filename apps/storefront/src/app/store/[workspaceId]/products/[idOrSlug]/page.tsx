@@ -25,7 +25,7 @@ import { ArrowIcon } from "@/components/Icons";
 import { Faq } from "@/components/product/Faq";
 import { TestedProductGallery } from "@/components/product/TestedProductGallery";
 import { ProductLanding } from "@/components/product/ProductLanding";
-import { ProductVideos } from "@/components/product/ProductVideos";
+import { productVideos, ProductVideos } from "@/components/product/ProductVideos";
 import { ProductTabs, type ProductTab } from "@/components/product/ProductTabs";
 import { StoreLink } from "@/components/StoreRoute";
 import { StoreFontFaces } from "@/components/fonts/StoreFontFaces";
@@ -34,7 +34,7 @@ import { faqFromCards, shippingRows, storeCards } from "@/lib/storePromises";
 import { container } from "@/components/ui";
 import { getDictionary } from "@/lib/i18n";
 import { orderBumpOf } from "@/lib/commerce";
-import { firstImage } from "@/lib/product";
+import { firstImage, productImages } from "@/lib/product";
 import { getStoreLocale } from "@/lib/storeLocale";
 import { getStoreMeta, getStorefrontProduct } from "@/lib/storeMeta";
 import { pageTitle } from "@/lib/publishedPage";
@@ -142,6 +142,10 @@ export default async function ProductPage({ params }: { params: Params }) {
   // The product page's own settings and content, defaults filled in.
   const page = storefrontProductPage(product);
   const ps = page.pageSettings;
+  // The videos on the first pictures, one on each (themeSettings.videoFirst), or all of them apart from the pictures.
+  const videos = productVideos(product);
+  const videoFirst = store.themeSettings?.videoFirst === true;
+  const onPictures = videoFirst ? productImages(product).length : 0;
   // The combos this product is in (sent only while the server's combos are on): none, no section.
   const combos = storefrontProductCombos(product);
   // With "form above the description" off, the buy box shows the description itself.
@@ -261,12 +265,12 @@ export default async function ProductPage({ params }: { params: Params }) {
           </StoreLink>
         )}
 
-        <div className="zt-pdp mt-2 grid gap-8 md:grid-cols-2 lg:gap-12" data-video-after={store.themeSettings?.videoAfterBuy === true ? "" : undefined}>
+        <div className="zt-pdp mt-2 grid gap-8 md:grid-cols-2 lg:gap-12" data-video-after={!videoFirst && store.themeSettings?.videoAfterBuy === true ? "" : undefined}>
           {/* min-w-0: a grid column is as wide as its content otherwise, and the row of small
               pictures (five or more) would push the buy box and its total off a phone's screen. */}
           <div className="zt-pdp-media min-w-0 md:sticky md:top-24 md:self-start">
-            <TestedProductGallery workspaceId={workspaceId} product={product} />
-            <ProductVideos product={product} label={product.name} cover={firstImage(product)} words={t.renderer} />
+            <TestedProductGallery workspaceId={workspaceId} product={product} videos={videos.slice(0, onPictures)} />
+            <ProductVideos videos={videos.slice(onPictures)} label={product.name} cover={firstImage(product)} words={t.renderer} />
           </div>
           <ProductLanding
             workspaceId={workspaceId}

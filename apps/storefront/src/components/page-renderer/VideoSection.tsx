@@ -12,6 +12,7 @@ import {
   type VideoAspect,
 } from "@store-builder/api-client/video-embed";
 import { useOneVideo } from "@/lib/oneVideo";
+import { PlayMark } from "../PlayMark";
 
 /** The hosts whose player waits for a press: it is heavy, and the cover says more than its empty frame. */
 const WAITS = ["youtube", "vimeo", "facebook", "instagram"];
@@ -28,6 +29,10 @@ export interface VideoSectionProps {
   cover?: string | null;
   /** "Watch it on Instagram": under a player whose host may refuse to play it here. */
   watchOnSites?: { facebook: string; instagram: string };
+  /** The shopper already pressed play on the picture it stands in for (product/ProductGallery). */
+  pressed?: boolean;
+  /** Another video of the page started, and this one gave way. */
+  onStop?: () => void;
   /** The words for the play button and for a video with no title, in the store's language. */
   playLabel: string;
   videoLabel: string;
@@ -42,9 +47,12 @@ export interface VideoSectionProps {
  * made private or deleted plays nowhere but on its host, if at all: the link under a
  * Facebook or Instagram player leads there.
  */
-export function VideoSection({ url, title, caption, aspect, autoplay, maxWidth, rounded = true, cover, watchOnSites, playLabel, videoLabel, noVideoLabel }: VideoSectionProps) {
-  const [playing, setPlaying] = useState(false);
-  useOneVideo(playing, () => setPlaying(false));
+export function VideoSection({ url, title, caption, aspect, autoplay, maxWidth, rounded = true, cover, watchOnSites, pressed = false, onStop, playLabel, videoLabel, noVideoLabel }: VideoSectionProps) {
+  const [playing, setPlaying] = useState(pressed);
+  useOneVideo(playing, () => {
+    setPlaying(false);
+    onStop?.();
+  });
   const video = parseVideoSource(url);
   if (!video.ok) return null;
 
@@ -72,7 +80,7 @@ export function VideoSection({ url, title, caption, aspect, autoplay, maxWidth, 
             poster={cover?.trim() || undefined}
             title={name}
             controls={!autoplay}
-            autoPlay={autoplay}
+            autoPlay={autoplay || pressed}
             muted={autoplay}
             loop={autoplay}
             playsInline
@@ -90,14 +98,7 @@ export function VideoSection({ url, title, caption, aspect, autoplay, maxWidth, 
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- the video host's own small poster */}
             {poster && <img src={poster} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" />}
-            <span
-              aria-hidden
-              className="relative flex size-16 items-center justify-center rounded-full bg-[var(--store-primary,#111)] text-[var(--store-on-primary,#fff)] shadow-lg transition-transform group-hover:scale-105 motion-reduce:transition-none"
-            >
-              <svg viewBox="0 0 24 24" className="size-7 fill-current" aria-hidden>
-                <path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" />
-              </svg>
-            </span>
+            <PlayMark />
           </button>
         ) : (
           <iframe

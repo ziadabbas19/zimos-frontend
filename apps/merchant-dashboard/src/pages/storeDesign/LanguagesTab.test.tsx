@@ -65,6 +65,14 @@ describe("General: the product page's choices", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "Discount badge" }), "amount");
     await waitFor(() => expect(api.updateWorkspace).toHaveBeenLastCalledWith("ws_1", { themeSettings: { discountBadge: { style: "amount", min: 0 } } }));
   });
+
+  it("puts the product's video on its first picture in place of after the price", async () => {
+    const { user } = setupLook({ videoAfterBuy: true });
+    const place = screen.getByRole("combobox", { name: "Product video" });
+    expect((place as HTMLSelectElement).value).toBe("after");
+    await user.selectOptions(place, "first");
+    await waitFor(() => expect(api.updateWorkspace).toHaveBeenLastCalledWith("ws_1", { themeSettings: { videoFirst: true } }));
+  });
 });
 
 describe("Languages: shoppers' language", () => {

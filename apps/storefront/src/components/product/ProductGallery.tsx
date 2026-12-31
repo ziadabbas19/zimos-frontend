@@ -11,9 +11,13 @@ import {
 } from "react";
 import { useStore } from "@/lib/StoreContext";
 import { swipeStep, SWIPE_PX } from "@/lib/swipe";
-import { ArrowIcon, BoxIcon, CrossIcon, ZoomIcon } from "../Icons";
+import { ArrowIcon, BoxIcon, CrossIcon, PlayIcon, ZoomIcon } from "../Icons";
+import { VideoSection } from "../page-renderer/lazy";
+import { PlayMark } from "../PlayMark";
 import { StoreImage } from "../StoreImage";
 import { iconBtn, skeleton } from "../ui";
+import { OwnVideo } from "./OwnVideo";
+import type { ProductVideo } from "./ProductVideos";
 
 /**
  * The product's photos.
@@ -23,6 +27,10 @@ import { iconBtn, skeleton } from "../ui";
  * a shopper expects of a gallery and had to do without: arrow keys, a swipe on
  * a phone, a magnifier that follows the cursor on a desktop, and a tap to see
  * the photo at full size.
+ *
+ * A product's videos may stand on its first photos (`themeSettings.videoFirst`):
+ * the photo is the cover, a play button waits on it, and the player comes only
+ * with a press. A thumbnail or an arrow key brings the photos back.
  *
  * Deliberately library-free, like the rest of the storefront. The only pieces
  * with any real subtlety are the swipe (a pointer drag that cancels the click
@@ -37,12 +45,14 @@ function focusablesIn(root: HTMLElement): HTMLElement[] {
   );
 }
 
-export function ProductGallery({ images, name }: { images: string[]; name: string }) {
+export function ProductGallery({ images, name, videos = [] }: { images: string[]; name: string; /** The first one plays over the first photo, the second over the second. */ videos?: ProductVideo[] }) {
   const { t, dir } = useStore();
   const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [open, setOpen] = useState(false);
   const current = images[active] ?? images[0];
   const many = images.length > 1;
+  const video = current ? videos[active] : undefined;
 
   // In an RTL store the "next" photo lives to the left, so the two arrow keys
   // swap over — as does the direction a swipe has to travel.
@@ -51,6 +61,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
   const step = useCallback(
     (delta: number) => {
       if (images.length === 0) return;
+      setPlaying(false);
       setActive((i) => (i + delta + images.length) % images.length);
     },
     [images.length]
@@ -207,69 +218,100 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
     // Arrow keys work wherever the focus sits in the gallery — the main photo
     // or any thumbnail — because the handler catches them on the way up.
     <div onKeyDown={onKeyDown} className="zt-gallery" data-many={many ? "" : undefined}>
-      <div
-        ref={frameRef}
-        className="zt-gallery-frame relative aspect-square overflow-hidden rounded-2xl border border-line bg-paper"
-      >
-        {current ? (
-          <button
-            ref={openerRef}
-            type="button"
-            aria-label={t.product.zoomImage}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={(e) => {
-              movedRef.current = swipe.current?.moved ?? false;
-              onPointerUp(e);
-            }}
-            onPointerLeave={() => {
-              swipe.current = null;
-              setZoom(null);
-            }}
-            onClick={(e) => {
-              if (!swallowClickAfterSwipe(e)) setOpen(true);
-            }}
-            className="block h-full w-full cursor-zoom-in touch-pan-y select-none"
-          >
-            {/* Under the photo, never over it: the server draws this too, and a photo that arrived before the
-                page's scripts stayed grey until they did. */}
-            {!loaded.has(current) && <span aria-hidden className={`absolute inset-0 ${skeleton}`} />}
-            {/* The page's largest image: fetched first, never lazily. A new element per photo, so the last one
-                does not stand over the skeleton while the next is on its way. */}
-            <StoreImage
-              key={current}
-              src={current}
-              alt={name}
-              width={900}
-              height={900}
-              sizes="(min-width: 768px) 50vw, 100vw"
-              fetchPriority="high"
-              draggable={false}
-              onLoad={() => {
-                markLoaded(current);
-                settleFirst();
-              }}
-              onError={settleFirst}
-              style={
-                zoom
-                  ? { transform: "scale(1.9)", transformOrigin: `${zoom.x}% ${zoom.y}%` }
-                  : undefined
-              }
-              className="relative h-full w-full object-cover transition-transform duration-200 motion-reduce:transition-none"
+      {video && playing ? (
+        // Square until the player is here, then as tall as the video: one filmed upright is not small in a square.
+        <div className="zt-gallery-frame grid aspect-square content-center rounded-2xl">
+          {video.embed ? (
+            <VideoSection
+              url={video.url}
+              cover={current}
+              pressed
+              onStop={() => setPlaying(false)}
+              playLabel={t.renderer.playVideo}
+              videoLabel={name}
+              noVideoLabel={t.renderer.noVideo}
+              watchOnSites={{ facebook: t.renderer.watchOn("Facebook"), instagram: t.renderer.watchOn("Instagram") }}
             />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute bottom-3 end-3 flex h-9 w-9 items-center justify-center rounded-xl bg-paper-raised/90 text-ink shadow-sm backdrop-blur"
+          ) : (
+            <OwnVideo src={video.url} type={video.type} label={name} pressed />
+          )}
+        </div>
+      ) : (
+        <div
+          ref={frameRef}
+          className="zt-gallery-frame relative aspect-square overflow-hidden rounded-2xl border border-line bg-paper"
+        >
+          {current ? (
+            <button
+              ref={openerRef}
+              type="button"
+              aria-label={t.product.zoomImage}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={(e) => {
+                movedRef.current = swipe.current?.moved ?? false;
+                onPointerUp(e);
+              }}
+              onPointerLeave={() => {
+                swipe.current = null;
+                setZoom(null);
+              }}
+              onClick={(e) => {
+                if (!swallowClickAfterSwipe(e)) setOpen(true);
+              }}
+              className="block h-full w-full cursor-zoom-in touch-pan-y select-none"
             >
-              <ZoomIcon size={18} />
-            </span>
-          </button>
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-primary/40">
-            <BoxIcon size={72} />
-          </div>
-        )}
-      </div>
+              {/* Under the photo, never over it: the server draws this too, and a photo that arrived before the
+                  page's scripts stayed grey until they did. */}
+              {!loaded.has(current) && <span aria-hidden className={`absolute inset-0 ${skeleton}`} />}
+              {/* The page's largest image: fetched first, never lazily. A new element per photo, so the last one
+                  does not stand over the skeleton while the next is on its way. */}
+              <StoreImage
+                key={current}
+                src={current}
+                alt={name}
+                width={900}
+                height={900}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                fetchPriority="high"
+                draggable={false}
+                onLoad={() => {
+                  markLoaded(current);
+                  settleFirst();
+                }}
+                onError={settleFirst}
+                style={
+                  zoom
+                    ? { transform: "scale(1.9)", transformOrigin: `${zoom.x}% ${zoom.y}%` }
+                    : undefined
+                }
+                className="relative h-full w-full object-cover transition-transform duration-200 motion-reduce:transition-none"
+              />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute bottom-3 end-3 flex h-9 w-9 items-center justify-center rounded-xl bg-paper-raised/90 text-ink shadow-sm backdrop-blur"
+              >
+                <ZoomIcon size={18} />
+              </span>
+            </button>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-primary/40">
+              <BoxIcon size={72} />
+            </div>
+          )}
+          {/* Beside the photo's own button, not in it: the rest of the photo still opens full size. */}
+          {video && (
+            <button
+              type="button"
+              onClick={() => setPlaying(true)}
+              aria-label={`${t.renderer.playVideo}: ${name}`}
+              className="group absolute start-1/2 top-1/2 -translate-y-1/2 cursor-pointer rounded-full ltr:-translate-x-1/2 rtl:translate-x-1/2"
+            >
+              <PlayMark />
+            </button>
+          )}
+        </div>
+      )}
 
       {many && (
         <ul className="zt-gallery-thumbs mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -280,7 +322,10 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
                   thumbRefs.current[i] = el;
                 }}
                 type="button"
-                onClick={() => setActive(i)}
+                onClick={() => {
+                  setPlaying(false);
+                  setActive(i);
+                }}
                 aria-label={`${name} — ${i + 1}/${images.length}`}
                 aria-pressed={i === active}
                 className={`zt-gallery-thumb relative block h-16 w-16 cursor-pointer overflow-hidden rounded-xl border-2 transition-colors sm:h-20 sm:w-20 ${
@@ -300,6 +345,13 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
                     onLoad={() => markLoaded(src)}
                     className="h-full w-full object-cover"
                   />
+                )}
+                {videos[i] && (
+                  <span aria-hidden className="absolute inset-0 flex items-center justify-center">
+                    <span className="flex size-6 items-center justify-center rounded-full bg-[var(--store-primary,#111)] text-[var(--store-on-primary,#fff)]">
+                      <PlayIcon size={12} />
+                    </span>
+                  </span>
                 )}
               </button>
             </li>
