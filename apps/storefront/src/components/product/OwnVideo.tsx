@@ -10,12 +10,13 @@ import { useState } from "react";
  * most of the screen, and narrows with that limit: held to the height alone it
  * would keep its width and stand between the bars again.
  */
-export function OwnVideo({ src, type, label }: { src: string; type: string; label: string }) {
+export function OwnVideo({ src, type, label, pressed = false }: { src: string; type: string; label: string; /** The shopper already pressed play on its picture. */ pressed?: boolean }) {
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const tall = size !== null && size.height > size.width;
   return (
     <video
       controls
+      autoPlay={pressed}
       playsInline
       preload="metadata"
       aria-label={label}

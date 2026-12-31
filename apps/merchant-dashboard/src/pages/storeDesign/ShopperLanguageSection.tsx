@@ -49,8 +49,11 @@ const STRINGS = {
     cartSuggestionsHint: "A row under the cart's lines: what your cross-sell rules say, or what is often bought together.",
     deliveryDays: "Delivery days on the product page",
     deliveryDaysHint: "The days written on your shipping rates, under the price. A store with none written shows nothing.",
-    videoAfterBuy: "Product video after the price on phones",
-    videoAfterBuyHint: "The name, the price and the buy buttons come right after the pictures, then the video. A computer keeps it under the pictures.",
+    video: "Product video",
+    videoHint: "First in the pictures: the product's first picture with a play button on it, and the video plays in its place. After the price: on phones the buy buttons come before the video, and a computer keeps it under the pictures.",
+    videoUnder: "Under the pictures",
+    videoFirst: "First in the pictures",
+    videoAfterBuy: "After the price on phones",
     about: "Product description",
     aboutHint: "Where it stands on the product page, beside the order form or the buy buttons.",
     aboutProduct: "As each product says",
@@ -109,8 +112,11 @@ const STRINGS = {
     cartSuggestionsHint: "صف تحت منتجات السلة: ما تحدده قواعد المنتجات المقترحة، أو ما يُشترى معًا عادةً.",
     deliveryDays: "أيام التوصيل في صفحة المنتج",
     deliveryDaysHint: "الأيام المكتوبة في أسعار الشحن لديك، تحت السعر. إذا لم تكتبها فلن يظهر شيء.",
-    videoAfterBuy: "فيديو المنتج بعد السعر على الجوال",
-    videoAfterBuyHint: "الاسم والسعر وأزرار الشراء بعد الصور مباشرة، ثم الفيديو. على الكمبيوتر يبقى تحت الصور.",
+    video: "فيديو المنتج",
+    videoHint: "أول الصور: صورة المنتج الأولى وعليها زر تشغيل، ويعمل الفيديو مكانها. بعد السعر: على الجوال تأتي أزرار الشراء قبل الفيديو، وعلى الكمبيوتر يبقى تحت الصور.",
+    videoUnder: "تحت الصور",
+    videoFirst: "أول الصور",
+    videoAfterBuy: "بعد السعر على الجوال",
     about: "وصف المنتج",
     aboutHint: "مكانه في صفحة المنتج، بجوار نموذج الطلب أو أزرار الشراء.",
     aboutProduct: "حسب إعداد كل منتج",
@@ -155,7 +161,8 @@ type Blob = Record<string, unknown>;
  * buy bar with the product on it (storefront lib/phoneBar). `cartSuggestions`
  * puts the cart page's suggestions in the side cart too, and `deliveryDays`
  * the shipping rates' days under a product's price. `videoAfterBuy` moves a
- * product's videos after its price and buy buttons on a phone.
+ * product's videos after its price and buy buttons on a phone, and `videoFirst`
+ * plays them on the first pictures.
  *
  * A store that never saved it reads as Arabic, light and no buttons: exactly
  * how every store worked before.
@@ -387,6 +394,7 @@ export function ShopperLookSection() {
   const floating = toolbar.style === "floating";
   const saved = objectOf(themeSettings);
   const about = saved.productAbout === "before" || saved.productAbout === "after" ? saved.productAbout : "product";
+  const video = saved.videoFirst === true ? "first" : saved.videoAfterBuy === true ? "after" : "under";
   const badge = objectOf(saved.discountBadge);
   const badgeStyle = badge.style === "percent" || badge.style === "amount" ? badge.style : "own";
   const badgeMin = typeof badge.min === "number" ? badge.min : 0;
@@ -453,6 +461,18 @@ export function ShopperLookSection() {
           ]}
         />
         <ChoiceRow
+          label={t.video}
+          hint={t.videoHint}
+          busy={busy}
+          value={video}
+          onChange={(place) => write((current) => ({ ...current, videoFirst: place === "first" || undefined, videoAfterBuy: place === "after" || undefined }))}
+          options={[
+            { value: "under", label: t.videoUnder },
+            { value: "first", label: t.videoFirst },
+            { value: "after", label: t.videoAfterBuy },
+          ]}
+        />
+        <ChoiceRow
           label={t.badge}
           hint={t.badgeHint}
           busy={busy}
@@ -478,7 +498,6 @@ export function ShopperLookSection() {
             [t.buyBar, t.buyBarHint, objectOf((themeSettings as Blob | undefined)?.buyBar).style === "card", (on) => write((current) => ({ ...current, buyBar: { ...objectOf(current.buyBar), style: on ? "card" : "plain" } }))],
             [t.cartSuggestions, t.cartSuggestionsHint, (themeSettings as Blob | undefined)?.cartSuggestions === true, (on) => write((current) => ({ ...current, cartSuggestions: on }))],
             [t.deliveryDays, t.deliveryDaysHint, (themeSettings as Blob | undefined)?.deliveryDays === true, (on) => write((current) => ({ ...current, deliveryDays: on }))],
-            [t.videoAfterBuy, t.videoAfterBuyHint, (themeSettings as Blob | undefined)?.videoAfterBuy === true, (on) => write((current) => ({ ...current, videoAfterBuy: on }))],
             [t.quietReviews, t.quietReviewsHint, saved.quietReviews === true, (on) => write((current) => ({ ...current, quietReviews: on || undefined }))],
             [t.toolbar, t.toolbarHint, bar, (on) => write((current) => ({ ...current, mobileToolbar: on }))],
             ...(bar

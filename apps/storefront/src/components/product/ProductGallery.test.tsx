@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 /*
@@ -43,5 +43,45 @@ describe("a product photo's loading shape", () => {
     expect(second.getAttribute("src")).toBe(PHOTOS[1]);
     expect(second).not.toBe(first);
     expect(shape(document)).not.toBeNull();
+  });
+});
+
+describe("a product's video on its first photo", () => {
+  const VIDEO = { url: "https://media.example.com/v.mp4", type: "video/mp4" };
+  const play = () => screen.queryByRole("button", { name: "تشغيل الفيديو: Bag" });
+
+  it("waits under the photo for a press, then plays in its place", () => {
+    render(<ProductGallery images={PHOTOS} name="Bag" videos={[VIDEO]} />);
+    expect(frame(document).querySelector("img")!.getAttribute("src")).toBe(PHOTOS[0]);
+    expect(document.querySelector("video")).toBeNull();
+
+    fireEvent.click(play()!);
+    const video = document.querySelector("video")!;
+    expect(video.autoplay).toBe(true);
+    expect(frame(document).querySelector("img")).toBeNull();
+  });
+
+  it("gives the photo back with a press on its thumbnail, and has no play button on the others", () => {
+    render(<ProductGallery images={PHOTOS} name="Bag" videos={[VIDEO]} />);
+    fireEvent.click(play()!);
+    fireEvent.click(screen.getByRole("button", { name: "Bag — 1/2" }));
+    expect(document.querySelector("video")).toBeNull();
+    expect(play()).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Bag — 2/2" }));
+    expect(play()).toBeNull();
+  });
+
+  it("still opens the photo full size from outside the play button", () => {
+    render(<ProductGallery images={PHOTOS} name="Bag" videos={[VIDEO]} />);
+    fireEvent.click(frame(document).querySelector("img")!);
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("plays a linked video at once, without a second cover to press", async () => {
+    render(<ProductGallery images={PHOTOS} name="Bag" videos={[{ url: "https://www.instagram.com/reel/DepFdc8gU-l/", type: "video/x-embed", embed: true }]} />);
+    fireEvent.click(play()!);
+    await waitFor(() => expect(frame(document).querySelector("iframe")).not.toBeNull());
+    expect(play()).toBeNull();
   });
 });

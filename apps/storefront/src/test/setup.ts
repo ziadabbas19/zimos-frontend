@@ -11,7 +11,7 @@ import "@/lib/i18nFrWords";
  * So the tests get the parts themselves — the markup a shopper's page has.
  */
 vi.mock("@/components/page-renderer/lazy", async () => {
-  const [slider, grid, bannerRow, quotes, countdown, newsletter, contact, stack, journey, reels, order, reviews, story, slideshow, form] = await Promise.all([
+  const [slider, grid, bannerRow, quotes, countdown, newsletter, contact, stack, journey, reels, order, reviews, story, slideshow, form, video] = await Promise.all([
     import("@/components/page-renderer/xs/XsSlider"),
     import("@/components/page-renderer/xs/XsProductGrid"),
     import("@/components/page-renderer/xs/XsBannerRow"),
@@ -27,6 +27,7 @@ vi.mock("@/components/page-renderer/lazy", async () => {
     import("@/components/page-renderer/StoryGallery"),
     import("@/components/page-renderer/GallerySlideshow"),
     import("@/components/page-renderer/PageForm"),
+    import("@/components/page-renderer/VideoSection"),
   ]);
   return {
     XsSlider: slider.XsSlider,
@@ -44,6 +45,7 @@ vi.mock("@/components/page-renderer/lazy", async () => {
     StoryGalleryElement: story.StoryGalleryElement,
     GallerySlideshow: slideshow.GallerySlideshow,
     PageForm: form.PageForm,
+    VideoSection: video.VideoSection,
   };
 });
 

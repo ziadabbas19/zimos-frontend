@@ -3,14 +3,21 @@ import { parseVideoSource } from "@store-builder/api-client/video-embed";
 import { VideoSection } from "../page-renderer/lazy";
 import { OwnVideo } from "./OwnVideo";
 
+export interface ProductVideo {
+  url: string;
+  type: string;
+  embed?: boolean;
+  poster?: string | null;
+}
+
 /**
  * The product's videos (media entries of type video/*, http(s) only), in order:
  * uploaded files, and links to a video on Facebook, Instagram… (`embed`), which
  * are drawn only when their address is one this store knows how to play.
  */
-export function productVideos(product: Pick<StorefrontProduct, "media">): Array<{ url: string; type: string; embed?: boolean; poster?: string | null }> {
+export function productVideos(product: Pick<StorefrontProduct, "media">): ProductVideo[] {
   const list = Array.isArray(product.media) ? (product.media as unknown[]) : [];
-  const out: Array<{ url: string; type: string; embed?: boolean; poster?: string | null }> = [];
+  const out: ProductVideo[] = [];
   for (const entry of list) {
     if (!entry || typeof entry !== "object") continue;
     const o = entry as Record<string, unknown>;
@@ -27,21 +34,21 @@ export function productVideos(product: Pick<StorefrontProduct, "media">): Array<
 /**
  * The merchant's product video(s), under the gallery: inline, muted until played, never autoplaying.
  * A phone may show them after the price and the buy buttons instead (`themeSettings.videoAfterBuy`,
- * app/store-sections.css), several as a row to swipe.
+ * app/store-sections.css), several as a row to swipe. With `themeSettings.videoFirst` each one plays in
+ * the gallery, over a picture (ProductGallery): only what is left of them comes here.
  */
 export function ProductVideos({
-  product,
+  videos,
   label,
   cover,
   words,
 }: {
-  product: Pick<StorefrontProduct, "media">;
+  videos: ProductVideo[];
   label: string;
   /** The product's picture, for a linked video with no cover of its own. */
   cover?: string | null;
   words: { playVideo: string; noVideo: string; watchOn: (site: string) => string };
 }) {
-  const videos = productVideos(product);
   if (videos.length === 0) return null;
   return (
     <div className="zt-pdp-videos mt-4 space-y-3">
