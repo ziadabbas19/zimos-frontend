@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { TableCell, TableHead, cn } from "@store-builder/ui";
+import { Table as SharedTable, TableCell, TableHead, cn } from "@store-builder/ui";
 
 /**
  * A titled sheet of the page, drawn as the merchant dashboard draws its
@@ -48,6 +48,37 @@ export function Panel({
   );
 }
 
+/**
+ * The console's table. On a phone each row is a card instead of a line that
+ * scrolls sideways: the theme's own rule for a page's table (app.css,
+ * data-phone="cards"), where a cell shows its column's name before its value.
+ * The names are read off the head after each render, so no page repeats them:
+ * the first column is the card's title, and a column whose head is only for
+ * screen readers (the row's buttons) shows none.
+ */
+export function Table({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLTableElement>(null);
+  useLayoutEffect(() => {
+    const table = ref.current;
+    if (!table?.tHead) return;
+    const names = [...(table.tHead.rows[0]?.cells ?? [])].map((th) => (th.querySelector(".sr-only") ? "" : (th.textContent ?? "").trim()));
+    for (const row of [...table.tBodies].flatMap((body) => [...body.rows])) {
+      let column = 0;
+      for (const cell of row.cells) {
+        const name = column === 0 || cell.colSpan > 1 ? "" : names[column];
+        if (name) cell.dataset.label = name;
+        else delete cell.dataset.label;
+        column += cell.colSpan;
+      }
+    }
+  });
+  return (
+    <SharedTable ref={ref} data-phone="cards">
+      {children}
+    </SharedTable>
+  );
+}
+
 export type SortDir = "asc" | "desc";
 export interface SortState<K extends string> {
   key: K;
@@ -65,7 +96,8 @@ export function Th({ children, className }: { children?: ReactNode; className?: 
 export function Td({ children, className, colSpan }: { children?: ReactNode; className?: string; colSpan?: number }) {
   return (
     <TableCell colSpan={colSpan} className={cn("px-3 py-2.5 text-ink", className)}>
-      {children}
+      {/* On a phone the value stands as one block beside its column's name; from a tablet up this box isn't there. */}
+      <div className="contents max-md:block max-md:min-w-0 max-md:break-words">{children}</div>
     </TableCell>
   );
 }

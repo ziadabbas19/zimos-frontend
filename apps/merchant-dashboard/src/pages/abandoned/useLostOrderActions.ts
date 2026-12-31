@@ -32,17 +32,17 @@ import { useToast } from "@/components/Toast";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useLostOrderLabels } from "./lostOrderLabels";
 import {
-  MANAGE_ROLES,
   dialable,
   isMasked,
   reachable,
-  whatsappNumber,
   type LostOrderRowActions,
   type WhatsappMode,
 } from "./lostOrderModel";
 import type { LostOrdersListState } from "./useLostOrdersList";
 import { rememberWhatsappAsked, shouldAskBeforeWhatsapp } from "./WhatsappSendConfirm";
 import { copyOrThrow } from "@/lib/clipboard";
+import { toWhatsAppNumber } from "@/lib/whatsapp";
+import { hasPermission } from "@/lib/permissions";
 
 const STRINGS = {
   en: {
@@ -132,7 +132,7 @@ export function useLostOrderActions({ list, refreshStats }: { list: LostOrdersLi
   const errorMessage = useErrorMessage();
   const navigate = useViewNavigate();
   const { currentWorkspace } = useWorkspace();
-  const canManage = MANAGE_ROLES.has(currentWorkspace?.role ?? "");
+  const canManage = hasPermission(currentWorkspace?.permissions, "orders.manage");
 
   // With the store's WhatsApp connected, the row's WhatsApp sends the recovery template from that number.
   // Remembered for the session, so on the way back the rows show the right button at once.
@@ -210,10 +210,12 @@ export function useLostOrderActions({ list, refreshStats }: { list: LostOrdersLi
     return `${storeUrl(currentWorkspace.slug)}${session.recoveryPath}`;
   }
 
-  function whatsappHref(session: LostOrder): string {
+  function whatsappHref(session: LostOrder): string | null {
+    const number = toWhatsAppNumber(session.phone);
+    if (!number) return null;
     const link = recoveryLink(session) ?? "";
     const text = fmt(t.whatsappMessage, { name: session.customerName ?? "", link });
-    return `https://wa.me/${whatsappNumber(session.phone)}?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
   }
 
   /** The wa.me link was followed: a manager's untouched row becomes "contacted" (as the old link did). */
@@ -326,6 +328,7 @@ export function useLostOrderActions({ list, refreshStats }: { list: LostOrdersLi
     }
 
     const whole = dialable(session.phone);
+    const chat = whole ? whatsappHref(session) : null;
     if (whole) {
       items.push({
         id: "call",
@@ -346,13 +349,13 @@ export function useLostOrderActions({ list, refreshStats }: { list: LostOrdersLi
         disabled: sending.has(session.id),
         onSelect: () => sendWhatsapp(session),
       });
-    } else if (whatsappMode === "link" && whole) {
+    } else if (whatsappMode === "link" && chat) {
       items.push({
         id: "whatsapp",
         label: t.menuWhatsapp,
         icon: IconWhatsApp,
         onSelect: () => {
-          window.open(whatsappHref(session), "_blank", "noopener,noreferrer");
+          window.open(chat, "_blank", "noopener,noreferrer");
           whatsappOpened(session);
         },
       });

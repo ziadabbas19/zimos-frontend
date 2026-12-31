@@ -204,9 +204,10 @@ export function DashboardLayout() {
           <AccessBanner />
           {/* One crashing page shows an error here; the side menu and the
               toolbar stay up so the merchant can move on. */}
-          <RouteErrorBoundary resetKey={location.pathname}>
-            {/* Settles in when moving between sections; centres the page column (index.css). */}
-            <div key={location.pathname.split("/")[1] ?? ""} className="page-in">
+          <RouteErrorBoundary resetKey={`${currentWorkspace?.id ?? ""}${location.pathname}`}>
+            {/* Settles in when moving between sections; centres the page column (index.css).
+                Another store starts the page over: its rows, filters and typed text belong to the store they were read from. */}
+            <div key={`${currentWorkspace?.id ?? ""}/${location.pathname.split("/")[1] ?? ""}`} className="page-in">
               <Outlet />
             </div>
           </RouteErrorBoundary>

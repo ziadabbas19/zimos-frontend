@@ -61,6 +61,8 @@ export const EMPTY_ORDER_FORM: OrderFormValues = {
 
 /** Field order for "focus the first invalid field". */
 export const FIELD_ORDER: OrderFormField[] = [
+  // The form opens with it, in a store that prices by delivery areas.
+  "deliveryZoneId",
   "fullName",
   "phone",
   "altPhone",
@@ -159,6 +161,11 @@ export function formOf(fields: OrderFormFieldModes, opts: { showAltPhone?: boole
       return f;
     })
     .filter((f) => f.enabled);
+}
+
+/** Whether the form asks for the governorate. A store that hides it is charged delivery without one, so nothing waits for it. */
+export function asksRegion(fields: OrderFormFieldModes | null | undefined): boolean {
+  return formOptionsOf(fields).fields.some((f) => f.key === "government" && f.enabled);
 }
 
 /** The form's options (layout, trust badges, discount codes…) for a set of field modes. */
@@ -262,6 +269,14 @@ export function provinceFor(code: string): string | undefined {
 }
 
 /**
+ * The region an address, and the quote for it, is sent with: one of Egypt's governorates by its name,
+ * what the shopper typed anywhere else (the form's own country, "" being Egypt). Undefined until there is one.
+ */
+export function regionFor(country: string, value: string): string | undefined {
+  return (country || "EG") === "EG" ? provinceFor(value) : value.trim() || undefined;
+}
+
+/**
  * Builds the COD checkout payload. The governorate is sent by its Arabic name —
  * what Egyptian couriers and confirmation agents read — with the English name
  * alongside so either reads naturally in the merchant dashboard. A field the
@@ -284,7 +299,7 @@ export function toCheckoutPayload(
   const read = (key: CheckoutFormFieldKey) => (shown.has(key) ? values[FORM_FIELD_OF[key]].trim() : "");
   // A hidden country field leaves the store's own country in the values (lib/storeCountry).
   const country = values.country || "EG";
-  const province = country === "EG" ? provinceFor(read("government")) : read("government") || undefined;
+  const province = regionFor(country, read("government"));
   const altPhone = read("phone_alt") ? normalizePhone(read("phone_alt")) : "";
   const email = read("email");
   const postalCode = read("postal_code");

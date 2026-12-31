@@ -58,6 +58,7 @@ const STRINGS = {
     usageHint: "1 makes every code single-use.",
     countInvalid: "Enter a number between 1 and 500.",
     valueInvalid: "Enter the discount value.",
+    minimumInvalid: "Enter the minimum order as a number.",
     cancel: "Cancel",
     generate: "Generate {count} codes",
     generating: "Generating…",
@@ -87,6 +88,7 @@ const STRINGS = {
     usageHint: "1 يجعل كل كود يُستخدم مرة واحدة.",
     countInvalid: "أدخل رقمًا بين 1 و500.",
     valueInvalid: "أدخل قيمة الخصم.",
+    minimumInvalid: "اكتب الحد الأدنى للطلب رقمًا.",
     cancel: "إلغاء",
     generate: "توليد {count} كود",
     generating: "جارٍ التوليد…",
@@ -155,7 +157,8 @@ function BulkCodesDialog({ onClose, onGenerated }: { onClose: () => void; onGene
     }
     if (minimum.trim()) {
       const min = majorToMinor(minimum);
-      if (Number.isFinite(min) && min > 0) payload.minimumSubtotal = min;
+      if (!Number.isFinite(min) || min < 0) return setError(t.minimumInvalid);
+      if (min > 0) payload.minimumSubtotal = min;
     }
     const rules = readControls(controls.draft, type, false);
     const messages = advanced ? controlsMessages(rules.problems, tc) : {};
@@ -267,16 +270,14 @@ function BulkCodesDialog({ onClose, onGenerated }: { onClose: () => void; onGene
           {type !== "free_shipping" && (
             <TextField
               label={type === "percentage" ? t.percent : t.amount}
-              type="number"
               inputMode="decimal"
-              min={0}
               dir="ltr"
               value={value}
               disabled={busy}
               onChange={(e) => setValue(e.target.value)}
             />
           )}
-          <TextField label={t.minimum} type="number" inputMode="decimal" min={0} dir="ltr" value={minimum} disabled={busy} onChange={(e) => setMinimum(e.target.value)} />
+          <TextField label={t.minimum} inputMode="decimal" dir="ltr" value={minimum} disabled={busy} onChange={(e) => setMinimum(e.target.value)} />
           <TextField label={t.usage} hint={t.usageHint} type="number" inputMode="numeric" min={1} value={usage} disabled={busy} onChange={(e) => setUsage(e.target.value)} />
         </div>
 

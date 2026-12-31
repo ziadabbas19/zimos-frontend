@@ -185,6 +185,21 @@ describe("the campaign editor", () => {
     await waitFor(() => expect(currentPath()).toBe("/marketing/email-campaigns/c1"));
   });
 
+  it("keeps what is being written when the campaign is taken off its schedule", async () => {
+    backend({
+      [`GET ${BASE}/c1`]: { campaign: campaign({ status: "scheduled", scheduledAt: "2027-01-10T09:00:00.000Z" }) },
+      [`POST ${BASE}/c1/unschedule`]: { campaign: campaign({ status: "draft", scheduledAt: null }) },
+    });
+    renderWithProviders(<EmailCampaignEditorPage />, { route: "/marketing/email-campaigns/c1", path: "/marketing/email-campaigns/:campaignId" });
+    const name = await screen.findByRole("textbox", { name: /^Campaign name/ });
+    fireEvent.change(name, { target: { value: "January sale, second try" } });
+    fireEvent.click(screen.getByRole("button", { name: /Review and send/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Back to draft" }));
+    expect(await screen.findByText("The campaign is a draft again.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back to draft" })).toBeNull();
+    expect(screen.getByRole("textbox", { name: /^Campaign name/ })).toHaveValue("January sale, second try");
+  });
+
   it("won't send what the month's quota doesn't cover", async () => {
     backend({ [`GET ${BASE}/overview`]: { ...OVERVIEW, quota: { ...OVERVIEW.quota, monthly: { ...OVERVIEW.quota.monthly, remaining: 100 } } } });
     renderWithProviders(<EmailCampaignEditorPage />, { route: "/marketing/email-campaigns/c1", path: "/marketing/email-campaigns/:campaignId" });

@@ -191,6 +191,14 @@ export const VIP_TIERS_ENABLED = import.meta.env.VITE_VIP_TIERS_ENABLED === "tru
 /** Store credit. Needs SHOPPER_ACCOUNTS_ENABLED. */
 export const STORE_CREDIT_ENABLED = import.meta.env.VITE_STORE_CREDIT_ENABLED === "true";
 
+/**
+ * "Refer & earn" (/referrals): a store owner's own code and what it earned
+ * them, and the invite link's code kept through sign-up. Turn on with the
+ * API's STORE_FEATURES merchant_referrals; off, no menu entry, no page, and
+ * the link's code is ignored.
+ */
+export const MERCHANT_REFERRALS_ENABLED = import.meta.env.VITE_MERCHANT_REFERRALS_ENABLED === "true";
+
 /** Shoppers inviting friends. Needs SHOPPER_ACCOUNTS_ENABLED. */
 export const CUSTOMER_REFERRALS_ENABLED = import.meta.env.VITE_CUSTOMER_REFERRALS_ENABLED === "true";
 
@@ -429,3 +437,10 @@ export const APPS_ENABLED = import.meta.env.VITE_APPS_ENABLED === "true";
  * signed in is the API's SESSION_TTL_DAYS. Off: one account at a time.
  */
 export const MULTI_ACCOUNT_ENABLED = import.meta.env.VITE_MULTI_ACCOUNT_ENABLED === "true";
+
+/**
+ * A new store opens on the template of its trade, already published
+ * (pages/website/gallery/starterStore.ts), instead of the bare page that
+ * stands in for a store with no site. Dashboard only, no API switch.
+ */
+export const STARTER_STORE_ENABLED = import.meta.env.VITE_STARTER_STORE_ENABLED === "true";

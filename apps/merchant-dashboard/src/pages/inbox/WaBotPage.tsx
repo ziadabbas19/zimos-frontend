@@ -20,6 +20,7 @@ import { useAsync } from "@/lib/useAsync";
 import { invalidateCached } from "@/lib/useCachedAsync";
 import { UnsavedGuardProvider, useReportDirty } from "@/lib/useUnsavedGuard";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { hasPermission } from "@/lib/permissions";
 import { LeaveGuard } from "@/pages/catalog/product/LeaveGuard";
 import { useInboxPhone } from "./inboxScreen";
 
@@ -132,7 +133,6 @@ const STRINGS = {
 
 const DIALECTS: WaBotDialect[] = ["egyptian", "gulf", "msa", "english", "french"];
 const DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
-const MANAGERS = new Set(["owner", "workspace_manager"]);
 /** The settings a server refusal can point at, in the order they are on the page. */
 const FIELDS = ["from", "to", "days", "dialect", "extraInfo"] as const;
 type FieldName = (typeof FIELDS)[number];
@@ -177,7 +177,7 @@ function WaBotSettings() {
   const errorMessage = useErrorMessage();
   const phone = useInboxPhone();
   const ids = useId();
-  const canManage = MANAGERS.has(currentWorkspace?.role ?? "");
+  const canManage = hasPermission(currentWorkspace?.permissions, "workspace.manage");
   const state = useAsync(() => waBotGet(apiClient, workspaceId), [workspaceId]);
   const [draft, setDraft] = useState<WaBotSettings | null>(null);
   const [busy, setBusy] = useState(false);

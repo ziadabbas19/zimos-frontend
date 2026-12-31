@@ -22,6 +22,7 @@ import { useT, type Messages } from "@/i18n/LocaleContext";
 const STRINGS = {
   en: {
     linesRequired: "Add at least one variant to the bundle.",
+    quantityRequired: "Enter how many of each, 1 or more.",
     priceRequired: "A fixed-price offer needs a valid price.",
     needsVariant: "Add an active variant to this product before creating an offer.",
     close: "Close",
@@ -47,6 +48,7 @@ const STRINGS = {
   },
   ar: {
     linesRequired: "أضف متغيرًا واحدًا على الأقل إلى الباقة.",
+    quantityRequired: "اكتب الكمية من كل نوع: 1 أو أكثر.",
     priceRequired: "العرض بسعر ثابت يحتاج إلى سعر صحيح.",
     needsVariant: "أضف متغيرًا نشطًا لهذا المنتج قبل إنشاء عرض.",
     close: "إغلاق",
@@ -121,11 +123,14 @@ export function OfferForm({ productId, variants, offer, onDone, onCancel }: Prop
     setFormError(null);
     setFieldErrors({});
 
-    const cleanLines = lines
-      .filter((l) => l.variantId)
-      .map((l) => ({ variantId: l.variantId, quantity: Math.max(1, Math.floor(Number(l.quantity) || 0)) }));
+    const cleanLines = lines.filter((l) => l.variantId).map((l) => ({ variantId: l.variantId, quantity: Number(l.quantity) }));
     if (cleanLines.length === 0) {
       setFieldErrors({ lines: t.linesRequired });
+      return;
+    }
+    // A blank one is a number still to be written, not one piece.
+    if (cleanLines.some((l) => !Number.isInteger(l.quantity) || l.quantity < 1)) {
+      setFieldErrors({ lines: t.quantityRequired });
       return;
     }
 

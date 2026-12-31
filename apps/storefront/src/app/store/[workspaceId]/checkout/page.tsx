@@ -1,8 +1,11 @@
 "use client";
 
 import { CouponField } from "@/components/offers/CouponField";
-import { DiscountRows, MinimumOrderNotice, clearStoredCoupon, useStoredCoupon } from "@/components/offers/CouponBits";
+import { DiscountRows, MinimumOrderNotice, codeToSend, useCouponPreview, useStoredCoupon } from "@/components/offers/CouponBits";
+import { codeIsOver } from "@/lib/couponRefusals";
+import { lineAsAdded } from "@/lib/recoveredLines";
 import { takeRecoveryPrefill } from "@/lib/recoveryPrefill";
+import { clearStoredCoupon } from "@/lib/storedCoupon";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { useParams, useRouter } from "next/navigation";
@@ -12,8 +15,8 @@ import { MarketingConsentField } from "@/components/checkout/MarketingConsentFie
 import { cartChoice, signupCopy, signupPlaces, subscribeCartChoice } from "@/lib/emailSignup";
 import { OrderFormFields, fieldId } from "@/components/checkout/OrderFormFields";
 import { PaymentMethodPicker } from "@/components/checkout/PaymentMethodPicker";
-import { cartRewardsShipFree, type CheckoutPayload } from "@store-builder/api-client";
-import { FreeShippingHint, ShippingFee } from "@/components/checkout/ShippingFee";
+import { cartRewardsShipFree, isApiErrorCode, type CheckoutPayload } from "@store-builder/api-client";
+import { FreeShippingHint, ShippingFee, TaxRow } from "@/components/checkout/ShippingFee";
 import { ArrowIcon } from "@/components/Icons";
 import { StickyActionBar } from "@/components/StickyActionBar";
 import { StoreLink, useStoreBasePath } from "@/components/StoreRoute";
@@ -47,6 +50,7 @@ const PERKS_ON = VIP_TIERS_ENABLED || CUSTOMER_REFERRALS_ENABLED;
 import { CheckoutSavedAddresses } from "@/components/account/CheckoutSavedAddresses";
 import { GiftCardField, useGiftCard } from "@/components/giftCards/GiftCardField";
 import { useHolidayCheckout } from "@/lib/storeHoliday";
+import { useIsClient } from "@/lib/useIsClient";
 import {
   FIELD_ORDER,
   formOf,
@@ -56,14 +60,17 @@ import {
   type OrderFormErrors,
   type OrderFormField,
   type OrderFormValues,
+  asksRegion,
 } from "@/lib/orderForm";
 import { afterOrder, isOrderBumpRefused, orderErrorMessage, placeCodOrder, serverFieldErrors } from "@/lib/placeOrder";
-import { placeOnlineOrder, usePaymentMethods } from "@/lib/payments";
+import type { OrderAttempt } from "@/lib/orderAttempt";
+import { getUnpaidOrder, placeOnlineOrder, usePaymentMethods } from "@/lib/payments";
 import { manualIdOf, placeManualOrder, useManualMethods, type ProofDraft } from "@/lib/manualPayments";
 import { ProofFields, proofErrors, useManualText } from "@/components/checkout/ManualPayment";
 import { variantLabel } from "@/lib/product";
 import { useStore } from "@/lib/StoreContext";
 import { nextOpeningText } from "@/lib/storeHours";
+import { usePageRestored } from "@/lib/usePageRestored";
 import { getVisitorId } from "@/lib/visitorId";
 import { track } from "@/lib/track";
 import { contentIdOf } from "@/lib/contentId";
@@ -71,8 +78,8 @@ import { lineProduct, useCartCatalog } from "@/lib/cartLines";
 import { CrossSellStrip, ProductBumpCards } from "@/components/offers/StoreOffers";
 import { useCartBumps } from "@/components/offers/CartBumps";
 import { useCheckoutAutosave } from "@/lib/useCheckoutAutosave";
-import { useShippingQuote, type QuoteLine } from "@/lib/useShippingQuote";
-import { useShippingChoice } from "@/lib/shippingChoice";
+import type { QuoteLine } from "@/lib/useShippingQuote";
+import { useQuotedShippingChoice } from "@/lib/shippingChoice";
 import { ShippingOptionPicker } from "@/components/ShippingOptionPicker";
 import { useShipTo } from "@/lib/shipTo";
 import { useFreshCheckoutSettings, useOrderFormFields } from "@/lib/useOrderFormFields";
@@ -85,7 +92,7 @@ import { storePageAttrs, stripHoldsTitle } from "@/lib/xsStorePages";
 import { ComboLineFullTotal, ComboLineInfo } from "@/components/combos/ComboLine";
 import { EmptyCart } from "@/components/cart/EmptyCart";
 import { comboText } from "@/components/combos/comboText";
-import { CartRewardsBar, appliedTogether } from "@store-builder/ui/cart-rewards";
+import { CartRewardsBar, appliedTogether, cartRewardsNoteText } from "@store-builder/ui/cart-rewards";
 import { cartTotal, rewardsLocale } from "@/lib/cartRewards";
 import { roundingOff } from "@/lib/roundTotal";
 import { RewardDiscountRow, RoundingRow, SavedBanner } from "@/components/cart/RewardRows";
@@ -101,7 +108,7 @@ export default function CheckoutPage() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const router = useRouter();
   const basePath = useStoreBasePath();
-  const { cart, isLoading, clearCart, removeItem } = useCart();
+  const { cart, isLoading, clearCart, removeItem, refreshCart } = useCart();
   const { t, money, store, locale } = useStore();
   // On a store that wears a template, its shop's title strip (lib/xsStorePages).
   const xsPages = store?.xsPages ?? null;
@@ -113,6 +120,9 @@ export default function CheckoutPage() {
   const holiday = useHolidayCheckout({ client, workspaceId });
   const limitNotes = useLimitNotes(cart);
   const gift = useGiftChoice({ client, workspaceId });
+  // Back from the payment page: the cart became an order, which still waits to be paid.
+  const isClient = useIsClient();
+  const unpaidOrder = isClient ? getUnpaidOrder(workspaceId) : null;
 
   // The form starts on the store's country (dashboard → General → Country).
   const storeCountry = useStoreCountry();
@@ -141,19 +151,21 @@ export default function CheckoutPage() {
   if (!adoptedShipTo && shipTo) {
     setAdoptedShipTo(true);
     // Settings → purchase form: "pre-select the shipping region" can be switched off.
-    if (!values.governorate && formOptionsOf(store?.checkout).auto_select_region) {
+    // It is one of Egypt's: a store selling elsewhere asks for the region itself.
+    if (storeCountry === "EG" && !values.governorate && formOptionsOf(store?.checkout).auto_select_region) {
       setValues((prev) => ({ ...prev, governorate: shipTo }));
     }
   }
   const [errors, setErrors] = useState<OrderFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [appliedCode, setAppliedCode] = useState("");
-  // A coupon that came with the link (?coupon=CODE) is applied without typing it.
+  // Kept from a try whose answer never came to the next one (lib/orderAttempt).
+  const attempt = useRef<OrderAttempt | null>(null);
+  // A discount code: typed here, or from the link (?coupon=CODE); "" once removed. None in a store that takes no codes.
+  const formOptions = formOptionsOf(fields);
+  const [typedCode, setTypedCode] = useState<string | null>(null);
   const linkCoupon = useStoredCoupon(workspaceId);
-  useEffect(() => {
-    if (linkCoupon) setAppliedCode((current) => current || linkCoupon);
-  }, [linkCoupon]);
+  const couponCode = formOptions.allow_discount_codes ? (typedCode ?? linkCoupon) : "";
   const [bumpOn, setBumpOn] = useState(false);
   // Refused by the server since this page loaded (sold out, withdrawn): hidden.
   const [bumpGone, setBumpGone] = useState(false);
@@ -169,6 +181,10 @@ export default function CheckoutPage() {
   const [proof, setProof] = useState<ProofDraft>({ payerNumber: "", file: null });
   const [proofErrs, setProofErrs] = useState<{ payerNumber?: string; file?: string }>({});
   const [redirecting, setRedirecting] = useState(false);
+  usePageRestored(() => {
+    setRedirecting(false);
+    setSubmitting(false);
+  });
 
   // --- the phone's sticky confirm bar ---------------------------------------
   // The total and the confirm button stay at hand on a phone, where the
@@ -190,10 +206,11 @@ export default function CheckoutPage() {
 
   const currency = cart?.currency ?? "EGP";
   const items = useMemo(() => cart?.items ?? [], [cart]);
-  // A combo the server can no longer sell (lib/combos) counts nothing and would fail the order: removed first.
-  const blockedByCombo = items.some(isUnavailableLine);
+  // A line the server can no longer sell (lib/combos) counts nothing and would fail the order: removed first.
+  const blockedByLine = items.some(isUnavailableLine);
+  const blockedText = items.some((line) => isUnavailableLine(line) && !isComboLine(line)) ? t.cart.checkoutBlocked : comboText(locale, store?.currencyFormat).checkoutBlocked;
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const autosave = useCheckoutAutosave({ client, workspaceId, values, lines: items });
+  const autosave = useCheckoutAutosave({ client, workspaceId, values, lines: items.map(lineAsAdded) });
 
   // InitiateCheckout once per visit to this page, the first time the cart is
   // known to hold something (the cart loads after mount, so not on render 1).
@@ -227,30 +244,31 @@ export default function CheckoutPage() {
   for (const b of cartBumps.selected) quoteLines.push({ variantId: b.variantId, offerId: b.offerId, quantity: 1 });
   // The gift wrap is a product the server adds: its weight counts toward the parcel too.
   if (gift.quoteLine) quoteLines.push(gift.quoteLine);
+  // What the code takes off, or why it does not apply, from the server (as the product page's form says it).
+  const coupon = useCouponPreview(client, workspaceId, couponCode, quoteLines);
   // The shopper's shipping option, when the store offers more than one (shippingChoice.ts).
-  // With cart rewards on, the quote also hears the code and the delivery chosen here, so the reward is
-  // weighed against them as the order will be (lib/useShippingQuote; ignored while CART_REWARDS_ENABLED is off).
-  const [quotedOption, setQuotedOption] = useState<string | null>(null);
-  const shippingChoice = useShippingChoice(
-    useShippingQuote({
-      client,
-      workspaceId,
-      governorate: values.governorate,
-      country: values.country,
-      lines: quoteLines,
-      choices: {
-        discountCode: appliedCode || null,
-        deliveryMethod: values.deliveryMethod === "pickup" ? "pickup" : null,
-        deliveryZoneId: values.deliveryZoneId || null,
-        shippingOption: quotedOption,
-      },
-    })
-  );
-  const chosenOption = shippingChoice.value === "standard" ? null : shippingChoice.value;
-  // The option just picked goes with the next quote (adjusted while rendering, not in an effect).
-  if (CART_REWARDS_ENABLED && quotedOption !== chosenOption) setQuotedOption(chosenOption);
-  // A reward that ships the order free makes a delivery zone's fee free too, as the server charges it.
-  const rewardShipsFree = CART_REWARDS_ENABLED && cartRewardsShipFree(shippingChoice.state.rewards);
+  // The quote also hears the code and the delivery chosen here: the tax is charged on them, and a
+  // cart reward is weighed against them, as the order's will be (lib/useShippingQuote).
+  const shippingChoice = useQuotedShippingChoice({
+    client,
+    workspaceId,
+    governorate: values.governorate,
+    country: values.country,
+    regionAsked: asksRegion(store?.checkout),
+    lines: quoteLines,
+    choices: {
+      discountCode: coupon?.valid ? coupon.code : null,
+      deliveryMethod: values.deliveryMethod === "pickup" ? "pickup" : null,
+      deliveryZoneId: values.deliveryZoneId || null,
+    },
+  });
+  // The reward and the code as the server weighed them: a code the reward replaced takes nothing off.
+  const weighed = CART_REWARDS_ENABLED && coupon?.valid ? (shippingChoice.state.rewards?.coupon ?? null) : null;
+  const weighedCode = weighed && !weighed.automatic && !weighed.refused ? weighed : null;
+  const codeReplaced = Boolean(weighedCode && !weighedCode.applied);
+  const codeShipsFree = Boolean(coupon?.valid && coupon.type === "free_shipping" && !codeReplaced);
+  // A reward or a code that ships the order free makes a delivery zone's fee free too, as the server charges it.
+  const shipsFree = codeShipsFree || (CART_REWARDS_ENABLED && cartRewardsShipFree(shippingChoice.state.rewards));
   // Pickup from the store (when offered): no delivery fee; the server charges none either.
   const storePickup = store?.delivery?.pickup ?? null;
   const pickingUp = Boolean(storePickup) && values.deliveryMethod === "pickup";
@@ -258,17 +276,24 @@ export default function CheckoutPage() {
   // threshold is reached. Display only — the server prices the order from the zone itself.
   const storeZones = store?.delivery?.zones ?? null;
   const zoneChosen = !pickingUp && storeZones ? (storeZones.find((z) => z.id === values.deliveryZoneId) ?? null) : null;
-  const zoneFee = zoneChosen ? (shippingChoice.state.freeShipping?.qualified || rewardShipsFree ? 0 : zoneChosen.feeAmount) : 0;
+  const zoneFee = zoneChosen ? (shippingChoice.state.freeShipping?.qualified || shipsFree ? 0 : zoneChosen.feeAmount) : 0;
   const shipping = pickingUp
     ? { ...shippingChoice.state, amount: 0, line: { kind: "free" as const } }
     : zoneChosen
       ? { ...shippingChoice.state, amount: zoneFee, line: zoneFee > 0 ? { kind: "amount" as const, amount: zoneFee } : { kind: "free" as const } }
-      : shippingChoice.state;
-  // With no code typed, the store's automatic discount comes off (the code's own amount is settled by the server).
-  const automaticOff = appliedCode ? 0 : (shipping.extras.automaticDiscount?.amount ?? 0);
+      : codeShipsFree && shippingChoice.state.line.kind === "amount"
+        ? { ...shippingChoice.state, amount: 0, line: { kind: "free" as const } }
+        : shippingChoice.state;
+  // What the code takes off, or the store's automatic discount when no code goes with the order. A code not
+  // answered for yet takes nothing off here: the note beside it says it comes off with the order.
+  const couponOff = weighedCode?.applied ? weighedCode.amount : coupon?.valid && !codeReplaced ? coupon.amount : 0;
+  const codePending = Boolean(couponCode) && !coupon;
+  const codeSent = codePending || Boolean(coupon?.valid);
+  const discountOff = codeSent ? (codeShipsFree ? 0 : couponOff) : (shipping.extras.automaticDiscount?.amount ?? 0);
+  const shownCoupon = coupon?.valid ? { ...coupon, amount: discountOff } : coupon;
   // The same sum the cart drawer and the cart page make (lib/cartRewards); the reward's part only while it is on.
   const rewards = CART_REWARDS_ENABLED ? shipping.rewards : null;
-  const exact = cartTotal({ subtotal, extras: bumpInTotals + gift.wrapAmount, shipping: shipping.amount, automaticOff, rewards });
+  const exact = cartTotal({ subtotal, extras: bumpInTotals + gift.wrapAmount, shipping: shipping.amount, automaticOff: discountOff, tax: shipping.tax?.amount, rewards });
   const rounding = roundingOff(exact, store);
   const total = exact - rounding;
   // A gift card pays part of a cash-on-delivery order (lib/features; inert while off: no method, so no card).
@@ -285,7 +310,6 @@ export default function CheckoutPage() {
   // submit runs (with this store's field settings): a step is done once none
   // of its fields has an error. Display only; the form is still one page.
   const liveErrors = validateOrderForm(values, t, fields, { showAltPhone: true, requireZone: Boolean(storeZones && storeZones.length > 0) });
-  const formOptions = formOptionsOf(fields);
   const contactDone = CONTACT_FIELDS.every((f) => !liveErrors[f]);
   const addressDone = ADDRESS_FIELDS.every((f) => !liveErrors[f]);
   const progressDone: CheckoutStep[] = [
@@ -322,8 +346,8 @@ export default function CheckoutPage() {
       setFormError(t.form.errors.emptyCart);
       return;
     }
-    // A combo that can no longer be bought: the note above the button already asks to remove it.
-    if (blockedByCombo) return;
+    // A line that can no longer be bought: the note above the button already asks to remove it.
+    if (blockedByLine) return;
 
     // A proof filled in at checkout must be valid; an empty one is sent later from the thank-you page.
     if (manualChosen) {
@@ -344,12 +368,14 @@ export default function CheckoutPage() {
 
     const systemNotes: string[] = [];
 
+    // Not in the body: another quantity is another order.
+    const cartLines = items.map((line) => [line.id, line.quantity]);
     setSubmitting(true);
     setFormError(null);
     const checkoutSessionId = await autosave.stop();
     try {
       const payload = {
-        ...toCheckoutPayload(values, fields, { discountCode: appliedCode, systemNotes, showAltPhone: true }),
+        ...toCheckoutPayload(values, fields, { ...codeToSend(coupon, typedCode ? couponCode : null), systemNotes, showAltPhone: true }),
         ...(pickingUp || storeZones ? {} : shippingChoice.payload),
         ...(bumpOn && bump ? { orderBump: { offerId: bump.offerId } } : {}),
         ...(cartBumps.selected.length > 0 ? { orderBumps: cartBumps.selected.map((b) => ({ offerId: b.offerId })) } : {}),
@@ -364,12 +390,14 @@ export default function CheckoutPage() {
       };
       if (manualChosen) {
         const { order } = await placeManualOrder({
+          attempt,
           client,
           workspaceId,
           payload: payload as CheckoutPayload,
           manualPaymentMethodId: manualChosen.id,
           proof,
           cartToken: cart.guestToken,
+          cart: cartLines,
           visitorId: getVisitorId(workspaceId),
           shopperToken,
         });
@@ -380,12 +408,14 @@ export default function CheckoutPage() {
       }
       if (method.method !== "cod") {
         const { next, external } = await placeOnlineOrder({
+          attempt,
           client,
           workspaceId,
           basePath,
           payload,
           method,
           cartToken: cart.guestToken,
+          cart: cartLines,
           visitorId: getVisitorId(workspaceId),
           shopperToken,
         });
@@ -400,10 +430,12 @@ export default function CheckoutPage() {
         return;
       }
       const order = await placeCodOrder({
+        attempt,
         client,
         workspaceId,
         payload: payload as CheckoutPayload,
         cartToken: cart.guestToken,
+        cart: cartLines,
         visitorId: getVisitorId(workspaceId),
         shopperToken,
       });
@@ -417,6 +449,10 @@ export default function CheckoutPage() {
         setBumpGone(true);
         cartBumps.reset();
       }
+      // A code that is over goes with its refusal: the next press places the order without it.
+      if (codeIsOver(err)) setTypedCode("");
+      // The cart as the server has it now names the line that can no longer be bought.
+      if (isApiErrorCode(err, "CART_ITEM_UNAVAILABLE")) void refreshCart().catch(() => {});
       const fromServer = serverFieldErrors(err, t.form.errors);
       const invalid = FIELD_ORDER.filter((k) => fromServer[k]);
       if (invalid.length > 0) {
@@ -448,6 +484,23 @@ export default function CheckoutPage() {
     }
   }
 
+  /** The way out of a line that can no longer be bought. */
+  const removeLine = (id: string) => (
+    <button
+      type="button"
+      disabled={removingId === id}
+      onClick={() => {
+        setRemovingId(id);
+        removeItem(id)
+          .catch(() => setFormError(t.cart.removeFailed))
+          .finally(() => setRemovingId(null));
+      }}
+      className="mt-1 inline-flex min-h-11 cursor-pointer items-center text-xs font-medium text-danger hover:underline disabled:opacity-50"
+    >
+      {t.cart.remove}
+    </button>
+  );
+
   const submitLabel = holiday.pausedLabel
     ? holiday.pausedLabel
     : redirecting
@@ -461,7 +514,7 @@ export default function CheckoutPage() {
   const storeClosed = store?.delivery?.hours ? !store.delivery.hours.openNow : false;
   // Closed by the weekly hours: when it opens next (lib/storeHours).
   const nextOpen = storeClosed ? (store?.delivery?.hours?.nextOpen ?? null) : null;
-  const submitDisabled = submitting || items.length === 0 || storeClosed || holiday.paused || blockedByCombo;
+  const submitDisabled = submitting || items.length === 0 || storeClosed || holiday.paused || blockedByLine;
   // The estimated delivery time: the chosen zone's, else the store's.
   const etaMinutes = pickingUp ? null : (zoneChosen?.etaMinutes ?? store?.delivery?.etaMinutes ?? null);
 
@@ -481,7 +534,7 @@ export default function CheckoutPage() {
         {strip}
         <div className={`${container} py-8 sm:py-10`}>
           {!stripHoldsTitle(xsPages) && <h1 className="zt-page-title font-display text-2xl font-bold text-ink sm:text-3xl">{t.checkout.title}</h1>}
-          <EmptyCart />
+          <EmptyCart unpaidOrder={unpaidOrder} />
         </div>
       </main>
     );
@@ -603,23 +656,7 @@ export default function CheckoutPage() {
                       <li key={line.id} className="flex justify-between gap-3 text-sm">
                         <span className="min-w-0 text-ink-soft">
                           <ComboLineInfo line={line} />
-                          {line.unavailable ? (
-                            <button
-                              type="button"
-                              disabled={removingId === line.id}
-                              onClick={() => {
-                                setRemovingId(line.id);
-                                removeItem(line.id)
-                                  .catch(() => setFormError(t.cart.removeFailed))
-                                  .finally(() => setRemovingId(null));
-                              }}
-                              className="mt-1 inline-flex min-h-11 cursor-pointer items-center text-xs font-medium text-danger hover:underline disabled:opacity-50"
-                            >
-                              {t.cart.remove}
-                            </button>
-                          ) : (
-                            <span className="text-xs"> × {line.quantity}</span>
-                          )}
+                          {line.unavailable ? removeLine(line.id) : <span className="text-xs"> × {line.quantity}</span>}
                         </span>
                         {!line.unavailable && (
                           <span className="flex shrink-0 flex-col items-end">
@@ -637,26 +674,33 @@ export default function CheckoutPage() {
                         {product && options && <span className="block text-xs">{options}</span>}
                         <LineOptions options={line.options} />
                           <LineCustomizations customizations={line.customizations} />
-                        <span className="text-xs"> × {line.quantity}</span>
+                        {line.unavailable ? (
+                          <>
+                            <span className="mt-1 block text-xs font-medium text-danger">{t.cart.lineUnavailable}</span>
+                            {removeLine(line.id)}
+                          </>
+                        ) : (
+                          <span className="text-xs"> × {line.quantity}</span>
+                        )}
                         <LimitLineNote notes={limitNotes} productId={product?.id} />
                       </span>
-                      <span className="shrink-0 font-medium text-ink">{money(line.lineTotal, currency)}</span>
+                      {!line.unavailable && <span className="shrink-0 font-medium text-ink">{money(line.lineTotal, currency)}</span>}
                     </li>
                   );
                 })}
               </ul>
             )}
 
-            {/* Discount code — validated by the backend at checkout (no public preview endpoint). */}
+            {/* Discount code: what it takes off, or why it does not apply, is said in the rows below. */}
             {formOptions.allow_discount_codes && (
             <div className="mt-5 border-t border-line pt-4">
               <CouponField
                 id="discount-code"
-                code={appliedCode}
-                note={t.checkout.discountPending(appliedCode)}
-                onApply={setAppliedCode}
+                code={couponCode}
+                note={codeReplaced ? (cartRewardsNoteText("reward_over_coupon", rewardsLocale(locale)) ?? couponCode) : codePending ? t.checkout.discountPending(couponCode) : couponCode}
+                onApply={setTypedCode}
                 onRemove={() => {
-                  setAppliedCode("");
+                  setTypedCode("");
                   clearStoredCoupon(workspaceId);
                 }}
               />
@@ -695,13 +739,14 @@ export default function CheckoutPage() {
               ))}
               <GiftWrapRow state={gift} currency={currency} />
               {rewards && <RewardDiscountRow rewards={rewards} currency={currency} />}
-              {!appliedCode && <DiscountRows extras={shipping.extras} coupon={null} currency={currency} />}
+              {!codePending && !codeReplaced && <DiscountRows extras={shipping.extras} coupon={shownCoupon} currency={currency} />}
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-soft">{t.checkout.shippingFee}</dt>
                 <dd className="text-ink">
                   <ShippingFee line={shipping.line} currency={currency} />
                 </dd>
               </div>
+              <TaxRow tax={shipping.tax} currency={currency} />
               <RoundingRow amount={rounding} currency={currency} />
               <div className="flex justify-between gap-3 border-t border-line pt-3 text-base font-bold text-ink">
                 <dt>{t.checkout.totalEstimate}</dt>
@@ -731,10 +776,10 @@ export default function CheckoutPage() {
           )}
           {items.length > 0 && <ProductBumpCards state={cartBumps} idPrefix={`${FORM_PREFIX}-pb`} />}
 
-          {/* Why the button is off while the cart holds a combo that can no longer be bought. */}
-          {blockedByCombo && (
+          {/* Why the button is off while the cart holds a line that can no longer be bought. */}
+          {blockedByLine && (
             <p role="status" className="rounded-xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
-              {comboText(locale, store?.currencyFormat).checkoutBlocked}
+              {blockedText}
             </p>
           )}
           <div role="alert" aria-live="assertive" className="empty:hidden">

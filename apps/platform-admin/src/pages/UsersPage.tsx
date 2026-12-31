@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import type { AdminUserStore } from "@store-builder/api-client";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { SearchInput } from "@/components/forms";
-import { Panel, Td, Th } from "@/components/Panel";
+import { Panel, Table, Td, Th } from "@/components/Panel";
 import { CopyId } from "@/components/CopyId";
 import { UserStateBadge } from "@/components/userModeration";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";

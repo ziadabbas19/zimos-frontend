@@ -22,9 +22,11 @@ import {
   type ModuleInput,
   type Product,
 } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
+import { useReportDirty, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import { formatDate } from "@/lib/format";
@@ -320,12 +322,18 @@ function CourseEditor({ courseId, onBack }: { courseId: string; onBack: () => vo
   const detail = useAsync(() => coursesGet(apiClient, workspaceId, courseId), [workspaceId, courseId]);
   const [tab, setTab] = useState<"lessons" | "settings" | "students">("lessons");
   const [unsaved, setUnsaved] = useState(false);
+  const { confirmLeave } = useUnsavedGuard();
   const course = detail.data;
+
+  // Back to the list is no link, so it asks for itself.
+  async function back() {
+    if (await confirmLeave()) onBack();
+  }
 
   return (
     <div className="max-w-6xl">
       <div className="mb-2">
-        <button type="button" onClick={onBack} className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-ink-soft transition-colors hover:text-primary pointer-coarse:min-h-11">
+        <button type="button" onClick={() => void back()} className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-ink-soft transition-colors hover:text-primary pointer-coarse:min-h-11">
           <IconArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />
           {t.back}
         </button>
@@ -348,7 +356,7 @@ function CourseEditor({ courseId, onBack }: { courseId: string; onBack: () => vo
                 { value: "students", label: t.tabStudents },
               ]}
             />
-            {/* Stays mounted behind the other tabs: publishing is on Settings, and unsaved lessons must survive the way there. */}
+            {/* These two stay mounted behind the other tabs: publishing is on Settings, and what is unsaved must survive the way there and back. */}
             <div hidden={tab !== "lessons"}>
               <OutlineTab course={course} onSaved={(saved) => detail.setData(saved)} onDirty={setUnsaved} />
             </div>
@@ -360,7 +368,9 @@ function CourseEditor({ courseId, onBack }: { courseId: string; onBack: () => vo
                 </Button>
               </Alert>
             )}
-            {tab === "settings" && <SettingsTab course={course} onSaved={(saved) => detail.setData(saved)} onDeleted={onBack} />}
+            <div hidden={tab !== "settings"}>
+              <SettingsTab course={course} onSaved={(saved) => detail.setData(saved)} onDeleted={onBack} />
+            </div>
             {tab === "students" && <StudentsTab courseId={course.id} />}
           </>
         )}
@@ -409,10 +419,13 @@ function OutlineTab({ course, onSaved, onDirty }: { course: Course; onSaved: (co
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const [modules, setModules] = useState<DraftModule[]>(() => toDraft(course));
+  // The outline this one was made from: a save over a newer one (another tab, a teammate) is refused.
+  const [over, setOver] = useState(course.outlineVersion);
   // What is on the server, to know whether anything here still waits for Save.
   const [savedModules, setSavedModules] = useState(modules);
   const dirty = modules !== savedModules;
   useEffect(() => onDirty(dirty), [dirty, onDirty]);
+  useReportDirty(dirty);
   const [files, setFiles] = useState<DigitalFile[] | null>(null);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -453,8 +466,9 @@ function OutlineTab({ course, onSaved, onDirty }: { course: Course; onSaved: (co
       })),
     }));
     try {
-      const saved = await coursesSaveOutline(apiClient, workspaceId, course.id, payload);
+      const saved = await coursesSaveOutline(apiClient, workspaceId, course.id, payload, over);
       const fresh = toDraft(saved);
+      setOver(saved.outlineVersion);
       setModules(fresh);
       setSavedModules(fresh);
       setTried(false);
@@ -471,7 +485,8 @@ function OutlineTab({ course, onSaved, onDirty }: { course: Course; onSaved: (co
   const iconButton = "min-h-9";
 
   return (
-    <div className="space-y-4">
+    // Closed while it saves: the answer takes the place of what is in it.
+    <fieldset disabled={busy} className="min-w-0 space-y-4">
       {error && <Alert variant="danger">{error}</Alert>}
       {tried && incomplete && <Alert variant="danger">{t.titlesMissing}</Alert>}
       {modules.length === 0 && <p className="text-sm text-ink-soft">{t.noModules}</p>}
@@ -597,7 +612,7 @@ function OutlineTab({ course, onSaved, onDirty }: { course: Course; onSaved: (co
           {busy ? common.saving : t.saveOutline}
         </Button>
       </div>
-    </div>
+    </fieldset>
   );
 }
 
@@ -608,6 +623,14 @@ function SettingsTab({ course, onSaved, onDeleted }: { course: Course; onSaved: 
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const [form, setForm] = useState({ title: course.title, description: course.description ?? "", coverUrl: course.coverUrl ?? "", productId: course.productId ?? "" });
+  // The details the form was made from, as for the outline.
+  const [over, setOver] = useState(course.version);
+  useReportDirty(
+    form.title.trim() !== course.title ||
+      form.description.trim() !== (course.description ?? "") ||
+      form.coverUrl.trim() !== (course.coverUrl ?? "") ||
+      form.productId !== (course.productId ?? "")
+  );
   const [products, setProducts] = useState<Product[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -615,8 +638,7 @@ function SettingsTab({ course, onSaved, onDeleted }: { course: Course; onSaved: 
 
   useEffect(() => {
     let cancelled = false;
-    apiClient
-      .listProducts(workspaceId, { limit: 200 })
+    listAllProducts(workspaceId)
       .then((result) => {
         if (!cancelled) setProducts(result.products);
       })
@@ -631,6 +653,7 @@ function SettingsTab({ course, onSaved, onDeleted }: { course: Course; onSaved: 
     setError(null);
     try {
       const saved = await coursesUpdate(apiClient, workspaceId, course.id, patch);
+      if (patch.version) setOver(saved.version);
       onSaved(saved);
       toast.success(done);
     } catch (err) {
@@ -642,7 +665,7 @@ function SettingsTab({ course, onSaved, onDeleted }: { course: Course; onSaved: 
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    void update({ title: form.title.trim(), description: form.description.trim() || null, coverUrl: form.coverUrl.trim() || null, productId: form.productId || null }, t.settingsSaved);
+    void update({ title: form.title.trim(), description: form.description.trim() || null, coverUrl: form.coverUrl.trim() || null, productId: form.productId || null, version: over }, t.settingsSaved);
   }
 
   const link = `${STOREFRONT_URL}/store/${workspaceId}/learn/${course.slug}`;

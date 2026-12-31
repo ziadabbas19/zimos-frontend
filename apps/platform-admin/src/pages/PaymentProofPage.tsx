@@ -15,11 +15,120 @@ import { useAsync } from "@/lib/useAsync";
 import { getErrorMessage } from "@/lib/errors";
 import { formatDate, formatDateTime, formatMinorMoneyExact, minorUnitDigits } from "@/lib/format";
 import * as adminApi from "@/lib/adminApi";
-import { PROOF_STATUS_LABEL } from "@/lib/paymentProofs";
+import { proofStatusLabel } from "@/lib/paymentProofs";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { getActiveLocale } from "@/i18n/activeLocale";
 
-const BLOCKER_TEXT: Record<string, string> = {
-  CHARGE_ALREADY_PAID: "This invoice is already paid some other way. Reject this proof with a note; if the money arrived, refund it by hand.",
-  CHARGE_REPRICED: "The invoice was re-priced after this proof was sent. Reject it with a note.",
+const STRINGS = {
+  en: {
+    blockPaid: "This invoice is already paid some other way. Reject this proof with a note; if the money arrived, refund it by hand.",
+    blockRepriced: "The invoice was re-priced after this proof was sent. Reject it with a note.",
+    title: "Transfer proof",
+    list: "Transfer proofs",
+    whatItPays: "What it pays",
+    store: "Store",
+    deletedStore: "Deleted store",
+    for: "For",
+    invoiceOf: "Subscription invoice",
+    topup: "Balance top-up",
+    balanceNow: "Balance now",
+    invoice: "Invoice",
+    due: "Due",
+    paid: "Paid",
+    failed: "Failed",
+    asked: "Amount asked",
+    method: "Method",
+    sentTo: "Sent to",
+    sentFrom: "Sent from",
+    sentAt: "Sent at",
+    by: "By",
+    status: "Status",
+    review: "Review",
+    received: "Amount received",
+    noteTo: "Note to the merchant",
+    at: "At",
+    screenshot: "Screenshot",
+    linkUntil: "The link works until {time}.",
+    newLink: "New link",
+    imageAlt: "Transfer screenshot sent by {store}",
+    theStore: "the store",
+    approvedTopup: "Approved. The store's balance is credited.",
+    approvedInvoice: "Approved. The invoice is paid.",
+    rejected: "Rejected. The merchant sees your note.",
+    decide: "Decide",
+    checkFirst: "Before approving, open your {method} app and check that {amount} arrived from",
+    proves: ". A screenshot alone proves nothing.",
+    receivedIn: "Amount received ({currency})",
+    sawArrive: "What you saw arrive, not what the merchant says.",
+    askedShort: "Asked",
+    receivedShort: "Received",
+    exact: "An invoice is settled only by exactly its amount. Reject this proof with a note instead.",
+    onlyReceived: "This is not what the merchant asked for. The balance goes up by the amount received only, {amount}.",
+    approving: "Approving…",
+    yes: "Yes, {amount} arrived — approve",
+    back: "Back",
+    approve: "Approve…",
+    reasonLabel: "Reason for rejecting (the merchant reads it)",
+    rejecting: "Rejecting…",
+    reject: "Reject",
+  },
+  ar: {
+    blockPaid: "هذه الفاتورة مدفوعة بطريقة أخرى. ارفض هذا الإثبات مع ملاحظة؛ وإن وصل المبلغ فأعده يدويًا.",
+    blockRepriced: "تغيّر سعر الفاتورة بعد إرسال هذا الإثبات. ارفضه مع ملاحظة.",
+    title: "إثبات تحويل",
+    list: "إثباتات التحويل",
+    whatItPays: "ما الذي يدفعه",
+    store: "المتجر",
+    deletedStore: "متجر محذوف",
+    for: "لأجل",
+    invoiceOf: "فاتورة اشتراك",
+    topup: "شحن رصيد",
+    balanceNow: "الرصيد الآن",
+    invoice: "الفاتورة",
+    due: "مستحقة",
+    paid: "مدفوعة",
+    failed: "فشلت",
+    asked: "المبلغ المطلوب",
+    method: "الطريقة",
+    sentTo: "أُرسل إلى",
+    sentFrom: "أُرسل من",
+    sentAt: "وقت الإرسال",
+    by: "بواسطة",
+    status: "الحالة",
+    review: "المراجعة",
+    received: "المبلغ المستلم",
+    noteTo: "ملاحظة للتاجر",
+    at: "في",
+    screenshot: "صورة التحويل",
+    linkUntil: "يعمل الرابط حتى {time}.",
+    newLink: "رابط جديد",
+    imageAlt: "صورة التحويل المرسلة من {store}",
+    theStore: "المتجر",
+    approvedTopup: "تمت الموافقة. أُضيف المبلغ إلى رصيد المتجر.",
+    approvedInvoice: "تمت الموافقة. الفاتورة مدفوعة.",
+    rejected: "تم الرفض. يرى التاجر ملاحظتك.",
+    decide: "القرار",
+    checkFirst: "قبل الموافقة، افتح تطبيق {method} وتأكد من وصول {amount} من",
+    proves: ". الصورة وحدها لا تثبت شيئًا.",
+    receivedIn: "المبلغ المستلم ({currency})",
+    sawArrive: "ما رأيته يصل، لا ما يقوله التاجر.",
+    askedShort: "المطلوب",
+    receivedShort: "المستلم",
+    exact: "لا تُسدَّد الفاتورة إلا بمبلغها بالضبط. ارفض هذا الإثبات مع ملاحظة.",
+    onlyReceived: "هذا ليس ما طلبه التاجر. يزيد الرصيد بالمبلغ المستلم فقط، {amount}.",
+    approving: "جارٍ الموافقة…",
+    yes: "نعم، وصل {amount}، وافق",
+    back: "رجوع",
+    approve: "موافقة…",
+    reasonLabel: "سبب الرفض (يقرؤه التاجر)",
+    rejecting: "جارٍ الرفض…",
+    reject: "رفض",
+  },
+} satisfies Messages;
+
+const BLOCKER_TEXT: Record<string, "blockPaid" | "blockRepriced"> = {
+  CHARGE_ALREADY_PAID: "blockPaid",
+  CHARGE_REPRICED: "blockRepriced",
 };
 
 /**
@@ -29,12 +138,13 @@ const BLOCKER_TEXT: Record<string, string> = {
  * exactly its amount. Rejecting needs a note, which the merchant reads.
  */
 export function PaymentProofPage() {
+  const tx = useT(STRINGS);
   const { id = "" } = useParams();
   const { data, loading, error, refresh, setData } = useAsync(() => adminApi.getPaymentProof(id), [id]);
 
   return (
     <div>
-      <PageHeader title="Transfer proof" back={{ to: "/payment-proofs", label: "Transfer proofs" }} />
+      <PageHeader title={tx.title} back={{ to: "/payment-proofs", label: tx.list }} />
       <DataState loading={loading && !data} error={error} onRetry={() => void refresh()}>
         {data && <Review review={data} onChange={setData} onReloadImage={() => void refresh({ silent: true })} />}
       </DataState>
@@ -51,52 +161,53 @@ function Review({
   onChange: (next: AdminPaymentProofReview) => void;
   onReloadImage: () => void;
 }) {
+  const tx = useT(STRINGS);
   const { proof, invoice, image, approvalBlockers } = review;
   const pending = proof.status === "pending";
-  const methodName = proof.method.labelEn ?? proof.method.code;
+  const methodName = (getActiveLocale() === "ar" ? proof.method.labelAr : null) ?? proof.method.labelEn ?? proof.method.code;
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="space-y-4">
-        <Panel title="What it pays">
+        <Panel title={tx.whatItPays}>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <Item label="Store">
+            <Item label={tx.store}>
               <CanLink permission={P.WORKSPACES_VIEW} to={`/workspaces/${proof.workspace.id}`} className="font-medium text-ink hover:text-primary">
-                {proof.workspace.name ?? "Deleted store"}
+                {proof.workspace.name ?? tx.deletedStore}
               </CanLink>
             </Item>
-            <Item label="For">{proof.purpose === "invoice" ? "Subscription invoice" : "Balance top-up"}</Item>
-            {review.wallet && <Item label="Balance now">{formatMinorMoneyExact(review.wallet.balance, review.wallet.currency)}</Item>}
+            <Item label={tx.for}>{proof.purpose === "invoice" ? tx.invoiceOf : tx.topup}</Item>
+            {review.wallet && <Item label={tx.balanceNow}>{formatMinorMoneyExact(review.wallet.balance, review.wallet.currency)}</Item>}
             {invoice && (
-              <Item label="Invoice">
+              <Item label={tx.invoice}>
                 {formatMinorMoneyExact(invoice.amountDue, invoice.currency)} · {formatDate(invoice.periodStart)} – {formatDate(invoice.periodEnd)}
                 <span className="block">
-                  <Status value={invoice.status === "paid" ? "active" : invoice.status} label={invoice.status === "pending" ? "Due" : invoice.status === "paid" ? "Paid" : "Failed"} />
+                  <Status value={invoice.status === "paid" ? "active" : invoice.status} label={invoice.status === "pending" ? tx.due : invoice.status === "paid" ? tx.paid : tx.failed} />
                 </span>
               </Item>
             )}
-            <Item label="Amount asked">
+            <Item label={tx.asked}>
               <span className="tabular text-base font-semibold text-ink">{formatMinorMoneyExact(proof.requestedAmount, proof.currency)}</span>
             </Item>
-            <Item label="Method">{methodName}</Item>
-            <Item label="Sent to">
+            <Item label={tx.method}>{methodName}</Item>
+            <Item label={tx.sentTo}>
               <Mono>
                 <span dir="ltr">{proof.receivingNumber}</span>
               </Mono>
             </Item>
-            <Item label="Sent from">
+            <Item label={tx.sentFrom}>
               <Mono>
                 <span dir="ltr">{proof.senderPhone}</span>
               </Mono>
             </Item>
-            <Item label="Sent at">{formatDateTime(proof.createdAt)}</Item>
+            <Item label={tx.sentAt}>{formatDateTime(proof.createdAt)}</Item>
             {proof.submittedBy && (
-              <Item label="By">
+              <Item label={tx.by}>
                 {proof.submittedBy.fullName} <span className="text-ink-soft">({proof.submittedBy.email})</span>
               </Item>
             )}
-            <Item label="Status">
-              <Status value={proof.status === "approved" ? "active" : proof.status === "rejected" ? "failed" : "pending"} label={PROOF_STATUS_LABEL[proof.status]} />
+            <Item label={tx.status}>
+              <Status value={proof.status === "approved" ? "active" : proof.status === "rejected" ? "failed" : "pending"} label={proofStatusLabel(proof.status)} />
             </Item>
           </dl>
         </Panel>
@@ -104,28 +215,28 @@ function Review({
         {pending ? (
           <Decide review={review} onChange={onChange} blockers={approvalBlockers} methodName={methodName} />
         ) : (
-          <Panel title="Review">
+          <Panel title={tx.review}>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
-              {proof.receivedAmount != null && <Item label="Amount received">{formatMinorMoneyExact(proof.receivedAmount, proof.currency)}</Item>}
-              {proof.reviewNote && <Item label="Note to the merchant">{proof.reviewNote}</Item>}
-              <Item label="By">{proof.reviewedBy?.fullName ?? "—"}</Item>
-              <Item label="At">{formatDateTime(proof.reviewedAt)}</Item>
+              {proof.receivedAmount != null && <Item label={tx.received}>{formatMinorMoneyExact(proof.receivedAmount, proof.currency)}</Item>}
+              {proof.reviewNote && <Item label={tx.noteTo}>{proof.reviewNote}</Item>}
+              <Item label={tx.by}>{proof.reviewedBy?.fullName ?? "—"}</Item>
+              <Item label={tx.at}>{formatDateTime(proof.reviewedAt)}</Item>
             </dl>
           </Panel>
         )}
       </div>
 
       <Panel
-        title="Screenshot"
-        description={`The link works until ${formatDateTime(image.expiresAt)}.`}
+        title={tx.screenshot}
+        description={fmt(tx.linkUntil, { time: formatDateTime(image.expiresAt) })}
         actions={
           <Button size="sm" variant="outline" onClick={onReloadImage}>
-            <RefreshCw /> New link
+            <RefreshCw /> {tx.newLink}
           </Button>
         }
       >
         <a href={image.url} target="_blank" rel="noreferrer noopener" className="block">
-          <img src={image.url} alt={`Transfer screenshot sent by ${proof.workspace.name ?? "the store"}`} className="max-h-[70vh] w-full rounded-md border border-line object-contain" />
+          <img src={image.url} alt={fmt(tx.imageAlt, { store: proof.workspace.name ?? tx.theStore })} className="max-h-[70vh] w-full rounded-md border border-line object-contain" />
         </a>
       </Panel>
     </div>
@@ -143,6 +254,7 @@ function Decide({
   blockers: string[];
   methodName: string;
 }) {
+  const tx = useT(STRINGS);
   const { proof } = review;
   const toast = useToast();
   const [amount, setAmount] = useState("");
@@ -165,7 +277,7 @@ function Decide({
     setError(null);
     try {
       onChange(await adminApi.approvePaymentProof(proof.id, received));
-      toast.success(proof.purpose === "topup" ? "Approved. The store's balance is credited." : "Approved. The invoice is paid.");
+      toast.success(proof.purpose === "topup" ? tx.approvedTopup : tx.approvedInvoice);
     } catch (err) {
       setError(getErrorMessage(err));
       setBusy(null);
@@ -177,7 +289,7 @@ function Decide({
     setError(null);
     try {
       onChange(await adminApi.rejectPaymentProof(proof.id, note.trim()));
-      toast.success("Rejected. The merchant sees your note.");
+      toast.success(tx.rejected);
     } catch (err) {
       setError(getErrorMessage(err));
       setBusy(null);
@@ -185,27 +297,27 @@ function Decide({
   }
 
   return (
-    <Panel title="Decide">
+    <Panel title={tx.decide}>
       <div className="space-y-4">
         <div role="alert" className="flex gap-2 rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-ink">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
           <span>
-            Before approving, open your {methodName} app and check that {formatMinorMoneyExact(proof.requestedAmount, proof.currency)} arrived from{" "}
+            {fmt(tx.checkFirst, { method: methodName, amount: formatMinorMoneyExact(proof.requestedAmount, proof.currency) })}{" "}
             <span dir="ltr" className="font-mono">
               {proof.senderPhone}
             </span>
-            . A screenshot alone proves nothing.
+            {tx.proves}
           </span>
         </div>
         {blockers.map((code) => (
           <Alert key={code} variant="danger">
-            {BLOCKER_TEXT[code] ?? code}
+            {BLOCKER_TEXT[code] ? tx[BLOCKER_TEXT[code]] : code}
           </Alert>
         ))}
 
         <div className="space-y-2">
           <TextField
-            label={`Amount received (${proof.currency})`}
+            label={fmt(tx.receivedIn, { currency: proof.currency })}
             inputMode="decimal"
             dir="ltr"
             value={amount}
@@ -213,26 +325,26 @@ function Decide({
               setAmount(e.target.value);
               setChecking(false);
             }}
-            hint="What you saw arrive, not what the merchant says."
+            hint={tx.sawArrive}
           />
           {received != null && (
             <div className={cn("grid grid-cols-2 gap-2 rounded-md border px-3 py-2 text-sm", differs ? "border-danger/40 bg-danger-soft" : "border-line")}>
               <div>
-                <p className="text-xs text-ink-soft">Asked</p>
+                <p className="text-xs text-ink-soft">{tx.askedShort}</p>
                 <p className="tabular font-semibold text-ink">{formatMinorMoneyExact(proof.requestedAmount, proof.currency)}</p>
               </div>
               <div>
-                <p className="text-xs text-ink-soft">Received</p>
+                <p className="text-xs text-ink-soft">{tx.receivedShort}</p>
                 <p className="tabular font-semibold text-ink">{formatMinorMoneyExact(received, proof.currency)}</p>
               </div>
               {differs && proof.purpose === "invoice" && (
                 <p className="col-span-2 text-xs font-medium text-danger">
-                  An invoice is settled only by exactly its amount. Reject this proof with a note instead.
+                  {tx.exact}
                 </p>
               )}
               {differs && proof.purpose === "topup" && (
                 <p className="col-span-2 text-xs font-medium text-danger">
-                  This is not what the merchant asked for. The balance goes up by the amount received only, {formatMinorMoneyExact(received ?? 0, proof.currency)}.
+                  {fmt(tx.onlyReceived, { amount: formatMinorMoneyExact(received ?? 0, proof.currency) })}
                 </p>
               )}
             </div>
@@ -240,29 +352,29 @@ function Decide({
           {checking ? (
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => void approve()} disabled={!approvable || busy !== null}>
-                {busy === "approve" ? "Approving…" : `Yes, ${formatMinorMoneyExact(received ?? 0, proof.currency)} arrived — approve`}
+                {busy === "approve" ? tx.approving : fmt(tx.yes, { amount: formatMinorMoneyExact(received ?? 0, proof.currency) })}
               </Button>
               <Button variant="outline" onClick={() => setChecking(false)} disabled={busy !== null}>
-                Back
+                {tx.back}
               </Button>
             </div>
           ) : (
             <Button onClick={() => setChecking(true)} disabled={!approvable || busy !== null}>
-              Approve…
+              {tx.approve}
             </Button>
           )}
         </div>
 
         <div className="space-y-2 border-t border-line pt-4">
           <TextAreaField
-            label="Reason for rejecting (the merchant reads it)"
+            label={tx.reasonLabel}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={1000}
             rows={3}
           />
           <Button variant="destructive" onClick={() => void reject()} disabled={note.trim().length < 3 || busy !== null}>
-            {busy === "reject" ? "Rejecting…" : "Reject"}
+            {busy === "reject" ? tx.rejecting : tx.reject}
           </Button>
         </div>
         {error && <Alert variant="danger">{error}</Alert>}

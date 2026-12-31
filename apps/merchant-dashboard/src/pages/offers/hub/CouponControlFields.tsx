@@ -5,6 +5,7 @@ import { Field } from "@/components/Field";
 import { HelpMark } from "@/components/HelpMark";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Textarea } from "@/components/Textarea";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { getErrorMessage } from "@/lib/errors";
 import { useAsync } from "@/lib/useAsync";
@@ -306,14 +307,13 @@ function Checklist({
 }
 
 /**
- * The store's products to tick. Fetches one page (up to the backend's max) and
- * filters here — the catalog list's own local-filter pattern rather than
- * paging a picker.
+ * The store's products to tick, read whole and filtered here — the catalog
+ * list's own local-filter pattern rather than paging a picker.
  */
 export function ProductChecklist({ label, selected, onChange }: { label: string; selected: string[]; onChange: (ids: string[]) => void }) {
   const t = useT(DISCOUNT_STRINGS);
   const workspaceId = useWorkspaceId();
-  const products = useAsync(() => apiClient.listProducts(workspaceId, { limit: 200 }).then((r) => r.products), [workspaceId]);
+  const products = useAsync(() => listAllProducts(workspaceId).then((r) => r.products), [workspaceId]);
   return (
     <Checklist
       items={products.data ?? []}

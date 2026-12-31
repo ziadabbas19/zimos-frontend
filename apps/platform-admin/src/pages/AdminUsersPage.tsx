@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { Pencil, UserMinus, UserPlus } from "lucide-react";
-import { Alert, Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Alert, Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import type { AdminPlatformAdmin as Admin, AdminPlatformRole, AdminRolesResponse } from "@store-builder/api-client";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { SelectField, TextField } from "@/components/forms";
-import { Panel, Td, Th } from "@/components/Panel";
+import { Panel, Table, Td, Th } from "@/components/Panel";
 import { PermissionPicker, RolesPanel } from "@/components/platformRoles";
 import { Status, StatusBadge, type Tone } from "@/components/StatusBadge";
 import { Toggle } from "@/components/Toggle";

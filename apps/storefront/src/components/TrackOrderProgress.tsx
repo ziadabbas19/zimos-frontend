@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { orderTrackingExtras, type OrderTrackingStepKey, type TrackResult } from "@store-builder/api-client";
-import { useStore } from "@/lib/StoreContext";
+import { useCopy, useStore } from "@/lib/StoreContext";
 import { CheckIcon } from "./Icons";
 import { StatusTimeline } from "./StatusTimeline";
 
@@ -50,11 +50,29 @@ const STRINGS = {
     copied: "تم نسخ الرابط",
     copyHint: "يمكن لأي شخص لديه هذا الرابط رؤية حالة هذا الطلب.",
   },
+  fr: {
+    placed: "Commande passée",
+    confirmed: "Confirmée",
+    shipped: "Expédiée",
+    out_for_delivery: "En cours de livraison",
+    delivered: "Livrée",
+    current: "Étape en cours",
+    done: "Terminée",
+    cancelled: "Cette commande a été annulée.",
+    returned: "Cette commande a été retournée à la boutique.",
+    delivery_failed: "Le livreur n'a pas pu remettre cette commande. La boutique vous contactera pour convenir d'une nouvelle livraison.",
+    courier: "Transporteur",
+    waybill: "Numéro de suivi",
+    courierTrack: "Suivre chez le transporteur",
+    copy: "Copier le lien de suivi",
+    copied: "Lien copié",
+    copyHint: "Toute personne ayant ce lien peut voir l'état de cette commande.",
+  },
 };
 
 export function TrackOrderProgress({ result }: { result: TrackResult }) {
   const { intlLocale } = useStore();
-  const t = intlLocale.startsWith("ar") ? STRINGS.ar : STRINGS.en;
+  const t = useCopy(STRINGS);
   const { steps, state, shipment, trackingToken } = orderTrackingExtras(result);
   const [copied, setCopied] = useState(false);
 

@@ -45,6 +45,8 @@ const STRINGS = {
       "This order's customer details are hidden because your subscription has expired. Renew it from My Plan, then try again.",
     NOT_FOUND: "We couldn't find that. It may have been deleted.",
     CONFLICT: "This changed in the meantime. Reload and try again.",
+    CHANGED_ELSEWHERE:
+      "This was changed somewhere else after you opened it, so nothing was saved and the newer version stays. Copy what you wrote, then reload the page to see it.",
     RATE_LIMITED: "Too many requests. Wait a moment and try again.",
     IDEMPOTENCY_KEY_CONFLICT: "This request was already sent. Reload to see the result.",
     INSUFFICIENT_STOCK: "There isn't enough stock for this.",
@@ -182,6 +184,8 @@ const STRINGS = {
     orderLockedSubscription: "بيانات عميل هذا الطلب مخفية لأن اشتراكك انتهى. جدّده من خطتي ثم حاول مرة أخرى.",
     NOT_FOUND: "لم نعثر على هذا العنصر. ربما تم حذفه.",
     CONFLICT: "تغيّر هذا العنصر في الأثناء. أعد التحميل وحاول مرة أخرى.",
+    CHANGED_ELSEWHERE:
+      "تم تعديل هذا من مكان آخر بعد أن فتحته، فلم يُحفظ شيء وبقيت النسخة الأحدث. انسخ ما كتبته ثم أعد تحميل الصفحة لتراها.",
     RATE_LIMITED: "طلبات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.",
     IDEMPOTENCY_KEY_CONFLICT: "تم إرسال هذا الطلب من قبل. أعد التحميل لرؤية النتيجة.",
     INSUFFICIENT_STOCK: "لا يوجد مخزون كافٍ لذلك.",

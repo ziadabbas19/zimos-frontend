@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { PlanFeatureKey } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
+import { GiftMark } from "@/components/GiftMark";
 import { ViewLink } from "@/components/ViewLink";
 import { ZimosLogo, ZimosMark } from "@/components/ZimosLogo";
 import { NavBadge } from "@/components/shell/NavBadge";
@@ -22,6 +23,7 @@ import {
   type NavGroup,
   type NavItem,
 } from "@/lib/navigation";
+import { formatPercent } from "@/lib/format";
 import { prefetchProps } from "@/lib/prefetch";
 import { useInstalledApps } from "@/lib/installedApps";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
@@ -83,6 +85,9 @@ export interface NavRowProps {
  * In the side menu it is a <ViewLink> (prefetch + view transition). In the
  * phone menu it is a plain prefetching <Link>: there the sheet going away
  * is the transition, and a view transition would paint the page over it.
+ *
+ * The row of a present (NavItem.gift) keeps the shape of the others: its box is
+ * in the brand's colours, its lid lifts under the pointer, and its share is on a tag.
  */
 export function NavRow({ item, label, counts, badges = item.badge ? [item.badge] : [], current = false, variant = "rail", onNavigate }: NavRowProps) {
   const sheet = variant === "sheet";
@@ -90,18 +95,35 @@ export function NavRow({ item, label, counts, badges = item.badge ? [item.badge]
   const className = cn(
     ROW,
     sheet ? ROW_SHEET : ROW_RAIL,
-    current ? "bg-primary text-primary-foreground" : sheet ? "bg-paper-sunken text-ink" : "text-ink hover:bg-paper-sunken"
+    current ? "bg-primary text-primary-foreground" : item.gift ? "bg-primary-soft text-ink" : sheet ? "bg-paper-sunken text-ink" : "text-ink hover:bg-paper-sunken"
   );
   const body = (
     <>
-      <Icon
-        // The current row's glyph is drawn heavier, the way a filled one reads; the others keep the colour of what they open.
-        strokeWidth={current ? 2.25 : 1.75}
-        data-tone={current ? undefined : item.tone}
-        className={cn("shrink-0", sheet ? "size-5" : "size-[18px]", !current && (item.tone ? "icon-tone" : "text-ink-soft group-hover/row:text-ink"))}
-        aria-hidden
-      />
+      {item.gift ? (
+        <GiftMark onBrand={current} className={cn("shrink-0", sheet ? "size-6" : "size-[22px] -ms-0.5")} />
+      ) : (
+        <Icon
+          // The current row's glyph is drawn heavier, the way a filled one reads; the others keep the colour of what they open.
+          strokeWidth={current ? 2.25 : 1.75}
+          data-tone={current ? undefined : item.tone}
+          className={cn("shrink-0", sheet ? "size-5" : "size-[18px]", !current && (item.tone ? "icon-tone" : "text-ink-soft group-hover/row:text-ink"))}
+          aria-hidden
+        />
+      )}
       <span className={cn("min-w-0 flex-1", sheet ? "line-clamp-2 leading-tight" : "truncate group-data-rail/menu:sr-only")}>{label}</span>
+      {item.gift && (
+        <span
+          data-slot="gift-tag"
+          dir="ltr"
+          className={cn(
+            "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[11px] leading-none font-semibold tabular-nums",
+            current ? "bg-current/20" : "bg-primary text-primary-foreground",
+            !sheet && "group-data-rail/menu:hidden"
+          )}
+        >
+          {formatPercent(item.gift)}
+        </span>
+      )}
       {badges
         .filter((kind) => counts[kind])
         .map((kind, index) => (
@@ -155,9 +177,9 @@ export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: 
   const t = useT(STRINGS);
   const navLabels = useT(NAV_LABELS);
   const groupLabels = useT(NAV_GROUP_LABELS);
-  const counts = useWorkCounts(currentWorkspace?.id);
-  const storeName = currentWorkspace?.name;
   const permissions = currentWorkspace?.permissions;
+  const counts = useWorkCounts(currentWorkspace?.id, permissions);
+  const storeName = currentWorkspace?.name;
   const plan = usePlanFeatures();
   const apps = useInstalledApps();
   const canSee = (item: NavItem) => isNavItemVisible(item, permissions) && !(item.plan && plan.gated(item.plan)) && !apps.hides(item.to);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { IconDelete, IconProducts } from "@/components/icons";
 import { Alert, cn, Button, Input } from "@store-builder/ui";
@@ -16,6 +16,7 @@ import {
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { formatDateTime } from "@/lib/format";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
@@ -119,15 +120,33 @@ export function StockTransferPage() {
     items: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
   });
 
+  // A new transfer whose sending failed is already a draft on the server: the next try changes that one.
+  const made = useRef<string | null>(null);
+
+  // Typed and not saved: the draft against the saved one, or what arrived against what was sent.
+  const itemsOf = (rows: { variantId: string | null; quantity: number }[]) => rows.filter((r) => r.variantId).map((r) => [r.variantId, r.quantity]);
+  const draftNow = JSON.stringify([fromId, toId, note.trim(), itemsOf(lines)]);
+  const draftSaved = JSON.stringify(transfer ? [transfer.from.id, transfer.to.id, transfer.note ?? "", itemsOf(transfer.items)] : ["", "", "", []]);
+  const receivedTyped = status === "in_transit" && Boolean(transfer?.items.some((i) => (received[i.id] ?? String(i.quantity)) !== String(i.quantity)));
+  useReportDirty(canManage && (isNew || transfer !== null) && (editing ? draftNow !== draftSaved : receivedTyped));
+
   /** Saves the draft; answers its id. */
   async function saveDraft(): Promise<string> {
-    if (isNew) {
-      const { transfer: made } = await stockTransferCreate(apiClient, workspaceId, payload());
-      return made.id;
+    const id = isNew ? made.current : transferId;
+    if (!id) {
+      const { transfer: created } = await stockTransferCreate(apiClient, workspaceId, payload());
+      made.current = created.id;
+      return created.id;
     }
-    const { transfer: saved } = await stockTransferUpdate(apiClient, workspaceId, transferId, payload());
-    loaded.setData(saved);
+    const { transfer: saved } = await stockTransferUpdate(apiClient, workspaceId, id, payload());
+    if (!isNew) loaded.setData(saved);
     return saved.id;
+  }
+
+  /** A new transfer's page becomes that transfer's. */
+  function goTo(id: string) {
+    made.current = null;
+    navigate(`/stock-transfers/${id}`, { replace: true });
   }
 
   async function run(action: () => Promise<void>) {
@@ -301,7 +320,7 @@ export function StockTransferPage() {
                     run(async () => {
                       const id = await saveDraft();
                       toast.success(t.saved);
-                      if (isNew) navigate(`/stock-transfers/${id}`, { replace: true });
+                      if (isNew) goTo(id);
                     })
                   }
                 >
@@ -412,7 +431,7 @@ export function StockTransferPage() {
             const { transfer: sent } = await stockTransferSend(apiClient, workspaceId, id);
             setConfirm(null);
             toast.success(t.sentDone);
-            if (isNew) navigate(`/stock-transfers/${id}`, { replace: true });
+            if (isNew) goTo(id);
             else loaded.setData(sent);
           } catch (err) {
             throw new Error(stockError(err));

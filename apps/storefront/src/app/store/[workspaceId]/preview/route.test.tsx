@@ -95,6 +95,19 @@ describe("POST /store/:workspaceId/preview", () => {
     expect(await (await post(undefined)).text()).not.toContain("<script>");
   });
 
+  it("keeps the products a template is shown with, and whom to tell when it is painted", async () => {
+    fetchMock.mockResolvedValue(answer(200, { token: "view" }));
+    const sample = { name: "Atelier", origin: "https://store.example.test", currency: "EGP", collections: [], products: [{ name: "Linen Shirt", slug: "linen-shirt", price: 89000, pictures: ["/xs/23/products/p02.png"], collections: [] }] };
+    await post(undefined, { sample: JSON.stringify(sample), reportTo: "https://app.example.test", still: "1" });
+    const { getPreview, previewSample } = await import("@/lib/previewStore");
+    expect(previewSample(TOKEN)).toMatchObject({ name: "Atelier", products: [{ slug: "linen-shirt" }] });
+    expect(getPreview(TOKEN, WS)?.options?.report).toEqual({ origin: "https://app.example.test", still: true });
+    // One that can't be read is left out, and the store's own products are drawn.
+    await post(undefined, { sample: "{", reportTo: "not an address" });
+    expect(previewSample(TOKEN)).toBeNull();
+    expect(getPreview(TOKEN, WS)?.options).toBeUndefined();
+  });
+
   it("does not try again after a 401: the session is refused", async () => {
     fetchMock.mockResolvedValueOnce(answer(401, { error: { code: "UNAUTHORIZED" } }));
     const res = await post(PRIVATE);

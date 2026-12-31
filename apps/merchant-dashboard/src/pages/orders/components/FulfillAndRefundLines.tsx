@@ -8,6 +8,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { TextField } from "@/components/Field";
 import { useToast } from "@/components/Toast";
+import { usePermission } from "@/lib/usePermission";
 import { useOrderErrorMessage } from "../orderErrors";
 
 const STRINGS = {
@@ -62,13 +63,14 @@ export function FulfillButton({ order, onChanged }: { order: Order; onChanged: (
   const toast = useToast();
   const errorMessage = useOrderErrorMessage();
   const [open, setOpen] = useState(false);
+  const canManage = usePermission("orders.manage");
   const [courier, setCourier] = useState("");
   const [tracking, setTracking] = useState("");
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (order.stage !== "ready_to_ship") return null;
+  if (!canManage || order.stage !== "ready_to_ship") return null;
   const waiting = (order.shipments ?? []).find((s) => s.status === "created");
 
   async function submit(e: FormEvent) {

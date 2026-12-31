@@ -122,6 +122,21 @@ describe("the list", () => {
     expect(within(row).getByText("Active")).toBeTruthy();
   });
 
+  it("reaches the codes past the first page", async () => {
+    mocked.listReferralCodes.mockImplementation(async ({ offset = 0 } = {}) => ({
+      codes: [{ ...CODE, code: offset ? "LATER" : "WELCOME" }],
+      total: 51,
+      limit: 50,
+      offset,
+      defaultCommissionRateBp: 3000,
+      v2Enabled: true,
+    }));
+    renderAt("/referral-codes");
+    await screen.findByText("WELCOME");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("LATER")).toBeTruthy();
+  });
+
   it("with the flag off: no New code, and a notice", async () => {
     mocked.listReferralCodes.mockResolvedValue({ codes: [CODE], total: 1, limit: 50, offset: 0, defaultCommissionRateBp: 3000, v2Enabled: false });
     renderAt("/referral-codes");

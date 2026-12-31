@@ -21,6 +21,7 @@ import { useAsync } from "@/lib/useAsync";
 import { useCarrierErrorMessage, useErrorMessage } from "@/lib/errorMessages";
 import { formatDateTime } from "@/lib/format";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { hasPermission } from "@/lib/permissions";
 import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -31,7 +32,6 @@ import { CopyButton } from "@/components/CopyButton";
 import { ProviderLogo } from "@/components/ProviderLogo";
 import {
   ENVIRONMENT_FIELD,
-  SHIPPING_ROLES,
   carrierEnvironment,
   rememberCarrierEnvironment,
 } from "./carriers";
@@ -304,7 +304,7 @@ export function CarrierConnectionsSection() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
-  const roleAllows = SHIPPING_ROLES.has(currentWorkspace?.role ?? "");
+  const roleAllows = hasPermission(currentWorkspace?.permissions, "shipping.manage");
   const [forbidden, setForbidden] = useState(false);
 
   // GET /carriers needs shipping.manage or orders.manage — no point asking
@@ -366,7 +366,7 @@ export function CarrierConnection({ code, onChanged }: { code: string; onChanged
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
-  const roleAllows = SHIPPING_ROLES.has(currentWorkspace?.role ?? "");
+  const roleAllows = hasPermission(currentWorkspace?.permissions, "shipping.manage");
   const [forbidden, setForbidden] = useState(false);
   const carriers = useAsync(
     () => (roleAllows ? apiClient.listCarriers(workspaceId) : Promise.resolve(null)),
@@ -503,6 +503,23 @@ function CarrierCard({
     return result;
   }
 
+  /**
+   * A PUT of a stored connection. A saved pickup location the account no longer
+   * has (another account's key, or removed at the courier's) would refuse it
+   * for ever: keep the rest and fall back to the account default, and say so.
+   */
+  async function putKeepingRest(payload: ConnectCarrierPayload) {
+    try {
+      return await put(payload);
+    } catch (err) {
+      const pickupKey = pickupField?.key;
+      if (!connection || !pickupKey || !apiFieldProblems(err).some((p) => p.field === `settings.${pickupKey}`)) throw err;
+      const result = await put({ ...payload, settings: { ...current, [pickupKey]: null } });
+      setNotice(t.locationReset);
+      return result;
+    }
+  }
+
   /** `result` is a verifying PUT's answer; null opens the stored settings as they are. */
   function openSettings(result: Awaited<ReturnType<typeof put>> | null) {
     const next: Settings = result ? (result.carrier.connection?.settings ?? {}) : current;
@@ -529,22 +546,9 @@ function CarrierCard({
     setNotice(null);
     const wasConnected = Boolean(connection);
     try {
-      let result;
-      try {
-        // Credentials only: the stored settings are kept and re-checked
-        // against the new key's account.
-        result = await put({ credentials: typed });
-      } catch (err) {
-        // The saved pickup location belongs to another account. Keep the
-        // rest and fall back to the account default; step 2 asks again.
-        const pickupKey = pickupField?.key;
-        if (wasConnected && pickupKey && apiFieldProblems(err).some((p) => p.field === `settings.${pickupKey}`)) {
-          result = await put({ credentials: typed, settings: { ...current, [pickupKey]: null } });
-          setNotice(t.locationReset);
-        } else {
-          throw err;
-        }
-      }
+      // Credentials only: the stored settings are kept and re-checked
+      // against the new key's account. Step 2 asks for the location again.
+      const result = await putKeepingRest({ credentials: typed });
       const connectedAt = result.carrier.connection?.connectedAt;
       if (credentialFields.some((f) => f.key === ENVIRONMENT_FIELD) && connectedAt) {
         rememberCarrierEnvironment(workspaceId, carrier.code, {
@@ -583,7 +587,7 @@ function CarrierCard({
     }
     setBusy("load");
     try {
-      openSettings(await put({ settings: { ...current } }));
+      openSettings(await putKeepingRest({ settings: { ...current } }));
     } catch (err) {
       fail(err);
     } finally {

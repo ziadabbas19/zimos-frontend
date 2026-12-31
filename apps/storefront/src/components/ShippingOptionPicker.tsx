@@ -19,6 +19,13 @@ const STRINGS = {
     day: (n: number) => arCount(n, { ...AR_DAYS, two: "يومان" }),
     standard: "توصيل عادي",
   },
+  fr: {
+    title: "Livraison",
+    free: "Gratuite",
+    days: (min: number, max: number) => `${min} à ${max} jours`,
+    day: (n: number) => (n === 1 ? "1 jour" : `${n} jours`),
+    standard: "Livraison standard",
+  },
 };
 
 /** The store's shipping options as radio cards (nothing when there is no choice). */

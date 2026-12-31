@@ -10,6 +10,7 @@ import {
   type StorefrontReviewInput,
 } from "@store-builder/api-client";
 import { compressImageIfNeeded } from "@store-builder/image-tools";
+import { normalizePhone } from "@/lib/egypt";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { getDeviceId } from "@/lib/botGuard";
 import { useCopy, useStore } from "@/lib/StoreContext";
@@ -305,7 +306,7 @@ export function ReviewForm({
 
     const body: StorefrontReviewInput = {
       rating,
-      ...(phone.trim() ? { phone: phone.trim() } : {}),
+      ...(phone.trim() ? { phone: normalizePhone(phone) } : {}),
       ...(!compact && name.trim() ? { name: name.trim().slice(0, REVIEW_NAME_MAX) } : {}),
       ...(comment.trim() ? { comment: comment.trim().slice(0, REVIEW_COMMENT_MAX) } : {}),
       ...(!compact && photos.ids.length > 0 ? { photoUploadIds: photos.ids } : {}),

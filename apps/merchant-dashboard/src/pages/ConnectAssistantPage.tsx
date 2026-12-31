@@ -11,9 +11,11 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { clearPendingAssistant } from "@/lib/pendingAssistant";
+import { hasPermission } from "@/lib/permissions";
 import { useAsync } from "@/lib/useAsync";
 import { APPS_ENABLED } from "@/lib/features";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { StoresUnavailable } from "@/routes/RequireWorkspace";
 import { AUTH_SUBMIT, AuthBusy, AuthHeading, AuthShell } from "./AuthShell";
 
 const STRINGS = {
@@ -92,8 +94,6 @@ const ORDER: Access[] = ["products", "design", "publish", "numbers", "orders"];
 
 const TRUSTED_SITES = ["claude.ai", "claude.com", "chatgpt.com"];
 
-// The roles holding api_keys.manage (the backend's SYSTEM_ROLES).
-const MANAGER_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager"]);
 
 /**
  * /connect/assistant: where Claude, ChatGPT or another assistant sends the
@@ -107,7 +107,7 @@ export function ConnectAssistantPage() {
   const storeId = useId();
   const [params] = useSearchParams();
   const { user } = useAuth();
-  const { workspaces, currentWorkspace, loading } = useWorkspace();
+  const { workspaces, currentWorkspace, loading, error: storesError } = useWorkspace();
 
   useEffect(clearPendingAssistant, []);
 
@@ -117,7 +117,7 @@ export function ConnectAssistantPage() {
   const state = params.get("state") ?? "";
   const complete = Boolean(clientId && redirectUri && codeChallenge) && params.get("response_type") === "code" && params.get("code_challenge_method") === "S256";
 
-  const stores = workspaces.filter((w) => MANAGER_ROLES.has(w.role ?? ""));
+  const stores = workspaces.filter((w) => hasPermission(w.permissions, "api_keys.manage"));
   const [picked, setPicked] = useState<string | null>(null);
   const store = stores.find((w) => w.id === (picked ?? currentWorkspace?.id)) ?? stores[0];
   const anyStoreId = stores[0]?.id;
@@ -141,6 +141,7 @@ export function ConnectAssistantPage() {
       </AuthShell>
     );
   }
+  if (storesError && workspaces.length === 0) return <StoresUnavailable />;
   if (!store) return <Problem title={t.noStoreTitle} body={t.noStore} />;
   if (client.error || !client.data) return <Problem title={t.badTitle} body={t.bad} />;
 

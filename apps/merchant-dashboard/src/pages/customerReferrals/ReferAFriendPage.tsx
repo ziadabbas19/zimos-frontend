@@ -31,6 +31,8 @@ import { useIsPhone } from "@/pages/returns/rowkit/useScreen";
 import { MoneyControl, NumberControl, ProgrammeExample, ProgrammeNote, ProgrammeSkeleton, focusFirstInvalid } from "@/pages/loyalty/programmeKit";
 import { RewardsTabs, REWARDS_PATHS } from "@/pages/loyalty/RewardsTabs";
 import { parseWhole, toAsciiDigits } from "@/pages/loyalty/loyaltyStrings";
+import { usePermission } from "@/lib/usePermission";
+import { ViewOnly } from "@/components/ViewOnly";
 import { InvitesTable } from "./InvitesTable";
 import { referralFriendText, referralRewardText } from "./referralText";
 import { REFERRAL_STRINGS } from "./referralStrings";
@@ -102,6 +104,7 @@ export function ReferAFriendPage() {
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const canManage = usePermission("discounts.manage");
 
   const data = settings.data;
   // The form starts from what is saved, and again after each save.
@@ -220,182 +223,184 @@ export function ReferAFriendPage() {
       <DataState loading={settings.loading} error={settings.error} onRetry={() => void settings.refresh()} skeleton={<ProgrammeSkeleton groups={[1, 2, 2, 2]} />}>
         {data && draft && (
           <div className="space-y-8">
-            <form id={formId} onSubmit={submit} noValidate className="@container space-y-5">
-              {accounts.data && !accounts.data.enabled && (data.enabled || draft.enabled) && (
-                <ProgrammeNote to="/store-settings/customer-accounts" action={t.accountsOffAction}>
-                  {t.accountsOff}
-                </ProgrammeNote>
-              )}
+            <ViewOnly may={canManage}>
+              <form id={formId} onSubmit={submit} noValidate className="@container space-y-5">
+                {accounts.data && !accounts.data.enabled && (data.enabled || draft.enabled) && (
+                  <ProgrammeNote to="/store-settings/customer-accounts" action={t.accountsOffAction}>
+                    {t.accountsOff}
+                  </ProgrammeNote>
+                )}
 
-              <SettingsGroup description={phone ? t.customerGets : undefined}>
-                <SettingsSwitch
-                  checked={draft.enabled}
-                  onChange={(next) => set("enabled", next)}
-                  label={t.enable}
-                  hint={draft.enabled ? t.enableHintOn : t.enableHintOff}
-                  disabled={saving}
-                />
-              </SettingsGroup>
-
-              {/* The gifts and their limits stand two to a row where there is room. */}
-              <div className="grid gap-5 @4xl:grid-cols-2 @4xl:items-start @4xl:*:pt-0!">
-                <SettingsGroup title={t.friendTitle}>
-                  <SettingsRow
-                    label={t.friendPercent}
-                    note={t.friendPercentHint}
-                    htmlFor={field("percent")}
-                    error={errors.friend}
-                    control={
-                      <NumberControl
-                        id={field("percent")}
-                        maxLength={2}
-                        placeholder="0"
-                        value={draft.percentOff}
-                        disabled={saving}
-                        invalid={Boolean(errors.friend)}
-                        unit={t.percentUnit}
-                        unitHidden
-                        onChange={(v) => set("percentOff", v)}
-                      />
-                    }
+                <SettingsGroup description={phone ? t.customerGets : undefined}>
+                  <SettingsSwitch
+                    checked={draft.enabled}
+                    onChange={(next) => set("enabled", next)}
+                    label={t.enable}
+                    hint={draft.enabled ? t.enableHintOn : t.enableHintOff}
+                    disabled={saving}
                   />
-                  <SettingsSwitch checked={draft.freeShipping} onChange={(next) => set("freeShipping", next)} label={t.friendShipping} disabled={saving} />
                 </SettingsGroup>
 
-                <SettingsGroup
-                  title={t.rewardTitle}
-                  description={t.settingsHint}
-                  footer={
-                    draft.rewardType === "points" && loyaltyOff && !needsLoyalty ? (
-                      <span className="flex flex-wrap items-center gap-x-3 font-medium text-accent-dark">
-                        {t.rewardPointsNeedsLoyalty}
-                        <ViewLink to={REWARDS_PATHS.loyalty} className="inline-flex min-h-11 items-center text-primary hover:underline">
-                          {t.openLoyalty}
-                        </ViewLink>
-                      </span>
-                    ) : undefined
-                  }
-                >
-                  <SettingsRow
-                    label={t.rewardKind}
-                    hint={draft.rewardType === "points" ? t.rewardPointsHint : t.rewardCreditHint}
-                    stacked
-                    error={needsLoyalty ? errors.reward : undefined}
-                    control={
-                      <>
-                        <Segmented
-                          label={t.rewardKind}
-                          value={draft.rewardType}
-                          onChange={(next) => set("rewardType", next)}
-                          options={[
-                            { value: "store_credit", label: t.rewardCredit, icon: IconWallet },
-                            { value: "points", label: t.rewardPoints, icon: IconAward },
-                          ]}
-                        />
-                        {needsLoyalty && (
-                          <ViewLink to={REWARDS_PATHS.loyalty} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-primary hover:underline">
-                            {t.openLoyalty}
-                          </ViewLink>
-                        )}
-                      </>
-                    }
-                  />
-                  {draft.rewardType === "points" ? (
+                {/* The gifts and their limits stand two to a row where there is room. */}
+                <div className="grid gap-5 @4xl:grid-cols-2 @4xl:items-start @4xl:*:pt-0!">
+                  <SettingsGroup title={t.friendTitle}>
                     <SettingsRow
-                      label={t.rewardPointsAmount}
-                      htmlFor={field("points")}
-                      error={amountError}
+                      label={t.friendPercent}
+                      note={t.friendPercentHint}
+                      htmlFor={field("percent")}
+                      error={errors.friend}
                       control={
                         <NumberControl
-                          id={field("points")}
-                          maxLength={9}
-                          value={draft.points}
+                          id={field("percent")}
+                          maxLength={2}
+                          placeholder="0"
+                          value={draft.percentOff}
                           disabled={saving}
-                          invalid={Boolean(amountError)}
-                          onChange={(v) => set("points", v)}
+                          invalid={Boolean(errors.friend)}
+                          unit={t.percentUnit}
+                          unitHidden
+                          onChange={(v) => set("percentOff", v)}
                         />
                       }
                     />
-                  ) : (
+                    <SettingsSwitch checked={draft.freeShipping} onChange={(next) => set("freeShipping", next)} label={t.friendShipping} disabled={saving} />
+                  </SettingsGroup>
+
+                  <SettingsGroup
+                    title={t.rewardTitle}
+                    description={t.settingsHint}
+                    footer={
+                      draft.rewardType === "points" && loyaltyOff && !needsLoyalty ? (
+                        <span className="flex flex-wrap items-center gap-x-3 font-medium text-accent-dark">
+                          {t.rewardPointsNeedsLoyalty}
+                          <ViewLink to={REWARDS_PATHS.loyalty} className="inline-flex min-h-11 items-center text-primary hover:underline">
+                            {t.openLoyalty}
+                          </ViewLink>
+                        </span>
+                      ) : undefined
+                    }
+                  >
                     <SettingsRow
-                      label={t.rewardAmount}
-                      htmlFor={field("credit")}
-                      error={amountError}
+                      label={t.rewardKind}
+                      hint={draft.rewardType === "points" ? t.rewardPointsHint : t.rewardCreditHint}
+                      stacked
+                      error={needsLoyalty ? errors.reward : undefined}
+                      control={
+                        <>
+                          <Segmented
+                            label={t.rewardKind}
+                            value={draft.rewardType}
+                            onChange={(next) => set("rewardType", next)}
+                            options={[
+                              { value: "store_credit", label: t.rewardCredit, icon: IconWallet },
+                              { value: "points", label: t.rewardPoints, icon: IconAward },
+                            ]}
+                          />
+                          {needsLoyalty && (
+                            <ViewLink to={REWARDS_PATHS.loyalty} className="inline-flex min-h-11 items-center self-start text-sm font-medium text-primary hover:underline">
+                              {t.openLoyalty}
+                            </ViewLink>
+                          )}
+                        </>
+                      }
+                    />
+                    {draft.rewardType === "points" ? (
+                      <SettingsRow
+                        label={t.rewardPointsAmount}
+                        htmlFor={field("points")}
+                        error={amountError}
+                        control={
+                          <NumberControl
+                            id={field("points")}
+                            maxLength={9}
+                            value={draft.points}
+                            disabled={saving}
+                            invalid={Boolean(amountError)}
+                            onChange={(v) => set("points", v)}
+                          />
+                        }
+                      />
+                    ) : (
+                      <SettingsRow
+                        label={t.rewardAmount}
+                        htmlFor={field("credit")}
+                        error={amountError}
+                        control={
+                          <MoneyControl
+                            id={field("credit")}
+                            currency={currency}
+                            value={draft.credit}
+                            disabled={saving}
+                            invalid={Boolean(amountError)}
+                            onChange={(v) => set("credit", v)}
+                          />
+                        }
+                      />
+                    )}
+                  </SettingsGroup>
+
+                  <SettingsGroup title={t.groupLimits}>
+                    <SettingsRow
+                      label={t.minOrder}
+                      hint={t.minOrderHint}
+                      htmlFor={field("minOrder")}
+                      error={errors.minOrder}
                       control={
                         <MoneyControl
-                          id={field("credit")}
+                          id={field("minOrder")}
                           currency={currency}
-                          value={draft.credit}
+                          value={draft.minOrder}
                           disabled={saving}
-                          invalid={Boolean(amountError)}
-                          onChange={(v) => set("credit", v)}
+                          invalid={Boolean(errors.minOrder)}
+                          onChange={(v) => set("minOrder", v)}
                         />
                       }
                     />
-                  )}
-                </SettingsGroup>
+                    <SettingsRow
+                      label={t.maxRewards}
+                      hint={t.maxRewardsHint}
+                      htmlFor={field("maxRewards")}
+                      error={errors.maxRewards}
+                      control={
+                        <NumberControl
+                          id={field("maxRewards")}
+                          maxLength={4}
+                          value={draft.maxRewards}
+                          disabled={saving}
+                          invalid={Boolean(errors.maxRewards)}
+                          onChange={(v) => set("maxRewards", v)}
+                        />
+                      }
+                    />
+                  </SettingsGroup>
+                </div>
 
-                <SettingsGroup title={t.groupLimits}>
-                  <SettingsRow
-                    label={t.minOrder}
-                    hint={t.minOrderHint}
-                    htmlFor={field("minOrder")}
-                    error={errors.minOrder}
-                    control={
-                      <MoneyControl
-                        id={field("minOrder")}
-                        currency={currency}
-                        value={draft.minOrder}
-                        disabled={saving}
-                        invalid={Boolean(errors.minOrder)}
-                        onChange={(v) => set("minOrder", v)}
-                      />
-                    }
-                  />
-                  <SettingsRow
-                    label={t.maxRewards}
-                    hint={t.maxRewardsHint}
-                    htmlFor={field("maxRewards")}
-                    error={errors.maxRewards}
-                    control={
-                      <NumberControl
-                        id={field("maxRewards")}
-                        maxLength={4}
-                        value={draft.maxRewards}
-                        disabled={saving}
-                        invalid={Boolean(errors.maxRewards)}
-                        onChange={(v) => set("maxRewards", v)}
-                      />
-                    }
-                  />
-                </SettingsGroup>
-              </div>
+                {live && friendText && (
+                  <ProgrammeExample icon={IconUserAdd} label={t.preview}>
+                    {fmt(t.previewLine, { friend: friendText, reward: referralRewardText(live.referrer, currency, t) })}
+                  </ProgrammeExample>
+                )}
 
-              {live && friendText && (
-                <ProgrammeExample icon={IconUserAdd} label={t.preview}>
-                  {fmt(t.previewLine, { friend: friendText, reward: referralRewardText(live.referrer, currency, t) })}
-                </ProgrammeExample>
-              )}
+                {failure && <Alert variant="danger">{failure}</Alert>}
 
-              {failure && <Alert variant="danger">{failure}</Alert>}
-
-              <SaveBar
-                dirty={dirty}
-                saving={saving}
-                saveLabel={t.save}
-                savingLabel={t.saving}
-                onDiscard={() => {
-                  if (saved) setDraft(saved);
-                  setErrors({});
-                  setFailure(null);
-                }}
-              />
-            </form>
+                <SaveBar
+                  dirty={dirty}
+                  saving={saving}
+                  saveLabel={t.save}
+                  savingLabel={t.saving}
+                  onDiscard={() => {
+                    if (saved) setDraft(saved);
+                    setErrors({});
+                    setFailure(null);
+                  }}
+                />
+              </form>
+            </ViewOnly>
 
             <InvitesTable
               emptyAction={
                 // With the programme off nobody has a link to share: the one thing to do is turn it on (the save bar follows).
-                !draft.enabled ? (
+                canManage && !draft.enabled ? (
                   <Button
                     type="button"
                     className="rounded-full px-5"

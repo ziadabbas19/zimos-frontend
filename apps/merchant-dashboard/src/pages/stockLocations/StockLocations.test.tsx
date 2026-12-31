@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
-import type { StockLocation, StockTransferDetail, Workspace } from "@store-builder/api-client";
+import { ApiError, type StockLocation, type StockTransferDetail, type Workspace } from "@store-builder/api-client";
 import { fake } from "@/test/mocks";
 import { callsTo, fakeBackend } from "@/test/fakeBackend";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { LocationStockSection } from "@/pages/catalog/components/LocationStockSection";
+import { StockLocationPage } from "./StockLocationPage";
 import { StockLocationsPage } from "./StockLocationsPage";
 import { StockTransfersPage } from "./StockTransfersPage";
 import { StockTransferPage } from "./StockTransferPage";
@@ -80,7 +81,69 @@ describe("StockLocationsPage", () => {
   });
 });
 
+describe("StockLocationPage", () => {
+  const line = (variantId: string, productName: string, quantity: number, free: number) => ({ variantId, productId: `p_${variantId}`, productName, sku: null, optionValues: null, quantity, free });
+  const shirt = (quantity: number, free: number) => line("v_shirt", "Linen shirt", quantity, free);
+  const asked = (path: string) => new URLSearchParams(path.split("?")[1]).get("q");
+
+  it("says what is already here of a product to place, though the list above is searched for something else", async () => {
+    const calls = fakeBackend({
+      "GET /stock-locations": { locations: [main, shop], inTransit: 0 },
+      "GET /stock-locations/loc_shop/stock": ({ path }: { path: string }) => ({
+        location: shop,
+        items: asked(path) === "bag" ? [line("v_bag", "Bag", 2, 2)] : [shirt(20, 20)],
+      }),
+      "GET /stock-locations/loc_main/stock": { location: main, items: [shirt(15, 15)] },
+      "PUT /stock-locations/loc_shop/stock/v_shirt": { variantId: "v_shirt", quantity: 25, defaultQuantity: 10 },
+    });
+    const { user } = renderWithProviders(<StockLocationPage />, { workspace: store, route: "/stock-locations/loc_shop", path: "/stock-locations/:locationId" });
+    const [listSearch, placeSearch] = await waitFor(() => {
+      const boxes = screen.getAllByRole("searchbox");
+      expect(boxes).toHaveLength(2);
+      return boxes;
+    });
+    await user.type(listSearch, "bag");
+    expect(await screen.findByText("Bag")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Linen shirt")).not.toBeInTheDocument());
+    await user.type(placeSearch, "shirt");
+
+    const row = (await screen.findByText("Linen shirt")).closest("li")!;
+    expect(within(row).getByText(/20 pieces|: 20/)).toBeInTheDocument();
+    // Setting a quantity replaces what is there: the field starts from it, not from nothing.
+    expect(within(row).getByRole("spinbutton")).toHaveValue(20);
+    expect(callsTo(calls, "GET", "/loc_shop/stock").some(({ path }) => asked(path) === "shirt")).toBe(true);
+  });
+});
+
 describe("transfers", () => {
+  it("sends the draft it already saved when the first sending failed, instead of making a second one", async () => {
+    let sends = 0;
+    const calls = fakeBackend({
+      "GET /stock-locations": { locations: [main, shop], inTransit: 0 },
+      "GET /stock-locations/loc_main/stock": { location: main, items: [{ variantId: "v1", productId: "p1", productName: "Linen shirt", sku: null, optionValues: null, quantity: 9, free: 9 }] },
+      "POST /stock-transfers": { transfer: { ...transfer, id: "tr_9", status: "draft" } },
+      "PATCH /stock-transfers/tr_9": { transfer: { ...transfer, id: "tr_9", status: "draft" } },
+      "POST /stock-transfers/tr_9/send": () => ((sends += 1) === 1 ? new ApiError("down", 500, "INTERNAL") : { transfer: { ...transfer, id: "tr_9" } }),
+    });
+    const { user } = renderWithProviders(<StockTransferPage />, { workspace: store, route: "/stock-transfers/new", path: "/stock-transfers/:transferId" });
+    await waitFor(() => expect(screen.getAllByRole("combobox")).toHaveLength(2));
+    const [from, to] = screen.getAllByRole("combobox");
+    await user.selectOptions(from, "loc_main");
+    await user.selectOptions(to, "loc_shop");
+    await user.click(await screen.findByRole("button", { name: "Add" }));
+
+    const send = async () => {
+      await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Send" }));
+    };
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    await send();
+    await waitFor(() => expect(sends).toBe(1));
+    await send();
+    await waitFor(() => expect(sends).toBe(2));
+    expect(callsTo(calls, "POST", "/stock-transfers")).toHaveLength(1);
+    expect(callsTo(calls, "PATCH", "/stock-transfers/tr_9")).toHaveLength(1);
+  });
+
   it("lists transfers with their lost units in view", async () => {
     fakeBackend({
       "GET /stock-transfers": {

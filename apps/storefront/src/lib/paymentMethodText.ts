@@ -20,6 +20,12 @@ const TEXT = {
     kiosk: "Pay at a kiosk",
     kioskHint: "You get a reference number and pay cash at Aman or Masary within two days.",
   },
+  fr: {
+    valu: "Paiement échelonné valU",
+    valuHint: "Répartissez le montant avec valU, sur la page de paiement sécurisée.",
+    kiosk: "Payer dans un point de paiement",
+    kioskHint: "Vous recevez un numéro de référence et payez en espèces chez Aman ou Masary sous deux jours.",
+  },
 };
 
 export function usePaymentMethodText() {

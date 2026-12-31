@@ -60,6 +60,8 @@ export function useCustomFieldAnswers(workspaceId: string, productId: string, fi
   const [photos, setPhotos] = useState<Record<string, PhotoState>>({});
   const [problems, setProblems] = useState<Record<string, FieldProblem>>({});
   const previews = useRef<string[]>([]);
+  // The last photo picked for each field, by its preview.
+  const latest = useRef<Record<string, string>>({});
   const [client] = useState(() => createStorefrontApiClient());
 
   useEffect(
@@ -98,6 +100,7 @@ export function useCustomFieldAnswers(workspaceId: string, productId: string, fi
     const fieldId = field.id;
     const preview = URL.createObjectURL(file);
     previews.current.push(preview);
+    latest.current[fieldId] = preview;
     setAnswers((current) => ({ ...current, [fieldId]: "" }));
     clearProblem(fieldId);
     const typeOk = ACCEPTED.includes(file.type) || (!file.type && /\.(jpe?g|png|webp)$/i.test(file.name));
@@ -114,6 +117,8 @@ export function useCustomFieldAnswers(workspaceId: string, productId: string, fi
           visitorId: getVisitorId(workspaceId),
           productId,
         });
+        // Replaced or removed while it was on its way: the answer is the photo on screen.
+        if (latest.current[fieldId] !== preview) return;
         setAnswers((current) => ({ ...current, [fieldId]: upload.uploadId }));
         setPhotos((current) =>
           current[fieldId]?.preview === preview ? { ...current, [fieldId]: { status: "done", preview } } : current
@@ -129,6 +134,7 @@ export function useCustomFieldAnswers(workspaceId: string, productId: string, fi
   };
 
   const removePhoto = (fieldId: string) => {
+    delete latest.current[fieldId];
     setAnswers((current) => ({ ...current, [fieldId]: "" }));
     setPhotos((current) => {
       const next = { ...current };

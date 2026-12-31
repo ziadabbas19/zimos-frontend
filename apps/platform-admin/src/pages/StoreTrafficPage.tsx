@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
-import { Alert, Badge, Button, Segmented, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Alert, Badge, Button, Segmented, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock } from "@/components/DataState";
 import { DetailRow, Drawer } from "@/components/Drawer";
 import { KpiCard } from "@/components/KpiCard";
 import { BarChart, ChartAxis, HBarList } from "@/components/charts";
 import { NativeSelect, SearchInput } from "@/components/forms";
-import { Mono, Panel, Td, Th } from "@/components/Panel";
+import { Mono, Panel, Table, Td, Th } from "@/components/Panel";
 import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
 import { useAsync } from "@/lib/useAsync";
 import { apiClient } from "@/lib/apiClient";

@@ -18,6 +18,7 @@ import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useAsync } from "@/lib/useAsync";
@@ -215,7 +216,7 @@ export function AddReviewDialog({
   const [wanted, setWanted] = useState(open);
   if (open && !wanted) setWanted(true);
   const products = useAsync(
-    () => (fixed || !wanted ? Promise.resolve(null) : apiClient.listProducts(workspaceId, { status: ["draft", "active"], limit: 200 })),
+    () => (fixed || !wanted ? Promise.resolve(null) : listAllProducts(workspaceId, { status: ["draft", "active"] })),
     [workspaceId, fixed, wanted]
   );
 

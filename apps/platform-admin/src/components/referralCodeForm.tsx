@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { Alert, Button, Table, TableBody, TableHeader, TableRow, cn } from "@store-builder/ui";
+import { Alert, Button, TableBody, TableHeader, TableRow, cn } from "@store-builder/ui";
 import type {
   AdminAgent,
   AdminPlan,
@@ -13,7 +13,7 @@ import type {
   ReferralTerms,
 } from "@store-builder/api-client";
 import { Modal } from "@/components/Modal";
-import { Panel, Td, Th } from "@/components/Panel";
+import { Panel, Table, Td, Th } from "@/components/Panel";
 import { SelectField, TextField } from "@/components/forms";
 import { Toggle } from "@/components/Toggle";
 import { useAuth } from "@/context/AuthContext";

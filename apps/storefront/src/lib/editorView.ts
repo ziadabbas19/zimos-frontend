@@ -1,7 +1,8 @@
 import { cache } from "react";
 import { headers } from "next/headers";
 import type { Locale } from "./i18n";
-import { getPreview, previewLocale, type PreviewOptions } from "./previewStore";
+import { getPreview, previewLocale, previewSample, type PreviewOptions } from "./previewStore";
+import type { SampleStore } from "./sampleStore";
 
 /**
  * The website editor showing one of the store's own pages — the catalogue, a
@@ -49,6 +50,12 @@ async function requestToken(): Promise<string | null> {
 export async function postedLocale(): Promise<Locale | null> {
   const token = await requestToken();
   return token ? previewLocale(token) : null;
+}
+
+/** The products the dashboard's preview asked this request to be drawn with; null for a shopper. */
+export async function postedSample(): Promise<SampleStore | null> {
+  const token = await requestToken();
+  return token ? previewSample(token) : null;
 }
 
 /** What an editor window posted for this request: a live token for this store. */

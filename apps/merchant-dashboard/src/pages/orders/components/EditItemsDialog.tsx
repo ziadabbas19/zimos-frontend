@@ -2,12 +2,14 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { IconDelete } from "@/components/icons";
 import { Alert, Button, Input } from "@store-builder/ui";
 import {
+  menuOptionsLabel,
   ordersPreviewItems,
   ordersUpdateItems,
   type Offer,
   type Order,
   type OrderItemsPreview,
 } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -16,6 +18,7 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Modal } from "@/components/Modal";
 import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
+import { usePermission } from "@/lib/usePermission";
 import { useOrderErrorMessage } from "../orderErrors";
 
 const STRINGS = {
@@ -77,6 +80,8 @@ const STRINGS = {
 
 interface Line {
   key: string;
+  /** The order's own line; not set on one added here. One product can be on an order twice, with other choices. */
+  orderItemId?: string;
   variantId: string;
   offerId: string | null;
   quantity: number;
@@ -102,7 +107,8 @@ export function EditItemsButton({ order, onChanged }: { order: Order; onChanged:
   const t = useT(STRINGS);
   const [open, setOpen] = useState(false);
   const reasonId = useId();
-  if (!canEditItems(order)) return null;
+  const canManage = usePermission("orders.manage");
+  if (!canManage || !canEditItems(order)) return null;
   // Shown, but off, with the reason beside it: the merchant learns why instead of hunting for it.
   if (hasComboLines(order)) {
     return (
@@ -151,10 +157,11 @@ function EditItemsDialog({ order, onClose, onSaved }: { order: Order; onClose: (
       .filter((i) => i.variantId)
       .map((i) => ({
         key: i.id,
+        orderItemId: i.id,
         variantId: i.variantId as string,
         offerId: i.offerId ?? null,
         quantity: i.quantity,
-        label: [i.productNameSnapshot, formatOptions(i.variantOptionsSnapshot), i.offerNameSnapshot].filter(Boolean).join(" · "),
+        label: [i.productNameSnapshot, formatOptions(i.variantOptionsSnapshot), menuOptionsLabel(i.optionsSnapshot), i.offerNameSnapshot].filter(Boolean).join(" · "),
       }))
   );
   const [preview, setPreview] = useState<OrderItemsPreview | null>(null);
@@ -164,7 +171,7 @@ function EditItemsDialog({ order, onClose, onSaved }: { order: Order; onClose: (
 
   // add-a-product row
   const products = useAsync(
-    () => apiClient.listProducts(workspaceId, { status: "active", limit: 200 }).then((r) => r.products),
+    () => listAllProducts(workspaceId, { status: "active" }).then((r) => r.products),
     [workspaceId]
   );
   const [productId, setProductId] = useState("");
@@ -191,9 +198,10 @@ function EditItemsDialog({ order, onClose, onSaved }: { order: Order; onClose: (
   }, [productId]);
 
   const payload = useMemo(
-    () => lines.map((l) => ({ variantId: l.variantId, ...(l.offerId ? { offerId: l.offerId } : {}), quantity: l.quantity })),
+    () => lines.map((l) => ({ ...(l.orderItemId ? { orderItemId: l.orderItemId } : {}), variantId: l.variantId, ...(l.offerId ? { offerId: l.offerId } : {}), quantity: l.quantity })),
     [lines]
   );
+  const [opened] = useState(() => JSON.stringify(payload));
 
   // The server prices every change; the dialog only shows its answer.
   useEffect(() => {
@@ -266,6 +274,7 @@ function EditItemsDialog({ order, onClose, onSaved }: { order: Order; onClose: (
   return (
     <Modal
       open
+      dirty={!saving && JSON.stringify(payload) !== opened}
       onClose={saving ? () => undefined : onClose}
       title={fmt(t.title, { number: order.orderNumber })}
       description={t.description}
@@ -293,8 +302,8 @@ function EditItemsDialog({ order, onClose, onSaved }: { order: Order; onClose: (
         ) : (
           <ul className="divide-y divide-line rounded-[0.5rem] border border-line">
             {lines.map((line, index) => {
-              const priced = preview?.items.find(
-                (i) => i.variantId === line.variantId && (i.offerId ?? "") === (line.offerId ?? "")
+              const priced = preview?.items.find((i) =>
+                line.orderItemId ? i.id === line.orderItemId : i.variantId === line.variantId && (i.offerId ?? "") === (line.offerId ?? "")
               );
               return (
                 <li key={line.key} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">

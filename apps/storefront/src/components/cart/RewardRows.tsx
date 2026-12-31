@@ -24,6 +24,12 @@ const TEXT = {
     rounding: "تقريب",
     saved: (amount: string) => `وفّرت ${amount} في هذا الطلب`,
   },
+  fr: {
+    reward: (label: string) => `Récompense : ${label}`,
+    automatic: "Remise automatique",
+    rounding: "Arrondi",
+    saved: (amount: string) => `Vous économisez ${amount} sur cette commande`,
+  },
 };
 
 /** The reward's row ("Reward: 5% off  −EGP 75"); a free-shipping reward shows in the shipping row instead. */

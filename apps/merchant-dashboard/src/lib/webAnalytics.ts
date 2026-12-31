@@ -1,6 +1,6 @@
 import { textIn, getLocale } from "@/i18n/LocaleContext";
 import type { WebAnalyticsFilterKey, WebAnalyticsFilters, WebAnalyticsUnit } from "@store-builder/api-client";
-import { addDays, parseDay } from "@/lib/reportRange";
+import { addDays, parseDay, startOfStoreDay, storeToday } from "@/lib/reportRange";
 import { rangeNow } from "@/lib/timeWindow";
 import { numberFormat } from "./numbers";
 
@@ -24,11 +24,6 @@ export const MORE_WEB_RANGES = ["week", "6m", "12m", "all"] as const satisfies r
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function startOfDay(ms: number): number {
-  const d = new Date(ms);
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-}
 
 /**
  * `from`/`to` (ISO, `to` exclusive) for a preset; "all" leaves both open.
@@ -38,32 +33,33 @@ function startOfDay(ms: number): number {
 export function webRangeWindow(range: WebRange, at = Date.now()): { from?: string; to?: string } {
   const now = rangeNow(at);
   const iso = (ms: number) => new Date(ms).toISOString();
-  const today = startOfDay(now);
-  const d = new Date(now);
+  // Today by the store's calendar; a day begins at the store's midnight.
+  const d = storeToday(undefined, new Date(now));
+  const dayOf = (day: Date) => startOfStoreDay(day).toISOString();
   switch (range) {
     case "today":
-      return { from: iso(today), to: iso(now) };
+      return { from: dayOf(d), to: iso(now) };
     case "24h":
       return { from: iso(now - DAY_MS), to: iso(now) };
     case "week": {
       // Weeks start on Saturday here, the Egyptian working week.
       const dow = (d.getDay() + 1) % 7;
-      return { from: iso(today - dow * DAY_MS), to: iso(now) };
+      return { from: dayOf(addDays(d, -dow)), to: iso(now) };
     }
     case "7d":
       return { from: iso(now - 7 * DAY_MS), to: iso(now) };
     case "month":
-      return { from: iso(new Date(d.getFullYear(), d.getMonth(), 1).getTime()), to: iso(now) };
+      return { from: dayOf(new Date(d.getFullYear(), d.getMonth(), 1)), to: iso(now) };
     case "30d":
       return { from: iso(now - 30 * DAY_MS), to: iso(now) };
     case "90d":
       return { from: iso(now - 90 * DAY_MS), to: iso(now) };
     case "year":
-      return { from: iso(new Date(d.getFullYear(), 0, 1).getTime()), to: iso(now) };
+      return { from: dayOf(new Date(d.getFullYear(), 0, 1)), to: iso(now) };
     case "6m":
-      return { from: iso(new Date(d.getFullYear(), d.getMonth() - 6, d.getDate()).getTime()), to: iso(now) };
+      return { from: dayOf(new Date(d.getFullYear(), d.getMonth() - 6, d.getDate())), to: iso(now) };
     case "12m":
-      return { from: iso(new Date(d.getFullYear() - 1, d.getMonth(), d.getDate()).getTime()), to: iso(now) };
+      return { from: dayOf(new Date(d.getFullYear() - 1, d.getMonth(), d.getDate())), to: iso(now) };
     case "all":
       return {};
   }
@@ -73,7 +69,7 @@ export function webRangeWindow(range: WebRange, at = Date.now()): { from?: strin
 export function webDaysWindow(fromDay: string, toDay: string, at = Date.now()): { from: string; to: string } | null {
   const [first, last] = [parseDay(fromDay), parseDay(toDay)];
   if (!first || !last || first > last) return null;
-  return { from: first.toISOString(), to: new Date(Math.min(addDays(last, 1).getTime(), rangeNow(at))).toISOString() };
+  return { from: startOfStoreDay(first).toISOString(), to: new Date(Math.min(startOfStoreDay(addDays(last, 1)).getTime(), rangeNow(at))).toISOString() };
 }
 
 /** The bucket for picked days: hours for a day or two, months past a quarter. */

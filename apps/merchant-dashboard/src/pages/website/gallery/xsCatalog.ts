@@ -124,7 +124,7 @@ export interface CatalogResult {
 /**
  * Brings a template's catalogue into a store: its groups as collections (one
  * already there by the same address is used as it is) and its products, active
- * and stocked, each in its groups — one with choices gets a variant per
+ * (or as drafts, for a store that did not ask for them) and stocked, each in its groups — one with choices gets a variant per
  * combination, at that combination's price. A product the store already has with the same
  * name and first picture is left alone, so taking the template again adds
  * nothing twice (cards of one name with different pictures are each a product).
@@ -133,7 +133,8 @@ export async function addXsCatalog(
   workspaceId: string,
   catalog: XsCatalog,
   onProgress?: (done: number, total: number) => void,
-  language: CatalogLanguage = "en"
+  language: CatalogLanguage = "en",
+  status: "active" | "draft" = "active"
 ): Promise<CatalogResult> {
   const result: CatalogResult = { added: 0, skipped: 0, failed: 0 };
   const ar = language === "ar";
@@ -165,7 +166,7 @@ export async function addXsCatalog(
       const { product: created } = await apiClient.createProduct(workspaceId, {
         name,
         ...(product.slug ? { slug: product.slug } : {}),
-        status: "active",
+        status,
         ...(description ? { description } : {}),
         media: pictures.map(mediaOf),
         ...(options.length > 0

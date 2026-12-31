@@ -25,7 +25,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useVisibleInterval } from "@/lib/useVisibleInterval";
 import { hasPermission } from "@/lib/permissions";
-import { rangeKey, reportQuery, useReport, type ReportRange } from "@/lib/reportRange";
+import { getStoreZone, rangeKey, reportQuery, startOfStoreDay, storeToday, useReport, type ReportRange } from "@/lib/reportRange";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Insights } from "../reports/Insights";
 import { BoardEditor } from "./BoardEditor";
@@ -92,7 +92,7 @@ const COLUMNS: Record<ReportsBoardCardSize, string> = { small: "", wide: "md:col
 
 /** "1 – 21 Dec", with the year where the two periods are not of the same one. */
 function periodLabel(range: { from: string; to: string }, withYear: boolean): string {
-  const format = dateFormat({ day: "numeric", month: "short", year: withYear ? "numeric" : undefined });
+  const format = dateFormat({ day: "numeric", month: "short", year: withYear ? "numeric" : undefined, timeZone: getStoreZone() });
   return format.formatRange(new Date(range.from), new Date(new Date(range.to).getTime() - 1));
 }
 
@@ -198,7 +198,7 @@ export function BoardTab({ workspaceId, range, onRefresh }: { workspaceId: strin
 
   // Asking again moves the range's end to now. A range that ended before today has no
   // later end, so it is read again as it is: its orders still get delivered and returned.
-  const ended = new Date(range.to).getTime() < new Date().setHours(0, 0, 0, 0) + 1;
+  const ended = new Date(range.to).getTime() <= startOfStoreDay(storeToday()).getTime();
   const refresh = ended ? reload : onRefresh;
 
   // Beside the numbers, never in their way: a board without its targets is still a board.

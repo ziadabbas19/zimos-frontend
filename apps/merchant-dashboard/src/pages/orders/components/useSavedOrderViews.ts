@@ -40,16 +40,16 @@ export function useSavedOrderViews() {
 
   return {
     views,
-    save: (name: string, query: string) => {
-      void savedViewsSave(apiClient, workspaceId, { scope: "orders", name, query }).then((saved) =>
-        setViews((list) => [...list.filter((v) => v.name !== saved.name), saved].sort((a, b) => a.name.localeCompare(b.name)))
-      );
+    /** Both settle with the server's answer: what is said about a view waits for it. */
+    save: async (name: string, query: string) => {
+      const saved = await savedViewsSave(apiClient, workspaceId, { scope: "orders", name, query });
+      setViews((list) => [...list.filter((v) => v.name !== saved.name), saved].sort((a, b) => a.name.localeCompare(b.name)));
     },
-    remove: (name: string) => {
+    remove: async (name: string) => {
       const view = views.find((v) => v.name === name);
       if (!view) return;
+      await savedViewsRemove(apiClient, workspaceId, view.id);
       setViews((list) => list.filter((v) => v.id !== view.id));
-      void savedViewsRemove(apiClient, workspaceId, view.id).catch(() => undefined);
     },
   };
 }

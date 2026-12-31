@@ -25,6 +25,7 @@ import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
 import { BalanceHistory, type BalanceHistoryRow } from "@/pages/customers/BalanceHistory";
 import { toAsciiDigits } from "@/pages/loyalty/loyaltyStrings";
+import { usePermission } from "@/lib/usePermission";
 import { STORE_CREDIT_KIND_KEY, STORE_CREDIT_STRINGS } from "./storeCreditStrings";
 
 /** The kinds whose note a member of staff typed; the rest carry the system's own remarks. */
@@ -46,6 +47,7 @@ export function CustomerStoreCreditCard({ customerId, frame }: { customerId: str
   const errorMessage = useErrorMessage();
   const account = useAsync(() => storeCreditCustomerGet(apiClient, workspaceId, customerId), [workspaceId, customerId]);
   const [dialog, setDialog] = useState<"add" | "take" | null>(null);
+  const canManage = usePermission("refunds.manage");
 
   const data = account.data;
   // No role for it: the page's other cards still stand, this one stays out.
@@ -99,18 +101,20 @@ export function CustomerStoreCreditCard({ customerId, frame }: { customerId: str
       summary={money(balance)}
       flush
       actions={
-        <>
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("add")}>
-            <IconPlus className="size-4" aria-hidden />
-            {t.addCredit}
-          </Button>
-          {balance > 0 && (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("take")}>
-              <IconMinus className="size-4" aria-hidden />
-              {t.takeCredit}
+        canManage && (
+          <>
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("add")}>
+              <IconPlus className="size-4" aria-hidden />
+              {t.addCredit}
             </Button>
-          )}
-        </>
+            {balance > 0 && (
+              <Button type="button" variant="outline" className="min-h-11" onClick={() => setDialog("take")}>
+                <IconMinus className="size-4" aria-hidden />
+                {t.takeCredit}
+              </Button>
+            )}
+          </>
+        )
       }
     >
       <p className="px-4 pb-4 text-3xl font-semibold tabular-nums text-ink">{money(balance)}</p>

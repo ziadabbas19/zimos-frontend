@@ -20,6 +20,7 @@ import {
   type SuggestionCategory,
   type SuggestionStatus,
 } from "@/lib/suggestionsApi";
+import { Pager } from "@/pages/BlocklistPage";
 
 const STRINGS = {
   en: {
@@ -46,7 +47,6 @@ const STRINGS = {
     saving: "Saving…",
     saved: "Saved.",
     readOnly: "You can read suggestions; answering needs support.manage.",
-    more: "Load more",
   },
   ar: {
     title: "الاقتراحات",
@@ -72,7 +72,6 @@ const STRINGS = {
     saving: "جارٍ الحفظ…",
     saved: "تم الحفظ.",
     readOnly: "يمكنك قراءة الاقتراحات؛ الرد يحتاج صلاحية support.manage.",
-    more: "عرض المزيد",
   },
 };
 
@@ -96,11 +95,14 @@ export function SuggestionsPage() {
   const [category, setCategory] = useState<"" | SuggestionCategory>("");
   const [query, setQuery] = useState("");
   const q = useDebounced(query.trim());
-  const [limit, setLimit] = useState(PAGE);
+  // The page belongs to the filters it was chosen under: any change starts from the first.
+  const filterKey = [status, category, q].join("|");
+  const [page, setPage] = useState({ key: filterKey, offset: 0 });
+  const offset = page.key === filterKey ? page.offset : 0;
 
   const { data, loading, error, refresh } = useAsync(
-    () => listSuggestions({ status: status === "all" ? undefined : status, category: category || undefined, q: q || undefined, limit }),
-    [status, category, q, limit]
+    () => listSuggestions({ status: status === "all" ? undefined : status, category: category || undefined, q: q || undefined, limit: PAGE, offset }),
+    [status, category, q, offset]
   );
   const counts = data?.counts;
   const options: Array<{ value: Filter; label: string; count?: number }> = [
@@ -143,13 +145,9 @@ export function SuggestionsPage() {
             {rows.map((s) => (
               <SuggestionCard key={s.id} suggestion={s} canManage={canManage} onSaved={() => void refresh()} />
             ))}
-            {data && data.total > rows.length && (
-              <Button variant="outline" onClick={() => setLimit((n) => n + PAGE)}>
-                {t.more}
-              </Button>
-            )}
           </div>
         )}
+        {data && <Pager total={data.total} limit={PAGE} offset={offset} onOffset={(next) => setPage({ key: filterKey, offset: next })} />}
       </DataState>
     </div>
   );

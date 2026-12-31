@@ -2,15 +2,17 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { IconCaretRight, IconCelebrate, IconDraft, IconExternal, IconPlus } from "@/components/icons";
 import { Button, Input, Label, Alert, ZLoader } from "@store-builder/ui";
-import { apiErrorDetails, isApiErrorCode, storeDesignSaveCountry, type BusinessType, type PublicPlan, type Workspace } from "@store-builder/api-client";
+import { apiErrorDetails, isApiErrorCode, isReferralCodeRefused, storeDesignSaveCountry, type BusinessType, type PublicPlan, type Workspace } from "@store-builder/api-client";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAuth } from "@/context/AuthContext";
 import { useSlugCheck } from "@/lib/useSlugCheck";
 import { HelpMark } from "@/components/HelpMark";
 import { suggestSlug, storeHost, storeUrl } from "@/lib/storeAddress";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { StoresUnavailable } from "@/routes/RequireWorkspace";
 import { apiClient } from "@/lib/apiClient";
-import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
+import { MULTI_ACCOUNT_ENABLED, STARTER_STORE_ENABLED } from "@/lib/features";
+import { forgetReferral, recallReferral } from "@/lib/referralInvite";
 import { StoreAddressField } from "@/components/StoreAddressField";
 import { CopyButton } from "@/components/CopyButton";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -90,8 +92,8 @@ const STRINGS = {
 export function WorkspacePickerPage() {
   const t = useT(STRINGS);
   const { locale } = useLocale();
-  const { user } = useAuth();
-  const { workspaces, loading, selectWorkspace, createWorkspace } = useWorkspace();
+  const { user, confirmed } = useAuth();
+  const { workspaces, loading, error: listError, selectWorkspace, createWorkspace, applySavedWorkspace } = useWorkspace();
   const navigate = useNavigate();
   const errorMessage = useErrorMessage();
   const addressId = useId();
@@ -175,16 +177,34 @@ export function WorkspacePickerPage() {
     }
     setCreating(true);
     try {
-      const result = await createWorkspace(name.trim(), slug, {
+      const details = {
         plan: askForPlan && plan.planId ? { planId: plan.planId, billingCycle: plan.billingCycle } : undefined,
         businessType,
         businessTypeOther: businessType === "other" ? businessOther.trim() || null : null,
-      });
+      };
+      // Come by another merchant's invite link: their code goes with the store. One the
+      // server refuses (switched off, or their own) is the sender's loss, never a reason to have no store.
+      const referralCode = recallReferral();
+      const result = referralCode
+        ? await createWorkspace(name.trim(), slug, { ...details, referralCode }).catch((err) => {
+            if (!isReferralCodeRefused(err)) throw err;
+            return createWorkspace(name.trim(), slug, details);
+          })
+        : await createWorkspace(name.trim(), slug, details);
+      forgetReferral();
       // Store settings → General; the store is made either way, and it can be set there.
       if (country) await storeDesignSaveCountry(apiClient, result.workspace.id, country).catch(() => null);
       // A store made while subscriptions are required starts as a draft.
       const access = await apiClient.getWorkspaceAccess(result.workspace.id).catch(() => null);
-      setCreated({ ...result, draft: Boolean(access?.draft) });
+      const draft = Boolean(access?.draft);
+      // The store is made either way; without its first site, its page asks for a template as before.
+      if (STARTER_STORE_ENABLED) {
+        const saved = await import("./website/gallery/starterStore")
+          .then(({ startStore }) => startStore(result.workspace, businessType, { publish: confirmed && access !== null && !draft }))
+          .catch(() => null);
+        if (saved) applySavedWorkspace(saved);
+      }
+      setCreated({ ...result, draft });
     } catch (err) {
       setError(describe(err));
     } finally {
@@ -205,6 +225,9 @@ export function WorkspacePickerPage() {
   if (created) {
     return <StoreCreated {...created} onOpenDashboard={() => goToDashboard(created.workspace.id)} />;
   }
+
+  // Not read is not "none yet": the first-store form is only for an account without stores.
+  if (listError && !hasStores && !loading) return <StoresUnavailable />;
 
   return (
     <AuthShell size={formOpen ? "lg" : "md"}>

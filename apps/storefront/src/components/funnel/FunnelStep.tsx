@@ -19,6 +19,7 @@ import { OrderFormFields, fieldId } from "@/components/checkout/OrderFormFields"
 import { ShippingFee } from "@/components/checkout/ShippingFee";
 import { PaymentMethodPicker } from "@/components/checkout/PaymentMethodPicker";
 import type { CheckoutPayload } from "@store-builder/api-client";
+import type { OrderAttempt } from "@/lib/orderAttempt";
 import { placeOnlineOrder, usePaymentMethods } from "@/lib/payments";
 import { manualIdOf, placeManualOrder, useManualMethods, type ProofDraft } from "@/lib/manualPayments";
 import { ManualPaymentStatus, ProofFields, proofErrors, useManualText } from "@/components/checkout/ManualPayment";
@@ -70,10 +71,14 @@ import { setTrackingContext, track, trackPurchaseOnce } from "@/lib/track";
 import { useCatalog } from "@/lib/useCatalog";
 import { useCheckoutAutosave } from "@/lib/useCheckoutAutosave";
 import { useIsClient } from "@/lib/useIsClient";
+import { usePageRestored } from "@/lib/usePageRestored";
 import { useFreshCheckoutSettings, useOrderFormFields } from "@/lib/useOrderFormFields";
 import { contentIdOf, lineContentId } from "@/lib/contentId";
 import { emptyOrderFormFor, useStoreCountry } from "@/lib/storeCountry";
-import { DiscountRows, clearStoredCoupon, codeToSend, useCouponPreview, useStoredCoupon } from "@/components/offers/CouponBits";
+import { codeToSend, useCouponPreview, useStoredCoupon } from "@/components/offers/CouponBits";
+import { CouponField } from "@/components/offers/CouponField";
+import { codeIsOver } from "@/lib/couponRefusals";
+import { clearStoredCoupon } from "@/lib/storedCoupon";
 import { PolicyLinks } from "@/components/PolicyLinks";
 import { OfferVariantPicker, useOfferProductRead } from "@/components/offers/OfferVariantPicker";
 import { OfferTimer, useOfferCountdown } from "@/components/offers/OfferTimer";
@@ -115,6 +120,8 @@ export function useAdvance(workspaceId: string, funnelId: string, sessionId: str
   const { t } = useStore();
   const [pending, setPending] = useState<FunnelRuntimeOutcomeType | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The order the server would not go on with because it is not paid yet: the step leads to its payment.
+  const [unpaidOrderId, setUnpaidOrderId] = useState<string | null>(null);
   // A ref as well as state: two taps in one frame must not both get through.
   const busy = useRef(false);
 
@@ -204,6 +211,10 @@ export function useAdvance(workspaceId: string, funnelId: string, sessionId: str
         case "offerNeedsOrder":
           release(t.funnel.offerNeedsOrder);
           return;
+        case "orderNotPaid":
+          setUnpaidOrderId(orderId ?? null);
+          release(t.funnel.orderNotPaid);
+          return;
         default:
           // "network" lands here too, and retrying is safe: if the lost
           // attempt went through, the retry is refused as STEP_MISMATCH.
@@ -218,7 +229,7 @@ export function useAdvance(workspaceId: string, funnelId: string, sessionId: str
     }
   }
 
-  return { advance, pending, error };
+  return { advance, pending, error, unpaidOrderId };
 }
 
 type Flow = ReturnType<typeof useAdvance>;
@@ -433,6 +444,8 @@ export function FunnelCheckout({
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
+  // Kept from a try whose answer never came to the next one (lib/orderAttempt).
+  const attempt = useRef<OrderAttempt | null>(null);
   const [bumpOn, setBumpOn] = useState(false);
   // Refused by the server since this step loaded (sold out, withdrawn): hidden.
   const [bumpGone, setBumpGone] = useState(false);
@@ -484,11 +497,27 @@ export function FunnelCheckout({
   // the server for these lines in this funnel — a funnel-limited code applies — and sent as codeToSend says.
   const allowCodes = formOptionsOf(fields).allow_discount_codes;
   const linkCoupon = useStoredCoupon(workspaceId);
-  const [codeInput, setCodeInput] = useState("");
   const [typedCode, setTypedCode] = useState("");
   const [codeRemoved, setCodeRemoved] = useState(false);
   const appliedCode = allowCodes && !codeRemoved ? typedCode || linkCoupon : "";
   const coupon = useCouponPreview(client, workspaceId, appliedCode, autosaveLines, funnelId);
+
+  // An order found already placed (back from the payment page, or a reload after a lost answer) goes on
+  // by itself; one not paid yet is refused, and the step then leads to its payment.
+  const { advance } = flow;
+  const wentOn = useRef(false);
+  useEffect(() => {
+    if (!placed || submittingRef.current || wentOn.current) return;
+    wentOn.current = true;
+    void advance("completed_checkout", placed.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placed]);
+  // Back from the gateway to the page as it was left: the same, for the order it was sent there to pay.
+  usePageRestored(() => {
+    submittingRef.current = false;
+    setSubmitting(false);
+    if (placed) void advance("completed_checkout", placed.id);
+  });
 
   useTrackOnce(() => {
     if (!product) return;
@@ -549,6 +578,7 @@ export function FunnelCheckout({
         // Unpaid like cash on delivery, priced by the server; the funnel goes on, and the
         // payment block (where to pay, the proof) waits on the funnel's last page and the order page.
         ({ order } = await placeManualOrder({
+          attempt,
           client,
           workspaceId,
           payload: payload as CheckoutPayload,
@@ -560,6 +590,7 @@ export function FunnelCheckout({
         // Paid online: the gateway's page, then the payment page, which sends the
         // shopper back here to go on (the server moves a card order on once paid).
         const { result, next } = await placeOnlineOrder({
+          attempt,
           client,
           workspaceId,
           basePath,
@@ -574,6 +605,7 @@ export function FunnelCheckout({
         return;
       } else {
         order = await placeCodOrder({
+          attempt,
           client,
           workspaceId,
           payload: payload as CheckoutPayload,
@@ -585,6 +617,11 @@ export function FunnelCheckout({
       if (isOrderBumpRefused(err)) {
         setBumpOn(false);
         setBumpGone(true);
+      }
+      // A code that is over goes with its refusal: the next press places the order without it.
+      if (codeIsOver(err)) {
+        setTypedCode("");
+        setCodeRemoved(true);
       }
       const fromServer = serverFieldErrors(err, t.form.errors);
       const invalidFromServer = FIELD_ORDER.filter((k) => fromServer[k]);
@@ -726,54 +763,21 @@ export function FunnelCheckout({
 
         {allowCodes && !placed && (
           <div className="mt-5 border-t border-line pt-4">
-            <label htmlFor={`${FORM_PREFIX}-discount`} className="mb-1.5 block text-sm font-medium text-ink">
-              {t.checkout.discountCode}
-            </label>
-            {appliedCode ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl bg-primary-soft px-3 py-2">
-                <dl className="min-w-0 flex-1 text-sm" aria-live="polite">
-                  {coupon ? (
-                    <DiscountRows extras={{ automaticDiscount: null, minimumOrder: null, bundleDiscountAmount: 0 }} coupon={coupon} currency={currency} />
-                  ) : (
-                    <p className="text-xs text-primary">{t.checkout.discountPending(appliedCode)}</p>
-                  )}
-                </dl>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTypedCode("");
-                    setCodeRemoved(true);
-                    clearStoredCoupon(workspaceId);
-                  }}
-                  className="min-h-11 shrink-0 cursor-pointer px-2 text-xs font-medium text-ink-soft hover:text-danger"
-                >
-                  {t.checkout.removeCode}
-                </button>
-              </div>
-            ) : (
-              <div className="flex gap-2">
-                <input
-                  id={`${FORM_PREFIX}-discount`}
-                  type="text"
-                  autoComplete="off"
-                  dir="ltr"
-                  value={codeInput}
-                  onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                  className={`${input} uppercase`}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!codeInput.trim()) return;
-                    setTypedCode(codeInput.trim());
-                    setCodeRemoved(false);
-                  }}
-                  className={btnSecondary}
-                >
-                  {t.checkout.apply}
-                </button>
-              </div>
-            )}
+            {/* What it takes off, or why it does not apply, is said in the total below. */}
+            <CouponField
+              id={`${FORM_PREFIX}-discount`}
+              code={appliedCode}
+              note={coupon ? appliedCode : t.checkout.discountPending(appliedCode)}
+              onApply={(code) => {
+                setTypedCode(code);
+                setCodeRemoved(false);
+              }}
+              onRemove={() => {
+                setTypedCode("");
+                setCodeRemoved(true);
+                clearStoredCoupon(workspaceId);
+              }}
+            />
           </div>
         )}
 
@@ -805,15 +809,21 @@ export function FunnelCheckout({
                 {t.funnel.placedTitle} —{" "}
                 <bdi dir="ltr">#{placed.orderNumber}</bdi>
               </span>
-              <span className="block">{t.funnel.placedHint}</span>
+              {!flow.unpaidOrderId && <span className="block">{t.funnel.placedHint}</span>}
             </p>
           )}
           <ErrorBox message={formError ?? flow.error} />
           {/* "By placing your order you agree to…", as on the store checkout. */}
           <PolicyLinks />
-          <button type="submit" disabled={busy} aria-busy={busy} className={btnPrimaryLg}>
-            {busy ? t.checkout.placing : placed ? t.funnel.continue : t.checkout.place}
-          </button>
+          {placed && flow.unpaidOrderId === placed.id ? (
+            <StoreLink href={`/pay/${placed.id}`} className={btnPrimaryLg}>
+              {t.payment.payNow}
+            </StoreLink>
+          ) : (
+            <button type="submit" disabled={busy} aria-busy={busy} className={btnPrimaryLg}>
+              {busy ? t.checkout.placing : placed ? t.funnel.continue : t.checkout.place}
+            </button>
+          )}
         </div>
       </form>
     </section>

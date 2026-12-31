@@ -1,5 +1,21 @@
 import { Status, StatusBadge } from "@/components/StatusBadge";
 import type { AdminWorkspaceRow } from "@/lib/adminApi";
+import { useT, type Messages } from "@/i18n/LocaleContext";
+
+const STRINGS = {
+  en: {
+    draft: "Draft — not subscribed",
+    none: "No subscription",
+    suspended: "Suspended",
+    restricted: "Restricted",
+  },
+  ar: {
+    draft: "مسودة، بلا اشتراك",
+    none: "بلا اشتراك",
+    suspended: "موقوف",
+    restricted: "مقيّد",
+  },
+} satisfies Messages;
 
 /**
  * A workspace's billing state, plus whether the store is suspended by hand or
@@ -8,26 +24,27 @@ import type { AdminWorkspaceRow } from "@/lib/adminApi";
  * which is a real state worth showing rather than flattening into "canceled".
  */
 export function WorkspaceStatus({ row }: { row: AdminWorkspaceRow }) {
+  const tx = useT(STRINGS);
   const ws = row.workspace;
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       {ws.draft ? (
         <StatusBadge tone="info" dot>
-          Draft — not subscribed
+          {tx.draft}
         </StatusBadge>
       ) : row.subscription ? (
         <Status value={row.subscription.status} />
       ) : (
-        <StatusBadge tone="neutral">No subscription</StatusBadge>
+        <StatusBadge tone="neutral">{tx.none}</StatusBadge>
       )}
       {ws.suspended && (
         <StatusBadge tone="danger" dot>
-          Suspended
+          {tx.suspended}
         </StatusBadge>
       )}
       {!ws.suspended && ws.restricted && (
         <StatusBadge tone="danger" dot>
-          Restricted
+          {tx.restricted}
         </StatusBadge>
       )}
     </span>

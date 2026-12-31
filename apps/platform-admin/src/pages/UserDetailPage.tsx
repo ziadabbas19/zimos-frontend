@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import { twoFactorRecoveryAdminReset, twoFactorRecoveryOfUser } from "@store-builder/api-client";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
@@ -13,7 +13,7 @@ import { TWO_FACTOR_STRINGS, modeLabel } from "@/lib/twoFactorStrings";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock } from "@/components/DataState";
 import { DetailRow } from "@/components/Drawer";
-import { Panel, Td, Th } from "@/components/Panel";
+import { Panel, Table, Td, Th } from "@/components/Panel";
 import { Status, StatusBadge } from "@/components/StatusBadge";
 import { CopyId } from "@/components/CopyId";
 import { StoreLink } from "@/components/StoreLink";
@@ -21,10 +21,75 @@ import { UserModerationActions, UserStateBadge } from "@/components/userModerati
 import { useAsync } from "@/lib/useAsync";
 import * as adminApi from "@/lib/adminApi";
 import { formatDate, formatDateTime, formatRelative } from "@/lib/format";
-import { fmt, useLocale, useT } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { SITE_TRAFFIC_STRINGS, formatDuration } from "@/lib/siteTrafficStrings";
 import { countryName, governorateName } from "@/lib/storeTrafficStrings";
 import type { AdminUserAcquisition, AdminUserDetail, AdminUserLocation } from "@store-builder/api-client";
+
+const STRINGS = {
+  en: {
+    location: "Location",
+    notRecorded: "Not recorded",
+    approx: "approximate, at sign-up · {date}",
+    user: "User",
+    users: "Users",
+    account: "Account",
+    name: "Name",
+    username: "Username",
+    notChosen: "Not chosen yet",
+    changed: "changed {when}",
+    email: "Email",
+    verified: "Verified",
+    notVerified: "Not verified",
+    phone: "Phone",
+    userId: "User ID",
+    status: "Status",
+    suspendReason: "Suspension reason",
+    deleted: "Deleted",
+    platformRole: "Platform role",
+    joined: "Joined",
+    lastSignIn: "Last sign-in",
+    stores: "Stores",
+    noStores: "This person owns no store and belongs to none.",
+    store: "Store",
+    role: "Role",
+    subscription: "Subscription",
+    created: "Created",
+    planUntil: "{plan} · until {date}",
+    codes: "Referral codes",
+  },
+  ar: {
+    location: "الموقع",
+    notRecorded: "غير مسجّل",
+    approx: "تقريبي، وقت التسجيل · {date}",
+    user: "المستخدم",
+    users: "المستخدمون",
+    account: "الحساب",
+    name: "الاسم",
+    username: "اسم المستخدم",
+    notChosen: "لم يُختر بعد",
+    changed: "تغيّر {when}",
+    email: "البريد الإلكتروني",
+    verified: "موثّق",
+    notVerified: "غير موثّق",
+    phone: "الهاتف",
+    userId: "معرّف المستخدم",
+    status: "الحالة",
+    suspendReason: "سبب الإيقاف",
+    deleted: "تاريخ الحذف",
+    platformRole: "دوره في المنصة",
+    joined: "تاريخ الانضمام",
+    lastSignIn: "آخر تسجيل دخول",
+    stores: "المتاجر",
+    noStores: "لا يملك هذا الشخص متجرًا ولا ينتمي إلى أي متجر.",
+    store: "المتجر",
+    role: "الدور",
+    subscription: "الاشتراك",
+    created: "تاريخ الإنشاء",
+    planUntil: "{plan} · حتى {date}",
+    codes: "أكواد الإحالة",
+  },
+} satisfies Messages;
 
 /** Where the account came from on the marketing site (backend user_acquisition). */
 function AcquisitionPanel({ acquisition }: { acquisition: AdminUserAcquisition | null }) {
@@ -64,11 +129,12 @@ function AcquisitionPanel({ acquisition }: { acquisition: AdminUserAcquisition |
  * no city. "Not recorded" when they signed up without a tracked visit.
  */
 function LocationRow({ location }: { location: AdminUserLocation | null }) {
+  const tx = useT(STRINGS);
   const { locale } = useLocale();
   if (!location) {
     return (
-      <DetailRow label="Location">
-        <span className="text-ink-soft">Not recorded</span>
+      <DetailRow label={tx.location}>
+        <span className="text-ink-soft">{tx.notRecorded}</span>
       </DetailRow>
     );
   }
@@ -79,9 +145,9 @@ function LocationRow({ location }: { location: AdminUserLocation | null }) {
     .filter(Boolean)
     .join(", ");
   return (
-    <DetailRow label="Location">
+    <DetailRow label={tx.location}>
       <bdi>{place}</bdi>
-      <span className="ms-2 text-xs text-ink-soft">approximate, at sign-up · {formatDate(location.seenAt)}</span>
+      <span className="ms-2 text-xs text-ink-soft">{fmt(tx.approx, { date: formatDate(location.seenAt) })}</span>
     </DetailRow>
   );
 }
@@ -130,6 +196,7 @@ function TwoFactorRow({ user, onReset }: { user: AdminUserDetail; onReset: () =>
 }
 
 export function UserDetailPage() {
+  const tx = useT(STRINGS);
   const { id = "" } = useParams();
   const { data: user, loading, error, refresh } = useAsync(() => adminApi.getUser(id), [id]);
   const { can } = useAuth();
@@ -137,64 +204,64 @@ export function UserDetailPage() {
   return (
     <div>
       <PageHeader
-        title={user ? user.fullName : "User"}
+        title={user ? user.fullName : tx.user}
         description={user?.username ? `@${user.username}` : undefined}
-        back={{ to: "/users", label: "Users" }}
+        back={{ to: "/users", label: tx.users }}
       />
       <DataState loading={loading} error={error} onRetry={() => void refresh()}>
         {user && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Panel title="Account">
+            <Panel title={tx.account}>
               <dl>
-                <DetailRow label="Name">
+                <DetailRow label={tx.name}>
                   <bdi>{user.fullName}</bdi>
                 </DetailRow>
-                <DetailRow label="Username">
-                  {user.username ? <bdi dir="ltr">@{user.username}</bdi> : <span className="text-ink-soft">Not chosen yet</span>}
+                <DetailRow label={tx.username}>
+                  {user.username ? <bdi dir="ltr">@{user.username}</bdi> : <span className="text-ink-soft">{tx.notChosen}</span>}
                   {user.usernameChangedAt && (
-                    <span className="ms-2 text-xs text-ink-soft">changed {formatRelative(user.usernameChangedAt)}</span>
+                    <span className="ms-2 text-xs text-ink-soft">{fmt(tx.changed, { when: formatRelative(user.usernameChangedAt) })}</span>
                   )}
                 </DetailRow>
-                <DetailRow label="Email">
+                <DetailRow label={tx.email}>
                   <bdi dir="ltr" className="break-all">
                     {user.email}
                   </bdi>
                   {user.emailVerified ? (
                     <StatusBadge tone="success" className="ms-2">
-                      Verified
+                      {tx.verified}
                     </StatusBadge>
                   ) : (
                     <StatusBadge tone="warning" className="ms-2">
-                      Not verified
+                      {tx.notVerified}
                     </StatusBadge>
                   )}
                 </DetailRow>
-                <DetailRow label="Phone">
+                <DetailRow label={tx.phone}>
                   {user.phone ? <bdi dir="ltr">{user.phone}</bdi> : "—"}
                   {user.phone && user.phoneVerified !== undefined && (
                     <StatusBadge tone={user.phoneVerified ? "success" : "warning"} className="ms-2">
-                      {user.phoneVerified ? "Verified" : "Not verified"}
+                      {user.phoneVerified ? tx.verified : tx.notVerified}
                     </StatusBadge>
                   )}
                 </DetailRow>
                 {user.location !== undefined && <LocationRow location={user.location} />}
-                <DetailRow label="User ID">
+                <DetailRow label={tx.userId}>
                   <CopyId value={user.id} full />
                 </DetailRow>
-                <DetailRow label="Status">
+                <DetailRow label={tx.status}>
                   <Status value={user.status} />
                   <span className="ms-2">
                     <UserStateBadge status={user.status} deleted={Boolean(user.deletedAt)} />
                   </span>
                 </DetailRow>
-                {user.suspendedReason && <DetailRow label="Suspension reason">{user.suspendedReason}</DetailRow>}
-                {user.deletedAt && <DetailRow label="Deleted">{formatDate(user.deletedAt)}</DetailRow>}
-                <DetailRow label="Platform role">{user.platformRole ?? "—"}</DetailRow>
-                <DetailRow label="Joined">
+                {user.suspendedReason && <DetailRow label={tx.suspendReason}>{user.suspendedReason}</DetailRow>}
+                {user.deletedAt && <DetailRow label={tx.deleted}>{formatDate(user.deletedAt)}</DetailRow>}
+                <DetailRow label={tx.platformRole}>{user.platformRole ?? "—"}</DetailRow>
+                <DetailRow label={tx.joined}>
                   {formatDate(user.createdAt)}
                   <span className="ms-2 text-xs text-ink-soft">{formatRelative(user.createdAt)}</span>
                 </DetailRow>
-                <DetailRow label="Last sign-in">{user.lastLoginAt ? formatRelative(user.lastLoginAt) : "—"}</DetailRow>
+                <DetailRow label={tx.lastSignIn}>{user.lastLoginAt ? formatRelative(user.lastLoginAt) : "—"}</DetailRow>
                 {TWO_FACTOR_ENABLED && <TwoFactorRow user={user} onReset={() => void refresh()} />}
               </dl>
               <div className="mt-4">
@@ -202,17 +269,17 @@ export function UserDetailPage() {
               </div>
             </Panel>
 
-            <Panel title="Stores" flush={user.workspaces.length > 0}>
+            <Panel title={tx.stores} flush={user.workspaces.length > 0}>
               {user.workspaces.length === 0 ? (
-                <EmptyBlock message="This person owns no store and belongs to none." />
+                <EmptyBlock message={tx.noStores} />
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
-                      <Th>Store</Th>
-                      <Th>Role</Th>
-                      <Th>Subscription</Th>
-                      <Th>Created</Th>
+                      <Th>{tx.store}</Th>
+                      <Th>{tx.role}</Th>
+                      <Th>{tx.subscription}</Th>
+                      <Th>{tx.created}</Th>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -231,7 +298,7 @@ export function UserDetailPage() {
                             <>
                               <Status value={s.subscription.status} />
                               <span className="block text-xs text-ink-soft">
-                                {s.subscription.plan ?? "—"} · until {formatDate(s.subscription.currentPeriodEnd)}
+                                {fmt(tx.planUntil, { plan: s.subscription.plan ?? "—", date: formatDate(s.subscription.currentPeriodEnd) })}
                               </span>
                             </>
                           ) : (
@@ -247,7 +314,7 @@ export function UserDetailPage() {
             </Panel>
             <AcquisitionPanel acquisition={user.acquisition ?? null} />
             {can(P.AGENTS_VIEW) && (
-              <Panel title="Referral codes">
+              <Panel title={tx.codes}>
                 <UserReferralsPanel userId={user.id} />
               </Panel>
             )}

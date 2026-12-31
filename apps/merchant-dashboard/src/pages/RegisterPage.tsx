@@ -18,6 +18,7 @@ import { PlanPicker, PlanSummary, type PlanChoice } from "@/components/plans/Pla
 import { TermsConsent } from "@/components/plans/TermsConsent";
 import { VerifyCodePanel } from "@/components/VerifyCodePanel";
 import { rememberPlanChoice } from "@/lib/planChoice";
+import { REFERRAL_PARAM, rememberReferral } from "@/lib/referralInvite";
 import { afterSignInPath, readPendingInvite } from "@/lib/pendingInvite";
 
 // Same shape the API accepts for siteSessionId; anything else is not sent.
@@ -58,6 +59,7 @@ const STRINGS = {
     change: "Change",
     stepOf: "Step {n} of {total}",
     loading: "Loading plans…",
+    invitedBy: "Invited with code",
   },
   ar: {
     title: "أنشئ حسابك",
@@ -93,6 +95,7 @@ const STRINGS = {
     change: "تغيير",
     stepOf: "الخطوة {n} من {total}",
     loading: "جارٍ تحميل الخطط…",
+    invitedBy: "دعوة بالكود",
   },
 } satisfies Messages;
 
@@ -112,6 +115,8 @@ export function RegisterPage() {
   const [params] = useSearchParams();
   // The marketing-site session this visit came from (?sv=), sent with the sign-up.
   const siteSessionId = SITE_SESSION_PATTERN.test(params.get("sv") ?? "") ? params.get("sv") : null;
+  // Another merchant's invite link (?ref=): kept until the store is made (WorkspacePickerPage).
+  const [invitedBy] = useState(() => rememberReferral(params.get(REFERRAL_PARAM)));
   const t = useT(STRINGS);
   const { locale } = useLocale();
   const planHeadingId = useId();
@@ -311,6 +316,11 @@ export function RegisterPage() {
     return (
       <>
         <AuthHeading title={t.title} center />
+        {invitedBy && (
+          <p data-slot="invited-by" className="mt-3 text-center text-sm text-ink-soft">
+            {t.invitedBy} <bdi dir="ltr" className="font-semibold text-ink">{invitedBy}</bdi>
+          </p>
+        )}
 
         {planStep && selectedPlan && (
           <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-paper-raised p-4">

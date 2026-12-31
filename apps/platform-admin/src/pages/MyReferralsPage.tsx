@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Pencil, Plus, UserPlus } from "lucide-react";
-import { Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import type { AdminReferralCode, AdminReferralCodeInput, CommissionListStatus } from "@store-builder/api-client";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock } from "@/components/DataState";
 import { FilterChips } from "@/components/forms";
-import { Mono, Panel, Td, Th } from "@/components/Panel";
+import { Mono, Panel, Table, Td, Th } from "@/components/Panel";
 import { useToast } from "@/components/Toast";
 import {
   CodeModal,

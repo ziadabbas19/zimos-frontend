@@ -1,20 +1,64 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
-import { Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import type { SupportTicketPriority, SupportTicketStatus } from "@store-builder/api-client";
 import { CanLink } from "@/components/Can";
 import { PageHeader } from "@/components/PageHeader";
 import { P } from "@/lib/permissions";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { FilterChips, NativeSelect, SearchInput } from "@/components/forms";
-import { Panel, Td, Th } from "@/components/Panel";
+import { Panel, Table, Td, Th } from "@/components/Panel";
 import { Status, StatusBadge } from "@/components/StatusBadge";
 import { useAsync } from "@/lib/useAsync";
 import * as adminApi from "@/lib/adminApi";
 import { formatDateTime, formatRelative } from "@/lib/format";
 import { Pager } from "@/pages/BlocklistPage";
-import { PRIORITY_LABEL, STATUS_LABEL, priorityBadge } from "@/lib/tickets";
+import { TICKET_PRIORITIES, priorityBadge, ticketPriorityLabel, ticketStatusLabel } from "@/lib/tickets";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+
+const STRINGS = {
+  en: {
+    title: "Support tickets",
+    description: "Merchant requests waiting on the platform team.",
+    refresh: "Refresh",
+    all: "All",
+    priority: "Priority",
+    anyPriority: "Any priority",
+    search: "Search subjects",
+    emptyOpen: "Nothing is waiting on the platform team.",
+    emptyOther: "No tickets match.",
+    subject: "Subject",
+    workspace: "Workspace",
+    status: "Status",
+    lastMessage: "Last message",
+    meta: "{category} · messages: {n} · opened by {who}",
+    deletedUser: "a deleted user",
+    deletedWorkspace: "Deleted workspace",
+    byPlatform: "by the platform",
+    byMerchant: "by the merchant",
+  },
+  ar: {
+    title: "تذاكر الدعم",
+    description: "طلبات التجار التي تنتظر فريق المنصة.",
+    refresh: "تحديث",
+    all: "الكل",
+    priority: "الأولوية",
+    anyPriority: "كل الأولويات",
+    search: "ابحث في عناوين التذاكر",
+    emptyOpen: "لا يوجد ما ينتظر فريق المنصة.",
+    emptyOther: "لا توجد تذاكر مطابقة.",
+    subject: "الموضوع",
+    workspace: "المتجر",
+    status: "الحالة",
+    lastMessage: "آخر رسالة",
+    meta: "{category} · عدد الرسائل: {n} · فتحها {who}",
+    deletedUser: "مستخدم محذوف",
+    deletedWorkspace: "متجر محذوف",
+    byPlatform: "من المنصة",
+    byMerchant: "من التاجر",
+  },
+} satisfies Messages;
 
 type StatusFilter = "all" | SupportTicketStatus;
 
@@ -28,6 +72,7 @@ function useDebounced<T>(value: T, ms = 300): T {
 }
 
 export function TicketsPage() {
+  const tx = useT(STRINGS);
   const [status, setStatus] = useState<StatusFilter>("open");
   const [priority, setPriority] = useState<"" | SupportTicketPriority>("");
   const [query, setQuery] = useState("");
@@ -51,22 +96,22 @@ export function TicketsPage() {
   const counts = data?.counts;
   const all = counts ? counts.open + counts.pending + counts.resolved + counts.closed : undefined;
   const options: Array<{ value: StatusFilter; label: string; count?: number }> = [
-    { value: "open", label: STATUS_LABEL.open, count: counts?.open },
-    { value: "pending", label: STATUS_LABEL.pending, count: counts?.pending },
-    { value: "resolved", label: STATUS_LABEL.resolved, count: counts?.resolved },
-    { value: "closed", label: STATUS_LABEL.closed, count: counts?.closed },
-    { value: "all", label: "All", count: all },
+    { value: "open", label: ticketStatusLabel("open"), count: counts?.open },
+    { value: "pending", label: ticketStatusLabel("pending"), count: counts?.pending },
+    { value: "resolved", label: ticketStatusLabel("resolved"), count: counts?.resolved },
+    { value: "closed", label: ticketStatusLabel("closed"), count: counts?.closed },
+    { value: "all", label: tx.all, count: all },
   ];
   const tickets = data?.tickets ?? [];
 
   return (
     <div>
       <PageHeader
-        title="Support tickets"
-        description="Merchant requests waiting on the platform team."
+        title={tx.title}
+        description={tx.description}
         actions={
           <Button variant="outline" size="sm" onClick={() => void refresh()} disabled={loading}>
-            <RefreshCw /> Refresh
+            <RefreshCw /> {tx.refresh}
           </Button>
         }
       />
@@ -74,35 +119,35 @@ export function TicketsPage() {
         <FilterChips options={options} value={status} onChange={setStatus} />
         <div className="flex flex-wrap items-center gap-2">
           <NativeSelect
-            aria-label="Priority"
+            aria-label={tx.priority}
             className="h-10 w-36"
             value={priority}
             onChange={(e) => setPriority(e.target.value as "" | SupportTicketPriority)}
           >
-            <option value="">Any priority</option>
-            {(Object.keys(PRIORITY_LABEL) as SupportTicketPriority[]).map((p) => (
+            <option value="">{tx.anyPriority}</option>
+            {TICKET_PRIORITIES.map((p) => (
               <option key={p} value={p}>
-                {PRIORITY_LABEL[p]}
+                {ticketPriorityLabel(p)}
               </option>
             ))}
           </NativeSelect>
-          <SearchInput value={query} onChange={setQuery} placeholder="Search subjects" />
+          <SearchInput value={query} onChange={setQuery} placeholder={tx.search} />
         </div>
       </div>
 
       <DataState skeleton={<ListSkeleton variant="table" />} loading={loading && !data} error={error} onRetry={() => void refresh()}>
         {tickets.length === 0 ? (
-          <EmptyBlock message={status === "open" ? "Nothing is waiting on the platform team." : "No tickets match."} />
+          <EmptyBlock message={status === "open" ? tx.emptyOpen : tx.emptyOther} />
         ) : (
           <Panel flush>
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <Th>Subject</Th>
-                  <Th>Workspace</Th>
-                  <Th>Status</Th>
-                  <Th>Priority</Th>
-                  <Th>Last message</Th>
+                  <Th>{tx.subject}</Th>
+                  <Th>{tx.workspace}</Th>
+                  <Th>{tx.status}</Th>
+                  <Th>{tx.priority}</Th>
+                  <Th>{tx.lastMessage}</Th>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -120,25 +165,24 @@ export function TicketsPage() {
                         })()}
                       </span>
                       <span className="text-xs text-ink-soft">
-                        {t.category} · {t.messageCount ?? 0} message{t.messageCount === 1 ? "" : "s"} · opened by{" "}
-                        {t.createdBy ?? "a deleted user"}
+                        {fmt(tx.meta, { category: t.category, n: t.messageCount ?? 0, who: t.createdBy ?? tx.deletedUser })}
                       </span>
                     </Td>
                     <Td className="text-sm">
                       <CanLink permission={P.WORKSPACES_VIEW} to={`/workspaces/${t.workspaceId}`} className="hover:text-primary">
-                        {t.workspaceName ?? "Deleted workspace"}
+                        {t.workspaceName ?? tx.deletedWorkspace}
                       </CanLink>
                     </Td>
                     <Td>
-                      <Status value={t.status} label={STATUS_LABEL[t.status]} />
+                      <Status value={t.status} label={ticketStatusLabel(t.status)} />
                     </Td>
                     <Td>
-                      <Status value={t.priority} label={PRIORITY_LABEL[t.priority]} />
+                      <Status value={t.priority} label={ticketPriorityLabel(t.priority)} />
                     </Td>
                     <Td className="whitespace-nowrap text-sm">
                       <span title={formatDateTime(t.lastMessageAt)}>{formatRelative(t.lastMessageAt)}</span>
                       <span className="block text-xs text-ink-soft">
-                        {t.lastMessageBy === "admin" ? "by the platform" : "by the merchant"}
+                        {t.lastMessageBy === "admin" ? tx.byPlatform : tx.byMerchant}
                       </span>
                     </Td>
                   </TableRow>

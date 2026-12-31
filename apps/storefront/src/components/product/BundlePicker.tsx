@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { isApiErrorCode, storefrontShippingQuoteFor, type ApiClient, type StorefrontBundle, type StorefrontBundleTier, type StorefrontProduct, type StorefrontVariant } from "@store-builder/api-client";
 import { useCart } from "@/lib/CartProvider";
 import { useCartSheet } from "@/lib/cartSheet";
@@ -48,6 +48,19 @@ const TEXT = {
     adding: "جارٍ الإضافة…",
     added: "تمت الإضافة إلى السلة",
     addFailed: "تعذّرت الإضافة إلى السلة.",
+  },
+  fr: {
+    choose: "Choisissez votre offre",
+    pieces: (n: number) => (n === 1 ? "1 pièce" : `${n} pièces`),
+    save: (amount: string) => `Économisez ${amount}`,
+    freeShipping: "Livraison gratuite",
+    each: (amount: string) => `${amount} la pièce`,
+    piece: (n: number) => `Pièce ${n}`,
+    pickEach: "Choisissez chaque pièce",
+    soldOut: "en rupture de stock",
+    adding: "Ajout…",
+    added: "Ajouté au panier",
+    addFailed: "Impossible de l'ajouter à votre panier.",
   },
 };
 
@@ -296,16 +309,30 @@ export function BundlePicker({
 export function BundleAddToCartButton({ selection, disabled }: { selection: BundleSelection; disabled: boolean }) {
   const { t } = useStore();
   const text = useCopy(TEXT);
-  const { addItem, openDrawer } = useCart();
+  const { cart, addItem, openDrawer } = useCart();
   const { afterAdd } = useCartSheet(openDrawer);
   const [status, setStatus] = useState<"idle" | "loading" | "added" | "error">("idle");
   const [problem, setProblem] = useState("");
+  // What a try that stopped halfway already put in the cart: the next one adds only the rest.
+  const added = useRef<string[]>([]);
 
   async function add() {
     if (disabled || status === "loading") return;
     setStatus("loading");
     try {
-      for (const line of selection.lines) await addItem(line.variantId, undefined, line.quantity);
+      const done = added.current.filter((key) => cart?.items.some((item) => key.startsWith(`${item.variantId}:`)));
+      added.current = [...done];
+      for (const line of selection.lines) {
+        const key = `${line.variantId}:${line.quantity}`;
+        const at = done.indexOf(key);
+        if (at >= 0) {
+          done.splice(at, 1);
+          continue;
+        }
+        await addItem(line.variantId, undefined, line.quantity);
+        added.current.push(key);
+      }
+      added.current = [];
       setStatus("added");
       afterAdd();
       setTimeout(() => setStatus((s) => (s === "added" ? "idle" : s)), 2000);

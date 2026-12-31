@@ -9,8 +9,10 @@ import {
   type StorefrontQuoteExtras,
 } from "@store-builder/api-client";
 import { useCopy, useStore } from "@/lib/StoreContext";
+import { readStoredCoupon, storeCoupon } from "@/lib/storedCoupon";
 import { getVisitorId } from "@/lib/visitorId";
 import { couponRefusalMessage } from "@/lib/couponRefusals";
+import type { QuoteLine } from "@/lib/useShippingQuote";
 
 /*
  * The shopper's side of coupons and order rules (SPEC §10.5–10.6): a
@@ -35,38 +37,20 @@ const TEXT = {
     minimum: (min: string, left: string) => `الحد الأدنى للطلب ${min}. أضف ${left} لإتمام الطلب.`,
     freeShippingProgress: "التقدم نحو الشحن المجاني",
   },
+  fr: {
+    automatic: "Remise",
+    coupon: (code: string) => `Code ${code}`,
+    couponInvalid: (code: string) => `Le code ${code} ne s'applique pas à cette commande.`,
+    minimum: (min: string, left: string) => `La commande minimum est de ${min}. Ajoutez ${left} pour commander.`,
+    freeShippingProgress: "Progression vers la livraison gratuite",
+  },
 };
-
-const KEY = (workspaceId: string) => `zimos.coupon.${workspaceId}`;
-const CODE = /^[A-Za-z0-9_-]{1,100}$/;
-
-export function readStoredCoupon(workspaceId: string): string {
-  try {
-    const code = localStorage.getItem(KEY(workspaceId)) ?? "";
-    return CODE.test(code) ? code : "";
-  } catch {
-    return "";
-  }
-}
-
-export function clearStoredCoupon(workspaceId: string) {
-  try {
-    localStorage.removeItem(KEY(workspaceId));
-  } catch {
-    /* nothing stored */
-  }
-}
 
 /** Remembers the code of a `?coupon=CODE` link, on any page of the store. Renders nothing. */
 export function CouponFromLink({ workspaceId }: { workspaceId: string }) {
   useEffect(() => {
     const code = new URLSearchParams(window.location.search).get("coupon")?.trim().toUpperCase();
-    if (!code || !CODE.test(code)) return;
-    try {
-      localStorage.setItem(KEY(workspaceId), code);
-    } catch {
-      /* private mode: the shopper can still type it */
-    }
+    if (code) storeCoupon(workspaceId, code);
   }, [workspaceId]);
   return null;
 }
@@ -91,11 +75,12 @@ export function useCouponPreview(
   client: ApiClient,
   workspaceId: string,
   code: string,
-  lines: { variantId: string; offerId?: string; quantity: number }[],
+  /** As the shipping quote takes them, priced extras and combos with them (lib/combos cartQuoteLines). */
+  lines: QuoteLine[],
   /** In a funnel's checkout: its funnel-limited codes apply. */
   funnelId?: string
 ): StorefrontCouponPreview | null {
-  const items = lines.filter((l) => l.quantity > 0).map((l) => ({ variantId: l.variantId, ...(l.offerId ? { offerId: l.offerId } : {}), quantity: l.quantity }));
+  const items = lines.filter((l) => l.quantity > 0).map(({ offerId, ...l }) => ({ ...l, ...(offerId ? { offerId } : {}) }));
   const key = code && items.length > 0 ? JSON.stringify([code, items]) : "";
   const [state, setState] = useState<{ key: string; preview: StorefrontCouponPreview } | null>(null);
 

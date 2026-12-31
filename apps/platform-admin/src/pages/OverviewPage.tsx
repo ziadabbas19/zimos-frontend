@@ -15,13 +15,13 @@ import {
   Truck,
   Wallet,
 } from "lucide-react";
-import { Alert, Button, Table, TableBody, TableHeader, TableRow, cn, ZLoader } from "@store-builder/ui";
+import { Alert, Button, TableBody, TableHeader, TableRow, cn, ZLoader } from "@store-builder/ui";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock } from "@/components/DataState";
 import { KpiCard } from "@/components/KpiCard";
 import { BarChart, ChartAxis, LineAreaChart } from "@/components/charts";
 import type { ChartPoint } from "@/components/charts";
-import { Mono, Panel, Td, Th } from "@/components/Panel";
+import { Mono, Panel, Table, Td, Th } from "@/components/Panel";
 import { WorkspaceStatus } from "@/components/workspace";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useAuth } from "@/context/AuthContext";

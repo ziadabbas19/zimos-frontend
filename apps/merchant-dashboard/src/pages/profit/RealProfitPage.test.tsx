@@ -33,6 +33,13 @@ const pnl = (key: string, label: string | null) =>
   fake<ProfitPnl>({ currency: "EGP", costCoverage: 100, projectionDeliveryRate: null, totals, rows: [{ key, label, ...totals }] });
 
 describe("RealProfitPage", () => {
+  it("claims no margin, on the card or in the table, when no unit cost was entered", async () => {
+    vi.mocked(profitGetPnl).mockResolvedValue({ ...pnl("2026-12-20", null), costCoverage: 0 });
+    renderWithProviders(<RealProfitPage />, { route: "/profit" });
+    expect(await screen.findByText("Profit margin")).toBeInTheDocument();
+    expect(screen.queryByText(/45(\.0)?%/)).not.toBeInTheDocument();
+  });
+
   it("draws the chart from the report by day it already read, and asks only for the grouping chosen after", async () => {
     vi.mocked(profitGetPnl).mockImplementation(async (_client, _workspaceId, params) =>
       params?.groupBy === "day" ? pnl("2026-12-20", null) : pnl("p1", "Linen shirt")

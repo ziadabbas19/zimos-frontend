@@ -30,6 +30,7 @@ describe("links that used to open nothing", () => {
   it("has a page behind every entry of the menu", () => {
     const missing = NAV_ITEMS.filter((item) => !ROUTES.has(item.to)).map((item) => item.to);
     expect(missing).toEqual([]);
+    // "/referrals" is back with a page behind it, while MERCHANT_REFERRALS_ENABLED is on (navigation.storeFeatures.test.ts).
     for (const gone of ["/affiliates", "/referrals"]) expect(NAV_ITEMS.some((item) => item.to === gone)).toBe(false);
   });
 

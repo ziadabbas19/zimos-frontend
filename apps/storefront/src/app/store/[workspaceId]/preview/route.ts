@@ -3,6 +3,7 @@ import type { PageTree } from "@store-builder/api-client";
 import { readColorMode, readPreviewTheme, type PreviewTheme } from "@/lib/brandTheme";
 import { parseLocale } from "@/lib/i18n";
 import { previewOwner, putPreview, type PreviewOptions } from "@/lib/previewStore";
+import { readSampleStore, type SampleStore } from "@/lib/sampleStore";
 import { readShellOverride, type ShellOverride } from "@/lib/storeShell";
 import { STORE_PREVIEW_COOKIE, storePreviewCookieOptions } from "@/lib/storePreview";
 import { EDITOR_VIEW_PARAM } from "@/lib/editorView";
@@ -28,6 +29,8 @@ const MAX_THEME_CHARS = 5_000;
 // The header and footer live in that same blob, so the same ceiling, with room
 // for the unsaved edit the merchant hasn't trimmed yet.
 const MAX_SHELL_CHARS = 10_000;
+// A template's demo products: the largest set is some 100KB.
+const MAX_SAMPLE_CHARS = 250_000;
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
@@ -108,8 +111,19 @@ function readOptions(form: FormData): PreviewOptions | undefined {
   const colorMode = readColorMode(form.get("colorMode"));
   const locale = parseLocale(form.get("locale"));
   const storePath = readStorePath(form.get("path"));
-  if (!editable && !parentOrigin && !theme && !shell && !colorMode && !locale) return undefined;
-  return { editable: editable && parentOrigin !== null, parentOrigin, theme, shell, colorMode, locale, storePath };
+  const rawSample = String(form.get("sample") ?? "");
+  let sample: SampleStore | null = null;
+  if (rawSample && rawSample.length <= MAX_SAMPLE_CHARS) {
+    try {
+      sample = readSampleStore(JSON.parse(rawSample));
+    } catch {
+      sample = null;
+    }
+  }
+  const reportTo = readOrigin(form.get("reportTo"));
+  const report = reportTo ? { origin: reportTo, still: form.get("still") === "1" } : null;
+  if (!editable && !parentOrigin && !theme && !shell && !colorMode && !locale && !sample && !report) return undefined;
+  return { editable: editable && parentOrigin !== null, parentOrigin, theme, shell, colorMode, locale, storePath, sample, report };
 }
 
 /**

@@ -10,14 +10,6 @@ import {
   type ProtectionSwitchRule,
 } from "@store-builder/api-client";
 
-/**
- * Role keys allowed to change the rules. The backend's real test is the
- * workspace.manage permission, which the dashboard can't see (GET /workspaces
- * exposes only the role key) — these are the two system roles that carry it.
- * A 403 on save flips an editable form to read-only too.
- */
-export const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager"]);
-
 /** Backend bounds (workspaceValidation.js) and the value a rule starts at when switched on. */
 export const NUMBER_BOUNDS: Record<ProtectionNumberRule, { min: number; max: number; initial: number }> = {
   duplicate_window_minutes: { min: 1, max: 10080, initial: 60 },

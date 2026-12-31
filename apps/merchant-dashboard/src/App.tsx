@@ -21,6 +21,7 @@ import {
   EMAIL_CAMPAIGNS_ENABLED,
   GIFT_CARDS_ENABLED,
   LOYALTY_ENABLED,
+  MERCHANT_REFERRALS_ENABLED,
   ANALYTICS_BOARD_ENABLED,
   APPS_ENABLED,
   ORDER_PRODUCT_REPORTS_ENABLED,
@@ -116,6 +117,7 @@ const SuggestionsPage = lazy(() => import("@/pages/help/SuggestionsPage").then((
 const AiStudioPage = lazy(() => import("@/pages/ai/AiStudioPage").then((m) => ({ default: m.AiStudioPage })));
 const WaBotPage = lazy(() => import("@/pages/inbox/WaBotPage").then((m) => ({ default: m.WaBotPage })));
 const StoreReportPage = lazy(() => import("@/pages/analytics/storeReports/StoreReportPage").then((m) => ({ default: m.StoreReportPage })));
+const ReferAndEarnPage = lazy(() => import("@/pages/referrals/ReferAndEarnPage").then((m) => ({ default: m.ReferAndEarnPage })));
 const LoyaltyProgramPage = lazy(() => import("@/pages/loyalty/LoyaltyProgramPage").then((m) => ({ default: m.LoyaltyProgramPage })));
 const VipTiersPage = lazy(() => import("@/pages/vipTiers/VipTiersPage").then((m) => ({ default: m.VipTiersPage })));
 const ReferAFriendPage = lazy(() => import("@/pages/customerReferrals/ReferAFriendPage").then((m) => ({ default: m.ReferAFriendPage })));
@@ -271,6 +273,8 @@ export default function App() {
                         <Route path="/loyalty" element={LOYALTY_ENABLED ? <LazyRoute><LoyaltyProgramPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
                         <Route path="/loyalty/vip" element={VIP_TIERS_ENABLED ? <LazyRoute><VipTiersPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
                         <Route path="/loyalty/referrals" element={CUSTOMER_REFERRALS_ENABLED ? <LazyRoute><ReferAFriendPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
+                        {/* The owner's own code and what it earned, only while the feature is switched on (lib/features). */}
+                        <Route path="/referrals" element={MERCHANT_REFERRALS_ENABLED ? <LazyRoute><ReferAndEarnPage /></LazyRoute> : <Navigate to="/" replace />} />
                         <Route path="/store-credit" element={STORE_CREDIT_ENABLED ? <LazyRoute><StoreCreditPage /></LazyRoute> : <Navigate to={REWARDS_HOME ?? "/"} replace />} />
                         <Route path="/gift-cards" element={GIFT_CARDS_ENABLED ? <LazyRoute><GiftCardsPage /></LazyRoute> : <Navigate to="/" replace />} />
                         <Route path="/gift-cards/:giftCardId" element={GIFT_CARDS_ENABLED ? <LazyRoute><GiftCardDetailPage /></LazyRoute> : <Navigate to="/" replace />} />

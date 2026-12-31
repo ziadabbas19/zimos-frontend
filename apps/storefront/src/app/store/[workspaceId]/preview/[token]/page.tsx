@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { PageRenderer } from "@/components/page-renderer";
 import { PreviewBridge } from "@/components/preview/PreviewBridge";
+import { SampleShop } from "@/components/preview/SampleShop";
 import { THEME_FONT_CSS } from "@/app/themeFonts";
 import { brandVars, previewBootScript, type PreviewTheme } from "@/lib/brandTheme";
+import { previewReportScript } from "@/lib/previewReport";
 import { getPreview } from "@/lib/previewStore";
 import { getStoreLocale } from "@/lib/storeLocale";
 import { getStoreMeta } from "@/lib/storeMeta";
@@ -57,6 +59,7 @@ export default async function StorePreviewPage({
   const editable = Boolean(options?.editable && options.parentOrigin);
   const themeCss = options?.theme ? themeStyle(options.theme) : "";
   const boot = previewBootScript(options?.theme ?? null, options?.colorMode ?? null);
+  const report = previewReportScript(options?.report ?? null);
 
   return (
     <main className="flex-1">
@@ -69,6 +72,8 @@ export default async function StorePreviewPage({
       <style dangerouslySetInnerHTML={{ __html: THEME_FONT_CSS }} />
       {/* The editor's light / dark switch works on any template, whatever shoppers are offered. */}
       <XsDarkStyles />
+      {/* Before the page: what a section asks for as it opens is answered from the sample too. */}
+      {options?.sample && <SampleShop sample={options.sample} />}
       {empty ? (
         <div className="px-6 py-16 text-center text-sm text-ink-soft">
           <p>
@@ -93,6 +98,7 @@ export default async function StorePreviewPage({
           editable={editable}
         />
       )}
+      {report && <script dangerouslySetInnerHTML={{ __html: report }} />}
       {options?.parentOrigin && (
         <PreviewBridge
           parentOrigin={options.parentOrigin}

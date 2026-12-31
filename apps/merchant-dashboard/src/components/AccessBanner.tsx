@@ -10,6 +10,7 @@ import { useT, fmt, type Messages } from "@/i18n/LocaleContext";
 import { getGoLiveState, openGoLive, subscribeGoLive } from "@/lib/goLive";
 import { publishWorkspaceAccess } from "@/lib/workspaceAccess";
 import { forget } from "@/lib/requestCache";
+import { hasPermission } from "@/lib/permissions";
 
 /**
  * The subscription / suspension banner shown above every dashboard page, from
@@ -219,7 +220,7 @@ export function AccessBanner() {
   if (!notice) return null;
   if (notice.dismissible && (dismissedKey === notice.key || isDismissedToday(workspaceId, notice.key))) return null;
 
-  const canSeeBilling = ["owner", "accountant"].includes(currentWorkspace?.role ?? "");
+  const canSeeBilling = hasPermission(currentWorkspace?.permissions, "billing.manage");
 
   return (
     <div

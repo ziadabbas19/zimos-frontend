@@ -3,6 +3,7 @@ import { IconArchive, IconCopy, IconOrders, IconPhone, IconSwap, IconUndo, IconW
 import { useToast } from "@/components/Toast";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { orderTelHref } from "@/pages/home/today/OrderQuickLook";
+import { usePermission } from "@/lib/usePermission";
 import { copyText, type OrderRowView } from "./orderRow";
 
 const STRINGS = {
@@ -54,6 +55,7 @@ export function useOrderMenu({
 }) {
   const t = useT(STRINGS);
   const toast = useToast();
+  const canManage = usePermission("orders.manage");
 
   const copy = async (value: string, done: string) => {
     if (await copyText(value)) toast.success(done);
@@ -101,6 +103,7 @@ export function useOrderMenu({
       separatorBefore: !phone,
       onSelect: () => void copy(order.orderNumber, t.copiedOrder),
     });
+    if (!canManage) return items;
     items.push({
       id: "status",
       label: t.changeStatus,

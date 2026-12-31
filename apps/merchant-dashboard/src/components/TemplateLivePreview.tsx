@@ -1,17 +1,18 @@
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
-  type RefObject,
   type SyntheticEvent,
 } from "react";
 import type { PageTree } from "@store-builder/api-client";
 import { cn, ZLoader } from "@store-builder/ui";
 import { apiClient } from "@/lib/apiClient";
 import { getLocale, say } from "@/i18n/LocaleContext";
-import type { ColorMode, PreviewTheme, ShellPreview } from "@/lib/previewBridge";
+import { useElementSize } from "@/components/useElementSize";
+import { originOf, type ColorMode, type PreviewTheme, type SampleStorePreview, type ShellPreview } from "@/lib/previewBridge";
 import type { StoreLanguage } from "@/lib/storeLanguage";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import {
@@ -34,21 +35,6 @@ function distanceFromView(el: HTMLElement | null): number {
   if (!el) return Number.POSITIVE_INFINITY;
   const rect = el.getBoundingClientRect();
   return Math.abs((rect.top + rect.bottom) / 2 - window.innerHeight / 2);
-}
-
-function useElementSize(ref: RefObject<HTMLElement | null>) {
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ width, height });
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [ref]);
-  return size;
 }
 
 type Outcome = "ready" | "failed";
@@ -77,7 +63,13 @@ type Outcome = "ready" | "failed";
  *
  * Commerce blocks pull the merchant's own catalogue, so a store without
  * products shows the template's other sections only — the storefront drops
- * product blocks that have nothing to list.
+ * product blocks that have nothing to list. `sampleFrom` has them drawn with
+ * a template's own products instead, under its own name.
+ *
+ * The storefront says when the first screen is painted (its
+ * lib/previewReport.ts) and the frame shows then; its load event, which waits
+ * for every picture down the page, only stands in for a message that never
+ * came. `onStill` asks for that screen as plain HTML too, to be kept.
  *
  * The theme gallery uses the same frame for a page it builds itself: `page`
  * replaces the template's home tree, and `theme` / `colorMode` render it in
@@ -109,6 +101,8 @@ export function TemplateLivePreview({
   aspect = "4/3",
   cardLayout = "desktop",
   prompt = false,
+  sampleFrom,
+  onStill,
   className,
 }: {
   workspaceId: string;
@@ -136,12 +130,17 @@ export function TemplateLivePreview({
   cardLayout?: "desktop" | "mobile";
   /** Load as soon as it is on the screen, outside the queue (card variant only): for a handful of renders, never a gallery. */
   prompt?: boolean;
+  /** The products and name to draw a fetched template with, given its styles; null for the store's own. A function that never changes. */
+  sampleFrom?: (globalStyles: Record<string, unknown>) => SampleStorePreview | null;
+  /** Handed the first screen as HTML once it is painted (components/StorePicture keeps it). */
+  onStill?: (html: string) => void;
   className?: string;
 }) {
   const card = variant === "card";
   const frameName = `template-preview-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const rootRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const releaseRef = useRef<(() => void) | null>(null);
   const posted = useRef(false);
   const token = previewTokenFor(workspaceId, templateId);
@@ -225,6 +224,8 @@ export function TemplateLivePreview({
   const drawn = whole ? whole.theme : themeFrom && loaded ? themeFrom(theme, loaded.globalStyles) : theme;
   const shellJson = whole ? JSON.stringify(whole.shell) : "";
   const themeJson = drawn ? JSON.stringify(drawn) : "";
+  const sample = useMemo(() => (sampleFrom && loaded ? sampleFrom(loaded.globalStyles) : null), [sampleFrom, loaded]);
+  const wantsStill = onStill !== undefined;
   useEffect(() => {
     if (!slot || !tree) return;
     let cancelled = false;
@@ -240,6 +241,9 @@ export function TemplateLivePreview({
       (form.elements.namedItem("parentOrigin") as HTMLInputElement).value = shellJson ? window.location.origin : "";
       (form.elements.namedItem("colorMode") as HTMLInputElement).value = colorMode ?? "";
       (form.elements.namedItem("locale") as HTMLInputElement).value = locale ?? "";
+      (form.elements.namedItem("sample") as HTMLInputElement).value = sample ? JSON.stringify(sample) : "";
+      (form.elements.namedItem("reportTo") as HTMLInputElement).value = window.location.origin;
+      (form.elements.namedItem("still") as HTMLInputElement).value = wantsStill ? "1" : "";
       posted.current = true;
       form.submit();
     });
@@ -251,7 +255,28 @@ export function TemplateLivePreview({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [slot, tree, themeJson, shellJson, colorMode, locale]);
+  }, [slot, tree, themeJson, shellJson, colorMode, locale, sample, wantsStill]);
+
+  // What the storefront says of the page it drew for us (its lib/previewReport.ts).
+  const stillRef = useRef(onStill);
+  useEffect(() => {
+    stillRef.current = onStill;
+  }, [onStill]);
+  useEffect(() => {
+    if (!slot) return;
+    const heard = (event: MessageEvent) => {
+      if (event.source !== frameRef.current?.contentWindow || event.origin !== originOf(STOREFRONT_URL)) return;
+      const message = event.data as { type?: unknown; html?: unknown } | null;
+      if (message?.type === "zimos:painted") {
+        releaseRef.current?.();
+        setOutcome((o) => o ?? "ready");
+      } else if (message?.type === "zimos:still" && typeof message.html === "string") {
+        stillRef.current?.(message.html);
+      }
+    };
+    window.addEventListener("message", heard);
+    return () => window.removeEventListener("message", heard);
+  }, [slot]);
 
   function onFrameLoad(e: SyntheticEvent<HTMLIFrameElement>) {
     // An empty iframe fires a load for its initial blank document too — some
@@ -307,6 +332,7 @@ export function TemplateLivePreview({
           style={{ width: card ? "100%" : layoutWidth * scale }}
         >
           <iframe
+            ref={frameRef}
             name={frameName}
             title={title}
             onLoad={onFrameLoad}
@@ -334,6 +360,9 @@ export function TemplateLivePreview({
             <input type="hidden" name="parentOrigin" />
             <input type="hidden" name="colorMode" />
             <input type="hidden" name="locale" />
+            <input type="hidden" name="sample" />
+            <input type="hidden" name="reportTo" />
+            <input type="hidden" name="still" />
           </form>
         </div>
       )}

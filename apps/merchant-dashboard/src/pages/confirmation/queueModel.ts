@@ -7,7 +7,8 @@ import {
 import { IconClock, IconFailed, IconNoAnswer, IconSuccess, type IconComponent } from "@/components/icons";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { CONFIRM_ROLES, MANAGE_ROLES, minutesUntil } from "./confirmationRoles";
+import { hasPermission } from "@/lib/permissions";
+import { minutesUntil } from "./confirmationRoles";
 
 /**
  * What the queue knows about a task without asking the server: who may do
@@ -53,15 +54,14 @@ export function storeView(view: QueueView): void {
   }
 }
 
-/** What the viewer may do here, from their role key in this workspace. */
+/** What the viewer may do here, from their permissions in this workspace. */
 export function useQueueAbilities() {
   const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
-  const role = currentWorkspace?.role ?? "";
   return {
     userId: user?.id ?? null,
-    canConfirm: CONFIRM_ROLES.has(role),
-    canManage: MANAGE_ROLES.has(role),
+    canConfirm: hasPermission(currentWorkspace?.permissions, "orders.confirm"),
+    canManage: hasPermission(currentWorkspace?.permissions, "orders.manage"),
   };
 }
 

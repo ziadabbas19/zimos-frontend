@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { UserPlus } from "lucide-react";
-import { Alert, Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Alert, Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import type { AdminAgent } from "@store-builder/api-client";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { Modal } from "@/components/Modal";
 import { TextField } from "@/components/forms";
-import { Mono, Panel, Td, Th } from "@/components/Panel";
+import { Mono, Panel, Table, Td, Th } from "@/components/Panel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Toggle } from "@/components/Toggle";
 import { useToast } from "@/components/Toast";

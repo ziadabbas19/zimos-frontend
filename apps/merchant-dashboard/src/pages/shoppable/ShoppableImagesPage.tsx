@@ -4,6 +4,7 @@ import { shoppableImagesDelete, shoppableImagesList, shoppableImagesUpdate, type
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 import { DataState, SkeletonBar } from "@/components/DataState";
+import { RefreshFailed } from "@/components/RefreshFailed";
 import { EmptyState } from "@/components/EmptyState";
 import { IconCopy, IconDelete, IconEdit, IconExternal, IconEye, IconEyeOff, IconLink, IconPlus, IconSearch, IconShoppableImages } from "@/components/icons";
 import { ChipRow, ListToolbar, type ChipItem } from "@/components/list";
@@ -240,6 +241,7 @@ export function ShoppableImagesPage() {
           />
         ) : (
           <div className="flex flex-col gap-3">
+            <RefreshFailed list={list} />
             {/* A handful of pictures needs no tools over it: the search comes with a long gallery, the chips with a hidden image. */}
             {images.length >= SEARCH_FROM && (
               <ListToolbar search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: t.searchLabel }} />

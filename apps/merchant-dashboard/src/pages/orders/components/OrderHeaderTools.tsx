@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { IconArchive, IconCaretLeft, IconCaretRight, IconExperiment, IconMoreActions, IconPrint } from "@/components/icons";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@store-builder/ui";
-import { ordersInvoicePdf, ordersMeta, ordersNeighbors, ordersUpdateMeta, type Order } from "@store-builder/api-client";
+import { ordersInvoicePdf, ordersMeta, ordersNeighbors, ordersUpdateMeta, type Order, type OrderMeta } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -14,6 +14,8 @@ import { useToast } from "@/components/Toast";
 import { CopyButton } from "@/components/CopyButton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { usePermission } from "@/lib/usePermission";
+import { openPdf } from "../list/orderDocuments";
 import { useOrderErrorMessage } from "../orderErrors";
 import { lastOrdersListQuery } from "../orderListQuery";
 import { KitchenTicketButton, useKitchenTicket } from "./KitchenTicket";
@@ -89,14 +91,18 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-/** Opening an order marks it seen, once. Failures are silent: it is bookkeeping. */
-export function useMarkSeen(order: Order | null, onMarked: () => void) {
+/**
+ * Opening an order marks it seen, once. Failures are silent: it is bookkeeping.
+ * Nothing else on the order moves and its timeline has no row for it, so the
+ * page takes the answer (`onMarked`) instead of being read again.
+ */
+export function useMarkSeen(order: Order | null, onMarked: (seen: { id: string } & Pick<OrderMeta, "isSeen" | "seenAt">) => void) {
   const workspaceId = useWorkspaceId();
   const id = order?.id;
   const unseen = order ? !ordersMeta(order).isSeen : false;
   useEffect(() => {
     if (!id || !unseen) return;
-    ordersUpdateMeta(apiClient, workspaceId, id, { isSeen: true }).then(onMarked, () => undefined);
+    ordersUpdateMeta(apiClient, workspaceId, id, { isSeen: true }).then(({ isSeen, seenAt }) => onMarked({ id, isSeen, seenAt }), () => undefined);
     // Once per order opened; `onMarked` is not part of the trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspaceId, id, unseen]);
@@ -163,6 +169,7 @@ export function OrderMetaActions({ order, onChanged }: { order: Order; onChanged
   const [busy, setBusy] = useState(false);
   const { dir } = useLocale();
   const { currentWorkspace } = useWorkspace();
+  const canManage = usePermission("orders.manage");
   const kitchen = currentWorkspace?.businessType === "food";
   const ticket = useKitchenTicket(order);
 
@@ -179,10 +186,7 @@ export function OrderMetaActions({ order, onChanged }: { order: Order; onChanged
   async function openInvoice() {
     setInvoiceBusy(true);
     try {
-      const blob = await ordersInvoicePdf(apiClient, workspaceId, order.id);
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank", "noopener");
-      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      await openPdf(() => ordersInvoicePdf(apiClient, workspaceId, order.id));
     } catch (err) {
       const code = err && typeof err === "object" && "code" in err ? String((err as { code?: string }).code) : "";
       toast.error(code === "INVOICE_NOT_ISSUED" ? t.invoiceNone : errorMessage(err));
@@ -216,37 +220,41 @@ export function OrderMetaActions({ order, onChanged }: { order: Order; onChanged
       </Button>
       {/* A kitchen prints a ticket for every order: there it stays one press away. */}
       {kitchen && <KitchenTicketButton order={order} />}
-      <DirectionProvider direction={dir}>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button type="button" variant="outline" size="sm" className="min-h-11 gap-2" aria-busy={busy || undefined} />}>
-            <IconMoreActions className="size-[18px]" aria-hidden />
-            {t.tools}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="bottom" align="end" sideOffset={8} className="w-auto min-w-60 rounded-[1.125rem] p-1.5">
-            {!kitchen && (
-              <DropdownMenuItem onClick={ticket.print} disabled={ticket.disabled} title={ticket.title} className={ITEM}>
-                <IconPrint className={GLYPH} aria-hidden />
-                {ticket.label}
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem onClick={() => void toggleTest()} disabled={busy} className={ITEM}>
-              <IconExperiment className={GLYPH} aria-hidden />
-              {meta.isTest ? t.unmarkTest : t.markTest}
-            </DropdownMenuItem>
-            {meta.archivedAt ? (
-              <DropdownMenuItem onClick={() => void setArchived(false).catch((err) => toast.error(errorMessage(err)))} className={ITEM}>
-                <IconArchive className={GLYPH} aria-hidden />
-                {t.unarchive}
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onClick={() => setConfirmArchive(true)} className={ITEM}>
-                <IconArchive className={GLYPH} aria-hidden />
-                {t.archive}
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </DirectionProvider>
+      {(canManage || !kitchen) && (
+        <DirectionProvider direction={dir}>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button type="button" variant="outline" size="sm" className="min-h-11 gap-2" aria-busy={busy || undefined} />}>
+              <IconMoreActions className="size-[18px]" aria-hidden />
+              {t.tools}
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="bottom" align="end" sideOffset={8} className="w-auto min-w-60 rounded-[1.125rem] p-1.5">
+              {!kitchen && (
+                <DropdownMenuItem onClick={ticket.print} disabled={ticket.disabled} title={ticket.title} className={ITEM}>
+                  <IconPrint className={GLYPH} aria-hidden />
+                  {ticket.label}
+                </DropdownMenuItem>
+              )}
+              {canManage && (
+                <DropdownMenuItem onClick={() => void toggleTest()} disabled={busy} className={ITEM}>
+                  <IconExperiment className={GLYPH} aria-hidden />
+                  {meta.isTest ? t.unmarkTest : t.markTest}
+                </DropdownMenuItem>
+              )}
+              {!canManage ? null : meta.archivedAt ? (
+                <DropdownMenuItem onClick={() => void setArchived(false).catch((err) => toast.error(errorMessage(err)))} className={ITEM}>
+                  <IconArchive className={GLYPH} aria-hidden />
+                  {t.unarchive}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onClick={() => setConfirmArchive(true)} className={ITEM}>
+                  <IconArchive className={GLYPH} aria-hidden />
+                  {t.archive}
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </DirectionProvider>
+      )}
       <ConfirmDialog
         open={confirmArchive}
         title={t.archiveTitle}

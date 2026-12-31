@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { RefreshCw } from "lucide-react";
-import { Alert, Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Alert, Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import type { AdminWalletRefund, WalletRefundStatus } from "@store-builder/api-client";
 import { CanLink } from "@/components/Can";
 import { PageHeader } from "@/components/PageHeader";
@@ -8,7 +8,7 @@ import { P } from "@/lib/permissions";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { FilterChips, TextField } from "@/components/forms";
 import { Modal } from "@/components/Modal";
-import { Panel, Td, Th } from "@/components/Panel";
+import { Panel, Table, Td, Th } from "@/components/Panel";
 import { Status } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -16,7 +16,7 @@ import { useAsync } from "@/lib/useAsync";
 import * as adminApi from "@/lib/adminApi";
 import { getErrorMessage } from "@/lib/errors";
 import { formatDateTime, formatMinorMoneyExact, formatRelative } from "@/lib/format";
-import { REFUND_STATUS, refundActions } from "@/lib/walletRefunds";
+import { REFUND_STATUS, refundActions, refundStatusLabel } from "@/lib/walletRefunds";
 import { Pager } from "@/pages/BlocklistPage";
 
 type Filter = WalletRefundStatus | "all";
@@ -204,7 +204,7 @@ export function WalletRefundsPage() {
                         <span title={formatDateTime(r.createdAt)}>{formatRelative(r.createdAt)}</span>
                       </Td>
                       <Td>
-                        <Status value={REFUND_STATUS[r.status].badge} label={REFUND_STATUS[r.status].label} />
+                        <Status value={REFUND_STATUS[r.status].badge} label={refundStatusLabel(r.status)} />
                         {r.payoutReference && <span className="mt-1 block text-xs text-ink-soft">{fmt(t.ref, { ref: r.payoutReference })}</span>}
                         {r.adminNote && <span className="block text-xs text-ink-soft">{r.adminNote}</span>}
                       </Td>
@@ -250,10 +250,11 @@ export function WalletRefundsPage() {
 
 function RefundActionDialog({ action, onClose, onDone }: { action: Action; onClose: () => void; onDone: () => void }) {
   const t = useT(STRINGS);
+  const [busy, setBusy] = useState(false);
   return (
     <Modal
       open={action !== null}
-      onClose={onClose}
+      onClose={() => !busy && onClose()}
       title={action?.kind === "paid" ? t.paidTitle : t.rejectTitle}
       description={
         action?.kind === "paid"
@@ -261,18 +262,29 @@ function RefundActionDialog({ action, onClose, onDone }: { action: Action; onClo
           : t.rejectHelp
       }
     >
-      {action && <RefundActionForm key={`${action.kind}:${action.refund.id}`} action={action} onClose={onClose} onDone={onDone} />}
+      {action && <RefundActionForm key={`${action.kind}:${action.refund.id}`} action={action} busy={busy} setBusy={setBusy} onClose={onClose} onDone={onDone} />}
     </Modal>
   );
 }
 
-function RefundActionForm({ action, onClose, onDone }: { action: NonNullable<Action>; onClose: () => void; onDone: () => void }) {
+function RefundActionForm({
+  action,
+  busy,
+  setBusy,
+  onClose,
+  onDone,
+}: {
+  action: NonNullable<Action>;
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
+  onClose: () => void;
+  onDone: () => void;
+}) {
   const t = useT(STRINGS);
   const toast = useToast();
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const paid = action.kind === "paid";
 
   async function submit(e: FormEvent) {
@@ -294,6 +306,7 @@ function RefundActionForm({ action, onClose, onDone }: { action: NonNullable<Act
       onDone();
     } catch (err) {
       setError(getErrorMessage(err));
+    } finally {
       setBusy(false);
     }
   }

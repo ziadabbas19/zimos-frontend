@@ -113,7 +113,8 @@ export function ProductsTab({ workspaceId, range, onError }: TabProps) {
       header: t.page,
       cell: (row) => (
         <bdi dir="auto" className="font-medium text-ink">
-          {decodeURI(row.path)}
+          {/* The server decoded it already; one with a "%" of its own would not decode twice. */}
+          {row.path}
         </bdi>
       ),
     },
@@ -177,6 +178,7 @@ const DELIVERY_STRINGS = {
     carriers: "By courier",
     carriersHint: "The same orders, by the courier that carried them.",
     place: "Governorate",
+    noPlace: "No governorate",
     courier: "Courier",
     orders: "Orders",
     shipped: "Shipped",
@@ -217,6 +219,7 @@ const DELIVERY_STRINGS = {
     carriers: "حسب شركة الشحن",
     carriersHint: "نفس الطلبات، حسب الشركة التي حملتها.",
     place: "المحافظة",
+    noPlace: "بدون محافظة",
     courier: "شركة الشحن",
     orders: "الطلبات",
     shipped: "تم شحنها",
@@ -284,7 +287,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
     { key: "returns", header: t.returns, cell: (row) => <RateBar percent={row.returnRate} good={15} bad={30} inverted /> },
   ];
   const placeColumns: Column<PlaceRow>[] = [
-    { key: "name", header: t.place, cell: (row) => <span className="font-medium text-ink">{row.name}</span> },
+    { key: "name", header: t.place, cell: (row) => <span className="font-medium text-ink">{row.name || t.noPlace}</span> },
     ...shared<PlaceRow>().slice(0, 2),
     { key: "confirmation", header: t.confirmation, cell: (row) => <RateBar percent={row.confirmationRate} good={75} bad={55} /> },
     ...shared<PlaceRow>().slice(2),
@@ -347,7 +350,7 @@ export function DeliveryTab({ workspaceId, range, onError }: TabProps) {
             flush
             actions={<ExportButton workspaceId={workspaceId} report="governorates" range={range} onError={onError} />}
           >
-            <DataTable phoneCards={false} columns={placeColumns} rows={data.governorates} rowKey={(row) => row.name} minWidth="58rem" empty={empty} />
+            <DataTable phoneCards={false} columns={placeColumns} rows={data.governorates} rowKey={(row) => row.name ?? ""} minWidth="58rem" empty={empty} />
           </Section>
 
           <Section

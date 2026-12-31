@@ -227,4 +227,12 @@ describe("the summary before there is a cart", () => {
     expect(screen.queryByText(t.checkout.place)).toBeNull();
     expect(screen.queryByText(/0\.00/)).toBeNull();
   });
+
+  it("leads back to the payment of the order the cart became", () => {
+    cartState.override = { cart: null, isLoading: false };
+    sessionStorage.setItem("zimos_pay_waiting_ws1", "o1");
+    renderPage("en");
+    expect(screen.getByRole("link", { name: getDictionary("en").payment.resume }).getAttribute("href")).toMatch(/\/pay\/o1$/);
+    sessionStorage.clear();
+  });
 });

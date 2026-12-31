@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dayString, reportQuery, resolveReportRange, storeToday } from "./reportRange";
+import { rangeWindows, daysOfPeriod, formatWindow } from "./analytics";
+import { dayString, reportQuery, resolveReportRange, setStoreZone, storeToday } from "./reportRange";
+import { webDaysWindow, webRangeWindow } from "./webAnalytics";
 
 // Monday 21 December 2026, in the afternoon.
 const NOW = new Date(2026, 11, 21, 14, 30);
@@ -21,6 +23,46 @@ describe("the store's today", () => {
   it("is this device's when the zone is unknown", () => {
     vi.useFakeTimers({ now: NOW });
     expect(dayString(storeToday("Nowhere/Land"))).toBe("2026-12-21");
+  });
+});
+
+// Both zones, so one of them is not this device's wherever the tests run.
+describe("a period on the store's clock", () => {
+  afterEach(() => setStoreZone(undefined));
+
+  it.each([
+    ["Africa/Cairo", "2026-12-22", "2026-12-21T22:00:00.000Z", "2026-12-15T22:00:00.000Z"],
+    ["America/New_York", "2026-12-21", "2026-12-21T05:00:00.000Z", "2026-12-15T05:00:00.000Z"],
+  ])("begins at midnight in %s", (zone, today, midnight, week) => {
+    setStoreZone(zone);
+    const now = new Date("2026-12-21T22:30:00.000Z");
+    expect(at("range=today", now)).toMatchObject({ fromDay: today, toDay: today, from: midnight, to: now.toISOString() });
+    expect(at("range=7d", now).from).toBe(week);
+    expect(rangeWindows("7d", now.getTime()).current.from).toBe(week);
+    expect(daysOfPeriod("today", now.getTime())).toEqual({ fromDay: today, toDay: today });
+    expect(webRangeWindow("today", now.getTime()).from).toBe(midnight);
+    expect(webDaysWindow(today, today, now.getTime())!.from).toBe(midnight);
+  });
+
+  it("holds picked days whole, and the days they are compared with", () => {
+    setStoreZone("America/New_York");
+    const query = reportQuery(at("from=2026-12-01&to=2026-12-02&compare=custom&compareFrom=2026-06-01&compareTo=2026-06-30", new Date("2026-12-21T12:00:00Z")));
+    expect(query).toMatchObject({ from: "2026-12-01T05:00:00.000Z", to: "2026-12-03T05:00:00.000Z", compareFrom: "2026-06-01T04:00:00.000Z", compareTo: "2026-07-01T04:00:00.000Z" });
+    expect(formatWindow(query.from!, query.to!)).toMatch(/1.*2/);
+    expect(formatWindow(query.from!, query.to!)).not.toMatch(/3/);
+  });
+
+  it("goes back by the calendar when the clocks change", () => {
+    setStoreZone("Africa/Cairo");
+    // 24 April 2026 has no midnight in Egypt: it begins at 01:00, and is 23 hours long.
+    const { current, previous } = rangeWindows("yesterday", Date.parse("2026-04-25T10:00:00Z"));
+    expect(current).toEqual({ from: "2026-04-23T22:00:00.000Z", to: "2026-04-24T21:00:00.000Z" });
+    expect(previous).toEqual({ from: "2026-04-22T22:00:00.000Z", to: "2026-04-23T22:00:00.000Z" });
+  });
+
+  it("is this device's day for a zone the browser does not know", () => {
+    setStoreZone("Nowhere/Land");
+    expect(at("range=today").from).toBe(new Date(2026, 11, 21).toISOString());
   });
 });
 

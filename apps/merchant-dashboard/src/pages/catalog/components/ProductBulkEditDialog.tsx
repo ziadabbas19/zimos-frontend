@@ -16,8 +16,9 @@ import { BulkProgress } from "./BulkProgress";
  * Bulk edit of the products ticked in the list (SPEC §7.5): status, free
  * shipping, a collection, or the price of every variant. Only the rows the
  * merchant switched on are sent; the server applies them to all the products
- * or to none.
+ * of a request or to none, and takes 200 of them at a time.
  */
+const BULK_EDIT_MAX = 200;
 
 const STRINGS = {
   en: {
@@ -42,6 +43,8 @@ const STRINGS = {
     price_decrease_percent: "Decrease by %",
     priceHint: "Applies to every active variant of the selected products.",
     priceInvalid: "Enter a valid number.",
+    decreaseTooMuch: "Enter less than 100%: a full decrease would make them free.",
+    stopped: "{done} products were updated, then it stopped. Apply again for the other {left}.",
     nothing: "Choose at least one change.",
     cancel: "Cancel",
     apply: "Apply to {count} products",
@@ -73,6 +76,8 @@ const STRINGS = {
     price_decrease_percent: "تخفيض بنسبة %",
     priceHint: "يُطبَّق على كل المتغيرات النشطة للمنتجات المحددة.",
     priceInvalid: "أدخل رقمًا صحيحًا.",
+    decreaseTooMuch: "أدخل نسبة أقل من 100%؛ التخفيض الكامل يجعل المنتجات مجانية.",
+    stopped: "تم تحديث {done} منتج ثم توقّف التعديل. اضغط «تطبيق» مرة أخرى للباقي وعدده {left}.",
     nothing: "اختر تغييرًا واحدًا على الأقل.",
     cancel: "إلغاء",
     apply: "تطبيق على {count} منتج",
@@ -110,7 +115,10 @@ export function ProductBulkEditDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const count = productIds.length;
+  // Those already done stay done: after a stop half way, only the others go out again.
+  const [left, setLeft] = useState(productIds);
+  const started = left.length < productIds.length;
+  const count = left.length;
 
   async function apply() {
     const changes: CatalogBulkChanges = {};
@@ -123,6 +131,10 @@ export function ProductBulkEditDialog({
         setError(t.priceInvalid);
         return;
       }
+      if (priceMode === "decrease_percent" && value >= 100) {
+        setError(t.decreaseTooMuch);
+        return;
+      }
       changes.price = { mode: priceMode, value };
     }
     if (Object.keys(changes).length === 0) {
@@ -131,12 +143,18 @@ export function ProductBulkEditDialog({
     }
     setBusy(true);
     setError(null);
+    let rest = left;
     try {
-      const result = await catalogBulkEditProducts(apiClient, workspaceId, productIds, changes);
-      toast.success(result.updated === 1 ? t.doneOne : fmt(t.done, { count: result.updated }));
+      while (rest.length > 0) {
+        await catalogBulkEditProducts(apiClient, workspaceId, rest.slice(0, BULK_EDIT_MAX), changes);
+        rest = rest.slice(BULK_EDIT_MAX);
+        setLeft(rest);
+      }
+      toast.success(productIds.length === 1 ? t.doneOne : fmt(t.done, { count: productIds.length }));
       onDone();
     } catch (err) {
-      setError(errorMessage(err));
+      const done = productIds.length - rest.length;
+      setError(done > 0 ? `${fmt(t.stopped, { done, left: rest.length })} ${errorMessage(err)}` : errorMessage(err));
       setBusy(false);
     }
   }
@@ -144,12 +162,13 @@ export function ProductBulkEditDialog({
   return (
     <Modal
       open
-      onClose={busy ? () => {} : onClose}
+      // Closed after a stop half way, the list still has to show the ones that were changed.
+      onClose={busy ? () => {} : started ? onDone : onClose}
       title={count === 1 ? t.titleOne : fmt(t.title, { count })}
       description={t.description}
       footer={
         <>
-          <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+          <Button type="button" variant="outline" disabled={busy} onClick={started ? onDone : onClose}>
             {t.cancel}
           </Button>
           <Button type="button" disabled={busy} onClick={() => void apply()}>
@@ -236,7 +255,6 @@ export function ProductBulkEditDialog({
           <p className="text-xs text-ink-soft">{t.priceHint}</p>
         </div>
 
-        {/* One request, applied to all of them or to none: the bar shows it is under way. */}
         {busy && <BulkProgress label={fmt(t.updating, { count })} total={count} />}
         {error && <Alert variant="danger">{error}</Alert>}
       </div>

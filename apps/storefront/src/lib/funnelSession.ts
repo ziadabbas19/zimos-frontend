@@ -10,7 +10,8 @@ import type { FunnelRuntimeFollowOnOrder } from "@store-builder/api-client";
  *    different thing — one per tab, on purpose.)
  *  - The order placed on a checkout step. Once it exists it must never be
  *    placed again: if the advance after it fails (network, reload), the step
- *    only retries the advance with the same order id.
+ *    only retries the advance with the same order id. One whose online payment
+ *    never came is gone (`forgetPlacedOrder`): the step takes a new one.
  *  - Accepted upsell/downsell orders. The backend returns them once, on the
  *    advance that created them, and has no public endpoint to list them, so
  *    the thank-you step reads them from here.
@@ -19,7 +20,8 @@ import type { FunnelRuntimeFollowOnOrder } from "@store-builder/api-client";
  */
 
 const visitorKey = (workspaceId: string) => `zimos_funnel_visitor_${workspaceId}`;
-const placedKey = (sessionId: string) => `zimos_funnel_placed_${sessionId}`;
+const PLACED = "zimos_funnel_placed_";
+const placedKey = (sessionId: string) => `${PLACED}${sessionId}`;
 const followOnKey = (sessionId: string) => `zimos_funnel_orders_${sessionId}`;
 
 // Same-tab writes don't fire `storage`, so subscribers are told directly.
@@ -106,6 +108,18 @@ export interface PlacedOrder {
 
 export function rememberPlacedOrder(sessionId: string, order: PlacedOrder) {
   write(placedKey(sessionId), JSON.stringify(order));
+}
+
+/** The order was cancelled unpaid: the funnel step it was placed on asks again. */
+export function forgetPlacedOrder(orderId: string) {
+  try {
+    const keys = Object.keys(window.localStorage).filter((key) => key.startsWith(PLACED) && parsePlaced(read(key))?.id === orderId);
+    if (keys.length === 0) return;
+    keys.forEach(remove);
+    window.dispatchEvent(new Event(CHANGE));
+  } catch {
+    /* storage disabled */
+  }
 }
 
 export function rememberFollowOn(sessionId: string, order: FunnelRuntimeFollowOnOrder) {

@@ -4,7 +4,7 @@ import { websiteCopyCreate, websiteCopyRename, type Website } from "@store-build
 import { Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@store-builder/ui";
 import { IconCopy, IconDelete, IconEdit, IconLayers, IconMoreActions, IconPlus, type IconComponent } from "@/components/icons";
 import { HelpMark } from "@/components/HelpMark";
-import { TemplateLivePreview } from "@/components/TemplateLivePreview";
+import { StorePicture } from "@/components/StorePicture";
 import { useToast } from "@/components/Toast";
 import { ViewLink } from "@/components/ViewLink";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -91,8 +91,6 @@ function CopyRow({ site, onAsk }: { site: Website; onAsk: (asking: Asking) => vo
   );
   // Drawn in the look it was kept with, not the one the store wears today.
   const look = useMemo(() => withLookDraft(currentWorkspace, details.data?.lookDraft), [currentWorkspace, details.data]);
-  const homeJson = details.data?.home ? JSON.stringify(details.data.home) : null;
-  const home = useMemo(() => (homeJson ? JSON.parse(homeJson) : null), [homeJson]);
   const theme = useMemo(() => lookToPreview(look), [look]);
   const sketch = <ThemeSketch theme={look.storeTheme} mode="light" accent={accentOf(look)} title={name} className="h-full" />;
   const editTo = `/website/${site.id}/edit`;
@@ -106,11 +104,17 @@ function CopyRow({ site, onAsk }: { site: Website; onAsk: (asking: Asking) => vo
   return (
     <li className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0">
       <div className="relative aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-xl bg-paper-sunken ring-1 ring-line" aria-hidden>
-        {details.data ? (
-          <TemplateLivePreview workspaceId={workspaceId} templateId={`copy:${site.id}`} page={home} theme={theme} locale={storeLanguageOf(currentWorkspace)} title={name} aspect="16/10" prompt fallback={sketch} />
-        ) : (
-          <div className="absolute inset-0">{sketch}</div>
-        )}
+        <StorePicture
+          workspaceId={workspaceId}
+          picture={`copy:${site.id}`}
+          home={details.data ? details.data.home : undefined}
+          // As they are saved: the look read from them numbers its menu entries anew each time.
+          madeFrom={[currentWorkspace?.name, currentWorkspace?.logoUrl, currentWorkspace?.themeSettings, details.data?.lookDraft]}
+          theme={theme}
+          locale={storeLanguageOf(currentWorkspace)}
+          title={name}
+          sketch={sketch}
+        />
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink" title={name}>

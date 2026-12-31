@@ -10,23 +10,6 @@ import {
 import type { Locale } from "@/i18n/LocaleContext";
 
 /**
- * Role keys that manage couriers and shipments. Connecting a courier needs
- * shipping.manage; creating, updating, syncing and labelling a shipment
- * need orders.manage. The system roles holding either are the same three
- * (Backend core/security/permissions.js SYSTEM_ROLES; owner holds "*").
- * The dashboard only sees the role key, so a custom role reads as view-only,
- * and a 403 flips an editable screen to view-only.
- */
-export const SHIPPING_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager", "order_operator"]);
-
-/**
- * Role keys holding users.manage, which GET /members needs. Used only to
- * put a name to "who acknowledged a manual cancel"; any other role (or a
- * 403) falls back to "a team member".
- */
-export const TEAM_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager"]);
-
-/**
  * Couriers whose name is refused as a manual courier name even on a store
  * that hasn't connected them (the adapter's reserveNameWhenUnconnected,
  * which GET /carriers doesn't expose). Every other courier's name is

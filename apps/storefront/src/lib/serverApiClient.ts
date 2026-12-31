@@ -1,7 +1,8 @@
 import { cookies, headers } from "next/headers";
-import { postedLocale } from "./editorView";
+import { postedLocale, postedSample } from "./editorView";
 import { LOCALE_COOKIE, parseLocale } from "./i18n";
 import { ApiClient, createMemoryTokenStorage } from "@store-builder/api-client";
+import { sampleFetch } from "./sampleStore";
 import { serverApiBase, serverApiFetch } from "./serverApiBase";
 import { STORE_PREVIEW_HEADER, isTokenShaped } from "./storePreview";
 
@@ -46,5 +47,8 @@ export async function createServerStorefrontApiClient() {
   // in it where the store has them translated (the originals otherwise).
   const locale = (await postedLocale()) ?? parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   if (locale) defaultHeaders["X-Store-Locale"] = locale;
-  return new ApiClient({ baseUrl: serverApiBase(), tokenStorage: createMemoryTokenStorage(), defaultHeaders, fetch: serverApiFetch });
+  // A template's preview in the dashboard is drawn with the template's own products (lib/sampleStore).
+  const sample = await postedSample();
+  const send = sample ? sampleFetch(sample, (input, init) => serverApiFetch(String(input), init)) : serverApiFetch;
+  return new ApiClient({ baseUrl: serverApiBase(), tokenStorage: createMemoryTokenStorage(), defaultHeaders, fetch: send });
 }

@@ -21,6 +21,37 @@ const STRINGS = {
   },
 } satisfies Messages;
 
+/** What a page load needs first could not be read: the session stays, and the page offers to try again. */
+export function LoadUnavailable({ title, body, onRetry }: { title: string; body: string; onRetry: () => Promise<void> }) {
+  const t = useT(STRINGS);
+  const [busy, setBusy] = useState(false);
+
+  async function tryAgain() {
+    setBusy(true);
+    try {
+      await onRetry();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <div role="alert" className="w-full max-w-sm rounded-[var(--radius-card)] border border-line bg-paper-raised p-6 text-center shadow-sm">
+        <h1 className="font-display text-base font-semibold text-ink">{title}</h1>
+        <p className="mt-2 text-sm text-ink-soft">{body}</p>
+        <div className="mt-5 flex flex-col items-center gap-2">
+          <Button onClick={tryAgain} disabled={busy} className="w-full">
+            {busy ? <ZLoader size="sm" /> : null}
+            {t.retry}
+          </Button>
+          <SignOutButton className="min-h-11 cursor-pointer text-sm text-ink-soft hover:text-danger hover:underline">{t.signOut}</SignOutButton>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ProtectedRoute() {
   const { status, user, needsPlan } = useAuth();
   const location = useLocation();
@@ -53,30 +84,5 @@ export function ProtectedRoute() {
 function AccountUnavailable() {
   const t = useT(STRINGS);
   const { retry } = useAuth();
-  const [busy, setBusy] = useState(false);
-
-  async function tryAgain() {
-    setBusy(true);
-    try {
-      await retry();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <div role="alert" className="w-full max-w-sm rounded-[var(--radius-card)] border border-line bg-paper-raised p-6 text-center shadow-sm">
-        <h1 className="font-display text-base font-semibold text-ink">{t.title}</h1>
-        <p className="mt-2 text-sm text-ink-soft">{t.body}</p>
-        <div className="mt-5 flex flex-col items-center gap-2">
-          <Button onClick={tryAgain} disabled={busy} className="w-full">
-            {busy ? <ZLoader size="sm" /> : null}
-            {t.retry}
-          </Button>
-          <SignOutButton className="min-h-11 cursor-pointer text-sm text-ink-soft hover:text-danger hover:underline">{t.signOut}</SignOutButton>
-        </div>
-      </div>
-    </div>
-  );
+  return <LoadUnavailable title={t.title} body={t.body} onRetry={retry} />;
 }

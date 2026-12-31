@@ -15,6 +15,11 @@ const STRINGS = {
   },
 } satisfies Messages;
 
+const minorOf = (text: string) => {
+  const value = Number(text);
+  return Number.isFinite(value) && value > 0 ? Math.min(Math.round(value * 100), 100000000) : 0;
+};
+
 /**
  * A custom field's `priceDeltaAmount` (catalog/customFieldPricing.js), typed
  * in the store's currency and kept in minor units.
@@ -23,7 +28,9 @@ export function CustomFieldPriceInput({ field, onChange }: { field: CustomField;
   const t = useT(STRINGS);
   const id = useId();
   const stored = customFieldPrice(field);
-  const [text, setText] = useState(stored ? String(stored / 100) : "");
+  const [typed, setTyped] = useState("");
+  // What was typed, while it is what the field holds: after a discard or another field in its place, the price it has.
+  const text = minorOf(typed) === (stored || 0) ? typed : String(stored / 100);
 
   return (
     <div className="space-y-1.5">
@@ -33,18 +40,14 @@ export function CustomFieldPriceInput({ field, onChange }: { field: CustomField;
       </div>
       <Input
         id={id}
-        type="number"
         inputMode="decimal"
-        min={0}
-        step="0.01"
         dir="ltr"
         placeholder="0"
         value={text}
         onChange={(e) => {
-          setText(e.target.value);
-          const value = Number(e.target.value);
-          const minor = Number.isFinite(value) && value > 0 ? Math.min(Math.round(value * 100), 100000000) : 0;
-          onChange({ priceDeltaAmount: minor || undefined } as Partial<CustomField>);
+          const next = e.target.value.replace(/[^\d.]/g, "");
+          setTyped(next);
+          onChange({ priceDeltaAmount: minorOf(next) || undefined } as Partial<CustomField>);
         }}
       />
     </div>

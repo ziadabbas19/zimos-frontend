@@ -30,9 +30,10 @@ import {
 } from "./bulkDelete";
 
 /**
- * Deletes many products at once, by the single delete's rules
- * (ProductRemoveDialog): archive them, or delete them for good — a product
- * with orders, or sold in a funnel, is skipped and listed with the reason.
+ * Deletes many products at once: archives them, and on the Archived tab deletes
+ * them for good — a product with orders, or sold in a funnel, is skipped and
+ * listed with the reason. Only archived products go for good in bulk, so many
+ * live ones are never lost to one press.
  * The server takes a chunk per request (bulkDelete.ts); this dialog sends
  * them one after another, shows how far it got, and can stop or go on.
  */
@@ -41,10 +42,9 @@ const STRINGS = {
   en: {
     title: "Delete {count} products?",
     titleOne: "Delete 1 product?",
-    description: "Choose whether to archive them or delete them for good.",
     archiveHeading: "Archive",
     archiveBody:
-      "Hidden from your store, and no new orders. Orders and history are kept, and you can restore them from the Archived tab.",
+      "Hidden from your store, and no new orders. Orders and history are kept, and you can restore them from the Archived tab. To delete them for good, archive them first, then delete them from that tab.",
     deleteHeading: "Delete permanently",
     deleteBody:
       "Removes the products with their variants and offers. Products that have orders or are sold in a funnel are skipped, and you'll see which.",
@@ -65,9 +65,9 @@ const STRINGS = {
     reason_in_funnel: "Sold in a funnel: remove it from the funnel first",
     reason_not_found: "Not found: it may have been deleted already",
     reason_already_archived: "Already archived",
+    reason_not_archived: "Not archived: archive it first, then delete it for good",
     unnamed: "A product",
     more: "…and {count} more",
-    archiveInstead: "Archive the {count} with orders instead",
     failed: "The delete stopped: {error}",
     soFar: "So far: {deleted} done, {skipped} skipped.",
     timeout: "the server took too long to answer. Some of the last products may have been done anyway.",
@@ -78,10 +78,9 @@ const STRINGS = {
   ar: {
     title: "حذف {count} منتج؟",
     titleOne: "حذف منتج واحد؟",
-    description: "اختر أرشفة المنتجات أو حذفها نهائيًا.",
     archiveHeading: "أرشفة",
     archiveBody:
-      "تختفي من متجرك ويتوقف استقبال طلبات جديدة عليها. تبقى الطلبات والسجل كما هي، ويمكنك استعادتها من تبويب المؤرشف.",
+      "تختفي من متجرك ويتوقف استقبال طلبات جديدة عليها. تبقى الطلبات والسجل كما هي، ويمكنك استعادتها من تبويب المؤرشف. لحذفها نهائيًا، أرشفها أولًا ثم احذفها من ذلك التبويب.",
     deleteHeading: "حذف نهائي",
     deleteBody:
       "يحذف المنتجات مع متغيراتها وعروضها. المنتجات التي عليها طلبات أو المستخدمة في مسار بيع يتم تخطيها، وستعرف أيها.",
@@ -102,9 +101,9 @@ const STRINGS = {
     reason_in_funnel: "مستخدم في مسار بيع: احذفه من المسار أولًا",
     reason_not_found: "غير موجود: ربما تم حذفه بالفعل",
     reason_already_archived: "مؤرشف بالفعل",
+    reason_not_archived: "غير مؤرشف: أرشفه أولًا ثم احذفه نهائيًا",
     unnamed: "منتج",
     more: "…و{count} أخرى",
-    archiveInstead: "أرشفة الـ {count} التي عليها طلبات بدلًا من ذلك",
     failed: "توقف الحذف: {error}",
     soFar: "حتى الآن: تمت معالجة {deleted}، وتخطي {skipped}.",
     timeout: "استغرق الخادم وقتًا طويلًا في الرد. ربما تمت معالجة بعض المنتجات الأخيرة بالفعل.",
@@ -124,26 +123,25 @@ const EMPTY: BulkDeleteTotals = { deleted: 0, skipped: [], processed: 0 };
 
 interface Props {
   target: BulkDeleteTarget;
-  /** The Archived tab: only the permanent delete, as for one archived product. */
+  /** The Archived tab: the permanent delete, as for one archived product. Everywhere else the products are archived. */
   archivedOnly: boolean;
   onClose: () => void;
   /** Products were archived or deleted: refresh the list and clear the selection. */
   onDone: () => void;
 }
 
-export function ProductBulkDeleteDialog({ target: initialTarget, archivedOnly, onClose, onDone }: Props) {
+export function ProductBulkDeleteDialog({ target, archivedOnly, onClose, onDone }: Props) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const errorMessage = useErrorMessage();
-  const [target, setTarget] = useState(initialTarget);
-  const [mode, setMode] = useState<CatalogBulkDeleteMode>(archivedOnly ? "permanent" : "archive");
+  const mode: CatalogBulkDeleteMode = archivedOnly ? "permanent" : "archive";
   const [typed, setTyped] = useState("");
   const [phase, setPhase] = useState<Phase>("confirm");
   const [totals, setTotals] = useState<BulkDeleteTotals>(EMPTY);
   const [waitSeconds, setWaitSeconds] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [stopped, setStopped] = useState(false);
-  const position = useRef<BulkDeletePosition>(firstPosition(initialTarget));
+  const position = useRef<BulkDeletePosition>(firstPosition(target));
   const run = useRef<AbortController | null>(null);
   // A run was started: even one stopped midway may have changed products
   // (the server finishes the chunk it was given), so closing refreshes the list.
@@ -155,7 +153,7 @@ export function ProductBulkDeleteDialog({ target: initialTarget, archivedOnly, o
 
   useEffect(() => () => run.current?.abort(), []);
 
-  async function go(runMode: CatalogBulkDeleteMode, runTarget: BulkDeleteTarget, from: BulkDeletePosition, startTotals: BulkDeleteTotals) {
+  async function go(from: BulkDeletePosition, startTotals: BulkDeleteTotals) {
     const controller = new AbortController();
     run.current = controller;
     started.current = true;
@@ -167,7 +165,7 @@ export function ProductBulkDeleteDialog({ target: initialTarget, archivedOnly, o
     setTotals(sum);
 
     for (;;) {
-      const request = nextRequest(runMode, runTarget, position.current);
+      const request = nextRequest(mode, target, position.current);
       if (!request) break;
       try {
         const result = await withTimeout(CHUNK_TIMEOUT_MS, controller.signal, (signal) =>
@@ -214,13 +212,6 @@ export function ProductBulkDeleteDialog({ target: initialTarget, archivedOnly, o
     else onClose();
   }
 
-  function archiveInstead(ids: string[]) {
-    const next: BulkDeleteTarget = { kind: "ids", ids };
-    setTarget(next);
-    setMode("archive");
-    void go("archive", next, firstPosition(next), EMPTY);
-  }
-
   const title = count === 1 ? t.titleOne : fmt(t.title, { count });
 
   if (phase === "confirm") {
@@ -229,7 +220,6 @@ export function ProductBulkDeleteDialog({ target: initialTarget, archivedOnly, o
         open
         onClose={close}
         title={title}
-        description={archivedOnly ? undefined : t.description}
         footer={
           <>
             <Button variant="outline" onClick={close}>
@@ -238,33 +228,27 @@ export function ProductBulkDeleteDialog({ target: initialTarget, archivedOnly, o
             <Button
               variant={mode === "permanent" ? "danger" : "primary"}
               disabled={!confirmed}
-              onClick={() => void go(mode, target, firstPosition(target), EMPTY)}
+              onClick={() => void go(firstPosition(target), EMPTY)}
             >
               {fmt(mode === "permanent" ? t.confirmDelete : t.confirmArchive, { count })}
             </Button>
           </>
         }
       >
-        <div className="space-y-3" role="radiogroup">
-          {!archivedOnly && (
-            <ModeOption
-              checked={mode === "archive"}
-              onSelect={() => setMode("archive")}
-              heading={t.archiveHeading}
-              body={t.archiveBody}
+        <div className="space-y-3">
+          {archivedOnly ? (
+            <ModeNote
+              heading={t.deleteHeading}
+              body={
+                <>
+                  {t.deleteBody} <strong className="font-medium text-danger">{t.deleteWarning}</strong>
+                </>
+              }
+              danger
             />
+          ) : (
+            <ModeNote heading={t.archiveHeading} body={t.archiveBody} />
           )}
-          <ModeOption
-            checked={mode === "permanent"}
-            onSelect={() => setMode("permanent")}
-            heading={t.deleteHeading}
-            body={
-              <>
-                {t.deleteBody} <strong className="font-medium text-danger">{t.deleteWarning}</strong>
-              </>
-            }
-            danger
-          />
           {needsWord && (
             <div className="space-y-1.5 pt-1">
               <Label htmlFor="bulk-delete-word">{fmt(t.typeToConfirm, { word: t.word })}</Label>
@@ -310,7 +294,7 @@ export function ProductBulkDeleteDialog({ target: initialTarget, archivedOnly, o
       footer={
         <>
           {phase === "error" && (
-            <Button variant="outline" onClick={() => void go(mode, target, position.current, totals)}>
+            <Button variant="outline" onClick={() => void go(position.current, totals)}>
               {t.tryAgain}
             </Button>
           )}
@@ -332,37 +316,18 @@ export function ProductBulkDeleteDialog({ target: initialTarget, archivedOnly, o
           </Alert>
         )}
         <SkippedList skipped={totals.skipped} t={t} />
-        {phase === "finished" && mode === "permanent" && <ArchiveInstead skipped={totals.skipped} t={t} onArchive={archiveInstead} />}
       </div>
     </Modal>
   );
 }
 
-function ModeOption({
-  checked,
-  onSelect,
-  heading,
-  body,
-  danger = false,
-}: {
-  checked: boolean;
-  onSelect: () => void;
-  heading: string;
-  body: ReactNode;
-  danger?: boolean;
-}) {
+/** What the button will do, said before it is pressed. */
+function ModeNote({ heading, body, danger = false }: { heading: string; body: ReactNode; danger?: boolean }) {
   return (
-    <label
-      className={`flex cursor-pointer gap-3 rounded-[0.5rem] border p-4 ${
-        checked ? (danger ? "border-danger" : "border-primary") : danger ? "border-danger/30" : "border-line"
-      }`}
-    >
-      <input type="radio" name="bulk-delete-mode" className="mt-1 size-4 accent-primary" checked={checked} onChange={onSelect} />
-      <span>
-        <span className={`block font-medium ${danger ? "text-danger" : "text-ink"}`}>{heading}</span>
-        <span className="mt-1 block text-sm text-ink-soft">{body}</span>
-      </span>
-    </label>
+    <div className={`rounded-[0.5rem] border p-4 ${danger ? "border-danger" : "border-line"}`}>
+      <p className={`font-medium ${danger ? "text-danger" : "text-ink"}`}>{heading}</p>
+      <p className="mt-1 text-sm text-ink-soft">{body}</p>
+    </div>
   );
 }
 
@@ -386,16 +351,5 @@ function SkippedList({ skipped, t }: { skipped: CatalogBulkDeleteSkip[]; t: Stri
         )}
       </ul>
     </div>
-  );
-}
-
-/** Products the permanent delete skipped for their orders can still be archived, as one product can. */
-function ArchiveInstead({ skipped, t, onArchive }: { skipped: CatalogBulkDeleteSkip[]; t: Strings; onArchive: (ids: string[]) => void }) {
-  const ids = skipped.filter((item) => item.reason === "has_orders").map((item) => item.id);
-  if (ids.length === 0) return null;
-  return (
-    <Button type="button" variant="outline" onClick={() => onArchive(ids)}>
-      {fmt(t.archiveInstead, { count: ids.length })}
-    </Button>
   );
 }

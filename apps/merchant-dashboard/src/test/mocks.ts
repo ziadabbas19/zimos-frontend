@@ -81,6 +81,7 @@ export interface WorkspaceMock {
   workspaces: Workspace[];
   currentWorkspace: Workspace | null;
   loading: boolean;
+  error: unknown;
   selectWorkspace: Mock<(id: string) => void>;
   createWorkspace: Mock<(name: string, slug?: string) => Promise<CreateWorkspaceResult>>;
   refresh: Mock<() => Promise<void>>;
@@ -108,6 +109,7 @@ export function resetMocks() {
     workspaces: [testWorkspace],
     currentWorkspace: testWorkspace,
     loading: false,
+    error: null,
     selectWorkspace: vi.fn(),
     createWorkspace: vi.fn(async () => ({ workspace: testWorkspace })),
     refresh: vi.fn(async () => undefined),

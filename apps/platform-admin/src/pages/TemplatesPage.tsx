@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, History, Pencil, Plus, Trash2 } from "lucide-react";
-import { Alert, Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Alert, Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import type {
   AdminTemplate as Template,
   AdminTemplateInput as TemplateInput,
@@ -13,7 +13,7 @@ import { Drawer } from "@/components/Drawer";
 import { Modal } from "@/components/Modal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { FilterChips, SelectField, TextAreaField, TextField } from "@/components/forms";
-import { JsonBlock, Mono, Panel, Td, Th } from "@/components/Panel";
+import { JsonBlock, Mono, Panel, Table, Td, Th } from "@/components/Panel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Toggle } from "@/components/Toggle";
 import { useToast } from "@/components/Toast";

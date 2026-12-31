@@ -41,6 +41,17 @@ describe("Returns while shopper returns are switched off", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("offers the next step on a card that stays after it was approved", async () => {
+    api.listReturns.mockResolvedValue([ret]);
+    api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
+    api.moderateReturn.mockResolvedValue({ ...ret, status: "approved" });
+    const { user } = renderWithProviders(<ReturnsPage />);
+
+    await user.click(await screen.findByRole("button", { name: "All" }));
+    await user.click(await screen.findByRole("button", { name: "Approve" }));
+    expect(await screen.findByRole("button", { name: "Restock units" })).toBeEnabled();
+  });
+
   it("has «View order» beside the return's buttons: the order's page, in the same tab", async () => {
     api.listReturns.mockResolvedValue([ret]);
     api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });

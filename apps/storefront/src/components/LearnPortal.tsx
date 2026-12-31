@@ -15,6 +15,7 @@ import {
   type StudentLesson,
   type StudentLessonRow,
 } from "@store-builder/api-client";
+import { normalizePhone, toLatinDigits } from "@/lib/egypt";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { useCopy, useStore } from "@/lib/StoreContext";
 import { arCount } from "@/lib/arabicCount";
@@ -44,6 +45,8 @@ const STRINGS = {
     expiredCode: "That code has expired. Ask for a new one.",
     tooMany: "Too many attempts. Try again in a few minutes.",
     error: "Something went wrong. Try again.",
+    retry: "Try again",
+    notSaved: "This wasn't saved. Try again.",
     noCourses: "You have no courses yet.",
     progress: (done: number, total: number) => `${done} of ${total} ${total === 1 ? "lesson" : "lessons"} done`,
     open: "Open",
@@ -79,6 +82,8 @@ const STRINGS = {
     expiredCode: "انتهت صلاحية الكود. اطلب كودًا جديدًا.",
     tooMany: "محاولات كثيرة. حاول مرة أخرى بعد بضع دقائق.",
     error: "حدثت مشكلة. حاول مرة أخرى.",
+    retry: "حاول مرة أخرى",
+    notSaved: "لم يتم الحفظ. حاول مرة أخرى.",
     noCourses: "ليست لديك دورات بعد.",
     progress: (done: number, total: number) => `أكملت ${arNum(done)} من أصل ${arCount(total, { one: "درس واحد", two: "درسين", few: "دروس", many: "درسًا", single: "درس" })}`,
     open: "افتح",
@@ -138,6 +143,20 @@ function problemText(t: T, err: unknown): string {
   return t.error;
 }
 
+/** Something that did not load, with the way to ask for it again. */
+function LoadFailed({ t, onRetry }: { t: T; onRetry: () => void }) {
+  return (
+    <div className="space-y-3 text-center">
+      <p role="alert" className="text-sm text-ink-soft">
+        {t.error}
+      </p>
+      <button type="button" className={btnSecondary} onClick={onRetry}>
+        {t.retry}
+      </button>
+    </div>
+  );
+}
+
 function SignIn({ workspaceId, t, onToken }: { workspaceId: string; t: T; onToken: (token: string) => void }) {
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
@@ -152,10 +171,10 @@ function SignIn({ workspaceId, t, onToken }: { workspaceId: string; t: T; onToke
     try {
       const client = createStorefrontApiClient();
       if (step === "phone") {
-        await learnRequestCode(client, workspaceId, phone.trim());
+        await learnRequestCode(client, workspaceId, normalizePhone(phone));
         setStep("code");
       } else {
-        onToken((await learnVerify(client, workspaceId, phone.trim(), code.trim())).token);
+        onToken((await learnVerify(client, workspaceId, normalizePhone(phone), toLatinDigits(code).trim())).token);
       }
     } catch (err) {
       setError(problemText(t, err));
@@ -207,6 +226,8 @@ export function LearnHome({ workspaceId }: { workspaceId: string }) {
   const t = useCopy(STRINGS);
   const { token, setToken, ready } = useStudentToken(workspaceId);
   const [courses, setCourses] = useState<StudentCourse[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!token) {
@@ -218,13 +239,16 @@ export function LearnHome({ workspaceId }: { workspaceId: string }) {
       .then((found) => {
         if (!cancelled) setCourses(found);
       })
-      .catch(() => {
-        if (!cancelled) setToken(null);
+      .catch((err) => {
+        if (cancelled) return;
+        // Only a sign-in that is over signs out; a lost connection asks to try again.
+        if (err instanceof ApiError && err.status === 401) setToken(null);
+        else setFailed(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [token, workspaceId, setToken]);
+  }, [token, workspaceId, setToken, tries]);
 
   if (!ready) return null;
   if (!token) {
@@ -243,7 +267,15 @@ export function LearnHome({ workspaceId }: { workspaceId: string }) {
           {t.signOut}
         </button>
       </div>
-      {courses === null ? (
+      {courses === null && failed ? (
+        <LoadFailed
+          t={t}
+          onRetry={() => {
+            setFailed(false);
+            setTries((n) => n + 1);
+          }}
+        />
+      ) : courses === null ? (
         <StoreLoader label={t.loading} />
       ) : courses.length === 0 ? (
         <p className="text-sm text-ink-soft">{t.noCourses}</p>
@@ -313,6 +345,10 @@ export function LearnCourse({ workspaceId, slug }: { workspaceId: string; slug: 
   const [signingIn, setSigningIn] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [reload, setReload] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [lessonFailed, setLessonFailed] = useState(false);
+  const [lessonTries, setLessonTries] = useState(0);
+  const [notSaved, setNotSaved] = useState(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -322,7 +358,9 @@ export function LearnCourse({ workspaceId, slug }: { workspaceId: string; slug: 
         if (!cancelled) setOutline(found);
       })
       .catch((err) => {
-        if (!cancelled && err instanceof ApiError && err.status === 404) setMissing(true);
+        if (cancelled) return;
+        if (err instanceof ApiError && err.status === 404) setMissing(true);
+        else setFailed(true);
       });
     return () => {
       cancelled = true;
@@ -341,17 +379,30 @@ export function LearnCourse({ workspaceId, slug }: { workspaceId: string; slug: 
         if (!cancelled) setLesson(found);
       })
       .catch(() => {
-        if (!cancelled) setCurrent(null);
+        if (!cancelled) setLessonFailed(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [current, workspaceId, slug, token]);
+  }, [current, workspaceId, slug, token, lessonTries]);
+
+  function openLesson(row: StudentLessonRow) {
+    setLessonFailed(false);
+    setNotSaved(false);
+    setCurrent(row);
+  }
 
   async function toggleDone() {
     if (!current || !token) return;
-    await learnSetCompleted(createStorefrontApiClient(), workspaceId, slug, current.id, token, !current.completed).catch(() => undefined);
-    setCurrent({ ...current, completed: !current.completed });
+    const { id, completed } = current;
+    setNotSaved(false);
+    try {
+      await learnSetCompleted(createStorefrontApiClient(), workspaceId, slug, id, token, !completed);
+      // Another lesson may be open by now.
+      setCurrent((now) => (now?.id === id ? { ...now, completed: !completed } : now));
+    } catch {
+      setNotSaved(true);
+    }
     setReload((n) => n + 1);
   }
 
@@ -383,7 +434,17 @@ export function LearnCourse({ workspaceId, slug }: { workspaceId: string; slug: 
   if (!outline) {
     return (
       <div className={`${container} py-10`}>
-        <StoreLoader label={t.loading} className="mx-auto" />
+        {failed ? (
+          <LoadFailed
+            t={t}
+            onRetry={() => {
+              setFailed(false);
+              setReload((n) => n + 1);
+            }}
+          />
+        ) : (
+          <StoreLoader label={t.loading} className="mx-auto" />
+        )}
       </div>
     );
   }
@@ -430,7 +491,15 @@ export function LearnCourse({ workspaceId, slug }: { workspaceId: string; slug: 
                 {t.buy}
               </StoreLink>
             )}
-            <button type="button" className={btnSecondary} onClick={() => setSigningIn(true)}>
+            <button
+              type="button"
+              className={btnSecondary}
+              onClick={() => {
+                // A sign-in that is over reads as "not enrolled": the old one goes, or the form would not open.
+                setToken(null);
+                setSigningIn(true);
+              }}
+            >
               {t.haveIt}
             </button>
           </div>
@@ -441,6 +510,14 @@ export function LearnCourse({ workspaceId, slug }: { workspaceId: string; slug: 
         <section className={`${card} min-h-64 p-5`}>
           {!current ? (
             <p className="text-sm text-ink-soft">{t.choose}</p>
+          ) : !lesson && lessonFailed ? (
+            <LoadFailed
+              t={t}
+              onRetry={() => {
+                setLessonFailed(false);
+                setLessonTries((n) => n + 1);
+              }}
+            />
           ) : !lesson ? (
             <StoreLoader label={t.loading} />
           ) : (
@@ -474,6 +551,11 @@ export function LearnCourse({ workspaceId, slug }: { workspaceId: string; slug: 
                   <button type="button" className={btnSecondary} onClick={() => void toggleDone()}>
                     {current.completed ? t.undone : t.done}
                   </button>
+                  {notSaved && (
+                    <p role="alert" className="mt-2 text-sm text-danger">
+                      {t.notSaved}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -502,7 +584,7 @@ export function LearnCourse({ workspaceId, slug }: { workspaceId: string; slug: 
                         type="button"
                         disabled={!row.open}
                         aria-current={active ? "true" : undefined}
-                        onClick={() => setCurrent(row)}
+                        onClick={() => openLesson(row)}
                         className={`flex w-full items-start gap-2 rounded-lg px-2 py-2 text-start text-sm ${
                           active ? "bg-primary-soft text-ink" : "text-ink hover:bg-paper"
                         } ${row.open ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}

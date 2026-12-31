@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Button } from "@store-builder/ui";
 import {
   funnelsList,
@@ -15,7 +15,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Select } from "@/components/Select";
 import { FilterTabs } from "@/components/FilterTabs";
@@ -24,6 +24,9 @@ import { DataState } from "@/components/DataState";
 import { LoadMore } from "@/components/LoadMore";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatDateTime } from "@/lib/dates";
+import { EditorLocaleContext } from "@/pages/website/editor/editorUi";
+import { ProductPickerField } from "@/pages/website/editor/ProductPickerField";
+import { usePermission } from "@/lib/usePermission";
 
 /**
  * The parts of the webhooks screen added for SPEC §16.1: the per-endpoint
@@ -104,19 +107,14 @@ type FilterKind = "all" | "product" | "funnel";
 export function WebhookFilterField({ value, onChange }: { value: WebhookFilter | null; onChange: (next: WebhookFilter | null) => void }) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
+  const { locale } = useLocale();
   const [kind, setKind] = useState<FilterKind>("all");
-  const products = useAsync(
-    async () => (kind === "product" ? (await apiClient.listProducts(workspaceId, { limit: 100 })).products : []),
-    [workspaceId, kind]
-  );
   const funnels = useAsync(async () => (kind === "funnel" ? funnelsList(apiClient, workspaceId) : []), [workspaceId, kind]);
 
   function pickKind(next: FilterKind) {
     setKind(next);
     onChange(null);
   }
-  const selected = kind === "product" ? value?.productIds[0] ?? "" : kind === "funnel" ? value?.funnelIds[0] ?? "" : "";
-  const options: Array<{ id: string; name: string }> = kind === "product" ? products.data ?? [] : kind === "funnel" ? funnels.data ?? [] : [];
 
   return (
     <fieldset className="space-y-2">
@@ -126,31 +124,31 @@ export function WebhookFilterField({ value, onChange }: { value: WebhookFilter |
         <option value="product">{t.filterProduct}</option>
         <option value="funnel">{t.filterFunnel}</option>
       </Select>
-      {kind !== "all" && (
-        <>
-          <Select
-            aria-label={kind === "product" ? t.pickProduct : t.pickFunnel}
-            value={selected}
-            onChange={(e) =>
-              onChange(
-                e.target.value
-                  ? kind === "product"
-                    ? { productIds: [e.target.value], funnelIds: [] }
-                    : { productIds: [], funnelIds: [e.target.value] }
-                  : null
-              )
-            }
-          >
-            <option value="">{kind === "product" ? t.pickProduct : t.pickFunnel}</option>
-            {options.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.name}
-              </option>
-            ))}
-          </Select>
-          <p className="text-xs text-ink-soft">{t.filterHint}</p>
-        </>
+      {kind === "product" && (
+        <EditorLocaleContext.Provider value={locale === "ar" ? "ar" : "en"}>
+          <ProductPickerField
+            kind="product"
+            label={t.pickProduct}
+            value={value?.productIds[0] ?? ""}
+            onChange={(id) => onChange(id ? { productIds: [id], funnelIds: [] } : null)}
+          />
+        </EditorLocaleContext.Provider>
       )}
+      {kind === "funnel" && (
+        <Select
+          aria-label={t.pickFunnel}
+          value={value?.funnelIds[0] ?? ""}
+          onChange={(e) => onChange(e.target.value ? { productIds: [], funnelIds: [e.target.value] } : null)}
+        >
+          <option value="">{t.pickFunnel}</option>
+          {(funnels.data ?? []).map((funnel) => (
+            <option key={funnel.id} value={funnel.id}>
+              {funnel.name}
+            </option>
+          ))}
+        </Select>
+      )}
+      {kind !== "all" && <p className="text-xs text-ink-soft">{t.filterHint}</p>}
     </fieldset>
   );
 }
@@ -199,8 +197,14 @@ export function WebhookDeliveryLog() {
   const [more, setMore] = useState(false);
   const [sending, setSending] = useState<string | null>(null);
 
+  // The filter on screen: an answer for one picked before it is not shown under it.
+  const shown = useRef("");
+  shown.current = `${workspaceId} ${status}`;
+
   const first = useAsync(async () => {
+    const asked = `${workspaceId} ${status}`;
     const page = await webhooksDeliveryLog(apiClient, workspaceId, { status, limit: PAGE });
+    if (shown.current !== asked) return page;
     setRows(page.deliveries);
     setCursor(page.nextCursor);
     return page;
@@ -208,9 +212,11 @@ export function WebhookDeliveryLog() {
 
   async function loadMore() {
     if (!cursor) return;
+    const asked = shown.current;
     setMore(true);
     try {
       const page = await webhooksDeliveryLog(apiClient, workspaceId, { status, limit: PAGE, before: cursor });
+      if (shown.current !== asked) return;
       setRows((prev) => [...prev, ...page.deliveries]);
       setCursor(page.nextCursor);
     } catch (err) {
@@ -305,10 +311,12 @@ export function ResendToWebhookButton({ orderId }: { orderId: string }) {
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
+  const canResend = usePermission("webhooks.manage");
   const [available, setAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (!canResend) return;
     let alive = true;
     developersListWebhooks(apiClient, workspaceId)
       .then((list) => alive && setAvailable(list.endpoints.some((endpoint) => endpoint.isActive)))
@@ -316,7 +324,7 @@ export function ResendToWebhookButton({ orderId }: { orderId: string }) {
     return () => {
       alive = false;
     };
-  }, [workspaceId]);
+  }, [workspaceId, canResend]);
 
   if (!available) return null;
 

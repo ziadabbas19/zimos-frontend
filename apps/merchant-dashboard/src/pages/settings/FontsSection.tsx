@@ -11,6 +11,7 @@ import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { hasPermission } from "@/lib/permissions";
 import { inLanguage, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { FontPairField } from "@/components/fonts/FontPairField";
@@ -27,8 +28,6 @@ import { FontPairField } from "@/components/fonts/FontPairField";
  * changes. Sections, elements and single products can have their own fonts
  * too (the website editor and the product page).
  */
-
-const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager", "editor"]);
 
 /** What the two fonts are shown on: each line is in its font's own language, whatever the page's. */
 const SAMPLE = {
@@ -121,7 +120,7 @@ export function FontsSection() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
+  const editable = hasPermission(currentWorkspace?.permissions, "website.edit") && !forbidden;
   const dirty = !same(draft, saved);
   useReportDirty(editable && dirty);
   const wearsTemplate = typeof currentWorkspace?.themeSettings?.xsLook === "string";

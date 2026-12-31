@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@store-builder/ui";
 import { IconClock } from "@/components/icons";
 import { funnelExtrasDiscardDraft, funnelExtrasGetDraft, funnelExtrasSaveDraft } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { formatDate } from "@/lib/format";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { isChangedElsewhere, mayBeDone } from "./funnelAdapter";
 
 /**
  * The funnel map's auto-saved draft (SPEC §9.2 "Saving"). Unsaved work is
@@ -14,7 +15,10 @@ import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
  * draft.
  *
  * The draft is the editor's own state, stored as it is under `ui`; the server
- * keeps it without interpreting it.
+ * keeps it without interpreting it. Each save names the draft it was made over,
+ * as the store editor's do (website/editor/shell/useEditorDocument.ts): when the
+ * same funnel was worked on in another tab, nothing more is sent until the
+ * merchant chooses (`changed`: `newer`, `keep`).
  */
 
 const STRINGS = {
@@ -51,6 +55,16 @@ export function useFunnelDraft<T>({
 }) {
   const [offered, setOffered] = useState<{ ui: T; at: string } | null>(null);
   const looked = useRef<string | null>(null);
+  const [changed, setChanged] = useState(false);
+  /** Which stored draft the next save is made over; undefined: it goes in whatever is there. */
+  const version = useRef<string | undefined>(undefined);
+  // One request at a time: a save sent over another still on its way would look like someone else's work.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const inTurn = useCallback(<R,>(job: () => Promise<R>): Promise<R> => {
+    const turn = queue.current.then(job);
+    queue.current = turn.catch(() => undefined);
+    return turn;
+  }, []);
   // While an offer is on screen nothing is auto-saved over it.
   const offering = offered !== null;
 
@@ -61,7 +75,9 @@ export function useFunnelDraft<T>({
     let cancelled = false;
     funnelExtrasGetDraft<{ ui?: T }>(apiClient, workspaceId, funnelId)
       .then((res) => {
-        if (!cancelled && res.draft?.ui && res.draftUpdatedAt) setOffered({ ui: res.draft.ui, at: res.draftUpdatedAt });
+        if (cancelled) return;
+        version.current = res.draftVersion;
+        if (res.draft?.ui && res.draftUpdatedAt) setOffered({ ui: res.draft.ui, at: res.draftUpdatedAt });
       })
       .catch(() => {
         /* no draft to offer */
@@ -71,25 +87,58 @@ export function useFunnelDraft<T>({
     };
   }, [ready, workspaceId, funnelId]);
 
+  const store = useCallback(
+    (ui: T) =>
+      inTurn(async () => {
+        try {
+          const saved = await funnelExtrasSaveDraft(apiClient, workspaceId, funnelId, { ui }, version.current);
+          version.current = saved.draftVersion;
+          return true;
+        } catch (err) {
+          /* the next change tries again */
+          if (isChangedElsewhere(err)) setChanged(true);
+          // It may be this very save that is stored: the next one must not be taken for someone else's.
+          else if (mayBeDone(err)) version.current = undefined;
+          return false;
+        }
+      }),
+    [inTurn, workspaceId, funnelId]
+  );
+
   // Auto-save a few seconds after the last change.
   const json = dirty && state ? JSON.stringify(state) : null;
   useEffect(() => {
-    if (!json || offering || !funnelId) return;
-    const timer = window.setTimeout(() => {
-      void funnelExtrasSaveDraft(apiClient, workspaceId, funnelId, { ui: JSON.parse(json) }).catch(() => {
-        /* the next change tries again */
-      });
-    }, AUTOSAVE_MS);
+    if (!json || offering || changed || !funnelId) return;
+    const timer = window.setTimeout(() => void store(JSON.parse(json) as T), AUTOSAVE_MS);
     return () => window.clearTimeout(timer);
-  }, [json, offering, workspaceId, funnelId]);
+  }, [json, offering, changed, store, funnelId]);
 
   /** Forget the draft: after a real save, or when the merchant starts over. */
   function discard() {
     setOffered(null);
-    void funnelExtrasDiscardDraft(apiClient, workspaceId, funnelId).catch(() => undefined);
+    void inTurn(async () => {
+      version.current = undefined;
+      version.current = (await funnelExtrasDiscardDraft(apiClient, workspaceId, funnelId))?.draftVersion;
+    }).catch(() => undefined);
   }
 
-  return { offered, discard, dismiss: () => setOffered(null) };
+  /** "Show the newer version": the draft another tab left, or null when there is none (it was saved for real there). Throws when it can't be read. */
+  const newer = () =>
+    inTurn(async () => {
+      const res = await funnelExtrasGetDraft<{ ui?: T }>(apiClient, workspaceId, funnelId);
+      version.current = res.draftVersion;
+      setChanged(false);
+      return res.draft?.ui ?? null;
+    });
+
+  /** "Keep mine": this state goes over the newer one. */
+  const keep = (ui: T) => {
+    version.current = undefined;
+    setChanged(false);
+    return store(ui);
+  };
+
+  return { offered, discard, dismiss: () => setOffered(null), changed, newer, keep };
 }
 
 /**

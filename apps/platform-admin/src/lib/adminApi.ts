@@ -98,6 +98,7 @@ import type {
   HealthProbeResult,
 } from "@store-builder/api-client";
 import { apiClient } from "./apiClient";
+import { getActiveLocale } from "@/i18n/activeLocale";
 import { ApiError, getErrorMessage } from "./errors";
 import { PLATFORM_CURRENCY } from "./format";
 import { P, type Can } from "./permissions";
@@ -125,9 +126,9 @@ export interface AdminSubscriptionRow extends AdminSubscription {
 }
 
 /** Asked only of an account that can read the plans; anyone else gets the default currency. */
-async function planCurrencies(can: Can): Promise<Map<string, string>> {
+async function planCurrencies(can: Can, asked?: Promise<AdminPlan[]>): Promise<Map<string, string>> {
   if (!can(P.PLANS_VIEW)) return new Map();
-  const plans = await apiClient.adminListPlans().catch(() => [] as AdminPlan[]);
+  const plans = await (asked ?? apiClient.adminListPlans()).catch(() => [] as AdminPlan[]);
   return new Map(plans.map((p) => [p.id, p.currency]));
 }
 
@@ -149,13 +150,14 @@ function withCurrency(
  * The subscriptions call is allowed to fail on its own, and is not made for an
  * account that can't read them: the workspace list is still worth showing
  * without billing columns, so either way this degrades to `subscription: null`
- * rather than failing the whole page.
+ * rather than failing the whole page. A page that asks for the plans itself
+ * passes that request as `plans`, so they are not asked for twice.
  */
-export async function listWorkspaceRows(can: Can): Promise<AdminWorkspaceRow[]> {
+export async function listWorkspaceRows(can: Can, plans?: Promise<AdminPlan[]>): Promise<AdminWorkspaceRow[]> {
   const [workspaces, subscriptions, currencies] = await Promise.all([
     apiClient.adminListWorkspaces(),
     can(P.SUBSCRIPTIONS_VIEW) ? apiClient.adminListSubscriptions().catch(() => [] as AdminSubscription[]) : ([] as AdminSubscription[]),
-    planCurrencies(can),
+    planCurrencies(can, plans),
   ]);
 
   const byWorkspace = new Map<string, AdminSubscriptionRow>();
@@ -254,6 +256,21 @@ export function listFlags(): Promise<AdminFeatureFlag[]> {
 
 export function saveFlag(input: AdminFeatureFlagInput): Promise<AdminFeatureFlag> {
   return apiClient.adminSaveFeatureFlag(input);
+}
+
+/**
+ * Changes a part of a flag. The API writes a flag whole, so the change is put
+ * on the flag as it stands now: from the copy on screen, one switch would undo
+ * what another admin changed since the page was opened.
+ */
+export async function changeFlag(
+  flagId: string,
+  change: (flag: AdminFeatureFlag) => Partial<Pick<AdminFeatureFlag, "enabled" | "rollout" | "targetWorkspaceIds">>
+): Promise<AdminFeatureFlag> {
+  const flag = (await listFlags()).find((f) => f.id === flagId);
+  if (!flag) throw new Error(getActiveLocale() === "ar" ? "حُذفت هذه الميزة. حدّث الصفحة." : "This flag was deleted. Refresh the page.");
+  const { id, key, description, enabled, rollout, targetWorkspaceIds } = flag;
+  return saveFlag({ id, key, description, enabled, rollout, targetWorkspaceIds, ...change(flag) });
 }
 
 export async function deleteFlag(flagId: string): Promise<void> {
@@ -531,8 +548,8 @@ export function endAgentLink(linkId: string, note?: string): Promise<AdminAgentL
   return apiClient.adminEndAgentLink(linkId, note);
 }
 
-export function listAgentLinkRequests(): Promise<AdminAgentLinkRequestPage> {
-  return apiClient.adminListAgentLinkRequests();
+export function listAgentLinkRequests(params: { offset?: number } = {}): Promise<AdminAgentLinkRequestPage> {
+  return apiClient.adminListAgentLinkRequests({ limit: REFERRAL_CODE_PAGE_SIZE, ...params });
 }
 
 export function approveAgentLinkRequest(requestId: string): Promise<AdminAgentLinkResult> {
@@ -656,9 +673,10 @@ export function setBillingCycle(workspaceId: string, billingCycle: "monthly" | "
 
 export function grantSpecialTerms(
   workspaceId: string,
-  payload: AdminSpecialTermsInput
-): Promise<AdminWorkspaceCharges & { term: AdminSpecialTerm }> {
-  return apiClient.adminGrantSpecialTerms(workspaceId, payload);
+  payload: AdminSpecialTermsInput,
+  idempotencyKey?: string
+): Promise<AdminWorkspaceCharges & { term: AdminSpecialTerm; replayed?: boolean }> {
+  return apiClient.adminGrantSpecialTerms(workspaceId, payload, idempotencyKey);
 }
 
 // --------------------------------------------------------------- store access

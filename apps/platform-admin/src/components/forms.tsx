@@ -113,7 +113,7 @@ interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "
  * round button that clears it once something is typed (the browser's own
  * clear cross is hidden, so there is one way to clear, not two).
  */
-export function SearchInput({ value, onChange, className, placeholder = "Search…", ...props }: SearchInputProps) {
+export function SearchInput({ value, onChange, className, placeholder = commonText().search, ...props }: SearchInputProps) {
   const hasText = value !== "";
   return (
     <label

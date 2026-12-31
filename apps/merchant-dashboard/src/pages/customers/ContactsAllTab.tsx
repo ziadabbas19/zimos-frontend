@@ -30,6 +30,7 @@ import { Modal } from "@/components/Modal";
 import { Select } from "@/components/Select";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
+import { usePermission } from "@/lib/usePermission";
 import { CONTACT_STRINGS, contactErrorCode, parseTagInput } from "./contactStrings";
 import { DeliveryRateBar } from "./DeliveryRateBar";
 
@@ -172,6 +173,9 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
   const [adding, setAdding] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const canManage = usePermission("customers.manage");
+  // The file carries whole phone numbers.
+  const canExport = usePermission("customers.reveal_sensitive");
   const filtered = Boolean(q || type || tag || segmentId);
   const filterCount = [type, tag, segmentId].filter(Boolean).length;
 
@@ -316,14 +320,18 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
             search={{ value: search, onChange: setSearch, placeholder: t.searchPlaceholder, label: common.search }}
             filters={{ count: filterCount, onOpen: () => setFiltersOpen(true) }}
           >
-            <Button variant="outline" className="h-11" disabled={exporting} onClick={() => void exportCsv()}>
-              <IconDownload className="size-4" aria-hidden />
-              {exporting ? t.exporting : common.exportCsv}
-            </Button>
-            <Button className="h-11" onClick={() => setAdding(true)}>
-              <IconUserAdd className="size-4" aria-hidden />
-              {t.add}
-            </Button>
+            {canExport && (
+              <Button variant="outline" className="h-11" disabled={exporting} onClick={() => void exportCsv()}>
+                <IconDownload className="size-4" aria-hidden />
+                {exporting ? t.exporting : common.exportCsv}
+              </Button>
+            )}
+            {canManage && (
+              <Button className="h-11" onClick={() => setAdding(true)}>
+                <IconUserAdd className="size-4" aria-hidden />
+                {t.add}
+              </Button>
+            )}
           </ListToolbar>
         }
       >
@@ -343,10 +351,12 @@ export function ContactsAllTab({ segmentId, onSegmentChange }: { segmentId: stri
                     title={t.emptyTitle}
                     description={t.emptyDescription}
                     action={
-                      <Button onClick={() => setAdding(true)}>
-                        <IconUserAdd className="size-4" aria-hidden />
-                        {t.add}
-                      </Button>
+                      canManage && (
+                        <Button onClick={() => setAdding(true)}>
+                          <IconUserAdd className="size-4" aria-hidden />
+                          {t.add}
+                        </Button>
+                      )
                     }
                   />
                 )

@@ -19,6 +19,7 @@ import {
   type AiTranslateOutput,
   type Product,
 } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -414,7 +415,7 @@ function PageTool({ onDone }: { onDone: () => void }) {
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const gen = useGeneration("page", onDone);
-  const products = useAsync(() => apiClient.listProducts(workspaceId, { limit: 100 }).then((r) => r.products), [workspaceId]);
+  const products = useAsync(() => listAllProducts(workspaceId).then((r) => r.products), [workspaceId]);
   const [productId, setProductId] = useState("");
   const [audience, setAudience] = useState("");
   const [template, setTemplate] = useState<"classic" | "problem_solution" | "short">("classic");

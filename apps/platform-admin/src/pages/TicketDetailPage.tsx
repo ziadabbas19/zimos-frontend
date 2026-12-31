@@ -20,11 +20,66 @@ import { useAsync } from "@/lib/useAsync";
 import { getErrorMessage } from "@/lib/errors";
 import * as adminApi from "@/lib/adminApi";
 import { formatDateTime, formatRelative } from "@/lib/format";
-import { PRIORITY_LABEL, STATUS_LABEL, priorityBadge } from "@/lib/tickets";
+import { TICKET_PRIORITIES, TICKET_STATUSES, priorityBadge, ticketPriorityLabel, ticketStatusLabel } from "@/lib/tickets";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+
+const STRINGS = {
+  en: {
+    replySent: "Reply sent.",
+    updated: "Ticket updated.",
+    tickets: "Support tickets",
+    opened: "{store} · {category} · opened {when} by {who}",
+    deletedWorkspace: "Deleted workspace",
+    aDeletedUser: "a deleted user",
+    deletedUser: "Deleted user",
+    conversation: "Conversation",
+    platformTeam: "· platform team",
+    merchant: "· merchant",
+    closed: "This ticket is closed. Re-open it from its Status box to reply.",
+    reply: "Reply",
+    replyHelp: "The merchant sees replies signed “Zimos support”.",
+    message: "Message",
+    thenSet: "Then set the ticket to",
+    sending: "Sending…",
+    send: "Send reply",
+    ticket: "Ticket",
+    status: "Status",
+    priority: "Priority",
+    workspace: "Workspace",
+    openedBy: "Opened by",
+    lastMessage: "Last message",
+  },
+  ar: {
+    replySent: "أُرسل الرد.",
+    updated: "تم تحديث التذكرة.",
+    tickets: "تذاكر الدعم",
+    opened: "{store} · {category} · فُتحت {when} بواسطة {who}",
+    deletedWorkspace: "متجر محذوف",
+    aDeletedUser: "مستخدم محذوف",
+    deletedUser: "مستخدم محذوف",
+    conversation: "المحادثة",
+    platformTeam: "· فريق المنصة",
+    merchant: "· التاجر",
+    closed: "هذه التذكرة مغلقة. أعد فتحها من خانة الحالة للرد.",
+    reply: "الرد",
+    replyHelp: "يرى التاجر الردود بتوقيع \"Zimos support\".",
+    message: "الرسالة",
+    thenSet: "ثم اجعل التذكرة",
+    sending: "جارٍ الإرسال…",
+    send: "إرسال الرد",
+    ticket: "التذكرة",
+    status: "الحالة",
+    priority: "الأولوية",
+    workspace: "المتجر",
+    openedBy: "فتحها",
+    lastMessage: "آخر رسالة",
+  },
+} satisfies Messages;
 
 type ReplyStatus = Exclude<SupportTicketStatus, "closed">;
 
 export function TicketDetailPage() {
+  const tx = useT(STRINGS);
   const { id = "" } = useParams();
   const toast = useToast();
   const { can } = useAuth();
@@ -52,7 +107,7 @@ export function TicketDetailPage() {
       });
       setReply("");
       setAfter("pending");
-      toast.success("Reply sent.");
+      toast.success(tx.replySent);
     } catch (err) {
       setReplyError(getErrorMessage(err));
     } finally {
@@ -68,7 +123,7 @@ export function TicketDetailPage() {
         if (!prev) throw new Error("Ticket not loaded.");
         return { ...prev, ticket: updated };
       });
-      toast.success("Ticket updated.");
+      toast.success(tx.updated);
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -79,34 +134,39 @@ export function TicketDetailPage() {
   return (
     <div>
       <PageHeader
-        title={ticket?.subject ?? "Ticket"}
+        title={ticket?.subject ?? tx.ticket}
         titleBadge={
           ticket ? (
             <>
-              <Status value={ticket.status} label={STATUS_LABEL[ticket.status]} />
+              <Status value={ticket.status} label={ticketStatusLabel(ticket.status)} />
               {raised && <StatusBadge tone={raised.tone}>{raised.label}</StatusBadge>}
             </>
           ) : undefined
         }
         description={
           ticket
-            ? `${ticket.workspaceName ?? "Deleted workspace"} · ${ticket.category} · opened ${formatRelative(ticket.createdAt)} by ${ticket.createdBy ?? "a deleted user"}`
+            ? fmt(tx.opened, {
+                store: ticket.workspaceName ?? tx.deletedWorkspace,
+                category: ticket.category,
+                when: formatRelative(ticket.createdAt),
+                who: ticket.createdBy ?? tx.aDeletedUser,
+              })
             : undefined
         }
-        back={{ to: "/tickets", label: "Support tickets" }}
+        back={{ to: "/tickets", label: tx.tickets }}
       />
       <DataState loading={loading && !data} error={error} onRetry={() => void refresh()}>
         {data && ticket && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
             <div className="space-y-4">
-              <Panel title="Conversation" flush>
+              <Panel title={tx.conversation} flush>
                 <ol className="divide-y divide-line">
                   {data.messages.map((m) => (
                     <li key={m.id} className={cn("px-4 py-4", m.authorType === "admin" && "bg-primary-soft/40")}>
                       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-xs text-ink-soft">
                         <span>
-                          <span className="font-semibold text-ink">{m.authorName ?? "Deleted user"}</span>{" "}
-                          {m.authorType === "admin" ? "· platform team" : "· merchant"}
+                          <span className="font-semibold text-ink">{m.authorName ?? tx.deletedUser}</span>{" "}
+                          {m.authorType === "admin" ? tx.platformTeam : tx.merchant}
                           {m.authorEmail ? ` · ${m.authorEmail}` : ""}
                         </span>
                         <span title={formatDateTime(m.createdAt)}>{formatRelative(m.createdAt)}</span>
@@ -118,13 +178,13 @@ export function TicketDetailPage() {
               </Panel>
 
               {!canManage ? null : ticket.status === "closed" ? (
-                <Alert>This ticket is closed. Re-open it from the panel on the right to reply.</Alert>
+                <Alert>{tx.closed}</Alert>
               ) : (
-                <Panel title="Reply" description="The merchant sees replies signed “Zimos support”.">
+                <Panel title={tx.reply} description={tx.replyHelp}>
                   <form onSubmit={send} className="space-y-3">
                     {replyError && <Alert variant="danger">{replyError}</Alert>}
                     <TextAreaField
-                      label="Message"
+                      label={tx.message}
                       required
                       rows={5}
                       maxLength={5000}
@@ -133,17 +193,17 @@ export function TicketDetailPage() {
                     />
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <SelectField
-                        label="Then set the ticket to"
+                        label={tx.thenSet}
                         className="w-60"
                         value={after}
                         onChange={(e) => setAfter(e.target.value as ReplyStatus)}
                       >
-                        <option value="pending">{STATUS_LABEL.pending}</option>
-                        <option value="resolved">{STATUS_LABEL.resolved}</option>
-                        <option value="open">{STATUS_LABEL.open}</option>
+                        <option value="pending">{ticketStatusLabel("pending")}</option>
+                        <option value="resolved">{ticketStatusLabel("resolved")}</option>
+                        <option value="open">{ticketStatusLabel("open")}</option>
                       </SelectField>
                       <Button type="submit" disabled={sending || !reply.trim()}>
-                        <Send /> {sending ? "Sending…" : "Send reply"}
+                        <Send /> {sending ? tx.sending : tx.send}
                       </Button>
                     </div>
                   </form>
@@ -151,31 +211,31 @@ export function TicketDetailPage() {
               )}
             </div>
 
-            <Panel title="Ticket" className="h-fit">
+            <Panel title={tx.ticket} className="h-fit">
               <div className="space-y-4">
                 {canManage && (
                   <>
                     <SelectField
-                      label="Status"
+                      label={tx.status}
                       value={ticket.status}
                       disabled={saving}
                       onChange={(e) => void update({ status: e.target.value as SupportTicketStatus })}
                     >
-                      {(Object.keys(STATUS_LABEL) as SupportTicketStatus[]).map((s) => (
+                      {TICKET_STATUSES.map((s) => (
                         <option key={s} value={s}>
-                          {STATUS_LABEL[s]}
+                          {ticketStatusLabel(s)}
                         </option>
                       ))}
                     </SelectField>
                     <SelectField
-                      label="Priority"
+                      label={tx.priority}
                       value={ticket.priority}
                       disabled={saving}
                       onChange={(e) => void update({ priority: e.target.value as SupportTicketPriority })}
                     >
-                      {(Object.keys(PRIORITY_LABEL) as SupportTicketPriority[]).map((p) => (
+                      {TICKET_PRIORITIES.map((p) => (
                         <option key={p} value={p}>
-                          {PRIORITY_LABEL[p]}
+                          {ticketPriorityLabel(p)}
                         </option>
                       ))}
                     </SelectField>
@@ -184,26 +244,26 @@ export function TicketDetailPage() {
                 <dl className={cn("space-y-2 text-sm", canManage && "border-t border-line pt-3")}>
                   {!canManage && (
                     <div className="flex justify-between gap-2">
-                      <dt className="text-ink-soft">Priority</dt>
-                      <dd>{PRIORITY_LABEL[ticket.priority]}</dd>
+                      <dt className="text-ink-soft">{tx.priority}</dt>
+                      <dd>{ticketPriorityLabel(ticket.priority)}</dd>
                     </div>
                   )}
                   <div className="flex justify-between gap-2">
-                    <dt className="text-ink-soft">Workspace</dt>
+                    <dt className="text-ink-soft">{tx.workspace}</dt>
                     <dd>
                       <CanLink permission={P.WORKSPACES_VIEW} to={`/workspaces/${ticket.workspaceId}`} className="hover:text-primary">
-                        {ticket.workspaceName ?? "Deleted"}
+                        {ticket.workspaceName ?? tx.deletedWorkspace}
                       </CanLink>
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-ink-soft">Opened by</dt>
+                    <dt className="text-ink-soft">{tx.openedBy}</dt>
                     <dd className="truncate" title={ticket.createdByEmail}>
-                      {ticket.createdBy ?? "Deleted user"}
+                      {ticket.createdBy ?? tx.deletedUser}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-ink-soft">Last message</dt>
+                    <dt className="text-ink-soft">{tx.lastMessage}</dt>
                     <dd>{formatRelative(ticket.lastMessageAt)}</dd>
                   </div>
                 </dl>

@@ -1,8 +1,6 @@
 "use client";
 
-import { botGuardFields } from "./botGuard";
-import { adMatchFields } from "./adMatch";
-import { withCheckoutOtp } from "./checkoutOtp";
+import { sendOrder, type OrderAttemptRef } from "./orderAttempt";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { storefrontPaymentMethodsFor, type ApiClient, type CheckoutPayload, type CheckoutResult, type StorefrontPaymentMethod } from "@store-builder/api-client";
 import { saveOrderSnapshot, snapshotFromOrder } from "./commerce";
@@ -109,6 +107,34 @@ export function getPaymentReturn(workspaceId: string, orderId: string): string |
   }
 }
 
+// The order this tab was sent to the payment page for: its cart is gone, so a shopper who comes Back is led to its payment.
+const waitingKey = (workspaceId: string) => `zimos_pay_waiting_${workspaceId}`;
+
+export function getUnpaidOrder(workspaceId: string): string | null {
+  try {
+    return window.sessionStorage.getItem(waitingKey(workspaceId));
+  } catch {
+    return null;
+  }
+}
+
+/** Paid, turned into cash on delivery or cancelled: nothing is waiting any more. */
+export function forgetUnpaidOrder(workspaceId: string, orderId: string) {
+  try {
+    if (getUnpaidOrder(workspaceId) === orderId) window.sessionStorage.removeItem(waitingKey(workspaceId));
+  } catch {
+    /* storage disabled */
+  }
+}
+
+function saveUnpaidOrder(workspaceId: string, orderId: string) {
+  try {
+    window.sessionStorage.setItem(waitingKey(workspaceId), orderId);
+  } catch {
+    /* storage disabled */
+  }
+}
+
 // --------------------------------------------------------------- methods
 
 /**
@@ -151,22 +177,28 @@ export function paymentPageUrl(basePath: string, orderId: string): string {
  * payment page, which offers a retry or cash on delivery.
  */
 export async function placeOnlineOrder({
+  attempt,
   client,
   workspaceId,
   basePath,
   payload,
   method,
   cartToken,
+  cart,
   visitorId,
   returnTo,
   shopperToken,
 }: {
+  /** The form's, so pressing again after a lost answer is the same order (lib/orderAttempt). */
+  attempt: OrderAttemptRef;
   client: ApiClient;
   workspaceId: string;
   basePath: string;
   payload: CheckoutPayload;
   method: StorefrontPaymentMethod;
   cartToken?: string;
+  /** With `cartToken`: the cart's lines, which tell a changed cart from the same one. */
+  cart?: unknown;
   /** Owns any photo answering a product's custom field. */
   visitorId?: string;
   /** A store-relative path the payment page sends the shopper on to once paid (a funnel's next step). */
@@ -175,30 +207,28 @@ export async function placeOnlineOrder({
   shopperToken?: string | null;
 }): Promise<{ result: CheckoutResult; next: string; external: boolean }> {
   const previewToken = getPreviewToken(workspaceId);
-  const token = cartToken;
-  const body: CheckoutPayload = {
-    ...payload,
-    paymentMethod: method.method,
-    ...(method.provider ? { paymentProvider: method.provider } : {}),
-    // The bot guard's token and honeypot (lib/botGuard).
-    ...(await botGuardFields(client, workspaceId)),
-    // The ad platforms' browser ids, for the server-side Purchase (lib/adMatch).
-    ...adMatchFields(workspaceId),
-  };
-  // The return URL names the order, which only exists once the checkout
-  // answers: the server fills in the {orderId} placeholder.
-  const result = await withCheckoutOtp(workspaceId, body.contact.phone, (otp) =>
-    client.placeCheckout(
-      workspaceId,
-      { ...body, ...otp, returnUrl: paymentPageUrl(basePath, "{orderId}") },
-      { cartToken: token, previewToken, visitorId, shopperToken }
-    )
-  );
+  const result = await sendOrder({
+    attempt,
+    client,
+    workspaceId,
+    payload: {
+      ...payload,
+      paymentMethod: method.method,
+      ...(method.provider ? { paymentProvider: method.provider } : {}),
+      // The return URL names the order, which only exists once the checkout
+      // answers: the server fills in the {orderId} placeholder.
+      returnUrl: paymentPageUrl(basePath, "{orderId}"),
+    },
+    cart: [cartToken, cart],
+    send: (body, idempotencyKey) =>
+      client.placeCheckout(workspaceId, body, { cartToken, previewToken, visitorId, shopperToken, idempotencyKey }),
+  });
 
   const order = result.order;
-  saveOrderSnapshot(workspaceId, snapshotFromOrder(order, body.contact.phone));
+  saveOrderSnapshot(workspaceId, snapshotFromOrder(order, payload.contact.phone));
   if (result.paymentToken) savePaymentToken(workspaceId, order.id, result.paymentToken);
   if (returnTo) savePaymentReturn(workspaceId, order.id, returnTo);
+  else saveUnpaidOrder(workspaceId, order.id);
 
   const redirect = result.payment?.redirectUrl;
   if (redirect) return { result, next: redirect, external: true };

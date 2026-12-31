@@ -79,3 +79,22 @@ describe("the menu entry of loyalty and rewards", () => {
     expect(keysOf(credit).filter((key) => key === "loyalty")).toHaveLength(1);
   });
 });
+
+describe("the menu entry of Refer & earn", () => {
+  it("is not there while its switch is off", async () => {
+    expect(keysOf(await navWith({}))).not.toContain("referrals");
+  });
+
+  it("closes Growth as a present, for the owner alone", async () => {
+    const nav = await navWith({ MERCHANT_REFERRALS_ENABLED: true });
+    const item = nav.NAV_ITEMS.find((entry) => entry.key === "referrals");
+    expect(item?.to).toBe("/referrals");
+    expect(item?.gift).toBe(3000);
+    expect(nav.NAV_GROUPS.find((group) => group.items.includes(item!))?.items.at(-1)).toBe(item);
+    // One present in the menu, or none is.
+    expect(nav.NAV_ITEMS.filter((entry) => entry.gift)).toHaveLength(1);
+    const { hasPermission } = await import("@/lib/permissions");
+    expect(item?.requires?.every((permission) => hasPermission(["*"], permission))).toBe(true);
+    expect(item?.requires?.some((permission) => hasPermission(["orders.view", "discounts.manage"], permission))).toBe(false);
+  });
+});

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { websiteLookDraftSave, type CreateWebsitePayload, type Website, type WebsiteTemplateSummary } from "@store-builder/api-client";
 import { Alert, Button, cn, ZLoader } from "@store-builder/ui";
@@ -18,6 +18,7 @@ import { useSaveThemeSettings } from "@/lib/themeSettingsSave";
 import { useAsync } from "@/lib/useAsync";
 import { invalidateCached } from "@/lib/useCachedAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { templateLanguage } from "../templateGallery";
 import { wholeLookDraft } from "../editor/shell/lookDraft";
 import { readStoreLook } from "../editor/storeLook";
 import { useCodeLabel } from "./codes";
@@ -25,6 +26,8 @@ import { DevicePreview } from "./DevicePreview";
 import { TemplatePlaceholder } from "./TemplatePlaceholder";
 import { dropXsShell, storeHasOwnLook, takeTemplateLook, takeXsShell, templateCatalogKey, templateColour, templateStoreTheme, templateXsLook, useTemplatePreviewTheme, useXsPreviewLook, withTemplateTheme } from "./templateLook";
 import { templateName } from "./templateNames";
+import { templatePicture } from "./templatePicture";
+import { sampleStoreOf } from "./templateSample";
 import { useMountedOpen } from "./useMountedOpen";
 import { addXsCatalog, addXsGroups, xsCatalogOf } from "./xsCatalog";
 
@@ -34,6 +37,7 @@ const STRINGS = {
     livePreview: "Live preview of {name}",
     noPreview: "No preview yet",
     catalogueNote: "The preview uses your own products. Product sections say “coming soon” until you add some.",
+    sampleNote: "The preview shows the template with its own sample products and name. Your store keeps your products, name and logo.",
     inUseNote: "Your current site started from this template.",
     ownThemeNote: "The preview shows this template in its own theme. Your store keeps the look it has.",
     loadingDetails: "Loading the template's pages…",
@@ -83,6 +87,7 @@ const STRINGS = {
     livePreview: "معاينة حيّة لقالب {name}",
     noPreview: "لا توجد معاينة بعد",
     catalogueNote: "المعاينة بمنتجاتك أنت. أقسام المنتجات تقول «قريبًا» إلى أن تضيف منتجات.",
+    sampleNote: "المعاينة بمنتجات القالب التجريبية واسمه. متجرك يحتفظ بمنتجاتك واسمك وشعارك.",
     inUseNote: "موقعك الحالي بدأ من هذا القالب.",
     ownThemeNote: "المعاينة تعرض القالب بمظهره الخاص. متجرك سيحتفظ بمظهره الحالي.",
     loadingDetails: "جارٍ تحميل صفحات القالب…",
@@ -194,6 +199,8 @@ export function TemplateSheet({
   const navigate = useNavigate();
   const theme = useTemplatePreviewTheme(template);
   const lookFrom = useXsPreviewLook();
+  // The template as it was made: with its own products, under its own name.
+  const sampleFrom = useCallback((globalStyles: Record<string, unknown>) => sampleStoreOf(template, globalStyles), [template]);
   // Mounted by the press that opens it: closed for one frame, so it rises like every other sheet.
   const shown = useMountedOpen(open);
 
@@ -367,7 +374,7 @@ export function TemplateSheet({
         step === "preview" ? (
           <>
             {kind ? `${kind} · ${goodFor}` : goodFor}
-            <HelpMark className="ms-1 align-middle">{t.catalogueNote}</HelpMark>
+            <HelpMark className="ms-1 align-middle">{catalog ? t.sampleNote : t.catalogueNote}</HelpMark>
           </>
         ) : undefined
       }
@@ -405,8 +412,19 @@ export function TemplateSheet({
             theme={theme}
             themeFrom={withTemplateTheme}
             lookFrom={lookFrom}
+            sampleFrom={sampleFrom}
+            // In the language it was written in; one of our older templates says nothing of its own.
+            locale={template.tags?.includes("xs") ? templateLanguage(template) : undefined}
             title={fmt(t.livePreview, { name: title })}
-            fallback={<TemplatePlaceholder color={template.primaryColor} title={title} label={t.noPreview} />}
+            // Its picture, the one it was opened from, until the store itself is drawn.
+            fallback={(device) => {
+              const picture = templatePicture(template, device === "desktop");
+              return picture ? (
+                <img src={picture} alt="" className="h-full w-full object-cover object-top" />
+              ) : (
+                <TemplatePlaceholder color={template.primaryColor} title={title} label={t.noPreview} />
+              );
+            }}
             // What is left of the sheet once its header, the device switch and its footer are counted.
             stageClassName="h-[calc(92dvh_-_17.5rem)] min-h-[20rem] sm:h-[calc(min(85dvh,46rem)_-_15.5rem)]"
           />

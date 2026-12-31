@@ -146,7 +146,8 @@ export interface ReportsProductRow {
   orders: number;
   units: number;
   sales: number;
-  margin: number;
+  /** Left out for a member who may not read costs. */
+  margin?: number;
   addToCartRate: number | null;
   conversionRate: number | null;
   deliveryRate: number | null;
@@ -187,7 +188,8 @@ export interface ReportsDelivery {
   currency: string;
   totals: ReportsDeliveryNumbers;
   stages: Array<{ stage: string; orders: number; sales: number }>;
-  governorates: Array<ReportsDeliveryNumbers & { name: string }>;
+  /** `name` is null on one row: the orders with no governorate given. */
+  governorates: Array<ReportsDeliveryNumbers & { name: string | null }>;
   carriers: Array<ReportsDeliveryNumbers & { name: string; averageDeliveryDays: number | null }>;
   averageConfirmationHours: number | null;
   averageDeliveryDays: number | null;

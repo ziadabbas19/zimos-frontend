@@ -22,6 +22,118 @@ import type {
   AnnouncementSeverity,
 } from "@store-builder/api-client";
 import { formatDateTime, toDateTimeInput } from "@/lib/format";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+
+const STRINGS = {
+  en: {
+    titlePlaceholder: "Announcement title",
+    bodyPlaceholder: "Message shown to merchants at the top of their dashboard.",
+    dismissPreview: "Dismiss (preview)",
+    all: "All",
+    live: "Live",
+    scheduled: "Scheduled",
+    ended: "Ended",
+    planNamed: "Plan: {name}",
+    unknownPlan: "Unknown plan",
+    onePlan: "One plan",
+    storeNamed: "Workspace: {name}",
+    allMerchants: "All merchants",
+    title: "Announcements",
+    description: "Banner messages shown in merchant dashboards.",
+    new: "New announcement",
+    empty: "No announcements yet.",
+    emptyState: "No announcements in this state.",
+    info: "Info",
+    warning: "Warning",
+    period: "{from} to {to}",
+    periodOpen: "From {from}, no end",
+    editNamed: "Edit {title}",
+    deleteNamed: "Delete {title}",
+    createdBy: "Created by {name}",
+    scheduledToast: "Announcement scheduled.",
+    savedToast: "Announcement saved.",
+    deleteTitle: "Delete “{title}”?",
+    deleteHelp: "The banner is removed from merchant dashboards immediately.",
+    delete: "Delete",
+    deletedToast: "Announcement deleted.",
+    needStart: "Start time is required.",
+    editTitle: "Edit announcement",
+    cancel: "Cancel",
+    saving: "Saving…",
+    schedule: "Schedule",
+    publish: "Publish now",
+    fTitle: "Title",
+    message: "Message",
+    severity: "Severity",
+    audience: "Audience",
+    onPlan: "Workspaces on a plan",
+    single: "A single workspace",
+    plan: "Plan",
+    choosePlan: "Choose a plan…",
+    workspace: "Workspace",
+    chooseStore: "Choose a workspace…",
+    starts: "Starts",
+    ends: "Ends",
+    optional: "Optional.",
+    dismissible: "Dismissible",
+    dismissibleHelp: "Merchants can close the banner.",
+    preview: "Preview",
+  },
+  ar: {
+    titlePlaceholder: "عنوان الإعلان",
+    bodyPlaceholder: "رسالة تظهر للتجار أعلى لوحة التحكم.",
+    dismissPreview: "إغلاق (معاينة)",
+    all: "الكل",
+    live: "ظاهر الآن",
+    scheduled: "مجدول",
+    ended: "منتهٍ",
+    planNamed: "الخطة: {name}",
+    unknownPlan: "خطة غير معروفة",
+    onePlan: "خطة واحدة",
+    storeNamed: "المتجر: {name}",
+    allMerchants: "جميع التجار",
+    title: "الإعلانات",
+    description: "رسائل تظهر كشريط في لوحات تحكم التجار.",
+    new: "إعلان جديد",
+    empty: "لا توجد إعلانات بعد.",
+    emptyState: "لا توجد إعلانات بهذه الحالة.",
+    info: "معلومة",
+    warning: "تنبيه",
+    period: "من {from} إلى {to}",
+    periodOpen: "من {from}، بلا نهاية",
+    editNamed: "تعديل {title}",
+    deleteNamed: "حذف {title}",
+    createdBy: "أنشأه {name}",
+    scheduledToast: "تمت جدولة الإعلان.",
+    savedToast: "تم حفظ الإعلان.",
+    deleteTitle: "حذف \"{title}\"؟",
+    deleteHelp: "يُزال الشريط من لوحات تحكم التجار فورًا.",
+    delete: "حذف",
+    deletedToast: "تم حذف الإعلان.",
+    needStart: "وقت البداية مطلوب.",
+    editTitle: "تعديل الإعلان",
+    cancel: "إلغاء",
+    saving: "جارٍ الحفظ…",
+    schedule: "جدولة",
+    publish: "نشر الآن",
+    fTitle: "العنوان",
+    message: "الرسالة",
+    severity: "الأهمية",
+    audience: "الجمهور",
+    onPlan: "المتاجر المشتركة في خطة",
+    single: "متجر واحد",
+    plan: "الخطة",
+    choosePlan: "اختر خطة…",
+    workspace: "المتجر",
+    chooseStore: "اختر متجرًا…",
+    starts: "يبدأ",
+    ends: "ينتهي",
+    optional: "اختياري.",
+    dismissible: "قابل للإغلاق",
+    dismissibleHelp: "يستطيع التجار إغلاق الشريط.",
+    preview: "معاينة",
+  },
+} satisfies Messages;
 
 type Filter = "all" | "live" | "scheduled" | "ended";
 
@@ -45,6 +157,7 @@ function emptyForm(): AnnouncementForm {
 }
 
 export function AnnouncementBanner({ title, body, severity, dismissible }: { title: string; body: string; severity: AnnouncementSeverity; dismissible: boolean }) {
+  const tx = useT(STRINGS);
   const Icon = severity === "warning" ? TriangleAlert : Info;
   return (
     <div
@@ -55,15 +168,16 @@ export function AnnouncementBanner({ title, body, severity, dismissible }: { tit
     >
       <Icon className={cn("mt-0.5 size-4 shrink-0", severity === "warning" ? "text-accent-dark" : "text-primary-dark dark:text-primary")} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-ink">{title || "Announcement title"}</p>
-        <p className="text-ink-soft">{body || "Message shown to merchants at the top of their dashboard."}</p>
+        <p className="font-semibold text-ink">{title || tx.titlePlaceholder}</p>
+        <p className="text-ink-soft">{body || tx.bodyPlaceholder}</p>
       </div>
-      {dismissible && <X className="mt-0.5 size-4 shrink-0 text-ink-soft" aria-label="Dismiss (preview)" />}
+      {dismissible && <X className="mt-0.5 size-4 shrink-0 text-ink-soft" aria-label={tx.dismissPreview} />}
     </div>
   );
 }
 
 export function AnnouncementsPage() {
+  const tx = useT(STRINGS);
   const toast = useToast();
   const { can } = useAuth();
   const canManage = can(P.ANNOUNCEMENTS_MANAGE);
@@ -71,12 +185,15 @@ export function AnnouncementsPage() {
   const canReadPlans = can(P.PLANS_VIEW);
   const canReadStores = can(P.WORKSPACES_VIEW);
   const { data, loading, error, refresh, setData } = useAsync(
-    () =>
-      Promise.all([
+    () => {
+      const plans = canReadPlans ? adminApi.listPlans() : Promise.resolve([] as Plan[]);
+      // The store list reads the plans too (their currencies): it is given this request.
+      return Promise.all([
         adminApi.listAnnouncements(),
-        canReadPlans ? adminApi.listPlans() : Promise.resolve([] as Plan[]),
-        canReadStores ? adminApi.listWorkspaceRows(can) : Promise.resolve([] as AdminWorkspaceRow[]),
-      ]),
+        plans,
+        canReadStores ? adminApi.listWorkspaceRows(can, plans) : Promise.resolve([] as AdminWorkspaceRow[]),
+      ]);
+    },
     []
   );
   const [filter, setFilter] = useState<Filter>("all");
@@ -96,10 +213,10 @@ export function AnnouncementsPage() {
   const filtered = announcements.filter((a) => filter === "all" || adminApi.announcementStatus(a) === filter);
   const options = (
     [
-      ["all", "All"],
-      ["live", "Live"],
-      ["scheduled", "Scheduled"],
-      ["ended", "Ended"],
+      ["all", tx.all],
+      ["live", tx.live],
+      ["scheduled", tx.scheduled],
+      ["ended", tx.ended],
     ] as Array<[Filter, string]>
   ).map(([value, label]) => ({
     value,
@@ -108,20 +225,20 @@ export function AnnouncementsPage() {
   }));
 
   function audienceLabel(a: Announcement) {
-    if (a.audience === "plan") return canReadPlans ? `Plan: ${plans.find((p) => p.id === a.planId)?.name ?? "Unknown plan"}` : "One plan";
-    if (a.audience === "workspace") return `Workspace: ${a.workspaceName ?? a.workspaceId}`;
-    return "All merchants";
+    if (a.audience === "plan") return canReadPlans ? fmt(tx.planNamed, { name: plans.find((p) => p.id === a.planId)?.name ?? tx.unknownPlan }) : tx.onePlan;
+    if (a.audience === "workspace") return fmt(tx.storeNamed, { name: a.workspaceName ?? a.workspaceId ?? "" });
+    return tx.allMerchants;
   }
 
   return (
     <div>
       <PageHeader
-        title="Announcements"
-        description="Banner messages shown in merchant dashboards."
+        title={tx.title}
+        description={tx.description}
         actions={
           canManage && (
             <Button onClick={() => setEditing(emptyForm())} disabled={!data}>
-              <Plus /> New announcement
+              <Plus /> {tx.new}
             </Button>
           )
         }
@@ -129,24 +246,24 @@ export function AnnouncementsPage() {
       <DataState loading={loading} error={error} onRetry={() => void refresh()}>
         <FilterChips options={options} value={filter} onChange={setFilter} className="mb-4" />
         {filtered.length === 0 ? (
-          <EmptyBlock message={announcements.length === 0 ? "No announcements yet." : "No announcements in this state."} />
+          <EmptyBlock message={announcements.length === 0 ? tx.empty : tx.emptyState} />
         ) : (
           <ul className="space-y-3">
             {filtered.map((a) => (
               <li key={a.id} className="rounded-[var(--radius-card)] bg-paper-raised shadow-[var(--shadow-card)] ring-1 ring-line p-4">
                 <div className="mb-3 flex flex-wrap items-center gap-2">
                   <Status value={adminApi.announcementStatus(a)} />
-                  <StatusBadge tone={a.severity === "warning" ? "warning" : "info"}>{a.severity}</StatusBadge>
+                  <StatusBadge tone={a.severity === "warning" ? "warning" : "info"}>{a.severity === "warning" ? tx.warning : tx.info}</StatusBadge>
                   <StatusBadge tone="neutral">{audienceLabel(a)}</StatusBadge>
                   <span className="text-xs text-ink-soft">
-                    {formatDateTime(a.startsAt)} → {a.endsAt ? formatDateTime(a.endsAt) : "no end"}
+                    {a.endsAt ? fmt(tx.period, { from: formatDateTime(a.startsAt), to: formatDateTime(a.endsAt) }) : fmt(tx.periodOpen, { from: formatDateTime(a.startsAt) })}
                   </span>
                   {canManage && (
                     <div className="ms-auto flex gap-1">
                       <Button
                         size="icon-sm"
                         variant="ghost"
-                        aria-label={`Edit ${a.title}`}
+                        aria-label={fmt(tx.editNamed, { title: a.title })}
                         onClick={() =>
                           setEditing({
                             id: a.id,
@@ -164,14 +281,14 @@ export function AnnouncementsPage() {
                       >
                         <Pencil />
                       </Button>
-                      <Button size="icon-sm" variant="ghost" aria-label={`Delete ${a.title}`} onClick={() => setDeleting(a)}>
+                      <Button size="icon-sm" variant="ghost" aria-label={fmt(tx.deleteNamed, { title: a.title })} onClick={() => setDeleting(a)}>
                         <Trash2 className="text-danger" />
                       </Button>
                     </div>
                   )}
                 </div>
                 <AnnouncementBanner title={a.title} body={a.body} severity={a.severity} dismissible={a.dismissible} />
-                <p className="mt-2 text-xs text-ink-soft">Created by {a.createdBy}</p>
+                <p className="mt-2 text-xs text-ink-soft">{fmt(tx.createdBy, { name: a.createdBy ?? "" })}</p>
               </li>
             ))}
           </ul>
@@ -188,7 +305,7 @@ export function AnnouncementsPage() {
           onClose={() => setEditing(null)}
           onSaved={(a) => {
             setAnnouncements((list) => (list.some((x) => x.id === a.id) ? list.map((x) => (x.id === a.id ? a : x)) : [a, ...list]));
-            toast.success(adminApi.announcementStatus(a) === "scheduled" ? "Announcement scheduled." : "Announcement saved.");
+            toast.success(adminApi.announcementStatus(a) === "scheduled" ? tx.scheduledToast : tx.savedToast);
             setEditing(null);
           }}
         />
@@ -196,16 +313,16 @@ export function AnnouncementsPage() {
 
       <ConfirmDialog
         open={!!deleting}
-        title={`Delete “${deleting?.title ?? ""}”?`}
-        description="The banner is removed from merchant dashboards immediately."
-        confirmLabel="Delete"
+        title={fmt(tx.deleteTitle, { title: deleting?.title ?? "" })}
+        description={tx.deleteHelp}
+        confirmLabel={tx.delete}
         destructive
         onCancel={() => setDeleting(null)}
         onConfirm={async () => {
           if (!deleting) return;
           await adminApi.deleteAnnouncement(deleting.id);
           setAnnouncements((list) => list.filter((x) => x.id !== deleting.id));
-          toast.success("Announcement deleted.");
+          toast.success(tx.deletedToast);
           setDeleting(null);
         }}
       />
@@ -230,6 +347,7 @@ function AnnouncementEditor({
   onClose: () => void;
   onSaved: (a: Announcement) => void;
 }) {
+  const tx = useT(STRINGS);
   const [form, setForm] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -238,7 +356,7 @@ function AnnouncementEditor({
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!form.startsAt) {
-      setError("Start time is required.");
+      setError(tx.needStart);
       return;
     }
     setBusy(true);
@@ -268,36 +386,36 @@ function AnnouncementEditor({
     <Modal
       open
       onClose={() => !busy && onClose()}
-      title={form.id ? "Edit announcement" : "New announcement"}
+      title={form.id ? tx.editTitle : tx.new}
       className="max-w-2xl"
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            Cancel
+            {tx.cancel}
           </Button>
           <Button type="submit" form="announcement-form" disabled={busy}>
-            {busy ? "Saving…" : form.startsAt && new Date(form.startsAt).getTime() > Date.now() ? "Schedule" : "Publish now"}
+            {busy ? tx.saving : form.startsAt && new Date(form.startsAt).getTime() > Date.now() ? tx.schedule : tx.publish}
           </Button>
         </>
       }
     >
       <form id="announcement-form" onSubmit={submit} className="space-y-4">
         {error && <Alert variant="danger">{error}</Alert>}
-        <TextField label="Title" required maxLength={80} value={form.title} onChange={(e) => set("title", e.target.value)} />
-        <TextAreaField label="Message" required maxLength={280} hint={`${form.body.length}/280`} value={form.body} onChange={(e) => set("body", e.target.value)} />
+        <TextField label={tx.fTitle} required maxLength={80} value={form.title} onChange={(e) => set("title", e.target.value)} />
+        <TextAreaField label={tx.message} required maxLength={280} hint={`${form.body.length}/280`} value={form.body} onChange={(e) => set("body", e.target.value)} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <SelectField label="Severity" value={form.severity} onChange={(e) => set("severity", e.target.value as AnnouncementSeverity)}>
-            <option value="info">Info</option>
-            <option value="warning">Warning</option>
+          <SelectField label={tx.severity} value={form.severity} onChange={(e) => set("severity", e.target.value as AnnouncementSeverity)}>
+            <option value="info">{tx.info}</option>
+            <option value="warning">{tx.warning}</option>
           </SelectField>
-          <SelectField label="Audience" value={form.audience} onChange={(e) => set("audience", e.target.value as AnnouncementAudience)}>
-            <option value="all">All merchants</option>
-            {(canReadPlans || form.audience === "plan") && <option value="plan">Workspaces on a plan</option>}
-            {(canReadStores || form.audience === "workspace") && <option value="workspace">A single workspace</option>}
+          <SelectField label={tx.audience} value={form.audience} onChange={(e) => set("audience", e.target.value as AnnouncementAudience)}>
+            <option value="all">{tx.allMerchants}</option>
+            {(canReadPlans || form.audience === "plan") && <option value="plan">{tx.onPlan}</option>}
+            {(canReadStores || form.audience === "workspace") && <option value="workspace">{tx.single}</option>}
           </SelectField>
           {form.audience === "plan" && canReadPlans && (
-            <SelectField label="Plan" required value={form.planId} onChange={(e) => set("planId", e.target.value)}>
-              <option value="">Choose a plan…</option>
+            <SelectField label={tx.plan} required value={form.planId} onChange={(e) => set("planId", e.target.value)}>
+              <option value="">{tx.choosePlan}</option>
               {plans.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -306,8 +424,8 @@ function AnnouncementEditor({
             </SelectField>
           )}
           {form.audience === "workspace" && canReadStores && (
-            <SelectField label="Workspace" required value={form.workspaceId} onChange={(e) => set("workspaceId", e.target.value)}>
-              <option value="">Choose a workspace…</option>
+            <SelectField label={tx.workspace} required value={form.workspaceId} onChange={(e) => set("workspaceId", e.target.value)}>
+              <option value="">{tx.chooseStore}</option>
               {workspaces.map(({ workspace }) => (
                 <option key={workspace.id} value={workspace.id}>
                   {workspace.name}
@@ -317,12 +435,12 @@ function AnnouncementEditor({
           )}
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField label="Starts" type="datetime-local" required value={form.startsAt} onChange={(e) => set("startsAt", e.target.value)} />
-          <TextField label="Ends" type="datetime-local" hint="Optional." value={form.endsAt} onChange={(e) => set("endsAt", e.target.value)} />
+          <TextField label={tx.starts} type="datetime-local" required value={form.startsAt} onChange={(e) => set("startsAt", e.target.value)} />
+          <TextField label={tx.ends} type="datetime-local" hint={tx.optional} value={form.endsAt} onChange={(e) => set("endsAt", e.target.value)} />
         </div>
-        <Toggle label="Dismissible" description="Merchants can close the banner." checked={form.dismissible} onChange={(v) => set("dismissible", v)} />
+        <Toggle label={tx.dismissible} description={tx.dismissibleHelp} checked={form.dismissible} onChange={(v) => set("dismissible", v)} />
         <div>
-          <p className="mb-2 text-sm font-medium text-ink">Preview</p>
+          <p className="mb-2 text-sm font-medium text-ink">{tx.preview}</p>
           <div className="rounded-[0.875rem] border border-dashed border-line bg-paper-sunken p-3">
             <AnnouncementBanner title={form.title} body={form.body} severity={form.severity} dismissible={form.dismissible} />
           </div>

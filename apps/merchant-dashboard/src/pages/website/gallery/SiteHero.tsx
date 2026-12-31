@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
-import type { PageTree, Website } from "@store-builder/api-client";
+import type { Website } from "@store-builder/api-client";
 import { Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@store-builder/ui";
 import {
   IconDelete,
@@ -11,7 +11,7 @@ import {
 import { PageActionBar } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
 import { StoreLinkBar } from "@/components/StoreLinkBar";
-import { TemplateLivePreview } from "@/components/TemplateLivePreview";
+import { StorePicture } from "@/components/StorePicture";
 import { ViewLink } from "@/components/ViewLink";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
@@ -60,19 +60,17 @@ const MENU_ITEM = "min-h-9 cursor-pointer items-center gap-3 rounded-[0.625rem] 
 
 /**
  * The site, small: the top of its home page as a computer has it, or as a
- * phone has it — a storefront render, asked for once the page's facts are in —
- * over a drawing of the store's theme, which stays if there is no page to draw
- * yet. A picture that is not displayed is never asked for (TemplateLivePreview
- * waits to be on the screen), so a phone costs one render, not two.
+ * phone has it: as it was on the last visit at once, then a storefront render,
+ * asked for once the page's facts are in (StorePicture). A drawing of the
+ * store's theme stands in the first time, and stays if there is no page to
+ * draw yet. A picture that is not displayed is never asked for
+ * (TemplateLivePreview waits to be on the screen), so a phone costs one
+ * render, not two.
  */
 function SiteThumb({ site, facts, phone = false }: { site: Website; facts: SiteFacts | null; phone?: boolean }) {
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
   const look = useMemo(() => readStoreLook(currentWorkspace), [currentWorkspace]);
-  // The same tree is the same object: a refresh that changed nothing must not render the store again.
-  const homeJson = facts?.home ? JSON.stringify(facts.home) : null;
-  const home = useMemo(() => (homeJson ? (JSON.parse(homeJson) as PageTree) : null), [homeJson]);
-
   const sketch = (
     <ThemeSketch
       theme={look.storeTheme}
@@ -85,22 +83,16 @@ function SiteThumb({ site, facts, phone = false }: { site: Website; facts: SiteF
 
   return (
     <div className={cn("relative w-full overflow-hidden bg-paper-sunken", phone ? "aspect-[9/16]" : "aspect-[16/10]")}>
-      {facts === null ? (
-        // In its own box: the drawing fills the picture, whatever shape it would take by itself.
-        <div className="absolute inset-0">{sketch}</div>
-      ) : (
-        <TemplateLivePreview
-          workspaceId={workspaceId}
-          templateId={phone ? `site:${site.id}:phone` : `site:${site.id}`}
-          page={home}
-          locale={storeLanguageOf(currentWorkspace)}
-          title={site.name}
-          aspect={phone ? "9/16" : "16/10"}
-          cardLayout={phone ? "mobile" : "desktop"}
-          prompt
-          fallback={sketch}
-        />
-      )}
+      <StorePicture
+        workspaceId={workspaceId}
+        picture={phone ? `site:${site.id}:phone` : `site:${site.id}`}
+        home={facts === null ? undefined : facts.home}
+        madeFrom={[currentWorkspace?.name, currentWorkspace?.logoUrl, currentWorkspace?.themeSettings]}
+        locale={storeLanguageOf(currentWorkspace)}
+        title={site.name}
+        phone={phone}
+        sketch={sketch}
+      />
     </div>
   );
 }

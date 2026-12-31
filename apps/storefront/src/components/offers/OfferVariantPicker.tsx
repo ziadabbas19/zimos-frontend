@@ -10,6 +10,7 @@ import { input, label as labelClass } from "../ui";
 const TEXT = {
   ar: { choose: "اختر أحد الخيارات", soldOut: "نفدت الكمية" },
   en: { choose: "Choose an option", soldOut: "out of stock" },
+  fr: { choose: "Choisissez une option", soldOut: "en rupture de stock" },
 } as const;
 
 /**

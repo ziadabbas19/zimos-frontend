@@ -7,9 +7,22 @@ import {
   type AuthUser,
   type LoginPayload,
 } from "@store-builder/api-client";
+import { getActiveLocale } from "@/i18n/activeLocale";
 import { FORBIDDEN_EVENT, apiClient } from "@/lib/apiClient";
 import { hasPermission, type PermissionCheck } from "@/lib/permissions";
 import { leavePushOnSignOut } from "@/lib/push/pushClient";
+
+/** Why a right password doesn't open the console; the sign-in page shows it as it is. */
+const REFUSED = {
+  en: {
+    confirmFirst: "Confirm this account from the Zimos dashboard first, then sign in here.",
+    notAdmin: "This account doesn't have platform admin access.",
+  },
+  ar: {
+    confirmFirst: "أكّد هذا الحساب من لوحة تحكم زيموس أولًا، ثم سجّل الدخول هنا.",
+    notAdmin: "هذا الحساب ليس له صلاحية دخول إدارة المنصة.",
+  },
+};
 
 /** How often an open console reads the signed-in account again. */
 const ACCOUNT_REFRESH_MS = 60_000;
@@ -139,13 +152,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // An account still to confirm its sign-up code (REQUIRE_SIGNUP_VERIFICATION)
         // does that in the merchant dashboard; nothing was signed in here.
         if ("verificationRequired" in result) {
-          throw new ApiError("Confirm this account from the Zimos dashboard first, then sign in here.", 403);
+          throw new ApiError(REFUSED[getActiveLocale()].confirmFirst, 403);
         }
         // Two-step sign-in, or a browser new to the account: the login page asks for the code.
         if (isTwoFactorChallenge(result)) throw new TwoFactorRequiredError(result);
         if (!result.user.platformAdmin) {
           apiClient.clearSession();
-          throw new ApiError("This account doesn't have platform admin access.", 403);
+          throw new ApiError(REFUSED[getActiveLocale()].notAdmin, 403);
         }
         setUser(result.user);
         setStatus("authenticated");
@@ -154,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { user: signedIn } = await securityVerifyTwoFactor(apiClient, payload);
         if (!signedIn.platformAdmin) {
           apiClient.clearSession();
-          throw new ApiError("This account doesn't have platform admin access.", 403);
+          throw new ApiError(REFUSED[getActiveLocale()].notAdmin, 403);
         }
         setUser(signedIn);
         setStatus("authenticated");

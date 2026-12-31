@@ -47,15 +47,20 @@ export function governorateName(code: string, locale: Locale): string {
 
 export const EGYPT_MOBILE = /^01[0125]\d{8}$/;
 
+/** The invisible direction marks that come along with a number copied from a chat or a contact card. */
+const DIRECTION_MARKS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
+
+/** ٠-٩ and ۰-۹, as an Arabic or Persian keypad types them, to 0-9: for codes and order numbers. Phones go through normalizePhone. */
+export function toLatinDigits(raw: string): string {
+  return raw.replace(DIRECTION_MARKS, "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
 /**
  * Canonicalises what people actually type: Arabic-Indic / Persian digits,
  * spaces and dashes, and a +20 / 0020 country prefix.
  */
 export function normalizePhone(raw: string): string {
-  const latin = raw
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/[\s\-().]/g, "");
+  const latin = toLatinDigits(raw).replace(/[\s\-().]/g, "");
   if (latin.startsWith("+20")) return `0${latin.slice(3)}`;
   if (latin.startsWith("0020")) return `0${latin.slice(4)}`;
   if (/^201\d{9}$/.test(latin)) return `0${latin.slice(2)}`;

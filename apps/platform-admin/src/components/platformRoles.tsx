@@ -1,17 +1,76 @@
 import { useState, type FormEvent } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { Alert, Button, Table, TableBody, TableHeader, TableRow, cn } from "@store-builder/ui";
+import { Alert, Button, TableBody, TableHeader, TableRow, cn } from "@store-builder/ui";
 import type { AdminPlatformAdmin, AdminPlatformRole, AdminRolesResponse } from "@store-builder/api-client";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TextAreaField, TextField } from "@/components/forms";
 import { Modal } from "@/components/Modal";
-import { Panel, Td, Th } from "@/components/Panel";
+import { Panel, Table, Td, Th } from "@/components/Panel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/context/AuthContext";
 import * as adminApi from "@/lib/adminApi";
 import { getErrorMessage } from "@/lib/errors";
 import { P, permissionLabel, permissionSummary, withPermission, withinReach } from "@/lib/permissions";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+
+const STRINGS = {
+  en: {
+    permissions: "Permissions",
+    title: "Roles",
+    description:
+      "A role is a name and a starting set of permissions. Changing a custom role reaches everyone holding it on their next request.",
+    newRole: "New role",
+    role: "Role",
+    accounts: "Accounts",
+    actions: "Actions",
+    builtIn: "Built in",
+    edit: "Edit",
+    deleteNamed: "Delete {name}",
+    created: "Role {name} created.",
+    updated: "Role {name} updated.",
+    deleteTitle: "Delete the {name} role?",
+    deleteHelp: "No account holds it, so nobody loses access.",
+    deleteRole: "Delete role",
+    deleted: "Role {name} deleted.",
+    editTitle: "Edit the {name} role",
+    holders: "Accounts holding this role: {n}.",
+    giveIt: "Give it to someone from Grant access, or from Edit on their row.",
+    cancel: "Cancel",
+    saving: "Saving…",
+    save: "Save",
+    create: "Create role",
+    name: "Name",
+    fDescription: "Description",
+  },
+  ar: {
+    permissions: "الصلاحيات",
+    title: "الأدوار",
+    description: "الدور اسم ومجموعة صلاحيات أولية. تغيير دور مخصص يصل إلى كل من يحمله مع طلبه التالي.",
+    newRole: "دور جديد",
+    role: "الدور",
+    accounts: "الحسابات",
+    actions: "الإجراءات",
+    builtIn: "أساسي",
+    edit: "تعديل",
+    deleteNamed: "حذف {name}",
+    created: "أُنشئ الدور {name}.",
+    updated: "تم تحديث الدور {name}.",
+    deleteTitle: "حذف الدور {name}؟",
+    deleteHelp: "لا يحمله أي حساب، فلن يفقد أحد صلاحيته.",
+    deleteRole: "حذف الدور",
+    deleted: "تم حذف الدور {name}.",
+    editTitle: "تعديل الدور {name}",
+    holders: "عدد الحسابات التي تحمل هذا الدور: {n}.",
+    giveIt: "امنحه لشخص من زر منح الصلاحية، أو من زر التعديل في صفه.",
+    cancel: "إلغاء",
+    saving: "جارٍ الحفظ…",
+    save: "حفظ",
+    create: "إنشاء الدور",
+    name: "الاسم",
+    fDescription: "الوصف",
+  },
+} satisfies Messages;
 
 /**
  * The tick list of permissions, for a role and for one account. Only `keys` are
@@ -28,9 +87,10 @@ export function PermissionPicker({
   disabled?: boolean;
   onChange: (next: string[]) => void;
 }) {
+  const tx = useT(STRINGS);
   return (
     <fieldset disabled={disabled} className={cn("grid gap-2 sm:grid-cols-2", disabled && "opacity-60")}>
-      <legend className="sr-only">Permissions</legend>
+      <legend className="sr-only">{tx.permissions}</legend>
       {keys.map((key) => (
         <label key={key} className="flex cursor-pointer items-start gap-2 text-sm">
           <input
@@ -63,6 +123,7 @@ export function RolesPanel({
   admins: AdminPlatformAdmin[];
   onChanged: () => void;
 }) {
+  const tx = useT(STRINGS);
   const toast = useToast();
   const { user, can } = useAuth();
   const canManage = can(P.ADMINS_MANAGE);
@@ -75,13 +136,13 @@ export function RolesPanel({
 
   return (
     <Panel
-      title="Roles"
-      description="A role is a name and a starting set of permissions. Changing a custom role reaches everyone holding it on their next request."
+      title={tx.title}
+      description={tx.description}
       className="mt-6"
       actions={
         canManage && (
           <Button size="sm" onClick={() => setEditing("new")}>
-            <Plus /> New role
+            <Plus /> {tx.newRole}
           </Button>
         )
       }
@@ -90,12 +151,12 @@ export function RolesPanel({
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <Th>Role</Th>
-            <Th>Permissions</Th>
-            <Th className="text-end">Accounts</Th>
+            <Th>{tx.role}</Th>
+            <Th>{tx.permissions}</Th>
+            <Th className="text-end">{tx.accounts}</Th>
             {canManage && (
               <Th className="text-end">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{tx.actions}</span>
               </Th>
             )}
           </TableRow>
@@ -107,7 +168,7 @@ export function RolesPanel({
                 <span className="font-medium">{role.name}</span>
                 {role.builtIn && (
                   <StatusBadge tone="neutral" className="ms-2">
-                    Built in
+                    {tx.builtIn}
                   </StatusBadge>
                 )}
                 {role.description && <span className="block text-xs text-ink-soft">{role.description}</span>}
@@ -120,11 +181,11 @@ export function RolesPanel({
                 <Td className="text-end whitespace-nowrap">
                   {roleWithinReach(role) && user?.platformRole !== role.key && (
                     <Button size="sm" variant="ghost" onClick={() => setEditing(role)}>
-                      <Pencil /> Edit
+                      <Pencil /> {tx.edit}
                     </Button>
                   )}
                   {roleWithinReach(role) && role.holders === 0 && (
-                    <Button size="icon-sm" variant="ghost" aria-label={`Delete ${role.name}`} onClick={() => setDeleting(role)}>
+                    <Button size="icon-sm" variant="ghost" aria-label={fmt(tx.deleteNamed, { name: role.name })} onClick={() => setDeleting(role)}>
                       <Trash2 className="text-danger" />
                     </Button>
                   )}
@@ -141,7 +202,7 @@ export function RolesPanel({
           allKeys={roles.permissions}
           onClose={() => setEditing(null)}
           onSaved={(saved, created) => {
-            toast.success(created ? `Role ${saved.name} created.` : `Role ${saved.name} updated.`);
+            toast.success(created ? fmt(tx.created, { name: saved.name }) : fmt(tx.updated, { name: saved.name }));
             setEditing(null);
             onChanged();
           }}
@@ -149,15 +210,15 @@ export function RolesPanel({
       )}
       <ConfirmDialog
         open={!!deleting}
-        title={`Delete the ${deleting?.name ?? ""} role?`}
-        description="No account holds it, so nobody loses access."
-        confirmLabel="Delete role"
+        title={fmt(tx.deleteTitle, { name: deleting?.name ?? "" })}
+        description={tx.deleteHelp}
+        confirmLabel={tx.deleteRole}
         destructive
         onCancel={() => setDeleting(null)}
         onConfirm={async () => {
           if (!deleting) return;
           await adminApi.deleteRole(deleting.key);
-          toast.success(`Role ${deleting.name} deleted.`);
+          toast.success(fmt(tx.deleted, { name: deleting.name }));
           setDeleting(null);
           onChanged();
         }}
@@ -177,6 +238,7 @@ function RoleModal({
   onClose: () => void;
   onSaved: (role: AdminPlatformRole, created: boolean) => void;
 }) {
+  const tx = useT(STRINGS);
   const { can } = useAuth();
   const [name, setName] = useState(role?.name ?? "");
   const [description, setDescription] = useState(role?.description ?? "");
@@ -205,24 +267,24 @@ function RoleModal({
     <Modal
       open
       onClose={() => !busy && onClose()}
-      title={role ? `Edit the ${role.name} role` : "New role"}
-      description={role ? `${role.holders} account${role.holders === 1 ? " holds" : "s hold"} this role.` : "Give it to someone from Grant access, or from Edit on their row."}
+      title={role ? fmt(tx.editTitle, { name: role.name }) : tx.newRole}
+      description={role ? fmt(tx.holders, { n: role.holders }) : tx.giveIt}
       className="max-w-2xl"
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            Cancel
+            {tx.cancel}
           </Button>
           <Button type="submit" form="role-form" disabled={busy || name.trim().length < 2}>
-            {busy ? "Saving…" : role ? "Save" : "Create role"}
+            {busy ? tx.saving : role ? tx.save : tx.create}
           </Button>
         </>
       }
     >
       <form id="role-form" onSubmit={submit} className="space-y-4">
         {error && <Alert variant="danger">{error}</Alert>}
-        <TextField label="Name" required minLength={2} maxLength={100} autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-        <TextAreaField label="Description" rows={2} maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <TextField label={tx.name} required minLength={2} maxLength={100} autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+        <TextAreaField label={tx.fDescription} rows={2} maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} />
         <PermissionPicker keys={offered} value={permissions} onChange={setPermissions} />
       </form>
     </Modal>

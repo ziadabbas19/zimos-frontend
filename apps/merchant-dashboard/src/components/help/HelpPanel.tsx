@@ -300,7 +300,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
   /** The store's answer to a question about it. Rejects when it could not be read. */
   function factLine(fact: Fact, storeId: string, signal: AbortSignal): Promise<NewLine> {
     lastFact.current = fact;
-    const store = { id: storeId, role: currentWorkspace?.role, permissions: currentWorkspace?.permissions };
+    const store = { id: storeId, permissions: currentWorkspace?.permissions };
     return readFact(fact, store, locale, t.openPage, signal).then((answer) => ({ from: "bot", kind: "reply", answer }));
   }
 
@@ -343,7 +343,7 @@ export function HelpPanel({ open, inline = false, onClose }: { open: boolean; in
     const wholeFact = factAsked(englishOf(text), lastFact.current);
     const fact = factAsked(asked, lastFact.current) ?? wholeFact;
     const greeted: NewLine[] = talk.text && !(wholeFact && !factAsked(asked, lastFact.current)) ? [{ from: "bot", kind: "reply", answer: { text: talk.text, guide: null, links: [], next: [], support: false } }] : [];
-    const written = (): NewLine => ({ from: "bot", ...writtenAnswer(asked, locale, t.openPage, { role: currentWorkspace?.role, permissions: currentWorkspace?.permissions }) });
+    const written = (): NewLine => ({ from: "bot", ...writtenAnswer(asked, locale, t.openPage, { permissions: currentWorkspace?.permissions }) });
 
     if (!smart || !workspaceId) {
       if (!fact || !workspaceId) {

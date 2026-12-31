@@ -153,6 +153,7 @@ function PeekCustomer({ session, actions }: { session: LostOrder; actions: LostO
   const phone = session.phone?.trim() ?? "";
   const masked = isMasked(phone);
   const whole = dialable(phone);
+  const chat = whole && actions.whatsappMode === "link" ? actions.whatsappHref(session) : null;
   const sendsFromStore = actions.whatsappMode === "store" && reachable(phone);
   const sending = actions.isSending(session.id);
   const revealing = actions.isRevealing(session.id);
@@ -227,10 +228,9 @@ function PeekCustomer({ session, actions }: { session: LostOrder; actions: LostO
               <span aria-hidden>{t.sendWord}</span>
             </button>
           ) : (
-            whole &&
-            actions.whatsappMode === "link" && (
+            chat && (
               <a
-                href={actions.whatsappHref(session)}
+                href={chat}
                 target="_blank"
                 rel="noreferrer"
                 data-slot="contact-whatsapp"

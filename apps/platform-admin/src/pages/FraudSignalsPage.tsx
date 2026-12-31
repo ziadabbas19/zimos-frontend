@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Ban, RefreshCw, Undo2 } from "lucide-react";
-import { Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import type {
   AdminRiskIdentifierType as IdentifierType,
   AdminRiskSignal as Signal,
@@ -10,7 +10,7 @@ import { CanLink } from "@/components/Can";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { FilterChips, NativeSelect } from "@/components/forms";
-import { Mono, Panel, Td, Th } from "@/components/Panel";
+import { Mono, Panel, Table, Td, Th } from "@/components/Panel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/context/AuthContext";
@@ -20,21 +20,89 @@ import { getErrorMessage } from "@/lib/errors";
 import * as adminApi from "@/lib/adminApi";
 import { formatDateTime, formatRate, formatRelative } from "@/lib/format";
 import { Pager } from "@/pages/BlocklistPage";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { getActiveLocale } from "@/i18n/activeLocale";
 
-const TYPE_OPTIONS: Array<{ value: IdentifierType; label: string }> = [
-  { value: "phone", label: "Phones" },
-  { value: "email", label: "Emails" },
-  { value: "address", label: "Addresses" },
-];
+const STRINGS = {
+  en: {
+    phones: "Phones",
+    emails: "Emails",
+    addresses: "Addresses",
+    multi: "Several stores",
+    refusals: "Many refusals",
+    didBlock: "{name} is now blocked in every workspace.",
+    didUnblock: "{name} unblocked.",
+    title: "Fraud signals",
+    description: "Phones, emails and addresses that repeat across stores or keep refusing orders.",
+    refresh: "Refresh",
+    window: "Window",
+    lastDays: "Last {n} days",
+    storesMin: "Stores at least",
+    refusedMin: "Refused at least",
+    explain:
+      "Showing identifiers that ordered in at least {stores} stores, or had at least {refused} cancelled or returned orders making up {rate} or more of their orders, in the last {days} days. Unpaid online orders are not counted.",
+    empty: "No identifier crosses these thresholds.",
+    identifier: "Identifier",
+    stores: "Stores",
+    orders: "Orders",
+    cancelled: "Cancelled / returned",
+    lastOrder: "Last order",
+    why: "Why",
+    actions: "Actions",
+    deletedStore: "Deleted workspace",
+    more: " +{n} more",
+    blocked: "Blocked",
+    unblockNamed: "Unblock {name}",
+    unblock: "Unblock",
+    blocking: "Blocking…",
+    block: "Block",
+  },
+  ar: {
+    phones: "الهواتف",
+    emails: "البريد الإلكتروني",
+    addresses: "العناوين",
+    multi: "عدة متاجر",
+    refusals: "رفض متكرر",
+    didBlock: "أصبح {name} محظورًا في جميع المتاجر.",
+    didUnblock: "تم إلغاء حظر {name}.",
+    title: "مؤشرات الاحتيال",
+    description: "هواتف وعناوين بريد وعناوين شحن تتكرر بين المتاجر أو ترفض الطلبات باستمرار.",
+    refresh: "تحديث",
+    window: "الفترة",
+    lastDays: "آخر {n} يومًا",
+    storesMin: "متاجر على الأقل",
+    refusedMin: "رفض على الأقل",
+    explain:
+      "تظهر البيانات التي طلبت من عدد متاجر لا يقل عن {stores}، أو كان لها عدد طلبات ملغاة أو مرتجعة لا يقل عن {refused} تمثل {rate} أو أكثر من طلباتها، خلال آخر {days} يومًا. لا تُحتسب الطلبات الإلكترونية غير المدفوعة.",
+    empty: "لا توجد بيانات تتجاوز هذه الحدود.",
+    identifier: "البيانات",
+    stores: "المتاجر",
+    orders: "الطلبات",
+    cancelled: "ملغاة / مرتجعة",
+    lastOrder: "آخر طلب",
+    why: "السبب",
+    actions: "الإجراءات",
+    deletedStore: "متجر محذوف",
+    more: " و{n} غيرها",
+    blocked: "محظور",
+    unblockNamed: "إلغاء حظر {name}",
+    unblock: "إلغاء الحظر",
+    blocking: "جارٍ الحظر…",
+    block: "حظر",
+  },
+} satisfies Messages;
 
 const WINDOWS = [30, 90, 180, 365];
 const MIN_STORES = [2, 3, 5, 10];
 const MIN_REFUSED = [2, 3, 5, 10];
 
-const REASON_LABEL: Record<AdminRiskSignalReason, string> = {
-  multi_store: "Several stores",
-  high_refusal: "Many refusals",
-};
+function reasonLabels(): Record<AdminRiskSignalReason, string> {
+  const tx = STRINGS[getActiveLocale()];
+  return {
+    multi_store: tx.multi,
+    high_refusal: tx.refusals,
+  };
+}
 
 /** The reason stored with a one-click block — the evidence, in words. */
 function blockReason(s: Signal, windowDays: number): string {
@@ -44,8 +112,14 @@ function blockReason(s: Signal, windowDays: number): string {
 }
 
 export function FraudSignalsPage() {
+  const tx = useT(STRINGS);
   const { can } = useAuth();
   const toast = useToast();
+  const typeOptions: Array<{ value: IdentifierType; label: string }> = [
+    { value: "phone", label: tx.phones },
+    { value: "email", label: tx.emails },
+    { value: "address", label: tx.addresses },
+  ];
   const [type, setType] = useState<IdentifierType>("phone");
   const [windowDays, setWindowDays] = useState(90);
   const [minWorkspaces, setMinWorkspaces] = useState(3);
@@ -96,7 +170,7 @@ export function FraudSignalsPage() {
         source: "signal",
       });
       patchRow(s.value, { blocked: true, blocklistEntryId: entry.id });
-      toast.success(`${s.label} is now blocked in every workspace.`);
+      toast.success(fmt(tx.didBlock, { name: s.label }));
     });
 
   const unblock = (s: Signal) =>
@@ -104,54 +178,57 @@ export function FraudSignalsPage() {
       if (!s.blocklistEntryId) return;
       await adminApi.deleteBlocklistEntry(s.blocklistEntryId);
       patchRow(s.value, { blocked: false, blocklistEntryId: null });
-      toast.success(`${s.label} unblocked.`);
+      toast.success(fmt(tx.didUnblock, { name: s.label }));
     });
 
   return (
     <div>
       <PageHeader
-        title="Fraud signals"
-        description="Phones, emails and addresses that repeat across stores or keep refusing orders."
+        title={tx.title}
+        description={tx.description}
         actions={
           <Button variant="outline" size="sm" onClick={() => void refresh()} disabled={loading}>
-            <RefreshCw /> Refresh
+            <RefreshCw /> {tx.refresh}
           </Button>
         }
       />
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <FilterChips options={TYPE_OPTIONS} value={type} onChange={setType} />
+        <FilterChips options={typeOptions} value={type} onChange={setType} />
         <div className="flex flex-wrap items-end gap-3">
-          <Threshold label="Window" value={windowDays} options={WINDOWS} format={(d) => `Last ${d} days`} onChange={setWindowDays} />
-          <Threshold label="Stores at least" value={minWorkspaces} options={MIN_STORES} onChange={setMinWorkspaces} />
-          <Threshold label="Refused at least" value={minRefused} options={MIN_REFUSED} onChange={setMinRefused} />
+          <Threshold label={tx.window} value={windowDays} options={WINDOWS} format={(d) => fmt(tx.lastDays, { n: d })} onChange={setWindowDays} />
+          <Threshold label={tx.storesMin} value={minWorkspaces} options={MIN_STORES} onChange={setMinWorkspaces} />
+          <Threshold label={tx.refusedMin} value={minRefused} options={MIN_REFUSED} onChange={setMinRefused} />
         </div>
       </div>
 
       {thresholds && (
         <p className="mb-3 text-sm text-ink-soft">
-          Showing identifiers that ordered in at least {thresholds.minWorkspaces} stores, or had at least{" "}
-          {thresholds.minRefused} cancelled or returned orders making up {formatRate(thresholds.minRefusalRate, 0)}{" "}
-          or more of their orders, in the last {thresholds.windowDays} days. Unpaid online orders are not counted.
+          {fmt(tx.explain, {
+            stores: thresholds.minWorkspaces,
+            refused: thresholds.minRefused,
+            rate: formatRate(thresholds.minRefusalRate, 0),
+            days: thresholds.windowDays,
+          })}
         </p>
       )}
 
       <DataState skeleton={<ListSkeleton variant="table" />} loading={loading && !data} error={error} onRetry={() => void refresh()}>
         {signals.length === 0 ? (
-          <EmptyBlock message="No identifier crosses these thresholds." />
+          <EmptyBlock message={tx.empty} />
         ) : (
           <Panel flush>
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <Th>Identifier</Th>
-                  <Th>Stores</Th>
-                  <Th className="text-end">Orders</Th>
-                  <Th className="text-end">Cancelled / returned</Th>
-                  <Th>Last order</Th>
-                  <Th>Why</Th>
+                  <Th>{tx.identifier}</Th>
+                  <Th>{tx.stores}</Th>
+                  <Th className="text-end">{tx.orders}</Th>
+                  <Th className="text-end">{tx.cancelled}</Th>
+                  <Th>{tx.lastOrder}</Th>
+                  <Th>{tx.why}</Th>
                   <Th className="text-end">
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{tx.actions}</span>
                   </Th>
                 </TableRow>
               </TableHeader>
@@ -216,6 +293,7 @@ function SignalRow({
   onBlock: () => void;
   onUnblock: () => void;
 }) {
+  const tx = useT(STRINGS);
   const shown = s.workspaces.slice(0, 3);
   const more = s.workspaceCount - shown.length;
   return (
@@ -233,11 +311,11 @@ function SignalRow({
             <span key={w.id}>
               {i > 0 && ", "}
               <CanLink permission={P.WORKSPACES_VIEW} to={`/workspaces/${w.id}`} className="hover:text-primary">
-                {w.name ?? "Deleted workspace"}
+                {w.name ?? tx.deletedStore}
               </CanLink>
             </span>
           ))}
-          {more > 0 && ` +${more} more`}
+          {more > 0 && fmt(tx.more, { n: more })}
         </span>
       </Td>
       <Td className="tabular text-end">{s.orderCount}</Td>
@@ -254,7 +332,7 @@ function SignalRow({
         <div className="flex flex-wrap gap-1">
           {s.reasons.map((r) => (
             <StatusBadge key={r} tone={r === "high_refusal" ? "danger" : "warning"}>
-              {REASON_LABEL[r] ?? r}
+              {reasonLabels()[r] ?? r}
             </StatusBadge>
           ))}
         </div>
@@ -263,18 +341,18 @@ function SignalRow({
         {s.blocked ? (
           <div className="flex items-center justify-end gap-2">
             <StatusBadge tone="danger" dot>
-              Blocked
+              {tx.blocked}
             </StatusBadge>
             {canManage && (
-              <Button size="sm" variant="ghost" disabled={busy} onClick={onUnblock} aria-label={`Unblock ${s.label}`}>
-                <Undo2 /> Unblock
+              <Button size="sm" variant="ghost" disabled={busy} onClick={onUnblock} aria-label={fmt(tx.unblockNamed, { name: s.label })}>
+                <Undo2 /> {tx.unblock}
               </Button>
             )}
           </div>
         ) : (
           canManage && (
             <Button size="sm" variant="outline" disabled={busy} onClick={onBlock}>
-              <Ban /> {busy ? "Blocking…" : "Block"}
+              <Ban /> {busy ? tx.blocking : tx.block}
             </Button>
           )
         )}

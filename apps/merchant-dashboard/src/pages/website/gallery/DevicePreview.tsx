@@ -5,7 +5,8 @@ import { IconDesktop, IconPhoneDevice } from "@/components/icons";
 import { Segmented } from "@/components/Segmented";
 import { TemplateLivePreview } from "@/components/TemplateLivePreview";
 import { useT, type Messages } from "@/i18n/LocaleContext";
-import type { ColorMode, PreviewTheme, ShellPreview } from "@/lib/previewBridge";
+import type { ColorMode, PreviewTheme, SampleStorePreview, ShellPreview } from "@/lib/previewBridge";
+import type { StoreLanguage } from "@/lib/storeLanguage";
 import { deviceOfThisScreen } from "../editor/shell/useEditorLayout";
 
 const STRINGS = {
@@ -33,7 +34,9 @@ export function DevicePreview({
   theme = null,
   themeFrom,
   lookFrom,
+  sampleFrom,
   colorMode = null,
+  locale,
   title,
   fallback,
   defaultDevice,
@@ -51,10 +54,15 @@ export function DevicePreview({
   themeFrom?: (theme: PreviewTheme | null, globalStyles: Record<string, unknown>) => PreviewTheme | null;
   /** Its whole look, header and footer too (TemplateLivePreview). */
   lookFrom?: (globalStyles: Record<string, unknown>) => { theme: PreviewTheme; shell: ShellPreview } | null;
+  /** The products and name to draw it with instead of the store's own (TemplateLivePreview). */
+  sampleFrom?: (globalStyles: Record<string, unknown>) => SampleStorePreview | null;
   colorMode?: ColorMode | null;
+  /** The language to draw it in (TemplateLivePreview). */
+  locale?: StoreLanguage;
   /** Names the frame for screen readers. */
   title: string;
-  fallback: ReactNode;
+  /** What stands in while the store is drawn, on the device it is drawn for. */
+  fallback: ReactNode | ((device: PreviewDeviceChoice) => ReactNode);
   defaultDevice?: PreviewDeviceChoice;
   controls?: ReactNode;
   stageClassName?: string;
@@ -106,9 +114,11 @@ export function DevicePreview({
               theme={theme}
               themeFrom={themeFrom}
               lookFrom={lookFrom}
+              sampleFrom={sampleFrom}
               colorMode={colorMode}
+              locale={locale}
               title={title}
-              fallback={fallback}
+              fallback={typeof fallback === "function" ? fallback(device) : fallback}
             />
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import type { InboxConversation, WhatsappMessage } from "@store-builder/api-client";
 import { api, fake } from "@/test/mocks";
 import { currentPath, renderWithProviders } from "@/test/renderWithProviders";
@@ -71,5 +71,20 @@ describe("InboxPage", () => {
       "href",
       "/customers/cus_1"
     );
+  });
+
+  it("opens the conversation a customer's page asked for, even a closed one", async () => {
+    api.getWhatsappIntegration.mockResolvedValue(fake({ connected: true, status: "connected", phoneNumberId: "123", webhook: { url: "", verifyToken: "" } }));
+    api.listWhatsappMessages.mockResolvedValue({ messages: [message], nextCursor: null });
+    const closed = fake<InboxConversation>({ ...conversation, id: "conv_9", customerName: "Huda Samir", status: "closed", unreadCount: 0 });
+    api.request.mockImplementation((async (path: string) => {
+      if (path.includes("/conversations/conv_9/customer")) return { customer: { id: "cus_9", phone: "201098765432" }, stats: null, orders: [] };
+      if (path.includes("search=201098765432")) return { conversations: [closed], nextCursor: null, counts: { open: 0, mine: 0, unread: 0 } };
+      if (path.startsWith("/workspaces/ws_1/inbox/conversations?")) return { conversations: [conversation], nextCursor: null, counts: { open: 1, mine: 0, unread: 1 } };
+      return new Promise(() => undefined);
+    }) as never);
+    renderWithProviders(<InboxPage />, { route: "/inbox?conversation=conv_9" });
+    expect(await screen.findByRole("heading", { name: "Huda Samir" })).toBeInTheDocument();
+    await waitFor(() => expect(currentPath()).toBe("/inbox"));
   });
 });

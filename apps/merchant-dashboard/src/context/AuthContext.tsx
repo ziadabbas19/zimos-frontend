@@ -11,6 +11,7 @@ import {
 import { apiClient } from "@/lib/apiClient";
 import { startBootstrap } from "@/lib/bootstrap";
 import { listenForConfirmation, noteCodeSent } from "@/lib/emailConfirm";
+import { forgetStills } from "@/lib/storeStills";
 import { leavePushOnSignOut } from "@/lib/push/pushClient";
 import { MULTI_ACCOUNT_ENABLED, SITE_VISITOR_DETAILS_ENABLED } from "@/lib/features";
 import { accountOf, noteAccount } from "@/lib/savedAccounts";
@@ -247,6 +248,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // This browser stops receiving the account's device notifications first
         // (a moment at most; nothing while VITE_PUSH_ENABLED is off).
         await leavePushOnSignOut();
+        // The pictures of this account's stores go with it.
+        void forgetStills();
         // Signed out here even when the server can't be told: the client has
         // already dropped the tokens (ApiClient.logout).
         try {
@@ -263,6 +266,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // leaves this device signed in, and the screen says it did not work.
         await apiClient.signOutEverywhere();
         await leavePushOnSignOut();
+        void forgetStills();
         setUser(null);
         setNeedsPlan(false);
         setConfirmed(true);

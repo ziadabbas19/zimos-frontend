@@ -38,6 +38,7 @@ const threeWay = fake<SplitTest>({
   status: "running",
   winnerVariantKey: null,
   updatedAt: "2026-10-05T10:00:00Z",
+  version: "v1",
   autoWinner: { enabled: false, afterVisits: 2000, metric: "conversion_rate" },
   variants: [
     { key: "A", name: "A", weight: 50 },
@@ -156,7 +157,9 @@ describe("a split test with more than two versions", () => {
     await user.click(await screen.findByRole("button", { name: "Save C's page" }));
     await waitFor(() => expect(api.request).toHaveBeenCalledWith("/workspaces/ws_1/experiments/exp_1", expect.objectContaining({ method: "PATCH" })));
     const call = api.request.mock.calls.find(([path, init]) => path === "/workspaces/ws_1/experiments/exp_1" && init?.method === "PATCH")!;
-    const body = call[1]!.body as { variants: Array<{ key: string; builderData?: unknown }> };
+    const body = call[1]!.body as { variants: Array<{ key: string; builderData?: unknown }>; version?: string };
+    // And the versions they were read as, so a newer page of another tab is not put back.
+    expect(body.version).toBe("v1");
     // The server checks every version's page on a save: each one but A has to come back.
     expect(body.variants.map((v) => v.key)).toEqual(["A", "B", "C"]);
     expect(body.variants[0]).not.toHaveProperty("builderData");

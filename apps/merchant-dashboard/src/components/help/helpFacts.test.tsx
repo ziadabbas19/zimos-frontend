@@ -4,7 +4,7 @@ import { callsTo, fakeBackend } from "@/test/fakeBackend";
 import { api, fake } from "@/test/mocks";
 import { factAsked, readFact, type Fact } from "./helpFacts";
 
-const store = { id: "ws_1", role: "owner", permissions: ["*"] };
+const store = { id: "ws_1", permissions: ["*"] };
 const read = (typed: string, locale: "en" | "ar" = "en") => readFact(factAsked(typed)!, store, locale, "Open the page");
 
 const metric = (value: number | null, previous: number | null = null) => ({ value, previous });
@@ -121,7 +121,7 @@ describe("readFact", () => {
 
   it("reads nothing a role does not open", async () => {
     const calls = fakeBackend({});
-    const answer = await readFact({ kind: "sales", range: "today" }, { id: "ws_1", role: "order_operator", permissions: ["orders.view"] }, "en", "Open");
+    const answer = await readFact({ kind: "sales", range: "today" }, { id: "ws_1", permissions: ["orders.view"] }, "en", "Open");
     expect(answer.text).toMatch(/Your role/);
     expect(callsTo(calls, "GET", "/overview")).toHaveLength(0);
   });

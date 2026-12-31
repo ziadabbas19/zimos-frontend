@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
-import { Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { FilterChips } from "@/components/forms";
-import { Panel, Td, Th } from "@/components/Panel";
+import { Panel, Table, Td, Th } from "@/components/Panel";
 import { Status } from "@/components/StatusBadge";
 import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { useAsync } from "@/lib/useAsync";
 import * as adminApi from "@/lib/adminApi";
 import { formatDateTime, formatMinorMoneyExact, formatRelative } from "@/lib/format";
 import { Pager } from "@/pages/BlocklistPage";
-import { PROOF_STATUS_LABEL } from "@/lib/paymentProofs";
+import { proofStatusLabel } from "@/lib/paymentProofs";
 
 type Filter = "pending" | "approved" | "rejected" | "all";
 const PAGE_SIZE = 20;
@@ -132,7 +132,7 @@ export function PaymentProofsPage() {
                       <span title={formatDateTime(p.createdAt)}>{formatRelative(p.createdAt)}</span>
                     </Td>
                     <Td>
-                      <Status value={p.status === "approved" ? "active" : p.status === "rejected" ? "failed" : "pending"} label={PROOF_STATUS_LABEL[p.status]} />
+                      <Status value={p.status === "approved" ? "active" : p.status === "rejected" ? "failed" : "pending"} label={proofStatusLabel(p.status)} />
                     </Td>
                   </TableRow>
                 ))}

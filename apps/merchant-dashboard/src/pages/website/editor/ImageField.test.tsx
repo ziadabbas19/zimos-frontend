@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { api, fake } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 import { EditorLocaleContext } from "./editorLocale";
@@ -89,6 +90,36 @@ describe("a picture field's thumbnail", () => {
     renderWithProviders(<ImageListField label="Pictures" value={[PICTURE, TEMPLATE_ART]} onChange={vi.fn()} />);
     expect(screen.getByRole("img", { name: "Pictures 1" })).toHaveAttribute("src", PICTURE);
     expect(screen.getByRole("img", { name: "Pictures 2" })).toHaveAttribute("src", `${STOREFRONT_URL}${TEMPLATE_ART}`);
+  });
+});
+
+/** A section with a title and pictures, written whole at each change as the inspector does. */
+function Section({ start }: { start: { title: string; picture: string; more: string[] } }) {
+  const [section, setSection] = useState(start);
+  return (
+    <>
+      <input aria-label="Title" value={section.title} onChange={(e) => setSection({ ...section, title: e.target.value })} />
+      <ImageField label="Picture" value={section.picture} onChange={(picture) => setSection({ ...section, picture })} />
+      <ImageListField label="More" value={section.more} onChange={(more) => setSection({ ...section, more })} />
+      <output>{JSON.stringify(section)}</output>
+    </>
+  );
+}
+
+describe("a picture that is still uploading", () => {
+  it.each([
+    [0, { title: "New title", picture: "https://cdn.zimos.test/new.jpg", more: [PICTURE] }],
+    [1, { title: "New title", picture: "", more: [PICTURE, "https://cdn.zimos.test/new.jpg"] }],
+  ])("goes into the section as it is when the upload ends (field %i)", async (field, expected) => {
+    let finish: (media: { url: string }) => void = () => undefined;
+    api.uploadMedia.mockReturnValue(new Promise((resolve) => (finish = resolve as typeof finish)) as never);
+    const { container } = renderWithProviders(<Section start={{ title: "Old title", picture: "", more: [PICTURE] }} />);
+    const input = container.querySelectorAll<HTMLInputElement>('input[type="file"]')[field];
+    fireEvent.change(input, { target: { files: [new File(["x"], "new.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => expect(api.uploadMedia).toHaveBeenCalled());
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "New title" } });
+    await act(async () => finish(fake({ url: "https://cdn.zimos.test/new.jpg" })));
+    await waitFor(() => expect(JSON.parse(container.querySelector("output")!.textContent!)).toEqual(expected));
   });
 });
 

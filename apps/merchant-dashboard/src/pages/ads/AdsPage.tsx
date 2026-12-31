@@ -17,9 +17,11 @@ import { apiClient } from "@/lib/apiClient";
 import { BrandMark } from "@/components/BrandMark";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useWorkspace } from "@/context/WorkspaceContext";
 import { getErrorMessage } from "@/lib/errors";
 import { formatDate, formatMoney, majorToMinor } from "@/lib/format";
-import { formatCount, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
+import { daysOfPeriod, formatCount, rangeWindows, type AnalyticsPeriod } from "@/lib/analytics";
+import { dayString, storeToday } from "@/lib/reportRange";
 import { PageHeader } from "@/components/PageHeader";
 import { CopyButton } from "@/components/CopyButton";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -171,7 +173,6 @@ const STRINGS = {
 } satisfies Messages;
 
 type Tab = "campaigns" | "entries";
-const today = () => new Date().toISOString().slice(0, 10);
 
 /**
  * Campaigns (SPEC §15.4): spend per campaign against real orders, the spend
@@ -191,10 +192,11 @@ export function AdsPage() {
 
   const window = rangeWindows(range).current;
   const report = useAsync(() => profitGetCampaigns(apiClient, workspaceId, window), [workspaceId, range]);
-  const entries = useAsync(
-    () => profitListAdSpend(apiClient, workspaceId, { from: window.from.slice(0, 10), to: window.to.slice(0, 10) }),
-    [workspaceId, range]
-  );
+  // Spend is kept by the day, so its list takes the period's calendar days: the instants above are UTC, where Cairo's day begins the evening before.
+  const entries = useAsync(() => {
+    const { fromDay, toDay } = daysOfPeriod(range);
+    return profitListAdSpend(apiClient, workspaceId, { from: fromDay, to: toDay });
+  }, [workspaceId, range]);
   const refresh = () => {
     void report.refresh({ silent: true });
     void entries.refresh({ silent: true });
@@ -461,7 +463,9 @@ function AddSpendModal({
   const t = useT(STRINGS);
   const common = useCommon();
   const toast = useToast();
-  const [day, setDay] = useState(today());
+  const timeZone = useWorkspace().currentWorkspace?.timezone;
+  const today = dayString(storeToday(timeZone));
+  const [day, setDay] = useState(today);
   const [platform, setPlatform] = useState<ProfitAdPlatform>("meta");
   const [campaignName, setCampaignName] = useState(campaign);
   const [amount, setAmount] = useState("");
@@ -518,7 +522,7 @@ function AddSpendModal({
       }
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <TextField label={t.day} type="date" required value={day} max={today()} onChange={(e) => setDay(e.target.value)} />
+        <TextField label={t.day} type="date" required value={day} max={today} onChange={(e) => setDay(e.target.value)} />
         <Field label={t.platform} required>
           {({ id }) => <PlatformSelect id={id} value={platform} onChange={(v) => setPlatform(v as ProfitAdPlatform)} />}
         </Field>

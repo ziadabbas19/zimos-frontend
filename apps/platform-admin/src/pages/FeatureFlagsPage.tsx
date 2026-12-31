@@ -21,12 +21,105 @@ import type {
   AdminFeatureFlagInput as FeatureFlagInput,
 } from "@store-builder/api-client";
 import { formatRelative } from "@/lib/format";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 
-function toInput(flag: FeatureFlag): FeatureFlagInput {
-  return { id: flag.id, key: flag.key, description: flag.description, enabled: flag.enabled, rollout: flag.rollout, targetWorkspaceIds: flag.targetWorkspaceIds };
-}
+const STRINGS = {
+  en: {
+    title: "Feature flags",
+    description: "Gradual rollouts and per-workspace targeting.",
+    newFlag: "New flag",
+    search: "Search flags",
+    enabledOf: "{on} of {all} enabled",
+    empty: "No feature flags yet.",
+    noMatch: "No flags match your search.",
+    created: "Flag {key} created.",
+    targetsSaved: "Targets updated for {key}.",
+    deleteTitle: "Delete {key}?",
+    deleteHelp: "Code checking this flag will receive the default (off).",
+    deleteFlag: "Delete flag",
+    deleted: "Flag deleted.",
+    rolloutSet: "{key} rollout set to {n}%.",
+    on: "On",
+    off: "Off",
+    targeted: "Targeted workspaces: {n}",
+    noDescription: "No description.",
+    updated: "Updated {when}",
+    rollout: "Rollout",
+    always: "Targeted workspaces always receive the flag.",
+    enableFirst: "Enable the flag to roll out.",
+    toggleLabel: "{key} enabled",
+    turnedOn: "{key} turned on.",
+    turnedOff: "{key} turned off.",
+    targets: "Targets",
+    deleteNamed: "Delete {key}",
+    newTitle: "New feature flag",
+    cancel: "Cancel",
+    creating: "Creating…",
+    create: "Create flag",
+    key: "Key",
+    keyHint: "Lowercase, dots and underscores. Can't be changed later in code without a migration.",
+    fDescription: "Description",
+    initial: "Initial rollout %",
+    enabled: "Enabled",
+    targetsTitle: "Targeted workspaces",
+    targetsHelp: "Workspaces that always receive {key} when it is on, regardless of rollout %.",
+    selected: "{n} selected",
+    saving: "Saving…",
+    saveTargets: "Save targets",
+    filter: "Filter workspaces",
+    unknown: "Targeted ids not in the current workspace list, which will be kept: {n}",
+    noStores: "No workspaces match.",
+  },
+  ar: {
+    title: "مفاتيح الميزات",
+    description: "إطلاق تدريجي واستهداف متاجر بعينها.",
+    newFlag: "مفتاح جديد",
+    search: "ابحث في المفاتيح",
+    enabledOf: "{on} من {all} مفعّلة",
+    empty: "لا توجد مفاتيح ميزات بعد.",
+    noMatch: "لا توجد مفاتيح تطابق بحثك.",
+    created: "أُنشئ المفتاح {key}.",
+    targetsSaved: "تم تحديث المتاجر المستهدفة لـ {key}.",
+    deleteTitle: "حذف {key}؟",
+    deleteHelp: "الكود الذي يقرأ هذا المفتاح سيحصل على القيمة الافتراضية (مغلق).",
+    deleteFlag: "حذف المفتاح",
+    deleted: "تم حذف المفتاح.",
+    rolloutSet: "ضُبط إطلاق {key} على {n}%.",
+    on: "مفعّل",
+    off: "مغلق",
+    targeted: "متاجر مستهدفة: {n}",
+    noDescription: "بلا وصف.",
+    updated: "آخر تحديث {when}",
+    rollout: "الإطلاق",
+    always: "المتاجر المستهدفة تحصل على الميزة دائمًا.",
+    enableFirst: "فعّل المفتاح لبدء الإطلاق.",
+    toggleLabel: "{key} مفعّل",
+    turnedOn: "تم تفعيل {key}.",
+    turnedOff: "تم إغلاق {key}.",
+    targets: "المستهدفون",
+    deleteNamed: "حذف {key}",
+    newTitle: "مفتاح ميزة جديد",
+    cancel: "إلغاء",
+    creating: "جارٍ الإنشاء…",
+    create: "إنشاء المفتاح",
+    key: "المفتاح",
+    keyHint: "أحرف صغيرة ونقاط وشرطات سفلية. لا يمكن تغييره لاحقًا في الكود بلا ترحيل.",
+    fDescription: "الوصف",
+    initial: "نسبة الإطلاق الأولى %",
+    enabled: "مفعّل",
+    targetsTitle: "المتاجر المستهدفة",
+    targetsHelp: "متاجر تحصل دائمًا على {key} عند تفعيله، مهما كانت نسبة الإطلاق.",
+    selected: "المحدد: {n}",
+    saving: "جارٍ الحفظ…",
+    saveTargets: "حفظ المستهدفين",
+    filter: "ابحث عن متجر",
+    unknown: "معرّفات مستهدفة ليست في قائمة المتاجر الحالية، وستبقى كما هي: {n}",
+    noStores: "لا توجد متاجر مطابقة.",
+  },
+} satisfies Messages;
 
 export function FeatureFlagsPage() {
+  const tx = useT(STRINGS);
   const toast = useToast();
   const { can } = useAuth();
   const canManage = can(P.FEATURE_FLAGS_MANAGE);
@@ -59,25 +152,25 @@ export function FeatureFlagsPage() {
   return (
     <div>
       <PageHeader
-        title="Feature flags"
-        description="Gradual rollouts and per-workspace targeting."
+        title={tx.title}
+        description={tx.description}
         actions={
           canManage && (
             <Button onClick={() => setCreating(true)} disabled={!data}>
-              <Plus /> New flag
+              <Plus /> {tx.newFlag}
             </Button>
           )
         }
       />
       <DataState loading={loading} error={error} onRetry={() => void refresh()}>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <SearchInput value={query} onChange={setQuery} placeholder="Search flags" />
+          <SearchInput value={query} onChange={setQuery} placeholder={tx.search} />
           <span className="text-sm text-ink-soft">
-            {flags.filter((f) => f.enabled).length} of {flags.length} enabled
+            {fmt(tx.enabledOf, { on: flags.filter((f) => f.enabled).length, all: flags.length })}
           </span>
         </div>
         {filtered.length === 0 ? (
-          <EmptyBlock message={flags.length === 0 ? "No feature flags yet." : "No flags match your search."} />
+          <EmptyBlock message={flags.length === 0 ? tx.empty : tx.noMatch} />
         ) : (
           <Panel flush>
             <ul className="divide-y divide-line">
@@ -101,7 +194,7 @@ export function FeatureFlagsPage() {
           onClose={() => setCreating(false)}
           onSaved={(f) => {
             upsert(f);
-            toast.success(`Flag ${f.key} created.`);
+            toast.success(fmt(tx.created, { key: f.key }));
             setCreating(false);
           }}
         />
@@ -113,16 +206,16 @@ export function FeatureFlagsPage() {
           onClose={() => setTargeting(null)}
           onSaved={(f) => {
             upsert(f);
-            toast.success(`Targets updated for ${f.key}.`);
+            toast.success(fmt(tx.targetsSaved, { key: f.key }));
             setTargeting(null);
           }}
         />
       )}
       <ConfirmDialog
         open={!!deleting}
-        title={`Delete ${deleting?.key ?? ""}?`}
-        description="Code checking this flag will receive the default (off)."
-        confirmLabel="Delete flag"
+        title={fmt(tx.deleteTitle, { key: deleting?.key ?? "" })}
+        description={tx.deleteHelp}
+        confirmLabel={tx.deleteFlag}
         destructive
         onCancel={() => setDeleting(null)}
         onConfirm={async () => {
@@ -132,7 +225,7 @@ export function FeatureFlagsPage() {
             if (!prev) throw new Error("Flags not loaded.");
             return [prev[0].filter((f) => f.id !== deleting.id), prev[1]];
           });
-          toast.success("Flag deleted.");
+          toast.success(tx.deleted);
           setDeleting(null);
         }}
       />
@@ -153,6 +246,7 @@ function FlagRow({
   onTargets?: () => void;
   onDelete: () => void;
 }) {
+  const tx = useT(STRINGS);
   const toast = useToast();
   const [rollout, setRollout] = useState(flag.rollout);
   const [saving, setSaving] = useState(false);
@@ -161,10 +255,10 @@ function FlagRow({
     setRollout(flag.rollout);
   }, [flag.rollout]);
 
-  async function persist(patch: Partial<FeatureFlagInput>, message: string) {
+  async function persist(patch: Partial<Pick<FeatureFlag, "enabled" | "rollout">>, message: string) {
     setSaving(true);
     try {
-      onSaved(await adminApi.saveFlag({ ...toInput(flag), ...patch }));
+      onSaved(await adminApi.changeFlag(flag.id, () => patch));
       toast.success(message);
     } catch (err) {
       setRollout(flag.rollout);
@@ -175,7 +269,7 @@ function FlagRow({
   }
 
   const commitRollout = () => {
-    if (rollout !== flag.rollout) void persist({ rollout }, `${flag.key} rollout set to ${rollout}%.`);
+    if (rollout !== flag.rollout) void persist({ rollout }, fmt(tx.rolloutSet, { key: flag.key, n: rollout }));
   };
 
   return (
@@ -184,26 +278,26 @@ function FlagRow({
         <div className="flex flex-wrap items-center gap-2">
           <Mono className="text-sm">{flag.key}</Mono>
           <StatusBadge tone={flag.enabled ? "success" : "neutral"} dot>
-            {flag.enabled ? "On" : "Off"}
+            {flag.enabled ? tx.on : tx.off}
           </StatusBadge>
           {flag.targetWorkspaceIds.length > 0 && (
             <StatusBadge tone="primary">
-              {flag.targetWorkspaceIds.length} targeted workspace{flag.targetWorkspaceIds.length === 1 ? "" : "s"}
+              {fmt(tx.targeted, { n: flag.targetWorkspaceIds.length })}
             </StatusBadge>
           )}
         </div>
-        <p className="mt-1 text-sm text-ink-soft">{flag.description || "No description."}</p>
-        <p className="mt-0.5 text-xs text-ink-soft">Updated {formatRelative(flag.updatedAt)}</p>
+        <p className="mt-1 text-sm text-ink-soft">{flag.description || tx.noDescription}</p>
+        <p className="mt-0.5 text-xs text-ink-soft">{fmt(tx.updated, { when: formatRelative(flag.updatedAt) })}</p>
       </div>
 
       <div>
         <div className="flex items-center justify-between text-xs">
           {canManage ? (
             <label htmlFor={`rollout-${flag.id}`} className="font-medium text-ink-soft">
-              Rollout
+              {tx.rollout}
             </label>
           ) : (
-            <span className="font-medium text-ink-soft">Rollout</span>
+            <span className="font-medium text-ink-soft">{tx.rollout}</span>
           )}
           <span className="tabular font-semibold text-ink">{rollout}%</span>
         </div>
@@ -224,7 +318,7 @@ function FlagRow({
               }}
               className="range-primary mt-1 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             />
-            <p className="text-xs text-ink-soft">{flag.enabled ? "Targeted workspaces always receive the flag." : "Enable the flag to roll out."}</p>
+            <p className="text-xs text-ink-soft">{flag.enabled ? tx.always : tx.enableFirst}</p>
           </>
         )}
       </div>
@@ -232,18 +326,18 @@ function FlagRow({
       {canManage && (
         <div className="flex items-center gap-2 lg:justify-end">
           <Toggle
-            label={`${flag.key} enabled`}
+            label={fmt(tx.toggleLabel, { key: flag.key })}
             hideLabel
             checked={flag.enabled}
             disabled={saving}
-            onChange={(v) => void persist({ enabled: v }, `${flag.key} turned ${v ? "on" : "off"}.`)}
+            onChange={(v) => void persist({ enabled: v }, fmt(v ? tx.turnedOn : tx.turnedOff, { key: flag.key }))}
           />
           {onTargets && (
             <Button size="sm" variant="outline" onClick={onTargets}>
-              <Target /> Targets
+              <Target /> {tx.targets}
             </Button>
           )}
-          <Button size="icon-sm" variant="ghost" aria-label={`Delete ${flag.key}`} onClick={onDelete}>
+          <Button size="icon-sm" variant="ghost" aria-label={fmt(tx.deleteNamed, { key: flag.key })} onClick={onDelete}>
             <Trash2 className="text-danger" />
           </Button>
         </div>
@@ -253,6 +347,7 @@ function FlagRow({
 }
 
 function CreateFlagModal({ onClose, onSaved }: { onClose: () => void; onSaved: (f: FeatureFlag) => void }) {
+  const tx = useT(STRINGS);
   const [form, setForm] = useState<FeatureFlagInput>({ key: "", description: "", enabled: false, rollout: 0, targetWorkspaceIds: [] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -273,31 +368,31 @@ function CreateFlagModal({ onClose, onSaved }: { onClose: () => void; onSaved: (
     <Modal
       open
       onClose={() => !busy && onClose()}
-      title="New feature flag"
+      title={tx.newTitle}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            Cancel
+            {tx.cancel}
           </Button>
           <Button type="submit" form="flag-form" disabled={busy}>
-            {busy ? "Creating…" : "Create flag"}
+            {busy ? tx.creating : tx.create}
           </Button>
         </>
       }
     >
       <form id="flag-form" onSubmit={submit} className="space-y-4">
         {error && <Alert variant="danger">{error}</Alert>}
-        <TextField label="Key" required placeholder="checkout.one_page_v2" hint="Lowercase, dots and underscores. Can't be changed later in code without a migration." value={form.key} onChange={(e) => setForm({ ...form, key: e.target.value })} />
-        <TextField label="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        <TextField label={tx.key} required placeholder="checkout.one_page_v2" hint={tx.keyHint} value={form.key} onChange={(e) => setForm({ ...form, key: e.target.value })} />
+        <TextField label={tx.fDescription} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         <TextField
-          label="Initial rollout %"
+          label={tx.initial}
           type="number"
           min={0}
           max={100}
           value={String(form.rollout)}
           onChange={(e) => setForm({ ...form, rollout: Number(e.target.value) })}
         />
-        <Toggle label="Enabled" checked={form.enabled} onChange={(v) => setForm({ ...form, enabled: v })} />
+        <Toggle label={tx.enabled} checked={form.enabled} onChange={(v) => setForm({ ...form, enabled: v })} />
       </form>
     </Modal>
   );
@@ -314,6 +409,7 @@ function TargetsModal({
   onClose: () => void;
   onSaved: (f: FeatureFlag) => void;
 }) {
+  const tx = useT(STRINGS);
   const [selected, setSelected] = useState<Set<string>>(new Set(flag.targetWorkspaceIds));
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -339,7 +435,15 @@ function TargetsModal({
     setBusy(true);
     setError(null);
     try {
-      onSaved(await adminApi.saveFlag({ ...toInput(flag), targetWorkspaceIds: Array.from(selected) }));
+      // Only the ticks changed here, on the targets as they stand now.
+      const before = new Set(flag.targetWorkspaceIds);
+      const added = [...selected].filter((id) => !before.has(id));
+      const removed = new Set([...before].filter((id) => !selected.has(id)));
+      onSaved(
+        await adminApi.changeFlag(flag.id, (now) => ({
+          targetWorkspaceIds: [...new Set([...now.targetWorkspaceIds.filter((id) => !removed.has(id)), ...added])],
+        }))
+      );
     } catch (err) {
       setError(getErrorMessage(err));
       setBusy(false);
@@ -350,31 +454,31 @@ function TargetsModal({
     <Modal
       open
       onClose={() => !busy && onClose()}
-      title="Targeted workspaces"
-      description={`Workspaces that always receive ${flag.key} when it is on, regardless of rollout %.`}
+      title={tx.targetsTitle}
+      description={fmt(tx.targetsHelp, { key: flag.key })}
       footer={
         <>
-          <span className="me-auto text-sm text-ink-soft">{selected.size} selected</span>
+          <span className="me-auto text-sm text-ink-soft">{fmt(tx.selected, { n: selected.size })}</span>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            Cancel
+            {tx.cancel}
           </Button>
           <Button onClick={save} disabled={busy}>
-            {busy ? "Saving…" : "Save targets"}
+            {busy ? tx.saving : tx.saveTargets}
           </Button>
         </>
       }
     >
       <div className="space-y-3">
         {error && <Alert variant="danger">{error}</Alert>}
-        <Input type="search" placeholder="Filter workspaces" aria-label="Filter workspaces" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <Input type="search" placeholder={tx.filter} aria-label={tx.filter} value={query} onChange={(e) => setQuery(e.target.value)} />
         {unknownIds.length > 0 && (
           <p className="text-xs text-ink-soft">
-            {unknownIds.length} targeted id{unknownIds.length === 1 ? " is" : "s are"} not in the current workspace list and will be kept.
+            {fmt(tx.unknown, { n: unknownIds.length })}
           </p>
         )}
         <ul className="max-h-72 divide-y divide-line overflow-y-auto rounded-[0.875rem] border border-line">
           {visible.length === 0 ? (
-            <li className="px-3 py-4 text-center text-sm text-ink-soft">No workspaces match.</li>
+            <li className="px-3 py-4 text-center text-sm text-ink-soft">{tx.noStores}</li>
           ) : (
             visible.map(({ workspace, subscription }) => (
               <li key={workspace.id}>

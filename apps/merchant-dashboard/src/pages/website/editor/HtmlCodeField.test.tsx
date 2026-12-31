@@ -4,7 +4,7 @@ import { ApiError } from "@store-builder/api-client";
 import { api } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { HtmlCodeField } from "./HtmlCodeField";
-import { isCodeClashed, isCodeWaiting, storeWaitingCode } from "./waitingCode";
+import { isCodeClashed, isCodeWaiting, onCodeSaved, storeWaitingCode } from "./waitingCode";
 
 // The code is saved apart from the page, so what is not stored yet is known to the editor (waitingCode.ts).
 
@@ -40,6 +40,18 @@ describe("the code of an HTML section", () => {
     await act(async () => expect(await storeWaitingCode()).toBe(true));
     expect(sent()).toEqual(["<p>two</p>"]);
     expect(isCodeWaiting()).toBe(false);
+  });
+
+  it("stored after its field closed, tells the page by its block, not through the closed field", async () => {
+    const onChange = vi.fn();
+    const told = vi.fn();
+    const stop = onCodeSaved(told);
+    const field = renderWithProviders(<HtmlCodeField blockId="abcdefgh12" onChange={onChange} />);
+    fireEvent.change(await html(), { target: { value: "<p>two</p>" } });
+    field.unmount();
+    await waitFor(() => expect(told).toHaveBeenCalledWith("abcdefgh12", "2026-12-20T10:00:00Z"));
+    expect(onChange).not.toHaveBeenCalled();
+    stop();
   });
 
   it("is not lost with a field that closed before it could be stored", async () => {

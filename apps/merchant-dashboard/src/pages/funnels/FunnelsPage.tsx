@@ -39,6 +39,7 @@ import {
 import { RangeSwitch } from "@/components/RangeSwitch";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
+import { RefreshFailed } from "@/components/RefreshFailed";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 import { EmptyState } from "@/components/EmptyState";
@@ -306,6 +307,7 @@ export function FunnelsPage() {
             <ChipRow items={chips} value={status} onChange={setStatus} label={t.statuses} />
             <FunnelStats stats={statCards} label={t.stats} loading={analyticsAllowed && stats.loading && !stats.data} reason={noStatReason} />
 
+            <RefreshFailed list={list} />
             {/* The search and its rows in one card, as on every list. */}
             <ListSheet tools={<ListToolbar search={{ value: query, onChange: setQuery, placeholder: t.searchPlaceholder, label: t.search }} />}>
               {shown.length === 0 ? (

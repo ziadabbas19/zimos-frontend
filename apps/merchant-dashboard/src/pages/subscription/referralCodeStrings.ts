@@ -20,6 +20,7 @@ export const REFERRAL_CODE_STRINGS = {
     REFERRAL_CODE_NOT_FOR_PLAN: "This code isn't for this plan.",
     REFERRAL_CODE_NOT_FOR_CYCLE: "This code isn't for this billing cycle.",
     REFERRAL_CODE_BELOW_MIN_PRICE: "This code is for higher-priced plans.",
+    REFERRAL_CODE_OWN: "This is your own code, so it can't be used on a store of yours.",
     REFERRAL_CODE_TRIAL_ONLY: "This code adds trial days, so it's for stores still on their trial.",
     REFERRAL_V2_DISABLED: "Codes can't be added with a plan change yet.",
     listSep: ", ",
@@ -60,6 +61,7 @@ export const REFERRAL_CODE_STRINGS = {
     REFERRAL_CODE_NOT_FOR_PLAN: "هذا الكود غير مخصص لهذه الخطة.",
     REFERRAL_CODE_NOT_FOR_CYCLE: "هذا الكود غير مخصص لدورة الفوترة هذه.",
     REFERRAL_CODE_BELOW_MIN_PRICE: "هذا الكود مخصص للخطط الأعلى سعرًا.",
+    REFERRAL_CODE_OWN: "هذا كودك أنت، فلا يمكن استخدامه على متجر من متاجرك.",
     REFERRAL_CODE_TRIAL_ONLY: "هذا الكود يضيف أيامًا للتجربة المجانية، لذلك هو للمتاجر التي ما زالت في فترة التجربة.",
     REFERRAL_V2_DISABLED: "لا يمكن إضافة كود مع تغيير الخطة حاليًا.",
     listSep: "، ",
@@ -104,6 +106,7 @@ const ERROR_CODES = [
   "REFERRAL_CODE_NOT_FOR_PLAN",
   "REFERRAL_CODE_NOT_FOR_CYCLE",
   "REFERRAL_CODE_BELOW_MIN_PRICE",
+  "REFERRAL_CODE_OWN",
   "REFERRAL_CODE_TRIAL_ONLY",
   "REFERRAL_V2_DISABLED",
 ] as const;

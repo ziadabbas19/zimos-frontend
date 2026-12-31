@@ -55,6 +55,9 @@ export interface Course {
   studentsCount?: number;
   /** On the detail. */
   modules?: CourseModule[];
+  /** Which details and which outline these are: each goes back with the next save of it. */
+  version?: string;
+  outlineVersion?: string;
 }
 
 export interface CoursePayload {
@@ -119,7 +122,7 @@ export async function coursesCreate(client: ApiClient, workspaceId: string, payl
   return course;
 }
 
-export async function coursesUpdate(client: ApiClient, workspaceId: string, courseId: string, payload: Partial<CoursePayload>): Promise<Course> {
+export async function coursesUpdate(client: ApiClient, workspaceId: string, courseId: string, payload: Partial<CoursePayload> & { version?: string }): Promise<Course> {
   const { course } = await client.request<{ course: Course }>(`${coursesBase(workspaceId)}/${courseId}`, { method: "PATCH", body: payload });
   return course;
 }
@@ -128,9 +131,12 @@ export async function coursesDelete(client: ApiClient, workspaceId: string, cour
   await client.request<unknown>(`${coursesBase(workspaceId)}/${courseId}`, { method: "DELETE" });
 }
 
-/** Replaces the whole outline. Modules and lessons missing from `modules` are deleted. */
-export async function coursesSaveOutline(client: ApiClient, workspaceId: string, courseId: string, modules: ModuleInput[]): Promise<Course> {
-  const { course } = await client.request<{ course: Course }>(`${coursesBase(workspaceId)}/${courseId}/outline`, { method: "PUT", body: { modules } });
+/**
+ * Replaces the whole outline. Modules and lessons missing from `modules` are deleted.
+ * `over`: the outline it was made from, 409 CHANGED_ELSEWHERE when a newer one is stored.
+ */
+export async function coursesSaveOutline(client: ApiClient, workspaceId: string, courseId: string, modules: ModuleInput[], over?: string): Promise<Course> {
+  const { course } = await client.request<{ course: Course }>(`${coursesBase(workspaceId)}/${courseId}/outline`, { method: "PUT", body: { modules, version: over } });
   return course;
 }
 

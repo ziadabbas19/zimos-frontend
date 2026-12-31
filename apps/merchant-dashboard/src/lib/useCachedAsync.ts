@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { onSessionEnd } from "@/lib/requestCache";
 
 interface CachedAsyncState<T> {
   data: T | null;
@@ -18,6 +19,9 @@ interface Entry {
 
 const cache = new Map<string, Entry>();
 const MAX_ENTRIES = 80;
+
+// The next account to sign in on this device never starts from this one's lists.
+onSessionEnd(() => cache.clear());
 
 /** Forget cached answers whose key starts with `prefix` — after a save that changes a list. */
 export function invalidateCached(prefix: string): void {
@@ -51,6 +55,8 @@ export function useCachedAsync<T>(cacheKey: string | null, loader: () => Promise
   loaderRef.current = loader;
   const keyRef = useRef(cacheKey);
   keyRef.current = cacheKey;
+  // The key the data on screen was read for.
+  const shownKey = useRef(cacheKey);
 
   const refresh = useCallback(async (opts?: { silent?: boolean }) => {
     const id = ++callId.current;
@@ -60,9 +66,12 @@ export function useCachedAsync<T>(cacheKey: string | null, loader: () => Promise
       setDataState(hit.data as T);
       setLoading(false);
       setStale(true);
-    } else if (!opts?.silent) {
-      setLoading(true);
+    } else {
+      // Another list with nothing kept: the one before must not stand in for it, least of all when its own read fails.
+      if (key !== shownKey.current) setDataState(null);
+      if (!opts?.silent) setLoading(true);
     }
+    shownKey.current = key;
     setError(null);
     try {
       const result = await loaderRef.current();

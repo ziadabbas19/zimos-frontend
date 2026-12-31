@@ -67,6 +67,11 @@ export function redo<T>(history: History<T>): History<T> {
   };
 }
 
+/** The same change made to every step: what the server wrote into the page must not be undone with the merchant's own work. */
+export function rewrite<T>(history: History<T>, change: (value: T) => T): History<T> {
+  return { ...history, past: history.past.map(change), present: change(history.present), future: history.future.map(change) };
+}
+
 export function useEditHistory<T>(initial: T) {
   const [history, setHistory] = useState(() => createHistory(initial));
 
@@ -81,10 +86,14 @@ export function useEditHistory<T>(initial: T) {
   /** Starts over from `value` with nothing to undo — a freshly loaded page. */
   const reset = useCallback((value: T) => setHistory(createHistory(value)), []);
 
+  /** Changes every step, and adds none. */
+  const rewriteAll = useCallback((change: (value: T) => T) => setHistory((h) => rewrite(h, change)), []);
+
   return {
     value: history.present,
     set,
     reset,
+    rewrite: rewriteAll,
     undo: useCallback(() => setHistory(undo), []),
     redo: useCallback(() => setHistory(redo), []),
     canUndo: history.past.length > 0,

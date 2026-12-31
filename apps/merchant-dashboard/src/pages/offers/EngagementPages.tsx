@@ -34,6 +34,7 @@ import { useToast } from "@/components/Toast";
 import { ProductSelect, useStoreProducts } from "./OfferRuleParts";
 import { FormProblem, OfferPage, OfferPreview, TOUCH_FIELD } from "./OfferKit";
 import { TABLE_HEAD } from "@/components/tableHead";
+import { WholeNumberInput } from "@/components/WholeNumberInput";
 
 /**
  * Three small screens of the offers hub (SPEC §10.7–10.9): sales
@@ -207,8 +208,6 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-const clampInt = (value: string, min: number, max: number) => Math.min(max, Math.max(min, Number.parseInt(value, 10) || min));
-
 const NUMBER_BOX = "h-11 w-24 text-center text-base tabular-nums md:h-10 md:text-sm";
 
 /** A whole number of seconds or of times, in a row of a settings group. */
@@ -236,18 +235,7 @@ function NumberRow({
       note={hint}
       htmlFor={id}
       control={
-        <Input
-          id={id}
-          type="number"
-          inputMode="numeric"
-          dir="ltr"
-          min={min}
-          max={max}
-          value={String(value)}
-          disabled={disabled}
-          onChange={(e) => onChange(clampInt(e.target.value, min, max))}
-          className={NUMBER_BOX}
-        />
+        <WholeNumberInput id={id} dir="ltr" min={min} max={max} value={value} disabled={disabled} onChange={onChange} className={NUMBER_BOX} />
       }
     />
   );

@@ -76,6 +76,7 @@ const REMOVE_MS = 200;
 const TEXT = {
   en: { quickTitle: "Order now", trust: "Why shop with us" },
   ar: { quickTitle: "اطلب الآن", trust: "لماذا تشتري منا" },
+  fr: { quickTitle: "Commander", trust: "Pourquoi acheter chez nous" },
 };
 
 /**
@@ -570,6 +571,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
                   {!combo && product && options && <p className="mt-0.5 text-xs text-ink-soft">{options}</p>}
                   <LineOptions options={line.options} />
                   <LineCustomizations customizations={line.customizations} />
+                  {!combo && line.unavailable && <p className="mt-1 text-xs font-medium text-danger">{t.cart.lineUnavailable}</p>}
                 </div>
                 <button
                   type="button"

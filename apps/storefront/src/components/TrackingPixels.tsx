@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { track } from "@/lib/track";
-import { registerPixels, type PurchaseTiming, type StorePixel } from "@/lib/adPixels";
+import { pixelsReady, registerPixels, type PurchaseTiming, type StorePixel } from "@/lib/adPixels";
 import { AdPlatformTags } from "./AdPlatformTags";
 
 /**
@@ -38,6 +38,9 @@ export function TrackingPixels({ pixels, purchaseTiming }: { pixels: StorePixel[
   const pathname = usePathname();
   const search = useSearchParams();
   const first = useRef(true);
+
+  // Runs after the scripts' own effects below, which put them on the page.
+  useEffect(() => pixelsReady(), []);
 
   // The init snippets already send the first page view; later route changes are ours.
   useEffect(() => {

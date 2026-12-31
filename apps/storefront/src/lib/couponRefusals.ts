@@ -10,7 +10,7 @@ import type { MoneyFormat } from "./moneyFormat";
  * for its code (lib/placeOrder orderErrorMessage). Every code of
  * COUPON_REFUSALS (@store-builder/api-client) has its line; a code this
  * storefront does not know gives null, and the caller keeps its own generic
- * text. Arabic is standard Arabic; French reads English.
+ * text. Arabic is standard Arabic.
  */
 
 /** What is still missing, from the refusal's `details[0]` (minor units for money). */
@@ -23,7 +23,7 @@ export interface CouponShortfall {
 
 type Line = (missing: CouponShortfall) => string;
 
-export const COUPON_REFUSAL_TEXT: { ar: Record<CouponRefusal, Line>; en: Record<CouponRefusal, Line> } = {
+export const COUPON_REFUSAL_TEXT: { ar: Record<CouponRefusal, Line>; en: Record<CouponRefusal, Line>; fr: Record<CouponRefusal, Line> } = {
   ar: {
     INVALID_DISCOUNT_CODE: () => "هذا الكود غير صحيح. تحقق منه وحاول مرة أخرى.",
     DISCOUNT_DISABLED: () => "هذا الكود متوقف حاليًا.",
@@ -62,7 +62,34 @@ export const COUPON_REFUSAL_TEXT: { ar: Record<CouponRefusal, Line>; en: Record<
     DISCOUNT_USAGE_LIMIT_REACHED: () => "This code has been used up.",
     DISCOUNT_PER_CUSTOMER_LIMIT_REACHED: () => "You've already used this code.",
   },
+  fr: {
+    INVALID_DISCOUNT_CODE: () => "Ce code n'est pas valide. Vérifiez-le et réessayez.",
+    DISCOUNT_DISABLED: () => "Ce code est suspendu pour le moment.",
+    DISCOUNT_NOT_STARTED: () => "Ce code n'est pas encore actif.",
+    DISCOUNT_EXPIRED: () => "Ce code a expiré.",
+    DISCOUNT_NOT_ACTIVE_NOW: () => "Ce code ne fonctionne pas à cette heure.",
+    DISCOUNT_MINIMUM_NOT_MET: ({ amount }) => (amount ? `Ajoutez ${amount} pour utiliser ce code.` : "Votre commande est inférieure au minimum de ce code."),
+    DISCOUNT_MIN_QUANTITY_NOT_MET: ({ quantity }) =>
+      quantity ? `Ajoutez ${quantity} ${quantity === 1 ? "article" : "articles"} pour utiliser ce code.` : "Ajoutez des articles pour utiliser ce code.",
+    DISCOUNT_QUANTITY_NOT_MET: ({ quantity }) =>
+      quantity ? `Ajoutez ${quantity} ${quantity === 1 ? "article" : "articles"} pour profiter de cette offre.` : "Ajoutez des articles pour profiter de cette offre.",
+    DISCOUNT_NOT_APPLICABLE: () => "Ce code ne s'applique pas aux articles de votre commande.",
+    DISCOUNT_NOT_COMBINABLE: () => "Ce code ne fonctionne pas avec les offres ou les articles déjà remisés.",
+    DISCOUNT_NOT_ELIGIBLE: () => "Ce code n'est pas disponible pour vous.",
+    DISCOUNT_FIRST_ORDER_ONLY: () => "Ce code est réservé à une première commande.",
+    DISCOUNT_RETURNING_ONLY: () => "Ce code est réservé aux clients ayant déjà commandé.",
+    DISCOUNT_USAGE_LIMIT_REACHED: () => "Ce code a atteint son nombre maximum d'utilisations.",
+    DISCOUNT_PER_CUSTOMER_LIMIT_REACHED: () => "Vous avez déjà utilisé ce code.",
+  },
 };
+
+/** Refusals that more items or another day do not change: the code is over for this shopper. */
+const OVER = new Set(["INVALID_DISCOUNT_CODE", "DISCOUNT_EXPIRED", "DISCOUNT_NOT_ELIGIBLE", "DISCOUNT_FIRST_ORDER_ONLY", "DISCOUNT_RETURNING_ONLY", "DISCOUNT_USAGE_LIMIT_REACHED", "DISCOUNT_PER_CUSTOMER_LIMIT_REACHED"]);
+
+/** The order was refused for a code that is over: the form drops it, so the next press goes without it. */
+export function codeIsOver(err: unknown): boolean {
+  return err instanceof ApiError && OVER.has(err.code ?? "");
+}
 
 export interface CouponMessageContext {
   locale: Locale;

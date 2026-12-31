@@ -22,6 +22,7 @@ import {
   EMAIL_CAMPAIGNS_ENABLED,
   GIFT_CARDS_ENABLED,
   LOYALTY_ENABLED,
+  MERCHANT_REFERRALS_ENABLED,
   ORDER_PRODUCT_REPORTS_ENABLED,
   PRODUCT_COMBOS_ENABLED,
   PAYMENT_DISPUTES_ENABLED,
@@ -121,6 +122,7 @@ if (SIZE_CHARTS_ENABLED) registerPrefetch("/size-charts", () => import("@/pages/
 if (PAYMENT_DISPUTES_ENABLED) registerPrefetch("/disputes", () => import("@/pages/disputes/DisputesPage"));
 if (STOCK_LOCATIONS_ENABLED) registerPrefetch("/stock-locations", () => import("@/pages/stockLocations/StockLocationsPage"));
 if (STOCK_LOCATIONS_ENABLED) registerPrefetch("/stock-transfers", () => import("@/pages/stockLocations/StockTransfersPage"));
+if (MERCHANT_REFERRALS_ENABLED) registerPrefetch("/referrals", () => import("@/pages/referrals/ReferAndEarnPage"));
 if (POS_ENABLED) registerPrefetch("/pos", () => import("@/pages/pos/PosPage"));
 if (STORE_CREDIT_ENABLED) registerPrefetch("/store-credit", () => import("@/pages/storeCredit/StoreCreditPage"));
 if (STORE_REPORTS_ENABLED) registerPrefetch("/analytics/reports", () => import("@/pages/analytics/storeReports/StoreReportPage"));

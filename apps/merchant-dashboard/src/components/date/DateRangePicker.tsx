@@ -5,7 +5,7 @@ import { ToneIcon } from "@/components/IconTile";
 import { Popover } from "@/components/Popover";
 import { PHONE_QUERY, useMediaQuery } from "@/components/report/useMediaQuery";
 import { useCommon, useT, type Messages } from "@/i18n/LocaleContext";
-import { addDays, dayString, type Days } from "@/lib/reportRange";
+import { addDays, dayString, storeToday, type Days } from "@/lib/reportRange";
 import { DaysPicker, PresetRail } from "./DatePanel";
 import { formatDays, useDatePresetNames, type DatePreset } from "./datePresets";
 
@@ -104,7 +104,7 @@ export function DateRangePicker<K extends DatePreset>({
   }
 
   const row = Boolean(onDays) && (phone || Boolean(inline));
-  const now = new Date();
+  const now = storeToday();
   const body = (
     <div
       ref={panel}

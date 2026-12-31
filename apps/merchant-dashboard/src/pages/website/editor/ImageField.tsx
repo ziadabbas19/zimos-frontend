@@ -24,18 +24,23 @@ import { inspectorNumber, inspectorUi } from "./inspector/strings";
  */
 
 /**
- * How to open the media library for this field, or null when nobody offers
- * one. The answer is applied through the field's latest `onChange`, so a
- * picture chosen a while after the sheet opened never writes over what
- * changed in between.
+ * The newest version of a callback, for an answer that comes later: a picture
+ * that took a while to choose or to upload never writes over what was changed
+ * in between.
  */
+function useLatest<A extends unknown[]>(callback: (...args: A) => void): (...args: A) => void {
+  const latest = useRef(callback);
+  latest.current = callback;
+  return (...args) => latest.current(...args);
+}
+
+/** How to open the media library for this field, or null when nobody offers one. */
 function useLibraryRequest(explicit: RequestImage | undefined, onUrl: (url: string) => void): (() => void) | null {
   const env = useInspectorEnv();
   const request = explicit ?? env.requestImage;
-  const latest = useRef(onUrl);
-  latest.current = onUrl;
+  const apply = useLatest(onUrl);
   if (!request) return null;
-  return () => request((url) => latest.current(url));
+  return () => request(apply);
 }
 
 function LibraryButton({ onClick }: { onClick: () => void }) {
@@ -195,6 +200,7 @@ export function ImageField({
   const { upload, busy, error } = useUpload(validateFile);
   const ui = editorUi(useEditorLocale());
   const openLibrary = useLibraryRequest(onRequestImage, onChange);
+  const applyUpload = useLatest(onChange);
   // Blank is empty: the storefront draws nothing for it either.
   const filled = value.trim() !== "";
   const uploadButton = (
@@ -207,7 +213,7 @@ export function ImageField({
   async function pick(list: FileList | null) {
     if (!list || list.length === 0) return;
     const [url] = await upload([list[0]]);
-    if (url) onChange(url);
+    if (url) applyUpload(url);
   }
 
   return (
@@ -263,12 +269,13 @@ export function ImageListField({
   const { upload, busy, error } = useUpload();
   const locale = useEditorLocale();
   const ui = editorUi(locale);
-  const openLibrary = useLibraryRequest(onRequestImage, (url) => onChange([...value, url]));
+  const addAtEnd = useLatest((urls: string[]) => onChange([...value, ...urls]));
+  const openLibrary = useLibraryRequest(onRequestImage, (url) => addAtEnd([url]));
 
   async function add(list: FileList | null) {
     if (!list || list.length === 0) return;
     const urls = await upload(Array.from(list));
-    if (urls.length > 0) onChange([...value, ...urls]);
+    if (urls.length > 0) addAtEnd(urls);
   }
 
   return (

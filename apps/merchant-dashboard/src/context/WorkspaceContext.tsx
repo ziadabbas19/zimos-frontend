@@ -4,6 +4,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { apiClient } from "@/lib/apiClient";
 import { CURRENT_WORKSPACE_KEY } from "@/lib/currentWorkspace";
 import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
+import { setStoreZone } from "@/lib/reportRange";
 import { noteStore } from "@/lib/savedAccounts";
 import { storeLogoOf } from "@/lib/storeIcon";
 import { useAuth } from "./AuthContext";
@@ -23,12 +24,16 @@ export interface NewStoreDetails {
   plan?: { planId: string; billingCycle?: BillingCycle };
   businessType?: BusinessType | null;
   businessTypeOther?: string | null;
+  /** The code of the invite link they signed up from (lib/referralInvite). */
+  referralCode?: string;
 }
 
 interface WorkspaceContextValue {
   workspaces: Workspace[];
   currentWorkspace: Workspace | null;
   loading: boolean;
+  /** Why the store list could not be read, while there is none to show: an empty list then says nothing about the stores. */
+  error?: unknown;
   selectWorkspace: (workspaceId: string) => void;
   /**
    * `plan`: one of the public plans, while the server requires plans (see GET /auth/signup-options).
@@ -38,7 +43,8 @@ interface WorkspaceContextValue {
   /**
    * Re-read the workspace list. `silent` keeps the current list on screen —
    * without it `loading` flips and RequireWorkspace swaps the whole layout
-   * for the Z loader, which is wrong after an in-page save.
+   * for the Z loader, which is wrong after an in-page save. A silent read that
+   * fails throws; the other one keeps the reason in `error`.
    */
   refresh: (opts?: { silent?: boolean }) => Promise<void>;
   /**
@@ -58,6 +64,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     () => localStorage.getItem(CURRENT_WORKSPACE_KEY)
   );
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<unknown>(null);
   // The list asked for while the account is still being read on a page load:
   // it needs only the session this device holds, so it does not wait for
   // /auth/me. Used once, by the first read after the account is known.
@@ -80,6 +87,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     early.current = null;
     if (status !== "authenticated") {
       setWorkspaces([]);
+      setError(null);
       setLoading(false);
       return;
     }
@@ -87,6 +95,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     try {
       const list = await (head ? head.catch(() => apiClient.listWorkspaces()) : apiClient.listWorkspaces());
       setWorkspaces(list);
+      setError(null);
       // Functional update: `refresh` is often called from a closure captured
       // before a selection changed (createWorkspace selects, then refreshes),
       // and must not overwrite that newer selection with list[0].
@@ -97,6 +106,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(CURRENT_WORKSPACE_KEY, list[0].id);
         return list[0].id;
       });
+    } catch (err) {
+      if (opts?.silent) throw err;
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -109,6 +121,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   // The sign-in page lists this device's accounts by their stores (AccountChooser).
   const open = workspaces.find((w) => w.id === currentWorkspaceId);
+  // During render, as the language is: the periods this same render asks for already run by this store's days.
+  setStoreZone(open?.timezone);
   const openName = open?.name;
   const openLogo = storeLogoOf(open);
   useEffect(() => {
@@ -120,6 +134,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       workspaces,
       currentWorkspace: workspaces.find((w) => w.id === currentWorkspaceId) ?? null,
       loading,
+      error,
       selectWorkspace(workspaceId) {
         setCurrentWorkspaceId(workspaceId);
         localStorage.setItem(CURRENT_WORKSPACE_KEY, workspaceId);
@@ -178,7 +193,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         );
       },
     }),
-    [workspaces, currentWorkspaceId, loading]
+    [workspaces, currentWorkspaceId, loading, error]
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

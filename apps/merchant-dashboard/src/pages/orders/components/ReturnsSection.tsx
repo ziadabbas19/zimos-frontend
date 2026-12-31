@@ -19,6 +19,7 @@ import { ToneIcon } from "@/components/IconTile";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
 import { IconReturns } from "@/components/icons";
+import { usePermission } from "@/lib/usePermission";
 
 const REASON_CODES: ReturnReasonCode[] = [
   "damaged",
@@ -136,6 +137,8 @@ export function ReturnsSection({ order, onOrderMaybeChanged }: Props) {
   const errorMessage = useErrorMessage();
   const returns = useAsync(() => apiClient.listOrderReturns(workspaceId, order.id), [workspaceId, order.id]);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const canManage = usePermission("orders.manage");
+  const canRestock = usePermission("inventory.manage");
   // With shopper returns on, a decision goes through a sheet: a message for the customer, and an exchange's shipping.
   const [deciding, setDeciding] = useState<{ ret: ReturnRequest; action: "approve" | "reject"; open: boolean } | null>(null);
 
@@ -223,7 +226,7 @@ export function ReturnsSection({ order, onOrderMaybeChanged }: Props) {
                 )}
                 {SHOPPER_RETURNS_ENABLED && <ReturnHandling ret={ret} order={order} />}
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {ret.status === "requested" && (
+                  {canManage && ret.status === "requested" && (
                     <>
                       <Button
                         size="sm"
@@ -244,7 +247,7 @@ export function ReturnsSection({ order, onOrderMaybeChanged }: Props) {
                       </Button>
                     </>
                   )}
-                  {ret.status === "approved" && !ret.restockedAt && (
+                  {canRestock && ret.status === "approved" && !ret.restockedAt && (
                     <Button size="sm" className="min-h-11" onClick={() => restock(ret)} disabled={busyId === ret.id}>
                       {t.restock}
                     </Button>
@@ -255,7 +258,7 @@ export function ReturnsSection({ order, onOrderMaybeChanged }: Props) {
           </ul>
         )}
 
-        {delivered ? (
+        {!canManage ? null : delivered ? (
           <NewReturnForm
             order={order}
             onDone={() => {

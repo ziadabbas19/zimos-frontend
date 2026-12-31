@@ -181,7 +181,8 @@ export function PlansTab({
             key={plan.id}
             plan={plan}
             view={view}
-            cycle={view.planChange === "support" && !move && !selfServe ? view.subscription.billingCycle : cycle}
+            // The summary's cycle is the one just picked above the cards; the plans' own is read before it.
+            cycle={view.planChange === "support" && !move && !selfServe ? (billing ?? view).subscription.billingCycle : cycle}
             due={due}
             onPlansChange={onPlansChange}
             onChanged={onChanged}
@@ -237,7 +238,8 @@ function PlanCard({
   const titleId = useId();
   // Right after a change the summary may still hold the old plan's charge: shown once it is this plan's.
   const payAmount =
-    plan.isCurrent && action === "current" && due && due.planId === plan.id && due.amount > 0
+    // A code can bring a priced plan's charge to nothing: it still has to be confirmed there.
+    plan.isCurrent && action === "current" && due && due.planId === plan.id && due.grossAmount > 0
       ? formatMinorMoney(due.amount, due.currency)
       : null;
 

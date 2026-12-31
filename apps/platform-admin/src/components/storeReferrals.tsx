@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { Alert, Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Alert, Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import type { AdminAgent, AdminAgentLink, BillingCycle, ReferralCommissionBasis } from "@store-builder/api-client";
 import { AgentLinkRequests } from "@/components/agentLinkRequests";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { Modal } from "@/components/Modal";
-import { Mono, Panel, Td, Th } from "@/components/Panel";
+import { Mono, Panel, Table, Td, Th } from "@/components/Panel";
 import { SelectField, TextAreaField, TextField } from "@/components/forms";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Toggle } from "@/components/Toggle";

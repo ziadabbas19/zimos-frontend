@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import { adminThemeUpdate, adminThemesList, type CatalogTheme } from "@store-builder/api-client";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
-import { Panel, Td, Th } from "@/components/Panel";
+import { Panel, Table, Td, Th } from "@/components/Panel";
 import { Modal } from "@/components/Modal";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
@@ -12,7 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import { apiClient } from "@/lib/apiClient";
 import { P } from "@/lib/permissions";
 import { getErrorMessage } from "@/lib/errors";
-import { formatMinorMoney } from "@/lib/format";
+import { formatMinorMoney, toMajorAmount, toMinorAmount } from "@/lib/format";
 import { useAsync } from "@/lib/useAsync";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 
@@ -56,6 +56,7 @@ const STRINGS = {
     price: "Price",
     priceHint: "Empty = free. Paid themes show their price but can't be bought until the wallet exists.",
     currency: "Currency",
+    errCurrency: "Write the currency as its three letters, for example EGP.",
     offeredToStores: "Offered to stores (stores already on it keep it)",
   },
   ar: {
@@ -97,6 +98,7 @@ const STRINGS = {
     price: "السعر",
     priceHint: "فارغ = مجاني. تُعرض الثيمات المدفوعة بسعرها لكن لا يمكن شراؤها حتى تتوفر المحفظة.",
     currency: "العملة",
+    errCurrency: "اكتب العملة بحروفها الثلاثة، مثل EGP.",
     offeredToStores: "معروض للمتاجر (المتاجر التي تستخدمه تحتفظ به)",
   },
 } satisfies Messages;
@@ -197,7 +199,7 @@ function ThemeEditor({ theme, onClose, onSaved }: { theme: CatalogTheme; onClose
     previewImages: theme.previewImages.join("\n"),
     position: String(theme.position),
     isActive: theme.isActive,
-    price: theme.price ? String(theme.price.amount / 100) : "",
+    price: theme.price ? String(toMajorAmount(theme.price.amount, theme.price.currency)) : "",
     currency: theme.price?.currency ?? "EGP",
   });
   const [busy, setBusy] = useState(false);
@@ -205,7 +207,9 @@ function ThemeEditor({ theme, onClose, onSaved }: { theme: CatalogTheme; onClose
   const original = theme.key === "original";
 
   async function save() {
-    const amount = form.price.trim() === "" ? null : Math.round(Number(form.price) * 100);
+    const currency = form.currency.trim().toUpperCase();
+    if (form.price.trim() !== "" && !/^[A-Z]{3}$/.test(currency)) return toast.error(tx.errCurrency);
+    const amount = form.price.trim() === "" ? null : toMinorAmount(Number(form.price), currency);
     if (amount !== null && (!Number.isFinite(amount) || amount < 1)) return toast.error(tx.errPrice);
     setBusy(true);
     try {
@@ -217,7 +221,7 @@ function ThemeEditor({ theme, onClose, onSaved }: { theme: CatalogTheme; onClose
         tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
         previewImages: form.previewImages.split("\n").map((u) => u.trim()).filter(Boolean),
         position: Number.parseInt(form.position, 10) || 0,
-        ...(original ? {} : { isActive: form.isActive, price: amount === null ? null : { amount, currency: form.currency.trim().toUpperCase() } }),
+        ...(original ? {} : { isActive: form.isActive, price: amount === null ? null : { amount, currency } }),
       });
       toast.success(tx.savedToast);
       onSaved();

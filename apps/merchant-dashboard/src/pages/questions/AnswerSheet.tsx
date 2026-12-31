@@ -96,6 +96,7 @@ export function AnswerSheet({
     <Modal
       open={open}
       onClose={busy ? () => {} : onClose}
+      dirty={changed && !busy}
       title={current.answer ? t.editTitle : t.answerTitle}
       description={[current.productName, asker].filter(Boolean).join(" · ")}
       footer={

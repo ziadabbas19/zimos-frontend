@@ -19,12 +19,21 @@ const XS_CACHE = [
   { source: "/xs/:file(phone\\.[0-9a-f]{10}\\.css)", value: "public, max-age=31536000, immutable" },
 ];
 
+// A still of the store in the dashboard (src/lib/previewReport.ts) is a page of
+// the dashboard's, and a browser gives another site's page a font only when the
+// font says anyone may read it. They are public files either way.
+const OPEN_FONTS = ["/xs/fonts/:file*", "/_next/static/media/:file*"].map((source) => ({
+  source,
+  headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+}));
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@store-builder/api-client", "@store-builder/ui", "@store-builder/image-tools"],
   async headers() {
     return [
       ...(frameAncestors ? [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: frameAncestors }] }] : []),
       ...XS_CACHE.map(({ source, value }) => ({ source, headers: [{ key: "Cache-Control", value }] })),
+      ...OPEN_FONTS,
     ];
   },
   images: {

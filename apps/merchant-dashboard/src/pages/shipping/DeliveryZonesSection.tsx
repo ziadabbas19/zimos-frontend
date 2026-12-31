@@ -13,10 +13,12 @@ import {
 import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatMoney, majorToMinor, minorToMajorInput } from "@/lib/format";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataState } from "@/components/DataState";
 import { TextField } from "@/components/Field";
 import { MoneyInput } from "@/components/MoneyInput";
@@ -41,6 +43,9 @@ const STRINGS = {
     switchOff: "Switch off",
     switchOn: "Switch on",
     remove: "Delete",
+    removeTitle: "Delete “{name}”?",
+    removeBody: "Customers can no longer pick this area at checkout.",
+    working: "Working…",
     off: "Off",
     empty: "No zones yet. Add the areas you deliver to.",
     summary: "Fee {fee} · minimum {minimum} · {eta}",
@@ -68,6 +73,9 @@ const STRINGS = {
     switchOff: "إيقاف",
     switchOn: "تفعيل",
     remove: "حذف",
+    removeTitle: "حذف «{name}»؟",
+    removeBody: "لن يتمكن العملاء من اختيار هذه المنطقة عند الدفع.",
+    working: "جارٍ التنفيذ…",
     off: "متوقفة",
     empty: "لا توجد مناطق بعد. أضف المناطق التي توصّل إليها.",
     summary: "الرسوم {fee} · الحد الأدنى {minimum} · {eta}",
@@ -87,10 +95,18 @@ interface Draft {
 }
 
 const EMPTY: Draft = { name: "", fee: "", minimum: "", eta: "" };
+const draftOf = (z: DeliveryZone): Draft => ({
+  name: z.name,
+  fee: minorToMajorInput(z.feeAmount),
+  minimum: minorToMajorInput(z.minOrderAmount),
+  eta: z.etaMinutes ? String(z.etaMinutes) : "",
+});
+const same = (a: Draft, b: Draft) => a.name === b.name && a.fee === b.fee && a.minimum === b.minimum && a.eta === b.eta;
 
 /** A draft as the API wants it, or null when something is off. */
 function toInput(d: Draft) {
-  const fee = majorToMinor(d.fee || "0");
+  // A blank fee is not free delivery: free is written 0.
+  const fee = majorToMinor(d.fee);
   const minimum = d.minimum.trim() ? majorToMinor(d.minimum) : null;
   const eta = d.eta.trim() ? Number(d.eta) : null;
   if (!d.name.trim() || !Number.isFinite(fee) || fee < 0) return null;
@@ -120,6 +136,9 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
   const [editing, setEditing] = useState<{ id: string; draft: Draft } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<DeliveryZone | null>(null);
+  const edited = editing && data.data?.zones.find((z) => z.id === editing.id);
+  useReportDirty(!same(draft, EMPTY) || Boolean(edited && !same(editing.draft, draftOf(edited))));
 
   async function run(action: () => Promise<unknown>, message: string | null = null) {
     if (busy) return;
@@ -156,8 +175,8 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
   const fields = (d: Draft, set: (d: Draft) => void) => (
     <>
       <TextField label={t.name} value={d.name} maxLength={100} onChange={(e) => set({ ...d, name: e.target.value })} />
-      <MoneyInput label={t.fee} value={d.fee} onChange={(v) => set({ ...d, fee: v })} />
-      <MoneyInput label={t.minimum} value={d.minimum} onChange={(v) => set({ ...d, minimum: v })} />
+      <MoneyInput label={t.fee} currency={currency} value={d.fee} onChange={(v) => set({ ...d, fee: v })} />
+      <MoneyInput label={t.minimum} currency={currency} value={d.minimum} onChange={(v) => set({ ...d, minimum: v })} />
       <TextField label={t.eta} value={d.eta} inputMode="numeric" dir="ltr" maxLength={4} onChange={(e) => set({ ...d, eta: e.target.value })} />
     </>
   );
@@ -242,21 +261,12 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
                           label={t.edit}
                           variant="outline"
                           disabled={busy}
-                          onClick={() =>
-                            setEditing({
-                              id: z.id,
-                              draft: {
-                                name: z.name,
-                                fee: minorToMajorInput(z.feeAmount),
-                                minimum: minorToMajorInput(z.minOrderAmount),
-                                eta: z.etaMinutes ? String(z.etaMinutes) : "",
-                              },
-                            })
-                          } />
+                          onClick={() => setEditing({ id: z.id, draft: draftOf(z) })}
+                        />
                         <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => deliveryZoneUpdate(apiClient, workspaceId, z.id, { active: !z.active }))}>
                           {z.active ? t.switchOff : t.switchOn}
                         </Button>
-                        <IconButton icon={IconDelete} label={t.remove} variant="outline" disabled={busy} onClick={() => run(() => deliveryZoneDelete(apiClient, workspaceId, z.id))} />
+                        <IconButton icon={IconDelete} label={t.remove} variant="outline" disabled={busy} onClick={() => setRemoving(z)} />
                       </div>
                     </li>
                   )
@@ -275,6 +285,20 @@ export function DeliveryZonesSection({ currency }: { currency: string }) {
           </>
         )}
       </DataState>
+      <ConfirmDialog
+        open={removing !== null}
+        title={fmt(t.removeTitle, { name: removing?.name ?? "" })}
+        description={t.removeBody}
+        confirmLabel={t.remove}
+        cancelLabel={t.cancel}
+        busyLabel={t.working}
+        destructive
+        onCancel={() => setRemoving(null)}
+        onConfirm={async () => {
+          if (removing) await run(() => deliveryZoneDelete(apiClient, workspaceId, removing.id));
+          setRemoving(null);
+        }}
+      />
     </section>
   );
 }

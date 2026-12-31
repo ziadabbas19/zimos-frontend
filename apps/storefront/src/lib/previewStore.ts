@@ -1,6 +1,8 @@
 import type { PageTree } from "@store-builder/api-client";
 import type { ColorMode, PreviewTheme } from "./brandTheme";
 import type { Locale } from "./i18n";
+import type { PreviewReport } from "./previewReport";
+import type { SampleStore } from "./sampleStore";
 import type { ShellOverride } from "./storeShell";
 
 /**
@@ -46,6 +48,10 @@ export interface PreviewOptions {
    * "/products/<slug>"…): the frame goes to that page in the unsaved look (lib/editorView.ts).
    */
   storePath?: string | null;
+  /** The products to draw the page with instead of the store's own: a template shown as it was made (lib/sampleStore). */
+  sample?: SampleStore | null;
+  /** The dashboard page to tell when the preview is painted, and whether it wants a still of it (lib/previewReport). */
+  report?: PreviewReport | null;
 }
 
 export interface PreviewEntry {
@@ -103,6 +109,12 @@ export function putPreview(
 export function previewLocale(token: string): Locale | null {
   const entry = store().get(token);
   return entry && entry.expiresAt > Date.now() ? (entry.options?.locale ?? null) : null;
+}
+
+/** The products a live token was posted with; null for a preview of the store's own. */
+export function previewSample(token: string): SampleStore | null {
+  const entry = store().get(token);
+  return entry && entry.expiresAt > Date.now() ? (entry.options?.sample ?? null) : null;
 }
 
 export function getPreview(token: string, workspaceId: string): PreviewEntry | null {

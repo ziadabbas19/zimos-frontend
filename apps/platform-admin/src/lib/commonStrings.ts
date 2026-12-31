@@ -6,8 +6,8 @@ import { getActiveLocale } from "../i18n/activeLocale.ts";
  * <LocaleProvider> around them.
  */
 const TEXT = {
-  en: { close: "Close", clear: "Clear", confirm: "Confirm", cancel: "Cancel", working: "Working…" },
-  ar: { close: "إغلاق", clear: "مسح", confirm: "تأكيد", cancel: "إلغاء", working: "جارٍ التنفيذ…" },
+  en: { close: "Close", clear: "Clear", confirm: "Confirm", cancel: "Cancel", working: "Working…", search: "Search…", copyId: "Copy ID", copied: "Copied" },
+  ar: { close: "إغلاق", clear: "مسح", confirm: "تأكيد", cancel: "إلغاء", working: "جارٍ التنفيذ…", search: "بحث…", copyId: "نسخ المعرّف", copied: "تم النسخ" },
 };
 
 export function commonText() {

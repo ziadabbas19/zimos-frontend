@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ApiError, protectionResendCheckoutOtp, protectionVerifyCheckoutOtp } from "@store-builder/api-client";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { registerOtpPrompt, type OtpPromptRequest } from "@/lib/checkoutOtp";
+import { toLatinDigits } from "@/lib/egypt";
 import { useCopy } from "@/lib/StoreContext";
 import { btnGhost, btnPrimaryLg, input } from "./ui";
 
@@ -43,6 +44,24 @@ const COPY = {
     wait: "انتظر قليلًا قبل طلب كود آخر.",
     generic: "تعذّر التحقق من الكود. حاول مرة أخرى.",
     cancelled: "لم يُسجَّل طلبك لأن رقم هاتفك لم يُؤكَّد.",
+  },
+  fr: {
+    title: "Confirmez votre numéro de téléphone",
+    sentWhatsapp: "Nous avons envoyé un code sur WhatsApp au",
+    sentSms: "Nous avons envoyé un code par SMS au",
+    code: "Code de vérification",
+    confirm: "Confirmer et passer la commande",
+    confirming: "Vérification…",
+    resend: "Renvoyer le code",
+    resendIn: (s: number) => `Renvoyer dans ${s} s`,
+    resent: "Un nouveau code est en route.",
+    change: "Changer de numéro",
+    invalid: "Ce code est incorrect. Vérifiez-le et réessayez.",
+    expired: "Ce code a expiré. Demandez-en un nouveau.",
+    tooMany: "Trop de tentatives incorrectes. Demandez un nouveau code.",
+    wait: "Attendez un peu avant de demander un autre code.",
+    generic: "Nous n'avons pas pu vérifier le code. Réessayez.",
+    cancelled: "Votre commande n'a pas été passée, car votre numéro de téléphone n'a pas été confirmé.",
   },
 };
 
@@ -165,7 +184,7 @@ export function OtpGate() {
               pattern="[0-9]*"
               maxLength={challenge.codeLength}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, challenge.codeLength))}
+              onChange={(e) => setCode(toLatinDigits(e.target.value).replace(/\D/g, "").slice(0, challenge.codeLength))}
               aria-invalid={error ? true : undefined}
               className={`${input} text-center text-2xl tracking-[0.5em]`}
             />

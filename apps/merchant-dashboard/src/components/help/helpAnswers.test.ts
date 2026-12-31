@@ -5,7 +5,7 @@ import { matchPlaces } from "./helpPlaces";
 import { HELP_REPLIES } from "./helpReplies";
 import { HELP_QUESTIONS } from "./helpTopics";
 
-const ask = (typed: string, locale: "en" | "ar" = "ar") => writtenAnswer(typed, locale, "Open the page", { role: "owner", permissions: ["*"] });
+const ask = (typed: string, locale: "en" | "ar" = "ar") => writtenAnswer(typed, locale, "Open the page", { permissions: ["*"] });
 
 describe("writtenAnswer", () => {
   it("answers each of its own questions with its own answer, in both languages", () => {
@@ -39,8 +39,8 @@ describe("writtenAnswer", () => {
   });
 
   it("names no place the member's role does not open", () => {
-    expect(matchPlaces("payments", "owner", ["*"]).length).toBeGreaterThan(0);
-    expect(matchPlaces("payments", "order_operator", ["orders.view"]).every((hit) => !hit.entry.to.startsWith("/payments"))).toBe(true);
+    expect(matchPlaces("payments", ["*"]).length).toBeGreaterThan(0);
+    expect(matchPlaces("payments", ["orders.view"]).every((hit) => !hit.entry.to.startsWith("/payments"))).toBe(true);
   });
 
   it("says it does not know rather than guess", () => {

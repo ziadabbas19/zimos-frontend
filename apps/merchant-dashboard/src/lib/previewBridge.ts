@@ -117,6 +117,29 @@ export function isShellPart(value: unknown): value is ShellPart {
   return typeof value === "string" && SHELL_PART_SET.has(value);
 }
 
+/** The shop a template is shown on before it is taken: its own name, menu and sample products, none of the store's (storefront lib/sampleStore). */
+export interface SampleStorePreview {
+  /** What the header writes where the store's name and logo would be. */
+  name: string;
+  /** The storefront's address, where the pictures are. */
+  origin: string;
+  currency: string;
+  collections: Array<{ name: string; slug: string }>;
+  products: Array<{
+    name: string;
+    slug: string;
+    description: string | null;
+    /** Files of the storefront's own (/xs/NN/products/…). */
+    pictures: string[];
+    /** Minor units. */
+    price: number;
+    compareAt: number | null;
+    collections: string[];
+    options: Array<{ name: string; values: string[] }>;
+    variants: Array<{ optionValues: Record<string, string>; price: number; compareAt: number | null }>;
+  }>;
+}
+
 /** Unsaved header/footer settings, exactly as a save would write them into themeSettings. */
 export interface ShellPreview {
   header: Record<string, unknown>;

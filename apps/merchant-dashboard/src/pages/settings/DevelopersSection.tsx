@@ -29,7 +29,6 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { usePlanFeatures } from "@/lib/usePlanFeatures";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { useWorkspace } from "@/context/WorkspaceContext";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Modal } from "@/components/Modal";
@@ -46,6 +45,7 @@ import { TextField } from "@/components/Field";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatDateTime } from "@/lib/dates";
 import { copyOrThrow } from "@/lib/clipboard";
+import { usePermission } from "@/lib/usePermission";
 
 /**
  * Settings → Developers: the API keys and webhook endpoints a merchant hands
@@ -53,10 +53,9 @@ import { copyOrThrow } from "@/lib/clipboard";
  * warehouse, a call centre. The integration itself is documented for that
  * developer in the backend's docs/public-api.md.
  *
- * Only the Owner and Workspace Manager roles carry api_keys.manage and
- * webhooks.manage (SYSTEM_ROLES in the backend's permissions.js); the
- * dashboard only sees the role key, so everyone else gets a note instead of
- * controls, and a 403 from the server turns the controls off too.
+ * Keys ask for api_keys.manage and webhooks for webhooks.manage: a role with
+ * neither gets a note instead of controls, a role with one gets that one, and
+ * a 403 from the server turns the controls off too.
  *
  * The two secrets — a key, a signing secret — are shown exactly once, in a
  * box with a copy button, straight from the answer that created them. Nothing
@@ -67,8 +66,6 @@ import { copyOrThrow } from "@/lib/clipboard";
  * "New API key" button gives way to the plan notice, while the keys already
  * minted stay listed and can still be revoked — they keep working on any plan.
  */
-const MANAGER_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager"]);
-
 const STRINGS = {
   en: {
     title: "Developers",
@@ -272,9 +269,10 @@ const DELIVERY_TONE = { pending: "warning", delivered: "success", failed: "warni
 
 export function DevelopersSection() {
   const t = useT(STRINGS);
-  const { currentWorkspace } = useWorkspace();
+  const canKeys = usePermission("api_keys.manage");
+  const canWebhooks = usePermission("webhooks.manage");
   const [forbidden, setForbidden] = useState(false);
-  const canManage = MANAGER_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
+  const canManage = (canKeys || canWebhooks) && !forbidden;
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
@@ -284,9 +282,9 @@ export function DevelopersSection() {
       </div>
       {canManage ? (
         <div className="mt-6 space-y-8">
-          {MCP_ENABLED && <AssistantsPanel onForbidden={() => setForbidden(true)} />}
-          <ApiKeysPanel t={t} onForbidden={() => setForbidden(true)} />
-          <WebhooksPanel t={t} onForbidden={() => setForbidden(true)} />
+          {canKeys && MCP_ENABLED && <AssistantsPanel onForbidden={() => setForbidden(true)} />}
+          {canKeys && <ApiKeysPanel t={t} onForbidden={() => setForbidden(true)} />}
+          {canWebhooks && <WebhooksPanel t={t} onForbidden={() => setForbidden(true)} />}
         </div>
       ) : (
         <Alert className="mt-4">{t.readOnly}</Alert>

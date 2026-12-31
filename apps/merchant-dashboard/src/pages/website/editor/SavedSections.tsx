@@ -4,6 +4,7 @@ import { IconBookmark, IconCaretDown, IconDelete, IconLink, IconLinkOff, IconPlu
 import { Alert, Button, Input, cn } from "@store-builder/ui";
 import {
   SAVED_SECTION_LINK_KEY,
+  isApiErrorCode,
   storeDesignCreateSavedSection,
   storeDesignDeleteSavedSection,
   storeDesignListSavedSections,
@@ -58,6 +59,7 @@ const STRINGS = {
     linked: "This section is linked to a saved section. Its content is taken from the library when you publish.",
     update: "Update the saved section with this content",
     updated: "Saved section updated. Publish to apply it to every linked copy.",
+    newerThere: "This saved section was changed somewhere else after you opened this page. To put this content in its place, press the button again.",
     detach: "Detach",
     // Funnel-only saved sections (backend savedSections: scope "funnel").
     onlyThisFunnel: "Only in this funnel",
@@ -75,6 +77,7 @@ const STRINGS = {
     linked: "هذا القسم مرتبط بقسم محفوظ. محتواه يؤخذ من المكتبة عند النشر.",
     update: "تحديث القسم المحفوظ بهذا المحتوى",
     updated: "تم تحديث القسم المحفوظ. انشر الموقع لتطبيقه على كل النسخ المرتبطة.",
+    newerThere: "تم تعديل هذا القسم المحفوظ من مكان آخر بعد أن فتحت الصفحة. لتضع هذا المحتوى مكانه، اضغط الزر مرة أخرى.",
     detach: "فصل",
     onlyThisFunnel: "في مسار البيع هذا فقط",
     funnelOnly: "مسار البيع هذا",
@@ -435,6 +438,20 @@ export function SaveSectionPanel({ section, onChange, funnelId }: { section: Pag
   const [busy, setBusy] = useState(false);
   const [funnelOnly, setFunnelOnly] = useState(false);
   const linkId = linkedSavedSectionId(section);
+  // What the library holds for a linked section: this content goes over that one, never over a newer one unasked.
+  const library = useSavedSections(funnelId, linkId !== null);
+  const stored = library.list.find((item) => item.id === linkId);
+
+  async function update(id: string) {
+    try {
+      await storeDesignUpdateSavedSection(apiClient, workspaceId, id, { section: withoutLink(section), version: stored?.version });
+      toast.success(t.updated);
+    } catch (err) {
+      if (!isApiErrorCode(err, "CHANGED_ELSEWHERE")) throw err;
+      toast.error(t.newerThere);
+    }
+    await library.refresh();
+  }
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -458,12 +475,7 @@ export function SaveSectionPanel({ section, onChange, funnelId }: { section: Pag
             variant="outline"
             className="pointer-coarse:min-h-11"
             disabled={busy}
-            onClick={() =>
-              void run(async () => {
-                await storeDesignUpdateSavedSection(apiClient, workspaceId, linkId, { section: withoutLink(section) });
-                toast.success(t.updated);
-              })
-            }
+            onClick={() => void run(() => update(linkId))}
           >
             {t.update}
           </Button>

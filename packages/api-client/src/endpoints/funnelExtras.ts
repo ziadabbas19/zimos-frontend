@@ -39,6 +39,8 @@ export async function funnelExtrasImport(
 export interface FunnelDraft<T = Record<string, unknown>> {
   draft: T | null;
   draftUpdatedAt: string | null;
+  /** Which draft this is: given back with the next save. Absent on an API that keeps none. */
+  draftVersion?: string;
 }
 
 export function funnelExtrasGetDraft<T = Record<string, unknown>>(
@@ -49,21 +51,22 @@ export function funnelExtrasGetDraft<T = Record<string, unknown>>(
   return client.request<FunnelDraft<T>>(base(workspaceId) + "/" + funnelId + "/draft");
 }
 
-/** Auto-save of unfinished map work (at most 500 KB). */
+/** Auto-save of unfinished map work (at most 500 KB), over `draftVersion`: 409 when a newer one is stored. */
 export function funnelExtrasSaveDraft(
   client: ApiClient,
   workspaceId: string,
   funnelId: string,
-  draft: Record<string, unknown>
-): Promise<{ draftUpdatedAt: string }> {
-  return client.request<{ draftUpdatedAt: string }>(base(workspaceId) + "/" + funnelId + "/draft", {
+  draft: Record<string, unknown>,
+  draftVersion?: string
+): Promise<{ draftUpdatedAt: string; draftVersion?: string }> {
+  return client.request<{ draftUpdatedAt: string; draftVersion?: string }>(base(workspaceId) + "/" + funnelId + "/draft", {
     method: "PUT",
-    body: { draft },
+    body: { draft, ...(draftVersion ? { draftVersion } : {}) },
   });
 }
 
-export async function funnelExtrasDiscardDraft(client: ApiClient, workspaceId: string, funnelId: string): Promise<void> {
-  await client.request(base(workspaceId) + "/" + funnelId + "/draft", { method: "DELETE" });
+export function funnelExtrasDiscardDraft(client: ApiClient, workspaceId: string, funnelId: string): Promise<FunnelDraft> {
+  return client.request<FunnelDraft>(base(workspaceId) + "/" + funnelId + "/draft", { method: "DELETE" });
 }
 
 export type FunnelIssueCode =
@@ -130,6 +133,8 @@ export interface SplitTest {
   autoWinner: SplitTestAutoWinner;
   winnerVariantKey: string | null;
   variants: SplitTestVariant[];
+  /** On detail reads: which versions these are, to go back with the next save of them. */
+  version?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -196,6 +201,8 @@ export async function splitTestsUpdate(
     name?: string;
     status?: "running" | "paused";
     variants?: Array<{ key: string; name?: string; weight: number; builderData?: unknown }>;
+    /** The versions `variants` was made from: 409 CHANGED_ELSEWHERE when newer ones are stored. */
+    version?: string;
     autoWinner?: SplitTestAutoWinner | null;
   }
 ): Promise<SplitTest> {

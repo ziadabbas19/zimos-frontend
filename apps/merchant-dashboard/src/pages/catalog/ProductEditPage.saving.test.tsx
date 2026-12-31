@@ -63,4 +63,31 @@ describe("saving on the product page", () => {
     expect(bar()).toHaveTextContent("Unsaved changes in Basics");
     expect(bar()).toHaveTextContent("and 1 more section");
   });
+
+  it("keeps what is typed in another section when the page can't be read again after a save", async () => {
+    const { user } = await open();
+    await user.click(screen.getByRole("button", { name: /^Search engine/i }));
+    const title = screen.getAllByRole("textbox", { name: /title/i })[0];
+    await user.type(title, "Blue");
+    await user.type(screen.getByRole("textbox", { name: /^Name/ }), "!");
+    api.getProduct.mockRejectedValue(new Error("offline"));
+    await user.click(within(bar()!).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(api.updateProduct).toHaveBeenCalled());
+    await waitFor(() => expect(api.getProduct.mock.calls.length).toBeGreaterThan(1));
+    await waitFor(() => expect(within(bar()!).getByRole("button", { name: "Save" })).toBeEnabled());
+    expect(title).toBeInTheDocument();
+    expect(title).toHaveValue("Blue");
+  });
+
+  it("adds a video to the pictures as they are stored now, not as the page opened", async () => {
+    const { user } = await open();
+    const picture = { url: "https://cdn.test/new.png", path: "new.png", mimeType: "image/png", size: 1 };
+    api.getProduct.mockResolvedValue({ ...product, media: [picture] });
+    await user.type(screen.getByRole("textbox", { name: /paste a video link/i }), "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+    await user.click(screen.getByRole("button", { name: "Add this video" }));
+    await waitFor(() => expect(api.updateProduct).toHaveBeenCalled());
+    const { media } = api.updateProduct.mock.calls[0][2] as { media: Array<{ url: string }> };
+    expect(media).toHaveLength(2);
+    expect(media[0]).toEqual(picture);
+  });
 });

@@ -32,9 +32,12 @@ export function createStorefrontApiClient() {
     ...(preview ? { "X-Store-Preview": preview } : {}),
     ...(locale ? { "X-Store-Locale": locale } : {}),
   };
+  // Only on a template's preview in the dashboard (components/preview/SampleShop).
+  const sample = typeof window === "undefined" ? undefined : window.__zimosSampleFetch;
   return new ApiClient({
     baseUrl,
     tokenStorage: createMemoryTokenStorage(),
+    ...(sample ? { fetch: sample } : {}),
     ...(Object.keys(defaultHeaders).length > 0 ? { defaultHeaders } : {}),
   });
 }

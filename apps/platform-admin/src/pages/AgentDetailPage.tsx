@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Pencil, Plus } from "lucide-react";
-import { Button, Table, TableBody, TableHeader, TableRow } from "@store-builder/ui";
+import { Button, TableBody, TableHeader, TableRow } from "@store-builder/ui";
 import type {
   AdminCommission,
   AdminReferralCode,
@@ -10,7 +10,7 @@ import type {
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock } from "@/components/DataState";
 import { FilterChips } from "@/components/forms";
-import { Mono, Panel, Td, Th } from "@/components/Panel";
+import { Mono, Panel, Table, Td, Th } from "@/components/Panel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import {
@@ -21,7 +21,9 @@ import {
   MarkPaidModal,
   MerchantsTable,
 } from "@/components/referrals";
-import { codeToEdit, consoleReviewHint, describeDiscount, neverApproved, newCodeReviewHint, payoutOptions } from "@/lib/referrals";
+import { ReferralCodeFormModal } from "@/components/referralCodeForm";
+import { describeCodeCommission, describeCodeDiscount } from "@/lib/referralCodes";
+import { codeToEdit, consoleReviewHint, neverApproved, newCodeReviewHint, payoutOptions } from "@/lib/referrals";
 import { REFERRAL_STRINGS, isolate } from "@/lib/referralStrings";
 import { Pager } from "@/pages/BlocklistPage";
 import { useAuth } from "@/context/AuthContext";
@@ -47,6 +49,16 @@ export function AgentDetailPage() {
   const agent = detail.data?.agent;
   const defaultRateBp = detail.data?.defaultCommissionRateBp ?? 3000;
   const canManage = can(P.AGENTS_MANAGE);
+  const v2 = detail.data?.v2Enabled ?? false;
+  // What the second kind of code's form picks from.
+  const agents = useAsync(() => (v2 && canManage ? adminApi.listAgents() : Promise.resolve(null)), [v2, canManage]);
+  const plans = useAsync(() => (v2 && canManage && can(P.PLANS_VIEW) ? adminApi.listPlans() : Promise.resolve([])), [v2, canManage]);
+
+  function saved(code: AdminReferralCode) {
+    toast.success(fmt(code.approvalStatus === "pending" ? t.agentCodeSent : t.agentCodeSaved, { code: isolate(code.code) }));
+    setEditing(null);
+    void detail.refresh({ silent: true });
+  }
 
   return (
     <div>
@@ -97,10 +109,10 @@ export function AgentDetailPage() {
                             <Mono>{c.code}</Mono>
                             {c.label && <span className="block text-xs text-ink-soft">{c.label}</span>}
                           </Td>
-                          <Td className="text-sm">{describeDiscount(c)}</Td>
+                          <Td className="text-sm">{describeCodeDiscount(c)}</Td>
                           <Td className="text-sm">
-                            {formatBp(c.effectiveCommissionRateBp)}
-                            {c.commissionRateBp == null && <span className="block text-xs text-ink-soft">{t.agentDefault}</span>}
+                            {c.kind === "schedule" ? describeCodeCommission(c) : formatBp(c.effectiveCommissionRateBp)}
+                            {c.kind !== "schedule" && c.commissionRateBp == null && <span className="block text-xs text-ink-soft">{t.agentDefault}</span>}
                           </Td>
                           <Td className="text-end text-sm">{c.merchantsReferred}</Td>
                           <Td>
@@ -112,9 +124,12 @@ export function AgentDetailPage() {
                           </Td>
                           {canManage && (
                             <Td className="text-end">
-                              <Button size="icon-sm" variant="ghost" aria-label={fmt(t.codeEdit, { code: isolate(c.code) })} onClick={() => setEditing(c)}>
-                                <Pencil />
-                              </Button>
+                              {/* With the flag off, a code with a schedule has nothing here to edit it with. */}
+                              {(v2 || c.kind !== "schedule") && (
+                                <Button size="icon-sm" variant="ghost" aria-label={fmt(t.codeEdit, { code: isolate(c.code) })} onClick={() => setEditing(c)}>
+                                  <Pencil />
+                                </Button>
+                              )}
                             </Td>
                           )}
                         </TableRow>
@@ -156,7 +171,19 @@ export function AgentDetailPage() {
           }}
         />
       )}
-      {editing && (
+      {/* The same form as the code's own page: the short one can't hold a schedule, and the API refuses it for one. */}
+      {editing && v2 && agent && (
+        <ReferralCodeFormModal
+          code={codeToEdit(editing, creator)}
+          agents={agents.data?.agents ?? [agent]}
+          plans={plans.data ?? []}
+          defaultRateBp={defaultRateBp}
+          description={creator ? undefined : consoleReviewHint()}
+          onClose={() => setEditing(null)}
+          onSaved={saved}
+        />
+      )}
+      {editing && !v2 && (
         <CodeModal
           code={codeToEdit(editing, creator)}
           hideActive={neverApproved(editing)}
@@ -164,10 +191,7 @@ export function AgentDetailPage() {
           description={creator ? undefined : consoleReviewHint()}
           onClose={() => setEditing(null)}
           onSubmit={async (input) => {
-            const code = await adminApi.updateReferralCode(editing.id, input);
-            toast.success(fmt(code.approvalStatus === "pending" ? t.agentCodeSent : t.agentCodeSaved, { code: isolate(code.code) }));
-            setEditing(null);
-            void detail.refresh({ silent: true });
+            saved(await adminApi.updateReferralCode(editing.id, input));
           }}
         />
       )}

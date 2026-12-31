@@ -27,8 +27,9 @@ import { ProviderLogo } from "@/components/ProviderLogo";
 import { useToast } from "@/components/Toast";
 import { SETUP_AT } from "@/lib/appPages";
 import { APPS_ENABLED } from "@/lib/features";
+import { hasPermission } from "@/lib/permissions";
 import { ManualMethodsSection } from "./ManualMethodsSection";
-import { PAYMENT_ROLES, PAYMENT_SECTION_STRINGS, SHOWN_PAYMENT_SECTIONS } from "./paymentSections";
+import { PAYMENT_SECTION_STRINGS, SHOWN_PAYMENT_SECTIONS } from "./paymentSections";
 
 const STRINGS = {
   en: {
@@ -180,7 +181,7 @@ export function PaymentsPage() {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
-  const roleAllows = PAYMENT_ROLES.has(currentWorkspace?.role ?? "");
+  const roleAllows = hasPermission(currentWorkspace?.permissions, "workspace.manage");
   const [forbidden, setForbidden] = useState(false);
   const canManage = roleAllows && !forbidden;
 
@@ -297,7 +298,7 @@ export function GatewayConnection({ code, onChanged }: { code: string; onChanged
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
-  const roleAllows = PAYMENT_ROLES.has(currentWorkspace?.role ?? "");
+  const roleAllows = hasPermission(currentWorkspace?.permissions, "workspace.manage");
   const [forbidden, setForbidden] = useState(false);
   const gateways = useAsync(
     () => (roleAllows ? apiClient.listPaymentGateways(workspaceId) : Promise.resolve(null)),

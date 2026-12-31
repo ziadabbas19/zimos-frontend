@@ -3,6 +3,20 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { Button, ZLoader } from "@store-builder/ui";
 import { PageLoader } from "@/components/DataState";
+import { useT, type Messages } from "@/i18n/LocaleContext";
+
+const STRINGS = {
+  en: {
+    title: "We couldn't load your account",
+    body: "You're still signed in. The connection to Zimos dropped or the server is busy. Try again in a moment.",
+    retry: "Try again",
+  },
+  ar: {
+    title: "تعذر تحميل حسابك",
+    body: "ما زلت مسجل الدخول. انقطع الاتصال بزيموس أو الخادم مشغول. حاول مرة أخرى بعد قليل.",
+    retry: "حاول مرة أخرى",
+  },
+} satisfies Messages;
 
 export function ProtectedRoute() {
   const { status } = useAuth();
@@ -28,6 +42,7 @@ export function ProtectedRoute() {
 }
 
 function AccountUnavailable() {
+  const tx = useT(STRINGS);
   const { retry } = useAuth();
   const [busy, setBusy] = useState(false);
 
@@ -43,13 +58,13 @@ function AccountUnavailable() {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <div role="alert" className="w-full max-w-sm rounded-[var(--radius-card)] border border-line bg-paper-raised p-6 text-center shadow-sm">
-        <h1 className="font-display text-lg font-medium text-ink">We couldn't load your account</h1>
+        <h1 className="font-display text-lg font-medium text-ink">{tx.title}</h1>
         <p className="mt-2 text-sm text-ink-soft">
-          You're still signed in. The connection to Zimos dropped or the server is busy. Try again in a moment.
+          {tx.body}
         </p>
         <Button onClick={tryAgain} disabled={busy} className="mt-5 w-full">
           {busy ? <ZLoader size="sm" /> : null}
-          Try again
+          {tx.retry}
         </Button>
       </div>
     </div>

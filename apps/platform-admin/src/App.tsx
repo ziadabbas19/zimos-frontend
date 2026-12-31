@@ -4,6 +4,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { LocaleProvider } from "@/i18n/LocaleContext";
 import { STORE_TRAFFIC_ENABLED } from "@/lib/features";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
+import { PerRecord } from "@/routes/PerRecord";
 import { RequirePermission } from "@/routes/RequirePermission";
 import { ToastProvider } from "@/components/Toast";
 import { AdminLayout } from "@/components/AdminLayout";
@@ -56,6 +57,11 @@ function gated(permission: PermissionCheck, element: ReactNode) {
   return <RequirePermission permission={permission}>{element}</RequirePermission>;
 }
 
+/** The same for a page about one record: nothing typed for one is carried to the next. */
+function gatedRecord(permission: PermissionCheck, element: ReactNode) {
+  return gated(permission, <PerRecord>{element}</PerRecord>);
+}
+
 export default function App() {
   return (
     <LocaleProvider>
@@ -69,9 +75,9 @@ export default function App() {
                 <Route element={<AdminLayout />}>
                   <Route path="/" element={gated(P.OVERVIEW_VIEW, <OverviewPage />)} />
                   <Route path="/workspaces" element={gated(P.WORKSPACES_VIEW, <WorkspacesPage />)} />
-                  <Route path="/workspaces/:id" element={gated(P.WORKSPACES_VIEW, <WorkspaceDetailPage />)} />
+                  <Route path="/workspaces/:id" element={gatedRecord(P.WORKSPACES_VIEW, <WorkspaceDetailPage />)} />
                   <Route path="/users" element={gated(P.WORKSPACES_VIEW, <UsersPage />)} />
-                  <Route path="/users/:id" element={gated(P.WORKSPACES_VIEW, <UserDetailPage />)} />
+                  <Route path="/users/:id" element={gatedRecord(P.WORKSPACES_VIEW, <UserDetailPage />)} />
                   <Route path="/subscriptions" element={gated(P.SUBSCRIPTIONS_VIEW, <SubscriptionsPage />)} />
                   <Route path="/notifications" element={gated(ANY_CONSOLE_ACCOUNT, <NotificationsPage />)} />
           <Route path="/site-traffic" element={gated(P.OVERVIEW_VIEW, <SiteTrafficPage />)} />
@@ -79,26 +85,26 @@ export default function App() {
                   <Route path="/plans" element={gated(P.PLANS_VIEW, <PlansPage />)} />
                   <Route path="/payment-proofs" element={gated(P.PAYMENTS_RECORD, <PaymentProofsPage />)} />
                   <Route path="/wallet-refunds" element={gated(P.PAYMENTS_RECORD, <WalletRefundsPage />)} />
-                  <Route path="/payment-proofs/:id" element={gated(P.PAYMENTS_RECORD, <PaymentProofPage />)} />
+                  <Route path="/payment-proofs/:id" element={gatedRecord(P.PAYMENTS_RECORD, <PaymentProofPage />)} />
                   <Route path="/payment-methods" element={gated(PAYMENT_METHODS_PAGE, <PaymentMethodsPage />)} />
                   <Route path="/agents" element={gated(P.AGENTS_VIEW, <AgentsPage />)} />
-                  <Route path="/agents/:id" element={gated(P.AGENTS_VIEW, <AgentDetailPage />)} />
+                  <Route path="/agents/:id" element={gatedRecord(P.AGENTS_VIEW, <AgentDetailPage />)} />
                   <Route path="/referral-codes" element={gated(P.AGENTS_VIEW, <ReferralCodesPage />)} />
-                  <Route path="/referral-codes/:id" element={gated(P.AGENTS_VIEW, <ReferralCodeDetailPage />)} />
+                  <Route path="/referral-codes/:id" element={gatedRecord(P.AGENTS_VIEW, <ReferralCodeDetailPage />)} />
                   <Route path="/my-referrals" element={gated(P.REFERRALS_VIEW_OWN, <MyReferralsPage />)} />
                   <Route path="/templates" element={gated(P.TEMPLATES_VIEW, <TemplatesPage />)} />
                   <Route path="/themes" element={gated(P.TEMPLATES_VIEW, <ThemesPage />)} />
                   <Route path="/suppliers" element={gated(P.TEMPLATES_VIEW, <SuppliersPage />)} />
                   <Route path="/apps" element={gated(P.TEMPLATES_VIEW, <AppsPage />)} />
                   <Route path="/carriers" element={gated(P.PROVIDERS_VIEW, <ProvidersPage kind="carrier" />)} />
-                  <Route path="/carriers/:code/areas" element={gated(P.PROVIDERS_VIEW, <CarrierAreasPage />)} />
+                  <Route path="/carriers/:code/areas" element={gatedRecord(P.PROVIDERS_VIEW, <CarrierAreasPage />)} />
                   <Route path="/payment-gateways" element={gated(P.PROVIDERS_VIEW, <ProvidersPage kind="payment" />)} />
                   <Route path="/whatsapp-numbers" element={gated(P.PROVIDERS_VIEW, <ProvidersPage kind="whatsapp" />)} />
                   <Route path="/fraud-signals" element={gated(P.RISK_VIEW, <FraudSignalsPage />)} />
                   <Route path="/blocklist" element={gated(P.RISK_VIEW, <BlocklistPage />)} />
                   <Route path="/tickets" element={gated(P.SUPPORT_VIEW, <TicketsPage />)} />
                   <Route path="/suggestions" element={gated(P.SUPPORT_VIEW, <SuggestionsPage />)} />
-                  <Route path="/tickets/:id" element={gated(P.SUPPORT_VIEW, <TicketDetailPage />)} />
+                  <Route path="/tickets/:id" element={gatedRecord(P.SUPPORT_VIEW, <TicketDetailPage />)} />
                   <Route path="/announcements" element={gated(P.ANNOUNCEMENTS_VIEW, <AnnouncementsPage />)} />
                   <Route path="/service-listings" element={gated(P.SERVICE_LISTINGS_VIEW, <ServiceListingsPage />)} />
                   <Route path="/feature-flags" element={gated(P.FEATURE_FLAGS_VIEW, <FeatureFlagsPage />)} />

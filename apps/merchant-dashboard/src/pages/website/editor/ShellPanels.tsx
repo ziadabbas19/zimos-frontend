@@ -52,7 +52,7 @@ import { PHONE_QUERY, useMediaQuery } from "@/components/report/useMediaQuery";
 import { Segmented } from "@/components/Segmented";
 import { Sheet } from "@/components/Sheet";
 import { Textarea } from "@/components/Textarea";
-import { apiClient } from "@/lib/apiClient";
+import { listAllProducts } from "@/lib/allProducts";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useEditorLocale } from "./editorLocale";
 import { AnnouncementSection } from "./StoreLookPanel";
@@ -1277,9 +1277,7 @@ function loadCatalog(workspaceId: string, kind: "product" | "collection"): Promi
   if (!pending) {
     pending =
       kind === "product"
-        ? apiClient
-            .listProducts(workspaceId, { status: "active", limit: 100 })
-            .then(({ products }) =>
+        ? listAllProducts(workspaceId, { status: "active" }).then(({ products }) =>
               products.map((p) => ({ value: p.slug || p.id, name: p.name, href: productHref(p.slug || p.id) }))
             )
         : loadCollections(workspaceId).then((collections) => {

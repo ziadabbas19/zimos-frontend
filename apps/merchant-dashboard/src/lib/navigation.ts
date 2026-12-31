@@ -13,6 +13,7 @@ import {
   EMAIL_CAMPAIGNS_ENABLED,
   GIFT_CARDS_ENABLED,
   LOYALTY_ENABLED,
+  MERCHANT_REFERRALS_ENABLED,
   ORDER_PRODUCT_REPORTS_ENABLED,
   PAYMENT_DISPUTES_ENABLED,
   POS_ENABLED,
@@ -34,6 +35,15 @@ const REWARDS_HOME = LOYALTY_ENABLED
       : STORE_CREDIT_ENABLED
         ? "/store-credit"
         : null;
+
+/**
+ * What a permission list holds for the owner of the store and nobody else (the
+ * backend's SYSTEM_ROLES): an entry that asks for it is the owner's own.
+ */
+const OWNER_ONLY = "*" as Permission;
+
+/** The share "Refer & earn" gives, on its row: the backend's default (referrals/commissionPolicy). The page itself shows the code's own. */
+const REFERRAL_SHARE_BP = 3000;
 
 /** The four programmes of "Loyalty & rewards": each is a page of that one entry, whichever of them it opens on. */
 export const REWARDS_PAGES: readonly string[] = ["/loyalty", "/loyalty/vip", "/loyalty/referrals", "/store-credit"];
@@ -141,6 +151,8 @@ export interface NavItem {
    * is left out while the plan lacks it and the server refuses it.
    */
   plan?: PlanFeatureKey;
+  /** Drawn as a present: a wrapped box for its icon, and this share (basis points) on its tag. One row at most, or it is no longer a present. */
+  gift?: number;
 }
 
 export interface NavGroup {
@@ -271,6 +283,8 @@ const GROUPS: NavGroup[] = [
       { key: "attribution", to: "/analytics/attribution", under: "/analytics", icon: IconTarget, requires: ["analytics.view"] },
       { key: "profit", to: "/profit", under: "/analytics", icon: IconPiggyBank, requires: ["financial_reports.view"] },
       { key: "ads", to: "/ads", under: "/analytics", icon: IconCircleDollarSign, requires: ["financial_reports.view"] },
+      // What the owner earns for bringing other merchants, only while the feature is switched on (lib/features).
+      ...(MERCHANT_REFERRALS_ENABLED ? [{ key: "referrals" as const, to: "/referrals", icon: IconGift, tone: "pink" as const, requires: [OWNER_ONLY], gift: REFERRAL_SHARE_BP }] : []),
     ],
   },
   {

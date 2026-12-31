@@ -81,6 +81,27 @@ const TEXT = {
     exitClose: "إغلاق",
     exitHint: "اكتبه عند إتمام الطلب.",
   },
+  fr: {
+    crossSell: "Se marie bien avec votre commande",
+    upsellEyebrow: "Une dernière chose avant l'expédition",
+    upsellAdd: (price: string) => `Ajouter à ma commande : ${price}`,
+    upsellAdding: "Ajout…",
+    upsellNo: "Non, merci",
+    upsellAdded: (name: string) => `${name} a été ajouté à votre commande.`,
+    upsellTotal: (total: string) => `Votre nouveau total : ${total}, à payer à la livraison.`,
+    upsellNewOrder: (name: string, number: string) => `${name} arrive dans une nouvelle commande, n° ${number}.`,
+    upsellPaidCard: (total: string) => `${total} ont été débités de votre carte enregistrée.`,
+    upsellCod: (total: string) => `${total}, à payer à la livraison.`,
+    upsellDeclined: "Votre carte a été refusée : cette commande attend le paiement. Votre première commande n'est pas concernée.",
+    upsellFollowOnHint: "Livré dans une commande séparée.",
+    upsellClosed: "Cette offre n'est plus disponible. Votre commande est inchangée.",
+    upsellFailed: "Nous n'avons pas pu l'ajouter. Votre commande est inchangée. Réessayez.",
+    exitCode: "Votre code",
+    exitCopy: "Copier le code",
+    exitCopied: "Copié",
+    exitClose: "Fermer",
+    exitHint: "Saisissez-le au moment de commander.",
+  },
 };
 
 // ------------------------------------------------------------ order bumps --

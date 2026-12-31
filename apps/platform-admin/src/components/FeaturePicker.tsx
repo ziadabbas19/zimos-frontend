@@ -1,5 +1,20 @@
 import type { PlanFeatureCatalogEntry, PlanFeatureKey } from "@store-builder/api-client";
 import { cn } from "@store-builder/ui";
+import { useT, type Messages } from "@/i18n/LocaleContext";
+import { getActiveLocale } from "@/i18n/activeLocale";
+
+const STRINGS = {
+  en: {
+    features: "Features",
+    notYet: "Not available yet, so it can't be added to a plan",
+    soon: "Coming soon",
+  },
+  ar: {
+    features: "الميزات",
+    notYet: "غير متاحة بعد، فلا يمكن إضافتها إلى خطة",
+    soon: "قريبًا",
+  },
+} satisfies Messages;
 
 /**
  * The feature catalogue as tick boxes — what a plan includes, and what a
@@ -17,7 +32,7 @@ export function FeaturePicker({
   catalog,
   value,
   onChange,
-  legend = "Features",
+  legend,
   disabled = [],
   lockUnavailable = false,
   hint,
@@ -34,16 +49,17 @@ export function FeaturePicker({
   hint?: string;
   className?: string;
 }) {
+  const tx = useT(STRINGS);
   const blocked = new Map(disabled.map((d) => [d.key, d.reason]));
   return (
     <fieldset className={className}>
-      <legend className="mb-2 text-sm font-medium text-ink">{legend}</legend>
+      <legend className="mb-2 text-sm font-medium text-ink">{legend ?? tx.features}</legend>
       {hint && <p className="-mt-1 mb-2 text-xs text-ink-soft">{hint}</p>}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {catalog.map((f) => {
           const checked = value.includes(f.key);
           const locked = lockUnavailable && !f.available && !checked;
-          const reason = blocked.get(f.key) ?? (locked ? "Not available yet, so it can't be added to a plan" : undefined);
+          const reason = blocked.get(f.key) ?? (locked ? tx.notYet : undefined);
           return (
             <label
               key={f.key}
@@ -61,9 +77,9 @@ export function FeaturePicker({
               />
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-1.5">
-                  {f.label.en}
+                  {f.label[getActiveLocale()]}
                   {!f.available && (
-                    <span className="rounded-full border border-line px-1.5 py-px text-[11px] font-medium text-ink-soft">Coming soon</span>
+                    <span className="rounded-full border border-line px-1.5 py-px text-[11px] font-medium text-ink-soft">{tx.soon}</span>
                   )}
                 </span>
                 {reason && <span className="block text-xs text-ink-soft">{reason}</span>}

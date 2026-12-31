@@ -9,6 +9,62 @@ import { useAsync } from "@/lib/useAsync";
 import * as adminApi from "@/lib/adminApi";
 import type { SystemHealthReport, SystemService, SystemServiceStatus } from "@/lib/adminApi";
 import { formatDateTime, formatNumber, formatRelative } from "@/lib/format";
+import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
+import { getActiveLocale } from "@/i18n/activeLocale";
+
+const STRINGS = {
+  en: {
+    response: "Response time",
+    ms: "{n} ms",
+    checked: "Checked",
+    uptime: "30-day uptime",
+    incident: "Last incident",
+    dDefault: "Service checks for the platform's dependencies.",
+    dProbe: "Checked from your browser just now. Nothing here is cached or recorded.",
+    dCached: "Probed on the server. These readings came from its cache — Re-check forces a fresh probe.",
+    dFresh: "Probed on the server, just now. Re-check probes again.",
+    title: "System health",
+    checking: "Checking…",
+    recheck: "Re-check",
+    direct: "Per-service reporting isn’t available, so direct probes are shown.",
+    answered: "answered:",
+    fallback:
+      "Falling back to the two health endpoints the backend serves at its root, checked from your browser. They cover the API process and its database, and nothing else.",
+    notChecked: "Not checked",
+    notCheckedHelp: "Dependencies this console currently has no way to observe.",
+    partial:
+      "These are reachable only from the server, so their state is unknown here. Treat the tiles above as a partial view, not an all-clear.",
+    notConfigured:
+      "“Not configured” means the integration is switched off in this environment, so nothing was probed. It is a statement about the deployment, not a fault. Read the tile’s detail line for which setting turned it off.",
+    unknownHelp:
+      "A check that gets no answer is reported as “Unknown” rather than “Down”: from the browser, an outage and a request blocked before it ever left (CORS, network, an ad-blocker) look identical. Confirm from the server before acting on it.",
+  },
+  ar: {
+    response: "زمن الاستجابة",
+    ms: "{n} مللي ثانية",
+    checked: "وقت الفحص",
+    uptime: "التشغيل خلال 30 يومًا",
+    incident: "آخر عطل",
+    dDefault: "فحوصات الخدمات التي تعتمد عليها المنصة.",
+    dProbe: "فُحصت من متصفحك الآن. لا شيء هنا محفوظ أو مسجّل.",
+    dCached: "فُحصت على الخادم. هذه القراءات محفوظة لديه، وزر إعادة الفحص يجري فحصًا جديدًا.",
+    dFresh: "فُحصت على الخادم الآن. زر إعادة الفحص يفحص من جديد.",
+    title: "حالة النظام",
+    checking: "جارٍ الفحص…",
+    recheck: "إعادة الفحص",
+    direct: "تقرير كل خدمة غير متاح، لذلك تظهر فحوصات مباشرة.",
+    answered: "أجاب:",
+    fallback: "نعتمد بدلًا منه على نقطتي الفحص في الخادم، من متصفحك. تغطيان خدمة API وقاعدة بياناتها فقط.",
+    notChecked: "لم تُفحص",
+    notCheckedHelp: "خدمات لا تستطيع لوحة الإدارة متابعتها حاليًا.",
+    partial:
+      "لا يمكن الوصول إليها إلا من الخادم، لذلك حالتها غير معروفة هنا. اعتبر البطاقات أعلاه صورة جزئية، لا تأكيدًا بأن كل شيء سليم.",
+    notConfigured:
+      "\"غير مُعدّ\" تعني أن التكامل مغلق في هذه البيئة فلم يُفحص شيء. هذا وصف للنشر لا عطل. اقرأ سطر التفاصيل في البطاقة لمعرفة الإعداد الذي أغلقه.",
+    unknownHelp:
+      "الفحص الذي لا يصله رد يظهر \"غير معروف\" لا \"متوقف\": من المتصفح يبدو العطل والطلب المحجوب قبل خروجه (CORS أو الشبكة أو مانع الإعلانات) متطابقين. تأكد من الخادم قبل أن تتصرف.",
+  },
+} satisfies Messages;
 
 /**
  * Worst reading wins, so a single bad service can't be averaged away.
@@ -28,6 +84,7 @@ function overallStatus(services: SystemService[]): SystemServiceStatus {
 }
 
 function ServiceTile({ service }: { service: SystemService }) {
+  const tx = useT(STRINGS);
   return (
     <Panel
       title={service.name}
@@ -40,13 +97,13 @@ function ServiceTile({ service }: { service: SystemService }) {
       <p className="text-sm text-ink">{service.detail}</p>
       <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-ink-soft">
         <div className="flex gap-1.5">
-          <dt>Response time</dt>
+          <dt>{tx.response}</dt>
           <dd className="tabular font-medium text-ink">
-            {service.latencyMs === null ? "—" : `${formatNumber(service.latencyMs)} ms`}
+            {service.latencyMs === null ? "—" : fmt(tx.ms, { n: formatNumber(service.latencyMs) })}
           </dd>
         </div>
         <div className="flex gap-1.5">
-          <dt>Checked</dt>
+          <dt>{tx.checked}</dt>
           <dd className="font-medium text-ink" title={formatDateTime(service.checkedAt)}>
             {formatRelative(service.checkedAt)}
           </dd>
@@ -56,7 +113,7 @@ function ServiceTile({ service }: { service: SystemService }) {
             "100%" would be read as a measurement. */}
         {service.uptime30d !== null && (
           <div className="flex gap-1.5">
-            <dt>30-day uptime</dt>
+            <dt>{tx.uptime}</dt>
             <dd className="tabular font-medium text-ink">
               {(service.uptime30d * 100).toFixed(2)}%
             </dd>
@@ -64,7 +121,7 @@ function ServiceTile({ service }: { service: SystemService }) {
         )}
         {service.lastIncidentAt !== null && (
           <div className="flex gap-1.5">
-            <dt>Last incident</dt>
+            <dt>{tx.incident}</dt>
             <dd className="font-medium text-ink" title={service.lastIncidentSummary ?? undefined}>
               {formatRelative(service.lastIncidentAt)}
             </dd>
@@ -84,16 +141,18 @@ function ServiceTile({ service }: { service: SystemService }) {
  * of those unconditionally would be wrong two thirds of the time.
  */
 function sourceDescription(report: SystemHealthReport | null): string {
-  if (!report) return "Service checks for the platform's dependencies.";
+  const tx = STRINGS[getActiveLocale()];
+  if (!report) return tx.dDefault;
   if (report.source === "probe") {
-    return "Checked from your browser just now. Nothing here is cached or recorded.";
+    return tx.dProbe;
   }
   return report.cached
-    ? "Probed on the server. These readings came from its cache — Re-check forces a fresh probe."
-    : "Probed on the server, just now. Re-check probes again.";
+    ? tx.dCached
+    : tx.dFresh;
 }
 
 export function SystemHealthPage() {
+  const tx = useT(STRINGS);
   // `useAsync` re-runs one loader, so the re-check switches which call that
   // loader makes rather than opening a second request path — the stale-call
   // guard and the 401/403 handling stay in one place.
@@ -127,12 +186,12 @@ export function SystemHealthPage() {
   return (
     <div>
       <PageHeader
-        title="System health"
+        title={tx.title}
         titleBadge={services.length > 0 ? <Status value={overall} /> : undefined}
         description={sourceDescription(data)}
         actions={
           <Button variant="outline" size="sm" onClick={() => void recheck()} disabled={busy}>
-            {busy ? <ZLoader size="sm" /> : <RefreshCw />} {busy ? "Checking…" : "Re-check"}
+            {busy ? <ZLoader size="sm" /> : <RefreshCw />} {busy ? tx.checking : tx.recheck}
           </Button>
         }
       />
@@ -143,13 +202,11 @@ export function SystemHealthPage() {
               <Alert variant="info">
                 <Info aria-hidden />
                 <span className="font-medium">
-                  Per-service reporting isn&rsquo;t available, so direct probes are shown.
+                  {tx.direct}
                 </span>
                 <span className="text-ink-soft">
-                  <Mono>GET /admin/system/services</Mono> answered:{" "}
-                  <span className="text-ink">{data.endpointError}</span> Falling back to the two
-                  health endpoints the backend serves at its root, checked from your browser —
-                  which covers the API process and its database, and nothing else.
+                  <Mono>GET /admin/system/services</Mono> {tx.answered}{" "}
+                  <span className="text-ink">{data.endpointError}</span> {tx.fallback}
                 </span>
               </Alert>
             )}
@@ -162,8 +219,8 @@ export function SystemHealthPage() {
 
             {data.source === "probe" && (
               <Panel
-                title="Not checked"
-                description="Dependencies this console currently has no way to observe."
+                title={tx.notChecked}
+                description={tx.notCheckedHelp}
               >
                 <ul className="flex flex-wrap gap-2">
                   {adminApi.UNPROBED_DEPENDENCIES.map((d) => (
@@ -176,27 +233,20 @@ export function SystemHealthPage() {
                   ))}
                 </ul>
                 <p className="mt-3 text-xs text-ink-soft">
-                  These are reachable only from the server, so their state is unknown here. Treat
-                  the tiles above as a partial view, not an all-clear.
+                  {tx.partial}
                 </p>
               </Panel>
             )}
 
             {services.some((s) => s.status === "not_configured") && (
               <p className="text-xs text-ink-soft">
-                <span className="text-ink">Not configured</span> means the integration is switched
-                off in this environment, so nothing was probed. It is a statement about the
-                deployment, not a fault. Read the tile&rsquo;s detail line for which setting turned
-                it off.
+                {tx.notConfigured}
               </p>
             )}
 
             {overall === "unknown" && (
               <p className="text-xs text-ink-soft">
-                A check that gets no answer is reported as{" "}
-                <span className="text-ink">Unknown</span> rather than Down: from the browser, an
-                outage and a request blocked before it ever left (CORS, network, an ad-blocker)
-                look identical. Confirm from the server before acting on it.
+                {tx.unknownHelp}
               </p>
             )}
           </div>

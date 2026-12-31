@@ -195,7 +195,7 @@ describe("who sees what", () => {
   it("hides from a role what the side menu and the settings hide from it", async () => {
     const index = await indexWith(true, false);
     // Each role with the permissions the store list sends for it.
-    const shown = (id: string, role: string) => index.isEntryShown(index.findEntry(id)!, role, SYSTEM_ROLE_PERMISSIONS[role]);
+    const shown = (id: string, role: string) => index.isEntryShown(index.findEntry(id)!, SYSTEM_ROLE_PERMISSIONS[role]);
 
     // Analytics: hidden for an editor, with everything under it.
     expect(shown("page:/analytics", "editor")).toBe(false);
@@ -217,8 +217,8 @@ describe("who sees what", () => {
     expect(shown("page:/catalog", "accountant")).toBe(false);
     expect(shown("page:/catalog", "editor")).toBe(true);
     expect(shown("page:/inbox", "workspace_manager")).toBe(false);
-    // Permissions not sent (an older API): only the role rules apply.
-    expect(index.isEntryShown(index.findEntry("page:/catalog")!, "accountant")).toBe(true);
+    // Permissions not sent (an older API): every page opens, and the server answers for itself.
+    expect(index.isEntryShown(index.findEntry("page:/catalog")!)).toBe(true);
   });
 
   it("says which entries the plan holds back", async () => {
@@ -284,7 +284,7 @@ describe("with the app library on", () => {
 
   it("keeps an app from a role that may not open it", async () => {
     const index = await indexWith(true);
-    const shown = (id: string, role: string) => index.isEntryShown(index.findEntry(id)!, role, SYSTEM_ROLE_PERMISSIONS[role]);
+    const shown = (id: string, role: string) => index.isEntryShown(index.findEntry(id)!, SYSTEM_ROLE_PERMISSIONS[role]);
     expect(shown("app:whatsapp", "accountant")).toBe(false);
     expect(shown("setting:apiKeys", "editor")).toBe(false);
     expect(shown("apps:payments", "accountant")).toBe(false);

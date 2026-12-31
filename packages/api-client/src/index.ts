@@ -1,4 +1,4 @@
-export { ApiClient, ApiError } from "./client";
+export { ApiClient, ApiError, randomKey } from "./client";
 export type { ApiClientOptions } from "./client";
 export { createLocalStorageTokenStorage, createMemoryTokenStorage } from "./tokenStorage";
 export type { TokenStorage, TokenPair } from "./tokenStorage";
@@ -219,6 +219,7 @@ export * from "./endpoints/loyalty";
 export * from "./endpoints/vipTiers";
 export * from "./endpoints/storeCredit";
 export * from "./endpoints/customerReferrals";
+export * from "./endpoints/merchantReferrals";
 // Shopper accounts and the wishlist (STORE_FEATURES shopper_accounts): the
 // store's setting, sign-in by code, orders, addresses, a verified email.
 export * from "./endpoints/shopperAccounts";

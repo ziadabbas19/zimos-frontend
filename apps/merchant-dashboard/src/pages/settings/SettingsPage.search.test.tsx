@@ -94,7 +94,7 @@ describe("every section the search opens", () => {
   it("lands on that section of Settings", async () => {
     desktop();
     store();
-    const sections = entriesInScope("settings").filter((entry) => entry.kind === "section" && isEntryShown(entry, "owner"));
+    const sections = entriesInScope("settings").filter((entry) => entry.kind === "section" && isEntryShown(entry, ["*"]));
     expect(sections.length).toBeGreaterThan(8);
     for (const entry of sections) {
       const { unmount } = renderWithProviders(<SettingsPage />, { route: entry.to });

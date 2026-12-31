@@ -48,10 +48,11 @@ describe("the extra ad platforms' pixels in the store", () => {
   });
 
   it("tell Pinterest about an order under its own event name, with the order's id for dedup", async () => {
-    const { registerPixels, sendToAdPixels, storePixelsOf } = await load(true);
+    const { pixelsReady, registerPixels, sendToAdPixels, storePixelsOf } = await load(true);
     const pintrk = vi.fn();
     (window as unknown as { pintrk: unknown }).pintrk = pintrk;
     registerPixels(storePixelsOf(STORE));
+    pixelsReady();
     sendToAdPixels("Purchase", { valueMinor: 25000, currency: "EGP", orderId: "ord_1", numItems: 2, contentIds: ["prod_1"] });
 
     expect(pintrk).toHaveBeenCalledWith("track", "checkout", {

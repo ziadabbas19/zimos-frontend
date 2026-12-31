@@ -456,6 +456,8 @@ interface RequestOptions {
   headers?: Record<string, string>;
   auth?: boolean; // attach Authorization header (default true)
   idempotent?: boolean; // attach a fresh Idempotency-Key header
+  /** The key to attach instead of a fresh one: the same for every try of one action (the shopper's order). */
+  idempotencyKey?: string;
   signal?: AbortSignal;
   /**
    * Passed straight to fetch. Only the storefront page lookup needs it: that
@@ -478,7 +480,8 @@ function findAreaNode(nodes: CarrierAreaNode[], id: string): CarrierAreaNode | n
   return null;
 }
 
-function randomKey(): string {
+/** A key for one action the server must do once: kept for its every try. */
+export function randomKey(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
   }
@@ -574,6 +577,7 @@ export class ApiClient {
       headers = {},
       auth = true,
       idempotent = false,
+      idempotencyKey,
       signal,
       redirect,
     } = opts;
@@ -593,7 +597,7 @@ export class ApiClient {
         if (accessToken) finalHeaders.Authorization = `Bearer ${accessToken}`;
       }
       if (idempotent) {
-        finalHeaders["Idempotency-Key"] = randomKey();
+        finalHeaders["Idempotency-Key"] = idempotencyKey ?? randomKey();
       }
       return this.fetchImpl(`${this.baseUrl}${path}`, {
         method,
@@ -1016,18 +1020,21 @@ export class ApiClient {
   /**
    * `plan`: one of the public plans, while the server requires plans.
    * `businessType`: what the store sells (optional), with `businessTypeOther`
-   * for "other". A discount code is entered on the plans, not here.
+   * for "other". A discount code is entered on the plans, not here;
+   * `referralCode` is the one of the invite the merchant came by
+   * (endpoints/merchantReferrals), refused with isReferralCodeRefused.
    */
   async createWorkspace(
     name: string,
-    options: { plan?: { planId: string; billingCycle?: BillingCycle }; businessType?: BusinessType | null; businessTypeOther?: string | null } = {}
+    options: { plan?: { planId: string; billingCycle?: BillingCycle }; businessType?: BusinessType | null; businessTypeOther?: string | null; referralCode?: string } = {}
   ) {
-    const { plan, businessType, businessTypeOther } = options;
+    const { plan, businessType, businessTypeOther, referralCode } = options;
     const { workspace } = await this.request<{ workspace: Workspace }>("/workspaces", {
       method: "POST",
       body: {
         name,
         ...(plan ? plan : {}),
+        ...(referralCode ? { referralCode } : {}),
         ...(businessType ? { businessType, ...(businessType === "other" && businessTypeOther?.trim() ? { businessTypeOther: businessTypeOther.trim() } : {}) } : {}),
       },
     });
@@ -1078,7 +1085,9 @@ export class ApiClient {
   /**
    * The Pay button: opens an online checkout for the subscription charge,
    * priced on the server (201; 200 with `reused` for a second press within a
-   * minute). 404 ONLINE_BILLING_DISABLED, 503 ONLINE_BILLING_UNAVAILABLE,
+   * minute). A charge that comes to nothing (a code covers it all) opens no
+   * checkout: `payment` is null and `invoice` is that charge, paid.
+   * 404 ONLINE_BILLING_DISABLED, 503 ONLINE_BILLING_UNAVAILABLE,
    * 409 ONLINE_PAYMENT_CURRENCY_UNSUPPORTED / PAYMENT_STARTING / PLAN_IS_FREE,
    * 502 ONLINE_PAYMENT_START_FAILED.
    */
@@ -1086,8 +1095,8 @@ export class ApiClient {
     workspaceId: string,
     lang: "ar" | "en",
     method?: string
-  ): Promise<{ payment: OnlinePayment; reused: boolean }> {
-    return this.request<{ payment: OnlinePayment; reused: boolean }>(`/workspaces/${workspaceId}/billing/payments`, {
+  ): Promise<{ payment: OnlinePayment | null; reused: boolean; invoice?: MerchantInvoice }> {
+    return this.request<{ payment: OnlinePayment | null; reused: boolean; invoice?: MerchantInvoice }>(`/workspaces/${workspaceId}/billing/payments`, {
       method: "POST",
       // Without `method` the API uses Fawaterak, as before payment methods.
       body: method ? { lang, method } : { lang },
@@ -2498,11 +2507,12 @@ export class ApiClient {
   /** Free months or a price override (subscriptions.manage). 409 SPECIAL_PRICE_ACTIVE / SUBSCRIPTION_CANCELLED. */
   async adminGrantSpecialTerms(
     workspaceId: string,
-    payload: AdminSpecialTermsInput
-  ): Promise<AdminWorkspaceCharges & { term: AdminSpecialTerm }> {
-    const body = await this.request<AdminWorkspaceCharges & { term: AdminSpecialTerm }>(
+    payload: AdminSpecialTermsInput,
+    idempotencyKey?: string
+  ): Promise<AdminWorkspaceCharges & { term: AdminSpecialTerm; replayed?: boolean }> {
+    const body = await this.request<AdminWorkspaceCharges & { term: AdminSpecialTerm; replayed?: boolean }>(
       `/admin/workspaces/${workspaceId}/special-terms`,
-      { method: "POST", body: payload }
+      { method: "POST", body: payload, headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined }
     );
     return { ...body, term: unwrapObject(body, "term"), charges: unwrapList(body, "charges"), specialTerms: unwrapList(body, "specialTerms") };
   }
@@ -3928,18 +3938,21 @@ export class ApiClient {
    * Guest checkout (no login). Pass `cartToken` to build the order from that
    * cart's lines; omit it and put a single `item` in the payload for a "Buy
    * Now". The server replies with `{ order }` — unwrapped here like createOrder.
+   * `idempotencyKey` is the attempt's: sent again with the same body after a lost
+   * answer, the server returns the order it already made.
    */
   async checkout(
     workspaceId: string,
     payload: CheckoutPayload,
     cartToken?: string,
-    opts: { visitorId?: string; shopperToken?: string | null } = {}
+    opts: { visitorId?: string; shopperToken?: string | null; idempotencyKey?: string } = {}
   ) {
     const { order } = await this.request<{ order: Order }>(`/store/${workspaceId}/checkout`, {
       method: "POST",
       body: payload,
       auth: false,
       idempotent: true,
+      idempotencyKey: opts.idempotencyKey,
       headers: {
         ...(cartToken ? { "X-Cart-Token": cartToken } : {}),
         // Whose uploaded photos the order may take (custom fields).
@@ -3960,7 +3973,7 @@ export class ApiClient {
   async placeCheckout(
     workspaceId: string,
     payload: CheckoutPayload,
-    opts: { cartToken?: string; previewToken?: string; visitorId?: string; shopperToken?: string | null } = {}
+    opts: { cartToken?: string; previewToken?: string; visitorId?: string; shopperToken?: string | null; idempotencyKey?: string } = {}
   ) {
     // The signed-in shopper, when there is one: their level and invite price the order.
     const headers: Record<string, string> = { ...shopperTokenHeaders(opts.shopperToken) };
@@ -3973,6 +3986,7 @@ export class ApiClient {
       body: payload,
       auth: false,
       idempotent: true,
+      idempotencyKey: opts.idempotencyKey,
       headers,
     });
   }

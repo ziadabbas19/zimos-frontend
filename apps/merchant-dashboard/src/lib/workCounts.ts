@@ -1,13 +1,14 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { apiErrorCode, inboxListConversations, reviewsSummary } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
+import { hasAnyPermission, hasPermission } from "@/lib/permissions";
 
 /**
  * The counts of work waiting, shared by the side menu, the phone dock and
  * home: calls due now, confirmed orders with no courier booked, unread
  * messages, reviews waiting for the merchant's approval. One poll per store for the whole shell, every minute while the
- * tab is visible. A count the role may not read (403) is `null`, and the row
- * shows no badge rather than a zero.
+ * tab is visible. A count the role may not read is not asked for, and is
+ * `null` (as is one the server refuses): the row shows no badge rather than a zero.
  */
 export interface WorkCounts {
   toConfirm: number | null;
@@ -22,6 +23,8 @@ export const INBOX_UNREAD_PARAMS = { status: "open", unread: true, limit: 1 } as
 const REFRESH_MS = 60_000;
 
 let state: { workspaceId: string | null; counts: WorkCounts } = { workspaceId: null, counts: EMPTY };
+/** What this member may do in the store being read; undefined (an older API) asks for every count. */
+let permissions: readonly string[] | undefined;
 const listeners = new Set<() => void>();
 let timer: number | undefined;
 
@@ -47,13 +50,17 @@ const PARTS: readonly WorkCountsPart[] = ["orders", "unread", "reviews"];
 
 const READERS: Record<WorkCountsPart, (workspaceId: string) => Promise<Partial<WorkCounts>>> = {
   async orders(workspaceId) {
-    const [confirm, pipeline] = await Promise.allSettled([apiClient.getConfirmationQueueCounts(workspaceId), apiClient.getOrderPipeline(workspaceId)]);
+    const [confirm, pipeline] = await Promise.allSettled([
+      hasAnyPermission(permissions, ["orders.confirm", "orders.manage"]) ? apiClient.getConfirmationQueueCounts(workspaceId) : null,
+      hasPermission(permissions, "orders.view") ? apiClient.getOrderPipeline(workspaceId) : null,
+    ]);
     return {
       toConfirm: confirm.status === "fulfilled" ? (confirm.value?.pendingDue ?? null) : null,
       toShip: pipeline.status === "fulfilled" ? (pipeline.value?.stages?.ready_to_ship ?? null) : null,
     };
   },
   async unread(workspaceId) {
+    if (!hasPermission(permissions, "orders.confirm")) return { unread: null };
     try {
       return { unread: (await inboxListConversations(apiClient, workspaceId, INBOX_UNREAD_PARAMS))?.counts?.unread ?? null };
     } catch {
@@ -61,6 +68,7 @@ const READERS: Record<WorkCountsPart, (workspaceId: string) => Promise<Partial<W
     }
   },
   async reviews(workspaceId) {
+    if (!hasPermission(permissions, "products.manage")) return { reviews: null };
     if (reviewsLocked.has(workspaceId)) return {};
     try {
       return { reviews: (await reviewsSummary(apiClient, workspaceId))?.pending ?? null };
@@ -108,7 +116,8 @@ async function load(workspaceId: string, part: WorkCountsPart, changed = false) 
 
 const loadAll = (workspaceId: string) => PARTS.forEach((part) => void load(workspaceId, part));
 
-function start(workspaceId: string) {
+function start(workspaceId: string, held: readonly string[] | undefined) {
+  permissions = held;
   if (state.workspaceId !== workspaceId) {
     state = { workspaceId, counts: EMPTY };
     emit();
@@ -136,20 +145,24 @@ export function useKnownWorkCounts(workspaceId: string | null | undefined): Work
 }
 
 /**
- * The counts for `workspaceId`. The first caller starts the poll; every
- * caller shares the same numbers, so the dock and the side menu never
- * disagree.
+ * The counts for `workspaceId` that a member with `held` permissions may
+ * read. The first caller starts the poll; every caller shares the same
+ * numbers, so the dock and the side menu never disagree.
  */
-export function useWorkCounts(workspaceId: string | null | undefined): WorkCounts {
+export function useWorkCounts(workspaceId: string | null | undefined, held?: readonly string[]): WorkCounts {
   const counts = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
+  const latest = useRef(held);
+  latest.current = held;
+  // The store read again brings the same permissions in a new list: that is not a reason to ask again.
+  const heldKey = held?.join();
   useEffect(() => {
     if (!workspaceId) return;
-    start(workspaceId);
+    start(workspaceId, latest.current);
     const onVisible = () => {
       if (document.visibilityState === "visible") loadAll(workspaceId);
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
-  }, [workspaceId]);
+  }, [workspaceId, heldKey]);
   return workspaceId && state.workspaceId === workspaceId ? counts : EMPTY;
 }

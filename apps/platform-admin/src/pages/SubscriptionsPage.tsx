@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { Button, Table, TableBody, TableFooter, TableHeader, TableRow, cn } from "@store-builder/ui";
+import { Button, TableBody, TableFooter, TableHeader, TableRow, cn } from "@store-builder/ui";
 import type { SubscriptionStatus } from "@store-builder/api-client";
 import { CanLink } from "@/components/Can";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, EmptyBlock, ListSkeleton } from "@/components/DataState";
 import { FilterChips, SearchInput } from "@/components/forms";
-import { Panel, SortHead, Td, Th, compareValues, type SortState } from "@/components/Panel";
+import { Panel, SortHead, Table, Td, Th, compareValues, type SortState } from "@/components/Panel";
 import { PricingBadge, Status } from "@/components/StatusBadge";
 import { useAuth } from "@/context/AuthContext";
 import { P } from "@/lib/permissions";
@@ -83,7 +83,7 @@ const FILTERS: Array<[Filter, "all" | "trialing" | "active" | "pastDue" | "cance
   ["trialing", "trialing"],
   ["active", "active"],
   ["past_due", "pastDue"],
-  ["canceled", "canceled"],
+  ["cancelled", "canceled"],
 ];
 
 /** Trials count down to their end date; everything else to the period end. */
@@ -106,7 +106,7 @@ export function SubscriptionsPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return rows
-      .filter((s) => filter === "all" || s.status === filter)
+      .filter((s) => filter === "all" || (s.status as string) === filter)
       .filter((s) => !paidOnly || (s.pricingKind ?? "paid") === "paid")
       .filter(
         (s) =>
@@ -127,7 +127,7 @@ export function SubscriptionsPage() {
   const options = FILTERS.map(([value, key]) => ({
     value,
     label: t[key],
-    count: value === "all" ? rows.length : rows.filter((s) => s.status === value).length,
+    count: value === "all" ? rows.length : rows.filter((s) => (s.status as string) === value).length,
   }));
 
   const totalMrr = filtered.reduce((sum, s) => sum + s.mrr, 0);

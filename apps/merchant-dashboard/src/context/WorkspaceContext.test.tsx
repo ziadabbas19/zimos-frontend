@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { Workspace } from "@store-builder/api-client";
+import { getStoreZone } from "@/lib/reportRange";
 import { api, authMock, fake, type ListedWorkspace } from "@/test/mocks";
 
 // setup.ts swaps this module for a test double on every screen; here it is the thing under test.
@@ -56,6 +57,30 @@ describe("WorkspaceProvider on a page load", () => {
     renderWorkspaceHook();
     await Promise.resolve();
     expect(api.listWorkspaces).not.toHaveBeenCalled();
+  });
+});
+
+describe("the open store's clock", () => {
+  it("is the one the reports' days are counted by", async () => {
+    api.listWorkspaces.mockResolvedValue([fake<ListedWorkspace>({ id: "ws_1", name: "Nile Store", role: "owner", timezone: "Asia/Tokyo" })]);
+    const result = renderWorkspace();
+    await waitFor(() => expect(result.current.currentWorkspace?.id).toBe("ws_1"));
+    expect(getStoreZone()).toBe("Asia/Tokyo");
+  });
+});
+
+describe("WorkspaceProvider when the store list cannot be read", () => {
+  it("keeps the reason apart from an empty list, and drops it once the list is read", async () => {
+    api.listWorkspaces.mockRejectedValueOnce(new Error("offline"));
+    const result = renderWorkspace();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.error).toBeInstanceOf(Error);
+    expect(result.current.workspaces).toEqual([]);
+
+    api.listWorkspaces.mockResolvedValue([fake<ListedWorkspace>({ id: "ws_1", name: "Nile Store", role: "owner" })]);
+    await act(() => result.current.refresh());
+    expect(result.current.error).toBeNull();
+    expect(result.current.currentWorkspace?.id).toBe("ws_1");
   });
 });
 

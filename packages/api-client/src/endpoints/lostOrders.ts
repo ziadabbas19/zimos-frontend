@@ -14,7 +14,8 @@
  * createOrder can give.
  */
 import type { ApiClient } from "../client";
-import type { PaymentMethod } from "../types";
+import type { CustomizationInput, PaymentMethod } from "../types";
+import type { MenuOptionsInput } from "./menuOptions";
 
 export const LOST_ORDER_REASONS = [
   "incomplete",
@@ -127,11 +128,22 @@ export interface LostOrderConvertPayload {
   items?: { variantId: string; offerId?: string; quantity: number }[];
 }
 
+/** A line as the cart takes it (`addCartItem`). An older API sends no choices, answers or combo. */
+export interface LostOrderRecoveryLine {
+  variantId: string;
+  offerId: string | null;
+  quantity: number;
+  options?: MenuOptionsInput;
+  customizations?: CustomizationInput;
+  comboId?: string;
+  comboSelection?: { itemId: string; variantId: string }[];
+}
+
 /** What a recovery link rebuilds in the storefront. */
 export interface LostOrderRecovery {
   contact: { fullName: string | null; phone: string | null; email: string | null };
   shippingAddress: LostOrderAddress | null;
-  items: { variantId: string; offerId: string | null; quantity: number }[];
+  items: LostOrderRecoveryLine[];
   source: "store" | "funnel";
   couponCode: string | null;
 }

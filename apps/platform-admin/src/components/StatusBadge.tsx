@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@store-builder/ui";
+import { getActiveLocale } from "@/i18n/activeLocale";
 
 export type Tone = "success" | "warning" | "danger" | "info" | "neutral" | "primary";
 
@@ -61,6 +62,7 @@ const STATUS_TONES: Record<string, Tone> = {
   active: "success",
   past_due: "warning",
   canceled: "neutral",
+  cancelled: "neutral",
   suspended: "danger",
   // health
   operational: "success",
@@ -113,11 +115,55 @@ const STATUS_TONES: Record<string, Tone> = {
   error: "neutral",
 };
 
+/** The same statuses in Arabic; one that isn't here keeps its English word. */
+const STATUS_AR: Record<string, string> = {
+  trialing: "تجريبي",
+  draft: "مسودة",
+  active: "نشط",
+  past_due: "متأخر السداد",
+  canceled: "ملغى",
+  cancelled: "ملغى",
+  suspended: "موقوف",
+  operational: "يعمل",
+  degraded: "أداء متراجع",
+  down: "متوقف",
+  unknown: "غير معروف",
+  not_configured: "غير مُعدّ",
+  pending: "قيد الانتظار",
+  approved: "موافق عليه",
+  rejected: "مرفوض",
+  void: "لاغٍ",
+  live: "ظاهر الآن",
+  beta: "تجريبي",
+  hidden: "مخفي",
+  open: "مفتوح",
+  resolved: "تم الحل",
+  closed: "مغلق",
+  low: "منخفضة",
+  normal: "عادية",
+  high: "عالية",
+  urgent: "عاجلة",
+  scheduled: "مجدول",
+  ended: "منتهٍ",
+  configured: "مُعدّ",
+  missing: "ناقص",
+  expired: "منتهي الصلاحية",
+  invited: "مدعو",
+  disabled: "معطّل",
+  paid: "مدفوع",
+  failed: "فشل",
+  created: "أُنشئ",
+  paid_duplicate: "مدفوع مرتين",
+  mismatch: "غير مطابق",
+  superseded: "حلّ محله غيره",
+  error: "خطأ",
+};
+
 /** Status pill with the tone looked up from a shared status vocabulary. */
 export function Status({ value, label, className }: { value: string; label?: string; className?: string }) {
   return (
     <StatusBadge tone={STATUS_TONES[value] ?? "neutral"} dot className={className}>
-      {label ?? humanize(value)}
+      {label ?? (getActiveLocale() === "ar" ? STATUS_AR[value] : undefined) ?? humanize(value)}
     </StatusBadge>
   );
 }
@@ -125,9 +171,10 @@ export function Status({ value, label, className }: { value: string; label?: str
 /** Free / Discounted next to a subscription's status; nothing for one at the plan price. */
 export function PricingBadge({ kind, label, className }: { kind?: string | null; label?: string; className?: string }) {
   if (!kind || kind === "paid") return null;
+  const ar = getActiveLocale() === "ar";
   return (
     <StatusBadge tone={kind === "free" ? "info" : "warning"} className={cn("ms-2", className)}>
-      {label ?? (kind === "free" ? "Free" : "Discounted")}
+      {label ?? (kind === "free" ? (ar ? "مجاني" : "Free") : ar ? "مخفّض" : "Discounted")}
     </StatusBadge>
   );
 }

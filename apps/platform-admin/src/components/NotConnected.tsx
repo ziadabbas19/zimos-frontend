@@ -1,6 +1,18 @@
 import { PlugZap } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { Mono } from "@/components/Panel";
+import { useT, type Messages } from "@/i18n/LocaleContext";
+
+const STRINGS = {
+  en: {
+    notYet: "Not connected yet",
+    waiting: "Waiting on",
+  },
+  ar: {
+    notYet: "غير متصل بعد",
+    waiting: "بانتظار",
+  },
+} satisfies Messages;
 
 interface NotConnectedProps {
   title: string;
@@ -19,6 +31,7 @@ interface NotConnectedProps {
  * unimplemented screen states that plainly and names what it is waiting for.
  */
 export function NotConnected({ title, description, summary, endpoints }: NotConnectedProps) {
+  const tx = useT(STRINGS);
   return (
     <div>
       <PageHeader title={title} description={description} />
@@ -27,12 +40,12 @@ export function NotConnected({ title, description, summary, endpoints }: NotConn
           <PlugZap className="size-6" aria-hidden />
         </span>
         <div className="max-w-md space-y-1.5">
-          <h2 className="text-base font-semibold text-ink">Not connected yet</h2>
+          <h2 className="text-base font-semibold text-ink">{tx.notYet}</h2>
           <p className="text-sm text-ink-soft">{summary}</p>
         </div>
         <div className="w-full max-w-md border-t border-line pt-4">
           <p className="mb-2 text-xs font-medium text-ink-soft">
-            Waiting on
+            {tx.waiting}
           </p>
           <ul className="flex flex-col items-center gap-1.5">
             {endpoints.map((e) => (

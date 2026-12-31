@@ -20,16 +20,15 @@ const STORE = { workspaceId: "ws1", id: "ws1", slug: "shop", name: "Shop", curre
 afterEach(cleanup);
 
 describe("coupon refusal lines", () => {
-  it("has a line for every code the API names, in Arabic and in English", () => {
-    for (const locale of ["ar", "en"] as const) {
+  it("has a line for every code the API names, in Arabic, English and French", () => {
+    for (const locale of ["ar", "en", "fr"] as const) {
       expect(Object.keys(COUPON_REFUSAL_TEXT[locale]).sort()).toEqual([...COUPON_REFUSALS].sort());
       const lines = COUPON_REFUSALS.map((code) => couponRefusalMessage(code, undefined, ctx(locale)));
       for (const line of lines) expect(line).toMatch(/\S/);
       // Each says something of its own.
       expect(new Set(lines).size).toBe(COUPON_REFUSALS.length);
     }
-    // French reads English.
-    expect(couponRefusalMessage("DISCOUNT_EXPIRED", undefined, ctx("fr"))).toBe("This code has expired.");
+    expect(couponRefusalMessage("DISCOUNT_EXPIRED", undefined, ctx("fr"))).toBe("Ce code a expiré.");
   });
 
   it("says the shopper's Arabic for the common ones", () => {

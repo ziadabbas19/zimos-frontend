@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { ApiError, storeSubmitForm } from "@store-builder/api-client";
 import { btnPrimary, input } from "@/components/ui";
+import { normalizePhone } from "@/lib/egypt";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { getVisitorId } from "@/lib/visitorId";
 import { FormPhotoInput, StarsInput } from "./builderMoreClient";
@@ -101,7 +102,7 @@ export function PageForm({ workspaceId, elementId, title, submitLabel, successMe
         pagePath: pagePathOf(pathname, workspaceId),
         formName: title || undefined,
         name: form.name.trim() || undefined,
-        phone: form.phone.trim() || undefined,
+        phone: normalizePhone(form.phone) || undefined,
         email: form.email.trim() || undefined,
         message: [form.message.trim(), ...extraLines()].filter(Boolean).join("\n").slice(0, 4000) || undefined,
         marketingConsent: form.consent,

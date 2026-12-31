@@ -171,3 +171,30 @@ describe("Numbers, and the bars of a phone", () => {
     expect(api.updateWorkspace).toHaveBeenCalledWith("ws_1", { themeSettings: { productCountdownHours: 6, ...expected } });
   });
 });
+
+describe("Languages: translations being typed", () => {
+  const TWO: TranslationsOverview = {
+    ...OVERVIEW,
+    languages: [...OVERVIEW.languages, { locale: "en", isDefault: false, translatedFields: 0, percent: 0 }],
+  };
+
+  it("asks before another list takes their place", async () => {
+    workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", themeSettings: {} });
+    api.request.mockImplementation(async (path: string) => {
+      if (path.endsWith("/translations/overview")) return TWO;
+      if (path.includes("/translations")) return { items: [{ entityId: "p1", source: { name: "قميص", description: "" }, translation: { name: "", description: "" } }] };
+      throw new Error(`Unexpected request ${path}`);
+    });
+    const { user } = renderWithProviders(<LanguagesTab />);
+    const name = await screen.findByRole("textbox", { name: /قميص/ });
+    await user.type(name, "Shirt");
+    await user.click(screen.getByRole("button", { name: "Collections" }));
+    await user.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(screen.getByRole("textbox", { name: /قميص/ })).toHaveValue("Shirt");
+    expect(screen.getByRole("button", { name: "Products" })).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByRole("button", { name: "Collections" }));
+    await user.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Collections" })).toHaveAttribute("aria-pressed", "true"));
+  });
+});

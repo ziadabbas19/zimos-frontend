@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
-import { Alert, Button, Table, TableBody, TableHeader, TableRow, cn } from "@store-builder/ui";
+import { Alert, Button, TableBody, TableHeader, TableRow, cn } from "@store-builder/ui";
 import type {
   AdminCommission,
   AdminCommissionTotals,
@@ -11,7 +11,7 @@ import type {
   ReferralDiscountType,
 } from "@store-builder/api-client";
 import { Modal } from "@/components/Modal";
-import { Mono, Panel, Td, Th } from "@/components/Panel";
+import { Mono, Panel, Table, Td, Th } from "@/components/Panel";
 import { SelectField, TextAreaField, TextField } from "@/components/forms";
 import { Status, StatusBadge } from "@/components/StatusBadge";
 import { Toggle } from "@/components/Toggle";
